@@ -344,3 +344,26 @@ Two screen recordings and four screenshots supplied in the Claude session. They 
 **World pass (branch `world-pass`).** The tunnel now runs through a modeled ridge with proper portals, and the bridge, finish gantry, far shore and skyline were rebuilt. The Academy was left as it was: the last commit before today already showed the red-brick clock tower version the owner asked for, and the owner's recording was of an older build with the ornate gothic backdrop.
 
 **Cars pass (branch `cars-pass`, not merged).** A refinement of the 911 and the Ducati was built but reads rounder and more toy-like, which is the opposite of the owner's note. It is parked on its branch pending a new direction.
+
+
+## 18 Dec 2026, later: the main character is rebuilt, and two demos use him
+
+**What changed in approach.** Every head I generated from code or from the MakeHuman base was rejected ("creepy man", "normal dude"). The direction given was: start from a professionally made, licensed head that is already handsome, in the style "idealized classical beauty, aristocratic Y2K fashion, Japanese semi-realistic character design, Western heroic anatomy, late-sixth-generation console rendering", and apply PS2-era limits afterwards. The owner picked Vincent Freelance's free "Realtime male Fashion Hair" collections on Sketchfab (CC-BY) and chose bust m07-9 for the main character, face and hair.
+
+**Main character, in order**
+
+1. The portrait from `game/media/actors.png` is warped to the artist head's landmarks and projected onto its own texture layout. Approved: "it looks good, the face is applied well".
+2. Hair and eyebrows made dark brown on request.
+3. Outfit built as separate garments over the body: navy ribbed quarter-zip with zip and lion crest, pale blue shirt collar, chinos, loafers. First version rejected ("the outfit is so bad"), rebuilt against the portrait, then the collar, trousers and shoes tightened ("basically right there").
+4. Skeleton of 19 bones; standing, driving and motorcycle poses; idle, walk and run loops with planted feet and arms at his sides.
+5. Talking mouth: open, O, EE and blink shapes with teeth and tongue.
+
+All of that is on branch `hero-character` under `characters/hero`.
+
+**Race demo.** On branch `hero-in-race` the old code-built driver is replaced by the new hero, seated in the 911 with hands on the wheel. `game/src/hero` holds the two scripts.
+
+**Dorm demo.** On branch `dorm-demo`, `dorm/` is a new walking demo set in a preppy boys' dorm hall, described in `dorm/README.md`.
+
+**Still open.** Vera and the eleven rivals, the two school friends, finger bones, cloth folds, polygon reduction, fitting the motorcycle pose to the Ducati, and merging these branches into `main`.
+
+**Credit required.** Head, body and hair meshes by Vincent Freelance (sketchfab.com/VincentFreelance), CC-BY.
