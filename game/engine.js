@@ -48,12 +48,18 @@ layout(location=0) in vec3 a;
 layout(location=1) in vec3 b;
 layout(location=2) in vec2 uv;
 layout(location=3) in vec4 mat;
-uniform mat4 vp,m;
+uniform mat4 vp,m;uniform float fingers;
 out vec3 w,n,c;out vec2 v;flat out int k;
-void main(){vec4 p=m*vec4(a/9000.,1.);w=p.xyz;n=mat3(m)*b;c=mat.rgb/255.;k=int(mat.a);v=uv;gl_Position=vp*p;}`,`
+void main(){vec3 l=a/9000.;
+ if(fingers>0.&&l.y>.013){
+ float f=smoothstep(.013,.034,l.y)*fingers*(1.-smoothstep(-.011,.029,l.x));
+ l.y+=f*(.018+max(0.,.018-l.z)*1.17);
+ l.z=mix(l.z,.016,f);
+ }
+ vec4 p=m*vec4(l,1.);w=p.xyz;n=mat3(m)*b;c=mat.rgb/255.;k=int(mat.a);v=uv;gl_Position=vp*p;}`,`
 in vec3 w,n,c;in vec2 v;flat in int k;
 uniform vec3 eye;
-uniform vec4 mode;
+uniform vec4 mode,wardrobe;
 uniform float brake,lamp;
 uniform sampler2D actors,leather,sms,sleep,bay,academy,dial;
 out vec4 frag;
@@ -67,9 +73,17 @@ vec3 base=c;float alpha=1.;
 vec3 light=vec3(.44,.44,.55)+vec3(.57,.44,.29)*warm+vec3(.34,.41,.59)*moon+.15*lamp;
 float gloss=0.;
 if(k==1)gloss=.24;if(k==2)gloss=.78;if(k==3)gloss=.34;
-if(k==4){gloss=.235;light*=.93;base*=vec3(.90,.84,.71);}
+if(k==4){gloss=.287;light*=.93;base*=vec3(.90,.84,.71);}
 if(k==5){gloss=.6;alpha=mode.z>.5?.52:.30+edge*.41;base=vec3(.02,.04,.06);}
-if(k==8||k==9)base*=.62+.55*texture(leather,vec2(w.x+w.y,w.z)*3.).r;
+if(k==8||k==9){
+ float rough=texture(leather,vec2(w.x+w.y,w.z)*3.).r;
+ base*=.68+.55*rough;
+ if(k==9){
+  light=vec3(.61,.61,.68)+warm*vec3(.48,.37,.28)+moon*vec3(.21,.24,.34);
+  if(c.r>.6){gloss=.047;base*=vec3(1.,.963,.97);}
+  else{base*=.83+.095*sin((w.x+w.y)*1170.)+.23*rough;base+=vec3(.038,.026,.022)*edge;}
+ }
+}
 if(k>=10&&k<=12){
  vec2 t=v*vec2(1774.,887.);
  float lid=k==11?mode.x:mode.y;
@@ -87,7 +101,15 @@ if(k>=10&&k<=12){
  base=texture(actors,t/vec2(1774.,887.)).rgb;
  light=vec3(.65,.67,.76)+warm*vec3(.46,.36,.26)+moon*vec3(.23,.24,.28);
  if(k==12&&(v.y<.288||v.y>.49||abs(v.x-.752)>.085))gloss=.15;
- if(k==11)base+=vec3(.12,.08,.044)*edge;
+ if(k==11)base+=vec3(.079,.058,.036)*edge;
+ if(k==10)base*=.974+.052*texture(leather,vec2(w.x+w.y,w.z)*4.).r;
+ if(k==10&&v.x<.49&&base.r<.21)base*=vec3(.96,1.,1.15);
+
+}
+if(wardrobe.w>0.){
+ if((k==10&&base.r<.42)||k==9)base=wardrobe.rgb*(.45+dot(base,vec3(1.55)));
+ if(k==11&&base.r<.34)base*=vec3(wardrobe.w);
+ if(k==0&&c.r>.36&&c.b>.24&&c.b<.36)base*=vec3(.62,.64,.69);
 }
 if(k==15)base*=texture(leather,v*2.).rgb;
 vec3 col=base*light;
@@ -129,7 +151,9 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake){
  if(i===32&&t>20)m=mm(m,rz(-steer*.26));
  if(i===33&&t>20)m=mm(m,ry(-lean*.52));
  o.model=o.p<0?m:mm(pts[o.p].model,m);
- if(o.s)draw(o,o.s);if(o.g)glass.push(o)
+ if(i===51)gl.uniform1f(u.fingers,sm(16.16,16.69,t)-sm(18.94,19.57,t));
+ if(o.s)draw(o,o.s);
+ if(i===51)gl.uniform1f(u.fingers,0);if(o.g)glass.push(o)
  }
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  for(let o of glass){gl.uniform4f(u.mode,0,0,o===pts[37]?1:0,0);draw(o,o.g)}

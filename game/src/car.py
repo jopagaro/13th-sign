@@ -100,9 +100,23 @@ for s in [-1,1]:
   tube(a-v*k,a+v*k,.0012,metal,5)
 ball((0,1.873,.596),(.035,.05,.007),gold,10,5,R(x=-.33))
 # Engine grille and deck crest
-for i in range(10):
- y=-1.755+i*.023
- box((0,y,val(y,2)+.003),(.928,.018,.011),blk,R(x=.12))
+for i in range(12):
+ y=-1.834+i*.02
+ ball((0,y,val(y,2)+.012),(.444,.009,.008),blk,20,7,R(x=.157),.48)
+for s in [-1,1]:
+ path3([(s*.456,y,val(y,2)+.007) for y in [-1.85,-1.763,-1.701,-1.61]],.007,iron,6)
+ for x,c in [(.49,'f2d2a7'),(.715,'ff7a1c')]:
+  box((s*x,-2.101,.558),(.041,.006,.113),c)
+ box((s*.59,-2.099,.488),(.272,.009,.009),blk)
+ for x in [.454,.516,.686,.74]:
+  box((s*x,-2.104,.558),(.006,.008,.132),blk)
+ for z,d,m in [(.341,.014,blk),(.35,.004,iron)]:
+  path3([(s*(val(y,1)+.007),y,z) for y in [-.739,-.62,-.36,0,.253,.58,.704]],d,m,7)
+ ball((s*.825,.673,.633),(.008,.041,.014),amber,14,6)
+ for i in range(6):
+  ball((s*.799,1.638+.028*i,.398),(.009,.01,.057),iron,10,6)
+for i in range(2):
+ box((0,2.162,.197+.109*i),(.766,.012,.009),iron)
 label('Deck • badge','Carrera',(0,-1.85,.741),.079,'dec9ae',body,rot=(.28,0,0),font='Times New Roman Italic.ttf')
 done('911 • continuous bodywork and trim',body)
 # Greenhouse. Oblique pillars, vent windows, steel window surrounds
@@ -134,8 +148,8 @@ for xx in [-.57,0]:
 done('911 • arc roof, glass, seals and wipers',body)
 box((0,.646,.76),(1.32,.27,.149),blk);box((0,-1.006,.69),(1.33,.52,.09),blk)
 for s in [-1,1]:
- ball((.348*s,-.444,.682),(.244,.101,.401),leather,18,12,R(x=.14),.52)
- ball((.348*s,-.503,1.011),(.153,.078,.141),leather,18,10,k=.54)
+ ball((.348*s,-.464,.682),(.234,.096,.376),leather,18,12,R(x=.14),.52)
+ ball((.348*s,-.478,1.011),(.144,.071,.129),leather,18,10,k=.54)
  ball((.347*s,-.12,.411),(.247,.353,.081),leather,k=.56)
 box((.0,.071,.487),(.191,.59,.15),leather)
 tube((0,.163,.527),(0,.135,.69),.015,iron);ball((0,.135,.69),(.034,.035,.041),carbon)
@@ -169,4 +183,7 @@ for s in [-1,1]:
  box((s*.651,-.136,.527),(.065,1.30,.229),saddle)
  for yy in [-.598,-.55,.362]:
   box((s*.631,yy,.931),(.018,.015,.28),blk,R(y=-.151*s))
+ for side in [-1,1]:
+  path3([(x+side*u,v,z) for u,v,z in [(.12,-.403,.931),(.149,-.415,.952),(.16,-.43,1.059),(.137,-.422,1.132),(.105,-.415,1.155),(0,-.412,1.164)]],.003,'603f35',6)
+  tube((x+side*.077,-.46,.862),(x+side*.077,-.46,.957),.009,metal)
 done('Club leather',body)

@@ -14,7 +14,7 @@ const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;l
 uniform mat4 vp;out vec2 v;out vec3 w,co;flat out int k;
 void main(){w=a;v=b;co=c.rgb;k=int(c.a);gl_Position=vp*vec4(a,1.);}`,`
 in vec2 v;in vec3 w,co;flat in int k;
-uniform sampler2D road,forest,bark,academy,signs;
+uniform sampler2D road,forest,bark,academy,signs,hall;
 uniform vec3 eye;uniform vec4 car,bike;uniform float brake;
 out vec4 frag;
 float sq(float a){return a*a;}
@@ -75,9 +75,27 @@ else if(k==7){
  vec2 p=v-.5;float h=dot(p,p);col=co*(.45+exp(-h*8.)*.65);
 }
 else if(k==8){col=co*(.69+.33*texture(road,v).r)*(.72+.28*abs(cos(w.y*.524)));}
+else if(k==9){col=texture(hall,v).rgb*co+vec3(.022,.025,.054);}
+else if(k==10){vec2 uv=vec2(w.x+w.y*.67,w.z)*.19;
+ float band=sin(uv.y*7.+uv.x*3.+texture(road,uv*.69).r*4.);
+ col=co*(.095+texture(road,uv*.46).r*.56+texture(bark,uv*.46).r*.57+.11*band);}
+else if(k==11){
+ vec2 u=fract(v);float noise=fract(sin(dot(floor(v),vec2(41.63,12.93)))*3864.);
+ float panes=step(.14,u.x)*step(.146,u.y)*step(u.y,.73);
+ float shimmer=1.-smoothstep(.2,1.,fwidth(v.x)+fwidth(v.y));
+ col=co+mix(vec3(.065),step(.66,noise)*mix(vec3(.275,.415,.595),vec3(.893,.58,.238),step(.828,noise))*panes,shimmer);
+}else if(k==12){
+ float n=texture(road,w.xy*.032).r;
+ float r=sin(atan(w.x-eye.x,w.y-eye.y)*36.+n*6.+sin(w.y*2.)*.21);
+ float bank=smoothstep(26.,136.,d);
+ col=co*(.25+n*.49+.079*sin(w.x*.28+w.y*1.22+n*4.1))+vec3(.56,.217,.044)*pow(abs(r),9.)*n*bank;
+}
 float far=135.+smoothstep(1730.,1910.,car.y)*250.;
 float fog=smoothstep(7.,far,d);
-if(k==4)fog=.025;
+if(k==4||k==9)fog=.043;
+if(k==10)fog*=.77;
+if(k>=11)fog=smoothstep(80.,940.,d)*.81;
+if(k==11)col*=vec3(.737,.726,.723);
 if(k==7)fog*=.66;
 if(k==2&&d>far-10.){if(d>far+6.)discard;fog=mix(fog,1.,smoothstep(far-10.,far+6.,d));}
 vec3 fogc=mix(vec3(.083,.108,.176),vec3(.087,.101,.17),smoothstep(1820.,1900.,car.y));
@@ -101,7 +119,7 @@ function buildRoad(){
  const along=(s,h,x,z,c,r=.08)=>post(at(s,x,z),at(h,x,z),r,c,5);
  const light=(p,c,r=1)=>beacons.push({s:lo,p,c,r});
  const steel=[.43,.47,.515],ash=[.135,.14,.16],tan=[.35,.27,.206],orange=[1,.64,.24],ice=[.68,.83,1],oxide=[.58,.18,.093];
- q([48,-36,29],[-48,-36,29],[-48,-36,-1.2],[48,-36,-1.2],[.99,.96,.95],4,[.035,.008,.966,.82]);
+ academyGrounds(q,post,light);
  for(let e of [-1,1]){
   for(let j=-32;j<13;j+=4){
    let r=12+1.74*sin(j*e)+max(0,-j-8)*1.34;
@@ -125,6 +143,7 @@ function buildRoad(){
  q(at(s,-6.2),at(s,6.2),at(b,6.2),at(b,-6.2),[1,1,1],1,[-6.2,s,6.2,b]);
  if(x>6.2)for(let i of [-1,1])q(at(s,6.2*i),at(s,x*i),at(b,x2*i),at(b,6.2*i),[1,1,1],1,[6.2*i,s,x2*i,b]);
  for(let e of [-1,1]){
+ if(s===1392||s===1584)hollowRock(q,post,light,s,e);
  if(!bridge){
  let h=(3+3*sin(s*.034+e))*sm(7,38,s);
  q(at(s,e*x,-.015),at(b,e*x2,-.015),at(b,16*e,h),at(s,16*e,h),[.072,.094,.082],5,[0,s*.2,1,b*.2]);
@@ -151,7 +170,7 @@ function buildRoad(){
  if(s>=14&&!bridge&&!tun){
  if(rnd()<.53){
  let u=7.7+rnd()*4.8,r=.35+rnd()*.88,j=s+rnd()*2;
- post(at(j,e*u,-.48),at(j+1,e*(u+.33),22),r,[.28,.205,.199],9,r*.58,3);
+ if(s<1340||s>=1392)post(at(j,e*u,-.48),at(j+1,e*(u+.33),22),r,[.28,.205,.199],9,r*.58,3);
  }
  for(let jj=0;jj<4;jj++){
  let j=s+rnd()*2,x0=e*(jj==0?6.35+rnd()*1.8:11+rnd()*26),h=jj==0?.58+rnd()*1.56:jj===1?20+rnd()*26:7+rnd()*16,w=h*(jj===0?1.04:jj===1?.35:.42);
@@ -161,6 +180,7 @@ function buildRoad(){
  let u=mul([1,.6*sin(j),0],w);
  let v=mul(up,h),t=jj===0?[.48,.61,.99,1]:jj===1?[.01,.0,.46,1]:[.57,0,.92,.609];
  let col=mul(jj===0?[.52,.65,.62]:[.41,.53,.58],.65+rnd()*.42);
+ if(jj&&s>=1340&&s<1392&&jj!==3)continue;
  q(add(sub(o,u),v),add(add(o,u),v),add(o,u),sub(o,u),col,2,t);
  if(jj===1){let y=[0,w,0];q(add(sub(o,y),v),add(add(o,y),v),add(o,y),sub(o,y),col,2,t)}
  }}
@@ -192,7 +212,12 @@ function buildRoad(){
  light(o,c,s<24?1.47:2.25)
  }
  if(bridge){
- let u=6.72*e;let high=y=>9+.00165*(y-2130)**2;
+ if(s%4===0){
+ for(let j=0;j<4;j++)post(at(s+j,5.69*e,.75),at(s+j,5.69*e,1.21),.048,oxide,4);
+ along(s,s+4,5.71*e,1.22,oxide,.078);
+ if(s%24===0)light(at(s,5.71*e,1.16),ice,1.24)
+ }
+ let u=7.39*e;let high=y=>9+.00165*(y-2130)**2;
  if(s>=1968&&s<=2290){
  post(at(s,u,high(s)),at(s+2,u,high(b)),.215,oxide);
  if(s%8===0)post(at(s,u,0),at(s,u,high(s)),.057,[.58,.285,.204],5);
@@ -203,18 +228,18 @@ function buildRoad(){
  if(s%8===0)post(at(s,u,0),at(s,u,H(s)),.055,[.52,.26,.19],5)
  }}
  if([1968,2292].includes(s)){
- for(let dx of [-.77,0,.77])post(at(s,u+dx,-7),at(s,u+dx,56),1.36,oxide,4,1.03);
+ tower(q,post,light,s,e);
  for(let h of [13,25,37,49]){
  post(at(s,u,h),at(s,0,h),1.17,oxide,4);post(at(s,u,h-5),at(s,0,h),.61,oxide,4);
  light(at(s,u*.74,h-1),orange,2)
  }
  post(at(s,u,55),at(s,u,56),.4,[1,.15,.1],6);light(at(s,u,56),[1,.14,.07],3.1)
  }}
- if([54,426,794,1350,1752,2370].includes(s)){
+ if([54,426,794,1326,1752,2370].includes(s)){
  post(at(s,e*5.31),at(s,e*5.31,6.72),.14,steel);
  if(e===1){
  post(at(s,-5.32,6.42),at(s,5.32,6.42),.16,steel);
- let i=[54,426,794,1350,1752,2370].indexOf(s);
+ let i=[54,426,794,1326,1752,2370].indexOf(s);
  q(at(s-.21,-4.24,6.87),at(s-.21,4.24,6.87),at(s-.21,4.24,4.98),at(s-.21,-4.24,4.98),[.91,.94,.99],6,[0,i/8,1,(i+1)/8])
  }}
  if(s>72&&s<1790&&!tun&&s%12===0&&e*(heading(s+12)-heading(s))<-.08){
@@ -223,7 +248,7 @@ function buildRoad(){
  post(at(s+.02,p),at(s+.02,p,1.6),.035,steel,5)
  }
  }}
- put()
+ put();lo=9999;waterfront(q);put()
 }
 function signs(){
  let img=document.createElement('canvas');img.width=1024;img.height=1824;let g=img.getContext('2d');
@@ -232,9 +257,9 @@ function signs(){
  g.fillStyle='#ffad17';g.fillRect(0,1368,228,228);g.strokeStyle='#171819';g.lineWidth=43;g.beginPath();g.moveTo(77,1380);g.lineTo(165,1482);g.lineTo(77,1584);g.stroke();texture('signs',img,false)
 }
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
- sky(s);let u=use(envPr,['road','forest','bark','academy','signs']);
+ sky(s);let u=use(envPr,['road','forest','bark','academy','signs','hall']);
  gl.uniform4f(u.car,x,s,yaw,sm(10.6,11.04,t));gl.uniform4f(u.bike,bx,b,by,sm(12,13,t));gl.uniform1f(u.brake,brake);
- for(let chunk of chunks)if(chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
+ for(let chunk of chunks)if(chunk.lo===9999?s>1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
  gl.bindVertexArray(chunk.vao);gl.drawArrays(gl.TRIANGLES,0,chunk.n)}
  gl.bindVertexArray(null)
 }
