@@ -80,21 +80,57 @@ else if(k==10){vec2 uv=vec2(w.x+w.y*.67,w.z)*.19;
  float band=sin(uv.y*7.+uv.x*3.+texture(road,uv*.69).r*4.);
  col=co*(.095+texture(road,uv*.46).r*.56+texture(bark,uv*.46).r*.57+.11*band);}
 else if(k==11){
- vec2 u=fract(v);float noise=fract(sin(dot(floor(v),vec2(41.63,12.93)))*3864.);
- float panes=step(.14,u.x)*step(.146,u.y)*step(u.y,.73);
+ // Office and apartment glazing. Whole floors stay lit here and there, most rooms are dark.
+ vec2 u=fract(v),id=floor(v);float noise=fract(sin(dot(id,vec2(41.63,12.93)))*3864.),n2=fract(noise*17.3);
+ float panes=step(.15,u.x)*step(u.x,.87)*step(.17,u.y)*step(u.y,.73);
+ float level=step(.8,fract(sin(id.y*7.31+floor(v.x/14.)*3.7)*91.7));
+ float on=max(step(.72,noise),level*step(.3,noise));
+ vec3 lamp=mix(vec3(.96,.63,.27),vec3(.5,.68,.9),step(.68,n2))*(.45+.75*fract(noise*7.));
  float shimmer=1.-smoothstep(.2,1.,fwidth(v.x)+fwidth(v.y));
- col=co+mix(vec3(.065),step(.66,noise)*mix(vec3(.275,.415,.595),vec3(.893,.58,.238),step(.828,noise))*panes,shimmer);
+ col=co*(.72+.28*step(.75,u.y))+mix(vec3(.105,.085,.062),on*lamp*panes,shimmer);
 }else if(k==12){
- float n=texture(road,w.xy*.032).r;
- float r=sin(atan(w.x-eye.x,w.y-eye.y)*36.+n*6.+sin(w.y*2.)*.21);
- float bank=smoothstep(26.,136.,d);
- col=co*(.25+n*.49+.079*sin(w.x*.28+w.y*1.22+n*4.1))+vec3(.56,.217,.044)*pow(abs(r),9.)*n*bank;
+ // Bay water: long swell, wind ripple, and light columns that always run toward the viewer.
+ vec2 e=w.xy-eye.xy;float az=atan(e.x,e.y);
+ float n=texture(road,w.xy*.032+vec2(.0,.01)).r,m=texture(road,vec2(w.x*.011,w.y*.074)).r,f=texture(road,vec2(w.x*.21,w.y*.9)).r;
+ float cell=az*31.+m*1.3,h=fract(sin(floor(cell)*91.17)*437.5),g=fract(h*13.7);
+ float colm=pow(max(0.,1.-abs(fract(cell)-.5)*2.4),2.)*step(.45,h);
+ float brk=smoothstep(.42,.8,m*.55+f*.6+.16*sin(w.y*.35+n*9.));
+ float reach=smoothstep(40.,260.,d)*(1.-.45*smoothstep(700.,1100.,d));
+ float ahead=smoothstep(-.25,.5,e.y/d);
+ vec3 lampc=mix(vec3(1.,.55,.17),vec3(.62,.78,1.),step(.86,g))*(.35+.65*g);
+ col=co*(.2+n*.4+.25*m+.08*sin(w.x*.28+w.y*1.22+n*4.1));
+ col+=lampc*colm*brk*reach*ahead*.7;
+ col+=vec3(.42,.5,.66)*pow(max(0.,1.-abs(az-.5)*5.),2.)*brk*f*smoothstep(60.,300.,d)*.5;
+ col+=vec3(.28,.16,.06)*smoothstep(300.,1000.,d)*ahead*(.4+.6*m);
+}else if(k==14){
+ // Mountain: faceted rock where it is steep, duff and brush where it lies back.
+ vec3 nn=normalize(cross(dFdx(w),dFdy(w)));if(nn.z<0.)nn=-nn;
+ vec2 p=nn.z>.82?w.xy:abs(nn.x)>abs(nn.y)?w.yz:w.xz;
+ float a=texture(road,w.xy*.045).r,s2=texture(bark,vec2(p.y,p.x)*.09).r,t3=texture(road,p*.23).r,t4=texture(road,p*.047).r;
+ float t5=texture(road,p*.83).r;
+ vec3 rock=mix(vec3(.2,.21,.25),vec3(.38,.34,.3),s2)*(.3+.95*t3)*(.55+.8*t4)*(.55+.9*t5)*(1.-.4*smoothstep(.78,1.,sin(w.z*2.1+t4*9.+a*4.)));
+ vec3 duff=mix(vec3(.04,.07,.065),vec3(.075,.095,.07),a)*(.55+.8*t3);
+ vec3 alb=mix(rock,duff,smoothstep(.56,.74,nn.z+(a-.5)*.34));
+ float moon=max(0.,dot(nn,vec3(-.33,-.6,.73)));
+ vec3 lampl=max(co-1.,0.);
+ col=min(co,1.)*alb*(vec3(.3,.36,.5)+moon*vec3(.62,.72,.95))+alb*lampl+vec3(.008,.012,.022);
+}else if(k==15){
+ vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.008,.014);
+}else if(k==16){
+ // Board-formed concrete with rain streaks
+ vec2 p=vec2(w.x+w.y,w.z);float a=texture(road,p*.27).r,st=texture(road,vec2(p.x*.8,p.y*.045)).r;
+ col=co*(.5+.52*a)*(.9+.1*step(.07,fract(w.z*.8)))*(.66+.5*st);
+}else if(k==17){
+ vec2 p=v-.5;float h=dot(p,p);if(h>.25)discard;col=co*(.4+1.5*exp(-h*13.));
 }
 float far=135.+smoothstep(1730.,1910.,car.y)*250.;
 float fog=smoothstep(7.,far,d);
 if(k==4||k==9)fog=.043;
 if(k==10)fog*=.77;
 if(k>=11)fog=smoothstep(80.,940.,d)*.81;
+if(k==14||k==15)fog=smoothstep(24.,620.,d)*.93;
+if(k==16)fog=smoothstep(7.,far+90.,d);
+if(k==17)fog*=.45;
 if(k==11)col*=vec3(.737,.726,.723);
 if(k==7)fog*=.66;
 if(k==2&&d>far-10.){if(d>far+6.)discard;fog=mix(fog,1.,smoothstep(far-10.,far+6.,d));}
@@ -148,6 +184,17 @@ function buildRoad(){
  let h=(3+3*sin(s*.034+e))*sm(7,38,s);
  q(at(s,e*x,-.015),at(b,e*x2,-.015),at(b,16*e,h),at(s,16*e,h),[.072,.094,.082],5,[0,s*.2,1,b*.2]);
  if(!tun&&s>=12)q(at(s,16*e,h-.2),at(b,16*e,h-.2),at(b,e*56,13),at(s,e*56,13),[.064,.075,.112],5);
+ // Past the tunnel the hillside falls away to the bay, ending in a bluff under the bridge head
+ if(s>=1640){
+  const sea=at(2180)[2]-seaDrop-1,f=sm(1640,1800,s),g=sm(1640,1800,b);
+  q(at(s,e*56,13),at(b,e*56,13),at(b,e*(56+70*g),mix(13,sea-height(b),g)),at(s,e*(56+70*f),mix(13,sea-height(s),f)),[.9,.9,.9],14);
+  if(s===1834){
+   q(at(b,e*6.2,-.3),at(b,e*16,h),at(b+16,e*30,sea-height(b)),at(b+3,e*6.2,sea-height(b)),[.9,.9,.9],14);
+   q(at(b,e*16,h),at(b,e*56,13),at(b+10,e*126,sea-height(b)),at(b+16,e*30,sea-height(b)),[.9,.9,.9],14);
+   q(at(b,e*56,13),at(b,e*56,13),at(b,e*126,sea-height(b)),at(b+10,e*126,sea-height(b)),[.9,.9,.9],14);
+   if(e>0)q(at(b,-6.2,-.3),at(b,6.2,-.3),at(b+3,6.2,sea-height(b)),at(b+3,-6.2,sea-height(b)),[.55,.55,.55],16)
+  }
+ }
  }
  if(s>=0&&s%6===0){
  for(let x of [-.11,.11,4.72,-4.72]){
@@ -217,16 +264,25 @@ function buildRoad(){
  along(s,s+4,5.71*e,1.22,oxide,.078);
  if(s%24===0)light(at(s,5.71*e,1.16),ice,1.24)
  }
- let u=7.39*e;let high=y=>9+.00165*(y-2130)**2;
- if(s>=1968&&s<=2290){
- post(at(s,u,high(s)),at(s+2,u,high(b)),.215,oxide);
- if(s%8===0)post(at(s,u,0),at(s,u,high(s)),.057,[.58,.285,.204],5);
- }else if(s%2===0){
- let H=t=>53-abs(t-(t<2100?1968:2292))*.307;
- if(H(s)>1){
- post(at(s,u,H(s)),at(s+2,u,H(b)),.2,oxide);
- if(s%8===0)post(at(s,u,0),at(s,u,H(s)),.055,[.52,.26,.19],5)
- }}
+ let u=7.39*e;
+ // Walkway, outer rail and the stiffening girder below the deck
+ q(at(s,5.9*e,.2),at(b,5.9*e,.2),at(b,8.3*e,.2),at(s,8.3*e,.2),[.2,.215,.25],5,[0,s*.3,1,b*.3]);
+ q(at(s,8.3*e,.2),at(b,8.3*e,.2),at(b,8.3*e,-2.7),at(s,8.3*e,-2.7),[.36,.12,.075],8);
+ if(e>0)q(at(s,-8.3,-2.7),at(b,-8.3,-2.7),at(b,8.3,-2.7),at(s,8.3,-2.7),[.1,.05,.04]);
+ if(s%4===0){along(s,s+4,8.2*e,1.32,oxide,.05);along(s,s+4,8.2*e,.76,oxide,.028);post(at(s,8.2*e,.2),at(s,8.2*e,1.32),.04,oxide,4)}
+ if(s%8===0)post(at(s,8.3*e,.1),at(s+8,8.3*e,-2.6),.07,[.5,.17,.1],4);
+ // Main cable: a parabola between the towers, sagging back spans down to the anchorages
+ const back=t=>2.2+50.8*t-3.5*sin(PI*t);
+ const cab=y=>y<1968?back((y-1836)/132):y<=2292?9+.0016766*(y-2130)**2:back((2424-y)/132);
+ if(s<2424){
+ post(at(s,u,cab(s)),at(b,u,cab(b)),.27,oxide,6);
+ if(s%6===0&&cab(s)>1.7){
+  post(at(s,u,.2),at(s,u,cab(s)),.042,[.62,.3,.21],4);
+  post(at(s,u,cab(s)-.34),at(s,u,cab(s)+.34),.36,[.3,.1,.07],6)
+ }
+ if(s%12===6&&cab(s)>3){let z=cab(s)+.52,r=.3;q(at(s,u-r,z+r),at(s,u+r,z+r),at(s,u+r,z-r),at(s,u-r,z-r),[1,.84,.56],17)}
+ }
+ if(s===1836||s===2424){let [X,Y,Z]=at(s,u);blocks(q)(X,Y,Z-1,3.4,10,3.6,[.3,.3,.31])}
  if([1968,2292].includes(s)){
  tower(q,post,light,s,e);
  for(let h of [13,25,37,49]){
@@ -240,7 +296,8 @@ function buildRoad(){
  if(e===1){
  post(at(s,-5.32,6.42),at(s,5.32,6.42),.16,steel);
  let i=[54,426,794,1326,1752,2370].indexOf(s);
- q(at(s-.21,-4.24,6.87),at(s-.21,4.24,6.87),at(s-.21,4.24,4.98),at(s-.21,-4.24,4.98),[.91,.94,.99],6,[0,i/8,1,(i+1)/8])
+ q(at(s-.21,-4.24,6.87),at(s-.21,4.24,6.87),at(s-.21,4.24,4.98),at(s-.21,-4.24,4.98),[.91,.94,.99],6,[0,i/8,1,(i+1)/8]);
+ if(s===2370)finishGantry(q,post,light,s)
  }}
  if(s>72&&s<1790&&!tun&&s%12===0&&e*(heading(s+12)-heading(s))<-.08){
  const p=e*5.77;
@@ -248,18 +305,54 @@ function buildRoad(){
  post(at(s+.02,p),at(s+.02,p,1.6),.035,steel,5)
  }
  }}
- put();lo=9999;waterfront(q);put()
+ put();lo=9998;mountain(q,post);put();lo=9999;waterfront(q,post);put()
 }
 function signs(){
  let img=document.createElement('canvas');img.width=1024;img.height=1824;let g=img.getContext('2d');
  for(let [j,t] of ['Ridge Gate','Bear Creek Rd','Russian Ridge','Hollow Rock Tunnel','Bay Crossing','FINISH'].entries()){
  let y=j*228;g.fillStyle=j===5?'#8c2225':'#0e5349';g.fillRect(0,y,1024,228);g.strokeStyle='#e7ecdf';g.lineWidth=6;g.strokeRect(9,y+9,1006,210);g.fillStyle='#fffceb';g.textAlign='center';g.font='bold 85px Arial';g.fillText(t,512,y+106,955);g.font='bold 53px Arial';g.fillText(j===5?'★    ★    ★    ★    ★':'↓                 SOUTH                 ↓',512,y+190)}
- g.fillStyle='#ffad17';g.fillRect(0,1368,228,228);g.strokeStyle='#171819';g.lineWidth=43;g.beginPath();g.moveTo(77,1380);g.lineTo(165,1482);g.lineTo(77,1584);g.stroke();texture('signs',img,false)
+ g.fillStyle='#ffad17';g.fillRect(0,1368,228,228);g.strokeStyle='#171819';g.lineWidth=43;g.beginPath();g.moveTo(77,1380);g.lineTo(165,1482);g.lineTo(77,1584);g.stroke();
+ for(let i=0;i<21;i++)for(let j=0;j<6;j++){g.fillStyle=(i+j)%2?'#f4f1e6':'#15161a';g.fillRect(256+i*38,1368+j*38,38,38)}
+ g.fillStyle='#8d867a';g.fillRect(0,1596,1024,228);g.strokeStyle='#5f5a52';g.lineWidth=5;g.strokeRect(14,1610,996,200);
+ g.fillStyle='#3a3632';g.font='bold 96px Georgia';g.fillText('HOLLOW  ROCK',512,1708,900);g.font='bold 46px Georgia';g.fillText('—  1937  —',512,1780);
+ texture('signs',img,false)
 }
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
- sky(s);let u=use(envPr,['road','forest','bark','academy','signs','hall']);
+ nightSky(s);let u=use(envPr,['road','forest','bark','academy','signs','hall']);
  gl.uniform4f(u.car,x,s,yaw,sm(10.6,11.04,t));gl.uniform4f(u.bike,bx,b,by,sm(12,13,t));gl.uniform1f(u.brake,brake);
- for(let chunk of chunks)if(chunk.lo===9999?s>1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
+ for(let chunk of chunks)if(chunk.lo===9999?s>1596:chunk.lo===9998?s>1040&&s<1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
  gl.bindVertexArray(chunk.vao);gl.drawArrays(gl.TRIANGLES,0,chunk.n)}
  gl.bindVertexArray(null)
+}
+
+// Backdrop: the painted bay sheet, folded so its own bridge never stands beside the modelled one.
+const skyFold=program(full,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t;uniform float fog;out vec4 frag;
+void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);float x=fract(.71+atan(d.x,d.y)/3.14159);
+ if(x<.5)x=1.-x;
+ vec3 c=textureLod(bay,vec2(min(x,.997),clamp(.514-d.z*1.1,.0,.97)),0.).rgb;
+ c=mix(c,vec3(.085,.124,.193),fog*(1.-smoothstep(.0,.39,abs(d.z))));frag=vec4(c*.88,1.);}`);
+function nightSky(s){
+ gl.disable(gl.DEPTH_TEST);let u=use(skyFold,['bay']);
+ gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform1f(u.fog,1-sm(1600,1880,s));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)
+}
+function finishGantry(q,post,light,s){
+ const steel=[.5,.53,.57],dark=[.16,.17,.2];
+ for(let e of [-1,1]){
+  for(let d of [-.75,.75])post(at(s+d,e*5.31),at(s+d,e*5.31,7.5),.085,steel,5);
+  for(let z=0;z<7.2;z+=1.5){post(at(s-.75,e*5.31,z),at(s+.75,e*5.31,z+1.5),.035,steel,4);post(at(s-.75,e*5.31,z+1.5),at(s+.75,e*5.31,z+1.5),.035,steel,4)}
+  q(at(s-.83,e*5.31-.6,4.5),at(s-.83,e*5.31+.6,4.5),at(s-.83,e*5.31+.6,2.7),at(s-.83,e*5.31-.6,2.7),[.95,.95,.95],6,[.2515,.7505,.398,.8745]);
+  light(at(s-.9,e*5.31,7.6),[1,.93,.8],1.5)
+ }
+ for(let d of [-.75,.75])for(let z of [4.62,7.3])post(at(s+d,-5.31,z),at(s+d,5.31,z),.07,steel,5);
+ for(let i=0;i<8;i++){
+  let a=-5.31+i*1.3275,c=a+1.3275;
+  post(at(s+.75,i%2?c:a,4.62),at(s+.75,i%2?a:c,7.3),.035,steel,4);
+  post(at(s-.75,a,7.3),at(s+.75,c,7.3),.03,steel,4)
+ }
+ q(at(s-.84,-5.3,4.92),at(s-.84,5.3,4.92),at(s-.84,5.3,4.5),at(s-.84,-5.3,4.5),[.95,.95,.95],6,[.2515,.7505,.998,.7505+42/1824]);
+ for(let x of [-3.6,-1.2,1.2,3.6]){
+  post(at(s-.75,x,7.38),at(s-1.05,x,7.62),.17,dark,6,.2);
+  post(at(s-1.05,x,7.62),at(s-1.1,x,7.66),.19,[1,.96,.86],6,.19,7);
+  light(at(s-1.15,x,7.64),[1,.95,.84],1.25)
+ }
 }

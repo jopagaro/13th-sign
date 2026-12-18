@@ -32,6 +32,7 @@ Try getting on Vera's inside through Bear Creek and saving the last half of your
 | game.html, pack.py | Shell and offline packer |
 | engine.js | WebGL 2 shaders, geometry reader, actor and vehicle poses, lighting and materials |
 | world.js | Road spline, surface shading, vegetation, overhead signs, tunnel, bridge and skyline |
+| landmarks.js | Academy clock tower and wings, Hollow Rock portals and the ridge over the tunnel, bridge towers, bay water, far-shore city, ferry building and radio mast |
 | race.js | Fixed-step handling, rider pace, separation, contact penalties, shots and camera positions |
 | main.js, ui.js | Keyboard and touch, simulation loop, title, timing, instrument cluster, course map and result |
 | sound.js | Music cues, engine harmonics, stereo position, tunnel reflections and tire sounds |

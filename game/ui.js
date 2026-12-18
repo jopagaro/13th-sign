@@ -26,7 +26,7 @@ function lightFX(t,F){
  if(!F.phone){
  if(t<5.04||t>11.8&&t<16.32||t>=19.56){
  ctx.globalCompositeOperation='lighter';
- for(let a of beacons)if(a.s>F.s-65&&a.s<F.s+124)mist(a.p,a.c,a.r,.58);
+ for(let a of beacons)if(a.s>F.s-65&&a.s<F.s+124&&(F.s<1200||F.s>1720||beaconSeen(a.p)))mist(a.p,a.c,a.r,.58);
  const hal=[1,.76,.39],ruby=[1,.096,.027];
  for(let e of [-1,1]){
  if(t<5.04)mist(mv(F.mc,[e*.645,1.996,.693]),hal,.76,.59);
