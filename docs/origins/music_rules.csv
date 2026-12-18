@@ -1,0 +1,9 @@
+rival_id,event,route_id,meeting,scene_id,track_id,entry_s,priority,finish
+CLAIRE,race,*,*,*,CLAIRE_01,,10,carry
+SIMONE,race,*,*,*,SIMONE_01,,10,carry
+INEZ,race,*,*,*,INEZ_01,,10,carry
+NADIA,race,*,*,*,NADIA_01,,10,carry
+VERA,race,*,*,*,VERA_01,,10,carry
+KIT,race,*,*,*,KIT_01,,10,carry
+LEON,race,*,*,*,LEON_01,,10,carry
+NADIA,race,CLUB,2,*,NADIA_02,,20,carry

@@ -1,0 +1,7 @@
+.DS_Store
+*.blend[0-9]*
+testprofile*/
+frames/
+*.log
+__pycache__/
+*.wav

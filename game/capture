@@ -1,0 +1,25 @@
+for(let i=0;i<145&&!await e('window.ready');i++)await new Promise(r=>setTimeout(r,100));
+console.log(await e('window.ready||statusEl.textContent'))
+await e(readFileSync('pilot.js','utf8')+`
+var cout=document.createElement("canvas");cout.width=1280;cout.height=720;
+var out=cout.getContext("2d"),steps=0;
+function composite(){
+ out.drawImage(scene,0,0,1280,720);out.drawImage(hud,0,0);
+ return cout.toDataURL("image/jpeg",.937).split(",")[1]
+}
+function show(t,c=0){
+ while(steps<Math.round((t-21)*120)){
+ let a=pilot(r);raceStep(r,1/120,a);steps++}
+ paint(t,r,c,t<0?'menu':'play',true);
+ return [composite(),[t,r.s,r.v,r.rpm,r.b-r.s,r.bv,r.bx-r.x,r.skid,r.fire,r.end,r.shift]];
+}`)
+const start=Date.now();let arr=[];
+for(let i=0;i<76*24;i++){
+ let t=i/24;
+ let cam=t>=29.5&&t<33.5?2:t>=37&&t<42?1:t>=45&&t<48.4?3:t>=51.4&&t<53.8?2:t>=55.3&&t<58.4?3:t>=59.9&&t<62.2?1:0;
+ let a=await e('show('+t+','+cam+')');
+ if(i%48===0)console.log(i,roundtime(),a[1][1]);
+ writeFileSync('frames/'+String(i).padStart(5,'0')+'.jpg',Buffer.from(a[0],'base64'));arr.push(a[1]);
+}
+writeFileSync('telemetry.json',JSON.stringify(arr));
+function roundtime(){return Math.round((Date.now()-start)*.001)}

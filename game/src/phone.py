@@ -1,0 +1,28 @@
+makecol('09 • 23:59 | handset')
+phonebase=V((0,-840,20))
+cell=pivot('Handset • vibration',None,phonebase)
+sms=material('Message • Vera','ffffff',tex='sms',glow=1.06)
+sleep=material('Standby • 23:59','ffffff',tex='sleep',glow=.58)
+pad=material('Saddle leather','65372a',.041,tex='leather')
+box(-Z*.166,(7,5,.326),pad)
+for s in [-1,1]:
+ for j in range(-35,36):
+  box( V((s*1.043,j*.042,.004)),(.005,.025,.006),'c18e6c')
+ tube( V((s*1.118,-2,.002)), V((s*1.118,2,.002)),.016,leather)
+done('Passenger seat • saddle stitching')
+loft([(0,.572,1.179,-.398),(.028,.606,1.22,-.398),(.12,.61,1.22,-.398),(.16,.58,1.2,-.398)],metal,48,.22)
+loft([(.143,.591,1.209,-.398),(.175,.58,1.19,-.398),(.185,.01,.01,-.398)],blk,48,.22)
+box((0,0,.193),(1.085,1.093,.032),carbon)
+panel((0,0,.212),X,Y,sleep)
+for j in range(15):box(((j-7)*.033,.661,.183),(.014,.063,.019),iron)
+for s in [-1,1]:
+ ball((.353*s,-.685,.179),(.189,.088,.013),metal,22,7,k=.64)
+ for j in range(3):ball((.348*s,-.91-.212*j,.18),(.148,.084,.016),iron,16,7,k=.69)
+ring((0,-.716,.18),Z,.138,.036,metal)
+done('Magnesium • earpiece, keypad, bezel',cell)
+panel((0,0,0),X,Y,sms)
+screen=done('LCD • received',cell,(0,0,.214))
+sizekey(screen,5.20,.0001);sizekey(screen,5.25,1)
+for k in range(118,161):
+ t=k/24;v=sum(ga((t-a)/.09) for a in [5.25,5.49,5.73])
+ put(cell,phonebase+V((v*.017*sin(k*2.5),v*.009*cos(k*2.1),v*.006)),(0,0,v*.019*cos(k*2.7)));key(cell,t)

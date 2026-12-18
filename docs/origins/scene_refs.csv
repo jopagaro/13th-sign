@@ -1,0 +1,5 @@
+ref_id,scene_id,file,scope,keep,ignore,priority,status
+R01,MARKET,refs/01-pair.webp,Face treatment and two-shot,Painted features and silhouette contrast,"Identity, clothing combination, captions, platform UI",10,reference
+R02,CABIN,refs/02-cabin.webp,Composition and cabin,"Near profile, light upholstery, parallax","Identity, source car model, framing bars",10,reference
+R03,MARKET,refs/03-reverse.webp,Reaction close-up,"Readable cheek and brow planes, foreground depth","Face likeness, prop and source dialogue",10,reference
+R04,CLUB,refs/04-lounge.webp,Lighting and room layout,"Cobalt recesses, warm glass, long diagonal bar","Photo-level detail, exact layout",10,reference
