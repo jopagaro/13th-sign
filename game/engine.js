@@ -61,7 +61,7 @@ in vec3 w,n,c;in vec2 v;flat in int k;
 uniform vec3 eye;
 uniform vec4 mode,wardrobe;
 uniform float brake,lamp;
-uniform sampler2D actors,leather,sms,sleep,bay,academy,dial;
+uniform sampler2D actors,leather,sms,sleep,bay,academy,dial,hero;
 out vec4 frag;
 void main(){
 vec3 V=normalize(eye-w),N=normalize(n+vec3(.000001));if(dot(V,N)<0.)N=-N;
@@ -106,6 +106,11 @@ if(k>=10&&k<=12){
  if(k==10&&v.x<.49&&base.r<.21)base*=vec3(.96,1.,1.15);
 
 }
+if(k==17||k==18){
+ if(k==17){vec4 q=texture(hero,v);if(q.a<.4)discard;base=q.rgb;}
+ light=vec3(.65,.67,.76)+warm*vec3(.46,.36,.26)+moon*vec3(.23,.24,.28);
+ base+=vec3(.05,.036,.022)*edge;
+}
 if(wardrobe.w>0.){
  if((k==10&&base.r<.42)||k==9)base=wardrobe.rgb*(.45+dot(base,vec3(1.55)));
  if(k==11&&base.r<.34)base*=vec3(wardrobe.w);
@@ -133,7 +138,7 @@ frag=vec4(mix(col,vec3(.105,.137,.21),fog),alpha);
 function mat12(a){return [a[0],a[1],a[2],0,a[3],a[4],a[5],0,a[6],a[7],a[8],0,a[9],a[10],a[11],1]}
 function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake){
  let z=clamp((t-4)*8,0,147.999),j=floor(z),showBike=bdist-dist<160&&bdist-dist> -45&&t>11;
- const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial']);
+ const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
  gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const glass=[];

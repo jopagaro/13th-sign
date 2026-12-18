@@ -4,7 +4,7 @@ async function setup(){
  let c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d');g.drawImage(im,0,0);let v=g.getImageData(0,0,c.width,c.height),b=v.data;
  for(let i=0;i<b.length;i+=4){let spill=min(b[i],b[i+2])-b[i+1];if(spill>53){b[i]=18;b[i+1]=28;b[i+2]=22;b[i+3]=0}else if(spill>13){b[i]-=spill;b[i+2]-=spill}}
  g.putImageData(v,0,0);im=c}
- texture(k,im,!['actors','academy','forest'].includes(k))}));
+ texture(k,im,!['actors','academy','forest','hero'].includes(k))}));
  data.images=null;meshes();signs();buildRoad();statusEl.style.display='none';window.ready=true;
  if(!testing)run()
 }setup().catch(e=>{console.error(e.stack);statusEl.textContent=e.message})
