@@ -1368,10 +1368,10 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   // To start at night in Room 207 instead, write from: 'room'. To play all of Friday, write to: 'bed'.
   const RUN = { from: 'classroom', to: 'altair' };
 
-  const CLASSROOM = '../classroom/The-13th-Sign-English.html';
-  const HALL = '../dorm/The-13th-Sign-North-Hall.html';
+  // From his desk to the Porsche is one walk on one page (../opening): the classroom, North Hall, Room 207 and the quad, joined at their
+  // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
+  const OPENING = '../opening/The-13th-Sign-Opening.html';
   const ROOM = '../room/The-13th-Sign-Room-207.html';
-  const COURTYARD = '../courtyard/The-13th-Sign-Courtyard.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
   const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
   const ALTAIR = '../altair/The-13th-Sign-Altair.html';
@@ -1399,7 +1399,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   D.missions.friday = [
     // ------------------------------------------------------------ 3:15 PM · The New Boy
     {
-      id: 'classroom', scene: CLASSROOM, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
+      id: 'classroom', scene: OPENING, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
       nocard: S => !!S.flag('clip.opening'),                  // the clip ends on that title itself
       objective: S => S.flag('dlg.classroom') ? 'Leave the classroom' : 'English class',
       onEnter(S) {
@@ -1410,13 +1410,13 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
     },
     {
-      id: 'hall', scene: HALL, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
+      id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
       objective: 'Find your room · 207'
     },
     // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: ROOM, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
-      hold: 2200,                                            // he opened this door in the afternoon: black, the hour, then night
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
@@ -1426,11 +1426,11 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       done: goalAnd('room', S => S.phone.delivered('vera-gates'))
     },
     {
-      id: 'sneak', scene: HALL, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
+      id: 'sneak', scene: OPENING, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: COURTYARD, todo: NOT_BUILT_YET.includes('courtyard'), mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
       objective: 'Reach the Porsche'
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
@@ -4926,7 +4926,7 @@ const MIRZ=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]),MIRY=new Float32
 function target(i,w,hh){let f=targets[i];if(!f||f.w!==w||f.h!==hh){if(f){gl.deleteTexture(f.t);gl.deleteRenderbuffer(f.rb);gl.deleteFramebuffer(f.fb)}
   const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,hh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,hh);const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);f=targets[i]={t,rb,fb,w,h:hh}}return f}
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);f=targets[i]={t,rb,fb,w,h:hh}}gl.bindFramebuffer(gl.FRAMEBUFFER,f.fb);return f}   // bound every time: the mirror pictures must be redrawn each frame, not only when they are made
 const SAv=new Float32Array(segs.flatMap(s=>[...s.a,s.i])),SBv=new Float32Array(segs.flatMap(s=>[...s.b,s.k])),SKv=new Float32Array(segs.flatMap(s=>s.c)),SOv=new Float32Array(segs.flatMap(s=>s.occ)),texUnit=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
 function scenePass(which,vp,eye,view,L,LC,cam,fw){gl.clearColor(0,.002,.006,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC);gl.uniform4fv(pr.u.SA,SAv);gl.uniform4fv(pr.u.SB,SBv);gl.uniform3fv(pr.u.SK,SKv);gl.uniform4fv(pr.u.SO,SOv);gl.uniform3fv(pr.u.MD,MD);gl.uniform1i(pr.u.pool,1);gl.uniform4fv(pr.u.SPp,SPp);gl.uniform4fv(pr.u.SPd,SPd);gl.uniform3fv(pr.u.SPc,SPc);gl.uniform1f(pr.u.hz,HAZE)};

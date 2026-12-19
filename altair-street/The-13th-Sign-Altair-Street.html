@@ -1367,10 +1367,10 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   // To start at night in Room 207 instead, write from: 'room'. To play all of Friday, write to: 'bed'.
   const RUN = { from: 'classroom', to: 'altair' };
 
-  const CLASSROOM = '../classroom/The-13th-Sign-English.html';
-  const HALL = '../dorm/The-13th-Sign-North-Hall.html';
+  // From his desk to the Porsche is one walk on one page (../opening): the classroom, North Hall, Room 207 and the quad, joined at their
+  // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
+  const OPENING = '../opening/The-13th-Sign-Opening.html';
   const ROOM = '../room/The-13th-Sign-Room-207.html';
-  const COURTYARD = '../courtyard/The-13th-Sign-Courtyard.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
   const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
   const ALTAIR = '../altair/The-13th-Sign-Altair.html';
@@ -1398,7 +1398,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   D.missions.friday = [
     // ------------------------------------------------------------ 3:15 PM · The New Boy
     {
-      id: 'classroom', scene: CLASSROOM, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
+      id: 'classroom', scene: OPENING, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
       nocard: S => !!S.flag('clip.opening'),                  // the clip ends on that title itself
       objective: S => S.flag('dlg.classroom') ? 'Leave the classroom' : 'English class',
       onEnter(S) {
@@ -1409,13 +1409,13 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
     },
     {
-      id: 'hall', scene: HALL, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
+      id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
       objective: 'Find your room · 207'
     },
     // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: ROOM, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
-      hold: 2200,                                            // he opened this door in the afternoon: black, the hour, then night
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
@@ -1425,11 +1425,11 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       done: goalAnd('room', S => S.phone.delivered('vera-gates'))
     },
     {
-      id: 'sneak', scene: HALL, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
+      id: 'sneak', scene: OPENING, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: COURTYARD, todo: NOT_BUILT_YET.includes('courtyard'), mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
       objective: 'Reach the Porsche'
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up

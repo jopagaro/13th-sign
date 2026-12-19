@@ -1,0 +1,942 @@
+{
+ "meta": {
+  "title": "Saturday: what is said while driving",
+  "source": "Written by build.py from SCRIPT.md. Change the line there.",
+  "how_to_play": [
+   "Same shape as ../friday-part-two/road.json, except that `at` carries `share`, the part of the road already driven (0 to 1), because these roads are not built. Metres = share x ROUTE.length.",
+   "`grid` is said before the start. `near`: close behind the rival. `pass`: Eli goes past. `back`: the rival takes the place back. Each plays once.",
+   "`won` or `lost` play with the cars standing at the end, before the result card. `flag` keeps the result (1 or 0). Won or lost, the day goes on.",
+   "`hill` and `harbor` (libra) play when the player has chosen a side of the fork."
+  ]
+ },
+ "road": {
+  "cancer": {
+   "title": "Cancer",
+   "flag": "cancer.won",
+   "note": "CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Coralie: 911 Turbo Cabriolet. Eli: the cream Cabriolet. Radios on 13; Charlie has the third one on the beach.",
+   "grid": [
+    {
+     "who": "CORALIE",
+     "text": "Are you on thirteen?"
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah. Charlie said it was free."
+    },
+    {
+     "who": "CORALIE",
+     "text": "It's not free. It's fine! Stay on."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.06,
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Is this on?"
+      },
+      {
+       "who": "CORALIE",
+       "text": "Hi, friend!"
+      }
+     ]
+    },
+    {
+     "share": 0.22,
+     "lines": [
+      {
+       "who": "CORALIE",
+       "text": "That's my dentist's house. Wave!"
+      }
+     ]
+    },
+    {
+     "share": 0.48,
+     "lines": [
+      {
+       "who": "CORALIE",
+       "text": "Honk at the lighthouse. You have to."
+      },
+      {
+       "cue": "honk",
+       "note": "Two horns. After a moment, the lighthouse.",
+       "pause": 1400
+      },
+      {
+       "who": "CORALIE",
+       "text": "He loves it."
+      }
+     ]
+    },
+    {
+     "share": 0.72,
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Eli. She moved her chair."
+      },
+      {
+       "who": "ELI",
+       "text": "Closer?"
+      },
+      {
+       "who": "CHARLIE",
+       "text": "No."
+      }
+     ]
+    }
+   ],
+   "near": [
+    {
+     "who": "CORALIE",
+     "text": "You're so close! Did you need something?"
+    }
+   ],
+   "pass": [
+    {
+     "who": "CORALIE",
+     "text": "Hey! No. Hey!"
+    }
+   ],
+   "back": [
+    {
+     "who": "CORALIE",
+     "text": "Sorry! I'm not sorry."
+    }
+   ],
+   "won": [
+    {
+     "who": "CORALIE",
+     "text": "I'm not mad."
+    },
+    {
+     "who": "ELI",
+     "text": "Okay."
+    },
+    {
+     "who": "CORALIE",
+     "text": "Give me a second."
+    },
+    {
+     "cue": "coralie-bread",
+     "note": "She eats a roll, with her back to him, looking at the sea.",
+     "pause": 1400
+    },
+    {
+     "who": "CORALIE",
+     "text": "Okay. Come here."
+    },
+    {
+     "cue": "hug",
+     "note": "She hugs him. It is a long one. There is butter on his shirt now.",
+     "pause": 1400
+    }
+   ],
+   "lost": [
+    {
+     "who": "CORALIE",
+     "text": "You were so good! You were almost there!"
+    },
+    {
+     "who": "ELI",
+     "text": "I was behind you."
+    },
+    {
+     "who": "CORALIE",
+     "text": "For so long!"
+    },
+    {
+     "cue": "hug",
+     "note": "She hugs him. There is butter on his shirt now.",
+     "pause": 1400
+    }
+   ]
+  },
+  "taurus": {
+   "title": "Taurus",
+   "flag": "taurus.won",
+   "note": "TAURUS, 4:00 PM. The estate road, one lap through the vines, about 3 km, dust. Grant: Aston Martin Vanquish. The table listens on 13.",
+   "grid": [
+    {
+     "who": "GRANT",
+     "text": "Don't touch the vines."
+    },
+    {
+     "who": "ELI",
+     "text": "Okay."
+    },
+    {
+     "who": "GRANT",
+     "text": "They're older than you."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.12,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "Who's winning?"
+      },
+      {
+       "who": "GRANT",
+       "text": "It's been nine seconds."
+      }
+     ]
+    },
+    {
+     "share": 0.34,
+     "lines": [
+      {
+       "who": "GRANT",
+       "text": "That's Hank on the tractor. Wave."
+      }
+     ]
+    },
+    {
+     "share": 0.66,
+     "lines": [
+      {
+       "who": "CORALIE",
+       "text": "You guys! There's cake!"
+      },
+      {
+       "who": "GRANT",
+       "text": "What kind?"
+      },
+      {
+       "who": "CORALIE",
+       "text": "Lemon."
+      },
+      {
+       "cue": "grant-cake",
+       "note": "The Vanquish goes noticeably faster from here.",
+       "pause": 1400
+      }
+     ]
+    }
+   ],
+   "near": [
+    {
+     "who": "GRANT",
+     "text": "No."
+    }
+   ],
+   "pass": [
+    {
+     "who": "GRANT",
+     "text": "I'll wait."
+    }
+   ],
+   "back": [
+    {
+     "who": "GRANT",
+     "text": "There."
+    }
+   ],
+   "won": [
+    {
+     "who": "GRANT",
+     "text": "You touched a vine."
+    },
+    {
+     "who": "ELI",
+     "text": "Which one?"
+    },
+    {
+     "who": "GRANT",
+     "text": "I know which one."
+    },
+    {
+     "who": "GRANT",
+     "text": "Take the case."
+    }
+   ],
+   "lost": [
+    {
+     "who": "ELI",
+     "text": "What'd I do wrong?"
+    },
+    {
+     "who": "GRANT",
+     "text": "You hurried."
+    },
+    {
+     "who": "GRANT",
+     "text": "Take the case anyway. Nobody drinks it."
+    }
+   ]
+  },
+  "sagittarius": {
+   "title": "Sagittarius",
+   "flag": "sagittarius.won",
+   "note": "SAGITTARIUS, 5:10 PM. The coast highway north, the long one: 9 to 10 km, wide and fast, the sun going into the sea on the left. Alexander: Ford GT. He talks the whole way.",
+   "grid": [
+    {
+     "who": "ALEXANDER",
+     "text": "It's one road. You can't get lost."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "I've been lost on it twice."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.08,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "Have you been to Norway?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "You'd hate it. Come in June."
+      }
+     ]
+    },
+    {
+     "share": 0.24,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "Look at that."
+      },
+      {
+       "who": "ELI",
+       "text": "At what?"
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "All of it."
+      }
+     ]
+    },
+    {
+     "share": 0.42,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "Do you like her?"
+      },
+      {
+       "who": "ELI",
+       "text": "Who?"
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "Okay."
+      }
+     ]
+    },
+    {
+     "share": 0.58,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "She doesn't usually call people, you know."
+      },
+      {
+       "who": "ELI",
+       "text": "Who doesn't?"
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "Okay!"
+      }
+     ]
+    },
+    {
+     "share": 0.76,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "I need gas."
+      },
+      {
+       "who": "ELI",
+       "text": "Now?"
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "No. A while ago."
+      }
+     ]
+    }
+   ],
+   "near": [
+    {
+     "who": "ALEXANDER",
+     "text": "I can see you! Hi!"
+    }
+   ],
+   "pass": [
+    {
+     "who": "ALEXANDER",
+     "text": "Oh, that's good. Do that again."
+    }
+   ],
+   "back": [
+    {
+     "who": "ALEXANDER",
+     "text": "See, there, you braked."
+    }
+   ],
+   "won": [
+    {
+     "who": "ALEXANDER",
+     "text": "That was great. Where are we?"
+    },
+    {
+     "who": "ELI",
+     "text": "That's my school."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "It looks like a hospital."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "See you at eight. Be surprised."
+    }
+   ],
+   "lost": [
+    {
+     "who": "ALEXANDER",
+     "text": "You brake early."
+    },
+    {
+     "who": "ELI",
+     "text": "I heard."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "No, early's good. You can't fix late."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "See you at eight. Be surprised."
+    }
+   ]
+  },
+  "libra": {
+   "title": "Libra",
+   "flag": "libra.won",
+   "note": "LIBRA, 10:05 PM. From the townhouse to Orpheus, about 4 km. After 1 km the road divides and the player chooses: over the hill (short, steep, tracks in the road, quicker if driven well) or round the harbor (wide, easy, longer). Bianca takes the other one. Bianca: Maserati GranSport. `hill` and `harbor` play when he has chosen.",
+   "grid": [
+    {
+     "who": "BIANCA",
+     "text": "Ready, or do you want a minute?"
+    },
+    {
+     "who": "ELI",
+     "text": "Ready."
+    },
+    {
+     "who": "BIANCA",
+     "text": "I want a minute."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.1,
+     "lines": [
+      {
+       "who": "BIANCA",
+       "text": "Was that red?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yours or mine?"
+      },
+      {
+       "who": "BIANCA",
+       "text": "Either."
+      }
+     ]
+    },
+    {
+     "share": 0.72,
+     "lines": [
+      {
+       "cue": "phone",
+       "note": "A phone rings in her car.",
+       "pause": 1400
+      },
+      {
+       "who": "BIANCA",
+       "text": "Maman? No, I'm in the library."
+      },
+      {
+       "who": "BIANCA",
+       "text": "It's a very loud book."
+      }
+     ]
+    }
+   ],
+   "hill": [
+    {
+     "who": "BIANCA",
+     "text": "Vera told you."
+    },
+    {
+     "who": "ELI",
+     "text": "No."
+    },
+    {
+     "who": "BIANCA",
+     "text": "She did."
+    }
+   ],
+   "harbor": [
+    {
+     "who": "BIANCA",
+     "text": "Oh, good. It's prettier."
+    }
+   ],
+   "near": [
+    {
+     "who": "BIANCA",
+     "text": "Are you following me or chasing me?"
+    }
+   ],
+   "pass": [
+    {
+     "who": "BIANCA",
+     "text": "Now I have to decide how I feel."
+    }
+   ],
+   "back": [
+    {
+     "who": "BIANCA",
+     "text": "I've decided."
+    }
+   ],
+   "won": [
+    {
+     "who": "BIANCA",
+     "text": "I let you."
+    },
+    {
+     "who": "ELI",
+     "text": "Did you?"
+    },
+    {
+     "who": "BIANCA",
+     "text": "I'm still deciding. I'll go and listen to Leo."
+    }
+   ],
+   "lost": [
+    {
+     "who": "BIANCA",
+     "text": "You're last."
+    },
+    {
+     "who": "ELI",
+     "text": "There's two of us."
+    },
+    {
+     "who": "BIANCA",
+     "text": "Then you're also second. Leo's the loud one."
+    }
+   ]
+  },
+  "scorpio": {
+   "title": "Scorpio",
+   "flag": "scorpio.won",
+   "note": "SCORPIO, 10:40 PM. About 5 km at night, from Orpheus through the long tunnel to the plaza. Motorcycles. Scarlett: MV Agusta F4, red and silver. Eli: the black one. Headsets; she hardly uses hers.",
+   "grid": [
+    {
+     "who": "SCARLETT",
+     "text": "This is on."
+    },
+    {
+     "who": "ELI",
+     "text": "Okay."
+    },
+    {
+     "who": "SCARLETT",
+     "text": "I won't use it much."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.1,
+     "lines": [
+      {
+       "who": "SCARLETT",
+       "text": "You're holding on too tight."
+      },
+      {
+       "who": "ELI",
+       "text": "To what?"
+      },
+      {
+       "who": "SCARLETT",
+       "text": "Everything."
+      }
+     ]
+    },
+    {
+     "share": 0.32,
+     "lines": [
+      {
+       "who": "SCARLETT",
+       "text": "Now watch."
+      },
+      {
+       "who": "ELI",
+       "text": "Watch what?"
+      },
+      {
+       "cue": "lights-out",
+       "note": "In the tunnel her tail lamp goes out. For four seconds there is only the sound. Then she is somewhere else.",
+       "pause": 1400
+      }
+     ]
+    },
+    {
+     "share": 0.6,
+     "lines": [
+      {
+       "who": "SCARLETT",
+       "text": "What did Vera say to you?"
+      },
+      {
+       "who": "ELI",
+       "text": "When?"
+      },
+      {
+       "who": "SCARLETT",
+       "text": "On the landing."
+      },
+      {
+       "who": "ELI",
+       "text": "Nothing."
+      },
+      {
+       "who": "SCARLETT",
+       "text": "That's a long time to say nothing."
+      }
+     ]
+    }
+   ],
+   "near": [
+    {
+     "who": "SCARLETT",
+     "text": "I know you're there."
+    }
+   ],
+   "pass": [
+    {
+     "who": "SCARLETT",
+     "text": "I'll remember that."
+    }
+   ],
+   "back": [
+    {
+     "who": "SCARLETT",
+     "text": "I remembered."
+    }
+   ],
+   "won": [
+    {
+     "who": "SCARLETT",
+     "text": "Keep it. Until the next one."
+    },
+    {
+     "who": "ELI",
+     "text": "The bike?"
+    },
+    {
+     "who": "SCARLETT",
+     "text": "I'll come and get it. You won't hear me."
+    }
+   ],
+   "lost": [
+    {
+     "who": "SCARLETT",
+     "text": "You looked behind you."
+    },
+    {
+     "who": "ELI",
+     "text": "You weren't in front."
+    },
+    {
+     "who": "SCARLETT",
+     "text": "No."
+    },
+    {
+     "who": "SCARLETT",
+     "text": "Keep it for the next one. You'll want it."
+    }
+   ]
+  },
+  "leo": {
+   "title": "Leo",
+   "flag": "leo.won",
+   "note": "LEO, 11:50 PM. Eight racers, about 7 km: the plaza, downtown, the waterfront, the Ascension Bridge and back to Altair. Leo (Lamborghini Murciélago), Aria, Grant, Coralie and Alexander in cars; Scarlett and Gemma on motorcycles; Eli on whatever he picked. All on channel 13. A cheerful mess.",
+   "at": [
+    {
+     "share": 0.05,
+     "lines": [
+      {
+       "who": "LEONARDO",
+       "text": "Is everybody looking?"
+      },
+      {
+       "who": "GRANT",
+       "text": "You went before the scarf."
+      },
+      {
+       "who": "LEONARDO",
+       "text": "I am the scarf."
+      }
+     ]
+    },
+    {
+     "share": 0.16,
+     "lines": [
+      {
+       "who": "CORALIE",
+       "text": "Everyone's so fast!"
+      },
+      {
+       "who": "ARIA",
+       "text": "That's the idea."
+      }
+     ]
+    },
+    {
+     "share": 0.3,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "Was that the turn?"
+      },
+      {
+       "who": "GRANT",
+       "text": "Yes."
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "Okay. See you over there."
+      },
+      {
+       "cue": "alexander-wrong",
+       "note": "The Ford GT goes straight on. It comes back in from a side street at .5, ahead of somebody.",
+       "pause": 1400
+      }
+     ]
+    },
+    {
+     "share": 0.44,
+     "lines": [
+      {
+       "who": "GEMMA",
+       "text": "Right lane. Everybody in the right lane. Eli, not you, you're good."
+      }
+     ]
+    },
+    {
+     "share": 0.62,
+     "lines": [
+      {
+       "who": "LEONARDO",
+       "text": "Slow down. Nobody's looking at the bridge."
+      },
+      {
+       "who": "ARIA",
+       "text": "Nobody's slowing down, Leo."
+      }
+     ]
+    },
+    {
+     "share": 0.8,
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Is this on?"
+      },
+      {
+       "who": "LEONARDO",
+       "text": "Who's that?"
+      },
+      {
+       "who": "CHARLIE",
+       "text": "It's Charlie. I'm in bed. I can hear all of you."
+      },
+      {
+       "who": "CORALIE",
+       "text": "Hi, friend!"
+      }
+     ]
+    }
+   ],
+   "near": [
+    {
+     "who": "LEONARDO",
+     "text": "Yes! Come up here, where they can see us!"
+    }
+   ],
+   "pass": [
+    {
+     "who": "LEONARDO",
+     "text": "Beautiful! I'm furious!"
+    }
+   ],
+   "back": [
+    {
+     "who": "LEONARDO",
+     "text": "And he returns!"
+    }
+   ],
+   "won": [
+    {
+     "who": "LEONARDO",
+     "text": "You saw that! Everybody saw that!"
+    },
+    {
+     "who": "ELI",
+     "text": "You lost."
+    },
+    {
+     "who": "LEONARDO",
+     "text": "I lost magnificently. Come, I'll tell you how it was."
+    }
+   ],
+   "lost": [
+    {
+     "who": "LEONARDO",
+     "text": "Did you see it? From the back?"
+    },
+    {
+     "who": "ELI",
+     "text": "Most of it."
+    },
+    {
+     "who": "LEONARDO",
+     "text": "Good. Come inside, I'll tell you the rest."
+    }
+   ]
+  },
+  "virgo": {
+   "title": "Virgo",
+   "flag": "virgo.won",
+   "note": "VIRGO, 1:35 AM. Altair to the gates of Redwood: the road of Keep Up, the other way. Porsche against Ducati 996. She does not wait, and the player can lose. The radio is on and almost nothing is said on it. No music until the bridge.",
+   "grid": [
+    {
+     "who": "ELI",
+     "text": "Is this on?"
+    },
+    {
+     "who": "VERA",
+     "text": "Yeah."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.28,
+     "lines": [
+      {
+       "cue": "sits-up",
+       "note": "On the bridge she sits up and takes one hand off the bars. For three seconds nobody is racing.",
+       "pause": 2200
+      },
+      {
+       "who": "VERA",
+       "text": "There's nobody on it."
+      },
+      {
+       "who": "ELI",
+       "text": "On what?"
+      },
+      {
+       "who": "VERA",
+       "text": "The bridge."
+      },
+      {
+       "cue": "down",
+       "note": "She goes down behind the screen again. So that is over.",
+       "pause": 2200
+      }
+     ]
+    },
+    {
+     "share": 0.74,
+     "lines": [
+      {
+       "who": "VERA",
+       "text": "You always brake here."
+      }
+     ]
+    },
+    {
+     "share": 0.96,
+     "lines": [
+      {
+       "who": "VERA",
+       "text": "Lights off. Briggs."
+      },
+      {
+       "cue": "roll",
+       "note": "They roll the last hundred yards with the lamps out and the engines off.",
+       "pause": 2200
+      }
+     ]
+    }
+   ],
+   "near": [
+    {
+     "who": "VERA",
+     "text": "You're still here."
+    }
+   ],
+   "pass": [
+    {
+     "who": "VERA",
+     "text": "Oh."
+    }
+   ],
+   "back": [
+    {
+     "who": "VERA",
+     "text": "Hi."
+    }
+   ],
+   "won": [
+    {
+     "who": "VERA",
+     "text": "Okay."
+    },
+    {
+     "who": "ELI",
+     "text": "Okay, what?"
+    },
+    {
+     "who": "VERA",
+     "text": "Okay, you won. Don't make it a thing."
+    }
+   ],
+   "lost": [
+    {
+     "who": "VERA",
+     "text": "You brake early."
+    },
+    {
+     "who": "ELI",
+     "text": "Everybody keeps saying that."
+    },
+    {
+     "who": "VERA",
+     "text": "I told them to."
+    }
+   ]
+  }
+ }
+}

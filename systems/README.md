@@ -55,7 +55,7 @@ That is the whole integration. Everything below is optional.
 A mission is an array of steps in `Sign13Data.missions`. Each step names the page that plays it.
 
 ```js
-{ id: 'room', scene: '../room/The-13th-Sign-Room-207.html', mode: 'onfoot',   // 'onfoot' | 'drive' | 'race' | 'cine'
+{ id: 'room', scene: '../opening/The-13th-Sign-Opening.html', mode: 'onfoot',   // 'onfoot' | 'drive' | 'race' | 'cine'
   title: 'Front Gates', time: '22:38', loc: 'academy',
   objective: 'Sneak out of North Hall',       // string, or S => string
   tasks: [{ id: 'aria', text: 'Meet Aria' }], // optional checklist
@@ -67,7 +67,7 @@ A mission is an array of steps in `Sign13Data.missions`. Each step names the pag
 When a step finishes, Sign13 saves, fades to black and opens the next step's page as
 
 ```
-../room/The-13th-Sign-Room-207.html#m=friday&s=room&sv=<save>&next=../dorm/The-13th-Sign-North-Hall.html
+../opening/The-13th-Sign-Opening.html#m=friday&s=room&sv=<save>&next=../routes/keep-up/The-13th-Sign-Keep-Up.html
 ```
 
 - `m` and `s` name the mission and step. On arrival the hash wins over any stored save.
@@ -91,6 +91,10 @@ When a step finishes, Sign13 saves, fades to black and opens the next step's pag
 **The run.** `RUN` at the top of `friday.js` names the first and the last step: now `classroom` to `altair`. Steps outside it
 are left out without a word. To play all of Friday write `to: 'bed'`; to start at night write `from: 'room'`. The last step
 ends with `missionMeta.friday.end`: black, Charlie's texts, the title and the model credits. Nothing follows it.
+
+**The opening.** `classroom`, `hall`, `room`, `sneak` and `courtyard` are all played on `../opening/The-13th-Sign-Opening.html`,
+one walk without a page change. Saves hold the step, not the page, so older ones go on there. The pages in `classroom/`,
+`dorm/`, `room/` and `courtyard/` are for opening one scene alone.
 
 **The opening clip.** Put the video at `cutscenes/opening.mp4` (beside `PLAY.html`; H.264 and AAC, 16:9; the path is
 `missionMeta.friday.clip` in `friday.js`). "Play from the start" plays it first, with sound; Enter, Space, Esc, E or a click skips

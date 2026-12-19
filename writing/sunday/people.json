@@ -1,0 +1,170 @@
+{
+ "meta": {
+  "title": "New people for roster.json",
+  "notes": [
+   "Same fields as writing/roster.json. To be moved there once the author has agreed.",
+   "Everybody else who speaks on Sunday is in ../roster.json, ../friday-part-two/people.json or ../saturday/people.json. Naomi and Marina are there too, as BOOTS and SOMEBODY; from Sunday on they have their names, and these two entries replace those.",
+   "The unknown number is Marina: \"I have yours.\" Nobody says so."
+  ]
+ },
+ "characters": [
+  {
+   "id": "naomi",
+   "who": "NAOMI",
+   "name": "Naomi Akiyama",
+   "group": "twelve",
+   "year": "Not at Redwood",
+   "age": 21,
+   "room": null,
+   "look": "Short black bob, coveralls, a stopwatch on a cord, the boots from Saturday.",
+   "personality": "Measures. Finds being told a number more polite than being told something nice.",
+   "tonight": "Sunday: has done the floor.",
+   "friends": [
+    "grant",
+    "gemma",
+    "vera"
+   ],
+   "enemies": [],
+   "car": "Honda CBR1000RR",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "marina",
+   "who": "MARINA",
+   "name": "Marina Delphine",
+   "group": "twelve",
+   "year": "Not at Redwood",
+   "age": 21,
+   "room": null,
+   "look": "Light eyes, hair pinned up with a pencil, Saturday's pale silk with a gray coat over it. The eye goes past her; look twice and she is the best-looking person in the room.",
+   "personality": "Frank, unhurried, usually eating. Answers exactly what was asked. Has been standing next to you for some time.",
+   "tonight": "Sunday: at Elysium before anybody. Then work.",
+   "friends": [
+    "vera",
+    "bianca"
+   ],
+   "enemies": [],
+   "car": "Porsche Carrera GT, silver",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "benedict",
+   "who": "FATHER BENEDICT",
+   "name": "Father Benedict",
+   "group": "faculty",
+   "year": "Chaplain",
+   "age": null,
+   "room": null,
+   "look": "Seventies, white hair, a cassock with a cardigan over it.",
+   "personality": "As in the plan, section 5: occasionally helps. Never says that he is helping.",
+   "tonight": "Sunday: keeping the Headmaster on the subject of the roof.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "imogen",
+   "who": "IMOGEN",
+   "name": "Imogen",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 26,
+   "room": null,
+   "look": "White dress, clipboard, flat shoes.",
+   "personality": "Polite the way a locked door is polite.",
+   "tonight": "Has a list.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "odell",
+   "who": "ODELL",
+   "name": "Odell Crane",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 24,
+   "room": null,
+   "look": "Six foot five, beard, leather, socks.",
+   "personality": "Gentle. Worried about the floor.",
+   "tonight": "Sunday: not scared of Naomi.",
+   "friends": [
+    "pru"
+   ],
+   "enemies": [],
+   "car": "Harley-Davidson V-Rod, black",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "pru",
+   "who": "PRU",
+   "name": "Prudence Whitlock",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 25,
+   "room": null,
+   "look": "Cropped bleached hair, leather, socks with pineapples on them.",
+   "personality": "Says what Odell is not saying.",
+   "tonight": "Sunday: standing outside since ten.",
+   "friends": [
+    "odell"
+   ],
+   "enemies": [],
+   "car": "Harley-Davidson V-Rod, silver",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "cash-man",
+   "who": "MAN WITH CASH",
+   "name": "A man with four hundred dollars",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 48,
+   "room": null,
+   "look": "Windbreaker, an envelope.",
+   "personality": "Saw a card. Came a long way.",
+   "tonight": "Sunday: can take it today.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "unknown",
+   "who": "UNKNOWN NUMBER",
+   "name": "Unknown number",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 21,
+   "room": null,
+   "look": "Not seen.",
+   "personality": "Lower case. One comma, one period.",
+   "tonight": "Monday, 7:49 AM.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "nell",
+   "who": "NELL",
+   "name": "Nell Whitaker",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 19,
+   "room": null,
+   "look": "Corduroy jacket, freckles, a hand on Julian's arm.",
+   "personality": "Friendly and unembarrassed. The one true story Julian never told.",
+   "tonight": "Sunday: drove up from the coast.",
+   "friends": [
+    "julian",
+    "tess"
+   ],
+   "enemies": [],
+   "car": null,
+   "in_hall_tonight": false
+  }
+ ]
+}

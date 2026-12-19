@@ -1,0 +1,30 @@
+"""Packs the opening into one HTML file that opens straight from disk: the classroom, North Hall, Room 207 and the courtyard, joined at their doors."""
+import gzip,base64,json,re,sys,io
+from pathlib import Path
+r=Path(__file__).resolve().parent;root=Path(sys.argv[1]) if len(sys.argv)>1 else r.parent
+sys.path.insert(0,str(r));import adapt,adapt2
+read=lambda p:(root/p).read_text()
+only=sys.argv[2].split(',') if len(sys.argv)>2 else ['hall','room','classroom','yard']
+page=read('dorm/The-13th-Sign-North-Hall.html')
+# the hall's data as its own build packed it (furniture, art, Mrs. Caldwell); the hero in it is the one every scene uses
+grab=lambda a,b:page[page.index(a)+len(a):page.index(b,page.index(a))]
+words=grab('<script>window.WRITING=',';window.DATA=');data=json.loads(grab(';window.DATA=',';window.ZIP='));z=json.loads(grab(';window.ZIP=',';</script><script type="text/plain"'))
+atlas=data.pop('atlas');info=data.pop('info')
+def hud(p):
+    h=read(p);css=h[h.index('<style>')+7:h.index('</style>')];body=h[h.index('<canvas id="scene"></canvas>')+28:];body=body[:body.index('<script')]
+    body=body.strip();assert body.endswith('</div></div>') or body.endswith('</div>');body=re.sub(r'</div>$','',body)          # the stage's own closing tag
+    css='\n'.join(l for l in css.split('\n') if not l.startswith(('html,body','#stage','#scene')));return '<style>:host{font-family:Georgia,"Times New Roman",serif;color:#eadfc4}'+css+'#title{display:none!important}button{pointer-events:auto}</style>'+body
+src={'hall':(adapt.hall,'dorm/dorm.html'),'room':(adapt.room,'room/dorm.html'),'classroom':(adapt2.classroom,'classroom/classroom.html'),'yard':(adapt2.yard,'courtyard/courtyard.html')}
+code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(adapt.wrap(src[k][0](read)) for k in only)
+libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
+# the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
+gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
+yard={'cars':{k:{'info':json.loads(read('courtyard/media/%s.json'%k)),'bin':gz('courtyard/media/%s.bin'%k)} for k in ('porsche','sedan','suv')}}
+C=json.loads(read('entercar/media/entercar.json'));raw=(root/'courtyard/media/hero.anim').read_bytes();n0=len(raw)//(info['bones']*48);assert gzip.decompress(base64.b64decode(z['anim']))==raw
+for c in (C['in'],C['out']):info['clips'][c['clip']]=[n0+c['first'],c['frames']];info['dur'][c['clip']]=c['dur']
+yard.update(ecar=C,car=gz('entercar/media/porsche.bin'));z['anim']=base64.b64encode(gzip.compress(raw+(root/'entercar/media/entercar.anim').read_bytes(),9,mtime=0)).decode()
+yardWords=[{'id':t['id'],'messages':t['messages']} for t in json.loads(read('writing/texts-friday-night.json'))['threads'] if t['id']=='charlie-which-one']
+esc=lambda s:s.replace('</script','<\\/script')
+dump=lambda o:json.dumps(o,separators=(',',':'))
+out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':json.loads(words),'zip':z,'yard':yard,'yardWords':yardWords})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'main.js').read_text()]))
+assert '/Users/' not in out;(r/'The-13th-Sign-Opening.html').write_text(out);print('wrote',len(out)//1024,'kB')

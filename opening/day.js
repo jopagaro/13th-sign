@@ -1,0 +1,11 @@
+// ---------- the light in Room 207 at any hour from the afternoon (15.5) to the night (22.63) ----------
+const lerp3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),keyed=(K,h)=>{if(h<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(h<=K[i][0])return lerp3(K[i-1][1],K[i][1],(h-K[i-1][0])/(K[i][0]-K[i-1][0]));return K[K.length-1][1]};
+const DAY={amb:[[15.5,[2.2,2.35,2.25]],[17.4,[1.8,1.6,1.4]],[18.5,[.95,.72,.85]],[19.4,[.34,.42,.72]],[20.6,[...AMB]]],
+ sky0:[[15.5,[1.5,1.42,1.2]],[17.3,[1.7,1.15,.6]],[18.4,[1.3,.42,.16]],[19.2,[.2,.16,.3]],[20.4,[.05,.09,.20]]],
+ sky1:[[15.5,[.55,.85,1.25]],[17.3,[.5,.66,.95]],[18.4,[.24,.22,.42]],[19.2,[.05,.07,.2]],[20.4,[.015,.03,.09]]],
+ hill:[[15.5,[.26,.32,.22]],[17.4,[.24,.22,.12]],[18.5,[.06,.05,.05]],[19.6,[.01,.02,.03]]],
+ sunc:[[15.5,[1,.88,.66]],[17.2,[1,.72,.38]],[18.5,[1,.36,.12]]]};
+function dayAt(h=22.63){const st=(a,b)=>sst(a,b,h),sun=1-st(17.8,18.6),moon=st(19.4,21),k=clamp((h-15.5)/3,0,1),c=[DX,WY,(WZ0+WZ1)/2],ds=norm([mix(-.42,.5,k),.78,-mix(.62,.1,k)]),r=15,on=st(17.7,19.2);
+ const key=sun>0?{p:tp([c[0]-ds[0]*r,c[1]-ds[1]*r,c[2]-ds[2]*r]),i:6.2*sun*(1+r*r*.5),c:keyed(DAY.sunc,h)}:null;
+ return {amb:keyed(DAY.amb,h),sky0:keyed(DAY.sky0,h),sky1:keyed(DAY.sky1,h),hill:keyed(DAY.hill,h),moon,cloud:.35*(1-st(18,20)),lampsOn:on,
+  lamp(l){if(l.c===MOONC)return key?{...l,...key}:{...l,i:l.i*moon};if(l.c===COOL&&l.i<.21)return {...l,p:tp([2.1,1.2,1.5]),i:mix(1.5*(1-st(16.5,18.7)),l.i,st(18.7,20)),c:lerp3([.95,.97,1],COOL,st(17,19))};const hall=l.p[1]>RD-.4;return hall?l:{...l,i:l.i*on}}}}

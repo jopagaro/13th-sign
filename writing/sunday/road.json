@@ -1,0 +1,914 @@
+{
+ "meta": {
+  "title": "Sunday: what is said while driving",
+  "source": "Written by build.py from SCRIPT.md. Change the line there.",
+  "how_to_play": [
+   "Same shape as ../saturday/road.json: `at` carries `share`, the part of the road already driven (0 to 1). Metres = share x ROUTE.length.",
+   "`grid` is said before the start. `pass`: Eli goes past. `back`: the rival takes the place back. Each plays once. `won` or `lost`, then `after`, with everybody standing at the end.",
+   "long-1 to long-6 are one race in six pieces. Only the last has a result, pisces.won. Lines are never waited for: if the next one is due, the rest of the last one is dropped."
+  ]
+ },
+ "road": {
+  "aquarius": {
+   "title": "Aquarius",
+   "note": "AQUARIUS, 2:30 PM.",
+   "flag": "aquarius.won",
+   "grid": [
+    {
+     "who": "NAOMI",
+     "text": "My best is eight fifty."
+    },
+    {
+     "who": "ELI",
+     "text": "What if I do eight forty?"
+    },
+    {
+     "who": "NAOMI",
+     "text": "Then I'll get a new watch."
+    },
+    {
+     "who": "THEO",
+     "text": "Is there a prize?"
+    },
+    {
+     "who": "NAOMI",
+     "text": "No."
+    },
+    {
+     "who": "THEO",
+     "text": "Good."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.18,
+     "lines": [
+      {
+       "who": "NAOMI",
+       "text": "You lean late."
+      }
+     ]
+    },
+    {
+     "share": 0.44,
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "I'm okay. That was a bush."
+      }
+     ]
+    },
+    {
+     "share": 0.79,
+     "lines": [
+      {
+       "who": "NAOMI",
+       "text": "Look right."
+      },
+      {
+       "cue": "the-view",
+       "note": "The trees stop. The whole bay, and the bridge, and nothing moving. Two seconds.",
+       "pause": 1800
+      },
+      {
+       "who": "ELI",
+       "text": "Wow."
+      },
+      {
+       "who": "NAOMI",
+       "text": "That cost you two seconds."
+      }
+     ]
+    }
+   ],
+   "pass": [
+    {
+     "who": "NAOMI",
+     "text": "Okay."
+    }
+   ],
+   "back": [
+    {
+     "who": "NAOMI",
+     "text": "You lifted."
+    }
+   ],
+   "won": [
+    {
+     "who": "NAOMI",
+     "text": "Eight forty-four."
+    },
+    {
+     "who": "ELI",
+     "text": "Is your watch right?"
+    },
+    {
+     "who": "NAOMI",
+     "text": "It was this morning."
+    }
+   ],
+   "lost": [
+    {
+     "who": "NAOMI",
+     "text": "Eight forty-nine."
+    },
+    {
+     "who": "ELI",
+     "text": "You said eight fifty was your best."
+    },
+    {
+     "who": "NAOMI",
+     "text": "You were right behind me. It was annoying."
+    }
+   ],
+   "after": [
+    {
+     "cue": "theo-arrives",
+     "note": "Theo rolls in. There is a small branch in his brake lever.",
+     "pause": 1600
+    },
+    {
+     "who": "THEO",
+     "text": "What'd I miss?"
+    },
+    {
+     "who": "NAOMI",
+     "text": "The road."
+    },
+    {
+     "who": "NAOMI",
+     "text": "Do you want to see my spreadsheet?"
+    },
+    {
+     "who": "THEO",
+     "text": "Yes."
+    }
+   ]
+  },
+  "rivalry": {
+   "title": "The Rivalry",
+   "note": "THE RIVALRY, 4:30 PM. Charlie's marine radios again, channel 13. The Regents have been given one each and cannot find the off switch.",
+   "flag": "rivalry.won",
+   "grid": [
+    {
+     "who": "TRIPP",
+     "text": "Everybody ready? Elliot?"
+    },
+    {
+     "who": "FITZ",
+     "text": "Is she waving a flag or what?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "You guys know I can hear this, right?"
+    }
+   ],
+   "at": [
+    {
+     "share": 0.06,
+     "lines": [
+      {
+       "who": "HOLLIS",
+       "text": "This is a lot of car for this road. I want to say that now."
+      }
+     ]
+    },
+    {
+     "share": 0.19,
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "Fitz. How's the back of my car look?"
+      }
+     ]
+    },
+    {
+     "share": 0.36,
+     "lines": [
+      {
+       "who": "DARIUS",
+       "text": "Hollis, your fog lights are on."
+      },
+      {
+       "who": "HOLLIS",
+       "text": "It's a look."
+      },
+      {
+       "who": "DARIUS",
+       "text": "It isn't."
+      }
+     ]
+    },
+    {
+     "share": 0.56,
+     "lines": [
+      {
+       "who": "BROOKS",
+       "text": "I could've driven."
+      },
+      {
+       "who": "TRIPP",
+       "text": "I know, Brooks."
+      }
+     ]
+    },
+    {
+     "share": 0.72,
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "Fitz is in a hedge. He's fine. He's doing his hair."
+      }
+     ]
+    },
+    {
+     "share": 0.89,
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "GO! GO GO GO!"
+      },
+      {
+       "who": "SEBASTIAN",
+       "text": "Can you turn him down?"
+      }
+     ]
+    }
+   ],
+   "pass": [
+    {
+     "who": "TRIPP",
+     "text": "It's much louder uphill."
+    }
+   ],
+   "back": [
+    {
+     "who": "TRIPP",
+     "text": "It's just weight, Elliot. It's nobody's fault."
+    }
+   ]
+  },
+  "capricorn": {
+   "title": "Capricorn",
+   "note": "CAPRICORN, 6:10 PM.",
+   "flag": "capricorn.won",
+   "grid": [
+    {
+     "who": "CONRAD",
+     "text": "There are thirty-one corners. I would remember nineteen."
+    },
+    {
+     "who": "ELI",
+     "text": "What's nineteen?"
+    },
+    {
+     "who": "CONRAD",
+     "text": "Page three."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.17,
+     "lines": [
+      {
+       "who": "CONRAD",
+       "text": "You waived this one."
+      }
+     ]
+    },
+    {
+     "share": 0.35,
+     "lines": [
+      {
+       "who": "CONRAD",
+       "text": "Careful. It's my mother's."
+      }
+     ]
+    },
+    {
+     "share": 0.65,
+     "lines": [
+      {
+       "who": "CONRAD",
+       "text": "Nineteen."
+      }
+     ]
+    }
+   ],
+   "pass": [
+    {
+     "who": "CONRAD",
+     "text": "Noted."
+    }
+   ],
+   "back": [
+    {
+     "who": "CONRAD",
+     "text": "As discussed."
+    }
+   ],
+   "won": [
+    {
+     "who": "CONRAD",
+     "text": "I'd like that in writing."
+    },
+    {
+     "who": "ELI",
+     "text": "That I won?"
+    },
+    {
+     "who": "CONRAD",
+     "text": "So I can dispute it."
+    }
+   ],
+   "lost": [
+    {
+     "who": "CONRAD",
+     "text": "You brake early."
+    },
+    {
+     "who": "ELI",
+     "text": "Everybody says that."
+    },
+    {
+     "who": "CONRAD",
+     "text": "Everybody should be consistent."
+    }
+   ],
+   "after": [
+    {
+     "cue": "one-light",
+     "note": "The top of the mountain, the last of the sun on the sea. Above the parking lot, a white dome with one lit window.",
+     "pause": 2000
+    },
+    {
+     "who": "ELI",
+     "text": "Is somebody up there?"
+    },
+    {
+     "who": "CONRAD",
+     "text": "Only Marina."
+    },
+    {
+     "who": "ELI",
+     "text": "Who's Marina?"
+    },
+    {
+     "who": "CONRAD",
+     "text": "You've met her."
+    },
+    {
+     "who": "ELI",
+     "text": "I don't think so."
+    },
+    {
+     "who": "CONRAD",
+     "text": "That's what everyone says."
+    }
+   ]
+  },
+  "long-1-mountain": {
+   "title": "The Long Way Home",
+   "note": "2:00 AM. Down from the observatory, into the fog.",
+   "grid": [
+    {
+     "who": "MARINA",
+     "text": "Can you hear me?"
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "MARINA",
+     "text": "Good. I'm going to stop talking now."
+    }
+   ],
+   "at": [
+    {
+     "share": 0.38,
+     "lines": [
+      {
+       "who": "CONRAD",
+       "text": "Nineteen."
+      },
+      {
+       "who": "ELI",
+       "text": "Are you watching this?"
+      },
+      {
+       "who": "CONRAD",
+       "text": "I'm in bed."
+      }
+     ]
+    },
+    {
+     "share": 0.72,
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Is this on?"
+      },
+      {
+       "who": "ELI",
+       "text": "It's two in the morning."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "I know! What are you doing?"
+      }
+     ]
+    }
+   ]
+  },
+  "long-2-docks": {
+   "title": "The Long Way Home",
+   "note": "2:25 AM. Out of the fog at the docks, past Siberia. Gemma and two others come out of Kessler Street and ride beside him for half a mile.",
+   "at": [
+    {
+     "share": 0.12,
+     "lines": [
+      {
+       "who": "GEMMA",
+       "text": "Is that you? That's you! You're getting company!"
+      }
+     ]
+    },
+    {
+     "share": 0.27,
+     "lines": [
+      {
+       "who": "MARCUS",
+       "text": "Is that my bike?"
+      },
+      {
+       "who": "GEMMA",
+       "text": "It's a car, Marcus."
+      }
+     ]
+    },
+    {
+     "share": 0.42,
+     "lines": [
+      {
+       "who": "GIRL IN LINE",
+       "text": "I got to the front."
+      },
+      {
+       "who": "ELI",
+       "text": "What was it?"
+      },
+      {
+       "who": "GIRL IN LINE",
+       "text": "The coat check."
+      }
+     ]
+    },
+    {
+     "share": 0.6,
+     "lines": [
+      {
+       "who": "ODELL",
+       "text": "Morning, Porsche!"
+      },
+      {
+       "who": "PRU",
+       "text": "He can't hear you. Press the button."
+      },
+      {
+       "who": "ODELL",
+       "text": "I'm pressing the button."
+      }
+     ]
+    },
+    {
+     "share": 0.77,
+     "lines": [
+      {
+       "who": "NAOMI",
+       "text": "You're four minutes early."
+      },
+      {
+       "who": "GEMMA",
+       "text": "This is us! Go, go, go!"
+      }
+     ]
+    }
+   ]
+  },
+  "long-3-waterfront": {
+   "title": "The Long Way Home",
+   "note": "2:50 AM. The waterfront, past Altair. The sidewalk outside Altair is full of people in evening clothes, waving at the wrong car.",
+   "at": [
+    {
+     "share": 0.03,
+     "lines": [
+      {
+       "who": "LEONARDO",
+       "text": "We're all outside! Wave!"
+      },
+      {
+       "who": "ELI",
+       "text": "I'm driving."
+      },
+      {
+       "who": "LEONARDO",
+       "text": "Wave!"
+      }
+     ]
+    },
+    {
+     "share": 0.23,
+     "lines": [
+      {
+       "who": "ARIA",
+       "text": "I can hear two of you. Which one's winning?"
+      },
+      {
+       "who": "MARINA",
+       "text": "Mm."
+      },
+      {
+       "who": "ARIA",
+       "text": "\"Mm.\""
+      }
+     ]
+    },
+    {
+     "share": 0.47,
+     "lines": [
+      {
+       "who": "BIANCA",
+       "text": "I've found a car with a tape deck."
+      },
+      {
+       "who": "ELI",
+       "text": "It's three in the morning."
+      },
+      {
+       "who": "BIANCA",
+       "text": "He's dreadful. I've heard both sides."
+      }
+     ]
+    },
+    {
+     "share": 0.75,
+     "lines": [
+      {
+       "who": "SCARLETT",
+       "text": "Gloves."
+      },
+      {
+       "who": "ELI",
+       "text": "They're on."
+      },
+      {
+       "who": "SCARLETT",
+       "text": "Good. Don't look behind you."
+      },
+      {
+       "cue": "scarlett-lamp",
+       "note": "In the mirror, very close, a headlamp comes on, and goes out again.",
+       "pause": 1500
+      },
+      {
+       "who": "SCARLETT",
+       "text": "I said don't look."
+      }
+     ]
+    }
+   ]
+  },
+  "long-4-coast": {
+   "title": "The Long Way Home",
+   "note": "4:40 AM. The coast road. No town, no lamps. A very slow light coming up behind the hills.",
+   "at": [
+    {
+     "share": 0.1,
+     "lines": [
+      {
+       "who": "CORALIE",
+       "text": "I'm on the beach! I made soup!"
+      },
+      {
+       "who": "ELI",
+       "text": "It's twenty to five."
+      },
+      {
+       "who": "CORALIE",
+       "text": "It's really good soup!"
+      }
+     ]
+    },
+    {
+     "share": 0.33,
+     "lines": [
+      {
+       "who": "GRANT",
+       "text": "Would you mind slowing down by the gate. It's the dogs."
+      },
+      {
+       "cue": "the-dogs",
+       "note": "Nine dogs, sitting in a row at the roadside, watching them come. Both cars lift. This is the one place she does.",
+       "pause": 2400
+      },
+      {
+       "who": "GRANT",
+       "text": "Thanks. Off you go."
+      }
+     ]
+    },
+    {
+     "share": 0.62,
+     "lines": [
+      {
+       "who": "ALEXANDER",
+       "text": "I can see you! I'm waving!"
+      },
+      {
+       "cue": "alexander-waves",
+       "note": "A Ford GT on the shoulder with its hazard lights on, and a man on its roof with both arms in the air.",
+       "pause": 1700
+      },
+      {
+       "who": "ELI",
+       "text": "Are you okay?"
+      },
+      {
+       "who": "ALEXANDER",
+       "text": "I'm out of gas! It's beautiful!"
+      }
+     ]
+    },
+    {
+     "share": 0.81,
+     "lines": [
+      {
+       "who": "ASHBY",
+       "text": "Eli? It's Ashby. It's four fifty-one."
+      },
+      {
+       "who": "ELI",
+       "text": "Are you writing this down?"
+      },
+      {
+       "who": "ASHBY",
+       "text": "No. I just thought you'd want the time."
+      }
+     ]
+    }
+   ]
+  },
+  "long-5-bridge": {
+   "title": "The Long Way Home",
+   "note": "6:20 AM. The bridge and the tunnels. The bridge is gray and then, at the second tower, not quite gray.",
+   "at": [
+    {
+     "share": 0.07,
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "You up?"
+      },
+      {
+       "who": "ELI",
+       "text": "I'm driving."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "Still? Is she hot?"
+      },
+      {
+       "who": "MARINA",
+       "text": "Everyone can hear you."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "Oh, fuck."
+      }
+     ]
+    },
+    {
+     "share": 0.27,
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "Is Charlie on here?"
+      },
+      {
+       "who": "CHARLIE",
+       "text": "No."
+      },
+      {
+       "who": "JULIAN",
+       "text": "I should've told you about Nell."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "You said Madrid, Julian."
+      },
+      {
+       "who": "JULIAN",
+       "text": "I know."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "Does she have a roommate?",
+       "pause": 900
+      },
+      {
+       "who": "JULIAN",
+       "text": "It's Tess, Charlie."
+      }
+     ]
+    },
+    {
+     "share": 0.43,
+     "lines": [
+      {
+       "who": "DARIUS",
+       "text": "There's a clean shirt in your locker. It's not the one you'd pick."
+      }
+     ]
+    },
+    {
+     "share": 0.6,
+     "lines": [
+      {
+       "who": "ELLIOT",
+       "text": "She came in. She said, \"Goodnight, Mr. Ophiuchus.\""
+      },
+      {
+       "who": "ELI",
+       "text": "What'd you say?"
+      },
+      {
+       "who": "ELLIOT",
+       "text": "\"Yeah.\""
+      }
+     ]
+    },
+    {
+     "share": 0.77,
+     "lines": [
+      {
+       "who": "SEBASTIAN",
+       "text": "Who's in the shower?"
+      },
+      {
+       "who": "DARIUS",
+       "text": "Go back to sleep, Seb."
+      }
+     ]
+    },
+    {
+     "share": 0.9,
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "I moved the clock. You've got ten minutes."
+      },
+      {
+       "who": "ELI",
+       "text": "Moved it where?"
+      },
+      {
+       "who": "THEO",
+       "text": "Back."
+      }
+     ]
+    }
+   ]
+  },
+  "long-6-pass": {
+   "title": "The Long Way Home",
+   "note": "7:02 AM. Blackwood Pass. Friday's road, the other way, as on Saturday night. In the last tunnel a single headlamp comes up in the mirror. She rides beside his door, where he was on Friday. The radio goes quiet.",
+   "flag": "pisces.won",
+   "at": [
+    {
+     "share": 0.14,
+     "lines": [
+      {
+       "who": "VERA",
+       "text": "It's quiet in there."
+      },
+      {
+       "who": "ELI",
+       "text": "I gave Bianca the tape."
+      },
+      {
+       "who": "VERA",
+       "text": "I know. She called and played it to me."
+      },
+      {
+       "who": "VERA",
+       "text": "He's terrible.",
+       "pause": 900
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      }
+     ]
+    },
+    {
+     "share": 0.34,
+     "lines": [
+      {
+       "who": "VERA",
+       "text": "Don't brake here."
+      }
+     ]
+    },
+    {
+     "share": 0.5,
+     "lines": [
+      {
+       "who": "EMMETT",
+       "text": "I can hear you."
+      },
+      {
+       "who": "ELI",
+       "text": "Can you?"
+      },
+      {
+       "who": "EMMETT",
+       "text": "You're in third."
+      },
+      {
+       "who": "ELI",
+       "text": "Fourth."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Nice."
+      }
+     ]
+    },
+    {
+     "share": 0.75,
+     "lines": [
+      {
+       "cue": "sunrise",
+       "note": "The road comes out of the trees at the top, and the sun comes up. Vera is in front of it.",
+       "pause": 2600
+      },
+      {
+       "who": "VERA",
+       "text": "Don't be late."
+      },
+      {
+       "cue": "vera-turns-off",
+       "note": "She turns off by the girls' dormitory. What is left is two cars and six hundred meters.",
+       "pause": 1400
+      }
+     ]
+    }
+   ],
+   "won": [
+    {
+     "who": "MARINA",
+     "text": "Huh."
+    },
+    {
+     "who": "ELI",
+     "text": "What?"
+    },
+    {
+     "who": "MARINA",
+     "text": "I've never seen one of these from behind."
+    },
+    {
+     "who": "ELI",
+     "text": "You drive one."
+    },
+    {
+     "who": "MARINA",
+     "text": "I'm always in it."
+    }
+   ],
+   "lost": [
+    {
+     "who": "MARINA",
+     "text": "You're late."
+    },
+    {
+     "who": "ELI",
+     "text": "How late?"
+    },
+    {
+     "who": "MARINA",
+     "text": "About a car."
+    },
+    {
+     "who": "ELI",
+     "text": "So that's it?"
+    },
+    {
+     "who": "MARINA",
+     "text": "Everybody loses to me. The rule just says race."
+    }
+   ]
+  }
+ }
+}

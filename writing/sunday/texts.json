@@ -1,0 +1,354 @@
+{
+ "meta": {
+  "title": "Sunday and Monday: Eli's phone",
+  "source": "Written by build.py from SCRIPT.md. Change the line there.",
+  "how_to_play": [
+   "Same shape as writing/texts-friday-night.json. A message from eli has `to`, the thread it belongs in."
+  ]
+ },
+ "threads": [
+  {
+   "id": "sun-vera-won",
+   "at": "09:40",
+   "trigger": "Eli wakes, if he won the race with Vera on Saturday night (virgo.won = 1).",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "you alive",
+     "delay": 800
+    },
+    {
+     "from": "eli",
+     "text": "yeah",
+     "to": "vera",
+     "delay": 1180
+    },
+    {
+     "from": "vera",
+     "text": "ok",
+     "delay": 1040
+    }
+   ]
+  },
+  {
+   "id": "sun-vera-lost",
+   "at": "09:40",
+   "trigger": "Eli wakes, if he lost it, and owes her the reading.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "hows the reading",
+     "delay": 800
+    },
+    {
+     "from": "eli",
+     "text": "good",
+     "to": "vera",
+     "delay": 1180
+    },
+    {
+     "from": "vera",
+     "text": "what page",
+     "delay": 1530
+    },
+    {
+     "from": "vera",
+     "text": "thats what i thought",
+     "delay": 2300
+    }
+   ]
+  },
+  {
+   "id": "sun-summons",
+   "at": "09:52",
+   "trigger": "Room 207. Charlie's bed is empty.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "BRO",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "HE GOT DARIUS AND THEO AT BREAKFAST",
+     "delay": 3350
+    },
+    {
+     "from": "charlie",
+     "text": "HE HAS ALL 5 KEYS",
+     "delay": 2090
+    },
+    {
+     "from": "charlie",
+     "text": "WERE OUTSIDE HIS OFFICE",
+     "delay": 2510
+    },
+    {
+     "from": "charlie",
+     "text": "DONT COME HERE",
+     "delay": 1880
+    },
+    {
+     "from": "charlie",
+     "text": "WAIT NO COME HERE",
+     "delay": 2090
+    }
+   ]
+  },
+  {
+   "id": "sun-charlie-noon",
+   "at": "13:10",
+   "trigger": "In the garage. The others are out, with their own keys.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "WHERE ARE YOU",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "IS THEO WITH YOU",
+     "delay": 2020
+    },
+    {
+     "from": "charlie",
+     "text": "HE SAID HE WAS AT THE LIBRARY",
+     "delay": 2930
+    },
+    {
+     "from": "darius",
+     "text": "He has never been to the library.",
+     "delay": 3210
+    }
+   ]
+  },
+  {
+   "id": "sun-theo-months",
+   "at": "15:40",
+   "trigger": "After the race, on the way down.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "she has everyones birthday in it",
+     "delay": 800
+    },
+    {
+     "from": "theo",
+     "text": "theres twelve of them",
+     "delay": 2370
+    },
+    {
+     "from": "theo",
+     "text": "two in november, then one in every other month",
+     "delay": 4120
+    },
+    {
+     "from": "theo",
+     "text": "none in december",
+     "delay": 2020
+    },
+    {
+     "from": "charlie",
+     "text": "SO WHAT",
+     "delay": 1390
+    },
+    {
+     "from": "theo",
+     "text": "so nothing. its neat",
+     "delay": 2300
+    },
+    {
+     "from": "charlie",
+     "text": "WHO IS SHE",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "id": "sun-tripp-harbor",
+   "at": "15:55",
+   "trigger": "On the road back. Nobody gave Tripp the number.",
+   "messages": [
+    {
+     "from": "tripp",
+     "text": "Hi Elliot, it's Tripp.",
+     "delay": 800
+    },
+    {
+     "from": "tripp",
+     "text": "We're all down at Ellery Cove. Come and say hi, if the car's working.",
+     "delay": 5000
+    },
+    {
+     "from": "charlie",
+     "text": "THEYRE EATING CHOWDER",
+     "delay": 2370
+    },
+    {
+     "from": "charlie",
+     "text": "AT OUR TABLE",
+     "delay": 1740
+    }
+   ]
+  },
+  {
+   "id": "sun-conrad",
+   "at": "17:20",
+   "trigger": "At the gates.",
+   "messages": [
+    {
+     "from": "conrad",
+     "text": "Dear Eli,",
+     "delay": 800
+    },
+    {
+     "from": "conrad",
+     "text": "Six o'clock, at the mountain. Dry weather only.",
+     "delay": 4190
+    },
+    {
+     "from": "conrad",
+     "text": "You will need a pen.",
+     "delay": 2300
+    },
+    {
+     "from": "conrad",
+     "text": "Regards, Conrad Blackwell",
+     "delay": 2650
+    }
+   ]
+  },
+  {
+   "id": "sun-bianca",
+   "at": "17:24",
+   "trigger": "Straight after.",
+   "messages": [
+    {
+     "from": "bianca",
+     "text": "Eight, not nine. Please don't let Conrad keep you. He has a form.",
+     "delay": 800
+    }
+   ]
+  },
+  {
+   "id": "sun-charlie-real",
+   "at": "20:20",
+   "trigger": "Ten seconds after that. Charlie is across the room.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "WHO IS THAT",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "WHY IS SHE HOLDING JULIAN",
+     "delay": 2650
+    },
+    {
+     "from": "charlie",
+     "text": "HE SAID MADRID",
+     "delay": 1880
+    },
+    {
+     "from": "charlie",
+     "text": "bro",
+     "delay": 1110
+    }
+   ]
+  },
+  {
+   "id": "sun-chair",
+   "at": "23:15",
+   "trigger": "On the mountain road, behind her tail lights.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "PEMBROKE IS AT THE GATE",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "HE HAS A CHAIR",
+     "delay": 1880
+    },
+    {
+     "from": "charlie",
+     "text": "AND A BLANKET",
+     "delay": 1810
+    },
+    {
+     "from": "charlie",
+     "text": "ELLIOT IS IN YOUR BED",
+     "delay": 2370
+    },
+    {
+     "from": "charlie",
+     "text": "HE BROUGHT HIS OWN PILLOW",
+     "delay": 2650
+    }
+   ]
+  },
+  {
+   "id": "long-texts",
+   "at": "06:05",
+   "trigger": "Over the coast leg, for anybody who has not got a radio. One at a time, at the top of the screen.",
+   "messages": [
+    {
+     "from": "owen",
+     "text": "hi its owen from 206",
+     "delay": 800
+    },
+    {
+     "from": "owen",
+     "text": "paige wrote back",
+     "delay": 2020
+    },
+    {
+     "from": "owen",
+     "text": "she said hey",
+     "delay": 1740
+    },
+    {
+     "from": "owen",
+     "text": "with a period",
+     "delay": 1810
+    },
+    {
+     "from": "owen",
+     "text": "is that bad",
+     "delay": 1670
+    }
+   ]
+  },
+  {
+   "id": "unknown-number",
+   "at": "07:49",
+   "trigger": "Word for word from the plan. Arrived, parked, nobody about. He takes the phone out to see the time.",
+   "messages": [
+    {
+     "from": "unknown",
+     "text": "welcome to the club, serpentarius.",
+     "delay": 800
+    }
+   ]
+  },
+  {
+   "id": "after-credits",
+   "at": null,
+   "trigger": "Optional, after the last name in the credits, on black.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "SHE HAS A FRIEND",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "bro",
+     "delay": 1110
+    }
+   ]
+  }
+ ]
+}

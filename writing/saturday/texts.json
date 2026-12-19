@@ -1,0 +1,293 @@
+{
+ "meta": {
+  "title": "Saturday: Eli's phone",
+  "source": "Written by build.py from SCRIPT.md. Change the line there.",
+  "how_to_play": [
+   "Same shape as writing/texts-friday-night.json. A message from eli has `to`, the thread it belongs in."
+  ]
+ },
+ "threads": [
+  {
+   "id": "vera-aria",
+   "at": "10:31",
+   "trigger": "Eli steps out into the quad.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "how was aria",
+     "delay": 800
+    },
+    {
+     "from": "eli",
+     "text": "fast",
+     "to": "vera",
+     "delay": 1180
+    },
+    {
+     "from": "vera",
+     "text": "ok",
+     "delay": 1040
+    }
+   ]
+  },
+  {
+   "id": "coralie-hi",
+   "at": "12:10",
+   "trigger": "Over the chowder.",
+   "messages": [
+    {
+     "from": "coralie",
+     "text": "hi!! its coralie",
+     "delay": 800
+    },
+    {
+     "from": "coralie",
+     "text": "veras friend",
+     "delay": 1740
+    },
+    {
+     "from": "coralie",
+     "text": "do you eat crab",
+     "delay": 1950
+    },
+    {
+     "from": "eli",
+     "text": "yeah",
+     "to": "coralie",
+     "delay": 1180
+    },
+    {
+     "from": "coralie",
+     "text": "ok GOOD",
+     "delay": 1390
+    },
+    {
+     "from": "coralie",
+     "text": "solarium, its the one with the umbrellas",
+     "delay": 3700
+    },
+    {
+     "from": "coralie",
+     "text": "bring a friend! we have so many crabs",
+     "delay": 3490
+    }
+   ]
+  },
+  {
+   "id": "julian-coralie",
+   "at": "12:24",
+   "trigger": "On the coast road.",
+   "messages": [
+    {
+     "from": "julian",
+     "text": "coralie hayes?",
+     "delay": 800
+    },
+    {
+     "from": "julian",
+     "text": "i know her",
+     "delay": 1600
+    },
+    {
+     "from": "julian",
+     "text": "she might not remember",
+     "delay": 2440
+    }
+   ]
+  },
+  {
+   "id": "vera-fed",
+   "at": "14:20",
+   "trigger": "Leaving the Solarium.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "did she feed you",
+     "delay": 800
+    },
+    {
+     "from": "eli",
+     "text": "twice",
+     "to": "vera",
+     "delay": 1250
+    },
+    {
+     "from": "vera",
+     "text": "did you meet kevin",
+     "delay": 2160
+    }
+   ]
+  },
+  {
+   "id": "charlie-woke",
+   "at": "14:50",
+   "trigger": "On the way up to the vineyard.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "WHERE DID YOU GO",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "WHERE DID EVERYBODY GO",
+     "delay": 2440
+    },
+    {
+     "from": "charlie",
+     "text": "bro",
+     "delay": 1110
+    },
+    {
+     "from": "charlie",
+     "text": "MY FACE FEELS WEIRD",
+     "delay": 2230
+    }
+   ]
+  },
+  {
+   "id": "fitz-tux",
+   "at": "19:05",
+   "trigger": "Eli is back in 207 with the tuxedo, pants included.",
+   "messages": [
+    {
+     "from": "fitz",
+     "text": "hey man",
+     "delay": 800
+    },
+    {
+     "from": "fitz",
+     "text": "did u take my tux",
+     "delay": 2090
+    },
+    {
+     "from": "eli",
+     "text": "its mine",
+     "to": "fitz",
+     "delay": 1460
+    },
+    {
+     "from": "fitz",
+     "text": "right but did u take it",
+     "delay": 2510
+    }
+   ]
+  },
+  {
+   "id": "boys-tonight",
+   "at": "23:20",
+   "trigger": "At the plaza, helmet off.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "THEO SAYS ITS A BURN",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "HALF OF ME IS FINE",
+     "delay": 2160
+    },
+    {
+     "from": "charlie",
+     "text": "IS THERE A FRIEND",
+     "delay": 2090
+    },
+    {
+     "from": "darius",
+     "text": "bottom button",
+     "delay": 1810
+    },
+    {
+     "from": "julian",
+     "text": "tell bianca i said hi",
+     "delay": 2370
+    },
+    {
+     "from": "julian",
+     "text": "actually dont",
+     "delay": 1810
+    },
+    {
+     "from": "sebastian",
+     "text": "is there food",
+     "delay": 1810
+    }
+   ]
+  },
+  {
+   "id": "charlie-eleven",
+   "at": "02:05",
+   "trigger": "Under the gates. All eleven at once. They were sent between 12:20 and 1:00, while nobody was picking up.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "PEMBROKE IS IN OUR HALL",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "IN A TUX",
+     "delay": 1460
+    },
+    {
+     "from": "charlie",
+     "text": "HE HAS A LIST",
+     "delay": 1810
+    },
+    {
+     "from": "charlie",
+     "text": "ITS JUST COLORS",
+     "delay": 1950
+    },
+    {
+     "from": "charlie",
+     "text": "HE ASKED WHAT COLOR MY CAR IS",
+     "delay": 2930
+    },
+    {
+     "from": "charlie",
+     "text": "I SAID WHICH ONE",
+     "delay": 2020
+    },
+    {
+     "from": "charlie",
+     "text": "HE ASKED WHERE YOU ARE",
+     "delay": 2440
+    },
+    {
+     "from": "charlie",
+     "text": "SEB SAID SHOWER",
+     "delay": 1950
+    },
+    {
+     "from": "charlie",
+     "text": "HE SAID IT ASLEEP",
+     "delay": 2090
+    },
+    {
+     "from": "charlie",
+     "text": "PEMBROKE SAID TOMORROW",
+     "delay": 2440
+    },
+    {
+     "from": "charlie",
+     "text": "bro",
+     "delay": 1110
+    }
+   ]
+  },
+  {
+   "id": "vera-night",
+   "at": "02:20",
+   "trigger": "On black, before the title. The end of Saturday.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "night",
+     "delay": 800
+    }
+   ]
+  }
+ ]
+}

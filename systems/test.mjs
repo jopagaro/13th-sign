@@ -43,7 +43,7 @@ const test = (name, fn) => tests.push([name, fn]);
 
 // ------------------------------------------------------------------ mission stepping
 test('mission: start, objective, step and complete', async () => {
-  const w = world({ page: '/game/classroom/The-13th-Sign-English.html' }); const S = w.S;
+  const w = world({ page: '/game/opening/The-13th-Sign-Opening.html' }); const S = w.S;
   assert.equal(S.mission.step(), null);
   const first = S.mission.start('friday');
   assert.equal(first.id, 'classroom');
@@ -60,13 +60,15 @@ test('mission: start, objective, step and complete', async () => {
   S.tick(16); await S.settled();
   assert.equal(S.mission.step().id, 'hall');
   same([...S.state.done], ['classroom']);
-  assert.match(w.went, /^\.\.\/dorm\/The-13th-Sign-North-Hall\.html#m=friday&s=hall&sv=[\w-]+&next=\.\.\/room\/The-13th-Sign-Room-207\.html$/);
-  assert.equal(S.mission.here, false);
-  assert.equal(S.mission.complete(), null, 'complete() does nothing on a page that is not playing the step');
+  // the hall is on the same page: the step begins where he stands, without a journey
+  assert.equal(w.went, null); assert.equal(S.mission.here, true); assert.equal(S.time.label(), '3:30 PM');
+  assert.match(w.hash, /^#m=friday&s=hall&next=\.\.\/routes\/keep-up\/The-13th-Sign-Keep-Up\.html$/);
+  const other = world({ page: '/game/room/The-13th-Sign-Room-207.html' }); other.S.mission.start('friday'); assert.equal(other.S.mission.here, false);
+  assert.equal(other.S.mission.complete(), null, 'complete() does nothing on a page that is not playing the step');
 });
 
 test('mission: complete(id) for another step only records it', () => {
-  const w = world({ page: '/game/classroom/The-13th-Sign-English.html' }); const S = w.S;
+  const w = world({ page: '/game/opening/The-13th-Sign-Opening.html' }); const S = w.S;
   S.mission.start('friday');
   const cur = S.mission.complete('courtyard');
   assert.equal(cur.id, 'classroom'); assert.ok(S.state.done.includes('courtyard')); assert.equal(w.went, null);
@@ -104,8 +106,8 @@ test('mission: a run that starts and ends elsewhere, switched by RUN', async () 
 
 test('transition: pages two folders deep, and PLAY.html beside the folders', async () => {
   let w = world({ page: '/game/PLAY.html' }); w.S.boot({ config: { depth: 0 } }); w.S.mission.start('friday'); w.S.go(); await w.S.settled();
-  assert.match(w.went, /^classroom\/The-13th-Sign-English\.html#m=friday&s=classroom&sv=[\w-]+&next=\.\.\/dorm\//);
-  w = world({ page: '/game/courtyard/The-13th-Sign-Courtyard.html', hash: '#m=friday&s=courtyard' }); w.S.boot(); w.S.goal(); await w.S.settled();
+  assert.match(w.went, /^opening\/The-13th-Sign-Opening\.html#m=friday&s=classroom&sv=[\w-]+&next=\.\.\/routes\/keep-up\//);
+  w = world({ page: '/game/opening/The-13th-Sign-Opening.html', hash: '#m=friday&s=courtyard' }); w.S.boot(); w.S.goal(); await w.S.settled();
   assert.match(w.went, /^\.\.\/routes\/keep-up\/The-13th-Sign-Keep-Up\.html#m=friday&s=keep-up&sv=[\w-]+&next=\.\.\/\.\.\/altair-street\//);
   w = follow(w); w.S.boot(); assert.equal(w.S.mission.here, true); assert.match(w.hash, /&next=\.\.\/\.\.\/altair-street\//);
   w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/altair-street\/The-13th-Sign-Altair-Street\.html#m=friday&s=altair-street&sv=[\w-]+&next=\.\.\/altair\//);
@@ -113,12 +115,12 @@ test('transition: pages two folders deep, and PLAY.html beside the folders', asy
 
 test('save/load: a page opened with #alone leaves the saved run as it is', async () => {
   const store = new Map();
-  let w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#m=friday&s=sneak' }); w.S.boot(); const saved = store.get('sign13.save');
+  let w = world({ page: '/game/opening/The-13th-Sign-Opening.html', store, hash: '#m=friday&s=sneak' }); w.S.boot(); const saved = store.get('sign13.save');
   w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#alone' }); w.S.boot();
   assert.equal(w.S.mission.here, false); assert.equal(w.S.goal(), false); w.S.save(); w.S.reset(); assert.equal(store.get('sign13.save'), saved);
-  w = world({ page: '/game/room/The-13th-Sign-Room-207.html', store, hash: '#alone' }); w.S.boot(); w.S.mission.start('friday', 'room'); w.S.flag('sms.vera-gates', 5); w.S.goal(); await w.S.settled();
-  assert.match(w.went, /#alone&m=friday&s=sneak&sv=/); w = follow(w); w.S.boot();
-  assert.equal(w.S.mission.step().id, 'sneak'); assert.equal(w.S.mission.here, true); assert.equal(store.get('sign13.save'), saved);
+  w = world({ page: '/game/opening/The-13th-Sign-Opening.html', store, hash: '#alone' }); w.S.boot(); w.S.mission.start('friday', 'courtyard'); w.S.goal(); await w.S.settled();
+  assert.match(w.went, /#alone&m=friday&s=keep-up&sv=/); w = follow(w); w.S.boot();
+  assert.equal(w.S.mission.step().id, 'keep-up'); assert.equal(w.S.mission.here, true); assert.equal(store.get('sign13.save'), saved);
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from
@@ -187,33 +189,43 @@ test('mission: the whole run, localStorage private to each file', () => playFrid
 
 test('transition: a stale save in a private store loses to the newer hash', async () => {
   const stale = new Map();
-  let w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store: stale });
-  w.S.boot(); w.S.mission.start('friday', 'sneak'); for (let i = 0; i < 50; i++) w.S.save();   // an old playthrough with a high rev
-  w = world({ page: '/game/classroom/The-13th-Sign-English.html' });
-  w.S.boot(); w.S.mission.start('friday'); w.S.flag('dlg.classroom', 1); w.S.goal(); await w.S.settled();
+  let w = world({ page: '/game/routes/keep-up/The-13th-Sign-Keep-Up.html', store: stale });
+  w.S.boot(); w.S.mission.start('friday', 'altair'); for (let i = 0; i < 50; i++) w.S.save();   // an old playthrough with a high rev
+  w = world({ page: '/game/opening/The-13th-Sign-Opening.html' });
+  w.S.boot(); w.S.mission.start('friday', 'courtyard'); w.S.goal(); await w.S.settled();
   w = follow(w, { store: stale }); w.S.boot();
-  assert.equal(w.S.mission.step().id, 'hall'); same([...w.S.state.done], ['classroom']);
+  assert.equal(w.S.mission.step().id, 'keep-up'); same([...w.S.state.done], ['courtyard']);
 });
 
 test('mission: config.skipTodo = false plays a todo step that names a scene, and still skips one that does not', async () => {
-  const w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', hash: '#m=friday&s=sneak' }); const S = w.S;
+  const w = world({ page: '/game/opening/The-13th-Sign-Opening.html', hash: '#m=friday&s=sneak' }); const S = w.S;
   const yard = w.data.missions.friday.find(s => s.id === 'courtyard'); yard.todo = true;       // as if its page were not built
   S.boot(); assert.equal(S.mission.next().id, 'keep-up', 'skipped by default');
   S.config.skipTodo = false; assert.equal(S.mission.next().id, 'courtyard');
   w.data.missions.friday.forEach(s => { s.off = false; }); assert.equal(S.mission.next(w.data.missions.friday.find(s => s.id === 'altair')).id, 'siberia', 'aries has no scene: always skipped');
   S.goal(); await S.settled();
-  assert.match(w.went, /^\.\.\/courtyard\/The-13th-Sign-Courtyard\.html#m=friday&s=courtyard&/);
+  assert.equal(S.mission.step().id, 'courtyard'); assert.equal(S.mission.here, true); assert.equal(w.went, null, 'the quad is on the same page');
+});
+
+test('save/load: Continue takes a save made before the opening page to the same step there', async () => {
+  for (const id of ['classroom', 'hall', 'room', 'sneak', 'courtyard']) {
+    const store = new Map(), old = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store });
+    old.S._env.page = () => '/game/elsewhere.html'; old.S.mission.start('friday', id); old.S.flag('sneak.cp', 'x'); old.S.save();
+    const menu = world({ page: '/game/PLAY.html', store }); menu.S.config.depth = 0; menu.S.load(); menu.S.go(); await menu.S.settled();
+    assert.match(menu.went, new RegExp('^opening/The-13th-Sign-Opening\\.html#m=friday&s=' + id + '&'));
+    const w = follow(menu); w.S.boot(); assert.equal(w.S.mission.step().id, id); assert.equal(w.S.mission.here, true); assert.equal(w.S.flag('sneak.cp'), 'x');
+  }
 });
 
 test('transition: a plain #next= or #from= link to another page leaves the saved run alone', () => {
   const store = new Map();
-  let w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#m=friday&s=hall' }); w.S.boot();
+  let w = world({ page: '/game/opening/The-13th-Sign-Opening.html', store, hash: '#m=friday&s=hall' }); w.S.boot();
   assert.equal(w.S.mission.step().id, 'hall');
   w = world({ page: '/game/room/The-13th-Sign-Room-207.html', store }); w.S.boot();          // another scene, opened by hand
   assert.equal(w.S.mission.step().id, 'hall'); assert.equal(w.S.mission.here, false); assert.equal(w.S.mission.objective(), '');
   assert.equal(w.S.goal(), false, 'scene shows its own end card');
   w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#from=x' }); w.S.boot(); assert.equal(w.S.mission.here, false);
-  w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store }); w.S.boot(); assert.equal(w.S.mission.here, true, 'the saved scene itself, opened by hand: carry on');
+  w = world({ page: '/game/opening/The-13th-Sign-Opening.html', store }); w.S.boot(); assert.equal(w.S.mission.here, true, 'the saved scene itself, opened by hand: carry on');
 });
 
 test('transition: with no mission, goal() follows #next= and reports false without it', async () => {
@@ -224,8 +236,8 @@ test('transition: with no mission, goal() follows #next= and reports false witho
 });
 
 test('transition: the hash keeps step, save and next in step', () => {
-  const w = world({ page: '/game/room/The-13th-Sign-Room-207.html', hash: '#debug&m=friday&s=room', blocked: true }); w.S.boot();
-  assert.match(w.hash, /^#debug&m=friday&s=room&sv=[\w-]+&next=\.\.\/dorm\/The-13th-Sign-North-Hall\.html$/);
+  const w = world({ page: '/game/opening/The-13th-Sign-Opening.html', hash: '#debug&m=friday&s=room', blocked: true }); w.S.boot();
+  assert.match(w.hash, /^#debug&m=friday&s=room&sv=[\w-]+&next=\.\.\/routes\/keep-up\/The-13th-Sign-Keep-Up\.html$/);
   const again = world({ page: w.page, hash: w.hash, blocked: true }); again.S.boot();
   assert.equal(again.S.mission.step().id, 'room'); assert.equal(again.S.time.label(), '10:38 PM');
 });
