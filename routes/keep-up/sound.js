@@ -1,0 +1,71 @@
+// Phase-continuous motor voices run at fractions of crank speed.
+let audio,masters,loops,decoding,active=[],pipes=[],wind,grit,musicGain,liveGain,refTime,echoSend;
+function soundStart(){
+ if(!window.AudioContext&&!window.webkitAudioContext)return;
+ if(!audio){
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+ const dynamics=audio.createDynamicsCompressor();dynamics.threshold.value=-8;dynamics.ratio.value=7;dynamics.connect(audio.destination);
+ const gain=(val,dest)=>{let g=audio.createGain();g.gain.value=val;g.connect(dest);return g};
+ masters=gain(muted?0:.81,dynamics);musicGain=gain(.8,masters);liveGain=gain(0,masters);
+ let delay=audio.createDelay(.5);delay.delayTime.value=.142;echoSend=gain(0,delay);delay.connect(masters);
+ liveGain.connect(echoSend);delay.connect(gain(.27,delay));
+ for(let [m,harmonics] of [[0,[[3,.46],[4,.18],[6,1],[9,.4],[12,.44],[15,.16],[18,.25],[24,.18],[30,.12],[36,.11],[42,.05],[60,.057]]],[1,[[2,1],[4,.67],[6,.86],[7,.28],[8,.5],[10,.63],[13,.48],[16,.3],[20,.12],[24,.05]]]]){
+ const o=audio.createOscillator(),pan=audio.createStereoPanner(),level=gain(0,pan);
+ pan.connect(liveGain);let x=new Float32Array(64),y=x.slice();for(let [i,v] of harmonics){x[i]=v*sin(i*7.8);y[i]=v*cos(i*7.8)}
+ o.setPeriodicWave(audio.createPeriodicWave(x,y));o.connect(level);o.start();pipes.push({o,level,pan})
+ }
+ let noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),w=noise.getChannelData(0);
+ for(let i=0;i<w.length;i++)w[i]=Math.random()*2-1;
+ function rush(freq,q){
+ let n=audio.createBufferSource();n.buffer=noise;n.loop=true;let filter=audio.createBiquadFilter();filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=q;
+ let vol=gain(0,liveGain);n.connect(filter);filter.connect(vol);n.start();return {filter,vol}
+ }
+ wind=rush(830,.4);grit=rush(1270,7);
+ decoding=Promise.all(data.audio.map(d=>audio.decodeAudioData(decode(d).buffer))).then(a=>{loops=a;data.audio=[]})
+ }
+ audio.resume().catch(()=>{})
+}
+function silence(){
+ for(let a of active){try{a.stop()}catch(e){}}active=[];
+ if(liveGain&&audio){liveGain.gain.cancelScheduledValues(audio.currentTime);liveGain.gain.setTargetAtTime(0,audio.currentTime,.02)}refTime=undefined
+}
+function score(){
+ silence();if(!audio)return;
+ decoding.then(()=>{
+ if(phase!=='play')return;
+ for(let a of active){try{a.stop()}catch(e){}}
+ active=[];
+ refTime=audio.currentTime-clock;
+ for(let i=0;i<2;i++){
+ if(!i&&clock>=21)continue;
+ let a=audio.createBufferSource();a.buffer=loops[i];a.loop=!!i;a.connect(i?musicGain:masters);
+ let at=refTime+(i?21:0);a.start(max(audio.currentTime,at),max(0,audio.currentTime-at)%a.buffer.duration);active.push(a)
+ }
+ for(let i=0;i<4;i++){
+ let start=refTime+19.56+i*.48;if(start<audio.currentTime-.11)continue;
+ let tone=audio.createOscillator(),a=audio.createGain();
+ a.gain.value=0;a.gain.setValueAtTime(.091,start);a.gain.exponentialRampToValueAtTime(.00015,start+(i===3?.34:.19));tone.frequency.value=i===3?932:466;
+ tone.connect(a);a.connect(masters);tone.start(start);tone.stop(start+.39);active.push(tone)
+ }
+ }).catch(()=>{})
+}
+function volume(){if(masters)masters.gain.setTargetAtTime(muted?0:.81,audio.currentTime,.018)}
+function soundTick(){
+ if(!audio||!loops||paused)return;
+ const n=audio.currentTime;
+ const set=(param,v,q=.038)=>param.setTargetAtTime(v,n,q);
+ set(musicGain.gain,(.81-.43*sm(.04,1.78,r.end))*(r.park?1-sm(PARK.fade,PARK.go,r.end):1));
+ set(liveGain.gain,sm(20.928,21.04,clock)*(1-sm(.3,2.1,r.end)),.021);
+ if(clock<20.86)return;
+ let shake=1+.005*sin(89*clock)+.003*sin(46*clock);
+ let v=r.v/60,b=r.bv,gas=!!action.gas;
+ let h=max(0,1-abs(r.b-r.s)/51);
+ set(echoSend.gain,.38*sm(1386,1402,r.s)*(1-sm(1572,1587,r.s)));
+ set(pipes[0].o.frequency,shake*r.rpm/120,.025);set(pipes[1].o.frequency,(1700+min(1,b/54)*5260+sin(r.b*.05)*390)/120,.064);
+ set(pipes[0].level.gain,(r.shift?.16:gas?.385:.237)+r.fire*.038+.014*sin(128*clock));
+ set(pipes[1].level.gain,.256*h);set(pipes[1].pan.pan,clamp(.22*(r.bx-r.x),-.8,.8));
+ set(wind.vol.gain,.033+.084*v+.13*r.fire+.27*r.damage**3);
+ set(wind.filter.frequency,460+410*v+1170*r.fire);
+ set(grit.vol.gain,.43*r.skid+.013*v);
+ set(grit.filter.frequency,1030+125*sin(clock*16)+330*r.skid);
+}

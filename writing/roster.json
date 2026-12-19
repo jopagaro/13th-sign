@@ -1,0 +1,973 @@
+{
+  "meta": {
+    "title": "The 13th Sign: who is at Redwood Academy",
+    "set": "Friday 13 October 2006",
+    "notes": [
+      "Every student is eighteen or older. Redwood in this game takes seniors and a postgraduate year only.",
+      "`who` is the name shown on the dialogue box and is what the `who` field of a spoken line must match. `id` is what texts use in `from` and what flags such as talked:<id> use.",
+      "North Hall has ten rooms a floor (x01 to x10). The Regents live across the quad in Carrow House, in single rooms.",
+      "Hair is always a cut a wealthy prep-school boy would have: side parts, short crops, swept or tousled medium cuts, crew cuts.",
+      "`in_hall_tonight` marks who has lines in hall-friday-night.json; `where` is where he is standing in that file."
+    ]
+  },
+  "characters": [
+    {
+      "id": "eli",
+      "who": "ELI",
+      "name": "Eli Ophiuchus",
+      "group": "hero",
+      "year": "Senior, new on Monday",
+      "age": 18,
+      "room": "North 207",
+      "look": "Dark-brown tousled medium cut, navy quarter-zip over a pale-blue Oxford, stone chinos, loafers.",
+      "personality": "Says \"Yeah\" a lot. Dry, unbothered on the surface, checks his phone when nobody is looking.",
+      "tonight": "Waiting for a text he is pretending not to wait for.",
+      "friends": [
+        "charlie",
+        "julian",
+        "sebastian",
+        "darius",
+        "theo",
+        "emmett",
+        "dash"
+      ],
+      "enemies": [
+        "tripp",
+        "brooks",
+        "ashby",
+        "hollis",
+        "fitz"
+      ],
+      "car": "Porsche 911 Carrera 3.2, red, air-cooled, tape deck",
+      "in_hall_tonight": true,
+      "where": "starts in 207, then anywhere"
+    },
+    {
+      "id": "vera",
+      "who": "VERA",
+      "name": "Vera Moretti",
+      "group": "twelve",
+      "year": "Senior",
+      "age": 18,
+      "room": "Girls' dormitory",
+      "look": "Not seen in this set.",
+      "personality": "Says the minimum. Texts in lower case with no punctuation.",
+      "tonight": "Front gates at eleven, on the Ducati.",
+      "friends": [],
+      "enemies": [],
+      "car": "Ducati 996",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "charlie",
+      "who": "CHARLIE",
+      "name": "Charlie Whitmore",
+      "group": "friend",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 207 (with Eli)",
+      "look": "Sandy side part that will not stay down, pink in the face, school tie still on at half past ten for no reason.",
+      "personality": "Excitable, loud, terrible with girls and unable to stop trying. Asks the same question until the answer changes.",
+      "tonight": "Whether she has texted. Whether she has a friend.",
+      "friends": [
+        "eli",
+        "julian",
+        "sebastian",
+        "darius",
+        "theo"
+      ],
+      "enemies": [
+        "tripp",
+        "felix"
+      ],
+      "car": "BMW M3 (E46)",
+      "in_hall_tonight": true,
+      "where": "common room fire"
+    },
+    {
+      "id": "julian",
+      "who": "JULIAN",
+      "name": "Julian Reyes",
+      "group": "friend",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 208 (with Sebastian)",
+      "look": "Dark hair swept back, easy grin, sweater sleeves pushed up, eating cereal out of the box.",
+      "personality": "Funny, relaxed, lies about girls flatly and in detail, and changes the detail when pushed.",
+      "tonight": "Not being the one she did not ask. Has fifty dollars against Eli with Ansel.",
+      "friends": [
+        "eli",
+        "charlie",
+        "sebastian",
+        "darius",
+        "theo"
+      ],
+      "enemies": [
+        "fitz"
+      ],
+      "car": "Porsche 928 GTS",
+      "in_hall_tonight": true,
+      "where": "common room fire"
+    },
+    {
+      "id": "sebastian",
+      "who": "SEBASTIAN",
+      "name": "Sebastian Walsh",
+      "group": "friend",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 208 (with Julian)",
+      "look": "Auburn tousled medium cut flattened on one side by a sofa cushion, cashmere socks, no shoes.",
+      "personality": "Lazy, warm, knows everyone, has not stood up since dinner. Agrees to things and falls asleep.",
+      "tonight": "Staying horizontal. Has promised to cover for Eli.",
+      "friends": [
+        "eli",
+        "charlie",
+        "julian",
+        "darius",
+        "theo",
+        "cyrus",
+        "henry"
+      ],
+      "enemies": [
+        "tripp"
+      ],
+      "car": "Aston Martin DB7",
+      "in_hall_tonight": true,
+      "where": "sofa"
+    },
+    {
+      "id": "darius",
+      "who": "DARIUS",
+      "name": "Darius Bennett",
+      "group": "friend",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 209 (a double he has to himself; the other bed is sweaters)",
+      "look": "Close-cropped hair with a sharp edge, pressed shirt at bedtime, the only clean white sneakers in the building.",
+      "personality": "Particular. Notices collars, shoes and what is playing. Helps by taking over.",
+      "tonight": "The music in the common room, and what Eli is wearing.",
+      "friends": [
+        "eli",
+        "charlie",
+        "julian",
+        "sebastian",
+        "theo",
+        "bram"
+      ],
+      "enemies": [
+        "tripp"
+      ],
+      "car": "Mercedes CL55 AMG",
+      "in_hall_tonight": true,
+      "where": "sofa"
+    },
+    {
+      "id": "theo",
+      "who": "THEO",
+      "name": "Theo Park",
+      "group": "friend",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 210 (with Emmett)",
+      "look": "Short textured crop pushed to one side, glasses on top of his head, hooded sweatshirt over a uniform shirt, ink on his hands.",
+      "personality": "The cleverest boy in the school and the worst judgement in it. Finishes work in ten minutes, then looks for a roof.",
+      "tonight": "Doing three people's problem sets so the weekend is clear for something with the bike.",
+      "friends": [
+        "eli",
+        "charlie",
+        "julian",
+        "sebastian",
+        "darius",
+        "emmett",
+        "toby"
+      ],
+      "enemies": [
+        "ashby"
+      ],
+      "car": "Honda CBR1000RR",
+      "in_hall_tonight": true,
+      "where": "sofa"
+    },
+    {
+      "id": "tripp",
+      "who": "TRIPP",
+      "name": "Lowell Thatcher Kingsley III (\"Tripp\")",
+      "group": "regent",
+      "year": "Senior",
+      "age": 18,
+      "room": "Carrow 1",
+      "look": "Blond side part with a comb line in it, collar up, a tan in October, smiles with his mouth shut.",
+      "personality": "Leader. Never raises his voice. Says the worst thing in the room as if he is doing you a favor. Calls Eli \"Elliot\" on purpose. Father is on the board.",
+      "tonight": "Walking through North Hall because nobody has told him he cannot.",
+      "friends": [
+        "brooks",
+        "ashby",
+        "hollis",
+        "fitz"
+      ],
+      "enemies": [
+        "eli",
+        "sebastian",
+        "emmett",
+        "wes",
+        "pierce"
+      ],
+      "car": "BMW M6 (E63), silver, new this year, SMG",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "brooks",
+      "who": "BROOKS",
+      "name": "Brooks Aldrich",
+      "group": "regent",
+      "year": "Postgraduate year",
+      "age": 19,
+      "room": "Carrow 2",
+      "look": "Crew cut, thick neck, lacrosse pinnie over a polo, chews gum with his mouth open.",
+      "personality": "Muscle. Repeats the last thing Tripp said and laughs a second late. Not unkind on his own; never on his own.",
+      "tonight": "Following Tripp.",
+      "friends": [
+        "tripp",
+        "ashby",
+        "hollis",
+        "fitz",
+        "callum"
+      ],
+      "enemies": [
+        "eli",
+        "pierce"
+      ],
+      "car": "Range Rover Sport Supercharged, black",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "ashby",
+      "who": "ASHBY",
+      "name": "Preston Ashby",
+      "group": "regent",
+      "year": "Senior, prefect",
+      "age": 18,
+      "room": "Carrow 5",
+      "look": "Neat dark side part, prefect pin, blazer buttoned at night, a notebook with a pencil tied to it.",
+      "personality": "Snitch. Writes everything down. Wants Tripp to notice him and wants it on his college application.",
+      "tonight": "Hall duty at the landing window in North Hall. Filling the book.",
+      "friends": [
+        "tripp",
+        "brooks",
+        "hollis",
+        "fitz"
+      ],
+      "enemies": [
+        "eli",
+        "theo",
+        "charlie"
+      ],
+      "car": "Audi A4 2.0T, silver; his mother chose it",
+      "in_hall_tonight": true,
+      "where": "landing"
+    },
+    {
+      "id": "hollis",
+      "who": "HOLLIS",
+      "name": "Hollis Van Dorn",
+      "group": "regent",
+      "year": "Senior",
+      "age": 18,
+      "room": "Carrow 3",
+      "look": "Sandy flop fringe he keeps blowing out of his eyes, flip phone always open, boat shoes without socks.",
+      "personality": "Name-dropper. His father knows the man who owns wherever you are going. Laughs at his own jokes before he gets to the end.",
+      "tonight": "In Carrow on the phone, claiming to be on a list.",
+      "friends": [
+        "tripp",
+        "brooks",
+        "ashby",
+        "fitz"
+      ],
+      "enemies": [
+        "eli",
+        "julian"
+      ],
+      "car": "Porsche Cayenne Turbo S; calls Eli's 911 old from the driver's seat of an SUV",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "fitz",
+      "who": "FITZ",
+      "name": "Fitzgerald Carrington (\"Fitz\")",
+      "group": "regent",
+      "year": "Senior",
+      "age": 18,
+      "room": "Carrow 4",
+      "look": "Chestnut swept-back medium cut he checks in every window, good jaw, scarf indoors.",
+      "personality": "Vain. Has \"a thing\" with every girl who has spoken to him. Has asked Vera out three times.",
+      "tonight": "In Carrow, taking the news about the phone number badly.",
+      "friends": [
+        "tripp",
+        "brooks",
+        "ashby",
+        "hollis"
+      ],
+      "enemies": [
+        "eli",
+        "julian"
+      ],
+      "car": "Aston Martin V8 Vantage, new; parks it next to Sebastian's DB7 on purpose",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "wes",
+      "who": "WES",
+      "name": "Wes Calloway",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 202 (with Nico)",
+      "look": "Light-brown short crop, sunburned nose, hooded sweatshirt from a ranch.",
+      "personality": "Loud, loyal, argues about cars he has not driven. The only boy at Redwood who likes American ones. His father owns a freight company.",
+      "tonight": "Winning the Mustang argument before lights-out.",
+      "friends": [
+        "nico",
+        "emmett"
+      ],
+      "enemies": [
+        "tripp"
+      ],
+      "car": "2006 Ford Mustang GT, black; on a dealer list for a Shelby GT500",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "nico",
+      "who": "NICO",
+      "name": "Nico Albrecht",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 202 (with Wes)",
+      "look": "Dark-blond side part, wire glasses, a watch worth more than Wes's car.",
+      "personality": "Precise, smug, quotes lap times he half remembers.",
+      "tonight": "Not letting Wes have the last word.",
+      "friends": [
+        "wes",
+        "louis"
+      ],
+      "enemies": [],
+      "car": "Audi S4 (B7), blue",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "miles",
+      "who": "MILES",
+      "name": "Miles Fairbanks",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 206 (with Owen)",
+      "look": "Tousled brown medium cut, rugby shirt, very relaxed for someone with no evidence.",
+      "personality": "Talks like an authority on girls. Has had one girlfriend, at sailing camp, for eleven days.",
+      "tonight": "Turning down every draft of Owen's text.",
+      "friends": [
+        "owen"
+      ],
+      "enemies": [],
+      "car": "Jeep Grand Cherokee SRT8",
+      "in_hall_tonight": true,
+      "where": "sofa"
+    },
+    {
+      "id": "owen",
+      "who": "OWEN",
+      "name": "Owen Prewitt",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 206 (with Miles)",
+      "look": "Short dark crop with a cowlick, flannel pajama bottoms and a school blazer.",
+      "personality": "Anxious, sincere, worries about punctuation.",
+      "tonight": "Sending one word to Paige in the girls' dormitory.",
+      "friends": [
+        "miles"
+      ],
+      "enemies": [],
+      "car": "Volvo V70 R, his mother's old one",
+      "in_hall_tonight": true,
+      "where": "sofa"
+    },
+    {
+      "id": "teddy",
+      "who": "TEDDY",
+      "name": "Teddy Lathrop",
+      "group": "student",
+      "year": "Senior, new in September",
+      "age": 18,
+      "room": "North 104 (with Rhys)",
+      "look": "Blond side part combed wet, top button done up, name tape still in everything.",
+      "personality": "Eager and literal. Believes whatever a boy who has been here longer tells him.",
+      "tonight": "Fetching the remote for the fire.",
+      "friends": [
+        "rhys"
+      ],
+      "enemies": [],
+      "car": "None on campus yet; his is \"being shipped\"",
+      "in_hall_tonight": true,
+      "where": "common room fire"
+    },
+    {
+      "id": "rhys",
+      "who": "RHYS",
+      "name": "Rhys Hadley",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 104 (with Teddy)",
+      "look": "Black hair in a long swept fringe, half-closed eyes, a cardigan with a hole in the elbow that cost extra.",
+      "personality": "Bored, deadpan. Sends Teddy for things that do not exist and never smiles while doing it.",
+      "tonight": "Seeing how far Teddy will walk for nothing.",
+      "friends": [
+        "teddy",
+        "jasper"
+      ],
+      "enemies": [],
+      "car": "Saab 900 Turbo convertible, older than he is, on purpose",
+      "in_hall_tonight": true,
+      "where": "common room fire"
+    },
+    {
+      "id": "hugo",
+      "who": "HUGO",
+      "name": "Hugo Lindqvist",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 204 (with Toby)",
+      "look": "White-blond short crop, ski-goggle tan, phone clamped to his ear.",
+      "personality": "Devoted to a girlfriend in Connecticut. No interest in anything on this coast.",
+      "tonight": "Not hanging up first. She fell asleep an hour ago.",
+      "friends": [
+        "toby"
+      ],
+      "enemies": [],
+      "car": "Volkswagen GTI",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "gus",
+      "who": "GUS",
+      "name": "Gus Holloway",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 302",
+      "look": "Curly brown hair cropped short, ink on his cuff.",
+      "personality": "Leaves every essay to the last night, then negotiates.",
+      "tonight": "Miss Sinclair's essay, due Monday, not started.",
+      "friends": [
+        "theo",
+        "tucker"
+      ],
+      "enemies": [],
+      "car": "Subaru Outback his parents think is sensible",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "ansel",
+      "who": "ANSEL",
+      "name": "Ansel Roth",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 101 (with Parker)",
+      "look": "Dark hair in a tidy side part, reading glasses, sweater vest. Looks like a small accountant.",
+      "personality": "Runs a book on anything. Hedge-fund father. Scrupulously fair, which is worse.",
+      "tonight": "Taking bets on whether Vera texts Eli by midnight. Eli is five to one.",
+      "friends": [
+        "raj",
+        "parker",
+        "ford"
+      ],
+      "enemies": [],
+      "car": "Mercedes C55 AMG",
+      "in_hall_tonight": true,
+      "where": "common room fire"
+    },
+    {
+      "id": "kip",
+      "who": "KIP",
+      "name": "Kip Hathaway",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 201 (with Sam)",
+      "look": "Wet sun-bleached hair pushed straight back, surfer's shoulders, one small towel.",
+      "personality": "Easygoing and unlucky. Apologizes to furniture.",
+      "tonight": "Getting back into his own room. Locked out since nine.",
+      "friends": [
+        "sam",
+        "dash"
+      ],
+      "enemies": [],
+      "car": "Toyota Land Cruiser FJ60 full of sand",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "ford",
+      "who": "FORD",
+      "name": "Ford Ellery",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 305 (with Raj)",
+      "look": "Tousled dark-blond medium cut, pink polo.",
+      "personality": "Bets things he does not own outright. Cheerful about losing them.",
+      "tonight": "Third-floor poker. Trying to win back a jet ski.",
+      "friends": [
+        "raj",
+        "ansel"
+      ],
+      "enemies": [],
+      "car": "Chevrolet Tahoe; a Ferrari 360 at home he is not allowed to bring",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "raj",
+      "who": "RAJ",
+      "name": "Raj Malhotra",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 305 (with Ford)",
+      "look": "Short neat black hair with a side part. Never changes expression.",
+      "personality": "Card player. Wins quietly and keeps a list of what he is owed.",
+      "tonight": "Third-floor poker. Up one jet ski.",
+      "friends": [
+        "ford",
+        "ansel"
+      ],
+      "enemies": [],
+      "car": "Infiniti G35 Coupe",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "adrian",
+      "who": "ADRIAN",
+      "name": "Adrian Leung",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 303 (with Nate)",
+      "look": "Six foot three, short textured black crop, rowing fleece, always holding food.",
+      "personality": "Rows, eats, has delivery drivers meet him at the gate after curfew.",
+      "tonight": "A pizza due at the front gates around eleven.",
+      "friends": [
+        "felix",
+        "callum",
+        "nate"
+      ],
+      "enemies": [],
+      "car": "Range Rover; the only car he fits in",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "emmett",
+      "who": "EMMETT",
+      "name": "Emmett Rourke",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 210 (with Theo)",
+      "look": "Reddish-brown short crop, oil under his fingernails, a workshop manual open on his knee.",
+      "personality": "Quiet car obsessive. The one boy who thinks Eli's 911 is the best car in the lot.",
+      "tonight": "Reading a workshop manual in the window seat.",
+      "friends": [
+        "theo",
+        "wes",
+        "eli"
+      ],
+      "enemies": [
+        "tripp"
+      ],
+      "car": "1973 BMW 2002tii, orange, rebuilt it himself; his father has eleven other cars",
+      "in_hall_tonight": true,
+      "where": "window seat"
+    },
+    {
+      "id": "pierce",
+      "who": "PIERCE",
+      "name": "Pierce Langdon",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 103",
+      "look": "Brown flop fringe, bitten nails, looks over his shoulder.",
+      "personality": "Owes Tripp money over a bet about a boat. Avoids corridors.",
+      "tonight": "Staying on the first floor while Regents are in the building.",
+      "friends": [],
+      "enemies": [
+        "tripp",
+        "brooks"
+      ],
+      "car": "Mini Cooper S",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "toby",
+      "who": "TOBY",
+      "name": "Toby Vance",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 204 (with Hugo)",
+      "look": "Mousy hair, short back and sides with a neat part, striped pajamas, a stopwatch.",
+      "personality": "Has studied Mrs. Caldwell for three years the way other boys study for exams.",
+      "tonight": "Logging tonight's rounds from the window seat.",
+      "friends": [
+        "hugo",
+        "theo"
+      ],
+      "enemies": [],
+      "car": "Subaru WRX wagon",
+      "in_hall_tonight": true,
+      "where": "window seat"
+    },
+    {
+      "id": "callum",
+      "who": "CALLUM",
+      "name": "Callum Drake",
+      "group": "student",
+      "year": "Postgraduate year",
+      "age": 19,
+      "room": "North 301",
+      "look": "Brown crew cut, broken nose, team sweats.",
+      "personality": "Friendly, slow, does what Coach says.",
+      "tonight": "Wall sits upstairs. Coach Donnelly counted his laps and found them short.",
+      "friends": [
+        "brooks",
+        "adrian"
+      ],
+      "enemies": [],
+      "car": "GMC Yukon Denali",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "felix",
+      "who": "FELIX",
+      "name": "Felix Amory",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 203 (with Dash)",
+      "look": "Fair hair in a side part even at bedtime, monogrammed robe, toothbrush.",
+      "personality": "Forty years old in spirit. Rows at six. Wants quiet.",
+      "tonight": "Eight hours of sleep, starting now.",
+      "friends": [
+        "adrian",
+        "dash"
+      ],
+      "enemies": [
+        "charlie"
+      ],
+      "car": "Mercedes E320 wagon, his grandmother's",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "dash",
+      "who": "DASH",
+      "name": "Dashiell Okafor (\"Dash\")",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 203 (with Felix)",
+      "look": "Close-cropped hair, runner's build, track warm-ups, stretching a calf against the wall.",
+      "personality": "The calmest boy in the school. Runs the 800. Everybody likes him and he has not noticed.",
+      "tonight": "Stretching after a late run. Meet in the morning.",
+      "friends": [
+        "felix",
+        "kip",
+        "eli"
+      ],
+      "enemies": [],
+      "car": "Lotus Elise",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "jasper",
+      "who": "JASPER",
+      "name": "Jasper Thorne",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 205 (with Elliot)",
+      "look": "Chestnut tousled medium cut, grin, feet on the furniture.",
+      "personality": "The school's news service. Never checks anything. Prefers the better version.",
+      "tonight": "Telling the Vera story to anyone who has not heard his version of it.",
+      "friends": [
+        "rhys",
+        "elliot",
+        "tucker",
+        "nate"
+      ],
+      "enemies": [],
+      "car": "Audi TT",
+      "in_hall_tonight": true,
+      "where": "sofa"
+    },
+    {
+      "id": "max",
+      "who": "MAX",
+      "name": "Max Brandt",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 306 (with Cyrus)",
+      "look": "Dark tousled medium cut, corduroy jacket, smells of the window he smokes out of.",
+      "personality": "Thinks he is in a French film.",
+      "tonight": "A cigarette out of the third-floor bathroom window.",
+      "friends": [
+        "cyrus"
+      ],
+      "enemies": [],
+      "car": "Alfa Romeo Spider that does not start",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "cyrus",
+      "who": "CYRUS",
+      "name": "Cyrus Farahani",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 306 (with Max)",
+      "look": "Black wavy hair swept back, cashmere, permanently amused.",
+      "personality": "Charming, cynical. Calls everything tragic, including lunch.",
+      "tonight": "Holding the window open for Max.",
+      "friends": [
+        "max",
+        "sebastian",
+        "louis"
+      ],
+      "enemies": [],
+      "car": "Mercedes G500",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "henry",
+      "who": "HENRY",
+      "name": "Henry Abbott-Reese",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 102",
+      "look": "Sandy short crop, sleep crease on his cheek.",
+      "personality": "Can sleep anywhere. Has slept through two fire drills.",
+      "tonight": "Asleep since nine.",
+      "friends": [
+        "sebastian"
+      ],
+      "enemies": [],
+      "car": "Jaguar XJ8, handed down",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "tucker",
+      "who": "TUCKER",
+      "name": "Tucker Pruitt",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 304",
+      "look": "Brown side part, front-row posture, pressed everything.",
+      "personality": "In love with Miss Sinclair. Hears her name in every rumor. Was in the English class and still got the story wrong.",
+      "tonight": "Rewriting an essay nobody asked him to rewrite.",
+      "friends": [
+        "gus",
+        "jasper"
+      ],
+      "enemies": [],
+      "car": "Mazda RX-8",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "elliot",
+      "who": "ELLIOT",
+      "name": "Elliot Marsh",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 205 (with Jasper)",
+      "look": "Dark-brown short side-swept cut. At a distance, in a navy sweater, he is Eli.",
+      "personality": "Mild, overlooked, having the best day of his school career by mistake.",
+      "tonight": "Accepting congratulations meant for Eli.",
+      "friends": [
+        "jasper"
+      ],
+      "enemies": [],
+      "car": "Lexus IS 350, bought in March",
+      "in_hall_tonight": true,
+      "where": "corridor"
+    },
+    {
+      "id": "bram",
+      "who": "BRAM",
+      "name": "Bram Keller",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 307",
+      "look": "Light-brown shaggy medium cut off the collar, camcorder strap, old band shirt under the uniform.",
+      "personality": "Film-family kid. Films everything and tells people not to look at the camera.",
+      "tonight": "Upstairs, watching back today's tapes.",
+      "friends": [
+        "darius"
+      ],
+      "enemies": [],
+      "car": "Toyota Prius",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "sam",
+      "who": "SAM",
+      "name": "Sam Delacroix",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 201 (with Kip)",
+      "look": "Dark curly hair cropped short, headphones on, eyes shut.",
+      "personality": "Napa wine family. Sings with headphones on and cannot hear himself or anybody else.",
+      "tonight": "Singing behind a locked door.",
+      "friends": [
+        "kip"
+      ],
+      "enemies": [],
+      "car": "Land Rover Defender 110 from the vineyard; smells of dog",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "parker",
+      "who": "PARKER",
+      "name": "Parker Yates",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 101 (with Ansel)",
+      "look": "Brown side part set hard like a news anchor's, fleece vest.",
+      "personality": "Thinks he is forty. Has a BlackBerry. Gives people two minutes.",
+      "tonight": "Emails.",
+      "friends": [
+        "ansel"
+      ],
+      "enemies": [],
+      "car": "BMW 545i",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "louis",
+      "who": "LOUIS",
+      "name": "Louis Castellane",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 308",
+      "look": "Dark swept-back medium cut, scarf, unimpressed.",
+      "personality": "Grew up in Monaco. Finds the roads here too straight and the cars too big.",
+      "tonight": "On the phone to home, where it is already morning.",
+      "friends": [
+        "nico",
+        "cyrus"
+      ],
+      "enemies": [],
+      "car": "None here; takes cabs into the city",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "nate",
+      "who": "NATE",
+      "name": "Nate Oakes",
+      "group": "student",
+      "year": "Senior",
+      "age": 18,
+      "room": "North 303 (with Adrian)",
+      "look": "Freckles, short ginger crop, a face that will not keep still.",
+      "personality": "Does every teacher's voice. His Pembroke is better than Pembroke.",
+      "tonight": "Doing Mrs. Caldwell for the third floor.",
+      "friends": [
+        "adrian",
+        "jasper"
+      ],
+      "enemies": [],
+      "car": "Nissan 350Z",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "caldwell",
+      "who": "MRS. CALDWELL",
+      "name": "Mrs. Caldwell",
+      "group": "faculty",
+      "year": "Dormitory supervisor, North Hall",
+      "age": null,
+      "room": null,
+      "look": "Sixties, cardigan, reading glasses on a chain, flat shoes, a ring of keys.",
+      "personality": "Dry and tired rather than cross. Nineteen years of boys. Has heard every excuse and stopped pretending to weigh them.",
+      "tonight": "Rounds. Landing, common room, far window, back again. Lights out at eleven.",
+      "friends": [],
+      "enemies": [],
+      "car": "A small old Mercedes she has had for twenty years",
+      "in_hall_tonight": true
+    },
+    {
+      "id": "pembroke",
+      "who": "PEMBROKE",
+      "name": "Headmaster Archibald Pembroke",
+      "group": "faculty",
+      "year": "Headmaster",
+      "age": null,
+      "room": null,
+      "look": "Sixties, three-piece tweed, gold pocket watch.",
+      "personality": "The school's reputation in a waistcoat. Formal, slow, never surprised by Eli, always disappointed.",
+      "tonight": "At the Headmaster's house. Not expected in North Hall.",
+      "friends": [],
+      "enemies": [],
+      "car": "An immaculate old Jaguar",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "briggs",
+      "who": "MR. BRIGGS",
+      "name": "Mr. Briggs",
+      "group": "faculty",
+      "year": "Groundskeeper",
+      "age": null,
+      "room": null,
+      "look": "Fifties, waxed jacket, flashlight, a dog somewhere behind him.",
+      "personality": "Not angry. Has caught boys in these hedges for thirty years and would rather be in bed.",
+      "tonight": "The grounds and the service gate.",
+      "friends": [],
+      "enemies": [],
+      "car": "The school's pickup",
+      "in_hall_tonight": false
+    },
+    {
+      "id": "donnelly",
+      "who": "COACH DONNELLY",
+      "name": "Coach Donnelly",
+      "group": "faculty",
+      "year": "Athletics director",
+      "age": null,
+      "room": null,
+      "look": "Forties, windbreaker, whistle, stopwatch.",
+      "personality": "Likes a boy who runs, even while catching him. Everything ends in laps.",
+      "tonight": "The athletic building and the path to the parking lot.",
+      "friends": [],
+      "enemies": [],
+      "car": "A pickup with the school crest on the door",
+      "in_hall_tonight": false
+    }
+  ]
+}

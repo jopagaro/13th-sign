@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The 13th Sign · systems test page</title>
+<style>
+html,body{margin:0;height:100%;background:#050507;color:#eadfc4;font-family:Georgia,"Times New Roman",serif;overflow:hidden}
+#stage{position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden}
+#scene{width:100%;height:100%;display:block}
+.hud{position:absolute;pointer-events:none;text-shadow:0 1px 3px #000}
+#place{left:3%;top:4%;letter-spacing:.22em;font-size:clamp(10px,1.1vw,15px);text-transform:uppercase}
+#place b{display:block;font-size:1.7em;letter-spacing:.12em;color:#c9a24a;margin-bottom:.25em}
+#keys{left:0;right:0;bottom:3.5%;text-align:center;font-size:clamp(9px,.95vw,13px);letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+#cue{left:0;right:0;top:15%;text-align:center;font:italic clamp(10px,1.2vw,16px) Georgia,serif;letter-spacing:.08em;color:#9fb0e8;opacity:0;transition:opacity .3s}
+#dev{position:absolute;left:1.2%;top:15%;width:17%;min-width:150px;font:11px/1.35 Menlo,Consolas,monospace;color:#9aa6cf;background:rgba(4,6,14,.72);border:1px solid #27376f;padding:8px;z-index:30}
+#dev h4{margin:0 0 6px;font:bold 10px Menlo,monospace;letter-spacing:.18em;color:#c9a24a}
+#dev button{display:block;width:100%;margin:0 0 3px;padding:3px 6px;text-align:left;font:11px Menlo,Consolas,monospace;color:#dfe6ff;background:#111a3c;border:1px solid #2c3d7c;cursor:pointer}
+#dev button:hover{background:#1c2a5e}
+#dev pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;font:10px/1.35 Menlo,Consolas,monospace;color:#8f9bc4;max-height:16em;overflow:hidden}
+#dev.hide{display:none}
+</style></head><body><div id="stage"><canvas id="scene"></canvas>
+<div class="hud" id="place"><b>Placeholder scene</b><span id="sub">systems test page</span></div>
+<div class="hud" id="cue"></div>
+<div class="hud" id="keys">W A S D move the marker · Tab phone · E / Space talk · F1 hide panel</div>
+<div id="dev"><h4>SIGN13 · TEST PANEL</h4>
+<button data-a="new">New game: start Friday</button>
+<button data-a="goal">Reach this scene's goal</button>
+<button data-a="task">Tick next task</button>
+<button data-a="classroom">Dialogue: classroom</button>
+<button data-a="dorm">Dialogue: dorm</button>
+<button data-a="charlie">Texts: Charlie room checks</button>
+<button data-a="vera">Texts: Vera</button>
+<button data-a="phone">Phone (Tab)</button>
+<button data-a="dest">Destination picker</button>
+<button data-a="save">Save</button>
+<button data-a="reload">Reload page</button>
+<button data-a="reset">Reset save</button>
+<pre id="status"></pre></div></div>
+<script>
+// Test switches, read from the query string:
+//   ?scene=<step id>   this page stands in for that step's scene
+//   ?nols              localStorage is blocked (as some browsers do on file://), so the save must ride in the hash
+//   ?iso               localStorage is private to each "scene" (as browsers that give every file its own store)
+const Q = new URLSearchParams(location.search);
+if (Q.has('nols')) Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked for the test', 'SecurityError'); } });
+</script>
+<script src="sign13.js"></script><script src="friday.js"></script><script src="dialogue-friday.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const flagsQ = (Q.has('nols') ? '&nols' : '') + (Q.has('iso') ? '&iso' : '');
+// Every Friday step is played by this same page, so the whole mission can be walked through here.
+Sign13.config.sceneUrl = step => 'demo.html?scene=' + step.id + flagsQ;
+if (Q.has('iso')) Sign13.config.saveKey = 'sign13.save.iso.' + (Q.get('scene') || 'menu');
+
+// ---- placeholder "scene": a dark room drawn on a 2D canvas, with a marker that WASD moves (like a scene's player)
+const cv = $('scene'), cx = cv.getContext('2d');
+const keys = {}; const me = { x: 0, y: 6 };
+addEventListener('keydown', e => { keys[e.code] = 1; if (e.code === 'F1') { e.preventDefault(); $('dev').classList.toggle('hide'); } });
+addEventListener('keyup', e => { keys[e.code] = 0; });
+let last = performance.now(), paused = false;
+function draw(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  // === the one line a scene needs: do not move the player while Sign13 is busy ===
+  paused = Sign13.busy;
+  if (!paused) { me.x += ((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0)) * dt * 5; me.y += ((keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0)) * dt * 5; me.x = Math.max(-9, Math.min(9, me.x)); me.y = Math.max(1.5, Math.min(14, me.y)); }
+  const w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight; const hz = h * .46;
+  const night = Sign13.time.isNight();
+  let g = cx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, night ? '#03040b' : '#1a1410'); g.addColorStop(1, night ? '#0d1638' : '#4a3520'); cx.fillStyle = g; cx.fillRect(0, 0, w, hz);
+  g = cx.createLinearGradient(0, hz, 0, h); g.addColorStop(0, night ? '#070b1c' : '#1d150e'); g.addColorStop(1, '#020205'); cx.fillStyle = g; cx.fillRect(0, hz, w, h - hz);
+  const P = (x, z) => [w / 2 + x / z * w * .55, hz + (h - hz) * 1.6 / z];
+  cx.strokeStyle = night ? 'rgba(70,100,220,.28)' : 'rgba(201,162,74,.25)'; cx.lineWidth = 1; cx.beginPath();
+  for (let x = -12; x <= 12; x += 2) { const a = P(x, 1.6), b = P(x, 30); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); }
+  for (let z = 2; z <= 30; z += 2) { const a = P(-12, z), b = P(12, z); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); }
+  cx.stroke();
+  for (let i = -3; i <= 3; i++) { if (!i) continue; const a = P(i * 3.4, 16); const ph = h * .34; cx.fillStyle = '#05070f'; cx.fillRect(a[0] - w * .012, a[1] - ph, w * .024, ph); cx.fillStyle = night ? 'rgba(90,120,255,.5)' : 'rgba(240,200,120,.5)'; cx.fillRect(a[0] - w * .004, a[1] - ph * .8, w * .008, w * .008); }
+  const m = P(me.x, me.y + 2); const r = w * .05 / (me.y + 2) * 2;
+  cx.fillStyle = 'rgba(0,0,0,.6)'; cx.beginPath(); cx.ellipse(m[0], m[1], r * 1.2, r * .35, 0, 0, 7); cx.fill();
+  cx.fillStyle = paused ? '#5a5f78' : '#c9a24a'; cx.fillRect(m[0] - r * .35, m[1] - r * 2.6, r * .7, r * 2.6); cx.beginPath(); cx.arc(m[0], m[1] - r * 3, r * .42, 0, 7); cx.fill();
+  g = cx.createRadialGradient(w / 2, h / 2, h * .2, w / 2, h / 2, h * .95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.78)'); cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ---- dialogue callbacks: what a real scene would use to turn the camera or start an animation
+const log = [];
+function note(s) { log.unshift(s); log.length = Math.min(log.length, 5); }
+function onLine(who, line, i, info) {
+  const c = $('cue');
+  if (line.cue) { c.textContent = '[ cue: ' + line.cue + ' ]  ' + line.note; c.style.opacity = info.skipped ? 0 : 1; note('cue ' + line.cue + (info.skipped ? ' (skipped)' : '')); }
+  else { c.style.opacity = 0; note('camera -> ' + who); }
+}
+Sign13.on('dialogue:end', (id, skipped) => { $('cue').style.opacity = 0; note('dialogue ' + id + (skipped ? ' skipped' : ' ended')); });
+Sign13.on('text', m => note('text ' + m.from + ': ' + m.text));
+Sign13.on('destination', d => note('destination ' + d.id + ' via ' + (d.route.join(' > ') || 'direct')));
+Sign13.on('step', s => { note('step ' + s.id + ' [' + s.mode + ']'); label(); });
+Sign13.on('finished', m => note('mission ' + m + ' finished'));
+
+const actions = {
+  new() { Sign13.reset(); Sign13.mission.start('friday'); Sign13.go(); },
+  goal() { note('goal() -> ' + Sign13.goal()); },
+  task() { const s = Sign13.mission.step(); const t = s && s.tasks && s.tasks.find(k => !Sign13.state.tasks[s.id + '.' + k.id]); if (t) Sign13.mission.task(t.id); },
+  classroom() { Sign13.dialogue.play('classroom', { onLine, letterbox: true }); },
+  dorm() { Sign13.dialogue.play('dorm-friday', { onLine }); },
+  charlie() { Sign13.phone.receiveScript('charlie-room-checks', { force: true }); },
+  vera() { Sign13.phone.receiveScript('vera-gates', { force: true }); },
+  phone() { Sign13.phone.toggle(); },
+  dest() { Sign13.phone.pickDestination({ title: 'Go to' }).then(d => note('picked ' + (d ? d.name : 'nothing'))); },
+  save() { const j = Sign13.save(); note('saved ' + j.length + ' bytes via ' + Sign13.storageMode); },
+  reload() { location.reload(); },
+  reset() { Sign13.reset(); note('reset'); label(); }
+};
+$('dev').addEventListener('click', e => { const a = e.target.getAttribute('data-a'); if (a) { actions[a](); e.target.blur(); } });
+window.actions = actions;
+
+function label() {
+  const s = Sign13.mission.step();
+  $('place').firstChild.textContent = s && Sign13.mission.here ? (s.title || s.id) : 'Placeholder scene';
+  $('sub').textContent = s && Sign13.mission.here ? 'stand-in for ' + (s.scene || 'a scene that is not built') + ' · ' + s.mode : 'systems test page';
+}
+setInterval(() => {
+  const s = Sign13.mission.step(), st = Sign13.state;
+  $('status').textContent = 'mission ' + (st.mission || '-') + ' / ' + (s ? s.id : '-') + (Sign13.mission.here ? '' : ' (not here)') +
+    '\nclock   ' + Sign13.time.dayLabel() + ' ' + Sign13.time.label() + '\nstore   ' + Sign13.storageMode + ' rev ' + st.rev +
+    '\nbusy    ' + Sign13.busy + '\nunread  ' + Sign13.phone.unread() + '\n' + log.join('\n');
+}, 200);
+
+// ---- the integration itself: one call after the HUD exists
+Sign13.boot();
+label();
+window.ready = true;
+</script></body></html>

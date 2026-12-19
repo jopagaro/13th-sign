@@ -59,7 +59,7 @@ function movie(t){
  let f=sm(19.55,20.86,t);
  ctx.save();
  let b=round(32*(1-f));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
- if(t<5.05){
+ if(t<5.05&&!arrived){
  ctx.globalAlpha=sm(.32,1.14,t)*(1-sm(4.31,4.99,t));
  fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
  txt('NORTHERN CALIFORNIA    /    NOVEMBER 2006',66,544,small,gold,'left',2.35);
@@ -167,21 +167,45 @@ function result(S,video){
  else txt(mobile?'TAP TO RACE AGAIN':'ENTER   Race again                 ESC   Title screen',640,611,'bold 17px Arial',pearl,'center',1.5);
  ctx.restore()
 }
+// Split readout: fades in under the progress bar for a moment at each section mark. Only drawn when the live loop has recorded splits.
+function splitHUD(S,t){
+ let n=S.splits.length,p=S.splits[n-1];if(!p)return;
+ let q=t-p.at,a=sm(0,.22,q)*(1-sm(2.5,3.1,q));if(a<=0)return;
+ ctx.save();ctx.globalAlpha=a;ctx.shadowColor='#02020c';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+ txt('SPLIT  '+n+' / 4',632,92,small,gold,'right',2.2);txt(scoreTime(p.time),648,92,'italic bold 19px Arial',pearl,'left',.6);
+ txt('VERA   '+(p.gap>0?'+':'−')+abs(p.gap).toFixed(2)+' s',640,116,small,p.gap>0?'#ffb39f':ice,'center',1.6);
+ ctx.restore()
+}
+// Hand-off ending (only with #next=...): letterbox, a caption instead of the full result card, then black.
+function parkCard(S){
+ if(S.end>PARK.go+2.5){result(S,false);return}
+ let e=S.end,a=sm(.35,1.15,e)*(1-sm(3.6,4.15,e)),b=round(32*sm(.2,1.3,e));
+ ctx.save();fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
+ ctx.globalAlpha=a;fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
+ txt('RIDGE GATE    /    '+scoreTime(S.finishTime),66,544,small,gold,'left',2.35);
+ txt(S.won?'Victory':'Vera wins',64,589,'italic 54px Georgia,serif',pearl);
+ txt(round(S.delta*max(1,S.finalV||1))+' M  '+(S.won?'AHEAD':'BEHIND'),68,636,small,pearl,'left',1.7);
+ ctx.restore();
+ fill(0,0,1280,720,'rgba(2,2,4,'+sm(PARK.fade,PARK.fade+.95,e)+')')
+}
 function paint(t,S=r,view=cam,mode='play',video=false){
  let F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);
  if(mode==='menu'){home();return}
  if(t<21){movie(t);if(!video&&t<19.56)txt(mobile?'TAP TO SKIP':'SPACE    Skip',1232,704,'bold 12px Arial','#e6dacbb8','right',1)}
- if(t>=21&&!S.end)raceUI(S,t);
+ if(t>=21&&!S.end){raceUI(S,t);if(S.splits&&!video)splitHUD(S,t)}
  countdown(t);
  if(t>=19.56&&t<21&&mobile)touchPanel();
  if(!video&&!mobile&&t>19.55&&!S.end&&S.s<15&&S.v<18){
  desk();txt('HOLD  W  OR  ↑  TO ACCELERATE',640,633,'700 17px Arial',pearl,'center',2);ctx.restore()
  }
- if(S.end)result(S,video);
+ if(S.end){if(S.park&&!video)parkCard(S);else result(S,video)}
+ if(recT>0&&!video&&S===r)fill(0,0,1280,720,'rgba(2,2,4,'+(recT>.48?sm(.9,.56,recT):sm(0,.4,recT))+')');
  if(muted&&!video)txt('MUTED',640,694,small,pearl,'center',2);
  if(paused){
  fill(0,0,1280,720,'#030715ce');crest(640,221,1.08);
  txt('Paused',640,348,'italic 64px Georgia',pearl,'center');txt(mobile?'Tap to resume':'P    Resume        R    Restart        Esc    Title screen        M    Audio',640,451,'bold 18px Arial',paper,'center',1);
- if(!mobile)txt('WASD / Arrows   Drive         Shift   Boost         Space   Slide         C   Camera',640,531,'16px Arial',pearl,'center')
+ if(!mobile)txt('WASD / Arrows   Drive         Shift   Boost         Space   Slide         C   Camera',640,531,'16px Arial',pearl,'center');
+ if(!mobile&&FEAT.recover&&FEAT.recoverKey==='KeyR')txt('R  while driving   Back on the road',640,567,'16px Arial','#e6dacbb8','center');
+ if(padSeen)txt('GAMEPAD      RT  Gas      LT  Brake      A  Slide      X  Boost      Y  Camera      Back  Reset      Start  Resume',640,612,'15px Arial',gold,'center')
  }
 }

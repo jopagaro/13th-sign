@@ -1,0 +1,2383 @@
+{
+ "meta": {
+  "title": "North Hall, second floor. Friday 13 October 2006, about 10:30 to 10:50 PM",
+  "scene": "Corridor, common room with a fire, window seats, stair landing. Lights out is at eleven. Mrs. Caldwell is on her rounds and Ashby has hall duty on the landing. Vera asked for Eli's number in English this afternoon and the whole floor has heard a version of it.",
+  "how_to_play": [
+   "Each entry in `talk` is one person. `id` is his id in roster.json; `where` is one of: corridor, common room fire, sofa, window seat, landing; `spot` says what he is doing there.",
+   "When the player talks to him, read `state` from the top and play the first block whose `when` is true and which, if `once` is set, has not been played yet.",
+   "If no block is left, show the next line of `repeat` (in order, wrapping). A repeat line with a `when` is skipped while that is false.",
+   "Reactions (ran_past, from_common_room, near_eleven, after_eleven, vera_texted) sit above the ordinary conversations so they cut in once, then the ordinary ones carry on in order.",
+   "If a block has `needs`, somebody else cuts in during it (Julian into Charlie, Brooks into Tripp). Those people must be standing within earshot; if they are not, skip the block.",
+   "A line is {who, text}. `who` is the name on the box and matches `who` in roster.json. Other people nearby sometimes cut in. A line with `cue` instead is a silent beat for an animation, with a `note` saying what happens (same shape as systems/dialogue-friday.js).",
+   "Each entry in `overheard` is two people talking to each other. It plays, without Eli, when the player walks up and stands near them; `again` plays if he comes back. When it has played, set the flag heard:<id>."
+  ],
+  "when": {
+   "always": "No condition.",
+   "vera_texted": "The \"front gates\" text has arrived (about 10:47). Prefix ! for not yet.",
+   "near_eleven": "The clock is 10:50 PM or later.",
+   "after_eleven": "The clock is 11:00 PM or later. Lights out.",
+   "ran_past": "The player was running within a few metres of this person in the last five seconds.",
+   "from_common_room": "The player left the common room in the last half minute.",
+   "heard:<id>": "The overheard conversation with that id has played.",
+   "a & b": "Both."
+  }
+ },
+ "talk": [
+  {
+   "id": "charlie",
+   "where": "common room fire",
+   "spot": "Pacing between the fire and the sofas. Cannot sit down.",
+   "state": [
+    {
+     "when": "ran_past",
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Did she text? Is that why you're running?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "Then don't fucking run! I thought something happened."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "!vera_texted",
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Okay. Did she text?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "Fuck. It's after ten. Is that late? That's late."
+      },
+      {
+       "who": "ELI",
+       "text": "I don't know."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "It's late."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "!vera_texted",
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "Let me see your phone."
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "I'm not gonna do anything."
+      },
+      {
+       "who": "JULIAN",
+       "text": "He texted a girl from Saint Cecilia's eleven times on Tuesday."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "She didn't answer!"
+      },
+      {
+       "who": "JULIAN",
+       "text": "Eleven times."
+      }
+     ],
+     "once": true,
+     "needs": [
+      "julian"
+     ]
+    },
+    {
+     "when": "!vera_texted",
+     "lines": [
+      {
+       "who": "CHARLIE",
+       "text": "When she texts, ask if she has a friend."
+      },
+      {
+       "who": "ELI",
+       "text": "I'm not asking that."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "Not in a weird way. Just, \"hey, do you have a friend.\""
+      },
+      {
+       "who": "ELI",
+       "text": "That's the weird way."
+      },
+      {
+       "who": "CHARLIE",
+       "text": "How the fuck is that weird?"
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "CHARLIE",
+     "text": "Check it.",
+     "when": "!vera_texted"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Is it on loud?",
+     "when": "!vera_texted"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Go!",
+     "when": "vera_texted"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "It's past eleven! Dude!",
+     "when": "after_eleven"
+    }
+   ]
+  },
+  {
+   "id": "julian",
+   "where": "common room fire",
+   "spot": "In the armchair by the fire with a box of cereal.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "Front gates. Yeah. That's where she had me meet her."
+      },
+      {
+       "who": "ELI",
+       "text": "When?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "I'm not gonna get into it."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "!vera_texted",
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "She does this, you know."
+      },
+      {
+       "who": "ELI",
+       "text": "Does what?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "Gets numbers. She got mine."
+      },
+      {
+       "who": "ELI",
+       "text": "When?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "While ago. Different phone."
+      },
+      {
+       "who": "ELI",
+       "text": "Did she text you?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "I changed phones, so."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "I was seeing a girl like her this summer."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "In Cabo. At one of ours. She was, like, twenty-two."
+      },
+      {
+       "who": "SEBASTIAN",
+       "text": "Last week she was from Madrid."
+      },
+      {
+       "who": "JULIAN",
+       "text": "She is from Madrid. She was in Cabo. People travel, Seb."
+      }
+     ],
+     "once": true,
+     "needs": [
+      "sebastian"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "JULIAN",
+       "text": "You want some?"
+      },
+      {
+       "who": "ELI",
+       "text": "Is that cereal?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "I missed dinner. I had a date."
+      },
+      {
+       "who": "ELI",
+       "text": "With who?"
+      },
+      {
+       "who": "JULIAN",
+       "text": "You don't know her."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "JULIAN",
+     "text": "You don't know her."
+    },
+    {
+     "who": "JULIAN",
+     "text": "Different phone."
+    }
+   ]
+  },
+  {
+   "id": "sebastian",
+   "where": "sofa",
+   "spot": "Flat on his back on the south sofa, one arm over his eyes.",
+   "state": [
+    {
+     "when": "vera_texted & after_eleven",
+     "lines": [
+      {
+       "who": "SEBASTIAN",
+       "text": "'M covering."
+      }
+     ]
+    },
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "SEBASTIAN",
+       "text": "Go on. I've got Caldwell."
+      },
+      {
+       "who": "ELI",
+       "text": "Your eyes are shut."
+      },
+      {
+       "who": "SEBASTIAN",
+       "text": "This is what covering looks like."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "SEBASTIAN",
+       "text": "Eli. Put a log on."
+      },
+      {
+       "who": "ELI",
+       "text": "You're right next to it."
+      },
+      {
+       "who": "SEBASTIAN",
+       "text": "I'm lying down, though."
+      },
+      {
+       "cue": "log",
+       "note": "Eli puts a log on the fire."
+      },
+      {
+       "who": "SEBASTIAN",
+       "text": "Thanks, man."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "SEBASTIAN",
+       "text": "Moretti. I think her dad bought our boat."
+      },
+      {
+       "who": "ELI",
+       "text": "You know her?"
+      },
+      {
+       "who": "SEBASTIAN",
+       "text": "No. It was a good boat, though."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "SEBASTIAN",
+     "text": "Mm."
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "Can you get the light?"
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "Five minutes."
+    }
+   ]
+  },
+  {
+   "id": "darius",
+   "where": "sofa",
+   "spot": "On the arm of the north sofa, music player wired into two small speakers on the sideboard.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "DARIUS",
+       "text": "What are you playing in the car?"
+      },
+      {
+       "who": "ELI",
+       "text": "It's got a tape deck."
+      },
+      {
+       "who": "DARIUS",
+       "text": "A tape deck."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "DARIUS",
+       "text": "I can't help you. I want to. I can't."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "DARIUS",
+       "text": "Is that what you're wearing?"
+      },
+      {
+       "who": "ELI",
+       "text": "I'm not going anywhere."
+      },
+      {
+       "who": "DARIUS",
+       "text": "Right. But if you were."
+      },
+      {
+       "who": "ELI",
+       "text": "Then yeah."
+      },
+      {
+       "who": "DARIUS",
+       "text": "Okay. So, no."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "DARIUS",
+       "text": "You can't get this here. It's not out here."
+      },
+      {
+       "who": "ELI",
+       "text": "Where's it out?"
+      },
+      {
+       "who": "DARIUS",
+       "text": "Paris. Sort of. A guy sent it to me."
+      },
+      {
+       "who": "ELI",
+       "text": "It sounds like a fax machine."
+      },
+      {
+       "who": "DARIUS",
+       "text": "Yeah. That's the good part."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "DARIUS",
+       "text": "Kingsley wears his collar up."
+      },
+      {
+       "who": "ELI",
+       "text": "I saw."
+      },
+      {
+       "who": "DARIUS",
+       "text": "Both of them. He's got two shirts on and both collars are up."
+      },
+      {
+       "who": "ELI",
+       "text": "Okay."
+      },
+      {
+       "who": "DARIUS",
+       "text": "I just need someone else to know."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "DARIUS",
+     "text": "Collar."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Wait for track four."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Not those shoes."
+    }
+   ]
+  },
+  {
+   "id": "theo",
+   "where": "sofa",
+   "spot": "Cross-legged on the rug at the low table with three people's problem sets fanned out.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "If she catches you, say you're sleepwalking."
+      },
+      {
+       "who": "ELI",
+       "text": "Does that work?"
+      },
+      {
+       "who": "THEO",
+       "text": "Worked on Hargreaves. You have to commit, though. I walked into the pond."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "Did you do the Sinclair reading?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "THEO",
+       "text": "He dies. I'll tell you the rest at breakfast."
+      },
+      {
+       "who": "THEO",
+       "text": "Do you know if the roof's alarmed?"
+      },
+      {
+       "who": "ELI",
+       "text": "What?"
+      },
+      {
+       "who": "THEO",
+       "text": "Never mind. I'll find out."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "Caldwell only looks in here from the door."
+      },
+      {
+       "who": "ELI",
+       "text": "Okay."
+      },
+      {
+       "who": "THEO",
+       "text": "She doesn't come around the sofas. I sat behind that one for a whole check."
+      },
+      {
+       "who": "ELI",
+       "text": "Why?"
+      },
+      {
+       "who": "THEO",
+       "text": "To see if she would."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "You want the Honda? It's faster."
+      },
+      {
+       "who": "ELI",
+       "text": "I'll take the car."
+      },
+      {
+       "who": "THEO",
+       "text": "Good, 'cause I can't find the key."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "THEO",
+     "text": "He dies."
+    },
+    {
+     "who": "THEO",
+     "text": "Don't touch those. They're in an order."
+    }
+   ]
+  },
+  {
+   "id": "tripp",
+   "where": "corridor",
+   "spot": "Strolling the length of the corridor with Brooks half a step behind. They do not live in this building.",
+   "state": [
+    {
+     "when": "ran_past",
+     "lines": [
+      {
+       "who": "TRIPP",
+       "text": "Is something on fire?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "TRIPP",
+       "text": "Is it the Porsche?"
+      },
+      {
+       "who": "BROOKS",
+       "text": "Ha."
+      }
+     ],
+     "once": true,
+     "needs": [
+      "brooks"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "TRIPP",
+       "text": "Hey. Elliot."
+      },
+      {
+       "who": "ELI",
+       "text": "Eli."
+      },
+      {
+       "who": "TRIPP",
+       "text": "Right. How's the Porsche? Is it running?"
+      },
+      {
+       "who": "ELI",
+       "text": "It's running."
+      },
+      {
+       "who": "TRIPP",
+       "text": "Good. No, good. I think it's brave. Driving something that old."
+      },
+      {
+       "who": "BROOKS",
+       "text": "Brave."
+      }
+     ],
+     "once": true,
+     "needs": [
+      "brooks"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "TRIPP",
+       "text": "You should come see the M6 sometime. Five hundred horsepower. It's honestly too much."
+      },
+      {
+       "who": "ELI",
+       "text": "Is it a stick?"
+      },
+      {
+       "who": "TRIPP",
+       "text": "It's SMG. It's better than a stick."
+      },
+      {
+       "who": "ELI",
+       "text": "So it's an automatic."
+      },
+      {
+       "who": "TRIPP",
+       "text": "It has paddles."
+      },
+      {
+       "who": "BROOKS",
+       "text": "It has paddles."
+      }
+     ],
+     "once": true,
+     "needs": [
+      "brooks"
+     ]
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "TRIPP",
+       "text": "I heard Moretti talked to you."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "TRIPP",
+       "text": "That's nice of her. She's like that. Last year it was otters."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "TRIPP",
+     "text": "Elliot."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Say hi to your grandfather."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Brooks. We're going."
+    }
+   ]
+  },
+  {
+   "id": "brooks",
+   "where": "corridor",
+   "spot": "Half a step behind Tripp.",
+   "state": [
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "BROOKS",
+       "text": "What."
+      },
+      {
+       "who": "ELI",
+       "text": "Nothing."
+      },
+      {
+       "who": "BROOKS",
+       "text": "Okay."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "BROOKS",
+       "text": "You lift?"
+      },
+      {
+       "who": "ELI",
+       "text": "Not really."
+      },
+      {
+       "who": "BROOKS",
+       "text": "Yeah."
+      },
+      {
+       "who": "BROOKS",
+       "text": "You can tell."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "BROOKS",
+       "text": "Tripp said don't talk to you."
+      },
+      {
+       "who": "ELI",
+       "text": "Okay."
+      },
+      {
+       "who": "BROOKS",
+       "text": "So."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "BROOKS",
+     "text": "What."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Ask Tripp."
+    }
+   ]
+  },
+  {
+   "id": "ashby",
+   "where": "landing",
+   "spot": "At the landing window on hall duty, notebook open, watching the drive.",
+   "state": [
+    {
+     "when": "ran_past",
+     "lines": [
+      {
+       "who": "ASHBY",
+       "text": "Hey. No running. It's in the handbook."
+      },
+      {
+       "who": "ELI",
+       "text": "What page?"
+      },
+      {
+       "who": "ASHBY",
+       "text": "I'd have to check. But it's in there."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "after_eleven",
+     "lines": [
+      {
+       "who": "ASHBY",
+       "text": "You know I can see you."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "ASHBY",
+       "text": "You walked up to me. After eleven. I'm the prefect."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "ASHBY",
+       "text": "I don't even know what to write."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "ASHBY",
+       "text": "Name."
+      },
+      {
+       "who": "ELI",
+       "text": "You know my name."
+      },
+      {
+       "who": "ASHBY",
+       "text": "I need you to say it. For the book."
+      },
+      {
+       "who": "ELI",
+       "text": "Eli Ophiuchus."
+      },
+      {
+       "who": "ASHBY",
+       "text": "Spell it."
+      },
+      {
+       "who": "ELI",
+       "text": "O, P, H—"
+      },
+      {
+       "who": "ASHBY",
+       "text": "Forget it. I'm putting \"new boy.\""
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "ASHBY",
+       "text": "Is it true Vera Moretti's tutoring you?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "ASHBY",
+       "text": "That's what I heard. Remedial English."
+      },
+      {
+       "who": "ELI",
+       "text": "She asked for my number."
+      },
+      {
+       "who": "ASHBY",
+       "text": "For the tutoring."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "ASHBY",
+       "text": "Did Tripp come through?"
+      },
+      {
+       "who": "ELI",
+       "text": "He's in the corridor."
+      },
+      {
+       "who": "ASHBY",
+       "text": "Did he say anything? About me?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "ASHBY",
+       "text": "Okay. That's fine. That's normal."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "ASHBY",
+     "text": "It's in the book."
+    },
+    {
+     "who": "ASHBY",
+     "text": "Don't lean on that."
+    }
+   ]
+  },
+  {
+   "id": "ansel",
+   "where": "common room fire",
+   "spot": "Standing at the bookcase with a pocket notebook and a pencil.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "ANSEL",
+       "text": "She texted?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "ANSEL",
+       "text": "I need to see it. I'm not paying out on \"yeah.\""
+      },
+      {
+       "cue": "phone",
+       "note": "Eli holds up his phone."
+      },
+      {
+       "who": "ANSEL",
+       "text": "\"Front gates.\" Shit."
+      },
+      {
+       "who": "ANSEL",
+       "text": "Does Whitmore know?"
+      },
+      {
+       "who": "ELI",
+       "text": "He was there."
+      },
+      {
+       "who": "ANSEL",
+       "text": "Shit."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "!vera_texted",
+     "lines": [
+      {
+       "who": "ANSEL",
+       "text": "You're the Porsche."
+      },
+      {
+       "who": "ELI",
+       "text": "Eli."
+      },
+      {
+       "who": "ANSEL",
+       "text": "You're five to one."
+      },
+      {
+       "who": "ELI",
+       "text": "For what?"
+      },
+      {
+       "who": "ANSEL",
+       "text": "Her texting. By midnight."
+      },
+      {
+       "who": "ELI",
+       "text": "People are betting on that?"
+      },
+      {
+       "who": "ANSEL",
+       "text": "Eleven so far. Whitmore put in two hundred and his watch."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "!vera_texted",
+     "lines": [
+      {
+       "who": "ANSEL",
+       "text": "You want in?"
+      },
+      {
+       "who": "ELI",
+       "text": "On myself?"
+      },
+      {
+       "who": "ANSEL",
+       "text": "You can't bet on yourself. You can bet against."
+      },
+      {
+       "who": "ELI",
+       "text": "I'm good."
+      },
+      {
+       "who": "ANSEL",
+       "text": "Reyes did. Fifty against."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "ANSEL",
+     "text": "Five to one.",
+     "when": "!vera_texted"
+    },
+    {
+     "who": "ANSEL",
+     "text": "Book's closed.",
+     "when": "vera_texted"
+    },
+    {
+     "who": "ANSEL",
+     "text": "I don't take watches. That was a one-time thing."
+    }
+   ]
+  },
+  {
+   "id": "jasper",
+   "where": "sofa",
+   "spot": "Sideways in an armchair with his feet over the arm.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "JASPER",
+       "text": "Did she text? What'd it say?"
+      },
+      {
+       "who": "ELI",
+       "text": "\"Front gates.\""
+      },
+      {
+       "who": "JASPER",
+       "text": "I'm gonna say she sent a car."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "JASPER",
+       "text": "So she wrote it on your arm."
+      },
+      {
+       "who": "ELI",
+       "text": "Wrote what?"
+      },
+      {
+       "who": "JASPER",
+       "text": "Her number. Moretti. On your arm, in pen."
+      },
+      {
+       "who": "ELI",
+       "text": "She asked for mine. Nobody wrote on anybody."
+      },
+      {
+       "who": "JASPER",
+       "text": "Huh."
+      },
+      {
+       "who": "JASPER",
+       "text": "I've told like nine people arm."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "JASPER",
+       "text": "Who told you it wasn't the arm?"
+      },
+      {
+       "who": "ELI",
+       "text": "I was there."
+      },
+      {
+       "who": "JASPER",
+       "text": "Yeah, but so was Pruitt."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "JASPER",
+     "text": "Pruitt said arm."
+    },
+    {
+     "who": "JASPER",
+     "text": "It's better with the arm."
+    }
+   ]
+  },
+  {
+   "id": "kip",
+   "where": "corridor",
+   "spot": "Outside 201 in a towel, dripping, one hand on the door handle.",
+   "state": [
+    {
+     "when": "ran_past",
+     "lines": [
+      {
+       "who": "KIP",
+       "text": "Careful, it's wet there."
+      },
+      {
+       "who": "KIP",
+       "text": "That's from me. Sorry."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "after_eleven",
+     "lines": [
+      {
+       "who": "KIP",
+       "text": "I'm not out of my room. I'm trying to get into my room. If she asks, say that."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "KIP",
+       "text": "Hey. Can you knock on that?"
+      },
+      {
+       "who": "ELI",
+       "text": "You can't knock?"
+      },
+      {
+       "who": "KIP",
+       "text": "I've been knocking. He's got headphones on. He's singing. Listen."
+      },
+      {
+       "cue": "knock",
+       "note": "Eli knocks. Nothing. Faint singing."
+      },
+      {
+       "who": "KIP",
+       "text": "Yeah. No."
+      },
+      {
+       "who": "ELI",
+       "text": "How long have you been out here?"
+      },
+      {
+       "who": "KIP",
+       "text": "Since nine."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "KIP",
+       "text": "Did Moretti really ask for your room number?"
+      },
+      {
+       "who": "ELI",
+       "text": "Phone number."
+      },
+      {
+       "who": "KIP",
+       "text": "Oh. Yeah. That makes more sense."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "KIP",
+     "text": "Since nine."
+    },
+    {
+     "who": "KIP",
+     "text": "It's the small towel. I know."
+    }
+   ]
+  },
+  {
+   "id": "emmett",
+   "where": "window seat",
+   "spot": "In the north window seat with a workshop manual open on his knee.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "EMMETT",
+       "text": "You taking it out?"
+      },
+      {
+       "who": "ELI",
+       "text": "Maybe."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Let it warm up. Like, actually warm up. Don't just go."
+      },
+      {
+       "who": "ELI",
+       "text": "Okay."
+      },
+      {
+       "who": "EMMETT",
+       "text": "I'll be able to hear."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "EMMETT",
+       "text": "The red 911. That's you?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Three-two?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Nice."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Does the heat do the thing where it's off, or your shoes melt?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Nice."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "EMMETT",
+       "text": "Kingsley says it's old."
+      },
+      {
+       "who": "ELI",
+       "text": "It is old."
+      },
+      {
+       "who": "EMMETT",
+       "text": "Yeah, but he says it like it's bad."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "EMMETT",
+     "text": "Don't let it sit. They hate sitting."
+    },
+    {
+     "who": "EMMETT",
+     "text": "Nice."
+    }
+   ]
+  },
+  {
+   "id": "toby",
+   "where": "window seat",
+   "spot": "In the south window seat in pajamas, with a stopwatch and a notebook of times.",
+   "state": [
+    {
+     "when": "after_eleven",
+     "lines": [
+      {
+       "who": "TOBY",
+       "text": "Sit down or keep walking. You're standing in my window."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "near_eleven",
+     "lines": [
+      {
+       "who": "TOBY",
+       "text": "Landing first. Then the common room. Then your end. Then back."
+      },
+      {
+       "who": "ELI",
+       "text": "Every night?"
+      },
+      {
+       "who": "TOBY",
+       "text": "Every night since I got here."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "TOBY",
+       "text": "She's on the stairs."
+      },
+      {
+       "who": "ELI",
+       "text": "Who?"
+      },
+      {
+       "who": "TOBY",
+       "text": "Caldwell. Listen. That's her knee. The left one clicks."
+      },
+      {
+       "who": "ELI",
+       "text": "I don't hear anything."
+      },
+      {
+       "who": "TOBY",
+       "text": "You've been here four days."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "TOBY",
+       "text": "She's never looked in here. The window seats."
+      },
+      {
+       "who": "ELI",
+       "text": "Never?"
+      },
+      {
+       "who": "TOBY",
+       "text": "I've sat right here with the lights out. She walked straight past. Twice."
+      },
+      {
+       "who": "ELI",
+       "text": "Why?"
+      },
+      {
+       "who": "TOBY",
+       "text": "I think it's her neck."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "TOBY",
+     "text": "Left knee."
+    },
+    {
+     "who": "TOBY",
+     "text": "Shh. I'm counting."
+    }
+   ]
+  },
+  {
+   "id": "felix",
+   "where": "corridor",
+   "spot": "Walking to the bathroom in a monogrammed robe with a toothbrush.",
+   "state": [
+    {
+     "when": "ran_past",
+     "lines": [
+      {
+       "who": "FELIX",
+       "text": "Walk."
+      },
+      {
+       "who": "ELI",
+       "text": "Sorry."
+      },
+      {
+       "who": "FELIX",
+       "text": "No. Walk."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "after_eleven",
+     "lines": [
+      {
+       "who": "FELIX",
+       "text": "It's eleven. I'm asleep. This is me asleep."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "FELIX",
+       "text": "Some of us row at six."
+      },
+      {
+       "who": "ELI",
+       "text": "I didn't say anything."
+      },
+      {
+       "who": "FELIX",
+       "text": "You were about to be loud. I can tell."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "FELIX",
+       "text": "Are you the one who hit the motorcycle?"
+      },
+      {
+       "who": "ELI",
+       "text": "I didn't hit a motorcycle."
+      },
+      {
+       "who": "FELIX",
+       "text": "Good. Because I heard you hit it and drove off."
+      },
+      {
+       "who": "ELI",
+       "text": "She asked for my number."
+      },
+      {
+       "who": "FELIX",
+       "text": "For the insurance?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "FELIX",
+     "text": "Six. A.M."
+    }
+   ]
+  },
+  {
+   "id": "dash",
+   "where": "corridor",
+   "spot": "Stretching a calf against the corridor wall in track warm-ups.",
+   "state": [
+    {
+     "when": "ran_past",
+     "lines": [
+      {
+       "who": "DASH",
+       "text": "You're landing on your heels."
+      },
+      {
+       "who": "ELI",
+       "text": "What?"
+      },
+      {
+       "who": "DASH",
+       "text": "When you run. It's loud. Caldwell can hear heels from the landing."
+      },
+      {
+       "who": "ELI",
+       "text": "Thanks."
+      },
+      {
+       "who": "DASH",
+       "text": "Up on your toes."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "DASH",
+       "text": "Hey. Eli, right?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "DASH",
+       "text": "Dash. Heard you got a number."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "DASH",
+       "text": "Cool."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "near_eleven",
+     "lines": [
+      {
+       "who": "DASH",
+       "text": "You going out?"
+      },
+      {
+       "who": "ELI",
+       "text": "No."
+      },
+      {
+       "who": "DASH",
+       "text": "Okay."
+      },
+      {
+       "who": "DASH",
+       "text": "Ashby looks up the hall, then he goes back to his window. Just if you were."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "DASH",
+     "text": "Toes."
+    },
+    {
+     "who": "DASH",
+     "text": "Meet's at eight. I'm going to bed."
+    }
+   ]
+  },
+  {
+   "id": "elliot",
+   "where": "corridor",
+   "spot": "Leaning in the doorway of 205 in a navy sweater.",
+   "state": [
+    {
+     "when": "vera_texted",
+     "lines": [
+      {
+       "who": "ELLIOT",
+       "text": "Kingsley just told me my car was old."
+      },
+      {
+       "who": "ELI",
+       "text": "What do you drive?"
+      },
+      {
+       "who": "ELLIOT",
+       "text": "A Lexus. It's from March."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "ELLIOT",
+       "text": "Are you Eli?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "ELLIOT",
+       "text": "I'm Elliot."
+      },
+      {
+       "who": "ELLIOT",
+       "text": "Six guys have high-fived me today."
+      },
+      {
+       "who": "ELI",
+       "text": "Sorry."
+      },
+      {
+       "who": "ELLIOT",
+       "text": "No, it was great. I didn't tell them."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "ELLIOT",
+       "text": "If she texts and you don't want to go."
+      },
+      {
+       "who": "ELI",
+       "text": "I want to go."
+      },
+      {
+       "who": "ELLIOT",
+       "text": "No, yeah. I'm just saying I'm also sort of Eli."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "from_common_room",
+     "lines": [
+      {
+       "who": "ELLIOT",
+       "text": "Is Thorne in there?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "ELLIOT",
+       "text": "Is he saying arm?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "ELLIOT",
+       "text": "People keep looking at my arm."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "ELLIOT",
+     "text": "Elliot. Two L's."
+    },
+    {
+     "who": "ELLIOT",
+     "text": "Seven. Hadley just did it."
+    }
+   ]
+  },
+  {
+   "id": "hugo",
+   "where": "corridor",
+   "spot": "Sitting on the floor outside 204, the one spot on the hall with two bars of signal, phone to his ear, talking very quietly.",
+   "state": [
+    {
+     "when": "from_common_room",
+     "lines": [
+      {
+       "who": "HUGO",
+       "text": "Can you tell them to shut the fuck up in there?"
+      },
+      {
+       "who": "ELI",
+       "text": "Who?"
+      },
+      {
+       "who": "HUGO",
+       "text": "Whitmore. She's asleep and she can still hear him."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "HUGO",
+       "text": "No, you hang up."
+      },
+      {
+       "who": "HUGO",
+       "text": "No. You."
+      },
+      {
+       "who": "ELI",
+       "text": "Hey—"
+      },
+      {
+       "who": "HUGO",
+       "text": "What."
+      },
+      {
+       "who": "HUGO",
+       "text": "No, nobody. Some guy."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "HUGO",
+       "text": "She's in Connecticut. It's one thirty there."
+      },
+      {
+       "who": "ELI",
+       "text": "Shouldn't she be asleep?"
+      },
+      {
+       "who": "HUGO",
+       "text": "She is asleep. I can hear her breathing."
+      },
+      {
+       "who": "ELI",
+       "text": "So hang up."
+      },
+      {
+       "who": "HUGO",
+       "text": "It's nights and weekends. It's free. Why would I hang up?"
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "HUGO",
+     "text": "Shh."
+    },
+    {
+     "who": "HUGO",
+     "text": "No. You."
+    }
+   ]
+  },
+  {
+   "id": "wes",
+   "where": "corridor",
+   "spot": "Mid-corridor outside 202, arguing with Nico.",
+   "state": [
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "WES",
+       "text": "Settle it. Mustang or his Audi."
+      },
+      {
+       "who": "ELI",
+       "text": "For what?"
+      },
+      {
+       "who": "WES",
+       "text": "For anything."
+      },
+      {
+       "who": "ELI",
+       "text": "I drive a Porsche."
+      },
+      {
+       "who": "NICO",
+       "text": "That's not an answer."
+      },
+      {
+       "who": "WES",
+       "text": "It's kind of an answer."
+      }
+     ],
+     "once": true,
+     "needs": [
+      "nico"
+     ]
+    }
+   ],
+   "repeat": [
+    {
+     "who": "WES",
+     "text": "Five hundred horsepower."
+    },
+    {
+     "who": "WES",
+     "text": "Near it. I sat near it."
+    }
+   ]
+  },
+  {
+   "id": "nico",
+   "where": "corridor",
+   "spot": "Mid-corridor outside 202, arguing with Wes.",
+   "state": [
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "NICO",
+       "text": "Is it true yours doesn't have power steering?"
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "NICO",
+       "text": "On purpose?"
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "NICO",
+     "text": "Truck axle."
+    },
+    {
+     "who": "NICO",
+     "text": "And then there's a corner."
+    }
+   ]
+  },
+  {
+   "id": "miles",
+   "where": "sofa",
+   "spot": "On the north sofa next to Owen, reading over his shoulder.",
+   "state": [
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "MILES",
+       "text": "What'd you open with? With Moretti."
+      },
+      {
+       "who": "ELI",
+       "text": "She came up to me."
+      },
+      {
+       "who": "MILES",
+       "text": "Right. Yeah. That's what I usually do. Let them."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "MILES",
+     "text": "No."
+    },
+    {
+     "who": "MILES",
+     "text": "Not with a period."
+    }
+   ]
+  },
+  {
+   "id": "owen",
+   "where": "sofa",
+   "spot": "On the north sofa, hunched over a flip phone, thumb hovering.",
+   "state": [
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "OWEN",
+       "text": "You got a number today. What'd you say to her?"
+      },
+      {
+       "who": "ELI",
+       "text": "She asked me."
+      },
+      {
+       "who": "OWEN",
+       "text": "Oh."
+      },
+      {
+       "who": "OWEN",
+       "text": "That doesn't help me at all."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "OWEN",
+       "text": "I sent it."
+      },
+      {
+       "who": "ELI",
+       "text": "What'd you send?"
+      },
+      {
+       "who": "OWEN",
+       "text": "\"Hey.\""
+      },
+      {
+       "who": "ELI",
+       "text": "And?"
+      },
+      {
+       "who": "OWEN",
+       "text": "It's been four minutes."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "OWEN",
+     "text": "Six minutes."
+    },
+    {
+     "who": "OWEN",
+     "text": "Nine minutes."
+    },
+    {
+     "who": "OWEN",
+     "text": "Eleven minutes."
+    },
+    {
+     "who": "OWEN",
+     "text": "She's probably asleep. Right? She's asleep."
+    }
+   ]
+  },
+  {
+   "id": "rhys",
+   "where": "common room fire",
+   "spot": "Slumped in the chair nearest the fire, watching the door Teddy went out of.",
+   "state": [
+    {
+     "when": "heard:errand",
+     "lines": [
+      {
+       "who": "RHYS",
+       "text": "Tuesday I sent him for a hall pass for the roof."
+      },
+      {
+       "who": "ELI",
+       "text": "Did he get one?"
+      },
+      {
+       "who": "RHYS",
+       "text": "He made one. He laminated it."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "RHYS",
+       "text": "Heard about you and Sinclair."
+      },
+      {
+       "who": "ELI",
+       "text": "It was Vera. And it was a phone number."
+      },
+      {
+       "who": "RHYS",
+       "text": "Yeah, I figured. Teddy believed it, though."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "RHYS",
+     "text": "He'll be back in a minute."
+    },
+    {
+     "who": "RHYS",
+     "text": "Don't tell him."
+    }
+   ]
+  },
+  {
+   "id": "teddy",
+   "where": "common room fire",
+   "spot": "By the fire, then on his way to the landing, then back. Never stops moving.",
+   "state": [
+    {
+     "when": "always",
+     "lines": [
+      {
+       "who": "TEDDY",
+       "text": "Do you know where Mrs. Caldwell keeps the remote?"
+      },
+      {
+       "who": "ELI",
+       "text": "For what?"
+      },
+      {
+       "who": "TEDDY",
+       "text": "The fire."
+      },
+      {
+       "who": "ELI",
+       "text": "It's a fire."
+      },
+      {
+       "who": "TEDDY",
+       "text": "Yeah. The remote for it."
+      },
+      {
+       "who": "ELI",
+       "text": "Try the landing."
+      }
+     ],
+     "once": true
+    },
+    {
+     "when": "near_eleven",
+     "lines": [
+      {
+       "who": "TEDDY",
+       "text": "She says there isn't one."
+      },
+      {
+       "who": "ELI",
+       "text": "Yeah."
+      },
+      {
+       "who": "TEDDY",
+       "text": "She was nice about it. She said I'm the third this year."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "repeat": [
+    {
+     "who": "TEDDY",
+     "text": "The big remote."
+    },
+    {
+     "who": "TEDDY",
+     "text": "Is there a small one?"
+    }
+   ]
+  }
+ ],
+ "overheard": [
+  {
+   "id": "cars",
+   "where": "corridor",
+   "spot": "Wes and Nico outside 202.",
+   "who": [
+    "wes",
+    "nico"
+   ],
+   "lines": [
+    {
+     "who": "WES",
+     "text": "Zero to sixty in four-five."
+    },
+    {
+     "who": "NICO",
+     "text": "Okay. And then there's a corner."
+    },
+    {
+     "who": "WES",
+     "text": "So?"
+    },
+    {
+     "who": "NICO",
+     "text": "So it's a Mustang."
+    },
+    {
+     "who": "WES",
+     "text": "It's five hundred— it's five hundred horsepower!"
+    },
+    {
+     "who": "NICO",
+     "text": "It's got a truck axle."
+    },
+    {
+     "who": "WES",
+     "text": "I've sat in one. At the auto show."
+    },
+    {
+     "who": "NICO",
+     "text": "They let you sit in it?"
+    },
+    {
+     "who": "WES",
+     "text": "Near it."
+    }
+   ],
+   "again": [
+    {
+     "who": "WES",
+     "text": "Four-five."
+    },
+    {
+     "who": "NICO",
+     "text": "In a straight line."
+    },
+    {
+     "who": "WES",
+     "text": "Roads are mostly straight!"
+    }
+   ]
+  },
+  {
+   "id": "text",
+   "where": "sofa",
+   "spot": "Miles and Owen on the north sofa, one phone between them.",
+   "who": [
+    "miles",
+    "owen"
+   ],
+   "lines": [
+    {
+     "who": "OWEN",
+     "text": "Okay. \"Hey.\""
+    },
+    {
+     "who": "MILES",
+     "text": "No."
+    },
+    {
+     "who": "OWEN",
+     "text": "\"Hey\" with a period."
+    },
+    {
+     "who": "MILES",
+     "text": "God, no. That's like you're mad at her."
+    },
+    {
+     "who": "OWEN",
+     "text": "Two Y's?"
+    },
+    {
+     "who": "MILES",
+     "text": "How many did she use?"
+    },
+    {
+     "who": "OWEN",
+     "text": "She hasn't texted. I'm going first."
+    },
+    {
+     "who": "MILES",
+     "text": "You're going first?"
+    },
+    {
+     "who": "OWEN",
+     "text": "Yeah."
+    },
+    {
+     "who": "MILES",
+     "text": "Oh. Then I don't know. I've never gone first."
+    }
+   ],
+   "again": [
+    {
+     "who": "OWEN",
+     "text": "What about just \"sup.\""
+    },
+    {
+     "who": "MILES",
+     "text": "Who are you?"
+    }
+   ]
+  },
+  {
+   "id": "regents",
+   "where": "corridor",
+   "spot": "Tripp and Brooks, stopped under a sconce. They do not lower their voices.",
+   "who": [
+    "tripp",
+    "brooks"
+   ],
+   "lines": [
+    {
+     "who": "TRIPP",
+     "text": "Who's the one with the Mustang?"
+    },
+    {
+     "who": "BROOKS",
+     "text": "Calloway."
+    },
+    {
+     "who": "TRIPP",
+     "text": "What does his dad do?"
+    },
+    {
+     "who": "BROOKS",
+     "text": "Trucks. Like, he owns them."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Trucks."
+    },
+    {
+     "who": "BROOKS",
+     "text": "A lot of trucks."
+    },
+    {
+     "who": "TRIPP",
+     "text": "No, I'm sure. God."
+    },
+    {
+     "who": "TRIPP",
+     "text": "And the new one's got his grandfather's Porsche. It has a tape deck, Brooks."
+    },
+    {
+     "who": "BROOKS",
+     "text": "A tape deck."
+    },
+    {
+     "who": "TRIPP",
+     "text": "I'm not being mean. I'm honestly worried about him."
+    }
+   ],
+   "again": [
+    {
+     "who": "TRIPP",
+     "text": "Do you mind?"
+    }
+   ]
+  },
+  {
+   "id": "errand",
+   "where": "common room fire",
+   "spot": "Rhys in the chair by the fire, Teddy standing over it.",
+   "who": [
+    "rhys",
+    "teddy"
+   ],
+   "lines": [
+    {
+     "who": "RHYS",
+     "text": "Fire's getting low."
+    },
+    {
+     "who": "TEDDY",
+     "text": "Should I put a log on?"
+    },
+    {
+     "who": "RHYS",
+     "text": "No, just turn it up. Caldwell's got the remote."
+    },
+    {
+     "who": "TEDDY",
+     "text": "It has a remote?"
+    },
+    {
+     "who": "RHYS",
+     "text": "Teddy. It's 2006."
+    },
+    {
+     "who": "TEDDY",
+     "text": "Right. Yeah."
+    },
+    {
+     "who": "RHYS",
+     "text": "Tell her it's for the North Hall fire. Say \"the big remote.\" She'll know."
+    },
+    {
+     "who": "TEDDY",
+     "text": "The big remote."
+    },
+    {
+     "cue": "teddy-goes",
+     "note": "Teddy heads for the landing at a jog."
+    }
+   ],
+   "again": [
+    {
+     "who": "RHYS",
+     "text": "She must've given it to Coach. He's down at the gym."
+    },
+    {
+     "who": "TEDDY",
+     "text": "Now?"
+    },
+    {
+     "who": "RHYS",
+     "text": "I'd go now."
+    }
+   ]
+  }
+ ]
+}

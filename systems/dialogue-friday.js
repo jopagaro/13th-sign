@@ -1,0 +1,77 @@
+/* The 13th Sign · Friday dialogue and text threads (data only).
+ * Spoken lines are word for word from docs/CAMPAIGN.md section 4 and section 9.
+ *
+ * Line format (see README.md):
+ *   { who, text, pause, auto }   a spoken line; `pause` = ms of silence before it
+ *   { cue, note, pause }         a beat with nothing on screen: the scene's onLine(who, line) callback gets
+ *                                `line.cue` and has `pause` ms to play it (walk away, lean over, hand over a phone)
+ */
+(function (root) {
+  'use strict';
+  const D = root.Sign13Data = root.Sign13Data || {};
+  D.dialogue = D.dialogue || {};
+  D.texts = D.texts || {};
+
+  // 3:15 PM, English classroom. CAMPAIGN.md "Revised opening dialogue".
+  D.dialogue['classroom'] = [
+    { cue: 'vera-approaches', note: 'Vera approaches Eli after English class.', pause: 1400 },
+    { who: 'VERA', text: "Hey. You're Eli, right?" },
+    { who: 'ELI', text: 'Yeah.' },
+    { who: 'VERA', text: 'Is that your Porsche outside?' },
+    { who: 'ELI', text: 'The red one?' },
+    { who: 'VERA', text: 'Yeah.' },
+    { who: 'ELI', text: 'Yeah, just got it.' },
+    { who: 'VERA', text: "It's really nice." },
+    { who: 'ELI', text: 'Thanks.' },
+    { who: 'VERA', text: 'Can I get your number?' },
+    { cue: 'eli-gives-number', note: 'Eli gives her his number.', pause: 2200 },
+    { who: 'VERA', text: "Okay. I'll text you later." },
+    { cue: 'vera-leaves', note: 'She leaves.', pause: 2000 },
+    { cue: 'charlie-leans', note: 'Charlie immediately leans across his desk.', pause: 600 },
+    { who: 'CHARLIE', text: 'Bro.' },
+    { who: 'ELI', text: 'What?' },
+    { who: 'CHARLIE', text: "She's so fucking hot." },
+    { who: 'JULIAN', text: 'Did she just ask you for your number?' },
+    { who: 'ELI', text: 'Yeah.' },
+    { who: 'CHARLIE', text: "You've been here for like four fucking days." },
+    { who: 'JULIAN', text: "I've been sitting next to her for two years." },
+    { who: 'ELI', text: 'Have you ever spoken to her?' },
+    { who: 'JULIAN', text: "That's not the point." }
+  ];
+
+  // Friday night in the dorm. CAMPAIGN.md "Ambient dormitory dialogue".
+  D.dialogue['dorm-friday'] = [
+    { who: 'CHARLIE', text: 'Did she text you yet?' },
+    { who: 'ELI', text: 'No.' },
+    { who: 'CHARLIE', text: 'Check.' },
+    { who: 'ELI', text: 'I just checked.' },
+    { who: 'CHARLIE', text: 'Well, fucking check again.' }
+  ];
+
+  // Saturday morning in the dorm (same section; kept here so it is not lost. Not used by the Friday mission).
+  D.dialogue['dorm-saturday'] = [
+    { who: 'JULIAN', text: 'Where the fuck were you last night?' },
+    { who: 'ELI', text: 'In the city.' },
+    { who: 'JULIAN', text: 'With who?' },
+    { who: 'ELI', text: 'Vera.' },
+    { who: 'CHARLIE', text: 'I fucking knew it.' },
+    { who: 'SEBASTIAN', text: 'Was her friend there?' },
+    { who: 'ELI', text: 'Which one?' },
+    { who: 'SEBASTIAN', text: 'The really hot one.' },
+    { who: 'ELI', text: "That doesn't narrow it down." }
+  ];
+
+  // 3:15 AM, Going Home. CAMPAIGN.md section 9. `delay` = ms before that text arrives.
+  D.texts['charlie-room-checks'] = [
+    { from: 'charlie', text: 'BRIGGS IS DOING ROOM CHECKS', delay: 600 },
+    { from: 'charlie', text: 'bro', delay: 2600 },
+    { from: 'charlie', text: 'BRO', delay: 1500 }
+  ];
+
+  // 10:47 PM, Front Gates: "Vera texts." CAMPAIGN.md does not give her words yet.
+  // PLACEHOLDER COPY, not from the plan. Replace when the line is written.
+  D.texts['vera-gates'] = [
+    { from: 'vera', text: "It's Vera.", delay: 1200, placeholder: true },
+    { from: 'vera', text: 'Front gates. Bring the Porsche.', delay: 2200, placeholder: true }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);

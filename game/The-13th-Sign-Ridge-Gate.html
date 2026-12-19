@@ -847,10 +847,10 @@ let r=fresh(),cam=0,action={},clock=0,phase='menu',best=0;
 const chaseDist=6.58;
 function raceStep(r,h,a){
  let {s,x,b,bx,v,bv}=r;
- if(r.end>0){r.end+=h;a={};r.v*=exp(-h*.52);r.bv*=exp(-h*.41)}else r.time+=h;
+ if(r.end>0){r.end+=h;a=r.park?parkAct(r):{};r.v*=exp(-h*.52);r.bv*=exp(-h*.41)}else r.time+=h;
  let curve=(heading(s+8)-heading(s-3))/11;
  let k=clamp((a.right||0)-(a.left||0),-1,1);
- const throttle=+!!a.gas,brake=+!!a.brake,hand=!!a.slide&&v>9;
+ const throttle=clamp(+a.gas||0),brake=clamp(+a.brake||0),hand=!!a.slide&&v>9;
  r.turn=ease(r.turn,k,hand?11:8,h);r.brake=ease(r.brake,brake||+hand,17,h);
  const boost=!!a.boost&&r.boost>0&&v>8&&throttle&& !brake;
  r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:hand?.068:0)*h);
@@ -890,6 +890,12 @@ function raceStep(r,h,a){
  if(!r.end&&max(r.s,r.b)>=finish){
  r.finalV=max(1,r.v,r.bv);r.finishTime=r.time;r.delta=abs(r.s-r.b)/max(1,r.v,r.bv);r.won=r.s>r.b;r.end=.001
  }
+}
+// Scene hand-off only (r.park is set by main.js when the page was opened with #next=...): after the flag the car
+// is steered to the right-hand kerb and braked to a stop. Without r.park the finish is the original coast.
+function parkAct(r){
+ let d=clamp((4.05-r.x)*.5-.17*r.vel,-1,1)*clamp(r.v/7)*sm(0,.7,r.end);
+ return {left:max(0,-d),right:max(0,d),brake:r.end>1.5&&r.v<8?.3:0}
 }
 function take(t,S=r,cameraMode=cam){
  let racing=t>=21,tt=t;
@@ -996,7 +1002,7 @@ function soundTick(){
  if(!audio||!loops||paused)return;
  const n=audio.currentTime;
  const set=(param,v,q=.038)=>param.setTargetAtTime(v,n,q);
- set(musicGain.gain,.81-.43*sm(.04,1.78,r.end));
+ set(musicGain.gain,(.81-.43*sm(.04,1.78,r.end))*(r.park?1-sm(PARK.fade,PARK.go,r.end):1));
  set(liveGain.gain,sm(20.928,21.04,clock)*(1-sm(.3,2.1,r.end)),.021);
  if(clock<20.86)return;
  let shake=1+.005*sin(89*clock)+.003*sin(46*clock);
@@ -1073,7 +1079,7 @@ function movie(t){
  let f=sm(19.55,20.86,t);
  ctx.save();
  let b=round(32*(1-f));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
- if(t<5.05){
+ if(t<5.05&&!arrived){
  ctx.globalAlpha=sm(.32,1.14,t)*(1-sm(4.31,4.99,t));
  fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
  txt('NORTHERN CALIFORNIA    /    NOVEMBER 2006',66,544,small,gold,'left',2.35);
@@ -1181,22 +1187,46 @@ function result(S,video){
  else txt(mobile?'TAP TO RACE AGAIN':'ENTER   Race again                 ESC   Title screen',640,611,'bold 17px Arial',pearl,'center',1.5);
  ctx.restore()
 }
+// Split readout: fades in under the progress bar for a moment at each section mark. Only drawn when the live loop has recorded splits.
+function splitHUD(S,t){
+ let n=S.splits.length,p=S.splits[n-1];if(!p)return;
+ let q=t-p.at,a=sm(0,.22,q)*(1-sm(2.5,3.1,q));if(a<=0)return;
+ ctx.save();ctx.globalAlpha=a;ctx.shadowColor='#02020c';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+ txt('SPLIT  '+n+' / 4',632,92,small,gold,'right',2.2);txt(scoreTime(p.time),648,92,'italic bold 19px Arial',pearl,'left',.6);
+ txt('VERA   '+(p.gap>0?'+':'−')+abs(p.gap).toFixed(2)+' s',640,116,small,p.gap>0?'#ffb39f':ice,'center',1.6);
+ ctx.restore()
+}
+// Hand-off ending (only with #next=...): letterbox, a caption instead of the full result card, then black.
+function parkCard(S){
+ if(S.end>PARK.go+2.5){result(S,false);return}
+ let e=S.end,a=sm(.35,1.15,e)*(1-sm(3.6,4.15,e)),b=round(32*sm(.2,1.3,e));
+ ctx.save();fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
+ ctx.globalAlpha=a;fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
+ txt('RIDGE GATE    /    '+scoreTime(S.finishTime),66,544,small,gold,'left',2.35);
+ txt(S.won?'Victory':'Vera wins',64,589,'italic 54px Georgia,serif',pearl);
+ txt(round(S.delta*max(1,S.finalV||1))+' M  '+(S.won?'AHEAD':'BEHIND'),68,636,small,pearl,'left',1.7);
+ ctx.restore();
+ fill(0,0,1280,720,'rgba(2,2,4,'+sm(PARK.fade,PARK.fade+.95,e)+')')
+}
 function paint(t,S=r,view=cam,mode='play',video=false){
  let F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);
  if(mode==='menu'){home();return}
  if(t<21){movie(t);if(!video&&t<19.56)txt(mobile?'TAP TO SKIP':'SPACE    Skip',1232,704,'bold 12px Arial','#e6dacbb8','right',1)}
- if(t>=21&&!S.end)raceUI(S,t);
+ if(t>=21&&!S.end){raceUI(S,t);if(S.splits&&!video)splitHUD(S,t)}
  countdown(t);
  if(t>=19.56&&t<21&&mobile)touchPanel();
  if(!video&&!mobile&&t>19.55&&!S.end&&S.s<15&&S.v<18){
  desk();txt('HOLD  W  OR  ↑  TO ACCELERATE',640,633,'700 17px Arial',pearl,'center',2);ctx.restore()
  }
- if(S.end)result(S,video);
+ if(S.end){if(S.park&&!video)parkCard(S);else result(S,video)}
+ if(recT>0&&!video&&S===r)fill(0,0,1280,720,'rgba(2,2,4,'+(recT>.48?sm(.9,.56,recT):sm(0,.4,recT))+')');
  if(muted&&!video)txt('MUTED',640,694,small,pearl,'center',2);
  if(paused){
  fill(0,0,1280,720,'#030715ce');crest(640,221,1.08);
  txt('Paused',640,348,'italic 64px Georgia',pearl,'center');txt(mobile?'Tap to resume':'P    Resume        R    Restart        Esc    Title screen        M    Audio',640,451,'bold 18px Arial',paper,'center',1);
- if(!mobile)txt('WASD / Arrows   Drive         Shift   Boost         Space   Slide         C   Camera',640,531,'16px Arial',pearl,'center')
+ if(!mobile)txt('WASD / Arrows   Drive         Shift   Boost         Space   Slide         C   Camera',640,531,'16px Arial',pearl,'center');
+ if(!mobile&&FEAT.recover&&FEAT.recoverKey==='KeyR')txt('R  while driving   Back on the road',640,567,'16px Arial','#e6dacbb8','center');
+ if(padSeen)txt('GAMEPAD      RT  Gas      LT  Brake      A  Slide      X  Boost      Y  Camera      Back  Reset      Start  Resume',640,612,'15px Arial',gold,'center')
  }
 }
 
@@ -1211,6 +1241,17 @@ async function setup(){
  if(!testing)run()
 }setup().catch(e=>{console.error(e.stack);statusEl.textContent=e.message})
 function trial(t,y=0,x=-1.37,cam=0){let S=fresh();S.s=y;S.x=x;S.b=y+10;S.bx=1.3;S.v=39;S.time=y/39;take(t,S,cam);return scene.toDataURL('image/jpeg',.93).split(',')[1]}
+// ---------- additions: gamepad, reset/recovery, split times, scene hand-off ----------
+// Everything below is behind FEAT. With no gamepad attached and no #hash on the address the game plays as it did.
+// #next=<relative url>  after the finish the car parks at the kerb, the picture fades and the browser goes there
+// #from=<scene>         skip the title screen (and the place caption) and begin with the opening
+const FEAT={pad:true,recover:true,recoverKey:'KeyR',splits:true,handoff:true};
+const hashArg=(()=>{let o={};for(const kv of location.hash.slice(1).split('&')){const i=kv.indexOf('=');if(i>0)try{o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))}catch(e){}}return o})();
+// only same-site relative addresses are followed: no scheme, no //host
+const nextUrl=FEAT.handoff&&hashArg.next&&!/^\s*([a-z][a-z0-9+.-]*:|[\\/]{2})/i.test(hashArg.next)?hashArg.next:'';
+const arrived=FEAT.handoff&&hashArg.from||'';
+const PARK={fade:4.2,go:5.3},checkpoints=[426,794,1350,1752];
+let recT=0,stuck=0,leaving=false,padAct=null,padWas=[],padSeen=false,padDev=null,hurt=0,unlock=false;
 const bindings={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftRight:'boost',ShiftLeft:'boost'};
 const held=new Set(),touches=new Map();
 let prev=0,elapsed=0,anim=0,changed=true,skipped=false;
@@ -1218,6 +1259,7 @@ function applyKeys(){
  action={};
  for(let k of held)action[bindings[k]]=1;
  for(let k of touches.values())if(k)action[k]=1;
+ if(padAct)for(let k in padAct)if(padAct[k]>(action[k]||0))action[k]=padAct[k];
 }
 function clearKeys(){held.clear();touches.clear();applyKeys()}
 function pause(value){
@@ -1226,7 +1268,7 @@ function pause(value){
  if(audio)(value?audio.suspend():audio.resume()).catch(()=>{})
 }
 function start(direct=false){
- try{soundStart()}catch(e){muted=true;audio=undefined}phase='play';r=fresh();clock=direct?19.56:0;cam=0;prev=performance.now();paused=false;changed=true;skipped=direct;elapsed=0;
+ try{soundStart()}catch(e){muted=true;audio=undefined}phase='play';r=fresh();clock=direct?19.56:0;cam=0;prev=performance.now();paused=false;changed=true;skipped=direct;elapsed=0;recT=stuck=hurt=0;leaving=false;
  score();
 }
 function title(){
@@ -1234,11 +1276,17 @@ function title(){
 }
 function keypress(e){
  let k=e.code;
- if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR'].includes(k)))return;
+ if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
  e.preventDefault();
  if(e.repeat)return;
+ wake();command(k)
+}
+// One place for every button, so the gamepad can press the same things the keyboard does.
+function command(k){
  changed=true;
  if(k==='KeyM'){muted=!muted;volume();return}
+ // while the race is running the recovery key puts the car back on the road; anywhere else R restarts as before
+ if(FEAT.recover&&k===FEAT.recoverKey&&phase==='play'&&clock>=21&&!r.end&&!paused){recover();return}
  if(k==='KeyR'){clearKeys();start(true);return}
  if(phase==='menu'){
  if(k==='ArrowUp'||k==='ArrowDown')hover=hover===1?0:1;
@@ -1248,7 +1296,7 @@ function keypress(e){
  if(k==='Escape'){
  if(paused||r.end)title();else pause(true);return
  }
- if(r.end){if(k==='Enter'||k==='Space'||k==='NumpadEnter')start(true);return}
+ if(r.end){if(k==='Enter'||k==='Space'||k==='NumpadEnter'){if(nextUrl&&!leaving)leave();else start(true)}return}
  if(k==='KeyP'||paused&&k==='Enter'){pause(!paused);return}
  if(paused)return;
  if((k==='Space'||k==='Enter'||k==='NumpadEnter')&&clock<19.56){start(true);return}
@@ -1280,7 +1328,7 @@ function point(e,down){
  if(down){
  hud.setPointerCapture(e.pointerId);
  if(paused){pause(false);return}
- if(r.end){if(r.end>1)start(true);return}
+ if(r.end){if(r.end>1){if(nextUrl&&!leaving)leave();else start(true)}return}
  if(clock<19.56){start(true);return}
  }
  let k=pads.find(([a,b,w,h])=>x>=a-5&&y>=b-5&&x<=a+w+5&&y<=b+h+5)?.[4];
@@ -1290,6 +1338,45 @@ function point(e,down){
  touches.set(e.pointerId,k);applyKeys()
 }
 function release(e){touches.delete(e.pointerId);applyKeys()}
+// ---------- reset / recovery ----------
+// A short dip to black; at its darkest the car is set down on the road centre, straight and stopped. The clock and Vera keep running.
+function recover(){if(FEAT.recover&&!recT&&phase==='play'&&clock>=21&&!r.end){recT=.9;stuck=0;changed=true}}
+function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,gear:1,rpm:1050,shift:0,damage:0});hurt=0}
+// ---------- scene hand-off ----------
+function leave(){r.end=max(r.end,PARK.fade);changed=true}
+function depart(){
+ if(leaving)return;leaving=true;
+ let u=nextUrl,res={won:r.won,time:+r.finishTime.toFixed(2)};
+ try{sessionStorage.setItem('xiii.ridge.gate.result',JSON.stringify(res))}catch(e){}
+ if(!u.includes('#'))u+='#from=ridge-gate&won='+(+res.won)+'&time='+res.time;
+ silence();location.href=u
+}
+// Sound cannot start before the first key or click. When a scene link opens the race directly, the score is lined up again on that first input.
+function wake(){if(unlock&&audio&&audio.state==='suspended'&&!paused){unlock=false;audio.resume().then(()=>{if(phase==='play'&&!paused)score()}).catch(()=>{})}}
+// ---------- gamepad, standard mapping ----------
+// RT gas, LT brake, left stick or d-pad steer, A slide, X or RB boost, Y camera, Start pause, Back reset to the road.
+// Menus: A or Start accept, d-pad up/down choose. Paused: Start or A resume, X restart, Back title screen.
+function pollPad(){
+ if(!FEAT.pad||!navigator.getGamepads)return;
+ let g=null;try{for(const p of navigator.getGamepads())if(p&&p.connected&&p.mapping==='standard'){g=p;break}}catch(e){}
+ if(!g){if(padAct){padAct=padDev=null;padWas=[];applyKeys()}return}
+ const val=i=>{const b=g.buttons[i];return b?max(+b.value||0,+!!b.pressed):0},dead=(v,d)=>abs(v)<d?0:sign(v)*(abs(v)-d)/(1-d);
+ let k=dead(+g.axes[0]||0,.14);k=clamp(sign(k)*abs(k)**1.25+(val(15)>.5)-(val(14)>.5),-1,1);
+ const now=[];for(let i=0;i<16;i++)now[i]=val(i)>.5;
+ const hit=i=>now[i]&&!padWas[i],gas=dead(val(7),.06),brake=dead(val(6),.06);
+ const menu=phase==='menu',over=r.end>0;
+ if(!padSeen&&(k||gas||brake||now.includes(true))){padSeen=true;changed=true}
+ padDev=g;padAct={gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
+ if(now.some((v,i)=>v&&!padWas[i]))wake();
+ if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
+ if(hit(0)&&(menu||paused||r.end>1||!over&&clock<19.56))command('Enter');
+ if(hit(3))command('KeyC');
+ if(hit(2)&&paused)command('KeyR');
+ if(hit(8)){if(paused||over)command('Escape');else if(!menu&&clock>=21)recover()}
+ if(menu&&(hit(12)||hit(13)))command('ArrowUp');
+ padWas=now;applyKeys()
+}
+function rumble(strong){try{padDev&&padDev.vibrationActuator&&padDev.vibrationActuator.playEffect('dual-rumble',{duration:170,strongMagnitude:strong,weakMagnitude:strong*.6})}catch(e){}}
 function run(){
  mobile=matchMedia('(pointer: coarse)').matches;
  try{best=Number(localStorage.getItem('xiii.ridge.gate.1'))||0}catch(e){}
@@ -1300,6 +1387,8 @@ function run(){
  hud.addEventListener('pointerdown',e=>point(e,true));hud.addEventListener('pointermove',e=>point(e,false));
  hud.addEventListener('pointerup',release);hud.addEventListener('pointercancel',release);hud.addEventListener('lostpointercapture',release);
  hud.addEventListener('contextmenu',e=>e.preventDefault());
+ hud.addEventListener('pointerdown',wake);
+ if(arrived){start(false);unlock=true}
  requestAnimationFrame(loop)
 }
 let menuFrame=-1,slowFrames=0;
@@ -1314,9 +1403,10 @@ function adaptFrame(ms){
 function loop(ms){
  if(phase==='play'&&prev>0)adaptFrame(ms-prev);
  const dt=clamp((ms-prev)*.001,0,.136);prev=ms;
+ pollPad();
  if(phase==='menu'){
  if(changed||ms-menuFrame>55){menuFrame=ms;paint(-8-6*sin(ms*.00022),r,0,'menu');changed=false}
- }else if(paused||r.end>2.9){
+ }else if(paused||r.end>2.9&&!nextUrl){
  if(changed){paint(clock);changed=false}
  }else{
  let before=clock;
@@ -1325,7 +1415,18 @@ function loop(ms){
  if(clock>=21){
  let done=r.end;
  elapsed+=min(.15,clock-max(21,before));
- while(elapsed>=1/120){raceStep(r,1/120,action);elapsed-=1/120}
+ if(nextUrl)r.park=1;
+ if(recT>0){let was=recT;recT=max(0,recT-dt);if(was>.48&&recT<=.48)putBack()}
+ const input=recT>0?{}:action;
+ while(elapsed>=1/120){raceStep(r,1/120,input);elapsed-=1/120}
+ if(!r.end){
+ // split times at the four section marks of the progress bar
+ if(FEAT.splits){r.splits=r.splits||[];while(r.splits.length<4&&r.s>=checkpoints[r.splits.length])r.splits.push({time:r.time,gap:(r.b-r.s)/max(12,r.s>r.b?r.bv:r.v),at:clock})}
+ // parked against the rail for three seconds: put the car back without being asked
+ if(FEAT.recover&&!recT){stuck=abs(r.x)>4.18&&r.v<2.5?stuck+dt:0;if(stuck>=3)recover()}
+ }
+ if(r.damage>hurt+.3)rumble(r.damage>.8?.9:.5);hurt=r.damage;
+ if(nextUrl&&r.end>=PARK.go)depart();
  if(!done&&r.end){
  if(r.won&&(!best||best>r.finishTime)){best=r.finishTime;try{localStorage.setItem('xiii.ridge.gate.1',String(best))}catch(e){}}
  clearKeys();

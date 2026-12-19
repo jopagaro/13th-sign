@@ -1,0 +1,333 @@
+{
+ "meta": {
+  "title": "Caught, and nearly caught",
+  "how_to_play": [
+   "`barks` are single lines: pick one. `lines` are short exchanges played in the dialogue box.",
+   "Mrs. Caldwell is tired, not angry. She never shouts. The first catch costs nothing, the second a demerit, the third the Headmaster.",
+   "The other three are for later scenes (grounds, gates, athletic building) and for any student, with one exchange each written for Eli."
+  ]
+ },
+ "caldwell": {
+  "rounds_before_eleven": {
+   "note": "Said in passing on her rounds, 10:30 to 11:00. `to` is who she is looking at; skip the line if he is not there.",
+   "barks": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Ten minutes, gentlemen."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Walsh. That is a sofa.",
+     "to": "sebastian"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Whitmore. Leave his phone alone.",
+     "to": "charlie"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Reyes, that isn't dinner.",
+     "to": "julian"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Kingsley. You don't live here.",
+     "to": "tripp"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Hathaway, why are you in a towel. No. Don't tell me.",
+     "to": "kip"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "It's a fire, Mr. Lathrop. It doesn't have a remote. You're the third this year.",
+     "to": "teddy"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Park. Whatever it is, no.",
+     "to": "theo"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Four minutes, Mr. Ophiuchus.",
+     "to": "eli",
+     "when": "near_eleven"
+    }
+   ]
+  },
+  "caught_first": {
+   "note": "First time she catches Eli in the corridor after eleven. No penalty. Use `b` if he is caught at the landing or on the stairs.",
+   "a": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "Mrs. Caldwell."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "It's past eleven."
+    },
+    {
+     "who": "ELI",
+     "text": "I was getting water."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "You have a sink."
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Go and look at it."
+    }
+   ],
+   "b": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "You've got your shoes on."
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Nobody goes for water in loafers, Mr. Ophiuchus. Bed."
+    }
+   ]
+  },
+  "caught_second": {
+   "note": "Second time. A demerit.",
+   "lines": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Again."
+    },
+    {
+     "who": "ELI",
+     "text": "I was just—"
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Don't. I've had nineteen years of \"I was just.\""
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "That's a demerit. Goodnight."
+    }
+   ]
+  },
+  "caught_third": {
+   "note": "Third time. Headmaster on Monday. Checkpoint restart.",
+   "lines": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "I had a quiet floor in September."
+    },
+    {
+     "who": "ELI",
+     "text": "Sorry."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "You're not, though. That's what's so tiring."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Headmaster's office, Monday, eight o'clock."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Come on. I'll walk you, since apparently I have to."
+    }
+   ]
+  },
+  "near_miss": {
+   "note": "She has heard or half seen something and lets it go. Eli is hidden or just out of sight.",
+   "barks": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Hm."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "I'm going to turn around now. Anything still here when I turn back gets a demerit."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Park, if that's you, I don't want to know."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "If I look behind that sofa I'll have to write something down. So I'm not going to."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "I heard that. I'm choosing not to have."
+    }
+   ]
+  },
+  "lost_him": {
+   "note": "She gave chase, or started to, and he got away.",
+   "barks": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Fine. I'll count heads at breakfast."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Whoever that was, I'm too old for it."
+    }
+   ]
+  },
+  "through_the_door": {
+   "note": "Heard from the corridor if the player is hiding near the common room while she checks. This is the cover Sebastian promised. What she asks Charlie at 207 is in his texts.",
+   "in_the_common_room": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Walsh."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Walsh."
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "He's in the shower."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Who is?"
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "Mm?"
+    }
+   ]
+  }
+ },
+ "pembroke": {
+  "caught_eli": {
+   "lines": [
+    {
+     "who": "PEMBROKE",
+     "text": "Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "Sir."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "Four days."
+    },
+    {
+     "who": "ELI",
+     "text": "Sir?"
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "Most boys manage a term before I know their names. My office. Monday, eight."
+    }
+   ]
+  },
+  "caught_anyone": {
+   "barks": [
+    {
+     "who": "PEMBROKE",
+     "text": "Stand still. Name. No, I know it. I wanted to hear what you'd say."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "Does your father know where you are? He will."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "I know the sound of that motor car, Mr. Ophiuchus. So does the chaplain.",
+     "to": "eli"
+    }
+   ]
+  }
+ },
+ "briggs": {
+  "caught_eli": {
+   "lines": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Nope."
+    },
+    {
+     "who": "ELI",
+     "text": "I was just—"
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "Nope. Back the way you came."
+    }
+   ]
+  },
+  "caught_anyone": {
+   "barks": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Gate's locked. That's what the lock's for."
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "I don't care where you're going, son. I care that it's through my hedge."
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "Go on and run. I'm not chasing you. I'll just tell her."
+    }
+   ]
+  }
+ },
+ "donnelly": {
+  "caught_eli": {
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Hey. Hey!"
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "You're quick. Wrong place, wrong time, but quick."
+    },
+    {
+     "who": "ELI",
+     "text": "Thanks."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "Six a.m. Track. Bring that."
+    }
+   ]
+  },
+  "caught_anyone": {
+   "barks": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Walk it back. Not that slow. Don't get smart."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "You ran. I like that you ran. You're still caught."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "Laps. I'll tell you how many when I'm less annoyed."
+    }
+   ]
+  }
+ }
+}

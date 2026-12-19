@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The 13th Sign: stealth debug view</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden;font:12px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#cfd3dc}
+canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="stealth.js"></script>
+<script src="friday.js"></script>
+<script>
+'use strict';
+// Top-down simulator for stealth.js. The player here moves and collides the way the on-foot engine's does,
+// so what works in this view works in the game. Opened with ?test it does not run by itself: see window.dbg.
+const {sin,cos,atan2,hypot,min,max,abs,PI,exp,floor}=Math,TEST=location.search.includes('test');
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const F=Stealth.FRIDAY,U=Stealth.util;
+const N=0,E=PI/2,SO=PI,WE=-PI/2,DEG=PI/180;
+
+// A third set-up that is not in the game: an open yard at night with the other three faculty, for tuning their presets.
+const YARD={title:'Faculty yard (sandbox)',time:'tuning',
+ areas:[[0.4,0.4,15.6,29.6]],sight:[[0,0,16,30]],sightBoxShrink:.12,
+ // three parked cars, a hedge, the groundskeeper's shed, a statue plinth
+ boxes:[[5.5,6,10,8.2],[5.5,10.4,10,12.6],[5.5,19,10,21.2],[12.2,13,13.2,21],[1,24,5,28],[7,1.2,9,3]],
+ boxHeights:[1.35,1.35,1.35,1.15,Infinity,Infinity],
+ hides:[{id:'cars',name:'between the cars',rect:[5.5,8.2,10,10.4],reveal:2.4},{id:'hedge',name:'behind the hedge',rect:[13.2,13,14.4,21],reveal:2.0},{id:'shed',name:'behind the shed',rect:[1,28,5,29.6],reveal:1.6},{id:'plinth',name:'behind the plinth',rect:[7,0.4,9,1.2],reveal:1.4}],
+ lights:[{rect:[0,0,16,30],level:.3},{rect:[2,13.5,11.5,18.5],level:.9},{rect:[9,24,16,30],level:.7}],ambient:.3,
+ start:{x:8,y:0.8,h:N},goal:[13.2,28,15.6,29.6],
+ hint:'Get to the service gate in the far corner. Pembroke walks round the cars, Briggs has the flashlight, Donnelly cannot be outrun.',
+ guards:[
+  {who:'pembroke',id:'pembroke',x:3.8,y:9,h:N,route:[{x:3.8,y:14.5,wait:2.5,face:E,look:60*DEG},{x:3.8,y:22.6},{x:11.2,y:22.6,wait:2.5,face:SO,look:55*DEG},{x:11.2,y:5,wait:2.5,face:N,look:55*DEG},{x:3.8,y:5}]},
+  {who:'briggs',id:'briggs',x:11,y:26.6,h:SO,route:[{x:11,y:26.6,wait:6,face:SO,look:40*DEG,lookPeriod:5},{x:7,y:25.4,wait:3.5,face:SO,look:35*DEG},{x:14.4,y:24.4,wait:4,face:SO,look:30*DEG}]},
+  {who:'donnelly',id:'donnelly',x:1.7,y:12,h:N,loop:'pingpong',route:[{x:1.7,y:4.6,wait:3,face:E,look:45*DEG},{x:1.7,y:22.4,wait:3,face:E,look:45*DEG}]}]};
+// And a bare test layout: two rooms, a passage, an annex round a corner. Good for watching one guard think.
+const ROOMS={title:'Test rooms',time:'one guard',
+ areas:[[0.4,0.4,5.6,9.6],[2.4,9.6,3.6,14.4],[0.4,14.4,5.6,23.6],[5.6,20.4,15.6,23.6]],sight:[[0,0,6,10],[2,10,4,14],[0,14,6,24],[6,20,16,24]],
+ boxes:[[2,4,4,5],[2,17,3.2,19]],boxHeights:[Infinity,.8],sightBoxShrink:.1,
+ hides:[{id:'annex',name:'end of the annex',rect:[13,20,16,24],reveal:1.2},{id:'crate',name:'behind the crate',rect:[2,5,4,6],reveal:1.6}],ambient:.8,
+ start:{x:3,y:8.6,h:SO},goal:[14.6,20.4,15.6,21.4],
+ hint:'Let her see you, run through the passage and round the corner, crouch at the end of the annex, and watch her search.',
+ guards:[{who:'caldwell',id:'caldwell',x:1.2,y:1.4,h:N,leash:60,chaseTime:30,loop:'pingpong',route:[{x:1.2,y:1.4,wait:2.5,face:E,look:40*DEG},{x:4.8,y:1.6,wait:2.5,face:N,look:40*DEG}]}]};
+const ROOMS_DEMO=()=>[{untilState:['caldwell','chase'],max:60},{to:[3,15],mode:'run'},{to:[4.6,22],mode:'run'},{to:[14.6,22.8],mode:'run'},{wait:60,crouch:true}];
+const SETUPS={rooms:()=>Object.assign({},ROOMS,{guards:ROOMS.guards.map(x=>Object.assign({},x))}),sneakOut:()=>F.make('sneakOut'),goingHome:()=>F.make('goingHome'),yard:()=>Object.assign({},YARD,{guards:YARD.guards.map(x=>Object.assign({},x))})};
+const DEMOS={sneakOut:['sneakOut','sneakOutBay','sneakOutCaught'],goingHome:['goingHome','goingHomeCaught','goingHomeLate'],yard:[],rooms:['rooms']};
+
+let trails=new Map,trailT=0;
+let cfg,sim,out,player,keys={},paused=false,overlays=true,log=[],banner=null,runner=null,demoI=-1,which='sneakOut',cp=null,won=false,noticed=0,rate=1,view={sc:30,ox:0,oy:0,x0:0,y0:0};
+
+function load(name){
+ which=name;cfg=SETUPS[name]();log=[];trails=new Map;trailT=0;banner=null;runner=null;demoI=-1;won=false;noticed=0;
+ const say=(s,c)=>{log.push({t:sim?sim.time:0,s,c:c||'#aeb4c2'});if(log.length>60)log.shift()};
+ Object.assign(cfg,{
+  onNotice(q){noticed++;say(q.name+' thinks she saw something'.replace('she',q.who==='caldwell'||q.who==='finch'?'she':'he'),'#f0c060')},
+  onSeen(q){say(q.name+' has seen you: chase','#ff6a5a')},
+  onHeard(q,p){say(q.name+' heard '+(p.kind==='shout'?'the shouting':p.kind==='steps'?'footsteps':'a noise'),'#8fc4ff')},
+  onLost(q){say(q.name+' gives up the search','#9be29b')},
+  onBark(q,text){say(q.name+': \u201c'+text+'\u201d','#e8e2d0')},
+  onCaught(q){say('Caught by '+q.name,'#ff6a5a');banner={kind:'caught',t:0,by:q}},
+  onRouteEnd(q){if(which==='goingHome'&&!won){say(q.name+' is at your door, and you are not in bed','#ff6a5a');banner={kind:'late',t:0,by:q}}}});
+ sim=Stealth.init(cfg);
+ player={x:cfg.start.x,y:cfg.start.y,h:cfg.start.h||0,v:0,vx:0,vy:0};
+ cp={x:player.x,y:player.y,h:player.h,name:'start'};
+ out=sim.update(0,player);fit();
+}
+function restart(full){if(full){load(which);return}trails=new Map;sim.restore();Object.assign(player,{x:cp.x,y:cp.y,h:cp.h,v:0,vx:0,vy:0});banner=null;runner=null;won=false}
+function demo(name){load(name==='rooms'?'rooms':name.startsWith('going')?'goingHome':'sneakOut');demoI=DEMOS[which].indexOf(name);const steps=name==='rooms'?ROOMS_DEMO():F.demos[name](sim);for(const s of steps)if(s.untilState)s.until=m=>m.guard(s.untilState[0]).state===s.untilState[1];runner=new Stealth.Runner(sim,cfg.start,steps);log.push({t:0,s:'Scripted run: '+name,c:'#b9a6ff'})}
+
+// ---- the player, as in dorm.js: velocity eases toward the keys, walls stop only the part of a step that goes into them
+const ease=(k,dt)=>1-exp(-k*dt);
+function collide(c,ox,oy){const w=sim.world,inA=(x,y)=>w.inAreas(x,y);
+ if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
+ for(const [x0,y0,x1,y1] of w.boxes)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}}
+function movePlayer(dt){const p=player;
+ if(runner){const r=runner.update(dt);Object.assign(p,{x:r.x,y:r.y,h:r.h,v:r.v,vx:r.vx,vy:r.vy});sim.setCrouch(r.crouch);return}
+ // screen up is -x, screen right is +y
+ let ix=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0),iy=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ if(banner||won)ix=iy=0;
+ const m=min(1,hypot(ix,iy)),run=(keys.ShiftLeft||keys.ShiftRight)&&!sim.crouch,top=sim.speed(run)*m,want=atan2(ix,iy),k=ease(m?(run?4.5:6.5):9,dt);
+ p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);
+ if(p.v>.25)p.h+=U.angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);}
+
+function step(dt){
+ if(banner){banner.t+=dt;out=sim.update(dt,player);if(banner.t>3.2&&!TEST)restart(false);return}
+ movePlayer(dt);out=sim.update(dt,player);
+ // breadcrumbs: where everyone has been for the last 25 s, so a still picture shows how they move
+ if((trailT-=dt)<=0){trailT=.25;for(const q of [...sim.guards,{id:'_player',x:player.x,y:player.y,state:'player'}]){let a=trails.get(q.id);if(!a)trails.set(q.id,a=[]);a.push([q.x,q.y,q.state]);if(a.length>100)a.shift()}}
+ if(!won&&U.inRect(cfg.goal,player.x,player.y)){won=true;banner=null;log.push({t:sim.time,s:'Made it in '+sim.time.toFixed(1)+' s, noticed '+noticed+' time'+(noticed===1?'':'s'),c:'#9be29b'})}
+ // a checkpoint each time he is safely tucked away somewhere new
+ if(out.player.hidden&&cp.name!==out.player.hide&&player.v<.2&&sim.checkpoint()){cp={x:player.x,y:player.y,h:player.h,name:out.player.hide};log.push({t:sim.time,s:'Checkpoint: '+(sim.world.hides.find(h=>h.id===cp.name)||{}).name,c:'#7fd6c2'})}
+}
+
+// ---- drawing. World y runs across the screen and world x runs down it, so the long hall lies on its side.
+function fit(){const dpr=window.devicePixelRatio||1,w=innerWidth,h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of sim.world.sight){x0=min(x0,r[0]);y0=min(y0,r[1]);x1=max(x1,r[2]);y1=max(y1,r[3])}
+ const top=76,bot=150,sc=min((w-48)/(y1-y0),(h-top-bot)/(x1-x0));
+ view={sc,ox:(w-(y1-y0)*sc)/2-y0*sc,oy:top+((h-top-bot)-(x1-x0)*sc)/2-x0*sc,w,h}}
+const SX=(x,y)=>view.ox+y*view.sc,SY=(x,y)=>view.oy+x*view.sc;
+const rect=r=>[SX(r[0],r[1]),SY(r[0],r[1]),(r[3]-r[1])*view.sc,(r[2]-r[0])*view.sc];
+const scrAng=h=>atan2(sin(h),cos(h));       // heading -> canvas angle (canvas +x is world +y, canvas +y is world +x)
+const STATE={patrol:'#e9d48a',return:'#c9d08a',suspicious:'#ffb347',investigate:'#ff9a3c',chase:'#ff4d3d',search:'#d77bff',caught:'#ff4d3d'};
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function text(s,x,y,c,a,f){g.font=f||'12px system-ui,-apple-system,sans-serif';g.textAlign=a||'left';g.fillStyle=c||'#cfd3dc';g.fillText(s,x,y)}
+
+function draw(){const w=sim.world,sc=view.sc,p=player,t=sim.time;
+ g.fillStyle='#0b0d12';g.fillRect(0,0,view.w,view.h);
+ // walls: outline every room, then fill the rooms over the inner half so only the outside edge remains
+ g.lineJoin='miter';g.strokeStyle='#5a4a3a';g.lineWidth=7;for(const r of w.sight)g.strokeRect(...rect(r));
+ g.fillStyle='#1b1e26';for(const r of w.sight)g.fillRect(...rect(r));
+ // light
+ g.save();g.beginPath();for(const r of w.sight)g.rect(...rect(r));g.clip();
+ for(const l of w.lights){g.fillStyle='#1b1e26';g.fillRect(...rect(l.rect));g.fillStyle='rgba(255,214,150,'+(l.level*.2).toFixed(3)+')';g.fillRect(...rect(l.rect))}
+ g.restore();
+ // goal and hiding places
+ {const r=rect(cfg.goal);g.setLineDash([6,4]);g.strokeStyle='#d8b85a';g.lineWidth=1.5;g.strokeRect(...r);g.setLineDash([]);g.fillStyle='rgba(216,184,90,.10)';g.fillRect(...r);text(which==='goingHome'?'YOUR DOOR':which==='yard'?'GATE':which==='rooms'?'EXIT':'STAIRS',r[0]+r[2]/2,r[1]-6,'#d8b85a','center','600 10px system-ui')}
+ for(const h of w.hides){const r=rect(h.rect);g.fillStyle=out.player.hide===h.id?'rgba(90,220,140,.30)':'rgba(90,220,140,.11)';g.fillRect(...r);g.setLineDash([3,3]);g.strokeStyle='rgba(90,220,140,.55)';g.lineWidth=1;g.strokeRect(...r);g.setLineDash([])}
+ // furniture: what blocks sight (solid) and what blocks feet (outline)
+ for(const b of w.sightBoxes){const r=rect(b.r),tall=b.h===Infinity;g.fillStyle=tall?'#4a3b2c':'#3a3027';g.fillRect(...r);g.strokeStyle=tall?'#7a6248':'#5d4c3a';g.lineWidth=1;g.strokeRect(...r);
+  if(!tall&&r[2]>26&&r[3]>12)text(b.h.toFixed(2)+' m',r[0]+r[2]/2,r[1]+r[3]/2+3,'#8d7a63','center','9px system-ui')}
+ if(overlays){g.setLineDash([2,3]);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1;for(const b of w.boxes)g.strokeRect(...rect(b));g.strokeStyle='rgba(120,170,255,.13)';for(const a of w.areas)g.strokeRect(...rect(a));g.setLineDash([])}
+ for(const d of w.doors){g.strokeStyle=d.open?'#6b8f6b':'#b08d57';g.lineWidth=3;g.beginPath();g.moveTo(SX(...d.a),SY(...d.a));g.lineTo(SX(...d.b),SY(...d.b));g.stroke()}
+ if(which==='sneakOut'||which==='goingHome')for(const r of F.rooms){const x=SX(r.x,r.y),y=SY(r.x,r.y);g.fillStyle='#b08d57';g.fillRect(x-.56*sc,y-2.5,1.12*sc,5);text(String(r.n),x,y+(r.side>0?16:-9),r===F.eliDoor?'#e8d28a':'#7d7566','center','10px system-ui')}
+ if(overlays)for(const [id,a] of trails)a.forEach((c,i)=>{g.globalAlpha=.12+.5*i/a.length;g.fillStyle=id==='_player'?'#dfe6f5':STATE[c[2]]||'#fff';g.fillRect(SX(c[0],c[1])-1.25,SY(c[0],c[1])-1.25,2.5,2.5)});g.globalAlpha=1;
+ // noise
+ for(const r of sim.rings){const a=(t-r.t)/1.2,R=r.r*min(1,.25+a*2.2)*sc;g.beginPath();g.arc(SX(r.x,r.y),SY(r.x,r.y),R,0,7);g.strokeStyle=(r.kind==='shout'?'rgba(255,110,90,':r.kind==='steps'?'rgba(150,200,255,':'rgba(255,225,120,')+((1-a)*.5).toFixed(3)+')';g.lineWidth=1.5;g.stroke()}
+ // guards: what each can see right now, where each is going
+ for(const q of sim.guards){const col=STATE[q.state]||'#fff',pts=sim.cone(q,36);
+  g.beginPath();pts.forEach((c,i)=>i?g.lineTo(SX(c[0],c[1]),SY(c[0],c[1])):g.moveTo(SX(c[0],c[1]),SY(c[0],c[1])));g.closePath();
+  g.globalAlpha=q.state==='chase'?.26:q.sees?.3:.15;g.fillStyle=col;g.fill();g.globalAlpha=.5;g.strokeStyle=col;g.lineWidth=1;g.stroke();g.globalAlpha=1;
+  if(q.torch){const a=scrAng(q.h),R=q.torch.range*sc;g.save();g.beginPath();for(const r of w.sight)g.rect(...rect(r));g.clip();g.beginPath();g.moveTo(SX(q.x,q.y),SY(q.x,q.y));g.arc(SX(q.x,q.y),SY(q.x,q.y),R,a-q.torch.half,a+q.torch.half);g.closePath();g.fillStyle='rgba(255,244,200,.08)';g.fill();g.restore()}
+  if(overlays&&q.path&&q.pi<q.path.length&&q.v>.05){g.setLineDash([2,4]);g.strokeStyle=col;g.globalAlpha=.6;g.lineWidth=1;g.beginPath();g.moveTo(SX(q.x,q.y),SY(q.x,q.y));for(let i=q.pi;i<q.path.length;i++)g.lineTo(SX(...q.path[i]),SY(...q.path[i]));g.stroke();g.setLineDash([]);g.globalAlpha=1}}
+ for(const q of sim.guards){const col=STATE[q.state]||'#fff',x=SX(q.x,q.y),y=SY(q.x,q.y),a=scrAng(q.h),R=.3*sc;
+  g.beginPath();g.arc(x,y,R,0,7);g.fillStyle='#14161c';g.fill();g.lineWidth=2.5;g.strokeStyle=col;g.stroke();
+  g.beginPath();g.moveTo(x+cos(a)*R*1.75,y+sin(a)*R*1.75);g.lineTo(x+cos(a+2.3)*R*.8,y+sin(a+2.3)*R*.8);g.lineTo(x+cos(a-2.3)*R*.8,y+sin(a-2.3)*R*.8);g.closePath();g.fillStyle=col;g.fill();
+  text(q.name.replace('Headmaster ','').replace(', hall prefect',''),x,y+R+14,'#e6e1d3','center','600 11px system-ui');text(q.state+(q.phase&&(q.state==='investigate'||q.state==='search')?' \u00b7 '+q.phase:''),x,y+R+26,col,'center','10px system-ui');
+  if(q.s>0.005||q.state==='chase'){const bw=44,by=y-R-13;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x-bw/2-1,by-1,bw+2,6);g.fillStyle=q.s>=1?'#ff4d3d':q.s>=q.noticeAt?'#ffb347':'#e9d48a';g.fillRect(x-bw/2,by,bw*min(1,q.s),4);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x-bw/2+bw*q.noticeAt,by-1,1,6)}}
+ // the player
+ {const x=SX(p.x,p.y),y=SY(p.x,p.y),R=(sim.crouch?.19:.26)*sc,a=scrAng(p.h),hid=out.player.hidden;
+  if(out.player.noise>0){g.beginPath();g.arc(x,y,out.player.noise*sc,0,7);g.setLineDash([3,6]);g.strokeStyle='rgba(150,200,255,.22)';g.lineWidth=1;g.stroke();g.setLineDash([])}
+  const d=out.detect;if(d.value>0.01&&d.guard){const da=scrAng(d.dir),sp=(.22+.5*d.value);g.beginPath();g.arc(x,y,R+9,da-sp,da+sp);g.strokeStyle=d.value>=1?'#ff4d3d':d.value>=.3?'#ffb347':'#e9d48a';g.globalAlpha=.35+.65*d.value;g.lineWidth=4;g.lineCap='round';g.stroke();g.lineCap='butt';g.globalAlpha=1}
+  g.beginPath();g.arc(x,y,R,0,7);g.fillStyle=hid?'#3fbf7f':'#e8ecf5';g.fill();g.lineWidth=2;g.strokeStyle=hid?'#1d6b45':'#7f8aa3';g.stroke();
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+cos(a)*R*1.7,y+sin(a)*R*1.7);g.strokeStyle=hid?'#d8ffe9':'#ffffff';g.lineWidth=2;g.stroke();
+  text(runner?'Eli (scripted)':'Eli',x,y+R+13,'#cfd3dc','center','600 11px system-ui')}
+ // what they are saying
+ for(const q of sim.guards)if(q.bark){g.font='12px system-ui,-apple-system,sans-serif';const s='\u201c'+q.bark.text+'\u201d',tw=g.measureText(s).width+16,x=max(8,min(view.w-tw-8,SX(q.x,q.y)-tw/2)),top=SY(q.x,q.y)<120,y=SY(q.x,q.y)+(top?.3*view.sc+34:-.3*view.sc-44);
+  rr(x,y,tw,22,6);g.fillStyle='rgba(18,20,26,.94)';g.fill();g.strokeStyle=STATE[q.state]||'#888';g.lineWidth=1;g.stroke();text(s,x+8,y+15,'#f1ecdd')}
+ hud();
+}
+function chip(x,y,label,value,col){g.font='600 10px system-ui';const lw=g.measureText(label).width;g.font='12px system-ui';const vw=g.measureText(value).width,w=lw+vw+22;rr(x,y,w,22,5);g.fillStyle='rgba(255,255,255,.05)';g.fill();text(label,x+8,y+15,'#7f8798','left','600 10px system-ui');text(value,x+14+lw,y+15,col||'#e6e9f0');return x+w+8}
+function hud(){const d=out.detect,pl=out.player,W=view.w,H=view.h;
+ text('THE 13TH SIGN  ·  stealth debug',20,24,'#7f8798','left','600 11px system-ui');
+ text(cfg.title+'  ·  '+cfg.time,20,46,'#f1ecdd','left','600 17px system-ui');
+ text(cfg.hint||'',20,64,'#9aa1b0');
+ // detection meter
+ const mx=W-340,mw=320;text('DETECTION',mx,24,'#7f8798','left','600 10px system-ui');text(d.level.toUpperCase()+(d.guard&&d.value>0?'  ·  '+sim.guard(d.guard).name:''),mx+mw,24,d.level==='hunted'?'#ff4d3d':d.level==='clear'?'#9aa1b0':d.level==='hidden'?'#5fd69a':'#ffb347','right','600 10px system-ui');
+ rr(mx,32,mw,10,5);g.fillStyle='rgba(255,255,255,.08)';g.fill();if(d.value>0){rr(mx,32,max(10,mw*d.value),10,5);g.fillStyle=d.value>=1?'#ff4d3d':d.value>=.3?'#ffb347':'#e9d48a';g.fill()}
+ let x=mx;x=chip(x,50,'STANCE',pl.crouch?'crouched':'standing',pl.crouch?'#8fd6ff':'#e6e9f0');x=chip(x,50,'NOISE',pl.noise>0?pl.noise.toFixed(1)+' m':'silent',pl.noise>4?'#ff8a70':pl.noise>0?'#8fc4ff':'#9be29b');x=chip(x,50,'LIGHT',(pl.light*100).toFixed(0)+'%');
+ text(sim.time.toFixed(1)+' s'+(rate!==1?'  ×'+rate:'')+(paused?'  paused':''),W/2,24,'#9aa1b0','center','600 11px system-ui');
+ // bottom: keys and the event log
+ const by=H-128;g.fillStyle='rgba(255,255,255,.04)';g.fillRect(0,by-14,W,1);
+ const lines=['W A S D  move      Shift  run (loud)      C  crouch (slow, silent, harder to see)','click  throw a coin there (guards in earshot come to look)','1  10:47 PM sneak out      2  3:15 AM going home      3  faculty yard      4  test rooms','V  watch a scripted run      R  restart      P  pause      T  speed      G  overlays'];
+ lines.forEach((s,i)=>text(s,20,by+8+i*17,'#8a91a1'));
+ const key=[['patrol',STATE.patrol],['suspicious',STATE.suspicious],['investigate',STATE.investigate],['chase',STATE.chase],['search',STATE.search],['hiding place','#5adc8c']];let kx=20;
+ for(const [n,c] of key){g.fillStyle=c;g.fillRect(kx,by+82,10,10);text(n,kx+15,by+91,'#8a91a1','left','11px system-ui');kx+=g.measureText(n).width+34}
+ const show=log.slice(-6);show.forEach((l,i)=>{text(l.t.toFixed(1).padStart(5),W-470,by+8+i*17,'#5d6474','left','11px ui-monospace,Menlo,monospace');text(l.s.length>66?l.s.slice(0,65)+'\u2026':l.s,W-428,by+8+i*17,l.c)});
+ if(banner||won){const s=won?'You are out. '+sim.time.toFixed(1)+' s':banner.kind==='late'?'Too late: Mr. Briggs is at your door':'Caught by '+banner.by.name,s2=won?(which==='goingHome'?'In bed before the room check.':'Down the stairs and away.')+'  R to play again':banner.by.bark?'\u201c'+banner.by.bark.text+'\u201d':'Back to the last checkpoint\u2026';
+  g.font='600 22px system-ui';const tw=max(g.measureText(s).width,300)+60,bx=W/2-tw/2,yy=view.oy+2.2*view.sc;rr(bx,yy,tw,70,10);g.fillStyle='rgba(12,13,18,.92)';g.fill();g.strokeStyle=won?'#5fd69a':'#ff4d3d';g.lineWidth=1.5;g.stroke();text(s,W/2,yy+30,won?'#9be29b':'#ff8a70','center','600 22px system-ui');text(s2,W/2,yy+54,'#cfd3dc','center','13px system-ui')}
+}
+
+// ---- input
+addEventListener('keydown',e=>{if(e.repeat)return;keys[e.code]=1;
+ if(e.code==='KeyC'&&!runner)sim.toggleCrouch();if(e.code==='KeyR')restart(true);if(e.code==='KeyP')paused=!paused;if(e.code==='KeyG')overlays=!overlays;if(e.code==='KeyT')rate=rate===1?3:rate===3?.25:1;
+ if(e.code==='Digit1')load('sneakOut');if(e.code==='Digit2')load('goingHome');if(e.code==='Digit3')load('yard');if(e.code==='Digit4')load('rooms');
+ if(e.code==='KeyV'){const l=DEMOS[which];if(l.length)demo(l[(demoI+1)%l.length])}
+ if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>keys={});
+cv.addEventListener('pointerdown',e=>{const y=(e.clientX-view.ox)/view.sc,x=(e.clientY-view.oy)/view.sc;if(sim.world.inAreas(x,y)){sim.noise(x,y,6,{kind:'coin'});log.push({t:sim.time,s:'A coin lands at '+x.toFixed(1)+', '+y.toFixed(1),c:'#ffe178'})}});
+addEventListener('resize',()=>{fit();draw()});
+
+load('sneakOut');
+// For automated checks: dbg.load('goingHome'); dbg.demo('sneakOut'); dbg.advance(seconds) steps the simulation and redraws.
+window.dbg={load(n){load(n);draw()},demo(n){demo(n);draw()},script(steps){load(which);for(const s of steps)if(s.untilState)s.until=m=>m.guard(s.untilState[0]).state===s.untilState[1];runner=new Stealth.Runner(sim,cfg.start,steps);draw()},
+ advance(sec,dt){dt=dt||1/60;for(let i=0;i<Math.round(sec/dt);i++)step(dt);draw();return this.state()},
+ state(){return {t:+sim.time.toFixed(2),player:[+player.x.toFixed(2),+player.y.toFixed(2)],crouch:sim.crouch,hidden:out.player.hidden,detect:+out.detect.value.toFixed(2),level:out.detect.level,won,banner:banner&&banner.kind,guards:sim.guards.map(q=>({id:q.id,x:+q.x.toFixed(2),y:+q.y.toFixed(2),h:+q.h.toFixed(2),v:+q.v.toFixed(2),state:q.state,s:+q.s.toFixed(2)}))}},
+ key(code,down){keys[code]=down?1:0},crouch(on){sim.setCrouch(on)},coin(x,y){sim.noise(x,y,6,{kind:'coin'})},get sim(){return sim},get player(){return player}};
+draw();
+if(!TEST){let last=performance.now();(function frame(now){const dt=min(.05,(now-last)/1000);last=now;if(!paused){const n=rate>1?rate:1;for(let i=0;i<n;i++)step(dt*(rate<1?rate:1))}draw();requestAnimationFrame(frame)})(last)}
+window.ready=true;
+</script>
+</body>
+</html>

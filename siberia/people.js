@@ -1,0 +1,14 @@
+// Everyone is the one hero model with different tints until the side characters exist. Dark looks: black leather, silver, technical fabrics.
+const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86]},
+ {sweater:[.02,.02,.024],hair:[.35,.35,.4],skin:[1.02,1,1],trousers:[.03,.03,.035],shirt:[.75,.78,.82],sheen:.55},   // black leather, silver collar
+ {sweater:[.55,.57,.62],hair:[.3,.3,.34],skin:[.72,.66,.62],trousers:[.03,.03,.04],shirt:[.05,.05,.06],sheen:.7},     // silver technical jacket
+ {sweater:[.03,.035,.05],hair:[2.6,2.5,2.4],skin:[1.08,1.05,1.06],trousers:[.10,.105,.12],shirt:[.1,.4,1],sheen:.3},  // black, bleached hair, blue collar
+ {sweater:[.07,.08,.09],hair:[.5,.2,.9],skin:[.9,.86,.84],trousers:[.02,.02,.025],shirt:[.9,.9,.95],sheen:.2},        // graphite knit, violet hair
+ {sweater:[.02,.05,.16],hair:[.4,.4,.45],skin:[.6,.54,.5],trousers:[.03,.03,.035],shirt:[.6,.62,.66],sheen:.6},      // midnight racing jacket
+ {sweater:[.42,.05,.04],hair:[.45,.42,.42],skin:[.66,.56,.5],trousers:[.02,.02,.025],shirt:[.85,.85,.85],sheen:.6},   // Gemma: red and black racing leathers
+ {sweater:[.8,.82,.86],hair:[.3,.3,.3],skin:[1.05,1.02,1.02],trousers:[.05,.05,.06],shirt:[.05,.05,.05],sheen:.4}];   // white technical top
+const player=makeChar(START.x,START.y,START.h,LOOKS[0]);
+const at=(x,y,hd,lk,o)=>({...makeChar(x,y,hd,LOOKS[lk]),still:1,...o});
+const npcs=PEOPLE();
+if(npcs.length+1>NC)throw Error('too many people for NC');
+const chars=[player,...npcs];

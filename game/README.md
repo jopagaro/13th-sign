@@ -8,7 +8,7 @@ You drive the burgundy 1986 Porsche 911 Carrera. Vera rides a Ducati 996. Reach 
 | Control | Action |
 | --- | --- |
 | Enter | Begin with the opening, accept a menu selection or try again after the race |
-| R | Restart at the countdown |
+| R | While driving: back on the road centre, straight and stopped, after a short fade (the clock keeps running). From the title, the opening, the pause screen or the result: restart at the countdown |
 | Space | Skip the opening or use the handbrake during the race |
 | W / ↑ | Accelerate. Hold during countdown for a clean launch |
 | S / ↓ | Brake |
@@ -19,7 +19,20 @@ You drive the burgundy 1986 Porsche 911 Carrera. Vera rides a Ducati 996. Reach 
 | Esc | Pause, then return to title. After the finish this returns directly to the title |
 | M | Mute or restore audio |
 
+A gamepad with the standard layout works alongside the keyboard: right trigger accelerates and left trigger brakes (both analogue), left stick or d-pad steers, A is the handbrake, X or RB is boost, Y changes camera, Start pauses and Back puts the car back on the road. In menus A or Start accepts and the d-pad chooses. While paused, Start or A resumes, X restarts and Back returns to the title. If the car sits against the rail for three seconds it is put back on the road by itself. A split time and the gap to Vera show briefly at each of the four section marks.
+
 Try getting on Vera's inside through Bear Creek and saving the last half of your boost for the straight out of the tunnel. The game remembers your fastest winning run if the browser allows local storage. Audio starts with input. Desktop keyboard is the tested setup. Optional touch controls appear on coarse-pointer devices.
+
+## Linking from other scenes
+
+Two optional arguments go after `#` in the address, joined with `&`.
+
+| Argument | Effect |
+| --- | --- |
+| `from=<scene>` | Skip the title screen and the place caption and begin with the opening, for example `#from=courtyard`. Sound starts with the first key or button if the browser holds it back. |
+| `next=<relative url>` | After the finish the car pulls over to the right-hand kerb, a short caption gives the result, the picture fades and the browser goes to that address. Enter, Space, A or a tap skips to the fade. `#from=ridge-gate&won=1&time=51.26` is added to the address unless it already has a `#` part, and the same result is left in session storage under `xiii.ridge.gate.result`. Percent-encode the address if it contains `&` or `#`. Addresses with a scheme or a host are ignored. |
+
+Without `next` the race ends on the result card as before. The switches for these additions are the `FEAT` object at the top of main.js.
 
 ## What is here
 

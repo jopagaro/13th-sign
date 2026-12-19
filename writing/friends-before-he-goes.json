@@ -1,0 +1,203 @@
+{
+ "meta": {
+  "title": "Before he goes",
+  "when": "Friday 10:47 PM, the moment the \"front gates\" text lands. Plays in the common room if Eli is there, otherwise the five of them are in the doorway of 207 when he opens it.",
+  "how_to_play": [
+   "Play `intro`. Then the player turns to one of the friends in `turn_to` (walk up and talk, or pick from a list): play that one block only. Then play `outro`.",
+   "One pass is 27 to 30 spoken lines. Julian and Sebastian have no block of their own here: turning to either plays his first vera_texted block in hall-friday-night.json, then `outro`.",
+   "Sebastian says he will cover. He will not. See faculty-caught.json, \"through the door\", for what happens when Mrs. Caldwell asks."
+  ]
+ },
+ "intro": [
+  {
+   "cue": "phone-buzz",
+   "note": "Eli's phone goes off in his pocket. Everybody hears it."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "Was that yours?"
+  },
+  {
+   "who": "ELI",
+   "text": "Yeah."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "Is it her?"
+  },
+  {
+   "who": "ELI",
+   "text": "Hang on."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "Is it her?"
+  },
+  {
+   "who": "ELI",
+   "text": "It's her."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "Oh, fuck. Okay. Okay."
+  },
+  {
+   "who": "JULIAN",
+   "text": "What's it say?"
+  },
+  {
+   "who": "ELI",
+   "text": "\"Front gates. Eleven.\""
+  },
+  {
+   "who": "SEBASTIAN",
+   "text": "That's it?"
+  },
+  {
+   "who": "ELI",
+   "text": "\"Bring the Porsche.\""
+  },
+  {
+   "who": "CHARLIE",
+   "text": "She wants the car."
+  },
+  {
+   "who": "JULIAN",
+   "text": "That still counts."
+  }
+ ],
+ "turn_to": [
+  {
+   "id": "charlie",
+   "label": "Charlie",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "Okay, listen. When you see her, don't say hi."
+    },
+    {
+     "who": "ELI",
+     "text": "What do I say?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Nothing. Just nod. Like you don't care."
+    },
+    {
+     "who": "ELI",
+     "text": "Have you done that?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Yeah."
+    },
+    {
+     "who": "ELI",
+     "text": "And?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "She thought I didn't recognize her."
+    }
+   ]
+  },
+  {
+   "id": "darius",
+   "label": "Darius",
+   "lines": [
+    {
+     "who": "DARIUS",
+     "text": "Collar up."
+    },
+    {
+     "cue": "collar-up",
+     "note": "Eli turns his collar up."
+    },
+    {
+     "who": "DARIUS",
+     "text": "No. Down. You look like Kingsley."
+    },
+    {
+     "who": "ELI",
+     "text": "You said up."
+    },
+    {
+     "who": "DARIUS",
+     "text": "I had to see it. Now I know."
+    }
+   ]
+  },
+  {
+   "id": "theo",
+   "label": "Theo",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Don't take the stairs. Bathroom window. There's a drainpipe."
+    },
+    {
+     "who": "ELI",
+     "text": "We're on the second floor."
+    },
+    {
+     "who": "THEO",
+     "text": "It's a good drainpipe."
+    },
+    {
+     "who": "ELI",
+     "text": "Have you been down it?"
+    },
+    {
+     "who": "THEO",
+     "text": "I've looked at it a lot."
+    }
+   ]
+  }
+ ],
+ "outro": [
+  {
+   "who": "ELI",
+   "text": "What about Caldwell?"
+  },
+  {
+   "who": "SEBASTIAN",
+   "text": "I'll cover."
+  },
+  {
+   "who": "SEBASTIAN",
+   "text": "You're in the shower."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "She'll check."
+  },
+  {
+   "who": "SEBASTIAN",
+   "text": "Then you're in the other shower."
+  },
+  {
+   "who": "JULIAN",
+   "text": "He'll be asleep in four minutes."
+  },
+  {
+   "who": "SEBASTIAN",
+   "text": "I can cover asleep."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "Ask if she has a friend."
+  },
+  {
+   "who": "ELI",
+   "text": "No."
+  },
+  {
+   "cue": "eli-goes",
+   "note": "Eli goes."
+  },
+  {
+   "who": "CHARLIE",
+   "text": "Just ask!"
+  }
+ ]
+}

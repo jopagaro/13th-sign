@@ -1,0 +1,204 @@
+{
+ "meta": {
+  "title": "Eli's phone, Friday 10:44 PM to 11:05 PM",
+  "how_to_play": [
+   "Same shape as Sign13Data.texts in systems/dialogue-friday.js: each message is {from, text, delay}, `delay` being milliseconds after the one before (after the trigger, for the first).",
+   "`from` is an id in roster.json. `at` is the in-game clock when the thread should start; `trigger` says what starts it.",
+   "`vera-gates` replaces the placeholder thread of the same id.",
+   "Vera: lower case, no punctuation, as few words as will do. Charlie: capitals, except \"bro\". Julian: lower case, calm, untrue."
+  ]
+ },
+ "threads": [
+  {
+   "id": "vera-gates",
+   "at": "22:44",
+   "trigger": "The room step begins, after Charlie has asked whether she has texted.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "hey",
+     "delay": 1200
+    },
+    {
+     "from": "vera",
+     "text": "its vera",
+     "delay": 2600
+    },
+    {
+     "from": "vera",
+     "text": "front gates",
+     "delay": 5200
+    },
+    {
+     "from": "vera",
+     "text": "11",
+     "delay": 1500
+    },
+    {
+     "from": "vera",
+     "text": "bring the porsche",
+     "delay": 3200
+    }
+   ]
+  },
+  {
+   "id": "julian-with-someone",
+   "at": "22:50",
+   "trigger": "Eli steps into the corridor. Julian is in plain sight in the common room.",
+   "messages": [
+    {
+     "from": "julian",
+     "text": "cant talk",
+     "delay": 800
+    },
+    {
+     "from": "julian",
+     "text": "with someone",
+     "delay": 2400
+    },
+    {
+     "from": "julian",
+     "text": "shes from the city",
+     "delay": 3000
+    },
+    {
+     "from": "julian",
+     "text": "u dont know her",
+     "delay": 2600
+    },
+    {
+     "from": "charlie",
+     "text": "JULIAN IS RIGHT HERE",
+     "delay": 4200
+    },
+    {
+     "from": "charlie",
+     "text": "HE IS EATING CEREAL",
+     "delay": 1800
+    }
+   ]
+  },
+  {
+   "id": "charlie-which-one",
+   "at": "22:54",
+   "trigger": "Eli reaches the stairs and leaves the floor.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "DUDE",
+     "delay": 600
+    },
+    {
+     "from": "charlie",
+     "text": "CALDWELL JUST CAME IN",
+     "delay": 1800
+    },
+    {
+     "from": "charlie",
+     "text": "SHE ASKED WHERE YOU ARE",
+     "delay": 2200
+    },
+    {
+     "from": "charlie",
+     "text": "I SAID BATHROOM",
+     "delay": 2000
+    },
+    {
+     "from": "charlie",
+     "text": "SHE SAID WHICH ONE",
+     "delay": 2800
+    },
+    {
+     "from": "charlie",
+     "text": "WHY WOULD SHE ASK WHICH ONE",
+     "delay": 1800
+    },
+    {
+     "from": "charlie",
+     "text": "bro",
+     "delay": 3600
+    },
+    {
+     "from": "charlie",
+     "text": "I SAID THE GOOD ONE",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "id": "vera-waiting",
+   "at": "22:58",
+   "trigger": "Eli is still inside North Hall at 10:58.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "?",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "vera-caught",
+   "at": null,
+   "trigger": "Thirty seconds after Mrs. Caldwell catches Eli for the first time.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "you coming",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "charlie-friend",
+   "at": "22:59",
+   "trigger": "Eli is outside, crossing to the parking lot.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "ASK IF SHE HAS A FRIEND",
+     "delay": 500
+    },
+    {
+     "from": "charlie",
+     "text": "NOT IN A WEIRD WAY",
+     "delay": 2600
+    },
+    {
+     "from": "charlie",
+     "text": "SEB IS ASLEEP",
+     "delay": 5000
+    }
+   ]
+  },
+  {
+   "id": "vera-last",
+   "at": "23:02",
+   "trigger": "Eli is not at the gates by 11:02.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "2 min",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "theo-key",
+   "at": "23:03",
+   "trigger": "Optional. Any time after Eli has left the building.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "found the key",
+     "delay": 0
+    },
+    {
+     "from": "theo",
+     "text": "it was in the bike",
+     "delay": 3000
+    }
+   ]
+  }
+ ]
+}

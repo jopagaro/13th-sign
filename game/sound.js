@@ -54,7 +54,7 @@ function soundTick(){
  if(!audio||!loops||paused)return;
  const n=audio.currentTime;
  const set=(param,v,q=.038)=>param.setTargetAtTime(v,n,q);
- set(musicGain.gain,.81-.43*sm(.04,1.78,r.end));
+ set(musicGain.gain,(.81-.43*sm(.04,1.78,r.end))*(r.park?1-sm(PARK.fade,PARK.go,r.end):1));
  set(liveGain.gain,sm(20.928,21.04,clock)*(1-sm(.3,2.1,r.end)),.021);
  if(clock<20.86)return;
  let shake=1+.005*sin(89*clock)+.003*sin(46*clock);

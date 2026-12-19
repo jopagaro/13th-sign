@@ -3,10 +3,10 @@ let r=fresh(),cam=0,action={},clock=0,phase='menu',best=0;
 const chaseDist=6.58;
 function raceStep(r,h,a){
  let {s,x,b,bx,v,bv}=r;
- if(r.end>0){r.end+=h;a={};r.v*=exp(-h*.52);r.bv*=exp(-h*.41)}else r.time+=h;
+ if(r.end>0){r.end+=h;a=r.park?parkAct(r):{};r.v*=exp(-h*.52);r.bv*=exp(-h*.41)}else r.time+=h;
  let curve=(heading(s+8)-heading(s-3))/11;
  let k=clamp((a.right||0)-(a.left||0),-1,1);
- const throttle=+!!a.gas,brake=+!!a.brake,hand=!!a.slide&&v>9;
+ const throttle=clamp(+a.gas||0),brake=clamp(+a.brake||0),hand=!!a.slide&&v>9;
  r.turn=ease(r.turn,k,hand?11:8,h);r.brake=ease(r.brake,brake||+hand,17,h);
  const boost=!!a.boost&&r.boost>0&&v>8&&throttle&& !brake;
  r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:hand?.068:0)*h);
@@ -46,6 +46,12 @@ function raceStep(r,h,a){
  if(!r.end&&max(r.s,r.b)>=finish){
  r.finalV=max(1,r.v,r.bv);r.finishTime=r.time;r.delta=abs(r.s-r.b)/max(1,r.v,r.bv);r.won=r.s>r.b;r.end=.001
  }
+}
+// Scene hand-off only (r.park is set by main.js when the page was opened with #next=...): after the flag the car
+// is steered to the right-hand kerb and braked to a stop. Without r.park the finish is the original coast.
+function parkAct(r){
+ let d=clamp((4.05-r.x)*.5-.17*r.vel,-1,1)*clamp(r.v/7)*sm(0,.7,r.end);
+ return {left:max(0,-d),right:max(0,d),brake:r.end>1.5&&r.v<8?.3:0}
 }
 function take(t,S=r,cameraMode=cam){
  let racing=t>=21,tt=t;
