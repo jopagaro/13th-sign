@@ -1,9 +1,62 @@
+"""Packs a race, time trial or cruise into one HTML that opens from disk.
+
+Run it from the folder of the road:   python3 ../../racekit/pack.py      (from wt-game/routes/<name>/)
+or here for Ridge Gate and the tests: python3 pack.py [pack | trial | cruise]
+
+world.js and landmarks.js come from the current folder, everything else from the kit. Shared meshes, textures and music come from
+game/media. Pictures in the road's own media/ are added as textures under their file name (or replace a shared one).
+--out NAME    file name                         --skip a,b     shared textures this road never samples
+--test '{..}' lay these fields over ROUTE       --cars         pack the three street cars even if ROUTE does not mention them
+"""
 from pathlib import Path
-import json,base64
-root=Path('media')
-def dat(f):return base64.b64encode((root/f).read_bytes()).decode()
-imgs={k.split('.')[0]:'data:image/'+('jpeg' if k.endswith('jpg') else 'png')+';base64,'+dat(k) for k in 'actors.png hero.png hall.png sms.png sleep.png road.jpg bark.jpg leather.jpg forest.jpg bay.jpg academy.jpg dial.png'.split()}
-data={'parts':json.loads((root/'parts.json').read_text()),'bin':dat('3d.dat'),'images':imgs,'audio':[dat('intro.mp3'),dat('music.mp3')]}
-js='\n'.join(Path(f+'.js').read_text() for f in ['engine','landmarks','world','race','sound','ui','main'])
-s=Path('game.html').read_text().replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))
-Path('The-13th-Sign-Ridge-Gate.html').write_text(s)
+import json,base64,re,sys
+import os
+kit=Path(__file__).resolve().parent;here=Path.cwd()
+root=Path(os.environ.get('RACEKIT_ROOT',kit.parent));game=root/'game'/'media';own=here/'media'
+TESTS={
+ 'pack':{'opponents':[{'name':'Aria','kind':'car','mesh':'aria','pace':1.0,'lane':.8},{'name':'Gemma','kind':'bike','color':'teal','pace':1.0,'lane':-1.6},{'name':'Marco','kind':'car','color':'silver','pace':.985,'lane':-1.2},{'name':'Vera','kind':'bike','color':'white','pace':.99,'lane':1.7},{'name':'Dex','kind':'car','color':'yellow','pace':.97,'lane':.2}]},
+ 'bike':{'player':'bike','intro':False,'opponents':[{'name':'Gemma','kind':'bike','color':'teal','lane':-1.6},{'name':'Aria','kind':'car','mesh':'aria','pace':.99,'lane':1}]},
+ 'trial':{'mode':'timetrial','limit':52,'bonus':4,'traffic':1.4,'intro':False},
+ 'cruise':{'mode':'cruise','traffic':1,'intro':False,'dest':'Bay Crossing','opponents':[{'name':'Aria','kind':'car','mesh':'aria','pace':.6}]}}
+args=sys.argv[1:];opt={};names=[]
+while args:
+ a=args.pop(0)
+ if a=='--cars':opt['cars']=1
+ elif a.startswith('--'):opt[a[2:]]=args.pop(0)
+ else:names.append(a)
+test=TESTS[names[0]] if names else json.loads(opt['test']) if 'test' in opt else None
+# a road in several files lists them in files.txt, in loading order, in place of "landmarks world"
+mine=(here/'files.txt').read_text().split() if (here/'files.txt').exists() else ['landmarks','world']
+world='\n'.join((here/(f+'.js')).read_text() for f in mine)
+head=re.search(r'const ROUTE=\{.*?\n?\};',world,re.S);head=head.group(0) if head else ''
+said=head+json.dumps(test or {})
+field=lambda k,d:(re.search(r"\b"+k+r"\s*:\s*(['\"])(.*?)\1",head) or [0,0,d])[2]
+def b64(p):return base64.b64encode(p.read_bytes()).decode()
+def find(f):return own/f if (own/f).exists() else game/f
+def pic(p):return 'data:image/'+('jpeg' if p.suffix=='.jpg' else 'png')+';base64,'+b64(p)
+skip=opt.get('skip','').split(',')
+imgs={f.split('.')[0]:pic(find(f)) for f in 'actors.png hero.png hall.png sms.png sleep.png road.jpg bark.jpg leather.jpg forest.jpg bay.jpg academy.jpg dial.png'.split() if f.split('.')[0] not in skip}
+if here!=kit and own.is_dir():
+ for p in sorted(own.glob('*')):
+  if p.suffix in('.jpg','.png'):imgs[p.stem]=pic(p)
+data={'parts':json.loads(find('parts.json').read_text()),'bin':b64(find('3d.dat')),'images':imgs,'audio':[b64(find('intro.mp3')),b64(find('music.mp3'))]}
+if (here!=kit and (own/'cars.json').exists()) or 'cars' in opt or re.search(r"['\"](sedan|suv|towncar)['\"]",world+said):
+ m=own if (own/'cars.json').exists() else kit/'media'
+ data['cars']={'index':json.loads((m/'cars.json').read_text()),'bin':b64(m/'cars.bin')}
+# articulated cars from wt-game/cars: any mesh or traffic kind in ROUTE that has name.json + name.dat there
+words=set(re.findall(r"\bmesh\W+([\w-]+)",said))
+tr=(test or {}).get('traffic')
+if tr and not(isinstance(tr,dict) and 'kinds' in tr) or not tr and re.search(r'\btraffic\b',said) and not re.search(r'\bkinds\b',said):words|={'saloon','offroad','taxi'}
+for k in re.findall(r"\bkinds\W*\[(.*?)\]",said,re.S):words|=set(re.findall(r"[\w-]+",k))
+for w in sorted(words):
+ for m in(own,root/'cars'/'media'):
+  if (m/(w+'.json')).exists() and (m/(w+'.dat')).exists():data.setdefault('models',{})[w]={**json.loads((m/(w+'.json')).read_text()),'bin':b64(m/(w+'.dat'))};break
+js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['bike','race','sound','ui','main']])
+if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
+title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
+s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))
+out=opt.get('out') or (('test-'+names[0]+'.html') if names else 'The-13th-Sign-'+title.replace(' ','-')+'.html')
+(here/out).write_text(s)
+for f in('engine','race','main','ui','sound'):
+ if here!=kit and (here/(f+'.js')).exists() and (here/(f+'.js')).read_bytes()!=(kit/(f+'.js')).read_bytes():print('note:',f+'.js in this folder is not used; the kit version is packed')
+print(out,len(s)//1024,'kB','+ cars' if 'cars' in data else '',*data.get('models',{}))

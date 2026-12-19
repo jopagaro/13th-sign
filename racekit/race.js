@@ -1,9 +1,78 @@
-function fresh(){return {s:0,x:-1.37,v:0,yaw:0,roll:0,vel:0,turn:0,b:-.14,bx:1.25,bv:0,by:0,lean:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0}}
+// ---------- route (racekit) ----------
+// A road may begin world.js with `const ROUTE={...}` (fields in README.md). With no ROUTE this is Ridge Gate exactly as approved:
+// one car, Vera's bike, the opening, the same stopwatch. ROUTE_TEST (written by pack.py) lays test settings over either.
+const PAINTS={silver:[.43,.42,.4],black:[.03,.03,.04],white:[.78,.78,.75],navy:[.03,.07,.25],blue:[.04,.2,.62],yellow:[.86,.6,.04],orange:[.9,.3,.03],green:[.03,.2,.11],teal:[.02,.3,.32],red:[.6,.03,.04],burgundy:[.46,.078,.16],grey:[.2,.21,.23],gold:[.55,.42,.2],violet:[.25,.08,.42]};
+const paintOf=c=>!c?null:Array.isArray(c)?c:c[0]==='#'?[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255)**2.2):PAINTS[c]||PAINTS.silver;
+const RT=(()=>{
+ const own=typeof ROUTE==='object'?ROUTE:null,test=typeof ROUTE_TEST==='object'?ROUTE_TEST:{};
+ const R=Object.assign(own?{id:'route',region:'PORT AURELIA    /    OCTOBER 2006',when:'',intro:false,sections:[],tunnels:[],checkpoints:[.2,.4,.6,.8].map(f=>round(finish*f))}
+  :{id:'ridge-gate',title:'RIDGE GATE',place:'The Academy',region:'NORTHERN CALIFORNIA    /    NOVEMBER 2006',when:'M I D N I G H T',intro:true,store:'xiii.ridge.gate',
+  sections:[[54,'Ridge Gate'],[426,'Bear Creek Rd'],[794,'Russian Ridge'],[1392,'Hollow Rock Tunnel'],[1584,'Bay Approach'],[1836,'Bay Crossing']],tunnels:[[1392,1584]],checkpoints:[426,794,1350,1752],
+  opponents:[{name:'Vera',kind:'bike'}]},own,test);
+ R.mode=R.mode||'race';R.title=R.title||R.id.toUpperCase();R.place=R.place||R.title;R.store=R.store||'xiii.'+R.id;R.dest=R.dest||R.place;
+ // the player drives the 911, or rides (bike.js); color is then the bike's
+ R.player=R.player==='bike'?'bike':'car';R.paint=paintOf(R.color)||[.33,.35,.38];
+ const defs=R.mode==='race'?R.opponents||[{name:'Rival',kind:'car'}]:R.mode==='cruise'&&(own||test.opponents)?(R.opponents||[]).slice(0,1):[],tints=['silver','navy','yellow','white','teal','black','orange'];
+ R.opponents=defs.slice(0,7).map((d,i)=>{
+  const car=d.kind==='car';
+  return {name:d.name||'Rival '+(i+1),k:car?'car':'bike',mesh:d.mesh||(car?'e911':'996'),guide:R.mode==='cruise',pace:d.pace||1,lane:d.lane??(R.mode==='cruise'?2:0),amp:d.amp??(R.mode==='cruise'?.15:d.lane===undefined?1:.4),ph:d.ph??i*1.7,
+   paint:paintOf(d.color||d.colour||(d.mesh||!i&&!car?0:tints[i%7])),slot:!i&&!car&&!d.mesh&&!d.color&&!d.colour&&R.player!=='bike',g:d.grid||(R.mode==='cruise'?[13,1.9]:i?[7.5*Math.ceil(i/2),i%2?-1.37:1.25]:[-.14,1.25]),
+   lim:car?3.72:3.98,near:car?10:8,clear:car?2:1.55,side:car?2.15:1.7}});
+ // the Academy opening introduces Vera on her bike; without her it is replaced by the crane shot
+ if(!(R.opponents[0]&&R.opponents[0].slot))R.intro=false;
+ const tf=R.traffic;
+ R.traffic=tf?Object.assign({density:1,lanes:[[-2.38,-1],[2.38,1]],speed:[18,24],from:150,to:finish+90,kinds:['saloon','offroad','saloon','taxi','offroad']},typeof tf==='object'?tf:{density:+tf}):null;
+ R.startX=R.startX??(R.mode==='cruise'||R.traffic&&R.mode!=='race'?2.3:-1.37);
+ if(R.mode==='timetrial'){R.limit=R.limit||round(finish/38);R.bonus=R.bonus||0}
+ if(R.mode==='cruise')R.park=Object.assign({from:finish-46,to:finish,x:[-4.4,4.4]},R.park);
+ // drivable half width where a road is wider or narrower than Ridge Gate: a number or a function of s, for the car's centre
+ const H=R.half;R.halfAt=H?typeof H==='function'?H:()=>H:null;
+ // first clock value of a run: 0 with the Academy opening, otherwise a short crane shot down the grid before the lights
+ // air(s)=[how far you can see, fog red, green, blue] (a leading extra value is ignored): fog on the vehicles and how far off they are drawn
+ R.airAt=s=>R.air?R.air(s).slice(-4):null;
+ R.t0=R.mode==='cruise'?21:19.56;R.fly=R.intro?0:R.t0-(R.flyby===0?0:R.flyby||4.2);
+ return R})();
+const tunnelAt=(s,f)=>{let v=0;for(const [a,b] of RT.tunnels)v=max(v,f(a,b));return v};
+// half length and half width of what can touch what; the car against a bike keeps the original numbers
+const KD={car:[2.15,.86],bike:[1,.37],traffic:[2.45,.98]};
+const ME=RT.player;
+const reach=(a,b)=>a!==b&&(a==='bike'||b==='bike')&&a!=='traffic'&&b!=='traffic'?[2.66,1.17,1.22]:[KD[a][0]+KD[b][0],KD[a][1]+KD[b][1],KD[a][1]+KD[b][1]+.07];
+// r.b, r.bx, r.bv, r.by, r.lean still read and write the first opponent, so the pilot, the capture script and old road code keep working
+const rivalView={};
+for(const [k,f,z] of [['b','s',-1e4],['bx','x',0],['bv','v',0],['by','y',0],['lean','lean',0]])Object.defineProperty(rivalView,k,{get(){return this.o[0]?this.o[0][f]:z},set(v){if(this.o[0])this.o[0][f]=v}});
+function trafficCars(){
+ const T=RT.traffic,out=[],tones=['silver','black','white','grey','navy','burgundy','green','gold'];if(!T)return out;
+ let q=7;const rn=()=>((q=Math.imul(1103515245,q)+12345|0)>>>0)/4294967296;
+ for(const [x,dir] of T.lanes)for(let s=T.from+rn()*80;s<min(T.to,finish+90);s+=(110+rn()*170)/T.density){
+  const u=mix(T.speed[0],T.speed[1],rn());
+  out.push({k:'traffic',mesh:T.kinds[floor(rn()*T.kinds.length)],paint:PAINTS[tones[floor(rn()*8)]],lane:x,x,s,dir,u,v:dir*u,y:0,ph:rn()*9,br:0,hit:0})}
+ return out}
+function fresh(){
+ const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
+ r.o=RT.opponents.map(d=>({d,k:d.k,s:d.g[0],x:d.g[1],v:0,y:0,lean:0,br:0}));r.tr=trafficCars();r.ents=[...r.o,...r.tr];if(ME==='bike')r.p=BIKE.fresh(0,r.x);return r}
 let r=fresh(),cam=0,action={},clock=0,phase='menu',best=0;
 const chaseDist=6.58;
+// Something in the way within about two seconds: go round on the freer side, or sit behind it when there is no room.
+function thread(o,aim,r,near,lim){
+ let cap=99;const [hl,hw]=KD[o.k];
+ const taken=(t,skip)=>abs(t)>lim||abs(t-r.x)<hw+1.06&&abs(r.s-o.s)<9||near.some(e=>e!==o&&e!==skip&&abs(t-e.x)<hw+KD[e.k][1]+.2&&e.s-o.s>-hl-KD[e.k][0]-3&&e.s-o.s<hl+KD[e.k][0]+3+max(0,o.v-e.v)*1.5);
+ for(const e of near){if(e===o)continue;
+  const ds=e.s-o.s,w=hw+KD[e.k][1]+.35,len=hl+KD[e.k][0],rv=o.v-e.v;
+  if(ds<-len||ds>len+2+max(0,rv)*1.9||abs(aim-e.x)>=w&&abs(o.x-e.x)>=w&&(aim-e.x)*(o.x-e.x)>0)continue;
+  let side=o.x<e.x?-1:1,t=e.x+side*w;
+  if(taken(t,e)){t=e.x-side*w;if(taken(t,e)||abs(ds)<len){t=abs(o.x-e.x)<w?o.x+side*.4:o.x;if(ds>0&&rv>-1)cap=min(cap,max(0,e.v)-1)}}
+  aim=t}
+ return [aim,cap]}
+// cruise: the car ahead keeps about 34 m in front, slows when the player drops back, waits when they are far behind and pulls up beyond the bay
+function guidePace(o,r,d){
+ const gap=o.s-r.s,stop=RT.park.to+(d.stop??9)-o.s;
+ return min(51*d.pace,gap>150?0:max(gap>95?5:3.5,r.v*1.02+(34-gap)*.5),stop<=.3?0:sqrt(2*4.2*stop))*(r.s<1&&r.v<.3&&gap>12?.0:1)
+}
 function raceStep(r,h,a){
- let {s,x,b,bx,v,bv}=r;
- if(r.end>0){r.end+=h;a=r.park?parkAct(r):{};r.v*=exp(-h*.52);r.bv*=exp(-h*.41)}else r.time+=h;
+ let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
+ if(r.end>0){holdEnd(r,h);a=r.park&&RT.mode!=='cruise'?parkAct(r):{};if(RT.stop&&!r.fail)rollTo(r,h,RT.stop);else r.v*=exp(-h*.52)}else r.time+=h;
+ if(r.p)BIKE.drive(r,h,a,ended);
+ else{
  let curve=(heading(s+8)-heading(s-3))/11;
  let k=clamp((a.right||0)-(a.left||0),-1,1);
  const throttle=clamp(+a.gas||0),brake=clamp(+a.brake||0),hand=!!a.slide&&v>9;
@@ -15,7 +84,9 @@ function raceStep(r,h,a){
  let lim=[0,15.4,26,37,48,61.4],g=r.gear;
  if(!r.shift&&(v>lim[g]&&g<5||g>1&&v<lim[g-1]*.86)){r.gear+=v>lim[g]?1:-1;r.shift=.18}
  r.rpm=ease(r.rpm,min(7400,980+v/lim[r.gear]*5560+throttle*410+820*r.skid),15,h);
- let force=throttle*(r.shift>0?2.2:10.4-4.1*v/60)-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*4.21-14*max(0,abs(x)-4.18);
+ let force=throttle*(r.shift>0?2.2:10.4-4.1*v/60)-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*4.21-14*max(0,abs(x)-W.soft);
+ // cruise: never past the far edge of the parking zone, the car brakes itself when it is about to
+ if(RT.park&&!ended){const need=v*v/(2*max(.6,RT.park.to-1-s));if(need>11||s>RT.park.to-2)force-=min(34,need*1.12+(s>RT.park.to-2?14:0))*clamp(v/1.5)}
  r.v=clamp(r.v+h*force,0,boost?68:max(59.2,v-h*6));
  let yawTarget=r.turn*(.245+hand*.29)-curve*v*.19;
  r.yaw=ease(r.yaw,yawTarget,hand?6:10,h);
@@ -23,42 +94,144 @@ function raceStep(r,h,a){
  r.vel=ease(r.vel,targetV,hand?3.4:8.7,h);
  r.roll=ease(r.roll,r.turn*.032+curve*v*.065,5,h);
  r.x+=r.vel*h;
- if(abs(r.x)>4.61){
- r.x=4.6*sign(r.x);
+ if(abs(r.x)>W.rail){
+ r.x=W.in*sign(r.x);
  if(r.damage<=0){r.v*=.78;r.damage=1}
  r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-.12*sign(r.x)
  }
  r.s+=h*r.v*(1-r.skid*.075)*cos(r.yaw*.64);
- const bc=(heading(b+16)-heading(b-2))/18;
- let aim=1.1*sin(.017*b+1)+.7*cos(.029*b)+clamp(bc*116,-1.55,1.55);
- if(abs(b-s)<8&&abs(aim-x)<1.55)aim=x+(bx<x?-1.7:1.7);
- r.bx=ease(bx,clamp(aim,-3.98,3.98),2.63,h);
- r.by=ease(r.by,atan2((r.bx-bx)/h,max(5,bv)),7,h);
- r.lean=ease(r.lean,clamp(bc*bv*bv*.036+r.by*.46,-.71,.71),6,h);
- let pace=51.0-abs(bc)*404+min(5,max(-8,(s-b)*.195))+sin(b*.017)*1.24;
- if(!r.end)r.bv=clamp(bv+h*clamp((pace-bv)*1.95,-13,9.85-bv*.082),0,56);
- r.b+=r.bv*h;
- if(abs(r.s-r.b)<2.66&&abs(r.x-r.bx)<1.17){
- let side=r.x<r.bx?-1:1;
- r.bx=clamp(r.x-side*1.22,-4.64,4.64);r.vel=side*3.35;
- if(!r.damage){r.v*=.88;r.damage=.55}
  }
- if(!r.end&&max(r.s,r.b)>=finish){
- r.finalV=max(1,r.v,r.bv);r.finishTime=r.time;r.delta=abs(r.s-r.b)/max(1,r.v,r.bv);r.won=r.s>r.b;r.end=.001
+ // everything close enough to matter to anyone this step
+ const near=T.length?r.ents.filter(e=>e.k!=='traffic'||abs(e.s-s)<830):O;
+ for(const o of O){
+ const d=o.d,b=o.s,bx=o.x,bv=o.v;
+ if(ended){if(RT.stop&&!r.fail){if(o.mark===undefined)o.mark=RT.stop+(o.s>s?9:-9)*(1+O.indexOf(o));rollTo(o,h,o.mark)}else o.v*=exp(-h*.41)}
+ const bc=(heading(b+16)-heading(b-2))/18;
+ const lim=half?max(.9,RT.halfAt(b)-(o.k==='car'?.89:.63)):d.lim;
+ let aim=d.lane+d.amp*(1.1*sin(.017*b+1+d.ph)+.7*cos(.029*b+d.ph))+clamp(bc*116,-1.55,1.55)*(d.guide?.25:1),cap=99;if(ended&&RT.stop)aim=lim-.1;
+ if(abs(b-s)<d.near&&abs(aim-x)<d.clear)aim=x+(bx<x?-d.side:d.side);
+ if(near.length>1)[aim,cap]=thread(o,aim,r,near,lim);
+ o.x=ease(bx,clamp(aim,-lim,lim),2.63,h);
+ o.y=ease(o.y,atan2((o.x-bx)/h,max(5,bv)),7,h);
+ o.lean=ease(o.lean,clamp(bc*bv*bv*.036+o.y*.46,-.71,.71),6,h);
+ let pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
+ if(d.guide)pace=min(cap,guidePace(o,r,d));
+ if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,56*max(1,d.pace));
+ o.br=ease(o.br,+(pace<bv-1.5),9,h);
+ o.s+=o.v*h;
+ }
+ // ambient traffic keeps its lane and its distance from whatever is ahead of it
+ const me={s:r.s,x:r.x,v:r.v,k:ME};
+ for(const e of T){
+ if(e.s>s+800)continue; // far ahead it waits, so a long road keeps its traffic where it was laid out
+ let tv=e.u,dir=e.dir,gap=1e9;
+ {
+  for(const f of near)if(f!==e){const ds=(f.s-e.s)*dir;if(ds>0&&ds<gap&&ds<9+abs(e.v)*1.3&&abs(f.x-e.x)<1.75){gap=ds;tv=min(tv,max(0,f.v*dir-(ds<11?3:0)))}}
+  const ds=(me.s-e.s)*dir;if(ds>0&&ds<gap&&ds<9+abs(e.v)*1.3&&abs(me.x-e.x)<1.75)tv=min(tv,max(0,me.v*dir-(ds<11?3:0)));
+ }
+ if(e.hit>0){tv=0;if(abs(e.s-r.s)>28)e.hit=max(0,e.hit-h)}
+ // a car left well behind comes round again ahead, out of sight; on a slow drive one that has run away drops back behind
+ if(e.s<s-330&&(e.dir<0||RT.mode!=='race')||e.s>s+780&&e.dir>0&&RT.mode==='cruise'){
+  const z=e.s<s?s+560+(e.ph*97)%260:s-200-(e.ph*53)%90;
+  if(z>RT.traffic.from-400&&z<RT.traffic.to&&!T.some(f=>f!==e&&abs(f.lane-e.lane)<1&&abs(f.s-z)<32)){e.s=z;e.x=e.lane;e.v=dir*e.u;e.y=0;e.hit=0}
+ }
+ const slow=tv<abs(e.v)-.4;
+ e.v=dir*ease(abs(e.v),tv,slow?(e.hit>0?4:1.9):.55,h);e.br=ease(e.br,+slow,9,h);
+ const W=RT.halfAt?RT.halfAt(e.s)-1:9,lx=clamp(e.lane,-W,W)+.16*sin(e.s*.021+e.ph)+(e.hit>0?sign(e.lane)*.9:0),px=e.x;
+ e.x=ease(e.x,lx,1.4,h);e.y=ease(e.y,dir*atan2((e.x-px)/h,max(6,abs(e.v))),6,h);
+ e.s+=e.v*h;
+ }
+ // the player against each opponent
+ for(const o of O){
+ const [L,Wd,P]=reach(ME,o.k),ds=r.s-o.s;
+ if(abs(ds)<L&&abs(r.x-o.x)<Wd){
+ let side=r.x<o.x?-1:1;
+ if(o.k==='car'&&abs(ds)>L-1.4&&abs(r.x-o.x)<Wd-.55){
+  // nose to tail: whoever is behind is held there and loses the difference
+  if(ds<0){r.s=o.s-L;if(r.v>o.v){r.v=o.v*.95;o.v=min(58,o.v+1.1);if(!r.damage)r.damage=.55}}
+  else{o.s=r.s-L;o.v=min(o.v,r.v*.97)}
+ }else{
+ o.x=o.k==='car'?ease(o.x,clamp(r.x-side*P,-W.push,W.push),26,h):clamp(r.x-side*P,-W.push,W.push);r.vel=side*3.35;
+ if(!r.damage){r.v*=.88;r.damage=.55}
+ }}
+ }
+ // opponents against each other and against traffic: ease apart, the one behind gives way
+ if(near.length>1)for(let i=0;i<O.length;i++)for(const e of near){
+ const o=O[i];if(e===o||e.k!=='traffic'&&O.indexOf(e)<i)continue;
+ const [L,Wd]=reach(o.k,e.k),ds=e.s-o.s,dx=e.x-o.x;
+ if(abs(ds)<L&&abs(dx)<Wd){
+  const p=(Wd-abs(dx))*(dx<0?-1:1)*min(1,h*16);
+  if(e.k==='traffic')o.x=clamp(o.x-p,-W.push,W.push);else{o.x=clamp(o.x-p*.5,-W.push,W.push);e.x=clamp(e.x+p*.5,-W.push,W.push)}
+  const back=ds>0?o:e,front=ds>0?e:o;
+  if(abs(dx)<Wd-.4&&back.k!=='traffic'&&back.v>front.v)back.v=max(0,front.v-.5)
+ }}
+ // the player against traffic: a square hit costs most of the speed and the cars stay solid, a scrape costs a little
+ for(const e of T){
+ const [L,Wd]=reach(ME,'traffic'),ds=r.s-e.s,dx=r.x-e.x;
+ if(abs(ds)>=L||abs(dx)>=Wd)continue;
+ let side=dx<0?-1:1;
+ if(abs(dx)<Wd-.5&&ds<-L+1.6){
+  if(e.hit<=0){r.v=e.v<0?min(r.v*.3,9):min(r.v,max(0,e.v)+3);r.damage=1;e.v=e.v<0?0:e.v+min(7,(v-e.v)*.4);r.hits=(r.hits||0)+1}
+  // held behind it and worked round on the side with more road
+  e.hit=2.5;r.s=e.s-L;r.v=min(r.v,max(0,e.v)+5);if(abs(e.x)>1)side=-sign(e.x);r.vel=side*2.4
+ }else if(abs(dx)<Wd-.5&&e.dir>0&&ds>0){e.s=r.s-L;e.v=min(e.v,r.v*.95)}
+ else{
+  r.vel=side*3.9;const t=clamp(e.x+side*Wd,-W.in,W.in);r.x=ease(r.x,t,20,h);if(abs(e.x+side*Wd)>W.in)e.x-=side*2.2*h;
+  if(!r.damage){r.v*=.86;r.damage=.7;r.hits=(r.hits||0)+1}
+ }
+ }
+ if(r.end)return;
+ let lead=r.o[0],n=1;
+ for(const o of O){if(o.s>lead.s)lead=o;n+=o.s>r.s}
+ r.place=RT.mode==='cruise'?1:n;
+ if(RT.mode==='timetrial'){
+ // checkpoints put seconds back on the clock
+ while(r.cp<RT.checkpoints.length&&r.s>=RT.checkpoints[r.cp]){r.extra+=Array.isArray(RT.bonus)?RT.bonus[r.cp]||0:RT.bonus;r.cp++}
+ r.left=max(0,RT.limit+r.extra-r.time);
+ if(r.s>=finish||r.left<=0){r.won=r.s>=finish;r.fail=+!r.won;r.finalV=max(1,r.v);r.finishTime=r.time;r.delta=0;r.end=.001}
+ }else if(RT.mode==='cruise'){
+ const P=RT.park;r.inZone=r.s>=P.from&&r.s<=P.to+7&&(r.x>=P.x[0]&&r.x<=P.x[1]||r.s>P.to-1.5);
+ if(r.inZone&&r.v<.6&&r.time>1){r.won=true;r.finalV=1;r.finishTime=r.time;r.delta=0;r.end=.001}
+ }else if(max(r.s,lead?lead.s:-1e9)>=finish){
+ // the first racer over the line ends the event; everyone else takes the place they hold at that moment
+ const o=lead||{s:-1e9,v:0};r.rival=max(0,O.indexOf(o));
+ r.finalV=max(1,r.v,o.v);r.finishTime=r.time;r.delta=lead?abs(r.s-o.s)/max(1,r.v,o.v):0;r.won=r.s>o.s;r.end=.001
+ if(r.won&&O.length>1){let c=null;for(const q of O)if(!c||q.s>c.s)c=q;r.rival=O.indexOf(c)}
  }
 }
 // Scene hand-off only (r.park is set by main.js when the page was opened with #next=...): after the flag the car
 // is steered to the right-hand kerb and braked to a stop. Without r.park the finish is the original coast.
 function parkAct(r){
- let d=clamp((4.05-r.x)*.5-.17*r.vel,-1,1)*clamp(r.v/7)*sm(0,.7,r.end);
- return {left:max(0,-d),right:max(0,d),brake:r.end>1.5&&r.v<8?.3:0}
+ let d=clamp(((RT.halfAt?RT.halfAt(r.s)-.56:4.05)-r.x)*.5-.17*r.vel,-1,1)*clamp(r.v/7)*sm(0,.7,r.end);
+ return {left:max(0,-d),right:max(0,d),brake:!RT.stop&&r.end>1.5&&r.v<8?.3:0}
 }
+// ROUTE.stop: past the flag everyone drives on to that mark and stands still there, and the hand-off waits for it. r.still counts seconds at rest.
+function rollTo(q,h,mark){
+ const left=mark-q.s,need=q.v*q.v/(2*max(.4,left));
+ if(left<.4||q.v<.4&&left<3)q.v=0;else q.v=max(q.v-h*(need>3.5?need*1.04:1.2),min(q.v+4*h,12,sqrt(6*left)));
+ q.still=q.v?0:(q.still||0)+h
+}
+function holdEnd(r,h){if(RT.stop&&!r.fail&&r.end>=2.8&&r.end<2.9&&!(r.still>.6)&&(r.held=(r.held||0)+h)<30)return;r.end+=h}
+// where an opponent stands before the lights: on its grid slot, except that the original rival still rolls up during the opening
+const gridS=(o,i,t)=>!i&&o.d.slot&&RT.intro?o.d.g[0]-21*(1-clamp((t-12)/3.96))**2:o.d.g[0];
 function take(t,S=r,cameraMode=cam){
  let racing=t>=21,tt=t;
- let s=racing?S.s:0,x=racing?S.x:-1.37,b=racing?S.b:-.14-21*(1-clamp((t-12)/3.96))**2,bx=racing?S.bx:1.25;
+ const o0=S.o[0],slot=!!(o0&&o0.d.slot);
+ let s=racing?S.s:0,x=racing?S.x:RT.startX,b=racing?S.b:o0?gridS(o0,0,t):-1e4,bx=racing?S.bx:o0?o0.d.g[1]:0;
  let h=racing?S.yaw:0,bh=racing?S.by:0,lean=racing?S.lean:0;
+ // the player's bike and its rider, posed for this frame
+ const fig=S.p&&BIKE.figure(t,S);
  let phone=false,brake=racing?S.brake:1-sm(18.8,20.7,t);
- if(t<0){
+ if(fig&&t<0){
+ // title screen with the bike: a slow drift round it
+ const A=.5+.16*sin(t*.31);camera(add(at(0,x),[4.1*sin(A)+.9,4.1*cos(A),.86+.08*sin(t*.2)]),add(at(0,x),[1.12,.1,.66]),37)
+ }else if(!RT.intro&&t<0){
+ // title screen on any other road: the same low front view, set off from wherever the car stands
+ camera(at(4.84,x+4.42+.15*sin(t*.4),1.23),at(.14,x+1.21,1.17),38)
+ }else if(!RT.intro&&t<RT.t0){
+ // no opening on this road: a crane shot from ahead of the grid down to the chase position
+ let q=sm(RT.fly,RT.t0,t),g=max(0,...RT.opponents.map(d=>d.g[0]));camera(at(g+30-22*q,3.9-7.9*q+x*.4*q,4.7-(g>4?2.7:3.4)*q),at(g*.55+8-6*q,x*.6*(1-q*.5),.75),40+6*q)
+ }else if(t<0){
  camera([3.05+.15*sin(t*.4),4.84,1.23],[-.16,.14,1.17],38)
  }else if(t<5.04){
  let q=t/5;
@@ -79,7 +252,8 @@ function take(t,S=r,cameraMode=cam){
  camera([-1.339,.414,1.107],[-1.707,-.162,1.111],29.6,-.014,.011)
  }else if(t<19.56){
  camera([.72,.831,1.40],[1.226,.12,1.39-(t-18.44)*.092],30.6,0,.016)
- }else{
+ }else if(fig)BIKE.view(t,S,cameraMode,fig,surface(s,x,h));
+ else{
  let v=racing?S.v:0;let extra=racing?0:1-sm(19.56,21,t);
  let behind=chaseDist+.018*v+S.fire*.55;
  let roll=(S.roll||0)+S.damage*.022*sin(t*83);
@@ -90,14 +264,21 @@ function take(t,S=r,cameraMode=cam){
  let look=at(s+7,x*.83+h*1.12,.72+.18*extra);
  if(cameraMode===1){pos=at(s-4.7,x-.77*h,1.43+shift);look=at(s+8,x*.93+h*1.25,.79);f+=6}
  if(cameraMode===2){
- let low=sm(1310,1359,s)*(1-sm(1596,1651,s));pos=at(s-9,x*.55,14.3-10.2*low);look=at(s+4,x*.46,.16);f=57
+ let low=tunnelAt(s,(a,b)=>sm(a-82,a-33,s)*(1-sm(b+12,b+67,s)));pos=at(s-9,x*.55,14.3-10.2*low);look=at(s+4,x*.46,.16);f=57
  }
  if(cameraMode===3){pos=at(s+.63,x-.22+h*.45,1.121+shift);look=at(s+10,x+4*h,.76);f=66+v*.085}
+ if(RT.mode==='cruise')f-=3;
  camera(pos,look,f,roll*(cameraMode===2?.3:1),cameraMode===3?.07:.24)
  }
- const mc=surface(s,x,h),mb=surface(b,bx,bh);
+ const eyeS=!RT.intro&&t>=0&&t<RT.t0?max(0,...RT.opponents.map(d=>d.g[0]))+30-22*sm(RT.fly,RT.t0,t):s-chaseDist;
+ const mc=surface(s,x,h),mb=surface(slot?b:0,bx,bh);
  gl.viewport(0,0,scene.width,scene.height);gl.clearColor(.025,.03,.063,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
- if(!phone)drawEnvironment(s,x,h,b,bx,bh,t,brake);
- pose(t,mc,mb,phone,s,b,S.turn,lean,brake);
- return {s,b,x,bx,mc,mb,phone,brake}
+ // the road shader lights and shadows one rival, the original bike; every other vehicle is listed in fleet() and lit by roadFX()
+ const F={s,b,x,bx,mc,mb,phone,brake,slot,eyeS,glow:[]};
+ // A road whose drawEnvironment takes a ninth argument draws a motorcycle's light and shadow under the player when it is 1.
+ // Otherwise the road is told the player is far off to the side and roadFX lays the bike's light on it.
+ if(fig)F.me={fig,M:mc,lit:drawEnvironment.length>8},F.helmet=cameraMode===3&&t>=19.56;
+ if(!phone){drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
+ pose(t,mc,mb,phone,s,b,S.turn,lean,brake,slot,slot?o0.d:null);
+ return F
 }

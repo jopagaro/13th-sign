@@ -86,8 +86,9 @@
   <div class="row" id="cues"></div>
   <div class="row"><button id="mOutro">Stop with outro</button><button id="mStop">Stop (fade)</button><button id="mVary" class="on">Variation</button></div>
   <label class="s">openness <input type="range" id="open" min="0" max="1" step="0.01" value="1"><b id="openV"></b></label>
-  <div class="row"><button id="approach">Walk up to the club door (8 s)</button></div>
-  <p class="note">Openness 0 is the cue heard through a wall: bass thump only. 1 is inside the room.</p>
+  <div class="row"><button id="approach">Walk up to the club door (8 s)</button><button id="altairWalk">Altair: street to dance floor (45 s)</button></div>
+  <div class="row"><span>jump to</span><select id="jump"><option value="">a section of the playing cue</option></select></div>
+  <p class="note">Openness 0 is the cue heard through a wall: bass thump only. 1 is inside the room. The club crowd follows the same control. <b>altair</b> is the liquid drum and bass cue, <b>city</b> the night-drive cue, <b>altairHouse</b> an alternative in deep house.</p>
   <div><span class="beat"></span><span class="beat"></span><span class="beat"></span><span class="beat"></span> <span id="mState" class="note"></span></div>
 </section>
 
@@ -99,7 +100,7 @@
   <div class="row"><span>body</span><button id="rustle">cloth rustle (crouch)</button></div>
   <div class="row"><span>phone</span><button data-phone="buzz">buzz on desk</button><button data-phone="sms">SMS chirp</button></div>
   <div class="row"><span>interface</span><button data-ui="move">move</button><button data-ui="select">select</button><button data-ui="back">back</button><button data-ui="confirm">confirm</button><button data-ui="tick">tick</button></div>
-  <div class="row"><span>ambience</span><button id="fire">fireplace</button><button id="room">room tone</button>
+  <div class="row"><span>ambience</span><button id="fire">fireplace</button><button id="room">room tone</button><button id="club">club crowd</button>
     <span>reverb</span><select id="space"><option>room</option><option>hall</option><option>club</option><option>street</option></select></div>
 </section>
 
@@ -195,8 +196,8 @@
     if (!was) { state.walk = id; $(id).classList.add('on'); walkTimer = setInterval(() => S.step($('walkS').value, loud), period); }
   }; };
   walk('walk', 520, 0.8); walk('run', 300, 1.2); walk('sneak', 800, 0.35);
-  const amb = { fire: 0, room: 0 };
-  ['fire', 'room'].forEach((k) => $(k).onclick = () => { amb[k] = amb[k] ? 0 : 1; $(k).classList.toggle('on', !!amb[k]); S.ambience({ [k]: amb[k] }); });
+  const amb = { fire: 0, room: 0, club: 0 };
+  ['fire', 'room', 'club'].forEach((k) => $(k).onclick = () => { amb[k] = amb[k] ? 0 : 1; $(k).classList.toggle('on', !!amb[k]); S.ambience({ [k]: amb[k] }); });
   $('space').onchange = () => S.space($('space').value, 0.25);
 
   // ---------- music ----------
@@ -208,6 +209,20 @@
   $('approach').onclick = () => {
     const t0 = performance.now();
     (function step() { const x = Math.min(1, (performance.now() - t0) / 8000), o = x < 0.7 ? 0.25 * x / 0.7 : 0.25 + 0.75 * (x - 0.7) / 0.3; $('open').value = o; S.music.openness(o); if (x < 1) requestAnimationFrame(step); })();
+  };
+
+  // sections of the two long cues, by loop bar
+  const PARTS = { altair: [['first drop', 0], ['the line comes in', 16], ['breakdown', 32], ['build', 40], ['second drop', 48], ['turn-round', 60]], city: [['groove', 0], ['bell line', 8], ['breakdown', 16], ['full, with the reese', 24], ['second progression', 32], ['wind down', 40]] };
+  for (const c in PARTS) PARTS[c].forEach(([n, b]) => { const o = document.createElement('option'); o.value = c + ':' + b; o.textContent = c + ': ' + n; $('jump').appendChild(o); });
+  $('jump').onchange = () => { if (!$('jump').value) return; const [c, b] = $('jump').value.split(':'); S.start(); S.music.play(c, { from: +b, restart: true, fade: 0.4 }); log('music: ' + c + ' from loop bar ' + b); };
+  // the approach to Altair as a scene would do it: presets, doors, footsteps
+  let walking = [];
+  $('altairWalk').onclick = () => {
+    walking.forEach(clearTimeout); walking = []; const at = (t, f) => walking.push(setTimeout(f, t * 1000)), open = (n) => { S.scene(n, { fade: 2 }); $('open').value = S.scenes[n].open; log('scene: ' + n); };
+    S.start(); S.music.play('altair', { from: 0, restart: true, fade: 0.4 }); open('altair-street');
+    at(13, () => S.door('open', { heavy: true })); at(13.5, () => open('altair-door'));
+    at(17.5, () => { S.door('close', { heavy: true }); open('altair-corridor'); }); at(27.5, () => { S.door('open', { heavy: true }); open('altair'); });
+    for (let i = 0; i < 22; i++) at(3 + i * 0.56, () => S.step('wet', 0.8)); for (let i = 0; i < 16; i++) at(18.6 + i * 0.58, () => S.step('marble', 0.8));
   };
 
   // ---------- mixer ----------
@@ -254,7 +269,7 @@
     }
     for (const cue of S.cues) {
       const b = await S.offline(8, (s) => { s.music.play(cue, { at: 0, intro: false, vary: false }); }), s = stat(b);
-      log('  music ' + cue.padEnd(8) + 'peak ' + s.peak.toFixed(1) + ' dBFS, rms ' + s.rms.toFixed(1) + ' dBFS, dc ' + s.dc.toFixed(5) + (s.peak < 0 && !s.nan && s.rms > -60 ? '   ok' : '   FAIL'));
+      log('  music ' + cue.padEnd(12) + 'peak ' + s.peak.toFixed(1) + ' dBFS, rms ' + s.rms.toFixed(1) + ' dBFS, dc ' + s.dc.toFixed(5) + (s.peak < 0 && !s.nan && s.rms > -60 ? '   ok' : '   FAIL'));
     }
     const fx = await S.offline(6, (s) => { ['wood', 'carpet', 'stone', 'wet'].forEach((k, i) => s.step(k, 1, 0, 0.1 + i * 0.5)); s.door('open', { at: 2.2 }); s.door('close', { at: 3.3 }); s.phone('sms', { at: 4 }); s.collision(1, 0, 5.2); }), s = stat(fx);
     log('  effects       peak ' + s.peak.toFixed(1) + ' dBFS, rms ' + s.rms.toFixed(1) + ' dBFS, dc ' + s.dc.toFixed(5) + (s.peak < 0 && !s.nan ? '   ok' : '   FAIL'));

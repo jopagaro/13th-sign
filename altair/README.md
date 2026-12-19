@@ -8,31 +8,36 @@ Open `The-13th-Sign-Altair.html` in Chrome or Safari. It is one file and runs fr
 
 More stills are in `shots/` (`contact.jpg` shows six at once); `shots/walk.mp4` is the walk from the doors to the bar.
 
-**What it is.** 23:20, after the race down the ridge. You come in through the heavy doors and walk the length of the room to find Vera's friends at the bar. Plan: `docs/CAMPAIGN.md`, section 6, "ALTAIR".
+**What it is.** 23:20, after the race down the ridge. You come in through the heavy doors, find Vera's friends at the bar, and they send you on to Aria. Walk up to her, the two of you talk, and you leave together. Plan: `docs/CAMPAIGN.md`, section 6, "ALTAIR".
 
-**Controls.** W A S D to move, Shift to run, click to look with the mouse (Esc frees it), or drag, or the arrow keys. R to restart at the end. A gamepad works.
+**Controls.** W A S D to move, Shift to run, click to look with the mouse (Esc frees it), or drag, or the arrow keys. Space, E, Enter or a click hurries the talking. R to restart at the end. A gamepad works.
 
-**Scene hand-off.** `The-13th-Sign-Altair.html#next=<relative url>` fades to black and goes to that address when you reach the marked spot at the bar; without it the end card shows. `#from=<scene>` skips the title card.
+**Scene hand-off.** `The-13th-Sign-Altair.html#next=<relative url>` fades to black and goes to that address when the talk with Aria is over; without it the end card shows. `#from=<scene>`, or arriving with a `next=`, skips the title card. `../altair-street/` leads here through the same doors.
 
 ## The room
 
 Almost all of it is black. What you see, you see by a few lights and their reflections.
 
-- **Vestibule** (y -4.6 to 0). Two heavy black doors with long steel pulls behind you, a line of cobalt light along the foot of each wall, the name on the left.
+- **Vestibule** (y -4.6 to 0). The inside of the doors you came through from the street: two heavy black leaves with cobalt light escaping round them, steel frame, long pulls; a line of light along the foot of each wall, the name on one side and the number 13 on the other.
 - **The bar** (right of the walkway, 11.6 m long). The counter is a glass-topped case. Inside it, on a black mirror, stand about 175 stacks of glass plates of different sizes and heights, lit from within so their edges glow pale green-white: a model city, with Port Aurelia's suspension bridge near where Vera's friends stand. Each plate is real geometry; a second copy of every stack hangs upside down below the mirror so the reflection is true.
 - **The back bar.** Two wide recesses in a black wall with a black pier between them. Each is washed in cobalt from a strip hidden behind the fascia at the top; the frosted glass front of the shelf glows blue-white in soft pools; the rear wall is black and studded with small glass blocks. On the glass shelf: stemware in ranks and two clusters of amber and red bottles, the only warm things in the room besides the pinlights and candles.
-- **Booths** (left). Four recesses with a lower ceiling, channelled black leather, a black glass table and one candle each. Glowing glass blocks on the piers and back walls.
-- **The lounge** (far end, two steps up). Low sofas against a wall of smoked mirror that really reflects the room, low tables with candles, lines of cobalt light under the step nosings and the sofas.
-- **Ceiling.** Low and black, sparse warm pinlights, a faint blue wash near the bar. High strip windows either side of the entrance: every few seconds headlights from the street sweep across the ceiling.
-- **People.** A bartender, someone alone at the bar in the blue of the back bar (where Eli first meets Aria), Vera's two friends talking, one on a stool, three in the booths, one in the lounge. All are the hero model in dark clothes for now, so they stand where the light finds mostly their edges. A soft light travels with the player, so people come out of the dark as he nears them.
+- **Booths** (left). Four recesses with curved, channelled black leather banquettes, a black glass table and one candle each. Glowing glass blocks on the piers and back walls.
+- **The lounge** (far end, two steps up). Button-tufted sofas, swivel tub chairs, glass tables, a DJ behind a wall of small lights that rise and fall with the beat. The end wall and the right wall are glass, floor to ceiling: Port Aurelia's harbour at night, with the suspension bridge, the far shore, the water and a few towers close by. The room reflects faintly in the end window.
+- **Light and air.** Low black ceiling with sparse warm pinlights, each with a faint cone in the haze; four slow moving beams that drift between cobalt, violet and azure; blue haze along the bar; headlights from the street sweeping the ceiling by the entrance every few seconds.
+- **People.** 32, of them 25 women in 13 looks (four faces, five outfits, eight hairstyles), placed so that neighbours differ: one of the two bartenders, Vera's two friends, Aria alone at the bar in the only champagne silk in the room, Vera watching from a pier across from her, dancers in time with the music, and guests talking, drinking and sitting in the booths, on the stools and sofas and at the window.
+- **Sound.** Sound13's `altair` cue (liquid drum and bass, 174 BPM): muffled in the vestibule, opening up as you come through, with the crowd; it dips under speech. The lights follow its beat.
 
 ## How it is built
 
 - `altair.js`: the on-foot engine from `dorm/` with a new scene. `build.py` packs `altair.html`, `altair.js` and `media/` (the hero, copied from `dorm/media`) into the single HTML file.
 - The scene section runs from `// ---------- layout ----------` to the line that starts `const hallCount=`. It holds the geometry, lights, pinlights, the cast, `AREAS`/`BOXES`/`CAM`/`floorZ`, `START`, `GOAL`, and the hooks `sceneTick`, `sceneArt`, `sceneInit`.
-- Materials 31 and up are new: black lacquer (31, 53, 59, 61), blended glass (32), black glass (33), glass plate (34), candle (35), frosted shelf front (36), recess wall and soffit (37, 38), cobalt line (39), black leather (40), polished stone floor (41, 58), carpet (42), ceiling with pinlights (43), street window (47), smoked mirror (48), goal ring (49), bridge cable (51), lit glass shelf (52), wall glass block (54), stemware (55), bottle (56), glass edge (62), lit ledge (63), dark metal (64).
-- **Reflections.** Each frame the room is drawn three times: upside down into a half-size texture that the floor shows, smeared a little; mirrored in the far wall into a full-size texture for the smoked mirror (skipped when the camera looks away from it); then for real. Glass, lacquer and the ceiling use a cheaper trick: the reflected ray is followed to the back bar wall or to the ceiling and the known pattern of light there is looked up.
-- **Light.** Up to 12 point lights (candles, the fill that follows the player, the headlights) and 11 strip lights (the hidden strips of the back bar, the lit shelf, step and sofa lines), each strip optionally shadowed by one straight edge (the fascia, the counter). The pinlights are two small pictures drawn at load: sharp dots for the ceiling and its reflections, soft pools for the light they throw down.
+- Sections marked `seat_` (stools, banquettes, sofas, chairs) and `bw_` (bottles, glasses, bar tools) are the furniture and the bar. Materials 31 and up are new: black lacquer (31, 53, 59, 61), blended glass (32), black glass (33), glass plate (34), candle (35), frosted shelf front (36), recess wall and soffit (37, 38), cobalt line (39), black leather (40, 65), polished stone floor (41, 58), carpet (42), ceiling with pinlights (43), street window (47), window wall (48), side window (67), goal ring (49), bridge cable (51), lit glass shelf (52), wall glass block (54), stemware (55), bottle (56), glass edge (62), lit ledge (63), dark metal (64).
+- **Reflections.** Each frame the room is drawn three times: upside down into a half-size texture that the floor shows, smeared a little; mirrored in the far wall into a half-size texture for the window glass (skipped when the camera looks away from it); then for real. Glass, lacquer and the ceiling use a cheaper trick: the reflected ray is followed to the back bar wall or to the ceiling and the known pattern of light there is looked up.
+- **Light.** 12 point lights, 13 strip lights (each optionally shadowed by one straight edge), 4 moving spots. The pinlights are two small pictures drawn at load: sharp dots for the ceiling and its reflections, soft pools for the light they throw down.
+- **The view** is painted once at load by `paintCity()` into a 4096 x 1024 picture, 240 degrees round, and looked up by direction, so it slides as you move. The shader moves the water and blinks the beacons.
+- **Speed.** A depth-only pass first, lighter meshes for people more than 2.6 m away and in reflections, all glows in one draw call. About 14 ms a frame at 1920 x 1080 and 9 ms at 1280 x 720 on an Apple M5. `pace()` lowers the resolution if a machine cannot keep up.
+- **The women** are a second model with its own skeleton (42 bones), clips, outfits and shading, packed from the local character sources by `build.py`. `altair.js` already has the engine edits it needs; do not run its `patch_engine.py` on this file again. In `CAST`, `wc` is the clip she plays and `wz` her height; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
+- **Faces** get a warm key light from the side in the talking shots (`KEYS`).
 
 ## Checking it
 
@@ -47,11 +52,16 @@ Run them from a scratch folder, not from here: the browser leaves a `testprofile
 
 ## What is rough
 
-- Everyone is the same man. Aria, Vera's friends and the bartender are stand-ins until the side characters exist; nobody talks, and there is no meeting yet, only the walk.
-- No sound. The plan asks for muffled bass in the vestibule that opens up as you enter.
-- The doors do not open; you start just inside them.
-- The floor's reflection is exact but the stone has no roughness map, and the reflections in glass and lacquer show only the back bar and the pinlights, not people or furniture.
-- Light does not cast real shadows. The counter and the fascia shadow the bar's strips by a straight-edge test; candles shine through bench backs.
-- The bottles and glasses are simple turned shapes of 10 to 12 sides.
-- Three passes a frame of about 59,000 triangles. It has only been run in the software renderer used for the stills, where it is far too slow to judge; the frame rate on a real GPU or a phone has not been measured. If it is heavy, the mirror pass is the first thing to make half size.
-- The close view of the counter still has a blue sheen over the nearest stacks (the lit shelf reflected in the glass top).
+- The women's faces are smooth close up, and their hair shows flat strands in the closest shots. Only four faces, so in a full view some recur. The men are all the hero in other colours.
+- Vera wears a black halter and trousers; there is no leather jacket among the outfits. Mouths do not move.
+- The page is about 20 MB with the women in it.
+- No voices: the lines are subtitles. The doors do not open; you start just inside them.
+- Reflections in the counter glass and lacquer show the back bar and the pinlights, not people.
+- Light casts no real shadows; candles shine through bench backs.
+- The small mirror in the back wall is painted, not a true reflection.
+- Not tried on a phone or an older machine.
+- Nobody has judged the music in the room by ear yet.
+
+## Credits
+
+Head, body and hair models: Vincent Freelance, CC BY (also named on the end card). Skeleton, skin weights and some clips: Quaternius Universal Animation Library, CC0.

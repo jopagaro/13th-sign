@@ -161,13 +161,15 @@ function finish(buf, sr, o) {
   return buf;
 }
 // Schroeder reverb used to put a little room around rendered drum breaks.
-function smallRoom(buf, sr, mix, size) {
+function smallRoom(buf, sr, mix, size) { const out = new Float32Array(buf.length); makeRoom(sr, mix, size)(buf, out, 0, buf.length); return out; }
+// the same as a running process: room(input, output, from, to)
+function makeRoom(sr, mix, size) {
   const sz = size || 1, combs = [1557, 1617, 1491, 1422].map((d) => ({ d: Math.round(d * sz * sr / 44100), b: null, i: 0, lp: 0 }));
   const alls = [225, 556].map((d) => ({ d: Math.round(d * sr / 44100), b: null, i: 0 }));
   for (const c of combs) c.b = new Float32Array(c.d);
   for (const a of alls) a.b = new Float32Array(a.d);
-  const out = new Float32Array(buf.length), fb = 0.72, damp = 0.35;
-  for (let i = 0; i < buf.length; i++) {
+  const fb = 0.72, damp = 0.35;
+  return (buf, out, from, to) => { for (let i = from; i < to; i++) {
     const x = buf[i]; let s = 0;
     for (const c of combs) {
       const y = c.b[c.i]; c.lp = y * (1 - damp) + c.lp * damp; c.b[c.i] = x + c.lp * fb; if (++c.i >= c.d) c.i = 0; s += y;
@@ -175,8 +177,7 @@ function smallRoom(buf, sr, mix, size) {
     s *= 0.25;
     for (const a of alls) { const y = a.b[a.i]; const v = s + y * 0.5; a.b[a.i] = v; if (++a.i >= a.d) a.i = 0; s = y - v * 0.5; }
     out[i] = x * (1 - mix) + s * mix;
-  }
-  return out;
+  } };
 }
 // Make a noise bed loop seamlessly: the head is crossfaded with what follows the tail.
 function seamless(raw, len, xfade) {
@@ -807,6 +808,108 @@ function roomLoop(sr) {
   return out;
 }
 
+// Run a generator for about `ms` milliseconds at a time so that building a long
+// loop does not drop frames; resolves with the value it returns.
+function buildSliced(gen, ms) {
+  return new Promise((res) => {
+    (function slice() {
+      const t0 = performance.now(); let s;
+      do s = gen.next(); while (!s.done && performance.now() - t0 < ms);
+      if (s.done) res(s.value); else setTimeout(slice, 6);
+    })();
+  });
+}
+// ---- club crowd: a room of people talking over one another, glasses and the
+// odd laugh from across the room.  Every voice is synthesised (a pulse train
+// through two moving vowel formants, gated into syllables and phrases); there
+// are no recordings and no words.  Returns [left, right]; loops seamlessly
+// because every event wraps round the end of the loop. ----
+const CLUB_SECONDS = 24;
+// It takes over a second to build, so clubGen is a generator that can be run a
+// few milliseconds at a time (buildSliced); clubLoop runs it in one go.
+function clubLoop(sr) { const g = clubGen(sr); let s; do s = g.next(); while (!s.done); return s.value; }
+function* clubGen(sr) {
+  const len = Math.round(CLUB_SECONDS * sr), rnd = rng(1972), R = rnd.range, L = new Float32Array(len), Rt = new Float32Array(len);
+  const VOW = [[320, 900], [420, 2000], [650, 1100], [750, 1300], [500, 1500], [380, 780], [560, 1850], [300, 2200], [700, 1700]];
+  const add = (buf, at, gain, pan) => {               // equal-power pan, wrapped round the loop
+    const gl = gain * Math.cos((pan + 1) * Math.PI / 4), gr = gain * Math.sin((pan + 1) * Math.PI / 4), o = Math.round(at * sr);
+    for (let i = 0; i < buf.length; i++) { const j = (o + i) % len; L[j] += buf[i] * gl; Rt[j] += buf[i] * gr; }
+  };
+  // One breath of speech-like sound.  syl = [[seconds, pitch factor, loudness, vowel], ...]
+  function utter(f0, syl, o) {
+    const total = syl.reduce((a, b) => a + b[0], 0), n = Math.round((total + 0.06) * sr), out = new Float32Array(n);
+    const b1 = new Biquad('bp', 500, 5, sr), b2 = new Biquad('bp', 1500, 8, sr), b3 = new Biquad('bp', 2750 * o.tract, 5, sr), F2 = 1.5, F3 = 1.1, lp = new Biquad('lp', o.dark, 0.7, sr), nz = new Biquad('hp', o.breathF || 3200, 0.7, sr);
+    let ph = rnd(), i = 0, f1 = syl[0][3][0], f2 = syl[0][3][1], pitch = f0 * syl[0][1];
+    for (const sy of syl) {
+      const m = Math.round(sy[0] * sr), tf1 = sy[3][0] * o.tract, tf2 = sy[3][1] * o.tract, tp = f0 * sy[1], cons = sy[4] || 0, asp = sy[5] || 0;
+      for (let j = 0; j < m && i < n; j++, i++) {
+        const u = j / m;
+        if ((j & 31) === 0) { f1 += (tf1 - f1) * 0.12; f2 += (tf2 - f2) * 0.12; pitch += (tp - pitch) * 0.1; b1.set('bp', f1, 5, sr); b2.set('bp', f2, 8, sr); }
+        ph += pitch * (1 + 0.012 * Math.sin(i * 0.0007)) / sr; if (ph >= 1) ph -= 1;
+        const src = (ph < 0.38 ? 0.5 - 0.5 * Math.cos(Math.PI * ph / 0.38) : ph < 0.46 ? 1 - (ph - 0.38) / 0.08 : 0) - 0.23;   // glottal pulse: opens slowly, shuts fast
+        const env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), 0.7) * sy[2];
+        const voiced = src * (1 - asp), breath = rnd.bi() * asp * 0.5;
+        let v = (b1.run(voiced + breath) + F2 * b2.run(voiced + breath) + F3 * b3.run(voiced + breath)) * env;
+        if (cons && u < 0.22) v += nz.run(rnd.bi()) * cons * Math.sin(Math.PI * u / 0.22) * 0.22;  // a consonant's hiss
+        else nz.run(0);
+        out[i] = lp.run(v);
+      }
+    }
+    for (; i < n; i++) out[i] = lp.run(b1.run(0) + F2 * b2.run(0) + F3 * b3.run(0));
+    return out;
+  }
+  // the talkers
+  for (let v = 0; v < 26; v++) {
+    const female = v % 2 === 0, f0 = female ? R(170, 245) : R(95, 140), pan = R(-0.95, 0.95), dist = R(0.25, 1), o = { tract: female ? 1.14 : 1, dark: 1400 + 3800 * dist, breathF: female ? 3800 : 3000 };
+    let t = R(0, 3);
+    while (t < CLUB_SECONDS) {
+      const count = 3 + ((rnd() * 9) | 0), syl = [], lively = R(0.7, 1.3);
+      for (let k = 0; k < count; k++) {
+        const fall = 1.12 - 0.22 * k / count;                                                     // phrases drift downwards
+        syl.push([R(0.11, 0.26) / lively, fall * R(0.92, 1.1) * (rnd() < 0.15 ? 1.25 : 1), R(0.45, 1), rnd.pick(VOW), rnd() < 0.4 ? R(0.3, 1) : 0, 0]);
+      }
+      add(utter(f0, syl, o), t, 0.1 * (0.25 + 0.75 * dist * dist), pan);
+      t += syl.reduce((a, b) => a + b[0], 0) + R(0.35, 2.6); yield;
+    }
+  }
+  // laughter from across the room: "ha" pulses that slow down and fall in pitch
+  for (const [at, female, pan] of [[2.1, 1, -0.5], [8.7, 0, 0.6], [13.4, 1, 0.25], [19.3, 0, -0.7], [21.6, 1, 0.75]]) {
+    const f0 = female ? R(250, 310) : R(140, 175), count = 4 + ((rnd() * 5) | 0), syl = [];
+    for (let k = 0; k < count; k++) {
+      const d = 0.15 + 0.012 * k + R(0, 0.02);
+      syl.push([d * 0.38, 1.7 - 0.6 * k / count, 0.5 * (1 - 0.5 * k / count), VOW[3], 0, 0.85]);  // the breath of the "h"
+      syl.push([d * 0.62, 1.75 - 0.75 * k / count, 1 - 0.6 * k / count, VOW[3], 0, 0.15]);         // the "a"
+    }
+    add(utter(f0, syl, { tract: female ? 1.15 : 1, dark: 2600, breathF: 2500 }), at, 0.075, pan); yield;
+  }
+  // glasses: clinks, and one being put down on the bar
+  let t = 0.9;
+  while (t < CLUB_SECONDS - 0.5) {
+    const f = R(2300, 5200), g = R(0.012, 0.045), pan = R(-0.9, 0.9);
+    const clink = (ff) => modal(sr, 0.5, [{ f: ff, d: R(0.05, 0.16), g: 1 }, { f: ff * R(1.45, 1.75), d: R(0.03, 0.09), g: 0.5 }, { f: ff * R(2.3, 2.9), d: R(0.02, 0.05), g: 0.3 }], 0.0003);
+    add(clink(f), t, g, pan);
+    if (rnd() < 0.45) add(clink(f * R(0.9, 1.12)), t + R(0.07, 0.16), g * 0.7, pan);
+    if (rnd() < 0.3) { add(tone(sr, 0.09, { f: R(170, 230), f1: 110, sweep: 0.012, decay: 0.022 }), t + R(0.3, 0.6), 0.035, pan); }
+    t += -Math.log(1 - rnd() * 0.999) / 0.55 + 0.4; yield;
+  }
+  // the room: a short reverb run twice round the loop so that its tail is already there at the start
+  const out = [];
+  for (let c = 0; c < 2; c++) {
+    const twice = new Float32Array(len * 2); twice.set(c ? Rt : L); twice.set(c ? Rt : L, len);
+    const wet = new Float32Array(len * 2), room = makeRoom(sr, 0.32, c ? 1.31 : 1.12), o = new Float32Array(len), hp = new Biquad('hp', 90, 0.707, sr), lp = new Biquad('lp', 7500, 0.6, sr);
+    for (let a = 0; a < len * 2; a += 8192) { const b = Math.min(len * 2, a + 8192); room(twice, wet, a, b); for (let i = a; i < b; i++) { const y = lp.run(hp.run(wet[i])); if (i >= len) o[i - len] = y; } yield; }
+    out.push(o);
+  }
+  // air and a low room rumble under it all (different noise left and right)
+  for (let c = 0; c < 2; c++) {
+    const o = out[c], xf = Math.round(0.5 * sr), a = new Float32Array(len + xf), rn = rng(515 + c * 77), lp = new Biquad('lp', 160, 0.7, sr); let y = 0; yield;
+    for (let i = 0; i < a.length; i++) { y = (y + 0.02 * rn.bi()) * 0.998; a[i] = lp.run(y * 3.5); if ((i & 65535) === 65535) yield; }
+    const bed = seamless(a, len, xf); yield;
+    for (let i = 0; i < len; i++) { o[i] = Math.tanh((o[i] + bed[i] * 0.014) * 6) * 0.75; if ((i & 65535) === 65535) yield; }
+  }
+  return out;
+}
+
 // ---- drum hits for the music ----
 const metalFreqs = [2051, 2843, 3417, 4319, 5279, 6113];
 function metal(sr, dur, decay, rnd, hpF, toneAmt) {
@@ -872,6 +975,17 @@ const DRUMS = {
     const o = metal(sr, 2.0, 0.6, rnd, 3600, 0.35);
     return finish(o, sr, { hp: 2000, peak: 0.6, fadeIn: 0.0003, fadeOut: 0.3 });
   },
+  rain(sr, rnd) {      // rain on glass: a thin hiss with hundreds of tiny droplet ticks
+    const n = Math.round(2.9 * sr), o = new Float32Array(n), hp = new Biquad('hp', 5200, 0.7, sr);
+    for (let i = 0; i < n; i++) o[i] = hp.run(rnd.bi()) * 0.035;
+    let t = 0.01;
+    while (t < 2.85) {
+      const a = Math.pow(rnd(), 3);
+      place(o, noiseBurst(sr, 0.03, rnd, { f: rnd.range(2200, 7500), q: rnd.range(2.5, 6), decay: rnd.range(0.0015, 0.006), attack: 0.0003 }), t, sr, 0.12 + 0.9 * a);
+      t += -Math.log(1 - rnd() * 0.999) / 42;
+    }
+    return finish(o, sr, { hp: 1500, peak: 0.5, fadeIn: 0.06, fadeOut: 0.1 });
+  },
   riser(sr, rnd) {     // two bars of rising filtered noise for transitions
     const n = Math.round(2.9 * sr), o = new Float32Array(n), bq = new Biquad('bp', 500, 2.5, sr);
     for (let i = 0; i < n; i++) { const x = i / n; if ((i & 31) === 0) bq.set('bp', 400 * Math.pow(18, x), 2.5, sr); o[i] = bq.run(rnd.bi()) * x * x; }
@@ -921,7 +1035,9 @@ function create(ctx, opts) {
   const filt = (type, f, q, dest) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q == null ? 0.707 : q; if (dest) b.connect(dest); return b; };
   // filters that are only nudged once per frame do not need per-sample coefficient updates
   const slow = (b) => { try { b.frequency.automationRate = 'k-rate'; } catch (e) { /* older browsers */ } return b; };
-  const toBuffer = (f32) => { const b = ctx.createBuffer(1, f32.length, sr); b.getChannelData(0).set(f32); return b; };
+  const toBuffer = (f32) => { // a Float32Array (mono) or [left, right]
+    const chans = Array.isArray(f32) ? f32 : [f32], b = ctx.createBuffer(chans.length, chans[0].length, sr);
+    chans.forEach((c, i) => b.getChannelData(i).set(c)); return b; };
   inst._G = G; inst._filt = filt; inst._toBuffer = toBuffer;
 
   // ---- mixer ----
@@ -940,7 +1056,8 @@ function create(ctx, opts) {
   const postComp = G(COMP_TRIM / 3, clip);          // undo the compressor's automatic make-up gain; /3 maps +-3 onto the shaper
   comp.connect(postComp);
   // nothing below 18 Hz reaches the speakers: FM voices and rumble beds can carry DC
-  const dcBlock = filt('highpass', 18, 0.707, comp);
+  // opts.raw skips the compressor and clipper: used to render music to a file that is mastered afterwards
+  const dcBlock = filt('highpass', 18, 0.707, opts.raw ? outGain : comp);
   const master = G(vol.master, dcBlock);
   const musicVol = G(vol.music, master), fxVol = G(vol.effects, master), dlgVol = G(vol.dialogue, master);
   const duckM = G(1, musicVol), duckFx = G(1, fxVol);
@@ -981,6 +1098,7 @@ function create(ctx, opts) {
     manualDuck = !!on; applyDuck(!!on, at);
   };
   inst.say = function (seconds) { duckHold = now() + seconds; applyDuck(true); };
+  inst.isDucked = () => ducked;
 
   // ---- playing rendered sounds ----
   const cache = {};
@@ -1186,9 +1304,12 @@ function create(ctx, opts) {
   };
 
   // ---- on foot ----
+  const FOOTSTEPS = false;
   const SURFACES = { wood: 'wood', carpet: 'carpet', rug: 'carpet', stone: 'stone', marble: 'stone', wet: 'wet', pavement: 'wet', asphalt: 'wet' };
   let lastStep = -1;
+  // Footsteps are off for the whole game: the player found the walking noise annoying. Scenes may still call step(); it plays nothing.
   inst.step = function (surface, loudness, pan, at) {
+    if (!FOOTSTEPS) return null;
     const s = SURFACES[surface] || 'wood'; let v = (rnd() * 5) | 0; if (v === lastStep) v = (v + 1 + ((rnd() * 3) | 0)) % 5; lastStep = v;
     const l = loudness == null ? 1 : loudness;
     return play(sample('step_' + s + v, () => footstep(sr, s, v)), footBus, { gain: 0.6 * l * (0.85 + 0.3 * rnd()), rate: (0.95 + 0.1 * rnd()) * (0.94 + 0.06 * Math.min(1.5, l)), pan: pan, at: at });
@@ -1210,16 +1331,30 @@ function create(ctx, opts) {
     const k = ['move', 'select', 'back', 'confirm', 'tick'].indexOf(kind) < 0 ? 'tick' : kind;
     return play(sample('ui_' + k, () => uiSound(sr, k)), uiBus, { gain: 0.6, at: at });
   };
-  // Ambience beds: fireplace crackle and room tone, each a seamless loop.
+  // Ambience beds: fireplace crackle, room tone and a club crowd, each a seamless loop.
+  // The crowd is in the same room as the music, so the wall (music.openness)
+  // muffles both: behind a closed door it is a faint murmur with no glasses.
+  const crowdGain = G(1, ambBus), crowdLP = slow(filt('lowpass', 20000, 0.6, crowdGain)), crowdIn = G(1, crowdLP);
+  inst._crowd = { lp: crowdLP, gain: crowdGain };
   const amb = {};
+  let clubBuild = null, wantClub = null;
+  const buildClub = () => clubBuild || (clubBuild = buildSliced(clubGen(sr), 4).then((pcm) => {
+    sample('amb_club', () => pcm);
+    if (wantClub && wantClub.level) inst.ambience({ club: wantClub.level, clubPan: wantClub.pan }, wantClub.fade);
+  }));
   inst.ambience = function (o, fade, at) {
-    const makers = { fire: () => fireLoop(sr), room: () => roomLoop(sr) }, base = { fire: 0.75, room: 0.5 };
+    const makers = { fire: () => fireLoop(sr), room: () => roomLoop(sr), club: () => clubLoop(sr) }, base = { fire: 0.75, room: 0.5, club: 0.8 };
     for (const k in makers) {
       if (o[k] == null) continue;
+      if (k === 'club' && !offline && !cache.amb_club) {    // not built yet: build it in slices, then fade it in
+        wantClub = { level: o[k], pan: o.clubPan == null ? wantClub && wantClub.pan : o.clubPan, fade: fade };
+        if (o[k]) buildClub();
+        continue;
+      }
       if (!amb[k]) {
         if (!o[k]) continue;
         const src = ctx.createBufferSource(); src.buffer = sample('amb_' + k, makers[k]); src.loop = true;
-        const g = G(0), p = ctx.createStereoPanner(); src.connect(g); g.connect(p); p.connect(ambBus); src.start(at || 0, offline ? 0 : rnd() * 3);
+        const g = G(0), p = ctx.createStereoPanner(); src.connect(g); g.connect(p); p.connect(k === 'club' ? crowdIn : ambBus); src.start(at || 0, offline ? 0 : rnd() * 3);
         amb[k] = { src: src, g: g, p: p };
       }
       const f = fade == null ? 1.2 : fade;
@@ -1234,8 +1369,9 @@ function create(ctx, opts) {
   // Build the heavier buffers ahead of time so the first use does not hitch.
   inst.preload = function (what) {
     (what || ['steps', 'amb', 'ir']).forEach((w) => {
-      if (w === 'steps') ['wood', 'carpet', 'stone', 'wet'].forEach((s) => { for (let v = 0; v < 5; v++) sample('step_' + s + v, () => footstep(sr, s, v)); });
+      if (w === 'steps' && FOOTSTEPS) ['wood', 'carpet', 'stone', 'wet'].forEach((s) => { for (let v = 0; v < 5; v++) sample('step_' + s + v, () => footstep(sr, s, v)); });
       if (w === 'amb') { sample('amb_fire', () => fireLoop(sr)); sample('amb_room', () => roomLoop(sr)); }
+      if (w === 'club') { if (offline) sample('amb_club', () => clubLoop(sr)); else buildClub(); }
       if (w === 'ir') Object.keys(IRS).forEach(ir);
     });
   };
@@ -1287,9 +1423,12 @@ function makeMusic(inst) {
     this.revSend = G(1, conv);
     this.barDur = 240 / def.bpm; this.s16 = this.barDur / 16;
     const dl = ctx.createDelay(2), fb = G(def.fb == null ? 0.36 : def.fb, dl), dlp = filt('lowpass', 3200, 0.7, fb);
-    dl.delayTime.value = (def.delayBeats || 0.75) * 60 / def.bpm; dl.connect(dlp); dl.connect(G(0.8, this.pumpGain)); dl.connect(G(0.3, this.revSend));
+    dl.delayTime.value = (def.delayBeats || 0.75) * 60 / def.bpm; dl.connect(dlp); dl.connect(G(0.3, this.revSend));
+    if (def.wide) {                                  // echoes alternate left and right
+      const m = ctx.createChannelMerger(2), d2 = ctx.createDelay(1); d2.delayTime.value = dl.delayTime.value / 2; dl.connect(m, 0, 0); dl.connect(d2); d2.connect(m, 0, 1); m.connect(G(0.8, this.pumpGain));
+    } else dl.connect(G(0.8, this.pumpGain));
     this.dlySend = G(1, dl);
-    this.t0 = o.at; this.next = 0; this.introBars = o.intro === false ? 0 : def.intro;
+    this.t0 = o.at; this.next = 0; this.from = o.from == null ? 0 : ((Math.floor(o.from) % def.loop) + def.loop) % def.loop; this.introBars = o.intro === false || o.from != null ? 0 : def.intro;
     this.outroAt = o.bars != null ? this.introBars + o.bars : null; this.done = false; this.dead = false;
     this.vary = o.vary == null ? M.vary : o.vary;
     this.live = new Set(); this.x = def.setup ? def.setup(this, G, filt) : {};
@@ -1301,7 +1440,7 @@ function makeMusic(inst) {
     const d = this.def;
     if (this.outroAt != null && n >= this.outroAt) return n - this.outroAt < d.outro ? ['outro', n - this.outroAt, 0] : null;
     if (n < this.introBars) return ['intro', n + d.intro - this.introBars, 0];
-    return ['loop', (n - this.introBars) % d.loop, Math.floor((n - this.introBars) / d.loop)];
+    const m = n - this.introBars + this.from; return ['loop', m % d.loop, Math.floor(m / d.loop)];
   };
   Player.prototype.pump = function (until) {
     while (!this.done && !this.dead && this.t0 + this.next * this.barDur < until) {
@@ -1348,10 +1487,13 @@ function makeMusic(inst) {
     E.pad = (midis, step, len, o) => {
       o = o || {};
       const t = E.at(step), dur = len * E.s, att = Math.min(o.attack || 0.5, dur * 0.9), rel = o.release || 1.2, end = t + dur + rel * 2;
-      const g = G(0, o.dest || p.pumpGain), lp = filt('lowpass', o.cutoff || 900, 0.5, g), lvl = (o.gain || 0.3) / midis.length;
+      const g = G(0, o.dest || p.pumpGain), lvl = (o.gain || 0.3) / midis.length * (o.wide ? 1.3 : 1);
+      // wide: the two halves of each detuned pair go left and right, each through its own low-pass
+      const mg = o.wide ? ctx.createChannelMerger(2) : null, lp = filt('lowpass', o.cutoff || 900, 0.5, mg ? null : g), lpR = mg ? filt('lowpass', o.cutoff || 900, 0.5) : lp;
+      if (mg) { lp.connect(mg, 0, 0); lpR.connect(mg, 0, 1); mg.connect(g); }
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + att); g.gain.setTargetAtTime(0, t + dur, rel / 3);
-      if (o.sweep) { lp.frequency.setValueAtTime(o.cutoff, t); lp.frequency.linearRampToValueAtTime(o.sweep, t + dur); }
-      for (const m of midis) { const f = mtof(m), d = o.detune == null ? 7 : o.detune; oscs(o.wave || 'sawtooth', f, t, end, lp, -d); oscs(o.wave || 'sawtooth', f, t, end, lp, d); if (o.sub) oscs('sine', f / 2, t, end, G(0.5, lp), 0); }
+      if (o.sweep) [lp, lpR].forEach((q) => { q.frequency.setValueAtTime(o.cutoff, t); q.frequency.linearRampToValueAtTime(o.sweep, t + dur); });
+      for (const m of midis) { const f = mtof(m), d = o.detune == null ? 7 : o.detune; oscs(o.wave || 'sawtooth', f, t, end, lp, -d); oscs(o.wave || 'sawtooth', f, t, end, lpR, d); if (o.sub) { const sb = G(0.5, lp); if (mg) sb.connect(lpR); oscs('sine', f / 2, t, end, sb, 0); } }
       sends(g, o);
     };
     // A monophonic synth line for one bar: one set of oscillators whose pitch
@@ -1409,7 +1551,29 @@ function makeMusic(inst) {
       const car = oscs('sine', f, t, end, g, 0), idx = G(0, car.frequency), mod = oscs('sine', f * ratio, t, end, idx, 0), i0 = (o.index == null ? 1.4 : o.index) * f;
       idx.gain.setValueAtTime(i0, t); idx.gain.setTargetAtTime(i0 * 0.15, t, o.indexDecay || 0.18);
       void mod;
+      if (o.tine) { // the tine: a short bright partial two octaves up
+        const tg = G(0, g), tn = oscs('sine', f * 4, t, Math.min(end, t + 0.5), tg, 0); void tn;
+        tg.gain.setValueAtTime(o.tine, t); tg.gain.setTargetAtTime(0, t, 0.05);
+      }
       sends(g, o);
+    };
+    // Rhodes-like chord: one FM voice per note, the top note a little louder,
+    // optionally strummed.  Meant for a cue's tremolo bus (see liquidRig).
+    E.rhodes = (midis, step, len, vel, o) => {
+      o = Object.assign({ index: 2.1, indexDecay: 0.22, sustain: 0.3, release: 0.16, tine: 0.3 }, o);
+      midis.forEach((m, i) => E.fm(m, step + (o.strum || 0) * i, len - (o.strum || 0) * i, vel / Math.sqrt(midis.length) * (i === midis.length - 1 ? 1.2 : 1), o));
+    };
+    // Vocal-like line ("ooh"): two detuned saws and a triangle with delayed
+    // vibrato and a glide into the note, meant to be played into a formant bank.
+    E.vox = (midi, step, len, vel, o) => {
+      o = o || {};
+      const t = E.at(step), dur = len * E.s, f = mtof(midi), att = o.attack || 0.09, rel = o.release || 0.18, end = t + dur + rel * 5;
+      const g = G(0, o.dest || p.pumpGain);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + att); g.gain.setTargetAtTime(vel * 0.75, t + att, 0.5); g.gain.setTargetAtTime(0, t + dur, rel);
+      const vs = [oscs('sawtooth', f, t, end, g, -8), oscs('sawtooth', f, t, end, g, 8), oscs('triangle', f, t, end, G(0.6, g), 0)];
+      const vd = G(0), vib = oscs('sine', 5.2, t, end, vd, 0); void vib;
+      vd.gain.setValueAtTime(0, t + 0.14); vd.gain.linearRampToValueAtTime(f * 0.007, t + 0.5);
+      vs.forEach((os) => { vd.connect(os.frequency); if (o.from != null) { os.frequency.setValueAtTime(mtof(o.from), t); os.frequency.exponentialRampToValueAtTime(f, t + 0.1); } });
     };
     // singing lead with delayed vibrato
     E.lead = (midi, step, len, vel, o) => {
@@ -1446,7 +1610,7 @@ function makeMusic(inst) {
     }
   };
   // Start a cue (cross-fading from whatever is playing).
-  //   o.fade seconds, o.intro false to skip the intro, o.bars = loop bars before an automatic outro,
+  //   o.fade seconds, o.intro false to skip the intro, o.from = loop bar to start on (implies no intro), o.bars = loop bars before an automatic outro,
   //   o.at start time, o.vary false for an exactly repeating loop
   M.play = function (name, o) {
     o = Object.assign({}, o);
@@ -1456,14 +1620,14 @@ function makeMusic(inst) {
     const at = o.at == null ? ctx.currentTime + 0.08 : o.at, fade = o.fade == null ? (cur ? 2.5 : 0.02) : o.fade;
     if (cur) cur.kill(fade, at);
     o.at = at;
-    const p = new Player(name, o); p.fadeIn(fade, at);
+    const p = M.files[name] && !o.generate ? new FilePlayer(name, M.files[name], o) : new Player(name, o); p.fadeIn(fade, at);
     M.players.push(p); M.current = p; M._pump();
     return p;
   };
   // Stop.  {outro:true} lets the cue play its ending from the next bar line; otherwise fade.
   M.stop = function (o) {
     o = o || {}; const p = M.current; if (!p) return;
-    if (o.outro && !p.dead) { if (p.outroAt == null) p.outroAt = Math.max(p.next, 0); } else { p.kill(o.fade == null ? 1.5 : o.fade, o.at); M.current = null; }
+    if (o.outro && !p.dead && !p.file) { if (p.outroAt == null) p.outroAt = Math.max(p.next, 0); } else { p.kill(o.fade == null ? 1.5 : o.fade, o.at); M.current = null; }
   };
   // 0 = heard through a wall (bass thump only), 1 = in the room.
   M.openness = function (x, tc, at) {
@@ -1472,7 +1636,8 @@ function makeMusic(inst) {
     const w = inst._wall, t = at == null ? ctx.currentTime : at, k = tc == null ? 0.12 : Math.max(0.005, tc);
     const f = 140 * Math.pow(20000 / 140, Math.pow(openness, 1.3));
     w.lp1.frequency.setTargetAtTime(f, t, k); w.lp2.frequency.setTargetAtTime(Math.min(20000, f * 1.7), t, k);
-    w.shelf.gain.setTargetAtTime(9 * Math.pow(1 - openness, 1.5), t, k); w.gain.gain.setTargetAtTime(0.55 + 0.45 * openness, t, k);
+    w.shelf.gain.setTargetAtTime(9 * Math.pow(1 - openness, 1.5), t, k); w.gain.gain.setTargetAtTime(0.36 + 0.64 * Math.pow(openness, 0.8), t, k);   // quieter outside, so that going in is a lift
+    inst._crowd.lp.frequency.setTargetAtTime(260 * Math.pow(20000 / 260, Math.pow(openness, 1.2)), t, k); inst._crowd.gain.gain.setTargetAtTime(0.12 + 0.88 * Math.pow(openness, 1.4), t, k);
     return openness;
   };
   // Where the music is: use it to pulse lights on the beat.
@@ -1481,9 +1646,154 @@ function makeMusic(inst) {
     const pos = Math.max(0, (ctx.currentTime - p.t0) / p.barDur), n = Math.floor(pos), s = p.section(n), beats = (pos - n) * 4;
     return { cue: p.name, section: s ? s[0] : 'ended', bar: s ? s[1] : 0, beat: Math.floor(beats), phase: beats % 1, bpm: p.def.bpm, openness: openness };
   };
-  M.preload = function (name) { const d = CUES[name]; if (d) { (d.hits || []).forEach(hit); if (d.usesBreak) breakBuf(); inst._ir(d.ir || 'plate'); } };
+  // ---- pre-rendered loops ----
+  // M.register('altair', source, {bpm: 174, bars: 64}) makes M.play('altair')
+  // play that file instead of generating the cue (far cheaper).  source is a
+  // URL, an ArrayBuffer of an encoded file, or an AudioBuffer.  If it cannot be
+  // loaded the generated cue plays instead.
+  M.files = {};
+  M.register = function (name, source, o) { M.files[name] = Object.assign({ source: source, buffer: null }, o); };
+  const loadFile = (f) => f.buffer || (f.buffer = (f.source && typeof f.source.getChannelData === 'function') ? Promise.resolve(f.source)
+    : (typeof f.source === 'string' ? fetch(f.source).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }) : Promise.resolve(f.source))
+      .then((ab) => new Promise((res, rej) => { const pr = ctx.decodeAudioData(ab.slice(0), res, rej); if (pr && pr.catch) pr.catch(rej); })));
+  function FilePlayer(name, f, o) {
+    this.name = name; this.file = f; this.def = { bpm: f.bpm || 0, loop: f.bars || 1 }; this.barDur = f.bpm ? 240 / f.bpm : 1;
+    this.out = G(0, inst.musicIn); this.t0 = o.at; this.dead = false; this.done = false; this.outroAt = null; this.next = 0; this.endTime = Infinity; this.src = null;
+    loadFile(f).then((buf) => {
+      if (this.dead) return;
+      const src = this.src = ctx.createBufferSource(), want = f.bpm && f.bars ? f.bars * 240 / f.bpm : buf.duration;
+      // a decoder that leaves the MP3 encoder delay in makes the buffer longer than the loop: skip it
+      const extra = buf.duration - want, lead = extra > 0.02 ? Math.min(extra, 1105 / (f.sampleRate || 48000)) : 0;
+      src.buffer = buf; src.loop = f.loop !== false; src.loopStart = lead; src.loopEnd = Math.min(buf.duration, lead + want);
+      src.connect(G(f.gain == null ? 1 : f.gain, this.out));
+      this.t0 = Math.max(o.at, ctx.currentTime + 0.03); const skip = this.barDur * (((o.from || 0) % this.def.loop + this.def.loop) % this.def.loop); src.start(this.t0, lead + skip); this.startAt = this.t0; this.t0 -= skip;
+      if (this.pendingFade != null) { this.out.gain.setValueAtTime(0, this.startAt); this.out.gain.linearRampToValueAtTime(1, this.startAt + Math.max(0.02, this.pendingFade)); }
+    }).catch((err) => {
+      if (typeof console !== 'undefined') console.warn('Sound13: could not load music file for "' + name + '", generating it instead', err);
+      delete M.files[name];
+      if (!this.dead && M.current === this) { this.dead = true; this.endTime = 0; M.current = null; M.play(name, Object.assign({}, o, { at: null, generate: true })); }
+    });
+  }
+  FilePlayer.prototype.pump = function () {};
+  FilePlayer.prototype.section = function (n) { return ['loop', ((n % this.def.loop) + this.def.loop) % this.def.loop, Math.floor(n / this.def.loop)]; };
+  FilePlayer.prototype.fadeIn = function (fade) { this.pendingFade = fade; };
+  FilePlayer.prototype.kill = function (fade, at) {
+    if (this.dead) return; this.dead = true;
+    const t = at == null ? ctx.currentTime : at, f = Math.max(0.02, fade == null ? 1.5 : fade);
+    if (this.out.gain.cancelAndHoldAtTime) this.out.gain.cancelAndHoldAtTime(t); else this.out.gain.cancelScheduledValues(t);
+    this.out.gain.setTargetAtTime(0, t, f / 4);
+    if (this.src) { try { this.src.stop(t + f * 1.6); } catch (e) { /* not started */ } }
+    this.endTime = t + f * 1.6 + 0.1;
+  };
+  FilePlayer.prototype.dispose = function () { try { this.out.disconnect(); } catch (e) { /* gone */ } };
+  M.preload = function (name) { if (M.files[name]) { loadFile(M.files[name]).catch(() => {}); return; } const d = CUES[name]; if (d) { (d.hits || []).forEach(hit); if (d.usesBreak) breakBuf(); inst._ir(d.ir || 'plate'); } };
   M.cues = Object.keys(CUES);
   return M;
+}
+
+// ---- shared by the two liquid drum and bass cues (altair, city) ----
+// The rig: every harmonic part runs through low-pass filters that the
+// arrangement sweeps (breakdowns, builds); the Rhodes goes through a stereo
+// tremolo; "ooh" and choir parts go through fixed vowel formants; the drums
+// have their own filters for the build.
+function liquidRig(p, G, filt, o) {
+  const ctx = p.out.context, x = { lps: [], cut: 18000 };
+  const bus = (rev, dly) => { const lp = filt('lowpass', 18000, 0.8, p.pumpGain); if (rev) lp.connect(G(rev, p.revSend)); if (dly) lp.connect(G(dly, p.dlySend)); x.lps.push(lp); return G(1, lp); };
+  x.keys = bus(0.32, 0.1); x.pad = bus(0.4, 0); x.air = bus(0.7, 0.35);
+  const pan = ctx.createStereoPanner(), lfo = ctx.createOscillator(), depth = G(o.trem == null ? 0.4 : o.trem, pan.pan);
+  lfo.frequency.value = o.tremHz || 4.7; lfo.connect(depth); lfo.start(p.t0); p.keep(lfo);
+  pan.connect(x.keys); x.ep = G(1, pan);
+  const formants = (dest, set) => { const inp = G(1); set.forEach(([f, q, g]) => { const b = filt('bandpass', f, q); inp.connect(b); b.connect(G(g, dest)); }); return inp; };
+  x.ooh = formants(x.air, [[360, 2.6, 1.0], [800, 3.2, 0.55], [2600, 5, 0.1]]);
+  x.choir = formants(x.pad, [[600, 2.5, 1.0], [1050, 3.5, 0.6], [2700, 5, 0.2]]);
+  x.dhp = filt('highpass', 20, 0.7, p.drums); x.dr = G(1, x.dhp);
+  const seat = (v) => { const q = ctx.createStereoPanner(); q.pan.value = v; q.connect(G(1.2, x.dr)); return q; };
+  x.hatP = seat(0.28); x.shkP = seat(-0.4); x.rideP = seat(0.45); x.arpP = ctx.createStereoPanner(); x.arpP.pan.value = -0.35; x.arpP.connect(x.air);
+  x.brk = G(1, filt('highpass', o.breakHp || 320, 0.7, x.dr));
+  // a few milliseconds of delay on one side opens the break out without touching the kick and snare under it
+  { const m = ctx.createChannelMerger(2), d = ctx.createDelay(0.05), side = G(0.5, filt('highpass', 2500, 0.7, d)), inv = G(-1); d.delayTime.value = 0.009; x.brk.connect(side); d.connect(m, 0, 0); d.connect(inv); inv.connect(m, 0, 1); m.connect(x.dr); }
+  // sweep(t, to, seconds): move the filters from where they are to `to`
+  x.sweep = (t, to, dur) => { x.lps.forEach((lp) => { lp.frequency.setValueAtTime(x.cut, t); lp.frequency.exponentialRampToValueAtTime(to, t + Math.max(0.02, dur)); }); x.cut = to; };
+  x.drumHp = (t, from, to, dur) => { x.dhp.frequency.setValueAtTime(from, t); x.dhp.frequency.exponentialRampToValueAtTime(to, t + dur); };
+  return x;
+}
+// One bar of liquid drum and bass.  L says how much of each part plays.
+function liquidBar(E, def, L) {
+  const p = E.p, x = p.x, r = E.rnd, k = E.k, h = k % 8, prog = L.prog || def.prog, ci = prog[h % prog.length], ch = def.chords[ci], root = ch[0], notes = ch[1], maj = ch[2] === 'maj', D = x.dr;
+  const nextRoot = def.chords[h === 7 && L.nextChord != null ? L.nextChord : prog[(h + 1) % prog.length]][0];
+  let span = 1; while (h + span < prog.length && prog[h + span] === ci) span++;                 // bars this chord lasts from here
+  const fresh = h === 0 || prog[h - 1] !== ci || L.fresh;
+  if (L.crash) E.hit('crash', 0, 0.26 * L.crash, { rev: 0.4 });
+  if (L.riser) E.hit('riser', 0, 0.4 * L.riser, { rate: 2.9 / (E.bar * 2), rev: 0.3 });
+  // drums: a rolling two-step.  Kick on 1 and the "and" of 3, snare on 2 and 4.
+  if (L.kick) {
+    E.hit('kickDnb', 0, 0.7 * L.kick, { dest: D });
+    if (!L.half) E.hit('kickDnb', 10, 0.62 * L.kick, { dest: D });
+    if (L.kick >= 1 && h % 4 === 3 && !L.fill) E.hit('kickDnb', 7, 0.3, { dest: D });
+    E.duck(L.half ? [0] : [0, 10], 0.5, 0.08);
+  }
+  if (L.half) { E.hit('rim', 8, 0.4 * L.half, { rev: 0.4, dest: D }); }
+  if (L.snare) {
+    E.hit('snareDnb', 4, 0.62 * L.snare, { rev: 0.14, dest: D });
+    if (L.fill === 1) [[11, 0.2], [12, 0.5], [13, 0.28], [14, 0.4], [15, 0.54]].forEach(([s, g]) => E.hit('snareDnb', s, g * L.snare, { rev: 0.16, dest: D }));
+    else E.hit('snareDnb', 12, 0.62 * L.snare, { rev: 0.14, dest: D });
+  }
+  if (L.ghost) {                                             // ghost snares between the backbeats
+    E.hit('snareDnb', 7, 0.1 * L.ghost, { rate: 1.12, dest: D });
+    if (!E.vary || r() < 0.7) E.hit('snareDnb', 9, 0.07 * L.ghost, { rate: 1.16, dest: D });
+    if (L.fill !== 1 && (!E.vary || r() < 0.6)) E.hit('snareDnb', 15, 0.09 * L.ghost, { rate: 1.12, dest: D });
+    if (h % 2 && L.fill !== 1) E.hit('snareDnb', 14, 0.05 * L.ghost, { rate: 1.2, dest: D });
+  }
+  if (L.fill === 2) {                                        // a roll that climbs into the next bar
+    const g = L.roll == null ? 1 : L.roll;
+    for (let s = 0; s < 12; s++) E.hit('snareDnb', s, (0.07 + 0.03 * s) * g, { rate: 1 + s * 0.008, rev: 0.2, dest: D });
+    for (let s = 12; s < 16; s += 0.5) E.hit('snareDnb', s, (0.3 + 0.045 * (s - 12)) * g, { rate: 1.1 + (s - 12) * 0.02, rev: 0.2, dest: D });
+  }
+  if (L.hats) {                                              // closed hats on the eighths, accents off the beat, shuffled ghosts
+    for (let s = 0; s < 16; s += 2) E.hit(s === 14 && h % 2 ? 'hatO' : 'hatC', s, (s % 4 === 2 ? 1.0 : 0.6) * L.hats, { dest: x.hatP });
+    [3, 7, 11, 15].forEach((s, i) => { if (!(E.vary && r() < 0.25)) E.hit('hatC', s, (i % 2 ? 0.44 : 0.3) * L.hats, { rate: 1.07, dest: x.hatP }); });
+    if (h % 4 === 1) E.hit('hatO', 6, 0.55 * L.hats, { dest: x.hatP });
+  }
+  if (L.shaker) for (let s = 0; s < 16; s++) E.hit('shaker', s, (s % 2 ? 0.4 : 0.2) * L.shaker * (0.8 + 0.4 * r()), { dest: x.shkP });
+  if (L.ride) for (let s = 0; s < 16; s += 2) E.hit('ride', s, (s % 4 ? 0.22 : 0.38) * L.ride, { dest: x.rideP });
+  if (L.brk) { const base = k % 2 ? 8 : 0; for (let i = 0; i < 8; i++) E.slice(base + i, i * 2, 2, 0.9 * L.brk, { dest: x.brk }); }
+  if (L.rain) { if (k % 2 === 0) E.hit('rain', 0, 0.3 * L.rain, { rate: 2.9 / (E.bar * 2 + 0.12) }); }
+  // bass: a sine sub that moves, with a reese layer on top for the second drop
+  if (L.sub === 'long') E.line('sub', [[0, 15.5, root, 0.24]]);
+  else if (L.sub || L.reese) {
+    const gap = nextRoot - root, approach = gap === 0 ? 12 : Math.abs(gap) <= 2 ? 0 : gap + (gap > 0 ? -2 : 2);
+    const shape = k % 2 ? [[0, 7, 0], [8, 3, 7], [11, 3, maj ? 9 : 10, 12], [14, 1, 12], [15, 1, approach]] : [[0, 5, 0], [6, 2, 0], [8, 2, 12], [10, 4, 7], [14, 2, maj ? 4 : 5]];   // a major chord takes its third and sixth, a minor one its fourth and flat seventh
+    const line = (v) => shape.map(([s, l, m, sl]) => [s, l, root + m, (m ? 0.8 : 1) * v, sl == null ? null : root + sl]);
+    if (L.sub) E.line('sub', line(0.32 * L.sub));
+    if (L.reese) E.line('reese', line(0.28 * L.reese), { cutoff: 300 + 170 * (0.5 - 0.5 * Math.cos(TAU * k / 8)) });
+  }
+  // harmony
+  if (L.ep === 'comp') {
+    const hitsAt = k % 2 ? [[0, 3, 0.44], [4, 5, 0.34], [10, 5, 0.46], [15, 1, 0.24]] : [[0, 6, 0.5], [6, 4, 0.36], [11, 4, 0.43]];
+    hitsAt.forEach(([s, l, v]) => E.rhodes(notes, s, l, v * (L.epGain || 1), { dest: x.ep }));
+  } else if (L.ep === 'sparse') {
+    if (fresh || k % 2 === 0) E.rhodes(notes, 0, 14, 0.42 * (L.epGain || 1), { dest: x.ep, strum: 0.5, sustain: 0.4 });
+    if (k % 2) E.rhodes([notes[3] + 12, notes[1] + 12], 6, 8, 0.22 * (L.epGain || 1), { dest: x.ep, strum: 2 });
+  }
+  if (fresh) {
+    const len = span * 16;
+    if (L.pad) E.pad(notes, 0, len, { gain: 0.34 * L.pad, cutoff: 1400, attack: 0.5, release: 1.5, detune: 9, wide: true, dest: x.pad });
+    if (L.strings) E.pad([notes[2] + 12, notes[3] + 12], 0, len, { gain: 0.16 * L.strings, cutoff: 4200, attack: 1.2, release: 2, detune: 12, wide: true, dest: x.pad });
+    if (L.choir) E.pad([notes[0], notes[2], notes[3]], 0, len, { gain: 0.42 * L.choir, cutoff: 5000, attack: 0.9, release: 1.8, detune: 10, wide: true, dest: x.choir });
+  }
+  if (L.arp) E.line('pluck', [[0, 0], [3, 2], [6, 3], [8, 1], [11, 2], [14, 3]].map(([s, i]) => [s, 1, notes[i] + 12, (s % 8 === 0 ? 0.3 : 0.22) * L.arp]), { cutoff: 2000, dest: x.arpP });
+  if (L.lead && def.melody) {
+    const mel = (L.melody || def.melody)[h];
+    mel.forEach(([s, l, m], i) => {
+      if (E.vary && i > 0 && r() < 0.12) return;
+      if (def.voice === 'ooh') E.vox(m, s, l, 0.42 * L.lead, { dest: x.ooh, from: i === 0 ? m - 2 : mel[i - 1][2] }), L.bells && E.fm(m, s, l, 0.085 * L.bells, { ratio: 3.5, index: 0.8, decay: 0.6, sustain: 0.1, release: 0.2, dest: x.air });
+      else { E.fm(m, s, l, 0.2 * L.lead, { index: 1.8, indexDecay: 0.25, decay: 0.8, sustain: 0.2, release: 0.3, tine: 0.3, dest: x.air }); E.fm(m + 12, s, l, 0.05 * L.lead, { ratio: 3.5, index: 0.8, decay: 0.5, dest: x.air }); }
+    });
+  }
+  if (L.drops) {                                             // droplets: high bell notes that fall into the delay
+    const top = [notes[3] + 24, notes[1] + 24, notes[2] + 24, notes[0] + 36], steps = [[1, 9], [5, 13], [3, 10, 14], [6]][k % 4];
+    steps.forEach((s, i) => { if (!(E.vary && r() < 0.3)) E.fm(top[(k + i * 2) % 4], s, 1, 0.075 * L.drops * (0.7 + 0.6 * r()), { ratio: 3.5, index: 0.9, decay: 0.22, sustain: 0.05, release: 0.1, dest: x.air }); });
+  }
 }
 
 const drumHit = (name, sr) => DRUMS[name](sr, rng(name.length * 977 + name.charCodeAt(0) * 31 + name.charCodeAt(name.length - 1)));
@@ -1491,9 +1801,9 @@ const drumHit = (name, sr) => DRUMS[name](sr, rng(name.length * 977 + name.charC
 // ---- the four cues ----
 // Notes are MIDI numbers, positions are sixteenth-note steps within the bar.
 const CUES = {
-  // ALTAIR: deep house, 122 BPM, D minor.  Warm pad, filtered chord stabs that
-  // open and close over sixteen bars, round bass, soft four-on-the-floor.
-  altair: {
+  // ALTAIR (alternative): deep house, 122 BPM, D minor.  Warm pad, filtered chord
+  // stabs that open and close over sixteen bars, round bass, soft four-on-the-floor.
+  altairHouse: {
     bpm: 122, intro: 4, loop: 16, outro: 4, gain: 0.5, swing: 0.14, ir: 'plate', rev: 1.0, delayBeats: 0.75, fb: 0.34,
     hits: ['kickHouse', 'clap', 'hatC', 'hatO', 'shaker', 'rim'],
     chords: [[38, [53, 57, 60, 64]], [38, [53, 57, 60, 64]], [34, [50, 53, 57, 60]], [36, [52, 55, 57, 62]], [31, [53, 57, 58, 62]], [31, [53, 57, 58, 62]], [33, [55, 60, 62, 64]], [33, [55, 57, 61, 64]]],
@@ -1522,6 +1832,113 @@ const CUES = {
         const ph = (k % 2 === 0) ? [[2, 2, 69], [5, 1, 72], [8, 3, 74], [12, 2, 72]] : [[4, 2, 77], [7, 1, 76], [10, 4, 72]];
         ph.forEach(([s, l, m]) => { if (!(E.vary && r() < 0.2)) E.fm(m + (E.vary && r() < 0.15 ? 12 : 0), s, l, 0.27, { index: 1.6, rev: 0.45, dly: 0.35 }); });
       }
+    },
+  },
+
+  // ALTAIR: liquid drum and bass for the lounge, 174 BPM, in A flat / C minor,
+  // in the manner of 2005-06.  A rolling two-step with ghost snares and
+  // shuffled hats, a sine sub that moves, Rhodes ninth chords through a
+  // tremolo, string and choir pads, an "ooh" line.  The 64-bar loop is
+  //   0-15 first drop | 16-31 the line comes in | 32-39 breakdown | 40-47 build
+  //   48-55 second drop, on a second progression that starts from Fm9
+  //   56-63 home progression with everything playing, the last two bars turn round
+  //   into the top of the loop
+  altair: {
+    bpm: 174, intro: 8, loop: 64, outro: 4, gain: 0.5, swing: 0.1, ir: 'plate', rev: 1.0, delayBeats: 0.75, fb: 0.42, wide: true, usesBreak: true,
+    hits: ['kickDnb', 'snareDnb', 'hatC', 'hatO', 'shaker', 'ride', 'rim', 'crash', 'riser'],
+    // Abmaj9, Gm11, Cm9, Fm9, Bb9sus: bass note, then a rootless voicing
+    chords: [[32, [55, 58, 60, 63], 'maj'], [31, [53, 58, 60, 62]], [36, [58, 62, 63, 67]], [29, [56, 60, 63, 67]], [34, [56, 60, 63, 65]]],
+    prog: [0, 0, 1, 1, 2, 2, 3, 4],
+    progB: [3, 3, 1, 1, 0, 0, 2, 4],
+    melodyB: [
+      [[0, 6, 72], [6, 2, 75], [8, 8, 79]], [[0, 10, 80], [12, 4, 79]], [[0, 8, 77], [8, 2, 75], [10, 6, 74]], [[0, 12, 70]],
+      [[0, 6, 72], [6, 2, 74], [8, 8, 75]], [[0, 4, 79], [4, 10, 75]], [[0, 8, 74], [8, 8, 79]], [[0, 10, 77], [10, 2, 75], [12, 4, 72]],
+    ],
+    voice: 'ooh',
+    melody: [
+      [[0, 8, 75], [8, 2, 74], [10, 6, 72]], [[0, 12, 70]], [[0, 6, 74], [6, 2, 77], [8, 8, 74]], [[0, 4, 72], [4, 10, 70]],
+      [[0, 8, 79], [8, 2, 77], [10, 6, 75]], [[0, 12, 74]], [[0, 6, 72], [6, 2, 75], [8, 8, 79]], [[0, 10, 77], [10, 2, 75], [12, 4, 74]],
+    ],
+    setup(p, G, filt) { return liquidRig(p, G, filt, { trem: 0.4, tremHz: 4.7 }); },
+    bar(E) {
+      const { section: sec, k } = E, x = E.p.x, t = E.t, B = E.bar;
+      const L = { kick: 1, snare: 1, ghost: 1, hats: 1, shaker: 1, ride: 0, brk: 0.5, sub: 1, reese: 0, ep: 'comp', epGain: 1.15, pad: 1, strings: 0, choir: 0, arp: 0, lead: 0, crash: 0, fill: 0, riser: 0 };
+      if (sec === 'intro') {
+        Object.assign(L, { kick: 0, snare: 0, ghost: 0, hats: k >= 4 ? 0.7 : 0, shaker: k >= 2 ? 0.7 : 0, brk: k >= 4 ? 0.45 : 0, sub: k >= 4 ? 'long' : 0, ep: k >= 2 ? 'sparse' : 0, choir: 0.8, riser: k === 6, fill: k === 7 ? 2 : 0 });
+        if (k === 0) { x.cut = 500; x.sweep(t, 16000, B * 8); }
+        if (k === 4) x.drumHp(t, 2500, 40, B * 4);
+      } else if (sec === 'loop') {
+        if (k === 0 || k === 48) { if (x.cut < 17000) x.sweep(t, 18000, 0.03); x.dhp.frequency.setValueAtTime(20, t); }
+        if (k < 16) { L.crash = k % 8 === 0; L.arp = k >= 8 ? 0.8 : 0; L.fill = k % 8 === 7 ? 1 : 0; }
+        else if (k < 32) { L.crash = k === 16; L.lead = 1; L.strings = 1; L.arp = 0.6; L.reese = k >= 24 ? 0.6 : 0; L.sub = k >= 24 ? 0.8 : 1; L.ride = k >= 24 ? 0.8 : 0; L.fill = k % 8 === 7 ? 1 : 0; }
+        else if (k < 40) {                                   // breakdown: the drums fall away and the filter closes
+          Object.assign(L, { kick: 0, snare: 0, ghost: 0, hats: 0, shaker: k >= 36 ? 0.4 : 0, brk: 0, sub: 'long', ep: 'sparse', choir: 1, strings: 1, lead: k >= 34 ? 0.8 : 0, crash: k === 32 ? 0.8 : 0 });
+          if (k === 32) x.sweep(t, 700, B * 3);
+          if (k === 36) x.sweep(t, 1800, B * 4);
+        } else if (k < 48) {                                 // build: filter and break open over eight bars, one held breath, drop
+          Object.assign(L, { prog: this.progB, melody: this.melodyB, nextChord: 3, kick: 0, snare: 0, ghost: k >= 44 ? 0.8 : 0, hats: k >= 44 ? 0.9 : 0.5, shaker: 0.6, brk: k >= 42 ? 0.35 + 0.07 * (k - 42) : 0, sub: k < 47 ? 'long' : 0, ep: k >= 44 ? 'comp' : 'sparse', choir: 1, strings: 1, arp: k >= 44 ? 0.6 : 0, lead: 0, riser: k === 46, fill: k === 47 ? 2 : 0 });
+          if (k === 40) x.sweep(t, 18000, B * 7.5);
+          if (k === 42) x.drumHp(t, 2600, 70, B * 5.5);
+        } else {
+          L.crash = k % 8 === 0; L.ride = 1; L.hats = 1.1; L.brk = 0.6; L.sub = 0.8; L.reese = 0.7; L.strings = 1; L.arp = 0.8; L.lead = 1; L.bells = 1; L.fill = k === 55 ? 1 : 0;
+          if (k < 56) { L.prog = this.progB; L.melody = this.melodyB; L.nextChord = 0; }
+          if (k >= 62) { Object.assign(L, { kick: k === 62 ? 0.8 : 0, snare: 0, ghost: 0, ride: 0, reese: 0, bells: 0, lead: 0, hats: 0.6, brk: 0.3, sub: k === 62 ? 'long' : 0, ep: 'sparse', riser: k === 62, fill: k === 63 ? 2 : 0, roll: 0.8 }); if (k === 62) x.sweep(t, 2200, B * 2); }
+        }
+      } else {                                               // outro: Fm9, Bb9sus, then home
+        Object.assign(L, { prog: [3, 4, 0, 0], kick: k === 0 ? 0.8 : 0, half: 0, snare: 0, ghost: 0, hats: k < 2 ? 0.6 : 0, shaker: k < 2 ? 0.6 : 0, brk: 0, sub: k < 3 ? 'long' : 0, ep: k < 3 ? 'sparse' : 0, choir: k < 3 ? 1 : 0, strings: 1, crash: k === 0 ? 0.7 : 0 });
+        if (k === 0) x.sweep(t, 1400, B * 3);
+        if (k === 3) { const c = this.chords[0]; E.pad(c[1], 0, 20, { gain: 0.34, cutoff: 1500, attack: 0.3, release: 3.2, detune: 9, sub: true, wide: true, dest: x.pad }); E.fm(87, 0, 12, 0.12, { ratio: 3.5, decay: 1.6, dest: x.air }); E.line('sub', [[0, 14, 32, 0.4]]); return; }
+      }
+      liquidBar(E, this, L);
+    },
+  },
+
+  // CITY: night drive between the school and the clubs.  Atmospheric drum and
+  // bass at 170 BPM in C sharp minor: slower-moving, sadder, with rain on the
+  // windscreen (a tick-and-hiss texture and falling bell notes in the delay).
+  //   0-15 groove | 16-23 breakdown | 24-39 full, with the reese | 40-47 wind down, half time, back to the top
+  city: {
+    bpm: 170, intro: 8, loop: 48, outro: 4, gain: 0.5, swing: 0.08, ir: 'hall', rev: 1.1, delayBeats: 0.75, fb: 0.5, wide: true, usesBreak: true,
+    hits: ['kickDnb', 'snareDnb', 'hatC', 'hatO', 'shaker', 'ride', 'rim', 'crash', 'riser', 'rain'],
+    // C#m9, Amaj9, F#m11, G#m7
+    chords: [[37, [59, 63, 64, 68]], [33, [56, 59, 61, 64], 'maj'], [30, [57, 59, 61, 64]], [32, [54, 59, 63, 66]]],
+    prog: [0, 0, 1, 1, 2, 2, 3, 3],
+    progB: [2, 2, 3, 3, 1, 1, 0, 3],
+    melodyB: [
+      [[0, 6, 73], [6, 2, 76], [8, 8, 80]], [[0, 10, 78], [12, 4, 76]], [[0, 6, 75], [6, 10, 78]], [[2, 10, 71]],
+      [[0, 4, 73], [4, 4, 76], [8, 8, 80]], [[0, 12, 76]], [[0, 6, 75], [6, 10, 71]], [[0, 4, 71], [4, 4, 75], [8, 8, 78]],
+    ],
+    voice: 'bell',
+    melody: [
+      [[0, 3, 76], [4, 2, 75], [8, 8, 71]], [[2, 2, 68], [6, 10, 73]], [[0, 3, 76], [4, 2, 73], [8, 8, 71]], [[2, 2, 68], [6, 10, 69]],
+      [[0, 3, 73], [4, 2, 71], [8, 8, 69]], [[2, 2, 64], [6, 10, 68]], [[0, 3, 71], [4, 2, 75], [8, 8, 78]], [[0, 6, 75], [8, 8, 71]],
+    ],
+    setup(p, G, filt) { return liquidRig(p, G, filt, { trem: 0.55, tremHz: 3.4, breakHp: 450 }); },
+    bar(E) {
+      const { section: sec, k } = E, x = E.p.x, t = E.t, B = E.bar;
+      const L = { kick: 0.9, snare: 0.85, ghost: 1, hats: 0.75, shaker: 0.7, ride: 0, brk: 0.35, sub: 0.9, reese: 0, ep: 'comp', epGain: 1.05, pad: 1.1, strings: 0.9, choir: 0, arp: 0, lead: 0, crash: 0, fill: 0, riser: 0, rain: 1, drops: 1 };
+      if (sec === 'intro') {
+        Object.assign(L, { kick: 0, snare: 0, ghost: 0, hats: k >= 6 ? 0.5 : 0, shaker: k >= 4 ? 0.5 : 0, brk: 0, sub: k >= 4 ? 'long' : 0, ep: k >= 2 ? 'sparse' : 0, choir: 0.7, riser: k === 6, fill: k === 7 ? 2 : 0, roll: 0.6 });
+        if (k === 0) { x.cut = 600; x.sweep(t, 16000, B * 8); }
+      } else if (sec === 'loop') {
+        if (k === 0 || k === 24) { if (x.cut < 17000) x.sweep(t, 18000, 0.03); x.dhp.frequency.setValueAtTime(20, t); }
+        if (k < 16) { L.crash = k === 0 ? 0.8 : 0; L.lead = k >= 8 ? 1 : 0; L.fill = k === 15 ? 1 : 0; }
+        else if (k < 24) {                                   // breakdown
+          Object.assign(L, { kick: 0, snare: 0, ghost: 0, hats: k >= 20 ? 0.5 : 0, shaker: k >= 20 ? 0.5 : 0, brk: k >= 20 ? 0.5 : 0, sub: k < 23 ? 'long' : 0, ep: 'sparse', choir: 0.9, strings: 1, drops: 1.4, riser: k === 22, fill: k === 23 ? 2 : 0, roll: 0.7 });
+          if (k === 16) x.sweep(t, 900, B * 2);
+          if (k === 20) { x.sweep(t, 18000, B * 4); x.drumHp(t, 2400, 60, B * 3.5); }
+        } else if (k < 40) { L.crash = k % 8 === 0 ? 0.9 : 0; L.kick = 1; L.snare = 1; L.hats = 0.95; L.ride = 0.8; L.brk = 0.5; L.sub = 0.8; L.reese = 0.7; L.strings = 1; L.arp = 0.8; L.lead = 1; L.fill = k % 8 === 7 ? 1 : 0; if (k === 31) L.nextChord = 2; if (k >= 32) { L.prog = this.progB; L.melody = this.melodyB; L.bells = 0; L.nextChord = 0; } }
+        else if (k < 44) { L.arp = 0.6; L.strings = 1; L.fill = k === 43 ? 1 : 0; }
+        else {                                               // half time, then nothing but rain and the pad
+          Object.assign(L, { kick: k < 46 ? 0.8 : 0, half: k < 46 ? 1 : 0, snare: 0, ghost: 0, hats: k < 46 ? 0.5 : 0.3, brk: 0, sub: k < 47 ? 'long' : 0, ep: 'sparse', choir: 0.8, strings: 1, drops: 1.4, riser: k === 46, fill: k === 47 ? 2 : 0, roll: 0.6 });
+          if (k === 46) x.sweep(t, 2000, B * 2);
+        }
+      } else {
+        Object.assign(L, { prog: [2, 3, 0, 0], kick: k === 0 ? 0.8 : 0, half: k === 0 ? 1 : 0, snare: 0, ghost: 0, hats: k < 2 ? 0.4 : 0, shaker: 0, brk: 0, sub: k < 3 ? 'long' : 0, ep: k < 3 ? 'sparse' : 0, choir: k < 3 ? 0.8 : 0, strings: 1, rain: 1, drops: k < 3 ? 1.4 : 0 });
+        if (k === 0) x.sweep(t, 1200, B * 3);
+        if (k === 3) { const c = this.chords[0]; E.pad(c[1], 0, 20, { gain: 0.32, cutoff: 1300, attack: 0.3, release: 3.4, detune: 9, sub: true, wide: true, dest: x.pad }); E.fm(88, 0, 12, 0.1, { ratio: 3.5, decay: 1.8, dest: x.air }); E.line('sub', [[0, 14, 37, 0.38]]); return; }
+      }
+      liquidBar(E, this, L);
     },
   },
 
@@ -1670,13 +2087,15 @@ const SCENES = {
   'dorm-hall': { music: 'dorm', open: 1, musicLevel: 0.6, room: 1, fire: 0, space: 'hall', send: 0.3, vehicle: 0, tunnel: 0 },
   'common-room': { music: 'dorm', open: 1, musicLevel: 0.7, room: 0.6, fire: 1, space: 'hall', send: 0.2, vehicle: 0, tunnel: 0 },
   'campus-night': { music: null, room: 0, fire: 0, space: 'street', send: 0.1, vehicle: 0.7, tunnel: 0 },
-  'altair-street': { music: 'altair', open: 0, musicLevel: 1, room: 0, fire: 0, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
-  'altair-door': { music: 'altair', open: 0.35, musicLevel: 1, room: 0, fire: 0, space: 'street', send: 0.12, vehicle: 0.4, tunnel: 0 },
-  altair: { music: 'altair', open: 1, musicLevel: 1, room: 0.3, fire: 0, space: 'club', send: 0.22, vehicle: 0, tunnel: 0 },
+  'altair-street': { music: 'altair', open: 0, musicLevel: 1, room: 0, fire: 0, club: 1.5, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
+  'altair-door': { music: 'altair', open: 0.35, musicLevel: 1, room: 0, fire: 0, club: 1.5, space: 'street', send: 0.12, vehicle: 0.4, tunnel: 0 },
+  'altair-corridor': { music: 'altair', open: 0.6, musicLevel: 1, room: 0.2, fire: 0, club: 1.5, space: 'hall', send: 0.25, vehicle: 0, tunnel: 0 },
+  altair: { music: 'altair', open: 1, musicLevel: 1, room: 0.2, fire: 0, club: 1.5, space: 'club', send: 0.22, vehicle: 0, tunnel: 0 },
   'siberia-street': { music: 'siberia', open: 0, musicLevel: 1, room: 0, fire: 0, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
-  'siberia-door': { music: 'siberia', open: 0.3, musicLevel: 1, room: 0, fire: 0, space: 'hall', send: 0.3, vehicle: 0.3, tunnel: 0 },
-  siberia: { music: 'siberia', open: 1, musicLevel: 1, room: 0.3, fire: 0, space: 'club', send: 0.25, vehicle: 0, tunnel: 0 },
-  drive: { music: null, room: 0, fire: 0, space: 'street', send: 0.08, vehicle: 1 },
+  'siberia-door': { music: 'siberia', open: 0.3, musicLevel: 1, room: 0, fire: 0, club: 0.9, space: 'hall', send: 0.3, vehicle: 0.3, tunnel: 0 },
+  siberia: { music: 'siberia', open: 1, musicLevel: 1, room: 0.2, fire: 0, club: 0.9, space: 'club', send: 0.25, vehicle: 0, tunnel: 0 },
+  drive: { music: null, room: 0, fire: 0, club: 0, space: 'street', send: 0.08, vehicle: 1 },
+  'city-drive': { music: 'city', open: 1, musicLevel: 0.85, room: 0, fire: 0, club: 0, space: 'street', send: 0.08, vehicle: 1 },
   race: { music: 'race', open: 1, musicLevel: 0.9, room: 0, fire: 0, space: 'street', send: 0.08, vehicle: 1 },
   cutscene: { vehicle: 0, tunnel: 0 },
 };
@@ -1687,7 +2106,7 @@ function makeScenes(inst) {
     if ('music' in s) { if (s.music) inst.music.play(s.music, { fade: fade, at: at, intro: o.intro, vary: o.vary }); else inst.music.stop({ fade: fade, at: at }); }
     if (s.open != null) inst.music.openness(s.open, fade / 4, at);
     if (s.musicLevel != null) inst.musicIn.gain.setTargetAtTime(s.musicLevel, at == null ? inst.ctx.currentTime : at, fade / 3 + 0.005);
-    if (s.room != null || s.fire != null) inst.ambience({ room: s.room, fire: s.fire }, fade, at);
+    if (s.room != null || s.fire != null || s.club != null) inst.ambience({ room: s.room, fire: s.fire, club: s.club == null ? 0 : s.club }, fade, at);
     if (s.space || s.send != null) inst.space(s.space, s.send);
     if (s.vehicle != null) inst.vehicle.level(s.vehicle, fade / 3 + 0.005);
     if (s.tunnel != null) inst.vehicle.tunnel(s.tunnel, fade / 3 + 0.005, at);
@@ -1770,6 +2189,8 @@ const Sound13 = {
     openness(x, tc) { if (x == null) return live ? live.music.openness() : 1; whenLive((i) => i.music.openness(x, tc)); return x; },
     state() { return live ? live.music.state() : { cue: null, section: 'stopped', bar: 0, beat: 0, phase: 0, bpm: 0, openness: 1 }; },
     preload(name) { whenLive((i) => i.music.preload(name)); },
+    // play a pre-rendered loop in place of a generated cue: register('altair', 'music/altair-liquid.mp3', {bpm: 174, bars: 64})
+    register(name, source, o) { whenLive((i) => i.music.register(name, source, o)); },
     set vary(v) { whenLive((i) => { i.music.vary = !!v; }); },
   },
   // dialogue: duck by hand, for a fixed time, or route speech through the
@@ -1795,7 +2216,7 @@ const Sound13 = {
     for (let t = 0.25; t < seconds; t += 0.25) ctx.suspend(t).then(() => { inst._tick(); ctx.resume(); });
     return ctx.startRendering();
   },
-  _: { ENGINES, CUES, DRUMS, IRS, create, engineTables, footstep, doorSound, rustle, phoneBuzz, phoneSms, uiSound, collisionSound, fireLoop, roomLoop, renderBreak, makeIR, rng, BREAK_BPM, BREAK_PATTERN, drumHit },
+  _: { ENGINES, CUES, DRUMS, IRS, create, engineTables, footstep, doorSound, rustle, phoneBuzz, phoneSms, uiSound, collisionSound, fireLoop, roomLoop, clubLoop, clubGen, CLUB_SECONDS, renderBreak, makeIR, rng, BREAK_BPM, BREAK_PATTERN, drumHit },
 };
 Sound13.whenReady = new Promise((res) => { readyResolve = res; });
 

@@ -10,6 +10,8 @@ html,body{margin:0;height:100%;background:#020204;color:#d9dfee;font-family:Geor
 #keys{left:0;right:0;bottom:3.5%;text-align:center;font-size:clamp(9px,.95vw,13px);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
 #toast{right:3%;bottom:11%;width:min(30%,340px);background:rgba(4,8,22,.9);border:1px solid #4d6fe0;border-radius:10px;padding:12px 16px;font:14px/1.4 Helvetica,Arial,sans-serif;opacity:0;transition:opacity .8s}
 #toast small{display:block;color:#8fa8ff;letter-spacing:.2em;font-size:10px;margin-bottom:4px}
+#sub{left:0;right:0;bottom:9%;text-align:center;font:clamp(15px,1.75vw,25px)/1.35 Helvetica,Arial,sans-serif;color:#eef2ff;opacity:0;transition:opacity .25s;text-shadow:0 1px 2px #000,0 0 14px #000}
+#sub small{display:block;color:#8fa8ff;letter-spacing:.26em;font-size:.55em;margin-bottom:.35em}
 #title,#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(5,5,8,.55),rgba(5,5,8,.94));text-align:center}
 #end{opacity:0;transition:opacity 1.6s;pointer-events:none;background:rgba(1,2,5,.95)}
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.6s;pointer-events:none}
@@ -19,6 +21,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
 <div class="hud" id="place"><b>Altair</b>Port Aurelia · 23:20</div><div class="hud" id="goal"></div>
 <div class="hud" id="keys">W A S D move · Shift run · click to look with the mouse · Esc frees it</div>
 <div class="hud" id="toast"><small>VERA · NEW MESSAGE</small>Parking the bike. Go in.<br><b>My friends are at the bar.</b></div>
+<div class="hud" id="sub"></div>
 <div id="title"><h1>THE 13TH SIGN</h1><h2>Altair · walking demo</h2><button id="start">Go inside</button></div>
-<div id="end"><h1>ALTAIR</h1><h2>You found them · press R to walk it again</h2></div><div id="fade"></div></div>
-<script>window.DATA=/*data*/;</script><script>/*code*/</script></body></html>
+<div id="end"><h1>ALTAIR</h1><h2>You met Aria · press R to walk it again</h2><p style="position:absolute;bottom:24px;font:12px Helvetica,Arial,sans-serif;opacity:.55">Head, body and hair models by Vincent Freelance (CC BY) · Skeleton and some clips by Quaternius (CC0)</p></div><div id="fade"></div></div>
+<script>window.DATA=/*data*/;</script><script>/*sound*/</script><script>/*code*/</script></body></html>

@@ -1,0 +1,95 @@
+# racekit: the shared race code
+
+The approved Ridge Gate race, generalised. A road supplies `world.js` and `landmarks.js` (or its own list of files); everything else comes from this folder. With no `ROUTE` object the page **is** Ridge Gate: same handling, cameras, HUD, opening and stopwatch.
+
+## Merging a road onto the kit
+
+1. Keep `world.js`, `landmarks.js` and the road's own `media/`. Its copies of `engine.js`, `race.js`, `main.js`, `ui.js`, `sound.js`, `game.html` and `pack.py` are no longer used. If any was edited, move the edit into `ROUTE` (below) or bring it to the kit; do not copy the whole file over the kit.
+2. From the road's folder run `python3 ../../racekit/pack.py`. It writes `The-13th-Sign-<Title>.html` there. Useful options: `--out NAME`, `--skip forest,hall` (shared textures the road never samples), `--test '{"mode":"cruise"}'` (lay fields over `ROUTE` for a try-out).
+3. Every `.jpg`/`.png` in the road's `media/` becomes a texture with the file's name. `media/cars.json` + `cars.bin` there replace the kit's three street cars and are also readable by `landmarks.js` as `data.cars`.
+4. `drawEnvironment(s,x,yaw,b,bx,by,t,brake)`, `at`, `heading`, `height`, `surface`, `track`, `roadStart`, `finish`, `signs()` and `buildRoad()` must exist, as in the base. `b` is -10000 when no original rival bike is on the road. Extend `track` at least 120 m beyond `finish`.
+5. A road in more files lists them in `files.txt`, in loading order, e.g. `route academy tunnels bridge city world pass build`. They take the place of `landmarks world`; `ROUTE` may be in any of them. They load after engine.js and before bike.js and race.js.
+6. Optional functions a road may define: `setupRoute()` runs once when the page opens, before `signs()` and `buildRoad()` (make extra textures here; may be async); `parkedInView()` returns parked cars to draw with the traffic's shader, `[{m:CARMESH[name],k:'car',s,M,d:distance,vis:1,paint,brake:0,steer:0,lean:0}]`; `beaconSeen(p)`.
+7. Do not reuse these top-level names: BIKE CARMESH KD ME PAINTS RIGS RT dirPool fleet fleetDraw fleetList fxBuf fxPr fxVao gridS guidePace holdEnd kitCars meshVao nextRival ordinal paintOf reach rivalView roadFX rollTo sightline standings stay streetMesh thread trafficCars tunnelAt verdict.
+
+A countdown, guide car, parking bay or destination HUD written for one road should be removed: the kit has them.
+
+## ROUTE
+
+Put `const ROUTE={...};` at the top of `world.js`, ending in `};` on the same or a new line. Everything is optional except `id` and `title`.
+
+| Field | Meaning (default) |
+| --- | --- |
+| `id`, `title`, `place`, `when`, `region` | Hand-off name; title screen and result; caption at the start. `region` is the small line (PORT AURELIA / OCTOBER 2006) |
+| `mode` | `'race'`, `'timetrial'` or `'cruise'` (`race`) |
+| `opponents` | 0 to 7, see below. Race only; a cruise uses the first one as a guide |
+| `traffic` | `true`, a density (1 = a car about every 195 m in each lane) or `{density,lanes:[[x,dir],...],speed:[18,24],from:150,to,kinds:['saloon','offroad','taxi',...]}`. Repeat a kind to see it more often. `dir` is 1 with you, -1 oncoming; speeds in m/s |
+| `half` | How far the car's centre may go from the middle, metres: a number or `s=>...` for a road that changes width (4.61, Ridge Gate) |
+| `stop` | Metres along the road where the run really ends, past `finish`. After the flag everyone rolls on to it and stands still, and the hand-off fades only then |
+| `corner` | How much a corner slows the opponents (404, never more than 26 m/s off). Raise it on a tight, twisting road |
+| `air` | `s=>[sight,r,g,b]`: how far one can see and the fog colour there (an extra first value is ignored). Cars and headlamps then fade into the road's own fog and show up to `sight` away (120 to 620 m) |
+| `startX` | Player's grid position (-1.37; 2.3 in the right lane with traffic or in a cruise) |
+| `sections` | `[[s,'Name'],...]` shown on the HUD as you reach them |
+| `tunnels` | `[[from,to],...]`: echo, low overhead camera, hidden lamps |
+| `checkpoints` | Split marks in metres (20, 40, 60, 80 %) |
+| `limit`, `bonus`, `warn` | Time trial: seconds; seconds added at each checkpoint (number or list); clock goes red below `warn` (20) |
+| `failText`, `winText` | Heading of the result card |
+| `failGo` | `true`: running out of time also goes on to `next=`, with `won=0` (the retry card stays) |
+| `park`, `dest` | Cruise: `{from,to,x:[left,right]}` parking bay (last 46 m, full width); name on the HUD (`place`) |
+| `flyby` | Seconds of the crane shot before the lights (4.2, 0 for none) |
+| `intro` | `true` only for the Academy opening with Vera; needs an uncoloured bike as first opponent |
+| `music` | Level of the race loop (1; cruise .42) |
+| `fog`, `sight` | Distance at which headlamp pools fade (135, or .85 of `air`'s sight); how far from the road lamps may be seen across a bend (22, raise it in open country) |
+| `store` | Key for best time and result (`xiii.<id>`) |
+| `player`, `color` | `'bike'`: the player rides the superbike instead of driving the 911, see below. `color` is then the bike's paint (graphite) |
+
+**Opponent:** `{name,kind:'car'|'bike',color,pace:1,lane,amp,mesh,grid:[s,x]}`. `pace` 1 is Vera's; .97 is easy, 1.03 hard. `lane` is the metres from the centre they like, `amp` how far they wander. `color` is a name from `PAINTS` in race.js, `#rrggbb` or linear `[r,g,b]`. The player starts at the back of the grid.
+
+```js
+const ROUTE={id:'gemini',title:'GEMINI',place:'Warehouse Row',when:'Saturday 2:00 AM',mode:'race',
+ opponents:[{name:'Gemma',kind:'bike',color:'teal',lane:-1.6},{name:'Aria',kind:'car',mesh:'aria',lane:1}]};
+
+const ROUTE={id:'home',title:'GOING HOME',place:'The Docks',when:'Saturday 3:15 AM',mode:'timetrial',
+ limit:150,bonus:8,checkpoints:[1200,2600,4100],traffic:.4,failText:'Room check. You were not in it.'};
+
+const ROUTE={id:'to-siberia',title:'ALTAIR TO SIBERIA',place:'Downtown',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',
+ park:{from:2930,to:2948,x:[2.9,5.2]},half:s=>roadHalf(s),traffic:.8,opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.6}]};
+```
+
+**Race.** First over the line ends it; everyone takes the place they hold then. **Time trial.** No opponents; the clock starts on GO. Set `limit` from a clean run. **Cruise.** No countdown, position or clock. The guide keeps about 34 m ahead, slows and waits if you drop back and pulls up past the bay. The run ends when the car stands still in the bay; it brakes itself rather than overshoot.
+
+**Traffic** keeps its lane and its distance and is solid: hitting one square costs most of your speed, a scrape a little. Cars you have passed come round again ahead. Cars more than 800 m ahead wait, so a long road keeps its traffic where `from` and `to` put it; on a narrow stretch they move in from lanes that are wider than `half`. On Ridge Gate's two lanes there is room along the centre line between both directions.
+
+## New car models
+
+Files in the format of `wt-game/cars` (`name.json` + `name.dat`) need no code: write `mesh:'name'` (or list it in `traffic.kinds`). `pack.py` finds them in the road's `media/` or `wt-game/cars/media/`, and the model brings its own lamps, wheel size and steering hubs. Give no `color` to keep the model's own paint. Static models go in `cars.json`/`cars.bin` with a row in `CARMESH` (engine.js) for the lamps. Built-in names: `e911`, `996`. Default traffic is `saloon`, `offroad` and `taxi`, whose wheels turn. `sedan`, `suv` and `towncar` are the static cars shared with the street scenes: fine parked, wrong when moving. They are packed only when a road names them.
+
+**Cost.** Measured on an M5 with eight times the Keep Up road's traffic (about 75 cars within 460 m, 25 to 55 drawn): 12 to 18 ms a frame with a forced read-back, against 8 to 17 without the crowd.
+
+## Hand-off
+
+`#next=<relative url>` goes on with `from=<id>&won=0|1&time=<s>&place=<n>` and stores `{won,time,place,mode}` in session storage under `<store>.result`. A failed time trial stays on its retry card unless `failGo`.
+
+## What changed from the base
+
+- **race.js** New: PAINTS, paintOf, RT, ME, tunnelAt, KD, reach, rivalView, trafficCars, thread, guidePace, gridS, rollTo, holdEnd. Changed: `fresh` (opponents in `r.o`, traffic in `r.tr`; `r.b r.bx r.bv r.by r.lean` still read and write the first opponent), `raceStep`, `take`.
+- **engine.js** Changed: `meshes` (rest pose), vehicle shader (`paint`, `suit`, `ly`), `pose` (argument `slot`, draws the fleet). New: CARMESH, RIGS, meshVao, streetMesh, kitCars, fleet, sightline, fleetDraw, fxPr, dirPool, roadFX.
+- **main.js** Changed: `setup`, `start`, `command`, `point`, `putBack`, `leave`/`depart`, `pollPad`, `run`, `loop`. New: nextRival, stay. Gone: the global `checkpoints` (now `RT.checkpoints`).
+- **ui.js** Changed: `mist`, `lightFX`, `movie`, `mapHUD`, `raceUI`, `countdown`, `home`, `result`, `splitHUD`, `parkCard`, `paint`. New: ordinal, verdict, standings.
+- **sound.js** Changed: `soundStart` (third engine voice, only where there are other cars), `score` (no beeps in a cruise), `soundTick`.
+- **bike.js** New: BIKE (the player's motorcycle and every opponent rider's pose).
+- **game.html** unchanged. **pack.py** rewritten. **landmarks.js** unchanged; **world.js** only takes the ninth argument. Both are here for Ridge Gate and the tests.
+
+## Player on the bike
+
+`player:'bike'` in `ROUTE` is all a road needs. `bike.js` holds the single-track model and the live rider rig of `wt-game/bike`; `raceStep` calls `BIKE.drive` in place of the car's handling and fills in the same `r.s r.x r.v r.vel r.gear ...`, so contacts, HUD, map, recovery, time trial, cruise and hand-off work unchanged.
+
+- **Riding.** Lean is the steering. The rider tucks in by themselves at full throttle above 29 m/s, sits up under the front brake and hangs off in corners. Space is the rear brake, Shift the boost. It is quicker off the line than the 911 (0 to 60 in 3.1 s) and brakes a little less hard.
+- **Corner speed.** `BK.grip` (2.45) is how far cornering exceeds real tyres; it brings the bike to the opponents' pace at a believable 52 degrees of lean. Lower it to make a road harder. Slow down for right-angled corners: flat out, the bike runs wide into the barrier.
+- **Crash.** Losing more than 13 m/s in one blow, sliding too far, or meeting the barrier at more than 7 m/s sideways puts the rider down. They slide, the screen dips and they start again from rest on the centre line, about two seconds later. Nobody falls after the finish.
+- **Cameras.** Chase, low behind the tail, overhead, and from inside the helmet; the first two roll with the lean.
+- **Light on the road.** The kit calls `drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike)`. A road that declares the ninth argument should draw a motorcycle's light and shadow under the player when it is 1 (see world.js here: one lamp pool, one tail streak, a narrow shadow). A road that does not gets `x` = 10000, so its car light and shadow fall out of sight, and the kit lays the bike's pool on the road instead; its head lamp then does not light walls or scenery.
+
+## Tests
+
+`python3 pack.py` builds Ridge Gate; `python3 pack.py pack`, `bike`, `trial` and `cruise` build the test pages (ignored by git). `node check.cjs` runs the pilot without a browser: the first line must end `true 51.258...`.

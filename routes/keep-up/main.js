@@ -5,7 +5,7 @@ async function setup(){
  for(let i=0;i<b.length;i+=4){let spill=min(b[i],b[i+2])-b[i+1];if(spill>53){b[i]=18;b[i+1]=28;b[i+2]=22;b[i+3]=0}else if(spill>13){b[i]-=spill;b[i+2]-=spill}}
  g.putImageData(v,0,0);im=c}
  texture(k,im,!['actors','academy','forest','hero'].includes(k))}));
- data.images=null;meshes();signs();buildRoad();statusEl.style.display='none';window.ready=true;
+ data.images=null;if(!textures.city)texture('city',cityArt());meshes();kitCars();signs();buildRoad();statusEl.style.display='none';window.ready=true;
  if(!testing)run()
 }setup().catch(e=>{console.error(e.stack);statusEl.textContent=e.message})
 function trial(t,y=0,x=-1.37,cam=0){let S=fresh();S.s=y;S.x=x;S.b=y+10;S.bx=1.3;S.v=39;S.time=y/39;take(t,S,cam);return scene.toDataURL('image/jpeg',.93).split(',')[1]}
@@ -18,7 +18,7 @@ const hashArg=(()=>{let o={};for(const kv of location.hash.slice(1).split('&')){
 // only same-site relative addresses are followed: no scheme, no //host
 const nextUrl=FEAT.handoff&&hashArg.next&&!/^\s*([a-z][a-z0-9+.-]*:|[\\/]{2})/i.test(hashArg.next)?hashArg.next:'';
 const arrived=FEAT.handoff&&hashArg.from||'';
-const PARK={fade:4.2,go:5.3},checkpoints=[426,794,1350,1752];
+const PARK={fade:4.2,go:5.3};
 let recT=0,stuck=0,leaving=false,padAct=null,padWas=[],padSeen=false,padDev=null,hurt=0,unlock=false;
 const bindings={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftRight:'boost',ShiftLeft:'boost'};
 const held=new Set(),touches=new Map();
@@ -36,7 +36,7 @@ function pause(value){
  if(audio)(value?audio.suspend():audio.resume()).catch(()=>{})
 }
 function start(direct=false){
- try{soundStart()}catch(e){muted=true;audio=undefined}phase='play';r=fresh();clock=direct?19.56:0;cam=0;prev=performance.now();paused=false;changed=true;skipped=direct;elapsed=0;recT=stuck=hurt=0;leaving=false;
+ try{soundStart()}catch(e){muted=true;audio=undefined}phase='play';r=fresh();clock=direct?RT.t0:RT.fly;cam=0;prev=performance.now();paused=false;changed=true;skipped=direct;elapsed=0;recT=stuck=hurt=0;leaving=false;
  score();
 }
 function title(){
@@ -57,17 +57,17 @@ function command(k){
  if(FEAT.recover&&k===FEAT.recoverKey&&phase==='play'&&clock>=21&&!r.end&&!paused){recover();return}
  if(k==='KeyR'){clearKeys();start(true);return}
  if(phase==='menu'){
- if(k==='ArrowUp'||k==='ArrowDown')hover=hover===1?0:1;
+ if(k==='ArrowUp'||k==='ArrowDown')hover=RT.intro&&hover!==1?1:0;
  if(k==='Enter'||k==='NumpadEnter'||k==='Space')start(hover===1);
  return
  }
  if(k==='Escape'){
  if(paused||r.end)title();else pause(true);return
  }
- if(r.end){if(k==='Enter'||k==='Space'||k==='NumpadEnter'){if(nextUrl&&!leaving)leave();else start(true)}return}
+ if(r.end){if(k==='Enter'||k==='Space'||k==='NumpadEnter'){if(nextUrl&&!leaving&&!r.fail)leave();else start(true)}return}
  if(k==='KeyP'||paused&&k==='Enter'){pause(!paused);return}
  if(paused)return;
- if((k==='Space'||k==='Enter'||k==='NumpadEnter')&&clock<19.56){start(true);return}
+ if((k==='Space'||k==='Enter'||k==='NumpadEnter')&&clock<RT.t0){start(true);return}
  if(k==='KeyC'&&clock>=21){cam=(cam+1)%4;return}
  if(bindings[k]){held.add(k);applyKeys()}
 }
@@ -87,7 +87,7 @@ function point(e,down){
  e.preventDefault();let [x,y]=localPos(e);
  if(e.pointerType==='touch')mobile=true;
  if(phase==='menu'){
- hover=x>92&&x<560&&y>480&&y<545?1:0;
+ hover=RT.intro&&x>92&&x<560&&y>480&&y<545?1:0;
  changed=true;
  if(down){hud.focus();start(hover===1)}
  return
@@ -96,8 +96,8 @@ function point(e,down){
  if(down){
  hud.setPointerCapture(e.pointerId);
  if(paused){pause(false);return}
- if(r.end){if(r.end>1){if(nextUrl&&!leaving)leave();else start(true)}return}
- if(clock<19.56){start(true);return}
+ if(r.end){if(r.end>1){if(nextUrl&&!leaving&&!r.fail)leave();else start(true)}return}
+ if(clock<RT.t0){start(true);return}
  }
  let k=pads.find(([a,b,w,h])=>x>=a-5&&y>=b-5&&x<=a+w+5&&y<=b+h+5)?.[4];
  if(!mobile)return;
@@ -107,16 +107,21 @@ function point(e,down){
 }
 function release(e){touches.delete(e.pointerId);applyKeys()}
 // ---------- reset / recovery ----------
-// A short dip to black; at its darkest the car is set down on the road centre, straight and stopped. The clock and Vera keep running.
+// A short dip to black; at its darkest the car is set down on the road centre, straight and stopped. The clock and the others keep running.
+// Anyone about to drive through that spot is moved on first; in a cruise the car never lands beyond the start of the parking bay.
 function recover(){if(FEAT.recover&&!recT&&phase==='play'&&clock>=21&&!r.end){recT=.9;stuck=0;changed=true}}
-function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,gear:1,rpm:1050,shift:0,damage:0});hurt=0}
+function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,gear:1,rpm:1050,shift:0,damage:0});hurt=0;
+ if(r.ents.length>1||RT.mode!=='race'){
+  if(RT.park)r.s=min(r.s,max(0,RT.park.from-24));
+  if(RT.traffic){r.x=RT.startX;for(const e of r.tr)if(abs(e.s-r.s)<(e.dir<0?70:26)&&abs(e.x-r.x)<2.2)e.s=r.s+(e.dir<0?-40:60)}
+ }}
 // ---------- scene hand-off ----------
 function leave(){r.end=max(r.end,PARK.fade);changed=true}
 function depart(){
  if(leaving)return;leaving=true;
- let u=nextUrl,res={won:r.won,time:+r.finishTime.toFixed(2)};
- try{sessionStorage.setItem('xiii.ridge.gate.result',JSON.stringify(res))}catch(e){}
- if(!u.includes('#'))u+='#from=ridge-gate&won='+(+res.won)+'&time='+res.time;
+ let u=nextUrl,res={won:r.won,time:+r.finishTime.toFixed(2),place:r.place,mode:RT.mode};
+ try{sessionStorage.setItem(RT.store+'.result',JSON.stringify(res))}catch(e){}
+ if(!u.includes('#'))u+='#from='+RT.id+'&won='+(+res.won)+'&time='+res.time+'&place='+res.place;
  silence();location.href=u
 }
 // Sound cannot start before the first key or click. When a scene link opens the race directly, the score is lined up again on that first input.
@@ -137,7 +142,7 @@ function pollPad(){
  padDev=g;padAct={gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
  if(now.some((v,i)=>v&&!padWas[i]))wake();
  if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
- if(hit(0)&&(menu||paused||r.end>1||!over&&clock<19.56))command('Enter');
+ if(hit(0)&&(menu||paused||r.end>1||!over&&clock<RT.t0))command('Enter');
  if(hit(3))command('KeyC');
  if(hit(2)&&paused)command('KeyR');
  if(hit(8)){if(paused||over)command('Escape');else if(!menu&&clock>=21)recover()}
@@ -147,7 +152,7 @@ function pollPad(){
 function rumble(strong){try{padDev&&padDev.vibrationActuator&&padDev.vibrationActuator.playEffect('dual-rumble',{duration:170,strongMagnitude:strong,weakMagnitude:strong*.6})}catch(e){}}
 function run(){
  mobile=matchMedia('(pointer: coarse)').matches;
- try{best=Number(localStorage.getItem('xiii.ridge.gate.1'))||0}catch(e){}
+ try{best=Number(localStorage.getItem(RT.store+'.1'))||0}catch(e){}
  addEventListener('keydown',keypress);
  addEventListener('keyup',e=>{held.delete(e.code);applyKeys()});
  addEventListener('blur',()=>{clearKeys();if(phase==='play'&&!r.end)pause(true)});
@@ -159,6 +164,8 @@ function run(){
  if(arrived){start(false);unlock=true}
  requestAnimationFrame(loop)
 }
+// the name of the racer the player's gap is measured against: the one just ahead, or the closest behind when leading
+function nextRival(S){let a=null;for(const o of S.o){const d=o.s-S.s,q=a&&a.s-S.s;if(!a||(d>=0?q<0||d<q:q<0&&d>q))a=o}return a}
 let menuFrame=-1,slowFrames=0;
 function adaptFrame(ms){
  // Only the 3D image scales. Typography and gauges keep their original resolution.
@@ -174,7 +181,7 @@ function loop(ms){
  pollPad();
  if(phase==='menu'){
  if(changed||ms-menuFrame>55){menuFrame=ms;paint(-8-6*sin(ms*.00022),r,0,'menu');changed=false}
- }else if(paused||r.end>2.9&&!nextUrl){
+ }else if(paused||r.end>2.9&&(!nextUrl||r.fail)){
  if(changed){paint(clock);changed=false}
  }else{
  let before=clock;
@@ -183,20 +190,21 @@ function loop(ms){
  if(clock>=21){
  let done=r.end;
  elapsed+=min(.15,clock-max(21,before));
- if(nextUrl)r.park=1;
+ if(nextUrl&&!r.fail)r.park=1;
  if(recT>0){let was=recT;recT=max(0,recT-dt);if(was>.48&&recT<=.48)putBack()}
  const input=recT>0?{}:action;
  while(elapsed>=1/120){raceStep(r,1/120,input);elapsed-=1/120}
  if(!r.end){
- // split times at the four section marks of the progress bar
- if(FEAT.splits){r.splits=r.splits||[];while(r.splits.length<4&&r.s>=checkpoints[r.splits.length])r.splits.push({time:r.time,gap:(r.b-r.s)/max(12,r.s>r.b?r.bv:r.v),at:clock})}
+ // split times at the section marks of the progress bar
+ if(FEAT.splits&&RT.mode!=='cruise'){r.splits=r.splits||[];const C=RT.checkpoints;while(r.splits.length<C.length&&r.s>=C[r.splits.length]){const o=nextRival(r),i=r.splits.length;
+ r.splits.push({time:r.time,gap:o?(o.s-r.s)/max(12,r.s>o.s?o.v:r.v):0,name:o?o.d.name:'',plus:RT.mode==='timetrial'?Array.isArray(RT.bonus)?RT.bonus[i]||0:RT.bonus:0,at:clock})}}
  // parked against the rail for three seconds: put the car back without being asked
- if(FEAT.recover&&!recT){stuck=abs(r.x)>4.18&&r.v<2.5?stuck+dt:0;if(stuck>=3)recover()}
+ if(FEAT.recover&&!recT){stuck=abs(r.x)>(RT.halfAt?RT.halfAt(r.s)-.43:4.18)&&r.v<2.5?stuck+dt:0;if(stuck>=3)recover()}
  }
  if(r.damage>hurt+.3)rumble(r.damage>.8?.9:.5);hurt=r.damage;
- if(nextUrl&&r.end>=PARK.go)depart();
+ if(nextUrl&&!r.fail&&r.end>=PARK.go)depart();
  if(!done&&r.end){
- if(r.won&&(!best||best>r.finishTime)){best=r.finishTime;try{localStorage.setItem('xiii.ridge.gate.1',String(best))}catch(e){}}
+ if(r.won&&(!best||best>r.finishTime)){best=r.finishTime;try{localStorage.setItem(RT.store+'.1',String(best))}catch(e){}}
  clearKeys();
  }
  }

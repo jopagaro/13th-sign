@@ -4,8 +4,9 @@ Reads what p1_process.py baked for each prop and writes the pack:
   pack/props13.bin        per prop: vertices (16 bytes: xyz uint16 spread over the prop's own bounding box, normal int8 x3,
                           atlas layer int8, uv uint16 x2, 2 spare) then uint16 indices
   pack/props13.json       index: where each prop's vertices and indices are, its size, collision boxes, seat anchor, source
-  pack/props13_<n>.jpg    colour atlases (2048 px): base colour with the baked top light
-  pack/props13_<n>x.jpg   companion atlases (1024 px): R gloss, G metal, B glow
+  pack/props13_<n>.webp   colour atlases (2048 px): base colour with the baked top light
+  pack/props13_<n>x.webp  companion atlases (1024 px): R gloss, G metal, B glow
+  pack/props13_<n>n.webp  tangent-space normals (2048 px): the artist's carving, tufting and mouldings, lit live by the engine's lamps
   pack/sheet_<n>.jpg      nothing the game needs; the atlas with prop names drawn on it
 
   python3 p2_pack.py props.json <work dir> <pack dir>
@@ -82,6 +83,7 @@ for p, info in sorted(loaded, key=lambda t: -t[1]['size']):
 NLAY = 1 + max(r[0] for r in rects.values())
 col_at = np.zeros((NLAY, A, A, 3), 'f4'); aux_at = np.zeros((NLAY, A // 2, A // 2, 3), 'f4')
 col_at[:] = (.2, .15, .1)
+nrm_at = np.zeros((NLAY, A, A, 3), 'f4'); nrm_at[:] = (.5, .5, 1)
 
 index = {'atlas': A, 'layers': NLAY, 'vertex_bytes': 16, 'props': {}}
 blob = bytearray()
@@ -121,6 +123,11 @@ for p, info in loaded:
         a = np.asarray(Image.fromarray((a * 255).astype('u1')).resize((s2, s2), Image.BILINEAR)).astype('f4') / 255
     aux_at[layer, y0 // 2:y0 // 2 + s2, x0 // 2:x0 // 2 + s2] = a
 
+    nf = os.path.join(WORK, 'proc', name + '_nrm.npy')
+    if os.path.exists(nf):
+        nm = np.load(nf).astype('f4')[..., :3]
+        if nm.shape[0] == S: nrm_at[layer, y0:y0 + S, x0:x0 + S] = np.clip(fill(nm, valid), 0, 1)
+
     # ---- mesh: weld identical corners, remap the UVs into the atlas ----
     z = np.load(os.path.join(WORK, 'proc', name + '.npz'))
     pos = z['pos'].reshape(-1, 3); nrm = z['nrm'].reshape(-1, 3); uv = z['uv'].reshape(-1, 2)
@@ -153,12 +160,13 @@ open(os.path.join(OUT, 'props13.bin'), 'wb').write(bytes(blob))
 json.dump(index, open(os.path.join(OUT, 'props13.json'), 'w'), separators=(',', ':'))
 for l in range(NLAY):
     im = Image.fromarray((np.clip(col_at[l], 0, 1) * 255 + .5).astype('u1'))
-    im.save(os.path.join(OUT, 'props13_%d.jpg' % l), quality=84, optimize=True)
-    Image.fromarray((np.clip(aux_at[l], 0, 1) * 255 + .5).astype('u1')).save(os.path.join(OUT, 'props13_%dx.jpg' % l), quality=80, subsampling=0, optimize=True)
+    im.save(os.path.join(OUT, 'props13_%d.webp' % l), quality=82, method=6)
+    Image.fromarray((np.clip(aux_at[l], 0, 1) * 255 + .5).astype('u1')).save(os.path.join(OUT, 'props13_%dx.webp' % l), quality=80, method=6)
+    Image.fromarray((np.clip(nrm_at[l], 0, 1) * 255 + .5).astype('u1')).save(os.path.join(OUT, 'props13_%dn.webp' % l), quality=76, method=6)
     sh = im.copy().resize((1024, 1024)); d = ImageDraw.Draw(sh)
     for n, (ly, x, y) in rects.items():
         if ly == l:
             S = index['props'][n]['rect'][3]; d.rectangle([x // 2, y // 2, (x + S) // 2 - 1, (y + S) // 2 - 1], outline=(255, 255, 0)); d.text((x // 2 + 3, y // 2 + 2), n, fill=(255, 255, 0))
     sh.save(os.path.join(WORK, 'sheet_%d.jpg' % l), quality=85)
 sz = lambda f: os.path.getsize(os.path.join(OUT, f)) // 1024
-print('props', len(index['props']), 'triangles', total, 'layers', NLAY, 'bin', sz('props13.bin'), 'kB', 'atlases', [sz('props13_%d.jpg' % l) + sz('props13_%dx.jpg' % l) for l in range(NLAY)], 'kB')
+print('props', len(index['props']), 'triangles', total, 'layers', NLAY, 'bin', sz('props13.bin'), 'kB', 'atlases', [sz('props13_%d.webp' % l) + sz('props13_%dx.webp' % l) for l in range(NLAY)], 'kB')

@@ -29,7 +29,7 @@ float occ(vec3 a,vec3 b){float s=1.,da=a.z-MZS,db=b.z-MZS;
  da=a.y;db=b.y;if(da*db<0.){float t=da/(da-db);s*=inr(vec2(mix(a.x,b.x,t),mix(a.z,b.z,t)),DOOR);}return s;}
 vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0.);vec3 o=w+N*.05;
  for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
-vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.03);c=mix(c,vec3(.008,.02,.055),f);c=1.-exp(-c*1.5);return pow(c,vec3(.95));}`;
+vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
 uniform mat4 vp;uniform float tm;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
 void main(){w=a;n=b;uv=c;k=int(d+.5);
@@ -37,7 +37,7 @@ void main(){w=a;n=b;uv=c;k=int(d+.5);
  if(k==36){float t=c.y*c.y,ph=floor(a.x*5.+.5)*1.7;vec2 e=a.xy-chars[0].xy;float nr=smoothstep(1.,.2,abs(e.x))*smoothstep(1.2,.1,abs(e.y))*step(chars[0].z,1.5);
   w.y+=t*(.03*sin(tm*1.3+ph)+.015*sin(tm*2.9+ph*1.3))+t*nr*.5*e.y/(abs(e.y)+.2);w.x+=t*nr*.3*e.x/(abs(e.x)+.12);w.z+=t*nr*.1;}
  gl_Position=vp*vec4(w,1.);}`,`
-in vec3 w,n;in vec2 uv;flat in int k;uniform vec3 eye;uniform vec3 chars[NC];uniform sampler2D decor;uniform float tm;out vec4 frag;
+in vec3 w,n;in vec2 uv;flat in int k;uniform vec3 eye;uniform vec3 chars[NC];uniform sampler2D decor;uniform float tm,bt;out vec4 frag;
 ${LIGHTS}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -60,7 +60,7 @@ vec3 concrete(vec2 q,float wall){float n1=fbm(q*1.1),n2=fbm(q*6.+3.),n3=vn(q*70.
   float cr=abs(vn(q*1.7+40.)-.5);c*=.7+.3*smoothstep(0.,.012,cr);}
  return c;}
 // what a tube shows. p runs 0..1 across the glass (y up), var picks the programme, seed tells sets apart, wq is the place on the wall
-vec3 crt(vec2 p,float var,float seed,vec2 wq,out float lit){float bt=tm*2.3333;vec3 c=vec3(0.);lit=1.;
+vec3 crt(vec2 p,float var,float seed,vec2 wq,out float lit){vec3 c=vec3(0.);lit=1.;
  if(var<.5){vec2 z=(wq-vec2(0.,3.35))*vec2(1.,1.25);float r=length(z),a=atan(z.y,z.x),rr=r*.9-tm*.35,ring=smoothstep(.25,.0,abs(fract(rr)-.5)-.12),sg=step(.5,fract(a*.955+floor(rr)*.31+tm*.07));
   c=mix(vec3(.015,.05,.28),vec3(.22,.58,1.),ring*sg)+vec3(.7,.9,1.)*smoothstep(.05,.0,abs(fract(wq.x*.11-bt*.125)-.5)-.015)*.9+vec3(.4,.7,1.)*pow(1.-fract(bt),3.)*.22;}
  else if(var<1.5){vec2 g=vec2(p.x*38.,(1.-p.y)*22.+floor(tm*3.+seed*7.)),id=floor(g),f=fract(g);float len=3.+h(vec2(id.y,seed))*34.*step(.2,h(vec2(id.y*1.7,seed+2.)));
@@ -84,7 +84,7 @@ vec3 crt(vec2 p,float var,float seed,vec2 wq,out float lit){float bt=tm*2.3333;v
  return c;}
 void main(){
  vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;
- float al=abs(N.x)>.5?w.y:w.x;vec2 q=abs(N.z)>.5?w.xy:vec2(al,w.z);vec3 base=vec3(.5);float gloss=0.,sh=24.,alpha=1.,refl=0.,bt=tm*2.3333;vec3 emit=vec3(0.);
+ float al=abs(N.x)>.5?w.y:w.x;vec2 q=abs(N.z)>.5?w.xy:vec2(al,w.z);vec3 base=vec3(.5);float gloss=0.,sh=24.,alpha=1.,refl=0.;vec3 emit=vec3(0.);
  if(k==31){base=concrete(q,abs(N.z)>.5?0.:1.);gloss=.06;}
  else if(k==32){base=concrete(q,0.)*.62;float wet=smoothstep(.5,.72,fbm(q*.4+5.));gloss=.35+.9*wet;sh=60.+80.*wet;refl=.05+.3*wet;base*=1.-.35*wet;}
  else if(k==30){vec3 t=texture(decor,uv).rgb;base=mix(concrete(q,1.),vec3(.72,.76,.8)*(.75+.25*vn(q*40.)),t.r*smoothstep(.2,.55,fbm(q*5.)+.25));gloss=.06;}
@@ -92,7 +92,7 @@ void main(){
  else if(k==11){emit=texture(decor,uv).rgb*1.5;base=vec3(0.);}
  else if(k==12){base=vec3(.012,.014,.018);gloss=1.2;sh=120.;refl=.5;}
  else if(k==27){float f=fract(w.z/.085),rib=sin(f*3.1416);base=vec3(.10,.115,.14)*(.45+.6*rib)*(.8+.3*fbm(q*vec2(3.,9.)))*(.7+.3*smoothstep(0.,.8,w.z));gloss=.35*rib;sh=30.;}
- else if(k==33){float s=h(floor(q*13.+vn(q*4.)*2.5)),rib=uv.y>50.?abs(fract(q.x/.2)-.5):1.;base=vec3(.40,.43,.46)*(.62+.42*s)*(.8+.3*fbm(q*2.));
+ else if(k==33){float s=h(floor(q*46.+vn(q*11.)*3.)),rib=uv.y>50.?abs(fract(q.x/.2)-.5):1.;base=vec3(.36,.39,.42)*(.84+.2*s)*(.72+.4*fbm(q*2.3));
   float sm=abs(fract(uv.x/1.2)-.5)*1.2;base*=.6+.4*smoothstep(0.,.012,sm);if(uv.y>50.)base*=.6+.5*smoothstep(0.,.3,rib);gloss=.55;sh=40.;refl=.12;}
  else if(k==34){base=vec3(.03);gloss=1.6;sh=90.;refl=1.;}
  else if(k==35){vec2 g=q/vec2(.06,.03);float d=min(abs(fract(g.x+g.y)-.5),abs(fract(g.x-g.y)-.5)),wr=1.-smoothstep(.07,.13,d),fw=fwidth(g.x)+fwidth(g.y);
@@ -118,7 +118,7 @@ void main(){
  else if(k==41){float f=pow(abs(dot(N,V)),1.6);emit=EM[int(uv.x+.5)]*f*uv.y*.16*(.7+.3*vn(w.xy*3.+tm*.3));alpha=0.;base=vec3(0.);}
  else if(k==42){base=vec3(.028,.028,.03)*(.7+.6*vn(q*160.));gloss=.25;sh=20.;}
  else if(k==43){vec2 g=fract(q/.014)-.5;float hole=smoothstep(.34,.22,length(g)),lod=smoothstep(.4,1.2,fwidth(q.x)/.014);vec2 c=fract(uv)-.5;float cone=smoothstep(.42,.4,length(c))*(.5+.5*smoothstep(.1,.12,length(c)));
-  base=mix(vec3(.05,.052,.056)*(1.-.75*hole),vec3(.032),lod)+vec3(.02,.022,.03)*cone*mix(hole,.3,lod);gloss=.5;sh=30.;}
+  float rim=smoothstep(.03,.0,abs(length(c)-.4))+.6*smoothstep(.02,.0,abs(length(c)-.11));base=mix(vec3(.05,.052,.056)*(1.-.75*hole),vec3(.032),lod)+vec3(.05,.055,.065)*(cone+rim)*mix(hole,.35,lod);gloss=.5;sh=30.;}
  else if(k==44){base=vec3(.60,.56,.45)*(.82+.2*fbm(q*5.))*(1.-.3*smoothstep(.5,.8,fbm(q*2.+3.)));gloss=.2;sh=20.;}
  else if(k==45){float sc=vn(vec2(q.x*3.,q.y*90.))*vn(q*vec2(60.,4.));base=vec3(.15,.165,.19)*(.6+.55*fbm(q*2.5))*(.85+.4*sc);
   vec2 g=vec2(q.x/1.2,q.y);float sm=abs(fract(g.x)-.5)*1.2;base*=.55+.45*smoothstep(0.,.008,sm);vec2 rv=vec2(sm-.035,(fract(q.y/.2)-.5)*.2);base+=vec3(.12)*smoothstep(.014,.008,length(rv));gloss=.8;sh=28.;refl=.1;}
@@ -126,7 +126,7 @@ void main(){
   base=vec3(.13,.14,.155)*(.7+.75*mix(lz,.3,lod))*(.8+.3*fbm(q*1.5));gloss=.5+.6*mix(lz,.3,lod);sh=40.;refl=.06;}
  else if(k==47){float s=step(.5,fract((q.x+q.y)/.16));base=mix(vec3(.03),vec3(.72,.52,.04),s)*(.55+.5*fbm(q*9.));gloss=.15;}
  else if(k==48){vec3 c=EM[int(uv.x+.5)];base=c*.12;emit=c*.1*uv.y;gloss=1.3;sh=70.;refl=.25;}
- else if(k==49){vec2 g=q/.2;g.x+=.5*floor(g.y);float tuft=smoothstep(0.,.25,length(fract(g)-.5));base=vec3(.035,.035,.04)*(.5+.5*tuft);gloss=.7;sh=26.;}
+ else if(k==49){vec2 g=q/.2;g.x+=.5*floor(g.y);float tuft=smoothstep(0.,.25,length(fract(g)-.5));base=vec3(.06,.065,.08)*(.55+.45*tuft);gloss=.8;sh=22.;}
 /*#bikes.glsl*/
  else if(k>=60){vec4 c=PAL[k-60];base=c.rgb;gloss=c.a;sh=30.;}
  // dirt in the corners: walls darken toward the floor, floors toward the walls
@@ -136,7 +136,7 @@ void main(){
  vec3 sp;vec3 d=lights(w,N,V,sh,sp);
  if(k==36){vec3 s2;d+=lights(w,-N,V,sh,s2)*.9;sp+=s2*.4;}
  vec3 col=base*(vec3(.012,.017,.03)+d)*ao+sp*gloss*ao+emit;
- if(refl>0.){float fr=.25+.75*pow(1.-max(dot(V,N),0.),3.);col+=env(reflect(-V,N))*refl*fr*(k==34?vec3(.9,.95,1.):vec3(1.))*(.35+.65*min(1.,d.b*1.5+.3));}
+ if(refl>0.){float fr=.25+.75*pow(1.-max(dot(V,N),0.),3.);col+=env(reflect(-V,N))*refl*fr*(k==34?vec3(2.2,2.3,2.4):vec3(1.))*(.35+.65*min(1.,d.b*1.5+.3));}
  if(k==41){frag=vec4(emit,0.);return;}
  col=grade(col,w,eye);frag=alpha<1.?vec4(col*alpha+(k==36?(1.-exp(-sp*gloss*1.5))*(1.-alpha):vec3(0.)),alpha):vec4(col,1.);}`);
 const charPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
@@ -195,7 +195,15 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4&&abs(c.z-n.z)<1){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
-function update(dt){clock+=dt;const p=player;
+// the beat: the music's own clock when the club cue is playing, otherwise 140 a minute
+let BEAT=0,beatN=0,lastPh=0;
+function beat(dt){const S=window.Sound13,st=S&&S.music&&S.music.state();if(st&&st.bpm>0&&st.section!=='stopped'&&st.section!=='ended'){if(st.phase<lastPh-.5)beatN++;lastPh=st.phase;BEAT=beatN+st.phase}else{BEAT+=dt*BPS;beatN=floor(BEAT)}}
+// sound, if ../audio/sound13.js was packed in: the club's cue heard through the wall in the corridor, opening up past the curtain; footsteps
+function sound(p){const S=window.Sound13;if(!S||testing||state!=='play')return;if(!sound.on){sound.on=1;S.scene('siberia-door',{fade:1});S.door&&S.door('close',{heavy:true})}
+ const o=clamp(.1+.22*(p.y+11)/10,.1,.32)+.68*clamp((p.y+1.6)/5,0,1);if(abs(o-(sound.o??-1))>.01){sound.o=o;S.music.openness(o)}
+ const hall=p.y>1;if(hall!==sound.hall){sound.hall=hall;S.space&&S.space(hall?'club':'hall',hall?.25:.3)}
+ const st=floor(p.ph*2);if(p.v>.4&&st!==sound.st&&S.step)S.step('stone',p.v>2.5?1.2:.8);sound.st=st}
+function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
@@ -208,7 +216,7 @@ function update(dt){clock+=dt;const p=player;
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){const b=clock*BPS*PI+n.dance;n.z=n.z0+.028*abs(sin(b));n.h=n.h0+.3*sin(b*.25+n.dance*3);n.roll=.05*sin(b);n.pit=.025*sin(b*2)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){const b=BEAT*PI+n.dance;n.z=n.z0+.028*abs(sin(b));n.h=n.h0+.3*sin(b*.25+n.dance*3);n.roll=.05*sin(b);n.pit=.025*sin(b*2)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;n.x+=(lane-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
@@ -225,9 +233,9 @@ function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.004,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
- const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-clock*BPS%1)**2-.35))],i*4);LC.set(l.c,i*3)});
+ const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-BEAT%1)**2-.35))],i*4);LC.set(l.c,i*3)});
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
- common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
+ common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
  for(const k of chars){const ce=[k.x-c.eye[0],k.y-c.eye[1],k.z+1-c.eye[2]];if((hypot(ce[0],ce[1])<(k===player?.45:.5)&&abs(ce[2])<1.4)||dot(ce,fw)<-1.5)continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);

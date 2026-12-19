@@ -1,5 +1,5 @@
 // Phase-continuous motor voices run at fractions of crank speed.
-let audio,masters,loops,decoding,active=[],pipes=[],wind,grit,musicGain,liveGain,refTime,echoSend;
+let audio,masters,loops,decoding,active=[],pipes=[],others,wind,grit,musicGain,liveGain,refTime,echoSend;
 function soundStart(){
  if(!window.AudioContext&&!window.webkitAudioContext)return;
  if(!audio){
@@ -9,7 +9,10 @@ function soundStart(){
  masters=gain(muted?0:.81,dynamics);musicGain=gain(.8,masters);liveGain=gain(0,masters);
  let delay=audio.createDelay(.5);delay.delayTime.value=.142;echoSend=gain(0,delay);delay.connect(masters);
  liveGain.connect(echoSend);delay.connect(gain(.27,delay));
- for(let [m,harmonics] of [[0,[[3,.46],[4,.18],[6,1],[9,.4],[12,.44],[15,.16],[18,.25],[24,.18],[30,.12],[36,.11],[42,.05],[60,.057]]],[1,[[2,1],[4,.67],[6,.86],[7,.28],[8,.5],[10,.63],[13,.48],[16,.3],[20,.12],[24,.05]]]]){
+ const flat6=[[3,.46],[4,.18],[6,1],[9,.4],[12,.44],[15,.16],[18,.25],[24,.18],[30,.12],[36,.11]];
+ // a third voice for the nearest other car, only on roads that have any
+ others=RT.opponents.some(d=>d.k==='car')||RT.traffic;
+ for(let [m,harmonics] of [[0,[[3,.46],[4,.18],[6,1],[9,.4],[12,.44],[15,.16],[18,.25],[24,.18],[30,.12],[36,.11],[42,.05],[60,.057]]],[1,[[2,1],[4,.67],[6,.86],[7,.28],[8,.5],[10,.63],[13,.48],[16,.3],[20,.12],[24,.05]]],...(others?[[2,flat6]]:[])]){
  const o=audio.createOscillator(),pan=audio.createStereoPanner(),level=gain(0,pan);
  pan.connect(liveGain);let x=new Float32Array(64),y=x.slice();for(let [i,v] of harmonics){x[i]=v*sin(i*7.8);y[i]=v*cos(i*7.8)}
  o.setPeriodicWave(audio.createPeriodicWave(x,y));o.connect(level);o.start();pipes.push({o,level,pan})
@@ -42,7 +45,7 @@ function score(){
  let at=refTime+(i?21:0);a.start(max(audio.currentTime,at),max(0,audio.currentTime-at)%a.buffer.duration);active.push(a)
  }
  for(let i=0;i<4;i++){
- let start=refTime+19.56+i*.48;if(start<audio.currentTime-.11)continue;
+ let start=refTime+19.56+i*.48;if(RT.mode==='cruise'||start<audio.currentTime-.11)continue;
  let tone=audio.createOscillator(),a=audio.createGain();
  a.gain.value=0;a.gain.setValueAtTime(.091,start);a.gain.exponentialRampToValueAtTime(.00015,start+(i===3?.34:.19));tone.frequency.value=i===3?932:466;
  tone.connect(a);a.connect(masters);tone.start(start);tone.stop(start+.39);active.push(tone)
@@ -54,16 +57,25 @@ function soundTick(){
  if(!audio||!loops||paused)return;
  const n=audio.currentTime;
  const set=(param,v,q=.038)=>param.setTargetAtTime(v,n,q);
- set(musicGain.gain,(.81-.43*sm(.04,1.78,r.end))*(r.park?1-sm(PARK.fade,PARK.go,r.end):1));
+ set(musicGain.gain,(RT.music??(RT.mode==='cruise'?.42:1))*(.81-.43*sm(.04,1.78,r.end))*(r.park&&!r.fail?1-sm(PARK.fade,PARK.go,r.end):1));
  set(liveGain.gain,sm(20.928,21.04,clock)*(1-sm(.3,2.1,r.end)),.021);
  if(clock<20.86)return;
  let shake=1+.005*sin(89*clock)+.003*sin(46*clock);
- let v=r.v/60,b=r.bv,gas=!!action.gas;
- let h=max(0,1-abs(r.b-r.s)/51);
- set(echoSend.gain,.38*sm(1386,1402,r.s)*(1-sm(1572,1587,r.s)));
- set(pipes[0].o.frequency,shake*r.rpm/120,.025);set(pipes[1].o.frequency,(1700+min(1,b/54)*5260+sin(r.b*.05)*390)/120,.064);
+ let v=r.v/60,gas=!!action.gas;
+ const near=(list,q)=>{let n=null;for(const o of list)if(q(o)&&(!n||abs(o.s-r.s)<abs(n.s-r.s)))n=o;return n};
+ const bk=near(r.o,o=>o.k==='bike')||{s:-1e4,x:0,v:0},b=bk.v;
+ let h=max(0,1-abs(bk.s-r.s)/51);
+ set(echoSend.gain,.38*tunnelAt(r.s,(a,b)=>sm(a-6,a+10,r.s)*(1-sm(b-12,b+3,r.s))));
+ set(pipes[0].o.frequency,shake*r.rpm/120,.025);set(pipes[1].o.frequency,(1700+min(1,b/54)*5260+sin(bk.s*.05)*390)/120,.064);
  set(pipes[0].level.gain,(r.shift?.16:gas?.385:.237)+r.fire*.038+.014*sin(128*clock));
- set(pipes[1].level.gain,.256*h);set(pipes[1].pan.pan,clamp(.22*(r.bx-r.x),-.8,.8));
+ set(pipes[1].level.gain,.256*h);set(pipes[1].pan.pan,clamp(.22*(bk.x-r.x),-.8,.8));
+ if(pipes[2]){
+  // the pitch bends as it goes by
+  const c=near(r.o,o=>o.k==='car'),e=near(r.tr,()=>true),q=c&&(!e||abs(c.s-r.s)<abs(e.s-r.s)+12)?c:e,g=q?max(0,1-abs(q.s-r.s)/46):0;
+  if(q){const bend=1+clamp((q.s>r.s?1:-1)*(r.v-q.v)/340,-.2,.2);
+  set(pipes[2].o.frequency,bend*(1500+abs(q.v)*(q===c?92:48)+sin(q.s*.05)*160)/120,.06);set(pipes[2].pan.pan,clamp(.22*(q.x-r.x),-.8,.8))}
+  set(pipes[2].level.gain,(q===c?.25:.13)*g);
+ }
  set(wind.vol.gain,.033+.084*v+.13*r.fire+.27*r.damage**3);
  set(wind.filter.frequency,460+410*v+1170*r.fire);
  set(grit.vol.gain,.43*r.skid+.013*v);

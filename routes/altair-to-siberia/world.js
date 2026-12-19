@@ -1,358 +1,616 @@
-const finish=2370,track=[],zs=[],hd=[],sl=[],roadStart=-60;
+// Route: Altair Lounge (downtown Port Aurelia) to Siberia (industrial district). A night drive, not a race.
+// world.js holds the road line, the street shader, the building kit and the per-metre street furniture.
+// landmarks.js paints the two texture sheets and places the buildings and set pieces district by district.
+const ROUTE={id:'cruise-altair-siberia',title:'ALTAIR TO SIBERIA',place:'Marlowe Street',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',
+ opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,
+ park:{from:2931,to:2951,x:[5.3,7.6]},half:s=>roadHalf(s),
+ traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:90,to:2840},
+ parkedCars:[{mesh:'v10'},{mesh:'tourer'}],
+ sections:[[0,'Marlowe Street'],[345,'Financial District'],[935,'Lantern Row'],[1262,'The Old Quarter'],[1545,'Under the Freeway'],[1876,'Canal Drawbridge'],[2090,'Warehouse Row'],[2560,'The Docks']],
+ checkpoints:[900,1545,2090,2560]
+};
+const finish=2960,track=[],roadStart=-96,roadEnd=3150;
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
-const turns=[[55,235,.52],[199,431,-.69],[407,635,.68],[623,778,-.48],[765,946,.62],[935,1198,-.73],[1180,1400,.68],[1375,1530,-.29],[1510,1770,-.61],[1708,1980,.37]];
-function heading(s){let h=0;for(let [a,b,y] of turns)if(s>a&&s<b)h+=y*sin(PI*(s-a)/(b-a))**2;return h}
-function height(s){return 6*sm(54,260,s)-14*sm(265,542,s)+7*sm(570,821,s)-19*sm(832,1190,s)+7*sm(1230,1370,s)-13*sm(1566,1820,s)+8*sm(1865,2190,s)-4*sm(2210,2500,s)}
-let tx=0,ty=roadStart;
-for(let j=roadStart;j<2700;j++){
- track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)
-}
+const pick=a=>a[floor(rnd()*a.length)%a.length];
+// Net changes of direction (city corners), not wiggles: [start, end, yaw gained]
+const bends=[[262,342,-1.40],[855,935,1.30],[1080,1160,.2],[1160,1240,-.2],[1255,1325,-.75],[1440,1510,.95],[1620,1740,-.25],[2150,2260,.35],[2380,2440,-.3],[2500,2575,-1.25],[2700,2800,.2]];
+function heading(s){let h=0;for(const [a,b,y] of bends)h+=y*sm(a,b,s);return h}
+function height(s){return 2.5*sm(380,640,s)+9*sm(960,1250,s)-13*sm(1340,1640,s)+5.5*sm(1800,1960,s)-5.5*sm(2000,2160,s)-1.2*sm(2560,2900,s)}
+// Kerb face, metres from the centre line. The old quarter and the bridge are narrower.
+// Outside Siberia both kerbs stand back two metres, which makes room for the line of cars at the door.
+const kerb=s=>5.9-1.0*sm(890,940,s)+1.0*sm(1490,1540,s)-.7*sm(1840,1870,s)+.7*sm(2090,2120,s)+2*(sm(2872,2896,s)-sm(2996,3020,s));
+const roadHalf=s=>min(4.61,kerb(s)-1.29)+2*(sm(2922,2928,s)-sm(2966,2972,s));
+// Parking bays cut into the sidewalk: [from, to, side]
+const BAYS=[[-40,34,1],[106,186,-1],[146,222,1],[348,436,-1],[358,436,1],[470,512,1],[516,596,1],[634,728,-1],[634,684,1],[744,786,-1],[812,846,-1],[2100,2134,1],[2214,2300,-1],[2256,2300,1],[2380,2466,-1],[2440,2486,1],[2566,2612,1],[2644,2700,-1],[2776,2840,-1],[2820,2866,1]];
+const kerbE=(s,e)=>{let w=0;for(const [a,b,f] of BAYS)if(f===e&&s>a-3&&s<b+3)w=max(w,2.3*sm(a-3,a+1,s)*(1-sm(b-1,b+3,s)));return kerb(s)+w};
+const zone=s=>s<900?0:s<1520?1:s<1840?2:s<2100?3:4;
+const crossings=[45,235,450,610,800];
+let tx=0,ty=300;
+for(let j=roadStart;j<roadEnd+80;j++){track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
-const skyColor=[.105,.14,.207];
-const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;
-uniform mat4 vp;out vec2 v;out vec3 w,co;flat out int k;
-void main(){w=a;v=b;co=c.rgb;k=int(c.a);gl_Position=vp*vec4(a,1.);}`,`
-in vec2 v;in vec3 w,co;flat in int k;
-uniform sampler2D road,forest,bark,academy,signs,hall;
-uniform vec3 eye;uniform vec4 car,bike;uniform float brake;
+// Traffic signals: one 18 s cycle, offset from crossing to crossing. Returns 0 red, 1 amber, 2 green for the main street.
+const sigState=(s,t)=>{let p=((t+s*.137)%18+18)%18;return p<8?2:p<10?1:0};
+const sigCross=(s,t)=>{let p=((t+s*.137)%18+18)%18;return p<10?0:p<16?2:1};
+const sigCol=[[1,.07,.04],[1,.62,.08],[.1,1,.45]];
+const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;layout(location=3) in float hh;
+uniform mat4 vp;uniform float refl;uniform vec3 eye;out vec2 v;out vec3 w,co,rel;flat out int k;out float hz;
+void main(){vec3 p=a;if(refl>0.)p.z=a.z-hh*(1.+refl);w=p;v=b;co=c.rgb;k=int(c.a);hz=hh;rel=p-eye;gl_Position=vp*vec4(p,1.);}`,`
+in vec2 v;in vec3 w,co,rel;flat in int k;in float hz;
+precision highp sampler2DArray;
+uniform sampler2D road,forest,sig;uniform sampler2DArray walls;
+uniform vec3 eye,fogc;uniform vec4 car,bike;uniform float brake,time,refl,far;
 out vec4 frag;
+const float IX[5]=float[5](45.,235.,450.,610.,800.);
 float sq(float a){return a*a;}
 float spot(vec2 k,float r){return exp(-dot(k,k)*r);}
 float cone(vec2 d){float y=d.y;return smoothstep(1.6,3.3,y)*(1.-smoothstep(9.,37.,y))*exp(-sq(d.x/(1.95+.17*y)));}
+float kerbW(float y){return 5.9-smoothstep(890.,940.,y)+smoothstep(1490.,1540.,y)-.7*smoothstep(1840.,1870.,y)+.7*smoothstep(2090.,2120.,y)+2.*(smoothstep(2872.,2896.,y)-smoothstep(2996.,3020.,y));}
+float hash(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
+// A window with a room behind it. q counts panes, sz is one pane in metres, r the view ray (right, down, in).
+vec3 room(vec2 q,vec2 sz,float kind,vec3 r,out float glow){
+ int ty=int(floor(kind)),stock=-1;if(ty>=100){stock=ty-100;ty=3;if(stock==10||stock==2)ty=4;if(stock==7)ty=6;}
+ float sd=fract(kind)*37.,fw=fwidth(q.x)+fwidth(q.y);
+ vec2 id=floor(q),f=fract(q),p=f*sz;
+ float h1=hash(id+sd),h2=fract(h1*17.31),h3=fract(h1*91.7),h4=fract(h1*313.3),lvl=hash(vec2(id.y*3.1+sd,7.7));
+ float on=ty==0?0.:ty==1?max(step(.86,h1),step(.64,lvl)*step(.22,h1)):ty==2?step(.6,h1):ty==8?step(.93,h1):1.;
+ vec3 lamp=ty==1?mix(vec3(1.,.83,.58),vec3(.72,.88,1.),step(.45,fract(sd*3.3)))*(.5+.4*h2):ty==2?mix(vec3(1.,.66,.32),vec3(1.,.82,.56),h2)*(.4+.6*h3):ty==3?mix(vec3(1.,.87,.64),vec3(.93,.95,1.),step(.62,h2))*1.05:ty==4?vec3(1.,.8,.58)*1.1:ty==5?vec3(1.,.74,.4):ty==6?mix(vec3(1.,.16,.3),vec3(.3,.35,1.),step(.6,h2))*.6:ty==8?vec3(.2,.38,1.)*.5:vec3(1.,.7,.38)*.8;
+ vec3 glass=vec3(.012,.015,.024)+vec3(.05,.06,.09)*pow(1.-clamp(r.z,0.,1.),3.);
+ lamp*=ty>=3&&ty!=6&&ty!=8?2.3:1.75;vec3 mean=mix(glass,lamp*.4,on);glow=on;
+ if(on<.5)return glass*(1.+.8*h2);
+ float dep=ty>=3?3.4:ty==1?5.5:3.6,ext=ty>=3?1.1:.6;r.z=max(r.z,.04);
+ vec2 lo=vec2(-ext,ty>=3?-.5:-.4),hi=vec2(sz.x+ext,sz.y+(stock>=0?.06:ty>=3?.5:.9));
+ float tx=(r.x>0.?hi.x-p.x:lo.x-p.x)/(abs(r.x)<.001?.001:r.x),td=(r.y>0.?hi.y-p.y:lo.y-p.y)/(abs(r.y)<.001?.001:r.y),tz=dep/r.z,t=min(tx,min(td,tz));
+ vec3 H=vec3(p,0.)+r*t;vec3 c;
+ vec3 paper=mix(vec3(.62,.54,.42),mix(vec3(.5,.28,.24),vec3(.34,.42,.4),h3),h2*step(1.5,float(ty)));
+ if(t==tz){
+  c=paper*(.82+.18*step(.5,fract(H.x*1.4)));
+  // the far wall carries a rail, frames or shelves, so no lit room is an empty box
+  float up_=hi.y-H.y;vec2 g=vec2(fract(H.x*(.5+.3*h2)+h3),up_);
+  if(ty>=3){float f_=step(.18,g.x)*step(g.x,.82)*step(1.25+.3*h4,g.y)*step(g.y,2.05+.3*h4),inn=step(.24,g.x)*step(g.x,.76)*step(1.34+.3*h4,g.y)*step(g.y,1.96+.3*h4);
+   c=mix(c,mix(vec3(.12,.07,.04),.3+.16*cos(vec3(0.,.9,1.9)+6.3*hash(vec2(floor(H.x*(.5+.3*h2)+h3),h1)))+.12*sin(H.x*9.)*sin(H.y*7.),inn),f_);c*=1.-.45*step(up_,.95);c*=1.-.5*step(abs(up_-.97),.035);}
+ }
+ else if(t==td)c=r.y<0.?vec3(.42)+2.2*smoothstep(.5,.3,abs(fract(H.x*.55)-.5))*step(abs(H.z-dep*.5),.35):vec3(.24,.18,.14);
+ else c=paper*.7;
+ vec3 L=vec3(sz.x*.5,lo.y+.3,dep*.5)-H;float li=.28+1.15/(1.+.5*dot(L,L));
+ c*=li;
+ // furniture and figures stand on a card half way in
+ float ts=dep*(stock>=0?.2+.1*h4:.34+.2*h4)/r.z;
+ if(ts<t){vec2 s=p+r.xy*ts;float hh=stock>=0?min(sz.y*.94,2.7):min(hi.y-lo.y-.5,2.35),sx=s.x/hh+h3*3.,row=floor(sx);vec2 uv=vec2(fract(sx),1.-(hi.y-s.y)/hh);
+  if(uv.y>0.&&uv.y<1.&&(ty>=3||hash(vec2(row,h1))>.35)){float idx=stock>=0?float(stock):ty==3?(h2>.55?1.:0.):ty==4?2.:ty==1?3.:ty==2?4.:ty==7?5.:ty==5?6.:7.;
+   vec4 g=textureLod(sig,vec2((mod(idx,8.)+uv.x*.98+.01)/8.,(clamp(uv.y,.02,.99)+floor(idx/8.))*.0625),clamp(fw*28.-1.,0.,4.));if(g.a>.5){c=mix(vec3(dot(g.rgb,vec3(.33,.5,.17))),g.rgb,.72);c=c*(.12+.42*c)*(.6+.5*li);}}}
+ c*=lamp*1.15;
+ // lamps hung a little way in
+ if(ty==4||ty>=5&&ty<8||stock==14||stock==8){float tp=.9/r.z;if(tp<t){vec2 s=p+r.xy*tp;float gx=1.25,xx=(fract(s.x/gx+h3)-.5)*gx,yy=s.y-(hi.y-2.45);
+  float cord=step(abs(xx),.012)*step(yy,0.),sh=length(vec2(xx,max(yy,-.02)*1.5));c=mix(c,vec3(.03),cord);if(yy>-.02&&sh<.17)c=lamp*1.5;c+=lamp*.35*exp(-dot(vec2(xx,yy),vec2(xx,yy))*9.);}}
+ if(ty==2){float w=sz.x*(.14+.3*h3),e=min(p.x,sz.x-p.x);if(e<w)c=lamp*mix(vec3(.5,.42,.34),vec3(.42,.16,.14),step(.6,h4))*(.5+.35*sin(p.x*38.)*clamp(1.-fw*9.,0.,1.));if(h4>.72&&p.y<sz.y*.5)c=lamp*vec3(.62,.52,.4);}
+ if(ty==1&&h3>.6&&p.y<sz.y*(h3-.35)){float b=step(.3,fract(p.y*15.));c=mix(c*.5,lamp*.5,mix(.7,b,clamp(1.-fw*12.,0.,1.)));}
+ float bar=ty==2?min(abs(p.x-sz.x*.5),abs(p.y-sz.y*.48)):ty==5||ty==1?min(abs(fract(p.x/1.05+.5)-.5)*1.05,abs(p.y-min(sz.y*.72,2.4))):ty==4?abs(p.y-sz.y*.8):9.;
+ c=mix(c,vec3(.02),(1.-smoothstep(.025,.04+fw*.5,bar))*clamp(1.2-fw*2.,0.,1.));
+ return mix(c,mean,clamp(fw*2.2-.35,0.,1.));
+}
+vec3 signal(float s){float p=mod(time+s*.137,18.);return p<8.?vec3(.1,1.,.45):p<10.?vec3(1.,.62,.08):vec3(1.,.07,.04);}
+float puddle(vec2 p){return max(0.,(texture(road,p*.134).r*.78+texture(road,p*.79).r*.22-.53)*3.);}
 void main(){
 float d=length(w-eye);
-vec3 col=co;
+vec3 col=co,em=vec3(0.);
 if(k==1){
- float x=v.x,y=v.y;
- float u=texture(road,v*.134).r;
- float grain=texture(road,v*.79).r;
- float b=texture(road,vec2(x*.852,y*.064)).r;
- float wtr=max(.0,(u*.78+grain*.22-.53)*3.);
+ float x=v.x,y=v.y,kw=kerbW(y);
+ float u=texture(road,w.xy*.134).r,grain=texture(road,w.xy*.79).r,b=texture(road,vec2(x*.852,y*.064)).r;
+ float zOld=smoothstep(880.,930.,y)*(1.-smoothstep(1500.,1545.,y));
+ float zFw=smoothstep(1552.,1566.,y)*(1.-smoothstep(1792.,1806.,y));
+ float zBr=smoothstep(1898.,1900.,y)*(1.-smoothstep(2060.,2062.,y));
+ float zIn=smoothstep(2080.,2110.,y),zDt=1.-smoothstep(880.,930.,y);
+ float inter=0.,cw=0.,stopb=0.;vec3 wash=vec3(0.);
+ for(int i=0;i<5;i++){float dy=y-IX[i];inter=max(inter,1.-smoothstep(7.,7.5,abs(dy)));
+  cw=max(cw,1.-smoothstep(1.35,1.45,abs(abs(dy)-9.7)));
+  stopb=max(stopb,(1.-smoothstep(.2,.28,abs(dy+12.8)))*step(.3,x));
+  wash+=signal(IX[i])*exp(-sq((dy+15.)/11.));}
+ float gut=smoothstep(kw-1.15,kw-.1,abs(x))*(1.-inter);
+ float wtr=max(max(0.,(u*.78+grain*.22-.53)*3.)*(1.-.85*zFw),gut*(.25+.7*u));
+ float drip=zFw*smoothstep(.71,.8,texture(road,w.xy*.05).r);wtr=max(wtr,drip);
  float rou=.40+.61*u+.22*grain+.18*b;
- float street=mod(y+18.,36.)-18.;
- float under=step(1392.,y)*(1.-step(1584.,y));
- float bridge=smoothstep(1820.,1850.,y);
- vec2 D=vec2(x-car.x,y-car.y);vec2 E=vec2(x-bike.x,y-bike.y);
  float reflectance=.31+wtr*.79;
- vec3 albedo=mix(vec3(.132,.158,.204),vec3(.18,.183,.19),under);
- albedo*=1.-.49*smoothstep(4.6,6.5,abs(x));
- float width=max(.012,fwidth(x));
- float paint=1.-smoothstep(.052-width*.4,.061+width,abs(abs(x)-.123));
- float line=1.-smoothstep(.06-width*.4,.071+width,abs(abs(x)-4.76));
- float broken=step(1836.,y)*step(mod(y,8.),4.)*(1.-smoothstep(.05,.08+width,abs(x)));
- float pavement=smoothstep(9.,16.,y);
- albedo=mix(albedo,vec3(.9,.60,.161),paint*pavement*(1.-bridge)*.83);
- albedo=mix(albedo,vec3(.61,.66,.68),pavement*max(line,broken));
- float strips=step(2369.,y)*step(y,2372.);
- albedo+=strips*vec3(.62)*step(1.,mod(floor(x/.48)+floor(y/.48),2.));
- float seam=step(1835.,y)*smoothstep(17.86,17.99,mod(y,18.));
- albedo*=1.-.39*seam;
- float lanes=exp(-sq((abs(abs(x)-2.34)-.87)/.34))*.1;
- col=albedo*(rou-lanes)*(.73+.27*grain);
- float lit=spot(vec2((abs(x)-4.)*.72,street*.47),.108);
- vec3 sodium=mix(vec3(1.,.656,.315),vec3(.78,.91,1.),bridge);
- col+=sodium*(.15*lit+.51*reflectance*exp(-sq((abs(x)-4.45)*1.47)-sq(street/10.)));
- col+=vec3(.83,.46,.17)*under*(.15+.18*exp(-sq((mod(y+6.,12.)-6.)*.36)));
- col+=vec3(.09,.12,.17)*reflectance*bridge;
- col+=vec3(1.,.506,.15)*exp(-sq((x-2.8)/.9))*reflectance*(1.-smoothstep(0.,12.,y))*.53;
+ vec3 albedo=mix(vec3(.128,.15,.192),vec3(.152,.147,.15),max(zOld*.7,zIn));
+ albedo=mix(albedo,vec3(.2,.19,.18),zFw*.6);
+ // patches and tar seams in the older streets
+ float patchn=texture(road,vec2(x*.07+3.,y*.021)).r;albedo*=1.-.22*(zOld+zIn)*smoothstep(.55,.6,patchn);
+ albedo*=1.-.3*gut;
+ float wd=max(.012,fwidth(x)),wy=max(.012,fwidth(y));
+ float paint=1.-smoothstep(.052-wd*.4,.061+wd,abs(abs(x)-.123));
+ float dash=step(mod(y,9.),3.2)*(1.-smoothstep(.05,.07+wd,abs(abs(x)-2.95)))*zDt;
+ float edge=(1.-smoothstep(.05,.07+wd,abs(abs(x)-(kw-1.05))))*zIn*step(.52,patchn*.6+grain*.5);
+ float zebra=cw*step(.46,fract(x/1.3+.27))*step(abs(x),kw-.3);
+ float inX=step(abs(x),kw);
+ float wear=.45+.55*smoothstep(.2,.7,grain+u*.4);
+ float pave=1.-inter;
+ albedo=mix(albedo,vec3(.86,.58,.16),paint*pave*(1.-zBr)*(1.-.55*zIn)*wear*.85*inX);
+ albedo=mix(albedo,vec3(.62,.66,.68),max(max(dash*pave,zebra),max(stopb*inX,edge*pave*(1.-step(0.,x)*step(2899.,y)*step(y,2985.))))*wear);
+ // side street centre line
+ albedo=mix(albedo,vec3(.8,.55,.16),inter*step(kw+2.,abs(x))*(1.-smoothstep(.07,.1+wy,abs(y-IX[0])))*0.);
+ // manhole covers
+ vec2 mh=vec2(x-1.35,mod(y+11.,58.)-29.);float md=length(mh);
+ float cover=(1.-smoothstep(.4,.43,md))*(1.-zBr);
+ albedo=mix(albedo,vec3(.1,.1,.11)*(.7+.5*step(.5,fract(mh.x*6.))*step(.5,fract(mh.y*6.))),cover);
+ albedo*=1.-.5*(1.-smoothstep(.02,.05,abs(md-.44)))*(1.-zBr);
+ // steel grating on the bascule leaves, with the toothed joint where they meet
+ float gx=abs(fract(x*3.)-.5),gy=abs(fract(y*3.)-.5),gf=clamp(1.-fwidth(y)*4.,0.,1.);
+ float grate=mix(.55,max(smoothstep(.36,.42,gx),smoothstep(.36,.42,gy)),gf);
+ vec3 steel=vec3(.2,.215,.24)*(.35+.9*grate)*(.8+.3*grain);
+ steel*=1.-.6*(1.-smoothstep(.0,.16,abs(y-1980.+.25*sign(sin(x*4.)))));
+ steel=mix(steel,vec3(.3,.31,.33)*(.7+.4*grain),step(1.,mod(floor((abs(x)+.2)/2.4),2.))*.0+(1.-smoothstep(.2,.26,abs(mod(y,12.)-6.)))*.6);
+ albedo=mix(albedo,steel,zBr);reflectance=mix(reflectance,.5,zBr);
+ // rail spur across the warehouse street
+ float ry=y-2330.-x*.28;
+ float plank=1.-smoothstep(1.5,1.56,abs(ry));
+ albedo=mix(albedo,vec3(.17,.14,.12)*(.6+.5*step(.12,fract(x*1.6)))*(.7+.5*grain),plank*inX);
+ albedo=mix(albedo,vec3(.5,.52,.56),(1.-smoothstep(.035,.05+wy,abs(abs(ry)-.72)))*inX);
+ col=albedo*rou*(.73+.27*grain);
+ // street lamps
+ float st=mod(y+18.,36.)-18.,ax=abs(x)-kw;
+ vec3 lc=mix(mix(vec3(1.,.8,.52),vec3(1.,.64,.3),zOld),vec3(.72,.86,1.),smoothstep(1840.,1880.,y));
+ float on36=(1.-smoothstep(1530.,1560.,y)+smoothstep(1800.,1830.,y))*(1.-zIn)*(.75+.25*zDt);
+ col+=lc*on36*(.15*spot(vec2((ax+1.9)*.72,st*.47),.108)+.5*reflectance*exp(-sq((ax+1.45)*1.47)-sq(st/10.)));
+ float s24=mod(y+12.,24.)-12.;
+ col+=vec3(1.,.58,.22)*zFw*(.22*spot(vec2((abs(x)-3.)*.5,s24*.4),.2)+.22*reflectance*exp(-sq((abs(x)-3.)*.8)-sq(s24/7.)));
+ float s72=mod(y+36.,72.)-36.;
+ col+=vec3(1.,.55,.18)*zIn*(.27*spot(vec2((x-kw+2.6)*.36,s72*.27),.12)+.62*reflectance*exp(-sq((x-kw+1.7)*1.1)-sq(s72/13.)));
+ // light baked from signs, windows and lanterns
+ col+=co*(albedo*rou*1.7+reflectance*.07);
+ col+=wash*reflectance*.085*inX;
+ vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
  D.x-=car.z*D.y;E.x-=bike.z*E.y;
  col+=vec3(1.,.929,.736)*cone(D)*car.w*(.13+.31*u+.19*wtr);
- col+=vec3(.82,.9,1.)*cone(E)*bike.w*(.19+.24*u);
+ col+=vec3(1.,.929,.736)*cone(E)*bike.w*(.11+.27*u+.16*wtr);
  col+=vec3(.93,.034,.009)*exp(-sq((abs(D.x)-.6)*2.7)-sq((D.y+3.)/3.7))*(.31+brake*.56)*reflectance;
- col+=vec3(1.,.055,.03)*exp(-sq(E.x*3.)-sq((E.y+1.5)/2.3))*bike.w*reflectance;
+ col+=vec3(.93,.034,.009)*exp(-sq((abs(E.x)-.6)*2.7)-sq((E.y+3.)/3.7))*.4*bike.w*reflectance;
  col*=1.-.91*exp(-pow(abs(D.x)/1.08,4.)-pow(abs(D.y)/2.39,4.));
- col*=1.-.90*exp(-sq(E.x/.49)-sq(E.y/1.43))*bike.w;
- if(y<24.)col+=vec3(.96,.47,.156)*reflectance*.28*exp(-sq(sin(x*1.3)*3.));
- if(abs(x)>5.47&&y>15.)col*=.66;
+ col*=1.-.90*exp(-pow(abs(E.x)/1.08,4.)-pow(abs(E.y)/2.39,4.))*bike.w;
 }else if(k==2){
  vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.009,.015);
-}else if(k==3){col=co*texture(bark,v).r;}
-else if(k==4){col=texture(academy,v).rgb*co;}
-else if(k==5){col=co*(.47+.6*texture(road,v).r);}
-else if(k==6){col=texture(signs,v).rgb*co;}
-else if(k==7){
- vec2 p=v-.5;float h=dot(p,p);col=co*(.45+exp(-h*8.)*.65);
-}
-else if(k==8){col=co*(.69+.33*texture(road,v).r)*(.72+.28*abs(cos(w.y*.524)));}
-else if(k==9){col=texture(hall,v).rgb*co+vec3(.022,.025,.054);}
-else if(k==10){vec2 uv=vec2(w.x+w.y*.67,w.z)*.19;
- float band=sin(uv.y*7.+uv.x*3.+texture(road,uv*.69).r*4.);
- col=co*(.095+texture(road,uv*.46).r*.56+texture(bark,uv*.46).r*.57+.11*band);}
+}else if(k==5){col=co*(.47+.6*texture(road,v).r);}
+else if(k==6){vec4 q=texture(sig,v);if(q.a<.5)discard;col=q.rgb*co;}
+else if(k==7){vec2 p=v-.5;float h=dot(p,p);col=co*(.45+exp(-h*8.)*.65);em=col;}
+else if(k==8){col=co*(.69+.33*texture(road,v).r);}
 else if(k==11){
- // Office and apartment glazing. Whole floors stay lit here and there, most rooms are dark.
+ // Distant office and apartment glazing. Whole floors stay lit here and there, most rooms are dark.
  vec2 u=fract(v),id=floor(v);float noise=fract(sin(dot(id,vec2(41.63,12.93)))*3864.),n2=fract(noise*17.3);
  float panes=step(.15,u.x)*step(u.x,.87)*step(.17,u.y)*step(u.y,.73);
  float level=step(.8,fract(sin(id.y*7.31+floor(v.x/14.)*3.7)*91.7));
- float on=max(step(.72,noise),level*step(.3,noise));
- vec3 lamp=mix(vec3(.96,.63,.27),vec3(.5,.68,.9),step(.68,n2))*(.45+.75*fract(noise*7.));
+ float on=max(step(.74,noise),level*step(.3,noise));
+ vec3 lamp=mix(vec3(.96,.63,.27),vec3(.5,.68,.9),step(.6,n2))*(.45+.75*fract(noise*7.));
  float shimmer=1.-smoothstep(.2,1.,fwidth(v.x)+fwidth(v.y));
- col=co*(.72+.28*step(.75,u.y))+mix(vec3(.105,.085,.062),on*lamp*panes,shimmer);
+ col=co*(.72+.28*step(.75,u.y))+mix(vec3(.105,.085,.062),on*lamp*panes,shimmer);col*=vec3(.737,.726,.723);
 }else if(k==12){
- // Bay water: long swell, wind ripple, and light columns that always run toward the viewer.
+ // Canal: slow oily water, light columns that run toward the viewer
  vec2 e=w.xy-eye.xy;float az=atan(e.x,e.y);
- float n=texture(road,w.xy*.032+vec2(.0,.01)).r,m=texture(road,vec2(w.x*.011,w.y*.074)).r,f=texture(road,vec2(w.x*.21,w.y*.9)).r;
- float cell=az*31.+m*1.3,h=fract(sin(floor(cell)*91.17)*437.5),g=fract(h*13.7);
- float colm=pow(max(0.,1.-abs(fract(cell)-.5)*2.4),2.)*step(.45,h);
- float brk=smoothstep(.42,.8,m*.55+f*.6+.16*sin(w.y*.35+n*9.));
- float reach=smoothstep(40.,260.,d)*(1.-.45*smoothstep(700.,1100.,d));
- float ahead=smoothstep(-.25,.5,e.y/d);
- vec3 lampc=mix(vec3(1.,.55,.17),vec3(.62,.78,1.),step(.86,g))*(.35+.65*g);
- col=co*(.2+n*.4+.25*m+.08*sin(w.x*.28+w.y*1.22+n*4.1));
- col+=lampc*colm*brk*reach*ahead*.7;
- col+=vec3(.42,.5,.66)*pow(max(0.,1.-abs(az-.5)*5.),2.)*brk*f*smoothstep(60.,300.,d)*.5;
- col+=vec3(.28,.16,.06)*smoothstep(300.,1000.,d)*ahead*(.4+.6*m);
-}else if(k==14){
- // Mountain: faceted rock where it is steep, duff and brush where it lies back.
- vec3 nn=normalize(cross(dFdx(w),dFdy(w)));if(nn.z<0.)nn=-nn;
- vec2 p=nn.z>.82?w.xy:abs(nn.x)>abs(nn.y)?w.yz:w.xz;
- float a=texture(road,w.xy*.045).r,s2=texture(bark,vec2(p.y,p.x)*.09).r,t3=texture(road,p*.23).r,t4=texture(road,p*.047).r;
- float t5=texture(road,p*.83).r;
- vec3 rock=mix(vec3(.2,.21,.25),vec3(.38,.34,.3),s2)*(.3+.95*t3)*(.55+.8*t4)*(.55+.9*t5)*(1.-.4*smoothstep(.78,1.,sin(w.z*2.1+t4*9.+a*4.)));
- vec3 duff=mix(vec3(.04,.07,.065),vec3(.075,.095,.07),a)*(.55+.8*t3);
- vec3 alb=mix(rock,duff,smoothstep(.56,.74,nn.z+(a-.5)*.34));
- float moon=max(0.,dot(nn,vec3(-.33,-.6,.73)));
- vec3 lampl=max(co-1.,0.);
- col=min(co,1.)*alb*(vec3(.3,.36,.5)+moon*vec3(.62,.72,.95))+alb*lampl+vec3(.008,.012,.022);
-}else if(k==15){
- vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.008,.014);
+ float n=texture(road,w.xy*.05+vec2(.0,time*.004)).r,m=texture(road,vec2(w.x*.02,w.y*.09)+vec2(time*.003,0.)).r,f=texture(road,vec2(w.x*.31,w.y*.9)).r;
+ float cell=az*37.+m*1.3,h=fract(sin(floor(cell)*91.17)*437.5),g=fract(h*13.7);
+ float colm=pow(max(0.,1.-abs(fract(cell)-.5)*2.4),2.)*step(.4,h);
+ float brk=smoothstep(.4,.8,m*.55+f*.6+.16*sin(w.y*.6+n*9.+time*.7));
+ float reach=smoothstep(12.,90.,d)*(1.-.5*smoothstep(260.,500.,d));
+ vec3 lampc=mix(vec3(1.,.55,.17),vec3(.62,.78,1.),step(.8,g))*(.35+.65*g);
+ col=co*(.2+n*.4+.25*m);
+ col+=lampc*colm*brk*reach*.55;
+ col+=vec3(.2,.12,.05)*smoothstep(60.,300.,d)*(.3+.7*m);
 }else if(k==16){
  // Board-formed concrete with rain streaks
- vec2 p=vec2(w.x+w.y,w.z);float a=texture(road,p*.27).r,st=texture(road,vec2(p.x*.8,p.y*.045)).r;
- col=co*(.5+.52*a)*(.9+.1*step(.07,fract(w.z*.8)))*(.66+.5*st);
+ vec2 p=vec2(w.x+w.y,w.z);float a=texture(road,p*.27).r,s2=texture(road,vec2(p.x*.8,p.y*.045)).r;
+ col=co*(.5+.52*a)*(.9+.1*step(.07,fract(w.z*.8)))*(.66+.5*s2);
 }else if(k==17){
- vec2 p=v-.5;float h=dot(p,p);if(h>.25)discard;col=co*(.4+1.5*exp(-h*13.));
+ vec2 p=v-.5;float h=dot(p,p);if(h>.25)discard;col=co*(.4+1.5*exp(-h*13.));em=col;
+}else if(k==18){
+ // Sidewalk: scored concrete flags, a granite kerb line, standing water in the low joints
+ float u=texture(road,w.xy*.21).r,g=texture(road,w.xy*1.1).r;
+ vec2 pv=v/1.52;float fw=fwidth(pv.x)+fwidth(pv.y);
+ float joint=max(smoothstep(.465,.49,abs(fract(pv.x)-.5)),smoothstep(.465,.49,abs(fract(pv.y)-.5)))*clamp(1.-fw*3.,0.,1.);
+ vec3 alb=vec3(.2,.195,.2)*(.55+.62*u)*(.8+.32*g)*(1.-.4*joint);
+ float wet=smoothstep(.5,.75,u+joint*.2);
+ col=alb*co+co*wet*.045;
+}else if(k==26||k==27){
+ vec3 V=normalize(rel),N=normalize(cross(dFdx(rel),dFdy(rel)));if(dot(N,V)>0.)N=-N;N=normalize(vec3(N.xy,0.)+1e-5);
+ vec3 T=vec3(-N.y,N.x,0.),rr=vec3(dot(V,T),-V.z,-dot(V,N));float kind=co.r,glow;vec2 sz=co.gb,q=v;bool open=kind>=10.&&kind<100.;if(open)kind-=10.;
+ if(k==27){
+  vec2 f=fract(v);float fw=fwidth(v.x)+fwidth(v.y);vec2 m=vec2(.17,.2);
+  float in_=step(m.x,f.x)*step(f.x,1.-m.x)*step(m.y*.8,f.y)*step(f.y,1.-m.y*1.4);
+  if(open&&in_<.5)discard;
+  vec2 g=(f-vec2(m.x,m.y*.8))/vec2(1.-2.*m.x,1.-m.y*2.2);
+  q=floor(v)+clamp(g,.001,.999);
+  col=room(q,sz*vec2(1.-2.*m.x,1.-m.y*2.2),kind,rr,glow);
+  float st=fract(kind)*5.;vec3 face=st<1.?vec3(.05,.052,.062):st<2.?vec3(.072,.062,.055):st<3.?vec3(.04,.048,.066):st<4.?vec3(.062,.052,.05):vec3(.05,.056,.06);
+  if(int(kind)==8)face=vec3(.012,.014,.022);
+  face*=(.75+.35*step(.5,f.y))*(.8+.4*texture(road,w.xy*.02+w.z*.013).r);
+  // seen from far off the panes melt into the wall
+  if(!open)col=mix(face,col,mix(in_,.5,clamp(fw*1.4-.5,0.,1.)));
+ }else col=room(v,sz,kind,rr,glow);
+ em=k==26?min(co.r,1.)*glow*(int(co.r)==6?vec3(.5,.1,.2):int(co.r)==5?vec3(.75,.52,.28):vec3(.7,.6,.46)):vec3(0.);
+}else if(k==28){
+ // chasing lamps round a marquee
+ vec2 f=fract(v)-.5;float n=floor(v.x+v.y+.01),fw=fwidth(v.x)+fwidth(v.y),c=mod(n-floor(time*7.),3.);
+ float on=c<.5?1.5:.45,b=exp(-dot(f,f)*14.);col=co*mix(b*on+.09,.42,clamp(fw*1.5-.4,0.,1.));em=col;
+}else if(k==29){
+ // roller shutter: horizontal slats
+ float r=abs(fract(v.y)-.5)*2.,fw=fwidth(v.y);col=co*mix(.8,.5+.6*r,clamp(1.-fw*1.5,0.,1.))*(.65+.5*texture(road,vec2(w.x+w.y,w.z)*.17).r);
+}else if(k>=40){
+ vec3 t=texture(walls,vec3(v,float(k-40))).rgb;vec2 g=vec2(w.x+w.y,w.z);
+ float big=texture(road,g*.031).r,run=texture(road,vec2(g.x*.23,g.y*.012)).r;
+ t*=.62+.75*big;t*=.8+.35*run;
+ col=t*t*1.35*co+t*co*.18;
+}else if(k==22){vec4 q=texture(sig,v);if(q.a<.5)discard;col=q.rgb*co;em=col;}
+else if(k==23){
+ // Signal lens: co.r lens (0 red 1 amber 2 green, +3 for the cross street), co.g crossing / 1000
+ float id=floor(co.r+.5),s=co.g*1000.,p=mod(time+s*.137,18.);
+ float stt=p<8.?2.:p<10.?1.:0.;if(id>2.5){id-=3.;stt=p<10.?0.:p<16.?2.:1.;}
+ vec3 lens=id<.5?vec3(1.,.07,.04):id<1.5?vec3(1.,.62,.08):vec3(.1,1.,.45);
+ vec2 q=v-.5;float h=dot(q,q);if(h>.25)discard;
+ float on=1.-step(.5,abs(id-stt));
+ col=lens*(.05+on*(.6+1.3*exp(-h*9.)));em=col*on;
+}else if(k==24){
+ // Chain link
+ vec2 p=v*16.;float fw=fwidth(p.x)+fwidth(p.y);
+ float a=min(abs(fract(p.x+p.y)-.5),abs(fract(p.x-p.y)-.5));
+ if(fw<.55){if(a>.075+fw*.35)discard;}
+ else if(mod(floor(gl_FragCoord.x)+2.*floor(gl_FragCoord.y),5.)>.5)discard;
+ col=co;
+}else if(k==25){
+ // Corrugated sheet: uv.x counts ribs
+ float r=abs(fract(v.x)-.5)*2.,fw=fwidth(v.x);
+ col=co*mix(.8,.55+.5*r,clamp(1.-fw*1.5,0.,1.))*(.7+.45*texture(road,vec2(w.x+w.y,w.z)*.11).r);
 }
-float far=135.+smoothstep(1730.,1910.,car.y)*250.;
+if(refl>0.){
+ // Mirror pass: the lit parts of signs and windows, laid into the wet ground
+ float zr=w.z+hz*refl,t=(zr-eye.z)/min(-.001,w.z-eye.z);vec3 g=eye+(w-eye)*t;
+ float wet=puddle(g.xy),gr=texture(road,g.xy*.9).r,gd=length(g-eye);
+ float amt=(.1+.62*wet)*(.55+.6*gr)*exp(-hz/16.)*(1.-smoothstep(far*.45,far*.95,gd));
+ frag=vec4(em*amt,1.);return;
+}
 float fog=smoothstep(7.,far,d);
-if(k==4||k==9)fog=.043;
-if(k==10)fog*=.77;
-if(k>=11)fog=smoothstep(80.,940.,d)*.81;
-if(k==14||k==15)fog=smoothstep(24.,620.,d)*.93;
-if(k==16)fog=smoothstep(7.,far+90.,d);
-if(k==17)fog*=.45;
-if(k==11)col*=vec3(.737,.726,.723);
-if(k==7)fog*=.66;
+if(k==11||k==13||k==27)fog=smoothstep(60.,far*4.2,d)*.86;
+if(k==12)fog=smoothstep(30.,far*2.4,d)*.8;
+if(k==17||k==7||k==22||k==23||k==28)fog*=.5;if(k==26)fog*=.8;
 if(k==2&&d>far-10.){if(d>far+6.)discard;fog=mix(fog,1.,smoothstep(far-10.,far+6.,d));}
-vec3 fogc=mix(vec3(.083,.108,.176),vec3(.087,.101,.17),smoothstep(1820.,1900.,car.y));
-if(k!=1&&k!=4&&k!=7)col+=vec3(.15,.11,.065)*exp(-sq((w.z-car.w*0.)*.01))*exp(-sq((d-10.)/10.))*max(.0,1.-abs(w.z-eye.z)*.45)*.24;
-frag=vec4(mix(col,fogc,fog*.92),1.);}`);
-const chunks=[],beacons=[];
-function buildRoad(){
- let a=[],lo=-48;
- const q=(A,B,C,D,col,k=0,uv=[0,0,1,1])=>{
- const [x,y,r,b]=uv;
- for(const [w,u,v] of [[A,x,y],[B,r,y],[C,r,b],[A,x,y],[C,r,b],[D,x,b]])a.push(...w,u,v,...col,k)
- };
- function put(){let vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(new Float32Array(a));attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,4,gl.FLOAT,36,20);chunks.push({lo,vao,n:a.length/9});gl.bindVertexArray(null);a=[]}
- function post(A,B,r,c,n=6,r2=r,k=0){
+if(k!=1&&k!=7&&k!=17&&k!=22&&k!=23&&k<11||k==18||k==24||k==25||k==29||k>=40)col+=vec3(.15,.11,.065)*exp(-sq((d-10.)/10.))*max(.0,1.-abs(w.z-eye.z)*.45)*.2*car.w;
+frag=vec4(mix(col,fogc,fog*.94),1.);}`);
+// ---------- geometry store ----------
+// Vertex: position, uv, colour, material, height above the road. Three lists per 48 m of road:
+// g ground (road, sidewalks), o everything standing on it, m the lit quads drawn again as reflections.
+const CL=48,chunks=[],beacons=[],allBeacons=[],lights=[],lightGrid=new Map,occ=[],props=[],steam=[];
+let cur=null,ZR=0,PASS=0,curS=0;
+const newChunk=(lo,hi)=>({lo,hi,g:[],o:[],m:[]});
+function setS(s){curS=s;cur=chunks[clamp(floor((s-roadStart)/CL),0,chunks.length-1)];ZR=height(s)}
+function vtx(arr,p,u,v,c,k){arr.push(p[0],p[1],p[2],u,v,c[0],c[1],c[2],k,p[2]-ZR)}
+const EMK={7:1,17:1,22:1,23:1,26:1,28:1};
+function q(A,B,C,D,col,k=0,uv=[0,0,1,1],cols){
+ if(!PASS)return;
+ const [x,y,r,b,x2=x,r2=r]=uv,P=[[A,x,y,0],[B,r,y,1],[C,r2,b,2],[A,x,y,0],[C,r2,b,2],[D,x2,b,3]];
+ const arr=k===1||k===18?cur.g:cur.o;
+ for(const [w,u,v,i] of P)vtx(arr,w,u,v,cols?cols[i]:col,k);
+ if(EMK[k]&&!cur.far&&(k!==26||col[0]>=3)&&min(A[2],C[2])-ZR<24)for(const [w,u,v,i] of P)vtx(cur.m,w,u,v,cols?cols[i]:col,k)
+}
+// ---------- baked light ----------
+// Every lamp, sign and lit window is listed in a first pass over the scene; the second pass shades walls,
+// sidewalks and the road from that list at each vertex.
+function light(p,c,r=1,o={}){
+ if(PASS===0){
+  if(!o.glowOnly){const L={p,c:mul(c,o.i??1),r:o.reach??(4+r*2.2),st:o.st?1:0},key=floor(p[0]/40)+','+floor(p[1]/40);
+   lights.push(L);(lightGrid.get(key)||lightGrid.set(key,[]).get(key)).push(L)}
+ }else if(!o.noGlow)allBeacons.push({s:curS,p,c,r,dyn:o.dyn})
+}
+const AMB=[[.2,.225,.31],[.17,.17,.22],[.13,.115,.11],[.17,.19,.25],[.16,.135,.115]];
+function shade(p,n,road=false){
+ const s=curS,z=zone(s);let L=road?[0,0,0]:AMB[z].slice();
+ const gx=floor(p[0]/40),gy=floor(p[1]/40);
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+  const cell=lightGrid.get((gx+i)+','+(gy+j));if(!cell)continue;
+  for(const l of cell){
+   if(road&&l.st)continue;
+   const dx=l.p[0]-p[0],dy=l.p[1]-p[1],dz=l.p[2]-p[2],r2=dx*dx+dy*dy+dz*dz,rr=l.r*l.r;
+   if(r2>rr*16)continue;
+   let f=1/(1+r2/rr);f*=f;
+   if(n){const nd=(dx*n[0]+dy*n[1]+dz*n[2])/sqrt(r2+.01);f*=max(0,nd*.8+.2)}
+   L[0]+=l.c[0]*f;L[1]+=l.c[1]*f;L[2]+=l.c[2]*f
+  }
+ }
+ return L
+}
+const tint=(a,b)=>[a[0]*b[0],a[1]*b[1],a[2]*b[2]];
+// Lit quad: albedo times the light at each corner
+function ql(A,B,C,D,alb,k,uv,n){
+ if(!PASS)return;
+ if(!n){n=unit(cross(sub(B,A),sub(D,A)));}
+ q(A,B,C,D,null,k,uv,[A,B,C,D].map(p=>tint(alb,shade(p,n))))
+}
+function post(A,B,r,c,n=6,r2=r,k=0){
+ if(!PASS)return;
  const m=unit(sub(B,A)),u=unit(cross(m,abs(m[2])>.91?[1,0,0]:up)),v=cross(u,m);
  const o=i=>add(mul(u,cos(TAU*i/n)),mul(v,sin(TAU*i/n)));
  let h=o(0);
  for(let i=1;i<=n;i++){
- let l=o(i);let col=mul(c,.72+.3*h[0]+.17*h[2]);q(add(A,mul(h,r)),add(A,mul(l,r)),add(B,mul(l,r2)),add(B,mul(h,r2)),col,k,[(i-1)/n,1,i/n,0]);h=l}
+  let l=o(i);let col=mul(c,.72+.3*h[0]+.17*h[2]);q(add(A,mul(h,r)),add(A,mul(l,r)),add(B,mul(l,r2)),add(B,mul(h,r2)),col,k,[(i-1)/n,1,i/n,0]);h=l}
+}
+// Post shaded by the light where it stands
+function lpost(A,B,r,c,n=6,r2=r,k=0){if(PASS)post(A,B,r,tint(c,shade(lerp(A,B,.5),null)),n,r2,k)}
+// Box in road coordinates: s along, x across, z above the road at that point. Lit.
+function rbox(s0,s1,x0,x1,z0,z1,alb,k=0,uv=[0,0,1,1]){
+ if(!PASS)return;
+ const P=(i,j,l)=>at(i?s1:s0,j?x1:x0,l?z1:z0);
+ const f=(a,b,c,d,sh=1)=>ql(a,b,c,d,mul(alb,sh),k,uv);
+ f(P(0,0,1),P(1,0,1),P(1,0,0),P(0,0,0));f(P(1,1,1),P(0,1,1),P(0,1,0),P(1,1,0));
+ f(P(0,1,1),P(0,0,1),P(0,0,0),P(0,1,0));f(P(1,0,1),P(1,1,1),P(1,1,0),P(1,0,0));
+ f(P(0,0,1),P(0,1,1),P(1,1,1),P(1,0,1));
+}
+// World-axis block for things far from the road
+function wblock(x,y,z,w,d,h,c,k=13,uv=[0,0,1,1]){
+ const p=(i,j,l)=>[x+i*w*.5,y+j*d*.5,z+l*h];
+ for(let side of [-1,1]){
+  q(p(side,side,1),p(-side,side,1),p(-side,side,0),p(side,side,0),mul(c,side===1?1:.68),k,uv);
+  q(p(side,-side,1),p(side,side,1),p(side,side,0),p(side,-side,0),mul(c,side===1?.66:.8),k,uv)
  }
- const along=(s,h,x,z,c,r=.08)=>post(at(s,x,z),at(h,x,z),r,c,5);
- const light=(p,c,r=1)=>beacons.push({s:lo,p,c,r});
- const steel=[.43,.47,.515],ash=[.135,.14,.16],tan=[.35,.27,.206],orange=[1,.64,.24],ice=[.68,.83,1],oxide=[.58,.18,.093];
- academyGrounds(q,post,light);
- for(let e of [-1,1]){
-  for(let j=-32;j<13;j+=4){
-   let r=12+1.74*sin(j*e)+max(0,-j-8)*1.34;
-   let foliage=[.43,.52,.53],c=[.18,.18,.19];
-   q(at(j,11*e,-.12),at(j+4,11*e,-.12),at(j+4,11*e,.62),at(j,11*e,.62),c,8);
-   along(j,j+4,11*e,.64,steel,.13);
-   post(at(j,11*e),at(j,11*e,.83),.3,ash,5);
-   post(at(j,11*e,.83),at(j,11*e,.94),.36,steel,5);
-   post(at(j,r*e,-.2),at(j,r*e,23),.8,[.31,.24,.22],11,.47,3);
-   for(let i of [0,1,2]){
-    let x=e*([10,16,24][i]+max(0,-j-4)*1.83),w=[2.2,9,15][i],z=[2.35,23,35][i],y=j+i*.83;
-    q(at(y-w,x,z),at(y+w,x,z),at(y+w,x,-.16),at(y-w,x,-.16),foliage,2,i===0?[.48,.61,.99,1]:[.01,0,.46,1]);
+ q(p(-1,-1,1),p(1,-1,1),p(1,1,1),p(-1,1,1),mul(c,.5),13)
+}
+// Glow card that always shows its face along the road (for lamps seen from the car)
+function glow(p,r,c,k=17){if(!PASS)return;const h=heading(curS),a=[cos(h)*r,-sin(h)*r,0];
+ q(add(sub(p,a),[0,0,r]),add(add(p,a),[0,0,r]),add(add(p,a),[0,0,-r]),add(sub(p,a),[0,0,-r]),c,k)}
+// Sign board. face 'x' is square to the road and read by the driver; face 'y' lies along the street on side e.
+function board(s,x,z,w,h,rect,o={}){
+ if(!PASS)return;
+ const k=o.k??22,c=o.c??[1,1,1];let A,B,C,D;
+ if(o.along){const e=o.along;A=at(s+w/2*e,x,z+h);B=at(s-w/2*e,x,z+h);C=at(s-w/2*e,x,z);D=at(s+w/2*e,x,z)}
+ else{A=at(s,x-w/2,z+h);B=at(s,x+w/2,z+h);C=at(s,x+w/2,z);D=at(s,x-w/2,z)}
+ if(k===6)ql(A,B,C,D,c,6,rect,o.along?null:mul(unit(sub(at(s-1,x),at(s,x))),1));else q(A,B,C,D,c,k,rect);
+ if(o.back){ // dark back so the board is not see-through from behind
+  const n=o.along?mul(unit(sub(at(s,x+o.along),at(s,x))),.05):mul(unit(sub(at(s+1,x),at(s,x))),.05);
+  q(add(B,n),add(A,n),add(D,n),add(C,n),[.03,.03,.035])}
+}
+// ---------- street ----------
+// Sidewalk width by district, and the set-back of the building line from the kerb
+const walk=s=>4.6-2.3*sm(890,940,s)+.4*sm(1490,1540,s);
+function street(){
+ const steel=[.43,.47,.515],ash=[.135,.14,.16],iron=[.09,.1,.105],globe=[1,.9,.66];
+ for(let s=roadStart;s<roadEnd;s+=2){
+  setS(s);const b=s+2,kw=kerb(s),kw2=kerb(b),z=zone(s),cross=crossings.some(c=>abs(s+1-c)<7.5),onBridge=s>=1870&&s<2090,deck=s>=1898&&s<2062;
+  // road surface in four strips so the baked sign light has somewhere to live
+  const X=[-1,-.5,0,.5,1];
+  for(let i=0;i<4;i++){
+   const P=[at(s,X[i]*kw),at(s,X[i+1]*kw),at(b,X[i+1]*kw2),at(b,X[i]*kw2)];
+   q(P[0],P[1],P[2],P[3],null,1,[X[i]*kw,s,X[i+1]*kw,b,X[i]*kw2,X[i+1]*kw2],PASS?[shade(P[0],up,1),shade(P[1],up,1),shade(P[2],up,1),shade(P[3],up,1)]:0)
+  }
+  for(const e of [-1,1]){
+   if(cross){
+    // the cross street runs out to the side for 90 m, with its own sidewalks further out
+    for(let i=0;i<6;i++){const xa=kw+i*15,xb=kw+i*15+15,P=[at(s,e*xa),at(s,e*xb),at(b,e*xb),at(b,e*xa)];
+     q(P[0],P[1],P[2],P[3],null,1,[e*xa,s,e*xb,b],PASS?P.map(p=>shade(p,up,1)):0)}
+    continue
    }
+   if(onBridge){bridgeSide(s,e);continue}
+   // kerb and sidewalk; a parking bay is more of the same asphalt with white ticks between the spaces
+   const K=.16,o=kerbE(s,e)-kw,o2=kerbE(b,e)-kw2,sw=walk(s)-o,sw2=walk(b)-o2,kb=kw+o,kb2=kw2+o2;
+   if(o>0||o2>0){const P=[at(s,e*kw),at(s,e*kb),at(b,e*kb2),at(b,e*kw2)];q(P[0],P[1],P[2],P[3],null,1,[e*kw,s,e*kb,b,e*kw2,e*kb2],PASS?P.map(p=>shade(p,up,1)):0);
+    if(o>2.2&&s%6===0&&PASS){const c=tint([.5,.52,.54],add(shade(at(s,e*(kw+1)),up),[.16,.16,.17]));q(at(s,e*(kw+.1),.012),at(s,e*(kb-.1),.012),at(s+.1,e*(kb-.1),.012),at(s+.1,e*(kw+.1),.012),c,5);q(at(s-.5,e*(kw+.08),.012),at(s-.5,e*(kw+.18),.012),at(s+.6,e*(kw+.18),.012),at(s+.6,e*(kw+.08),.012),c,5)}}
+   const a0=at(s,e*kb,0),a1=at(b,e*kb2,0),t0=at(s,e*kb,K),t1=at(b,e*kb2,K);
+   ql(t0,t1,a1,a0,[.3,.3,.31],5,[0,s*.4,.2,b*.4],e>0?unit(sub(at(s,0),at(s,1))):unit(sub(at(s,1),at(s,0))));
+   const w0=at(s,e*(kb+sw),K),w1=at(b,e*(kb2+sw2),K),m0=at(s,e*(kb+sw*.5),K),m1=at(b,e*(kb2+sw2*.5),K);
+   if(PASS){q(t0,m0,m1,t1,null,18,[e*kb,s,e*(kb+sw*.5),b],[t0,m0,m1,t1].map(p=>shade(p,up)));
+    q(m0,w0,w1,m1,null,18,[e*(kb+sw*.5),s,e*(kb+sw),b],[m0,w0,w1,m1].map(p=>shade(p,up)))}
   }
+  // cat's eyes on the centre line outside the crossings
+  if(s%12===0&&!cross&&!deck)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
+  streetLamps(s,z,kw,cross)
  }
- for(let s=-48;s<2592;s+=2){
- if(s>lo&&s%48==0){put();lo=s}
- const b=s+2,bridge=s>=1836,tun=s>=1392&&s<1584;
- const wide=y=>6.2+5*(1-sm(2,20,y));
- let x=wide(s),x2=wide(b);
- q(at(s,-6.2),at(s,6.2),at(b,6.2),at(b,-6.2),[1,1,1],1,[-6.2,s,6.2,b]);
- if(x>6.2)for(let i of [-1,1])q(at(s,6.2*i),at(s,x*i),at(b,x2*i),at(b,6.2*i),[1,1,1],1,[6.2*i,s,x2*i,b]);
- for(let e of [-1,1]){
- if(s===1392||s===1584)hollowRock(q,post,light,s,e);
- if(!bridge){
- let h=(3+3*sin(s*.034+e))*sm(7,38,s);
- q(at(s,e*x,-.015),at(b,e*x2,-.015),at(b,16*e,h),at(s,16*e,h),[.072,.094,.082],5,[0,s*.2,1,b*.2]);
- if(!tun&&s>=12)q(at(s,16*e,h-.2),at(b,16*e,h-.2),at(b,e*56,13),at(s,e*56,13),[.064,.075,.112],5);
- // Past the tunnel the hillside falls away to the bay, ending in a bluff under the bridge head
- if(s>=1640){
-  const sea=at(2180)[2]-seaDrop-1,f=sm(1640,1800,s),g=sm(1640,1800,b);
-  q(at(s,e*56,13),at(b,e*56,13),at(b,e*(56+70*g),mix(13,sea-height(b),g)),at(s,e*(56+70*f),mix(13,sea-height(s),f)),[.9,.9,.9],14);
-  if(s===1834){
-   q(at(b,e*6.2,-.3),at(b,e*16,h),at(b+16,e*30,sea-height(b)),at(b+3,e*6.2,sea-height(b)),[.9,.9,.9],14);
-   q(at(b,e*16,h),at(b,e*56,13),at(b+10,e*126,sea-height(b)),at(b+16,e*30,sea-height(b)),[.9,.9,.9],14);
-   q(at(b,e*56,13),at(b,e*56,13),at(b,e*126,sea-height(b)),at(b+10,e*126,sea-height(b)),[.9,.9,.9],14);
-   if(e>0)q(at(b,-6.2,-.3),at(b,6.2,-.3),at(b+3,6.2,sea-height(b)),at(b+3,-6.2,sea-height(b)),[.55,.55,.55],16)
+}
+function streetLamps(s,z,kw,cross){
+ const steel=[.3,.32,.35],iron=[.07,.075,.08],wood=[.2,.15,.11];
+ if(s<-84||s>3100)return;
+ if(z===0&&s%36===0&&!cross)for(const e of [-1,1]){
+  // downtown: fluted iron standard, scroll arm, twin acorn globes
+  const x=e*(kerbE(s,e)+.55),h=6.9,ox=x-1.5*e-e*(kerbE(s,e)-kw)*.35;
+  lpost(at(s,x,.16),at(s,x,1.1),.2,iron,8,.13);lpost(at(s,x,1.1),at(s,x,h),.1,iron,7,.07);
+  lpost(at(s,x,h),at(s,ox,h+.3),.04,iron,5);lpost(at(s,x,h-.9),at(s,ox,h+.25),.025,iron,4);
+  for(const dx of [0,.55]){const lx=ox+dx*e*-1+ (dx?e*1.1:0);
+   post(at(s,lx,h-.18),at(s,lx,h+.34),.15,[1.3,1.1,.8],6,.2,7);post(at(s,lx,h+.34),at(s,lx,h+.52),.22,iron,6,.03)}
+  light(at(s,ox,h+.1),[1,.8,.52],2.1,{st:1,i:1.5,reach:9});
+  // banner on every other standard
+  if(s%72===0&&!(s>-40&&s<24&&e>0))board(s-.03,x+e*.55,3.4,.75,2.1,SG.banner,{k:6,back:1,c:[1.2,1.2,1.2]})
+ }
+ if(z===1&&s%36===0&&s>940&&s<1500)for(const e of [-1,1]){
+  // old quarter: short cast lantern posts
+  const x=e*(kw+.5),h=4.4;
+  lpost(at(s,x,.16),at(s,x,.9),.16,iron,6,.09);lpost(at(s,x,.9),at(s,x,h),.065,iron,6,.05);
+  post(at(s,x,h),at(s,x,h+.5),.14,[1.25,.95,.6],6,.2,7);post(at(s,x,h+.5),at(s,x,h+.72),.24,iron,6,.02);
+  lpost(at(s,x-.35,h-.4),at(s,x+.35,h-.4),.02,iron,4);
+  light(at(s,x,h+.25),[1,.64,.3],1.7,{st:1,i:1.25,reach:7})
+ }
+ if(z===3&&s%36===0)for(const e of [-1,1]){
+  const x=e*(kw+.25),h=6.4;
+  post(at(s,x,h),at(s,x-e*.9,h+.1),.11,[1.1,1.25,1.4],5,.11,7);
+  light(at(s,x-e*.9,h),[.72,.86,1],1.9,{st:1,i:1.3,reach:8})
+ }
+ if(z===2&&s>=1560&&s<1800&&s%24===0)for(const e of [-1,1]){
+  // fixtures under the freeway deck
+  const zc=fwyDeck(s)-.25;
+  q(at(s-.5,e*3-.2,zc),at(s+.5,e*3-.2,zc),at(s+.5,e*3+.2,zc),at(s-.5,e*3+.2,zc),[1.5,.95,.45],7);
+  light(at(s,e*3,zc-.2),[1,.58,.22],1.5,{st:1,i:1.2,reach:9})
+ }
+ if(z===4&&s%72===0&&s<3090){
+  // warehouse streets: timber poles, cobra heads, wires sagging from pole to pole
+  const x=kerbE(s,1)+.5,h=9.2,ox=x-2.4;
+  lpost(at(s,x,0),at(s,x,h+1.4),.15,wood,6,.1);
+  lpost(at(s,x,h),at(s,ox,h+.35),.045,steel,5);
+  q(at(s-.35,ox-.2,h+.28),at(s+.35,ox-.2,h+.28),at(s+.35,ox+.25,h+.28),at(s-.35,ox+.25,h+.28),[1.6,1.,.42],7);
+  post(at(s,ox,h+.3),at(s,ox,h+.44),.3,steel,6,.2);
+  lpost(at(s,x-.9,h+1.1),at(s,x+.9,h+1.1),.05,wood,4);
+  light(at(s,ox,h+.2),[1,.55,.18],2.6,{st:1,i:1.9,reach:12})
+ }
+ if(z===4&&s%72===0&&s<3020&&PASS){
+  const x=kerbE(s,1)+.5,X2=kerbE(s+72,1)+.5,h=10.3;
+  for(const dx of [-.8,0,.8])for(let i=0;i<6;i++){const a=i/6,c=(i+1)/6,sag=t=>-1.5*4*t*(1-t);
+   setS(s+a*72);const A=at(s+a*72,mix(x,X2,a)+dx,h+sag(a));setS(s+c*72-.01);const B=at(s+c*72,mix(x,X2,c)+dx,h+sag(c));setS(s+a*72);post(A,B,.018,[.03,.03,.035],3)}
+  setS(s)
+ }
+}
+// Steel bridge sides: railing, walkway, the truss lives in landmarks.js
+function bridgeSide(s,e){
+ const kw=kerb(s),b=s+2,kw2=kerb(b),oxide=[.16,.2,.19],dark=[.07,.08,.085];
+ const P=[at(s,e*kw,.2),at(s,e*(kw+1.7),.2),at(b,e*(kw2+1.7),.2),at(b,e*kw2,.2)];
+ if(PASS)q(P[0],P[1],P[2],P[3],null,18,[e*kw,s,e*(kw+1.7),b],P.map(p=>mul(shade(p,up),.8)));
+ ql(at(s,e*kw,.2),at(b,e*kw2,.2),at(b,e*kw2,0),at(s,e*kw,0),[.25,.25,.26],5,[0,s*.4,.2,b*.4],e>0?unit(sub(at(s,0),at(s,1))):unit(sub(at(s,1),at(s,0))));
+ const x=e*(kw+1.7);
+ if(s%4===0){lpost(at(s,x,.2),at(s,x,1.35),.045,oxide,4);
+  for(const z of [1.35,.95,.55])lpost(at(s,x,z),at(s+4,e*(kerb(s+4)+1.7),z),z>1?.05:.028,oxide,4)}
+ // deck edge girder
+ ql(at(s,x,.2),at(b,e*(kw2+1.7),.2),at(b,e*(kw2+1.7),-1.9),at(s,x,-1.9),[.13,.16,.155],8,[0,0,1,1],e>0?unit(sub(at(s,1),at(s,0))):unit(sub(at(s,0),at(s,1))));
+ if(e>0)q(at(s,-kw-1.7,-1.9),at(b,-kw2-1.7,-1.9),at(b,kw2+1.7,-1.9),at(s,kw+1.7,-1.9),[.02,.022,.025])
+}
+const fwyDeck=s=>9.2+0*s;
+// ---------- assembling ----------
+let steamVao=null,steamN=0;
+function buildRoad(){
+ for(let lo=roadStart;lo<roadEnd;lo+=CL)chunks.push(newChunk(lo,lo+CL));
+ const far=[];FAR=(a,b)=>{const c=newChunk(a,b);c.far=1;far.push(c);return c};
+ for(PASS=0;PASS<2;PASS++){
+  seed=1906;far.length=0;occ.length=0;props.length=0;steam.length=0;
+  street();cityBlocks()
+ }
+ for(const c of [...chunks,...far]){
+  for(const n of ['g','o','m']){
+   const a=c[n];c[n]=null;if(!a.length)continue;
+   const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(new Float32Array(a));
+   attr(0,3,gl.FLOAT,40,0);attr(1,2,gl.FLOAT,40,12);attr(2,4,gl.FLOAT,40,20);attr(3,1,gl.FLOAT,40,36);
+   c[n]={vao,n:a.length/10}
   }
+  if(c.far)chunks.push(c)
  }
+ gl.bindVertexArray(null);
+ for(const o of occ){o.lo=min(...o.s)-8;o.hi=max(...o.s)+8}
+ 
+}
+let FAR=null;
+// A light is hidden when a building stands between it and the camera.
+function hidden(p){
+ const ex=eye[0],ey=eye[1],ez=eye[2],dx=p[0]-ex,dy=p[1]-ey,dz=p[2]-ez;
+ for(const o of nearOcc){
+  let t0=0,t1=.97,ok=true;
+  for(let i=0;i<4&&ok;i++){
+   const a=o.c[i],b=o.c[(i+1)&3],nx=b[1]-a[1],ny=a[0]-b[0];
+   const den=nx*dx+ny*dy,num=nx*(a[0]-ex)+ny*(a[1]-ey);
+   if(abs(den)<1e-9){if(num<0)ok=false}
+   else{const t=num/den;if(den<0)t0=max(t0,t);else t1=min(t1,t);if(t0>t1)ok=false}
+  }
+  if(ok&&ez+dz*t0<o.top&&ez+dz*t1<o.top+ (dz>0?0:0))return true
  }
- if(s>=0&&s%6===0){
- for(let x of [-.11,.11,4.72,-4.72]){
- const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),abs(x)<1?[1,.72,.17]:[.78,.78,.71],7)
- }}
- if(s>=12&&s%4===0){
- let p=5.63*e;
- if(bridge||tun||s<56){
- q(at(s,p),at(s+4,p),at(s+4,p,.78),at(s,p,.78),bridge?[.19,.225,.278]:[.31,.295,.274],5);
- along(s,s+4,p,.78,steel,.063);if(bridge)along(s,s+4,p,1.14,oxide,.044);
- }else{
- post(at(s,e*5.8),at(s,e*5.8,.81),.074,ash,5);
- for(let [z,h,c] of [[.42,.22,[.24,.258,.299]],[.64,.047,steel],[.397,.042,ash]]){
- q(at(s,p,z),at(s+4,p,z),at(s+4,p,z+h),at(s,p,z+h),c,8)
- }}
- if(s%12===0){
- post(at(s,p,.68),at(s,p,1.09),.04,ash,5);
- post(at(s,p,.94),at(s,p,1.09),.054,e<0?orange:ice,5);
- }}
- if(s>=14&&!bridge&&!tun){
- if(rnd()<.53){
- let u=7.7+rnd()*4.8,r=.35+rnd()*.88,j=s+rnd()*2;
- if(s<1340||s>=1392)post(at(j,e*u,-.48),at(j+1,e*(u+.33),22),r,[.28,.205,.199],9,r*.58,3);
+ return false
+}
+let nearOcc=[];
+// The glow list the HUD draws: nearby lights that are in view, signals in their present colour, the guide's lamps.
+function glowList(s,t){
+ beacons.length=0;nearOcc=occ.filter(o=>o.hi>s-120&&o.lo<s+260);
+ for(const a of allBeacons){
+  if(a.s<s-70||a.s>s+150)continue;
+  const dx=a.p[0]-eye[0],dy=a.p[1]-eye[1],dz=a.p[2]-eye[2];
+  if(dx*fwd[0]+dy*fwd[1]+dz*fwd[2]<.5||hidden(a.p))continue;
+  beacons.push({s,p:a.p,c:a.dyn?a.dyn(t):a.c,r:a.r})
  }
- for(let jj=0;jj<4;jj++){
- let j=s+rnd()*2,x0=e*(jj==0?6.35+rnd()*1.8:11+rnd()*26),h=jj==0?.58+rnd()*1.56:jj===1?20+rnd()*26:7+rnd()*16,w=h*(jj===0?1.04:jj===1?.35:.42);
- // Leave a drivable corridor even where the forest cards cross.
- if(jj>0)w=min(w,abs(x0)-5.18);
- let o=at(j,x0,jj===0?-.15:-2);
- let u=mul([1,.6*sin(j),0],w);
- let v=mul(up,h),t=jj===0?[.48,.61,.99,1]:jj===1?[.01,.0,.46,1]:[.57,0,.92,.609];
- let col=mul(jj===0?[.52,.65,.62]:[.41,.53,.58],.65+rnd()*.42);
- if(jj&&s>=1340&&s<1392&&jj!==3)continue;
- q(add(sub(o,u),v),add(add(o,u),v),add(o,u),sub(o,u),col,2,t);
- if(jj===1){let y=[0,w,0];q(add(sub(o,y),v),add(add(o,y),v),add(o,y),sub(o,y),col,2,t)}
- }}
- if(tun){
- for(let i=0;i<7;i++){
- const A=(d,n)=>at(d,5.95*e*cos(n*PI/14),1.82+5.38*sin(n*PI/14));
- let c=mul([.39,.333,.261],.61+.26*sin(i*.89));
- q(A(s,i),A(b,i),A(b,i+1),A(s,i+1),c,8,[0,0,.4,.4]);
- if(s%12==0)post(A(s,i),A(s,i+1),.168,[.27,.217,.18],5);
- if(i==2&&s%6===0){post(A(s,i),A(s+3,i),.116,[1,.75,.37],5);light(A(s,i),orange,1.8)}
- }
- q(at(s,e*5.95),at(s+2,e*5.95),at(s+2,e*5.95,1.82),at(s,e*5.95,1.82),[.39,.346,.32],8);
- }
- if(s>=-12&&(s<24?s%12==0:s%36===0)&&!tun){
- let x=e*(s<12?6.55:5.99),h=s<24?3.6:7.46;
- post(at(s,x),at(s,x,h),.096,steel,7,.055);
- let ox=s<24?x:x-1.55*e,c=bridge?ice:orange;
- if(s>=24)post(at(s,x,h),at(s,ox,h+.28),.037,steel,6);
- let o=at(s,ox,h+.21);
- post(at(s,ox,h-.026),at(s,ox,h+.36),s<24?.169:.133,[1,.92,.714],6,s<24?.24:.16,7);
- post(at(s,ox,h+.36),at(s,ox,h+.56),.27,ash,6,.03);
- if(s<24){
- for(let [z,H,r,rr,C] of [[0,.18,.31,.31,ash],[.18,.36,.29,.2,tan],[.36,1.09,.19,.153,ash],[1.09,1.18,.2,.2,tan],[1.18,1.35,.2,.09,ash],[h-.18,h-.026,.09,.235,ash]]){
- post(at(s,ox,z),at(s,ox,H),r,C,8,rr)}
- for(let j=0;j<6;j++){
- let f=(z,r)=>at(s+r*sin(j*PI/3),ox+r*cos(j*PI/3),z);
- post(f(h-.026,.173),f(h+.36,.244),.017,ash,4)}
- }
- light(o,c,s<24?1.47:2.25)
- }
- if(bridge){
- if(s%4===0){
- for(let j=0;j<4;j++)post(at(s+j,5.69*e,.75),at(s+j,5.69*e,1.21),.048,oxide,4);
- along(s,s+4,5.71*e,1.22,oxide,.078);
- if(s%24===0)light(at(s,5.71*e,1.16),ice,1.24)
- }
- let u=7.39*e;
- // Walkway, outer rail and the stiffening girder below the deck
- q(at(s,5.9*e,.2),at(b,5.9*e,.2),at(b,8.3*e,.2),at(s,8.3*e,.2),[.2,.215,.25],5,[0,s*.3,1,b*.3]);
- q(at(s,8.3*e,.2),at(b,8.3*e,.2),at(b,8.3*e,-2.7),at(s,8.3*e,-2.7),[.36,.12,.075],8);
- if(e>0)q(at(s,-8.3,-2.7),at(b,-8.3,-2.7),at(b,8.3,-2.7),at(s,8.3,-2.7),[.1,.05,.04]);
- if(s%4===0){along(s,s+4,8.2*e,1.32,oxide,.05);along(s,s+4,8.2*e,.76,oxide,.028);post(at(s,8.2*e,.2),at(s,8.2*e,1.32),.04,oxide,4)}
- if(s%8===0)post(at(s,8.3*e,.1),at(s+8,8.3*e,-2.6),.07,[.5,.17,.1],4);
- // Main cable: a parabola between the towers, sagging back spans down to the anchorages
- const back=t=>2.2+50.8*t-3.5*sin(PI*t);
- const cab=y=>y<1968?back((y-1836)/132):y<=2292?9+.0016766*(y-2130)**2:back((2424-y)/132);
- if(s<2424){
- post(at(s,u,cab(s)),at(b,u,cab(b)),.27,oxide,6);
- if(s%6===0&&cab(s)>1.7){
-  post(at(s,u,.2),at(s,u,cab(s)),.042,[.62,.3,.21],4);
-  post(at(s,u,cab(s)-.34),at(s,u,cab(s)+.34),.36,[.3,.1,.07],6)
- }
- if(s%12===6&&cab(s)>3){let z=cab(s)+.52,r=.3;q(at(s,u-r,z+r),at(s,u+r,z+r),at(s,u+r,z-r),at(s,u-r,z-r),[1,.84,.56],17)}
- }
- if(s===1836||s===2424){let [X,Y,Z]=at(s,u);blocks(q)(X,Y,Z-1,3.4,10,3.6,[.3,.3,.31])}
- if([1968,2292].includes(s)){
- tower(q,post,light,s,e);
- for(let h of [13,25,37,49]){
- post(at(s,u,h),at(s,0,h),1.17,oxide,4);post(at(s,u,h-5),at(s,0,h),.61,oxide,4);
- light(at(s,u*.74,h-1),orange,2)
- }
- post(at(s,u,55),at(s,u,56),.4,[1,.15,.1],6);light(at(s,u,56),[1,.14,.07],3.1)
- }}
- if([54,426,794,1326,1752,2370].includes(s)){
- post(at(s,e*5.31),at(s,e*5.31,6.72),.14,steel);
- if(e===1){
- post(at(s,-5.32,6.42),at(s,5.32,6.42),.16,steel);
- let i=[54,426,794,1326,1752,2370].indexOf(s);
- q(at(s-.21,-4.24,6.87),at(s-.21,4.24,6.87),at(s-.21,4.24,4.98),at(s-.21,-4.24,4.98),[.91,.94,.99],6,[0,i/8,1,(i+1)/8]);
- if(s===2370)finishGantry(q,post,light,s)
- }}
- if(s>72&&s<1790&&!tun&&s%12===0&&e*(heading(s+12)-heading(s))<-.08){
- const p=e*5.77;
- q(at(s,p-.49,1.98),at(s,p+.49,1.98),at(s,p+.49,1),at(s,p-.49,1),[.97,.82,.51],6,[e<0?0:.222,.75,e<0?.222:0,.875]);
- post(at(s+.02,p),at(s+.02,p,1.6),.035,steel,5)
- }
- }}
- put();lo=9998;mountain(q,post);put();lo=9999;waterfront(q,post);put()
 }
 function signs(){
- let img=document.createElement('canvas');img.width=1024;img.height=1824;let g=img.getContext('2d');
- for(let [j,t] of ['Ridge Gate','Bear Creek Rd','Russian Ridge','Hollow Rock Tunnel','Bay Crossing','FINISH'].entries()){
- let y=j*228;g.fillStyle=j===5?'#8c2225':'#0e5349';g.fillRect(0,y,1024,228);g.strokeStyle='#e7ecdf';g.lineWidth=6;g.strokeRect(9,y+9,1006,210);g.fillStyle='#fffceb';g.textAlign='center';g.font='bold 85px Arial';g.fillText(t,512,y+106,955);g.font='bold 53px Arial';g.fillText(j===5?'★    ★    ★    ★    ★':'↓                 SOUTH                 ↓',512,y+190)}
- g.fillStyle='#ffad17';g.fillRect(0,1368,228,228);g.strokeStyle='#171819';g.lineWidth=43;g.beginPath();g.moveTo(77,1380);g.lineTo(165,1482);g.lineTo(77,1584);g.stroke();
- for(let i=0;i<21;i++)for(let j=0;j<6;j++){g.fillStyle=(i+j)%2?'#f4f1e6':'#15161a';g.fillRect(256+i*38,1368+j*38,38,38)}
- g.fillStyle='#8d867a';g.fillRect(0,1596,1024,228);g.strokeStyle='#5f5a52';g.lineWidth=5;g.strokeRect(14,1610,996,200);
- g.fillStyle='#3a3632';g.font='bold 96px Georgia';g.fillText('HOLLOW  ROCK',512,1708,900);g.font='bold 46px Georgia';g.fillText('—  1937  —',512,1780);
- texture('signs',img,false)
+ texture('sig',paintSheets(),false);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);
+ // media/walls.jpg is a column of eight surfaces; copy each into a layer of its own so it can repeat
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,textures.walls,0);
+ wallTex=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,512,512,8);
+ for(let i=0;i<8;i++)gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,0,512*i,512,512);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(textures.walls);delete textures.walls;
+ gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D_ARRAY,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.activeTexture(gl.TEXTURE0);
+ districtFog()
 }
+let wallTex=null;
+// The kit fades every vehicle into one blue night. Here the air changes colour on the way, so give its shader the local fog.
+function districtFog(){
+ const src=gl.getAttachedShaders(vehicle.p).map(o=>gl.getShaderSource(o)),i=src.findIndex(t=>/out vec4 frag/.test(t)),a='float fog=smoothstep(26.,178.,length(eye-w));',b='vec3(.105,.137,.21),fog)';
+ if(i<0||!src[i].includes(a)||!src[i].includes(b))return;
+ const cut=t=>t.replace('#version 300 es\nprecision highp float;\n','');
+ const n=program(cut(src[1-i]),cut(src[i]).replace('out vec4 frag;','uniform vec4 air;out vec4 frag;').replace(a,'float fog=smoothstep(14.,air.w,length(eye-w))*.94;').replace(b,'air.rgb,fog)'));
+ vehicle.p=n.p;vehicle.u=n.u
+}
+const fogOf=s=>{
+ const d=sm(1500,1700,s),e=sm(2080,2500,s),f=sm(2500,2900,s);
+ return {far:mix(mix(250,200,sm(880,1000,s)),mix(160,96,f*.6+e*.4),max(d*.5,e)),c:lerp(lerp([.078,.097,.16],[.1,.095,.105],d),[.135,.108,.088],e)}
+};
+let fogNow=fogOf(0);
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
- nightSky(s);let u=use(envPr,['road','forest','bark','academy','signs','hall']);
- gl.uniform4f(u.car,x,s,yaw,sm(10.6,11.04,t));gl.uniform4f(u.bike,bx,b,by,sm(12,13,t));gl.uniform1f(u.brake,brake);
- for(let chunk of chunks)if(chunk.lo===9999?s>1596:chunk.lo===9998?s>1040&&s<1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
- gl.bindVertexArray(chunk.vao);gl.drawArrays(gl.TRIANGLES,0,chunk.n)}
- gl.bindVertexArray(null)
+ clockNow=t;fogNow=fogOf(s);RT.fog=fogNow.far;nightSky(s);
+ // Aria draws in to the kerb as she reaches the club
+ if(RT.opponents[0]&&r.o[0])RT.opponents[0].lane=mix(2.1,6.55,sm(2928,2950,r.o[0].s));
+ const u=use(envPr,['road','forest','sig']);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.uniform1i(u.walls,3);gl.activeTexture(gl.TEXTURE0);
+ gl.uniform4f(u.car,x,s,yaw,1);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,brake);
+ gl.uniform1f(u.time,clockNow);gl.uniform1f(u.far,fogNow.far);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.refl,0);
+ const ahead=min(430,fogNow.far+150),behind=viewBack;
+ const vis=chunks.filter(c=>c.far?s>=c.lo&&s<=c.hi:c.lo+CL>=s-behind&&c.lo<s+ahead);
+ const run=n=>{for(const c of vis)if(c[n]){gl.bindVertexArray(c[n].vao);gl.drawArrays(gl.TRIANGLES,0,c[n].n)}};
+ run('g');
+ // reflections: only where the mirrored light lies behind ground already drawn
+ gl.uniform1f(u.refl,1.5);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthFunc(gl.GREATER);gl.depthMask(false);
+ run('m');
+ gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.refl,0);
+ run('o');
+ gl.bindVertexArray(null);
+ drawProps(s);drawSteam(s);glowList(s,t)
 }
-
-// Backdrop: the painted bay sheet, folded so its own bridge never stands beside the modelled one.
-const skyFold=program(full,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t;uniform float fog;out vec4 frag;
-void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);float x=fract(.71+atan(d.x,d.y)/3.14159);
- if(x<.5)x=1.-x;
- vec3 c=textureLod(bay,vec2(min(x,.997),clamp(.514-d.z*1.1,.0,.97)),0.).rgb;
- c=mix(c,vec3(.085,.124,.193),fog*(1.-smoothstep(.0,.39,abs(d.z))));frag=vec4(c*.88,1.);}`);
+let clockNow=0,viewBack=90;
+// Sky: the painted cloud sheet above, the glow of the city along the horizon.
+const skyFold=program(full,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t,fogc;out vec4 frag;
+void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);float x=fract(.3+atan(d.x,d.y)/6.28318);
+ vec3 c=textureLod(bay,vec2(x*.9+.05,clamp(.33-d.z*.52,.01,.33)),1.).rgb*vec3(.62,.6,.7);
+ float low=1.-smoothstep(.02,.5,d.z);
+ c=mix(c,fogc*1.25+vec3(.03,.014,.0),low*low);frag=vec4(c,1.);}`);
 function nightSky(s){
  gl.disable(gl.DEPTH_TEST);let u=use(skyFold,['bay']);
- gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform1f(u.fog,1-sm(1600,1880,s));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)
+ gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform3fv(u.fogc,fogNow.c);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)
 }
-function finishGantry(q,post,light,s){
- const steel=[.5,.53,.57],dark=[.16,.17,.2];
- for(let e of [-1,1]){
-  for(let d of [-.75,.75])post(at(s+d,e*5.31),at(s+d,e*5.31,7.5),.085,steel,5);
-  for(let z=0;z<7.2;z+=1.5){post(at(s-.75,e*5.31,z),at(s+.75,e*5.31,z+1.5),.035,steel,4);post(at(s-.75,e*5.31,z+1.5),at(s+.75,e*5.31,z+1.5),.035,steel,4)}
-  q(at(s-.83,e*5.31-.6,4.5),at(s-.83,e*5.31+.6,4.5),at(s-.83,e*5.31+.6,2.7),at(s-.83,e*5.31-.6,2.7),[.95,.95,.95],6,[.2515,.7505,.398,.8745]);
-  light(at(s-.9,e*5.31,7.6),[1,.93,.8],1.5)
+// ---------- parked cars and people ----------
+// Everything that stands still is handed to the kit's own vehicle drawing: articulated cars from wt-game/cars, the town car and
+// the pavement figures from media/cars.bin, and the two race meshes with their riders left out.
+// kind: a name in the kit's CARMESH. yaw 0 faces along the road.
+function parked(kind,s,x,yaw,paint,o={}){
+ if(PASS!==1)return;
+ const m=mm(tr(at(s,x,o.z||0)),mm(rz(-heading(s)-yaw),o.lean?ry(o.lean):I));
+ props.push({kind,s,m,paint});
+ // contact shadow
+ const L=kind==='996'?1.0:kind.startsWith('man')?.34:2.3,W=kind==='996'?.3:kind.startsWith('man')?.3:.95,c=(a,b)=>mv(m,[a*W,b*L,.012]).slice(0,3);
+ setS(s);q(c(-1,1),c(1,1),c(1,-1),c(-1,-1),[.004,.004,.006])
+}
+function drawProps(s){
+ const list=[],far=min(270,fogNow.far+40);
+ for(const p of props){
+  if(p.s<s-70||p.s>s+far||p.kind.startsWith('man')&&p.s>s+130)continue;
+  const m=CARMESH[p.kind];if(!m||m.rig===undefined&&!m.stat&&!m.parts)continue;
+  const to=[p.m[12]-eye[0],p.m[13]-eye[1],p.m[14]-eye[2]];
+  const fx=dot(to,fwd),sx=abs(dot(to,right));if(fx<-4||sx>fx*16/9/focus+6)continue;
+  if(hypot(...to)>60&&hidden([p.m[12],p.m[13],p.m[14]+1]))continue;
+  list.push({m,k:'car',s:0,M:p.m,paint:p.kind==='taxi'||p.kind==='v10'?null:p.paint,brake:0,lean:0,steer:0,d:hypot(...to),vis:true})
  }
- for(let d of [-.75,.75])for(let z of [4.62,7.3])post(at(s+d,-5.31,z),at(s+d,5.31,z),.07,steel,5);
- for(let i=0;i<8;i++){
-  let a=-5.31+i*1.3275,c=a+1.3275;
-  post(at(s+.75,i%2?c:a,4.62),at(s+.75,i%2?a:c,7.3),.035,steel,4);
-  post(at(s-.75,a,7.3),at(s+.75,c,7.3),.03,steel,4)
+ const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
+ gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);gl.uniform1f(u.fingers,0);if(u.air)gl.uniform4f(u.air,...fogNow.c,fogNow.far);
+ if(!list.length)return;
+ const keep=fleetList,car=RIGS[0],bike=RIGS[20];fleetList=list;RIGS[0]=car.filter(i=>i<20);RIGS[20]=bike.filter(i=>i<32);
+ const glass=fleetDraw(u,0,0,s);fleetList=keep;RIGS[0]=car;RIGS[20]=bike;
+ gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const g of glass)g();gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)
+}
+// ---------- steam ----------
+const steamPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;uniform mat4 vp;uniform vec3 rt;uniform float time;out vec2 v;out float seed;
+void main(){float t=fract(time*.11*(.7+.6*fract(b.z*7.3))+b.z),r=b.z*0.+(.5+2.4*t);
+ vec3 p=a+vec3(.5*sin(time*.4+b.z*40.)*t,.3*t,t*5.5)+rt*b.x*r+vec3(0.,0.,1.)*b.y*r*1.2;
+ v=vec2(b.x,b.y);seed=b.z+t*.0;gl_Position=vp*vec4(p,1.);v=vec2(b.x,b.y);seed=t;}`,`
+in vec2 v;in float seed;uniform sampler2D road;uniform vec3 tintc;uniform float time;out vec4 frag;
+void main(){float h=dot(v,v);if(h>1.)discard;float n=texture(road,v*.21+vec2(seed*.3,time*.03)).r;
+ float a=(1.-h)*(1.-h)*smoothstep(0.,.15,seed)*(1.-seed)*(.35+.9*n)*.42;frag=vec4(tintc,a);}`);
+function steamAt(s,x,c=[.55,.5,.45]){if(PASS===1){const p=at(s,x,.05);for(let i=0;i<5;i++)steam.push({p,ph:rnd(),c,s})}}
+function drawSteam(s){
+ if(!steam.length)return;
+ if(!steamVao){
+  const a=[];for(const o of steam)for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])a.push(...o.p,x,y,o.ph);
+  steamVao=gl.createVertexArray();gl.bindVertexArray(steamVao);buff(new Float32Array(a));attr(0,3,gl.FLOAT,24,0);attr(1,3,gl.FLOAT,24,12);steamN=a.length/6
  }
- q(at(s-.84,-5.3,4.92),at(s-.84,5.3,4.92),at(s-.84,5.3,4.5),at(s-.84,-5.3,4.5),[.95,.95,.95],6,[.2515,.7505,.998,.7505+42/1824]);
- for(let x of [-3.6,-1.2,1.2,3.6]){
-  post(at(s-.75,x,7.38),at(s-1.05,x,7.62),.17,dark,6,.2);
-  post(at(s-1.05,x,7.62),at(s-1.1,x,7.66),.19,[1,.96,.86],6,.19,7);
-  light(at(s-1.15,x,7.64),[1,.95,.84],1.25)
- }
+ const u=use(steamPr,['road']);gl.uniform3fv(u.rt,right);gl.uniform1f(u.time,clockNow);
+ gl.uniform3f(u.tintc,fogNow.c[0]*2.6+.2,fogNow.c[1]*2.6+.19,fogNow.c[2]*2.6+.18);
+ gl.bindVertexArray(steamVao);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+ gl.drawArrays(gl.TRIANGLES,0,steamN);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)
 }

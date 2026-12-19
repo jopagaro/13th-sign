@@ -591,7 +591,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  const CH=new Float32Array(chars.flatMap(k=>[k.x,k.y,k===player?mix(.9,.64,sm(k.seat||0)):k.clip==='sit'?.64:.9]));
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC);
   for(const n in LIGHT){const v=LIGHT[n];v.length===3?gl.uniform3fv(pr.u[n],v):gl.uniform4fv(pr.u[n],v)}gl.uniform1fv(pr.u.BL,BLv);gl.uniform1f(pr.u.expo,EXPO);gl.uniform4fv(pr.u.OB0,OB0v);gl.uniform4fv(pr.u.OB1,OB1v);gl.uniform3fv(pr.u.chars,CH)};
- gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,vp);gl.bindVertexArray(hallVao);gl.colorMask(false,false,false,false);gl.drawArrays(gl.TRIANGLES,0,hallCount);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);
+ gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,vp);gl.bindVertexArray(hallVao);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4);gl.drawArrays(gl.TRIANGLES,0,hallCount);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);
  common(hallPr);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.RH,HT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,hallCount);gl.depthFunc(gl.LESS);
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);

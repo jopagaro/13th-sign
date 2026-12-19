@@ -6,6 +6,7 @@ reduced mesh one fresh UV layout, and bake onto it from the artist's full model:
   col   the artist's base colour
   light soft light from above (carries the artist's normal-map relief: tufting, carving, mouldings)
   aux   R = gloss (1 - roughness), G = metal, B = glow
+  nrm   tangent-space normals of the artist's model (its sculpted and normal-mapped relief) on the reduced mesh
   mask  where the bake found the artist's surface
 Raw results go to <work>/proc for p2_pack.py. Also renders original and reduced side by side in <work>/pairs.
 
@@ -79,7 +80,10 @@ def bake_material(m, mode, p):
     col = src('Base Color'); ems = src('Emission')
     base = ems if (ems and not col) else col
     if mode == 'col':
-        if base:
+        paint = match(p.get('paint'), m.name)
+        if paint:       # a flat colour instead of the artist's (clear lantern glass -> lit amber panes)
+            em.inputs[0].default_value = (*paint, 1)
+        elif base:
             nt.links.new(base, em.inputs[0])
         else:
             c = list(bs.inputs['Base Color'].default_value)
@@ -247,15 +251,15 @@ def process(p):
     orig = list(hi.data.materials); imgs = {}
     ext = p.get('cage', min(.02, max(.003, .012 * size)))
     if not QUICK:
-        for mode, res, spp in (('col', S, 1), ('mask', S, 1), ('aux', max(32, S // 2), 1), ('light', max(64, S // 2), p.get('spp', 48))):
+        for mode, res, spp in (('col', S, 1), ('mask', S, 1), ('aux', max(32, S // 2), 1), ('light', max(64, S // 2), p.get('spp', 48)), ('nrm', S, 4)):
             img = bpy.data.images.new(mode, res, res, alpha=True, float_buffer=True)
             tn.image = img; imgs[mode] = img
             for i, m in enumerate(orig):
-                hi.data.materials[i] = bake_material(m, mode, p)
+                hi.data.materials[i] = m if mode == 'nrm' else bake_material(m, mode, p)
             sc.cycles.samples = spp
             bpy.ops.object.select_all(action='DESELECT'); hi.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = lo
-            bt = 'DIFFUSE' if mode == 'light' else 'EMIT'
-            kw = dict(pass_filter={'DIRECT', 'INDIRECT'}) if mode == 'light' else {}
+            bt = {'light': 'DIFFUSE', 'nrm': 'NORMAL'}.get(mode, 'EMIT')
+            kw = dict(pass_filter={'DIRECT', 'INDIRECT'}) if mode == 'light' else dict(normal_space='TANGENT') if mode == 'nrm' else {}
             bpy.ops.object.bake(type=bt, use_selected_to_active=True, cage_extrusion=ext, max_ray_distance=ext * 3, use_clear=True, margin=6, margin_type='EXTEND', **kw)
             a = np.empty(res * res * 4, 'f4'); img.pixels.foreach_get(a)
             np.save(os.path.join(WORK, 'proc', '%s_%s.npy' % (name, mode)), a.reshape(res, res, 4)[::-1].astype('f2'))      # top row first

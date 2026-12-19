@@ -1,0 +1,1762 @@
+{
+ "note": "Rectangles are in pixels from the top-left of a 2048 x 2048 sheet; uv = [u0, v0, u1, v1] with v measured from the top. size_m is the suggested hung size of the picture itself (mat included, frame excluded). frame: gilt = carved gold, about 0.09 m wide; wood = dark walnut, about 0.06 m; black = thin ebonised moulding, about 0.03 m.",
+ "pictures": [
+  {
+   "id": "A-01",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    632,
+    6,
+    536,
+    668
+   ],
+   "uv": [
+    0.30859,
+    0.00293,
+    0.57031,
+    0.3291
+   ],
+   "size_m": [
+    0.78,
+    0.972
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y1.30  (headmasters 1/9, ca.1770)",
+   "title": "Richard Dana",
+   "artist": "John Singleton Copley",
+   "date": "ca. 1770",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "2014.440",
+   "museum_dimensions": "40 x 50 in. (101.6 x 127 cm)"
+  },
+  {
+   "id": "A-07",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    1033,
+    790,
+    494,
+    625
+   ],
+   "uv": [
+    0.50439,
+    0.38574,
+    0.74561,
+    0.69092
+   ],
+   "size_m": [
+    0.7,
+    0.887
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y2.35  (headmasters 2/9, ca.1794)",
+   "title": "Egbert Benson",
+   "artist": "John Vanderlyn",
+   "date": "ca. 1794",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "33.120.619",
+   "museum_dimensions": "29 3/4 x 23 7/8 in. (75.6 x 60.6 cm)"
+  },
+  {
+   "id": "A-03",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    6,
+    1450,
+    518,
+    592
+   ],
+   "uv": [
+    0.00293,
+    0.70801,
+    0.25586,
+    0.99707
+   ],
+   "size_m": [
+    0.72,
+    0.823
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y3.40  (headmasters 3/9, ca.1810)",
+   "title": "Philip Van Cortlandt",
+   "artist": "Ezra Ames",
+   "date": "ca. 1810",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "40.94",
+   "museum_dimensions": "36 x 28 in. (91.4 x 71.1 cm)"
+  },
+  {
+   "id": "A-05",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    534,
+    1450,
+    525,
+    574
+   ],
+   "uv": [
+    0.26074,
+    0.70801,
+    0.51709,
+    0.98828
+   ],
+   "size_m": [
+    0.72,
+    0.788
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y4.42  (headmasters 4/9, ca.1817)",
+   "title": "The Reverend John Brodhead Romeyn",
+   "artist": "Samuel Lovett Waldo",
+   "date": "ca. 1817–20",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "29.148.1",
+   "museum_dimensions": "30 1/4 x 25 1/4 in. (76.8 x 64.1 cm)"
+  },
+  {
+   "id": "A-02",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    6,
+    6,
+    616,
+    774
+   ],
+   "uv": [
+    0.00293,
+    0.00293,
+    0.30371,
+    0.38086
+   ],
+   "size_m": [
+    0.95,
+    1.193
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y5.50  (headmasters 5/9, CENTRE, \"the Founder\", 1805)",
+   "title": "William Robertson (1753–1835), Lord Robertson",
+   "artist": "Sir Henry Raeburn",
+   "date": "1805",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "50.145.32",
+   "museum_dimensions": "49 1/2 x 39 1/4 in. (125.7 x 99.7 cm)"
+  },
+  {
+   "id": "A-06",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    1178,
+    6,
+    499,
+    654
+   ],
+   "uv": [
+    0.5752,
+    0.00293,
+    0.81885,
+    0.32227
+   ],
+   "size_m": [
+    0.72,
+    0.943
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y6.58  (headmasters 6/9, 1823)",
+   "title": "Matthew Clarkson",
+   "artist": "Samuel Lovett Waldo",
+   "date": "1823",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "23.80.80",
+   "museum_dimensions": "33 x 25 5/8 in. (83.8 x 65.1 cm)"
+  },
+  {
+   "id": "A-08",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    516,
+    790,
+    507,
+    628
+   ],
+   "uv": [
+    0.25195,
+    0.38574,
+    0.49951,
+    0.69238
+   ],
+   "size_m": [
+    0.72,
+    0.893
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y7.60  (headmasters 7/9, 1828)",
+   "title": "John Haviland",
+   "artist": "John Neagle",
+   "date": "1828",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "38.82",
+   "museum_dimensions": "33 x 26 in. (83.8 x 66 cm)"
+  },
+  {
+   "id": "A-15",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    6,
+    790,
+    500,
+    650
+   ],
+   "uv": [
+    0.00293,
+    0.38574,
+    0.24707,
+    0.70312
+   ],
+   "size_m": [
+    0.72,
+    0.936
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y8.62  (headmasters 8/9, 1875)",
+   "title": "John Taylor Johnston",
+   "artist": "Daniel Huntington",
+   "date": "1875",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "2006.276",
+   "museum_dimensions": "43 1/2 x 33 1/2 in. (110.5 x 85.1 cm)"
+  },
+  {
+   "id": "A-16",
+   "sheet": "atlas_portraits.jpg",
+   "rect": [
+    1537,
+    790,
+    497,
+    614
+   ],
+   "uv": [
+    0.75049,
+    0.38574,
+    0.99316,
+    0.68555
+   ],
+   "size_m": [
+    0.7,
+    0.864
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y9.62  (headmasters 9/9, ca.1895)",
+   "title": "Edward Guthrie Kennedy",
+   "artist": "William Merritt Chase",
+   "date": "ca. 1895",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1973.342",
+   "museum_dimensions": "22 x 17 7/8 in. (55.9 x 45.4 cm)"
+  },
+  {
+   "id": "B-01",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    6,
+    691,
+    770,
+    552
+   ],
+   "uv": [
+    0.00293,
+    0.3374,
+    0.37891,
+    0.60693
+   ],
+   "size_m": [
+    1.5,
+    1.076
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor L y8.6 (large slot 1.6x1.1)",
+   "title": "Merced River, Yosemite Valley",
+   "artist": "Albert Bierstadt",
+   "date": "1866",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "09.214.1",
+   "museum_dimensions": "36 x 50 in. (91.4 x 127 cm)"
+  },
+  {
+   "id": "B-02",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    6,
+    6,
+    517,
+    675
+   ],
+   "uv": [
+    0.00293,
+    0.00293,
+    0.25537,
+    0.33252
+   ],
+   "size_m": [
+    0.958,
+    1.25
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor R y30.75 (tall slot 1.0x1.3)",
+   "title": "Nevada Falls, Yosemite",
+   "artist": "Albert Bierstadt",
+   "date": "1872 or 1873",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1979.490.3",
+   "museum_dimensions": "39 × 30 in. (99.1 × 76.2 cm) Framed: 48 1/16 x 39 x 5 1/16 in. (122 x 99.1 x 12.8 cm)"
+  },
+  {
+   "id": "B-06",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    570,
+    1253,
+    732,
+    448
+   ],
+   "uv": [
+    0.27832,
+    0.61182,
+    0.63574,
+    0.83057
+   ],
+   "size_m": [
+    1.4,
+    0.856
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor L y29.75 (slot 1.4x1.1)",
+   "title": "Twilight in the Wilderness",
+   "artist": "Frederic Edwin Church (American, 1826–1900)",
+   "date": "1860",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1965.233",
+   "museum_dimensions": "Unframed: 101.6 x 162.6 cm (40 x 64 in.); Framed: 124 x 185 x 13 cm (48 13/16 x 72 13/16 x 5 1/8 in.)"
+  },
+  {
+   "id": "B-10",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    786,
+    691,
+    694,
+    519
+   ],
+   "uv": [
+    0.38379,
+    0.3374,
+    0.72266,
+    0.59082
+   ],
+   "size_m": [
+    1.3,
+    0.973
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "corridor L y38.5 by the far window (slot 1.4x1.0)",
+   "title": "Moonlight, Wood Island Light",
+   "artist": "Winslow Homer",
+   "date": "1894",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "11.116.2",
+   "museum_dimensions": "30 3/4 x 40 1/4 in. (78.1 x 102.2 cm)"
+  },
+  {
+   "id": "C-01",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    533,
+    6,
+    806,
+    563
+   ],
+   "uv": [
+    0.26025,
+    0.00293,
+    0.65381,
+    0.27783
+   ],
+   "size_m": [
+    1.6,
+    1.118
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "common room, sideboard wall centre x4.6 (slot 1.7x1.15)",
+   "title": "The Champion Single Sculls (Max Schmitt in a Single Scull)",
+   "artist": "Thomas Eakins",
+   "date": "1871",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "34.92",
+   "museum_dimensions": "32 1/4 x 46 1/4 in. (81.9 x 117.5 cm)"
+  },
+  {
+   "id": "E-01",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    6,
+    1253,
+    554,
+    459
+   ],
+   "uv": [
+    0.00293,
+    0.61182,
+    0.27344,
+    0.83594
+   ],
+   "size_m": [
+    0.95,
+    0.788
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "painting",
+   "place": "common room, fireplace wall left of chimney breast, y22.5",
+   "title": "Vanitas Still Life",
+   "artist": "Edwaert Collier",
+   "date": "1662",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "71.19",
+   "museum_dimensions": "37 x 44 1/8 in. (94 x 112.1 cm)"
+  },
+  {
+   "id": "B-18",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    505,
+    1722,
+    575,
+    319
+   ],
+   "uv": [
+    0.24658,
+    0.84082,
+    0.52734,
+    0.99658
+   ],
+   "size_m": [
+    1.0,
+    0.555
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "common room, fireplace wall right of chimney breast, y27.5",
+   "title": "Point Judith, Rhode Island",
+   "artist": "Martin Johnson Heade (American, 1819–1904)",
+   "date": "1867–68",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1970.161",
+   "museum_dimensions": "Framed: 97 x 153.5 x 14 cm (38 3/16 x 60 7/16 x 5 1/2 in.); Unframed: 72.3 x 128 cm (28 7/16 x 50 3/8 in.)"
+  },
+  {
+   "id": "E-05",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    1090,
+    1722,
+    407,
+    265
+   ],
+   "uv": [
+    0.53223,
+    0.84082,
+    0.73096,
+    0.97021
+   ],
+   "size_m": [
+    0.62,
+    0.404
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "painting",
+   "place": "common room, bookcase wall x2.15",
+   "title": "Still Life with a Skull and a Writing Quill",
+   "artist": "Pieter Claesz",
+   "date": "1628",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "49.107",
+   "museum_dimensions": "9 1/2 x 14 1/8 in. (24.1 x 35.9 cm)"
+  },
+  {
+   "id": "C-02",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    1312,
+    1253,
+    575,
+    380
+   ],
+   "uv": [
+    0.64062,
+    0.61182,
+    0.92139,
+    0.79736
+   ],
+   "size_m": [
+    1.0,
+    0.662
+   ],
+   "frame": "gilt",
+   "matted": false,
+   "kind": "painting",
+   "place": "ALTERNATE (rowing, oil)",
+   "title": "The Biglin Brothers Turning the Stake",
+   "artist": "Thomas Eakins (American, 1844–1916)",
+   "date": "1873",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1927.1984",
+   "museum_dimensions": "Framed: 117 x 167 x 6.5 cm (46 1/16 x 65 3/4 x 2 9/16 in.); Unframed: 101.3 x 151.4 cm (39 7/8 x 59 5/8 in.)"
+  },
+  {
+   "id": "E-02",
+   "sheet": "atlas_paintings.jpg",
+   "rect": [
+    6,
+    1722,
+    489,
+    320
+   ],
+   "uv": [
+    0.00293,
+    0.84082,
+    0.2417,
+    0.99707
+   ],
+   "size_m": [
+    0.8,
+    0.524
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "painting",
+   "place": "ALTERNATE (still life)",
+   "title": "Memento Mori, \"To This Favour\"",
+   "artist": "William Michael Harnett (American, 1848–1892)",
+   "date": "1879",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1965.235",
+   "museum_dimensions": "Framed: 77.9 x 98.4 x 8.6 cm (30 11/16 x 38 3/4 x 3 3/8 in.); Unframed: 61.3 x 81.5 cm (24 1/8 x 32 1/16 in.)"
+  },
+  {
+   "id": "D-01",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    6,
+    6,
+    785,
+    853
+   ],
+   "uv": [
+    0.00293,
+    0.00293,
+    0.38623,
+    0.41943
+   ],
+   "size_m": [
+    1.151,
+    1.25
+   ],
+   "frame": "wood",
+   "matted": true,
+   "kind": "print",
+   "place": "common room, over the mantel (slot 1.25x1.25)",
+   "title": "The Celestial Map- Northern Hemisphere",
+   "artist": "Albrecht Dürer",
+   "date": "1515",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "51.537.1",
+   "museum_dimensions": "Sheet: 24 1/8 x 17 15/16 in. (61.3 x 45.6 cm)"
+  },
+  {
+   "id": "D-30",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    801,
+    6,
+    586,
+    726
+   ],
+   "uv": [
+    0.39111,
+    0.00293,
+    0.67725,
+    0.35742
+   ],
+   "size_m": [
+    0.808,
+    1.0
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor R y38.6, far end (slot 1.0x1.0)",
+   "title": "Chart of the Signs of the Zodiac with Venus, Cupid, and a Bishop Saint",
+   "artist": "Hans Baldung (called Hans Baldung Grien)",
+   "date": "probably first half of the 16th century",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "60.576.13",
+   "museum_dimensions": "Sheet: 4 1/2 x 3 9/16 in. (11.5 x 9 cm)"
+  },
+  {
+   "id": "D-11",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    6,
+    869,
+    803,
+    673
+   ],
+   "uv": [
+    0.00293,
+    0.42432,
+    0.39502,
+    0.75293
+   ],
+   "size_m": [
+    1.15,
+    0.964
+   ],
+   "frame": "black",
+   "matted": false,
+   "kind": "print",
+   "place": "stair landing wall y7, x-2.9 (slot 1.3x0.95)",
+   "title": "Planiglobii Terrestris Mappa Universalis...",
+   "artist": "Johann Baptist Homann",
+   "date": "1746",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "53.685.162",
+   "museum_dimensions": "Plate: 18 3/4 × 22 3/8 in. (47.7 × 56.9 cm) Sheet: 21 13/16 × 24 15/16 in. (55.4 × 63.4 cm)"
+  },
+  {
+   "id": "D-04",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    388,
+    1552,
+    389,
+    489
+   ],
+   "uv": [
+    0.18945,
+    0.75781,
+    0.37939,
+    0.99658
+   ],
+   "size_m": [
+    0.46,
+    0.577
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor R y12.25 (sconce pair)",
+   "title": "The Moon in its First Quarter",
+   "artist": "Claude Mellan",
+   "date": "1635",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "60.634.38",
+   "museum_dimensions": "Plate: 9 3/16 × 6 7/8 in. (23.3 × 17.5 cm) Sheet: 9 3/8 × 7 1/8 in. (23.8 × 18.1 cm)"
+  },
+  {
+   "id": "D-05",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    819,
+    869,
+    370,
+    558
+   ],
+   "uv": [
+    0.3999,
+    0.42432,
+    0.58057,
+    0.69678
+   ],
+   "size_m": [
+    0.46,
+    0.693
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor R y13.75 (sconce pair)",
+   "title": "The Moon in its Final Quarter",
+   "artist": "Claude Mellan",
+   "date": "1635",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "60.634.37",
+   "museum_dimensions": "Plate: 9 1/8 × 5 3/8 in. (23.1 × 13.7 cm) Sheet: 9 3/16 × 5 1/2 in. (23.4 × 14 cm)"
+  },
+  {
+   "id": "D-07",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    787,
+    1552,
+    373,
+    487
+   ],
+   "uv": [
+    0.38428,
+    0.75781,
+    0.56641,
+    0.99561
+   ],
+   "size_m": [
+    0.44,
+    0.574
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor R y16.25 (sconce pair)",
+   "title": "Astrology (from the Tarocchi, series C:  Liberal Arts, #29)",
+   "artist": "Master of the E-Series Tarocchi (Italian, active 1460s)",
+   "date": "before 1467",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1924.432.29",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "D-08",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    6,
+    1552,
+    372,
+    490
+   ],
+   "uv": [
+    0.00293,
+    0.75781,
+    0.18457,
+    0.99707
+   ],
+   "size_m": [
+    0.44,
+    0.58
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor R y17.75 (sconce pair)",
+   "title": "Luna (from the Tarocchi, series A:  Firmaments of the Universe, #41)",
+   "artist": "Master of the E-Series Tarocchi (Italian, active 1460s)",
+   "date": "before 1467",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1924.432.41",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "D-09",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    1553,
+    1552,
+    374,
+    484
+   ],
+   "uv": [
+    0.7583,
+    0.75781,
+    0.94092,
+    0.99414
+   ],
+   "size_m": [
+    0.44,
+    0.57
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor L y33.75 (sconce pair)",
+   "title": "Jupiter (from the Tarocchi, series A:  Firmaments of the Universe, #46)",
+   "artist": "Master of the E-Series Tarocchi (Italian, active 1460s)",
+   "date": "before 1467",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1924.432.46",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "D-10",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    1170,
+    1552,
+    373,
+    486
+   ],
+   "uv": [
+    0.57129,
+    0.75781,
+    0.75342,
+    0.99512
+   ],
+   "size_m": [
+    0.44,
+    0.573
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor L y35.25 (sconce pair)",
+   "title": "Urania (astronomy) (from the Tarocchi series D:  Apollo and the Muses, #12)",
+   "artist": "Master of the E-Series Tarocchi (Italian, active 1460s)",
+   "date": "before 1467",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1924.432.12",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "D-20",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    1199,
+    869,
+    388,
+    492
+   ],
+   "uv": [
+    0.58545,
+    0.42432,
+    0.7749,
+    0.66455
+   ],
+   "size_m": [
+    0.46,
+    0.583
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "corridor R y33.75 (sconce pair)",
+   "title": "The Blue Egyptian Water Lily, from \"The Temple of Flora, or Garden of Nature\"",
+   "artist": "Joseph Constantine Stadler",
+   "date": "September 11, 1804",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "2014.596.2",
+   "museum_dimensions": "Image: 17 1/8 x 14 in. (43.5 x 35.6 cm) Plate: 20 1/2 × 19 5/8 in. (52 × 49.8 cm) Sheet: 22 7/16 × 17 13/16 in. (57 × 45.2 cm)"
+  },
+  {
+   "id": "D-21",
+   "sheet": "atlas_prints_celestial.jpg",
+   "rect": [
+    1597,
+    869,
+    389,
+    491
+   ],
+   "uv": [
+    0.77979,
+    0.42432,
+    0.96973,
+    0.66406
+   ],
+   "size_m": [
+    0.46,
+    0.581
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "corridor R y35.25 (sconce pair)",
+   "title": "Hyacinths, from \"The Temple of Flora, or Garden of Nature\"",
+   "artist": "Thomas Warner",
+   "date": "June 1, 1801",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "2014.596.1",
+   "museum_dimensions": "Image: 17 1/4 x 14 in. (43.8 x 35.6 cm) Plate: 20 1/16 × 14 13/16 in. (51 × 37.7 cm) Sheet: 22 1/16 × 17 7/16 in. (56 × 44.3 cm)"
+  },
+  {
+   "id": "B-21",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    1010,
+    6,
+    380,
+    473
+   ],
+   "uv": [
+    0.49316,
+    0.00293,
+    0.67871,
+    0.23389
+   ],
+   "size_m": [
+    0.46,
+    0.572
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "photo",
+   "place": "corridor L y12.68 (between window bays)",
+   "title": "The Grizzly Giant, Mariposa Grove, Yosemite",
+   "artist": "Carleton E. Watkins",
+   "date": "1861",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "2005.100.618",
+   "museum_dimensions": "Image: 52.3 x 40.7; Mount: 61.4 x 54.1"
+  },
+  {
+   "id": "B-22",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    619,
+    6,
+    381,
+    473
+   ],
+   "uv": [
+    0.30225,
+    0.00293,
+    0.48828,
+    0.23389
+   ],
+   "size_m": [
+    0.46,
+    0.571
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "photo",
+   "place": "corridor L y15.35 (between window bays)",
+   "title": "Section of the Grizzly Giant with Galen Clark, Mariposa Grove, Yosemite",
+   "artist": "Carleton E. Watkins",
+   "date": "1865–66",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1970.540.6",
+   "museum_dimensions": "Image: 20 5/8 × 15 11/16 in. (52.4 × 39.8 cm) Sheet: 23 13/16 × 19 1/16 in. (60.5 × 48.4 cm)"
+  },
+  {
+   "id": "D-14",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    6,
+    969,
+    501,
+    377
+   ],
+   "uv": [
+    0.00293,
+    0.47314,
+    0.24756,
+    0.65723
+   ],
+   "size_m": [
+    0.62,
+    0.466
+   ],
+   "frame": "black",
+   "matted": false,
+   "kind": "print",
+   "place": "corridor L y19.1 (sconce pair)",
+   "title": "Quadrangle of King's College, Cambridge",
+   "artist": "Thomas Rowlandson",
+   "date": "October 31, 1811",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "59.533.1634",
+   "museum_dimensions": "Sheet: 8 7/8 × 11 15/16 in. (22.5 × 30.4 cm)"
+  },
+  {
+   "id": "D-15",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    517,
+    969,
+    501,
+    362
+   ],
+   "uv": [
+    0.25244,
+    0.47314,
+    0.49707,
+    0.6499
+   ],
+   "size_m": [
+    0.62,
+    0.447
+   ],
+   "frame": "black",
+   "matted": false,
+   "kind": "print",
+   "place": "corridor L y20.9 (sconce pair)",
+   "title": "Magdalen College, Oxford",
+   "artist": "Thomas Rowlandson",
+   "date": "November 1, 1809",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "59.533.1624",
+   "museum_dimensions": "Sheet: 8 7/8 × 12 1/2 in. (22.6 × 31.7 cm)"
+  },
+  {
+   "id": "C-14",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    1028,
+    969,
+    501,
+    357
+   ],
+   "uv": [
+    0.50195,
+    0.47314,
+    0.74658,
+    0.64746
+   ],
+   "size_m": [
+    0.62,
+    0.441
+   ],
+   "frame": "black",
+   "matted": false,
+   "kind": "print",
+   "place": "corridor L y24.2 (sconce pair, opposite common room)",
+   "title": "Mr. H. Angelo's Fencing Academy",
+   "artist": "Thomas Rowlandson",
+   "date": "1791",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "59.533.1249",
+   "museum_dimensions": "Plate: 15 3/4 in. × 23 in. (40 × 58.4 cm) Sheet: 16 3/4 × 23 3/4 in. (42.5 × 60.4 cm)"
+  },
+  {
+   "id": "C-11",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    1539,
+    969,
+    501,
+    348
+   ],
+   "uv": [
+    0.75146,
+    0.47314,
+    0.99609,
+    0.64307
+   ],
+   "size_m": [
+    0.62,
+    0.43
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "print",
+   "place": "corridor L y25.8 (sconce pair, opposite common room)",
+   "title": "University Cricket Match at Lords",
+   "artist": "George Louis Palmella Busson Du Maurier (British, 1834–1896)",
+   "date": "1862",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1924.374",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "C-04",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    6,
+    6,
+    603,
+    490
+   ],
+   "uv": [
+    0.00293,
+    0.00293,
+    0.29736,
+    0.24219
+   ],
+   "size_m": [
+    0.8,
+    0.651
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "common room, sideboard wall right x6.25",
+   "title": "The Clipper Yacht \"America,\" Winner of the Royal Yacht Squadron Cup, Value £100 in the Great Match for All Nations at Cowes, August 22nd, and of a Match with the Titania for £100, August 28, 1851",
+   "artist": "Nathaniel Currier",
+   "date": "1851",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "51.567.18",
+   "museum_dimensions": "Image: 12 1/8 × 17 7/8 in. (30.8 × 45.4 cm) Image with text: 13 3/4 × 17 7/8 in. (34.9 × 45.4 cm) Sheet: 16 in. × 19 3/4 in. (40.6 × 50.2 cm)"
+  },
+  {
+   "id": "C-06",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    774,
+    1654,
+    758,
+    283
+   ],
+   "uv": [
+    0.37793,
+    0.80762,
+    0.74805,
+    0.9458
+   ],
+   "size_m": [
+    1.1,
+    0.411
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "common room, sideboard wall left x2.75, top of a stack of three",
+   "title": "Fox Hunting, No. 1",
+   "artist": "Thomas Sutherland (British, 1785–1838)",
+   "date": "1800–38",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1940.875",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "C-07",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    6,
+    1654,
+    758,
+    285
+   ],
+   "uv": [
+    0.00293,
+    0.80762,
+    0.37305,
+    0.94678
+   ],
+   "size_m": [
+    1.1,
+    0.414
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "common room, sideboard wall left x2.75, middle of the stack",
+   "title": "Fox Hunting, No. 2",
+   "artist": "Thomas Sutherland (British, 1785–1838)",
+   "date": "1800–38",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1940.876",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "C-08",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    6,
+    1356,
+    758,
+    288
+   ],
+   "uv": [
+    0.00293,
+    0.66211,
+    0.37305,
+    0.80273
+   ],
+   "size_m": [
+    1.1,
+    0.418
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "common room, sideboard wall left x2.75, bottom of the stack",
+   "title": "Fox Hunting, No. 3",
+   "artist": "Thomas Sutherland (British, 1785–1838)",
+   "date": "1800–38",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1940.877",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "C-03",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    403,
+    506,
+    547,
+    429
+   ],
+   "uv": [
+    0.19678,
+    0.24707,
+    0.46387,
+    0.45654
+   ],
+   "size_m": [
+    0.7,
+    0.549
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "ALTERNATE (rowing watercolour)",
+   "title": "John Biglin in a Single Scull",
+   "artist": "Thomas Eakins",
+   "date": "ca. 1873",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "24.108",
+   "museum_dimensions": "19 5/16 x 24 7/8 in. (49.1 x 63.2 cm)"
+  },
+  {
+   "id": "C-09",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    774,
+    1356,
+    758,
+    287
+   ],
+   "uv": [
+    0.37793,
+    0.66211,
+    0.74805,
+    0.80225
+   ],
+   "size_m": [
+    1.1,
+    0.417
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "ALTERNATE (fourth fox-hunting panel)",
+   "title": "Fox Hunting, No. 4",
+   "artist": "Thomas Sutherland (British, 1785–1838)",
+   "date": "1800–38",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1940.878",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "D-19",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    960,
+    506,
+    603,
+    425
+   ],
+   "uv": [
+    0.46875,
+    0.24707,
+    0.76318,
+    0.45459
+   ],
+   "size_m": [
+    0.8,
+    0.565
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "ALTERNATE (Audubon)",
+   "title": "Peregrine Falcons (Duck Hawks)",
+   "artist": "John James Audubon (American, born Haiti, 1785–1851)",
+   "date": "c. 1827",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1964.351",
+   "museum_dimensions": "Framed: 74.9 x 101 x 10.2 cm (29 1/2 x 39 3/4 x 4 in.); Unframed: 64.5 x 91.5 cm (25 3/8 x 36 in.)"
+  },
+  {
+   "id": "D-23",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    6,
+    506,
+    387,
+    453
+   ],
+   "uv": [
+    0.00293,
+    0.24707,
+    0.19189,
+    0.46826
+   ],
+   "size_m": [
+    0.46,
+    0.538
+   ],
+   "frame": "wood",
+   "matted": false,
+   "kind": "print",
+   "place": "ALTERNATE (botanical)",
+   "title": "Pomona Britannica:  No. 17 - Plums",
+   "artist": "George Brookshaw (British, 1751–1823)",
+   "date": "1806",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1955.310",
+   "museum_dimensions": ""
+  },
+  {
+   "id": "D-25",
+   "sheet": "atlas_prints_school.jpg",
+   "rect": [
+    1400,
+    6,
+    381,
+    471
+   ],
+   "uv": [
+    0.68359,
+    0.00293,
+    0.86963,
+    0.23291
+   ],
+   "size_m": [
+    0.46,
+    0.569
+   ],
+   "frame": "black",
+   "matted": true,
+   "kind": "photo",
+   "place": "ALTERNATE (Yosemite photograph)",
+   "title": "Cathedral Rocks and Reflections, Yosemite",
+   "artist": "Charles Leander Weed (American, 1824–1903)",
+   "date": "1864",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1995.78",
+   "museum_dimensions": "Image: 51.9 x 39.9 cm (20 7/16 x 15 11/16 in.); Paper: 70.8 x 55.4 cm (27 7/8 x 21 13/16 in.); Matted: 76.2 x 61 cm (30 x 24 in.)"
+  }
+ ],
+ "cutouts": [
+  {
+   "id": "G-03",
+   "file": "cutouts/G-03.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    6,
+    6,
+    238,
+    1001
+   ],
+   "uv": [
+    0.00293,
+    0.00293,
+    0.11914,
+    0.4917
+   ],
+   "size_m": [
+    0.575,
+    2.42
+   ],
+   "anchor": "bottom-centre",
+   "place": "stair landing wall y7, x-4.6: replaces the coded long-case clock",
+   "title": "Tall Clock",
+   "artist": "Benjamin Willard",
+   "date": "1772",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1976.341",
+   "museum_dimensions": "95 1/4 x 21 7/8 x 10 3/8 in. (241.9 x 55.6 x 26.4 cm)"
+  },
+  {
+   "id": "G-04",
+   "file": "cutouts/G-04.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    1090,
+    1017,
+    381,
+    468
+   ],
+   "uv": [
+    0.53223,
+    0.49658,
+    0.71826,
+    0.7251
+   ],
+   "size_m": [
+    0.301,
+    0.37
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room mantel shelf, centre, under the celestial map",
+   "title": "Table or bracket clock",
+   "artist": "Edward East",
+   "date": "ca. 1665",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "64.101.860",
+   "museum_dimensions": "Overall: 14 9/16 × 11 11/16 × 6 1/4 in. (37 × 29.7 × 15.9 cm); Overall (dial plate): 8 5/8 × 8 in. (21.9 × 20.3 cm)"
+  },
+  {
+   "id": "G-07",
+   "file": "cutouts/G-07.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    254,
+    6,
+    311,
+    618
+   ],
+   "uv": [
+    0.12402,
+    0.00293,
+    0.27588,
+    0.30469
+   ],
+   "size_m": [
+    0.448,
+    0.89
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room, floor, corner by the bookcase wall",
+   "title": "Terrestrial Globe",
+   "artist": "James Wilson",
+   "date": "1828",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "69.50",
+   "museum_dimensions": "H. 35 in. (88.9 cm); Diam. 18 in. (45.7 cm)"
+  },
+  {
+   "id": "G-08",
+   "file": "cutouts/G-08.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    6,
+    1017,
+    435,
+    525
+   ],
+   "uv": [
+    0.00293,
+    0.49658,
+    0.21533,
+    0.75293
+   ],
+   "size_m": [
+    0.431,
+    0.52
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room, on the sideboard end or a library table",
+   "title": "Celestial globe",
+   "artist": "Willem Jansz Blaeu",
+   "date": "after 1621",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1990.84",
+   "museum_dimensions": "Overall: 20 1/2 × 18 5/8 in. (52.1 × 47.3 cm); Diameter (globe): 13 3/8 in. (34 cm)"
+  },
+  {
+   "id": "G-11",
+   "file": "cutouts/G-11.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    788,
+    1017,
+    292,
+    472
+   ],
+   "uv": [
+    0.38477,
+    0.49658,
+    0.52734,
+    0.72705
+   ],
+   "size_m": [
+    0.235,
+    0.38
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room sideboard, centre cup",
+   "title": "Loving cup with cover",
+   "artist": "Paul de Lamerie",
+   "date": "1742–43",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "25.15.58a, b",
+   "museum_dimensions": "15 1/8 × 9 1/2 in. (38.4 × 24.1 cm)"
+  },
+  {
+   "id": "G-12",
+   "file": "cutouts/G-12.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    939,
+    6,
+    480,
+    556
+   ],
+   "uv": [
+    0.4585,
+    0.00293,
+    0.69287,
+    0.27441
+   ],
+   "size_m": [
+    0.518,
+    0.6
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room sideboard, left (tallest trophy)",
+   "title": "Trophy Cup",
+   "artist": "Peter Bateman (British, 1740–1825); Anne Bateman (British, 1748–1813)",
+   "date": "1792–93",
+   "museum": "The Cleveland Museum of Art",
+   "accession": "1968.30.a",
+   "museum_dimensions": "Overall: 59.7 x 40 cm (23 1/2 x 15 3/4 in.)"
+  },
+  {
+   "id": "G-13",
+   "file": "cutouts/G-13.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    6,
+    1552,
+    378,
+    426
+   ],
+   "uv": [
+    0.00293,
+    0.75781,
+    0.1875,
+    0.96582
+   ],
+   "size_m": [
+    0.231,
+    0.26
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room sideboard, right",
+   "title": "Two-handled cup with cover",
+   "artist": "William Gilchrist",
+   "date": "1752/53",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "49.7.89a, b",
+   "museum_dimensions": "Overall (confirmed): 10 1/4 x 9 1/2 x 5 1/2 in., 22 oz. 5.3 dwt (26 x 24.1 x 14 cm, 0.6925kg)"
+  },
+  {
+   "id": "F-01",
+   "file": "cutouts/F-01.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    575,
+    6,
+    354,
+    564
+   ],
+   "uv": [
+    0.28076,
+    0.00293,
+    0.45361,
+    0.27832
+   ],
+   "size_m": [
+    0.389,
+    0.62
+   ],
+   "anchor": "bottom-centre",
+   "place": "corridor, pedestal in window bay y11",
+   "title": "Marble portrait bust of a man",
+   "artist": "",
+   "date": "ca. 110–120 CE",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "10.231.2",
+   "museum_dimensions": "H. 24 5/8 in. (62.5 cm)"
+  },
+  {
+   "id": "F-03",
+   "file": "cutouts/F-03.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    451,
+    1017,
+    327,
+    506
+   ],
+   "uv": [
+    0.22021,
+    0.49658,
+    0.37988,
+    0.74365
+   ],
+   "size_m": [
+    0.304,
+    0.47
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room, top of bookcase / mantel end",
+   "title": "Marble bust of Herodotos",
+   "artist": "",
+   "date": "2nd century CE",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "91.8",
+   "museum_dimensions": "18 1/2 × 9 × 9 3/4 in., 156 lb. (47 × 22.9 × 24.8 cm, 70.8 kg)"
+  },
+  {
+   "id": "F-05",
+   "file": "cutouts/F-05.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    1429,
+    6,
+    284,
+    537
+   ],
+   "uv": [
+    0.69775,
+    0.00293,
+    0.83643,
+    0.26514
+   ],
+   "size_m": [
+    0.291,
+    0.55
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room, mantel end or pedestal by the door",
+   "title": "Laurence Sterne (1713–1768)",
+   "artist": "Joseph Nollekens",
+   "date": "first modeled 1766",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1979.275.2",
+   "museum_dimensions": "Overall (confirmed): 21 3/4 × 12 × 10 × 7 1/2 in., 59 lb. (55.2 × 30.5 × 25.4 × 19.1 cm, 26.8 kg)"
+  },
+  {
+   "id": "F-06",
+   "file": "cutouts/F-06.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    1481,
+    1017,
+    259,
+    430
+   ],
+   "uv": [
+    0.72314,
+    0.49658,
+    0.84961,
+    0.70654
+   ],
+   "size_m": [
+    0.163,
+    0.27
+   ],
+   "anchor": "bottom-centre",
+   "place": "common room, bookcase shelf or desk",
+   "title": "Bust of John Locke",
+   "artist": "Martin Jugiez",
+   "date": "1765–75",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1992.181.1",
+   "museum_dimensions": "10 1/2 x 6 1/4 x 3 1/4 in. (26.7 x 15.9 x 8.3 cm)"
+  },
+  {
+   "id": "F-08",
+   "file": "cutouts/F-08.png",
+   "sheet": "atlas_objects.png",
+   "rect": [
+    394,
+    1552,
+    236,
+    404
+   ],
+   "uv": [
+    0.19238,
+    0.75781,
+    0.30762,
+    0.95508
+   ],
+   "size_m": [
+    0.117,
+    0.2
+   ],
+   "anchor": "bottom-centre",
+   "place": "corridor, pedestal in window bay y17 (shown larger than life: 0.45 m)",
+   "title": "Marble bust of a man",
+   "artist": "",
+   "date": "3rd century CE",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "22.139.20",
+   "museum_dimensions": "H. 7 3/4 in. (19.7 cm)"
+  }
+ ],
+ "textures": [
+  {
+   "id": "H-01",
+   "file": "textures/carpet_runner_H-01.jpg",
+   "px": [
+    512,
+    1994
+   ],
+   "size_m": [
+    1.5,
+    5.84
+   ],
+   "use": "corridor runner: lay end to end (about 5.3 m per repeat at 1.5 m wide; the real carpet is 2.39 x 8.97 m)",
+   "title": "Five Medallion Carpet",
+   "artist": "",
+   "date": "ca. 1500",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "1970.105"
+  },
+  {
+   "id": "H-03",
+   "file": "textures/carpet_kashan_H-03.jpg",
+   "px": [
+    964,
+    1372
+   ],
+   "size_m": [
+    2.6,
+    3.7
+   ],
+   "use": "common-room hearth rug, laid flat (the real carpet is about 1.9 x 2.7 m; shown a third larger)",
+   "title": "Silk Kashan Carpet",
+   "artist": "",
+   "date": "second half 16th century",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "14.40.715"
+  },
+  {
+   "id": "H-07",
+   "file": "textures/damask_green_H-07.jpg",
+   "px": [
+    1024,
+    1024
+   ],
+   "size_m": [
+    1.2,
+    1.2
+   ],
+   "tileable": true,
+   "use": "common-room wall covering above the chair rail (mirror-tiled, seamless; repeat every 1.2 m)",
+   "title": "Damask",
+   "artist": "",
+   "date": "19th century",
+   "museum": "The Metropolitan Museum of Art",
+   "accession": "07.62.102"
+  }
+ ]
+}

@@ -317,9 +317,11 @@ function signs(){
  g.fillStyle='#3a3632';g.font='bold 96px Georgia';g.fillText('HOLLOW  ROCK',512,1708,900);g.font='bold 46px Georgia';g.fillText('—  1937  —',512,1780);
  texture('signs',img,false)
 }
-function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
+// bike 1: the player rides, so the road takes the motorcycle's light and shadow for them and the car's go out of sight
+function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
  nightSky(s);let u=use(envPr,['road','forest','bark','academy','signs','hall']);
- gl.uniform4f(u.car,x,s,yaw,sm(10.6,11.04,t));gl.uniform4f(u.bike,bx,b,by,sm(12,13,t));gl.uniform1f(u.brake,brake);
+ if(bike){b=s;bx=x;by=yaw}
+ gl.uniform4f(u.car,bike?1e4:x,s,yaw,sm(10.6,11.04,t));gl.uniform4f(u.bike,bx,b,by,bike||sm(12,13,t));gl.uniform1f(u.brake,brake);
  for(let chunk of chunks)if(chunk.lo===9999?s>1596:chunk.lo===9998?s>1040&&s<1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
  gl.bindVertexArray(chunk.vao);gl.drawArrays(gl.TRIANGLES,0,chunk.n)}
  gl.bindVertexArray(null)
