@@ -6,14 +6,15 @@ Articulated car models for the race engine, in the same units, axes, vertex form
 | Name | What | Triangles | Body colour |
 | --- | --- | --- | --- |
 | `aria` | Aria's red mid-engined berlinetta | 41,000 | paint (recolourable) |
-| `v10` | silver V10 coupe, black roof, four exhausts | 43,300 | fixed silver |
-| `tourer` | racing green grand tourer, chrome, tan hide | 42,800 | paint (recolourable) |
+| `v10` | silver V10 coupe, black roof, four exhausts | 45,500 | fixed silver |
+| `coupe` | Charlie's strong blue compact sports coupe: swollen arches, bonnet bulge, four round lamps, gills, four exhausts | 47,600 | paint (recolourable) |
+| `tourer` | racing green grand tourer, chrome, tan hide | 45,900 | paint (recolourable) |
 | `saloon` | executive saloon, traffic | 26,600 | paint |
 | `offroad` | upright 4x4, traffic | 24,700 | paint |
 | `taxi` | yellow cab with lit roof sign, traffic | 25,400 | fixed yellow |
 
 The 911 is about 78,000, or 117,000 with its driver. `saloon` and `offroad` are the parked courtyard cars (`courtyard/src/make_cars.py`,
-copied as `src/parked_kit.py`) with separate wheels; their windows are dark and opaque unless the road asks for people (below); about 7,000 of their triangles are the cabin, drawn only then. The other three hero cars have see-through glass, a cabin and a driver.
+copied as `src/parked_kit.py`) with separate wheels; their windows are dark and opaque unless the road asks for people (below); about 7,000 of their triangles are the cabin, drawn only then. The other hero cars have see-through glass, a cabin and a driver.
 
 ## Use in a road built on racekit
 
@@ -64,11 +65,11 @@ Material 6 parts brighten with the `brake` uniform, 7 are lamps, 5 is glass, 4 i
 ## Rebuild
 
 ```
-blender --background --factory-startup --disable-autoexec --python src/build.py -- aria      (or v10, tourer)
+blender --background --factory-startup --disable-autoexec --python src/build.py -- aria      (or v10, tourer, coupe)
 blender --background --factory-startup --disable-autoexec --python src/traffic.py -- saloon offroad taxi
 ```
 
-`core.py` is the race's own helper file, `kit.py` the lofted body and glasshouse, `gt.py` the shared front-engined coupe driven by the tables in `v10.py` and `tourer.py`.
+`core.py` is the race's own helper file, `kit.py` the lofted body and glasshouse, `gt.py` the shared front-engined coupe driven by the tables in `v10.py`, `tourer.py` and `coupe.py`. A table may also set a bonnet bulge (`DOME`), blistered arches (`DENT`), where the points of the bonnet lie (`TOPX`), the steering wheel (`STW`) and the front seats (`SY`); `seat` follows from them, so a driver from the people kit sits in the seat.
 
 The drivers, from the folder that holds `wt-game/` and `character-work/` (three steps, any scratch folder for `<work>`):
 

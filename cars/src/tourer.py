@@ -8,10 +8,10 @@ def detail():
  for s in (-1,1):
   # faired oval lamps lying on the wings
   c=(s*.585,1.965);oval('top',c,.098,.150,chr_,rot=s*.22,out=.004,n=30);oval('top',c,.088,.138,lens,rot=s*.22,out=.008,n=30)
-  oval('top',(s*.575,2.005),.055,.058,head,rot=s*.2,out=.013,n=20);oval('top',(s*.60,1.905),.040,.040,head,rot=s*.2,out=.013,n=18)
+  lamp_('top',s*.575,2.008,.062,.066,rot=s*.2);lamp_('top',s*.602,1.893,.044,.044,rot=s*.2)
   oval('end',(s*.55,.40),.075,.032,blk,out=.004);oval('end',(s*.56,.40),.06,.024,ambr,out=.008)
   hull.rect('side',1.86,1.93,.44,.462,ambr,3,1,sd=s,out=.005)
-  seam('top',[(s*.40,.90),(s*.385,1.5),(s*.30,2.10)])
+  seam('top',curve([(s*.40,.90),(s*.385,1.5),(s*.31,2.00),(s*.20,2.115),(0,2.15)]),sub=2)
   hull.line('end',[(s*.40,.335),(s*.52,.335)],.008,chr_,out=.006,sub=6)
   # tail: upright teardrop lamps on the corners with chrome surrounds
   oval('end',(s*.625,.605),.112,.078,chr_,rot=-s*.28,front=False,out=.004,n=32);oval('end',(s*.625,.605),.102,.068,stop,rot=-s*.28,front=False,out=.008,n=32)
@@ -19,8 +19,7 @@ def detail():
   hull.line('end',[(s*.20,.455),(s*.50,.455),(s*.66,.46)],.009,chr_,front=False,out=.006,sub=8)
   hull.rect('side',-2.02,-1.94,.44,.462,stop,3,1,sd=s,out=.005)
   tube((s*.46,Y0+.14,.27),(s*.46,Y0-.02,.265),.04,polish,18);tube((s*.46,Y0-.018,.265),(s*.46,Y0-.022,.265),.033,'050508',16)
-  seam('top',[(s*.60,-1.62),(s*.55,-2.16),(s*.47,-2.27)]);seam('end',[(s*.47,.70),(s*.36,.50),(0,.50)],front=False)
- seam('top',[(-.30,2.10),(0,2.15),(.30,2.10)])
+  seam('top',curve([(s*.60,-1.62),(s*.585,-1.95),(s*.545,-2.16),(s*.485,-2.265)]),sub=2);seam('end',curve([(s*.483,.70),(s*.450,.60),(s*.390,.520),(s*.29,.500),(0,.500)]),sub=2,front=False)
  hull.rect('end',-.19,.19,.525,.64,blk,4,3,front=False,out=.005);hull.rect('end',-.17,.17,.535,.63,plate,4,2,front=False,out=.009);hull.line('end',[(-.22,.665),(.22,.665)],.010,chr_,front=False,out=.008,sub=8)
  q4('end',(-.52,.235),(.52,.235),(.46,.30),(-.46,.30),mesh_blk,10,2,front=False,out=.004)
 S=dict(TITLE='Racing green grand tourer',SHUT='06140e',HAIR='6b665e',SKIN='8a6350',COAT='3a3226',WHEEL=('ten','77736b'),WR=.328,RR=.228,WW=.118,TRACK=(.755,.765),FA=1.36,RA=-1.23,AR=.378,Y0=-2.38,Y1=2.38,
@@ -32,6 +31,6 @@ S=dict(TITLE='Racing green grand tourer',SHUT='06140e',HAIR='6b665e',SKIN='8a635
  PWk=[(-2.38,2.2),(1,2),(2.38,2.2)],R0k=[(-2.38,.06),(-1.23,.11),(0,.06),(1.36,.12),(2.38,.06)],CREASE=.34,CRR=.12,CY0=-1.60,CY1=.82,
  RZk=[(-1.60,.865),(-1.15,1.02),(-.75,1.155),(-.38,1.235),(-.03,1.25),(.20,1.222),(.50,1.04),(.82,.83)],RXk=[(-1.60,.56),(-.9,.535),(-.1,.555),(.20,.572),(.82,.695)],
  CRk=[(-1.60,.03),(-.5,.035),(.2,.04),(.82,.036)],BUk=[(-1.60,.10),(-.8,.03),(-.3,0),(.2,-.03),(.82,-.12)],
- RE=-.62,RB=-1.48,HD=.20,QB=-1.0,BP=-.50,PIL=-.36,UG=.86,KINK=.8,DOOR=(.70,-.56),SILL=(.18,.205,blk),HANDLE=(-.40,.715),MIR=.52,TRIM=chr_,WTRIM=chr_,ROOF=rosso,HIDE=M('Hide • biscuit','a98255',.04,8),DETAIL=lambda:detail(),
+ RE=-.62,RB=-1.48,HD=.20,QB=-1.0,BP=-.50,PIL=-.36,UG=.86,KINK=.8,DOOR=(.70,-.56),SILL=(.18,.205,blk),HANDLE=(-.40,.715),MIR=.52,TRIM=chr_,WTRIM=chr_,ROOF=rosso,HIDE=M('Hide • biscuit','a98255',.04,8),STW=.55,SY=-.02,WHO='man2',DETAIL=lambda:detail(),
  LAMPS=dict(head=[[s*.58,2.02,.62] for s in (-1,1)],tail=[[s*.64,-2.33,.605] for s in (-1,1)]))
 exec(compile(open('gt.py').read(),'gt.py','exec'))

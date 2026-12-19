@@ -1,5 +1,5 @@
 # The boarding-school bully's car: silver German V10 grand-touring coupe of 2006, black roof, four exhausts. 4.87 x 1.86 x 1.38 m.
-NAME='v10';rosso=M('Silver • metallic','75736b',.35,1);carb=M('Roof • carbon','16171d',.3,1)
+NAME='v10';rosso=M('Silver • metallic','74767c',.35,1);carb=M('Roof • carbon','16171d',.3,1)
 def detail():
  # nose: one wide mouth over a big lower intake
  q4('end',(-.285,.538),(.285,.538),(.335,.654),(-.335,.654),chrome,20,4,out=.005);q4('end',(-.272,.550),(.272,.550),(.315,.641),(-.315,.641),mesh_blk,20,4,out=.009)
@@ -14,10 +14,10 @@ def detail():
   # swept lamps
   L=[(s*.40,.565),(s*.745,.60),(s*.775,.685),(s*.43,.668)]
   q4('end',*L,blk,10,4,out=.005);q4('end',(s*.415,.578),(s*.735,.61),(s*.758,.675),(s*.435,.657),lens,10,4,out=.008)
-  for x,z in ((.50,.622),(.62,.636)):oval('end',(s*x,z),.034,.031,head,out=.013)
+  for x,z in ((.50,.622),(.62,.636)):lamp_('end',s*x,z,.041,.037)
   q4('end',(s*.69,.612),(s*.738,.616),(s*.758,.674),(s*.70,.668),ambr,3,2,out=.012)
   # bonnet shut line, dome creases, wing vent
-  seam('top',[(s*.70,1.02),(s*.695,1.55),(s*.62,2.02),(s*.40,2.17)]);hull.line('top',[(s*.30,1.08),(s*.27,1.6),(s*.16,2.14)],.005,rosso,sub=10,out=.0)
+  seam('top',curve([(s*.70,1.02),(s*.695,1.55),(s*.625,2.00),(s*.40,2.165),(0,2.215)]),sub=2)
   q4('side',(.93,.70),(1.07,.70),(1.055,.765),(.90,.765),blk,6,4,sd=s,out=.006);hull.line('side',[(.915,.732),(1.06,.732)],.006,chrome,sd=s,out=.010)
   hull.rect('side',2.02,2.11,.50,.525,ambr,3,1,sd=s,out=.005)
   # tail lamps: one wide wedge each side wrapping the corner, light bars inside
@@ -29,13 +29,13 @@ def detail():
   hull.rect('side',-2.20,-2.10,.50,.525,stop,3,1,sd=s,out=.005)
   for x in (.46,.575):
    tube((s*x,Y0+.12,.315),(s*x,Y0-.035,.315),.043,polish,18);tube((s*x,Y0-.033,.315),(s*x,Y0-.037,.315),.036,'050508',16)
-  seam('end',[(0,.628),(s*.40,.628),(s*.755,.628)],front=False);seam('side',[(-2.405,.628),(-1.63,.628)],s)
+  seam('end',[(0,.628),(s*.40,.628),(s*.735,.628)],front=False);seam('side',[(-2.428,.628),(-1.63,.628)],s)
   hull.rect('end',s*.42,s*.66,.47,.495,stopd,6,1,front=False,out=.005);
-  seam('top',[(s*.67,-1.66),(s*.665,-2.34)]);seam('end',[(s*.345,.90),(s*.345,.655),(0,.655)],front=False)
- seam('top',[(-.40,2.17),(0,2.225),(.40,2.17)])
+  seam('top',[(s*.67,-1.66),(s*.665,-2.27)]);seam('end',[(s*.345,.90),(s*.345,.655),(0,.655)],front=False)
  hull.rect('end',-.27,.27,.705,.83,blk,4,3,front=False,out=.004);hull.rect('end',-.17,.17,.712,.822,plate,4,2,front=False,out=.008)
  textmesh('V TEN',(0,Y0-.02,.767),.07,'1a1d2b') if 0 else None
  q4('end',(-.68,.245),(.68,.245),(.60,.42),(-.60,.42),mesh_blk,12,4,front=False,out=.004)
+ hull.line('end',[(-.66,.276),(.66,.276)],.013,blk,front=False,out=.001,sub=16)
  for x in (-.28,-.14,0,.14,.28):box((x,Y0+.0,.30),(.012,.09,.11),blk)
  lipx=[-.70+1.4*i/24 for i in range(25)]
  ry=lambda x:Y0+.085+.07*abs(x/.70)**3
@@ -50,6 +50,6 @@ S=dict(TITLE='Silver V10 coupe',SHUT='24262b',HAIR='5a4224',SKIN='8a6350',COAT='
  PWk=[(-2.435,2.4),(1,2.2),(2.435,2.4)],R0k=[(-2.435,.04),(-1.25,.075),(0,.05),(1.53,.08),(2.435,.05)],CREASE=.30,CRR=.05,CY0=-1.66,CY1=1.0,
  RZk=[(-1.66,.945),(-1.25,1.095),(-.85,1.235),(-.45,1.32),(-.05,1.345),(.26,1.315),(.62,1.135),(1.0,.915)],RXk=[(-1.66,.655),(-.9,.585),(-.1,.60),(.26,.618),(1.0,.725)],
  CRk=[(-1.66,.03),(-.5,.032),(.3,.04),(1.0,.042)],BUk=[(-1.66,.08),(-.8,.03),(-.3,0),(.26,-.03),(1.0,-.11)],
- RE=-.66,RB=-1.56,HD=.26,QB=-1.12,BP=-.62,PIL=-.40,UG=.86,KINK=1.0,DOOR=(.84,-.52),SILL=(.185,.225,blk),HANDLE=(-.36,.80),MIR=.66,TRIM=iron,WTRIM=blk,ROOF=carb,HIDE=M('Hide • black','24242b',.04,8),DETAIL=lambda:detail(),
+ RE=-.66,RB=-1.56,HD=.26,QB=-1.12,BP=-.62,PIL=-.40,UG=.86,KINK=1.0,DOOR=(.84,-.52),SILL=(.185,.225,blk),HANDLE=(-.36,.80),MIR=.66,TRIM=iron,WTRIM=blk,ROOF=carb,HIDE=M('Hide • black','24242b',.04,8),NT=12,TOPX=[0,.16,.28,.33,.35,.37,.40,.50,.64,.79,.91,1],DOME=lambda y,u:.013*step(1.06,1.2,y)*(1-step(1.75,2.18,y))*(1-sat((u-.33)/.07)),STW=.62,SY=.09,WHO='man1',DETAIL=lambda:detail(),
  LAMPS=dict(head=[[s*.56,2.30,.63] for s in (-1,1)],tail=[[s*.60,-2.42,.79] for s in (-1,1)]))
 exec(compile(open('gt.py').read(),'gt.py','exec'))

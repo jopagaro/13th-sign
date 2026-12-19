@@ -461,6 +461,8 @@ function service(K){
  const {q,post,fbox,glow,board,sign}=K,on=K.on,br=[.27,.15,.12];
  const wall=(s0,s1,e,h,x=.25)=>{for(let s=s0;s<s1;s+=2){const b=min(s1,s+2),X=t=>e*(roadWide(t)+x),Y=t=>e*(roadWide(t)+x+.45);q(at(s,X(s),h),at(b,X(b),h),at(b,X(b),-.5),at(s,X(s),-.5),br,29,[s,h,b,-.5]);q(at(s,Y(s),h),at(b,Y(b),h),at(b,Y(b),-1.5),at(s,Y(s),-1.5),br,29,[s,h,b,-1.5]);q(at(s,X(s)-e*.08,h+.14),at(b,X(b)-e*.08,h+.14),at(b,Y(b)+e*.08,h+.14),at(s,Y(s)+e*.08,h+.14),[.5,.47,.42],16);for(const Z of [X,Y])q(at(s,Z(s)+(Z===X?-.08:.08)*e,h+.14),at(b,Z(b)+(Z===X?-.08:.08)*e,h+.14),at(b,Z(b)+(Z===X?-.08:.08)*e,h),at(s,Z(s)+(Z===X?-.08:.08)*e,h),[.5,.47,.42],16)}};
  wall(5852,5890,-1,2.3);wall(5846,5925,1,2.6);for(const s of [5852,5846]){const e=s===5852?-1:1,p=on(s,e*(roadWide(s)+.5));fbox(p,-.5,.5,-.5,.5,-.5,3.1,br,29);fbox(p,-.65,.65,-.65,.65,3.1,3.35,[.5,.47,.42],16)}
+ // boards on the outer wall, so that the tight left turn into the yard is read in time
+ for(const t of [5846,5853,5860,5867,5874]){const n=SG('chev'),x=roadWide(t)+.2;q(at(t+.48,x,2.3),at(t-.48,x,2.3),at(t-.48,x,1.05),at(t+.48,x,1.05),[1,1,1],6,[n[2],n[1],n[0],n[3]])}
  // kitchen range: one storey, slate roof, louvred vents, a tall flue
  const k=on(5916,-3.7),p=(u,v,z=0)=>k(-u,v,z);fbox(p,0,6.8,-26,9.4,-.5,4.6,br,29,[.1,.1,.12],5);q(p(-.4,-26.3,4.5),p(-.4,9.6,4.5),p(6.9,9.6,7.4),p(6.9,-26.3,7.4),[.09,.1,.13],31,[0,0,36,8]);fbox(p,-.1,0,-26,9.4,-.5,.5,[.38,.35,.31],16);
  for(let v=-23;v<8;v+=5.2){const lit=v>2&&v<5;fbox(p,-.09,.02,v-.95,v+.95,1.35,3.4,[.5,.46,.4],16);fbox(p,-.13,-.02,v-.8,v+.8,1.5,3.25,lit?[.75,.5,.22]:[.045,.055,.075],lit?7:5);for(const u of [-.27,.27])fbox(p,-.16,-.12,v+u-.03,v+u+.03,1.5,3.25,[.6,.58,.52],5);fbox(p,-.16,-.12,v-.8,v+.8,2.35,2.41,[.6,.58,.52],5)}
@@ -474,6 +476,8 @@ function service(K){
   board(on(s-1.0,-4.35),0,0,1.75,1.1,.36,'kitchen');
   // the one lamp
   post(a(0,-.95,6.55),a(0,-1.5,6.7),.035,DARK,5);post(a(0,-1.5,6.35),a(0,-1.5,6.7),.3,DARK,8,.06);post(a(0,-1.5,6.28),a(0,-1.5,6.36),.15,[1.2,.9,.5],7,.15,7);glow(s-1.5,a(0,-1.6,6.2),WARM,2.2,44)}
+ // lawn under the verge before the yard: closes the two gaps between the hillside and the paving
+ for(let s=5788;s<5842;s+=3)for(const e of [-1,1]){if(e>0&&s>5833)continue;const w=e<0?20:30;q(at(s,e*(roadWide(s)+.2),-.1),at(s+3,e*(roadWide(s+3)+.2),-.1),at(s+3,e*w,-.34),at(s,e*w,-.34),[.62,.95,.6],14)}
  for(let s=5836;s<6040;s+=3)for(const e of [-1,1]){const bb=s=>e<0?15:s<5966?roadWide(s)+.7:12.6,b=bb(s),b2=bb(s+3);q(at(s,e*3.2,-.05),at(s+3,e*3.2,-.05),at(s+3,e*b2,-.07),at(s,e*b,-.07),[.15,.148,.145],28,[s,0,s+3,b-3.2]);if(e>0)q(at(s,b-.1,-.09),at(s+3,b2-.1,-.09),at(s+3,30,-.3),at(s,30,-.3),[.62,.95,.6],14)}
  // the yard: bins, crates, a hand cart, the back door
  wall(5927,5966,1,2.6,.25);{const y=on(5986,0);q(y(-12,-22,-.02),y(12,-22,-.02),y(12,24,-.02),y(-12,24,-.02),[.16,.155,.15],28,[0,0,24,46]);fbox(y,-12,12,23,23.6,-.5,3.2,br,29);fbox(y,9.4,9.9,-19,23,-.5,2.8,br,29);

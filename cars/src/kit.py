@@ -36,7 +36,9 @@ class Hull:
  # out to knot 0 (the shoulder), then straight runs between the knots (shoulder, waist, ..., sill) with
  # rounded corners. knots=[(X,Z,r),...]: half width, height, corner radius, each a number, a list of
  # (y,value) or a function of y. arches=[(y,z,R),...] cut round wheel openings.
- def __init__(s,y0,y1,ZC,P,knots,arches=(),nt=8,nf=3,ne=None,N=60,extra=(),dent=None,na=14,wellx=.56):
+ def __init__(s,y0,y1,ZC,P,knots,arches=(),nt=8,nf=3,ne=None,N=60,extra=(),dent=None,na=14,wellx=.56,topx=None,dome=None):
+  # topx: where the points of the crowned top lie (0 centre line .. 1 shoulder); dome(y,u): extra height there (a bonnet bulge)
+  s.topx,s.dome=topx,dome
   s.wellx=wellx
   s.y0,s.y1,s.ZC,s.P=y0,y1,fn(ZC),fn(P)
   s.knots=[tuple(fn(a) for a in k) for k in knots]
@@ -57,7 +59,7 @@ class Hull:
    cuts.append(max(1e-5,min(rad[i],.45*Lin,.45*(K[i+1]-K[i]).length)))
   xa=xs-cuts[0];pts=[]
   for j in range(s.nt):
-   x=xa*j/(s.nt-1);pts.append(V((x,zc+(zs-zc)*(x/xs)**p)))
+   u=s.topx[j] if s.topx else j/(s.nt-1);x=xa*u;pts.append(V((x,zc+(zs-zc)*(x/xs)**p+(s.dome(y,u) if s.dome else 0))))
   for i in range(nk-1):
    a,b=K[i],K[i+1];u=(b-a).normalized();A=pts[-1];Bp=a+u*cuts[i]
    for j in range(1,s.nf+1):
@@ -118,11 +120,19 @@ class Hull:
    for e in (-1,1):ys.add(round(cy+e*(R+.012),5))
   ys|=set(round(y,5) for y in s.extra)
   return sorted(y for y in ys if s.y0-1e-6<=y<=s.y1+1e-6)
- def build(s,paint,matfn=None,floor=None,caps=None,lip=.011,lipmat=None,well=None):
+ def build(s,paint,matfn=None,floor=None,caps=None,lip=.011,lipmat=None,well=None,soft=False):
+  # soft: the flat ends are closed with rings of the same mesh, so nose and tail run into them without a hard edge
   ys=s.stations();s.ys=ys;nh=s.nh;rows=[]
   for y in ys:
    h=s.half(y);rows.append([(-x,y,z) for x,z in h[:0:-1]]+[(x,y,z) for x,z in h])
   n=2*nh-1;pts=[p for r in rows for p in r];faces=[];mats=[]
+  if soft:
+   for r,first in ((rows[0],True),(rows[-1],False)):
+    zm=(min(p[2] for p in r)+max(p[2] for p in r))/2;b=len(pts);a0=0 if first else (len(ys)-1)*n
+    for k in (.90,.5,.0):pts+=[(p[0]*k,p[1],zm+(p[2]-zm)*k) for p in r]
+    for j in range(3):
+     for c in range(n):
+      p0=(a0 if j==0 else b+(j-1)*n);q0=b+j*n;e=(c+1)%n;f=(p0+c,p0+e,q0+e,q0+c);faces.append(f[::-1] if first else f);mats.append(paint)
   for i in range(len(ys)-1):
    for c in range(n-1):
     q=min(abs(c-(nh-1)),abs(c+1-(nh-1)));side=1 if c>=nh-1 else -1
@@ -143,7 +153,7 @@ class Hull:
     ff.append((6*i+c,6*i+c+1,6*i+c+7,6*i+c+6));fm.append((well or blk) if w and c!=2 else fl)
   mesh(fp,ff,fm,False)
   for r,m in zip([rows[0],rows[-1]],caps or [paint,paint]):
-   if m:B.patch(r,[tuple(range(len(r)))],m,False)
+   if m and not soft:B.patch(r,[tuple(range(len(r)))],m,False)
   # arch lips
   for cy,cz,R in s.arches:
    for sd in (-1,1):
@@ -239,6 +249,18 @@ def mkwheel(r,w,rr,style,side,n=40,rim=None,spoke=None,disc=True,lite=False,face
  elif style=='twin5':
   spokes(5,[(0,.015,.02,.01),(.3,.015,.018,.014),(.7,.014,.017,.006),(1,.015,.02,-.012)],spoke,6,pair=.17)
   tube((off+side*.0,0,0),(off+side*.026,0,0),.07,spoke,18,.055);tube((off+side*.026,0,0),(off+side*.03,0,0),.033,capm or blk,12)
+ elif style=='split5':
+  # five spokes that fork into two on the way to the rim
+  spokes(5,[(0,.020,.044,.006),(.22,.020,.042,.014),(.42,.018,.036,.016),(.52,.008,.016,.010)],spoke,6)
+  for i in range(5):
+   for e in (-1,1):
+    pts=[];rad=[]
+    for t,ax,tg,dx,b in [(.30,.017,.018,.015,.03),(.50,.016,.018,.015,.085),(.75,.015,.017,.007,.17),(1,.016,.023,-.012,.235)]:
+     g=T*i/5+e*b;pts.append(X*(off+side*dx)+(Y*cos(g)+Z*sin(g))*(.03+(rr-.034)*t));rad.append((ax,tg))
+    path3(pts,rad,spoke,6)
+  tube((off,0,0),(off+side*.022,0,0),.062,spoke,18,.05);tube((off+side*.022,0,0),(off+side*.026,0,0),.030,capm or blk,12)
+  for i in range(5):
+   g=T*(i+.5)/5;p=X*(off+side*.006)+(Y*cos(g)+Z*sin(g))*.052;tube(p,p+X*side*.012,.007,iron,6)
  elif style=='ten':
   spokes(10,[(0,.014,.019,.008),(.4,.014,.016,.012),(1,.014,.02,-.012)],spoke,6)
   tube((off+side*.0,0,0),(off+side*.024,0,0),.068,spoke,18,.052);tube((off+side*.024,0,0),(off+side*.028,0,0),.03,capm or blk,12)
