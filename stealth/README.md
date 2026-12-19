@@ -5,7 +5,7 @@ A self-contained sneaking and detection system for the on-foot scenes of The 13t
 | File | What it is |
 |---|---|
 | `stealth.js` | The system. Defines `window.Stealth` (and is `require()`-able in node). |
-| `friday.js` | Friday's two North Hall set-ups as data: `Stealth.FRIDAY.sneakOut` (10:47 PM) and `Stealth.FRIDAY.goingHome` (3:15 AM), with scripted example runs. |
+| `friday.js` | Friday's two North Hall set-ups as data: `Stealth.FRIDAY.sneakOut` (10:47 PM) and `Stealth.FRIDAY.goingHome` (3:15 AM), with scripted example runs. These are for the old, empty floor and are what the tests run on. **The live set-up for the furnished hall is `../dorm/night.js`.** |
 | `debug.html` | Top-down simulator. Open it from disk; play with W A S D, Shift, C. |
 | `test.mjs` | `node test.mjs` — 81 checks. |
 

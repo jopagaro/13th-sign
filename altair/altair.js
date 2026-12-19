@@ -496,9 +496,11 @@ for(const [x,y,i,z] of pins)glows.push({p:[x,y,z-.015],r:.1+.06*i,c:[1,.86,.64]}
 const fill=lamp([0,0,1.9],.8,[.5,.6,.95],null,0),head=lamp([0,1.4,2.45],0,[.8,.86,1],null,0),HL=[0,0,.3],MD=[0,0,0],BPM=174;let BEAT=0,HAZE=0;
 // sound, if the sound layer was packed in: the club's music (the 'altair' scene of Sound13), heard through the wall in the vestibule and
 // opening up as you come onto the floor; the heavy door falling shut behind you
+// the mission layer (../systems), when the page is played as a step of the run; every use of it is behind inRun()
+const S13=()=>testing?null:window.Sign13,inRun=()=>{const S=S13();return !!S&&S.mission.here};
 const SND=()=>testing?null:window.Sound13;let sndOn=false,sndOp=0;
-function sceneSound(dt){const S=SND();if(!S||state==='intro')return;const p=player;
- if(!sndOn){sndOn=true;try{S.scene('altair-corridor',{intro:false,fade:.6});S.music.openness(.16,.05);S.door&&S.door('close',{heavy:true,gain:.8})}catch(e){console.warn(e)}}
+function sceneSound(dt){const S=SND();if(!S||state==='intro'||state==='done')return;const p=player;
+ if(!sndOn){sndOn=true;try{const bar=inRun()&&S13().flag('music.bar');if(bar)S.music.play('altair',{from:bar,intro:false,fade:.6});S.scene('altair-corridor',{intro:false,fade:.6});S.music.openness(.16,.05);S.door&&S.door('close',{heavy:true,gain:.8})}catch(e){console.warn(e)}}
  try{const op=.16+.84*smoothstep(-2.2,2.8,p.y);S.music.openness(op,.25);if(abs(op-sndOp)>.04){sndOp=op;S.ambience&&S.ambience({club:.15+.85*op},.4)}}catch(e){}}
 const smoothstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 function sceneTick(dt){fill.p[0]=player.x;fill.p[1]=player.y;fill.p[2]=player.z+1.95;
@@ -521,6 +523,7 @@ const ARIA=[['ARIA','You\u2019re Vera\u2019s.','her'],['ELI','No.','him'],['ARIA
 // where the camera stands for each of them: eye, what it looks at, how wide
 const SHOTS={her:{eye:[-.5,11.28,1.6],at:[1.22,11.5,1.47],fov:.5},him:{eye:[.74,12.42,1.62],at:[.78,11.14,1.5],fov:.48},two:{eye:[-.75,12.6,1.5],at:[1.15,11.25,1.28],fov:.74},vera:{eye:[-.35,11.75,1.5],at:[-2.16,12.35,1.42],fov:.6}};
 const KEYS=new Map([[SHOTS.her,[.55,12.5,1.95,1.5]],[SHOTS.two,[.3,12.5,2.0,1.5]],[SHOTS.him,[.15,12.2,1.95,1.0]],[SHOTS.vera,[-1.3,11.5,2.05,1.5]]]),FC=[.5,.6,.95];
+const friends=()=>inRun()&&S13().flag('race.won')===1?FRIENDS.filter(l=>l[0]!=='HER FRIEND'):FRIENDS;
 let talk=null;
 function say(list,o){talk={list,i:-1,t:0,len:0,...o};nextLine()}
 function nextLine(){const T=talk;if(!T)return;T.i++;T.t=0;const L=T.list[T.i],S=SND();if(!L){talk=null;$('sub').style.opacity=0;if(S&&S.duck)S.duck(false);for(const n of npcs)if(n.home)play(n,n.home);T.done&&T.done();return}
@@ -531,15 +534,15 @@ function hurry(){if(talk&&talk.t>.35)nextLine()}
 addEventListener('keydown',e=>{if(['Space','KeyE','Enter'].includes(e.code)&&!e.repeat)hurry()});addEventListener('pointerdown',hurry);
 let padA=false;
 function talkTick(dt){const g=!testing&&navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected),a=!!(g&&g.buttons[0]&&g.buttons[0].pressed);if(a&&!padA)hurry();padA=a;
- if(state==='meet'){const p=player,ar=who('Aria'),d=hypot(p.x-.66,p.y-11.12);if(sim&&sim.to&&(d<.12||(meetT+=dt)>3))sim=null;if(!sim){p.h+=angd(atan2(ar.x-p.x,ar.y-p.y),p.h)*ease(6,dt);if(!talk&&!met){met=true;say(ARIA,{cams:true,done:()=>{finish()}})}}
+ if(state==='meet'){const p=player,ar=who('Aria'),d=hypot(p.x-.66,p.y-11.12);if(sim&&sim.to&&(d<.12||(meetT+=dt)>3))sim=null;if(!sim){p.h+=angd(atan2(ar.x-p.x,ar.y-p.y),p.h)*ease(6,dt);if(!talk&&!met){met=true;say(ARIA,{cams:true,done:()=>{if(inRun())S13().mission.task('aria');finish()}})}}
   ar.h+=angd(atan2(p.x-ar.x,p.y-ar.y)+.12,ar.h)*ease(2.2,dt)}
  else if(state==='play'&&stage===1){const ar=who('Aria'),p=player;if(hypot(p.x-ar.x,p.y-ar.y)<2.6)ar.h+=angd(atan2(p.x-ar.x,p.y-ar.y)+.5,ar.h)*ease(1.2,dt)}   // she has seen him coming
  if(stage>0&&state==='play'&&talk)for(const i of [2,3]){const n=npcs[i];n.h+=angd(atan2(player.x-n.x,player.y-n.y)+(i===2?.35:-.35),n.h)*ease(2,dt)}
- if(talk){talk.t+=dt;if(talk.t>talk.len)nextLine()}}
+ if(talk&&!(S13()&&S13().busy)){talk.t+=dt;if(talk.t>talk.len)nextLine()}}
 let met=false,meetT=0;
-function goalReached(){if(stage===0){stage=1;GOAL=GOALS[1];say(FRIENDS,{});return}
+function goalReached(){if(stage===0){stage=1;GOAL=GOALS[1];say(friends(),{});if(inRun())S13().mission.task('friends');return}
  if(talk){talk=null;$('sub').style.opacity=0}state='meet';meetT=0;met=false;$('goal').textContent='';sim={f:0,r:0,run:0,to:[.66,11.12]};free=null}
-function sceneReset(){stage=0;GOAL=GOALS[0];talk=null;met=false;sim=null;free=null;$('sub').style.opacity=0;for(const n of npcs){n.h=n.h0;if(n.home)play(n,n.home)}}
+function sceneReset(){stage=inRun()&&S13().mission.tasksLeft()<2?1:0;GOAL=GOALS[stage];talk=null;met=false;sim=null;free=null;$('sub').style.opacity=0;for(const n of npcs){n.h=n.h0;if(n.home)play(n,n.home)}}
 // the name in the vestibule, drawn into two spare cells of the picture sheet
 function sceneArt(x){x.save();x.translate(1024,1024);x.fillStyle='#000';x.fillRect(0,0,1024,512);x.fillStyle='#98a4ba';x.font='200 150px "Helvetica Neue",Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
  'ALTAIR'.split('').forEach((ch,i)=>x.fillText(ch,512+(i-2.5)*150,236));x.fillStyle='#4662ba';x.fillRect(137,356,750,3);x.font='300 34px "Helvetica Neue",Helvetica,Arial,sans-serif';x.fillStyle='#697baa';'PORT AURELIA'.split('').forEach((ch,i)=>x.fillText(ch,512+(i-5.5)*44,410));x.restore();
@@ -830,26 +833,29 @@ void main(){
 // depth only: drawn first, so that the costly shader above runs once for each pixel of the room
 const depthPr=program(`layout(location=0) in vec3 a;uniform mat4 vp;invariant gl_Position;void main(){gl_Position=vp*vec4(a,1.);}`,`out vec4 frag;void main(){frag=vec4(0.);}`);
 // shader text for the character program (fragment): declare W_DECL with the other uniforms, put W_MAT before the light call and W_SPEC after it
-const W_DECL='in vec4 vk;uniform float fem;uniform vec3 fskin,shoe,metal;',
+const W_DECL='in vec4 vk;uniform float fem,blink;uniform vec3 fskin,shoe,metal;',
 W_MAT=`vec3 spt=vec3(1.);if(fem>.5){float sd=1.-vk.y,g=vk.z;gloss=g*.45;sh=mix(9.,30.,g);
   if(k==5){base=fskin*skin*pow(vec3(sd),vec3(.55,.85,.95));gloss=.07;sh=14.;}
-  else if(k==1){vec4 q=texture(atlas,uv);float m=clamp(q.a*2.-1.,0.,1.);base=mix(vec3(.050,.034,.026)*hair,q.rgb*skin,m);gloss=.07*m;sh=14.;}
-  else if(k==2){base*=.30+.70*sd;gloss=.30*sd;sh=20.;spt=hair*.45+.35;}
-  else if(k==3){gloss=.45;sh=90.;}
+  else if(k==1){vec4 q=texture(atlas,uv);float m=clamp(q.a*2.-1.,0.,1.),wet=max(0.,g-.14);base=mix(vec3(.050,.034,.026)*hair,q.rgb*skin,m);gloss=.07*m+wet*.42;sh=14.+50.*wet;}
+  else if(k==2){vec3 Nh=normalize(n);float dv=dot(Nh,V),lum=base.g/max(hair.g,.05);base*=(.30+.70*sd)*(dv<0.?.62:1.);if(dv<.38)Nh=normalize(Nh+V*(.38-dv));N=Nh;
+   gloss=.13*sd*smoothstep(.02,.12,lum)*(dv<0.?.3:1.);sh=9.;spt=hair/max(max(hair.r,hair.g),hair.b)*(.45+.14*min(hair.g,3.));}
+  else if(k==3){gloss=.45;sh=90.;vec2 e=fract(uv*vec2(6.,4.));float x=e.x*2.-1.,lid=mix(.24,.665-.09*x*x,blink);if(blink>.02&&(e.y<lid||blink>.9)){base=fskin*skin*vec3(.60,.44,.39)*(1.-.3*smoothstep(.40,.24,e.y));base=mix(base,vec3(.014,.010,.011),smoothstep(lid-.05,lid-.02,e.y));gloss=.08;sh=14.;}}
   else if(k==6||k==8){vec3 c=k==6?sweater:trousers;float sat=smoothstep(.2,.5,g);base=c*(.45+.55*sd);gloss=mix(.05,.75,sat)*(.3+.7*sd);sh=mix(7.,20.,sat);spt=mix(vec3(1.),c*1.9+.06,sat*.85+.1);}
   else if(k==9){base=shoe*sd;gloss=.55;sh=34.;}
   else if(k==11){base=metal*.55;gloss=1.3;sh=44.;spt=metal*1.3;}
   else if(k==12){base=vk.w*255.>.5?vec3(.62,.42,.16):vec3(.16,.17,.19);gloss=1.5;sh=70.;}}`,
 W_SPEC='sp*=spt;';
 const charPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
-uniform mat4 vp,model;uniform vec4 B[126];out vec4 vk;out vec3 w,n,rest;out vec2 uv;flat out int k;
+uniform mat4 vp,model;uniform float fem;uniform vec4 B[126];out vec4 vk;out vec3 w,n,rest;out vec2 uv;flat out int k;
 void main(){vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int j=int(bi[i])*3;r0+=bw[i]*B[j];r1+=bw[i]*B[j+1];r2+=bw[i]*B[j+2];}
- vec4 P=vec4(a,1.);vec3 p=vec3(dot(r0,P),dot(r1,P),dot(r2,P)),q=vec3(dot(r0.xyz,b.xyz),dot(r1.xyz,b.xyz),dot(r2.xyz,b.xyz));
+ // the hero's hair is hundreds of little cards that all face differently: light it as one rounded head of hair, or it breaks up into blocks
+ vec3 bn=fem<.5&&int(mt.x+.5)==2?normalize(mix(b.xyz,normalize(a-vec3(1.25,.01,1.35)),.8)):b.xyz;
+ vec4 P=vec4(a,1.);vec3 p=vec3(dot(r0,P),dot(r1,P),dot(r2,P)),q=vec3(dot(r0.xyz,bn),dot(r1.xyz,bn),dot(r2.xyz,bn));
  vec4 W=model*vec4(p,1.);w=W.xyz;n=mat3(model)*q;rest=a;uv=c;k=int(mt.x+.5);vk=mt/255.;gl_Position=vp*W;}`,`
 in vec3 w,n,rest;in vec2 uv;flat in int k;uniform float rib;uniform vec3 eye,sweater,hair,skin,trousers,shirt;uniform sampler2D atlas;out vec4 frag;${W_DECL}
-${LIGHTS}
+${LIGHTS.replace('max(N.z*.85+.15,0.)','max(N.z*.42+.26,0.)')}
 void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base;float gloss=.04,sh=20.;
- if(k<=4){vec4 q=texture(atlas,uv);if(q.a<.4)discard;base=q.rgb;if(k==1){base*=skin;gloss=.16;sh=16.;}if(k==2){base*=hair;gloss=.3;sh=18.;}if(k==3){base*=.78;gloss=.25;}}
+ if(k<=4){vec4 q=texture(atlas,uv);if(q.a<.4)discard;base=q.rgb;if(k==1){base*=skin;gloss=.16;sh=16.;}if(k==2){base*=hair;gloss=.13;sh=12.;}if(k==3){base*=.78;gloss=.25;}}
  else if(k==5){base=vec3(.62,.385,.25)*skin;gloss=.16;sh=16.;}
  else if(k==6)base=sweater*(1.-rib*.14*(1.-sin(rest.x*820.))*smoothstep(2.2,.6,fwidth(rest.x)*820.));
  else if(k==7)base=shirt;else if(k==8)base=trousers;else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
@@ -907,10 +913,12 @@ const durOf=c=>isW(c)?W_INFO.dur[c.clip]||4:info.dur[c.clip]||2.5;
 // metres per stride cycle, walk to run
 const strideW=wr=>(W_INFO.dist.walk*(1-wr)+W_INFO.dist.run*wr)*SC;
 function setPoseW(c){W_M.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW('walk',c.ph,c.w[1]/s);sampleW('run',c.ph,c.w[2]/s)}
+// 0 open, 1 shut: everyone blinks in their own time, now and then twice
+function blinkOf(k){k.bk??=[random()*9,2.6+random()*2.6];const [o,p]=k.bk,t=(clock+o)%p,n=floor((clock+o)/p),one=s=>{const u=(t-s)/.17;return u>0&&u<1?min(1,sin(u*PI)*1.5):0};return max(one(.1),n%4===1?one(.42):0)}
 // draws her; the character program is bound and its model matrix and colours are set. lod 0, 1 or 2. Leaves her mesh and atlas bound.
-function drawWoman(k,u,lod){if(!W_M.tex)return;const I=W_INFO,F=I.faces[k.face|0]&&I.faces[k.face|0].range?I.faces[k.face|0]:I.faces.find(f=>f.range),rs=[I.outfits[k.outfit]||Object.values(I.outfits)[0],F.range,I.hairdos[k.hairdo]||Object.values(I.hairdos)[0]];if(k.glass||/glass/.test(k.clip))rs.push(I.glass);
- gl.bindVertexArray(W_M.vao);gl.bindTexture(gl.TEXTURE_2D,W_M.tex);gl.uniform4fv(u.B,W_M.pose);gl.uniform1f(u.fem,1);gl.uniform3fv(u.fskin,F.skin);gl.uniform3fv(u.shoe,k.shoe||[.02,.02,.022]);gl.uniform3fv(u.metal,k.metal||[.7,.7,.7]);
- for(const r of rs){const [f,n]=W_M.part.get(r[0])[lod|0];gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,f*4)}gl.uniform1f(u.fem,0)}
+function drawWoman(k,u,lod,hairLod=lod){if(!W_M.tex)return;const I=W_INFO,F=I.faces[k.face|0]&&I.faces[k.face|0].range?I.faces[k.face|0]:I.faces.find(f=>f.range),rs=[I.outfits[k.outfit]||Object.values(I.outfits)[0],F.range,I.hairdos[k.hairdo]||Object.values(I.hairdos)[0]];if(k.glass||/glass/.test(k.clip))rs.push(I.glass);
+ gl.bindVertexArray(W_M.vao);gl.bindTexture(gl.TEXTURE_2D,W_M.tex);gl.uniform4fv(u.B,W_M.pose);gl.uniform1f(u.fem,1);gl.uniform3fv(u.fskin,F.skin);gl.uniform3fv(u.shoe,k.shoe||[.02,.02,.022]);gl.uniform3fv(u.metal,k.metal||[.7,.7,.7]);gl.uniform1f(u.blink,k.blink??blinkOf(k));
+ for(const r of rs){const [f,n]=W_M.part.get(r[0])[(r===rs[2]?hairLod:lod)|0];gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,f*4)}gl.uniform1f(u.fem,0)}
 if(W_M)MODELS.f=W_M;
 function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_),M:MODELS[look_.model]||MODELS.m}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
@@ -973,7 +981,7 @@ const $=id=>document.getElementById(id);
 const hashArg=(()=>{const o={};for(const kv of location.hash.slice(1).split('&')){const i=kv.indexOf('=');if(i>0)try{o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))}catch(e){}}return o})();
 const nextUrl=hashArg.next&&!/^\s*([a-z][a-z0-9+.-]*:|[\\/]{2})/i.test(hashArg.next)?hashArg.next:'';
 
-function reset(){Object.assign(player,{x:START.x,y:START.y,z:0,h:START.h,v:0,vx:0,vy:0});camZ=0;camYaw=START.h;sceneReset();camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
+function reset(){Object.assign(player,{x:START.x,y:START.y,z:0,h:START.h,v:0,vx:0,vy:0});camZ=0;camYaw=START.h;sceneReset();camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;if(!inRun())$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 const inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
@@ -985,9 +993,9 @@ function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;sceneTick(dt);const p=player;
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
- const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
+ const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
+ if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
@@ -1002,7 +1010,10 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  for(const c of chars)animate(c,dt);
  if(state==='play'){const d=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.text+' · '+d.toFixed(0)+' m';
   if(d<GOAL.r)goalReached()}}
-function finish(){state='done';if(nextUrl){$('fade').style.opacity=1;setTimeout(()=>{location.href=nextUrl},1900)}else $('end').style.opacity=1}
+function finish(){state='done';
+ // the end of the run: they go out through the doors, the music stays behind them in the dark and fades when the title comes up (systems/friday.js, end)
+ if(inRun()){const S=SND();if(S){S.door('open',{heavy:true});S.music.openness(.16,.7);S.ambience({club:.15},.8);S13().on('closing',()=>{S.music.stop({fade:7});S.ambience({club:0},4)})}if(S13().goal())return}
+ if(nextUrl){$('fade').style.opacity=1;setTimeout(()=>{location.href=nextUrl},1900)}else $('end').style.opacity=1}
 const inC=(x,y)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
 function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)];let dist=3.0;
  for(let s=.15;s<=3.01;s+=.15)if(!inC(t[0]-d[0]*s,t[1]-d[1]*s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;inC(t[0]-d[0]*m,t[1]-d[1]*m)?a=m:b=m}dist=a;break}
@@ -1031,7 +1042,7 @@ function scenePass(which,vp,eye,view,L,LC,cam,fw){gl.clearColor(0,.002,.006,1);g
   // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
   const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC),ox=-M.cx,oz=M.oz;
   gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=M.lods[which?2:dd<2.6?0:dd<6?1:2];gl.uniform1f(charPr.u.rib,k===player?1:0);isW(k)?drawWoman(k,charPr.u,M.lods.indexOf(lod)):gl.drawElements(gl.TRIANGLES,lod[1],gl.UNSIGNED_INT,lod[0])}
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=M.lods[which?2:dd<2.6?0:dd<6?1:2];gl.uniform1f(charPr.u.rib,k===player?1:0);isW(k)?drawWoman(k,charPr.u,M.lods.indexOf(lod),which?2:dd<12?0:1):gl.drawElements(gl.TRIANGLES,lod[1],gl.UNSIGNED_INT,lod[0])}
  gl.enable(gl.BLEND);gl.depthMask(false);
  if(!which){gl.blendFunc(gl.ONE,gl.SRC_ALPHA);gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}
  const fy=which===2?-1:1,fz=which===1?-1:1;gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4]*fy,view[8]*fz);gl.uniform3f(glowPr.u.upv,view[1],view[5]*fy,view[9]*fz);
@@ -1057,4 +1068,4 @@ let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;pace(dt*10
   player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??.1;free=o.cam||null;state='play';lastLook=o.auto?-9:1e9;$('title').style.display='none';
   sim={f:o.f??((o.v||0)>0?1:0),r:o.r??0,run:o.run??((o.v||0)>2),to:o.to};
   for(let i=0;i<(o.steps??60);i++){update(1/60);if(o.x!==undefined&&!o.move){player.x=o.x;player.y=o.y;camX=o.x;camY=o.y}}draw();return cv.toDataURL('image/jpeg',.93).split(',')[1]}};
- if(!testing)requestAnimationFrame(loop);else draw();if((hashArg.from||hashArg.m||nextUrl)&&!testing)$('start').onclick();window.ready=true})();
+ if(!testing)requestAnimationFrame(loop);else draw();if(!testing){const S=S13();if(S)S.boot({manual:true});if(hashArg.from||hashArg.m||nextUrl||inRun())$('start').onclick();if(inRun())$('place').lastChild.textContent='Port Aurelia \u00b7 '+S.time.label()}window.ready=true})();

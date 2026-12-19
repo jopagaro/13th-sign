@@ -8,7 +8,7 @@ import numpy as np, bpy
 import parked_kit as K
 from parked_kit import *
 
-MATS.update({'sign': (7, (255, 214, 120)), 'ink': (0, (14, 12, 16)), 'cream': (1, (222, 214, 190)), 'cap': (3, (104, 104, 110)), 'taxi2': (1, (20, 19, 24)),
+MATS.update({'lining': (0, (30, 28, 34)), 'doorcard': (0, (44, 38, 36)), 'hide': (0, (92, 78, 68)), 'sign': (7, (255, 214, 120)), 'ink': (0, (14, 12, 16)), 'cream': (1, (222, 214, 190)), 'cap': (3, (104, 104, 110)), 'taxi2': (1, (20, 19, 24)),
              'glow': (6, (255, 60, 30)), 'brakebar': (6, (150, 16, 12)), 'plate': (0, (150, 148, 140)), 'lens': (7, (196, 202, 210)), 'alloy': (3, (96, 97, 104)), 'chrome': (2, (112, 110, 112))})
 _wheels = K.wheels
 
@@ -144,6 +144,31 @@ OFFROAD['X'], SALOON['X'] = K.SUV['X'], K.SEDAN['X']
 LAMPS = dict(saloon=dict(head=(.64, 2.30, .735), tail=(.68, -2.40, .885)), offroad=dict(head=(.70, 2.33, .985), tail=(.80, -2.36, 1.0)), taxi=dict(head=(.62, 2.46, .745), tail=(.73, -2.58, .83)))
 
 
+def cabin(car, S):
+    """what one sees through the windows when they are open: dark lining, seats, dash and steering wheel (only drawn with ROUTE people:true)"""
+    c = Car(); C = S['cabin']; V, F, mats, N, ang = car.chunks[car.gh_chunk]; V = np.array(V, float); N = np.array(N, float)
+    c.add(V - N * .016, [f[::-1] for f in F], 'lining', angle=60)
+    (x, y0, y1, z0, z1), (dx, dy, dz) = C['box'], C['seat']; P = [(sx * x, y, z) for z in (z0, z1) for sx, y in ((-1, y0), (1, y0), (1, y1), (-1, y1))]
+    c.add(P, [(0, 1, 2, 3)], 'under'); c.add(P, [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], 'doorcard')
+    def pad(o, sz, tilt=0.0, mat='hide', k=.3):
+        """a cushion: a box with rounded edges, leaning back by `tilt`"""
+        sx, sy, sz = np.array(sz) / 2; R = []; ca, sa = math.cos(tilt), math.sin(tilt)
+        for w, h in ((.80, -1), (.97, -.82), (1, -.3), (1, .3), (.97, .82), (.78, 1)):
+            R.append([np.array(o) + np.array([a, b * ca - h * sz * sa, b * sa + h * sz * ca]) for a, b in rpoly([(sx * w, -sy * w), (sx * w, sy * w), (-sx * w, sy * w), (-sx * w, -sy * w)], k * min(sx, sy), 2, True)])
+        m = len(R[0]); Q = [q for r in R for q in r]; c.add(Q, [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(5) for j in range(m)] + [tuple(5 * m + j for j in range(m))], mat, angle=70)
+    for s in (-1, 1):
+        o = np.array([s * (.338 - dx * 1), -.40 + dy, .74 + dz]); pad(o, (.50, .13, .60), .22); pad(o + [0, -.055, .315], (.24, .08, .11), .12); pad(o + [0, .30, -.30], (.50, .52, .14))
+    if C['rear'] is not None: pad((0, C['rear'], .74 + dz), (1.22, .14, .56), .28)
+    pad((0, y1 - .16, z1 - .10), (2 * x - .04, .42, .24), 0, 'trim', .2); w = np.array([-.337 + dx, .331 + dy, .817 + dz]); pad(w + [0, .14, .00], (.34, .24, .13), 0, 'trim')
+    n = 24; ring = [w + .172 * (math.cos(a) * np.array([1., 0, 0]) + math.sin(a) * np.array([0, .38, .925])) for a in np.arange(n) * 2 * math.pi / n]; ax = np.array([0, .925, -.38]); Q = []
+    for p in ring:
+        e = unit(p - w)
+        for k in range(6): Q.append(p + .0135 * (math.cos(k * math.pi / 3) * e + math.sin(k * math.pi / 3) * ax))
+    c.add(Q, [(i * 6 + k, ((i + 1) % n) * 6 + k, ((i + 1) % n) * 6 + (k + 1) % 6, i * 6 + (k + 1) % 6) for i in range(n) for k in range(6)], 'trim', angle=80)
+    for a in (.1, math.pi - .1, -math.pi / 2): e = math.cos(a) * np.array([1., 0, 0]) + math.sin(a) * np.array([0, .38, .925]); t = np.cross(e, ax); c.add([w - t * .02, w + e * .165 - t * .012, w + e * .165 + t * .012, w + t * .02], [(0, 1, 2, 3)], 'satin')
+    return c
+
+
 def tris(car):
     """chunks -> list of (9-float positions, normals, kind, rgb) per triangle"""
     out = []
@@ -171,17 +196,21 @@ def save(name, S, car):
                 for p, n in zip(q, N): ix.append(vs.setdefault(struct.pack('<hhhbbbBHHBBBB', *map(int, p), *(int(round(a * 126)) for a in n), 0, 0, 65535, *c, k), len(vs)))
             if ix:
                 assert len(vs) < 65536; part[key] = [len(blob), len(vs), len(ix)]; blob += b''.join(vs) + struct.pack('<%dH' % len(ix), *ix); total += len(ix) // 3
-    body = dict(n='Street • body', p=0, m=parts[0]['m']); parts.append(body); pack(body, tris(car)); W = tris(car.wheel)
+    body = dict(n='Street • body', p=0, m=parts[0]['m']); parts.append(body); pack(body, tris(car)); W = tris(car.wheel); opt = {}
+    for key, c in (('blinds', car.blinds), ('cabin', cabin(car, S))): opt[key] = len(parts); q = dict(n='Street • ' + key, p=1, m=parts[0]['m']); parts.append(q); pack(q, tris(c))
     for sx in (-1, 1):
         for yc, end in zip(S['axles'], ('front', 'rear')):
             o = np.array([sx * S['track'] / 2, yc, S['R']]); T = [t for t in W if t[0][0][0] * sx > 0 and abs(t[0][0][1] - yc) < 1]
             parts.append(dict(n='Hub • ' + end, p=0, m=[1, 0, 0, 0, 1, 0, 0, 0, 1, *map(float, o.round(4))])); w = dict(n='Street • wheel', p=len(parts) - 1, m=parts[0]['m']); parts.append(w); pack(w, T, o)
     L = {k: [[s * x, y, z] for s in (-1, 1)] for k, (x, y, z) in LAMPS[name].items()}
     P = np.array([p for t in tris(car) for p in t[0]]); size = [round(float(P[:, i].max() - P[:, i].min()), 2) for i in (0, 1)] + [round(float(P[:, 2].max()), 2)]
-    meta = dict(title=name, wheelR=S['R'], wheelbase=S['axles'][0] - S['axles'][1], size=size, lamps=L, name=name, tris=total, bytes=len(blob), optional={}, parts=parts)
+    meta = dict(title=name, wheelR=S['R'], wheelbase=S['axles'][0] - S['axles'][1], size=size, lamps=L, name=name, tris=total, bytes=len(blob), optional=opt, hide=['cabin'], seat=S['cabin']['seat'], parts=parts)
     med = os.path.join(os.path.dirname(HERE), 'media'); open(os.path.join(med, name + '.dat'), 'wb').write(blob); json.dump(meta, open(os.path.join(med, name + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     print('EXPORT', name, 'tris', total, 'bytes', len(blob), 'size', size)
 
 
+SALOON['cabin'] = dict(box=(.72, -1.35, .92, .36, .985), seat=(-.045, .02, .08), rear=-1.02)
+OFFROAD['cabin'] = dict(box=(.80, -1.60, .95, .50, 1.13), seat=(-.075, .04, .36), rear=-.98)
+TAXI['cabin'] = dict(box=(.76, -1.45, .90, .36, 1.0), seat=(-.06, .0, .105), rear=-1.10)
 ALL = dict(saloon=SALOON, offroad=OFFROAD, taxi=TAXI)
 for name in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) or list(ALL): save(name, ALL[name], K.build(ALL[name]))

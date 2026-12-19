@@ -10,5 +10,7 @@ for w in (r/'media',r.resolve().parents[1]/'character-work'/'women'/'export'):
 # the sound layer (music, the crowd, the door) is packed in when it is there; without it the demo is silent
 snd=r.parent/'audio'/'sound13.js';sound=snd.read_text() if snd.exists() else ''
 assert '</script' not in sound
-out=(r/'altair.html').read_text().replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*sound*/',sound).replace('/*code*/',(r/'altair.js').read_text())
+# the mission, dialogue and phone layer with Friday's data (../systems)
+libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js'))
+out=(r/'altair.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*sound*/',sound).replace('/*code*/',(r/'altair.js').read_text())
 (r/'The-13th-Sign-Altair.html').write_text(out);print('wrote',len(out)//1024,'kB','with sound' if sound else 'no sound')

@@ -61,7 +61,8 @@
     timeRate: 0,              // in-game minutes per real minute while not busy (0 = clock only moves by script)
     cards: true,              // show the chapter card when a titled step begins
     knownLocations: ['academy'],
-    hashAlways: false         // also mirror the save into the URL hash when localStorage works
+    hashAlways: false,        // also mirror the save into the URL hash when localStorage works
+    depth: null               // folders between the game's root and this page; worked out from the mission data (0 for PLAY.html)
   };
   const S = { version: '1.0.0', config: cfg, data: DATA };
   const listeners = {};
@@ -133,15 +134,16 @@
     if (h.next) parts.push('next=' + h.next);
     return parts.length ? '#' + parts.join('&') : '';
   }
-  let storageMode = 'none';
+  let storageMode = 'none', alone = false;
   Object.defineProperty(S, 'storageMode', { get() { return storageMode; } });
-  function lsRead() { try { const ls = env.storage(); return ls ? ls.getItem(cfg.saveKey) : null; } catch (err) { return null; } }
+  function lsRead() { if (alone) return null; try { const ls = env.storage(); return ls ? ls.getItem(cfg.saveKey) : null; } catch (err) { return null; } }
   function lsWrite(json) {
+    if (alone) return false;
     try { const ls = env.storage(); if (!ls) return false; ls.setItem(cfg.saveKey, json); return ls.getItem(cfg.saveKey) === json; } catch (err) { return false; }
   }
   function syncHash(force) {
     const h = readHash(); const cur = M.step();
-    if (st.mission && cur && M.here) { h.m = st.mission; h.s = cur.id; const n = nextSceneAfter(cur); if (n) h.next = n; else delete h.next; }
+    if (st.mission && cur && M.here) { h.m = st.mission; h.s = cur.id; const n = nextSceneAfter(cur); if (n) h.next = relative(n, hereDepth()); else delete h.next; }
     else { delete h.m; delete h.s; }
     if (force || storageMode !== 'localStorage' || cfg.hashAlways) h.sv = hashBlob(); else delete h.sv;
     const nh = buildHash(h); if (nh !== (env.hash() || '')) env.setHash(nh);
@@ -176,7 +178,7 @@
   /** Wipe the save (storage and hash) and return to a fresh state. */
   S.reset = function () {
     st = fresh(); M.here = false; M._obj = null; timers.length = 0; running = {};
-    try { const ls = env.storage(); if (ls) ls.removeItem(cfg.saveKey); } catch (err) { /* blocked */ }
+    if (!alone) try { const ls = env.storage(); if (ls) ls.removeItem(cfg.saveKey); } catch (err) { /* blocked */ }
     const h = readHash(); delete h.m; delete h.s; delete h.sv; delete h.next;
     const nh = buildHash(h); if (nh !== (env.hash() || '')) env.setHash(nh);
     emit('reset'); ui.refresh();
@@ -243,7 +245,7 @@
   S.tick = function (dt) {
     if (!(dt > 0)) dt = 0;
     // timers started by a callback during this tick wait for the next one
-    const due = []; for (let i = 0; i < timers.length;) { const t = timers[i]; t.ms -= dt; if (t.ms <= 0) { timers.splice(i, 1); due.push(t); } else i++; }
+    const due = []; for (let i = 0; !holding && i < timers.length;) { const t = timers[i]; t.ms -= dt; if (t.ms <= 0) { timers.splice(i, 1); due.push(t); } else i++; }
     due.forEach(t => { try { t.fn(); } catch (err) { report(err); } });
     input.poll(dt);
     Dlg.update(dt);
@@ -264,6 +266,7 @@
 
   // ---------------------------------------------------------------- mission manager
   let transition = false;     // true while fading between steps or scenes
+  let holding = false;        // true while a chapter card stands on black and the step has not begun
   let pending = Promise.resolve();
   const M = S.mission = {
     here: false,              // true when the current step belongs on this page
@@ -301,7 +304,7 @@
       if (st.done.indexOf(cur.id) < 0) st.done.push(cur.id);
       emit('complete', cur);
       const a = M.steps(); let i = a.indexOf(cur) + 1; const skipped = [];
-      while (a[i] && skips(a[i])) { skipped.push(a[i]); st.skipped.push(a[i].id); if (a[i].time) T.advanceTo(a[i].time); i++; }
+      while (a[i] && skips(a[i])) { if (!a[i].off) { skipped.push(a[i]); st.skipped.push(a[i].id); if (a[i].time) T.advanceTo(a[i].time); } i++; }
       const nxt = a[i] || null;
       st.step = nxt ? nxt.id : null; if (!nxt) st.finished = true;
       M._obj = null; M.here = !!nxt && pageIs(nxt);
@@ -334,8 +337,17 @@
     if (typeof s.done === 'function') { try { return !!s.done(S); } catch (err) { report(err); return false; } }
     return !!st.flags['goal.' + s.id] && M.tasksLeft() === 0;
   }
-  function skips(step) { return !!step.todo && (cfg.skipTodo || !sceneUrl(step)); }
+  function skips(step) { return !!step.off || !!step.todo && (cfg.skipTodo || !sceneUrl(step)); }
   function sceneUrl(step) { return step ? (cfg.sceneUrl ? cfg.sceneUrl(step) : step.scene) || null : null; }
+  // Mission data names pages as '../folder/page.html' or '../routes/road/page.html', counted from the game's root. These turn that
+  // into an address that is right from the page we are on, however many folders deep it sits.
+  function depthOf(u) { return String(u).split('#')[0].replace(/^(\.\.\/)+/, '').split('/').length - 1; }
+  function hereDepth() {
+    if (cfg.depth !== null) return cfg.depth;
+    for (const m in DATA.missions) for (const s of DATA.missions[m]) if (s.scene && pageIs(s)) return depthOf(s.scene);
+    return 1;
+  }
+  function relative(u, depth) { return u && /^\.\.\//.test(u) ? '../'.repeat(depth) + u.replace(/^(\.\.\/)+/, '') : u; }
   function baseName(u) { u = String(u || '').split('#')[0]; const q = u.indexOf('?'); const path = q < 0 ? u : u.slice(0, q); return safeDecode(path.slice(path.lastIndexOf('/') + 1)) + (q < 0 ? '' : u.slice(q)); }
   // Does the page we are on host this step? Compares file names (and the query, if the step's url has one).
   function pageIs(step) {
@@ -351,7 +363,7 @@
   }
   function travelUrl(step) {
     const u = sceneUrl(step); const n = nextSceneAfter(step);
-    return u + '#m=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + n : '');
+    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
   function enterStep() {
     const s = M.step(); if (!s) return;
@@ -377,11 +389,26 @@
       .then(() => {
         if (!nxt) {
           emit('finished', st.mission);
+          const end = ((DATA.missionMeta || {})[st.mission] || {}).end; if (end) { closing(end); return; }
           return ui.card({ date: T.dateLabel(), title: 'End of ' + (st.mission || 'mission'), sub: T.label() }, 3200).then(() => { transition = false; M.here = false; ui.objective(); return ui.fade(false); });
         }
         if (same) { transition = false; enterStep(); const p = ui.fade(false); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2400); return p; }
         emit('travel', nxt); env.go(travelUrl(nxt));
       }).catch(report);
+  }
+  // The last beat: the picture is black, a text or two arrives, then the title and what to do next. Nothing follows it.
+  function closing(end) {
+    ui.closing(true); transition = false; M.here = false; ui.objective(); env.setHash((alone ? '#alone&' : '#') + 'end=' + end.mission);
+    const texts = !end.texts ? Promise.resolve() : new Promise(res => S.after(end.wait || 1400, () => S.phone.receiveScript(end.texts).then(() => S.after(4200, res))));
+    return texts.then(() => {
+      if (P.isOpen) P.close(); P.enabled = false; P.peekUntil = 0; ui.phone(); emit('closing'); ui.closingCard(end);
+      const go = e => {
+        const pick = e.type === 'pointerdown' ? e.target.getAttribute('data-end') : e.code === 'Escape' ? 'menu' : ['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(e.code) ? 'again' : null;
+        if (!pick) return; e.preventDefault(); e.stopPropagation(); root.removeEventListener('keydown', go, true);
+        if (pick === 'menu') env.go(relative(end.menu, hereDepth())); else { M.start(end.mission); S.go(); }
+      };
+      if (doc) root.setTimeout(() => { root.addEventListener('keydown', go, true); el.card.addEventListener('pointerdown', go); }, 900);
+    });
   }
   function stepCard(s) {
     let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
@@ -428,41 +455,36 @@
     if (doc && !doc.body) { doc.addEventListener('DOMContentLoaded', () => S.boot(opts)); return S; }
     ui.mount();
     if (opts.fadeIn !== false) ui.black(true);
+    const h = readHash(); alone = 'alone' in h;
     S.load();
-    try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
-    const h = readHash();
+    if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
+    const ended = h.end && ((DATA.missionMeta || {})[h.end] || {}).end;
+    if (ended) { ui.black(true); startLoop(); closing(Object.assign({}, ended, { texts: null })); return S; }
     if (h.m && DATA.missions[h.m]) {
       // The hash names the step: it wins (deep links, and file:// pages that do not share localStorage).
       if (st.mission !== h.m) { st.mission = h.m; st.done = []; st.skipped = []; st.finished = false; st.entered = null; st.step = null; }
       const target = (h.s && M.find(h.s)) || M.step() || M.steps().find(s => !skips(s));
       if (target) { if (st.step !== target.id) { st.step = target.id; st.entered = null; st.finished = false; } M.here = true; }
-    } else if (st.mission && M.step()) {
-      const cur = M.step();
-      if (pageIs(cur)) M.here = true;
-      else {
-        // Arrived through a plain #next= link from a scene that does not use Sign13: assume the step before was finished.
-        const n = M.next(cur);
-        if (n && pageIs(n)) {
-          const a = M.steps();
-          for (let i = a.indexOf(cur); i < a.indexOf(n); i++) { const id = a[i].id; if (a[i] === cur) { if (st.done.indexOf(id) < 0) st.done.push(id); } else { st.skipped.push(id); if (a[i].time) T.advanceTo(a[i].time); } }
-          st.step = n.id; st.entered = null; M.here = true;
-        }
-      }
+    } else if (st.mission && M.step() && !h.next && !h.from && !alone) {
+      if (pageIs(M.step())) M.here = true;                          // the saved step's own page, opened by hand: carry on from there
     }
     startLoop();
     const cur = M.step();
     if (M.here && cur) {
       const first = st.entered !== cur.id;
-      const card = first && cur.title && cfg.cards ? stepCard(cur) : null;
+      const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (opts.fadeIn !== false) { if (card) { ui.card(card, 2300); root.setTimeout(() => ui.fade(false), 900); } else ui.fade(false); }
+      if (opts.fadeIn !== false) {
+        if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
+        else ui.fade(false);
+      } else if (card) ui.card(card, 2300);
     } else { ui.objective(); if (opts.fadeIn !== false) ui.fade(false); }
     emit('boot');
     return S;
   };
 
-  Object.defineProperty(S, 'busy', { get() { return Dlg.active || P.isOpen || transition; } });
+  Object.defineProperty(S, 'busy', { get() { return Dlg.active || P.isOpen || transition || holding; } });
   Object.defineProperty(S, 'transitioning', { get() { return transition; } });
 
   // ---------------------------------------------------------------- dialogue
@@ -644,7 +666,7 @@
     },
     pop() { if (P.picker && P.screen().name === 'dest') { P.finishPick(null); return; } if (P.stack.length > 1) P.stack.pop(); else P.close(); ui.dirty(); },
     open(screen, arg) {
-      if (!P.enabled || Dlg.active || transition) return false;
+      if (!P.enabled || Dlg.active || transition || holding) return false;
       ui.mount();
       if (!P.isOpen) { P.isOpen = true; P.stack = [{ name: 'home', sel: 0 }]; sfx('open'); emit('phone', true); }
       if (screen && screen !== 'home') { if (screen === 'thread') P.stack.push({ name: 'threads', sel: 0 }); P.push(screen, arg); }
@@ -871,7 +893,7 @@
       if (uiReady || !doc || !doc.body) return uiReady;
       const style = doc.createElement('style'); style.id = 'sign13-css'; style.textContent = CSS.replace(/(-?[\d.]+)U\b/g, 'calc(var(--s13u)*$1)').replace(/(-?[\d.]+)P\b/g, 'calc(var(--s13p)*$1)');
       doc.head.appendChild(style);
-      const host = cfg.mount || doc.getElementById('stage') || doc.body;
+      const host = cfg.mount || doc.getElementById('stage') || doc.querySelector('body > main') || doc.body;
       const r = el.root = doc.createElement('div'); r.className = 's13'; r.innerHTML = HTML; host.appendChild(r);
       ['obj', 'dlg', 'bars', 'ph', 'hint', 'fade', 'card'].forEach(k => { el[k] = r.querySelector('.s13-' + k); });
       el.objText = el.obj.querySelector('b'); el.name = r.querySelector('.s13-dlg-name'); el.nameText = el.name.querySelector('span');
@@ -917,6 +939,14 @@
       q('.d').textContent = c.date || ''; q('.t').textContent = c.title || ''; q('.c').textContent = c.sub || ''; q('.n').textContent = c.note || '';
       el.card.classList.add('on'); root.clearTimeout(ui.cardT);
       return new Promise(res => { ui.cardT = root.setTimeout(() => { el.card.classList.remove('on'); root.setTimeout(res, 450); }, ms || 2200); });
+    },
+    closing(on) { if (uiReady) el.root.classList.toggle('s13-end', on); },
+    closingCard(end) {
+      if (!uiReady) return; root.clearTimeout(ui.cardT);
+      el.card.innerHTML = '<div class="d"></div><div class="r"></div><div class="t"></div><div class="r"></div><div class="c"></div><div class="b"><b data-end="again"></b><b data-end="menu"></b></div><div class="k"></div>';
+      const q = s => el.card.querySelector(s);
+      q('.d').textContent = end.date || ''; q('.t').textContent = end.title; q('.c').textContent = end.sub || ''; q('[data-end=again]').textContent = 'Enter \u00b7 play again'; q('[data-end=menu]').textContent = 'Esc \u00b7 all scenes'; q('.k').textContent = end.credit || '';
+      el.card.classList.add('on');
     },
     objective(flash) {
       if (!uiReady) return;
@@ -1187,6 +1217,9 @@
 .s13-card .n{font-size:1U;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:#7c8ab8;margin-top:1.6U;min-height:1.2U}
 .s13-card .r{width:30U;height:1px;margin:1.1U 0;background:linear-gradient(90deg,transparent,#c9a24a 30%,#c9a24a 70%,transparent)}
 .s13-card .c:empty,.s13-card .d:empty{display:none}
+.s13-card .b{display:flex;gap:3.4U;margin-top:3.4U}.s13-card .b b{font-weight:normal;font-size:1.15U;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#cfc6ad;padding:.5U 1U;cursor:pointer;pointer-events:auto}.s13-card .b b:hover{color:#f3d98a}
+.s13-card .k{position:absolute;left:8U;right:8U;bottom:2.6U;font:.95U/1.5 Arial,Helvetica,sans-serif;color:#8d8c80}
+.s13-end .s13-ph{z-index:3}
 .s13-bars i{position:absolute;left:0;right:0;height:7.2U;background:#000;transition:transform .5s ease}
 .s13-bars i:first-child{top:0;transform:translateY(-101%)}.s13-bars i:last-child{bottom:0;transform:translateY(101%)}
 .s13-bars.on i{transform:none}
@@ -1272,4 +1305,5 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
   root.Sign13 = S;
+  if (doc && doc.body && /[#&]m=/.test(env.hash())) { ui.mount(); ui.black(true); }
 })(typeof window !== 'undefined' ? window : globalThis);

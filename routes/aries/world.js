@@ -4,7 +4,7 @@
 const ROUTE={id:'aries',title:'ARIES',place:'The Embarcadero, Port Aurelia',when:'S A T U R D A Y    12:10  AM',region:'PORT AURELIA    /    OCTOBER 2006',
  dest:'The Long Pier',length:4000,mode:'race',sky:'night',half:5.95,startX:2.1,fog:210,sight:60,
  opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:1.07,lane:-.6,amp:1.15,grid:[5.5,-1.9]}],
- parked:{kinds:['saloon','offroad','taxi']},
+ parked:{kinds:['saloon','offroad','taxi']},people:true,
  sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Ascension Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
  checkpoints:[660,1640,2640,3330],tunnels:[[300,700]]
 };

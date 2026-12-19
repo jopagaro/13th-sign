@@ -1043,7 +1043,18 @@ function create(ctx, opts) {
   // ---- mixer ----
   // buses -> master -> gentle compressor -> soft clipper (never reaches 0 dBFS) -> mute -> speakers
   const vol = inst._vol = Object.assign({ master: 0.9, music: 0.8, effects: 0.9, dialogue: 1 }, opts.volume || {});
-  const outGain = G(opts.muted ? 0 : 1, ctx.destination);
+  // exitGain is the very last stage: it closes when the page is left, so that nothing is cut off with a click
+  const exitGain = G(1, ctx.destination), outGain = G(opts.muted ? 0 : 1, exitGain);
+  let exitEnd = 0;
+  inst.fadeOut = function (seconds) {
+    const t = now(), f = Math.max(0.02, seconds == null ? 1 : seconds), g = exitGain.gain;
+    if (exitEnd && exitEnd <= t + f) return;                // already closing at least as fast
+    { const v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(v, t); }   // cancelAndHoldAtTime leaves no starting point once the last ramp is over
+    if (f > 0.2) g.setTargetAtTime(0, t, f / 5); else g.linearRampToValueAtTime(0, t + f);
+    exitEnd = t + f;
+  };
+  inst.closing = () => exitEnd > 0;
+  inst.fadeBack = function (seconds) { const t = now(), g = exitGain.gain; g.cancelScheduledValues(t); g.setTargetAtTime(1, t, (seconds || 0.3) / 4); exitEnd = 0; };
   const clip = ctx.createWaveShaper();
   {
     const n = 8193, c = new Float32Array(n), a = 0.7, lim = 0.98;
@@ -1601,7 +1612,8 @@ function makeMusic(inst) {
   }
 
   // ---- transport ----
-  const horizon = () => ctx.currentTime + ((typeof document !== 'undefined' && document.hidden) ? 2.6 : 0.5);
+  // half a second ahead; further while the page is hidden (timers slow down) and just after the start (the scene is still loading)
+  const horizon = () => ctx.currentTime + (!offline && (ctx.currentTime < 4 || (typeof document !== 'undefined' && document.hidden)) ? 2.6 : 0.5);
   M._pump = function () {
     const until = horizon();
     for (let i = M.players.length - 1; i >= 0; i--) {
@@ -1617,7 +1629,8 @@ function makeMusic(inst) {
     if (!CUES[name]) throw new Error('Sound13: unknown music cue "' + name + '"');
     const cur = M.current;
     if (cur && cur.name === name && !cur.dead && cur.outroAt == null && !o.restart) return cur;
-    const at = o.at == null ? ctx.currentTime + 0.08 : o.at, fade = o.fade == null ? (cur ? 2.5 : 0.02) : o.fade;
+    if (!offline && o.at == null) M.preload(name);          // build the drums first: the clock runs while we do
+    const at = o.at == null ? ctx.currentTime + 0.15 : o.at, fade = o.fade == null ? (cur ? 2.5 : 0.02) : o.fade;
     if (cur) cur.kill(fade, at);
     o.at = at;
     const p = M.files[name] && !o.generate ? new FilePlayer(name, M.files[name], o) : new Player(name, o); p.fadeIn(fade, at);
@@ -1636,7 +1649,7 @@ function makeMusic(inst) {
     const w = inst._wall, t = at == null ? ctx.currentTime : at, k = tc == null ? 0.12 : Math.max(0.005, tc);
     const f = 140 * Math.pow(20000 / 140, Math.pow(openness, 1.3));
     w.lp1.frequency.setTargetAtTime(f, t, k); w.lp2.frequency.setTargetAtTime(Math.min(20000, f * 1.7), t, k);
-    w.shelf.gain.setTargetAtTime(9 * Math.pow(1 - openness, 1.5), t, k); w.gain.gain.setTargetAtTime(0.36 + 0.64 * Math.pow(openness, 0.8), t, k);   // quieter outside, so that going in is a lift
+    w.shelf.gain.setTargetAtTime(9 * Math.pow(1 - openness, 1.5), t, k); w.gain.gain.setTargetAtTime(0.28 + 0.72 * Math.pow(openness, 0.8), t, k);   // quieter outside, so that going in is a lift
     inst._crowd.lp.frequency.setTargetAtTime(260 * Math.pow(20000 / 260, Math.pow(openness, 1.2)), t, k); inst._crowd.gain.gain.setTargetAtTime(0.12 + 0.88 * Math.pow(openness, 1.4), t, k);
     return openness;
   };
@@ -2080,6 +2093,7 @@ const CUES = {
 //   music: cue name or null     open: music openness 0..1   musicLevel: 0..1
 //   room / fire: ambience beds  space: reverb impulse       send: reverb amount
 //   vehicle: vehicle bus level  tunnel: tunnel reverb 0..1
+//   from: loop bar to start on.  Seen from outside, the club has been playing for hours: no quiet intro
 const SCENES = {
   silent: { music: null, room: 0, fire: 0, vehicle: 0, tunnel: 0 },
   menu: { music: 'dorm', open: 1, musicLevel: 1, room: 0, fire: 0, vehicle: 0, tunnel: 0 },
@@ -2087,23 +2101,38 @@ const SCENES = {
   'dorm-hall': { music: 'dorm', open: 1, musicLevel: 0.6, room: 1, fire: 0, space: 'hall', send: 0.3, vehicle: 0, tunnel: 0 },
   'common-room': { music: 'dorm', open: 1, musicLevel: 0.7, room: 0.6, fire: 1, space: 'hall', send: 0.2, vehicle: 0, tunnel: 0 },
   'campus-night': { music: null, room: 0, fire: 0, space: 'street', send: 0.1, vehicle: 0.7, tunnel: 0 },
-  'altair-street': { music: 'altair', open: 0, musicLevel: 1, room: 0, fire: 0, club: 1.5, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
-  'altair-door': { music: 'altair', open: 0.35, musicLevel: 1, room: 0, fire: 0, club: 1.5, space: 'street', send: 0.12, vehicle: 0.4, tunnel: 0 },
-  'altair-corridor': { music: 'altair', open: 0.6, musicLevel: 1, room: 0.2, fire: 0, club: 1.5, space: 'hall', send: 0.25, vehicle: 0, tunnel: 0 },
+  'altair-street': { music: 'altair', from: 0, open: 0, musicLevel: 1, room: 0, fire: 0, club: 1.5, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
+  'altair-door': { music: 'altair', from: 0, open: 0.35, musicLevel: 1, room: 0, fire: 0, club: 1.5, space: 'street', send: 0.12, vehicle: 0.4, tunnel: 0 },
+  'altair-corridor': { music: 'altair', from: 0, open: 0.6, musicLevel: 1, room: 0.2, fire: 0, club: 1.5, space: 'hall', send: 0.25, vehicle: 0, tunnel: 0 },
   altair: { music: 'altair', open: 1, musicLevel: 1, room: 0.2, fire: 0, club: 1.5, space: 'club', send: 0.22, vehicle: 0, tunnel: 0 },
-  'siberia-street': { music: 'siberia', open: 0, musicLevel: 1, room: 0, fire: 0, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
-  'siberia-door': { music: 'siberia', open: 0.3, musicLevel: 1, room: 0, fire: 0, club: 0.9, space: 'hall', send: 0.3, vehicle: 0.3, tunnel: 0 },
+  'siberia-street': { music: 'siberia', from: 0, open: 0, musicLevel: 1, room: 0, fire: 0, space: 'street', send: 0.12, vehicle: 0.8, tunnel: 0 },
+  'siberia-door': { music: 'siberia', from: 0, open: 0.3, musicLevel: 1, room: 0, fire: 0, club: 0.9, space: 'hall', send: 0.3, vehicle: 0.3, tunnel: 0 },
   siberia: { music: 'siberia', open: 1, musicLevel: 1, room: 0.2, fire: 0, club: 0.9, space: 'club', send: 0.25, vehicle: 0, tunnel: 0 },
   drive: { music: null, room: 0, fire: 0, club: 0, space: 'street', send: 0.08, vehicle: 1 },
   'city-drive': { music: 'city', open: 1, musicLevel: 0.85, room: 0, fire: 0, club: 0, space: 'street', send: 0.08, vehicle: 1 },
   race: { music: 'race', open: 1, musicLevel: 0.9, room: 0, fire: 0, space: 'street', send: 0.08, vehicle: 1 },
   cutscene: { vehicle: 0, tunnel: 0 },
 };
+// Going from page to page, the same cue goes on where it was instead of starting again.
+const CARRY = 'xiii.cue';
+function leaveBar(inst) {
+  try { const m = inst.music.state(); if (m.cue && m.section === 'loop') global.sessionStorage.setItem(CARRY, JSON.stringify({ cue: m.cue, bar: m.bar, beat: m.beat, at: Date.now() })); } catch (e) { /* no storage */ }
+}
+function carriedBar(cue) {
+  try {
+    const c = JSON.parse(global.sessionStorage.getItem(CARRY) || 'null'), age = c ? (Date.now() - c.at) / 1000 : 1e9;
+    if (c && c.cue === cue && age >= 0 && age < 12) return (c.bar + Math.round((age + c.beat * 60 / CUES[cue].bpm) / (240 / CUES[cue].bpm))) % CUES[cue].loop;
+  } catch (e) { /* no storage */ }
+  return null;
+}
+// The pages of the game whose sound is known in advance.  When the player arrives on one of them from another scene, its
+// sound starts as soon as this file has been read, while the page is still loading; the page's own scene() call takes over.
+const PAGES = [[/Altair-Street\.html$/, 'altair-street'], [/Sign-Altair\.html$/, 'altair-corridor', 0.16], [/Sign-Siberia\.html$/, 'siberia-door', 0.1]];
 function makeScenes(inst) {
   const scene = function (name, o) {
     const s = SCENES[name]; if (!s) throw new Error('Sound13: unknown scene "' + name + '"');
     o = o || {}; const fade = o.fade == null ? 1.5 : o.fade, at = o.at;
-    if ('music' in s) { if (s.music) inst.music.play(s.music, { fade: fade, at: at, intro: o.intro, vary: o.vary }); else inst.music.stop({ fade: fade, at: at }); }
+    if ('music' in s) { if (s.music) { const from = !inst.offline && !inst.music.current ? carriedBar(s.music) : null; inst.music.play(s.music, { fade: fade, at: at, intro: o.intro, vary: o.vary, from: from == null ? s.from : from }); } else inst.music.stop({ fade: fade, at: at }); }
     if (s.open != null) inst.music.openness(s.open, fade / 4, at);
     if (s.musicLevel != null) inst.musicIn.gain.setTargetAtTime(s.musicLevel, at == null ? inst.ctx.currentTime : at, fade / 3 + 0.005);
     if (s.room != null || s.fire != null || s.club != null) inst.ambience({ room: s.room, fire: s.fire, club: s.club == null ? 0 : s.club }, fade, at);
@@ -2121,6 +2150,8 @@ function makeScenes(inst) {
 // engines, ambience) is remembered and applied when the AudioContext starts;
 // one-shot effects requested before then are simply dropped.
 let live = null, started = false, readyResolve;
+// Did the player come here from another scene?  Then the browser has already had its key press and the sound may start at once.
+const arrived = (() => { try { return !!(global.navigator.userActivation && global.navigator.userActivation.hasBeenActive) || /[#&](from|m|next)=/.test(global.location.hash); } catch (e) { return false; } })();
 const queue = [], proxies = [];
 const state = { volume: { master: 0.9, music: 0.8, effects: 0.9, dialogue: 1 }, muted: false };
 const whenLive = (fn) => { if (live) return fn(live); queue.push(fn); return undefined; };
@@ -2160,8 +2191,12 @@ const Sound13 = {
   pause(on) { started = !on; if (live) { if (on) live.ctx.suspend(); else live.ctx.resume(); } },
   volume(o) { if (o) Object.assign(state.volume, o); if (live) live.volume(o); return Object.assign({}, state.volume); },
   mute(on) { if (on == null) return state.muted; state.muted = !!on; if (live) live.mute(on); return state.muted; },
-  scene(name, o) { if (!SCENES[name]) throw new Error('Sound13: unknown scene "' + name + '"'); state.scene = name; return whenLive((i) => i.scene(name, o)); },
+  scene(name, o) { if (!SCENES[name]) throw new Error('Sound13: unknown scene "' + name + '"'); state.scene = name; if (!live && arrived) Sound13.start(); return whenLive((i) => i.scene(name, o)); },
   defineScene(name, preset) { SCENES[name] = preset; },
+  // Leaving for another page: fade everything over `seconds` (call it where the picture starts to fade).
+  // A page that forgets is faded over 60 ms as it unloads, so there is no click.  fadeBack undoes it.
+  fadeOut(seconds) { if (live) { leaveBar(live); live.fadeOut(seconds); } },
+  fadeBack(seconds) { if (live) live.fadeBack(seconds); },
   // engines
   engine(type, o) { if (!ENGINES[type]) throw new Error('Sound13: unknown engine "' + type + '"'); const p = new EngineProxy(type, o); proxies.push(p); if (live) p.attach(live); return p; },
   vehicle: {
@@ -2229,5 +2264,16 @@ if (typeof global.addEventListener === 'function') {
   ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'keydown', 'click'].forEach((ev) => global.addEventListener(ev, kick, true));
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (live && started && !document.hidden && live.ctx.state === 'suspended') live.ctx.resume().catch(() => {}); });
 }
+if (typeof global.addEventListener === 'function') {
+  let back = 0;
+  const leaving = () => { if (!live) return; if (!live.closing()) leaveBar(live); live.fadeOut(0.06); clearTimeout(back); back = setTimeout(() => live.fadeBack(), 4000); };   // still here after 4 s: it was not a page change
+  global.addEventListener('beforeunload', leaving); global.addEventListener('pagehide', leaving);
+  if (global.navigation && global.navigation.addEventListener) global.navigation.addEventListener('navigate', (ev) => { if (!ev.hashChange && ev.downloadRequest == null && !(ev.destination && ev.destination.sameDocument)) leaving(); });
+  global.addEventListener('pageshow', (ev) => { if (ev.persisted && live) live.fadeBack(); });
+}
 global.Sound13 = Sound13;
+if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
+  const page = PAGES.find((p) => p[0].test(decodeURIComponent(global.location.pathname)));
+  if (page && /[#&](from|m|next)=/.test(global.location.hash)) { try { Sound13.scene(page[1], { fade: 0.4 }); if (page[2] != null) Sound13.music.openness(page[2], 0.01); } catch (e) { /* the page will start it */ } }
+}
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -115,7 +115,7 @@ function recover(){if(FEAT.recover&&!recT&&phase==='play'&&clock>=21&&!r.end){re
 function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,gear:1,rpm:1050,shift:0,damage:0});hurt=0;
  if(r.ents.length>1||RT.mode!=='race'){
   if(RT.park)r.s=min(r.s,max(0,RT.park.from-24));
-  if(RT.traffic){r.x=RT.startX;for(const e of r.tr)if(abs(e.s-r.s)<(e.dir<0?70:26)&&abs(e.x-r.x)<2.2)e.s=r.s+(e.dir<0?-40:60)}
+  if(RT.traffic){r.x=max(RT.startX,1.7);for(const e of r.tr)if(abs(e.s-r.s)<(e.dir<0?70:26)&&abs(e.x-r.x)<2.2)e.s=r.s+(e.dir<0?-40:60)}
  }
  if(r.p){r.p=BIKE.fresh(r.s,r.x);r.p.safe=1.6;r.po=null}}
 // ---------- scene hand-off ----------

@@ -9,7 +9,7 @@ const lookBy=(dx,dy,s)=>{camYaw+=dx*s;camPitch=clamp(camPitch+dy*s*.8,-.5,.6);la
 cv.addEventListener('pointerdown',e=>{dragging=true;if(state==='play'&&e.pointerType==='mouse'&&cv.requestPointerLock){const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}});addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{const lock=document.pointerLockElement===cv;if(lock||dragging)lookBy(e.movementX,e.movementY,lock?.0026:.005)});
 const $=id=>document.getElementById(id);
-function reset(){Object.assign(player,{x:START[0],y:START[1],z:0,h:START[2],v:0,vx:0,vy:0});camYaw=START[2];camPitch=-.03;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;lit=blink=fadeOut=unlocked=0;if(CAR)CAR.reset(player);$('end').style.opacity=0;$('tip').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7500);const S=snd();if(S){S.start&&S.start();S.scene('campus-night',{fade:1});S.door&&S.door('close',{heavy:true})}}
+function reset(){Object.assign(player,{x:START[0],y:START[1],z:0,h:START[2],v:0,vx:0,vy:0});camYaw=START[2];camPitch=-.03;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;lit=blink=fadeOut=unlocked=0;if(CAR)CAR.reset(player);$('end').style.opacity=0;$('tip').style.opacity=0;const S=snd();if(S){S.start&&S.start();S.scene('campus-night',{fade:1});S.door&&S.door('close',{heavy:true})}}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 const inR=(R,x,y)=>R.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]),inA=(x,y)=>inR(AREAS,x,y),inC=(x,y)=>inR(CAM,x,y)&&!TALL.some(a=>x>a[0]&&x<a[2]&&y>a[1]&&y<a[3]);
 // walls stop only the part of a step that goes into them, so he slides along; solid things push him out the nearest side
@@ -22,8 +22,10 @@ function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(
 // ---- the one place where the player has reached the car and asked to get in ----
 function reachCar(){keys.use=0;$('tip').style.opacity=0;$('goal').textContent='';player.vx=player.vy=0;if(CAR){state='enter';free=null;CAR.getIn(player)}else state='leaving'}
 // scene hand-off: fade out, then Sign13's mission, or #next=<relative url>, or this scene's own end card
-function leave(){state='done';if(window.Sign13&&Sign13.goal&&Sign13.goal())return;if(nextUrl&&!testing){location.href=nextUrl;return}$('end').style.opacity=1}
-function update(dt){clock+=dt;const p=player;if(window.Sign13&&Sign13.busy)return;
+function leave(){state='done';if(window.Sign13&&!testing&&Sign13.goal&&Sign13.goal())return;if(nextUrl&&!testing){location.href=nextUrl;return}$('end').style.opacity=1}
+function update(dt){clock+=dt;const p=player;
+ // a text box, the phone or a fade is up: he stands still and the camera settles
+ if(window.Sign13&&!testing&&Sign13.busy){p.vx=p.vy=p.v=0;keys.use=0;for(const c of chars)animate(c,dt);camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);return}
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
@@ -94,7 +96,10 @@ function draw(){const dpr=min(devicePixelRatio||1,2);let w=cv.clientWidth*dpr|0,
 let last=0,slow=0,fast=0;function loop(t){const raw=(t-last)/1000||0,dt=min(.05,raw);last=t;if(raw<.2){if(raw>1/38)slow++;else slow=max(0,slow-.5);if(slow>45&&quality>.55){quality*=.85;slow=0}}update(dt);draw();requestAnimationFrame(loop)}
 (async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));leafTex=tex(leafArt());staticShadows();bakeLamps();
  const begin=()=>{$('title').style.display='none';reset()};$('start').onclick=begin;addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')begin()});
- if(window.Sign13&&Sign13.boot){Sign13.boot();if(Sign13.mission&&Sign13.mission.here)begin()}else if(hashArg.from&&!testing)begin();
+ if(window.Sign13&&Sign13.boot&&!testing){Sign13.boot();if(Sign13.mission.here){begin();
+   // his room-mate has had a visit from Mrs. Caldwell (words from ../writing)
+   const T=Sign13Data.texts,W=window.WRITING||[];for(const t of W)T[t.id]=T[t.id]||t.messages;if(T['charlie-which-one'])Sign13.after(2500,()=>Sign13.phone.receiveScript('charlie-which-one'))}
+  else if(hashArg.from||nextUrl)begin()}else if(hashArg.from&&!testing)begin();
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state],reach:reachCar,solid:(x,y)=>!inA(x,y)||inR(BOXES,x,y),audit(){let miss=[],eye=[];for(const b of OCC)if(b[5]>.25)for(let x=b[0]+.02;x<b[2];x+=.1)for(let y=b[1]+.02;y<b[3];y+=.1)if(!demo.solid(x,y)&&b[4]<1)miss.push([x.toFixed(1),y.toFixed(1)]);let n=0;for(let k=0;k<60000;k++){const x=-22+44*random(),y=-57+81*random();if(demo.solid(x,y))continue;n++;camX=x;camY=y;camYaw=random()*6.28;camPitch=-.45+random();camD=9;free=null;const e=camera().eye;if(e[2]<.12||OCC.some(b=>e[0]>b[0]&&e[0]<b[2]&&e[1]>b[1]&&e[1]<b[3]&&e[2]>b[4]&&e[2]<b[5]))eye.push([x,y,camYaw,...e].map(v=>+v.toFixed(2)))}return {walkThrough:miss.length,eg:miss.slice(0,6),tried:n,eyeInside:eye.length,eg2:eye.slice(0,8)}},cost(n=20){const px=new Uint8Array(4);const t=performance.now();for(let i=0;i<n;i++){draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return (performance.now()-t)/n},shot(o){if(o.size)window.SIZE=o.size;Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}
   if(o.x!==undefined){camX=player.x;camY=player.y}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??(o.keep?camPitch:0);free=o.cam||null;if(!o.keep){state='play';fadeOut=0;if(CAR){CAR.reset(player);lit=0}}lastLook=o.auto?-9:1e9;$('title').style.display='none';if(o.use)keys.use=1;

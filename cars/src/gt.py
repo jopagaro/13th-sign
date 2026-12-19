@@ -73,4 +73,4 @@ ball((dx,dy-.02,dz+.06),(.078,.094,.115),skin_,14,10);ball((dx,dy-.04,dz+.085),(
 ball((dx,dy-.03,dz-.29),(.225,.12,.24),coat,16,10,k=.8);tube((dx,dy-.03,dz-.12),(dx,dy-.02,dz),.052,skin_,8)
 for s in (-1,1):path3([(dx+s*.205,dy,dz-.17),(dx+s*.24,dy+.17,dz-.31),(dx+s*.15,CY1-.50,bz-.05)],[.056,.046,.034],coat,8)
 done('GT • driver',body)
-META=dict(title=TITLE,wheelR=WR,wheelbase=round(FA-RA,3),frontAxle=FA,rearAxle=RA,track=[TF,TR],size=[round(2*W(RA),2),round(Y1-Y0,2),round(RZ(-.1)+.03,2)],lamps=LAMPS,exhaust=[],optional=dict(driver='GT • driver'))
+META=dict(title=TITLE,wheelR=WR,wheelbase=round(FA-RA,3),frontAxle=FA,rearAxle=RA,track=[TF,TR],size=[round(2*W(RA),2),round(Y1-Y0,2),round(RZ(-.1)+.03,2)],lamps=LAMPS,exhaust=[],optional=dict(driver='GT • driver'),seat=[-.033,.189,.013] if NAME=='v10' else [-.033,.009,-.087],who='man1' if NAME=='v10' else 'man2')

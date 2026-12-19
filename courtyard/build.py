@@ -14,5 +14,10 @@ if (ec/'entercar.js').exists():
     ecjs=(ec/'entercar.js').read_text()
 # the shared sound layer, if it is there (the scene runs silent without it)
 snd=r.parent/'audio'/'sound13.js'
-out=(r/'courtyard.html').read_text().replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*entercar*/',ecjs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',inc((r/'courtyard.js').read_text()))
+# the mission, dialogue and phone layer with Friday's data, and the texts that reach Eli out here
+js1=lambda s:'<script>'+s.replace('</script','<\\/script')+'</script>\n'
+libs=''.join(js1((r.parent/'systems'/f).read_text()) for f in ('sign13.js','friday.js','dialogue-friday.js') if (r.parent/'systems'/f).exists())
+wt=r.parent/'writing'/'texts-friday-night.json'
+if wt.exists():libs+=js1('window.WRITING='+json.dumps([{'id':t['id'],'messages':t['messages']} for t in json.loads(wt.read_text())['threads'] if t['id']=='charlie-which-one']))
+out=(r/'courtyard.html').read_text().replace('/*libs*/',libs).replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*entercar*/',ecjs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',inc((r/'courtyard.js').read_text()))
 (r/'The-13th-Sign-Courtyard.html').write_text(out);print('wrote',len(out)//1024,'kB')

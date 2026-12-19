@@ -10,7 +10,7 @@ The approved Ridge Gate race, generalised. A road supplies `world.js` and `landm
 4. `drawEnvironment(s,x,yaw,b,bx,by,t,brake)`, `at`, `heading`, `height`, `surface`, `track`, `roadStart`, `finish`, `signs()` and `buildRoad()` must exist, as in the base. `b` is -10000 when no original rival bike is on the road. Extend `track` at least 120 m beyond `finish`.
 5. A road in more files lists them in `files.txt`, in loading order, e.g. `route academy tunnels bridge city world pass build`. They take the place of `landmarks world`; `ROUTE` may be in any of them. They load after engine.js and before bike.js and race.js.
 6. Optional functions a road may define: `setupRoute()` runs once when the page opens, before `signs()` and `buildRoad()` (make extra textures here; may be async); `parkedInView()` returns parked cars to draw with the traffic's shader, `[{m:CARMESH[name],k:'car',s,M,d:distance,vis:1,paint,brake:0,steer:0,lean:0}]`; `beaconSeen(p)`.
-7. Do not reuse these top-level names: BIKE CARMESH KD ME PAINTS RIGS RT dirPool fleet fleetDraw fleetList fxBuf fxPr fxVao gridS guidePace holdEnd kitCars meshVao nextRival ordinal paintOf reach rivalView roadFX rollTo sightline standings stay streetMesh thread trafficCars tunnelAt verdict.
+7. Do not reuse these top-level names: RIDER RB riderBones VT BIKE CARMESH KD ME PAINTS RIGS RT dirPool fleet fleetDraw fleetList fxBuf fxPr fxVao gridS guidePace holdEnd kitCars meshVao nextRival ordinal paintOf reach rivalView roadFX rollTo sightline standings stay streetMesh thread trafficCars tunnelAt verdict.
 
 A countdown, guide car, parking bay or destination HUD written for one road should be removed: the kit has them.
 
@@ -40,6 +40,8 @@ Put `const ROUTE={...};` at the top of `world.js`, ending in `};` on the same or
 | `intro` | `true` only for the Academy opening with Vera; needs an uncoloured bike as first opponent |
 | `music` | Level of the race loop (1; cruise .42) |
 | `fog`, `sight` | Distance at which headlamp pools fade (135, or .85 of `air`'s sight); how far from the road lamps may be seen across a bend (22, raise it in open country) |
+| `people` | `true`: real drivers in the cars (Eli, Aria, plain drivers in traffic) in place of the dark figures. Off unless asked for; also shows the model credit on the title screen and result card; see `../cars/README.md` |
+| `rider` | `true`: every motorcycle carries the skinned rider of `rider.js` in place of the jointed one. Vera wears her cream leathers, other opponents the colour of their bike, the player black with a pale helmet. Adds 1.9 MB to the page. Off unless asked for; the page is then drawn exactly as before. `RIDER.player=false` keeps the old rider on the player's own bike |
 | `store` | Key for best time and result (`xiii.<id>`) |
 | `player`, `color` | `'bike'`: the player rides the superbike instead of driving the 911, see below. `color` is then the bike's paint (graphite) |
 
@@ -58,7 +60,9 @@ const ROUTE={id:'to-siberia',title:'ALTAIR TO SIBERIA',place:'Downtown',when:'Sa
 
 **Race.** First over the line ends it; everyone takes the place they hold then. **Time trial.** No opponents; the clock starts on GO. Set `limit` from a clean run. **Cruise.** No countdown, position or clock. The guide keeps about 34 m ahead, slows and waits if you drop back and pulls up past the bay. The run ends when the car stands still in the bay; it brakes itself rather than overshoot.
 
-**Traffic** keeps its lane and its distance and is solid: hitting one square costs most of your speed, a scrape a little. Cars you have passed come round again ahead. Cars more than 800 m ahead wait, so a long road keeps its traffic where `from` and `to` put it; on a narrow stretch they move in from lanes that are wider than `half`. On Ridge Gate's two lanes there is room along the centre line between both directions.
+**Traffic** keeps its lane and its distance and is solid: hitting one square costs most of your speed, a scrape a little. Cars you have passed come round again ahead. Cars more than 800 m ahead wait, so a long road keeps its traffic where `from` and `to` put it; on a narrow stretch they move in from lanes that are wider than `half`. On Ridge Gate's two lanes there is room along the centre line between both directions. `traffic.meet:[[s,lane,way],...]` adds cars met at a chosen place: each waits out of sight and sets off so that it passes the player within a few metres of `s` whatever the player's speed (`way` 1 for a car going the player's way; left out, it comes towards them). Use it where sight is short; `from` and `to` still place the ordinary cars.
+
+**A long duel.** Give a single opponent `duel:{free,pace,mercy,chase,script:[[s,gap],...]}` and they read the player. Up to `free` metres they ride to the script, metres ahead (minus is behind) at each mark, at the player's own recent pace, so the lead changes hands. From `free` they ride at `pace` (a share of a clean line), moved towards a slower player's pace by `mercy` and a faster player's by `chase` (0 to 1), and the better driver wins. They keep to one side while either is passing. For tuning: raise `pace` to make the finish harder, `mercy` to keep slow players in sight. `../routes/keep-up/route.js` is the worked example.
 
 ## New car models
 

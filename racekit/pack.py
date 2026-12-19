@@ -39,7 +39,12 @@ imgs={f.split('.')[0]:pic(find(f)) for f in 'actors.png hero.png hall.png sms.pn
 if here!=kit and own.is_dir():
  for p in sorted(own.glob('*')):
   if p.suffix in('.jpg','.png'):imgs[p.stem]=pic(p)
+# the skinned rider on the motorcycles: only for a road that says rider:true
+rider=(test or {}).get('rider',bool(re.search(r'\brider\s*:\s*(true|1)\b',head)))
+if rider:
+ for n in('vera','verax'):imgs[n]='data:image/webp;base64,'+b64(kit/'media'/(n+'.webp'))
 data={'parts':json.loads(find('parts.json').read_text()),'bin':b64(find('3d.dat')),'images':imgs,'audio':[b64(find('intro.mp3')),b64(find('music.mp3'))]}
+if rider:data['vera']={'info':json.loads((kit/'media'/'vera.json').read_text()),'bin':b64(kit/'media'/'vera.bin')}
 if (here!=kit and (own/'cars.json').exists()) or 'cars' in opt or re.search(r"['\"](sedan|suv|towncar)['\"]",world+said):
  m=own if (own/'cars.json').exists() else kit/'media'
  data['cars']={'index':json.loads((m/'cars.json').read_text()),'bin':b64(m/'cars.bin')}
@@ -51,7 +56,11 @@ for k in re.findall(r"\bkinds\W*\[(.*?)\]",said,re.S):words|=set(re.findall(r"[\
 for w in sorted(words):
  for m in(own,root/'cars'/'media'):
   if (m/(w+'.json')).exists() and (m/(w+'.dat')).exists():data.setdefault('models',{})[w]={**json.loads((m/(w+'.json')).read_text()),'bin':b64(m/(w+'.dat'))};break
-js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['bike','race','sound','ui','main']])
+# people in the cars: only for a road that says people:true. Their picture is hero.png with more faces and hair in its empty corner
+people=(test or {}).get('people',bool(re.search(r'\bpeople\s*:\s*(true|1)\b',head)))
+if people:
+ m=root/'cars'/'media';data['people']={'index':json.loads((m/'people.json').read_text()),'bin':b64(m/'people.dat')};imgs['hero']=pic(m/'people.png')
+js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','race','sound','ui','main']])
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))
@@ -59,4 +68,4 @@ out=opt.get('out') or (('test-'+names[0]+'.html') if names else 'The-13th-Sign-'
 (here/out).write_text(s)
 for f in('engine','race','main','ui','sound'):
  if here!=kit and (here/(f+'.js')).exists() and (here/(f+'.js')).read_bytes()!=(kit/(f+'.js')).read_bytes():print('note:',f+'.js in this folder is not used; the kit version is packed')
-print(out,len(s)//1024,'kB','+ cars' if 'cars' in data else '',*data.get('models',{}))
+print(out,len(s)//1024,'kB','+ cars' if 'cars' in data else '',*data.get('models',{}),*['+ people'] if people else [])

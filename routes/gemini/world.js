@@ -2,10 +2,10 @@
 // world.js: the line of the road, the surface and building shaders, lamps, wet reflections, haze, and the drawing of all of it.
 // landmarks.js: everything that stands beside the road, district by district, and the painted sign sheet.
 const ROUTE={id:'gemini',title:'GEMINI',place:'Foundry Street',when:'Saturday 2:00 AM',length:4032,mode:'race',sky:'night',player:'bike',color:'red',
- opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',pace:1.0,lane:-1.7,amp:.5},{name:'Theo',kind:'car',mesh:'v10',pace:.985,lane:1.3,amp:.4},{name:'Inès',kind:'bike',color:'#e8731c',pace:.97,lane:1.9,amp:.6}],
- half:s=>halfW(s),startX:-1.5,fog:170,sight:17,checkpoints:[532,1264,2268,3216],
+ opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',pace:.90,lane:-1.7,amp:.5},{name:'Theo',kind:'car',mesh:'v10',driver:'theo',pace:.87,lane:1.3,amp:.4},{name:'Inès',kind:'bike',color:'#e8731c',pace:.85,lane:1.9,amp:.6}],
+ corner:800,half:s=>halfW(s),startX:-1.5,fog:170,sight:17,checkpoints:[532,1264,2268,3216],
  sections:[[0,'Foundry Street'],[320,'Slip Road'],[500,'Container Terminal 5'],[1264,'North Yard'],[1800,'Coal Road'],[1968,'The Underpass'],[2268,'Refinery Road'],[2786,'Carrier Way'],[3288,'Canal Street'],[3802,'Foundry Street']],
- tunnels:[[1990,2244],[3444,3484]],parked:['sedan','suv','towncar']};
+ tunnels:[[1990,2244],[3444,3484]],parked:['sedan','suv','towncar'],people:true};
 const finish=ROUTE.length,LOOP=ROUTE.length,roadStart=-100,track=[];
 // [from, to, degrees]: city corners. Everything between is straight. The lap closes on itself to within 15 cm.
 const bends=[[250,320,90],[460,532,-90],[1190,1264,-90],[1334,1372,45],[1380,1456,-90],[1464,1502,45],[1736,1776,-24],[1796,1836,24],[1896,1968,-90],[2268,2338,30],[2526,2656,-60],[2716,2786,30],[3216,3288,-90],[3732,3802,-90]];
@@ -258,7 +258,8 @@ void main(){k=int(m.x+.5);ph=m.y;vec3 p=a;float w=q.z,h=q.w;vec2 s=q.xy;float al
   vec3 f=toE/d,up=normalize(cross(rt,-f));if(k==3)al=step(.45,fract(time*.55+ph));
   if(k==5)al=step(.5,fract(time*.9+ph));
   p+=f*min(w*.7,d*.4)+rt*s.x*w+up*s.y*w;}
- float far=k==3?1500.:k==0||k==5?520.:k==4?3000.:260.;al*=exp(-d/far);
+ float far=k==3?1500.:k==0||k==5?520.:k==4?3000.:260.;al*=exp(-d/far);if(k!=4){float W=min(w,5.);al*=smoothstep(.5*W,1.8*W+3.,d);} // no flare in the face
+
  u=s;co=vec4(c,al);wz=p.z;gl_Position=vp*vec4(p,1.);}`,`
 in vec2 u;in vec4 co;flat in int k;in float ph,wz;uniform sampler2D road;uniform float time,plane;out vec4 frag;
 void main(){
@@ -352,7 +353,7 @@ function clearance(){
  for(const [id,g] of store)for(const B of [g.far,g.near])for(let a=0;a<B.n;a++){const k=B.u[a*112+27];if(k===1||k===2||k===16&&id[0]==='g')continue;const P=[0,1,2,3].map(j=>[0,1,2].map(m=>B.f[a*28+j*7+m]));
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){const p=lerp(lerp(P[0],P[1],i/4),lerp(P[3],P[2],i/4),j/4);let best=1e9,bi=0;const X=floor(p[0]/8),Y=floor(p[1]/8);
    for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const n of G.get((X+u)+','+(Y+v))||[]){const d=hypot(lap[n][0]-p[0],lap[n][1]-p[1]);if(d<best)best=d,bi=n}
-   const z=p[2]-lapZ[bi];if(best<kerbAt(bi)-.12&&z>.25&&z<5.2){const s=id+'@'+round(bi/10)*10+' m'+k;bad[s]=(bad[s]||0)+1}}}
+   const z=p[2]-lapZ[bi];if(best<kerbAt(bi)-.12&&z>.25&&z<5.2){const s=id+'@'+round(bi/10)*10+' m'+k;const o=bad[s]=bad[s]||[0,9,9,0];o[0]++;o[1]=min(o[1],+(best-kerbAt(bi)).toFixed(2));o[2]=min(o[2],+z.toFixed(1));o[3]=max(o[3],+z.toFixed(1))}}}
  return bad}
 const inView=(c,r,m)=>{const v=sub(m===undefined?c:[c[0],c[1],2*m-c[2]],eye),z=dot(v,fwd);if(z<-r)return false;const tx=16/9/focus,ty=1/focus;return abs(dot(v,right))-z*tx<r*sqrt(1+tx*tx)&&abs(dot(v,topV))-z*ty<r*sqrt(1+ty*ty)};
 // how sodium, how cold and how close to the flare the air is, by place

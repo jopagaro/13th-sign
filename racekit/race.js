@@ -15,7 +15,7 @@ const RT=(()=>{
  const defs=R.mode==='race'?R.opponents||[{name:'Rival',kind:'car'}]:R.mode==='cruise'&&(own||test.opponents)?(R.opponents||[]).slice(0,1):[],tints=['silver','navy','yellow','white','teal','black','orange'];
  R.opponents=defs.slice(0,7).map((d,i)=>{
   const car=d.kind==='car';
-  return {name:d.name||'Rival '+(i+1),k:car?'car':'bike',mesh:d.mesh||(car?'e911':'996'),guide:R.mode==='cruise',pace:d.pace||1,lane:d.lane??(R.mode==='cruise'?2:0),amp:d.amp??(R.mode==='cruise'?.15:d.lane===undefined?1:.4),ph:d.ph??i*1.7,
+  return {name:d.name||'Rival '+(i+1),k:car?'car':'bike',mesh:d.mesh||(car?'e911':'996'),driver:d.driver,guide:R.mode==='cruise',pace:d.pace||1,duel:d.duel,lane:d.lane??(R.mode==='cruise'?2:0),amp:d.amp??(R.mode==='cruise'?.15:d.lane===undefined?1:.4),ph:d.ph??i*1.7,
    paint:paintOf(d.color||d.colour||(d.mesh||!i&&!car?0:tints[i%7])),slot:!i&&!car&&!d.mesh&&!d.color&&!d.colour&&R.player!=='bike',g:d.grid||(R.mode==='cruise'?[13,1.9]:i?[7.5*Math.ceil(i/2),i%2?-1.37:1.25]:[-.14,1.25]),
    lim:car?3.72:3.98,near:car?10:8,clear:car?2:1.55,side:car?2.15:1.7}});
  // the Academy opening introduces Vera on her bike; without her it is replaced by the crane shot
@@ -46,6 +46,8 @@ function trafficCars(){
  for(const [x,dir] of T.lanes)for(let s=T.from+rn()*80;s<min(T.to,finish+90);s+=(110+rn()*170)/T.density){
   const u=mix(T.speed[0],T.speed[1],rn());
   out.push({k:'traffic',mesh:T.kinds[floor(rn()*T.kinds.length)],paint:PAINTS[tones[floor(rn()*8)]],lane:x,x,s,dir,u,v:dir*u,y:0,ph:rn()*9,br:0,hit:0})}
+ // cars that are met at a chosen place: they wait out of sight beyond it and set off so as to pass the player there
+ for(const [m,x,way] of T.meet||[])out.push({k:'traffic',mesh:T.kinds[floor(rn()*T.kinds.length)],paint:PAINTS[tones[floor(rn()*8)]],lane:x,x,s:way>0?m-310:m+150,dir:way>0?1:-1,u:17,v:0,y:0,ph:rn()*9,br:0,hit:0,meet:m,wait:1});
  return out}
 function fresh(){
  const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
@@ -60,13 +62,28 @@ function thread(o,aim,r,near,lim){
   const ds=e.s-o.s,w=hw+KD[e.k][1]+.35,len=hl+KD[e.k][0],rv=o.v-e.v;
   if(ds<-len||ds>len+2+max(0,rv)*1.9||abs(aim-e.x)>=w&&abs(o.x-e.x)>=w&&(aim-e.x)*(o.x-e.x)>0)continue;
   let side=o.x<e.x?-1:1,t=e.x+side*w;
-  if(taken(t,e)){t=e.x-side*w;if(taken(t,e)||abs(ds)<len){t=abs(o.x-e.x)<w?o.x+side*.4:o.x;if(ds>0&&rv>-1)cap=min(cap,max(0,e.v)-1)}}
+  if(taken(t,e)){t=e.x-side*w;if(taken(t,e)||abs(ds)<len){t=abs(o.x-e.x)<w?o.x+side*.4:o.x;if(ds>0&&rv>-1){if(e.v<0){t=e.x+(e.x<0?1.6:-1.6);cap=min(cap,max(22,o.v*.94))}   // boxed in with a car coming: squeeze past it, do not stop in its way
+   else cap=min(cap,max(0,e.v)-1)}}}
   aim=t}
  return [aim,cap]}
 // cruise: the car ahead keeps about 34 m in front, slows when the player drops back, waits when they are far behind and pulls up beyond the bay
 function guidePace(o,r,d){
  const gap=o.s-r.s,stop=RT.park.to+(d.stop??9)-o.s;
  return min(51*d.pace,gap>150?0:max(gap>95?5:3.5,r.v*1.02+(34-gap)*.5),stop<=.3?0:sqrt(2*4.2*stop))*(r.s<1&&r.v<.3&&gap>12?.0:1)
+}
+// ROUTE opponent `duel`: a long race against one rival who reads the player. Up to `free` they keep to a script of gaps (metres ahead of the
+// player, linear between marks) at the player's own recent pace; after it they ride at `pace`, part of the way towards the player's, and the better driver wins.
+// They may ease off a little in view, never crawl, and only make up big distances where nobody can see it.
+const roadPace=s=>51-min(26,abs(heading(s+16)-heading(s-2))/18*(RT.corner||404));
+function duelPace(o,r,D,h){
+ const ref=roadPace(o.s),gap=o.s-r.s,T=D.script;
+ if(r.time>3)r.form=ease(r.form||.95,clamp(r.v/roadPace(r.s),.6,1.15),1/(D.memory||12),h);
+ const form=clamp(r.form||.95,.78,1.12);let i=0;while(i<T.length-2&&r.s>T[i+1][0])i++;
+ const a=T[i],b=T[i+1],want=mix(a[1],b[1],clamp((r.s-a[0])/(b[0]-a[0]))),f=sm(D.free-250,D.free+150,r.s);
+ // somebody on her tail does not slow her down
+ const led=ref*max(form,gap>0?mix(.95,form,sm(12,40,gap)):0)+clamp((want-gap)*.24,-8,8),P=D.pace||.95,own=ref*mix(P,form,form<P?D.mercy??.9:D.chase??.4)+clamp(-gap*.035,-4,2.5)+3*sm(35,90,-gap);
+ // behind the player or far ahead there is nobody to see how fast they really go
+ return clamp(mix(led,own,f),ref*mix(.7,.5,sm(130,260,gap)),ref*1.1+7*sm(25,110,-gap)+4*(1-f))
 }
 function raceStep(r,h,a){
  let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
@@ -110,20 +127,31 @@ function raceStep(r,h,a){
  const lim=half?max(.9,RT.halfAt(b)-(o.k==='car'?.89:.63)):d.lim;
  let aim=d.lane+d.amp*(1.1*sin(.017*b+1+d.ph)+.7*cos(.029*b+d.ph))+clamp(bc*116,-1.55,1.55)*(d.guide?.25:1),cap=99;if(ended&&RT.stop)aim=lim-.1;
  if(abs(b-s)<d.near&&abs(aim-x)<d.clear)aim=x+(bx<x?-d.side:d.side);
+ if(d.duel&&!ended){
+  // give the player room: one of the two is going by, so keep to the other side of the road and stay there until it is done
+  const gap=b-s;if(gap>-32&&gap<46){if(!o.side||abs(x-o.side*3)<1.3&&abs(gap)>9)o.side=x>0||x===0&&bx<x?-1:1;aim=mix(aim,o.side*min(3.5,lim),(1-sm(26,46,gap))*sm(-32,-18,gap))}else o.side=0
+ }
  if(near.length>1)[aim,cap]=thread(o,aim,r,near,lim);
  o.x=ease(bx,clamp(aim,-lim,lim),2.63,h);
  o.y=ease(o.y,atan2((o.x-bx)/h,max(5,bv)),7,h);
  o.lean=ease(o.lean,clamp(bc*bv*bv*.036+o.y*.46,-.71,.71),6,h);
  let pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
  if(d.guide)pace=min(cap,guidePace(o,r,d));
- if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,56*max(1,d.pace));
+ if(d.duel)pace=min(cap,duelPace(o,r,d.duel,h));
+ if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,d.duel?62:56*max(1,d.pace));
  o.br=ease(o.br,+(pace<bv-1.5),9,h);
  o.s+=o.v*h;
  }
  // ambient traffic keeps its lane and its distance from whatever is ahead of it
  const me={s:r.s,x:r.x,v:r.v,k:ME};
  for(const e of T){
- if(e.s>s+800)continue; // far ahead it waits, so a long road keeps its traffic where it was laid out
+ if(e.meet){
+  const left=(e.meet-r.s)/max(18,r.v);
+  const to=(e.meet-e.s)*e.dir,home=e.dir>0?310:150;
+  if(e.wait){if(left>home/17)continue;e.wait=0;e.v=e.dir*e.u}
+  else if(to>0)e.u=clamp(to/max(.5,left),e.dir>0?13:9,e.dir>0?20:22);
+  else{e.u=17;if(e.s<s-330)continue;if(to<-40&&e.s-s>max(320,(RT.airAt(s)||[0])[0])){e.s=e.meet-e.dir*home;e.wait=1;continue}}   // the player never came: back round the bend, unseen
+ }else if(e.s>s+800)continue; // far ahead it waits, so a long road keeps its traffic where it was laid out
  let tv=e.u,dir=e.dir,gap=1e9;
  {
   for(const f of near)if(f!==e){const ds=(f.s-e.s)*dir;if(ds>0&&ds<gap&&ds<9+abs(e.v)*1.3&&abs(f.x-e.x)<1.75){gap=ds;tv=min(tv,max(0,f.v*dir-(ds<11?3:0)))}}
@@ -131,7 +159,7 @@ function raceStep(r,h,a){
  }
  if(e.hit>0){tv=0;if(abs(e.s-r.s)>28)e.hit=max(0,e.hit-h)}
  // a car left well behind comes round again ahead, out of sight; on a slow drive one that has run away drops back behind
- if(e.s<s-330&&(e.dir<0||RT.mode!=='race')||e.s>s+780&&e.dir>0&&RT.mode==='cruise'){
+ if(!e.meet&&e.s<s-330&&(e.dir<0||RT.mode!=='race')||e.s>s+780&&e.dir>0&&RT.mode==='cruise'){
   const z=e.s<s?s+560+(e.ph*97)%260:s-200-(e.ph*53)%90;
   if(z>RT.traffic.from-400&&z<RT.traffic.to&&!T.some(f=>f!==e&&abs(f.lane-e.lane)<1&&abs(f.s-z)<32)){e.s=z;e.x=e.lane;e.v=dir*e.u;e.y=0;e.hit=0}
  }

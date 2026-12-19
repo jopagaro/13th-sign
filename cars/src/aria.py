@@ -160,7 +160,7 @@ done('Berlinetta • roof, glass and buttresses',body)
 box((0,-.05,.25),(1.50,1.72,.14),blk);box((0,.66,.60),(1.44,.34,.36),blk);box((0,-.80,.60),(1.44,.10,.56),blk)
 box((0,.50,.70),(1.40,.20,.10),leather)
 for s in (-1,1):
- seat(s*.37,-.17,.34,tan,12,8,.95)
+ seat(s*.37,-.17,.34,tan,12,8,.85)
  box((s*.73,-.05,.52),(.07,1.60,.42),blk);box((s*.70,-.02,.70),(.05,1.0,.06),tan)
 box((0,-.02,.42),(.20,.95,.16),leather)
 tube((0,.20,.48),(0,.19,.62),.012,polish,6);ball((0,.19,.63),(.026,.026,.026),polish,8,5)
@@ -185,4 +185,4 @@ for s in (-1,1):path3([(dx+s*.19,dy,.74),(dx+s*.225,dy+.16,.60),(dx+s*.15,dy+.46
 done('Berlinetta • driver',body)
 META=dict(title="Aria's berlinetta",wheelR=WR,wheelbase=FA-RA,frontAxle=FA,rearAxle=RA,track=[TF,TR],size=[1.90,4.25,1.17],
  lamps=dict(tail=[[s*x,Y0,.68] for s in (-1,1) for x in (.385,.59)],head=[[s*.58,1.86,.60] for s in (-1,1)]),
- exhaust=[[s*x,Y0-.03,.262] for s in (-1,1) for x in (.40,.50)],optional=dict(pods='Berlinetta • raised lamp pods',driver='Berlinetta • driver'))
+ exhaust=[[s*x,Y0-.03,.262] for s in (-1,1) for x in (.40,.50)],optional=dict(pods='Berlinetta • raised lamp pods',driver='Berlinetta • driver'),seat=[-.033,.029,-.097],who='aria')

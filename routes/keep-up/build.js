@@ -2,15 +2,29 @@
 function buildRoad(){
  const {q,put,group}=K;
  // the carriageway, cut across into strips so lamp pools fall on it; co.g marks a crosswalk, co.b an open junction
- for(let s=-48;s<roadEnd-8;s+=2){
+ // the pass winds back on itself, so its pieces are dropped once the car is well inside the mountain
+ const strip=(from,to)=>{for(let s=from;s<to;s+=2){
   if(s%64===0)put();
   const b=s+2,w0=paved(s),w1=paved(b),N=s<A.t2b+20?6:8,flag=[1,s>6600&&walkAt(s+1)?1:0,s>6600&&crossAt(s+1)?1:0];
   for(let i=0;i<N;i++){const f=-1+2*i/N,g=-1+2*(i+1)/N;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],flag,1)}
- }
- put();
- buildPass();
+ }put()};
+ group({to:4300},()=>{strip(-48,2640);group({from:2360},()=>strip(2640,3480));buildPass()});strip(3480,roadEnd-8);
  if(typeof buildTunnels==='function')buildTunnels();
  if(typeof buildBridge==='function')buildBridge();
  if(typeof buildCity==='function')buildCity();
- sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows)
+ sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);warmUp()
+}
+function setupRoute(){const lay=fresh;fresh=()=>thinTraffic(lay());if(typeof r==='object')r=fresh();const th=thread;thread=(...a)=>giveWay(th(...a),...a);if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}}
+// Draws hidden frames along the whole road while the page loads, so no shader is compiled and no mesh uploaded during the race
+function warmUp(){
+ const px=new Uint8Array(4);
+ for(let s=0;s<A.end-60;s+=s<720?90:170){const S=fresh();S.s=s;S.b=s+12;S.bx=1.3;S.v=40;S.time=s/40;S.boost=.5;S.fire=1;S.damage=s%340?0:1;S.skid=s%510?0:1;S.brake=1;
+  // one car of each kind near by, each with another driver
+  [...new Map(S.tr.map(e=>[e.mesh,e])).values()].forEach((e,i)=>{e.s=s+16+i*12;e.ph=i*.15});
+  take(40+s/40,S,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}
+ // and every piece of scenery once, wherever it stands, into the small mirror picture
+ gl.bindFramebuffer(gl.FRAMEBUFFER,mRoad.fb);gl.viewport(0,0,mRoad.w,mRoad.h);const u=use(envPr,['road','forest','bark','academy','signs','hall','city','refl','wref']);
+ for(const i of [7,8]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures.road)}
+ gl.blendFunc(gl.ONE,gl.ONE);for(const c of chunks){(c.blend?gl.enable:gl.disable).call(gl,gl.BLEND);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
+ gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height)
 }

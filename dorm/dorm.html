@@ -8,16 +8,25 @@ html,body{margin:0;height:100%;background:#050507;color:#eadfc4;font-family:Geor
 #place b{display:block;font-size:1.7em;letter-spacing:.12em;color:#c9a24a;margin-bottom:.25em}
 #goal{right:3%;top:4.5%;letter-spacing:.18em;font-size:clamp(10px,1.1vw,15px);text-transform:uppercase}
 #keys{left:0;right:0;bottom:3.5%;text-align:center;font-size:clamp(9px,.95vw,13px);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
-#toast{right:3%;bottom:11%;width:min(30%,340px);background:rgba(12,18,34,.88);border:1px solid #c9a24a;border-radius:10px;padding:12px 16px;font:14px/1.4 Helvetica,Arial,sans-serif;opacity:0;transition:opacity .8s}
-#toast small{display:block;color:#c9a24a;letter-spacing:.2em;font-size:10px;margin-bottom:4px}
+#mark{display:none;opacity:0;transform:translate(-50%,-100%);text-align:center;color:#f0d48a;letter-spacing:.14em;font-weight:700;font-size:clamp(14px,1.5vw,22px)}
+#mark i{display:block;width:.8em;height:.8em;margin:0 auto .35em;background:#f0c24e;transform:rotate(45deg);box-shadow:0 0 14px 2px #f0c24e,0 0 3px #000}
+#tip{left:0;right:0;bottom:15%;text-align:center;font-size:clamp(11px,1.2vw,17px);letter-spacing:.18em;text-transform:uppercase;opacity:0;transition:opacity .15s}
+#tip b{display:inline-block;min-width:1.5em;margin-right:.7em;padding:.15em .35em;border:1px solid #c9a24a;border-radius:.3em;color:#c9a24a;letter-spacing:0}
+#say{left:50%;bottom:21%;transform:translateX(-50%);max-width:62%;padding:.65em 1.3em .75em;background:rgba(8,12,26,.82);border:1px solid rgba(201,162,74,.6);border-radius:.4em;text-align:center;opacity:0;transition:opacity .2s;font-size:clamp(12px,1.35vw,20px);line-height:1.35}
+#say b{display:block;font-size:.66em;letter-spacing:.2em;color:#c9a24a;font-weight:normal;margin-bottom:.2em}
+#eye{left:50%;top:3.2%;width:7.4%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .25s;color:#eadfc4;font-size:clamp(9px,.95vw,13px);letter-spacing:.2em;text-transform:uppercase}
+#eye svg{display:block;width:100%;overflow:visible}#eye.suspicious,#eye.searching{color:#f0b63f}#eye.hunted{color:#ff5a3c}#eye.hidden{color:#8fb6e8}
+#eyeword{margin-top:-1.1em;min-height:1.2em}
 #title,#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(5,5,8,.55),rgba(5,5,8,.94));text-align:center}
 #end{opacity:0;transition:opacity 1.6s;pointer-events:none;background:rgba(3,3,5,.96)}
 h1{font-size:clamp(28px,5.5vw,76px);letter-spacing:.2em;margin:0;color:#c9a24a;font-weight:normal}h2{font-weight:normal;letter-spacing:.4em;font-size:clamp(11px,1.5vw,20px);text-transform:uppercase;margin:.9em 0 2.2em}
 button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;background:#c9a24a;border:0;padding:.9em 2.4em;cursor:pointer;font-size:clamp(11px,1.2vw,16px)}
 </style></head><body><div id="stage"><canvas id="scene"></canvas>
-<div class="hud" id="place"><b>North Hall</b>Boys' dormitory · second floor · 23:41</div><div class="hud" id="goal"></div>
-<div class="hud" id="keys">W A S D move · Shift run · click to look with the mouse · Esc frees it</div>
-<div class="hud" id="toast"><small>VERA · NEW MESSAGE</small>Still think you can beat me?<br><b>Ridge gate. Midnight.</b></div>
-<div id="title"><h1>THE 13TH SIGN</h1><h2>North Hall · walking demo</h2><button id="start">Leave your room</button></div>
-<div id="end"><h1>RIDGE GATE</h1><h2>Midnight · press R to walk it again</h2></div></div>
+<div class="hud" id="place"><b>North Hall</b>Boys' dormitory · second floor</div><div class="hud" id="goal"></div>
+<div class="hud" id="keys">W A S D move · Shift run · C crouch · E use · click to look with the mouse</div>
+<div class="hud" id="mark"><i></i>207</div><div class="hud" id="tip"></div><div class="hud" id="say"></div>
+<div class="hud" id="eye"><svg viewBox="0 0 80 80"><g id="eyedir"><path d="M40 3 l6 9 h-12z" fill="currentColor"/></g><path d="M18 40 Q40 22 62 40 Q40 58 18 40z" fill="rgba(5,7,14,.6)" stroke="currentColor" stroke-width="2.4"/><circle cx="40" cy="40" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle id="iris" cx="40" cy="40" r="2" fill="currentColor"/></svg><div id="eyeword"></div></div>
+<div id="title"><h1>THE 13TH SIGN</h1><h2>North Hall · Friday night</h2><button id="start">Leave your room</button></div>
+<div id="end"><h1>OUT</h1><h2>The quad is dark · press R to do it again</h2></div></div>
+<script>if(/[#&](m|next)=/.test(location.hash))document.getElementById("title").style.display="none"</script>
 <script>window.DATA=/*data*/;</script><script>/*code*/</script></body></html>

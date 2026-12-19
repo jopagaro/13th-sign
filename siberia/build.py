@@ -5,6 +5,8 @@ r=Path(__file__).parent;b=lambda f:base64.b64encode((r/'media'/f).read_bytes()).
 # /*#name*/ in siberia.js (or in a file it pulls in) is replaced by that file
 inc=lambda s:re.sub(r'/\*#([\w.]+)\*/',lambda m:inc((r/m.group(1)).read_text()),s)
 data={'info':json.loads((r/'media'/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png'),'bike':{'index':json.loads((r/'media'/'bike.json').read_text()),'bin':b('bike.bin')}}
+# the women (media/f.*: see women.js); without them the scene builds with men only
+if (r/'media'/'f.bin').exists():data['women']={'info':json.loads((r/'media'/'f.json').read_text()),'bin':b('f.bin'),'anim':b('f.anim'),'atlas':'data:image/png;base64,'+b('f.png')}
 # the shared sound layer, if it is there (the scene runs silent without it)
 snd=r.parent/'audio'/'sound13.js'
 out=(r/'siberia.html').read_text().replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',inc((r/'siberia.js').read_text()))

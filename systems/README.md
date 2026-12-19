@@ -56,7 +56,7 @@ A mission is an array of steps in `Sign13Data.missions`. Each step names the pag
 
 ```js
 { id: 'room', scene: '../room/The-13th-Sign-Room-207.html', mode: 'onfoot',   // 'onfoot' | 'drive' | 'race' | 'cine'
-  title: 'Front Gates', time: '22:47', loc: 'academy',
+  title: 'Front Gates', time: '22:38', loc: 'academy',
   objective: 'Sneak out of North Hall',       // string, or S => string
   tasks: [{ id: 'aria', text: 'Meet Aria' }], // optional checklist
   onEnter(S, { first }) { ... },              // when the step begins on its page
@@ -85,9 +85,8 @@ Friday's steps (`friday.js`): `classroom`, `hall`, `room`, `sneak`, `courtyard`,
 `altair-street`, `altair`, `aries` (todo), `siberia`, `gemini` (todo), `going-home`, `race-home`
 (todo), `service-entrance` (todo), `bed`.
 
-`courtyard` and `altair-street` name their scene pages, but those pages were not on disk when
-`friday.js` was written, so both are in its `NOT_BUILT_YET` list and are skipped too. **Delete a name
-from that list when its page exists.** To try them before that, set `Sign13.config.skipTodo = false`:
+A page that is named before it exists goes in `NOT_BUILT_YET` (now empty) and is skipped until its
+name is taken out. To try such a step, set `Sign13.config.skipTodo = false`:
 todo steps that name a scene are then played, and only the ones with no scene are skipped.
 
 ## API
@@ -170,7 +169,7 @@ The phone's clock is the in-game time.
 
 ### Clock and world
 
-`Sign13.time.label()` gives `'10:47 PM'`; `.dayLabel()` `'FRI 13 OCT'`; `.advanceTo('23:00')` moves
+`Sign13.time.label()` gives `'10:38 PM'`; `.dayLabel()` `'FRI 13 OCT'`; `.advanceTo('23:00')` moves
 forward (over midnight if needed); `.set()`, `.add(minutes)`, `.get()` (minutes since Friday 00:00),
 `.isNight()`. A step's `time` is applied when the step first begins. `Sign13.config.timeRate` makes
 the clock run by itself (in-game minutes per real minute; default 0).
@@ -214,12 +213,10 @@ Sign13.dialogue.play('dorm-friday').then(() => Sign13.phone.receiveScript('vera-
 
 ## Known gaps
 
-- Vera's 10:47 PM text (`vera-gates` in `dialogue-friday.js`) is placeholder copy: the plan says
-  only "Vera texts".
+- The race step uses the Ridge Gate demo. One line in `friday.js` (`KEEP_UP`) switches it to `../routes/keep-up/`.
 - Steps `aries`, `gemini`, `race-home` and `service-entrance` have no scene and are skipped.
-- `courtyard` and `altair-street` are skipped until their names are removed from `NOT_BUILT_YET` in
-  `friday.js` (see above). Sign13 cannot test from `file://` whether a page exists, so a step that
-  names a missing page would open the browser's error page.
+- `NOT_BUILT_YET` in `friday.js` is empty: every Friday page it names exists. Sign13 cannot test from
+  `file://` whether a page exists, so a step that names a missing page would open the browser's error page.
 - When the save has to ride in the hash, only the 24 most recent texts travel with it.
 - Not here yet from CAMPAIGN.md Phase 4: race triggers and checkpoints, music, outfit and vehicle
   pickers (only the saved fields exist), NPC behaviour, faculty detection.

@@ -1,4 +1,4 @@
-"""(copy of courtyard/src/make_cars.py, used by traffic.py; only the paint material id became a setting)
+"""(copy of courtyard/src/make_cars.py, used by traffic.py; the paint material id became a setting, and window openings can be cut)
 Procedural parked-car props for the courtyard car park: a mid-2000s executive saloon and an upright luxury 4x4.
 
 Generic designs (no badges). Each car is built from two lofted shells (lower body "tub" + greenhouse), wheel arches cut
@@ -475,7 +475,7 @@ def wheels(car, S):
 def build(S):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     MATS['paint'] = (S.get('paintkind', 4), S['paint'])
-    car = Car()
+    car = Car(); car.blinds = Car(); car.holes = []
     tV, tF, tM = build_tub(S); tub = Surf(tV, tF); tub.fine = Surf(*build_tub(S, 2)[:2])
     gV, gF, gM = build_gh(S); gh = Surf(gV, gF); gh.fine = Surf(*build_gh(S, 2)[:2])
     # wheel arches, then drop tub faces hidden under the greenhouse and greenhouse faces sunk in the tub
@@ -492,10 +492,11 @@ def build(S):
     car.add(cV, [cF[i] for i in lin], 'liner', angle=30)
     sunk = np.array([tub.bvh.ray_cast(Vector(v) + up * 1e-4, up)[0] is not None for v in gV])
     gk = [i for i, f in enumerate(gF) if not all(sunk[j] for j in f)]
+    car.gh_chunk = len(car.chunks)
     car.add(gV, [gF[i] for i in gk], [gM[i] for i in gk], N=np.array([gh.nrm(v) for v in gV]))
     arch_lip(car, S, tub)
     wheels(car, S)
-    S['details'](car, S, tub, gh)
+    S['details'](car, S, tub, gh); cut_holes(car, gh); car.gh = gh
     return car
 
 
@@ -533,14 +534,47 @@ def export(car, base):
 # ================================================================ shared details
 def glazing(car, gh, fr, base, cuts, panes, trim, trim_off=0.0025, ins=0.016, facing=0.3, mirror=False, under='black', subdiv=False):
     """trim ring (full outline) -> dark underlay (inset) -> glass panes (inset, optionally clipped)"""
+    n0 = len(car.chunks)
     if trim: car.decal(gh, fr, outline(base, cuts), trim_off, trim, facing=facing, mirror=mirror)
     else: trim_off = 0.0
     inner = outline(base, cuts, ins if trim else 0.0)
     if under: car.decal(gh, fr, inner, trim_off + 0.0025, under, facing=facing, mirror=mirror)
+    solid = list(range(n0, len(car.chunks)))
     for p in panes:
         o = inner
         for ax, val, gt in p: o = clip(o, ax, val, gt)
         car.decal(gh, fr, o, trim_off + 0.005, 'glass', facing=facing, mirror=mirror, subdiv=subdiv)
+        if under and hasattr(car, 'blinds'):      # the black behind this pane becomes a part of its own, and the body gets an opening there
+            car.blinds.decal(gh, fr, o, trim_off + 0.0025, under, facing=facing, mirror=mirror); car.holes.append((solid, fr, o + (o.mean(0) - o) * .012, facing, mirror))     # a little smaller than the black pane, so no crack shows when it is there
+
+
+def cut_holes(car, gh):
+    """opens the body, the frame and the underlay wherever a pane was recorded by glazing()"""
+    for solid, fr, poly, facing, mirror in car.holes:
+        for m in ((1, -1) if mirror else (1,)):
+            O, U, V, N = (np.array(q, float) * [m, 1, 1] for q in fr); C = O + poly[:, 0].mean() * U + poly[:, 1].mean() * V
+            for ci in [car.gh_chunk] + solid:
+                Vv, F, mats, NN, ang = car.chunks[ci]; bm = bmesh.new(); bm.faces.layers.int.new('mm'); bm.faces.layers.int.new('sel'); lay = bm.faces.layers.int['mm']; mark = bm.faces.layers.int['sel']; vs = [bm.verts.new(v) for v in Vv]; names = sorted(set(mats))
+                for f, mt in zip(F, mats):
+                    try: bm.faces.new([vs[i] for i in f])[lay] = names.index(mt)
+                    except ValueError: pass
+                bm.normal_update(); sel = [f for f in bm.faces if np.array(f.normal) @ N > facing]; sides = []
+                if not sel: bm.free(); continue
+                for f in sel: f[mark] = 1
+                for k in range(len(poly)):
+                    a = poly[k]; b = poly[(k + 1) % len(poly)]; A = O + a[0] * U + a[1] * V; e = (b[0] - a[0]) * U + (b[1] - a[1]) * V
+                    if norm(e) < 1e-7: continue
+                    pn = unit(np.cross(e, N)); pn = -pn if pn @ (C - A) > 0 else pn; sides.append((A, pn)); fs = []
+                    for f in bm.faces:
+                        if not f[mark]: continue
+                        d = [(np.array(v.co) - O) for v in f.verts]; pu = [q @ U for q in d]; pv = [q @ V for q in d]
+                        if max(pu) > poly[:, 0].min() and min(pu) < poly[:, 0].max() and max(pv) > poly[:, 1].min() and min(pv) < poly[:, 1].max(): fs.append(f)
+                    g = set(fs)
+                    for f in fs: g.update(f.verts); g.update(f.edges)
+                    bmesh.ops.bisect_plane(bm, geom=list(g), dist=1e-6, plane_co=Vector(A), plane_no=Vector(pn))
+                dead = [f for f in bm.faces if f[mark] and all((np.array(f.calc_center_median()) - A) @ pn < 1e-6 for A, pn in sides)]
+                bmesh.ops.delete(bm, geom=dead, context='FACES'); bm.verts.index_update()
+                car.chunks[ci] = ([np.array(v.co) for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], [names[f[lay]] for f in bm.faces], np.array([gh.nrm(v.co) for v in bm.verts]), ang); bm.free()
 
 
 def mirror_unit(car, c, r, foot, mat='paint'):

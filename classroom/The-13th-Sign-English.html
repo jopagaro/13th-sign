@@ -41,11 +41,13 @@ function program(v,f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_
 // y runs from the back wall and the door (y=0) to the blackboard (y=RY). Friday 13 October 2006, 3:15 in the afternoon.
 const RX=4,RY=10,XG=-RX-.26,WINS=[1.55,3.85,6.15,8.45],PITCH=2.3,WH=.7,WZ0=1.05,WZ1=3.3,BLIND=[3.3,2.72,3.3,3.02],COLS=3,ROWS=5,BAR=.02;
 const DOORX=2.8,DOORW=.46,DOORH=2.15,PH=1.5;
-const COLX=[-2.55,-.85,.85,2.55],ROWY=[2.75,4.2,5.65,7.1],ELI=[2,1],VERA=[0,2],SEATY=-.47,SEATZ=0;
+const COLX=[-2.55,-.85,.85,2.55],ROWY=[2.75,4.2,5.65,7.1],ELI=[0,1],VERA=[2,1],SEATY=-.47,SEATZ=0;
+// the view the scene opens on: from over his right shoulder, past Charlie in the seat behind him
+const YAW0=-.42;
 const SEAT=[COLX[ELI[0]],ROWY[ELI[1]]+SEATY],AISLE=[SEAT[0]+.64,SEAT[1]+.05];
 // who is where: column, row, look, turn of the body, lean forward and lean aside for those at desks; x, y, heading, look and clip for those on their feet
-const SEATED=[[0,0,1,.1,.02,.03],[1,0,2,-.15,.1,-.02],[0,1,3,0,-.03,.04],[1,1,4,.5,.12,.03],[3,1,5,-.45,.05,-.04],[1,2,6,.2,.09,0],[3,2,7,-.1,-.02,-.03],[0,3,8,.3,.07,.02],[2,3,9,0,.11,.01]];
-const STANDING=[[3.42,1.45,-.36,10,'talk'],[3.12,2.3,2.8,11,'idle']],NCH=SEATED.length+STANDING.length+1;
+const SEATED=[[0,0,3,.14,.12,.03],[1,1,4,-.45,.05,-.04],[0,2,9,.08,.06,-.02],[2,0,5,0,-.03,.04],[3,1,1,-.12,.1,-.02],[1,2,6,.2,.09,0],[3,2,7,-.1,-.02,-.03],[0,3,8,.3,.07,.02],[2,3,2,0,.11,.01]];
+const STANDING=[[-3,.97,1.6,10,'talk'],[-2.16,.95,-1.5,11,'idle']],NCH=SEATED.length+STANDING.length+1;
 const lamps=[],glows=[],occ=[];
 const WARM=[1,.72,.42];
 const lamp=(p,i,c,g,fl=.03)=>{lamps.push({p,i,c,fl});if(g)glows.push({p:g.p,r:g.r,c:g.c||c})};
@@ -211,7 +213,8 @@ COLX.forEach((cx,i)=>ROWY.forEach((cy,j)=>{const eli=i===ELI[0]&&j===ELI[1],vera
   else if(eli||sat){sheet(-.1,-.04,DT,.04,A.note,.19,.26);sheet(.095,-.04,DT,.04,A.note,.19,.26);pen(.02,-.06+.1*rnd(),DT+.004,rnd()*3);at(.2,.17,(rnd()-.5)*1.2,()=>book(.12,.18,.014,5,A.cover),DT)}
   else{at((rnd()-.5)*.2,.03,(rnd()-.5)*.6,()=>{book(.19,.25,.03,floor(rnd()*3));if(rnd()>.5)at(.01,0,rnd()-.5,()=>book(.12,.18,.014,5,A.cover),.03)},DT)}
   for(let k=0;k<2;k++)if(rnd()>.3)box(-.27+k*.28,-.12,.66,-.27+k*.28+.19+.05*rnd(),.16,.69+.05*rnd(),34,C(floor(rnd()*5)))});
- if(vera)pack(x-.44,y-.5,.2,3);else if(eli)pack(x-.43,y-.45,-.15,0);else if(rnd()>.4)pack(x+(rnd()>.5?.44:-.44),y-.35-.2*rnd(),(rnd()-.5)*.8,[0,1,2,3,12,13,4][floor(rnd()*7)])}));
+ // bags are stowed under the seats, between the iron runners, so nobody walks into one
+ if(vera)pack(x+.02,y-.44,.05,3);else if(eli)pack(x,y-.44,-.04,0);else if(rnd()>.4)pack(x+(rnd()>.5?.03:-.03),y-.44+.01*rnd(),(rnd()-.5)*.14,[0,1,2,3,12,13,4][floor(rnd()*7)])}));
 
 // ---------- the right-hand wall: bookcases over cupboards, portraits, the noticeboard, a map and the globe ----------
 {const x=RX,y0=3.0,y1=8.4,D=.36;
@@ -268,7 +271,7 @@ const motes=[];while(motes.length<170){const p=[-3.7+6.6*rnd(),.6+9.2*rnd(),.25+
 const LIGHT={sunD:SUN,sunC:[3.6,2.75,1.65],ambC:[.2,.185,.17],skyC:[.36,.39,.44],SW:[XG,WINS[0],PITCH,WH],SZ:[WZ0,WZ1,WINS.length,.022],WB:[COLS,ROWS,BAR,.04],fogC:[.62,.56,.45,.009],RM:[-RX,0,RX,RY]},EXPO=1.5;
 const BLv=new Float32Array(8);BLv.set(BLIND);const OB0v=new Float32Array(occ.flatMap(o=>o.slice(0,4))),OB1v=new Float32Array(occ.flatMap(o=>o.slice(4,8)));
 // hooks for whoever stages the dialogue: where the speakers sit and stand
-window.SCENE={name:'classroom',spots:{eliDesk:[COLX[ELI[0]],ROWY[ELI[1]]],eliSeat:[...SEAT],veraDesk:[COLX[VERA[0]],ROWY[VERA[1]]],veraSeat:[COLX[VERA[0]],ROWY[VERA[1]]+SEATY],charlieDesk:[COLX[1],ROWY[1]],julianDesk:[COLX[3],ROWY[1]],
+window.SCENE={name:'classroom',spots:{eliDesk:[COLX[ELI[0]],ROWY[ELI[1]]],eliSeat:[...SEAT],veraDesk:[COLX[VERA[0]],ROWY[VERA[1]]],veraSeat:[COLX[VERA[0]],ROWY[VERA[1]]+SEATY],charlieDesk:[COLX[0],ROWY[0]],julianDesk:[COLX[1],ROWY[1]],dariusDesk:[COLX[0],ROWY[2]],
  door:[DOORX,.3],board:[.9,9.25],teacherDesk:[...TD],sinclair:[.9,9.25]}};
 const hallCount=G.length/9,hallVao=gl.createVertexArray();gl.bindVertexArray(hallVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(G),gl.STATIC_DRAW);
 [[0,3,0],[1,3,12],[2,2,24],[3,1,32]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});
@@ -531,18 +534,18 @@ const tex=(im,rep)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
 let atlasTex,decorTex;
 
 // ---------- camera, input, game ----------
-const keys={};let camYaw=-.22,camPitch=.12,dragging=false,state='intro',clock=0,free=null,sim=null,lastLook=-9,camD=2.9,camX=SEAT[0],camY=SEAT[1],camZ=0,fovK=0;
+const keys={};let camYaw=YAW0,camPitch=.12,dragging=false,state='intro',clock=0,free=null,sim=null,lastLook=-9,camD=2.9,camX=SEAT[0],camY=SEAT[1],camZ=0,fovK=0;
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR'&&state==='done')reset();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const lookBy=(dx,dy,s)=>{camYaw+=dx*s;camPitch=clamp(camPitch+dy*s*.8,-.3,.65);lastLook=clock};
 cv.addEventListener('pointerdown',e=>{dragging=true;if(state==='play'&&e.pointerType==='mouse'&&cv.requestPointerLock){const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}});addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{const lock=document.pointerLockElement===cv;if(lock||dragging)lookBy(e.movementX,e.movementY,lock?.0026:.005)});
 const $=id=>document.getElementById(id);
-function reset(){Object.assign(player,{x:SEAT[0],y:SEAT[1],z:SEATZ,h:0,v:0,vx:0,vy:0,seat:1,rise:0});camZ=0;camYaw=-.22;camPitch=.12;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
+function reset(){Object.assign(player,{x:SEAT[0],y:SEAT[1],z:SEATZ,h:0,v:0,vx:0,vy:0,seat:1,rise:0});camZ=0;camYaw=YAW0;camPitch=.12;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 // where the player's centre may be: the room, and the doorway out to the corridor
 const AREAS=[[-3.55,.32,3.52,9.55],[DOORX-.3,-1.5,DOORX+.3,.5]],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
-// furniture: every desk with its seat, the teacher's desk and chair, the basket, the bookcases, the globe, the open door
-const BOXES=[...COLX.flatMap(x=>ROWY.map(y=>[x-.5,y-.95,x+.5,y+.42])),[TD[0]-1.08,TD[1]-.56,TD[0]+1.08,TD[1]+.56],[-1.45,9.15,-.1,9.8],[-.2,8.75,.25,9.15],[3.42,2.8,RX,8.6],[2.95,8.95,RX,9.7],[3.05,0,3.5,1.1],[-3.8,8.72,-2.72,9.8]];
+// furniture: each column of desks (the gaps between rows are too narrow to pass), the teacher's desk and chair, the basket, the bookcases, the globe, the open door, the TV cart, the coats and the umbrella stand
+const BOXES=[...COLX.map(x=>[x-.5,ROWY[0]-.95,x+.5,ROWY[ROWY.length-1]+.42]),[TD[0]-1.08,TD[1]-.56,TD[0]+1.08,TD[1]+.56],[-1.45,9.15,-.1,9.8],[-.2,8.75,.25,9.15],[3.42,2.8,RX,8.6],[2.95,8.95,RX,9.7],[3.05,0,3.5,1.1],[-3.8,8.6,-2.56,9.8],[-3.9,-.5,1.42,.56],[-3.9,-.5,-3.2,.8]];
 const floorZ=(x,y)=>0;
 // how readily the camera comes round when he walks straight at it (0 = never, as in North Hall); the way out is behind the opening view
 const CAMSWING=.16;
@@ -550,9 +553,13 @@ const CAMSWING=.16;
 function finish(){state='done';let u=null;const h=location.hash,i=h.indexOf('next=');if(i>=0)try{u=new URL(decodeURIComponent(h.slice(i+5)),location.href)}catch(e){}
  if(u&&u.protocol===location.protocol&&u.host===location.host){$('fade').style.opacity=1;setTimeout(()=>{location.href=u.href},1300)}else $('end').style.opacity=1}
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
+const clear=(x,y)=>inA(x,y)&&!BOXES.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
 function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
  for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
- for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
+ const bx=c.x,by=c.y,near=(x,y)=>min(...npcs.map(n=>hypot(x-n.x,y-n.y)));
+ for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}
+ // furniture or a person may have pushed him through a wall or into the next thing: then he stays where he was (or goes on, if that takes him away from the person), and is never left outside
+ if(!clear(c.x,c.y)){if(clear(bx,by)&&near(bx,by)>near(ox,oy)){c.x=bx;c.y=by;return}if(clear(ox,oy)){c.x=ox;c.y=oy}else if(!inA(c.x,c.y)){let q=null,l=9;for(const a of AREAS){const x=clamp(c.x,a[0],a[2]),y=clamp(c.y,a[1],a[3]),d=hypot(x-c.x,y-c.y);if(d<l){l=d;q=[x,y]}}[c.x,c.y]=q}c.vx=c.vy=0}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;const p=player;
@@ -576,13 +583,18 @@ function update(dt){clock+=dt;const p=player;
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
  if(state==='play'){$('goal').textContent='Leave class · '+hypot(p.x-DOORX,p.y).toFixed(0)+' m';if(p.y<-.7)finish()}}
-// where the camera may be: inside the room, a little off the walls, and the doorway
-const CAM=[[-RX+.34,.34,RX-.34,RY-.36],[DOORX-.34,-1.6,DOORX+.34,.4]],inC=(x,y)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
+// where the camera may be: inside the room, off the walls, the open door, the bookcases and the TV cart, and under the hanging lamps; and the doorway, only while he stands in it
+const CAM=[[-RX+.34,.34,2.94,8.6],[-2.45,.34,2.94,RY-.36],[2.9,1.2,3.34,RY-.36],[2.9,1.2,RX-.34,2.64],[2.9,8.76,RX-.34,RY-.36]],CAMD=[DOORX-.26,-1.6,DOORX+.26,.45],
+ inR=(a,x,y)=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3],inC=(x,y)=>CAM.some(a=>inR(a,x,y))||camY<.45&&inR(CAMD,x,y);
+// the point it looks from is over his head, moved off the wall if he is right against it; it may come all the way in to that point, and he fades as it does
 function camTarget(){const t=[camX,camY,1.52+camZ-.3*sm(player.seat||0)],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)];let dist=3.0;
+ if(!inC(t[0],t[1])){let q=null,l=9;for(const a of camY<.45?[...CAM,CAMD]:CAM){const x=clamp(t[0],a[0],a[2]),y=clamp(t[1],a[1],a[3]),e=hypot(x-t[0],y-t[1]);if(e<l){l=e;q=[x,y]}}[t[0],t[1]]=q}
  for(let s=.15;s<=3.01;s+=.15)if(!inC(t[0]-d[0]*s,t[1]-d[1]*s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;inC(t[0]-d[0]*m,t[1]-d[1]*m)?a=m:b=m}dist=a;break}
- if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.25-min(0,camZ))/d[2]);return {t,d,dist:max(dist,.6)}}
+ if(d[2]<-1e-4)dist=min(dist,(2.42-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.25-min(0,camZ))/d[2]);return {t,d,dist:max(dist,0)}}
+// how solid someone is drawn: they fade out as the camera gets within arm's length
+const solid=(k,e)=>{const d=hypot(k.x-e[0],k.y-e[1]);return clamp((d-.38)/.5,0,1)};
 function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+ return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK}}
 let TW=1280,TH=720;
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=TW;cv.height=TH}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
@@ -595,11 +607,13 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  common(hallPr);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.RH,HT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,hallCount);gl.depthFunc(gl.LESS);
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
- for(const k of chars){if(hypot(k.x-c.eye[0],k.y-c.eye[1])<(k===player?.45:.5))continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
+ for(const k of [...chars].sort((a,b)=>solid(b,c.eye)-solid(a,c.eye))){const vis=solid(k,c.eye);if(vis<.03)continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
   const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC),ox=-1.25,oz=.238;
   gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);
+  // faded: lay down the nearest surface first, then blend only that, so no insides show through
+  const tri=()=>gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0);if(vis>.97)tri();else{gl.colorMask(false,false,false,false);tri();gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);tri();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}}
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindVertexArray(glowVao);
  for(const g of glows){gl.uniform3fv(glowPr.u.pos,g.p);gl.uniform1f(glowPr.u.size,g.r);gl.uniform3fv(glowPr.u.colr,g.c);gl.drawArrays(gl.TRIANGLES,0,6)}

@@ -3,7 +3,7 @@
 // under a steel mezzanine into the hall (x -7..7, y 0..20, 6.2 m high). Lit glass dance floor in the middle, DJ platform and a wall of
 // tubes at the far end, raw steel bar on the right under a projection, booths on the left under the walkway, the bikes in the far left
 // corner by the roller door, a caged machine room in the far right corner. Stairs by the bar go up to the walkway.
-const HX=7,HY=20,HH=6.2,MZ=3,MT=.24,MW=2.6,MY=13.4,CX=1.3,CY=-12,CH=2.8,CH2=3.45,LZ=.85,DX=3,DY0=5.2,DY1=13.2,DZ=.14,SXa=5.65,SXb=6.95,RUNS=.27,RISE=MZ/18,YB=MW+17*RUNS,PX=2.4,PY0=16.7,PZ=1.1,NC=20,BPS=140/60;
+const HX=7,HY=20,HH=6.2,MZ=3,MT=.24,MW=2.6,MY=13.4,CX=1.3,CY=-12,CH=2.8,CH2=3.45,LZ=.85,DX=3,DY0=5.2,DY1=13.2,DZ=.14,SXa=5.65,SXb=6.95,RUNS=.27,RISE=MZ/18,YB=MW+17*RUNS,PX=2.4,PY0=16.7,PZ=1.1,NC=26,BPS=140/60;
 const START={x:0,y:-10.6,h:0},GOAL={x:-3.75,y:15.35,r:1.25,label:'Gemma · by the bikes'};
 const em=(i,s)=>[i,s,i,s];let _s=13;const rnd=()=>(_s=(_s*16807)%2147483647)/2147483647;
 // an upholstered pad: a rounded section in x and z run along y, closed at both ends
@@ -257,14 +257,18 @@ const CAM=[[-CX+.3,-7.4,.3,CX-.3,.5,2.3],[-CX+.3,CY+.3,LZ+.3,CX-.3,-7.2,3.1],[-H
  [-HX+.35,.35,MZ+.3,HX-.35,MW+.25,5.4],[-HX+.35,.35,MZ+.3,EX+.25,MY+.25,5.4]];
 const CAMX=[[-HX,14.9,0,-4.85,19.1,1.35],[-HX,13.4,0,-6.3,14.4,1.3],[-HX,3.3,0,-6.25,12.8,1.15],[-3.1,3.1,0,-2.3,3.9,2.15],[2.3,3.1,0,3.1,3.9,2.15],[4.1,19.2,0,HX,HY,1.4],[6.2,16.5,0,HX,HY,1.4],[4.05,16.45,0,4.75,17.25,2.05],[-PX-1.1,16.5,0,PX+1.1,HY,3.2],[-3.3,HY-1,0,3.3,HY,5],[5.1,8.8,0,HX,15.1,1.3],[SXa-.1,MW,0,HX,YB-1.5,2.4]];
 // ----- who is here -----
-function PEOPLE(){const D=(x,y,hd,lk,ph,clip)=>({...at(x,y,hd,lk,{clip}),z:DZ,z0:DZ,h0:hd,dance:ph});
+function PEOPLE(){const G=[[.85,8.0],[1.65,10.95],[-.95,10.75]],face=(x,y,g)=>atan2(G[g][0]-x,G[g][1]-y);
+ // dancers stand round three points, turned to each other; ph is where in the dance each one starts (women: quarters of the clip, men: halves, so everyone lands on a beat)
+ const M=(x,y,g,lk,ph)=>{const hd=face(x,y,g);return {...at(x,y,hd,lk,{clip:'idle'}),z:DZ,z0:DZ,h0:hd,dance:ph}},F=(x,y,g,name,ph,clip)=>{const hd=face(x,y,g);return {...her(x,y,hd,name,{clip}),z:DZ,z0:DZ,h0:hd,dance:ph}};
  return [at(0,18.42,PI,3,{z:PZ}),
-  D(-1.5,7.2,.6,1,0,'talk'),D(.4,8.3,2.4,2,1.3,'idle'),D(1.7,10.0,-2.2,4,2.1,'talk'),D(-.8,10.4,1.1,5,3.3,'talk'),D(-1.9,11.9,.4,7,4.0,'idle'),D(1.0,11.8,PI,3,5.1,'talk'),
-  at(-4.72,5.4,PI/2,5,{z:MZ}),at(-4.72,8.6,PI/2-.25,2,{z:MZ,clip:'talk'}),at(1.2,2.22,0,4,{z:MZ}),
-  at(-6.52,5.45,PI/2,7,{clip:'sit'}),at(-6.52,7.6,PI/2,1,{clip:'sit'}),
-  at(-3.75,15.35,2.5,6,{}),at(-4.3,16.0,2.4,5,{clip:'talk'}),at(-3.0,14.9,-1.03,2,{}),
-  at(6.15,11.9,-PI/2,3,{}),at(4.42,12.5,PI/2,1,{clip:'talk'}),
-  {...makeChar(3.6,6,0,LOOKS[4]),a:3.4,b:15.4,dir:1,lane:3.6,wait:0},{...makeChar(-5.7,3,0,LOOKS[7]),z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0}]}
+  F(.15,7.55,0,'club_jeans',0,'dance'),F(1.6,7.6,0,'club_cobalt',.5,'sway'),M(.9,8.85,0,2,.0),
+  F(2.35,10.45,1,'club_black',.25,'dance'),M(1.0,10.3,1,5,.5),F(1.65,11.8,1,'club_violet',0,'sway'),
+  F(-.25,11.2,2,'club_red',.75,'dance'),F(-1.55,11.3,2,'slip_black',.25,'sway'),M(-.95,9.95,2,1,1),
+  at(-4.72,5.4,PI/2,5,{z:MZ}),her(-4.74,8.4,PI/2+.2,'club_silver',{z:MZ,clip:'talk'}),at(-4.85,9.5,2.55,2,{z:MZ,clip:'talk'}),her(1.2,2.2,0,'midnight',{z:MZ,clip:'glass'}),
+  her(-6.52,5.45,PI/2,'emerald',{clip:'sitx'}),at(-6.52,7.6,PI/2,1,{clip:'sit'}),her(-6.52,8.95,PI/2+.12,'wine_lbd',{clip:'sitglass'}),
+  her(-3.75,15.35,2.5,'gemma',{clip:'stand'}),at(-4.45,16.0,2.4,5,{clip:'talk'}),at(-2.85,14.9,-1.03,2,{}),
+  at(6.15,11.9,-PI/2,3,{}),her(4.74,10.85,PI/2-1.0,'club_denim',{clip:'stool',z:.08}),at(4.1,11.5,2.35,1,{clip:'talk'}),
+  {...her(3.3,6,0,'halter_charcoal'),still:0,a:3.4,b:15.4,dir:1,lane:3.3,wait:0},{...makeChar(-5.7,3,0,LOOKS[7]),z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0}]}
 
 // see-through geometry goes to the end of the buffer: solid first, then blended, then added light
 {const kind=new Uint8Array(G.length/9);for(const [s,e,k] of TR)kind.fill(k,s/9,e/9);const src=G.slice(),cnt=[0,0,0];let o=0;

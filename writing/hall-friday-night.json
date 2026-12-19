@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "North Hall, second floor. Friday 13 October 2006, about 10:30 to 10:50 PM",
-  "scene": "Corridor, common room with a fire, window seats, stair landing. Lights out is at eleven. Mrs. Caldwell is on her rounds and Ashby has hall duty on the landing. Vera asked for Eli's number in English this afternoon and the whole floor has heard a version of it.",
+  "scene": "Corridor, common room with a fire, window seats, stair landing. Lights out was at ten. Mrs. Caldwell is on her rounds and Ashby has hall duty on the landing. Vera asked for Eli's number in English this afternoon and the whole floor has heard a version of it.",
   "how_to_play": [
    "Each entry in `talk` is one person. `id` is his id in roster.json; `where` is one of: corridor, common room fire, sofa, window seat, landing; `spot` says what he is doing there.",
    "When the player talks to him, read `state` from the top and play the first block whose `when` is true and which, if `once` is set, has not been played yet.",
@@ -13,9 +13,9 @@
   ],
   "when": {
    "always": "No condition.",
-   "vera_texted": "The \"front gates\" text has arrived (about 10:47). Prefix ! for not yet.",
+   "vera_texted": "The \"front gates\" text has arrived (about 10:38). Prefix ! for not yet.",
    "near_eleven": "The clock is 10:50 PM or later.",
-   "after_eleven": "The clock is 11:00 PM or later. Lights out.",
+   "after_eleven": "The clock is 11:00 PM or later.",
    "ran_past": "The player was running within a few metres of this person in the last five seconds.",
    "from_common_room": "The player left the common room in the last half minute.",
    "heard:<id>": "The overheard conversation with that id has played.",

@@ -1,6 +1,6 @@
 // GOING HOME: 3:15 AM, Saturday 14 October 2006. Kessler Street, under Siberia, to the service entrance behind the Academy kitchens.
 // Everything that belongs to this road is in this file and in landmarks.js. The race code is racekit.
-const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:5926,mode:'timetrial',limit:148,warn:20,flyby:7,
+const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:5926,mode:'timetrial',music:.85,people:true,limit:148,warn:20,flyby:7,
  half:s=>roadLimit(s),startX:1.6,checkpoints:[1090,2480,3050,4146,5480],tunnels:[[2480,2760],[2850,3050]],fog:130,
  sections:[[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2170,'Headland Road'],[2480,'Blackwood Tunnels'],[3050,'Blackwood Pass'],[5480,'Redwood Academy'],[5860,'Service Lane']],
  traffic:{density:.2,lanes:[[-2.4,-1],[2.4,1]],speed:[17,22],from:300,to:5300,kinds:['saloon','offroad','taxi']},
@@ -442,3 +442,6 @@ function phone(list,q,f,small){
  for(let i=0;i<n;i++){const y=y0+42+i*50,p=sm(0,.16,q-list[i][0]);ctx.globalAlpha=f*p;fill(x+(1-p)*18,y,w,44,'#e0f1eae8');txt(list[i][1],x+18+(1-p)*18,y+23,'bold 18px Arial','#10243c')}
  ctx.restore()
 }
+
+// Coming from one scene and going on to the next, the title and result cards are skipped: the credit for the drivers' heads and hair goes in the black bar under the arrival.
+queueMicrotask(()=>{const card=parkCard;parkCard=S=>{card(S);const e=S.end;if(e>PARK.go+2.5)return;ctx.save();ctx.globalAlpha=sm(1.1,1.6,e)*(1-sm(PARK.fade,PARK.fade+.6,e));credit();ctx.restore()}});

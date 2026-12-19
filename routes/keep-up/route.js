@@ -4,11 +4,11 @@ const A={gate:392,pass:440,cutA:1405,cutB:1545,crkA:1702,crkB:1758,look:2205,fal
  t1a:3620,t1b:4150,t2a:4280,t2b:4720,br0:4880,tw1:5150,tw2:5900,br1:6170,ramp:6200,city:6700,
  c1a:7000,c1b:7075,c2a:7700,c2b:7775,fin:8770,altair:8900,end:9330};
 const ROUTE={id:'keepup',title:'KEEP UP',place:'Redwood Academy',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'F R I D A Y   1 1 : 0 0   P M',length:A.fin,mode:'race',intro:true,sky:'night',
- opponents:[{name:'Vera',kind:'bike'}],corner:640,stop:A.altair,fog:170,
+ opponents:[{name:'Vera',kind:'bike'}],corner:640,people:true,stop:A.altair,air:s=>airAt(s),sight:60,
  sections:[[0,'Redwood Academy'],[A.pass,'Blackwood Pass'],[A.cutA,'Raven Cut'],[A.crkA-40,'Widow Creek'],[2110,'Lantern Point'],[2640,'The Giants'],[3330,'Blackwood Pass'],[A.t1a,'Mountain Tunnel No. 1'],[A.t1b,'Widow Gorge'],[A.t2a,'Mountain Tunnel No. 2'],[A.t2b,'Harbour Heights'],[A.br0,'Ascension Bridge'],[A.ramp,'Downtown Port Aurelia'],[A.c1b,'Meridian Street'],[A.c2b,'Union Street'],[8560,'Altair']],
  tunnels:[[A.t1a,A.t1b],[A.t2a,A.t2b]],checkpoints:[2205,3620,4880,6700],
  half:s=>s<4740?4.61:s<A.ramp?mix(4.61,6.35,sm(4760,4870,s)):mix(6.35,5.9,sm(A.ramp,6420,s)),
- traffic:{density:.5,lanes:[[-4.95,-1],[4.95,1]],speed:[15,20],from:5000,to:8560,kinds:['sedan','suv','towncar']}};
+ traffic:{density:1,lanes:[[-4.95,-1],[4.95,1]],speed:[15,20],from:540,to:8560}};
 const finish=A.fin,roadStart=-60,roadEnd=A.end+200;
 // [from, to, degrees]: a bend eased in and out. Positive turns right.
 const bends=[[70,190,22],[210,350,-34],[470,600,47],[640,800,-50],[820,1000,85],[1150,1340,-145],[1380,1500,20],[1520,1640,-20],
@@ -37,7 +37,14 @@ const cityZ=height(7000),seaZ=cityZ-4.2;
 // Cross streets downtown: the centre line of each, 8 m to either side. Crosswalks sit at 9..13 m from the centre.
 const CROSS=[6880,7180,7310,7440,7570,7890,8010,8130,8250,8745,9030,9160],crossAt=s=>CROSS.some(c=>abs(s-c)<8),walkAt=s=>CROSS.some(c=>{const d=abs(s-c);return d>9&&d<13});
 // Air along the road: [s, how far you can see, fog colour].
-const AIR=[[0,150,.083,.108,.176],[1130,160,.083,.108,.176],[1200,300,.083,.108,.18],[1330,300,.083,.108,.18],[1390,170,.075,.1,.165],[1780,170,.075,.1,.165],[1860,300,.083,.108,.18],[1960,220,.083,.108,.18],[2110,300,.083,.108,.18],[2300,300,.083,.108,.18],[2420,280,.083,.108,.18],[2600,200,.075,.1,.165],[2700,150,.07,.095,.155],[3200,170,.07,.095,.155],[3380,360,.078,.1,.17],[3600,400,.078,.1,.17],[3650,420,.12,.08,.05],[4130,420,.12,.08,.05],[4165,320,.078,.1,.17],[4260,320,.078,.1,.17],[4300,420,.12,.08,.05],[4700,500,.12,.08,.05],[4735,900,.087,.101,.17],[4900,1500,.087,.101,.17],[6000,1500,.09,.1,.168],[6300,900,.1,.1,.16],[6800,520,.112,.1,.145],[9999,520,.112,.1,.145]];
+const AIR=[[0,150,.083,.108,.176],[1130,160,.083,.108,.176],[1200,300,.083,.108,.18],[1330,300,.083,.108,.18],[1390,170,.075,.1,.165],[1780,170,.075,.1,.165],[1860,300,.083,.108,.18],[1960,220,.083,.108,.18],[2110,300,.083,.108,.18],[2300,300,.083,.108,.18],[2420,280,.083,.108,.18],[2600,200,.075,.1,.165],[2700,150,.07,.095,.155],[3200,170,.07,.095,.155],[3380,360,.078,.1,.17],[3600,400,.078,.1,.17],[3650,420,.12,.08,.05],[4130,420,.12,.08,.05],[4165,320,.078,.1,.17],[4260,320,.078,.1,.17],[4300,420,.085,.085,.085],[4600,460,.085,.085,.09],[4650,900,.085,.098,.16],[4735,1100,.087,.101,.17],[4900,1500,.087,.101,.17],[6000,1500,.09,.1,.168],[6300,900,.1,.1,.16],[6800,520,.112,.1,.145],[9999,520,.112,.1,.145]];
 function airAt(s){let i=0;while(i<AIR.length-2&&s>AIR[i+1][0])i++;const a=AIR[i],b=AIR[i+1],q=clamp((s-a[0])/(b[0]-a[0]));return a.map((v,j)=>mix(v,b[j],q))}
 // The city's waterfront runs east-west at this y; land (z = cityZ) lies north of it, the bay (z = seaZ) south.
 const shoreY=x=>4868;
+// Opened by itself, the road still leads on to the street outside Altair. Any #next= in the address wins.
+if(!testing&&!/[#&]next=/.test(location.hash))location.hash=(location.hash.length>1?location.hash.slice(1)+'&':'')+'next='+encodeURIComponent('../../altair-street/The-13th-Sign-Altair-Street.html');
+// Traffic is laid out evenly by the kit. Here it thins out: a few oncoming cars on the pass, half on the bridge, all of it downtown.
+function thinTraffic(r){let i=0;const keep=e=>e.k!=='traffic'||!(e.dir>0&&e.s>7900)&&(e.s<5000?e.dir<0&&i++%4===1&&abs(e.s-A.crkA)>90:e.s<A.ramp?i++%2:1);r.tr=r.tr.filter(keep);r.ents=[...r.o,...r.tr];return r}
+// Boxed in beside the player with a car coming at her, Vera tucks in and eases off instead of stopping dead.
+function giveWay(out,o,aim,r,near){if(out[1]>=0)return out;
+ const e=near.filter(e=>e.dir<0&&e.s>o.s-5).sort((a,b)=>a.s-b.s)[0];return e?[max(out[0],e.x+1.6),max(22,o.v*.94)]:out}

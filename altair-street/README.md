@@ -15,6 +15,8 @@ Open `The-13th-Sign-Altair-Street.html` in Chrome or Safari. It is one file and 
 - `street.js` engine and scene, `street.html` page, `build.py` packs them with `media/`.
 - The scene runs from `// ---------- layout ----------` to the line starting `const hallCount=`.
 - `media/vehicles.bin` is the race demo's 911 and Ducati (`src/export_vehicles.py` reads `../game/media`); `media/cars.bin` is the other parked cars (`src/gen_cars.py`).
+- `crowd.js`, `crowd.glsl.js`: everyone but Eli. `media/f.*` the women, `media/m.*` the men; each set has its own skeleton and is drawn by the same character shader. Without a set, the hero in other tints stands in.
+- Women: head, body and hair by Vincent Freelance (CC-BY), skeleton Quaternius (CC0). Men: Microsoft Rocketbox Avatar Library (MIT, (c) 2020 Microsoft) and VALID (MIT, (c) 2022 Tiffany Do), changed; the licence texts are in `media/LICENSES-men.txt` and travel inside the page.
 - Taken from next door at build time, and left out cleanly if missing: `../entercar/` (the 911 whose door opens, the clip and cameras of him getting out) and `../audio/sound13.js`. Run `build.py` again when either changes.
 
 ## How it looks wet
@@ -23,7 +25,7 @@ The street is drawn twice: once upside down into a half-size picture, then for r
 
 ## Sound
 
-Altair's music plays through the wall the whole time: quieter across the road, and from 11 m out it clears a little with every step toward the doors. Engine idle until he switches off, car door, wet footsteps, the heavy door as he goes in.
+Altair's music plays through the wall the whole time: quieter across the road, and from 11 m out it clears a little with every step toward the doors. Engine idle until he switches off, car door, the heavy door as he goes in.
 
 ## Checking it
 
@@ -31,7 +33,6 @@ Altair's music plays through the wall the whole time: quieter across the road, a
 
 ## What is rough
 
-- Everyone is the hero model in dark clothes, all men, until the side characters exist.
 - The doors do not open; the picture fades as he goes in.
 - The 911 is already parked when the scene starts; it does not drive in.
 - The tall facades are windows drawn on flat walls. No traffic passes.

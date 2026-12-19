@@ -6,18 +6,18 @@ Open `The-13th-Sign-Room-207.html` in Chrome or Safari. It is one file and runs 
 ![the window](shots/f-window.jpg)
 ![at the door](shots/h-door.jpg)
 
-**What it is.** Friday 13 October 2006, 10:47 PM, North Hall, Redwood Academy. Vera's text has just arrived ("front gates. now."). Eli is sitting on the edge of his bed; Charlie is at his desk with the lamp on. Stand up, cross the room and leave by the door in the north wall. On reaching the door the scene follows the hand-off convention: opened as `The-13th-Sign-Room-207.html#next=<relative url>` it fades out and goes there; otherwise it shows its own end card, "Hallway".
+**What it is.** **The first playable page of Friday night.** Friday 13 October 2006, 10:38 PM, North Hall, Redwood Academy. *Begin* starts a new night (*Continue* goes back to a saved one). Charlie asks whether she has texted; a few seconds later Vera's five texts arrive, the objective changes, and the door (E) opens on to the hall at 10:40. Before the last text the door says why it will not. `Sign13.goal()` does the hand-off; opened with `#next=<relative url>` instead it goes there; with neither it shows its own end card. The same page is the `bed` step at the end of the night: walk to the bed.
 
-**Controls.** W A S D to move (the first push stands him up), Shift to run, click to look with the mouse (Esc frees it), arrow keys or Q/E to turn, R to restart at the end. A gamepad works too.
+**Controls.** W A S D to move (the first push stands him up), Shift to run, click to look with the mouse (Esc frees it), arrow keys to turn, E to use the door, Tab for the phone. A gamepad works too.
 
-**The room.** 4.2 m by 5.5 m with a 3 m ceiling: oak panelling to the chair rail as in the corridor, plaster above, picture rail and cornice. Two wooden beds with rumpled duvets, two desks, a beige CRT and tower on Eli's, a laptop and a banker's lamp on Charlie's, wardrobe with a trunk on top, bookcase, sash window with curtains on a brass pole, cast-iron radiator, rug, nightstands (the phone is lit, the alarm clock reads 10:47), clothes on a chair, trainers by the door, bags, a guitar and practice amp. Everything on the walls is original and painted at load time onto one texture: a night-race poster, a circuit map, a gig poster for an invented band, the academy pennant and crew banner, a corkboard, a calendar with the 13th ringed.
+**The room.** 4.2 m by 5.5 m with a 3 m ceiling: oak panelling to the chair rail as in the corridor, plaster above, picture rail and cornice. Two wooden beds with rumpled duvets, two desks, a beige CRT and tower on Eli's, a laptop and a banker's lamp on Charlie's, wardrobe with a trunk on top, bookcase, sash window with curtains on a brass pole, cast-iron radiator, rug, nightstands (the phone is lit, the alarm clock reads 10:38), clothes on a chair, trainers by the door, bags, a guitar and practice amp. Everything on the walls is original and painted at load time onto one texture: a night-race poster, a circuit map, a gig poster for an invented band, the academy pennant and crew banner, a corkboard, a calendar with the 13th ringed.
 
 **Light.** Dark on purpose. Moonlight comes in through the window opening only and falls across Eli's side of the room; the banker's lamp on Charlie's desk is the one warm pool; the phone and laptop give small cool glows; the hall light shows over the transom and under the door.
 
 ## How it is built
 
 - `dorm.js`: the on-foot engine from `../dorm` with this room as its scene. The scene is the part between `// ---------- layout ----------` and `const hallCount=`, plus `art()`, `AREAS`, `BOXES`, `CAM`, the people and the start and end.
-- `build.py` packs `dorm.html`, `dorm.js` and `media/` into the single HTML file: `python3 build.py`.
+- `build.py` packs `dorm.html`, `dorm.js`, `media/`, `../systems` and `../audio/sound13.js` into the single HTML file: `python3 build.py`.
 - `shots.mjs` takes stills and `clip.mjs` records the walk from bed to door in headless Chrome through `../game/launch.mjs`, for example
   `SHOTS='{"start":{"seat":1,"keep":1,"steps":30}}' OUT=out node ../game/launch.mjs The-13th-Sign-Room-207.html shots.mjs`.
   Room coordinates start at the south-west corner; world x is room x + 2 (`OX`).
@@ -40,7 +40,7 @@ Open `The-13th-Sign-Room-207.html` in Chrome or Safari. It is one file and runs 
 - Charlie is the hero model in different colours, sitting with the library's one sitting clip. He cannot be asleep in bed with the clips there are.
 - Standing up is a blend from the sitting clip to the idle clip, not an animation of its own.
 - Shadows come from boxes, so they are blocky close up, and small props cast none.
-- The door does not open; reaching it ends the scene.
+- The door does not swing; the picture fades.
 
 ## Credits
 

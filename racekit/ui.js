@@ -174,8 +174,10 @@ function home(){
  txt(mobile?'TAP TO BEGIN':'ENTER    Start       '+(RT.intro?'R    Race only       ':'')+'M    '+(muted?'Sound on':'Mute'),150,572,small,gold,'left',.56);
  fill(60,626,1160,1,'#eed09763');
  txt(mobile?'TOUCH CONTROLS    /    LANDSCAPE':'WASD  or  ARROWS   Drive           SHIFT   Boost           SPACE   '+(ME==='bike'?'Rear brake':'Slide')+'           C   Camera           P   Pause',63,663,'bold 15px Arial',pearl,'left',.24);
- txt(best?'BEST    '+scoreTime(best):(finish/1000).toFixed(2)+' KM      /      '+(RT.mode==='cruise'?'DRIVE':RT.mode==='timetrial'?'AGAINST THE CLOCK':RT.opponents.length<2?'1 V 1':RT.opponents.length+1+' RACERS'),1219,663,small,gold,'right',1.7)
+ txt(best?'BEST    '+scoreTime(best):(finish/1000).toFixed(2)+' KM      /      '+(RT.mode==='cruise'?'DRIVE':RT.mode==='timetrial'?'AGAINST THE CLOCK':RT.opponents.length<2?'1 V 1':RT.opponents.length+1+' RACERS'),1219,663,small,gold,'right',1.7);credit()
 }
+// who made the people in the cars (ROUTE people:true); the licences ask for it
+function credit(){const c=data.people?data.people.index.credit:data.vera&&data.vera.info.credit;if(c)txt(c,640,700,'11px Arial','#ffeacc9c','center',.3)}
 const ordinal=n=>n+(['th','st','nd','rd'][n]||'th');
 // heading and the line under it for every way a run can end: win, beaten, out of time, arrived
 function verdict(S){
@@ -198,7 +200,7 @@ function result(S,video){
  txt(line,640,475,'bold 17px Arial',gold,'center',1.5);standings(S,530);
  if(video){txt((RT.store==='xiii.ridge.gate'?'N O V E M B E R':'O C T O B E R')+'    /    2 0 0 6',640,612,'14px Georgia',pearl,'center',2)}
  else txt(mobile?RT.mode==='race'?'TAP TO RACE AGAIN':'TAP TO DRIVE AGAIN':RT.mode!=='race'?'ENTER   '+(S.fail?'Try again':'Drive again')+'                 ESC   Title screen':'ENTER   Race again                 ESC   Title screen',640,611,'bold 17px Arial',pearl,'center',1.5);
- ctx.restore()
+ credit();ctx.restore()
 }
 // Split readout: fades in under the progress bar for a moment at each section mark. Only drawn when the live loop has recorded splits.
 function splitHUD(S,t){

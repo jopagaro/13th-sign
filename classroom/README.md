@@ -8,7 +8,7 @@ Open `The-13th-Sign-English.html` in Chrome or Safari. It is one file and runs f
 
 Stills of the six checked views are in `shots/`; `shots/walk-to-door.mp4` is Eli getting up and walking out.
 
-**What it is.** The game's opening beat: Friday 13 October 2006, 3:15 PM, Miss Sinclair's English class at Redwood Academy. Eli starts in his seat in the middle of the room. The first push on the keys stands him up and steps him into the aisle; the goal is "Leave class" through the open door at the back.
+**What it is.** The game's opening beat: Friday 13 October 2006, 3:15 PM, Miss Sinclair's English class at Redwood Academy. Eli starts in his seat by the windows, in the third row from the blackboard (the same seat as in the opening clip). The first push on the keys stands him up and steps him into the aisle; the goal is "Leave class" through the open door at the back.
 
 **Controls.** W A S D to move, Shift to run, click to look with the mouse (Esc frees it), arrow keys or Q/E to turn, R to restart at the end. A gamepad works too.
 
@@ -20,7 +20,7 @@ About 8 m by 10 m with a 3.9 m ceiling. x runs across the room (windows on the -
 - **Sun:** 25 degrees up and 15 degrees off square, so the window-shaped patches slant toward the blackboard across floor, desks and people. Desks, seats, sills, the teacher's desk and the people throw shadows into the patches. Polished wood mirrors the windows. The beams show in the air, and specks of dust drift and glint only while they are inside a beam.
 - **Front:** a slate blackboard in an oak frame with today's lesson chalked on it (reading list, the "not in our stars" line from Julius Caesar, FATE vs. FREE WILL, "ESSAY due MONDAY ... No extensions."), chalk and a felt eraser in the tray, the map roller, a clock at 3:15, the school banner, an October 2006 calendar with the 13th ringed, a television on a cart.
 - **Teacher's desk:** an apple-green banker's lamp (lit), a stack of marked essays and a red pen, the term's books, a cup of tea, an apple, a pen pot, a brass plate reading MISS V. SINCLAIR. Her chair is pushed back with her coat over it and her bag beside it.
-- **Sixteen desks** with attached seats on iron runners, four by four, each a little out of true, with notebooks, the set text, bags on the floor. Vera's desk (window side, third row from the back) has her crash helmet and gloves on it.
+- **Sixteen desks** with attached seats on iron runners, four by four, each a little out of true, with notebooks, the set text, bags stowed under the seats. Vera's desk (Eli's row, two to his right, next to Julian) has her crash helmet and gloves on it.
 - **Right wall:** bookcases over cupboards, a plaster bust and a cup on top, three framed pictures, the noticeboard, an old map, a globe on a turned stand.
 - **Back wall:** the door (open, number plate 12 on its face), a row of brass hooks with blazers, coats, satchels and a scarf, an umbrella stand, a landscape and class photographs. Through the door there is a short stub of corridor with a lit sconce.
 
@@ -28,9 +28,9 @@ About 8 m by 10 m with a 3.9 m ceiling. x runs across the room (windows on the -
 
 Everyone is the hero model in different colours until the rest of the cast is made:
 
-- Eli (the player), navy sweater, seated at the third desk across, second row from the back.
-- Nine seated classmates (clip `sit`) in burgundy, forest, grey, cream, charcoal and gold. The two nearest Eli are turned toward him where Charlie and Julian will sit.
-- Two standing by the noticeboard near the door (`talk` and `idle`).
+- Eli (the player), navy sweater, seated in the window column, second row from the back (row 3 from the blackboard, as in section 2c of the opening clip's brief).
+- Nine seated classmates (clip `sit`) in burgundy, forest, grey, cream, charcoal and gold. Seating follows the opening clip: Julian (cream) on Eli's right, turned toward him; Charlie (light grey, red hair) directly behind him; Darius (gold) directly in front; Vera's desk on Julian's right. The clip's fifth row (Sebastian) does not exist here. The desk behind Julian is empty so the opening view is clear.
+- Two standing at the back by the coats (`talk` and `idle`), clear of the aisles and the way to the door.
 - **Miss Sinclair is not in the room.** There is no female model yet and a male clone must not stand in for her, so her desk, coat, bag and handwriting do the work. `SCENE.spots.sinclair` marks where she should stand.
 - Vera is not in the room either, for the same reason; her desk is empty apart from the helmet.
 
@@ -38,7 +38,7 @@ Everyone is the hero model in different colours until the rest of the cast is ma
 
 `window.SCENE = {name:'classroom', spots:{...}}`, all `[x, y]` in metres:
 
-`eliDesk`, `eliSeat`, `veraDesk`, `veraSeat`, `charlieDesk`, `julianDesk`, `door`, `board`, `teacherDesk`, `sinclair`.
+`eliDesk`, `eliSeat`, `veraDesk`, `veraSeat`, `charlieDesk`, `julianDesk`, `dariusDesk`, `door`, `board`, `teacherDesk`, `sinclair`.
 
 A desk spot is the middle of the desk top; the matching seat is 0.47 m behind it. Seated characters face +y (heading 0).
 
@@ -62,12 +62,14 @@ A desk spot is the middle of the desk top; the matching seat is 0.47 m behind it
 5. **Character fragment shader:** ambient from `amb`, direct sun with furniture shadows, a rim in sunlight, shafts.
 6. **`setPose`:** a character with `seat` between 0 and 1 has the `sit` clip mixed in by that much (helper `sm`).
 7. **`LOOKS`, `player`, `npcs`:** twelve looks; the player starts seated; NPCs are built from the tables `SEATED` and `STANDING`.
-8. **`reset()` and the initial camera values** use the seat.
+8. **`reset()` and the initial camera values** use the seat and `YAW0`, the direction the scene opens on.
 9. **`AREAS`, `BOXES`, `floorZ`, `CAM`** replaced; new `finish()` implements the hand-off.
 10. **`update()`:** a block before the velocity code handles sitting and rising (`player.seat`, `player.rise`, `SEAT`, `AISLE`); `collide` is skipped while seated; goal text and end test changed.
 11. **`camTarget()`:** the look-at point drops 0.3 m while seated. **Camera follow in `update()`:** the factor `.5+.5*cos(angle)` is floored at the new constant `CAMSWING` (0.16), so the camera comes round slowly when he walks straight at it; 0 restores the North Hall behaviour.
 12. **`draw()`:** a depth-only pass of the room with the new trivial program `depthPr` runs first, then the room is drawn with `depthFunc(LEQUAL)`, so the room shader runs once a pixel (`invariant gl_Position` in both vertex shaders); test size comes from `TW, TH`; `common()` also sets the table `LIGHT`, `BL`, `expo`, `OB0`, `OB1` and `chars` (x, y, half height); `RH` set; dust specks drawn after the glows.
 13. **Test hook:** `demo.pos()` also returns `seat`; `demo.boxes()`; `demo.shot` takes `sit:1` (back in the seat) and `size:[w,h]`.
+14. **`collide()`:** after people and furniture have pushed him, the result is checked against walls and furniture again; a step that would leave him outside is undone, so he cannot be pushed through a wall and freeze. Each column of desks is one blocker (the gaps between rows are too narrow to pass), and the coats, umbrella stand and TV cart block too.
+15. **Camera at walls:** `camTarget()` may come all the way in to his head (it was stopped at 0.6 m and went through the wall). `CAM` leaves out the open door, the bookcases, the TV cart and the space of the hanging lamps; the doorway (`CAMD`) counts only while he stands in it. `solid()` fades anyone within about 0.9 m of the camera.
 14. **`art()`** rewritten for this room. **Page template:** titles, toast, end card, a `#fade` layer.
 
 ## Checked

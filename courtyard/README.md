@@ -13,9 +13,9 @@ Open `The-13th-Sign-Courtyard.html` in Chrome or Safari. It is one file and runs
 ## Files
 
 - `layout.js` sizes, positions, collision boxes, parked cars. `geo.js` shape helpers. `scene.js` the buildings and grounds. `shaders.js` (the material list is at the top). `art.js` signs, tablets and leaves. `game.js` input, camera, drawing, test hook. `courtyard.js` pulls them together.
-- `build.py` packs everything into the HTML file. It also takes these from next door, and leaves them out cleanly if they are missing: `../entercar/` (the car whose door opens, the clip and its cameras) and `../audio/sound13.js`. Run it again when either changes.
+- `build.py` packs everything into the HTML file. It also takes these from next door, and leaves them out cleanly if they are missing: `../entercar/` (the car whose door opens, the clip and its cameras), `../audio/sound13.js`, the mission layer in `../systems/` (objective "Reach the Porsche", phone, hand-off) and Charlie's texts from `../writing/`. Run it again when either changes.
 - `src/car_export.py` and `src/make_cars.py` make the cars in `media/`. The Porsche is the race demo's own mesh. `src/d1_export.py` and `src/d2_ual.py` make the hero's clips.
-- `src/dorm_view.py` writes this layout into the view from the dorm's windows: `python3 src/dorm_view.py ../dorm/dorm.js <output>`. It never changes the file it reads, and its output has not been put into the dorm.
+- `src/dorm_view.py` writes this layout into the view from the dorm's windows: `python3 src/dorm_view.py ../dorm/dorm.js <output>`. It never changes the file it reads. Its output went into `../dorm/dorm.js` on 19 Dec; if this layout changes, run it on that file again. Room 207's window is drawn differently and keeps its own view.
 
 ## How it is drawn
 

@@ -68,10 +68,25 @@
     { from: 'charlie', text: 'BRO', delay: 1500 }
   ];
 
-  // 10:47 PM, Front Gates: "Vera texts." CAMPAIGN.md does not give her words yet.
-  // PLACEHOLDER COPY, not from the plan. Replace when the line is written.
+  // 11:20 PM, outside Altair. The two sentences Altair's own notice used to carry ("Go in." "My friends are at the bar."), typed the way Vera types.
+  D.texts['vera-altair'] = [
+    { from: 'vera', text: 'go in', delay: 900 },
+    { from: 'vera', text: 'my friends are at the bar', delay: 2200 }
+  ];
+
+  // The end of the run, after Eli has left with Aria. Word for word from writing/texts-friday-night.json, where it was meant for the courtyard.
+  D.texts['charlie-friend'] = [
+    { from: 'charlie', text: 'ASK IF SHE HAS A FRIEND', delay: 500 },
+    { from: 'charlie', text: 'NOT IN A WEIRD WAY', delay: 2600 },
+    { from: 'charlie', text: 'SEB IS ASLEEP', delay: 5000 }
+  ];
+
+  // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.
   D.texts['vera-gates'] = [
-    { from: 'vera', text: "It's Vera.", delay: 1200, placeholder: true },
-    { from: 'vera', text: 'Front gates. Bring the Porsche.', delay: 2200, placeholder: true }
+    { from: 'vera', text: 'hey', delay: 1200 },
+    { from: 'vera', text: 'its vera', delay: 2600 },
+    { from: 'vera', text: 'front gates', delay: 5200 },
+    { from: 'vera', text: '11', delay: 1500 },
+    { from: 'vera', text: 'bring the porsche', delay: 3200 }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

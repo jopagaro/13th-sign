@@ -11,7 +11,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const src = ['sign13.js', 'friday.js', 'dialogue-friday.js'].map(f => [f, readFileSync(path.join(dir, f), 'utf8')]);
 
 let wallClock = 1160780000000;            // fake Date.now(), moved forward by hand
-function world({ page = '/game/menu/index.html', hash = '', store = new Map(), blocked = false } = {}) {
+function world({ page = '/game/systems/demo.html', hash = '', store = new Map(), blocked = false } = {}) {
   const sandbox = { console, btoa, atob, setTimeout: fn => { queueMicrotask(fn); return 0; }, clearTimeout() {} };
   const ctx = vm.createContext(sandbox);
   vm.runInContext('var window = globalThis;', ctx);
@@ -29,9 +29,9 @@ function world({ page = '/game/menu/index.html', hash = '', store = new Map(), b
 function follow(w, { store, blocked } = {}) {
   assert.ok(w.went, 'expected a navigation');
   const [url, hash = ''] = w.went.split('#');
-  const file = url.slice(url.lastIndexOf('/') + 1);
-  const folder = url.split('/').slice(-2, -1)[0] || 'x';
-  return world({ page: '/game/' + folder + '/' + file, hash: hash ? '#' + hash : '', store: store || w.store, blocked });
+  const page = new URL(url, 'file://' + w.page).pathname;        // resolved as a browser does, so a wrong number of ../ shows up here
+  assert.ok(page.startsWith('/game/') && existsSync(path.join(dir, '..', page.slice(6))), 'no such page: ' + page + ' (from ' + w.page + ')');
+  return world({ page, hash: hash ? '#' + hash : '', store: store || w.store, blocked });
 }
 const talkThrough = S => { for (let i = 0; i < 4000 && S.dialogue.active; i++) { S.tick(60); S.input.inject('advance'); } assert.equal(S.dialogue.active, false, 'dialogue should end'); };
 
@@ -76,56 +76,87 @@ test('mission: objective override and tasks', async () => {
   const w = world({ page: '/game/altair/The-13th-Sign-Altair.html', hash: '#m=friday&s=altair' }); const S = w.S;
   S.boot();
   assert.equal(S.mission.step().id, 'altair'); assert.equal(S.mission.here, true);
-  assert.equal(S.time.label(), '11:20 PM');
+  assert.equal(S.time.label(), '11:24 PM');
+  assert.equal(S.mission.objective(), "Meet Vera's friends");
+  assert.equal(S.mission.task('friends'), 1);
   assert.equal(S.mission.objective(), 'Meet Aria');
-  assert.equal(S.mission.task('aria'), 4);
-  assert.equal(S.mission.objective(), 'Walk around the lounge');
   S.mission.objective('Find the bar'); assert.equal(S.mission.objective(), 'Find the bar');
-  S.mission.objective(null); assert.equal(S.mission.objective(), 'Walk around the lounge');
+  S.mission.objective(null); assert.equal(S.mission.objective(), 'Meet Aria');
   assert.equal(S.goal(), true); S.tick(16);
   assert.equal(S.mission.step().id, 'altair', 'tasks left: not finished');
-  ['lounge', 'friends', 'flirt'].forEach(t => S.mission.task(t));
-  assert.equal(S.mission.task('annoy'), 0);
+  assert.equal(S.mission.task('aria'), 0);
   assert.equal(S.mission.objective(), 'Leave with Aria');
   S.tick(16); await S.settled();
-  assert.equal(S.mission.step().id, 'siberia', 'aries is todo and is skipped');
-  same([...S.state.skipped], ['aries']);
-  assert.match(w.went, /^\.\.\/siberia\/The-13th-Sign-Siberia\.html#m=friday&s=siberia&/);
+  assert.equal(S.mission.step(), null, 'the run ends after Altair'); assert.equal(S.state.finished, true); assert.equal(w.went, null);
+  // the closing beat: Charlie's texts arrive in the dark, then the title; a reload shows the title again
+  same(S.phone.threads(), []); S.tick(1500); await flush(); for (const ms of [600, 2700, 5100]) { S.tick(ms); await flush(); }
+  same(S.phone.threads()[0].messages.map(m => m.text), ['ASK IF SHE HAS A FRIEND', 'NOT IN A WEIRD WAY', 'SEB IS ASLEEP']);
+  assert.match(w.hash, /end=friday/); let shown = 0; S.on('closing', () => shown++); S.tick(4300); await flush(); assert.equal(shown, 1);
+});
+
+test('mission: a run that starts and ends elsewhere, switched by RUN', async () => {
+  const w = world({ page: '/game/systems/demo.html' }); const plan = w.data.missions.friday;
+  same(plan.filter(s => !s.off).map(s => s.id), ['classroom', 'hall', 'room', 'sneak', 'courtyard', 'keep-up', 'altair-street', 'altair']);
+  plan.find(s => s.id === 'classroom').off = plan.find(s => s.id === 'hall').off = true;      // from: 'room'
+  assert.equal(w.S.mission.start('friday').id, 'room'); same(w.S.state.skipped, []);
+  w.S.phone.receive('vera', 'hey'); assert.ok(w.S.phone.contacts().some(c => c.id === 'vera'), 'her first text makes her a contact');
+});
+
+test('transition: pages two folders deep, and PLAY.html beside the folders', async () => {
+  let w = world({ page: '/game/PLAY.html' }); w.S.boot({ config: { depth: 0 } }); w.S.mission.start('friday'); w.S.go(); await w.S.settled();
+  assert.match(w.went, /^classroom\/The-13th-Sign-English\.html#m=friday&s=classroom&sv=[\w-]+&next=\.\.\/dorm\//);
+  w = world({ page: '/game/courtyard/The-13th-Sign-Courtyard.html', hash: '#m=friday&s=courtyard' }); w.S.boot(); w.S.goal(); await w.S.settled();
+  assert.match(w.went, /^\.\.\/routes\/keep-up\/The-13th-Sign-Keep-Up\.html#m=friday&s=keep-up&sv=[\w-]+&next=\.\.\/\.\.\/altair-street\//);
+  w = follow(w); w.S.boot(); assert.equal(w.S.mission.here, true); assert.match(w.hash, /&next=\.\.\/\.\.\/altair-street\//);
+  w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/altair-street\/The-13th-Sign-Altair-Street\.html#m=friday&s=altair-street&sv=[\w-]+&next=\.\.\/altair\//);
+});
+
+test('save/load: a page opened with #alone leaves the saved run as it is', async () => {
+  const store = new Map();
+  let w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#m=friday&s=sneak' }); w.S.boot(); const saved = store.get('sign13.save');
+  w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#alone' }); w.S.boot();
+  assert.equal(w.S.mission.here, false); assert.equal(w.S.goal(), false); w.S.save(); w.S.reset(); assert.equal(store.get('sign13.save'), saved);
+  w = world({ page: '/game/room/The-13th-Sign-Room-207.html', store, hash: '#alone' }); w.S.boot(); w.S.mission.start('friday', 'room'); w.S.flag('sms.vera-gates', 5); w.S.goal(); await w.S.settled();
+  assert.match(w.went, /#alone&m=friday&s=sneak&sv=/); w = follow(w); w.S.boot();
+  assert.equal(w.S.mission.step().id, 'sneak'); assert.equal(w.S.mission.here, true); assert.equal(store.get('sign13.save'), saved);
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from
 // the data, so this keeps passing when a scene gets built and its todo flag is removed.
-async function playFriday(mode) {
+async function playFriday(mode, all) {
   const stores = {};                                   // per-file stores for mode 'perfile'
   const opt = w => mode === 'blocked' ? { blocked: true } : mode === 'perfile' ? { store: (stores[w.went.split('#')[0]] = stores[w.went.split('#')[0]] || new Map()) } : {};
   let w = world({ blocked: mode === 'blocked' });
   const plan = w.data.missions.friday;
-  const playable = plan.filter(s => !s.todo).map(s => s.id), todo = plan.filter(s => s.todo).map(s => s.id);
-  for (const id of ['aries', 'gemini', 'race-home', 'service-entrance']) assert.ok(todo.includes(id), id + ' has no scene and is todo');
-  for (const id of ['classroom', 'hall', 'room', 'sneak', 'keep-up', 'altair', 'siberia', 'going-home', 'bed']) assert.ok(playable.includes(id), id + ' is playable');
+  const whole = steps => { if (all) steps.forEach(s => { s.off = false; }); };                    // all: as if RUN went to the last step
+  whole(plan);
+  const playable = plan.filter(s => !s.todo && !s.off).map(s => s.id), todo = plan.filter(s => s.todo && !s.off).map(s => s.id);
+  if (all) for (const id of ['aries', 'gemini', 'race-home', 'service-entrance']) assert.ok(todo.includes(id), id + ' has no scene and is todo');
+  for (const id of ['classroom', 'hall', 'room', 'sneak', 'keep-up', 'altair', ...(all ? ['siberia', 'going-home', 'bed'] : [])]) assert.ok(playable.includes(id), id + ' is playable');
   w.S.boot(); w.S.mission.start('friday'); w.S.go(); await w.S.settled();
-  w = follow(w, opt(w)); w.S.boot();
+  w = follow(w, opt(w)); whole(w.data.missions.friday); w.S.boot();
   assert.equal(w.S.storageMode, mode === 'blocked' ? 'hash' : 'localStorage');
   const seen = []; let finished = null;
 
   const play = {                                       // what each scene does before the player reaches its exit
     async classroom(S) {
       assert.equal(S.time.label(), '3:15 PM'); assert.equal(S.time.dayLabel(), 'FRI 13 OCT');
-      S.tick(1600); assert.equal(S.dialogue.active, true); assert.equal(S.busy, true);
+      S.tick(3300); assert.equal(S.dialogue.active, true); assert.equal(S.busy, true);
       talkThrough(S); await flush(); assert.equal(S.flag('dlg.classroom'), 1); assert.equal(S.busy, false);
       assert.ok(S.phone.contacts().some(c => c.id === 'vera'), 'Vera is a contact after she takes the number');
     },
     async hall(S) { assert.equal(S.mission.objective(), 'Find your room \u00b7 207'); },
     async room(S) {
-      assert.equal(S.time.label(), '10:47 PM'); assert.equal(S.mission.objective(), 'Wait for Vera to text');
-      S.tick(1300); talkThrough(S); await flush(); S.tick(1300); S.tick(2300);
-      assert.equal(S.phone.delivered('vera-gates'), true); assert.equal(S.phone.unread(), 2);
+      assert.equal(S.time.label(), '10:38 PM'); assert.equal(S.mission.objective(), 'Wait for Vera to text');
+      S.tick(1300); talkThrough(S); await flush(); [1300, 2700, 5300, 1600, 3300].forEach(ms => S.tick(ms));
+      assert.equal(S.phone.delivered('vera-gates'), true); assert.equal(S.phone.unread(), 5);
+      same(S.phone.threads()[0].messages.map(m => m.text), ['hey', 'its vera', 'front gates', '11', 'bring the porsche']);
       assert.equal(S.mission.objective(), 'Sneak out of North Hall');
     },
     async 'keep-up'(S) { assert.equal(S.time.label(), '11:00 PM'); assert.equal(S.state.loc, 'blackwood'); },
     async altair(S) {
-      assert.equal(S.time.label(), '11:20 PM'); assert.equal(S.phone.unread(), 2, 'texts survive the trip');
-      ['aria', 'lounge', 'friends', 'flirt', 'annoy'].forEach(t => S.mission.task(t));
+      assert.equal(S.time.label(), '11:24 PM'); assert.equal(S.phone.unread(), 5, 'texts survive the trip');
+      ['friends', 'aria'].forEach(t => S.mission.task(t));
     },
     async siberia(S) { assert.equal(S.time.label(), '1:00 AM'); assert.equal(S.time.dayLabel(), 'SAT 14 OCT'); S.mission.task('gemma'); },
     async 'going-home'(S) {
@@ -134,23 +165,25 @@ async function playFriday(mode) {
       same(S.phone.threads()[0].messages.map(m => m.text), ['BRIGGS IS DOING ROOM CHECKS', 'bro', 'BRO']);
       assert.equal(S.mission.objective(), 'Get back to school');
     },
-    async bed(S) { assert.equal(S.phone.unread(), 5); S.on('finished', m => { finished = m; }); }
+    async bed(S) { assert.equal(S.phone.unread(), 8); }
   };
 
   for (let guard = 0; guard < 40 && w.S.mission.step(); guard++) {
     const S = w.S, id = S.mission.step().id;
     assert.equal(S.mission.here, true, id + ' is played on this page'); seen.push(id);
+    await flush();                                       // the chapter card has been taken down
     if (play[id]) await play[id](S);
     w.went = null; assert.equal(S.goal(), true); await S.settled();
     if (id === 'siberia') assert.equal(w.went, null, 'going-home plays on the same page as siberia: no navigation');
-    if (w.went) { w = follow(w, opt(w)); w.S.boot(); }
+    if (w.went) { w = follow(w, opt(w)); whole(w.data.missions.friday); w.S.boot(); w.S.on('finished', m => { finished = m; }); }
   }
   assert.equal(finished, 'friday'); assert.equal(w.S.state.finished, true); assert.equal(w.S.mission.step(), null);
   same(seen, playable); same(w.S.state.done, playable); same(w.S.state.skipped, todo);
 }
-test('mission: all of Friday, shared localStorage', () => playFriday('shared'));
-test('mission: all of Friday, localStorage blocked (state rides in the hash)', () => playFriday('blocked'));
-test('mission: all of Friday, localStorage private to each file', () => playFriday('perfile'));
+test('mission: the whole run, shared localStorage', () => playFriday('shared'));
+test('mission: all of Friday with RUN opened up', () => playFriday('shared', true));
+test('mission: the whole run, localStorage blocked (state rides in the hash)', () => playFriday('blocked'));
+test('mission: the whole run, localStorage private to each file', () => playFriday('perfile'));
 
 test('transition: a stale save in a private store loses to the newer hash', async () => {
   const stale = new Map();
@@ -167,20 +200,20 @@ test('mission: config.skipTodo = false plays a todo step that names a scene, and
   const yard = w.data.missions.friday.find(s => s.id === 'courtyard'); yard.todo = true;       // as if its page were not built
   S.boot(); assert.equal(S.mission.next().id, 'keep-up', 'skipped by default');
   S.config.skipTodo = false; assert.equal(S.mission.next().id, 'courtyard');
-  assert.equal(S.mission.next(w.data.missions.friday.find(s => s.id === 'altair')).id, 'siberia', 'aries has no scene: always skipped');
+  w.data.missions.friday.forEach(s => { s.off = false; }); assert.equal(S.mission.next(w.data.missions.friday.find(s => s.id === 'altair')).id, 'siberia', 'aries has no scene: always skipped');
   S.goal(); await S.settled();
   assert.match(w.went, /^\.\.\/courtyard\/The-13th-Sign-Courtyard\.html#m=friday&s=courtyard&/);
 });
 
-test('transition: arriving by a plain #next= link from a scene without Sign13 advances one step', () => {
+test('transition: a plain #next= or #from= link to another page leaves the saved run alone', () => {
   const store = new Map();
   let w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#m=friday&s=hall' }); w.S.boot();
   assert.equal(w.S.mission.step().id, 'hall');
-  w = world({ page: '/game/room/The-13th-Sign-Room-207.html', store }); w.S.boot();          // no m/s in the hash
-  assert.equal(w.S.mission.step().id, 'room'); assert.equal(w.S.mission.here, true); same([...w.S.state.done], ['hall']);
-  w = world({ page: '/game/altair/The-13th-Sign-Altair.html', store }); w.S.boot();          // not the next scene: leave the mission alone
-  assert.equal(w.S.mission.step().id, 'room'); assert.equal(w.S.mission.here, false); assert.equal(w.S.mission.objective(), '');
+  w = world({ page: '/game/room/The-13th-Sign-Room-207.html', store }); w.S.boot();          // another scene, opened by hand
+  assert.equal(w.S.mission.step().id, 'hall'); assert.equal(w.S.mission.here, false); assert.equal(w.S.mission.objective(), '');
   assert.equal(w.S.goal(), false, 'scene shows its own end card');
+  w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store, hash: '#from=x' }); w.S.boot(); assert.equal(w.S.mission.here, false);
+  w = world({ page: '/game/dorm/The-13th-Sign-North-Hall.html', store }); w.S.boot(); assert.equal(w.S.mission.here, true, 'the saved scene itself, opened by hand: carry on');
 });
 
 test('transition: with no mission, goal() follows #next= and reports false without it', async () => {
@@ -194,7 +227,7 @@ test('transition: the hash keeps step, save and next in step', () => {
   const w = world({ page: '/game/room/The-13th-Sign-Room-207.html', hash: '#debug&m=friday&s=room', blocked: true }); w.S.boot();
   assert.match(w.hash, /^#debug&m=friday&s=room&sv=[\w-]+&next=\.\.\/dorm\/The-13th-Sign-North-Hall\.html$/);
   const again = world({ page: w.page, hash: w.hash, blocked: true }); again.S.boot();
-  assert.equal(again.S.mission.step().id, 'room'); assert.equal(again.S.time.label(), '10:47 PM');
+  assert.equal(again.S.mission.step().id, 'room'); assert.equal(again.S.time.label(), '10:38 PM');
 });
 
 // ------------------------------------------------------------------ save / load

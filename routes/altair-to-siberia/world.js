@@ -1,7 +1,7 @@
 // Route: Altair Lounge (downtown Port Aurelia) to Siberia (industrial district). A night drive, not a race.
 // world.js holds the road line, the street shader, the building kit and the per-metre street furniture.
 // landmarks.js paints the two texture sheets and places the buildings and set pieces district by district.
-const ROUTE={id:'cruise-altair-siberia',title:'ALTAIR TO SIBERIA',place:'Marlowe Street',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',
+const ROUTE={id:'cruise-altair-siberia',title:'ALTAIR TO SIBERIA',place:'Marlowe Street',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,
  opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,
  park:{from:2931,to:2951,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:90,to:2840},
@@ -614,3 +614,6 @@ function drawSteam(s){
  gl.bindVertexArray(steamVao);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  gl.drawArrays(gl.TRIANGLES,0,steamN);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)
 }
+
+// Coming from one scene and going on to the next, the title and result cards are skipped: the credit for the drivers' heads and hair goes in the black bar under the arrival.
+queueMicrotask(()=>{const card=parkCard;parkCard=S=>{card(S);const e=S.end;if(e>PARK.go+2.5)return;ctx.save();ctx.globalAlpha=sm(1.1,1.6,e)*(1-sm(PARK.fade,PARK.fade+.6,e));credit();ctx.restore()}});

@@ -363,7 +363,7 @@ void main(){
  else if(k==55){base=vec3(.5,.42,.1)*(.7+.4*vn(w.xy*30.+w.z*20.));gloss=.3;}
  else if(k==57){base=vec3(.20,.135,.07);gloss=1.2;sh=40.;env=.5;}
  else if(k==58||k==61){base=vec3(.03,.065,.05)*(.6+.5*fbm(vec2(al,w.z)*5.))*(.8+.2*step(.08,fract(al/.5)));gloss=.3;sh=30.;}
- else if(k==59){float hh=clamp(w.z/max(uv.y,1.),0.,1.);vec2 q=vec2(al,w.z);emit=vec3(1.,.66,.36)*mix(1.25,.3,pow(hh,.7))*(.8+.2*step(.1,fract(w.z/9.)))*(.9+.2*vn(q*.4));base=vec3(0.);}
+ else if(k==59){float hh=clamp(w.z/max(uv.y,1.),0.,1.);vec2 q=vec2(al,w.z);emit=vec3(1.,.27,.115)*mix(vec3(1.22,.95,.62),vec3(1.1,1.,.86),hh)*(.20+.95*exp(-w.z/26.)+.62*exp(-abs(w.z-uv.y*.45-5.)/17.)+.60*exp(-abs(w.z-uv.y*.8-4.)/13.))*(.86+.14*step(.1,fract(w.z/9.)))*(.9+.2*vn(q*.4));base=vec3(0.);}
  else if(k==60){emit=vec3(1.,.86,.62)*7.*step(.62,fract(uv.x*3.))*step(abs(uv.y-.5),.42);base=vec3(.01);if(emit.r<.1)discard;}
  else if(k==4){vec2 s=vec2(.46,.693),q=mod(vec2(uv.x*.92,(1.-uv.y)*2.08),s);base=vec3(.03,.075,.055)*(.9+.2*fbm(vec2(uv.y*3.,uv.x*30.)))*panel(q,s);gloss=.4;sh=50.;}
  else if(k==5){base=vec3(.62,.44,.16);gloss=1.1;sh=30.;env=.5;}
@@ -391,19 +391,20 @@ void main(){
    st+=LC[i].rgb*a*exp(-(ht*ht/.05+hb*hb/mix(.0035,.0009,wet))/(hn*hn));}
   col+=st*mix(.55,1.1,wet)*(k==32?.5:1.)*ao;}
  vec3 ge=k==59||k==60?mix(w,eye,.72):w;frag=vec4(grade(col,ge,eye),1.);}`);
+/*#crowd.glsl.js*/
 const charPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
-uniform mat4 vp,model;uniform vec4 B[57];out vec3 w,n,rest;out vec2 uv;flat out int k;
+uniform mat4 vp,model;uniform vec4 B[126];out vec4 vk;out vec3 w,n,rest;out vec2 uv;flat out int k;
 void main(){vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int j=int(bi[i])*3;r0+=bw[i]*B[j];r1+=bw[i]*B[j+1];r2+=bw[i]*B[j+2];}
  vec4 P=vec4(a,1.);vec3 p=vec3(dot(r0,P),dot(r1,P),dot(r2,P)),q=vec3(dot(r0.xyz,b.xyz),dot(r1.xyz,b.xyz),dot(r2.xyz,b.xyz));
- vec4 W=model*vec4(p,1.);w=W.xyz;n=mat3(model)*q;rest=a;uv=c;k=int(mt.x+.5);gl_Position=vp*W;}`,`
-in vec3 w,n,rest;in vec2 uv;flat in int k;uniform vec3 eye,sweater,hair,skin,trousers,shirt;uniform sampler2D atlas;out vec4 frag;
+ vec4 W=model*vec4(p,1.);w=W.xyz;n=mat3(model)*q;rest=a;uv=c;k=int(mt.x+.5);vk=mt/255.;gl_Position=vp*W;}`,`
+in vec3 w,n,rest;in vec2 uv;flat in int k;uniform vec3 eye,sweater,hair,skin,trousers,shirt;uniform sampler2D atlas;out vec4 frag;${W_DECL}
 ${LIGHTS}
 void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base;float gloss=.04,sh=20.;
  if(k<=4){vec4 q=texture(atlas,uv);if(q.a<.4)discard;base=q.rgb;if(k==1)base*=skin;if(k==2){base*=hair;gloss=.22;sh=18.;}if(k==3){base*=.78;gloss=.25;}}
  else if(k==5)base=vec3(.62,.385,.25)*skin;
  else if(k==6)base=sweater*(.86+.14*sin(rest.x*820.));
  else if(k==7)base=shirt;else if(k==8)base=trousers;else if(k==9){base=mix(vec3(.018,.016,.016),vec3(.15,.08,.045),smoothstep(.15,.4,trousers.r));gloss=.14;sh=24.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
- vec3 sp;vec3 d=lights(w,N,V,sh,sp);float rim=pow(1.-max(dot(N,V),0.),3.);
+ ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
  vec3 col=base*(vec3(.075,.085,.125)+d*.95)+sp*gloss+base*rim*(.25*d+vec3(.03,.04,.07));frag=vec4(grade(col,w,eye),1.);}`);
 // parked vehicles: the race demo's vertex layout (position in 1/9000 m, colour and a material kind per vertex), lit by the street
 const carPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=3) in vec4 mat;uniform mat4 vp,model;out vec3 w,n,c;flat out int k;
@@ -442,18 +443,19 @@ const VBv=new Float32Array(VEH.flatMap(v=>[v.x,v.y,v.sx,v.sy]));
 const pose=new Float32Array(FS);
 function sample(name,ph,wt){if(wt<=0)return;const [s,N]=info.clips[name],f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(ANIM[a+k]*(1-t)+ANIM[b+k]*t)}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
-function makeChar(x,y,h,look_){return {x,y,z:floorZ(x,y),h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...look_}}
+/*#crowd.js*/
+function makeChar(x,y,h,look_){return {x,y,z:floorZ(x,y),h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_)}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
 function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
- c.ph+=dt*max(v,.35)/mix(DW,DR,wr);c.idle+=dt/info.dur[c.clip];for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
+ c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
 // The library's idle is a fighter's crouch. Someone waiting on a pavement stands up straight: trunk and legs as the model was built, arms hanging as they do
 // in the middle of the walk cycle (taken relative to the chest, bone 2; the arms are bones 5 to 12). A little of the idle is mixed in so he breathes.
 const STAND=(()=>{const [s,N]=info.clips.walk,m=new Float32Array(FS),o=new Float32Array(FS);for(let i=0;i<N;i++)for(let k=0;k<FS;k++)m[k]+=ANIM[(s+i)*FS+k]/N;
  for(let b=0;b<NB;b++){if(b<5||b>12){o[b*12]=o[b*12+5]=o[b*12+10]=1;continue}
   const C=m.subarray(24,36),A=m.subarray(b*12,b*12+12);for(let r=0;r<3;r++){const q=[C[r],C[4+r],C[8+r]];for(let c=0;c<4;c++)o[b*12+r*4+c]=q[0]*(A[c]-(c===3?C[3]:0))+q[1]*(A[4+c]-(c===3?C[7]:0))+q[2]*(A[8+c]-(c===3?C[11]:0))}}
  return o})();
-function setPose(c){pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s);if(CAR&&c===player)CAR.pose(pose,ANIM)}
-// Eli as he left the dorm; everyone else on the street is the same model in a dark coat
+function setPose(c){if(isW(c))return setPoseW(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s);if(CAR&&c===player)CAR.pose(pose,ANIM)}
+// Eli as he left the dorm; the other men are the same model in a dark coat, the women are the second model (women.js, media/f.*)
 const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86]},
  {sweater:[.012,.012,.015],hair:[.35,.33,.36],skin:[.72,.66,.62],trousers:[.014,.014,.017],shirt:[.9,.9,.92]},
  {sweater:[.05,.045,.04],hair:[2.2,1.8,1.2],skin:[1.05,1.02,1.02],trousers:[.05,.05,.06],shirt:[.55,.1,.14]},
@@ -463,9 +465,13 @@ const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.5
  {sweater:[.014,.014,.018],hair:[.4,.4,.44],skin:[.8,.74,.7],trousers:[.016,.016,.02],shirt:[.92,.92,.94]}];
 const player=makeChar(START.x,START.y,START.h,LOOKS[0]);
 // the doorman, two talking by the town car, its driver waiting, someone outside the hotel, and one walker on each pavement
-const npcs=[{...makeChar(9.55,DY+1.75,-1.9,LOOKS[1]),still:1},{...makeChar(8.25,29.75,.75,LOOKS[2]),still:1,clip:'talk'},{...makeChar(8.85,30.5,.75+PI,LOOKS[3]),still:1,clip:'talk'},
- {...makeChar(6.55,33.2,-2.6,LOOKS[6]),still:1},{...makeChar(-8.95,19.0,1.2,LOOKS[5]),still:1},
- {...makeChar(7.35,44,PI,LOOKS[4]),a:5,b:58,dir:-1,lane:7.35,lo:6.9,hi:7.9,wait:0},{...makeChar(-7.5,12,0,LOOKS[3]),a:5,b:58,dir:1,lane:-7.5,lo:-8.4,hi:-6.9,wait:0}];
+// the men come from the crowd (crowd.js, media/m.*); the hero's tints only stand in if it is missing
+const man=(name,l)=>M_INFO?M_INFO.looks[name]:LOOKS[l];
+const npcs=[{...makeChar(9.55,DY+1.75,-1.9,man('doorman',1)),still:1,clip:'stand'},{...makeChar(8.25,29.75,.75,man('charcoal_blazer',2)),still:1,clip:'talk'},{...makeChar(8.85,30.5,.75+PI,man('slate_knit',3)),still:1},
+ {...makeChar(6.55,33.2,-2.6,man('valet',6)),still:1,clip:'stand'},{...makeChar(-8.95,19.0,1.2,man('wine_shirt',5)),still:1},
+ {...makeChar(7.35,44,PI,W_INFO?W_INFO.looks.halter_charcoal:LOOKS[4]),a:5,b:58,dir:-1,lane:7.35,lo:6.9,hi:7.9,wait:0},{...makeChar(-7.5,12,0,man('brown_blazer',3)),a:5,b:58,dir:1,lane:-7.5,lo:-8.4,hi:-6.9,wait:0}];
+// two friends waiting in the roped line, the nearer one looking toward the doorman
+if(W_INFO)npcs.push({...makeChar(9.08,23.62,.35,W_INFO.looks.slip_champagne),still:1,clip:'stand'},{...makeChar(9.0,22.55,.12,{...W_INFO.looks.midnight,face:0}),still:1,clip:'talk'});
 const chars=[player,...npcs];
 // getting out of the 911 is ../entercar's work: its mesh with a door that opens, its clip, its cameras. Without it the scene simply starts with him standing there
 let CAR=null;
@@ -526,6 +532,8 @@ function mirrorTarget(w,h){if(rw===w&&rh===h)return;rw=w;rh=h;if(!rfb){rfb=gl.cr
 const hashArg=(()=>{const o={};for(const kv of location.hash.slice(1).split('&')){const i=kv.indexOf('=');if(i>0)try{o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))}catch(e){}}return o})();
 // a chain such as #next=b.html#next=c.html passes the rest on: everything after the first next= counts, up to an &
 const nextUrl=hashArg.next&&!/^\s*([a-z][a-z0-9+.-]*:|[\\/]{2})/i.test(hashArg.next)?hashArg.next:'';
+// the mission layer (../systems), when the page is played as a step of the run
+const S13=()=>testing?null:window.Sign13,inRun=()=>{const S=S13();return !!S&&S.mission.here};let texted=false;
 const keys={};let camYaw=START.h,camPitch=.1,dragging=false,state='intro',clock=0,free=null,sim=null,lastLook=-9,camD=2.9,camX=START.x,camY=START.y,camZ=0,fovK=0,used=0;
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR'&&state==='done')opening();if(state==='opening'&&openT>.4&&['KeyE','Space','Enter'].includes(e.code)){skipOpening();used=1}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const lookBy=(dx,dy,s)=>{camYaw+=dx*s;camPitch=clamp(camPitch+dy*s*.8,-.45,.65);lastLook=clock};
@@ -538,16 +546,16 @@ let openT=0;
 function opening(){reset();if(!CAR)return;CAR.sit(player);state='opening';openT=0;$('prompt').style.opacity=0;$('goal').textContent=''}
 function skipOpening(){CAR.reset(player);reset()}
 // through the doors: fade, then on to the next scene if one was named, otherwise this scene's own end card
-function enter(){state='leaving';const S=snd();if(S){S.door('open',{heavy:true});S.music.openness(.85,.5);S.vehicle.level(0,.2)}$('prompt').style.opacity=0;$('fade').style.opacity=1;if(document.exitPointerLock)document.exitPointerLock();setTimeout(()=>{if(nextUrl)location.href=nextUrl;else{state='done';$('end').style.opacity=1}},testing?0:1300)}
+function enter(){state='leaving';const S=snd();if(S){if(inRun()){const m=S.music.state();if(m.cue==='altair'&&m.section==='loop')S13().flag('music.bar',(m.bar+2)%64)}   // the club goes on from the same place in the tune
+ S.door('open',{heavy:true});S.music.openness(.85,.5);S.vehicle.level(0,.2)}$('prompt').style.opacity=0;$('fade').style.opacity=1;if(document.exitPointerLock)document.exitPointerLock();setTimeout(()=>{if(inRun()&&S13().goal())return;if(nextUrl)location.href=nextUrl;else{state='done';$('end').style.opacity=1}},testing?0:1300)}
 // ---------- sound: ../audio/sound13.js, silent if it is not packed in ----------
 // the lounge is heard through its wall: a low thump across the road that comes up and clears a little toward the doors
-const snd=()=>testing?null:window.Sound13;let sndOn=0,stepN=0,eng=0,musL=-1;
+const snd=()=>testing?null:window.Sound13;let sndOn=0,eng=0,musL=-1;
 function sound(p,dt){const S=snd();if(!S||state==='intro')return;if(!sndOn){sndOn=1;S.scene('altair-street',{fade:1.5})}
  if(state==='opening'&&openT<1.9){if(!eng){eng=1;S.vehicle.use('flat6')}S.vehicle.level(.7);S.vehicle.update({rpm:900+40*sin(clock*5),throttle:0,load:0,gear:0,speed:0,slip:0,wet:0})}else if(eng){eng=0;S.vehicle.update({rpm:0,throttle:0});S.vehicle.level(0,.12)}
  if(state==='leaving'||state==='done')return;
  const d=hypot(p.x-DOOR[0],p.y-DOOR[1]),near=clamp(1-d/11,0,1);S.music.openness(.34*near*near,.25);
- const lv=mix(.45,1,clamp(1-(d-5)/16,0,1)),I=S.instance;if(I&&I.musicIn&&abs(lv-musL)>.01){musL=lv;I.musicIn.gain.setTargetAtTime(lv,S.ctx.currentTime,.3)}
- const n=floor(p.ph*2);if(n!==stepN){stepN=n;if(p.v>.5)S.step('wet',p.v>2?1.15:.7)}}
+ const lv=mix(.45,1,clamp(1-(d-5)/16,0,1)),I=S.instance;if(I&&I.musicIn&&abs(lv-musL)>.01){musL=lv;I.musicIn.gain.setTargetAtTime(lv,S.ctx.currentTime,.3)}}
 function carSound(n){const S=snd();if(!S)return;if(n==='open')S.door('open',{gain:.8});else if(n==='slam')S.door('close',{gain:1})}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
@@ -556,11 +564,14 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(1)||b(7)||b(10)),use:!!b(0)}}
-function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='opening'){const a=openT;openT+=dt;if(a<1.9&&openT>=1.9)CAR.getOut(p)}CAR.update(dt,p,false)}sound(p,dt);
+function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='opening'){const a=openT;if(!(inRun()&&S13().busy))openT+=dt;if(a<1.9&&openT>=1.9)CAR.getOut(p)}CAR.update(dt,p,false)}sound(p,dt);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight,use=keys.KeyE||keys.KeyF;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;use=use||g.use;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
  if(sim){f=sim.f;r=sim.r;run=sim.run;use=sim.use}if(state!=='play')f=r=0;
+ if(S13()&&S13().busy){f=r=0;use=0;keys.KeyE=keys.KeyF=0}   // the phone or a fade is up
+ // out of the car: Vera texts
+ if(state==='play'&&inRun()&&!texted&&clock>1){texted=true;S13().phone.receiveScript('vera-altair')}
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=state!=='play'?0:to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;if(state!=='opening'){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
@@ -591,9 +602,9 @@ function pass(vp,eye,view,mir,L,LC){
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
  for(const k of chars){if(!(CAR&&CAR.busy&&k===player)&&hypot(k.x-eye[0],k.y-eye[1])<(k===player?.45:.5))continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the ground under him
-  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC),ox=-1.25,oz=.238;
-  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
+  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-1.25,oz=.238;
+  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);if(isW(k)){const r=hypot(k.x-eye[0],k.y-eye[1]);drawWoman(k,charPr.u,mir?2:r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
  gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);common(carPr);own('glass');
  for(const v of seen){const m=MESH[v.mesh];if(!m.g)continue;gl.bindVertexArray(m.vao);gl.uniformMatrix4fv(carPr.u.model,false,v.model);gl.uniform3fv(carPr.u.tint,v.tint);gl.drawElements(gl.TRIANGLES,m.g,gl.UNSIGNED_INT,m.n*4)}
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
@@ -609,8 +620,8 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  const flip=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]);pass(mmul(vp,flip),[c.eye[0],c.eye[1],-c.eye[2]],view,1,L,LC);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);pass(vp,c.eye,view,0,L,LC)}
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
-(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art());
- $('start').onclick=()=>{$('title').style.display='none';opening()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});if(hashArg.from||hashArg.m)$('start').onclick();
+(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);await loadCrowd(tex);decorTex=tex(art());
+ $('start').onclick=()=>{$('title').style.display='none';opening()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});const S=S13();if(S)S.boot({manual:true});if(hashArg.from||hashArg.m||inRun()){$('start').onclick();if(inRun()){$('place').lastChild.textContent='Downtown Port Aurelia \u00b7 Friday \u00b7 '+S.time.label()}}
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state,player.h],shot(o){Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}
   player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??(o.keep?camPitch:.1);free=o.cam||null;if(o.open!==undefined){if(o.open)opening()}else{if(CAR&&CAR.busy)CAR.reset(player);if(state!=='leaving'&&state!=='done')state='play'}lastLook=o.auto?-9:1e9;$('title').style.display='none';

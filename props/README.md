@@ -167,6 +167,8 @@ The museum pieces: `cd src; python3 a1_hallart.py ../../art ../pack ../hall/medi
 for twenty minutes of game time while it looks for him, the walkers or the camera inside anything. Last run: 48 solid pieces, no problems. In 2 of 24,000 frames the camera was
 nearer to something than its safety margin. `clip3.mjs` reaches every waypoint and the stairs.
 
+**The furnished hall now lives in `../dorm`** (19 Dec 2026), with the people, the sneaking and the hand-off added. `hall/` here is the unpeopled original, kept as the furniture test page; change `../dorm/dorm.js`, not this one.
+
 ## Merging the hall into `../dorm`
 
 Replace `dorm.js` and `build.py`, add `props13.js`, `pack/` and `media/art/` (`build.py` expects `props13.js` and `pack/` one folder up). `dorm.html`, `shots.mjs` and the hero files are unchanged.

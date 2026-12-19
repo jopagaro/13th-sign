@@ -139,19 +139,20 @@ void main(){
  if(refl>0.){float fr=.25+.75*pow(1.-max(dot(V,N),0.),3.);col+=env(reflect(-V,N))*refl*fr*(k==34?vec3(2.2,2.3,2.4):vec3(1.))*(.35+.65*min(1.,d.b*1.5+.3));}
  if(k==41){frag=vec4(emit,0.);return;}
  col=grade(col,w,eye);frag=alpha<1.?vec4(col*alpha+(k==36?(1.-exp(-sp*gloss*1.5))*(1.-alpha):vec3(0.)),alpha):vec4(col,1.);}`);
+/*#women.glsl.js*/
 const charPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
-uniform mat4 vp,model;uniform vec4 B[57];out vec3 w,n,rest;out vec2 uv;flat out int k;
+uniform mat4 vp,model;uniform vec4 B[126];out vec4 vk;out vec3 w,n,rest;out vec2 uv;flat out int k;
 void main(){vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int j=int(bi[i])*3;r0+=bw[i]*B[j];r1+=bw[i]*B[j+1];r2+=bw[i]*B[j+2];}
  vec4 P=vec4(a,1.);vec3 p=vec3(dot(r0,P),dot(r1,P),dot(r2,P)),q=vec3(dot(r0.xyz,b.xyz),dot(r1.xyz,b.xyz),dot(r2.xyz,b.xyz));
- vec4 W=model*vec4(p,1.);w=W.xyz;n=mat3(model)*q;rest=a;uv=c;k=int(mt.x+.5);gl_Position=vp*W;}`,`
-in vec3 w,n,rest;in vec2 uv;flat in int k;uniform vec3 eye,sweater,hair,skin,trousers,shirt;uniform float sheen;uniform sampler2D atlas;out vec4 frag;
+ vec4 W=model*vec4(p,1.);w=W.xyz;n=mat3(model)*q;rest=a;uv=c;k=int(mt.x+.5);vk=mt/255.;gl_Position=vp*W;}`,`
+in vec3 w,n,rest;in vec2 uv;flat in int k;uniform vec3 eye,sweater,hair,skin,trousers,shirt;uniform float sheen;uniform sampler2D atlas;out vec4 frag;${W_DECL}
 ${LIGHTS}
 void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base;float gloss=.04,sh=20.;
  if(k<=4){vec4 q=texture(atlas,uv);if(q.a<.4)discard;base=q.rgb;if(k==1)base*=skin;if(k==2){base*=hair;gloss=.22;sh=18.;}if(k==3){base*=.78;gloss=.25;}}
  else if(k==5)base=vec3(.62,.385,.25)*skin;
  else if(k==6){base=sweater*(.86+.14*sin(rest.x*820.)*(1.-sheen));gloss=.04+sheen;sh=20.+30.*sheen;}
  else if(k==7)base=shirt;else if(k==8){base=trousers;gloss=.04+sheen*.5;}else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
- vec3 sp;vec3 d=lights(w,N,V,sh,sp);float rim=pow(1.-max(dot(N,V),0.),3.);
+ ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
  vec3 col=base*(vec3(.014,.02,.036)+d*.95)+sp*gloss+base*rim*.3*d;frag=vec4(grade(col,w,eye),1.);}`);
 const glowPr=program(`layout(location=0) in vec2 a;uniform mat4 vp;uniform vec3 pos,rt,upv;uniform float size;out vec2 q;void main(){q=a;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*size,1.);}`,
 `in vec2 q;uniform vec3 colr;out vec4 frag;void main(){float d=length(q);frag=vec4(colr*(.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),1.);}`);
@@ -168,11 +169,31 @@ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMEN
 const pose=new Float32Array(FS);
 function sample(name,ph,wt){if(wt<=0)return;const [s,N]=info.clips[name],f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(ANIM[a+k]*(1-t)+ANIM[b+k]*t)}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
-function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...look_}}
+/*#women.js*/
+function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_)}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
 function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
- c.ph+=dt*max(v,.35)/mix(DW,DR,wr);c.idle+=dt/info.dur[c.clip];for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
-function setPose(c){pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2];sample(c.clip,c.idle,c.w[0]/s);sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s)}
+ c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
+// standing still: trunk and legs as the model was built, arms as in the middle of the walk, a little of the idle mixed in so he breathes
+const STAND=(()=>{const [s,N]=info.clips.walk,m=new Float32Array(FS),o=new Float32Array(FS);for(let i=0;i<N;i++)for(let k=0;k<FS;k++)m[k]+=ANIM[(s+i)*FS+k]/N;
+ for(let b=0;b<NB;b++){if(b<5||b>12){o[b*12]=o[b*12+5]=o[b*12+10]=1;continue}
+  const C=m.subarray(24,36),A=m.subarray(b*12,b*12+12);for(let r=0;r<3;r++){const q=[C[r],C[4+r],C[8+r]];for(let c=0;c<4;c++)o[b*12+r*4+c]=q[0]*(A[c]-(c===3?C[3]:0))+q[1]*(A[4+c]-(c===3?C[7]:0))+q[2]*(A[8+c]-(c===3?C[11]:0))}}
+ return o})();
+// the men have no dance clip, so theirs is worked out here from the standing pose: knees give on every second beat (the club's track runs at 170) with the feet planted,
+// hips go side to side over four, the trunk turns a little and the forearms come up. Bones: 0-4 trunk to head, 5-8 and 9-12 arms, 13-15 and 16-18 legs; matrices are 3 rows x 4.
+const M34={mul(a,b){const o=new Array(12);for(let r=0;r<3;r++)for(let c=0;c<4;c++)o[r*4+c]=a[r*4]*b[c]+a[r*4+1]*b[4+c]+a[r*4+2]*b[8+c]+(c===3?a[r*4+3]:0);return o},
+ at(m,p){return [0,1,2].map(r=>m[r*4]*p[0]+m[r*4+1]*p[1]+m[r*4+2]*p[2]+m[r*4+3])},
+ // a turn by angle t about unit axis u that carries point p to q
+ turn(u,t,p,q){const c=cos(t),s=sin(t),k=1-c,[x,y,z]=u,R=[c+x*x*k,x*y*k-z*s,x*z*k+y*s,y*x*k+z*s,c+y*y*k,y*z*k-x*s,z*x*k-y*s,z*y*k+x*s,c+z*z*k],o=[];for(let r=0;r<3;r++)o.push(R[r*3],R[r*3+1],R[r*3+2],q[r]-R[r*3]*p[0]-R[r*3+1]*p[1]-R[r*3+2]*p[2]);return o},
+ swing(a,b,p,q){const A=norm(a),B=norm(b),x=cross(A,B),l=hypot(...x);return M34.turn(l>1e-6?x.map(v=>v/l):[1,0,0],atan2(l,dot(A,B)),p,q)}};
+function groove(c){const t=BEAT/2+c.dance,dn=.5+.5*cos(t*2*PI),s=sin(t*PI),big=.8+.4*((c.dance*7)%1),P0=[1.25,.005,.62],T=[.034*s*big,.006,-.018-.030*dn*big];
+ const U=M34.mul(M34.turn([0,0,1],.10*s*big,P0,add(P0,T)),M34.turn([0,1,0],-.045*s*big,P0,P0)),ch=[1.25,.005,.98],C=M34.mul(U,M34.mul(M34.turn([0,0,1],-.16*s*big,ch,ch),M34.turn([1,0,0],.05+.045*dn,ch,ch))),nk=[1.25,.015,1.18],Hd=M34.mul(C,M34.turn([1,0,0],-.03+.10*dn,nk,nk));
+ const put=(b,m)=>{for(let k=0;k<12;k++)pose[b*12+k]=m[k]},st=b=>[...STAND.subarray(b*12,b*12+12)];put(0,U);put(1,U);put(2,C);put(3,Hd);put(4,Hd);
+ for(const [b,e,q] of [[5,[.9047,-.0216,.8641],1],[9,[1.5953,-.0216,.8641],-1]]){const E=M34.at(st(b+1),e),up=1.02+.22*s*q+.16*dn,F=M34.mul(C,M34.mul(M34.turn([0,0,1],-.42*q,E,E),M34.turn([1,0,0],-up,E,E)));put(b,M34.mul(C,st(b)));put(b+1,M34.mul(C,st(b+1)));put(b+2,M34.mul(F,st(b+2)));put(b+3,M34.mul(F,st(b+3)))}
+ for(const [b,H,K,A] of [[13,[1.1699,-.0263,.6],[1.1321,.0174,.2],[1.0971,.0578,-.17]],[16,[1.3301,-.0263,.6],[1.3679,.0174,.2],[1.4029,.0578,-.17]]]){
+  const h=M34.at(U,H),v=sub(A,h),L=hypot(...v),l1=hypot(...sub(K,H)),l2=hypot(...sub(A,K)),n=norm(v),D=min(L,l1+l2-1e-4),a=(D*D+l1*l1-l2*l2)/(2*D),r=sqrt(max(0,l1*l1-a*a)),pole=norm([n[0]*n[1],n[1]*n[1]-1,n[2]*n[1]]),k=add(h,add(mul(n,a),mul(pole,r)));
+  put(b,M34.swing(sub(K,H),sub(k,h),H,h));put(b+1,M34.swing(sub(A,K),sub(A,k),K,k));put(b+2,[1,0,0,0,0,1,0,0,0,0,1,0])}}
+function setPose(c){if(isW(c))return setPoseW(c);if(c.dance!==undefined)return groove(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2];const st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s)}
 /*#people.js*/
 
 /*#art.js*/
@@ -198,11 +219,10 @@ function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(
 // the beat: the music's own clock when the club cue is playing, otherwise 140 a minute
 let BEAT=0,beatN=0,lastPh=0;
 function beat(dt){const S=window.Sound13,st=S&&S.music&&S.music.state();if(st&&st.bpm>0&&st.section!=='stopped'&&st.section!=='ended'){if(st.phase<lastPh-.5)beatN++;lastPh=st.phase;BEAT=beatN+st.phase}else{BEAT+=dt*BPS;beatN=floor(BEAT)}}
-// sound, if ../audio/sound13.js was packed in: the club's cue heard through the wall in the corridor, opening up past the curtain; footsteps
+// sound, if ../audio/sound13.js was packed in: the club's cue heard through the wall in the corridor, opening up past the curtain
 function sound(p){const S=window.Sound13;if(!S||testing||state!=='play')return;if(!sound.on){sound.on=1;S.scene('siberia-door',{fade:1});S.door&&S.door('close',{heavy:true})}
  const o=clamp(.1+.22*(p.y+11)/10,.1,.32)+.68*clamp((p.y+1.6)/5,0,1);if(abs(o-(sound.o??-1))>.01){sound.o=o;S.music.openness(o)}
- const hall=p.y>1;if(hall!==sound.hall){sound.hall=hall;S.space&&S.space(hall?'club':'hall',hall?.25:.3)}
- const st=floor(p.ph*2);if(p.v>.4&&st!==sound.st&&S.step)S.step('stone',p.v>2.5?1.2:.8);sound.st=st}
+ const hall=p.y>1;if(hall!==sound.hall){sound.hall=hall;S.space&&S.space(hall?'club':'hall',hall?.25:.3)}}
 function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
@@ -216,7 +236,7 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){const b=BEAT*PI+n.dance;n.z=n.z0+.028*abs(sin(b));n.h=n.h0+.3*sin(b*.25+n.dance*3);n.roll=.05*sin(b);n.pit=.025*sin(b*2)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){if(isW(n))n.idle=BEAT/(n.clip==='sway'?8:4)+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;n.x+=(lane-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
@@ -241,8 +261,8 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  for(const k of chars){const ce=[k.x-c.eye[0],k.y-c.eye[1],k.z+1-c.eye[2]];if((hypot(ce[0],ce[1])<(k===player?.45:.5)&&abs(ce[2])<1.4)||dot(ce,fw)<-1.5)continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
   const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC),ox=-1.25,oz=.238;
-  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.uniform1f(charPr.u.sheen,k.sheen||0);gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
+  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.uniform1f(charPr.u.sheen,k.sheen||0);if(isW(k)){const r=hypot(k.x-c.eye[0],k.y-c.eye[1]);drawWoman(k,charPr.u,r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
  // see-through pass: mesh, plastic strips and glass blended over what is behind them, then light beams added on top
  gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,opaqueN,hallCount-opaqueN);gl.disable(gl.BLEND);gl.depthMask(true);
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
@@ -250,7 +270,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  for(const g of glows){gl.uniform3fv(glowPr.u.pos,g.p);gl.uniform1f(glowPr.u.size,g.r);gl.uniform3fv(glowPr.u.colr,g.c);gl.drawArrays(gl.TRIANGLES,0,6)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)}
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
-(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));
+(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);if(W_M){const w=new Image;w.src=W_M.src;await w.decode();W_M.tex=tex(w)}decorTex=tex(art(im));
  $('start').onclick=()=>{$('title').style.display='none';reset()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state],shot(o){Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}

@@ -36,7 +36,7 @@ Almost all of it is black. What you see, you see by a few lights and their refle
 - **Light.** 12 point lights, 13 strip lights (each optionally shadowed by one straight edge), 4 moving spots. The pinlights are two small pictures drawn at load: sharp dots for the ceiling and its reflections, soft pools for the light they throw down.
 - **The view** is painted once at load by `paintCity()` into a 4096 x 1024 picture, 240 degrees round, and looked up by direction, so it slides as you move. The shader moves the water and blinks the beacons.
 - **Speed.** A depth-only pass first, lighter meshes for people more than 2.6 m away and in reflections, all glows in one draw call. About 14 ms a frame at 1920 x 1080 and 9 ms at 1280 x 720 on an Apple M5. `pace()` lowers the resolution if a machine cannot keep up.
-- **The women** are a second model with its own skeleton (42 bones), clips, outfits and shading, packed from the local character sources by `build.py`. `altair.js` already has the engine edits it needs; do not run its `patch_engine.py` on this file again. In `CAST`, `wc` is the clip she plays and `wz` her height; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
+- **The women** are a second model with its own skeleton (42 bones), clips, outfits and shading, packed from the local character sources by `build.py`. `altair.js` already has the engine edits it needs; do not run its `patch_engine.py` on this file again (to update, replace the `women.js` and `women.glsl.js` blocks, keeping the `hairLod` argument of `drawWoman`: hair stays at full detail out to 12 m, since the lighter meshes lose strands). In `CAST`, `wc` is the clip she plays and `wz` her height; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
 - **Faces** get a warm key light from the side in the talking shots (`KEYS`).
 
 ## Checking it
@@ -52,7 +52,7 @@ Run them from a scratch folder, not from here: the browser leaves a `testprofile
 
 ## What is rough
 
-- The women's faces are smooth close up, and their hair shows flat strands in the closest shots. Only four faces, so in a full view some recur. The men are all the hero in other colours.
+- The women's faces are smooth close up. Only four faces, so in a full view some recur. The men are all the hero in other colours.
 - Vera wears a black halter and trousers; there is no leather jacket among the outfits. Mouths do not move.
 - The page is about 20 MB with the women in it.
 - No voices: the lines are subtitles. The doors do not open; you start just inside them.

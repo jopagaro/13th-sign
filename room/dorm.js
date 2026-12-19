@@ -13,7 +13,7 @@ function program(v,f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const k=gl.getActiveUniform(p,i).name.replace('[0]','');u[k]=gl.getUniformLocation(p,k)}return {p,u}}
 
 // ---------- layout ----------
-// Room 207, North Hall: Eli and Charlie's room, Friday 10:47 PM. 4.2 m west to east (x), 5.5 m south to north (y), 3 m ceiling.
+// Room 207, North Hall: Eli and Charlie's room, Friday 10:38 PM. 4.2 m west to east (x), 5.5 m south to north (y), 3 m ceiling.
 // The sash window is in the south wall, the door in the north wall. Everything is written in room coordinates measured from the
 // south-west corner; OX slides the room along x in the world, clear of the corridor shading the floor shader keeps near x = 0.
 const OX=2,RW=4.2,RD=5.5,DX=2.1,SEAT=[.86,1.5],STAND=[1.3,1.5],NCH=2;
@@ -480,13 +480,13 @@ function art(heroImg){const c=document.createElement('canvas');c.width=c.height=
   for(let i=0;i<22;i++){shape('#b89648',[[38+i*17.4,32],[45+i*17.4,39],[38+i*17.4,46],[31+i*17.4,39]]);shape('#b89648',[[38+i*17.4,h-46],[45+i*17.4,h-39],[38+i*17.4,h-32],[31+i*17.4,h-39]])}
   for(let i=0;i<w;i+=5){fill('#c8bc9a',i,0,2,9);fill('#c8bc9a',i,h-9,2,9)}grain(w,h,5000,['rgba(255,255,255,.04)','rgba(0,0,0,.14)']);for(let i=0;i<6;i++){const g=x.createRadialGradient(rn()*w,rn()*h,5,rn()*w,rn()*h,150);g.addColorStop(0,'rgba(200,180,150,.10)');g.addColorStop(1,'rgba(200,180,150,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}});
  // screens
- on('laptop',(w,h)=>{fill(grad(0,0,w,h,'#1c3f8c','#3f7fd0','#8fc0ea'),0,0,w,h);fill('#1d2f6a',0,h-18,w,18);fill('#3a9a4a',0,h-18,44,18);sans(9);text('#fff','10:47 PM',w-30,h-9);
+ on('laptop',(w,h)=>{fill(grad(0,0,w,h,'#1c3f8c','#3f7fd0','#8fc0ea'),0,0,w,h);fill('#1d2f6a',0,h-18,w,18);fill('#3a9a4a',0,h-18,44,18);sans(9);text('#fff','10:38 PM',w-30,h-9);
   fill('#ece9d8',22,16,170,150);fill('#2a56c6',22,16,170,16);sans(9);x.textAlign='left';text('#fff','Chatter — julian_r',28,25);sans(9,'normal');['julian_r: is he going','julian_r: BRO','cwhit: he keeps checking it','julian_r: lol','cwhit: 20 bucks she texts'].forEach((s,i)=>text(i%2?'#1b2a52':'#8a1420',s,28,46+i*15));fill('#fff',26,132,162,26);x.strokeStyle='#7a8aa8';x.strokeRect(26,132,162,26);
   fill('#22252c',206,40,96,112);fill('#0f1014',206,40,96,14);fill('#c8501e',214,62,80,50);sans(8);x.textAlign='center';text('#e9e2cf','VESPER LANE',254,124);fill('#3f7fd0',214,136,48,4);fill('#555a66',262,136,32,4)});
- on('phone',(w,h)=>{fill('#dfe9f6',0,0,w,h);fill('#2a4a8c',0,0,w,30);sans(15);text('#fff','VERA',w/2,16);fill('#fff',10,44,w-20,84);x.strokeStyle='#9ab';x.strokeRect(10,44,w-20,84);sans(17);text('#10131c','front gates.',w/2,72);text('#10131c','now.',w/2,100);sans(12,'normal');text('#3a4a66','10:47 PM',w/2,150);fill('#2a4a8c',0,h-22,w,22)});
- on('led',(w,h)=>{fill('#080304',0,0,w,h);const seg={0:'abcdef',1:'bc',4:'bcfg',7:'abc'},dig=(d,ox)=>{const s=seg[d],L=16,T=4;x.fillStyle='#ff2a1a';const H=(a,b)=>x.fillRect(ox+a+T,b,L-T,T),V=(a,b)=>x.fillRect(ox+a,b+T,T,L-T);
+ on('phone',(w,h)=>{fill('#dfe9f6',0,0,w,h);fill('#2a4a8c',0,0,w,30);sans(15);sans(24);text('#10131c','10:38',w/2,82);sans(12,'normal');text('#3a4a66','Fri 13 Oct',w/2,112);fill('#2a4a8c',0,h-22,w,22)});
+ on('led',(w,h)=>{fill('#080304',0,0,w,h);const seg={0:'abcdef',1:'bc',3:'abcdg',8:'abcdefg'},dig=(d,ox)=>{const s=seg[d],L=16,T=4;x.fillStyle='#ff2a1a';const H=(a,b)=>x.fillRect(ox+a+T,b,L-T,T),V=(a,b)=>x.fillRect(ox+a,b+T,T,L-T);
    if(s.includes('a'))H(0,12);if(s.includes('g'))H(0,12+L);if(s.includes('d'))H(0,12+2*L);if(s.includes('f'))V(0,12);if(s.includes('e'))V(0,12+L);if(s.includes('b'))V(L,12);if(s.includes('c'))V(L,12+L)};
-  dig(1,8);dig(0,34);fill('#ff2a1a',62,24,4,4);fill('#ff2a1a',62,38,4,4);dig(4,72);dig(7,98)});
+  dig(1,8);dig(0,34);fill('#ff2a1a',62,24,4,4);fill('#ff2a1a',62,38,4,4);dig(3,72);dig(8,98)});
  on('crt',(w,h)=>{fill('#0d1310',0,0,w,h);const g=x.createRadialGradient(w*.5,h*.5,10,w*.5,h*.5,170);g.addColorStop(0,'rgba(60,84,74,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
   x.save();x.transform(1,-.08,.12,1,0,0);fill('rgba(150,180,235,.28)',34,40,54,84);fill('#0d1310',59,40,3,84);fill('#0d1310',34,80,54,3);x.restore()});
  on('kb',(w,h)=>{fill('#b0a892',0,0,w,h);for(let r=0;r<5;r++)for(let i=0;i<19;i++){if(r===4&&i>3&&i<12){if(i===4)fill('#cfc8b4',14+i*19.5,10+r*19,8*19.5-3,16);continue}fill('#cfc8b4',14+i*19.5+(r%2)*4,10+r*19,16,16)}});
@@ -515,27 +515,36 @@ let atlasTex,decorTex;
 
 // ---------- camera, input, game ----------
 const keys={};let camYaw=3.6,camPitch=.16,dragging=false,state='intro',clock=0,free=null,sim=null,lastLook=-9,camD=2.9,camX=OX+SEAT[0],camY=SEAT[1],camZ=0,fovK=0,rise=0;
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR'&&state==='done')reset();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)keys.use=1;if(e.code==='KeyR'&&state==='done'&&!handing)reset();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const lookBy=(dx,dy,s)=>{camYaw+=dx*s;camPitch=clamp(camPitch+dy*s*.8,-.3,.65);lastLook=clock};
 cv.addEventListener('pointerdown',e=>{dragging=true;if(state==='play'&&e.pointerType==='mouse'&&cv.requestPointerLock){const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}});addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{const lock=document.pointerLockElement===cv;if(lock||dragging)lookBy(e.movementX,e.movementY,lock?.0026:.005)});
 const $=id=>document.getElementById(id);
-function reset(){Object.assign(player,{x:OX+SEAT[0],y:SEAT[1],z:0,h:PI/2,v:0,vx:0,vy:0,mixk:0});rise=0;camZ=0;camYaw=3.6;camPitch=.16;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
+function reset(){Object.assign(player,{x:OX+SEAT[0],y:SEAT[1],z:0,h:PI/2,v:0,vx:0,vy:0,mixk:0});rise=0;camZ=0;camYaw=3.6;camPitch=.16;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;handing=false;const s=snd();if(s){s.start&&s.start();s.scene('dorm-night',{fade:2})}
+ if(onStep()==='bed'){rise=1;Object.assign(player,{x:OX+DX,y:RD-.6,h:PI,mixk:1});camX=player.x;camY=player.y;camYaw=PI}}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 // where the player's centre may be (the room, less a body's half-width), and the furniture that blocks him
 const RB=(x0,y0,x1,y1)=>[x0+OX,y0,x1+OX,y1],AREAS=[RB(.26,.26,RW-.26,RD-.25)],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
-const BOXES=[RB(-1,-1,1.28,2.46),RB(2.92,-1,6,2.46),RB(.9,-1,3.3,.78),RB(-1,2.38,.9,4.16),RB(.76,3.06,1.36,3.66),RB(3.3,2.38,6,4.16),RB(2.86,2.95,3.5,3.55),RB(-1,4.66,1.42,6),RB(2.88,4.9,6,6),RB(-1,4.02,.72,4.9),RB(.62,3.9,1.08,4.24),RB(3.5,4.0,6,5.0)];
+const BOXES=[RB(-1,-1,1.28,2.46),RB(2.92,-1,6,2.46),RB(.9,-1,3.3,.78),RB(-1,2.38,.9,4.16),RB(.76,2.9,1.58,3.88),RB(3.3,2.38,6,4.16),RB(2.86,2.95,3.5,3.55),RB(-1,4.66,1.42,6),RB(2.88,4.9,6,6),RB(-1,4.02,.72,4.9),RB(.5,3.8,1.26,4.36),RB(3.2,4.0,6,5.0),RB(1.4,5.0,1.74,6),RB(2.56,4.95,2.9,6)];
 const floorZ=()=>0;
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
 function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
- for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
+ for(let k=0;k<2;k++){for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
+ // people may have pushed him: if that put him past a wall, he stays where he was
+ if(!inA(c.x,c.y)){c.x=ox;c.y=oy;c.vx=c.vy=0}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
- return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
+ return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(2)||b(7)||b(10)),use:!!b(0)}}
+// ---------- the mission layer (../systems), when it is packed in ----------
+const S13=()=>testing?null:window.Sign13,onStep=()=>{const S=S13();return S&&S.mission.here&&S.mission.step()?S.mission.step().id:''};let handing=false,padUse=false,atDoor=false;
+// the night begins: Vera has not texted yet, so there is no leaving until she has. Coming home, it is the bed he has to reach
+const waiting=()=>onStep()==='room'&&!S13().phone.delivered('vera-gates');
+const texting=()=>S13().phone.threads().some(t=>/vera/i.test(t.id||t.who||t.from||t.name||''));
 function update(dt){clock+=dt;const p=player;
+ if(S13()&&S13().busy){p.vx=p.vy=p.v=0;keys.use=0;$('tip').style.opacity=0;for(const c of chars)animate(c,dt);camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);return}
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
- const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
- const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
+ const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
+ const g=pad();if(g){if(g.use&&!padUse)keys.use=1;padUse=g.use;f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
  if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  // he starts sitting on the edge of his bed: the first push on the stick stands him up and off it before he can walk
@@ -551,16 +560,21 @@ function update(dt){clock+=dt;const p=player;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
- if(state==='play'){$('goal').textContent='Leave the room quietly';if(p.y>RD-.55&&abs(p.x-OX-DX)<.5)leave()}}
+ if(state==='play'){const home=onStep()==='bed',d=hypot(p.x-OX-DX,p.y-RD+.3);atDoor=!home&&d<1.15;$('goal').textContent=onStep()?'':'Leave the room quietly';
+  const el=$('tip'),tx=home?'':atDoor?waiting()?texting()?'Not yet. She is still texting':'Not yet. She has not texted':'Slip out':'';if(tx&&el.dataset.t!==tx+!!g){el.dataset.t=tx+!!g;el.innerHTML=waiting()?tx:'<b>'+(g?'A':'E')+'</b>'+tx}el.style.opacity=tx?1:0;
+  if(home){if(hypot(p.x-OX-STAND[0],p.y-STAND[1])<.6&&clock>1)leave()}else if(atDoor&&!waiting()&&keys.use)leave()}keys.use=0}
 // scene hand-off: opened with #next=<relative url>, fade out and go there; otherwise show this scene's own end card
-function leave(){state='done';const n=/next=([^&]+)/.exec(location.hash),e=$('end');if(n){e.innerHTML='';setTimeout(()=>location.href=decodeURIComponent(n[1]),1700)}e.style.opacity=1}
+function leave(){state='done';$('tip').style.opacity=0;const s=snd();s&&s.door&&onStep()!=='bed'&&s.door('open',{gain:.5});if(S13()&&S13().goal()){handing=true;return}$('end').style.opacity=1}
+const snd=()=>testing?null:window.Sound13;
 // where the camera may be: the room a little off the walls, less the wardrobe and bookcase corners and the air over Charlie's chair
 const CAM=[RB(.3,.3,2.6,4.72),RB(2.6,.3,RW-.3,2.7),RB(2.6,3.8,RW-.3,4.72),RB(1.5,4.7,2.85,RD-.32)],inC=(x,y)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
 function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)];let dist=3.0;
  for(let s=.15;s<=3.01;s+=.15)if(!inC(t[0]-d[0]*s,t[1]-d[1]*s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;inC(t[0]-d[0]*m,t[1]-d[1]*m)?a=m:b=m}dist=a;break}
- if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.25-min(0,camZ))/d[2]);return {t,d,dist:max(dist,.6)}}
-function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+ if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.25-min(0,camZ))/d[2]);return {t,d,dist:max(dist,.05)}}
+function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);for(let i=0;i<6&&!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o);i++)o=i<5?o*.7:0;const sx=d[1]*o,sy=-d[0]*o;
+ // with his back to a wall there is no room behind him: the camera stays inside the room, rises and looks down past his shoulder
+ const up=clamp(1.5-dist,0,1.2)*.62;let ex=t[0]-d[0]*dist+sx,ey=t[1]-d[1]*dist+sy;if(!inC(ex,ey)){let b=1e9,q=[ex,ey];for(const a of CAM){const x=clamp(ex,a[0],a[2]),y=clamp(ey,a[1],a[3]),k=hypot(x-ex,y-ey);if(k<b){b=k;q=[x,y]}}[ex,ey]=q}
+ return {eye:[ex,ey,min(HT-.4,t[2]-d[2]*dist+.12+up)],at:[t[0]+sx+d[0]*up,t[1]+sy+d[1]*up,t[2]+.1-up*.25],fov:.95+.07*fovK+up*.16}}
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=shotSize[0];cv.height=shotSize[1]}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
@@ -582,9 +596,12 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)}
 let shotSize=[1280,720],last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
 (async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));
- $('start').onclick=()=>{$('title').style.display='none';reset()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
+ // opened by the mission: straight in. Opened by hand: this is the first page of Friday night, and the button begins it from here
+ const S=S13(),go=()=>{$('title').style.display='none';reset()};const begin=s=>S.after(1500,()=>s.onEnter&&s.onEnter(S,{}));if(S){S.boot({manual:true});const cur=S.mission.step();if(S.mission.here){go();begin(cur)}else if(/[#&]next=/.test(location.hash))go();
+  else if(cur&&!S.state.finished){const b=$('again');b.style.display='';b.onclick=()=>S.go()}}
+ $('start').onclick=()=>{if(!S||state!=='intro'){go();return}state='begin';S.ui.fade(true,350).then(()=>{S.reset();S.time.set('22:38');$('title').style.display='none';return S.ui.card({date:S.time.dayLabel(),title:'Front Gates',sub:S.time.label()},1900)}).then(()=>{S.mission.start('friday','room');S.save();go();begin(S.mission.step());S.ui.fade(false)})};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
- window.demo={pos:()=>[player.x,player.y,state],shot(o){if(o.size)shotSize=o.size;if(o.seat){reset();$('toast').style.opacity=0}else if(o.x!==undefined){rise=1;player.mixk=1}Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}
+ window.demo={pos:()=>[player.x,player.y,state],shot(o){if(o.size)shotSize=o.size;if(o.seat){reset();}else if(o.x!==undefined){rise=1;player.mixk=1}Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}
   player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??.1;free=o.cam||null;state='play';lastLook=o.auto?-9:1e9;$('title').style.display='none';
   sim={f:o.f??((o.v||0)>0?1:0),r:o.r??0,run:o.run??((o.v||0)>2),to:o.to};
   for(let i=0;i<(o.steps??60);i++){update(1/60);if(o.x!==undefined&&!o.move){player.x=o.x;player.y=o.y;camX=o.x;camY=o.y}}draw();return cv.toDataURL('image/jpeg',.93).split(',')[1]}};
