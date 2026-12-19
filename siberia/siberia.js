@@ -211,7 +211,7 @@ const lookBy=(dx,dy,s)=>{camYaw+=dx*s;camPitch=clamp(camPitch+dy*s*.8,-.3,.65);l
 cv.addEventListener('pointerdown',e=>{dragging=true;if(state==='play'&&e.pointerType==='mouse'&&cv.requestPointerLock){const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>{})}});addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{const lock=document.pointerLockElement===cv;if(lock||dragging)lookBy(e.movementX,e.movementY,lock?.0026:.005)});
 const $=id=>document.getElementById(id);
-function reset(){Object.assign(player,{x:START.x,y:START.y,z:0,h:START.h,v:0,vx:0,vy:0});player.z=camZ=floorZ(player.x,player.y);camYaw=START.h;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
+function reset(){Object.assign(player,{x:START.x,y:START.y,z:0,h:START.h,v:0,vx:0,vy:0});player.z=camZ=floorZ(player.x,player.y);camYaw=START.h;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;if(!campaign?.mission.here)$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
 const clear=(x,y)=>inA(x,y)&&!BOXES.some(b=>(b[4]===undefined||b[4]===LV())&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
@@ -230,15 +230,135 @@ function beat(dt){const S=window.Sound13,st=S&&S.music&&S.music.state();if(st&&s
 function sound(p){const S=window.Sound13;if(!S||testing||state!=='play')return;if(!sound.on){sound.on=1;S.scene('siberia-door',{fade:1});S.door&&S.door('close',{heavy:true})}
  const o=clamp(.1+.22*(p.y+11)/10,.1,.32)+.68*clamp((p.y+1.6)/5,0,1);if(abs(o-(sound.o??-1))>.01){sound.o=o;S.music.openness(o)}
  const hall=p.y>1;if(hall!==sound.hall){sound.hall=hall;S.space&&S.space(hall?'club':'hall',hall?.25:.3)}}
+// The two visits share the room. A checkpoint after the key or the room
+// checks resumes with the walk out, without replaying either conversation.
+const campaign=testing?null:window.Sign13;
+let outbound=false;
+function leaveClub(){
+ outbound=true;state='play';
+ campaign.mission.objective(campaign.mission.step().id==='going-home'?'Get back to the Porsche':'Take the key outside to the bikes');
+}
+function byBikes(){
+ Object.assign(player,{x:GOAL.x+.55,y:GOAL.y-1.16,h:atan2(-.55,1.16),vx:0,vy:0});
+ camX=player.x;camY=player.y;camYaw=player.h;player.z=camZ=floorZ(camX,camY);
+}
+const gemma=npcs.find(n=>n.x===GOAL.x&&n.y===GOAL.y);
+function bikeTalk(id){
+ state='talk';$('goal').textContent='';$('keys').textContent='';
+ return campaign.dialogue.play(id,{letterbox:true,onLine(who){
+  player.clip=who==='ELI'?'talk':'idle';
+  gemma.clip=who==='GEMMA'?'talk':'stand';
+ }}).then(()=>{player.clip='idle';gemma.clip='stand'});
+}
+async function returnVisit(){
+ const S=campaign;
+ state='talk';
+ if(!S.flag('dlg.siberia-after'))await bikeTalk('siberia-after');
+ await S.phone.receiveScript('charlie-room-checks');
+ if(!S.flag('dlg.siberia-briggs')){
+  await new Promise(resolve=>S.after(1900,resolve));
+  await bikeTalk('siberia-briggs');
+ }
+ leaveClub();
+}
+// Theo calls back from inside the machine room. The other two conversations
+// follow their actors, so stepping directly under the mezzanine cannot start one.
+const sideTalks=[
+ {id:'siberia-theo',target:{x:5.55,y:16.35,z:0},radius:2.65,label:'Call into the computer room'},
+ {id:'siberia-line',radius:2.4,label:'Ask about the line'},
+ {id:'siberia-barman',radius:2.25,label:'Talk to the barman'}
+];
+for(const t of sideTalks){
+ t.actor=npcs.find(n=>n.talkId===t.id);
+ if(t.actor)t.target=t.actor;
+}
+const controls=$('keys').textContent;
+let speaking=null,lightsTouched=-10;
+function nearbyTalk(p){
+ if(outbound||state!=='play')return;
+ return sideTalks.find(({target:q,radius})=>q&&abs(p.z-q.z)<.65&&hypot(p.x-q.x,p.y-q.y)<radius);
+}
+function talkToGuest(){
+ const t=nearbyTalk(player);
+ if(!t||campaign.busy)return;
+ const {id,actor}=t,key='talk.'+id,n=campaign.flag(key)||0;
+ const more=window.Sign13Data.dialogue[id+'.repeat'];
+ const clip=actor?.clip,heading=actor?.h;
+ speaking=t;
+ campaign.dialogue.play(n&&more?[more[min(n,more.length)-1]]:id,{
+  onLine(who){
+   player.clip=who==='ELI'?'talk':'idle';
+   if(actor)actor.clip=who&&who!=='ELI'?'talk':clip;
+   // On the second repeat, the dance floor dips on "I touched it."
+   if(id==='siberia-theo'&&n===2)lightsTouched=clock;
+  },
+  onEnd(){
+   player.clip='idle';speaking=null;
+   if(actor){actor.clip=clip;actor.h=heading}
+   campaign.flag(key,n+1);campaign.save();
+  }
+ });
+}
+function guestHint(p){
+ const S=campaign;
+ if(S.busy)return '';
+ const t=nearbyTalk(p);
+ if(t){
+  const label=t.id==='siberia-theo'&&S.flag('talk.'+t.id)?'Talk to Theo':t.label;
+  return (S.input.device==='pad'?'A':'E')+' · '+label;
+ }
+ if(!outbound&&p.z<.65){
+  if(p.x>2&&p.y>12.8&&!S.flag('talk.siberia-theo'))return 'A familiar voice behind the computers';
+  if(p.x>3.4&&p.y>5&&p.y<8.6&&!S.flag('talk.siberia-line'))return 'Someone is waiting upstairs';
+ }
+ return controls;
+}
+function campaignTick(p){
+ const S=campaign,target=outbound?START:GOAL,d=hypot(p.x-target.x,p.y-target.y);
+ const hint=guestHint(p);
+ if($('keys').textContent!==hint)$('keys').textContent=hint;
+ $('goal').textContent=S.busy?'':(outbound?'Exit':GOAL.label)+' · '+d.toFixed(0)+' m';
+ if(S.busy||p.z>=1)return;
+ if(outbound){
+  if(p.y<START.y+1.2){state='done';S.goal()}
+ }else if(d<GOAL.r){
+  bikeTalk('siberia-gemma').then(()=>{
+   S.flag('contact.gemma',1);S.mission.task('gemma');leaveClub();
+  });
+ }
+}
+function startCampaign(){
+ const S=campaign;if(!S)return;
+ S.boot({manual:true,fadeIn:false});S.ui.fade(false,1);
+ if(!S.mission.here){S.phone.enabled=false;return}
+ $('start').onclick();
+ $('place').lastChild.textContent='Level B2 · Saturday · '+S.time.label();
+ S.input.on('advance',talkToGuest);
+ if(S.mission.step().id==='going-home'){
+  byBikes();state='talk';S.after(1500,returnVisit);
+ }else if(S.mission.tasksLeft()===0){
+  byBikes();leaveClub();
+ }else{
+  if(!S.flag('dlg.siberia-door')){
+   state='talk';S.after(1500,()=>S.dialogue.play('siberia-door').then(()=>state='play'));
+  }
+  S.after(60000,()=>{if(!outbound)S.phone.receiveScript('charlie-did-you-ask')});
+ }
+}
 function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
- const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
+ const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE&&!campaign?.mission.here?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
+ if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||campaign?.busy)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
  const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
+ if(speaking){
+  const {target,actor}=speaking,heading=atan2(target.x-p.x,target.y-p.y);
+  p.h+=angd(heading,p.h)*ease(7,dt);
+  if(actor)actor.h+=angd(heading+PI,actor.h)*ease(6,dt);
+ }
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
@@ -247,7 +367,7 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;n.x+=(lane-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
- if(state==='play'){const gd=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.label+' · '+gd.toFixed(0)+' m';if(gd<GOAL.r&&p.z<1){state='done';finish()}}}
+ if(state==='play'){if(campaign?.mission.here)return campaignTick(p);const gd=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.label+' · '+gd.toFixed(0)+' m';if(gd<GOAL.r&&p.z<1){state='done';finish()}}}
 // scene hand-off: with #next=<relative url> fade out and go there, otherwise show this scene's end card
 function finish(){const nx=(location.hash.match(/next=([^&]+)/)||[])[1];if(nx){$('fade').style.opacity=1;setTimeout(()=>{location.href=decodeURIComponent(nx)},1700)}else $('end').style.opacity=1}
 // where the camera may be: boxes of free air (CAM) less the solid lumps inside them (CAMX), both from scene.js
@@ -266,7 +386,8 @@ function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.004,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
- const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-BEAT%1)**2-.35))],i*4);LC.set(l.c,i*3)});
+ const floorLight=1-.75*sin(PI*clamp((clock-lightsTouched)/2.5,0,1))**2;
+ const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(l.bt?floorLight:1)*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-BEAT%1)**2-.35))],i*4);LC.set(l.c,i*3)});
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
  common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
@@ -293,4 +414,4 @@ let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt)
   if(o.z!==undefined)player.z=o.z;player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??.1;free=o.cam||null;state='play';lastLook=o.auto?-9:1e9;$('title').style.display='none';
   sim={f:o.f??((o.v||0)>0?1:0),r:o.r??0,run:o.run??((o.v||0)>2),to:o.to};
   for(let i=0;i<(o.steps??60);i++){update(1/60);if(o.x!==undefined&&!o.move){player.x=o.x;player.y=o.y;camX=o.x;camY=o.y}}draw();return cv.toDataURL('image/jpeg',.93).split(',')[1]}};
- if(!testing)requestAnimationFrame(loop);else draw();window.ready=true})();
+ if(!testing)requestAnimationFrame(loop);else draw();startCampaign();window.ready=true})();

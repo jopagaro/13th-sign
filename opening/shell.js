@@ -96,10 +96,10 @@ const under=(env,c)=>{for(const d of env.open){const [s,t]=d.local(env,c.eye[0],
 const camOf=env=>{const c=env.scene.camera();if(env.scene.free)return c;const n=under(env,c),p=env.scene.player,k=smooth(2.1,.9,Math.hypot(n.eye[0]-p.x,n.eye[1]-p.y));return k?{eye:n.eye,at:n.at,fov:n.fov+.3*k}:n};
 function eyeOf(env){const c=camOf(env);if(!drift||env.scene.free)return c;const k=drift.k*drift.k*(3-2*drift.k);return {eye:c.eye.map((v,i)=>v+drift.e[i]*k),at:c.at.map((v,i)=>v+drift.a[i]*k),fov:c.fov+drift.f*k}}
 // a scene he is about to see is drawn a few times beforehand into a corner that is painted over at once, so its first real picture is not a slow one
-function picture(gl){size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
+function picture(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
  const c=eyeOf(active),d=active.open[0];stat.two=0;
  if(d){const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},inOther=s>0,front=inOther?o:active,back=inOther?active:o,cf=inOther?C2:c,cb=inOther?c:C2;
-  shadowOf(d,active);const r=CUT(front)?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
+  shadowOf(d,active);const r=CUT(front)&&!front.home?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
   if(r){stat.two=1;const X=v=>Math.max(0,Math.floor((v*.5+.5)*cv.width)),Y=v=>Math.max(0,Math.floor((v*.5+.5)*cv.height)),R=[X(r[0]),Y(r[1]),X(r[2])-X(r[0])+2,Y(r[3])-Y(r[1])+2];
    back.over=false;back.hero=ps>-.7?1:0;
    if(CUT(back)){back.behind=true;back.rect=R;back.scene.drawWith(cb);back.behind=false;back.rect=null}else{gl.enable(gl.SCISSOR_TEST);gl.scissor(...R);back.scene.drawWith(cb);gl.disable(gl.SCISSOR_TEST)}front.over=true}else front.over=false;
@@ -120,5 +120,5 @@ function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;
   const C=active.scene.cam;if(Math.abs(s)<1.3&&Math.abs(t)<.7&&p.v>.4&&C.since>.5){const q=active===d.a.env?d.a.h:d.b.h+Math.PI,dir=Math.cos(p.h-q)>0?q:q+Math.PI;if(Math.cos(p.h-q)>.5||Math.cos(p.h-q)<-.5)active.scene.cam={camYaw:C.camYaw+wrap(dir-C.camYaw)*(1-Math.exp(-2.6*dt))}}}
  director.step(dt)}
 // Draw every scene once in each of the ways it will be drawn (alone, behind, over another, Eli solid and part faded), so no program is first used in the middle of a step
-function warm(envs){const gl=GL,was=active;cv.width=256;cv.height=144;for(const e of envs){active=e;for(const [over,hero] of [[false,1],[true,.5],[true,1]]){e.over=over;e.hero=hero;e.scene.drawWith(null)}e.over=false;e.hero=1}active=was;const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
+function warm(envs){const gl=GL,was=active;gl.bindFramebuffer(gl.FRAMEBUFFER,null);cv.width=256;cv.height=144;for(const e of envs){active=e;for(const [over,hero] of [[false,1],[true,.5],[true,1]]){e.over=over;e.hero=hero;e.scene.drawWith(null)}e.over=false;e.hero=1}active=was;const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
 let last=0;function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;if(active){pace(raw);step(dt);picture(GL)}requestAnimationFrame(loop)}

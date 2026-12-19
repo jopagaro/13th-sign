@@ -1,0 +1,345 @@
+{
+ "meta": {
+  "title": "Friday night, part two: what is said while driving",
+  "how_to_play": [
+   "Keys are the `id` of each road's ROUTE. `grid` is said during the crane shot before the start; `grid_cold` takes its place if the talk outside Altair was not played.",
+   "`at`: said or texted once when Eli gets to `s` metres. `texts` names a thread in texts.json. `near`: wait until that racer is within 30 m.",
+   "`won` or `lost`, then `after`, with the cars standing at the end and the picture clear; the caption card comes after it.",
+   "`flag` keeps the result in the save (1 or 0). Won or lost, the night goes on.",
+   "`when` replaces the time on the road's own title, so that the drive is over before the 1:00 AM card.",
+   "`after`: not before this value of the run is set (the race time at which something happened), and then a second and a half later."
+  ]
+ },
+ "road": {
+  "aries": {
+   "title": "ARIES, 12:10 AM",
+   "flag": "aries.won",
+   "grid": [
+    {
+     "who": "ARIA",
+     "text": "Stay off the streetcar tracks."
+    },
+    {
+     "who": "ELI",
+     "text": "Why?"
+    },
+    {
+     "who": "ARIA",
+     "text": "They're slippery."
+    },
+    {
+     "who": "ARIA",
+     "text": "That's me being nice."
+    }
+   ],
+   "grid_cold": [
+    {
+     "who": "ELI",
+     "text": "Do you know where Vera went?"
+    },
+    {
+     "who": "ARIA",
+     "text": "I'll tell you on the pier."
+    },
+    {
+     "who": "ELI",
+     "text": "What pier?"
+    },
+    {
+     "who": "ARIA",
+     "text": "The one at the end."
+    }
+   ],
+   "at": [
+    {
+     "s": 700,
+     "texts": "charlie-friend"
+    },
+    {
+     "s": 2450,
+     "texts": "charlie-seb"
+    }
+   ],
+   "won": [
+    {
+     "who": "ARIA",
+     "text": "Siberia."
+    },
+    {
+     "who": "ELI",
+     "text": "What?"
+    },
+    {
+     "who": "ARIA",
+     "text": "Where she went."
+    },
+    {
+     "who": "ELI",
+     "text": "What's Siberia?"
+    },
+    {
+     "who": "ARIA",
+     "text": "A basement."
+    }
+   ],
+   "lost": [
+    {
+     "who": "ARIA",
+     "text": "You lifted."
+    },
+    {
+     "who": "ELI",
+     "text": "There was a car."
+    },
+    {
+     "who": "ARIA",
+     "text": "Yeah. I went around it."
+    },
+    {
+     "who": "ELI",
+     "text": "So you're not telling me."
+    },
+    {
+     "who": "ARIA",
+     "text": "She's at Siberia. I'm going anyway."
+    }
+   ],
+   "after": [
+    {
+     "who": "ARIA",
+     "text": "When's your birthday?"
+    },
+    {
+     "who": "ELI",
+     "text": "December. Why?"
+    },
+    {
+     "who": "ARIA",
+     "text": "No reason."
+    },
+    {
+     "who": "ARIA",
+     "text": "Follow me. And answer your phone."
+    }
+   ]
+  },
+  "cruise-altair-siberia": {
+   "title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.",
+   "at": [
+    {
+     "s": 110,
+     "lines": [
+      {
+       "who": "ELI",
+       "text": "Hello?"
+      },
+      {
+       "who": "ARIA",
+       "text": "You drive like somebody's dad."
+      },
+      {
+       "who": "ELI",
+       "text": "How'd you get my number?"
+      },
+      {
+       "who": "ARIA",
+       "text": "You gave it to Vera."
+      }
+     ]
+    },
+    {
+     "s": 430,
+     "lines": [
+      {
+       "who": "ELI",
+       "text": "Does everybody have it?"
+      },
+      {
+       "who": "ARIA",
+       "text": "No."
+      },
+      {
+       "who": "ARIA",
+       "text": "Gemma does."
+      }
+     ]
+    },
+    {
+     "s": 780,
+     "lines": [
+      {
+       "who": "ELI",
+       "text": "Who's Gemma?"
+      },
+      {
+       "who": "ARIA",
+       "text": "You'll like her."
+      },
+      {
+       "who": "ARIA",
+       "text": "Don't lend her anything."
+      }
+     ]
+    },
+    {
+     "s": 1040,
+     "lines": [
+      {
+       "who": "ARIA",
+       "text": "What is that?"
+      },
+      {
+       "who": "ELI",
+       "text": "The tape."
+      },
+      {
+       "who": "ARIA",
+       "text": "Change it."
+      },
+      {
+       "who": "ELI",
+       "text": "It doesn't come out."
+      }
+     ]
+    },
+    {
+     "s": 1580,
+     "texts": "julian-in-the-city"
+    },
+    {
+     "s": 1900,
+     "cue": "vera-passes",
+     "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.",
+     "lines": [
+      {
+       "who": "ARIA",
+       "text": "Did you see that?"
+      },
+      {
+       "who": "ELI",
+       "text": "See what?"
+      },
+      {
+       "who": "ARIA",
+       "text": "Nothing."
+      }
+     ],
+     "after": "life.vera.passed"
+    }
+   ],
+   "when": "Saturday 12:40 AM"
+  },
+  "gemini": {
+   "title": "GEMINI, 2:00 AM",
+   "flag": "gemini.won",
+   "grid": [
+    {
+     "who": "GEMMA",
+     "text": "One right. Then it's all left."
+    },
+    {
+     "who": "ELI",
+     "text": "That's it?"
+    },
+    {
+     "who": "GEMMA",
+     "text": "And the water."
+    },
+    {
+     "who": "THEO",
+     "text": "Which water?"
+    }
+   ],
+   "at": [
+    {
+     "s": 2420,
+     "near": "Theo",
+     "lines": [
+      {
+       "who": "THEO",
+       "text": "I'm fine!"
+      }
+     ]
+    }
+   ],
+   "won": [
+    {
+     "who": "GEMMA",
+     "text": "Again."
+    },
+    {
+     "who": "ELI",
+     "text": "Now?"
+    },
+    {
+     "who": "ARIA",
+     "text": "There was a truck."
+    },
+    {
+     "who": "GEMMA",
+     "text": "There's always a truck."
+    }
+   ],
+   "lost": [
+    {
+     "who": "GEMMA",
+     "text": "You brake like you're sorry."
+    },
+    {
+     "who": "ELI",
+     "text": "I was sorry."
+    },
+    {
+     "who": "THEO",
+     "text": "Did anybody see that?"
+    },
+    {
+     "who": "GEMMA",
+     "text": "Everybody saw that."
+    }
+   ]
+  },
+  "home": {
+   "title": "GOING HOME, 3:15 AM",
+   "flag": "home.won",
+   "grid": [
+    {
+     "who": "THEO",
+     "text": "I know a shortcut."
+    },
+    {
+     "who": "ELI",
+     "text": "Is it a road?"
+    },
+    {
+     "who": "THEO",
+     "text": "Part of it."
+    }
+   ],
+   "at": [
+    {
+     "s": 1180,
+     "texts": "charlie-pipe"
+    },
+    {
+     "s": 2900,
+     "texts": "charlie-feet"
+    },
+    {
+     "s": 3650,
+     "texts": "theo-pond"
+    },
+    {
+     "s": 4250,
+     "texts": "charlie-your-feet"
+    },
+    {
+     "s": 5200,
+     "texts": "charlie-shoe"
+    }
+   ],
+   "won": [],
+   "lost": []
+  }
+ }
+}

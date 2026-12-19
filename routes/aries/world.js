@@ -1,13 +1,22 @@
 // ARIES: the waterfront race. Friday night after rain, from the kerb outside Altair along the bay to the end of the Long Pier.
 // world.js holds the road line, the materials (one shader), baked lamp light, the mirror pass that puts the city in the wet road,
 // and drawing. landmarks.js paints the sign and facade sheets and places everything beside the road.
+// Aria reads the player: up to `free` metres she keeps to these gaps (metres ahead, minus is behind), so the lead changes hands three or four times.
+// From there she drives her own race: `pace` is a share of a clean line, `mercy` and `chase` how far she follows a slower or a faster player.
+const DUEL={free:2950,pace:1.06,mercy:.80,chase:.4,script:[[0,6],[250,18],[480,21],[720,9],[900,-3],[1250,-6],[1450,-3],[1700,10],[2050,15],[2250,7],[2450,-3],[2750,-5],[2960,3],[4000,3]]};
+// One-way boulevard: everybody on it drives with you. Slow cars keep to the two outer lanes; two are met in a middle lane on open straights.
 const ROUTE={id:'aries',title:'ARIES',place:'The Embarcadero, Port Aurelia',when:'S A T U R D A Y    12:10  AM',region:'PORT AURELIA    /    OCTOBER 2006',
  dest:'The Long Pier',length:4000,mode:'race',sky:'night',half:5.95,startX:2.1,fog:210,sight:60,
- opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:1.07,lane:-.6,amp:1.15,grid:[5.5,-1.9]}],
- parked:{kinds:['saloon','offroad','taxi']},people:true,
+ opponents:[{name:'Aria',kind:'car',mesh:'aria',lane:-.6,amp:1.1,grid:[5.5,-1.9],duel:DUEL}],
+ traffic:{density:.75,lanes:[[-5.25,1],[5.25,1]],speed:[17,24],from:420,to:3250,kinds:['saloon','offroad','saloon'],meet:[[1080,-1.75,1],[2560,1.75,1]]},
+ parked:{kinds:['saloon','offroad','taxi']},people:true,air:s=>[560,.050,.046,.074],
+ // on the way to another scene both cars roll on to the pier end and stop there; on its own the race ends on its result card with the retry
+ stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4140:0,
  sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Ascension Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
  checkpoints:[660,1640,2640,3330],tunnels:[[300,700]]
 };
+// Aria's car keeps its own red. So that a red car ahead is always hers, the kit's burgundy traffic is slate blue on this road.
+function setupRoute(){PAINTS.burgundy=[.09,.14,.20]}
 const finish=ROUTE.length,track=[],roadStart=-150,roadEnd=4330;
 // Net changes of direction: [start, end, yaw gained]. The bay is on the right for the whole race once the first corner is behind you.
 const bends=[[215,325,-1.05],[400,600,.62],[650,800,-.52],[900,1130,.42],[1260,1470,-.5],[1560,1690,.4],[1890,2090,-.42],[2200,2310,.98],[2420,2620,-.62],[2700,2880,.3],[2985,3065,-.86],[3225,3305,.9],[3380,3640,-.3]];
@@ -21,6 +30,22 @@ const bay=(s,a,b)=>sm(a,a+7,s)*(1-sm(b-7,b,s));
 const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,122,212),bay(s,3075,3215));
 const kerbR=s=>7+2.5*max(bay(s,-150,-22),bay(s,40,96),bay(s,122,205),bay(s,3075,3215),bay(s,1205,1330));
 const SEA=-3.1;
+// A hit on traffic costs about a third of what the kit takes: the other car is shunted clear, the 911 glances off it and gets part of the
+// lost speed back once its nose is free. The knock, the shake and the stop behind a car that cannot be passed stay the kit's.
+const KNOCK={keep:.8,push:12,time:2.2};
+{const step=raceStep;raceStep=(r,h,a)=>{
+ const v=r.v,n=r.hits||0,o=r.o[0],side=r.end>0&&RT.stop&&!r.fail&&o,ox=side&&o.x,oy=side&&o.y;
+ // at the pier end she pulls up beside him, on his window's side, level with him
+ if(side){o.mark=RT.stop+.1;const d=o.s-r.s;if(abs(o.x-r.x)<2.1&&abs(d)<8){if(d<0)o.v=min(o.v,max(1,r.v-1));else r.v=min(r.v,max(1,o.v-1))}}
+ step(r,h,a);
+ if(side){o.x=ease(ox,clamp(r.x-2.5,-5,5),o.v>1?1.5:0,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h)}
+ if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
+ const k=r.knock;if(!k)return;
+ k.t-=h;if(k.t<=0||r.end||a.brake||!a.gas||r.v>=k.v){r.knock=null;return}
+ const e=k.e,near=e&&e.s>r.s&&e.s-r.s<14&&abs(e.x-r.x)<1.9;
+ if(near){e.v=max(e.v,r.v+1.5);e.x+=k.side*(abs(e.x)<RT.halfAt(e.s)-1?2.4:0)*h}
+ if(!near||e.s-r.s>4.7)r.v=min(k.v,r.v+KNOCK.push*h)
+}}
 const SKYFN=`
 vec3 night(vec3 d,sampler2D bay,float lod){
  float z=max(d.z,0.),az=atan(d.x,d.y)/6.28318+.53;
@@ -65,7 +90,7 @@ if(k==1||k==10||k==13){
  float under=smoothstep(338.,352.,y)*(1.-smoothstep(618.,640.,y));
  float fine=1.-smoothstep(.05,.3,fwidth(x)+fwidth(y)*.2);
  float dry=under*.82*step(abs(x),10.);
- vec3 alb;float puddle=smoothstep(.50,.66,big*.55+u*.5)*(1.-dry);
+ vec3 alb;float rails=0.;float puddle=smoothstep(.50,.66,big*.55+u*.5)*(1.-dry);
  float wet=mix(.36,1.,puddle);
  float wd=max(.012,fwidth(x)),wy=max(.02,fwidth(y));
  if(k==1){
@@ -88,6 +113,11 @@ if(k==1||k==10||k==13){
   float stopb=(1.-smoothstep(.22,.28+wy,abs(jn-13.4)))*step(ax,6.9);
   float tick=(1.-smoothstep(.05,.07+wy,abs(mod(y,6.)-3.)))*step(7.,ax);
   float paintw=max(max(max(dash,er),max(cw,stopb)),tick*.8);
+  // the old streetcar line in the first street: rails still in the asphalt, tarred over here and there, and gone before the corner
+  float tk=(1.-smoothstep(176.,190.,y))*step(.30,h1(vec2(floor(y/19.),8.))+.5*step(y,46.));
+  if(tk>0.){float gx=abs(ax-1.75),f=clamp(1.-wd*9.,0.,1.),rl=(1.-smoothstep(.032,.04+wd,abs(gx-.72)))*mix(.45,1.,f),gr=1.-smoothstep(.05,.07+wd,abs(gx-.63)),bed=1.-smoothstep(.99,1.01+wd,gx);
+   float setts=f*max(smoothstep(.44,.5,abs(fract(y/.24)-.5)),smoothstep(.44,.5,abs(fract(gx/.14+.5*step(1.,mod(floor(y/.24),2.)))-.5)));
+   alb=mix(alb,vec3(.085,.078,.074)*(.6+.6*u+.2*grain)*(1.-.5*setts),bed*tk*.9);alb=mix(alb,vec3(.012),gr*tk);alb=mix(alb,vec3(.26,.26,.28),rl*tk);rails=rl*tk;}
   alb=mix(alb,vec3(.72,.46,.10)*.8,el*wear*.95);
   alb=mix(alb,vec3(.56,.57,.56),paintw*wear);
   // lane arrows and the checkered finish
@@ -99,7 +129,7 @@ if(k==1||k==10||k==13){
   alb=mix(alb,vec3(.085)*(.6+.8*step(.5,fract(mh.x*6.))*step(.5,fract(mh.y*6.))),cover*fine);alb*=1.-.5*fine*(1.-smoothstep(.02,.05,abs(md-.44)));
   // drains along both kerbs
   vec2 dr=vec2(ax-6.82,mod(y+7.,44.)-22.);float dg=step(abs(dr.x),.16)*step(abs(dr.y),.45);alb*=1.-dg*(.4+.5*step(.5,fract(dr.y*9.)));
-  wet=max(wet,smoothstep(6.1,6.9,ax)*(.45+.4*u)*(1.-dry)*step(ax,7.2));wet*=1.-.25*paintw;
+  wet=max(wet,smoothstep(6.1,6.9,ax)*(.45+.4*u)*(1.-dry)*step(ax,7.2));wet*=1.-.25*paintw;wet=mix(wet,1.,rails);
  }else if(k==10){
   vec2 pv=vec2(x,y)/vec2(1.2,.6);pv.x+=.5*step(1.,mod(floor(pv.y),2.));
   float fw=clamp(1.-(fwidth(pv.x)+fwidth(pv.y))*1.3,0.,1.);
@@ -207,7 +237,7 @@ const full2=`out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&
 const domePr=program(full2,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t;uniform vec4 plane;uniform float flip;out vec4 frag;
 ${SKYFN}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);if(flip>0.)d=reflect(d,plane.xyz);frag=vec4(night(d,bay,0.),1.);}`);
-// Halos are drawn in the scene itself, so walls and cars hide them; the kit's own list stays empty.
+// Halos are drawn in the scene itself, so walls and cars hide them; the kit's own list only holds Aria's tail lamps.
 const beacons=[],chunks=[],farChunks=[],parkedCars=[];
 const CL=60;
 // ---------- geometry store: 24 bytes a vertex (position, uv, colour as square root, material) ----------
@@ -329,7 +359,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const R=[1-2*pn[0]*pn[0],-2*pn[0]*pn[1],-2*pn[0]*pn[2],0,-2*pn[0]*pn[1],1-2*pn[1]*pn[1],-2*pn[1]*pn[2],0,-2*pn[0]*pn[2],-2*pn[1]*pn[2],1-2*pn[2]*pn[2],0,-2*pn[0]*pw,-2*pn[1]*pw,-2*pn[2]*pw,1];
  const dEye=dot(pn,eye)+pw,eyeM=sub(eye,mul(pn,2*dEye));
  const pass=(flip)=>{
-  const vp=flip?mm(all,R):all,ey=flip?eyeM:eye,reach=flip?330:640;
+  const vp=flip?mm(all,R):all,ey=flip?eyeM:eye,reach=flip?(s>3000?950:430):(s>3000?1300:860); // the pier end is seen from the whole sea wall
   gl.disable(gl.DEPTH_TEST);let u=use(domePr,['bay']);
   gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);
@@ -339,7 +369,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
   gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,ey);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);
   gl.uniform4f(u.res,1/(flip?MW:W),1/(flip?MH:H),0,0);gl.uniform4f(u.car,x,s,yaw,t<0?.8:sm(10.6,11.04,t));gl.uniform1f(u.brake,brake);gl.uniform1f(u.time,t);
   const near=chunks.filter(c=>seen(c,flip?40:200,reach)),far=farChunks.filter(c=>es>=c.lo&&es<=c.hi&&(!flip||c.mir!==0)),draw=k=>{for(const [a,list] of [[640,near],[2300,k==='o'||k==='g'?far:[]]]){if(k!=='d')gl.uniform1f(u.air,a);for(const c of list)if(c[k]){gl.bindVertexArray(c[k].vao);gl.drawArrays(gl.TRIANGLES,0,c[k].n)}}};
-  draw('o');
+  draw('o');if(flip)mirrorCars(s,t,vp,ey);
   if(!flip){
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);draw('g');gl.disable(gl.POLYGON_OFFSET_FILL);
    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);u=use(decalPr);draw('d');gl.disable(gl.BLEND);gl.depthMask(true);
@@ -356,11 +386,43 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  pass(false);
  drawParked(s,t)
 }
+// Aria's car gets more light, never other paint: it is drawn here first, with lamp light on the body, more on the wheels and her tail lamps
+// well lit. The kit then draws the same car with the same matrices, and the depth test keeps this picture of it.
+const HERS={body:.7,wheels:3,tail:.5};
+function parkedInView(){
+ const e=fleetList.find(e=>e.rider==='Aria'),u=e&&e.vis&&e.m.parts&&use(vehicle,VT),X=[];beacons.length=0;if(!u)return [];
+ const lamp=.9*pulse((abs(e.s+18)%36-18)/6);
+ gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,max(e.brake,HERS.tail));
+ e.m.parts.forEach((o,i)=>{
+  let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-e.s/e.m.wheelR));
+  const M=X[i]=o.p<0?a:mm(X[o.p],a);if(!o.s)return;
+  gl.uniform1f(u.lamp,lamp+(o.spin?HERS.wheels:HERS.body));gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)});
+ if(dot(sub(eye,e.M.slice(12,15)),e.M.slice(4,7))<0)for(const l of e.m.tail)beacons.push({s:e.s,p:mv(e.M,l).slice(0,3),c:[1,.12,.04],r:.34});
+ return []
+}
+// Aria and the traffic in the wet-road mirror: no glass, as far off as a reflection can be made out. The mirror is drawn
+// before the kit lists its vehicles, so the positions come from the race state that take() was called with.
+let NOW=null;const MIRROR={far:130};
+{const shot=take;take=(t,S=r,c=cam)=>{NOW=S;return shot(t,S,c)}}
+function mirrorCars(s,t,vp,ey){
+ const S=NOW,list=[];if(!S||t<0||!MIRROR.far)return;const on=t>=21;
+ const put=(m,z,x,yaw,dir,P,brake)=>{if(!m||!m.parts||z<s-12||z>s+MIRROR.far)return;
+  list.push([m,dir>0?surface(z,x,yaw):mm(tr(at(z,x)),mm(rz(PI-heading(z)-yaw),rx(-atan((height(z+1)-height(z-1))*.5)))),P,brake])};
+ S.o.forEach((o,i)=>put(CARMESH[o.d.mesh],on?o.s:gridS(o,i,t),on?o.x:o.d.g[1],on?o.y:0,1,null,on?max(o.br,HERS.tail):HERS.tail));
+ for(const e of S.tr)put(streetMesh(e.mesh),e.s,e.x,e.y,e.dir,e.paint,max(e.br,.12));
+ if(!list.length)return;
+ const u=use(vehicle,VT),air=RT.airAt(s);gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,ey);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
+ gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);gl.uniform1f(u.lamp,.4);
+ for(const [m,A,P,brake] of list){const X=[];gl.uniform4f(u.paint,...(P||[0,0,0]),P?2:0);gl.uniform1f(u.brake,brake);
+  m.parts.forEach((o,i)=>{const M=X[i]=mm(o.p<0?A:X[o.p],o.m);if(!o.s)return;
+   gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)})}
+ gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,0);gl.bindVertexArray(null);use(envPr)
+}
 const decalPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec4 c;uniform mat4 vp;out vec3 co;
 void main(){co=c.rgb*c.rgb*4.;vec4 p=vp*vec4(a,1.);p.z-=.004;gl_Position=p;}`,`in vec3 co;out vec4 frag;void main(){frag=vec4(co,1.);}`);
 // Parked cars use the kit's traffic models. Nothing here moves.
 function drawParked(s,t){
- const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+210&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);if(!list.length)return;
+ const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+330&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);if(!list.length)return;
  const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
  gl.uniform1f(u.brake,0);gl.uniform1f(u.lamp,.25);gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);
  for(const c of list){const m=CARMESH[c.mesh];if(!m||!m.parts)continue;

@@ -14,6 +14,17 @@ More stills are in `shots/` (`contact.jpg` shows six at once); `shots/walk.mp4` 
 
 **Scene hand-off.** `The-13th-Sign-Altair.html#next=<relative url>` fades to black and goes to that address when the talk with Aria is over; without it the end card shows. `#from=<scene>`, or arriving with a `next=`, skips the title card. `../altair-street/` leads here through the same doors.
 
+## Playing through to Aries
+
+From PLAY.html choose **Altair to Room 207** for a separate run that leaves Continue intact.
+After meeting the friends, cross the aisle to Vera and press E before approaching Aria.
+The conversation changes what Eli tells Charlie later. Follow Aria out, walk around the front of
+the Porsche and press E at the driver's door.
+
+From the game root, `LIVE=1 node game/launch.mjs PLAY.html altair/walk-check.js` tests this path
+in a fresh, muted browser profile. It uses keyboard input and checks that both conversations
+survive the trip to Aries. The launcher creates a test profile in the working directory.
+
 ## The room
 
 Almost all of it is black. What you see, you see by a few lights and their reflections.

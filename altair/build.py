@@ -17,6 +17,6 @@ for w in (r/'media',r.resolve().parents[1]/'character-work'/'men'/'export'):
 snd=r.parent/'audio'/'sound13.js';sound=snd.read_text() if snd.exists() else ''
 assert '</script' not in sound
 # the mission, dialogue and phone layer with Friday's data (../systems)
-libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js'))
+libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))
 out=(r/'altair.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*sound*/',sound).replace('/*code*/',re.sub(r'/\*#([\w.]+)\*/',lambda m:(r/m.group(1)).read_text(),(r/'altair.js').read_text()))+lic
 (r/'The-13th-Sign-Altair.html').write_text(out);print('wrote',len(out)//1024,'kB','with sound' if sound else 'no sound')

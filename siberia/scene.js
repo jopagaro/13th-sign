@@ -267,10 +267,10 @@ function PEOPLE(){const G=[[.85,8.0],[1.65,10.95],[-.95,10.75]],face=(x,y,g)=>at
   F(.15,7.55,0,'club_jeans',0,'dance'),F(1.6,7.6,0,'club_cobalt',.5,'sway'),M(.9,8.85,0,'white_shirt',0,'dance'),
   F(2.35,10.45,1,'club_black',.25,'dance'),M(1.0,10.3,1,'black_shirt',.5,'dance'),F(1.65,11.8,1,'club_violet',0,'sway'),
   F(-.25,11.2,2,'club_red',.75,'dance'),F(-1.55,11.3,2,'slip_black',.25,'sway'),M(-.95,9.95,2,'plum_shirt',.25,'sway',{face:7}),
-  him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'club_silver',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk',face:6}),her(1.2,2.2,0,'midnight',{z:MZ,clip:'glass'}),
+  him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'club_silver',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk',face:6}),her(1.2,2.2,0,'midnight',{z:MZ,clip:'glass',talkId:'siberia-line'}),
   her(-6.52,5.45,PI/2,'emerald',{clip:'sitx'}),him(-6.52,7.6,PI/2,'grey_blazer',{clip:'sit'}),her(-6.52,8.95,PI/2+.12,'wine_lbd',{clip:'sitglass'}),
   her(-3.75,15.35,2.5,'gemma',{clip:'stand'}),him(-4.45,16.0,2.4,'wine_shirt',{clip:'talk'}),him(-2.85,14.9,-1.03,'ink_shirt',{face:4}),
-  him(6.15,11.9,-PI/2,'barman2',{}),her(4.74,10.85,PI/2-1.0,'club_denim',{clip:'stool',z:.08}),him(4.1,11.78,2.45,'navy_blazer',{clip:'talk'}),
+  him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman'}),her(4.74,10.85,PI/2-1.0,'club_denim',{clip:'stool',z:.08}),him(4.1,11.78,2.45,'navy_blazer',{clip:'talk'}),
   {...her(3.3,6,0,'halter_charcoal'),still:0,a:3.4,b:15.4,dir:1,lane:3.3,wait:0},{...him(-5.7,3,0,'olive_shirt'),still:0,z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0}]}
 
 // see-through geometry goes to the end of the buffer: solid first, then blended, then added light

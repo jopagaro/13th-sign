@@ -58,9 +58,9 @@ function EnterCar(o){
  C.camera=()=>{const S=C.state,L=S==='in'?SHOTS.in:S==='out'?SHOTS.out:S==='seated'?SHOTS.seated:null;if(!L)return null;let i=0;while(i+1<L.length&&C.t>=L[i+1].t)i++;
   const s=L[i],e=i+1<L.length?L[i+1].t:S==='seated'?s.t+6:clip.dur,k=ss((C.t-s.t)/max(.1,e-s.t)),M=(a,b)=>W(...a.map((v,j)=>mix(v,(b||a)[j],k)));return {eye:M(s.eye,s.eye2),at:M(s.at,s.at2),fov:s.fov}};
  // ---------- hand-off ----------
- // #next=<relative url> in the address wins; otherwise onSeated(p,car); with neither he just sits there
+ // The campaign can opt out of the fallback link to preserve its save. Otherwise #next=<relative url> wins; otherwise onSeated(p,car); with neither he just sits there
  const link=()=>{const m=/(?:^#|&)next=([^&]*)/.exec(location.hash);if(!m)return '';let u='';try{u=decodeURIComponent(m[1])}catch(e){}return /^\s*([a-z][a-z0-9+.-]*:|[\\/]{2})/i.test(u)?'':u};
- function next(p){const u=link();if(u){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1s;z-index:9';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));setTimeout(()=>location.href=u,1050);return}
+ function next(p){const u=o.missionHandoff?null:link();if(u){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1s;z-index:9';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));setTimeout(()=>location.href=u,1050);return}
   o.onSeated&&o.onSeated(p,C)}
  // ---------- mesh ----------
  // bytes: media/porsche.bin. loc: the attribute numbers of position (shorts, metres*9000), normal and colour+kind in the scene's car shader

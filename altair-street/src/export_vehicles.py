@@ -45,8 +45,13 @@ car=bake([3,5,7,9,10,11,12,14,15,17,18])
 rake=math.radians(24);steer={23:axis([0,-math.sin(rake),math.cos(rake)],math.radians(16))}
 stand=[strut([-.13,-.10,.30],[-.31,-.04,.062],.011,(22,22,26),3),strut([-.34,-.075,.058],[-.28,-.005,.066],.016,(22,22,26),3)]
 bike=bake([24,25,26,27],steer,stand)
+# Aria parks behind Eli after midnight's invitation. Leave out the driver and raised lamps.
+cars=here.parent/'cars'/'media'
+P=json.loads((cars/'aria.json').read_text())['parts']
+B=(cars/'aria.dat').read_bytes()
+aria=bake(range(15))
 blob=b'';info={}
-for name,(v,i,g) in {'911':car,'ducati':bike}.items():
+for name,(v,i,g) in {'911':car,'ducati':bike,'aria':aria}.items():
     blob+=b'\0'*(-len(blob)%4);vo=len(blob);blob+=v.tobytes();blob+=b'\0'*(-len(blob)%4);io=len(blob);blob+=i.astype('<u4').tobytes()+g.astype('<u4').tobytes()
     info[name]={'v':[vo,len(v)],'i':[io,len(i),len(g)]}
     p=v['p']/9000;print(name,len(v),'verts',len(i)//3,'+',len(g)//3,'tris  bbox',p.min(0).round(3),p.max(0).round(3))

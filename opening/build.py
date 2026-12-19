@@ -16,7 +16,7 @@ def hud(p):
     css='\n'.join(l for l in css.split('\n') if not l.startswith(('html,body','#stage','#scene')));return '<style>:host{font-family:Georgia,"Times New Roman",serif;color:#eadfc4}'+css+'#title{display:none!important}button{pointer-events:auto}</style>'+body
 src={'hall':(adapt.hall,'dorm/dorm.html'),'room':(adapt.room,'room/dorm.html'),'classroom':(adapt2.classroom,'classroom/classroom.html'),'yard':(adapt2.yard,'courtyard/courtyard.html')}
 code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(adapt.wrap(src[k][0](read)) for k in only)
-libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
+libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
 # the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
 gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
 yard={'cars':{k:{'info':json.loads(read('courtyard/media/%s.json'%k)),'bin':gz('courtyard/media/%s.bin'%k)} for k in ('porsche','sedan','suv')}}
@@ -26,5 +26,5 @@ yard.update(ecar=C,car=gz('entercar/media/porsche.bin'));z['anim']=base64.b64enc
 yardWords=[{'id':t['id'],'messages':t['messages']} for t in json.loads(read('writing/texts-friday-night.json'))['threads'] if t['id']=='charlie-which-one']
 esc=lambda s:s.replace('</script','<\\/script')
 dump=lambda o:json.dumps(o,separators=(',',':'))
-out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':json.loads(words),'zip':z,'yard':yard,'yardWords':yardWords})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'main.js').read_text()]))
+out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':json.loads(words),'zip':z,'yard':yard,'yardWords':yardWords})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'return.js').read_text(),(r/'main.js').read_text()]))
 assert '/Users/' not in out;(r/'The-13th-Sign-Opening.html').write_text(out);print('wrote',len(out)//1024,'kB')

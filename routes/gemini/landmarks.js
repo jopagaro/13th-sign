@@ -134,7 +134,7 @@ function chevrons(s0,s1,e){for(let s=s0;s<=s1;s+=9){sel(s);const F=fr(s,e*(kerbA
   // the arrow points into the bend, away from the side the board stands on
   e>0?q(F(-.05,.55,2.1),F(-.05,-.55,2.1),F(-.05,-.55,1),F(-.05,.55,1),[1,1,1],6,S('chev')):frontSign(F,-.05,-.55,.55,1,2.1,'chev')}}
 // three, two, one: the boards that say a right angle is coming
-function brakeBoards(){for(const [s,n] of [[250,3],[460,2],[1190,3],[1896,2],[3216,3],[3732,3]])for(let i=1;i<=n;i++)for(const e of [-1,1]){const p=s-50*i+6;sel(p);const F=fr(p,e*(kerbAt(p)+.95));for(const y of [-.3,.3])cyl(F(.04,y,0),F(.04,y,2.7),.035,.035,6,STEEL);frontSign(F,-.02,-.5,.5,1.25,2.75,'slow'+i,[1.15,1.15,1.1]);q(F(.01,-.5,2.75),F(.01,.5,2.75),F(.01,.5,1.25),F(.01,-.5,1.25),[.2,.21,.22],8)}}
+function brakeBoards(){for(const [s,n] of [[250,3],[460,2],[1190,3],[1896,2],[3216,3],[3732,3]])for(let i=1;i<=n;i++)for(const e of [-1,1]){const p=s===1896?s-18-74*(i-1):s-50*i+6;sel(p);const F=fr(p,e*(kerbAt(p)+.95));for(const y of [-.3,.3])cyl(F(.04,y,0),F(.04,y,2.7),.035,.035,6,STEEL);frontSign(F,-.02,-.5,.5,1.25,2.75,'slow'+i,[1.15,1.15,1.1]);q(F(.01,-.5,2.75),F(.01,.5,2.75),F(.01,.5,1.25),F(.01,-.5,1.25),[.2,.21,.22],8)}}
 function overhead(s,name,h=5.6){sel(s);const W=kerbAt(s)+.7;for(const e of [-1,1]){const F=fr(s,e*W);for(const y of [-.28,.28])cyl(F(y,0,0),F(y,0,h+1.6),.085,.085,6,STEEL);for(let z=.4;z<h+1;z+=1.2)beam(F(-.28,0,z),F(.28,0,z+1),.05,.05,STEEL);box(F,-.6,.6,-.4,.4,0,.35,CONC,4)}
  const F=fr(s);for(const z of [h+.1,h+1.5])for(const y of [-.28,.28])cyl(F(y,-W,z),F(y,W,z),.06,.06,6,STEEL);for(let i=0;i<12;i++){const a=mix(-W,W,i/12),b=mix(-W,W,(i+1)/12);beam(F(-.28,i%2?b:a,h+.1),F(-.28,i%2?a:b,h+1.5),.04,.04,STEEL)}
  const w=4.6;frontSign(F,-.36,-w,w,h-.15,h+1.65,name);q(F(-.33,-w,h+1.65),F(-.33,w,h+1.65),F(-.33,w,h-.15),F(-.33,-w,h-.15),[.2,.21,.22],8);
@@ -664,8 +664,21 @@ function tramShed(s0,s1){ // five arches, three open with cars standing in the l
  box(F,-L,L,-E-30,-E-29.6,-.3,10,BRKY,3);for(const u of [-L,L])box(F,u-.3,u+.3,-E-30,-E,-.3,10,BRKY,3);flat(F,.0,-L,L,-E-30,-E,[.15,.145,.14],4);for(let i=0;i<n;i++){const a=-L+i*w;for(const k of [0,w])q(F(a+k,-E,10),F(a+k,-E-30,10),F(a+w/2,-E-30,13),F(a+w/2,-E,13),[.09,.095,.1],5);q(F(a,-E,10),F(a+w,-E,10),F(a+w/2,-E,13),F(a+w/2,-E,13),BRKY,3)}box(F,-L-.2,L+.2,-E,-E+.5,9.7,10.05,CONC,4);
  box(F,-9.2,9.2,-E,-E+.2,7.9,10.6,DARK);sideSign(F,-1,-E+.24,-9,9,7.95,10.55,'tram');for(const u of [-5,0,5])gooseneck(F,u,-E+.1,11,1,WARM,22,10);
  const T=i=>inner(F,-L+w*(i+.5),-E,0,PI/2);tram(T(1),-7.6,-1.9);tram(T(3),-5.2-3,1.9);tram(T(3),-23,1.9,.2);tram(T(4),-9,-1.9,.1)}
-function buildDistrict(){ground();skyline();viaduct();foundry();slip();terminal();yard();underpass();refinery();carrier();canal();middle();brakeBoards();apron()}
+function buildDistrict(){ground();skyline();viaduct();foundry();slip();terminal();yard();underpass();refinery();carrier();canal();middle();brakeBoards();apron();filled()}
 // the apron before the first crossing: a track gang's compound, lit and busy, and stacked sleepers across the road
+// what stands on the open ground beside the North Yard and the refinery, so neither reads as an empty field
+function filled(){
+ // tanker park on the left of Refinery Road
+ sel('tankers',700);let F=fr(2592),E=kerbAt(2592)+8;fence(F,-21,21,-E,2.6);
+ for(let i=0;i<4;i++){const G=inner(F,-17+i*8.4,-E-12,0,PI/2);cyl(G(-5.6,0,2.35),G(5.6,0,2.35),1.2,1.2,16,[[.42,.42,.40],[.33,.35,.37],[.44,.40,.30]][i%3],8,1);box(G,-5.8,5.8,-.45,.45,.95,1.2,DARK);for(const u of [-4.8,-3.5,4.2])for(const v of [-.95,.95])wheel(G,u,v,.5,.3);if(i%2)tractor(inner(G,6.4,0,0,0),[[.30,.05,.03],[.05,.10,.20]][(i>>1)%2])}
+ mast(F,-6,-E-26,16,MERC,420,52,4);
+ box(F,13,21,-E-9,-E-3,0,3,[.30,.29,.26],5);for(const u of [14,17.6])wall(F,-E-2.96,u,u+2.2,1.1,2.2,[1.5,.95,.5],6);lamp(F(17,-E-1.6,2.8),WARM,60,17);glow(F(17,-E-2.7,2.8),WARM,2.2);
+ // small tanks behind a low wall on the right, after the shed
+ sel('tanks2',700);F=fr(2748);E=kerbAt(2748)+9;for(const [u,v,r,h] of [[-14,8,5,8],[-1,9,6,9.5],[14,8,5,7]])cyl(F(u,E+v,0),F(u,E+v,h),r,r,24,[.36,.36,.34],4,1);box(F,-24,24,E-.4,E,-.3,1.3,CONC,4);for(const u of [-8,7]){beam(F(u,E+1,0),F(u,E+1,6.6),.12,.12,STEEL);lamp(F(u,E+.4,6.4),WARM,95,24);glow(F(u,E+.7,6.6),WARM,2.6)}
+ // a made-up train standing beside the North Yard, with a guard's hut
+ sel('rake',700);F=fr(1700);let u=-66;track2(F,-70,-14,17);for(let i=0;i<3;i++)u+=wagon(F,u,17,i%2?'hop':'box',i+51);
+ box(F,-9,-4,14,18,0,2.8,[.24,.10,.06],2);box(F,-9.4,-3.6,13.6,18.4,2.8,3,DARK);wall(F,13.96,-7.6,-5.4,1.1,2.1,[1.6,1.0,.5],6);lamp(F(-6.5,12.6,2.9),WARM,60,17);glow(F(-6.5,13.6,2.8),WARM,2.2)
+}
 function apron(){
  sel(1272);const F=fr(1272),E=kerbAt(1272);
  mast(F,-2,-(E+25),16,COLD,170,40,3);container(F,4,-(E+15),0,31);{const G=inner(F,-8,-(E+15),0,0);box(G,-3.2,3.2,-1.25,1.25,.25,2.85,[.42,.43,.40],5);for(const u of [-1.9,1.3])wall(G,1.27,u-.7,u+.7,1.2,2.2,[.8,.66,.38],7);wall(G,1.27,-.5,.3,.3,2.3,[.12,.14,.16],8);lamp(G(0,2.4,2.8),WARM,40,16);glow(G(0,1.5,2.7),WARM,1.8)}

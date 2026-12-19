@@ -1,0 +1,273 @@
+{
+ "meta": {
+  "title": "Friday night, part two: Eli's phone",
+  "how_to_play": [
+   "Same shape as writing/texts-friday-night.json. Charlie's three texts of 3:15 AM (BRIGGS IS DOING ROOM CHECKS, bro, BRO) are already in systems/dialogue-friday.js as charlie-room-checks and stay there, word for word.",
+   "Vera texts nothing between \"my friends are at the bar\" and the end. That is the point of her."
+  ]
+ },
+ "threads": [
+  {
+   "id": "charlie-which-one",
+   "at": "22:54",
+   "trigger": "Eli has had his phone in his pocket since the stairs. He finds these when he is in the car. From texts-friday-night.json; bed-late answers it.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "DUDE",
+     "delay": 600
+    },
+    {
+     "from": "charlie",
+     "text": "CALDWELL JUST CAME IN",
+     "delay": 1800
+    },
+    {
+     "from": "charlie",
+     "text": "SHE ASKED WHERE YOU ARE",
+     "delay": 2200
+    },
+    {
+     "from": "charlie",
+     "text": "I SAID BATHROOM",
+     "delay": 2000
+    },
+    {
+     "from": "charlie",
+     "text": "SHE SAID WHICH ONE",
+     "delay": 2800
+    },
+    {
+     "from": "charlie",
+     "text": "WHY WOULD SHE ASK WHICH ONE",
+     "delay": 1800
+    },
+    {
+     "from": "charlie",
+     "text": "bro",
+     "delay": 3600
+    },
+    {
+     "from": "charlie",
+     "text": "I SAID THE GOOD ONE",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "id": "charlie-friend",
+   "at": "00:10",
+   "trigger": "Already in the game (dialogue-friday.js, word for word). Aries, under the freeway: it no longer ends the night.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "ASK IF SHE HAS A FRIEND",
+     "delay": 500
+    },
+    {
+     "from": "charlie",
+     "text": "NOT IN A WEIRD WAY",
+     "delay": 2600
+    },
+    {
+     "from": "charlie",
+     "text": "SEB IS ASLEEP",
+     "delay": 5000
+    }
+   ]
+  },
+  {
+   "id": "charlie-seb",
+   "at": "00:11",
+   "trigger": "Aries, 60 % of the way. He was asleep in the last one.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "SEB WOKE UP",
+     "delay": 0
+    },
+    {
+     "from": "charlie",
+     "text": "HE WENT BACK",
+     "delay": 2200
+    }
+   ]
+  },
+  {
+   "id": "julian-in-the-city",
+   "at": "00:48",
+   "trigger": "The drive, under the freeway.",
+   "messages": [
+    {
+     "from": "julian",
+     "text": "im in the city too",
+     "delay": 0
+    },
+    {
+     "from": "julian",
+     "text": "cant say where",
+     "delay": 2000
+    },
+    {
+     "from": "charlie",
+     "text": "HE IS IN THE SHOWER",
+     "delay": 2400
+    }
+   ]
+  },
+  {
+   "id": "aria-siberia",
+   "at": "01:00",
+   "trigger": "Siberia, as he comes down the steps.",
+   "messages": [
+    {
+     "from": "aria",
+     "text": "Come down. We're at the back, by the bikes.",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "charlie-did-you-ask",
+   "at": "01:20",
+   "trigger": "Siberia, when Eli first goes up the stairs or to the bar.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "DID YOU ASK",
+     "delay": 0
+    },
+    {
+     "from": "charlie",
+     "text": "ABOUT THE FRIEND",
+     "delay": 2600
+    }
+   ]
+  },
+  {
+   "id": "charlie-pipe",
+   "at": "03:16",
+   "trigger": "Going Home, on the bridge.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "HE HAS A DRAINPIPE",
+     "delay": 0
+    },
+    {
+     "from": "charlie",
+     "text": "WHY DOES HE HAVE A DRAINPIPE",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "id": "charlie-feet",
+   "at": "03:17",
+   "trigger": "Going Home, the second tunnel.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "HES COUNTING FEET",
+     "delay": 0
+    },
+    {
+     "from": "charlie",
+     "text": "WE NEED 4",
+     "delay": 1600
+    }
+   ]
+  },
+  {
+   "id": "theo-pond",
+   "at": "03:17",
+   "trigger": "Going Home, the first hairpins. He took the shortcut.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "found the pond",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "charlie-your-feet",
+   "at": "03:17",
+   "trigger": "Going Home, after the second hairpin.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "IM DOING YOUR FEET",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "charlie-shoe",
+   "at": "03:18",
+   "trigger": "Going Home, the last climb.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "DARIUS CANT FIND HIS SHOE",
+     "delay": 0
+    }
+   ]
+  },
+  {
+   "id": "charlie-not-briggs",
+   "at": "03:30",
+   "trigger": "The car park. From docs/CAMPUS-ACTIVITIES.md, section 1, in his capitals, plus one.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "NOT BRIGGS",
+     "delay": 900
+    },
+    {
+     "from": "charlie",
+     "text": "CALDWELL",
+     "delay": 1400
+    },
+    {
+     "from": "charlie",
+     "text": "BRIGGS IS OUTSIDE",
+     "delay": 1900
+    },
+    {
+     "from": "charlie",
+     "text": "SHE CAN HEAR RUNNING",
+     "delay": 2600
+    }
+   ]
+  },
+  {
+   "id": "vera-home",
+   "at": "04:05",
+   "trigger": "After the last line in bed, in the dark, before the title. Her first text since \"my friends are at the bar\".",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "you home",
+     "delay": 1800
+    },
+    {
+     "from": "eli",
+     "text": "yeah",
+     "delay": 2600,
+     "to": "vera"
+    },
+    {
+     "from": "vera",
+     "text": "good",
+     "delay": 2200
+    },
+    {
+     "from": "vera",
+     "text": "december",
+     "delay": 6500
+    }
+   ]
+  }
+ ]
+}

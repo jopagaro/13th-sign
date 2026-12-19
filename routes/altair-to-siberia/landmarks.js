@@ -95,6 +95,8 @@ function paintSheets(){
  sg('open',220,90,(w,h)=>{neon('#ff3030',()=>{font(60,SANS,'bold');say('OPEN',w/2,h/2+3)});x.strokeStyle='#3da0ff';x.lineWidth=4;x.strokeRect(6,6,w-12,h-12)});
  sg('lux',150,560,(w,h)=>{rect('#0d0a1c',0,0,w,h);[...'LUX'].forEach((t,i)=>neon(['#ff2f86','#ff2f86','#ff2f86'][i],()=>{font(172,NARROW);say(t,w/2,108+i*172)}));x.strokeStyle='#46d6ff';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16)});
  sg('luxm',560,120,(w,h)=>{rect('#f6f4ff',0,0,w,h);x.fillStyle='#1a1230';font(52,NARROW);say('MIDNIGHT  DOUBLE  BILL',w/2,36,530);font(44,NARROW);x.fillStyle='#b3124e';say('ROBOT  CITY   +   SLOW  ORBIT',w/2,88,530)});
+ sg('luxs',240,120,(w,h)=>{rect('#f6f4ff',0,0,w,h);x.fillStyle='#b3124e';font(64,NARROW);say('LUX',w/2,36,220);x.fillStyle='#1a1230';font(40,NARROW);say('OPEN  ALL  NIGHT',w/2,90,222)});
+ sg('merid',380,180,(w,h)=>{rect('#fff1d2',0,0,w,h);for(let i=0;i<4;i++)rect('#d9c69c',0,42+i*42,w,2);x.fillStyle='#16110f';font(46,NARROW);say('THE  GLASS',w/2,28,350);say('CONSTELLATION',w/2,74,360);x.fillStyle='#a3151b';font(44,NARROW);say('TONIGHT  12:15',w/2,124,350)});
  sg('cat',240,240,(w,h)=>{neon('#45ff9a',()=>{x.lineWidth=7;x.beginPath();x.moveTo(60,200);x.lineTo(60,100);x.lineTo(52,54);x.lineTo(84,78);x.lineTo(116,78);x.lineTo(148,54);x.lineTo(140,110);x.quadraticCurveTo(190,130,176,200);x.closePath();x.stroke();x.beginPath();x.moveTo(176,196);x.quadraticCurveTo(230,180,206,110);x.stroke()});neon('#ffd13d',()=>{x.beginPath();x.arc(84,106,6,0,7);x.arc(116,106,6,0,7);x.fill()})});
  sg('bail',360,110,(w,h)=>{neon('#ffcf33',()=>{font(64,NARROW);say('PAWN  &  LOAN',w/2,h/2+2,340)})});
  sg('books',420,80,(w,h)=>{rect('#15291f',0,0,w,h);x.fillStyle='#e9d9a8';font(44,SERIF,'italic');say('Ferrier Books & Maps',w/2,h/2+2,400)});
@@ -249,7 +251,7 @@ function shaft(F,a0,a1,d0,d1,z0,z1,w,h,type,o={}){
 }
 // ---------- street things ----------
 const BLACKIRON=[.07,.072,.08];
-function hydrant(s,x){const c=[.55,.06,.04],a=at(s,x,.16);lpost(a,add(a,[0,0,.5]),.12,c,7,.11);lpost(add(a,[0,0,.5]),add(a,[0,0,.66]),.14,c,7,.04);const r_=unit(sub(at(s,x+1),at(s,x)));lpost(add(add(a,mul(r_,-.22)),[0,0,.38]),add(add(a,mul(r_,.22)),[0,0,.38]),.06,c,6)}
+function hydrant(s,x){const c=[.34,.035,.025],a=at(s,x,.16);lpost(a,add(a,[0,0,.5]),.12,c,7,.11);lpost(add(a,[0,0,.5]),add(a,[0,0,.66]),.14,c,7,.04);const r_=unit(sub(at(s,x+1),at(s,x)));lpost(add(add(a,mul(r_,-.22)),[0,0,.38]),add(add(a,mul(r_,.22)),[0,0,.38]),.06,c,6)}
 function bin(s,x){const a=at(s,x,.16);lpost(a,add(a,[0,0,.85]),.27,[.1,.13,.11],9,.3);lpost(add(a,[0,0,.85]),add(a,[0,0,1]),.32,[.06,.07,.06],9,.2)}
 function meter(s,x){const a=at(s,x,.16);lpost(a,add(a,[0,0,1.15]),.028,[.3,.31,.33],4);lpost(add(a,[0,0,1.15]),add(a,[0,0,1.42]),.07,[.22,.23,.25],6,.05)}
 function newsbox(s,x,c){rbox(s-.22,s+.22,x-.2,x+.2,.36,1.2,c,0);for(const d of [-.18,.18])lpost(at(s+d,x,.16),at(s+d,x,.4),.03,BLACKIRON,4)}
@@ -268,14 +270,14 @@ function tree(s,x,h=6,lamps=1){
 function glowX(p,r_,c){if(!PASS)return;q(add(p,[-r_,0,r_]),add(p,[r_,0,r_]),add(p,[r_,0,-r_]),add(p,[-r_,0,-r_]),c,17);q(add(p,[0,-r_,r_]),add(p,[0,r_,r_]),add(p,[0,r_,-r_]),add(p,[0,-r_,-r_]),c,17)}
 function ropeLine(pts_){const c=[.62,.6,.55];for(let i=0;i<pts_.length;i++){const [s,x]=pts_[i];lpost(at(s,x,.16),at(s,x,1.1),.028,c,6);lpost(at(s,x,.16),at(s,x,.2),.17,c,8);lpost(at(s,x,1.1),at(s,x,1.18),.05,c,6,.02);
   if(i){const [u,v]=pts_[i-1];for(let k=0;k<6;k++){const f=t=>at(mix(u,s,t),mix(v,x,t),1.04-.9*t*(1-t));lpost(f(k/6),f((k+1)/6),.022,[.05,.07,.2],4)}}}}
-const man=(kind,s,x,yaw,paint=[.05,.05,.06])=>parked('man_'+kind,s,x,yaw,paint,{z:.16});
+// people: man() and stroll() in life.js
 // traffic lights of one crossing: mast arms over the lanes, side heads, walk boxes, street name plates
 function signalSet(c,i){
  const iron=[.11,.115,.12];
  const head=(s,x,z,face,set)=>{rbox(s-.12,s+.12,x-.19,x+.19,z-.56,z+.56,[.035,.04,.035]);for(let k=0;k<3;k++){const y=z+.35-k*.35;if(!PASS)continue;const w=.145,S_=s-.125*face;
-   const A=at(S_,x-w*face,y+w),B=at(S_,x+w*face,y+w),C=at(S_,x+w*face,y-w),D=at(S_,x-w*face,y-w);q(A,B,C,D,[k+set*3+.2,c/1000,0],23);
+   const A=at(S_,x-w*face,y+w),B=at(S_,x+w*face,y+w),C=at(S_,x+w*face,y-w),D=at(S_,x-w*face,y-w);q(A,B,C,D,[k+set*3+.2,0,i/8],23);
    lpost(at(s-.13*face,x-.16,y+.17),at(s-.34*face,x-.16,y+.15),.012,[.03,.03,.03],3);lpost(at(s-.13*face,x+.16,y+.17),at(s-.34*face,x+.16,y+.15),.012,[.03,.03,.03],3)}
-  if(set===0)for(let k=0;k<3;k++)light(at(s-.3*face,x,z+.35-k*.35),sigCol[k],1.2,{glowOnly:1,dyn:t=>{const p=((t+c*.137)%18+18)%18,on=p<8?2:p<10?1:0;return on===k?sigCol[k]:[0,0,0]}})};
+  if(set===0)for(let k=0;k<3;k++)light(at(s-.3*face,x,z+.35-k*.35),sigCol[k],1.2,{glowOnly:1,dyn:()=>sigLit(i,k)?sigCol[k]:[0,0,0]})};
  for(const f of [1,-1]){const s=c+8.6*f,x=(kerb(c)+.7)*f;
   lpost(at(s,x,.1),at(s,x,6.4),.11,iron,7,.08);lpost(at(s,x,6.1),at(s,x-5.6*f,6.5),.07,iron,6,.04);
   head(s,x-5.2*f,5.9,f,0);head(s,x-2.6*f,5.75,f,0);head(s,x-.34*f,3.4,f,0);
@@ -360,7 +362,7 @@ function altair(){
  for(const [a,z,h] of [[4,14,7],[L-6,20,11],[c+3,30,8],[7,36,9]])fglow(F,a,a+.5,z,z+h,-.33,[.22,.5,1.5]);
  if(PASS)occ.push({s:[-12,20],c:[F.P(0,-.3,0),F.P(L,-.3,0),F.P(L,-16,0),F.P(0,-16,0)],top:F.zf+52});
  const x=lineX(4,1);ropeLine([[1.4,x-.4],[1.4,x-2],[-3.4,x-2]]);ropeLine([[6.6,x-.4],[6.6,x-2]]);
- man('idle',2.2,x-1.2,-PI/2,[.02,.02,.03]);man('wait',6.2,x-1.4,-PI/2-.3,[.02,.02,.03]);man('talk',-1.6,x-1.2,.4,[.12,.03,.05]);man('tell',-.6,x-1.1,PI+.6,[.07,.08,.14]);
+ man('idle',2.2,x-1.2,-PI/2,'door');man('wait',6.2,x-1.4,-PI/2-.3,'m2');man('talk',-1.6,x-1.2,.4,'w1');man('tell',-.6,x-1.1,PI+.6,'m1');
  rbox(8.6,9.4,x-2.4,x-1.8,.16,1.3,[.05,.05,.06],45);planter(-6,x-.6,.6);planter(12,x-.6,.6)
 }
 function colonnade(){ // the bank that closes the first street: steps, columns, a lit clock
@@ -379,18 +381,17 @@ function colonnade(){ // the bank that closes the first street: steps, columns, 
 }
 function theatre(){
  const F=lot(-1,70,104),L=F.len,c=L/2,gold_=[.62,.42,.16];
- wall(F,0,L,F.lo-.3,15.5,0,[.5,.36,.3],0);
+ for(const [a,b] of [[0,c-8],[c+8,L]])wall(F,a,b,F.lo-.3,4.4,0,[.5,.36,.3],0);wall(F,0,L,4.4,15.5,0,[.5,.36,.3],0);fflat(F,c-8,c+8,-2.6,0,4.4,-1,[.5,.36,.22],5);
  // foyer glass under the marquee
  fbox(F,c-8,c+8,-2.6,-2.5,0,4.4,[.2,.05,.05],5);for(let i=0;i<6;i++){const a=c-7.6+i*2.55;pane(F,a,a+2.3,.12,3.3,-2.45,5,.4)}
  fflat(F,c-8,c+8,-2.6,0,.02,1,[.35,.2,.14],18);for(const s_ of [-1,1]){fside(F,c+s_*8,-2.6,0,0,4.4,-s_,[.45,.2,.14],5);fglow(F,c+s_*11-1.3,c+s_*11+1.3,.9,3,.1,[.9,.85,.8],22,SG.posters);fbox(F,c+s_*11-1.45,c+s_*11+1.45,0,.07,.78,3.14,gold_)}
- rbox(F.s(c)-.9,F.s(c)+.9,-(kerb(87)+walk(87)-.9),-(kerb(87)+walk(87)-2),.16,2.6,[.4,.28,.14],5);
+ {const br=[.62,.42,.16],a=c-.95,b=c+.95,f=1.75;fbox(F,a,b,.5,f,0,1.05,[.34,.07,.06],5);fbox(F,a-.06,b+.06,.44,f+.1,1.05,1.14,br);pane(F,a+.06,b-.06,1.14,2.35,f-.02,5,.5); // ticket booth
+  for(const s_ of [-1,1]){if(PASS)q(F.P(c+s_*.93,s_>0?f:.5,2.35),F.P(c+s_*.93,s_>0?.5:f,2.35),F.P(c+s_*.93,s_>0?.5:f,1.14),F.P(c+s_*.93,s_>0?f:.5,1.14),[.8,.56,.28],7,[.3,.3,.7,.7]);fbox(F,c+s_*.93-.05,c+s_*.93+.05,f-.06,f+.05,1.1,2.4,br)}fbox(F,a-.12,b+.12,.4,f+.16,2.35,2.6,br)}
  // marquee: a wedge with two readable faces
  const z=4.4,h=2.1,o=3.7;if(PASS){const A=F.P(c-8.4,0,0),pts_=[[c-8.4,0],[c-6.2,o],[c+6.2,o],[c+8.4,0]];
-  for(let i=0;i<3;i++){const [a,d]=pts_[i],[b,g]=pts_[i+1];q(F.P(a,d,z+h),F.P(b,g,z+h),F.P(b,g,z),F.P(a,d,z),i===1?[1,1,1]:[.95,.9,.8],i===1?22:7,i===1?SG.marquee:[.45,.45,.55,.55]);
+  for(let i=0;i<3;i++){const [a,d]=pts_[i],[b,g]=pts_[i+1];q(F.P(a,d,z+h),F.P(b,g,z+h),F.P(b,g,z),F.P(a,d,z),i===1?[1,1,1]:[.92,.9,.85],22,i===1?SG.marquee:SG.merid);
    for(const y of [z-.16,z+h])q(F.P(a,d+.03,y+.2),F.P(b,g+.03,y+.2),F.P(b,g+.03,y),F.P(a,d+.03,y),[1.3,.85,.3],28,[0,0,i===1?44:10,1])}
-  q(F.P(c-8.4,0,z),F.P(c+8.4,0,z),F.P(c+6.2,o,z),F.P(c-6.2,o,z),[1.15,.8,.36],28,[0,0,30,8]);
-  // end panels carry the bill toward the traffic
-  q(F.P(c+6.25,o,z+h-.1),F.P(c+8.45,.1,z+h-.1),F.P(c+8.45,.1,z+.1),F.P(c+6.25,o,z+.1),[.9,.9,.9],22,[mix(SG.marquee[0],SG.marquee[2],.14),SG.marquee[1],mix(SG.marquee[0],SG.marquee[2],.86),mix(SG.marquee[1],SG.marquee[3],.55)])}
+  q(F.P(c-8.4,0,z),F.P(c+8.4,0,z),F.P(c+6.2,o,z),F.P(c-6.2,o,z),[1.15,.8,.36],28,[0,0,30,8]);}
  for(const a of [-5,0,5])light(F.P(c+a,2.6,z-.5),[1,.8,.46],2.5,{i:2,reach:8,noGlow:!!a});light(F.P(c,5,z+1),[1,.88,.66],2.3,{i:1.4,reach:8,noGlow:1});
  // blade
  const S=F.s(c)+1.2;bladeSign(S,-1,SG.meridianv,1.9,9.6,7.2,[1,.62,.2],1);
@@ -398,7 +399,7 @@ function theatre(){
  cornice(F,0,L,16.2,[.55,.44,.36],1.6);wall(F,0,L,15.5,17.6,0,[.5,.36,.3],0);for(const a of [2,L-2])sconceLamp(F,a,3);
  for(const [a,dir] of [[0,-1],[L,1]])if(PASS)wallS(F,a,-16,0,0,17.6,dir,[.4,.3,.26],0);
  if(PASS)occ.push({s:[70,104],c:[F.P(0,-.3,0),F.P(L,-.3,0),F.P(L,-16,0),F.P(0,-16,0)],top:F.zf+17});
- man('talk',84,-lineX(84,1)+2.2,1.4,[.16,.12,.1]);man('tell',85,-lineX(85,1)+2.4,-1.8,[.1,.02,.04]);man('wait',90,-lineX(90,1)+1.6,.6,[.06,.07,.1])
+ man('talk',81.4,-lineX(84,1)+2.2,.3,'m4');man('tell',82.5,-lineX(85,1)+2.4,PI-.2,'w5');man('lean',93.2,-lineX(90,1)+.55,PI/2,'m3');man('wait',90,-lineX(90,1)+1.6,.6,[.06,.07,.1])
 }
 // projecting sign, read from the road in both directions
 function bladeSign(s,e,r_,w,h,z,glowc,bulbs){
@@ -424,14 +425,14 @@ function brannock(){
  for(let i=0;i<3;i++){const a=c-4.2+i*2.85;pane(F,a,a+2.7,.1,4.3,-.9,5,.6)}for(const s_ of [-1,1]){fside(F,c+s_*5,-.9,0,0,4.4,-s_,[.5,.42,.3],43);for(const k of [9,15]){const a=c+s_*k;pane(F,a-1.7,a+1.7,.9,4.2,.02,7);fbox(F,a-1.95,a+1.95,0,.3,4.2,4.5,st.trim);fbox(F,a-1.95,a+1.95,0,.34,.66,.9,st.trim);awning(F,a-2,a+2,4.3,1.2,.7,[.08,.12,.3])}sconceLamp(F,c+s_*6,2.7,[1,.76,.42],1.6)}
  canopy(F,c-4.6,c+4.6,4.1,4.15,[.06,.09,.22]);fglow(F,c-3.5,c+3.5,4.72,5.82,4.0,[1,1,1],22,SG.brannock);fbox(F,c-3.6,c+3.6,3.85,3.97,4.68,5.86,[.03,.03,.04]);
  for(const a of [c-4.2,c+4.2])lpost(F.P(a,3.9,0),F.P(a,3.9,4.15),.06,[.6,.46,.2],7);
- upper(F,gh,{...st});const x=lineX(170,1);man('idle',F.s(c-2.4),x-1.1,-PI/2,[.1,.02,.03]);man('wait',F.s(c+2.6),x-1.3,-PI/2+.3,[.1,.02,.03]);
+ upper(F,gh,{...st});const x=lineX(170,1);man('idle',F.s(c-2.4),x-1.1,-PI/2,'door');man('wait',F.s(c+2.6),x-1.3,-PI/2+.3,'w4');
  for(const a of [c-8,c+8])planter(F.s(a),x-.7,.6);parked('towncar',F.s(c),kerbE(173,1)-1.25,0,[.015,.015,.018])
 }
 function cassian(){
  const F=lot(-1,-34,8),L=F.len,c=L/2,gh=5.4,st={...STYLES[0],fl:8,type:2,lit:.3,tint:[.56,.52,.48]};
  wall(F,0,L,F.lo-.4,gh,0,st.tint,3);for(const k of [-14,-8.5,8.5,14]){pane(F,c+k-1.8,c+k+1.8,.8,4.2,.03,7);fbox(F,c+k-2,c+k+2,0,.26,4.2,4.45,st.trim);fbox(F,c+k-2,c+k+2,0,.26,.58,.8,st.trim)}
  for(let i=0;i<4;i++)pane(F,c-5.2+i*2.65,c-2.75+i*2.65,.1,3.9,.04,5,.2);canopy(F,c-6,c+6,3.9,4.1,[.07,.05,.04]);fglow(F,c-3.8,c+3.8,4.64,5.82,3.9,[1,1,1],22,SG.cassian);fbox(F,c-3.9,c+3.9,3.74,3.86,4.6,5.86,[.03,.03,.03]);
- upper(F,gh,st);const x=lineX(-13,-1);man('idle',-9,x+1.2,PI/2,[.05,.07,.16]);bladeSign(5,-1,SG.hotelv,1.5,7.4,6.4,[1,.16,.28])
+ upper(F,gh,st);const x=lineX(-13,-1);man('idle',-9,x+1.2,PI/2,'door');bladeSign(5,-1,SG.hotelv,1.5,7.4,6.4,[1,.16,.28])
 }
 function plaza(){ // a gap in the wall of buildings: bare trees strung with lamps, a lit fountain, the towers behind
  const e=-1,x0=lineX(500,e),pv=[.5,.48,.45];setS(500);
@@ -442,25 +443,26 @@ function plaza(){ // a gap in the wall of buildings: bare trees strung with lamp
  for(const [s,x] of [[506,-3.5],[516,-3.5],[545,-3.5],[555,-3.5],[508,-22],[552,-22],[530,-25]])tree(s,x0+x,6.8);
  for(const [s,x] of [[503,-9],[517,-13],[543,-13],[557,-9],[517,-24],[543,-24]]){const b=at(s,x0+x,.16);lpost(b,add(b,[0,0,3.3]),.06,BLACKIRON,6);const g=add(b,[0,0,3.55]);glowX(g,.24,[1.5,1.25,.8]);light(g,[1,.82,.52],2.6,{i:2.2,reach:9})}
  for(const s of [512,522,540,549]){rbox(s-.9,s+.9,x0-2.6,x0-2.15,.5,.58,[.2,.14,.09],5);for(const d of [-.7,.7])rbox(s+d-.05,s+d+.05,x0-2.6,x0-2.15,.16,.5,BLACKIRON)}
- man('sit',512,x0-2.5,PI/2,[.1,.12,.16]);man('talk',534,x0-3.6,.2,[.16,.05,.05]);man('tell',535.2,x0-3.6,PI,[.08,.08,.1]);
+ man('sit',512,x0-2.5,PI/2,'m6');man('talk',534,x0-3.6,.2,[.16,.05,.05]);man('tell',535.2,x0-3.6,PI,[.08,.08,.1]);
  // terrace of low facades behind
  const A=at(496,x0-32),B=at(564,x0-32),F=frameOf(A,B,A[2]+.16);F.s=()=>530;wall(F,0,F.len,0,5,0,LIME,3,6);for(let a=3;a<F.len-3;a+=5.4)pane(F,a,a+3.6,.5,4,.04,rnd()<.7?7:3);upper(F,5,{...STYLES[4],fl:4,det:1,occ:0})
 }
 function streetcar(){ // car 13 of the harbour line, waiting at its platform on the cross street
- const c=610,x1=-8.6,x0=-24.4,sy=c+2.1,cream=[.66,.6,.46],green_=[.05,.2,.13];setS(c);
+ const c=610,x1=-8.6,x0=-24.4,sy=c+2.1,cream=[.4,.36,.27],green_=[.05,.2,.13];setS(c);
  // rails right across the junction
  if(PASS)for(const t of [-4,0])for(const d of [-.72,.72])for(let x=-80;x<80;x+=4){const y=c+t+2.1+d;q(at(y-.045,x,.014),at(y-.045,x+4,.014),at(y+.045,x+4,.014),at(y+.045,x,.014),[.34,.36,.4],5)}
  const A=at(sy-1.25,x0),B=at(sy-1.25,x1),F=frameOf(A,B,A[2]);F.s=()=>c; // the side toward approaching traffic
+ for(let x=-76;x<76;x+=8)lpost(at(sy,x,5.7),at(sy,x+8,5.7),.014,BLACKIRON,3);LEAF=3;
  const body=(G,fl)=>{fbox(G,.4,G.len-.4,-2.5,0,.42,1.35,green_);fbox(G,.4,G.len-.4,-2.5,0,1.35,1.5,[.6,.45,.18]);fbox(G,.3,G.len-.3,-2.56,.06,2.75,3.1,cream);fbox(G,.8,G.len-.8,-2.3,-.2,3.1,3.4,mul(cream,.8));fbox(G,3,G.len-3,-1.8,-.7,3.4,3.62,[.3,.3,.3]);
-  const n=9;for(let i=0;i<n;i++){const a=.8+i*(G.len-1.6)/n,b=.8+(i+1)*(G.len-1.6)/n;fglow(G,a+.07,b-.07,1.5,2.75,.01,[1.15,.98,.68],7,[.42,.42,.58,.58]);fbox(G,a-.07,a+.07,-.02,.05,1.5,2.75,cream);
+  const n=9;for(let i=0;i<n;i++){const a=.8+i*(G.len-1.6)/n,b=.8+(i+1)*(G.len-1.6)/n;fglow(G,a+.07,b-.07,1.5,2.75,.01,[.86,.7,.44],7,[.42,.42,.58,.58]);fbox(G,a-.07,a+.07,-.02,.05,1.5,2.75,cream);
    if(i%3===1)fglow(G,a+.35,a+.85,1.5,2.35,.02,[.08,.06,.06],0)}};
- body(F,0);fglow(F,.9,F.len-.9,1.5,2.7,.03,[.8,.8,.8],6,SG.riders);fbox(F,1.4,3.9,-2.3,-.2,.1,.5,[.04,.04,.045]);fbox(F,F.len-3.9,F.len-1.4,-2.3,-.2,.1,.5,[.04,.04,.045]);fbox(F,4.4,F.len-4.4,-2.2,-.3,.24,.5,[.05,.05,.05]);fline(F,[[1,.06,1.42],[F.len-1,.06,1.42]],.02,[.6,.45,.18]);const G=frameOf(at(sy+1.25,x1),at(sy+1.25,x0),A[2]);G.s=()=>c;body(G,1);
- for(const a of [2.6,F.len-2.6])for(const d of [-.8,.8])for(const y of [-.05,-2.45]){lpost(F.P(a+d,y,.34),F.P(a+d,y+.1,.34),.34,[.05,.05,.055],12);lpost(F.P(a+d,y+.1,.34),F.P(a+d,y+.12,.34),.34,[.13,.13,.14],12,0)}
+ body(F,0);fglow(F,.9,F.len-.9,1.5,2.7,.03,[.8,.8,.8],6,SG.riders);fbox(F,1.4,3.9,-2.3,-.2,.1,.5,[.04,.04,.045]);fbox(F,F.len-3.9,F.len-1.4,-2.3,-.2,.1,.5,[.04,.04,.045]);fbox(F,4.4,F.len-4.4,-2.2,-.3,.24,.5,[.05,.05,.05]);fline(F,[[1,.06,1.42],[F.len-1,.06,1.42]],.02,[.6,.45,.18]);for(const a of [2.6,F.len-2.6]){fbox(F,a-1.75,a+1.75,.0,.05,.2,.5,[.035,.04,.04]);for(const d of [-.8,.8])fbox(F,a+d-.16,a+d+.16,.05,.09,.2,.46,[.08,.08,.085])}const G=frameOf(at(sy+1.25,x1),at(sy+1.25,x0),A[2]);G.s=()=>c;body(G,1);
+ for(const a of [2.6,F.len-2.6])for(const d of [-.8,.8])for(const y of [-.05,-2.45]){lpost(F.P(a+d,y,.34),F.P(a+d,y+.1,.34),.34,[.05,.05,.055],12);lpost(F.P(a+d,y+.1,.34),F.P(a+d,y+.12,.34),.34,[.07,.07,.075],12,0)}
  // nose
  if(PASS){const N=(y,z)=>at(sy+y,x1-.1,z);for(const [a,b,z,w,col,k] of [[-1.25,1.25,.42,1.5,green_,0],[-1.25,1.25,2.75,3.1,cream,0]])ql(N(b,w),N(a,w),N(a,z),N(b,z),col,k,[0,0,1,1],unit(sub(at(c,1),at(c,0))));
   q(N(1.1,2.72),N(-1.1,2.72),N(-1.1,1.55),N(1.1,1.55),[1.1,.95,.68],7,[.42,.42,.58,.58]);q(at(sy-.8,x1-.05,3.34),at(sy+.8,x1-.05,3.34),at(sy+.8,x1-.05,2.86),at(sy-.8,x1-.05,2.86),[1,1,1],22,SG.route);q(N(.2,1.2),N(-.2,1.2),N(-.2,.8),N(.2,.8),[1.6,1.5,1.2],17)}
- lpost(F.P(F.len*.45,-1.25,3.6),F.P(F.len*.2,-1.25,5.7),.03,BLACKIRON,4);for(let x=-76;x<76;x+=8)lpost(at(sy,x,5.7),at(sy,x+8,5.7),.014,BLACKIRON,3);
- light(at(sy-.2,x1+.6,1.1),[1,.92,.7],2.2,{i:1.6,reach:7});for(const x of [-12,-18,-23])light(at(sy-2,x,1.9),[1,.84,.55],2,{i:1.3,reach:5,noGlow:1});
+ lpost(F.P(F.len*.45,-1.25,3.6),F.P(F.len*.2,-1.25,5.7),.03,BLACKIRON,4);
+ light(at(sy-.2,x1+.6,1.1),[1,.92,.7],2.2,{i:1.6,reach:7});for(const x of [-12,-18,-23])light(at(sy-2,x,1.9),[1,.84,.55],2,{i:1.3,reach:5,noGlow:1});LEAF=0;
  // platform and shelter on the far side
  rbox(c+4.6,c+6.6,-25,-9,.02,.34,[.4,.4,.41],44);for(const x of [-12,-16,-20,-24])lpost(at(c+6.3,x,.3),at(c+6.3,x,3),.05,BLACKIRON,5);rbox(c+4.9,c+6.7,-24.6,-11.4,3,3.1,[.1,.14,.13],5);
  light(at(c+5.6,-15,2.8),[.85,.95,1],1.8,{i:1.2,reach:5});light(at(c+5.6,-21,2.8),[.85,.95,1],1.8,{i:1.2,reach:5});man('wait',c+5.5,-13.4,PI,[.14,.1,.07]);man('idle',c+5.8,-18,PI+.4,[.05,.07,.12])
@@ -505,7 +507,7 @@ function downtown(){
  for(const [a,b,e] of BAYS)if(b<900)for(let s=a+4;s<b-2;s+=6.4)if(!(a===150&&s<222))meter(s,e*(kerbE(s,e)+.35));
  for(const s of [120,140,160,196])tree(s,-(kerb(s)+3.0),5.4,s%40===0);for(const [s,e] of [[376,1],[398,1],[422,-1],[548,1],[656,-1],[748,1]])tree(s,e*(kerbE(s,e)+1.1),5.2);
  subway(214,-1);subway(474,-1);subway(745,-1);
- for(const [s,x] of [[92,1.3],[208,-1.6],[389,1.4],[555,-1.2],[693,1.5],[842,-1]])steamAt(s,x);
+ for(const [s,x] of [76,192,366,540,714,830].map(s=>[s,1.35]))steamAt(s,x);
  // parked cars, the taxi rank
  [[8,'towncar',0],[27,'saloon',1]].forEach(([s,k,c])=>parked(k,s,kerbE(s,1)-1.25,0,PAINTJOBS[c]));
  for(const s of [153,160.4,182,189.6,197,204.4])parked('taxi',s,kerbE(s,1)-1.25,0,[.85,.55,.03]);
@@ -541,14 +543,15 @@ function lanternGate(s){
 function lanternString(s,i){setS(s);const w=kerb(s)+walk(s)-.1,zl=6.2+.5*sin(i*2.3),f=t=>at(s+1.6*sin(i)*(t-.5),mix(-w,w,t),zl+.6*abs(t-.5)*2-1.1*4*t*(1-t)*.8);
  if(PASS)for(let k=0;k<10;k++)post(f(k/10),f((k+1)/10),.014,[.04,.03,.03],3);
  for(let k=0;k<5;k++){const p=add(f((k+.8)/5.6+.02),[0,0,-.36]);lanternBall(p,.27+.04*sin(k*3+i));if(k%2===0)light(p,[1,.36,.15],1.35,{i:.85,reach:5.5})}}
-function luxCinema(){const F=lot(1,1278,1306),L=F.len,c=L/2,cr=[.5,.42,.52];wall(F,0,L,F.lo-.5,13,0,cr,4);
+function luxCinema(){const F=lot(1,1278,1306),L=F.len,c=L/2,cr=[.5,.42,.52];for(const [a,b] of [[0,c-8],[c+8,L]])wall(F,a,b,F.lo-.5,4.2,0,cr,4);wall(F,0,L,4.2,13,0,cr,4);fflat(F,c-8,c+8,-1.8,0,4.2,-1,[.4,.2,.32],5);fflat(F,c-8,c+8,-1.8,0,.02,1,[.34,.3,.34],18);
  for(let i=-3;i<=3;i++){const h=13+2.6*(1-abs(i)/3.5);fbox(F,c+i*1.5-.6,c+i*1.5+.6,0,.3+.16*(3-abs(i)),5.6,h,[.6,.5,.58],44);fglow(F,c+i*1.5-.05,c+i*1.5+.05,6,h-.4,.34+.16*(3-abs(i)),i%2?[.4,1.2,1.5]:[1.6,.25,.75])}
  fbox(F,c-8,c+8,-1.8,-1.7,F.lo-.2,4.2,[.1,.06,.12],5);for(let i=0;i<5;i++)pane(F,c-7.4+i*3,c-4.6+i*3,.1,3.4,-1.66,5,.3);for(const s_ of [-1,1]){fside(F,c+s_*8,-1.8,0,F.lo-.2,4.2,-s_,[.3,.14,.24],5);fglow(F,c+s_*10.3-1.2,c+s_*10.3+1.2,1,2.8,.08,[.85,.85,.85],22,SG.posters)}
- fbox(F,c-7,c+7,0,3,4.2,5.9,[.14,.1,.16],5);fglow(F,c-5,c+5,4.3,5.75,3.04,[1,1,1],22,SG.luxm);if(PASS)for(const y of [4.16,5.8])q(F.P(c-7,3.05,y+.18),F.P(c+7,3.05,y+.18),F.P(c+7,3.05,y),F.P(c-7,3.05,y),[1.3,.4,.8],28,[0,0,42,1]);
+ fbox(F,c-7,c+7,0,3,4.2,5.9,[.14,.1,.16],5);fglow(F,c-5,c+5,4.3,5.75,3.04,[1,1,1],22,SG.luxm);if(PASS)for(const s_ of [-1,1]){const [p_,q_]=s_>0?[2.8,.2]:[.2,2.8],A=c+s_*7.02;q(F.P(A,p_,5.72),F.P(A,q_,5.72),F.P(A,q_,4.34),F.P(A,p_,4.34),[1,1,1],22,SG.luxs)}if(PASS)for(const y of [4.16,5.8])q(F.P(c-7,3.05,y+.18),F.P(c+7,3.05,y+.18),F.P(c+7,3.05,y),F.P(c-7,3.05,y),[1.3,.4,.8],28,[0,0,42,1]);
  if(PASS)q(F.P(c-7,0,4.18),F.P(c+7,0,4.18),F.P(c+7,3,4.18),F.P(c-7,3,4.18),[1.1,.6,.8],28,[0,0,26,6]);for(const a of [-4.5,0,4.5])light(F.P(c+a,2.2,3.7),[1,.5,.72],2.4,{i:1.9,reach:7,noGlow:1});light(F.P(c,4,8),[1,.25,.6],3,{i:1.5,reach:9,noGlow:1});
  fglow(F,c-1.3,c+1.3,15.4,15.5,.5,[.3,.3,.3],0);fbox(F,c-1.15,c+1.15,-.2,1.1,10.2,17.4,[.05,.04,.08]);fglow(F,c-1,c+1,10.4,17.2,1.14,[1.05,1.05,1.05],22,SG.lux);light(F.P(c,2.4,14),[1,.22,.55],3.4,{i:1.6,reach:9});cornice(F,0,L,13.4,cr,1);
  for(const [a,dir] of [[0,-1],[L,1]])if(PASS)wallS(F,a,-15,0,F.lo-.5,13.4,dir,mul(cr,.6),4);if(PASS)occ.push({s:[1278,1306],c:[F.P(0,-.3,0),F.P(L,-.3,0),F.P(L,-15,0),F.P(0,-15,0)],top:F.zf+13});
- man('talk',1290,lineX(1290,1)-1.5,.4,PAINTJOBS[3]);man('tell',1291.2,lineX(1291,1)-1.4,PI,PAINTJOBS[2]);man('wait',1297,lineX(1297,1)-1,-1.4,PAINTJOBS[6])}
+ // the double bill is letting out
+ const X=(s,d)=>lineX(s,1)-d;for(const [k,s,d,y,w] of [['talk',1285.2,1.15,.5,'w2'],['tell',1286.1,1.0,PI+.2,'m7'],['wait',1286,1.8,-1.2,'m3'],['talk',1290.6,.9,-.4,'m5'],['tell',1291.7,1.1,PI-.3,'w3'],['idle',1295.2,1.5,-1.9,'m1'],['talk',1298,.9,.2,'w4'],['tell',1298.9,1.2,PI+.3,'m2'],['lean',1303.4,.35,-PI/2,'m6']])man(k,s,X(s,d),y,w)}
 function diner(){ // a chrome railcar diner on the outside of the last bend
  const F=lot(-1,1464,1490,1.2),L=F.len,ch=[.5,.53,.57];fbox(F,0,L,-6.5,0,F.lo-.4,1.15,[.45,.07,.08],5);for(const z of [.35,.62,.9])fbox(F,-.02,L+.02,-.1,.05,z,z+.09,ch,5);
  const n=9;for(let i=0;i<n;i++){const a=.3+i*(L-.6)/n,b=.3+(i+1)*(L-.6)/n;if(i===4){pane(F,a+.1,b-.1,.1,2.6,-.02,4,.5);fbox(F,a-.06,b+.06,0,1,2.75,2.9,ch,5)}else pane(F,a+.07,b-.07,1.2,2.75,-.02,4,i*.11);fbox(F,a-.07,a+.07,-.05,.06,1.1,2.85,ch,5)}
@@ -570,7 +573,7 @@ function oldQuarter(){
  bladeSign(985,1,SG.noodle,1.7,1.7,4.4,[1,.3,.14]);bladeSign(1012,-1,SG.tea,1,3.4,4.3,[.7,.6,.25]);bladeSign(1066,1,SG.cat,1.5,1.5,4.6,[.3,1,.6]);bladeSign(1098,-1,SG.noodle,1.8,1.8,4.5,[1,.3,.14]);bladeSign(1146,1,SG.tea,1,3.4,4.2,[.7,.6,.25]);bladeSign(1204,-1,SG.hotelv,1.2,6,4.4,[1,.16,.28]);bladeSign(1226,1,SG.noodle,1.7,1.7,4.4,[1,.3,.14]);bladeSign(1362,-1,SG.cat,1.6,1.6,4.8,[.3,1,.6]);bladeSign(1402,1,SG.hotelv,1.2,6,4.6,[1,.16,.28]);bladeSign(1431,-1,SG.park,1,2.8,4.4,[.35,.65,1]);
  for(let s=980,i=0;s<1246;s+=11,i++)lanternString(s,i);
  for(const [s,e] of [[1002,1],[1058,-1],[1120,1],[1186,-1],[1240,1],[1340,-1],[1390,1],[1452,1],[1520,-1]]){hydrant(s,e*(kerb(s)+.4));bin(s+4,e*(kerb(s)+.5))}
- for(const [s,x] of [[1030,1.2],[1090,-1.5],[1172,1],[1238,-1.2],[1350,1.4],[1418,-1.3],[1506,1]])steamAt(s,x);
+ for(const [s,x] of [1004,1062,1178,1236,1352,1410].map(s=>[s,1.35]))steamAt(s,x);
  for(const [k,s,e,d,y,c] of [['talk',974,1,1,.3,3],['tell',975.1,1,1,PI,2],['wait',1000,-1,.8,-1.5,4],['idle',1048,1,.8,-1.5,0],['idle',1074,-1,.8,1.4,6],['talk',1104,-1,.9,0,5],['tell',1105.1,-1,.9,PI,3],['wait',1140,1,.8,1.6,2],['sit',1180,1,.5,-1.4,1],['wait',1214,-1,.8,1.5,0],['idle',1330,-1,.8,-1.5,3],['wait',1400,1,.8,-1.3,5],['idle',1436,-1,.8,1.6,0]])man(k,s,lineX(s,e)-e*d,y,PAINTJOBS[c]);
  for(const [s,e] of [[1024,1],[1027,1],[1132,-1],[1372,1]]){parked('996',s,e*(kerb(s)+.45),PI/2*e+.4,pick([[.05,.2,.3],[.5,.1,.05],[.3,.3,.3]]),{z:.16,lean:.16})}
  for(const s of [1262,1274,1288,1302,1314])sign_(s,kerb(s)+.45,SG.chevl,.8,1,1.1);for(const s of [1446,1458,1472,1486,1500])sign_(s,-(kerb(s)+.45),SG.chev,.8,1,1.1);
@@ -599,7 +602,7 @@ function underFreeway(){
  for(let s=1560,i=0;s<1812;s+=24,i++){setS(s);rbox(s-.8,s+.8,-9.4,9.4,dk(s)-2.5,dk(s)-1.15,conc,44,[0,0,5,.5]);
   for(const e of [-1,1]){const x=e*(kerb(s)+1.6);lpost(at(s,x,-.2),at(s,x,dk(s)-2.5),.78,conc,14,.78);rbox(s-1,s+1,x-1,x+1,0,.5,mul(conc,.8),44);
    if(PASS){const X=kerb(s)+1.6-.8;for(let k=0;k<4;k++)q(at(s-.81,e*(X+k*.4),1.5),at(s-.81,e*(X+k*.4+.2),1.5),at(s-.81,e*(X+k*.4+.4),.7),at(s-.81,e*(X+k*.4+.2),.7),[.5,.36,.05],5)}
-   if(i%2===0)board(s-.86,x,1.8,1.5,.7,i%4?SG.tag:SG.tag2,{k:6,c:[.7,.7,.7]})}}
+   if(PASS&&i%2===0&&e===(i%4?1:-1)){const g=i%4?SG.tag:SG.tag2,h=j=>{const a=mix(-.95,.95,j/8);return [s-.795*cos(a),x+.795*sin(a)]};for(let j=0;j<8;j++){const [a,b]=h(j),[c_,d]=h(j+1),u=mix(g[0],g[2],j/8),v=mix(g[0],g[2],(j+1)/8);ql(at(a,b,2.5),at(c_,d,2.5),at(c_,d,1.8),at(a,b,1.8),[.7,.7,.7],6,[u,g[1],v,g[3]],mul(unit(sub(at(s,0),at(s-1,0))),-1))}}}}
  board(1559.1,0,dk(1560)-2.35,3.1,1.25,SG.low,{k:6,c:[1.1,1.1,1.1]});
  {const p=SG.fwy;setS(1534);const kw=kerb(1534);for(const e of [-1,1])lpost(at(1534,e*(kw+.8),0),at(1534,e*(kw+.8),8.2),.16,[.16,.17,.18],8);for(const z of [6.2,8])lpost(at(1534,-kw-.8,z),at(1534,kw+.8,z),.08,[.36,.38,.4],5);board(1533.8,1.9,6,5.6,1.9,p,{k:6,c:[1.6,1.6,1.6],back:1});for(const x of [.4,3.4])light(at(1532.6,x,5.9),[1,.95,.8],1.5,{i:1.5,reach:4})}
  for(const e of [-1,1]){fence(e,1548,1812,1.2);
@@ -615,7 +618,7 @@ function underFreeway(){
  {const x=-(kerb(1850)+walk(1850)+9),A=at(1845,x+7),B=at(1845,x-7),F=frameOf(B,A,at(1845,x)[2]);F.s=()=>1845;setS(1845);for(const a of [2,7,12]){fline(F,[[a,-.3,-.5],[a,-.3,10.4]],.14,[.16,.17,.18],6);fline(F,[[a,-2.4,-.5],[a,-.3,7]],.08,[.16,.17,.18],5)}
   fbox(F,-.2,F.len+.2,-.2,0,4.6,10.6,[.12,.12,.13]);fglow(F,0,F.len,4.9,10.4,.03,[.78,.74,.76],6,SG.mural);fbox(F,0,F.len,0,1.3,4.3,4.4,[.2,.2,.21]);for(const a of [2,5.3,8.7,12]){fbox(F,a-.2,a+.2,1,1.4,4.4,4.6,[.1,.1,.1]);light(F.P(a,1.6,4.9),[1,.9,.7],1.5,{i:1.6,reach:7})}}
  for(const [s,k] of [[1826,0],[1829.4,3],[1832.8,5]])parked(['offroad','saloon','saloon'][k%3],s,-(kerb(s)+walk(s)+7),PI/2,PAINTJOBS[k]);
- for(const [s,x] of [[1590,2],[1666,-2.2],[1752,1.6]])steamAt(s,x);
+ for(const [s,x] of [1584,1642,1758].map(s=>[s,1.35]))steamAt(s,x);
  for(const s of [1555,1800])for(const e of [-1,1]){light(at(s,e*4.6,6.6),[1,.66,.32],2.6,{i:1.9,reach:11,noGlow:1})}
  const hA=heading(1548),hB=heading(1812),a=at(1548,0,dk(1548)+.2),b=at(1812,0,dk(1812)+.2);
  cur=FAR(1180,1900);ZR=a[2]-9;deckPath(a,hA+PI,-.02,14,0);deckPath(tailP,tailH,.004,16,3);cur=FAR(1380,2300);ZR=b[2]-9;deckPath(b,hB,-.011,34,6);setS(1600)
@@ -626,18 +629,24 @@ function drawbridge(){
  const ox=[.2,.25,.24],red_=[.28,.1,.07],mid=1980,half_=82,kx=s=>kerb(s)+1.95,top=s=>2.4+8.8*pow(clamp(abs(s-mid)/half_),1.35);
  const beam=(A,B,r_,c=ox)=>lpost(A,B,r_,c,4);
  for(const e of [-1,1]){
-  for(let s=1898;s<2062;s+=6){const b=min(2062,s+6),inMid=abs(s+3-mid)<3.1;setS(s);const x=e*kx(s),x2=e*kx(b);
+  for(let s=1898;s<2062;s+=6){const b=min(2062,s+6),inMid=abs(s+3-mid)<3.1;LEAF=s+3<mid?1:2;setS(s);const x=e*kx(s),x2=e*kx(b);
    beam(at(s,x,.1),at(s,x,top(s)),.13);if(!inMid){beam(at(s,x,top(s)),at(b,x2,top(b)),.2,[.24,.3,.28]);beam(at(s,x,0),at(b,x2,0),.2);const down=s<mid;beam(at(s,x,down?top(s):0),at(b,x2,down?0:top(b)),.1)}
    if((s-1898)%12===0){const p=at(s,x,top(s)+.18);glowX(p,.11,[1.5,1.2,.8]);light(p,[1,.82,.55],1,{i:.5,reach:4})}
    if(top(s)>6.4){const z=top(s)-.1;if(e>0){beam(at(s,-x,z),at(s,x,z),.12);beam(at(s,-x,z),at(b,x2,min(z,top(b))),.06)}}}
-  for(const s of [1908,1944,2016,2052]){setS(s);const x=kerb(s)+.25,h=6.4;beam(at(s,e*(kx(s)),min(top(s),6.6)),at(s,e*(x-.9),h+.12),.05);if(top(s)<6.4)beam(at(s,e*kx(s),.1),at(s,e*kx(s),6.6),.1)}
+  for(const s of [1908,1944,2016,2052]){LEAF=s<mid?1:2;setS(s);const x=kerb(s)+.25,h=6.4;beam(at(s,e*(kx(s)),min(top(s),6.6)),at(s,e*(x-.9),h+.12),.05);if(top(s)<6.4)beam(at(s,e*kx(s),.1),at(s,e*kx(s),6.6),.1)}
+  LEAF=0;
   // towers with the counterweight slung between them
   for(const s of [1897,2063]){setS(s);const x=e*(kx(s)+.5);for(const d of [-2.4,2.4]){beam(at(s+d,x,-5),at(s+d,x,15),.32,[.24,.3,.28]);}for(let z=0;z<15;z+=3){beam(at(s-2.4,x,z),at(s+2.4,x,z+3),.08);beam(at(s+2.4,x,z),at(s-2.4,x,z+3),.08);beam(at(s-2.4,x,z+3),at(s+2.4,x,z+3),.12)}
    rbox(s-3.6,s+3.6,x-1.6,x+1.6,-9,-.4,[.4,.4,.41],44,[0,0,2,2]);const p=at(s,x,15.5);glow(p,.35,[1.4,.14,.07]);light(p,[1,.12,.06],2.6,{glowOnly:1});light(at(s+(s<mid?-3:3),e*2.6,9),[1,.75,.45],2.4,{i:1.5,reach:8,noGlow:1})}
  }
  for(const s of [1897,2063]){setS(s);const w=kx(s)+.5;for(const d of [-2.4,2.4])for(const z of [8.6,15])beam(at(s+d,-w,z),at(s+d,w,z),.26,[.24,.3,.28]);rbox(s-2.2,s+2.2,-w+.4,w-.4,9.2,12.8,[.46,.46,.47],44,[0,0,4,1.2]);if(PASS)for(let i=0;i<16;i++){const f=s<mid?-2.22:2.22,a=-w+.4+i*(2*w-.8)/16;q(at(s+f,a,9.9),at(s+f,a+.3,9.9),at(s+f,a+.7,9.2),at(s+f,a+.4,9.2),[.55,.38,.05],5)}board(s-2.3,0,10.5,4.4,1.15,SG.bridge,{k:6,c:[1.5,1.5,1.5]});light(at(s-4,0,10),[1,.9,.7],2,{i:1.4,reach:5,noGlow:1})}
- // gates raised, bells, stop lamps
- for(const [s,e] of [[1884,1],[2076,-1],[1884,-1],[2076,1]]){setS(s);const x=e*(kerb(s)+.6);rbox(s-.3,s+.3,x-.3,x+.3,.1,1.3,[.5,.5,.5]);lpost(at(s,x,1.1),at(s,x-e*.5,6.4),.07,[.8,.8,.78],4);if(PASS)for(let k=0;k<5;k++)post(at(s-.02,x-e*(.02+.1*k),1.5+k),at(s-.02,x-e*(.07+.1*k),2+k),.085,[.6,.05,.04],4);lpost(at(s+.8,x,0),at(s+.8,x,3.4),.06,[.35,.36,.38],5);for(const d of [-.3,.3]){const p=at(s+.7*(e>0?-1:1)+.8,x+d,3);glow(p,.13,[.25,.03,.02])}}
+ // gates (they swing, see life.js), each with a lamp on its arm; bells and a pair of stop lamps that take turns
+ GATES.forEach(([s,e],i)=>{setS(s);const x=e*(kerb(s)+.6),f=s<mid?-1:1,n=12;rbox(s-.3,s+.3,x-.3,x+.3,.1,1.3,[.5,.5,.5]);
+  LEAF=4+i;const tip=e>0===(s<mid)?5.1:5.1;lpost(at(s,x,1.1),at(s,x,1.15+tip),.07,[.8,.8,.78],4);lpost(at(s,x,1.1),at(s,x,.2),.16,[.3,.3,.3],4);if(PASS)for(let k=0;k<5;k++)post(at(s-.02,x,1.5+k),at(s-.02,x,2+k),.085,[.6,.05,.04],4);
+  for(const z of [2.7,4.2,5.7]){const p=at(s+f*.1,x,z);glowX(p,.08,[1.5,.1,.05])}light(at(s,x,5.9),[1,.1,.05],.9,{glowOnly:1,dyn:()=>lifeOf(r).bell?[1,.1,.05]:[0,0,0]});LEAF=0;
+  const P=at(s+f*.8,x,0);lpost(P,at(s+f*.8,x,3.4),.06,[.35,.36,.38],5);lpost(at(s+f*.8,x-.42,3),at(s+f*.8,x+.42,3),.05,[.1,.1,.1],4);
+  for(const d of [-1,1]){const y=s+f*.88,p=at(y,x+d*.34,3);lpost(at(s+f*.8,x+d*.34,3),at(y-f*.02,x+d*.34,3),.2,[.04,.04,.045],8);const c=[d>0?0:.5,0,0];q(at(y,x+d*.34+.17*f,3.17),at(y,x+d*.34-.17*f,3.17),at(y,x+d*.34-.17*f,2.83),at(y,x+d*.34+.17*f,2.83),c,30);
+   light(at(y+f*.1,x+d*.34,3),[1,.08,.04],1.5,{glowOnly:1,dyn:t=>lifeOf(r).bell&&(t*.95+(d>0?0:.5))%1>.5?[1,.08,.04]:[0,0,0]})}});
  // bridge tender's house
  {const s=1886,x=kerb(s)+6.2;setS(s);rbox(s-2.6,s+2.6,x-2.2,x+2.2,-8,3.4,[.4,.4,.41],44,[0,0,1.6,3]);rbox(s-3,s+3,x-2.6,x+2.6,3.4,3.6,[.2,.22,.22]);const A=at(s-2.3,x-1.9,3.6),B=at(s-2.3,x+1.9,3.6),C=at(s+2.3,x+1.9,3.6),D=at(s+2.3,x-1.9,3.6);for(const [a,b] of [[A,B],[B,C],[C,D],[D,A]]){const F=frameOf(a,b,a[2]);F.s=()=>s;fbox(F,0,F.len,-.1,0,0,.9,[.16,.24,.22]);for(let i=0;i<3;i++)pane(F,F.len*i/3+.07,F.len*(i+1)/3-.07,.9,2.5,-.04,1,.9);fbox(F,-.4,F.len+.4,-.1,.5,2.5,2.75,[.3,.1,.07])}lpost(at(s,x,6.35),at(s,x,7.6),3.1,[.2,.08,.06],4,.1);light(at(s-3.6,x,5),[1,.85,.55],2,{i:1.3,reach:6})}
  // banks, quay walls, water, moorings
@@ -716,7 +725,7 @@ function warehouses(){
  // crossing furniture
  for(const [s,e,f] of [[2321,1,-1],[2340,-1,1]]){setS(s);const x=e*(kerb(s)+.7);lpost(at(s,x,0),at(s,x,3.9),.07,[.55,.55,.55],6);board(s+f*.08,x,2.9,f<0?1.3:-1.3,1.3,SG.rr,{k:6,c:[1.2,1.2,1.2]});for(const d of [-.38,.38]){rbox(s-.06,s+.06,x+d-.2,x+d+.2,2.25,2.65,[.03,.03,.03]);glow(at(s+f*.1,x+d,2.45),.13,[.3,.04,.03])}}
  for(const s of [2506,2520,2534,2548,2562])sign_(s,kerb(s)+.45,SG.chevl,.9,1.1,1.1);sign_(2480,kerb(2480)+1.3,SG.stwar,1.9,.36,2.6);sign_(2146,kerb(2146)+.8,SG.keepout,1.1,.75,1.5);sign_(2690,kerb(2690)+.8,SG.keepout,1.1,.75,1.5);
- for(const [s,x] of [[2180,1.4],[2270,-1.6],[2420,1.5],[2590,-1.4],[2690,1.3],[2800,-1.5],[2876,1.2]])steamAt(s,x);
+ for(const [s,x] of [2164,2280,2396,2570,2686,2802].map(s=>[s,1.35]))steamAt(s,x);
  for(const [s,e,k,c] of [[2120,1,'offroad',5],[2222,-1,'saloon',0],[2262,1,'saloon',4],[2388,-1,'offroad',2],[2424,-1,'saloon',7],[2450,1,'offroad',1],[2588,1,'saloon',3],[2664,-1,'offroad',6],[2790,-1,'saloon',1],[2830,1,'saloon',5]])parked(k,s,e*(kerbE(s,e)-1.15),e<0?PI:0,PAINTJOBS[c]);
  for(const s of [2158,2302,2432,2608,2742,2848])for(const e of [-1,1]){const x=e*(kerb(s)+walk(s)-.5);for(let i=0;i<3;i++){const p=at(s+i*.7,x,.16);if(hsh_(s,i+e)<.7)lpost(p,add(p,[0,0,.9]),.29,[[.1,.2,.3],[.35,.12,.05],[.2,.21,.2]][i],10)}}
  man('talk',2238,kerb(2238)+walk(2238)+4,1,PAINTJOBS[7]);man('tell',2239.2,kerb(2239)+walk(2239)+4.2,-2,PAINTJOBS[7])
@@ -736,7 +745,7 @@ function siberiaDoor(){
  fbox(F,c-1.15,c+1.15,-.62,-.5,0,2.9,[.2,.22,.25],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.1,c+1.1,-.5,-.44,z-.05,z+.05,[.3,.32,.35]);for(let i=0;i<6;i++)for(const s_ of [-1,1])fbox(F,c+s_*1.02-.03,c+s_*1.02+.03,-.5,-.46,.3+i*.45,.36+i*.45,[.4,.42,.45]);
  fline(F,[[c+.7,-.4,.95],[c+.7,-.4,1.5]],.03,[.6,.62,.66]);fglow(F,c-1.15,c-1.11,.05,2.86,-.44,[.25,.6,1.6]);fglow(F,c-1.13,c+1.13,.02,.06,-.44,[.3,.7,1.7]);
  fbox(F,c-.5,c+.5,0,.62,3.35,3.5,[.16,.17,.18]);fbox(F,c-.06,c+.06,0,.3,3.5,3.8,[.16,.17,.18]);if(PASS)q(F.P(c-.4,.14,3.34),F.P(c+.4,.14,3.34),F.P(c+.4,.56,3.34),F.P(c-.4,.56,3.34),[1.7,2,2.4],7);fglow(F,c-.42,c+.42,3.2,3.36,.6,[1.5,1.8,2.2]);
- light(F.P(c,.9,3.1),blueW,3.4,{i:5,reach:8.5});light(F.P(c,3.6,1.8),blueW,2.4,{i:1.5,reach:7,noGlow:1});light(F.P(c,-.2,.5),[.2,.5,1],1.4,{i:1.5,reach:3,noGlow:1});
+ light(F.P(c,.9,3.1),blueW,3.4,{i:3.1,reach:8.5});light(F.P(c,3.6,1.8),blueW,2.4,{i:.8,reach:7,noGlow:1});light(F.P(c,-.2,.5),[.2,.5,1],1.4,{i:1.5,reach:3,noGlow:1});
  fglow(F,c+2.2,c+9.4,2.7,7.35,.05,[1,1.08,1.2],6,SG.siberia);light(F.P(c+5.8,2.6,7.4),blueW,2.4,{i:2.1,reach:8,noGlow:1});fbox(F,c+5.6,c+6,0,1.1,7.7,7.8,[.16,.17,.18]);fbox(F,c+5.4,c+6.2,.9,1.3,7.55,7.8,[.16,.17,.18]);
  for(const [a,z] of [[c-16,9],[c-30,8],[c+20,8.6],[c+34,8.4]])light(F.P(a,5,z),[.3,.42,.78],3,{i:1.25,reach:13,noGlow:1});
  fglow(F,c-8.9,c-6.2,1.2,3.1,.07,[.8,.82,.88],6,SG.posters);fglow(F,c+14,c+18.6,1.2,3.3,.07,[.25,.26,.3],6,SG.tag);
@@ -747,8 +756,8 @@ function siberiaDoor(){
  steamAt(2930,lineX(2930,1)+1.5);steamAt(2958,kerb(2958)-.6);
  // rope, doorman, the queue
  const x=lineX(2944,1),ln=[];for(let i=0;i<7;i++)ln.push([2946+i*2,x-1.35]);ropeLine(ln);ropeLine([[2942.2,x-.5],[2942.2,x-2.1]]);
- man('idle',2942.9,x-1,-PI/2+.1,[.012,.012,.015]);man('wait',2945.6,x-1.9,-PI/2-.5,[.012,.012,.016]);
- [['talk',2947.4,.75,-.2,[.03,.035,.05]],['tell',2948.5,.7,PI,[.12,.02,.03]],['wait',2950,.8,PI-.5,[.2,.21,.23]],['idle',2951.6,.6,PI+.3,[.02,.02,.025]],['talk',2953.3,.8,.1,[.03,.06,.14]],['tell',2954.4,.75,PI,[.02,.02,.02]],['wait',2956.4,.7,PI-.2,[.07,.07,.08]]].forEach(([k,s,d,y,c_])=>man(k,s,x-d,y,c_));
+ man('idle',2942.9,x-1,-PI/2+.1,'door');man('wait',2945.6,x-1.9,-PI/2-.5,'m7');
+ [['talk',2947.4,.75,-.2,[.03,.035,.05]],['tell',2948.5,.7,PI,[.12,.02,.03]],['wait',2950,.8,PI-.5,[.2,.21,.23]],['idle',2951.6,.6,PI+.3,[.02,.02,.025]],['talk',2953.3,.8,.1,[.03,.06,.14]],['tell',2954.4,.75,PI,[.02,.02,.02]],['wait',2956.4,.7,PI-.2,[.07,.07,.08]]].forEach(([k,s,d,y,c_])=>man(k,s,x-d,y,{2947.4:'w2',2948.5:'m3',2950:'m5',2951.6:'w4',2953.3:'w1',2954.4:'m1',2956.4:'m6'}[s]));
  // machines at the kerb: sports cars this side of the space, the bikes beyond it
  const kx=s=>kerb(s)-1.25;parked('tourer',2905,kx(2905),0,[.02,.14,.07]);parked('v10',2912.5,kx(2912),0,[.5,.5,.52]);parked('e911',2919.8,kx(2919),0,[.02,.02,.025]);
  [[2972,[.02,.1,.5]],[2974,[.6,.6,.6]],[2976,[.02,.02,.025]],[2978,[.5,.03,.03]],[2980.2,[.35,.36,.1]]].forEach(([s,c_],i)=>parked('996',s,kerb(s)-1.3,-1.15+.06*sin(i*4),c_,{lean:.17}));man('talk',2977.2,kerb(2977)+.8,-2.4,[.02,.02,.025]);man('wait',2975,kerb(2975)+.9,-1.4,[.12,.03,.03]);

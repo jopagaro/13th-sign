@@ -20,7 +20,7 @@ const RX=4.5,RY=22,VX=1.4,VY=-4.6,VH=2.6,ML=-2.6,MR=3.6,LY=17.5,PZ=.3;   // half
 const BF=1.75,BK=2.7,B0=2.95,B1=14.55,ZB=.8,ZT=1.09;                         // counter: front, back, ends, mirror base, glass top
 const CF=3.45,SF=3.72,SBK=4.15,RW=4.4,RZ0=.95,RZ1=2.35,ZS=1.3,RECS=[[3.3,8.3],[9.2,14.2]];   // back bar: cabinet front, shelf, rear wall, recess
 const BOOTHS=[3.35,6.95,10.55,14.15],BHW=1.4,BH=2.25,WIN=[17.95,21.86,PZ+.14,2.5];
-const START={x:0,y:-3.3,h:0},GOALS=[{x:.72,y:6.0,r:.95,text:"Find Vera's friends at the bar"},{x:.74,y:11.3,r:.65,text:'Meet Aria'}];let GOAL=GOALS[0],stage=0;
+const START={x:0,y:-3.3,h:0},GOALS=[{x:.72,y:6.0,r:.95,text:"Find Vera's friends at the bar"},{x:.74,y:11.3,r:.65,text:'Meet Aria'},{...START,r:1.05,text:'Leave with Aria'}];let GOAL=GOALS[0],stage=0;
 const NS=13,NC=33,PO=[-4.6,-4.7],PS=[9.2,26.8];
 const doors=[],lamps=[],glows=[],moons=[],segs=[],pins=[];
 const WARM=[1,.78,.5],COOL=[.42,.55,1],COBALT=[.09,.22,1],ICE=[.55,.7,1];
@@ -529,20 +529,57 @@ function say(list,o){talk={list,i:-1,t:0,len:0,...o};nextLine()}
 function nextLine(){const T=talk;if(!T)return;T.i++;T.t=0;const L=T.list[T.i],S=SND();if(!L){talk=null;$('sub').style.opacity=0;if(S&&S.duck)S.duck(false);for(const n of npcs)if(n.home)play(n,n.home);T.done&&T.done();return}
  T.len=L[3]&&!L[1]?L[3]:1.15+L[1].length*.055+(L[1].length<6?.25:.45);$('sub').innerHTML=L[1]?'<small>'+L[0]+'</small>'+L[1]:'';$('sub').style.opacity=L[1]?1:0;if(S&&S.duck)S.duck(!!L[1]&&.5);
  const sp=L[0]==='ARIA'?who('Aria'):L[0]==='FRIEND'?npcs[2]:L[0]==='HER FRIEND'?npcs[3]:null;for(const n of npcs){if(n!==sp&&n.home)play(n,n.home)}if(sp){sp.home=sp.home||'idle';play(sp,'talk')}play(player,L[0]==='ELI'&&T.cams?'talk':'idle');
- if(T.cams)free=SHOTS[L[2]]}
+ if(T.cams){
+  free=SHOTS[L[2]];
+  if(inRun()&&L[1].startsWith('What color'))who('Vera').leaving=true;
+ }}
 function hurry(){if(talk&&talk.t>.35)nextLine()}
 addEventListener('keydown',e=>{if(['Space','KeyE','Enter'].includes(e.code)&&!e.repeat)hurry()});addEventListener('pointerdown',hurry);
 let padA=false;
 function talkTick(dt){const g=!testing&&navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected),a=!!(g&&g.buttons[0]&&g.buttons[0].pressed);if(a&&!padA)hurry();padA=a;
- if(state==='meet'){const p=player,ar=who('Aria'),d=hypot(p.x-.66,p.y-11.12);if(sim&&sim.to&&(d<.12||(meetT+=dt)>3))sim=null;if(!sim){p.h+=angd(atan2(ar.x-p.x,ar.y-p.y),p.h)*ease(6,dt);if(!talk&&!met){met=true;say(ARIA,{cams:true,done:()=>{if(inRun())S13().mission.task('aria');finish()}})}}
+ if(state==='meet'){const p=player,ar=who('Aria'),d=hypot(p.x-.66,p.y-11.12);if(sim&&sim.to&&(d<.12||(meetT+=dt)>3))sim=null;if(!sim){p.h+=angd(atan2(ar.x-p.x,ar.y-p.y),p.h)*ease(6,dt);if(!talk&&!met){met=true;say(ARIA,{cams:true,done:()=>{if(!inRun())return finish();S13().mission.task('aria');walkOut()}})}}
   ar.h+=angd(atan2(p.x-ar.x,p.y-ar.y)+.12,ar.h)*ease(2.2,dt)}
  else if(state==='play'&&stage===1){const ar=who('Aria'),p=player;if(hypot(p.x-ar.x,p.y-ar.y)<2.6)ar.h+=angd(atan2(p.x-ar.x,p.y-ar.y)+.5,ar.h)*ease(1.2,dt)}   // she has seen him coming
  if(stage>0&&state==='play'&&talk)for(const i of [2,3]){const n=npcs[i];n.h+=angd(atan2(player.x-n.x,player.y-n.y)+(i===2?.35:-.35),n.h)*ease(2,dt)}
  if(talk&&!(S13()&&S13().busy)){talk.t+=dt;if(talk.t>talk.len)nextLine()}}
 let met=false,meetT=0;
-function goalReached(){if(stage===0){stage=1;GOAL=GOALS[1];say(friends(),{});if(inRun())S13().mission.task('friends');return}
+// The middle aisle leads through a narrow opening. Aria waits just
+// inside the door if Eli falls behind. Vera leaves during the bar talk.
+function aisle(n,dt,side){
+ if(n.y<-5)return;
+ const last=n.y<=1,tx=last?side*.5:side,ty=last?-3.45:Math.max(.8,n.y-1);
+ const dx=tx-n.x,dy=ty-n.y,d=hypot(dx,dy);
+ if(d<.12&&last){
+  n.v=0;
+  if(n.who==='Vera')n.y=-8;
+  else n.h+=angd(0,n.h)*ease(4,dt);
+  return;
+ }
+ n.v=n.who==='Aria'&&player.y-n.y>2?0:WALK;
+ n.h+=angd(atan2(dx,dy),n.h)*ease(8,dt);
+ n.x+=dx*n.v*dt/d;n.y+=dy*n.v*dt/d;
+}
+function walkOut(){
+ stage=2;GOAL=GOALS[2];state='play';free=null;sim=null;
+ camYaw=PI+.06;player.h=PI;play(player,'idle');
+}
+function veraTalk(){
+ if(state!=='play'||stage!==1||talk)return;
+ const S=S13(),v=who('Vera');
+ if(hypot(player.x-v.x,player.y-v.y)>1.5)return;
+ const id='altair-vera-'+(S.flag('race.won')===1?'won':'lost');
+ S.dialogue.play(S.flag('dlg.'+id)?id+'.repeat':id,{
+  onLine(speaker){play(v,speaker==='VERA'?'talk':'stand');play(player,speaker==='ELI'?'talk':'idle')},
+  onEnd(){play(v,'stand');play(player,'idle')}
+ });
+}
+function goalReached(){
+ if(stage===2){
+  state='door';S13().dialogue.play('altair-out').then(finish);return;
+ }
+ if(stage===0){stage=1;GOAL=GOALS[1];say(friends(),{});if(inRun())S13().mission.task('friends');return}
  if(talk){talk=null;$('sub').style.opacity=0}state='meet';meetT=0;met=false;$('goal').textContent='';sim={f:0,r:0,run:0,to:[.66,11.12]};free=null}
-function sceneReset(){stage=inRun()&&S13().mission.tasksLeft()<2?1:0;GOAL=GOALS[stage];talk=null;met=false;sim=null;free=null;$('sub').style.opacity=0;for(const n of npcs){n.h=n.h0;if(n.home)play(n,n.home)}}
+function sceneReset(){stage=inRun()?2-S13().mission.tasksLeft():0;GOAL=GOALS[stage];talk=null;met=false;sim=null;free=null;$('sub').style.opacity=0;for(const n of npcs){n.h=n.h0;if(n.home)play(n,n.home)}if(stage===2){who('Vera').y=-8;Object.assign(who('Aria'),{x:.5,y:-3.45});camYaw=PI}}
 // the name in the vestibule, drawn into two spare cells of the picture sheet
 function sceneArt(x){x.save();x.translate(1024,1024);x.fillStyle='#000';x.fillRect(0,0,1024,512);x.fillStyle='#98a4ba';x.font='200 150px "Helvetica Neue",Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
  'ALTAIR'.split('').forEach((ch,i)=>x.fillText(ch,512+(i-2.5)*150,236));x.fillStyle='#4662ba';x.fillRect(137,356,750,3);x.font='300 34px "Helvetica Neue",Helvetica,Arial,sans-serif';x.fillStyle='#697baa';'PORT AURELIA'.split('').forEach((ch,i)=>x.fillText(ch,512+(i-5.5)*44,410));x.restore();
@@ -973,14 +1010,15 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.still){n.v=0;if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
  if(state==='play'){const d=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.text+' · '+d.toFixed(0)+' m';
-  if(d<GOAL.r)goalReached()}}
+  if(inRun()&&stage===1&&!talk&&hypot(p.x-who('Vera').x,p.y-who('Vera').y)<=1.5)$('goal').textContent='E · Talk to Vera';
+  if(d<GOAL.r&&!S13()?.busy)goalReached()}}
 function finish(){state='done';
- // the end of the run: they go out through the doors, the music stays behind them in the dark and fades when the title comes up (systems/friday.js, end)
+ // Return to the street for Aria’s challenge.
  if(inRun()){const S=SND();if(S){S.door('open',{heavy:true});S.music.openness(.16,.7);S.ambience({club:.15},.8);S13().on('closing',()=>{S.music.stop({fade:7});S.ambience({club:0},4)})}if(S13().goal())return}
  if(nextUrl){$('fade').style.opacity=1;setTimeout(()=>{location.href=nextUrl},1900)}else $('end').style.opacity=1}
 // where the camera may be: inside the rooms, and above the sofas, chairs and stools
@@ -1044,4 +1082,4 @@ let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;pace(dt*10
   player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??.1;free=o.cam||null;state='play';lastLook=o.auto?-9:1e9;$('title').style.display='none';
   sim={f:o.f??((o.v||0)>0?1:0),r:o.r??0,run:o.run??((o.v||0)>2),to:o.to};
   for(let i=0;i<(o.steps??60);i++){update(1/60);if(o.x!==undefined&&!o.move){player.x=o.x;player.y=o.y;camX=o.x;camY=o.y}}draw();return cv.toDataURL('image/jpeg',.93).split(',')[1]}};
- if(!testing)requestAnimationFrame(loop);else draw();if(!testing){const S=S13();if(S){S.boot({manual:true});if(!inRun())S.phone.enabled=false}if(hashArg.from||hashArg.m||nextUrl||inRun())$('start').onclick();if(inRun())$('place').lastChild.textContent='Port Aurelia \u00b7 '+S.time.label()}window.ready=true})();
+ if(!testing)requestAnimationFrame(loop);else draw();if(!testing){const S=S13();if(S){S.boot({manual:true,fadeIn:false});S.ui.fade(false,1);if(inRun())S.input.on('advance',veraTalk);if(!inRun())S.phone.enabled=false}if(hashArg.from||hashArg.m||nextUrl||inRun())$('start').onclick();if(inRun())$('place').lastChild.textContent='Port Aurelia \u00b7 '+S.time.label()}window.ready=true})();

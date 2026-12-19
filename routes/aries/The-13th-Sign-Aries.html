@@ -158,7 +158,7 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
- const glass=[];
+ const glass=[],hers=[];let veil=null;
  function draw(o,q){gl.uniformMatrix4fv(u.m,false,o.model);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.t,gl.UNSIGNED_SHORT,0)}
  for(let [i,o] of pts.entries()){
  if(phone?o.base<72:o.base>=72||o.base==20&&!showBike||o.base==0&&ME==='bike')continue;
@@ -174,12 +174,18 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  if(i===32&&t>20)m=mm(m,rz(-steer*.26));
  if(i===33&&t>20)m=mm(m,ry(-lean*.52));
  o.local=m;o.model=o.p<0?m:mm(pts[o.p].model,m);
+ if(RIDER.part(i)){hers[i]=m;continue}
  if(i===51)gl.uniform1f(u.fingers,sm(16.16,16.69,t)-sm(18.94,19.57,t));
  if(o.s)draw(o,o.s);
  if(i===51)gl.uniform1f(u.fingers,0);if(o.g)glass.push(o)
  }
  if(PEOPLE&&!phone&&ME!=='bike'){seatPerson(u,'eli',pts[1].model,headTurn(pts[32].local),t<21?[1.02,1.1,1.22]:[1.95,2,2.05]);gl.uniform4f(u.suit,0,0,0,0)}
- const more=phone?[]:fleetDraw(u,t,brake,dist);
+ if(RIDER.on&&!phone&&showBike){
+  const at=pts[22].model; // hers: the same part matrices the jointed rider was drawn with
+  veil=RIDER.draw(at,hers,air,{d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
+  use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])
+ }
+ const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(veil)more.push(()=>{veil();use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])});
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  for(let o of glass){gl.uniform4f(u.mode,0,0,o===pts[37]?1:0,0);draw(o,o.g)}
  for(let g of more)g();
@@ -245,6 +251,7 @@ function seatPerson(u,who,M,H,f=CABIN){const q=PEOPLE[who]||PEOPLE.man1;gl.unifo
  for(const [o,m] of [[q.body,M],[q.head,H?mm(M,H):M]])if(o){gl.uniformMatrix4fv(u.m,false,m);gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,o.t,gl.UNSIGNED_SHORT,0)}}
 const driverOf=(e,m)=>e.who||m.who||PLAIN[floor((e.ph||0)*7.3)%3];
 let fleetList=[];
+const VT=['actors','leather','sms','sleep','bay','academy','dial','hero'];
 // Lists what is in view (opponents beyond the original bike, then traffic) with its matrix and lamps. Called once per frame from take().
 function fleet(t,S,F,racing,yaw=0){
  fleetList.length=0;
@@ -276,7 +283,7 @@ function fleet(t,S,F,racing,yaw=0){
  if(t<0)return;
  S.o.forEach((o,i)=>{
   if(!i&&o.d.slot)return;
-  put(CARMESH[o.d.mesh]||CARMESH[o.k==='car'?'e911':'996'],o.k,racing?o.s:gridS(o,i,t),racing?o.x:o.d.g[1],racing?o.y:0,1,{paint:o.d.paint,who:o.d.driver,ph:i,lean:racing?o.lean:0,brake:racing?o.br:1-sm(18.8,20.7,t),steer:racing?clamp(o.y*5,-1,1):0,cool:o.k==='bike',P:o.k==='bike'&&!o.d.mesh.parts?BIKE.rival(t,racing?o.s:0,racing?o.v:0,racing?o.lean:0,racing?o.br:0):null})
+  put(CARMESH[o.d.mesh]||CARMESH[o.k==='car'?'e911':'996'],o.k,racing?o.s:gridS(o,i,t),racing?o.x:o.d.g[1],racing?o.y:0,1,{rider:o.d.name,paint:o.d.paint,who:o.d.driver,ph:i,lean:racing?o.lean:0,brake:racing?o.br:1-sm(18.8,20.7,t),steer:racing?clamp(o.y*5,-1,1):0,cool:o.k==='bike',P:o.k==='bike'&&!o.d.mesh.parts?BIKE.rival(t,racing?o.s:0,racing?o.v:0,racing?o.lean:0,racing?o.br:0):null})
  });
  for(const e of S.tr)put(streetMesh(e.mesh),'car',e.s,e.x,e.y,e.dir,{dim:1,ph:e.ph,paint:e.paint,lean:0,brake:max(e.br,.12),steer:0,blink:e.hit>0,cool:e.ph>7});
 }
@@ -288,7 +295,7 @@ function sightline(p,s,s0){ // s0: how far along the road the camera stands
  }
  return true
 }
-function fleetDraw(u,t,brake,dist){
+function fleetDraw(u,t,brake,dist,air){
  const glass=[],scr=[];
  // a road may add its own parked cars: parkedInView() returns [{m:CARMESH[name],M,paint,d:distance,vis:1,s,k:'car',brake:0,steer:0,lean:0}]
  const all=typeof parkedInView==='function'?fleetList.concat(parkedInView()):fleetList;if(!all.length)return glass;
@@ -330,11 +337,15 @@ function fleetDraw(u,t,brake,dist){
    // drivers of other cars are dark figures; other riders wear the bike's colour
    const dye=car?+(i>=32):i>=33&&e.paint?e.suit?3:2:0;
    if(dye!==dyed){dyed=dye;const c=dye===3?e.suit:dye===2?P.map(v=>.25+v*.9):[.34,.34,.4];gl.uniform4f(u.suit,c[0],c[1],c[2],dye)}
-   if(e.hide&&e.hide.includes(i))continue;
+   if(e.hide&&e.hide.includes(i)||RIDER.part(i)&&(!e.me||RIDER.player))continue;
    if(o.s)draw(M,o.s.vao,o.s.t,gl.UNSIGNED_SHORT);
    if(o.g)glass.push(()=>{gl.uniform4f(u.mode,0,0,i===37?e.suit?2:1:0,0);draw(M,o.g.vao,o.g.t,gl.UNSIGNED_SHORT)})
   }
   if(car&&PEOPLE&&e.d<130&&e.ph!==undefined)seatPerson(u,driverOf(e,m),scr[1]);
+  if(!car&&RIDER.on&&(!e.me||RIDER.player)){
+   const c=e.suit||P,k=e.rider==='Vera'||!e.paint?0:e.suit?3:2,veil=RIDER.draw(scr[22],e.P||{},air,{d:e.me?0:e.d,dye:k?[...(k===3?c:c.map(v=>.22+v*.85)),k]:null,lamp:.9*pulse((Math.abs(e.s+18)%36-18)/6),head:!e.hide});
+   use(vehicle,VT);if(veil)glass.push(()=>{veil();use(vehicle,VT)})
+  }
   gl.uniform4f(u.suit,0,0,0,0)
  }
  gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
@@ -408,6 +419,1879 @@ function roadFX(t,F){
  gl.drawArrays(gl.TRIANGLES,0,a.length/11);
  gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)
 }
+
+/* The 13th Sign · game-systems layer
+ * Mission manager, scene transitions, dialogue, phone/SMS, save/load and shared input.
+ * Plain ES2020, no dependencies, no modules. Exposes window.Sign13. CSS is injected by this file.
+ * Data (missions, dialogue scripts, text threads) lives in window.Sign13Data and may be loaded
+ * before or after this file. See README.md for the API and for how a scene integrates it.
+ */
+(function (root) {
+  'use strict';
+
+  const doc = root.document || null;
+  const DATA = root.Sign13Data = root.Sign13Data || {};
+  ['missions', 'dialogue', 'texts', 'speakers'].forEach(k => { DATA[k] = DATA[k] || {}; });
+
+  // ---------------------------------------------------------------- world data (CAMPAIGN.md section 2)
+  DATA.locations = DATA.locations || [
+    { id: 'academy', name: 'Redwood Academy', kind: 'place' },
+    { id: 'blackwood', name: 'Blackwood Pass', kind: 'road' },
+    { id: 'tunnels', name: 'Mountain Tunnels', kind: 'road' },
+    { id: 'bridge', name: 'Ascension Bridge', kind: 'road' },
+    { id: 'altair', name: 'Altair Lounge', kind: 'place' },
+    { id: 'siberia', name: 'Siberia', kind: 'place' },
+    { id: 'beaumont', name: 'Beaumont Townhouse', kind: 'place' },
+    { id: 'coast', name: 'Pacific Coast', kind: 'road' },
+    { id: 'industrial', name: 'Industrial District', kind: 'road' },
+    { id: 'beach', name: 'Beach House', kind: 'place' },
+    { id: 'vineyard', name: 'Sterling Vineyard', kind: 'place' },
+    { id: 'garage', name: 'Underground Garage', kind: 'place' },
+    { id: 'observatory', name: 'Observatory', kind: 'place' }
+  ];
+  DATA.roads = DATA.roads || [
+    ['academy', 'blackwood'], ['blackwood', 'tunnels'], ['tunnels', 'bridge'], ['bridge', 'altair'],
+    ['altair', 'siberia'], ['altair', 'beaumont'], ['altair', 'coast'], ['altair', 'industrial'],
+    ['coast', 'beach'], ['coast', 'vineyard'], ['industrial', 'garage'], ['siberia', 'observatory']
+  ];
+  // A contact shows in the phone when it is `known`, when flag `contact.<id>` is set, or when it has a thread.
+  DATA.contacts = DATA.contacts || [
+    { id: 'vera', name: 'Vera', full: 'Vera Moretti', note: 'Ducati 996', rides: true },
+    { id: 'charlie', name: 'Charlie', full: 'Charlie Whitmore', note: 'BMW M3', known: true },
+    { id: 'julian', name: 'Julian', full: 'Julian Reyes', note: 'Porsche 928 GTS', known: true },
+    { id: 'sebastian', name: 'Sebastian', full: 'Sebastian Walsh', note: 'Aston Martin DB7', known: true },
+    { id: 'darius', name: 'Darius', full: 'Darius Bennett', note: 'Mercedes CL55 AMG', known: true },
+    { id: 'theo', name: 'Theo', full: 'Theo Park', note: 'Honda CBR1000RR', rides: true, known: true },
+    { id: 'aria', name: 'Aria', full: 'Aria Bellini', note: 'Ferrari F355' },
+    { id: 'gemma', name: 'Gemma', full: 'Gemma Laurent', note: 'Yamaha YZF-R1', rides: true }
+  ];
+  const SPEAKER_DEFAULTS = {
+    ELI: '#c9a24a', VERA: '#b8405e', CHARLIE: '#4f7fd6', JULIAN: '#2f9c86', SEBASTIAN: '#8f9a45',
+    DARIUS: '#8a5fc2', THEO: '#d07a3a', ARIA: '#c8382e', GEMMA: '#3aa3c2'
+  };
+
+  // ---------------------------------------------------------------- core object, config, events
+  const cfg = {
+    saveKey: 'sign13.save',   // localStorage key
+    sound: true,              // tiny synthesised UI sounds (only after a user gesture)
+    typeSpeed: 42,            // dialogue characters per second
+    fadeMs: 650,              // scene fade length
+    skipTodo: true,           // steps marked todo:true are skipped with a "not built yet" card. false = play the
+                              // ones that do name a scene (a todo step with no scene is always skipped)
+    sceneUrl: null,           // optional fn(step) -> url, overrides step.scene (demo and tests use it)
+    mount: null,              // element the UI is attached to; default #stage, else <body>
+    timeRate: 0,              // in-game minutes per real minute while not busy (0 = clock only moves by script)
+    cards: true,              // show the chapter card when a titled step begins
+    knownLocations: ['academy'],
+    hashAlways: false,        // also mirror the save into the URL hash when localStorage works
+    depth: null               // folders between the game's root and this page; worked out from the mission data (0 for PLAY.html)
+  };
+  const S = { version: '1.0.0', config: cfg, data: DATA };
+  const listeners = {};
+  S.on = function (ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return S; };
+  S.off = function (ev, fn) { const a = listeners[ev]; if (a) { const i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); } return S; };
+  function emit(ev) {
+    const a = listeners[ev]; if (!a) return;
+    const args = Array.prototype.slice.call(arguments, 1);
+    a.slice().forEach(fn => { try { fn.apply(S, args); } catch (err) { report(err); } });
+  }
+  function report(err) { if (root.console) root.console.error(err); }
+
+  // Everything that touches the browser goes through env, so node tests can replace it.
+  const env = S._env = {
+    storage() { return root.localStorage; },                       // may throw when blocked
+    hash() { return root.location ? root.location.hash : ''; },
+    setHash(h) {
+      if (!root.location) return;
+      try { root.history.replaceState(root.history.state, '', h || '#'); }
+      catch (err) { try { root.location.replace(h || '#'); } catch (e2) { /* ignore */ } }
+    },
+    page() { return root.location ? root.location.pathname + root.location.search : ''; },
+    go(url) { root.location.href = url; },
+    reload() { root.location.reload(); },
+    now() { return Date.now(); }
+  };
+
+  // ---------------------------------------------------------------- state and save/load
+  const START_CLOCK = 15 * 60 + 15;                                 // Friday 3:15 PM, minutes since Friday 00:00
+  function fresh() {
+    return { v: 1, rev: 0, t: 0, mission: null, step: null, entered: null, done: [], skipped: [], finished: false,
+      clock: START_CLOCK, loc: 'academy', flags: {}, tasks: {}, outfit: 'uniform', vehicle: 'porsche-911', sms: [] };
+  }
+  let st = fresh();
+  Object.defineProperty(S, 'state', { get() { return st; } });
+
+  function b64e(str) {
+    const bin = unescape(encodeURIComponent(str));
+    const b = root.btoa ? root.btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
+    return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64d(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
+    const bin = root.atob ? root.atob(str) : Buffer.from(str, 'base64').toString('binary');
+    return decodeURIComponent(escape(bin));
+  }
+  function valid(o) { return !!o && typeof o === 'object' && o.v === 1 && typeof o.flags === 'object'; }
+  function parseBlob(json) { try { const o = typeof json === 'string' ? JSON.parse(json) : json; return valid(o) ? o : null; } catch (err) { return null; } }
+  // Compact copy for the URL: full state, but only the most recent texts so the link stays short.
+  function hashBlob() {
+    const o = Object.assign({}, st); let keep = 24; let s;
+    do { o.sms = st.sms.slice(-keep); s = b64e(JSON.stringify(o)); keep = keep >> 1; } while (s.length > 6000 && keep > 0);
+    return s;
+  }
+  // #a=b&c=d ; `next` is always written last and read greedily (its value is a url that may hold ? = &).
+  function readHash() {
+    let h = env.hash() || ''; if (h[0] === '#') h = h.slice(1);
+    const out = {}; const order = [];
+    const m = /(^|&)next=/.exec(h);
+    if (m) { out.next = safeDecode(h.slice(m.index + m[0].length)); h = h.slice(0, m.index); }
+    h.split('&').forEach(p => { if (!p) return; const i = p.indexOf('='); const k = i < 0 ? p : p.slice(0, i); out[k] = i < 0 ? '' : safeDecode(p.slice(i + 1)); order.push(k); });
+    out._order = order; return out;
+  }
+  function safeDecode(v) { try { return decodeURIComponent(v); } catch (err) { return v; } }
+  function buildHash(h) {
+    const parts = [];
+    (h._order || []).forEach(k => { if (['m', 's', 'sv', 'next'].indexOf(k) < 0) parts.push(h[k] === '' ? k : k + '=' + encodeURIComponent(h[k])); });
+    ['m', 's', 'sv'].forEach(k => { if (h[k]) parts.push(k + '=' + h[k]); });
+    if (h.next) parts.push('next=' + h.next);
+    return parts.length ? '#' + parts.join('&') : '';
+  }
+  let storageMode = 'none', alone = false;
+  Object.defineProperty(S, 'storageMode', { get() { return storageMode; } });
+  function lsRead() { if (alone) return null; try { const ls = env.storage(); return ls ? ls.getItem(cfg.saveKey) : null; } catch (err) { return null; } }
+  function lsWrite(json) {
+    if (alone) return false;
+    try { const ls = env.storage(); if (!ls) return false; ls.setItem(cfg.saveKey, json); return ls.getItem(cfg.saveKey) === json; } catch (err) { return false; }
+  }
+  function syncHash(force) {
+    const h = readHash(); const cur = M.step();
+    if (st.mission && cur && M.here) { h.m = st.mission; h.s = cur.id; const n = nextSceneAfter(cur); if (n) h.next = relative(n, hereDepth()); else delete h.next; }
+    else { delete h.m; delete h.s; }
+    if (force || storageMode !== 'localStorage' || cfg.hashAlways) h.sv = hashBlob(); else delete h.sv;
+    const nh = buildHash(h); if (nh !== (env.hash() || '')) env.setHash(nh);
+  }
+
+  /** Persist the game. Returns the JSON blob that was written. */
+  S.save = function () {
+    st.rev++; st.t = env.now();
+    const json = JSON.stringify(st);
+    storageMode = lsWrite(json) ? 'localStorage' : 'hash';
+    syncHash();
+    emit('save', json);
+    return json;
+  };
+  /** Restore the game. With no argument reads localStorage and the URL hash and keeps the newer one.
+   *  With a JSON string or object, imports that blob. Returns true if a save was loaded. */
+  S.load = function (blob) {
+    let best = null;
+    if (blob !== undefined) best = parseBlob(blob);
+    else {
+      const a = parseBlob(lsRead()); const h = readHash(); let b = null;
+      if (h.sv) { try { b = parseBlob(b64d(h.sv)); } catch (err) { b = null; } }
+      // Newest wall-clock save wins (rev counters from two separate file:// stores cannot be compared); a tie keeps
+      // localStorage, which holds the full text history.
+      best = a; if (b && (!a || b.t > a.t || (b.t === a.t && b.rev > a.rev))) best = b;
+    }
+    if (!best) return false;
+    st = Object.assign(fresh(), JSON.parse(JSON.stringify(best)));
+    M._obj = null; emit('load'); ui.refresh();
+    return true;
+  };
+  /** Wipe the save (storage and hash) and return to a fresh state. */
+  S.reset = function () {
+    st = fresh(); M.here = false; M._obj = null; timers.length = 0; running = {};
+    if (!alone) try { const ls = env.storage(); if (ls) ls.removeItem(cfg.saveKey); } catch (err) { /* blocked */ }
+    const h = readHash(); delete h.m; delete h.s; delete h.sv; delete h.next;
+    const nh = buildHash(h); if (nh !== (env.hash() || '')) env.setHash(nh);
+    emit('reset'); ui.refresh();
+    return st;
+  };
+  /** Read or write a flag. Writing does not save by itself; call Sign13.save() or let the next step change do it. */
+  S.flag = function (name, value) {
+    if (arguments.length > 1) { if (value === null || value === false || value === undefined) delete st.flags[name]; else st.flags[name] = value; return value; }
+    return st.flags[name];
+  };
+  /** True the first time it is called for `name`, false ever after (persisted). */
+  S.once = function (name) { if (st.flags['once.' + name]) return false; st.flags['once.' + name] = 1; return true; };
+  S.outfit = function (id) { if (id !== undefined) { st.outfit = id; emit('outfit', id); S.save(); } return st.outfit; };
+  S.vehicle = function (id) { if (id !== undefined) { st.vehicle = id; emit('vehicle', id); S.save(); } return st.vehicle; };
+
+  // ---------------------------------------------------------------- in-game clock
+  const DAYS = [['FRI', 'FRIDAY', 13], ['SAT', 'SATURDAY', 14], ['SUN', 'SUNDAY', 15], ['MON', 'MONDAY', 16]];
+  function parseHM(v) { if (typeof v === 'number') return v; const m = /^(\d{1,2}):(\d{2})$/.exec(v); return m ? (+m[1]) * 60 + (+m[2]) : NaN; }
+  let clockFrac = 0;
+  const T = S.time = {
+    /** Minutes since Friday 00:00. */
+    get() { return st.clock; },
+    /** Absolute set: minutes since Friday 00:00, or 'HH:MM' on the current day. */
+    set(v) { const m = parseHM(v); st.clock = typeof v === 'number' ? m : Math.floor(st.clock / 1440) * 1440 + m; emit('time', st.clock); return st.clock; },
+    /** Move forward to the next 'HH:MM' (rolls past midnight; never moves backwards). */
+    advanceTo(hm) { const m = parseHM(hm); const day = Math.floor(st.clock / 1440); let t = day * 1440 + m; if (t < st.clock) t += 1440; st.clock = t; emit('time', t); return t; },
+    add(min) { st.clock += min; emit('time', st.clock); return st.clock; },
+    hm(t) { t = t === undefined ? st.clock : t; const m = ((Math.floor(t) % 1440) + 1440) % 1440; return [Math.floor(m / 60), m % 60]; },
+    /** '10:47 PM' */
+    label(t) { const a = T.hm(t); const h = a[0] % 12 || 12; return h + ':' + String(a[1]).padStart(2, '0') + (a[0] < 12 ? ' AM' : ' PM'); },
+    /** 'FRI 13 OCT' */
+    dayLabel(t) { const d = DAYS[Math.max(0, Math.min(3, Math.floor((t === undefined ? st.clock : t) / 1440)))]; return d[0] + ' ' + d[2] + ' OCT'; },
+    /** 'Friday · October 13' */
+    dateLabel(t) { const d = DAYS[Math.max(0, Math.min(3, Math.floor((t === undefined ? st.clock : t) / 1440)))]; return d[1].charAt(0) + d[1].slice(1).toLowerCase() + ' \u00b7 October ' + d[2]; },
+    isNight(t) { const h = T.hm(t)[0]; return h >= 19 || h < 6; }
+  };
+
+  // ---------------------------------------------------------------- world helpers
+  const W = S.world = {
+    location(id) { return DATA.locations.find(l => l.id === id) || null; },
+    /** Shortest chain of location ids from a to b along DATA.roads (inclusive), or null. */
+    route(a, b) {
+      if (a === b) return [a];
+      const prev = {}; prev[a] = null; const q = [a];
+      while (q.length) {
+        const n = q.shift();
+        for (const r of DATA.roads) {
+          const o = r[0] === n ? r[1] : r[1] === n ? r[0] : null;
+          if (o && !(o in prev)) { prev[o] = n; if (o === b) { const path = [b]; let p = n; while (p) { path.unshift(p); p = prev[p]; } return path; } q.push(o); }
+        }
+      }
+      return null;
+    },
+    known(id) { return cfg.knownLocations.indexOf(id) >= 0 || !!st.flags['loc.' + id]; },
+    discover(id) { st.flags['loc.' + id] = 1; },
+    here() { return st.loc; }
+  };
+
+  // ---------------------------------------------------------------- timers and the tick
+  const timers = [];
+  /** Run fn after ms of game-loop time (driven by Sign13.tick, so node tests can step it by hand). */
+  S.after = function (ms, fn) { const t = { ms: Math.max(0, ms), fn }; timers.push(t); return t; };
+  let lastBusy = false;
+  S.tick = function (dt) {
+    if (!(dt > 0)) dt = 0;
+    // timers started by a callback during this tick wait for the next one
+    const due = []; for (let i = 0; !holding && i < timers.length;) { const t = timers[i]; t.ms -= dt; if (t.ms <= 0) { timers.splice(i, 1); due.push(t); } else i++; }
+    due.forEach(t => { try { t.fn(); } catch (err) { report(err); } });
+    input.poll(dt);
+    Dlg.update(dt);
+    if (cfg.timeRate > 0 && !S.busy && st.mission) { clockFrac += dt / 60000 * cfg.timeRate; if (clockFrac >= 1) { const n = Math.floor(clockFrac); clockFrac -= n; T.add(n); } }
+    const cur = M.step();
+    if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
+    const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
+    ui.frame(dt);
+  };
+  let loopOn = false, lastT = 0;
+  function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
+  function startLoop() {
+    if (loopOn || !doc) return; loopOn = true; lastT = root.performance ? root.performance.now() : env.now();
+    const raf = () => { pump(); root.requestAnimationFrame(raf); };
+    if (root.requestAnimationFrame) root.requestAnimationFrame(raf);
+    root.setInterval(() => { const now = root.performance ? root.performance.now() : env.now(); if (now - lastT > 180) pump(); }, 200);   // keeps timers alive in a hidden tab
+  }
+
+  // ---------------------------------------------------------------- mission manager
+  let transition = false;     // true while fading between steps or scenes
+  let holding = false;        // true while a chapter card stands on black and the step has not begun
+  let pending = Promise.resolve();
+  const M = S.mission = {
+    here: false,              // true when the current step belongs on this page
+    _obj: null,
+    get name() { return st.mission; },
+    steps(name) { return DATA.missions[name || st.mission] || []; },
+    find(id, name) { return M.steps(name).find(s => s.id === id) || null; },
+    index() { const a = M.steps(); for (let i = 0; i < a.length; i++) if (a[i].id === st.step) return i; return -1; },
+    /** The current step object, or null. */
+    step() { return st.mission && st.step ? M.find(st.step) : null; },
+    /** The step that will follow the current one (skipping todo steps when config.skipTodo). */
+    next(from) { const a = M.steps(); let i = a.indexOf(from || M.step()) + 1; while (a[i] && skips(a[i])) i++; return a[i] || null; },
+    /** Begin a mission at its first playable step (or at `at`). Does not navigate: call Sign13.travel() or go(). */
+    start(name, at) {
+      const a = DATA.missions[name]; if (!a || !a.length) throw new Error('Sign13: unknown mission "' + name + '"');
+      let first = at ? a.find(s => s.id === at) : a.find(s => !skips(s));
+      if (!first) throw new Error('Sign13: mission "' + name + '" has no step "' + at + '"');
+      const meta = (DATA.missionMeta || {})[name] || {};
+      if (meta.newGame && !at) { const keep = { rev: st.rev, outfit: st.outfit, vehicle: st.vehicle }; st = Object.assign(fresh(), keep); timers.length = 0; running = {}; }
+      else Object.keys(st.flags).forEach(k => { if (/^(goal|dlg|sms|once)\./.test(k)) delete st.flags[k]; });
+      if (meta.clock && !at) T.set(parseHM(meta.clock));
+      st.mission = name; st.step = first.id; st.entered = null; st.done = []; st.skipped = []; st.finished = false; st.tasks = {};
+      M._obj = null; M.here = pageIs(first);
+      emit('start', name);
+      if (M.here) enterStep(); else { S.save(); ui.objective(); }
+      return first;
+    },
+    /** Finish a step. With no id (or the current id) advances the mission and moves to the next scene.
+     *  With another id it only records that step as done. Returns the new current step, or null. */
+    complete(id, opts) {
+      const cur = M.step(); if (!cur) return null;
+      if (id && id !== cur.id) { if (st.done.indexOf(id) < 0) { st.done.push(id); S.save(); } return cur; }
+      if (!M.here && !(opts && opts.force)) return null;          // this page is not playing the current step
+      if (transition) return M.step();
+      if (st.done.indexOf(cur.id) < 0) st.done.push(cur.id);
+      emit('complete', cur);
+      const a = M.steps(); let i = a.indexOf(cur) + 1; const skipped = [];
+      while (a[i] && skips(a[i])) { if (!a[i].off) { skipped.push(a[i]); st.skipped.push(a[i].id); if (a[i].time) T.advanceTo(a[i].time); } i++; }
+      const nxt = a[i] || null;
+      st.step = nxt ? nxt.id : null; if (!nxt) st.finished = true;
+      M._obj = null; M.here = !!nxt && pageIs(nxt);
+      S.save();
+      leave(nxt, skipped, opts || {});
+      return nxt;
+    },
+    /** Jump straight to a step (debug, chapter select). Navigates if the step lives on another page. */
+    goto(id) {
+      const s = M.find(id); if (!s) return null;
+      st.step = s.id; st.finished = false; st.entered = null; M._obj = null; M.here = pageIs(s); S.save(); leave(s, [], { fade: true }); return s;
+    },
+    /** The objective text for the HUD. Pass a string to override it for the current step, null to clear the override. */
+    objective(text) {
+      if (text !== undefined) { M._obj = text; ui.objective(true); }
+      const s = M.step(); if (!s || !M.here) return '';
+      if (M._obj) return M._obj;
+      if (s.tasks) { const t = s.tasks.find(k => !st.tasks[s.id + '.' + k.id]); if (t) return t.text; }
+      return typeof s.objective === 'function' ? s.objective(S) : (s.objective || '');
+    },
+    /** Tick off one of the current step's tasks. Returns how many tasks remain. */
+    task(id) {
+      const s = M.step(); if (!s || !s.tasks) return 0;
+      if (!st.tasks[s.id + '.' + id]) { st.tasks[s.id + '.' + id] = 1; emit('task', id, s); S.save(); ui.objective(true); }
+      return s.tasks.filter(k => !st.tasks[s.id + '.' + k.id]).length;
+    },
+    tasksLeft() { const s = M.step(); return s && s.tasks ? s.tasks.filter(k => !st.tasks[s.id + '.' + k.id]).length : 0; }
+  };
+  function isDone(s) {
+    if (typeof s.done === 'function') { try { return !!s.done(S); } catch (err) { report(err); return false; } }
+    return !!st.flags['goal.' + s.id] && M.tasksLeft() === 0;
+  }
+  function skips(step) { return !!step.off || !!step.todo && (cfg.skipTodo || !sceneUrl(step)); }
+  function sceneUrl(step) { return step ? (cfg.sceneUrl ? cfg.sceneUrl(step) : step.scene) || null : null; }
+  // Mission data names pages as '../folder/page.html' or '../routes/road/page.html', counted from the game's root. These turn that
+  // into an address that is right from the page we are on, however many folders deep it sits.
+  function depthOf(u) { return String(u).split('#')[0].replace(/^(\.\.\/)+/, '').split('/').length - 1; }
+  function hereDepth() {
+    if (cfg.depth !== null) return cfg.depth;
+    for (const m in DATA.missions) for (const s of DATA.missions[m]) if (s.scene && pageIs(s)) return depthOf(s.scene);
+    return 1;
+  }
+  function relative(u, depth) { return u && /^\.\.\//.test(u) ? '../'.repeat(depth) + u.replace(/^(\.\.\/)+/, '') : u; }
+  function baseName(u) { u = String(u || '').split('#')[0]; const q = u.indexOf('?'); const path = q < 0 ? u : u.slice(0, q); return safeDecode(path.slice(path.lastIndexOf('/') + 1)) + (q < 0 ? '' : u.slice(q)); }
+  // Does the page we are on host this step? Compares file names (and the query, if the step's url has one).
+  function pageIs(step) {
+    const u = sceneUrl(step); if (!u) return false;
+    const want = baseName(u); const page = env.page(); const have = baseName(page);
+    return want.indexOf('?') >= 0 ? want === have : want === have.split('?')[0];
+  }
+  // The url an un-integrated scene should hand off to: the next playable step that lives on another page.
+  function nextSceneAfter(step) {
+    const a = M.steps(); const here = baseName(sceneUrl(step));
+    for (let i = a.indexOf(step) + 1; i < a.length; i++) { if (skips(a[i])) continue; const u = sceneUrl(a[i]); if (u && baseName(u) !== here) return u; }
+    return null;
+  }
+  function travelUrl(step) {
+    const u = sceneUrl(step); const n = nextSceneAfter(step);
+    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
+  }
+  function enterStep() {
+    const s = M.step(); if (!s) return;
+    const first = st.entered !== s.id;
+    M.here = true;
+    if (first) {
+      st.entered = s.id;
+      if (s.time) T.advanceTo(s.time);
+      if (s.loc) { st.loc = s.loc; st.flags['loc.' + s.loc] = 1; }
+      S.save();
+    } else syncHash();
+    ui.objective(true);
+    emit('step', s, { first });
+    if (!S.manual && typeof s.onEnter === 'function') { try { s.onEnter(S, { first }); } catch (err) { report(err); } }
+  }
+  // Leave the current step: fade, show "not built" cards for skipped steps, then either enter the next
+  // step in place (same page) or navigate to its scene.
+  function leave(nxt, skipped, opts) {
+    const same = nxt && pageIs(nxt);
+    if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
+    transition = true;
+    pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
+      .then(() => {
+        if (!nxt) {
+          emit('finished', st.mission);
+          const end = ((DATA.missionMeta || {})[st.mission] || {}).end; if (end) { closing(end); return; }
+          return ui.card({ date: T.dateLabel(), title: 'End of ' + (st.mission || 'mission'), sub: T.label() }, 3200).then(() => { transition = false; M.here = false; ui.objective(); return ui.fade(false); });
+        }
+        if (same) { transition = false; enterStep(); const p = ui.fade(false); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2400); return p; }
+        emit('travel', nxt); env.go(travelUrl(nxt));
+      }).catch(report);
+  }
+  // The last beat: the picture is black, a text or two arrives, then the title and what to do next. Nothing follows it.
+  function closing(end) {
+    ui.closing(true); transition = false; M.here = false; ui.objective(); env.setHash((alone ? '#alone&' : '#') + 'end=' + end.mission);
+    const texts = !end.texts ? Promise.resolve() : new Promise(res => S.after(end.wait || 1400, () => S.phone.receiveScript(end.texts).then(() => S.after(4200, res))));
+    return texts.then(() => {
+      if (P.isOpen) P.close(); P.enabled = false; P.peekUntil = 0; ui.phone(); emit('closing'); ui.closingCard(end);
+      const go = e => {
+        const pick = e.type === 'pointerdown' ? e.target.getAttribute('data-end') : e.code === 'Escape' ? 'menu' : ['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(e.code) ? 'again' : null;
+        if (!pick) return; e.preventDefault(); e.stopPropagation(); root.removeEventListener('keydown', go, true);
+        if (pick === 'menu') env.go(relative(end.menu, hereDepth())); else { M.start(end.mission); S.go(); }
+      };
+      if (doc) root.setTimeout(() => { root.addEventListener('keydown', go, true); el.card.addEventListener('pointerdown', go); }, 900);
+    });
+  }
+  function stepCard(s) {
+    let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
+    return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
+  }
+  /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
+  S.settled = function () { return pending; };
+
+  /** Tell the systems layer the player reached this scene's exit. Returns true when Sign13 takes over
+   *  (mission step completes, or the page was opened with #next=...), false when the scene should show its own end card. */
+  S.goal = function () {
+    const cur = M.step();
+    if (cur && M.here) {
+      st.flags['goal.' + cur.id] = 1;
+      if (isDone(cur)) { M.complete(); return true; }
+      S.save(); ui.objective(true); return true;
+    }
+    const h = readHash(); if (h.next) { S.travel(h.next); return true; }
+    return false;
+  };
+  /** Fade to black and open another page. `hash` (without #) is appended if given. */
+  S.travel = function (url, hash) {
+    if (transition) return pending;
+    transition = true;
+    const target = url + (hash ? '#' + hash : '');
+    pending = ui.fade(true).then(() => {
+      const samePage = baseName(url) === baseName(env.page()) && url.indexOf('/') < 0;
+      env.go(target); if (samePage && doc) env.reload();
+    });
+    return pending;
+  };
+  /** Travel to the current step's scene (use after mission.start() from a menu page). */
+  S.go = function () { const s = M.step(); if (!s) return null; if (pageIs(s)) { if (!M.here || st.entered !== s.id) enterStep(); return s; } transition = true; pending = ui.fade(true).then(() => env.go(travelUrl(s))); return s; };
+
+  /** Call once from the scene after its HUD exists. Restores the save, works out which step this page is
+   *  playing, shows the objective and fades in from black.
+   *  opts: { manual:true  -> do not run the step's onEnter (the scene drives dialogue and texts itself)
+   *          fadeIn:false -> do not fade in,  mount: element,  config: {...} } */
+  S.boot = function (opts) {
+    opts = opts || {};
+    if (opts.config) Object.assign(cfg, opts.config);
+    if (opts.mount) cfg.mount = opts.mount;
+    S.manual = !!opts.manual;
+    if (doc && !doc.body) { doc.addEventListener('DOMContentLoaded', () => S.boot(opts)); return S; }
+    ui.mount();
+    if (opts.fadeIn !== false) ui.black(true);
+    const h = readHash(); alone = 'alone' in h;
+    S.load();
+    if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
+    M.here = false;
+    const ended = h.end && ((DATA.missionMeta || {})[h.end] || {}).end;
+    if (ended) { ui.black(true); startLoop(); closing(Object.assign({}, ended, { texts: null })); return S; }
+    if (h.m && DATA.missions[h.m]) {
+      // The hash names the step: it wins (deep links, and file:// pages that do not share localStorage).
+      if (st.mission !== h.m) { st.mission = h.m; st.done = []; st.skipped = []; st.finished = false; st.entered = null; st.step = null; }
+      const target = (h.s && M.find(h.s)) || M.step() || M.steps().find(s => !skips(s));
+      if (target) { if (st.step !== target.id) { st.step = target.id; st.entered = null; st.finished = false; } M.here = true; }
+    } else if (st.mission && M.step() && !h.next && !h.from && !alone) {
+      if (pageIs(M.step())) M.here = true;                          // the saved step's own page, opened by hand: carry on from there
+    }
+    startLoop();
+    const cur = M.step();
+    if (M.here && cur) {
+      const first = st.entered !== cur.id;
+      const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
+      enterStep();
+      if (opts.fadeIn !== false) {
+        if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
+        else ui.fade(false);
+      } else if (card) ui.card(card, 2300);
+    } else { ui.objective(); if (opts.fadeIn !== false) ui.fade(false); }
+    emit('boot');
+    return S;
+  };
+
+  Object.defineProperty(S, 'busy', { get() { return Dlg.active || P.isOpen || transition || holding; } });
+  Object.defineProperty(S, 'transitioning', { get() { return transition; } });
+
+  // ---------------------------------------------------------------- dialogue
+  /** Pure sequencer for a dialogue script. No DOM; the UI reads view().
+   *  Line: { who, text, pause, auto, cue, note }
+   *    who+text  spoken line. `pause` = ms of silence before it. `auto` = ms after it is fully typed to advance by itself.
+   *    no text   a beat: fires onLine at once (so a scene can animate from `cue`), then waits `pause` ms.          */
+  function DialogueRunner(script, opts) {
+    this.lines = script || []; this.opts = opts || {}; this.cps = this.opts.cps || cfg.typeSpeed;
+    this.i = -1; this.state = 'idle'; this.t = 0; this.shown = 0; this.cost = []; this.skipped = false;
+  }
+  DialogueRunner.prototype = {
+    start() { this.next(); return this; },
+    line() { return this.lines[this.i] || null; },
+    fire() { const L = this.line(); if (this.opts.onLine) { try { this.opts.onLine(L.who || null, L, this.i, {}); } catch (err) { report(err); } } },
+    next() {
+      this.i++; this.t = 0; this.shown = 0;
+      const L = this.line();
+      if (!L) { this.finish(false); return; }
+      if (!L.text) { this.state = 'beat'; this.fire(); if (!(L.pause > 0)) this.next(); return; }
+      if (L.pause > 0) { this.state = 'pause'; return; }
+      this.begin();
+    },
+    begin() {
+      const L = this.line(); const per = 1000 / this.cps; let acc = 0; this.cost = [];
+      for (let k = 0; k < L.text.length; k++) {
+        acc += per; this.cost.push(acc);
+        const ch = L.text[k]; const nx = L.text[k + 1];
+        if (nx === ' ' || nx === undefined) { if (ch === '.' || ch === '!' || ch === '?') acc += nx === undefined ? 0 : 240; else if (ch === ',') acc += 120; }
+      }
+      this.state = 'typing'; this.t = 0; this.shown = 0; this.fire();
+    },
+    update(dt) {
+      if (this.state === 'done' || this.state === 'idle') return;
+      this.t += dt; const L = this.line();
+      if (this.state === 'pause') { if (this.t >= L.pause) this.begin(); }
+      else if (this.state === 'beat') { if (this.t >= L.pause) this.next(); }
+      else if (this.state === 'typing') {
+        let n = this.shown; while (n < this.cost.length && this.cost[n] <= this.t) n++;
+        this.shown = n; if (n >= L.text.length) { this.state = 'wait'; this.t = 0; }
+      } else if (this.state === 'wait') { if (L.auto != null && this.t >= L.auto) this.next(); }
+    },
+    /** Player pressed the advance button. */
+    advance() {
+      const L = this.line(); if (!L) return;
+      if (this.state === 'typing') { this.shown = L.text.length; this.state = 'wait'; this.t = 0; }
+      else if (this.state === 'wait') this.next();
+      else if (this.state === 'pause') this.begin();              // impatient: cut the silence short
+      // beats carry animation cues and are not cut short
+    },
+    /** Player skipped the whole conversation. Remaining cue lines still fire, flagged as skipped. */
+    skip() {
+      if (this.state === 'done') return;
+      for (let k = this.i + 1; k < this.lines.length; k++) { const L = this.lines[k]; if (L.cue && this.opts.onLine) { try { this.opts.onLine(L.who || null, L, k, { skipped: true }); } catch (err) { report(err); } } }
+      this.finish(true);
+    },
+    finish(skipped) { this.state = 'done'; this.skipped = skipped; this.i = this.lines.length; if (this.opts.onEnd) { try { this.opts.onEnd(skipped); } catch (err) { report(err); } } },
+    view() { const L = this.line(); return { state: this.state, index: this.i, who: L ? L.who || null : null, text: L && L.text ? L.text : '', shown: this.shown, line: L }; }
+  };
+  S.DialogueRunner = DialogueRunner;
+
+  const dlgQueue = [];
+  const Dlg = S.dialogue = {
+    runner: null, current: null,
+    get active() { return !!Dlg.runner; },
+    /** Play a script (an id in Sign13Data.dialogue, or an array of lines). Returns a Promise resolved with
+     *  { skipped } when it ends. opts: { onLine(who, line, index, info), onEnd(skipped), letterbox, cps } */
+    play(src, opts) {
+      const id = typeof src === 'string' ? src : null;
+      const script = id ? DATA.dialogue[id] : src;
+      if (!Array.isArray(script)) throw new Error('Sign13: unknown dialogue "' + src + '"');
+      return new Promise(resolve => { dlgQueue.push({ id, script, opts: opts || {}, resolve }); if (!Dlg.runner) nextDialogue(); });
+    },
+    advance() { if (Dlg.runner) { const was = Dlg.runner.state; Dlg.runner.advance(); if (was === 'wait') sfx('next'); } },
+    skip() { if (Dlg.runner) Dlg.runner.skip(); },
+    update(dt) { if (Dlg.runner) { const before = Dlg.runner.shown; Dlg.runner.update(dt); if (Dlg.runner && Dlg.runner.shown > before && Dlg.runner.state !== 'wait' && (Dlg.runner.shown & 1)) sfx('type'); } },
+    /** Colour used for a speaker's name plate. */
+    color(who) { const sp = DATA.speakers[who]; return (sp && sp.color) || SPEAKER_DEFAULTS[who] || '#c9a24a'; }
+  };
+  function nextDialogue() {
+    const job = dlgQueue.shift(); if (!job) { Dlg.runner = null; Dlg.current = null; ui.dialogue(); return; }
+    Dlg.current = job;
+    const o = job.opts;
+    const step = M.step();
+    job.letterbox = o.letterbox !== undefined ? !!o.letterbox : !!(step && M.here && step.mode === 'cine');
+    Dlg.runner = new DialogueRunner(job.script, {
+      cps: o.cps,
+      onLine(who, line, i, info) { emit('line', who, line, i, info); if (o.onLine) o.onLine(who, line, i, info); },
+      onEnd(skipped) {
+        if (job.id) { st.flags['dlg.' + job.id] = 1; S.save(); }
+        Dlg.runner = null; input.clearHold();
+        emit('dialogue:end', job.id, skipped);
+        if (o.onEnd) { try { o.onEnd(skipped); } catch (err) { report(err); } }
+        job.resolve({ skipped });
+        nextDialogue();
+      }
+    });
+    emit('dialogue:start', job.id);
+    ui.mount(); startLoop();
+    Dlg.runner.start();
+    ui.dialogue();
+  }
+
+  // ---------------------------------------------------------------- phone model
+  let running = {};
+  const P = S.phone = {
+    isOpen: false, enabled: true, stack: [], picker: null, peekUntil: 0, lastFrom: null,
+    contact(id) { return DATA.contacts.find(c => c.id === id) || { id, name: id.charAt(0).toUpperCase() + id.slice(1) }; },
+    /** A text arrives. `from` is a contact id. opts: { thread, silent } */
+    receive(from, text, opts) {
+      opts = opts || {}; from = String(from).toLowerCase();
+      const th = opts.thread || from;
+      const reading = P.isOpen && P.screen().name === 'thread' && P.screen().arg === th;
+      const msg = { th, from, text, at: st.clock, read: reading ? 1 : 0 };
+      st.sms.push(msg); st.flags['contact.' + th] = 1;
+      P.lastFrom = th;
+      if (!opts.silent) { ui.mount(); ui.buzz(msg); sfx('buzz'); }
+      emit('text', msg);
+      if (!opts.nosave) S.save();
+      return msg;
+    },
+    /** Eli sends a text. */
+    send(to, text, opts) {
+      to = String(to).toLowerCase();
+      const msg = { th: to, from: 'eli', text, at: st.clock, read: 1 };
+      st.sms.push(msg); emit('text', msg); sfx('sent'); if (!(opts && opts.nosave)) S.save(); ui.dirty(); return msg;
+    },
+    /** Deliver a timed run of texts: an id in Sign13Data.texts or an array of { from, text, delay } (delay in ms
+     *  before that text; { from:'eli', to } sends one). Named scripts are delivered once and resume after a reload.
+     *  Returns a Promise resolved when the last one has arrived. */
+    receiveScript(src, opts) {
+      opts = opts || {};
+      const id = typeof src === 'string' ? src : null;
+      const items = id ? DATA.texts[id] : src;
+      if (!Array.isArray(items)) throw new Error('Sign13: unknown text script "' + src + '"');
+      const key = id ? 'sms.' + id : null;
+      if (id && running[id]) return running[id];
+      let k = key && !opts.force ? Math.min(st.flags[key] || 0, items.length) : 0;
+      const p = new Promise(resolve => {
+        const stepOne = () => {
+          if (k >= items.length) { if (id) delete running[id]; resolve(); return; }
+          const it = items[k];
+          S.after(it.delay || 0, () => {
+            if (it.from === 'eli' || it.from === 'me') P.send(it.to || it.thread, it.text, { nosave: true }); else P.receive(it.from, it.text, { thread: it.thread, nosave: true });
+            k++; if (key) st.flags[key] = k; S.save(); stepOne();
+          });
+        };
+        stepOne();
+      });
+      if (id) running[id] = p;
+      startLoop();
+      return p;
+    },
+    /** True once every text of a named script has arrived. */
+    delivered(id) { const items = DATA.texts[id]; return !!items && (st.flags['sms.' + id] || 0) >= items.length; },
+    /** Threads, most recent first: [{ id, name, messages, unread, last }] */
+    threads() {
+      const by = {}; const order = [];
+      st.sms.forEach((m, i) => { let t = by[m.th]; if (!t) { t = by[m.th] = { id: m.th, name: P.contact(m.th).name, messages: [], unread: 0, last: null, _i: 0 }; order.push(t); } t.messages.push(m); if (!m.read) t.unread++; t.last = m; t._i = i; });
+      return order.sort((a, b) => b._i - a._i);
+    },
+    unread() { let n = 0; st.sms.forEach(m => { if (!m.read) n++; }); return n; },
+    markRead(th) { let ch = false; st.sms.forEach(m => { if (m.th === th && !m.read) { m.read = 1; ch = true; } }); if (ch) S.save(); return ch; },
+    contacts() { return DATA.contacts.filter(c => c.known || st.flags['contact.' + c.id] || st.sms.some(m => m.th === c.id)); },
+    /** Places the destination picker lists: [{ id, name, known, here, route:[names of the roads on the way] }] */
+    destinations(from) {
+      from = from || st.loc;
+      return DATA.locations.filter(l => l.kind === 'place').map(l => {
+        const r = W.route(from, l.id) || [];
+        return { id: l.id, name: l.name, known: W.known(l.id), here: l.id === from, route: r.slice(1, -1).map(id => W.location(id).name), legs: Math.max(0, r.length - 1) };
+      });
+    },
+    screen() { return P.stack[P.stack.length - 1] || { name: 'home', sel: 0 }; },
+    push(name, arg) {
+      P.stack.push({ name, arg, sel: 0, scroll: null });
+      if (name === 'thread') P.markRead(arg);
+      if (name === 'dest') P.screen().sel = Math.max(0, P.destList().findIndex(d => d.known && !d.here));
+      ui.dirty();
+    },
+    pop() { if (P.picker && P.screen().name === 'dest') { P.finishPick(null); return; } if (P.stack.length > 1) P.stack.pop(); else P.close(); ui.dirty(); },
+    open(screen, arg) {
+      if (!P.enabled || Dlg.active || transition || holding) return false;
+      ui.mount();
+      if (!P.isOpen) { P.isOpen = true; P.stack = [{ name: 'home', sel: 0 }]; sfx('open'); emit('phone', true); }
+      if (screen && screen !== 'home') { if (screen === 'thread') P.stack.push({ name: 'threads', sel: 0 }); P.push(screen, arg); }
+      startLoop(); ui.phone(); return true;
+    },
+    close() {
+      if (!P.isOpen) return;
+      if (P.picker) { const pk = P.picker; P.picker = null; pk.resolve(null); }
+      P.isOpen = false; P.stack = []; sfx('close'); emit('phone', false); ui.phone();
+    },
+    toggle() { if (P.isOpen) P.close(); else P.open(P.unread() ? 'thread' : null, P.unread() ? P.newestUnread() : undefined); },
+    newestUnread() { for (let i = st.sms.length - 1; i >= 0; i--) if (!st.sms[i].read) return st.sms[i].th; return null; },
+    /** Open the destination picker. opts: { from, only:[ids], title, onPick(location) }.
+     *  Returns a Promise resolved with the chosen location object, or null if the player backed out. */
+    pickDestination(opts) {
+      opts = opts || {};
+      return new Promise(resolve => {
+        ui.mount();
+        if (P.picker) { P.picker.resolve(null); P.picker = null; }
+        if (!P.isOpen) { P.isOpen = true; emit('phone', true); sfx('open'); }
+        P.picker = { opts, resolve };
+        P.stack = [{ name: 'dest', sel: 0, scroll: null }];
+        P.screen().sel = Math.max(0, P.destList().findIndex(d => d.known && !d.here));
+        startLoop(); ui.phone();
+      });
+    },
+    destList() {
+      const o = P.picker ? P.picker.opts : {}; let l = P.destinations(o.from);
+      if (o.only) l = l.filter(d => o.only.indexOf(d.id) >= 0).map(d => Object.assign(d, { known: true }));
+      return l.filter(d => d.known).concat(l.filter(d => !d.known));          // places Eli knows first, then the locked ones
+    },
+    finishPick(dest) {
+      const pk = P.picker; P.picker = null;
+      const loc = dest ? Object.assign({}, W.location(dest.id), { route: dest.route, legs: dest.legs }) : null;
+      if (loc) { sfx('ok'); emit('destination', loc); if (pk && pk.opts.onPick) { try { pk.opts.onPick(loc); } catch (err) { report(err); } } }
+      P.isOpen = false; P.stack = []; emit('phone', false); ui.phone();
+      if (pk) pk.resolve(loc);
+    },
+    items() {
+      const sc = P.screen();
+      if (sc.name === 'menu') return [{ id: 'threads', label: 'Messages', icon: 'mail', count: P.unread() }, { id: 'contacts', label: 'Contacts', icon: 'person' }, { id: 'dest', label: 'Go to', icon: 'pin' }, { id: 'save', label: 'Save game', icon: 'disk' }];
+      if (sc.name === 'threads') return P.threads();
+      if (sc.name === 'contacts') return P.contacts();
+      if (sc.name === 'dest') return P.destList();
+      return [];
+    },
+    /** Phone navigation: 'up' | 'down' | 'ok' | 'back'. */
+    nav(a) {
+      if (!P.isOpen) return;
+      const sc = P.screen(); const items = P.items(); ui.key(a);
+      if (a === 'back') { sfx('tick'); P.pop(); return; }
+      if (sc.name === 'thread') { if (a === 'up' || a === 'down') { sc.scroll = (sc.scroll == null ? 1e9 : sc.scroll) + (a === 'up' ? -18 : 18); sc.manual = true; } ui.dirty(); return; }
+      if (a === 'up' || a === 'down') {
+        if (items.length) { let n = sc.sel; for (let k = 0; k < items.length; k++) { n = (n + (a === 'up' ? -1 : 1) + items.length) % items.length; if (sc.name !== 'dest' || (items[n].known && !items[n].here)) break; } if (n !== sc.sel) sfx('tick'); sc.sel = n; }
+        ui.dirty(); return;
+      }
+      if (a !== 'ok') return;
+      sfx('ok');
+      if (sc.name === 'home') P.push('menu');
+      else if (sc.name === 'menu') { const it = items[sc.sel]; if (it.id === 'save') { S.save(); sc.note = 'Saved ' + T.label(); sc.noteT = 1800; ui.dirty(); } else P.push(it.id); }
+      else if (sc.name === 'threads') { if (items[sc.sel]) P.push('thread', items[sc.sel].id); }
+      else if (sc.name === 'contacts') { if (items[sc.sel]) P.push('contact', items[sc.sel].id); }
+      else if (sc.name === 'contact') { if (st.sms.some(m => m.th === sc.arg)) P.push('thread', sc.arg); }
+      else if (sc.name === 'dest') { const d = items[sc.sel]; if (d && d.known && !d.here) { if (!P.picker) P.picker = { opts: {}, resolve() {} }; P.finishPick(d); } }
+    }
+  };
+
+  // ---------------------------------------------------------------- input (keyboard + gamepad, edge detected)
+  const KEYS = {
+    KeyE: 'advance', Space: 'advance', Enter: 'advance', NumpadEnter: 'advance',
+    Tab: 'phone', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+    Backspace: 'back', Escape: 'back', KeyQ: 'back', KeyX: 'skip'
+  };
+  const PAD = { 0: 'advance', 1: 'back', 3: 'phone', 9: 'skip', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+  const HOLD_MS = 550;
+  const inputListeners = {};
+  const input = S.input = {
+    device: 'keys',          // 'keys' or 'pad': which one was used last (the hints follow it)
+    hold: 0, holding: false, padPrev: {}, stickPrev: 0, gestured: false,
+    /** Listen for an action ('advance','phone','up','down','left','right','back','skip') while Sign13 is NOT busy. */
+    on(action, fn) { (inputListeners[action] = inputListeners[action] || []).push(fn); },
+    /** Feed an action in by hand (tests, on-screen buttons). */
+    inject(action) { return route(action, 'inject'); },
+    clearHold() { input.hold = 0; input.holding = false; },
+    poll(dt) {
+      if (input.holding && Dlg.active) { input.hold += dt; if (input.hold >= HOLD_MS) { input.clearHold(); Dlg.skip(); } } else if (!input.holding) input.hold = 0;
+      const nav = root.navigator; if (!nav || !nav.getGamepads) return;
+      let g = null; try { const pads = nav.getGamepads(); for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; break; } } catch (err) { return; }
+      if (!g) return;
+      let padHold = false;
+      for (const b in PAD) {
+        const down = !!(g.buttons[b] && g.buttons[b].pressed); const was = !!input.padPrev[b]; input.padPrev[b] = down;
+        if (down && !was) { input.device = 'pad'; input.gestured = true; route(PAD[b], 'pad'); }
+        if (down && (PAD[b] === 'back' || PAD[b] === 'skip')) padHold = true;
+      }
+      const sy = g.axes && Math.abs(g.axes[1]) > 0.6 ? Math.sign(g.axes[1]) : 0;
+      if (sy !== input.stickPrev) { input.stickPrev = sy; if (sy && P.isOpen) route(sy < 0 ? 'up' : 'down', 'pad'); }
+      if (input.device === 'pad') input.holding = padHold && Dlg.active;
+    }
+  };
+  // Returns true when Sign13 consumed the action (the scene must not also act on it).
+  function route(action, src) {
+    if (!action) return false;
+    if (transition) return true;
+    if (Dlg.active) {
+      if (action === 'advance') Dlg.advance();
+      else if ((action === 'skip' || action === 'back') && src === 'inject') Dlg.skip();
+      return true;
+    }
+    if (P.isOpen) {
+      if (action === 'phone') P.close();
+      else if (action === 'advance' || action === 'right') P.nav('ok');
+      else if (action === 'back' || action === 'left' || action === 'skip') P.nav('back');
+      else P.nav(action);
+      return true;
+    }
+    if (action === 'phone' && P.enabled && uiReady) { P.toggle(); return true; }
+    const a = inputListeners[action]; if (a) a.slice().forEach(fn => { try { fn(action); } catch (err) { report(err); } });
+    return false;
+  }
+  function typing(e) { const t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
+  function onKeyDown(e) {
+    if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const action = KEYS[e.code]; if (!action) return;
+    input.gestured = true; input.device = 'keys';
+    const wasBusy = S.busy;
+    if (e.repeat) { if (wasBusy || e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    if (Dlg.active && (action === 'skip' || action === 'back')) { input.holding = true; input.holdKey = e.code; }
+    const used = route(action, 'keys');
+    // While a dialogue or the phone is up the scene never sees these keys; otherwise only Tab is taken.
+    if (used || wasBusy) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+  function onKeyUp(e) { if (input.holdKey === e.code) { input.clearHold(); input.holdKey = null; } }   // keyup is never swallowed, so scenes do not get stuck keys
+
+  // ---------------------------------------------------------------- sound (tiny synth, no assets)
+  let actx = null;
+  function tone(f, t0, dur, type, vol, f2) {
+    const o = actx.createOscillator(); const g = actx.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.linearRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sfx(name) {
+    if (!cfg.sound || !doc || !input.gestured) return;
+    try {
+      if (!actx) { const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return; actx = new AC(); }
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime;
+      if (name === 'type') tone(1250, t, 0.018, 'square', 0.012);
+      else if (name === 'next') tone(660, t, 0.05, 'triangle', 0.05, 880);
+      else if (name === 'tick') tone(1500, t, 0.02, 'square', 0.02);
+      else if (name === 'ok') { tone(988, t, 0.05, 'square', 0.025); tone(1319, t + 0.05, 0.07, 'square', 0.025); }
+      else if (name === 'open') tone(520, t, 0.07, 'triangle', 0.05, 780);
+      else if (name === 'close') tone(780, t, 0.07, 'triangle', 0.05, 520);
+      else if (name === 'sent') tone(1047, t, 0.09, 'sine', 0.04, 1568);
+      else if (name === 'buzz') { for (let i = 0; i < 2; i++) tone(92, t + i * 0.33, 0.24, 'sawtooth', 0.07); tone(1568, t + 0.02, 0.08, 'sine', 0.035); tone(2093, t + 0.12, 0.12, 'sine', 0.035); }
+    } catch (err) { /* audio is optional */ }
+  }
+  S.sfx = sfx;
+
+  // ---------------------------------------------------------------- pixel font for the phone's LCD (own design, 5 px wide, 7 tall + 2 descender rows)
+  const FONT_SRC = [
+    'A .###. #...# #...# ##### #...# #...# #...#', 'B ####. #...# #...# ####. #...# #...# ####.', 'C .###. #...# #.... #.... #.... #...# .###.',
+    'D ####. #...# #...# #...# #...# #...# ####.', 'E #### #... #... ###. #... #... ####', 'F #### #... #... ###. #... #... #...',
+    'G .###. #...# #.... #.### #...# #...# .####', 'H #...# #...# #...# ##### #...# #...# #...#', 'I ### .#. .#. .#. .#. .#. ###',
+    'J ..## ...# ...# ...# ...# #..# .##.', 'K #...# #..#. #.#.. ##... #.#.. #..#. #...#', 'L #... #... #... #... #... #... ####',
+    'M #...# ##.## #.#.# #.#.# #...# #...# #...#', 'N #...# ##..# #.#.# #..## #...# #...# #...#', 'O .###. #...# #...# #...# #...# #...# .###.',
+    'P ####. #...# #...# ####. #.... #.... #....', 'Q .###. #...# #...# #...# #.#.# #..#. .##.#', 'R ####. #...# #...# ####. #.#.. #..#. #...#',
+    'S .#### #.... #.... .###. ....# ....# ####.', 'T ##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..', 'U #...# #...# #...# #...# #...# #...# .###.',
+    'V #...# #...# #...# #...# #...# .#.#. ..#..', 'W #...# #...# #...# #.#.# #.#.# ##.## #...#', 'X #...# #...# .#.#. ..#.. .#.#. #...# #...#',
+    'Y #...# #...# .#.#. ..#.. ..#.. ..#.. ..#..', 'Z ##### ....# ...#. ..#.. .#... #.... #####',
+    'a ..... ..... .###. ....# .#### #...# .####', 'b #.... #.... ####. #...# #...# #...# ####.', 'c .... .... .### #... #... #... .###',
+    'd ....# ....# .#### #...# #...# #...# .####', 'e ..... ..... .###. #...# ##### #.... .###.', 'f ..## .#.. ###. .#.. .#.. .#.. .#..',
+    'g ..... ..... .#### #...# #...# #...# .#### ....# .###.', 'h #.... #.... ####. #...# #...# #...# #...#', 'i # . # # # # #',
+    'j ..# ... ..# ..# ..# ..# ..# ..# ##.', 'k #... #... #..# #.#. ##.. #.#. #..#', 'l # # # # # # #',
+    'm ..... ..... ##.#. #.#.# #.#.# #.#.# #.#.#', 'n ..... ..... ####. #...# #...# #...# #...#', 'o ..... ..... .###. #...# #...# #...# .###.',
+    'p ..... ..... ####. #...# #...# #...# ####. #.... #....', 'q ..... ..... .#### #...# #...# #...# .#### ....# ....#', 'r .... .... #.## ##.. #... #... #...',
+    's .... .... .### #... .##. ...# ###.', 't .#.. .#.. ###. .#.. .#.. .#.. ..##', 'u ..... ..... #...# #...# #...# #...# .####',
+    'v ..... ..... #...# #...# #...# .#.#. ..#..', 'w ..... ..... #...# #...# #.#.# #.#.# .#.#.', 'x ..... ..... #...# .#.#. ..#.. .#.#. #...#',
+    'y ..... ..... #...# #...# #...# #...# .#### ....# .###.', 'z ..... ..... ##### ...#. ..#.. .#... #####',
+    '0 .###. #...# #..## #.#.# ##..# #...# .###.', '1 ..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.', '2 .###. #...# ....# ...#. ..#.. .#... #####',
+    '3 .###. #...# ....# ..##. ....# #...# .###.', '4 ...#. ..##. .#.#. #..#. ##### ...#. ...#.', '5 ##### #.... ####. ....# ....# #...# .###.',
+    '6 ..##. .#... #.... ####. #...# #...# .###.', '7 ##### ....# ...#. ..#.. .#... .#... .#...', '8 .###. #...# #...# .###. #...# #...# .###.',
+    '9 .###. #...# #...# .#### ....# ...#. .##..',
+    '! # # # # # . #', '" #.# #.# ... ... ... ... ...', '# .#.#. .#.#. ##### .#.#. ##### .#.#. .#.#.', '$ ..#.. .#### #.#.. .###. ..#.# ####. ..#..',
+    '% ##..# ##..# ...#. ..#.. .#... #..## #..##', '& .##.. #..#. #.#.. .#... #.#.# #..#. .##.#', "' # # . . . . .", '( .# #. #. #. #. #. .#', ') #. .# .# .# .# .# #.',
+    '* ..... #.#.# .###. ##### .###. #.#.# .....', '+ ..... ..#.. ..#.. ##### ..#.. ..#.. .....', ', .. .. .. .. .. .# .# #.', '- .... .... .... #### .... .... ....',
+    '. . . . . . . #', '/ ....# ....# ...#. ..#.. .#... #.... #....', ': . . # . . # .', '; .. .. .# .. .. .# .# #.', '< ...# ..#. .#.. #... .#.. ..#. ...#',
+    '= ..... ..... ##### ..... ##### ..... .....', '> #... .#.. ..#. ...# ..#. .#.. #...', '? .###. #...# ....# ...#. ..#.. ..... ..#..',
+    '@ .###. #...# #.### #.#.# #.### #.... .####', '[ ## #. #. #. #. #. ##', '] ## .# .# .# .# .# ##', '_ ..... ..... ..... ..... ..... ..... #####',
+    '| # # # # # # #', '~ ..... ..... .#... #.#.# ...#. ..... .....', '\u00b7 . . . # . . .'
+  ];
+  const GLYPH = { ' ': { w: 3, rows: [] } };
+  FONT_SRC.forEach(line => { const rows = line.slice(2).split(' '); GLYPH[line[0]] = { w: rows[0].length, rows }; });
+  const ICONS = {
+    mail: ['#########', '##.....##', '#.#...#.#', '#..#.#..#', '#...#...#', '#.......#', '#########'],
+    person: ['...###...', '..#####..', '..#####..', '...###...', '.#######.', '#########', '#########'],
+    pin: ['..#####..', '.##...##.', '.#..#..#.', '.##...##.', '..#####..', '...###...', '....#....'],
+    disk: ['########.', '#.####.##', '#.####..#', '#.......#', '#.#####.#', '#.#...#.#', '#########'],
+    here: ['.........', '...###...', '..#####..', '..#####..', '..#####..', '...###...', '.........'],
+    lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
+    up: ['..#..', '.###.', '#####'], down: ['#####', '.###.', '..#..'], right: ['#..', '##.', '###', '##.', '#..']
+  };
+  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014]/g, '-'); }
+  function textW(s, bold) { s = norm(s); let w = 0; for (const ch of s) w += (GLYPH[ch] || GLYPH['?']).w + 1 + (bold ? 1 : 0); return Math.max(0, w - 1); }
+  function wrap(s, maxW, bold) {
+    const out = []; let line = '';
+    norm(s).split(' ').forEach(word => {
+      const t = line ? line + ' ' + word : word;
+      if (textW(t, bold) <= maxW || !line) line = t; else { out.push(line); line = word; }
+      while (textW(line, bold) > maxW && line.length > 1) { let n = line.length - 1; while (n > 1 && textW(line.slice(0, n), bold) > maxW) n--; out.push(line.slice(0, n)); line = line.slice(n); }
+    });
+    if (line) out.push(line); return out;
+  }
+  function clip(s, maxW, bold) { s = norm(s); if (textW(s, bold) <= maxW) return s; while (s.length > 1 && textW(s + '..', bold) > maxW) s = s.slice(0, -1); return s.replace(/\s+$/, '') + '..'; }
+  S._font = { GLYPH, textW, wrap, clip };
+
+  // ---------------------------------------------------------------- UI
+  let uiReady = false;
+  const LW = 120, LH = 148;                 // the phone's LCD, in its own pixels
+  const el = {};
+  const ui = {
+    mount() {
+      if (uiReady || !doc || !doc.body) return uiReady;
+      const style = doc.createElement('style'); style.id = 'sign13-css'; style.textContent = CSS.replace(/(-?[\d.]+)U\b/g, 'calc(var(--s13u)*$1)').replace(/(-?[\d.]+)P\b/g, 'calc(var(--s13p)*$1)');
+      doc.head.appendChild(style);
+      const host = cfg.mount || doc.getElementById('stage') || doc.querySelector('body > main') || doc.body;
+      const r = el.root = doc.createElement('div'); r.className = 's13'; r.innerHTML = HTML; host.appendChild(r);
+      ['obj', 'dlg', 'bars', 'ph', 'hint', 'fade', 'card'].forEach(k => { el[k] = r.querySelector('.s13-' + k); });
+      el.objText = el.obj.querySelector('b'); el.name = r.querySelector('.s13-dlg-name'); el.nameText = el.name.querySelector('span');
+      el.shown = r.querySelector('.s13-dlg-shown'); el.rest = r.querySelector('.s13-dlg-rest'); el.keysHint = r.querySelector('.s13-dlg-keys');
+      el.skipBar = r.querySelector('.s13-dlg-skip i'); el.badge = el.hint.querySelector('.s13-badge'); el.hintKey = el.hint.querySelector('kbd');
+      el.screen = r.querySelector('.s13-ph-lcd'); el.lcd = doc.createElement('canvas'); el.lcd.width = LW; el.lcd.height = LH;
+      el.host = host;
+      const size = () => {
+        const w = host === doc.body ? Math.min(root.innerWidth, root.innerHeight * 16 / 9) : host.clientWidth;
+        const dpr = root.devicePixelRatio || 1;
+        const k = Math.max(1, Math.round(w * dpr / 700));          // whole device pixels per LCD pixel, so the pixel font stays crisp
+        r.style.setProperty('--s13u', (w / 100) + 'px'); r.style.setProperty('--s13p', (k / dpr) + 'px');
+        if (el.screen.width !== LW * k) { el.screen.width = LW * k; el.screen.height = LH * k; }
+        ui.k = k; ui.dirty();
+      };
+      size(); root.addEventListener('resize', size); if (root.ResizeObserver && host !== doc.body) new root.ResizeObserver(size).observe(host);
+      root.addEventListener('keydown', onKeyDown, true); root.addEventListener('keyup', onKeyUp, true);
+      root.addEventListener('pointerdown', () => { input.gestured = true; }, true);
+      root.addEventListener('pageshow', e => { if (e.persisted) { transition = false; ui.fade(false); } });
+      el.dlg.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); input.device = 'keys'; route('advance', 'pointer'); });
+      el.hint.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); route('phone', 'pointer'); });
+      el.ph.addEventListener('pointerdown', e => { e.stopPropagation(); const k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) { e.preventDefault(); route(k === 'ok' ? 'advance' : k, 'pointer'); } });
+      el.screen.addEventListener('pointerdown', e => {
+        const b = el.screen.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width * LW, y = (e.clientY - b.top) / b.height * LH;
+        for (const h of ui.hits) if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) { h.fn(); break; }
+      });
+      uiReady = true; ui.refresh(); return true;
+    },
+    k: 2, hits: [], lcdDirty: true, peekMsg: null, banner: null, bannerT: 0, keyT: 0,
+    dirty() { ui.lcdDirty = true; },
+    refresh() { if (!uiReady) return; ui.objective(); ui.phone(); ui.dialogue(); },
+    black(on) { if (!uiReady) return; el.fade.style.transition = 'none'; el.fade.classList.toggle('on', !!on); void el.fade.offsetWidth; el.fade.style.transition = ''; },
+    fade(on, ms) {
+      if (!ui.mount()) return Promise.resolve();
+      ms = ms == null ? cfg.fadeMs : ms;
+      el.fade.style.transitionDuration = ms + 'ms'; el.fade.classList.toggle('on', !!on);
+      return new Promise(res => root.setTimeout(res, ms + 40));
+    },
+    card(c, ms) {
+      if (!ui.mount()) return Promise.resolve();
+      el.card.innerHTML = '<div class="d"></div><div class="r"></div><div class="t"></div><div class="r"></div><div class="c"></div><div class="n"></div>';
+      const q = s => el.card.querySelector(s);
+      q('.d').textContent = c.date || ''; q('.t').textContent = c.title || ''; q('.c').textContent = c.sub || ''; q('.n').textContent = c.note || '';
+      el.card.classList.add('on'); root.clearTimeout(ui.cardT);
+      return new Promise(res => { ui.cardT = root.setTimeout(() => { el.card.classList.remove('on'); root.setTimeout(res, 450); }, ms || 2200); });
+    },
+    closing(on) { if (uiReady) el.root.classList.toggle('s13-end', on); },
+    closingCard(end) {
+      if (!uiReady) return; root.clearTimeout(ui.cardT);
+      el.card.innerHTML = '<div class="d"></div><div class="r"></div><div class="t"></div><div class="r"></div><div class="c"></div><div class="b"><b data-end="again"></b><b data-end="menu"></b></div><div class="k"></div>';
+      const q = s => el.card.querySelector(s);
+      q('.d').textContent = end.date || ''; q('.t').textContent = end.title; q('.c').textContent = end.sub || ''; q('[data-end=again]').textContent = 'Enter \u00b7 play again'; q('[data-end=menu]').textContent = 'Esc \u00b7 all scenes'; q('.k').textContent = end.credit || '';
+      el.card.classList.add('on');
+    },
+    objective(flash) {
+      if (!uiReady) return;
+      const text = M.objective();
+      if (!text || Dlg.active && Dlg.current && Dlg.current.letterbox) { el.obj.classList.remove('on'); if (!text) ui.objShown = ''; return; }
+      el.obj.classList.add('on');
+      if (text !== ui.objShown) {
+        ui.objShown = text; el.objText.textContent = text;
+        if (flash) { el.obj.classList.remove('flash'); void el.obj.offsetWidth; el.obj.classList.add('flash'); }
+      }
+    },
+    dialogue() {
+      if (!uiReady) return;
+      const job = Dlg.current; const on = !!Dlg.runner;
+      el.bars.classList.toggle('on', on && !!job.letterbox);
+      el.root.classList.toggle('s13-talking', on);
+      if (!on) { el.dlg.classList.remove('on'); ui.dlgLine = -1; ui.dlgKey = ''; }
+      ui.objective(); ui.phone();
+    },
+    dlgFrame() {
+      const r = Dlg.runner; if (!r) return;
+      const v = r.view();
+      const visible = v.state === 'typing' || v.state === 'wait' || (v.state === 'pause' && v.line.pause < 350);
+      el.dlg.classList.toggle('on', visible);
+      if ((v.state === 'typing' || v.state === 'wait') && ui.dlgLine !== v.index) {
+        ui.dlgLine = v.index;
+        el.dlg.classList.toggle('narr', !v.who);
+        el.nameText.textContent = v.who || '';
+        el.dlg.style.setProperty('--c', Dlg.color(v.who));
+        el.dlg.classList.remove('pop'); void el.dlg.offsetWidth; el.dlg.classList.add('pop');
+      }
+      if (v.state === 'typing' || v.state === 'wait') {
+        const key = v.index + ':' + v.shown; if (ui.dlgKey !== key) { ui.dlgKey = key; el.shown.textContent = v.text.slice(0, v.shown); el.rest.textContent = v.text.slice(v.shown); }
+      }
+      el.dlg.classList.toggle('wait', v.state === 'wait');
+      const pad = input.device === 'pad';
+      if (ui.hintDev !== pad) { ui.hintDev = pad; el.keysHint.innerHTML = pad ? '<kbd class="r">A</kbd> Next <kbd class="r">B</kbd> Hold to skip' : '<kbd>E</kbd> Next <kbd>X</kbd> Hold to skip'; }
+      el.skipBar.style.width = Math.min(100, input.hold / HOLD_MS * 100) + '%';
+    },
+    phone() {
+      if (!uiReady) return;
+      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0;
+      el.ph.classList.toggle('open', P.isOpen); el.ph.classList.toggle('peek', !!peek);
+      el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active);
+      const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
+      ui.dirty();
+    },
+    buzz(msg) {
+      if (!uiReady) return;
+      ui.peekMsg = msg;
+      if (P.isOpen) { ui.banner = msg; ui.bannerT = 2600; }
+      else if (!Dlg.active && !transition) P.peekUntil = 3400;
+      el.ph.classList.remove('buzz'); el.hint.classList.remove('buzz'); void el.ph.offsetWidth; el.ph.classList.add('buzz'); el.hint.classList.add('buzz');
+      ui.phone();
+    },
+    key(a) { if (!uiReady) return; const k = el.ph.querySelector('[data-k="' + a + '"]'); if (k) { k.classList.add('down'); root.setTimeout(() => k.classList.remove('down'), 130); } },
+    frame(dt) {
+      if (!uiReady) return;
+      ui.dlgFrame();
+      if (P.peekUntil > 0) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
+      if (ui.bannerT > 0) { ui.bannerT -= dt; if (ui.bannerT <= 0) ui.banner = null; ui.dirty(); }
+      const sc = P.screen(); if (sc.noteT > 0) { sc.noteT -= dt; if (sc.noteT <= 0) sc.note = null; ui.dirty(); }
+      const minute = Math.floor(st.clock); if (minute !== ui.lastMinute) { ui.lastMinute = minute; ui.dirty(); }
+      ui.objT = (ui.objT || 0) + dt; if (ui.objT > 200) { ui.objT = 0; ui.objective(true); }
+      const tr = transition; if (tr !== ui.lastTr) { ui.lastTr = tr; ui.phone(); }
+      if (ui.hintPad !== (input.device === 'pad')) { ui.hintPad = input.device === 'pad'; el.hintKey.textContent = ui.hintPad ? 'Y' : 'Tab'; el.hintKey.classList.toggle('r', ui.hintPad); }
+      if ((P.isOpen || P.peekUntil > 0) && ui.lcdDirty) { ui.lcdDirty = false; drawLCD(); }
+    }
+  };
+  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount() };
+
+  // ------------------------------------------------ LCD drawing (LW x LH pixels, then blown up by whole pixels)
+  const COL = { bg0: '#070d24', bg1: '#0e1b48', text: '#eee6d0', dim: '#7c8ab8', gold: '#d2ab52', goldHi: '#f3d98a', ink: '#0a0f24', bar: '#050918', line: '#27376f', bubble: '#1a2a63', mine: '#5a4a1e', red: '#d8443c', green: '#5ec26a' };
+  let g = null;
+  function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  function glyphs(rows, x, y, c, s) { s = s || 1; g.fillStyle = c; for (let r = 0; r < rows.length; r++) { const row = rows[r]; for (let i = 0; i < row.length; i++) if (row[i] === '#') g.fillRect(x + i * s, y + r * s, s, s); } }
+  // o.bold spaces the letters one pixel wider; a 5 px font has no room for a true bold
+  function text(str, x, y, c, o) {
+    o = o || {}; str = norm(str); const s = o.scale || 1; const w = textW(str, o.bold) * s;
+    if (o.align === 'right') x -= w; else if (o.align === 'center') x -= Math.round(w / 2);
+    for (const ch of str) { const gl = GLYPH[ch] || GLYPH['?']; glyphs(gl.rows, x, y, c, s); x += (gl.w + 1 + (o.bold ? 1 : 0)) * s; }
+    return w;
+  }
+  function hgrad(y0, y1, a, b) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, y0, LW, y1 - y0); }
+  function hit(x, y, w, h, fn) { ui.hits.push({ x, y, w, h, fn }); }
+  function statusBar() {
+    rect(0, 0, LW, 10, COL.bar);
+    for (let i = 0; i < 4; i++) rect(3 + i * 3, 7 - i * 2, 2, 1 + i * 2, COL.text);
+    if (P.unread()) glyphs(ICONS.mail, 19, 1, COL.gold);
+    text(T.label(), LW / 2 + 4, 1, COL.text, { align: 'center' });
+    rect(LW - 17, 2, 13, 6, COL.text); rect(LW - 16, 3, 11, 4, COL.bar); rect(LW - 4, 4, 1, 2, COL.text);
+    for (let i = 0; i < 3; i++) rect(LW - 15 + i * 3, 4, 2, 2, COL.green);
+    rect(0, 10, LW, 1, COL.line);
+  }
+  function titleBar(t) { hgrad(11, 23, COL.goldHi, COL.gold); rect(0, 23, LW, 1, '#6b5220'); text(t.toUpperCase(), LW / 2, 14, COL.ink, { align: 'center', bold: true }); }
+  function softKeys(l, r) {
+    rect(0, LH - 12, LW, 12, COL.bar); rect(0, LH - 13, LW, 1, COL.line);
+    if (l) text(l, 4, LH - 9, COL.goldHi, { bold: true }); if (r) text(r, LW - 4, LH - 9, COL.text, { align: 'right' });
+    hit(0, LH - 13, LW / 2, 13, () => route('advance', 'pointer')); hit(LW / 2, LH - 13, LW / 2, 13, () => route('back', 'pointer'));
+  }
+  function listRow(i, y, h, sel, fn) {
+    if (sel) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, COL.goldHi); gr.addColorStop(1, COL.gold); g.fillStyle = gr; g.fillRect(1, y, LW - 2, h); rect(1, y + h - 1, LW - 2, 1, '#8a6a26'); }
+    hit(0, y, LW, h, fn);
+  }
+  function scrollMarks(top, bottom, more0, more1) { if (more0) glyphs(ICONS.up, LW - 8, top, COL.dim); if (more1) glyphs(ICONS.down, LW - 8, bottom - 3, COL.dim); }
+  function wallpaper() {
+    const gr = g.createLinearGradient(0, 11, 0, LH - 13); gr.addColorStop(0, '#050a22'); gr.addColorStop(0.55, '#10226a'); gr.addColorStop(1, '#2a1d5c'); g.fillStyle = gr; g.fillRect(0, 11, LW, LH - 24);
+    let seed = 13; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 46; i++) { const x = Math.floor(rnd() * LW), y = 12 + Math.floor(rnd() * 84), b = rnd(); rect(x, y, 1, 1, b > 0.8 ? '#ffffff' : b > 0.4 ? '#8fa2e8' : '#4a5aa8'); }
+    if (!P.unread()) {
+      // the thirteenth sign: a bowl crossed by a wave, as a faint mark in the sky
+      const cx = LW / 2, cy = 92; g.fillStyle = 'rgba(226,190,104,.7)';
+      for (let a = 0; a <= 90; a++) { const t = a / 90 * Math.PI; g.fillRect(Math.round(cx - Math.cos(t) * 12), Math.round(cy + Math.sin(t) * 14), 1, 1); }
+      for (let y = -13; y < 0; y++) { g.fillRect(cx - 12, cy + y, 1, 1); g.fillRect(cx + 12, cy + y, 1, 1); }
+      for (let x = -21; x <= 21; x++) g.fillRect(cx + x, Math.round(cy - 6 - Math.sin(x / 21 * Math.PI) * 3), 1, 1);
+    }
+    // ridge line
+    g.fillStyle = '#040816'; for (let x = 0; x < LW; x++) { const h = 9 + Math.round(5 * Math.sin(x * 0.07) + 3 * Math.sin(x * 0.19 + 1) + 2 * Math.sin(x * 0.43)); g.fillRect(x, LH - 13 - h, 1, h); }
+  }
+  function drawHome() {
+    wallpaper();
+    const lab = T.label(); const parts = lab.split(' ');
+    const w = textW(parts[0]) * 3; const x = Math.round((LW - w - 12) / 2);
+    text(parts[0], x + 1, 33, '#02040c', { scale: 3 }); text(parts[0], x, 32, COL.text, { scale: 3 });
+    text(parts[1], x + w + 3, 46, COL.goldHi, { bold: true });
+    text(T.dayLabel(), LW / 2, 59, COL.dim, { align: 'center' });
+    const n = P.unread();
+    if (n) { rect(14, 72, LW - 28, 15, 'rgba(5,9,24,.82)'); rect(14, 72, LW - 28, 1, COL.gold); rect(14, 86, LW - 28, 1, COL.gold); glyphs(ICONS.mail, 20, 76, COL.goldHi); text(n + (n === 1 ? ' new message' : ' new messages'), 33, 76, COL.text); hit(14, 72, LW - 28, 15, () => { P.push('threads'); P.push('thread', P.newestUnread() || P.threads()[0].id); }); }
+    softKeys('Menu', 'Close');
+  }
+  function drawMenu(sc) {
+    titleBar('Menu'); const items = P.items();
+    items.forEach((it, i) => {
+      const y = 27 + i * 17; const sel = i === sc.sel; listRow(i, y, 16, sel, () => { sc.sel = i; P.nav('ok'); });
+      glyphs(ICONS[it.icon], 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
+      if (it.count) { const cw = textW(String(it.count)) + 6; rect(LW - 8 - cw, y + 3, cw, 10, COL.red); text(String(it.count), LW - 5 - cw, y + 4, '#fff'); }
+    });
+    if (sc.note) { rect(10, 104, LW - 20, 15, COL.bar); rect(10, 104, LW - 20, 1, COL.gold); rect(10, 118, LW - 20, 1, COL.gold); text(sc.note, LW / 2, 108, COL.goldHi, { align: 'center' }); }
+    softKeys('Select', 'Back');
+  }
+  function drawThreads(sc) {
+    titleBar('Messages'); const items = P.items();
+    if (!items.length) text('No messages', LW / 2, 60, COL.dim, { align: 'center' });
+    const per = 5; const top = Math.max(0, Math.min(sc.sel - 2, items.length - per));
+    for (let i = top; i < Math.min(items.length, top + per); i++) {
+      const t = items[i]; const y = 25 + (i - top) * 22; const sel = i === sc.sel; listRow(i, y, 21, sel, () => { sc.sel = i; P.nav('ok'); });
+      if (t.unread) glyphs(ICONS.mail, 4, y + 3, sel ? COL.ink : COL.goldHi);
+      text(t.name, t.unread ? 16 : 5, y + 3, sel ? COL.ink : COL.text, { bold: true });
+      text(T.label(t.last.at).replace(' ', '').toLowerCase().replace('m', ''), LW - 5, y + 3, sel ? '#4a3a12' : COL.dim, { align: 'right' });
+      text(clip((t.last.from === 'eli' ? 'You: ' : '') + t.last.text, LW - 12), 5, y + 12, sel ? '#3a2d0c' : COL.dim);
+      if (!sel) rect(4, y + 21, LW - 8, 1, '#16224f');
+    }
+    scrollMarks(26, LH - 15, top > 0, top + per < items.length);
+    softKeys(items.length ? 'Open' : '', 'Back');
+  }
+  function drawThread(sc) {
+    const th = sc.arg; titleBar(P.contact(th).name);
+    const msgs = st.sms.filter(m => m.th === th); const blocks = []; let y = 0; let lastAt = -1e9, lastFrom = null;
+    msgs.forEach(m => {
+      if (m.at - lastAt >= 2 || lastFrom === null) { blocks.push({ kind: 'time', y: y + 2, h: 11, label: T.label(m.at) }); y += 13; }
+      let lines = wrap(m.text, 84); if (!lines.length) lines = ['']; const w = Math.max.apply(null, lines.map(l => textW(l))) + 8; const h = lines.length * 9 + 5;
+      blocks.push({ kind: 'msg', y, h, w, lines, mine: m.from === 'eli' }); y += h + 3; lastAt = m.at; lastFrom = m.from;
+    });
+    const top = 26, bottom = LH - 14, viewH = bottom - top; const maxScroll = Math.max(0, y - viewH);
+    if (sc.scroll == null || !sc.manual) sc.scroll = maxScroll; sc.scroll = Math.max(0, Math.min(maxScroll, sc.scroll)); if (sc.scroll >= maxScroll) sc.manual = false;
+    g.save(); g.beginPath(); g.rect(0, top, LW, viewH); g.clip();
+    blocks.forEach(b => {
+      const by = top + b.y - sc.scroll; if (by > bottom || by + b.h < top) return;
+      if (b.kind === 'time') { text(b.label, LW / 2, by + 2, COL.dim, { align: 'center' }); return; }
+      const x = b.mine ? LW - 4 - b.w : 4;
+      rect(x + 1, by, b.w - 2, b.h, b.mine ? COL.mine : COL.bubble); rect(x, by + 1, b.w, b.h - 2, b.mine ? COL.mine : COL.bubble);
+      rect(x + 1, by, b.w - 2, 1, b.mine ? '#8a7230' : '#31469a');
+      if (b.mine) { rect(x + b.w - 3, by + b.h, 2, 1, COL.mine); rect(x + b.w - 2, by + b.h + 1, 1, 1, COL.mine); } else { rect(x + 1, by + b.h, 2, 1, COL.bubble); rect(x + 1, by + b.h + 1, 1, 1, COL.bubble); }
+      b.lines.forEach((l, i) => text(l, x + 4, by + 3 + i * 9, b.mine ? COL.goldHi : COL.text));
+    });
+    g.restore();
+    if (!msgs.length) text('No messages', LW / 2, 60, COL.dim, { align: 'center' });
+    scrollMarks(top + 1, bottom, sc.scroll > 0, sc.scroll < maxScroll);
+    softKeys('', 'Back');
+  }
+  function drawContacts(sc) {
+    titleBar('Contacts'); const items = P.items(); const per = 9; const top = Math.max(0, Math.min(sc.sel - 4, items.length - per));
+    for (let i = top; i < Math.min(items.length, top + per); i++) {
+      const c = items[i]; const y = 26 + (i - top) * 12; const sel = i === sc.sel; listRow(i, y, 12, sel, () => { sc.sel = i; P.nav('ok'); });
+      glyphs(ICONS.person, 5, y + 2, sel ? COL.ink : COL.dim); text(c.name, 19, y + 2, sel ? COL.ink : COL.text, { bold: sel });
+    }
+    scrollMarks(26, LH - 15, top > 0, top + per < items.length);
+    softKeys('View', 'Back');
+  }
+  function drawContact(sc) {
+    const c = P.contact(sc.arg); titleBar('Contact');
+    rect(8, 31, 24, 24, COL.bubble); rect(8, 31, 24, 1, '#31469a'); glyphs(ICONS.person, 11, 35, COL.goldHi, 2);
+    wrap(c.full || c.name, LW - 44, true).forEach((l, i) => text(l, 38, 33 + i * 10, COL.text, { bold: true }));
+    rect(8, 62, LW - 16, 1, COL.line);
+    if (c.note) { text(c.rides ? 'RIDES' : 'DRIVES', 8, 68, COL.dim); wrap(c.note, LW - 16).forEach((l, i) => text(l, 8, 79 + i * 10, COL.text)); }
+    const n = st.sms.filter(m => m.th === c.id).length;
+    text(n ? n + (n === 1 ? ' message' : ' messages') : 'No messages', 8, 106, COL.dim);
+    softKeys(n ? 'Texts' : '', 'Back');
+  }
+  function drawDest(sc) {
+    titleBar((P.picker && P.picker.opts.title) || 'Go to'); const items = P.items(); const per = 6; const top = Math.max(0, Math.min(sc.sel - 3, items.length - per));
+    for (let i = top; i < Math.min(items.length, top + per); i++) {
+      const d = items[i]; const y = 26 + (i - top) * 11; const ok = d.known && !d.here; const sel = i === sc.sel && ok;
+      listRow(i, y, 11, sel, () => { if (ok) { sc.sel = i; P.nav('ok'); } });
+      if (!d.known) { glyphs(ICONS.lock, 4, y + 2, '#4a5890'); text('? ? ?', 14, y + 2, '#4a5890'); }
+      else { glyphs(d.here ? ICONS.here : ICONS.pin, 3, y + 2, sel ? COL.ink : d.here ? COL.dim : COL.gold); text(clip(d.name, 104), 14, y + 2, sel ? COL.ink : d.here ? COL.dim : COL.text); }
+    }
+    scrollMarks(27, 91, top > 0, top + per < items.length);
+    const d = items[sc.sel]; rect(0, 93, LW, LH - 13 - 93, COL.bar); rect(0, 93, LW, 1, COL.line);
+    if (d && d.known && !d.here) {
+      text('ROUTE', 4, 97, COL.gold, { bold: true }); text(d.legs + (d.legs === 1 ? ' leg' : ' legs'), LW - 4, 97, COL.dim, { align: 'right' });
+      const lines = wrap(d.route.length ? d.route.join(' > ') : 'Direct', LW - 8);
+      if (lines.length > 3) { lines.length = 3; lines[2] = clip(lines[2].replace(/\s*>\s*$/, ''), LW - 24) + ' ...'; }
+      lines.forEach((l, i) => text(l, 4, 107 + i * 9, COL.text));
+    } else text('Nowhere to go yet', LW / 2, 108, COL.dim, { align: 'center' });
+    softKeys('Drive', 'Back');
+  }
+  function drawPeek(m) {
+    hgrad(11, LH, COL.bg1, COL.bg0);
+    rect(0, 11, LW, 13, COL.gold); text('NEW MESSAGE', LW / 2, 14, COL.ink, { align: 'center', bold: true });
+    glyphs(ICONS.mail, 6, 30, COL.goldHi); text(P.contact(m.th).name.toUpperCase(), 19, 30, COL.text, { bold: true });
+    wrap(m.text, LW - 12).slice(0, 3).forEach((l, i) => text(l, 6, 42 + i * 9, COL.text));
+  }
+  function drawLCD() {
+    g = el.lcd.getContext('2d'); ui.hits = [];
+    hgrad(0, LH, COL.bg0, COL.bg1);
+    statusBar();
+    if (!P.isOpen) { if (ui.peekMsg) drawPeek(ui.peekMsg); }
+    else {
+      const sc = P.screen();
+      ({ home: drawHome, menu: drawMenu, threads: drawThreads, thread: drawThread, contacts: drawContacts, contact: drawContact, dest: drawDest }[sc.name] || drawHome)(sc);
+      if (sc.name === 'thread') P.markRead(sc.arg);
+      if (ui.banner && !(sc.name === 'thread' && sc.arg === ui.banner.th)) { rect(0, 11, LW, 22, COL.bar); rect(0, 11, LW, 1, COL.gold); rect(0, 32, LW, 1, COL.gold); glyphs(ICONS.mail, 4, 14, COL.goldHi); text(P.contact(ui.banner.th).name.toUpperCase(), 16, 14, COL.goldHi, { bold: true }); text(clip(ui.banner.text, LW - 8), 4, 23, COL.text); }
+    }
+    const k = ui.k, c = el.screen.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(el.lcd, 0, 0, LW * k, LH * k);
+    if (k >= 2) { c.fillStyle = 'rgba(0,0,12,' + (k >= 3 ? 0.22 : 0.16) + ')'; for (let x = k - 1; x < LW * k; x += k) c.fillRect(x, 0, 1, LH * k); for (let y = k - 1; y < LH * k; y += k) c.fillRect(0, y, LW * k, 1); }
+    const v = c.createRadialGradient(LW * k * 0.5, LH * k * 0.42, LH * k * 0.2, LW * k * 0.5, LH * k * 0.5, LH * k * 0.78); v.addColorStop(0, 'rgba(120,150,255,.07)'); v.addColorStop(1, 'rgba(0,0,10,.34)'); c.fillStyle = v; c.fillRect(0, 0, LW * k, LH * k);
+    const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
+  }
+
+  // ------------------------------------------------ markup and CSS (U = 1% of the stage width, P = one LCD pixel)
+  const KEYPAD = [['1', ''], ['2', 'abc'], ['3', 'def'], ['4', 'ghi'], ['5', 'jkl'], ['6', 'mno'], ['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz'], ['*', '+'], ['0', '\u2423'], ['#', '\u21e7']];
+  const HTML =
+    '<div class="s13-bars"><i></i><i></i></div>' +
+    '<div class="s13-obj"><small><i></i>Objective</small><b></b></div>' +
+    '<div class="s13-hint"><span class="s13-mini"><i></i></span><kbd>Tab</kbd><span class="s13-badge">0</span></div>' +
+    '<div class="s13-ph"><div class="s13-ph-shake"><div class="s13-ph-shell"></div><div class="s13-ph-face"></div><div class="s13-ph-ear"></div><div class="s13-ph-led"></div>' +
+      '<div class="s13-ph-lens"><canvas class="s13-ph-lcd"></canvas><div class="s13-ph-glare"></div></div>' +
+      '<div class="s13-ph-nav"><b class="sl" data-k="ok"></b><b class="sr" data-k="back"></b><b class="call"></b><b class="end" data-k="phone"></b>' +
+        '<div class="pad"><b class="u" data-k="up"></b><b class="d" data-k="down"></b><b class="c" data-k="ok"></b></div></div>' +
+      '<div class="s13-ph-keys">' + KEYPAD.map(k => '<b><u>' + k[0] + '</u><s>' + k[1] + '</s></b>').join('') + '</div>' +
+    '</div></div>' +
+    '<div class="s13-dlg"><div class="s13-dlg-edge"></div><div class="s13-dlg-panel"></div><div class="s13-dlg-name"><span></span></div>' +
+      '<p class="s13-dlg-text"><span class="s13-dlg-shown"></span><span class="s13-dlg-rest"></span></p><div class="s13-dlg-next"></div>' +
+      '<div class="s13-dlg-foot"><span class="s13-dlg-keys"></span><span class="s13-dlg-skip"><i></i></span></div></div>' +
+    '<div class="s13-fade"></div><div class="s13-card"></div>';
+
+  const CSS = `
+.s13{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40;font-family:Georgia,"Times New Roman",serif;color:#eadfc4;--s13u:12.8px;--s13p:2px;-webkit-user-select:none;user-select:none}
+.s13 *{box-sizing:border-box}
+.s13-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 650ms ease}
+.s13-fade.on{opacity:1;pointer-events:auto}
+.s13-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity .45s ease;text-shadow:0 .15U .5U #000}
+.s13-card.on{opacity:1}
+.s13-card .d{font-size:1.05U;letter-spacing:.5em;text-indent:.5em;text-transform:uppercase;opacity:.85}
+.s13-card .t{font-size:5.4U;letter-spacing:.2em;text-indent:.2em;color:#c9a24a;text-transform:uppercase;line-height:1.1}
+.s13-card .c{font-size:1.5U;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase}
+.s13-card .n{font-size:1U;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:#7c8ab8;margin-top:1.6U;min-height:1.2U}
+.s13-card .r{width:30U;height:1px;margin:1.1U 0;background:linear-gradient(90deg,transparent,#c9a24a 30%,#c9a24a 70%,transparent)}
+.s13-card .c:empty,.s13-card .d:empty{display:none}
+.s13-card .b{display:flex;gap:3.4U;margin-top:3.4U}.s13-card .b b{font-weight:normal;font-size:1.15U;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;color:#cfc6ad;padding:.5U 1U;cursor:pointer;pointer-events:auto}.s13-card .b b:hover{color:#f3d98a}
+.s13-card .k{position:absolute;left:8U;right:8U;bottom:2.6U;font:.95U/1.5 Arial,Helvetica,sans-serif;color:#8d8c80}
+.s13-end .s13-ph{z-index:3}
+.s13-bars i{position:absolute;left:0;right:0;height:7.2U;background:#000;transition:transform .5s ease}
+.s13-bars i:first-child{top:0;transform:translateY(-101%)}.s13-bars i:last-child{bottom:0;transform:translateY(101%)}
+.s13-bars.on i{transform:none}
+
+.s13-obj{position:absolute;right:0;top:9.2U;max-width:44U;padding:.85U 2.6U 1U 7U;text-align:right;opacity:0;transform:translateX(2U);transition:opacity .5s ease,transform .5s ease;text-shadow:0 1px 2px #000,0 0 .5U #000;background:linear-gradient(90deg,rgba(4,6,14,0),rgba(4,6,14,.74) 30%,rgba(6,9,22,.88));border-right:.4U solid #c9a24a}
+.s13-obj.on{opacity:1;transform:none}
+.s13-obj small{display:block;font-size:.82U;letter-spacing:.38em;text-transform:uppercase;color:#d9b45c;padding-bottom:.45U;border-bottom:1px solid;border-image:linear-gradient(90deg,rgba(201,162,74,0),rgba(201,162,74,.8) 40%) 1}
+.s13-obj small i{display:inline-block;width:.55U;height:.55U;background:#c9a24a;transform:rotate(45deg);margin-right:.9U;vertical-align:.05U}
+.s13-obj b{display:block;font-weight:normal;font-size:1.22U;letter-spacing:.16em;text-transform:uppercase;margin-top:.55U;line-height:1.35}
+.s13-obj.flash b{animation:s13flash 1.4s ease}
+@keyframes s13flash{0%{color:#fff;text-shadow:0 0 1.2U #f3d98a}100%{color:#eadfc4}}
+
+.s13-dlg{--c:#c9a24a;position:absolute;left:50%;bottom:4.2U;width:68U;margin-left:-34U;min-height:10.6U;opacity:0;transform:translateY(1.2U);transition:opacity .18s ease,transform .18s ease;pointer-events:none;filter:drop-shadow(0 .8U 1.6U rgba(0,0,0,.75))}
+.s13-dlg.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.s13-dlg-edge,.s13-dlg-panel{position:absolute;inset:0;clip-path:polygon(1.6U 0,100% 0,100% calc(100% - 1.6U),calc(100% - 1.6U) 100%,0 100%,0 1.6U)}
+.s13-dlg-edge{background:linear-gradient(135deg,#f3d98a,#c9a24a 18%,#7a5f24 50%,#c9a24a 82%,#f3d98a)}
+.s13-dlg-panel{inset:.16U;background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0,rgba(255,255,255,.028) 1px,transparent 1px,transparent 3px),linear-gradient(180deg,rgba(22,34,78,.94) 0%,rgba(9,14,36,.95) 45%,rgba(4,6,16,.97) 100%)}
+.s13-dlg-panel:after{content:"";position:absolute;left:1.1U;right:1.1U;top:.5U;bottom:.5U;border-top:1px solid rgba(201,162,74,.28);border-bottom:1px solid rgba(201,162,74,.28)}
+.s13-dlg-name{position:absolute;left:3.2U;top:-1.5U;height:3U;min-width:12U;padding:0 2.4U 0 2U;display:flex;align-items:center;transform:skewX(-14deg);background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(0,0,0,.28)),var(--c);box-shadow:0 0 0 .14U #05070f,0 0 0 .26U #c9a24a,.5U .5U 0 rgba(0,0,0,.55)}
+.s13-dlg-panel:before{content:"";position:absolute;left:1.9U;top:2.3U;bottom:1.7U;width:.28U;background:var(--c);box-shadow:0 0 .8U var(--c);opacity:.9}
+.s13-dlg.narr .s13-dlg-panel:before{display:none}
+.s13-dlg-name:after{content:"";position:absolute;left:100%;top:50%;width:.8U;height:.8U;margin:-.4U 0 0 1.3U;background:#c9a24a;transform:skewX(14deg) rotate(45deg);box-shadow:1.6U -1.6U 0 -.22U rgba(201,162,74,.5)}
+.s13-dlg-name span{transform:skewX(14deg);font-size:1.5U;letter-spacing:.3em;text-indent:.15em;text-transform:uppercase;color:#fff;text-shadow:0 .12U 0 rgba(0,0,0,.65);font-weight:bold}
+.s13-dlg.pop .s13-dlg-name{animation:s13pop .22s ease-out}
+@keyframes s13pop{0%{transform:skewX(-14deg) translateX(-1.5U);opacity:0}100%{transform:skewX(-14deg);opacity:1}}
+.s13-dlg-text{position:relative;margin:0;padding:2.5U 5.4U 2.1U 4.2U;font-size:2.2U;line-height:1.34;color:#f4ecd8;text-shadow:.12U .14U 0 #000,0 0 .6U rgba(0,0,0,.8)}
+.s13-dlg-rest{visibility:hidden}
+.s13-dlg.narr .s13-dlg-name{display:none}.s13-dlg.narr .s13-dlg-text{font-style:italic;text-align:center;color:#b9c3e6}
+.s13-dlg-next{position:absolute;right:2.4U;bottom:1.7U;width:0;height:0;border-left:.85U solid transparent;border-right:.85U solid transparent;border-top:1.05U solid #f3d98a;opacity:0;filter:drop-shadow(0 .1U 0 #000)}
+.s13-dlg.wait .s13-dlg-next{opacity:1;animation:s13bob .7s ease-in-out infinite}
+@keyframes s13bob{0%,100%{transform:translateY(0)}50%{transform:translateY(.45U)}}
+.s13-dlg-foot{position:absolute;right:.4U;bottom:100%;margin-bottom:.7U;font-size:.86U;letter-spacing:.24em;text-transform:uppercase;color:#cfc6ad;text-shadow:0 1px 2px #000;white-space:nowrap}
+.s13 kbd{display:inline-block;font:bold .82U/1.5U Verdana,Arial,sans-serif;letter-spacing:0;min-width:1.7U;height:1.6U;padding:0 .4U;margin:0 .35U 0 1.2U;text-align:center;color:#0b1024;background:linear-gradient(180deg,#f6efda,#bfb597);border-radius:.3U;box-shadow:0 .14U 0 #5d563f,0 .2U .3U #000;text-shadow:none;vertical-align:.1U}
+.s13 kbd.r{border-radius:1U;background:linear-gradient(180deg,#f3d98a,#b18a35)}
+.s13-dlg-skip{display:block;height:.18U;margin:.4U 0 0 1.2U;background:rgba(234,223,196,.16)}
+.s13-dlg-skip i{display:block;height:100%;width:0;background:#f3d98a}
+
+.s13-hint{position:absolute;right:3U;bottom:3U;display:flex;align-items:center;opacity:0;transform:translateY(1U);transition:opacity .35s ease,transform .35s ease;font-size:.86U}
+.s13-hint.on{opacity:.9;transform:none;pointer-events:auto;cursor:pointer}
+.s13-hint kbd{margin:0 0 0 .7U}
+.s13-mini{position:relative;display:block;width:1.5U;height:2.9U;border-radius:.4U;background:linear-gradient(100deg,#d9dde6,#7b808d 30%,#2a2d36 60%,#9ea3af);box-shadow:0 .15U .4U #000}
+.s13-mini i{position:absolute;left:.22U;right:.22U;top:.3U;height:1.2U;background:#10226a;box-shadow:inset 0 0 0 1px #000}
+.s13-mini:after{content:"";position:absolute;left:.3U;right:.3U;bottom:.3U;height:.9U;background:repeating-linear-gradient(180deg,#0e0f14 0,#0e0f14 .16U,#5c6170 .16U,#5c6170 .3U)}
+.s13-badge{position:absolute;left:.9U;top:-.9U;min-width:1.7U;height:1.7U;padding:0 .35U;border-radius:1U;background:radial-gradient(circle at 35% 30%,#ff8a7c,#c62a22 70%);color:#fff;font:bold .95U/1.7U Verdana,Arial,sans-serif;text-align:center;box-shadow:0 0 0 .12U #1a0503,0 0 .8U rgba(255,70,50,.8);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.s13-hint.unread .s13-badge{transform:scale(1)}
+.s13-hint.unread .s13-mini i{background:#f3d98a;animation:s13blink 1s steps(2) infinite}
+.s13-hint.buzz .s13-mini{animation:s13buzz .42s linear 3}
+@keyframes s13blink{0%{background:#f3d98a}100%{background:#10226a}}
+
+.s13-ph{position:absolute;right:3.2U;bottom:0;width:152P;height:322P;transform:translateY(108%) rotate(5deg);transform-origin:70% 100%;transition:transform .48s cubic-bezier(.2,.9,.3,1.06);pointer-events:auto;filter:drop-shadow(0 0 14P rgba(0,0,0,.8))}
+.s13-ph.peek{transform:translateY(calc(100% - 112P)) rotate(2deg)}
+.s13-ph.open{transform:translateY(calc(100% - 252P))}
+.s13-ph-shake{position:absolute;inset:0}
+.s13-ph.buzz .s13-ph-shake{animation:s13buzz .42s linear 3}
+@keyframes s13buzz{0%,100%{transform:none}12%{transform:translate(-1.5P,.5P) rotate(-.9deg)}25%{transform:translate(1.5P,-.5P) rotate(.8deg)}37%{transform:translate(-1.2P,0) rotate(-.7deg)}50%{transform:translate(1.2P,.5P) rotate(.7deg)}62%{transform:translate(-1P,-.5P) rotate(-.5deg)}75%{transform:translate(1P,0) rotate(.4deg)}87%{transform:translate(-.5P,.5P) rotate(-.2deg)}}
+.s13-ph-shell{position:absolute;inset:0;border-radius:24P 24P 30P 30P/20P 20P 34P 34P;background:linear-gradient(98deg,#585d6a 0%,#e9ecf2 5%,#9a9fab 11%,#4b4f5b 20%,#3a3d47 50%,#4b4f5b 80%,#a7acb8 90%,#eef0f5 95%,#5d626f 100%);box-shadow:inset 0 1P 0 rgba(255,255,255,.7),inset 0 -3P 4P rgba(0,0,0,.55)}
+.s13-ph-face{position:absolute;inset:4P;border-radius:20P 20P 26P 26P/17P 17P 30P 30P;background:radial-gradient(120% 60% at 50% 0%,#343844 0%,#1b1d25 45%,#0d0e13 100%);box-shadow:inset 0 0 0 1P #000,inset 0 2P 1P rgba(255,255,255,.12)}
+.s13-ph-ear{position:absolute;left:50%;top:10P;width:36P;height:5P;margin-left:-18P;border-radius:3P;background:repeating-linear-gradient(90deg,#000 0,#000 2P,#2b2e38 2P,#2b2e38 3P);box-shadow:inset 0 1P 1P #000,0 1P 0 rgba(255,255,255,.16)}
+.s13-ph-led{position:absolute;right:20P;top:11P;width:3P;height:3P;border-radius:50%;background:#1d2a22}
+.s13-ph.buzz .s13-ph-led{background:#7dff9a;box-shadow:0 0 5P #4dff7a}
+.s13-ph-lens{position:absolute;left:8P;top:22P;width:136P;height:166P;border-radius:7P;background:#010204;box-shadow:0 0 0 1P #5a5f6c,0 0 0 2P #07080c,inset 0 0 5P #000}
+.s13-ph-lcd{position:absolute;left:8P;top:9P;width:120P;height:148P;display:block;image-rendering:pixelated;box-shadow:0 0 10P rgba(40,80,220,.45);cursor:pointer}
+.s13-ph-glare{position:absolute;inset:0;border-radius:7P;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 24%,rgba(255,255,255,0) 24.4%)}
+.s13-ph-nav{position:absolute;left:0;right:0;top:193P;height:50P}
+.s13-ph-nav b{position:absolute;display:block;cursor:pointer}
+.s13-ph-nav .sl,.s13-ph-nav .sr{top:3P;width:38P;height:13P;background:linear-gradient(180deg,#eef0f5,#9399a6 45%,#5b606d);box-shadow:0 1P 0 #000,inset 0 1P 0 #fff}
+.s13-ph-nav .sl{left:11P;border-radius:7P 3P 3P 7P}.s13-ph-nav .sr{right:11P;border-radius:3P 7P 7P 3P}
+.s13-ph-nav .sl:after,.s13-ph-nav .sr:after{content:"";position:absolute;left:50%;top:50%;width:10P;height:2P;margin:-1P 0 0 -5P;background:#2a2d36}
+.s13-ph-nav .call,.s13-ph-nav .end{top:22P;width:34P;height:15P;background:linear-gradient(180deg,#3a3e4a,#16181e);box-shadow:0 1P 0 #000,inset 0 1P 0 rgba(255,255,255,.25)}
+.s13-ph-nav .call{left:11P;border-radius:4P 4P 4P 9P}.s13-ph-nav .end{right:11P;border-radius:4P 4P 9P 4P}
+.s13-ph-nav .call:after,.s13-ph-nav .end:after{content:"";position:absolute;left:50%;top:50%;width:14P;height:4P;margin:-2P 0 0 -7P;border-radius:2P 2P 0 0;border:1.5P solid #56d86c;border-bottom:0;box-shadow:0 0 4P #2fae48}
+.s13-ph-nav .end:after{border-color:#ff5a4c;box-shadow:0 0 4P #c8281e;transform:rotate(180deg)}
+.s13-ph-nav .pad{position:absolute;left:50%;top:0;width:46P;height:46P;margin-left:-23P;border-radius:50%;background:radial-gradient(circle,#191b22 0,#191b22 38%,#8d929e 40%,#e9ecf2 52%,#8a8f9b 66%,#3f434e 70%,#0c0d11 72%);box-shadow:0 2P 3P #000}
+.s13-ph-nav .pad .u,.s13-ph-nav .pad .d{left:9P;width:28P;height:14P}.s13-ph-nav .pad .u{top:0}.s13-ph-nav .pad .d{bottom:0}
+.s13-ph-nav .pad .u:after,.s13-ph-nav .pad .d:after{content:"";position:absolute;left:50%;margin-left:-3P;border:3P solid transparent}
+.s13-ph-nav .pad .u:after{top:1P;border-bottom-color:#2a2d36;border-top:0}.s13-ph-nav .pad .d:after{bottom:1P;border-top-color:#2a2d36;border-bottom:0}
+.s13-ph-nav .pad .c{left:14P;top:14P;width:18P;height:18P;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4f6fa,#8d929e 60%,#555a66);box-shadow:0 0 0 1P #000}
+.s13-ph-nav b.down{filter:brightness(1.6)}
+.s13-ph-keys{position:absolute;left:11P;right:11P;top:247P;display:grid;grid-template-columns:repeat(3,1fr);gap:3P 4P}
+.s13-ph-keys b{display:flex;align-items:baseline;justify-content:center;height:15P;border-radius:3P 3P 6P 6P;background:linear-gradient(180deg,#3b3f4b,#1a1c23);box-shadow:0 1P 0 #000,inset 0 1P 0 rgba(255,255,255,.22);font:bold 9P/15P Verdana,Arial,sans-serif;color:#cfe6ff;text-shadow:0 0 4P #58a6ff}
+.s13-ph-keys u{text-decoration:none}.s13-ph-keys s{text-decoration:none;font-size:5.5P;margin-left:2P;font-weight:normal;color:#8fb8e8;letter-spacing:.5P}
+`;
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
+  root.Sign13 = S;
+  if (doc && doc.body && /[#&]m=/.test(env.hash())) { ui.mount(); ui.black(true); }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* The 13th Sign · FRIDAY, October 13 2006 (docs/CAMPAIGN.md section 9) as mission data.
+ *
+ * Step fields
+ *   id         unique within the mission; goes in the url hash as s=<id>
+ *   scene      the standalone page that plays this step, written '../folder/page.html' from the game's root (null if there is
+ *              none). Pages deeper down, such as ../routes/keep-up/, work too: Sign13 works out the address from where it is.
+ *   mode       'onfoot' | 'drive' | 'race' | 'cine'   (CAMPAIGN.md section 12)
+ *   title      chapter card shown when the step begins (only the timed chapters have one)
+ *   time       'HH:MM' the in-game clock moves forward to when the step begins
+ *   loc        where Eli is (an id from Sign13Data.locations); also unlocks it in the destination picker
+ *   objective  HUD text: a string, or a function of Sign13 returning one
+ *   tasks      optional checklist; the HUD shows the first one not yet ticked with Sign13.mission.task(id)
+ *   onEnter    function (S, { first }) run when the step begins on its page. Skipped when the scene calls
+ *              Sign13.boot({ manual: true }) and drives dialogue and texts itself.
+ *   done       function (S) -> true when the step is finished. Checked every frame. If absent, the step is
+ *              finished when the scene calls Sign13.goal() and every task is ticked.
+ *   hold       milliseconds the chapter card stands on black before the picture comes up (900 if absent)
+ *   nocard     function (S) -> true to leave the chapter card out
+ *   place      what PLAY.html's Continue button calls this step
+ *   off        set by RUN below: the step is left out, with no card and no mention
+ *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
+ *              With Sign13.config.skipTodo = false, todo steps that do name a scene are played anyway.
+ */
+(function (root) {
+  'use strict';
+  const D = root.Sign13Data = root.Sign13Data || {};
+  D.missions = D.missions || {};
+  D.missionMeta = D.missionMeta || {};
+
+  // WHAT IS PLAYED. The run goes from the first of these steps to the second, and ends there with missionMeta.friday.end.
+  // All of Friday: from his desk to his bed. To start at night in Room 207 instead, write from: 'room'.
+  const RUN = { from: 'classroom', to: 'bed' };
+  // From his desk to the Porsche is one walk on one page (../opening): the classroom, North Hall, Room 207 and the quad, joined at their
+  // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
+  const OPENING = '../opening/The-13th-Sign-Opening.html';
+  const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
+  const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
+  const ALTAIR = '../altair/The-13th-Sign-Altair.html';
+  // One page may play several steps that follow each other: write the same name for each. Then nothing is loaded and nothing goes black
+  // between them: the page calls Sign13.goal(), the next step begins in place, and the page hears of it through Sign13.on('step', ...).
+  // That is how two scenes are joined (room, sneak and courtyard above are).
+  const ARIES = '../routes/aries/The-13th-Sign-Aries.html';
+  const CRUISE = '../routes/altair-to-siberia/The-13th-Sign-Altair-to-Siberia.html';
+  const SIBERIA = '../siberia/The-13th-Sign-Siberia.html';
+  const GEMINI = '../routes/gemini/The-13th-Sign-Gemini.html';
+  const GOING_HOME = '../routes/going-home/The-13th-Sign-Going-Home.html';
+  // Scenes that are planned and named below, but whose built page was not on disk when this file was written
+  // go in this list. Their steps are skipped like any other todo step so the mission never opens a missing file.
+  // DELETE A NAME FROM THIS LIST AS SOON AS ITS PAGE EXISTS. Nothing else needs to change. (19 Dec 2026: all built.)
+  const NOT_BUILT_YET = [];
+
+  // The step is over when the scene has reported its exit and the extra condition holds.
+  const goalAnd = (id, test) => S => !!S.flag('goal.' + id) && test(S);
+
+  // The races keep their results in flags: race.won (Keep Up), aries.won, gemini.won, home.won, 1 or 0. Won or lost, the night goes on.
+  // His phone has been in his pocket since the stairs. What Charlie wrote at 10:54 is there, unread, when he is in the car with Aria.
+  if (root.Sign13) root.Sign13.on('step', s => {
+    const S = root.Sign13, id = 'charlie-which-one', list = D.texts && D.texts[id];
+    if (s.id !== 'aries' || !list || S.phone.delivered(id)) return;
+    for (const m of list) S.phone.receive(m.from, m.text, { silent: true, nosave: true });
+    S.flag('sms.' + id, list.length); S.save();
+  });
+
+  D.missionMeta.friday = {
+    title: 'Friday', date: 'October 13, 2006', clock: '15:15', newGame: true,
+    // The opening clip, from the game's root. PLAY.html plays it before the classroom if the file is there (see README.md).
+    clip: 'cutscenes/opening.mp4',
+    // The last beat, when Eli is in bed and the light is out: Vera's texts in the dark, the title. Nothing follows it.
+    end: {
+      mission: 'friday', texts: 'vera-home', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
+      credit: 'Head, body and hair models by Vincent Freelance (sketchfab.com/VincentFreelance), CC BY 4.0, adapted \u00b7 Skeleton and some clips by Quaternius, CC0 \u00b7 Men in traffic and crowds: Microsoft Rocketbox (\u00a9 2020 Microsoft) and VALID (\u00a9 2022 Tiffany Do), MIT, adapted'
+    }
+  };
+
+  D.missions.friday = [
+    // ------------------------------------------------------------ 3:15 PM · The New Boy
+    {
+      id: 'classroom', scene: OPENING, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
+      nocard: S => !!S.flag('clip.opening'),                  // the clip ends on that title itself
+      objective: S => S.flag('dlg.classroom') ? 'Leave the classroom' : 'English class',
+      onEnter(S) {
+        if (S.flag('dlg.classroom')) return;
+        // Miss Sinclair's notice is read first
+        S.after(3200, () => S.dialogue.play('classroom').then(() => { S.flag('contact.vera', 1); S.save(); }));
+      },
+      done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
+    },
+    {
+      id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
+      objective: 'Find your room · 207'
+    },
+    // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
+    {
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
+      objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
+      onEnter(S) {
+        if (S.phone.delivered('vera-gates')) return;
+        const texts = () => S.phone.receiveScript('vera-gates');
+        if (S.flag('dlg.dorm-friday')) texts(); else S.after(1200, () => S.dialogue.play('dorm-friday').then(texts));
+      },
+      done: goalAnd('room', S => S.phone.delivered('vera-gates'))
+    },
+    {
+      id: 'sneak', scene: OPENING, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
+      objective: 'Sneak out. Avoid faculty.'
+    },
+    {
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
+      objective: 'Reach the Porsche'
+    },
+    // ------------------------------------------------------------ 11:00 PM · Keep Up
+    {
+      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
+      objective: 'Keep up with Vera'
+    },
+    {
+      id: 'altair-street', scene: ALTAIR_STREET, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
+      objective: 'Go into Altair'
+    },
+    // ------------------------------------------------------------ 11:20 PM · Altair (no card at the door: he walks straight in)
+    {
+      id: 'altair', scene: ALTAIR, mode: 'onfoot', time: '23:24', loc: 'altair', place: 'Altair',
+      objective: 'Leave with Aria',
+      tasks: [
+        { id: 'friends', text: "Meet Vera's friends" },
+        { id: 'aria', text: 'Meet Aria' }
+      ]
+    },
+    {
+      id: 'leaving', scene: ALTAIR_STREET, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
+      objective: 'Get back in the Porsche'
+    },
+    // ------------------------------------------------------------ 12:10 AM · Aries
+    {
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
+      objective: 'Race Aria to the Long Pier'
+    },
+    {
+      id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
+      objective: 'Follow Aria'
+    },
+    // ------------------------------------------------------------ 1:00 AM · Siberia
+    {
+      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
+      objective: "Take Marcus's motorcycle",
+      tasks: [
+        { id: 'gemma', text: 'Find Gemma, by the bikes' }
+      ],
+      onEnter(S) { S.flag('contact.gemma', 1); }
+    },
+    // ------------------------------------------------------------ 2:00 AM · Gemini
+    {
+      id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
+      objective: 'Once around the docks'
+    },
+    // ------------------------------------------------------------ 3:15 AM · Going Home
+    {
+      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia, 3:15 AM',
+      objective: S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing',
+      onEnter(S) { S.phone.receiveScript('charlie-room-checks'); },
+      done: goalAnd('going-home', S => S.phone.delivered('charlie-room-checks'))
+    },
+    {
+      id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
+      objective: 'Race back to school'
+    },
+    {
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      objective: 'Cross the quad and get to Room 207'
+    },
+    {
+      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207, 3:40 AM',
+      objective: 'Get into bed'
+    }
+  ];
+
+  // Steps outside RUN are switched off.
+  const all = D.missions.friday, at = id => all.findIndex(s => s.id === id);
+  all.forEach((s, i) => { s.off = i < at(RUN.from) || i > at(RUN.to); });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* The 13th Sign · Friday dialogue and text threads (data only).
+ * Spoken lines are word for word from docs/CAMPAIGN.md section 4 and section 9.
+ *
+ * Line format (see README.md):
+ *   { who, text, pause, auto }   a spoken line; `pause` = ms of silence before it
+ *   { cue, note, pause }         a beat with nothing on screen: the scene's onLine(who, line) callback gets
+ *                                `line.cue` and has `pause` ms to play it (walk away, lean over, hand over a phone)
+ */
+(function (root) {
+  'use strict';
+  const D = root.Sign13Data = root.Sign13Data || {};
+  D.dialogue = D.dialogue || {};
+  D.texts = D.texts || {};
+
+  // 3:15 PM, English classroom. CAMPAIGN.md "Revised opening dialogue".
+  D.dialogue['classroom'] = [
+    { cue: 'vera-approaches', note: 'Vera approaches Eli after English class.', pause: 1400 },
+    { who: 'VERA', text: "Hey. You're Eli, right?" },
+    { who: 'ELI', text: 'Yeah.' },
+    { who: 'VERA', text: 'Is that your Porsche outside?' },
+    { who: 'ELI', text: 'The red one?' },
+    { who: 'VERA', text: 'Yeah.' },
+    { who: 'ELI', text: 'Yeah, just got it.' },
+    { who: 'VERA', text: "It's really nice." },
+    { who: 'ELI', text: 'Thanks.' },
+    { who: 'VERA', text: 'Can I get your number?' },
+    { cue: 'eli-gives-number', note: 'Eli gives her his number.', pause: 2200 },
+    { who: 'VERA', text: "Okay. I'll text you later." },
+    { cue: 'vera-leaves', note: 'She leaves.', pause: 2000 },
+    { cue: 'charlie-leans', note: 'Charlie immediately leans across his desk.', pause: 600 },
+    { who: 'CHARLIE', text: 'Bro.' },
+    { who: 'ELI', text: 'What?' },
+    { who: 'CHARLIE', text: "She's so fucking hot." },
+    { who: 'JULIAN', text: 'Did she just ask you for your number?' },
+    { who: 'ELI', text: 'Yeah.' },
+    { who: 'CHARLIE', text: "You've been here for like four fucking days." },
+    { who: 'JULIAN', text: "I've been sitting next to her for two years." },
+    { who: 'ELI', text: 'Have you ever spoken to her?' },
+    { who: 'JULIAN', text: "That's not the point." }
+  ];
+
+  // Friday night in the dorm. CAMPAIGN.md "Ambient dormitory dialogue".
+  D.dialogue['dorm-friday'] = [
+    { who: 'CHARLIE', text: 'Did she text you yet?' },
+    { who: 'ELI', text: 'No.' },
+    { who: 'CHARLIE', text: 'Check.' },
+    { who: 'ELI', text: 'I just checked.' },
+    { who: 'CHARLIE', text: 'Well, fucking check again.' }
+  ];
+
+  // Saturday morning in the dorm (same section; kept here so it is not lost. Not used by the Friday mission).
+  D.dialogue['dorm-saturday'] = [
+    { who: 'JULIAN', text: 'Where the fuck were you last night?' },
+    { who: 'ELI', text: 'In the city.' },
+    { who: 'JULIAN', text: 'With who?' },
+    { who: 'ELI', text: 'Vera.' },
+    { who: 'CHARLIE', text: 'I fucking knew it.' },
+    { who: 'SEBASTIAN', text: 'Was her friend there?' },
+    { who: 'ELI', text: 'Which one?' },
+    { who: 'SEBASTIAN', text: 'The really hot one.' },
+    { who: 'ELI', text: "That doesn't narrow it down." }
+  ];
+
+  // 3:15 AM, Going Home. CAMPAIGN.md section 9. `delay` = ms before that text arrives.
+  D.texts['charlie-room-checks'] = [
+    { from: 'charlie', text: 'BRIGGS IS DOING ROOM CHECKS', delay: 600 },
+    { from: 'charlie', text: 'bro', delay: 2600 },
+    { from: 'charlie', text: 'BRO', delay: 1500 }
+  ];
+
+  // 11:20 PM, outside Altair. The two sentences Altair's own notice used to carry ("Go in." "My friends are at the bar."), typed the way Vera types.
+  D.texts['vera-altair'] = [
+    { from: 'vera', text: 'go in', delay: 900 },
+    { from: 'vera', text: 'my friends are at the bar', delay: 2200 }
+  ];
+
+  // The end of the run, after Eli has left with Aria. Word for word from writing/texts-friday-night.json, where it was meant for the courtyard.
+  D.texts['charlie-friend'] = [
+    { from: 'charlie', text: 'ASK IF SHE HAS A FRIEND', delay: 500 },
+    { from: 'charlie', text: 'NOT IN A WEIRD WAY', delay: 2600 },
+    { from: 'charlie', text: 'SEB IS ASLEEP', delay: 5000 }
+  ];
+
+  // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.
+  D.texts['vera-gates'] = [
+    { from: 'vera', text: 'hey', delay: 1200 },
+    { from: 'vera', text: 'its vera', delay: 2600 },
+    { from: 'vera', text: 'front gates', delay: 5200 },
+    { from: 'vera', text: '11', delay: 1500 },
+    { from: 'vera', text: 'bring the porsche', delay: 3200 }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* The 13th Sign · Friday night, part two: dialogue, texts and what is said on the road (data only).
+ * Written by writing/friday-part-two/make.py from the .json files there. Change those, not this. Drafts until the author has read them. */
+(function (root) {
+  'use strict';
+  const D = root.Sign13Data = root.Sign13Data || {};
+  D.dialogue = D.dialogue || {}; D.texts = D.texts || {}; D.road = D.road || {}; D.speakers = D.speakers || {};
+
+  D.dialogue["altair-vera-lost"] = [
+    {"who": "ELI", "text": "Hey."},
+    {"who": "VERA", "text": "You found parking."},
+    {"who": "ELI", "text": "Eventually."},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"who": "VERA", "text": "Are you just going to stand here?"}
+  ];
+  D.dialogue["altair-vera-lost.repeat"] = [
+    {"who": "VERA", "text": "You're still here."}
+  ];
+  D.dialogue["altair-vera-won"] = [
+    {"who": "ELI", "text": "Hey."},
+    {"who": "VERA", "text": "I stopped for gas."},
+    {"who": "ELI", "text": "I didn't say anything."},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"who": "VERA", "text": "Are you just going to stand here?"}
+  ];
+  D.dialogue["altair-vera-won.repeat"] = [
+    {"who": "VERA", "text": "You're still here."}
+  ];
+  D.dialogue["altair-vera-watches"] = [
+    {"cue": "vera-watches", "note": "After \"Ask her.\": Vera, over Aria's shoulder. She is looking at them. She looks at her drink. She is looking at them again.", "pause": 1900},
+    {"cue": "vera-puts-glass-down", "note": "Unseen, while Aria asks about the color: she puts the glass down, takes the helmet and walks out along the far wall.", "pause": 0},
+    {"cue": "vera-gone", "note": "After \"“Nice.”\": the same place from the same side. A glass, half full. Nobody. Eli has his back to it.", "pause": 1500}
+  ];
+  D.dialogue["altair-out"] = [
+    {"who": "ELI", "text": "Is Vera still in there?"},
+    {"who": "ARIA", "text": "You were there."},
+    {"who": "ELI", "text": "I was talking to you."},
+    {"who": "ARIA", "text": "You were."},
+    {"cue": "door-opens", "note": "The man on the door opens it. Cold air, a wet street.", "pause": 1200}
+  ];
+  D.dialogue["leaving"] = [
+    {"cue": "the-dry-patch", "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.", "pause": 2200},
+    {"who": "ELI", "text": "Her bike's gone."},
+    {"who": "ARIA", "text": "Yeah."},
+    {"who": "ELI", "text": "She was just in there."},
+    {"who": "ARIA", "text": "She does that."},
+    {"cue": "aria-looks-in", "note": "Aria bends down and looks into the Porsche.", "pause": 1400},
+    {"who": "ARIA", "text": "Is that a tape deck?"},
+    {"who": "ELI", "text": "Yeah."},
+    {"who": "ARIA", "text": "Huh."},
+    {"cue": "aria-at-her-car", "note": "She walks to her own car and opens the door.", "pause": 1600},
+    {"who": "ARIA", "text": "You want to know where she went?"},
+    {"who": "ELI", "text": "Where?"},
+    {"who": "ARIA", "text": "Long Pier. Other end of the waterfront."},
+    {"who": "ELI", "text": "She's on a pier?"},
+    {"who": "ARIA", "text": "No. That's where I'll tell you."}
+  ];
+  D.dialogue["siberia-door"] = [
+    {"who": "DOORMAN", "text": "Full."},
+    {"who": "ELI", "text": "I'm with Aria."},
+    {"who": "DOORMAN", "text": "Everybody's with Aria."},
+    {"cue": "doorman-looks-at-car", "note": "He looks past Eli, at the Porsche parked next to her car.", "pause": 1300},
+    {"who": "DOORMAN", "text": "Go on."}
+  ];
+  D.dialogue["siberia-theo"] = [
+    {"who": "ELI", "text": "Theo?"},
+    {"who": "THEO", "text": "Oh, hey."},
+    {"who": "ELI", "text": "What are you doing here?"},
+    {"who": "THEO", "text": "I found the key."},
+    {"who": "ELI", "text": "How'd you get out?"},
+    {"who": "THEO", "text": "Drainpipe."},
+    {"who": "ELI", "text": "How was it?"},
+    {"who": "THEO", "text": "Fast."}
+  ];
+  D.dialogue["siberia-theo.repeat"] = [
+    {"who": "THEO", "text": "That one runs the lights. Don't touch it."},
+    {"who": "THEO", "text": "I touched it."}
+  ];
+  D.dialogue["siberia-barman"] = [
+    {"who": "BARMAN", "text": "What are you having?"},
+    {"who": "ELI", "text": "Water."},
+    {"who": "BARMAN", "text": "Nine dollars."},
+    {"who": "ELI", "text": "For water?"},
+    {"who": "BARMAN", "text": "It's imported."},
+    {"cue": "barman-tap", "note": "He turns on the tap.", "pause": 1600}
+  ];
+  D.dialogue["siberia-barman.repeat"] = [
+    {"who": "BARMAN", "text": "Another?"}
+  ];
+  D.dialogue["siberia-line"] = [
+    {"who": "GIRL IN LINE", "text": "Are you in the line?"},
+    {"who": "ELI", "text": "What's it for?"},
+    {"who": "GIRL IN LINE", "text": "I don't know. I've been in it since eleven."},
+    {"who": "ELI", "text": "There's nobody in front of you."},
+    {"who": "GIRL IN LINE", "text": "I know. I'm next."}
+  ];
+  D.dialogue["siberia-line.repeat"] = [
+    {"who": "GIRL IN LINE", "text": "There's a line."}
+  ];
+  D.dialogue["siberia-gemma"] = [
+    {"who": "ARIA", "text": "This is him."},
+    {"who": "GEMMA", "text": "Vera said you were taller."},
+    {"who": "ELI", "text": "Is she here?"},
+    {"who": "GEMMA", "text": "You just missed her."},
+    {"who": "ELI", "text": "Where'd she go?"},
+    {"who": "GEMMA", "text": "Home. It's one in the morning."},
+    {"who": "ELI", "text": "Right."},
+    {"who": "GEMMA", "text": "Do you ride?"},
+    {"who": "ELI", "text": "A dirt bike."},
+    {"who": "GEMMA", "text": "How many wheels?"},
+    {"who": "ELI", "text": "Two."},
+    {"who": "GEMMA", "text": "Great. Take Marcus's."},
+    {"who": "MARCUS", "text": "Take whose?"},
+    {"who": "GEMMA", "text": "You've had four beers."},
+    {"who": "MARCUS", "text": "Three."},
+    {"who": "GEMMA", "text": "Take Marcus's."},
+    {"cue": "theo-walks-up", "note": "Theo is standing there. Nobody saw him come over.", "pause": 1200},
+    {"who": "THEO", "text": "Is this a race?"},
+    {"who": "GEMMA", "text": "Who's that?"},
+    {"who": "ELI", "text": "Theo."},
+    {"who": "GEMMA", "text": "Can he ride?"},
+    {"who": "THEO", "text": "I got here."},
+    {"who": "GEMMA", "text": "Okay. Once around the docks, back to this door."},
+    {"who": "ARIA", "text": "I'm bringing the car."},
+    {"who": "GEMMA", "text": "She always brings the car."},
+    {"cue": "marcus-gives-key", "note": "Marcus holds out a key and does not quite let go of it.", "pause": 1400},
+    {"who": "MARCUS", "text": "Don't drop it."},
+    {"who": "ELI", "text": "Does it drop?"},
+    {"who": "MARCUS", "text": "It has."}
+  ];
+  D.dialogue["siberia-after"] = [
+    {"cue": "marcus-finds-something", "note": "Marcus is crouched by his motorcycle with a flashlight.", "pause": 1200},
+    {"who": "MARCUS", "text": "What's that?"},
+    {"who": "ELI", "text": "What?"},
+    {"who": "MARCUS", "text": "That."},
+    {"who": "ELI", "text": "That was there."},
+    {"who": "MARCUS", "text": "That wasn't there."},
+    {"who": "GEMMA", "text": "Did you ask him?"},
+    {"who": "ARIA", "text": "December."},
+    {"who": "GEMMA", "text": "December what?"},
+    {"who": "ELI", "text": "The second."},
+    {"cue": "gemma-looks-at-aria", "note": "Gemma looks at Aria. Aria drinks her drink.", "pause": 1600},
+    {"who": "GEMMA", "text": "Huh."},
+    {"who": "ELI", "text": "What?"},
+    {"who": "GEMMA", "text": "Nothing."}
+  ];
+  D.dialogue["siberia-briggs"] = [
+    {"who": "GEMMA", "text": "What's a Briggs?"},
+    {"who": "ELI", "text": "The groundskeeper."},
+    {"who": "ARIA", "text": "You have room checks."},
+    {"who": "ELI", "text": "Yeah."},
+    {"who": "ARIA", "text": "\"Yeah.\""},
+    {"who": "THEO", "text": "Did he find a drainpipe?"},
+    {"who": "ELI", "text": "Why would he find a drainpipe?"},
+    {"who": "THEO", "text": "It's on the lawn."},
+    {"cue": "everyone-looks-at-theo", "note": "Everyone looks at Theo.", "pause": 1300},
+    {"who": "THEO", "text": "Service door. I wedged it open."},
+    {"who": "ELI", "text": "Why didn't you go out that way?"},
+    {"who": "THEO", "text": "That's for coming back."},
+    {"who": "GEMMA", "text": "Go. Go to bed."}
+  ];
+  D.dialogue["yard"] = [
+    {"who": "ELI", "text": "You're wet."},
+    {"who": "THEO", "text": "Yeah."},
+    {"who": "THEO", "text": "You go first. I squeak."}
+  ];
+  D.dialogue["bed-made"] = [
+    {"cue": "light-under-door", "note": "He is under the duvet in his clothes. Charlie has already put a pair of loafers at the foot of the bed, sticking out. The door opens. A flashlight.", "pause": 1700},
+    {"who": "MRS. CALDWELL", "text": "Mr. Whitmore."},
+    {"who": "CHARLIE", "text": "We're asleep."},
+    {"who": "MRS. CALDWELL", "text": "I have six feet."},
+    {"who": "CHARLIE", "text": "What?"},
+    {"who": "MRS. CALDWELL", "text": "In two beds."},
+    {"cue": "feet-go-in", "note": "Two of the feet go back under the duvet.", "pause": 1300},
+    {"who": "MRS. CALDWELL", "text": "Four. Thank you."},
+    {"who": "MRS. CALDWELL", "text": "Does either of you know anything about a drainpipe?"},
+    {"who": "CHARLIE", "text": "No."},
+    {"who": "ELI", "text": "No."},
+    {"who": "MRS. CALDWELL", "text": "Goodnight, gentlemen."},
+    {"who": "MRS. CALDWELL", "text": "Shoes, Mr. Ophiuchus."},
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+  ];
+  D.dialogue["bed-late"] = [
+    {"cue": "caldwell-at-the-bed", "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.", "pause": 1700},
+    {"who": "MRS. CALDWELL", "text": "And this is Mr. Ophiuchus."},
+    {"who": "CHARLIE", "text": "Yeah."},
+    {"who": "MRS. CALDWELL", "text": "He's very flat."},
+    {"who": "CHARLIE", "text": "He's tired."},
+    {"cue": "caldwell-turns", "note": "The flashlight comes round to the door.", "pause": 1200},
+    {"who": "MRS. CALDWELL", "text": "Where were you?"},
+    {"who": "ELI", "text": "Bathroom."},
+    {"who": "MRS. CALDWELL", "text": "Which one?"},
+    {"who": "ELI", "text": "The good one."},
+    {"who": "MRS. CALDWELL", "text": "With your car keys."},
+    {"who": "ELI", "text": "It's a long way."},
+    {"who": "MRS. CALDWELL", "text": "That's a demerit. Bed."},
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+  ];
+  D.dialogue["bed-dark"] = [
+    {"who": "CHARLIE", "text": "So what'd she say?"},
+    {"who": "ELI", "text": "Who?"},
+    {"who": "CHARLIE", "text": "Vera!"},
+    {"who": "ELI", "text": "Nothing."},
+    {"who": "CHARLIE", "text": "All night?"},
+    {"who": "ELI", "text": "Go to sleep."},
+    {"who": "CHARLIE", "text": "Did you ask about the friend?"},
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+  ];
+  D.dialogue["bed-stand"] = [
+    {"who": "CHARLIE", "text": "So what'd she say?"},
+    {"who": "ELI", "text": "Who?"},
+    {"who": "CHARLIE", "text": "Vera!"},
+    {"who": "ELI", "text": "She asked if I was just gonna stand there."},
+    {"who": "CHARLIE", "text": "And?"},
+    {"who": "ELI", "text": "I moved."},
+    {"who": "CHARLIE", "text": "Where?"},
+    {"who": "ELI", "text": "Over by Aria."},
+    {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 1150},
+    {"who": "CHARLIE", "text": "Go back."},
+    {"who": "ELI", "text": "Now?"},
+    {"who": "CHARLIE", "text": "In the story."},
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+  ];
+
+  D.texts["charlie-which-one"] = [
+    {"from": "charlie", "text": "DUDE", "delay": 600},
+    {"from": "charlie", "text": "CALDWELL JUST CAME IN", "delay": 1800},
+    {"from": "charlie", "text": "SHE ASKED WHERE YOU ARE", "delay": 2200},
+    {"from": "charlie", "text": "I SAID BATHROOM", "delay": 2000},
+    {"from": "charlie", "text": "SHE SAID WHICH ONE", "delay": 2800},
+    {"from": "charlie", "text": "WHY WOULD SHE ASK WHICH ONE", "delay": 1800},
+    {"from": "charlie", "text": "bro", "delay": 3600},
+    {"from": "charlie", "text": "I SAID THE GOOD ONE", "delay": 1600}
+  ];
+  D.texts["charlie-seb"] = [
+    {"from": "charlie", "text": "SEB WOKE UP", "delay": 0},
+    {"from": "charlie", "text": "HE WENT BACK", "delay": 2200}
+  ];
+  D.texts["julian-in-the-city"] = [
+    {"from": "julian", "text": "im in the city too", "delay": 0},
+    {"from": "julian", "text": "cant say where", "delay": 2000},
+    {"from": "charlie", "text": "HE IS IN THE SHOWER", "delay": 2400}
+  ];
+  D.texts["aria-siberia"] = [
+    {"from": "aria", "text": "Come down. We're at the back, by the bikes.", "delay": 0}
+  ];
+  D.texts["charlie-did-you-ask"] = [
+    {"from": "charlie", "text": "DID YOU ASK", "delay": 0},
+    {"from": "charlie", "text": "ABOUT THE FRIEND", "delay": 2600}
+  ];
+  D.texts["charlie-pipe"] = [
+    {"from": "charlie", "text": "HE HAS A DRAINPIPE", "delay": 0},
+    {"from": "charlie", "text": "WHY DOES HE HAVE A DRAINPIPE", "delay": 1600}
+  ];
+  D.texts["charlie-feet"] = [
+    {"from": "charlie", "text": "HES COUNTING FEET", "delay": 0},
+    {"from": "charlie", "text": "WE NEED 4", "delay": 1600}
+  ];
+  D.texts["theo-pond"] = [
+    {"from": "theo", "text": "found the pond", "delay": 0}
+  ];
+  D.texts["charlie-your-feet"] = [
+    {"from": "charlie", "text": "IM DOING YOUR FEET", "delay": 0}
+  ];
+  D.texts["charlie-shoe"] = [
+    {"from": "charlie", "text": "DARIUS CANT FIND HIS SHOE", "delay": 0}
+  ];
+  D.texts["charlie-not-briggs"] = [
+    {"from": "charlie", "text": "NOT BRIGGS", "delay": 900},
+    {"from": "charlie", "text": "CALDWELL", "delay": 1400},
+    {"from": "charlie", "text": "BRIGGS IS OUTSIDE", "delay": 1900},
+    {"from": "charlie", "text": "SHE CAN HEAR RUNNING", "delay": 2600}
+  ];
+  D.texts["vera-home"] = [
+    {"from": "vera", "text": "you home", "delay": 1800},
+    {"from": "eli", "text": "yeah", "delay": 2600, "to": "vera"},
+    {"from": "vera", "text": "good", "delay": 2200},
+    {"from": "vera", "text": "december", "delay": 6500}
+  ];
+
+  D.road["aries"] = {"title": "ARIES, 12:10 AM", "flag": "aries.won", "grid": [{"who": "ARIA", "text": "Stay off the streetcar tracks."}, {"who": "ELI", "text": "Why?"}, {"who": "ARIA", "text": "They're slippery."}, {"who": "ARIA", "text": "That's me being nice."}], "grid_cold": [{"who": "ELI", "text": "Do you know where Vera went?"}, {"who": "ARIA", "text": "I'll tell you on the pier."}, {"who": "ELI", "text": "What pier?"}, {"who": "ARIA", "text": "The one at the end."}], "at": [{"s": 700, "texts": "charlie-friend"}, {"s": 2450, "texts": "charlie-seb"}], "won": [{"who": "ARIA", "text": "Siberia."}, {"who": "ELI", "text": "What?"}, {"who": "ARIA", "text": "Where she went."}, {"who": "ELI", "text": "What's Siberia?"}, {"who": "ARIA", "text": "A basement."}], "lost": [{"who": "ARIA", "text": "You lifted."}, {"who": "ELI", "text": "There was a car."}, {"who": "ARIA", "text": "Yeah. I went around it."}, {"who": "ELI", "text": "So you're not telling me."}, {"who": "ARIA", "text": "She's at Siberia. I'm going anyway."}], "after": [{"who": "ARIA", "text": "When's your birthday?"}, {"who": "ELI", "text": "December. Why?"}, {"who": "ARIA", "text": "No reason."}, {"who": "ARIA", "text": "Follow me. And answer your phone."}]};
+  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "You gave it to Vera."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "You'll like her."}, {"who": "ARIA", "text": "Don't lend her anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that?"}, {"who": "ELI", "text": "See what?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
+  D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Again."}, {"who": "ELI", "text": "Now?"}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
+  D.road["home"] = {"title": "GOING HOME, 3:15 AM", "flag": "home.won", "grid": [{"who": "THEO", "text": "I know a shortcut."}, {"who": "ELI", "text": "Is it a road?"}, {"who": "THEO", "text": "Part of it."}], "at": [{"s": 1180, "texts": "charlie-pipe"}, {"s": 2900, "texts": "charlie-feet"}, {"s": 3650, "texts": "theo-pond"}, {"s": 4250, "texts": "charlie-your-feet"}, {"s": 5200, "texts": "charlie-shoe"}], "won": [], "lost": []};
+
+  D.barks = Object.assign(D.barks || {}, {"caldwell_room_checks": [{"who": "MRS. CALDWELL", "text": "Mr. Hathaway. In your own room. Well done.", "room": 201}, {"who": "MRS. CALDWELL", "text": "Feet, please.", "room": 202}, {"who": "MRS. CALDWELL", "text": "Go back to sleep, Mr. Amory.", "room": 203}, {"who": "MRS. CALDWELL", "text": "Put the notebook down, Mr. Vance.", "room": 204}, {"who": "MRS. CALDWELL", "text": "That's a broom, Mr. Thorne.", "room": 205}, {"who": "MRS. CALDWELL", "text": "One, two, three. Try again.", "room": 206}], "briggs_outside": [{"who": "MR. BRIGGS", "text": "That was a good drainpipe."}, {"who": "MR. BRIGGS", "text": "Who goes down a drainpipe."}, {"who": "MR. BRIGGS", "text": "Thirty years, that was up."}]});
+  for (const [who, color] of [['DOORMAN', '#8b97a8'], ['MARCUS', '#b5524a'], ['BARMAN', '#9aa7b5'], ['GIRL IN LINE', '#b9b4d0']]) D.speakers[who] = D.speakers[who] || { color };
+})(typeof window !== 'undefined' ? window : globalThis);
 
 // ARIES scenery. Part 1 paints two sheets on canvases: signs (neon, boards, shop fronts, clock) and facades (a stack of wall styles).
 // Part 2, scenery(K), places the waterfront district by district. Every name and number on a sign is invented.
@@ -604,7 +2488,7 @@ function scenery(K){
  }
  function twin(s,x,h=8.2){ // seawall: slim double-arm lamps, cool white
   post(at(s,x,.1),at(s,x,h),.10,steel,6,.06);for(const d of [-1,1]){post(at(s,x,h-.3),at(s,x+d*1.7,h+.2),.035,steel,4);em(at(s+.16,x+d*1.2-.35,h+.12),at(s+.16,x+d*1.2+.5,h+.2),at(s-.16,x+d*1.2+.5,h+.2),at(s-.16,x+d*1.2-.35,h+.12),[2.2,2.4,2.6])}
-  light(at(s,x,h+.1),mul(COOL,1.8),11,{size:2.3,hc:[.62,.76,.92]})
+  light(at(s,x,h+.1),mul(COOL,2.5),13,{size:2.3,hc:[.62,.76,.92]})
  }
  function palm(s,x,h=8.5,lit=true){
   const b=at(s,x,.14),lean=[(rnd()-.5)*.5,(rnd()-.5)*.5,0],top=add(b,[lean[0],lean[1],h]),ph=rnd()*TAU;
@@ -703,7 +2587,7 @@ function scenery(K){
   let s=s0;const X=typeof x==='function'?x:()=>x;
   while(s<s1){
    setS(s);const k=pick(kinds),w=(o.w||[14,30]).reduce((a,b)=>a+(b-a)*rnd()),dep=(o.d||[16,26]).reduce((a,b)=>a+(b-a)*rnd()),fl=round((o.f||[3,7]).reduce((a,b)=>a+(b-a)*rnd()*rnd())),L=frame(s+w/2,X(s+w/2),e);
-   if(plot(L,-w/2,w/2,0,dep,abs(X(s+w/2))-1.6)){const H=bldg(L,-w/2,w/2,dep,fl,k,o);if(o.on)o.on(L,w,H,s+w/2);s+=w+(rnd()<(o.gap||0)?3+rnd()*5:.4)}else s+=3
+   if(plot(L,-w/2,w/2,0,dep,abs(X(s+w/2))-1.6)){const H=bldg(L,-w/2,w/2,dep,fl,k,o);if(o.on)o.on(L,w,H,s+w/2);for(const d of [-1,1]){light(L(d*(w/2+1.7),4.5,3.6),mul(SOD,1.1),6.5,{size:0});light(L(d*(w/2+2.2),8,8.5),mul(WARM,.7),7,{size:0})}s+=w+(rnd()<(o.gap||0)?3+rnd()*5:.4)}else s+=3
   }}
  // ---------- 1. outside Altair ----------
  function downtown(){
@@ -826,13 +2710,14 @@ function scenery(K){
   post(L(0,0,H+4.5),L(0,0,H+12),.07,[.6,.6,.58],5,.03);
   for(const a of [-3.4,3.4]){post(L(a,-.5,H+3.2),L(a*.9,-2,H+3.7),.035,iron,4);post(L(a*.9,-2,H+3.75),L(a*.9,-2,H+3.5),.1,iron,7,.3);light(L(a*.75,-2.1,H+3.0),mul(WARM,1.0),4.2,{size:1.1,hc:[.75,.5,.25]})}
   for(const a of [-7.1,7.1]){post(L(a,-.45,5),L(a,-1,5.1),.04,iron,4);post(L(a,-1,4.5),L(a,-1,5),.16,mul(lampc,1.8),7,.22,7,true);post(L(a,-1,5),L(a,-1,5.25),.25,iron,7,.05);light(L(a,-1.2,4.7),mul(lampc,1.1),6.4,{size:1.8,hc:mul(lampc,.62)})}
-  for(const a of [-13.4,13.4])light(L(a,-1.4,.4),mul(WARM,.75),5.5,{size:0});
+  for(const a of [-13.4,13.4])light(L(a,-1.4,.4),mul(WARM,.95),6.5,{size:0});
+  for(const a of [-11.4,11.4])light(L(a,-3.2,7.2),mul(WARM,.55),7,{size:0});
   // the shed: corrugated walls, long clerestory, piles and fender timbers
   const len=o.len||118,sh=8.6,z0=SEA-.5;
   for(let v=1.2;v<len;v+=14){const b=min(len,v+14);for(const e of [-1,1]){const a=e*(w-1.2),A=L(a,e<0?b:v,sh),B=L(a,e<0?v:b,sh),C=L(a,e<0?v:b,0),D=L(a,e<0?b:v,0),u0=n*40+round(v/5);qs(A,B,C,D,mul(c,.85),F(7),[u0,n*20+2,u0+3,n*20],2,2);q(L(e*(w-1.2),v,sh),L(e*(w-1.2),b,sh),L(e*4,b,sh+2.1),L(e*4,v,sh+2.1),[.16,.17,.18],21,[0,0,10,1],unit([0,0,1]));q(L(e*4,v,sh+3.6),L(e*4,b,sh+3.6),L(e*4,b,sh+2.1),L(e*4,v,sh+2.1),mul(c,.7),F(7),[u0+9,1,u0+12,.2]);
     q(L(a,e<0?b:v,0),L(a,e<0?v:b,0),L(a,e<0?v:b,-.8),L(a,e<0?b:v,-.8),wood,19,[0,0,3,1]);
     for(let i=0;i<3;i++){const y=v+i*4.7;post(L(a,y,z0),L(a,y,-.5),.22,wood,6,.22,16)}
-    if(e*1&&round(v/14)%2===0){light(L(e*(w-.2),v+4,4.6),mul(SOD,.75),5.5,{size:1.4,hc:[.7,.38,.14]});post(L(e*(w-1.2),v+4,5),L(e*(w-.3),v+4,4.8),.05,iron,4)}}
+    if(v<75||round(v/14)%2===0){light(L(e*(w-.2),v+4,4.6),mul(SOD,v<75?1.15:.75),v<75?7:5.5,{size:1.4,hc:[.7,.38,.14]});post(L(e*(w-1.2),v+4,5),L(e*(w-.3),v+4,4.8),.05,iron,4)}}
    q(L(-4.4,v,sh+3.6),L(0,v,sh+4.7),L(0,b,sh+4.7),L(-4.4,b,sh+3.6),[.16,.17,.18],21,[0,0,4,1]);q(L(0,v,sh+4.7),L(4.4,v,sh+3.6),L(4.4,b,sh+3.6),L(0,b,sh+4.7),[.16,.17,.18],21,[0,0,4,1])}
   q(L(w-1.2,len,sh),L(-w+1.2,len,sh),L(-w+1.2,len,-.8),L(w-1.2,len,-.8),mul(c,.7),F(10),[0,2,5,0]);light(L(0,len+.5,sh),RED,3,{size:1.8,hc:[.9,.08,.04]});
  }
@@ -979,7 +2864,11 @@ function scenery(K){
  function market(){
   const x=12.1;
   const sg=[['dory',5.6,2.3,[1.1,.25,.35]],['fish',5.6,2.4,[.5,.9,1]],['crab',4.8,2.7,[1.2,.45,.15]],['nettuno',7.4,1.6,[.2,1.1,.75]],['anchor',4.4,3.2,[.4,.6,1.2]],['gull',3.4,3.4,[1.1,.8,.3]],['open',3.6,1.6,[.6,.4,.9]],['crab',4.8,2.7,[1.2,.45,.15]]];
-  let n=0;const deco=(M,w,H)=>{const [k,ww,hh,c]=sg[n++%sg.length],z=min(H-.2,7.6);box(M,-ww/2-.2,ww/2+.2,-.5,-.25,z-.2,z+hh+.2,[.05,.05,.06]);lsign(M,0,-.52,z,ww,hh,k,1.5);light(M(0,-2.2,z+hh/2),mul(c,1.1),7.5,{size:4,hc:mul(c,.13)});
+  // the first house on either side, and the one beyond the harbour gap, shows its end wall to whoever drives in: a painted mural on the left, neon on the right
+  const met={};const gate=(M,w,H)=>{if(M.e>0&&M.s>3168&&M.s<3192&&!met.gap){met.gap=1;const f=(v,z)=>M(w/2+.1,v,z),z=min(3.2,H-5.2);q(f(1.3,z+4.7),f(11.2,z+4.7),f(11.2,z+.2),f(1.3,z+.2),[1.2,1.2,1.2],6,SG.bill1);for(const v of [3,6.2,9.4]){post(f(v,z+5.3),M(w/2+.95,v,z+5.5),.03,iron,4);light(M(w/2+1.3,v,z+5.1),mul(WARM,1),4.4,{size:.8,hc:[.6,.42,.2]})}}if(met[M.e])return;met[M.e]=1;const z=min(2.4,H-5);
+   if(M.e<0){const f=(v,z)=>M(-w/2-.07,v,z);q(f(12.6,z+4.4),f(1.2,z+4.4),f(1.2,z+.3),f(12.6,z+.3),[1.25,1.25,1.25],6,SG.mural);for(const v of [3,7,11]){post(f(v,z+5.1),M(-w/2-.9,v,z+5.3),.03,iron,4);light(M(-w/2-1.3,v,z+4.9),mul(WARM,.95),4.4,{size:.8,hc:[.6,.42,.2]})}}
+   else{const f=(v,z)=>M(w/2+.1,v,z);em(f(1.4,z+4.6),f(6.8,z+4.6),f(6.8,z+1.6),f(1.4,z+1.6),[1.35,1.35,1.35],9,SG.crab);em(f(7.6,z+4.3),f(12.8,z+4.3),f(12.8,z+2.1),f(7.6,z+2.1),[1.35,1.35,1.35],9,SG.fish);light(M(w/2+2,4,z+3),[1.2,.5,.2],6,{size:3,hc:[.12,.05,.02]});light(M(w/2+2,10,z+3),[.4,.9,1.1],6,{size:3,hc:[.04,.09,.1]})}};
+  let n=0;const deco=(M,w,H)=>{gate(M,w,H);const [k,ww,hh,c]=sg[n++%sg.length],z=min(H-.2,7.6);box(M,-ww/2-.2,ww/2+.2,-.5,-.25,z-.2,z+hh+.2,[.05,.05,.06]);lsign(M,0,-.52,z,ww,hh,k,1.5);light(M(0,-2.2,z+hh/2),mul(c,1.1),7.5,{size:4,hc:mul(c,.13)});
    const b=[['cocktail',1.3,3.7,[1,.35,1]],['gull',2.2,2.2,[1.1,.8,.3]],['open',2.3,1.05,[.6,.4,.9]],['anchor',2.5,1.8,[.4,.6,1.2]]][n%4];blade(M,-w*.36,5.4,b[1],b[2],b[0],b[3],1.5);
    for(const a of [-w*.3,w*.3]){post(M(a,0,4.6),M(a,-.8,4.75),.03,iron,4);post(M(a,-.8,4.75),M(a,-.8,4.5),.08,iron,6,.24);light(M(a,-1,4.35),mul(WARM,.8),4.6,{size:.9,hc:[.6,.42,.2]})}};
   const o={f:[1,3],w:[13,20],d:[14,18],shops:['seafood','bar','market2','chowder','chandler','diner','market2','bar','chowder','seafood','chandler'],on:deco};
@@ -1121,13 +3010,22 @@ function scenery(K){
 // ARIES: the waterfront race. Friday night after rain, from the kerb outside Altair along the bay to the end of the Long Pier.
 // world.js holds the road line, the materials (one shader), baked lamp light, the mirror pass that puts the city in the wet road,
 // and drawing. landmarks.js paints the sign and facade sheets and places everything beside the road.
+// Aria reads the player: up to `free` metres she keeps to these gaps (metres ahead, minus is behind), so the lead changes hands three or four times.
+// From there she drives her own race: `pace` is a share of a clean line, `mercy` and `chase` how far she follows a slower or a faster player.
+const DUEL={free:2950,pace:1.06,mercy:.80,chase:.4,script:[[0,6],[250,18],[480,21],[720,9],[900,-3],[1250,-6],[1450,-3],[1700,10],[2050,15],[2250,7],[2450,-3],[2750,-5],[2960,3],[4000,3]]};
+// One-way boulevard: everybody on it drives with you. Slow cars keep to the two outer lanes; two are met in a middle lane on open straights.
 const ROUTE={id:'aries',title:'ARIES',place:'The Embarcadero, Port Aurelia',when:'S A T U R D A Y    12:10  AM',region:'PORT AURELIA    /    OCTOBER 2006',
  dest:'The Long Pier',length:4000,mode:'race',sky:'night',half:5.95,startX:2.1,fog:210,sight:60,
- opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:1.07,lane:-.6,amp:1.15,grid:[5.5,-1.9]}],
- parked:{kinds:['saloon','offroad','taxi']},people:true,
+ opponents:[{name:'Aria',kind:'car',mesh:'aria',lane:-.6,amp:1.1,grid:[5.5,-1.9],duel:DUEL}],
+ traffic:{density:.75,lanes:[[-5.25,1],[5.25,1]],speed:[17,24],from:420,to:3250,kinds:['saloon','offroad','saloon'],meet:[[1080,-1.75,1],[2560,1.75,1]]},
+ parked:{kinds:['saloon','offroad','taxi']},people:true,air:s=>[560,.050,.046,.074],
+ // on the way to another scene both cars roll on to the pier end and stop there; on its own the race ends on its result card with the retry
+ stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4140:0,
  sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Ascension Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
  checkpoints:[660,1640,2640,3330],tunnels:[[300,700]]
 };
+// Aria's car keeps its own red. So that a red car ahead is always hers, the kit's burgundy traffic is slate blue on this road.
+function setupRoute(){PAINTS.burgundy=[.09,.14,.20]}
 const finish=ROUTE.length,track=[],roadStart=-150,roadEnd=4330;
 // Net changes of direction: [start, end, yaw gained]. The bay is on the right for the whole race once the first corner is behind you.
 const bends=[[215,325,-1.05],[400,600,.62],[650,800,-.52],[900,1130,.42],[1260,1470,-.5],[1560,1690,.4],[1890,2090,-.42],[2200,2310,.98],[2420,2620,-.62],[2700,2880,.3],[2985,3065,-.86],[3225,3305,.9],[3380,3640,-.3]];
@@ -1141,6 +3039,22 @@ const bay=(s,a,b)=>sm(a,a+7,s)*(1-sm(b-7,b,s));
 const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,122,212),bay(s,3075,3215));
 const kerbR=s=>7+2.5*max(bay(s,-150,-22),bay(s,40,96),bay(s,122,205),bay(s,3075,3215),bay(s,1205,1330));
 const SEA=-3.1;
+// A hit on traffic costs about a third of what the kit takes: the other car is shunted clear, the 911 glances off it and gets part of the
+// lost speed back once its nose is free. The knock, the shake and the stop behind a car that cannot be passed stay the kit's.
+const KNOCK={keep:.8,push:12,time:2.2};
+{const step=raceStep;raceStep=(r,h,a)=>{
+ const v=r.v,n=r.hits||0,o=r.o[0],side=r.end>0&&RT.stop&&!r.fail&&o,ox=side&&o.x,oy=side&&o.y;
+ // at the pier end she pulls up beside him, on his window's side, level with him
+ if(side){o.mark=RT.stop+.1;const d=o.s-r.s;if(abs(o.x-r.x)<2.1&&abs(d)<8){if(d<0)o.v=min(o.v,max(1,r.v-1));else r.v=min(r.v,max(1,o.v-1))}}
+ step(r,h,a);
+ if(side){o.x=ease(ox,clamp(r.x-2.5,-5,5),o.v>1?1.5:0,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h)}
+ if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
+ const k=r.knock;if(!k)return;
+ k.t-=h;if(k.t<=0||r.end||a.brake||!a.gas||r.v>=k.v){r.knock=null;return}
+ const e=k.e,near=e&&e.s>r.s&&e.s-r.s<14&&abs(e.x-r.x)<1.9;
+ if(near){e.v=max(e.v,r.v+1.5);e.x+=k.side*(abs(e.x)<RT.halfAt(e.s)-1?2.4:0)*h}
+ if(!near||e.s-r.s>4.7)r.v=min(k.v,r.v+KNOCK.push*h)
+}}
 const SKYFN=`
 vec3 night(vec3 d,sampler2D bay,float lod){
  float z=max(d.z,0.),az=atan(d.x,d.y)/6.28318+.53;
@@ -1185,7 +3099,7 @@ if(k==1||k==10||k==13){
  float under=smoothstep(338.,352.,y)*(1.-smoothstep(618.,640.,y));
  float fine=1.-smoothstep(.05,.3,fwidth(x)+fwidth(y)*.2);
  float dry=under*.82*step(abs(x),10.);
- vec3 alb;float puddle=smoothstep(.50,.66,big*.55+u*.5)*(1.-dry);
+ vec3 alb;float rails=0.;float puddle=smoothstep(.50,.66,big*.55+u*.5)*(1.-dry);
  float wet=mix(.36,1.,puddle);
  float wd=max(.012,fwidth(x)),wy=max(.02,fwidth(y));
  if(k==1){
@@ -1208,6 +3122,11 @@ if(k==1||k==10||k==13){
   float stopb=(1.-smoothstep(.22,.28+wy,abs(jn-13.4)))*step(ax,6.9);
   float tick=(1.-smoothstep(.05,.07+wy,abs(mod(y,6.)-3.)))*step(7.,ax);
   float paintw=max(max(max(dash,er),max(cw,stopb)),tick*.8);
+  // the old streetcar line in the first street: rails still in the asphalt, tarred over here and there, and gone before the corner
+  float tk=(1.-smoothstep(176.,190.,y))*step(.30,h1(vec2(floor(y/19.),8.))+.5*step(y,46.));
+  if(tk>0.){float gx=abs(ax-1.75),f=clamp(1.-wd*9.,0.,1.),rl=(1.-smoothstep(.032,.04+wd,abs(gx-.72)))*mix(.45,1.,f),gr=1.-smoothstep(.05,.07+wd,abs(gx-.63)),bed=1.-smoothstep(.99,1.01+wd,gx);
+   float setts=f*max(smoothstep(.44,.5,abs(fract(y/.24)-.5)),smoothstep(.44,.5,abs(fract(gx/.14+.5*step(1.,mod(floor(y/.24),2.)))-.5)));
+   alb=mix(alb,vec3(.085,.078,.074)*(.6+.6*u+.2*grain)*(1.-.5*setts),bed*tk*.9);alb=mix(alb,vec3(.012),gr*tk);alb=mix(alb,vec3(.26,.26,.28),rl*tk);rails=rl*tk;}
   alb=mix(alb,vec3(.72,.46,.10)*.8,el*wear*.95);
   alb=mix(alb,vec3(.56,.57,.56),paintw*wear);
   // lane arrows and the checkered finish
@@ -1219,7 +3138,7 @@ if(k==1||k==10||k==13){
   alb=mix(alb,vec3(.085)*(.6+.8*step(.5,fract(mh.x*6.))*step(.5,fract(mh.y*6.))),cover*fine);alb*=1.-.5*fine*(1.-smoothstep(.02,.05,abs(md-.44)));
   // drains along both kerbs
   vec2 dr=vec2(ax-6.82,mod(y+7.,44.)-22.);float dg=step(abs(dr.x),.16)*step(abs(dr.y),.45);alb*=1.-dg*(.4+.5*step(.5,fract(dr.y*9.)));
-  wet=max(wet,smoothstep(6.1,6.9,ax)*(.45+.4*u)*(1.-dry)*step(ax,7.2));wet*=1.-.25*paintw;
+  wet=max(wet,smoothstep(6.1,6.9,ax)*(.45+.4*u)*(1.-dry)*step(ax,7.2));wet*=1.-.25*paintw;wet=mix(wet,1.,rails);
  }else if(k==10){
   vec2 pv=vec2(x,y)/vec2(1.2,.6);pv.x+=.5*step(1.,mod(floor(pv.y),2.));
   float fw=clamp(1.-(fwidth(pv.x)+fwidth(pv.y))*1.3,0.,1.);
@@ -1327,7 +3246,7 @@ const full2=`out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&
 const domePr=program(full2,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t;uniform vec4 plane;uniform float flip;out vec4 frag;
 ${SKYFN}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);if(flip>0.)d=reflect(d,plane.xyz);frag=vec4(night(d,bay,0.),1.);}`);
-// Halos are drawn in the scene itself, so walls and cars hide them; the kit's own list stays empty.
+// Halos are drawn in the scene itself, so walls and cars hide them; the kit's own list only holds Aria's tail lamps.
 const beacons=[],chunks=[],farChunks=[],parkedCars=[];
 const CL=60;
 // ---------- geometry store: 24 bytes a vertex (position, uv, colour as square root, material) ----------
@@ -1449,7 +3368,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const R=[1-2*pn[0]*pn[0],-2*pn[0]*pn[1],-2*pn[0]*pn[2],0,-2*pn[0]*pn[1],1-2*pn[1]*pn[1],-2*pn[1]*pn[2],0,-2*pn[0]*pn[2],-2*pn[1]*pn[2],1-2*pn[2]*pn[2],0,-2*pn[0]*pw,-2*pn[1]*pw,-2*pn[2]*pw,1];
  const dEye=dot(pn,eye)+pw,eyeM=sub(eye,mul(pn,2*dEye));
  const pass=(flip)=>{
-  const vp=flip?mm(all,R):all,ey=flip?eyeM:eye,reach=flip?330:640;
+  const vp=flip?mm(all,R):all,ey=flip?eyeM:eye,reach=flip?(s>3000?950:430):(s>3000?1300:860); // the pier end is seen from the whole sea wall
   gl.disable(gl.DEPTH_TEST);let u=use(domePr,['bay']);
   gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);
@@ -1459,7 +3378,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
   gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,ey);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);
   gl.uniform4f(u.res,1/(flip?MW:W),1/(flip?MH:H),0,0);gl.uniform4f(u.car,x,s,yaw,t<0?.8:sm(10.6,11.04,t));gl.uniform1f(u.brake,brake);gl.uniform1f(u.time,t);
   const near=chunks.filter(c=>seen(c,flip?40:200,reach)),far=farChunks.filter(c=>es>=c.lo&&es<=c.hi&&(!flip||c.mir!==0)),draw=k=>{for(const [a,list] of [[640,near],[2300,k==='o'||k==='g'?far:[]]]){if(k!=='d')gl.uniform1f(u.air,a);for(const c of list)if(c[k]){gl.bindVertexArray(c[k].vao);gl.drawArrays(gl.TRIANGLES,0,c[k].n)}}};
-  draw('o');
+  draw('o');if(flip)mirrorCars(s,t,vp,ey);
   if(!flip){
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);draw('g');gl.disable(gl.POLYGON_OFFSET_FILL);
    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);u=use(decalPr);draw('d');gl.disable(gl.BLEND);gl.depthMask(true);
@@ -1476,11 +3395,43 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  pass(false);
  drawParked(s,t)
 }
+// Aria's car gets more light, never other paint: it is drawn here first, with lamp light on the body, more on the wheels and her tail lamps
+// well lit. The kit then draws the same car with the same matrices, and the depth test keeps this picture of it.
+const HERS={body:.7,wheels:3,tail:.5};
+function parkedInView(){
+ const e=fleetList.find(e=>e.rider==='Aria'),u=e&&e.vis&&e.m.parts&&use(vehicle,VT),X=[];beacons.length=0;if(!u)return [];
+ const lamp=.9*pulse((abs(e.s+18)%36-18)/6);
+ gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,max(e.brake,HERS.tail));
+ e.m.parts.forEach((o,i)=>{
+  let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-e.s/e.m.wheelR));
+  const M=X[i]=o.p<0?a:mm(X[o.p],a);if(!o.s)return;
+  gl.uniform1f(u.lamp,lamp+(o.spin?HERS.wheels:HERS.body));gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)});
+ if(dot(sub(eye,e.M.slice(12,15)),e.M.slice(4,7))<0)for(const l of e.m.tail)beacons.push({s:e.s,p:mv(e.M,l).slice(0,3),c:[1,.12,.04],r:.34});
+ return []
+}
+// Aria and the traffic in the wet-road mirror: no glass, as far off as a reflection can be made out. The mirror is drawn
+// before the kit lists its vehicles, so the positions come from the race state that take() was called with.
+let NOW=null;const MIRROR={far:130};
+{const shot=take;take=(t,S=r,c=cam)=>{NOW=S;return shot(t,S,c)}}
+function mirrorCars(s,t,vp,ey){
+ const S=NOW,list=[];if(!S||t<0||!MIRROR.far)return;const on=t>=21;
+ const put=(m,z,x,yaw,dir,P,brake)=>{if(!m||!m.parts||z<s-12||z>s+MIRROR.far)return;
+  list.push([m,dir>0?surface(z,x,yaw):mm(tr(at(z,x)),mm(rz(PI-heading(z)-yaw),rx(-atan((height(z+1)-height(z-1))*.5)))),P,brake])};
+ S.o.forEach((o,i)=>put(CARMESH[o.d.mesh],on?o.s:gridS(o,i,t),on?o.x:o.d.g[1],on?o.y:0,1,null,on?max(o.br,HERS.tail):HERS.tail));
+ for(const e of S.tr)put(streetMesh(e.mesh),e.s,e.x,e.y,e.dir,e.paint,max(e.br,.12));
+ if(!list.length)return;
+ const u=use(vehicle,VT),air=RT.airAt(s);gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,ey);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
+ gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);gl.uniform1f(u.lamp,.4);
+ for(const [m,A,P,brake] of list){const X=[];gl.uniform4f(u.paint,...(P||[0,0,0]),P?2:0);gl.uniform1f(u.brake,brake);
+  m.parts.forEach((o,i)=>{const M=X[i]=mm(o.p<0?A:X[o.p],o.m);if(!o.s)return;
+   gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)})}
+ gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,0);gl.bindVertexArray(null);use(envPr)
+}
 const decalPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec4 c;uniform mat4 vp;out vec3 co;
 void main(){co=c.rgb*c.rgb*4.;vec4 p=vp*vec4(a,1.);p.z-=.004;gl_Position=p;}`,`in vec3 co;out vec4 frag;void main(){frag=vec4(co,1.);}`);
 // Parked cars use the kit's traffic models. Nothing here moves.
 function drawParked(s,t){
- const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+210&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);if(!list.length)return;
+ const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+330&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);if(!list.length)return;
  const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
  gl.uniform1f(u.brake,0);gl.uniform1f(u.lamp,.25);gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);
  for(const c of list){const m=CARMESH[c.mesh];if(!m||!m.parts)continue;
@@ -1489,6 +3440,244 @@ function drawParked(s,t){
  }
  gl.uniform4f(u.paint,0,0,0,0);gl.bindVertexArray(null)
 }
+
+// ---------- a road as a step of the run (../systems): chapter card, what is said and texted on the way, the result, the hand-over ----------
+// One file for every road that has lines in Sign13Data.road[ROUTE.id]. Last name in the road's files.txt, after the systems scripts and the
+// road's own files. Opened alone, with a plain #next= or with ?test, none of this does anything.
+if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign13Data.road[ROUTE.id])(()=>{
+ const S=window.Sign13,D=window.Sign13Data,T=D.road[ROUTE.id];
+ // the kit skips its title screen for #from=; main.js reads the address after this file has run
+ if(!/[#&]from=/.test(location.hash))history.replaceState(null,'','#from=story&'+location.hash.slice(1));
+ const style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
+ S.phone.enabled=false;S.boot({manual:true,fadeIn:false});
+ if(!S.mission.here){S.ui.fade(false,1);return}
+ // on a page that plays the next step as well there is no black at the end: the result is kept, the step ends with the cars still rolling or
+ // standing in the picture, and the page takes it from there (it hears Sign13's 'step'; whatever drew the arrival keeps drawing it)
+ const joined=()=>{const n=S.mission.next();return !!n&&n.scene===step.scene};
+ const step=S.mission.step(),long=t=>max(1.5,.75+t.length*.052),lengthOf=l=>(l||[]).reduce((a,x)=>a+(x.text?long(x.text)+.12:0),0);
+ const grid=S.flag('dlg.leaving')||!T.grid_cold?T.grid||[]:T.grid_cold;
+ // race.js reads ROUTE after this file: too late also goes on, and the crane shot lasts as long as the talk on the line
+ ROUTE.failGo=true;if(T.when)ROUTE.when=T.when;if(grid.length)ROUTE.flyby=max(ROUTE.flyby||4.2,2.4+lengthOf(grid));
+ // the card stands there, also after a reload, until the road is ready
+ const card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;if(card){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}
+ const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);wrap();if(card){document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500)}S.ui.fade(false);
+  const box=document.querySelector('.s13'),tell=setInterval(()=>{if(clock<21.5)return;box.classList.toggle('racing',clock<28&&!r.end);if(clock>=28)clearInterval(tell)},250)},30);
+
+ const TINT={ARIA:'#ff9d8c',GEMMA:'#8fdcec',THEO:'#f0b483',ELI:'#ffb3a3'};
+ function caption(who,text,f,y=616){if(f<=0)return;ctx.save();ctx.globalAlpha=f;ctx.font='500 23px Arial';const w=ctx.measureText(text).width,x=640-w/2;
+  fill(x-24,y-35,w+48,62,'#060a12b0');txt(who,640,y-19,'bold 12px Arial',TINT[who]||pearl,'center',2.4);txt(text,640,y+8,'500 23px Arial','#fffaf0','center');ctx.restore()}
+ const line=(who,text,q,y)=>{const n=long(text);if(q>0&&q<n)caption(who,text,sm(0,.14,q)*(1-sm(n-.16,n,q)),y)};
+ // the phone on the passenger seat: who, and the texts as they come
+ function texts(p,q){const f=sm(0,.2,q)*(1-sm(p.end-.5,p.end,q)),n=p.rows.filter(m=>q>=m.t).length;if(f<=0||!n)return;const w=388,x=1280-w-34,y=134;ctx.save();ctx.globalAlpha=f;
+  fill(x,y,w,32,'#0d2c46ee');fill(x,y+32,w,2,'#8fd0ff');txt(p.rows[0].who,x+16,y+17,'bold 14px Arial',ice,'left',1.6);txt(S.time.label(),x+w-16,y+17,'bold 13px Arial','#cfe6f5','right');
+  for(let i=0;i<n;i++){const a=p.rows[i],v=y+40+i*46,g=sm(0,.16,q-a.t);ctx.globalAlpha=f*g;fill(x+(1-g)*18,v,w,40,'#e0f1eae8');txt((a.who===p.rows[0].who?'':a.who+'  ')+a.text,x+16+(1-g)*18,v+21,'bold 16px Arial','#10243c')}
+  ctx.restore()}
+ function arrive(S2,id){const list=D.texts[id];if(!list)return;let t=.3;const rows=list.map((m,i)=>{t+=i?m.delay/1000:0;return {t,who:S.phone.contact(m.from).name.toUpperCase(),text:m.text}});S2.phone={at:S2.told,rows,end:t+3.6};
+  if(!S.phone.delivered(id)){for(const m of list)S.phone.receive(m.from,m.text,{silent:true,nosave:true});S.flag('sms.'+id,list.length);S.save()}}
+ function speak(S2,list){let t=max(S2.told,S2.until||0);S2.say=S2.say||[];for(const l of list)if(l.text){S2.say.push([t,l.who,l.text]);t+=long(l.text)+.12}S2.until=t+.4}
+
+ // for a road that has something to say about the driving: it queues behind what is being said. roadSay([{who:'ARIA',text:'Boat.'}])
+ window.roadSay=list=>{if(!r.end)speak(r,list)};
+
+ function wrap(){
+  // In the campaign a late driver still reaches school. Show elapsed time instead of "0 M SHORT".
+  if(ROUTE.id==='home'){
+   const original=verdict;
+   verdict=state=>state.late?['Too late',RT.title+'     /     '+scoreTime(state.finishTime)]:original(state);
+   RT.winText='Back at Redwood';
+  }
+  const step0=raceStep,title0=movie,ui0=raceUI,card0=result,park0=parkCard;
+  if(typeof phone==='function')phone=()=>{};                      // Going Home's own messages: they come from the run's data here
+  raceStep=(r,h,a)=>{
+   r.told=(r.told||0)+h;step0(r,h,a);
+   if(!r.end){r.heard=r.heard||[];(T.at||[]).forEach((e,i)=>{if(r.heard[i]||r.s<e.s)return;
+     if(r.s>e.s+420){r.heard[i]=1;return}                          // long past it, for example after being put back
+     if(e.after){const t=e.after.split('.').reduce((o,k)=>o&&o[k],r);if(!t||r.time<t+1.5)return}
+     if(e.near&&!r.o.some(o=>o.d.name===e.near&&abs(o.s-r.s)<30))return;
+     // Queue each conversation at its landmark. A fast driver can cover the next block
+     // before the last line finishes, especially while Aria is giving directions.
+
+     r.heard[i]=1;if(e.lines)speak(r,e.lines);if(e.texts)arrive(r,e.texts)})}
+   else{
+    r.after=(r.after||0)+h;
+    if(!r.last&&RT.stop&&!r.fail&&!(r.still>0)&&r.after<12)r.talk=r.after+1;   // the cars are still rolling up to each other
+    else if(!r.last){r.last=1;r.say=[];r.until=r.told+.9;r.phone=null;const l=[...((r.won?T.won:T.lost)||[]),...(T.after||[])];r.talk=0;if(l.length&&RT.mode!=='cruise'){speak(r,l);r.talk=r.after+r.until-r.told+.2}}
+    if(r.after<r.talk)r.end=min(r.end,1.2);                        // the talk first, with the picture clear; the caption after it
+    else if(r.over||joined()){r.end=min(r.end,1.2);if(!r.over){r.over=1;keep();S.goal()}}
+   }
+  };
+  const keep=()=>{
+   S.flag(step.id+'.time',+r.finishTime.toFixed(2));
+   S.flag(step.id+'.place',r.place);
+   S.flag(step.id+'.won',+r.won);
+   if(T.flag&&T.flag!==step.id+'.won')S.flag(T.flag,+r.won);
+  };
+  const captions=S2=>{for(const [t,w,x] of S2.say||[])line(w,x,S2.told-t);if(S2.phone)texts(S2.phone,S2.told-S2.phone.at)};
+  movie=t=>{title0(t);let a=RT.fly+1.9;for(const l of grid){line(l.who,l.text,t-a,648);a+=long(l.text)+.12}};
+  raceUI=(S2,t)=>{ui0(S2,t);captions(S2)};
+  const talking=S2=>{if(!(S2.after<S2.talk||S2.over))return false;const b=round(32*sm(.1,.9,S2.after));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');captions(S2);return true};
+  result=(S2,v)=>{if(!talking(S2))card0(S2,v)};parkCard=S2=>{if(!talking(S2))park0(S2)};
+  // the picture is black: keep the result and go on, whichever it was
+  const alone=depart;depart=()=>{if(leaving)return;leaving=true;keep();silence();if(!S.goal()){leaving=false;alone()}};
+  // Esc on the pause screen: back to the list of scenes, where Continue picks this road up again
+  title=()=>{if(!r.end){silence();location.href='../../PLAY.html'}}
+ }
+})();
+
+// ---------- rider.js: the skinned rider (Vera, and every other rider in her own colours) ----------
+// Needs data.vera={info,bin} and the textures vera and verax (pack.py). Without them RIDER.on is false and the old riders are drawn as before.
+// One mesh of 25,116 vertices with 25 bones, bound in the kit's tucked rest pose. The pose comes from the kit itself: from the part matrices that
+// bike.js (riderPose) or the opening's keyframes set for parts 32 to 57 and 70 of parts.json, so every lean, tuck, hang-off and gesture drives her too.
+// Vera's skeleton on the motorcycle.  riderBones(M) turns the race kit's part matrices (M[i], the frame of part i of parts.json inside the bike's
+// suspension frame; a missing one means its rest pose) into one matrix per bone of the skinned rider.  Her own proportions are kept: the kit only
+// says where the hips, head, hands and boots are and which way the knees and elbows point.
+const RB=['pelvis','spine','chest','neck','head','clavL','clavR','uparmL','uparmR','foreL','foreR','handL','handR','fingL','fingR','tipL','tipR','thighL','thighR','shinL','shinR','footL','footR','visor','tail'];
+function riderBones(M,get,J){ // J: rest joints in kit axes; returns {bone:[3x4 as 16]}
+ const X=[1,0,0],Z=[0,0,1],col=(m,i)=>[m[4*i],m[4*i+1],m[4*i+2]],pos=m=>[m[12],m[13],m[14]],len=v=>hypot(...v);
+ const frame=(z,x)=>{z=unit(z);const y=unit(cross(z,x)),q=cross(y,z);return [q,y,z]};                    // right-handed, z along the bone
+ const fromTo=(a,ax,b,bx,p0,p1)=>{const A=frame(a,ax),B=frame(b,bx),R=[];for(let j=0;j<3;j++){for(let i=0;i<3;i++)R.push(B[0][i]*A[0][j]+B[1][i]*A[1][j]+B[2][i]*A[2][j]);R.push(0)}
+  const o=[0,1,2].map(i=>p1[i]-(R[i]*p0[0]+R[4+i]*p0[1]+R[8+i]*p0[2]));return [...R,...o,1]};
+ const two=(p1,p2,pole,r1,r2)=>{const u0=sub(p2,p1),d=min(len(u0),(r1+r2)*.9995),u=unit(u0),v=unit(sub(pole,mul(u,dot(pole,u)))),a=(r1*r1+d*d-r2*r2)/(2*d);return [add(p1,add(mul(u,a),mul(v,sqrt(max(1e-7,r1*r1-a*a))))),add(p1,mul(u,d))]};
+ const turn=(R,p)=>mv(R,p).slice(0,3),dir=(m,v)=>sub(turn(m,v),pos(m));
+ const out={},T=get(40),H=get(33),tx=unit(col(T,0)),tz=unit(col(T,2)),hip0=pos(T);
+ // head: exactly where the kit puts the helmet
+ const lean=sm(.2,1.1,Math.acos(clamp(tz[2],-1,1))),sat=min(1,(1-lean)/.64),hx=unit(col(H,0)),hz=unit(col(H,2)),HR=fromTo(Z,X,hz,hx,J.lid,pos(H)),hj=turn(HR,J.head);
+ const long=1+.16*(1-sat),l1=len(sub(J.chest,J.spine))*long,l2=len(sub(J.neck,J.chest))*long,l3=len(sub(J.head,J.neck)),nk=sub(hj,mul(unit(add(mul(tz,.55),mul(hz,.45))),l3));
+ // long: stretched over the tank the back opens up again to its full length; sat up it is the short one of poselib.shorten
+ // pelvis: rolls forward with half the lean of the torso, further when sat up. She slides along the seat until her back just reaches the neck
+ let pelvis=add(hip0,[0,-.056+.021*sat,-.002+.028*sat]),s0;
+ for(let k=0;k<5;k++){
+  const pz=unit(lerp(unit(lerp(Z,tz,.50)),unit(lerp(Z,unit(sub(nk,pelvis)),.74)),sat));out.pelvis=fromTo(Z,X,pz,tx,J.hip,pelvis);s0=turn(out.pelvis,J.spine);
+  const ch=sub(nk,s0),n=len(ch),go=n-clamp(n,(l1+l2)*.945,(l1+l2)*.985),d=unit([0,ch[1],ch[2]*.2]);pelvis=add(pelvis,mul(d,clamp(go/max(.4,dot(d,unit(ch))),-.05,.05)))
+ }
+ const back=unit(cross(tx,sub(nk,s0))),[mid]=two(s0,nk,mul(back,dot(back,[0,-1,.6])>0?1:-1),l1,l2);
+ // the spine bends as one curve: each part takes the mean direction of its two ends
+ out.spine=fromTo(sub(J.chest,J.spine),X,sub(mid,s0),tx,J.spine,s0);
+ out.chest=fromTo(sub(J.neck,J.chest),X,sub(nk,mid),tx,J.chest,mid);
+ const hj2=hj;
+ out.neck=fromTo(sub(J.head,J.neck),X,sub(hj2,nk),unit(lerp(tx,hx,.5)),J.neck,nk);
+ out.head=fromTo(Z,X,hz,hx,J.head,hj2);
+ const hshift=sub(turn(out.head,J.lid),pos(H));
+ // visor: the kit turns its own about x by 0 (shut) to 1.05 (open)
+ const V=get(36),va=max(0,atan2(V[6],V[5]))*.807/1.05;out.visor=mm(out.head,mm(tr(J.visor),mm(rx(va),tr(mul(J.visor,-1)))));
+ // ponytail: comes out under the rim of the helmet and lies on her back, so its root rides on the chest; the kit's ponytail only adds its sway and lift
+ const Q=get(38),q0=unit([0,-.072,-.109]),qw=dir(out.head,[0,1,2].map(i=>Q[4+i]*q0[1]+Q[8+i]*q0[2])),tn=dir(out.chest,[0,-1,0]),tc=dir(out.chest,X);
+ out.tail=fromTo([-.074,-.036,-.200],X,unit(add(add(dir(out.chest,[0,0,-1]),mul(tn,.10+.22*max(0,dot(qw,tn)))),mul(tc,.6*dot(qw,tc)))),tc,J.tail,turn(out.chest,[0,-.088,1.135]));
+ for(const s of [-1,1]){
+  const L=s<0,k=L?'L':'R',arm=L?46:49,leg=L?52:55,m=p=>L?p:[-p[0],p[1],p[2]],Hn=get(arm+2),R0=get.rest(arm+2),away=sm(.02,.10,len(sub(pos(Hn),pos(R0))));
+  // hand: y of the kit's hand points along the fingers, z out of its back; on the grip our own directions wrap the bar
+  const bar=[s*.9276,-.3728,-.026],gb=unit([s*.16,-.42,.90]),gf=unit(cross(mul(bar,s),gb)).map(v=>v),gf2=gf[1]>0?gf:mul(gf,-1);
+  const f=unit(lerp(gf2,unit(col(Hn,1)),away)),b0=lerp(gb,unit(col(Hn,2)),away),b=unit(sub(b0,mul(f,dot(b0,f))));
+  const grip=add([s*.2675,.3615,.9155],[0,0,0]),onbar=add(grip,add(mul(gf2,-J.palm[0]),mul(gb,J.palm[1])));
+  const free=add(add(pos(Hn),hshift),add(add(mul(f,-.112),mul(b,.018)),mul(hx,s*.022*away)));
+  let wr=lerp(onbar,free,away);
+  // shoulder: reaches forward when the bar is far away
+  const r1=len(sub(J.elbow,J.shoulder)),r2=len(sub(J.wrist,J.elbow));
+  let sh=turn(out.chest,m(J.shoulder));const c0=turn(out.chest,m(J.clav)),gap=sub(wr,sh),over=max(0,len(gap)-(r1+r2)*.93);sh=add(sh,mul(unit(gap),min(.045,over)));
+  const rx0=m([0,1,0]);
+  out['clav'+k]=fromTo(sub(m(J.shoulder),m(J.clav)),[0,1,0],sub(sh,c0),dir(out.chest,[0,1,0]),m(J.clav),c0);
+  const a1=pos(get(arm)),e1=pos(get(arm+1)),pole=sub(e1,mul(add(a1,pos(Hn)),.5)),[el,wr2]=two(sh,wr,pole,r1,r2);wr=wr2;
+  // arms: no roll data, so the elbow hinge is the plane of the arm
+  const h1=unit(cross(sub(el,sh),sub(wr,el))),u0=sub(m(J.elbow),m(J.shoulder)),f0=sub(m(J.wrist),m(J.elbow)),h0=unit(cross(u0,f0));
+  out['uparm'+k]=fromTo(u0,h0,sub(el,sh),h1,m(J.shoulder),sh);
+  const hb0=m(J.handB),hf0=m(J.handF);
+  // forearm: half of the hand's roll
+  const fr=fromTo(f0,h0,sub(wr,el),h1,m(J.elbow),el),bn=dir(fr,hb0),fd=unit(sub(wr,el)),pa=unit(sub(bn,mul(fd,dot(bn,fd)))),pb=unit(sub(b,mul(fd,dot(b,fd)))),an=atan2(dot(cross(pa,pb),fd),dot(pa,pb)),rot=v=>add(add(mul(v,cos(an*.5)),mul(cross(fd,v),sin(an*.5))),mul(fd,dot(fd,v)*(1-cos(an*.5))));
+  out['fore'+k]=fromTo(f0,h0,sub(wr,el),rot(h1),m(J.elbow),el);
+  out['hand'+k]=fromTo(hf0,hb0,f,b,m(J.wrist),wr);
+  // fingers are modelled round the grip; they open when the hand is off the bar
+  const hinge=(p,a)=>{const ax=unit(cross(hb0,hf0)),q=m(p),c=cos(a),s_=sin(a),[x,y,z]=ax,C=1-c;return mm(tr(q),mm([x*x*C+c,y*x*C+z*s_,z*x*C-y*s_,0,x*y*C-z*s_,y*y*C+c,z*y*C+x*s_,0,x*z*C+y*s_,y*z*C-x*s_,z*z*C+c,0,0,0,0,1],tr(mul(q,-1))))};
+  out['fing'+k]=mm(out['hand'+k],hinge(J.knuckle,-.75*away));out['tip'+k]=mm(out['fing'+k],hinge(J.midfinger,-1.15*away));
+  // leg
+  const hp=turn(out.pelvis,m(J.thigh)),Bt=get(leg+2),by=unit(col(Bt,1)),bz=unit(col(Bt,2)),bx=unit(col(Bt,0)),ank=add(pos(Bt),add(mul(bz,.012),mul(by,-.012)));
+  const a2=pos(get(leg)),e2=pos(get(leg+1)),kp=sub(e2,mul(add(a2,pos(Bt)),.5)),[kn,an2]=two(hp,ank,kp,len(sub(J.knee,J.thigh)),len(sub(J.ankle,J.knee)));
+  const t0=sub(m(J.knee),m(J.thigh)),s00=sub(m(J.ankle),m(J.knee)),k1=unit(cross(sub(an2,kn),sub(kn,hp))),k0=[1,0,0],kx=dot(k1,[1,0,0])<0?mul(k1,-1):k1;
+  out['thigh'+k]=fromTo(t0,k0,sub(kn,hp),kx,m(J.thigh),hp);out['shin'+k]=fromTo(s00,k0,sub(an2,kn),kx,m(J.knee),kn);
+  const toe=[s*.10,1,0];
+  out['foot'+k]=fromTo(Z,m(J.footX),bz,unit(add(bx,mul(by,-s*-.10))),m(J.ankle),an2);
+ }
+ return out}
+
+const RIDER=(()=>{
+ const V=data.vera;if(!V)return {on:false,part:()=>false};
+ const I=V.info,b=decode(V.bin),vao=gl.createVertexArray(),ib=b.subarray(I.v*24),IDX=I.lods;V.bin=null;
+ gl.bindVertexArray(vao);buff(b.subarray(0,I.v*24));
+ attr(0,3,gl.SHORT,24,0);attr(1,2,gl.UNSIGNED_BYTE,24,6);attr(2,4,gl.BYTE,24,8,true);attr(3,2,gl.UNSIGNED_SHORT,24,12,true);attr(4,4,gl.UNSIGNED_BYTE,24,16);attr(5,4,gl.UNSIGNED_BYTE,24,20,true);
+ buff(ib,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
+ const pr=program(`
+layout(location=0) in vec3 a;layout(location=1) in vec2 ak;layout(location=2) in vec4 b;layout(location=3) in vec2 uv;layout(location=4) in vec4 jt;layout(location=5) in vec4 wt;
+uniform mat4 vp,root;uniform float flatter;uniform vec4 B[50];out vec3 w,n,l;out vec2 v;out float ao;flat out int k;
+// dual quaternions: elbows, knees and waist keep their volume when they bend
+void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){int j=2*int(jt[i]);float s=wt[i]*(dot(B[j],q0)<0.?-1.:1.);q+=B[j]*s;d+=B[j+1]*s;}
+ float m=length(q);q/=m;d/=m;l=a/9000.;vec3 g=vec3(abs(l.x),l.yz)-vec3(.062,-.151,.902);vec3 bl=l-b.xyz*(flatter*.030*exp(-dot(g,g)/.0052));vec3 o=bl+2.*cross(q.xyz,cross(q.xyz,bl)+q.w*bl)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+ vec4 p=root*vec4(o,1.);w=p.xyz;n=mat3(root)*(b.xyz+2.*cross(q.xyz,cross(q.xyz,b.xyz)+q.w*b.xyz));v=uv;ao=ak.x/255.;k=int(ak.y);gl_Position=vp*p;}`,`
+in vec3 w,n,l;in vec2 v;in float ao;flat in int k;
+uniform vec3 eye;uniform vec4 haze,dye;uniform float lamp,blink,open,close;uniform sampler2D actors,leather,bay,academy,vera,verax;out vec4 frag;
+void main(){
+ vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;
+ vec2 dx=dFdx(v),dy=dFdy(v);vec3 px=dFdx(w),py=dFdy(w),base;float g=.2,alpha=1.,paint=0.,occ=mix(.30,1.,ao),wet=0.;
+ if(k==0||k==1){
+  base=texture(vera,v).rgb;vec3 x=texture(verax,v).rgb;g=x.g;
+  if(k==0&&close>.02){ // seams, piping, ribs and wrinkles stand out of the surface
+   float hx=texture(verax,v+dx).r-x.r,hy=texture(verax,v+dy).r-x.r;vec3 r1=cross(py,N),r2=cross(N,px);float d=dot(px,r1);
+   vec3 q=sign(d)*(hx*r1+hy*r2)*.0065*close;float lq=length(q),ld=abs(d);q*=min(1.,.75*ld/max(lq,1e-12));N=normalize(ld*N-q);
+   float gr=texture(leather,v*vec2(27.,18.)).r;base*=.90+.20*gr;g*=.8+.4*gr;
+  }
+  if(k==1){paint=smoothstep(.3,.75,g);base*=mix(vec3(1.),vec3(.80,.78,.66),x.b);}
+  if(dye.w>0.){ // another rider: leathers and lid in her colours
+   float L=dot(base,vec3(.33));
+   if(k==0)base=mix(base,dye.w>2.5?dye.rgb*(.35+1.1*L):dye.rgb*(.15+1.15*L),x.b);
+   else base=mix(base,dye.w>2.5?vec3(.80,.78,.72)*(.75+L):dye.rgb*.62,x.b);
+  }
+ }else if(k==2){if(dye.w>2.5)discard;base=texture(vera,v).rgb*.8;g=.5;wet=1.;}
+ else if(k==3){vec2 q=vec2(l.x+l.y*.6,l.z)*1400.;base=vec3(.060,.058,.064)*(.8+.35*sin(q.x)*sin(q.y));g=.05;occ*=.85;}
+ else if(k==6){base=vec3(.025,.035,.05);g=1.;occ=1.;}
+ else{
+  vec2 t=v*vec2(1774.,887.);
+  vec2 p=t-vec2(1334.,329.);p.x=abs(p.x)-67.;float a=clamp(1.-pow(abs(p.x)/32.,2.),0.,1.),d=p.y+p.x*.083;bool lid=false;
+  if(d<10.*a&&d>-12.*a&&a>0.){if(d<(-12.+21.*blink)*a){t.y-=13.+d;lid=true;}else if(d<(-10.+21.*blink)*a)t.y-=2.;}
+  base=texture(actors,t/vec2(1774.,887.)).rgb;g=k==5&&!lid?.75:.10;occ=k==5?.95:mix(.62,1.,ao);
+ }
+ float f=1.-clamp(dot(N,V),0.,1.),edge=f*f*f;vec3 R=reflect(-V,N);
+ float warm=clamp(dot(N,normalize(vec3(.57,.55,.7))),0.,1.),moon=max(0.,dot(N,normalize(vec3(-.44,-.52,.74))));
+ vec3 light=(vec3(.50,.50,.60)*occ+vec3(.62,.48,.33)*warm*mix(.55,1.,ao)+vec3(.30,.37,.52)*moon*mix(.6,1.,ao)+.15*lamp);
+ vec3 col=base*light;
+ // leather: a broad soft sheen; lacquer, glass and eyes mirror the night
+ vec3 h1=normalize(vec3(.58,.53,.56)),h2=normalize(vec3(-.52,-.63,.58));float sh=mix(5.,26.,g);
+ vec3 s=vec3(1.,.74,.46)*pow(max(0.,dot(R,h1)),sh)+vec3(.55,.70,1.)*pow(max(0.,dot(R,h2)),sh);
+ if(k!=6)col+=s*(g*g*.42+g*.07)*occ*(wet>0.?base*2.2+.05:vec3(1.))+edge*g*vec3(.20,.24,.34)*occ;
+ if(paint>0.||k==6||k==5){
+  vec2 st=vec2(atan(R.x,R.y)*.3183+.5,clamp(.477-R.z*.48,.01,.98));
+  vec3 env=mix(textureLod(academy,st,3.6).rgb,textureLod(bay,st,3.2).rgb,smoothstep(0.,80.,w.y));
+  float line=smoothstep(.0,.03,R.z-.1)*(1.-smoothstep(.15,.3,R.z));
+  vec3 hi=vec3(1.,.72,.42)*pow(max(0.,dot(R,h1)),60.)+vec3(.65,.79,1.)*pow(max(0.,dot(R,h2)),70.);
+  float m=k==6?1.:k==5?.35:paint*.45;col+=m*(env*(.22+edge)+line*vec3(.24,.32,.45)*.7+hi*(1.2+lamp))*occ;
+ }
+ if(k==6){alpha=clamp(mix(dye.w>1.5?.90:.46,.22,open)+edge*.45,0.,.96);}
+ float fog=smoothstep(26.,haze.w,length(eye-w));frag=vec4(mix(col,haze.rgb,fog),alpha);
+}`);
+ const BM=new Float32Array(200);
+ // rotation and translation of a bone as a dual quaternion
+ const dq=(m,i)=>{const [a,b,c,,d,e,f,,g,h,k]=m,t=a+e+k;let q;if(t>0){const s=2*sqrt(t+1);q=[(f-h)/s,(g-c)/s,(b-d)/s,s/4]}else if(a>e&&a>k){const s=2*sqrt(1+a-e-k);q=[s/4,(d+b)/s,(g+c)/s,(f-h)/s]}else if(e>k){const s=2*sqrt(1+e-a-k);q=[(d+b)/s,s/4,(h+f)/s,(g-c)/s]}else{const s=2*sqrt(1+k-a-e);q=[(g+c)/s,(h+f)/s,s/4,(b-d)/s]}
+  const n=hypot(...q),[x,y,z,w]=q.map(v=>v/n),X=m[12]/2,Y=m[13]/2,Z=m[14]/2;BM.set([x,y,z,w,X*w+Y*z-Z*y,Y*w+Z*x-X*z,Z*w+X*y-Y*x,-X*x-Y*y-Z*z],i*8)},AT=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ const part=i=>i>=32&&i<=57&&pts[i].base===20||i===70;
+ // get(i): matrix of part i inside the suspension frame (33 and down) or inside its parent; rest pose where the pose says nothing
+ function pose(root,M,from,t){
+  const get=i=>{const a=M[i]||pts[i].rest;return from&&t<1?AT(from[i]||pts[i].rest,a,t):a};get.rest=i=>pts[i].rest;
+  const out=riderBones(null,get,I.joints);RB.forEach((n,i)=>dq(mm(out[n],I.inv[i]),i));return out}
+ const names=['actors','leather','bay','academy','vera','verax'];
+ // o: {dye:[r,g,b,kind], d: metres from the camera, lamp, blink, open (visor 0..1), head:false to leave the head out}. Call glass() later, with blending on.
+ function draw(root,M,air,o={}){
+  if(!textures.vera)return null;
+  pose(root,M,o.from,o.t??1);const keep=o.glass===false?null:BM.slice(),lod=o.d<11?0:o.d<34?1:2,set=()=>{
+   const u=use(pr,names);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));const D=o.dye||[0,0,0,0];gl.uniform4f(u.dye,D[0],D[1],D[2],D[3]);gl.uniform1f(u.lamp,o.lamp||0);gl.uniform1f(u.flatter,D[3]>2.5?1:0);gl.uniform1f(u.blink,o.blink||0);gl.uniform1f(u.open,o.open||0);gl.uniform1f(u.close,1-sm(9,30,o.d||0));gl.bindVertexArray(vao);return u};
+  const u=set(),run=k=>{const [s,n]=IDX[lod][k];if(n)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,s*2)};gl.uniform4fv(u['B[0]'],BM);gl.uniformMatrix4fv(u.root,false,root);
+  run(0);if(o.head!==false)run(1);
+  return o.head===false?null:()=>{const u=set();gl.uniform4fv(u['B[0]'],keep);gl.uniformMatrix4fv(u.root,false,root);gl.enable(gl.CULL_FACE);gl.frontFace(FLIP?gl.CCW:gl.CW);run(2);gl.disable(gl.CULL_FACE);gl.frontFace(gl.CCW)}
+ }
+ const FLIP=0;
+ return {on:true,player:true,part,draw,pose,bones:RB}
+})();
 
 // ---------- racekit: the player on the motorcycle (ROUTE.player:'bike') ----------
 // The single-track model and the live rider rig of wt-game/bike, with two changes: BK.grip gives the corners race pace, and the rail
@@ -1793,7 +3982,7 @@ const RT=(()=>{
  const defs=R.mode==='race'?R.opponents||[{name:'Rival',kind:'car'}]:R.mode==='cruise'&&(own||test.opponents)?(R.opponents||[]).slice(0,1):[],tints=['silver','navy','yellow','white','teal','black','orange'];
  R.opponents=defs.slice(0,7).map((d,i)=>{
   const car=d.kind==='car';
-  return {name:d.name||'Rival '+(i+1),k:car?'car':'bike',mesh:d.mesh||(car?'e911':'996'),driver:d.driver,guide:R.mode==='cruise',pace:d.pace||1,lane:d.lane??(R.mode==='cruise'?2:0),amp:d.amp??(R.mode==='cruise'?.15:d.lane===undefined?1:.4),ph:d.ph??i*1.7,
+  return {name:d.name||'Rival '+(i+1),k:car?'car':'bike',mesh:d.mesh||(car?'e911':'996'),driver:d.driver,guide:R.mode==='cruise',pace:d.pace||1,duel:d.duel,lane:d.lane??(R.mode==='cruise'?2:0),amp:d.amp??(R.mode==='cruise'?.15:d.lane===undefined?1:.4),ph:d.ph??i*1.7,
    paint:paintOf(d.color||d.colour||(d.mesh||!i&&!car?0:tints[i%7])),slot:!i&&!car&&!d.mesh&&!d.color&&!d.colour&&R.player!=='bike',g:d.grid||(R.mode==='cruise'?[13,1.9]:i?[7.5*Math.ceil(i/2),i%2?-1.37:1.25]:[-.14,1.25]),
    lim:car?3.72:3.98,near:car?10:8,clear:car?2:1.55,side:car?2.15:1.7}});
  // the Academy opening introduces Vera on her bike; without her it is replaced by the crane shot
@@ -1824,6 +4013,8 @@ function trafficCars(){
  for(const [x,dir] of T.lanes)for(let s=T.from+rn()*80;s<min(T.to,finish+90);s+=(110+rn()*170)/T.density){
   const u=mix(T.speed[0],T.speed[1],rn());
   out.push({k:'traffic',mesh:T.kinds[floor(rn()*T.kinds.length)],paint:PAINTS[tones[floor(rn()*8)]],lane:x,x,s,dir,u,v:dir*u,y:0,ph:rn()*9,br:0,hit:0})}
+ // cars that are met at a chosen place: they wait out of sight beyond it and set off so as to pass the player there
+ for(const [m,x,way] of T.meet||[])out.push({k:'traffic',mesh:T.kinds[floor(rn()*T.kinds.length)],paint:PAINTS[tones[floor(rn()*8)]],lane:x,x,s:way>0?m-310:m+150,dir:way>0?1:-1,u:17,v:0,y:0,ph:rn()*9,br:0,hit:0,meet:m,wait:1});
  return out}
 function fresh(){
  const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
@@ -1838,13 +4029,28 @@ function thread(o,aim,r,near,lim){
   const ds=e.s-o.s,w=hw+KD[e.k][1]+.35,len=hl+KD[e.k][0],rv=o.v-e.v;
   if(ds<-len||ds>len+2+max(0,rv)*1.9||abs(aim-e.x)>=w&&abs(o.x-e.x)>=w&&(aim-e.x)*(o.x-e.x)>0)continue;
   let side=o.x<e.x?-1:1,t=e.x+side*w;
-  if(taken(t,e)){t=e.x-side*w;if(taken(t,e)||abs(ds)<len){t=abs(o.x-e.x)<w?o.x+side*.4:o.x;if(ds>0&&rv>-1)cap=min(cap,max(0,e.v)-1)}}
+  if(taken(t,e)){t=e.x-side*w;if(taken(t,e)||abs(ds)<len){t=abs(o.x-e.x)<w?o.x+side*.4:o.x;if(ds>0&&rv>-1){if(e.v<0){t=e.x+(e.x<0?1.6:-1.6);cap=min(cap,max(22,o.v*.94))}   // boxed in with a car coming: squeeze past it, do not stop in its way
+   else cap=min(cap,max(0,e.v)-1)}}}
   aim=t}
  return [aim,cap]}
 // cruise: the car ahead keeps about 34 m in front, slows when the player drops back, waits when they are far behind and pulls up beyond the bay
 function guidePace(o,r,d){
  const gap=o.s-r.s,stop=RT.park.to+(d.stop??9)-o.s;
  return min(51*d.pace,gap>150?0:max(gap>95?5:3.5,r.v*1.02+(34-gap)*.5),stop<=.3?0:sqrt(2*4.2*stop))*(r.s<1&&r.v<.3&&gap>12?.0:1)
+}
+// ROUTE opponent `duel`: a long race against one rival who reads the player. Up to `free` they keep to a script of gaps (metres ahead of the
+// player, linear between marks) at the player's own recent pace; after it they ride at `pace`, part of the way towards the player's, and the better driver wins.
+// They may ease off a little in view, never crawl, and only make up big distances where nobody can see it.
+const roadPace=s=>51-min(26,abs(heading(s+16)-heading(s-2))/18*(RT.corner||404));
+function duelPace(o,r,D,h){
+ const ref=roadPace(o.s),gap=o.s-r.s,T=D.script;
+ if(r.time>3)r.form=ease(r.form||.95,clamp(r.v/roadPace(r.s),.6,1.15),1/(D.memory||12),h);
+ const form=clamp(r.form||.95,.78,1.12);let i=0;while(i<T.length-2&&r.s>T[i+1][0])i++;
+ const a=T[i],b=T[i+1],want=mix(a[1],b[1],clamp((r.s-a[0])/(b[0]-a[0]))),f=sm(D.free-250,D.free+150,r.s);
+ // somebody on her tail does not slow her down
+ const led=ref*max(form,gap>0?mix(.95,form,sm(12,40,gap)):0)+clamp((want-gap)*.24,-8,8),P=D.pace||.95,own=ref*mix(P,form,form<P?D.mercy??.9:D.chase??.4)+clamp(-gap*.035,-4,2.5)+3*sm(35,90,-gap);
+ // behind the player or far ahead there is nobody to see how fast they really go
+ return clamp(mix(led,own,f),ref*mix(.7,.5,sm(130,260,gap)),ref*1.1+7*sm(25,110,-gap)+4*(1-f))
 }
 function raceStep(r,h,a){
  let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
@@ -1888,20 +4094,31 @@ function raceStep(r,h,a){
  const lim=half?max(.9,RT.halfAt(b)-(o.k==='car'?.89:.63)):d.lim;
  let aim=d.lane+d.amp*(1.1*sin(.017*b+1+d.ph)+.7*cos(.029*b+d.ph))+clamp(bc*116,-1.55,1.55)*(d.guide?.25:1),cap=99;if(ended&&RT.stop)aim=lim-.1;
  if(abs(b-s)<d.near&&abs(aim-x)<d.clear)aim=x+(bx<x?-d.side:d.side);
+ if(d.duel&&!ended){
+  // give the player room: one of the two is going by, so keep to the other side of the road and stay there until it is done
+  const gap=b-s;if(gap>-32&&gap<46){if(!o.side||abs(x-o.side*3)<1.3&&abs(gap)>9)o.side=x>0||x===0&&bx<x?-1:1;aim=mix(aim,o.side*min(3.5,lim),(1-sm(26,46,gap))*sm(-32,-18,gap))}else o.side=0
+ }
  if(near.length>1)[aim,cap]=thread(o,aim,r,near,lim);
  o.x=ease(bx,clamp(aim,-lim,lim),2.63,h);
  o.y=ease(o.y,atan2((o.x-bx)/h,max(5,bv)),7,h);
  o.lean=ease(o.lean,clamp(bc*bv*bv*.036+o.y*.46,-.71,.71),6,h);
  let pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
  if(d.guide)pace=min(cap,guidePace(o,r,d));
- if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,56*max(1,d.pace));
+ if(d.duel)pace=min(cap,duelPace(o,r,d.duel,h));
+ if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,d.duel?62:56*max(1,d.pace));
  o.br=ease(o.br,+(pace<bv-1.5),9,h);
  o.s+=o.v*h;
  }
  // ambient traffic keeps its lane and its distance from whatever is ahead of it
  const me={s:r.s,x:r.x,v:r.v,k:ME};
  for(const e of T){
- if(e.s>s+800)continue; // far ahead it waits, so a long road keeps its traffic where it was laid out
+ if(e.meet){
+  const left=(e.meet-r.s)/max(18,r.v);
+  const to=(e.meet-e.s)*e.dir,home=e.dir>0?310:150;
+  if(e.wait){if(left>home/17)continue;e.wait=0;e.v=e.dir*e.u}
+  else if(to>0)e.u=clamp(to/max(.5,left),e.dir>0?13:9,e.dir>0?20:22);
+  else{e.u=17;if(e.s<s-330)continue;if(to<-40&&e.s-s>max(320,(RT.airAt(s)||[0])[0])){e.s=e.meet-e.dir*home;e.wait=1;continue}}   // the player never came: back round the bend, unseen
+ }else if(e.s>s+800)continue; // far ahead it waits, so a long road keeps its traffic where it was laid out
  let tv=e.u,dir=e.dir,gap=1e9;
  {
   for(const f of near)if(f!==e){const ds=(f.s-e.s)*dir;if(ds>0&&ds<gap&&ds<9+abs(e.v)*1.3&&abs(f.x-e.x)<1.75){gap=ds;tv=min(tv,max(0,f.v*dir-(ds<11?3:0)))}}
@@ -1909,7 +4126,7 @@ function raceStep(r,h,a){
  }
  if(e.hit>0){tv=0;if(abs(e.s-r.s)>28)e.hit=max(0,e.hit-h)}
  // a car left well behind comes round again ahead, out of sight; on a slow drive one that has run away drops back behind
- if(e.s<s-330&&(e.dir<0||RT.mode!=='race')||e.s>s+780&&e.dir>0&&RT.mode==='cruise'){
+ if(!e.meet&&e.s<s-330&&(e.dir<0||RT.mode!=='race')||e.s>s+780&&e.dir>0&&RT.mode==='cruise'){
   const z=e.s<s?s+560+(e.ph*97)%260:s-200-(e.ph*53)%90;
   if(z>RT.traffic.from-400&&z<RT.traffic.to&&!T.some(f=>f!==e&&abs(f.lane-e.lane)<1&&abs(f.s-z)<32)){e.s=z;e.x=e.lane;e.v=dir*e.u;e.y=0;e.hit=0}
  }
@@ -2324,7 +4541,7 @@ function home(){
  txt(best?'BEST    '+scoreTime(best):(finish/1000).toFixed(2)+' KM      /      '+(RT.mode==='cruise'?'DRIVE':RT.mode==='timetrial'?'AGAINST THE CLOCK':RT.opponents.length<2?'1 V 1':RT.opponents.length+1+' RACERS'),1219,663,small,gold,'right',1.7);credit()
 }
 // who made the people in the cars (ROUTE people:true); the licences ask for it
-function credit(){if(data.people)txt(data.people.index.credit,640,700,'11px Arial','#ffeacc9c','center',.3)}
+function credit(){const c=data.people?data.people.index.credit:data.vera&&data.vera.info.credit;if(c)txt(c,640,700,'11px Arial','#ffeacc9c','center',.3)}
 const ordinal=n=>n+(['th','st','nd','rd'][n]||'th');
 // heading and the line under it for every way a run can end: win, beaten, out of time, arrived
 function verdict(S){
@@ -2509,7 +4726,7 @@ function recover(){if(FEAT.recover&&!recT&&phase==='play'&&clock>=21&&!r.end){re
 function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,gear:1,rpm:1050,shift:0,damage:0});hurt=0;
  if(r.ents.length>1||RT.mode!=='race'){
   if(RT.park)r.s=min(r.s,max(0,RT.park.from-24));
-  if(RT.traffic){r.x=RT.startX;for(const e of r.tr)if(abs(e.s-r.s)<(e.dir<0?70:26)&&abs(e.x-r.x)<2.2)e.s=r.s+(e.dir<0?-40:60)}
+  if(RT.traffic){r.x=max(RT.startX,1.7);for(const e of r.tr)if(abs(e.s-r.s)<(e.dir<0?70:26)&&abs(e.x-r.x)<2.2)e.s=r.s+(e.dir<0?-40:60)}
  }
  if(r.p){r.p=BIKE.fresh(r.s,r.x);r.p.safe=1.6;r.po=null}}
 // ---------- scene hand-off ----------

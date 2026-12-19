@@ -2,10 +2,14 @@
 // world.js: the line of the road, the surface and building shaders, lamps, wet reflections, haze, and the drawing of all of it.
 // landmarks.js: everything that stands beside the road, district by district, and the painted sign sheet.
 const ROUTE={id:'gemini',title:'GEMINI',place:'Foundry Street',when:'Saturday 2:00 AM',length:4032,mode:'race',sky:'night',player:'bike',color:'red',
- opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',pace:.90,lane:-1.7,amp:.5},{name:'Theo',kind:'car',mesh:'v10',driver:'theo',pace:.87,lane:1.3,amp:.4},{name:'Inès',kind:'bike',color:'#e8731c',pace:.85,lane:1.9,amp:.6}],
+ opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',grid:[8,-1.5]},{name:'Aria',kind:'car',mesh:'aria',driver:'aria',grid:[8.6,1.6]},{name:'Theo',kind:'bike',color:'#c9ccd2',grid:[0,1.4]}],
+ // the few who are still about at two in the morning: met at chosen places on the straights, never in a bend
+ traffic:{density:1,lanes:[],speed:[17,20],from:150,to:4032,kinds:['offroad','taxi','saloon'],meet:[[800,3.9,1],[1010,-3.6,-1],[2110,2.7,1],[2960,-2.8,-1],[3080,2.7,1],[3610,-2.8,-1]]},
+ // on the way to another scene everybody rolls out and stops past the line; on its own the race ends on its result card
+ stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4178:0,
  corner:800,half:s=>halfW(s),startX:-1.5,fog:170,sight:17,checkpoints:[532,1264,2268,3216],
  sections:[[0,'Foundry Street'],[320,'Slip Road'],[500,'Container Terminal 5'],[1264,'North Yard'],[1800,'Coal Road'],[1968,'The Underpass'],[2268,'Refinery Road'],[2786,'Carrier Way'],[3288,'Canal Street'],[3802,'Foundry Street']],
- tunnels:[[1990,2244],[3444,3484]],parked:['sedan','suv','towncar'],people:true};
+ tunnels:[[1990,2244],[3444,3484]],parked:['sedan','suv','towncar'],people:true,rider:true};
 const finish=ROUTE.length,LOOP=ROUTE.length,roadStart=-100,track=[];
 // [from, to, degrees]: city corners. Everything between is straight. The lap closes on itself to within 15 cm.
 const bends=[[250,320,90],[460,532,-90],[1190,1264,-90],[1334,1372,45],[1380,1456,-90],[1464,1502,45],[1736,1776,-24],[1796,1836,24],[1896,1968,-90],[2268,2338,30],[2526,2656,-60],[2716,2786,30],[3216,3288,-90],[3732,3802,-90]];
@@ -79,6 +83,7 @@ void lamps(vec3 p,vec3 N,vec3 V,vec3 R,float wet,out vec3 dif,out vec3 spc){
    if(wet>0.){vec2 la=normalize(L.xy+vec2(1e-5));
     float az=1.-dot(la,ra);spc+=B.rgb*f/(d+6.)*exp(-az*mix(140.,420.,wet))*exp(-sq((L.z-R.z)*mix(3.2,5.,wet)));}
   }}
+ spc/=1.+.45*max(spc.r,max(spc.g,spc.b)); // a lamp in a puddle keeps its colour instead of burning out
 }
 float brickT(vec2 m,out float id){
  float row=floor(m.y/.092);float x=m.x+mod(row,2.)*.13;vec2 c=vec2(floor(x/.26),row);id=h21(c);
@@ -370,7 +375,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
   gl.uniformMatrix4fv(u.vp,false,M);const E=clip>-900?[eye[0],eye[1],2*clip-eye[2]]:eye;gl.uniform3fv(u.eye,E);
   gl.uniform3fv(u.air,air);gl.uniform4f(u.car,x,U,yaw,cw);gl.uniform1f(u.brake,brake);gl.uniform1f(u.rider,bike);gl.uniform1f(u.time,t);gl.uniform1f(u.plane,clip);
   gl.uniform4f(u.view,1/gl.drawingBufferWidth,1/gl.drawingBufferHeight,clip>-900||!deep?0:1,0);gl.uniform3fv(u.carP,p);gl.uniform3fv(u.carD,nose);
-  for(const c of chunks){const d=hypot(c.c[0]-eye[0],c.c[1]-eye[1])-c.r;if(d>(c.near?far*.6:min(c.sight,far*(c.sight>900?3:1)))||c.near&&clip>-900&&d>45||!inView(c.c,c.r,clip>-900?clip:undefined))continue;gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n*6,gl.UNSIGNED_INT,0)}
+  for(const c of chunks){const d=hypot(c.c[0]-eye[0],c.c[1]-eye[1])-c.r;if(!(testing&&window.nocull)&&d>(c.near?far*.6:min(c.sight,far*(c.sight>900?3:1)))||c.near&&clip>-900&&d>45&&!(testing&&window.nocull)||!inView(c.c,c.r,clip>-900?clip:undefined))continue;gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n*6,gl.UNSIGNED_INT,0)}
   u=use(airPr,['road']);gl.uniformMatrix4fv(u.vp,false,M);gl.uniform3fv(u.eye,E);gl.uniform3fv(u.rt,right);gl.uniform1f(u.time,t);gl.uniform1f(u.plane,clip);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(puffVao);gl.drawArrays(gl.TRIANGLES,0,puffN);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
  };

@@ -7,9 +7,11 @@ Open `The-13th-Sign-Siberia.html` in Chrome or Safari. It is one file and runs f
 
 **What it is.** Friday night, 1 am. You come in by a service door, go down five steps and along a concrete corridor, push through a plastic strip curtain and come out under a steel walkway into the hall: a lit glass dance floor, a DJ platform under a wall of 26 tubes, a raw steel bar under a projection, vinyl booths, a caged machine room of old computers, and three superbikes parked by a roller door. Find Gemma by the bikes. The stairs by the bar go up to the walkway, which you can walk all the way round.
 
-**Controls.** W A S D to move, Shift to run, click to look with the mouse (Esc frees it), arrow keys or Q / E to turn, R to restart at the end. A gamepad works too.
+**Friday campaign.** Before taking the key from Gemma, press E near the queue, the barman or the computer room to talk. Theo answers from behind the equipment. Call back twice and watch the floor lights. After Gemma hands over the key, walk back to the entrance to start Gemini. The second visit begins by the bikes. Read Charlie’s warning and head out again to race home.
 
-**Hand-off.** On reaching Gemma: if the address ends in `#next=<relative url>` the picture fades and the browser goes there; otherwise the end card shows.
+**Standalone controls.** W A S D to move, Shift to run, click to look with the mouse (Esc frees it), arrow keys or Q / E to turn, R to restart at the end. A gamepad works too.
+
+**Standalone hand-off.** On reaching Gemma: if the address ends in `#next=<relative url>` the picture fades and the browser goes there; otherwise the end card shows.
 
 ## How it is built
 

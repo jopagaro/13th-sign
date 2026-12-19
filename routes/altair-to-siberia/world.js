@@ -1,7 +1,7 @@
 // Route: Altair Lounge (downtown Port Aurelia) to Siberia (industrial district). A night drive, not a race.
 // world.js holds the road line, the street shader, the building kit and the per-metre street furniture.
 // landmarks.js paints the two texture sheets and places the buildings and set pieces district by district.
-const ROUTE={id:'cruise-altair-siberia',title:'ALTAIR TO SIBERIA',place:'Marlowe Street',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,
+const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,...f.c]},title:'ALTAIR TO SIBERIA',place:'Marlowe Street',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,
  opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,
  park:{from:2931,to:2951,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:90,to:2840},
@@ -29,16 +29,14 @@ let tx=0,ty=300;
 for(let j=roadStart;j<roadEnd+80;j++){track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
-// Traffic signals: one 18 s cycle, offset from crossing to crossing. Returns 0 red, 1 amber, 2 green for the main street.
-const sigState=(s,t)=>{let p=((t+s*.137)%18+18)%18;return p<8?2:p<10?1:0};
-const sigCross=(s,t)=>{let p=((t+s*.137)%18+18)%18;return p<10?0:p<16?2:1};
+// Traffic signals: red, amber, green. Where each stands in its cycle is kept in life.js.
 const sigCol=[[1,.07,.04],[1,.62,.08],[.1,1,.45]];
 const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;layout(location=3) in float hh;
-uniform mat4 vp;uniform float refl;uniform vec3 eye;out vec2 v;out vec3 w,co,rel;flat out int k;out float hz;
-void main(){vec3 p=a;if(refl>0.)p.z=a.z-hh*(1.+refl);w=p;v=b;co=c.rgb;k=int(c.a);hz=hh;rel=p-eye;gl_Position=vp*vec4(p,1.);}`,`
-in vec2 v;in vec3 w,co,rel;flat in int k;in float hz;
+uniform mat4 vp,mv[8];uniform float refl;uniform vec3 eye;out vec2 v;flat out int lf;out vec3 w,co,rel;flat out int k;out float hz;
+void main(){int q=int(c.a);lf=q/64;k=q-lf*64;vec3 p=lf>0?(mv[lf]*vec4(a,1.)).xyz:a;rel=p-eye;w=p;if(refl>0.)w.z=p.z-hh*2.;v=b;co=c.rgb;hz=lf==1||lf==2?-1.:hh;gl_Position=vp*vec4(w,1.);}`,`
+in vec2 v;in vec3 w,co,rel;flat in int k,lf;in float hz;
 precision highp sampler2DArray;
-uniform sampler2D road,forest,sig;uniform sampler2DArray walls;
+uniform sampler2D road,forest,sig,mirA,mirB;uniform float sph[5],bell;uniform vec2 res;uniform sampler2DArray walls;
 uniform vec3 eye,fogc;uniform vec4 car,bike;uniform float brake,time,refl,far;
 out vec4 frag;
 const float IX[5]=float[5](45.,235.,450.,610.,800.);
@@ -89,9 +87,20 @@ vec3 room(vec2 q,vec2 sz,float kind,vec3 r,out float glow){
  c=mix(c,vec3(.02),(1.-smoothstep(.025,.04+fw*.5,bar))*clamp(1.2-fw*2.,0.,1.));
  return mix(c,mean,clamp(fw*2.2-.35,0.,1.));
 }
-vec3 signal(float s){float p=mod(time+s*.137,18.);return p<8.?vec3(.1,1.,.45):p<10.?vec3(1.,.62,.08):vec3(1.,.07,.04);}
+vec3 signal(int i){float p=sph[i];return p<8.?vec3(.1,1.,.45):p<10.?vec3(1.,.62,.08):vec3(1.,.07,.04);}
 float puddle(vec2 p){return max(0.,(texture(road,p*.134).r*.78+texture(road,p*.79).r*.22-.53)*3.);}
+// What the wet ground gives back. The street is drawn a second time, upside down and small (mirrorStreet), and smeared: puddles keep some of its shape,
+// plain asphalt only streaks of its colours, broken by the grain of the surface. The grain is fixed to the ground, the picture to the mirror, so both stay put.
+vec3 wetLook(float wtr,float grain,float d){
+ float ct=clamp((eye.z-w.z)/d,0.,1.),fr=.035+.965*pow(1.-ct,4.6),near_=clamp(13./d,.12,1.3);
+ vec2 n=vec2(texture(road,w.xy*.83).r,texture(road,w.xy*.47+.37).r)-.5,m=vec2(texture(road,w.xy*2.9).r,texture(road,w.xy*2.3+.61).r)-.5;
+ vec2 sc=gl_FragCoord.xy/res,o=(n*vec2(.05,.17)+m*vec2(.035,.12))*near_;
+ float pud=smoothstep(.12,.75,wtr)*exp(-d*d/2600.);
+ vec3 a=texture(mirA,sc+o*.3).rgb,b=texture(mirB,sc+o).rgb;
+ float brk=.35+1.15*smoothstep(.2,.8,grain+m.x*.6);
+ return mix(b*brk*(.3+.5*wtr),a*(.75+.25*brk),pud)*fr*(.75+.5*wtr);}
 void main(){
+if(refl>0.&&hz<-.04)discard;
 float d=length(w-eye);
 vec3 col=co,em=vec3(0.);
 if(k==1){
@@ -105,7 +114,7 @@ if(k==1){
  for(int i=0;i<5;i++){float dy=y-IX[i];inter=max(inter,1.-smoothstep(7.,7.5,abs(dy)));
   cw=max(cw,1.-smoothstep(1.35,1.45,abs(abs(dy)-9.7)));
   stopb=max(stopb,(1.-smoothstep(.2,.28,abs(dy+12.8)))*step(.3,x));
-  wash+=signal(IX[i])*exp(-sq((dy+15.)/11.));}
+  wash+=signal(i)*exp(-sq((dy+15.)/11.));}
  float gut=smoothstep(kw-1.15,kw-.1,abs(x))*(1.-inter);
  float wtr=max(max(0.,(u*.78+grain*.22-.53)*3.)*(1.-.85*zFw),gut*(.25+.7*u));
  float drip=zFw*smoothstep(.71,.8,texture(road,w.xy*.05).r);wtr=max(wtr,drip);
@@ -158,6 +167,7 @@ if(k==1){
  // light baked from signs, windows and lanterns
  col+=co*(albedo*rou*1.7+reflectance*.07);
  col+=wash*reflectance*.085*inX;
+ if(refl<=0.)col+=wetLook(wtr,grain,d)*(1.-.5*zBr);
  vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
  D.x-=car.z*D.y;E.x-=bike.z*E.y;
  col+=vec3(1.,.929,.736)*cone(D)*car.w*(.13+.31*u+.19*wtr);
@@ -206,7 +216,7 @@ else if(k==11){
  float joint=max(smoothstep(.465,.49,abs(fract(pv.x)-.5)),smoothstep(.465,.49,abs(fract(pv.y)-.5)))*clamp(1.-fw*3.,0.,1.);
  vec3 alb=vec3(.2,.195,.2)*(.55+.62*u)*(.8+.32*g)*(1.-.4*joint);
  float wet=smoothstep(.5,.75,u+joint*.2);
- col=alb*co+co*wet*.045;
+ col=alb*co+co*wet*.045;if(refl<=0.)col+=wetLook(wet*.35,g,d)*.4;
 }else if(k==26||k==27){
  vec3 V=normalize(rel),N=normalize(cross(dFdx(rel),dFdy(rel)));if(dot(N,V)>0.)N=-N;N=normalize(vec3(N.xy,0.)+1e-5);
  vec3 T=vec3(-N.y,N.x,0.),rr=vec3(dot(V,T),-V.z,-dot(V,N));float kind=co.r,glow;vec2 sz=co.gb,q=v;bool open=kind>=10.&&kind<100.;if(open)kind-=10.;
@@ -228,6 +238,9 @@ else if(k==11){
  // chasing lamps round a marquee
  vec2 f=fract(v)-.5;float n=floor(v.x+v.y+.01),fw=fwidth(v.x)+fwidth(v.y),c=mod(n-floor(time*7.),3.);
  float on=c<.5?1.5:.45,b=exp(-dot(f,f)*14.);col=co*mix(b*on+.09,.42,clamp(fw*1.5-.4,0.,1.));em=col;
+}else if(k==30){
+ // warning lamps at the bridge: two that take turns
+ vec2 q=v-.5;float h=dot(q,q);if(h>.25)discard;float on=bell*step(.5,fract(time*.95+co.r));col=vec3(1.,.07,.03)*(.07+on*(.7+1.3*exp(-h*9.)));
 }else if(k==29){
  // roller shutter: horizontal slats
  float r=abs(fract(v.y)-.5)*2.,fw=fwidth(v.y);col=co*mix(.8,.5+.6*r,clamp(1.-fw*1.5,0.,1.))*(.65+.5*texture(road,vec2(w.x+w.y,w.z)*.17).r);
@@ -239,7 +252,7 @@ else if(k==11){
 }else if(k==22){vec4 q=texture(sig,v);if(q.a<.5)discard;col=q.rgb*co;em=col;}
 else if(k==23){
  // Signal lens: co.r lens (0 red 1 amber 2 green, +3 for the cross street), co.g crossing / 1000
- float id=floor(co.r+.5),s=co.g*1000.,p=mod(time+s*.137,18.);
+ float id=floor(co.r+.5),p=sph[int(co.b*8.+.5)];
  float stt=p<8.?2.:p<10.?1.:0.;if(id>2.5){id-=3.;stt=p<10.?0.:p<16.?2.:1.;}
  vec3 lens=id<.5?vec3(1.,.07,.04):id<1.5?vec3(1.,.62,.08):vec3(.1,1.,.45);
  vec2 q=v-.5;float h=dot(q,q);if(h>.25)discard;
@@ -257,14 +270,7 @@ else if(k==23){
  float r=abs(fract(v.x)-.5)*2.,fw=fwidth(v.x);
  col=co*mix(.8,.55+.5*r,clamp(1.-fw*1.5,0.,1.))*(.7+.45*texture(road,vec2(w.x+w.y,w.z)*.11).r);
 }
-if(refl>0.){
- // Mirror pass: the lit parts of signs and windows, laid into the wet ground
- float zr=w.z+hz*refl,t=(zr-eye.z)/min(-.001,w.z-eye.z);vec3 g=eye+(w-eye)*t;
- float wet=puddle(g.xy),gr=texture(road,g.xy*.9).r,gd=length(g-eye);
- float amt=(.1+.62*wet)*(.55+.6*gr)*exp(-hz/16.)*(1.-smoothstep(far*.45,far*.95,gd));
- frag=vec4(em*amt,1.);return;
-}
-float fog=smoothstep(7.,far,d);
+float fog=smoothstep(7.,far,d);if((lf==1||lf==2)&&bell>0.)fog=mix(fog,smoothstep(50.,far*2.6,d)*.8,bell);
 if(k==11||k==13||k==27)fog=smoothstep(60.,far*4.2,d)*.86;
 if(k==12)fog=smoothstep(30.,far*2.4,d)*.8;
 if(k==17||k==7||k==22||k==23||k==28)fog*=.5;if(k==26)fog*=.8;
@@ -272,20 +278,18 @@ if(k==2&&d>far-10.){if(d>far+6.)discard;fog=mix(fog,1.,smoothstep(far-10.,far+6.
 if(k!=1&&k!=7&&k!=17&&k!=22&&k!=23&&k<11||k==18||k==24||k==25||k==29||k>=40)col+=vec3(.15,.11,.065)*exp(-sq((d-10.)/10.))*max(.0,1.-abs(w.z-eye.z)*.45)*.2*car.w;
 frag=vec4(mix(col,fogc,fog*.94),1.);}`);
 // ---------- geometry store ----------
-// Vertex: position, uv, colour, material, height above the road. Three lists per 48 m of road:
-// g ground (road, sidewalks), o everything standing on it, m the lit quads drawn again as reflections.
+// Vertex: position, uv, colour, material (+64 x mover, see life.js), height above the road. Two lists per 48 m of road:
+// g ground (road, sidewalks), o everything standing on it.
 const CL=48,chunks=[],beacons=[],allBeacons=[],lights=[],lightGrid=new Map,occ=[],props=[],steam=[];
 let cur=null,ZR=0,PASS=0,curS=0;
-const newChunk=(lo,hi)=>({lo,hi,g:[],o:[],m:[]});
+const newChunk=(lo,hi)=>({lo,hi,g:[],o:[]});
 function setS(s){curS=s;cur=chunks[clamp(floor((s-roadStart)/CL),0,chunks.length-1)];ZR=height(s)}
-function vtx(arr,p,u,v,c,k){arr.push(p[0],p[1],p[2],u,v,c[0],c[1],c[2],k,p[2]-ZR)}
-const EMK={7:1,17:1,22:1,23:1,26:1,28:1};
+function vtx(arr,p,u,v,c,k){arr.push(p[0],p[1],p[2],u,v,c[0],c[1],c[2],k+64*LEAF,p[2]-ZR)}
 function q(A,B,C,D,col,k=0,uv=[0,0,1,1],cols){
  if(!PASS)return;
  const [x,y,r,b,x2=x,r2=r]=uv,P=[[A,x,y,0],[B,r,y,1],[C,r2,b,2],[A,x,y,0],[C,r2,b,2],[D,x2,b,3]];
  const arr=k===1||k===18?cur.g:cur.o;
  for(const [w,u,v,i] of P)vtx(arr,w,u,v,cols?cols[i]:col,k);
- if(EMK[k]&&!cur.far&&(k!==26||col[0]>=3)&&min(A[2],C[2])-ZR<24)for(const [w,u,v,i] of P)vtx(cur.m,w,u,v,cols?cols[i]:col,k)
 }
 // ---------- baked light ----------
 // Every lamp, sign and lit window is listed in a first pass over the scene; the second pass shades walls,
@@ -294,7 +298,7 @@ function light(p,c,r=1,o={}){
  if(PASS===0){
   if(!o.glowOnly){const L={p,c:mul(c,o.i??1),r:o.reach??(4+r*2.2),st:o.st?1:0},key=floor(p[0]/40)+','+floor(p[1]/40);
    lights.push(L);(lightGrid.get(key)||lightGrid.set(key,[]).get(key)).push(L)}
- }else if(!o.noGlow)allBeacons.push({s:curS,p,c,r,dyn:o.dyn})
+ }else if(!o.noGlow)allBeacons.push({s:curS,p,c,r,dyn:o.dyn,mv:LEAF})
 }
 const AMB=[[.2,.225,.31],[.17,.17,.22],[.13,.115,.11],[.17,.19,.25],[.16,.135,.115]];
 function shade(p,n,road=false){
@@ -368,7 +372,7 @@ const walk=s=>4.6-2.3*sm(890,940,s)+.4*sm(1490,1540,s);
 function street(){
  const steel=[.43,.47,.515],ash=[.135,.14,.16],iron=[.09,.1,.105],globe=[1,.9,.66];
  for(let s=roadStart;s<roadEnd;s+=2){
-  setS(s);const b=s+2,kw=kerb(s),kw2=kerb(b),z=zone(s),cross=crossings.some(c=>abs(s+1-c)<7.5),onBridge=s>=1870&&s<2090,deck=s>=1898&&s<2062;
+  setS(s);LEAF=s>=SPAN[0]&&s<SPAN[2]?s<SPAN[1]?1:2:0;const b=s+2,kw=kerb(s),kw2=kerb(b),z=zone(s),cross=crossings.some(c=>abs(s+1-c)<7.5),onBridge=s>=1870&&s<2090,deck=s>=1898&&s<2062;
   // road surface in four strips so the baked sign light has somewhere to live
   const X=[-1,-.5,0,.5,1];
   for(let i=0;i<4;i++){
@@ -397,6 +401,7 @@ function street(){
   if(s%12===0&&!cross&&!deck)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
   streetLamps(s,z,kw,cross)
  }
+ LEAF=0
 }
 function streetLamps(s,z,kw,cross){
  const steel=[.3,.32,.35],iron=[.07,.075,.08],wood=[.2,.15,.11];
@@ -468,11 +473,11 @@ function buildRoad(){
  for(let lo=roadStart;lo<roadEnd;lo+=CL)chunks.push(newChunk(lo,lo+CL));
  const far=[];FAR=(a,b)=>{const c=newChunk(a,b);c.far=1;far.push(c);return c};
  for(PASS=0;PASS<2;PASS++){
-  seed=1906;far.length=0;occ.length=0;props.length=0;steam.length=0;
-  street();cityBlocks()
+  seed=1906;far.length=0;occ.length=0;props.length=0;steam.length=0;folk.length=0;castAt=0;LEAF=0;
+  street();cityBlocks();passersBy()
  }
  for(const c of [...chunks,...far]){
-  for(const n of ['g','o','m']){
+  for(const n of ['g','o']){
    const a=c[n];c[n]=null;if(!a.length)continue;
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(new Float32Array(a));
    attr(0,3,gl.FLOAT,40,0);attr(1,2,gl.FLOAT,40,12);attr(2,4,gl.FLOAT,40,20);attr(3,1,gl.FLOAT,40,36);
@@ -503,12 +508,12 @@ function hidden(p){
 let nearOcc=[];
 // The glow list the HUD draws: nearby lights that are in view, signals in their present colour, the guide's lamps.
 function glowList(s,t){
- beacons.length=0;nearOcc=occ.filter(o=>o.hi>s-120&&o.lo<s+260);
+ beacons.length=0;beacons.push(...veraLamps());nearOcc=occ.filter(o=>o.hi>s-120&&o.lo<s+260);
  for(const a of allBeacons){
-  if(a.s<s-70||a.s>s+150)continue;
-  const dx=a.p[0]-eye[0],dy=a.p[1]-eye[1],dz=a.p[2]-eye[2];
-  if(dx*fwd[0]+dy*fwd[1]+dz*fwd[2]<.5||hidden(a.p))continue;
-  beacons.push({s,p:a.p,c:a.dyn?a.dyn(t):a.c,r:a.r})
+  if(a.s<s-70||a.s>s+(a.mv===1||a.mv===2?230:150))continue;const p=a.mv?mv(MOVE[a.mv],a.p).slice(0,3):a.p;
+  const dx=p[0]-eye[0],dy=p[1]-eye[1],dz=p[2]-eye[2];
+  if(dx*fwd[0]+dy*fwd[1]+dz*fwd[2]<.5||hidden(p))continue;
+  beacons.push({s,p,c:a.dyn?a.dyn(t):a.c,r:a.r})
  }
 }
 function signs(){
@@ -519,40 +524,50 @@ function signs(){
  for(let i=0;i<8;i++)gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,0,512*i,512,512);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(textures.walls);delete textures.walls;
  gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D_ARRAY,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.activeTexture(gl.TEXTURE0);
- districtFog()
+ mirrorSetup()
 }
 let wallTex=null;
-// The kit fades every vehicle into one blue night. Here the air changes colour on the way, so give its shader the local fog.
-function districtFog(){
- const src=gl.getAttachedShaders(vehicle.p).map(o=>gl.getShaderSource(o)),i=src.findIndex(t=>/out vec4 frag/.test(t)),a='float fog=smoothstep(26.,178.,length(eye-w));',b='vec3(.105,.137,.21),fog)';
- if(i<0||!src[i].includes(a)||!src[i].includes(b))return;
- const cut=t=>t.replace('#version 300 es\nprecision highp float;\n','');
- const n=program(cut(src[1-i]),cut(src[i]).replace('out vec4 frag;','uniform vec4 air;out vec4 frag;').replace(a,'float fog=smoothstep(14.,air.w,length(eye-w))*.94;').replace(b,'air.rgb,fog)'));
- vehicle.p=n.p;vehicle.u=n.u
-}
 const fogOf=s=>{
  const d=sm(1500,1700,s),e=sm(2080,2500,s),f=sm(2500,2900,s);
  return {far:mix(mix(250,200,sm(880,1000,s)),mix(160,96,f*.6+e*.4),max(d*.5,e)),c:lerp(lerp([.078,.097,.16],[.1,.095,.105],d),[.135,.108,.088],e)}
 };
 let fogNow=fogOf(0);
+const drawGuide=()=>{if(RT.opponents[0]&&r.o[0])RT.opponents[0].lane=mix(2.1,6.55,sm(2928,2950,r.o[0].s))};
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
- clockNow=t;fogNow=fogOf(s);RT.fog=fogNow.far;nightSky(s);
+ clockNow=t;eyeRoad=s;fogNow=fogOf(s);RT.fog=fogNow.far;nightSky(s);
  // Aria draws in to the kerb as she reaches the club
- if(RT.opponents[0]&&r.o[0])RT.opponents[0].lane=mix(2.1,6.55,sm(2928,2950,r.o[0].s));
- const u=use(envPr,['road','forest','sig']);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.uniform1i(u.walls,3);gl.activeTexture(gl.TEXTURE0);
- gl.uniform4f(u.car,x,s,yaw,1);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,brake);
- gl.uniform1f(u.time,clockNow);gl.uniform1f(u.far,fogNow.far);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.refl,0);
- const ahead=min(430,fogNow.far+150),behind=viewBack;
- const vis=chunks.filter(c=>c.far?s>=c.lo&&s<=c.hi:c.lo+CL>=s-behind&&c.lo<s+ahead);
- const run=n=>{for(const c of vis)if(c[n]){gl.bindVertexArray(c[n].vao);gl.drawArrays(gl.TRIANGLES,0,c[n].n)}};
- run('g');
- // reflections: only where the mirrored light lies behind ground already drawn
- gl.uniform1f(u.refl,1.5);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthFunc(gl.GREATER);gl.depthMask(false);
- run('m');
- gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(u.refl,0);
- run('o');
+ drawGuide();
+ moveNow();
+ const ahead=min(430,fogNow.far+150),behind=viewBack,vis=chunks.filter(c=>c.far?s>=c.lo&&s<=c.hi:c.lo+CL>=s-behind&&c.lo<s+ahead);
+ const run=(list,n)=>{for(const c of list)if(c[n]){gl.bindVertexArray(c[n].vao);gl.drawArrays(gl.TRIANGLES,0,c[n].n)}};
+ const ready_=refl=>{const u=use(envPr,['road','forest','sig']);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.uniform1i(u.walls,3);
+  [mirrorA,mirrorB].forEach((m,i)=>{gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(gl.TEXTURE_2D,refl?textures.road:m.t)});gl.uniform1i(u.mirA,4);gl.uniform1i(u.mirB,5);gl.activeTexture(gl.TEXTURE0);
+  gl.uniform4f(u.car,x,s,yaw,1);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,brake);gl.uniform2f(u.res,scene.width,scene.height);gl.uniformMatrix4fv(u['mv[0]'],false,moveBuf);gl.uniform1fv(u['sph[0]'],lifeOf(r).sig);
+  gl.uniform1f(u.bell,lifeOf(r).bell);gl.uniform1f(u.time,clockNow);gl.uniform1f(u.far,fogNow.far);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.refl,refl)};
+ mirrorStreet(()=>{ready_(1);run(vis.filter(c=>!c.far&&c.lo<s+230&&c.lo+CL>s-12),'o')});
+ ready_(0);run(vis,'g');run(vis,'o');
  gl.bindVertexArray(null);
- drawProps(s);drawSteam(s);glowList(s,t)
+ drawFolk(s,t);drawSteam(s);glowList(s,t)
+}
+// ---------- the street in the wet road ----------
+// mirror0: the street upside down, small. mirrorA: the same smeared a little along the fall of the light. mirrorB: smeared a lot.
+let mirror0,mirrorA,mirrorB;
+const smearPr=program(full,`in vec2 uv;uniform sampler2D src;uniform vec2 st;out vec4 frag;
+void main(){vec3 c=vec3(0.);float n=0.;for(int i=-7;i<=7;i++){float y=float(i)/7.,k=exp(-y*y*2.6);for(int j=-1;j<=1;j++){float q=k*(j==0?1.:.5);c+=q*min(texture(src,uv+vec2(float(j)*st.x,y*st.y)).rgb,1.6);n+=q;}}frag=vec4(c/n,1.);}`);
+function mirrorSetup(){
+ const make=(w,h,deep)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+  for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  if(deep){const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {t,f,w,h}};
+ mirror0=make(480,270,1);mirrorA=make(320,180);mirrorB=make(160,90);gl.bindTexture(gl.TEXTURE_2D,null)
+}
+function mirrorStreet(draw){
+ const home_=gl.getParameter(gl.FRAMEBUFFER_BINDING),on=m=>{gl.bindFramebuffer(gl.FRAMEBUFFER,m.f);gl.viewport(0,0,m.w,m.h)},c=fogNow.c;
+ on(mirror0);gl.clearColor(c[0]*.3,c[1]*.3,c[2]*.3,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);draw();
+ gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+ for(const [a,b,x,y] of [[mirror0,mirrorA,.0025,.03],[mirrorA,mirrorB,.006,.16]]){on(b);const u=use(smearPr);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.uniform1i(u.src,0);gl.uniform2f(u.st,x,y);gl.drawArrays(gl.TRIANGLES,0,3)}
+ gl.enable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,home_);gl.viewport(0,0,scene.width,scene.height)
 }
 let clockNow=0,viewBack=90;
 // Sky: the painted cloud sheet above, the glow of the city along the horizon.
@@ -573,27 +588,19 @@ function parked(kind,s,x,yaw,paint,o={}){
  if(PASS!==1)return;
  const m=mm(tr(at(s,x,o.z||0)),mm(rz(-heading(s)-yaw),o.lean?ry(o.lean):I));
  props.push({kind,s,m,paint});
- // contact shadow
- const L=kind==='996'?1.0:kind.startsWith('man')?.34:2.3,W=kind==='996'?.3:kind.startsWith('man')?.3:.95,c=(a,b)=>mv(m,[a*W,b*L,.012]).slice(0,3);
- setS(s);q(c(-1,1),c(1,1),c(1,-1),c(-1,-1),[.004,.004,.006])
 }
-function drawProps(s){
- const list=[],far=min(270,fogNow.far+40);
+// the kit draws these with its own vehicles
+function parkedInView(){
+ const list=[],s=eyeRoad,far=min(270,fogNow.far+40);
  for(const p of props){
-  if(p.s<s-70||p.s>s+far||p.kind.startsWith('man')&&p.s>s+130)continue;
-  const m=CARMESH[p.kind];if(!m||m.rig===undefined&&!m.stat&&!m.parts)continue;
-  const to=[p.m[12]-eye[0],p.m[13]-eye[1],p.m[14]-eye[2]];
-  const fx=dot(to,fwd),sx=abs(dot(to,right));if(fx<-4||sx>fx*16/9/focus+6)continue;
+  if(p.s<s-70||p.s>s+far)continue;const m=CARMESH[p.kind];if(!m)continue;
+  const to=[p.m[12]-eye[0],p.m[13]-eye[1],p.m[14]-eye[2]],fx=dot(to,fwd),sx=abs(dot(to,right));if(fx<-4||sx>fx*16/9/focus+6)continue;
   if(hypot(...to)>60&&hidden([p.m[12],p.m[13],p.m[14]+1]))continue;
-  list.push({m,k:'car',s:0,M:p.m,paint:p.kind==='taxi'||p.kind==='v10'?null:p.paint,brake:0,lean:0,steer:0,d:hypot(...to),vis:true})
+  list.push({m,k:p.kind==='996'?'bike':'car',s:0,M:p.m,paint:p.kind==='taxi'||p.kind==='v10'?null:p.paint,brake:0,lean:0,steer:0,d:hypot(...to),vis:1,hide:p.kind==='996'?NOBODY:null})
  }
- const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
- gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);gl.uniform1f(u.fingers,0);if(u.air)gl.uniform4f(u.air,...fogNow.c,fogNow.far);
- if(!list.length)return;
- const keep=fleetList,car=RIGS[0],bike=RIGS[20];fleetList=list;RIGS[0]=car.filter(i=>i<20);RIGS[20]=bike.filter(i=>i<32);
- const glass=fleetDraw(u,0,0,s);fleetList=keep;RIGS[0]=car;RIGS[20]=bike;
- gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const g of glass)g();gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)
+ const v=veraSeen(clockNow);if(v)list.push(v);return list
 }
+const NOBODY=Array.from({length:40},(_,i)=>32+i);let eyeRoad=0;
 // ---------- steam ----------
 const steamPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;uniform mat4 vp;uniform vec3 rt;uniform float time;out vec2 v;out float seed;
 void main(){float t=fract(time*.11*(.7+.6*fract(b.z*7.3))+b.z),r=b.z*0.+(.5+2.4*t);
@@ -601,8 +608,8 @@ void main(){float t=fract(time*.11*(.7+.6*fract(b.z*7.3))+b.z),r=b.z*0.+(.5+2.4*
  v=vec2(b.x,b.y);seed=b.z+t*.0;gl_Position=vp*vec4(p,1.);v=vec2(b.x,b.y);seed=t;}`,`
 in vec2 v;in float seed;uniform sampler2D road;uniform vec3 tintc;uniform float time;out vec4 frag;
 void main(){float h=dot(v,v);if(h>1.)discard;float n=texture(road,v*.21+vec2(seed*.3,time*.03)).r;
- float a=(1.-h)*(1.-h)*smoothstep(0.,.15,seed)*(1.-seed)*(.35+.9*n)*.42;frag=vec4(tintc,a);}`);
-function steamAt(s,x,c=[.55,.5,.45]){if(PASS===1){const p=at(s,x,.05);for(let i=0;i<5;i++)steam.push({p,ph:rnd(),c,s})}}
+ float a=(1.-h)*(1.-h)*smoothstep(0.,.15,seed)*(1.-seed)*(.35+.9*n)*.62;frag=vec4(tintc,a);}`);
+function steamAt(s,x,c=[.55,.5,.45]){if(PASS===1){const p=at(s,x,.05);for(let i=0;i<9;i++)steam.push({p,ph:rnd(),c,s})}}
 function drawSteam(s){
  if(!steam.length)return;
  if(!steamVao){

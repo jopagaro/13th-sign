@@ -239,7 +239,7 @@ streetLamp(5.95,88,1,1,30);streetLamp(-5.95,100,-1,1,30);streetLamp(5.95,-10,1,1
  const x2=6.25,y2=63.4;cyl(x2,y2,KH,KH+1.0,.15,.12,42,8);cyl(x2,y2,KH+1.0,5.2,.09,.075,42,8);signal(x2-.32,y2,3.6,-1,1);
  py(y2-.03,-1,x2-.75,x2+.75,4.55,4.83,11,TX.marlowe);py(y2+.03,1,x2-.75,x2+.75,4.55,4.83,11,TX.marlowe);px(x2-.03,-1,y2-.7,y2+.7,4.86,5.14,11,TX.front);px(x2+.03,1,y2-.7,y2+.7,4.86,5.14,11,TX.front);block(x2-.25,y2-.25,x2+.25,y2+.25);
  const x3=-6.25,y3=63.4;cyl(x3,y3,KH,KH+1.0,.15,.12,42,8);cyl(x3,y3,KH+1.0,6.6,.1,.08,42,8);tube([x3,y3,6.3],[x3+5.4,y3,6.7],.06,42,6);signal(x3+5.0,y3+.05,5.5,1,0);signal(x3+2.4,y3+.05,5.35,1,0);signal(x3+.32,y3,2.6,1,1)}
-for(const y of [8.6,14.2,19.2,29.6,35.2,43.8,49.4,55.0])meter(6.02,y);for(const y of [10.5,21,34,46,57])meter(-6.02,y);
+for(const y of [8.6,14.2,20.1,29.6,35.2,43.8,49.4,55.0])meter(6.02,y);for(const y of [10.5,21,34,46,57])meter(-6.02,y);
 hydrant(6.25,51.6);litter(6.45,12.6);litter(-6.45,24.6);litter(6.5,58.2);
 // a kerbside sign for the valet bay
 cyl(6.02,29.0,KH,KH+2.5,.025,.025,54,6);px(5.99,-1,28.78,29.22,KH+1.9,KH+2.5,8,TX.nopark);px(6.05,1,28.78,29.22,KH+1.9,KH+2.5,54);block(5.9,28.9,6.15,29.1);
@@ -251,9 +251,12 @@ const STEAM=[7.6,16.2];pz(KH+.003,STEAM[0]-.45,STEAM[1]-.3,STEAM[0]+.45,STEAM[1]
 // ---------- vehicles ----------
 // the 911 at the kerb outside the door, Vera's Ducati on its stand behind it, and the rest of the street parked up
 const car=(mesh,x,y,h,tint,L=4.9,W=1.9,lean=0)=>{VEH.push({mesh,x,y,h,tint,lean,sx:W/2,sy:L/2});if(y>0&&y<64)block(x-W/2-.22,y-L/2-.22,x+W/2+.22,y+L/2+.22)};
+const params=new URLSearchParams(location.hash.slice(1));
+const outbound=params.get('m')==='friday'&&params.get('s')==='leaving';
 const PX=4.52;
 car('911',PX,21.5,0,[1.1,.80,.55],4.35,1.7);const PORSCHE=VEH[0];
-VEH.push({mesh:'ducati',x:4.72,y:17.05,h:-.62,tint:[1,1,1],lean:.197,sx:.5,sy:.8});block(4.0,16.2,5.5,17.9);
+if(outbound)car('aria',PX,16.45,0,[1,.045,.025],4.3,1.95);
+else {VEH.push({mesh:'ducati',x:4.72,y:17.05,h:-.62,tint:[1,1,1],lean:.197,sx:.5,sy:.8});block(4.0,16.2,5.5,17.9)}
 car('sedan',PX,11.3,0,[.36,.38,.42]);car('suv',PX+.02,4.9,0,[.03,.07,.05],4.85,1.95);car('towncar',PX,31.6,0,[.012,.012,.016],5.55,1.95);car('suv',PX,38.9,0,[.2,.21,.23],4.85,1.95);car('sedan',PX-.03,45.4,0,[.02,.035,.1]);car('911',PX,55.6,0,[.25,.26,.3],4.35,1.7);
 car('sedan',-PX,8.4,PI,[.018,.018,.022]);car('suv',-PX,15.0,PI,[.3,.3,.32],4.85,1.95);car('towncar',-PX+.03,33.6,PI,[.22,.2,.17],5.55,1.95);car('sedan',-PX,40.6,PI,[.16,.02,.03]);car('suv',-PX,47.2,PI,[.015,.016,.02],4.85,1.95);car('911',-PX,56.2,PI,[.02,.02,.026],4.35,1.7);
 car('sedan',PX,84,0,[.2,.2,.22]);car('suv',-PX,92,PI,[.05,.05,.06],4.85,1.95);car('towncar',PX,97,0,[.02,.02,.03],5.55,1.95);car('sedan',-PX,-8,PI,[.25,.25,.27]);car('suv',PX,-4,0,[.02,.02,.03],4.85,1.95);
@@ -262,7 +265,7 @@ car('sedan',PX,84,0,[.2,.2,.22]);car('suv',-PX,92,PI,[.05,.05,.06],4.85,1.95);ca
 // the whole street between the two frontages, kerb to kerb and both pavements, and the recess in front of Altair's doors
 const AREAS=[[FB+.5,3,FA-.45,61],[FA-.6,DY-1.05,FA+REC-.5,DY+1.05]],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
 const floorZ=(x,y)=>abs(x)>RW&&(y<64||y>76)?KH:0;
-const CARH={'911':1.35,ducati:1.25,sedan:1.5,suv:1.9,towncar:1.55};
+const CARH={aria:1.21,'911':1.35,ducati:1.25,sedan:1.5,suv:1.9,towncar:1.55};
 const POSTS=[...[-2.35,2.35].map(d=>[9.7,DY+d-.38,0,10.46,DY+d+.38,2.5]),[6.05,27.8,0,6.95,28.7,1.5],[FB,13.6,3.2,FB+2.45,18.4,5],[FB,37.8,2.7,FB+1.25,43,3.7]];
 const CAM=[[FB+.35,-20,FA-.35,63.5],[FA-.5,DY-1.3,FA+REC-.35,DY+1.3],[-30,64.5,30,75.5]],inC=(x,y,z)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3])&&!VEH.some(v=>z<CARH[v.mesh]+.2&&abs(x-v.x)<v.sx+.12&&abs(y-v.y)<v.sy+.12)&&!POSTS.some(b=>x>b[0]&&x<b[3]&&y>b[1]&&y<b[4]&&z>b[2]&&z<b[5]);
 const CARPOS={x:PX,y:21.5,z:0,h:0},OUT=DATA.ecar?DATA.ecar.out.mark:[-1.24,-1,.96],START={x:PX+OUT[0],y:21.5+OUT[1],h:OUT[2]};   // where he stands once he has shut the car door
@@ -474,10 +477,16 @@ const npcs=[{...makeChar(9.55,DY+1.75,-1.9,man('doorman',1)),still:1,clip:'stand
  {...makeChar(7.35,44,PI,W_INFO?W_INFO.looks.halter_charcoal:LOOKS[4]),a:5,b:58,dir:-1,lane:7.35,lo:6.9,hi:7.9,wait:0},{...makeChar(-7.5,12,0,man('brown_blazer',3)),a:5,b:58,dir:1,lane:-7.5,lo:-8.4,hi:-6.9,wait:0}];
 // two friends waiting in the roped line, the nearer one looking toward the doorman
 if(W_INFO)npcs.push({...makeChar(9.08,23.62,.35,W_INFO.looks.slip_champagne),still:1,clip:'stand'},{...makeChar(9.0,22.55,.12,{...W_INFO.looks.midnight,face:0}),still:1,clip:'talk'});
+const aria=outbound&&makeChar(6.85,18.08,.2,{...W_INFO.looks.slip_champagne,hairdo:'waves',hair:[.75,.74,.74],sweater:[.66,.49,.31],trousers:[.66,.49,.31],metal:[.78,.6,.32]});
+if(aria){
+ // Move the woman in champagne out of the queue before Aria comes out.
+ npcs.splice(-2,1);
+ npcs.push(Object.assign(aria,{still:1,clip:'stand'}));
+}
 const chars=[player,...npcs];
 // getting out of the 911 is ../entercar's work: its mesh with a door that opens, its clip, its cameras. Without it the scene simply starts with him standing there
 let CAR=null;
-if(DATA.ecar&&window.EnterCar){CAR=EnterCar({...CARPOS,data:DATA.ecar,clips:info.clips,stay:1,on:n=>carSound(n),onOut:p=>{camX=p.x;camY=p.y;camYaw=p.h;camPitch=.1;camD=2.2;lastLook=-9;state='play'}});
+if(DATA.ecar&&window.EnterCar){CAR=EnterCar({...CARPOS,data:DATA.ecar,clips:info.clips,stay:1,missionHandoff:outbound,onSeated:()=>{if(outbound&&inRun())S13().goal()},on:n=>carSound(n),onOut:p=>{camX=p.x;camY=p.y;camYaw=p.h;camPitch=.1;camD=2.2;lastLook=-9;state='play'}});
  CAR.mesh(gl,b64(DATA.car));glows.push(...CAR.glows);for(const l of CAR.lights){l.sp=0;lamps.push(l)}}
 
 // ---------- painted signs ----------
@@ -545,7 +554,14 @@ const $=id=>document.getElementById(id);
 function reset(){Object.assign(player,{x:START.x,y:START.y,z:0,h:START.h,v:0,vx:0,vy:0});camZ=0;camYaw=START.h;camPitch=.1;camX=player.x;camY=player.y;state='play';lastLook=-9;used=0;$('end').style.opacity=0;$('fade').style.opacity=0}
 // the opening: the car has just pulled in, engine idling and lamps on; he switches off and gets out. E, Space or Enter skips it
 let openT=0;
-function opening(){reset();if(!CAR)return;CAR.sit(player);state='opening';openT=0;$('prompt').style.opacity=0;$('goal').textContent=''}
+function opening(){reset();
+ if(outbound){
+  camX=player.x=10.1;camY=player.y=DY;camYaw=player.h=-2.02;
+  player.z=camZ=KH;camD=1.2;
+  $('prompt').lastChild.textContent='Get in the Porsche';
+  return;
+ }
+ if(!CAR)return;CAR.sit(player);state='opening';openT=0;$('prompt').style.opacity=0;$('goal').textContent=''}
 function skipOpening(){CAR.reset(player);reset()}
 // through the doors: fade, then on to the next scene if one was named, otherwise this scene's own end card
 function enter(){state='leaving';const S=snd();if(S){if(inRun()){const m=S.music.state();if(m.cue==='altair'&&m.section==='loop')S13().flag('music.bar',(m.bar+2)%64)}   // the club goes on from the same place in the tune
@@ -577,10 +593,10 @@ function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='ope
  if(sim){f=sim.f;r=sim.r;run=sim.run;use=sim.use}if(state!=='play')f=r=0;
  if(S13()&&S13().busy){f=r=0;use=0;keys.KeyE=keys.KeyF=0}   // the phone or a fade is up
  // out of the car: Vera texts
- if(state==='play'&&inRun()&&!texted&&clock>1){texted=true;S13().phone.receiveScript('vera-altair')}
+ if(!outbound&&state==='play'&&inRun()&&!texted&&clock>1){texted=true;S13().phone.receiveScript('vera-altair')}
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=state!=='play'?0:to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
- p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;if(state!=='opening'){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
+ p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;if(state!=='opening'&&state!=='boarding'){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
  const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
@@ -590,6 +606,25 @@ function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='ope
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,n.lo,n.hi)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
+ if(outbound&&state==='play'){
+  const S=S13(),d=hypot(p.x-CAR.spot.x,p.y-CAR.spot.y);
+  aria.h+=angd(atan2(p.x-aria.x,p.y-aria.y),aria.h)*ease(4,dt);
+  if(!S.busy&&!S.flag('dlg.leaving')&&(hypot(p.x-aria.x,p.y-aria.y)<3.7||d<1.65)){
+   S.dialogue.play('leaving',{onLine:who=>aria.clip=who==='ARIA'?'talk':'stand'}).then(()=>aria.clip='stand');
+  }
+  // Ease away from Eli's center line so both speakers stay visible.
+  if(S.dialogue.active){
+   const toward=atan2(aria.x-p.x,aria.y-p.y);
+   p.h+=angd(toward,p.h)*ease(5,dt);
+   camYaw+=angd(toward-.48,camYaw)*ease(3,dt);
+  }
+  const near=!S.busy&&d<1.45&&p.x<PX;
+  $('goal').textContent='Driver’s door'+(d>1.45?' · '+Math.ceil(d)+' m':'');
+  $('prompt').style.opacity=near?1:0;
+  if(!use)used=0;
+  else if(near&&!used){used=1;state='boarding';$('prompt').style.opacity=0;$('goal').textContent='';CAR.getIn(p)}
+  return;
+ }
  if(state==='play'){const d=hypot(p.x-DOOR[0],p.y-DOOR[1]),near=d<1.25;$('goal').textContent='Go inside'+(d>3?' · '+d.toFixed(0)+' m':'');$('prompt').style.opacity=near?1:0;if(!use)used=0;else if(near&&!used){used=1;enter()}}}
 // the point it looks from is over his head, moved a little if that is too near a wall; the camera may come all the way in to it, and he fades as it does
 function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],ok=s=>inC(t[0]-d[0]*s,t[1]-d[1]*s,t[2]-d[2]*s+.12);let dist=3.0;

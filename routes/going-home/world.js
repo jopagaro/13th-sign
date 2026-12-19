@@ -425,14 +425,25 @@ function hooks(){
   if(!r.due){r.due=0;for(const e of r.tr){e.s=1e5;e.u=0;e.v=0}}
   while(r.due<min(meet.length,r.tr.length)&&r.s>=meet[r.due][1]){const [m,,d,dir,v]=meet[r.due],e=r.tr[r.due++];Object.assign(e,{mesh:m,paint:m==='taxi'?null:PAINTS[r.due%2?'silver':'navy'],dir,u:v,v:dir*v,s:r.s+d,hit:0,y:0,lane:dir*roadLimit(r.s+d)*.52});e.x=e.lane}
   for(const e of r.tr)if(e.s<9e4){e.lane=e.dir*min(5.4,roadLimit(e.s)*(e.s<520?.45:.54));if(e.s<r.s-250||e.s>5330||e.s<40){e.s=1e5;e.u=e.v=0}}else{e.s=1e5;e.v=0}
-  const v=r.v;step(r,h,a);
+  // in the story's run the clock does not stop him: it stays at nothing, and he still drives home. Then r.late is true and he has not won
+  if((RT.lateGo??inRun())&&!r.end&&r.time+h>=RT.limit+r.extra-.02){r.late=true;r.extra=r.time+h-RT.limit+.02}
+  const v=r.v;theoRides(r,h);step(r,h,a);if(r.late){r.left=0;if(r.end)r.won=false}
   if(r.end>0){r.x=ease(r.x,0,1.6,h);r.yaw=ease(r.yaw,0,3,h);r.damage=0;r.v=max(0,r.v-h*(1.1+1.6*sm(5950,5985,r.s)*r.v*.4));if(r.s>5992)r.s=5992,r.v=0}
   else uphill(r,h,a)
  };
  movie=t=>{title(t);if(t>RT.fly+.9&&t<21)phone([[0,'BRIGGS IS DOING ROOM CHECKS'],[1.9,'bro'],[2.8,'BRO']],t-RT.fly-1.1,1-sm(20.2,20.9,t))};
- raceUI=(S,t)=>{ui(S,t);let m=null;for(const n of NOTES)if(S.s>=n[0])m=n;if(!m)return;S.note=S.note&&S.note.m===m?S.note:{m,t:S.time};const q=S.time-S.note.t;if(q<4.2)phone([[0,m[1]]],q,1-sm(3.7,4.2,q),1)}
+ raceUI=(S,t)=>{ui(S,t);if(S.late&&!S.end)txt('OUT OF TIME',1234,112,'bold 14px Arial','#ff5a44','right',2);let m=null;for(const n of NOTES)if(S.s>=n[0])m=n;if(!m)return;S.note=S.note&&S.note.m===m?S.note:{m,t:S.time};const q=S.time-S.note.t;if(q<4.2)phone([[0,m[1]]],q,1-sm(3.7,4.2,q),1)}
 }
-const NOTES=[[1180,'hes on the 2nd floor'],[2900,'just got Grant. 40 demerits'],[4200,'end of our hall. WHERE ARE YOU'],[5200,'5 doors. im putting pillows in ur bed']];
+// The page is part of the story's run when its address carries m= (ROUTE.run is for tests)
+const inRun=()=>hashArg.m!==undefined||!!RT.run;
+// Theo, only in the run: his silver motorcycle leaves first and turns right at the first cross street. He knows a shortcut.
+const THEO={s:13,x:2.7,turn:249,R:9};
+function theoRides(r,h){if(!inRun()||r.end)return;const d=r.theo||0,v=min(sqrt(16+24*d),35,sqrt(13*13+2*9*max(0,THEO.turn-THEO.s-d)));r.theo=d+h*(d>THEO.turn-THEO.s+14?min(28,13+(d-THEO.turn+THEO.s-14)*.3):v);r.theoB=d>1&&v<34&&v>13.2&&d>90}
+function parkedInView(){
+ if(!inRun()||typeof r==='undefined'||!r||r.s>700)return [];const d=r.theo||0,run=THEO.turn-THEO.s,arc=THEO.R*PI/2,f=clamp((d-run)/THEO.R,0,PI/2),u=max(0,d-run-arc);if(u>104)return [];
+ const s=THEO.s+min(d,run)+THEO.R*sin(f),x=THEO.x+THEO.R*(1-cos(f))+u,M=surface(s,x,f),e=sub([M[12],M[13],M[14]],eye),D=hypot(...e);if(D>240||dot(e,fwd)<-3)return [];
+ return [{m:CARMESH['996'],k:'bike',s:d,M,d:D,vis:1,paint:PAINTS.silver,suit:[.22,.24,.27],brake:r.theoB?.9:.12,steer:0,lean:.62*sm(run-9,run+3,d)*(1-sm(run+arc-3,run+arc+8,d))}]}
+const NOTES=[[1180,'hes on the 2nd floor'],[2900,'just got Kip. 40 demerits'],[4200,'end of our hall. WHERE ARE YOU'],[5200,'5 doors. im putting pillows in ur bed']];
 // Uphill: gravity on the throttle and on the brake, and the engine stays on the boil.
 function uphill(r,h,a){const g=grade(r.s);r.v=max(0,r.v-h*g*9.81*1.5*clamp(r.v/3));r.rpm=min(7500,r.rpm+h*max(0,g)*9000*clamp(+a.gas||0))}
 function phone(list,q,f,small){

@@ -1,1 +1,1 @@
-landmarks world music
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two landmarks world life music ../road-story

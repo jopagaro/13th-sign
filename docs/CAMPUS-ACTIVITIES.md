@@ -8,62 +8,56 @@ Design, 19 December 2026. Five minutes to read. `CAMPAIGN.md` is the plan and wi
 
 ## 1. Sneaking back in · Friday night, 3:30 AM
 
-After the race home. Charlie's text said Briggs is doing the room checks. He is wrong, and corrects himself while Eli is still in the car park:
-
-> **CHARLIE** not briggs
-> **CHARLIE** CALDWELL
-> **CHARLIE** briggs is OUTSIDE
+After the race home. **One walk, nothing cut:** the car, the grounds, a door that opens, the stairs, the corridor, his own door, his bed. Charlie's earlier text said Briggs is doing the room checks. He is wrong, and corrects himself while Eli is still in the car: `NOT BRIGGS` · `CALDWELL` · `BRIGGS IS OUTSIDE` · `SHE CAN HEAR RUNNING`
 
 So there are two people to get past: **Mr. Briggs** in the grounds with a flashlight, and **Mrs. Caldwell** upstairs, opening one bedroom door after another.
 
-**Park.** The 911 has its lamps on, and they can be seen from the whole campus. E puts them out. Leave them burning and Briggs walks over to admire them.
+**Park.** The 911 has its lamps on. E puts them out. Leave them burning and Briggs walks over to say so.
 
-**The quad.** Briggs's beam is real light: it sweeps the hedges, and the hedges hide a boy who crouches.
+**The quad.** Briggs's beam is real light. The hedges hide a boy who crouches.
 
-**Three ways in.** Each trades the outside against the inside.
+**Two ways in.** Each trades the outside against the inside.
 
 | Way in | Outside | Inside | Who thought of it |
 |---|---|---|---|
-| **The front doors** | Short, lit, straight across his round | The doors groan. Ashby, asleep on duty at the landing, wakes up | Nobody. It is just the door |
-| **The window of Room 12** | Along the front of North Hall, buttress to buttress | Silent. Up the stairs, past Ashby asleep, then the whole hall | Julian left it on the latch on Friday afternoon, for a girl. There was no girl |
-| **The service door in the cloister** | The long way round, under the cloister lanterns | The back stairs come out at the far end, a few steps from Eli's door, with Mrs. Caldwell walking towards him | Theo wedged it with one of Darius's shoes |
+| **The front doors** | Short, lit, straight across his round | The doors groan: Mrs. Caldwell comes to the head of the stairs, and Ashby, asleep on duty, may wake. Then the whole corridor, *behind* her | Nobody. It is just the door |
+| **The service door** | The dark corner of the quad, at the end of his round | The back stair comes out a few steps from Eli's door, with Mrs. Caldwell walking *towards* him | Theo wedged it with one of Darius's shoes |
 
-**The hall.** She checks 201, 202, 203 and so on, and 207 is seventh. From the main stairs Eli is *behind* her and has to overtake: the common room and the window seats are the passing places. Charlie counts her down by text (`SHE'S AT 204`).
+The service door is Friday afternoon's discovery: a friend shows Eli the back stair by using it badly. Eli can use it at 3:30 whether he saw that or not; if he did, he knows where it is.
 
-**Bed.** He gets his door shut and himself under the duvet before the handle turns. The last shot is from the pillow: the door opens, and there is Mrs. Caldwell.
+**The hall.** She checks 201, 202, 203 and so on, and 207 is seventh. The common room and the window seats are the passing places. Charlie counts her down by text.
 
-**When it goes wrong.** Briggs: "Nope." "I was just—" "Nope. Back the way you came." Eli is put back at the last safe place: the car, the gatehouse, the landing, the common room. If she reaches 207 first, Charlie says he is in the shower, she says she will wait, and Eli has another go from the last safe place. Nothing is lost but a minute on the clock.
+**Bed.** He slips in, shuts the door and gets under the duvet before the handle turns. The last shot is from the pillow: the door opens, and there is Mrs. Caldwell.
+
+**When it goes wrong.** Nobody is put back anywhere and nothing goes black.
+
+- **Briggs:** "Nope." "I was just—" "Nope. Back the way you came." Eli walks back a few steps with the light on him, Briggs turns away, and the round goes on.
+- **Ashby** writes it down, upside down, and goes back to sleep.
+- **Mrs. Caldwell:** "That's a demerit. Bed." From then on he may simply walk there.
+- **She reaches 207 first:** she is standing in his doorway when he comes up behind her. If he lost the race home, this is what usually happens.
 
 Length: about two minutes if it goes well.
 
 ---
 
-## 2. Sneaking into class · Monday, 8:10 AM — *a proposal, not decided*
+## 2. Sneaking into class · Monday, 8:02 AM — *a proposal, not decided*
 
-There is no lesson at the weekend. The one place left for this is the last morning, directly before the plan's last scene.
+There is no lesson at the weekend. The one place left for this is the last morning, directly before the plan's last scene. The words are in `writing/sunday/SCRIPT.md`, "8:02 AM · Late".
 
-**Where it goes.** Eli drives back from the observatory. His phone vibrates: `welcome to the club, serpentarius.` The plan then cuts to him asleep at his desk. In between, for one minute, the player gets him there. He has raced twelve people over three nights and the last thing the game asks is that he reach a chair.
+**Where it goes.** Eli drives back from the observatory. The plan then cuts to him asleep at his desk. In between, for one minute, the player gets him there. He has raced twelve people over three nights and the last thing the game asks is that he reach a chair.
 
-**What you do.** The back door of Room 12 is open. Miss Sinclair has her back to the room, writing on the board and reading the register over her shoulder. Crouch, cross behind the last row, go up the aisle, sit. While the chalk is going, move. When the chalk stops she is about to turn: be still, and below the desks. Be in the chair when she gets to O.
+**What you do.** In by Main's west door, up the stairs to the teaching floor, along the corridor to the back door of Room 12. Miss Sinclair has her back to the room, writing on the board and reading the register over the chalk. Crouch, cross behind the last row, go up the aisle, sit. While the chalk goes, move. When it stops, be still.
 
 | Who | What |
 |---|---|
-| **Charlie** | Once: he asks her a question, and her back stays turned a few seconds longer. It is a stupid question |
-| **Elliot Marsh** | At a distance he is Eli. He has already said "Here" to his own name. If she gets to "Ophiuchus" and the chair is empty he says it again, slightly lower. It works once |
-| **Brooks** (Regent) | Has a foot in the aisle. Walk into it and the whole room hears. Step round it |
-| **Tripp** (Regent) | Coughs when you are in the open. If the Regents were beaten fairly on Sunday he looks at you, and does not |
+| **Charlie** | Once, when Eli is in the open: he asks a stupid question, and her back stays turned a few seconds longer |
+| **Elliot Marsh** | If she gets to "Ophiuchus" and the chair is empty, he says "Here" again, slightly lower. It works once |
+| **Brooks** | Is asleep with a foot in the aisle. "Oh. Sorry." The foot goes in |
+| **Fitz and Tripp** | Fitz puts his hand up to tell. Tripp stops him: at once if the Regents lost fairly on Sunday, a little too late if they won |
 
-**The end.** Eli sits. "Ophiuchus." "Here." The chalk starts again. The player can still look round, and his head gets heavier, and the picture closes. Then the written scene, word for word:
+**The end.** He sits. The star chart goes on the desk and his head goes down on it. The picture stays, the sun slides along the wall, and the plan's last scene follows word for word.
 
-> **SINCLAIR:** Mr. Ophiuchus.
->
-> **ELI:** Hm?
->
-> **SINCLAIR:** Was there something particularly exhausting about your weekend?
-
-Vera looks over at him from across the classroom. He smiles. Roll credits.
-
-**When it goes wrong.** She does not raise her voice: "The door opens from the outside as well. Show us." Back to the corridor, and the register starts again at A. After the third time she waits, with her back turned, until he has sat down. Never a dead end: nobody should fail the last minute of the game.
+**When it goes wrong.** She does not turn round, and she does not say his name, so that it is fresh in the last scene: "Third board from the door. Everybody knows about that board. Again." He backs out into the corridor and everything he had used up is there again. The third time she writes out a very long quotation until he is in his chair. Nobody can fail this.
 
 **The risk.** A joke before the last joke can spoil it. It has to be short (60 seconds), quiet, and end on him being tired, not clever. If it gets in the way when played, cut it and keep the cut the plan has.
 
@@ -88,7 +82,7 @@ Ranked by fun against work. "Work" is my own building and testing time with what
 **Car park, by Tripp's new M6. With Theo.** He has made a card: `FOR SALE · $400 · one careful owner`, and Tripp's number. Crouch along the row, put it under the wiper, be gone before Briggs comes round. *Goes wrong:* lean on the car and the alarm goes, and Briggs comes to look. *You get:* Tripp's phone rings for the rest of the weekend, at the worst moments: during the Regents' race, at Bianca's dinner, and on Sunday a man arrives with cash. *Needs:* the card, Briggs (made for section 1), texts.
 
 ### 2. Adrian's pizza
-**Front gate to North Hall.** Adrian's delivery is at the gate and Briggs is between him and it. Carry it back across the quad: no running (it slides), and the flashlight is not the problem, the dog is, so stay upwind. *Goes wrong:* drop it and Briggs sits down on the bench and eats a slice, which is a distraction. *You get:* Adrian owes you one, and Adrian rows; he is the boy who lifts Eli through the window at 3:30. *Needs:* a box to carry, a bark, Briggs.
+**Front gate to North Hall.** Adrian's delivery is at the gate and Briggs is between him and it. Carry it back across the quad: no running (it slides), and the flashlight is not the problem, the dog is, so stay upwind. *Goes wrong:* drop it and Briggs sits down on the bench and eats a slice, which is a distraction. *You get:* Adrian owes you one, and pays it back before the weekend is over. *Needs:* a box to carry, a bark, Briggs.
 
 ### 3. The wrong window
 **Under the girls' dormitory.** Vera left a glove on the 911's bonnet. Find her window and throw gravel at it. There are nine windows; she texts directions and enjoys it (`left` `my left`). *Goes wrong:* two wrong windows, two girls with opinions about the hour, then the house mistress. *You get:* a small, stupid ending to the 1 AM race, the one quiet scene of the weekend. *Needs:* a front for the dormitory, a throw, two voices.
@@ -114,7 +108,7 @@ Ranked by fun against work. "Work" is my own building and testing time with what
 
 ## 4. The pieces these share
 
-Built once, for sections 1 and 2, then used again: crouching in every scene, Briggs and his light, one detection eye and pointer, one way of being caught (line, black, last safe place), doors that cut to black, things carried in the hand (numbers 2 and 5), and a short register of favors and grudges kept in the save (`owes.adrian`, `tripp.calls`), which is what makes small things come back.
+Built once, for sections 1 and 2, then used again: crouching in every scene, Briggs and his light, one detection eye and pointer, one way of being caught (a line, a few steps back, and it goes on; never black), doors that really open between places, things carried in the hand (numbers 2 and 5), and a short register of favors and grudges kept in the save (`owes.adrian`, `tripp.calls`), which is what makes small things come back.
 
 ## 5. Order
 

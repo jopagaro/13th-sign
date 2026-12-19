@@ -1,0 +1,116 @@
+{
+ "meta": {
+  "title": "New people for roster.json",
+  "notes": [
+   "Same fields as writing/roster.json. To be moved there once the author has agreed.",
+   "Nobody in part two is a minor: the students are eighteen, the people of the clubs are older."
+  ]
+ },
+ "characters": [
+  {
+   "id": "aria",
+   "who": "ARIA",
+   "name": "Aria Bellini",
+   "group": "twelve",
+   "year": "Not at Redwood",
+   "age": 20,
+   "room": null,
+   "look": "Long dark waves, champagne silk, as at Altair.",
+   "personality": "Says things as if they were already agreed. Repeats your own word back at you so you can hear it. Never asks twice.",
+   "tonight": "Bored of everybody she knows.",
+   "friends": [
+    "gemma",
+    "vera"
+   ],
+   "enemies": [],
+   "car": "Ferrari F355, red",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "gemma",
+   "who": "GEMMA",
+   "name": "Gemma Laurent",
+   "group": "twelve",
+   "year": "Not at Redwood",
+   "age": 21,
+   "room": null,
+   "look": "Red top, black trousers, as in Siberia.",
+   "personality": "Warm, quick, practical. Asks real questions and acts on the answer before you have finished it. Decides what other people are lending.",
+   "tonight": "Needs one more rider.",
+   "friends": [
+    "aria",
+    "vera",
+    "marcus"
+   ],
+   "enemies": [],
+   "car": "Yamaha YZF-R1, blue",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "marcus",
+   "who": "MARCUS",
+   "name": "Marcus",
+   "group": "city",
+   "year": "Not at Redwood",
+   "age": 22,
+   "room": null,
+   "look": "Wine-red shirt, as in Siberia.",
+   "personality": "Worried about his motorcycle.",
+   "tonight": "Three beers. Four.",
+   "friends": [
+    "gemma"
+   ],
+   "enemies": [],
+   "car": "A red superbike. It has been dropped.",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "barman",
+   "who": "BARMAN",
+   "name": "The barman in Siberia",
+   "group": "city",
+   "year": null,
+   "age": 30,
+   "room": null,
+   "look": "As in Siberia.",
+   "personality": "Has prices.",
+   "tonight": "Selling water.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "line-girl",
+   "who": "GIRL IN LINE",
+   "name": "A girl on the walkway",
+   "group": "city",
+   "year": null,
+   "age": 23,
+   "room": null,
+   "look": "Silver top, as in Siberia.",
+   "personality": "Patient.",
+   "tonight": "Next.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  },
+  {
+   "id": "doorman",
+   "who": "DOORMAN",
+   "name": "The man at the door of Siberia",
+   "group": "city",
+   "year": null,
+   "age": 41,
+   "room": null,
+   "look": "As in Siberia.",
+   "personality": "Says one word at a time. Has nothing against anybody.",
+   "tonight": "Full.",
+   "friends": [],
+   "enemies": [],
+   "car": "",
+   "in_hall_tonight": false
+  }
+ ]
+}

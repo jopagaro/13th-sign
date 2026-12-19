@@ -1760,18 +1760,22 @@ function roadFX(t,F){
   D.missionMeta = D.missionMeta || {};
 
   // WHAT IS PLAYED. The run goes from the first of these steps to the second, and ends there with missionMeta.friday.end.
-  // To start at night in Room 207 instead, write from: 'room'. To play all of Friday, write to: 'bed'.
-  const RUN = { from: 'classroom', to: 'altair' };
-
+  // All of Friday: from his desk to his bed. To start at night in Room 207 instead, write from: 'room'.
+  const RUN = { from: 'classroom', to: 'bed' };
   // From his desk to the Porsche is one walk on one page (../opening): the classroom, North Hall, Room 207 and the quad, joined at their
   // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
   const OPENING = '../opening/The-13th-Sign-Opening.html';
-  const ROOM = '../room/The-13th-Sign-Room-207.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
   const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
   const ALTAIR = '../altair/The-13th-Sign-Altair.html';
+  // One page may play several steps that follow each other: write the same name for each. Then nothing is loaded and nothing goes black
+  // between them: the page calls Sign13.goal(), the next step begins in place, and the page hears of it through Sign13.on('step', ...).
+  // That is how two scenes are joined (room, sneak and courtyard above are).
+  const ARIES = '../routes/aries/The-13th-Sign-Aries.html';
+  const CRUISE = '../routes/altair-to-siberia/The-13th-Sign-Altair-to-Siberia.html';
   const SIBERIA = '../siberia/The-13th-Sign-Siberia.html';
-
+  const GEMINI = '../routes/gemini/The-13th-Sign-Gemini.html';
+  const GOING_HOME = '../routes/going-home/The-13th-Sign-Going-Home.html';
   // Scenes that are planned and named below, but whose built page was not on disk when this file was written
   // go in this list. Their steps are skipped like any other todo step so the mission never opens a missing file.
   // DELETE A NAME FROM THIS LIST AS SOON AS ITS PAGE EXISTS. Nothing else needs to change. (19 Dec 2026: all built.)
@@ -1780,13 +1784,22 @@ function roadFX(t,F){
   // The step is over when the scene has reported its exit and the extra condition holds.
   const goalAnd = (id, test) => S => !!S.flag('goal.' + id) && test(S);
 
+  // The races keep their results in flags: race.won (Keep Up), aries.won, gemini.won, home.won, 1 or 0. Won or lost, the night goes on.
+  // His phone has been in his pocket since the stairs. What Charlie wrote at 10:54 is there, unread, when he is in the car with Aria.
+  if (root.Sign13) root.Sign13.on('step', s => {
+    const S = root.Sign13, id = 'charlie-which-one', list = D.texts && D.texts[id];
+    if (s.id !== 'aries' || !list || S.phone.delivered(id)) return;
+    for (const m of list) S.phone.receive(m.from, m.text, { silent: true, nosave: true });
+    S.flag('sms.' + id, list.length); S.save();
+  });
+
   D.missionMeta.friday = {
     title: 'Friday', date: 'October 13, 2006', clock: '15:15', newGame: true,
     // The opening clip, from the game's root. PLAY.html plays it before the classroom if the file is there (see README.md).
     clip: 'cutscenes/opening.mp4',
-    // The last beat, after Eli has left Altair with Aria: black, Charlie's texts, the title. Nothing follows it.
+    // The last beat, when Eli is in bed and the light is out: Vera's texts in the dark, the title. Nothing follows it.
     end: {
-      mission: 'friday', texts: 'charlie-friend', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
+      mission: 'friday', texts: 'vera-home', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
       credit: 'Head, body and hair models by Vincent Freelance (sketchfab.com/VincentFreelance), CC BY 4.0, adapted \u00b7 Skeleton and some clips by Quaternius, CC0 \u00b7 Men in traffic and crowds: Microsoft Rocketbox (\u00a9 2020 Microsoft) and VALID (\u00a9 2022 Tiffany Do), MIT, adapted'
     }
   };
@@ -1846,43 +1859,51 @@ function roadFX(t,F){
         { id: 'aria', text: 'Meet Aria' }
       ]
     },
+    {
+      id: 'leaving', scene: ALTAIR_STREET, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
+      objective: 'Get back in the Porsche'
+    },
     // ------------------------------------------------------------ 12:10 AM · Aries
     {
-      id: 'aries', scene: null, todo: true, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair',
-      objective: "Race Aria's Ferrari through the waterfront"
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
+      objective: 'Race Aria to the Long Pier'
+    },
+    {
+      id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
+      objective: 'Follow Aria'
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
-      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia',
-      objective: 'Head back outside',
+      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
+      objective: "Take Marcus's motorcycle",
       tasks: [
-        { id: 'gemma', text: 'Meet Gemma and her motorcycle friends' }
+        { id: 'gemma', text: 'Find Gemma, by the bikes' }
       ],
       onEnter(S) { S.flag('contact.gemma', 1); }
     },
     // ------------------------------------------------------------ 2:00 AM · Gemini
     {
-      id: 'gemini', scene: null, todo: true, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial',
-      objective: 'Mixed car and motorcycle race through the industrial district'
+      id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
+      objective: 'Once around the docks'
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
-      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia',
+      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia, 3:15 AM',
       objective: S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing',
       onEnter(S) { S.phone.receiveScript('charlie-room-checks'); },
       done: goalAnd('going-home', S => S.phone.delivered('charlie-room-checks'))
     },
     {
-      id: 'race-home', scene: null, todo: true, mode: 'race', loc: 'blackwood',
+      id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
       objective: 'Race back to school'
     },
     {
-      id: 'service-entrance', scene: null, todo: true, mode: 'onfoot', loc: 'academy',
-      objective: 'Sneak through the service entrance'
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      objective: 'Cross the quad and get to Room 207'
     },
     {
-      id: 'bed', scene: ROOM, mode: 'onfoot', loc: 'academy',
-      objective: 'Reach your bed before Briggs reaches your room'
+      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207, 3:40 AM',
+      objective: 'Get into bed'
     }
   ];
 

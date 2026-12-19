@@ -1,0 +1,175 @@
+# Friday, October 13 2006: the afternoon. 3:30 to 3:50 PM
+
+## 3:32 PM · The errand · `hall`
+
+### lib-errand
+The foot of the tower stair. Tucker stands by the doors to the library with a folder held in both hands.
+- **TUCKER:** You're Eli.
+- **ELI:** Yeah.
+- **TUCKER:** Miss Sinclair left something for you in the library.
+- **ELI:** What?
+- **TUCKER:** An essay. A thousand words. Monday.
+- **ELI:** I got here today.
+- **TUCKER:** I asked for a second one. She said no.
+- `again` **TUCKER:** Don't run in there.
+- `again` **TUCKER:** Mrs. Finch can hear a mint.
+
+### lib-tucker-after
+He comes out with the book.
+- **TUCKER:** Is that her handwriting?
+- **ELI:** It's typed.
+- **TUCKER:** The signature?
+- **ELI:** Typed.
+- **TUCKER:** She's so thorough.
+- `again` **TUCKER:** Could I see it again?
+
+## 3:33 PM · The library · `hall`
+
+### lib-finch
+Mrs. Finch at the front desk. She does not look up.
+- **FINCH:** Walk.
+- **ELI:** I am walking.
+- **FINCH:** Less.
+- **ELI:** Miss Sinclair left something for me. Ophiuchus.
+- **FINCH:** You've been.
+- **ELI:** I haven't.
+- **FINCH:** An hour ago. You were very polite.
+- **ELI:** Where am I now?
+- **FINCH:** At the back. Reading.
+- `again` **FINCH:** You're still at the back.
+- `again` **FINCH:** I can hear you standing there.
+
+### lib-elliot
+The last table, under the south wall. A boy with dark hair in a navy sweater. From the door he could be Eli.
+- **ELI:** Are you me?
+- **ELLIOT:** Since lunch.
+- **ELI:** You took my essay.
+- **ELLIOT:** She said Ophiuchus. She looked so relieved.
+- **ELI:** Where is it?
+- **ELLIOT:** In the book. I put the book back.
+- **ELI:** Why?
+- **ELLIOT:** It's a library.
+- *(elliot-points) He points up at the gallery.*
+- **ELLIOT:** Eight twenty-two. Watch the boards.
+- `again` **ELLIOT:** People hold doors for you. Did you know that?
+- `again` **ELLIOT:** Up there. The pale boards are the loud ones.
+
+### lib-book
+The gallery. A thin red book with an envelope in it. The slip, the borrowing card and the title page are seen on a card; on the title page, in pencil, small: he dies
+- **ELI:** He dies.
+- **FINCH:** Shh.
+
+### lib-desk
+The front desk, with the book.
+- **FINCH:** You've had that out already.
+- **ELI:** That wasn't me.
+- **FINCH:** It's due Monday.
+- **ELI:** The book?
+- **FINCH:** All of it.
+- `again` **FINCH:** Goodbye, Mr. Ophiuchus. Both of you.
+
+### lib-put-out
+The third noise. She opens the door for him herself.
+- **FINCH:** Out.
+- **ELI:** I need the book.
+- **FINCH:** It doesn't need you.
+
+### lib-back-in
+He comes straight back.
+- **FINCH:** Which one are you?
+- **ELI:** The other one.
+- **FINCH:** Be the first one.
+
+### lib-elliot-brings
+He is put out a second time. Elliot comes to the door with the book.
+- **ELLIOT:** You're really loud.
+- **ELI:** Is that mine?
+- **ELLIOT:** I told her I was you again.
+- **ELLIOT:** She smiled at me.
+
+### overheard: lib-listening · the long table
+Two boys at the near table. The answer comes from the desk, ten yards away.
+- **MAX:** Is she watching?
+- **LOUIS:** She doesn't watch. She listens.
+- **MAX:** Can she hear this?
+- **FINCH:** Yes.
+
+### overheard: lib-words · the far table
+Gus has a blank sheet in front of him and a dictionary.
+- **GUS:** How long is a thousand words?
+- **JASPER:** Four pages.
+- **GUS:** What if I use long ones?
+- **JASPER:** Three.
+
+## 3:40 PM · The Regents · `hall`
+
+### chirp
+Four of them by the path, up from the car park. The plan's exchange about the Porsche is word for word.
+- **TRIPP:** You must be Elliot.
+- **ELI:** Eli.
+- **TRIPP:** That's it.
+- **TRIPP:** Nice Porsche. Was it your grandfather's?
+- **ELI:** Yeah. He had good taste.
+- **BROOKS:** Good taste.
+- **TRIPP:** Brooks.
+- **FITZ:** Did Vera Moretti ask for your number?
+- **ELI:** Yeah.
+- **FITZ:** Which number?
+- **ASHBY:** Is the car registered?
+- **ELI:** With the DMV.
+- *(ashby-writes) Ashby writes that down.*
+- **TRIPP:** Welcome to Redwood, Elliot.
+- `again` **TRIPP:** Elliot.
+- `again` **BROOKS:** Elliot.
+- `again` **ASHBY:** Three forty-four. Back again.
+
+### chirp-call
+Said across the grass if he walks by without stopping.
+- **TRIPP:** Nice Porsche.
+
+## 3:45 PM · The back stair · `hall`
+
+### shortcut
+The west end of North Hall, by a plain green door with no handle to speak of. Darius stands in front of it in one shoe.
+- **ELI:** Where's your shoe?
+- **DARIUS:** Holding the door.
+- **ELI:** The door's shut.
+- **DARIUS:** Yeah.
+- *(theo-knocks) A knock, from inside.*
+- **THEO:** Did it work?
+- **DARIUS:** No.
+- **THEO:** Push it.
+- **DARIUS:** It's a pull.
+- *(theo-opens) The door opens. Theo has the shoe.*
+- **THEO:** It only locks if it shuts.
+- **DARIUS:** That was white.
+- **ELI:** Where does it go?
+- **THEO:** Up. It comes out by your room.
+- **THEO:** Nobody's ever asked what it's for.
+- `again` **DARIUS:** Use your own shoe.
+- `again` **THEO:** Second floor. Mind the bucket.
+
+### shortcut-book
+Only if he has the book with him.
+- **THEO:** Is that from the library?
+- **ELI:** Yeah.
+- **THEO:** What's it like?
+- **ELI:** Quiet.
+
+## 10:38 PM · The errand he did not run · `hall`
+
+### text: elliot-left-a-book · 22:31
+Only if the errand was left undone. It is on the phone when the evening is over.
+- `charlie` ELLIOT MARSH LEFT A BOOK FOR YOU
+- `charlie` ITS ON YOUR DESK
+- `charlie` HE WOULDNT LEAVE
+
+## 10:41 PM · North Hall at night · `sneak`
+
+### hall-elliot-after
+Elliot in the corridor, in place of "Are you Eli? / I'm Elliot", when they have met in the library.
+- **ELLIOT:** Six guys have high-fived me today.
+- **ELI:** Sorry.
+- **ELLIOT:** No, it was great. I didn't tell them.
+- **ELLIOT:** Are we writing the essay?
+- **ELI:** We've got till Monday.

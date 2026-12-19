@@ -33,3 +33,9 @@ Changing the size takes about a tenth of a second, so it is only made smaller, o
 working pictures are made on the lower stairs.
 
 **Start at a step:** `#m=friday&s=hall` (or `classroom`, `room`, `sneak`, `courtyard`). Saves and Continue land on the same steps.
+
+## Returning after Going Home
+
+`#m=friday&s=service-entrance` starts in the parked Porsche. Walk through the arch, turn left and look for a single lantern over the service entrance on the west wall. That door opens beside the stairs. The main double doors farther along the wall still work. Climb both flights and pass Mrs. Caldwell quietly (C crouches). Room 207 opens as you approach. Inside, move away from the door and press E to go to bed. `#m=friday&s=bed` resumes inside the room.
+
+`return.js` sets up the rounds and chooses the ending. Losing Going Home or being caught changes the room check to the demerit version. The phone ending belongs to the campaign. Theo speaks off camera, and Eli sits on the bed during the check.

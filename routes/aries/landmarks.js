@@ -193,7 +193,7 @@ function scenery(K){
  }
  function twin(s,x,h=8.2){ // seawall: slim double-arm lamps, cool white
   post(at(s,x,.1),at(s,x,h),.10,steel,6,.06);for(const d of [-1,1]){post(at(s,x,h-.3),at(s,x+d*1.7,h+.2),.035,steel,4);em(at(s+.16,x+d*1.2-.35,h+.12),at(s+.16,x+d*1.2+.5,h+.2),at(s-.16,x+d*1.2+.5,h+.2),at(s-.16,x+d*1.2-.35,h+.12),[2.2,2.4,2.6])}
-  light(at(s,x,h+.1),mul(COOL,1.8),11,{size:2.3,hc:[.62,.76,.92]})
+  light(at(s,x,h+.1),mul(COOL,2.5),13,{size:2.3,hc:[.62,.76,.92]})
  }
  function palm(s,x,h=8.5,lit=true){
   const b=at(s,x,.14),lean=[(rnd()-.5)*.5,(rnd()-.5)*.5,0],top=add(b,[lean[0],lean[1],h]),ph=rnd()*TAU;
@@ -292,7 +292,7 @@ function scenery(K){
   let s=s0;const X=typeof x==='function'?x:()=>x;
   while(s<s1){
    setS(s);const k=pick(kinds),w=(o.w||[14,30]).reduce((a,b)=>a+(b-a)*rnd()),dep=(o.d||[16,26]).reduce((a,b)=>a+(b-a)*rnd()),fl=round((o.f||[3,7]).reduce((a,b)=>a+(b-a)*rnd()*rnd())),L=frame(s+w/2,X(s+w/2),e);
-   if(plot(L,-w/2,w/2,0,dep,abs(X(s+w/2))-1.6)){const H=bldg(L,-w/2,w/2,dep,fl,k,o);if(o.on)o.on(L,w,H,s+w/2);s+=w+(rnd()<(o.gap||0)?3+rnd()*5:.4)}else s+=3
+   if(plot(L,-w/2,w/2,0,dep,abs(X(s+w/2))-1.6)){const H=bldg(L,-w/2,w/2,dep,fl,k,o);if(o.on)o.on(L,w,H,s+w/2);for(const d of [-1,1]){light(L(d*(w/2+1.7),4.5,3.6),mul(SOD,1.1),6.5,{size:0});light(L(d*(w/2+2.2),8,8.5),mul(WARM,.7),7,{size:0})}s+=w+(rnd()<(o.gap||0)?3+rnd()*5:.4)}else s+=3
   }}
  // ---------- 1. outside Altair ----------
  function downtown(){
@@ -415,13 +415,14 @@ function scenery(K){
   post(L(0,0,H+4.5),L(0,0,H+12),.07,[.6,.6,.58],5,.03);
   for(const a of [-3.4,3.4]){post(L(a,-.5,H+3.2),L(a*.9,-2,H+3.7),.035,iron,4);post(L(a*.9,-2,H+3.75),L(a*.9,-2,H+3.5),.1,iron,7,.3);light(L(a*.75,-2.1,H+3.0),mul(WARM,1.0),4.2,{size:1.1,hc:[.75,.5,.25]})}
   for(const a of [-7.1,7.1]){post(L(a,-.45,5),L(a,-1,5.1),.04,iron,4);post(L(a,-1,4.5),L(a,-1,5),.16,mul(lampc,1.8),7,.22,7,true);post(L(a,-1,5),L(a,-1,5.25),.25,iron,7,.05);light(L(a,-1.2,4.7),mul(lampc,1.1),6.4,{size:1.8,hc:mul(lampc,.62)})}
-  for(const a of [-13.4,13.4])light(L(a,-1.4,.4),mul(WARM,.75),5.5,{size:0});
+  for(const a of [-13.4,13.4])light(L(a,-1.4,.4),mul(WARM,.95),6.5,{size:0});
+  for(const a of [-11.4,11.4])light(L(a,-3.2,7.2),mul(WARM,.55),7,{size:0});
   // the shed: corrugated walls, long clerestory, piles and fender timbers
   const len=o.len||118,sh=8.6,z0=SEA-.5;
   for(let v=1.2;v<len;v+=14){const b=min(len,v+14);for(const e of [-1,1]){const a=e*(w-1.2),A=L(a,e<0?b:v,sh),B=L(a,e<0?v:b,sh),C=L(a,e<0?v:b,0),D=L(a,e<0?b:v,0),u0=n*40+round(v/5);qs(A,B,C,D,mul(c,.85),F(7),[u0,n*20+2,u0+3,n*20],2,2);q(L(e*(w-1.2),v,sh),L(e*(w-1.2),b,sh),L(e*4,b,sh+2.1),L(e*4,v,sh+2.1),[.16,.17,.18],21,[0,0,10,1],unit([0,0,1]));q(L(e*4,v,sh+3.6),L(e*4,b,sh+3.6),L(e*4,b,sh+2.1),L(e*4,v,sh+2.1),mul(c,.7),F(7),[u0+9,1,u0+12,.2]);
     q(L(a,e<0?b:v,0),L(a,e<0?v:b,0),L(a,e<0?v:b,-.8),L(a,e<0?b:v,-.8),wood,19,[0,0,3,1]);
     for(let i=0;i<3;i++){const y=v+i*4.7;post(L(a,y,z0),L(a,y,-.5),.22,wood,6,.22,16)}
-    if(e*1&&round(v/14)%2===0){light(L(e*(w-.2),v+4,4.6),mul(SOD,.75),5.5,{size:1.4,hc:[.7,.38,.14]});post(L(e*(w-1.2),v+4,5),L(e*(w-.3),v+4,4.8),.05,iron,4)}}
+    if(v<75||round(v/14)%2===0){light(L(e*(w-.2),v+4,4.6),mul(SOD,v<75?1.15:.75),v<75?7:5.5,{size:1.4,hc:[.7,.38,.14]});post(L(e*(w-1.2),v+4,5),L(e*(w-.3),v+4,4.8),.05,iron,4)}}
    q(L(-4.4,v,sh+3.6),L(0,v,sh+4.7),L(0,b,sh+4.7),L(-4.4,b,sh+3.6),[.16,.17,.18],21,[0,0,4,1]);q(L(0,v,sh+4.7),L(4.4,v,sh+3.6),L(4.4,b,sh+3.6),L(0,b,sh+4.7),[.16,.17,.18],21,[0,0,4,1])}
   q(L(w-1.2,len,sh),L(-w+1.2,len,sh),L(-w+1.2,len,-.8),L(w-1.2,len,-.8),mul(c,.7),F(10),[0,2,5,0]);light(L(0,len+.5,sh),RED,3,{size:1.8,hc:[.9,.08,.04]});
  }
@@ -568,7 +569,11 @@ function scenery(K){
  function market(){
   const x=12.1;
   const sg=[['dory',5.6,2.3,[1.1,.25,.35]],['fish',5.6,2.4,[.5,.9,1]],['crab',4.8,2.7,[1.2,.45,.15]],['nettuno',7.4,1.6,[.2,1.1,.75]],['anchor',4.4,3.2,[.4,.6,1.2]],['gull',3.4,3.4,[1.1,.8,.3]],['open',3.6,1.6,[.6,.4,.9]],['crab',4.8,2.7,[1.2,.45,.15]]];
-  let n=0;const deco=(M,w,H)=>{const [k,ww,hh,c]=sg[n++%sg.length],z=min(H-.2,7.6);box(M,-ww/2-.2,ww/2+.2,-.5,-.25,z-.2,z+hh+.2,[.05,.05,.06]);lsign(M,0,-.52,z,ww,hh,k,1.5);light(M(0,-2.2,z+hh/2),mul(c,1.1),7.5,{size:4,hc:mul(c,.13)});
+  // the first house on either side, and the one beyond the harbour gap, shows its end wall to whoever drives in: a painted mural on the left, neon on the right
+  const met={};const gate=(M,w,H)=>{if(M.e>0&&M.s>3168&&M.s<3192&&!met.gap){met.gap=1;const f=(v,z)=>M(w/2+.1,v,z),z=min(3.2,H-5.2);q(f(1.3,z+4.7),f(11.2,z+4.7),f(11.2,z+.2),f(1.3,z+.2),[1.2,1.2,1.2],6,SG.bill1);for(const v of [3,6.2,9.4]){post(f(v,z+5.3),M(w/2+.95,v,z+5.5),.03,iron,4);light(M(w/2+1.3,v,z+5.1),mul(WARM,1),4.4,{size:.8,hc:[.6,.42,.2]})}}if(met[M.e])return;met[M.e]=1;const z=min(2.4,H-5);
+   if(M.e<0){const f=(v,z)=>M(-w/2-.07,v,z);q(f(12.6,z+4.4),f(1.2,z+4.4),f(1.2,z+.3),f(12.6,z+.3),[1.25,1.25,1.25],6,SG.mural);for(const v of [3,7,11]){post(f(v,z+5.1),M(-w/2-.9,v,z+5.3),.03,iron,4);light(M(-w/2-1.3,v,z+4.9),mul(WARM,.95),4.4,{size:.8,hc:[.6,.42,.2]})}}
+   else{const f=(v,z)=>M(w/2+.1,v,z);em(f(1.4,z+4.6),f(6.8,z+4.6),f(6.8,z+1.6),f(1.4,z+1.6),[1.35,1.35,1.35],9,SG.crab);em(f(7.6,z+4.3),f(12.8,z+4.3),f(12.8,z+2.1),f(7.6,z+2.1),[1.35,1.35,1.35],9,SG.fish);light(M(w/2+2,4,z+3),[1.2,.5,.2],6,{size:3,hc:[.12,.05,.02]});light(M(w/2+2,10,z+3),[.4,.9,1.1],6,{size:3,hc:[.04,.09,.1]})}};
+  let n=0;const deco=(M,w,H)=>{gate(M,w,H);const [k,ww,hh,c]=sg[n++%sg.length],z=min(H-.2,7.6);box(M,-ww/2-.2,ww/2+.2,-.5,-.25,z-.2,z+hh+.2,[.05,.05,.06]);lsign(M,0,-.52,z,ww,hh,k,1.5);light(M(0,-2.2,z+hh/2),mul(c,1.1),7.5,{size:4,hc:mul(c,.13)});
    const b=[['cocktail',1.3,3.7,[1,.35,1]],['gull',2.2,2.2,[1.1,.8,.3]],['open',2.3,1.05,[.6,.4,.9]],['anchor',2.5,1.8,[.4,.6,1.2]]][n%4];blade(M,-w*.36,5.4,b[1],b[2],b[0],b[3],1.5);
    for(const a of [-w*.3,w*.3]){post(M(a,0,4.6),M(a,-.8,4.75),.03,iron,4);post(M(a,-.8,4.75),M(a,-.8,4.5),.08,iron,6,.24);light(M(a,-1,4.35),mul(WARM,.8),4.6,{size:.9,hc:[.6,.42,.2]})}};
   const o={f:[1,3],w:[13,20],d:[14,18],shops:['seafood','bar','market2','chowder','chandler','diner','market2','bar','chowder','seafood','chandler'],on:deco};

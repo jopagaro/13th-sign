@@ -1,0 +1,60 @@
+{
+ "meta": {
+  "title": "Friday night, part two: said in passing",
+  "how_to_play": [
+   "Single lines. `room` is the door she is at."
+  ]
+ },
+ "caldwell_room_checks": {
+  "note": "3:30 AM, through the wall, as she goes from door to door. One at each room.",
+  "barks": [
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Mr. Hathaway. In your own room. Well done.",
+    "room": 201
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Feet, please.",
+    "room": 202
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Go back to sleep, Mr. Amory.",
+    "room": 203
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Put the notebook down, Mr. Vance.",
+    "room": 204
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "That's a broom, Mr. Thorne.",
+    "room": 205
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "One, two, three. Try again.",
+    "room": 206
+   }
+  ]
+ },
+ "briggs_outside": {
+  "note": "In the quad, to his dog or to nobody. He is carrying it.",
+  "barks": [
+   {
+    "who": "MR. BRIGGS",
+    "text": "That was a good drainpipe."
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "Who goes down a drainpipe."
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "Thirty years, that was up."
+   }
+  ]
+ }
+}

@@ -11,7 +11,9 @@ if (r/'media'/'f.bin').exists():data['women']={'info':json.loads((r/'media'/'f.j
 if (r/'media'/'m.bin').exists():data['men']={'info':json.loads((r/'media'/'m.json').read_text()),'bin':b('m.bin'),'anim':b('m.anim'),'atlas':'data:image/jpeg;base64,'+b('m.jpg')}
 # the shared sound layer, if it is there (the scene runs silent without it)
 snd=r.parent/'audio'/'sound13.js'
-out=(r/'siberia.html').read_text().replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',inc((r/'siberia.js').read_text()))
+# the mission, dialogue and phone layer with both parts of Friday (../systems)
+libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))
+out=(r/'siberia.html').read_text().replace('/*libs*/',libs).replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',inc((r/'siberia.js').read_text()))
 # the men come from two MIT libraries: their licence texts travel inside the page
 lic=r/'media'/'LICENSES-men.txt'
 if lic.exists():out+='\n<script type="text/plain" id="credits">\n'+lic.read_text()+'</script>\n'

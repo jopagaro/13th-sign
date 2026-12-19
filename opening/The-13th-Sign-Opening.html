@@ -3625,18 +3625,22 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
   D.missionMeta = D.missionMeta || {};
 
   // WHAT IS PLAYED. The run goes from the first of these steps to the second, and ends there with missionMeta.friday.end.
-  // To start at night in Room 207 instead, write from: 'room'. To play all of Friday, write to: 'bed'.
-  const RUN = { from: 'classroom', to: 'altair' };
-
-  const CLASSROOM = '../classroom/The-13th-Sign-English.html';
-  const HALL = '../dorm/The-13th-Sign-North-Hall.html';
-  const ROOM = '../room/The-13th-Sign-Room-207.html';
-  const COURTYARD = '../courtyard/The-13th-Sign-Courtyard.html';
+  // All of Friday: from his desk to his bed. To start at night in Room 207 instead, write from: 'room'.
+  const RUN = { from: 'classroom', to: 'bed' };
+  // From his desk to the Porsche is one walk on one page (../opening): the classroom, North Hall, Room 207 and the quad, joined at their
+  // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
+  const OPENING = '../opening/The-13th-Sign-Opening.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
   const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
   const ALTAIR = '../altair/The-13th-Sign-Altair.html';
+  // One page may play several steps that follow each other: write the same name for each. Then nothing is loaded and nothing goes black
+  // between them: the page calls Sign13.goal(), the next step begins in place, and the page hears of it through Sign13.on('step', ...).
+  // That is how two scenes are joined (room, sneak and courtyard above are).
+  const ARIES = '../routes/aries/The-13th-Sign-Aries.html';
+  const CRUISE = '../routes/altair-to-siberia/The-13th-Sign-Altair-to-Siberia.html';
   const SIBERIA = '../siberia/The-13th-Sign-Siberia.html';
-
+  const GEMINI = '../routes/gemini/The-13th-Sign-Gemini.html';
+  const GOING_HOME = '../routes/going-home/The-13th-Sign-Going-Home.html';
   // Scenes that are planned and named below, but whose built page was not on disk when this file was written
   // go in this list. Their steps are skipped like any other todo step so the mission never opens a missing file.
   // DELETE A NAME FROM THIS LIST AS SOON AS ITS PAGE EXISTS. Nothing else needs to change. (19 Dec 2026: all built.)
@@ -3645,13 +3649,22 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
   // The step is over when the scene has reported its exit and the extra condition holds.
   const goalAnd = (id, test) => S => !!S.flag('goal.' + id) && test(S);
 
+  // The races keep their results in flags: race.won (Keep Up), aries.won, gemini.won, home.won, 1 or 0. Won or lost, the night goes on.
+  // His phone has been in his pocket since the stairs. What Charlie wrote at 10:54 is there, unread, when he is in the car with Aria.
+  if (root.Sign13) root.Sign13.on('step', s => {
+    const S = root.Sign13, id = 'charlie-which-one', list = D.texts && D.texts[id];
+    if (s.id !== 'aries' || !list || S.phone.delivered(id)) return;
+    for (const m of list) S.phone.receive(m.from, m.text, { silent: true, nosave: true });
+    S.flag('sms.' + id, list.length); S.save();
+  });
+
   D.missionMeta.friday = {
     title: 'Friday', date: 'October 13, 2006', clock: '15:15', newGame: true,
     // The opening clip, from the game's root. PLAY.html plays it before the classroom if the file is there (see README.md).
     clip: 'cutscenes/opening.mp4',
-    // The last beat, after Eli has left Altair with Aria: black, Charlie's texts, the title. Nothing follows it.
+    // The last beat, when Eli is in bed and the light is out: Vera's texts in the dark, the title. Nothing follows it.
     end: {
-      mission: 'friday', texts: 'charlie-friend', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
+      mission: 'friday', texts: 'vera-home', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
       credit: 'Head, body and hair models by Vincent Freelance (sketchfab.com/VincentFreelance), CC BY 4.0, adapted \u00b7 Skeleton and some clips by Quaternius, CC0 \u00b7 Men in traffic and crowds: Microsoft Rocketbox (\u00a9 2020 Microsoft) and VALID (\u00a9 2022 Tiffany Do), MIT, adapted'
     }
   };
@@ -3659,7 +3672,7 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
   D.missions.friday = [
     // ------------------------------------------------------------ 3:15 PM · The New Boy
     {
-      id: 'classroom', scene: CLASSROOM, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
+      id: 'classroom', scene: OPENING, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
       nocard: S => !!S.flag('clip.opening'),                  // the clip ends on that title itself
       objective: S => S.flag('dlg.classroom') ? 'Leave the classroom' : 'English class',
       onEnter(S) {
@@ -3670,13 +3683,13 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
       done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
     },
     {
-      id: 'hall', scene: HALL, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
+      id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
       objective: 'Find your room · 207'
     },
     // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: ROOM, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
-      hold: 2200,                                            // he opened this door in the afternoon: black, the hour, then night
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
@@ -3686,11 +3699,11 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
       done: goalAnd('room', S => S.phone.delivered('vera-gates'))
     },
     {
-      id: 'sneak', scene: HALL, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
+      id: 'sneak', scene: OPENING, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: COURTYARD, todo: NOT_BUILT_YET.includes('courtyard'), mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
       objective: 'Reach the Porsche'
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
@@ -3711,43 +3724,51 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
         { id: 'aria', text: 'Meet Aria' }
       ]
     },
+    {
+      id: 'leaving', scene: ALTAIR_STREET, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
+      objective: 'Get back in the Porsche'
+    },
     // ------------------------------------------------------------ 12:10 AM · Aries
     {
-      id: 'aries', scene: null, todo: true, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair',
-      objective: "Race Aria's Ferrari through the waterfront"
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
+      objective: 'Race Aria to the Long Pier'
+    },
+    {
+      id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
+      objective: 'Follow Aria'
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
-      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia',
-      objective: 'Head back outside',
+      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
+      objective: "Take Marcus's motorcycle",
       tasks: [
-        { id: 'gemma', text: 'Meet Gemma and her motorcycle friends' }
+        { id: 'gemma', text: 'Find Gemma, by the bikes' }
       ],
       onEnter(S) { S.flag('contact.gemma', 1); }
     },
     // ------------------------------------------------------------ 2:00 AM · Gemini
     {
-      id: 'gemini', scene: null, todo: true, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial',
-      objective: 'Mixed car and motorcycle race through the industrial district'
+      id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
+      objective: 'Once around the docks'
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
-      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia',
+      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia, 3:15 AM',
       objective: S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing',
       onEnter(S) { S.phone.receiveScript('charlie-room-checks'); },
       done: goalAnd('going-home', S => S.phone.delivered('charlie-room-checks'))
     },
     {
-      id: 'race-home', scene: null, todo: true, mode: 'race', loc: 'blackwood',
+      id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
       objective: 'Race back to school'
     },
     {
-      id: 'service-entrance', scene: null, todo: true, mode: 'onfoot', loc: 'academy',
-      objective: 'Sneak through the service entrance'
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      objective: 'Cross the quad and get to Room 207'
     },
     {
-      id: 'bed', scene: ROOM, mode: 'onfoot', loc: 'academy',
-      objective: 'Reach your bed before Briggs reaches your room'
+      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207, 3:40 AM',
+      objective: 'Get into bed'
     }
   ];
 
@@ -3847,6 +3868,294 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
     { from: 'vera', text: '11', delay: 1500 },
     { from: 'vera', text: 'bring the porsche', delay: 3200 }
   ];
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* The 13th Sign · Friday night, part two: dialogue, texts and what is said on the road (data only).
+ * Written by writing/friday-part-two/make.py from the .json files there. Change those, not this. Drafts until the author has read them. */
+(function (root) {
+  'use strict';
+  const D = root.Sign13Data = root.Sign13Data || {};
+  D.dialogue = D.dialogue || {}; D.texts = D.texts || {}; D.road = D.road || {}; D.speakers = D.speakers || {};
+
+  D.dialogue["altair-vera-lost"] = [
+    {"who": "ELI", "text": "Hey."},
+    {"who": "VERA", "text": "You found parking."},
+    {"who": "ELI", "text": "Eventually."},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"who": "VERA", "text": "Are you just going to stand here?"}
+  ];
+  D.dialogue["altair-vera-lost.repeat"] = [
+    {"who": "VERA", "text": "You're still here."}
+  ];
+  D.dialogue["altair-vera-won"] = [
+    {"who": "ELI", "text": "Hey."},
+    {"who": "VERA", "text": "I stopped for gas."},
+    {"who": "ELI", "text": "I didn't say anything."},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"who": "VERA", "text": "Are you just going to stand here?"}
+  ];
+  D.dialogue["altair-vera-won.repeat"] = [
+    {"who": "VERA", "text": "You're still here."}
+  ];
+  D.dialogue["altair-vera-watches"] = [
+    {"cue": "vera-watches", "note": "After \"Ask her.\": Vera, over Aria's shoulder. She is looking at them. She looks at her drink. She is looking at them again.", "pause": 1900},
+    {"cue": "vera-puts-glass-down", "note": "Unseen, while Aria asks about the color: she puts the glass down, takes the helmet and walks out along the far wall.", "pause": 0},
+    {"cue": "vera-gone", "note": "After \"“Nice.”\": the same place from the same side. A glass, half full. Nobody. Eli has his back to it.", "pause": 1500}
+  ];
+  D.dialogue["altair-out"] = [
+    {"who": "ELI", "text": "Is Vera still in there?"},
+    {"who": "ARIA", "text": "You were there."},
+    {"who": "ELI", "text": "I was talking to you."},
+    {"who": "ARIA", "text": "You were."},
+    {"cue": "door-opens", "note": "The man on the door opens it. Cold air, a wet street.", "pause": 1200}
+  ];
+  D.dialogue["leaving"] = [
+    {"cue": "the-dry-patch", "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.", "pause": 2200},
+    {"who": "ELI", "text": "Her bike's gone."},
+    {"who": "ARIA", "text": "Yeah."},
+    {"who": "ELI", "text": "She was just in there."},
+    {"who": "ARIA", "text": "She does that."},
+    {"cue": "aria-looks-in", "note": "Aria bends down and looks into the Porsche.", "pause": 1400},
+    {"who": "ARIA", "text": "Is that a tape deck?"},
+    {"who": "ELI", "text": "Yeah."},
+    {"who": "ARIA", "text": "Huh."},
+    {"cue": "aria-at-her-car", "note": "She walks to her own car and opens the door.", "pause": 1600},
+    {"who": "ARIA", "text": "You want to know where she went?"},
+    {"who": "ELI", "text": "Where?"},
+    {"who": "ARIA", "text": "Long Pier. Other end of the waterfront."},
+    {"who": "ELI", "text": "She's on a pier?"},
+    {"who": "ARIA", "text": "No. That's where I'll tell you."}
+  ];
+  D.dialogue["siberia-door"] = [
+    {"who": "DOORMAN", "text": "Full."},
+    {"who": "ELI", "text": "I'm with Aria."},
+    {"who": "DOORMAN", "text": "Everybody's with Aria."},
+    {"cue": "doorman-looks-at-car", "note": "He looks past Eli, at the Porsche parked next to her car.", "pause": 1300},
+    {"who": "DOORMAN", "text": "Go on."}
+  ];
+  D.dialogue["siberia-theo"] = [
+    {"who": "ELI", "text": "Theo?"},
+    {"who": "THEO", "text": "Oh, hey."},
+    {"who": "ELI", "text": "What are you doing here?"},
+    {"who": "THEO", "text": "I found the key."},
+    {"who": "ELI", "text": "How'd you get out?"},
+    {"who": "THEO", "text": "Drainpipe."},
+    {"who": "ELI", "text": "How was it?"},
+    {"who": "THEO", "text": "Fast."}
+  ];
+  D.dialogue["siberia-theo.repeat"] = [
+    {"who": "THEO", "text": "That one runs the lights. Don't touch it."},
+    {"who": "THEO", "text": "I touched it."}
+  ];
+  D.dialogue["siberia-barman"] = [
+    {"who": "BARMAN", "text": "What are you having?"},
+    {"who": "ELI", "text": "Water."},
+    {"who": "BARMAN", "text": "Nine dollars."},
+    {"who": "ELI", "text": "For water?"},
+    {"who": "BARMAN", "text": "It's imported."},
+    {"cue": "barman-tap", "note": "He turns on the tap.", "pause": 1600}
+  ];
+  D.dialogue["siberia-barman.repeat"] = [
+    {"who": "BARMAN", "text": "Another?"}
+  ];
+  D.dialogue["siberia-line"] = [
+    {"who": "GIRL IN LINE", "text": "Are you in the line?"},
+    {"who": "ELI", "text": "What's it for?"},
+    {"who": "GIRL IN LINE", "text": "I don't know. I've been in it since eleven."},
+    {"who": "ELI", "text": "There's nobody in front of you."},
+    {"who": "GIRL IN LINE", "text": "I know. I'm next."}
+  ];
+  D.dialogue["siberia-line.repeat"] = [
+    {"who": "GIRL IN LINE", "text": "There's a line."}
+  ];
+  D.dialogue["siberia-gemma"] = [
+    {"who": "ARIA", "text": "This is him."},
+    {"who": "GEMMA", "text": "Vera said you were taller."},
+    {"who": "ELI", "text": "Is she here?"},
+    {"who": "GEMMA", "text": "You just missed her."},
+    {"who": "ELI", "text": "Where'd she go?"},
+    {"who": "GEMMA", "text": "Home. It's one in the morning."},
+    {"who": "ELI", "text": "Right."},
+    {"who": "GEMMA", "text": "Do you ride?"},
+    {"who": "ELI", "text": "A dirt bike."},
+    {"who": "GEMMA", "text": "How many wheels?"},
+    {"who": "ELI", "text": "Two."},
+    {"who": "GEMMA", "text": "Great. Take Marcus's."},
+    {"who": "MARCUS", "text": "Take whose?"},
+    {"who": "GEMMA", "text": "You've had four beers."},
+    {"who": "MARCUS", "text": "Three."},
+    {"who": "GEMMA", "text": "Take Marcus's."},
+    {"cue": "theo-walks-up", "note": "Theo is standing there. Nobody saw him come over.", "pause": 1200},
+    {"who": "THEO", "text": "Is this a race?"},
+    {"who": "GEMMA", "text": "Who's that?"},
+    {"who": "ELI", "text": "Theo."},
+    {"who": "GEMMA", "text": "Can he ride?"},
+    {"who": "THEO", "text": "I got here."},
+    {"who": "GEMMA", "text": "Okay. Once around the docks, back to this door."},
+    {"who": "ARIA", "text": "I'm bringing the car."},
+    {"who": "GEMMA", "text": "She always brings the car."},
+    {"cue": "marcus-gives-key", "note": "Marcus holds out a key and does not quite let go of it.", "pause": 1400},
+    {"who": "MARCUS", "text": "Don't drop it."},
+    {"who": "ELI", "text": "Does it drop?"},
+    {"who": "MARCUS", "text": "It has."}
+  ];
+  D.dialogue["siberia-after"] = [
+    {"cue": "marcus-finds-something", "note": "Marcus is crouched by his motorcycle with a flashlight.", "pause": 1200},
+    {"who": "MARCUS", "text": "What's that?"},
+    {"who": "ELI", "text": "What?"},
+    {"who": "MARCUS", "text": "That."},
+    {"who": "ELI", "text": "That was there."},
+    {"who": "MARCUS", "text": "That wasn't there."},
+    {"who": "GEMMA", "text": "Did you ask him?"},
+    {"who": "ARIA", "text": "December."},
+    {"who": "GEMMA", "text": "December what?"},
+    {"who": "ELI", "text": "The second."},
+    {"cue": "gemma-looks-at-aria", "note": "Gemma looks at Aria. Aria drinks her drink.", "pause": 1600},
+    {"who": "GEMMA", "text": "Huh."},
+    {"who": "ELI", "text": "What?"},
+    {"who": "GEMMA", "text": "Nothing."}
+  ];
+  D.dialogue["siberia-briggs"] = [
+    {"who": "GEMMA", "text": "What's a Briggs?"},
+    {"who": "ELI", "text": "The groundskeeper."},
+    {"who": "ARIA", "text": "You have room checks."},
+    {"who": "ELI", "text": "Yeah."},
+    {"who": "ARIA", "text": "\"Yeah.\""},
+    {"who": "THEO", "text": "Did he find a drainpipe?"},
+    {"who": "ELI", "text": "Why would he find a drainpipe?"},
+    {"who": "THEO", "text": "It's on the lawn."},
+    {"cue": "everyone-looks-at-theo", "note": "Everyone looks at Theo.", "pause": 1300},
+    {"who": "THEO", "text": "Service door. I wedged it open."},
+    {"who": "ELI", "text": "Why didn't you go out that way?"},
+    {"who": "THEO", "text": "That's for coming back."},
+    {"who": "GEMMA", "text": "Go. Go to bed."}
+  ];
+  D.dialogue["yard"] = [
+    {"who": "ELI", "text": "You're wet."},
+    {"who": "THEO", "text": "Yeah."},
+    {"who": "THEO", "text": "You go first. I squeak."}
+  ];
+  D.dialogue["bed-made"] = [
+    {"cue": "light-under-door", "note": "He is under the duvet in his clothes. Charlie has already put a pair of loafers at the foot of the bed, sticking out. The door opens. A flashlight.", "pause": 1700},
+    {"who": "MRS. CALDWELL", "text": "Mr. Whitmore."},
+    {"who": "CHARLIE", "text": "We're asleep."},
+    {"who": "MRS. CALDWELL", "text": "I have six feet."},
+    {"who": "CHARLIE", "text": "What?"},
+    {"who": "MRS. CALDWELL", "text": "In two beds."},
+    {"cue": "feet-go-in", "note": "Two of the feet go back under the duvet.", "pause": 1300},
+    {"who": "MRS. CALDWELL", "text": "Four. Thank you."},
+    {"who": "MRS. CALDWELL", "text": "Does either of you know anything about a drainpipe?"},
+    {"who": "CHARLIE", "text": "No."},
+    {"who": "ELI", "text": "No."},
+    {"who": "MRS. CALDWELL", "text": "Goodnight, gentlemen."},
+    {"who": "MRS. CALDWELL", "text": "Shoes, Mr. Ophiuchus."},
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+  ];
+  D.dialogue["bed-late"] = [
+    {"cue": "caldwell-at-the-bed", "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.", "pause": 1700},
+    {"who": "MRS. CALDWELL", "text": "And this is Mr. Ophiuchus."},
+    {"who": "CHARLIE", "text": "Yeah."},
+    {"who": "MRS. CALDWELL", "text": "He's very flat."},
+    {"who": "CHARLIE", "text": "He's tired."},
+    {"cue": "caldwell-turns", "note": "The flashlight comes round to the door.", "pause": 1200},
+    {"who": "MRS. CALDWELL", "text": "Where were you?"},
+    {"who": "ELI", "text": "Bathroom."},
+    {"who": "MRS. CALDWELL", "text": "Which one?"},
+    {"who": "ELI", "text": "The good one."},
+    {"who": "MRS. CALDWELL", "text": "With your car keys."},
+    {"who": "ELI", "text": "It's a long way."},
+    {"who": "MRS. CALDWELL", "text": "That's a demerit. Bed."},
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+  ];
+  D.dialogue["bed-dark"] = [
+    {"who": "CHARLIE", "text": "So what'd she say?"},
+    {"who": "ELI", "text": "Who?"},
+    {"who": "CHARLIE", "text": "Vera!"},
+    {"who": "ELI", "text": "Nothing."},
+    {"who": "CHARLIE", "text": "All night?"},
+    {"who": "ELI", "text": "Go to sleep."},
+    {"who": "CHARLIE", "text": "Did you ask about the friend?"},
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+  ];
+  D.dialogue["bed-stand"] = [
+    {"who": "CHARLIE", "text": "So what'd she say?"},
+    {"who": "ELI", "text": "Who?"},
+    {"who": "CHARLIE", "text": "Vera!"},
+    {"who": "ELI", "text": "She asked if I was just gonna stand there."},
+    {"who": "CHARLIE", "text": "And?"},
+    {"who": "ELI", "text": "I moved."},
+    {"who": "CHARLIE", "text": "Where?"},
+    {"who": "ELI", "text": "Over by Aria."},
+    {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 1150},
+    {"who": "CHARLIE", "text": "Go back."},
+    {"who": "ELI", "text": "Now?"},
+    {"who": "CHARLIE", "text": "In the story."},
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+  ];
+
+  D.texts["charlie-which-one"] = [
+    {"from": "charlie", "text": "DUDE", "delay": 600},
+    {"from": "charlie", "text": "CALDWELL JUST CAME IN", "delay": 1800},
+    {"from": "charlie", "text": "SHE ASKED WHERE YOU ARE", "delay": 2200},
+    {"from": "charlie", "text": "I SAID BATHROOM", "delay": 2000},
+    {"from": "charlie", "text": "SHE SAID WHICH ONE", "delay": 2800},
+    {"from": "charlie", "text": "WHY WOULD SHE ASK WHICH ONE", "delay": 1800},
+    {"from": "charlie", "text": "bro", "delay": 3600},
+    {"from": "charlie", "text": "I SAID THE GOOD ONE", "delay": 1600}
+  ];
+  D.texts["charlie-seb"] = [
+    {"from": "charlie", "text": "SEB WOKE UP", "delay": 0},
+    {"from": "charlie", "text": "HE WENT BACK", "delay": 2200}
+  ];
+  D.texts["julian-in-the-city"] = [
+    {"from": "julian", "text": "im in the city too", "delay": 0},
+    {"from": "julian", "text": "cant say where", "delay": 2000},
+    {"from": "charlie", "text": "HE IS IN THE SHOWER", "delay": 2400}
+  ];
+  D.texts["aria-siberia"] = [
+    {"from": "aria", "text": "Come down. We're at the back, by the bikes.", "delay": 0}
+  ];
+  D.texts["charlie-did-you-ask"] = [
+    {"from": "charlie", "text": "DID YOU ASK", "delay": 0},
+    {"from": "charlie", "text": "ABOUT THE FRIEND", "delay": 2600}
+  ];
+  D.texts["charlie-pipe"] = [
+    {"from": "charlie", "text": "HE HAS A DRAINPIPE", "delay": 0},
+    {"from": "charlie", "text": "WHY DOES HE HAVE A DRAINPIPE", "delay": 1600}
+  ];
+  D.texts["charlie-feet"] = [
+    {"from": "charlie", "text": "HES COUNTING FEET", "delay": 0},
+    {"from": "charlie", "text": "WE NEED 4", "delay": 1600}
+  ];
+  D.texts["theo-pond"] = [
+    {"from": "theo", "text": "found the pond", "delay": 0}
+  ];
+  D.texts["charlie-your-feet"] = [
+    {"from": "charlie", "text": "IM DOING YOUR FEET", "delay": 0}
+  ];
+  D.texts["charlie-shoe"] = [
+    {"from": "charlie", "text": "DARIUS CANT FIND HIS SHOE", "delay": 0}
+  ];
+  D.texts["charlie-not-briggs"] = [
+    {"from": "charlie", "text": "NOT BRIGGS", "delay": 900},
+    {"from": "charlie", "text": "CALDWELL", "delay": 1400},
+    {"from": "charlie", "text": "BRIGGS IS OUTSIDE", "delay": 1900},
+    {"from": "charlie", "text": "SHE CAN HEAR RUNNING", "delay": 2600}
+  ];
+  D.texts["vera-home"] = [
+    {"from": "vera", "text": "you home", "delay": 1800},
+    {"from": "eli", "text": "yeah", "delay": 2600, "to": "vera"},
+    {"from": "vera", "text": "good", "delay": 2200},
+    {"from": "vera", "text": "december", "delay": 6500}
+  ];
+
+  D.road["aries"] = {"title": "ARIES, 12:10 AM", "flag": "aries.won", "grid": [{"who": "ARIA", "text": "Stay off the streetcar tracks."}, {"who": "ELI", "text": "Why?"}, {"who": "ARIA", "text": "They're slippery."}, {"who": "ARIA", "text": "That's me being nice."}], "grid_cold": [{"who": "ELI", "text": "Do you know where Vera went?"}, {"who": "ARIA", "text": "I'll tell you on the pier."}, {"who": "ELI", "text": "What pier?"}, {"who": "ARIA", "text": "The one at the end."}], "at": [{"s": 700, "texts": "charlie-friend"}, {"s": 2450, "texts": "charlie-seb"}], "won": [{"who": "ARIA", "text": "Siberia."}, {"who": "ELI", "text": "What?"}, {"who": "ARIA", "text": "Where she went."}, {"who": "ELI", "text": "What's Siberia?"}, {"who": "ARIA", "text": "A basement."}], "lost": [{"who": "ARIA", "text": "You lifted."}, {"who": "ELI", "text": "There was a car."}, {"who": "ARIA", "text": "Yeah. I went around it."}, {"who": "ELI", "text": "So you're not telling me."}, {"who": "ARIA", "text": "She's at Siberia. I'm going anyway."}], "after": [{"who": "ARIA", "text": "When's your birthday?"}, {"who": "ELI", "text": "December. Why?"}, {"who": "ARIA", "text": "No reason."}, {"who": "ARIA", "text": "Follow me. And answer your phone."}]};
+  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "You gave it to Vera."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "You'll like her."}, {"who": "ARIA", "text": "Don't lend her anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that?"}, {"who": "ELI", "text": "See what?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
+  D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Again."}, {"who": "ELI", "text": "Now?"}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
+  D.road["home"] = {"title": "GOING HOME, 3:15 AM", "flag": "home.won", "grid": [{"who": "THEO", "text": "I know a shortcut."}, {"who": "ELI", "text": "Is it a road?"}, {"who": "THEO", "text": "Part of it."}], "at": [{"s": 1180, "texts": "charlie-pipe"}, {"s": 2900, "texts": "charlie-feet"}, {"s": 3650, "texts": "theo-pond"}, {"s": 4250, "texts": "charlie-your-feet"}, {"s": 5200, "texts": "charlie-shoe"}], "won": [], "lost": []};
+
+  D.barks = Object.assign(D.barks || {}, {"caldwell_room_checks": [{"who": "MRS. CALDWELL", "text": "Mr. Hathaway. In your own room. Well done.", "room": 201}, {"who": "MRS. CALDWELL", "text": "Feet, please.", "room": 202}, {"who": "MRS. CALDWELL", "text": "Go back to sleep, Mr. Amory.", "room": 203}, {"who": "MRS. CALDWELL", "text": "Put the notebook down, Mr. Vance.", "room": 204}, {"who": "MRS. CALDWELL", "text": "That's a broom, Mr. Thorne.", "room": 205}, {"who": "MRS. CALDWELL", "text": "One, two, three. Try again.", "room": 206}], "briggs_outside": [{"who": "MR. BRIGGS", "text": "That was a good drainpipe."}, {"who": "MR. BRIGGS", "text": "Who goes down a drainpipe."}, {"who": "MR. BRIGGS", "text": "Thirty years, that was up."}]});
+  for (const [who, color] of [['DOORMAN', '#8b97a8'], ['MARCUS', '#b5524a'], ['BARMAN', '#9aa7b5'], ['GIRL IN LINE', '#b9b4d0']]) D.speakers[who] = D.speakers[who] || { color };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>// props13.js: artist-made furniture and decoration for the on-foot engine (The 13th Sign).
@@ -4779,9 +5088,9 @@ function EnterCar(o){
  C.camera=()=>{const S=C.state,L=S==='in'?SHOTS.in:S==='out'?SHOTS.out:S==='seated'?SHOTS.seated:null;if(!L)return null;let i=0;while(i+1<L.length&&C.t>=L[i+1].t)i++;
   const s=L[i],e=i+1<L.length?L[i+1].t:S==='seated'?s.t+6:clip.dur,k=ss((C.t-s.t)/max(.1,e-s.t)),M=(a,b)=>W(...a.map((v,j)=>mix(v,(b||a)[j],k)));return {eye:M(s.eye,s.eye2),at:M(s.at,s.at2),fov:s.fov}};
  // ---------- hand-off ----------
- // #next=<relative url> in the address wins; otherwise onSeated(p,car); with neither he just sits there
+ // The campaign can opt out of the fallback link to preserve its save. Otherwise #next=<relative url> wins; otherwise onSeated(p,car); with neither he just sits there
  const link=()=>{const m=/(?:^#|&)next=([^&]*)/.exec(location.hash);if(!m)return '';let u='';try{u=decodeURIComponent(m[1])}catch(e){}return /^\s*([a-z][a-z0-9+.-]*:|[\\/]{2})/i.test(u)?'':u};
- function next(p){const u=link();if(u){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1s;z-index:9';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));setTimeout(()=>location.href=u,1050);return}
+ function next(p){const u=o.missionHandoff?null:link();if(u){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity 1s;z-index:9';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.opacity=1));setTimeout(()=>location.href=u,1050);return}
   o.onSeated&&o.onSeated(p,C)}
  // ---------- mesh ----------
  // bytes: media/porsche.bin. loc: the attribute numbers of position (shorts, metres*9000), normal and colour+kind in the scene's car shader
@@ -5039,8 +5348,9 @@ lamp([-5.3,1.1,-.9],1.3,WARM,null,.02);
 // Part of the hall's own scene, made with the hall's own pieces, so there is no join on the stairs at all. The stairs he knows go down to a half landing; there they turn
 // and go on down, northwards (y<0), to a corridor with the English room's door in its right-hand wall and the house's front doors at its end.
 const FL=-2*NSTEP*RISE,SX2=-7.5,EX=-5.2,YS=-NSTEP*STEP,CX0=-8.15,CX1=-4.55,YE=-12,ENG=-8.2,OUTX=-6.35,OUTW=.95,OUTH=2.35;      // floor, well's outer wall, flight's inner wall, foot of the stairs, corridor walls and end, doors
+const SIDEY=-5.9,SIDEW=.6,SIDEH=2.13,LEAFS=[];
 const LEAFE=[],LEAFL=[],LEAFR=[],LOW0=lamps.length;
-function lower(f){const A=[G,GN,LEAFE,LEAFL,LEAFR].map(a=>[a,a.length]),l=lamps.length,g=glows.length;f();for(const [a,n] of A)for(let i=n+2;i<a.length;i+=9)a[i]+=FL;for(let i=l;i<lamps.length;i++)lamps[i].p[2]+=FL;for(let i=g;i<glows.length;i++)glows[i].p[2]+=FL}
+function lower(f){const A=[G,GN,LEAFS,LEAFE,LEAFL,LEAFR].map(a=>[a,a.length]),l=lamps.length,g=glows.length;f();for(const [a,n] of A)for(let i=n+2;i<a.length;i+=9)a[i]+=FL;for(let i=l;i<lamps.length;i++)lamps[i].p[2]+=FL;for(let i=g;i<glows.length;i++)glows[i].p[2]+=FL}
 // the well is drawn back to make room for the turn: its outer wall with the tall window, and the side wall between it and the landing
 run('x',SX2,1,0,WELL,[[.43,1.77]]);win('x',SX2,1,1.1,1.2,.6,2.9,0);py(WELL,-1,SX2,SX,-NSTEP*RISE,HT,0);box(SX-.05,WELL-.05,-NSTEP*RISE,SX+.07,WELL+.05,HT,13);box(SX2,WELL-.03,0,SX,WELL,.13,13);box(SX2,WELL-.05,1.0,SX,WELL,1.06,13);box(SX2,WELL-.045,2.62,SX,WELL,2.66,13);
 pz(HT,SX2,0,SX,WELL,7);px(SX2,1,0,WELL,-NSTEP*RISE,0,0);box(SX2,0,-.22,SX2+.04,WELL,0,13);box(SX2,0,-NSTEP*RISE,SX2+.04,WELL,-NSTEP*RISE+.14,13);box(SX2,WELL-.04,-NSTEP*RISE,TOP-NSTEP*STEP,WELL,-NSTEP*RISE+.14,13);
@@ -5056,6 +5366,7 @@ box(SX2,-.02,-(NSTEP+1)*RISE,EX,0,-NSTEP*RISE-.03,13);box(SX2,-.035,-NSTEP*RISE-
 for(const [x,d] of [[SX2,1],[EX,-1]]){const R=[];for(let k=0;k<=10;k++){const t=k/10;R.push([x+d*.075,-.02+YS*t,.95-NSTEP*RISE*(1+t)])}tube(R,.026,13,9);for(let i=0;i<=3;i++){const y=YS*i/3,z=.91-NSTEP*RISE*(1+i/3);tube([[x,y,z-.05],[x+d*.05,y,z-.05],[x+d*.075,y,z-.02]],.008,5,6)}
  // a raking skirting
  quad([x+d*.03,0,-NSTEP*RISE-.2],[x+d*.03,YS,FL-.2],[x+d*.03,YS,FL+.34],[x+d*.03,0,-NSTEP*RISE+.34],13);quad([x,0,-NSTEP*RISE+.34],[x,YS,FL+.34],[x+d*.03,YS,FL+.34],[x+d*.03,0,-NSTEP*RISE+.34],13)}
+if(ENV.home)HOLES.push([SIDEY-SIDEW,SIDEY+SIDEW,SIDEH,'x'+CX0]);
 HOLES.push([ENG-.46,ENG+.46,2.15,'x'+CX1],[OUTX-OUTW,OUTX+OUTW,OUTH,'y'+YE]);
 lower(()=>{
  pz(0,CX0,YE,CX1,YS,2);pz(HT,CX0,YE,CX1,YS,7);py(YS,-1,CX0,SX2,0,HT,0);py(YS,-1,EX,CX1,0,HT,0);for(const x of [SX2,EX])box(x-.1,YS-.07,0,x+.1,YS+.1,HT,13);box(SX2,YS-.07,HT-.22,EX,YS+.1,HT,13);py(YS+.1,1,SX2,EX,HT-.1,HT+.6,0);
@@ -5063,7 +5374,29 @@ lower(()=>{
  run('x',CX0,1,YE,YS,[[-10.62,-9.28],[-6.57,-5.23]]);run('x',CX1,-1,YE,YS,[[ENG-.56,ENG+.56]]);run('y',YE,1,CX0,CX1,[[OUTX-OUTW-.12,OUTX+OUTW+.12]]);
  for(let k=0;k<2;k++)box(CX0,-9.6+3.9*k,HT-.2,CX1,-9.38+3.9*k,HT,13);
  // windows on the quad side, with the light they throw on the boards
- for(const c of [-9.95,-5.9]){win('x',CX0,1,c,1.2,.8,2.6);radiator('x',CX0,1,c,.96);moon(CX0+.1,c-.55,0,1.1,2.5,.5);lamp([CX0+.7,c,1.8],1.0,COOL,null,0)}
+ for(const c of ENV.home?[-9.95]:[-9.95,-5.9]){win('x',CX0,1,c,1.2,.8,2.6);radiator('x',CX0,1,c,.96);moon(CX0+.1,c-.55,0,1.1,2.5,.5);lamp([CX0+.7,c,1.8],1.0,COOL,null,0)}
+ // The delivery door replaces the last window on the way back. The hinge
+ // sits on the hall side so the leaf clears the stone reveal as it opens.
+ if(ENV.home){
+  const x=CX0,a=SIDEY-SIDEW,b=SIDEY+SIDEW;
+  for(const s of [-1,1]){
+   const y=SIDEY+s*SIDEW;
+   py(y,-s,x-.2,x,0,SIDEH,13);
+   box(x,y,0,x+.07,y+s*.09,SIDEH,13);
+  }
+  pz(.001,x-.2,a,x,b,2);pz(SIDEH,x-.2,a,x,b,13);
+  box(x,a-.09,SIDEH,x+.07,b+.09,SIDEH+.1,13);
+  const old=GT;GT=LEAFS;
+  box(x+.015,a+.005,.01,x+.065,b-.005,SIDEH-.005,13);
+  for(const side of [x+.012,x+.068]){
+   px(side,side<x+.05?-1:1,a+.03,b-.03,.03,SIDEH-.03,4,[0,0,1,1]);
+   box(side-.004,a+.025,.03,side+.004,b-.025,.24,5);
+  }
+  tube([[x-.05,b-.13,1],[x+.14,b-.13,1]],.025,5,10);
+  for(const u of [x-.05,x+.14])tube([[u,b-.13,1],[u,b-.29,1]],.021,5,10);
+  GT=old;
+  lamp([x+.7,SIDEY,2.2],.65,WARM,null,0);
+ }
  // the English room's door: frame, fanlight, number
  {const x=CX1,y=ENG,X=(a)=>x-a;for(const t of [-1,1])py(y+t*.46,-t,x,x+.2,0,2.15,13);pz(2.15,x,y-.46,x+.2,y+.46,13);pz(.001,x,y-.46,x+.2,y+.46,2);box(X(.085),y-.56,0,x,y-.46,2.2,13);box(X(.085),y+.46,0,x,y+.56,2.2,13);box(X(.085),y-.56,2.15,x,y+.56,2.25,13);box(X(.1),y-.58,2.25,x,y+.58,2.29,13);
   const t=GT;GT=LEAFE;const u=x+.16;px(u,-1,y-.455,y+.455,.012,2.14,4,[0,0,1,1]);px(u+.04,1,y-.455,y+.455,.012,2.14,4,[0,0,1,1]);for(const t of [-1,1])py(y+t*.455,t,u,u+.04,.012,2.14,13);box(u-.006,y-.42,.05,u,y+.42,.25,5);lathe([[.03,0],[.03,.004],[.024,.008],[.011,.01],[.01,.03],[.018,.034],[.027,.044],[.028,.054],[.021,.065],[.001,.07]],(p,q,h)=>[u-h,y+.36+p,1.02+q],5,14);GT=t}
@@ -5613,7 +5946,7 @@ const AFTERNOON={stairs:false,held:0,day:true,
   const m=$('mark'),V=lastVP;if(!V||!on||player.z<-.4||ENV.is207()){m.style.opacity=0;return}const q=[HW,32.5,2.55],c=i=>V[i]*q[0]+V[4+i]*q[1]+V[8+i]*q[2]+V[12+i],w=c(3);let x=c(0)/w,y=c(1)/w;if(w<.1){x=x>0?-1:1;y=0}
   m.style.left=clamp(50+50*x,5,95)+'%';m.style.top=clamp(50-50*y,14,80)+'%';m.style.opacity=.95}};
 
-return {get cam(){return {camYaw,camPitch,camD,camX,camY,camZ,fovK,camDrop,since:clock-lastLook}},set cam(o){if(o.camYaw!==undefined)camYaw=o.camYaw;if(o.camPitch!==undefined)camPitch=o.camPitch;if(o.camD!==undefined)camD=o.camD;if(o.camX!==undefined)camX=o.camX;if(o.camY!==undefined)camY=o.camY;if(o.camZ!==undefined)camZ=o.camZ;if(o.fovK!==undefined)fovK=o.fovK;if(o.camDrop!==undefined)camDrop=o.camDrop;if(o.since!==undefined)lastLook=clock-o.since},get dragging(){return dragging},set dragging(v){dragging=v},get state(){return state},set state(v){state=v},get clock(){return clock},drawWith(c){const f=free;free=c||free;draw();free=f},set free(v){free=v},get free(){return free},set sim(v){sim=v},gl,keys,player,npcs,AREAS,BOXES,update,draw,camera,camTarget,inC0,collide,animate,$,ENV,tick,LOW0,OUTSIDE,FL,ENG,CX1,OUTX,YE,OUTW,OUTH,DW:HW,solidAt:(x,y)=>!inA(x,y),LEAF,LEAFE,LEAFL,LEAFR,STAIRUP,STAND,CHECKPOINTS,hush,place,SPOTS,reset,get MODE(){return MODE},set MODE(v){MODE=v},NIGHT,AFTERNOON,props};
+return {get cam(){return {camYaw,camPitch,camD,camX,camY,camZ,fovK,camDrop,since:clock-lastLook}},set cam(o){if(o.camYaw!==undefined)camYaw=o.camYaw;if(o.camPitch!==undefined)camPitch=o.camPitch;if(o.camD!==undefined)camD=o.camD;if(o.camX!==undefined)camX=o.camX;if(o.camY!==undefined)camY=o.camY;if(o.camZ!==undefined)camZ=o.camZ;if(o.fovK!==undefined)fovK=o.fovK;if(o.camDrop!==undefined)camDrop=o.camDrop;if(o.since!==undefined)lastLook=clock-o.since},get dragging(){return dragging},set dragging(v){dragging=v},get state(){return state},set state(v){state=v},get clock(){return clock},drawWith(c){const f=free;free=c||free;draw();free=f},set free(v){free=v},get free(){return free},set sim(v){sim=v},gl,keys,player,npcs,AREAS,BOXES,update,draw,camera,camTarget,inC0,collide,animate,$,ENV,tick,cast,world,GUARDS,say,CX0,SIDEY,SIDEW,SIDEH,LEAFS,LOW0,OUTSIDE,FL,ENG,CX1,OUTX,YE,OUTW,OUTH,DW:HW,solidAt:(x,y)=>!inA(x,y),LEAF,LEAFE,LEAFL,LEAFR,STAIRUP,STAND,CHECKPOINTS,hush,place,SPOTS,reset,get MODE(){return MODE},set MODE(v){MODE=v},NIGHT,AFTERNOON,props};
 
 };
 SCENES.room=function(ENV,window,document,addEventListener,requestAnimationFrame,WRITING,Sign13){'use strict';
@@ -7010,7 +7343,7 @@ const BR=30,pow=Math.pow;
 function range(ax,pos,dir,a0,a1,H,o={}){const B=onWall(ax,pos,dir,0);panel(ax,pos,dir,0,a0,a1,o.z0||0,H,o.mat||BR,[0,H,a1-a0,o.z0||0]);
  if(!o.z0){let t=a0;for(const [g0,g1] of [...(o.gaps||[]),[a1,a1]]){if(g0>t+.01){B(0,.1,t,g0,0,.62,32);const P=P3(ax,pos,dir);quad(P(t,.1,.62),P(g0,.1,.62),P(g0,0,.74),P(t,0,.74),32)}t=g1}}
  for(const z of o.strings||[])B(0,.07,a0,a1,z,z+.16,32);
- (o.bays||[]).forEach((c,i)=>(o.floors||[]).forEach((f,j)=>{mwin(ax,pos,dir,c,f.z,f.w,f.h,(f.lit||[]).includes(i),i*3.1+j*7.7+abs(pos)+abs(a0)*.1,f.tr)}));
+ (o.bays||[]).forEach((c,i)=>(o.floors||[]).forEach((f,j)=>{if(ENV.home&&ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;mwin(ax,pos,dir,c,f.z,f.w,f.h,(f.lit||[]).includes(i),i*3.1+j*7.7+abs(pos)+abs(a0)*.1,f.tr)}));
  if(!o.noparapet)battle(ax,pos,dir,a0,a1,H);}
 // a slate roof behind the parapet, ridge along the wall
 function roof(ax,pos,dir,a0,a1,z,depth,up,ends=1){const P=P3(ax,pos,dir),L=hypot(depth/2,up),w=a1-a0;quad(P(a0,-.45,z),P(a1,-.45,z),P(a1,-depth/2,z+up),P(a0,-depth/2,z+up),36,[0,L,w,0]);
@@ -7042,8 +7375,16 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
 
 // ---------- west: North Hall ----------
 {const bays=[-17.6,-13.3,-9,-4.7,4.7,9,13.3,17.6],W=['x',-QX,1];
- range(...W,-QY,QY,11.4,{gaps:[[-2.25,2.25]],strings:[3.75,7.3],bays,floors:[{z:1.05,w:1.9,h:1.95,lit:[1,6]},{z:4.5,w:1.9,h:2.0,tr:1,lit:[2,5]},{z:8.0,w:1.9,h:1.9,lit:[0,3,4,6]}]});
- mwin(...W,0,5.5,2.5,2.1,1,3.3,1);mwin(...W,0,8.9,1.9,1.9,0,5.2);
+ range(...W,-QY,QY,11.4,{gaps:ENV.home?[[-14.15,-12.45],[-2.25,2.25]]:[[-2.25,2.25]],strings:[3.75,7.3],bays,floors:[{z:1.05,w:1.9,h:1.95,lit:[1,6]},{z:4.5,w:1.9,h:2.0,tr:1,lit:[2,5]},{z:8.0,w:1.9,h:1.9,lit:[0,3,4,6]}]});
+ if(ENV.home){
+      mdoor(...W,-13.3,1.26,2.03);
+      wallLantern(...W,-14.45,2.1);
+      const B=onWall(...W,-13.3);
+      B(0,.12,-.85,.85,0,.025,32);
+      B(0,.25,-.98,.98,2.88,3.01,32);
+      B(.01,.16,-.18,.18,2.65,2.88,32);
+     }
+     mwin(...W,0,5.5,2.5,2.1,1,3.3,1);mwin(...W,0,8.9,1.9,1.9,0,5.2);
  for(const y of [-19.5,-15.45,-11.15,-6.85,6.85,11.15,15.45,19.5]){buttress(...W,y,.62,[[.85,3.4],[.6,7.0],[.36,9.9]]);block(-22,y-.31,-21.15,y+.31,.2,3.4)}
  gable(...W,0,5.6,11.4,4.6);gable(...W,-13.3,4.6,11.4,3.8);gable(...W,13.3,4.6,11.4,3.8);for(const y of [-13.3,13.3])awin('x',-QX+.14,1,y,.9,12.0,13.2,y<0?38:39,y);awin('x',-QX+.14,1,0,1.1,12.1,13.5,38,2);
  roof(...W,-QY,QY,11.9,12.5,5.2);chimney(-28,-8.7,15.6,3.4,4);chimney(-28,7.6,15.6,3.4,4);chimney(-26,17,14.2,3.2,2);
@@ -7228,7 +7569,7 @@ vec3 air(vec3 c,vec3 w){vec3 r=w-eye;float d=length(r),k=.42;r/=max(d,1e-3);floa
  vec3 fc=vec3(.030,.044,.080)+vec3(.05,.065,.10)*pow(max(dot(r,MOON),0.),5.);return mix(c,fc,1.-exp(-max(f,0.)));}`;
 const worldVS=`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in vec2 d;layout(location=4) in vec3 e;
 invariant gl_Position;uniform mat4 vp;out vec3 w,n;out vec2 uv;out float ao;flat out vec3 par;flat out int k;void main(){w=a;n=b;uv=c;k=int(d.x+.5);ao=d.y;par=e;gl_Position=vp*vec4(a,1.);}`,worldFS=`
-in vec3 w,n;in vec2 uv;in float ao;flat in vec3 par;flat in int k;uniform sampler2D decor,leaf,refl,lmap;uniform vec2 res;uniform float mir,baked;out vec4 frag;
+in vec3 w,n;in vec2 uv;in float ao;flat in vec3 par;flat in int k;uniform sampler2D decor,leaf,refl,lmap;uniform vec2 res;uniform float mir,baked,service;out vec4 frag;
 ${NOISE}${SKY}${LIGHT}
 float al;
 #ifdef MIRROR
@@ -7341,7 +7682,7 @@ void main(){
   float ml=mo*(N==G?1.:clamp(max(dot(N,MOON),0.)/max(dot(G,MOON),.08),0.,1.6));if(trans>0.){float b=max(dot(-N,MOON),0.);ml=max(ml,.0)+trans*.35*(.4+b);}
   vec3 am=ambient(N);if(w.y>20.5&&w.y<23.7&&w.z<4.6&&abs(w.x)<22.1)am=am*.35+vec3(.30,.215,.125);if(abs(w.x)<2.2&&w.y<-19.4&&w.y>-28.6&&w.z<6.)am=am*.3+vec3(.30,.215,.125);if(w.x<-19.9&&abs(w.y)<1.9&&w.z<4.2)am*=.4;
   col=base*(am*aw+mc*ml+d*mix(aw,1.,.35))*shade+sp+emit+MOONC*pow(max(dot(N,normalize(MOON+V)),0.),sh)*gloss*.5*step(.01,mo);}
- frag=vec4(air(col,w),1.);}`;
+ frag=vec4(air(col,w),k==49&&w.x< -21.9&&(service>.5?abs(w.y+13.3)<.6&&w.z<2.13:abs(w.y)<.95&&w.z<2.35)?0.:1.);}`;
 // the mirror image in the wet ground is drawn with a plainer version: no surface relief and no ground
 const worldPr=program(worldVS,worldFS),mirrorPr=program(worldVS,"#define MIRROR\n"+worldFS);
 const depthPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec2 c;layout(location=3) in vec2 d;invariant gl_Position;uniform mat4 vp;out vec2 uv;flat out int k;void main(){uv=c;k=int(d.x+.5);gl_Position=vp*vec4(a,1.);}`,
@@ -7400,8 +7741,8 @@ void main(){vec3 p=vec3(q.x*48.-24.,q.y*86.-60.,.02);vec3 s=vec3(0.);float ao=1.
 const FS=`layout(location=0) in vec2 a;out vec2 q;void main(){q=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const downPr=program(FS,`in vec2 q;uniform sampler2D src;uniform vec2 px;uniform float first;out vec4 frag;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=(vec2(float(i&1),float(i>>1))-.5)*2.;c+=min(texture(src,q+o*px).rgb,vec3(6.));}c*=.25;if(first>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.45,1.5,l);}frag=vec4(c,1.);}`);
 const upPr=program(FS,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture(src,q+vec2(x,y)*px).rgb*float((2-abs(x))*(2-abs(y)));frag=vec4(c/16.,1.);}`);
-const postPr=program(FS,`in vec2 q;uniform sampler2D src,blm;uniform float tm,fade;out vec4 frag;${NOISE}
-void main(){vec3 c=texture(src,q).rgb+texture(blm,q).rgb*.55;vec2 v=(q-.5)*vec2(1.15,1.);c*=1.-.62*dot(v,v)*1.5;c=1.-exp(-c*2.0);c=pow(c,vec3(.93));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.03);c=mix(c,c*c*(3.-2.*c),.28);c+=(h(q*vec2(1920.,1080.)+fract(tm)*91.)-.5)*.016;frag=vec4(c*fade,1.);}`);
+const postPr=program(FS,`in vec2 q;uniform sampler2D src,blm;uniform float tm,fade,portal;out vec4 frag;${NOISE}
+void main(){if(portal>.5&&texture(src,q).a<.05)discard;vec3 c=texture(src,q).rgb+texture(blm,q).rgb*.55;vec2 v=(q-.5)*vec2(1.15,1.);c*=1.-.62*dot(v,v)*1.5;c=1.-exp(-c*2.0);c=pow(c,vec3(.93));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.03);c=mix(c,c*c*(3.-2.*c),.28);c+=(h(q*vec2(1920.,1080.)+fract(tm)*91.)-.5)*.016;frag=vec4(c*fade,1.);}`);
 
 
 const quadVao=gl.createVertexArray();gl.bindVertexArray(quadVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -7561,8 +7902,11 @@ function update(dt){clock+=dt;const p=player;
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);for(const c of chars)animate(c,dt);
  const far=hypot(p.x-DOOR[0],p.y-DOOR[1]);
  // the Porsche answers the key as he comes up to it: two blinks of the indicators
- if(!unlocked&&state==='play'&&far<11){unlocked=clock;const S=snd();S&&S.ui&&S.ui('tick')}blink=unlocked&&clock-unlocked<.9&&(clock-unlocked)%.45<.24?1:0;
- if(state==='play'){const near=far<1.35||!!(CAR&&CAR.near(p));$('goal').textContent=near?'':'Get to the Porsche · '+far.toFixed(0)+' m';$('tip').style.opacity=near?1:0;if(near&&keys.use)reachCar()}keys.use=0;
+ if(!ENV.home&&!unlocked&&state==='play'&&far<11){unlocked=clock;const S=snd();S&&S.ui&&S.ui('tick')}blink=unlocked&&clock-unlocked<.9&&(clock-unlocked)%.45<.24?1:0;
+ if(ENV.home){
+      const gate=p.y< -18,front=hypot(p.x+22,p.y)<5;
+      $('goal').textContent=CAR&&CAR.busy?'':gate?'Through the arch · '+hypot(p.x,p.y+21).toFixed(0)+' m':front?'Main doors · '+hypot(p.x+22,p.y).toFixed(0)+' m':'Service door · west wall · '+hypot(p.x+22,p.y+13.3).toFixed(0)+' m';
+    }else if(state==='play'){const near=far<1.35||!!(CAR&&CAR.near(p));$('goal').textContent=near?'':'Get to the Porsche · '+far.toFixed(0)+' m';$('tip').style.opacity=near?1:0;if(near&&keys.use)reachCar()}keys.use=0;
  if(state==='leaving'&&!testing&&window.Sign13&&Sign13.mission.here)leave();     // the mission layer does its own fade
  if(state==='leaving'){fadeOut=min(1,fadeOut+dt/1.2);if(fadeOut>=1)leave()}}
 // the camera looks over his right shoulder and draws in when anything solid is behind it
@@ -7590,7 +7934,7 @@ function scenePass(vp,c,view,mir,asp){
  const eye=mir?[c.eye[0],c.eye[1],-c.eye[2]]:c.eye;
  setCommon(charPr,vp,eye,mir);bindTex(0,atlasTex);gl.uniform1i(charPr.u.atlas,0);drawChars(charPr,mir?null:c.eye);
  setCommon(carPr,vp,eye,mir);for(const k of CARS){const m=carMesh[k.mesh];gl.uniformMatrix4fv(carPr.u.model,false,k.model);gl.uniform3fv(carPr.u.paint,k.paint);const me=k===CARS[0];gl.uniform1f(carPr.u.clear,k.mesh==='porsche'?1:0);gl.uniform1f(carPr.u.lit,me?lit:0);gl.uniform1f(carPr.u.blink,me?blink:0);if(me&&CAR){CAR.draw(gl,carPr.u.model,'opaque');continue}gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.opaque[1],gl.UNSIGNED_INT,0)}
- const W=mir?mirrorPr:worldPr;setCommon(W,vp,eye,mir);bindTex(0,decorTex);bindTex(1,leafTex);bindTex(2,mir?leafTex:RT.refl.t);gl.uniform1i(W.u.decor,0);gl.uniform1i(W.u.leaf,1);pu(W,'refl','uniform1i',2);pu(W,'lmap','uniform1i',6);pu(W,'baked','uniform1f',baked);pu(W,'res','uniform2f',RT.w,RT.h);
+ const W=mir?mirrorPr:worldPr;setCommon(W,vp,eye,mir);pu(W,'service','uniform1f',ENV.open[0]?.name==='service'?1:0);bindTex(0,decorTex);bindTex(1,leafTex);bindTex(2,mir?leafTex:RT.refl.t);gl.uniform1i(W.u.decor,0);gl.uniform1i(W.u.leaf,1);pu(W,'refl','uniform1i',2);pu(W,'lmap','uniform1i',6);pu(W,'baked','uniform1f',baked);pu(W,'res','uniform2f',RT.w,RT.h);
  gl.bindVertexArray(solidMesh.v);gl.drawArrays(gl.TRIANGLES,0,solidMesh.n);gl.bindVertexArray(panelMesh.v);gl.drawArrays(gl.TRIANGLES,0,panelMesh.n);gl.bindVertexArray(cutMesh.v);gl.drawArrays(gl.TRIANGLES,0,cutMesh.n);
  // the sky fills what is left
  const t=Math.tan(c.fov/2);gl.useProgram(skyPr.p);pu(skyPr,'MOON','uniform3fv',MOON);pu(skyPr,'nz','uniform1i',7);const s=mir?-1:1;gl.uniform3f(skyPr.u.fx,view[0]*t*asp,view[4]*t*asp,view[8]*t*asp*s);gl.uniform3f(skyPr.u.fy,view[1]*t,view[5]*t,view[9]*t*s);gl.uniform3f(skyPr.u.fz,-view[2],-view[6],-view[10]*s);gl.bindVertexArray(quadVao);gl.drawArrays(gl.TRIANGLES,0,6);
@@ -7613,7 +7957,7 @@ function draw(){const yk=min(1,sqrt(2.6e6/(cv.width*cv.height)))*ENV.sharp,w=cv.
  // bloom
  gl.disable(gl.DEPTH_TEST);let src=RT.main;gl.useProgram(downPr.p);gl.uniform1i(downPr.u.src,0);RT.down.forEach((d,i)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);bindTex(0,src.t);gl.uniform2f(downPr.u.px,1/src.w,1/src.h);gl.uniform1f(downPr.u.first,i?0:1);fill();src=d});
  gl.useProgram(upPr.p);gl.uniform1i(upPr.u.src,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=RT.down.length-1;i>0;i--){const s=RT.down[i],d=RT.down[i-1];gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);bindTex(0,s.t);gl.uniform2f(upPr.u.px,1/s.w,1/s.h);fill()}gl.disable(gl.BLEND);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(postPr.p);bindTex(0,RT.main.t);bindTex(1,RT.down[0].t);gl.uniform1i(postPr.u.src,0);gl.uniform1i(postPr.u.blm,1);gl.uniform1f(postPr.u.tm,clock);gl.uniform1f(postPr.u.fade,1-fadeOut);fill();gl.bindVertexArray(null)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(postPr.p);bindTex(0,RT.main.t);bindTex(1,RT.down[0].t);gl.uniform1f(postPr.u.portal,ENV.over?1:0);gl.uniform1i(postPr.u.src,0);gl.uniform1i(postPr.u.blm,1);gl.uniform1f(postPr.u.tm,clock);gl.uniform1f(postPr.u.fade,1-fadeOut);fill();gl.bindVertexArray(null)}
 // if the machine cannot keep up, the picture is drawn a little smaller
 let last=0,slow=0,fast=0;function loop(t){const raw=(t-last)/1000||0,dt=min(.05,raw);last=t;if(raw<.2){if(raw>1/38)slow++;else slow=max(0,slow-.5);if(slow>45&&quality>.55){quality*=.85;slow=0}}update(dt);draw();requestAnimationFrame(loop)}
 function tick(dt){clock+=dt}
@@ -7731,10 +8075,10 @@ const under=(env,c)=>{for(const d of env.open){const [s,t]=d.local(env,c.eye[0],
 const camOf=env=>{const c=env.scene.camera();if(env.scene.free)return c;const n=under(env,c),p=env.scene.player,k=smooth(2.1,.9,Math.hypot(n.eye[0]-p.x,n.eye[1]-p.y));return k?{eye:n.eye,at:n.at,fov:n.fov+.3*k}:n};
 function eyeOf(env){const c=camOf(env);if(!drift||env.scene.free)return c;const k=drift.k*drift.k*(3-2*drift.k);return {eye:c.eye.map((v,i)=>v+drift.e[i]*k),at:c.at.map((v,i)=>v+drift.a[i]*k),fov:c.fov+drift.f*k}}
 // a scene he is about to see is drawn a few times beforehand into a corner that is painted over at once, so its first real picture is not a slow one
-function picture(gl){size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
+function picture(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
  const c=eyeOf(active),d=active.open[0];stat.two=0;
  if(d){const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},inOther=s>0,front=inOther?o:active,back=inOther?active:o,cf=inOther?C2:c,cb=inOther?c:C2;
-  shadowOf(d,active);const r=CUT(front)?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
+  shadowOf(d,active);const r=CUT(front)&&!front.home?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
   if(r){stat.two=1;const X=v=>Math.max(0,Math.floor((v*.5+.5)*cv.width)),Y=v=>Math.max(0,Math.floor((v*.5+.5)*cv.height)),R=[X(r[0]),Y(r[1]),X(r[2])-X(r[0])+2,Y(r[3])-Y(r[1])+2];
    back.over=false;back.hero=ps>-.7?1:0;
    if(CUT(back)){back.behind=true;back.rect=R;back.scene.drawWith(cb);back.behind=false;back.rect=null}else{gl.enable(gl.SCISSOR_TEST);gl.scissor(...R);back.scene.drawWith(cb);gl.disable(gl.SCISSOR_TEST)}front.over=true}else front.over=false;
@@ -7755,11 +8099,51 @@ function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;
   const C=active.scene.cam;if(Math.abs(s)<1.3&&Math.abs(t)<.7&&p.v>.4&&C.since>.5){const q=active===d.a.env?d.a.h:d.b.h+Math.PI,dir=Math.cos(p.h-q)>0?q:q+Math.PI;if(Math.cos(p.h-q)>.5||Math.cos(p.h-q)<-.5)active.scene.cam={camYaw:C.camYaw+wrap(dir-C.camYaw)*(1-Math.exp(-2.6*dt))}}}
  director.step(dt)}
 // Draw every scene once in each of the ways it will be drawn (alone, behind, over another, Eli solid and part faded), so no program is first used in the middle of a step
-function warm(envs){const gl=GL,was=active;cv.width=256;cv.height=144;for(const e of envs){active=e;for(const [over,hero] of [[false,1],[true,.5],[true,1]]){e.over=over;e.hero=hero;e.scene.drawWith(null)}e.over=false;e.hero=1}active=was;const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
+function warm(envs){const gl=GL,was=active;gl.bindFramebuffer(gl.FRAMEBUFFER,null);cv.width=256;cv.height=144;for(const e of envs){active=e;for(const [over,hero] of [[false,1],[true,.5],[true,1]]){e.over=over;e.hero=hero;e.scene.drawWith(null)}e.over=false;e.hero=1}active=was;const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
 let last=0;function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;if(active){pace(raw);step(dt);picture(GL)}requestAnimationFrame(loop)}
 </script>
+<script>// On the way back, Caldwell checks the rooms in order. Being caught costs a
+// demerit and changes the ending, but does not replay the drive or reset Eli.
+function rounds(H){
+ const night=H.NIGHT, she=night.she;
+ H.hush();H.cast([she]);H.SPOTS.length=0;
+ H.$('place').innerHTML='<b>North Hall</b><span id="floor">ground floor</span><span id="clock"></span>';
+ const checks=Sign13Data.barks.caldwell_room_checks;
+ const route=checks.map((b,i)=>({x:i<3?1:-1,y:[11,15,19,14,23,27][i],wait:3,face:i<3?PI/2:-PI/2,tag:i+1}));
+ route.push({x:1,y:32.5,wait:90,face:PI/2,tag:7});
+ let late=$S.flag('home.won')===0;
+ const caught=()=>{
+   if(!late){late=true;$S.flag('home.caught',1);H.hush();H.say('MRS. CALDWELL','Mr. Ophiuchus. Room 207. Now.')}
+ };
+ const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?32.5:10,h:0,route,range:7,hearing:.8}],
+   onCaught:caught,onWaypoint(g,w){
+     if(w.tag===7){caught();return}
+     if(Math.abs(g.y-H.player.y)<12){const b=checks[w.tag-1];H.say(b.who,b.text)}
+   }});
+ Stealth.bind('caldwell',she);sim.update(0,H.player);
+ H.MODE={stairs:false,held:0,hint:()=>late?'':night.hint.call({sim}),
+   update(dt){
+     if(H.player.z<-.4)return;
+     if(!late)night.out=Stealth.update(dt,H.player);
+     else she.v=0;
+     if(!H.ENV.is207()&&far(H.player,[H.DW,32.5])<1.6)H.ENV.open207();
+   },
+   hud(dt){
+     if(late||H.player.z<-.4)H.OUTSIDE.hud(dt);else night.hud(dt);
+     H.$('goal').textContent=H.player.z<-.4?'Up the stairs':H.ENV.is207()?'Room 207':'Room 207 · '+far(H.player,[H.DW,32.5]).toFixed(0)+' m';
+   }};
+}
+async function lightsOut(){
+ const late=$S.flag('home.won')===0||$S.flag('home.caught');
+ await $S.dialogue.play(late?'bed-late':'bed-made');
+ if(late){$S.flag('home.demerit',1);$S.save()}
+ const spokeToVera=$S.flag('dlg.altair-vera-won')||$S.flag('dlg.altair-vera-lost');
+ await $S.dialogue.play(spokeToVera?'bed-stand':'bed-dark');
+ $S.time.advanceTo('04:05');$S.goal();
+}
+</script>
 <script>// what joins what, and what happens on the way from the desk to the Porsche
-const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard'];
+const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed'];
 $S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?'../opening/The-13th-Sign-Opening.html':s.scene;
 const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
@@ -7769,6 +8153,12 @@ const director={lapse:0,day:true,
  goal:()=>$S.goal(),
  // ---------- through a doorway
  crossed(d,from,to){const n=to.name;
+  if(this.home){
+   if(n==='room'){scene13('dorm-night',{fade:2});if(stp()==='service-entrance')$S.goal()}
+   if(n==='hall')scene13('dorm-hall',{fade:2});
+   if(n==='yard')scene13('campus-night',{fade:2});
+   return
+  }
   if(d.name==='en'&&n==='hall'){if(stp()==='classroom')$S.goal();scene13('dorm-hall',{fade:3})}
   if(d.name==='207'&&n==='room'){if(this.day){scene13('dorm-night',{fade:3});if(stp()==='hall'){$S.flag('in207',1);$S.mission.objective('Get some rest');$S.save()}}}
   if(d.name==='207'&&n==='hall'&&!this.day)scene13('dorm-hall',{fade:2});
@@ -7789,6 +8179,7 @@ const director={lapse:0,day:true,
   if(this.seated<1){this.seated=Math.min(1,this.seated+dt/.95);const k=1-this.seated,e=smooth(.1,1,k);p.x=B[0]+(A[0]-B[0])*e;p.y=B[1]+(A[1]-B[1])*e;p.mixk=smooth(0,.85,k);s.rise=k;return}
   p.x=B[0];p.y=B[1];
   if(D.r7&&D.r7.d.isOpen){D.r7.swing(0);return}
+  if(this.home){if(!this.ending){this.ending=true;lightsOut()}return}
   // the light itself
   this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=15.5+7.1334*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
   const now=Math.floor(h*60+1e-6);if(now!==$S.time.get()&&stp()==='hall')$S.time.set(now);s.$('now').textContent=$S.time.label();const c=document.querySelector('.s13-card .c');if(this.card&&c)c.textContent=$S.time.label();
@@ -7798,7 +8189,8 @@ const director={lapse:0,day:true,
  night(){if(!this.day)return;this.day=false;const H=at('hall'),R=scenes.room;R.hour=22.6334;R.mate=1;if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);this.rehearse=40;scenes.hall.look={eye:[1.2,32.5,1.6],at:[0,30,1.5],fov:.95};scenes.hall.pre=8}},
  // what the room's door and bed do
  room(dt,pad){const R=scenes.room,s=R.scene,p=s.player,$=s.$,st=stp();$('now').textContent=$S.time.label();let t='',act=null,key=true;
-  if(R.sit){if(this.seated===1&&!this.quick&&this.lapse<.85&&seen())t='Skip'}
+  if(this.home){if(!R.sit&&!$S.busy&&far(p,s.doorAt)>1){t='Get into bed';act=()=>this.sit()}}
+  else if(R.sit){if(this.seated===1&&!this.quick&&this.lapse<.85&&seen())t='Skip'}
   else if(st==='hall'&&this.day&&!$S.busy){const [gone]=D.r7.d.isOpen?D.r7.d.local(R,p.x,p.y):[-9];if(gone<-1){t='Sit on your bed';act=()=>this.sit();if(p.v>.1)touched=performance.now();if(performance.now()-touched>2e4)act()}}
   else if(!this.day&&!D.r7.to&&far(p,s.doorAt)<1.15){if(st==='room'&&!$S.phone.delivered('vera-gates')){key=false;t=s.texting()?'Not yet. She is still texting':'Not yet. She has not texted'}else{t='Slip out';act=()=>this.slipOut()}}
   const el=$('tip');if(t){const h=(key?'<b>'+(pad?'A':'E')+'</b>':'')+t;if(el.dataset.t!==h){el.dataset.t=h;el.innerHTML=h}}el.style.opacity=t?1:0;if(act&&s.keys.use)act()},
@@ -7811,7 +8203,7 @@ const director={lapse:0,day:true,
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
   // a door shuts once he and the camera are well through it, and opens again if he turns back while it is still closing
   for(const k in D){const o=D[k],d=o.d;if(!d.isOpen||!cam)continue;const [ds,dt_]=d.local(a,p.x,p.y),[cs]=d.local(a,cam[0],cam[1]),r=Math.hypot(ds,dt_);
-   const left=k==='en'?a.name==='hall':k==='out'?a.name==='yard':this.day?a.name==='room':a.name==='hall';
+   const left=this.home?(k!=='r7'?a.name==='hall':a.name==='room'):k==='en'?a.name==='hall':k==='out'?a.name==='yard':this.day?a.name==='room':a.name==='hall';
    let shut=!!(o.to&&left&&r>1.75||d.shut&&r>1.15);
    // the camera comes in after him, but while it would stand too close behind him there it stays in the doorway
    if(shut&&!d.shut&&r<3.4){d.shut=true;const c=a.scene.camera().eye;d.shut=false;if(Math.hypot(c[0]-p.x,c[1]-p.y)<1.9)shut=false}
@@ -7820,6 +8212,14 @@ const director={lapse:0,day:true,
   // scenes he has finished with give their memory back, one at a time, when their door is shut
   if(scenes.classroom&&a.name!=='classroom'&&!D.en.d.isOpen){const z=scenes.classroom;delete D.en;freeScene(z)}
   else if(this.drop&&!D.r7.d.isOpen){const z=this.drop;this.drop=null;delete D.r7;freeScene(z)}
+  else if(this.home&&a.name==='yard'){
+   if(!this.greeted&&(!s.CAR||!s.CAR.busy)&&!$S.busy){this.greeted=true;$S.dialogue.play('yard').then(()=>$S.phone.receiveScript('charlie-not-briggs'))}
+   for(const o of [D.service,D.out]){
+    const r=far(p,[o.d.b.x,o.d.b.y]);
+    if(r>4&&o.to)o.swing(0);
+    if(r<3.2&&!a.open.length){o.swing(1);doorSound('open',{heavy:o===D.out,gain:.6})}
+   }
+  }
   else if(a.name==='yard'&&scenes.hall&&D.out&&!D.out.d.isOpen&&r_(a,p)>4){delete D.out;freeScene(scenes.hall)}
   if(a.name==='hall'){const low=p.z<-1.6;if(this.low!==low){this.low=low;const f=s.$('floor');if(f)f.textContent=low?'ground floor':'second floor'}
    // the quad's working pictures are made while he is on the lower stairs; its doors open as he comes up to them
@@ -7844,13 +8244,13 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  const card={date:$S.time.dateLabel(),title:id==='classroom'||id==='room'?st.title:id==='courtyard'?'The quad':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
  await new Promise(r=>setTimeout(r,480));
  SHARED.bin=await unzip(Z.bin);SHARED.anim=await unzip(Z.anim);SHARED.info=PACK.info;const im=SHARED.img=new Image;im.src=PACK.atlas;await im.decode();PACK.atlas=null;
- const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim}),need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard']}[id],made=[];
+ const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim}),need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room']}[id],made=[];
  const times=window.times={unpack:performance.now()-t0};
  if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H},{WRITING:PACK.hallWords})}
  if(need.includes('classroom'))makeScene('classroom',hero());if(need.includes('room'))makeScene('room',hero());
  if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y})}
  PACK.zip=PACK.hall=PACK.yard=null;
- for(const n of need){await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
+ for(const n of need){scenes[n].home=id==='service-entrance';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
  SHARED.img=null;SHARED.bin=null;SHARED.anim=null;
  const C=at('classroom'),H=at('hall'),R=at('room'),Y=at('yard');
  if(H){H.ENV.lampK=(i,e)=>i<H.LOW0?1-smooth(-5.5,-8.5,e[1]):e[1]<.2?1:smooth(-2.2,-3.6,e[0])*smooth(4.6,3.2,e[1]);H.ENV.stairs=()=>director.stairs();H.ENV.is207=()=>!!(D.r7&&D.r7.to)||scenes.hall.open.some(d=>d.name==='207');
@@ -7862,14 +8262,29 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(H&&R)D.r7=door(doorway('207',{env:scenes.hall,x:H.DW+.16,y:32.5,h:PI/2},{env:scenes.room,x:4.1,y:5.5,h:PI}),leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75),leaf(scenes.room,R.LEAF,[4.555,5.5],1.75));
  else if(H)leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75);
  if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1})}
+ if(id==='service-entrance'){
+  const panel=leaf(scenes.hall,H.LEAFS,[H.CX0+.065,H.SIDEY-H.SIDEW],-PI/2);
+  D.service=door(doorway('service',
+   {env:scenes.hall,x:H.CX0,y:H.SIDEY,z:H.FL,h:-PI/2},
+   {env:scenes.yard,x:-22,y:-13.3,z:0,h:PI/2},
+   {half:H.SIDEW,top:H.SIDEH}),panel,panel);
+ }
  // where he is
- const night=id==='room'||id==='sneak'||id==='courtyard';director.day=!night;
+ director.home=id==='service-entrance'||id==='bed';const night=director.home||id==='room'||id==='sneak'||id==='courtyard';director.day=!night;
  if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);H.MODE.back();for(let i=0;i<40;i++)H.update(1/60);H.hush();H.place(0,30,0,0);warm([scenes.hall]);if(!night){H.MODE=H.AFTERNOON;H.MODE.setup()}H.state='play'}
  if(R){R.reset();R.rise=1;R.player.mixk=1;if(!night){scenes.room.hour=15.5;scenes.room.mate=0}$now(R)}
  if(Y)Y.reset();
  warm(made);
  if(need.includes('hall'))times.ms=+measure([['classroom',null],['hall',{eye:[.3,9,1.6],at:[0,30,1.4],fov:.95}],['room',{eye:[4.1,.8,1.6],at:[4.1,5,1.2],fov:.95}]]).toFixed(1);times.q=+quality.toFixed(2);
- if(id==='classroom'){active=scenes.classroom;D.en.a=D.en.la.a=D.en.lb.a=1;D.en.to=1;D.en.d.set(true);C.ENV.story()}
+ if(id==='service-entrance'){
+  rounds(H);active=scenes.yard;Y.ENV.home=true;Y.reset();
+  Y.$('place').innerHTML='<b>Redwood Academy</b>Main quad · '+$S.time.label();
+  Object.assign(Y.player,{x:-10.7,y:-47.1,h:.5});Y.cam={camX:-10.7,camY:-47.1,camYaw:.5};
+  if(Y.CAR){Y.CAR.sit(Y.player);Y.CAR.getOut(Y.player)}
+  scene13('campus-night',{fade:2})
+ }
+ else if(id==='bed'){active=scenes.room;R.reset();scene13('dorm-night',{fade:2})}
+ else if(id==='classroom'){active=scenes.classroom;D.en.a=D.en.la.a=D.en.lb.a=1;D.en.to=1;D.en.d.set(true);C.ENV.story()}
  else if(in207){active=scenes.room;Object.assign(R.player,{x:4.1,y:4.5,h:PI});R.cam={camX:4.1,camY:4.5,camZ:0,camYaw:PI,camPitch:.1};$S.mission.objective('Get some rest');scene13('dorm-night',{fade:2})}
  else if(id==='hall'){active=scenes.hall;H.place(H.CX1-.75,H.ENG,-PI/2,-PI/2);scene13('dorm-hall',{fade:2})}
  else if(id==='room'){active=scenes.room;R.reset()}

@@ -25,7 +25,7 @@ const CAM=[[SX2+.34,.34,SX+.6,WELL-.36],[SX2+.32,YS-.4,EX-.32,.5],[CX0+.34,YE+.3
     s.t=s.t.replace("\\u00b7 second floor<span","\\u00b7 <i style=\"font-style:normal\" id=\"floor\">second floor</i><span")
     # down the stairs at last: no more guards, only the way out
     s.sub("// seconds of real time\n","const OUTSIDE={stairs:false,held:0,hint:()=>'',update(){},hud(dt){stepBark(dt);$('eye').style.opacity=0;$('clock').textContent=clockText()?' \\u00b7 '+clockText():'';$('goal').textContent=''}};\n// seconds of real time\n")
-    handle(s,"tick,LOW0,OUTSIDE,FL,ENG,CX1,OUTX,YE,OUTW,OUTH,DW:HW,solidAt:(x,y)=>!inA(x,y),LEAF,LEAFE,LEAFL,LEAFR,STAIRUP,STAND,CHECKPOINTS,hush,place,SPOTS,reset,get MODE(){return MODE},set MODE(v){MODE=v},NIGHT,AFTERNOON,props",('camYaw','camPitch','camD','camX','camY','camZ','fovK','camDrop'));return s
+    handle(s,"tick,cast,world,GUARDS,say,CX0,SIDEY,SIDEW,SIDEH,LEAFS,LOW0,OUTSIDE,FL,ENG,CX1,OUTX,YE,OUTW,OUTH,DW:HW,solidAt:(x,y)=>!inA(x,y),LEAF,LEAFE,LEAFL,LEAFR,STAIRUP,STAND,CHECKPOINTS,hush,place,SPOTS,reset,get MODE(){return MODE},set MODE(v){MODE=v},NIGHT,AFTERNOON,props",('camYaw','camPitch','camD','camX','camY','camZ','fovK','camDrop'));return s
 def room2(s):
     # --- the afternoon, and how it turns into night: ENV.hour is the time of day the room is lit for (main.js moves it)
     s.sub("const LIGHTS=`uniform vec4 L[NL];","const LIGHTS=`uniform vec3 amb;uniform vec4 L[NL];")
@@ -99,5 +99,30 @@ function scenePass(""")
     s.sub("const clearAt=(x,y,z)=>inC(x,y)","const clearAt=(x,y,z)=>inC0(x,y,z)||ENV.inC(x,y,z),inC0=(x,y,z)=>inC(x,y)")
     s.cut("if(window.Sign13&&Sign13.boot&&!testing){","\n // test hook: place the player","")
     s.sub("(async()=>{const im=","function tick(dt){clock+=dt}\nENV.booting=(async()=>{const im=")
+    # Turn one west-wing ground-floor bay into the arched service entrance.
+    s.sub("gaps:[[-2.25,2.25]]", "gaps:ENV.home?[[-14.15,-12.45],[-2.25,2.25]]:[[-2.25,2.25]]")
+    s.sub("{mwin(ax,pos,dir,c,f.z,", "{if(ENV.home&&ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;mwin(ax,pos,dir,c,f.z,")
+    s.sub("mwin(...W,0,5.5,", """if(ENV.home){
+      mdoor(...W,-13.3,1.26,2.03);
+      wallLantern(...W,-14.45,2.1);
+      const B=onWall(...W,-13.3);
+      B(0,.12,-.85,.85,0,.025,32);
+      B(0,.25,-.98,.98,2.88,3.01,32);
+      B(.01,.16,-.18,.18,2.65,2.88,32);
+     }
+     mwin(...W,0,5.5,""")
+    # Give just the active entrance a transparent mask in the yard pass.
+    s.sub("uniform float mir,baked;", "uniform float mir,baked,service;")
+    s.sub("setCommon(W,vp,eye,mir);", "setCommon(W,vp,eye,mir);pu(W,'service','uniform1f',ENV.open[0]?.name==='service'?1:0);")
+    # The post pass leaves that opening clear for the hall and its own swinging leaves.
+    s.sub(" frag=vec4(air(col,w),1.);}`", " frag=vec4(air(col,w),k==49&&w.x< -21.9&&(service>.5?abs(w.y+13.3)<.6&&w.z<2.13:abs(w.y)<.95&&w.z<2.35)?0.:1.);}`")
+    s.sub("uniform float tm,fade;", "uniform float tm,fade,portal;")
+    s.sub("void main(){vec3 c=texture(src,q).rgb+", "void main(){if(portal>.5&&texture(src,q).a<.05)discard;vec3 c=texture(src,q).rgb+")
+    s.sub("gl.uniform1i(postPr.u.src,0);","gl.uniform1f(postPr.u.portal,ENV.over?1:0);gl.uniform1i(postPr.u.src,0);")
+    s.sub("if(!unlocked&&state==='play'&&far<11)", "if(!ENV.home&&!unlocked&&state==='play'&&far<11)")
+    s.sub("if(state==='play'){const near=far<1.35", """if(ENV.home){
+      const gate=p.y< -18,front=hypot(p.x+22,p.y)<5;
+      $('goal').textContent=CAR&&CAR.busy?'':gate?'Through the arch · '+hypot(p.x,p.y+21).toFixed(0)+' m':front?'Main doors · '+hypot(p.x+22,p.y).toFixed(0)+' m':'Service door · west wall · '+hypot(p.x+22,p.y+13.3).toFixed(0)+' m';
+    }else if(state==='play'){const near=far<1.35""")
     s.t+='\nconst npcs=[];'
     return handle(s,"tick,reset,targets,RT,get CAR(){return CAR}",('camYaw','camPitch','camD','camX','camY','fovK'))

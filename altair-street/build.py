@@ -10,8 +10,12 @@ for f in ('vehicles','cars'):
 snd=r.parent/"audio"/"sound13.js"   # the shared sound layer; the street runs silent without it
 data={'info':json.loads((m/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png'),
       'veh':{'meshes':meshes,'bin':base64.b64encode(blob).decode()}}
-# the women (media/f.*: see women.js); without them the street builds with men only
-if (m/'f.bin').exists():data['women']={'info':json.loads((m/'f.json').read_text()),'bin':b('f.bin'),'anim':b('f.anim'),'atlas':'data:image/png;base64,'+b('f.png')}
+# Use the club atlas so Aria keeps her face, hair and dress outside.
+club=r.parent/'altair'/'media'
+women=json.loads((club/'f.json').read_text())
+women['looks'].update(json.loads((m/'f.json').read_text())['looks'])
+def female(name): return base64.b64encode((club/name).read_bytes()).decode()
+data['women']={'info':women,'bin':female('f.bin'),'anim':female('f.anim'),'atlas':'data:image/png;base64,'+female('f.png')}
 # the men (media/m.*), the same way
 if (m/'m.bin').exists():data['men']={'info':json.loads((m/'m.json').read_text()),'bin':b('m.bin'),'anim':b('m.anim'),'atlas':'data:image/jpeg;base64,'+b('m.jpg')}
 # getting out of the car: ../entercar's script, car mesh and the two clips, added to the hero's own (left out if that folder is missing)
@@ -23,7 +27,7 @@ if (ec/'entercar.js').exists():
     ecjs=(ec/'entercar.js').read_text()
 code=(r/'street.js').read_text()
 # the mission, dialogue and phone layer with Friday's data (../systems)
-libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js'))
+libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))
 for f in ('crowd.js','crowd.glsl.js'):code=code.replace('/*#'+f+'*/',(r/f).read_text())   # the loader and shader text of the crowd
 out=(r/'street.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace("/*sound*/",snd.read_text() if snd.exists() else "").replace("/*entercar*/",ecjs).replace("/*code*/",code)
 # the men come from two MIT libraries: their licence texts travel inside the page
