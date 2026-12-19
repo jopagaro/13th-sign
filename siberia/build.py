@@ -5,9 +5,14 @@ r=Path(__file__).parent;b=lambda f:base64.b64encode((r/'media'/f).read_bytes()).
 # /*#name*/ in siberia.js (or in a file it pulls in) is replaced by that file
 inc=lambda s:re.sub(r'/\*#([\w.]+)\*/',lambda m:inc((r/m.group(1)).read_text()),s)
 data={'info':json.loads((r/'media'/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png'),'bike':{'index':json.loads((r/'media'/'bike.json').read_text()),'bin':b('bike.bin')}}
-# the women (media/f.*: see women.js); without them the scene builds with men only
+# the women (media/f.*: see crowd.js); without them the scene builds with men only
 if (r/'media'/'f.bin').exists():data['women']={'info':json.loads((r/'media'/'f.json').read_text()),'bin':b('f.bin'),'anim':b('f.anim'),'atlas':'data:image/png;base64,'+b('f.png')}
+# the men (media/m.*), the same way
+if (r/'media'/'m.bin').exists():data['men']={'info':json.loads((r/'media'/'m.json').read_text()),'bin':b('m.bin'),'anim':b('m.anim'),'atlas':'data:image/jpeg;base64,'+b('m.jpg')}
 # the shared sound layer, if it is there (the scene runs silent without it)
 snd=r.parent/'audio'/'sound13.js'
 out=(r/'siberia.html').read_text().replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',inc((r/'siberia.js').read_text()))
+# the men come from two MIT libraries: their licence texts travel inside the page
+lic=r/'media'/'LICENSES-men.txt'
+if lic.exists():out+='\n<script type="text/plain" id="credits">\n'+lic.read_text()+'</script>\n'
 (r/'The-13th-Sign-Siberia.html').write_text(out);print('wrote',len(out)//1024,'kB')

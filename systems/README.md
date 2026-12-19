@@ -77,9 +77,26 @@ When a step finishes, Sign13 saves, fades to black and opens the next step's pag
   cannot be used the save is also kept in the hash while playing, so a reload restores it
   (`Sign13.storageMode` is then `'hash'`).
 - `next` is the next playable scene, for a scene that has not been integrated and still follows the
-  plain `#next=` convention. If the player then lands on a page with Sign13, it notices that the
-  page belongs to the following step and moves the mission on.
+  plain `#next=` convention.
+- `scene` is written from the game's root as `../folder/page.html`, or `../routes/road/page.html` for a page
+  two folders deep. Sign13 turns it into the right address from the page it is on.
+- A page opened by hand carries on with the saved run only if it is the saved step's own page. With `#alone`
+  in the address it never reads or writes the save; `PLAY.html`'s list of single scenes uses that.
 - Two steps in a row on the same page change in place, with no reload.
+
+## What is played: the run, the opening clip and the last card
+
+`PLAY.html` has "Play from the start" (a new game), "Continue" (shown when a run is saved) and the single scenes.
+
+**The run.** `RUN` at the top of `friday.js` names the first and the last step: now `classroom` to `altair`. Steps outside it
+are left out without a word. To play all of Friday write `to: 'bed'`; to start at night write `from: 'room'`. The last step
+ends with `missionMeta.friday.end`: black, Charlie's texts, the title and the model credits. Nothing follows it.
+
+**The opening clip.** Put the video at `cutscenes/opening.mp4` (beside `PLAY.html`; H.264 and AAC, 16:9; the path is
+`missionMeta.friday.clip` in `friday.js`). "Play from the start" plays it first, with sound; Enter, Space, Esc, E or a click skips
+it. It then cuts to the classroom with Eli on his feet beside his desk and the conversation already had, as in the clip's last
+picture (A26), and without the card "The New Boy", which the clip carries itself. With no file, or one that will not play,
+the run starts in the classroom and the conversation is played there.
 
 Friday's steps (`friday.js`): `classroom`, `hall`, `room`, `sneak`, `courtyard`, `keep-up`,
 `altair-street`, `altair`, `aries` (todo), `siberia`, `gemini` (todo), `going-home`, `race-home`

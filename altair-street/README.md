@@ -19,6 +19,10 @@ Open `The-13th-Sign-Altair-Street.html` in Chrome or Safari. It is one file and 
 - Women: head, body and hair by Vincent Freelance (CC-BY), skeleton Quaternius (CC0). Men: Microsoft Rocketbox Avatar Library (MIT, (c) 2020 Microsoft) and VALID (MIT, (c) 2022 Tiffany Do), changed; the licence texts are in `media/LICENSES-men.txt` and travel inside the page.
 - Taken from next door at build time, and left out cleanly if missing: `../entercar/` (the 911 whose door opens, the clip and cameras of him getting out) and `../audio/sound13.js`. Run `build.py` again when either changes.
 
+## Walls, people and the camera
+
+`AREAS` and `BOXES` hold him in. `collide()` tests them again after people have pushed him: a step that would put him through a wall or into a car is undone, so he cannot end up outside and freeze. The camera stays inside `CAM`, above cars (`CARH`) and out of `POSTS` (planters, valet stand, marquee, awning); with his back to a wall it comes all the way in, and `solid()` fades whoever is within about 0.9 m of it.
+
 ## How it looks wet
 
 The street is drawn twice: once upside down into a half-size picture, then for real. The road and pavement read the first picture back, smeared toward the eye, sharp where water stands. Each lamp also adds a long streak. There are no shadow maps, only dark patches under cars and people.
@@ -36,3 +40,7 @@ Altair's music plays through the wall the whole time: quieter across the road, a
 - The doors do not open; the picture fades as he goes in.
 - The 911 is already parked when the scene starts; it does not drive in.
 - The tall facades are windows drawn on flat walls. No traffic passes.
+
+## In the run
+
+As the mission step `altair-street`, the scene starts on his getting out of the car, Vera's two texts arrive once he stands on the street, and the doors lead on through the mission layer. Look for `inRun()`.

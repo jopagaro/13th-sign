@@ -172,8 +172,8 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  }
  if(PEOPLE&&!phone&&ME!=='bike'){seatPerson(u,'eli',pts[1].model,headTurn(pts[32].local),t<21?[1.02,1.1,1.22]:[1.95,2,2.05]);gl.uniform4f(u.suit,0,0,0,0)}
  if(RIDER.on&&!phone&&showBike){
-  const o0=r.o&&r.o[0]&&r.o[0].d.slot?r.o[0]:null,w=o0&&t>=21?sm(21,22,t):0,M=w?BIKE.rival(t,o0.s,o0.v,o0.lean,o0.br):hers,at=pts[22].model;
-  veil=RIDER.draw(at,M,air,{from:w?hers:null,t:w||1,d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
+  const at=pts[22].model; // hers: the same part matrices the jointed rider was drawn with
+  veil=RIDER.draw(at,hers,air,{d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
   use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])
  }
  const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(veil)more.push(()=>{veil();use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])});

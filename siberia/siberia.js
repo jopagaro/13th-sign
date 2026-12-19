@@ -138,8 +138,11 @@ void main(){
  vec3 col=base*(vec3(.012,.017,.03)+d)*ao+sp*gloss*ao+emit;
  if(refl>0.){float fr=.25+.75*pow(1.-max(dot(V,N),0.),3.);col+=env(reflect(-V,N))*refl*fr*(k==34?vec3(2.2,2.3,2.4):vec3(1.))*(.35+.65*min(1.,d.b*1.5+.3));}
  if(k==41){frag=vec4(emit,0.);return;}
- col=grade(col,w,eye);frag=alpha<1.?vec4(col*alpha+(k==36?(1.-exp(-sp*gloss*1.5))*(1.-alpha):vec3(0.)),alpha):vec4(col,1.);}`);
-/*#women.glsl.js*/
+ col=grade(col,w,eye);frag=alpha<1.?vec4(col*alpha+(k==36?(1.-exp(-sp*gloss*1.5))*(1.-alpha):vec3(0.)),alpha):vec4(col,1.);
+ // strips between the camera and the player, or right in front of the lens, thin out so he can be seen through them
+ if(k==36){vec3 pc=vec3(chars[0].xy,chars[0].z+1.05);float da=eye.y+1.2,db=pc.y+1.2,f=smoothstep(.25,1.,length(eye-w));
+  if(da*db<0.&&pc.z<2.4){vec3 q=mix(eye,pc,da/(da-db));float r=length((w-q).xz*vec2(1.,.55));f*=mix(1.,.1+.9*smoothstep(.45,1.25,r),smoothstep(0.,.35,abs(db)));}frag*=f;}}`);
+/*#crowd.glsl.js*/
 const charPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
 uniform mat4 vp,model;uniform vec4 B[126];out vec4 vk;out vec3 w,n,rest;out vec2 uv;flat out int k;
 void main(){vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int j=int(bi[i])*3;r0+=bw[i]*B[j];r1+=bw[i]*B[j+1];r2+=bw[i]*B[j+2];}
@@ -169,11 +172,11 @@ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMEN
 const pose=new Float32Array(FS);
 function sample(name,ph,wt){if(wt<=0)return;const [s,N]=info.clips[name],f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(ANIM[a+k]*(1-t)+ANIM[b+k]*t)}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
-/*#women.js*/
+/*#crowd.js*/
 function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_)}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
 function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
- c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
+ c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
 // standing still: trunk and legs as the model was built, arms as in the middle of the walk, a little of the idle mixed in so he breathes
 const STAND=(()=>{const [s,N]=info.clips.walk,m=new Float32Array(FS),o=new Float32Array(FS);for(let i=0;i<N;i++)for(let k=0;k<FS;k++)m[k]+=ANIM[(s+i)*FS+k]/N;
  for(let b=0;b<NB;b++){if(b<5||b>12){o[b*12]=o[b*12+5]=o[b*12+10]=1;continue}
@@ -211,9 +214,13 @@ const $=id=>document.getElementById(id);
 function reset(){Object.assign(player,{x:START.x,y:START.y,z:0,h:START.h,v:0,vx:0,vy:0});player.z=camZ=floorZ(player.x,player.y);camYaw=START.h;camX=player.x;camY=player.y;state='play';clock=0;lastLook=-9;$('end').style.opacity=0;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,7000)}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
+const clear=(x,y)=>inA(x,y)&&!BOXES.some(b=>(b[4]===undefined||b[4]===LV())&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
 function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
  for(const [x0,y0,x1,y1,lv] of BOXES)if((lv===undefined||lv===LV())&&c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
- for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4&&abs(c.z-n.z)<1){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
+ const bx=c.x,by=c.y,near=(x,y)=>min(...npcs.map(n=>abs(c.z-n.z)<1?hypot(x-n.x,y-n.y):9));
+ for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4&&abs(c.z-n.z)<1){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}
+ // furniture or a person may have pushed him through a wall or into the next thing: then he stays where he was (or goes on, if that takes him away from the person), and is never left outside
+ if(!clear(c.x,c.y)){if(clear(bx,by)&&near(bx,by)>near(ox,oy)){c.x=bx;c.y=by;return}if(clear(ox,oy)){c.x=ox;c.y=oy}else if(!inA(c.x,c.y)){let q=null,l=9;for(const a of AREAS)if(a[4]===2||a[4]===LV()){const x=clamp(c.x,a[0],a[2]),y=clamp(c.y,a[1],a[3]),e=hypot(x-c.x,y-c.y);if(e<l){l=e;q=[x,y]}}if(q)[c.x,c.y]=q}c.vx=c.vy=0}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 // the beat: the music's own clock when the club cue is playing, otherwise 140 a minute
@@ -236,7 +243,7 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){if(isW(n))n.idle=BEAT/(n.clip==='sway'?8:4)+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){if(isW(n))n.idle=BEAT/(n.clip==='sway'||n.model==='m'?8:4)+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;n.x+=(lane-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
@@ -245,11 +252,17 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
 function finish(){const nx=(location.hash.match(/next=([^&]+)/)||[])[1];if(nx){$('fade').style.opacity=1;setTimeout(()=>{location.href=decodeURIComponent(nx)},1700)}else $('end').style.opacity=1}
 // where the camera may be: boxes of free air (CAM) less the solid lumps inside them (CAMX), both from scene.js
 const inB=(a,x,y,z)=>x>=a[0]&&x<=a[3]&&y>=a[1]&&y<=a[4]&&z>=a[2]&&z<=a[5],inC=(x,y,z)=>CAM.some(a=>inB(a,x,y,z))&&!CAMX.some(a=>inB(a,x,y,z));
-function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],ok=s=>inC(t[0]-d[0]*s,t[1]-d[1]*s,t[2]-d[2]*s+.12);let dist=3.0;
- for(let s=.15;s<=3.01;s+=.15)if(!ok(s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
- return {t,d,dist:max(dist,.6)}}
+// the point it looks from is over his head, moved a little if that is too near a wall; the camera may come all the way in to it, and he fades as it does
+function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],
+  // tested on the line to the lens, which sits a little to his right, as well as straight behind him
+  ok=s=>{const x=t[0]-d[0]*s,y=t[1]-d[1]*s,z=t[2]-d[2]*s+.12,o=.32*min(1,s/2);return inC(x,y,z)&&!POSTS.some(a=>inB(a,x,y,z)||inB(a,x+d[1]*o,y-d[0]*o,z))};let dist=3.0;
+ if(!ok(0)){near:for(let r=.04;r<.7;r+=.04)for(let i=0;i<24;i++){const x=t[0]+r*cos(i*PI/12),y=t[1]+r*sin(i*PI/12);if(inC(x,y,t[2]+.12)){t[0]=x;t[1]=y;break near}}}
+ for(let s=.1;s<=3.01;s+=.1)if(!ok(s)){let a=s-.1,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
+ return {t,d,dist:max(dist,0)}}
+// how solid someone is drawn: they fade out as the camera gets within arm's length
+const solid=(k,e)=>abs(k.z+1-e[2])<1.4?clamp((hypot(k.x-e[0],k.y-e[1])-.38)/.5,0,1):1;
 function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+ return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK}}
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.004,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
@@ -258,11 +271,14 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
- for(const k of chars){const ce=[k.x-c.eye[0],k.y-c.eye[1],k.z+1-c.eye[2]];if((hypot(ce[0],ce[1])<(k===player?.45:.5)&&abs(ce[2])<1.4)||dot(ce,fw)<-1.5)continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
+ for(const k of [...chars].sort((a,b)=>solid(b,c.eye)-solid(a,c.eye))){const ce=[k.x-c.eye[0],k.y-c.eye[1],k.z+1-c.eye[2]],vis=solid(k,c.eye);if(vis<.03||dot(ce,fw)<-1.5)continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
-  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC),ox=-1.25,oz=.238;
+  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-1.25,oz=.238;
   gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.uniform1f(charPr.u.sheen,k.sheen||0);if(isW(k)){const r=hypot(k.x-c.eye[0],k.y-c.eye[1]);drawWoman(k,charPr.u,r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.uniform1f(charPr.u.sheen,k.sheen||0);
+  const body=()=>{if(isW(k)){const r=hypot(k.x-c.eye[0],k.y-c.eye[1]);drawWoman(k,charPr.u,r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)};
+  // faded: lay down the nearest surface first, then blend only that, so no insides show through
+  if(vis>.97)body();else{gl.colorMask(false,false,false,false);body();gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);body();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}}
  // see-through pass: mesh, plastic strips and glass blended over what is behind them, then light beams added on top
  gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,opaqueN,hallCount-opaqueN);gl.disable(gl.BLEND);gl.depthMask(true);
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
@@ -270,7 +286,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  for(const g of glows){gl.uniform3fv(glowPr.u.pos,g.p);gl.uniform1f(glowPr.u.size,g.r);gl.uniform3fv(glowPr.u.colr,g.c);gl.drawArrays(gl.TRIANGLES,0,6)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)}
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
-(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);if(W_M){const w=new Image;w.src=W_M.src;await w.decode();W_M.tex=tex(w)}decorTex=tex(art(im));
+(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);await loadCrowd(tex);decorTex=tex(art(im));
  $('start').onclick=()=>{$('title').style.display='none';reset()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state],shot(o){Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}

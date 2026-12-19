@@ -15,17 +15,28 @@ a:hover,a:focus-visible{border-color:#d9b673;background:#151b29;outline:0}
 a b{display:block;font-weight:400;font-size:20px}
 a span{display:block;font:14px/1.45 Arial,sans-serif;color:#a9a899;margin-top:4px}
 a.big{border-color:#3d63d8;background:#0c1430}
+button{font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:3px;border:1px solid #2a3042;background:#0e121c;padding:16px 18px}
+button:hover,button:focus-visible{border-color:#d9b673;background:#151b29;outline:0}
+button b{display:block;font-weight:400;font-size:20px}button span{display:block;font:14px/1.45 Arial,sans-serif;color:#a9a899;margin-top:4px}
+#run{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+#start{flex:2 1 420px;padding:30px 28px;border-color:#3d63d8;background:#0c1430}#start b{font-size:32px}#start span{font-size:16px}
+#continue{flex:1 1 260px}#continue b{font-size:24px}#continue[hidden]{display:none}
+#clip{position:fixed;inset:0;background:#000;z-index:9}#clip[hidden]{display:none}#clip video{width:100%;height:100%;object-fit:contain;display:block}
+#clip i{position:absolute;right:3%;bottom:4%;font:13px Arial,sans-serif;letter-spacing:.14em;color:#cfc6ad;opacity:.7}
 footer{margin-top:40px;font:14px/1.6 Arial,sans-serif;color:#a9a899}
 </style>
 <main>
-<h1>THE 13TH SIGN</h1><p>Pick a scene. Use your browser's Back button to return here.</p>
+<h1>THE 13TH SIGN</h1><p>October 13, 2006</p>
+<div id="run"><button id="start"><b>Play from the start</b><span>Friday, from English class to Altair.</span></button>
+<button id="continue" hidden><b>Continue</b><span></span></button></div>
+<p style="margin-top:40px">Or pick one scene. Use your browser's Back button to return here.</p>
 <h2>FRIDAY NIGHT</h2><div class="g">
-<a class="big" href="routes/keep-up/The-13th-Sign-Keep-Up.html#next=..%2F..%2Faltair-street%2FThe-13th-Sign-Altair-Street.html%23from%3Dkeep-up%26next%3D..%2Faltair%2FThe-13th-Sign-Altair.html"><b>Drive to Altair</b><span>Race Vera from the academy to the club, then walk in.</span></a>
+<a href="routes/keep-up/The-13th-Sign-Keep-Up.html#next=..%2F..%2Faltair-street%2FThe-13th-Sign-Altair-Street.html%23from%3Dkeep-up%26next%3D..%2Faltair%2FThe-13th-Sign-Altair.html"><b>Drive to Altair</b><span>Race Vera from the academy to the club, then walk in.</span></a>
 </div>
 <h2>THE CLUB</h2><div class="g">
 <a href="altair-street/The-13th-Sign-Altair-Street.html#next=../altair/The-13th-Sign-Altair.html"><b>Arrive at Altair</b><span>Park, get out, walk in. Goes straight into the club.</span></a>
-<a href="altair/The-13th-Sign-Altair.html"><b>Altair</b><span>Start inside the club.</span></a>
-<a href="siberia/The-13th-Sign-Siberia.html"><b>Siberia</b><span>The underground club.</span></a>
+<a href="altair/The-13th-Sign-Altair.html#alone"><b>Altair</b><span>Start inside the club.</span></a>
+<a href="siberia/The-13th-Sign-Siberia.html#alone"><b>Siberia</b><span>The underground club.</span></a>
 </div>
 <h2>ROADS</h2><div class="g">
 <a href="game/The-13th-Sign-Ridge-Gate.html"><b>Ridge Gate</b><span>The original race against Vera.</span></a>
@@ -35,11 +46,29 @@ footer{margin-top:40px;font:14px/1.6 Arial,sans-serif;color:#a9a899}
 <a href="routes/gemini/The-13th-Sign-Gemini.html"><b>Gemini</b><span>Race Gemma by motorcycle through the docks.</span></a>
 </div>
 <h2>THE ACADEMY</h2><div class="g">
-<a href="classroom/The-13th-Sign-English.html"><b>English class</b><span>Friday, 3:15 PM.</span></a>
-<a href="room/The-13th-Sign-Room-207.html"><b>Room 207</b><span>Eli's dorm room at night.</span></a>
+<a href="classroom/The-13th-Sign-English.html#alone"><b>English class</b><span>Friday, 3:15 PM.</span></a>
+<a href="room/The-13th-Sign-Room-207.html#alone"><b>Room 207</b><span>Eli's dorm room at night.</span></a>
 <a href="props/hall/The-13th-Sign-North-Hall.html"><b>North Hall</b><span>The furnished dorm hall.</span></a>
-<a href="courtyard/The-13th-Sign-Courtyard.html"><b>The courtyard</b><span>Cross the quad and get in the Porsche.</span></a>
+<a href="courtyard/The-13th-Sign-Courtyard.html#alone"><b>The courtyard</b><span>Cross the quad and get in the Porsche.</span></a>
 </div>
-<footer>Walking: W A S D to move, Shift to run, click to look with the mouse (Esc frees it), E to use.<br>
+<footer>Walking: W A S D to move, Shift to run, click to look with the mouse (Esc frees it), E to use, Tab for your phone.<br>
 Driving: W A S D or arrows, Shift for boost, Space for the handbrake, C for the camera.</footer>
-</main></html>
+</main>
+<div id="clip" hidden><i>Enter to skip</i></div>
+<script src="systems/sign13.js"></script><script src="systems/friday.js"></script><script src="systems/dialogue-friday.js"></script>
+<script>
+// The run: systems/friday.js says which scenes it has and in what order; systems/README.md explains the opening clip.
+const S=Sign13,$=id=>document.getElementById(id),meta=Sign13Data.missionMeta.friday;S.config.depth=0;
+function offer(){S.load();const s=S.mission.step(),b=$('continue');b.hidden=!s;if(s)b.lastElementChild.textContent=(s.place||s.id)+', '+S.time.label()}
+let busy=false;
+function begin(seen){S.mission.start('friday');if(seen)for(const f of ['clip.opening','dlg.classroom','contact.vera'])S.flag(f,1);S.save();S.go()}
+// The opening clip, if the file is there: it plays first and can be skipped. If it is missing or will not play, the run starts in the classroom.
+function clip(){const box=$('clip'),v=document.createElement('video');let over=false,played=false,t=0;
+ const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',key,true);v.pause();v.remove();begin(played)},
+  key=e=>{if(['Enter','NumpadEnter','Space','Escape','KeyE'].includes(e.code)){e.preventDefault();end()}};
+ v.onplaying=()=>{played=true;box.hidden=false;clearTimeout(t)};v.onended=v.onerror=end;t=setTimeout(end,6000);
+ addEventListener('keydown',key,true);box.onclick=()=>{if(played)end()};v.playsInline=true;v.src=meta.clip;box.prepend(v);const p=v.play();if(p&&p.catch)p.catch(end)}
+$('start').onclick=()=>{if(busy)return;busy=true;clip()};
+$('continue').onclick=()=>{if(busy)return;busy=true;S.load();S.go()};
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});offer();
+</script></html>

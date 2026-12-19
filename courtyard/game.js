@@ -43,6 +43,7 @@ function update(dt){clock+=dt;const p=player;
  // the Porsche answers the key as he comes up to it: two blinks of the indicators
  if(!unlocked&&state==='play'&&far<11){unlocked=clock;const S=snd();S&&S.ui&&S.ui('tick')}blink=unlocked&&clock-unlocked<.9&&(clock-unlocked)%.45<.24?1:0;
  if(state==='play'){const near=far<1.35||!!(CAR&&CAR.near(p));$('goal').textContent=near?'':'Get to the Porsche · '+far.toFixed(0)+' m';$('tip').style.opacity=near?1:0;if(near&&keys.use)reachCar()}keys.use=0;
+ if(state==='leaving'&&!testing&&window.Sign13&&Sign13.mission.here)leave();     // the mission layer does its own fade
  if(state==='leaving'){fadeOut=min(1,fadeOut+dt/1.2);if(fadeOut>=1)leave()}}
 // the camera looks over his right shoulder and draws in when anything solid is behind it
 const clearAt=(x,y,z)=>inC(x,y)&&z>.2&&!OCC.some(b=>z>b[4]-.12&&z<b[5]+.14&&x>b[0]-.16&&x<b[2]+.16&&y>b[1]-.16&&y<b[3]+.16);

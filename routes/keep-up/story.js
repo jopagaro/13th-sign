@@ -3,10 +3,12 @@
 if(!testing&&/[#&]m=/.test(location.hash)){
  // the kit skips its title screen for #from=; main.js reads the address after this file has run
  if(!/[#&]from=/.test(location.hash))history.replaceState(null,'','#from=courtyard&'+location.hash.slice(1));
- const S=window.Sign13,style=document.createElement('style');style.textContent='.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
+ const S=window.Sign13,style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
  S.phone.enabled=false;S.boot({manual:true,fadeIn:false});          // the chapter card stands on black while the road loads
  if(S.mission.here){
-  const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);S.ui.fade(false);
+  // the card stands there, also after a reload, until the road is ready
+  const card={date:S.time.dateLabel(),title:S.mission.step().title,sub:S.time.label()};S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none';
+  const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500);S.ui.fade(false);
    // the objective shows for the first seconds of the race, then leaves the picture to the race
    const box=document.querySelector('.s13'),tell=setInterval(()=>{if(clock<21.5)return;const on=clock<28&&!r.end;box.classList.toggle('racing',on);if(clock>=28)clearInterval(tell)},250)},30);
   // at the kerb, the picture black: won or lost, the night goes on. Altair's people know which it was

@@ -306,7 +306,7 @@ vec3 outside(vec3 ro,vec3 rd){rd+=vec3(1e-5);float up=max(rd.z,0.),az=atan(rd.y,
   float t=dot(L-ro,rd);if(t>0.&&t<tH+.4){float d=length(ro+rd*t-L);col+=vec3(1.,.7,.38)*(1.5*exp(-d*d*10.)+.22*exp(-d*1.7))*exp(-t*.006)*(1.-day);}}
  // the afternoon: the same quad by daylight. Things keep their night colours, brought up to daylight, the lit windows go dull, and the sky is replaced
  if(day>.5){float y=dot(col,vec3(.3,.5,.2));if(tH>9e4)col=rd.z<hill?vec3(.20,.25,.22):mix(vec3(.86,.84,.76),vec3(.36,.52,.74),pow(up,.55))+vec3(.16)*smoothstep(.42,.75,fbm(rd.xy/(rd.z+.3)*1.6));
-  else{vec3 q=mix(vec3(y),col,.75);q=q*5.5/(1.+q*9.)+.03;col=mix(q,vec3(.62,.64,.62),1.-exp(-tH*.004));}}
+  else{vec3 q=mix(vec3(y),col,.42)*vec3(1.14,1.02,.84);q=q*12./(1.+q*13.)+.05;col=mix(q,vec3(.66,.64,.56),1.-exp(-tH*.004));}col*=1.9;}
  return col;}
 vec3 wood(vec2 p,vec3 c){float g=fbm(vec2(p.x*2.,p.y*36.));return c*(.6+.55*g+.09*sin(p.y*95.+g*9.));}
 float panel(vec2 q,vec2 s){vec2 d=min(q-.075,s-.075-q);float e=min(d.x,d.y),bev=smoothstep(0.,.045,e);

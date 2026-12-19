@@ -5,7 +5,7 @@
 // Runs once the whole script has been read, before the pictures are decoded.
 queueMicrotask(()=>{
  const LOOP=48*240/170,begin=soundStart,play=score,hush=silence,level=()=>(RT.music??1)*.81;let first=1,lead=null;
- const through=(a,from,to,time)=>{const t=audio.currentTime,f=audio.createGain();f.gain.setValueAtTime(from,t);f.gain.linearRampToValueAtTime(to,t+time);a.disconnect();a.connect(f);f.connect(musicGain);a.fade=f.gain;return t};
+ const through=(a,from,to,time)=>{const t=audio.currentTime,f=audio.createGain();f.gain.value=from;f.gain.linearRampToValueAtTime(to,t+time);a.disconnect();a.connect(f);f.connect(musicGain);a.fade=f.gain;return t};
  const out=(a,time)=>{const t=audio.currentTime;try{if(a.fade){const v=a.fade.value;a.fade.cancelScheduledValues(t);a.fade.setValueAtTime(v,t);a.fade.linearRampToValueAtTime(0,t+time)}else through(a,1,0,time);a.stop(t+time+.02);a.stop=()=>{}}catch(e){}};
  const exact=b=>{const n=Math.round(LOOP*b.sampleRate),extra=b.length-n,skip=extra>b.sampleRate*.02?Math.min(extra,Math.round(1105/48000*b.sampleRate)):0;if(Math.abs(extra)<2)return b;
   const o=audio.createBuffer(b.numberOfChannels,n,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)o.copyToChannel(b.getChannelData(c).subarray(skip,skip+n),c);return o};
@@ -15,7 +15,7 @@ queueMicrotask(()=>{
  // The page is busy for a few seconds before the road can be drawn, too busy to decode a file. Until then a held chord, the lead-in's own.
  if(arrived&&!testing)try{
   soundStart();const t=audio.currentTime,lp=audio.createBiquadFilter(),m=audio.createChannelMerger(2);lead=audio.createGain();lead.fade=lead.gain;lead.stop=at=>{for(const o of lead.osc)o.stop(at)};
-  lp.frequency.setValueAtTime(420,t);lp.frequency.linearRampToValueAtTime(1500,t+6);lead.gain.setValueAtTime(0,t);lead.gain.linearRampToValueAtTime(.11,t+.4);m.connect(lp);lp.connect(lead);lead.connect(musicGain);
+  lp.frequency.setValueAtTime(420,t);lp.frequency.linearRampToValueAtTime(1500,t+6);lead.gain.value=0;lead.gain.linearRampToValueAtTime(.11,t+.4);m.connect(lp);lp.connect(lead);lead.connect(musicGain);
   lead.osc=[49,59,63,64,68].flatMap(n=>[-9,9].map((c,k)=>{const o=audio.createOscillator();o.type='sawtooth';o.frequency.value=440*2**((n-69)/12);o.detune.value=c;o.connect(m,0,k);o.start(t);return o}))
  }catch(e){}
  // The kit turns the music down by half when the run is over. On the way to another scene it stays up until the picture fades.

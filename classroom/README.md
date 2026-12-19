@@ -6,7 +6,7 @@ Open `The-13th-Sign-English.html` in Chrome or Safari. It is one file and runs f
 ![looking back from the teacher's desk](shots/2-teacher.jpg)
 ![contact sheet](shots/contact.jpg)
 
-Stills of the six checked views are in `shots/`; `shots/walk-to-door.mp4` is Eli getting up and walking out.
+Stills of the six checked views are in `shots/`; `shots/walk-to-door.mp4` is Eli getting up and walking out. `5-eli.jpg` and `2-teacher.jpg` show the present seating; the other stills and the film were made before Eli moved to the window column.
 
 **What it is.** The game's opening beat: Friday 13 October 2006, 3:15 PM, Miss Sinclair's English class at Redwood Academy. Eli starts in his seat by the windows, in the third row from the blackboard (the same seat as in the opening clip). The first push on the keys stands him up and steps him into the aisle; the goal is "Leave class" through the open door at the back.
 
@@ -75,7 +75,8 @@ A desk spot is the middle of the desk top; the matching seat is 0.47 m behind it
 ## Checked
 
 - Six views rendered and looked at over six rounds (door, teacher's desk, window wall, blackboard, Eli seated, back corner), plus close views of the desk, coats, exit, globe and television.
-- `walk.mjs`: from the seat, `to:[2.8,.45]` then `to:[2.8,-1.2]`. The straight line crosses the back right-hand desk; he slides round it. 106 frames, every position tested against all of `BOXES`: deepest penetration 0.0000 m, ends in state `done` at (2.81, -0.85). Path: (0.85, 3.73) seat, (1.50, 3.76) aisle, (2.05, 2.31), (2.07, 1.69), (2.55, 0.83), (2.79, 0.29), (2.81, -0.71).
+- `walk.mjs`: from the seat back down the aisle past Charlie, behind the last row, and out: `to:[-1.6,1.62]`, `[2.8,1.4]`, `[2.8,-1.2]`. 163 frames, every position tested against all of `BOXES`, never inside one; ends in state `done` at (2.80, -0.90).
+- Played on real keys (19 December): start, stand up, leave, end card, R, the `#next=` hand-over; each of W, A, S, D held from the seat; 70 random runs (103 m) without getting stuck; the bookcase aisle, both standing boys, the gaps between desks, the back wall, the door and the television corner for the camera. 60 frames a second at 1280 by 720 on an M5.
 - The hand-off address check was run in Node against relative, chained, absolute, protocol-relative and `javascript:` addresses. The hand-off itself (a real second page) was not run in a browser.
 - All renders are headless Chrome with a software renderer; not run on a real graphics card or by hand with a keyboard.
 
@@ -92,3 +93,7 @@ A desk spot is the middle of the desk top; the matching seat is 0.47 m behind it
 - No sound. No dialogue. Not tested on a phone.
 
 Head, body and hair meshes: Vincent Freelance, "Realtime male Fashion Hair collection 07" (CC-BY). Animation: Quaternius, Universal Animation Library (CC0).
+
+## In the run
+
+Opened by the mission (`#m=friday&s=classroom`, see `../systems/README.md`), this is the first playable scene. Miss Sinclair's notice shows, then the conversation with Vera and the boys plays with two fixed cameras (`TALKCAM`; Vera is not in the room, so her half is seen through her eyes), then he is free to leave. After the opening clip he starts on his feet and the conversation is not repeated. The code is the block `story` and every `inRun()`.

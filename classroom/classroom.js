@@ -510,6 +510,22 @@ const tex=(im,rep)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return t};
 let atlasTex,decorTex;
 
+// ---------- the story: only when the page is played as a step of the run (#m=friday&s=classroom, see ../systems) ----------
+const S13=()=>testing?null:window.Sign13,inRun=()=>{const S=S13();return !!S&&S.mission.here},snd=()=>testing?null:window.Sound13;
+// Where the conversation is seen from. Vera has no model yet, so her half is seen through her eyes: she stands at his desk
+const TALKCAM={vera:{eye:[-1.45,4.72,1.56],at:[-2.5,3.62,1.1],fov:.74},boys:{eye:[-1.66,5.5,1.6],at:[-1.7,3.0,.86],fov:.9}};
+let talking=false;
+function story(){const S=S13();if(!S)return;
+ S.on('dialogue:start',id=>{if(id==='classroom'){talking=true;$('toast').style.opacity=0;free=TALKCAM.vera}});
+ S.on('line',(who,l)=>{if(talking&&l.cue==='charlie-leans')free=TALKCAM.boys});
+ S.on('dialogue:end',id=>{if(id==='classroom'){talking=false;free=null;camYaw=YAW0;lastLook=clock}});
+ S.boot();if(!inRun()){S.phone.enabled=false;return}
+ $('title').style.display='none';reset();$('place').lastChild.textContent='English \u00b7 Room 12 \u00b7 Friday '+S.time.label();
+ if(S.flag('dlg.classroom'))$('toast').style.opacity=0;
+ // after the opening clip he is already on his feet beside his desk, as in its last picture
+ if(S.flag('clip.opening')){player.seat=0;player.x=camX=AISLE[0];player.y=camY=AISLE[1];player.z=0}
+ const A=snd();if(A){A.defineScene('classroom',{music:'dorm',open:1,musicLevel:.45,room:.8,fire:0,space:'hall',send:.2,vehicle:0,tunnel:0});A.scene('classroom',{fade:2.5})}}
+
 // ---------- camera, input, game ----------
 const keys={};let camYaw=YAW0,camPitch=.12,dragging=false,state='intro',clock=0,free=null,sim=null,lastLook=-9,camD=2.9,camX=SEAT[0],camY=SEAT[1],camZ=0,fovK=0;
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyR'&&state==='done')reset();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -527,7 +543,8 @@ const floorZ=(x,y)=>0;
 // how readily the camera comes round when he walks straight at it (0 = never, as in North Hall); the way out is behind the opening view
 const CAMSWING=.16;
 // leaving: hand on to the next scene if the address names one (#next=relative-url), otherwise this scene's own end card
-function finish(){state='done';let u=null;const h=location.hash,i=h.indexOf('next=');if(i>=0)try{u=new URL(decodeURIComponent(h.slice(i+5)),location.href)}catch(e){}
+function finish(){state='done';if(inRun()){const A=snd();if(A)A.door('open',{gain:.6});if(S13().goal())return}
+ let u=null;const h=location.hash,i=h.indexOf('next=');if(i>=0)try{u=new URL(decodeURIComponent(h.slice(i+5)),location.href)}catch(e){}
  if(u&&u.protocol===location.protocol&&u.host===location.host){$('fade').style.opacity=1;setTimeout(()=>{location.href=u.href},1300)}else $('end').style.opacity=1}
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
 const clear=(x,y)=>inA(x,y)&&!BOXES.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
@@ -542,8 +559,10 @@ function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(
 function update(dt){clock+=dt;const p=player;
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
+ // someone is talking to him: he looks up at her, then over at Charlie and Julian
+ if(talking)p.h+=angd(free===TALKCAM.vera?.5:1.1,p.h)*ease(3,dt);else if(p.seat===1&&!p.rise)p.h+=angd(0,p.h)*ease(3,dt);
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
+ if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy||inRun()&&!S13().flag('dlg.classroom'))f=r=0;   // he stays in his seat until the talk is over
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m0=to?1:min(1,hypot(f,r));
  // he starts in his seat: the first push on the stick stands him up and steps him out into the aisle
@@ -559,7 +578,7 @@ function update(dt){clock+=dt;const p=player;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
- if(state==='play'){$('goal').textContent='Leave class · '+hypot(p.x-DOORX,p.y).toFixed(0)+' m';if(p.y<-.7)finish()}}
+ if(state==='play'){$('goal').textContent=inRun()?'':'Leave class · '+hypot(p.x-DOORX,p.y).toFixed(0)+' m';if(p.y<-.7)finish()}}
 // where the camera may be: inside the room, off the walls, the open door, the bookcases and the TV cart, and under the hanging lamps; and the doorway, only while he stands in it
 const CAM=[[-RX+.34,.34,2.94,8.6],[-2.45,.34,2.94,RY-.36],[2.9,1.2,3.34,RY-.36],[2.9,1.2,RX-.34,2.64],[2.9,8.76,RX-.34,RY-.36]],CAMD=[DOORX-.26,-1.6,DOORX+.26,.45],
  inR=(a,x,y)=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3],inC=(x,y)=>CAM.some(a=>inR(a,x,y))||camY<.45&&inR(CAMD,x,y);
@@ -601,6 +620,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
 (async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));
  $('start').onclick=()=>{$('title').style.display='none';reset()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
+ if(!testing)story();
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state,player.seat],boxes:()=>BOXES,shot(o){Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});
   if(o.size)[TW,TH]=o.size;if(o.sit)Object.assign(player,{x:SEAT[0],y:SEAT[1],h:0,seat:1,rise:0,vx:0,vy:0});else if(o.x!==undefined){player.seat=0;player.rise=0}if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}

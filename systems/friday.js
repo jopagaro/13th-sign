@@ -55,7 +55,7 @@
     // The last beat, after Eli has left Altair with Aria: black, Charlie's texts, the title. Nothing follows it.
     end: {
       mission: 'friday', texts: 'charlie-friend', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
-      credit: 'Head, body and hair models by Vincent Freelance (CC BY 4.0) \u00b7 Skeleton and some clips by Quaternius (CC0)'
+      credit: 'Head, body and hair models by Vincent Freelance (sketchfab.com/VincentFreelance), CC BY 4.0, adapted \u00b7 Skeleton and some clips by Quaternius, CC0 \u00b7 Men in traffic and crowds: Microsoft Rocketbox (\u00a9 2020 Microsoft) and VALID (\u00a9 2022 Tiffany Do), MIT, adapted'
     }
   };
 
@@ -79,7 +79,7 @@
     // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
     {
       id: 'room', scene: ROOM, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
-      hold: 2600,                                            // he opened this door in the afternoon: black, the hour, then night
+      hold: 2200,                                            // he opened this door in the afternoon: black, the hour, then night
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
@@ -102,7 +102,7 @@
       objective: 'Keep up with Vera'
     },
     {
-      id: 'altair-street', scene: ALTAIR_STREET, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair',
+      id: 'altair-street', scene: ALTAIR_STREET, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
       objective: 'Go into Altair'
     },
     // ------------------------------------------------------------ 11:20 PM · Altair (no card at the door: he walks straight in)

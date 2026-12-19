@@ -14,10 +14,11 @@ function buildRoad(){
  if(typeof buildCity==='function')buildCity();
  sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);warmUp()
 }
-function setupRoute(){const lay=fresh;fresh=()=>thinTraffic(lay());if(typeof r==='object')r=fresh();const th=thread;thread=(...a)=>giveWay(th(...a),...a);if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}}
+function setupRoute(){const lay=fresh;fresh=()=>thinTraffic(lay());if(typeof r==='object')r=fresh();if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}}
 // Draws hidden frames along the whole road while the page loads, so no shader is compiled and no mesh uploaded during the race
 function warmUp(){
  const px=new Uint8Array(4);
+ for(const t of [1,6,10,13,15,16.5,18,20]){take(t,fresh(),0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)} // the opening, Vera close up
  for(let s=0;s<A.end-60;s+=s<720?90:170){const S=fresh();S.s=s;S.b=s+12;S.bx=1.3;S.v=40;S.time=s/40;S.boost=.5;S.fire=1;S.damage=s%340?0:1;S.skid=s%510?0:1;S.brake=1;
   // one car of each kind near by, each with another driver
   [...new Map(S.tr.map(e=>[e.mesh,e])).values()].forEach((e,i)=>{e.s=s+16+i*12;e.ph=i*.15});

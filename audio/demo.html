@@ -94,8 +94,6 @@
 
 <section>
   <h2>On foot</h2>
-  <div class="row"><span>footsteps</span><button data-step="wood">wood</button><button data-step="carpet">carpet</button><button data-step="stone">stone</button><button data-step="wet">wet pavement</button></div>
-  <div class="row"><span>walk</span><select id="walkS"><option>wood</option><option>carpet</option><option>stone</option><option>wet</option></select><button id="walk">Walk</button><button id="run">Run</button><button id="sneak">Sneak</button></div>
   <div class="row"><span>door</span><button data-door="open">open</button><button data-door="close">close</button><button data-door="open" data-heavy="1">heavy open</button><button data-door="close" data-heavy="1">heavy close</button></div>
   <div class="row"><span>body</span><button id="rustle">cloth rustle (crouch)</button></div>
   <div class="row"><span>phone</span><button data-phone="buzz">buzz on desk</button><button data-phone="sms">SMS chirp</button></div>
@@ -118,7 +116,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id), S = Sound13, log = (t) => { $('log').textContent += '\n' + t; $('log').scrollTop = 1e9; };
   const val = (id) => +$(id).value;
-  const state = { on: false, auto: false, gear: 1, hold: false, tunnel: false, walk: null };
+  const state = { on: false, auto: false, gear: 1, hold: false, tunnel: false };
 
   // ---------- start ----------
   $('start').onclick = () => S.start();
@@ -185,17 +183,10 @@
   // ---------- one-shots ----------
   document.querySelectorAll('[data-col]').forEach((b) => b.onclick = () => S.collision(+b.dataset.col, Math.random() * 1.2 - 0.6));
   document.querySelectorAll('[data-who]').forEach((b) => b.onclick = () => S.whoosh({ relSpeed: +b.dataset.who, side: Math.random() < 0.5 ? -1 : 1, size: +(b.dataset.size || 1) }));
-  document.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => S.step(b.dataset.step, 1));
   document.querySelectorAll('[data-door]').forEach((b) => b.onclick = () => S.door(b.dataset.door, { heavy: !!b.dataset.heavy }));
   document.querySelectorAll('[data-phone]').forEach((b) => b.onclick = () => S.phone(b.dataset.phone));
   document.querySelectorAll('[data-ui]').forEach((b) => b.onclick = () => S.ui(b.dataset.ui));
   $('rustle').onclick = () => S.rustle(1);
-  let walkTimer = null;
-  const walk = (id, period, loud) => { $(id).onclick = () => {
-    const was = state.walk === id; clearInterval(walkTimer); ['walk', 'run', 'sneak'].forEach((k) => $(k).classList.remove('on')); state.walk = null;
-    if (!was) { state.walk = id; $(id).classList.add('on'); walkTimer = setInterval(() => S.step($('walkS').value, loud), period); }
-  }; };
-  walk('walk', 520, 0.8); walk('run', 300, 1.2); walk('sneak', 800, 0.35);
   const amb = { fire: 0, room: 0, club: 0 };
   ['fire', 'room', 'club'].forEach((k) => $(k).onclick = () => { amb[k] = amb[k] ? 0 : 1; $(k).classList.toggle('on', !!amb[k]); S.ambience({ [k]: amb[k] }); });
   $('space').onchange = () => S.space($('space').value, 0.25);
@@ -215,14 +206,13 @@
   const PARTS = { altair: [['first drop', 0], ['the line comes in', 16], ['breakdown', 32], ['build', 40], ['second drop', 48], ['turn-round', 60]], city: [['groove', 0], ['bell line', 8], ['breakdown', 16], ['full, with the reese', 24], ['second progression', 32], ['wind down', 40]] };
   for (const c in PARTS) PARTS[c].forEach(([n, b]) => { const o = document.createElement('option'); o.value = c + ':' + b; o.textContent = c + ': ' + n; $('jump').appendChild(o); });
   $('jump').onchange = () => { if (!$('jump').value) return; const [c, b] = $('jump').value.split(':'); S.start(); S.music.play(c, { from: +b, restart: true, fade: 0.4 }); log('music: ' + c + ' from loop bar ' + b); };
-  // the approach to Altair as a scene would do it: presets, doors, footsteps
+  // the approach to Altair as a scene would do it: presets and doors
   let walking = [];
   $('altairWalk').onclick = () => {
     walking.forEach(clearTimeout); walking = []; const at = (t, f) => walking.push(setTimeout(f, t * 1000)), open = (n) => { S.scene(n, { fade: 2 }); $('open').value = S.scenes[n].open; log('scene: ' + n); };
     S.start(); S.music.play('altair', { from: 0, restart: true, fade: 0.4 }); open('altair-street');
     at(13, () => S.door('open', { heavy: true })); at(13.5, () => open('altair-door'));
     at(17.5, () => { S.door('close', { heavy: true }); open('altair-corridor'); }); at(27.5, () => { S.door('open', { heavy: true }); open('altair'); });
-    for (let i = 0; i < 22; i++) at(3 + i * 0.56, () => S.step('wet', 0.8)); for (let i = 0; i < 16; i++) at(18.6 + i * 0.58, () => S.step('marble', 0.8));
   };
 
   // ---------- mixer ----------
@@ -271,7 +261,7 @@
       const b = await S.offline(8, (s) => { s.music.play(cue, { at: 0, intro: false, vary: false }); }), s = stat(b);
       log('  music ' + cue.padEnd(12) + 'peak ' + s.peak.toFixed(1) + ' dBFS, rms ' + s.rms.toFixed(1) + ' dBFS, dc ' + s.dc.toFixed(5) + (s.peak < 0 && !s.nan && s.rms > -60 ? '   ok' : '   FAIL'));
     }
-    const fx = await S.offline(6, (s) => { ['wood', 'carpet', 'stone', 'wet'].forEach((k, i) => s.step(k, 1, 0, 0.1 + i * 0.5)); s.door('open', { at: 2.2 }); s.door('close', { at: 3.3 }); s.phone('sms', { at: 4 }); s.collision(1, 0, 5.2); }), s = stat(fx);
+    const fx = await S.offline(6, (s) => { s.door('open', { at: 2.2 }); s.door('close', { at: 3.3 }); s.phone('sms', { at: 4 }); s.collision(1, 0, 5.2); }), s = stat(fx);
     log('  effects       peak ' + s.peak.toFixed(1) + ' dBFS, rms ' + s.rms.toFixed(1) + ' dBFS, dc ' + s.dc.toFixed(5) + (s.peak < 0 && !s.nan ? '   ok' : '   FAIL'));
     log('Self-test done. Numbers only: the tone still needs ears.');
   };

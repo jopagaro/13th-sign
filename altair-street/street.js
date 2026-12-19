@@ -262,7 +262,9 @@ car('sedan',PX,84,0,[.2,.2,.22]);car('suv',-PX,92,PI,[.05,.05,.06],4.85,1.95);ca
 // the whole street between the two frontages, kerb to kerb and both pavements, and the recess in front of Altair's doors
 const AREAS=[[FB+.5,3,FA-.45,61],[FA-.6,DY-1.05,FA+REC-.5,DY+1.05]],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
 const floorZ=(x,y)=>abs(x)>RW&&(y<64||y>76)?KH:0;
-const CAM=[[FB+.35,-20,FA-.35,63.5],[FA-.5,DY-1.3,FA+REC-.35,DY+1.3],[-30,64.5,30,75.5]],inC=(x,y)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3])&&!VEH.some(v=>abs(x-v.x)<v.sx&&abs(y-v.y)<v.sy);
+const CARH={'911':1.35,ducati:1.25,sedan:1.5,suv:1.9,towncar:1.55};
+const POSTS=[...[-2.35,2.35].map(d=>[9.7,DY+d-.38,0,10.46,DY+d+.38,2.5]),[6.05,27.8,0,6.95,28.7,1.5],[FB,13.6,3.2,FB+2.45,18.4,5],[FB,37.8,2.7,FB+1.25,43,3.7]];
+const CAM=[[FB+.35,-20,FA-.35,63.5],[FA-.5,DY-1.3,FA+REC-.35,DY+1.3],[-30,64.5,30,75.5]],inC=(x,y,z)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3])&&!VEH.some(v=>z<CARH[v.mesh]+.2&&abs(x-v.x)<v.sx+.12&&abs(y-v.y)<v.sy+.12)&&!POSTS.some(b=>x>b[0]&&x<b[3]&&y>b[1]&&y<b[4]&&z>b[2]&&z<b[5]);
 const CARPOS={x:PX,y:21.5,z:0,h:0},OUT=DATA.ecar?DATA.ecar.out.mark:[-1.24,-1,.96],START={x:PX+OUT[0],y:21.5+OUT[1],h:OUT[2]};   // where he stands once he has shut the car door
 // the light at the junction: green, amber, red, and the cross street's turn in between
 const sigAt=t=>{const p=t%26;return p<10?[.1,1,.45]:p<13?[1,.6,.08]:[1,.07,.04]};
@@ -547,7 +549,7 @@ function opening(){reset();if(!CAR)return;CAR.sit(player);state='opening';openT=
 function skipOpening(){CAR.reset(player);reset()}
 // through the doors: fade, then on to the next scene if one was named, otherwise this scene's own end card
 function enter(){state='leaving';const S=snd();if(S){if(inRun()){const m=S.music.state();if(m.cue==='altair'&&m.section==='loop')S13().flag('music.bar',(m.bar+2)%64)}   // the club goes on from the same place in the tune
- S.door('open',{heavy:true});S.music.openness(.85,.5);S.vehicle.level(0,.2)}$('prompt').style.opacity=0;$('fade').style.opacity=1;if(document.exitPointerLock)document.exitPointerLock();setTimeout(()=>{if(inRun()&&S13().goal())return;if(nextUrl)location.href=nextUrl;else{state='done';$('end').style.opacity=1}},testing?0:1300)}
+ S.door('open',{heavy:true});S.music.openness(.85,.5);S.vehicle.level(0,.2)}$('prompt').style.opacity=0;$('fade').style.opacity=1;if(document.exitPointerLock)document.exitPointerLock();setTimeout(()=>{if(inRun()&&S13().goal())return;if(nextUrl)location.href=nextUrl;else{state='done';$('end').style.opacity=1}},testing?0:inRun()?500:1300)}
 // ---------- sound: ../audio/sound13.js, silent if it is not packed in ----------
 // the lounge is heard through its wall: a low thump across the road that comes up and clears a little toward the doors
 const snd=()=>testing?null:window.Sound13;let sndOn=0,eng=0,musL=-1;
@@ -559,9 +561,13 @@ function sound(p,dt){const S=snd();if(!S||state==='intro')return;if(!sndOn){sndO
 function carSound(n){const S=snd();if(!S)return;if(n==='open')S.door('open',{gain:.8});else if(n==='slam')S.door('close',{gain:1})}
 const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
+const clear=(x,y)=>inA(x,y)&&!BOXES.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
 function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
  for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
- for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
+ const bx=c.x,by=c.y,near=(x,y)=>min(...npcs.map(n=>hypot(x-n.x,y-n.y)));
+ for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}
+ // a person may have pushed him through a wall or into a car: then he stays where he was (or goes on, if that takes him away from the person), and is never left outside
+ if(!clear(c.x,c.y)){if(clear(bx,by)&&near(bx,by)>near(ox,oy)){c.x=bx;c.y=by;return}if(clear(ox,oy)){c.x=ox;c.y=oy}else if(!inA(c.x,c.y)){let q=null,l=99;for(const a of AREAS){const x=clamp(c.x,a[0],a[2]),y=clamp(c.y,a[1],a[3]),e=hypot(x-c.x,y-c.y);if(e<l){l=e;q=[x,y]}}[c.x,c.y]=q}c.vx=c.vy=0}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(1)||b(7)||b(10)),use:!!b(0)}}
 function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='opening'){const a=openT;if(!(inRun()&&S13().busy))openT+=dt;if(a<1.9&&openT>=1.9)CAR.getOut(p)}CAR.update(dt,p,false)}sound(p,dt);
@@ -585,11 +591,15 @@ function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='ope
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,n.lo,n.hi)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
  if(state==='play'){const d=hypot(p.x-DOOR[0],p.y-DOOR[1]),near=d<1.25;$('goal').textContent='Go inside'+(d>3?' · '+d.toFixed(0)+' m':'');$('prompt').style.opacity=near?1:0;if(!use)used=0;else if(near&&!used){used=1;enter()}}}
-function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)];let dist=3.0;
- for(let s=.15;s<=3.01;s+=.15)if(!inC(t[0]-d[0]*s,t[1]-d[1]*s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;inC(t[0]-d[0]*m,t[1]-d[1]*m)?a=m:b=m}dist=a;break}
- if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.3-camZ)/d[2]);return {t,d,dist:max(dist,.6)}}
-function camera(){if(free)return free;const cc=CAR&&CAR.camera();if(cc)return cc;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+// the point it looks from is over his head, moved a little if that is too near a wall; the camera may come all the way in to it, and he fades as it does
+function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],ok=s=>inC(t[0]-d[0]*s,t[1]-d[1]*s,t[2]-d[2]*s+.12);let dist=3.0;
+ if(!ok(0)){near:for(let r=.04;r<1;r+=.04)for(let i=0;i<24;i++){const x=t[0]+r*cos(i*PI/12),y=t[1]+r*sin(i*PI/12);if(inC(x,y,t[2]+.12)){t[0]=x;t[1]=y;break near}}}
+ for(let s=.15;s<=3.01;s+=.15)if(!ok(s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
+ if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.3-camZ)/d[2]);return {t,d,dist:max(dist,0)}}
+// how solid someone is drawn: they fade out as the camera gets within arm's length
+const solid=(k,e)=>{const r=hypot(k.x-e[0],k.y-e[1]);return CAR&&CAR.busy&&k===player?1:free||CAR&&CAR.busy?+(r>.45):clamp((r-.38)/.5,0,1)};
+function camera(){if(free)return free;const cc=CAR&&CAR.camera();if(cc)return cc;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
+ return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK}}
 // everything in the street once: buildings and ground, vehicles, people, vehicle glass, light halos. mir = 1 draws it upside down for the wet road
 function pass(vp,eye,view,mir,L,LC){
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,eye);gl.uniform4fv(pr.u.L,L);gl.uniform4fv(pr.u.LC,LC);if(pr.u.mir)gl.uniform1f(pr.u.mir,mir)};
@@ -600,11 +610,14 @@ function pass(vp,eye,view,mir,L,LC){
  const own=part=>{if(!CAR)return;gl.uniform3fv(carPr.u.tint,PORSCHE.tint);gl.uniform2f(carPr.u.lit,CAR.lit.head,CAR.lit.tail);CAR.draw(gl,carPr.u.model,part);gl.uniform2f(carPr.u.lit,0,0)};own('opaque');
  for(const v of seen){const m=MESH[v.mesh];gl.bindVertexArray(m.vao);gl.uniformMatrix4fv(carPr.u.model,false,v.model);gl.uniform3fv(carPr.u.tint,v.tint);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0)}
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
- for(const k of chars){if(!(CAR&&CAR.busy&&k===player)&&hypot(k.x-eye[0],k.y-eye[1])<(k===player?.45:.5))continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
+ for(const k of [...chars].sort((a,b)=>solid(b,eye)-solid(a,eye))){const vis=solid(k,eye);if(vis<(mir?.5:.03))continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the ground under him
   const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-1.25,oz=.238;
   gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);if(isW(k)){const r=hypot(k.x-eye[0],k.y-eye[1]);drawWoman(k,charPr.u,mir?2:r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)}
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);
+  const body=()=>{if(isW(k)){const r=hypot(k.x-eye[0],k.y-eye[1]);drawWoman(k,charPr.u,mir?2:r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)};
+  // faded: lay down the nearest surface first, then blend only that, so no insides show through
+  if(vis>.97||mir)body();else{gl.colorMask(false,false,false,false);body();gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);body();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}}
  gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);common(carPr);own('glass');
  for(const v of seen){const m=MESH[v.mesh];if(!m.g)continue;gl.bindVertexArray(m.vao);gl.uniformMatrix4fv(carPr.u.model,false,v.model);gl.uniform3fv(carPr.u.tint,v.tint);gl.drawElements(gl.TRIANGLES,m.g,gl.UNSIGNED_INT,m.n*4)}
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
@@ -621,7 +634,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);pass(vp,c.eye,view,0,L,LC)}
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
 (async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);await loadCrowd(tex);decorTex=tex(art());
- $('start').onclick=()=>{$('title').style.display='none';opening()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});const S=S13();if(S)S.boot({manual:true});if(hashArg.from||hashArg.m||inRun()){$('start').onclick();if(inRun()){$('place').lastChild.textContent='Downtown Port Aurelia \u00b7 Friday \u00b7 '+S.time.label()}}
+ $('start').onclick=()=>{$('title').style.display='none';opening()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});const S=S13();if(S){S.boot({manual:true});if(!inRun())S.phone.enabled=false}if(hashArg.from||hashArg.m||inRun()){$('start').onclick();if(inRun()){$('place').lastChild.textContent='Downtown Port Aurelia \u00b7 Friday \u00b7 '+S.time.label()}}
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state,player.h],shot(o){Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}
   player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??(o.keep?camPitch:.1);free=o.cam||null;if(o.open!==undefined){if(o.open)opening()}else{if(CAR&&CAR.busy)CAR.reset(player);if(state!=='leaving'&&state!=='done')state='play'}lastLook=o.auto?-9:1e9;$('title').style.display='none';

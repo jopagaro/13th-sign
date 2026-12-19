@@ -24,7 +24,7 @@ Almost all of it is black. What you see, you see by a few lights and their refle
 - **Booths** (left). Four recesses with curved, channelled black leather banquettes, a black glass table and one candle each. Glowing glass blocks on the piers and back walls.
 - **The lounge** (far end, two steps up). Button-tufted sofas, swivel tub chairs, glass tables, a DJ behind a wall of small lights that rise and fall with the beat. The end wall and the right wall are glass, floor to ceiling: Port Aurelia's harbour at night, with the suspension bridge, the far shore, the water and a few towers close by. The room reflects faintly in the end window.
 - **Light and air.** Low black ceiling with sparse warm pinlights, each with a faint cone in the haze; four slow moving beams that drift between cobalt, violet and azure; blue haze along the bar; headlights from the street sweeping the ceiling by the entrance every few seconds.
-- **People.** 32, of them 25 women in 13 looks (four faces, five outfits, eight hairstyles), placed so that neighbours differ: one of the two bartenders, Vera's two friends, Aria alone at the bar in the only champagne silk in the room, Vera watching from a pier across from her, dancers in time with the music, and guests talking, drinking and sitting in the booths, on the stools and sofas and at the window.
+- **People.** 32: 25 women in 13 looks (four faces, five outfits, eight hairstyles) and seven men, each with his own face and clothes, placed so that neighbours differ: two bartenders, Vera's two friends, Aria alone at the bar in the only champagne silk in the room, Vera watching from a pier across from her, dancers in time with the music, and guests talking, drinking and sitting in the booths, on the stools and sofas and at the window.
 - **Sound.** Sound13's `altair` cue (liquid drum and bass, 174 BPM): muffled in the vestibule, opening up as you come through, with the crowd; it dips under speech. The lights follow its beat.
 
 ## How it is built
@@ -36,7 +36,7 @@ Almost all of it is black. What you see, you see by a few lights and their refle
 - **Light.** 12 point lights, 13 strip lights (each optionally shadowed by one straight edge), 4 moving spots. The pinlights are two small pictures drawn at load: sharp dots for the ceiling and its reflections, soft pools for the light they throw down.
 - **The view** is painted once at load by `paintCity()` into a 4096 x 1024 picture, 240 degrees round, and looked up by direction, so it slides as you move. The shader moves the water and blinks the beacons.
 - **Speed.** A depth-only pass first, lighter meshes for people more than 2.6 m away and in reflections, all glows in one draw call. About 14 ms a frame at 1920 x 1080 and 9 ms at 1280 x 720 on an Apple M5. `pace()` lowers the resolution if a machine cannot keep up.
-- **The women** are a second model with its own skeleton (42 bones), clips, outfits and shading, packed from the local character sources by `build.py`. `altair.js` already has the engine edits it needs; do not run its `patch_engine.py` on this file again (to update, replace the `women.js` and `women.glsl.js` blocks, keeping the `hairLod` argument of `drawWoman`: hair stays at full detail out to 12 m, since the lighter meshes lose strands). In `CAST`, `wc` is the clip she plays and `wz` her height; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
+- **The women** are a second model with its own skeleton (42 bones), clips, outfits and shading, packed from the local character sources by `build.py`. **The men** are a third, in the same format, in `media/m.*`. `crowd.js` loads and draws both and `crowd.glsl.js` shades them; `build.py` puts the two files where `altair.js` names them. Do not run `patch_engine.py` or `apply_scene.py` on this folder again. Hair stays at full detail out to 12 m (the `hairLod` argument of `drawWoman`), since the lighter meshes lose strands. The hero's model key is `eli`. In `CAST`, `wc` is the clip she plays and `wz` her height; `man` names one of the men's looks, `face` swaps his head, and `wx`, `wy` move him onto the seat; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
 - **Faces** get a warm key light from the side in the talking shots (`KEYS`).
 
 ## Checking it
@@ -52,9 +52,9 @@ Run them from a scratch folder, not from here: the browser leaves a `testprofile
 
 ## What is rough
 
-- The women's faces are smooth close up. Only four faces, so in a full view some recur. The men are all the hero in other colours.
-- Vera wears a black halter and trousers; there is no leather jacket among the outfits. Mouths do not move.
-- The page is about 20 MB with the women in it.
+- The women's faces are smooth close up. Only four faces, so in a full view some recur. The men's hands are stiff.
+- Vera has her own face, hair and cream racing jacket (look `vera`); her hands are bare. Mouths do not move.
+- The page is about 31 MB with the women in it.
 - No voices: the lines are subtitles. The doors do not open; you start just inside them.
 - Reflections in the counter glass and lacquer show the back bar and the pinlights, not people.
 - Light casts no real shadows; candles shine through bench backs.
@@ -64,4 +64,8 @@ Run them from a scratch folder, not from here: the browser leaves a `testprofile
 
 ## Credits
 
-Head, body and hair models: Vincent Freelance, CC BY (also named on the end card). Skeleton, skin weights and some clips: Quaternius Universal Animation Library, CC0.
+Head, body and hair models: Vincent Freelance, CC BY (also named on the end card). Skeleton, skin weights and some clips: Quaternius Universal Animation Library, CC0. The men: Microsoft Rocketbox, (c) 2020 Microsoft, and the VALID avatar library, (c) 2022 Tiffany Do, both MIT; the full texts are in `media/LICENSES-men.txt` and inside the page.
+
+## In the run
+
+As the mission step `altair`, the last scene of the run. Vera's friends and Aria are its two tasks. "She said almost." is only said if he lost the race. After Aria's last line it goes black, Charlie's texts arrive, and the last card comes up (`missionMeta.friday.end` in `../systems/friday.js`). Look for `inRun()`.

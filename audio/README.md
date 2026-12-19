@@ -28,7 +28,7 @@ Sound13.vehicle.use('flat6');                // only in driving scenes
 // every frame:
 Sound13.vehicle.update({ rpm, throttle, load, speed, gear, slip, wet });
 // when things happen:
-Sound13.step('wood', running ? 1.2 : 0.8);   // from the walk cycle's foot-down
+Sound13.door('open', { heavy: true });
 ```
 
 Nothing else is needed. The AudioContext is created on the first pointer, touch
@@ -94,7 +94,7 @@ in pitch as it passes; `size` 2 adds a pressure thud).
 | `Sound13.phone('buzz' / 'sms', {world})` | 2006 vibration motor on a desk; an original six-note SMS chirp. `world: true` puts it in the room reverb instead of the interface bus. |
 | `Sound13.ui('move' / 'select' / 'back' / 'confirm' / 'tick')` | Menu sounds. Not ducked, no reverb. |
 | `Sound13.ambience({fire, room, club}, fade)` | Fireplace crackle, room tone and a club crowd (26 synthesised talkers with no words, some laughter, glasses), 0..1 each, up to 2. Seamless loops. The crowd takes a second or so to build, in small slices so that no frames drop; `preload(['club'])` on a loading screen starts it early. `firePan` / `roomPan` place them. |
-| `Sound13.space(name, send)` | Reverb for footsteps and ambience: `room`, `hall`, `club`, `street`. |
+| `Sound13.space(name, send)` | Reverb for on-foot sounds and ambience: `room`, `hall`, `club`, `street`. |
 | `Sound13.preload(['steps', 'amb', 'ir'])` | Build buffers ahead of time (a loading screen) so first use does not hitch. |
 
 ### Music
@@ -128,6 +128,22 @@ bass, 32 second progression, 40 wind down, 44 half time.
 The scheduler places bar n at exactly `t0 + n * barLength` on the audio clock,
 a little ahead of time, so loops cannot drift. `Sound13.update()` may be called
 once per frame for tighter scheduling; a 40 ms timer runs regardless.
+
+### From page to page
+| Call | What it does |
+|---|---|
+| (nothing to call) | A page opened with `#from=`, `#m=` or `#next=` starts its sound without waiting for a key, if the browser allows it. The Altair street, Altair and Siberia pages start while they are still loading (`PAGES` in sound13.js). |
+| (nothing to call) | Leaving a page fades the sound in 60 ms, so nothing is cut off with a click, and the next page goes on from the same bar if it plays the same cue. |
+| `Sound13.fadeOut(seconds)` | A longer fade before leaving. Loading a page takes 0.4 to 0.9 s, so a long fade makes a hole. |
+| `Sound13.fadeBack(seconds)` | Undo it, if the player stays after all. |
+
+### The night drive on the roads
+`../routes/going-home/` and `../routes/altair-to-siberia/` play `city` through
+the race kit. `media/intro.mp3` ends with the cue's eight-bar lead-in, exactly at
+second 21 of the kit's clock; `media/music.mp3` is the 48-bar loop
+(48 x 240 / 170 s). Both were rendered with `Sound13.offline`. Each road's
+`music.js` trims the loop to its exact length, fades starts and stops and holds
+a chord while the page loads; `music:` in the road's `ROUTE` sets the level.
 
 ### Mixer and dialogue
 Buses: music, effects (vehicle, on-foot, ambience, interface), dialogue. They
@@ -223,5 +239,5 @@ repeats a shorter version of these checks.
 The files in `preview/` are louder than the game: gain and a limiter were added
 (-13.6 LUFS for the two cues). `altair-liquid-dnb.mp3` and
 `city-night-drive.mp3` are one pass each with intro and ending;
-`altair-street-to-floor.mp3` is the approach with muffling, doors, footsteps
+`altair-street-to-floor.mp3` is the approach with muffling, doors
 and crowd.

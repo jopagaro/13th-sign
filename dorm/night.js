@@ -64,7 +64,7 @@ const NIGHT={stairs:true,held:0,caught:0,cp:0,sim:null,out:null,facing:null,wals
   const W=window.WRITING;this.sim=Stealth.init({...world(st),guards:GUARDS.map(g=>({...g,route:g.route.map(w=>({...w}))})),options:{shoutRadius:9},player:{crouchHeight:.62},
    onBark:(g,text,kind)=>this.bark(g,text,kind),onCaught:g=>this.onCaught(g),onWaypoint:(g,w)=>this.waypoint(g,w),onNotice:()=>{const s=snd();s&&s.ui&&s.ui('tick')},onHeard:()=>{}});
   Stealth.bind('caldwell',this.she);Stealth.bind('ashby',this.ash);
-  SPOTS.length=0;for(const n of st)SPOTS.push({x:n.x,y:n.y,r:n.who.id==='toby'?1.25:1.6,label:'Talk to '+n.who.name,off:()=>!Stealth.calm(),on:()=>this.talk(n)});
+  SPOTS.length=0;for(const n of st)SPOTS.push({x:n.x,y:n.y,r:n.who.id==='toby'?1.25:2.1,label:'Talk to '+n.who.name,off:()=>!Stealth.calm(),on:()=>this.talk(n)});
   SPOTS.push({x:-1.3,y:17,r:.85,arc:4,label:'Hide in the window seat',seat:[-2.02,17,.46,S_],out:[-1.22,17,0,E_],view:[-1.2,17]});
   if(S13()){const T=Sign13Data.texts;for(const t of W.texts)if(!T[t.id])T[t.id]=t.messages}
   $('place').innerHTML='<b>North Hall</b>Boys\u2019 dormitory \u00b7 second floor<span id="clock"></span>'},
@@ -116,7 +116,7 @@ const AFTERNOON={stairs:false,held:0,day:true,
  setup(){cast([{...makeChar(-.95,22,0,LOOKS[1]),a:9,b:33,dir:1,lane:-.95,wait:0},{...makeChar(.9,14,PI,LOOKS[2]),a:8.5,b:31,dir:-1,lane:.9,wait:0},
    {...makeChar(0,0,0,CAST.sebastian),...props.seat(sofaA,.14,2),still:1,clip:'sit'},{...makeChar(0,0,0,CAST.theo),...props.seat(chairB,0,1),still:1,clip:'sit'},
    {...makeChar(5.16,25.93,.9,CAST.darius),still:1,clip:'talk'},{...makeChar(3.35,21.83,PI+.12,LOOKS[5]),still:1},{...makeChar(-HW-.05,11,E_,CAST.toby),z:.002,still:1,clip:'sit'}]);
-  SPOTS.length=0;SPOTS.push({x:HW-.3,y:32.5,r:.9,arc:4,label:'Open your door \u00b7 207',on:()=>leaveFloor()});$('mark').style.display='block';$('place').innerHTML='<b>North Hall</b>Boys\u2019 dormitory \u00b7 second floor<span id="clock"></span>'},
+  SPOTS.length=0;SPOTS.push({x:HW-.3,y:32.5,r:1.3,arc:4,label:'Open your door \u00b7 207',on:()=>leaveFloor()});$('mark').style.display='block';$('place').innerHTML='<b>North Hall</b>Boys\u2019 dormitory \u00b7 second floor<span id="clock"></span>'},
  start(){place(-2.2,1.5,.55,.45);const s=snd();if(s){s.start&&s.start();s.scene('dorm-hall',{fade:2})}},
  hint(){return''},update(){},
  // he opens his own door; the next thing is black, then 10:38 PM

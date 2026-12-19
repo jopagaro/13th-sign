@@ -1,4 +1,5 @@
-// The men are the hero model in other tints; the women are the second model (women.js, media/f.*), chosen by name from its ready-made looks.
+// Everyone but the player comes from the crowd (crowd.js): women (media/f.*) and men (media/m.*), chosen by name from the ready-made looks of each set.
+// LOOKS are the hero in other tints: the first is the player; the rest only stand in if a set is missing.
 const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86]},
  {sweater:[.02,.02,.024],hair:[.35,.35,.4],skin:[1.02,1,1],trousers:[.03,.03,.035],shirt:[.75,.78,.82],sheen:.55},   // black leather, silver collar
  {sweater:[.55,.57,.62],hair:[.3,.3,.34],skin:[.72,.66,.62],trousers:[.03,.03,.04],shirt:[.05,.05,.06],sheen:.7},     // silver technical jacket
@@ -11,6 +12,8 @@ const player=makeChar(START.x,START.y,START.h,LOOKS[0]);
 const at=(x,y,hd,lk,o)=>({...makeChar(x,y,hd,LOOKS[lk]),still:1,...o});
 // someone by look name; without the women's files she falls back to a man in dark clothes
 const her=(x,y,hd,name,o)=>({...makeChar(x,y,hd,W_INFO?W_INFO.looks[name]:LOOKS[7]),still:1,...o});
+// the same for a man; o.face gives him another head
+const him=(x,y,hd,name,o)=>({...makeChar(x,y,hd,M_INFO?{...M_INFO.looks[name],...(o&&o.face!==undefined?{face:o.face}:{})}:LOOKS[2]),still:1,...o});
 const npcs=PEOPLE();
 if(npcs.length+1>NC)throw Error('too many people for NC');
 const chars=[player,...npcs];

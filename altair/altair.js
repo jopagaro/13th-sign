@@ -598,40 +598,41 @@ const BOXES=[...STOOLS.map(y=>[SX-.42,y-.4,BF,y+.4]),[-4.1,RY-1.2,-.6,RY],[.6,RY
 const floorZ=(x,y)=>y>LY+.3?PZ:y>LY?.15:0;
 const CAM=[[-1.06,VY+.34,1.06,.6],[ML+.32,.3,BF-.14,LY],[BF-.14,.3,MR-.34,B0-.3],[-RX+.34,LY,RX-.34,RY-.3]];
 // who is here. model:'f' is drawn with the women's model when it is packed in (outfit, face, hairdo, shoe and metal are for her), otherwise with the hero in
-// the same colours. In CAST, clip is what the hero's model does and wc what she does; z lifts the hero onto a bar stool, wz her.
-const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86],model:'m',note:'Eli'},
+// the same colours. In CAST, clip is what the hero's model does and wc what she does; z lifts the hero onto a bar stool, wz (and wx, wy) her.
+// man names one of the men's ready-made looks (media/m.*; face swaps the head), with wc, wz, wx and wy as for the women; without them the hero in the tints of look stands in.
+const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86],model:'eli',note:'Eli'},
  {model:'f',outfit:'cami',face:0,hairdo:'pony',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.68,.68,.7],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'bartender'},
  {model:'f',outfit:'slip',face:1,hairdo:'waves',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.66,.49,.31],trousers:[.66,.49,.31],shoe:[.42,.31,.17],metal:[.78,.6,.32],note:'Aria Bellini, the only one in champagne silk'},
  {model:'f',outfit:'halter',face:0,hairdo:'bob',hair:[3.7,3.75,3.4],skin:[1,1,1],sweater:[.11,.11,.125],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'Vera\u2019s friend'},
  {model:'f',outfit:'backless',face:1,hairdo:'updo',hair:[1.9,1,.65],skin:[1,1,1],sweater:[.03,.05,.17],trousers:[.03,.05,.17],shoe:[.02,.02,.022],metal:[.75,.58,.3],note:'Vera\u2019s friend'},
- {sweater:[.6,.6,.64],hair:[.42,.42,.5],skin:[.72,.66,.62],trousers:[.025,.025,.03],shirt:[.8,.8,.84],model:'m',note:'pale sweater'},
- {sweater:[.03,.03,.036],hair:[.45,.42,.45],skin:[.95,.9,.88],trousers:[.02,.02,.024],shirt:[.05,.05,.06],model:'m',note:'all in black'},
+ {sweater:[.6,.6,.64],hair:[.42,.42,.5],skin:[.72,.66,.62],trousers:[.025,.025,.03],shirt:[.8,.8,.84],model:'eli',note:'pale sweater'},
+ {sweater:[.03,.03,.036],hair:[.45,.42,.45],skin:[.95,.9,.88],trousers:[.02,.02,.024],shirt:[.05,.05,.06],model:'eli',note:'all in black'},
  {model:'f',outfit:'cami',face:3,hairdo:'sidepart',hair:[3,2.75,2.2],skin:[1,1,1],sweater:[.4,.42,.5],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'silver top'},
  {model:'f',outfit:'lbd',face:2,hairdo:'curlbob',hair:[.34,.36,.42],skin:[1,1,1],sweater:[.17,.018,.045],trousers:[.17,.018,.045],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'wine dress'},
  {model:'f',outfit:'cami',face:0,hairdo:'updo',hair:[1.15,1.1,1.05],skin:[1,1,1],sweater:[.1,.115,.15],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'slate top'},
- {model:'f',outfit:'halter',face:3,hairdo:'sleek',hair:[.34,.36,.42],skin:[1,1,1],sweater:[.018,.018,.022],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'Vera Moretti'},
+ {model:'f',outfit:'racer',face:4,hairdo:'vera',hair:[0.95,0.8,0.66],skin:[1,1,1],sweater:[0.014,0.014,0.017],trousers:[0.02,0.02,0.022],shoe:[0.02,0.02,0.022],metal:[0.78,0.78,0.8],note:'Vera Moretti'},
  {model:'f',outfit:'slip',face:1,hairdo:'sleek',hair:[1.55,1.2,1],skin:[1,1,1],sweater:[.34,.17,.22],trousers:[.34,.17,.22],shoe:[.2,.1,.12],metal:[.75,.58,.3],note:'rose slip'},
  {model:'f',outfit:'backless',face:2,hairdo:'updo',hair:[.34,.36,.42],skin:[1,1,1],sweater:[.28,.012,.02],trousers:[.28,.012,.02],shoe:[.05,.01,.012],metal:[.75,.58,.3],note:'red dress'},
  {model:'f',outfit:'slip',face:0,hairdo:'swept',hair:[1.9,1,.65],skin:[1,1,1],sweater:[.012,.12,.075],trousers:[.012,.12,.075],shoe:[.02,.02,.022],metal:[.75,.58,.3],note:'emerald slip'},
  {model:'f',outfit:'halter',face:3,hairdo:'pony',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.62,.58,.5],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'ivory halter'},
  {model:'f',outfit:'lbd',face:3,hairdo:'bob',hair:[4.5,5.2,5.6],skin:[1,1,1],sweater:[.03,.03,.036],trousers:[.03,.03,.036],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'black dress'}];
-const CAST=[{who:'bartender',x:3.08,y:7.5,h:-PI/2-.2,look:1},{who:'second bartender',x:3.08,y:12.9,h:-PI/2+.35,look:6},
+const CAST=[{who:'bartender',x:3.08,y:7.5,h:-PI/2-.2,look:1},{who:'second bartender',x:3.08,y:12.9,h:-PI/2+.35,look:6,man:'barman',wc:'idle'},
  {who:'Vera\u2019s friend',x:1.3,y:5.52,h:.3,look:3,clip:'talk'},{who:'Vera\u2019s friend',x:1.27,y:6.46,h:PI-.25,look:4,wc:'stand'},   // the pair talking
  {who:'Aria',x:1.31,y:11.55,h:PI/2+.55,look:2,wc:'stand'},                      // alone at the bar, in the blue of the back bar
- {who:'guest',x:SX+.04,y:8.7,h:PI/2,look:14,clip:'sit',z:.28,wc:'stool',wz:0},{who:'guest',x:SX+.2,y:13.9,h:PI/2,look:5,clip:'sit',z:.31},   // on stools
+ {who:'guest',x:SX+.04,y:8.7,h:PI/2,look:14,clip:'sit',z:.28,wc:'stool',wz:0},{who:'guest',x:SX+.2,y:13.9,h:PI/2,look:5,clip:'sit',z:.31,man:'charcoal_blazer',wc:'stool',wz:0,wx:SX+.04},   // on stools
  {who:'guest',x:-3.6,y:3.35,h:PI/2,look:8,clip:'sit',wc:'sitglass',wz:-.035},{who:'guest',x:-3.42,y:3.35+.5,h:PI,look:9,clip:'sit',wc:'sittalk',wz:-.035},              // booths
- {who:'guest',x:-3.6,y:6.95,h:PI/2,look:6,clip:'sit'},{who:'guest',x:-3.42,y:6.95-.5,h:0,look:12,clip:'sit',wc:'sitx',wz:-.035},
- {who:'guest',x:-3.42,y:10.55-.5,h:0,look:13,clip:'sit',wc:'sittalk',wz:-.035},{who:'guest',x:-3.42,y:10.55+.5,h:PI,look:5,clip:'sit'},
+ {who:'guest',x:-3.6,y:6.95,h:PI/2,look:6,clip:'sit',man:'slate_knit',wc:'sit',wz:-.035,wx:-3.8},{who:'guest',x:-3.42,y:6.95-.5,h:0,look:12,clip:'sit',wc:'sitx',wz:-.035},
+ {who:'guest',x:-3.42,y:10.55-.5,h:0,look:13,clip:'sit',wc:'sittalk',wz:-.035},{who:'guest',x:-3.42,y:10.55+.5,h:PI,look:5,clip:'sit',man:'white_shirt',wc:'sitglass',wz:-.035,wy:11.25},
  {who:'guest',x:-3.6,y:14.15,h:PI/2,look:15,clip:'sit',wc:'sitx',wz:-.035},
- {who:'guest',x:-2.86,y:20.97,h:PI,look:14,clip:'sit',z:PZ,wc:'sitglass',wz:PZ-.035},{who:'guest',x:-1.86,y:20.97,h:PI,look:7,clip:'sit',z:PZ,wc:'sittalk',wz:PZ-.035},{who:'guest',x:2.35,y:20.97,h:PI,look:5,clip:'sit',z:PZ},   // the sofas
+ {who:'guest',x:-2.86,y:20.97,h:PI,look:14,clip:'sit',z:PZ,wc:'sitglass',wz:PZ-.035},{who:'guest',x:-1.86,y:20.97,h:PI,look:7,clip:'sit',z:PZ,wc:'sittalk',wz:PZ-.035},{who:'guest',x:2.35,y:20.97,h:PI,look:5,clip:'sit',z:PZ,man:'wine_shirt',wc:'sittalk',wz:PZ-.035,wy:21.17},   // the sofas
  {who:'guest',x:1.73,y:19.6,h:0,look:3,clip:'sit',z:PZ,wc:'sitx',wz:PZ-.065},                                                                   // a club chair, back to the room
- {who:'DJ',x:0,y:21.68,h:PI,look:6,clip:'talk',z:PZ},
+ {who:'DJ',x:0,y:21.68,h:PI,look:6,clip:'talk',z:PZ,man:'dj',face:7,wc:'dj'},
  {who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,look:10,wc:'stand'},                                                                                // watching, across the room
  {who:'dancer',x:-1.05,y:19.75,h:.5,look:12,dance:0,wc:'dance'},{who:'dancer',x:.98,y:20.0,h:-.9,look:9,dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,look:4,dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,look:15,dance:1.7,wc:'dance'},
  {who:'guest',x:4.0,y:18.45,h:PI/2+.2,look:14,wc:'glass'},{who:'guest',x:3.98,y:20.4,h:PI/2-.25,look:12,clip:'talk',wc:'stand'},                          // at the window, dark against the harbour
  {who:'guest',x:-3.95,y:19.0,h:.4,look:8,clip:'talk'},{who:'guest',x:-3.55,y:19.8,h:PI+.35,look:13,wc:'glass'},
  {who:'guest',x:2.25,y:15.15,h:.75,look:11,clip:'talk'},{who:'guest',x:2.85,y:15.75,h:PI+.75,look:9,wc:'glass'},                              // round the end of the bar
- {who:'guest',x:-2.12,y:16.45,h:.9,look:15,clip:'talk'},{who:'guest',x:-1.62,y:16.98,h:.9+PI,look:6}];                          // a pair standing by the step
+ {who:'guest',x:-2.12,y:16.45,h:.9,look:15,clip:'talk'},{who:'guest',x:-1.62,y:16.98,h:.9+PI,look:6,man:'ink_shirt',wc:'glass'}];                          // a pair standing by the step
 if(CAST.length+1!==NC)throw Error('NC should be '+(CAST.length+1));
 const MOv=new Float32Array(moons.flatMap(m=>m.o)),MAv=new Float32Array(moons.flatMap(m=>m.a));
 G=GO.concat(GM,GF,GG);const nSolid=GO.length/9,nWall=GM.length/9,nFloor=GF.length/9,nGlass=GG.length/9;
@@ -832,19 +833,7 @@ void main(){
  frag=vec4(o,alpha);}`);
 // depth only: drawn first, so that the costly shader above runs once for each pixel of the room
 const depthPr=program(`layout(location=0) in vec3 a;uniform mat4 vp;invariant gl_Position;void main(){gl_Position=vp*vec4(a,1.);}`,`out vec4 frag;void main(){frag=vec4(0.);}`);
-// shader text for the character program (fragment): declare W_DECL with the other uniforms, put W_MAT before the light call and W_SPEC after it
-const W_DECL='in vec4 vk;uniform float fem,blink;uniform vec3 fskin,shoe,metal;',
-W_MAT=`vec3 spt=vec3(1.);if(fem>.5){float sd=1.-vk.y,g=vk.z;gloss=g*.45;sh=mix(9.,30.,g);
-  if(k==5){base=fskin*skin*pow(vec3(sd),vec3(.55,.85,.95));gloss=.07;sh=14.;}
-  else if(k==1){vec4 q=texture(atlas,uv);float m=clamp(q.a*2.-1.,0.,1.),wet=max(0.,g-.14);base=mix(vec3(.050,.034,.026)*hair,q.rgb*skin,m);gloss=.07*m+wet*.42;sh=14.+50.*wet;}
-  else if(k==2){vec3 Nh=normalize(n);float dv=dot(Nh,V),lum=base.g/max(hair.g,.05);base*=(.30+.70*sd)*(dv<0.?.62:1.);if(dv<.38)Nh=normalize(Nh+V*(.38-dv));N=Nh;
-   gloss=.13*sd*smoothstep(.02,.12,lum)*(dv<0.?.3:1.);sh=9.;spt=hair/max(max(hair.r,hair.g),hair.b)*(.45+.14*min(hair.g,3.));}
-  else if(k==3){gloss=.45;sh=90.;vec2 e=fract(uv*vec2(6.,4.));float x=e.x*2.-1.,lid=mix(.24,.665-.09*x*x,blink);if(blink>.02&&(e.y<lid||blink>.9)){base=fskin*skin*vec3(.60,.44,.39)*(1.-.3*smoothstep(.40,.24,e.y));base=mix(base,vec3(.014,.010,.011),smoothstep(lid-.05,lid-.02,e.y));gloss=.08;sh=14.;}}
-  else if(k==6||k==8){vec3 c=k==6?sweater:trousers;float sat=smoothstep(.2,.5,g);base=c*(.45+.55*sd);gloss=mix(.05,.75,sat)*(.3+.7*sd);sh=mix(7.,20.,sat);spt=mix(vec3(1.),c*1.9+.06,sat*.85+.1);}
-  else if(k==9){base=shoe*sd;gloss=.55;sh=34.;}
-  else if(k==11){base=metal*.55;gloss=1.3;sh=44.;spt=metal*1.3;}
-  else if(k==12){base=vk.w*255.>.5?vec3(.62,.42,.16):vec3(.16,.17,.19);gloss=1.5;sh=70.;}}`,
-W_SPEC='sp*=spt;';
+/*#crowd.glsl.js*/
 const charPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
 uniform mat4 vp,model;uniform float fem;uniform vec4 B[126];out vec4 vk;out vec3 w,n,rest;out vec2 uv;flat out int k;
 void main(){vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int j=int(bi[i])*3;r0+=bw[i]*B[j];r1+=bw[i]*B[j+1];r2+=bw[i]*B[j+2];}
@@ -874,60 +863,40 @@ function addModel(key,D,o){const info=D.info,bin=b64(D.bin),ANIM=new Float32Arra
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,32,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.BYTE,true,32,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.UNSIGNED_SHORT,true,32,16);
  gl.enableVertexAttribArray(3);gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,32,20);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,true,32,24);gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,4,gl.UNSIGNED_BYTE,false,32,28);
  // three levels of detail in one index list: the full mesh, then two lighter ones made by welding nearby vertices of the same surface
- const full=new Uint32Array(bin.slice(info.verts*32).buffer).subarray(0,info.indices),dv=new DataView(bin.buffer,bin.byteOffset),lods=[[0,full.length]],parts=[full];let n=full.length;
+ const dv=new DataView(bin.buffer,bin.byteOffset);let full=new Uint32Array(bin.slice(info.verts*32).buffer).subarray(0,info.indices);
+ // two loose strands of the hero's hair hang across his left eye and read as a scar: leave them out, whole
+ if(key==='eli'){const id=new Uint32Array(info.verts),at=new Map,up=[],root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},P=(v,k)=>dv.getFloat32(v*32+k*4,true),hairAt=i=>bin[full[i]*32+28]===2;
+  for(let v=0;v<info.verts;v++){const q=Math.round(P(v,0)*1e5)+','+Math.round(P(v,1)*1e5)+','+Math.round(P(v,2)*1e5);if(!at.has(q)){at.set(q,up.length);up.push(up.length)}id[v]=at.get(q)}
+  for(let i=0;i<full.length;i+=3)if(hairAt(i)){const r=root(id[full[i]]);up[root(id[full[i+1]])]=r;up[root(id[full[i+2]])]=root(r)}
+  const cut=new Set;for(let i=0;i<full.length;i++)if(hairAt(i)){const v=full[i];if(P(v,1)<-.06&&P(v,2)<1.342&&P(v,0)>1.265&&P(v,0)<1.3)cut.add(root(id[v]))}
+  const keep=[];for(let i=0;i<full.length;i+=3)if(!(hairAt(i)&&cut.has(root(id[full[i]]))))keep.push(full[i],full[i+1],full[i+2]);full=new Uint32Array(keep)}
+ const lods=[[0,full.length]],parts=[full];let n=full.length;
  for(const cell_ of [.014,.034]){const seen=new Map,map=new Uint32Array(info.verts);for(let i=0;i<info.verts;i++){const o=i*32,q=k=>Math.round(dv.getFloat32(o+k*4,true)/cell_)+200,key=((q(0)*512+q(1))*512+q(2))*8192+bin[o+28]*256+(dv.getUint16(o+16,true)>>12)*16+(dv.getUint16(o+18,true)>>12);// (only vertices that face the same way are welded, or the lining of a jacket would come through its outside)
    const nx=dv.getInt8(o+12),ny=dv.getInt8(o+13),nz=dv.getInt8(o+14);let l=seen.get(key),g=-1;if(!l)seen.set(key,l=[]);for(const j of l){const p=j*32;if(nx*dv.getInt8(p+12)+ny*dv.getInt8(p+13)+nz*dv.getInt8(p+14)>5600){g=j;break}}if(g<0){l.push(i);g=i}map[i]=g}
   const out=[];for(let i=0;i<full.length;i+=3){const a=map[full[i]],b=map[full[i+1]],c=map[full[i+2]];if(a!==b&&b!==c&&c!==a)out.push(a,b,c)}parts.push(new Uint32Array(out));lods.push([n*4,out.length]);n+=out.length}
  const ix=new Uint32Array(n);let at_=0;for(const p of parts){ix.set(p,at_);at_+=p.length}
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);
  return MODELS[key]={key,info,ANIM,vao,lods,src:D.atlas,cx:info.cx??o.cx,oz:info.oz??o.oz}}
-const {info}=addModel('m',DATA,{cx:1.25,oz:.238});
+const {info}=addModel('eli',DATA,{cx:1.25,oz:.238});
 const FS=info.bones*12,pose=new Float32Array(FS);
 function sample(M,name,ph,wt){if(wt<=0)return;const [s,N]=M.info.clips[name]||M.info.clips.idle,A=M.ANIM,f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(A[a+k]*(1-t)+A[b+k]*t)}
 // The library's idle is a fighter's crouch. People in a lounge stand up straight: trunk and legs as the model was built, arms hanging as they do in the
 // middle of the walk cycle (taken relative to the chest, bone 2; the arms are bones 5 to 12). A little of the idle is mixed in so that they breathe.
-{const M=MODELS.m,[s,N]=M.info.clips.walk,m=new Float32Array(FS),o=new Float32Array(FS);for(let i=0;i<N;i++)for(let k=0;k<FS;k++)m[k]+=M.ANIM[(s+i)*FS+k]/N;
+{const M=MODELS.eli,[s,N]=M.info.clips.walk,m=new Float32Array(FS),o=new Float32Array(FS);for(let i=0;i<N;i++)for(let k=0;k<FS;k++)m[k]+=M.ANIM[(s+i)*FS+k]/N;
  for(let b=0;b<M.info.bones;b++){if(b<5||b>12){o[b*12]=o[b*12+5]=o[b*12+10]=1;continue}
   const C=m.subarray(24,36),A=m.subarray(b*12,b*12+12);for(let r=0;r<3;r++){const q=[C[r],C[4+r],C[8+r]];for(let c=0;c<4;c++)o[b*12+r*4+c]=q[0]*(A[c]-(c===3?C[3]:0))+q[1]*(A[4+c]-(c===3?C[7]:0))+q[2]*(A[8+c]-(c===3?C[11]:0))}}M.stand=o}
 function still(M,clip,ph,wt){if(wt<=0)return;const st=M.stand?clip==='idle'?.86:clip==='talk'?.6:0:0;sample(M,clip,ph,wt*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wt*st*M.stand[k]}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
-// ---------- women: a second character model drawn by the same character shader ----------
-// Needs DATA.women={info,bin,anim,atlas}. A look with model:'f' picks  outfit (lbd slip halter cami backless), face 0-3, hairdo (waves sleek sidepart bob updo pony curlbob swept),
-// hair (tint; names in W_INFO.hairColours), sweater = dress or top, trousers = trousers or skirt, shoe, metal, skin (tint, 1 1 1), glass:1 to hold a flute.
-// Ready-made looks: W_INFO.looks. womanLook(look) fills in whatever is missing. Without DATA.women everyone stays the hero.
-const W_INFO=DATA.women&&DATA.women.info,W_M=W_INFO&&(()=>{const b=b64(DATA.women.bin),n=W_INFO.verts*32,vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,b.subarray(0,n),gl.STATIC_DRAW);
- [[0,3,gl.FLOAT,0],[1,4,gl.BYTE,12,1],[2,2,gl.UNSIGNED_SHORT,16,1],[3,4,gl.UNSIGNED_BYTE,20,2],[4,4,gl.UNSIGNED_BYTE,24,1],[5,4,gl.UNSIGNED_BYTE,28]].forEach(([i,c,t,o,m])=>{gl.enableVertexAttribArray(i);m===2?gl.vertexAttribIPointer(i,c,t,32,o):gl.vertexAttribPointer(i,c,t,!!m,32,o)});
- // each part (outfit, head, hair, glass) as first index and count, at three levels of detail; the lighter two weld nearby vertices that face the same way
- const full=new Uint32Array(b.slice(n).buffer),dv=new DataView(b.buffer,b.byteOffset),out=[full],part=new Map;let end=full.length;const ranges=[...Object.values(W_INFO.outfits),...W_INFO.faces.map(f=>f.range).filter(Boolean),...Object.values(W_INFO.hairdos),W_INFO.glass];
- for(const r of ranges)part.set(r[0],[r]);
- const of=new Uint8Array(W_INFO.verts),head=new Uint8Array(W_INFO.verts);ranges.forEach((r,q)=>{const h=W_INFO.faces.some(f=>f.range===r);for(let i=r[0];i<r[0]+r[1];i++){of[full[i]]=q;head[full[i]]=h}});
- for(const [cell0,face,same] of [[.007,.0035,13000],[.020,.011,6500]]){const seens=ranges.map(()=>new Map),map=new Uint32Array(W_INFO.verts);for(let i=0;i<W_INFO.verts;i++){const o=i*32,cell=head[i]?face:cell0,q=k=>Math.round(dv.getFloat32(o+k*4,true)/cell)+256,key=((q(0)*1024+q(1))*1024+q(2))*8192+b[o+28]*256+(dv.getUint16(o+16,true)>>12)*16+(dv.getUint16(o+18,true)>>12),x=dv.getInt8(o+12),y=dv.getInt8(o+13),z=dv.getInt8(o+14);
-   const seen=seens[of[i]];let l=seen.get(key),g=-1;if(!l)seen.set(key,l=[]);for(const j of l){const p=j*32;if(x*dv.getInt8(p+12)+y*dv.getInt8(p+13)+z*dv.getInt8(p+14)>same){g=j;break}}if(g<0){l.push(i);g=i}map[i]=g}
-  for(const [f,c] of ranges){const t=[];for(let i=f;i<f+c;i+=3){const p=map[full[i]],q=map[full[i+1]],r=map[full[i+2]];if(p!==q&&q!==r&&r!==p)t.push(p,q,r)}out.push(new Uint32Array(t));part.get(f).push([end,t.length]);end+=t.length}}
- const ix=new Uint32Array(end);let at=0;for(const p of out){ix.set(p,at);at+=p.length}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);gl.bindVertexArray(null);
- return {key:'f',info:W_INFO,vao,part,ANIM:new Float32Array(b64(DATA.women.anim).buffer),FS:W_INFO.bones*12,pose:new Float32Array(W_INFO.bones*12),tex:null,src:DATA.women.atlas,cx:1.25,oz:.238,lods:[[0,0],[0,0],[0,0]]}})();
-const isW=c=>!!W_M&&c.model==='f';
-function womanLook(l){if(!W_INFO||l.model!=='f')return l;const L=Object.values(W_INFO.looks),b=L.find(d=>d.outfit===l.outfit)||L[0];return {shirt:[.5,.5,.5],...b,...l}}
-function sampleW(name,ph,wt){if(!(wt>0))return;const {FS,ANIM,pose}=W_M,[s,N]=W_INFO.clips[name]||W_INFO.clips.idle,f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(ANIM[a+k]*(1-t)+ANIM[b+k]*t)}
-const durOf=c=>isW(c)?W_INFO.dur[c.clip]||4:info.dur[c.clip]||2.5;
-// metres per stride cycle, walk to run
-const strideW=wr=>(W_INFO.dist.walk*(1-wr)+W_INFO.dist.run*wr)*SC;
-function setPoseW(c){W_M.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW('walk',c.ph,c.w[1]/s);sampleW('run',c.ph,c.w[2]/s)}
-// 0 open, 1 shut: everyone blinks in their own time, now and then twice
-function blinkOf(k){k.bk??=[random()*9,2.6+random()*2.6];const [o,p]=k.bk,t=(clock+o)%p,n=floor((clock+o)/p),one=s=>{const u=(t-s)/.17;return u>0&&u<1?min(1,sin(u*PI)*1.5):0};return max(one(.1),n%4===1?one(.42):0)}
-// draws her; the character program is bound and its model matrix and colours are set. lod 0, 1 or 2. Leaves her mesh and atlas bound.
-function drawWoman(k,u,lod,hairLod=lod){if(!W_M.tex)return;const I=W_INFO,F=I.faces[k.face|0]&&I.faces[k.face|0].range?I.faces[k.face|0]:I.faces.find(f=>f.range),rs=[I.outfits[k.outfit]||Object.values(I.outfits)[0],F.range,I.hairdos[k.hairdo]||Object.values(I.hairdos)[0]];if(k.glass||/glass/.test(k.clip))rs.push(I.glass);
- gl.bindVertexArray(W_M.vao);gl.bindTexture(gl.TEXTURE_2D,W_M.tex);gl.uniform4fv(u.B,W_M.pose);gl.uniform1f(u.fem,1);gl.uniform3fv(u.fskin,F.skin);gl.uniform3fv(u.shoe,k.shoe||[.02,.02,.022]);gl.uniform3fv(u.metal,k.metal||[.7,.7,.7]);gl.uniform1f(u.blink,k.blink??blinkOf(k));
- for(const r of rs){const [f,n]=W_M.part.get(r[0])[(r===rs[2]?hairLod:lod)|0];gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,f*4)}gl.uniform1f(u.fem,0)}
-if(W_M)MODELS.f=W_M;
-function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_),M:MODELS[look_.model]||MODELS.m}}
+/*#crowd.js*/
+Object.assign(MODELS,CROWD);   // f the women, m the men; eli is the hero
+function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_),M:MODELS[look_.model]||MODELS.eli}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
 function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
- c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr):mix(DW,DR,wr));c.idle+=dt/(c.M.info.dur[c.clip]||2.5);c.mixT=min(1,(c.mixT??1)+dt*4);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
+ c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/(c.M.info.dur[c.clip]||2.5);c.mixT=min(1,(c.mixT??1)+dt*4);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
 function setPose(c){if(isW(c))return setPoseW(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;still(c.M,c.clip,c.idle,c.w[0]/s*m);if(m<1)still(c.M,c.clip0,c.idle0,c.w[0]/s*(1-m));sample(c.M,'walk',c.ph,c.w[1]/s);sample(c.M,'run',c.ph,c.w[2]/s)}
 // change what someone is doing without a jump
 function play(c,clip){if(c.clip===clip)return;c.clip0=c.clip;c.idle0=c.idle;c.clip=clip;c.idle=0;c.mixT=0}
-const player=makeChar(START.x,START.y,START.h,LOOKS[0]),npcs=CAST.map(c=>({...makeChar(c.x,c.y,c.h,LOOKS[c.look]),...c,...(W_M&&c.wc&&LOOKS[c.look].model==='f'?{clip:c.wc,z:c.wz??c.z}:{}),h0:c.h,still:1})).map(n=>({...n,clip:n.clip||'idle',z:n.z||0,z0:n.z||0}));
+const player=makeChar(START.x,START.y,START.h,LOOKS[0]),npcs=CAST.map(c=>[c,M_M&&c.man?{...M_INFO.looks[c.man],...(c.face!==undefined?{face:c.face}:{})}:LOOKS[c.look]]).map(([c,l])=>({...makeChar(c.x,c.y,c.h,l),...c,...(c.wc&&CROWD[l.model]?{clip:c.wc,z:c.wz??c.z,x:c.wx??c.x,y:c.wy??c.y}:{}),h0:c.h,still:1})).map(n=>({...n,clip:n.clip||'idle',z:n.z||0,z0:n.z||0}));
 const chars=[player,...npcs];
 
 // ---------- painted wall art, signs and door numbers ----------
@@ -1004,7 +973,7 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.still){n.v=0;if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
@@ -1014,12 +983,17 @@ function finish(){state='done';
  // the end of the run: they go out through the doors, the music stays behind them in the dark and fades when the title comes up (systems/friday.js, end)
  if(inRun()){const S=SND();if(S){S.door('open',{heavy:true});S.music.openness(.16,.7);S.ambience({club:.15},.8);S13().on('closing',()=>{S.music.stop({fade:7});S.ambience({club:0},4)})}if(S13().goal())return}
  if(nextUrl){$('fade').style.opacity=1;setTimeout(()=>{location.href=nextUrl},1900)}else $('end').style.opacity=1}
-const inC=(x,y)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
-function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)];let dist=3.0;
- for(let s=.15;s<=3.01;s+=.15)if(!inC(t[0]-d[0]*s,t[1]-d[1]*s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;inC(t[0]-d[0]*m,t[1]-d[1]*m)?a=m:b=m}dist=a;break}
- if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.25-min(0,camZ))/d[2]);return {t,d,dist:max(dist,.6)}}
-function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+// where the camera may be: inside the rooms, and above the sofas, chairs and stools
+const inC=(x,y,z)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3])&&!(z<floorZ(x,y)+1.15&&BOXES.some(b=>x>b[0]+.16&&x<b[2]-.16&&y>b[1]+.16&&y<b[3]-.16));
+// the point it looks from is over his head, moved a little if that is too near a wall; the camera may come all the way in to it, and he fades as it does
+function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],ok=s=>inC(t[0]-d[0]*s,t[1]-d[1]*s,t[2]-d[2]*s+.12);let dist=3.0;
+ if(!ok(0)){near:for(let r=.04;r<1;r+=.04)for(let i=0;i<24;i++){const x=t[0]+r*cos(i*PI/12),y=t[1]+r*sin(i*PI/12);if(inC(x,y,t[2]+.12)){t[0]=x;t[1]=y;break near}}}
+ for(let s=.15;s<=3.01;s+=.15)if(!ok(s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
+ if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);if(d[2]>1e-4)dist=min(dist,(t[2]-.25-min(0,camZ))/d[2]);return {t,d,dist:max(dist,0)}}
+// how solid someone is drawn: they fade out as the play camera gets within arm's length (the talking shots are framed by hand: there, only someone right in the lens is left out)
+const solid=(k,r)=>free?+(r>=.5):clamp((r-.38)/.5,0,1);
+function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
+ return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK}}
 // The picture is drawn three times: upside down into a small texture (what the polished floor shows), mirrored in the far wall into
 // another (the smoked mirror), then for real. which: 0 the real view, 1 the floor's, 2 the mirror's.
 const MIRZ=new Float32Array([1,0,0,0,0,1,0,0,0,0,-1,0,0,0,0,1]),MIRY=new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,2*RY,0,1]),targets=[];
@@ -1036,13 +1010,15 @@ function scenePass(which,vp,eye,view,L,LC,cam,fw){gl.clearColor(0,.002,.006,1);g
  gl.uniform1f(hallPr.u.pass_,which||(mirrorOn?0:.25));gl.uniform2f(hallPr.u.res,cv.width,cv.height);gl.uniform3fv(hallPr.u.HL,HL);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,N1);if(which!==1)gl.drawArrays(gl.TRIANGLES,nSolid+nWall,nFloor);
  common(charPr);gl.uniform1i(charPr.u.atlas,0);let bound=null;
- for(const k of testing&&window.demo&&demo.empty?[]:chars){const dx=k.x-cam[0],dy=(which===2?2*RY-k.y:k.y)-cam[1],dd=hypot(dx,dy);if(!which&&dd<(k===player?.45:.5))continue;
+ for(const k of testing&&window.demo&&demo.empty?[]:which?chars:[...chars].sort((a,b)=>solid(b,hypot(b.x-cam[0],b.y-cam[1]))-solid(a,hypot(a.x-cam[0],a.y-cam[1])))){const dx=k.x-cam[0],dy=(which===2?2*RY-k.y:k.y)-cam[1],dd=hypot(dx,dy),vis=which?1:solid(k,dd);if(vis<.03)continue;
   // people the camera cannot see are not drawn; the floor shows only those near, the mirror only those in the far half of the room
   if(fw&&dd>1.6&&dx*fw[0]+dy*fw[1]<dd*.3||which===1&&dd>9||which===2&&k.y<12)continue;const M=k.M;if(M!==bound){bound=M;gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.bindVertexArray(M.vao)}setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
-  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC),ox=-M.cx,oz=M.oz;
+  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-M.cx,oz=M.oz;
   gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
-  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=M.lods[which?2:dd<2.6?0:dd<6?1:2];gl.uniform1f(charPr.u.rib,k===player?1:0);isW(k)?drawWoman(k,charPr.u,M.lods.indexOf(lod),which?2:dd<12?0:1):gl.drawElements(gl.TRIANGLES,lod[1],gl.UNSIGNED_INT,lod[0])}
+  for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=M.lods[which?2:dd<2.6?0:dd<6?1:2];gl.uniform1f(charPr.u.rib,k===player?1:0);const body=()=>{isW(k)?drawWoman(k,charPr.u,M.lods.indexOf(lod),which?2:dd<12?0:1):gl.drawElements(gl.TRIANGLES,lod[1],gl.UNSIGNED_INT,lod[0])};
+  // faded: lay down the nearest surface first, then blend only that, so no insides show through (depthFunc is LEQUAL here)
+  if(vis>.97)body();else{gl.colorMask(false,false,false,false);body();gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);body();gl.disable(gl.BLEND)}}
  gl.enable(gl.BLEND);gl.depthMask(false);
  if(!which){gl.blendFunc(gl.ONE,gl.SRC_ALPHA);gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}
  const fy=which===2?-1:1,fz=which===1?-1:1;gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4]*fy,view[8]*fz);gl.uniform3f(glowPr.u.upv,view[1],view[5]*fy,view[9]*fz);
@@ -1061,11 +1037,11 @@ function draw(){const q=min(devicePixelRatio||1,2)*quality,w=cv.clientWidth*q|0,
  if(mirrorOn){const B=target(1,cv.width>>1,cv.height>>1);gl.viewport(0,0,B.w,B.h);scenePass(2,mmul(vp,MIRY),[e[0],2*RY-e[1],e[2]],view,L,LC,e,fw)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);scenePass(0,vp,e,view,L,LC,e,fw)}
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;pace(dt*1000);update(dt);draw();requestAnimationFrame(loop)}
-(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));sceneInit();for(const k in MODELS){const M=MODELS[k];if(k==='m')M.tex=atlasTex;else{const j=new Image;j.src=M.src;await j.decode();M.tex=tex(j)}}
+(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));sceneInit();for(const k in MODELS){const M=MODELS[k];if(k==='eli')M.tex=atlasTex;else{const j=new Image;j.src=M.src;await j.decode();M.tex=tex(j)}}
  $('start').onclick=()=>{$('title').style.display='none';reset()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state],shot(o){Object.assign(player,{x:o.x??player.x,y:o.y??player.y,h:o.h??player.h});if(o.v!==undefined){player.vx=sin(player.h)*o.v;player.vy=cos(player.h)*o.v}
   player.z=floorZ(player.x,player.y);if(o.x!==undefined){camX=player.x;camY=player.y;camZ=player.z}camYaw=o.yaw??(o.keep?camYaw:player.h);camPitch=o.pitch??.1;free=o.cam||null;state='play';lastLook=o.auto?-9:1e9;$('title').style.display='none';
   sim={f:o.f??((o.v||0)>0?1:0),r:o.r??0,run:o.run??((o.v||0)>2),to:o.to};
   for(let i=0;i<(o.steps??60);i++){update(1/60);if(o.x!==undefined&&!o.move){player.x=o.x;player.y=o.y;camX=o.x;camY=o.y}}draw();return cv.toDataURL('image/jpeg',.93).split(',')[1]}};
- if(!testing)requestAnimationFrame(loop);else draw();if(!testing){const S=S13();if(S)S.boot({manual:true});if(hashArg.from||hashArg.m||nextUrl||inRun())$('start').onclick();if(inRun())$('place').lastChild.textContent='Port Aurelia \u00b7 '+S.time.label()}window.ready=true})();
+ if(!testing)requestAnimationFrame(loop);else draw();if(!testing){const S=S13();if(S){S.boot({manual:true});if(!inRun())S.phone.enabled=false}if(hashArg.from||hashArg.m||nextUrl||inRun())$('start').onclick();if(inRun())$('place').lastChild.textContent='Port Aurelia \u00b7 '+S.time.label()}window.ready=true})();

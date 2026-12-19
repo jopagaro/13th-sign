@@ -14,33 +14,36 @@ function riderBones(M,get,J){ // J: rest joints in kit axes; returns {bone:[3x4 
  const two=(p1,p2,pole,r1,r2)=>{const u0=sub(p2,p1),d=min(len(u0),(r1+r2)*.9995),u=unit(u0),v=unit(sub(pole,mul(u,dot(pole,u)))),a=(r1*r1+d*d-r2*r2)/(2*d);return [add(p1,add(mul(u,a),mul(v,sqrt(max(1e-7,r1*r1-a*a))))),add(p1,mul(u,d))]};
  const turn=(R,p)=>mv(R,p).slice(0,3),dir=(m,v)=>sub(turn(m,v),pos(m));
  const out={},T=get(40),H=get(33),tx=unit(col(T,0)),tz=unit(col(T,2)),hip0=pos(T);
- // head: where the kit puts the helmet. She is taller in the back than the kit's rider: sat up, she slides back on the seat and carries her head a little higher
- const lean=sm(.2,1.1,Math.acos(clamp(tz[2],-1,1))),sat=min(1,(1-lean)/.64),hx=unit(col(H,0)),hz=unit(col(H,2)),HR=fromTo(Z,X,hz,hx,J.lid,add(pos(H),[0,-.012*sat,.018*sat])),hj=turn(HR,J.head);
- // pelvis: rolls forward with about half the lean of the torso, further when the back has to reach
- const pelvis=add(hip0,[0,-.048-.006*lean-.050*sat,.046-.016*sat]),pz=unit(lerp(unit(lerp(Z,tz,.50)),unit(lerp(Z,unit(sub(hj,pelvis)),.74)),sat));
- out.pelvis=fromTo(Z,X,pz,tx,J.hip,pelvis);
- const s0=turn(out.pelvis,J.spine);
- const l1=len(sub(J.chest,J.spine)),l2=len(sub(J.neck,J.chest)),l3=len(sub(J.head,J.neck));
- const nd=unit(add(mul(tz,.55),mul(hz,.45)));let nk=sub(hj,mul(nd,l3));
- const ch=sub(nk,s0);nk=add(s0,mul(unit(ch),max(len(ch),(l1+l2)*mix(.985,.93,lean))));  // sat up, the back is nearly straight; tucked, it is rounded
- const back=unit(cross(tx,sub(nk,s0))),[mid,nk2]=two(s0,nk,mul(back,dot(back,[0,-1,.6])>0?1:-1),l1,l2);nk=nk2;
+ // head: exactly where the kit puts the helmet
+ const lean=sm(.2,1.1,Math.acos(clamp(tz[2],-1,1))),sat=min(1,(1-lean)/.64),hx=unit(col(H,0)),hz=unit(col(H,2)),HR=fromTo(Z,X,hz,hx,J.lid,pos(H)),hj=turn(HR,J.head);
+ const long=1+.16*(1-sat),l1=len(sub(J.chest,J.spine))*long,l2=len(sub(J.neck,J.chest))*long,l3=len(sub(J.head,J.neck)),nk=sub(hj,mul(unit(add(mul(tz,.55),mul(hz,.45))),l3));
+ // long: stretched over the tank the back opens up again to its full length; sat up it is the short one of poselib.shorten
+ // pelvis: rolls forward with half the lean of the torso, further when sat up. She slides along the seat until her back just reaches the neck
+ let pelvis=add(hip0,[0,-.056+.021*sat,-.002+.028*sat]),s0;
+ for(let k=0;k<5;k++){
+  const pz=unit(lerp(unit(lerp(Z,tz,.50)),unit(lerp(Z,unit(sub(nk,pelvis)),.74)),sat));out.pelvis=fromTo(Z,X,pz,tx,J.hip,pelvis);s0=turn(out.pelvis,J.spine);
+  const ch=sub(nk,s0),n=len(ch),go=n-clamp(n,(l1+l2)*.945,(l1+l2)*.985),d=unit([0,ch[1],ch[2]*.2]);pelvis=add(pelvis,mul(d,clamp(go/max(.4,dot(d,unit(ch))),-.05,.05)))
+ }
+ const back=unit(cross(tx,sub(nk,s0))),[mid]=two(s0,nk,mul(back,dot(back,[0,-1,.6])>0?1:-1),l1,l2);
  // the spine bends as one curve: each part takes the mean direction of its two ends
  out.spine=fromTo(sub(J.chest,J.spine),X,sub(mid,s0),tx,J.spine,s0);
  out.chest=fromTo(sub(J.neck,J.chest),X,sub(nk,mid),tx,J.chest,mid);
- const hj2=len(sub(hj,nk))>l3*1.0001||1?add(nk,mul(unit(sub(hj,nk)),l3)):hj;
+ const hj2=hj;
  out.neck=fromTo(sub(J.head,J.neck),X,sub(hj2,nk),unit(lerp(tx,hx,.5)),J.neck,nk);
  out.head=fromTo(Z,X,hz,hx,J.head,hj2);
  const hshift=sub(turn(out.head,J.lid),pos(H));
  // visor: the kit turns its own about x by 0 (shut) to 1.05 (open)
  const V=get(36),va=max(0,atan2(V[6],V[5]))*.807/1.05;out.visor=mm(out.head,mm(tr(J.visor),mm(rx(va),tr(mul(J.visor,-1)))));
- const Q=get(38),qa=atan2(Q[6],Q[5]),qb=atan2(Q[4],Q[0]);out.tail=mm(out.head,mm(tr(J.tail),mm(mm(rz(qb*.7),rx(min(.1,qa*.62+.1))),tr(mul(J.tail,-1)))));
+ // ponytail: comes out under the rim of the helmet and lies on her back, so its root rides on the chest; the kit's ponytail only adds its sway and lift
+ const Q=get(38),q0=unit([0,-.072,-.109]),qw=dir(out.head,[0,1,2].map(i=>Q[4+i]*q0[1]+Q[8+i]*q0[2])),tn=dir(out.chest,[0,-1,0]),tc=dir(out.chest,X);
+ out.tail=fromTo([-.074,-.036,-.200],X,unit(add(add(dir(out.chest,[0,0,-1]),mul(tn,.10+.22*max(0,dot(qw,tn)))),mul(tc,.6*dot(qw,tc)))),tc,J.tail,turn(out.chest,[0,-.088,1.135]));
  for(const s of [-1,1]){
   const L=s<0,k=L?'L':'R',arm=L?46:49,leg=L?52:55,m=p=>L?p:[-p[0],p[1],p[2]],Hn=get(arm+2),R0=get.rest(arm+2),away=sm(.02,.10,len(sub(pos(Hn),pos(R0))));
   // hand: y of the kit's hand points along the fingers, z out of its back; on the grip our own directions wrap the bar
   const bar=[s*.9276,-.3728,-.026],gb=unit([s*.16,-.42,.90]),gf=unit(cross(mul(bar,s),gb)).map(v=>v),gf2=gf[1]>0?gf:mul(gf,-1);
   const f=unit(lerp(gf2,unit(col(Hn,1)),away)),b0=lerp(gb,unit(col(Hn,2)),away),b=unit(sub(b0,mul(f,dot(b0,f))));
   const grip=add([s*.2675,.3615,.9155],[0,0,0]),onbar=add(grip,add(mul(gf2,-J.palm[0]),mul(gb,J.palm[1])));
-  const free=add(add(pos(Hn),hshift),add(mul(f,-.075),mul(b,.012)));
+  const free=add(add(pos(Hn),hshift),add(add(mul(f,-.112),mul(b,.018)),mul(hx,s*.022*away)));
   let wr=lerp(onbar,free,away);
   // shoulder: reaches forward when the bar is far away
   const r1=len(sub(J.elbow,J.shoulder)),r2=len(sub(J.wrist,J.elbow));
