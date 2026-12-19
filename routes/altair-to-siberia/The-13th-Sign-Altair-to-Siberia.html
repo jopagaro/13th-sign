@@ -410,7 +410,8 @@ const SHOPS={
 const STOCK={books:1,records:1,flowers:15,grocer:8,laundry:9,herbs:11,bail:13,watch:14,oriel:0,galerie:14,open:2,tattoo:7};
 let usedSign={};
 // The first use of a named shop keeps its name; after that the next name of the district is taken, so no street repeats itself.
-function nextShop(s){const d=s<935?'d':s<1262?'l':'o',gap_=k=>(usedSign[k]||[]).reduce((m,p)=>min(m,abs(p-s)),1e4);let best='',g=-1;for(const k in SHOPS)if(SHOPS[k][6]===d&&gap_(k)>g+.5){g=gap_(k);best=k}(usedSign[best]=usedSign[best]||[]).push(s);return best}
+function nextShop(s){const d=s<935?'d':s<1262?'l':'o',gap_=k=>(usedSign[k]||[]).reduce((m,p)=>min(m,abs(p-s)),1e4);let best='',g=-1;const near_={d:'d',l:'lo',o:'ol'}[d];
+ for(const k in SHOPS){const o=SHOPS[k][6],v=min(gap_(k),600)-(o===d?0:140);if(near_.includes(o)&&v>g+.5){g=v;best=k}}(usedSign[best]=usedSign[best]||[]).push(s);return best}
 function paintSheets(){
  const S=2048,H=4096,c=document.createElement('canvas');c.width=S;c.height=H;const x=c.getContext('2d');
  x.textAlign='center';x.textBaseline='middle';
@@ -580,6 +581,14 @@ function upper(F,zb,o){
  const D=-(o.depth??15);
  for(const [a,dir] of [[0,-1],[L,1]]){if(PASS){wallS(F,a,D,0,F.lo-.6,z+.9,dir,mul(o.tint,.85),o.lay);
   if(o.glaz){const n=round(-D/2.6),O=floor(abs(a)*7+z)*3,[p,r_]=dir>0?[0,D]:[D,0],m=nf,x_=a+dir*.03;q(F.P(x_,p,zb+nf*fh),F.P(x_,r_,zb+nf*fh),F.P(x_,r_,zb),F.P(x_,p,zb),[10.4+(o.type??2),-D/n,fh],27,[O,O,O+n,O+nf])}}}
+ // where a side faces a cross street the shop goes round the corner
+ if(F.s&&zb<7)for(const [a,dir] of [[0,-1],[L,1]]){const sa=F.s(a);if(!crossings.some(c=>abs(abs(sa-c)-11)<1.2))continue;
+  const k=[3,7,105,6,114,101][floor(hsh_(sa,7)*6)],x_=a+dir*.04,S=[rnd(),rnd(),rnd()],zt=min(zb-1,3.5),lamp=k===6?[1,.25,.35]:[1,.82,.56];
+  for(let i=0;i<3;i++){const u0=-1.3-i*4.4,u1=u0-3.4,[p,r_]=dir>0?[u0,u1]:[u1,u0];
+   if(PASS){q(F.P(x_,p,zt),F.P(x_,r_,zt),F.P(x_,r_,.7),F.P(x_,p,.7),[k+.02+S[i]*.96,3.4,zt-.7],26,[i+7.002,.002,i+7.998,.998]);
+    for(const [za,zz,o_] of [[.5,.7,.22],[zt,zt+.22,.16]])fside(F,a+dir*o_,min(u0,u1)-.2,max(u0,u1)+.2,za,zz,dir,o.trim);fside(F,a+dir*.1,(u0+u1)/2-.05,(u0+u1)/2+.05,.7,zt,dir,[.1,.09,.08])}
+   light(F.P(a+dir*1.4,(u0+u1)/2,1.7),lamp,1.6,{i:1.3,reach:5.5,noGlow:1})}
+  for(let i=0;i<3;i++){const p=F.P(a+dir*.35,-.7-i*4.4,zt+.35);light(p,[1,.74,.42],1,{i:.8,reach:4})}}
  fflat(F,0,L,D,0,z+.2,1,[.1,.1,.11],5);
  wall(F,0,L,z,z+.95,0,o.tint,o.lay);if(o.cor!==0)cornice(F,0,L,z+.95,o.trim,o.cor??1);
  if(PASS&&o.occ!==0)occ.push({s:[F.s?F.s(0):curS,F.s?F.s(L):curS],c:[F.P(0,-.3,0),F.P(L,-.3,0),F.P(L,D,0),F.P(0,D,0)],top:F.zf+z});
@@ -677,6 +686,7 @@ function sideStreet(c,i){
    const st=STYLES[(i*3+e+f+6)%STYLES.length];
    wall(F,0,F.len,0,4.2,0,st.tint,st.lay,7);for(let a=3;a<F.len-3;a+=6.5)pane(F,a-1.7,a+1.7,.6,3.3,.04,rnd()<.45?3:0);
    upper(F,4.2,{...st,det:0,fl:3+floor(rnd()*4),occ:0});
+   light(at(c+f*6.5,e*(kw+9),5.4),[1,.8,.55],2.4,{i:1.9,reach:10,noGlow:1});light(at(c+f*6.5,e*(kw+18),6),[1,.8,.55],2.4,{i:1.5,reach:10,noGlow:1});
    for(const x of [26,52,78]){const p=at(c+f*8.2,e*(kw+x),.16);lpost(p,add(p,[0,0,6.5]),.08,BLACKIRON,5);glowX(add(p,[0,0,6.6]),.2,[1.4,1,.6]);light(add(p,[0,0,6.4]),[1,.74,.42],1.7,{i:1.3,reach:8})}
    if(rnd()<.8)parked(pick(['saloon','offroad','saloon']),c+f*6.2,e*(kw+20+rnd()*26),PI/2*f,pick(PAINTJOBS))
   }
@@ -962,12 +972,13 @@ function tiledEave(F,z,c){if(!PASS)return;const n=max(3,round(F.len/1));for(let 
 // ---------- 3. freeway and drawbridge ----------
 function fence(e,s0,s1,back,h=2.6){const X=s=>e*(kerb(s)+walk(s)+back);for(let s=s0;s<s1;s+=4){setS(s);const b=min(s1,s+4);if(PASS){const c=shade(at(s,X(s),1.6),null);q(at(s,X(s),h),at(b,X(b),h),at(b,X(b),.05),at(s,X(s),.05),tint([.4,.42,.44],c),24,[0,0,(b-s)/1.6,h/1.6])}
  lpost(at(s,X(s),0),at(s,X(s),h+.1),.04,[.3,.32,.33],5);lpost(at(s,X(s),h),at(b,X(b),h),.028,[.3,.32,.33],4);lpost(at(s,X(s),h+.1),at(s,X(s)-e*.35,h+.5),.025,[.3,.32,.33],3);for(const [d,z] of [[.12,.22],[.24,.35],[.35,.5]])lpost(at(s,X(s)-e*d,h+z),at(b,X(b)-e*d,h+z),.01,[.2,.2,.21],3)}}
+const clearOfRoad=(p,w)=>{for(let s=1400;s<2300;s+=5){const c=at(s);if(hypot(c[0]-p[0],c[1]-p[1])<w)return false}return true};
 let tailP,tailH;
 function deckPath(P0,h0,curv,n,z1){ // the freeway beyond the stretch that covers the road
  let [x,y,z]=P0,h=h0;const conc=[.42,.42,.43];const pts_=[[x,y,z,h]];for(let i=0;i<n;i++){h+=curv*10;x+=10*sin(h);y+=10*cos(h);z+=z1/n;pts_.push([x,y,z,h])}tailP=[x,y,z];tailH=h;
  const W=(p,d,k)=>[p[0]+d*cos(p[3]),p[1]-d*sin(p[3]),p[2]+k];
  for(let i=0;i<n;i++){const a=pts_[i],b=pts_[i+1];if(PASS)for(const [d0,k0,d1,k1,c] of [[-9,1,-9,-1.2,.32],[9,-1.2,9,1,.32],[-9,-1.2,9,-1.2,.12]])q(W(a,d0,k0),W(b,d0,k0),W(b,d1,k1),W(a,d1,k1),mul(conc,c),13);
-  if(i>3&&i%3===1){const g=W(a,0,-1.2);for(const d of [-6,6])post(W(a,d,-1.2),add(W(a,d,0),[0,0,-16]),.8,mul(conc,.25),8,.8,13)}
+  if(i>3&&i%3===1){const g=W(a,0,-1.2);for(const d of [-6,6])if(clearOfRoad(W(a,d,0),9.5))post(W(a,d,-1.2),add(W(a,d,0),[0,0,-16]),.8,mul(conc,.25),8,.8,13)}
   if(i%4===0){const p=W(a,-9,9);post(W(a,-9,0),p,.1,[.1,.1,.11],4);glowX(p,.45,[1.5,.95,.4]);light(p,[1,.62,.26],2.6,{glowOnly:1})}}
 }
 function underFreeway(){
@@ -988,10 +999,17 @@ function underFreeway(){
   const A=at(1560,e*31),B=at(1800,e*31),F=frameOf(e>0?B:A,e>0?A:B,min(A[2],B[2]));F.s=()=>1680;wall(F,0,F.len,-1,7.5,0,[.42,.4,.38],e>0?0:4,10);for(let i=0;i<4;i++){const a=22+i*58;fglow(F,a,a+17,.6,7.2,.05,[.42,.4,.42],6,SG.mural);light(F.P(a+8,3,7.4),[1,.82,.55],3,{i:1.6,reach:9,noGlow:1});board(1580+i*50,e*30.9,2,5,2.2,i%2?SG.tag:SG.tag2,{along:-e,k:6,c:[.6,.6,.6]})}
   for(let s=1570;s<1800;s+=3.1)if(hsh_(s,e)<.52)parked(pick(['saloon','offroad','saloon','taxi']),s,e*(19+hsh_(s,2)*1.2),PI/2,pick(PAINTJOBS));
   for(const s of [1584,1632,1680,1728,1776])light(at(s,e*16,7.5),[1,.6,.26],2.6,{i:1.5,reach:11,noGlow:1})}
+ // the last block before the canal: a chandler's yard on one side, a lit hoarding over a fenced lot on the other
+ apron(1,1812,1866,14,.7);shed(1,1816,1846,{h:7,lay:1,tint:[.46,.38,.34],back:3,n:5,plan:'rowdr',high:1,lit:.5,sign:'pier',sw:8});mast(1858,kerb(1858)+walk(1858)+2,11);
+ for(let i=0;i<4;i++)container(1853+(i%2)*.4,kerb(1853)+walk(1853)+7+floor(i/2)*2.8,.15+(i%2)*2.62,[1,4,2,0][i]);
+ fence(-1,1814,1868,.2);apron(-1,1812,1868,30,.7);mast(1822,-(kerb(1822)+walk(1822)+1.4),11);
+ {const x=-(kerb(1850)+walk(1850)+9),A=at(1845,x+7),B=at(1845,x-7),F=frameOf(B,A,at(1845,x)[2]);F.s=()=>1845;setS(1845);for(const a of [2,7,12]){fline(F,[[a,-.3,-.5],[a,-.3,10.4]],.14,[.16,.17,.18],6);fline(F,[[a,-2.4,-.5],[a,-.3,7]],.08,[.16,.17,.18],5)}
+  fbox(F,-.2,F.len+.2,-.2,0,4.6,10.6,[.12,.12,.13]);fglow(F,0,F.len,4.9,10.4,.03,[.78,.74,.76],6,SG.mural);fbox(F,0,F.len,0,1.3,4.3,4.4,[.2,.2,.21]);for(const a of [2,5.3,8.7,12]){fbox(F,a-.2,a+.2,1,1.4,4.4,4.6,[.1,.1,.1]);light(F.P(a,1.6,4.9),[1,.9,.7],1.5,{i:1.6,reach:7})}}
+ for(const [s,k] of [[1826,0],[1829.4,3],[1832.8,5]])parked(['offroad','saloon','saloon'][k%3],s,-(kerb(s)+walk(s)+7),PI/2,PAINTJOBS[k]);
  for(const [s,x] of [[1590,2],[1666,-2.2],[1752,1.6]])steamAt(s,x);
  for(const s of [1555,1800])for(const e of [-1,1]){light(at(s,e*4.6,6.6),[1,.66,.32],2.6,{i:1.9,reach:11,noGlow:1})}
  const hA=heading(1548),hB=heading(1812),a=at(1548,0,dk(1548)+.2),b=at(1812,0,dk(1812)+.2);
- cur=FAR(1180,1900);ZR=a[2]-9;deckPath(a,hA+PI,-.02,14,0);deckPath(tailP,tailH,.004,16,3);cur=FAR(1380,2300);ZR=b[2]-9;deckPath(b,hB,-.0062,40,9);setS(1600)
+ cur=FAR(1180,1900);ZR=a[2]-9;deckPath(a,hA+PI,-.02,14,0);deckPath(tailP,tailH,.004,16,3);cur=FAR(1380,2300);ZR=b[2]-9;deckPath(b,hB,-.011,34,6);setS(1600)
 }
 const hsh_=(a,b)=>{const v=sin(a*127.1+b*311.7)*43758.5453;return v-floor(v)};
 const waterZ=()=>height(1980)-7.4;
@@ -1088,7 +1106,7 @@ function warehouses(){
  {const F=lot(1,2196,2256,15),W=F.len/8;rig(F,W*1.5,{sign:1});rig(F,W*4.5,{c:[.5,.5,.5]});rig(F,W*5.5,{sign:4});const G=lot(-1,2094,2150,15),V=G.len/8;rig(G,V*2.5,{sign:0});rig(G,V*6.5,{sign:5});const H=lot(1,2612,2680,16),U=H.len/9;rig(H,U*.5,{sign:2});rig(H,U*3.5,{c:[.55,.55,.55]});rig(H,U*6.5,{sign:3});const J=lot(-1,2708,2776,15),T=J.len/9;rig(J,T*1.5,{sign:1});rig(J,T*2.5,{c:[.5,.5,.52]});rig(J,T*7.5,{sign:0})}
  // crossing furniture
  for(const [s,e,f] of [[2321,1,-1],[2340,-1,1]]){setS(s);const x=e*(kerb(s)+.7);lpost(at(s,x,0),at(s,x,3.9),.07,[.55,.55,.55],6);board(s+f*.08,x,2.9,f<0?1.3:-1.3,1.3,SG.rr,{k:6,c:[1.2,1.2,1.2]});for(const d of [-.38,.38]){rbox(s-.06,s+.06,x+d-.2,x+d+.2,2.25,2.65,[.03,.03,.03]);glow(at(s+f*.1,x+d,2.45),.13,[.3,.04,.03])}}
- for(const s of [2506,2520,2534,2548,2562])sign_(s,kerb(s)+.45,SG.chevl,.9,1.1,1.1);sign_(2480,kerb(2480)+.6,SG.stwar,1.9,.36,2.6);sign_(2146,kerb(2146)+.8,SG.keepout,1.1,.75,1.5);sign_(2690,kerb(2690)+.8,SG.keepout,1.1,.75,1.5);
+ for(const s of [2506,2520,2534,2548,2562])sign_(s,kerb(s)+.45,SG.chevl,.9,1.1,1.1);sign_(2480,kerb(2480)+1.3,SG.stwar,1.9,.36,2.6);sign_(2146,kerb(2146)+.8,SG.keepout,1.1,.75,1.5);sign_(2690,kerb(2690)+.8,SG.keepout,1.1,.75,1.5);
  for(const [s,x] of [[2180,1.4],[2270,-1.6],[2420,1.5],[2590,-1.4],[2690,1.3],[2800,-1.5],[2876,1.2]])steamAt(s,x);
  for(const [s,e,k,c] of [[2120,1,'offroad',5],[2222,-1,'saloon',0],[2262,1,'saloon',4],[2388,-1,'offroad',2],[2424,-1,'saloon',7],[2450,1,'offroad',1],[2588,1,'saloon',3],[2664,-1,'offroad',6],[2790,-1,'saloon',1],[2830,1,'saloon',5]])parked(k,s,e*(kerbE(s,e)-1.15),e<0?PI:0,PAINTJOBS[c]);
  for(const s of [2158,2302,2432,2608,2742,2848])for(const e of [-1,1]){const x=e*(kerb(s)+walk(s)-.5);for(let i=0;i<3;i++){const p=at(s+i*.7,x,.16);if(hsh_(s,i+e)<.7)lpost(p,add(p,[0,0,.9]),.29,[[.1,.2,.3],[.35,.12,.05],[.2,.21,.2]][i],10)}}

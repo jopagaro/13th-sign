@@ -519,7 +519,7 @@ function scenery(K){
   for(const s of [2250,2296,2334,2366,2398,2430,2470,2512,2556,2600]){
    setS(s);const L=frame(s,kerbR(s)+7.4,1),len=s<2330?38:62;if(!plot(L,-1.2,1.2,0,len,13.5))continue;
    const z=SEA+.55;box(L,-1.1,1.1,0,len,z-.35,z,wood,19,{cut:8,uv:[0,0,1,6]});q(L(-.7,-1.3,.1),L(.7,-1.3,.1),L(.7,5,z),L(-.7,5,z),steel,8,UV4,up);
-   for(let v=6;v<len;v+=11){for(const e of [-1,1]){post(L(e*1.25,v,SEA-1),L(e*1.25,v,1.1),.16,wood,6,.15,16);post(L(e*1.25,v,1.1),L(e*1.25,v,1.35),.19,[.5,.5,.48],6,.02)}post(L(.9,v+3,z),L(.9,v+3,z+.9),.08,[.5,.5,.5],5);em(L(.8,v+2.9,z+.95),L(1,v+2.9,z+.95),L(1,v+2.9,z+.75),L(.8,v+2.9,z+.75),[2,1.9,1.5]);light(L(.9,v+3,z+1.1),[.75,.68,.5],4.4,{size:.9,hc:[.55,.5,.36]})}
+   for(let v=6;v<len;v+=11){for(const e of [-1,1]){post(L(e*1.25,v,SEA-1),L(e*1.25,v,1.1),.16,wood,6,.15,16);post(L(e*1.25,v,1.1),L(e*1.25,v,1.35),.19,[.5,.5,.48],6,.02)}post(L(.9,v+3,z),L(.9,v+3,z+.9),.08,[.5,.5,.5],5);em(L(.8,v+2.9,z+.95),L(1,v+2.9,z+.95),L(1,v+2.9,z+.75),L(.8,v+2.9,z+.75),[2,1.9,1.5]);light(L(.9,v+3,z+1.1),[1.9,1.6,1.1],8.5,{size:1.2,hc:[.55,.5,.36]})}
    for(let v=10;v<len-2;v+=5.6)for(const e of [-1,1]){const l=8.5+rnd()*4.5,r=rnd(),a=e*(2+l/2);if(!plot(sub2(L,a,v),-l/2,l/2,-1.7,1.7,13.5)){rnd();continue}if(r<.08)continue;
     const yaw=atan2(L.a[1],L.a[0])+(e>0?0:PI);boat(L(a,v,SEA),yaw,r<.74?'sail':'motor',{l,b:1.35+l*.035,f:1.05,m:l*1.15+2,c:pick([[.62,.63,.62],[.6,.6,.56],[.07,.1,.2],[.5,.52,.54]]),s:pick([[.06,.12,.3],[.36,.06,.06],[.06,.2,.16],[.1,.1,.1]])})}
   }
@@ -579,7 +579,7 @@ function scenery(K){
   for(const [a,v] of [[-7,10],[0,14],[7,9]])boat(G(a,v,SEA),atan2(G.out[1],G.out[0])+PI,'tug',{l:13,b:2.1,f:1.5,c:pick([[.5,.52,.5],[.08,.16,.28],[.3,.08,.05]]),s:[.5,.45,.3]});
   // gateway sign and bulbs strung across the street
   setS(3076);for(const e of [-1,1]){post(at(3076,e*10.3,.1),at(3076,e*10.3,8.8),.16,iron,7,.12);post(at(3076,e*10.3,8.8),at(3076,e*10.3,9.2),.2,[2,1.5,.8],7,.1,7,true);halo(at(3076,e*10.3,9),[.7,.5,.25],1.6)}for(const z of [5.9,8.2])post(at(3076,-10.3,z),at(3076,10.3,z),.07,iron,5);
-  sign(3075.8,0,6,13.4,2.5,'market',0,{lit:1.25,open:1});light(at(3073,-3,6.2),[1.1,.55,.2],7,{size:0});light(at(3073,3,6.2),[1.1,.55,.2],7,{size:0});halo(at(3075,0,7.2),[.28,.13,.05],8);
+  sign(3075.8,0,6,13.4,2.5,'market',0,{lit:1.0,open:1});light(at(3073,-3,6.2),[1.1,.55,.2],7,{size:0});light(at(3073,3,6.2),[1.1,.55,.2],7,{size:0});halo(at(3075,0,7.2),[.28,.13,.05],8);
   for(let s=3090;s<3222;s+=11){setS(s);const N=18;let p=null;for(let i=0;i<=N;i++){const t=i/N,c=at(s+(i%2)*0+sin(s)*2*t,mix(-11.4,11.4,t),6.9-1.5*4*t*(1-t));if(p){post(p,c,.012,iron,3);if(i<N){post(c,add(c,[0,0,-.16]),.05,[2.6,1.9,.95],5,.06,7,true);halo(add(c,[0,0,-.1]),[.42,.27,.11],.5)}}p=c}light(at(s,-4.5,5.2),mul(WARM,.5),6,{size:0});light(at(s,4.5,5.2),mul(WARM,.5),6,{size:0})}
   for(let s=3082;s<3214;s+=6.6){setS(s);for(const e of [-1,1]){if(rnd()<.6)parked(s,e*8.25,pick(['saloon','offroad','saloon']),1);if(rnd()<.5){const L=frame(s+3,e*(9.5+1.2),e);const c0=pick([wood,[.1,.22,.3],[.4,.4,.38]]);box(L,-.55,.55,0,.8,.15,.75,c0,19);if(rnd()<.6)box(L,-.45,.45,.05,.75,.75,1.3,wood,19);shadow(L,-.7,.7,-.1,1,.6,.165)}}}
   chevrons(2992,3062,1);chevrons(3230,3302,-1);
