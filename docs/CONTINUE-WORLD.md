@@ -75,3 +75,7 @@ PROBE_OUT=/private/tmp LIVE=1 node "$launcher" PLAY.html altair-one/check-door.j
 3. **Then merge the distinct cast into the current opening.** The earlier preview and build hooks live in `character-work/handoff/scratch/agents/wiring/swap/`. The long-form notes are in `character-work/handoff/agents/wiring.md` and `school-cast.md`. Preserve approved faces and clothes. Darius has an approved A1 low fade and an earlier single-person lab export, but a full-cast merge is unverified. Keep the current service entrance, patrol, bedtime dialogue and Vera phone ending. Check walking, stairs, sitting and car animations in motion before proposing the swap.
 
 The earlier Marlowe Street, race paint, classroom lighting and HUD studies remain under [art/look](../art/look/). They are available for comparison when the user returns to art. The approved Ridge Gate race in `game/` should remain as-is.
+
+## macOS demo app
+
+The app source and packer are in [mac-demo](../mac-demo/README.md). Build it with `python3 -B mac-demo/build.py`. The generated bundle contains the packed game files and opens on the Play menu. The native Game menu opens the joined Altair scene, teaching wing, updated cast and Aries directly. Use the Chrome menu action for a browser playthrough. Keep generated app bundles out of Git. The app uses an embedded WebKit view and its saves are separate from Chrome.
