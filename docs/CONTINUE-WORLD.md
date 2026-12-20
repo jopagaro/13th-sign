@@ -78,4 +78,4 @@ The earlier Marlowe Street, race paint, classroom lighting and HUD studies remai
 
 ## macOS demo app
 
-The app source and packer are in [mac-demo](../mac-demo/README.md). Build it with `python3 -B mac-demo/build.py`. The generated bundle contains the packed game files and opens on the Play menu. The native Game menu opens the joined Altair scene, teaching wing, updated cast and Aries directly. Use the Chrome menu action for a browser playthrough. Keep generated app bundles out of Git. The app uses an embedded WebKit view and its saves are separate from Chrome.
+The app source and packer are in [mac-demo](../mac-demo/README.md). Build it with `python3 -B mac-demo/build.py`. The generated bundle contains the packed game files and opens a native scene picker. The native picker opens the campaign, joined Altair scene, teaching wing, updated cast study and Aries. It launches each packed scene in Chrome, with the default browser as a fallback. The first embedded WebKit build displayed a blank window and was replaced. Saves belong to the browser. Keep generated app bundles out of Git.

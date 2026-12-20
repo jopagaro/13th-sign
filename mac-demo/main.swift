@@ -1,184 +1,145 @@
 import AppKit
-import WebKit
 
-private struct Demo {
+struct Demo {
     let name: String
-    let file: String
+    let detail: String
+    let path: String
     let fragment: String?
-    let shortcut: String
+
+    func url(in root: URL) -> URL? {
+        var components = URLComponents(url: root.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+        components?.fragment = fragment
+        return components?.url
+    }
 }
 
-private let demos = [
-    Demo(name: "Play Menu", file: "PLAY.html", fragment: nil, shortcut: "1"),
-    Demo(name: "Walk Through Altair", file: "altair-one/The-13th-Sign-Altair-One.html",
-         fragment: "alone&m=friday&s=altair-street", shortcut: "2"),
-    Demo(name: "Teaching Wing", file: "opening/The-13th-Sign-Schoolwalk.html",
-         fragment: "alone&m=friday&s=classroom", shortcut: "3"),
-    Demo(name: "Updated Classroom Cast", file: "art/look/school/The-13th-Sign-Opening.html",
-         fragment: "alone&m=friday&s=classroom", shortcut: "4"),
-    Demo(name: "Aries Race", file: "routes/aries/The-13th-Sign-Aries.html", fragment: nil, shortcut: "5")
+let demos = [
+    Demo(name: "Friday Campaign", detail: "Start Friday or continue a save.",
+         path: "PLAY.html", fragment: nil),
+    Demo(name: "Walk Through Altair", detail: "Park on Marlowe Street. Enter and leave through the same door.",
+         path: "altair-one/The-13th-Sign-Altair-One.html", fragment: "alone&m=friday&s=altair-street"),
+    Demo(name: "Teaching Wing Preview", detail: "Leave English class and follow the tower stairs to the west doors.",
+         path: "opening/The-13th-Sign-Schoolwalk.html", fragment: "alone&m=friday&s=classroom"),
+    Demo(name: "Updated Classroom Cast", detail: "Try Eli's new rig and the distinct cast in the earlier opening.",
+         path: "art/look/school/The-13th-Sign-Opening.html", fragment: "alone&m=friday&s=classroom"),
+    Demo(name: "Aries Race", detail: "Race Aria on the waterfront.",
+         path: "routes/aries/The-13th-Sign-Aries.html", fragment: nil)
 ]
 
-final class GameWindow: NSObject, NSApplicationDelegate, WKNavigationDelegate {
-    private let root = Bundle.main.resourceURL!.appendingPathComponent("Game", isDirectory: true)
+let gameRoot = Bundle.main.resourceURL!.appendingPathComponent("Game", isDirectory: true)
+
+final class DemoLauncher: NSObject, NSApplicationDelegate {
     private var window: NSWindow!
-    private var web: WKWebView!
-    private let verify = CommandLine.arguments.contains("--verify")
-    private var verificationIndex = 0
-    private var attempts = 0
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let settings = WKWebViewConfiguration()
-        if verify {
-            settings.websiteDataStore = .nonPersistent()
-        } else {
-            settings.mediaTypesRequiringUserActionForPlayback = []
+        let menuBar = NSMenu()
+        let item = NSMenuItem()
+        let menu = NSMenu(title: "The 13th Sign")
+        menu.addItem(withTitle: "Quit The 13th Sign", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        item.submenu = menu
+        menuBar.addItem(item)
+        NSApp.mainMenu = menuBar
+
+        let content = NSView()
+        let color = NSColor(calibratedRed: 0.07, green: 0.09, blue: 0.13, alpha: 1)
+        content.wantsLayer = true
+        content.layer?.backgroundColor = color.cgColor
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 32),
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 34),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -34)
+        ])
+
+        let heading = NSTextField(labelWithString: "The 13th Sign")
+        heading.font = NSFont(name: "Georgia-Bold", size: 33) ?? .boldSystemFont(ofSize: 33)
+        heading.textColor = NSColor(calibratedRed: 0.97, green: 0.81, blue: 0.58, alpha: 1)
+        stack.addArrangedSubview(heading)
+        stack.addArrangedSubview(label("Choose a demo. The game opens in Chrome.", muted: true))
+        stack.setCustomSpacing(21, after: stack.arrangedSubviews.last!)
+
+        for (index, demo) in demos.enumerated() {
+            let button = NSButton(title: demo.name, target: self, action: #selector(openDemo(_:)))
+            button.tag = index
+            button.controlSize = .large
+            button.bezelStyle = .rounded
+            button.keyEquivalent = String(index + 1)
+            button.keyEquivalentModifierMask = [.command]
+            if index == 1 { button.bezelColor = heading.textColor }
+            let row = NSStackView(views: [button, label(demo.detail, muted: false)])
+            row.orientation = .vertical
+            row.alignment = .leading
+            row.spacing = 3
+            stack.addArrangedSubview(row)
         }
-        web = WKWebView(frame: .zero, configuration: settings)
-        web.navigationDelegate = self
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1250, height: 760),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable],
+
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 650, height: 502),
+                          styleMask: [.titled, .closable, .miniaturizable],
                           backing: .buffered, defer: false)
         window.title = "The 13th Sign"
-        window.minSize = NSSize(width: 720, height: 460)
-        window.collectionBehavior.insert(.fullScreenPrimary)
-        window.contentView = web
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = content
         window.center()
-        installMenus()
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
 
-        if verify {
-            // WebKit needs a window on screen to run the same rendering path as the demo.
-            window.alphaValue = 0.01
-            window.orderFrontRegardless()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 90) {
-                fputs("WebKit demo verification timed out\n", stderr)
-                exit(1)
-            }
-            show(0)
-        } else {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            show(CommandLine.arguments.contains("--altair") ? 1 : 0)
-        }
+        if CommandLine.arguments.contains("--altair") { launch(demos[1]) }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    private func installMenus() {
-        let bar = NSMenu()
-        let app = NSMenu(title: "The 13th Sign")
-        let appItem = NSMenuItem()
-        appItem.submenu = app
-        bar.addItem(appItem)
-        app.addItem(withTitle: "Quit The 13th Sign", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        let game = NSMenu(title: "Game")
-        let gameItem = NSMenuItem()
-        gameItem.submenu = game
-        bar.addItem(gameItem)
-        for (index, demo) in demos.enumerated() {
-            let item = game.addItem(withTitle: demo.name, action: #selector(openDemo(_:)), keyEquivalent: demo.shortcut)
-            item.target = self
-            item.tag = index
+    private func label(_ string: String, muted: Bool) -> NSTextField {
+        let result = NSTextField(labelWithString: string)
+        result.font = .systemFont(ofSize: muted ? 13 : 12)
+        result.textColor = NSColor(calibratedWhite: muted ? 0.69 : 0.86, alpha: 1)
+        return result
+    }
+
+    @objc private func openDemo(_ sender: NSButton) { launch(demos[sender.tag]) }
+
+    private func launch(_ demo: Demo) {
+        guard let url = demo.url(in: gameRoot), FileManager.default.fileExists(atPath: url.path) else {
+            report("The app bundle is missing \(demo.path).")
+            return
         }
-        game.addItem(.separator())
-        let back = game.addItem(withTitle: "Back", action: #selector(goBack), keyEquivalent: "[")
-        back.target = self
-        let browser = game.addItem(withTitle: "Open Current Scene in Chrome", action: #selector(openInChrome), keyEquivalent: "")
-        browser.target = self
-        NSApp.mainMenu = bar
-    }
-
-    private func show(_ index: Int) {
-        let scene = demos[index]
-        let path = root.appendingPathComponent(scene.file)
-        var url = URLComponents(url: path, resolvingAgainstBaseURL: false)!
-        url.fragment = scene.fragment
-        web.loadFileURL(url.url!, allowingReadAccessTo: root)
-        window.makeFirstResponder(web)
-    }
-
-    @objc private func openDemo(_ sender: NSMenuItem) { show(sender.tag) }
-    @objc private func goBack() {
-        if web.canGoBack { web.goBack() } else { show(0) }
-    }
-
-    @objc private func openInChrome() {
-        guard let url = web.url else { return }
-        if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome") {
-            NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
-        } else {
-            NSWorkspace.shared.open(url)
+        let workspace = NSWorkspace.shared
+        if let chrome = workspace.urlForApplication(withBundleIdentifier: "com.google.Chrome") {
+            workspace.open([url], withApplicationAt: chrome, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+                if let error {
+                    DispatchQueue.main.async { self.report(error.localizedDescription) }
+                }
+            }
+        } else if !workspace.open(url) {
+            report("macOS could not open the scene in a browser.")
         }
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if verify {
-            attempts = 0
-            checkScene()
-        } else {
-            window.makeFirstResponder(web)
-        }
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        fail(error)
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        fail(error)
-    }
-
-    private func fail(_ error: Error) {
-        if (error as NSError).code == NSURLErrorCancelled { return }
-        if verify {
-            fputs("\(error)\n", stderr)
-            exit(1)
-        }
-        let alert = NSAlert(error: error)
+    private func report(_ detail: String) {
+        let alert = NSAlert()
+        alert.messageText = "Could not open the demo"
+        alert.informativeText = detail
         alert.beginSheetModal(for: window)
-    }
-
-    private func checkScene() {
-        let script = """
-        JSON.stringify({
-            files: typeof Sign13 !== 'undefined',
-            menu: !!document.getElementById('start') && location.pathname.endsWith('/PLAY.html'),
-            ready: window.ready ?? null,
-            step: window.Sign13?.state?.step ?? null,
-            webgl: !!document.createElement('canvas').getContext('webgl2')
-        })
-        """
-        web.evaluateJavaScript(script) { result, error in
-            if let error { self.fail(error); return }
-            guard let line = result as? String,
-                  let data = line.data(using: .utf8),
-                  let state = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                self.fail(NSError(domain: "Demo verification", code: 1)); return
-            }
-            let ready = state["ready"] as? Bool == true
-            let expectedSteps: [String?] = [nil, "altair-street", "classroom", "classroom", nil]
-            let expected = expectedSteps[self.verificationIndex]
-            let stepMatches = expected == nil || state["step"] as? String == expected
-            let menuReady = self.verificationIndex == 0 && state["menu"] as? Bool == true
-            if (ready || menuReady) && stepMatches && state["webgl"] as? Bool == true {
-                print("\(demos[self.verificationIndex].name) \(line)")
-                fflush(stdout)
-                self.verificationIndex += 1
-                if self.verificationIndex == demos.count { exit(0) }
-                self.show(self.verificationIndex)
-            } else if self.attempts >= 80 || state["ready"] is String {
-                fputs("\(demos[self.verificationIndex].name) \(line)\n", stderr)
-                exit(1)
-            } else {
-                self.attempts += 1
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { self.checkScene() }
-            }
-        }
     }
 }
 
-let game = GameWindow()
+if CommandLine.arguments.contains("--verify") {
+    for demo in demos {
+        guard let url = demo.url(in: gameRoot), FileManager.default.fileExists(atPath: url.path) else {
+            fputs("Missing \(demo.path)\n", stderr)
+            exit(1)
+        }
+        print("\(demo.name) -> \(url.absoluteString)")
+    }
+    exit(0)
+}
+
+let launcher = DemoLauncher()
 let app = NSApplication.shared
-app.setActivationPolicy(CommandLine.arguments.contains("--verify") ? .accessory : .regular)
-app.delegate = game
+app.setActivationPolicy(.regular)
+app.delegate = launcher
 app.run()
