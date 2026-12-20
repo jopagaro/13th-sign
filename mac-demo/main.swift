@@ -7,7 +7,7 @@ struct Demo {
     let fragment: String?
 
     func url(in root: URL) -> URL? {
-        var components = URLComponents(url: root.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+        var components = URLComponents(url: root.appendingPathComponent(path), resolvingAgainstBaseURL: true)
         components?.fragment = fragment
         return components?.url
     }
@@ -26,7 +26,8 @@ let demos = [
          path: "routes/aries/The-13th-Sign-Aries.html", fragment: nil)
 ]
 
-let gameRoot = Bundle.main.resourceURL!.appendingPathComponent("Game", isDirectory: true)
+let gameRoot = Bundle.main.bundleURL.absoluteURL
+    .appendingPathComponent("Contents/Resources/Game", isDirectory: true).absoluteURL
 
 final class DemoLauncher: NSObject, NSApplicationDelegate {
     private var window: NSWindow!
@@ -130,7 +131,7 @@ final class DemoLauncher: NSObject, NSApplicationDelegate {
 if CommandLine.arguments.contains("--verify") {
     for demo in demos {
         guard let url = demo.url(in: gameRoot), FileManager.default.fileExists(atPath: url.path) else {
-            fputs("Missing \(demo.path)\n", stderr)
+            fputs("Missing \(demo.url(in: gameRoot)?.path ?? demo.path)\n", stderr)
             exit(1)
         }
         print("\(demo.name) -> \(url.absoluteString)")

@@ -69,6 +69,7 @@ def build(output):
         subprocess.run(["xcrun", "swiftc", "-O", "-module-cache-path", str(Path(scratch) / "Modules"),
                         str(HERE / "main.swift"), "-o", str(executable)], check=True)
         subprocess.run(["codesign", "--sign", "-", str(app)], check=True)
+        subprocess.run([str(executable), "--verify"], check=True)
         if output.exists():
             if not (output / "Contents/Info.plist").is_file():
                 raise FileExistsError(f"Will not replace {output}")
