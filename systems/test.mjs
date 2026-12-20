@@ -75,7 +75,7 @@ test('mission: complete(id) for another step only records it', () => {
 });
 
 test('mission: objective override and tasks', async () => {
-  const w = world({ page: '/game/altair/The-13th-Sign-Altair.html', hash: '#m=friday&s=altair' }); const S = w.S;
+  const w = world({ page: '/game/altair-one/The-13th-Sign-Altair-One.html', hash: '#m=friday&s=altair' }); const S = w.S;
   S.boot();
   assert.equal(S.mission.step().id, 'altair'); assert.equal(S.mission.here, true);
   assert.equal(S.time.label(), '11:24 PM');
@@ -89,7 +89,7 @@ test('mission: objective override and tasks', async () => {
   assert.equal(S.mission.task('aria'), 0);
   assert.equal(S.mission.objective(), 'Leave with Aria');
   S.tick(16); await S.settled();
-  assert.equal(S.mission.step().id, 'leaving', 'Altair is not the end of the night'); assert.equal(S.state.finished, false); assert.match(w.went, /^\.\.\/altair-street\//);
+  assert.equal(S.mission.step().id, 'leaving', 'Altair is not the end of the night'); assert.equal(S.state.finished, false); assert.equal(w.went, null);
 });
 
 test('Friday: the packed script source matches the writing folder', () => {
@@ -117,13 +117,17 @@ test('Friday: the room check and Charlie remember the race, patrol and Vera', as
 
 test('Friday: the Altair shortcut carries progress without replacing Continue', async () => {
   const store = new Map([['sign13.save', 'existing']]);
-  const w = world({ page: '/game/altair/The-13th-Sign-Altair.html', hash: '#alone&m=friday&s=altair', store });
+  const w = world({ page: '/game/altair-one/The-13th-Sign-Altair-One.html', hash: '#alone&m=friday&s=altair', store });
   const S = w.S;
   S.boot({ manual: true });
   S.mission.task('friends'); S.mission.task('aria'); S.goal(); await S.settled();
-  assert.match(w.went, /#alone&m=friday&s=leaving/);
-  const street = follow(w, { store }); street.S.boot({ manual: true });
-  assert.ok(street.S.state.done.includes('altair'));
+  assert.equal(w.went, null);
+  assert.match(w.hash, /#alone&m=friday&s=leaving/);
+  assert.ok(S.state.done.includes('altair'));
+  S.goal(); await S.settled();
+  const race = follow(w, { store }); race.S.boot({ manual: true });
+  assert.ok(race.S.state.done.includes('altair'));
+  assert.ok(race.S.state.done.includes('leaving'));
   assert.equal(store.get('sign13.save'), 'existing');
 });
 
@@ -149,9 +153,9 @@ test('transition: pages two folders deep, and PLAY.html beside the folders', asy
   let w = world({ page: '/game/PLAY.html' }); w.S.boot({ config: { depth: 0 } }); w.S.mission.start('friday'); w.S.go(); await w.S.settled();
   assert.match(w.went, /^opening\/The-13th-Sign-Opening\.html#m=friday&s=classroom&sv=[\w-]+&next=\.\.\/routes\/keep-up\//);
   w = world({ page: '/game/opening/The-13th-Sign-Opening.html', hash: '#m=friday&s=courtyard' }); w.S.boot(); w.S.goal(); await w.S.settled();
-  assert.match(w.went, /^\.\.\/routes\/keep-up\/The-13th-Sign-Keep-Up\.html#m=friday&s=keep-up&sv=[\w-]+&next=\.\.\/\.\.\/altair-street\//);
-  w = follow(w); w.S.boot(); assert.equal(w.S.mission.here, true); assert.match(w.hash, /&next=\.\.\/\.\.\/altair-street\//);
-  w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/altair-street\/The-13th-Sign-Altair-Street\.html#m=friday&s=altair-street&sv=[\w-]+&next=\.\.\/altair\//);
+  assert.match(w.went, /^\.\.\/routes\/keep-up\/The-13th-Sign-Keep-Up\.html#m=friday&s=keep-up&sv=[\w-]+&next=\.\.\/\.\.\/altair-one\//);
+  w = follow(w); w.S.boot(); assert.equal(w.S.mission.here, true); assert.match(w.hash, /&next=\.\.\/\.\.\/altair-one\//);
+  w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/altair-one\/The-13th-Sign-Altair-One\.html#m=friday&s=altair-street&sv=[\w-]+&next=\.\.\/routes\/aries\//);
 });
 
 test('save/load: a page opened with #alone leaves the saved run as it is', async () => {

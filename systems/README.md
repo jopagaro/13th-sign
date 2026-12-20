@@ -106,13 +106,13 @@ Friday's steps (`friday.js`): `classroom`, `hall`, `room`, `sneak`, `courtyard`,
 `altair-street`, `altair`, `leaving`, `aries`, `cruise`, `siberia`, `gemini`, `going-home`, `race-home`,
 `service-entrance`, `bed`.
 
-The two visits to Marlowe Street and to Siberia each reuse one page. The last two steps share
+The Marlowe Street and Altair steps share a page. Walking through the same physical door progresses the story in both directions. The two Siberia visits reuse its club page. The last two steps share
 the opening page. On the way back the lantern marks the service door beside the stairs. The main doors remain open to players too.
 Travel between separate files still involves page loads.
 
 Run `node systems/test.mjs` and `node routes/road-story.test.cjs` from the game root.
 Add `--drive` to the road test to run all five routes through departure, including both outcomes of each race.
-The Altair keyboard check is documented in [the club README](../altair/README.md).
+`altair-one/walk-check.js` exercises the joined club route through Aries with keyboard events.
 Edit the second half in `writing/friday-part-two/*.json`, run its `make.py`, and copy the resulting
 `dialogue-friday-two.js` to `systems/` before rebuilding pages. Each packed HTML includes its own scripts.
 

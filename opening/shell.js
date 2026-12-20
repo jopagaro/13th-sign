@@ -21,7 +21,7 @@ function makeScene(name,data,extra={}){
   // Eli is drawn solid, or part way faded over the picture of him the scene behind has already drawn (as he passes through a doorway)
   drawHero(gl,count,a=env.hero){const go=()=>gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);if(a>=.999){go();return}
    gl.colorMask(false,false,false,false);go();gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,a);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);const f=gl.getParameter(gl.DEPTH_FUNC);gl.depthFunc(gl.LEQUAL);go();gl.depthFunc(f);gl.disable(gl.BLEND)},
-  inC(x,y,z){for(const d of env.open){if(d.shut)continue;const [s,t]=d.local(env,x,y),r=d.half-.1;if(s>-1&&s<1&&Math.abs(t)>r-.12)continue;if(Math.abs(t)<r&&z<d.top-.04&&s>-.8&&s<.8)return true;if(s>.3){const o=d.other(env),[X,Y,Z]=d.map(env,[x,y,z]);if(o.scene.inC0(X,Y,Z))return true}}return false},
+  inC(x,y,z){for(const d of env.open){if(d.shut)continue;const [s,t]=d.local(env,x,y),r=d.half-.1;if(s>-1&&s<1&&Math.abs(t)>r-.12)continue;const q=env===d.a.env?d.a:d.b;if(Math.abs(t)<r&&z-(q.z||0)<d.top-.04&&s>-.8&&s<.8)return true;if(s>.3){const o=d.other(env),[X,Y,Z]=d.map(env,[x,y,z]);if(o.scene.inC0(X,Y,Z))return true}}return false},
   // the swinging leaves this scene shows
   leaves:[],drawLeaves(){const e=env.eye;for(const l of env.leaves)if(!(e&&l.turned!==undefined&&l.a>.01&&l.a<.99&&Math.hypot(e[0]-l.hinge[0],e[1]-l.hinge[1])<1.15))l.draw()},
   behind:false,rect:null,

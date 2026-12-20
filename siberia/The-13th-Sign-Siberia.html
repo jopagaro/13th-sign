@@ -1367,8 +1367,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#020814;b
   // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
   const OPENING = '../opening/The-13th-Sign-Opening.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
-  const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
-  const ALTAIR = '../altair/The-13th-Sign-Altair.html';
+  const ALTAIR = '../altair-one/The-13th-Sign-Altair-One.html';
   // One page may play several steps that follow each other: write the same name for each. Then nothing is loaded and nothing goes black
   // between them: the page calls Sign13.goal(), the next step begins in place, and the page hears of it through Sign13.on('step', ...).
   // That is how two scenes are joined (room, sneak and courtyard above are).
@@ -1448,7 +1447,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#020814;b
       objective: 'Keep up with Vera'
     },
     {
-      id: 'altair-street', scene: ALTAIR_STREET, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
+      id: 'altair-street', scene: ALTAIR, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
       objective: 'Go into Altair'
     },
     // ------------------------------------------------------------ 11:20 PM · Altair (no card at the door: he walks straight in)
@@ -1461,7 +1460,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#020814;b
       ]
     },
     {
-      id: 'leaving', scene: ALTAIR_STREET, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
+      id: 'leaving', scene: ALTAIR, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
       objective: 'Get back in the Porsche'
     },
     // ------------------------------------------------------------ 12:10 AM · Aries

@@ -39,7 +39,8 @@ async function advance(p){
  await press('KeyE');await waitFor(75);await press();await waitFor(160);return false;
 }
 await c('Emulation.setDeviceMetricsOverride',{width:800,height:450,deviceScaleFactor:1,mobile:false});
-await e("document.querySelector('a[href*=\u0022alone&m=friday\u0022]').click()");
+const url=await e("new URL('altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair',location.href).href");
+await c('Page.navigate',{url});
 await until(p=>p.id==='altair','club');
 await walk(.6,6,.1,p=>p.stage===1);
 await until(advance,'friends');

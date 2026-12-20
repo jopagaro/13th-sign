@@ -3633,8 +3633,7 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
   // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
   const OPENING = '../opening/The-13th-Sign-Opening.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
-  const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
-  const ALTAIR = '../altair/The-13th-Sign-Altair.html';
+  const ALTAIR = '../altair-one/The-13th-Sign-Altair-One.html';
   // One page may play several steps that follow each other: write the same name for each. Then nothing is loaded and nothing goes black
   // between them: the page calls Sign13.goal(), the next step begins in place, and the page hears of it through Sign13.on('step', ...).
   // That is how two scenes are joined (room, sneak and courtyard above are).
@@ -3714,7 +3713,7 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
       objective: 'Keep up with Vera'
     },
     {
-      id: 'altair-street', scene: ALTAIR_STREET, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
+      id: 'altair-street', scene: ALTAIR, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
       objective: 'Go into Altair'
     },
     // ------------------------------------------------------------ 11:20 PM · Altair (no card at the door: he walks straight in)
@@ -3727,7 +3726,7 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
       ]
     },
     {
-      id: 'leaving', scene: ALTAIR_STREET, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
+      id: 'leaving', scene: ALTAIR, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
       objective: 'Get back in the Porsche'
     },
     // ------------------------------------------------------------ 12:10 AM · Aries
@@ -6342,8 +6341,19 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[
  if(id==='altair-street'){begin(street);S.opening();hearAs('altair-street')}
  else{if(S.CAR){S.CAR.reset(S.player);S.reset()}
   if(outAgain||left===0){const a=C.who('Aria');director.met=true;C.stage=2;director.veraGone();director.doorman();a.mate=1;
-   if(outAgain){director.out=director.said=true;begin(street);put(S,9.3,24.6,-PI/2,S.KH);const m=dw.map(street,[10.0,25.5,0]);director.M={x:m[0],y:m[1],v:0,h:PI,trail:[]};hearAs('altair-street')}
-   else{begin(club);put(C,.5,10.4,PI);director.M={x:a.x,y:a.y,v:0,h:-PI/2,trail:[]};hearAs('altair')}if(run())$S.mission.objective(id==='leaving'?null:'Leave with Aria')}
+   if(outAgain){
+    director.out=director.said=true;
+    director.talked=!!$S.flag('dlg.leaving');
+    begin(street);put(S,9.3,24.6,-PI/2,S.KH);
+    const m=dw.map(street,[10.0,25.5,0]);
+    director.M={x:m[0],y:m[1],v:0,h:PI,trail:[]};
+    if(director.talked){
+     director.toHers();
+     $S.mission.objective('Get in the Porsche');
+    }
+    hearAs('altair-street');
+   }
+   else{begin(club);put(C,.5,10.4,PI);director.M={x:a.x,y:a.y,v:0,h:-PI/2,trail:[]};hearAs('altair')}if(run()&&!outAgain)$S.mission.objective('Leave with Aria')}
   else{C.stage=left<2?1:0;begin(club);if(left<2){put(C,.3,6.4,0);hearAs('altair')}else hearAs('altair-corridor')}}
  last=performance.now();requestAnimationFrame(loop);times.all=performance.now()-t0|0;window.ready=true;
  $S.manual=false;$S.ui.card({date:$S.time.dateLabel(),title:'Altair',sub:run()?$S.time.label():'11:20 PM'},id==='altair-street'?1500:50);setTimeout(()=>$S.ui.fade(false),120)})().catch(e=>{console.error(e.stack||e);window.ready='failed '+e.message});
@@ -6397,6 +6407,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
 </script>
 </body></html>

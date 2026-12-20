@@ -138,8 +138,19 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[
  if(id==='altair-street'){begin(street);S.opening();hearAs('altair-street')}
  else{if(S.CAR){S.CAR.reset(S.player);S.reset()}
   if(outAgain||left===0){const a=C.who('Aria');director.met=true;C.stage=2;director.veraGone();director.doorman();a.mate=1;
-   if(outAgain){director.out=director.said=true;begin(street);put(S,9.3,24.6,-PI/2,S.KH);const m=dw.map(street,[10.0,25.5,0]);director.M={x:m[0],y:m[1],v:0,h:PI,trail:[]};hearAs('altair-street')}
-   else{begin(club);put(C,.5,10.4,PI);director.M={x:a.x,y:a.y,v:0,h:-PI/2,trail:[]};hearAs('altair')}if(run())$S.mission.objective(id==='leaving'?null:'Leave with Aria')}
+   if(outAgain){
+    director.out=director.said=true;
+    director.talked=!!$S.flag('dlg.leaving');
+    begin(street);put(S,9.3,24.6,-PI/2,S.KH);
+    const m=dw.map(street,[10.0,25.5,0]);
+    director.M={x:m[0],y:m[1],v:0,h:PI,trail:[]};
+    if(director.talked){
+     director.toHers();
+     $S.mission.objective('Get in the Porsche');
+    }
+    hearAs('altair-street');
+   }
+   else{begin(club);put(C,.5,10.4,PI);director.M={x:a.x,y:a.y,v:0,h:-PI/2,trail:[]};hearAs('altair')}if(run()&&!outAgain)$S.mission.objective('Leave with Aria')}
   else{C.stage=left<2?1:0;begin(club);if(left<2){put(C,.3,6.4,0);hearAs('altair')}else hearAs('altair-corridor')}}
  last=performance.now();requestAnimationFrame(loop);times.all=performance.now()-t0|0;window.ready=true;
  $S.manual=false;$S.ui.card({date:$S.time.dateLabel(),title:'Altair',sub:run()?$S.time.label():'11:20 PM'},id==='altair-street'?1500:50);setTimeout(()=>$S.ui.fade(false),120)})().catch(e=>{console.error(e.stack||e);window.ready='failed '+e.message});

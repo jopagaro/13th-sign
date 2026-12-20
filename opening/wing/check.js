@@ -1,0 +1,35 @@
+// Run with the muted headless launcher, PLAY.html and this script. Set LIVE=1.
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const url=await e("new URL('opening/The-13th-Sign-Schoolwalk.html#alone&m=friday&s=classroom',location.href).href");
+await c('Emulation.setDeviceMetricsOverride',{width:900,height:506,deviceScaleFactor:1,mobile:false});
+await c('Page.navigate',{url:process.env.WING_HALL?url.replace('s=classroom','s=hall'):url});
+for(let i=0;i<160;i++){await wait(130);const ready=await e('window.ready||0');if(ready){if(ready!==true)throw Error(ready);break}}
+console.log(await e('[window.ready,active.name,stp(),GL.getError()]'));
+if(!process.env.WING_HALL){
+ for(let i=0;i<90&&!await e('Sign13.dialogue.active');i++)await wait(100);
+ await e('Sign13.dialogue.skip()');
+ await wait(950);
+ await e("const r=active.scene;r.free=null;Object.assign(r.player,{x:r.DOORX,y:.92,h:Math.PI,vx:0,vy:0,seat:0,rise:0});r.cam={camX:r.DOORX,camY:.92,camYaw:Math.PI};r.keys.KeyW=1");
+ for(let i=0;i<75&&!await e("active.name==='wing'");i++)await wait(120);
+ await e("active.scene.keys.KeyW=0");
+}
+await wait(500);
+console.log(await e('[active.name,stp(),active.scene.player.x,active.scene.player.y,active.scene.player.z,GL.getError()]'));
+if(await e("active.name==='wing'")){
+ const path=[[28.5,5.36],[23.4,5.36],[23.4,3.09],[23.92,3.08],[26.8,3.09],[27.71,3.09],[27.71,-2.93],[26.8,-3.07],[22.35,-3.04],[21.93,-2.13],[21.64,-.15]];
+ for(const [x,y] of path){
+  const t=Date.now();
+  let d;
+  while(Date.now()-t<6500){
+   d=await e(`(()=>{const w=active.scene,p=w.player,d=Math.hypot(${x}-p.x,${y}-p.y);w.cam={camYaw:Math.atan2(${x}-p.x,${y}-p.y),since:0};w.keys.KeyW=d>.24?1:0;return d})()`);
+   if(d<.24)break;
+   await wait(60);
+  }
+  console.log('wing walk',x,y,await e('[active.scene.player.x,active.scene.player.y,active.scene.player.z]'));
+  if(d>=.24)throw Error('Blocked at '+x+','+y);
+ }
+ if(!await e('active.scene.player.z<.55'))throw Error('Ground floor not reached');
+}
+const v=await c('Page.captureScreenshot',{format:'jpeg',quality:89});
+if(process.env.PROBE_OUT)writeFileSync(process.env.PROBE_OUT+'/wing.jpg',Buffer.from(v.data,'base64'));
+await c('Page.navigate',{url:'about:blank'});

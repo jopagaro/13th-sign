@@ -1,14 +1,16 @@
 // what joins what, and what happens on the way from the desk to the Porsche
 const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed'];
-$S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?'../opening/The-13th-Sign-Opening.html':s.scene;
+$S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?('../opening/'+(typeof installSchoolwalk==='function'?'The-13th-Sign-Schoolwalk.html':'The-13th-Sign-Opening.html')):s.scene;
 const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
 const at=n=>scenes[n]&&scenes[n].scene,far=(p,q)=>Math.hypot(p.x-q[0],p.y-q[1]);
+const schoolwalk=typeof installSchoolwalk==='function';
 const D={};                                         // the three doors: en (English), r7 (Room 207), out (the front doors)
 const director={lapse:0,day:true,
  goal:()=>$S.goal(),
  // ---------- through a doorway
  crossed(d,from,to){const n=to.name;
+  if(schoolwalk&&schoolwalkCrossed(d,from,to))return;
   if(this.home){
    if(n==='room'){scene13('dorm-night',{fade:2});if(stp()==='service-entrance')$S.goal()}
    if(n==='hall')scene13('dorm-hall',{fade:2});
@@ -57,6 +59,7 @@ const director={lapse:0,day:true,
  // ---------- every frame
  step(dt){if(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
+  if(schoolwalk&&schoolwalkStep(a,p))return;
   // a door shuts once he and the camera are well through it, and opens again if he turns back while it is still closing
   for(const k in D){const o=D[k],d=o.d;if(!d.isOpen||!cam)continue;const [ds,dt_]=d.local(a,p.x,p.y),[cs]=d.local(a,cam[0],cam[1]),r=Math.hypot(ds,dt_);
    const left=this.home?(k!=='r7'?a.name==='hall':a.name==='room'):k==='en'?a.name==='hall':k==='out'?a.name==='yard':this.day?a.name==='room':a.name==='hall';
@@ -97,14 +100,16 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  $S.boot({manual:true,fadeIn:false});$S.ui.fade(true,0);
  if(!$S.mission.here){const cur=$S.mission.step();if(cur&&!$S.state.finished&&!STEPS.includes(cur.id)){$S.go();return}$S.mission.start('friday')}
  const st=$S.mission.step(),id=st.id,in207=id==='hall'&&$S.flag('in207'),skipCard=st.nocard&&st.nocard($S);
- const card={date:$S.time.dateLabel(),title:id==='classroom'||id==='room'?st.title:id==='courtyard'?'The quad':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
+ const card={date:$S.time.dateLabel(),title:id==='classroom'||id==='room'?st.title:id==='courtyard'?'The quad':schoolwalk&&id==='hall'&&!in207?'Teaching Wing':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
  await new Promise(r=>setTimeout(r,480));
  SHARED.bin=await unzip(Z.bin);SHARED.anim=await unzip(Z.anim);SHARED.info=PACK.info;const im=SHARED.img=new Image;im.src=PACK.atlas;await im.decode();PACK.atlas=null;
  const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim}),need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room']}[id],made=[];
+ if(schoolwalk&&['classroom','hall'].includes(id)&&!in207)need.splice(1,0,'wing');
  const times=window.times={unpack:performance.now()-t0};
  if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H},{WRITING:PACK.hallWords})}
  if(need.includes('classroom'))makeScene('classroom',hero());if(need.includes('room'))makeScene('room',hero());
  if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y})}
+ if(need.includes('wing'))await installSchoolwalk(hero,PACK,Z);
  PACK.zip=PACK.hall=PACK.yard=null;
  for(const n of need){scenes[n].home=id==='service-entrance';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
  SHARED.img=null;SHARED.bin=null;SHARED.anim=null;
@@ -113,8 +118,9 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
   H.ENV.open207=()=>{if(Object.values(D).some(o=>o.d.isOpen))return;D.r7.swing(1);doorSound('open',{gain:.6})}}
  if(R){scenes.room.tail=(dt,pad)=>director.room(dt,pad);scenes.room.sitting=(dt,move)=>director.sitting(dt,move)}
  const leaf=(env,v,h,o)=>{const l=new Leaf(GL,v,h,o);env.leaves.push(l);v.length=0;return l};
- if(C)D.en=door(doorway('en',{env:scenes.classroom,x:C.DOORX,y:-.2,z:0,h:PI},{env:scenes.hall,x:H.CX1,y:H.ENG,z:H.FL,h:-PI/2},{top:2.15}),leaf(scenes.classroom,C.LEAF,[C.DOORX+C.DOORW,0],-PI/2),leaf(scenes.hall,H.LEAFE,[H.CX1+.2,H.ENG-.46],-PI/2));
- else if(H)leaf(scenes.hall,H.LEAFE,[H.CX1+.2,H.ENG-.46],-PI/2);
+ if(C&&at('wing'))connectClassroom(C,leaf);
+ else if(C)D.en=door(doorway('en',{env:scenes.classroom,x:C.DOORX,y:-.2,z:0,h:PI},{env:scenes.hall,x:H.CX1,y:H.ENG,z:H.FL,h:-PI/2},{top:2.15}),leaf(scenes.classroom,C.LEAF,[C.DOORX+C.DOORW,0],-PI/2),leaf(scenes.hall,H.LEAFE,[H.CX1+.2,H.ENG-.46],-PI/2));
+ if(H&&(!C||at('wing')))leaf(scenes.hall,H.LEAFE,[H.CX1+.2,H.ENG-.46],-PI/2);
  if(H&&R)D.r7=door(doorway('207',{env:scenes.hall,x:H.DW+.16,y:32.5,h:PI/2},{env:scenes.room,x:4.1,y:5.5,h:PI}),leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75),leaf(scenes.room,R.LEAF,[4.555,5.5],1.75));
  else if(H)leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75);
  if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1})}
@@ -142,6 +148,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  else if(id==='bed'){active=scenes.room;R.reset();scene13('dorm-night',{fade:2})}
  else if(id==='classroom'){active=scenes.classroom;D.en.a=D.en.la.a=D.en.lb.a=1;D.en.to=1;D.en.d.set(true);C.ENV.story()}
  else if(in207){active=scenes.room;Object.assign(R.player,{x:4.1,y:4.5,h:PI});R.cam={camX:4.1,camY:4.5,camZ:0,camYaw:PI,camPitch:.1};$S.mission.objective('Get some rest');scene13('dorm-night',{fade:2})}
+ else if(id==='hall'&&at('wing')){active=scenes.wing;active.scene.place(active.scene.DOOR12,5.9,active.scene.Z3,PI);$S.mission.objective('Head downstairs to the quad')}
  else if(id==='hall'){active=scenes.hall;H.place(H.CX1-.75,H.ENG,-PI/2,-PI/2);scene13('dorm-hall',{fade:2})}
  else if(id==='room'){active=scenes.room;R.reset()}
  else if(id==='sneak'){active=scenes.hall;H.MODE.start()}
