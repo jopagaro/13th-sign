@@ -1,0 +1,1388 @@
+{
+ "meta": {
+  "title": "Friday",
+  "date": "October 13, 2006",
+  "clock": "15:15",
+  "newGame": true,
+  "clip": "cutscenes/opening.mp4",
+  "end": {
+   "mission": "friday",
+   "texts": "vera-home",
+   "title": "The 13th Sign",
+   "sub": "Friday night",
+   "menu": "../PLAY.html",
+   "credit": "Head, body and hair models by Vincent Freelance (sketchfab.com/VincentFreelance), CC BY 4.0, adapted · Skeleton and some clips by Quaternius, CC0 · Men in traffic and crowds: Microsoft Rocketbox (© 2020 Microsoft) and VALID (© 2022 Tiffany Do), MIT, adapted"
+  }
+ },
+ "steps": [
+  {
+   "id": "classroom",
+   "mode": "cine",
+   "title": "The New Boy",
+   "time": "15:15",
+   "loc": "academy",
+   "place": "English class",
+   "objective": "S => S.flag('dlg.classroom') ? 'Leave the classroom' : 'English class'",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "hall",
+   "mode": "onfoot",
+   "title": "",
+   "time": "15:30",
+   "loc": "academy",
+   "place": "North Hall",
+   "objective": "Find your room · 207",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "room",
+   "mode": "onfoot",
+   "title": "Front Gates",
+   "time": "22:38",
+   "loc": "academy",
+   "place": "Room 207",
+   "objective": "S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text'",
+   "tasks": [],
+   "hold": 2200
+  },
+  {
+   "id": "sneak",
+   "mode": "onfoot",
+   "title": "",
+   "time": "22:40",
+   "loc": "academy",
+   "place": "North Hall",
+   "objective": "Sneak out. Avoid faculty.",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "courtyard",
+   "mode": "onfoot",
+   "title": "",
+   "time": "22:50",
+   "loc": "academy",
+   "place": "The courtyard",
+   "objective": "Reach the Porsche",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "keep-up",
+   "mode": "race",
+   "title": "Keep Up",
+   "time": "23:00",
+   "loc": "blackwood",
+   "place": "Blackwood Pass",
+   "objective": "Keep up with Vera",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "altair-street",
+   "mode": "onfoot",
+   "title": "Altair",
+   "time": "23:20",
+   "loc": "altair",
+   "place": "Outside Altair",
+   "objective": "Go into Altair",
+   "tasks": [],
+   "hold": 500
+  },
+  {
+   "id": "altair",
+   "mode": "onfoot",
+   "title": "",
+   "time": "23:24",
+   "loc": "altair",
+   "place": "Altair",
+   "objective": "Leave with Aria",
+   "tasks": [
+    {
+     "id": "friends",
+     "text": "Meet Vera's friends"
+    },
+    {
+     "id": "aria",
+     "text": "Meet Aria"
+    }
+   ],
+   "hold": 0
+  },
+  {
+   "id": "leaving",
+   "mode": "onfoot",
+   "title": "",
+   "time": "23:57",
+   "loc": "altair",
+   "place": "Outside Altair",
+   "objective": "Get back in the Porsche",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "aries",
+   "mode": "race",
+   "title": "Aries",
+   "time": "00:10",
+   "loc": "altair",
+   "place": "The waterfront",
+   "objective": "Race Aria to the Long Pier",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "cruise",
+   "mode": "drive",
+   "title": "",
+   "time": "00:40",
+   "loc": "altair",
+   "place": "The drive to Siberia",
+   "objective": "Follow Aria",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "siberia",
+   "mode": "onfoot",
+   "title": "Siberia",
+   "time": "01:00",
+   "loc": "siberia",
+   "place": "Siberia",
+   "objective": "Take Marcus's motorcycle",
+   "tasks": [
+    {
+     "id": "gemma",
+     "text": "Find Gemma, by the bikes"
+    }
+   ],
+   "hold": 0
+  },
+  {
+   "id": "gemini",
+   "mode": "race",
+   "title": "Gemini",
+   "time": "02:00",
+   "loc": "industrial",
+   "place": "The docks",
+   "objective": "Once around the docks",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "going-home",
+   "mode": "cine",
+   "title": "Going Home",
+   "time": "03:15",
+   "loc": "siberia",
+   "place": "Siberia, 3:15 AM",
+   "objective": "S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing'",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "race-home",
+   "mode": "race",
+   "title": "",
+   "time": "03:16",
+   "loc": "blackwood",
+   "place": "Going home",
+   "objective": "Race back to school",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "service-entrance",
+   "mode": "onfoot",
+   "title": "",
+   "time": "03:30",
+   "loc": "academy",
+   "place": "The service yard",
+   "objective": "Cross the quad and get to Room 207",
+   "tasks": [],
+   "hold": 0
+  },
+  {
+   "id": "bed",
+   "mode": "onfoot",
+   "title": "",
+   "time": "03:40",
+   "loc": "academy",
+   "place": "Room 207, 3:40 AM",
+   "objective": "Get into bed",
+   "tasks": [],
+   "hold": 0
+  }
+ ],
+ "dialogue": {
+  "classroom": [
+   {
+    "cue": "vera-approaches",
+    "note": "Vera approaches Eli after English class.",
+    "pause": 1400
+   },
+   {
+    "who": "VERA",
+    "text": "Hey. You're Eli, right?"
+   },
+   {
+    "who": "ELI",
+    "text": "Yeah."
+   },
+   {
+    "who": "VERA",
+    "text": "Is that your Porsche outside?"
+   },
+   {
+    "who": "ELI",
+    "text": "The red one?"
+   },
+   {
+    "who": "VERA",
+    "text": "Yeah."
+   },
+   {
+    "who": "ELI",
+    "text": "Yeah, just got it."
+   },
+   {
+    "who": "VERA",
+    "text": "It's really nice."
+   },
+   {
+    "who": "ELI",
+    "text": "Thanks."
+   },
+   {
+    "who": "VERA",
+    "text": "Can I get your number?"
+   },
+   {
+    "cue": "eli-gives-number",
+    "note": "Eli gives her his number.",
+    "pause": 2200
+   },
+   {
+    "who": "VERA",
+    "text": "Okay. I'll text you later."
+   },
+   {
+    "cue": "vera-leaves",
+    "note": "She leaves.",
+    "pause": 2000
+   },
+   {
+    "cue": "charlie-leans",
+    "note": "Charlie immediately leans across his desk.",
+    "pause": 600
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Bro."
+   },
+   {
+    "who": "ELI",
+    "text": "What?"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "She's so fucking hot."
+   },
+   {
+    "who": "JULIAN",
+    "text": "Did she just ask you for your number?"
+   },
+   {
+    "who": "ELI",
+    "text": "Yeah."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "You've been here for like four fucking days."
+   },
+   {
+    "who": "JULIAN",
+    "text": "I've been sitting next to her for two years."
+   },
+   {
+    "who": "ELI",
+    "text": "Have you ever spoken to her?"
+   },
+   {
+    "who": "JULIAN",
+    "text": "That's not the point."
+   }
+  ],
+  "dorm-friday": [
+   {
+    "who": "CHARLIE",
+    "text": "Did she text you yet?"
+   },
+   {
+    "who": "ELI",
+    "text": "No."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Check."
+   },
+   {
+    "who": "ELI",
+    "text": "I just checked."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Well, fucking check again."
+   }
+  ],
+  "dorm-saturday": [
+   {
+    "who": "JULIAN",
+    "text": "Where the fuck were you last night?"
+   },
+   {
+    "who": "ELI",
+    "text": "In the city."
+   },
+   {
+    "who": "JULIAN",
+    "text": "With who?"
+   },
+   {
+    "who": "ELI",
+    "text": "Vera."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "I fucking knew it."
+   },
+   {
+    "who": "SEBASTIAN",
+    "text": "Was her friend there?"
+   },
+   {
+    "who": "ELI",
+    "text": "Which one?"
+   },
+   {
+    "who": "SEBASTIAN",
+    "text": "The really hot one."
+   },
+   {
+    "who": "ELI",
+    "text": "That doesn't narrow it down."
+   }
+  ],
+  "altair-vera-lost": [
+   {
+    "who": "ELI",
+    "text": "Hey."
+   },
+   {
+    "who": "VERA",
+    "text": "You found parking."
+   },
+   {
+    "who": "ELI",
+    "text": "Eventually."
+   },
+   {
+    "cue": "vera-looks-past-him",
+    "note": "She looks past him, at the bar.",
+    "pause": 1100
+   },
+   {
+    "who": "VERA",
+    "text": "Are you just going to stand here?"
+   }
+  ],
+  "altair-vera-lost.repeat": [
+   {
+    "who": "VERA",
+    "text": "You're still here."
+   }
+  ],
+  "altair-vera-won": [
+   {
+    "who": "ELI",
+    "text": "Hey."
+   },
+   {
+    "who": "VERA",
+    "text": "I stopped for gas."
+   },
+   {
+    "who": "ELI",
+    "text": "I didn't say anything."
+   },
+   {
+    "cue": "vera-looks-past-him",
+    "note": "She looks past him, at the bar.",
+    "pause": 1100
+   },
+   {
+    "who": "VERA",
+    "text": "Are you just going to stand here?"
+   }
+  ],
+  "altair-vera-won.repeat": [
+   {
+    "who": "VERA",
+    "text": "You're still here."
+   }
+  ],
+  "altair-vera-watches": [
+   {
+    "cue": "vera-watches",
+    "note": "After \"Ask her.\": Vera, over Aria's shoulder. She is looking at them. She looks at her drink. She is looking at them again.",
+    "pause": 1900
+   },
+   {
+    "cue": "vera-puts-glass-down",
+    "note": "Unseen, while Aria asks about the color: she puts the glass down, takes the helmet and walks out along the far wall.",
+    "pause": 0
+   },
+   {
+    "cue": "vera-gone",
+    "note": "After \"“Nice.”\": the same place from the same side. A glass, half full. Nobody. Eli has his back to it.",
+    "pause": 1500
+   }
+  ],
+  "altair-out": [
+   {
+    "who": "ELI",
+    "text": "Is Vera still in there?"
+   },
+   {
+    "who": "ARIA",
+    "text": "You were there."
+   },
+   {
+    "who": "ELI",
+    "text": "I was talking to you."
+   },
+   {
+    "who": "ARIA",
+    "text": "You were."
+   },
+   {
+    "cue": "door-opens",
+    "note": "The man on the door opens it. Cold air, a wet street.",
+    "pause": 1200
+   }
+  ],
+  "leaving": [
+   {
+    "cue": "the-dry-patch",
+    "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.",
+    "pause": 2200
+   },
+   {
+    "who": "ELI",
+    "text": "Her bike's gone."
+   },
+   {
+    "who": "ARIA",
+    "text": "Yeah."
+   },
+   {
+    "who": "ELI",
+    "text": "She was just in there."
+   },
+   {
+    "who": "ARIA",
+    "text": "She does that."
+   },
+   {
+    "cue": "aria-looks-in",
+    "note": "Aria bends down and looks into the Porsche.",
+    "pause": 1400
+   },
+   {
+    "who": "ARIA",
+    "text": "Is that a tape deck?"
+   },
+   {
+    "who": "ELI",
+    "text": "Yeah."
+   },
+   {
+    "who": "ARIA",
+    "text": "Huh."
+   },
+   {
+    "cue": "aria-at-her-car",
+    "note": "She walks to her own car and opens the door.",
+    "pause": 1600
+   },
+   {
+    "who": "ARIA",
+    "text": "You want to know where she went?"
+   },
+   {
+    "who": "ELI",
+    "text": "Where?"
+   },
+   {
+    "who": "ARIA",
+    "text": "Long Pier. Other end of the waterfront."
+   },
+   {
+    "who": "ELI",
+    "text": "She's on a pier?"
+   },
+   {
+    "who": "ARIA",
+    "text": "No. That's where I'll tell you."
+   }
+  ],
+  "siberia-door": [
+   {
+    "who": "DOORMAN",
+    "text": "Full."
+   },
+   {
+    "who": "ELI",
+    "text": "I'm with Aria."
+   },
+   {
+    "who": "DOORMAN",
+    "text": "Everybody's with Aria."
+   },
+   {
+    "cue": "doorman-looks-at-car",
+    "note": "He looks past Eli, at the Porsche parked next to her car.",
+    "pause": 1300
+   },
+   {
+    "who": "DOORMAN",
+    "text": "Go on."
+   }
+  ],
+  "siberia-theo": [
+   {
+    "who": "ELI",
+    "text": "Theo?"
+   },
+   {
+    "who": "THEO",
+    "text": "Oh, hey."
+   },
+   {
+    "who": "ELI",
+    "text": "What are you doing here?"
+   },
+   {
+    "who": "THEO",
+    "text": "I found the key."
+   },
+   {
+    "who": "ELI",
+    "text": "How'd you get out?"
+   },
+   {
+    "who": "THEO",
+    "text": "Drainpipe."
+   },
+   {
+    "who": "ELI",
+    "text": "How was it?"
+   },
+   {
+    "who": "THEO",
+    "text": "Fast."
+   }
+  ],
+  "siberia-theo.repeat": [
+   {
+    "who": "THEO",
+    "text": "That one runs the lights. Don't touch it."
+   },
+   {
+    "who": "THEO",
+    "text": "I touched it."
+   }
+  ],
+  "siberia-barman": [
+   {
+    "who": "BARMAN",
+    "text": "What are you having?"
+   },
+   {
+    "who": "ELI",
+    "text": "Water."
+   },
+   {
+    "who": "BARMAN",
+    "text": "Nine dollars."
+   },
+   {
+    "who": "ELI",
+    "text": "For water?"
+   },
+   {
+    "who": "BARMAN",
+    "text": "It's imported."
+   },
+   {
+    "cue": "barman-tap",
+    "note": "He turns on the tap.",
+    "pause": 1600
+   }
+  ],
+  "siberia-barman.repeat": [
+   {
+    "who": "BARMAN",
+    "text": "Another?"
+   }
+  ],
+  "siberia-line": [
+   {
+    "who": "GIRL IN LINE",
+    "text": "Are you in the line?"
+   },
+   {
+    "who": "ELI",
+    "text": "What's it for?"
+   },
+   {
+    "who": "GIRL IN LINE",
+    "text": "I don't know. I've been in it since eleven."
+   },
+   {
+    "who": "ELI",
+    "text": "There's nobody in front of you."
+   },
+   {
+    "who": "GIRL IN LINE",
+    "text": "I know. I'm next."
+   }
+  ],
+  "siberia-line.repeat": [
+   {
+    "who": "GIRL IN LINE",
+    "text": "There's a line."
+   }
+  ],
+  "siberia-gemma": [
+   {
+    "who": "ARIA",
+    "text": "This is him."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Vera said you were taller."
+   },
+   {
+    "who": "ELI",
+    "text": "Is she here?"
+   },
+   {
+    "who": "GEMMA",
+    "text": "You just missed her."
+   },
+   {
+    "who": "ELI",
+    "text": "Where'd she go?"
+   },
+   {
+    "who": "GEMMA",
+    "text": "Home. It's one in the morning."
+   },
+   {
+    "who": "ELI",
+    "text": "Right."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Do you ride?"
+   },
+   {
+    "who": "ELI",
+    "text": "A dirt bike."
+   },
+   {
+    "who": "GEMMA",
+    "text": "How many wheels?"
+   },
+   {
+    "who": "ELI",
+    "text": "Two."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Great. Take Marcus's."
+   },
+   {
+    "who": "MARCUS",
+    "text": "Take whose?"
+   },
+   {
+    "who": "GEMMA",
+    "text": "You've had four beers."
+   },
+   {
+    "who": "MARCUS",
+    "text": "Three."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Take Marcus's."
+   },
+   {
+    "cue": "theo-walks-up",
+    "note": "Theo is standing there. Nobody saw him come over.",
+    "pause": 1200
+   },
+   {
+    "who": "THEO",
+    "text": "Is this a race?"
+   },
+   {
+    "who": "GEMMA",
+    "text": "Who's that?"
+   },
+   {
+    "who": "ELI",
+    "text": "Theo."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Can he ride?"
+   },
+   {
+    "who": "THEO",
+    "text": "I got here."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Okay. Once around the docks, back to this door."
+   },
+   {
+    "who": "ARIA",
+    "text": "I'm bringing the car."
+   },
+   {
+    "who": "GEMMA",
+    "text": "She always brings the car."
+   },
+   {
+    "cue": "marcus-gives-key",
+    "note": "Marcus holds out a key and does not quite let go of it.",
+    "pause": 1400
+   },
+   {
+    "who": "MARCUS",
+    "text": "Don't drop it."
+   },
+   {
+    "who": "ELI",
+    "text": "Does it drop?"
+   },
+   {
+    "who": "MARCUS",
+    "text": "It has."
+   }
+  ],
+  "siberia-after": [
+   {
+    "cue": "marcus-finds-something",
+    "note": "Marcus is crouched by his motorcycle with a flashlight.",
+    "pause": 1200
+   },
+   {
+    "who": "MARCUS",
+    "text": "What's that?"
+   },
+   {
+    "who": "ELI",
+    "text": "What?"
+   },
+   {
+    "who": "MARCUS",
+    "text": "That."
+   },
+   {
+    "who": "ELI",
+    "text": "That was there."
+   },
+   {
+    "who": "MARCUS",
+    "text": "That wasn't there."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Did you ask him?"
+   },
+   {
+    "who": "ARIA",
+    "text": "December."
+   },
+   {
+    "who": "GEMMA",
+    "text": "December what?"
+   },
+   {
+    "who": "ELI",
+    "text": "The second."
+   },
+   {
+    "cue": "gemma-looks-at-aria",
+    "note": "Gemma looks at Aria. Aria drinks her drink.",
+    "pause": 1600
+   },
+   {
+    "who": "GEMMA",
+    "text": "Huh."
+   },
+   {
+    "who": "ELI",
+    "text": "What?"
+   },
+   {
+    "who": "GEMMA",
+    "text": "Nothing."
+   }
+  ],
+  "siberia-briggs": [
+   {
+    "who": "GEMMA",
+    "text": "What's a Briggs?"
+   },
+   {
+    "who": "ELI",
+    "text": "The groundskeeper."
+   },
+   {
+    "who": "ARIA",
+    "text": "You have room checks."
+   },
+   {
+    "who": "ELI",
+    "text": "Yeah."
+   },
+   {
+    "who": "ARIA",
+    "text": "\"Yeah.\""
+   },
+   {
+    "who": "THEO",
+    "text": "Did he find a drainpipe?"
+   },
+   {
+    "who": "ELI",
+    "text": "Why would he find a drainpipe?"
+   },
+   {
+    "who": "THEO",
+    "text": "It's on the lawn."
+   },
+   {
+    "cue": "everyone-looks-at-theo",
+    "note": "Everyone looks at Theo.",
+    "pause": 1300
+   },
+   {
+    "who": "THEO",
+    "text": "Service door. I wedged it open."
+   },
+   {
+    "who": "ELI",
+    "text": "Why didn't you go out that way?"
+   },
+   {
+    "who": "THEO",
+    "text": "That's for coming back."
+   },
+   {
+    "who": "GEMMA",
+    "text": "Go. Go to bed."
+   }
+  ],
+  "yard": [
+   {
+    "who": "ELI",
+    "text": "You're wet."
+   },
+   {
+    "who": "THEO",
+    "text": "Yeah."
+   },
+   {
+    "who": "THEO",
+    "text": "You go first. I squeak."
+   }
+  ],
+  "bed-made": [
+   {
+    "cue": "light-under-door",
+    "note": "He is under the duvet in his clothes. Charlie has already put a pair of loafers at the foot of the bed, sticking out. The door opens. A flashlight.",
+    "pause": 1700
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Mr. Whitmore."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "We're asleep."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "I have six feet."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "What?"
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "In two beds."
+   },
+   {
+    "cue": "feet-go-in",
+    "note": "Two of the feet go back under the duvet.",
+    "pause": 1300
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Four. Thank you."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Does either of you know anything about a drainpipe?"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "No."
+   },
+   {
+    "who": "ELI",
+    "text": "No."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Goodnight, gentlemen."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Shoes, Mr. Ophiuchus."
+   },
+   {
+    "cue": "door-shuts",
+    "note": "The door shuts. Dark.",
+    "pause": 1600
+   }
+  ],
+  "bed-late": [
+   {
+    "cue": "caldwell-at-the-bed",
+    "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.",
+    "pause": 1700
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "And this is Mr. Ophiuchus."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Yeah."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "He's very flat."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "He's tired."
+   },
+   {
+    "cue": "caldwell-turns",
+    "note": "The flashlight comes round to the door.",
+    "pause": 1200
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Where were you?"
+   },
+   {
+    "who": "ELI",
+    "text": "Bathroom."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Which one?"
+   },
+   {
+    "who": "ELI",
+    "text": "The good one."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "With your car keys."
+   },
+   {
+    "who": "ELI",
+    "text": "It's a long way."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "That's a demerit. Bed."
+   },
+   {
+    "cue": "door-shuts",
+    "note": "The door shuts. Dark.",
+    "pause": 1600
+   }
+  ],
+  "bed-dark": [
+   {
+    "who": "CHARLIE",
+    "text": "So what'd she say?"
+   },
+   {
+    "who": "ELI",
+    "text": "Who?"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Vera!"
+   },
+   {
+    "who": "ELI",
+    "text": "Nothing."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "All night?"
+   },
+   {
+    "who": "ELI",
+    "text": "Go to sleep."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Did you ask about the friend?"
+   },
+   {
+    "cue": "phone-lights-up",
+    "note": "He does not answer. After a while the phone lights up on the nightstand.",
+    "pause": 1800
+   }
+  ],
+  "bed-stand": [
+   {
+    "who": "CHARLIE",
+    "text": "So what'd she say?"
+   },
+   {
+    "who": "ELI",
+    "text": "Who?"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Vera!"
+   },
+   {
+    "who": "ELI",
+    "text": "She asked if I was just gonna stand there."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "And?"
+   },
+   {
+    "who": "ELI",
+    "text": "I moved."
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Where?"
+   },
+   {
+    "who": "ELI",
+    "text": "Over by Aria."
+   },
+   {
+    "cue": "charlie-thinks",
+    "note": "Charlie rolls over to face him.",
+    "pause": 1150
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Go back."
+   },
+   {
+    "who": "ELI",
+    "text": "Now?"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "In the story."
+   },
+   {
+    "cue": "phone-lights-up",
+    "note": "He does not answer. After a while the phone lights up on the nightstand.",
+    "pause": 1800
+   }
+  ]
+ },
+ "texts": {
+  "charlie-room-checks": [
+   {
+    "from": "charlie",
+    "text": "BRIGGS IS DOING ROOM CHECKS",
+    "delay": 600
+   },
+   {
+    "from": "charlie",
+    "text": "bro",
+    "delay": 2600
+   },
+   {
+    "from": "charlie",
+    "text": "BRO",
+    "delay": 1500
+   }
+  ],
+  "vera-altair": [
+   {
+    "from": "vera",
+    "text": "go in",
+    "delay": 900
+   },
+   {
+    "from": "vera",
+    "text": "my friends are at the bar",
+    "delay": 2200
+   }
+  ],
+  "charlie-friend": [
+   {
+    "from": "charlie",
+    "text": "ASK IF SHE HAS A FRIEND",
+    "delay": 500
+   },
+   {
+    "from": "charlie",
+    "text": "NOT IN A WEIRD WAY",
+    "delay": 2600
+   },
+   {
+    "from": "charlie",
+    "text": "SEB IS ASLEEP",
+    "delay": 5000
+   }
+  ],
+  "vera-gates": [
+   {
+    "from": "vera",
+    "text": "hey",
+    "delay": 1200
+   },
+   {
+    "from": "vera",
+    "text": "its vera",
+    "delay": 2600
+   },
+   {
+    "from": "vera",
+    "text": "front gates",
+    "delay": 5200
+   },
+   {
+    "from": "vera",
+    "text": "11",
+    "delay": 1500
+   },
+   {
+    "from": "vera",
+    "text": "bring the porsche",
+    "delay": 3200
+   }
+  ],
+  "charlie-which-one": [
+   {
+    "from": "charlie",
+    "text": "DUDE",
+    "delay": 600
+   },
+   {
+    "from": "charlie",
+    "text": "CALDWELL JUST CAME IN",
+    "delay": 1800
+   },
+   {
+    "from": "charlie",
+    "text": "SHE ASKED WHERE YOU ARE",
+    "delay": 2200
+   },
+   {
+    "from": "charlie",
+    "text": "I SAID BATHROOM",
+    "delay": 2000
+   },
+   {
+    "from": "charlie",
+    "text": "SHE SAID WHICH ONE",
+    "delay": 2800
+   },
+   {
+    "from": "charlie",
+    "text": "WHY WOULD SHE ASK WHICH ONE",
+    "delay": 1800
+   },
+   {
+    "from": "charlie",
+    "text": "bro",
+    "delay": 3600
+   },
+   {
+    "from": "charlie",
+    "text": "I SAID THE GOOD ONE",
+    "delay": 1600
+   }
+  ],
+  "charlie-seb": [
+   {
+    "from": "charlie",
+    "text": "SEB WOKE UP",
+    "delay": 0
+   },
+   {
+    "from": "charlie",
+    "text": "HE WENT BACK",
+    "delay": 2200
+   }
+  ],
+  "julian-in-the-city": [
+   {
+    "from": "julian",
+    "text": "im in the city too",
+    "delay": 0
+   },
+   {
+    "from": "julian",
+    "text": "cant say where",
+    "delay": 2000
+   },
+   {
+    "from": "charlie",
+    "text": "HE IS IN THE SHOWER",
+    "delay": 2400
+   }
+  ],
+  "aria-siberia": [
+   {
+    "from": "aria",
+    "text": "Come down. We're at the back, by the bikes.",
+    "delay": 0
+   }
+  ],
+  "charlie-did-you-ask": [
+   {
+    "from": "charlie",
+    "text": "DID YOU ASK",
+    "delay": 0
+   },
+   {
+    "from": "charlie",
+    "text": "ABOUT THE FRIEND",
+    "delay": 2600
+   }
+  ],
+  "charlie-pipe": [
+   {
+    "from": "charlie",
+    "text": "HE HAS A DRAINPIPE",
+    "delay": 0
+   },
+   {
+    "from": "charlie",
+    "text": "WHY DOES HE HAVE A DRAINPIPE",
+    "delay": 1600
+   }
+  ],
+  "charlie-feet": [
+   {
+    "from": "charlie",
+    "text": "HES COUNTING FEET",
+    "delay": 0
+   },
+   {
+    "from": "charlie",
+    "text": "WE NEED 4",
+    "delay": 1600
+   }
+  ],
+  "theo-pond": [
+   {
+    "from": "theo",
+    "text": "found the pond",
+    "delay": 0
+   }
+  ],
+  "charlie-your-feet": [
+   {
+    "from": "charlie",
+    "text": "IM DOING YOUR FEET",
+    "delay": 0
+   }
+  ],
+  "charlie-shoe": [
+   {
+    "from": "charlie",
+    "text": "DARIUS CANT FIND HIS SHOE",
+    "delay": 0
+   }
+  ],
+  "charlie-not-briggs": [
+   {
+    "from": "charlie",
+    "text": "NOT BRIGGS",
+    "delay": 900
+   },
+   {
+    "from": "charlie",
+    "text": "CALDWELL",
+    "delay": 1400
+   },
+   {
+    "from": "charlie",
+    "text": "BRIGGS IS OUTSIDE",
+    "delay": 1900
+   },
+   {
+    "from": "charlie",
+    "text": "SHE CAN HEAR RUNNING",
+    "delay": 2600
+   }
+  ],
+  "vera-home": [
+   {
+    "from": "vera",
+    "text": "you home",
+    "delay": 1800
+   },
+   {
+    "from": "eli",
+    "text": "yeah",
+    "delay": 2600,
+    "to": "vera"
+   },
+   {
+    "from": "vera",
+    "text": "good",
+    "delay": 2200
+   },
+   {
+    "from": "vera",
+    "text": "december",
+    "delay": 6500
+   }
+  ]
+ }
+}

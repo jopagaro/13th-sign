@@ -1,0 +1,10 @@
+# Godot's import cache
+.godot/
+# converted art: big, rebuilt from the web game by the tools in tools/ (dump_*.mjs, port_*.py, capture_glb.py, export_*.py),
+# and partly made from licensed packs that are not committed
+assets/roads/
+assets/places/
+assets/people/
+assets/capture/
+assets/cars/
+compare/
