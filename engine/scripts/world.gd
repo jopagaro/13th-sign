@@ -103,6 +103,8 @@ func _ready() -> void:
 	_hud()
 	veh = car; path = road
 	aria_car = Vehicle.new().setup("aria", Color(.66, .055, .06)); add_child(aria_car)   # Aria's car stays red
+	var ak := OmniLight3D.new(); ak.light_cull_mask = 2; ak.omni_range = 9; ak.light_energy = 1.4   # the same key light the Porsche has
+	ak.position = Vector3(1.2, 3.2, 3.6); aria_car.add_child(ak)
 	mbike = Vehicle.new().setup("d996", Color(.5, .05, .04)); add_child(mbike)
 	gemma_bike = Vehicle.new().setup("d996", Color(.024, .114, .64)); add_child(gemma_bike)
 	for v in [aria_car, mbike, gemma_bike]:
@@ -133,8 +135,7 @@ func _ready() -> void:
 			var f: PackedStringArray = c.split(",")
 			if frame == "": route.append(at_school(float(f[0]), float(f[1]), 0))
 			else: route.append([frame, float(f[0]), float(f[1])])
-		var first = route.pop_front()
-		if not args.has("from"): pos = first   # with a story step, the step itself puts Eli where he is
+		if not args.has("from"): pos = route.pop_front()   # with a story step, the step itself puts Eli where he is
 	if args.has("drive"):
 		mode = "car"; eli.visible = false
 		for w in [[-6, -50], [0, -56], [0, -70]]: route.append(at_school(w[0], w[1], 0))
@@ -219,6 +220,7 @@ func road_sx(p: Vector3) -> Vector2: return path.sx_of(p, s_now)
 func ground(p: Vector3, reach := .55) -> float:
 	var h := _ray(p + Vector3.UP * reach, p - Vector3.UP * 2.5)
 	if h: return h.position.y
+	if where(p) in ["siberia", "altair", "hall", "room", "wing", "classroom"]: return p.y   # a floor with no collision under it: keep level
 	var sx := road_sx(p); return path.at(sx.x, sx.y).y
 
 ## walls: how far one can go from p along d (horizontal) at knee and chest height
@@ -310,6 +312,7 @@ func _walk(a: Dictionary, dt: float) -> void:
 				if not found: step = Vector3.ZERO
 	var nxt := pos + step
 	var g := ground(nxt)
+	if args.has("dbg") and ticks % 20 == 0: print("walk ", places.siberia.to_local(pos), " g-y ", snappedf(g - pos.y, .01), " step ", snappedf(step.length(), .001), " hit ", _ray(nxt + Vector3.UP * .55, nxt - Vector3.UP * 2.5).get("collider", null), " ", _ray(nxt + Vector3.UP * .55, nxt - Vector3.UP * 2.5).get("position", null))
 	# up a step or down a step, never off a ledge or a landing into the stairwell
 	if g - pos.y < .5 and pos.y - g < .45: pos = Vector3(nxt.x, g, nxt.z)
 	elif step.length() > 0:
@@ -382,10 +385,10 @@ func where(p: Vector3) -> String:
 func in_place(n: String, x: float, y: float, z := 0.0) -> Vector3: return places[n].to_global(Place.web([x, y, z]))
 func place_yaw(n: String, h: float) -> float: return -h + places[n].global_rotation.y
 
-func _person(who: String, n: String, x: float, y: float, h: float, clip := "idle") -> void:
+func _person(who: String, n: String, x: float, y: float, h: float, clip := "idle", z := 0.0) -> void:
 	var p: Person = people.get(who)
 	if p == null: p = Person.new().setup(who); add_child(p); people[who] = p
-	p.visible = true; p.position = in_place(n, x, y); p.rotation.y = place_yaw(n, h) + PI; p.play(clip)
+	p.visible = true; p.position = in_place(n, x, y, z); p.rotation.y = place_yaw(n, h) + PI; p.play(clip)
 
 func _clear_people() -> void:
 	for p in people.values(): p.visible = false
@@ -443,14 +446,14 @@ func on_step(id: String) -> void:
 		"cruise":
 			guide_s = paths.cruise.sx_of(aria_car.global_position).x; guide_v = 0.0
 		"siberia":
-			_person("s06", "siberia", 1.6, -13.6, PI * .9, "idle")      # Aria at the door (her own figure has not been made yet)
+			_person("s06", "siberia", 1.6, -13.6, PI * .9, "idle", .85)      # Aria at the door (her own figure has not been made yet)
 			_person("s07", "siberia", -3.75, 15.35, PI / 2, "idle")     # Gemma, by the bikes
 			_person("s08", "siberia", 2.4, 8.0, -PI / 2, "talk")        # Theo
 			_person("s09", "siberia", 4.6, 12.0, -PI / 2, "idle")       # behind the bar
 			mbike.visible = true; _put_car(mbike, roads.gemini.surface(SIB_GEMINI - 5, 2.4, 0).origin, _yaw_on(roads.gemini, SIB_GEMINI - 5))
 			gemma_bike.visible = true; _put_car(gemma_bike, roads.gemini.surface(1.5, -1.6, 0).origin, _yaw_on(roads.gemini, 1.5))
 		"gemini":
-			_person("s06", "siberia", 1.6, -13.6, PI * .9, "idle")
+			_person("s06", "siberia", 1.6, -13.6, PI * .9, "idle", .85)
 		"going-home":
 			set_hour("night")
 			_siberia_jump()
@@ -764,7 +767,7 @@ func _stage(id: String) -> void:
 			var c: Road = roads["altair-to-siberia"]
 			var t := c.surface(SIB_CRUISE - 8, 6.0, 0); _put_car(car, t.origin, t.basis.get_euler().y); cpos = t.origin; cyaw = t.basis.get_euler().y
 			_put_car(aria_car, c.surface(SIB_CRUISE + 14, 6.2, 0).origin, _yaw_on(c, SIB_CRUISE + 14))
-			mode = "foot"; eli.visible = true; pos = in_place("siberia", -1.2, -15.0); yaw = place_yaw("siberia", 0)
+			mode = "foot"; eli.visible = true; pos = in_place("siberia", -1.2, -15.0, .85); yaw = place_yaw("siberia", 0)
 		"gemini":
 			var c: Road = roads["altair-to-siberia"]
 			var t := c.surface(SIB_CRUISE - 8, 6.0, 0); _put_car(car, t.origin, t.basis.get_euler().y)
@@ -783,6 +786,7 @@ func _stage(id: String) -> void:
 
 ## test runs (-- follow=1): drive along the step's road in the right-hand lane; on the drive to Siberia, pull in at its kerb
 func _follow() -> Dictionary:
+	if mission and not mission.sid() in ["aries", "cruise", "gemini", "race-home", "keep-up"]: return {f = -1.0 if cv > .3 else 0.0, t = 0.0}
 	var sx := road_sx(cpos); var lane := 2.0; var want := 16.0
 	if mission and mission.sid() == "cruise":
 		var stop_s := SIB_CRUISE - 8
