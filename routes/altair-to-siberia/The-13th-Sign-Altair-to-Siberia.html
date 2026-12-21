@@ -1,4 +1,36 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>The 13th Sign  ·  Altair To Siberia</title><style>
+<!doctype html><html lang="en"><head><script>/* The 13th Sign · the first thing a page does when another page has just handed over to it (#...j=<step>...).
+ * The builders put this file at the very top of every packed page, before the megabytes of data, so it runs at once.
+ *
+ * The page we came from left its last picture in sessionStorage (Sign13.join, ../systems/sign13.js). It is shown here over everything,
+ * in the same 16:9 box the scenes draw in, moving forward a little on its own (a CSS animation, so it keeps moving even while this page
+ * is busy loading). When this page draws its own first pictures, Sign13 lets them come up through it: no black between the two places.
+ * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades. */
+(function () {
+  'use strict';
+  var m = /[#&]j=([^&]*)/.exec(location.hash); if (!m) return;
+  var d = null, page = '';
+  try { page = decodeURIComponent(location.pathname.split('/').pop()); } catch (e) { /* keep '' */ }
+  try { d = JSON.parse(sessionStorage.getItem('s13.held') || 'null'); sessionStorage.removeItem('s13.held'); } catch (e) { d = null; }
+  if (d && (d.to !== page || !(Date.now() - d.at < 60000))) d = null;
+  var css = document.createElement('style');
+  css.textContent = '#s13-held{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;opacity:1}' +
+    '#s13-held i{position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:center/100% 100% no-repeat;' +
+    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.3,.45,.45,1) forwards}' +
+    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.07))}}';
+  var el = document.createElement('div'); el.id = 's13-held';
+  var pic = document.createElement('i'); el.appendChild(pic);
+  if (d && d.img) {
+    pic.style.backgroundImage = 'url(' + d.img + ')';
+    // the page we left says where the eye is going (a door, the car ahead): the picture moves toward that point
+    if (d.focus) { pic.style.setProperty('--ox', (d.focus[0] * 100) + '%'); pic.style.setProperty('--oy', (d.focus[1] * 100) + '%'); }
+    if (d.push) pic.style.setProperty('--to', String(d.push));
+    if (d.secs) pic.style.setProperty('--hold', d.secs + 's');
+  }
+  (document.head || document.documentElement).appendChild(css);
+  document.documentElement.appendChild(el);
+  window.S13HELD = { el: el, from: decodeURIComponent(m[1]), picture: !!(d && d.img), look: d && d.look || null, t0: performance.now(), gone: false };
+})();
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>The 13th Sign  ·  Altair To Siberia</title><style>
 *{box-sizing:border-box}html,body{background:#040509;color:#ffeacc;overflow:hidden;margin:0;height:100%;overscroll-behavior:none}body{display:grid;place-items:center;-webkit-user-select:none;user-select:none;touch-action:none;font:italic 17px Georgia}main{width:min(100vw,177.7778vh);aspect-ratio:16/9;position:relative;overflow:hidden;box-shadow:0 0 80px #030405}canvas{inset:0;width:100%;height:100%;position:absolute;display:block;outline:none}#status{position:absolute;text-align:center;top:46%;width:100%;letter-spacing:2px;line-height:1.6}#hud{cursor:pointer}
 </style></head><body><main><canvas id="scene" width="1280" height="720"></canvas><canvas id="hud" width="1280" height="720" tabindex="0" aria-label="The 13th Sign. Enter to start. Arrows to drive, space to slide, C changes camera, P pauses."></canvas><div id="status">Altair To Siberia &nbsp; / &nbsp; Loading</div></main>
 <script>
@@ -676,6 +708,7 @@ function roadFX(t,F){
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
+    J.frame();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -731,7 +764,7 @@ function roadFX(t,F){
       st.step = nxt ? nxt.id : null; if (!nxt) st.finished = true;
       M._obj = null; M.here = !!nxt && pageIs(nxt);
       S.save();
-      leave(nxt, skipped, opts || {});
+      leave(nxt, skipped, Object.assign({ from: cur.id }, opts || {}));
       return nxt;
     },
     /** Jump straight to a step (debug, chapter select). Navigates if the step lives on another page. */
@@ -783,9 +816,9 @@ function roadFX(t,F){
     for (let i = a.indexOf(step) + 1; i < a.length; i++) { if (skips(a[i])) continue; const u = sceneUrl(a[i]); if (u && baseName(u) !== here) return u; }
     return null;
   }
-  function travelUrl(step) {
+  function travelUrl(step, from) {
     const u = sceneUrl(step); const n = nextSceneAfter(step);
-    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
+    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + (from ? 'j=' + encodeURIComponent(from) + '&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
   function enterStep() {
     const s = M.step(); if (!s) return;
@@ -807,6 +840,9 @@ function roadFX(t,F){
     const same = nxt && pageIs(nxt);
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
+    if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
         if (!nxt) {
@@ -836,6 +872,76 @@ function roadFX(t,F){
     let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
     return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
   }
+  // ---------------------------------------------------------------- joins: on to the next page without black
+  // Leaving: the page's last picture is drawn once more and copied; the next page (../systems/held.js, at the top of every packed page)
+  // shows it at once, moving forward a little, and lets its own first live pictures come up through it. In the Mac app this page stays
+  // alive and moving while the next one loads beside it, and the app crossfades the two (../mac-demo/main.swift).
+  //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
+  //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
+  //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
+  //                                 window.ready is true and two frames have been drawn
+  //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
+  const J = S.join = {
+    on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
+    /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
+    still() {
+      if (!doc) return null;
+      try {
+        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        if (!cs.length) return null;
+        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
+        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+        g.drawImage(main, 0, 0, w, h);
+        // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
+        const px = g.getImageData(0, 0, w, h).data; let lit = 0; for (let y = 1; y < 8; y++) for (let x = 1; x < 8; x++) { const i = ((y * h / 8 | 0) * w + (x * w / 8 | 0)) * 4; if (px[i] + px[i + 1] + px[i + 2] > 6) lit++; }
+        if (lit < 3) return null;
+        for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
+        g.globalAlpha = 1;
+        return o.toDataURL('image/jpeg', 0.86);
+      } catch (err) { report(err); return null; }
+    },
+    /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
+    grab() {
+      return new Promise(res => {
+        const raf = root.requestAnimationFrame; let n = 0, done = false;
+        const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
+        if (!raf) { fin(J.still()); return; }
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
+        root.setTimeout(() => fin(J.still()), 500);
+      });
+    },
+    /** Go on to url (made by travelUrl with j=). */
+    go(url) {
+      J.t0 = root.performance ? root.performance.now() : 0;
+      const app = J.app();
+      if (app) {
+        try {
+          app.postMessage({ go: new root.URL(url, root.location.href).href });
+          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
+          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
+          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
+          return Promise.resolve();
+        } catch (err) { report(err); }
+      }
+      return J.grab().then(img => {
+        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
+        env.go(url);
+      });
+    },
+    /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
+    release(ms) {
+      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const app = J.app();
+      if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
+      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      root.setTimeout(() => H.el.remove(), ms + 120);
+    },
+    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+  };
+
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
   S.settled = function () { return pending; };
 
@@ -876,8 +982,9 @@ function roadFX(t,F){
     S.manual = !!opts.manual;
     if (doc && !doc.body) { doc.addEventListener('DOMContentLoaded', () => S.boot(opts)); return S; }
     ui.mount();
-    if (opts.fadeIn !== false) ui.black(true);
     const h = readHash(); alone = 'alone' in h;
+    if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
+    if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
@@ -897,11 +1004,12 @@ function roadFX(t,F){
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (opts.fadeIn !== false) {
+      if (J.arriving) { if (card) ui.card(card, 2600); }
+      else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
       } else if (card) ui.card(card, 2300);
-    } else { ui.objective(); if (opts.fadeIn !== false) ui.fade(false); }
+    } else { ui.objective(); if (opts.fadeIn !== false && !J.arriving) ui.fade(false); }
     emit('boot');
     return S;
   };
@@ -1749,6 +1857,8 @@ function roadFX(t,F){
  *   hold       milliseconds the chapter card stands on black before the picture comes up (900 if absent)
  *   nocard     function (S) -> true to leave the chapter card out
  *   place      what PLAY.html's Continue button calls this step
+ *   join       { focus: [x, y], push, secs }: when the next step is on another page, how the last picture moves while that page loads
+ *              (Sign13.join in ../systems/sign13.js, ../systems/held.js). Without it the picture moves on a little toward the middle.
  *   off        set by RUN below: the step is left out, with no card and no mention
  *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
  *              With Sign13.config.skipTodo = false, todo steps that do name a scene are played anyway.
@@ -1838,12 +1948,15 @@ function roadFX(t,F){
     },
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Reach the Porsche'
+      objective: 'Reach the Porsche',
+      // the hand-over to the race (Sign13.join): the quad's last picture, seen from above the car, moves on a little until the race's first comes up through it
+      join: { focus: [0.45, 0.62], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
       id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
-      objective: 'Keep up with Vera'
+      objective: 'Keep up with Vera',
+      join: { focus: [0.52, 0.74], push: 1.5, secs: 4 }          // on toward the Porsche at the kerb: Marlowe Street begins beside it
     },
     {
       id: 'altair-street', scene: ALTAIR, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
@@ -1869,7 +1982,8 @@ function roadFX(t,F){
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria'
+      objective: 'Follow Aria',
+      join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
@@ -4021,7 +4135,7 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
  // race.js reads ROUTE after this file: too late also goes on, and the crane shot lasts as long as the talk on the line
  ROUTE.failGo=true;if(T.when)ROUTE.when=T.when;if(grid.length)ROUTE.flyby=max(ROUTE.flyby||4.2,2.4+lengthOf(grid));
  // the card stands there, also after a reload, until the road is ready
- const card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;if(card){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}
+ const card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;if(card&&!S.join.arriving){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}   // reached by a join: the last picture of the page before stands there instead (../systems/held.js)
  const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);wrap();if(card){document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500)}S.ui.fade(false);
   const box=document.querySelector('.s13'),tell=setInterval(()=>{if(clock<21.5)return;box.classList.toggle('racing',clock<28&&!r.end);if(clock>=28)clearInterval(tell)},250)},30);
 
@@ -5148,15 +5262,17 @@ function splitHUD(S,t){
  ctx.restore()
 }
 // Hand-off ending (only with #next=...): letterbox, a caption instead of the full result card, then black.
+// In the Friday run the next page takes over without black (Sign13.join): no fade, and no result card while it loads.
+const joinOut=()=>!!(window.Sign13&&Sign13.join&&Sign13.join.on&&Sign13.mission&&(Sign13.mission.here||Sign13.transitioning));
 function parkCard(S){
- if(S.end>PARK.go+2.5){result(S,false);return}
+ if(S.end>PARK.go+2.5&&!(leaving&&joinOut())){result(S,false);return}
  let e=S.end,a=sm(.35,1.15,e)*(1-sm(3.6,4.15,e)),b=round(32*sm(.2,1.3,e));
  ctx.save();fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
  ctx.globalAlpha=a;fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
  const [head,line]=verdict(S),part=line.split('     /     ');
  txt(part.slice(0,2).join('    /    '),66,544,small,gold,'left',2.35);txt(head,64,589,'italic 54px Georgia,serif',pearl);if(part[2])txt(part[2],68,636,small,pearl,'left',1.7);
  ctx.restore();
- fill(0,0,1280,720,'rgba(2,2,4,'+sm(PARK.fade,PARK.fade+.95,e)+')')
+ if(!joinOut())fill(0,0,1280,720,'rgba(2,2,4,'+sm(PARK.fade,PARK.fade+.95,e)+')')
 }
 function paint(t,S=r,view=cam,mode='play',video=false){
  let F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);
