@@ -155,7 +155,7 @@
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
-      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia, 3:15 AM',
+      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia',
       objective: S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing',
       onEnter(S) { S.phone.receiveScript('charlie-room-checks'); },
       done: goalAnd('going-home', S => S.phone.delivered('charlie-room-checks'))
@@ -169,7 +169,7 @@
       objective: 'Cross the quad and get to Room 207'
     },
     {
-      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207, 3:40 AM',
+      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207',
       objective: 'Get into bed'
     }
   ];

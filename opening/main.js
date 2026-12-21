@@ -13,8 +13,8 @@ const director={lapse:0,day:true,
   if(schoolwalk&&schoolwalkCrossed(d,from,to))return;
   if(this.home){
    if(n==='room'){scene13('dorm-night',{fade:2});if(stp()==='service-entrance')$S.goal()}
-   if(n==='hall')scene13('dorm-hall',{fade:2});
-   if(n==='yard')scene13('campus-night',{fade:2});
+   if(n==='hall'){scene13('dorm-hall',{fade:2});if(stp()==='service-entrance')$S.mission.objective('Get up to Room 207')}
+   if(n==='yard'){scene13('campus-night',{fade:2});if(stp()==='service-entrance')$S.mission.objective(null)}
    return
   }
   if(d.name==='en'&&n==='hall'){if(stp()==='classroom')$S.goal();scene13('dorm-hall',{fade:3})}

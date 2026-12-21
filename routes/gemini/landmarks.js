@@ -649,7 +649,7 @@ function canal(){
  warehouse(3676,3732,-1,{fl:3,bays:'RDSWDR',c:BRK,lit:.22,tank:8,fire:[14]});
  const pp=[];for(let s=3500;s<3735;s+=39){sel(s);const n=phonePole(fr(s,kerbAt(s)+2.2),0,0,9.6);if(pp.length)n.forEach((p,i)=>wire(pp[i],p,.7,.014));pp.splice(0,4,...n)}
  gantryLine(3566,3798);for(const s of [3520,3650,3718]){sel(s);steamSoft(fr(s,3.6*(s%4?1:-1)))}clutter(3560,3730,1,2.1);clutter(3560,3730,-1,2.1);
- // and round to Foundry Street, a wall of brick dead ahead
+ // and round to Kessler Street, a wall of brick dead ahead
  for(const e of [-1,1])verge(3730,3808,e,2.5,[.18,.175,.17],4);jersey(3734,3804,1,CONC,[.5,.06,.04]);armco(3734,3804,-1);chevrons(3740,3796,1);sel(3770);warehouseAt(inner(fr(3732),64,0,0,-PI/2),-44,40,{fl:4,bays:'DDRSDDWDR',c:BRKD,lit:.2,ghost:['ghostBond',46,13.6,0,.195],tank:10,fire:[-14]})
 }
 function barge(F,u,v,k){const z=SEA+1.6;extr(F,[[u-17,SEA-.5],[u+17,SEA-.5],[u+19,z],[u-19,z]],v-3,v+3,[.07,.065,.06],8,.2);box(F,u-12,u+14,v-2.3,v+2.3,z,z+.9,[[.2,.07,.04],[.08,.14,.12],[.12,.12,.13]][k],5);extr(F,[[u-17.5,z],[u-13,z],[u-13.2,z+2.3],[u-17.3,z+2.3]],v-1.8,v+1.8,[.4,.39,.36],8,.1);for(const e of [-1,1])wall(F,v+e*1.83,u-16.6,u-14,z+1.1,z+1.9,[.7,.42,.17],7);glow(F(u-15,v,z+2.8),WARM,1.5);lamp(F(u-15,v,z+4),WARM,20,12)}

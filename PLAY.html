@@ -62,7 +62,10 @@ Driving: W A S D or arrows, Shift for boost, Space to drift (hold it through a b
 <script>
 // The run: systems/friday.js says which scenes it has and in what order; systems/README.md explains the opening clip.
 const S=Sign13,$=id=>document.getElementById(id),meta=Sign13Data.missionMeta.friday;S.config.depth=0;
-function offer(){S.load();const s=S.mission.step(),b=$('continue');b.hidden=!s;if(s)b.lastElementChild.textContent=(s.place||s.id)+', '+S.time.label()}
+// Continue names the saved step and the time it will begin at: a step that has not been entered yet starts at its own time, as its card says
+function offer(){S.load();const s=S.mission.step(),b=$('continue');b.hidden=!s;if(!s)return;let t=S.state.clock;
+ if(s.time&&S.state.entered!==s.id){const [h,m]=s.time.split(':').map(Number),d=Math.floor(t/1440)*1440+h*60+m;t=d<t?d+1440:d}
+ b.lastElementChild.textContent=(s.place||s.id)+', '+S.time.label(t)}
 let busy=false;
 function begin(seen){S.mission.start('friday');if(seen)for(const f of ['clip.opening','dlg.classroom','contact.vera'])S.flag(f,1);S.save();S.go()}
 // The opening clip, if the file is there: it plays first and can be skipped. If it is missing or will not play, the run starts in the classroom.
