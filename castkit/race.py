@@ -392,7 +392,7 @@ def f_m1():folk('f_m1','73_Lyle_Signature')
 @person
 def f_m2():folk('f_m2','71_PhilippeBeaumont_Signature')
 @person
-def f_m3():folk('f_m3','65_OdellCrane_Signature')
+def f_m3():folk('f_m3','76_MrMoretti_Signature',cloth=(.8,.7,.55),hair=(1.6,1.4,1.2))
 @person
 def f_m4():folk('f_m4','75_MrWalsh_Signature')
 @person
@@ -400,11 +400,11 @@ def f_m5():folk('f_m5','74_LowellKingsleyJr_Signature',cloth=(.75,.6,.5),hair=(.
 @person
 def f_m6():folk('f_m6','30_MrBriggs_Signature')
 @person
-def f_m7():folk('f_m7','61_Marcus_Signature',cloth=(.35,.75,1.6))
+def f_m7():folk('f_m7','75_MrWalsh_Signature',cloth=(.55,.75,1.15),hair=(.3,.25,.22))
 @person
 def f_w1():folk('f_w1','64_GirlontheWalkway_Signature')
 @person
-def f_w2():folk('f_w2','66_PrudenceWhitlock_Signature')
+def f_w2():folk('f_w2','78_CeliaThayer_Signature')
 @person
 def f_w3():folk('f_w3','64_GirlontheWalkway_Signature',cloth=(1,.22,.25),hair=(3,1.7,1))
 @person
