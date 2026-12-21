@@ -56,6 +56,7 @@ await until(p=>p.dialog,'Vera');
 await until(advance,'Vera done');
 await walk(.74,11.3,.1,p=>p.state==='meet');
 await until(async p=>{if(p.stage===2)return true;await advance(p);return false},'Aria',30000);
+await walk(.45,1.6,.3);          // into the line of the narrow way to the vestibule first: from the bar the straight line catches its corner
 await walk(.54,-2.7,.3);
 await until(advance,'on the way out');
 await walk(.54,-5.25,.15,p=>p.id==='leaving');

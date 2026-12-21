@@ -6,10 +6,10 @@ const run=()=>$S.mission.here,stp=()=>run()&&$S.mission.step()?$S.mission.step()
 const words=id=>((window.Sign13Data||{}).dialogue||{})[id],ease=(k,dt)=>1-Math.exp(-k*dt),dist=(p,x,y)=>Math.hypot(p.x-x,p.y-y);
 // is there a step of its own for the way home (systems/friday.js, 'leaving')?
 const hasLeaving=()=>{const s=$S.mission.find&&$S.mission.find('leaving');return !!s&&!s.off};
-let D,dw,S,C,street,club;                            // the door, its doorway, the two scenes and their stages
+let D,dw,S,C,street,club,ELI;                        // the door, its doorway, the two scenes and their stages; Eli's actor (../opening/people/actor.js)
 const director={met:false,out:false,
  // ---------- through the doorway
- crossed(d,from,to){if(to===club){if(stp()==='altair-street')$S.goal();C.$('place').lastChild.textContent='Port Aurelia \u00b7 '+(run()?$S.time.label():'23:24')}
+ crossed(d,from,to){ELI.cross(d,from);if(to===club){if(stp()==='altair-street')$S.goal();C.$('place').lastChild.textContent='Port Aurelia \u00b7 '+(run()?$S.time.label():'23:24')}
   else if(this.met&&!this.out){this.out=true;if(run()){if(stp()==='altair'&&hasLeaving())$S.goal();else $S.flag('altair.out',1);$S.save();S.$('place').lastChild.textContent='Downtown Port Aurelia \u00b7 Friday \u00b7 '+$S.time.label()}}
   const s=snd();if(s){s.scene(to===club?'altair-corridor':'altair-street',{intro:false,fade:1.2});this.hear(9)}},
  // ---------- his hand on the door. From the street he steps beside the pull, draws the leaf toward him and lets go of it half way; from inside he leans on it and goes
@@ -100,7 +100,9 @@ const director={met:false,out:false,
    if(shut!==dw.shut)glide(()=>dw.shut=shut);
    const coming=a===club&&this.met&&p.y<C.VY+2.4;if(D.to&&r>1.75&&cs<-.25&&!drift&&!this.act&&!hold&&!coming)D.swing(0);else if(!D.to&&(r<1.15||hold)&&D.a>.15&&!this.act){dw.shut=false;D.swing(1)}}
   else if(dw.isOpen&&s.free&&D.to&&!this.vera.hold&&!this.act)D.swing(0);
-  this.hear(dt);this.hud()}};
+  this.hear(dt);this.hud();this.eli(dt)},
+ // ---------- Eli's body follows where the scene has put him: his walk, the car, his hands and mouth when he speaks
+ eli(dt){const s=active.scene,p=s.player;ELI.step(dt,p,{car:active===street?S.CAR:null,talking:p.clip==='talk'})}};
 // a way round the furniture: steps of 12 cm on a grid, then only the corners that matter
 function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[1]<=y&&y<=q[3])&&!s.BOXES.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]),key=(i,j)=>i*1000+j,at=k=>[b[0]+(Math.floor(k/1000)-500)*g,b[1]+(k%1000-500)*g],
   clear=(p,q)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.05);for(let i=1;i<n;i++)if(!ok(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n))return false;return true};
@@ -115,9 +117,11 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[
  const id=stp()||'altair-street',inside=id==='altair',left=inside?$S.mission.tasksLeft():2,outAgain=id==='leaving'||inside&&left===0&&!!$S.flag('altair.out');
  $S.ui.card({date:$S.time.dateLabel(),title:'Altair',sub:run()?$S.time.label():'11:20 PM'},6e5);await new Promise(r=>setTimeout(r,480));
  const set=async o=>({info:o.info,bin:await unzip(o.bin),anim:await unzip(o.anim),atlas:o.atlas}),hero={info:Z.info,bin:await unzip(Z.bin),anim:await unzip(Z.anim)};
- const women=await set(Z.women),men=await set(Z.men),veh={meshes:Z.veh.meshes,bin:await unzip(Z.veh.bin)},car=await unzip(Z.car),ecar=Z.ecar,atlas=Z.atlas;window.PACK=null;ARM=findArm(hero.bin,hero.info);times.unpack=performance.now()-t0|0;
+ // Eli on the men's body: the mesh is drawn by the crowd engine, the pose comes from motion.js
+ const eli={...Z.eli,bin:await unzip(Z.eli.bin),morph:await unzip(Z.eli.morph)},LIB=Motion.load(Z.motion.info,(await unzip(Z.motion.bin)).buffer);ELI=EliActor(LIB,Motion.body(Z.motion.body),eli.info,(x,y)=>active.scene.gz(x,y));
+ const women=await set(Z.women),men=await set(Z.men),veh={meshes:Z.veh.meshes,bin:await unzip(Z.veh.bin)},car=await unzip(Z.car),ecar=Z.ecar,atlas=Z.atlas;window.PACK=null;ARM=findArm(eli.bin,eli.info);times.unpack=performance.now()-t0|0;
  const begun=async e=>{await e.start();await new Promise(r=>setTimeout(r,0));return e.scene};
- club=makeScene('club',{...hero,atlas,women,men},{press:()=>director.press(),finish:()=>director.finish(),shot:L=>director.shot(L)});
+ club=makeScene('club',{...hero,atlas,women,men,eli},{press:()=>director.press(),finish:()=>director.finish(),shot:L=>director.shot(L)});
  street=makeScene('street',{info:hero.info,women,men,veh,car,ecar},{press:()=>director.press(),out:()=>director.onStreet(),ariaLook:()=>C.LOOKS[C.who('Aria').look],
   // the camera does not go through the open leaf
   clear:(x,y,z)=>{if(!D||D.a<.02||z>3.25)return true;const [hx,hy]=D.la.hinge,[ex,ey]=D.la.place(S.XR-.03,S.DY-.008),dx=ex-hx,dy=ey-hy,k=clamp(((x-hx)*dx+(y-hy)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-hx-dx*k,y-hy-dy*k)>.13}});
@@ -131,7 +135,7 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[
  S.reset();C.reset();C.$('toast').style.display='none';S.$('place').lastChild.textContent='Downtown Port Aurelia \u00b7 Friday \u00b7 '+(run()?$S.time.label():'11:20 PM');C.$('place').lastChild.textContent='Port Aurelia \u00b7 '+(run()?$S.time.label():'23:24');
  // every view the door can show is drawn once behind the card, so that nothing is made ready in the middle of a step
  const put=(s,x,y,h,z=0)=>{Object.assign(s.player,{x,y,h,z,v:0,vx:0,vy:0});s.cam={camX:x,camY:y,camZ:z,camYaw:h,camPitch:.1}},alone=(env,f)=>()=>{const o=dw.isOpen;dw.set(false);active=env;f();dw.set(o)},look=(env,eye,at)=>()=>{active=env;picture({eye,at,fov:.95})};
- active=street;size();put(S,XR-1.1,DY-.3,PI/2,S.KH);D.set(1);street.gap.set([1,XR-1,DY-1]);const t1=performance.now();for(let i=0;i<3;i++){S.live(1/60);C.live(1/60);picture()}wait1();times.warm=performance.now()-t1|0;
+ active=street;size();put(S,XR-1.1,DY-.3,PI/2,S.KH);director.eli(1/60);D.set(1);street.gap.set([1,XR-1,DY-1]);const t1=performance.now();for(let i=0;i<3;i++){S.live(1/60);C.live(1/60);picture()}wait1();times.warm=performance.now()-t1|0;
  times.ms=measure([look(street,[XR-3.2,DY-.6,1.75],[XR,DY-.54,1.5]),look(club,[.5,-1.2,1.6],[.5,-4.6,1.4]),alone(club,()=>picture({eye:[.2,2.2,1.6],at:[.5,10,1.4],fov:.95})),alone(street,()=>picture({eye:[6.6,18.2,1.7],at:[9,25,1.6],fov:.95}))]);times.q=+quality.toFixed(2);
  D.set(0);street.gap.fill(0);S.reset();C.reset();
  const begin=env=>{active=env;for(const n in scenes)scenes[n].host.style.opacity=scenes[n]===env?1:0},hearAs=n=>{const q=snd();if(q){const bar=run()&&$S.flag('music.bar');if(bar&&inside)q.music.play('altair',{from:bar,intro:false,fade:.6});q.scene(n,{intro:false,fade:1})}};
@@ -152,5 +156,5 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[
    }
    else{begin(club);put(C,.5,10.4,PI);director.M={x:a.x,y:a.y,v:0,h:-PI/2,trail:[]};hearAs('altair')}if(run()&&!outAgain)$S.mission.objective('Leave with Aria')}
   else{C.stage=left<2?1:0;begin(club);if(left<2){put(C,.3,6.4,0);hearAs('altair')}else hearAs('altair-corridor')}}
- last=performance.now();requestAnimationFrame(loop);times.all=performance.now()-t0|0;window.ready=true;
+ director.eli(1/60);last=performance.now();requestAnimationFrame(loop);times.all=performance.now()-t0|0;window.ready=true;
  $S.manual=false;$S.ui.card({date:$S.time.dateLabel(),title:'Altair',sub:run()?$S.time.label():'11:20 PM'},id==='altair-street'?1500:50);setTimeout(()=>$S.ui.fade(false),120)})().catch(e=>{console.error(e.stack||e);window.ready='failed '+e.message});

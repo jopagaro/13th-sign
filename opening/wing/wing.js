@@ -6,15 +6,16 @@
 const occ=[];
 /*#plan.js*/
 // ---------- everybody here: where they stand, or the way they go ----------
+// nobody stops or crosses on the line from the stair to the west door (x 22.6 to 24.5, y -.6 to 1): the camera is there when he steps out into the quad
 // the way down: along the corridor, through the arch, round the stair, and what each does at the two ends of it
 const DOWNWAY=o=>[[25.2,5.35+o],[23.4+o,5.0],[23.4+o,3.9],[23.7,3.05+o],[26.6,3.05+o],[27.65+o,2.6+o],[27.65+o,-2.1],[27.5+o,-2.95],[26.4,-3.0+o],[22.7,-3.0+o],[21.85,-2.7+o]],UPWAY=o=>DOWNWAY(o).reverse();
 const CAST=[
- {who:'s10',look:7,at:[27.6,5.45,-PI/2],sp:1.28,path:[...DOWNWAY(.12),[22.1,-1.0],[23.2,.9,{wait:14,h:1.0,clip:'talk'}],[22.0,-1.2],...UPWAY(.12),[29.6,5.6],[31.3,3.0,{wait:16,h:1.9,clip:'talk'}]]},
+ {who:'s10',look:7,at:[27.6,5.45,-PI/2],sp:1.28,path:[...DOWNWAY(.12),[22.1,-1.0],[22.2,1.6],[23.45,2.05,{wait:14,h:2.18,clip:'talk'}],[22.2,1.6],[22.0,-1.2],...UPWAY(.12),[29.6,5.6],[31.3,3.0,{wait:16,h:1.9,clip:'talk'}]]},
  {who:'s12',look:4,at:[28.6,5.95,-PI/2],sp:1.2,path:[...DOWNWAY(-.16),[21.9,-.6],[22.2,2.9,{wait:19,h:0}],[21.9,-.9],...UPWAY(-.16),[28.2,5.4,{wait:9,h:-PI/2}]]},
  {who:'toby',look:2,at:[24.15,1.5,2.5],home:2.5,clip:'talk'},{who:'s04',look:5,at:[24.75,.75,-.7],home:-.7,clip:'idle'},{who:'s07',look:8,at:[25.0,1.5,-1.75],home:-1.75,clip:'talk'},
  {who:'s05',look:3,at:[24.75,6.28,0],home:.12},{who:'sebastian',look:1,at:[26.05,6.05,1.9],home:1.9,clip:'talk'},{who:'s09',look:6,at:[26.95,5.95,-1.75],home:-1.75,clip:'idle'},
  {who:'s13',look:9,at:[30.35,2.15,-PI/2],home:-PI/2},
- {who:'s11',look:10,at:[23.6,-3.05,PI/2],sp:1.16,hold:3,path:[[26.6,-3.0],[27.6,-2.7],[27.65,2.5],[26.8,3.05],[23.6,3.1],[23.35,3.9],[23.4,4.9],[24.8,5.5],[28.0,5.5],[30.6,5.2],[32.9,2.6,{wait:21,h:PI/2}],[30.6,5.3],...DOWNWAY(0),[21.9,.2],[26.9,2.8,{wait:17,h:0}],[23.0,-.9],[21.95,-2.6],[22.8,-3.0]]}],NCH=CAST.length+1,NW=4;
+ {who:'s11',look:10,at:[23.6,-3.05,PI/2],sp:1.16,hold:3,path:[[26.6,-3.0],[27.6,-2.7],[27.65,2.5],[26.8,3.05],[23.6,3.1],[23.35,3.9],[23.4,4.9],[24.8,5.5],[28.0,5.5],[30.6,5.2],[32.9,2.6,{wait:21,h:PI/2}],[30.6,5.3],...DOWNWAY(0),[21.9,.2],[22.3,1.9],[26.9,2.8,{wait:17,h:0}],[22.4,2.2],[22.1,-.9],[21.95,-2.6],[22.8,-3.0]]}],NCH=CAST.length+1,NW=4;
 // ---------- Room 12's door as it is seen from here, and the two leaves of the west door; hung in their openings by main.js ----------
 const LEAF=[],LEAFN=[],LEAFS=[];
 {const x=DOOR12,y=CY1+.2,keep=G.length;py(y-.04,-1,x-.455,x+.455,Z3+.012,Z3+2.142,44);py(y-.002,1,x-.455,x+.455,Z3+.012,Z3+2.142,44);for(const s of [-1,1])px(x+s*.455,s,y-.04,y,Z3+.012,Z3+2.142,13);pz(Z3+2.142,x-.455,y-.04,x+.455,y,13);box(x-.42,y-.046,Z3+.05,x+.42,y-.04,Z3+.25,5);ball([x-.37,y-.085,Z3+1.02],.028,5);rod([x-.37,y-.04,Z3+1.02],[x-.37,y-.085,Z3+1.02],.011,5);

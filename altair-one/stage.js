@@ -34,7 +34,9 @@ function makeScene(name,data,hooks={}){
   hides(k,cam){if(!env.behind)return false;const d=env.open[0],[s,t]=d.local(env,cam[0],cam[1]),[s2,t2]=d.local(env,k.x,k.y);if(s<=0||s2>-.3)return false;return Math.abs(t+(t2-t)*s/(s-s2))>d.half+.45},
   drawLeaves(mirrored){for(const l of env.leaves)l.paint(env,mirrored);if(mirrored&&env.glow&&env.open.length)env.glow.draw();env.drawProps(0)},
   drawProps(clear){for(const n in env.props){const q=env.props[n];if(q.on&&!!q.clear===!!clear)q.draw()}},
-  reach(pose,c){if(hand.k>0)armTo(pose,c,env)},...hooks};
+  reach(pose,c){if(hand.k>0)armTo(pose,c,env)},
+  // Eli: his body as motion.js has it this frame (ELI in night.js), with his hand on the door
+  eliPose(pose,c){ELI.pose(pose);if(hand.k>0)armTo(pose,c,env)},...hooks};
  const doc={getElementById:id=>id==='scene'?cv:root.getElementById(id),createElement:t=>document.createElement(t),get pointerLockElement(){return document.pointerLockElement},exitPointerLock(){document.exitPointerLock()}};
  const win={DATA:data,location,get Sign13(){return window.Sign13},get Sound13(){return window.Sound13},get EnterCar(){return window.EnterCar}};
  const listen=(type,f)=>window.addEventListener(type,e=>{if((type==='keydown'||type==='pointermove')&&active!==env)return;f(e)});
@@ -76,7 +78,7 @@ function door(d,la,lb,{pull=1.15,top=.95,fall=.62,onShut}={}){const D={d,la,lb,a
 
 // ---------- his hand on the door ----------
 // hand.at: the point in the active scene his right hand goes to, hand.k: how much. The only place that knows how: two bones, worked out on the skinning matrices of whatever
-// skeleton is in use (joints are found from the weights of the mesh, the arm by its bone names, or by number on the old 19-bone Eli).
+// skeleton is in use (joints are found from the weights of the mesh, the arm by its bone names (Eli on the men's 42 bones), or by number on the old 19-bone Eli).
 const hand={k:0,at:null,d:null,env:null};let ARM=null;
 function findArm(bin,info){const N=info.bone_names,b=N?['upperarm_r','lowerarm_r','hand_r'].map(n=>N.indexOf(n)):null,dv=new DataView(bin.buffer,bin.byteOffset),joint=(p,q)=>{let x=0,y=0,z=0,n=0;for(let i=0;i<info.verts;i++){const o=i*32;let a=0,c=0;for(let k=0;k<4;k++){const j=bin[o+20+k],w=bin[o+24+k];if(j===p)a+=w;if(j===q)c+=w}const m=Math.min(a,c);if(m>20){x+=m*dv.getFloat32(o,true);y+=m*dv.getFloat32(o+4,true);z+=m*dv.getFloat32(o+8,true);n+=m}}return n?[x/n,y/n,z/n]:null};
  if(b&&b.every(i=>i>=0)){const cl=N.indexOf('clavicle_r');return {b,tail:N.map((n,i)=>/_r$/.test(n)&&/index|middle|ring|pinky|thumb/.test(n)?i:-1).filter(i=>i>=0),s:joint(cl,b[0]),e:joint(b[0],b[1]),w:joint(b[1],b[2])}}

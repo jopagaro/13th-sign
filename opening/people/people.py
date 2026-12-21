@@ -9,8 +9,8 @@ Only used by `build.py --people <folder>`. The folder holds nothing but their da
 import json,gzip,base64,subprocess,sys,tempfile
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-# his place is kept, but he is not drawn: waiting for his new hair
-AWAY=['darius']
+# people whose place is kept but who are not drawn (Darius was here until his A1 low fade came in)
+AWAY=[]
 class Pack:
     def __init__(s,d):
         s.d=Path(d);s.vera=(s.d/'vera/f.json').exists();s.js,s.gl=[(s.d/'crowd'/f).read_text() for f in ('crowd.js','crowd.glsl.js')]

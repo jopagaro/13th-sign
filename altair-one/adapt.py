@@ -1,5 +1,6 @@
 """Turns the two Altair pages' own sources (../altair-street/street.js, ../altair/altair.js) into two functions of one page. Every change finds an exact piece of the scene's
 text, so each scene is still written in its own folder only; if a piece is no longer there the build stops and says which."""
+import night
 class Src:
     def __init__(s,name,text):s.name,s.t=name,text
     def sub(s,old,new,n=1):
@@ -10,7 +11,7 @@ CAM=('camYaw','camPitch','camD','camX','camY','camZ','fovK')
 def common(s):
     """what both scenes need: the shared context, people and clips, no loop, no size change and no clear of their own"""
     s.sub("testing=location.search.includes('test');","testing=false;")
-    s.sub("const CROWD={};if(DATA.women)CROWD.f=crowdSet('f',DATA.women);if(DATA.men)CROWD.m=crowdSet('m',DATA.men);","const CROWD=ENV.crowd(()=>{const C={};if(DATA.women)C.f=crowdSet('f',DATA.women);if(DATA.men)C.m=crowdSet('m',DATA.men);return C});")
+    s.sub(night.MAKE,"const CROWD=ENV.crowd(()=>{const C={};"+night.SETS+"return C});")
     s.sub('{const w=new Image;w.src=S.src;','{if(S.tex)continue;const w=new Image;w.src=S.src;')
     if 'uniform vec4 B[126]' in s.t:s.sub('uniform vec4 B[126]','uniform vec4 B[135]')          # room for the three bones of Vera's pony tail
     s.sub('const b64=s=>{',"const b64=s=>{if(typeof s!=='string')return s;")
@@ -20,8 +21,15 @@ def common(s):
     # nobody is cut into two pictures at the door: near the opening both scenes light people with the same few lines (DOORLIGHT in stage.js), and the scene behind leaves out what is on this side
     s.sub('uniform sampler2D atlas;out vec4 frag;${W_DECL}','uniform sampler2D atlas;out vec4 frag;${W_DECL}\n${DOORLIGHT}')
     return s
+def eli(s):
+    """Eli on the men's body, moved by motion.js (../opening/people/actor.js): his mouth and eyelids in the character program, his pose from the actor, his look"""
+    s.t=night.vertex(s.t)
+    s.sub('function setPose(c){','function setPose(c){if(c===player)return ENV.eliPose(CROWD.e.pose,c);')
+    s.t+="\nObject.assign(player,womanLook({model:'e'}),{M:CROWD.e});"
+    return s
 def handle(s,extra=''):
-    s.t+='\nreturn {get cam(){return {'+','.join(CAM)+',since:clock-lastLook}},set cam(o){'+''.join('if(o.%s!==undefined)%s=o.%s;'%(c,c,c) for c in CAM)+'if(o.since!==undefined)lastLook=clock-o.since},'+\
+    eli(s)
+    s.t+='\nreturn {gz:floorZ,get cam(){return {'+','.join(CAM)+',since:clock-lastLook}},set cam(o){'+''.join('if(o.%s!==undefined)%s=o.%s;'%(c,c,c) for c in CAM)+'if(o.since!==undefined)lastLook=clock-o.since},'+\
       'get dragging(){return dragging},set dragging(v){dragging=v},get state(){return state},set state(v){state=v},get clock(){return clock},set clock(v){clock=v},drawWith:draw,set free(v){free=v},get free(){return free},set sim(v){sim=v},'+\
       "keys,player,npcs,chars,AREAS,BOXES,update,live,camera,camTarget,inC0,animate,$,LEAF,GLOW,PROPS:typeof HELMET==='undefined'?null:{helmet:HELMET,glass:VGLASS,drink:VDRINK}"+(','+extra if extra else '')+'};\n'
     return s
