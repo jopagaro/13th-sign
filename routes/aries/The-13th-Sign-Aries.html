@@ -913,6 +913,22 @@ function roadFX(t,F){
         root.setTimeout(() => fin(J.still()), 500);
       });
     },
+    /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
+    cross(change, ms) {
+      ms = ms == null ? 1100 : ms;
+      return J.grab().then(img => {
+        const main = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => !(c.closest && c.closest('.s13,#s13-held'))).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+        if (!img || !main) { change(); return; }
+        const b = main.getBoundingClientRect(), el = doc.createElement('img');
+        el.style.cssText = 'position:fixed;pointer-events:none;z-index:30;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;opacity:1;transition:opacity ' + ms + 'ms ease';
+        el.src = img;
+        const ready = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+        return ready.then(() => new Promise(res => {
+          doc.body.appendChild(el); change();
+          root.setTimeout(() => { void el.offsetWidth; el.style.opacity = '0'; root.setTimeout(() => { el.remove(); res(); }, ms + 60); }, 120);
+        }));
+      });
+    },
     /** Go on to url (made by travelUrl with j=). */
     go(url) {
       J.t0 = root.performance ? root.performance.now() : 0;
@@ -1518,7 +1534,7 @@ function roadFX(t,F){
     },
     phone() {
       if (!uiReady) return;
-      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0;
+      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0 && !Dlg.active;
       el.ph.classList.toggle('open', P.isOpen); el.ph.classList.toggle('peek', !!peek);
       el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active);
       const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
@@ -1536,7 +1552,8 @@ function roadFX(t,F){
     frame(dt) {
       if (!uiReady) return;
       ui.dlgFrame();
-      if (P.peekUntil > 0) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
+      if (P.peekUntil > 0 && ui.lastTalk !== !!Dlg.active) { ui.lastTalk = !!Dlg.active; ui.phone(); }        // the phone goes down while somebody is talking to him, and comes back after
+      if (P.peekUntil > 0 && !Dlg.active) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
       if (ui.bannerT > 0) { ui.bannerT -= dt; if (ui.bannerT <= 0) ui.banner = null; ui.dirty(); }
       const sc = P.screen(); if (sc.noteT > 0) { sc.noteT -= dt; if (sc.noteT <= 0) sc.note = null; ui.dirty(); }
       const minute = Math.floor(st.clock); if (minute !== ui.lastMinute) { ui.lastMinute = minute; ui.dirty(); }
