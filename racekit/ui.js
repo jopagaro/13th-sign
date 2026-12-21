@@ -176,8 +176,8 @@ function home(){
  txt(mobile?'TOUCH CONTROLS    /    LANDSCAPE':'WASD  or  ARROWS   Drive           SHIFT   Boost           SPACE   '+(ME==='bike'?'Rear brake':'Slide')+'           C   Camera           P   Pause',63,663,'bold 15px Arial',pearl,'left',.24);
  txt(best?'BEST    '+scoreTime(best):(finish/1000).toFixed(2)+' KM      /      '+(RT.mode==='cruise'?'DRIVE':RT.mode==='timetrial'?'AGAINST THE CLOCK':RT.opponents.length<2?'1 V 1':RT.opponents.length+1+' RACERS'),1219,663,small,gold,'right',1.7);credit()
 }
-// who made the people in the cars (ROUTE people:true); the licences ask for it
-function credit(){const c=data.people?data.people.index.credit:data.vera&&data.vera.info.credit;if(c)txt(c,640,700,'11px Arial','#ffeacc9c','center',.3)}
+// a line for whoever has to be named, when a road packs something that asks for it (data.credit)
+function credit(){if(data.credit)txt(data.credit,640,700,'11px Arial','#ffeacc9c','center',.3)}
 const ordinal=n=>n+(['th','st','nd','rd'][n]||'th');
 // heading and the line under it for every way a run can end: win, beaten, out of time, arrived
 function verdict(S){

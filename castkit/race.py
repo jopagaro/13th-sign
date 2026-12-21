@@ -1,0 +1,394 @@
+"""The new cast in the street races: riders on the motorcycles, drivers in the cars and people on the pavements, made from the cast's models.
+   python3 -B castkit/race.py <folder with the cast's .glb models> [vera] [eli] ...      without a name: everybody
+writes racekit/media/cast/<name>.json, .bin, .webp, read by racekit/rider.js and packed by racekit/pack.py (only the people a road needs). Afterwards build the roads again.
+Everybody keeps the skeleton, proportions, clothes and face of the model. The mesh is stored in the pose of the model's own clip (Ride, Drive), so that the race bends it only a little further;
+fingers are curled round a handlebar or a wheel rim. Kit axes: x right, y forward, z up, metres. A rider's bones are driven live by riderBones() in rider.js from J, the joints at rest;
+a driver sits in the 911's own coordinates (a car with another wheel says in its json how far to move them, `seat`) in five poses with the wheel turned from left to right."""
+import sys,warnings
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent));sys.dont_write_bytecode=True;warnings.filterwarnings('ignore')
+from forge import *
+np.seterr(all='ignore')
+OUT=Path(__file__).parent.parent/'racekit/media/cast';B=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
+SIDES='LR'
+BONES=['pelvis','spine','chest','neck','head','lid','visor','tail1','tail2','tail3']+[n+s for n in('clav','uparm','fore','hand','fing','tip','thumb','thigh','shin','foot','toe') for s in SIDES];BI={n:i for i,n in enumerate(BONES)}
+def bone_of(n):
+    m=re.match(r'(.+)\.([LR])$',n);b,s=(m[1],m[2]) if m else (n,'')
+    if b.startswith('Pony'):return 'tail'+n[-1]
+    b={'Root':'pelvis','Hips':'pelvis','Spine':'spine','Chest':'chest','Neck':'neck','Visor':'visor','Lid':'lid','Clavicle':'clav','UpperArm':'uparm','Forearm':'fore','Hand':'hand','Index':'fing','Middle':'fing','Ring':'fing','Little':'fing','Thumb':'thumb','Thigh':'thigh','Shin':'shin','Foot':'foot','Toe':'toe'}.get(b,'head')
+    return b if b in('head','lid') else b+s
+unit=lambda v:np.asarray(v,float)/np.linalg.norm(v)
+def about(a,t):
+    x,y,z=unit(a);c,s=np.cos(t),np.sin(t);K=np.array([[0,-z,y],[z,0,-x],[-y,x,0]]);return np.eye(3)+s*K+(1-c)*K@K
+class Body:
+    """a model: its joints at rest in kit axes, its hands' own axes, and its pieces"""
+    def __init__(s,f):
+        g=s.g=Glb(f);s.n=g.jn;s.i={n:k for k,n in enumerate(s.n)};s.par=g.par;s.p=g.rest@B.T;s.pieces=[]
+        for p in g.g['meshes'][0]['primitives']:
+            a=p['attributes'];m=g.g['materials'][p['material']];pb=m['pbrMetallicRoughness'];f0=np.array(pb.get('baseColorFactor',[1,1,1,1])[:3],float);n=g.g['accessors'][a['POSITION']]['count'];col=g.acc(a['COLOR_0'])[:,:3].astype(float) if 'COLOR_0' in a else None;im=None
+            if 'baseColorTexture' in pb:
+                v=g.g['bufferViews'][g.g['images'][g.g['textures'][pb['baseColorTexture']['index']]['source']]['bufferView']];im=np.asarray(Image.open(io.BytesIO(g.b[g.o+v.get('byteOffset',0):][:v['byteLength']])).convert('RGB'),float)/255
+                if min(f0)<.999:im=srgb(np.clip(lin(im)*f0,0,1))
+            if im is not None and col is not None:        # a pale picture coloured by its corners: the colour goes into the picture, light and dark stay in the corners
+                c=np.median(col,0);c=c/max(c.max(),1e-6) if c.max()>.5 else c;im=srgb(np.clip(lin(im)*c,0,1));col=np.clip(col/np.maximum(c,1e-4),0,1)
+            W=g.acc(a['WEIGHTS_0']).astype(float)
+            s.pieces.append(dict(name=m['name'],P=g.acc(a['POSITION']).astype(float)@B.T,N=g.acc(a['NORMAL']).astype(float)@B.T,uv=np.clip(g.acc(a['TEXCOORD_0']).astype(float),0,1),im=im,C=(np.ones((n,3)) if im is not None else np.tile(f0,(n,1))) if col is None else col*(1 if im is not None else f0),
+              W=W/W.sum(1,keepdims=True),J=g.acc(a['JOINTS_0']).astype(int),T=g.acc(p['indices'])[:,0].astype(int).reshape(-1,3),rough=pb.get('roughnessFactor',1),metal=pb.get('metallicFactor',0)))
+        s.hand={}
+        for d in SIDES:
+            w=s.p[s.i['Hand.'+d]];f=[s.p[s.i[q+'.'+d]] for q in('Index','Middle','Ring','Little')];k=np.mean(f,0);F=unit(k-w);A=f[0]-f[3];A=unit(A-F*(A@F));b=np.cross(F,A);b*=np.sign(b[0]*(-1 if d=='L' else 1));s.hand[d]=dict(w=w,k=k,f=F,a=A,b=b,len=float(np.linalg.norm(k-w)))
+    def clip(s,name,t=0):
+        """turns and places of the joints, in kit axes"""
+        S,_=s.g.skin(name,8);S=S[t];G=B@S[:,:,:3]@B.T;T=np.einsum('jab,jb->ja',G,s.p)+S[:,:,3]@B.T;return G,T
+    def curl(s,r,thumb=(0,0,0)):
+        """fingers bent round a tube of radius r (to the middle of the finger): from the knuckles on, each length of finger goes on along the circle. Then their bones have the hand's own turn at rest.
+        The outer half of each finger gets the bone `tip`, so that a hand off the bar can open"""
+        s.r=r
+        for d in SIDES:
+            h=s.hand[d];F=[s.i[q+'.'+d] for q in('Index','Middle','Ring','Little')];th=s.i['Thumb.'+d];Rt=about(h['f'],thumb[0]*(1 if d=='L' else -1))@about(h['a'],thumb[1]*(1 if d=='L' else -1))@about(h['b'],thumb[2]*(1 if d=='L' else -1));pt=s.p[th]
+            fl=[q for q in s.pieces if np.isin(q['J'],F).any()];x=np.concatenate([q['P'][np.where(np.isin(q['J'],F),q['W'],0).sum(1)>.6] for q in fl]);ex=(x-h['k'])@h['f'];base=np.median(((x-h['k'])@h['b'])[ex<=np.quantile(ex,.3)])
+            for q in s.pieces:
+                w=np.where(np.isin(q['J'],F),q['W'],0).sum(1);on=w>.02;v=q['P'][on]-h['k'];e=v@h['f'];o=v@h['b']-base;a=v@h['a'];m=np.clip((e+.012)/.02,0,1);m=m*m*(3-2*m);t=np.where(e>0,e,0)/r;wo=w[on]
+                P=h['k']+h['a']*a[:,None]+h['b']*base+np.where(e[:,None]>0,h['f']*((r+o)*np.sin(t))[:,None]+h['b']*((r+o)*np.cos(t)-r)[:,None],h['f']*e[:,None]+h['b']*o[:,None])
+                n=q['N'][on];nf,nb,na=n@h['f'],n@h['b'],n@h['a'];N=h['a']*na[:,None]+h['f']*(nf*np.cos(t)+nb*np.sin(t))[:,None]+h['b']*(nb*np.cos(t)-nf*np.sin(t))[:,None]
+                q['P'][on]=P;q['N'][on]=N;q.setdefault('tip',np.zeros(len(q['P'])))[on]=np.clip((t-.75)/.7,0,1)*wo
+                w=np.where(q['J']==th,q['W'],0).sum(1)[:,None];q['P']=q['P']*(1-w)+((q['P']-pt)@Rt.T+pt)*w;q['N']=q['N']*(1-w)+(q['N']@Rt.T)*w
+def reach(s,G,T,a,k,e,to,pole=None):
+    """two bones reach for a point; the bend stays where it was, or goes towards pole"""
+    a,k,e=[s.i[n] for n in(a,k,e)];A,K,E=T[a].copy(),T[k].copy(),T[e].copy();l1,l2=np.linalg.norm(K-A),np.linalg.norm(E-K);d=to-A;n=np.linalg.norm(d);L=np.clip(n,abs(l1-l2)+.01,(l1+l2)*.9995);d=d/n
+    p=(K-A if pole is None else np.asarray(pole,float));p=unit(p-d*(p@d));c=(l1*l1-l2*l2+L*L)/(2*L);K2=A+d*c+p*np.sqrt(max(0,l1*l1-c*c));E2=A+d*L
+    h0=np.cross(K-A,E-K);h1=np.cross(K2-A,E2-K2)
+    def turn(u,v):                                    # along the bone, and the hinge onto the hinge
+        F=lambda x,h:np.stack([unit(x),unit(np.cross(h,x)),unit(np.cross(x,np.cross(h,x)))],1);return F(v,h1)@F(u,h0).T
+    r1,r2=turn(K-A,K2-A),turn(E-K,E2-K2);mv=E2-E;G[a]=r1@G[a];G[k]=r2@G[k];T[k]=K2
+    def sub(j):
+        T[j]+=mv;[sub(q) for q,x in enumerate(s.par) if x==j]
+    sub(e);return n-L
+def place(s,G,T,j,R):
+    """joint j and everything on it turned by R about j"""
+    c=T[j].copy()
+    def sub(q):
+        G[q]=R@G[q];T[q]=c+R@(T[q]-c);[sub(k) for k,x in enumerate(s.par) if x==q]
+    sub(j)
+def matrices(s,G,T):return np.concatenate([G,(T-np.einsum('jab,jb->ja',G,s.p))[...,None]],-1)
+def merged(s,S):
+    """one matrix for each bone of BONES"""
+    O=np.tile(np.eye(4)[:3],(len(BONES),1,1))
+    for n in reversed(s.n[1:]):O[BI[bone_of(n)]]=S[s.i[n]]
+    for d in SIDES:O[BI['fing'+d]]=O[BI['tip'+d]]=O[BI['thumb'+d]]=O[BI['hand'+d]]
+    O[BI['head']]=O[BI['lid']]=S[s.i['Head']]
+    if 'Visor' not in s.i:O[BI['visor']]=O[BI['head']];O[BI['tail1']]=O[BI['tail2']]=O[BI['tail3']]=O[BI['chest']]
+    return O
+def weights(s,q):
+    """four bones of BONES for every vertex"""
+    n=len(q['P']);W=np.zeros((n,len(BONES)));ix=np.array([BI[bone_of(x)] for x in s.n])
+    for k in range(4):np.add.at(W,(np.arange(n),ix[q['J'][:,k]]),q['W'][:,k])
+    if 'tip' in q:
+        for d in SIDES:f,t=BI['fing'+d],BI['tip'+d];m=np.minimum(W[:,f],q['tip']);W[:,f]-=m;W[:,t]+=m
+    J=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,J,1);return J,w/w.sum(1,keepdims=True)
+# ---- choosing and changing pieces
+def keep(q,on):
+    """only the triangles whose corners are all in `on`"""
+    T=q['T'][on[q['T']].all(1)];u=np.unique(T);r=-np.ones(len(q['P']),int);r[u]=np.arange(len(u));o={**q,'T':r[T]}
+    for k in('P','N','uv','C','W','J','tip'):
+        if k in q:o[k]=q[k][u].copy()
+    if 'JW' in q:o['JW']=tuple(x[u] for x in q['JW'])
+    return o
+def cut(q,d):
+    """the triangles divided along d=0 (d: one number for each corner), so that every one lies on one side"""
+    T=q['T'];s=d[T]>0;m=s.any(1)&~s.all(1);o=[T[~m]];keys=[k for k in('P','N','uv','C','tip') if k in q];new={k:[] for k in keys};nj=[];n=len(q['P']);made={}
+    def mid(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in made:
+            t=d[a]/(d[a]-d[b]);made[k]=n+len(made);[new[x].append(q[x][a]*(1-t)+q[x][b]*t) for x in keys];nj.append(a)
+        return made[k]
+    for a,b,c in T[m]:
+        for _ in range(3):
+            if (d[a]>0)!=(d[b]>0) and (d[a]>0)!=(d[c]>0):break
+            a,b,c=b,c,a
+        x,y=mid(a,b),mid(a,c);o.append(np.array([[a,x,y],[x,b,c],[x,c,y]]))
+    r={**q,'T':np.concatenate(o)};j=np.array(nj,int)
+    if len(j):
+        for k in keys:r[k]=np.concatenate([q[k],np.array(new[k])])
+        for k in('W','J'):r[k]=np.r_[q[k],q[k][j]]
+        if 'JW' in q:r['JW']=tuple(np.r_[x,x[j]] for x in q['JW'])
+    return r
+def on(s,q,*names):
+    ix=[k for k,n in enumerate(s.n) if re.match('('+'|'.join(names)+')',n)];return np.where(np.isin(q['J'],ix),q['W'],0).sum(1)
+def smooth(q):
+    """every triangle in four, the new corners on a curved surface between the old ones (Phong tessellation): rounder outlines close by"""
+    P,N,T=q['P'],q['N'],q['T'];_,first,inv=np.unique(np.round(P*1e5).astype(int),axis=0,return_index=True,return_inverse=True)
+    e=np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]);lo,hi=e.min(1),e.max(1);ed,ix=np.unique(np.c_[lo,hi],axis=0,return_inverse=True);ix=ix.reshape(-1);a,b=ed.T;m=(P[a]+P[b])/2
+    pr=lambda k:m-N[k]*(((m-P[k])*N[k]).sum(1,keepdims=True));c=(pr(a)+pr(b))/2;d=c-m;l=np.linalg.norm(d,axis=1);L=np.linalg.norm(P[a]-P[b],axis=1);same=(N[a]*N[b]).sum(1)>.2;M=m+d*(.75*same*np.minimum(1,.16*L/np.maximum(l,1e-9)))[:,None]
+    n=len(T);i=ix+len(P);x,y,z=i[:n],i[n:2*n],i[2*n:];A,B_,C_=T.T;o={**q,'P':np.r_[P,M],'T':np.concatenate([np.c_[A,x,z],np.c_[x,B_,y],np.c_[z,y,C_],np.c_[x,y,z]])}
+    nn=N[a]+N[b];o['N']=np.r_[N,nn/np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9)]
+    for k in('uv','C','tip'):
+        if k in q:o[k]=np.r_[q[k],(q[k][a]+q[k][b])/2]
+    if 'JW' in q:
+        J,w=q['JW'];W=np.zeros((len(a),len(BONES)));[np.add.at(W,(np.arange(len(a)),J[v][:,k]),w[v][:,k]/2) for v in(a,b) for k in range(4)];j=np.argsort(-W,1)[:,:4];x=np.take_along_axis(W,j,1);o['JW']=(np.r_[J,j],np.r_[w,x/x.sum(1,keepdims=True)])
+    return o
+def shade(P,N,T,cell=.02):
+    """how much of the sky each point sees past the body itself (0..1), from a coarse block picture of it"""
+    lo=P.min(0)-.3;n=np.ceil((P.max(0)+.3-lo)/cell).astype(int);V=np.zeros(n,bool);t=P[T]
+    for u,v in((1/3,1/3),(.6,.2),(.2,.6),(.2,.2),(0,0),(1,0),(0,1),(.5,0),(0,.5),(.5,.5)):c=t[:,0]*(1-u-v)+t[:,1]*u+t[:,2]*v;V[tuple(((c-lo)/cell).astype(int).T)]=1
+    k=np.arange(40)+.5;ph=np.arccos(1-2*k/40);th=np.pi*(1+5**.5)*k;D=np.c_[np.cos(th)*np.sin(ph),np.sin(th)*np.sin(ph),np.cos(ph)];s=np.zeros(len(P));w=np.zeros(len(P))
+    for d in D:
+        c=np.clip(N@d,0,1)*(.6+.4*(d[2]>-.2));hit=np.zeros(len(P))
+        for r in(.045,.07,.10,.14,.19,.25):q=((P+N*.012+d*r-lo)/cell).astype(int);hit=np.maximum(hit,V[tuple(np.clip(q,0,n-1).T)]*(1-r/.32))
+        s+=c*(1-hit);w+=c
+    return s/np.maximum(w,1e-6)
+KIND=dict(cloth=0,skin=1,hair=2,leather=3,lacquer=4,metal=5,visor=6)
+def write(name,s,pieces,base,info,cap=512,first=0,cells=((.014,.022),(.034,.055)),fine=True):
+    """pieces: dicts with kind, group (body, head, glass), JW. base: the pose the mesh is stored in, one matrix for each bone. first: leave out the finest level(s), for people seen from afar"""
+    at=Atlas();A=np.concatenate([base,np.tile([[[0,0,0,1.]]],(len(base),1,1))],1);inv=np.linalg.inv(A);L={g:[] for g in('body','head','glass')}
+    for q in pieces:
+        if not len(q['T']):continue
+        J,w=q['JW'];M=np.einsum('vk,vkab->vab',w,base[J]);q=dict(q);q['P']=np.einsum('vab,vb->va',M[:,:,:3],q['P'])+M[:,:,3];n=np.einsum('vab,vb->va',M[:,:,:3],q['N']);q['N']=n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
+        if fine and q.get('round'):q=smooth(q)
+        q['pic']=at.pic(Image.fromarray((np.clip(q['im'],0,1)*255+.5).astype('u1')),(1,1,1),cap) if q['im'] is not None else None
+        c=np.clip(q['C'],0,1)
+        if q['pic'] is None:c=np.round(srgb(c)*40)/40;q['sw']=[at.colour(lin(x)) for x in c]
+        q['dark']=np.clip(c@[.3,.5,.2],0,1) if q['pic'] is not None else np.ones(len(c));L[q['group']].append(q)
+    pic=at.pack();V=[];LV=[[],[],[]];off=0;ALL=[q for g in L.values() for q in g];ao=shade(np.concatenate([q['P'] for q in ALL]),np.concatenate([q['N'] for q in ALL]),np.concatenate([q['T']+o for q,o in zip(ALL,np.cumsum([0]+[len(q['P']) for q in ALL]))]));a0=0
+    for g,qs in L.items():
+        parts=[[],[],[]]
+        for q in qs:
+            n=len(q['P']);oc=ao[a0:a0+n]*(.25+.75*q['dark']);a0+=n
+            if q['pic'] is not None:x,y,W,H=at.im[q['pic']][1];uv=(q['uv']*[W-1,H-1]+[x+.5,y+.5])/at.size
+            else:uv=np.array([at.sw[k] for k in q['sw']])
+            v=np.zeros(n,np.dtype([('p','<i2',3),('a','u1',2),('n','i1',4),('u','<u2',2),('j','u1',4),('w','u1',4)]));v['p']=np.round(q['P']*9000);v['a'][:,0]=np.round(np.clip(oc,0,1)*255);v['a'][:,1]=KIND[q['kind']];v['n'][:,:3]=np.round(q['N']*127);v['n'][:,3]=round(q['gloss']*127);v['u']=np.round(np.clip(uv,0,1)*65535)
+            J,w=q['JW'];wt=np.floor(w*255+.5).astype(int);wt[np.arange(n),wt.argmax(1)]+=255-wt.sum(1);v['w']=wt;v['j']=np.where(wt>0,J,0);V.append(v)
+            cell=[c[1 if g=='body' else 0] for c in cells];lv=[q['T']]
+            for k,c in enumerate(cell):lv.append(lighter(q['P'],q['N']*(.55 if k and not fine else 1),uv,np.zeros(n),q['T'],np.full(n,c),(120 if k and not fine else 40)/max(at.size)))
+            for k in range(3):parts[k].append(lv[k]+off)
+            off+=n
+        for k in range(3):LV[k].append(np.concatenate(parts[k]) if parts[k] else np.zeros((0,3),int))
+    V=np.concatenate(V);LV=LV[first:]+[LV[2]]*first;use=np.unique(np.concatenate([t.reshape(-1) for l in LV for t in l]));V=V[use];r=np.zeros(off,int);r[use]=np.arange(len(use));LV=[[r[t] for t in l] for l in LV]
+    _,fi,iv=np.unique(V.tobytes() and V.view(('V',24)).reshape(-1),return_index=True,return_inverse=True);V=V[fi];iv=iv.reshape(-1);assert len(V)<65536,(name,len(V));ix=[];lods=[];end=0;seen={}
+    for l in LV:
+        o=[]
+        for t in l:
+            t=iv[t].astype('<u2').reshape(-1);k=t.tobytes()
+            if k not in seen:seen[k]=[end,len(t)];ix.append(t);end+=len(t)
+            o.append(seen[k])
+        lods.append(o)
+    OUT.mkdir(parents=True,exist_ok=True);w=lambda e,d:(OUT/(name+e)).write_bytes(d);w('.bin',V.tobytes()+np.concatenate(ix).tobytes());pic.save(OUT/(name+'.webp'),quality=88,method=6)
+    rnd=lambda x:np.round(np.asarray(x,float),5).tolist();cm=lambda M:rnd(M.transpose(0,2,1).reshape(len(M),-1))
+    info={'v':len(V),'lods':lods,'bones':BONES,'inv':cm(inv),**{k:(cm(np.concatenate([x,np.tile([[[0,0,0,1.]]],(len(x),1,1))],1)) if k!='poses' and isinstance(x,np.ndarray) and x.ndim==3 else x) for k,x in info.items()}}
+    if 'clips' in info:                                # baked moves of somebody on the pavement: dual quaternions in 1/8192 behind the index lists
+        c={};fr=0;mv=[]
+        for k,(M,sec) in info['clips'].items():c[k]=[fr,len(M),round(sec,3)];fr+=len(M);mv+=[dualq(np.concatenate([m,np.tile([[[0,0,0,1.]]],(len(m),1,1))],1)@inv) for m in M]
+        info['clips']=c;info['at']=len(V)*24+end*2;q=OUT/(name+'.bin');q.write_bytes(q.read_bytes()+np.round(np.array(mv)*8192).astype('<i2').tobytes());del info['inv']
+    if 'poses' in info:                                # skinning from the stored mesh, as dual quaternions
+        info['poses']=[rnd(dualq(np.concatenate([M,np.tile([[[0,0,0,1.]]],(len(M),1,1))],1)@inv)) for M in info['poses']];del info['inv']
+    w('.json',json.dumps(info,separators=(',',':')).encode());print('%-8s %5d vertices'%(name,len(V)),'triangles',[sum(x[1] for x in l)//3 for l in lods],'picture',pic.size,{e:(OUT/(name+e)).stat().st_size//1024 for e in('.bin','.json','.webp')})
+def dualq(M):
+    o=[]
+    for m in M:
+        R=m[:3,:3];u,_,v=np.linalg.svd(R);R=u@v;t=np.trace(R)
+        if t>0:s=2*np.sqrt(t+1);q=[(R[2,1]-R[1,2])/s,(R[0,2]-R[2,0])/s,(R[1,0]-R[0,1])/s,s/4]
+        else:
+            i=int(np.argmax(np.diag(R)));j,k=(i+1)%3,(i+2)%3;s=2*np.sqrt(1+R[i,i]-R[j,j]-R[k,k]);q=[0,0,0,(R[k,j]-R[j,k])/s];q[i]=s/4;q[j]=(R[j,i]+R[i,j])/s;q[k]=(R[k,i]+R[i,k])/s
+        x,y,z,w=q=np.array(q)/np.linalg.norm(q);X,Y,Z=m[:3,3]/2;o.append([*q,X*w+Y*z-Z*y,Y*w+Z*x-X*z,Z*w+X*y-Y*x,-X*x-Y*y-Z*z])
+    return np.array(o).reshape(-1)
+MODELS=None
+def body(n):return Body(MODELS/(n+'.glb'))
+def helmet(v,s,size,shell=None):
+    """Vera's helmet on somebody else's head. shell: what becomes of its colours. The model's is closed in front; here the shell is cut open behind the visor and has a dark lining, so that a lifted visor shows a face"""
+    k=v.g.over[0,0];o=[];hv,hs=v.p[v.i['Head']],s.p[s.i['Head']];f=size/k*(s.g.over[0,0]);S=lambda P:(P-hv)/k
+    for q in v.pieces:
+        w=on(v,q,'Head','Visor','Jaw')
+        if q['name']=='Portrait':continue
+        q=keep(q,w>.99);vis=on(v,q,'Visor')>.5
+        if not len(q['T']):continue
+        if q['name']=='Smoke visor':pass
+        else:
+            a=(.068,.036,.110)
+            for f_ in(lambda c:c[:,1]-a[0],lambda c:c[:,2]-a[1]-.10*np.abs(c[:,0]),lambda c:c[:,2]-a[2]):q=cut(q,f_(S(q['P'])))
+            vis=on(v,q,'Visor')>.5;c=S(q['P'])[q['T']].mean(1);hole=(~vis[q['T']].any(1))&(c[:,1]>a[0])&(c[:,2]>a[1]+.10*np.abs(c[:,0]))&(c[:,2]<a[2]);q['T']=q['T'][~hole];u=np.zeros(len(vis),bool);u[np.unique(q['T'])]=1;q=keep(q,u);vis=on(v,q,'Visor')>.5
+        q['P']=(q['P']-hv)*f+hs+np.array([0,.004,.004]);q['JW']=(np.where(vis[:,None],[[BI['visor'],0,0,0]],[[BI['head'],0,0,0]]),np.tile([1.,0,0,0],(len(q['P']),1)))
+        if q['name']=='Midnight enamel':
+            c=hs+np.array([0,.022,.085])*f*k;l={**q,'P':c+(q['P']-c)*.945,'N':-q['N'],'C':np.full_like(q['C'],.006)};o.append(dress(l,v,kind='cloth',gloss=.05))
+        if shell and q['im'] is None:q['C']=shell(q['C'].copy())
+        o.append(dress(q,v,helm=True))
+    return o
+def bangs(v,size=1):
+    """what a helmet shows of Vera's fringe: the hair over her brow, as far as it lies inside"""
+    n=body('01_VeraMoretti_Night');q=next(q for q in n.pieces if q['name']=='Espresso');k=n.g.over[0,0];hd=n.p[n.i['Head']];d=(q['P']-hd)/k-np.array([0,.022,.085]);r=np.sqrt((d[:,0]/.100)**2+(d[:,1]/.140)**2+(d[:,2]/.118)**2)
+    q=keep(q,(r<.99)&(d[:,1]>.03)&(on(n,q,'Pony')<.1));q['JW']=(np.tile([[BI['head'],0,0,0]],(len(q['P']),1)),np.tile([1.,0,0,0],(len(q['P']),1)));return dress(q,v,group='head')
+def rollneck(P,s,z=-.035):
+    """a black roll-neck up to the helmet in place of the bare throat"""
+    o=[]
+    for q in P:
+        if q['name']!='Portrait':o.append(q);continue
+        low=q['P'][:,2]<s.p[s.i['Head'],2]+z*s.g.over[0,0];t=low[q['T']].any(1)
+        for m in(True,False):
+            T=q['T'][t==m];u=np.zeros(len(low),bool);u[np.unique(T)]=1;y=keep({**q,'T':T},u)
+            if m:y.update(im=None,C=np.full((len(y['P']),3),.012),kind='cloth',gloss=.08);y['P']=y['P']+y['N']*.004
+            o.append(y)
+    return o
+LOOK={'Portrait':('skin',.22),'skin':('skin',.22),'mouth':('skin',.3),'shade':('skin',.1),'Smoke visor':('visor',1),'Midnight enamel':('lacquer',.9),'Hardware':('metal',.7),'steel':('metal',.7),'gold':('metal',.75),'Gloss':('leather',.5),'Jet':('leather',.5),'Calfskin':('leather',.5)}
+def dress(q,s,helm=False,**o):
+    n=q['name'];k,g=LOOK.get(n,('hair',.35) if re.match('Hair|Espresso',n) else ('cloth',.12));q=dict(q);q.update(kind=k,gloss=g,group='head')
+    if helm:q['group']='glass' if k=='visor' else 'head';q['kind'],q['gloss']=(k,g) if k in('visor','lacquer','metal') else ('lacquer',.7) if n in('Base','Gloss') and q['C'].max()>.12 else ('cloth',.1)
+    q.update(o);return q
+def wear(s,gloves=False,rider=False,bare=(),trim=False):
+    """the pieces of a model as the races draw them. gloves: black leather over the hands; rider: no hair, glasses or lamp, a helmet goes on; bare: limbs whose skin shows (the rest of it lies under the clothes and is left out);
+    trim: the plain-coloured bands of the jacket stand a little proud of it"""
+    o=[];hands=('Hand','Index','Middle','Ring','Little','Thumb');skinc=None
+    for q in s.pieces:
+        w=on(s,q,*hands)
+        if q['im'] is None and (w>.9).any() and q['name'] in('skin','Base'):skinc=np.median(q['C'][w>.9],0);break
+    for q in s.pieces:
+        n=q['name'];q={**q,'JW':weights(s,q)};hw=on(s,q,'Head','Jaw','Brow','Lid','Forelock','Visor','Pony');grp='head' if (hw>.5).mean()>.6 else 'body'
+        if re.match('Hair|Espresso',n):
+            if not rider:o.append(dress(q,s))
+            continue
+        if n=='Portrait':o.append(dress(q,s,round=1));continue
+        if q['im'] is not None:o.append(dress(q,s,kind='cloth',gloss=.12,group='body',round=1));continue
+        sk=np.ones(len(q['P']),bool) if n=='skin' else np.abs(q['C']-skinc).max(1)<.12*skinc.max() if n=='Base' and skinc is not None else np.zeros(len(q['P']),bool);t=sk[q['T']].all(1)
+        for skin in(True,False):
+            z={**q,'T':q['T'][t==skin]};u=np.zeros(len(sk),bool);u[np.unique(z['T'])]=1
+            if not u.any():continue
+            z=keep(z,u);h=on(s,z,*hands);hd=on(s,z,'Head','Jaw','Brow','Lid','Forelock','Visor')
+            for part,m in(('hand',h>.5),('head',hd>.5),('rest',(h<=.5)&(hd<=.5))):
+                c=z['T'];major=m[c].sum(1)>=2;y={**z,'T':c[major]};v=np.zeros(len(m),bool);v[np.unique(y['T'])]=1
+                if not v.any():continue
+                y=keep(y,v)
+                if skin:
+                    if part=='hand' and gloves:y['C'][:]=.022;o.append(dress(y,s,kind='leather',gloss=.4,group='body',round=1));continue
+                    if part=='head' and rider:continue
+                    if part=='rest' and not rider and 'Forearm' in bare:w=on(s,y,'Forearm','UpperArm','Clavicle','Chest','Neck',*bare,*hands)>.5
+                    elif part=='rest':w=on(s,y,*(bare or ('-',)),*hands)>.5 if bare else np.zeros(len(y['P']),bool);w=w|(on(s,y,'Forearm')>.5) if not gloves else w
+                    else:w=np.ones(len(y['P']),bool)
+                    y=keep(y,w)
+                    if len(y['T']):o.append(dress(y,s,kind='skin',gloss=.22,group='head' if part=='head' else 'body',round=1))
+                else:
+                    if part=='head' and rider:continue
+                    y['P']=y['P']+y['N']*(.006 if trim and part=='rest' and n=='Base' else 0);o.append(dress(y,s,group='head' if part=='head' else 'body',round=n=='Gloss' or trim and (n=='Base' or n.startswith('Tint')),**({'kind':'cloth','gloss':.08} if n=='Base' else {})))
+    return o
+def lids(s):
+    """how far the eyelids come down in a blink of the model's own Idle, beside the head"""
+    g=s.g;S,_=g.skin('Idle',120,lids=True);h=g.jn.index('Head');o=[]
+    for n in('Lid.L','Lid.R'):
+        j=g.jn.index(n);one=lambda M:np.concatenate([M,np.tile([[[0,0,0,1.]]],(120,1,1))],1);w=np.einsum('fab,b->fa',np.linalg.inv(one(S[:,h]))@one(S[:,j]),[*g.rest[j],1])[:,:3]-g.rest[j];o.append(B@w[np.linalg.norm(w,axis=1).argmax()])
+    m=np.mean(o,0);m[0]=0;return m.round(5).tolist()
+def tail(v):
+    """Vera's ponytail with its root moved to the nape, where it comes out under the helmet; three bones along it"""
+    n=body('01_VeraMoretti_Night');q=next(q for q in n.pieces if q['name']=='Espresso');w=on(n,q,'Pony');q=keep(q,w>.5);r=.93;q['P']=q['P']*r;top=q['P'][:,2].max();root=v.p[v.i['Head']]+np.array([0,-.098,-.004])
+    c=np.median(q['P'][(q['P'][:,2]<top-.12)&(q['P'][:,2]>top-.2)],0);q=keep(q,q['P'][:,2]<top-.075);q['P']+=root-[c[0],c[1],top-.075];z=(root[2]-q['P'][:,2])/(q['P'][:,2].max()-q['P'][:,2].min());q['P'][:,1]=root[1]+(q['P'][:,1]-root[1])*.8
+    t=np.clip(z*3-.5,0,2);k=np.floor(t).astype(int);f=t-k;b=BI['tail1'];q['JW']=(np.c_[b+k,b+np.minimum(k+1,2),0*k,0*k],np.c_[1-f,f,0*f,0*f]);L=(q['P'][:,2].max()-q['P'][:,2].min())/3
+    return dress(q,v,group='head'),[(root-[0,0,L*k]).tolist() for k in range(4)]
+def rider(name,s,pieces,visor=.88,**more):
+    """in the pose of the model's Ride clip, with what riderBones() needs to know about this person"""
+    G,T=s.clip('Ride');M=matrices(s,G,T);base=merged(s,M);j=lambda n:s.p[s.i[n]].round(5).tolist();L=s.hand['L'];h=lambda a,k,e:unit(G[s.i[a]].T@np.cross(T[s.i[k]]-T[s.i[a]],T[s.i[e]]-T[s.i[k]])).round(5).tolist()
+    toe=s.p[s.i['Toe.L']]-s.p[s.i['Foot.L']];toe[2]=0;toe=unit(toe);hd=s.p[s.i['Head']];sc=s.g.over[0,0]
+    J=dict(hip=((s.p[s.i['Thigh.L']]+s.p[s.i['Thigh.R']])/2).round(5).tolist(),spine=j('Spine'),chest=j('Chest'),neck=j('Neck'),head=j('Head'),clav=j('Clavicle.L'),shoulder=j('UpperArm.L'),elbow=j('Forearm.L'),wrist=j('Hand.L'),thigh=j('Thigh.L'),knee=j('Shin.L'),ankle=j('Foot.L'),toe=j('Toe.L'),
+      visor=(hd+np.array([0,0,.07])*sc).round(5).tolist(),lid=(hd+np.array([0,.013,.079])*sc).round(5).tolist(),handF=L['f'].round(5).tolist(),handB=L['b'].round(5).tolist(),palm=[L['len'],s.r],knuckle=(L['k']-L['b']*.004).round(5).tolist(),midfinger=(L['k']+L['f']*s.r*np.sin(1.1)-L['b']*s.r*(1-np.cos(1.1))).round(5).tolist(),
+      hingeA=h('UpperArm.L','Forearm.L','Hand.L'),hingeF=unit(G[s.i['Forearm.L']].T@np.cross(T[s.i['Forearm.L']]-T[s.i['UpperArm.L']],T[s.i['Hand.L']]-T[s.i['Forearm.L']])).round(5).tolist(),footF=toe.round(5).tolist(),blink=lids(s),**more)
+    write(name,s,pieces,base,{'joints':J,'visor':visor},cap=512)
+WC=np.array([-.337,.331,.817]);WR=.172;WU=np.array([0,.38019,.92491]);WA=np.array([0,.92491,-.38019]);X=np.array([1.,0,0])
+def driver(name,s,pieces,hip=(-.337,-.115,.405),lean=10,nod=0,first=0,at=74,feet=((-.425,.46,.335),(-.250,.475,.335)),elbow=(.45,-.25,-.9),fine=True,knees=.34,**w):
+    """at the 911's wheel: the model's own Drive clip, leaned back until the head clears the roof, hands on the rim and shoes at the pedals, with the wheel at five angles"""
+    poses=[];I=s.i
+    for a in(-.77,-.385,0,.385,.77):
+        G,T=s.clip('Drive');T+=np.array(hip)-(T[I['Thigh.L']]+T[I['Thigh.R']])/2
+        place(s,G,T,I['Hips'],about(X,np.radians(lean)));place(s,G,T,I['Neck'],about(X,np.radians(-lean*.55+nod)));place(s,G,T,I['Head'],about(X,np.radians(-lean*.45+nod*.5))@about([0,0,1],-a*.16)@about([0,1,0],a*.05));miss=[]
+        for d,g in(('L',-1),('R',1)):
+            h=s.hand[d];t=np.radians(g*at)+a;out=np.sin(t)*X+np.cos(t)*WU;rim=WC+WR*out;tan=unit(np.cross(out,WA));tan*=np.sign(tan@(WU if abs(np.cos(t))<.98 else WU)) or 1
+            b=unit(out*.80-WA*.60);f=unit(np.cross(b,tan));f*=np.sign(f@WA);K=rim+b*s.r;wr=K-f*h['len'];ac=h['a']                      # the thumb's side of the hand is up along the rim
+            miss.append(reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,wr,pole=(g*elbow[0],elbow[1],elbow[2])))
+            F=lambda f,b:np.stack([f,b,np.cross(f,b)],1);H=F(f,b)@F(h['f'],h['b']).T;j=I['Hand.'+d];e=I['Forearm.'+d];ax=unit(T[j]-T[e]);u=G[e]@h['b'];v=H@h['b'];u=unit(u-ax*(u@ax));v=unit(v-ax*(v@ax));G[e]=about(ax,np.arctan2(np.cross(u,v)@ax,u@v)*.5)@G[e]
+            for q in(j,*[I[x+'.'+d] for x in('Index','Middle','Ring','Little','Thumb')]):G[q]=H;T[q]=T[j]+H@(s.p[q]-s.p[j])
+            to=np.array(feet[0 if d=='L' else 1]);miss.append(reach(s,G,T,'Thigh.'+d,'Shin.'+d,'Foot.'+d,to,pole=(g*knees*(1.2 if d=='L' else .7),-.8,.9)))
+        poses.append(merged(s,matrices(s,G,T)))
+    write(name,s,pieces,poses[2],{'poses':poses,'neck':T[I['Head']].round(5).tolist(),'blink':lids(s)},first=first,fine=fine,**w);print('   reach missed by',[round(float(m),3) for m in miss],'head',T[I['Head']].round(3))
+PEOPLE={}
+def person(f):PEOPLE[f.__name__]=f;return f
+@person
+def vera():
+    s=body('01_VeraMoretti_Helmet');s.curl(.026,(0,.55,0));P=wear(s,gloves=True,rider=True,trim=True);[q.update(kind='leather',gloss=.34 if q['name']=='Cloth rider' else .3) for q in P if q['name'] in('Cloth rider','Trouser ink')]
+    t,at_=tail(s);rider('vera',s,rollneck(P,s)+helmet(s,s,1)+[t,bangs(s)],tail=at_,visor=.5)
+@person
+def eli():
+    s=body('Eli_Night');s.curl(.024,(0,.55,0));driver('eli',s,wear(s,bare=('Forearm',)))
+@person
+def aria():
+    s=body('12_AriaBellini_Night');s.curl(.023,(0,.55,0));driver('aria',s,wear(s,bare=('Forearm','Thigh','Shin','Foot','Toe')),hip=(-.337,-.105,.425),lean=12)
+def racer(name,f,shell,size=1.,bare=(),r=.026,**w):
+    """somebody else on a motorcycle: their own clothes, black gloves, and Vera's helmet in another colour"""
+    v=body('01_VeraMoretti_Helmet');s=body(f);s.curl(r,(0,.55,0));P=wear(s,gloves=True,rider=True,bare=bare);t=w.pop('leather',())
+    for q in P:
+        if q['name'] in t:q.update(kind='leather',gloss=.3)
+    rider(name,s,(P if 'Neck' in bare else rollneck(P,s))+helmet(v,s,size,shell),visor=w.pop('visor',.62),**w)
+def lid(main,stripe):
+    """Vera's midnight-blue enamel with its red and white lines, in two other colours"""
+    def f(C):
+        m=C.max(1);red=(C[:,0]>.2)&(C[:,2]<.6*C[:,0]);blue=(C[:,2]>C[:,0]*1.5)&~red;C[blue]=main;C[red]=stripe;return C
+    return f
+@person
+def elirider():racer('elirider','Eli_Night',lid([.62,.58,.50],[.30,.02,.02]),1.03,bare=('Forearm',))
+@person
+def gemma():racer('gemma','14_GemmaLaurent_Signature',lid([.035,.12,.50],[.75,.75,.72]),1.,bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Spine'))
+@person
+def theo():racer('theo','06_TheoPark_Night',lid([.05,.052,.058],[.55,.56,.60]),1.)
+def traffic(name,f,**w):
+    w.setdefault('cells',((.014,.022),(.045,.07)))
+    s=body(f);s.curl(.024,(0,.55,0));driver(name,s,wear(s,bare=w.pop('bare',())),first=1,fine=False,**w)
+@person
+def man1():traffic('man1','74_LowellKingsleyJr_Signature')
+@person
+def woman():traffic('woman','69_NellWhitaker_Signature',hip=(-.337,-.105,.43),lean=8)
+@person
+def man2():traffic('man2','73_Lyle_Signature')
+# The Regents
+@person
+def tripp():traffic('tripp','07_LowellThatcherKingsleyIII_Day')
+@person
+def sebastian():traffic('sebastian','04_SebastianWalsh_Day')
+@person
+def charlie():traffic('charlie','02_CharlieWhitmore_Day')
+# On the pavements: whoever stands, talks, sits or walks there, all with ROUTE folk:true
+def folk(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe')):
+    s=body(f)
+    for q in s.pieces:
+        h=re.match('Hair|Espresso',q['name']);d=np.array(hair if h else cloth)
+        if q['name'] in('Portrait','skin','mouth','shade','Base') or (d==1).all():continue
+        if q['im'] is not None:q['im']=srgb(np.clip(lin(q['im'])*d,0,1))
+        else:q['C']=np.clip(q['C']*d,0,1)
+    s.curl(.045);G=lambda k,n:s.g.skin(k,n);C={}
+    for k,c,n in(('stand','Idle',20),('talk','Speak',30),('walk','Walk',20),('sit','Seated',1)):
+        S,T=G(c,n);C[k]=([merged(s,np.concatenate([B@m[:,:,:3]@B.T,(m[:,:,3]@B.T)[...,None]],-1)) for m in S],float(T))
+    # how far one cycle of the walk goes: the speed at which the foot on the ground slides back under the body
+    S,T=G('Walk',60);j=s.i['Foot.L'];a=np.einsum('fab,b->fa',S[:,j,:,:3],s.g.rest[j])+S[:,j,:,3];v=np.roll(a[:,2],-1)-a[:,2];low=a[:,1]<a[:,1].min()+.025;st=float(-np.median(v[low&(v<0)])*60)
+    write(name,s,wear(s,bare=bare),C['stand'][0][0],{'clips':C,'stride':round(st,3)},cap=256,first=1,cells=((.022,.030),(.055,.08)),fine=False);print('   one cycle of the walk: %.2f m in %.2f s'%(st,T))
+@person
+def f_door():folk('f_door','62_SiberiaDoorman_Signature')
+@person
+def f_m1():folk('f_m1','73_Lyle_Signature')
+@person
+def f_m2():folk('f_m2','71_PhilippeBeaumont_Signature')
+@person
+def f_m3():folk('f_m3','65_OdellCrane_Signature')
+@person
+def f_m4():folk('f_m4','75_MrWalsh_Signature')
+@person
+def f_m5():folk('f_m5','74_LowellKingsleyJr_Signature',cloth=(.75,.6,.5),hair=(.35,.3,.28))
+@person
+def f_m6():folk('f_m6','30_MrBriggs_Signature')
+@person
+def f_m7():folk('f_m7','61_Marcus_Signature',cloth=(.35,.75,1.6))
+@person
+def f_w1():folk('f_w1','64_GirlontheWalkway_Signature')
+@person
+def f_w2():folk('f_w2','66_PrudenceWhitlock_Signature')
+@person
+def f_w3():folk('f_w3','64_GirlontheWalkway_Signature',cloth=(1,.22,.25),hair=(3,1.7,1))
+@person
+def f_w4():folk('f_w4','77_MrsAldrich_Signature')
+@person
+def f_w5():folk('f_w5','70_HeleneBeaumont_Signature')
+if __name__=='__main__':
+    a=sys.argv[1:]
+    if not a:raise SystemExit(__doc__)
+    MODELS=Path(a[0]);[PEOPLE[n]() for n in(a[1:] or PEOPLE)]

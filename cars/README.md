@@ -36,23 +36,14 @@ const ROUTE={..., people:true,
 
 To try it on any road: `pack.py --test '{"people":true}'`. Without it nothing changes.
 
-| Who | Where | Triangles |
-| --- | --- | --- |
-| `eli` | the player's 911, intro and race: brown swept-back hair, navy quarter-zip, pale collar, hands on the wheel | 18,900 (was 79,000) |
-| `aria` | her own car: long dark waves, champagne slip | 12,400 |
-| `man1`, `man2`, `woman` | rivals and traffic, in turn; `driver:'name'` on an opponent picks one | 4,300 to 5,600 |
-| `theo` | Theo Park, only where a road says `driver:'theo'` (Gemini): own head, black hair, glasses, slate quarter-zip | 6,500 |
+The drivers are the new cast, made by `castkit/race.py` and kept in `racekit/media/cast` (see the end of `racekit/README.md`): `eli`, `aria`, and `man1`, `woman`, `man2` for rivals and traffic in turn. `driver:'name'` on an opponent picks one.
 
-- All are the game's own meshes, posed and reduced by `src/people.py`: the hero, Theo of `friends`, the women and the men of the crowd in `character-work/`. Everyone is an adult.
 - Switched on, the engine leaves out the old dark figures (`optional.driver`), opens the windows of the traffic (`optional.blinds`), shows its cabin (`optional.cabin`) and adds cabin light to the people only (`CABIN` in `engine.js`). The 911's body is not touched.
-- `people.png` is `hero.png` with extra faces and hair in its empty corner, and takes its place in the page. Run `people.py pose` again if `hero.png` changes.
 - Parked cars (from `parkedInView()` or a road's own list) stay empty.
 - `seat` in a car's json moves the driver from the 911's seat to this one, `who` is its usual driver.
 - The three courtyard cars of `racekit/media/cars.bin` (`sedan`, `suv`, `towncar`) keep dark windows.
 
-**Credit, must be shown in the game:** head and hair meshes by Vincent Freelance, CC-BY 4.0 (sketchfab.com/VincentFreelance). The two men are from the
-Microsoft Rocketbox and VALID avatar libraries, MIT. `people.json` carries the credit line (`credit`, shown by the kit at the foot of the title screen and the
-result card) and the MIT licence text (`licences`), so every page with people on has both. Skeleton: Quaternius, CC0.
+`media/people.*` and `src/people.py` are the drivers of before. No road packs them any more; only `routes/regents/src/crowd.py` still reads them.
 
 ## Files
 

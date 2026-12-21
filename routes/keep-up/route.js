@@ -11,7 +11,7 @@ const DUEL={free:6500,pace:.885,mercy:.95,chase:.35,script:[[0,8],[440,22],[1100
 const MEET=[[1550,-3.5],[2225,-3.5],[3070,-3.5],[3470,-3.5],[3560,-3.5],[4080,-3.5],[4680,-3.5],
  [6240,-4.7],[6790,-4.7],[6840,4.7,1],[6890,-4.7],[7240,-4.7],[7320,-4.7],[7350,4.7,1],[7440,-4.7],[7520,4.7,1],[7560,-4.7],[7950,-4.7],[8000,4.7,1],[8040,-4.7],[8130,-4.7],[8190,4.7,1],[8250,-4.7],[8330,-4.7]];
 const ROUTE={id:'keepup',title:'KEEP UP',place:'Redwood Academy',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'F R I D A Y   1 1 : 0 0   P M',length:A.fin,mode:'race',intro:true,sky:'night',
- opponents:[{name:'Vera',kind:'bike',duel:DUEL}],corner:640,people:true,rider:true,stop:A.altair,air:s=>airAt(s),sight:60,
+ opponents:[{name:'Vera',kind:'bike',duel:DUEL}],corner:640,people:true,rider:true,folk:true,stop:A.altair,air:s=>airAt(s),sight:60,
  sections:[[0,'Redwood Academy'],[A.pass,'Blackwood Pass'],[A.cutA,'Raven Cut'],[A.crkA-40,'Widow Creek'],[2110,'Lantern Point'],[2640,'The Giants'],[3330,'Blackwood Pass'],[A.t1a,'Mountain Tunnel No. 1'],[A.t1b,'Widow Gorge'],[A.t2a,'Mountain Tunnel No. 2'],[A.t2b,'Harbour Heights'],[A.br0,'Ascension Bridge'],[A.ramp,'Downtown Port Aurelia'],[A.c1b,'Meridian Street'],[A.c2b,'Union Street'],[8560,'Altair']],
  tunnels:[[A.t1a,A.t1b],[A.t2a,A.t2b]],checkpoints:[2205,3620,4880,6700],
  half:s=>s<4740?4.61:s<A.ramp?mix(4.61,6.35,sm(4760,4870,s)):mix(6.35,5.9,sm(A.ramp,6420,s)),

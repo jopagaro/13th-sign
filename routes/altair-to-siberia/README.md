@@ -15,7 +15,7 @@ Build: `python3 ../../racekit/pack.py --out The-13th-Sign-Altair-to-Siberia.html
 | `landmarks.js` | The sign sheet and every building and set piece, district by district |
 | `life.js` | Everything that changes during a drive: lights, tram, bridge, people, other cars' manners, Aria's texts, small sounds |
 | `music.js` | The night-drive music |
-| `src/people.py` | Bakes the people into `media/cars.bin` |
+| `src/towncar.py` | Copies the town car into `media/cars.bin`. The people on the pavements are the cast's, `racekit/media/cast/f_*` |
 
 ## What happens on the way
 

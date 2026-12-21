@@ -40,8 +40,9 @@ Put `const ROUTE={...};` at the top of `world.js`, ending in `};` on the same or
 | `intro` | `true` only for the Academy opening with Vera; needs an uncoloured bike as first opponent |
 | `music` | Level of the race loop (1; cruise .42) |
 | `fog`, `sight` | Distance at which headlamp pools fade (135, or .85 of `air`'s sight); how far from the road lamps may be seen across a bend (22, raise it in open country) |
-| `people` | `true`: real drivers in the cars (Eli, Aria, plain drivers in traffic) in place of the dark figures. Off unless asked for; also shows the model credit on the title screen and result card; see `../cars/README.md` |
-| `rider` | `true`: every motorcycle carries the skinned rider of `rider.js` in place of the jointed one. Vera wears her cream leathers, other opponents the colour of their bike, the player black with a pale helmet. Adds 1.9 MB to the page. Off unless asked for; the page is then drawn exactly as before. `RIDER.player=false` keeps the old rider on the player's own bike |
+| `people` | `true`: the cast's own people drive the cars (Eli, Aria, plain drivers in traffic) in place of the dark figures. An opponent's `driver:'name'` picks one of `media/cast` |
+| `rider` | `true`: the cast ride the motorcycles, each by the opponent's name in small letters (`vera`, `gemma`, `theo`; the player is `elirider`), in place of the jointed rider. `RIDER.player=false` keeps the old one on the player's own bike |
+| `folk` | `true`: packs the thirteen people for the pavements (`f_*`). A road draws them itself with `RIDER.stand()`: see `folkInView()` in `routes/keep-up/world.js`, or `drawFolk()` in `routes/altair-to-siberia/life.js` |
 | `store` | Key for best time and result (`xiii.<id>`) |
 | `player`, `color` | `'bike'`: the player rides the superbike instead of driving the 911, see below. `color` is then the bike's paint (graphite) |
 
@@ -97,3 +98,13 @@ Files in the format of `wt-game/cars` (`name.json` + `name.dat`) need no code: w
 ## Tests
 
 `python3 pack.py` builds Ridge Gate; `python3 pack.py pack`, `bike`, `trial` and `cruise` build the test pages (ignored by git). `node check.cjs` runs the pilot without a browser: the first line must end `true 51.258...`.
+
+## The people
+
+`media/cast/<name>.json`, `.bin`, `.webp`, all made by `castkit/race.py` out of the cast's models; everybody has the skeleton, proportions, clothes and face of their own model. `pack.py` packs only those a road needs, and then leaves out the old figures' meshes and pictures.
+
+- **Riders** (`vera`, `elirider`, `gemma`, `theo`): bones driven live by `riderBones()` in `rider.js`, from the part matrices that `bike.js` and the opening set. All wear Vera's helmet, each in their own colours.
+- **Drivers** (`eli`, `aria`, `man1`, `woman`, `man2`; `tripp`, `sebastian`, `charlie` for The Regents): five baked poses with the wheel from left to right.
+- **On foot** (`f_*`): baked moves `stand`, `talk`, `walk`, `sit`.
+
+    python3 -B castkit/race.py <folder with the cast's .glb models> [names]        from the repository's root; then pack the roads again

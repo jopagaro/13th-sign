@@ -869,19 +869,16 @@ function ctyPierce(F,u0,u1,z0,z1,hs,c,k,d=.3){
  const A=[...new Set([u0,u1,...hs.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b);
  for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1],h=hs.find(h=>h[0]<=a+.01&&h[1]>=b-.01);for(const [p,q] of h?[[z0,h[2]],[h[3],z1]]:[[z0,z1]])if(q-p>.02)K.q(F(a,0,q),F(b,0,q),F(b,0,p),F(a,0,p),c,k,[a,q,b,p])}
  for(const [a,b,p,q] of hs){K.q(F(a,0,q),F(a,d,q),F(a,d,p),F(a,0,p),mul(c,.8),k,[0,q,d,p]);K.q(F(b,d,q),F(b,0,q),F(b,0,p),F(b,d,p),mul(c,.8),k,[0,q,d,p]);K.q(F(a,0,q),F(b,0,q),F(b,d,q),F(a,d,q),mul(c,.6),k,[a,0,b,d]);K.q(F(a,d,p),F(b,d,p),F(b,0,p),F(a,0,p),c,k,[a,0,b,d])}}
-// ----- people: thirty-odd quads each, standing where they would be seen -----
-const ctySKIN=[[.62,.42,.3],[.5,.32,.22],[.3,.18,.12],[.68,.5,.38]],ctyHAIR=[[.05,.03,.02],[.2,.1,.04],[.35,.1,.03],[.42,.32,.16],[.02,.02,.02]];
-function ctyMan(F,o={}){const {post}=K,k=74,sk=ctySKIN[o.skin||0],hr=ctyHAIR[o.hair||0],c=o.coat||[.03,.032,.04],H=o.h||1,P=(u,v,z)=>F(u,v,z*H),st=o.step||0;
- if(o.dress){for(const e of [-1,1]){post(P(e*.07,-e*st,0),P(e*.07,0,.62),.045,sk,4,.065,k)}post(P(0,0,.5),P(0,0,.98),o.long?.2:.17,c,6,.16,k);post(P(0,0,.98),P(0,0,1.3),.12,c,6,.165,k);post(P(0,0,1.3),P(0,0,1.4),.16,sk,6,.07,k);for(const e of [-1,1])post(P(e*.17,0,1.34),P(e*.22,-.12*(e>0?1:.2),.95),.036,sk,4,.03,k);post(P(0,.05,1.2),P(0,.02,1.62),.1,hr,5,.12,k)}
- else{const l=o.leg||[.02,.02,.026];for(const e of [-1,1]){post(P(e*.1,-e*st,0),P(e*.09,0,.86),.07,l,4,.095,k)}post(P(0,0,.78),P(0,0,1.18),.17,c,6,.18,k);post(P(0,0,1.18),P(0,0,1.44),.19,c,6,.2,k);post(P(0,0,1.44),P(0,0,1.5),.2,c,6,.07,k);for(const e of [-1,1])post(P(e*.23,0,1.42),P(e*.27,-.1+e*st*.6,.86),.06,c,4,.045,k);if(o.shirt)K.tri(P(-.06,-.195,1.46),P(.06,-.195,1.46),P(0,-.21,1.2),[0,0],[1,0],[0,1],[.75,.75,.78],k)}
- post(P(0,-.01,1.46),P(0,-.02,1.62),.07,sk,6,.1,k);post(P(0,-.02,1.62),P(0,-.01,1.72),.1,sk,6,.095,k);post(P(0,.018,1.68),P(0,.015,1.775),.1,hr,6,.066,k)}
-const ctyCOAT=[[.03,.032,.04],[.16,.12,.08],[.05,.06,.1],[.2,.04,.05],[.22,.21,.2],[.06,.09,.07],[.02,.02,.022],[.3,.24,.16]];
+// ----- people: whoever of the cast is out at midnight, standing where they would be seen (FOLK in world.js draws them) -----
+// F: a frame whose front (-v) is where they look. o: who, dress (a woman), talk
+let ctyN=0;
+function ctyMan(F,o={}){const p=F(0,0,0),v=sub(F(0,1,0),p),i=ctyN++;FOLK.push({who:o.who||(o.dress?'w'+(1+floor(hsh(i,607)*5)):'m'+(1+floor(hsh(i,608)*7))),p,h:atan2(-v[0],-v[1]),clip:o.talk?'talk':'stand',ph:hsh(i,609)})}
 // anyone at a place on the pavement; face = compass offset from the road's direction
-function ctyWho(s,x,face,i){const r=hsh(i,601),w=hsh(i,602)<.42;ctyMan(K.frameAt(at(s,x,.15),heading(s)+face),{coat:w?[[.45,.06,.08],[.5,.44,.34],[.03,.05,.14],[.04,.04,.045],[.3,.1,.22]][floor(r*5)]:ctyCOAT[floor(r*8)],dress:w,skin:floor(hsh(i,603)*4),hair:floor(hsh(i,604)*5),h:w?.95:.98+.08*hsh(i,605),shirt:r<.4,step:hsh(i,606)<.6?.16:0})}
+function ctyWho(s,x,face,i,talk){ctyMan(K.frameAt(at(s,x,.15),heading(s)+face),{dress:hsh(i,602)<.42,talk})}
 function ctyPeople(){let n=0;
  // [from, to, side, how many]: the theatre queue, Meridian Street, the hotel, the square, then more and more toward the club
  for(const [a,b,e,m] of [[7012,7052,-1,9],[7196,7296,-1,5],[7200,7298,1,5],[7336,7352,1,3],[7456,7554,-1,5],[7456,7554,1,4],[7728,7746,1,3],[7910,7990,1,3],[8030,8110,-1,3],[8410,8500,-1,5],[8540,8640,-1,5],[8660,8730,1,5],[8762,8812,1,8],[8762,8812,-1,7],[8814,8872,1,9],[8814,8872,-1,6]])
-  K.group({from:a-190,to:b+14,far:175},()=>{for(let i=0;i<m;i++){const j=n++,pr=j%3,s=mix(a,b,(i+.5-.3*(pr===1))/m)+(pr===1?-.4:0),x=e*(11.2+1.6*hsh(j,610)),t=hsh(j,611);ctyWho(s,x,pr===2?(e>0?-PI/2:PI/2)+t-.5:t<.5?.1:PI+.1,j);if(pr===0)ctyWho(s+.75,x+e*.12,t<.5?.15:PI,j+300)}})}
+  for(let i=0;i<m;i++){const j=n++,pr=j%3,s=mix(a,b,(i+.5-.3*(pr===1))/m)+(pr===1?-.4:0),x=e*(11.2+1.6*hsh(j,610)),t=hsh(j,611);ctyWho(s,x,pr===2?(e>0?-PI/2:PI/2)+t-.5:pr===0?PI+.15:t<.5?.1:PI+.1,j,pr===0&&t<.6);if(pr===0)ctyWho(s+.75,x+e*.12,.15,j+300,t>=.6)}}
 // conical tree in a box
 const ctyCone=(F,u,v)=>{K.box(F,u-.34,v-.34,.15,u+.34,v+.34,.88,[.025,.027,.034],71);K.post(F(u,v,.95),F(u,v,2.45),.38,[.03,.075,.045],8,.02,74)};
 const ctyAZUR=[.22,.5,2.1],ctyDEEP=[.16,.32,1];
@@ -932,8 +929,8 @@ function ctyAltair(){
   post(F(-31.2,-3.9,.15),F(-31.2,-3.9,2.6),.035,[.4,.42,.44],5,.035,71);ctyPic(F,'npark',-31.2,2.25,.52,.7,-3.94,[.7,.7,.7]);
   // the doorman, two with the valet, a driver waiting, two friends in the line
   const W=(u,v,h,o)=>ctyMan(K.frameAt(F(u,v,.15),heading(ctyS0)+PI/2+h),o);
-  W(m-1.75,-.95,.3,{shirt:1,hair:4,h:1.04});W(-29.75,-2.25,.9,{coat:[.03,.035,.05],hair:1});W(-30.5,-1.65,-2.2,{coat:[.02,.02,.024],hair:4});W(-33.2,-3.85,1,{coat:[.02,.02,.022],shirt:1});
-  W(m+1.88,-1.42,-1.3,{dress:1,coat:[.5,.42,.3],hair:1,h:.97,long:1});W(m+2.95,-1.5,-1.5,{dress:1,coat:[.02,.03,.1],hair:2,h:.98});W(-44,-3.1,1.6,{dress:1,coat:[.05,.05,.055],hair:0,step:.18});W(-39,-1.2,.2,{coat:[.02,.02,.024],hair:4,shirt:1})});
+  W(m-1.75,-.95,.3,{who:'door'});W(-29.75,-2.25,.9,{who:'m1',talk:1});W(-30.5,-1.65,-2.2,{who:'m7'});W(-33.2,-3.85,1,{who:'m5'});
+  W(m+1.88,-1.42,-1.3,{who:'w1',talk:1});W(m+2.95,-1.5,-1.5,{who:'w5'});W(-44,-3.1,1.6,{who:'w4'});W(-39,-1.2,.2,{who:'m2'})});
  // --- MARLOWE EXCHANGE, y 33.5 to 50: tall clear glass, a white hall ---
  const mx=ctyMake({P:lot(1,33.5,50,26),c:[.1,.11,.13],tr:[.33,.33,.34],st:62,fl:16,seed:22,zb:8.3,base:'bank',crown:'mech',tiers:[[10,0],[6,2.5]]});
  mx.mid(()=>{const F=R,c=mx.tr;for(const [a,e] of [[-34.4,-33.5],[-42.2,-41.3],[-50,-49.1]]){ctyBx(F,a,-.12,0,e,.6,7.2,c,70,false);ctyBx(F,a-.03,-.16,.15,e+.03,.6,.9,[.05,.05,.055],71)}box(F,-50,-.12,7.2,-33.5,.6,8.2,c,70);ctyPic(F,'e1',-41.75,7.7,8.4,1.05,-.14,[.95,.97,1]);box(F,-50,-.3,8.2,-33.5,0,8.32,gun,71);
@@ -950,7 +947,7 @@ function ctyAltair(){
   box(F,hc-2.4,-2.3,3.3,hc+2.4,0,3.62,[.03,.03,.034],71);ctyPic(F,'e3',hc,3.46,3.4,.425*.68,-2.32,[1.3,1.3,1.2]);for(let i=0;i<9;i++)for(let j=0;j<4;j++)ctyFlat(F,hc-2.05+i*.5,hc-1.95+i*.5,-2.1+j*.52,-2+j*.52,3.29,[2,1.6,1],7);for(const e of [-1,1])post(F(hc+e*2.2,-2.2,3.62),F(hc+e*2.2,0,5),.02,ctyIRON,3);
   ctyLit(F(hc,-1.4,2.9),WH,2.6,9);glow(F(hc,-1.2,3.2),WH,2.2,300);ctyRing(ho.P,5,.3,.25,ho.tr,[0]);ctyRing(ho.P,ho.top-.3,.9,.5,ho.tr,[0])});
  ho.sign(()=>{ctyBlade(L,'cass',24.4,6.4,13.2,.06,1.35,[1.5,1.5,1.5],.09,[.03,.03,.034]);ctyLit(L(24.4,-2.2,9),[1,.13,.3],3,13);ctyLit(L(24.4,-2.6,5.5),[1,.13,.3],1.6,11);K.glow(L(24.4,-.7,9.8),[.5,.07,.15],6,500)});
- ho.near(()=>ctyMan(K.frameAt(L(19,-.9,.15),heading(ctyS0)-PI/2),{coat:[.14,.03,.04],hair:4}));
+ ho.near(()=>ctyMan(K.frameAt(L(19,-.9,.15),heading(ctyS0)-PI/2),{who:'m4'}));
  // --- GALERIE NOCTURNE and the tailor, y 26 to 44, a taller slab behind ---
  const ga=ctyMake({P:lot(-1,26,44,8),c:[.3,.275,.235],tr:[.36,.33,.28],st:60,fl:5,seed:12,zb:4.4,base:'bank',crown:'flat',tiers:[[4,0]]});
  ga.mass(()=>{const P=ctyLotP(-1,ctyS0+27,ctyS0+44,ctyX+8.2,20);ctyTake(P);ctyWalls(P,18,54,63,[.17,.175,.18],31);ctyRoof(P,54)});

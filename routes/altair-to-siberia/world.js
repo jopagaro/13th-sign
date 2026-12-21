@@ -2,7 +2,7 @@
 // world.js holds the road line, the street shader, the building kit and the per-metre street furniture.
 // landmarks.js paints the two texture sheets and places the buildings and set pieces district by district.
 const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,...f.c]},title:'ALTAIR TO SIBERIA',place:typeof location!=='undefined'&&/[#&]m=/.test(location.hash)?'The Long Pier':'Marlowe Street',   // in the Friday run it starts in the pier shed, after Aries
- when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,
+ when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,rider:true,folk:true,
  opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,
  park:{from:2931,to:2951,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:90,to:2840},
