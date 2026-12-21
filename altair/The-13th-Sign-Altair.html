@@ -281,6 +281,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
+    J.frame();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -336,7 +337,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       st.step = nxt ? nxt.id : null; if (!nxt) st.finished = true;
       M._obj = null; M.here = !!nxt && pageIs(nxt);
       S.save();
-      leave(nxt, skipped, opts || {});
+      leave(nxt, skipped, Object.assign({ from: cur.id }, opts || {}));
       return nxt;
     },
     /** Jump straight to a step (debug, chapter select). Navigates if the step lives on another page. */
@@ -388,9 +389,9 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     for (let i = a.indexOf(step) + 1; i < a.length; i++) { if (skips(a[i])) continue; const u = sceneUrl(a[i]); if (u && baseName(u) !== here) return u; }
     return null;
   }
-  function travelUrl(step) {
+  function travelUrl(step, from) {
     const u = sceneUrl(step); const n = nextSceneAfter(step);
-    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
+    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + (from ? 'j=' + encodeURIComponent(from) + '&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
   function enterStep() {
     const s = M.step(); if (!s) return;
@@ -412,6 +413,9 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     const same = nxt && pageIs(nxt);
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
+    if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
         if (!nxt) {
@@ -441,6 +445,92 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
     return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
   }
+  // ---------------------------------------------------------------- joins: on to the next page without black
+  // Leaving: the page's last picture is drawn once more and copied; the next page (../systems/held.js, at the top of every packed page)
+  // shows it at once, moving forward a little, and lets its own first live pictures come up through it. In the Mac app this page stays
+  // alive and moving while the next one loads beside it, and the app crossfades the two (../mac-demo/main.swift).
+  //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
+  //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
+  //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
+  //                                 window.ready is true and two frames have been drawn
+  //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
+  const J = S.join = {
+    on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
+    /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
+    still() {
+      if (!doc) return null;
+      try {
+        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        if (!cs.length) return null;
+        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
+        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+        g.drawImage(main, 0, 0, w, h);
+        // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
+        const px = g.getImageData(0, 0, w, h).data; let lit = 0; for (let y = 1; y < 8; y++) for (let x = 1; x < 8; x++) { const i = ((y * h / 8 | 0) * w + (x * w / 8 | 0)) * 4; if (px[i] + px[i + 1] + px[i + 2] > 6) lit++; }
+        if (lit < 3) return null;
+        for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
+        g.globalAlpha = 1;
+        return o.toDataURL('image/jpeg', 0.86);
+      } catch (err) { report(err); return null; }
+    },
+    /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
+    grab() {
+      return new Promise(res => {
+        const raf = root.requestAnimationFrame; let n = 0, done = false;
+        const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
+        if (!raf) { fin(J.still()); return; }
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
+        root.setTimeout(() => fin(J.still()), 500);
+      });
+    },
+    /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
+    cross(change, ms) {
+      ms = ms == null ? 1100 : ms;
+      return J.grab().then(img => {
+        const main = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => !(c.closest && c.closest('.s13,#s13-held'))).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+        if (!img || !main) { change(); return; }
+        const b = main.getBoundingClientRect(), el = doc.createElement('img');
+        el.style.cssText = 'position:fixed;pointer-events:none;z-index:30;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;opacity:1;transition:opacity ' + ms + 'ms ease';
+        el.src = img;
+        const ready = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+        return ready.then(() => new Promise(res => {
+          doc.body.appendChild(el); change();
+          root.setTimeout(() => { void el.offsetWidth; el.style.opacity = '0'; root.setTimeout(() => { el.remove(); res(); }, ms + 60); }, 120);
+        }));
+      });
+    },
+    /** Go on to url (made by travelUrl with j=). */
+    go(url) {
+      J.t0 = root.performance ? root.performance.now() : 0;
+      const app = J.app();
+      if (app) {
+        try {
+          app.postMessage({ go: new root.URL(url, root.location.href).href });
+          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
+          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
+          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
+          return Promise.resolve();
+        } catch (err) { report(err); }
+      }
+      return J.grab().then(img => {
+        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
+        env.go(url);
+      });
+    },
+    /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
+    release(ms) {
+      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const app = J.app();
+      if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
+      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      root.setTimeout(() => H.el.remove(), ms + 120);
+    },
+    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+  };
+
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
   S.settled = function () { return pending; };
 
@@ -481,8 +571,9 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     S.manual = !!opts.manual;
     if (doc && !doc.body) { doc.addEventListener('DOMContentLoaded', () => S.boot(opts)); return S; }
     ui.mount();
-    if (opts.fadeIn !== false) ui.black(true);
     const h = readHash(); alone = 'alone' in h;
+    if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
+    if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
@@ -502,11 +593,12 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (opts.fadeIn !== false) {
+      if (J.arriving) { if (card) ui.card(card, 2600); }
+      else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
       } else if (card) ui.card(card, 2300);
-    } else { ui.objective(); if (opts.fadeIn !== false) ui.fade(false); }
+    } else { ui.objective(); if (opts.fadeIn !== false && !J.arriving) ui.fade(false); }
     emit('boot');
     return S;
   };
@@ -1015,7 +1107,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     phone() {
       if (!uiReady) return;
-      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0;
+      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0 && !Dlg.active;
       el.ph.classList.toggle('open', P.isOpen); el.ph.classList.toggle('peek', !!peek);
       el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active);
       const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
@@ -1033,7 +1125,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     frame(dt) {
       if (!uiReady) return;
       ui.dlgFrame();
-      if (P.peekUntil > 0) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
+      if (P.peekUntil > 0 && ui.lastTalk !== !!Dlg.active) { ui.lastTalk = !!Dlg.active; ui.phone(); }        // the phone goes down while somebody is talking to him, and comes back after
+      if (P.peekUntil > 0 && !Dlg.active) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
       if (ui.bannerT > 0) { ui.bannerT -= dt; if (ui.bannerT <= 0) ui.banner = null; ui.dirty(); }
       const sc = P.screen(); if (sc.noteT > 0) { sc.noteT -= dt; if (sc.noteT <= 0) sc.note = null; ui.dirty(); }
       const minute = Math.floor(st.clock); if (minute !== ui.lastMinute) { ui.lastMinute = minute; ui.dirty(); }
@@ -1354,6 +1447,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
  *   hold       milliseconds the chapter card stands on black before the picture comes up (900 if absent)
  *   nocard     function (S) -> true to leave the chapter card out
  *   place      what PLAY.html's Continue button calls this step
+ *   join       { focus: [x, y], push, secs }: when the next step is on another page, how the last picture moves while that page loads
+ *              (Sign13.join in ../systems/sign13.js, ../systems/held.js). Without it the picture moves on a little toward the middle.
  *   off        set by RUN below: the step is left out, with no card and no mention
  *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
  *              With Sign13.config.skipTodo = false, todo steps that do name a scene are played anyway.
@@ -1443,12 +1538,15 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Reach the Porsche'
+      objective: 'Reach the Porsche',
+      // the hand-over to the race (Sign13.join): the quad's last picture, seen from above the car, moves on a little until the race's first comes up through it
+      join: { focus: [0.45, 0.62], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
       id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
-      objective: 'Keep up with Vera'
+      objective: 'Keep up with Vera',
+      join: { focus: [0.52, 0.74], push: 1.5, secs: 4 }          // on toward the Porsche at the kerb: Marlowe Street begins beside it
     },
     {
       id: 'altair-street', scene: ALTAIR, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
@@ -1474,7 +1572,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria'
+      objective: 'Follow Aria',
+      join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
@@ -1492,7 +1591,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
-      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia, 3:15 AM',
+      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia',
       objective: S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing',
       onEnter(S) { S.phone.receiveScript('charlie-room-checks'); },
       done: goalAnd('going-home', S => S.phone.delivered('charlie-room-checks'))
@@ -1506,7 +1605,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       objective: 'Cross the quad and get to Room 207'
     },
     {
-      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207, 3:40 AM',
+      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207',
       objective: 'Get into bed'
     }
   ];
@@ -1976,6 +2075,7 @@ class Actor{
   let D=0,du=0;for(let i=0;i<5;i++){D+=this.w[i]/W*lib.clips[G[i]].dist;du+=this.w[i]/W*lib.clips[G[i]].duty}this.duty=cr?cr.duty:du;if(cr)D=cr.dist;this.dz=this.dz||0;let dzT=0;const E_=stairs>.01&&this.ground?this._edge(sin(h),cos(h)):null,tread=lib.clips.stairsup?lib.clips.stairsup.dist/2:.26;
   if(stairs>0)D+=(lib.clips.stairsup.dist/this.tall-D)*stairs;if(E_&&lib.clips.stairsup.ramp){const r=E_.up*lib.clips.stairsup.ramp,bp=E_.up>0?.150:.195;dzT=E_.h-r*(E_.d+bp)-z;if(E_.first)dzT=E_.up>0?max(0,dzT):min(0,dzT);dzT*=stairs;                        // his weight follows the slope through the points where the balls of his feet stand
    if(this.mv>.3){const c=E_.up>0?lib.clips.stairsup:lib.clips.stairsdown;let e=c.land-this.ph*2*tread-E_.d-bp;e-=tread*floor(e/tread+.5);this.ph+=clamp(e/(2*tread),-.25,.25)*ease(5,dt)*stairs}}                     // and he times his stride so that they land there
+  if(cr)dzT=-(.05+.075*this.mv)*this.tall;                                                 // creeping: the recorded walk is hardly a stoop, so his hips come down; the feet stay where they are
   this.dz+=(dzT-this.dz)*ease(stairs>.02?18:9,dt);this.ph+=dist/(D*S/B.scale*max(this.mv,.28));if(this.mv>.12){let far=0;for(const f of this.F)if(f.on)far=max(far,-(f.c[0]*sin(h)+f.c[1]*cos(h))*(fwd<-1e-5?-1:1));this.ph+=dt*2.6*sm(.05,.16,far/this.tall)}{const r=(this.ph-(this.p0??this.ph))/dt;this.pr=(this.pr||0)+(r-(this.pr||0))*ease(20,dt)}this.ph-=floor(this.ph);this.p0=this.ph;
   {let l=0;for(let i=0;i<5;i++)l+=this.w[i]/W*(lib.clips[G[i]].land||0);const a_=lib.clips.stairsup&&lib.clips.stairsup.land||0,b_=lib.clips.stairsdown&&lib.clips.stairsdown.land||0,n_=st[0]+st[1]||1;this.stride=D*this.tall*max(this.mv,.28);this.land=(l*(1-stairs)+(a_*st[0]+b_*st[1])/n_*stairs)*this.mv*this.tall}
   // ---- the standing clip and the gait
@@ -1985,6 +2085,7 @@ class Actor{
    if(cr)addg(lib.clips[this.base].walk,1);else{for(let i=0;i<5;i++)addg(G[i],this.w[i]/W*(1-stairs));if(stairs>0){addg('stairsup',st[0]);addg('stairsdown',st[1])}}
    mix(pose,g,this.mv);L0=this.mv>.25?d0/A:1;L1=this.mv>.25?d1/A:1}
   pose[QN+2]+=this.dz/S;
+  if(cr&&this.mv>0){const k=this.mv*PI/180,rx=(b,d)=>qset(pose,b,qmul(qax(1,0,0,d*k),qget(pose,b)));rx(S2,9);rx(S3,9);rx(NECK,-7);rx(HEAD,-8)}
   if(this.o.style){const s=STYLE[this.o.style],k=(lib.clips[this.base].seat?.45:1)*(this.mv>0?1-.35*this.mv:1),sw=sin(2*PI*this.ph)*this.mv+sin(this.bt*.9+this.rnd*6)*.6*(1-this.mv);          // a person's own bearing, a few degrees
    const rx=(b,d,e=0)=>{if(d||e)qset(pose,b,qmul(qmul(qax(0,1,0,e*PI/180),qax(1,0,0,d*PI/180)),qget(pose,b)))};rx(S2,s.back*.5*k,s.roll*.5*sw);rx(S3,s.back*.5*k,s.roll*.5*sw);rx(NECK,s.neck*k,-s.roll*.4*sw);rx(HEAD,s.head*k,s.tilt*k-s.roll*.5*sw);rx(ARM[0],0,-s.shoulders*k);rx(ARM[1],0,s.shoulders*k);rx(ARM[0]+1,-s.back*.8*k,-s.arms*k);rx(ARM[1]+1,-s.back*.8*k,s.arms*k)}
   // ---- clips played over it
@@ -4358,7 +4459,7 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
 const DATA=window.DATA,testing=location.search.includes('test');
 const cv=document.getElementById('scene'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:testing});
 const {sin,cos,min,max,abs,PI,hypot,atan2,exp,floor,sqrt,random}=Math;
-const W=3.6,HW=W/2,LEN=40,HT=2.75,SC=1.088,NL=12;
+const W=3.6,HW=W/2,LEN=40,HT=2.75,SC=1.088,NL=13;
 const clamp=(x,a,b)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 function mmul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
@@ -4376,7 +4477,7 @@ const BF=1.75,BK=2.7,B0=2.95,B1=14.55,ZB=.8,ZT=1.09;                         // 
 const CF=3.45,SF=3.72,SBK=4.15,RW=4.4,RZ0=.95,RZ1=2.35,ZS=1.3,RECS=[[3.3,8.3],[9.2,14.2]];   // back bar: cabinet front, shelf, rear wall, recess
 const BOOTHS=[3.35,6.95,10.55,14.15],BHW=1.4,BH=2.25,WIN=[17.95,21.86,PZ+.14,2.5];
 const START={x:0,y:-3.3,h:0},GOALS=[{x:.72,y:6.0,r:.95,text:"Find Vera's friends at the bar"},{x:.74,y:11.3,r:.65,text:'Meet Aria'},{...START,r:1.05,text:'Leave with Aria'}];let GOAL=GOALS[0],stage=0;
-const NS=13,NC=33,PO=[-4.6,-4.7],PS=[9.2,26.8];
+const NS=12,NC=33,PO=[-4.6,-4.7],PS=[9.2,26.8];
 const doors=[],lamps=[],glows=[],moons=[],segs=[],pins=[];
 const WARM=[1,.78,.5],COOL=[.42,.55,1],COBALT=[.09,.22,1],ICE=[.55,.7,1];
 const lamp=(p,i,c,g,fl=.03)=>{const l={p,i,c,fl};lamps.push(l);if(g)glows.push({p:g.p,r:g.r,c:g.c||c});return l};
@@ -4544,13 +4645,14 @@ pz(HT,ML,0,MR,LY,43);pz(HT,-RX,LY,RX,RY,43);pz(VH,-VX,VY,VX,0,43);
 into(GF,()=>{pz(0,ML,0,MR,LY,41);pz(0,-VX,VY,VX,0,41);for(const yc of BOOTHS)pz(0,-RX,yc-BHW,ML,yc+BHW,41)});
 // vestibule: lacquer walls, a line of light along the foot of each, the name on the left, and the doors behind you
 px(-VX,1,VY,0,0,VH,31);px(VX,-1,VY,0,0,VH,31);py(VY,1,-VX,VX,0,VH,31);
-for(const s of [-1,1]){px(s*(VX-.004),-s,VY+.2,-.3,.05,.066,39);seg([s*(VX-.05),VY+.3,.06],[s*(VX-.05),-.5,.06],.22,COBALT,1.6);
+for(const s of [-1,1]){px(s*(VX-.004),-s,VY+.2,-.3,.05,.066,39);seg([s*(VX-.05),VY+.3,.06],[s*(VX-.05),-.5,.06],1.0,[.16,.34,1],1.1);px(s*(VX-.006),-s,VY+.2,-.3,VH-.075,VH-.05,39);
  // the same doors as on the street side: light escaping round the two leaves, tinted panels at the top, kick plates, long round pulls
  box(s*.008,VY+.05,.012,s*1.065,VY+.09,2.46,59);box(s*.1,VY+.09,.02,s*1.0,VY+.096,.3,38);fpy(VY+.0935,s*.04,s*1.03,2.26,2.43,33);
  box(s*1.08,VY,0,s*1.19,VY+.12,2.58,38);rod([s*.13,VY+.17,.95],[s*.13,VY+.17,2.1],.02,38,12);for(const z of [1.05,2.0])rod([s*.13,VY+.09,z],[s*.13,VY+.17,z],.012,38,8)}
-py(VY+.03,1,-1.08,1.08,.0,2.472,39);box(-1.19,VY,2.472,1.19,VY+.12,2.58,38);seg([0,VY+.2,.3],[0,VY+.2,2.3],.5,COBALT,1.4);
+py(VY+.03,1,-1.08,1.08,.0,2.472,39);box(-1.19,VY,2.472,1.19,VY+.12,2.58,38);
 px(-VX+.012,1,-2.9,-1.3,1.42,1.82,11,[.5,.5,1,.75]);px(VX-.012,-1,-3.3,-2.94,1.42,1.78,11,[.75,.75,1,1]);
-pins.push([0,-3.7,.8,VH],[0,-1.3,.6,VH]);
+pins.push([0,-3.7,1.5,VH],[0,-1.3,1.5,VH]);
+lamp([0,-2.4,VH-.12],3.4,[.62,.72,1]);   // from the ceiling, for faces and for the lacquer
 // the wall between vestibule and room, with the way through; high strip windows either side of it look onto the street
 box(-VX,-.25,0,-1,-.002,VH,31);box(1,-.25,0,VX,-.002,VH,31);box(-1,-.25,2.3,1,-.002,VH,31);
 py(0,1,ML,-1,0,HT,31);py(0,1,1,MR,0,HT,31);py(0,1,-1,1,2.3,HT,31);
@@ -5020,7 +5122,7 @@ const CAST=[{who:'bartender',x:3.08,y:7.5,h:-PI/2-.2,look:1},{who:'second barten
  {who:'guest',x:1.73,y:19.6,h:0,look:3,clip:'sit',z:PZ,wc:'sitx',wz:PZ-.065},                                                                   // a club chair, back to the room
  {who:'DJ',x:0,y:21.68,h:PI,look:6,clip:'talk',z:PZ,man:'dj',face:7,wc:'dj'},
  {who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,look:10,wc:'stand'},                                                                                // watching, across the room
- {who:'dancer',x:-1.05,y:19.75,h:.5,look:12,dance:0,wc:'dance'},{who:'dancer',x:.98,y:20.0,h:-.9,look:9,dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,look:4,dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,look:15,dance:1.7,wc:'dance'},
+ {who:'dancer',x:-1.05,y:19.75,h:.5,look:12,dance:0,wc:'dance'},{who:'dancer',x:.42,y:20.12,h:-.5,look:9,dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,look:4,dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,look:15,dance:1.7,wc:'dance'},
  {who:'guest',x:4.0,y:18.45,h:PI/2+.2,look:14,wc:'glass'},{who:'guest',x:3.98,y:20.4,h:PI/2-.25,look:12,clip:'talk',wc:'stand'},                          // at the window, dark against the harbour
  {who:'guest',x:-3.95,y:19.0,h:.4,look:8,clip:'talk'},{who:'guest',x:-3.55,y:19.8,h:PI+.35,look:13,wc:'glass'},
  {who:'guest',x:2.25,y:15.15,h:.75,look:11,clip:'talk'},{who:'guest',x:2.85,y:15.75,h:PI+.75,look:9,wc:'glass'},                              // round the end of the bar
@@ -5109,7 +5211,7 @@ void main(){
  else if(k==28){float f=sin(al*42.+2.*sin(w.z*1.3));base=vec3(.30,.045,.06)*(.45+.4*f*f+.15*fbm(vec2(al*3.,w.z)));base=mix(base,vec3(.6,.45,.16),step(w.z,.2)*step(.15,w.z));gloss=.12;}
  else if(k==29){base=vec3(.025,.02,.02);}
  // ---- Altair ----
- else if(k==31||k==53||k==59||k==61){base=vec3(.013,.014,.019);gloss=.45;sh=200.;rf=.6;   // black lacquer; the back bar's rear wall; the doors; cabinets
+ else if(k==31||k==53||k==59||k==61){base=vec3(.013,.014,.019);gloss=.45;sh=200.;rf=.6;if(w.y<-.2)base=vec3(.055,.066,.105);   // black lacquer; the back bar's rear wall; the doors; cabinets
   if(k==53){float t=clamp((w.z-ZS)/(RZ1-ZS),0.,1.);emit=COB*(1.1*pow(t,11.)+.012*t+.16*exp(-(w.z-ZS)*11.));vec2 g=vec2((w.y-eye.y*.12)/.15,(w.z-eye.z*.1)/.085),c=floor(g),q=fract(g);emit+=vec3(.06,.2,.8)*.42*step(.86,h(c+40.))*smoothstep(0.,.12,q.x)*smoothstep(.62,.5,q.x)*step(.3,q.y)*step(q.y,.72)*(1.-.55*step(abs(q.x-.3),.03))*smoothstep(1.36,1.5,w.z)*smoothstep(2.15,1.9,w.z);rf=0.;gloss=.03;base=vec3(.003,.004,.008);}
   if(k==59){vec2 g=abs(vec2(abs(w.x)-.54,w.z-1.28))-vec2(.44,.94);base*=.35+.65*smoothstep(.002,.008,abs(max(g.x,g.y)));}
   if(k==61){float g=min(min(abs(w.z-.33),abs(w.z-.64)),abs(fract(al/.62)-.5)*.62);base*=.2+.8*smoothstep(.002,.006,g);emit=COB*.05*smoothstep(.5,RZ0,w.z)*step(abs(N.z),.5);}}
@@ -5227,7 +5329,7 @@ void main(){
 const depthPr=program(`layout(location=0) in vec3 a;uniform mat4 vp;invariant gl_Position;void main(){gl_Position=vp*vec4(a,1.);}`,`out vec4 frag;void main(){frag=vec4(0.);}`);
 // shader text for the character program (fragment): declare W_DECL with the other uniforms, put W_MAT before the light call and W_SPEC after it
 const W_DECL='in vec4 vk;uniform float fem,blink;uniform vec3 fskin,shoe,metal;',
-W_MAT=`vec3 spt=vec3(1.);if(fem>1.5){float g=vk.z,pt=vk.w;if(fem<2.5||k>4)N=normalize(n);if(fem<2.5||k>4){float nv=dot(N,V);if(nv<.04)N=normalize(N+V*(.04-nv));}                          // men: cloth comes from detail maps (red = folds, green = trousers, blue = third colour)
+W_MAT=`vec3 spt=vec3(1.);float see=1.;if(fem>1.5){float g=vk.z,pt=vk.w;if(fem<2.5||k>4)N=normalize(n);if(fem<2.5||k>4){float nv=dot(N,V);if(nv<.04)N=normalize(N+V*(.04-nv));}                          // men: cloth comes from detail maps (red = folds, green = trousers, blue = third colour)
   if(k==6||k==8||k==5||k==9){vec3 q=k==5&&pt>.5?vec3(.5,0.,0.):texture(atlas,uv).rgb;float f=q.r*2.,hx=dFdx(f),hy=dFdy(f);vec3 a=dFdx(w),b=dFdy(w),r1=cross(b,N),r2=cross(N,a);float dt=dot(a,r1),far=length(a)+length(b);
    vec3 gr=sign(dt)*(hx*r1+hy*r2)*.0034*smoothstep(.012,.002,far);N=normalize(abs(dt)*N-gr);f=pow(f,1.25);
    if(k==5){base=fskin*skin*mix(1.,f,.8);if(fem<2.5)base*=(base*.35+.72)*(1.-vk.y);else base*=1.-vk.y;gloss=.06;sh=13.;}
@@ -5239,7 +5341,7 @@ W_MAT=`vec3 spt=vec3(1.);if(fem>1.5){float g=vk.z,pt=vk.w;if(fem<2.5||k>4)N=norm
   else if(k==11&&fem>2.5){float tz=rest.z*2600.;base=pt>.5?metal:metal*mix(.62,.38+.62*step(0.,sin(tz)),smoothstep(1.6,.6,fwidth(tz)));gloss=.5;sh=30.;}      // zip teeth; pt 1: the pull
   else if(k==3&&fem<2.5){float x=g*4.-2.,lid=mix(.75-.5*.17,.29,blink)-.045*x*x;base=texture(atlas,uv).rgb*.66*(1.-.45*smoothstep(lid-.16,lid,pt));gloss=.38;sh=80.;   // lids: resting a little lower than the mesh has them, closing with blink
    if(pt>lid){base=fskin*skin*vec3(.86,.76,.72);base*=base*.35+.72;gloss=.06;sh=13.;}base=mix(base,vec3(.016,.011,.010),.9*smoothstep(lid-.05,lid-.015,pt)*smoothstep(lid+.07,lid+.03,pt));}
-  else if(k==12){float nv=1.-abs(dot(N,V)),fl=smoothstep(.69,.71,g);base=pt>.5?vec3(.42,.19,.04):mix(mix(vec3(.34,.145,.028),vec3(.10,.11,.125),fl),vec3(.32,.34,.38),pow(nv,3.)+.35*smoothstep(.95,.99,g)+.3*smoothstep(.10,.05,g));gloss=1.5;sh=70.;}}   // tumbler: amber drink to two thirds, clear above it
+  else if(k==12){float nv=1.-abs(dot(N,V)),fl=smoothstep(.69,.71,g);base=pt>.5?vec3(.42,.19,.04):mix(mix(vec3(.34,.145,.028),vec3(.10,.11,.125),fl),vec3(.32,.34,.38),pow(nv,3.)+.35*smoothstep(.95,.99,g)+.3*smoothstep(.10,.05,g));see=pt>.5?.72:mix(mix(.62,.10,fl),1.,.8*pow(nv,3.)+.3*smoothstep(.95,.99,g));gloss=1.5;sh=70.;}}   // tumbler: amber drink to two thirds, clear above it; see: how much it hides
  else if(fem>.5){float sd=1.-vk.y,g=vk.z;gloss=g*.45;sh=mix(9.,30.,g);
   if(k==5){base=fskin*skin*pow(vec3(sd),vec3(.55,.85,.95));gloss=.07;sh=14.;}
   else if(k==1){vec4 q=texture(atlas,uv);float m=clamp(q.a*2.-1.,0.,1.),wet=max(0.,g-.14);base=mix(vec3(.050,.034,.026)*hair,q.rgb*skin,m);gloss=.07*m+wet*.42;sh=14.+50.*wet;}
@@ -5249,7 +5351,7 @@ W_MAT=`vec3 spt=vec3(1.);if(fem>1.5){float g=vk.z,pt=vk.w;if(fem<2.5||k>4)N=norm
   else if(k==6||k==8){vec3 c=k==6?sweater:trousers;float sat=smoothstep(.2,.5,g);base=c*(.45+.55*sd);gloss=mix(.05,.75,sat)*(.3+.7*sd);sh=mix(7.,20.,sat);spt=mix(vec3(1.),c*1.9+.06,sat*.85+.1);}
   else if(k==9){base=shoe*sd;gloss=.55;sh=34.;}
   else if(k==11){base=metal*.55;gloss=1.3;sh=44.;spt=metal*1.3;}
-  else if(k==12){base=vk.w*255.>.5?vec3(.62,.42,.16):vec3(.16,.17,.19);gloss=1.5;sh=70.;}}`,
+  else if(k==12){float nv=1.-abs(dot(N,V)),in_=step(.5,vk.w*255.);base=mix(vec3(.30,.33,.38),vec3(.80,.60,.27),in_);see=mix(.07+.55*pow(nv,2.5),.34+.30*nv,in_);gloss=1.5;sh=90.;}}`,
 W_SPEC='sp*=spt;';
 
 // vertex shader: W_VDECL with the other inputs, W_VPOS at the start of main (a is the position attribute; use ap in its place)
@@ -5271,7 +5373,7 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base
  else if(k==6)base=sweater*(1.-rib*.14*(1.-sin(rest.x*820.))*smoothstep(2.2,.6,fwidth(rest.x)*820.));
  else if(k==7)base=shirt;else if(k==8)base=trousers;else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
  ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
- vec3 col=base*(AMB*(2.6+3.5*max(smoothstep(1.,-2.,w.x),smoothstep(15.,18.,w.y)))+d*1.15)+sp*gloss+(base*.5+.05)*rim*d*1.5+(COB*.055+vec3(.03,.035,.06))*pow(1.-max(dot(N,V),0.),2.5)*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));frag=vec4(grade(col,w,eye),1.);}`);
+ vec3 col=base*(AMB*(2.6+3.5*max(smoothstep(1.,-2.,w.x),smoothstep(15.,18.,w.y)))+d*1.15)+sp*gloss+(base*.5+.05)*rim*d*1.5+(COB*.055+vec3(.03,.035,.06))*pow(1.-max(dot(N,V),0.),2.5)*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));frag=vec4(grade(col,w,eye),1.)*min(1.,see+dot(sp,vec3(gloss*.33)));}`);
 const glowPr=program(`layout(location=0) in vec3 pos;layout(location=1) in vec3 a;layout(location=2) in vec3 c;uniform mat4 vp;uniform vec3 rt,upv;out vec2 q;out vec3 colr;void main(){q=a.xy;colr=c;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*a.z,1.);}`,
 `in vec2 q;in vec3 colr;out vec4 frag;void main(){float d=length(q);frag=vec4(colr*(.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),1.);}`);
 // every glow in the room in one buffer: centre, corner and size, colour
@@ -5349,7 +5451,7 @@ function gazeAt(c,p){const dx=p[0]-c.x,dy=p[1]-c.y,h=c.h??PI;let a=atan2(dx,dy)-
 // 0 open, 1 shut: everyone blinks in their own time, now and then twice
 function blinkOf(k){k.bk??=[random()*9,2.6+random()*2.6];const [o,p]=k.bk,t=(clock+o)%p,n=floor((clock+o)/p),one=s=>{const u=(t-s)/.17;return u>0&&u<1?min(1,sin(u*PI)*1.5):0};return max(one(.1),n%4===1?one(.42):0)}
 // draws her or him; the character program is bound and its model matrix and colours are set. lod 0, 1 or 2. Leaves that mesh and atlas bound.
-function drawWoman(k,u,lod,hairLod=lod){const W_M=CROWD[k.model];if(!W_M.tex)return;const I=W_M.info,F=I.faces[k.face|0]&&I.faces[k.face|0].range?I.faces[k.face|0]:I.faces.find(f=>f.range),hr=k.hairdo===null?null:I.hairdos[k.hairdo]||Object.values(I.hairdos)[0],of=I.outfits[k.outfit]||Object.values(I.outfits)[0],rs=[...(Array.isArray(of[0])?of:[of]),F.range,hr].filter(Boolean);if((k.glass||/glass/.test(k.clip))&&I.glass&&I.glass[1])rs.push(I.glass);for(const x of k.extras||[])if(I.extras&&I.extras[x])rs.push(I.extras[x]);const gz=k.gaze&&F.eye?k.gaze:0;gl.uniform2f(u.gaze,gz?gz[0]*F.eye[0]:0,gz?gz[1]*F.eye[1]:0);
+function drawWoman(k,u,lod,hairLod=lod){const W_M=CROWD[k.model];if(!W_M.tex)return;const I=W_M.info,F=I.faces[k.face|0]&&I.faces[k.face|0].range?I.faces[k.face|0]:I.faces.find(f=>f.range),hr=k.hairdo===null?null:I.hairdos[k.hairdo]||Object.values(I.hairdos)[0],of=I.outfits[k.outfit]||Object.values(I.outfits)[0],rs=[...(Array.isArray(of[0])?of:[of]),F.range,hr].filter(Boolean);for(const x of k.extras||[])if(I.extras&&I.extras[x])rs.push(I.extras[x]);const gz=k.gaze&&F.eye?k.gaze:0;gl.uniform2f(u.gaze,gz?gz[0]*F.eye[0]:0,gz?gz[1]*F.eye[1]:0);
  gl.bindVertexArray(W_M.vao);gl.bindTexture(gl.TEXTURE_2D,W_M.tex);gl.uniform4fv(u.B,W_M.pose);gl.uniform1f(u.fem,W_M.fem);gl.uniform3fv(u.fskin,F.skin);gl.uniform3fv(u.shoe,k.shoe||[.02,.02,.022]);gl.uniform3fv(u.metal,k.metal||[.7,.7,.7]);const bl=k.blink??blinkOf(k),M=I.morph,m=k.mouth||[0,0,0];gl.uniform1f(u.blink,bl);gl.uniform4f(u.mv,...(M?[m[0]*M.scale[0],m[1]*M.scale[1],m[2]*M.scale[2],bl*M.scale[3]]:[0,0,0,0]));   // mouth:[open,O,EE], each 0 to 1
  for(const r of rs){const [f,n]=W_M.part.get(r[0])[(r===hr?(W_M.key==='t'?Math.min(hairLod,1):hairLod):lod)|0];gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,f*4)}gl.uniform1f(u.fem,0);gl.uniform4f(u.mv,0,0,0,0)}
 
@@ -5424,6 +5526,8 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}
  if(!inA(c.x,c.y)&&inA(ox,oy)){c.x=ox;c.y=oy}}
+// whoever is dancing gives way to him: up to half a metre, and back to the old place when he has gone by
+function aside(n,dt){n.x0??=n.x;n.y0??=n.y;const p=player,dx=n.x0-p.x,dy=n.y0-p.y,d=hypot(dx,dy)||1,k=.55*clamp((1.15-d)/.45,0,1);let x=n.x0+dx/d*k,y=n.y0+dy/d*k;if(!inA(x,y)||BOXES.some(b=>x>b[0]-.1&&x<b[2]+.1&&y>b[1]-.1&&y<b[3]+.1)){x=n.x0;y=n.y0}n.x+=(x-n.x)*ease(2.6,dt);n.y+=(y-n.y)*ease(2.6,dt)}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;sceneTick(dt);const p=player;
@@ -5439,7 +5543,7 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.dance!==undefined)aside(n,dt);if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  ELI.step(dt,p,{talking:p.clip==='talk'});for(const c of chars)animate(c,dt);
@@ -5477,16 +5581,19 @@ function scenePass(which,vp,eye,view,L,LC,cam,fw){gl.clearColor(0,.002,.006,1);g
  gl.uniform1f(hallPr.u.pass_,which||(mirrorOn?0:.25));gl.uniform2f(hallPr.u.res,cv.width,cv.height);gl.uniform3fv(hallPr.u.HL,HL);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,N1);if(which!==1)gl.drawArrays(gl.TRIANGLES,nSolid+nWall,nFloor);
  common(charPr);gl.uniform1i(charPr.u.atlas,0);let bound=null;
+ // puts somebody in place: turned to the heading, then leaning into corners and with acceleration, pivoting on the floor under him
+ const place=k=>{const M=k.M;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit),R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-M.cx,oz=M.oz;
+  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]))},held=[];
  for(const k of testing&&window.demo&&demo.empty?[]:which?chars:[...chars].sort((a,b)=>solid(b,hypot(b.x-cam[0],b.y-cam[1]))-solid(a,hypot(a.x-cam[0],a.y-cam[1])))){const dx=k.x-cam[0],dy=(which===2?2*RY-k.y:k.y)-cam[1],dd=hypot(dx,dy),vis=which?1:solid(k,dd);if(vis<.03)continue;
   // people the camera cannot see are not drawn; the floor shows only those near, the mirror only those in the far half of the room
-  if(fw&&dd>1.6&&dx*fw[0]+dy*fw[1]<dd*.3||which===1&&dd>9||which===2&&k.y<12)continue;const M=k.M;if(M!==bound){bound=M;gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.bindVertexArray(M.vao)}setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
-  // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
-  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-M.cx,oz=M.oz;
-  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
+  if(fw&&dd>1.6&&dx*fw[0]+dy*fw[1]<dd*.3||which===1&&dd>9||which===2&&k.y<12)continue;const M=k.M;if(M!==bound){bound=M;gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.bindVertexArray(M.vao)}place(k);isW(k)||gl.uniform4fv(charPr.u.B,pose);
   for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=M.lods[which?2:dd<2.6?0:dd<6?1:2];gl.uniform1f(charPr.u.rib,k===player?1:0);const body=()=>{isW(k)?drawWoman(k,charPr.u,M.lods.indexOf(lod),which?2:dd<12?0:1):gl.drawElements(gl.TRIANGLES,lod[1],gl.UNSIGNED_INT,lod[0])};
+  if(!which&&vis>.97&&dd<12&&(k.glass||/glass/.test(k.clip))&&isW(k)&&CROWD[k.model].info.glass)held.push(k);
   // faded: lay down the nearest surface first, then blend only that, so no insides show through (depthFunc is LEQUAL here)
   if(vis>.97)body();else{gl.colorMask(false,false,false,false);body();gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);body();gl.disable(gl.BLEND)}}
  gl.enable(gl.BLEND);gl.depthMask(false);
+ // the glasses in their hands are clear: they come after everything solid
+ if(held.length){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);for(const k of held){const W=CROWD[k.model],r=W.part.get(W.info.glass[0])[0];place(k);gl.bindVertexArray(W.vao);gl.bindTexture(gl.TEXTURE_2D,W.tex);gl.uniform4fv(charPr.u.B,W.pose);gl.uniform1f(charPr.u.fem,W.fem);gl.drawElements(gl.TRIANGLES,r[1],gl.UNSIGNED_INT,r[0]*4)}gl.uniform1f(charPr.u.fem,0)}
  if(!which){gl.blendFunc(gl.ONE,gl.SRC_ALPHA);gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}
  const fy=which===2?-1:1,fz=which===1?-1:1;gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4]*fy,view[8]*fz);gl.uniform3f(glowPr.u.upv,view[1],view[5]*fy,view[9]*fz);
  gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(glowVao);

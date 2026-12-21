@@ -7,7 +7,7 @@ Open `The-13th-Sign-Siberia.html` in Chrome or Safari. It is one file and runs f
 
 **What it is.** Friday night, 1 am. You come in by a service door, go down five steps and along a concrete corridor, push through a plastic strip curtain and come out under a steel walkway into the hall: a lit glass dance floor, a DJ platform under a wall of 26 tubes, a raw steel bar under a projection, vinyl booths, a caged machine room of old computers, and three superbikes parked by a roller door. Find Gemma by the bikes. The stairs by the bar go up to the walkway, which you can walk all the way round.
 
-**Friday campaign.** Before taking the key from Gemma, press E near the queue, the barman or the computer room to talk. Theo answers from behind the equipment. Call back twice and watch the floor lights. After Gemma hands over the key, walk back to the entrance to start Gemini. The second visit begins by the bikes. Read Charlie’s warning and head out again to race home.
+**Friday campaign.** Before taking the key from Gemma, press E near the queue, the barman or the computer room to talk. Theo stands outside the cage of the computer room, looking in. Call back twice and watch the floor lights. After Gemma hands over the key, walk back to the entrance to start Gemini. The second visit begins by the bikes. Read Charlie’s warning and head out again to race home.
 
 **Standalone controls.** W A S D to move, Shift to run, click to look with the mouse (Esc frees it), arrow keys or Q / E to turn, R to restart at the end. A gamepad works too.
 
@@ -53,3 +53,5 @@ Open `The-13th-Sign-Siberia.html` in Chrome or Safari. It is one file and runs f
 - No one speaks, and Gemma does nothing when you arrive except trigger the end card.
 
 The bike mesh is the project's own. Head, body and hair meshes of the character: Vincent Freelance, "Realtime male Fashion Hair collection 07" (CC-BY). The women's head, body and hair are Vincent Freelance's as well (CC-BY), their skeleton and walk weights from the same Quaternius library (CC0). Animation: Quaternius Universal Animation Library (CC0). The men: Microsoft Rocketbox, (c) 2020 Microsoft, and the VALID avatar library, (c) 2022 Tiffany Do, both MIT; the full texts are in `media/LICENSES-men.txt` and inside the page.
+
+**Talks.** Everybody who speaks is in the room: the doorman across the steps (he moves aside after "Go on."), Theo by the caged machines, and by the bikes Gemma, Marcus, Aria (as in Altair) and, from the cue `theo-walks-up`, Theo. `cast('GEMMA')` finds them; `gather`, `converse` and `disperse` in `siberia.js` run a talk. The camera is `../altair-one/frame.js`: it looks at the speaker over the listener's shoulder and glides, never cuts. `build.py` packs Theo alone out of the school cast (`only()`, about 19,000 vertices) and gives his hair, eyes and small things their own branches in the character shader (kind 2.2).

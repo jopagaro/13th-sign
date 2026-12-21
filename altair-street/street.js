@@ -113,6 +113,8 @@ function signal(x,y,z,dir,axis){const w=.19,d=.2;if(!axis){box(x-w,y-d*.5,z,x+w,
  pz(KH+.006,8.3,DY-1.0,FA+.02,DY+1.0,51);
  const ps=[[10.05,DY-1.25],[8.5,DY-1.25],[10.05,DY+1.25],[8.5,DY+1.25],[8.5,DY-3.4]];ps.forEach(p=>stanchion(...p));const top=p=>[p[0],p[1],KH+.93];
  rope(top(ps[0]),top(ps[1]));rope(top(ps[2]),top(ps[3]));rope(top(ps[1]),top(ps[4]),.2);
+ // nobody walks through the ropes or into the line behind them: the people in it, the rope along the kerb side and the one by the door are one block
+ block(8.36,DY-3.54,FA+.02,DY-1.11);block(8.36,DY+1.11,10.19,DY+1.39);   // flush with the posts, so that nothing catches him
  // the rope that closes the way is unhooked and hangs from its post
  {const a=top(ps[3]);let p0=a;for(const p of [[8.47,DY+1.22,KH+.5],[8.46,DY+1.18,KH+.1],[8.56,DY+1.02,KH+.03],[8.8,DY+.92,KH+.025]]){tube(p0,p,.022,48,6);p0=p}ball([8.82,DY+.91,KH+.03],.03,54,6)}
  planter(10.08,DY-2.35);planter(10.08,DY+2.35);

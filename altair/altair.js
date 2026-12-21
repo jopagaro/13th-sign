@@ -3,7 +3,7 @@
 const DATA=window.DATA,testing=location.search.includes('test');
 const cv=document.getElementById('scene'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:testing});
 const {sin,cos,min,max,abs,PI,hypot,atan2,exp,floor,sqrt,random}=Math;
-const W=3.6,HW=W/2,LEN=40,HT=2.75,SC=1.088,NL=12;
+const W=3.6,HW=W/2,LEN=40,HT=2.75,SC=1.088,NL=13;
 const clamp=(x,a,b)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 function mmul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
@@ -21,7 +21,7 @@ const BF=1.75,BK=2.7,B0=2.95,B1=14.55,ZB=.8,ZT=1.09;                         // 
 const CF=3.45,SF=3.72,SBK=4.15,RW=4.4,RZ0=.95,RZ1=2.35,ZS=1.3,RECS=[[3.3,8.3],[9.2,14.2]];   // back bar: cabinet front, shelf, rear wall, recess
 const BOOTHS=[3.35,6.95,10.55,14.15],BHW=1.4,BH=2.25,WIN=[17.95,21.86,PZ+.14,2.5];
 const START={x:0,y:-3.3,h:0},GOALS=[{x:.72,y:6.0,r:.95,text:"Find Vera's friends at the bar"},{x:.74,y:11.3,r:.65,text:'Meet Aria'},{...START,r:1.05,text:'Leave with Aria'}];let GOAL=GOALS[0],stage=0;
-const NS=13,NC=33,PO=[-4.6,-4.7],PS=[9.2,26.8];
+const NS=12,NC=33,PO=[-4.6,-4.7],PS=[9.2,26.8];
 const doors=[],lamps=[],glows=[],moons=[],segs=[],pins=[];
 const WARM=[1,.78,.5],COOL=[.42,.55,1],COBALT=[.09,.22,1],ICE=[.55,.7,1];
 const lamp=(p,i,c,g,fl=.03)=>{const l={p,i,c,fl};lamps.push(l);if(g)glows.push({p:g.p,r:g.r,c:g.c||c});return l};
@@ -189,13 +189,14 @@ pz(HT,ML,0,MR,LY,43);pz(HT,-RX,LY,RX,RY,43);pz(VH,-VX,VY,VX,0,43);
 into(GF,()=>{pz(0,ML,0,MR,LY,41);pz(0,-VX,VY,VX,0,41);for(const yc of BOOTHS)pz(0,-RX,yc-BHW,ML,yc+BHW,41)});
 // vestibule: lacquer walls, a line of light along the foot of each, the name on the left, and the doors behind you
 px(-VX,1,VY,0,0,VH,31);px(VX,-1,VY,0,0,VH,31);py(VY,1,-VX,VX,0,VH,31);
-for(const s of [-1,1]){px(s*(VX-.004),-s,VY+.2,-.3,.05,.066,39);seg([s*(VX-.05),VY+.3,.06],[s*(VX-.05),-.5,.06],.22,COBALT,1.6);
+for(const s of [-1,1]){px(s*(VX-.004),-s,VY+.2,-.3,.05,.066,39);seg([s*(VX-.05),VY+.3,.06],[s*(VX-.05),-.5,.06],1.0,[.16,.34,1],1.1);px(s*(VX-.006),-s,VY+.2,-.3,VH-.075,VH-.05,39);
  // the same doors as on the street side: light escaping round the two leaves, tinted panels at the top, kick plates, long round pulls
  box(s*.008,VY+.05,.012,s*1.065,VY+.09,2.46,59);box(s*.1,VY+.09,.02,s*1.0,VY+.096,.3,38);fpy(VY+.0935,s*.04,s*1.03,2.26,2.43,33);
  box(s*1.08,VY,0,s*1.19,VY+.12,2.58,38);rod([s*.13,VY+.17,.95],[s*.13,VY+.17,2.1],.02,38,12);for(const z of [1.05,2.0])rod([s*.13,VY+.09,z],[s*.13,VY+.17,z],.012,38,8)}
-py(VY+.03,1,-1.08,1.08,.0,2.472,39);box(-1.19,VY,2.472,1.19,VY+.12,2.58,38);seg([0,VY+.2,.3],[0,VY+.2,2.3],.5,COBALT,1.4);
+py(VY+.03,1,-1.08,1.08,.0,2.472,39);box(-1.19,VY,2.472,1.19,VY+.12,2.58,38);
 px(-VX+.012,1,-2.9,-1.3,1.42,1.82,11,[.5,.5,1,.75]);px(VX-.012,-1,-3.3,-2.94,1.42,1.78,11,[.75,.75,1,1]);
-pins.push([0,-3.7,.8,VH],[0,-1.3,.6,VH]);
+pins.push([0,-3.7,1.5,VH],[0,-1.3,1.5,VH]);
+lamp([0,-2.4,VH-.12],3.4,[.62,.72,1]);   // from the ceiling, for faces and for the lacquer
 // the wall between vestibule and room, with the way through; high strip windows either side of it look onto the street
 box(-VX,-.25,0,-1,-.002,VH,31);box(1,-.25,0,VX,-.002,VH,31);box(-1,-.25,2.3,1,-.002,VH,31);
 py(0,1,ML,-1,0,HT,31);py(0,1,1,MR,0,HT,31);py(0,1,-1,1,2.3,HT,31);
@@ -665,7 +666,7 @@ const CAST=[{who:'bartender',x:3.08,y:7.5,h:-PI/2-.2,look:1},{who:'second barten
  {who:'guest',x:1.73,y:19.6,h:0,look:3,clip:'sit',z:PZ,wc:'sitx',wz:PZ-.065},                                                                   // a club chair, back to the room
  {who:'DJ',x:0,y:21.68,h:PI,look:6,clip:'talk',z:PZ,man:'dj',face:7,wc:'dj'},
  {who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,look:10,wc:'stand'},                                                                                // watching, across the room
- {who:'dancer',x:-1.05,y:19.75,h:.5,look:12,dance:0,wc:'dance'},{who:'dancer',x:.98,y:20.0,h:-.9,look:9,dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,look:4,dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,look:15,dance:1.7,wc:'dance'},
+ {who:'dancer',x:-1.05,y:19.75,h:.5,look:12,dance:0,wc:'dance'},{who:'dancer',x:.42,y:20.12,h:-.5,look:9,dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,look:4,dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,look:15,dance:1.7,wc:'dance'},
  {who:'guest',x:4.0,y:18.45,h:PI/2+.2,look:14,wc:'glass'},{who:'guest',x:3.98,y:20.4,h:PI/2-.25,look:12,clip:'talk',wc:'stand'},                          // at the window, dark against the harbour
  {who:'guest',x:-3.95,y:19.0,h:.4,look:8,clip:'talk'},{who:'guest',x:-3.55,y:19.8,h:PI+.35,look:13,wc:'glass'},
  {who:'guest',x:2.25,y:15.15,h:.75,look:11,clip:'talk'},{who:'guest',x:2.85,y:15.75,h:PI+.75,look:9,wc:'glass'},                              // round the end of the bar
@@ -754,7 +755,7 @@ void main(){
  else if(k==28){float f=sin(al*42.+2.*sin(w.z*1.3));base=vec3(.30,.045,.06)*(.45+.4*f*f+.15*fbm(vec2(al*3.,w.z)));base=mix(base,vec3(.6,.45,.16),step(w.z,.2)*step(.15,w.z));gloss=.12;}
  else if(k==29){base=vec3(.025,.02,.02);}
  // ---- Altair ----
- else if(k==31||k==53||k==59||k==61){base=vec3(.013,.014,.019);gloss=.45;sh=200.;rf=.6;   // black lacquer; the back bar's rear wall; the doors; cabinets
+ else if(k==31||k==53||k==59||k==61){base=vec3(.013,.014,.019);gloss=.45;sh=200.;rf=.6;if(w.y<-.2)base=vec3(.055,.066,.105);   // black lacquer; the back bar's rear wall; the doors; cabinets
   if(k==53){float t=clamp((w.z-ZS)/(RZ1-ZS),0.,1.);emit=COB*(1.1*pow(t,11.)+.012*t+.16*exp(-(w.z-ZS)*11.));vec2 g=vec2((w.y-eye.y*.12)/.15,(w.z-eye.z*.1)/.085),c=floor(g),q=fract(g);emit+=vec3(.06,.2,.8)*.42*step(.86,h(c+40.))*smoothstep(0.,.12,q.x)*smoothstep(.62,.5,q.x)*step(.3,q.y)*step(q.y,.72)*(1.-.55*step(abs(q.x-.3),.03))*smoothstep(1.36,1.5,w.z)*smoothstep(2.15,1.9,w.z);rf=0.;gloss=.03;base=vec3(.003,.004,.008);}
   if(k==59){vec2 g=abs(vec2(abs(w.x)-.54,w.z-1.28))-vec2(.44,.94);base*=.35+.65*smoothstep(.002,.008,abs(max(g.x,g.y)));}
   if(k==61){float g=min(min(abs(w.z-.33),abs(w.z-.64)),abs(fract(al/.62)-.5)*.62);base*=.2+.8*smoothstep(.002,.006,g);emit=COB*.05*smoothstep(.5,RZ0,w.z)*step(abs(N.z),.5);}}
@@ -886,7 +887,7 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base
  else if(k==6)base=sweater*(1.-rib*.14*(1.-sin(rest.x*820.))*smoothstep(2.2,.6,fwidth(rest.x)*820.));
  else if(k==7)base=shirt;else if(k==8)base=trousers;else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
  ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
- vec3 col=base*(AMB*(2.6+3.5*max(smoothstep(1.,-2.,w.x),smoothstep(15.,18.,w.y)))+d*1.15)+sp*gloss+(base*.5+.05)*rim*d*1.5+(COB*.055+vec3(.03,.035,.06))*pow(1.-max(dot(N,V),0.),2.5)*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));frag=vec4(grade(col,w,eye),1.);}`);
+ vec3 col=base*(AMB*(2.6+3.5*max(smoothstep(1.,-2.,w.x),smoothstep(15.,18.,w.y)))+d*1.15)+sp*gloss+(base*.5+.05)*rim*d*1.5+(COB*.055+vec3(.03,.035,.06))*pow(1.-max(dot(N,V),0.),2.5)*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));frag=vec4(grade(col,w,eye),1.)*min(1.,see+dot(sp,vec3(gloss*.33)));}`);
 const glowPr=program(`layout(location=0) in vec3 pos;layout(location=1) in vec3 a;layout(location=2) in vec3 c;uniform mat4 vp;uniform vec3 rt,upv;out vec2 q;out vec3 colr;void main(){q=a.xy;colr=c;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*a.z,1.);}`,
 `in vec2 q;in vec3 colr;out vec4 frag;void main(){float d=length(q);frag=vec4(colr*(.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),1.);}`);
 // every glow in the room in one buffer: centre, corner and size, colour
@@ -995,6 +996,8 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}
  if(!inA(c.x,c.y)&&inA(ox,oy)){c.x=ox;c.y=oy}}
+// whoever is dancing gives way to him: up to half a metre, and back to the old place when he has gone by
+function aside(n,dt){n.x0??=n.x;n.y0??=n.y;const p=player,dx=n.x0-p.x,dy=n.y0-p.y,d=hypot(dx,dy)||1,k=.55*clamp((1.15-d)/.45,0,1);let x=n.x0+dx/d*k,y=n.y0+dy/d*k;if(!inA(x,y)||BOXES.some(b=>x>b[0]-.1&&x<b[2]+.1&&y>b[1]-.1&&y<b[3]+.1)){x=n.x0;y=n.y0}n.x+=(x-n.x)*ease(2.6,dt);n.y+=(y-n.y)*ease(2.6,dt)}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;sceneTick(dt);const p=player;
@@ -1010,7 +1013,7 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.dance!==undefined)aside(n,dt);if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
@@ -1048,16 +1051,19 @@ function scenePass(which,vp,eye,view,L,LC,cam,fw){gl.clearColor(0,.002,.006,1);g
  gl.uniform1f(hallPr.u.pass_,which||(mirrorOn?0:.25));gl.uniform2f(hallPr.u.res,cv.width,cv.height);gl.uniform3fv(hallPr.u.HL,HL);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,N1);if(which!==1)gl.drawArrays(gl.TRIANGLES,nSolid+nWall,nFloor);
  common(charPr);gl.uniform1i(charPr.u.atlas,0);let bound=null;
+ // puts somebody in place: turned to the heading, then leaning into corners and with acceleration, pivoting on the floor under him
+ const place=k=>{const M=k.M;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit),R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-M.cx,oz=M.oz;
+  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]))},held=[];
  for(const k of testing&&window.demo&&demo.empty?[]:which?chars:[...chars].sort((a,b)=>solid(b,hypot(b.x-cam[0],b.y-cam[1]))-solid(a,hypot(a.x-cam[0],a.y-cam[1])))){const dx=k.x-cam[0],dy=(which===2?2*RY-k.y:k.y)-cam[1],dd=hypot(dx,dy),vis=which?1:solid(k,dd);if(vis<.03)continue;
   // people the camera cannot see are not drawn; the floor shows only those near, the mirror only those in the far half of the room
-  if(fw&&dd>1.6&&dx*fw[0]+dy*fw[1]<dd*.3||which===1&&dd>9||which===2&&k.y<12)continue;const M=k.M;if(M!==bound){bound=M;gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.bindVertexArray(M.vao)}setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
-  // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
-  const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-M.cx,oz=M.oz;
-  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
+  if(fw&&dd>1.6&&dx*fw[0]+dy*fw[1]<dd*.3||which===1&&dd>9||which===2&&k.y<12)continue;const M=k.M;if(M!==bound){bound=M;gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.bindVertexArray(M.vao)}place(k);isW(k)||gl.uniform4fv(charPr.u.B,pose);
   for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=M.lods[which?2:dd<2.6?0:dd<6?1:2];gl.uniform1f(charPr.u.rib,k===player?1:0);const body=()=>{isW(k)?drawWoman(k,charPr.u,M.lods.indexOf(lod),which?2:dd<12?0:1):gl.drawElements(gl.TRIANGLES,lod[1],gl.UNSIGNED_INT,lod[0])};
+  if(!which&&vis>.97&&dd<12&&(k.glass||/glass/.test(k.clip))&&isW(k)&&CROWD[k.model].info.glass)held.push(k);
   // faded: lay down the nearest surface first, then blend only that, so no insides show through (depthFunc is LEQUAL here)
   if(vis>.97)body();else{gl.colorMask(false,false,false,false);body();gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);body();gl.disable(gl.BLEND)}}
  gl.enable(gl.BLEND);gl.depthMask(false);
+ // the glasses in their hands are clear: they come after everything solid
+ if(held.length){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);for(const k of held){const W=CROWD[k.model],r=W.part.get(W.info.glass[0])[0];place(k);gl.bindVertexArray(W.vao);gl.bindTexture(gl.TEXTURE_2D,W.tex);gl.uniform4fv(charPr.u.B,W.pose);gl.uniform1f(charPr.u.fem,W.fem);gl.drawElements(gl.TRIANGLES,r[1],gl.UNSIGNED_INT,r[0]*4)}gl.uniform1f(charPr.u.fem,0)}
  if(!which){gl.blendFunc(gl.ONE,gl.SRC_ALPHA);gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}
  const fy=which===2?-1:1,fz=which===1?-1:1;gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4]*fy,view[8]*fz);gl.uniform3f(glowPr.u.upv,view[1],view[5]*fy,view[9]*fz);
  gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(glowVao);

@@ -3,7 +3,7 @@
 // under a steel mezzanine into the hall (x -7..7, y 0..20, 6.2 m high). Lit glass dance floor in the middle, DJ platform and a wall of
 // tubes at the far end, raw steel bar on the right under a projection, booths on the left under the walkway, the bikes in the far left
 // corner by the roller door, a caged machine room in the far right corner. Stairs by the bar go up to the walkway.
-const HX=7,HY=20,HH=6.2,MZ=3,MT=.24,MW=2.6,MY=13.4,CX=1.3,CY=-12,CH=2.8,CH2=3.45,LZ=.85,DX=3,DY0=5.2,DY1=13.2,DZ=.14,SXa=5.65,SXb=6.95,RUNS=.27,RISE=MZ/18,YB=MW+17*RUNS,PX=2.4,PY0=16.7,PZ=1.1,NC=27,BPS=140/60;
+const HX=7,HY=20,HH=6.2,MZ=3,MT=.24,MW=2.6,MY=13.4,CX=1.3,CY=-12,CH=2.8,CH2=3.45,LZ=.85,DX=3,DY0=5.2,DY1=13.2,DZ=.14,SXa=5.65,SXb=6.95,RUNS=.27,RISE=MZ/18,YB=MW+17*RUNS,PX=2.4,PY0=16.7,PZ=1.1,NC=29,BPS=140/60;
 const START={x:0,y:-10.6,h:0},GOAL={x:-3.75,y:15.35,r:1.25,label:'Gemma · by the bikes'};
 const em=(i,s)=>[i,s,i,s];let _s=13;const rnd=()=>(_s=(_s*16807)%2147483647)/2147483647;
 // an upholstered pad: a rounded section in x and z run along y, closed at both ends
@@ -82,8 +82,8 @@ box(-CX,CY,0,CX,-9,LZ,32);for(let i=0;i<4;i++){const z=LZ-(i+1)*.17,y=-9+i*.3;bo
 duct([.78,-6.9,2.5],[.78,-.25,2.5],.19,CH);cyl([.78,-6.9,2.4],[.78,-6.9,CH],.19,33,16);cyl([.78,-6.9,2.72],[.78,-6.9,2.76],.22,33,16);
 {const x=-.45,z=2.62,ya=-7.3;for(const s of [-.16,.16])box(x+s-.012,ya,z-.03,x+s+.012,-.3,z+.02,62);for(let y=ya+.1;y<-.4;y+=.45)box(x-.16,y-.012,z-.03,x+.16,y+.012,z-.015,62);for(let y=ya+.5;y<-.5;y+=2.2)for(const s of [-.16,.16])box(x+s-.008,y-.008,z,x+s+.008,y+.008,CH,62);
  [[-.11,60,.016],[-.06,72,.012],[-.02,60,.02],[.04,71,.011],[.09,60,.015],[.13,74,.01]].forEach(([d,m,r],i)=>{const P=[[x+d,-7.44,CH],[x+d,-7.42,z+.1]];for(let y=-7.3;y<=-.3;y+=.875)P.push([x+d+.012*sin(y*3+i),y,z+r-.01+.006*sin(y*5+i*2)]);tube(P,r,m,5)})}
-ftube([-.1,-5.9,CH-.06],[-.1,-4.7,CH-.06],2,1.7,[0,0,1]);lamp([-.1,-5.3,2.45],1.0,ICE,{p:[-.1,-5.3,CH-.1],r:.75},.09);
-bulkhead([-CX,-10.4,2.85],[1,0,0],8,1.5);lamp([-.7,-10.4,2.7],1.25,SODIUM,null,.03);
+ftube([-.1,-5.9,CH-.06],[-.1,-4.7,CH-.06],2,1.7,[0,0,1]);lamp([-.1,-5.3,2.45],1.7,ICE,{p:[-.1,-5.3,CH-.1],r:.75},.09);
+bulkhead([-CX,-10.4,2.85],[1,0,0],8,1.5);lamp([-.7,-10.4,2.7],2.1,SODIUM,null,.03);
 bulkhead([CX,-2.4,2.3],[-1,0,0],0,1.6);
 // what is on the walls and the floor of the corridor
 px(-CX+.012,1,-5.3,-3.9,.8,2.1,30,cell(0));px(-CX+.012,1,-8.9,-7.9,1.0,1.9,30,cell(1));px(CX-.012,-1,-4.9,-2.9,.85,2.05,8,cell(2));
@@ -226,13 +226,13 @@ duct([2.3,.05,5.5],[2.3,HY-.05,5.5],.36,HH);duct([2.3,15.2,5.5],[-6.6,15.2,5.5],
 for(const y of [5.2,9.6,13.2]){cyl([2.3,y,5.2],[2.3,y,4.86],.2,33,14);lathe([2.3,y,4.86],[0,0,-1],[[.2,0],[.36,.16],[.36,.2],[0,.2]],33,14)}
 box(-6.98,MW+.4,5.2,-6.4,MY+3,5.75,33,[0,0,14,1]);for(const y of [4.5,7.5,10.5,13.5])box(-6.42,y-.3,5.3,-6.38,y+.3,5.65,60);
 for(const x of [4.6,5.0])tube([[x,.02,5.92],[x,HY-.02,5.92]],.045,x>4.8?70:61,7);for(const x of [-.9,-.7,-.55])tube([[x,.02,5.95],[x,HY-.02,5.95]],.02,62,5);
-for(const y of [5.2,7.4,9.6,11.8])ftube([-HX+.06,y,3.75],[-HX+.06,y,5.0],0,1.9,[-1,0,0]);lamp([-5.7,8.4,5.0],1.6,BLUE);
-py(.012,1,-1.25,1.25,3.4,5.6,30,cell(0));for(const x of [-3.4,3.4,-4.9,4.9])ftube([x,.06,3.6],[x,.06,5.3],0,1.9,[0,-1,0]);lamp([0,1.5,5.0],1.2,BLUE);
+for(const y of [5.2,7.4,9.6,11.8])ftube([-HX+.06,y,3.75],[-HX+.06,y,5.0],0,1.9,[-1,0,0]);lamp([-5.7,8.4,5.0],3.2,BLUE);
+py(.012,1,-1.25,1.25,3.4,5.6,30,cell(0));for(const x of [-3.4,3.4,-4.9,4.9])ftube([x,.06,3.6],[x,.06,5.3],0,1.9,[0,-1,0]);lamp([0,1.5,5.0],3.0,BLUE);
 for(const x of [-6.2,-5.0,-3.9,3.9,5.0,6.2])ftube([x,HY-.06,3.9],[x,HY-.06,5.5],x*x>30?0:1,1.8,[0,1,0]);
 for(const y of [15.4,17.2,19.0])ftube([HX-.06,y,3.3],[HX-.06,y,4.9],0,1.8,[1,0,0]);
 // under the south walkway: caged blue lamps, the lamp that back-lights the curtain
 bulkhead([-3.2,1.3,MZ-MT-.02],[0,0,-1],0,1.6);bulkhead([3.2,1.3,MZ-MT-.02],[0,0,-1],0,1.6);lamp([0,1.2,2.3],2.0,BLUE);
-bulkhead([HX,5.0,3.6],[-1,0,0],2,1.4);lamp([6.3,5.0,3.4],1.0,ICE);
+bulkhead([HX,5.0,3.6],[-1,0,0],2,1.4);lamp([5.7,3.6,4.9],2.4,ICE);
 
 // ----- small things -----
 const extinguisher=(x,y,z)=>{lathe([x,y,z],[0,0,1],[[0,0],[.065,0],[.07,.02],[.07,.38],[.05,.44],[.022,.46],[.022,.5],[0,.5]],66,10);box(x-.03,y-.012,z+.5,x+.05,y+.012,z+.53,60);tube([[x+.02,y,z+.5],[x+.1,y,z+.42],[x+.09,y,z+.2]],.009,60,5)};
@@ -263,14 +263,17 @@ const POSTS=COLS.map(([x,y])=>[x-.22,y-.22,0,x+.22,y+.22,MZ-.3]);
 function PEOPLE(){const G=[[.85,8.0],[1.65,10.95],[-.95,10.75]],face=(x,y,g)=>atan2(G[g][0]-x,G[g][1]-y);
  // dancers stand round three points, turned to each other; ph is where in the dance each one starts (quarters of the clip, so everyone lands on a beat)
  const M=(x,y,g,name,ph,clip,o)=>{const hd=face(x,y,g);return {...him(x,y,hd,name,{clip,...o}),z:DZ,z0:DZ,h0:hd,dance:ph}},F=(x,y,g,name,ph,clip)=>{const hd=face(x,y,g);return {...her(x,y,hd,name,{clip}),z:DZ,z0:DZ,h0:hd,dance:ph}};
- return [him(0,18.2,PI,'dj',{z:PZ,z0:PZ,clip:'dj',dance:0,h0:PI}),him(2.15,1.3,-1.45,'doorman',{clip:'stand'}),
+ return [him(0,18.2,PI,'dj',{z:PZ,z0:PZ,clip:'dj',dance:0,h0:PI}),him(0,-9.5,PI,'doorman',{clip:'stand',z:LZ,who:'DOORMAN'}),
   F(.15,7.55,0,'club_jeans',0,'dance'),F(1.6,7.6,0,'club_cobalt',.5,'sway'),M(.9,8.85,0,'white_shirt',0,'dance'),
   F(2.35,10.45,1,'club_black',.25,'dance'),M(1.0,10.3,1,'black_shirt',.5,'dance'),F(1.65,11.8,1,'club_violet',0,'sway'),
   F(-.25,11.2,2,'club_red',.75,'dance'),F(-1.55,11.3,2,'slip_black',.25,'sway'),M(-.95,9.95,2,'plum_shirt',.25,'sway',{face:7}),
-  him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'club_silver',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk',face:6}),her(1.2,2.2,0,'midnight',{z:MZ,clip:'glass',talkId:'siberia-line'}),
+  him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'club_silver',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk',face:6}),her(1.2,2.2,0,'midnight',{z:MZ,clip:'glass',talkId:'siberia-line',who:'GIRL IN LINE'}),
   her(-6.52,5.45,PI/2,'emerald',{clip:'sitx'}),him(-6.52,7.6,PI/2,'grey_blazer',{clip:'sit'}),her(-6.52,8.95,PI/2+.12,'wine_lbd',{clip:'sitglass'}),
-  her(-3.75,15.35,2.5,'gemma',{clip:'stand'}),him(-4.45,16.0,2.4,'wine_shirt',{clip:'talk'}),him(-2.85,14.9,-1.03,'ink_shirt',{face:4}),
-  him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman'}),her(4.74,10.85,PI/2-1.0,'club_denim',{clip:'stool',z:.08}),him(4.1,11.78,2.45,'navy_blazer',{clip:'talk'}),
+  // by the bikes, in a loose ring with room for Eli on its open side (writing/friday-part-two/scenes.json: "Aria is already there with her drink, and Marcus")
+  her(-3.75,15.45,2.5,'gemma',{clip:'stand',who:'GEMMA'}),him(-4.5,14.92,2.0,'wine_shirt',{clip:'stand',who:'MARCUS'}),{...her(-2.62,15.2,-1.5,'slip_champagne',{clip:'glass',who:'ARIA'}),...ARIA},him(-1.35,15.75,2.7,'ink_shirt',{face:4}),
+  // Theo, looking into the caged machine room; he walks over to the bikes while Gemma is talking
+  theo(4.5,15.62,.15,{clip:'stand',who:'THEO',talkId:'siberia-theo'}),
+  him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman',who:'BARMAN'}),her(4.74,10.85,PI/2-1.0,'club_denim',{clip:'stool',z:.08}),him(4.1,11.78,2.45,'navy_blazer',{clip:'talk'}),
   {...her(3.3,6,0,'halter_charcoal'),still:0,a:3.4,b:15.4,dir:1,lane:3.3,wait:0},{...him(-5.7,3,0,'olive_shirt'),still:0,z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0}]}
 
 // see-through geometry goes to the end of the buffer: solid first, then blended, then added light

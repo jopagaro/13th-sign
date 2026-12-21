@@ -116,6 +116,7 @@ vec3 gap(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){sp=vec3(0.);if(DG.x<.002||w.
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);ENV.begin(gl,vp);pass(vp,c.eye,view,0,L,LC);ENV.clip(gl,0)}
 ''')
     i=s.t.index('let last=0;function loop');s.t=s.t[:i]+'ENV.booting=(async()=>{atlasTex=SHARED.eli.tex;await loadCrowd(tex);decorTex=tex(art())})();\n'
+    s.sub('CAR&&CAR.busy&&k===player?1:','CAR&&CAR.busy&&k===player?1:ENV.talking()?clamp((r-.3)/.15,0,1):k.mate?+(r>.5):')
     return handle(s,'bikeGone,CAR,PORSCHE,START,DOORAT:DOOR,XR:FA+REC,DY,KH,opening,skipOpening,reset')
 
 LEDGE='''const VLX=ML+.13,VLY=12.35;box(ML,VLY-.38,1.04,ML+.25,VLY+.38,1.066,38);
@@ -124,6 +125,7 @@ into(VGLASS,()=>lathe(VLX+.02,VLY-.22,1.068,TUMB,12,55));into(VDRINK,()=>lathe(V
 def club(read):
     s=Src('club',read('altair/altair.js'))
     s.sub('/*#crowd.js*/',read('altair/crowd.js'));s.sub('/*#crowd.glsl.js*/',read('altair/crowd.glsl.js'));common(s)
+    s.sub("if((k.glass||/glass/.test(k.clip))&&I.glass&&I.glass[1])rs.push(I.glass);",'')          # the club draws the glasses itself, after everybody
     s.sub('*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));frag=','*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));col=doorlight(col,base,w,N,V);frag=')
     # ---- the doors, seen from inside. The leaves now hang in the wall (they stood proud of it), as tall as they are outside, and the vestibule's ceiling goes up with them
     s.sub('VH=2.6,ML','VH=3.12,ML');s.sub('const GO=[],','const LEAF=[],GLOW=[],GO=[],')
@@ -139,16 +141,17 @@ into(GLOW,()=>py(VY-.01,1,.03,1.05,0,2.92,29));   // only the floor's mirror see
     s.sub('// ---------- the lounge ----------',LEDGE+'\n// ---------- the lounge ----------')
     s.sub('gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}','gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass);ENV.drawProps(1)}')
     s.sub("['ARIA','\\u201cNice.\\u201d','her'],","['ARIA','\\u201cNice.\\u201d','her'],['','','vera',1.5],")
-    s.cut(" if(T.cams){\n  free=SHOTS", "function hurry()", " if(T.cams){free=SHOTS[L[2]];ENV.shot(L,T.i)}}\n")
-    s.sub("S13().mission.task('aria');walkOut()", "S13().mission.task('aria');finish()")
-    s.cut("// The middle aisle leads", "function sceneReset()", """function goalReached(){
- if(stage===0){stage=1;GOAL=GOALS[1];say(friends(),{});if(inRun())S13().mission.task('friends');return}
- if(talk){talk=null;$('sub').style.opacity=0}state='meet';meetT=0;met=false;$('goal').textContent='';sim={f:0,r:0,run:0,to:[.66,11.12]};free=null}
+    s.cut(" if(T.cams){\n  free=SHOTS", "function hurry()", "}\n")
+    s.sub("S13().mission.task('aria');walkOut()", "finish()")
+    s.cut("// The middle aisle leads", "function sceneReset()", """function goalReached(){}   // he is not stopped: E starts a talk (offer() in night.js)
 """)
     s.cut("function sceneReset()", "// the name in the vestibule", """function sceneReset(){stage=0;GOAL=GOALS[stage];talk=null;met=false;sim=null;free=null;$('sub').style.opacity=0}
 """)
     s.sub("if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}","")
     s.cut("  if(inRun()&&stage===1&&!talk", "function finish(){", "  if(d<GOAL.r&&!S13()?.busy)goalReached()}}\n")
+    s.sub('const solid=(k,r)=>free','const solid=(k,r)=>ENV.talking()?clamp((r-.3)/.15,0,1):k.mate?+(r>.5):free')   # while two talk (frame.js) only somebody right in the lens is left out; whoever walks with him is never half there
+    # while somebody talks the soft fill is the light on that face
+    s.sub("const key=state==='meet'&&free&&KEYS.get(free);if(key){fill.p=key.slice(0,3);fill.c=[1,.78,.56];fill.i=key[3]}","const key=ENV.light(fill,dt);if(key){}")
     # ---- sound and states are in the director's hands
     s.sub('sceneSound(dt);talkTick(dt)}','if(ENV.on())talkTick(dt)}')
     s.sub("addEventListener('pointerdown',hurry);","addEventListener('pointerdown',()=>{if(ENV.on())hurry()});")
@@ -156,7 +159,7 @@ into(GLOW,()=>py(VY-.01,1,.03,1.05,0,2.92,29));   // only the floor's mirror see
     s.sub("if(state==='play'){const d=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal')","const use=keys.KeyE||g&&g.use;if(!use)used=0;else if(!used){used=1;if(!talk)ENV.press()}\n if(state==='play'&&stage<2){const d=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal')")
     s.sub('run:!!(b(0)||b(7)||b(10))}}','run:!!(b(1)||b(7)||b(10)),use:!!b(0)}}')
     s.sub('camZ=0,fovK=0;\n','camZ=0,fovK=0,used=0;\n')
-    npc=s.cut(" for(const n of npcs){if(n.still){n.v=0;if(n.clip==='dj')",' for(const c of chars)animate(c,dt);',' npcStep(dt);\n')
+    npc=s.cut(" for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined)aside",' for(const c of chars)animate(c,dt);',' npcStep(dt);\n')
     s.sub('function update(dt){clock+=dt;sceneTick(dt);','function npcStep(dt){'+npc.replace('if(n.still){n.v=0;','if(n.mate)continue;if(n.still){n.v=0;',1).strip()+'}\nfunction live(dt){clock+=dt;sceneTick(dt);npcStep(dt);for(const c of npcs)animate(c,dt)}\nfunction update(dt){clock+=dt;sceneTick(dt);')
     s.sub("sample(c.M,'run',c.ph,c.w[2]/s)}","sample(c.M,'run',c.ph,c.w[2]/s);if(c===player)ENV.reach(pose,c)}")
     s.sub("const {info}=addModel('eli',DATA,{cx:1.25,oz:.238});","const {info}=addModel('eli',DATA,{cx:1.25,oz:.238});SHARED.eli=MODELS.eli;")
@@ -171,4 +174,4 @@ into(GLOW,()=>py(VY-.01,1,.03,1.05,0,2.92,29));   // only the floor's mirror see
     s.cut("function draw(){const q=min(devicePixelRatio||1,2)*quality,","view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90)","function draw(c=camera()){const ")
     s.sub(" mirrorOn=c.at[1]-e[1]>"," mirrorOn=e[1]>-3.2&&c.at[1]-e[1]>")
     i=s.t.index('let last=0;function loop');s.t=s.t[:i]+'ENV.booting=(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();SHARED.eli.tex=atlasTex=tex(im);decorTex=tex(art(im));sceneInit();await loadCrowd(tex)})();\n'
-    return handle(s,"VY,VH,SHOTS,who,LOOKS,reset,play,get stage(){return stage},set stage(v){stage=v;GOAL=v<2?GOALS[v]:{x:99,y:99,r:0,text:'Leave with Aria'}},get talk(){return talk},say")
+    return handle(s,"VY,VH,SHOTS,who,LOOKS,reset,play,get stage(){return stage},set stage(v){stage=v;GOAL=v<2?GOALS[v]:{x:99,y:99,r:0,text:'Leave with Aria'}},get talk(){return talk},say,ARIA,friends")
