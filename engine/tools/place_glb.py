@@ -9,10 +9,43 @@ info=json.load(open(d+'scene.json'));raw=np.fromfile(d+'geo.bin','<f4')
 g=Glb();nodes=[];meta={}
 DOORWAYS=[(-22.45,-21.75,-1.0,1.0,.05,3.0),(20.3,21.0,-1.2,1.2,.35,4.4)]  # North Hall porch, wing west doors
 parts=[(n,raw[p['offset']//4:p['offset']//4+p['floats']].reshape(-1,13).copy()) for n,p in info['parts'].items()]
+
+def open_tower_arch(triangles):
+    """Open the quad's exterior wall where the real stair arch meets it."""
+    xyz = triangles[:, :, :3]
+    west, east, north, top = 20.4, 28.8, 4.2, 13.0
+    # The web courtyard closes the entire north face with a single quad.
+    wall = (
+        np.all(np.isclose(xyz[:, :, 1], north), axis=1)
+        & np.isclose(xyz[:, :, 0].min(1), west)
+        & np.isclose(xyz[:, :, 0].max(1), east)
+        & np.isclose(xyz[:, :, 2].min(1), 0)
+        & np.isclose(xyz[:, :, 2].max(1), top)
+    )
+    if not np.any(wall):
+        return triangles
+
+    # The wing provides the stone reveal and arch itself. Keep the courtyard
+    # wall around its opening and preserve the original material and UVs.
+    left, right, floor, lintel = 22.38, 23.78, 8.1, 10.65
+    original = triangles[wall][0]
+    basis = np.column_stack((original[:, 0], original[:, 2], np.ones(3)))
+    attributes = np.linalg.solve(basis, original)
+    wall_sections = [
+        (west, left, 0, top), (right, east, 0, top),
+        (left, right, 0, floor), (left, right, lintel, top),
+    ]
+    replacement = []
+    for x0, x1, z0, z1 in wall_sections:
+        corners = np.array([[x1, z0, 1], [x0, z0, 1], [x0, z1, 1], [x1, z1, 1]])
+        vertices = (corners @ attributes).astype(triangles.dtype)
+        replacement.extend((vertices[[0, 1, 2]], vertices[[0, 2, 3]]))
+    return np.concatenate((triangles[~wall], replacement))
+
 # the front gates' ironwork (k 44 between the posts) becomes two leaves that swing: gate0 west, gate1 east
 for i,(n,v) in enumerate(parts):
     if n!='solid':continue
-    t=v.reshape(-1,3,13);c=t[:,:,:3].mean(1);k=np.round(t[:,0,8])
+    t=open_tower_arch(v.reshape(-1,3,13));c=t[:,:,:3].mean(1);k=np.round(t[:,0,8])
     m=(k==44)&(np.abs(c[:,0])<3.3)&(np.abs(c[:,1]+57.2)<.5)
     parts[i]=(n,t[~m].reshape(-1,13))
     parts+= [('gate0',t[m&(c[:,0]<0)].reshape(-1,13)),('gate1',t[m&(c[:,0]>=0)].reshape(-1,13))]

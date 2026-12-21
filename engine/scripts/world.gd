@@ -6,6 +6,10 @@
 ##            -- cams=ex,ey,ez,tx,ty,tz;...   (still pictures, school web coordinates)     out=<dir>
 extends Node3D
 
+const MAX_STEP_UP := .34
+const MAX_STEP_DOWN := .45
+const FOOT_CLEARANCE := [.38, .76, 1.3]
+
 const SCHOOL_AT := 83.8   # the school's gate line sits this far behind the road's start (Godot z), turned round to face it
 
 var road: Road
@@ -97,6 +101,7 @@ func _ready() -> void:
 	_parked()
 	var pc: Dictionary = places.courtyard.data.porsche
 	cpos = at_school(pc.x, pc.y, 0); cyaw = _yaw_from_web(float(pc.h))
+	_put_car(car, cpos, cyaw)
 	var st: Array = places.courtyard.data.start
 	pos = at_school(st[0], st[1], 0); yaw = _yaw_from_web(float(st[2]))
 	cam = Camera3D.new(); cam.near = .05; cam.far = 9000; cam.fov = 60; add_child(cam); cam.current = true
@@ -127,6 +132,17 @@ func _ready() -> void:
 	if mission == null: _scenery("classroom")
 	if args.has("race_at"):   # test runs: the race already under way at this s (the step must be keep-up)
 		mode = "car"; eli.visible = false; race = RaceRun.new(road, float(args.race_at), -1.4, 40.0); race.clock = 0.0
+	if args.has("walk_file"):
+		var filename: String = args.walk_file
+		if not FileAccess.file_exists(filename):
+			push_error("Cannot read test route: " + filename)
+			get_tree().quit(1)
+			return
+		var tokens := PackedStringArray()
+		for raw_line in FileAccess.get_file_as_string(filename).split("\n", false):
+			var line := raw_line.strip_edges()
+			if not line.is_empty() and not line.begins_with("#"): tokens.append(line)
+		args["walk"] = ";".join(tokens)
 	if args.has("walk"):
 		var frame := ""
 		for c in args.walk.split(";"):
@@ -235,11 +251,10 @@ func _blocked(p: Vector3, d: Vector3, heights: Array, reach: float) -> Dictionar
 func _physics_process(dt: float) -> void:
 	ticks += 1
 	if not fixed.is_empty(): return
-	var a := _act()
+	var listening := mode == "foot" and mission != null and mission.talking and mission.sid() == "classroom"
+	var a := {f = 0.0, t = 0.0} if listening else _act()
 	if race: _race(a, dt)
-	elif mode == "foot":
-		if mission and mission.talking and mission.sid() == "classroom": a = {f = 0.0, t = 0.0}   # he listens
-		_walk(a, dt)
+	elif mode == "foot": _walk(a, dt)
 	else: _drive(a, dt)
 	var rc: Dictionary = RACES.get(mission.sid() if mission else "", {})
 	if not rc.is_empty() and race == null and mode == "car" and veh == (mbike if rc.get("bike", false) else car) and not mission.flags.has("race.%s.done" % mission.sid()):
@@ -263,10 +278,15 @@ func _act() -> Dictionary:
 		return {f = Input.get_action_strength("gas") - Input.get_action_strength("brake"), t = Input.get_action_strength("right") - Input.get_action_strength("left"), run = Input.is_action_pressed("boost")}
 	# autopilot towards the next point
 	var me := pos if mode == "foot" else cpos
-	if route[0] is Array: route[0] = in_place(route[0][0], route[0][1], route[0][2])   # placed now: Siberia moves
-	if route[0] is String and route[0] == "wait_race":
-		if mission.flags.has("race.%s.done" % mission.sid()) and race == null: route.pop_front()
+	if route[0] is String and (route[0] == "wait_race" or String(route[0]).begins_with("wait_race_")) and mission:
+		var command := String(route[0])
+		if command == "wait_race":
+			command += "_" + mission.sid()
+			route[0] = command
+		var race_id := command.trim_prefix("wait_race_")
+		if mission.flags.has("race.%s.done" % race_id) and race == null: route.pop_front()
 		else: return _follow() if race == null and mode == "car" else {f = 0.0, t = 0.0}
+		if route.is_empty(): return {f = 0.0, t = 0.0}
 	if route[0] is String and route[0] in ["to_car", "to_mbike"]:   # walk up beside it
 		var v: Vehicle = car if route[0] == "to_car" else mbike
 		route[0] = v.global_position + v.global_basis.x * -1.3
@@ -274,9 +294,22 @@ func _act() -> Dictionary:
 		var cmd: String = route.pop_front()
 		if cmd == "turn": cyaw += PI; cv = 0
 		elif cmd == "use": _use()
-		elif cmd.begins_with("wait") and mission and mission.sid() == cmd.substr(5): route.push_front(cmd)
+		elif cmd == "exit_vehicle" and mode == "car":
+			_use()
+			if mode == "car": route.push_front(cmd)
+		elif cmd.begins_with("follow_until_") and mission:
+			var target := cmd.trim_prefix("follow_until_")
+			if ORDER.find(mission.sid()) < ORDER.find(target):
+				route.push_front(cmd)
+				if race == null and mode == "car": return _follow()
+		elif cmd.begins_with("dialogue_") and mission:
+			if not mission.flags.has("dlg." + cmd.substr(9)): route.push_front(cmd)
+		elif cmd.begins_with("wait") and mission:   # wait_<step>: until the night reaches that step (any other name: while the step is that)
+			var w := cmd.substr(5)
+			if (ORDER.find(mission.sid()) < ORDER.find(w)) if w in ORDER else mission.sid() == w: route.push_front(cmd)
 		return {f = 0.0, t = 0.0}
-	var tgt: Vector3 = route[0]; var d := tgt - me; d.y = 0
+	var tgt: Vector3 = in_place(route[0][0], route[0][1], route[0][2]) if route[0] is Array else route[0]   # worked out each frame: Siberia moves
+	var d := tgt - me; d.y = 0
 	var fwd := Vector3(-sin(yaw if mode == "foot" else cyaw), 0, -cos(yaw if mode == "foot" else cyaw))
 	var ang := fwd.signed_angle_to(d.normalized(), Vector3.UP)
 	var reached := d.length() < (.4 if mode == "foot" else 6.0)
@@ -288,7 +321,9 @@ func _act() -> Dictionary:
 	last_d = minf(last_d, d.length())
 	if stuck > 5:
 		print("STUCK at ", me, " heading for ", tgt, " (", d.length(), " m short)  last hit: ", last_hit, "  ground ", ground(me + (tgt - me).normalized() * .4)); _snap("stuck%02d" % shot_n); route.pop_front(); stuck = 0; last_d = 1e9
-		if route.is_empty(): get_tree().quit()
+		if args.has("strict"):
+			get_tree().quit(1)
+		elif route.is_empty(): get_tree().quit()
 	var sp := clampf(1.2 - absf(ang) * 1.6, 0.0, 1.0) if mode == "foot" else clampf(1.2 - absf(ang), .25, 1.0)
 	return {f = sp, t = clampf(-ang * 2.5, -1, 1), run = false}
 
@@ -297,28 +332,28 @@ func _walk(a: Dictionary, dt: float) -> void:
 	var sp: float = (4.6 if a.get("run", false) else 1.9) * float(a.f)
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw)); var step := fwd * sp * dt
 	if step.length() > 0:
-		var hit := _blocked(pos, step, [.5, 1.3], step.length() + .3)
+		var hit := _blocked(pos, step, FOOT_CLEARANCE, step.length() + .3)
 		if hit:
 			last_hit = "%s @ %s n=%s" % [hit.collider.get_parent().name, hit.position, hit.normal]
 			var n: Vector3 = hit.normal; n.y = 0; n = n.normalized()
 			var slid := step - n * step.dot(n)
-			if slid.length() > step.length() * .2 and not _blocked(pos, slid, [.5, 1.3], slid.length() + .3): step = slid
+			if slid.length() > step.length() * .2 and not _blocked(pos, slid, FOOT_CLEARANCE, slid.length() + .3): step = slid
 			else:
 				# head-on into a jamb or a corner: ease round it, the way one steps aside in a doorway
 				var found := false
 				for ang in [.35, -.35, .7, -.7, 1.1, -1.1]:
 					var tryv := step.rotated(Vector3.UP, ang)
-					if not _blocked(pos, tryv, [.5, 1.3], tryv.length() + .3): step = tryv * .8; found = true; break
+					if not _blocked(pos, tryv, FOOT_CLEARANCE, tryv.length() + .3): step = tryv * .8; found = true; break
 				if not found: step = Vector3.ZERO
 	var nxt := pos + step
-	var g := ground(nxt)
+	var g := ground(nxt, MAX_STEP_UP)
 	if args.has("dbg") and ticks % 20 == 0: print("walk ", places.siberia.to_local(pos), " g-y ", snappedf(g - pos.y, .01), " step ", snappedf(step.length(), .001), " hit ", _ray(nxt + Vector3.UP * .55, nxt - Vector3.UP * 2.5).get("collider", null), " ", _ray(nxt + Vector3.UP * .55, nxt - Vector3.UP * 2.5).get("position", null))
 	# up a step or down a step, never off a ledge or a landing into the stairwell
-	if g - pos.y < .5 and pos.y - g < .45: pos = Vector3(nxt.x, g, nxt.z)
+	if g - pos.y <= MAX_STEP_UP and pos.y - g <= MAX_STEP_DOWN: pos = Vector3(nxt.x, g, nxt.z)
 	elif step.length() > 0:
 		for ang in [.5, -.5, 1.0, -1.0]:
-			var alt := pos + step.rotated(Vector3.UP, ang) * .8; var ga := ground(alt)
-			if ga - pos.y < .5 and pos.y - ga < .45 and not _blocked(pos, alt - pos, [.5, 1.3], (alt - pos).length() + .3): pos = Vector3(alt.x, ga, alt.z); break
+			var alt := pos + step.rotated(Vector3.UP, ang) * .8; var ga := ground(alt, MAX_STEP_UP)
+			if ga - pos.y <= MAX_STEP_UP and pos.y - ga <= MAX_STEP_DOWN and not _blocked(pos, alt - pos, FOOT_CLEARANCE, (alt - pos).length() + .3): pos = Vector3(alt.x, ga, alt.z); break
 	eli.move(absf(sp))
 	for d in doors: d.near(pos)
 
@@ -450,7 +485,7 @@ func on_step(id: String) -> void:
 			_person("s07", "siberia", -3.75, 15.35, PI / 2, "idle")     # Gemma, by the bikes
 			_person("s08", "siberia", 2.4, 8.0, -PI / 2, "talk")        # Theo
 			_person("s09", "siberia", 4.6, 12.0, -PI / 2, "idle")       # behind the bar
-			mbike.visible = true; _put_car(mbike, roads.gemini.surface(SIB_GEMINI - 5, 2.4, 0).origin, _yaw_on(roads.gemini, SIB_GEMINI - 5))
+			mbike.visible = true; _put_car(mbike, roads.gemini.surface(SIB_GEMINI + 7, 4.4, 0).origin, _yaw_on(roads.gemini, SIB_GEMINI + 7))   # at the kerb just past the door
 			gemma_bike.visible = true; _put_car(gemma_bike, roads.gemini.surface(1.5, -1.6, 0).origin, _yaw_on(roads.gemini, 1.5))
 		"gemini":
 			_person("s06", "siberia", 1.6, -13.6, PI * .9, "idle", .85)
@@ -496,7 +531,7 @@ func step_done(id: String, m: Mission) -> bool:
 		"siberia":
 			if where(pos) == "siberia" and not m.flags.has("sib.in"): m.flags["sib.in"] = 1; _scenery("siberia")
 			if mode == "foot" and not m.flags.has("dlg.siberia-door") and not m.talking and pos.distance_to(in_place("siberia", 0, -13.2)) < 2.6: m.say("siberia-door")
-			if mode == "foot" and not m.ticked.has("gemma") and pos.distance_to(in_place("siberia", -3.75, 15.35)) < 1.9:
+			if mode == "foot" and not m.ticked.has("gemma") and pos.distance_to(in_place("siberia", -3.75, 15.35)) < 2.6:
 				m.tick("gemma"); m.say("siberia-gemma")
 			return m.ticked.has("gemma") and mode == "car" and veh == mbike
 		"gemini": return m.flags.has("race.gemini.done") and at == "siberia"
@@ -529,7 +564,19 @@ func _process(_dt: float) -> void:
 	if not fixed.is_empty(): _still(); return
 	run_t += _dt
 	if args.has("snap_every") and run_t - snap_t >= float(args.snap_every): snap_t = run_t; _snap("t%03d" % int(run_t))
-	if args.has("quit_after") and run_t > float(args.quit_after): get_tree().quit()
+	if args.has("until") and mission:
+		var target: String = args.until
+		var ending_text: String = mission.data.meta.get("end", {}).get("texts", "vera-home")
+		if mission.sid() == target or (target == "ending" and mission.ended and mission.delivered.has(ending_text)):
+			print("REACHED ", target, "  t=", snappedf(run_t, .1))
+			get_tree().quit()
+			return
+	if args.has("quit_after") and run_t > float(args.quit_after):
+		if args.has("strict") and args.has("until"):
+			push_error("Timed out at %s while waiting for %s. Next route item: %s" % [
+				mission.sid() if mission else "free walk", args.until, route[0] if not route.is_empty() else "none"])
+			get_tree().quit(1)
+		else: get_tree().quit()
 	var me := pos if mode == "foot" else cpos
 	var sx := road_sx(me); s_now = sx.x
 	var at_school := path == road and s_now < 70
@@ -546,8 +593,11 @@ func _process(_dt: float) -> void:
 	var e: Vector3; var at: Vector3
 	if mode == "foot": e = pos + back * 3.2 + Vector3.UP * 1.9; at = pos - back * 2.0 + Vector3.UP * 1.3
 	else: e = cpos + back * 6.6 + Vector3.UP * 2.3; at = cpos - back * 7.0 + Vector3.UP * .7
-	var clear := _ray(at, e)   # indoors the camera comes in close rather than through the wall
-	if clear: e = clear.position + (at - e).normalized() * .25
+	var head := (pos + Vector3.UP * 1.6) if mode == "foot" else (cpos + Vector3.UP * 1.4)
+	var ahead := _ray(head, at)   # a wall just in front: look at it, not past it
+	if ahead: at = ahead.position + (head - at).normalized() * .2
+	var clear := _ray(head, e)   # indoors the camera comes in close rather than through the wall
+	if clear: e = clear.position + (head - e).normalized() * .3
 	if e.distance_to(at) > .05: cam.look_at_from_position(e, at, Vector3.UP)
 	for p in places.values(): p.set_eye(cam.global_position)
 	for n in roads: _feed(n, me)
@@ -613,7 +663,7 @@ const HOME_J := 2870           # the way home: this metre of its second tunnel i
 const KEEP_J := 4090           # ... this metre of Keep Up's first one, driven the other way
 const AHEAD := Vector4(-6000, 6000, 0, 9000)
 const BEHIND := Vector4(-6000, 6000, -9000, 0)
-const SIB_BOX := Vector4(-1.3, 1.3, -12.8, -10.9)   # Siberia's doorway, in its own frame: each road keeps its own front of the building, open here
+const SIB_BOX := Vector4(-1.3, 1.3, -12.8, 0.0)   # Siberia's doorway, in its own frame: each road keeps its own front of the building, open here
 const SIB_Z := Vector2(.88, 3.83)
 const FACADE := {"altair-to-siberia": 9.25, "gemini": 8.25, "going-home": 11.6}   # how far from the road's centre its Siberia wall stands
 var sib_on := "cruise"
@@ -755,6 +805,9 @@ func _feed(n: String, me: Vector3) -> void:
 ## test runs started part-way through the night (-- from=<step>): where everyone is when that step begins
 func _stage(id: String) -> void:
 	match id:
+		"altair-street":
+			cpos = in_place("altair_street", 4.52, 21.5); cyaw = place_yaw("altair_street", 0); _put_car(car, cpos, cyaw)
+			mode = "foot"; eli.visible = true; pos = in_place("altair_street", 3.3, 20.95, .15); yaw = place_yaw("altair_street", -PI / 2)
 		"aries":
 			mode = "car"; eli.visible = false; veh = car
 			cpos = in_place("altair_street", 4.52, 21.5); cyaw = place_yaw("altair_street", 0)

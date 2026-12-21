@@ -1,0 +1,27 @@
+# Starts after Keep Up parks the Porsche at Altair, or from the Altair street checkpoint.
+exit_vehicle
+@altair_street
+3.3,24.75
+6.6,24.96
+10.9,24.96
+@altair
+.54,-3.8
+.54,-2.7
+.54,1.6
+.6,6.0
+-1.35,11.75
+.74,11.3
+wait_leaving
+# Back through the same club door to the Porsche.
+.54,6.0
+.54,1.6
+.54,-2.7
+.54,-4.2
+@altair_street
+10.9,24.96
+7.6,25.1
+3.25,24.55
+3.25,20.96
+use
+# Drive Aries, follow Aria along the waterfront, and park at Siberia.
+follow_until_siberia
