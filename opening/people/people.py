@@ -76,6 +76,8 @@ class Pack:
         q.sub("const a=PI-k.h,","const q=k===player?ENV.eliAt():k,a=PI-q.h,");q.sub("cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit)","cr=cos(q.roll),sr=sin(q.roll),cp=cos(q.pit),sp=sin(q.pit)")
         q.sub("cr*cp].map(v=>v*SC)","cr*cp].map(v=>v*SC*(isW(k)&&k.tall||1))");q.sub("k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz","q.x+R[0]*ox+R[6]*oz,q.y+R[1]*ox+R[7]*oz,q.z+R[2]*ox+R[8]*oz")
         lod="hypot(k.x-c.eye[0],k.y-c.eye[1])"
+        if name=='wing':          # the light off the stone is amber: on cloth it turned a navy sweater black, so people get it with half the colour taken out
+            q.sub("vec3 am=amb(w,N);\n vec3 col=base*(","vec3 am=amb(w,N);{vec3 e=am+d*.95;e=mix(e,vec3(dot(e,vec3(.34,.4,.26)))*vec3(1.03,1.,1.02),.7)*1.12;am=e-d*.95;}\n vec3 col=base*(")
         if name=='yard':
             q.sub("gl.uniform4fv(pr.u.B,pose);","isW(k)||gl.uniform4fv(pr.u.B,pose);")
             i=q.t.index("function drawChars(pr,near){");j=q.t.index("}}",i);f=q.t[i:j];x="gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)";assert f.count(x)==1 or 'ENV.drawHero' in f,f[-300:]
@@ -103,7 +105,9 @@ class Pack:
         if n=='wing':
             q.sub("makeChar(c.at[0],c.at[1],c.at[2],{...LOOKS[c.look],who:c.who})",
                   "makeChar(c.at[0],c.at[1],c.at[2],{...castLook(c.who),who:c.who})")
-        if n=='room':q.sub("makeChar(OX+3.16,3.25,PI/2,LOOKS[1])","makeChar(OX+3.16,3.25,PI/2,castLook('charlie'))")
+        if n=='room':
+            q.sub("{...makeChar(OX+3.16,3.25,PI/2,LOOKS[1]),still:1,clip:'sit'}","{...makeChar(OX+3.16,3.25,PI/2,castLook('charlie')),still:1,clip:'sit'},{...makeChar(-50,-50,0,castLook('caldwell')),still:1,led:1,clip:'idle',gone:1}");q.sub("if(n.still){n.v=0;continue}","if(n.still){if(!n.led)n.v=0;continue}")      # Mrs. Caldwell: only at bedtime (return.js)
+            q.sub("if((k===player?ENV.hero:ENV.mate)<=.002)continue;","if((k===player?ENV.hero:ENV.mate)<=.002||k.gone)continue;")
         if n=='hall':
             q.cut("const CAST={","const STUDENTS=[","const CAST=Object.fromEntries(['caldwell','ashby','julian','sebastian','theo','darius','toby'].map(n=>[n,castLook(n)]));\n")
             for a,b in (("makeChar(-.95,22,0,LOOKS[1])","s05"),("makeChar(.9,14,PI,LOOKS[2])","s12"),("makeChar(3.35,21.83,PI+.12,LOOKS[5])","roommate")):q.sub(a,a[:a.index('LOOKS')]+"castLook('%s'))"%b)

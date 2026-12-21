@@ -37,7 +37,7 @@ function shutDoor(ax,pos,dir,c,z,plate,w=.92,h=2.15,glazed=0){const B=onWall(ax,
 pz(Z3,CX0,CY0,CX1,CY1,51);pz(Z3,BX,BY,CX1,CY0,51);pz(Z3,ARC[0],TY,ARC[1],CY0,51);down(ZC,CX0,CY0,CX1,CY1,7);down(ZC,BX,BY,CX1,CY0,7);
 wall('x',CX0,1,CY0,CY1,Z3,ZC,[[5.0,6.4,3.3,1.05]]);window4('x',CX0,1,5.7,1.4,Z3+1.05,Z3+3.3);
 wall('y',CY1,-1,CX0,CX1,Z3,ZC,[[DOOR12-.46,DOOR12+.46,2.15,0],[31.74,32.66,2.15,0]]);
-wall('y',CY0,1,CX0,BX,Z3,ZC,[[ARC[0],ARC[1],1.75,0]],{});
+wall('y',CY0,1,CX0,BX,Z3,ZC,[[ARC[0],ARC[1],1.75+rise(ARC[1]-ARC[0]),0]],{});
 wall('x',BX,1,BY,CY0,Z3,ZC);wall('y',BY,1,BX,CX1,Z3,ZC,[[29.84,30.76,2.15,0],[32.24,33.16,2.15,0]]);
 wall('x',CX1,-1,BY,CY1,Z3,ZC,[[.95,2.05,3.2,.85],[2.95,4.05,3.2,.85],[4.95,6.45,2.3,0]]);
 for(const c of [1.5,3.5])window4('x',CX1,-1,c,1.1,Z3+.85,Z3+3.2,.4);

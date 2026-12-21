@@ -568,7 +568,7 @@ function update(dt){clock+=dt;const p=player;
  if(state==='play')MODE.update(dt);for(const c of chars)animate(c,dt);MODE.hud(dt);
  if(state==='play'&&p.x<TOP-1.2&&p.y<WELL&&!p.job&&MODE.stairs)leaveFloor()}
 // the point the camera looks past: him, or the edge of the window seat he is hiding in
-function easeCam(dt){const p=player,j=p.job,a=j&&j.ph!=='down'?j.s.view:[p.x,p.y];camX+=(a[0]-camX)*ease(j?5:12,dt);camY+=(a[1]-camY)*ease(j?5:12,dt);camZ+=((j?min(p.z,.1):p.z)-camZ)*ease(6,dt);camDrop+=(p.cr*(j?.2:.5)-camDrop)*ease(5,dt);
+function easeCam(dt){const p=player,j=p.job,a=j&&j.ph!=='down'?j.s.view:[p.x,p.y];camX+=(a[0]-camX)*ease(j?5:12,dt);camY+=(a[1]-camY)*ease(j?5:12,dt);camZ+=((j?min(p.z,.1):p.z)-camZ)*ease(6,dt);camDrop+=(p.cr*.2-camDrop)*ease(5,dt);
  fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt)}
 // where the camera may be: inside the three rooms, a little off the walls
 const CAM=[[-HW+.34,.34,HW-.34,LEN-.36],[-HW+.34,LY0+.36,LX-.36,LY1-.36],[SX+.36,.34,HW-.34,SY-.36],[1.3,21.42,2.3,23.28],[1.3,24.06,2.3,25.94],[1.3,26.72,2.3,28.58]],inC=(x,y,z)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3])&&!props.blocks(x,y,z)&&!FIXED.some(b=>x>b[0]&&x<b[3]&&y>b[1]&&y<b[4]&&z>b[2]&&z<b[5]);
@@ -608,7 +608,7 @@ let preOn=1,preOff=1;      // test switches: the depth pass, and its small push 
 
 // ---------- start, finish, loop ----------
 // put him somewhere, standing still
-function place(x,y,h,yaw,crouch=false){Object.assign(player,{x,y,z:ground(x,y)[0],h,hp:h,v:0,vx:0,vy:0,roll:0,pit:0,job:null,crouch,cr:crouch?1:0,lay:[]});camX=x;camY=y;camZ=player.z;camDrop=crouch?.5:0;camYaw=yaw??h;camPitch=.1;camD=2.9;lastLook=clock}
+function place(x,y,h,yaw,crouch=false){Object.assign(player,{x,y,z:ground(x,y)[0],h,hp:h,v:0,vx:0,vy:0,roll:0,pit:0,job:null,crouch,cr:crouch?1:0,lay:[]});camX=x;camY=y;camZ=player.z;camDrop=crouch?.2:0;camYaw=yaw??h;camPitch=.1;camD=2.9;lastLook=clock}
 let handing=false;
 function reset(){state='play';handing=false;$('end').style.opacity=0;$('title').style.display='none';MODE.start()}
 // he is on the stairs (or at his door, in the afternoon): hand over to the next scene. Sign13 does it when it is there and knows what follows; otherwise this page's own end card

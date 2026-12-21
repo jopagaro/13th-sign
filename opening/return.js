@@ -21,7 +21,7 @@ function rounds(H){
    if(!late){late=true;sent=true;$S.flag('home.caught',1);H.hush();H.say('MRS. CALDWELL','Mr. Ophiuchus. Room 207. Now.')}
  };
  // Seen is caught, and so is being heard running (Charlie: SHE CAN HEAR RUNNING): there is no outrunning her to his own door.
- const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?AT207.y:10,h:late?PI:0,route,range:7,hearing:.8,walkSpeed:.95}],
+ const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?AT207.y:10,h:late?PI:0,route,range:7,touchRange:1.15,hearing:.8,walkSpeed:.95}],
    onCaught:caught,onSeen:caught,onHeard(g,e){if(e.kind==='steps'&&H.player.v>2.1)caught()},onWaypoint(g,w){
      if(w.tag===7){caught();return}
      if(Math.abs(g.y-H.player.y)<12){const b=checks[w.tag-1];H.say(b.who,b.text)}
@@ -35,11 +35,13 @@ function rounds(H){
      if(H.player.z<-.4)return;
      if(!late)night.out=Stealth.update(dt,H.player);
      else if(sent){
-       // caught on the way: she goes on to 207 ahead of him, so that she is in his room when he gets there
-       const dx=AT207.x-she.x,dy=AT207.y-she.y,d=Math.hypot(dx,dy),v=d>.05?Math.min(1.1,d*2):0;
-       if(v){const m=Math.min(d,v*dt);she.x+=dx/d*m;she.y+=dy/d*m;she.h=Math.atan2(dx,dy)}else she.h=PI;she.v=v;
+       // caught on the way: she goes on to 207 ahead of him
+       // and is through the door when he comes in: her hand is on it first
+       const open=H.ENV.is207(),to=open?{x:H.DW+.55,y:32.5}:AT207,dx=to.x-she.x,dy=to.y-she.y,d=Math.hypot(dx,dy),v=d>.05?Math.min(1.1,d*2+.2):0;
+       if(v){const m=Math.min(d,v*dt);she.x+=dx/d*m;she.y+=dy/d*m;she.h+=wrap(Math.atan2(dx,dy)-she.h)*(1-Math.exp(-8*dt))}else she.h=PI;she.v=v;
+       if(d<.06&&!she.gone){if(open){she.gone=1;she.v=0}else H.ENV.open207()}
      }
-     else she.v=0;
+     else if(!she.gone){she.v=0;she.gone=1}                            // he lost the race home: she has been in there a while
      if(!H.ENV.is207()&&far(H.player,[H.DW,32.5])<1.6)H.ENV.open207();
    },
    hud(dt){
@@ -47,11 +49,58 @@ function rounds(H){
      H.$('goal').textContent=H.player.z<-.4?'Up the stairs':H.ENV.is207()?'Room 207':'Room 207 · '+far(H.player,[H.DW,32.5]).toFixed(0)+' m';
    }};
 }
-async function lightsOut(){
- const late=$S.flag('home.won')===0||$S.flag('home.caught');
- await $S.dialogue.play(late?'bed-late':'bed-made');
- if(late){$S.flag('home.demerit',1);$S.save()}
- const spokeToVera=$S.flag('dlg.altair-vera-won')||$S.flag('dlg.altair-vera-lost');
- await $S.dialogue.play(spokeToVera?'bed-stand':'bed-dark');
- $S.time.advanceTo('04:05');$S.goal();
-}
+// Bedtime in Room 207. Late (he lost the race home, or she caught him): she is at his bed already when he comes in, talking to Charlie about a pillow, and he
+// is let go to bed afterwards. In time: he is down when the door opens, and all of it is seen from his pillow, as the talk with Charlie in the dark is.
+// Camera places are in the room: his bed is on the west wall (x 2 to 3), Charlie's on the east (x 5.2 to 6.2), the door in the north wall at x 4.1.
+const late207=()=>$S.flag('home.won')===0||!!$S.flag('home.caught');
+const VIEW={
+ in:{eye:[3.22,4.72,1.66],at:[4.12,1.45,1.02],fov:.92},        // from the door: her back, his bed, Charlie sitting up in the other one
+ bed:{eye:[3.72,3.72,1.56],at:[3.92,1.25,1.08],fov:.84},
+ two:{eye:[5.95,2.92,1.55],at:[3.75,3.02,1.30],fov:.98},      // across the room: she has turned round, he is by the door
+ pillow:{eye:[2.62,.62,.98],at:[4.02,5.2,1.12],fov:.62},
+ pal:{eye:[2.62,.66,.90],at:[5.35,1.62,.95],fov:.80},
+ dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86}};
+const bedtime={on:false,cam:null,walks:[],
+ room(){return scenes.room&&scenes.room.scene},
+ get charlie(){return this.room().npcs[0]},get she(){return this.room().npcs[1]},
+ do(k,clip){if(k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})},
+ // the camera goes from where it is to the next place in one movement
+ look(v,dur=1.5){const s=this.room(),c=s.free||s.camera();this.cam={a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:VIEW[v]||v,t:0,dur}},
+ back(dur=1.1){this.cam={a:this.room().free,b:null,t:0,dur}},
+ go(who,pts,v=1.05){return new Promise(done=>{this.walks=this.walks.filter(w=>w.who!==who);this.walks.push({who,pts:pts.slice(),v,done})})},
+ step(dt){const s=this.room();if(!s||!this.set)return;
+  for(const k of s.npcs)if(k.mixT<1)k.mixT=Math.min(1,k.mixT+dt/.5);
+  if(this.cam){const c=this.cam,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);c.t+=dt;const k=smooth(0,1,c.t/c.dur);
+   let b=c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
+   s.free={eye:m(c.a.eye,b.eye,k),at:m(c.a.at,b.at,k),fov:c.a.fov+((b.fov||.95)-c.a.fov)*k};
+   if(c.t>=c.dur){this.cam=null;if(!c.b)s.free=null}}
+  if(this.turn){const {who,h}=this.turn,d=wrap(h-who.h);who.h+=Math.max(-3.2*dt,Math.min(3.2*dt,d));if(Math.abs(d)<.02)this.turn=null}
+  for(const w of [...this.walks]){const q=w.pts[0],p=w.who,dx=q[0]-p.x,dy=q[1]-p.y,d=Math.hypot(dx,dy),t=wrap(Math.atan2(dx,dy)-p.h);
+   p.h+=Math.max(-3.4*dt,Math.min(3.4*dt,t));const v=w.v*Math.max(0,Math.cos(t))**2*(w.pts.length<2?Math.min(1,d*2.2+.15):1);w.s=(w.s||0)+(v-(w.s||0))*(1-Math.exp(-7*dt));p.v=w.s;const m=Math.min(d,w.s*dt);p.x+=Math.sin(p.h)*m;p.y+=Math.cos(p.h)*m;
+   if(d<(w.pts.length<2?.06:.2)){w.pts.shift();if(!w.pts.length){p.v=0;this.walks=this.walks.filter(q=>q!==w);w.done()}}}},
+ face(who,h){this.turn={who,h}},
+ wait:ms=>new Promise(r=>$S.after(ms,r)),
+ talk(id,on={}){const who={'MRS. CALDWELL':this.she,CHARLIE:this.charlie},rest={'MRS. CALDWELL':'idle',CHARLIE:'sit'};
+  return $S.dialogue.play(id,{onLine:(name,line)=>{for(const n in who)this.do(who[n],n===name?(n==='CHARLIE'?'sittalk':'talk'):rest[n]);const cue=line&&line.cue;if(on[name])on[name]();if(cue&&on[cue])on[cue]()}})
+   .then(()=>{for(const n in who)this.do(who[n],rest[n])})},
+ shut(){if(D.r7&&D.r7.to){D.r7.swing(0);doorSound('close',{gain:.4})}},
+ // Charlie is in bed, or was
+ enter(){const s=this.room(),c=this.charlie;if(this.set)return;this.set=1;const H=at('hall');if(H)H.NIGHT.she.gone=1;Object.assign(c,{x:5.34,y:1.5,h:-PI/2,clip:'sit',idle:0});if(late207()&&!$S.flag('dlg.bed-late'))this.late()},
+ async late(){const s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
+  Object.assign(she,{gone:0,x:3.42,y:1.18,h:-PI/2,v:0,clip:'idle',idle:0});
+  const inside=this.go(p,[[4.12,4.25]],.9);await this.wait(800);this.look('in',1.3);await this.wait(500);
+  await this.talk('bed-late',{'caldwell-turns':()=>{this.go(she,[[3.62,1.95]],.8).then(()=>this.face(she,.25));this.look('two',1.8);p.h=PI+.2},CHARLIE:()=>{if(!this.near){this.near=1;this.look('bed',2.6)}}});await inside;
+  $S.flag('home.demerit',1);$S.save();
+  this.go(p,[[3.55,3.55]],.9);await this.wait(500);this.back(1.8);await this.go(she,[[4.35,2.6],[4.2,4.3],[4.1,5.3],[4.1,6.2]],1.15);Object.assign(she,{gone:1,x:-50,y:-50});this.shut();
+  this.on=false;$S.mission.objective('Get into bed')},
+ async lightsOut(){const s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
+  this.look('pillow',2.2);await this.wait(1100);p.gone=1;await this.wait(1200);
+  if(!$S.flag('dlg.bed-late')){
+   // the door opens: she stands in it with the light of the hall behind her
+   if(D.r7&&scenes.hall){const n=at('hall').NIGHT;if(n&&n.she)n.she.gone=1;D.r7.d.shut=false;D.r7.swing(1);doorSound('open',{gain:.5})}
+   Object.assign(she,{gone:0,x:4.1,y:5.55,h:PI,v:0,clip:'idle',idle:0});await this.go(she,[[4.1,5.12]],.7);
+   await this.talk('bed-made');this.face(she,0);await this.wait(700);await this.go(she,[[4.1,6.2]],1);Object.assign(she,{gone:1,x:-50,y:-50});this.shut();await this.wait(900)}
+  this.look('pal',2.4);await this.wait(1500);
+  const spokeToVera=$S.flag('dlg.altair-vera-won')||$S.flag('dlg.altair-vera-lost');
+  await this.talk(spokeToVera?'bed-stand':'bed-dark',{'phone-lights-up':()=>this.look('dark',2.6)});
+  $S.time.advanceTo('04:05');$S.goal()}};

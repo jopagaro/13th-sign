@@ -290,7 +290,7 @@ const BARKS = {
 // A chase is short: past `leash` metres from where it began, or `chaseTime` seconds, the guard gives up and walks back.
 const BASE = {
   walkSpeed: 1.1, investigateSpeed: 1.5, chaseSpeed: 3.1, turn: 3.0, accel: 4.5, decel: 6.0,
-  range: 11, half: 55 * DEG, crouchRange: 0.6, closeRange: 1.3, eye: 1.6,
+  range: 11, half: 55 * DEG, crouchRange: 0.6, closeRange: 1.3, touchRange: 0.5, eye: 1.6,
   hearing: 1.0, keen: 1.0, tFar: 3.5, tNear: 0.35,
   noticeAt: 0.3, investigateAt: 0.6, drain: 0.25, drainDelay: 0.8, suspectHold: 1.1,
   react: 0.7, lookTime: 3.6, intuition: 0.7, loseAfter: 5, chaseTime: 12, leash: 24,
@@ -417,7 +417,7 @@ GP.sense = function (dt, p) {
     else if (d <= range && ang <= half) seen = true;
     else if (!p.crouch && d <= this.closeRange) seen = true;                 // someone standing right behind you
     else if (alert === 2 && d <= this.closeRange * 2) seen = true;
-    else if (d <= 0.5) seen = true;                                          // he has walked into her
+    else if (d <= this.touchRange) seen = true;                                     // he has walked into her
   }
   this.sees = seen;
   if (seen) {

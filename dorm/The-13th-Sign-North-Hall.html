@@ -285,6 +285,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
+    J.frame();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -340,7 +341,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       st.step = nxt ? nxt.id : null; if (!nxt) st.finished = true;
       M._obj = null; M.here = !!nxt && pageIs(nxt);
       S.save();
-      leave(nxt, skipped, opts || {});
+      leave(nxt, skipped, Object.assign({ from: cur.id }, opts || {}));
       return nxt;
     },
     /** Jump straight to a step (debug, chapter select). Navigates if the step lives on another page. */
@@ -392,9 +393,9 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     for (let i = a.indexOf(step) + 1; i < a.length; i++) { if (skips(a[i])) continue; const u = sceneUrl(a[i]); if (u && baseName(u) !== here) return u; }
     return null;
   }
-  function travelUrl(step) {
+  function travelUrl(step, from) {
     const u = sceneUrl(step); const n = nextSceneAfter(step);
-    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
+    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + (from ? 'j=' + encodeURIComponent(from) + '&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
   function enterStep() {
     const s = M.step(); if (!s) return;
@@ -416,6 +417,9 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     const same = nxt && pageIs(nxt);
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
+    if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
         if (!nxt) {
@@ -445,6 +449,92 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
     return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
   }
+  // ---------------------------------------------------------------- joins: on to the next page without black
+  // Leaving: the page's last picture is drawn once more and copied; the next page (../systems/held.js, at the top of every packed page)
+  // shows it at once, moving forward a little, and lets its own first live pictures come up through it. In the Mac app this page stays
+  // alive and moving while the next one loads beside it, and the app crossfades the two (../mac-demo/main.swift).
+  //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
+  //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
+  //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
+  //                                 window.ready is true and two frames have been drawn
+  //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
+  const J = S.join = {
+    on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
+    /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
+    still() {
+      if (!doc) return null;
+      try {
+        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        if (!cs.length) return null;
+        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
+        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+        g.drawImage(main, 0, 0, w, h);
+        // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
+        const px = g.getImageData(0, 0, w, h).data; let lit = 0; for (let y = 1; y < 8; y++) for (let x = 1; x < 8; x++) { const i = ((y * h / 8 | 0) * w + (x * w / 8 | 0)) * 4; if (px[i] + px[i + 1] + px[i + 2] > 6) lit++; }
+        if (lit < 3) return null;
+        for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
+        g.globalAlpha = 1;
+        return o.toDataURL('image/jpeg', 0.86);
+      } catch (err) { report(err); return null; }
+    },
+    /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
+    grab() {
+      return new Promise(res => {
+        const raf = root.requestAnimationFrame; let n = 0, done = false;
+        const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
+        if (!raf) { fin(J.still()); return; }
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
+        root.setTimeout(() => fin(J.still()), 500);
+      });
+    },
+    /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
+    cross(change, ms) {
+      ms = ms == null ? 1100 : ms;
+      return J.grab().then(img => {
+        const main = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => !(c.closest && c.closest('.s13,#s13-held'))).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+        if (!img || !main) { change(); return; }
+        const b = main.getBoundingClientRect(), el = doc.createElement('img');
+        el.style.cssText = 'position:fixed;pointer-events:none;z-index:30;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;opacity:1;transition:opacity ' + ms + 'ms ease';
+        el.src = img;
+        const ready = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+        return ready.then(() => new Promise(res => {
+          doc.body.appendChild(el); change();
+          root.setTimeout(() => { void el.offsetWidth; el.style.opacity = '0'; root.setTimeout(() => { el.remove(); res(); }, ms + 60); }, 120);
+        }));
+      });
+    },
+    /** Go on to url (made by travelUrl with j=). */
+    go(url) {
+      J.t0 = root.performance ? root.performance.now() : 0;
+      const app = J.app();
+      if (app) {
+        try {
+          app.postMessage({ go: new root.URL(url, root.location.href).href });
+          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
+          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
+          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
+          return Promise.resolve();
+        } catch (err) { report(err); }
+      }
+      return J.grab().then(img => {
+        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
+        env.go(url);
+      });
+    },
+    /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
+    release(ms) {
+      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const app = J.app();
+      if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
+      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      root.setTimeout(() => H.el.remove(), ms + 120);
+    },
+    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+  };
+
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
   S.settled = function () { return pending; };
 
@@ -485,8 +575,9 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     S.manual = !!opts.manual;
     if (doc && !doc.body) { doc.addEventListener('DOMContentLoaded', () => S.boot(opts)); return S; }
     ui.mount();
-    if (opts.fadeIn !== false) ui.black(true);
     const h = readHash(); alone = 'alone' in h;
+    if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
+    if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
@@ -506,11 +597,12 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (opts.fadeIn !== false) {
+      if (J.arriving) { if (card) ui.card(card, 2600); }
+      else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
       } else if (card) ui.card(card, 2300);
-    } else { ui.objective(); if (opts.fadeIn !== false) ui.fade(false); }
+    } else { ui.objective(); if (opts.fadeIn !== false && !J.arriving) ui.fade(false); }
     emit('boot');
     return S;
   };
@@ -1019,7 +1111,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     phone() {
       if (!uiReady) return;
-      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0;
+      const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0 && !Dlg.active;
       el.ph.classList.toggle('open', P.isOpen); el.ph.classList.toggle('peek', !!peek);
       el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active);
       const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
@@ -1037,7 +1129,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     frame(dt) {
       if (!uiReady) return;
       ui.dlgFrame();
-      if (P.peekUntil > 0) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
+      if (P.peekUntil > 0 && ui.lastTalk !== !!Dlg.active) { ui.lastTalk = !!Dlg.active; ui.phone(); }        // the phone goes down while somebody is talking to him, and comes back after
+      if (P.peekUntil > 0 && !Dlg.active) { P.peekUntil -= dt; if (P.peekUntil <= 0 || P.isOpen) { P.peekUntil = 0; ui.phone(); } }
       if (ui.bannerT > 0) { ui.bannerT -= dt; if (ui.bannerT <= 0) ui.banner = null; ui.dirty(); }
       const sc = P.screen(); if (sc.noteT > 0) { sc.noteT -= dt; if (sc.noteT <= 0) sc.note = null; ui.dirty(); }
       const minute = Math.floor(st.clock); if (minute !== ui.lastMinute) { ui.lastMinute = minute; ui.dirty(); }
@@ -1358,6 +1451,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
  *   hold       milliseconds the chapter card stands on black before the picture comes up (900 if absent)
  *   nocard     function (S) -> true to leave the chapter card out
  *   place      what PLAY.html's Continue button calls this step
+ *   join       { focus: [x, y], push, secs }: when the next step is on another page, how the last picture moves while that page loads
+ *              (Sign13.join in ../systems/sign13.js, ../systems/held.js). Without it the picture moves on a little toward the middle.
  *   off        set by RUN below: the step is left out, with no card and no mention
  *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
  *              With Sign13.config.skipTodo = false, todo steps that do name a scene are played anyway.
@@ -1369,18 +1464,21 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   D.missionMeta = D.missionMeta || {};
 
   // WHAT IS PLAYED. The run goes from the first of these steps to the second, and ends there with missionMeta.friday.end.
-  // To start at night in Room 207 instead, write from: 'room'. To play all of Friday, write to: 'bed'.
-  const RUN = { from: 'classroom', to: 'altair' };
-
-  const CLASSROOM = '../classroom/The-13th-Sign-English.html';
-  const HALL = '../dorm/The-13th-Sign-North-Hall.html';
-  const ROOM = '../room/The-13th-Sign-Room-207.html';
-  const COURTYARD = '../courtyard/The-13th-Sign-Courtyard.html';
+  // All of Friday: from his desk to his bed. To start at night in Room 207 instead, write from: 'room'.
+  const RUN = { from: 'classroom', to: 'bed' };
+  // From his desk to the Porsche is one walk on one page (../opening): the classroom, North Hall, Room 207 and the quad, joined at their
+  // doors. The four scenes also keep pages of their own, which PLAY.html's list opens.
+  const OPENING = '../opening/The-13th-Sign-Opening.html';
   const KEEP_UP = '../routes/keep-up/The-13th-Sign-Keep-Up.html';
-  const ALTAIR_STREET = '../altair-street/The-13th-Sign-Altair-Street.html';
-  const ALTAIR = '../altair/The-13th-Sign-Altair.html';
+  const ALTAIR = '../altair-one/The-13th-Sign-Altair-One.html';
+  // One page may play several steps that follow each other: write the same name for each. Then nothing is loaded and nothing goes black
+  // between them: the page calls Sign13.goal(), the next step begins in place, and the page hears of it through Sign13.on('step', ...).
+  // That is how two scenes are joined (room, sneak and courtyard above are).
+  const ARIES = '../routes/aries/The-13th-Sign-Aries.html';
+  const CRUISE = '../routes/altair-to-siberia/The-13th-Sign-Altair-to-Siberia.html';
   const SIBERIA = '../siberia/The-13th-Sign-Siberia.html';
-
+  const GEMINI = '../routes/gemini/The-13th-Sign-Gemini.html';
+  const GOING_HOME = '../routes/going-home/The-13th-Sign-Going-Home.html';
   // Scenes that are planned and named below, but whose built page was not on disk when this file was written
   // go in this list. Their steps are skipped like any other todo step so the mission never opens a missing file.
   // DELETE A NAME FROM THIS LIST AS SOON AS ITS PAGE EXISTS. Nothing else needs to change. (19 Dec 2026: all built.)
@@ -1389,13 +1487,22 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   // The step is over when the scene has reported its exit and the extra condition holds.
   const goalAnd = (id, test) => S => !!S.flag('goal.' + id) && test(S);
 
+  // The races keep their results in flags: race.won (Keep Up), aries.won, gemini.won, home.won, 1 or 0. Won or lost, the night goes on.
+  // His phone has been in his pocket since the stairs. What Charlie wrote at 10:54 is there, unread, when he is in the car with Aria.
+  if (root.Sign13) root.Sign13.on('step', s => {
+    const S = root.Sign13, id = 'charlie-which-one', list = D.texts && D.texts[id];
+    if (s.id !== 'aries' || !list || S.phone.delivered(id)) return;
+    for (const m of list) S.phone.receive(m.from, m.text, { silent: true, nosave: true });
+    S.flag('sms.' + id, list.length); S.save();
+  });
+
   D.missionMeta.friday = {
     title: 'Friday', date: 'October 13, 2006', clock: '15:15', newGame: true,
     // The opening clip, from the game's root. PLAY.html plays it before the classroom if the file is there (see README.md).
     clip: 'cutscenes/opening.mp4',
-    // The last beat, after Eli has left Altair with Aria: black, Charlie's texts, the title. Nothing follows it.
+    // The last beat, when Eli is in bed and the light is out: Vera's texts in the dark, the title. Nothing follows it.
     end: {
-      mission: 'friday', texts: 'charlie-friend', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
+      mission: 'friday', texts: 'vera-home', title: 'The 13th Sign', sub: 'Friday night', menu: '../PLAY.html',
       credit: 'Head, body and hair models by Vincent Freelance (sketchfab.com/VincentFreelance), CC BY 4.0, adapted \u00b7 Skeleton and some clips by Quaternius, CC0 \u00b7 Men in traffic and crowds: Microsoft Rocketbox (\u00a9 2020 Microsoft) and VALID (\u00a9 2022 Tiffany Do), MIT, adapted'
     }
   };
@@ -1403,7 +1510,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   D.missions.friday = [
     // ------------------------------------------------------------ 3:15 PM · The New Boy
     {
-      id: 'classroom', scene: CLASSROOM, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
+      id: 'classroom', scene: OPENING, mode: 'cine', title: 'The New Boy', time: '15:15', loc: 'academy', place: 'English class',
       nocard: S => !!S.flag('clip.opening'),                  // the clip ends on that title itself
       objective: S => S.flag('dlg.classroom') ? 'Leave the classroom' : 'English class',
       onEnter(S) {
@@ -1414,13 +1521,13 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
     },
     {
-      id: 'hall', scene: HALL, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
+      id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
       objective: 'Find your room · 207'
     },
     // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: ROOM, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
-      hold: 2200,                                            // he opened this door in the afternoon: black, the hour, then night
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
@@ -1430,20 +1537,23 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       done: goalAnd('room', S => S.phone.delivered('vera-gates'))
     },
     {
-      id: 'sneak', scene: HALL, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
+      id: 'sneak', scene: OPENING, mode: 'onfoot', time: '22:40', loc: 'academy', place: 'North Hall',
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: COURTYARD, todo: NOT_BUILT_YET.includes('courtyard'), mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Reach the Porsche'
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
+      objective: 'Reach the Porsche',
+      // the hand-over to the race (Sign13.join): the quad's last picture, seen from above the car, moves on a little until the race's first comes up through it
+      join: { focus: [0.45, 0.62], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
       id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
-      objective: 'Keep up with Vera'
+      objective: 'Keep up with Vera',
+      join: { focus: [0.52, 0.74], push: 1.5, secs: 4 }          // on toward the Porsche at the kerb: Marlowe Street begins beside it
     },
     {
-      id: 'altair-street', scene: ALTAIR_STREET, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
+      id: 'altair-street', scene: ALTAIR, todo: NOT_BUILT_YET.includes('altair-street'), mode: 'onfoot', title: 'Altair', time: '23:20', loc: 'altair', place: 'Outside Altair', hold: 500,
       objective: 'Go into Altair'
     },
     // ------------------------------------------------------------ 11:20 PM · Altair (no card at the door: he walks straight in)
@@ -1455,43 +1565,52 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
         { id: 'aria', text: 'Meet Aria' }
       ]
     },
+    {
+      id: 'leaving', scene: ALTAIR, mode: 'onfoot', time: '23:57', loc: 'altair', place: 'Outside Altair',
+      objective: 'Get back in the Porsche'
+    },
     // ------------------------------------------------------------ 12:10 AM · Aries
     {
-      id: 'aries', scene: null, todo: true, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair',
-      objective: "Race Aria's Ferrari through the waterfront"
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
+      objective: 'Race Aria to the Long Pier'
+    },
+    {
+      id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
+      objective: 'Follow Aria',
+      join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
-      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia',
-      objective: 'Head back outside',
+      id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
+      objective: "Take Marcus's motorcycle",
       tasks: [
-        { id: 'gemma', text: 'Meet Gemma and her motorcycle friends' }
+        { id: 'gemma', text: 'Find Gemma, by the bikes' }
       ],
       onEnter(S) { S.flag('contact.gemma', 1); }
     },
     // ------------------------------------------------------------ 2:00 AM · Gemini
     {
-      id: 'gemini', scene: null, todo: true, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial',
-      objective: 'Mixed car and motorcycle race through the industrial district'
+      id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
+      objective: 'Once around the docks'
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
-      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia',
+      id: 'going-home', scene: SIBERIA, mode: 'cine', title: 'Going Home', time: '03:15', loc: 'siberia', place: 'Siberia',
       objective: S => S.phone.delivered('charlie-room-checks') ? 'Get back to school' : 'Your phone is buzzing',
       onEnter(S) { S.phone.receiveScript('charlie-room-checks'); },
       done: goalAnd('going-home', S => S.phone.delivered('charlie-room-checks'))
     },
     {
-      id: 'race-home', scene: null, todo: true, mode: 'race', loc: 'blackwood',
+      id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
       objective: 'Race back to school'
     },
     {
-      id: 'service-entrance', scene: null, todo: true, mode: 'onfoot', loc: 'academy',
-      objective: 'Sneak through the service entrance'
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      objective: 'Cross the quad and get to Room 207'
     },
     {
-      id: 'bed', scene: ROOM, mode: 'onfoot', loc: 'academy',
-      objective: 'Reach your bed before Briggs reaches your room'
+      id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207',
+      objective: 'Get into bed'
     }
   ];
 
@@ -1885,7 +2004,7 @@ const BARKS = {
 // A chase is short: past `leash` metres from where it began, or `chaseTime` seconds, the guard gives up and walks back.
 const BASE = {
   walkSpeed: 1.1, investigateSpeed: 1.5, chaseSpeed: 3.1, turn: 3.0, accel: 4.5, decel: 6.0,
-  range: 11, half: 55 * DEG, crouchRange: 0.6, closeRange: 1.3, eye: 1.6,
+  range: 11, half: 55 * DEG, crouchRange: 0.6, closeRange: 1.3, touchRange: 0.5, eye: 1.6,
   hearing: 1.0, keen: 1.0, tFar: 3.5, tNear: 0.35,
   noticeAt: 0.3, investigateAt: 0.6, drain: 0.25, drainDelay: 0.8, suspectHold: 1.1,
   react: 0.7, lookTime: 3.6, intuition: 0.7, loseAfter: 5, chaseTime: 12, leash: 24,
@@ -2012,7 +2131,7 @@ GP.sense = function (dt, p) {
     else if (d <= range && ang <= half) seen = true;
     else if (!p.crouch && d <= this.closeRange) seen = true;                 // someone standing right behind you
     else if (alert === 2 && d <= this.closeRange * 2) seen = true;
-    else if (d <= 0.5) seen = true;                                          // he has walked into her
+    else if (d <= this.touchRange) seen = true;                                     // he has walked into her
   }
   this.sees = seen;
   if (seen) {
@@ -5212,7 +5331,7 @@ function update(dt){clock+=dt;const p=player;
  if(state==='play')MODE.update(dt);for(const c of chars)animate(c,dt);MODE.hud(dt);
  if(state==='play'&&p.x<TOP-1.2&&p.y<WELL&&!p.job&&MODE.stairs)leaveFloor()}
 // the point the camera looks past: him, or the edge of the window seat he is hiding in
-function easeCam(dt){const p=player,j=p.job,a=j&&j.ph!=='down'?j.s.view:[p.x,p.y];camX+=(a[0]-camX)*ease(j?5:12,dt);camY+=(a[1]-camY)*ease(j?5:12,dt);camZ+=((j?min(p.z,.1):p.z)-camZ)*ease(6,dt);camDrop+=(p.cr*(j?.2:.5)-camDrop)*ease(5,dt);
+function easeCam(dt){const p=player,j=p.job,a=j&&j.ph!=='down'?j.s.view:[p.x,p.y];camX+=(a[0]-camX)*ease(j?5:12,dt);camY+=(a[1]-camY)*ease(j?5:12,dt);camZ+=((j?min(p.z,.1):p.z)-camZ)*ease(6,dt);camDrop+=(p.cr*.2-camDrop)*ease(5,dt);
  fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt)}
 // where the camera may be: inside the three rooms, a little off the walls
 const CAM=[[-HW+.34,.34,HW-.34,LEN-.36],[-HW+.34,LY0+.36,LX-.36,LY1-.36],[SX+.36,.34,HW-.34,SY-.36],[1.3,21.42,2.3,23.28],[1.3,24.06,2.3,25.94],[1.3,26.72,2.3,28.58]],inC=(x,y,z)=>CAM.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3])&&!props.blocks(x,y,z)&&!FIXED.some(b=>x>b[0]&&x<b[3]&&y>b[1]&&y<b[4]&&z>b[2]&&z<b[5]);
@@ -5252,7 +5371,7 @@ let preOn=1,preOff=1;      // test switches: the depth pass, and its small push 
 
 // ---------- start, finish, loop ----------
 // put him somewhere, standing still
-function place(x,y,h,yaw,crouch=false){Object.assign(player,{x,y,z:ground(x,y)[0],h,hp:h,v:0,vx:0,vy:0,roll:0,pit:0,job:null,crouch,cr:crouch?1:0,lay:[]});camX=x;camY=y;camZ=player.z;camDrop=crouch?.5:0;camYaw=yaw??h;camPitch=.1;camD=2.9;lastLook=clock}
+function place(x,y,h,yaw,crouch=false){Object.assign(player,{x,y,z:ground(x,y)[0],h,hp:h,v:0,vx:0,vy:0,roll:0,pit:0,job:null,crouch,cr:crouch?1:0,lay:[]});camX=x;camY=y;camZ=player.z;camDrop=crouch?.2:0;camYaw=yaw??h;camPitch=.1;camD=2.9;lastLook=clock}
 let handing=false;
 function reset(){state='play';handing=false;$('end').style.opacity=0;$('title').style.display='none';MODE.start()}
 // he is on the stairs (or at his door, in the afternoon): hand over to the next scene. Sign13 does it when it is there and knows what follows; otherwise this page's own end card
@@ -5356,8 +5475,10 @@ const NIGHT={stairs:true,held:0,caught:0,cp:0,sim:null,out:null,facing:null,wals
  async onCaught(g){if(this.held)return;this.held=1;hush();this.facing=g;this.caught++;const S=S13(),C=WRITING.faculty.caldwell,n=this.caught;let L;
   if(g.id==='ashby')L=[{who:'ASHBY',text:n%2?'This is going in the book, new boy.':'Name and house. Actually, I know your name.'}];else L=n===1?(player.x<-HW||player.y<7.5?C.caught_first.b:C.caught_first.a):n===2?C.caught_second.lines:n===3?C.caught_third.lines:[{who:'MRS. CALDWELL',text:['Nice try, dear. Room. Now.','Mr. Ophiuchus. Shoes on, at this hour? Back to bed.'][n%2]}];
   if(player.job)player.job=null;
-  if(S){S.flag('sneak.caught',n);const s=snd();await wait(.45);await S.dialogue.play(L);await S.ui.fade(true,420);if(S.mission.here&&S.time.get()<22*60+47)S.time.add(1);if(n===1&&S.mission.here)S.after(30000,()=>S.phone.receiveScript('vera-caught'));S.save()}
-  this.facing=null;this.back();if(S){await wait(.25);await S.ui.fade(false,420)}this.held=0;Object.assign(keys,{use:0})},
+  if(S){S.flag('sneak.caught',n);const s=snd();await wait(.45);await S.dialogue.play(L);if(S.mission.here&&S.time.get()<22*60+47)S.time.add(1);if(n===1&&S.mission.here)S.after(30000,()=>S.phone.receiveScript('vera-caught'));S.save()}
+  const again=()=>{this.facing=null;this.back();this.grace=3};
+  // the walk back is a dissolve, not a cut to black, and she takes a moment to turn round again
+  if(S&&S.join&&S.join.cross)await S.join.cross(again,1100);else again();this.held=0;Object.assign(keys,{use:0})},
  // which block of his lines fits now: the first whose `when` holds and which he has not said yet. A hint about the hall comes before the gossip
  talk(n){const id=n.who.id,d=WRITING.hall.find(t=>t.id===id),S=S13(),now=S&&S.mission.here?S.time.get():22*60+40,is={always:true,vera_texted:true,near_eleven:now>=22*60+50,after_eleven:now>=23*60,ran_past:false,from_common_room:false};
   const ok=w=>w.split('&').every(p=>{p=p.trim();const no=p[0]==='!',v=!!is[no?p.slice(1):p];return no?!v:v}),hint=b=>/Caldwell only looks|window seats/.test(JSON.stringify(b.lines))?0:/on the stairs/.test(JSON.stringify(b.lines))?2:1;
@@ -5366,9 +5487,9 @@ const NIGHT={stairs:true,held:0,caught:0,cp:0,sim:null,out:null,facing:null,wals
   if(!S){this.said=lines;return}this.facing=n;const mouth={};for(const q of this.people)mouth[q.who.name.toUpperCase()]=q;let on=null;const quiet=()=>{if(on){on.to=0;on=null}};
   S.dialogue.play(lines,{onLine:who=>{quiet();const q=mouth[who];if(q)on=layer(q,q.clip==='sit'?'sittalk':'talk',{loop:true,in:.3,out:.35})}}).then(()=>{quiet();this.facing=null;S.save()})},
  // while somebody has him in conversation he turns to them, and the camera comes round to show both
- talking(dt){const n=this.facing;if(!n)return;const p=player,a=atan2(n.x-p.x,n.y-p.y);p.h+=angd(a,p.h)*ease(7,dt);const side=angd(camYaw,a)>=0?1:-1;camYaw+=angd(a+side*.5,camYaw)*ease(3,dt);camPitch+=(.06-camPitch)*ease(3,dt);lastLook=clock;if(n.guard&&n!==p)n.v=0},
+ talking(dt){const n=this.facing;if(!n)return;const p=player,a=atan2(n.x-p.x,n.y-p.y);p.h+=angd(a,p.h)*ease(7,dt);const side=angd(camYaw,a)>=0?1:-1;camYaw+=angd(a+side*(n.guard?.85:.5),camYaw)*ease(3,dt);camPitch+=(.06-camPitch)*ease(3,dt);lastLook=clock;if(n.guard&&n!==p)n.v=0},
  hint(){const h=this.sim.world.hideAt(player.x,player.y);return h&&!player.crouch?'Crouch '+h.name:''},
- update(dt){const p=player;this.out=Stealth.update(dt,p);if(this.held)return;
+ update(dt){const p=player;if(this.grace>0){this.grace-=dt;for(const g of this.sim.guards)g.s=0}this.out=Stealth.update(dt,p);if(this.held)return;
   // she never walks through the prefect
   const a=this.she,b=this.ash,d=hypot(a.x-b.x,a.y-b.y);if(d<.6&&d>1e-3){const g=this.sim.guard('caldwell');g.x+=(a.x-b.x)/d*(.6-d);g.y+=(a.y-b.y)/d*(.6-d)}
   if(p.job&&p.job.ph==='in'&&clock-lastLook>1.1){const up=a.y>p.y?1:-1;camYaw+=angd(up>0?-.62:PI+.62,camYaw)*ease(1.6,dt)}       // on the window seat, look up the hall to where she is

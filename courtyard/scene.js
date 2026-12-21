@@ -3,6 +3,11 @@ const BR=30,pow=Math.pow;
 // what is seen through a doorway while its doors stand open and no other scene is drawn behind it: a bare dim hall. Set seeThrough[name] and it is left out
 const FILL={porch:[],tower:[]};
 function vestibule(xa,xb,hw,z0,z1){const d=sign(xa-xb);pz(z0+.002,min(xa,xb),-hw,max(xa,xb),hw,58);quad([xa,-hw,z1],[xa,hw,z1],[xb,hw,z1],[xb,-hw,z1],58,0,[0,0,-1]);px(xb,d,-hw,hw,z0,z1,58);for(const s of [-1,1])py(s*hw,-s,min(xa,xb),max(xa,xb),z0,z1,58)}
+// the carved stone that fills the head of an arched doorway above square doors: without it the open porch showed the sky over the lobby
+function tympanum(x,c,W,zs,z0){const p=archPts(W),pts=p.map(([t,h])=>[t,zs+h]);
+ for(const s of [-1,1])for(let i=0;i<pts.length-1;i++){let [a,b]=[pts[i],pts[i+1]];if(b[1]<=z0)continue;if(a[1]<z0){const k=(z0-a[1])/(b[1]-a[1]);a=[a[0]+(b[0]-a[0])*k,z0]}
+  for(const [d,n] of [[0,1],[-.05,-1]])quad([x+d,c+s*b[0],z0],[x+d,c+s*a[0],z0],[x+d,c+s*a[0],a[1]],[x+d,c+s*b[0],b[1]],32,0,[n,0,0])}
+ box(x-.05,c-W/2,z0-.02,x+.05,c+W/2,z0+.13,32);ringFrame('x',x,1,c,z0+.5,.2,.05,.05,32,24)}
 // a range of brick building seen from one side: wall, stone plinth and string courses, rows of mullioned windows, and a battlemented parapet
 function range(ax,pos,dir,a0,a1,H,o={}){const B=onWall(ax,pos,dir,0);const wp=(p,q)=>panel(ax,pos,dir,0,p,q,o.z0||0,H,o.mat||BR,[0,H,q-p,o.z0||0]);if(o.door){const q=o.door;wp(a0,q.c-q.W/2);wp(q.c+q.W/2,a1);archWall(ax,pos,dir,q.c,q.W,q.zs,H,q.th,o.mat||BR,32);reveal(ax,pos,dir,q.c,q.W,0,q.zs,q.th)}else wp(a0,a1);
  if(!o.z0){let t=a0;for(const [g0,g1] of [...(o.gaps||[]),[a1,a1]]){if(g0>t+.01){B(0,.1,t,g0,0,.62,32);const P=P3(ax,pos,dir);quad(P(t,.1,.62),P(g0,.1,.62),P(g0,0,.74),P(t,0,.74),32)}t=g1}}
@@ -51,7 +56,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
   box(F-.02,s*1.1,0,F-.5,s*1.8,ZP,32);block(F-.5,s*1.1,F,s*1.8,.2,4.5);buttress('x',F,1,s*1.98,.5,[[.55,2.4],[.3,3.5]]);block(F,s*1.98-.25,F+.55,s*1.98+.25,.16,3)}
  archWall('x',F,1,0,2.2,2.0,ZP,.5,32,32);archRing('x',F,1,0,2.2,0,2.0,.2,.14,32);archRing('x',F,1,0,2.62,0,2.0,.14,.07,32);archRing('x',F-.5,-1,0,2.2,0,2.0,.12,.08,32);
  pz(3.95,-22,-1.8,F-.5,1.8,52);for(const x of [-21.2,-20.5])box(x-.08,-1.75,3.7,x+.08,1.75,3.95,32);battle('x',F,1,-2.25,2.25,ZP,32,.5,.4,.4);box(-22,-2.25,ZP-.05,F-.3,2.25,ZP,32);for(const s of [-1,1])battle('y',s*2.25,s,-22,F,ZP,32,.5,.4,.4);
- doorLeaves('porch',...W,0,2,0,2,3.45,-.14);TG=FILL.porch;vestibule(-22.35,-25,1.6,0,3.5);TG=G;archRing('x',-QX,1,0,2.0,0,2.0,.18,.16,32);
+ doorLeaves('porch',...W,0,2,0,2,3.45,-.14);TG=FILL.porch;vestibule(-22.35,-25,1.6,0,3.5);TG=G;tympanum(-22.07,0,2.0,2.0,2.33);archRing('x',-QX,1,0,2.0,0,2.0,.18,.16,32);
  ZONE=[-22.2,-1.9,-17,1.9];hangLantern(-20.6,0,3.1,3.95,1.6,1.0);ZONE=Z_QUAD;
  for(const s of [-1,1])wallLantern(...W,s*2.95,2.7);lamp([-18.7,0,3.0],1.6,WARM);framed('y',1.75,-1,-20.7,1.6,.9,.65,9);}
 

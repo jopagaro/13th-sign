@@ -104,10 +104,18 @@ test('Friday: the room check and Charlie remember the race, patrol and Vera', as
     S.flag('home.won', won);
     if (caught) S.flag('home.caught', 1);
     if (talk) S.flag('dlg.altair-vera-' + talk, 1);
-    const finished = vm.runInNewContext(script + '\nlightsOut()', { $S: S });
-    talkThrough(S); await flush();
-    assert.ok(S.flag(!won || caught ? 'dlg.bed-late' : 'dlg.bed-made'));
-    talkThrough(S); await finished;
+    // a bare Room 207: Eli, Charlie, Mrs. Caldwell and a camera
+    const late = !won || !!caught, person = (x, y) => ({ x, y, h: 0, v: 0, clip: 'sit', idle: 0 });
+    const room = { player: person(4.1, 5), npcs: [person(5.34, 1.5), Object.assign(person(-50, -50), { gone: 1 })], free: null, camera: () => ({ eye: [4, 7, 1.6], at: [4, 4, 1.3], fov: 0.95 }) };
+    const bedtime = vm.runInNewContext(script + '\nbedtime', { $S: S, scenes: { room: { scene: room } }, D: {}, PI: Math.PI, at: () => null, doorSound() {},
+      wrap: a => Math.atan2(Math.sin(a), Math.cos(a)), smooth: (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); } });
+    const play = async over => { for (let i = 0; i < 9000 && !over(); i++) { S.tick(50); bedtime.step(0.05); if (S.dialogue.active) S.input.inject('advance'); await flush(); } assert.ok(over(), 'the scene should end'); };
+    bedtime.enter();
+    assert.equal(bedtime.on, late, 'she is only waiting for him if he was late or caught');
+    if (late) { await play(() => !bedtime.on); assert.equal(S.mission.objective(), 'Get into bed'); assert.equal(room.npcs[1].gone, 1, 'she has left'); }
+    let done = false; bedtime.lightsOut().then(() => { done = true; });
+    await play(() => done);
+    assert.equal(!!S.flag('dlg.bed-late'), late); assert.equal(!!S.flag('dlg.bed-made'), !late);
     assert.ok(S.flag(talk ? 'dlg.bed-stand' : 'dlg.bed-dark'));
     assert.equal(!!S.flag('home.demerit'), !!(!won || caught));
     assert.equal(S.time.label(), '4:05 AM');

@@ -47,7 +47,7 @@ function connectSchoolCampus(leaf) {
   D.west = door(doorway('school-west',
     {env:scenes.wing,x:20.72,y:0,z:wing.Z0,h:-PI/2},
     {env:yard,x:20.40,y:0,z:.3,h:-PI/2},
-    {half:1.12,top:2.82}),proxy,proxy,{time:.9});
+    {half:1.18,top:4.2}),proxy,proxy,{time:.9});
   D.west.d.reach=1.7;
 }
 
@@ -79,6 +79,7 @@ function schoolwalkStep(env, player) {
       const yard = scenes.yard;
       yard.schoolDay = false;
       yard.scene.setHour(22.8);
+      yard.scene.$('place').innerHTML = '<b>Redwood Academy</b>Main quad · ' + $S.time.label();
       yard.scene.swing.porch = 0;
       yard.scene.seeThrough.porch = false;
       if (D.west) D.west.swing(0);

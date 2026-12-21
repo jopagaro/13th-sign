@@ -83,8 +83,10 @@ const NIGHT={stairs:true,held:0,caught:0,cp:0,sim:null,out:null,facing:null,wals
  async onCaught(g){if(this.held)return;this.held=1;hush();this.facing=g;this.caught++;const S=S13(),C=WRITING.faculty.caldwell,n=this.caught;let L;
   if(g.id==='ashby')L=[{who:'ASHBY',text:n%2?'This is going in the book, new boy.':'Name and house. Actually, I know your name.'}];else L=n===1?(player.x<-HW||player.y<7.5?C.caught_first.b:C.caught_first.a):n===2?C.caught_second.lines:n===3?C.caught_third.lines:[{who:'MRS. CALDWELL',text:['Nice try, dear. Room. Now.','Mr. Ophiuchus. Shoes on, at this hour? Back to bed.'][n%2]}];
   if(player.job)player.job=null;
-  if(S){S.flag('sneak.caught',n);const s=snd();await wait(.45);await S.dialogue.play(L);await S.ui.fade(true,420);if(S.mission.here&&S.time.get()<22*60+47)S.time.add(1);if(n===1&&S.mission.here)S.after(30000,()=>S.phone.receiveScript('vera-caught'));S.save()}
-  this.facing=null;this.back();if(S){await wait(.25);await S.ui.fade(false,420)}this.held=0;Object.assign(keys,{use:0})},
+  if(S){S.flag('sneak.caught',n);const s=snd();await wait(.45);await S.dialogue.play(L);if(S.mission.here&&S.time.get()<22*60+47)S.time.add(1);if(n===1&&S.mission.here)S.after(30000,()=>S.phone.receiveScript('vera-caught'));S.save()}
+  const again=()=>{this.facing=null;this.back();this.grace=3};
+  // the walk back is a dissolve, not a cut to black, and she takes a moment to turn round again
+  if(S&&S.join&&S.join.cross)await S.join.cross(again,1100);else again();this.held=0;Object.assign(keys,{use:0})},
  // which block of his lines fits now: the first whose `when` holds and which he has not said yet. A hint about the hall comes before the gossip
  talk(n){const id=n.who.id,d=WRITING.hall.find(t=>t.id===id),S=S13(),now=S&&S.mission.here?S.time.get():22*60+40,is={always:true,vera_texted:true,near_eleven:now>=22*60+50,after_eleven:now>=23*60,ran_past:false,from_common_room:false};
   const ok=w=>w.split('&').every(p=>{p=p.trim();const no=p[0]==='!',v=!!is[no?p.slice(1):p];return no?!v:v}),hint=b=>/Caldwell only looks|window seats/.test(JSON.stringify(b.lines))?0:/on the stairs/.test(JSON.stringify(b.lines))?2:1;
@@ -93,9 +95,9 @@ const NIGHT={stairs:true,held:0,caught:0,cp:0,sim:null,out:null,facing:null,wals
   if(!S){this.said=lines;return}this.facing=n;const mouth={};for(const q of this.people)mouth[q.who.name.toUpperCase()]=q;let on=null;const quiet=()=>{if(on){on.to=0;on=null}};
   S.dialogue.play(lines,{onLine:who=>{quiet();const q=mouth[who];if(q)on=layer(q,q.clip==='sit'?'sittalk':'talk',{loop:true,in:.3,out:.35})}}).then(()=>{quiet();this.facing=null;S.save()})},
  // while somebody has him in conversation he turns to them, and the camera comes round to show both
- talking(dt){const n=this.facing;if(!n)return;const p=player,a=atan2(n.x-p.x,n.y-p.y);p.h+=angd(a,p.h)*ease(7,dt);const side=angd(camYaw,a)>=0?1:-1;camYaw+=angd(a+side*.5,camYaw)*ease(3,dt);camPitch+=(.06-camPitch)*ease(3,dt);lastLook=clock;if(n.guard&&n!==p)n.v=0},
+ talking(dt){const n=this.facing;if(!n)return;const p=player,a=atan2(n.x-p.x,n.y-p.y);p.h+=angd(a,p.h)*ease(7,dt);const side=angd(camYaw,a)>=0?1:-1;camYaw+=angd(a+side*(n.guard?.85:.5),camYaw)*ease(3,dt);camPitch+=(.06-camPitch)*ease(3,dt);lastLook=clock;if(n.guard&&n!==p)n.v=0},
  hint(){const h=this.sim.world.hideAt(player.x,player.y);return h&&!player.crouch?'Crouch '+h.name:''},
- update(dt){const p=player;this.out=Stealth.update(dt,p);if(this.held)return;
+ update(dt){const p=player;if(this.grace>0){this.grace-=dt;for(const g of this.sim.guards)g.s=0}this.out=Stealth.update(dt,p);if(this.held)return;
   // she never walks through the prefect
   const a=this.she,b=this.ash,d=hypot(a.x-b.x,a.y-b.y);if(d<.6&&d>1e-3){const g=this.sim.guard('caldwell');g.x+=(a.x-b.x)/d*(.6-d);g.y+=(a.y-b.y)/d*(.6-d)}
   if(p.job&&p.job.ph==='in'&&clock-lastLook>1.1){const up=a.y>p.y?1:-1;camYaw+=angd(up>0?-.62:PI+.62,camYaw)*ease(1.6,dt)}       // on the window seat, look up the hall to where she is

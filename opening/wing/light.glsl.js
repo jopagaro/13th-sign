@@ -1,11 +1,13 @@
 // ---------- shaders: what the wing's walls, its furniture and its people share ----------
 // Daylight indoors is measured once, at build time (bake.mjs): for points 30 cm apart, how much light arrives and mostly from where (gA, gB). The sun itself is live, through a shadow map of the building.
 const LIGHTS=`uniform vec3 sunD,sunC,chars[NC],gO,gS;uniform vec4 fogC,WN[NW],WQ[NW];uniform float expo,doorK;uniform highp sampler3D gA,gB;uniform highp sampler2DShadow sm;uniform mat4 smM;
+// daylight that has gone round the building more often than the measurement follows, and the lanterns: nowhere in a school at half past three is black
+const vec3 FILL=vec3(.31,.275,.225);
 void grid(vec3 w,vec3 N,out vec3 c,out vec3 d){vec3 p=(w+N*.17-gO)*gS;c=texture(gA,p).rgb;c*=c*GMAX;d=texture(gB,p).xyz*4.-2.;}
-vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);vec3 e=c*max(1.+dot(d,N),.12);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;return e;}
+vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);vec3 e=c*max(1.+dot(d,N),.12)*1.35+FILL*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;return e;}
 // the west door stands in the sun's way until it opens
 float doorway(vec3 w){vec3 q=w+sunD*((20.7-w.x)/sunD.x);return w.x>20.7&&q.z<4.55&&abs(q.y)<1.3?doorK:1.;}
-float sunAt(vec3 w){vec3 p=(smM*vec4(w,1.)).xyz*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;p.z-=.0009;const float e=1./2048.;float s=0.;
+float sunAt(vec3 w){vec3 p=(smM*vec4(w,1.)).xyz*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;p.z-=.0002;const float e=1./2048.;float s=0.;
  s=texture(sm,vec3(p.xy+vec2(.9,.35)*e,p.z))+texture(sm,vec3(p.xy+vec2(-.35,.9)*e,p.z))+texture(sm,vec3(p.xy+vec2(-.9,-.35)*e,p.z))+texture(sm,vec3(p.xy+vec2(.35,-.9)*e,p.z));return s>0.?s*.25*doorway(w):0.;}
 float shade(vec3 w){return 1.;}
 float pshade(vec3 w){float s=1.;for(int i=0;i<NC;i++){vec3 r=vec3(.22,.22,.9),p=(w-vec3(chars[i].xy,chars[i].z+.9))/r;if(dot(p.xy,p.xy)>400.)continue;vec3 d=sunD/r;float a=dot(d,d),b=dot(p,d),c=dot(p,p)-1.,q=b*b/a-c;if(q>0.&&(b<0.||c<0.))s*=1.-.85*smoothstep(0.,.45,q);}return s;}
@@ -17,7 +19,7 @@ vec3 shaft(vec3 e,vec3 w){if(e.y>6.8&&w.y<6.8)e=mix(e,w,(e.y-6.8)/(e.y-w.y));if(
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*fogC.w);c=mix(c,fogC.rgb,f);c=1.-exp(-c*expo);return pow(c,vec3(.95));}`;
 // the furniture's own shader takes its light from one function: there the sun is added to the daylight
 const LIGHTSF=LIGHTS+`
-vec3 lightsF(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=lights(w,N,V,sh,sp);float s=max(dot(N,sunD),0.);if(s>0.)s*=sunAt(w)*pshade(w);sp+=sunC*s*.5*pow(max(dot(N,normalize(sunD+V)),0.),sh);return d*.95-vec3(.14,.12,.12)+sunC*s;}
+vec3 lightsF(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=lights(w,N,V,sh,sp);float s=max(dot(N,sunD),0.);if(s>0.)s*=sunAt(w+N*.035)*pshade(w);sp+=sunC*s*.5*pow(max(dot(N,normalize(sunD+V)),0.),sh);return d*.95-vec3(.14,.12,.12)+sunC*s;}
 #define lights lightsF
 `;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
@@ -77,7 +79,7 @@ void main(){
  float ao=1.;
  if(k==51||k==55||k==56){for(int i=0;i<NC;i++){float d=length(w.xy-chars[i].xy);if(abs(chars[i].z-w.z)<.5)ao*=1.-.5*smoothstep(.45,.08,d);}}
  if(abs(N.z)<.5)ao*=.74+.26*smoothstep(0.,.35,hz);
- float sn=max(dot(N,sunD),0.);if(sn>.002)sn*=sunAt(w);if(sn>.002)sn*=pshade(w);
+ float sn=max(dot(N,sunD),0.);if(sn>.002)sn*=sunAt(w+N*.035);if(sn>.002)sn*=pshade(w);
  vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 col=base*(d*ao+sunC*sn)+sp*gloss*ao+emit+sunC*sn*gloss*.5*pow(max(dot(N,normalize(sunD+V)),0.),sh);
  // polished stone and oak hold a dim picture of the windows
  if(rf>0.){vec3 R=reflect(-V,N);for(int i=0;i<NW;i++){float t=(WN[i].x-w.x)/R.x;if(t<.02||(WQ[i].w>.5)!=up)continue;vec3 q=w+R*t;float b=.02+t*rr*2.;vec2 m=smoothstep(vec2(-b),vec2(b),vec2(WN[i].z-abs(q.y-WN[i].y),min(q.z-WN[i].w,WQ[i].x-q.z)));

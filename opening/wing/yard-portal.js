@@ -14,9 +14,12 @@ function yardPortal(vp,doorway){
   if(!doorway)return;
   const tower=doorway.name==='school-west',service=doorway.name==='service';
   const x=tower?20.395:-21.955,y=service?-13.3:0,z=tower?.3:0;
-  const half=tower?1.1:service?.59:.94;
-  const cap=tower?2.8:service?2.1:2.31;
+  const half=tower?1.19:service?.59:.94;
+  const cap=tower?2.5:service?2.1:2.31;
   const points=[x,y-half,z,x,y+half,z,x,y+half,z+cap,x,y-half,z,x,y+half,z+cap,x,y-half,z+cap];
+  // the west door is a pointed arch: the opening goes on up to its apex, and no wider than the stone
+  if(tower){const p=archPts(half*2);for(const s of [-1,1])for(let i=0;i<p.length-1;i++)
+    points.push(x,y,z+cap,x,y+s*p[i][0],z+cap+p[i][1],x,y+s*p[i+1][0],z+cap+p[i+1][1]);}
   gl.useProgram(yardPortalPr.p);
   gl.uniformMatrix4fv(yardPortalPr.u.vp,false,vp);
   gl.bindVertexArray(yardPortalVao);
@@ -24,7 +27,7 @@ function yardPortal(vp,doorway){
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(points),gl.DYNAMIC_DRAW);
   gl.colorMask(false,false,false,true);
   gl.depthMask(false);
-  gl.drawArrays(gl.TRIANGLES,0,6);
+  gl.drawArrays(gl.TRIANGLES,0,points.length/3);
   gl.depthMask(true);
   gl.colorMask(true,true,true,true);
 }

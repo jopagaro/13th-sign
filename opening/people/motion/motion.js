@@ -77,6 +77,7 @@ class Actor{
   let D=0,du=0;for(let i=0;i<5;i++){D+=this.w[i]/W*lib.clips[G[i]].dist;du+=this.w[i]/W*lib.clips[G[i]].duty}this.duty=cr?cr.duty:du;if(cr)D=cr.dist;this.dz=this.dz||0;let dzT=0;const E_=stairs>.01&&this.ground?this._edge(sin(h),cos(h)):null,tread=lib.clips.stairsup?lib.clips.stairsup.dist/2:.26;
   if(stairs>0)D+=(lib.clips.stairsup.dist/this.tall-D)*stairs;if(E_&&lib.clips.stairsup.ramp){const r=E_.up*lib.clips.stairsup.ramp,bp=E_.up>0?.150:.195;dzT=E_.h-r*(E_.d+bp)-z;if(E_.first)dzT=E_.up>0?max(0,dzT):min(0,dzT);dzT*=stairs;                        // his weight follows the slope through the points where the balls of his feet stand
    if(this.mv>.3){const c=E_.up>0?lib.clips.stairsup:lib.clips.stairsdown;let e=c.land-this.ph*2*tread-E_.d-bp;e-=tread*floor(e/tread+.5);this.ph+=clamp(e/(2*tread),-.25,.25)*ease(5,dt)*stairs}}                     // and he times his stride so that they land there
+  if(cr)dzT=-(.05+.075*this.mv)*this.tall;                                                 // creeping: the recorded walk is hardly a stoop, so his hips come down; the feet stay where they are
   this.dz+=(dzT-this.dz)*ease(stairs>.02?18:9,dt);this.ph+=dist/(D*S/B.scale*max(this.mv,.28));if(this.mv>.12){let far=0;for(const f of this.F)if(f.on)far=max(far,-(f.c[0]*sin(h)+f.c[1]*cos(h))*(fwd<-1e-5?-1:1));this.ph+=dt*2.6*sm(.05,.16,far/this.tall)}{const r=(this.ph-(this.p0??this.ph))/dt;this.pr=(this.pr||0)+(r-(this.pr||0))*ease(20,dt)}this.ph-=floor(this.ph);this.p0=this.ph;
   {let l=0;for(let i=0;i<5;i++)l+=this.w[i]/W*(lib.clips[G[i]].land||0);const a_=lib.clips.stairsup&&lib.clips.stairsup.land||0,b_=lib.clips.stairsdown&&lib.clips.stairsdown.land||0,n_=st[0]+st[1]||1;this.stride=D*this.tall*max(this.mv,.28);this.land=(l*(1-stairs)+(a_*st[0]+b_*st[1])/n_*stairs)*this.mv*this.tall}
   // ---- the standing clip and the gait
@@ -86,6 +87,7 @@ class Actor{
    if(cr)addg(lib.clips[this.base].walk,1);else{for(let i=0;i<5;i++)addg(G[i],this.w[i]/W*(1-stairs));if(stairs>0){addg('stairsup',st[0]);addg('stairsdown',st[1])}}
    mix(pose,g,this.mv);L0=this.mv>.25?d0/A:1;L1=this.mv>.25?d1/A:1}
   pose[QN+2]+=this.dz/S;
+  if(cr&&this.mv>0){const k=this.mv*PI/180,rx=(b,d)=>qset(pose,b,qmul(qax(1,0,0,d*k),qget(pose,b)));rx(S2,9);rx(S3,9);rx(NECK,-7);rx(HEAD,-8)}
   if(this.o.style){const s=STYLE[this.o.style],k=(lib.clips[this.base].seat?.45:1)*(this.mv>0?1-.35*this.mv:1),sw=sin(2*PI*this.ph)*this.mv+sin(this.bt*.9+this.rnd*6)*.6*(1-this.mv);          // a person's own bearing, a few degrees
    const rx=(b,d,e=0)=>{if(d||e)qset(pose,b,qmul(qmul(qax(0,1,0,e*PI/180),qax(1,0,0,d*PI/180)),qget(pose,b)))};rx(S2,s.back*.5*k,s.roll*.5*sw);rx(S3,s.back*.5*k,s.roll*.5*sw);rx(NECK,s.neck*k,-s.roll*.4*sw);rx(HEAD,s.head*k,s.tilt*k-s.roll*.5*sw);rx(ARM[0],0,-s.shoulders*k);rx(ARM[1],0,s.shoulders*k);rx(ARM[0]+1,-s.back*.8*k,-s.arms*k);rx(ARM[1]+1,-s.back*.8*k,s.arms*k)}
   // ---- clips played over it

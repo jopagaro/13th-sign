@@ -195,7 +195,8 @@ void main(){if(mir>.5&&w.z<.0)discard;
  else if(k==6)base=sweater*(.86+.14*sin(rest.x*820.));
  else if(k==7)base=shirt;else if(k==8)base=trousers;else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
  vec3 sp;vec3 d=lights(w,N,V,sh,.25,0,sp)+cabinLight(w,N);float rim=pow(1.-max(dot(N,V),0.),3.),mo=moonlit(w,N);
- vec3 col=base*(ambient(N)*1.25+vec3(.02)+MOONC*.95*mo+d*.98)+sp*gloss+(base*.6+.03)*rim*(d*.35+MOONC*.30*max(dot(N,MOON)*.5+.5,0.));frag=vec4(air(col,w),1.);}`);
+ vec3 am=ambient(N)*1.25;am=mix(am,vec3(dot(am,vec3(.33)))*vec3(1.04,1.,.92),day*.9)*mix(1.,.84,day);if(day>.5)base=mix(base,vec3(dot(base,vec3(.3,.55,.15))),.22);              // by day the blue of the sky turned a navy sweater cobalt, and the full sun burnt his face and khakis out
+ vec3 col=base*(am+vec3(.02)+MOONC*mix(.95,.52,day)*mo+d*.98)+sp*gloss+(base*.6+.03)*rim*(d*.35+MOONC*.30*max(dot(N,MOON)*.5+.5,0.));frag=vec4(air(col,w),1.);}`);
 const charDepth=program(charVS,BLANK),carVS=`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec4 c;uniform mat4 vp,model;out vec3 w,n,o;out vec3 cl;flat out int k;
 void main(){o=a*(32767./9000.);vec4 W=model*vec4(o,1.);w=W.xyz;n=mat3(model)*b;cl=c.rgb;k=int(c.a*255.+.5);gl_Position=vp*W;}`,carPr=program(carVS,`
 in vec3 w,n,o,cl;flat in int k;uniform vec3 paint;uniform float mir,lit,blink,clear,wetK;out vec4 frag;
