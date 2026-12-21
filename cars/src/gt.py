@@ -1,10 +1,10 @@
 # Front-engined 2+2 grand tourer built from a table of curves (S). Used by v10.py and tourer.py, run after kit.py.
 # optional in S: NT, NE, TOPX, DOME, DENT, CRO (how far the crease stands in from the widest line), STW (steering wheel behind the cowl), SY (front seats), MIRROR
-makecol('GT • '+NAME);globals().update(dict(NT=10,NE=[3,3,5],TOPX=None,DOME=None,DENT=None,CRO=.014,STW=.48,SY=-.22,MIRROR=None,NST=76,EX=(),NA=18,NF=4));globals().update(S)
+makecol('GT • '+NAME);globals().update(dict(NT=10,NE=[3,3,5],TOPX=None,DOME=None,DENT=None,CRO=.014,STW=.48,SY=-.22,MIRROR=None,NST=76,EX=(),NA=18,NF=4,DBOT=.22,HOLE=None,SKIRT=[]));globals().update(S)
 shut=M('Shut line',SHUT,.05,0);mesh_blk=M('Grille mesh','0b0b10',.03,0)
-stop=M('Tail lamps','ff1c0e',0,6,glow=1);stopc=M('Tail lamp core','ff3a22',0,6,glow=1.6);stopd=M('Tail lens dark','a81610',0,6,glow=.6)
+stop=M('Tail lamps','bc020a',0,6,glow=1);stopc=M('Tail lamp core','ff1a10',0,6,glow=1.6);stopd=M('Tail lens dark','8e040a',0,6,glow=.6)
 head=M('Head lamps','fff0c8',0,7,glow=3);lens=M('Lamp lens','8f9298',.5,2);ambr=M('Indicator','ff8a1e',0,7,glow=1.1)
-plate=M('Plate','b9b3a4',.05,0);alloy=M('Alloy • silver',WHEEL[1],.5,3);chrome=M('Chrome','a5a39f',1,2);grey=M('Reversing lens','a08e8c',.2,1)
+plate=M('Plate','b9b3a4',.05,0);alloy=M('Alloy',WHEEL[1],.5,WHEEL[2] if len(WHEEL)>2 else 3);chrome=M('Chrome','a5a39f',1,2);grey=M('Reversing lens','a08e8c',.2,1)
 hair=M('Driver • hair',HAIR,.03,0);skin_=M('Driver • skin',SKIN,0,0);coat=M('Driver • jacket',COAT,.05,8)
 root=pivot(NAME.upper()+' • line and heading');body=pivot('GT • sprung chassis',root)
 TF,TR=TRACK
@@ -16,12 +16,12 @@ _W=spline(Wk);_t=lambda y:sat((RC[0]-y)/(RC[0]-Y0))
 W=lambda y:_W(y)-RC[1]*(1-sqrt(max(0,1-_t(y)**2)))
 INS=spline(INk);X0=lambda y:W(y)-INS(y);ZC=spline(ZCk);Z0=spline(Z0k);Z1=spline(Z1k);Z2=spline(Z2k);TK=spline(TKk)
 CR=lambda y:lerp(Z0(y),Z1(y),CREASE)
-hull=Hull(Y0,Y1,ZC,PWk,[(X0,Z0,spline(R0k)),(lambda y:W(y)-CRO,CR,CRR),(W,Z1,.05),(lambda y:W(y)*TK(y),Z2,0)],[(RA,WR,AR),(FA,WR,AR-.004)],nt=NT,nf=NF,ne=NE,N=NST,na=NA,topx=TOPX,dome=DOME,dent=DENT,
+hull=Hull(Y0,Y1,ZC,PWk,[(X0,Z0,spline(R0k)),(lambda y:W(y)-CRO,CR,CRR),(W,Z1,.05)]+SKIRT+[(lambda y:W(y)*TK(y),Z2,0)],[(RA,WR,AR),(FA,WR,AR-.004)],nt=NT,nf=NF,ne=NE,N=NST,na=NA,topx=TOPX,dome=DOME,dent=DENT,
  extra=[Y0+d for d in (.002,.006,.014,.027,.045)]+[Y1-d for d in (.002,.006,.014,.027,.045,.07)]+[CY0,CY1]+list(EX),wellx=.55)
 def beltx(y):return X0(y)-.05
 def belt(y):
  x=beltx(y);return x,hull.Zt(y,x)-.003
-hull.build(rosso,lambda ya,yb,q,side,p:None if CY0<=ya and yb<=CY1 and abs(p[0])<beltx((ya+yb)/2)+.012 else rosso,floor=lambda y:blk,soft=True)
+hull.build(rosso,lambda ya,yb,q,side,p:None if CY0<=ya and yb<=CY1 and abs(p[0])<beltx((ya+yb)/2)+.012 or HOLE and HOLE[1]-1e-4<=ya and yb<=HOLE[2]+1e-4 and q<HOLE[0] else rosso,floor=lambda y:blk,soft=True,lip='fold')
 def q4(kind,a,b,c,d,m,na=8,nb=4,**k):
  # patch between four corners (a,b lower; d,c upper) laid on the body
  return hull.drape(kind,[[tuple(lerp(lerp(a[e],b[e],i/na),lerp(d[e],c[e],i/na),j/nb) for e in (0,1)) for i in range(na+1)] for j in range(nb+1)],m,**k)
@@ -41,12 +41,14 @@ def lamp_(kind,x,z,rx,rz,**k):
  oval(kind,(x,z),rx,rz,iron,out=.006,n=26,**k);oval(kind,(x,z),rx*.88,rz*.88,lens,out=.0085,n=24,**k);oval(kind,(x,z),rx*.60,rz*.60,head,out=.011,n=20,rings=2,**k)
 for s in (-1,1):
  for y in DOOR:hull.line('top',[(s*(X0(y)-.003),y),(s*beltx(y),y)],.0035,shut,sub=3)
- seam('side',[(DOOR[0],.22),(DOOR[0],Z0(DOOR[0])-.03)],s);seam('side',[(DOOR[1],.22),(DOOR[1]-.02,.55),(DOOR[1]-.06,Z0(DOOR[1])-.02)],s);seam('side',[(DOOR[1],.22),(DOOR[0],.22)],s)
- hull.rect('side',RA+AR+.02,FA-AR-.02,SILL[0],SILL[1],SILL[2],12,1,sd=s,out=.005)
+ seam('side',[(DOOR[0],DBOT),(DOOR[0],Z0(DOOR[0])-.03)],s);seam('side',[(DOOR[1],DBOT),(DOOR[1]-.02,.55),(DOOR[1]-.06,Z0(DOOR[1])-.02)],s);seam('side',[(DOOR[1],DBOT),(DOOR[0],DBOT)],s)
+ if SILL:hull.rect('side',RA+AR+.02,FA-AR-.02,SILL[0],SILL[1],SILL[2],12,1,sd=s,out=.005)
  y,z=HANDLE;p=hull.side_pt(y,z,s,.010);ball(p,(.014,.085,.015),TRIM,12,6,k=.7);hull.rect('side',y-.07,y+.07,z-.028,z+.012,shut,3,1,sd=s,out=.002)
  if MIRROR:MIRROR(s);continue
- m=V((s*(beltx(MIR)+.16),MIR-.03,Z0(MIR)+.125));tube((s*(beltx(MIR)+.0),MIR,Z0(MIR)+.035),m-X*s*.05,.018,blk,8)
- ball(m,(.098,.062,.066),rosso,16,10,k=.62);ball(m-Y*.042,(.084,.013,.053),polish,12,6,k=.6)
+ # mirror on one slim flat arm
+ x,z=beltx(MIR),Z0(MIR);m=V((s*(x+.180),MIR-.02,z+.104))
+ path3([(s*(x-.004),MIR+.050,z+.018),(s*(x+.050),MIR+.028,z+.040),(s*(x+.125),MIR-.004,z+.070)],[(.030,.0085),(.023,.0075),(.018,.0075)],blk,8)
+ ball(m,(.094,.050,.055),rosso,16,10,k=.55);ball(m-Z*.034,(.078,.042,.026),blk,14,6,k=.55);ball(m-Y*.036,(.082,.012,.044),polish,12,6,k=.45)
 DETAIL()
 done('GT • bodywork and lamps',body)
 CREATED[-1].data.use_auto_smooth=True;CREATED[-1].data.auto_smooth_angle=rad(40)

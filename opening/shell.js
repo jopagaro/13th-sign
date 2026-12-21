@@ -19,7 +19,7 @@ function makeScene(name,data,extra={}){
   heroVao(make){return SHARED.vao||(SHARED.vao=make())},
   clear(gl){return env.over?gl.DEPTH_BUFFER_BIT:gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT},
   // Eli is drawn solid, or part way faded over the picture of him the scene behind has already drawn (as he passes through a doorway)
-  drawHero(gl,count,a=env.hero){const go=()=>gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);if(a>=.999){go();return}
+  drawHero(gl,count,a=env.hero,draw){const go=draw||(()=>gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0));if(a>=.999){go();return}
    gl.colorMask(false,false,false,false);go();gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,a);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);const f=gl.getParameter(gl.DEPTH_FUNC);gl.depthFunc(gl.LEQUAL);go();gl.depthFunc(f);gl.disable(gl.BLEND)},
   inC(x,y,z){for(const d of env.open){if(d.shut)continue;const [s,t]=d.local(env,x,y),r=d.half-.1;if(s>-1&&s<1&&Math.abs(t)>r-.12)continue;const q=env===d.a.env?d.a:d.b;if(Math.abs(t)<r&&z-(q.z||0)<d.top-.04&&s>-.8&&s<.8)return true;if(s>.3){const o=d.other(env),[X,Y,Z]=d.map(env,[x,y,z]);if(o.scene.inC0(X,Y,Z))return true}}return false},
   // the swinging leaves this scene shows
@@ -34,12 +34,12 @@ function makeScene(name,data,extra={}){
  env.fakeWin=fakeWin;env.listen=listen;env.fakeDoc=fakeDoc;scenes[name]=env;host.style.opacity=0;return env}
 const MADE=['Texture','Buffer','VertexArray','Program','Framebuffer','Renderbuffer'];
 async function startScene(env){const t=performance.now(),P=WebGL2RenderingContext.prototype,gl=GL;env.made=[];let quiet=0;for(const k of MADE)gl['create'+k]=function(){const o=P['create'+k].call(gl);if(!quiet)env.made.push([k,o]);return o};
- const hv=env.heroVao,ha=env.heroAtlas;env.heroVao=f=>{quiet++;const r=hv(f);quiet--;return r};env.heroAtlas=f=>{quiet++;const r=ha(f);quiet--;return r};
+ const hv=env.heroVao,ha=env.heroAtlas;env.quiet=f=>{quiet++;try{return f()}finally{quiet--}};env.heroVao=f=>env.quiet(()=>hv(f));env.heroAtlas=f=>env.quiet(()=>ha(f));if(window.People)People.hooks(env);
  try{env.scene=SCENES[env.name](env,env.fakeWin,env.fakeDoc,env.listen,()=>0,env.fakeWin.WRITING,env.fakeWin.Sign13);await env.booting}finally{for(const k of MADE)delete gl['create'+k]}
  // the scene keeps nothing it only needed for building
- for(const k of ['bin','anim','atlas','props','women','cars','car','damask'])if(env.data[k])env.data[k]=null;env.ms=performance.now()-t;return env.scene}
+ for(const k of ['bin','anim','atlas','props','women','eli','school','teachers','cars','car','damask'])if(env.data[k])env.data[k]=null;env.ms=performance.now()-t;return env.scene}
 // he will not come back here: give the graphics card its memory back
-function freeScene(env){if(!env||env.gone)return;env.gone=true;for(const [t,g] of env.ears)window.removeEventListener(t,g);for(const l of env.leaves){GL.deleteBuffer(l.buf);GL.deleteVertexArray(l.vao)}for(const [k,o] of env.made)GL['delete'+k](o);env.made=null;env.scene=null;env.data=null;env.fakeWin.DATA=null;env.tail=env.sitting=env.stairs=env.lampK=env.open207=env.is207=env.story=null;env.host.remove();delete scenes[env.name];for(let i=doorways.length;i--;)if(doorways[i].a.env===env||doorways[i].b.env===env)doorways.splice(i,1)}
+function freeScene(env){if(!env||env.gone)return;if(window.People)People.release(env);env.gone=true;for(const [t,g] of env.ears)window.removeEventListener(t,g);for(const l of env.leaves){GL.deleteBuffer(l.buf);GL.deleteVertexArray(l.vao)}for(const [k,o] of env.made)GL['delete'+k](o);env.made=null;env.scene=null;env.data=null;env.fakeWin.DATA=null;env.tail=env.sitting=env.stairs=env.lampK=env.open207=env.is207=env.story=null;env.host.remove();delete scenes[env.name];for(let i=doorways.length;i--;)if(doorways[i].a.env===env||doorways[i].b.env===env)doorways.splice(i,1)}
 
 // ---------- a doorway: the same opening as two scenes see it ----------
 // a and b: {env, x, y, z, h}: the middle of the opening on the floor, and the heading of someone walking from a into b. s is the distance past the opening (towards the
@@ -57,9 +57,11 @@ function doorway(name,a,b,{half=.46,top=2.1}={}){const sides=new Map([[a.env,a],
 const CARRY=['z','v','roll','pit','ph','idle','ci','crouch','cr','tr','st'];
 function shadowOf(d,from){const to=d.other(from),p=from.scene.player,q=to.scene.player,k=d.turn(from),[x,y,z]=d.map(from,[p.x,p.y,p.z]),c=Math.cos(k),s=Math.sin(k);
  q.x=x;q.y=y;q.h=p.h+k;q.hp=(p.hp??p.h)+k;q.vx=p.vx*c+p.vy*s;q.vy=-p.vx*s+p.vy*c;for(const n of CARRY)if(p[n]!==undefined)q[n]=p[n];q.z=z;for(let i=0;i<3;i++)q.w[i]=p.w[i]}
-function cross(d,from){const to=d.other(from),A=from.scene,B=to.scene;shadowOf(d,from);const was=eyeOf(from);const C=A.cam,[cx,cy,cz]=d.map(from,[C.camX,C.camY,C.camZ??A.player.z]);
+// the words on the screen are the scene's he is in, never two at once: the last scene's go in a sixth of a second, and only then do the new ones come
+function hudTo(from,to){for(const n in scenes){const h=scenes[n].host.style;if(scenes[n]===to)continue;h.transition='opacity .16s';h.opacity=0}const h=to.host.style;h.transition='opacity .35s .16s';h.opacity=1}
+function cross(d,from){if(window.People)People.cross(d,from);const to=d.other(from),A=from.scene,B=to.scene;shadowOf(d,from);const was=eyeOf(from);const C=A.cam,[cx,cy,cz]=d.map(from,[C.camX,C.camY,C.camZ??A.player.z]);
  B.cam={camX:cx,camY:cy,camZ:cz,camYaw:C.camYaw+d.turn(from),camPitch:C.camPitch,camD:C.camD,fovK:C.fovK,camDrop:C.camDrop||0,since:C.since};
- for(const k in A.keys){B.keys[k]=A.keys[k]}for(const k in A.keys)A.keys[k]=0;B.dragging=A.dragging;A.dragging=false;active=to;{const E=d.map(from,was.eye),T=d.map(from,was.at),n=camOf(to);drift={k:1,e:E.map((v,i)=>v-n.eye[i]),a:T.map((v,i)=>v-n.at[i]),f:was.fov-n.fov}}from.host.style.opacity=0;to.host.style.opacity=1;A.left&&A.left(d);B.arrived&&B.arrived(d);director.crossed(d,from,to)}
+ for(const k in A.keys){B.keys[k]=A.keys[k]}for(const k in A.keys)A.keys[k]=0;B.dragging=A.dragging;A.dragging=false;active=to;{const E=d.map(from,was.eye),T=d.map(from,was.at),n=camOf(to);drift={k:1,e:E.map((v,i)=>v-n.eye[i]),a:T.map((v,i)=>v-n.at[i]),f:was.fov-n.fov}}hudTo(from,to);A.left&&A.left(d);B.arrived&&B.arrived(d);director.crossed(d,from,to)}
 
 // ---------- doors that swing ----------
 // verts: the leaf as the scene's own triangles (9 numbers each: place, normal, uv, material), drawn shut. hinge: x, y. open: the angle (radians, signed) it swings to.
@@ -99,7 +101,7 @@ function eyeOf(env){const c=camOf(env);if(!drift||env.scene.free)return c;const 
 function picture(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
  const c=eyeOf(active),d=active.open[0];stat.two=0;
  if(d){const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},inOther=s>0,front=inOther?o:active,back=inOther?active:o,cf=inOther?C2:c,cb=inOther?c:C2;
-  shadowOf(d,active);const r=CUT(front)&&!front.home?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
+  shadowOf(d,active);const r=CUT(front)&&!front.home&&!front.schoolDay?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
   if(r){stat.two=1;const X=v=>Math.max(0,Math.floor((v*.5+.5)*cv.width)),Y=v=>Math.max(0,Math.floor((v*.5+.5)*cv.height)),R=[X(r[0]),Y(r[1]),X(r[2])-X(r[0])+2,Y(r[3])-Y(r[1])+2];
    back.over=false;back.hero=ps>-.7?1:0;
    if(CUT(back)){back.behind=true;back.rect=R;back.scene.drawWith(cb);back.behind=false;back.rect=null}else{gl.enable(gl.SCISSOR_TEST);gl.scissor(...R);back.scene.drawWith(cb);gl.disable(gl.SCISSOR_TEST)}front.over=true}else front.over=false;
@@ -109,7 +111,7 @@ function picture(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);size();active.eye=n
 // change something about where the camera may be: it travels to its new place in a third of a second
 function glide(f){const env=active;if(env.scene.free){f();return}const a=eyeOf(env);f();const n=camOf(env);if(Math.hypot(a.eye[0]-n.eye[0],a.eye[1]-n.eye[1],a.eye[2]-n.eye[2])>.05)drift={k:1,s:.45,e:a.eye.map((v,i)=>v-n.eye[i]),a:a.at.map((v,i)=>v-n.at[i]),f:a.fov-n.fov}}
 function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;
- const A0=active,near=A0.open.length&&!A0.scene.free&&!$S.dialogue.active,e0=near&&eyeOf(A0);A0.scene.update(dt);
+ const A0=active,near=A0.open.length&&!A0.scene.free&&!$S.dialogue.active,e0=near&&eyeOf(A0);if(window.People&&People.tick)People.tick(dt);A0.scene.update(dt);
  // if the edge of a doorway makes the camera jump, it travels there in a third of a second instead
  if(near&&active===A0&&!A0.scene.free){const e1=eyeOf(A0),n=camOf(A0);if(Math.hypot(e1.eye[0]-e0.eye[0],e1.eye[1]-e0.eye[1],e1.eye[2]-e0.eye[2])>.35)drift={k:1,s:.36,e:e0.eye.map((v,i)=>v-n.eye[i]),a:e0.at.map((v,i)=>v-n.at[i]),f:e0.fov-n.fov}}
  for(const d of doorways)if(d.door)d.door.step(dt);
@@ -118,7 +120,7 @@ function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;
   const q0=active===d.a.env?d.a:d.b,h0=active===d.a.env?q0.h:q0.h+Math.PI;if(s>-1.1&&s<.12&&Math.abs(t)<.85&&p.vx*Math.sin(h0)+p.vy*Math.cos(h0)>.25){const want=Math.max(0,Math.abs(t)-.05)*Math.min(1,3.2*p.v*dt),m=-Math.sign(t)*want;p.x+=Math.cos(h0)*m;p.y-=Math.sin(h0)*m}
   // walking through, the camera swings in line behind him unless the player is turning it himself
   const C=active.scene.cam;if(Math.abs(s)<1.3&&Math.abs(t)<.7&&p.v>.4&&C.since>.5){const q=active===d.a.env?d.a.h:d.b.h+Math.PI,dir=Math.cos(p.h-q)>0?q:q+Math.PI;if(Math.cos(p.h-q)>.5||Math.cos(p.h-q)<-.5)active.scene.cam={camYaw:C.camYaw+wrap(dir-C.camYaw)*(1-Math.exp(-2.6*dt))}}}
- director.step(dt)}
+ director.step(dt);if(window.People)People.step(dt)}
 // Draw every scene once in each of the ways it will be drawn (alone, behind, over another, Eli solid and part faded), so no program is first used in the middle of a step
 function warm(envs){const gl=GL,was=active;gl.bindFramebuffer(gl.FRAMEBUFFER,null);cv.width=256;cv.height=144;for(const e of envs){active=e;for(const [over,hero] of [[false,1],[true,.5],[true,1]]){e.over=over;e.hero=hero;e.scene.drawWith(null)}e.over=false;e.hero=1}active=was;const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
 let last=0;function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;if(active){pace(raw);step(dt);picture(GL)}requestAnimationFrame(loop)}

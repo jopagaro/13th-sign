@@ -30,6 +30,37 @@ if(await e("active.name==='wing'")){
  }
  if(!await e('active.scene.player.z<.55'))throw Error('Ground floor not reached');
 }
-const v=await c('Page.captureScreenshot',{format:'jpeg',quality:89});
-if(process.env.PROBE_OUT)writeFileSync(process.env.PROBE_OUT+'/wing.jpg',Buffer.from(v.data,'base64'));
+async function snapshot(name) {
+ const result=await e("({scene:active.name,step:stp(),p:[active.scene.player.x,active.scene.player.y,active.scene.player.z],door:D.west?.a,portal:stat.two,error:GL.getError()})");
+ console.log(name,result);
+ if(process.env.PROBE_OUT){
+  const shot=await c('Page.captureScreenshot',{format:'jpeg',quality:89});
+  writeFileSync(process.env.PROBE_OUT+'/'+name+'.jpg',Buffer.from(shot.data,'base64'));
+ }
+ return result;
+}
+async function walk(x,y,{to=null,run=false}={}) {
+ let result;
+ for(let i=0;i<160;i++){
+  result=await e(`(()=>{const w=active.scene,p=w.player,d=Math.hypot(${x}-p.x,${y}-p.y),done=${JSON.stringify(to)}?active.name===${JSON.stringify(to)}:d<.24;
+   if(!done)w.cam={camYaw:Math.atan2(${x}-p.x,${y}-p.y),since:0};w.keys.KeyW=done?0:1;w.keys.ShiftLeft=done?0:+${run};return {done,d,p:[p.x,p.y,p.z],scene:active.name};})()`);
+  if(result.done)return result;
+  await wait(60);
+ }
+ throw Error(JSON.stringify({blocked:[x,y],to,result}));
+}
+await snapshot('wing');
+if(await e("!!D.west")){
+ await walk(20.15,0,{to:'yard'});
+ await walk(16,0);
+ await snapshot('daylight-quad');
+ for(const [x,y] of [[4,0],[3,-3],[-4,-3],[-9,0],[-16,0],[-20.4,0]])await walk(x,y,{run:true});
+ await walk(-22.6,0,{to:'hall'});
+ await snapshot('north-hall-ground');
+ for(const [x,y] of [[-6.35,-8],[-6.35,.9],[-5.55,1.06],[-1.05,1.06],[0,5],[0,21],[.9,32.5]])await walk(x,y,{run:true});
+ await e("active.scene.ENV.open207()");
+ await walk(4.6,32.5,{to:'room'});
+ const room=await snapshot('room-207');
+ if(room.scene!=='room'||room.error)throw Error('North Hall traversal did not reach Room 207 cleanly');
+}
 await c('Page.navigate',{url:'about:blank'});

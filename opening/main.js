@@ -1,6 +1,6 @@
 // what joins what, and what happens on the way from the desk to the Porsche
 const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed'];
-$S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?('../opening/'+(typeof installSchoolwalk==='function'?'The-13th-Sign-Schoolwalk.html':'The-13th-Sign-Opening.html')):s.scene;
+$S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?('../opening/'+(location.pathname.endsWith('/The-13th-Sign-Schoolwalk.html')?'The-13th-Sign-Schoolwalk.html':'The-13th-Sign-Opening.html')):s.scene;
 const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
 const at=n=>scenes[n]&&scenes[n].scene,far=(p,q)=>Math.hypot(p.x-q[0],p.y-q[1]);
@@ -103,16 +103,21 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  const card={date:$S.time.dateLabel(),title:id==='classroom'||id==='room'?st.title:id==='courtyard'?'The quad':schoolwalk&&id==='hall'&&!in207?'Teaching Wing':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
  await new Promise(r=>setTimeout(r,480));
  SHARED.bin=await unzip(Z.bin);SHARED.anim=await unzip(Z.anim);SHARED.info=PACK.info;const im=SHARED.img=new Image;im.src=PACK.atlas;await im.decode();PACK.atlas=null;
- const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim}),need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room']}[id],made=[];
+ if(PACK.people)await People.load(PACK.people,Z,unzip);
+ const vera=PACK.people?.vera;
+ if(vera){vera.bin=await unzip(Z.vbin);vera.anim=await unzip(Z.vanim)}
+ const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim,...(window.People?{eli:People.data}:{})});
+ const cast=window.People?People.cast:{};
+ const need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room']}[id],made=[];
  if(schoolwalk&&['classroom','hall'].includes(id)&&!in207)need.splice(1,0,'wing');
  const times=window.times={unpack:performance.now()-t0};
- if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H},{WRITING:PACK.hallWords})}
- if(need.includes('classroom'))makeScene('classroom',hero());if(need.includes('room'))makeScene('room',hero());
+ if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H,...cast},{WRITING:PACK.hallWords})}
+ if(need.includes('classroom'))makeScene('classroom',{...hero(),...cast,...(vera?{women:vera}:{})});if(need.includes('room'))makeScene('room',{...hero(),...cast});
  if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y})}
  if(need.includes('wing'))await installSchoolwalk(hero,PACK,Z);
- PACK.zip=PACK.hall=PACK.yard=null;
+ PACK.zip=PACK.hall=PACK.yard=PACK.people=null;
  for(const n of need){scenes[n].home=id==='service-entrance';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
- SHARED.img=null;SHARED.bin=null;SHARED.anim=null;
+ SHARED.img=null;SHARED.bin=null;SHARED.anim=null;if(window.People)People.data=People.cast=null;
  const C=at('classroom'),H=at('hall'),R=at('room'),Y=at('yard');
  if(H){H.ENV.lampK=(i,e)=>i<H.LOW0?1-smooth(-5.5,-8.5,e[1]):e[1]<.2?1:smooth(-2.2,-3.6,e[0])*smooth(4.6,3.2,e[1]);H.ENV.stairs=()=>director.stairs();H.ENV.is207=()=>!!(D.r7&&D.r7.to)||scenes.hall.open.some(d=>d.name==='207');
   H.ENV.open207=()=>{if(Object.values(D).some(o=>o.d.isOpen))return;D.r7.swing(1);doorSound('open',{gain:.6})}}
@@ -124,6 +129,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(H&&R)D.r7=door(doorway('207',{env:scenes.hall,x:H.DW+.16,y:32.5,h:PI/2},{env:scenes.room,x:4.1,y:5.5,h:PI}),leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75),leaf(scenes.room,R.LEAF,[4.555,5.5],1.75));
  else if(H)leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75);
  if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1})}
+ if(at('wing'))connectSchoolCampus(leaf);
  if(id==='service-entrance'){
   const panel=leaf(scenes.hall,H.LEAFS,[H.CX0+.065,H.SIDEY-H.SIDEW],-PI/2);
   D.service=door(doorway('service',

@@ -13,7 +13,7 @@ async function installSchoolwalk(hero, pack, zip) {
     }
     return output;
   }
-  makeScene('wing', {...hero(), atlas: pack.atlas, props: pack.hall.props,
+  makeScene('wing', {...hero(), ...(window.People?.cast||{}), atlas: pack.atlas, props: pack.hall.props,
     pics, light: {...light, a:rgba(0), b:rgba(cells * 3)}}, {Props13:window.Props13});
 }
 
@@ -24,25 +24,99 @@ function connectClassroom(classroom, leaf) {
   D.en = door(doorway('en', classroomSide, wingSide, {top:2.15}),
     leaf(scenes.classroom, classroom.LEAF, [classroom.DOORX + classroom.DOORW, 0], -PI/2),
     leaf(scenes.wing, wing.LEAF, [wing.DOOR12 + .455, wing.CY1 + .2], -PI/2));
-  leaf(scenes.wing, wing.LEAFN, [20.73, 1.2], PI/2);
-  leaf(scenes.wing, wing.LEAFS, [20.73, -1.2], -PI/2);
+}
+
+// The tower and North Hall sit on opposite sides of the actual courtyard.
+function connectSchoolCampus(leaf) {
+  const wing = scenes.wing.scene;
+  const yard = scenes.yard;
+  const exterior = yard.scene;
+  yard.schoolDay = true;
+  exterior.setHour(15.5);
+  exterior.$('place').innerHTML = '<b>Redwood Academy</b>Main quad · Friday 3:30 PM';
+  exterior.seeThrough.tower = exterior.seeThrough.porch = true;
+  const north = leaf(scenes.wing, wing.LEAFN, [20.73, 1.2], -PI/2);
+  const south = leaf(scenes.wing, wing.LEAFS, [20.73, -1.2], PI/2);
+  const proxy = {
+    set a(angle) {
+      north.a = south.a = angle;
+      exterior.swing.tower = angle;
+      scenes.wing.doorK = angle;
+    }
+  };
+  D.west = door(doorway('school-west',
+    {env:scenes.wing,x:20.72,y:0,z:wing.Z0,h:-PI/2},
+    {env:yard,x:20.40,y:0,z:.3,h:-PI/2},
+    {half:1.12,top:2.82}),proxy,proxy,{time:.9});
+  D.west.d.reach=1.7;
 }
 
 function schoolwalkCrossed(doorway, from, to) {
-  if (doorway.name !== 'en' || to.name !== 'wing') return false;
-  if (stp() === 'classroom') $S.goal();
-  $S.mission.objective('Head downstairs to the quad');
-  scene13('dorm-hall', {fade:2});
+  if (!director.day) return false;
+  if (doorway.name === 'en' && to.name === 'wing') {
+    if (stp() === 'classroom') $S.goal();
+    $S.mission.objective('Head downstairs to the quad');
+    scene13('dorm-hall', {fade:2});
+    return true;
+  }
+  if (doorway.name !== 'school-west' && doorway.name !== 'out') return false;
+  if (!scenes.yard?.schoolDay) return false;
+  if (to.name === 'yard') {
+    $S.mission.objective('Cross the quad to North Hall');
+    scene13('dorm-hall',{fade:2});
+  } else if (to.name === 'hall') {
+    $S.mission.objective('Go upstairs to Room 207');
+    scene13('dorm-hall',{fade:2});
+  } else if (to.name === 'wing') {
+    $S.mission.objective('Head downstairs to the quad');
+  }
   return true;
 }
 
 function schoolwalkStep(env, player) {
-  if (env.name !== 'wing') return false;
-  const wing = env.scene;
-  const door = D.en;
-  if (door && player.y < 5.3 && door.to) door.swing(0);
-  const floor = player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
-  wing.$('floor').textContent = floor;
-  wing.$('goal').textContent = player.z < .55 ? 'West doors' : 'Head downstairs';
-  return true;
+  if (!director.day) {
+    if (scenes.yard?.schoolDay) {
+      const yard = scenes.yard;
+      yard.schoolDay = false;
+      yard.scene.setHour(22.8);
+      yard.scene.swing.porch = 0;
+      yard.scene.seeThrough.porch = false;
+      if (D.west) D.west.swing(0);
+    }
+    return false;
+  }
+  if (env.name === 'wing') {
+    const entry = D.en;
+    if (entry && entry.to && Math.hypot(player.x - entry.d.b.x, player.y - entry.d.b.y) > 2.1) entry.swing(0);
+    if (entry && !entry.d.isOpen && scenes.classroom) {
+      freeScene(scenes.classroom);
+      delete D.en;
+    }
+    const floor = player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
+    env.scene.$('floor').textContent = floor;
+    env.scene.$('goal').textContent = player.z < .55 ? 'Exit through the west doors' : 'Head downstairs';
+  }
+  if (!scenes.yard?.schoolDay || !D.west || !D.out) return env.name === 'wing';
+
+  // Each room renderer draws through one portal at a time.
+  for (const link of [D.west, D.out]) {
+    const d = link.d;
+    const side = d.a.env === env ? d.a : d.b.env === env ? d.b : null;
+    if (!side) continue;
+    const r = Math.hypot(player.x - side.x, player.y - side.y);
+    const onFloor = Math.abs(player.z - (side.z || 0)) < .8;
+    if (r > 3.9 || !onFloor) link.swing(0);
+    else if (r < 2.4 && onFloor && !env.open.length && !d.other(env).open.length) {
+      link.swing(1);
+      doorSound('open', {heavy:true,gain:.6});
+    }
+  }
+  scenes.yard.scene.swing.porch=D.out.la.a;
+  if (env.name === 'hall' && player.z < -1.6) {
+    env.scene.$('goal').textContent='Take the stairs to Room 207';
+    const floor=env.scene.$('floor');
+    if(floor)floor.textContent='ground floor';
+    return true;
+  }
+  return env.name === 'wing' || env.name === 'yard';
 }

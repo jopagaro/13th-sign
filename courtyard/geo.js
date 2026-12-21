@@ -19,6 +19,14 @@ function pz(z,x0,y0,x1,y1,m,uv){quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],m,u
 const onWall=(ax,pos,dir,c)=>(d0,d1,t0,t1,z0,z1,m)=>{const a=pos+dir*d0,b=pos+dir*d1;ax==='x'?box(a,c+t0,z0,b,c+t1,z1,m):box(c+t0,a,z0,c+t1,b,z1,m)};
 const P3=(ax,pos,dir)=>(t,d,z)=>ax==='x'?[pos+dir*d,t,z]:[t,pos+dir*d,z];
 const panel=(ax,pos,dir,d,a0,a1,z0,z1,m,uv)=>ax==='x'?px(pos+dir*d,dir,a0,a1,z0,z1,m,uv):py(pos+dir*d,dir,a0,a1,z0,z1,m,uv);
+// the stone sides of an arched doorway, th deep, from z0 to the springing
+function reveal(ax,pos,dir,c,W,z0,zs,th){const P=P3(ax,pos,dir);for(const s of [-1,1]){const t=c+s*W/2;quad(P(t,0,z0),P(t,-th,z0),P(t,-th,zs),P(t,0,zs),32,0,ax==='x'?[0,-s,0]:[-s,0,0])}}
+// two oak leaves filling a pointed opening, each in a list of its own so that it can swing about its jamb. d is how far out of the wall they hang
+const LEAVES=[];
+function doorLeaves(name,ax,pos,dir,c,W,z0,zs,top,d){const keep=TG,P=P3(ax,pos,dir);for(const s of [-1,1]){const V=[];TG=V;PAR=[W,zs-z0,0];const a=c+min(0,s*W/2),b=c+max(0,s*W/2),u=dir*(ax==='x'?1:-1);
+  for(const [dd,f] of [[d,1],[d-.06,-1]]){const [p,q]=(ax==='x')===(dir*f>0)?[a,b]:[b,a];quad(P(p,dd,z0),P(q,dd,z0),P(q,dd,top),P(p,dd,top),49,[u*(p-c),top-z0,u*(q-c),0])}
+  PAR=[0,0,0];const zt=zs+rise(W)-.03;quad(P(c,d-.06,z0),P(c,d,z0),P(c,d,zt),P(c,d-.06,zt),13,0,ax==='x'?[0,-s,0]:[-s,0,0]);
+  const h=P(c+s*W/2,d-.03,0);LEAVES.push({name,V,hinge:[h[0],h[1]],turn:(ax==='x'?1:-1)*dir*s*1.62})}TG=keep}
 // an n-sided post or cone, and a square rod between two points
 function prism(cx,cy,r0,r1,z0,z1,n,m,rot=0){for(let i=0;i<n;i++){const a=rot+i/n*2*PI,b=rot+(i+1)/n*2*PI,p=(r,t,z)=>[cx+r*cos(t),cy+r*sin(t),z];
  quad(p(r0,a,z0),p(r0,b,z0),p(r1,b,z1),p(r1,a,z1),m);if(r1>0)tri(p(r1,a,z1),p(r1,b,z1),[cx,cy,z1],m)}}
@@ -45,12 +53,24 @@ function mwin(ax,pos,dir,c,z0,w,h,lit,seed=0,tr=0){const B=onWall(ax,pos,dir,c),
  B(0,.1,-w/2-.13,-w/2,z0,z0+h,32);B(0,.1,w/2,w/2+.13,z0,z0+h,32);B(0,.1,-w/2-.13,w/2+.13,z0+h,z0+h+.14,32);B(0,.17,-w/2-.2,w/2+.2,z0-.13,z0,32);
  for(let i=1;i<n;i++){const t=-w/2+w*i/n;B(0,.085,t-.04,t+.04,z0,z0+h,32)}if(tr)B(0,.085,-w/2,w/2,z0+h*.62-.04,z0+h*.62+.04,32);
  B(0,.16,-w/2-.26,w/2+.26,z0+h+.2,z0+h+.27,32);B(0,.16,-w/2-.26,-w/2-.19,z0+h-.12,z0+h+.2,32);B(0,.16,w/2+.19,w/2+.26,z0+h-.12,z0+h+.2,32)}
+// a painted timber window in a stone frame: cols by rows of panes, as the classroom draws it from inside
+function swin(ax,pos,dir,c,z0,w,h,lit,seed,cols=3,rows=5){const B=onWall(ax,pos,dir,c);PAR=[w,h,-1-seed];panel(ax,pos,dir,.012,c-w/2,c+w/2,z0,z0+h,lit?46:45,[0,h,w,0]);PAR=[0,0,0];
+ for(const s of [-1,1]){B(0,.10,s*w/2,s*(w/2+.14),z0,z0+h,32);B(0,.05,s*w/2,s*(w/2-.05),z0,z0+h,57)}B(0,.10,-w/2-.14,w/2+.14,z0+h,z0+h+.16,32);B(0,.17,-w/2-.2,w/2+.2,z0-.14,z0,32);B(0,.05,-w/2,w/2,z0,z0+.06,57);B(0,.05,-w/2,w/2,z0+h-.05,z0+h,57);
+ for(let i=1;i<cols;i++){const t=-w/2+w*i/cols;B(0,.035,t-.014,t+.014,z0,z0+h,57)}for(let j=1;j<rows;j++){const z=z0+h*j/rows,k=j===3?.026:.014;B(0,j===3?.05:.035,-w/2,w/2,z-k,z+k,57)}}
 // a stepped buttress: stages are [depth, top], each finished with a sloping stone weathering
 function buttress(ax,pos,dir,c,w,stages){const P=P3(ax,pos,dir),B=onWall(ax,pos,dir,c);let z=0;stages.forEach(([d,zt],i)=>{B(0,d,-w/2,w/2,z,zt,32);const dn=i+1<stages.length?stages[i+1][0]:0,zz=zt+(d-dn)*1.3;
   quad(P(c-w/2,d,zt),P(c+w/2,d,zt),P(c+w/2,dn,zz),P(c-w/2,dn,zz),32);for(const s of [-1,1])tri(P(c+s*w/2,d,zt),P(c+s*w/2,dn,zz),P(c+s*w/2,dn,zt),32);z=zt})}
 // a battlemented parapet along the top of a wall
 function battle(ax,pos,dir,a0,a1,z,m=32,mw=.8,gw=.55,hh=.6){const B=onWall(ax,pos,dir,0);B(-.4,.1,a0,a1,z,z+.45,m);B(-.44,.16,a0,a1,z+.45,z+.53,m);const n=max(1,round((a1-a0+gw)/(mw+gw))),st=(a1-a0+gw)/n;
  for(let i=0;i<n;i++){const t=a0+i*st;B(-.4,.1,t,t+st-gw,z+.53,z+.53+hh,m);B(-.44,.15,t-.03,t+st-gw+.03,z+.53+hh,z+.6+hh,m)}}
+// a cast-iron rainwater pipe with a square head and wall brackets, from z1 down to z0 (with a shoe at the foot if it reaches the ground)
+function pipe(ax,pos,dir,c,z0,z1){const P=P3(ax,pos,dir),B=onWall(ax,pos,dir,c),p=P(c,.10,0);prism(p[0],p[1],.048,.048,z0+(z0?0:.14),z1,8,44);B(0,.22,-.15,.15,z1,z1+.30,44);B(0,.25,-.18,.18,z1+.30,z1+.35,44);
+ for(let z=z0+.5;z<z1-.2;z+=1.7){prism(p[0],p[1],.062,.062,z,z+.07,8,44);B(0,.12,-.11,.11,z+.01,z+.06,44)}if(!z0)rod(P(c,.10,.16),P(c,.22,.07),.045,44)}
+// a bicycle leaning on a wall: wheels, diamond frame, saddle and bars. It stands along the wall, tipped toward it
+function bicycle(ax,pos,dir,c,f=1){const P=P3(ax,pos,dir),q=(t,z,o=0)=>P(c+f*t,.40-z*.22+o,z),R=.335,bar=(a,b,t,m=44)=>rod(a,b,t,m),n=22;
+ for(const w of [-.52,.52]){for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,e=t=>q(w+R*cos(t),R+.005+R*sin(t)),g=t=>q(w+(R-.03)*cos(t),R+.005+(R-.03)*sin(t));bar(e(a),e(b),.016,62);bar(g(a),g(b),.007,61)}for(let i=0;i<9;i++){const a=i/9*2*PI;bar(q(w,R),q(w+.31*cos(a),R+.31*sin(a)),.0018,61)}bar(q(w,R,-.05),q(w,R,.05),.016,61)}
+ const bb=q(-.06,.29),st=q(-.20,.80),ht=q(.34,.80),hb=q(.37,.68);bar(bb,st,.015,63);bar(st,ht,.015,63);bar(hb,bb,.017,63);bar(ht,hb,.018,63);for(const o of [-.045,.045]){bar(q(-.52,R,o),q(-.06,.29,o*.5),.009,63);bar(q(-.52,R,o),q(-.20,.78,o*.5),.008,63);bar(q(.52,R,o),q(.375,.69,o*.5),.011,63)}
+ bar(st,q(-.225,.93),.012,61);bar(q(-.36,.955),q(-.08,.965),.045,13);bar(ht,q(.325,.93),.012,61);bar(q(.36,.93,-.24),q(.36,.93,.24),.012,61);for(const o of [-.24,.24])bar(q(.36,.93,o),q(.22,.90,o),.015,62);bar(q(-.06,.29,-.09),q(-.06,.29,.09),.012,61);for(const [t,z,o] of [[.03,.14,.11],[-.15,.44,-.11]]){bar(q(-.06,.29,o*.8),q(t,z,o*.8),.009,61);bar(q(t-.04,z,o),q(t+.04,z,o*1.4),.014,62)}for(let i=0;i<n/2;i++){const a=i/n*4*PI,b=(i+1)/n*4*PI;bar(q(-.06+.085*cos(a),.29+.085*sin(a),.05),q(-.06+.085*cos(b),.29+.085*sin(b),.05),.006,61)}}
 // an iron lamp post with a four-sided lantern
 function lampPost(x,y,i=7){box(x-.17,y-.17,0,x+.17,y+.17,.12,44);prism(x,y,.13,.09,.12,.9,8,44);prism(x,y,.115,.115,.9,.98,8,44);prism(x,y,.055,.045,.98,2.78,8,44);prism(x,y,.09,.09,2.78,2.85,8,44);
  box(x-.3,y-.018,2.6,x+.3,y+.018,2.64,44);prism(x,y,.05,.2,2.85,3.0,4,44,PI/4);

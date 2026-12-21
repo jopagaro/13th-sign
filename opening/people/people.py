@@ -1,0 +1,125 @@
+"""The new people: Eli on the men's body with motion.js, Vera in her school uniform with her new hair for the talk in the classroom, the friends, classmates and teachers.
+Only used by `build.py --people <folder>`. The folder holds nothing but their data and the crowd engine, so a new export is copied over the old one and the page built again:
+  eli/    e.json e.bin e.morph e.webp
+  motion/ motion.js motion.json motion.bin skeleton.json handset.js
+  vera/   f.json f.bin f.anim f.png
+  crowd/  crowd.js crowd.glsl.js
+  cast/   s.json s.bin s.anim s.webp (the young men), t.* (the teachers)
+  hair/   patch_hair.py: what her hair needs in the engine and its shader"""
+import json,gzip,base64,subprocess,sys,tempfile
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+# his place is kept, but he is not drawn: waiting for his new hair
+AWAY=['darius']
+class Pack:
+    def __init__(s,d):
+        s.d=Path(d);s.vera=(s.d/'vera/f.json').exists();s.js,s.gl=[(s.d/'crowd'/f).read_text() for f in ('crowd.js','crowd.glsl.js')]
+        s.bones=max(204,3*json.loads((s.d/'vera/f.json').read_text())['bones']) if s.vera else 126
+        if s.vera:          # her hair's own patch, run on a copy with a stand-in for the scene; the one line for a scene with direct sun is in scene()
+            with tempfile.TemporaryDirectory() as t:
+                t=Path(t);(t/'media').mkdir();(t/'crowd.js').write_text(s.js);(t/'crowd.glsl.js').write_text(s.gl);(t/'classroom.js').write_text('const charPr=program(`uniform vec4 B[204];`)')
+                subprocess.run([sys.executable,'-B',str((s.d/'hair/patch_hair.py').resolve()),str(t),str((s.d/'vera').resolve())],check=True,stdout=subprocess.DEVNULL)
+                s.js,s.gl=[(t/f).read_text() for f in ('crowd.js','crowd.glsl.js')]
+    def crowd(s):
+        j=s.js
+        def rep(a,b):
+            nonlocal j
+            assert j.count(a)==1,('crowd.js',j.count(a),a[:80]);j=j.replace(a,b)
+        # each set of people is made once and shared by the scenes that show it (people.js)
+        for k,d in (('f','women'),('e','eli'),('s','school'),('t','teachers')):rep("if(DATA.%s)CROWD.%s=crowdSet('%s',DATA.%s);"%(d,k,k,d),"if(DATA.%s)CROWD.%s=ENV.peopleSet('%s',()=>crowdSet('%s',DATA.%s));"%(d,k,k,k,d))
+        rep("for(const S of Object.values(CROWD)){","for(const S of Object.values(CROWD)){if(await ENV.peopleTex(S,tex))continue;")
+        # a gesture over the clip somebody is in (talking from a chair): the same layers the halls use for the hero's body
+        rep("sampleW(S,'run',c.ph,c.w[2]/s);if(c.build)","sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)")
+        rep("return (d.walk*(1-wr)+d.run*wr)*SC*","return (d.walk*(1-(wr||0))+d.run*(wr||0))*SC*")
+        return "const {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}=(()=>{"+j+"\nreturn {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}})();\nconst castLook=n=>({...(CROWD.s.info.looks[n]||CROWD.t.info.looks[n]),gone:"+json.dumps(AWAY)+".includes(n)?1:0});\n"
+    def glsl(s):
+        g=s.gl;a='gloss=.07*m+wet*.42;'
+        if a in g:g=g.replace(a,'gloss=min(.07,g*.7)*m+wet*.42;')          # dull painted cloth
+        return g+'\n'
+    def data(s):
+        z=lambda f:base64.b64encode(gzip.compress((s.d/f).read_bytes(),9,mtime=0)).decode();u=lambda f,t:'data:image/%s;base64,'%t+base64.b64encode((s.d/f).read_bytes()).decode();j=lambda f:json.loads((s.d/f).read_text())
+        o={'eli':{'info':j('eli/e.json'),'bin':z('eli/e.bin'),'morph':z('eli/e.morph'),'atlas':u('eli/e.webp','webp')},'motion':{'info':j('motion/motion.json'),'bin':z('motion/motion.bin'),'body':j('motion/skeleton.json')}}
+        if s.vera:o['vera']={'info':j('vera/f.json'),'bin':z('vera/f.bin'),'anim':z('vera/f.anim'),'atlas':u('vera/f.png','png')}
+        o['cast']={k:{'info':j('cast/%s.json'%k),'bin':z('cast/%s.bin'%k),'anim':z('cast/%s.anim'%k),'atlas':u('cast/%s.webp'%k,'webp')} for k in ('s','t')}
+        return o
+    def libs(s):return [(s.d/'motion/motion.js').read_text(),(s.d/'motion/handset.js').read_text(),(HERE/'people.js').read_text()]
+    # ---- every scene: the character program learns the new materials, the body and its mouth; Eli is posed and placed by people.js
+    def scene(s,q,bones=126):
+        t=q.t;old='vec4 B[57]' in t;name=q.name
+        if 'const W_DECL=' in t:q.cut("const W_DECL=","const charPr=program(",s.glsl())
+        else:q.sub('const charVS=`' if name=='yard' else 'const charPr=program(',s.glsl()+('const charVS=`' if name=='yard' else 'const charPr=program('))
+        a=q.t.index('const charVS=`' if name=='yard' else 'const charPr=program(');b=q.t.index('const charDepth=' if name=='yard' else 'const glowPr=',a);p=q.t[a:b]
+        def rep(x,y):
+            nonlocal p
+            assert p.count(x)==1,(name,p.count(x),x[:80]);p=p.replace(x,y)
+        rep('uniform mat4 vp,model;','${W_VDECL}uniform mat4 vp,model;');rep('void main(){vec4 r0','void main(){${W_VPOS}vec4 r0');rep('vec4 P=vec4(a,1.)','vec4 P=vec4(ap,1.)')
+        if old:
+            rep('uniform vec4 B[57];','uniform vec4 B[%d];out vec4 vk;'%bones);rep('k=int(mt.x+.5);','k=int(mt.x+.5);vk=mt/255.;')
+            rep('uniform sampler2D atlas;','uniform sampler2D atlas;${W_DECL}')
+            i=p.index('vec3 sp;vec3 d=lights(');p=p[:i]+'${W_MAT}'+p[i:];i=p.index(';',p.index('vec3 d=lights('))+1;p=p[:i]+'${W_SPEC}'+p[i:]
+        q.t=q.t[:a]+p+q.t[b:]
+        # the crowd engine
+        if '// Needs DATA.women={info' in q.t:
+            q.cut("// Needs DATA.women={info","// w: weights of idle",s.crowd())
+            q.sub("if(W_M){const w=new Image;w.src=W_M.src;await w.decode();W_M.tex=tex(w)}","await loadCrowd(tex);")
+        else:
+            q.sub("function makeChar(",s.crowd()+"function makeChar(");q.sub("atlasTex=ENV.heroAtlas(()=>tex(im));","atlasTex=ENV.heroAtlas(()=>tex(im));await loadCrowd(tex);")
+            q.sub("function setPose(c){","function setPose(c){if(isW(c)&&c!==player){setPoseW(c);return}")
+            if name in ('classroom','wing'):q.sub("max(v,.35)/mix(DW,DR,wr);c.idle+=dt/info.dur[c.clip]","max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c)")
+        if name=='hall':q.sub("isW(c)?strideW(wr):","isW(c)?strideW(wr,c):")
+        if name=='classroom' and s.vera:          # patch_hair.py, 3b
+            SA="if(su>.002)su*=shade(w);vec3 am=amb(w,N);";q.sub(SA,SA+"if(fem>.5&&fem<1.5&&k==2&&vk.w*255.>6.5){am*=1.25;base*=mix(vec3(1.),vec3(.27,.30,.36),su);sp+=spt*sunC*su*.20*pow(max(dot(N,normalize(sunD+V)),0.),sh);}"
+            # the men's hair is made of cards too: in the sun each one took its own light and the back of a head looked patched. They share the light more, and stay brown
+            +"if(fem>1.5&&k==2){N=normalize(N+.9*sunD*su);base*=mix(vec3(1.),vec3(.42,.43,.46),su);}")
+        q.sub("function setPose(c){","function setPose(c){if(c===player)return ENV.eliPose(CROWD.e.pose);")
+        # where he is drawn: where motion.js has put him
+        q.sub("const a=PI-k.h,","const q=k===player?ENV.eliAt():k,a=PI-q.h,");q.sub("cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit)","cr=cos(q.roll),sr=sin(q.roll),cp=cos(q.pit),sp=sin(q.pit)")
+        q.sub("cr*cp].map(v=>v*SC)","cr*cp].map(v=>v*SC*(isW(k)&&k.tall||1))");q.sub("k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz","q.x+R[0]*ox+R[6]*oz,q.y+R[1]*ox+R[7]*oz,q.z+R[2]*ox+R[8]*oz")
+        lod="hypot(k.x-c.eye[0],k.y-c.eye[1])"
+        if name=='yard':
+            q.sub("gl.uniform4fv(pr.u.B,pose);","isW(k)||gl.uniform4fv(pr.u.B,pose);")
+            i=q.t.index("function drawChars(pr,near){");j=q.t.index("}}",i);f=q.t[i:j];x="gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)";assert f.count(x)==1 or 'ENV.drawHero' in f,f[-300:]
+            f=f.replace(x,"ENV.drawEli(gl,k,()=>drawWoman(k,pr.u,pr===charDepth||near===2?1:0));gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)");q.t=q.t[:i]+f+q.t[j:]
+        else:
+            if "isW(k)||gl.uniform4fv" not in q.t:q.sub("gl.uniform4fv(charPr.u.B,pose);","isW(k)||gl.uniform4fv(charPr.u.B,pose);")
+            back="gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)"
+            if name=='hall':q.sub("?.12:.45):.72))continue;setPose(k);","?.12:.45):.72)||k.gone)continue;setPose(k);");q.sub("a.set([k.x,k.y,0],i*3)","k.gone||a.set([k.x,k.y,0],i*3)");q.sub("CHv.set([k.x-sin(k.h)*b","k.gone||CHv.set([k.x-sin(k.h)*b")
+            if name=='hall':q.sub("if(isW(k)){const r=","if(k===player){ENV.drawEli(gl,k,()=>drawWoman(k,charPr.u,0),charPr.u);"+back+"}else if(isW(k)){const r=")
+            if name=='room':q.sub("if(k===player)ENV.drawHero(gl,info.indices);","if(k===player){ENV.drawEli(gl,k,()=>drawWoman(k,charPr.u,0),charPr.u);"+back+"}else if(isW(k)){const r="+lod+";ENV.drawHero(gl,0,ENV.mate,()=>drawWoman(k,charPr.u,r<3.5?0:1));"+back+"}")
+            if name in ('classroom','wing'):
+                q.sub("const tri=()=>gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0);","const r=%s,tri=()=>isW(k)?(drawWoman(k,charPr.u,r<3.5?0:r<8?1:2),k===player&&ENV.phoneIn(gl,charPr.u)):gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0);"%lod)
+                q.sub("tri();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}}","tri();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}if(isW(k)){"+back+"}}")
+        if name=='hall':q.sub("p.vy+=((m?cos(want)*top:0)-p.vy)*k;","p.vy+=((m?cos(want)*top:0)-p.vy)*k;ENV.stairCap(p,(x,y)=>ground(x,y)[0],dt);")
+        i=q.t.rindex('\nreturn {get cam(){');q.t=q.t[:i]+"\nObject.assign(player,womanLook({model:'e'}));"+q.t[i:]
+        s.people(q)
+        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,get cam(){'%g)
+        return q
+    # ---- who is where (school-cast/README.md). s08 is Tripp, s14 Brooks, s06 Fitz, ashby Ashby: the Regents, not to be put among Eli's friends or under another name
+    def people(s,q):
+        n=q.name
+        if n=='classroom':
+            for a,b in (('[0,0,3,',"[0,0,'charlie',"),('[1,1,4,',"[1,1,'julian',"),('[0,2,9,',"[0,2,'darius',"),('[2,0,5,',"[2,0,'theo',"),('[3,1,1,',"[3,1,'s04',"),('[1,2,6,',"[1,2,'s07',"),('[3,2,7,',"[3,2,'s05',"),('[0,3,8,',"[0,3,'s09',"),("[2,3,2,0,.11,.01]]","[2,3,'s11',0,.11,.01],[1,0,'sebastian',.16,.06,.02]]"),("1.6,10,'talk']","1.6,'s10','talk']"),("-1.5,11,'idle']]","-1.5,'s13','idle'],[1.35,9.25,PI+.25,'sinclair','talk']]")):q.sub(a,b)
+            q.sub("t,LOOKS[l]),z:SEATZ","t,castLook(l)),z:SEATZ") if "t,LOOKS[l]),z:SEATZ" in q.t else q.sub("t,LOOKS[l])","t,castLook(l))");q.sub("makeChar(x,y,h,LOOKS[l])","makeChar(x,y,h,castLook(l))")
+        if n=='wing':
+            q.sub("makeChar(c.at[0],c.at[1],c.at[2],{...LOOKS[c.look],who:c.who})",
+                  "makeChar(c.at[0],c.at[1],c.at[2],{...castLook(c.who),who:c.who})")
+        if n=='room':q.sub("makeChar(OX+3.16,3.25,PI/2,LOOKS[1])","makeChar(OX+3.16,3.25,PI/2,castLook('charlie'))")
+        if n=='hall':
+            q.cut("const CAST={","const STUDENTS=[","const CAST=Object.fromEntries(['caldwell','ashby','julian','sebastian','theo','darius','toby'].map(n=>[n,castLook(n)]));\n")
+            for a,b in (("makeChar(-.95,22,0,LOOKS[1])","s05"),("makeChar(.9,14,PI,LOOKS[2])","s12"),("makeChar(3.35,21.83,PI+.12,LOOKS[5])","roommate")):q.sub(a,a[:a.index('LOOKS')]+"castLook('%s'))"%b)
+    # ---- Vera in the talk (from vera/export-uniform/patch_classroom.py, by hand: the same lines on this page's classroom)
+    def talk(s,q):
+        if not s.vera:return q
+        q.sub("clip:'idle',...look_}}","clip:'idle',...womanLook(look_)}}")
+        q.sub("const chars=[player,...npcs];","""// Vera, in the live talk only: she stands at the front right corner of his desk, her finger tips on it, then goes down the aisle and out by the door
+const VSPOT=[-1.985,4.410],VWAY=[[-1.70,3.4],[-1.70,1.72],[-1.1,1.40],[2.45,1.36],[2.8,.95],[2.8,-1.6]],vera={...makeChar(VSPOT[0],VSPOT[1],-2.75,{...CROWD.f.info.looks.vera_uniform}),still:1,clip:'stand',way:-1,gone:1};npcs.push(vera);
+const veraDo=c=>{const v=vera;if(v.clip!==c)Object.assign(v,{clip0:v.clip,idle0:v.idle,clip:c,idle:0,mixT:0})};       // from one clip to the next in 0.6 s
+function veraWalk(dt){const v=vera,q=VWAY[v.way];v.mixT=min(1,(v.mixT??1)+dt/.6);if(!q){v.v=0;return}if(v.y<4.25&&free===TALKCAM.vera)free=TALKCAM.boys;const dx=q[0]-v.x,dy=q[1]-v.y,d=hypot(dx,dy),t=angd(atan2(dx,dy),v.h);v.h+=clamp(t,-2.6*dt,2.6*dt);v.v+=(1.25*max(0,cos(t))**2-v.v)*ease(4,dt);v.x+=sin(v.h)*v.v*dt;v.y+=cos(v.h)*v.v*dt;if(d<.22&&++v.way===VWAY.length){v.gone=1;v.way=-1;v.x=v.y=-50}}
+const chars=[player,...npcs];""")
+        q.sub("NCH=SEATED.length+STANDING.length+1;","NCH=SEATED.length+STANDING.length+2;");q.sub("for(const n of npcs){if(n.still){n.v=0;continue}","veraWalk(dt);for(const n of npcs){if(n===vera)continue;if(n.still){n.v=0;continue}")
+        q.sub("if(vis<.03)continue;setPose(k);","if(vis<.03||k.gone)continue;setPose(k);")
+        q.sub("// Where the conversation is seen from. Vera has no model yet, so her half is seen through her eyes: she stands at his desk","// Where the conversation is seen from: over his shoulder to Vera, who stands at his desk, then from the front at the boys while she walks out behind them")
+        q.sub("vera:{eye:[-1.45,4.72,1.56],at:[-2.5,3.62,1.1],fov:.74}","vera:{eye:[-1.93,2.60,1.50],at:[-2.10,4.40,1.37],fov:.74}")
+        q.sub("free=TALKCAM.vera}});","free=TALKCAM.vera;Object.assign(vera,{x:VSPOT[0],y:VSPOT[1],h:-2.75,v:0,way:-1,gone:0,clip:'talk',mixT:1})}});")
+        q.sub("S.on('line',(who,l)=>{if(talking&&l.cue==='charlie-leans')free=TALKCAM.boys});","S.on('line',(who,l)=>{if(!talking)return;if(l.cue==='vera-leaves'){vera.way=0;veraDo('stand')}else if(vera.way<0&&l.cue!=='charlie-leans')veraDo(who==='VERA'?'talk':'desk');if(l.cue==='charlie-leans')free=TALKCAM.boys});")
+        q.sub("if(id==='classroom'){talking=false;free=null;","if(id==='classroom'){talking=false;free=null;if(vera.way<0)vera.gone=1;");return q

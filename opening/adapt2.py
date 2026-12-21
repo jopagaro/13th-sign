@@ -91,10 +91,11 @@ def yard(read):
     s.sub('gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,hh);gl.useProgram(postPr.p)','gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(postPr.p)')
     s.sub("const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);","const im=ENV.heroImage();atlasTex=ENV.heroAtlas(()=>tex(im));")
     # seen from indoors, everything on the house's side of its front doors is cut away (a slanted near plane), the shut doors with it
-    s.sub("pj=persp(c.fov,asp,.15,240)","pj=ENV.behind?oblique(persp(c.fov,asp,.15,240),view,[1,0,0,21.93]):persp(c.fov,asp,.15,240)")
+    s.sub("pj=persp(c.fov,asp,.15,240)","pj=ENV.behind?oblique(persp(c.fov,asp,.15,240),view,ENV.open[0]?.name==='school-west'?[-1,0,0,20.46]:[1,0,0,21.93]):persp(c.fov,asp,.15,240)")
     s.sub("function scenePass(","""function oblique(P,V,[a,b,c,d]){const n=[V[0]*a+V[4]*b+V[8]*c,V[1]*a+V[5]*b+V[9]*c,V[2]*a+V[6]*b+V[10]*c],C=[...n,d-n[0]*V[12]-n[1]*V[13]-n[2]*V[14]],k=2/(C[0]*sign(C[0])/P[0]+C[1]*sign(C[1])/P[5]-C[2]+C[3]*(1+P[10])/P[14]);P[2]=C[0]*k;P[6]=C[1]*k;P[10]=C[2]*k+1;P[14]=C[3]*k;return P}
 function scenePass(""")
-    s.sub("scenePass(vp,c,view,0,asp);","ENV.clip(gl,yk);scenePass(vp,c,view,0,asp);ENV.clip(gl,0);")
+    s.sub("scenePass(vp,c,view,0,asp);","ENV.clip(gl,yk);scenePass(vp,c,view,0,asp);if(ENV.over)yardPortal(vp,ENV.open[0]);ENV.clip(gl,0);")
+    s.sub("const fill=()=>", (Path(__file__).parent/'wing'/'yard-portal.js').read_text()+"\nconst fill=()=>")
     s.sub("for(const k of chars){if(near&&","for(const k of chars){if(k===player&&ENV.hero<=.002)continue;if(near&&")
     s.sub("const clearAt=(x,y,z)=>inC(x,y)","const clearAt=(x,y,z)=>inC0(x,y,z)||ENV.inC(x,y,z),inC0=(x,y,z)=>inC(x,y)")
     s.cut("if(window.Sign13&&Sign13.boot&&!testing){","\n // test hook: place the player","")
@@ -102,7 +103,10 @@ function scenePass(""")
     # Turn one west-wing ground-floor bay into the arched service entrance.
     s.sub("gaps:[[-2.25,2.25]]", "gaps:ENV.home?[[-14.15,-12.45],[-2.25,2.25]]:[[-2.25,2.25]]")
     s.sub("{mwin(ax,pos,dir,c,f.z,", "{if(ENV.home&&ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;mwin(ax,pos,dir,c,f.z,")
-    s.sub("mwin(...W,0,5.5,", """if(ENV.home){
+    s.sub("mwin(...W,0,5.5,", """if(ENV.schoolDay){
+      $('goal').textContent='Cross to North Hall · '+hypot(p.x+22,p.y).toFixed(0)+' m';
+      $('tip').style.opacity=0;
+    }else if(ENV.home){
       mdoor(...W,-13.3,1.26,2.03);
       wallLantern(...W,-14.45,2.1);
       const B=onWall(...W,-13.3);
@@ -111,18 +115,18 @@ function scenePass(""")
       B(.01,.16,-.18,.18,2.65,2.88,32);
      }
      mwin(...W,0,5.5,""")
-    # Give just the active entrance a transparent mask in the yard pass.
-    s.sub("uniform float mir,baked;", "uniform float mir,baked,service;")
-    s.sub("setCommon(W,vp,eye,mir);", "setCommon(W,vp,eye,mir);pu(W,'service','uniform1f',ENV.open[0]?.name==='service'?1:0);")
-    # The post pass leaves that opening clear for the hall and its own swinging leaves.
-    s.sub(" frag=vec4(air(col,w),1.);}`", " frag=vec4(air(col,w),k==49&&w.x< -21.9&&(service>.5?abs(w.y+13.3)<.6&&w.z<2.13:abs(w.y)<.95&&w.z<2.35)?0.:1.);}`")
-    s.sub("uniform float tm,fade;", "uniform float tm,fade,portal;")
+    # The yard renders into an offscreen target. Only the live doorway pixels
+    # are transparent during composition with the interior behind it.
+    s.sub("uniform float tm,fade,ex;", "uniform float tm,fade,ex,portal;")
     s.sub("void main(){vec3 c=texture(src,q).rgb+", "void main(){if(portal>.5&&texture(src,q).a<.05)discard;vec3 c=texture(src,q).rgb+")
     s.sub("gl.uniform1i(postPr.u.src,0);","gl.uniform1f(postPr.u.portal,ENV.over?1:0);gl.uniform1i(postPr.u.src,0);")
-    s.sub("if(!unlocked&&state==='play'&&far<11)", "if(!ENV.home&&!unlocked&&state==='play'&&far<11)")
-    s.sub("if(state==='play'){const near=far<1.35", """if(ENV.home){
+    s.sub("if(!unlocked&&state==='play'&&far<11)", "if(!ENV.home&&!ENV.schoolDay&&!unlocked&&state==='play'&&far<11)")
+    s.sub("if(state==='play'){const near=far<1.35", """if(ENV.schoolDay){
+      $('goal').textContent='Cross to North Hall · '+hypot(p.x+22,p.y).toFixed(0)+' m';
+      $('tip').style.opacity=0;
+    }else if(ENV.home){
       const gate=p.y< -18,front=hypot(p.x+22,p.y)<5;
       $('goal').textContent=CAR&&CAR.busy?'':gate?'Through the arch · '+hypot(p.x,p.y+21).toFixed(0)+' m':front?'Main doors · '+hypot(p.x+22,p.y).toFixed(0)+' m':'Service door · west wall · '+hypot(p.x+22,p.y+13.3).toFixed(0)+' m';
     }else if(state==='play'){const near=far<1.35""")
     s.t+='\nconst npcs=[];'
-    return handle(s,"tick,reset,targets,RT,get CAR(){return CAR}",('camYaw','camPitch','camD','camX','camY','fovK'))
+    return handle(s,"tick,reset,targets,RT,setHour,swing,seeThrough,floorAt,get CAR(){return CAR}",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))

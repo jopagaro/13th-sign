@@ -5,7 +5,9 @@ r=Path(__file__).resolve().parent
 preview="--schoolwalk" in sys.argv
 args=[arg for arg in sys.argv[1:] if arg!="--schoolwalk"]
 root=Path(args[0]) if args else r.parent
-sys.path.insert(0,str(r));import adapt,adapt2
+sys.path.insert(0,str(root));sys.path.insert(0,str(r));import adapt,adapt2
+from people.people import Pack
+cast = Pack(r / 'people')
 read=lambda p:(root/p).read_text()
 only=args[1].split(',') if len(args)>1 else ['hall','room','classroom','yard']
 page=read('dorm/The-13th-Sign-North-Hall.html')
@@ -19,30 +21,56 @@ def hud(p):
     css='\n'.join(l for l in css.split('\n') if not l.startswith(('html,body','#stage','#scene')));return '<style>:host{font-family:Georgia,"Times New Roman",serif;color:#eadfc4}'+css+'#title{display:none!important}button{pointer-events:auto}</style>'+body
 src={'hall':(adapt.hall,'dorm/dorm.html'),'room':(adapt.room,'room/dorm.html'),'classroom':(adapt2.classroom,'classroom/classroom.html'),'yard':(adapt2.yard,'courtyard/courtyard.html')}
 wing={}
-if preview:
+if {'hall','yard'} <= set(only):
     sys.path.insert(0,str(r/'wing'))
     import adapter,parts
     src['wing']=(adapter.wing,'classroom/classroom.html')
-    only.append('wing')
+    if 'wing' not in only:
+        only.append('wing')
     description,light=parts.data(root)
     wing={'wing':description}
     z['wingLight']=light
-code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(adapt.wrap(src[k][0](read)) for k in only)
+def make_scene(name):
+    scene = src[name][0](read)
+    if cast:
+        cast.scene(scene, cast.bones if name in ('classroom', 'wing') else 126)   # the wing is built from the classroom's code
+        if name == 'classroom':
+            cast.talk(scene)
+    return adapt.wrap(scene)
+
+code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(make_scene(k) for k in only)
 libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
 # the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
 gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
+from courtyard.daypack import day_assets
 yard={'cars':{k:{'info':json.loads(read('courtyard/media/%s.json'%k)),'bin':gz('courtyard/media/%s.bin'%k)} for k in ('porsche','sedan','suv')}}
+yard.update(day_assets(root))
 C=json.loads(read('entercar/media/entercar.json'));raw=(root/'courtyard/media/hero.anim').read_bytes();n0=len(raw)//(info['bones']*48);assert gzip.decompress(base64.b64decode(z['anim']))==raw
 for c in (C['in'],C['out']):info['clips'][c['clip']]=[n0+c['first'],c['frames']];info['dur'][c['clip']]=c['dur']
 yard.update(ecar=C,car=gz('entercar/media/porsche.bin'));z['anim']=base64.b64encode(gzip.compress(raw+(root/'entercar/media/entercar.anim').read_bytes(),9,mtime=0)).decode()
 yardWords=[{'id':t['id'],'messages':t['messages']} for t in json.loads(read('writing/texts-friday-night.json'))['threads'] if t['id']=='charlie-which-one']
 esc=lambda s:s.replace('</script','<\\/script')
 dump=lambda o:json.dumps(o,separators=(',',':'))
+people = {}
+if cast:
+    people = cast.data()
+    libs += cast.libs()
+    z.update(ebin=people['eli'].pop('bin'), emorph=people['eli'].pop('morph'),
+             mbin=people['motion'].pop('bin'))
+    for key in ('s', 't'):
+        z[key+'bin'] = people['cast'][key].pop('bin')
+        z[key+'anim'] = people['cast'][key].pop('anim')
+    z.update(vbin=people['vera'].pop('bin'), vanim=people['vera'].pop('anim'))
+    data.pop('women', None)
+    z.pop('wbin', None)
+    z.pop('wanim', None)
 entry=(r/'main.js').read_text()
-if preview:
+if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
-out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':json.loads(words),'zip':z,'yard':yard,'yardWords':yardWords,**wing})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'return.js').read_text(),entry]))
-if preview:
+out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':json.loads(words),'zip':z,'yard':yard,'yardWords':yardWords,**wing, **({'people': people} if people else {})})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'return.js').read_text(),entry]))
+if cast:
+    out += '<script type="text/plain" id="school-asset-credits">\n' + (r/'people/LICENSES-school.txt').read_text() + '</script>\n'
+if preview or cast:
     out = re.sub(r'(?m)^[ 	]+$', '', out)
 assert '/Users/' not in out
 output = r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')

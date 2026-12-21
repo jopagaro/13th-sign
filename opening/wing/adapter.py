@@ -16,7 +16,8 @@ def wing(read):
 """)
     scene.sub("const c=camera(),view=look", "const view=look")
     scene.sub("(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);", "ENV.booting=(async()=>{const im=ENV.heroImage();atlasTex=ENV.heroAtlas(()=>tex(im));")
-    scene.sub('if(vis>.97)tri();','if(k===player)ENV.drawHero(gl,info.indices,Math.min(vis,ENV.hero));else if(vis>.97)tri();')
+    # he is drawn by tri() as everybody else is: with the new people that is his own body, posed by motion.js (people.py); the old hero's triangles under his bones were a smear
+    scene.sub('if(vis>.97)tri();','if(k===player)ENV.drawHero(gl,0,Math.min(vis,ENV.hero),tri);else if(vis>.97)tri();')
     scene.sub("const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);","const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);")
     scene.sub("cv.addEventListener('pointerdown',e=>{","cv.addEventListener('pointerdown',e=>{if(!ENV.on())return;")
     handle(scene, "tick,place,LEAF,LEAFN,LEAFS,DOOR12,Z3,Z0,CY1,TY,floorZ,walkTo:(x,y)=>{sim={to:[x,y]}},stopWalking:()=>{sim=null}")

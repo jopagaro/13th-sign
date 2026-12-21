@@ -157,6 +157,16 @@ class Hull:
   # arch lips
   for cy,cz,R in s.arches:
    for sd in (-1,1):
+    if lip=='fold':
+     # a flat folded edge, 8 mm proud, that fades out on the way down to the sill
+     e=[(cy-R,lerp(s.raw(cy-R)[-1].y,cz,i/5),-1,0) for i in range(5)]+[(cy-R*cos(pi*i/28),cz+R*sin(pi*i/28),-cos(pi*i/28),sin(pi*i/28)) for i in range(29)]+[(cy+R,lerp(cz,s.raw(cy+R)[-1].y,i/5),1,0) for i in range(1,6)]
+     rows_=[]
+     for d,up,inn in ((.015,-.002,0),(.011,.008,0),(-.004,.008,0),(-.004,0,.045)):
+      r=[]
+      for i,(y,z,a,b) in enumerate(e):
+       k=sat(min(i,len(e)-1-i)/5);low=s.raw(y+a*max(d,0))[-1].y;zz=max(low,z+b*d);r.append(V((sd*(s.X(y+a*max(d,0),max(low,z+b*max(d,0)))+up*max(k,.45)-inn),y+a*d,zz)))
+      rows_.append(r)
+     grid(rows_,lipmat or paint);s.lips[(cy,sd)]=rows_[2];continue
     arc=[V((sd*s.half(y)[-1][0],y,s.half(y)[-1][1])) for y in ys if abs(y-cy)<=R+1e-6 and s.archz(y)[1]!=None and s.archz(y)[1]>s.raw(y)[-1].y-1e-6]
     if len(arc)>2 and lip:path3(arc,lip,lipmat or paint,6)
     s.lips[(cy,sd)]=arc
@@ -249,6 +259,20 @@ def mkwheel(r,w,rr,style,side,n=40,rim=None,spoke=None,disc=True,lite=False,face
  elif style=='twin5':
   spokes(5,[(0,.015,.02,.01),(.3,.015,.018,.014),(.7,.014,.017,.006),(1,.015,.02,-.012)],spoke,6,pair=.17)
   tube((off+side*.0,0,0),(off+side*.026,0,0),.07,spoke,18,.055);tube((off+side*.026,0,0),(off+side*.03,0,0),.033,capm or blk,12)
+ elif style=='pair5':
+  # five pairs of straight spokes with flat faces and sharp edges
+  q0,q1=.036,rr*.968
+  for i in range(5):
+   a=T*i/5;d=Y*cos(a)+Z*sin(a);p=X.cross(d)
+   for e in (-1,1):
+    secs=[]
+    for t in (0,.35,.75,1):
+     hw=lerp(.0125,.0105,t);c=d*lerp(q0,q1,t)+p*e*lerp(.0185,.036,t);f=off+side*(.012-.004*t-.016*t**4);b=f-side*.022
+     secs.append([c+p*u+X*x for u,x in ((-hw,b),(-hw,f-side*.003),(-hw+.003,f),(hw-.003,f),(hw,f-side*.003),(hw,b))])
+    grid(secs,spoke,smooth=False)
+  tube((off-side*.012,0,0),(off+side*.010,0,0),.062,spoke,20,.058);tube((off+side*.010,0,0),(off+side*.015,0,0),.030,capm or blk,16,.027)
+  for i in range(5):
+   g=T*(i+.5)/5;p=X*(off+side*.008)+(Y*cos(g)+Z*sin(g))*.044;tube(p,p+X*side*.005,.006,iron,6)
  elif style=='split5':
   # five spokes that fork into two on the way to the rim
   spokes(5,[(0,.020,.044,.006),(.22,.020,.042,.014),(.42,.018,.036,.016),(.52,.008,.016,.010)],spoke,6)

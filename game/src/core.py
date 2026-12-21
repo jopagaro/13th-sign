@@ -250,14 +250,17 @@ def wheel(moto,front,side=1):
     tube(v,v+(Y*cos(i*T/6)+Z*sin(i*T/6))*.1,.011,gold,6)
  else:
   tube(-X*.062,X*.062,.147,iron,36)
-  tube(side*X*.065,side*X*.09,.135,blk,36)
+  tube(side*X*.065,side*X*.08,.105,blk,36)
+  grid([[(side*a,b*cos(i*T/n),b*sin(i*T/n)) for i in range(n+1)] for a,b in [(w*.72,rr*.93),(w*.93,rr-.004),(w*1.0,rr+.011),(w*.985,rr+.02)]],polish,rev=side<0)
   tube(side*X*.09,side*X*.114,.048,carbon,28)
   tube(side*X*.115,side*X*.116,.019,gold,14)
  for i in range(5 if not moto else 3):
   angle=T*i/(5 if not moto else 3)
   d=Y*cos(angle)+Z*sin(angle);p=X.cross(d)
   off=X*(0 if moto else .083*side)
-  path3([off+d*.027,off+d*.057,off+d*(rr-.04),off+d*rr],[.024,.024 if moto else .04,.015 if moto else .031,.024 if moto else .041],iron if moto else carbon,8)
+  if moto:path3([off+d*.027,off+d*.057,off+d*(rr-.04),off+d*rr],[.024,.024,.015,.024],iron,8)
+  # Fuchs petals: broad forged spokes that merge at the hub and leave teardrop windows at the rim
+  else:path3([X*.07*side+d*.02,X*.08*side+d*.06,X*.086*side+d*.12,X*.09*side+d*(rr-.035),X*.092*side+d*(rr+.004)],[(.02,.05),(.019,.052),(.016,.058),(.015,.074),(.018,.092)],carbon,10)
   if not moto:tube(off+d*.057,off+d*.057+X*.022*side,.009,metal,8)
 def camera(name,pos,target,lens):
  data=bpy.data.cameras.new(name);data.lens=lens;data.clip_start=.008;data.clip_end=1200

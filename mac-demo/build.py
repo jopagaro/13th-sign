@@ -32,11 +32,11 @@ def build(output):
     menu.feed((ROOT / "PLAY.html").read_text())
     mission_source = "\n".join(line for line in (ROOT / "systems/friday.js").read_text().splitlines() if not line.lstrip().startswith(("*", "//")))
     mission_pages = set(re.findall(r"""['"]\.\./([^'"]+\.html)['"]""", mission_source))
-    files = menu.paths | mission_pages | {
+    clip = {"cutscenes/opening.mp4"} if (ROOT / "cutscenes/opening.mp4").is_file() else set()
+    files = clip | menu.paths | mission_pages | {
         "PLAY.html",
         "altair-one/The-13th-Sign-Altair-One.html",
-        "art/look/school/The-13th-Sign-Opening.html",
-        "art/look/school/LICENSES-school.txt",
+        "opening/people/LICENSES-school.txt",
     }
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -60,8 +60,9 @@ def build(output):
             "CFBundleIdentifier": "com.thirteenthsign.localdemo",
             "CFBundleExecutable": executable.name,
             "CFBundlePackageType": "APPL",
-            "CFBundleShortVersionString": "0.1",
-            "CFBundleVersion": "1",
+            "CFBundleShortVersionString": "0.2",
+            "CFBundleVersion": "2",
+            "LSApplicationCategoryType": "public.app-category.games",
             "NSHighResolutionCapable": True,
             "NSSupportsAutomaticGraphicsSwitching": True,
         }
@@ -69,7 +70,9 @@ def build(output):
         subprocess.run(["xcrun", "swiftc", "-O", "-module-cache-path", str(Path(scratch) / "Modules"),
                         str(HERE / "main.swift"), "-o", str(executable)], check=True)
         subprocess.run(["codesign", "--sign", "-", str(app)], check=True)
-        subprocess.run([str(executable), "--verify"], check=True)
+        for item in files:
+            if not (game / item).is_file():
+                raise FileNotFoundError(game / item)
         if output.exists():
             if not (output / "Contents/Info.plist").is_file():
                 raise FileExistsError(f"Will not replace {output}")

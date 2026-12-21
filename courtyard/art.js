@@ -18,6 +18,9 @@ function art(heroImg){const c=document.createElement('canvas');c.width=c.height=
  const brass=(a,b)=>()=>{const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#c9a552');g.addColorStop(.5,'#8d6c28');g.addColorStop(1,'#c19a46');x.fillStyle=g;x.fillRect(0,0,S,S);x.strokeStyle='#2b1e08';x.lineWidth=8;x.strokeRect(26,26,S-52,S-52);x.fillStyle='#231806';serif(74);a.forEach((t,i)=>x.fillText(t,256,170+i*88));serif(40,'italic');x.fillText(b,256,400)};
  at(10,brass(['REDWOOD','ACADEMY'],'Founded 1887'));at(11,brass(['VISITORS','to the Lodge'],'Gates close at 10:30'));
  at(12,()=>{x.clearRect(0,0,S,S);x.beginPath();x.arc(256,256,236,0,7);x.lineWidth=26;x.strokeStyle='#8a6a2a';x.stroke();shield(256,262,270);x.fillStyle='#13224c';x.fill();x.lineWidth=12;x.strokeStyle='#c9a24a';x.stroke();crest(256,225,170);serif(48);x.fillStyle='#d4af57';x.fillText('XIII',256,358)});
+ at(13,()=>{x.fillStyle='#e9d6a6';x.fillRect(0,0,S,S);for(let i=0;i<2600;i++){x.fillStyle=i%2?'rgba(120,90,40,.06)':'rgba(255,250,230,.07)';x.beginPath();x.arc((i*7919)%S,(i*104729)%S,4+i%9,0,7);x.fill()}x.translate(256,256);x.strokeStyle=x.fillStyle='#17130d';
+  for(const [R,w] of [[243,3],[226,2],[150,2]]){x.lineWidth=w;x.beginPath();x.arc(0,0,R,0,7);x.stroke()}for(let i=0;i<60;i++){x.save();x.rotate(i*PI/30);x.fillRect(i%5?-1:-2.5,-242,i%5?2:5,16);x.restore()}
+  serif(62);['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{x.save();x.rotate(i*PI/6);x.translate(0,-188);x.scale(t.length>3?.62:t.length>2?.8:1,1.12);x.fillText(t,0,2);x.restore()})});
  return c}
 function leafArt(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');let sd=5;const r=()=>{sd=sd*16807%2147483647;return sd/2147483647};
  // a redwood branch seen from above: a stem from the left edge, side shoots, and flat sprays of needles
@@ -30,6 +33,15 @@ function leafArt(){const c=document.createElement('canvas');c.width=c.height=102
  branch(0,1);branch(512,-1);
  // grass
  x.save();x.beginPath();x.rect(514,0,510,254);x.clip();for(let i=0;i<150;i++){const px=530+r()*478,h=90+r()*150,b=(r()-.5)*90,g=85+r()*85|0;x.fillStyle=`rgb(${g*.62|0},${g},${g*.36|0})`;x.beginPath();x.moveTo(px-5,258);x.quadraticCurveTo(px+b*.2,258-h*.6,px+b,258-h);x.quadraticCurveTo(px+b*.3+4,258-h*.5,px+6,258);x.fill()}x.restore();
+ // fallen leaves, three by two, in the colours of October
+ // painted like the rest: maple, oak and beech, flat colour, a dark outline and the veins drawn in
+ for(let c=0;c<6;c++){const x0=512+(c%3)*170,y0=256+(c/3|0)*128,t=c%3,L=t===0?54:t===1?58:56,fill=['#c4561f','#d89a2c','#9c2f1c','#b87a2e','#cf6d22','#8a4a1e'][c];x.save();x.beginPath();x.rect(x0,y0,170,128);x.clip();x.translate(x0+85,y0+64);x.rotate((r()-.5)*.5);
+  const outline=k=>{x.beginPath();for(let j=0;j<=160;j++){const q=j/160*2*PI;let rx,ry;if(t===0){const R=L*k*(.42+.58*pow(abs(cos(q*2.5)),2.2)+.05*abs(sin(q*15)));rx=sin(q)*R;ry=-cos(q)*R*.95}
+   else if(t===1){const R=L*k*(.78+.22*abs(cos(q*4.5)))*(1-.25*pow(max(0,-cos(q)),3));rx=sin(q)*R*.52;ry=-cos(q)*R}else{const R=L*k*(1+.04*sin(q*22));rx=sin(q)*R*.48*(1-.25*cos(q))*sin(min(q,2*PI-q)*.5+.6);ry=-cos(q)*R}j?x.lineTo(rx,ry):x.moveTo(rx,ry)}x.closePath()};
+  x.lineJoin='round';outline(1.0);x.fillStyle=fill;x.fill();x.lineWidth=3.2;x.strokeStyle='#3a1608';x.stroke();
+  outline(.9);x.save();x.clip();x.fillStyle='rgba(255,230,150,.18)';x.fillRect(-90,-90,90,180);x.fillStyle='rgba(60,20,5,.16)';x.fillRect(0,-90,90,180);x.restore();
+  x.strokeStyle='rgba(70,25,8,.75)';x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(0,L*.95);x.lineTo(0,-L*.8);if(t===0)for(const a of [-1.26,1.26,-2.5,2.5]){x.moveTo(0,L*.15);x.lineTo(sin(a)*L*.75,-cos(a)*L*.75)}else for(let v=1;v<=3;v++)for(const s of [-1,1]){const yy=L*(.55-.32*v);x.moveTo(0,yy);x.lineTo(s*L*(t===1?.36:.3)*(1-.15*v),yy-L*.3)}x.stroke();
+  x.lineWidth=3;x.beginPath();x.moveTo(0,L*.9);x.lineTo(2,L*1.12);x.stroke();x.restore()}
  // ivy: overlapping five-pointed leaves, thick at the foot and breaking up toward the top and edges
  x.save();x.beginPath();x.rect(513,513,510,510);x.clip();for(let i=0;i<2300;i++){const u=r(),v=r(),edge=min(u,1-u)*2.6+.12*sin(v*19)+.1*sin(v*43+2),top=v*1.5+.28*sin(u*13+1)+.16*sin(u*31);if(r()>clamp(edge*1.5,0,1)*clamp(top-.05,0,1)*1.5)continue;const px=512+u*512,py=512+v*512,s=8+r()*9,a=r()*6.3,g=48+r()*78|0;
   x.save();x.translate(px,py);x.rotate(a);x.fillStyle='rgba(6,12,6,.9)';const leaf=k=>{x.beginPath();for(let j=0;j<10;j++){const q=j/10*2*PI,R=(j%2?.5:1)*s*k*(j===0?1.25:1);x.lineTo(sin(q)*R,-cos(q)*R)}x.closePath();x.fill()};leaf(1.22);x.fillStyle=`rgb(${g*.52|0},${g},${g*.42|0})`;leaf(1);x.strokeStyle='rgba(190,215,150,.25)';x.lineWidth=.8;x.beginPath();x.moveTo(0,s*.5);x.lineTo(0,-s);x.stroke();x.restore()}x.restore();

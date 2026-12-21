@@ -1,7 +1,10 @@
 // The grounds themselves. Material numbers are explained in shaders.js.
 const BR=30,pow=Math.pow;
+// what is seen through a doorway while its doors stand open and no other scene is drawn behind it: a bare dim hall. Set seeThrough[name] and it is left out
+const FILL={porch:[],tower:[]};
+function vestibule(xa,xb,hw,z0,z1){const d=sign(xa-xb);pz(z0+.002,min(xa,xb),-hw,max(xa,xb),hw,58);quad([xa,-hw,z1],[xa,hw,z1],[xb,hw,z1],[xb,-hw,z1],58,0,[0,0,-1]);px(xb,d,-hw,hw,z0,z1,58);for(const s of [-1,1])py(s*hw,-s,min(xa,xb),max(xa,xb),z0,z1,58)}
 // a range of brick building seen from one side: wall, stone plinth and string courses, rows of mullioned windows, and a battlemented parapet
-function range(ax,pos,dir,a0,a1,H,o={}){const B=onWall(ax,pos,dir,0);panel(ax,pos,dir,0,a0,a1,o.z0||0,H,o.mat||BR,[0,H,a1-a0,o.z0||0]);
+function range(ax,pos,dir,a0,a1,H,o={}){const B=onWall(ax,pos,dir,0);const wp=(p,q)=>panel(ax,pos,dir,0,p,q,o.z0||0,H,o.mat||BR,[0,H,q-p,o.z0||0]);if(o.door){const q=o.door;wp(a0,q.c-q.W/2);wp(q.c+q.W/2,a1);archWall(ax,pos,dir,q.c,q.W,q.zs,H,q.th,o.mat||BR,32);reveal(ax,pos,dir,q.c,q.W,0,q.zs,q.th)}else wp(a0,a1);
  if(!o.z0){let t=a0;for(const [g0,g1] of [...(o.gaps||[]),[a1,a1]]){if(g0>t+.01){B(0,.1,t,g0,0,.62,32);const P=P3(ax,pos,dir);quad(P(t,.1,.62),P(g0,.1,.62),P(g0,0,.74),P(t,0,.74),32)}t=g1}}
  for(const z of o.strings||[])B(0,.07,a0,a1,z,z+.16,32);
  (o.bays||[]).forEach((c,i)=>(o.floors||[]).forEach((f,j)=>{mwin(ax,pos,dir,c,f.z,f.w,f.h,(f.lit||[]).includes(i),i*3.1+j*7.7+abs(pos)+abs(a0)*.1,f.tr)}));
@@ -21,8 +24,8 @@ function turret(x,y,r,z0,z1,cap=2.2,m=32){prism(x,y,r,r,z0,z1,8,m,PI/8);for(cons
  prism(x,y,r+.14,r+.14,z1,z1+.2,8,32,PI/8);for(let i=0;i<8;i++){const a=PI/8+(i+.5)/8*2*PI,c=cos(a)*r,s=sin(a)*r;box(x+c-.12,y+s-.12,z1+.2,x+c+.12,y+s+.12,z1+.55,32)}
  prism(x,y,r*.8,.05,z1+.2,z1+.2+cap,8,36,PI/8);prism(x,y,.09,.02,z1+.1+cap,z1+.75+cap,6,44)}
 // ivy, grass tufts and branches come out of one painted sheet; the numbers are u0,v0,u1,v1
-const LEAF={branch:[0,0,.5,.5],branch2:[0,.5,.5,1],grass:[.5,0,1,.25],ivy:[.5,.5,1,1]};
-const ivy=(ax,pos,dir,a0,a1,z0,z1,d=.06)=>late(()=>{AO=.9;const L=LEAF.ivy;panel(ax,pos,dir,d,a0,a1,z0,z1,47,L);panel(ax,pos,dir,d+.09,a0+.25,a1-.3,z0,z1-.6,47,[L[2],L[1],L[0],L[3]]);AO=1});
+const LEAF={branch:[0,0,.5,.5],branch2:[0,.5,.5,1],grass:[.5,0,1,.25],fallen:[.5,.25,1,.5],ivy:[.5,.5,1,1]};
+const ivy=(ax,pos,dir,a0,a1,z0,z1,d=.06)=>late(()=>{AO=.9;const L=LEAF.ivy,w=a1-a0,n=max(1,round(w/2.6)),M=[L[2],L[1],L[0],L[3]];for(let i=0;i<n;i++){const p=a0+w*i/n-.2,q=a0+w*(i+1)/n+.2,t=z1-(i%2)*.7;panel(ax,pos,dir,d+.06+i*.004,p,q,z0,t,47,i%2?M:L);panel(ax,pos,dir,d+.13+i*.004,p+.2,q-.35,z0,t*.86,47,i%2?L:M);panel(ax,pos,dir,d+.20+i*.004,p+.45,q-.1,z0,t*.55,47,i%2?M:L)}AO=1});
 // an arched oak door set in a wall
 function mdoor(ax,pos,dir,c,W=1.5,zs=1.7){PAR=[W,zs,0];panel(ax,pos,dir,.03,c-W/2-.01,c+W/2+.01,0,zs+rise(W),49,[-W/2-.01,zs+rise(W),W/2+.01,0]);PAR=[0,0,0];archRing(ax,pos,dir,c,W,0,zs,.2,.14,32)}
 // a stone tablet on a wall, with a cell of the picture sheet inside a moulded frame
@@ -36,42 +39,66 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
 
 // ---------- west: North Hall ----------
 {const bays=[-17.6,-13.3,-9,-4.7,4.7,9,13.3,17.6],W=['x',-QX,1];
- range(...W,-QY,QY,11.4,{gaps:[[-2.25,2.25]],strings:[3.75,7.3],bays,floors:[{z:1.05,w:1.9,h:1.95,lit:[1,6]},{z:4.5,w:1.9,h:2.0,tr:1,lit:[2,5]},{z:8.0,w:1.9,h:1.9,lit:[0,3,4,6]}]});
+ range(...W,-QY,QY,11.4,{gaps:[[-2.25,2.25]],door:{c:0,W:2,zs:2,th:.35},strings:[3.75,7.3],bays,floors:[{z:1.05,w:1.9,h:1.95,lit:[1,6]},{z:4.5,w:1.9,h:2.0,tr:1,lit:[2,5]},{z:8.0,w:1.9,h:1.9,lit:[0,3,4,6]}]});
  mwin(...W,0,5.5,2.5,2.1,1,3.3,1);mwin(...W,0,8.9,1.9,1.9,0,5.2);
  for(const y of [-19.5,-15.45,-11.15,-6.85,6.85,11.15,15.45,19.5]){buttress(...W,y,.62,[[.85,3.4],[.6,7.0],[.36,9.9]]);block(-22,y-.31,-21.15,y+.31,.2,3.4)}
  gable(...W,0,5.6,11.4,4.6);gable(...W,-13.3,4.6,11.4,3.8);gable(...W,13.3,4.6,11.4,3.8);for(const y of [-13.3,13.3])awin('x',-QX+.14,1,y,.9,12.0,13.2,y<0?38:39,y);awin('x',-QX+.14,1,0,1.1,12.1,13.5,38,2);
  roof(...W,-QY,QY,11.9,12.5,5.2);chimney(-28,-8.7,15.6,3.4,4);chimney(-28,7.6,15.6,3.4,4);chimney(-26,17,14.2,3.2,2);
+ for(const y of [-10.45,-7.4,10.45])pipe(...W,y,0,10.5);
  ivy(...W,-19.2,-15.8,.1,8.4);ivy(...W,15.8,19.2,.1,6.6);ivy(...W,6.9,8.1,.1,4.4);
  // the porch: an arch at the front, the oak doors at the back, a lantern under the ceiling
  const F=-19.5,ZP=4.5;for(const s of [-1,1]){box(-22,s*1.75,0,F,s*2.25,ZP,32);box(-22,s*2.25,0,F,s*2.33,.6,32);block(-22,s*1.75,F,s*2.3,.22,4.5);
   box(F-.02,s*1.1,0,F-.5,s*1.8,ZP,32);block(F-.5,s*1.1,F,s*1.8,.2,4.5);buttress('x',F,1,s*1.98,.5,[[.55,2.4],[.3,3.5]]);block(F,s*1.98-.25,F+.55,s*1.98+.25,.16,3)}
  archWall('x',F,1,0,2.2,2.0,ZP,.5,32,32);archRing('x',F,1,0,2.2,0,2.0,.2,.14,32);archRing('x',F,1,0,2.62,0,2.0,.14,.07,32);archRing('x',F-.5,-1,0,2.2,0,2.0,.12,.08,32);
  pz(3.95,-22,-1.8,F-.5,1.8,52);for(const x of [-21.2,-20.5])box(x-.08,-1.75,3.7,x+.08,1.75,3.95,32);battle('x',F,1,-2.25,2.25,ZP,32,.5,.4,.4);box(-22,-2.25,ZP-.05,F-.3,2.25,ZP,32);for(const s of [-1,1])battle('y',s*2.25,s,-22,F,ZP,32,.5,.4,.4);
- PAR=[2.0,2.0,0];panel('x',-QX,1,.03,-1.02,1.02,0,3.45,49,[-1.02,3.45,1.02,0]);PAR=[0,0,0];archRing('x',-QX,1,0,2.0,0,2.0,.18,.16,32);
+ doorLeaves('porch',...W,0,2,0,2,3.45,-.14);TG=FILL.porch;vestibule(-22.35,-25,1.6,0,3.5);TG=G;archRing('x',-QX,1,0,2.0,0,2.0,.18,.16,32);
  ZONE=[-22.2,-1.9,-17,1.9];hangLantern(-20.6,0,3.1,3.95,1.6,1.0);ZONE=Z_QUAD;
  for(const s of [-1,1])wallLantern(...W,s*2.95,2.7);lamp([-18.7,0,3.0],1.6,WARM);framed('y',1.75,-1,-20.7,1.6,.9,.65,9);}
 
 // ---------- east: the main building and the clock tower ----------
-{const E=['x',QX,-1],T=['x',20.4,-1],tw=4.2,TZ=23.4;
- for(const [a0,a1,lit] of [[-QY,-tw,1],[tw,QY,0]]){range(...E,a0,a1,12.2,{strings:[1.5,9.6]});const n=3,st=(a1-a0)/n;
-  for(let i=0;i<n;i++){const c=a0+st*(i+.5);awin(...E,c,2.7,2.2,6.0,(lit?[1,1,0]:[0,1,0])[i]?38:39,i+lit*3+1);mwin(...E,c,10.1,1.7,1.3,(i+lit)%3===0,i+lit*5)}
-  for(let i=0;i<=n;i++){const c=clamp(a0+st*i,a0+(lit?.4:1.5),a1-(lit?1.5:.4));buttress(...E,c,.75,[[1.15,4.4],[.8,8.6],[.45,11]]);block(QX-1.15,c-.38,QX,c+.38,.2,4.4);prism(QX-.2,c,.3,.3,12.2,13.6,4,32,PI/4);prism(QX-.2,c,.34,.02,13.6,15.2,4,32,PI/4)}
-  roof(...E,a0,a1,12.7,12.5,5.6);}
+// The back of the building whose Georgian front the roads see (docs/CAMPUS.md). Great halls below, classrooms on the third floor: Room 12 is behind the four windows north of the
+// tower, and the window next to the tower ends its corridor.
+{const E=['x',QX,-1],T=['x',20.4,-1],tw=4.2,TZ=13,CT=18.3,ct=3.15;
+ for(const [a0,a1,lit] of [[-QY,-tw,1],[tw,QY,0]]){range(...E,a0,a1,12.2,{strings:[1.5,8.5]});const n=3,st=(a1-a0)/n;
+  for(let i=0;i<n;i++)awin(...E,a0+st*(i+.5),2.7,2.2,6.0,(lit?[1,1,0]:[0,1,0])[i]?38:39,i+lit*3+1);
+  [5.7,8.55,10.85,13.15,15.45].forEach((y,i)=>swin(...E,lit?-y:y,9.15,1.4,2.25,lit&&i===3,i+lit*5));
+  for(let i=0;i<=n;i++){const c=clamp(a0+st*i,a0+(lit?.4:1.5),a1-(lit?1.5:.4));buttress(...E,c,.75,[[1.15,4.4],[.8,7.25]]);block(QX-1.15,c-.38,QX,c+.38,.2,4.4);prism(QX-.2,c,.3,.3,12.2,13.6,4,32,PI/4);prism(QX-.2,c,.34,.02,13.6,15.2,4,32,PI/4)}
+  roof(...E,a0,a1,12.5,12.5,2.8);chimney(28.2,lit?-10.8:10.8,14.2,2.7,4)}
+ for(const y of [-14.17,14.17])pipe(...E,y,0,11.2);
  ivy(...E,15.6,19.4,.1,7.2);ivy(...E,-19.4,-16.8,.1,5.2);
- // tower: four walls, corner turrets, the west door, a great window, the clock, belfry openings, pinnacles and a lead spire
- const x1=20.4+2*tw;box(20.4,-tw,0,x1,tw,TZ,BR);block(20.4,-tw,QX,tw,.25,12);
- for(const [x,y] of [[20.4,-tw],[20.4,tw],[x1,-tw],[x1,tw]])turret(x,y,.95,0,TZ+1.6,3.4);for(const y of [-tw,tw])block(19.5,y-.9,21.3,y+.9,.16,12);
- for(const [w,c] of [[T,0],[['y',-tw,-1],24.6],[['y',tw,1],24.6]]){const B=onWall(...w,c);for(const z of [6.0,13.1,19.0])B(0,.14,-tw,tw,z,z+.26,32);B(0,.1,-tw,tw,0,.8,32);
-  B(0,.1,-2.5,2.5,13.7,18.7,32);panel(...w,.16,c-1.95,c+1.95,16.2-1.95,16.2+1.95,37,[0,0,1,1]);ringFrame(...w,c,16.2,1.93,.24,.28,32,36);for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])ringFrame(...w,c+a*2.1,16.2+b*2.1,.16,.08,.16,32,8);
-  for(const s of [-1,1])awin(...w,c+s*1.45,1.35,19.8,21.7,53,s);battle(...w,c-tw,c+tw,TZ,32,.7,.5,.6)}
+ // the foot of the tower: stone corner turrets, the west door with its steps, a great window over it
+ const x1=20.4+2*tw,wt=.5,DW=2.4,DZ=2.8;for(const s of [-1,1]){panel(...T,0,s*DW/2,s*tw,0,TZ,BR);py(s*tw,s,20.4,x1,0,TZ,BR);quad([20.4,s*DW/2,.3],[20.4+wt,s*DW/2,.3],[20.4+wt,s*DW/2,DZ],[20.4,s*DW/2,DZ],32,0,[0,-s,0])}px(x1,1,-tw,tw,0,TZ,BR);
+ archWall(...T,0,DW,DZ,TZ,wt,BR,32);box(20.4,-DW/2,0,20.4+wt,DW/2,.3,32);doorLeaves('tower',...T,0,DW,.3,DZ,4.62,-.3);TG=FILL.tower;vestibule(20.4+wt,28.4,3.6,.3,4.9);TG=G;
+ block(20.4,-tw,QX,tw,.25,12);
+ for(const [x,y] of [[20.4,-tw],[20.4,tw],[x1,-tw],[x1,tw]]){prism(x,y,.95,.95,0,TZ,8,32,PI/8);for(const z of [6.0,9.6])prism(x,y,1.05,1.05,z,z+.2,8,32,PI/8);prism(x,y,1.1,1.1,TZ,TZ+.3,8,32,PI/8);prism(x,y,.98,.06,TZ+.3,TZ+1.5,8,36,PI/8)}for(const y of [-tw,tw])block(19.5,y-.9,21.3,y+.9,.16,12);
+ for(const w of [T,['y',-tw,-1],['y',tw,1]]){const B=onWall(...w,w[0]==='x'?0:24.6);B(0,.14,-tw,tw,6.0,6.26,32);B(0,.1,-tw,w===T?-1.9:tw,0,.8,32);if(w===T)B(0,.1,1.9,tw,0,.8,32);B(0,.2,-tw,tw,TZ-.3,TZ-.1,32);B(-.3,.34,-tw,tw,TZ-.1,TZ+.16,32)}
+ // the weathered shoulder between the foot and the clock stage
+ for(const s of [-1,1])quad([20.5,s*(tw+.3),TZ+.16],[x1,s*(tw+.3),TZ+.16],[x1,s*ct,TZ+.85],[20.5,s*ct,TZ+.85],36,[0,1.3,8.3,0],[0,s*.5,.86]);
+ // the clock stage: brick with stone quoins, a gilt-rimmed dial on every side, a cornice, a low slate roof, a brick lantern with a pyramid cap and a gilt finial. The same from every road and window
+ const cx=20.4+ct,faces=h=>[['x',cx-h,-1,0],['x',cx+h,1,0],['y',-h,-1,cx],['y',h,1,cx]],hip=(r0,z0,r1,z1,m)=>{const q=(r,z,k)=>[cx+r*[1,-1,-1,1][k&3],r*[1,1,-1,-1][k&3],z],L=hypot(r0-r1,z1-z0);for(let k=0;k<4;k++)quad(q(r0,z0,k),q(r0,z0,k+1),q(r1,z1,k+1),q(r1,z1,k),m,[0,L,2*r0,0])};
+ box(cx-ct,-ct,TZ-.1,cx+ct,ct,CT,BR);
+ for(const [ax,pos,dir,c] of faces(ct)){const B=onWall(ax,pos,dir,c);for(let i=0,z=TZ+.2;z<CT-.3;i++,z+=.46){const w=i%2?.42:.68;for(const s of [-1,1])B(0,.05,s*(ct+.05),s*(ct-w),z,min(z+.43,CT-.1),32)}
+  panel(ax,pos,dir,.10,c-1.96,c+1.96,15.7-1.96,15.7+1.96,37,[0,0,1,1]);ringFrame(ax,pos,dir,c,15.7,1.94,.31,.2,59,40);ringFrame(ax,pos,dir,c,15.7,1.94,.10,.27,59,40);for(const [a,b] of [[0,1],[1,0],[0,-1],[-1,0]])B(0,.3,a*2.1-.1,a*2.1+.1,15.7+b*2.1-.1,15.7+b*2.1+.1,59);
+  B(0,.14,-ct-.14,ct+.14,CT-.12,CT+.04,32);for(let i=0;i<13;i++)B(0,.28,-ct+.08+i*.5,-ct+.22+i*.5,CT+.04,CT+.2,32);B(0,.42,-ct-.42,ct+.42,CT+.2,CT+.42,32)}
+ hip(ct+.42,CT+.42,1.62,20.45,36);box(cx-1.62,-1.62,20.42,cx+1.62,1.62,20.66,32);box(cx-1.3,-1.3,20.66,cx+1.3,1.3,22.8,BR);
+ for(const [ax,pos,dir,c] of faces(1.3)){const B=onWall(ax,pos,dir,c);for(const s of [-1,1])B(0,.07,s*1.37,s*1.02,20.66,22.8,32);swin(ax,pos,dir,c,21.0,.95,1.45,1,3,2,3)}
+ box(cx-1.48,-1.48,22.72,cx+1.48,1.48,22.86,32);box(cx-1.75,-1.75,22.86,cx+1.75,1.75,23.06,32);hip(1.72,23.06,.07,25.9,36);prism(cx,0,.13,.13,25.75,25.95,8,59);prism(cx,0,.05,.26,25.95,26.2,10,59);prism(cx,0,.26,.05,26.2,26.45,10,59);prism(cx,0,.045,.012,26.45,27.5,6,59);
  awin(...T,0,3.4,6.9,10.2,38,9);
  for(const s of [-1,1]){const B=onWall(...T,s*2.75);B(0,.22,-.28,.28,7.6,7.9,32);prism(20.22,s*2.75,.17,.13,7.9,9.3,8,32);prism(20.22,s*2.75,.1,.09,9.3,9.62,8,32);B(0,.3,-.3,.3,9.85,10.1,32);prism(20.2,s*2.75,.3,.02,10.1,11.4,4,32,PI/4)}
- PAR=[2.4,2.5,0];panel(...T,.02,-1.22,1.22,.3,4.6,49,[-1.22,4.3,1.22,0]);PAR=[0,0,0];archRing(...T,0,2.4,.3,2.8,.2,.5,32);archRing(...T,0,2.8,.3,2.8,.2,.34,32);archRing(...T,0,3.2,.3,2.8,.16,.18,32);
+ archRing(...T,0,DW,.3,DZ,.2,.5,32);archRing(...T,0,DW+.4,.3,DZ,.2,.34,32);archRing(...T,0,DW+.8,.3,DZ,.16,.18,32);
  for(let i=0;i<2;i++)box(20.4,-2.3-.35*(1-i),i*.15,18.95+.4*i,2.3+.35*(1-i),.15+i*.15,32);block(18.95,-2.65,20.4,2.65,.2,.3);
  for(const s of [-1,1]){wallLantern(...T,s*2.4,3.1);box(19.75,s*2.95-.12,6.26,19.98,s*2.95+.12,6.44,44);lamp([18.9,s*2.3,6.9],3.2,[1,.80,.55],null,[12,-9,40,9])}lamp([19.3,0,3.2],1.9,WARM);
- prism(24.6,0,3.4,.1,TZ+.3,TZ+9.5,8,36,PI/8);prism(24.6,0,.12,.02,TZ+9.3,TZ+11,6,50);
+ // two small floods on the shoulders light the clock stage at night
+ for(const s of [-1,1])lamp([18.3,s*2.6,13.9],2.5,[1,.80,.55],null,[20.6,-3.4,27,3.4]);
  // floodlights in the paving at its foot
  for(const s of [-1,1]){box(17.95,s*3.5-.14,0,18.25,s*3.5+.14,.2,44);lamp([17.9,s*2.9,.5],3.4,[1,.78,.52],null,[18.4,-14,40,14]);block(17.95,s*3.5-.14,18.25,s*3.5+.14,.15,0)}}
+
+// its south end stands behind the car park's east wall: the Georgian side of the building, sashes with dark shutters
+{const x0=22,x1=34.5,y0=-35.1,H=12.1,sash=(ax,pos,dir,c,z,lit,sd)=>{swin(ax,pos,dir,c,z,1.15,2.0,lit,sd,3,4);const B=onWall(ax,pos,dir,c);for(const s of [-1,1]){B(0,.07,s*.74,s*1.24,z-.02,z+2.02,44);for(let i=0;i<7;i++)B(.07,.085,s*.80,s*1.18,z+.1+i*.27,z+.27+i*.27,44)}B(0,.14,-.13,.13,z+2.0,z+2.36,32)};
+ px(x0,-1,y0,-QY,0,H,BR);py(y0,-1,x0,x1,0,H,BR);const W=onWall('x',x0,-1,0),S=onWall('y',y0,-1,0);for(const z of [4.0,7.8]){W(0,.08,y0,SB,z,z+.2,32);S(0,.08,x0,x1,z,z+.2,32)}W(0,.35,y0-.35,-QY,H-.05,H+.3,32);S(0,.35,x0-.35,x1,H-.05,H+.3,32);
+ for(let i=0,z=.1;z<H-.5;i++,z+=.46){const w=i%2?.4:.66;W(0,.05,y0-.05,y0+w,z,z+.43,32);S(0,.05,x0-.05,x0+w,z,z+.43,32)}
+ for(const [j,z] of [1.25,5.1,8.9].entries()){for(const y of [-33.3,-30.2])sash('x',x0,-1,y,z,j===1&&y<-33,j+20);for(const [i,x] of [24.1,26.9,29.7,32.5].entries())sash('y',y0,-1,x,z,0,j*4+i)}
+ roof('x',x0,-1,y0,-QY,H+.3,x1-x0,2.9);chimney(28.2,-32.4,14.4,2.5,4);pipe('x',x0,-1,-28.5,2.6,11.3)}
 
 // ---------- north: the cloister, with the chapel gable over its east end ----------
 {const A=['y',QY,-1],n=10,st=2*QX/n,W=3.3,D=3.6;
@@ -82,7 +109,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
    const R=archPts(D-.7,CR),yc=QY+.55+(D-.7)/2,zz=2.05;for(const s of [-1,1])for(let k=0;k<R.length-1;k++){const q=(m,dx,r)=>[c+dx,yc+s*(R[m][0]-r),zz+R[m][1]-r*.6];quad(q(k,-.11,.13),q(k+1,-.11,.13),q(k+1,.11,.13),q(k,.11,.13),32);for(const e of [-.11,.11])quad(q(k,e,-.5),q(k+1,e,-.5),q(k+1,e,.13),q(k,e,.13),32)}}}
  pz(4.4,-QX,QY+.5,QX,QY+D,52);panel('y',QY+D,-1,0,-QX,QX,0,4.6,55,[0,4.6,44,0]);panel('x',-QX,1,0,QY,QY+D,0,4.6,55,[0,4.6,D,0]);panel('x',QX,-1,0,QY,QY+D,0,4.6,55,[0,4.6,D,0]);onWall('y',QY+D,-1,0)(0,.1,-QX,QX,0,.4,32);
  range(...A,-QX,QX,11,{z0:4.75,strings:[4.75],bays:Array.from({length:7},(_,i)=>-QX+st*(i+.5)),floors:[{z:6.3,w:2.1,h:2.4,tr:1,lit:[1,2,5]}]});roof(...A,-QX,8.8,11.5,13,5);
- for(let i=1;i<7;i++)buttress(...A,-QX+st*i,.5,[[.3,9.6]]);chimney(-9,26.4,14.4,3,3);
+ for(let i=1;i<7;i++)buttress(...A,-QX+st*i,.5,[[.3,9.6]]);for(const i of [2,5])pipe(...A,-QX+st*i+.5,4.95,10.1);chimney(-9,26.4,14.4,3,3);
  // chapel gable with the rose window
  const cc=15.4,CB=onWall('y',QY,-1,cc);box(cc-6.6,QY-.1,4.9,cc+6.6,QY+.3,11.6,BR);for(const s of [-1,1])turret(cc+s*6.0,QY,.72,4.7,14.5,3);gable('y',QY,-1,cc,12,11.6,8.2,.12);
  PAR=[2.1,0,0];panel('y',QY,-1,.2,cc-2.15,cc+2.15,10.9-2.15,10.9+2.15,40,[-1,1,1,-1]);PAR=[0,0,0];ringFrame('y',QY,-1,cc,10.9,2.1,.34,.36,32,40);
@@ -95,7 +122,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
 {for(const [a0,a1,k] of [[-QX,-4.4,0],[4.4,QX,1]]){const n=4,st=(a1-a0)/n,bays=Array.from({length:n},(_,i)=>a0+st*(i+.5));
   range('y',-QY,1,a0,a1,7.9,{strings:[3.9],bays,floors:[{z:1.1,w:1.9,h:1.9,lit:k?[2]:[1]},{z:4.75,w:1.9,h:1.9,lit:k?[0,3]:[0,2]}]});
   range('y',SB,-1,a0,a1,7.9,{strings:[3.9],bays,floors:[{z:1.1,w:1.9,h:1.9,lit:k?[]:[2]},{z:4.75,w:1.9,h:1.9,lit:k?[1,2]:[0,3]}]});
-  for(let i=1;i<n;i++)for(const [p,d] of [[-QY,1],[SB,-1]]){buttress('y',p,d,a0+st*i,.6,[[.75,3.4],[.45,6.6]]);block(a0+st*i-.3,p,a0+st*i+.3,p+d*.75,.18,3.4)}
+  for(let i=1;i<n;i++)for(const [p,d] of [[-QY,1],[SB,-1]]){buttress('y',p,d,a0+st*i,.6,[[.75,3.4],[.45,6.6]]);block(a0+st*i-.3,p,a0+st*i+.3,p+d*.75,.18,3.4);if(i===2)pipe('y',p,d,a0+st*i+(k?.52:-.52),0,7.0)}
   roof('y',-QY,1,a0,a1,8.4,8,4);chimney(k?13:-13,-24,11.4,2.6,2);}
  ivy('y',-QY,1,17.9,21.6,.1,6.4);ivy('y',SB,-1,6.2,8.4,.1,5);ivy('y',SB,-1,-12.9,-9.2,.1,3.8);
  const F0=-19.3,F1=-28.7,W=4,zs=2.5,H=12.2,R=archPts(W);
@@ -105,6 +132,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
  // the passage: a pointed vault all the way through, with ribs
  for(const s of [-1,1]){for(let i=0;i<R.length-1;i++)quad([s*R[i][0],F0,zs+R[i][1]],[s*R[i+1][0],F0,zs+R[i+1][1]],[s*R[i+1][0],F1,zs+R[i+1][1]],[s*R[i][0],F1,zs+R[i][1]],32);
   for(const y of [-21.6,-24,-26.4]){box(s*2,y-.14,0,s*1.86,y+.14,zs,32);for(let i=0;i<R.length-1;i++){const q=(k,dy,r)=>[s*(R[k][0]-r*.9),y+dy,zs+R[k][1]-r];quad(q(i,-.14,.14),q(i+1,-.14,.14),q(i+1,.14,.14),q(i,.14,.14),32);for(const e of [-.14,.14])quad(q(i,e,0),q(i+1,e,0),q(i+1,e,.14),q(i,e,.14),32)}}}
+ framed('y',F0,1,3.08,1.62,.66,.84,9);
  ZONE=[-2.1,-31,2.1,-17.5];hangLantern(0,-24,3.5,5.2,2.6,1.3);lamp([0,-18.3,3.6],1.6,WARM,null,[-22,-22.5,22,-10]);lamp([0,-29.8,3.6],1.8,WARM,null,[-15,-45,15,-25.5]);ZONE=Z_QUAD}
 
 // ---------- the quad: hedges, lamps, the armillary sphere, trees ----------
@@ -121,7 +149,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
 // ---------- student parking and the front gates ----------
 {ZONE=Z_PARK;const wall=(ax,pos,dir,a0,a1,h)=>{const B=onWall(ax,pos,dir,0);B(-.4,0,a0,a1,0,h,BR);B(-.5,.1,a0,a1,h,h+.12,32);B(-.44,.04,a0,a1,h+.12,h+.24,32);B(0,.06,a0,a1,0,.4,32);const n=round((a1-a0)/4.6);for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;B(-.55,.14,t-.3,t+.3,0,h+.34,32);B(-.62,.2,t-.36,t+.36,h+.34,h+.46,32)}};
  wall('x',-CX,1,GY,SB,2.5);wall('x',CX,-1,GY,SB,2.5);for(const s of [-1,1])wall('y',GY,1,s<0?-CX:3.75,s<0?-3.75:CX,2.1);
- for(const s of [-1,1]){hedge(s*(CX-.16),-31.2,s*(CX-.85),-41,1.15);hedge(s*(CX-.16),-43.2,s*(CX-.85),s<0?-55.6:-49.6,1.15)}
+ for(const s of [-1,1]){if(s<0)hedge(s*(CX-.16),-31.2,s*(CX-.85),-41,1.15);else{const n=BOXES.length;hedge(CX-.16,-35.6,CX-.85,-41,1.15);BOXES.length=n;OCC.pop();block(CX-.16,-31.2,CX-.85,-41,.22,1.15);PAR=[0,0,0];bicycle('x',CX,-1,-32.5);PAR=[1,0,0];bicycle('x',CX,-1,-34.4,-1);PAR=[0,0,0]}hedge(s*(CX-.16),-43.2,s*(CX-.85),s<0?-55.6:-49.6,1.15)}
  for(const [x,y] of [[-14.2,-33.2],[14.2,-38.2],[-14.2,-44.9],[-13.9,-52.6],[6.2,-55.6]])lampPost(x,y,5.6);
  // a turning circle in the middle: a kerbed bed of box with a lamp standing in it
  prism(0,-42.5,1.75,1.75,0,.17,28,32);prism(0,-42.5,1.6,1.6,.17,.2,28,51);for(let i=0;i<20;i++){const a=i/20*2*PI;prism(1.3*cos(a),-42.5+1.3*sin(a),.25,.2,.15,.52,7,43,a)}prism(0,-42.5,.75,.6,.17,.42,14,43);
@@ -132,6 +160,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
  const L={x0:9.2,x1:14.9,y0:-56.9,y1:-51.6},xm=(L.x0+L.x1)/2;box(L.x0,L.y0,0,L.x1,L.y1,3.2,BR);block(L.x0,L.y0,L.x1,L.y1,.25,3.2);onWall('x',L.x0,-1,-54.25)(0,.08,-2.65,2.65,0,.4,32);onWall('y',L.y1,1,xm)(0,.08,-2.85,2.85,0,.4,32);
  mwin('x',L.x0,-1,-55.4,1.1,1.2,1.3,1,41);mdoor('x',L.x0,-1,-53.1,1.1,1.7);mwin('y',L.y1,1,12.05,1.1,2.2,1.3,1,43);
  for(const s of [-1,1]){quad([xm+s*3.2,L.y0-.3,3.05],[xm+s*3.2,L.y1+.35,3.05],[xm,L.y1+.35,5.9],[xm,L.y0-.3,5.9],36,[0,4.3,5.6,0]);rod([xm+s*3.2,L.y1+.3,3.0],[xm,L.y1+.3,5.88],.1,13)}tri([L.x0,L.y1,3.2],[L.x1,L.y1,3.2],[xm,L.y1,5.75],BR);
+ for(const s of [-1,1])rod([xm+s*3.24,L.y0-.3,3.0],[xm+s*3.24,L.y1+.35,3.0],.05,44);pipe('y',L.y1,1,L.x0+.2,0,2.6);
  prism(xm+1.2,-54.6,.3,.3,4.2,6.6,4,BR,PI/4);prism(xm+1.2,-54.6,.4,.4,6.6,6.76,4,32,PI/4);wallLantern('x',L.x0,-1,-52.1,2.35);lamp([8.6,-52.6,2.4],1.4,WARM);
  // gate piers, and a pair of iron gates under an overthrow that carries the crest
  for(const s of [-1,1]){const x=s*3.3;box(x-.48,GY-.68,0,x+.48,GY+.28,.5,32);box(x-.4,GY-.6,.5,x+.4,GY+.2,3.5,32);box(x-.52,GY-.72,3.5,x+.52,GY+.32,3.66,32);box(x-.45,GY-.65,3.66,x+.45,GY+.25,3.78,32);block(x-.5,GY-.7,x+.5,GY+.3,.2,3.8);
@@ -144,19 +173,26 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
  ZONE=Z_QUAD}
 
 // ---------- trees and small planting ----------
+let BACK0,BACK1;        // the woods behind the buildings, as a range of both lists: the low sun shines past them
 function redwood(x,y,h,r,n=60,solid=0){const r0=.16+h*.0155,lean=(rnd()-.5)*.02*h,seg=7;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,solid?18:9,41)}
  if(solid)block(x-r0*1.25,y-r0*1.25,x+r0*1.25,y+r0*1.25,.2,5);
  late(()=>{let a=rnd()*6;const z0=h*(solid?.2:.22);for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;const len=r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12,d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
   for(const k of [-1,1]){const tilt=.55*k,o=[s[0]*wd*cos(tilt),s[1]*wd*cos(tilt),wd*sin(tilt)],A=[bx,y,z],B=[bx+d[0]*len,y+d[1]*len,z+dr*len],q=(p,e)=>[p[0]+o[0]*e,p[1]+o[1]*e,p[2]+o[2]*e-abs(e)*wd*.12];AO=.45+.55*f;quad(q(A,-1),q(B,-1),q(B,1),q(A,1),42,L,norm([d[0]*.8,d[1]*.8,.75]))}}AO=1})}
 redwood(-11,10.6,23,3.7,90,1);redwood(11.6,-9.8,20,3.4,80,1);redwood(11.2,10.8,15,2.9,64,1);
-{const put=(x,y,h)=>redwood(x,y,h,h*.085+1.2,h>30?42:34);
- for(let i=0;i<13;i++)put(-17.8-rnd()*2-(i%3)*6,-30-i*2.9+rnd()*2,27+rnd()*16);for(let i=0;i<13;i++)put(18+rnd()*2+(i%3)*6,-30-i*2.9+rnd()*2,i>4?15+rnd()*6:24+rnd()*12);
+{const put=(x,y,h)=>{const n=[G.length,GC.length];redwood(x,y,h,h*.085+1.2,h>30?42:34);if(x>20&&y>-38&&y<-18&&x<37){G.length=n[0];GC.length=n[1]}};     // none inside the main building
+ BACK0=[G.length,GC.length];for(let i=0;i<13;i++)put(-17.8-rnd()*2-(i%3)*6,-30-i*2.9+rnd()*2,27+rnd()*16);for(let i=0;i<13;i++)put(18+rnd()*2+(i%3)*6,-30-i*2.9+rnd()*2,i>4?15+rnd()*6:24+rnd()*12);
  for(let i=0;i<22;i++){const x=-34+i*3.2;put(x+rnd()*2+(abs(x)<6?sign(x+.1)*4:0),-63-(i%3)*6-rnd()*3,x>8?15+rnd()*7:26+rnd()*16)}
- for(let i=0;i<9;i++)put(-34+i*5+rnd()*2,41+(i%2)*6+rnd()*4,30+rnd()*14);for(let i=0;i<9;i++)put(41+(i%2)*7+rnd()*4,-30+i*8+rnd()*3,32+rnd()*14);for(let i=0;i<7;i++)put(-44-(i%2)*6-rnd()*4,-22+i*9+rnd()*3,30+rnd()*14)}
+ for(let i=0;i<9;i++)put(-34+i*5+rnd()*2,41+(i%2)*6+rnd()*4,30+rnd()*14);for(let i=0;i<9;i++)put(41+(i%2)*7+rnd()*4,-30+i*8+rnd()*3,32+rnd()*14);for(let i=0;i<7;i++)put(-44-(i%2)*6-rnd()*4,-22+i*9+rnd()*3,30+rnd()*14);BACK1=[G.length,GC.length]}
 // grass along the kerbs and at the foot of walls
 late(()=>{const L=LEAF.grass,tuft=(x,y,s=1)=>{const a=rnd()*PI,w=(.12+.10*rnd())*s,h=(.05+.055*rnd())*s,c=cos(a)*w,d=sin(a)*w;quad([x-c,y-d,0],[x+c,y+d,0],[x+c,y+d,h*1.4],[x-c,y-d,h*1.4],48,L,[0,0,1])};
  for(const sx of [-1,1])for(const sy of [-1,1]){for(let i=0;i<260;i++){tuft(sx*(5.6+rnd()*12.4),sy*(2.58+rnd()*.14));tuft(sx*(2.58+rnd()*.14),sy*(5.6+rnd()*10.4));tuft(sx*(2.5+rnd()*15.4),sy*(16.22-rnd()*.14));tuft(sx*(18.02-rnd()*.14),sy*(2.5+rnd()*13.8))}
   for(let i=0;i<2600;i++){const e=rnd(),u=i%3?pow(rnd(),2.2)*4:rnd()*13.2,x=e<.5?2.6+u:2.6+rnd()*15.4,y=e<.5?2.6+rnd()*13.6:2.6+u;if(hypot(x,y)>5.75)tuft(sx*x,sy*y,1)}}
+ {const F=LEAF.fallen,drop=(x,y,z=.012)=>{const a=rnd()*6.3,s=.045+.04*rnd(),c=cos(a)*s,d=sin(a)*s,k=rnd()*6|0,u=F[0]+(k%3)*.16602,v=F[1]+(k/3|0)*.125,l=rnd()*.035,m=rnd()*.03;PAR=[rnd(),0,0];quad([x-c+d,y-d-c,z],[x+c+d,y+d-c,z+m],[x+c-d,y+d+c,z+l+m],[x-c-d,y-d+c,z+l],60,[u,v,u+.16602,v+.125],[0,0,1]);PAR=[0,0,0]};
+  for(const [tx,ty,R,n] of [[-11,10.6,5.5,260],[11.6,-9.8,5.2,240],[11.2,10.8,4.6,180]])for(let i=0;i<n;i++){const a=rnd()*6.3,r=1+R*pow(rnd(),.7);drop(tx+r*cos(a),ty+r*sin(a),.03)}
+  for(let i=0;i<520;i++){const s=rnd()<.5?-1:1,t=rnd()<.5?-1:1,u=4.6+rnd()*16.5,e=2.28-pow(rnd(),2)*1.9;rnd()<.6?drop(s*u,t*e):drop(s*e,t*min(u,18.6))}
+  for(let i=0;i<420;i++){const s=rnd()<.5?-1:1,e=pow(rnd(),2)*1.7,u=-19+38*rnd();rnd()<.5?drop(s*(21.8-e),u):drop(u,-19.8+e)}
+  for(let i=0;i<60;i++)drop(-19.2+2.2*rnd(),(rnd()-.5)*3);for(let i=0;i<70;i++)drop((rnd()<.5?-1:1)*(1.8-pow(rnd(),2)*1.4),-18-11*rnd());
+  for(let i=0;i<420;i++){const s=rnd()<.5?-1:1;rnd()<.6?drop(s*(CX-1.0-pow(rnd(),2)*3),-29-27*rnd()):drop(-13+26*rnd(),-28.8-pow(rnd(),2)*3)}}
  for(let i=0;i<260;i++)tuft((rnd()<.5?-1:1)*(CX-.95-rnd()*.15),GY+1+rnd()*27,1.2)});
 
 // ---------- where the player and the camera may go ----------

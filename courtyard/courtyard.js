@@ -23,6 +23,13 @@ function meshVao(arr){const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bi
  [[0,3,0],[1,3,12],[2,2,24],[3,2,32],[4,3,40]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,STRIDE*4,o)});return {v,n:arr.length/STRIDE}}
 const solidMesh=meshVao(G),panelMesh=meshVao(GD),cutMesh=meshVao(GC);if(testing)console.info('triangles',solidMesh.n/3|0,cutMesh.n/3|0,'lamps',lamps.length,'occluders',OCC.length);
 if(lamps.length>NL-2)throw Error('too many lamps: '+lamps.length);if(OCC.length>160)throw Error('too many occluders: '+OCC.length);
+// Doors that swing: swing.tower and swing.porch, 0 shut to 1 open. seeThrough says that the page draws something of its own behind an open door
+const swing={tower:0,porch:0},seeThrough={tower:false,porch:false},fillMesh={tower:meshVao(FILL.tower),porch:meshVao(FILL.porch)};
+for(const l of LEAVES){l.v=new Float32Array(l.V);l.o=new Float32Array(l.V);l.m=meshVao(l.V);l.buf=gl.getVertexAttrib(0,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING);l.a=0}
+function drawLeaves(){for(const l of LEAVES){const a=swing[l.name];if(a!==l.a){l.a=a;const c=cos(a*l.turn),s=sin(a*l.turn),[hx,hy]=l.hinge,v=l.v,o=l.o;for(let i=0;i<v.length;i+=STRIDE){const x=v[i]-hx,y=v[i+1]-hy;o[i]=hx+x*c-y*s;o[i+1]=hy+x*s+y*c;o[i+3]=v[i+3]*c-v[i+4]*s;o[i+4]=v[i+3]*s+v[i+4]*c}gl.bindBuffer(gl.ARRAY_BUFFER,l.buf);gl.bufferData(gl.ARRAY_BUFFER,o,gl.DYNAMIC_DRAW)}
+  gl.bindVertexArray(l.m.v);gl.drawArrays(gl.TRIANGLES,0,l.m.n)}
+ for(const k in fillMesh)if(swing[k]>0&&!seeThrough[k]){gl.bindVertexArray(fillMesh[k].v);gl.drawArrays(gl.TRIANGLES,0,fillMesh[k].n)}}
+const back0=BACK0.map(n=>n/STRIDE),back1=BACK1.map(n=>n/STRIDE);
 G.length=GC.length=GD.length=0;
 
 /*#shaders.js*/
@@ -85,11 +92,16 @@ const bindTex=(unit,t)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TE
 // lamps as uniforms: the fixed ones, then two slots for the Porsche's headlamps
 const Lu=new Float32Array(NL*4),LCu=new Float32Array(NL*3),LBu=new Float32Array(NL*4);lamps.forEach((l,i)=>{Lu.set([...l.p,l.i],i*4);LCu.set(l.c,i*3);LBu.set(l.zone,i*4)});for(let i=lamps.length;i<NL-2;i++)LBu.set([999,999,999,999],i*4);
 [-.66,.66].forEach((d,i)=>{const k=NL-2+i;Lu.set([PORSCHE.x+2.0,PORSCHE.y+d,.64,9],k*4);LCu.set([1,.95,.82],k*3);LBu.set([PORSCHE.x+2.0,GY-1,CX,SB],k*4)});
-const sunCam=(x,y,s,n,f)=>mmul(ortho(s,n,f),look([x+MOON[0]*90,y+MOON[1]*90,MOON[2]*90],[x,y,0])),SM=sunCam(0,-16,56,1,190),sMap=shadowMap(SMAP),dMap=shadowMap(1024);let DM=SM,lmap,baked=0;
+const sunCam=(x,y,s,n,f)=>mmul(ortho(s,n,f),look([x+MOON[0]*90,y+MOON[1]*90,MOON[2]*90],[x,y,0])),sMap=shadowMap(SMAP),dMap=shadowMap(1024);let SM=sunCam(0,-16,56,1,190),DM=SM,lmap,baked=0;
 const pu=(pr,k,f,...a)=>{if(pr.u[k]!==undefined)gl[f](pr.u[k],...a)};
 function staticShadows(){gl.bindFramebuffer(gl.FRAMEBUFFER,sMap.f);gl.viewport(0,0,SMAP,SMAP);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
- gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,SM);bindTex(0,leafTex);gl.uniform1i(depthPr.u.leaf,0);gl.uniform1f(depthPr.u.cut,0);gl.bindVertexArray(solidMesh.v);gl.drawArrays(gl.TRIANGLES,0,solidMesh.n);gl.uniform1f(depthPr.u.cut,1);gl.bindVertexArray(cutMesh.v);gl.drawArrays(gl.TRIANGLES,0,cutMesh.n);
+ gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,SM);bindTex(0,leafTex);gl.uniform1i(depthPr.u.leaf,0);gl.uniform1f(depthPr.u.cut,0);const parts=(m,i)=>{gl.bindVertexArray(m.v);if(NOW.day){gl.drawArrays(gl.TRIANGLES,0,back0[i]);gl.drawArrays(gl.TRIANGLES,back1[i],m.n-back1[i])}else gl.drawArrays(gl.TRIANGLES,0,m.n)};parts(solidMesh,0);gl.uniform1f(depthPr.u.cut,1);parts(cutMesh,1);
+ gl.uniform1f(depthPr.u.cut,0);for(const l of LEAVES)if(l.name==='porch'){gl.bindVertexArray(l.m.v);gl.drawArrays(gl.TRIANGLES,0,l.m.n)}
  gl.useProgram(carDepth.p);gl.uniformMatrix4fv(carDepth.u.vp,false,SM);for(const c of CARS){const m=carMesh[c.mesh];gl.uniformMatrix4fv(carDepth.u.model,false,c.model);gl.bindVertexArray(m.v);gl.drawElements(gl.TRIANGLES,m.opaque[1]+m.glass[1],gl.UNSIGNED_INT,0)}gl.disable(gl.POLYGON_OFFSET_FILL)}
+// The hour of the day, 0 to 24: the light, the shadows, the lamps, the wet ground and the hands of the clock. Night from 18:00 to 6:00, morning until 11:00, then afternoon.
+// The shadow map is drawn anew when the light changes, so change it while nobody is looking.
+let NOW=HOURS.night,HANDS=[0,0];
+function setHour(h){HANDS=[(h%12)/12*2*PI,(h%1)*2*PI];const n=h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(n===HOURS.afternoon);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
 // the list of lamps that reach each 1.5 m square, strongest first; 255 ends it
 const zoneAt=(b,x,y)=>clamp(1-max(b[0]-x,x-b[2],b[1]-y,y-b[3])/1.6,0,1);
 const gridTex=(()=>{const d=new Uint8Array(GW*GH*12).fill(255);let most=0;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x0=-25.5+i*1.5,y0=-66+j*1.5,l=[];lamps.forEach((q,n)=>{const dx=max(x0-q.p[0],0,q.p[0]-x0-1.5),dy=max(y0-q.p[1],0,q.p[1]-y0-1.5),r2=dx*dx+dy*dy;if(r2>225)return;const z=max(...[0,.75,1.5].flatMap(a=>[0,.75,1.5].map(b=>zoneAt(q.zone,x0+a,y0+b))));if(z<=0)return;const f=max(0,1-r2*r2/50625),s=q.i*f*f/(1+r2*.42);if(s>.004)l.push([s,n])});l.sort((a,b)=>b[0]-a[0]);most=max(most,l.length);l.slice(0,12).forEach(([,n],k)=>d[(j*GW+i)*12+k]=n)}
