@@ -13,7 +13,7 @@ def common(s):
     s.sub("testing=location.search.includes('test');","testing=false;")
     s.sub(night.MAKE,"const CROWD=ENV.crowd(()=>{const C={};"+night.SETS+"return C});")
     s.sub('{const w=new Image;w.src=S.src;','{if(S.tex)continue;const w=new Image;w.src=S.src;')
-    if 'uniform vec4 B[126]' in s.t:s.sub('uniform vec4 B[126]','uniform vec4 B[135]')          # room for the three bones of Vera's pony tail
+    if 'uniform vec4 B[126]' in s.t:s.sub('uniform vec4 B[126]','uniform vec4 B[135]')
     s.sub('const b64=s=>{',"const b64=s=>{if(typeof s!=='string')return s;")
     s.sub("cv.addEventListener('pointerdown',e=>{","cv.addEventListener('pointerdown',e=>{if(!ENV.on())return;")
     s.sub(' for(const n of npcs){const dx=c.x-n.x',' for(const n of npcs){if(n.mate)continue;const dx=c.x-n.x')       # whoever walks with him keeps out of his way by herself
@@ -137,7 +137,7 @@ into(GLOW,()=>py(VY-.01,1,.03,1.05,0,2.92,29));   // only the floor's mirror see
   rod([s*.13,V+.17,.8],[s*.13,V+.17,2.1],.02,38,12);for(const z of [.9,2.0])rod([s*.13,V+.092,z],[s*.13,V+.17,z],.012,38,8)});box(s*1.08,VY,0,s*1.19,VY+.12,3.04,38)}''')
     s.sub('py(VY+.03,1,-1.08,1.08,.0,2.472,39);box(-1.19,VY,2.472,1.19,VY+.12,2.58,38);','box(-1.19,VY,2.94,1.19,VY+.12,3.04,38);')
     # ---- Vera, across from Aria: a drink in her hand, her helmet on a ledge beside her; when she has gone the glass stands there
-    s.sub("{who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,look:10,wc:'stand'}","{who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,look:10,wc:'glass'}")
+    s.sub("{who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,her:'vera',wc:'stand'}","{who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,her:'vera',wc:'glass'}")
     s.sub('// ---------- the lounge ----------',LEDGE+'\n// ---------- the lounge ----------')
     s.sub('gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}','gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass);ENV.drawProps(1)}')
     s.sub("['ARIA','\\u201cNice.\\u201d','her'],","['ARIA','\\u201cNice.\\u201d','her'],['','','vera',1.5],")
@@ -174,4 +174,4 @@ into(GLOW,()=>py(VY-.01,1,.03,1.05,0,2.92,29));   // only the floor's mirror see
     s.cut("function draw(){const q=min(devicePixelRatio||1,2)*quality,","view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90)","function draw(c=camera()){const ")
     s.sub(" mirrorOn=c.at[1]-e[1]>"," mirrorOn=e[1]>-3.2&&c.at[1]-e[1]>")
     i=s.t.index('let last=0;function loop');s.t=s.t[:i]+'ENV.booting=(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();SHARED.eli.tex=atlasTex=tex(im);decorTex=tex(art(im));sceneInit();await loadCrowd(tex)})();\n'
-    return handle(s,"VY,VH,SHOTS,who,LOOKS,reset,play,get stage(){return stage},set stage(v){stage=v;GOAL=v<2?GOALS[v]:{x:99,y:99,r:0,text:'Leave with Aria'}},get talk(){return talk},say,ARIA,friends")
+    return handle(s,"VY,VH,SHOTS,who,lookOf,reset,play,get stage(){return stage},set stage(v){stage=v;GOAL=v<2?GOALS[v]:{x:99,y:99,r:0,text:'Leave with Aria'}},get talk(){return talk},say,ARIA,friends")

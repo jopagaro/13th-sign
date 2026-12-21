@@ -265,15 +265,15 @@ function PEOPLE(){const G=[[.85,8.0],[1.65,10.95],[-.95,10.75]],face=(x,y,g)=>at
  const M=(x,y,g,name,ph,clip,o)=>{const hd=face(x,y,g);return {...him(x,y,hd,name,{clip,...o}),z:DZ,z0:DZ,h0:hd,dance:ph}},F=(x,y,g,name,ph,clip)=>{const hd=face(x,y,g);return {...her(x,y,hd,name,{clip}),z:DZ,z0:DZ,h0:hd,dance:ph}};
  return [him(0,18.2,PI,'dj',{z:PZ,z0:PZ,clip:'dj',dance:0,h0:PI}),him(0,-9.5,PI,'doorman',{clip:'stand',z:LZ,who:'DOORMAN'}),
   F(.15,7.55,0,'club_jeans',0,'dance'),F(1.6,7.6,0,'club_cobalt',.5,'sway'),M(.9,8.85,0,'white_shirt',0,'dance'),
-  F(2.35,10.45,1,'club_black',.25,'dance'),M(1.0,10.3,1,'black_shirt',.5,'dance'),F(1.65,11.8,1,'club_violet',0,'sway'),
-  F(-.25,11.2,2,'club_red',.75,'dance'),F(-1.55,11.3,2,'slip_black',.25,'sway'),M(-.95,9.95,2,'plum_shirt',.25,'sway',{face:7}),
-  him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'club_silver',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk',face:6}),her(1.2,2.2,0,'midnight',{z:MZ,clip:'glass',talkId:'siberia-line',who:'GIRL IN LINE'}),
-  her(-6.52,5.45,PI/2,'emerald',{clip:'sitx'}),him(-6.52,7.6,PI/2,'grey_blazer',{clip:'sit'}),her(-6.52,8.95,PI/2+.12,'wine_lbd',{clip:'sitglass'}),
+  F(2.35,10.45,1,'club_umber',.25,'dance'),M(1.0,10.3,1,'black_shirt',.5,'dance'),F(1.65,11.8,1,'club_violet',0,'sway'),
+  F(-.25,11.2,2,'club_red',.75,'dance'),F(-1.55,11.3,2,'slip_black',.25,'sway'),M(-.95,9.95,2,'plum_shirt',.25,'sway'),
+  him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'emerald',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk'}),her(1.2,2.2,0,'girl',{z:MZ,clip:'glass',talkId:'siberia-line',who:'GIRL IN LINE'}),
+  her(-6.52,5.45,PI/2,'naomi',{clip:'sitx',who:'NAOMI'}),him(-6.52,7.6,PI/2,'alexander',{clip:'sit',who:'ALEXANDER'}),her(-6.52,8.95,PI/2+.12,'scarlett',{clip:'sitglass',who:'SCARLETT'}),
   // by the bikes, in a loose ring with room for Eli on its open side (writing/friday-part-two/scenes.json: "Aria is already there with her drink, and Marcus")
-  her(-3.75,15.45,2.5,'gemma',{clip:'stand',who:'GEMMA'}),him(-4.5,14.92,2.0,'wine_shirt',{clip:'stand',who:'MARCUS'}),{...her(-2.62,15.2,-1.5,'slip_champagne',{clip:'glass',who:'ARIA'}),...ARIA},him(-1.35,15.75,2.7,'ink_shirt',{face:4}),
+  her(-3.75,15.45,2.5,'gemma',{clip:'stand',who:'GEMMA'}),him(-4.5,14.92,2.0,'marcus',{clip:'stand',who:'MARCUS'}),her(-2.62,15.2,-1.5,'aria',{clip:'glass',who:'ARIA'}),him(-1.35,15.75,2.7,'ink_shirt'),
   // Theo, looking into the caged machine room; he walks over to the bikes while Gemma is talking
-  theo(4.5,15.62,.15,{clip:'stand',who:'THEO',talkId:'siberia-theo'}),
-  him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman',who:'BARMAN'}),her(4.74,10.85,PI/2-1.0,'club_denim',{clip:'stool',z:.08}),him(4.1,11.78,2.45,'navy_blazer',{clip:'talk'}),
+  him(4.5,15.62,.15,'theo',{clip:'stand',who:'THEO',talkId:'siberia-theo'}),
+  him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman',who:'BARMAN'}),her(4.74,10.85,PI/2-1.0,'prudence',{clip:'stool',z:.08,who:'PRUDENCE'}),him(4.1,11.78,2.45,'odell',{clip:'talk',who:'ODELL'}),
   {...her(3.3,6,0,'halter_charcoal'),still:0,a:3.4,b:15.4,dir:1,lane:3.3,wait:0},{...him(-5.7,3,0,'olive_shirt'),still:0,z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0}]}
 
 // see-through geometry goes to the end of the buffer: solid first, then blended, then added light

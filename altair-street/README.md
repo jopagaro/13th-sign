@@ -15,8 +15,8 @@ Open `The-13th-Sign-Altair-Street.html` in Chrome or Safari. It is one file and 
 - `street.js` engine and scene, `street.html` page, `build.py` packs them with `media/`.
 - The scene runs from `// ---------- layout ----------` to the line starting `const hallCount=`.
 - `media/vehicles.bin` is the race demo's 911 and Ducati (`src/export_vehicles.py` reads `../game/media`); `media/cars.bin` is the other parked cars (`src/gen_cars.py`).
-- `crowd.js`, `crowd.glsl.js`: everyone but Eli. `media/f.*` the women, `media/m.*` the men; each set has its own skeleton and is drawn by the same character shader. Without a set, the hero in other tints stands in.
-- Women: head, body and hair by Vincent Freelance (CC-BY), skeleton Quaternius (CC0). Men: Microsoft Rocketbox Avatar Library (MIT, (c) 2020 Microsoft) and VALID (MIT, (c) 2022 Tiffany Do), changed; the licence texts are in `media/LICENSES-men.txt` and travel inside the page.
+- `crowd.js`, `crowd.glsl.js`: everyone but Eli. `../altair-one/cast/f.*` the women, `m.*` the men, made by `../castkit/cast.py` (place `altair`) from the cast's own models; each set has its own skeleton and is drawn by the same character shader. The old sets in `media/` are no longer read. Without a set, the hero in other tints stands in.
+- Everyone but the hero of the old picture: the game's own cast. The credits that travel inside the page are `../opening/people/LICENSES-night.txt`.
 - Taken from next door at build time, and left out cleanly if missing: `../entercar/` (the 911 whose door opens, the clip and cameras of him getting out) and `../audio/sound13.js`. Run `build.py` again when either changes.
 
 ## Walls, people and the camera

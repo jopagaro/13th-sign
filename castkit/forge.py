@@ -2,6 +2,7 @@
 Everybody keeps the skeleton, the proportions, the clothes and the face of the model, and moves with the model's own clips (Idle, Walk, Jog, Speak, Seated ...).
 Clips the models do not have (a door, a glass, a lean on the bar ...) are carried over from the game's old skeleton: turn of every bone taken over, lengths their own, feet and seat kept in place.
    forge(models, out, looks, old=[(json, anim)], native={game clip: model clip}, carry=[game clips])
+Women and men who hold a glass get the one of the old library (old/women.glass, men.glass: glass=), in the right hand.
 writes out.json, out.bin, out.anim, out.morph (mouth: open, O, EE; and the eyelids), out.webp in the format crowd.js reads. kind 4: all colour is in the picture (crowd.glsl.js, fem 4)."""
 import json,struct,io,re
 from pathlib import Path
@@ -169,12 +170,14 @@ def lighter(pos,nrm,uv,grp,tri,cell,uvcell):
 def look_of(who,tall,cast,face):
     # the last four are tints: 1 leaves the picture's own colours
     return {'model':None,'outfit':who,'face':face,'hairdo':who,'tall':round(tall,4),'skin':[1,1,1],'hair':[1,1,1],'sweater':[1,1,1],'trousers':[1,1,1],'shirt':[1,1,1],'shoe':[1,1,1],'metal':[.5,.5,.5],'cast':cast}
-def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,seat=(.172,.322),key=None,mixed=None):
+def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,seat=(.172,.322),key=None,mixed=None,glass=None,spare=None):
     """looks: {id: model file name without .glb}. native: {game's clip: the model's clip}. carry: clips taken over from `old`, a list of (json, anim) whose first match counts. All of one kind of skeleton (men or women).
-    key: the name the engine knows the set by (else the file's). mixed: {id: {body, head, hair (a tint), sweater, trousers, shoe (tints)}}: more people out of the parts of those above, for a crowd"""
+    key: the name the engine knows the set by (else the file's). mixed: {id: {body, head, hairdo (else the head's own), hair, skin, sweater, trousers, shoe (tints)}}: more people out of the parts of those above, for a crowd.
+    spare: {id: (model, 'body head hair')}: models that only lend these parts to the mixed ones and are nobody here"""
     models=Path(models);out=Path(out);at=Atlas();V=[];IX=[];off=0;info={'kind':kind,'outfits':{},'faces':[],'hairdos':{},'looks':{},'lods':{},'glass':[0,0]};rig=None;todo=[];seen={}
     base=None
-    for who,name in looks.items():
+    spare=spare or {};wants={k:v[1].split() for k,v in spare.items()}
+    for who,name in {**looks,**{k:v[0] for k,v in spare.items()}}.items():
         g=Glb(models/(name+'.glb'));P=g.g['meshes'][0]['primitives'];pos=[g.acc(p['attributes']['POSITION']) for p in P];top=max(p[:,1].max() for p in pos);head=g.rest[g.jn.index('Head')][1]
         # `tall`: how this person stands beside the old hero, whose head joint is as high as Eli's is here
         tall=float(head/HEAD_AT);r=Rig(g,tall)
@@ -184,19 +187,24 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
         seen[name]=who;lid=[g.jn.index('Lid.R'),g.jn.index('Lid.L')];sk,_=g.skin('Idle',120,lids=True);move=np.zeros((2,3))
         for q,j in enumerate(lid):
             hd=g.jn.index('Head');rel=np.linalg.inv(np.concatenate([sk[:,hd],np.tile([[[0,0,0,1]]],(120,1,1))],1))@np.concatenate([sk[:,j],np.tile([[[0,0,0,1]]],(120,1,1))],1);w=np.einsum('fab,b->fa',rel,[*g.rest[j],1])[:,:3]-g.rest[j];move[q]=w[np.linalg.norm(w,axis=1).argmax()]
+        bald=not any('Hair' in x['name'] or x['name'].startswith('Espresso') for x in (g.g['materials'][p['material']] for p in P))
         parts={'body':[],'head':[],'hair':[]};hd={g.jn.index(n) for n in g.jn if re.match('Head|Jaw|Lid|Brow|Forelock|Pony|Visor',n)}
         for p,ps in zip(P,pos):
             a=p['attributes'];m=g.g['materials'][p['material']];pb=m['pbrMetallicRoughness'];f=np.array(pb.get('baseColorFactor',[1,1,1,1])[:3],float);n=len(ps);uv=g.acc(a['TEXCOORD_0']).astype(float);col=g.acc(a['COLOR_0'])[:,:3].astype(float) if 'COLOR_0' in a else None;dark=np.zeros(n)
+            W=g.acc(a['WEIGHTS_0']).astype(float);J=g.acc(a['JOINTS_0']).astype(int);W=W/W.sum(1,keepdims=True);tr=g.acc(p['indices'])[:,0].astype(int).reshape(-1,3);nm=m['name']
+            hw=np.where(np.isin(J,list(hd)),W,0).sum(1);hair='Hair' in nm or nm.startswith('Espresso') ;where='hair' if hair else 'head' if hw.mean()>.6 else 'body'
+            if who in wants and where not in wants[who]:continue
+            if nm.startswith('Portrait') and bald:                 # the portrait is thrown on the head from the front, brows and all: the back of a bald head takes the plain skin at the top of the picture
+                b=(g.acc(a['NORMAL'])[:,2]<-.1)&(ps[:,2]<np.median(ps[:,2]));uv[b,1]=.02+.06*uv[b,1]
             if 'baseColorTexture' in pb:
                 im=Image.open(io.BytesIO(g.b[g.o+(v:=g.g['bufferViews'][g.g['images'][g.g['textures'][pb['baseColorTexture']['index']]['source']]['bufferView']]).get('byteOffset',0):][:v['byteLength']]));face=m['name'].startswith('Portrait');src=('pic',at.pic(im,f,cap if face or max(im.size)<=cap else cap))
                 if col is not None:dark=1-np.clip(col@[.3,.5,.2],0,1)
             elif col is not None:q=np.round(srgb(np.clip(col*f,0,1))*31)/31;src=('cols',[at.colour(lin(c)) for c in q])
             else:src=('cols',[at.colour(f)]*n)
-            W=g.acc(a['WEIGHTS_0']).astype(float);J=g.acc(a['JOINTS_0']).astype(int);W=W/W.sum(1,keepdims=True);tr=g.acc(p['indices'])[:,0].astype(int).reshape(-1,3);nm=m['name']
-            hw=np.where(np.isin(J,list(hd)),W,0).sum(1);hair='Hair' in nm or nm.startswith('Espresso') ;where='hair' if hair else 'head' if hw.mean()>.6 else 'body'
             mo=np.stack([g.acc(t['POSITION']).astype(float) if 'POSITION' in t else np.zeros((n,3)) for t in p.get('targets',[{},{},{}])]);bl=np.einsum('vk,vkc->vc',np.where(J==lid[0],W,0)+0,np.tile(move[0],(n,4,1)))+np.einsum('vk,vkc->vc',np.where(J==lid[1],W,0)+0,np.tile(move[1],(n,4,1)))
             rough=pb.get('roughnessFactor',1);metal=pb.get('metallicFactor',0);foot=np.where(np.isin(J,[g.jn.index(x) for x in ('Foot.L','Foot.R','Toe.L','Toe.R')]),W,0).sum(1)
             mat=np.full(n,5 if re.match('skin|Portrait|mouth|shade',nm) else 3 if nm.startswith('Trouser') else 1 if re.match('Cloth|Knit|Linen',nm) else 4);mat[(foot>.6)&(mat!=5)]=9
+            if (mat==4).all() and nm.startswith('Tint') and n>150 and np.where(np.isin(J,[g.jn.index(x) for x in ('Hips','Thigh.L','Thigh.R','Shin.L','Shin.R')]),W,0).sum(1).mean()>.8:mat[:]=3   # a skirt takes the tint of trousers
             parts[where].append(dict(pos=r.space(ps),nrm=g.acc(a['NORMAL'])@AX.T,uv=uv,src=src,W=W,J=J,tri=tr,mo=np.concatenate([mo,bl[None]])@AX.T*r.k,dark=dark,gloss=np.clip(1-rough,0,1),part=1 if hair else 2 if metal>.3 else 0,mat=mat))
         todo.append((who,parts));info['looks'][who]=look_of(who,tall,name,len(info['faces']))
         info['faces'].append({'range':None,'skin':[.6,.4,.3],'name':who})
@@ -211,8 +219,8 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
                 v=np.zeros(n,np.dtype([('p','<f4',3),('n','i1',4),('uv','<u2',2),('j','u1',4),('w','u1',4),('m','u1',4)]));v['p']=d['pos'];nn=d['nrm']/np.maximum(np.linalg.norm(d['nrm'],axis=1,keepdims=True),1e-9);v['n'][:,:3]=np.round(nn*127);v['uv']=np.round(np.clip(uv,0,1)*65535)
                 wt=np.floor(d['W']*255+.5).astype(int);wt[np.arange(n),wt.argmax(1)]+=255-wt.sum(1);v['w']=wt;v['j']=np.where(wt>0,d['J'],0);v['m'][:,0]=d['mat'];v['m'][:,1]=np.round(d['dark']*255);v['m'][:,2]=round(float(d['gloss'])*255);v['m'][:,3]=d['part']
                 V.append(v);MO.append(d['mo']);fulls.append((d['pos'],nn,uv,np.full(n,len(fulls)),d['tri']+off-st,n));off+=n
-            if not fulls:rng=[end,0]
-            else:
+            rng=[end,0]
+            if fulls:
                 P0,N0,U0,G0=[np.concatenate([f[k] for f in fulls]) for k in range(4)];T0=np.concatenate([f[4] for f in fulls]);lv=[T0]
                 for c in ((.011,.02) if where=='head' else (.016,.032)):lv.append(lighter(P0,N0,U0,G0,T0,np.full(len(P0),c),(40 if where=='hair' else 28)/max(at.size)))
                 rs=[]
@@ -220,10 +228,17 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
                     if rs and t.size>.8*rs[-1][1]:rs.append(rs[-1]);continue                      # hardly lighter: the same one again
                     IX.append((t+st).astype('<u4').reshape(-1));rs.append([end,t.size]);end+=t.size
                 rng=rs[0];info['lods'][str(rng[0])]=rs
+            if not rng[1] and where!='hair':continue
             if where=='body':info['outfits'][who]=rng
             elif where=='head':info['faces'][q]['range']=rng
             elif rng[1]:info['hairdos'][who]=rng
             else:info['looks'][who]['hairdo']=None
+    src=[]
+    for js,an in old:
+        I=json.loads(Path(js).read_text());W=np.fromfile(an,'<f4').reshape(-1,I['bones'],3,4)[:,:42].astype(float);src.append((I,W,pivots(W)))
+    if glass:                          # the glass sits in the new hand as it sat in the old one
+        G=Path(glass).read_bytes();n,m=np.frombuffer(G,'<u4',2);v=np.frombuffer(G,V[0].dtype,n,8).copy();h=rig.i['Hand.R'];A=rig.A[h];v['p']=(v['p']-src[0][2][OI['hand_r']])@A+rig.p[h]
+        v['n'][:,:3]=np.round(v['n'][:,:3].astype(float)@A);v['j']=h;v['w']=[255,0,0,0];V.append(v);MO.append(np.zeros((4,n,3)));IX.append((np.frombuffer(G,'<u4',m,8+int(n)*32)+off).astype('<u4'));info['glass']=[end,int(m)];info['lods'][str(end)]=[[end,int(m)]]*3;off+=int(n);end+=int(m)
     V=np.concatenate(V);IX=np.concatenate(IX);MO=np.concatenate(MO,1);info.update(verts=len(V),indices=len(IX),totalIndices=len(IX),bones=len(rig.n),bone_names=rig.n,parents=rig.par,bind=rig.p.round(4).tolist())
     lo=np.nonzero(np.abs(MO).max((0,2))>1e-6)[0];a0,a1=int(lo[0]),int(lo[-1])+1;sc=[max(float(np.abs(m).max()),1e-6) for m in MO];q=np.zeros((a1-a0,4,4),'i1')
     for k in range(4):q[:,k,:3]=np.round(MO[k,a0:a1]/sc[k]*127)
@@ -235,16 +250,14 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
         clips[n]=[f0,len(M)];dur[n]=round(float(d),4);AN.append(M.astype('<f4'));f0+=len(M)
     for n,c in (native or {}).items():
         T=max(first.acc(q['input']).max() for q in first.ani[c]['samplers']);k=max(8,int(round(T*frames)));M,_=first.skin(c,k);M=rig.native(M);put(n,rig.settle(M,seat) if c=='Seated' and seat else M,T)
-    src=[]
-    for js,an in old:
-        I=json.loads(Path(js).read_text());W=np.fromfile(an,'<f4').reshape(-1,I['bones'],3,4)[:,:42].astype(float);src.append((I,W,pivots(W)))
     for n in carry:
         I,W,b=next(x for x in src if n in x[0]['clips']);a,k=I['clips'][n];put(n,rig.carry(W[a:a+k],b,bool(SEATED.search(n))),I['dur'][n])
     info['clips']=clips;info['dur']=dur;info['dist']={n:round(stride(rig,AN,clips,n),3) for n in ('walk','run') if n in clips}
     b=V['p'];info['min']=[float(x) for x in b.min(0)];info['max']=[float(x) for x in b.max(0)]
     key=key or out.name;L=info['looks']
     for who,m in (mixed or {}).items():
-        b,h=L[m['body']],L[m['head']];L[who]={**look_of(who,m.get('tall',h['tall']),None,h['face']),'outfit':b['outfit'],'hairdo':L[m.get('hairdo',m['head'])]['hairdo'],**{k:m[k] for k in ('hair','sweater','trousers','shoe') if k in m}}
+        b,h=L[m['body']],L[m['head']];L[who]={**look_of(who,m.get('tall',h['tall']),None,h['face']),'outfit':b['outfit'],'hairdo':L[m.get('hairdo',m['head'])]['hairdo'],**{k:m[k] for k in ('hair','skin','sweater','trousers','shoe') if k in m}}
+    for k in spare:del L[k]
     for l in info['looks'].values():l['model']=key
     if 'Pony.01' in rig.i:info['tail']={'bones':[rig.i['Pony.0%d'%k] for k in (1,2,3)],'at':[*[rig.p[rig.i['Pony.0%d'%k]].round(4).tolist() for k in (1,2,3)],(rig.p[rig.i['Pony.03']]*2-rig.p[rig.i['Pony.02']]).round(4).tolist()]}
     out.parent.mkdir(parents=True,exist_ok=True);w=lambda e,d:Path(str(out)+e).write_bytes(d)
