@@ -7,9 +7,9 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,b)=
 const up=[0,0,1],O=[0,0,0],I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],tr=([x,y,z])=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],rx=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],ry=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],rz=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
 function mm(a,b){let t=[];for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)t.push(a[i]*b[j]+a[i+4]*b[j+1]+a[i+8]*b[j+2]+a[i+12]*b[j+3]);return t}
 function mv(m,[x,y,z]){return [0,1,2,3].map(i=>x*m[i]+y*m[i+4]+z*m[i+8]+m[i+12])}
-let VP=I,eye=O,right,topV,fwd,focus=1,camRoll=0;
+let nearZ=.045,VP=I,eye=O,right,topV,fwd,focus=1,camRoll=0;
 function camera(at,look,fov,bank=0,near=.045){
- eye=at;fwd=unit(sub(look,eye));right=unit(cross(fwd,up));topV=cross(right,fwd);
+ nearZ=near;eye=at;fwd=unit(sub(look,eye));right=unit(cross(fwd,up));topV=cross(right,fwd);
  if(bank){right=add(mul(right,cos(bank)),mul(topV,sin(bank)));topV=cross(right,fwd)}
  const [a,b,c]=right,[d,e,f]=topV,[g,h,i]=fwd;focus=1/tan(fov*PI/360);
  VP=mm([focus*.5625,0,0,0,0,focus,0,0,0,0,1.00002,1,0,0,-near*2,0],[a,d,g,0,b,e,h,0,c,f,i,0,-dot(right,eye),-dot(topV,eye),-dot(fwd,eye),1])
