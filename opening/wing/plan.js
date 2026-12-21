@@ -4,8 +4,12 @@
 const Z3=8.1,Z0=.3,ZC=12.0,ZT=12.9,CX0=22.45,CX1=33.8,CY0=4.6,CY1=6.8,BX=29.2,BY=.4,TX0=20.9,TX1=28.4,TY=3.8,ARC=[22.7,24.1],DOOR12=29.06,RISE=7.8/45,GOING=.28,WELL=2.3,SX0=24.1,SX1=26.9,FOOT=SX1-16*GOING;
 const Zne=Z3-11*RISE,Zse=Zne-17*RISE;
 const SUN=[-.845,-.226,.485];
+// the library (library.js): its room, its doors under the stair's corner landing, its gallery and the stair to it
+const LX0=22.4,LX1=34.1,LY0=-19.6,LY1=-4.4,LZC=7.98,GZ=3.9,GX=31.45,GT=.27,LDX=27.65,LDW=1.24,LDH=2.35,LDX0=LDX-LDW/2,LDX1=LDX+LDW/2,LDY=-4.36,
+ LS0=25.0,LG=.28,LN=20,LR=(GZ-Z0)/LN,LSY=-18.4,LL0=LS0+(LN-1)*LG,LWIN=[-17.37,-12.1,-6.83],LWW=2.7,LSILL=2.2,LSPR=6.0,LEW=[-17.5,-14.9,-12.1,-9.5,-6.7],LEWW=1.3,LSTK=[-16.2,-13.5,-10.8,-8.1],
+ PALE=[[32.15,-18.0,32.99,-17.2],[31.45,-16.7,32.15,-15.9],[32.15,-15.0,32.99,-14.2],[31.45,-13.9,32.15,-13.1]],LSHELF={y:-13.5,k:3,t:[33.44,33.6]};
 // painted sheet (art.js), 2048 x 1024
-const A={board:[0,0,700,460],cork:[8,470,620,420],clock:[700,0,256,256],banner:[960,0,200,420],team:[1170,0,420,300],list:[1600,0,440,300],honour2:[1170,310,700,460],p12:[700,262,200,90],p11:[700,356,200,90],p10:[640,470,200,90],p9:[640,564,200,90],photo:[640,660,300,230],out:[950,430,200,90],menu:[950,530,200,280],case_:[1170,780,700,60],sculls:[0,1024,920,608],scull2:[930,1024,700,549],weed:[1640,1024,381,471],hawks:[0,1640,570,402],hunt:[580,1640,758,287],plums:[1350,1580,387,453]};
+const A={board:[0,0,700,460],cork:[8,470,620,420],clock:[700,0,256,256],banner:[960,0,200,420],team:[1170,0,420,300],list:[1600,0,440,300],honour2:[1170,310,700,460],p12:[700,262,200,90],p11:[700,356,200,90],p10:[640,470,200,90],p9:[640,564,200,90],photo:[640,660,300,230],out:[950,430,200,90],menu:[950,530,200,280],case_:[1170,780,700,60],libplate:[0,900,300,76],silence:[320,900,300,100],r800:[1170,850,160,75],r810:[1340,850,160,75],r820:[1510,850,160,75],r830:[1680,850,160,75],r100:[1170,935,160,75],r200:[1340,935,160,75],r300:[1510,935,160,75],r400:[1680,935,160,75],sculls:[0,1024,920,608],scull2:[930,1024,700,549],weed:[1640,1024,381,471],hawks:[0,1640,570,402],hunt:[580,1640,758,287],plums:[1350,1580,387,453]};
 const AW=2048,AH=2048,T=r=>[r[0]/AW,r[1]/AH,(r[0]+r[2])/AW,(r[1]+r[3])/AH],C=i=>[(i+.5)/16,0,(i+.5)/16,0];
 const WARM=[1,.72,.42],lamps=[],glows=[],WINDOWS=[],SOLID=[],BOXES=[];let seed=29;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const lamp=(p,i,c=WARM)=>lamps.push({p,i,c});
@@ -93,7 +97,7 @@ down(ZT,TX0,-TY,TX1,TY,7);for(const y of [-2.4,0,2.4])box(TX0,y-.14,ZT-.34,TX1,y
  for(const c of [-L,0,L])archRing('x',X-.07,1,c,L-.15,9.8,9.8,.075,.14,57,.25);ringFrame('x',X-.07,1,0,11.36,.66,.09,.14,57,28);for(let i=0;i<4;i++){const a=PI/4+i*PI/2;ringFrame('x',X-.07,1,.3*cos(a),11.36+.3*sin(a),.28,.045,.12,57,14)}for(const s of [-1,1])ringFrame('x',X-.07,1,s*.93,10.78,.27,.07,.14,57,16);
  panel('x',X,1,0,-1.72,1.72,6.9,12.62,37,[0,5.72,3.44,0]);WINDOWS.push({ax:'x',pos:x-th,dir:1,c:0,w:3.4,z0:6.9,z1:12.6,zs:10.2})}
 // the other walls; north one with the arch to the corridor and the doors of the Great Hall
-px(TX1,-1,-TY,TY,Z0,ZT,ST);py(-TY,1,TX0,TX1,Z0,ZT,ST);
+px(TX1,-1,-TY,TY,Z0,ZT,ST);py(-TY,1,TX0,LDX0,Z0,ZT,ST);py(-TY,1,LDX1,TX1,Z0,ZT,ST);py(-TY,1,LDX0,LDX1,Z0+LDH,ZT,ST);
 {const c=(ARC[0]+ARC[1])/2,W=ARC[1]-ARC[0],zs=Z3+1.75;py(TY,-1,TX0,ARC[0],Z0,ZT,ST);py(TY,-1,ARC[1],TX1,Z0,ZT,ST);py(TY,-1,ARC[0],ARC[1],Z0,Z3,ST);py(TY,-1,ARC[0],ARC[1],zs+rise(W),ZT,ST);}
 for(const z of [4.95,Z3-.12])for(const [a,p,d,u,v] of [['x',TX0,1,-TY,TY],['x',TX1,-1,-TY,TY],['y',-TY,1,TX0,TX1],['y',TY,-1,TX0,TX1]])if(z<5||a==='y'||p===TX1){const B=onWall(a,p,d,0);B(0,.09,u,v,z,z+.12,57);B(0,.05,u,v,z-.07,z,57)}
 for(const [a,p,d,u,v] of [['x',TX0,1,-TY,-1.45],['x',TX0,1,1.45,TY],['x',TX1,-1,-TY,-1.2],['x',TX1,-1,1.2,TY],['y',TY,-1,TX0,23.6],['y',TY,-1,25.8,TX1],['y',-TY,1,TX0,FOOT]]){const B=onWall(a,p,d,0);B(0,.08,u,v,Z0,Z0+.34,57);B(0,.045,u,v,Z0+.34,Z0+.4,57)}
@@ -107,9 +111,8 @@ const step=(x0,y0,x1,y1,z)=>{box(x0,y0,z-RISE-.1,x1,y1,z-.045,57);box(x0-(x1-x0<
 for(let i=0;i<10;i++)step(SX0+i*GOING,WELL,SX0+(i+1)*GOING,TY,Z3-(i+1)*RISE);
 for(let i=0;i<16;i++)step(SX1,WELL-(i+1)*GOING,TX1,WELL-i*GOING,Zne-(i+1)*RISE);
 for(let i=0;i<16;i++)step(SX1-(i+1)*GOING,-TY,SX1-i*GOING,-WELL,Zse-(i+1)*RISE);
-// under the last flight the wall is closed, with a cupboard door
-for(let i=0;i<16;i++)py(-WELL-.03,1,SX1-(i+1)*GOING,SX1-i*GOING,Z0,Zse-(i+2)*RISE-.09,ST);py(-WELL-.03,1,SX1,TX1,Z0,Zse-.28,ST);px(SX1-16*GOING+.3,-1,-TY,-WELL,Z0,Z0+.02,ST);
-shutDoor('y',-WELL-.03,1,27.5,Z0,null,.74,1.75);
+// under the last flight the wall is closed; under its corner landing it is open, a small hall before the library's doors (library.js)
+for(let i=0;i<16;i++)py(-WELL-.03,1,SX1-(i+1)*GOING,SX1-i*GOING,Z0,Zse-(i+2)*RISE-.09,ST);px(SX1,1,-TY,-WELL-.03,Z0,Zse-.28,ST);px(SX1-16*GOING+.3,-1,-TY,-WELL,Z0,Z0+.02,ST);
 // the railing: an oak handrail on wrought iron, a newel at each turn
 const RAIL=[];function newel(x,y,z,h=1.12){lathe(x,y,[[z-.3,.0],[z-.3,.05],[z,.05],[z+.05,.062],[z+.1,.04],[z+h-.2,.034],[z+h-.14,.055],[z+h-.08,.05],[z+h-.02,.03],[z+h,.052],[z+h+.06,.06],[z+h+.12,.03],[z+h+.14,0]],13,null,12)}
 function railing(x0,y0,z0,x1,y1,z1,n){const u=abs(x1-x0)>abs(y1-y0);for(let i=0;i<n;i++){const t=(i+.5)/n,x=mix(x0,x1,t),y=mix(y0,y1,t),z=mix(z0,z1,t);rod([x,y,z-.02],[x,y,z+.9],.0085,44,null,5);if(i%4===2){hoopY(x,y,z+.48)}else lathe(x,y,[[z+.40,.009],[z+.43,.019],[z+.46,.009]],44,null,6)}
@@ -129,4 +132,5 @@ pic('y',TY,-1,22.2,Z0+1.75,1.5,1.0,T(A.cork),13,.05);pic('y',TY,-1,26.75,Z0+1.75
 // a mat inside the door
 box(21.0,-.8,Z0,22.1,.8,Z0+.012,10);
 // the pictures cut out of ../../art by parts.py, side by side in one image: name, width, height
+/*#library.js*/
 const PICS=[['sculls',920,608],['scull2',700,549],['weed',381,471],['hawks',570,402],['hunt',758,287],['plums',387,453]];

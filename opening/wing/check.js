@@ -1,6 +1,6 @@
 // Run with the muted headless launcher, PLAY.html and this script. Set LIVE=1.
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const url=await e("new URL('opening/The-13th-Sign-Schoolwalk.html#alone&m=friday&s=classroom',location.href).href");
+const url=await e("new URL('opening/The-13th-Sign-Opening.html#alone&m=friday&s=classroom',location.href).href");
 await c('Emulation.setDeviceMetricsOverride',{width:900,height:506,deviceScaleFactor:1,mobile:false});
 await c('Page.navigate',{url:process.env.WING_HALL?url.replace('s=classroom','s=hall'):url});
 for(let i=0;i<160;i++){await wait(130);const ready=await e('window.ready||0');if(ready){if(ready!==true)throw Error(ready);break}}
@@ -15,6 +15,8 @@ if(!process.env.WING_HALL){
 }
 await wait(500);
 console.log(await e('[active.name,stp(),active.scene.player.x,active.scene.player.y,active.scene.player.z,GL.getError()]'));
+// nobody stops him on the way: the afternoon's conversations count as had (afternoon.js)
+await e("for(const d of ['lib-errand','chirp','shortcut'])Sign13.flag('dlg.'+d,1);0");
 if(await e("active.name==='wing'")){
  const path=[[28.5,5.36],[23.4,5.36],[23.4,3.09],[23.92,3.08],[26.8,3.09],[27.71,3.09],[27.71,-2.93],[26.8,-3.07],[22.35,-3.04],[21.93,-2.13],[21.64,-.15]];
  for(const [x,y] of path){

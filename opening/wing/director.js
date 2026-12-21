@@ -94,8 +94,9 @@ function schoolwalkStep(env, player) {
       delete D.en;
     }
     const floor = player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
-    env.scene.$('floor').textContent = floor;
-    env.scene.$('goal').textContent = player.z < .55 ? 'Exit through the west doors' : 'Head downstairs';
+    const words = window.Afternoon && Afternoon.wing(player);          // the library and the errand have their own
+    env.scene.$('floor').textContent = words?.[0] ?? floor;
+    env.scene.$('goal').textContent = words?.[1] ?? (player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
   }
   if (!scenes.yard?.schoolDay || !D.west || !D.out) return env.name === 'wing';
 

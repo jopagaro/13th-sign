@@ -65,7 +65,7 @@ class Pack:
         else:
             q.sub("function makeChar(",s.crowd()+"function makeChar(");q.sub("atlasTex=ENV.heroAtlas(()=>tex(im));","atlasTex=ENV.heroAtlas(()=>tex(im));await loadCrowd(tex);")
             q.sub("function setPose(c){","function setPose(c){if(isW(c)&&c!==player){setPoseW(c);return}")
-            if name in ('classroom','wing'):q.sub("max(v,.35)/mix(DW,DR,wr);c.idle+=dt/info.dur[c.clip]","max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c)")
+            if name in ('classroom','wing','yard'):q.sub("max(v,.35)/mix(DW,DR,wr);c.idle+=dt/info.dur[c.clip]","max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c)")
         if name=='hall':q.sub("isW(c)?strideW(wr):","isW(c)?strideW(wr,c):")
         if name=='classroom' and s.vera:          # patch_hair.py, 3b
             SA="if(su>.002)su*=shade(w);vec3 am=amb(w,N);";q.sub(SA,SA+"if(fem>.5&&fem<1.5&&k==2&&vk.w*255.>6.5){am*=1.25;base*=mix(vec3(1.),vec3(.27,.30,.36),su);sp+=spt*sunC*su*.20*pow(max(dot(N,normalize(sunD+V)),0.),sh);}"
@@ -81,7 +81,11 @@ class Pack:
         if name=='yard':
             q.sub("gl.uniform4fv(pr.u.B,pose);","isW(k)||gl.uniform4fv(pr.u.B,pose);")
             i=q.t.index("function drawChars(pr,near){");j=q.t.index("}}",i);f=q.t[i:j];x="gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)";assert f.count(x)==1 or 'ENV.drawHero' in f,f[-300:]
-            f=f.replace(x,"ENV.drawEli(gl,k,()=>drawWoman(k,pr.u,pr===charDepth||near===2?1:0));gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)");q.t=q.t[:i]+f+q.t[j:]
+            f=f.replace(x,"if(k===player)ENV.drawEli(gl,k,()=>drawWoman(k,pr.u,pr===charDepth||near===2?1:0));else{const r=near&&near.length?hypot(k.x-near[0],k.y-near[1]):0;if(pr.u.sock)gl.uniform1f(pr.u.sock,k.sock||0);drawWoman(k,pr.u,pr===charDepth?1:r<4?0:r<10?1:2);if(pr.u.sock)gl.uniform1f(pr.u.sock,0)}gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)");y='for(const k of chars){';assert f.count(y)==1;f=f.replace(y,y+'if(k.gone)continue;');q.t=q.t[:i]+f+q.t[j:]
+            # one shoe off (k.sock), and the shoe by itself (k.shoeOnly): the foot of the same body, everything else drawn together inside it
+            q.sub("uniform float fem,blink;","uniform float fem,blink,sock;");q.sub("else if(k==9){base=shoe*f;gloss=.30;sh=26.;}","else if(k==9){base=(sock>.5&&rest.x>1.25?vec3(.035,.04,.065):shoe)*f;gloss=.30;sh=26.;}")
+            q.sub("if(isW(c)&&c!==player){setPoseW(c);return}","if(isW(c)&&c!==player){setPoseW(c);if(c.shoeOnly){const S=CROWD[c.model],P=S.pose,N=S.info.bone_names;P.fill(0);N.forEach((n,b)=>{const o=b*12;if(n==='foot_l'||n==='ball_l')P[o]=P[o+5]=P[o+10]=1;else{P[o+3]=c.shoeOnly[0];P[o+7]=c.shoeOnly[1];P[o+11]=c.shoeOnly[2]}})}return}")
+            q.sub("DM=sunCam(player.x,player.y,2.6,60,120)","DM=sunCam(player.x,player.y,ENV.schoolDay&&chars.length>1?7:2.6,60,120)")          # the shadows of those near him too
         else:
             if "isW(k)||gl.uniform4fv" not in q.t:q.sub("gl.uniform4fv(charPr.u.B,pose);","isW(k)||gl.uniform4fv(charPr.u.B,pose);")
             back="gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)"
@@ -94,13 +98,13 @@ class Pack:
         if name=='hall':q.sub("p.vy+=((m?cos(want)*top:0)-p.vy)*k;","p.vy+=((m?cos(want)*top:0)-p.vy)*k;ENV.stairCap(p,(x,y)=>ground(x,y)[0],dt);")
         i=q.t.rindex('\nreturn {get cam(){');q.t=q.t[:i]+"\nObject.assign(player,womanLook({model:'e'}));"+q.t[i:]
         s.people(q)
-        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,get cam(){'%g)
+        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,%sget cam(){'%(g,'chars,makeChar,castLook,CROWD,' if name=='yard' else ''))
         return q
     # ---- who is where (school-cast/README.md). s08 is Tripp, s14 Brooks, s06 Fitz, ashby Ashby: the Regents, not to be put among Eli's friends or under another name
     def people(s,q):
         n=q.name
         if n=='classroom':
-            for a,b in (('[0,0,3,',"[0,0,'charlie',"),('[1,1,4,',"[1,1,'julian',"),('[0,2,9,',"[0,2,'darius',"),('[2,0,5,',"[2,0,'theo',"),('[3,1,1,',"[3,1,'s04',"),('[1,2,6,',"[1,2,'s07',"),('[3,2,7,',"[3,2,'s05',"),('[0,3,8,',"[0,3,'s09',"),("[2,3,2,0,.11,.01]]","[2,3,'s11',0,.11,.01],[1,0,'sebastian',.16,.06,.02]]"),("1.6,10,'talk']","1.6,'s10','talk']"),("-1.5,11,'idle']]","-1.5,'s13','idle'],[1.35,9.25,PI+.25,'sinclair','talk']]")):q.sub(a,b)
+            for a,b in (('[0,0,3,',"[0,0,'charlie',"),('[1,1,4,',"[1,1,'julian',"),('[0,2,9,',"[0,2,'darius',"),('[2,0,5,',"[2,0,'theo',"),('[3,1,1,',"[3,1,'s04',"),('[1,2,6,',"[1,2,'roommate',"),('[3,2,7,',"[3,2,'s05',"),('[0,3,8,',"[0,3,'s09',"),("[2,3,2,0,.11,.01]]","[2,3,'s11',0,.11,.01],[1,0,'sebastian',.16,.06,.02]]"),("1.6,10,'talk']","1.6,'s10','talk']"),("-1.5,11,'idle']]","-1.5,'s13','idle'],[1.35,9.25,PI+.25,'sinclair','talk']]")):q.sub(a,b)
             q.sub("t,LOOKS[l]),z:SEATZ","t,castLook(l)),z:SEATZ") if "t,LOOKS[l]),z:SEATZ" in q.t else q.sub("t,LOOKS[l])","t,castLook(l))");q.sub("makeChar(x,y,h,LOOKS[l])","makeChar(x,y,h,castLook(l))")
         if n=='wing':
             q.sub("makeChar(c.at[0],c.at[1],c.at[2],{...LOOKS[c.look],who:c.who})",
@@ -109,8 +113,12 @@ class Pack:
             q.sub("{...makeChar(OX+3.16,3.25,PI/2,LOOKS[1]),still:1,clip:'sit'}","{...makeChar(OX+3.16,3.25,PI/2,castLook('charlie')),still:1,clip:'sit'},{...makeChar(-50,-50,0,castLook('caldwell')),still:1,led:1,clip:'idle',gone:1}");q.sub("if(n.still){n.v=0;continue}","if(n.still){if(!n.led)n.v=0;continue}")      # Mrs. Caldwell: only at bedtime (return.js)
             q.sub("if((k===player?ENV.hero:ENV.mate)<=.002)continue;","if((k===player?ENV.hero:ENV.mate)<=.002||k.gone)continue;")
         if n=='hall':
-            q.cut("const CAST={","const STUDENTS=[","const CAST=Object.fromEntries(['caldwell','ashby','julian','sebastian','theo','darius','toby'].map(n=>[n,castLook(n)]));\n")
-            for a,b in (("makeChar(-.95,22,0,LOOKS[1])","s05"),("makeChar(.9,14,PI,LOOKS[2])","s12"),("makeChar(3.35,21.83,PI+.12,LOOKS[5])","roommate")):q.sub(a,a[:a.index('LOOKS')]+"castLook('%s'))"%b)
+            q.cut("const CAST={","const STUDENTS=[","const CAST=Object.fromEntries(['caldwell','ashby','julian','sebastian','theo','darius','toby'].map(n=>[n,castLook(n)]));CAST.elliot=castLook('s07');\n")
+            q.sub("at:()=>({x:-HW-.05,y:11,z:.002,h:E_}),clip:'sit'}];","at:()=>({x:-HW-.05,y:11,z:.002,h:E_}),clip:'sit'},{id:'elliot',name:'Elliot',at:()=>{const d=doors.find(d=>d.n===205);return {x:d.s*(HW-.24),y:d.y,z:0,h:-d.s*E_}},clip:'stand'}];");q.sub('NC=8;','NC=9;')          # Elliot in the doorway of 205; s07 stands in for him
+
+            for a,b in (("makeChar(-.95,22,0,LOOKS[1])","s10"),("makeChar(.9,14,PI,LOOKS[2])","s04"),("makeChar(3.35,21.83,PI+.12,LOOKS[5])","s11")):q.sub(a,a[:a.index('LOOKS')]+"castLook('%s'))"%b)
+            # in the afternoon Darius and Theo are at the green door (afternoon.js), not in the common room; Theo's place in the cast is the foot of the back stair
+            q.sub(",{...makeChar(0,0,0,CAST.theo),...props.seat(chairB,0,1),still:1,clip:'sit'},\n   {...makeChar(5.16,25.93,.9,CAST.darius),still:1,clip:'talk'}",",\n   {...makeChar(-50,-50,-PI/2,CAST.theo),z:FL,guard:1,gone:1,who:'theo',clip:'stand'}")
     # ---- Vera in the talk (from vera/export-uniform/patch_classroom.py, by hand: the same lines on this page's classroom)
     def talk(s,q):
         if not s.vera:return q
