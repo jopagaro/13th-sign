@@ -44,7 +44,7 @@ const Afternoon=(()=>{
  const bark={q:[],t:0};
  const say=(who,text,wait=0,ms)=>bark.q.push([who,text,ms||900+text.length*62,wait]),hush=()=>{bark.q.length=0;bark.t=0;sayEl.style.opacity=0};
  function stepBark(dt){if($S.busy){sayEl.style.opacity=0;return}if(bark.t>0){bark.t-=dt*1000;if(bark.t<=0)sayEl.style.opacity=0;else sayEl.style.opacity=1;return}if(bark.t>-200){bark.t-=dt*1000;return}const b=bark.q[0];if(!b)return;if((b[3]-=dt*1000)>0)return;bark.q.shift();
-  sayEl.innerHTML='<b></b><span></span>';sayEl.firstChild.textContent=b[0];sayEl.lastChild.textContent=b[1];sayEl.style.opacity=1;bark.t=b[2]}
+  sayEl.innerHTML='<b></b><span></span>';sayEl.firstChild.textContent=b[0];sayEl.lastChild.textContent=b[1];sayEl.style.opacity=1;bark.t=b[2];if(window.People&&People.say)People.say(b[0],b[2])}
  function mark(el,p,name){if(!p){el.style.opacity=0;return}const c=eyeOf(active),e=c.eye,f=[c.at[0]-e[0],c.at[1]-e[1],c.at[2]-e[2]],l=Math.hypot(...f),F=f.map(v=>v/l),rl=Math.hypot(F[0],F[1]),r=[F[1]/rl,-F[0]/rl,0],u=[r[1]*F[2],-r[0]*F[2],r[0]*F[1]-r[1]*F[0]],
    d=[p[0]-e[0],p[1]-e[1],p[2]-e[2]],dot=a=>a[0]*d[0]+a[1]*d[1]+a[2]*d[2],w=dot(F),T=1/Math.tan(c.fov/2);if(w<.3||$S.busy||cardOpen){el.style.opacity=0;return}
   const x=dot(r)*T/(cv.width/cv.height)/w,y=dot(u)*T/w;if(Math.abs(x)>.96||Math.abs(y)>.94){el.style.opacity=0;return}if(el.dataset.n!==name){el.dataset.n=name;el.innerHTML='';el.append(name,document.createElement('i'))}
@@ -128,13 +128,28 @@ const Afternoon=(()=>{
 
  // ---------- the quad: four Regents by the south path, Darius and Theo at the green door ----------
  let Y=null,Q=null,H=null,called=false,wasNear=false,shoe=null,open_=0;
- const REG=[['TRIPP','s08',1.75,-5.15,-.35,'stand'],['BROOKS','s14',2.75,-5.45,-.75,'idle'],['FITZ','s06',1.05,-6.05,.55,'stand'],['ASHBY','ashby',2.35,-6.45,-.2,'idle']],DAR=[-20.95,-16.45,2.45],THEO=[-20.75,-18.75,.75];
+ const BENCH=[.24,0],REG=[['TRIPP','s08',1.75,-5.15,-.35,'stand'],['BROOKS','s14',2.75,-5.45,-.75,'idle'],['FITZ','s06',1.05,-6.05,.55,'stand'],['ASHBY','ashby',2.35,-6.45,-.2,'idle']],DAR=[-20.95,-16.45,2.45],THEO=[-20.75,-18.75,.75];
  function people(){if(Q||!Y.castLook)return;Q={};const add=(k,look,x,y,h,clip,o)=>{const n=Q[k]=Object.assign(Y.makeChar(x,y,h,Y.castLook(look)),{home:h,clip,who:k},o);Y.chars.push(n);return n};
   for(const [k,l,x,y,h,c] of REG)add(k,l,x,y,h,c);
+  for(const [k,l,x,y,h,c,o] of OUT){const n=add(k,l,x,y,h,c,{ph:Math.random(),idle:Math.random()*4,...o});if(n.path)delete n.home;if(n.bench){n.x+=Math.sin(h)*BENCH[0];n.y+=Math.cos(h)*BENCH[0];n.z=BENCH[1]}}
   const done=!!$S.flag('shortcut.back');add('DARIUS','darius',...DAR,'stand',done?{}:{sock:1});add('THEO','theo',...THEO,'stand',{gone:done?0:1});
   // his shoe was white: the foot of the same body, by itself. Theo has it
   
   shoe=add('SHOE','darius',0,0,0,'stand',{gone:1,shoeOnly:[1.36,.0,-.13]});if(done)Q.DARIUS.sock=0}
+ // everybody else who is out there at a quarter to four. [name, look, x, y, heading, clip, more]; bench: sits on the bench he is put at; path: goes round it, resting where a point says so
+ // Father Benedict's walk round the north-east lawn, with Nate behind him, doing his walk
+ const LOOP=[[18.0,1.0],[18.55,3],[18.55,16.1],[17.2,17],[1.0,17,5],[-1.7,15],[-1.7,5.2],[2.2,3.4],[5,1.0],[17.4,.9]];
+ const OUT=[['HOLLIS','hollis',.62,-5.05,1.75,'stand'],['PEMBROKE','pembroke',-8.3,1.75,1.75,'talk'],['BRIGGS','briggs',-7.35,1.6,-1.5,'idle'],['DONNELLY','donnelly',1.25,9.0,-1.7,'talk'],['DASH','dash',.15,9.35,1.95,'stand'],['CALLUM','callum',.2,8.35,1.15,'idle'],
+  ['PARKER','parker',3.35,-11.45,-PI/2,'sit',{bench:1}],['BRAM','bram',3.35,-12.2,-PI/2,'sittalk',{bench:1}],['SAM','sam',13.4,3.35,PI,'sit',{bench:1}],['KIP','kip',11.6,2.05,.75,'talk'],['FORD','ford',-13.4,-3.35,0,'sittalk',{bench:1}],['RAJ','raj',-12.6,-3.35,0,'sit',{bench:1}],['HUGO','hugo',-3.35,11.6,PI/2,'sit',{bench:1}],
+  ['BENEDICT','benedict',18.45,8,0,'idle',{sp:.82,path:LOOP,at:1}],['NATE','nate',18.4,6.0,0,'idle',{sp:.84,path:LOOP,at:1}]];
+ function stroll(dt,p){dt=Math.min(dt,.1);for(const k in Q){const n=Q[k],g=n.path&&n.path[n.at|0];if(!g)continue;if(n.rest>0){n.rest-=dt;n.v+=(0-n.v)*ease(7,dt);continue}
+  const dx=g[0]-n.x,dy=g[1]-n.y,d=Math.hypot(dx,dy);if(d<(g[2]?.25:.5)){n.at=((n.at|0)+1)%n.path.length;if(g[2])n.rest=g[2];continue}
+  const near=[p,...Object.values(Q)].some(o=>o!==n&&!o.gone&&Math.hypot(o.x-n.x-dx/d*.7,o.y-n.y-dy/d*.7)<.7);const w=wrap(Math.atan2(dx,dy)-n.h);n.h+=w*ease(4,dt);n.v+=((near?0:n.sp*Math.max(0,Math.cos(w))**2)-n.v)*ease(5,dt);n.x+=Math.sin(n.h)*n.v*dt;n.y+=Math.cos(n.h)*n.v*dt}}
+ // what is said there as he goes by, once each
+ const PASS={yard:[['quad-lawn','PEMBROKE'],['quad-track','DASH'],['quad-cards','FORD'],['quad-film','BRAM'],['quad-towel','KIP'],['quad-walk','NATE'],['quad-phone','HUGO']],wing:[['stair-maths','hargreaves'],['stair-gears','emmett']]};
+ let by=null;function passing(a,p){const n=a.name;if($S.busy)return;if(by&&(by.a!==a||far2(p,by.m.x,by.m.y)>7)){if(bark.q.length||bark.t>0)hush();by=null}
+  if(bark.q.length||bark.t>-200||out||wasNear&&!said('chirp'))return;
+  for(const [id,k] of PASS[n]||[]){if(heard[id]||!DT.scraps[id])continue;const m=n==='yard'?Q[k]:scenes.wing.scene.npcs.find(q=>q.who===k);if(!m||m.gone||Math.abs(m.z-p.z)>.8||far2(p,m.x,m.y)>3.7)continue;heard[id]=1;by={a,m};DT.scraps[id].forEach((l,i)=>say(l.who,l.text,i?260:200));return}}
  function clear_(){if(!Q)return;Y.chars.length=1;Q=null;shoe=null}
  const reg=()=>({TRIPP:Q.TRIPP,BROOKS:Q.BROOKS,FITZ:Q.FITZ,ASHBY:Q.ASHBY}),two=()=>({DARIUS:Q.DARIUS,THEO:Q.THEO.gone?null:Q.THEO});
  const hallTheo=()=>H&&H.npcs.find(n=>n.who==='theo');
@@ -181,10 +196,10 @@ const Afternoon=(()=>{
    if(!director.day&&Q)clear_();if(!director.day){if($S.flag('lib.met'))sayElliot();if(!night_)evening()}return}
   Y=scenes.yard.scene;H=at('hall');if(H&&H.gone)H=null;people();pads();
   if(a.name!=='yard'&&scenes.yard.open.length)for(const n of Y.chars)if(n!==Y.player)Y.animate(n,dt);
-  for(const k in Q){const n=Q[k];if(n.home!==undefined)n.h+=wrap(n.home-n.h)*ease(3,dt)}theo(dt);holdShoe();
+  for(const k in Q){const n=Q[k];if(n.home!==undefined)n.h+=wrap(n.home-n.h)*ease(3,dt)}theo(dt);holdShoe();stroll(dt,p);
   const cam=s.free?null:s.camera().eye;
   if(L){if(a.name==='wing')libDoors(dt,p,cam);walkersDone()}
-  facing(dt,p,s);giveWay(p,s);stepBark(dt);
+  facing(dt,p,s);giveWay(p,s);stepBark(dt);passing(a,p);
   let t=null;if(!cardOpen){if(a.name==='wing')t=library(dt,p)||tucker(p);else if(a.name==='yard')t=quad(dt,p)}
   showTip(cardOpen?null:t);
   if(a.name==='wing'&&L){const w=L.inLib(p.x,p.y,p.z)&&p.y<DY()?'The library':'Main \u00b7 the tower stair',k=w+$S.time.label(),el=s.$('place');if(el.dataset.w!==k){el.dataset.w=k;el.innerHTML='<b>'+w+'</b><span id="floor"></span> \u00b7 Friday '+$S.time.label()}}
@@ -194,5 +209,5 @@ const Afternoon=(()=>{
  // the evening: if he never ran the errand, the book has been brought to his room, and Charlie has texted about it. They came at 10:31, while the evening went by
  function evening(){night_=true;if(!DT||has()||stp()!=='room'&&stp()!=='hall')return;const id='elliot-left-a-book',L=DT.texts[id];if($S.phone.delivered(id))return;$S.after(900,()=>{L.forEach((m,i)=>{$S.phone.receive(m.from,m.text,{nosave:true,silent:i<L.length-1}).at=22*60+31});$S.flag('sms.'+id,L.length);$S.save()})}
  HOOKS.start.push(()=>{if($S.flag('lib.met'))sayElliot()});
- return {wing,said,get people(){return Q},get npcs(){return N},get out(){return out},get outs(){return outs},get noise(){return noise},get door(){return doorL},get brought(){return brought},get tip(){return tip&&tip[0]},get card(){return !!cardOpen},get bark(){return sayEl.style.opacity==='1'?sayEl.textContent:''}}})();
+ return {wing,said,get people(){return Q},stroll,get npcs(){return N},get out(){return out},get outs(){return outs},get noise(){return noise},get door(){return doorL},get brought(){return brought},get tip(){return tip&&tip[0]},get card(){return !!cardOpen},get bark(){return sayEl.style.opacity==='1'?sayEl.textContent:''}}})();
 window.Afternoon=Afternoon;

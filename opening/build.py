@@ -69,7 +69,7 @@ if cast:
         z[key+'anim'] = people['cast'][key].pop('anim')
     z.update(vbin=people['vera'].pop('bin'), vanim=people['vera'].pop('anim'))
     if cast.new:
-        z.update(eanim=people['eli'].pop('anim'), vmorph=people['vera'].pop('morph'), **{k+'morph': people['cast'][k].pop('morph') for k in ('s', 't')})
+        z.update(nbin=people['eli']['night'].pop('bin'), nmorph=people['eli']['night'].pop('morph'), eanim=people['eli'].pop('anim'), vmorph=people['vera'].pop('morph'), **{k+'morph': people['cast'][k].pop('morph') for k in ('s', 't')})
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)

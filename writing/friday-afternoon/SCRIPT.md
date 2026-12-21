@@ -101,6 +101,55 @@ Gus has a blank sheet in front of him and a dictionary.
 - **GUS:** What if I use long ones?
 - **JASPER:** Three.
 
+### overheard: stair-maths · the third-floor landing
+Mr. Hargreaves has caught Teddy between lessons.
+- **HARGREAVES:** What's x, Mr. Lathrop?
+- **TEDDY:** Thank you, sir.
+- **HARGREAVES:** Close.
+
+### overheard: stair-gears · the foot of the tower stair
+Emmett is listening to a car on the drive.
+- **EMMETT:** Hear that? He missed third.
+- **ADRIAN:** Who did?
+- **EMMETT:** Everyone here.
+
+### overheard: quad-lawn · the west path
+The Headmaster and the groundskeeper are looking at a tire track.
+- **PEMBROKE:** Who drove on my lawn, Mr. Briggs?
+- **MR. BRIGGS:** Want it alphabetical?
+- **PEMBROKE:** By donation.
+
+### overheard: quad-track · the north path
+- **COACH DONNELLY:** Drake. Jog.
+- **CALLUM:** I am jogging, Coach.
+- **DASH:** He is. That's it.
+- **COACH DONNELLY:** Laps.
+
+### overheard: quad-cards · the bench by North Hall
+Ford is down one jet ski.
+- **FORD:** Double or nothing.
+- **RAJ:** You have nothing.
+- **FORD:** I have another jet ski.
+- **RAJ:** Your brother has another jet ski.
+
+### overheard: quad-film · the south bench
+- **BRAM:** Say something honest.
+- **PARKER:** I can give you two minutes.
+- **BRAM:** That was it. Cut.
+
+### overheard: quad-towel · the east bench
+Kip has a towel and no shoes. It is October.
+- **SAM:** The ocean's an hour away.
+- **KIP:** I left early.
+
+### overheard: quad-walk · the north-east lawn
+Nate walks three steps behind Father Benedict, exactly like Father Benedict.
+- **NATE:** Bless you, my child.
+- **BENEDICT:** Thank you, Nathaniel.
+
+### overheard: quad-phone · the north bench
+- **HUGO:** It's nine degrees, Mama. They're all wearing coats.
+
 ## 3:40 PM · The Regents · `hall`
 
 ### chirp

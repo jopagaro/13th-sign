@@ -578,6 +578,214 @@
     }
    ],
    "again": []
+  },
+  {
+   "id": "stair-maths",
+   "where": "the third-floor landing",
+   "spot": "Mr. Hargreaves has caught Teddy between lessons.",
+   "who": [
+    "hargreaves",
+    "teddy"
+   ],
+   "lines": [
+    {
+     "who": "HARGREAVES",
+     "text": "What's x, Mr. Lathrop?"
+    },
+    {
+     "who": "TEDDY",
+     "text": "Thank you, sir."
+    },
+    {
+     "who": "HARGREAVES",
+     "text": "Close."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "stair-gears",
+   "where": "the foot of the tower stair",
+   "spot": "Emmett is listening to a car on the drive.",
+   "who": [
+    "emmett",
+    "adrian"
+   ],
+   "lines": [
+    {
+     "who": "EMMETT",
+     "text": "Hear that? He missed third."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "Who did?"
+    },
+    {
+     "who": "EMMETT",
+     "text": "Everyone here."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-lawn",
+   "where": "the west path",
+   "spot": "The Headmaster and the groundskeeper are looking at a tire track.",
+   "who": [
+    "pembroke",
+    "briggs"
+   ],
+   "lines": [
+    {
+     "who": "PEMBROKE",
+     "text": "Who drove on my lawn, Mr. Briggs?"
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "Want it alphabetical?"
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "By donation."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-track",
+   "where": "the north path",
+   "spot": "",
+   "who": [
+    "donnelly",
+    "callum",
+    "dash"
+   ],
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Drake. Jog."
+    },
+    {
+     "who": "CALLUM",
+     "text": "I am jogging, Coach."
+    },
+    {
+     "who": "DASH",
+     "text": "He is. That's it."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "Laps."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-cards",
+   "where": "the bench by North Hall",
+   "spot": "Ford is down one jet ski.",
+   "who": [
+    "ford",
+    "raj"
+   ],
+   "lines": [
+    {
+     "who": "FORD",
+     "text": "Double or nothing."
+    },
+    {
+     "who": "RAJ",
+     "text": "You have nothing."
+    },
+    {
+     "who": "FORD",
+     "text": "I have another jet ski."
+    },
+    {
+     "who": "RAJ",
+     "text": "Your brother has another jet ski."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-film",
+   "where": "the south bench",
+   "spot": "",
+   "who": [
+    "bram",
+    "parker"
+   ],
+   "lines": [
+    {
+     "who": "BRAM",
+     "text": "Say something honest."
+    },
+    {
+     "who": "PARKER",
+     "text": "I can give you two minutes."
+    },
+    {
+     "who": "BRAM",
+     "text": "That was it. Cut."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-towel",
+   "where": "the east bench",
+   "spot": "Kip has a towel and no shoes. It is October.",
+   "who": [
+    "sam",
+    "kip"
+   ],
+   "lines": [
+    {
+     "who": "SAM",
+     "text": "The ocean's an hour away."
+    },
+    {
+     "who": "KIP",
+     "text": "I left early."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-walk",
+   "where": "the north-east lawn",
+   "spot": "Nate walks three steps behind Father Benedict, exactly like Father Benedict.",
+   "who": [
+    "nate",
+    "benedict"
+   ],
+   "lines": [
+    {
+     "who": "NATE",
+     "text": "Bless you, my child."
+    },
+    {
+     "who": "BENEDICT",
+     "text": "Thank you, Nathaniel."
+    }
+   ],
+   "again": []
+  },
+  {
+   "id": "quad-phone",
+   "where": "the north bench",
+   "spot": "",
+   "who": [
+    "hugo"
+   ],
+   "lines": [
+    {
+     "who": "HUGO",
+     "text": "It's nine degrees, Mama. They're all wearing coats."
+    }
+   ],
+   "again": []
   }
  ],
  "texts": [

@@ -32,7 +32,7 @@ class Pack:
         # a gesture over the clip somebody is in (talking from a chair): the same layers the halls use for the hero's body
         rep("sampleW(S,'run',c.ph,c.w[2]/s);if(c.build)","sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)")
         rep("return (d.walk*(1-wr)+d.run*wr)*SC*","return (d.walk*(1-(wr||0))+d.run*(wr||0))*SC*")
-        return "const {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}=(()=>{"+j+"\nreturn {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}})();\nconst castLook=n=>({...(CROWD.s.info.looks[n]||CROWD.t.info.looks[n]),gone:"+json.dumps(AWAY)+".includes(n)?1:0});\n"
+        return "const {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}=(()=>{"+j+"\nreturn {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}})();\nconst castLook=n=>({...(CROWD.s.info.looks[n]||CROWD.t.info.looks[n]),as:n,gone:"+json.dumps(AWAY)+".includes(n)?1:0});\n"
     def glsl(s):
         g=s.gl;a='gloss=.07*m+wet*.42;'
         if a in g:g=g.replace(a,'gloss=min(.07,g*.7)*m+wet*.42;')          # dull painted cloth
@@ -42,6 +42,7 @@ class Pack:
         o={'eli':{'info':j('eli/e.json'),'bin':z('eli/e.bin'),'morph':z('eli/e.morph'),'atlas':u('eli/e.webp','webp')},'motion':{'info':j('motion/motion.json'),'bin':z('motion/motion.bin'),'body':j('motion/skeleton.json')}}
         if s.vera:e='webp' if s.new else 'png';o['vera']={'info':j('vera/f.json'),'bin':z('vera/f.bin'),'anim':z('vera/f.anim'),'atlas':u('vera/f.'+e,e)}
         o['cast']={k:{'info':j('cast/%s.json'%k),'bin':z('cast/%s.bin'%k),'anim':z('cast/%s.anim'%k),'atlas':u('cast/%s.webp'%k,'webp')} for k in ('s','t')}
+        if s.new:o['eli']['night']={'info':j('eli/n.json'),'bin':z('eli/n.bin'),'morph':z('eli/n.morph'),'atlas':u('eli/n.webp','webp')}
         if s.new:o['vera']['morph']=z('vera/f.morph');o['eli']['anim']=z('eli/e.anim');[o['cast'][k].update(morph=z('cast/%s.morph'%k)) for k in ('s','t')]
         return o
     def libs(s):return [(s.d/'motion/motion.js').read_text(),(s.d/'motion/handset.js').read_text(),(HERE/'people.js').read_text()]
@@ -83,7 +84,7 @@ class Pack:
         if name=='yard':
             q.sub("gl.uniform4fv(pr.u.B,pose);","isW(k)||gl.uniform4fv(pr.u.B,pose);")
             i=q.t.index("function drawChars(pr,near){");j=q.t.index("}}",i);f=q.t[i:j];x="gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)";assert f.count(x)==1 or 'ENV.drawHero' in f,f[-300:]
-            f=f.replace(x,"if(k===player)ENV.drawEli(gl,k,()=>drawWoman(k,pr.u,pr===charDepth||near===2?1:0));else{const r=near&&near.length?hypot(k.x-near[0],k.y-near[1]):0;if(pr.u.sock)gl.uniform1f(pr.u.sock,k.sock||0);drawWoman(k,pr.u,pr===charDepth?1:r<4?0:r<10?1:2);if(pr.u.sock)gl.uniform1f(pr.u.sock,0)}gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)");y='for(const k of chars){';assert f.count(y)==1;f=f.replace(y,y+'if(k.gone)continue;');q.t=q.t[:i]+f+q.t[j:]
+            f=f.replace(x,"if(k===player)ENV.drawEli(gl,k,()=>drawWoman(k,pr.u,pr===charDepth||near===2?1:0),pr===charDepth?null:pr.u);else{const r=near&&near.length?hypot(k.x-near[0],k.y-near[1]):0;if(pr.u.sock)gl.uniform1f(pr.u.sock,k.sock||0);drawWoman(k,pr.u,pr===charDepth?1:r<4?0:r<10?1:2);if(pr.u.sock)gl.uniform1f(pr.u.sock,0)}gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)");y='for(const k of chars){';assert f.count(y)==1;f=f.replace(y,y+'if(k.gone)continue;');q.t=q.t[:i]+f+q.t[j:]
             # one shoe off (k.sock), and the shoe by itself (k.shoeOnly): the foot of the same body, everything else drawn together inside it
             q.sub("uniform float fem,blink;","uniform float fem,blink,sock;");q.sub("else if(k==9){base=shoe*f;gloss=.30;sh=26.;}","else if(k==9){base=(sock>.5&&rest.x>1.25?vec3(.035,.04,.065):shoe)*f;gloss=.30;sh=26.;}");q.sub("float pt=vk.w*255.;gloss=vk.z*.22;","if(k==9&&sock>.5&&rest.x>1.25)base=vec3(.035,.04,.065);float pt=vk.w*255.;gloss=vk.z*.22;")
             q.sub("if(isW(c)&&c!==player){setPoseW(c);return}","if(isW(c)&&c!==player){setPoseW(c);if(c.shoeOnly){const S=CROWD[c.model],P=S.pose,N=S.info.bone_names;P.fill(0);N.forEach((n,b)=>{const o=b*12;if(n==='foot_l'||n==='ball_l'||n==='Foot.L'||n==='Toe.L')P[o]=P[o+5]=P[o+10]=1;else{P[o+3]=c.shoeOnly[0];P[o+7]=c.shoeOnly[1];P[o+11]=c.shoeOnly[2]}})}return}")
@@ -126,7 +127,7 @@ class Pack:
         if not s.vera:return q
         q.sub("clip:'idle',...look_}}","clip:'idle',...womanLook(look_)}}")
         q.sub("const chars=[player,...npcs];","""// Vera, in the live talk only: she stands at the front right corner of his desk, her finger tips on it, then goes down the aisle and out by the door
-const VSPOT=[-1.985,4.410],VWAY=[[-1.70,3.4],[-1.70,1.72],[-1.1,1.40],[2.45,1.36],[2.8,.95],[2.8,-1.6]],vera={...makeChar(VSPOT[0],VSPOT[1],-2.75,{...CROWD.f.info.looks.vera_uniform}),still:1,clip:'stand',way:-1,gone:1};npcs.push(vera);
+const VSPOT=[-1.985,4.410],VWAY=[[-1.70,3.4],[-1.70,1.72],[-1.1,1.40],[2.45,1.36],[2.8,.95],[2.8,-1.6]],vera={...makeChar(VSPOT[0],VSPOT[1],-2.75,{...CROWD.f.info.looks.vera_uniform,as:'vera_uniform'}),still:1,clip:'stand',way:-1,gone:1};npcs.push(vera);
 const veraDo=c=>{const v=vera;if(v.clip!==c)Object.assign(v,{clip0:v.clip,idle0:v.idle,clip:c,idle:0,mixT:0})};       // from one clip to the next in 0.6 s
 function veraWalk(dt){const v=vera,q=VWAY[v.way];v.mixT=min(1,(v.mixT??1)+dt/.6);if(!q){v.v=0;return}if(v.y<4.25&&free===TALKCAM.vera)free=TALKCAM.boys;const dx=q[0]-v.x,dy=q[1]-v.y,d=hypot(dx,dy),t=angd(atan2(dx,dy),v.h);v.h+=clamp(t,-2.6*dt,2.6*dt);v.v+=(1.25*max(0,cos(t))**2-v.v)*ease(4,dt);v.x+=sin(v.h)*v.v*dt;v.y+=cos(v.h)*v.v*dt;if(d<.22&&++v.way===VWAY.length){v.gone=1;v.way=-1;v.x=v.y=-50}}
 const chars=[player,...npcs];""")

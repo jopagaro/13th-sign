@@ -144,6 +144,24 @@
   D.scraps["lib-listening"] = [{"who": "MAX", "text": "Is she watching?"}, {"who": "LOUIS", "text": "She doesn't watch. She listens."}, {"who": "MAX", "text": "Can she hear this?"}, {"who": "FINCH", "text": "Yes."}];
   // Gus has a blank sheet in front of him and a dictionary.
   D.scraps["lib-words"] = [{"who": "GUS", "text": "How long is a thousand words?"}, {"who": "JASPER", "text": "Four pages."}, {"who": "GUS", "text": "What if I use long ones?"}, {"who": "JASPER", "text": "Three."}];
+  // Mr. Hargreaves has caught Teddy between lessons.
+  D.scraps["stair-maths"] = [{"who": "HARGREAVES", "text": "What's x, Mr. Lathrop?"}, {"who": "TEDDY", "text": "Thank you, sir."}, {"who": "HARGREAVES", "text": "Close."}];
+  // Emmett is listening to a car on the drive.
+  D.scraps["stair-gears"] = [{"who": "EMMETT", "text": "Hear that? He missed third."}, {"who": "ADRIAN", "text": "Who did?"}, {"who": "EMMETT", "text": "Everyone here."}];
+  // The Headmaster and the groundskeeper are looking at a tire track.
+  D.scraps["quad-lawn"] = [{"who": "PEMBROKE", "text": "Who drove on my lawn, Mr. Briggs?"}, {"who": "MR. BRIGGS", "text": "Want it alphabetical?"}, {"who": "PEMBROKE", "text": "By donation."}];
+  // 
+  D.scraps["quad-track"] = [{"who": "COACH DONNELLY", "text": "Drake. Jog."}, {"who": "CALLUM", "text": "I am jogging, Coach."}, {"who": "DASH", "text": "He is. That's it."}, {"who": "COACH DONNELLY", "text": "Laps."}];
+  // Ford is down one jet ski.
+  D.scraps["quad-cards"] = [{"who": "FORD", "text": "Double or nothing."}, {"who": "RAJ", "text": "You have nothing."}, {"who": "FORD", "text": "I have another jet ski."}, {"who": "RAJ", "text": "Your brother has another jet ski."}];
+  // 
+  D.scraps["quad-film"] = [{"who": "BRAM", "text": "Say something honest."}, {"who": "PARKER", "text": "I can give you two minutes."}, {"who": "BRAM", "text": "That was it. Cut."}];
+  // Kip has a towel and no shoes. It is October.
+  D.scraps["quad-towel"] = [{"who": "SAM", "text": "The ocean's an hour away."}, {"who": "KIP", "text": "I left early."}];
+  // Nate walks three steps behind Father Benedict, exactly like Father Benedict.
+  D.scraps["quad-walk"] = [{"who": "NATE", "text": "Bless you, my child."}, {"who": "BENEDICT", "text": "Thank you, Nathaniel."}];
+  // 
+  D.scraps["quad-phone"] = [{"who": "HUGO", "text": "It's nine degrees, Mama. They're all wearing coats."}];
   // Only if the errand was left undone. It is on the phone when the evening is over.
   D.texts["elliot-left-a-book"] = [{"from": "charlie", "text": "ELLIOT MARSH LEFT A BOOK FOR YOU", "delay": 800}, {"from": "charlie", "text": "ITS ON YOUR DESK", "delay": 2020}, {"from": "charlie", "text": "HE WOULDNT LEAVE", "delay": 2020}];
   const color = {"FINCH": "#7f9c86", "TUCKER": "#b8a47c", "ELLIOT": "#8fa3bf", "TRIPP": "#b9c0cb", "BROOKS": "#8f98a6", "FITZ": "#a7b59a", "ASHBY": "#9aa7c0"};

@@ -1,3 +1,43 @@
-{"characters": [
- {"id": "finch", "who": "FINCH", "name": "Mrs. Finch", "group": "faculty", "year": "Librarian", "age": 64, "look": "Thin, upright, white hair pinned up, a high collar, a dark-green cardigan, glasses on a chain, flat soft shoes.", "personality": "Extremely sensitive to sound. Never raises her voice. Has not needed to since 1971.", "tonight": "At the desk until five.", "friends": [], "enemies": []}
-]}
+{
+ "characters": [
+  {
+   "id": "finch",
+   "who": "FINCH",
+   "name": "Mrs. Finch",
+   "group": "faculty",
+   "year": "Librarian",
+   "age": 64,
+   "look": "Thin, upright, white hair pinned up, a high collar, a dark-green cardigan, glasses on a chain, flat soft shoes.",
+   "personality": "Extremely sensitive to sound. Never raises her voice. Has not needed to since 1971.",
+   "tonight": "At the desk until five.",
+   "friends": [],
+   "enemies": []
+  },
+  {
+   "id": "hargreaves",
+   "who": "HARGREAVES",
+   "name": "Mr. Hargreaves",
+   "group": "faculty",
+   "year": "Mathematics",
+   "age": 55,
+   "look": "Pear-shaped, hair like a dropped nest, a brown cardigan with chalk in the weave, a tie with an equation on it.",
+   "personality": "Expects nothing and is rarely let down.",
+   "tonight": "Marking, at home, with the radio on.",
+   "friends": [],
+   "enemies": []
+  },
+  {
+   "id": "benedict",
+   "who": "BENEDICT",
+   "name": "Father Benedict",
+   "group": "faculty",
+   "year": "Chaplain",
+   "age": 74,
+   "look": "Short, round, white-haired, a cassock with a cardigan over it and cake on the cardigan.",
+   "personality": "Goes deaf at useful moments.",
+   "tonight": "Asleep by nine.",
+   "friends": [],
+   "enemies": []
+  }
+ ]
+}

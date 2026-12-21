@@ -17,7 +17,11 @@ const CAST=[
  // table and two at the far one. Those with a chair are put on it when the chairs are placed (below); id: what main.js finds them by
  {id:'tucker',who:'tucker',look:4,at:[23.3,.9,-2.4],home:-2.4,clip:'idle'},{id:'finch',who:'finch',look:0,at:[29.7,-6.8,-.45],home:-.45,clip:'idle'},
  {id:'elliot',who:'elliot',look:8,at:[23.8,-18.35,0],home:0,clip:'sit',chair:'elliot'},{id:'max',who:'s09',look:6,at:[29.4,-9.45,PI],home:PI,clip:'sittalk',chair:'near0'},{id:'louis',who:'s13',look:9,at:[29.4,-10.95,0],home:0,clip:'sit',chair:'near3'},
- {id:'gus',who:'s05',look:3,at:[29.4,-13.85,PI],home:PI,clip:'sit',chair:'far1'},{id:'jasper',who:'roommate',look:7,at:[29.4,-15.35,0],home:0,clip:'sit',chair:'far2'}],NCH=CAST.length+1,NW=17;
+ {id:'gus',who:'s05',look:3,at:[29.4,-13.85,PI],home:PI,clip:'sit',chair:'far1'},{id:'jasper',who:'roommate',look:7,at:[29.4,-15.35,0],home:0,clip:'sit',chair:'far2'},
+ // the rest of the house and the staff. Upstairs Mr. Hargreaves with Teddy, and someone for Sebastian to talk to; at the foot of the stair Adrian and Emmett; in the library whoever has an essay left
+ {who:'cyrus',look:3,at:[26.95,5.98,-1.85],home:-1.85,clip:'idle'},{who:'hargreaves',look:3,at:[30.35,4.3,.75],home:.75,clip:'talk'},{who:'teddy',look:3,at:[31.0,4.95,-2.4],home:-2.4,clip:'stand'},
+ {who:'adrian',look:3,at:[25.5,-1.55,1.35],home:1.35,clip:'talk'},{who:'emmett',look:3,at:[26.4,-1.35,-1.75],home:-1.75,clip:'idle'},
+ {who:'ansel',look:3,at:[30,-9.4,PI],home:PI,clip:'sit',chair:'near1'},{who:'felix',look:3,at:[30,-15.4,0],home:0,clip:'sit',chair:'far3'},{who:'henry',look:3,at:[24.4,-9.4,PI],home:PI,clip:'sit',chair:'w10'},{who:'s12',look:3,at:[25.6,-13.8,PI],home:PI,clip:'sit',chair:'w21'},{who:'pierce',look:3,at:[28.8,-13.8,PI],home:PI,clip:'sit',chair:'far0'}],NCH=CAST.length+1,NW=17;
 // ---------- Room 12's door as it is seen from here, and the two leaves of the west door; hung in their openings by main.js ----------
 const LEAF=[],LEAFN=[],LEAFS=[];
 {const x=DOOR12,y=CY1+.2,keep=G.length;py(y-.04,-1,x-.455,x+.455,Z3+.012,Z3+2.142,44);py(y-.002,1,x-.455,x+.455,Z3+.012,Z3+2.142,44);for(const s of [-1,1])px(x+s*.455,s,y-.04,y,Z3+.012,Z3+2.142,13);pz(Z3+2.142,x-.455,y-.04,x+.455,y,13);box(x-.42,y-.046,Z3+.05,x+.42,y-.04,Z3+.25,5);ball([x-.37,y-.085,Z3+1.02],.028,5);rod([x-.37,y-.04,Z3+1.02],[x-.37,y-.085,Z3+1.02],.011,5);

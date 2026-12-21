@@ -134,7 +134,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(need.includes('wing'))await installSchoolwalk(hero,PACK,Z);
  PACK.zip=PACK.hall=PACK.yard=PACK.people=null;
  for(const n of need){scenes[n].home=id==='service-entrance';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
- SHARED.img=null;SHARED.bin=null;SHARED.anim=null;if(window.People)People.data=People.cast=null;
+ SHARED.img=null;SHARED.bin=null;SHARED.anim=null;if(window.People)People.data=People.cast=People.night=null;
  const C=at('classroom'),H=at('hall'),R=at('room'),Y=at('yard');
  if(H){H.ENV.lampK=(i,e)=>i<H.LOW0?1-smooth(-5.5,-8.5,e[1]):e[1]<.2?1:smooth(-2.2,-3.6,e[0])*smooth(4.6,3.2,e[1]);H.ENV.stairs=()=>director.stairs();H.ENV.is207=()=>!!(D.r7&&D.r7.to)||scenes.hall.open.some(d=>d.name==='207');
   H.ENV.open207=()=>{if(Object.values(D).some(o=>o.d.isOpen))return;D.r7.swing(1);doorSound('open',{gain:.6})}}

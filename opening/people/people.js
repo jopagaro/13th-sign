@@ -7,17 +7,25 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
  // what a set puts on the graphics card is written down with the set, not with the scene that happened to make it
  function made(f,S){const own=S?S.own:[],W=WebGL2RenderingContext.prototype,was={};for(const n of MADE){was[n]=Object.getOwnPropertyDescriptor(GL,'create'+n);GL['create'+n]=function(){const o=W['create'+n].call(GL);own.push([n,o]);return o}}
   try{const r=f();if(!S)r.own=own;return r}finally{for(const n of MADE)if(was[n])Object.defineProperty(GL,'create'+n,was[n]);else delete GL['create'+n]}}
- const P={on:false,held:0,
+ const P={on:false,held:0,dark:false,night:null,
   async load(D,z,unzip){info=D.eli.info;LIB=Motion.load(D.motion.info,(await unzip(z.mbin)).buffer);BODY=Motion.body(D.motion.body);
    const L=Object.values(info.looks)[0];
    A=Motion.actor(LIB,BODY,{seed:3,tall:L.tall,own:info.kind===4?'':'_b',ground:(x,y)=>{const [a,b]=back(x,y),e=active,p=e.scene.player;return F.z+(p.job?p.z:e.scene.gz(a,b))}});
    P.actor=A;P.on=true;P.data={info,bin:await unzip(z.ebin),morph:await unzip(z.emorph),anim:z.eanim?await unzip(z.eanim):new Uint8Array(0),atlas:D.eli.atlas};
+   if(D.eli.night){const N=D.eli.night;P.night={info:N.info,bin:await unzip(z.nbin),morph:await unzip(z.nmorph),anim:P.data.anim,atlas:N.atlas}}
    const T={};for(const k of ['s','t'])T[k]={...D.cast[k],bin:await unzip(z[k+'bin']),anim:await unzip(z[k+'anim']),...(z[k+'morph']?{morph:await unzip(z[k+'morph'])}:{})};P.cast={school:T.s,teachers:T.t};
-   if(window.Sign13)Sign13.on('line',who=>{said=/^eli/i.test(who)?performance.now():0})},
+   if(window.Sign13)Sign13.on('line',(who,l)=>{said=/^eli/i.test(who)?performance.now():0;P.say(who,Math.min(2800,500+60*((l&&l.text)||'').length))})},
+  // whoever speaks moves his mouth: the name in the script, the look it goes with (castkit/cast.py), and for how long
+  AS:{tripp:'s08',brooks:'s14',fitz:'s06',gus:'s05',max:'s09',louis:'s13',jasper:'roommate',wes:'s07',nico:'s04',miles:'s10',owen:'s11',rhys:'s12',vera:'vera_uniform'},voice:null,talker:null,
+  say(who,ms){const k=String(who).toLowerCase().replace(/^(mrs?\.|miss|coach|father) /,'');P.voice=k==='eli'?null:{k:P.AS[k]||k,till:performance.now()+ms}},
+  lips(s){if(P.talker){P.talker.mouth=null;P.talker=null}const v=P.voice;if(!v)return;const t=performance.now();if(t>v.till){P.voice=null;return}const p=s.player,L=(s.npcs&&s.npcs.length?s.npcs:s.chars||[]).filter(q=>q&&!q.gone&&q!==p&&(q.as===v.k||q.id===v.k));if(!L.length)return;
+   const q=L.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<=Math.hypot(b.x-p.x,b.y-p.y)?a:b),w=t/1000;q.mouth=[.14+.42*Math.max(0,Math.sin(w*16.3)*Math.sin(w*5.1+1)),.32*Math.max(0,Math.sin(w*8.7)),.32*Math.max(0,Math.sin(w*7.3+2))];P.talker=q},
   // the meshes and pictures of everybody are made once for all scenes, and given back with the last scene that shows them
   sets:{},
-  hooks(env){env.sets=[];env.peopleSet=(k,make)=>{env.sets.push(k);const s=P.sets[k]||(P.sets[k]=made(make));if(k==='e')set=s;return s};
-   env.peopleTex=async(S,tex)=>{await (S.pic||(S.pic=(async()=>{const im=new Image;im.src=S.src;await im.decode();made(()=>{S.tex=tex(im)},S);S.src=null})()));return true};
+  // his clothes: the school's by day, his own from the evening on. Both bodies have one skeleton, so only what is drawn changes
+  dress(n){P.dark=n;if(set&&set.wear)Object.assign(set,set.wear[n?1:0])},
+  hooks(env){env.sets=[];env.peopleSet=(k,make)=>{env.sets.push(k);const s=P.sets[k]||(P.sets[k]=made(k==='e'&&P.night?()=>{const day=make(),was={...P.data};Object.assign(P.data,P.night);const ev=make();Object.assign(P.data,was);const of=q=>({info:q.info,vao:q.vao,part:q.part,src:q.src,tex:null});return Object.assign(day,{wear:[of(day),of(ev)]})}:make));if(k==='e'){set=s;P.dress(P.dark)}return s};
+   env.peopleTex=async(S,tex)=>{await (S.pic||(S.pic=(async()=>{const im=new Image;im.src=S.src;await im.decode();made(()=>{S.tex=tex(im)},S);S.src=null;for(const w of S.wear||[]){if(w.src===im.src){w.tex=S.tex;w.src=null;continue}const i2=new Image;i2.src=w.src;await i2.decode();made(()=>{w.tex=tex(i2)},S);w.src=null}if(S.wear)P.dress(P.dark)})()));return true};
    env.eliPose=m=>A.matrices(m);env.eliAt=()=>{const p=env.scene?env.scene.player:null;if(!A.S||!seen){Object.assign(out,p||{},{roll:0,pit:0});return out}let x,y,z=seen.z-F.z,h=seen.h-F.k;[x,y]=back(seen.x,seen.y);
      if(env!==active){const d=active.open.find(o=>o.other(active)===env);if(d){[x,y,z]=d.map(active,[x,y,z]);h+=d.turn(active)}else{x=p.x;y=p.y;z=p.z;h=p.h}}out.x=x;out.y=y;out.z=z;out.h=h;return out};
    env.drawEli=(gl,k,go,u)=>env.drawHero(gl,0,env.hero,u?()=>{go();env.phoneIn(gl,u)}:go);
@@ -28,7 +36,7 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
   cross(d,from){const k=F.k-d.turn(from),m=d.map(from,[0,0,0]),[a,b]=rot(k,m[0],m[1]);F={k,x:F.x-a,y:F.y-b,z:F.z-m[2]}},
   reset(){F={k:0,x:0,y:0,z:0};tag=''},
   // which standing clip, and where he stands for it. Seated clips are placed by the spot he stands up to: the seat is behind it
-  step(dt){const e=active,s=e.scene,p=s.player,n=e.name;let x=p.x,y=p.y,z=p.z,h=p.h,want=p.crouch||p.job&&p.job.kind!=='car'?'crouch':'idle',fade=.35,car=null;p.roll=p.pit=0;
+  step(dt){const e=active,s=e.scene,p=s.player,n=e.name,dark=!director.day||director.lapse>.5;if(dark!==P.dark)P.dress(dark);let x=p.x,y=p.y,z=p.z,h=p.h,want=p.crouch||p.job&&p.job.kind!=='car'?'crouch':'idle',fade=.35,car=null;p.roll=p.pit=0;
    if(n==='classroom'&&p.seat>0){const k=sm(p.seat);x=p.x+Math.sin(p.h)*P.desk*k;y=p.y+Math.cos(p.h)*P.desk*k;if(!p.rise)want='sit';fade=.55}
    if(n==='room'){const down=e.sit&&director.seat>=1,k=down?director.seated:1-s.rise;if(k>0){x=s.STAND[0]+P.bed*(1);y=s.STAND[1];want=k>=(down?.999:.999)?'sitbed':'';
      if(down&&tag!=='down'&&k<1){tag='down';A.play('sitdown',{in:.12,rate:1.55,then:'sitbed'})}if(!down&&k<1&&tag!=='up'){tag='up';A.play('standup',{in:.12,out:.3,rate:1.75,then:'idle'})}}
@@ -48,7 +56,7 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
    // he moves his hands a little when he speaks, if he is on his feet
    const me=window.Sign13&&Sign13.dialogue.active&&said;if(me&&!talk&&want==='idle'&&!tel)talk=A.play('talk2',{part:'upper',in:.4,out:.5});else if(!me&&talk){A.stop(talk);talk=null}
    const w=said&&performance.now()-said<2600&&window.Sign13&&Sign13.dialogue.active?1:0,t=performance.now()/1000;p.mouth=w?[.18+.32*Math.max(0,Math.sin(t*17)*Math.sin(t*5.3+1)),.35*Math.max(0,Math.sin(t*9.1)),.35*Math.max(0,Math.sin(t*7.7+2))]:[0,0,0];
-   const [X,Y,Z]=to(x,y,z);A.update(dt,X,Y,Z,h+F.k);seen={x:X,y:Y,z:Z,h:h+F.k}},
+   const [X,Y,Z]=to(x,y,z);A.update(dt,X,Y,Z,h+F.k);P.lips(s);seen={x:X,y:Y,z:Z,h:h+F.k}},
   desk:.54,bed:.02,
   // ---------- a door with his hand: the clip is joined where he reaches out, so it takes no longer than the door itself does. Running, or too far away, he goes through as before
   // knob: its place in the scene; h: the way he faces; go(): swings the door
@@ -64,5 +72,5 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
   // in the hand bone's bind place: the box's own axes, then that bone's matrix does the rest
   const m=set.pose,hb=A.bone(23),B=new Float32Array(set.pose.length),M=r=>hb.subarray(r*4,r*4+4),sc=1/(BODY.scale||1.088);gl.bindVertexArray(box);gl.uniform1f(u.fem,0);
   for(const [c,z,col] of HANDSET){const at=[0,1,2].map(i=>H.at[i]+(H.axes[0][i]*c[0]+H.axes[1][i]*c[1]+H.axes[2][i]*c[2])*sc);for(let r=0;r<3;r++){const q=M(r);for(let j=0;j<3;j++)B[r*4+j]=(q[0]*H.axes[j][0]+q[1]*H.axes[j][1]+q[2]*H.axes[j][2])*z[j]*sc;B[r*4+3]=q[0]*at[0]+q[1]*at[1]+q[2]*at[2]+q[3]}
-   gl.uniform4fv(u.B,B);gl.uniform3fv(u.shirt,col[2]>1?col.map(v=>v*14):col);gl.drawArrays(gl.TRIANGLES,0,36)}gl.uniform4fv(u.B,m)}
+   gl.uniform4fv(u.B,B);gl.uniform3fv(u.shirt,col[2]>1?col.map(v=>v*(env.name==='yard'?4:14)):col);gl.drawArrays(gl.TRIANGLES,0,36)}gl.uniform4fv(u.B,m)}
  return P})();
