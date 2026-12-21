@@ -9477,12 +9477,15 @@ function rounds(H){
  H.$('place').innerHTML='<b>North Hall</b><span id="floor">ground floor</span><span id="clock"></span>';
  const checks=Sign13Data.barks.caldwell_room_checks;
  const route=checks.map((b,i)=>({x:i<3?1:-1,y:[11,15,19,14,23,27][i],wait:3,face:i<3?PI/2:-PI/2,tag:i+1}));
- route.push({x:1,y:32.5,wait:90,face:PI/2,tag:7});
+ // she waits beside 207, not in front of it: the hall is 1.42 m from its middle to the wall here and she keeps him half a metre off,
+ // so standing at y 32.5 she would close the doorway and he could never go to bed
+ const AT207={x:1,y:33.4};
+ route.push({...AT207,wait:90,face:PI,tag:7});
  let late=$S.flag('home.won')===0;
  const caught=()=>{
    if(!late){late=true;$S.flag('home.caught',1);H.hush();H.say('MRS. CALDWELL','Mr. Ophiuchus. Room 207. Now.')}
  };
- const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?32.5:10,h:0,route,range:7,hearing:.8}],
+ const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?AT207.y:10,h:late?PI:0,route,range:7,hearing:.8}],
    onCaught:caught,onWaypoint(g,w){
      if(w.tag===7){caught();return}
      if(Math.abs(g.y-H.player.y)<12){const b=checks[w.tag-1];H.say(b.who,b.text)}
