@@ -635,42 +635,28 @@ const BOXES=[...STOOLS.map(y=>[SX-.42,y-.4,BF,y+.4]),[-4.1,RY-1.2,-.6,RY],[.6,RY
  ...CHAIRS.map(x=>[x-.62,18.66,x+.62,19.82])];
 const floorZ=(x,y)=>y>LY+.3?PZ:y>LY?.15:0;
 const CAM=[[-1.06,VY+.34,1.06,.6],[ML+.32,.3,BF-.14,LY],[BF-.14,.3,MR-.34,B0-.3],[-RX+.34,LY,RX-.34,RY-.3]];
-// who is here. model:'f' is drawn with the women's model when it is packed in (outfit, face, hairdo, shoe and metal are for her), otherwise with the hero in
-// the same colours. In CAST, clip is what the hero's model does and wc what she does; z lifts the hero onto a bar stool, wz (and wx, wy) her.
-// man names one of the men's ready-made looks (media/m.*; face swaps the head), with wc, wz, wx and wy as for the women; without them the hero in the tints of look stands in.
-const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86],model:'eli',note:'Eli'},
- {model:'f',outfit:'cami',face:0,hairdo:'pony',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.68,.68,.7],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'bartender'},
- {model:'f',outfit:'slip',face:1,hairdo:'waves',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.66,.49,.31],trousers:[.66,.49,.31],shoe:[.42,.31,.17],metal:[.78,.6,.32],note:'Aria Bellini, the only one in champagne silk'},
- {model:'f',outfit:'halter',face:0,hairdo:'bob',hair:[3.7,3.75,3.4],skin:[1,1,1],sweater:[.11,.11,.125],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'Vera\u2019s friend'},
- {model:'f',outfit:'backless',face:1,hairdo:'updo',hair:[1.9,1,.65],skin:[1,1,1],sweater:[.03,.05,.17],trousers:[.03,.05,.17],shoe:[.02,.02,.022],metal:[.75,.58,.3],note:'Vera\u2019s friend'},
- {sweater:[.6,.6,.64],hair:[.42,.42,.5],skin:[.72,.66,.62],trousers:[.025,.025,.03],shirt:[.8,.8,.84],model:'eli',note:'pale sweater'},
- {sweater:[.03,.03,.036],hair:[.45,.42,.45],skin:[.95,.9,.88],trousers:[.02,.02,.024],shirt:[.05,.05,.06],model:'eli',note:'all in black'},
- {model:'f',outfit:'cami',face:3,hairdo:'sidepart',hair:[3,2.75,2.2],skin:[1,1,1],sweater:[.4,.42,.5],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'silver top'},
- {model:'f',outfit:'lbd',face:2,hairdo:'curlbob',hair:[.34,.36,.42],skin:[1,1,1],sweater:[.17,.018,.045],trousers:[.17,.018,.045],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'wine dress'},
- {model:'f',outfit:'cami',face:0,hairdo:'updo',hair:[1.15,1.1,1.05],skin:[1,1,1],sweater:[.1,.115,.15],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'slate top'},
- {model:'f',outfit:'racer',face:4,hairdo:'vera',hair:[0.95,0.8,0.66],skin:[1,1,1],sweater:[0.014,0.014,0.017],trousers:[0.02,0.02,0.022],shoe:[0.02,0.02,0.022],metal:[0.78,0.78,0.8],note:'Vera Moretti'},
- {model:'f',outfit:'slip',face:1,hairdo:'sleek',hair:[1.55,1.2,1],skin:[1,1,1],sweater:[.34,.17,.22],trousers:[.34,.17,.22],shoe:[.2,.1,.12],metal:[.75,.58,.3],note:'rose slip'},
- {model:'f',outfit:'backless',face:2,hairdo:'updo',hair:[.34,.36,.42],skin:[1,1,1],sweater:[.28,.012,.02],trousers:[.28,.012,.02],shoe:[.05,.01,.012],metal:[.75,.58,.3],note:'red dress'},
- {model:'f',outfit:'slip',face:0,hairdo:'swept',hair:[1.9,1,.65],skin:[1,1,1],sweater:[.012,.12,.075],trousers:[.012,.12,.075],shoe:[.02,.02,.022],metal:[.75,.58,.3],note:'emerald slip'},
- {model:'f',outfit:'halter',face:3,hairdo:'pony',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.62,.58,.5],trousers:[.022,.022,.026],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'ivory halter'},
- {model:'f',outfit:'lbd',face:3,hairdo:'bob',hair:[4.5,5.2,5.6],skin:[1,1,1],sweater:[.03,.03,.036],trousers:[.03,.03,.036],shoe:[.02,.02,.022],metal:[.72,.72,.74],note:'black dress'}];
-const CAST=[{who:'bartender',x:3.08,y:7.5,h:-PI/2-.2,look:1},{who:'second bartender',x:3.08,y:12.9,h:-PI/2+.35,look:6,man:'barman',wc:'idle'},
- {who:'Vera\u2019s friend',x:1.3,y:5.52,h:.3,look:3,clip:'talk'},{who:'Vera\u2019s friend',x:1.27,y:6.46,h:PI-.25,look:4,wc:'stand'},   // the pair talking
- {who:'Aria',x:1.31,y:11.55,h:PI/2+.55,look:2,wc:'stand'},                      // alone at the bar, in the blue of the back bar
- {who:'guest',x:SX+.04,y:8.7,h:PI/2,look:14,clip:'sit',z:.28,wc:'stool',wz:0},{who:'guest',x:SX+.2,y:13.9,h:PI/2,look:5,clip:'sit',z:.31,man:'charcoal_blazer',wc:'stool',wz:0,wx:SX+.04},   // on stools
- {who:'guest',x:-3.6,y:3.35,h:PI/2,look:8,clip:'sit',wc:'sitglass',wz:-.035},{who:'guest',x:-3.42,y:3.35+.5,h:PI,look:9,clip:'sit',wc:'sittalk',wz:-.035},              // booths
- {who:'guest',x:-3.6,y:6.95,h:PI/2,look:6,clip:'sit',man:'slate_knit',wc:'sit',wz:-.035,wx:-3.8},{who:'guest',x:-3.42,y:6.95-.5,h:0,look:12,clip:'sit',wc:'sitx',wz:-.035},
- {who:'guest',x:-3.42,y:10.55-.5,h:0,look:13,clip:'sit',wc:'sittalk',wz:-.035},{who:'guest',x:-3.42,y:10.55+.5,h:PI,look:5,clip:'sit',man:'white_shirt',wc:'sitglass',wz:-.035,wy:11.25},
- {who:'guest',x:-3.6,y:14.15,h:PI/2,look:15,clip:'sit',wc:'sitx',wz:-.035},
- {who:'guest',x:-2.86,y:20.97,h:PI,look:14,clip:'sit',z:PZ,wc:'sitglass',wz:PZ-.035},{who:'guest',x:-1.86,y:20.97,h:PI,look:7,clip:'sit',z:PZ,wc:'sittalk',wz:PZ-.035},{who:'guest',x:2.35,y:20.97,h:PI,look:5,clip:'sit',z:PZ,man:'wine_shirt',wc:'sittalk',wz:PZ-.035,wy:21.17},   // the sofas
- {who:'guest',x:1.73,y:19.6,h:0,look:3,clip:'sit',z:PZ,wc:'sitx',wz:PZ-.065},                                                                   // a club chair, back to the room
- {who:'DJ',x:0,y:21.68,h:PI,look:6,clip:'talk',z:PZ,man:'dj',face:7,wc:'dj'},
- {who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,look:10,wc:'stand'},                                                                                // watching, across the room
- {who:'dancer',x:-1.05,y:19.75,h:.5,look:12,dance:0,wc:'dance'},{who:'dancer',x:.42,y:20.12,h:-.5,look:9,dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,look:4,dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,look:15,dance:1.7,wc:'dance'},
- {who:'guest',x:4.0,y:18.45,h:PI/2+.2,look:14,wc:'glass'},{who:'guest',x:3.98,y:20.4,h:PI/2-.25,look:12,clip:'talk',wc:'stand'},                          // at the window, dark against the harbour
- {who:'guest',x:-3.95,y:19.0,h:.4,look:8,clip:'talk'},{who:'guest',x:-3.55,y:19.8,h:PI+.35,look:13,wc:'glass'},
- {who:'guest',x:2.25,y:15.15,h:.75,look:11,clip:'talk'},{who:'guest',x:2.85,y:15.75,h:PI+.75,look:9,wc:'glass'},                              // round the end of the bar
- {who:'guest',x:-2.12,y:16.45,h:.9,look:15,clip:'talk'},{who:'guest',x:-1.62,y:16.98,h:.9+PI,look:6,man:'ink_shirt',wc:'glass'}];                          // a pair standing by the step
+// who is here: her names one of the women's looks (../altair-one/cast/f.*), man one of the men's (m.*); castkit/cast.py says who they are. LOOKS: the player, and
+// the old hero in two tints for a page without them (then clip is what he does and z lifts him onto a seat). wc is what she or he does, wz (wx, wy) where
+const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86],model:'eli'},
+ {sweater:[.6,.6,.64],hair:[.42,.42,.5],skin:[.72,.66,.62],trousers:[.025,.025,.03],shirt:[.8,.8,.84],model:'eli'},
+ {sweater:[.03,.03,.036],hair:[.45,.42,.45],skin:[.95,.9,.88],trousers:[.02,.02,.024],shirt:[.05,.05,.06],model:'eli'}];
+const CAST=[{who:'bartender',x:3.08,y:7.5,h:-PI/2-.2,her:'bartender'},{who:'second bartender',x:3.08,y:12.9,h:-PI/2+.35,man:'barman',wc:'idle'},
+ {who:'Vera\u2019s friend',x:1.3,y:5.52,h:.3,her:'friend',clip:'talk'},{who:'Vera\u2019s friend',x:1.27,y:6.46,h:PI-.25,her:'friend2',wc:'stand'},   // the pair talking
+ {who:'Aria',x:1.31,y:11.55,h:PI/2+.55,her:'aria',wc:'stand'},                      // alone at the bar, in the blue of the back bar, the only one in champagne silk
+ {who:'guest',x:SX+.04,y:8.7,h:PI/2,her:'ivory',clip:'sit',z:.28,wc:'stool',wz:0},{who:'Leonardo',x:SX+.2,y:13.9,h:PI/2,clip:'sit',z:.31,man:'leonardo',wc:'stool',wz:0,wx:SX+.04},   // on stools
+ {who:'guest',x:-3.6,y:3.35,h:PI/2,her:'wine',clip:'sit',wc:'sitglass',wz:-.035},{who:'guest',x:-3.42,y:3.35+.5,h:PI,her:'slate',clip:'sit',wc:'sittalk',wz:-.035},              // booths
+ {who:'Grant',x:-3.6,y:6.95,h:PI/2,clip:'sit',man:'grant',wc:'sit',wz:-.035,wx:-3.8},{who:'Coralie',x:-3.42,y:6.95-.5,h:0,her:'coralie',clip:'sit',wc:'sitx',wz:-.035},
+ {who:'guest',x:-3.42,y:10.55-.5,h:0,her:'gold',clip:'sit',wc:'sittalk',wz:-.035},{who:'guest',x:-3.42,y:10.55+.5,h:PI,clip:'sit',man:'white_shirt',wc:'sitglass',wz:-.035,wy:11.25},
+ {who:'guest',x:-3.6,y:14.15,h:PI/2,her:'black',clip:'sit',wc:'sitx',wz:-.035},
+ {who:'guest',x:-2.86,y:20.97,h:PI,her:'silver',clip:'sit',z:PZ,wc:'sitglass',wz:PZ-.035},{who:'guest',x:-1.86,y:20.97,h:PI,her:'cobalt',clip:'sit',z:PZ,wc:'sittalk',wz:PZ-.035},{who:'guest',x:2.35,y:20.97,h:PI,clip:'sit',z:PZ,man:'wine_shirt',wc:'sittalk',wz:PZ-.035,wy:21.17},   // the sofas
+ {who:'guest',x:1.73,y:19.6,h:0,her:'umber',clip:'sit',z:PZ,wc:'sitx',wz:PZ-.065},                                                                   // a club chair, back to the room
+ {who:'DJ',x:0,y:21.68,h:PI,clip:'talk',z:PZ,man:'dj',wc:'dj'},
+ {who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,her:'vera',wc:'stand'},                                                                                // watching, across the room
+ {who:'dancer',x:-1.05,y:19.75,h:.5,her:'red',dance:0,wc:'dance'},{who:'dancer',x:.42,y:20.12,h:-.5,her:'plum',dance:.5,wc:'sway'},{who:'dancer',x:-.75,y:18.8,h:.5,her:'rose',dance:1.1,wc:'sway'},{who:'dancer',x:.98,y:18.95,h:-.6,her:'ink',dance:1.7,wc:'dance'},
+ {who:'guest',x:4.0,y:18.45,h:PI/2+.2,her:'emerald',wc:'glass'},{who:'guest',x:3.98,y:20.4,h:PI/2-.25,her:'dove',clip:'talk',wc:'stand'},                          // at the window, dark against the harbour
+ {who:'guest',x:-3.95,y:19.0,h:.4,her:'noir',clip:'talk'},{who:'guest',x:-3.55,y:19.8,h:PI+.35,her:'scarlet',wc:'glass'},
+ {who:'guest',x:2.25,y:15.15,h:.75,her:'teal',clip:'talk'},{who:'Bianca',x:2.85,y:15.75,h:PI+.75,her:'bianca',wc:'glass'},                              // round the end of the bar
+ {who:'guest',x:-2.12,y:16.45,h:.9,her:'copper',clip:'talk'},{who:'Conrad',x:-1.62,y:16.98,h:.9+PI,man:'conrad',wc:'glass'}];                          // a pair standing by the step
 if(CAST.length+1!==NC)throw Error('NC should be '+(CAST.length+1));
 const MOv=new Float32Array(moons.flatMap(m=>m.o)),MAv=new Float32Array(moons.flatMap(m=>m.a));
 G=GO.concat(GM,GF,GG);const nSolid=GO.length/9,nWall=GM.length/9,nFloor=GF.length/9,nGlass=GG.length/9;
@@ -934,7 +920,7 @@ function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?c
 function setPose(c){if(isW(c))return setPoseW(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;still(c.M,c.clip,c.idle,c.w[0]/s*m);if(m<1)still(c.M,c.clip0,c.idle0,c.w[0]/s*(1-m));sample(c.M,'walk',c.ph,c.w[1]/s);sample(c.M,'run',c.ph,c.w[2]/s)}
 // change what someone is doing without a jump
 function play(c,clip){if(c.clip===clip)return;c.clip0=c.clip;c.idle0=c.idle;c.clip=clip;c.idle=0;c.mixT=0}
-const player=makeChar(START.x,START.y,START.h,LOOKS[0]),npcs=CAST.map(c=>[c,M_M&&c.man?{...M_INFO.looks[c.man],...(c.face!==undefined?{face:c.face}:{})}:LOOKS[c.look]]).map(([c,l])=>({...makeChar(c.x,c.y,c.h,l),...c,...(c.wc&&CROWD[l.model]?{clip:c.wc,z:c.wz??c.z,x:c.wx??c.x,y:c.wy??c.y}:{}),h0:c.h,still:1})).map(n=>({...n,clip:n.clip||'idle',z:n.z||0,z0:n.z||0}));
+const player=makeChar(START.x,START.y,START.h,LOOKS[0]),lookOf=c=>M_M&&c.man?M_INFO.looks[c.man]:W_M&&c.her?W_INFO.looks[c.her]:LOOKS[c.man?2:1],npcs=CAST.map(c=>[c,lookOf(c)]).map(([c,l])=>({...makeChar(c.x,c.y,c.h,l),...c,...(c.wc&&CROWD[l.model]?{clip:c.wc,z:c.wz??c.z,x:c.wx??c.x,y:c.wy??c.y}:{}),h0:c.h,still:1})).map(n=>({...n,clip:n.clip||'idle',z:n.z||0,z0:n.z||0}));
 const chars=[player,...npcs];
 
 // ---------- painted wall art, signs and door numbers ----------

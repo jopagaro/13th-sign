@@ -263,13 +263,14 @@ function converse(id,{to={},cue,letterbox}={}){
  let last=ring.who[0];
  const rest=n=>ring.was.has(n)?ring.was.get(n)[0]:'stand';
  return campaign.dialogue.play(id,{letterbox,onLine(name,line,i,info){
+  for(const n of ring.who)n.says=0;
   if(!name||info&&info.skipped){if(!name){player.clip='idle';cue&&cue(line,info&&info.skipped)}return}
   const say=name==='ELI'?player:cast(name)||last,hear=say===player?last:to[i]?cast(to[i]):player;
-  if(say!==player)last=say;
+  if(say!==player){last=say;say.says=performance.now()}
   player.clip=say===player?'talk':'idle';
   for(const n of ring.who)if(!n.path)n.clip=n===say&&!/glass/.test(rest(n))?'talk':rest(n)==='talk'?'stand':rest(n);
   turnTo(say,hear);
- }}).then(()=>{player.clip='idle';for(const n of ring.who)if(!n.path)n.clip=rest(n)});
+ }}).then(()=>{player.clip='idle';for(const n of ring.who){n.says=undefined;if(!n.path)n.clip=rest(n)}});
 }
 // the walking camera again. toward: a place he goes to next; it settles as near to that direction as there is room for it
 function disperse(toward){

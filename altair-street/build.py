@@ -14,14 +14,8 @@ snd=r.parent/"audio"/"sound13.js"   # the shared sound layer; the street runs si
 # the old Eli (media/hero.*) is no longer drawn; the engine still counts in his clips and the car's two
 data={'info':json.loads((m/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png'),
       'veh':{'meshes':meshes,'bin':base64.b64encode(blob).decode()}}
-# Use the club atlas so Aria keeps her face, hair and dress outside.
-club=r.parent/'altair'/'media'
-women=json.loads((club/'f.json').read_text())
-women['looks'].update(json.loads((m/'f.json').read_text())['looks'])
-def female(name): return base64.b64encode((club/name).read_bytes()).decode()
-data['women']={'info':women,'bin':female('f.bin'),'anim':female('f.anim'),'atlas':'data:image/png;base64,'+female('f.png')}
-# the men (media/m.*), the same way
-if (m/'m.bin').exists():data['men']={'info':json.loads((m/'m.json').read_text()),'bin':b('m.bin'),'anim':b('m.anim'),'atlas':'data:image/jpeg;base64,'+b('m.jpg')}
+# everybody else: the women and the men of ../altair-one/cast (../castkit/cast.py)
+for k,n in (('f','women'),('m','men')):data[n]=night.people(r.parent/'altair-one/cast'/k)
 # getting out of the car: ../entercar's script, car mesh and the two clips, added to the hero's own (left out if that folder is missing)
 ec=r.parent/'entercar';ecjs=''
 if (ec/'entercar.js').exists():
@@ -44,9 +38,6 @@ code=(r/'street.js').read_text()
 libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())
 for f in ('crowd.js','crowd.glsl.js'):code=code.replace('/*#'+f+'*/',own[f])   # the loader and shader text of the crowd
 out=(r/'street.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace("/*sound*/",snd.read_text() if snd.exists() else "").replace("/*entercar*/",ecjs).replace("/*code*/",eli(code))
-# the men come from two MIT libraries: their licence texts travel inside the page
-lic=m/'LICENSES-men.txt'
-if lic.exists():out+='\n<script type="text/plain" id="credits">\n'+lic.read_text()+'</script>\n'
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
 (r/'The-13th-Sign-Altair-Street.html').write_text(out);print('wrote',len(out)//1024,'kB')

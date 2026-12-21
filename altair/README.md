@@ -47,7 +47,7 @@ Almost all of it is black. What you see, you see by a few lights and their refle
 - **Light.** 12 point lights, 13 strip lights (each optionally shadowed by one straight edge), 4 moving spots. The pinlights are two small pictures drawn at load: sharp dots for the ceiling and its reflections, soft pools for the light they throw down.
 - **The view** is painted once at load by `paintCity()` into a 4096 x 1024 picture, 240 degrees round, and looked up by direction, so it slides as you move. The shader moves the water and blinks the beacons.
 - **Speed.** A depth-only pass first, lighter meshes for people more than 2.6 m away and in reflections, all glows in one draw call. About 14 ms a frame at 1920 x 1080 and 9 ms at 1280 x 720 on an Apple M5. `pace()` lowers the resolution if a machine cannot keep up.
-- **The women** are a second model with its own skeleton (42 bones), clips, outfits and shading, packed from the local character sources by `build.py`. **The men** are a third, in the same format, in `media/m.*`. `crowd.js` loads and draws both and `crowd.glsl.js` shades them; `build.py` puts the two files where `altair.js` names them. Do not run `patch_engine.py` or `apply_scene.py` on this folder again. Hair stays at full detail out to 12 m (the `hairLod` argument of `drawWoman`), since the lighter meshes lose strands. The hero's model key is `eli`. In `CAST`, `wc` is the clip she plays and `wz` her height; `man` names one of the men's looks, `face` swaps his head, and `wx`, `wy` move him onto the seat; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
+- **The women** and **the men** are two sets of the game's own cast, each on its own skeleton: `../altair-one/cast/f.*` and `m.*`, made by `../castkit/cast.py` (place `altair`). The old sets in `media/` are no longer read here (`routes/regents` and `beaumont` still bake from `media/f.*`). `crowd.js` loads and draws both and `crowd.glsl.js` shades them; `build.py` puts the two files where `altair.js` names them. Do not run `patch_engine.py` or `apply_scene.py` on this folder again. Hair stays at full detail out to 12 m (the `hairLod` argument of `drawWoman`), since the lighter meshes lose strands. The hero's model key is `eli`. In `CAST`, `her` and `man` name one of the looks, `wc` is the clip and `wz` the height; `wx`, `wy` move somebody onto the seat; whoever wears a long skirt stands; every sitting clip has its origin at the feet, not the seat. Without the model files everyone falls back to the hero.
 - **Faces** get a warm key light from the side in the talking shots (`KEYS`).
 
 ## Checking it
@@ -75,7 +75,7 @@ Run them from a scratch folder, not from here: the browser leaves a `testprofile
 
 ## Credits
 
-Head, body and hair models: Vincent Freelance, CC BY (also named on the end card). Skeleton, skin weights and some clips: Quaternius Universal Animation Library, CC0. The men: Microsoft Rocketbox, (c) 2020 Microsoft, and the VALID avatar library, (c) 2022 Tiffany Do, both MIT; the full texts are in `media/LICENSES-men.txt` and inside the page.
+Head, body and hair models: Vincent Freelance, CC BY (also named on the end card). Skeleton, skin weights and some clips: Quaternius Universal Animation Library, CC0. The women and the men: the game's own cast.
 
 ## In the run
 

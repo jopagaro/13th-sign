@@ -40,11 +40,11 @@ const director={met:false,out:false,
   const s=active.scene,p=s.player,all=Object.values(who),was=new Map(all.map(n=>[n,[n.clip,n.h]]));let other=all[0];
   const clip=(n,c)=>{if(n.clip!==c)C.play(n,c)},rest=n=>was.get(n)[0]==='talk'?'stand':was.get(n)[0];
   if(!this.ring)T.begin(eyeOf(active));const R=this.ring={all,say:null,hear:null,at:null,was};if(active===club){s.state='talk';s.$('goal').textContent=''}
-  return Promise.resolve($S.dialogue.play(lines,{letterbox,onLine:(name,L,i,info)=>{if(name&&this.vera.seen&&this.vera.state==='here'&&active===club)this.veraGoes();
+  return Promise.resolve($S.dialogue.play(lines,{letterbox,onLine:(name,L,i,info)=>{for(const n of all)n.says=0;if(name&&this.vera.seen&&this.vera.state==='here'&&active===club)this.veraGoes();
    if(!name||info&&info.skipped){if(!name)cue&&cue(L,i);return}
-   const say=name==='ELI'?p:who[name]||other,hear=say===p?other:to&&to(i,L)||p;if(say!==p)other=say;
+   const say=name==='ELI'?p:who[name]||other,hear=say===p?other:to&&to(i,L)||p;if(say!==p){other=say;say.says=performance.now()}
    clip(p,say===p?'talk':'idle');for(const n of all)clip(n,n===say&&!/glass/.test(was.get(n)[0])?'talk':rest(n));
-   this.turn(say,hear)}})).then(()=>{clip(p,'idle');for(const n of all)clip(n,was.get(n)[0])})},
+   this.turn(say,hear)}})).then(()=>{clip(p,'idle');for(const n of all){n.says=undefined;clip(n,was.get(n)[0])}})},
  turn(say,hear){const R=this.ring;R.say=say;R.hear=hear;R.at=[say.x,say.y,hear.x,hear.y];
   // far apart: whoever is near the camera is seen by himself
   const p=active.scene.player,d=dist(say,hear.x,hear.y);if(say===p&&d>3.2){const k=2/d;T.frame(say,{x:say.x+(hear.x-say.x)*k,y:say.y+(hear.y-say.y)*k,z:say.z})}else T.frame(say,hear)},
@@ -112,7 +112,7 @@ const director={met:false,out:false,
  // one Aria, two scenes
  show(){const M=this.M,a=C.who('Aria'),b=this.twin,past=M.y<C.VY,own=past?b:a,o=past?a:b,[x,y]=dw.map(club,[M.x,M.y,0]),k=dw.turn(club),sh=dw.isOpen;
   a.x=M.x;a.y=M.y;a.h=M.h;a.v=M.v;a.z=0;b.x=x;b.y=y;b.h=M.h+k;b.v=M.v;b.z=S.zAt(x,y);a.off=past&&!sh||M.in?1:0;b.off=!past&&!sh||M.in?1:0;
-  for(const n of ['ph','idle','mixT','clip','clip0','idle0','blink'])o[n]=own[n];for(let i=0;i<3;i++)o.w[i]=own.w[i]},
+  for(const n of ['ph','idle','mixT','clip','clip0','idle0','blink','says','lp','bk'])o[n]=own[n];for(let i=0;i<3;i++)o.w[i]=own.w[i]},
  send(pts,face){const M=this.M;if(!M)return;M.rest=pts.map(q=>dw.map(street,[q[0],q[1],0]).slice(0,2));M.trail.length=0;M.face=face===undefined?undefined:face-dw.turn(club)},
  shadow(){if(this.M)this.show()},
  // ---------- what is heard: the tune runs on through the wall; the door lets it out as far as it is open
@@ -130,8 +130,8 @@ const director={met:false,out:false,
  // ---------- the talk at the bar is over: they leave together. The doorman has seen them coming and holds the door
  finish(){this.met=true;this.veraGone();if(this.ring)this.release(PI);C.state='play';const a=C.who('Aria');a.mate=1;a.home='stand';C.play(a,'stand');C.play(C.player,'idle');if(run()){$S.mission.objective('Leave with Aria');$S.save()}this.doorman()},
  doorman(){const n=S.npcs[0];n.x=10.36;n.y=S.DY-1.32;n.h=.5;n.z=S.KH;
-  // the woman in champagne has got in meanwhile: nobody else on the pavement is in Aria's color when she comes out
-  const q=S.npcs.find(n=>n.outfit==='slip'&&n.y>23.5&&n.y<23.8&&!n.mate);if(q){q.off=1;q.mate=1;q.x=q.y=99}},
+  // Marina, first in the line, has got in meanwhile
+  const q=S.npcs.find(n=>n.who==='Marina');if(q){q.off=1;q.mate=1;q.x=q.y=99}},
  leaveTalk(){const W=words('altair-out');if(this.said||!W)return;this.said=1;C.say(W.filter(l=>l.text).map(l=>[l.who,l.text]),{})},
  // ---------- by the cars: hers red, his red, and between them the dry place where the Ducati stood
  cars(){const p=S.player,M=this.M;if(this.talked||this.talking||!M)return;
@@ -182,13 +182,13 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS.some(q=>q[0]<=x&&x<=q[2]&&q[
  if(/[#&]end=/.test(location.hash))return;
  const id=stp()||'altair-street',inside=id==='altair',left=inside?$S.mission.tasksLeft():2,outAgain=id==='leaving'||inside&&left===0&&!!$S.flag('altair.out');
  $S.ui.card({date:$S.time.dateLabel(),title:'Altair',sub:run()?$S.time.label():'11:20 PM'},6e5);await new Promise(r=>setTimeout(r,480));
- const set=async o=>({info:o.info,bin:await unzip(o.bin),anim:await unzip(o.anim),atlas:o.atlas}),hero={info:Z.info,bin:await unzip(Z.bin),anim:await unzip(Z.anim)};
+ const set=async o=>({info:o.info,bin:await unzip(o.bin),anim:await unzip(o.anim),morph:await unzip(o.morph),atlas:o.atlas}),hero={info:Z.info,bin:await unzip(Z.bin),anim:await unzip(Z.anim)};
  // Eli on the men's body: the mesh is drawn by the crowd engine, the pose comes from motion.js
- const eli={...Z.eli,bin:await unzip(Z.eli.bin),morph:await unzip(Z.eli.morph)},LIB=Motion.load(Z.motion.info,(await unzip(Z.motion.bin)).buffer);ELI=EliActor(LIB,Motion.body(Z.motion.body),eli.info,(x,y)=>active.scene.gz(x,y));
+ const eli={...Z.eli,bin:await unzip(Z.eli.bin),morph:await unzip(Z.eli.morph),anim:await unzip(Z.eli.anim)},LIB=Motion.load(Z.motion.info,(await unzip(Z.motion.bin)).buffer);ELI=EliActor(LIB,Motion.body(Z.motion.body),eli.info,(x,y)=>active.scene.gz(x,y));
  const women=await set(Z.women),men=await set(Z.men),veh={meshes:Z.veh.meshes,bin:await unzip(Z.veh.bin)},car=await unzip(Z.car),ecar=Z.ecar,atlas=Z.atlas;window.PACK=null;ARM=findArm(eli.bin,eli.info);times.unpack=performance.now()-t0|0;
  const begun=async e=>{await e.start();await new Promise(r=>setTimeout(r,0));return e.scene};
  club=makeScene('club',{...hero,atlas,women,men,eli},{press:()=>director.press(),finish:()=>director.finish(),talking:()=>T.on,light:(l,dt)=>director.light(l,dt)});
- street=makeScene('street',{info:hero.info,women,men,veh,car,ecar},{press:()=>director.press(),out:()=>director.onStreet(),talking:()=>T.on,ariaLook:()=>C.LOOKS[C.who('Aria').look],
+ street=makeScene('street',{info:hero.info,women,men,veh,car,ecar},{press:()=>director.press(),out:()=>director.onStreet(),talking:()=>T.on,ariaLook:()=>C.lookOf(C.who('Aria')),
   // the camera does not go through the open leaf
   clear:(x,y,z)=>{if(!D||D.a<.02||z>3.25)return true;const [hx,hy]=D.la.hinge,[ex,ey]=D.la.place(S.XR-.03,S.DY-.008),dx=ex-hx,dy=ey-hy,k=clamp(((x-hx)*dx+(y-hy)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-hx-dx*k,y-hy-dy*k)>.13}});
  C=await begun(club);S=await begun(street);times.club=club.ms|0;times.street=street.ms|0;

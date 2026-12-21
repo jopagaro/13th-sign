@@ -475,13 +475,13 @@ const player=makeChar(START.x,START.y,START.h,LOOKS[0]);
 // the men come from the crowd (crowd.js, media/m.*); the hero's tints only stand in if it is missing
 const man=(name,l)=>M_INFO?M_INFO.looks[name]:LOOKS[l];
 const npcs=[{...makeChar(9.55,DY+1.75,-1.9,man('doorman',1)),still:1,clip:'stand'},{...makeChar(8.25,29.75,.75,man('charcoal_blazer',2)),still:1,clip:'talk'},{...makeChar(8.85,30.5,.75+PI,man('slate_knit',3)),still:1},
- {...makeChar(6.55,33.2,-2.6,man('valet',6)),still:1,clip:'stand'},{...makeChar(-8.95,19.0,1.2,man('wine_shirt',5)),still:1},
+ {...makeChar(6.55,33.2,-2.6,man('valet',6)),still:1,clip:'stand'},{...makeChar(-8.95,19.0,1.2,man('navy_blazer',5)),still:1},
  {...makeChar(7.35,44,PI,W_INFO?W_INFO.looks.halter_charcoal:LOOKS[4]),a:5,b:58,dir:-1,lane:7.35,lo:6.9,hi:7.9,wait:0},{...makeChar(-7.5,12,0,man('brown_blazer',3)),a:5,b:58,dir:1,lane:-7.5,lo:-8.4,hi:-6.9,wait:0}];
-// two friends waiting in the roped line, the nearer one looking toward the doorman
-if(W_INFO)npcs.push({...makeChar(9.08,23.62,.35,W_INFO.looks.slip_champagne),still:1,clip:'stand'},{...makeChar(9.0,22.55,.12,{...W_INFO.looks.midnight,face:0}),still:1,clip:'talk'});
-const aria=outbound&&makeChar(6.85,18.08,.2,{...W_INFO.looks.slip_champagne,hairdo:'waves',hair:[.75,.74,.74],sweater:[.66,.49,.31],trousers:[.66,.49,.31],metal:[.78,.6,.32]});
+// the roped line: Marina first, looking toward the doorman, and someone she does not know talking behind her
+if(W_INFO)npcs.push({...makeChar(9.08,23.62,.35,W_INFO.looks.marina),still:1,clip:'stand',who:'Marina'},{...makeChar(9.0,22.55,.12,W_INFO.looks.midnight),still:1,clip:'talk'});
+const aria=outbound&&makeChar(6.85,18.08,.2,W_INFO.looks.aria);
 if(aria){
- // Move the woman in champagne out of the queue before Aria comes out.
+ // Marina has got in by the time Aria comes out.
  npcs.splice(-2,1);
  npcs.push(Object.assign(aria,{still:1,clip:'stand'}));
 }
