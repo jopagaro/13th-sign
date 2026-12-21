@@ -60,7 +60,7 @@ for w in sorted(words):
 people=(test or {}).get('people',bool(re.search(r'\bpeople\s*:\s*(true|1)\b',head)))
 if people:
  m=root/'cars'/'media';data['people']={'index':json.loads((m/'people.json').read_text()),'bin':b64(m/'people.dat')};imgs['hero']=pic(m/'people.png')
-js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','race','sound','ui','main']])
+js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','race','sound','ui','main']])
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))

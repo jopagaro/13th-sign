@@ -305,7 +305,7 @@ function take(t,S=r,cameraMode=cam){
  }
  const eyeS=!RT.intro&&t>=0&&t<RT.t0?max(0,...RT.opponents.map(d=>d.g[0]))+30-22*sm(RT.fly,RT.t0,t):s-chaseDist;
  const mc=surface(s,x,h),mb=surface(slot?b:0,bx,bh);
- gl.viewport(0,0,scene.width,scene.height);gl.clearColor(.025,.03,.063,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ POST.begin();gl.viewport(0,0,scene.width,scene.height);gl.clearColor(.025,.03,.063,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  // the road shader lights and shadows one rival, the original bike; every other vehicle is listed in fleet() and lit by roadFX()
  const F={s,b,x,bx,mc,mb,phone,brake,slot,eyeS,glow:[]};
  // A road whose drawEnvironment takes a ninth argument draws a motorcycle's light and shadow under the player when it is 1.
@@ -313,5 +313,6 @@ function take(t,S=r,cameraMode=cam){
  if(fig)F.me={fig,M:mc,lit:drawEnvironment.length>8},F.helmet=cameraMode===3&&t>=19.56;
  if(!phone){drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
  pose(t,mc,mb,phone,s,b,S.turn,lean,brake,slot,slot?o0.d:null);
+ POST.end(F,S,t);
  return F
 }
