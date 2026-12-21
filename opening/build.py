@@ -39,7 +39,7 @@ def make_scene(name):
     return adapt.wrap(scene)
 
 code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(make_scene(k) for k in only)
-libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
+libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
 # the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
 gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
 from courtyard.daypack import day_assets
