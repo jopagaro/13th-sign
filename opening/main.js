@@ -5,7 +5,7 @@ const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
 const at=n=>scenes[n]&&scenes[n].scene,far=(p,q)=>Math.hypot(p.x-q[0],p.y-q[1]);
 const schoolwalk=typeof installSchoolwalk==='function';
-const D={};                                         // the three doors: en (English), r7 (Room 207), out (the front doors)
+const D={},CRANE=3.4;                                         // the three doors: en (English), r7 (Room 207), out (the front doors)
 const director={lapse:0,day:true,
  goal:()=>$S.goal(),
  // ---------- through a doorway
@@ -56,8 +56,17 @@ const director={lapse:0,day:true,
  // down the stairs: nobody is after him any more, and there is no going back up
  stairs(){const H=at('hall');if(H.MODE!==H.NIGHT)return;H.hush();H.MODE=H.OUTSIDE;H.STAIRUP[2]=-4.06;for(const n of [H.NIGHT.she,H.NIGHT.ash])n.v=0;const $=H.$;$('eye').style.opacity=0;if(stp()==='sneak')$S.goal();this.down=0;
   const z=scenes.room;if(z){D.r7.swing(0);this.drop=z}},
+ // ---------- in the Porsche, the lamps on: the camera rises and draws back over the quad until the school's front stands behind the car,
+ // as it does when the race (../routes/keep-up) begins. Then the page hands over, and the race's first picture comes up through this one
+ crane(dt){const a=active;if(!a||a.name!=='yard'||this.home)return;const s=a.scene,C=s.CAR,p=s.player;
+  if(!C||s.state!=='enter'||C.state!=='seated'||C.t<1.1)return;
+  if(!this.cr){const c=C.camera()||s.camera();this.cr={t:0,e0:c.eye.slice(),a0:c.at.slice(),f0:c.fov||.95,e1:[p.x+2.4,p.y-8.6,3.3],a1:[p.x+.5,p.y+12,1.25]}}
+  const c=this.cr;c.t+=dt;const k=smooth(0,CRANE,c.t),m=(u,v)=>u.map((x,i)=>x+(v[i]-x)*k),car=[p.x+.3,p.y,.8];
+  // it keeps looking at the car on the way (the look follows a curve through it)
+  s.free={eye:m(c.e0,c.e1),at:c.a0.map((x,i)=>(1-k)*(1-k)*x+2*k*(1-k)*car[i]+k*k*c.a1[i]),fov:c.f0+(.92-c.f0)*k}},
+ craning(){return !this.home&&!(this.cr&&this.cr.t>=CRANE+.25)},
  // ---------- every frame
- step(dt){if(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
+ step(dt){this.crane(dt);if(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
   if(schoolwalk&&schoolwalkStep(a,p))return;
   // a door shuts once he and the camera are well through it, and opens again if he turns back while it is still closing
@@ -141,7 +150,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  director.home=id==='service-entrance'||id==='bed';const night=director.home||id==='room'||id==='sneak'||id==='courtyard';director.day=!night;
  if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);H.MODE.back();for(let i=0;i<40;i++)H.update(1/60);H.hush();H.place(0,30,0,0);warm([scenes.hall]);if(!night){H.MODE=H.AFTERNOON;H.MODE.setup()}H.state='play'}
  if(R){R.reset();R.rise=1;R.player.mixk=1;if(!night){scenes.room.hour=15.5;scenes.room.mate=0}$now(R)}
- if(Y)Y.reset();
+ if(Y){Y.reset();Y.ENV.stay=()=>director.craning()}
  warm(made);
  if(need.includes('hall'))times.ms=+measure([['classroom',null],['hall',{eye:[.3,9,1.6],at:[0,30,1.4],fov:.95}],['room',{eye:[4.1,.8,1.6],at:[4.1,5,1.2],fov:.95}]]).toFixed(1);times.q=+quality.toFixed(2);
  if(id==='service-entrance'){

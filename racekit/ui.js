@@ -213,15 +213,17 @@ function splitHUD(S,t){
  ctx.restore()
 }
 // Hand-off ending (only with #next=...): letterbox, a caption instead of the full result card, then black.
+// In the Friday run the next page takes over without black (Sign13.join): no fade, and no result card while it loads.
+const joinOut=()=>!!(window.Sign13&&Sign13.join&&Sign13.join.on&&Sign13.mission&&(Sign13.mission.here||Sign13.transitioning));
 function parkCard(S){
- if(S.end>PARK.go+2.5){result(S,false);return}
+ if(S.end>PARK.go+2.5&&!(leaving&&joinOut())){result(S,false);return}
  let e=S.end,a=sm(.35,1.15,e)*(1-sm(3.6,4.15,e)),b=round(32*sm(.2,1.3,e));
  ctx.save();fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
  ctx.globalAlpha=a;fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
  const [head,line]=verdict(S),part=line.split('     /     ');
  txt(part.slice(0,2).join('    /    '),66,544,small,gold,'left',2.35);txt(head,64,589,'italic 54px Georgia,serif',pearl);if(part[2])txt(part[2],68,636,small,pearl,'left',1.7);
  ctx.restore();
- fill(0,0,1280,720,'rgba(2,2,4,'+sm(PARK.fade,PARK.fade+.95,e)+')')
+ if(!joinOut())fill(0,0,1280,720,'rgba(2,2,4,'+sm(PARK.fade,PARK.fade+.95,e)+')')
 }
 function paint(t,S=r,view=cam,mode='play',video=false){
  let F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);

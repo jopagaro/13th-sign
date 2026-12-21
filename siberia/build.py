@@ -33,4 +33,5 @@ lic=r/'media'/'LICENSES-men.txt'
 if lic.exists():out+='\n<script type="text/plain" id="credits">\n'+lic.read_text()+'</script>\n'
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
+out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
 (r/'The-13th-Sign-Siberia.html').write_text(out);print('wrote',len(out)//1024,'kB')

@@ -74,5 +74,6 @@ if preview or cast:
     out = re.sub(r'(?m)^[ 	]+$', '', out)
 assert '/Users/' not in out
 output = r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')
+out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
 output.write_text(out)
 print('wrote', len(out)//1024, 'kB')
