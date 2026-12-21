@@ -1,7 +1,8 @@
 # The opening: one walk from the desk to the Porsche
 
 `The-13th-Sign-Opening.html` plays the first five steps of Friday (`classroom`, `hall`, `room`, `sneak`, `courtyard`) as one continuous walk: no page change, no loading
-screen, no black between them. Getting into the Porsche hands over to Keep Up as before.
+screen, no black between them. Getting into the Porsche hands over to Keep Up: the camera
+rises off the car until the clock tower stands over the gatehouse roofs, which is the view the race opens on (`crane` in `main.js`, `OPEN` in `../routes/keep-up/build.js`; change them together).
 
     python3 build.py            # reads the scene folders beside this one, writes the page
 

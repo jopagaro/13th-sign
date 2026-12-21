@@ -1,5 +1,5 @@
 // ---------- KEEP UP: the road itself. Everything else reads its shape from here. ----------
-// Marks along the road, in metres from the Academy steps.
+// Marks along the road, in metres from the start line on the lane outside the Academy's Lodge Gate.
 const A={gate:392,pass:440,cutA:1405,cutB:1545,crkA:1702,crkB:1758,look:2205,fallen:2960,
  t1a:3620,t1b:4150,t2a:4280,t2b:4720,br0:4880,tw1:5150,tw2:5900,br1:6170,ramp:6200,city:6700,
  c1a:7000,c1b:7075,c2a:7700,c2b:7775,fin:8770,altair:8900,end:9330};

@@ -56,14 +56,15 @@ const director={lapse:0,day:true,
  // down the stairs: nobody is after him any more, and there is no going back up
  stairs(){const H=at('hall');if(H.MODE!==H.NIGHT)return;H.hush();H.MODE=H.OUTSIDE;H.STAIRUP[2]=-4.06;for(const n of [H.NIGHT.she,H.NIGHT.ash])n.v=0;const $=H.$;$('eye').style.opacity=0;if(stp()==='sneak')$S.goal();this.down=0;
   const z=scenes.room;if(z){D.r7.swing(0);this.drop=z}},
- // ---------- in the Porsche, the lamps on: the camera rises and draws back over the quad until the school's front stands behind the car,
- // as it does when the race (../routes/keep-up) begins. Then the page hands over, and the race's first picture comes up through this one
+ // ---------- in the Porsche, the lamps on: the camera rises off the car and over the car park wall until the clock tower stands lit above the roofs,
+ // which is where the race's first picture is taken from (OPEN in ../routes/keep-up/build.js). Then the page hands over, and that picture comes up through this one
  crane(dt){const a=active;if(!a||a.name!=='yard'||this.home)return;const s=a.scene,C=s.CAR,p=s.player;
   if(!C||s.state!=='enter'||C.state!=='seated'||C.t<1.1)return;
-  if(!this.cr){const c=C.camera()||s.camera();this.cr={t:0,e0:c.eye.slice(),a0:c.at.slice(),f0:c.fov||.95,e1:[p.x+2.4,p.y-8.6,3.3],a1:[p.x+.5,p.y+12,1.25]}}
+  if(!this.cr){const c=C.camera()||s.camera();this.cr={t:0,e0:c.eye.slice(),a0:c.at.slice(),f0:c.fov||.95,e1:[-3.6,-55.5,15.6],a1:[11.5,0,9.6]}}
   const c=this.cr;c.t+=dt;const k=smooth(0,CRANE,c.t),m=(u,v)=>u.map((x,i)=>x+(v[i]-x)*k),car=[p.x+.3,p.y,.8];
-  // it keeps looking at the car on the way (the look follows a curve through it)
-  s.free={eye:m(c.e0,c.e1),at:c.a0.map((x,i)=>(1-k)*(1-k)*x+2*k*(1-k)*car[i]+k*k*c.a1[i]),fov:c.f0+(.92-c.f0)*k}},
+  // it keeps the car in view as it goes up, then lifts its eyes over the roofs to the clock
+  const eye=m(c.e0,c.e1),to=(q,r)=>{const v=q.map((x,i)=>x-r[i]),l=Math.hypot(...v);return v.map(x=>x/l)},h=smooth(0,.3,k),g=smooth(.34,1,k),d0=to(c.a0.map((x,i)=>x+(car[i]-x)*h),eye),d1=to(c.a1,eye);
+  s.free={eye,at:eye.map((x,i)=>x+(d0[i]+(d1[i]-d0[i])*g)*20),fov:c.f0+(.64-c.f0)*k}},
  craning(){return !this.home&&!(this.cr&&this.cr.t>=CRANE+.25)},
  // ---------- every frame
  step(dt){this.crane(dt);if(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them

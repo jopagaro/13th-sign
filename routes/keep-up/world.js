@@ -104,7 +104,7 @@ if(k==1){
  vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
  vec3 a=mix(mix(vec3(.132,.158,.204),vec3(.18,.183,.19),under),vec3(.125,.135,.165),city);
  float hw=mix(4.76,6.75,wd),pw=max(.012,fwidth(x)),on=smoothstep(9.,16.,y)*(1.-co.b);
- a*=1.-.49*smoothstep(hw-.16,hw+1.7,abs(x))*(1.-city*.7);
+ a*=1.-.49*smoothstep(hw-.16,hw+1.7,abs(x))*(1.-city*.7)*step(-.5,co.r); // co.r -1: the Academy car park, no shoulders
  float paint=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),line=1.-smoothstep(.06-pw*.4,.071+pw,abs(abs(x)-hw));
  float broken=wd*step(mod(y,12.),4.)*(1.-smoothstep(.055,.085+pw,abs(abs(x)-3.37)));
  a=mix(a,vec3(.9,.60,.161),paint*on*.83);a=mix(a,vec3(.61,.66,.68),on*max(line*(1.-city*.6),broken));
@@ -195,6 +195,42 @@ else if(k==18){
 }else if(k==26){
  // clipped yew: leaf grain, darker in the hollows
  vec2 p=vec2(w.x+w.y,w.z*1.3);float g=vn2(p*9.)*.5+vn2(p*23.)*.5,o=vn2(p*1.9);vec3 a=co*(.35+1.1*g)*(.6+.7*o);col=a*vec3(.9,1.05,1.25)*(.7+.5*max(0.,facet().z));alb=a*2.1;
+}else if(k==30){
+ // the Academy's brick, laid and coloured as in the quad (../../courtyard/shaders.js brick()): running bond with a row of headers every fourth
+ // course, brown-red, thin pale joints; a touch smaller than there, since these walls are seen from nearer. v = metres along the wall and up; co = moonlight on it
+ float fw=max(fwidth(v.x),fwidth(v.y)),row=floor(v.y/.068),hd=mod(row,4.)<1.?1.:0.,bw=mix(.2,.1,hd);vec2 q=vec2(v.x/bw+mod(row,2.)*.5,v.y/.068),f=fract(q),id=floor(q);
+ float j=min(min(f.x,1.-f.x)*bw,min(f.y,1.-f.y)*.068),fr=smoothstep(.012,.05,fw),m=mix(smoothstep(.0015-fw*.3,.0065+fw*.5,j),.86,fr),r=mix(h2(id*1.7+9.),.5,fr*.8);
+ vec3 b=mix(vec3(.102,.043,.031),vec3(.150,.069,.048),r);b=mix(b,vec3(.058,.034,.031),step(.93,h2(id+3.))*(1.-fr*.7)*.8);b*=.82+.36*(vn2(v*6.)*.6+vn2(v*13.)*.4);b=mix(vec3(.152,.134,.112),b,m);
+ b*=.74+.5*(vn2(w.xy*.31+w.z*.43)*.6+vn2(vec2(w.x-w.y,w.z)*1.9)*.4);b*=mix(vec3(1.),vec3(.72,.8,.72),smoothstep(1.3,0.,w.z)*.6);
+ vec3 n=facet();col=b*co*(1.05+.35*n.z+.6*max(0.,dot(n,normalize(vec3(-.4,.62,.68)))));alb=b*1.5;
+}else if(k==31){
+ // slate in rows of 20 cm, a little wet. v = metres along the roof and up the slope
+ float fw=max(fwidth(v.x),fwidth(v.y)),row=floor(v.y/.2),far=smoothstep(.03,.12,fw);vec2 q=vec2(v.x/.24+mod(row,2.)*.5,v.y/.2),f=fract(q);
+ vec3 b=mix(vec3(.085,.10,.125),vec3(.16,.17,.19),mix(h2(floor(q)),.5,far))*(.75+.4*vn2(v*1.3));b*=mix(.6+.4*smoothstep(0.,.2,f.y),.9,far);
+ vec3 n=facet();col=b*co*(.8+1.1*max(0.,n.z))+vec3(.03,.04,.07)*fresnel(n)*1.6;alb=b*1.6;
+}else if(k==32){
+ // a window: stone-mullioned lights or a white sash; a lit room behind, or the night in the glass. v = metres from its lower left; co = width, height, 1 lit + 2 transom + 4 sash
+ float W=co.x,H=co.y,fl=co.z;bool lit=mod(fl,2.)>.5,tr=mod(floor(fl*.5),2.)>.5,sash=fl>3.5;vec2 p=v;float fw=max(fwidth(p.x),fwidth(p.y));
+ float n=sash?3.:max(1.,floor(W/.56+.5)),cw=W/n,bw=sash?.022:.04,dx=abs(fract(p.x/cw+.5)-.5)*cw,dy=min(p.y,H-p.y);
+ float rh=sash?H/4.:H*.62,ry=sash?abs(fract(p.y/rh+.5)-.5)*rh:tr?abs(p.y-rh):9.;
+ float bar=max(smoothstep(bw+fw,bw-fw,min(dx,ry)),smoothstep(bw*1.6+fw,bw*1.6-fw,dy));bar=mix(bar,min(1.,(2.*bw/cw+2.*bw/max(rh,.3))*1.3),smoothstep(bw*.6,bw*2.5,fw));
+ float s1=h2(floor(w.xy*.37)+floor(w.z*.4)),lead=sash?0.:(1.-smoothstep(.006,.016+fw,min(abs(fract((p.x+p.y*.62)/.15+.5)-.5),abs(fract((p.x-p.y*.62)/.15+.5)-.5))*.15))*(1.-smoothstep(.004,.02,fw));
+ vec3 g;
+ if(lit){vec3 c=mix(vec3(1.,.46,.14),vec3(1.,.68,.34),smoothstep(0.,H,p.y)*.8+.2*s1);c*=.62+.5*s1;c*=.8+.35*vn2(p*2.6+w.xy*.3);
+  float cur=step(.45,h2(floor(w.xy*.37)+3.)),ct=h2(floor(w.xy*.37)+7.);c*=mix(vec3(1.),mix(ct<.3?vec3(.9,.16,.08):ct<.5?vec3(.2,.5,.16):vec3(.5,.3,.14),vec3(1.),smoothstep(0.,.22*W,min(p.x,W-p.x))),cur);c*=1.-.35*smoothstep(H*.38,0.,p.y);g=c*(1.-.45*lead)*1.25;}
+ else g=vec3(.012,.016,.03)+vec3(.05,.065,.11)*fresnel(facet())+vec3(.015,.012,.01)*vn2(p*3.);
+ vec3 fc=sash?vec3(.42,.40,.36):vec3(.2,.18,.15);
+ col=mix(g,fc*(lit?.12:.25),bar);alb=fc*bar*1.4;
+}else if(k==33){
+ // the clock: a cream dial lit from behind, the hours as strokes, black hands at eleven. v = -1..1 across the dial
+ float r=length(v);if(r>1.)discard;float fw=fwidth(r)+.004,a=atan(v.x,v.y),seg=6.28319/12.;
+ float hm=abs(fract(a/seg+.5)-.5)*seg*r,tick=smoothstep(.05+fw,.05-fw,hm)*smoothstep(.72,.74,r)*smoothstep(.9,.88,r);
+ vec2 hd=vec2(-.5,.866);float hh=abs(v.x*hd.y-v.y*hd.x),ht=dot(v,hd),hand=smoothstep(.055+fw,.055-fw,hh)*step(-.12,ht)*step(ht,.48);
+ float mn=smoothstep(.035+fw,.035-fw,abs(v.x))*step(-.14,v.y)*step(v.y,.7);
+ vec3 c=vec3(1.,.78,.47)*(1.05-.3*r*r);c*=1.-.92*max(tick,max(hand,mn));c*=1.-.6*smoothstep(.92,.98,r);col=c*1.15;
+}else if(k==34){
+ // gilding: dial rings, the finial, the crest
+ vec3 n=facet();vec3 b=vec3(.55,.36,.12);col=b*(.16+.3*max(0.,n.z))+vec3(.5,.38,.2)*fresnel(n);alb=b*2.2;
 }else if(k==20){col=co;soft=.35;} // flat colour with its own haze: distant hills, vista
 else if(k>=40&&k<50){${typeof GLSL_TUNNEL==='string'?'matTunnel(col,alb,soft);':''}}
 else if(k>=50&&k<60){${typeof GLSL_BRIDGE==='string'?'matBridge(col,alb,soft);':''}}
@@ -223,7 +259,7 @@ if(k==1)fog=near;if(k==20||k==21||k==23||k==24)fog=0.;
 if(k==14||k==15||k==10)fog=mix(near,deep,.55);
 if(k==7||k==17)fog*=.55;
 if(k>=40&&k<100)fog=mix(deep*.3,deep,soft);
-if(k==4||k==9)fog=.043;
+if(k==4||k==9)fog=.043;if(k>=30&&k<=34)fog=.025+.42*deep;
 if((k==2||k==3||k==22)&&d>far-12.){if(d>far+8.)discard;fog=mix(fog,1.,smoothstep(far-12.,far+8.,d));}
 if(k==1){col*=1.-.5*smoothstep(8770.,8885.,v.y);float m=max(col.r,max(col.g,col.b));col*=m>.5?(.5+(m-.5)/(1.+(m-.5)*2.1))/m:1.;}
 if(k>=100){frag=vec4(col*(k==108||k==109?1.:1.-fog*.9),1.);return;}
