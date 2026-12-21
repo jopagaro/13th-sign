@@ -41,10 +41,7 @@ if here!=kit and own.is_dir():
   if p.suffix in('.jpg','.png'):imgs[p.stem]=pic(p)
 # the skinned rider on the motorcycles: only for a road that says rider:true
 rider=(test or {}).get('rider',bool(re.search(r'\brider\s*:\s*(true|1)\b',head)))
-if rider:
- for n in('vera','verax'):imgs[n]='data:image/webp;base64,'+b64(kit/'media'/(n+'.webp'))
 data={'parts':json.loads(find('parts.json').read_text()),'bin':b64(find('3d.dat')),'images':imgs,'audio':[b64(find('intro.mp3')),b64(find('music.mp3'))]}
-if rider:data['vera']={'info':json.loads((kit/'media'/'vera.json').read_text()),'bin':b64(kit/'media'/'vera.bin')}
 if (here!=kit and (own/'cars.json').exists()) or 'cars' in opt or re.search(r"['\"](sedan|suv|towncar)['\"]",world+said):
  m=own if (own/'cars.json').exists() else kit/'media'
  data['cars']={'index':json.loads((m/'cars.json').read_text()),'bin':b64(m/'cars.bin')}
@@ -56,10 +53,26 @@ for k in re.findall(r"\bkinds\W*\[(.*?)\]",said,re.S):words|=set(re.findall(r"[\
 for w in sorted(words):
  for m in(own,root/'cars'/'media'):
   if (m/(w+'.json')).exists() and (m/(w+'.dat')).exists():data.setdefault('models',{})[w]={**json.loads((m/(w+'.json')).read_text()),'bin':b64(m/(w+'.dat'))};break
-# people in the cars: only for a road that says people:true. Their picture is hero.png with more faces and hair in its empty corner
+# the people (racekit/media/cast, made by castkit/race.py): riders for a road that says rider:true, drivers for one that says people:true, those at the kerb for one that says folk:true, and only those it needs
 people=(test or {}).get('people',bool(re.search(r'\bpeople\s*:\s*(true|1)\b',head)))
+cast=[]
+if rider:cast+=['elirider']*bool(re.search(r"\bplayer\W+bike\b",said))+[n.lower() for n in re.findall(r"name\W+(\w+)\W[^{}]*?kind\W+bike\b",said)]+['vera']*bool(re.search(r"\brider\s*:\s*'Vera'",world))
 if people:
- m=root/'cars'/'media';data['people']={'index':json.loads((m/'people.json').read_text()),'bin':b64(m/'people.dat')};imgs['hero']=pic(m/'people.png')
+ cast+=['eli']*(not re.search(r"\bplayer\W+bike\b",said))+re.findall(r"\bdriver\W+(\w+)",said)+[data['models'][w].get('who') for w in sorted(words) if w in data.get('models',{})]
+ if data.get('models') and words&{'saloon','offroad','taxi'}:cast+=['man1','woman','man2']
+if re.search(r'\bfolk\s*:\s*(true|1)\b',head):cast+=sorted(p.stem for p in (kit/'media'/'cast').glob('f_*.json'))   # whoever stands and walks on the pavements
+cast=[n for n in dict.fromkeys(cast) if n and (kit/'media'/'cast'/(n+'.json')).exists()]
+if cast:
+ m=kit/'media'/'cast';data['people']=int(people);data['cast']={n:{'info':json.loads((m/(n+'.json')).read_text()),'bin':b64(m/(n+'.bin'))} for n in cast}
+ for n in cast:imgs['c_'+n]='data:image/webp;base64,'+b64(m/(n+'.webp'))
+ # the figures these people replace stay behind: their meshes (parts 32 to 71 and 76 to 93; the frames and keys of the parts are still what poses a rider) and their two pictures
+ raw=find('3d.dat').read_bytes();new=bytearray()
+ for i,o in enumerate(data['parts']):
+  for k in('s','g'):
+   if o.get(k) and (32<=i<=71 or i>=76):del o[k]
+   elif o.get(k):v,n,t=o[k];o[k]=[len(new),n,t];new+=raw[v:v+18*n+2*t];new+=bytes(-len(new)%4)
+ data['bin']=base64.b64encode(new).decode()
+ imgs['actors']=imgs['hero']='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOICnD7DwAD6AHwSIK9EQAAAABJRU5ErkJggg=='
 js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','race','sound','ui','main']])
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
@@ -69,4 +82,4 @@ s=s.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'s
 (here/out).write_text(s)
 for f in('engine','race','main','ui','sound'):
  if here!=kit and (here/(f+'.js')).exists() and (here/(f+'.js')).read_bytes()!=(kit/(f+'.js')).read_bytes():print('note:',f+'.js in this folder is not used; the kit version is packed')
-print(out,len(s)//1024,'kB','+ cars' if 'cars' in data else '',*data.get('models',{}),*['+ people'] if people else [])
+print(out,len(s)//1024,'kB','+ cars' if 'cars' in data else '',*data.get('models',{}),'+ '+' '.join(cast) if cast else '')

@@ -61,7 +61,11 @@ const K=(()=>{
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(f);attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,3,gl.FLOAT,36,20);attr(3,4,gl.UNSIGNED_BYTE,36,32,true);gl.bindVertexArray(null);
    out.push({vao,n:N,c:ch.c,rad:ch.rad,blend:ch.blend,from:ch.from??-1e9,to:ch.to??1e9,far:ch.far,bay:ch.bay,flat:ch.flat});ch.a=null
   }
-  return {chunks:out,quads,lamps:lamps.length,glows}}
+  // the light at a place from six sides (+x -x +y -y +z -z), for the people who stand there
+  const lightAt=p=>{const L=H.get(floor(p[0]/cell)*65536+floor(p[1]/cell))||[],o=[];
+   for(let a=0;a<3;a++)for(const e of [1,-1]){const c=mul([.10,.115,.17],a===2&&e<0?.5:1);for(const l of L){const d=sub(l.p,p),d2=dot(d,d),R2=l.R*l.R;if(d2<R2){let w=1-d2/R2;w*=w*(.22+.78*max(0,e*d[a])/(sqrt(d2)+.01));for(let k=0;k<3;k++)c[k]+=l.c[k]*w}}o.push(...c.map(v=>min(2.2,v)))}
+   return o};
+  return {chunks:out,quads,lamps:lamps.length,glows,lightAt}}
  return {q,q4,tri,post,frame,frameAt,box,lamp,glow,group,put,done}
 })();
 const ORANGE=[1,.62,.25],WARM=[1,.8,.52],ICE=[.68,.83,1],STEEL=[.43,.47,.515],ASH=[.135,.14,.16];
@@ -350,6 +354,16 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  if(s>A.t2b-60&&s<A.ramp+260&&(abs(s-bayS)>2.5||abs(t-bayT)>.2||bayN++%2===0)){bayS=s;bayT=t;gl.activeTexture(gl.TEXTURE0);into(mBay,2,[0,0,1,seaZ])}
  gl.viewport(0,0,scene.width,scene.height);nightSky(air);envPass(air,S,0,[0,0,1,-1e9])
 }
+// People on the pavements: {who, p, h: compass heading they face, clip, ph} in FOLK; the cast's own people, drawn by RIDER.stand() in rider.js
+const FOLK=[];
+function folkInView(t){
+ const a=airAt(curS),air=[a[1],a[2],a[3],a[4]],R=min(a[1],170);
+ for(const f of FOLK){
+  const e=sub(f.p,eye),z=dot(e,fwd),d=hypot(...e);if(d>R||z<-1||abs(dot(e,right))>z*1.8/focus+2)continue;
+  const I=RIDER.who['f_'+f.who];if(!I)continue;f.L??=sceneInfo.lightAt(add(f.p,[0,0,1.1]));
+  const H=at(r.s+1.9,r.x,.7),q=sub(f.p,H),hh=heading(r.s)+r.yaw,go=q[0]*sin(hh)+q[1]*cos(hh),off=q[0]*cos(hh)-q[1]*sin(hh),cone=go>1?sm(1,5,go)*(1-sm(18,46,go))*exp(-((off/(2.3+.2*go))**2)):0;
+  RIDER.stand('f_'+f.who,mm(tr(f.p),rz(-f.h)),air,{d,near:7,six:f.L,beam:[...H,.85*cone],moves:[[f.clip,t/I.I.clips[f.clip][2]+f.ph,1]]})}
+ gl.bindVertexArray(null)}
 // Parked cars: lists {mesh,paint,s,x,turn} or {mesh,paint,p:[x,y,z],h} in PARKED; drawn with the street-car meshes when near
 const PARKED=[];
 function parkedInView(){

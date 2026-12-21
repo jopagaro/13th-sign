@@ -28,7 +28,8 @@ function drawPeople(t,S){
 // somebody at s, x, facing the compass heading of the road plus `turn`; z is the height above the road
 let who=0;function person(s,x,turn,look=who%10,z=0){const i=who++,g=.72+.6*hsh(i,3);ONLOOKERS.push({p:at(s,x,z),h:heading(s)+turn,look,size:.965+.06*hsh(i,5),ph:hsh(i,7),tint:i<10?[1,1,1]:[g*(.85+.3*hsh(i,11)),g,g*(.85+.35*hsh(i,13))]})}
 // Tripp, Charlie and Sebastian at the wheel: the school cast's heads on the kit's seated drivers (ROUTE opponents: driver)
-function castDrivers(){if(!PEOPLE)return;const u8=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a};
+function castDrivers(){if(!PEOPLE||data.cast)return;   // the kit has the three of them itself now: racekit/media/cast
+ const u8=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a};
  for(const [n,[c,v,t,i]] of Object.entries(CROWDATA.drivers))PEOPLE[n]={body:{vao:meshVao(u8(v),0,c,u8(i)),t}}}
 // parked cars: [mesh, s, x, turn, paint]. Drawn with the street's own shader when near
 const PARKED=[];

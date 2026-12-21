@@ -95,52 +95,14 @@ function moveNow(){
 // her head lamp and tail lamp, for the glow list
 function veraLamps(){const V=r.life&&r.life.vera;if(!V||!V.on)return [];return [[-.82,.79,[.8,.9,1],2.6,1],[.93,.84,[1,.1,.03],.6,-1]].filter(([d,,,,f])=>(V.s-eyeRoad+8)*f>0).map(([d,z,c,w])=>({p:at(V.s+d,V.x,z),c,r:w,s:V.s}))}
 // ---------- people ----------
-/* Men: Microsoft Rocketbox, Copyright (c) 2020 Microsoft, and VALID, Copyright (c) 2022 Tiffany Do, both under the MIT License:
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-Women: Vincent Freelance, CC BY 4.0. Movements: Quaternius, CC0. */
-// src/people.py bakes them from the Siberia crowd: bones, three clips and a walk each. Light comes from the same list that lights the walls,
-// taken from six sides where they stand.
-let CREW=null;const folk=[];
-const folkPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in float kd;layout(location=3) in vec3 c;layout(location=4) in uvec3 bi;layout(location=5) in vec3 bw;
-uniform mat4 vp,m;uniform vec4 B[126];out vec3 w,n,co;out float sp;
-void main(){vec4 p=vec4(a/9000.,1.);vec3 q=vec3(0.),r=vec3(0.);
- for(int i=0;i<3;i++){int j=int(bi[i])*3;float k=bw[i];q+=k*vec3(dot(B[j],p),dot(B[j+1],p),dot(B[j+2],p));r+=k*vec3(dot(B[j].xyz,b),dot(B[j+1].xyz,b),dot(B[j+2].xyz,b));}
- vec4 o=m*vec4(q,1.);w=o.xyz;n=mat3(m)*r;co=c*c;sp=kd;gl_Position=vp*o;}`,`
-in vec3 w,n,co;in float sp;uniform vec3 eye,fogc;uniform vec3 A[6];uniform vec4 beam;uniform float far;out vec4 frag;
-void main(){vec3 N=normalize(n),V=normalize(eye-w),q=N*N;
- vec3 L=q.x*(N.x>0.?A[0]:A[1])+q.y*(N.y>0.?A[2]:A[3])+q.z*(N.z>0.?A[4]:A[5]);
- L+=vec3(1.,.92,.74)*beam.w*max(0.,dot(N,normalize(beam.xyz-w)));
- float e=1.-max(0.,dot(N,V)),g=pow(max(0.,dot(N,normalize(V+vec3(0.,0.,1.)))),sp>.5?18.:9.);
- vec3 col=co*L*1.12+L*(sp>.5?.085:.02)*g+L*.05*e*e*e;
- float d=length(w-eye),f=smoothstep(7.,far,d)*.94;frag=vec4(mix(col,fogc,f),1.);}`);
-function setupRoute(){
- const C=data.cars.index.crowd;delete data.cars.index.crowd;const b=decode(data.cars.bin);CREW={sets:{},who:{}};
- for(const [k,o] of Object.entries(C.clips))CREW.sets[k]={...o,A:new Int16Array(b.slice(o.at,o.at+o.frames*o.bones*24).buffer),B:new Float32Array(504)};
- for(const [k,o] of Object.entries(C.people)){const vao=gl.createVertexArray(),n=o.v[1]*20;gl.bindVertexArray(vao);buff(b.subarray(o.v[0],o.v[0]+n));
-  attr(0,3,gl.SHORT,20,0);attr(1,3,gl.BYTE,20,6,true);attr(2,1,gl.UNSIGNED_BYTE,20,9);attr(3,3,gl.UNSIGNED_BYTE,20,10,true);gl.enableVertexAttribArray(4);gl.vertexAttribIPointer(4,3,gl.UNSIGNED_BYTE,20,13);attr(5,3,gl.UNSIGNED_BYTE,20,16,true);
-  buff(b.subarray(o.i[0],o.i[0]+o.i[1]*2),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);CREW.who[k]={vao,n:o.i[1],set:CREW.sets[o.set],tall:o.tall}}
-}
+// racekit/media/cast/f_*: people of the cast in their own clothes, with four moves each; rider.js draws them (RIDER.stand). Light comes from the same
+// list that lights the walls, taken from six sides where they stand.
+const folk=[];
 const CAST=['m1','w2','m3','m2','w1','m5','m7','w3','m4','w5','m6','w4'];let castAt=0;
 const sixSides=p=>[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].flatMap(n=>shade(p,n));
 // somebody who stays: clip idle, stand, talk, sit or lean. yaw 0 looks along the road.
 function man(clip,s,x,yaw,who,o={}){if(PASS!==1)return;const w=typeof who==='string'?who:CAST[castAt++%CAST.length],seat=clip==='sit';
- folk.push({who:w,clip:{tell:'talk',wait:'stand'}[clip]||clip,s,x,yaw,z:o.z??.16,ph:(s*7.31+x*3.7)%1,L:sixSides(at(s,x,seat?.8:1.1))})}
+ folk.push({who:w,clip:{tell:'talk',talk:'talk',walk:'walk',sit:'sit'}[clip]||'stand',s,x,yaw,z:o.z??.16,ph:(s*7.31+x*3.7)%1,L:sixSides(at(s,x,seat?.8:1.1))})}
 // somebody who walks: to and fro between two places on one pavement, with a moment's pause at each end. x(s) is the line they keep.
 function stroll(who,s0,s1,x,o={}){if(PASS!==1)return;const X=typeof x==='function'?x:()=>x,n=max(1,round((s1-s0)/3)),L=[];for(let i=0;i<=n;i++)L.push(sixSides(at(mix(s0,s1,i/n),X(mix(s0,s1,i/n)),1.1)));
  folk.push({who,clip:'walk',s0,s1,X,v:o.v||1.18,t0:o.t0||0,z:.16,walk:L,s:(s0+s1)/2,ph:0})}
@@ -161,10 +123,6 @@ function folkAt(f,t){
  const d=min(u,go)*f.v,s=back?f.s1-d:f.s0+d,turn=sm(go+.5,go+1.9,u),i=clamp((s-f.s0)/D)*(f.walk.length-1),a=floor(min(i,f.walk.length-1.001)),L=f.walk[a].map((v,k)=>mix(v,f.walk[a+1][k],i-a));
  return {s,x:f.X(s),yaw:(back?PI:0)+PI*turn,ph:d/(f.st||1.2),L,on:1-sm(go-.1,go+.25,u)*(1-sm(T,T,u))}
 }
-function poseFolk(S,f,o,t){
- const B=S.B;B.fill(0);const put_=(clip,ph,w)=>{if(w<=0)return;const [a,n]=S.list[clip]||S.list.stand,k=((ph%1)+1)%1*n,i=floor(k)%n,j=(i+1)%n,e=k-floor(k),N=S.bones*12,p=(a+i)*N,q_=(a+j)*N,u=w*(1-e)/8192,v=w*e/8192,A=S.A;for(let c=0;c<N;c++)B[c]+=A[p+c]*u+A[q_+c]*v};
- if(f.walk){put_('walk',o.ph,o.on);put_('stand',t/S.list.stand[2],1-o.on)}else put_(f.clip,t/(S.list[f.clip]||S.list.stand)[2]+f.ph,1)
-}
 // the dark under their feet
 const footPr=program(`uniform mat4 vp;uniform vec4 P[48],Q[48];out vec2 v;flat out float car;void main(){int i=gl_VertexID/6,j=gl_VertexID%6;v=vec2(j==0||j==3||j==5?-1.:1.,j<2||j==3?-1.:1.);car=P[i].w;gl_Position=vp*vec4(P[i].xyz+vec3(Q[i].xy*v.x+Q[i].zw*v.y,0.),1.);}`,`in vec2 v;flat in float car;out vec4 frag;void main(){vec2 a=abs(v);float k=car>.5?smoothstep(1.,.62,a.x)*smoothstep(1.,.8,a.y)*.93:.72*smoothstep(1.,.15,length(v));frag=vec4(0.,0.,.004,k);}`);
 function footShade(list){
@@ -173,16 +131,15 @@ function footShade(list){
  gl.depthMask(true);gl.disable(gl.BLEND)
 }
 function drawFolk(s,t){
- if(!CREW)return;let u=null;const feet=[];const far=min(135,fogNow.far);
+ if(!RIDER.stand)return;const feet=[];const far=min(135,fogNow.far);
  for(const f of folk){
-  if(f.s<s-60||f.s>s+far+40)continue;const C=CREW.who[f.who];f.st??=C.set.stride*1.088*C.tall;const o=folkAt(f,t);if(o.s<s-9||o.s>s+far)continue;
+  if(f.s<s-60||f.s>s+far+40)continue;const I=RIDER.who['f_'+f.who].I;f.st??=I.stride;const o=folkAt(f,t);if(o.s<s-9||o.s>s+far)continue;
   const p=at(o.s,o.x,f.z),to=sub(p,eye),fx=dot(to,fwd),sx=abs(dot(to,right));if(fx<-1||sx>fx*16/9/focus+2||hypot(...to)>45&&hidden([p[0],p[1],p[2]+1.5]))continue;
   if(hypot(...to)<70)feet.push([[p[0],p[1],p[2]+.012,0],[.46,0,0,.46]]);
-  if(!u){u=use(folkPr);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.far,fogNow.far)}
-  const k=1.088*C.tall,M=mm(mm(tr(p),rz(-heading(o.s)-o.yaw)),[-k,0,0,0,0,-k,0,0,0,0,k,0,1.25*k,0,.238*k,1]);
+  const M=mm(tr(p),rz(-heading(o.s)-o.yaw)),c=f.clip==='talk'?'talk':f.clip;
   // the player's own lamps pass over them
   const dy=o.s-r.s,dx=o.x-r.x-r.yaw*dy,cone=dy>2?sm(2,5,dy)*(1-sm(18,44,dy))*exp(-((dx/(2.3+.2*dy))**2)):0,e=at(r.s+2,r.x,.7);
-  poseFolk(C.set,f,o,t);gl.uniformMatrix4fv(u.m,false,M);gl.uniform4fv(u['B[0]'],C.set.B);gl.uniform3fv(u['A[0]'],o.L);gl.uniform4f(u.beam,...e,.85*cone);gl.bindVertexArray(C.vao);gl.drawElements(gl.TRIANGLES,C.n,gl.UNSIGNED_SHORT,0)
+  RIDER.stand('f_'+f.who,M,[fogNow.far,...fogNow.c],{d:hypot(...to),near:7,six:o.L,beam:[...e,.85*cone],moves:f.walk?[['walk',o.ph,o.on],['stand',t/I.clips.stand[2],1-o.on]]:[[c,t/I.clips[c][2]+f.ph,1]]})
  }
  gl.bindVertexArray(null);
  for(const p of props){if(p.s<s-12||p.s>s+95)continue;const M=p.m,bike=p.kind==='996',a=bike?.42:1.12,b=bike?1.15:2.5;if(dot(sub([M[12],M[13],M[14]],eye),fwd)>-4)feet.push([[M[12],M[13],M[14]+.02,1],[M[0]*a,M[1]*a,M[4]*b,M[5]*b]])}

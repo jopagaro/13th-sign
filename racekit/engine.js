@@ -170,10 +170,10 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  if(o.s)draw(o,o.s);
  if(i===51)gl.uniform1f(u.fingers,0);if(o.g)glass.push(o)
  }
- if(PEOPLE&&!phone&&ME!=='bike'){seatPerson(u,'eli',pts[1].model,headTurn(pts[32].local),t<21?[1.02,1.1,1.22]:[1.95,2,2.05]);gl.uniform4f(u.suit,0,0,0,0)}
+ if(PEOPLE&&!phone&&ME!=='bike')seatPerson(air,'eli',pts[1].model,{steer:t<21?0:steer,head:headTurn(pts[32].local,'eli'),blink:t<21?pulse((t-10.04)/.063)+pulse((t-17.74)/.054):0,cabin:t<21?[1.02,1.1,1.22]:[1.12,1.17,1.28],lamp:.9*pulse((Math.abs(dist+18)%36-18)/6)});
  if(RIDER.on&&!phone&&showBike){
   const at=pts[22].model; // hers: the same part matrices the jointed rider was drawn with
-  veil=RIDER.draw(at,hers,air,{d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
+  veil=RIDER.draw(at,hers,air,{who:'vera',d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
   use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])
  }
  const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(veil)more.push(()=>{veil();use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])});
@@ -219,7 +219,7 @@ function kitCars(){
    m.stat={vao:meshVao(b,o.v[0],o.v[1],b.slice(o.i[0],o.i[0]+4*(o.i[1]+o.i[2]))),n:o.i[1],g:o.i[2]}}}
  for(const [name,o] of Object.entries(data.models||{})){
   const b=decode(o.bin),m=CARMESH[name]=Object.assign({len:max(0,(o.size?o.size[1]:4.3)-4.3),head:(o.lamps||{}).head||[],tail:(o.lamps||{}).tail||[],both:1},CARMESH[name]);
-  const hide=o.optional?(data.people?['driver','blinds']:o.hide||[]).map(k=>o.optional[k]):[];m.seat=o.seat;m.who=o.who;
+  const hide=o.optional?(data.people||data.cast?['driver','blinds']:o.hide||[]).map(k=>o.optional[k]):[];m.seat=o.seat;m.who=o.who;
   m.parts=o.parts.map((q,i)=>{
    const hub=/^Hub/.test(q.n),e={p:q.p,m:mat12(q.m),steer:hub&&/front/.test(q.n),spin:q.p>=0&&/^Hub/.test(o.parts[q.p].n)};
    if(!hide.includes(i))for(const k of ['s','g'])if(q[k]){const [v,n,t]=q[k];e[k]={vao:meshVao(b,v,n,b.subarray(v+18*n,v+18*n+2*t)),t}}
@@ -227,20 +227,20 @@ function kitCars(){
   m.wheelR=o.wheelR||.318;o.bin=null}
  kitPeople()
 }
-// ---------- optional: people in the cars (ROUTE people:true packs data.people from wt-game/cars; without it nothing here runs) ----------
+// ---------- optional: people in the cars (ROUTE people:true; see rider.js, which draws them) ----------
 // Drivers sit in the 911's own coordinates; a model of data.models says in `seat` how far to move them, in `who` who drives it by default, and
 // its `driver` (the old dark figure) and `blinds` (black panes behind the glass) are left out. CABIN is the light inside a car: it lifts the people only.
 // Cars from parkedInView() stand empty (they have no `ph`).
-let PEOPLE=null;const CABIN=[1.5,1.42,1.36],PLAIN=['man1','woman','man2'];
-function kitPeople(){const d=data.people;if(!d)return;const b=decode(d.bin);PEOPLE={};d.bin=null;
- for(const [n,o] of Object.entries(d.index.people)){const q=PEOPLE[n]={};for(const k of ['body','head'])if(o[k]){const [v,c,t]=o[k];q[k]={vao:meshVao(b,v,c,b.slice(v+18*c,v+18*c+2*t)),t}}}
- PEOPLE.neck=d.index.head}
-// the player's head follows the old head pivot: its turn away from the last key, about the new neck
-function headTurn(L){const k=pts[32].k,A=k?k[k.length-1]:pts[32].m,n=PEOPLE.neck,R=[];for(let c=0;c<3;c++)for(let i=0;i<3;i++)R[c*3+i]=L[i]*A[c]+L[4+i]*A[3+c]+L[8+i]*A[6+c];
+let PEOPLE=null;const CABIN=[1.2,1.17,1.18];let PLAIN=['man1','woman','man2'];
+function kitPeople(){if(!data.people||!RIDER.seat)return;PEOPLE=data.people;PLAIN=PLAIN.filter(n=>RIDER.who[n])}
+// the player's head follows the old head pivot: its turn away from the last key, about their own neck
+function headTurn(L,who){const p=RIDER.who[who];if(!p)return null;const k=pts[32].k,A=k?k[k.length-1]:pts[32].m,n=p.I.neck,R=[];for(let c=0;c<3;c++)for(let i=0;i<3;i++)R[c*3+i]=L[i]*A[c]+L[4+i]*A[3+c]+L[8+i]*A[6+c];
  return mat12([...R,...[0,1,2].map(i=>n[i]-R[i]*n[0]-R[3+i]*n[1]-R[6+i]*n[2])])}
-function seatPerson(u,who,M,H,f=CABIN){const q=PEOPLE[who]||PEOPLE.man1;gl.uniform4f(u.suit,f[0],f[1],f[2],1);
- for(const [o,m] of [[q.body,M],[q.head,H?mm(M,H):M]])if(o){gl.uniformMatrix4fv(u.m,false,m);gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,o.t,gl.UNSIGNED_SHORT,0)}}
+function seatPerson(air,who,M,o={}){
+ RIDER.seat(RIDER.who[who]?who:PLAIN[0],M,air,{d:hypot(M[12]-eye[0],M[13]-eye[1],M[14]+.9-eye[2]),cabin:CABIN,...o});use(vehicle,VT)}
 const driverOf=(e,m)=>e.who||m.who||PLAIN[floor((e.ph||0)*7.3)%3];
+// who rides a motorcycle: the player's own rider in this race, else by the name of the opponent
+const riderOf=e=>e.me?'elirider':String(e.rider||'vera').toLowerCase();
 let fleetList=[];
 const VT=['actors','leather','sms','sleep','bay','academy','dial','hero'];
 // Lists what is in view (opponents beyond the original bike, then traffic) with its matrix and lamps. Called once per frame from take().
@@ -288,6 +288,8 @@ function sightline(p,s,s0){ // s0: how far along the road the camera stands
 }
 function fleetDraw(u,t,brake,dist,air){
  const glass=[],scr=[];
+ // and its own people on the pavements: folkInView(t) draws them
+ if(typeof folkInView==='function'){folkInView(t);use(vehicle,VT)}
  // a road may add its own parked cars: parkedInView() returns [{m:CARMESH[name],M,paint,d:distance,vis:1,s,k:'car',brake:0,steer:0,lean:0}]
  const all=typeof parkedInView==='function'?fleetList.concat(parkedInView()):fleetList;if(!all.length)return glass;
  const draw=(M,vao,n,type,off=0)=>{gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,n,type,off)};
@@ -307,7 +309,7 @@ function fleetDraw(u,t,brake,dist,air){
     if(o.s)draw(M,o.s.vao,o.s.t,gl.UNSIGNED_SHORT);
     if(o.g)glass.push(()=>{gl.uniform4f(u.mode,0,0,0,0);draw(M,o.g.vao,o.g.t,gl.UNSIGNED_SHORT)})
    });
-   if(PEOPLE&&m.seat&&e.d<130&&e.ph!==undefined){gl.uniform4f(u.paint,0,0,0,0);seatPerson(u,driverOf(e,m),mm(X[1],tr(m.seat)));gl.uniform4f(u.suit,0,0,0,0)}
+   if(PEOPLE&&m.seat&&e.d<130&&e.ph!==undefined){gl.uniform4f(u.paint,0,0,0,0);seatPerson(air,driverOf(e,m),mm(X[1],tr(m.seat)))}
    continue
   }
   const car=m.rig===0;let dyed=-1;
@@ -332,9 +334,9 @@ function fleetDraw(u,t,brake,dist,air){
    if(o.s)draw(M,o.s.vao,o.s.t,gl.UNSIGNED_SHORT);
    if(o.g)glass.push(()=>{gl.uniform4f(u.mode,0,0,i===37?e.suit?2:1:0,0);draw(M,o.g.vao,o.g.t,gl.UNSIGNED_SHORT)})
   }
-  if(car&&PEOPLE&&e.d<130&&e.ph!==undefined)seatPerson(u,driverOf(e,m),scr[1]);
+  if(car&&PEOPLE&&e.d<130&&e.ph!==undefined)seatPerson(air,driverOf(e,m),scr[1]);
   if(!car&&RIDER.on&&(!e.me||RIDER.player)){
-   const c=e.suit||P,k=e.rider==='Vera'||!e.paint?0:e.suit?3:2,veil=RIDER.draw(scr[22],e.P||{},air,{d:e.me?0:e.d,dye:k?[...(k===3?c:c.map(v=>.22+v*.85)),k]:null,lamp:.9*pulse((Math.abs(e.s+18)%36-18)/6),head:!e.hide});
+   const veil=RIDER.draw(scr[22],e.P||{},air,{who:riderOf(e),d:e.me?0:e.d,lamp:.9*pulse((Math.abs(e.s+18)%36-18)/6),head:!e.hide});
    use(vehicle,VT);if(veil)glass.push(()=>{veil();use(vehicle,VT)})
   }
   gl.uniform4f(u.suit,0,0,0,0)
