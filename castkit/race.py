@@ -94,6 +94,13 @@ def keep(q,on):
         if k in q:o[k]=q[k][u].copy()
     if 'JW' in q:o['JW']=tuple(x[u] for x in q['JW'])
     return o
+def parts(q):
+    """a number for every corner: which connected piece of the mesh it belongs to"""
+    v=np.unique(np.round(q['P']*1e4).astype(int),axis=0,return_inverse=True)[1].reshape(-1);p=np.arange(v.max()+1);T=v[q['T']]
+    while 1:
+        n=p.copy();[np.minimum.at(n,T[:,k],p[T].min(1)) for k in range(3)];n=n[n]
+        if (n==p).all():return p[v]
+        p=n
 def cut(q,d):
     """the triangles divided along d=0 (d: one number for each corner), so that every one lies on one side"""
     T=q['T'];s=d[T]>0;m=s.any(1)&~s.all(1);o=[T[~m]];keys=[k for k in('P','N','uv','C','tip') if k in q];new={k:[] for k in keys};nj=[];n=len(q['P']);made={}
@@ -206,6 +213,8 @@ def helmet(v,s,size,shell=None):
             a=(.068,.036,.110)
             for f_ in(lambda c:c[:,1]-a[0],lambda c:c[:,2]-a[1]-.10*np.abs(c[:,0]),lambda c:c[:,2]-a[2]):q=cut(q,f_(S(q['P'])))
             vis=on(v,q,'Visor')>.5;c=S(q['P'])[q['T']].mean(1);hole=(~vis[q['T']].any(1))&(c[:,1]>a[0])&(c[:,2]>a[1]+.10*np.abs(c[:,0]))&(c[:,2]<a[2]);q['T']=q['T'][~hole];u=np.zeros(len(vis),bool);u[np.unique(q['T'])]=1;q=keep(q,u);vis=on(v,q,'Visor')>.5
+        if q['name'] in('Base','Gloss'):              # the stripes stand a little proud of the shell, the red over the cream, so that neither sinks into it
+            d=S(q['P'])-np.array([0,.022,.085]);C=q['C'];out=np.where((C[:,0]>.8)&(C[:,2]>.7),.0022,np.where((C[:,0]>.4)&(C[:,1]<.1),.0036,0));q['P']=q['P']+d/np.linalg.norm(d,axis=1,keepdims=True)*out[:,None]*k
         q['P']=(q['P']-hv)*f+hs+np.array([0,.004,.004]);q['JW']=(np.where(vis[:,None],[[BI['visor'],0,0,0]],[[BI['head'],0,0,0]]),np.tile([1.,0,0,0],(len(q['P']),1)))
         if q['name']=='Midnight enamel':
             c=hs+np.array([0,.022,.085])*f*k;l={**q,'P':c+(q['P']-c)*.945,'N':-q['N'],'C':np.full_like(q['C'],.006)};o.append(dress(l,v,kind='cloth',gloss=.05))
@@ -240,6 +249,12 @@ def wear(s,gloves=False,rider=False,bare=(),trim=False):
         w=on(s,q,*hands)
         if q['im'] is None and (w>.9).any() and q['name'] in('skin','Base'):skinc=np.median(q['C'][w>.9],0);break
     for q in s.pieces:
+        if rider and q['name'] in('Base','Gloss'):    # the spare gloves in the back pocket stay at home: they are on the hands, and from behind they looked like somebody else's
+            c=parts(q);T=q['T'];k=s.g.over[0,0]
+            for u in np.unique(c):
+                m=c==u;lo,hi=q['P'][m].min(0)/k,q['P'][m].max(0)/k
+                if on(s,q,'Hips','Spine')[m].mean()>.5 and lo[0]>.015 and hi[1]<-.07 and lo[2]>.8:T=T[~m[T[:,0]]]
+            u=np.zeros(len(c),bool);u[np.unique(T)]=1;q=keep({**q,'T':T},u)
         n=q['name'];q={**q,'JW':weights(s,q)};hw=on(s,q,'Head','Jaw','Brow','Lid','Forelock','Visor','Pony');grp='head' if (hw>.5).mean()>.6 else 'body'
         if re.match('Hair|Espresso',n):
             if not rider:o.append(dress(q,s))
@@ -266,6 +281,14 @@ def wear(s,gloves=False,rider=False,bare=(),trim=False):
                 else:
                     if part=='head' and rider:continue
                     y['P']=y['P']+y['N']*(.006 if trim and part=='rest' and n=='Base' else 0);o.append(dress(y,s,group='head' if part=='head' else 'body',round=n=='Gloss' or trim and (n=='Base' or n.startswith('Tint')),**({'kind':'cloth','gloss':.08} if n=='Base' else {})))
+    if trim:                                          # the bands go with the cloth right under them, or they would sink into it where an elbow or the waist bends
+        coat=next(y for y in o if y['name']=='Cloth rider');D=np.zeros((len(coat['P']),len(BONES)));J,w=coat['JW'];[np.add.at(D,(np.arange(len(D)),J[:,k]),w[:,k]) for k in range(4)]
+        for y in o:
+            if y['name']!='Base' or y['kind']!='cloth' or y['group']!='body':continue
+            d=((y['P'][:,None]-coat['P'][None])**2).sum(2);x=y['P'][:,0:1]
+            for side,sg in(('L',-1),('R',1)):          # a band round an arm takes from that arm only: at rest the sleeve hangs close to the body
+                m=on(s,y,'UpperArm.'+side,'Forearm.'+side)>.5;d[m]+=9*(D[:,[BI['uparm'+side],BI['fore'+side]]].sum(1)<.6)
+            i=np.argsort(d,1)[:,:4];v=1/(np.take_along_axis(d,i,1)+1e-6);W=(D[i]*(v/v.sum(1,keepdims=True))[...,None]).sum(1);J=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,J,1);y['JW']=(J,w/w.sum(1,keepdims=True))
     return o
 def lids(s):
     """how far the eyelids come down in a blink of the model's own Idle, beside the head"""
@@ -327,7 +350,7 @@ def lid(main,stripe):
         m=C.max(1);red=(C[:,0]>.2)&(C[:,2]<.6*C[:,0]);blue=(C[:,2]>C[:,0]*1.5)&~red;C[blue]=main;C[red]=stripe;return C
     return f
 @person
-def elirider():racer('elirider','Eli_Night',lid([.62,.58,.50],[.30,.02,.02]),1.03,bare=('Forearm',))
+def elirider():racer('elirider','Eli_Night',lid([.62,.58,.50],[.30,.02,.02]),1.03,bare=('Forearm','Neck','Chest'))
 @person
 def gemma():racer('gemma','14_GemmaLaurent_Signature',lid([.035,.12,.50],[.75,.75,.72]),1.,bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Spine'))
 @person
