@@ -7,7 +7,7 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
  // what a set puts on the graphics card is written down with the set, not with the scene that happened to make it
  function made(f,S){const own=S?S.own:[],W=WebGL2RenderingContext.prototype,was={};for(const n of MADE){was[n]=Object.getOwnPropertyDescriptor(GL,'create'+n);GL['create'+n]=function(){const o=W['create'+n].call(GL);own.push([n,o]);return o}}
   try{const r=f();if(!S)r.own=own;return r}finally{for(const n of MADE)if(was[n])Object.defineProperty(GL,'create'+n,was[n]);else delete GL['create'+n]}}
- const P={on:false,held:0,dark:false,night:null,
+ const P={on:false,held:0,dark:false,worn:false,night:null,
   async load(D,z,unzip){info=D.eli.info;LIB=Motion.load(D.motion.info,(await unzip(z.mbin)).buffer);BODY=Motion.body(D.motion.body);
    const L=Object.values(info.looks)[0];
    A=Motion.actor(LIB,BODY,{seed:3,tall:L.tall,own:info.kind===4?'':'_b',ground:(x,y)=>{const [a,b]=back(x,y),e=active,p=e.scene.player;return F.z+(p.job?p.z:e.scene.gz(a,b))}});
@@ -23,7 +23,9 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
   // the meshes and pictures of everybody are made once for all scenes, and given back with the last scene that shows them
   sets:{},
   // his clothes: the school's by day, his own from the evening on. Both bodies have one skeleton, so only what is drawn changes
-  dress(n){P.dark=n;if(set&&set.wear)Object.assign(set,set.wear[n?1:0])},
+  dress(n){P.dark=n;if(set&&set.wear)Object.assign(set,set.wear[n?1:0]);
+   // Charlie, in their room: out of his blazer by then
+   const R=scenes.room,L=P.sets.s&&P.sets.s.info.looks,l=L&&L[n?'charlie_night':'charlie'];if(R&&R.scene&&l)for(const q of R.scene.npcs||[])if(q.as==='charlie'){const {outfit,face,hairdo,tall}=l;Object.assign(q,{outfit,face,hairdo,tall})}},
   hooks(env){env.sets=[];env.peopleSet=(k,make)=>{env.sets.push(k);const s=P.sets[k]||(P.sets[k]=made(k==='e'&&P.night?()=>{const day=make(),was={...P.data};Object.assign(P.data,P.night);const ev=make();Object.assign(P.data,was);const of=q=>({info:q.info,vao:q.vao,part:q.part,src:q.src,tex:null});return Object.assign(day,{wear:[of(day),of(ev)]})}:make));if(k==='e'){set=s;P.dress(P.dark)}return s};
    env.peopleTex=async(S,tex)=>{await (S.pic||(S.pic=(async()=>{const im=new Image;im.src=S.src;await im.decode();made(()=>{S.tex=tex(im)},S);S.src=null;for(const w of S.wear||[]){if(w.src===im.src){w.tex=S.tex;w.src=null;continue}const i2=new Image;i2.src=w.src;await i2.decode();made(()=>{w.tex=tex(i2)},S);w.src=null}if(S.wear)P.dress(P.dark)})()));return true};
    env.eliPose=m=>A.matrices(m);env.eliAt=()=>{const p=env.scene?env.scene.player:null;if(!A.S||!seen){Object.assign(out,p||{},{roll:0,pit:0});return out}let x,y,z=seen.z-F.z,h=seen.h-F.k;[x,y]=back(seen.x,seen.y);
@@ -36,7 +38,7 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
   cross(d,from){const k=F.k-d.turn(from),m=d.map(from,[0,0,0]),[a,b]=rot(k,m[0],m[1]);F={k,x:F.x-a,y:F.y-b,z:F.z-m[2]}},
   reset(){F={k:0,x:0,y:0,z:0};tag=''},
   // which standing clip, and where he stands for it. Seated clips are placed by the spot he stands up to: the seat is behind it
-  step(dt){const e=active,s=e.scene,p=s.player,n=e.name,dark=!director.day||director.lapse>.5;if(dark!==P.dark)P.dress(dark);let x=p.x,y=p.y,z=p.z,h=p.h,want=p.crouch||p.job&&p.job.kind!=='car'?'crouch':'idle',fade=.35,car=null;p.roll=p.pit=0;
+  step(dt){const e=active,s=e.scene,p=s.player,n=e.name,dark=!director.day||director.lapse>.5;if(dark!==P.dark||!P.worn){P.worn=true;P.dress(dark)}let x=p.x,y=p.y,z=p.z,h=p.h,want=p.crouch||p.job&&p.job.kind!=='car'?'crouch':'idle',fade=.35,car=null;p.roll=p.pit=0;
    if(n==='classroom'&&p.seat>0){const k=sm(p.seat);x=p.x+Math.sin(p.h)*P.desk*k;y=p.y+Math.cos(p.h)*P.desk*k;if(!p.rise)want='sit';fade=.55}
    if(n==='room'){const down=e.sit&&director.seat>=1,k=down?director.seated:1-s.rise;if(k>0){x=s.STAND[0]+P.bed*(1);y=s.STAND[1];want=k>=(down?.999:.999)?'sitbed':'';
      if(down&&tag!=='down'&&k<1){tag='down';A.play('sitdown',{in:.12,rate:1.55,then:'sitbed'})}if(!down&&k<1&&tag!=='up'){tag='up';A.play('standup',{in:.12,out:.3,rate:1.75,then:'idle'})}}
