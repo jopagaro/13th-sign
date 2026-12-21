@@ -14,6 +14,10 @@ const at=(x,y,hd,lk,o)=>({...makeChar(x,y,hd,LOOKS[lk]),still:1,...o});
 const her=(x,y,hd,name,o)=>({...makeChar(x,y,hd,W_INFO?W_INFO.looks[name]:LOOKS[7]),still:1,...o});
 // the same for a man; o.face gives him another head
 const him=(x,y,hd,name,o)=>({...makeChar(x,y,hd,M_INFO?{...M_INFO.looks[name],...(o&&o.face!==undefined?{face:o.face}:{})}:LOOKS[2]),still:1,...o});
+// Aria as she is in Altair an hour before (../altair/altair.js, LOOKS): the champagne slip, her own hair
+const ARIA=W_INFO?womanLook({model:'f',outfit:'slip',face:1,hairdo:'waves',hair:[.75,.74,.74],skin:[1,1,1],sweater:[.66,.49,.31],trousers:[.66,.49,.31],shoe:[.42,.31,.17],metal:[.78,.6,.32]}):{};
+// Theo as he is at school (../opening/people/cast): build.py packs only his part of that set
+const theo=(x,y,hd,o)=>({...makeChar(x,y,hd,CROWD.s?CROWD.s.info.looks.theo:LOOKS[4]),still:1,...o});
 const npcs=PEOPLE();
 if(npcs.length+1>NC)throw Error('too many people for NC');
 const chars=[player,...npcs];

@@ -80,3 +80,5 @@ Head, body and hair models: Vincent Freelance, CC BY (also named on the end card
 ## In the run
 
 As the mission step `altair`, the last scene of the run. Vera's friends and Aria are its two tasks. "She said almost." is only said if he lost the race. After Aria's last line it goes black, Charlie's texts arrive, and the last card comes up (`missionMeta.friday.end` in `../systems/friday.js`). Look for `inRun()`.
+
+**In the joined page (`../altair-one`)** all talks start with E and use the gold box: Vera's friends, Vera, Aria, and the talk by the cars. `altair-one/frame.js` is the talking camera and `converse` in `night.js` runs a talk; the captions and the fixed shots here (`say`, `SHOTS`) remain for this folder's own page and for the few words on the way out. Aria walks beside Eli (`mate`), and one behind the other only where the way is too narrow. Dancers give way to him (`aside`). Glasses in people's hands are drawn last, blended.

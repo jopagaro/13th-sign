@@ -48,13 +48,17 @@ await c('Emulation.setDeviceMetricsOverride',{width:800,height:450,deviceScaleFa
 const url=await e("new URL('altair-one/The-13th-Sign-Altair-One.html#alone&m=friday&s=altair',location.href).href");
 await c('Page.navigate',{url});
 await until(p=>p.id==='altair','club',22000);
-await walk(.6,6,.1,p=>p.stage===1);
-await until(advance,'friends');
+await walk(.45,5.8,.3,p=>/friends/.test(p.offer));
+await press('KeyE');await waitFor(130);await press();        // his talks start with E, like all the others
+await until(p=>p.dialog,'friends');
+await until(async p=>{if(p.stage===1&&p.state==='play')return true;await advance(p);return false},'friends done');
 await walk(-1.35,11.75,.39);
 await press('KeyE');await waitFor(130);await press();
 await until(p=>p.dialog,'Vera');
 await until(advance,'Vera done');
-await walk(.74,11.3,.1,p=>p.state==='meet');
+await walk(.5,11,.2,p=>p.offer==='Aria');
+await press('KeyE');await waitFor(130);await press();
+await until(p=>p.state==='talk','Aria turns');
 await until(async p=>{if(p.stage===2)return true;await advance(p);return false},'Aria',30000);
 await walk(.45,1.6,.3);          // into the line of the narrow way to the vestibule first: from the bar the straight line catches its corner
 await walk(.54,-2.7,.3);

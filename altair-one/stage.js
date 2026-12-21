@@ -19,7 +19,7 @@ vec3 doorlight(vec3 c,vec3 b,vec3 w,vec3 N,vec3 V){if(DP.w<=0.)return c;float s=
 
 function makeScene(name,data,hooks={}){
  const host=document.createElement('div');host.className='hudhost';stage.append(host);const root=host.attachShadow({mode:'open'});root.innerHTML=SCENE_HTML[name];host.style.opacity=0;
- const env={name,host,root,over:false,behind:false,rect:null,open:[],leaves:[],gap:new Float32Array(4),on:()=>active===env,clear:()=>true,press(){},out(){},finish(){},shot(){},props:{},
+ const env={name,host,root,over:false,behind:false,rect:null,open:[],leaves:[],gap:new Float32Array(4),on:()=>active===env,clear:()=>true,press(){},out(){},finish(){},talking:()=>false,light:()=>null,props:{},
   crowd:make=>SHARED.crowd||(SHARED.crowd=make()),
   // the scene behind an open door is drawn only inside the opening's rectangle (k: the size of the picture it is drawn into, 1 or .5; 0 ends it)
   clip(gl,k){if(!env.rect)return;if(k){const r=env.rect;gl.enable(gl.SCISSOR_TEST);gl.scissor(r[0]*k-2|0,r[1]*k-2|0,Math.ceil(r[2]*k)+5,Math.ceil(r[3]*k)+5)}else gl.disable(gl.SCISSOR_TEST)},
@@ -115,9 +115,13 @@ function glide(f,s=.5){const a=eyeOf(active);f();const n=camOf(active);if(Math.h
 function rectOf(d,env,c,asp){const q=env===d.a.env?d.a:d.b,e=c.eye,f=[c.at[0]-e[0],c.at[1]-e[1],c.at[2]-e[2]],l=Math.hypot(...f);for(let i=0;i<3;i++)f[i]/=l;const r=[f[1],-f[0],0],rl=Math.hypot(r[0],r[1]);r[0]/=rl;r[1]/=rl;const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],T=1/Math.tan(c.fov/2);
  let x0=1,x1=-1,y0=1,y1=-1,near=false,all=true;for(const s of [-.02,d.sink&&d.sink[env.name]||.02])for(const t of [-d.half,d.half])for(const z of [0,d.top]){const p=d.at(env,s,t,z).map((v,i)=>v-e[i]),w=p[0]*f[0]+p[1]*f[1]+p[2]*f[2];if(w<.2){near=true;continue}all=false;const X=(p[0]*r[0]+p[1]*r[1])*T/asp/w,Y=(p[0]*u[0]+p[1]*u[1]+p[2]*u[2])*T/w;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
  if(all)return null;if(near)return [-1,-1,1,1];x0=Math.max(x0,-1);y0=Math.max(y0,-1);x1=Math.min(x1,1);y1=Math.min(y1,1);return x1>x0&&y1>y0?[x0,y0,x1,y1]:null}
+// which side of the opening the camera counts as standing on. Right at the wall the near plane (.2 m) would cut the wall open and show what lies behind it, the sky; so there it counts as
+// standing in the scene it looks into, whose own side of the wall is already behind it
+function past(d,env,c,s){const dx=c.at[0]-c.eye[0],dy=c.at[1]-c.eye[1],l=Math.hypot(dx,dy)||1,p=d.local(env,c.eye[0]+dx/l,c.eye[1]+dy/l),k=p[0]-s,reach=.2*Math.abs(k)+.2*Math.tan(c.fov/2)*cv.width/cv.height*Math.sqrt(Math.max(0,1-k*k))+.02;
+ return Math.abs(s)<reach&&Math.abs(k)>.35?k>0:s>0}
 // Through an open door: the scene beyond first, inside the opening's rectangle only, then the one the camera stands in over it
 function picture(c=eyeOf(active)){const gl=GL,d=active.open[0];size();stat.two=0;if(!d){active.over=null;active.scene.drawWith(c);return}
- const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},there=s>0,front=there?o:active,back=there?active:o,cf=there?C2:c,cb=there?c:C2;shadowOf(d,active);director.shadow(d);
+ const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},there=past(d,active,c,s),front=there?o:active,back=there?active:o,cf=there?C2:c,cb=there?c:C2;shadowOf(d,active);director.shadow(d);
  const r=rectOf(d,front,cf,cv.width/cv.height);if(r){stat.two=1;const X=v=>Math.max(0,Math.floor((v*.5+.5)*cv.width)),Y=v=>Math.max(0,Math.floor((v*.5+.5)*cv.height));back.rect=[X(r[0]),Y(r[1]),X(r[2])-X(r[0])+2,Y(r[3])-Y(r[1])+2];back.behind=true;back.over=null;back.scene.drawWith(cb);back.behind=false;back.rect=null;front.over=d}else front.over=null;
  front.scene.drawWith(cf);front.over=null}
 // full sharpness up to about 4 million points, or as much as this machine drew in time when it was tried behind the loading card (measure()). If frames come late all the same it is
@@ -142,4 +146,4 @@ function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;director.
   // walking through, the camera swings in line behind him unless the player is turning it himself
   const C=S.cam;if(Math.abs(s)<1.4&&Math.abs(t)<.8&&p.v>.4&&C.since>.5){const k=Math.cos(p.h-h);if(Math.abs(k)>.5){const to=k>0?h:h+Math.PI;S.cam={camYaw:C.camYaw+wrap(to-C.camYaw)*(1-Math.exp(-2.6*dt))}}}}
  director.step(dt)}
-let last=0;function loop(t){const raw=(t-last)/1000||0;last=t;if(active){pace(raw);step(Math.min(.05,raw));picture()}requestAnimationFrame(loop)}
+let last=0;function loop(t){const raw=(t-last)/1000||0;last=t;if(active){pace(raw);step(Math.max(0,Math.min(.05,raw)));picture()}requestAnimationFrame(loop)}

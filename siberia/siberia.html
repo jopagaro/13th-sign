@@ -8,6 +8,8 @@ html,body{margin:0;height:100%;background:#020308;color:#d5e6f7;font-family:Geor
 #place b{display:block;font-size:1.7em;letter-spacing:.12em;color:#57b7ff;margin-bottom:.25em}
 #goal{right:3%;top:4.5%;letter-spacing:.18em;font-size:clamp(10px,1.1vw,15px);text-transform:uppercase}
 #keys{left:0;right:0;bottom:3.5%;text-align:center;font-size:clamp(9px,.95vw,13px);letter-spacing:.2em;text-transform:uppercase;opacity:.75}
+#tip{left:0;right:0;bottom:17%;text-align:center;font-size:clamp(12px,1.35vw,19px);letter-spacing:.22em;text-transform:uppercase;opacity:0;transition:opacity .35s}
+#tip b{display:inline-block;border:1px solid #8fb0ff;border-radius:5px;padding:.18em .62em;margin-right:.8em;color:#bcd0ff;background:rgba(8,14,34,.72);letter-spacing:0;font-family:Helvetica,Arial,sans-serif}
 #toast{right:3%;bottom:11%;width:min(30%,340px);background:rgba(4,10,24,.88);border:1px solid #57b7ff;border-radius:10px;padding:12px 16px;font:14px/1.4 Helvetica,Arial,sans-serif;opacity:0;transition:opacity .8s}
 #toast small{display:block;color:#57b7ff;letter-spacing:.2em;font-size:10px;margin-bottom:4px}
 #title,#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(5,5,8,.55),rgba(5,5,8,.94));text-align:center}
@@ -17,6 +19,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#020814;b
 </style></head><body><div id="stage"><canvas id="scene"></canvas>
 <div class="hud" id="place"><b>Siberia</b>Level B2 · Saturday · 01:02</div><div class="hud" id="goal"></div>
 <div class="hud" id="keys">W A S D move · Shift run · click to look with the mouse · Esc frees it</div>
+<div class="hud" id="tip"></div>
 <div class="hud" id="toast"><small>ARIA · NEW MESSAGE</small>Go on in. Gemma and her crew are at the back,<br><b>by the bikes.</b></div>
 <div id="title"><h1>THE 13TH SIGN</h1><h2>Siberia · walking demo</h2><button id="start">Go down</button></div>
 <div id="end"><h1>GEMINI</h1><h2>Gemma looks you over · press R to walk it again</h2></div><div id="fade"></div></div>

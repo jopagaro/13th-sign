@@ -31,7 +31,7 @@ pack={'info':info,'bin':zb(by('altair-street/media/hero.bin')),'anim':zb(anim),'
       'veh':{'meshes':meshes,'bin':zb(blob)},'ecar':E,'car':zb(by('entercar/media/porsche.bin')),**night.data()}
 two='writing/friday-part-two/dialogue-friday-two.js'
 libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js',two,'entercar/entercar.js') if (root/p).exists()]+night.libs()
-page=(r/'stage.js').read_text()+code+(r/'night.js').read_text();esc=lambda s:s.replace('</script','<\\/script')
+page=(r/'stage.js').read_text()+(r/'frame.js').read_text()+code+(r/'night.js').read_text();esc=lambda s:s.replace('</script','<\\/script')
 out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+json.dumps(pack,separators=(',',':'))+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[page])+'<script type="text/plain" id="credits">\n'+(r/'media/LICENSES-men.txt').read_text()+'</script>\n'+'<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n')
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
 out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once

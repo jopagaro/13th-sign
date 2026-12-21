@@ -3,7 +3,7 @@
 const DATA=window.DATA,testing=location.search.includes('test');
 const cv=document.getElementById('scene'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:testing});
 const {sin,cos,min,max,abs,PI,hypot,atan2,exp,floor,sqrt,random}=Math;
-const W=3.6,HW=W/2,LEN=40,HT=3.3,SC=1.088,NL=20;
+const W=3.6,HW=W/2,LEN=40,HT=3.3,SC=1.088,NL=21;
 const clamp=(x,a,b)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 function mmul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
@@ -28,7 +28,7 @@ float occ(vec3 a,vec3 b){float s=1.,da=a.z-MZS,db=b.z-MZS;
  if(da*db<0.){vec2 q=mix(a.xy,b.xy,da/(da-db));s*=1.-max(inr(q,MZA),inr(q,MZB));}
  da=a.y;db=b.y;if(da*db<0.){float t=da/(da-db);s*=inr(vec2(mix(a.x,b.x,t),mix(a.z,b.z,t)),DOOR);}return s;}
 vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0.);vec3 o=w+N*.05;
- for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
+ for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);if(i==NL-1&&r2>30.)continue;l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);if(i==NL-1)a*=smoothstep(30.,14.,r2);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
 uniform mat4 vp;uniform float tm;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
@@ -156,7 +156,7 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base
  else if(k==6){base=sweater*(.86+.14*sin(rest.x*820.)*(1.-sheen));gloss=.04+sheen;sh=20.+30.*sheen;}
  else if(k==7)base=shirt;else if(k==8){base=trousers;gloss=.04+sheen*.5;}else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
  ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
- vec3 col=base*(vec3(.014,.02,.036)+d*.95)+sp*gloss+base*rim*.3*d;frag=vec4(grade(col,w,eye),1.);}`);
+ vec3 col=base*(vec3(.014,.02,.036)+d*.95)+sp*gloss+base*rim*.3*d;float A=min(1.,see+dot(sp,vec3(gloss*.33)));frag=vec4(grade(col,w,eye)*A,A);}`);
 const glowPr=program(`layout(location=0) in vec2 a;uniform mat4 vp;uniform vec3 pos,rt,upv;uniform float size;out vec2 q;void main(){q=a;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*size,1.);}`,
 `in vec2 q;uniform vec3 colr;out vec4 frag;void main(){float d=length(q);frag=vec4(colr*(.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),1.);}`);
 const glowVao=gl.createVertexArray();gl.bindVertexArray(glowVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -176,6 +176,8 @@ const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-
 function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_)}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
 function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
+ // a new clip fades in over the old one
+ if(c.clip!==c.was){if(c.was){c.clip0=c.was;c.idle0=c.idle;c.mixT=0;c.idle=.15}c.was=c.clip}if(c.mixT<1){c.mixT=min(1,c.mixT+dt*3);c.idle0+=dt/durOf({model:c.model,clip:c.clip0})}
  c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
 // standing still: trunk and legs as the model was built, arms as in the middle of the walk, a little of the idle mixed in so he breathes
 const STAND=(()=>{const [s,N]=info.clips.walk,m=new Float32Array(FS),o=new Float32Array(FS);for(let i=0;i<N;i++)for(let k=0;k<FS;k++)m[k]+=ANIM[(s+i)*FS+k]/N;
@@ -198,6 +200,10 @@ function groove(c){const t=BEAT/2+c.dance,dn=.5+.5*cos(t*2*PI),s=sin(t*PI),big=.
   put(b,M34.swing(sub(K,H),sub(k,h),H,h));put(b+1,M34.swing(sub(A,K),sub(A,k),K,k));put(b+2,[1,0,0,0,0,1,0,0,0,0,1,0])}}
 function setPose(c){if(isW(c))return setPoseW(c);if(c.dance!==undefined)return groove(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2];const st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s)}
 /*#people.js*/
+/*#frame.js*/
+const cast=n=>npcs.find(c=>c.who===n);
+// one small light that goes with him, so he is never only an outline; while somebody talks it is the light on that face
+lamp([0,0,1.9],.4,[.5,.62,.95]);const near=lamps[lamps.length-1],NEAR={i:.85,c:[.5,.62,.95]},FACE={i:1.15,c:[1,.86,.72]};
 
 /*#art.js*/
 const tex=(im,rep)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -227,7 +233,7 @@ function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(
 let BEAT=0,beatN=0,lastPh=0;
 function beat(dt){const S=window.Sound13,st=S&&S.music&&S.music.state();if(st&&st.bpm>0&&st.section!=='stopped'&&st.section!=='ended'){if(st.phase<lastPh-.5)beatN++;lastPh=st.phase;BEAT=beatN+st.phase}else{BEAT+=dt*BPS;beatN=floor(BEAT)}}
 // sound, if ../audio/sound13.js was packed in: the club's cue heard through the wall in the corridor, opening up past the curtain
-function sound(p){const S=window.Sound13;if(!S||testing||state!=='play')return;if(!sound.on){sound.on=1;S.scene('siberia-door',{fade:1});S.door&&S.door('close',{heavy:true})}
+function sound(p){const S=window.Sound13;if(!S||testing||state!=='play'&&state!=='talk')return;if(!sound.on){sound.on=1;S.scene('siberia-door',{fade:1});S.door&&S.door('close',{heavy:true})}
  const o=clamp(.1+.22*(p.y+11)/10,.1,.32)+.68*clamp((p.y+1.6)/5,0,1);if(abs(o-(sound.o??-1))>.01){sound.o=o;S.music.openness(o)}
  const hall=p.y>1;if(hall!==sound.hall){sound.hall=hall;S.space&&S.space(hall?'club':'hall',hall?.25:.3)}}
 // The two visits share the room. A checkpoint after the key or the room
@@ -236,96 +242,166 @@ const campaign=testing?null:window.Sign13;
 let outbound=false;
 function leaveClub(){
  outbound=true;state='play';
- campaign.mission.objective(campaign.mission.step().id==='going-home'?'Get back to the Porsche':'Take the key outside to the bikes');
+ campaign.mission.objective(campaign.mission.step().id==='going-home'?'Go out the way you came in, to the Porsche':'Go out the way you came in. Marcus\u2019s bike is outside');
 }
 function byBikes(){
- Object.assign(player,{x:GOAL.x+.55,y:GOAL.y-1.16,h:atan2(-.55,1.16),vx:0,vy:0});
+ Object.assign(player,{x:MARK[0],y:MARK[1],h:atan2(gemma.x-MARK[0],gemma.y-MARK[1]),vx:0,vy:0});
  camX=player.x;camY=player.y;camYaw=player.h;player.z=camZ=floorZ(camX,camY);
 }
-const gemma=npcs.find(n=>n.x===GOAL.x&&n.y===GOAL.y);
-function bikeTalk(id){
- state='talk';$('goal').textContent='';$('keys').textContent='';
- return campaign.dialogue.play(id,{letterbox:true,onLine(who){
-  player.clip=who==='ELI'?'talk':'idle';
-  gemma.clip=who==='GEMMA'?'talk':'stand';
- }}).then(()=>{player.clip='idle';gemma.clip='stand'});
+// ---------- talking. Everybody in the ring turns to whoever speaks; the camera (altair-one/frame.js) looks at the speaker over the listener's shoulder and glides from one to the next
+const T=TalkCam({clear:(x,y,z)=>inC(x,y,z)&&!POSTS.some(a=>inB(a,x,y,z)),people:()=>chars});
+let ring=null;
+function gather(who){
+ if(ring)return;
+ ring={who,say:null,hear:null,was:new Map(who.map(n=>[n,[n.clip,n.h]]))};
+ T.begin(follow());
+ $('goal').textContent='';$('keys').textContent='';showTip('');
+}
+function turnTo(say,hear){ring.say=say;ring.hear=hear;T.frame(say,hear)}
+// to: {line number: name} where a line is not meant for Eli; cue(line,skipped): the beats without words
+function converse(id,{to={},cue,letterbox}={}){
+ let last=ring.who[0];
+ const rest=n=>ring.was.has(n)?ring.was.get(n)[0]:'stand';
+ return campaign.dialogue.play(id,{letterbox,onLine(name,line,i,info){
+  if(!name||info&&info.skipped){if(!name){player.clip='idle';cue&&cue(line,info&&info.skipped)}return}
+  const say=name==='ELI'?player:cast(name)||last,hear=say===player?last:to[i]?cast(to[i]):player;
+  if(say!==player)last=say;
+  player.clip=say===player?'talk':'idle';
+  for(const n of ring.who)if(!n.path)n.clip=n===say&&!/glass/.test(rest(n))?'talk':rest(n)==='talk'?'stand':rest(n);
+  turnTo(say,hear);
+ }}).then(()=>{player.clip='idle';for(const n of ring.who)if(!n.path)n.clip=rest(n)});
+}
+// the walking camera again. toward: a place he goes to next; it settles as near to that direction as there is room for it
+function disperse(toward){
+ for(const [n,[clip,h]] of ring.was)if(!n.path&&!n.stays)n.back=h;
+ ring=null;
+ if(toward){
+  const want=atan2(toward.x-player.x,toward.y-player.y);let best=null;
+  for(let a=-1.5;a<=1.51;a+=.15){
+   camYaw=want+a;const c=camTarget(),e=c.t.map((v,i)=>v-c.d[i]*c.dist),c2=abs(a)*.5+(3-c.dist)+npcs.reduce((s,n)=>s+max(0,1.1-hypot(n.x-e[0],n.y-e[1]))*3,0);
+   if(!best||c2<best[0])best=[c2,camYaw];
+  }
+  camYaw=best[1];
+ }else camYaw=player.h;
+ camPitch=.1;camD=camTarget().dist;lastLook=clock+1;
+ T.end(follow);
+}
+const gemma=cast('GEMMA'),marcus=cast('MARCUS'),aria=cast('ARIA'),theo_=cast('THEO'),doorman=cast('DOORMAN');
+// where Eli stands for the talk by the bikes, and where Theo is all of a sudden
+const MARK=[-3.2,14.19],THEO=[-2.1,13.95];
+const BIKES={
+ 'siberia-gemma':{to:{0:'GEMMA',12:'GEMMA',13:'MARCUS',14:'GEMMA',21:'GEMMA'},cue(line){
+  if(line.cue==='theo-walks-up'){theoHere();ring.who.push(theo_);turnTo(theo_,player)}
+  else if(line.cue==='marcus-gives-key')turnTo(marcus,player);
+ }},
+ 'siberia-after':{to:{6:'ARIA',7:'GEMMA'},cue(line){
+  if(line.cue==='marcus-finds-something'){marcus.h=-1.9;ring.say=ring.hear=null;T.frame(marcus,player)}
+  else if(line.cue==='gemma-looks-at-aria')turnTo(aria,gemma);
+ }},
+ 'siberia-briggs':{cue(line){if(line.cue==='everyone-looks-at-theo')turnTo(theo_,player)}}
+};
+// he set off when the talk began; if the lines were hurried he does the rest of the way at once, behind the camera
+function theoHere(){
+ if(theo_.path){theo_.path=null;[theo_.x,theo_.y]=THEO}
+ theo_.clip='stand';
+}
+function bikesReady(){
+ theo_.x=THEO[0];theo_.y=THEO[1];theo_.h=-1.3;
+}
+async function bikeTalk(id){
+ state='talk';
+ const who=[gemma,marcus,aria];
+ if(id==='siberia-gemma'){
+  gather(who);
+  for(const n of who)n.stays=1;
+  ring.say=player;ring.hear=gemma;
+  T.frame(aria,{...player,x:MARK[0],y:MARK[1],is:player});
+  theo_.path=[[3.3,15.2],[2.2,14.5],[-.6,14.35],THEO];
+  await new Promise(done=>sim={f:0,r:0,run:0,to:MARK,left:2.6,done});
+ }else gather([...who,theo_]);
+ ring.say=null;
+ await converse(id,{letterbox:true,...BIKES[id]});
 }
 async function returnVisit(){
  const S=campaign;
  state='talk';
  if(!S.flag('dlg.siberia-after'))await bikeTalk('siberia-after');
+ else{gather([gemma,marcus,aria,theo_]);T.frame(player,gemma)}
+ // his phone: they wait for him to read it
+ ring.say=null;T.frame(player,gemma);
  await S.phone.receiveScript('charlie-room-checks');
  if(!S.flag('dlg.siberia-briggs')){
   await new Promise(resolve=>S.after(1900,resolve));
   await bikeTalk('siberia-briggs');
  }
+ disperse(START);
  leaveClub();
 }
-// Theo calls back from inside the machine room. The other two conversations
-// follow their actors, so stepping directly under the mezzanine cannot start one.
-const sideTalks=[
- {id:'siberia-theo',target:{x:5.55,y:16.35,z:0},radius:2.65,label:'Call into the computer room'},
- {id:'siberia-line',radius:2.4,label:'Ask about the line'},
- {id:'siberia-barman',radius:2.25,label:'Talk to the barman'}
-];
-for(const t of sideTalks){
- t.actor=npcs.find(n=>n.talkId===t.id);
- if(t.actor)t.target=t.actor;
+// the man on the door stands across the top of the steps, and lets him by when he has said so
+function doorTalk(){
+ state='talk';gather([doorman]);T.frame(doorman,player);T.snap();
+ campaign.after(1500,()=>converse('siberia-door',{cue(){turnTo(doorman,player)}}).then(()=>{disperse({x:0,y:0});doormanAside();state='play'}));
 }
+const ASIDE=[.93,-9.72];
+function doormanAside(){doorman.path=[ASIDE];doorman.back=-1.9}
+// ---------- the other talks: optional, each with somebody who is there
+const sideTalks=[
+ {id:'siberia-theo',radius:1.9,label:'Somebody at the old computers'},
+ {id:'siberia-line',radius:2.0,label:'Ask about the line'},
+ {id:'siberia-barman',radius:2.25,label:'Talk to the barman'},
+ {id:'siberia-gemma',radius:1.9,label:'Talk to Gemma'}
+];
+for(const t of sideTalks)t.actor=npcs.find(n=>n.talkId===t.id)||gemma;
 const controls=$('keys').textContent;
-let speaking=null,lightsTouched=-10;
+let lightsTouched=-10;
 function nearbyTalk(p){
- if(outbound||state!=='play')return;
- return sideTalks.find(({target:q,radius})=>q&&abs(p.z-q.z)<.65&&hypot(p.x-q.x,p.y-q.y)<radius);
+ if(outbound||state!=='play'||ring)return;
+ return sideTalks.find(({actor:q,radius})=>abs(p.z-q.z)<.65&&hypot(p.x-q.x,p.y-q.y)<radius);
 }
 function talkToGuest(){
  const t=nearbyTalk(player);
  if(!t||campaign.busy)return;
- const {id,actor}=t,key='talk.'+id,n=campaign.flag(key)||0;
- const more=window.Sign13Data.dialogue[id+'.repeat'];
- const clip=actor?.clip,heading=actor?.h;
- speaking=t;
- campaign.dialogue.play(n&&more?[more[min(n,more.length)-1]]:id,{
-  onLine(who){
-   player.clip=who==='ELI'?'talk':'idle';
-   if(actor)actor.clip=who&&who!=='ELI'?'talk':clip;
-   // On the second repeat, the dance floor dips on "I touched it."
-   if(id==='siberia-theo'&&n===2)lightsTouched=clock;
-  },
-  onEnd(){
-   player.clip='idle';speaking=null;
-   if(actor){actor.clip=clip;actor.h=heading}
-   campaign.flag(key,n+1);campaign.save();
-  }
+ const {id,actor}=t;
+ if(id==='siberia-gemma'){
+  bikeTalk(id).then(()=>{
+   campaign.flag('contact.gemma',1);campaign.mission.task('gemma');disperse(START);leaveClub();
+  });
+  return;
+ }
+ const key='talk.'+id,n=campaign.flag(key)||0,more=window.Sign13Data.dialogue[id+'.repeat'];
+ state='talk';gather([actor]);
+ // On the second repeat, the dance floor dips on "I touched it."
+ if(id==='siberia-theo'&&n===2)lightsTouched=clock;
+ converse(n&&more?[more[min(n,more.length)-1]]:id,{cue(){turnTo(actor,player)}}).then(()=>{
+  campaign.flag(key,n+1);campaign.save();disperse();state='play';
  });
 }
+// what E does here; or a quiet word about somebody he has not met yet
 function guestHint(p){
  const S=campaign;
- if(S.busy)return '';
+ if(S.busy||ring)return '';
  const t=nearbyTalk(p);
  if(t){
   const label=t.id==='siberia-theo'&&S.flag('talk.'+t.id)?'Talk to Theo':t.label;
-  return (S.input.device==='pad'?'A':'E')+' · '+label;
+  return '<b>'+(S.input.device==='pad'?'A':'E')+'</b>'+label;
  }
- if(!outbound&&p.z<.65){
-  if(p.x>2&&p.y>12.8&&!S.flag('talk.siberia-theo'))return 'A familiar voice behind the computers';
-  if(p.x>3.4&&p.y>5&&p.y<8.6&&!S.flag('talk.siberia-line'))return 'Someone is waiting upstairs';
- }
- return controls;
+ if(!outbound&&p.z<.65&&p.x>3.4&&p.y>5&&p.y<8.6&&!S.flag('talk.siberia-line'))return 'Someone is waiting upstairs';
+ return '';
+}
+let tipped='';
+function showTip(hint){
+ const el=$('tip');
+ if(hint&&hint!==tipped)el.innerHTML=tipped=hint;
+ el.style.opacity=hint?1:0;
 }
 function campaignTick(p){
  const S=campaign,target=outbound?START:GOAL,d=hypot(p.x-target.x,p.y-target.y);
- const hint=guestHint(p);
- if($('keys').textContent!==hint)$('keys').textContent=hint;
- $('goal').textContent=S.busy?'':(outbound?'Exit':GOAL.label)+' · '+d.toFixed(0)+' m';
+ showTip(guestHint(p));
+ const keys=S.busy?'':controls;
+ if($('keys').textContent!==keys)$('keys').textContent=keys;
+ $('goal').textContent=S.busy?'':(outbound?'Way out':GOAL.label)+' \u00b7 '+d.toFixed(0)+' m';
  if(S.busy||p.z>=1)return;
- if(outbound){
-  if(p.y<START.y+1.2){state='done';S.goal()}
- }else if(d<GOAL.r){
-  bikeTalk('siberia-gemma').then(()=>{
-   S.flag('contact.gemma',1);S.mission.task('gemma');leaveClub();
-  });
- }
+ if(outbound&&p.y<START.y+1.2){state='done';S.goal()}
 }
 function startCampaign(){
  const S=campaign;if(!S)return;
@@ -334,13 +410,15 @@ function startCampaign(){
  $('start').onclick();
  $('place').lastChild.textContent='Level B2 · Saturday · '+S.time.label();
  S.input.on('advance',talkToGuest);
+ if(S.flag('dlg.siberia-door')||S.mission.step().id==='going-home'){[doorman.x,doorman.y]=ASIDE;doorman.h=-1.9}
  if(S.mission.step().id==='going-home'){
-  byBikes();state='talk';S.after(1500,returnVisit);
+  byBikes();bikesReady();state='talk';gather([gemma,marcus,aria,theo_]);
+  marcus.h=-1.9;T.frame(marcus,player);T.snap();S.after(1500,returnVisit);
  }else if(S.mission.tasksLeft()===0){
-  byBikes();leaveClub();
+  byBikes();bikesReady();leaveClub();
  }else{
   if(!S.flag('dlg.siberia-door')){
-   state='talk';S.after(1500,()=>S.dialogue.play('siberia-door').then(()=>state='play'));
+   doorTalk();
   }
   S.after(60000,()=>{if(!outbound)S.phone.receiveScript('charlie-did-you-ask')});
  }
@@ -354,20 +432,30 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
  const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
- if(speaking){
-  const {target,actor}=speaking,heading=atan2(target.x-p.x,target.y-p.y);
-  p.h+=angd(heading,p.h)*ease(7,dt);
-  if(actor)actor.h+=angd(heading+PI,actor.h)*ease(6,dt);
+ if(sim&&sim.done&&(hypot(sim.to[0]-p.x,sim.to[1]-p.y)<.1||(sim.left-=dt)<0)){const f=sim.done;sim=null;f()}
+ if(ring&&ring.say&&!sim){
+  const face=(c,q,k)=>{if(!c.path)c.h+=angd(atan2(q.x-c.x,q.y-c.y),c.h)*ease(k,dt)};
+  for(const c of [player,...ring.who])face(c,c===ring.say?ring.hear:ring.say,c===ring.say?6:3.5);
  }
+ T.step(dt);
+ {const s=ring&&ring.say,q=s||p,o=s?FACE:NEAR,e=ease(4,dt),ce=T.on?T.cam.eye:[camX-sin(camYaw)*2,camY-cos(camYaw)*2],v=norm([ce[0]-q.x,ce[1]-q.y,0]),to=[q.x+v[0]*.85,q.y+v[1]*.85,q.z+(s?1.95:2.0)];
+  for(let i=0;i<3;i++){near.p[i]=s?near.p[i]+(to[i]-near.p[i])*ease(7,dt):mix(near.p[i],to[i],hypot(near.p[0]-to[0],near.p[1]-to[1])<.5?1:ease(7,dt));near.c[i]+=(o.c[i]-near.c[i])*e}near.i+=(o.i-near.i)*e}
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.still){n.v=0;if(n.dance!==undefined){if(isW(n))n.idle=BEAT/(n.clip==='sway'||n.model==='m'?8:4)+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ for(const n of npcs){if(n.path){stroll(n,dt);continue}if(n.still){n.v=0;if(n.back!==undefined){const a=angd(n.back,n.h);n.h+=a*ease(3,dt);if(abs(a)<.01)n.back=undefined}if(n.dance!==undefined){if(isW(n))n.idle=BEAT/(n.clip==='sway'||n.model==='m'?8:4)+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
   else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;n.x+=(lane-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
  for(const c of chars)animate(c,dt);
  if(state==='play'){if(campaign?.mission.here)return campaignTick(p);const gd=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.label+' · '+gd.toFixed(0)+' m';if(gd<GOAL.r&&p.z<1){state='done';finish()}}}
+// somebody walks a few steps of their own: n.path, places one after the other; n.back is where they look afterwards
+function stroll(n,dt){
+ const [x,y]=n.path[0],dx=x-n.x,dy=y-n.y,d=hypot(dx,dy),last=n.path.length===1;
+ if(d<.05){n.path.shift();if(!n.path.length){n.path=null;n.v=0}return}
+ n.clip='stand';n.v+=((last?min(WALK,max(.35,d*2.6)):WALK)-n.v)*ease(5,dt);
+ n.h+=angd(atan2(dx,dy),n.h)*ease(8,dt);const s=min(d,n.v*dt);n.x+=dx/d*s;n.y+=dy/d*s;
+}
 // scene hand-off: with #next=<relative url> fade out and go there, otherwise show this scene's end card
 function finish(){const nx=(location.hash.match(/next=([^&]+)/)||[])[1];if(nx){$('fade').style.opacity=1;setTimeout(()=>{location.href=decodeURIComponent(nx)},1700)}else $('end').style.opacity=1}
 // where the camera may be: boxes of free air (CAM) less the solid lumps inside them (CAMX), both from scene.js
@@ -380,8 +468,10 @@ function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),
  for(let s=.1;s<=3.01;s+=.1)if(!ok(s)){let a=s-.1,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
  return {t,d,dist:max(dist,0)}}
 // how solid someone is drawn: they fade out as the camera gets within arm's length
-const solid=(k,e)=>abs(k.z+1-e[2])<1.4?clamp((hypot(k.x-e[0],k.y-e[1])-.38)/.5,0,1):1;
-function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
+// (the talking camera keeps its distance by itself: there, only somebody right in the lens is left out)
+const solid=(k,e)=>T.on?clamp((hypot(k.x-e[0],k.y-e[1])-.3)/.15,0,1):abs(k.z+1-e[2])<1.4?clamp((hypot(k.x-e[0],k.y-e[1])-.38)/.5,0,1):1;
+const camera=()=>free||T.on&&T.cam||follow();
+function follow(){const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
  return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK}}
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.004,.008,.02,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
@@ -392,14 +482,18 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
- for(const k of [...chars].sort((a,b)=>solid(b,c.eye)-solid(a,c.eye))){const ce=[k.x-c.eye[0],k.y-c.eye[1],k.z+1-c.eye[2]],vis=solid(k,c.eye);if(vis<.03||dot(ce,fw)<-1.5)continue;setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
+ const put=k=>{setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);
   // turn to the heading, then lean into corners and with acceleration, pivoting on the floor under him
   const R=[ca*cr,sa*cr,-sr, ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp, ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1)),ox=-1.25,oz=.238;
-  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]));isW(k)||gl.uniform4fv(charPr.u.B,pose);
+  gl.uniformMatrix4fv(charPr.u.model,false,new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,k.x+R[0]*ox+R[6]*oz,k.y+R[1]*ox+R[7]*oz,k.z+R[2]*ox+R[8]*oz,1]))},held=[];
+ for(const k of [...chars].sort((a,b)=>solid(b,c.eye)-solid(a,c.eye))){const ce=[k.x-c.eye[0],k.y-c.eye[1],k.z+1-c.eye[2]],vis=solid(k,c.eye);if(vis<.03||dot(ce,fw)<-1.5)continue;put(k);isW(k)||gl.uniform4fv(charPr.u.B,pose);
+  if(vis>.97&&(k.glass||/glass/.test(k.clip))&&hypot(ce[0],ce[1])<12&&isW(k)&&CROWD[k.model].info.glass)held.push(k);
   for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);gl.uniform1f(charPr.u.sheen,k.sheen||0);
   const body=()=>{if(isW(k)){const r=hypot(k.x-c.eye[0],k.y-c.eye[1]);drawWoman(k,charPr.u,r<3.5?0:r<8?1:2);gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)}else gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)};
   // faded: lay down the nearest surface first, then blend only that, so no insides show through
   if(vis>.97)body();else{gl.colorMask(false,false,false,false);body();gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);body();gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}}
+ // the glasses in their hands, clear, over everything solid
+ if(held.length){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const k of held){const M=CROWD[k.model],r=M.part.get(M.info.glass[0])[0];put(k);gl.bindVertexArray(M.vao);gl.bindTexture(gl.TEXTURE_2D,M.tex);gl.uniform4fv(charPr.u.B,M.pose);gl.uniform1f(charPr.u.fem,M.fem);gl.drawElements(gl.TRIANGLES,r[1],gl.UNSIGNED_INT,r[0]*4)}gl.uniform1f(charPr.u.fem,0);gl.depthMask(true);gl.disable(gl.BLEND)}
  // see-through pass: mesh, plastic strips and glass blended over what is behind them, then light beams added on top
  gl.useProgram(hallPr.p);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,opaqueN,hallCount-opaqueN);gl.disable(gl.BLEND);gl.depthMask(true);
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
