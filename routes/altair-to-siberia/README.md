@@ -2,6 +2,8 @@
 
 Saturday 14 October 2006, one in the morning. Not a race: Eli follows Aria's red car for 2,940 m, from the Altair Lounge through downtown, Lantern Row and the Old Quarter, under the freeway, over the canal and along the warehouses, and pulls in behind her outside Siberia. About three minutes.
 
+In the Friday run (any `#m=` in the address) it follows Aries, which ends at the Long Pier, so the start is different: the cars come out of the long dark pier shed on to Marlowe Street (`pierShed()` in `landmarks.js` stands where the Altair front is otherwise), the card says The Long Pier, and the street lamps begin at the shed mouth.
+
 Open `The-13th-Sign-Altair-to-Siberia.html`. It is a scene of its own: with nothing in the address it ends on the result card (Enter drives again, Esc goes to the title); with `#next=<relative url>` the picture fades after the arrival and the browser goes there.
 
 Build: `python3 ../../racekit/pack.py --out The-13th-Sign-Altair-to-Siberia.html` from this folder.

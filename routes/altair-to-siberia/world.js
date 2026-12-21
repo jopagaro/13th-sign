@@ -1,12 +1,13 @@
 // Route: Altair Lounge (downtown Port Aurelia) to Siberia (industrial district). A night drive, not a race.
 // world.js holds the road line, the street shader, the building kit and the per-metre street furniture.
 // landmarks.js paints the two texture sheets and places the buildings and set pieces district by district.
-const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,...f.c]},title:'ALTAIR TO SIBERIA',place:'Marlowe Street',when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,
+const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,...f.c]},title:'ALTAIR TO SIBERIA',place:typeof location!=='undefined'&&/[#&]m=/.test(location.hash)?'The Long Pier':'Marlowe Street',   // in the Friday run it starts in the pier shed, after Aries
+ when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,
  opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,
  park:{from:2931,to:2951,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:90,to:2840},
  parkedCars:[{mesh:'v10'},{mesh:'tourer'}],
- sections:[[0,'Marlowe Street'],[345,'Financial District'],[935,'Lantern Row'],[1262,'The Old Quarter'],[1545,'Under the Freeway'],[1876,'Canal Drawbridge'],[2090,'Warehouse Row'],[2560,'The Docks']],
+ sections:[[12,'Marlowe Street'],[345,'Financial District'],[935,'Lantern Row'],[1262,'The Old Quarter'],[1545,'Under the Freeway'],[1876,'Canal Drawbridge'],[2090,'Warehouse Row'],[2560,'The Docks']],
  checkpoints:[900,1545,2090,2560]
 };
 const finish=2960,track=[],roadStart=-96,roadEnd=3150;
@@ -405,7 +406,7 @@ function street(){
 }
 function streetLamps(s,z,kw,cross){
  const steel=[.3,.32,.35],iron=[.07,.075,.08],wood=[.2,.15,.11];
- if(s<-84||s>3100)return;
+ if(s<-84||s>3100||STORY&&s<-9)return;                 // in the Friday run the first metres are inside the pier shed (landmarks.js)
  if(z===0&&s%36===0&&!cross)for(const e of [-1,1]){
   // downtown: fluted iron standard, scroll arm, twin acorn globes
   const x=e*(kerbE(s,e)+.55),h=6.9,ox=x-1.5*e-e*(kerbE(s,e)-kw)*.35;

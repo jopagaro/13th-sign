@@ -70,6 +70,7 @@ function paintSheets(){
  for(const [k,[t,bg,fg,f,st]] of Object.entries(SHOPS))sg(k,336,64,(w,h)=>{const F_=[SERIF,SANS,NARROW,SCRIPT][f];if(st){rect(bg,0,0,w,h);neon(fg,()=>{font(f===3?44:40,F_,f===1?'bold':'');say(t,w/2,h/2+2,w-26)},'#fff6f0')}
   else{rect(bg,0,0,w,h);if(t.length%3===0){x.strokeStyle=fg;x.lineWidth=2;x.strokeRect(5,5,w-10,h-10)}x.fillStyle=fg;font(f===2?42:f===3?42:36,F_,f===0&&t.length%2?'italic':f===1?'bold':'');if(f===0&&t.length<13)gap(t,w/2,h/2+2,6);else say(t,w/2,h/2+2,w-26)}});
  sg('altair',640,120,(w,h)=>{neon('#2f6bff',()=>{font(84,SANS,'');gap('ALTAIR',w/2,h/2+4,30)},'#e9f1ff');for(const u of [46,w-46])neon('#2f6bff',()=>{x.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?5:19;x.lineTo(u+r*sin(a),h/2-r*cos(a))}x.fill()})});
+ sg('longpier',700,110,(w,h)=>{rect('#0b0806',0,0,w,h);neon('#ff8a1a',()=>{font(70,SERIF,'bold');gap('LONG PIER',w/2,h/2+4,16)},'#fff0d6')});
  sg('exchange',768,84,(w,h)=>{font(56,SERIF);x.fillStyle='#d9e0ea';gap('MARLOWE  EXCHANGE',w/2,h/2,11)});
  sg('altairv',120,760,(w,h)=>{rect('#05070f',0,0,w,h);x.strokeStyle='#3c6cff';x.lineWidth=4;x.strokeRect(8,8,w-16,h-16);[...'ALTAIR'].forEach((t,i)=>neon('#2f6bff',()=>{font(86,SANS,'');say(t,w/2,70+i*106)},'#e9f1ff'));neon('#2f6bff',()=>{x.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,q_=i%2?7:30;x.lineTo(w/2+q_*sin(a),700-q_*cos(a))}x.fill()})});
  sg('riders',760,92,(w,h)=>{for(let i=0;i<9;i++){const u=42+i*84;rect('#5a2f1c',u-30,52,44,40);if(i%4!==2)person(u-8,96,i%3===1?88:78,['#1d1a22','#2c2420','#1a2430','#30202a'][i%4],{bust:1})}rect('#c9b27a',0,14,w,4);for(let i=0;i<16;i++)rect('#8c6a3a',20+i*48,18,5,12)});
@@ -365,6 +366,27 @@ function altair(){
  man('idle',2.2,x-1.2,-PI/2,'door');man('wait',6.2,x-1.4,-PI/2-.3,'m2');man('talk',-1.6,x-1.2,.4,'w1');man('tell',-.6,x-1.1,PI+.6,'m1');
  rbox(8.6,9.4,x-2.4,x-1.8,.16,1.3,[.05,.05,.06],45);planter(-6,x-.6,.6);planter(12,x-.6,.6)
 }
+// In the Friday run the drive does not start at the club. Aria led him off the Long Pier back through its freight shed, and the shed comes out at
+// the foot of Marlowe Street (writing/friday-part-two/README.md, "Aries, the drive"). So behind the two cars, where the standalone road has the
+// front of Altair, there is the mouth of that shed: a dark gable across the street with its name over the opening, and a long dim shed behind it.
+// The crane shot at the start looks back down the grid at it.
+const STORY=typeof location!=='undefined'&&/[#&]m=/.test(location.hash);
+function pierShed(){
+ const s0=-9,G=13.6,W=7.4,Z=10.2,O=6.4,T=5.6,rust=[.3,.22,.17],dark=[.06,.062,.068];
+ // the gable: two piers and a lintel round the opening, and a pitched top
+ rbox(s0-.7,s0,-G,-O,0,Z,rust);rbox(s0-.7,s0,O,G,0,Z,rust);rbox(s0-.7,s0,-O,O,T,Z,rust);
+ if(PASS){setS(s0);for(let i=0;i<8;i++){const a=-G+i*G/4,b=a+G/4,h=x=>Z+3.4*(1-abs(x)/G);ql(at(s0,a,h(a)),at(s0,b,h(b)),at(s0,b,Z),at(s0,a,Z),rust,0,[0,0,1,1],unit(sub(at(s0+1,0),at(s0,0))))}}
+ // a steel frame round the opening, and the rails of the old rolling door
+ rbox(s0-.05,s0+.12,-O-.35,-O,0,T,[.12,.12,.13]);rbox(s0-.05,s0+.12,O,O+.35,0,T,[.12,.12,.13]);rbox(s0-.05,s0+.12,-O-.35,O+.35,T-.35,T,[.12,.12,.13]);
+ // inside, over the roadway only: a roof, the walls, and the far end shut, so the opening is dark; a few dim lamps down the middle
+ rbox(-80,s0-.7,-W,W,Z,Z+.3,dark);rbox(-80,s0-.7,-W-.3,-W,0,Z,dark);rbox(-80,s0-.7,W,W+.3,0,Z,dark);rbox(-80.3,-80,-W,W,0,Z,[.015,.015,.02]);
+ for(const s of [-22,-40,-58,-74]){setS(s);const p=at(s,0,T+1.2);post(p,add(p,[0,0,.25]),.22,[1.25,.85,.45],6,.28,7);light(p,[1,.6,.28],1.2,{i:.7,reach:7})}
+ // the name over the opening, read from the street, and a lamp on it
+ setS(s0);board(s0+.06,0,T+.9,-9.2,1.45,SG.longpier,{k:22});light(at(s0+1.2,0,T+1.6),[1,.58,.24],2.2,{i:1.4,reach:8});
+ for(const x of [-O-1.4,O+1.4]){const p=at(s0+.3,x,T+.6);post(p,add(p,[0,0,.3]),.2,[1.3,.95,.55],6,.2,7);light(add(p,[0,0,-.2]),[1,.66,.32],1.6,{i:1.1,reach:6})}
+ // where the club stands on the standalone road, one more ordinary building
+ B_(1,[[s0,20,2,[SH('watch','shop'),SH('oriel','dark')]]])
+}
 function colonnade(){ // the bank that closes the first street: steps, columns, a lit clock
  const F=lot(1,281,313,-1.2),L=F.len,c=L/2,st=[.68,.62,.52];
  for(let i=0;i<5;i++)fbox(F,0,L,-2,1.2-i*.3,F.lo-.2+i*.17,F.lo+i*.17,st,43);const z0=F.lo+.7;
@@ -477,7 +499,7 @@ function parkingGarage(){const F=lot(1,688,732),L=F.len,cc=[.46,.46,.48];for(let
 const SH=(sign,kind,o={})=>({sign,kind,...o});
 function downtown(){
  crossings.forEach((c,i)=>{signalSet(c,i);sideStreet(c,i)});
- altair();cassian();theatre();departmentStore();brannock();colonnade();plaza();streetcar();parkingGarage();
+ STORY?pierShed():altair();cassian();theatre();departmentStore();brannock();colonnade();plaza();streetcar();parkingGarage();
  // right-hand side
  B_(1,[[-92,-60,1,[SH('books','shop')]],[-60,-36,4,0,{tower:{h:40,crown:[.6,.5,.3]}}],[-36,-12,2,[SH('oriel','shop'),SH('vesper','bar')]],
   [112,132,3,[SH('watch','shop',{i:1.6}),SH('open','dark')],{glaz:0,tower:{h:60,w:1.9,beacon:8}}],[132,150,2,[SH('vesper','rest',{awn:[.25,.03,.06]})],{tank:1}],

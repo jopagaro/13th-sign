@@ -1,14 +1,14 @@
 // GEMINI. Saturday 14 October 2006, 2:00 AM. A lap of the docks at Port Aurelia that starts and ends at the door of Siberia.
 // world.js: the line of the road, the surface and building shaders, lamps, wet reflections, haze, and the drawing of all of it.
 // landmarks.js: everything that stands beside the road, district by district, and the painted sign sheet.
-const ROUTE={id:'gemini',title:'GEMINI',place:'Foundry Street',when:'Saturday 2:00 AM',length:4032,mode:'race',sky:'night',player:'bike',color:'red',
+const ROUTE={id:'gemini',title:'GEMINI',place:'Kessler Street',when:'Saturday 2:00 AM',length:4032,mode:'race',sky:'night',player:'bike',color:'red',
  opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',grid:[8,-1.5]},{name:'Aria',kind:'car',mesh:'aria',driver:'aria',grid:[8.6,1.6]},{name:'Theo',kind:'bike',color:'#c9ccd2',grid:[0,1.4]}],
  // the few who are still about at two in the morning: met at chosen places on the straights, never in a bend
  traffic:{density:1,lanes:[],speed:[17,20],from:150,to:4032,kinds:['offroad','taxi','saloon'],meet:[[800,3.9,1],[1010,-3.6,-1],[2110,2.7,1],[2960,-2.8,-1],[3080,2.7,1],[3610,-2.8,-1]]},
  // on the way to another scene everybody rolls out and stops past the line; on its own the race ends on its result card
  stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4178:0,
  corner:800,half:s=>halfW(s),startX:-1.5,fog:170,sight:17,checkpoints:[532,1264,2268,3216],
- sections:[[0,'Foundry Street'],[320,'Slip Road'],[500,'Container Terminal 5'],[1264,'North Yard'],[1800,'Coal Road'],[1968,'The Underpass'],[2268,'Refinery Road'],[2786,'Carrier Way'],[3288,'Canal Street'],[3802,'Foundry Street']],
+ sections:[[0,'Kessler Street'],[320,'Slip Road'],[500,'Container Terminal 5'],[1264,'North Yard'],[1800,'Coal Road'],[1968,'The Underpass'],[2268,'Refinery Road'],[2786,'Carrier Way'],[3288,'Canal Street'],[3802,'Kessler Street']],
  tunnels:[[1990,2244],[3444,3484]],parked:['sedan','suv','towncar'],people:true,rider:true};
 const finish=ROUTE.length,LOOP=ROUTE.length,roadStart=-100,track=[];
 // [from, to, degrees]: city corners. Everything between is straight. The lap closes on itself to within 15 cm.
