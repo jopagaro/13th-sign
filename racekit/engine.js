@@ -37,6 +37,7 @@ function attr(i,n,t,d,offset,normalized=false){gl.enableVertexAttribArray(i);gl.
 function decode(s){let b=atob(s),a=new Uint8Array(b.length);for(let j=0;j<a.length;j++)a[j]=b.charCodeAt(j);return a}
 const pts=data.parts;
 function meshes(){
+ DAY=typeof DAYLIGHT==='object'?DAYLIGHT:null;vehicle=vehicleProgram();
  let b=decode(data.bin);data.bin=null;
  for(let [i,o] of pts.entries()){
  o.base=o.p<0?i:pts[o.p].base;o.rest=mat12(o.k?o.k[o.k.length-1]:o.m);
@@ -45,7 +46,10 @@ function meshes(){
  buff(b.subarray(start,start+18*n));attr(0,3,gl.SHORT,18,0);attr(1,3,gl.BYTE,18,6,true);attr(2,2,gl.UNSIGNED_SHORT,18,10,true);attr(3,4,gl.UNSIGNED_BYTE,18,14);
  buff(b.subarray(start+18*n,start+18*n+2*t),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null)}
  }}
-const vehicle=program(`
+// Daylight: a road by day defines DAYLIGHT={glsl,bind(u),vignette,top}. `glsl` is added to the vehicle shader and holds dayCar(), which lights every pixel of
+// every vehicle in place of the night's lamps (and dayPerson() for the people, see rider.js); bind(u) hands over its uniforms. Head lamps, lamp halos and lamp
+// pools are then off and only brake lights glow. Without it DAY is null, every shader is the same text as before and nothing below changes.
+let DAY=null,vehicle;const vehicleProgram=()=>program(`
 layout(location=0) in vec3 a;
 layout(location=1) in vec3 b;
 layout(location=2) in vec2 uv;
@@ -65,7 +69,7 @@ uniform vec4 mode,wardrobe,paint,suit;
 uniform float brake,lamp;uniform vec4 haze;
 uniform sampler2D actors,leather,sms,sleep,bay,academy,dial,hero;
 out vec4 frag;
-void main(){
+${DAY?DAY.glsl:''}void main(){
 vec3 V=normalize(eye-w),N=normalize(n+vec3(.000001));if(dot(V,N)<0.)N=-N;
 vec3 R=reflect(-V,N);
 float edge=pow(1.-clamp(dot(N,V),0.,1.),3.);
@@ -141,7 +145,7 @@ if(paint.w>1.5&&k!=6&&k!=7)col*=.5;
 if(k==13)col=texture(sms,v).rgb;
 if(k==14)col=texture(sleep,v).rgb*.63;
 if(k==16)col=texture(dial,v).rgb;
-float fog=smoothstep(26.,haze.w,length(eye-w));
+${DAY?'float fr;vec3 lit=dayCar(base,col,N,V,gloss,k,w,c,paint.w,brake,fr);frag=vec4(lit,alpha);return;\n':''}float fog=smoothstep(26.,haze.w,length(eye-w));
 frag=vec4(mix(col,haze.rgb,fog),alpha);
 }`);
 function mat12(a){return [a[0],a[1],a[2],0,a[3],a[4],a[5],0,a[6],a[7],a[8],0,a[9],a[10],a[11],1]}
@@ -151,6 +155,7 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
+ if(DAY)DAY.bind(u);
  const glass=[],hers=[];let veil=null;
  function draw(o,q){gl.uniformMatrix4fv(u.m,false,o.model);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.t,gl.UNSIGNED_SHORT,0)}
  for(let [i,o] of pts.entries()){
@@ -261,6 +266,7 @@ function fleet(t,S,F,racing,yaw=0){
    const w=mv(M,[p[0]*sx,p[1],p[2]]).slice(0,3),to=sub(eye,w),d=hypot(...to),f=dot(nose,to)/d*(head?1:-1);
    if(f<.03||d>reachS+55||!sightline(w,s,F.eyeS))continue;
    const a=sm(.03,.3,f);
+   if(DAY){if(!head&&e.brake>.1)F.glow.push({p:w,c:[1,.096,.027],r:.6,a:.5*e.brake*a,min:2,far:160});continue}
    const c=e.cool?[.8,.9,1]:[1,.86,.6];
    if(head)F.glow.push({p:w,c,r:k==='bike'?1.5:1.75,a:.42*a,min:9,far:reachS+55},{p:w,c:[1,.97,.88],r:.62,a:a,min:4,far:reachS+55});
    else F.glow.push({p:w,c:[1,.096,.027],r:.7,a:(k==='bike'?.72:.32+.42*e.brake)*a*(e.blink?.4+.6*(t*2.4%1<.5):1),min:2.2,far:max(260,reachS*.8)})
@@ -386,7 +392,7 @@ const dirPool=(e,s,dir)=>clamp(1-abs(e.s+e.dir*17-s-dir*17)/30);
 function roadFX(t,F){
  const a=[],P=RT.park;
  const quad=(A,B,C,D,b,c)=>{for(const i of [0,1,2,0,2,3])a.push(...[A,B,C,D][i],...b[i],...c)};
- for(const e of fleetList){if(e.lit)continue;
+ for(const e of fleetList){if(e.lit||DAY)continue;
   // pools that fall on the same stretch share it, so a pack does not burn the road white
   let n=dirPool(e,F.s,1)+(F.slot?dirPool(e,F.b,1)*.6:0);for(const o of fleetList)if(o!==e)n+=dirPool(e,o.s,o.dir);
   const dir=e.dir,bike=e.k==='bike',c=[1/(1+.62*n),e.brake,+!!e.cool,bike?1:e.m.len*.5];

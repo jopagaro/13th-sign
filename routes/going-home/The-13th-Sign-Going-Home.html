@@ -78,6 +78,7 @@ function attr(i,n,t,d,offset,normalized=false){gl.enableVertexAttribArray(i);gl.
 function decode(s){let b=atob(s),a=new Uint8Array(b.length);for(let j=0;j<a.length;j++)a[j]=b.charCodeAt(j);return a}
 const pts=data.parts;
 function meshes(){
+ DAY=typeof DAYLIGHT==='object'?DAYLIGHT:null;vehicle=vehicleProgram();
  let b=decode(data.bin);data.bin=null;
  for(let [i,o] of pts.entries()){
  o.base=o.p<0?i:pts[o.p].base;o.rest=mat12(o.k?o.k[o.k.length-1]:o.m);
@@ -86,7 +87,10 @@ function meshes(){
  buff(b.subarray(start,start+18*n));attr(0,3,gl.SHORT,18,0);attr(1,3,gl.BYTE,18,6,true);attr(2,2,gl.UNSIGNED_SHORT,18,10,true);attr(3,4,gl.UNSIGNED_BYTE,18,14);
  buff(b.subarray(start+18*n,start+18*n+2*t),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null)}
  }}
-const vehicle=program(`
+// Daylight: a road by day defines DAYLIGHT={glsl,bind(u),vignette,top}. `glsl` is added to the vehicle shader and holds dayCar(), which lights every pixel of
+// every vehicle in place of the night's lamps (and dayPerson() for the people, see rider.js); bind(u) hands over its uniforms. Head lamps, lamp halos and lamp
+// pools are then off and only brake lights glow. Without it DAY is null, every shader is the same text as before and nothing below changes.
+let DAY=null,vehicle;const vehicleProgram=()=>program(`
 layout(location=0) in vec3 a;
 layout(location=1) in vec3 b;
 layout(location=2) in vec2 uv;
@@ -106,7 +110,7 @@ uniform vec4 mode,wardrobe,paint,suit;
 uniform float brake,lamp;uniform vec4 haze;
 uniform sampler2D actors,leather,sms,sleep,bay,academy,dial,hero;
 out vec4 frag;
-void main(){
+${DAY?DAY.glsl:''}void main(){
 vec3 V=normalize(eye-w),N=normalize(n+vec3(.000001));if(dot(V,N)<0.)N=-N;
 vec3 R=reflect(-V,N);
 float edge=pow(1.-clamp(dot(N,V),0.,1.),3.);
@@ -182,7 +186,7 @@ if(paint.w>1.5&&k!=6&&k!=7)col*=.5;
 if(k==13)col=texture(sms,v).rgb;
 if(k==14)col=texture(sleep,v).rgb*.63;
 if(k==16)col=texture(dial,v).rgb;
-float fog=smoothstep(26.,haze.w,length(eye-w));
+${DAY?'float fr;vec3 lit=dayCar(base,col,N,V,gloss,k,w,c,paint.w,brake,fr);frag=vec4(lit,alpha);return;\n':''}float fog=smoothstep(26.,haze.w,length(eye-w));
 frag=vec4(mix(col,haze.rgb,fog),alpha);
 }`);
 function mat12(a){return [a[0],a[1],a[2],0,a[3],a[4],a[5],0,a[6],a[7],a[8],0,a[9],a[10],a[11],1]}
@@ -192,6 +196,7 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
+ if(DAY)DAY.bind(u);
  const glass=[],hers=[];let veil=null;
  function draw(o,q){gl.uniformMatrix4fv(u.m,false,o.model);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.t,gl.UNSIGNED_SHORT,0)}
  for(let [i,o] of pts.entries()){
@@ -302,6 +307,7 @@ function fleet(t,S,F,racing,yaw=0){
    const w=mv(M,[p[0]*sx,p[1],p[2]]).slice(0,3),to=sub(eye,w),d=hypot(...to),f=dot(nose,to)/d*(head?1:-1);
    if(f<.03||d>reachS+55||!sightline(w,s,F.eyeS))continue;
    const a=sm(.03,.3,f);
+   if(DAY){if(!head&&e.brake>.1)F.glow.push({p:w,c:[1,.096,.027],r:.6,a:.5*e.brake*a,min:2,far:160});continue}
    const c=e.cool?[.8,.9,1]:[1,.86,.6];
    if(head)F.glow.push({p:w,c,r:k==='bike'?1.5:1.75,a:.42*a,min:9,far:reachS+55},{p:w,c:[1,.97,.88],r:.62,a:a,min:4,far:reachS+55});
    else F.glow.push({p:w,c:[1,.096,.027],r:.7,a:(k==='bike'?.72:.32+.42*e.brake)*a*(e.blink?.4+.6*(t*2.4%1<.5):1),min:2.2,far:max(260,reachS*.8)})
@@ -427,7 +433,7 @@ const dirPool=(e,s,dir)=>clamp(1-abs(e.s+e.dir*17-s-dir*17)/30);
 function roadFX(t,F){
  const a=[],P=RT.park;
  const quad=(A,B,C,D,b,c)=>{for(const i of [0,1,2,0,2,3])a.push(...[A,B,C,D][i],...b[i],...c)};
- for(const e of fleetList){if(e.lit)continue;
+ for(const e of fleetList){if(e.lit||DAY)continue;
   // pools that fall on the same stretch share it, so a pack does not burn the road white
   let n=dirPool(e,F.s,1)+(F.slot?dirPool(e,F.b,1)*.6:0);for(const o of fleetList)if(o!==e)n+=dirPool(e,o.s,o.dir);
   const dir=e.dir,bike=e.k==='bike',c=[1/(1+.62*n),e.brake,+!!e.cool,bike?1:e.m.len*.5];
@@ -747,7 +753,7 @@ function roadFX(t,F){
       const meta = (DATA.missionMeta || {})[name] || {};
       if (meta.newGame && !at) { const keep = { rev: st.rev, outfit: st.outfit, vehicle: st.vehicle }; st = Object.assign(fresh(), keep); timers.length = 0; running = {}; }
       else Object.keys(st.flags).forEach(k => { if (/^(goal|dlg|sms|once)\./.test(k)) delete st.flags[k]; });
-      if (meta.clock && !at) T.set(parseHM(meta.clock));
+      if (meta.clock && !at) T.set(meta.day ? meta.day * 1440 + parseHM(meta.clock) : parseHM(meta.clock));
       st.mission = name; st.step = first.id; st.entered = null; st.done = []; st.skipped = []; st.finished = false; st.tasks = {};
       M._obj = null; M.here = pageIs(first);
       emit('start', name);
@@ -825,13 +831,15 @@ function roadFX(t,F){
     const u = sceneUrl(step); const n = nextSceneAfter(step);
     return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + (from ? 'j=' + encodeURIComponent(from) + '&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
+  // A mission may belong to a later day than the clock shows, when it is opened straight from the list of scenes (missionMeta.<name>.day, 0 = Friday)
+  function onDay() { const d = ((DATA.missionMeta || {})[st.mission] || {}).day || 0; if (st.clock < d * 1440) st.clock = d * 1440; }
   function enterStep() {
     const s = M.step(); if (!s) return;
     const first = st.entered !== s.id;
     M.here = true;
     if (first) {
       st.entered = s.id;
-      if (s.time) T.advanceTo(s.time);
+      onDay(); if (s.time) T.advanceTo(s.time);
       if (s.loc) { st.loc = s.loc; st.flags['loc.' + s.loc] = 1; }
       S.save();
     } else syncHash();
@@ -864,17 +872,17 @@ function roadFX(t,F){
     ui.closing(true); transition = false; M.here = false; ui.objective(); env.setHash((alone ? '#alone&' : '#') + 'end=' + end.mission);
     const texts = !end.texts ? Promise.resolve() : new Promise(res => S.after(end.wait || 1400, () => S.phone.receiveScript(end.texts).then(() => S.after(4200, res))));
     return texts.then(() => {
-      if (P.isOpen) P.close(); P.enabled = false; P.peekUntil = 0; ui.phone(); emit('closing'); ui.closingCard(end);
+      if (P.isOpen) P.close(); P.enabled = false; P.peekUntil = 0; ui.phone(); emit('closing'); const next = !!(end.next && DATA.missions[end.next]); ui.closingCard(end, next);
       const go = e => {
         const pick = e.type === 'pointerdown' ? e.target.getAttribute('data-end') : e.code === 'Escape' ? 'menu' : ['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(e.code) ? 'again' : null;
         if (!pick) return; e.preventDefault(); e.stopPropagation(); root.removeEventListener('keydown', go, true);
-        if (pick === 'menu') env.go(relative(end.menu, hereDepth())); else { M.start(end.mission); S.go(); }
+        if (pick === 'menu') env.go(relative(end.menu, hereDepth())); else { M.start(next ? end.next : end.mission); S.go(); }
       };
       if (doc) root.setTimeout(() => { root.addEventListener('keydown', go, true); el.card.addEventListener('pointerdown', go); }, 900);
     });
   }
   function stepCard(s) {
-    let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
+    onDay(); let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
     return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
   }
   // ---------------------------------------------------------------- joins: on to the next page without black
@@ -1492,11 +1500,11 @@ function roadFX(t,F){
       return new Promise(res => { ui.cardT = root.setTimeout(() => { el.card.classList.remove('on'); root.setTimeout(res, 450); }, ms || 2200); });
     },
     closing(on) { if (uiReady) el.root.classList.toggle('s13-end', on); },
-    closingCard(end) {
+    closingCard(end, next) {
       if (!uiReady) return; root.clearTimeout(ui.cardT);
       el.card.innerHTML = '<div class="d"></div><div class="r"></div><div class="t"></div><div class="r"></div><div class="c"></div><div class="b"><b data-end="again"></b><b data-end="menu"></b></div><div class="k"></div>';
       const q = s => el.card.querySelector(s);
-      q('.d').textContent = end.date || ''; q('.t').textContent = end.title; q('.c').textContent = end.sub || ''; q('[data-end=again]').textContent = 'Enter \u00b7 play again'; q('[data-end=menu]').textContent = 'Esc \u00b7 all scenes'; q('.k').textContent = end.credit || '';
+      q('.d').textContent = end.date || ''; q('.t').textContent = end.title; q('.c').textContent = end.sub || ''; q('[data-end=again]').textContent = 'Enter \u00b7 ' + (next ? end.nextLabel || 'go on' : 'play again'); q('[data-end=menu]').textContent = 'Esc \u00b7 all scenes'; q('.k').textContent = end.credit || '';
       el.card.classList.add('on');
     },
     objective(flash) {
@@ -3566,6 +3574,7 @@ const RIDER=(()=>{
   buff(b.subarray(I.v*24,I.at||b.length),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
   who[n]={vao,I,moves,tex:'c_'+n,head:['head','lid'].map(b=>I.bones.indexOf(b))}
  }
+ const SUN=typeof DAYLIGHT==='object'&&DAYLIGHT.person?DAYLIGHT:null;   // a road by day: its own light on everybody, and their shadows (o.shade, a shadow map's matrix)
  const pr=program(`
 layout(location=0) in vec3 a;layout(location=1) in vec2 ak;layout(location=2) in vec4 b;layout(location=3) in vec2 uv;layout(location=4) in vec4 jt;layout(location=5) in vec4 wt;
 uniform mat4 vp,root;uniform vec4 B[${2*N}];out vec3 w,n,l;out vec2 v;out float ao,gs;flat out int k;
@@ -3575,7 +3584,7 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
  vec4 p=root*vec4(o,1.);w=p.xyz;n=mat3(root)*(b.xyz+2.*cross(q.xyz,cross(q.xyz,b.xyz)+q.w*b.xyz));v=uv;ao=ak.x/255.;k=int(ak.y);gs=b.w;gl_Position=vp*p;}`,`
 in vec3 w,n,l;in vec2 v;in float ao,gs;flat in int k;
 uniform vec3 eye,cabin;uniform vec4 haze;uniform float lamp,open,close,visor,six,near;uniform vec3 A[6];uniform vec4 beam;uniform sampler2D skin,leather,bay,academy;out vec4 frag;
-// k: 0 cloth, 1 skin, 2 hair, 3 leather, 4 lacquer, 5 metal, 6 the visor of a helmet
+${SUN?SUN.glsl+SUN.person:''}// k: 0 cloth, 1 skin, 2 hair, 3 leather, 4 lacquer, 5 metal, 6 the visor of a helmet
 void main(){
  vec3 V=normalize(eye-w),N=normalize(n+vec3(1e-6));if(dot(V,N)<0.)N=-N;
  vec3 base=texture(skin,v).rgb;float g=gs,alpha=1.,occ=ao;
@@ -3585,7 +3594,7 @@ void main(){
   if(k==3){vec3 q=abs(N);vec2 t=(q.z>q.x&&q.z>q.y?l.xy:q.x>q.y?l.yz:l.xz)*9.;gr=texture(leather,t).r;hx+=(texture(leather,t+dFdx(t)).r-gr)*.30;hy+=(texture(leather,t+dFdy(t)).r-gr)*.30;base*=.86+.28*gr;g*=.7+.6*gr;}
   vec3 r1=cross(py,N),r2=cross(N,px);float d=dot(px,r1);vec3 q=sign(d)*(hx*r1+hy*r2)*amp*close;float lq=length(q),ld=abs(d);q*=min(1.,.6*ld/max(lq,1e-12));N=normalize(ld*N-q);
  }
- float nv=clamp(dot(N,V),0.,1.),f=1.-nv,edge=f*f*f;vec3 R=reflect(-V,N);
+${SUN?' if(k!=6){frag=vec4(dayPerson(base,N,V,g,k,occ,w,cabin),1.);return;}\n':''} float nv=clamp(dot(N,V),0.,1.),f=1.-nv,edge=f*f*f;vec3 R=reflect(-V,N);
  float wm=dot(N,normalize(vec3(.57,.55,.7))),warm=clamp(k==1?(wm+.25)/1.25:wm,0.,1.),moon=max(0.,dot(N,normalize(vec3(-.44,-.52,.74))));
  vec3 light=k==1?vec3(.60,.60,.67)*mix(vec3(.62,.50,.47),vec3(1.),occ)+warm*vec3(.48,.36,.25)*mix(.5,1.,ao)+moon*vec3(.23,.26,.32):
   vec3(.52,.52,.62)*mix(.30,1.,occ)+vec3(.62,.48,.33)*warm*mix(.5,1.,ao)+vec3(.30,.37,.52)*moon*mix(.55,1.,ao);
@@ -3620,9 +3629,14 @@ void main(){
  function pose(p,M,blink=0){
   const get=i=>M[i]||pts[i].rest;get.rest=i=>pts[i].rest;const J=p.I.joints,out=riderBones(get,J);if(blink)out.lid=mm(out.lid,tr(mul(J.blink,blink)));
   p.I.bones.forEach((n,i)=>BM.set(quat(mm(out[n]||out.chest,p.I.inv[i])),i*8));return out}
+ const shade=SUN?program(`
+layout(location=0) in vec3 a;layout(location=4) in vec4 jt;layout(location=5) in vec4 wt;uniform mat4 vp,root;uniform vec4 B[${2*N}];
+void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){int j=2*int(jt[i]);float s=wt[i]*(dot(B[j],q0)<0.?-1.:1.);q+=B[j]*s;d+=B[j+1]*s;}
+ float m=length(q);q/=m;d/=m;vec3 l=a/9000.;gl_Position=vp*root*vec4(l+2.*cross(q.xyz,cross(q.xyz,l)+q.w*l)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz)),1.);}`,`void main(){}`):null;
  const names=['skin','leather','bay','academy'];
  function set(p,root,air,o){
-  textures.skin=textures[p.tex];const u=use(pr,names);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));gl.uniform3fv(u.cabin,o.cabin||[1,1,1]);gl.uniform1f(u.lamp,o.lamp||0);gl.uniform1f(u.open,o.open||0);gl.uniform1f(u.visor,p.I.visor||.5);gl.uniform1f(u.six,o.six?1:0);gl.uniform1f(u.near,o.near||26);if(o.six){gl.uniform3fv(u['A[0]'],o.six);gl.uniform4fv(u.beam,o.beam||[0,0,0,0])}gl.uniform1f(u.close,1-sm(7,24,o.d||0));
+  if(o.shade){const u=use(shade);gl.uniformMatrix4fv(u.vp,false,o.shade);gl.uniformMatrix4fv(u.root,false,root);gl.bindVertexArray(p.vao);return u}
+  textures.skin=textures[p.tex];const u=use(pr,names);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));gl.uniform3fv(u.cabin,o.cabin||[1,1,1]);gl.uniform1f(u.lamp,o.lamp||0);gl.uniform1f(u.open,o.open||0);gl.uniform1f(u.visor,p.I.visor||.5);gl.uniform1f(u.six,o.six?1:0);gl.uniform1f(u.near,o.near||26);if(o.six){gl.uniform3fv(u['A[0]'],o.six);gl.uniform4fv(u.beam,o.beam||[0,0,0,0])}gl.uniform1f(u.close,1-sm(7,24,o.d||0));if(SUN)SUN.bind(u);
   gl.uniformMatrix4fv(u.root,false,root);gl.bindVertexArray(p.vao);return u}
  const run=(p,lod,k)=>{const [s,n]=p.I.lods[lod][k];if(n)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,s*2)},level=d=>d<9?0:d<26?1:2;
  // a rider. o: {who, d: metres from the camera, lamp, blink, open (visor 0..1), head:false to leave the head out}. Call what it returns later, with blending on, for the visor
@@ -3640,13 +3654,25 @@ void main(){
   if(o.head){const H=quat(o.head);for(const b of p.head)after(b,H)}
   const u=set(p,root,air,o),lod=level(o.d||0);gl.uniform4fv(u['B[0]'],BM);run(p,lod,0);run(p,lod,1);return true
  }
- // somebody on foot, root: the ground under them. o: {moves: [[clip, 0..1 of its way, share], ...] of stand, talk, walk, sit; six: light from +x -x +y -y +z -z, beam: [place, strength] of a lamp, near: where the haze begins, d}
+ // somebody on foot, root: the ground under them. o: {moves: [[clip, 0..1 of its way, share], ...] of stand, talk, walk, sit; six: light from +x -x +y -y +z -z, beam: [place, strength] of a lamp, near: where the haze begins, d}.
+ // Somebody made with a face that moves (table() in castkit/race.py) also takes head: [turn to the right, nod down] in radians, jaw: how far the mouth is open, blink: 0..1
  function stand(n,root,air,o){
   const p=who[n];if(!p||!p.moves||!textures[p.tex])return false;
   const W=8*N,B=BM;B.fill(0);
   for(const [clip,ph,share] of o.moves){if(share<=0)continue;const [at0,k]=p.I.clips[clip]||p.I.clips.stand,x=((ph%1)+1)%1*k,i=floor(x)%k,f=x-floor(x);
    for(const [a,w] of [[(at0+i)*W,share*(1-f)],[(at0+(i+1)%k)*W,share*f]])if(w>0)for(let j=0;j<W;j+=8){const A=p.moves,s=(A[a+j]*B[j]+A[a+j+1]*B[j+1]+A[a+j+2]*B[j+2]+A[a+j+3]*B[j+3]<0?-w:w)/8192;for(let c=0;c<8;c++)B[j+c]+=A[a+j+c]*s}}
+  if(p.I.nape)face(p,o);
   const u=set(p,root,air,o),lod=level((o.d||0)*.7);gl.uniform4fv(u['B[0]'],B);run(p,lod,0);run(p,lod,1);return true
+ }
+ // head, jaw and lids of somebody on foot, on top of the move: the neck takes a third of the head's turn
+ const carry=(i,v)=>{const l=1/hypot(...BM.subarray(i*8,i*8+4)),q=[...BM.subarray(i*8,i*8+8)].map(x=>x*l),r=q.slice(0,3),d=q.slice(4,7);return add(add(v,mul(cross(r,add(cross(r,v),mul(v,q[3]))),2)),mul(add(sub(mul(d,q[3]),mul(r,q[7])),cross(r,d)),2))};
+ const spin=(c,ax,a)=>{const [x,y,z]=ax,k=1-cos(a),e=cos(a),s=sin(a);return quat(mm(tr(c),mm([x*x*k+e,y*x*k+z*s,z*x*k-y*s,0,x*y*k-z*s,y*y*k+e,z*y*k+x*s,0,x*z*k+y*s,y*z*k-x*s,z*z*k+e,0,0,0,0,1],tr(mul(c,-1)))))};
+ function face(p,o){
+  const J=p.I,[h,lid]=p.head,n=J.bones.indexOf('neck'),jaw=J.bones.indexOf('visor'),[y,x]=o.head||[0,0],all=[h,lid,jaw];
+  if(y){const A=spin(carry(n,J.nape),[0,0,1],-y*.35);for(const i of [n,...all])after(i,A)}
+  if(y||x){const c=carry(h,J.neck);let A=spin(c,[0,0,1],-y*.65);for(const i of all)after(i,A);const ax=unit(sub(carry(h,add(J.neck,[1,0,0])),c));A=spin(c,ax,-x);for(const i of all)after(i,A)}
+  if(o.jaw){const c=carry(h,J.jaw),A=spin(c,unit(sub(carry(h,add(J.jaw,[1,0,0])),c)),-o.jaw);after(jaw,A)}
+  if(o.blink)BM.set(qblink(p,o.blink),lid*8)
  }
  // the lids slide down in the head's own frame: a shift before the head's turn
  function qblink(p,b){const q=[...BM.subarray(p.head[0]*8,p.head[0]*8+8)],t=mul(p.I.blink,b/2),r=q.slice(0,4),d=q.slice(4),s=qq(r,[...t,0]);return [...r,...d.map((v,i)=>v+s[i])]}
@@ -4340,7 +4366,8 @@ function take(t,S=r,cameraMode=cam){
  // A road whose drawEnvironment takes a ninth argument draws a motorcycle's light and shadow under the player when it is 1.
  // Otherwise the road is told the player is far off to the side and roadFX lays the bike's light on it.
  if(fig)F.me={fig,M:mc,lit:drawEnvironment.length>8},F.helmet=cameraMode===3&&t>=19.56;
- if(!phone){drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
+ // by day the road draws the shadows of the cars, so it has to know them first
+ if(!phone){if(DAY)fleet(t,S,F,racing,h);drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);if(!DAY)fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
  pose(t,mc,mb,phone,s,b,S.turn,lean,brake,slot,slot?o0.d:null);
  POST.end(F,S,t);
  return F
@@ -4460,7 +4487,8 @@ function lightFX(t,F){
  ctx.globalCompositeOperation='lighter';
  for(let a of beacons)if(a.s>F.s-65&&a.s<F.s+124&&(!tunnelAt(F.s,(a,b)=>+(F.s>=a-192&&F.s<=b+136))||(typeof beaconSeen==='function'?beaconSeen(a.p):sightline(a.p,a.s,F.eyeS))))mist(a.p,a.c,a.r,.58);
  const hal=[1,.76,.39],ruby=[1,.096,.027];
- for(let e of F.me?[]:[-1,1]){
+ if(DAY&&!F.me){if(F.brake>.1&&dot(sub(eye,F.mc.slice(12,15)),F.mc.slice(4,7))<0)for(const e of [-1,1])mist(mv(F.mc,[e*.59,-2.09,.561]),ruby,.6,.5*F.brake)}
+ else for(let e of F.me?[]:[-1,1]){
  if(t<5.04||!RT.intro&&dot(sub(eye,F.mc.slice(12,15)),F.mc.slice(4,7))>2.5)mist(mv(F.mc,[e*.645,1.996,.693]),hal,.76,.59);
  if((t>=19.56||!RT.intro)&&dot(sub(eye,F.mc.slice(12,15)),F.mc.slice(4,7))<0||RT.intro&&t>11.8&&t<13.54)mist(mv(F.mc,[e*.59,-2.09,.561]),ruby,.7,.32+.42*F.brake);
  if(RT.intro&&t>13.55&&t<16.32)mist(mv(F.mb,[e*.087,.876,.785]),hal,.49,.55);
@@ -4470,7 +4498,7 @@ function lightFX(t,F){
  }
  ctx.globalCompositeOperation='source-over'
  }
- let fall=ctx.createRadialGradient(640,325,248,640,325,781);fall.addColorStop(0,'#090c1900');fall.addColorStop(1,'#02040c93');
+ let fall=ctx.createRadialGradient(640,325,248,640,325,781);fall.addColorStop(0,'#090c1900');fall.addColorStop(1,DAY?DAY.vignette||'#02040c40':'#02040c93');
  fill(0,0,1280,720,fall);
  ctx.restore()
 }
@@ -4536,7 +4564,7 @@ function dialHUD(S){
 }
 function raceUI(S,t){
  ctx.save();
- fill(0,0,1280,138,grad(0,0,0,138,'#02060dc1','#03050a00'));
+ fill(0,0,1280,138,grad(0,0,0,138,DAY?DAY.top||'#071a3c78':'#02060dc1','#03050a00'));
  ctx.shadowColor='#02020c';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
  const race=RT.mode==='race';let city=RT.place;for(const [at,name] of RT.sections)if(S.s>=at)city=name;
  const far=d=>d>=1000?(d/1000).toFixed(1)+' km':round(d/10)*10+' m';

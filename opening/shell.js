@@ -80,6 +80,7 @@ function door(d,la,lb,{time=.75}={}){const D={d,la,lb,a:0,to:0,t:0,swing(to){if(
 // and shows it wherever it has nothing of its own: through the open doorway.
 function rectOf(d,env,c,asp){const q=env===d.a.env?d.a:d.b,e=c.eye,f=[c.at[0]-e[0],c.at[1]-e[1],c.at[2]-e[2]],l=Math.hypot(...f);for(let i=0;i<3;i++)f[i]/=l;const r=[f[1],-f[0],0],rl=Math.hypot(r[0],r[1]);r[0]/=rl;r[1]/=rl;const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],T=1/Math.tan(c.fov/2);
  let x0=1,x1=-1,y0=1,y1=-1,near=false,all=true;const h=q.h;for(const s of [-.3,.3])for(const t of [-d.half,d.half])for(const z of [0,d.top]){const p=[q.x+s*Math.sin(h)+t*Math.cos(h)-e[0],q.y+s*Math.cos(h)-t*Math.sin(h)-e[1],(q.z||0)+z-e[2]],w=p[0]*f[0]+p[1]*f[1]+p[2]*f[2];if(w<.2){near=true;continue}all=false;const X=(p[0]*r[0]+p[1]*r[1])*T/asp/w,Y=(p[0]*u[0]+p[1]*u[1]+p[2]*u[2])*T/w;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+ {const h_=q.h,dx=e[0]-q.x,dy=e[1]-q.y;if(near&&Math.abs(dx*Math.sin(h_)+dy*Math.cos(h_))<.5&&Math.abs(dx*Math.cos(h_)-dy*Math.sin(h_))<d.half+.3)return [-1,-1,1,1]}   // the eye is in the opening itself
  if(all)return null;if(near)return [-1,-1,1,1];x0=Math.max(x0,-1);y0=Math.max(y0,-1);x1=Math.min(x1,1);y1=Math.min(y1,1);return x1>x0&&y1>y0?[x0,y0,x1,y1]:null}
 const smooth=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
 // full sharpness up to about 4 million points, or as much as this machine drew in time when it was tried behind the loading card (measure()). If frames come late all the same the
@@ -103,7 +104,7 @@ function eyeOf(env){const c=camOf(env);if(!drift||env.scene.free)return c;const 
 // a scene he is about to see is drawn a few times beforehand into a corner that is painted over at once, so its first real picture is not a slow one
 function picture(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
  const c=eyeOf(active),d=active.open[0];stat.two=0;
- if(d){const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},inOther=s>0,front=inOther?o:active,back=inOther?active:o,cf=inOther?C2:c,cb=inOther?c:C2;
+ if(d){const o=d.other(active),[s]=d.local(active,c.eye[0],c.eye[1]),C2={eye:d.map(active,c.eye),at:d.map(active,c.at),fov:c.fov},inOther=s>(d.lean||0),front=inOther?o:active,back=inOther?active:o,cf=inOther?C2:c,cb=inOther?c:C2;
   shadowOf(d,active);const r=CUT(front)&&!front.home&&!front.schoolDay?null:rectOf(d,front,cf,cv.width/cv.height),[ps]=d.local(front,front.scene.player.x,front.scene.player.y);      // ps: how far he is past the opening, seen from the camera's side
   if(r){stat.two=1;const X=v=>Math.max(0,Math.floor((v*.5+.5)*cv.width)),Y=v=>Math.max(0,Math.floor((v*.5+.5)*cv.height)),R=[X(r[0]),Y(r[1]),X(r[2])-X(r[0])+2,Y(r[3])-Y(r[1])+2];
    back.over=false;back.hero=ps>-.7?1:0;

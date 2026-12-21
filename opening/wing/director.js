@@ -49,6 +49,7 @@ function connectSchoolCampus(leaf) {
     {env:yard,x:20.40,y:0,z:.3,h:-PI/2},
     {half:1.18,top:4.2}),proxy,proxy,{time:.9});
   D.west.d.reach=1.7;
+  D.west.d.lean=.34;                                    // the tower wall is thick: while the camera stands in it the picture is still the stair hall's
 }
 
 function schoolwalkCrossed(doorway, from, to) {
@@ -95,8 +96,8 @@ function schoolwalkStep(env, player) {
     }
     const floor = player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
     const words = window.Afternoon && Afternoon.wing(player);          // the library and the errand have their own
-    env.scene.$('floor').textContent = words?.[0] ?? floor;
-    env.scene.$('goal').textContent = words?.[1] ?? (player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
+    if (!director.sat) env.scene.$('floor').textContent = words?.[0] ?? floor;
+    if (!director.sat) env.scene.$('goal').textContent = words?.[1] ?? (player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
   }
   if (!scenes.yard?.schoolDay || !D.west || !D.out) return env.name === 'wing';
 
@@ -114,7 +115,7 @@ function schoolwalkStep(env, player) {
     }
   }
   scenes.yard.scene.swing.porch=D.out.la.a;
-  if (env.name === 'hall' && player.z < -1.6) {
+  if (env.name === 'hall' && player.z < -1.6 && !director.sat) {
     env.scene.$('goal').textContent='Take the stairs to Room 207';
     const floor=env.scene.$('floor');
     if(floor)floor.textContent='ground floor';

@@ -94,6 +94,13 @@ That is Sunday's 10 AM: Mrs. Thayer's list, Elliot Marsh on the bench, and the R
 | **The long road** (Virgo) | Built the other way | Keep Up or Going Home uphill, with Vera from Keep Up as the rival |
 | Cars and motorcycles | Porsche, Tripp's car, Aria's, Charlie's, a green tourer, two motorcycles | New: Coralie's, Grant's, Alexander's, Bianca's, Leonardo's. The cream Cabriolet is Eli's own car without its roof. Aria's stays red; so does Eli's |
 
+## Built so far (21 December)
+
+Playable from the menu (`PLAY.html`, SATURDAY) and from Friday's last card: **9:30 to 12:10**, the steps `sat-morning`, `sat-quad`, `regents`, `crab-pot` (`systems/saturday.js`).
+- **Morning After** and **the quad** are `opening/saturday.js`, on the school page with Friday's walk, doors and talk. Gus sleeps on the essay in the **North Hall common room** (an armchair by the fire), not in room 302, so no new room was needed. The faculty pigeonholes stand on a cupboard by the Great Hall doors, at the foot of the tower stair. Tripp drives off across the lawn and out through the arch.
+- **The Regents** and the **Crab Pot table** are `routes/regents/`: the road by day, then the table with no cut.
+- Next in story order: Cancer, 12:30.
+
 ## Build order
 
 1. **Black Tie.** Carrow House comes out of North Hall; the sneaking is built. It needs no new road.

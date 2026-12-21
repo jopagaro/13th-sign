@@ -32,6 +32,8 @@ class Pack:
         # a gesture over the clip somebody is in (talking from a chair): the same layers the halls use for the hero's body
         rep("sampleW(S,'run',c.ph,c.w[2]/s);if(c.build)","sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)")
         rep("return (d.walk*(1-wr)+d.run*wr)*SC*","return (d.walk*(1-(wr||0))+d.run*(wr||0))*SC*")
+        # somebody asleep on a chair: head and neck bent forward (k.nod, radians) and to the side (k.loll) about the foot of the neck
+        rep("if(c.build)buildW(S,c.build)}\n// build:","if(c.build)buildW(S,c.build);if(c.nod)nodW(S,c.nod,c.loll||0)}\nfunction nodW(S,a,b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,i=N.indexOf('Neck'),q=B[i],o=i*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);\n for(let n=i;n<N.length;n++){let j=n;while(j>i)j=S.info.parents[j];if(j!==i)continue;const e=n*12;for(let k=0;k<4;k++){let x=P[e+k]-(k===3?c[0]:0),y=P[e+4+k]-(k===3?c[1]:0),z=P[e+8+k]-(k===3?c[2]:0);[y,z]=[y*ca-z*sa,y*sa+z*ca];[x,z]=[x*cb-z*sb,x*sb+z*cb];P[e+k]=x+(k===3?c[0]:0);P[e+4+k]=y+(k===3?c[1]:0);P[e+8+k]=z+(k===3?c[2]:0)}}}\n// build:")
         return "const {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}=(()=>{"+j+"\nreturn {CROWD,isW,loadCrowd,womanLook,durOf,strideW,setPoseW,drawWoman,gazeAt}})();\nconst castLook=n=>({...(CROWD.s.info.looks[n]||CROWD.t.info.looks[n]),as:n,gone:"+json.dumps(AWAY)+".includes(n)?1:0});\n"
     def glsl(s):
         g=s.gl;a='gloss=.07*m+wet*.42;'
@@ -101,7 +103,7 @@ class Pack:
         if name=='hall':q.sub("p.vy+=((m?cos(want)*top:0)-p.vy)*k;","p.vy+=((m?cos(want)*top:0)-p.vy)*k;ENV.stairCap(p,(x,y)=>ground(x,y)[0],dt);")
         i=q.t.rindex('\nreturn {get cam(){');q.t=q.t[:i]+"\nObject.assign(player,womanLook({model:'e'}));"+q.t[i:]
         s.people(q)
-        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,%sget cam(){'%(g,'chars,makeChar,castLook,CROWD,' if name=='yard' else ''))
+        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,%sget cam(){'%(g,'chars,makeChar,castLook,CROWD,' if name in ('yard','hall','room') else ''))
         return q
     # ---- who is where (school-cast/README.md). s08 is Tripp, s14 Brooks, s06 Fitz, ashby Ashby: the Regents, not to be put among Eli's friends or under another name
     def people(s,q):

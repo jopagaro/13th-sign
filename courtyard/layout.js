@@ -11,7 +11,7 @@ const WARM=[1,.72,.42],COOL=[.42,.55,1];
 // wet how rained on the ground is, lamp whether lamps burn, win how much of a lit room shows through its window, ex exposure
 const HOURS={
  night:{dir:[cos(-.678)*cos(.74),sin(-.678)*cos(.74),sin(.74)],sunC:[.44,.56,.92],amb0:[.066,.067,.080],amb1:[.120,.150,.225],fog:[.030,.044,.080],glow:[.05,.065,.10],fogD:[.0062,.014,.42],wet:1,lamp:1,win:1,day:0,ex:2,hill:[.022,.034,.058],zen:[0,0,0],hor:[0,0,0]},
- morning:{dir:[.777,-.485,.401],sunC:[1.30,1.02,.70],amb0:[.28,.275,.265],amb1:[.44,.50,.58],fog:[.56,.60,.64],glow:[.55,.42,.26],fogD:[.0030,.019,.30],wet:.55,lamp:0,win:.30,day:1,ex:1.75,hill:[.36,.42,.46],zen:[.24,.38,.60],hor:[.66,.68,.68]},
+ morning:{dir:[.660,-.500,.560],sunC:[1.62,1.32,.94],amb0:[.33,.325,.305],amb1:[.50,.57,.66],fog:[.60,.65,.70],glow:[.52,.42,.27],fogD:[.0026,.012,.30],wet:.55,lamp:0,win:.30,day:1,ex:1.75,hill:[.36,.42,.46],zen:[.24,.38,.60],hor:[.66,.68,.68]},
  afternoon:{dir:[-.845,-.226,.485],sunC:[1.50,1.20,.80],amb0:[.34,.31,.27],amb1:[.46,.54,.67],fog:[.60,.60,.58],glow:[.50,.34,.16],fogD:[.0026,.004,.30],wet:0,lamp:0,win:.20,day:1,ex:1.75,hill:[.30,.37,.39],zen:[.17,.33,.64],hor:[.74,.70,.60]}};
 const MOON=[...HOURS.night.dir];
 // each lamp only lights the space it stands in: ZONE is that space as x0,y0,x1,y1

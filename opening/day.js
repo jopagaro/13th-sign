@@ -5,7 +5,8 @@ const DAY={amb:[[15.5,[2.2,2.35,2.25]],[17.4,[1.8,1.6,1.4]],[18.5,[.95,.72,.85]]
  sky1:[[15.5,[.55,.85,1.25]],[17.3,[.5,.66,.95]],[18.4,[.24,.22,.42]],[19.2,[.05,.07,.2]],[20.4,[.015,.03,.09]]],
  hill:[[15.5,[.26,.32,.22]],[17.4,[.24,.22,.12]],[18.5,[.06,.05,.05]],[19.6,[.01,.02,.03]]],
  sunc:[[15.5,[1,.88,.66]],[17.2,[1,.72,.38]],[18.5,[1,.36,.12]]]};
-function dayAt(h=22.63){const st=(a,b)=>sst(a,b,h),sun=1-st(17.8,18.6),moon=st(19.4,21),k=clamp((h-15.5)/3,0,1),c=[DX,WY,(WZ0+WZ1)/2],ds=norm([mix(-.42,.5,k),.78,-mix(.62,.1,k)]),r=15,on=st(17.7,19.2);
+// a morning (before 15:00) is the same evening run backwards: dark at half past five, gold, then full day by half past nine
+function dayAt(h=22.63){if(h<15)h=max(15.9,22.63-(h-5.5)*1.7);const st=(a,b)=>sst(a,b,h),sun=1-st(17.8,18.6),moon=st(19.4,21),k=clamp((h-15.5)/3,0,1),c=[DX,WY,(WZ0+WZ1)/2],ds=norm([mix(-.42,.5,k),.78,-mix(.62,.1,k)]),r=15,on=st(17.7,19.2);
  const key=sun>0?{p:tp([c[0]-ds[0]*r,c[1]-ds[1]*r,c[2]-ds[2]*r]),i:6.2*sun*(1+r*r*.5),c:keyed(DAY.sunc,h)}:null;
  return {amb:keyed(DAY.amb,h),sky0:keyed(DAY.sky0,h),sky1:keyed(DAY.sky1,h),hill:keyed(DAY.hill,h),moon,cloud:.35*(1-st(18,20)),lampsOn:on,
   lamp(l){if(l.c===MOONC)return key?{...l,...key}:{...l,i:l.i*moon};if(l.c===COOL&&l.i<.21)return {...l,p:tp([2.1,1.2,1.5]),i:mix(1.5*(1-st(16.5,18.7)),l.i,st(18.7,20)),c:lerp3([.95,.97,1],COOL,st(17,19))};const hall=l.p[1]>RD-.4;return hall?l:{...l,i:l.i*on}}}}

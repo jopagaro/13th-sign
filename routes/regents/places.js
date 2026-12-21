@@ -41,14 +41,10 @@ const diamond=(s,x,i)=>{const F=K.frame(s,x),z=2.3,r=.6,[a,b,c,d]=tileUV(6,i);K.
 function academy(){
  const {q,q4,post,box,frame,group}=K;
  group({to:700,far:900},()=>{
-  // the building of Friday night, at the head of the avenue
-  const oz=height(-230),T=p=>[p[0]+5.8,p[1]-213,p[2]+oz];
-  academyGrounds((A1,B,C,D,c,k=5,uv)=>K.q(T(A1),T(B),T(C),T(D),k===9?mulc(c,1.25):c[2]>c[0]?mulc(SLATE,.9):mulc([1.15,.98,.80],min(1,c[0]*1.9)),k,uv),(p,r,a,c,n,b,k)=>K.post(T(p),T(r),a,k===7?[.9,.85,.7]:mulc(c,1.6),n,b,k===7?7:5),()=>{});
-  // forecourt
-  for(let i=0;i<14;i++){const a=i/14*TAU,b=(i+1)/14*TAU,o=at(-212),m=t=>[o[0]+cos(t)*17,o[1]+sin(t)*13,o[2]+.02];K.tri(add(o,[0,0,.02]),m(a),m(b),[0,0],[1,0],[0,1],[1.0,.92,.78],21)}
+  schoolByDay();K.put();
   // avenue of maples, lamp standards, white posts
-  for(const e of [-1,1]){for(let s=-190;s<64;s+=21){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],p[2],13+hsh(s,e+4)*4,hsh(s,e+8)<.7?0:1,{n:64,wide:.40})}
-   for(let s=-180;s<64;s+=28){const F=frame(s,e*8);post(F(0,0,-.2),F(0,0,.4),.2,IRON,8,.14);post(F(0,0,.4),F(0,0,3.5),.06,IRON,6,.05);post(F(0,0,3.5),F(0,0,4.0),.14,[.8,.8,.75],6,.22,7);post(F(0,0,4),F(0,0,4.3),.27,IRON,6,.03)}
+  for(const e of [-1,1]){for(let s=2;s<64;s+=21){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],p[2],13+hsh(s,e+4)*4,hsh(s,e+8)<.7?0:1,{n:64,wide:.40})}
+   for(let s=16;s<64;s+=28){const F=frame(s,e*8);post(F(0,0,-.2),F(0,0,.4),.2,IRON,8,.14);post(F(0,0,.4),F(0,0,3.5),.06,IRON,6,.05);post(F(0,0,3.5),F(0,0,4.0),.14,[.8,.8,.75],6,.22,7);post(F(0,0,4),F(0,0,4.3),.27,IRON,6,.03)}
    K.put()}
   // the gates
   const g=A.gate;
@@ -141,7 +137,9 @@ function meadow(){
   for(let s=3005;s<4348;s+=1.6)for(const e of [-1,1]){if(hsh(s,e)<.25)continue;const x=e*(7.3+hsh(s,e+2)**2*9),p=at(s,x);tuft(p[0],p[1],ground(p[0],p[1]),.55+.6*hsh(s,e+4),mulc([1.16,1.04,.86],.8+.35*hsh(s,e+5)));if(round(s*10)%320===0)K.put()}
  })}
 // where Saturday's talk after the race happens: the long table, seats along the road (a bench each side, four and four), and the first of four parking places of 6 m
-const CRABPOT={house:[4790,15.6],table:[4790,12.9],park:4772,seats:[-1.35,-.45,.45,1.35].flatMap(d=>[[4790+d,12.04],[4790+d,13.76]])};// seats: [s, x], bench top .46 m above the terrace, which is .15 m above the road
+const CRABPOT={house:[4790,15.6],table:[4790,12.9],park:4772,terrace:.15,
+ // who sits where: [metres along the road from the middle of the table, side of it: 1 with their back to the house, -1 with their back to the road]. Bench top .46 m above the terrace
+ seats:{BROOKS:[-.95,1],TRIPP:[0,1],FITZ:[.95,1],SEBASTIAN:[-.95,-1],ELI:[0,-1],CHARLIE:[.90,-1]}};
 const QUAY=[4642,4798,29];
 function coast(){// cypress, the light on its rock, boats
  const {q,post,box,group}=K;group({from:1944,far:2.6e3},()=>{
@@ -167,11 +165,10 @@ function village(){
   {const [cs,cx]=CRABPOT.house,H=G(cs,cx);house(H,12.5,9,{trade:1,sign:2,awning:[.90,.32,.26],col:HOUSECOL[0],chim:1,dorm:[-3.6,0,3.6],trim:[.55,.2,.16],roof:[.9,.6,.5]});
    for(let t=cs-9;t<cs+9;t+=3)q(at(t,10.5,.15),at(t+3,10.5,.15),at(t+3,cx+.3,.15),at(t,cx+.3,.15),[.66,.55,.46],21,[0,t,2,t+3]);
    const tb=(s,x,L,n=0)=>{const F=K.frame(s,x);for(let j=0;j<4;j++)box(F,-.46+j*.235,-L/2,.87,-.245+j*.235,L/2,.92,mul(TIMBER,.85+.3*hsh(j,s)),11,1.1);for(const v of [-L/2+.35,L/2-.35]){for(const e of [-1,1])post(F(e*.42,v,.15),F(e*.18,v,.88),.045,TIMBER,4);post(F(-.75,v,.46),F(.75,v,.46),.04,TIMBER,4)}for(const e of [-1,1])box(F,e*.86-.16,-L/2,.56,e*.86+.16,L/2,.61,TIMBER,11,1.1);for(const e of [-1,1])for(const v of [-L/2+.35,L/2-.35])post(F(e*.86,v,.15),F(e*.80,v,.57),.04,TIMBER,4);
-    for(let i=0;i<n;i++){const p=F((i%2?.24:-.24),-L/2+.45+floor(i/2)*(L-.9)/max(1,n/2-1),.92);post(p,add(p,[0,0,.05]),.10,WHITE,10,.12);post(add(p,[.16,.1,0]),add(p,[.16,.1,.12]),.035,[.85,.9,.92],8,.04)}};
-   tb(...CRABPOT.table,3.6,8);tb(cs-6.6,12.5,1.7,4);tb(cs+6.8,12.3,1.7,2);
+    for(let i=0;i<n;i++){const p=F((i%2?.20:-.20),n===6?(floor(i/2)-1)*.95:-L/2+.45+floor(i/2)*(L-.9)/max(1,n/2-1),.92);if(n===6)post(add(p,[0,0,.044]),add(p,[0,0,.052]),.105,[1.22,1.08,.80],12,.0);post(p,add(p,[0,0,.05]),.10,WHITE,10,.12);post(add(p,[.16,.1,0]),add(p,[.16,.1,.12]),.035,[.85,.9,.92],8,.04)}};
+   tb(...CRABPOT.table,3.6,6);{const F=K.frame(...CRABPOT.table);box(F,-.16,.36,.92,.10,.62,.985,[.72,.50,.30],11,.4);for(let i=0;i<5;i++)post(F(-.13+i*.055,.40,1.0),F(-.13+i*.055,.58,1.0),.034,[1.05,.80,.48],7,.03);for(const [u,v,h] of [[.05,-.42,.16],[-.06,-.47,.12]])post(F(u,v,.92),F(u,v,.92+h),.026,h>.13?[.75,.18,.14]:WHITE,8,.018)}tb(cs-6.6,12.5,1.7,4);tb(cs+6.8,12.3,1.7,2);
    for(const [s,c] of [[cs-6.6,[.92,.34,.28]],[cs+6.8,[.30,.50,.62]]]){const p=at(s,12.4,.15),z=2.5;post(p,add(p,[0,0,z+.35]),.03,WHITE,6);for(let i=0;i<8;i++){const a=i*PI/4,b=a+PI/4,r=1.45;K.tri(add(p,[0,0,z+.3]),add(p,[cos(a)*r,sin(a)*r,z-.15]),add(p,[cos(b)*r,sin(b)*r,z-.15]),[0,0],[1,0],[0,1],i%2?WHITE:c,5)}}
-   // Brooks and Fitz came down by the other road and are waiting; the six other seats are free
-   person(4789.5,13.74,-PI/2+.12,10,.11);person(4790.45,13.74,-PI/2-.35,11,.11);
+   // the six at the table are in crowd.js (TABLE): Brooks and Fitz came down by the other road and wait there during the race
    for(const t of [cs-8.4,cs-3.2,cs+3.4,cs+8.6]){const p=at(t,11.1,.15);post(p,add(p,[0,0,.5]),.34,[.70,.52,.36],12,.40,11);shrub(p[0],p[1],p[2]+.42,.5,[.8,.9,.6],2,9)}
    // the four places: white lines on the asphalt
    for(let i=0;i<=4;i++){const s=CRABPOT.park+i*6;q(at(s,5.75,.035),at(s+.12,5.75,.035),at(s+.12,7.8,.035),at(s,7.8,.035),[.95,.94,.9],5,[0,0,1,1],[0,0,1])}
@@ -186,7 +183,7 @@ function village(){
   for(const [u,v,m] of [[60,30,9],[74,70,8],[96,-12,10],[58,-64,9],[120,40,9]]){const o=at(4642,-60);boat(K.frameAt(o,heading(4642)-PI/2),v,u-30,[1.2,1.18,1.14],m,u*.1)}
   // the line: a banner for the weekend's fair across the street
   const f=A.fin;for(const e of [-1,1]){post(at(f,e*9.2,0),at(f,e*9.2,7.4),.11,WHITE,8,.08);post(at(f,e*9.2,7.4),at(f,e*9.2,7.65),.17,[1.1,.8,.3],8,.02)}
-  q(at(f,-8.6,7.1),at(f,8.6,7.1),at(f,8.6,5.5),at(f,-8.6,5.5),[1,1,1],6,rowUV(7));for(const z of [5.5,7.1])post(at(f,-9.2,z),at(f,9.2,z),.015,IRON,3);
+  q(at(f,-8.6,7.1),at(f,8.6,7.1),at(f,8.6,5.5),at(f,-8.6,5.5),[1,1,1],6,rowUV(7));q(at(f+.22,8.6,7.1),at(f+.22,-8.6,7.1),at(f+.22,-8.6,5.5),at(f+.22,8.6,5.5),[1,1,1],6,rowUV(7));for(const z of [5.5,7.1])post(at(f,-9.2,z),at(f,9.2,z),.015,IRON,3);
   for(let x=-7.9;x<7.9;x+=.8)for(let j=0;j<2;j++)if((round(x/.8)+j)&1)q(at(f+j*.8,x,.012),at(f+j*.8,x+.8,.012),at(f+j*.8+.8,x+.8,.012),at(f+j*.8+.8,x,.012),[1.1,1.08,1],5,[0,0,1,1],[0,0,1]);
   for(let t=4507;t<4690;t+=44){const n=14;for(let j=0;j<n;j++){const z=u=>6.6-1.5*(1-(u/n*2-1)**2),p=at(t,mix(-9.9,9.9,j/n),z(j)),r=at(t,mix(-9.9,9.9,(j+1)/n),z(j+1)),c=[[1.05,.3,.25],[1.2,1.15,1.05],[.3,.5,.8],[1.15,.85,.3]][j%4];post(p,r,.012,IRON,3);const m=lerp(p,r,.5);K.tri(lerp(p,r,.18),lerp(p,r,.82),[m[0],m[1],m[2]-.5],[0,0],[1,0],[.5,1],c,5)}for(const e of [-1,1])post(at(t,e*9.9,0),at(t,e*9.9,6.65),.07,WHITE,6)}
  })
@@ -206,7 +203,7 @@ function fair(){
    for(const u of [-w-.15,w+.15])K.tri(F(u,-.25,2.35),F(u,d+.25,2.35),F(u,d/2,3.25),[0,0],[1,0],[.5,1],col,5);
    q(F(-w,-.3,2.06),F(w,-.3,2.06),F(w,-.3,1.54),F(-w,-.3,1.54),[1,1,1],6,rowUV(row));q(F(-w,-.28,2.06),F(w,-.28,2.06),F(w,-.28,1.54),F(-w,-.28,1.54),DARKWOOD,5);
    box(F,-w+.1,.05,0,w-.1,.85,.9,[.95,.92,.84],5,0,TIMBER,11);for(let j=0;j<5;j++){const u=-1.6+j*.78;box(F,u,.12,.9,u+.62,.62,1.08,mul(TIMBER,.8+.4*hsh(i,j)),11,.8);for(let k=0;k<9;k++)boulder(...F(u+.1+(k%3)*.2,.22+floor(k/3)*.15,1.06),.085,i*90+j*9+k,row===10||row===14?[.95,.50+.3*hsh(k,j),.18]:[.72,.72,.70],5)}
-   for(let j=0;j<3;j++)box(F,w+.3,.3+j*.1,j*.34,w+.95,1.0,j*.34+.31,TIMBER,11,.8);const o=F(.2-.9*hsh(i,8),1.5);ONLOOKERS.push({p:o,h:heading(t)+PI/2,look:[1,3,6,4,8,2,5][i%7],size:1,ph:hsh(i,1),tint:[1,1,1]})}
+   for(let j=0;j<3;j++)box(F,w+.3,.3+j*.1,j*.34,w+.95,1.0,j*.34+.31,TIMBER,11,.8);const o=F(.2-.9*hsh(i,8),1.5);ONLOOKERS.push({p:o,h:heading(t)+PI/2,who:FOLK[[1,3,6,4,8,2,5][i%7]],ph:hsh(i,1)})}
   // barrels, lamps, the rope and the people behind it
   for(const [t,x] of [[4662,13],[4663,13.5],[4686,13.3],[4711,14.5],[4712,13.8],[4745,13.2]]){const p=T(t,x,.13);post(p,add(p,[0,0,.45]),.27,[.70,.52,.36],12,.33,11);post(add(p,[0,0,.45]),add(p,[0,0,.9]),.33,[.70,.52,.36],12,.27,11);for(const z of [.2,.7])post(add(p,[0,0,z]),add(p,[0,0,z+.05]),.325,IRON,12)}
   for(let t=a+6;t<b;t+=19){const F=K.frameAt(T(t,11.5,.13),0);post(F(0,0),F(0,0,.6),.16,IRON,8,.1);post(F(0,0,.6),F(0,0,4.4),.06,IRON,7,.045);post(F(0,0,4.4),F(0,0,4.9),.15,[.9,.88,.8],6,.23,7);post(F(0,0,4.9),F(0,0,5.2),.28,IRON,6,.03)}

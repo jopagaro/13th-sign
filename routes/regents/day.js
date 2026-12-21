@@ -70,11 +70,22 @@ vec3 dayCar(vec3 base,vec3 col,vec3 N,vec3 V,float gloss,int k,vec3 w,vec3 c,flo
  fr=pow(1.-clamp(dot(N,V),0.,1.),5.);
  if(k==13||k==14||k==16)return col;
  vec3 R=reflect(-V,N),b=pow(max(base,0.),vec3(2.2));float nl=max(dot(N,dySunD),0.),vis=dySun(w,N,nl);
- if(k==6)b=pow(c,vec3(2.2))*.8+vec3(.05,0.,0.);if(k==7)b=pow(c,vec3(2.2))*.75;if(k==4&&painted<.5)b*=vec3(1.25,.9,.8);
+ if(k==6)b=pow(c,vec3(2.2))*.8+vec3(.05,0.,0.);if(k==7)b=pow(c,vec3(2.2))*.75;bool me=k==4&&painted<.5;if(me)b*=vec3(1.75,.45,.16);
  vec3 o=b*(dySunC*nl*vis+dyAmb(N));
  float f0=k==4||k==6||k==7?.045:k==2?.45:k==5?.05:gloss*.12,H=max(dot(R,dySunD),0.);
- if(f0>0.){vec3 tint=k==2?vec3(1.,.97,.92):vec3(1.);o+=dyEnv(R)*tint*(f0+(1.-f0)*fr*(k==4||k==5||k==2?.85:.35));o+=dySunC*vis*(pow(H,k==4||k==5?700.:60.)*(k==4||k==5?7.:gloss*1.5)+pow(H,26.)*(k==4?.12:0.));}
+ if(f0>0.){vec3 tint=k==2?vec3(1.,.97,.92):me?vec3(1.,.62,.5):vec3(1.);o+=dyEnv(R)*tint*(f0+(1.-f0)*fr*(k==4||k==5||k==2?.85:.35));o+=dySunC*vis*(pow(H,k==4||k==5?700.:60.)*(k==4||k==5?7.:gloss*1.5)+pow(H,26.)*(k==4?.12:0.));}
  if(k==6)o+=vec3(1.5,.05,.02)*brake;
+ return dyTone(dyHaze(o,w,eye));}
+`,
+// everybody in the kit's cast (racekit/rider.js): k 0 cloth, 1 skin, 2 hair, 3 leather, 4 lacquer, 5 metal
+person:`
+vec3 dayPerson(vec3 base,vec3 N,vec3 V,float g,int k,float occ,vec3 w,vec3 cabin){
+ vec3 b=pow(max(base,0.),vec3(2.2));if(k==1)b=mix(vec3(dot(b,vec3(.3,.6,.1))),b,.72)*vec3(1.02,.97,1.12);float d=dot(N,dySunD),vis=dySun(w,N,max(d,0.)),e=1.-clamp(dot(N,V),0.,1.),nl=k==1?max((d+.25)/1.25,0.):max(d,0.);
+ vec3 sun=dySunC*vis,o=b*(sun*nl*(k==1?vec3(1.,.93,.88):vec3(1.))*mix(.75,1.,occ)+dyAmb(N)*mix(.30,1.,occ)*1.05);
+ if(k==1)o+=b*vec3(.55,.20,.10)*sun*e*e*.35;
+ if(k==0)o+=b*sun*pow(e,3.)*.22;
+ vec3 R=reflect(-V,N);float H=max(dot(R,dySunD),0.);o+=sun*pow(H,mix(7.,70.,g))*(k==2?.10*(.3+2.*dot(b,vec3(.33))):k==1?.035:g*g*.35)*occ;
+ if(k>=3)o+=dyEnv(R)*(.04+.9*pow(e,5.))*g*occ;
  return dyTone(dyHaze(o,w,eye));}
 `,bind(u){
  for(const [n,i,t] of [['dyNear',8,smNear],['dyFar',9,smFar]])if(u[n]&&t){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(u[n],i)}

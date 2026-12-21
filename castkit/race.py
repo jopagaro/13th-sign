@@ -32,7 +32,7 @@ class Body:
             if im is not None and col is not None:        # a pale picture coloured by its corners: the colour goes into the picture, light and dark stay in the corners
                 c=np.median(col,0);c=c/max(c.max(),1e-6) if c.max()>.5 else c;im=srgb(np.clip(lin(im)*c,0,1));col=np.clip(col/np.maximum(c,1e-4),0,1)
             W=g.acc(a['WEIGHTS_0']).astype(float)
-            s.pieces.append(dict(name=m['name'],P=g.acc(a['POSITION']).astype(float)@B.T,N=g.acc(a['NORMAL']).astype(float)@B.T,uv=np.clip(g.acc(a['TEXCOORD_0']).astype(float),0,1),im=im,C=(np.ones((n,3)) if im is not None else np.tile(f0,(n,1))) if col is None else col*(1 if im is not None else f0),
+            s.pieces.append(dict(name=m['name'],P=g.acc(a['POSITION']).astype(float)@B.T,N=g.acc(a['NORMAL']).astype(float)@B.T,uv=striped(m['name'],g,a,g.acc(a['POSITION']).astype(float),np.clip(g.acc(a['TEXCOORD_0']).astype(float),0,1)),im=im,C=(np.ones((n,3)) if im is not None else np.tile(f0,(n,1))) if col is None else col*(1 if im is not None else f0),
               W=W/W.sum(1,keepdims=True),J=g.acc(a['JOINTS_0']).astype(int),T=g.acc(p['indices'])[:,0].astype(int).reshape(-1,3),rough=pb.get('roughnessFactor',1),metal=pb.get('metallicFactor',0)))
         s.hand={}
         for d in SIDES:
@@ -364,13 +364,13 @@ def man1():traffic('man1','74_LowellKingsleyJr_Signature')
 def woman():traffic('woman','69_NellWhitaker_Signature',hip=(-.337,-.105,.43),lean=8)
 @person
 def man2():traffic('man2','73_Lyle_Signature')
-# The Regents
+# The Regents, on Saturday morning: they are still in last night's clothes, as in opening/saturday.js
 @person
-def tripp():traffic('tripp','07_LowellThatcherKingsleyIII_Day')
+def tripp():traffic('tripp','07_LowellThatcherKingsleyIII_Night')
 @person
-def sebastian():traffic('sebastian','04_SebastianWalsh_Day')
+def sebastian():traffic('sebastian','04_SebastianWalsh_Night')
 @person
-def charlie():traffic('charlie','02_CharlieWhitmore_Day')
+def charlie():traffic('charlie','02_CharlieWhitmore_Night')
 # On the pavements: whoever stands, talks, sits or walks there, all with ROUTE folk:true
 def folk(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe')):
     s=body(f)
@@ -411,6 +411,73 @@ def f_w3():folk('f_w3','64_GirlontheWalkway_Signature',cloth=(1,.22,.25),hair=(3
 def f_w4():folk('f_w4','77_MrsAldrich_Signature')
 @person
 def f_w5():folk('f_w5','70_HeleneBeaumont_Signature')
+# Round a table: seated on a bench, close to the camera. visor, a bone nobody without a helmet needs, is their jaw. x right, y the way they face, z up from the ground they sit on
+def table(name,f,lean=9,rest=((-.20,.17),(.20,.17)),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),seat=.46,top=.77,talks=.26,**w):
+    """lean: how far they lean over the table, in degrees; rest: where their hands lie, x and y; top: height of the table; talks: how high the right hand comes off it when they speak.
+    Clips: sit (breathing), talk (the right hand and the head go with the words), eat (the right hand to the mouth and back), stand"""
+    s=body(f);s.curl(.040,(0,.35,0));I=s.i;n=30;C={};BO=np.array([.5,-.5]);jaw=I['Jaw']
+    S,_=s.g.skin('Seated',n);G0=B@S[:,:,:,:3]@B.T;T0=np.einsum('fjab,jb->fja',G0,s.p)+S[:,:,:,3]@B.T
+    def hand(G,T,d,g,to,fw,bk):
+        """the wrist so that the middle of the hand is at `to`; fw: the way the fingers point, bk: out of its back"""
+        h=s.hand[d];fw=unit(fw);bk=unit(np.asarray(bk,float)-fw*(np.asarray(bk,float)@fw));H=(lambda a,b,c,e:np.stack([a,b,np.cross(a,b)],1)@np.stack([c,e,np.cross(c,e)],1).T)(fw,bk,h['f'],h['b']);miss=reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,np.asarray(to)-fw*h['len'],pole=(g*.30,-.45,-1.))
+        j,e=I['Hand.'+d],I['Forearm.'+d];ax=unit(T[j]-T[e]);u=G[e]@h['b'];v=H@h['b'];u=unit(u-ax*(u@ax));v=unit(v-ax*(v@ax));G[e]=about(ax,np.arctan2(np.cross(u,v)@ax,u@v)*.5)@G[e]
+        for q in(j,*[I[x+'.'+d] for x in('Index','Middle','Ring','Little','Thumb')]):G[q]=H;T[q]=T[j]+H@(s.p[q]-s.p[j])
+        return miss
+    def pose(k,clip):
+        G,T=G0[k].copy(),T0[k].copy();a=k/n*TAU;sit=(T0[0][I['Thigh.L']]+T0[0][I['Thigh.R']])/2;mv=np.array([-sit[0],-sit[1],seat+.085-sit[2]]);feet={d:T[I['Foot.'+d]]+np.array([mv[0],mv[1]+(.05 if d=='L' else -.03),0]) for d in SIDES};T+=mv
+        talk,eat=clip=='talk',clip=='eat';go=.5-.5*np.cos(a);bite=np.clip(1.5*go-.25,0,1);bite=bite*bite*(3-2*bite)
+        for j,q in(('Spine',.55),('Chest',.45)):place(s,G,T,I[j],about([0,0,1],(.05*np.sin(a)+.02*np.sin(2*a) if talk else 0)*q)@about(X,-np.radians(lean+(2.2*np.sin(a+1) if talk else 6*bite if eat else 0))*q))
+        place(s,G,T,I['Neck'],about(X,np.radians(lean*.55)));place(s,G,T,I['Head'],about([0,0,1],.05*np.sin(2*a+.6) if talk else 0)@about(X,np.radians(lean*.35)+(.045*np.sin(3*a) if talk else -.12*bite if eat else 0)))
+        for d,g,(x,y) in(('L',-1,rest[0]),('R',1,rest[1])):
+            to=np.array([x,y,top+s.r*.55+.012]);fw=np.array([-g*.55,1,-.05]);bk=np.array([g*.35,.15,1])
+            if d=='R' and talk:u=go*(.8+.2*np.sin(3*a));to=to+np.array([.05*np.sin(a),.05*u,talks*u*.62]);fw=fw+np.array([.25*u,0,.75*u]);bk=bk+np.array([.9*u,0,-.35*u])
+            if d=='R' and eat:hd=T[I['Head']]+G[I['Head']]@np.array([.075,.155,-.045]);to=to*(1-bite)+hd*bite;fw=unit(fw)*(1-bite)+np.array([-.75,-.25,.6])*bite;bk=unit(bk)*(1-bite)+np.array([.6,.75,.25])*bite
+            miss.append(hand(G,T,d,g,to,fw,bk))
+        for d,g in(('L',-1),('R',1)):R=G[I['Foot.'+d]].copy();miss.append(reach(s,G,T,'Thigh.'+d,'Shin.'+d,'Foot.'+d,feet[d],pole=(g*.12,.6,1)))
+        M=matrices(s,G,T);o=merged(s,M);o[BI['visor']]=o[BI['head']];return o,T
+    TAU=2*np.pi;miss=[]
+    for c,sec in(('sit',4.),('talk',2.9),('eat',3.4)):C[c]=([pose(k,c)[0] for k in range(n)],sec)
+    S,T=s.g.skin('Idle',12);C['stand']=([merged(s,np.concatenate([B@m[:,:,:3]@B.T,(m[:,:,3]@B.T)[...,None]],-1)) for m in S],float(T))
+    base,T=pose(0,'sit');P=wear(s,bare=bare)
+    for q in P:                                       # whatever hangs on the jaw goes with it
+        J,wt=q['JW'];wj=np.where(q['J']==jaw,q['W'],0).sum(1) if 'J' in q else None
+        if wj is None or not (wj>.02).any():continue
+        D=np.zeros((len(J),len(BONES)));[np.add.at(D,(np.arange(len(J)),J[:,k]),wt[:,k]) for k in range(4)];m=np.minimum(D[:,BI['head']],wj);D[:,BI['head']]-=m;D[:,BI['visor']]+=m;J=np.argsort(-D,1)[:,:4];wt=np.take_along_axis(D,J,1);q['JW']=(J,wt/wt.sum(1,keepdims=True))
+    h=base[BI['head']];at=lambda j:(h[:,:3]@s.p[j]+h[:,3]).round(5).tolist()
+    write(name,s,P,base,{'clips':C,'neck':at(I['Head']),'nape':T[I['Neck']].round(5).tolist(),'jaw':at(jaw),'eyes':T[I['Head']].round(3).tolist(),'blink':lids(s)},cap=512,**w);print('   reach missed by',round(float(max(miss)),3),'head at',T[I['Head']].round(3))
+@person
+def t_eli():table('t_eli','Eli_Night',lean=11,rest=((-.17,.24),(.19,.25)))
+@person
+def t_tripp():table('t_tripp','07_LowellThatcherKingsleyIII_Night',lean=2,rest=((-.24,.17),(.15,.23)),talks=.30)
+@person
+def t_charlie():table('t_charlie','02_CharlieWhitmore_Night',lean=15,rest=((-.13,.30),(.20,.26)),talks=.36)
+@person
+def t_sebastian():table('t_sebastian','04_SebastianWalsh_Night',lean=13,rest=((-.21,.22),(.16,.24)),talks=.14)
+@person
+def t_brooks():table('t_brooks','08_BrooksAldrich_Night',lean=7,rest=((-.10,.22),(.12,.27)),talks=.12)
+@person
+def t_fitz():table('t_fitz','11_FitzgeraldCarrington_Signature',lean=5,rest=((-.19,.18),(.18,.21)))
+# By day: strangers along The Regents in lighter clothes than those of the night's pavements. Packed by name (ROUTE people), not with folk:true
+@person
+def d_m1():folk('d_m1','19_AlexanderHaddad_Day',cloth=(.95,.80,.62),hair=(.6,.5,.45))
+@person
+def d_m2():folk('d_m2','13_GrantSterling_Day',cloth=(1.7,1.4,1.1),hair=(5,4.6,4.4))
+@person
+def d_m3():folk('d_m3','31_WesCalloway_Signature',cloth=(5.,3.4,2.4),hair=(1.6,1.2,1))
+@person
+def d_m4():folk('d_m4','27_MrHargreaves_Signature',cloth=(2.2,4.2,11.),hair=(.5,.45,.45))
+@person
+def d_m5():folk('d_m5','23_ArchibaldPembroke_Signature',cloth=(3.2,3.9,3.4))
+@person
+def d_w1():folk('d_w1','12_AriaBellini_Day',cloth=(.62,.80,1.),hair=(7,4,1.8))
+@person
+def d_w2():folk('d_w2','69_NellWhitaker_Signature',cloth=(1.,.9,.7),hair=(2,1.3,1))
+@person
+def d_w3():folk('d_w3','25_MrsCaldwell_Signature',cloth=(4.5,3.2,2.6),hair=(4,3.6,3.4))
+@person
+def d_w4():folk('d_w4','17_BiancaBeaumont_Day',cloth=(1.6,3.6,20.),hair=(.5,.4,.4))
+@person
+def d_w5():folk('d_w5','67_Imogen_Signature',cloth=(1.,.50,.42),hair=(1.8,1.2,1))
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

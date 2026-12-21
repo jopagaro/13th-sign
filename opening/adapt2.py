@@ -25,7 +25,7 @@ const CAM=[[SX2+.34,.34,SX+.6,WELL-.36],[SX2+.32,YS-.4,EX-.32,.5],[CX0+.34,YE+.3
     s.t=s.t.replace("\\u00b7 second floor<span","\\u00b7 <i style=\"font-style:normal\" id=\"floor\">second floor</i><span")
     # down the stairs at last: no more guards, only the way out
     s.sub("// seconds of real time\n","const OUTSIDE={stairs:false,held:0,hint:()=>'',update(){},hud(dt){stepBark(dt);$('eye').style.opacity=0;$('clock').textContent=clockText()?' \\u00b7 '+clockText():'';$('goal').textContent=''}};\n// seconds of real time\n")
-    handle(s,"tick,cast,world,GUARDS,say,CX0,SIDEY,SIDEW,SIDEH,LEAFS,LOW0,OUTSIDE,FL,ENG,CX1,OUTX,YE,OUTW,OUTH,DW:HW,solidAt:(x,y)=>!inA(x,y),LEAF,LEAFE,LEAFL,LEAFR,STAIRUP,STAND,CHECKPOINTS,hush,place,SPOTS,reset,get MODE(){return MODE},set MODE(v){MODE=v},NIGHT,AFTERNOON,props",('camYaw','camPitch','camD','camX','camY','camZ','fovK','camDrop'));return s
+    handle(s,"tick,cast,world,GUARDS,say,CX0,SIDEY,SIDEW,SIDEH,LEAFS,LOW0,OUTSIDE,FL,ENG,CX1,OUTX,YE,OUTW,OUTH,DW:HW,solidAt:(x,y)=>!inA(x,y),LEAF,LEAFE,LEAFL,LEAFR,STAIRUP,STAND,CHECKPOINTS,hush,place,SPOTS,reset,get MODE(){return MODE},set MODE(v){MODE=v},NIGHT,AFTERNOON,props,chairA,chairB,sofaA,sofaB",('camYaw','camPitch','camD','camX','camY','camZ','fovK','camDrop'));return s
 def room2(s):
     # --- the afternoon, and how it turns into night: ENV.hour is the time of day the room is lit for (main.js moves it)
     s.sub("const LIGHTS=`uniform vec4 L[NL];","const LIGHTS=`uniform vec3 amb;uniform vec4 L[NL];")
@@ -122,8 +122,8 @@ function scenePass(""")
     s.sub("uniform float tm,fade,ex;", "uniform float tm,fade,ex,portal;")
     s.sub("void main(){vec3 c=texture(src,q).rgb+", "void main(){if(portal>.5&&texture(src,q).a<.05)discard;vec3 c=texture(src,q).rgb+")
     s.sub("gl.uniform1i(postPr.u.src,0);","gl.uniform1f(postPr.u.portal,ENV.over?1:0);gl.uniform1i(postPr.u.src,0);")
-    s.sub("if(!unlocked&&state==='play'&&far<11)", "if(!ENV.home&&!ENV.schoolDay&&!unlocked&&state==='play'&&far<11)")
-    s.sub("if(state==='play'){const near=far<1.35", """if(ENV.schoolDay){
+    s.sub("if(!unlocked&&state==='play'&&far<11)", "if(!ENV.home&&(!ENV.schoolDay||ENV.byCar)&&!unlocked&&state==='play'&&far<11)")
+    s.sub("if(state==='play'){const near=far<1.35", """if(ENV.schoolDay&&!ENV.byCar){
       $('goal').textContent='Cross to North Hall · '+hypot(p.x+22,p.y).toFixed(0)+' m';
       $('tip').style.opacity=0;
     }else if(ENV.home){
@@ -131,4 +131,4 @@ function scenePass(""")
       $('goal').textContent=CAR&&CAR.busy?'':gate?'Through the arch · '+hypot(p.x,p.y+21).toFixed(0)+' m':front?'Main doors · '+hypot(p.x+22,p.y).toFixed(0)+' m':'Service door · west wall · '+hypot(p.x+22,p.y+13.3).toFixed(0)+' m';
     }else if(state==='play'){const near=far<1.35""")
     s.t+='\nconst npcs=[];'
-    return handle(s,"tick,reset,targets,RT,setHour,swing,seeThrough,floorAt,get CAR(){return CAR}",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))
+    return handle(s,"tick,reset,targets,RT,setHour,swing,seeThrough,floorAt,get CAMOCC(){return CAMOCC},CARS,carModel,staticShadows,get CAR(){return CAR}",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))

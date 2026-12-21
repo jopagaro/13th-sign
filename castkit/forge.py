@@ -164,6 +164,12 @@ class Atlas:
             a=np.pad(np.asarray(e[0]),((pad,pad),(pad,pad),(0,0)),'edge');out[y:y+a.shape[0],x:x+a.shape[1]]=a;e[1]=(x+pad,y+pad,*e[0].size)
         for k,x,y in sq:out[y:y+16,x:x+16]=k;s.sw[k]=((x+8)/W,(y+8)/H)
         s.size=(W,H);return Image.fromarray(out)
+# a striped shirt: its back and sleeves came from a sliver of the picture, a few stripes blown up into waves. The back takes the plain half twice (no buttons, no pocket),
+# with a seam down the middle, the sleeves as many stripes as go round an arm
+def striped(nm,g,a,ps,uv):
+    if nm!='Cloth stripe':return uv
+    uv=uv.copy();J=g.acc(a['JOINTS_0']).astype(int);n=len(ps);bn=np.array(g.jn)[J[np.arange(n),g.acc(a['WEIGHTS_0']).argmax(1)]];arm=np.array([bool(re.match('Clavicle|UpperArm|Forearm|Hand',x)) for x in bn]);bk=np.isin(bn,['Hips','Spine','Chest'])&(g.acc(a['NORMAL'])[:,2]<.05)
+    uv[arm,0]=.08+(uv[arm,0]-.029)/.092*.35;uv[bk,0]=np.clip(.46-1.9*np.abs(ps[bk,0]),.03,.97);uv[bk,1]=np.clip(.26+(1.44-ps[bk,1])*1.37,.2,.98);return uv
 def lighter(pos,nrm,uv,grp,tri,cell,uvcell):
     """a lighter index list: vertices close together that face the same way, on the same piece of picture, become one"""
     key=np.concatenate([np.round(pos/cell[:,None]),np.round(nrm*1.2),np.floor(uv/uvcell),grp[:,None]],1).astype(np.int64);_,first,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);m=first[inv.reshape(-1)];t=m[tri];return t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,2]!=t[:,0])]
@@ -196,6 +202,7 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
             if who in wants and where not in wants[who]:continue
             if nm.startswith('Portrait') and bald:                 # the portrait is thrown on the head from the front, brows and all: the back of a bald head takes the plain skin at the top of the picture
                 b=(g.acc(a['NORMAL'])[:,2]<-.1)&(ps[:,2]<np.median(ps[:,2]));uv[b,1]=.02+.06*uv[b,1]
+            uv=striped(nm,g,a,ps,uv)
             if 'baseColorTexture' in pb:
                 im=Image.open(io.BytesIO(g.b[g.o+(v:=g.g['bufferViews'][g.g['images'][g.g['textures'][pb['baseColorTexture']['index']]['source']]['bufferView']]).get('byteOffset',0):][:v['byteLength']]));face=m['name'].startswith('Portrait');src=('pic',at.pic(im,f,cap if face or max(im.size)<=cap else cap))
                 if col is not None:dark=1-np.clip(col@[.3,.5,.2],0,1)

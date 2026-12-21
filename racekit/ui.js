@@ -28,7 +28,8 @@ function lightFX(t,F){
  ctx.globalCompositeOperation='lighter';
  for(let a of beacons)if(a.s>F.s-65&&a.s<F.s+124&&(!tunnelAt(F.s,(a,b)=>+(F.s>=a-192&&F.s<=b+136))||(typeof beaconSeen==='function'?beaconSeen(a.p):sightline(a.p,a.s,F.eyeS))))mist(a.p,a.c,a.r,.58);
  const hal=[1,.76,.39],ruby=[1,.096,.027];
- for(let e of F.me?[]:[-1,1]){
+ if(DAY&&!F.me){if(F.brake>.1&&dot(sub(eye,F.mc.slice(12,15)),F.mc.slice(4,7))<0)for(const e of [-1,1])mist(mv(F.mc,[e*.59,-2.09,.561]),ruby,.6,.5*F.brake)}
+ else for(let e of F.me?[]:[-1,1]){
  if(t<5.04||!RT.intro&&dot(sub(eye,F.mc.slice(12,15)),F.mc.slice(4,7))>2.5)mist(mv(F.mc,[e*.645,1.996,.693]),hal,.76,.59);
  if((t>=19.56||!RT.intro)&&dot(sub(eye,F.mc.slice(12,15)),F.mc.slice(4,7))<0||RT.intro&&t>11.8&&t<13.54)mist(mv(F.mc,[e*.59,-2.09,.561]),ruby,.7,.32+.42*F.brake);
  if(RT.intro&&t>13.55&&t<16.32)mist(mv(F.mb,[e*.087,.876,.785]),hal,.49,.55);
@@ -38,7 +39,7 @@ function lightFX(t,F){
  }
  ctx.globalCompositeOperation='source-over'
  }
- let fall=ctx.createRadialGradient(640,325,248,640,325,781);fall.addColorStop(0,'#090c1900');fall.addColorStop(1,'#02040c93');
+ let fall=ctx.createRadialGradient(640,325,248,640,325,781);fall.addColorStop(0,'#090c1900');fall.addColorStop(1,DAY?DAY.vignette||'#02040c40':'#02040c93');
  fill(0,0,1280,720,fall);
  ctx.restore()
 }
@@ -104,7 +105,7 @@ function dialHUD(S){
 }
 function raceUI(S,t){
  ctx.save();
- fill(0,0,1280,138,grad(0,0,0,138,'#02060dc1','#03050a00'));
+ fill(0,0,1280,138,grad(0,0,0,138,DAY?DAY.top||'#071a3c78':'#02060dc1','#03050a00'));
  ctx.shadowColor='#02020c';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
  const race=RT.mode==='race';let city=RT.place;for(const [at,name] of RT.sections)if(S.s>=at)city=name;
  const far=d=>d>=1000?(d/1000).toFixed(1)+' km':round(d/10)*10+' m';

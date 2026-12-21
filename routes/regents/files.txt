@@ -1,1 +1,1 @@
-route academy day crowd-data crowd land places story world build
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../../systems/saturday ../../writing/saturday/dialogue-saturday route ../keep-up/academy academy day land places crowd story world build

@@ -1,5 +1,5 @@
 // ---------- THE REGENTS: puts the road together ----------
-const setupRoute=()=>{matArrays();crowdSetup();hooks()};
+const setupRoute=()=>{matArrays();hooks()};
 function signs(){
  // rows 0-5 and 7: boards 8:1; row 6: eight square signs
  const img=document.createElement('canvas');img.width=1024;img.height=2048;const g=img.getContext('2d'),H=128;g.textAlign='center';g.textBaseline='middle';
@@ -22,6 +22,6 @@ function signs(){
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  forest();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();step('places');
- carriageway(-228,A.end-8);edges();step('road');terrain();step('terrain');far();airLight();
+ carriageway(-14,A.end-8);edges();step('road');terrain();step('terrain');far();airLight();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length)
 }

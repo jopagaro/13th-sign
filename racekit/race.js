@@ -311,7 +311,8 @@ function take(t,S=r,cameraMode=cam){
  // A road whose drawEnvironment takes a ninth argument draws a motorcycle's light and shadow under the player when it is 1.
  // Otherwise the road is told the player is far off to the side and roadFX lays the bike's light on it.
  if(fig)F.me={fig,M:mc,lit:drawEnvironment.length>8},F.helmet=cameraMode===3&&t>=19.56;
- if(!phone){drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
+ // by day the road draws the shadows of the cars, so it has to know them first
+ if(!phone){if(DAY)fleet(t,S,F,racing,h);drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);if(!DAY)fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
  pose(t,mc,mb,phone,s,b,S.turn,lean,brake,slot,slot?o0.d:null);
  POST.end(F,S,t);
  return F

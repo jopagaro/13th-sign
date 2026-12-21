@@ -124,14 +124,15 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   Object.defineProperty(S, 'state', { get() { return st; } });
 
   function b64e(str) {
-    const bin = unescape(encodeURIComponent(str));
+    // no escape()/unescape() here: a page may have a function of that name (the fire escapes of the city), and the carried save was lost there
+    const bin = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (m, x) => String.fromCharCode(parseInt(x, 16)));
     const b = root.btoa ? root.btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
     return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function b64d(str) {
     str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
     const bin = root.atob ? root.atob(str) : Buffer.from(str, 'base64').toString('binary');
-    return decodeURIComponent(escape(bin));
+    return decodeURIComponent(bin.replace(/[^]/g, c => '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2)));
   }
   function valid(o) { return !!o && typeof o === 'object' && o.v === 1 && typeof o.flags === 'object'; }
   function parseBlob(json) { try { const o = typeof json === 'string' ? JSON.parse(json) : json; return valid(o) ? o : null; } catch (err) { return null; } }
@@ -312,7 +313,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       const meta = (DATA.missionMeta || {})[name] || {};
       if (meta.newGame && !at) { const keep = { rev: st.rev, outfit: st.outfit, vehicle: st.vehicle }; st = Object.assign(fresh(), keep); timers.length = 0; running = {}; }
       else Object.keys(st.flags).forEach(k => { if (/^(goal|dlg|sms|once)\./.test(k)) delete st.flags[k]; });
-      if (meta.clock && !at) T.set(parseHM(meta.clock));
+      if (meta.clock && !at) T.set(meta.day ? meta.day * 1440 + parseHM(meta.clock) : parseHM(meta.clock));
       st.mission = name; st.step = first.id; st.entered = null; st.done = []; st.skipped = []; st.finished = false; st.tasks = {};
       M._obj = null; M.here = pageIs(first);
       emit('start', name);
@@ -390,13 +391,15 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     const u = sceneUrl(step); const n = nextSceneAfter(step);
     return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + (from ? 'j=' + encodeURIComponent(from) + '&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
+  // A mission may belong to a later day than the clock shows, when it is opened straight from the list of scenes (missionMeta.<name>.day, 0 = Friday)
+  function onDay() { const d = ((DATA.missionMeta || {})[st.mission] || {}).day || 0; if (st.clock < d * 1440) st.clock = d * 1440; }
   function enterStep() {
     const s = M.step(); if (!s) return;
     const first = st.entered !== s.id;
     M.here = true;
     if (first) {
       st.entered = s.id;
-      if (s.time) T.advanceTo(s.time);
+      onDay(); if (s.time) T.advanceTo(s.time);
       if (s.loc) { st.loc = s.loc; st.flags['loc.' + s.loc] = 1; }
       S.save();
     } else syncHash();
@@ -429,17 +432,17 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     ui.closing(true); transition = false; M.here = false; ui.objective(); env.setHash((alone ? '#alone&' : '#') + 'end=' + end.mission);
     const texts = !end.texts ? Promise.resolve() : new Promise(res => S.after(end.wait || 1400, () => S.phone.receiveScript(end.texts).then(() => S.after(4200, res))));
     return texts.then(() => {
-      if (P.isOpen) P.close(); P.enabled = false; P.peekUntil = 0; ui.phone(); emit('closing'); ui.closingCard(end);
+      if (P.isOpen) P.close(); P.enabled = false; P.peekUntil = 0; ui.phone(); emit('closing'); const next = !!(end.next && DATA.missions[end.next]); ui.closingCard(end, next);
       const go = e => {
         const pick = e.type === 'pointerdown' ? e.target.getAttribute('data-end') : e.code === 'Escape' ? 'menu' : ['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(e.code) ? 'again' : null;
         if (!pick) return; e.preventDefault(); e.stopPropagation(); root.removeEventListener('keydown', go, true);
-        if (pick === 'menu') env.go(relative(end.menu, hereDepth())); else { M.start(end.mission); S.go(); }
+        if (pick === 'menu') env.go(relative(end.menu, hereDepth())); else { M.start(next ? end.next : end.mission); S.go(); }
       };
       if (doc) root.setTimeout(() => { root.addEventListener('keydown', go, true); el.card.addEventListener('pointerdown', go); }, 900);
     });
   }
   function stepCard(s) {
-    let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
+    onDay(); let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
     return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
   }
   // ---------------------------------------------------------------- joins: on to the next page without black
@@ -1057,11 +1060,11 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       return new Promise(res => { ui.cardT = root.setTimeout(() => { el.card.classList.remove('on'); root.setTimeout(res, 450); }, ms || 2200); });
     },
     closing(on) { if (uiReady) el.root.classList.toggle('s13-end', on); },
-    closingCard(end) {
+    closingCard(end, next) {
       if (!uiReady) return; root.clearTimeout(ui.cardT);
       el.card.innerHTML = '<div class="d"></div><div class="r"></div><div class="t"></div><div class="r"></div><div class="c"></div><div class="b"><b data-end="again"></b><b data-end="menu"></b></div><div class="k"></div>';
       const q = s => el.card.querySelector(s);
-      q('.d').textContent = end.date || ''; q('.t').textContent = end.title; q('.c').textContent = end.sub || ''; q('[data-end=again]').textContent = 'Enter \u00b7 play again'; q('[data-end=menu]').textContent = 'Esc \u00b7 all scenes'; q('.k').textContent = end.credit || '';
+      q('.d').textContent = end.date || ''; q('.t').textContent = end.title; q('.c').textContent = end.sub || ''; q('[data-end=again]').textContent = 'Enter \u00b7 ' + (next ? end.nextLabel || 'go on' : 'play again'); q('[data-end=menu]').textContent = 'Esc \u00b7 all scenes'; q('.k').textContent = end.credit || '';
       el.card.classList.add('on');
     },
     objective(flash) {
@@ -1536,8 +1539,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
       objective: 'Reach the Porsche',
-      // the hand-over to the race (Sign13.join): the quad's last picture, seen from above the car, moves on a little until the race's first comes up through it
-      join: { focus: [0.45, 0.62], push: 1.05, secs: 5 }
+      // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
+      join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
@@ -4089,7 +4092,7 @@ const WARM=[1,.72,.42],COOL=[.42,.55,1];
 // wet how rained on the ground is, lamp whether lamps burn, win how much of a lit room shows through its window, ex exposure
 const HOURS={
  night:{dir:[cos(-.678)*cos(.74),sin(-.678)*cos(.74),sin(.74)],sunC:[.44,.56,.92],amb0:[.066,.067,.080],amb1:[.120,.150,.225],fog:[.030,.044,.080],glow:[.05,.065,.10],fogD:[.0062,.014,.42],wet:1,lamp:1,win:1,day:0,ex:2,hill:[.022,.034,.058],zen:[0,0,0],hor:[0,0,0]},
- morning:{dir:[.777,-.485,.401],sunC:[1.30,1.02,.70],amb0:[.28,.275,.265],amb1:[.44,.50,.58],fog:[.56,.60,.64],glow:[.55,.42,.26],fogD:[.0030,.019,.30],wet:.55,lamp:0,win:.30,day:1,ex:1.75,hill:[.36,.42,.46],zen:[.24,.38,.60],hor:[.66,.68,.68]},
+ morning:{dir:[.660,-.500,.560],sunC:[1.62,1.32,.94],amb0:[.33,.325,.305],amb1:[.50,.57,.66],fog:[.60,.65,.70],glow:[.52,.42,.27],fogD:[.0026,.012,.30],wet:.55,lamp:0,win:.30,day:1,ex:1.75,hill:[.36,.42,.46],zen:[.24,.38,.60],hor:[.66,.68,.68]},
  afternoon:{dir:[-.845,-.226,.485],sunC:[1.50,1.20,.80],amb0:[.34,.31,.27],amb1:[.46,.54,.67],fog:[.60,.60,.58],glow:[.50,.34,.16],fogD:[.0026,.004,.30],wet:0,lamp:0,win:.20,day:1,ex:1.75,hill:[.30,.37,.39],zen:[.17,.33,.64],hor:[.74,.70,.60]}};
 const MOON=[...HOURS.night.dir];
 // each lamp only lights the space it stands in: ZONE is that space as x0,y0,x1,y1
@@ -4626,7 +4629,7 @@ ${NOISE}${SKY}${LIGHT}
 vec3 env(vec3 r,float rough){float hz=.16+.10*fbm(vec2(atan(r.y,r.x)*3.,1.));vec3 c=mix(mix(vec3(.018,.02,.026),vec3(.12,.13,.10),day),sky(r,0.)*mix(1.5,1.,day),smoothstep(hz-.06-rough,hz+.06+rough,r.z));return r.z<0.?mix(c,vec3(.03,.03,.033),smoothstep(0.,-.15,r.z)):c;}
 void main(){if(mir>.5&&w.z<.0)discard;
  vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);float gloss=.06,sh=20.,F0=0.,ro=.25,al=1.;
- if(k==4){base=paint.x>=0.?paint:base*vec3(1.10,.80,.52);F0=.05;gloss=.55;sh=90.;ro=.02;}else if(k==5){base=vec3(.02,.04,.06);F0=.07;gloss=.9;sh=140.;ro=0.;al=clear>.5?.22+.41*pow(1.-clamp(dot(N,V),0.,1.),3.):.84;}
+ if(k==4){base=paint.x>=0.?paint:paint.y>.5?base*(1.-paint.z):base*vec3(1.10,.80,.52);F0=.05;gloss=.55;sh=90.;ro=.02;}else if(k==5){base=vec3(.02,.04,.06);F0=.07;gloss=.9;sh=140.;ro=0.;al=clear>.5?.22+.41*pow(1.-clamp(dot(N,V),0.,1.),3.):.84;}
  else if(k==2){base*=.35;F0=.65;gloss=1.;sh=60.;ro=.05;}else if(k==3){base*=.6;F0=.25;gloss=.6;sh=30.;}else if(k==6){base*=.6;F0=.06;gloss=.6;sh=80.;emit=vec3(1.,.05,.02)*lit*1.4*smoothstep(.0,.4,cl.r);}
  else if(k==7){F0=.12;gloss=.9;sh=90.;bool am=cl.r>cl.b*1.8;emit=am?vec3(1.,.45,.05)*blink*2.2:vec3(1.,.92,.76)*lit*2.1;}else if(k==1){base*=.8;gloss=.12;}
  // the night's rain, standing in beads on the paint and glass
@@ -4779,7 +4782,7 @@ function staticShadows(){gl.bindFramebuffer(gl.FRAMEBUFFER,sMap.f);gl.viewport(0
 // The hour of the day, 0 to 24: the light, the shadows, the lamps, the wet ground and the hands of the clock. Night from 18:00 to 6:00, morning until 11:00, then afternoon.
 // The shadow map is drawn anew when the light changes, so change it while nobody is looking.
 let NOW=HOURS.night,HANDS=[0,0];
-function setHour(h){HANDS=[(h%12)/12*2*PI,(h%1)*2*PI];const n=h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(n===HOURS.afternoon);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
+function setHour(h){HANDS=[(h%12)/12*2*PI,(h%1)*2*PI];const n=h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(n!==HOURS.night);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
 // the list of lamps that reach each 1.5 m square, strongest first; 255 ends it
 const zoneAt=(b,x,y)=>clamp(1-max(b[0]-x,x-b[2],b[1]-y,y-b[3])/1.6,0,1);
 const gridTex=(()=>{const d=new Uint8Array(GW*GH*12).fill(255);let most=0;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x0=-25.5+i*1.5,y0=-66+j*1.5,l=[];lamps.forEach((q,n)=>{const dx=max(x0-q.p[0],0,q.p[0]-x0-1.5),dy=max(y0-q.p[1],0,q.p[1]-y0-1.5),r2=dx*dx+dy*dy;if(r2>225)return;const z=max(...[0,.75,1.5].flatMap(a=>[0,.75,1.5].map(b=>zoneAt(q.zone,x0+a,y0+b))));if(z<=0)return;const f=max(0,1-r2*r2/50625),s=q.i*f*f/(1+r2*.42);if(s>.004)l.push([s,n])});l.sort((a,b)=>b[0]-a[0]);most=max(most,l.length);l.slice(0,12).forEach(([,n],k)=>d[(j*GW+i)*12+k]=n)}

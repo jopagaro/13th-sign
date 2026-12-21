@@ -80,6 +80,7 @@ const RIDER=(()=>{
   buff(b.subarray(I.v*24,I.at||b.length),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
   who[n]={vao,I,moves,tex:'c_'+n,head:['head','lid'].map(b=>I.bones.indexOf(b))}
  }
+ const SUN=typeof DAYLIGHT==='object'&&DAYLIGHT.person?DAYLIGHT:null;   // a road by day: its own light on everybody, and their shadows (o.shade, a shadow map's matrix)
  const pr=program(`
 layout(location=0) in vec3 a;layout(location=1) in vec2 ak;layout(location=2) in vec4 b;layout(location=3) in vec2 uv;layout(location=4) in vec4 jt;layout(location=5) in vec4 wt;
 uniform mat4 vp,root;uniform vec4 B[${2*N}];out vec3 w,n,l;out vec2 v;out float ao,gs;flat out int k;
@@ -89,7 +90,7 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
  vec4 p=root*vec4(o,1.);w=p.xyz;n=mat3(root)*(b.xyz+2.*cross(q.xyz,cross(q.xyz,b.xyz)+q.w*b.xyz));v=uv;ao=ak.x/255.;k=int(ak.y);gs=b.w;gl_Position=vp*p;}`,`
 in vec3 w,n,l;in vec2 v;in float ao,gs;flat in int k;
 uniform vec3 eye,cabin;uniform vec4 haze;uniform float lamp,open,close,visor,six,near;uniform vec3 A[6];uniform vec4 beam;uniform sampler2D skin,leather,bay,academy;out vec4 frag;
-// k: 0 cloth, 1 skin, 2 hair, 3 leather, 4 lacquer, 5 metal, 6 the visor of a helmet
+${SUN?SUN.glsl+SUN.person:''}// k: 0 cloth, 1 skin, 2 hair, 3 leather, 4 lacquer, 5 metal, 6 the visor of a helmet
 void main(){
  vec3 V=normalize(eye-w),N=normalize(n+vec3(1e-6));if(dot(V,N)<0.)N=-N;
  vec3 base=texture(skin,v).rgb;float g=gs,alpha=1.,occ=ao;
@@ -99,7 +100,7 @@ void main(){
   if(k==3){vec3 q=abs(N);vec2 t=(q.z>q.x&&q.z>q.y?l.xy:q.x>q.y?l.yz:l.xz)*9.;gr=texture(leather,t).r;hx+=(texture(leather,t+dFdx(t)).r-gr)*.30;hy+=(texture(leather,t+dFdy(t)).r-gr)*.30;base*=.86+.28*gr;g*=.7+.6*gr;}
   vec3 r1=cross(py,N),r2=cross(N,px);float d=dot(px,r1);vec3 q=sign(d)*(hx*r1+hy*r2)*amp*close;float lq=length(q),ld=abs(d);q*=min(1.,.6*ld/max(lq,1e-12));N=normalize(ld*N-q);
  }
- float nv=clamp(dot(N,V),0.,1.),f=1.-nv,edge=f*f*f;vec3 R=reflect(-V,N);
+${SUN?' if(k!=6){frag=vec4(dayPerson(base,N,V,g,k,occ,w,cabin),1.);return;}\n':''} float nv=clamp(dot(N,V),0.,1.),f=1.-nv,edge=f*f*f;vec3 R=reflect(-V,N);
  float wm=dot(N,normalize(vec3(.57,.55,.7))),warm=clamp(k==1?(wm+.25)/1.25:wm,0.,1.),moon=max(0.,dot(N,normalize(vec3(-.44,-.52,.74))));
  vec3 light=k==1?vec3(.60,.60,.67)*mix(vec3(.62,.50,.47),vec3(1.),occ)+warm*vec3(.48,.36,.25)*mix(.5,1.,ao)+moon*vec3(.23,.26,.32):
   vec3(.52,.52,.62)*mix(.30,1.,occ)+vec3(.62,.48,.33)*warm*mix(.5,1.,ao)+vec3(.30,.37,.52)*moon*mix(.55,1.,ao);
@@ -134,9 +135,14 @@ void main(){
  function pose(p,M,blink=0){
   const get=i=>M[i]||pts[i].rest;get.rest=i=>pts[i].rest;const J=p.I.joints,out=riderBones(get,J);if(blink)out.lid=mm(out.lid,tr(mul(J.blink,blink)));
   p.I.bones.forEach((n,i)=>BM.set(quat(mm(out[n]||out.chest,p.I.inv[i])),i*8));return out}
+ const shade=SUN?program(`
+layout(location=0) in vec3 a;layout(location=4) in vec4 jt;layout(location=5) in vec4 wt;uniform mat4 vp,root;uniform vec4 B[${2*N}];
+void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){int j=2*int(jt[i]);float s=wt[i]*(dot(B[j],q0)<0.?-1.:1.);q+=B[j]*s;d+=B[j+1]*s;}
+ float m=length(q);q/=m;d/=m;vec3 l=a/9000.;gl_Position=vp*root*vec4(l+2.*cross(q.xyz,cross(q.xyz,l)+q.w*l)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz)),1.);}`,`void main(){}`):null;
  const names=['skin','leather','bay','academy'];
  function set(p,root,air,o){
-  textures.skin=textures[p.tex];const u=use(pr,names);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));gl.uniform3fv(u.cabin,o.cabin||[1,1,1]);gl.uniform1f(u.lamp,o.lamp||0);gl.uniform1f(u.open,o.open||0);gl.uniform1f(u.visor,p.I.visor||.5);gl.uniform1f(u.six,o.six?1:0);gl.uniform1f(u.near,o.near||26);if(o.six){gl.uniform3fv(u['A[0]'],o.six);gl.uniform4fv(u.beam,o.beam||[0,0,0,0])}gl.uniform1f(u.close,1-sm(7,24,o.d||0));
+  if(o.shade){const u=use(shade);gl.uniformMatrix4fv(u.vp,false,o.shade);gl.uniformMatrix4fv(u.root,false,root);gl.bindVertexArray(p.vao);return u}
+  textures.skin=textures[p.tex];const u=use(pr,names);gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));gl.uniform3fv(u.cabin,o.cabin||[1,1,1]);gl.uniform1f(u.lamp,o.lamp||0);gl.uniform1f(u.open,o.open||0);gl.uniform1f(u.visor,p.I.visor||.5);gl.uniform1f(u.six,o.six?1:0);gl.uniform1f(u.near,o.near||26);if(o.six){gl.uniform3fv(u['A[0]'],o.six);gl.uniform4fv(u.beam,o.beam||[0,0,0,0])}gl.uniform1f(u.close,1-sm(7,24,o.d||0));if(SUN)SUN.bind(u);
   gl.uniformMatrix4fv(u.root,false,root);gl.bindVertexArray(p.vao);return u}
  const run=(p,lod,k)=>{const [s,n]=p.I.lods[lod][k];if(n)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,s*2)},level=d=>d<9?0:d<26?1:2;
  // a rider. o: {who, d: metres from the camera, lamp, blink, open (visor 0..1), head:false to leave the head out}. Call what it returns later, with blending on, for the visor
@@ -154,13 +160,25 @@ void main(){
   if(o.head){const H=quat(o.head);for(const b of p.head)after(b,H)}
   const u=set(p,root,air,o),lod=level(o.d||0);gl.uniform4fv(u['B[0]'],BM);run(p,lod,0);run(p,lod,1);return true
  }
- // somebody on foot, root: the ground under them. o: {moves: [[clip, 0..1 of its way, share], ...] of stand, talk, walk, sit; six: light from +x -x +y -y +z -z, beam: [place, strength] of a lamp, near: where the haze begins, d}
+ // somebody on foot, root: the ground under them. o: {moves: [[clip, 0..1 of its way, share], ...] of stand, talk, walk, sit; six: light from +x -x +y -y +z -z, beam: [place, strength] of a lamp, near: where the haze begins, d}.
+ // Somebody made with a face that moves (table() in castkit/race.py) also takes head: [turn to the right, nod down] in radians, jaw: how far the mouth is open, blink: 0..1
  function stand(n,root,air,o){
   const p=who[n];if(!p||!p.moves||!textures[p.tex])return false;
   const W=8*N,B=BM;B.fill(0);
   for(const [clip,ph,share] of o.moves){if(share<=0)continue;const [at0,k]=p.I.clips[clip]||p.I.clips.stand,x=((ph%1)+1)%1*k,i=floor(x)%k,f=x-floor(x);
    for(const [a,w] of [[(at0+i)*W,share*(1-f)],[(at0+(i+1)%k)*W,share*f]])if(w>0)for(let j=0;j<W;j+=8){const A=p.moves,s=(A[a+j]*B[j]+A[a+j+1]*B[j+1]+A[a+j+2]*B[j+2]+A[a+j+3]*B[j+3]<0?-w:w)/8192;for(let c=0;c<8;c++)B[j+c]+=A[a+j+c]*s}}
+  if(p.I.nape)face(p,o);
   const u=set(p,root,air,o),lod=level((o.d||0)*.7);gl.uniform4fv(u['B[0]'],B);run(p,lod,0);run(p,lod,1);return true
+ }
+ // head, jaw and lids of somebody on foot, on top of the move: the neck takes a third of the head's turn
+ const carry=(i,v)=>{const l=1/hypot(...BM.subarray(i*8,i*8+4)),q=[...BM.subarray(i*8,i*8+8)].map(x=>x*l),r=q.slice(0,3),d=q.slice(4,7);return add(add(v,mul(cross(r,add(cross(r,v),mul(v,q[3]))),2)),mul(add(sub(mul(d,q[3]),mul(r,q[7])),cross(r,d)),2))};
+ const spin=(c,ax,a)=>{const [x,y,z]=ax,k=1-cos(a),e=cos(a),s=sin(a);return quat(mm(tr(c),mm([x*x*k+e,y*x*k+z*s,z*x*k-y*s,0,x*y*k-z*s,y*y*k+e,z*y*k+x*s,0,x*z*k+y*s,y*z*k-x*s,z*z*k+e,0,0,0,0,1],tr(mul(c,-1)))))};
+ function face(p,o){
+  const J=p.I,[h,lid]=p.head,n=J.bones.indexOf('neck'),jaw=J.bones.indexOf('visor'),[y,x]=o.head||[0,0],all=[h,lid,jaw];
+  if(y){const A=spin(carry(n,J.nape),[0,0,1],-y*.35);for(const i of [n,...all])after(i,A)}
+  if(y||x){const c=carry(h,J.neck);let A=spin(c,[0,0,1],-y*.65);for(const i of all)after(i,A);const ax=unit(sub(carry(h,add(J.neck,[1,0,0])),c));A=spin(c,ax,-x);for(const i of all)after(i,A)}
+  if(o.jaw){const c=carry(h,J.jaw),A=spin(c,unit(sub(carry(h,add(J.jaw,[1,0,0])),c)),-o.jaw);after(jaw,A)}
+  if(o.blink)BM.set(qblink(p,o.blink),lid*8)
  }
  // the lids slide down in the head's own frame: a shift before the head's turn
  function qblink(p,b){const q=[...BM.subarray(p.head[0]*8,p.head[0]*8+8)],t=mul(p.I.blink,b/2),r=q.slice(0,4),d=q.slice(4),s=qq(r,[...t,0]);return [...r,...d.map((v,i)=>v+s[i])]}

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const src = ['sign13.js', 'friday.js', 'dialogue-friday.js', 'dialogue-friday-two.js'].map(f => [f, readFileSync(path.join(dir, f), 'utf8')]);
+const src = ['sign13.js', 'friday.js', 'dialogue-friday.js', 'dialogue-friday-two.js', 'saturday.js'].map(f => [f, readFileSync(path.join(dir, f), 'utf8')]);
 
 let wallClock = 1160780000000;            // fake Date.now(), moved forward by hand
 function world({ page = '/game/systems/demo.html', hash = '', store = new Map(), blocked = false } = {}) {
@@ -93,7 +93,7 @@ test('mission: objective override and tasks', async () => {
 });
 
 test('Friday: the packed script source matches the writing folder', () => {
-  assert.equal(src.at(-1)[1], readFileSync(path.join(dir, '../writing/friday-part-two/dialogue-friday-two.js'), 'utf8'));
+  assert.equal(src.at(-2)[1], readFileSync(path.join(dir, '../writing/friday-part-two/dialogue-friday-two.js'), 'utf8'));
 });
 
 test('Friday: the room check and Charlie remember the race, patrol and Vera', async () => {
@@ -180,6 +180,16 @@ test('save/load: a carried run survives a page with its own escape() (the fire e
   let w = world({ page: '/game/routes/aries/The-13th-Sign-Aries.html', hash: '#alone&m=friday&s=aries' }); w.S.boot();
   w.S.flag('said', 'Vera’s “yes” é 🙂'); w.S.goal(); await w.S.settled(); w = follow(w);
   w.breakEscape(); w.S.boot(); assert.equal(w.S.mission.step().id, 'cruise'); assert.ok(w.S.state.done.includes('aries')); assert.equal(w.S.flag('said'), 'Vera’s “yes” é 🙂');
+});
+
+test('Saturday: Friday goes on to it, on the right day, and the race is followed by lunch on the same page', async () => {
+  let w = world({ page: '/game/opening/The-13th-Sign-Opening.html' }); w.S.boot(); w.S.mission.start('friday'); w.S.flag('race.won', 1); w.S.time.set(1440 + 245);
+  w.S.mission.start('saturday'); assert.equal(w.S.time.label(), '9:30 AM'); assert.match(w.S.time.dateLabel(), /Saturday/); assert.equal(w.S.flag('race.won'), 1);
+  w = world({ page: '/game/opening/The-13th-Sign-Opening.html', hash: '#alone&m=saturday&s=sat-morning' }); w.S.boot(); assert.match(w.S.time.dateLabel(), /Saturday/); assert.equal(w.S.time.label(), '9:30 AM');
+  w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, 'sat-quad'); assert.equal(w.went, null);
+  w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/routes\/regents\/The-13th-Sign-The-Regents\.html#/); w = follow(w); w.S.boot({ manual: true });
+  assert.equal(w.S.mission.step().id, 'regents'); assert.equal(w.S.time.label(), '11:00 AM'); w.S.goal(); await w.S.settled();
+  assert.equal(w.S.mission.step().id, 'crab-pot'); assert.equal(w.went, null);
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from

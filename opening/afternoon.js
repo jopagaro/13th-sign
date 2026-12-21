@@ -7,7 +7,7 @@ const Afternoon=(()=>{
  const DT=window.Sign13Data,said=id=>!!$S.flag('dlg.'+id),has=()=>!!$S.flag('lib.book'),far2=(p,x,y)=>Math.hypot(p.x-x,p.y-y),ease=(k,dt)=>1-Math.exp(-k*dt);
  const on=()=>director.day&&!director.home&&!!(scenes.yard&&scenes.yard.schoolDay)&&stp()==='hall';
  // the clock only goes forward
- const clock=(h,m)=>{const t=h*60+m;if($S.time.get()<t)$S.time.set(t)};
+ const clock=(h,m)=>{const n=$S.time.get(),t=n-n%1440+h*60+m;if(n<t)$S.time.set(t)};
 
  // ---------- words on the screen: the key to press, what somebody says while he walks on, a mark over the place he wants, the card ----------
  const host=document.createElement('div');host.id='afternoon';stage.append(host);
@@ -36,6 +36,7 @@ const Afternoon=(()=>{
  const showTip=t=>{tip=t;if(t){const k='<b>'+(padUsed?'A':'E')+'</b>'+t[0];if(tipEl.dataset.k!==k){tipEl.dataset.k=k;tipEl.innerHTML=k}}tipEl.style.opacity=t&&!$S.busy&&!cardOpen?1:0};let padUsed=false;
  function press(){if(cardOpen){const f=cardOpen;cardOpen=null;cardEl.style.opacity=0;f();return true}if(tip&&!$S.busy){const f=tip[1];tip=null;f();return true}return false}
  // E is his when there is something to do with it (the tower's E and Q turn the camera). While the card is up no key reaches the scene
+ let eDown=false;for(const n of ['keydown','keyup'])addEventListener(n,e=>{if(e.code==='KeyE')eDown=n==='keydown'},true);addEventListener('blur',()=>eDown=false);     // for what is held down (saturday.js)
  addEventListener('keydown',e=>{if(!cardOpen&&!(e.code==='KeyE'&&tip&&!$S.busy))return;if(e.repeat){e.stopImmediatePropagation();return}
   if(cardOpen&&!['KeyE','Enter','Space','Escape'].includes(e.code)){e.stopImmediatePropagation();return}padUsed=false;if(press()){e.stopImmediatePropagation();e.preventDefault()}},true);
  function pads(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected),a=!!(g&&g.buttons[0]&&g.buttons[0].pressed);if(a&&!padWas){padUsed=true;press()}padWas=a}
@@ -119,7 +120,10 @@ const Afternoon=(()=>{
   if(L.onGallery(p.x,p.y,p.z)&&said('lib-elliot')&&!has()&&far2(p,L.book.stand[0],L.book.stand[1])<.85)t=['Take the red book',takeBook];
   return t}
  // at the foot of the tower stair
- function tucker(p){const n=N.tucker,d=far2(p,n.x,n.y);if(p.z>.42||p.y<-3.5||!said('lib-errand')&&p.y<-1.75||$S.busy)return null;
+ // he has been waiting for Eli: as Eli comes down the last flight he goes and stands between the stair and the doors, so nobody walks past him
+ let met=false;
+ function tucker(p){const n=N.tucker;if(!met&&!has()&&!said('lib-errand')&&p.z<2.4&&p.y<-1.5&&p.x<27){met=true;send(n,[[22.4,-.2],[21.75,-1.05]],2.75)}
+  const d=far2(p,n.x,n.y);if(p.z>.42||p.y<-3.5||$S.busy)return null;
   if(!said('lib-errand')&&!has()){if(d<2.6)talk('lib-errand',T_(),{then:()=>clock(15,32)});return null}
   if(has()&&!said('lib-tucker-after')){if(d<2.5&&!out&&brought!=='walk')talk('lib-tucker-after',T_());return null}
   return d<1.7?['Talk to Tucker',()=>again(has()?'lib-tucker-after':'lib-errand',T_())]:null}
@@ -183,6 +187,7 @@ const Afternoon=(()=>{
    if(!said('lib-finch'))return ['Ask at the front desk',[N.finch.x,N.finch.y,2.35],'Desk'];
    if(!said('lib-elliot'))return ['Look at the back of the library',[23.8,-18.3,2.1],'The back'];
    return ['Find shelf 822, up in the gallery',L.onGallery(p.x,p.y,p.z)?[L.book.at[0],L.book.at[1],L.book.at[2]+.45]:[25.2,-19.0,2.2],L.onGallery(p.x,p.y,p.z)?'822':'Up']}
+  if(n==='yard'&&said('lib-errand')&&!has()&&!$S.flag('shortcut.back'))return ['Fetch Miss Sinclair\u2019s essay from the library',[20.2,0,3.4],'Library'];
   if(n==='yard')return $S.flag('shortcut.back')?['Get to Room 207',[-22,-17.6,2.7],'Back stair']:['Cross the quad to North Hall',null];
   if(n==='hall')return ['Go upstairs to Room 207',null];
   return null}
@@ -191,7 +196,7 @@ const Afternoon=(()=>{
  function wing(p){if(!on()||!L)return null;const o=aim(scenes.wing,p),lib=L.inLib(p.x,p.y,p.z)&&p.y<DY();if(lib)return [L.onGallery(p.x,p.y,p.z)?'The gallery':'Teaching Wing \u00b7 ground floor',''];
   if(p.y<-2.4&&p.z<.6&&p.x>25.5)return ['Outside the library',said('lib-errand')&&!has()?'':null];return [null,said('lib-errand')&&!has()&&p.z<.55?'Library \u00b7 west doors to the quad':has()&&p.z<.55?'Exit through the west doors':null]}
 
- HOOKS.step.push((dt,a,p)=>{const s=a.scene;
+ HOOKS.step.push((dt,a,p)=>{if(director.sat)return;const s=a.scene;
   if(!on()){if(tip||tipEl.style.opacity!=='0')showTip(null);mark(mk0);mark(mk1);if(bark.t>0||bark.q.length)hush();
    if(!director.day&&Q)clear_();if(!director.day){if($S.flag('lib.met'))sayElliot();if(!night_)evening()}return}
   Y=scenes.yard.scene;H=at('hall');if(H&&H.gone)H=null;people();pads();
@@ -209,5 +214,7 @@ const Afternoon=(()=>{
  // the evening: if he never ran the errand, the book has been brought to his room, and Charlie has texted about it. They came at 10:31, while the evening went by
  function evening(){night_=true;if(!DT||has()||stp()!=='room'&&stp()!=='hall')return;const id='elliot-left-a-book',L=DT.texts[id];if($S.phone.delivered(id))return;$S.after(900,()=>{L.forEach((m,i)=>{$S.phone.receive(m.from,m.text,{nosave:true,silent:i<L.length-1}).at=22*60+31});$S.flag('sms.'+id,L.length);$S.save()})}
  HOOKS.start.push(()=>{if($S.flag('lib.met'))sayElliot()});
- return {wing,said,get people(){return Q},stroll,get npcs(){return N},get out(){return out},get outs(){return outs},get noise(){return noise},get door(){return doorL},get brought(){return brought},get tip(){return tip&&tip[0]},get card(){return !!cardOpen},get bark(){return sayEl.style.opacity==='1'?sayEl.textContent:''}}})();
+ // saturday.js uses the same words on the screen, the same talks and the same manners
+ const kit={host,said,again,talk,say,hush,showTip,mark,far2,ease,pads,stepBark,facing,giveWay,clock,get marks(){return [mk0,mk1]},get held(){return eDown},get talking(){return !!talking},get barking(){return bark.t>0||bark.q.length>0}};
+ return {kit,wing,said,get people(){return Q},stroll,get npcs(){return N},get out(){return out},get outs(){return outs},get noise(){return noise},get door(){return doorL},get brought(){return brought},get tip(){return tip&&tip[0]},get card(){return !!cardOpen},get bark(){return sayEl.style.opacity==='1'?sayEl.textContent:''}}})();
 window.Afternoon=Afternoon;

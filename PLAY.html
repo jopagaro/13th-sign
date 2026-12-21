@@ -26,10 +26,10 @@ button b{display:block;font-weight:400;font-size:20px}button span{display:block;
 footer{margin-top:40px;font:14px/1.6 Arial,sans-serif;color:#a9a899}
 </style>
 <main>
-<h1>THE 13TH SIGN</h1><p>October 13, 2006</p>
-<div id="run"><button id="start"><b>Play from the start</b><span>Friday, from English class to bed, at about four in the morning.</span></button>
+<h1>THE 13TH SIGN</h1><p>October 13 and 14, 2006</p>
+<div id="run"><button id="start"><b>Play from the start</b><span>Friday, from English class to bed at about four in the morning, and on into Saturday.</span></button>
 <button id="continue" hidden><b>Continue</b><span></span></button></div>
-<p style="margin-top:40px">Or start from any part of Friday. It plays on from there and leaves your save alone.</p>
+<p style="margin-top:40px">Or start from any part. It plays on from there and leaves your save alone.</p>
 <h2>THE ACADEMY</h2><div class="g">
 <a href="opening/The-13th-Sign-Opening.html#alone&amp;m=friday&amp;s=classroom"><b>The New Boy</b><span>3:15 PM · English class with Miss Sinclair, then out into the school.</span></a>
 <a href="opening/The-13th-Sign-Opening.html#alone&amp;m=friday&amp;s=hall"><b>Find Room 207</b><span>3:30 PM · Down the tower stairs, across the quad, to the room.</span></a>
@@ -52,16 +52,24 @@ footer{margin-top:40px;font:14px/1.6 Arial,sans-serif;color:#a9a899}
 <a href="opening/The-13th-Sign-Opening.html#alone&amp;m=friday&amp;s=service-entrance"><b>The service entrance</b><span>3:30 AM · Back inside without being seen.</span></a>
 <a href="opening/The-13th-Sign-Opening.html#alone&amp;m=friday&amp;s=bed"><b>Room 207</b><span>3:40 AM · Into bed.</span></a>
 </div>
+<h2>SATURDAY</h2><div class="g">
+<a href="opening/The-13th-Sign-Opening.html#alone&amp;m=saturday&amp;s=sat-morning"><b>Morning After</b><span>9:30 AM · Your friends wake you up. Hand in the group essay before anyone notices.</span></a>
+<a href="opening/The-13th-Sign-Opening.html#alone&amp;m=saturday&amp;s=sat-quad"><b>The quad</b><span>10:31 AM · Tripp has parked on the grass.</span></a>
+<a href="routes/regents/The-13th-Sign-The-Regents.html#alone&amp;m=saturday&amp;s=regents"><b>The Regents</b><span>11:00 AM · Race Tripp down to the sea.</span></a>
+<a href="routes/regents/The-13th-Sign-The-Regents.html#alone&amp;m=saturday&amp;s=crab-pot"><b>The Crab Pot</b><span>11:20 AM · Chowder in Ellery Cove.</span></a>
+</div>
 <footer>Walking: W A S D to move, Shift to run, click to look with the mouse (Esc frees it), E to use, Tab for your phone.<br>
 Driving: W A S D or arrows, Shift for boost, Space to drift (hold it through a bend, let go for a burst of speed), C for the camera.</footer>
 </main>
 <div id="clip" hidden><i>Enter to skip</i></div>
-<script src="systems/sign13.js"></script><script src="systems/friday.js"></script><script src="systems/dialogue-friday.js"></script><script src="systems/dialogue-friday-two.js"></script>
+<script src="systems/sign13.js"></script><script src="systems/friday.js"></script><script src="systems/saturday.js"></script><script src="systems/dialogue-friday.js"></script><script src="systems/dialogue-friday-two.js"></script>
 <script>
-// The run: systems/friday.js says which scenes it has and in what order; systems/README.md explains the opening clip.
+// The run: systems/friday.js and saturday.js say which scenes there are and in what order; systems/README.md explains the opening clip.
 const S=Sign13,$=id=>document.getElementById(id),meta=Sign13Data.missionMeta.friday;S.config.depth=0;
 // Continue names the saved step and the time it will begin at: a step that has not been entered yet starts at its own time, as its card says
-function offer(){S.load();const s=S.mission.step(),b=$('continue');b.hidden=!s;if(!s)return;let t=S.state.clock;
+// a day that is over goes on with the next one, if there is one
+let after=null;
+function offer(){S.load();const s=S.mission.step(),b=$('continue'),e=!s&&S.state.finished&&(Sign13Data.missionMeta[S.state.mission]||{}).end;after=e&&e.next||null;b.hidden=!s&&!after;if(after)b.lastElementChild.textContent=e.nextLabel;if(!s)return;let t=S.state.clock;
  if(s.time&&S.state.entered!==s.id){const [h,m]=s.time.split(':').map(Number),d=Math.floor(t/1440)*1440+h*60+m;t=d<t?d+1440:d}
  b.lastElementChild.textContent=(s.place||s.id)+', '+S.time.label(t)}
 let busy=false;
@@ -73,6 +81,6 @@ function clip(){const box=$('clip'),v=document.createElement('video');let over=f
  v.onplaying=()=>{played=true;box.hidden=false;clearTimeout(t)};v.onended=v.onerror=end;t=setTimeout(end,6000);
  addEventListener('keydown',key,true);box.onclick=()=>{if(played)end()};v.playsInline=true;v.src=meta.clip;box.prepend(v);const p=v.play();if(p&&p.catch)p.catch(end)}
 $('start').onclick=()=>{if(busy)return;busy=true;clip()};
-$('continue').onclick=()=>{if(busy)return;busy=true;S.load();S.go()};
+$('continue').onclick=()=>{if(busy)return;busy=true;S.load();if(after){S.mission.start(after);S.save()}S.go()};
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});offer();
 </script></html>

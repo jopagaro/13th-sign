@@ -1,37 +1,42 @@
-// ---------- onlookers and parked cars ----------
-// Ten people of the clubs' crowd kit in day clothes, and Brooks (10) and Fitz (11) of the school cast, seated (crowd-data.js, made by src/crowd.py). Positions of six moments sit in a texture; the shader goes from one to the next.
-const ONLOOKERS=[];// {p:[x,y,z], h: heading they face, look, size, tint, ph}
-const crowdPr=program(`layout(location=0) in vec4 c;uniform mat4 vp,m;uniform highp isampler2D pos;uniform int base,cnt;uniform float ph;out vec3 w,n;out vec3 co;flat out float sk;
-ivec4 T(int f){int i=base+f*cnt+gl_VertexID;return texelFetch(pos,ivec2(i%2048,i/2048),0);}
-vec3 O(int a){vec2 e=vec2(float((a<<24)>>24),float((a<<16)>>24))/127.;vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x<0.?-1.:1.,v.y<0.?-1.:1.);return normalize(v);}
-void main(){float q=fract(ph)*6.;int f=int(q);ivec4 a=T(f),b=T((f+1)%6);float t=smoothstep(0.,1.,q-float(f));vec4 P=m*vec4(mix(vec3(a.xyz),vec3(b.xyz),t)/8192.,1.);w=P.xyz;n=mat3(m)*mix(O(a.w),O(b.w),t);co=c.rgb;sk=c.a*255.;gl_Position=vp*P;}`,`
-in vec3 w,n,co;flat in float sk;uniform vec3 eye,tint;out vec4 frag;
-${GLSL_LIGHT}
-void main(){vec3 E=normalize(eye-w),N=normalize(n);if(dot(N,E)<0.)N=-N;vec3 al=co*co*(sk<.5?tint:vec3(1.));float nl=dot(N,dySunD),vis=dySun(w,N,max(nl,0.));
- vec3 c=al*(dySunC*vis*(sk>.5?vec3(max((nl+.25)/1.25,0.))*vec3(1.,.93,.9):vec3(max(nl,0.)))+dyAmb(N));c+=al*dySunC*vis*pow(1.-max(dot(N,E),0.),4.)*.25;frag=vec4(dyTone(dyHaze(c,w,eye)),1.);}`);
-// the same people for the shadow maps: no light and no textures read there, since the map being drawn must not be read
-const crowdDep=program(`uniform mat4 vp,m;uniform highp isampler2D pos;uniform int base,cnt;uniform float ph;
-ivec4 T(int f){int i=base+f*cnt+gl_VertexID;return texelFetch(pos,ivec2(i%2048,i/2048),0);}
-void main(){float q=fract(ph)*6.;int f=int(q);gl_Position=vp*m*vec4(mix(vec3(T(f).xyz),vec3(T((f+1)%6).xyz),smoothstep(0.,1.,q-float(f)))/8192.,1.);}`,`out vec4 frag;void main(){frag=vec4(1.);}`);
-let crowdT=null;const crowdVao=[];
-function crowdSetup(){
- const D=CROWDATA,u8=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a},col=u8(D.col),ix=u8(D.ix);
- crowdT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,crowdT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16I,D.w,D.h);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,D.w,D.h,gl.RGBA_INTEGER,gl.SHORT,new Int16Array(u8(D.tex).buffer));
- for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
- let at4=0;for(const [f,n,base,cnt,dur] of D.looks){const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(col.slice(at4,at4+cnt*4));attr(0,4,gl.UNSIGNED_BYTE,4,0,true);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix.slice(f*2,(f+n)*2),gl.STATIC_DRAW);gl.bindVertexArray(null);crowdVao.push({vao,n,base,cnt,dur});at4+=cnt*4}}
-// S: a shadow map, or nothing for the picture itself
-function drawPeople(t,S){
- const L=[];for(const p of ONLOOKERS){const e=sub(p.p,eye),d=hypot(...e);if(d>(S?S.half+18:170)||!S&&(dot(e,fwd)<-2||abs(dot(e,right))>dot(e,fwd)*16/9/focus+2))continue;L.push(p)}if(!L.length)return;
- const u=use(S?crowdDep:crowdPr);if(!S)DAYLIGHT.bind(u);gl.uniformMatrix4fv(u.vp,false,S?S.p:VP);gl.activeTexture(gl.TEXTURE0+12);gl.bindTexture(gl.TEXTURE_2D,crowdT);gl.uniform1i(u.pos,12);gl.activeTexture(gl.TEXTURE0);
- for(const p of L){const o=crowdVao[p.look];p.M=p.M||mm(tr(p.p),mm(rz(PI-p.h),[p.size,0,0,0,0,p.size,0,0,0,0,p.size,0,0,0,0,1]));gl.uniformMatrix4fv(u.m,false,p.M);gl.uniform1i(u.base,o.base);gl.uniform1i(u.cnt,o.cnt);gl.uniform1f(u.ph,t/o.dur*.8+p.ph);if(!S)gl.uniform3fv(u.tint,p.tint);gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,o.n,gl.UNSIGNED_SHORT,0)}
- gl.bindVertexArray(null)}
+// ---------- the people of the day and the parked cars ----------
+// Everybody is from the game's cast (racekit/media/cast, made by castkit/race.py) and drawn by RIDER.stand() in racekit/rider.js: strangers along the road
+// (d_*, in day clothes), and the six at the table outside the Crab Pot (t_*, ROUTE table), made with more care because the camera sits down with them.
+const FOLK=['d_m1','d_w3','d_m2','d_w1','d_m3','d_w2','d_w4','d_m4','d_m5','d_w5'];
+const ONLOOKERS=[];                                 // {p:[x,y,z], h: compass heading they face, who, ph}
 // somebody at s, x, facing the compass heading of the road plus `turn`; z is the height above the road
-let who=0;function person(s,x,turn,look=who%10,z=0){const i=who++,g=.72+.6*hsh(i,3);ONLOOKERS.push({p:at(s,x,z),h:heading(s)+turn,look,size:.965+.06*hsh(i,5),ph:hsh(i,7),tint:i<10?[1,1,1]:[g*(.85+.3*hsh(i,11)),g,g*(.85+.35*hsh(i,13))]})}
-// Tripp, Charlie and Sebastian at the wheel: the school cast's heads on the kit's seated drivers (ROUTE opponents: driver)
-function castDrivers(){if(!PEOPLE||data.cast)return;   // the kit has the three of them itself now: racekit/media/cast
- const u8=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a};
- for(const [n,[c,v,t,i]] of Object.entries(CROWDATA.drivers))PEOPLE[n]={body:{vao:meshVao(u8(v),0,c,u8(i)),t}}}
-// parked cars: [mesh, s, x, turn, paint]. Drawn with the street's own shader when near
+let who=0;function person(s,x,turn,look=who%10,z=0){const i=who++;ONLOOKERS.push({p:at(s,x,z),h:heading(s)+turn,who:FOLK[look],ph:hsh(i,7),clip:hsh(i,9)<.4?'talk':'stand'})}
+// ----- the table -----
+// who sits there and what they are doing. `in`: 1 when they have sat down (Brooks and Fitz from the start). w: share of each move; face: where the head is turned, [right, down]
+const TABLE={};for(const n in CRABPOT.seats)TABLE[n]={name:n,model:'t_'+n.toLowerCase(),seat:CRABPOT.seats[n],in:n==='BROOKS'||n==='FITZ'?1:0,w:{sit:1,talk:0,eat:0},ph:{sit:hsh(n.length,3),talk:0,eat:0},face:[0,.1],look:null,blink:0,next:2,meal:3+hsh(n.charCodeAt(0),5)*9,jaw:0};
+const seatAt=q=>{const [ds,e]=q.seat,s=CRABPOT.table[0]+ds,x=CRABPOT.table[1]+e*.90;q.p=at(s,x,CRABPOT.terrace);q.h=heading(s)+(e>0?-PI/2:PI/2);q.M=mm(tr(q.p),rz(-q.h));return q};
+const headOf=n=>{const q=TABLE[n];return add(q.p,[sin(q.h)*.12,cos(q.h)*.12,1.32])};
+// S.speaking: who has the word now, S.mouth: 1 while the words come. Everyone looks at whoever speaks, the speaker at `to`; whoever is not talking eats a little
+const TALKING={who:null,to:null,mouth:0,down:{}};
+function tableMoves(dt,t){
+ for(const n in TABLE){const q=TABLE[n];if(!q.M)seatAt(q);if(!q.in)continue;
+  const talk=TALKING.who===n,phone=TALKING.down[n],at0=talk?TALKING.to:TALKING.who||q.look;
+  q.meal-=dt;if(!talk&&!phone&&q.meal<0&&!q.bite){q.bite=3.4;q.ph.eat=0}if(talk||phone){q.bite=0;q.meal=max(q.meal,2.5)}
+  if(q.bite){q.bite=max(0,q.bite-dt);q.ph.eat=1-q.bite/3.4;if(!q.bite)q.meal=2+hsh(floor(t),n.length)*8}
+  const go=(k,v,r)=>q.w[k]=ease(q.w[k],v,r,dt);go('talk',talk?1:0,4.5);go('eat',q.bite?1:0,5);q.w.sit=max(0,1-q.w.talk-q.w.eat);const all=q.w.sit+q.w.talk+q.w.eat;q.share=[q.w.sit/all,q.w.talk/all,q.w.eat/all];
+  q.ph.sit+=dt/(3.7+.6*hsh(n.length,8));q.ph.talk+=dt/2.9;if(!talk&&q.w.talk<.02)q.ph.talk=0;
+  let f=[.03*sin(t*.7+n.length),.12+.03*sin(t*.5+n.charCodeAt(1))];
+  if(phone)f=[phone===2?.05:0,.62];
+  else if(at0&&at0!==n){const a=headOf(at0),b=headOf(n),d=sub(a,b);let y=atan2(d[0],d[1])-q.h;y=atan2(sin(y),cos(y));f=[clamp(y,-1.05,1.05)+.04*sin(t*.9+n.length),.03+.03*sin(t*1.3)]}
+  else if(q.bite)f=[0,.30];
+  q.face=q.face.map((v,i)=>ease(v,f[i],3.6,dt));
+  q.next-=dt;if(q.next<0)q.next=2+hsh(floor(t*3),n.length+4)*4.5;q.blink=max(pulse((q.next-.1)/.07),0);
+  q.jaw=ease(q.jaw,talk&&TALKING.mouth?.05+.13*abs(sin(t*9.7)*.6+sin(t*14.3+1)*.4):0,16,dt)}
+}
+// S: a shadow map, or nothing for the picture itself
+const NOAIR=[0,0,0,0];
+function drawPeople(t,S){
+ const see=(p,far)=>{const e=sub(p,eye),d=hypot(...e);if(d>far||!S&&(dot(e,fwd)<-2||abs(dot(e,right))>dot(e,fwd)*16/9/focus+2))return 0;return d||.01};
+ for(const p of ONLOOKERS){const d=see(p.p,S?min(60,S.half+12):150);if(!d||S&&S.half>60&&d<18)continue;const I=RIDER.who[p.who].I,c=p.clip||'talk';p.M=p.M||mm(tr(p.p),rz(-p.h));
+  RIDER.stand(p.who,p.M,NOAIR,{d:S?99:max(d,13),shade:S&&S.p,moves:[[c,t/I.clips[c][2]*.85+p.ph,1]]})}
+ for(const n in TABLE){const q=TABLE[n];if(!q.M)seatAt(q);if(!q.in)continue;const d=see(q.p,S?70:120);if(!d)continue;const w=q.share||[1,0,0];
+  RIDER.stand(q.model,q.M,NOAIR,{d:S?20:d,shade:S&&S.p,moves:[['sit',q.ph.sit,w[0]],['talk',q.ph.talk,w[1]],['eat',q.ph.eat,w[2]]],head:q.face,jaw:q.jaw,blink:q.blink})}
+ gl.bindVertexArray(null)}
+// parked cars: [mesh, s, x, turn, paint] or {mesh, paint, q: place, M, s}. Drawn with the street's own shader when near
 const PARKED=[];
-function parkedInView(){const out=[];for(const c of PARKED){if(!c.M){c.q=at(c[1],c[2],c[5]||0);c.M=c[5]===undefined?mm(tr(c.q),rz(-heading(c[1])-c[3])):mm(tr(c.q),rz(-heading(c[1])-c[3]))}
- const e=sub(c.q,eye),z=dot(e,fwd),d=hypot(...e);if(d>260||z<-5||abs(dot(e,right))>z*1.9/focus+6)continue;out.push({m:CARMESH[c[0]],k:'car',s:c[1],M:c.M,d:max(z,1),vis:1,paint:PAINTS[c[4]],brake:0,steer:0,lean:0})}return out}
+function parkedInView(){const out=[];for(const p of PARKED){let c=p;if(!c.M){c.q=at(c[1],c[2],c[5]||0);c.M=mm(tr(c.q),rz(-heading(c[1])-c[3]))}
+ const e=sub(c.q,eye),z=dot(e,fwd),d=hypot(...e);if(d>260||z<-5||abs(dot(e,right))>z*1.9/focus+6)continue;out.push({m:CARMESH[c.mesh||c[0]],k:'car',s:c.s??c[1],M:c.M,d:max(z,1),vis:1,paint:c.mesh?c.paint:PAINTS[c[4]],brake:0,steer:0,lean:0})}return out}
