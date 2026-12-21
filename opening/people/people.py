@@ -113,7 +113,7 @@ class Pack:
             q.sub("{...makeChar(OX+3.16,3.25,PI/2,LOOKS[1]),still:1,clip:'sit'}","{...makeChar(OX+3.16,3.25,PI/2,castLook('charlie')),still:1,clip:'sit'},{...makeChar(-50,-50,0,castLook('caldwell')),still:1,led:1,clip:'idle',gone:1}");q.sub("if(n.still){n.v=0;continue}","if(n.still){if(!n.led)n.v=0;continue}")      # Mrs. Caldwell: only at bedtime (return.js)
             q.sub("if((k===player?ENV.hero:ENV.mate)<=.002)continue;","if((k===player?ENV.hero:ENV.mate)<=.002||k.gone)continue;")
         if n=='hall':
-            q.cut("const CAST={","const STUDENTS=[","const CAST=Object.fromEntries(['caldwell','ashby','julian','sebastian','theo','darius','toby'].map(n=>[n,castLook(n)]));CAST.elliot=castLook('s07');\n")
+            q.cut("const CAST={","const STUDENTS=[","const CAST=Object.fromEntries(['caldwell','ashby','julian','sebastian','theo','darius','toby'].map(n=>[n,castLook(n)]));CAST.elliot=castLook('elliot');\n")
             q.sub("at:()=>({x:-HW-.05,y:11,z:.002,h:E_}),clip:'sit'}];","at:()=>({x:-HW-.05,y:11,z:.002,h:E_}),clip:'sit'},{id:'elliot',name:'Elliot',at:()=>{const d=doors.find(d=>d.n===205);return {x:d.s*(HW-.24),y:d.y,z:0,h:-d.s*E_}},clip:'stand'}];");q.sub('NC=8;','NC=9;')          # Elliot in the doorway of 205; s07 stands in for him
 
             for a,b in (("makeChar(-.95,22,0,LOOKS[1])","s10"),("makeChar(.9,14,PI,LOOKS[2])","s04"),("makeChar(3.35,21.83,PI+.12,LOOKS[5])","s11")):q.sub(a,a[:a.index('LOOKS')]+"castLook('%s'))"%b)

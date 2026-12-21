@@ -12,11 +12,11 @@ const DOWNWAY=o=>[[25.2,5.35+o],[23.4+o,5.0],[23.4+o,3.9],[23.7,3.05+o],[26.6,3.
 const CAST=[
  {who:'s10',look:7,at:[27.6,5.45,-PI/2],sp:1.28,path:[...DOWNWAY(.12),[22.1,-1.0],[22.2,1.6],[23.45,2.05,{wait:14,h:2.18,clip:'talk'}],[22.2,1.6],[22.0,-1.2],...UPWAY(.12),[29.6,5.6],[31.3,3.0,{wait:16,h:1.9,clip:'talk'}]]},
  {who:'toby',look:2,at:[25.05,1.95,2.5],home:2.5,clip:'talk'},{who:'s04',look:5,at:[25.65,1.2,-.7],home:-.7,clip:'idle'},{who:'sebastian',look:1,at:[26.05,6.05,1.9],home:1.9,clip:'talk'},
- {who:'s11',look:10,at:[23.6,-3.05,PI/2],sp:1.16,hold:3,path:[[26.6,-3.0],[27.6,-2.7],[27.65,2.5],[26.8,3.05],[23.6,3.1],[23.35,3.9],[23.4,4.9],[24.8,5.5],[28.0,5.5],[30.6,5.2],[32.9,2.6,{wait:21,h:PI/2}],[30.6,5.3],...DOWNWAY(0),[21.9,.2],[22.3,1.9],[26.9,2.8,{wait:17,h:0}],[22.4,2.2],[22.1,-.9],[21.95,-2.6],[22.8,-3.0]]},
+ {who:'s07',look:10,at:[23.6,-3.05,PI/2],sp:1.16,hold:3,path:[[26.6,-3.0],[27.6,-2.7],[27.65,2.5],[26.8,3.05],[23.6,3.1],[23.35,3.9],[23.4,4.9],[24.8,5.5],[28.0,5.5],[30.6,5.2],[32.9,2.6,{wait:21,h:PI/2}],[30.6,5.3],...DOWNWAY(0),[21.9,.2],[22.3,1.9],[26.9,2.8,{wait:17,h:0}],[22.4,2.2],[22.1,-.9],[21.95,-2.6],[22.8,-3.0]]},
  // the library (library.js; ../../writing/friday-afternoon/SCRIPT.md): Tucker at its doors, Mrs. Finch at the desk, Elliot at the back under the south wall, two boys at the near
  // table and two at the far one. Those with a chair are put on it when the chairs are placed (below); id: what main.js finds them by
- {id:'tucker',who:'s12',look:4,at:[23.3,.9,-2.4],home:-2.4,clip:'idle'},{id:'finch',who:'caldwell',look:0,at:[29.7,-6.8,-.45],home:-.45,clip:'idle'},
- {id:'elliot',who:'s07',look:8,at:[23.8,-18.35,0],home:0,clip:'sit',chair:'elliot'},{id:'max',who:'s09',look:6,at:[29.4,-9.45,PI],home:PI,clip:'sittalk',chair:'near0'},{id:'louis',who:'s13',look:9,at:[29.4,-10.95,0],home:0,clip:'sit',chair:'near3'},
+ {id:'tucker',who:'tucker',look:4,at:[23.3,.9,-2.4],home:-2.4,clip:'idle'},{id:'finch',who:'finch',look:0,at:[29.7,-6.8,-.45],home:-.45,clip:'idle'},
+ {id:'elliot',who:'elliot',look:8,at:[23.8,-18.35,0],home:0,clip:'sit',chair:'elliot'},{id:'max',who:'s09',look:6,at:[29.4,-9.45,PI],home:PI,clip:'sittalk',chair:'near0'},{id:'louis',who:'s13',look:9,at:[29.4,-10.95,0],home:0,clip:'sit',chair:'near3'},
  {id:'gus',who:'s05',look:3,at:[29.4,-13.85,PI],home:PI,clip:'sit',chair:'far1'},{id:'jasper',who:'roommate',look:7,at:[29.4,-15.35,0],home:0,clip:'sit',chair:'far2'}],NCH=CAST.length+1,NW=17;
 // ---------- Room 12's door as it is seen from here, and the two leaves of the west door; hung in their openings by main.js ----------
 const LEAF=[],LEAFN=[],LEAFS=[];

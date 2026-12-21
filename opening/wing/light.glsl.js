@@ -6,7 +6,7 @@ const vec3 FILL=vec3(.31,.275,.225);
 void grid(vec3 w,vec3 N,out vec3 c,out vec3 d){vec3 p=(w+N*.17-gO)*gS;c=texture(gA,p).rgb;c*=c*GMAX;d=texture(gB,p).xyz*4.-2.;}
 float h3(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn3(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
-vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;return e;}
+vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;return e*(lb<1.?vec3(.86,1.,1.26):vec3(1.));}
 // the west door stands in the sun's way until it opens
 float doorway(vec3 w){vec3 q=w+sunD*((20.7-w.x)/sunD.x);return w.x>20.7&&q.z<4.55&&abs(q.y)<1.3?doorK:1.;}
 // (what sun gets into the small hall comes in by the library's doors: none when they are shut)
@@ -92,7 +92,7 @@ void main(){
  // the library: 61 its oak strip floor and 65 the gallery's boards, 63 the pale boards let into those, 62 a book (uv.x: which cloth or leather and how it is tooled, uv.y: up its
  // spine, below 0 for its other sides), 66 a run of books on one front, 64 the frosted panes of its doors with the light of the room behind them
  else if(k==61||k==65||k==63){vec2 q=k==61?w.xy:vec2(w.y,w.x-31.45);float wd=k==61?.115:.14,ln=k==61?1.5:2.6,r=floor(q.y/wd);q.x+=ln*h(vec2(r,9.));float i=floor(q.x/ln),e=min(fract(q.y/wd),1.-fract(q.y/wd))*wd,ed=min(e,min(fract(q.x/ln),1.-fract(q.x/ln))*ln),t=h(vec2(i,r));
-  vec3 oak=k==63?vec3(.60,.47,.30):k==65?vec3(.33,.19,.095):vec3(.36,.205,.10);base=wood(vec2(q.x*.8+t*7.,q.y*1.2),oak)*(.78+.42*t)*(.55+.45*smoothstep(.0008,.004,ed));gloss=k==63?.25:.45;sh=60.;rf=k==63?.2:.45;rr=.05;}
+  vec3 oak=k==63?vec3(.60,.47,.30):k==65?vec3(.32,.20,.115):vec3(.33,.215,.13);base=wood(vec2(q.x*.8+t*7.,q.y*1.2),oak)*(.78+.42*t)*(.55+.45*smoothstep(.0008,.004,ed));gloss=k==63?.25:.45;sh=60.;rf=k==63?.2:.45;rr=.05;}
  else if(k==62||k==66){float id=k==66?floor(al*27.+2.2*vn(vec2(al*7.,uv.x*60.))):0.,f=k==66?fract(al*27.+2.2*vn(vec2(al*7.,uv.x*60.))):.5,u=k==66?h(vec2(id,floor(uv.x*97.))):uv.x;int ci=int(u*16.);float st=fract(u*16.);
   base=BOOK[ci]*(.75+.4*vn(vec2(al*60.,w.z*50.)));if(uv.y>=0.){float v=uv.y;if(k==66){float ht=.80+.2*h(vec2(id,3.));if(v>ht)base=vec3(.03,.02,.015);v/=ht;base*=.45+.55*smoothstep(0.,.12,min(f,1.-f));}
    float g=smoothstep(.012,.004,abs(v-.07))+smoothstep(.012,.004,abs(v-.92));if(st<.55)g+=smoothstep(.01,.003,abs(v-.62))+smoothstep(.01,.003,abs(v-.8));if(st>.3&&st<.6){float l=step(.64,v)*step(v,.78);base=mix(base,vec3(.09,.03,.02),l*.8);g+=l*.35*step(.55,vn(vec2(al*220.,w.z*160.)));}

@@ -1,8 +1,8 @@
 // ---------- Friday afternoon, 3:32 to 3:50 PM (writing/friday-afternoon/SCRIPT.md): the errand, the library, the Regents, the back stair ----------
 // All of it belongs to the step `hall` and none of it is needed: he can walk past everybody to Room 207. Nothing here cuts or fades. What has been said is kept in the save
 // (dlg.<id>), with these flags beside it: lib.book (he has the book), lib.met (he has met Elliot), shortcut.back (the green door is unlocked, backstair/join.js).
-// Whose bodies these are until the user has chosen their looks (art/look/afternoon-proposals): Tucker s12, Elliot s07, Mrs. Finch caldwell, Max s09, Louis s13, Gus s05, Jasper
-// roommate. Tripp s08, Brooks s14, Fitz s06, Ashby, Darius and Theo are their own.
+// Tucker, Elliot and Mrs. Finch have looks of their own (cast/s.json, cast/t.json; art/look/afternoon-proposals: A, A and C). They borrow the faces of s11, s12 and Mrs. Caldwell,
+// so s11 stays out of this wing. The boys at the tables: Max s09, Louis s13, Gus s05, Jasper roommate. Tripp s08, Brooks s14, Fitz s06, Ashby, Darius and Theo are their own.
 const Afternoon=(()=>{
  const DT=window.Sign13Data,said=id=>!!$S.flag('dlg.'+id),has=()=>!!$S.flag('lib.book'),far2=(p,x,y)=>Math.hypot(p.x-x,p.y-y),ease=(k,dt)=>1-Math.exp(-k*dt);
  const on=()=>director.day&&!director.home&&!!(scenes.yard&&scenes.yard.schoolDay)&&stp()==='hall';
@@ -61,6 +61,10 @@ const Afternoon=(()=>{
   // over his right shoulder, with those who talk to the right of him
   const c=s.cam;s.cam={camYaw:c.camYaw+wrap(b+talking.side-c.camYaw)*ease(3,dt),camPitch:c.camPitch+(.05-c.camPitch)*ease(3,dt),since:0};
   for(const q of talking.all)if(q&&!q.gone&&q.home!==undefined&&!/^sit/.test(q.clip)&&!q.path){if(q.back_===undefined)q.back_=q.home;q.home=Math.atan2(p.x-q.x,p.y-q.y)}}
+
+ // whoever is walking by waits a moment rather than cross between the camera and the two who talk
+ function giveWay(p,s){if(!talking||!talking.n||!s.npcs)return;const e=s.camera().eye,off=(x,y,q)=>{const dx=q.x-e[0],dy=q.y-e[1],k=Math.max(0,Math.min(1,((x-e[0])*dx+(y-e[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-e[0]-dx*k,y-e[1]-dy*k)},near=(x,y)=>Math.min(off(x,y,p),off(x,y,talking.n));
+  for(const n of s.npcs){if(!n.path||n.gone||talking.all.includes(n)||Math.abs(n.z-p.z)>1)continue;const d=near(n.x,n.y);if(d>.6&&d<2.2&&near(n.x+Math.sin(n.h)*.7,n.y+Math.cos(n.h)*.7)<Math.min(d,.75))n.hold=.4}}
 
  // ---------- the library ----------
  let W=null,L=null,N={},doorL=null,bookL=null,noise=0,quietFor=0,loud=0,out=null,outs=0,backIn=false,wasPale=false,heard={},brought=false;
@@ -180,7 +184,7 @@ const Afternoon=(()=>{
   for(const k in Q){const n=Q[k];if(n.home!==undefined)n.h+=wrap(n.home-n.h)*ease(3,dt)}theo(dt);holdShoe();
   const cam=s.free?null:s.camera().eye;
   if(L){if(a.name==='wing')libDoors(dt,p,cam);walkersDone()}
-  facing(dt,p,s);stepBark(dt);
+  facing(dt,p,s);giveWay(p,s);stepBark(dt);
   let t=null;if(!cardOpen){if(a.name==='wing')t=library(dt,p)||tucker(p);else if(a.name==='yard')t=quad(dt,p)}
   showTip(cardOpen?null:t);
   if(a.name==='wing'&&L){const w=L.inLib(p.x,p.y,p.z)&&p.y<DY()?'The library':'Main \u00b7 the tower stair',k=w+$S.time.label(),el=s.$('place');if(el.dataset.w!==k){el.dataset.w=k;el.innerHTML='<b>'+w+'</b><span id="floor"></span> \u00b7 Friday '+$S.time.label()}}

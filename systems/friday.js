@@ -109,8 +109,8 @@
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
       objective: 'Reach the Porsche',
-      // the hand-over to the race (Sign13.join): the quad's last picture, seen from above the car, moves on a little until the race's first comes up through it
-      join: { focus: [0.45, 0.62], push: 1.05, secs: 5 }
+      // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
+      join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {

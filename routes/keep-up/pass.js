@@ -33,7 +33,7 @@ function signs(){
  // row 7: portal names; 8: academy; 9: lookout board and the cabin sign
  const stone=(i,a,b)=>{const y=i*H;g.fillStyle='#8d867a';g.fillRect(0,y,1024,H);g.strokeStyle='#5f5a52';g.lineWidth=5;g.strokeRect(14,y+14,996,H-28);g.fillStyle='#3a3632';g.textAlign='center';g.font='bold 92px Georgia';g.fillText(a,512,y+112,930);g.font='bold 46px Georgia';g.fillText(b,512,y+184)};
  stone(7,'BLACKWOOD  TUNNEL','—   1936   —');stone(10,'HARBOR  TUNNEL','—   1936   —');
- {const y=8*H;g.fillStyle='#131a17';g.fillRect(0,y,1024,H);g.strokeStyle='#c79a52';g.lineWidth=5;g.strokeRect(16,y+16,992,H-32);g.fillStyle='#e7bd74';g.font='bold 92px Georgia';g.fillText('REDWOOD  ACADEMY',512,y+110,940);g.font='44px Georgia';g.fillText('FOUNDED  MDCCCXCI',512,y+178)}
+ {const y=8*H;g.fillStyle='#131a17';g.fillRect(0,y,1024,H);g.strokeStyle='#c79a52';g.lineWidth=5;g.strokeRect(16,y+16,992,H-32);g.fillStyle='#e7bd74';g.font='bold 92px Georgia';g.fillText('REDWOOD  ACADEMY',512,y+110,940);g.font='44px Georgia';g.fillText('FOUNDED  MDCCCLXXXVII',512,y+178)}
  {const y=9*H;g.fillStyle='#3b2a1c';g.fillRect(0,y,1024,H);g.strokeStyle='#e8dcb9';g.lineWidth=6;g.strokeRect(14,y+14,996,H-28);g.fillStyle='#f3e8c8';g.font='bold 88px Georgia';g.fillText('Lantern Point',512,y+108);g.font='44px Georgia';g.fillText('ELEV  1 940  FT',512,y+178)}
  {const y=11*H;g.fillStyle='#ece9de';g.fillRect(0,y,1024,H);for(let i=0;i<64;i++)for(let j=0;j<3;j++){g.fillStyle=(i+j)%2?'#f4f1e6':'#15161a';g.fillRect(i*16,y+j*16,16,16)}}
  texture('signs',img,false)
@@ -74,24 +74,25 @@ function buildPass(){
  const {q,q4,tri,post,box,frame,frameAt,lamp,glow,group,put}=K;
  // ----- the Academy steps and forecourt: as in the opening shots -----
  group({to:420},()=>{
-  academyGrounds(q,post,(p,c,r=1)=>{glow(p,c,r*.85,220);lamp(p,c,.5,11)});
-  const tan=[.35,.27,.206];
-  for(const e of [-1,1])for(let j=-32;j<13;j+=4){
+  schoolGrounds();
+  // the lane outside the Lodge Gate: low stone kerb walls, the redwoods close by, ferns at their feet
+  for(const e of [-1,1])for(let j=-4;j<13;j+=4){
    const r=12+1.74*sin(j*e)+max(0,-j-8)*1.34,fol=[.43,.52,.53];
    q(at(j,11*e,-.12),at(j+4,11*e,-.12),at(j+4,11*e,.62),at(j,11*e,.62),[.18,.18,.19],8);post(at(j,11*e,.64),at(j+4,11*e,.64),.13,STEEL,5);
    post(at(j,11*e),at(j,11*e,.83),.3,ASH,5);post(at(j,11*e,.83),at(j,11*e,.94),.36,STEEL,5);
    post(at(j,r*e,-.2),at(j,r*e,23),.8,[.31,.24,.22],11,.47,3);
    for(const i of [0,1,2]){const x=e*([10,16,24][i]+max(0,-j-4)*1.83),w=[2.2,9,15][i],z=[2.35,23,35][i],y=j+i*.83;q(at(y-w,x,z),at(y+w,x,z),at(y+w,x,-.16),at(y-w,x,-.16),fol,2,i===0?CARD.fern:CARD.red)}}
-  for(const e of [-1,1])for(const s of [-12,0,12]){const x=e*6.55,h=3.6;
-   for(const [z,H,r,rr,C] of [[0,.18,.31,.31,ASH],[.18,.36,.29,.2,tan],[.36,1.09,.19,.153,ASH],[1.09,1.18,.2,.2,tan],[1.18,1.35,.2,.09,ASH],[h-.18,h-.026,.09,.235,ASH]])post(at(s,x,z),at(s,x,H),r,C,8,rr);
-   post(at(s,x),at(s,x,h),.096,STEEL,7,.055);post(at(s,x,h-.026),at(s,x,h+.36),.169,[1,.92,.714],6,.24,7);post(at(s,x,h+.36),at(s,x,h+.56),.27,ASH,6,.03);
-   glow(at(s,x,h+.2),ORANGE,1.3);lamp(at(s,x,h),ORANGE,1,14)}
+  // the Academy's own lamps along the lane: black iron posts with four-sided lanterns, as in the car park
+  for(const e of [-1,1])for(const s of [2,16]){const x=e*7.2,o=at(s,x),I=[.03,.032,.037],G=[1.35,1.02,.6];
+   post(o,add(o,[0,0,.9]),.13,I,8,.09);post(add(o,[0,0,.9]),add(o,[0,0,2.8]),.055,I,8,.045);post(add(o,[0,0,2.85]),add(o,[0,0,3.0]),.05,I,4,.2);
+   post(add(o,[0,0,3.0]),add(o,[0,0,3.42]),.15,G,4,.24,7);post(add(o,[0,0,3.42]),add(o,[0,0,3.66]),.36,I,4,.06);post(add(o,[0,0,3.66]),add(o,[0,0,3.86]),.04,I,4,.002);
+   glow(add(o,[0,0,3.22]),[1,.64,.32],1.15);lamp(add(o,[0,0,3.2]),[1,.64,.32],.95,13)}
  });
  // ----- the drive: lawns, lanterns, hedges, dormitories across the grass -----
  group({to:620},()=>{
   const lawn=[.07,.115,.062],wall=[.5,.47,.42];
   for(const e of [-1,1]){
-   for(let s=-4;s<A.gate+44;s+=4){
+   for(let s=-8;s<A.gate+44;s+=4){
     const X=x=>at(s,e*x),Y=x=>at(s+4,e*x),a0=s<20?11.3:paved(s),a1=s<16?11.3:paved(s+4),z=d=>1.4*sm(20,70,d)+(vn(s*.03+e*7,d*.05)-.5)*1.6*sm(14,40,d);
     let prev=[a0,a1];for(const d of [7.4,14,24,38,58,90]){if(d<prev[0])continue;const n=prev[0]<7.4?0:z(prev[0]),m=z(d);
      q(add(X(prev[0]),[0,0,n-.02]),add(Y(prev[1]),[0,0,n-.02]),add(Y(d),[0,0,m-.02]),add(X(d),[0,0,m-.02]),prev[0]<7.4?[.2,.19,.175]:lawn,prev[0]<7.4?5:19,[prev[0],s,d,s+4]);prev=[d,d]}
@@ -110,15 +111,23 @@ function buildPass(){
   }
   // two dormitories and a chapel, windows lit
   const stone=[.545,.47,.383],slate=[.094,.121,.173],t3=tile(3);
-  const hallBlock=(s,x,n,floors,turn)=>{const o=at(s,x),F=frameAt([o[0],o[1],o[2]+1.1],heading(s)+turn),W=5.4;
-   for(let i=0;i<n;i++)for(let j=0;j<floors;j++){const u=(i-n/2)*W,z=j*3.82,k=hsh(i*3+s,j*7)<.6?1.02:.5;for(const v of [0,11]){q(F(u,v,z+3.82),F(u+W,v,z+3.82),F(u+W,v,z),F(u,v,z),[k,k*.97,k*.95],9,t3)}}
-   const a=-n/2*W,b=n/2*W,h=floors*3.82;for(const u of [a,b])q(F(u,0,h),F(u,11,h),F(u,11,0),F(u,0,0),[.5,.48,.47],9,t3);
-   for(const [z,d,t] of [[-1.5,.16,1.6],[3.78,.1,.14],[h-.1,.3,.34]])box(F,a-d,-d,z,b+d,11+d,z+t,stone,5);
-   q(F(a-.5,-.5,h+.2),F(b+.5,-.5,h+.2),F(b-2,5.5,h+4.6),F(a+2,5.5,h+4.6),slate,5,[0,0,6,2]);q(F(a-.5,11.5,h+.2),F(b+.5,11.5,h+.2),F(b-2,5.5,h+4.6),F(a+2,5.5,h+4.6),slate,5,[0,0,6,2]);
-   for(const u of [a,b]){const t=u===a?1:-1;tri(F(u-t*.5,-.5,h+.2),F(u-t*.5,11.5,h+.2),F(u+t*2,5.5,h+4.6),[0,0],[1,0],[.5,1],mul(slate,.8),5)}
-   for(let i=1;i<n;i+=3){const u=(i-n/2)*W;box(F,u-.5,4.6,h+2,u+.5,6,h+6.2,[.29,.126,.091],18,[0,4,1,0])}
-   for(let i=0;i<n;i+=2){const u=(i+.5-n/2)*W;lamp(F(u,-2.5,2.6),[1,.6,.26],.8,11);}
-   const u0=(floor(n/2)+.5-n/2)*W;q(F(u0-2.7,-.16,3.82),F(u0+2.7,-.16,3.82),F(u0+2.7,-.16,-.2),F(u0-2.7,-.16,-.2),[1.05,1,.95],9,tile(4));glow(F(u0-2.3,-.6,1.9),WARM,1.3,260);glow(F(u0+2.3,-.6,1.9),WARM,1.3,260)};
+  // two houses of the Academy across the grass, in the brick, stone and slate of the quad: mullioned windows, a battlemented parapet, a pointed door
+  const hallBlock=(s,x,n,floors,turn)=>{const o=at(s,x),F=frameAt([o[0],o[1],o[2]+1.1],heading(s)+turn),W=5.4,M=[.5,.56,.78],ST=[.36,.33,.27],a=-n/2*W,b=n/2*W,h=floors*3.82;
+   const wall=(u0,v0,u1,v1,z0,z1)=>{const L=hypot(u1-u0,v1-v0),m=max(1,round(L/W));for(let i=0;i<m;i++){const f=i/m,g=(i+1)/m;q(F(mix(u0,u1,f),mix(v0,v1,f),z1),F(mix(u0,u1,g),mix(v0,v1,g),z1),F(mix(u0,u1,g),mix(v0,v1,g),z0),F(mix(u0,u1,f),mix(v0,v1,f),z0),M,30,[f*L,z1,g*L,z0])}};
+   wall(a,0,b,0,-1.6,h);wall(b,11,a,11,-1.6,h);wall(a,11,a,0,-1.6,h);wall(b,0,b,11,-1.6,h);
+   for(const [z,d,t] of [[-1.6,.12,1.7],[3.72,.07,.16],[7.54,.07,.16]])box(F,a-d,-d,z,b+d,11+d,z+t,ST,18,[0,t,1,0]);
+   for(let i=0;i<n;i++)for(let j=0;j<floors;j++)for(const v of [0,11]){const u=(i+.5-n/2)*W,z=j*3.82+.95,w=2.2,hh=2.05,lit=hsh(i*3+s+v,j*7)<.58,y=v?11.02:-.02;
+    q(F(u-w/2,y,z+hh),F(u+w/2,y,z+hh),F(u+w/2,y,z),F(u-w/2,y,z),[w,hh,(lit?1:0)+(j?2:0)],32,[0,hh,w,0]);box(F,u-w/2-.15,v?11:-.18,z-.16,u+w/2+.15,v?11.18:0,z,ST,18,[0,.16,1,0]);box(F,u-w/2-.25,v?11:-.16,z+hh+.12,u+w/2+.25,v?11.16:0,z+hh+.22,ST,18,[0,.1,1,0])
+    if(lit&&!v&&j===0)lamp(F(u,-1.6,z+1),[1,.7,.42],.25,6)}
+   // the parapet: a coping and merlons all round
+   box(F,a-.2,-.2,h,b+.2,11.2,h+.45,ST,18,[0,.45,1,0]);for(let u=a;u<b-.5;u+=1.4)for(const v of [-.2,10.8])box(F,u,v,h+.45,u+.8,v+.4,h+1.05,ST,18,[0,.6,1,0]);
+   for(const [e0,e1] of [[-.1,5.5],[11.1,5.5]])q(F(a+.3,e0,h+.3),F(b-.3,e0,h+.3),F(b-.3,e1,h+4.2),F(a+.3,e1,h+4.2),M,31,[a,0,b,6.9]);
+   for(const u of [a+.3,b-.3])q(F(u,-.1,h+.3),F(u,11.1,h+.3),F(u,5.5,h+4.2),F(u,5.5,h+4.2),M,30,[0,h+4.2,11,h]);
+   for(let i=1;i<n;i+=3){const u=(i-n/2)*W;box(F,u-.5,4.6,h+2,u+.5,6,h+6.2,M,30,[0,4,1,0])}
+   for(let i=0;i<n;i+=2){const u=(i+.5-n/2)*W;lamp(F(u,-2.5,2.6),[1,.66,.36],.7,11);}
+   // the door: a pointed stone arch over dark oak, lanterns either side
+   const u0=(floor(n/2)+.5-n/2)*W;box(F,u0-1.25,-.25,-.2,u0+1.25,0,3.1,ST,18,[0,3.3,2.5,0]);q(F(u0-.8,-.27,2.5),F(u0+.8,-.27,2.5),F(u0+.8,-.27,-.2),F(u0-.8,-.27,-.2),[.1,.055,.03],0);
+   tri(F(u0-.8,-.27,2.5),F(u0+.8,-.27,2.5),F(u0,-.27,3.0),[0,0],[1,0],[.5,1],[.1,.055,.03],0);glow(F(u0-1.5,-.5,2.1),WARM,1.1,260);glow(F(u0+1.5,-.5,2.1),WARM,1.1,260);lamp(F(u0,-2,2.2),[1,.7,.42],.8,10)};
   hallBlock(140,44,11,3,-PI/2);hallBlock(235,-50,8,3,PI/2);
   {// chapel: nave, steep roof, small spire, tall lit window toward the road
    const o=at(318,40),F=frameAt([o[0],o[1],o[2]+.8],heading(318)+PI/2);

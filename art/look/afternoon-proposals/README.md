@@ -1,6 +1,6 @@
 # Friday afternoon: proposed looks
 
-Three new people for the library mission: Tucker Pruitt, Elliot Marsh, Mrs. Finch. **Nothing here is approved or in the game.** Everyone is 18 or older.
+Three new people for the library mission: Tucker Pruitt, Elliot Marsh, Mrs. Finch. **Chosen and in the game: Tucker A, Elliot A, Mrs. Finch C** (`opening/people/cast/s.json` and `t.json`). The other options are not used. Everyone is 18 or older.
 
 - `sheet.jpg`: the picture sheet. Three options each, next to somebody already in the game.
 - `looks.json`: the exact look of every option. Copy one over a person's own look (`makeChar(x,y,h,{...look})`).

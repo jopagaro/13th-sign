@@ -48,9 +48,9 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,b)=
 const up=[0,0,1],O=[0,0,0],I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],tr=([x,y,z])=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],rx=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],ry=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],rz=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
 function mm(a,b){let t=[];for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)t.push(a[i]*b[j]+a[i+4]*b[j+1]+a[i+8]*b[j+2]+a[i+12]*b[j+3]);return t}
 function mv(m,[x,y,z]){return [0,1,2,3].map(i=>x*m[i]+y*m[i+4]+z*m[i+8]+m[i+12])}
-let VP=I,eye=O,right,topV,fwd,focus=1,camRoll=0;
+let nearZ=.045,VP=I,eye=O,right,topV,fwd,focus=1,camRoll=0;
 function camera(at,look,fov,bank=0,near=.045){
- eye=at;fwd=unit(sub(look,eye));right=unit(cross(fwd,up));topV=cross(right,fwd);
+ nearZ=near;eye=at;fwd=unit(sub(look,eye));right=unit(cross(fwd,up));topV=cross(right,fwd);
  if(bank){right=add(mul(right,cos(bank)),mul(topV,sin(bank)));topV=cross(right,fwd)}
  const [a,b,c]=right,[d,e,f]=topV,[g,h,i]=fwd;focus=1/tan(fov*PI/360);
  VP=mm([focus*.5625,0,0,0,0,focus,0,0,0,0,1.00002,1,0,0,-near*2,0],[a,d,g,0,b,e,h,0,c,f,i,0,-dot(right,eye),-dot(topV,eye),-dot(fwd,eye),1])
@@ -1966,8 +1966,8 @@ function roadFX(t,F){
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
       objective: 'Reach the Porsche',
-      // the hand-over to the race (Sign13.join): the quad's last picture, seen from above the car, moves on a little until the race's first comes up through it
-      join: { focus: [0.45, 0.62], push: 1.05, secs: 5 }
+      // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
+      join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
@@ -2136,7 +2136,7 @@ function roadFX(t,F){
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // ---------- KEEP UP: the road itself. Everything else reads its shape from here. ----------
-// Marks along the road, in metres from the Academy steps.
+// Marks along the road, in metres from the start line on the lane outside the Academy's Lodge Gate.
 const A={gate:392,pass:440,cutA:1405,cutB:1545,crkA:1702,crkB:1758,look:2205,fallen:2960,
  t1a:3620,t1b:4150,t2a:4280,t2b:4720,br0:4880,tw1:5150,tw2:5900,br1:6170,ramp:6200,city:6700,
  c1a:7000,c1b:7075,c2a:7700,c2b:7775,fin:8770,altair:8900,end:9330};
@@ -2190,81 +2190,214 @@ if(!testing&&!/[#&]next=/.test(location.hash))location.hash=(location.hash.lengt
 // The kit lays traffic out evenly on the bridge; half of it is enough.
 function thinTraffic(r){let i=0;const keep=e=>e.k!=='traffic'||e.meet||i++%2;r.tr=r.tr.filter(keep);r.ents=[...r.o,...r.tr];return r}
 
-// Night exterior kit. The facade sheets supply the masonry and glazing.
-// The tower, wings, dormers, entry steps and balustrades each have real depth.
+// ---------- the start: Redwood Academy as the player has just walked it ----------
+// Keep Up starts on the lane just outside the Lodge Gate, at the bottom of the student car park where Eli left the Porsche (../../courtyard).
+// Looking back from the grid you see what he walked: the car park walls and gate piers with their lanterns, the Lodge, the gatehouse arch
+// with the quad glowing through it, the two-storey south range, Main's Georgian south end over the east wall, North Hall's roof, and the
+// clock tower's top over the roofs. Sizes, positions and colours come from ../../docs/CAMPUS.md and ../../courtyard/layout.js + scene.js.
+// Campus coordinates: x east, y north, z up, metres, origin the armillary sphere. On this road the gate axis lies on road x = -1 and the
+// Lodge Gate on road y = -8, campus north pointing back down the road: road (x, y) = (-1 - X, -65 - Y). Vera rolls out through the gate.
+
+// facade sheets of the Georgian blocks along the drive (hall.png, bottom row)
 function tile(id,x=0,y=0,a=1,b=1){
  const t=(n,s)=>(n+.006+.988*s);
  return [t(id%3,x)/3,t(floor(id/3),y)/2,t(id%3,a)/3,t(floor(id/3),b)/2]
 }
-function blocks(q){
- return function block(x,y,z,w,d,h,c,k=5,uv=[0,0,1,1]){
- const p=(i,j,l)=>[x+i*w*.5,y+j*d*.5,z+l*h];
- for(let side of [-1,1]){
- q(p(side,side,1),p(-side,side,1),p(-side,side,0),p(side,side,0),mul(c,side===1?1:.68),k,uv);
- q(p(side,-side,1),p(side,side,1),p(side,side,0),p(side,-side,0),mul(c,side===1?.66:.8),k,uv)
- }
- q(p(-1,-1,1),p(1,-1,1),p(1,1,1),p(-1,1,1),mul(c,.92));
- q(p(-1,-1,0),p(1,-1,0),p(1,1,0),p(-1,1,0),mul(c,.46));
- }
-}
-function academyGrounds(q,post,light){
- let cx=-5.8,block=blocks(q),stone=[.545,.47,.383],tileRoof=[.094,.121,.173],brick=[.29,.126,.091],brass=[.71,.488,.193];
- function roof(x,y,z,w,d,h,wt,dt){
-  const p=(i,j,k)=>[x+i*(k?wt:w)/2,y+j*(k?dt:d)/2,z+k*h];
-  for(let s of [-1,1]){
-   q(p(s,s,0),p(-s,s,0),p(-s,s,1),p(s,s,1),tileRoof,5,[0,0,3,1]);
-   q(p(s,s,0),p(s,-s,0),p(s,-s,1),p(s,s,1),mul(tileRoof,.73),5)
+const SCHOOL={gx:-1,gy:-8,GY:-57};
+function schoolGrounds(){
+ const {q,post,lamp,glow}=K,{ceil,acos}=Math,P=(X,Y,Z=0)=>[SCHOOL.gx-X,SCHOOL.gy+SCHOOL.GY-Y,Z];
+ // materials (world.js): 30 brick, 31 slate, 32 window, 33 clock dial, 34 gilding, 18 dressed stone, 26 clipped hedge, 7 lamp glass, 1 wet asphalt
+ const MOON=[.5,.56,.78],STONE=[.27,.262,.24],HIGH=[.36,.365,.38],IRON=[.03,.032,.037],GLASS=[1.35,1.02,.6],LAMP=[1,.72,.46],HEDGE=[.05,.088,.05];
+ const BR=30,SL=31,WN=32,ST=18;
+ // a flat face, cut into cells of about st metres so that lamplight can pool on it. a=[X,Y] and b=[X,Y] are the ends of its foot; uv in metres
+ function face(a,b,z0,z1,k,c,st=2.2,u0=0){const L=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,ceil(L/st)),m=max(1,ceil((z1-z0)/st));
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const f=i/n,g=(i+1)/n,za=z0+(z1-z0)*j/m,zb=z0+(z1-z0)*(j+1)/m,p=[mix(a[0],b[0],f),mix(a[1],b[1],f)],r=[mix(a[0],b[0],g),mix(a[1],b[1],g)];
+   q(P(p[0],p[1],zb),P(r[0],r[1],zb),P(r[0],r[1],za),P(p[0],p[1],za),c,k,[u0+f*L,zb,u0+g*L,za])}}
+ function flat(x0,y0,x1,y1,z,k,c,st=2.2){const n=max(1,ceil((x1-x0)/st)),m=max(1,ceil((y1-y0)/st));
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=mix(x0,x1,i/n),b=mix(x0,x1,(i+1)/n),e=mix(y0,y1,j/m),f=mix(y0,y1,(j+1)/m);q(P(a,e,z),P(b,e,z),P(b,f,z),P(a,f,z),c,k,[a,e,b,f])}}
+ // a box: four sides and a lid
+ function cube(x0,y0,z0,x1,y1,z1,k,c,st=2.2,lid=k,lc=c){[x0,x1]=[min(x0,x1),max(x0,x1)];[y0,y1]=[min(y0,y1),max(y0,y1)];
+  face([x0,y0],[x1,y0],z0,z1,k,c,st);face([x1,y1],[x0,y1],z0,z1,k,c,st);face([x0,y1],[x0,y0],z0,z1,k,c,st);face([x1,y0],[x1,y1],z0,z1,k,c,st);
+  if(lid!==null)flat(x0,y0,x1,y1,z1,lid,lc,9)}
+ // an n-sided post or cone in campus coordinates
+ const prism=(x,y,r0,r1,z0,z1,n,k,c,rot=0)=>{for(let i=0;i<n;i++){const a=rot+i/n*TAU,b=rot+(i+1)/n*TAU,p=(r,t,z)=>P(x+r*cos(t),y+r*sin(t),z),L=r0*TAU/n;
+  q(p(r1,a,z1),p(r1,b,z1),p(r0,b,z0),p(r0,a,z0),c,k,k===7?[0,0,1,1]:[i*L,z1,(i+1)*L,z0]);if(r1>.001)q(p(r1,a,z1),p(r1,b,z1),P(x,y,z1),P(x,y,z1),c,k,[0,0,1,1])}};
+ // things on a wall: the wall is the plane (ax = pos), dir points out of it, t runs along it, d out from it
+ const onWall=(ax,pos,dir)=>(d0,d1,t0,t1,z0,z1,k=ST,c=STONE)=>{const a=pos+dir*d0,b=pos+dir*d1;ax==='x'?cube(a,t0,z0,b,t1,z1,k,c):cube(t0,a,z0,t1,b,z1,k,c)};
+ const at3=(ax,pos,dir)=>(t,d,z)=>ax==='x'?[pos+dir*d,t,z]:[t,pos+dir*d,z];
+ // a window: the glass is one panel whose material draws the lights, the room or the sky; stone jambs, sill and hood are real
+ function win(ax,pos,dir,c,z0,w,h,lit,tr=0,sash=0){const A=at3(ax,pos,dir),B=onWall(ax,pos,dir),d=sash?.012:.016;
+  q(P(...A(c-w/2,d,z0+h)),P(...A(c+w/2,d,z0+h)),P(...A(c+w/2,d,z0)),P(...A(c-w/2,d,z0)),[w,h,(lit?1:0)+(tr?2:0)+(sash?4:0)],WN,[0,h,w,0]);
+  if(sash){B(0,.1,c-w/2-.14,c-w/2,z0,z0+h);B(0,.1,c+w/2,c+w/2+.14,z0,z0+h);B(0,.17,c-w/2-.2,c+w/2+.2,z0-.14,z0);B(0,.14,c-.13,c+.13,z0+h,z0+h+.36);
+   for(const s of [-1,1])B(0,.07,c+s*(w/2+.16),c+s*(w/2+.64),z0-.02,z0+h+.02,0,[.026,.034,.032]);return}
+  B(0,.1,c-w/2-.13,c-w/2,z0,z0+h);B(0,.1,c+w/2,c+w/2+.13,z0,z0+h);B(0,.1,c-w/2-.13,c+w/2+.13,z0+h,z0+h+.14);B(0,.17,c-w/2-.2,c+w/2+.2,z0-.13,z0);
+  B(0,.16,c-w/2-.26,c+w/2+.26,z0+h+.2,z0+h+.27);B(0,.16,c-w/2-.26,c-w/2-.19,z0+h-.12,z0+h+.2);B(0,.16,c+w/2+.19,c+w/2+.26,z0+h-.12,z0+h+.2);
+  // a lit room throws a little light out on to the wall and the ground before it
+  if(lit){const p=P(...A(c,.9,z0+h*.6));lamp(p,LAMP,.34,z0<2?7:5.5);
+   // and a soft bloom in the damp air, as the old front had
+   const g=h*.95+w*.3,z=z0+h*.5;q(P(...A(c-g,.45,z+g)),P(...A(c+g,.45,z+g)),P(...A(c+g,.45,z-g)),P(...A(c-g,.45,z-g)),[.30,.155,.062],100,[0,1,1,0])}}
+ // a battlemented parapet, a stepped buttress
+ function battle(ax,pos,dir,a0,a1,z,mw=.8,gw=.55,hh=.6){const B=onWall(ax,pos,dir);B(-.4,.1,a0,a1,z,z+.45,ST,HIGH);B(-.44,.16,a0,a1,z+.45,z+.53,ST,HIGH);const n=max(1,round((a1-a0+gw)/(mw+gw))),st=(a1-a0+gw)/n;
+  for(let i=0;i<n;i++){const t=a0+i*st;B(-.4,.1,t,t+st-gw,z+.53,z+.53+hh,ST,HIGH);B(-.44,.15,t-.03,t+st-gw+.03,z+.53+hh,z+.6+hh,ST,HIGH)}}
+ function buttress(ax,pos,dir,c,w,stages){const A=at3(ax,pos,dir),B=onWall(ax,pos,dir);let z=0;stages.forEach(([d,zt],i)=>{B(0,d,c-w/2,c+w/2,z,zt,BR,MOON);const dn=i+1<stages.length?stages[i+1][0]:0,zz=zt+(d-dn)*1.3;
+  q(P(...A(c-w/2,d,zt)),P(...A(c+w/2,d,zt)),P(...A(c+w/2,dn,zz)),P(...A(c-w/2,dn,zz)),STONE,ST,[0,0,w,.5]);z=zt})}
+ // a pitched slate roof whose ridge runs along ax: eaves at e0 and e1 (across), ridge between them at z+up
+ function roof(ax,a0,a1,e0,e1,z,up,gables=0){const R=(t,e,zz)=>P(...(ax==='x'?[t,e,zz]:[e,t,zz])),m=(e0+e1)/2,L=hypot(m-e0,up),n=max(1,ceil((a1-a0)/3));
+  for(let i=0;i<n;i++){const a=mix(a0,a1,i/n),b=mix(a0,a1,(i+1)/n);for(const e of [e0,e1])q(R(a,e,z),R(b,e,z),R(b,m,z+up),R(a,m,z+up),MOON,SL,[a,0,b,L])}
+  post(R(a0,m,z+up+.04),R(a1,m,z+up+.04),.09,[.07,.075,.085],4);
+  if(gables)for(const a of [a0,a1]){q(R(a,e0,z),R(a,e1,z),R(a,m,z+up),R(a,m,z+up),MOON,BR,[0,z+up,abs(e1-e0),z])}}
+ // the campus lamp: black iron post 3.9 m with a four-sided lantern
+ function lampPost(x,y,I=1){cube(x-.17,y-.17,0,x+.17,y+.17,.12,0,IRON,9);prism(x,y,.13,.09,.12,.9,8,0,IRON);prism(x,y,.055,.045,.9,2.78,8,0,IRON);prism(x,y,.09,.09,2.78,2.85,8,0,IRON);
+  post(P(x-.3,y,2.62),P(x+.3,y,2.62),.02,IRON,4);prism(x,y,.05,.2,2.85,3.0,4,0,IRON,PI/4);prism(x,y,.13,.2,3.0,3.42,4,7,GLASS,PI/4);prism(x,y,.31,.31,3.42,3.45,4,0,IRON,PI/4);prism(x,y,.31,.06,3.45,3.66,4,0,IRON,PI/4);prism(x,y,.035,0,3.66,3.86,4,0,IRON,PI/4);
+  glow(P(x,y,3.22),LAMP,1.15,0);lamp(P(x,y,3.2),LAMP,.62*I,13)}
+ // a lantern on a wall bracket
+ function wallLantern(ax,pos,dir,c,z){const A=at3(ax,pos,dir),p=A(c,.36,z);post(P(...A(c,0,z+.45)),P(...A(c,.36,z+.45)),.016,IRON,4);post(P(...A(c,.36,z+.45)),P(...A(c,.36,z+.18)),.012,IRON,4);
+  prism(p[0],p[1],.1,.1,z-.17,z+.16,4,7,GLASS,PI/4);prism(p[0],p[1],.17,.03,z+.16,z+.32,4,0,IRON,PI/4);cube(p[0]-.12,p[1]-.12,z-.21,p[0]+.12,p[1]+.12,z-.17,0,IRON,9);
+  glow(P(...A(c,.36,z)),LAMP,.95,0);lamp(P(...A(c,.9,z)),LAMP,.5,9)}
+ // pointed arches: half the curve from the springing to the apex as [offset from the centre line, height over the springing]
+ const CR=.25,archPts=(W,grow=0,n=8)=>{const cc=CR*W,R=W/2+cc+grow,a=acos(cc/R),o=[];for(let i=0;i<=n;i++){const t=a*i/n;o.push([R*cos(t)-cc,R*sin(t)])}return o};
+
+ // ---------- the ground ----------
+ // the car park: wet asphalt, as the road is drawn (no lines, no dark shoulders); uv = road coordinates so the head lamps fall on it right
+ const yard=(x0,y0,x1,y1)=>{const n=max(1,ceil((x1-x0)/2)),m=max(1,ceil((y1-y0)/2));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=mix(x0,x1,i/n),b=mix(x0,x1,(i+1)/n),e=mix(y0,y1,j/m),f=mix(y0,y1,(j+1)/m),
+  A=P(a,e,.005),B=P(b,e,.005),C=P(b,f,.005),D=P(a,f,.005);K.q4(A,B,C,D,A.slice(0,2),B.slice(0,2),C.slice(0,2),D.slice(0,2),[-1,0,1],1)}};
+ yard(-15,SCHOOL.GY,15,-28.4);yard(-2.9,SCHOOL.GY-.7,2.9,SCHOOL.GY);yard(-2.1,-28.7,2.1,-19.3);
+ flat(-60,-58.5,60,60,-.04,5,[.035,.042,.034],12);           // the forest floor under everything
+ flat(-21.8,-19.8,21.8,19.8,.01,5,[.17,.16,.145],4);         // the quad's flagstones, seen through the arch
+
+ // mist lying in the car park and drifting out over the lane
+ for(const [y,x0,x1,h,c] of [[-31,-15,15,3.2,.05],[-38,-15,15,2.6,.045],[-45,-15,15,2.8,.05],[-52,-15,15,2.4,.04],[-61,-26,26,3,.035],[-68,-30,30,3.4,.03]])q(P(x0,y,h),P(x1,y,h),P(x1,y,-.1),P(x0,y,-.1),[c*1.5,c*1.6,c*1.9],101,[0,1,1,0]);
+ // ---------- the car park walls, the Lodge Gate, the railings ----------
+ const wall=(ax,pos,dir,a0,a1,h)=>{const B=onWall(ax,pos,dir);B(-.4,0,a0,a1,0,h,BR,MOON);B(-.5,.1,a0,a1,h,h+.12);B(-.44,.04,a0,a1,h+.12,h+.24);B(0,.06,a0,a1,0,.4);B(-.46,-.4,a0,a1,0,.4);
+  const n=round((a1-a0)/4.6);for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;B(-.55,.14,t-.3,t+.3,0,h+.34);B(-.62,.2,t-.36,t+.36,h+.34,h+.46)}};
+ const GY=SCHOOL.GY,SB=-28,CX=15;
+ wall('x',-CX,1,GY,SB,2.5);wall('x',CX,-1,GY,SB,2.5);for(const s of [-1,1])wall('y',GY,1,s<0?-CX:3.75,s<0?-3.75:CX,2.1);
+ // iron railings along the top of the south wall
+ for(const s of [-1,1]){const a=s<0?-CX:3.85,b=s<0?-3.85:CX;for(let x=a+.1;x<b;x+=.17){post(P(x,GY-.2,2.33),P(x,GY-.2,3.2),.011,IRON,3);post(P(x,GY-.2,3.2),P(x,GY-.2,3.34),.024,IRON,3,.002)}for(const z of [2.5,3.08])post(P(a,GY-.2,z),P(b,GY-.2,z),.016,IRON,4)}
+ // hedges inside the side walls, broken at the plank doors
+ for(const s of [-1,1]){cube(s*(CX-.16),-31.2,0,s*(CX-.85),-41,1.15,26,HEDGE,3);cube(s*(CX-.16),-43.2,0,s*(CX-.85),s<0?-55.6:-49.6,1.15,26,HEDGE,3)}
+ // gate piers with their big lanterns, and the iron leaves standing open into the car park
+ for(const s of [-1,1]){const x=s*3.3;cube(x-.48,GY-.68,0,x+.48,GY+.28,.5,ST,STONE);cube(x-.4,GY-.6,.5,x+.4,GY+.2,3.5,ST,STONE);cube(x-.52,GY-.72,3.5,x+.52,GY+.32,3.66,ST,STONE);cube(x-.45,GY-.65,3.66,x+.45,GY+.25,3.78,ST,STONE);
+  const y=GY-.2,z=3.78;cube(x-.16,y-.16,z,x+.16,y+.16,z+.08,0,IRON,9);prism(x,y,.14,.21,z+.08,z+.56,4,7,GLASS,PI/4);prism(x,y,.34,.34,z+.56,z+.6,4,0,IRON,PI/4);prism(x,y,.34,.06,z+.6,z+.86,4,0,IRON,PI/4);prism(x,y,.04,0,z+.86,z+1.1,4,0,IRON);
+  glow(P(x,y,z+.32),LAMP,1.7,0);lamp(P(x,y-.9,z+.3),LAMP,.85,16);lamp(P(x,y+.9,z+.3),LAMP,.6,12);
+  // the leaf: hinged at the inner face of the pier, swung a little past square into the car park
+  const h=[s*2.9,GY-.2],d=[s*sin(.17),cos(.17)],L=2.86,top=f=>2.55+.75*cos((1-f)*PI/2),pt=(f,zz)=>P(h[0]+d[0]*L*f,h[1]+d[1]*L*f,zz);
+  for(let f=.02;f<1;f+=.05){const tz=top(f);post(pt(f,.08),pt(f,tz),.012,IRON,3);post(pt(f,tz),pt(f,tz+.16),.028,IRON,3,.002)}for(const zz of [.12,.9,1.04,2.3])post(pt(0,zz),pt(1,zz),.022,IRON,4);post(pt(0,.05),pt(0,2.75),.032,IRON,4);post(pt(1,.05),pt(1,3.3),.032,IRON,4);
+  for(let i=0;i<8;i++)post(pt(i/8,top(i/8)-.1),pt((i+1)/8,top((i+1)/8)-.1),.02,IRON,3)}
+ // the iron overthrow between the piers, with the school's arms in a ring
+ {const gy=GY-.2;for(let i=0;i<20;i++){const f=i/20,g=(i+1)/20,z=t=>3.75+1.05*sin(t*PI),X=t=>-3.0+6*t;post(P(X(f),gy,z(f)),P(X(g),gy,z(g)),.03,IRON,4);post(P(X(f),gy,z(f)-.28*sin(f*PI)-.05),P(X(g),gy,z(g)-.28*sin(g*PI)-.05),.018,IRON,3)}
+  for(let i=0;i<20;i++){const a=i/20*TAU,b=(i+1)/20*TAU;post(P(.36*cos(a),gy,5.2+.36*sin(a)),P(.36*cos(b),gy,5.2+.36*sin(b)),.03,IRON,3)}
   }
-  block(x,y,z+h,wt+.14,dt+.14,.17,brick)
+ // the turning circle: a kerbed bed of box with a lamp standing in it
+ {const c=[0,-42.5];prism(...c,1.75,1.75,0,.17,28,ST,STONE);prism(...c,1.6,1.6,.17,.2,28,5,[.04,.05,.035]);for(let i=0;i<20;i++){const a=i/20*TAU;prism(1.3*cos(a),-42.5+1.3*sin(a),.25,.2,.15,.52,7,26,HEDGE,a)}lampPost(0,-42.5,1.1)}
+ for(const [x,y] of [[-14.2,-33.2],[14.2,-38.2],[-14.2,-44.9],[-13.9,-52.6],[6.2,-55.6]])lampPost(x,y);
+ // wheel stops in the bays; the Porsche's own bay (-11, -48.6) stands empty
+ for(const y of [-35.2,-38.9,-34.3,-41.6,-45.4,-48.6]){const s=y===-34.3||y===-41.6||y===-45.4?1:-1;cube(s*13.75,y-.8,0,s*13.92,y+.8,.12,ST,STONE,2)}
+ PARKED.push({mesh:'sedan',paint:[.40,.43,.47],p:P(-11.2,-35.2),h:PI/2},{mesh:'suv',paint:[.035,.085,.06],p:P(-11.1,-38.9),h:-PI/2},{mesh:'towncar',paint:[.42,.43,.45],p:P(11.3,-34.3),h:-PI/2},
+  {mesh:'sedan',paint:[.02,.02,.026],p:P(11.2,-41.6),h:-PI/2},{mesh:'suv',paint:[.05,.07,.16],p:P(11.1,-45.4),h:PI/2});
+
+ // ---------- the porter's Lodge, lit all night ----------
+ {const x0=9.2,x1=14.9,y0=-56.9,y1=-51.6,xm=(x0+x1)/2;cube(x0,y0,0,x1,y1,3.2,BR,MOON,2.2,null);cube(x0-.08,y0-.08,0,x1+.08,y1+.08,.4,ST,STONE,3,null);
+  roof('y',y0-.3,y1+.35,xm-3.2,xm+3.2,3.05,2.85);for(const y of [y0,y1])q(P(x0,y,3.2),P(x1,y,3.2),P(xm,y,5.75),P(xm,y,5.75),MOON,BR,[0,5.75,5.7,3.2]);
+  win('x',x0,-1,-55.4,1.1,1.2,1.3,1);win('y',y1,1,12.05,1.1,2.2,1.3,1);cube(x0-.04,-53.65,0,x0,-52.55,2.1,0,[.09,.05,.03],9);
+  prism(xm+1.2,-54.6,.3,.3,4.2,6.6,4,BR,MOON,PI/4);prism(xm+1.2,-54.6,.4,.4,6.6,6.76,4,ST,STONE,PI/4);wallLantern('x',x0,-1,-52.1,2.35)}
+
+ // ---------- the south range: Masters' wing and Carrow House, either side of the gatehouse ----------
+ {const H=7.9,lit=[[[1,2],[0,2,3]],[[3],[1,2,0]]];
+  for(const [a0,a1,k] of [[-22,-4.4,0],[4.4,22,1]]){const n=4,st=(a1-a0)/n,B=onWall('y',SB,-1);
+   cube(a0,SB,0,a1,-20,H,BR,MOON,2.2,null);B(0,.1,a0,a1,0,.62);q(P(a0,SB-.1,.62),P(a1,SB-.1,.62),P(a1,SB,.74),P(a0,SB,.74),STONE,ST,[a0,0,a1,.3]);B(0,.07,a0,a1,3.9,4.06);
+   for(let i=0;i<n;i++){const c=a0+st*(i+.5);win('y',SB,-1,c,1.1,1.9,1.9,lit[k][0].includes(i));win('y',SB,-1,c,4.75,1.9,1.9,lit[k][1].includes(i))}
+   for(let i=1;i<n;i++)buttress('y',SB,-1,a0+st*i,.6,[[.75,3.4],[.45,6.6]]);
+   battle('y',SB,-1,a0,a1,H);
+   // ivy on the car park face, as in the courtyard
+   for(const [i0,i1,top] of k?[[6.2,8.4,5]]:[[-12.9,-9.2,3.8]])for(let j=0;j<5;j++){const t0=mix(i0,i1,j/5)-.15,t1=mix(i0,i1,(j+1)/5)+.15,zt=top*(.62+.38*hsh(j,i0));cube(t0,SB-.06-.05*(j%2),.05,t1,SB,zt,26,mul(HEDGE,.8+.3*hsh(j,3)),3)}roof('x',a0,a1,-20.45,-27.55,8.4,4);
+   const cx=k?13:-13;cube(cx-.5,-24.5,11.0,cx+.5,-23.5,11.5,ST,STONE);for(const y of [-24.25,-23.75])prism(cx,y,.24,.24,11.5,14,8,BR,MOON);}
  }
- for(let i=-6;i<=6;i++){
-  if(i===0)continue;
-  let x=cx+i*5.4,y=-35+(abs(i)==4?1.65:0);
-  for(let j=0;j<3;j++){
-   let z=j*3.82+.44,k=.54+.4*(.5+.5*sin(i*5+j*23));
-   block(x,y,z,5.405,10,3.82,[k,k*.96,k],9,tile(3));
-   for(let d of [-1,1])block(x+d*1.29,y+5.04,z+.766,1.94,.21,.119,mul(stone,k))
-  }
-  block(x,y,-.15,5.4,10.4,.63,stone);
-  for(let [z,h,d,c] of [[4.19,.146,.12,stone],[11.62,.19,.23,stone],[11.82,.163,.5,tileRoof],[11.98,.14,.76,stone]])block(x,y,z,5.4,10+d,h,c);
-  roof(x,y,12.12,5.4,10.74,3.07,5.4,2);
-  block(x,y+4.2,12.2,1.94,2.16,1.93,[.72,.69,.64],9,tile(3,.02,.1,.49,.827));
-  roof(x,y+4.2,14.13,2.14,2.4,.77,.24,1.6);
-  if(i%2===0){
-   block(x+2,y,14.5,1.0,1.44,2.17,brick);
-   block(x+2,y,16.66,1.2,1.67,.2,stone)
-  }
- }
- for(let [z,h,w,d,id,b] of [[0,.65,6.7,8.7,3,.44],[.65,5.96,6.3,8.4,4,1.02],[6.61,5.55,6.06,8.28,3,.84],[12.16,6.14,6.08,8.29,5,1.08]]){
-  block(cx,-31,z,w,d,h,[b,b*.98,b*.95],9,tile(id));
-  for(let s of [-1,1])block(cx+s*(w/2-.108),-31+d/2,z,.254,.225,h,stone);
-  block(cx,-31,z+h-.07,w+.5,d+.27,.2,stone)
- }
- for(let i=0;i<6;i++)block(cx,-26.56,-.14+i*.124,7.55-i*.15,5.3-i*.66,.244,stone);
- for(let e of [-1,1]){
-  let x=cx+e*1.844;
-  post([x,-26.7,.723],[x,-26.7,5.92],.335,[.77,.56,.33],16,.285);
-  for(let z of [.75,1.,5.83,6.04])block(x,-26.692,z,.821,.882,.196,stone);
-  light([cx+2.57*e,-26.57,4.12],[1,.555,.157],2.81);
-  for(let j=1;j<=5;j++){
-   let xx=cx+e*5.4*j;
-   post([xx,-28.53,0],[xx,-28.53,2.45],.062,tileRoof);
-   post([xx,-28.53,2.45],[xx,-28.53,2.91],.18,[1,.838,.483],6,.219,7);
-   post([xx,-28.53,2.91],[xx,-28.53,3.14],.312,tileRoof,6,.018);
-   light([xx,-28.53,2.69],[1,.584,.18],1.92)
-  }
- }
- roof(cx,-31,18.43,6.8,8.83,2.11,3.34,3.34);
- block(cx,-31,20.66,2.72,2.72,2.07,[.87,.77,.625],9,tile(3));
- for(let i of [-1,1])for(let j of [-1,1])post([cx+i*1.43,-31+j*1.43,20.7],[cx+i*1.43,-31+j*1.43,22.88],.125,stone,8);
- block(cx,-31,22.79,3.47,3.47,.2,stone);
- roof(cx,-31,22.99,3.7,3.7,2.92,.16,.16);
- post([cx,-31,25.92],[cx,-31,27.48],.071,brass);
- post([cx,-31,26.25],[cx,-31,26.64],.218,brass,8,.083);
- for(let i=-8;i<=8;i++){
-  let x=i*6,y=-43+cos(i*36)*2,h=37+9*sin(i*32);
-  q([x-9,y,h],[x+9,y,h],[x+9,y,-1],[x-9,y,-1],[.373,.426,.535],2,[.01,.0,.46,1])
- }
+
+ // ---------- the gatehouse: the arch he walked through, turrets at its corners ----------
+ {const F0=-19.3,F1=-28.7,W=4,zs=2.5,H=12.2,R=archPts(W),Rg=archPts(W,.3),Rh=archPts(W+.6,.18);
+  for(const s of [-1,1]){cube(s*2,F1,0,s*4.4,F0,H,BR,MOON,2.2,null);
+   for(const y of [F0,F1]){prism(s*4.4,y,.82,.82,0,H+2,8,ST,HIGH,PI/8);for(const z of [H-1.2,H+1.5])prism(s*4.4,y,.92,.92,z,z+.16,8,ST,HIGH,PI/8);prism(s*4.4,y,.96,.96,H+2,H+2.2,8,ST,HIGH,PI/8);
+    for(let i=0;i<8;i++){const a=PI/8+(i+.5)/8*TAU;cube(s*4.4+cos(a)*.82-.12,y+sin(a)*.82-.12,H+2.2,s*4.4+cos(a)*.82+.12,y+sin(a)*.82+.12,H+2.55,ST,HIGH,9)}
+    prism(s*4.4,y,.66,.05,H+2.2,H+4.8,8,SL,MOON,PI/8);prism(s*4.4,y,.09,.02,H+4.7,H+5.35,6,34,[1,1,1])}}
+  // both faces over the arch, the vault, mouldings, the arms and two windows; lanterns either side of the arch on the car park face
+  for(const [p,d] of [[F1,-1],[F0,1]]){const A=at3('y',p,d),B=onWall('y',p,d);
+   for(const sd of [-1,1])for(let i=0;i<R.length-1;i++){const [t0,h0]=R[i],[t1,h1]=R[i+1];q(P(...A(sd*t0,0,H)),P(...A(sd*t1,0,H)),P(...A(sd*t1,0,zs+h1)),P(...A(sd*t0,0,zs+h0)),MOON,BR,[sd*t0,H,sd*t1,zs+h0])}
+   for(const [Ra,Rb,dp] of [[R,Rg,.24],[archPts(W+.6),Rh,.12]])for(const sd of [-1,1]){if(dp>.2)B(0,dp,sd*W/2,sd*(W/2+.3),0,zs);else B(0,dp,sd*(W/2+.3),sd*(W/2+.48),0,zs);
+    for(let i=0;i<Ra.length-1;i++){const f=(r,dd)=>P(...A(sd*r[0],dd,zs+r[1]));q(f(Ra[i],dp),f(Rb[i],dp),f(Rb[i+1],dp),f(Ra[i+1],dp),STONE,ST,[0,0,.3,.3]);q(f(Ra[i],0),f(Ra[i],dp),f(Ra[i+1],dp),f(Ra[i+1],0),STONE,ST,[0,0,.3,.3])}}
+   B(0,.1,-3.7,3.7,6.1,6.3);B(0,.1,-3.7,3.7,10.9,11.1);battle('y',p,d,-3.7,3.7,H,.6,.45,.5);
+   for(const s of [-1,1]){win('y',p,d,s*2.65,7.2,1.2,2.3,s<0||d>0);if(d<0)wallLantern('y',p,d,s*2.95,3.2)}
+   B(0,.12,-1.05,1.05,6.9,9.4);B(0,.2,-1.1,1.1,9.4,9.55);q(P(...A(-.8,.13,9.0)),P(...A(.8,.13,9.0)),P(...A(.8,.13,7.3)),P(...A(-.8,.13,7.3)),[.03,.045,.11],0);
+   // the arms: a gold lion on navy, on a shield
+   const sh=(r,dd,k,c)=>{q(P(...A(-r,dd,8.85)),P(...A(r,dd,8.85)),P(...A(r,dd,8.0)),P(...A(-r,dd,8.0)),c,k);q(P(...A(-r,dd,8.0)),P(...A(r,dd,8.0)),P(...A(0,dd,8.0-r*1.5)),P(...A(0,dd,8.0-r*1.5)),c,k)};
+   sh(.62,.135,34,[1,1,1]);sh(.54,.14,0,[.02,.035,.1]);q(P(...A(-.2,.145,8.62)),P(...A(.24,.145,8.5)),P(...A(.16,.145,7.75)),P(...A(-.18,.145,7.9)),[1,1,1],34)}
+  for(const s of [-1,1]){for(let i=0;i<R.length-1;i++)q(P(s*R[i][0],F0,zs+R[i][1]),P(s*R[i+1][0],F0,zs+R[i+1][1]),P(s*R[i+1][0],F1,zs+R[i+1][1]),P(s*R[i][0],F1,zs+R[i][1]),STONE,ST,[F0,R[i][1],F1,R[i+1][1]]);
+   face([s*2,F1],[s*2,F0],0,zs,ST,STONE,2);for(const y of [-21.6,-24,-26.4])cube(s*2,y-.14,0,s*1.86,y+.14,zs,ST,STONE,3)}
+  // the passage lantern, and the lamps that light the paving either side of it
+  post(P(0,-24,3.82),P(0,-24,zs+R[R.length-1][1]),.012,IRON,3);prism(0,-24,.1,.1,3.33,3.66,4,7,GLASS,PI/4);prism(0,-24,.18,.03,3.66,3.82,4,0,IRON,PI/4);glow(P(0,-24,3.5),LAMP,1.3,0);
+  lamp(P(0,-24,3.4),LAMP,1.1,9);lamp(P(0,-29.8,3.6),LAMP,.9,13);lamp(P(0,-18,3.6),LAMP,.8,12)}
+
+ // ---------- seen through the arch: the quad, its lamps and the sphere, the cloister lit across the far side ----------
+ {for(const [x,y] of [[-4.5,-4.5],[4.5,-4.5],[-4.5,4.5],[4.5,4.5],[-3.05,-11.8],[3.05,11.8],[13,-3.05],[-13,3.05]])lampPost(x,y);
+  for(const sx of [-1,1])for(const sy of [-1,1]){cube(sx*2.75,sy*6.9,0,sx*3.4,sy*10.6,.82,26,HEDGE,3);cube(sx*6.9,sy*2.75,0,sx*11.8,sy*3.4,.82,26,HEDGE,3)}
+  prism(0,0,2.1,2.1,0,.16,8,ST,STONE,PI/8);prism(0,0,1.65,1.65,.16,.32,8,ST,STONE,PI/8);prism(0,0,.42,.36,.32,1.25,8,ST,STONE,PI/8);prism(0,0,.58,.58,1.25,1.4,8,ST,STONE,PI/8);
+  for(const [ax,R] of [[[0,.62,.78],.95],[[1,0,0],.9],[[.15,1,.1],.9]]){const a=unit(ax),u=unit(cross(a,abs(a[2])>.9?[1,0,0]:[0,0,1])),v=cross(a,u);for(let i=0;i<24;i++){const f=i/24*TAU,g=(i+1)/24*TAU,p=t=>P(R*(u[0]*cos(t)+v[0]*sin(t)),R*(u[1]*cos(t)+v[1]*sin(t)),2.5+R*(u[2]*cos(t)+v[2]*sin(t)));post(p(f),p(g),.04,[.35,.25,.1],3)}}
+  // the cloister: ten arches along the north side, lanterns hanging in the walk, the hall windows over it
+  const QY=20,QX=22,n=10,st=2*QX/n;cube(-QX,QY+3.5,0,QX,QY+3.6,4.6,5,[.5,.33,.2],4,null);
+  for(let i=0;i<=n;i++){const c=-QX+st*i,w=(st-3.3)/2;cube(max(-QX,c-w),QY,0,min(QX,c+w),QY+.55,4.75,ST,STONE,3)}
+  for(let i=0;i<n;i++){const c=-QX+st*(i+.5),Ra=archPts(3.3);for(const sd of [-1,1])for(let j=0;j<Ra.length-1;j++)q(P(c+sd*Ra[j][0],QY,4.75),P(c+sd*Ra[j+1][0],QY,4.75),P(c+sd*Ra[j+1][0],QY,1.95+Ra[j+1][1]),P(c+sd*Ra[j][0],QY,1.95+Ra[j][1]),STONE,ST,[0,4.75,.4,2])}
+  for(const x of [-15.4,-4.4,6.6,15.4]){prism(x,QY+2.05,.1,.1,2.8,3.12,4,7,GLASS,PI/4);glow(P(x,QY+2.05,2.95),LAMP,1.0,0);lamp(P(x,QY+1.5,2.9),LAMP,1.6,8)}
+  cube(-QX,QY,4.75,8.8,QY+13,11,BR,MOON,2.2,null);for(let i=0;i<7;i++)win('y',QY,-1,-QX+st*(i+.5),6.3,2.1,2.4,[1,2,5].includes(i),1);battle('y',QY,-1,-QX,8.8,11);roof('x',-QX,8.8,QY+.45,QY+12.5,11.5,5);
+  // the chapel gable with its turrets and the rose window over the east end of the cloister
+  const cc=15.4;cube(cc-6.6,QY-.1,4.9,cc+6.6,QY+.3,11.6,BR,MOON,2.2,null);q(P(cc-6.6,QY-.1,11.6),P(cc+6.6,QY-.1,11.6),P(cc,QY-.1,19.8),P(cc,QY-.1,19.8),MOON,BR,[0,19.8,13.2,11.6]);
+  for(const s of [-1,1]){prism(cc+s*6,QY,.72,.72,4.7,14.5,8,ST,STONE,PI/8);prism(cc+s*6,QY,.6,.05,14.5,17.5,8,SL,MOON,PI/8)}
+  for(let i=0;i<24;i++){const a=i/24*TAU,b=(i+1)/24*TAU,r=2.1;q(P(cc+r*cos(a),QY-.12,10.9+r*sin(a)),P(cc+r*cos(b),QY-.12,10.9+r*sin(b)),P(cc,QY-.12,10.9),P(cc,QY-.12,10.9),[1.1,.62,.3],7)}
+  glow(P(cc,QY-.4,10.9),[1,.55,.25],3.2,0)}
+
+ // ---------- North Hall: the boys' house, its south end over the west wall ----------
+ {const x0=-34.5,x1=-22,y0=-20,y1=20,H=11.4;cube(x0,y0,0,x1,y1,H,BR,MOON,2.6,null);onWall('y',y0,-1)(0,.07,x0,x1,3.75,3.91);onWall('y',y0,-1)(0,.07,x0,x1,7.3,7.46);
+  for(const [i,z] of [1.05,4.5,8.0].entries())for(const [j,x] of [-31.5,-28.2,-25].entries())win('y',y0,-1,x,z,1.5,1.9,(i+j)%2===0||i===2&&j===1);
+  roof('y',y0,y1,x1-.45,x0+.45,11.9,5.2,1);battle('y',y0,-1,x0,x1,H);
+  for(const [x,y,z,h,n] of [[-28,-8.7,15.6,3.4,4],[-28,7.6,15.6,3.4,4]]){cube(x-.5,y-.28-n*.22,z,x+.5,y+.28+n*.22,z+.5,ST,STONE);for(let i=0;i<n;i++)prism(x,y+(i-(n-1)/2)*.5,.24,.24,z+.5,z+h,8,BR,MOON)}}
+
+ // ---------- Main: its Georgian south end over the east wall, the long roof behind it ----------
+ {const x0=22,x1=34.5,y0=-35.1,H=12.1;cube(x0,y0,0,x1,-4.2,H,BR,MOON,2.4,null);
+  const W=onWall('x',x0,-1),S=onWall('y',y0,-1);for(const z of [4.0,7.8]){W(0,.08,y0,SB,z,z+.2);S(0,.08,x0,x1,z,z+.2)}W(0,.35,y0-.35,-4.2,H-.05,H+.3);S(0,.35,x0-.35,x1,H-.05,H+.3);
+  for(let i=0,z=.1;z<H-.5;i++,z+=.46){const w=i%2?.4:.66;W(0,.05,y0-.05,y0+w,z,z+.43);S(0,.05,x0-.05,x0+w,z,z+.43)}
+  for(const [j,z] of [1.25,5.1,8.9].entries()){for(const y of [-33.3,-30.2])win('x',x0,-1,y,z,1.15,2.0,j===1&&y<-33||j===2&&y>-31,0,1);for(const [i,x] of [24.1,26.9,29.7,32.5].entries())win('y',y0,-1,x,z,1.15,2.0,(i+j)%3===1,0,1)}
+  roof('y',y0,-4.2,x0+.45,x1-.45,H+.3,2.9,1);cube(27.7,-32.9,14.4,28.7,-31.9,14.9,ST,STONE);for(const x of [27.95,28.45])prism(x,-32.4,.22,.22,14.9,16.9,8,BR,MOON)}
+
+ // ---------- the clock tower: the school's signature, the same from every side. 11:00 ----------
+ {const tw=4.2,TZ=13,CT=18.3,ct=3.15,cx=20.4+ct,x1=20.4+2*tw;
+  cube(20.4,-tw,7.5,x1,tw,TZ,BR,MOON,2.2,null);for(const [x,y] of [[20.4,-tw],[20.4,tw],[x1,-tw],[x1,tw]]){prism(x,y,.95,.95,7.5,TZ,8,ST,STONE,PI/8);prism(x,y,1.05,1.05,9.6,9.8,8,ST,STONE,PI/8);prism(x,y,1.1,1.1,TZ,TZ+.3,8,ST,STONE,PI/8);prism(x,y,.98,.06,TZ+.3,TZ+1.5,8,SL,MOON,PI/8)}
+  for(const s of [-1,1])q(P(20.5,s*(tw+.3),TZ+.16),P(x1,s*(tw+.3),TZ+.16),P(x1,s*ct,TZ+.85),P(20.5,s*ct,TZ+.85),MOON,SL,[0,0,8,1.3]);
+  for(const [xa,xb,ya,yb] of [[20.5,x1,-tw-.3,tw+.3]])flat(xa,ya,xb,yb,TZ+.1,SL,MOON,4);
+  cube(cx-ct,-ct,TZ-.1,cx+ct,ct,CT,BR,MOON,1.6,null);
+  const faces=h=>[['x',cx-h,-1,0],['x',cx+h,1,0],['y',-h,-1,cx],['y',h,1,cx]];
+  for(const [ax,pos,dir,c] of faces(ct)){const B=onWall(ax,pos,dir),A=at3(ax,pos,dir);for(let i=0,z=TZ+.2;z<CT-.3;i++,z+=.46){const w=i%2?.42:.68;for(const s of [-1,1])B(0,.05,c+s*(ct+.05),c+s*(ct-w),z,min(z+.43,CT-.1))}
+   q(P(...A(c-1.96,.12,15.7+1.96)),P(...A(c+1.96,.12,15.7+1.96)),P(...A(c+1.96,.12,15.7-1.96)),P(...A(c-1.96,.12,15.7-1.96)),[1,1,1],33,ax==='x'?[-dir,1,dir,-1]:[dir,1,-dir,-1]);
+   for(let i=0;i<32;i++){const a=i/32*TAU,b=(i+1)/32*TAU,r0=1.94,r1=2.25,f=(r,t,dd)=>P(...A(c+r*cos(t),dd,15.7+r*sin(t)));q(f(r0,a,.2),f(r1,a,.2),f(r1,b,.2),f(r0,b,.2),[1,1,1],34,[0,0,1,1]);q(f(r1,a,0),f(r1,a,.2),f(r1,b,.2),f(r1,b,0),[1,1,1],34,[0,0,1,1])}
+   B(0,.14,c-ct-.14,c+ct+.14,CT-.12,CT+.04);B(0,.42,c-ct-.42,c+ct+.42,CT+.2,CT+.42);for(let i=0;i<13;i++)B(0,.28,c-ct+.08+i*.5,c-ct+.22+i*.5,CT+.04,CT+.2)}
+  // floods on the shoulders light the clock stage; the dials are lit from behind
+  for(const s of [-1,1]){lamp(P(18.6,s*2.6,13.9),[1,.8,.58],1.2,8);lamp(P(cx,s*5.2,13.9),[1,.8,.58],.9,7)}lamp(P(cx-5,0,15.7),[1,.78,.5],.45,9);lamp(P(cx,-5.5,15.7),[1,.78,.5],.45,9);
+  for(const [ax,pos,dir,c] of faces(ct))glow(P(...at3(ax,pos,dir)(c,.5,15.7)),[1,.72,.42],4.2,0);
+  // the dials light the damp air round them, and the quad's lamps the haze that hangs over it, behind the front
+  glow(P(cx-1.5,-1.5-ct,15.7),[.42,.25,.12],13,0);
+  for(const [X,Y,w,h,k] of [[4,-9,58,24,1],[14,4,46,30,.7],[-16,2,44,22,.7]])q(P(X-w/2,Y,5+h*.6),P(X+w/2,Y,5+h*.6),P(X+w/2,Y,5-h*.4),P(X-w/2,Y,5-h*.4),mul([.17,.092,.042],k),100,[0,1,1,0]);
+  const hip=(r0,z0,r1,z1,k,c)=>{const p=(r,z,i)=>P(cx+r*[1,-1,-1,1][i&3],r*[1,1,-1,-1][i&3],z),L=hypot(r0-r1,z1-z0);for(let i=0;i<4;i++)q(p(r0,z0,i),p(r0,z0,i+1),p(r1,z1,i+1),p(r1,z1,i),c,k,[0,L,2*r0,0])};
+  hip(ct+.42,CT+.42,1.62,20.45,SL,MOON);cube(cx-1.62,-1.62,20.42,cx+1.62,1.62,20.66,ST,STONE);cube(cx-1.3,-1.3,20.66,cx+1.3,1.3,22.8,BR,MOON,1.4,null);
+  for(const [ax,pos,dir,c] of faces(1.3)){const B=onWall(ax,pos,dir);for(const s of [-1,1])B(0,.07,c+s*1.37,c+s*1.02,20.66,22.8);win(ax,pos,dir,c,21.0,.95,1.45,1,0,1)}
+  lamp(P(cx,0,21.7),LAMP,.7,4);cube(cx-1.48,-1.48,22.72,cx+1.48,1.48,22.86,ST,STONE);cube(cx-1.75,-1.75,22.86,cx+1.75,1.75,23.06,ST,STONE);hip(1.72,23.06,.07,25.9,SL,MOON);
+  prism(cx,0,.13,.13,25.75,25.95,8,34,[1,1,1]);prism(cx,0,.05,.26,25.95,26.2,10,34,[1,1,1]);prism(cx,0,.26,.05,26.2,26.45,10,34,[1,1,1]);prism(cx,0,.045,.012,26.45,27.5,6,34,[1,1,1])}
+
+ // ---------- the trees: the quad's three redwoods, the woods round the walls and behind the school ----------
+ {const tree=(X,Y,h)=>{const p=P(X,Y);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
+  for(const [x,y,h] of [[-11,10.6,23],[11.6,-9.8,20],[11.2,10.8,15]])tree(x,y,h);
+  for(let i=0;i<9;i++){tree(-18.6-hsh(i,1)*2-(i%3)*5.5,-31-i*3.3,27+hsh(i,2)*14);tree(18.8+hsh(i,3)*2+(i%3)*5.5,-31-i*3.3,i>4?16+hsh(i,4)*6:24+hsh(i,5)*10)}
+  for(let i=0;i<14;i++){const x=-40+i*6+hsh(i,6)*2;tree(x,43+(i%2)*6+hsh(i,7)*4,30+hsh(i,8)*14)}
+  for(let i=0;i<6;i++){tree(41+(i%2)*7+hsh(i,9)*4,-30+i*9,32+hsh(i,10)*12);tree(-42-(i%2)*6-hsh(i,11)*4,-24+i*10,30+hsh(i,12)*12)}
+  // the far wood: cards on the rise behind the school
+  for(let i=-9;i<=9;i++){const p=P(i*9+hsh(i,13)*4,62+hsh(i,14)*10),h=34+12*hsh(i,15);treeCard(p[0],p[1],-1,h,'red',mul([.36,.42,.52],.7+.3*hsh(i,16)),false,hsh(i,17)*.6-.3)}}
 }
 
 // ---------- Blackwood Mountain: the cutting, two 1936 tunnels, Widow Gorge between them, and the headland over the bay ----------
@@ -4670,7 +4803,7 @@ if(k==1){
  vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
  vec3 a=mix(mix(vec3(.132,.158,.204),vec3(.18,.183,.19),under),vec3(.125,.135,.165),city);
  float hw=mix(4.76,6.75,wd),pw=max(.012,fwidth(x)),on=smoothstep(9.,16.,y)*(1.-co.b);
- a*=1.-.49*smoothstep(hw-.16,hw+1.7,abs(x))*(1.-city*.7);
+ a*=1.-.49*smoothstep(hw-.16,hw+1.7,abs(x))*(1.-city*.7)*step(-.5,co.r); // co.r -1: the Academy car park, no shoulders
  float paint=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),line=1.-smoothstep(.06-pw*.4,.071+pw,abs(abs(x)-hw));
  float broken=wd*step(mod(y,12.),4.)*(1.-smoothstep(.055,.085+pw,abs(abs(x)-3.37)));
  a=mix(a,vec3(.9,.60,.161),paint*on*.83);a=mix(a,vec3(.61,.66,.68),on*max(line*(1.-city*.6),broken));
@@ -4761,6 +4894,42 @@ else if(k==18){
 }else if(k==26){
  // clipped yew: leaf grain, darker in the hollows
  vec2 p=vec2(w.x+w.y,w.z*1.3);float g=vn2(p*9.)*.5+vn2(p*23.)*.5,o=vn2(p*1.9);vec3 a=co*(.35+1.1*g)*(.6+.7*o);col=a*vec3(.9,1.05,1.25)*(.7+.5*max(0.,facet().z));alb=a*2.1;
+}else if(k==30){
+ // the Academy's brick, laid and coloured as in the quad (../../courtyard/shaders.js brick()): running bond with a row of headers every fourth
+ // course, brown-red, thin pale joints; a touch smaller than there, since these walls are seen from nearer. v = metres along the wall and up; co = moonlight on it
+ float fw=max(fwidth(v.x),fwidth(v.y)),row=floor(v.y/.068),hd=mod(row,4.)<1.?1.:0.,bw=mix(.2,.1,hd);vec2 q=vec2(v.x/bw+mod(row,2.)*.5,v.y/.068),f=fract(q),id=floor(q);
+ float j=min(min(f.x,1.-f.x)*bw,min(f.y,1.-f.y)*.068),fr=smoothstep(.012,.05,fw),m=mix(smoothstep(.0015-fw*.3,.0065+fw*.5,j),.86,fr),r=mix(h2(id*1.7+9.),.5,fr*.8);
+ vec3 b=mix(vec3(.102,.043,.031),vec3(.150,.069,.048),r);b=mix(b,vec3(.058,.034,.031),step(.93,h2(id+3.))*(1.-fr*.7)*.8);b*=.82+.36*(vn2(v*6.)*.6+vn2(v*13.)*.4);b=mix(vec3(.152,.134,.112),b,m);
+ b*=.74+.5*(vn2(w.xy*.31+w.z*.43)*.6+vn2(vec2(w.x-w.y,w.z)*1.9)*.4);b*=mix(vec3(1.),vec3(.72,.8,.72),smoothstep(1.3,0.,w.z)*.6);
+ vec3 n=facet();col=b*co*(1.05+.35*n.z+.6*max(0.,dot(n,normalize(vec3(-.4,.62,.68)))));alb=b*1.5;
+}else if(k==31){
+ // slate in rows of 20 cm, a little wet. v = metres along the roof and up the slope
+ float fw=max(fwidth(v.x),fwidth(v.y)),row=floor(v.y/.2),far=smoothstep(.03,.12,fw);vec2 q=vec2(v.x/.24+mod(row,2.)*.5,v.y/.2),f=fract(q);
+ vec3 b=mix(vec3(.085,.10,.125),vec3(.16,.17,.19),mix(h2(floor(q)),.5,far))*(.75+.4*vn2(v*1.3));b*=mix(.6+.4*smoothstep(0.,.2,f.y),.9,far);
+ vec3 n=facet();col=b*co*(.8+1.1*max(0.,n.z))+vec3(.03,.04,.07)*fresnel(n)*1.6;alb=b*1.6;
+}else if(k==32){
+ // a window: stone-mullioned lights or a white sash; a lit room behind, or the night in the glass. v = metres from its lower left; co = width, height, 1 lit + 2 transom + 4 sash
+ float W=co.x,H=co.y,fl=co.z;bool lit=mod(fl,2.)>.5,tr=mod(floor(fl*.5),2.)>.5,sash=fl>3.5;vec2 p=v;float fw=max(fwidth(p.x),fwidth(p.y));
+ float n=sash?3.:max(1.,floor(W/.56+.5)),cw=W/n,bw=sash?.022:.04,dx=abs(fract(p.x/cw+.5)-.5)*cw,dy=min(p.y,H-p.y);
+ float rh=sash?H/4.:H*.62,ry=sash?abs(fract(p.y/rh+.5)-.5)*rh:tr?abs(p.y-rh):9.;
+ float bar=max(smoothstep(bw+fw,bw-fw,min(dx,ry)),smoothstep(bw*1.6+fw,bw*1.6-fw,dy));bar=mix(bar,min(1.,(2.*bw/cw+2.*bw/max(rh,.3))*1.3),smoothstep(bw*.6,bw*2.5,fw));
+ float s1=h2(floor(w.xy*.37)+floor(w.z*.4)),lead=sash?0.:(1.-smoothstep(.006,.016+fw,min(abs(fract((p.x+p.y*.62)/.15+.5)-.5),abs(fract((p.x-p.y*.62)/.15+.5)-.5))*.15))*(1.-smoothstep(.004,.02,fw));
+ vec3 g;
+ if(lit){vec3 c=mix(vec3(1.,.46,.14),vec3(1.,.68,.34),smoothstep(0.,H,p.y)*.8+.2*s1);c*=.62+.5*s1;c*=.8+.35*vn2(p*2.6+w.xy*.3);
+  float cur=step(.45,h2(floor(w.xy*.37)+3.)),ct=h2(floor(w.xy*.37)+7.);c*=mix(vec3(1.),mix(ct<.3?vec3(.9,.16,.08):ct<.5?vec3(.2,.5,.16):vec3(.5,.3,.14),vec3(1.),smoothstep(0.,.22*W,min(p.x,W-p.x))),cur);c*=1.-.35*smoothstep(H*.38,0.,p.y);g=c*(1.-.45*lead)*1.25;}
+ else g=vec3(.012,.016,.03)+vec3(.05,.065,.11)*fresnel(facet())+vec3(.015,.012,.01)*vn2(p*3.);
+ vec3 fc=sash?vec3(.42,.40,.36):vec3(.2,.18,.15);
+ col=mix(g,fc*(lit?.12:.25),bar);alb=fc*bar*1.4;
+}else if(k==33){
+ // the clock: a cream dial lit from behind, the hours as strokes, black hands at eleven. v = -1..1 across the dial
+ float r=length(v);if(r>1.)discard;float fw=fwidth(r)+.004,a=atan(v.x,v.y),seg=6.28319/12.;
+ float hm=abs(fract(a/seg+.5)-.5)*seg*r,tick=smoothstep(.05+fw,.05-fw,hm)*smoothstep(.72,.74,r)*smoothstep(.9,.88,r);
+ vec2 hd=vec2(-.5,.866);float hh=abs(v.x*hd.y-v.y*hd.x),ht=dot(v,hd),hand=smoothstep(.055+fw,.055-fw,hh)*step(-.12,ht)*step(ht,.48);
+ float mn=smoothstep(.035+fw,.035-fw,abs(v.x))*step(-.14,v.y)*step(v.y,.7);
+ vec3 c=vec3(1.,.78,.47)*(1.05-.3*r*r);c*=1.-.92*max(tick,max(hand,mn));c*=1.-.6*smoothstep(.92,.98,r);col=c*1.15;
+}else if(k==34){
+ // gilding: dial rings, the finial, the crest
+ vec3 n=facet();vec3 b=vec3(.55,.36,.12);col=b*(.16+.3*max(0.,n.z))+vec3(.5,.38,.2)*fresnel(n);alb=b*2.2;
 }else if(k==20){col=co;soft=.35;} // flat colour with its own haze: distant hills, vista
 else if(k>=40&&k<50){${typeof GLSL_TUNNEL==='string'?'matTunnel(col,alb,soft);':''}}
 else if(k>=50&&k<60){${typeof GLSL_BRIDGE==='string'?'matBridge(col,alb,soft);':''}}
@@ -4789,7 +4958,7 @@ if(k==1)fog=near;if(k==20||k==21||k==23||k==24)fog=0.;
 if(k==14||k==15||k==10)fog=mix(near,deep,.55);
 if(k==7||k==17)fog*=.55;
 if(k>=40&&k<100)fog=mix(deep*.3,deep,soft);
-if(k==4||k==9)fog=.043;
+if(k==4||k==9)fog=.043;if(k>=30&&k<=34)fog=.025+.42*deep;
 if((k==2||k==3||k==22)&&d>far-12.){if(d>far+8.)discard;fog=mix(fog,1.,smoothstep(far-12.,far+8.,d));}
 if(k==1){col*=1.-.5*smoothstep(8770.,8885.,v.y);float m=max(col.r,max(col.g,col.b));col*=m>.5?(.5+(m-.5)/(1.+(m-.5)*2.1))/m:1.;}
 if(k>=100){frag=vec4(col*(k==108||k==109?1.:1.-fog*.9),1.);return;}
@@ -4925,7 +5094,7 @@ function signs(){
  // row 7: portal names; 8: academy; 9: lookout board and the cabin sign
  const stone=(i,a,b)=>{const y=i*H;g.fillStyle='#8d867a';g.fillRect(0,y,1024,H);g.strokeStyle='#5f5a52';g.lineWidth=5;g.strokeRect(14,y+14,996,H-28);g.fillStyle='#3a3632';g.textAlign='center';g.font='bold 92px Georgia';g.fillText(a,512,y+112,930);g.font='bold 46px Georgia';g.fillText(b,512,y+184)};
  stone(7,'BLACKWOOD  TUNNEL','—   1936   —');stone(10,'HARBOR  TUNNEL','—   1936   —');
- {const y=8*H;g.fillStyle='#131a17';g.fillRect(0,y,1024,H);g.strokeStyle='#c79a52';g.lineWidth=5;g.strokeRect(16,y+16,992,H-32);g.fillStyle='#e7bd74';g.font='bold 92px Georgia';g.fillText('REDWOOD  ACADEMY',512,y+110,940);g.font='44px Georgia';g.fillText('FOUNDED  MDCCCXCI',512,y+178)}
+ {const y=8*H;g.fillStyle='#131a17';g.fillRect(0,y,1024,H);g.strokeStyle='#c79a52';g.lineWidth=5;g.strokeRect(16,y+16,992,H-32);g.fillStyle='#e7bd74';g.font='bold 92px Georgia';g.fillText('REDWOOD  ACADEMY',512,y+110,940);g.font='44px Georgia';g.fillText('FOUNDED  MDCCCLXXXVII',512,y+178)}
  {const y=9*H;g.fillStyle='#3b2a1c';g.fillRect(0,y,1024,H);g.strokeStyle='#e8dcb9';g.lineWidth=6;g.strokeRect(14,y+14,996,H-28);g.fillStyle='#f3e8c8';g.font='bold 88px Georgia';g.fillText('Lantern Point',512,y+108);g.font='44px Georgia';g.fillText('ELEV  1 940  FT',512,y+178)}
  {const y=11*H;g.fillStyle='#ece9de';g.fillRect(0,y,1024,H);for(let i=0;i<64;i++)for(let j=0;j<3;j++){g.fillStyle=(i+j)%2?'#f4f1e6':'#15161a';g.fillRect(i*16,y+j*16,16,16)}}
  texture('signs',img,false)
@@ -4966,24 +5135,25 @@ function buildPass(){
  const {q,q4,tri,post,box,frame,frameAt,lamp,glow,group,put}=K;
  // ----- the Academy steps and forecourt: as in the opening shots -----
  group({to:420},()=>{
-  academyGrounds(q,post,(p,c,r=1)=>{glow(p,c,r*.85,220);lamp(p,c,.5,11)});
-  const tan=[.35,.27,.206];
-  for(const e of [-1,1])for(let j=-32;j<13;j+=4){
+  schoolGrounds();
+  // the lane outside the Lodge Gate: low stone kerb walls, the redwoods close by, ferns at their feet
+  for(const e of [-1,1])for(let j=-4;j<13;j+=4){
    const r=12+1.74*sin(j*e)+max(0,-j-8)*1.34,fol=[.43,.52,.53];
    q(at(j,11*e,-.12),at(j+4,11*e,-.12),at(j+4,11*e,.62),at(j,11*e,.62),[.18,.18,.19],8);post(at(j,11*e,.64),at(j+4,11*e,.64),.13,STEEL,5);
    post(at(j,11*e),at(j,11*e,.83),.3,ASH,5);post(at(j,11*e,.83),at(j,11*e,.94),.36,STEEL,5);
    post(at(j,r*e,-.2),at(j,r*e,23),.8,[.31,.24,.22],11,.47,3);
    for(const i of [0,1,2]){const x=e*([10,16,24][i]+max(0,-j-4)*1.83),w=[2.2,9,15][i],z=[2.35,23,35][i],y=j+i*.83;q(at(y-w,x,z),at(y+w,x,z),at(y+w,x,-.16),at(y-w,x,-.16),fol,2,i===0?CARD.fern:CARD.red)}}
-  for(const e of [-1,1])for(const s of [-12,0,12]){const x=e*6.55,h=3.6;
-   for(const [z,H,r,rr,C] of [[0,.18,.31,.31,ASH],[.18,.36,.29,.2,tan],[.36,1.09,.19,.153,ASH],[1.09,1.18,.2,.2,tan],[1.18,1.35,.2,.09,ASH],[h-.18,h-.026,.09,.235,ASH]])post(at(s,x,z),at(s,x,H),r,C,8,rr);
-   post(at(s,x),at(s,x,h),.096,STEEL,7,.055);post(at(s,x,h-.026),at(s,x,h+.36),.169,[1,.92,.714],6,.24,7);post(at(s,x,h+.36),at(s,x,h+.56),.27,ASH,6,.03);
-   glow(at(s,x,h+.2),ORANGE,1.3);lamp(at(s,x,h),ORANGE,1,14)}
+  // the Academy's own lamps along the lane: black iron posts with four-sided lanterns, as in the car park
+  for(const e of [-1,1])for(const s of [2,16]){const x=e*7.2,o=at(s,x),I=[.03,.032,.037],G=[1.35,1.02,.6];
+   post(o,add(o,[0,0,.9]),.13,I,8,.09);post(add(o,[0,0,.9]),add(o,[0,0,2.8]),.055,I,8,.045);post(add(o,[0,0,2.85]),add(o,[0,0,3.0]),.05,I,4,.2);
+   post(add(o,[0,0,3.0]),add(o,[0,0,3.42]),.15,G,4,.24,7);post(add(o,[0,0,3.42]),add(o,[0,0,3.66]),.36,I,4,.06);post(add(o,[0,0,3.66]),add(o,[0,0,3.86]),.04,I,4,.002);
+   glow(add(o,[0,0,3.22]),[1,.64,.32],1.15);lamp(add(o,[0,0,3.2]),[1,.64,.32],.95,13)}
  });
  // ----- the drive: lawns, lanterns, hedges, dormitories across the grass -----
  group({to:620},()=>{
   const lawn=[.07,.115,.062],wall=[.5,.47,.42];
   for(const e of [-1,1]){
-   for(let s=-4;s<A.gate+44;s+=4){
+   for(let s=-8;s<A.gate+44;s+=4){
     const X=x=>at(s,e*x),Y=x=>at(s+4,e*x),a0=s<20?11.3:paved(s),a1=s<16?11.3:paved(s+4),z=d=>1.4*sm(20,70,d)+(vn(s*.03+e*7,d*.05)-.5)*1.6*sm(14,40,d);
     let prev=[a0,a1];for(const d of [7.4,14,24,38,58,90]){if(d<prev[0])continue;const n=prev[0]<7.4?0:z(prev[0]),m=z(d);
      q(add(X(prev[0]),[0,0,n-.02]),add(Y(prev[1]),[0,0,n-.02]),add(Y(d),[0,0,m-.02]),add(X(d),[0,0,m-.02]),prev[0]<7.4?[.2,.19,.175]:lawn,prev[0]<7.4?5:19,[prev[0],s,d,s+4]);prev=[d,d]}
@@ -5002,15 +5172,23 @@ function buildPass(){
   }
   // two dormitories and a chapel, windows lit
   const stone=[.545,.47,.383],slate=[.094,.121,.173],t3=tile(3);
-  const hallBlock=(s,x,n,floors,turn)=>{const o=at(s,x),F=frameAt([o[0],o[1],o[2]+1.1],heading(s)+turn),W=5.4;
-   for(let i=0;i<n;i++)for(let j=0;j<floors;j++){const u=(i-n/2)*W,z=j*3.82,k=hsh(i*3+s,j*7)<.6?1.02:.5;for(const v of [0,11]){q(F(u,v,z+3.82),F(u+W,v,z+3.82),F(u+W,v,z),F(u,v,z),[k,k*.97,k*.95],9,t3)}}
-   const a=-n/2*W,b=n/2*W,h=floors*3.82;for(const u of [a,b])q(F(u,0,h),F(u,11,h),F(u,11,0),F(u,0,0),[.5,.48,.47],9,t3);
-   for(const [z,d,t] of [[-1.5,.16,1.6],[3.78,.1,.14],[h-.1,.3,.34]])box(F,a-d,-d,z,b+d,11+d,z+t,stone,5);
-   q(F(a-.5,-.5,h+.2),F(b+.5,-.5,h+.2),F(b-2,5.5,h+4.6),F(a+2,5.5,h+4.6),slate,5,[0,0,6,2]);q(F(a-.5,11.5,h+.2),F(b+.5,11.5,h+.2),F(b-2,5.5,h+4.6),F(a+2,5.5,h+4.6),slate,5,[0,0,6,2]);
-   for(const u of [a,b]){const t=u===a?1:-1;tri(F(u-t*.5,-.5,h+.2),F(u-t*.5,11.5,h+.2),F(u+t*2,5.5,h+4.6),[0,0],[1,0],[.5,1],mul(slate,.8),5)}
-   for(let i=1;i<n;i+=3){const u=(i-n/2)*W;box(F,u-.5,4.6,h+2,u+.5,6,h+6.2,[.29,.126,.091],18,[0,4,1,0])}
-   for(let i=0;i<n;i+=2){const u=(i+.5-n/2)*W;lamp(F(u,-2.5,2.6),[1,.6,.26],.8,11);}
-   const u0=(floor(n/2)+.5-n/2)*W;q(F(u0-2.7,-.16,3.82),F(u0+2.7,-.16,3.82),F(u0+2.7,-.16,-.2),F(u0-2.7,-.16,-.2),[1.05,1,.95],9,tile(4));glow(F(u0-2.3,-.6,1.9),WARM,1.3,260);glow(F(u0+2.3,-.6,1.9),WARM,1.3,260)};
+  // two houses of the Academy across the grass, in the brick, stone and slate of the quad: mullioned windows, a battlemented parapet, a pointed door
+  const hallBlock=(s,x,n,floors,turn)=>{const o=at(s,x),F=frameAt([o[0],o[1],o[2]+1.1],heading(s)+turn),W=5.4,M=[.5,.56,.78],ST=[.36,.33,.27],a=-n/2*W,b=n/2*W,h=floors*3.82;
+   const wall=(u0,v0,u1,v1,z0,z1)=>{const L=hypot(u1-u0,v1-v0),m=max(1,round(L/W));for(let i=0;i<m;i++){const f=i/m,g=(i+1)/m;q(F(mix(u0,u1,f),mix(v0,v1,f),z1),F(mix(u0,u1,g),mix(v0,v1,g),z1),F(mix(u0,u1,g),mix(v0,v1,g),z0),F(mix(u0,u1,f),mix(v0,v1,f),z0),M,30,[f*L,z1,g*L,z0])}};
+   wall(a,0,b,0,-1.6,h);wall(b,11,a,11,-1.6,h);wall(a,11,a,0,-1.6,h);wall(b,0,b,11,-1.6,h);
+   for(const [z,d,t] of [[-1.6,.12,1.7],[3.72,.07,.16],[7.54,.07,.16]])box(F,a-d,-d,z,b+d,11+d,z+t,ST,18,[0,t,1,0]);
+   for(let i=0;i<n;i++)for(let j=0;j<floors;j++)for(const v of [0,11]){const u=(i+.5-n/2)*W,z=j*3.82+.95,w=2.2,hh=2.05,lit=hsh(i*3+s+v,j*7)<.58,y=v?11.02:-.02;
+    q(F(u-w/2,y,z+hh),F(u+w/2,y,z+hh),F(u+w/2,y,z),F(u-w/2,y,z),[w,hh,(lit?1:0)+(j?2:0)],32,[0,hh,w,0]);box(F,u-w/2-.15,v?11:-.18,z-.16,u+w/2+.15,v?11.18:0,z,ST,18,[0,.16,1,0]);box(F,u-w/2-.25,v?11:-.16,z+hh+.12,u+w/2+.25,v?11.16:0,z+hh+.22,ST,18,[0,.1,1,0])
+    if(lit&&!v&&j===0)lamp(F(u,-1.6,z+1),[1,.7,.42],.25,6)}
+   // the parapet: a coping and merlons all round
+   box(F,a-.2,-.2,h,b+.2,11.2,h+.45,ST,18,[0,.45,1,0]);for(let u=a;u<b-.5;u+=1.4)for(const v of [-.2,10.8])box(F,u,v,h+.45,u+.8,v+.4,h+1.05,ST,18,[0,.6,1,0]);
+   for(const [e0,e1] of [[-.1,5.5],[11.1,5.5]])q(F(a+.3,e0,h+.3),F(b-.3,e0,h+.3),F(b-.3,e1,h+4.2),F(a+.3,e1,h+4.2),M,31,[a,0,b,6.9]);
+   for(const u of [a+.3,b-.3])q(F(u,-.1,h+.3),F(u,11.1,h+.3),F(u,5.5,h+4.2),F(u,5.5,h+4.2),M,30,[0,h+4.2,11,h]);
+   for(let i=1;i<n;i+=3){const u=(i-n/2)*W;box(F,u-.5,4.6,h+2,u+.5,6,h+6.2,M,30,[0,4,1,0])}
+   for(let i=0;i<n;i+=2){const u=(i+.5-n/2)*W;lamp(F(u,-2.5,2.6),[1,.66,.36],.7,11);}
+   // the door: a pointed stone arch over dark oak, lanterns either side
+   const u0=(floor(n/2)+.5-n/2)*W;box(F,u0-1.25,-.25,-.2,u0+1.25,0,3.1,ST,18,[0,3.3,2.5,0]);q(F(u0-.8,-.27,2.5),F(u0+.8,-.27,2.5),F(u0+.8,-.27,-.2),F(u0-.8,-.27,-.2),[.1,.055,.03],0);
+   tri(F(u0-.8,-.27,2.5),F(u0+.8,-.27,2.5),F(u0,-.27,3.0),[0,0],[1,0],[.5,1],[.1,.055,.03],0);glow(F(u0-1.5,-.5,2.1),WARM,1.1,260);glow(F(u0+1.5,-.5,2.1),WARM,1.1,260);lamp(F(u0,-2,2.2),[1,.7,.42],.8,10)};
   hallBlock(140,44,11,3,-PI/2);hallBlock(235,-50,8,3,PI/2);
   {// chapel: nave, steep roof, small spire, tall lit window toward the road
    const o=at(318,40),F=frameAt([o[0],o[1],o[2]+.8],heading(318)+PI/2);
@@ -5375,17 +5553,34 @@ function buildRoad(){
   const b=s+2,w0=paved(s),w1=paved(b),N=s<A.t2b+20?6:8,flag=[1,s>6600&&walkAt(s+1)?1:0,s>6600&&crossAt(s+1)?1:0];
   for(let i=0;i<N;i++){const f=-1+2*i/N,g=-1+2*(i+1)/N;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],flag,1)}
  }put()};
- group({to:4300},()=>{strip(-48,2640);group({from:2360},()=>strip(2640,3480));buildPass()});strip(3480,roadEnd-8);
+ group({to:4300},()=>{strip(-8,2640);group({from:2360},()=>strip(2640,3480));buildPass()});strip(3480,roadEnd-8);
  if(typeof buildTunnels==='function')buildTunnels();
  if(typeof buildBridge==='function')buildBridge();
  if(typeof buildCity==='function')buildCity();
  sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);warmUp()
 }
-function setupRoute(){const lay=fresh;fresh=()=>thinTraffic(lay());if(typeof r==='object')r=fresh();if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}}
+function setupRoute(){const lay=fresh;fresh=()=>thinTraffic(lay());if(typeof r==='object')r=fresh();openingShots();if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}}
+// The opening's own camera on this road (the kit's shots, ../../racekit/race.js, stay as they are for the rest).
+// 0 to 4.4 s: from over the car park wall, the clock tower at eleven above the lit quad; then back and down to the Porsche at the gate,
+// where the kit's first shot takes over. Points are road coordinates; the tower stands at road (-24.55, -65), its dials at z 15.7.
+const OPEN={eye:[2.4,-4.5,15.8],at:[-12.6,-65,10.4],fov:32,till:4.4,round:[34,38],side:[.08,.05]};
+function openingShots(){
+ const lens=camera,shoot=take;let now=-1;
+ camera=(...a)=>{
+  if(now>=0&&now<OPEN.till){
+   const [e,l,f]=a,t=now,k=sm(.7,OPEN.till,t),d=sm(.3,3.7,t),up=sm(.9,OPEN.till,t),dir=(p,q)=>unit(sub(q,p)),eye=[mix(OPEN.eye[0]+.12*t,e[0],k),mix(OPEN.eye[1],e[1],k),mix(OPEN.eye[2],e[2],up)];
+   const u=dir(OPEN.eye,OPEN.at),v=dir(e,l),w=u.map((x,i)=>mix(x,v[i],d));return lens(eye,add(eye,mul(unit(w),20)),mix(OPEN.fov,f,k))}
+  // Vera's two close shots: the camera goes a little way round her, so the lit front of the school stands behind her and not only the wall
+  const n=now>=16.32&&now<17.57?0:now>=18.44&&now<19.56?1:-1;
+  if(n>=0){const [e,l,...o]=a,w=OPEN.round[n]*PI/180,x=e[0]-l[0],y=e[1]-l[1],c=[x*cos(w)+y*sin(w),y*cos(w)-x*sin(w)],k=OPEN.side[n]/hypot(...c);   // side: she stands a little left of the middle
+   return lens([l[0]+c[0]-c[1]*k,l[1]+c[1]+c[0]*k,e[2]],[l[0]-c[1]*k,l[1]+c[0]*k,l[2]],...o)}
+  return lens(...a)};
+ take=(t,...a)=>{now=t;try{return shoot(t,...a)}finally{now=-1}}
+}
 // Draws hidden frames along the whole road while the page loads, so no shader is compiled and no mesh uploaded during the race
 function warmUp(){
  const px=new Uint8Array(4);
- for(const t of [1,6,10,13,15,16.5,18,20]){take(t,fresh(),0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)} // the opening, Vera close up
+ for(const t of [.2,1,2.5,3.5,6,10,13,15,16.5,18,20]){take(t,fresh(),0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)} // the opening, Vera close up
  for(let s=0;s<A.end-60;s+=s<720?90:170){const S=fresh();S.s=s;S.b=s+12;S.bx=1.3;S.v=40;S.time=s/40;S.boost=.5;S.fire=1;S.damage=s%340?0:1;S.skid=s%510?0:1;S.brake=1;
   // one car of each kind near by, each with another driver
   [...new Map(S.tr.map(e=>[e.mesh,e])).values()].forEach((e,i)=>{e.s=s+16+i*12;e.ph=i*.15});
@@ -5863,6 +6058,90 @@ const BIKE=(()=>{
  return {BK,G0,GEAR,HEAD,fresh:bikeFresh,step:bikeStep,contact:bikeContact,crash:bikeCrash,drive,figure,rival,view}
 })();
 
+// The finish of the race picture: the scene is drawn into its own buffer, then the road and the roadside are blurred by how far they moved
+// while the shutter was open, bright lamps bloom, and the picture gets a light film finish. The player's vehicle and everyone driving the
+// same way stay sharp. #post=off draws straight to the screen, as before.
+const POST=(()=>{
+ const off=/[#&]post=off\b/.test(location.hash),SHUTTER=1/60,none={begin(){},end(){}};
+ if(off)return none;
+ let W=0,H=0,ms,col,dep,msF,F0,mask,maskF,bl=[],last=null,ok=true;
+ const tex=(w,h,i,f,t,filter)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);
+  for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,filter);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return x};
+ const target=(...t)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);t.forEach(([a,x])=>gl.framebufferTexture2D(gl.FRAMEBUFFER,a,gl.TEXTURE_2D,x,0));return f};
+ const rgba=(w,h)=>tex(w,h,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);
+ function size(w,h){
+  for(const x of [col,dep,mask,...bl.map(b=>b.x)])if(x)gl.deleteTexture(x);for(const f of [msF,F0,maskF,...bl.map(b=>b.f)])if(f)gl.deleteFramebuffer(f);if(ms)ms.forEach(r=>gl.deleteRenderbuffer(r));
+  W=w;H=h;const n=min(4,gl.getParameter(gl.MAX_SAMPLES));
+  msF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,msF);
+  ms=[[gl.RGBA8,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]].map(([f,a])=>{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,f,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,r);return r});
+  ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+  col=rgba(w,h);dep=tex(w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.NEAREST);F0=target([gl.COLOR_ATTACHMENT0,col],[gl.DEPTH_ATTACHMENT,dep]);
+  mask=rgba(w,h);maskF=target([gl.COLOR_ATTACHMENT0,mask]);
+  bl=[4,4,12,12].map(d=>{const x=rgba(max(1,w/d|0),max(1,h/d|0));return{x,f:target([gl.COLOR_ATTACHMENT0,x]),w:max(1,w/d|0),h:max(1,h/d|0)}});
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);last=null
+ }
+ const V=`out vec2 q;void main(){q=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(q*2.-1.,0.,1.);}`;
+ // how far each point of the still world moved across the picture while the shutter was open (rg), and what is a vehicle (b)
+ const move=program(V,`in vec2 q;uniform sampler2D dep;uniform vec3 eye,fwd,rgt,upv;uniform vec2 foc;uniform float near,k;uniform mat4 was,box[8];uniform vec4 dim[8];uniform int n;out vec4 frag;
+void main(){
+ float z=2.*near/max(1.00002-(texture(dep,q).r*2.-1.),1e-6);vec2 p=q*2.-1.;
+ vec3 w=eye+min(z,1500.)*(fwd+rgt*p.x*foc.x+upv*p.y*foc.y);float m=0.;
+ for(int i=0;i<n;i++){vec3 d=w-box[i][3].xyz,l=vec3(dot(d,box[i][0].xyz),dot(d,box[i][1].xyz),dot(d,box[i][2].xyz));
+  if(abs(l.x)<dim[i].x&&abs(l.y)<dim[i].y&&l.z>.05&&l.z<dim[i].z)m=1.;}
+ vec4 c=was*vec4(w,1.);vec2 v=c.w>.05?(q-(c.xy/c.w*.5+.5))*k:vec2(0.);float a=length(v*vec2(1.7778,1.));
+ v*=min(1.,.075/max(a,1e-5))*(1.-m);frag=vec4(v*6.+.5,m,1.);}`);
+ const bright=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
+void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 s=texture(src,q+px*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).rgb;float l=max(s.r,max(s.g,s.b));c+=s*smoothstep(.80,1.05,l);}frag=vec4(c*.25,1.);}`);
+ const soft=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
+void main(){vec3 c=texture(src,q).rgb*.227;c+=(texture(src,q+px*1.385).rgb+texture(src,q-px*1.385).rgb)*.316;c+=(texture(src,q+px*3.231).rgb+texture(src,q-px*3.231).rgb)*.0703;frag=vec4(c,1.);}`);
+ const last2=program(V,`in vec2 q;uniform sampler2D src,mov,b0,b1;uniform float time,blur,edge;out vec4 frag;
+float rnd(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+void main(){
+ vec4 m=texture(mov,q);vec3 c=texture(src,q).rgb;vec2 v=(m.xy-.5)/6.;
+ if(blur>0.&&m.b<.5&&length(v)>.0012){
+  float j=rnd(gl_FragCoord.xy)-.5,n=1.;
+  for(int i=0;i<12;i++){vec2 p=q+v*((float(i)+.5+j)/12.-.5);float w=1.-step(.5,texture(mov,p).b);c+=texture(src,p).rgb*w;n+=w;}
+  c/=n;
+ }
+ c+=texture(b0,q).rgb*.20+texture(b1,q).rgb*.17;
+ // film: shadows keep a little light, highlights roll off instead of clipping
+ c=c*1.02+.004;vec3 hi=max(c-.72,0.);c=min(c,.72)+.28*(1.-exp(-hi/.28));
+ float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.05);
+ c+=(rnd(gl_FragCoord.xy+floor(mod(time*24.,64.))*vec2(5.588,3.17))-.5)*.014;
+ frag=vec4(c,1.);}`);
+ const vao=gl.createVertexArray();
+ // roads draw their mirrors into a buffer of their own and then go back to the screen: while a frame is open, the screen is this buffer
+ let open=false;const bind=gl.bindFramebuffer.bind(gl);gl.bindFramebuffer=(a,f)=>bind(a,f===null&&open?msF:f);
+ const go=(f,w,h,pr,t)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);gl.useProgram(pr.p);Object.entries(t).forEach(([n,x],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(pr.u[n],i)});return pr.u};
+ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+ return{
+  begin(){open=false;if(W!==scene.width||H!==scene.height)size(scene.width,scene.height);open=ok;gl.bindFramebuffer(gl.FRAMEBUFFER,null)},
+  end(F,S,t){
+   if(!ok)return;open=false;
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,F0);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+   gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.bindVertexArray(vao);
+   // a cut, a standstill or a pause has no blur; while paused the last moving picture is kept as it was
+   const dt=last?t-last.t:0,cut=!last||dt<0||dt>.15||hypot(...sub(eye,last.eye))>max(2,160*dt);
+   if(last&&!dt)last.now=VP;else last={was:cut?null:last.now,dt,now:VP,eye,t};
+   const run=!F.phone&&t>=21&&last.was&&last.dt>0;
+   if(run){
+    const L=[[F.me?F.me.M:F.mc,F.me?'bike':'car']];if(F.slot)L.push([F.mb,'bike']);
+    for(const e of fleetList)if(L.length<8&&!e.me&&e.dir>0&&e.d<90)L.push([e.M,e.k,e.m]);
+    const u=go(maskF,W,H,move,{dep});gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.fwd,fwd);gl.uniform3fv(u.rgt,right);gl.uniform3fv(u.upv,topV);gl.uniform2f(u.foc,1/(focus*.5625),1/focus);
+    gl.uniform1f(u.near,nearZ);gl.uniform1f(u.k,min(3,SHUTTER/last.dt));gl.uniformMatrix4fv(u.was,false,last.was);gl.uniform1i(u.n,L.length);
+    gl.uniformMatrix4fv(u['box[0]'],false,L.flatMap(l=>l[0]));gl.uniform4fv(u['dim[0]'],L.flatMap(([M,k,m])=>k==='bike'?[1.15,1.5,2.2,0]:[1.25,max(2.55,(m&&m.len||0)*.5+.2),2.1,0]));tri()
+   }
+   for(const i of [0,2]){
+    const A=bl[i],B=bl[i+1];let u=go(A.f,A.w,A.h,i?soft:bright,{src:i?bl[0].x:col});gl.uniform2f(u.px,i?1/bl[0].w:1/W,i?1/bl[0].h:1/H);tri();
+    u=go(B.f,A.w,A.h,soft,{src:A.x});gl.uniform2f(u.px,1/A.w,0);tri();u=go(A.f,A.w,A.h,soft,{src:B.x});gl.uniform2f(u.px,0,1/A.h);tri()
+   }
+   const u=go(null,W,H,last2,{src:col,mov:mask,b0:bl[0].x,b1:bl[2].x});gl.uniform1f(u.time,t);gl.uniform1f(u.blur,run?1:0);tri();
+   for(let i=3;i>=0;i--){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,null)}
+   gl.bindVertexArray(null);gl.depthMask(true);gl.enable(gl.DEPTH_TEST)
+  }
+ }
+})();
+
 // ---------- route (racekit) ----------
 // A road may begin world.js with `const ROUTE={...}` (fields in README.md). With no ROUTE this is Ridge Gate exactly as approved:
 // one car, Vera's bike, the opening, the same stopwatch. ROUTE_TEST (written by pack.py) lays test settings over either.
@@ -6170,7 +6449,7 @@ function take(t,S=r,cameraMode=cam){
  }
  const eyeS=!RT.intro&&t>=0&&t<RT.t0?max(0,...RT.opponents.map(d=>d.g[0]))+30-22*sm(RT.fly,RT.t0,t):s-chaseDist;
  const mc=surface(s,x,h),mb=surface(slot?b:0,bx,bh);
- gl.viewport(0,0,scene.width,scene.height);gl.clearColor(.025,.03,.063,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ POST.begin();gl.viewport(0,0,scene.width,scene.height);gl.clearColor(.025,.03,.063,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  // the road shader lights and shadows one rival, the original bike; every other vehicle is listed in fleet() and lit by roadFX()
  const F={s,b,x,bx,mc,mb,phone,brake,slot,eyeS,glow:[]};
  // A road whose drawEnvironment takes a ninth argument draws a motorcycle's light and shadow under the player when it is 1.
@@ -6178,6 +6457,7 @@ function take(t,S=r,cameraMode=cam){
  if(fig)F.me={fig,M:mc,lit:drawEnvironment.length>8},F.helmet=cameraMode===3&&t>=19.56;
  if(!phone){drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
  pose(t,mc,mb,phone,s,b,S.turn,lean,brake,slot,slot?o0.d:null);
+ POST.end(F,S,t);
  return F
 }
 

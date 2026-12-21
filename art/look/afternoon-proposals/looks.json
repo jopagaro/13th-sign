@@ -1,5 +1,5 @@
 {
- "status": "proposed 21 December 2026, not approved, not in the game",
+ "status": "tucker A, elliot A and finch C chosen, in opening/people/cast",
  "use": "Copy one option's look over a person's own look (makeChar(x,y,h,{...look}) or CROWD.s.info.looks.<id> / CROWD.t.info.looks.<id>). model 's' and 't' are opening/people/cast/s.json and t.json.",
  "characters": {
   "tucker": {"recommended": "A", "options": {

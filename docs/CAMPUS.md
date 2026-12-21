@@ -10,7 +10,7 @@ One school, seen from nine places. Anything that shows the Academy, inside or ou
 ## The idea in four lines
 
 1. The school is **one ring of buildings round one quad**, with **one clock tower** in the middle of its east side.
-2. The tower's building, **Main**, has two faces. The **east front** (1887) is plain Georgian: three floors of white sash windows with dark shutters, dormers, a columned door. That is what every road sees.
+2. The tower's building, **Main**, has two faces. The **east front** (1887) is plain Georgian: three floors of white sash windows with dark shutters, dormers, a columned door. Ridge Gate sees it; Keep Up starts outside the Lodge Gate instead (see Gates).
 3. The **quad side** and the other three ranges (1912) are collegiate Gothic in the same brick and the same stone: pointed windows, buttresses, battlements, a cloister, a chapel.
 4. Above the roofs there is no Gothic left on the tower. Brick, pale quoins, the gold-rimmed dial, a low slate roof, a small brick lantern with a pyramid cap and a gilt finial. **That top is the school's signature: it is the same from every side, every road and every window.**
 
@@ -114,7 +114,7 @@ Founded **1887** everywhere: gate plates, classroom portrait, boards. Arms: gold
 - **Front Gates:** 392 m down the avenue from the steps. Two stone piers 3.5 m high with caps and lanterns, black iron leaves standing open, low estate wall curving away each side. Board: REDWOOD ACADEMY, 1887.
 - **Avenue:** 9.8 m of asphalt with pale kerbs, leaves the forecourt eastward on the line y = -5.8. Iron lanterns, clipped hedge by the house, then lawns. Maples (gold in October) along the drive, redwoods behind them and round the forecourt.
 - **Forecourt:** in front of the east steps, x 36 to 62, low balustrades either side.
-- **Lodge Gate** (0, -57): the closed iron pair at the bottom of the car park, 5.8 m wide, under an arch of iron with the crest. Outside it a lane runs east and north, round the south end of Main, to the forecourt. That is how the Porsche gets from the car park to the front steps between the courtyard and Keep Up.
+- **Lodge Gate** (0, -57): the closed iron pair at the bottom of the car park, 5.8 m wide, under an arch of iron with the crest. Outside it a lane runs south through the redwoods to the avenue and the Front Gates. **Keep Up starts on that lane**, 8 m outside the gate with the gate axis on road x = -1, the gates standing open: looking back from the grid you see the car park, the Lodge, the gatehouse and the tower's top. Vera rides out through the gate. (Before 21 Dec 2026 the race started at Main's east front.)
 - **Car park walls:** brick, 2.5 m, stone cap. There is a plank door in each side wall at y -42.1, where the hedge is broken: the west one to the Athletic Building, the east one to the forecourt and faculty parking.
 - **Lamps:** one pattern. Black iron post 3.9 m high with a four-sided lantern. On walls, the same lantern on a bracket. Positions in the quad are in `layout.js` and `scene.js`.
 - **Quad trees:** three redwoods, at (-11, 10.6), (11.6, -9.8) and (11.2, 10.8), 23, 20 and 15 m.
