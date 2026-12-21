@@ -30,8 +30,14 @@ if {'hall','yard'} <= set(only):
     description,light=parts.data(root)
     wing={'wing':description}
     z['wingLight']=light
+import importlib.util
+def _load(path):
+    spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',) if p.exists()]
 def make_scene(name):
     scene = src[name][0](read)
+    for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene
+        if hasattr(patch, name): getattr(patch, name)(scene)
     if cast:
         cast.scene(scene, cast.bones if name in ('classroom', 'wing') else 126)   # the wing is built from the classroom's code
         if name == 'classroom':
@@ -39,7 +45,7 @@ def make_scene(name):
     return adapt.wrap(scene)
 
 code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(make_scene(k) for k in only)
-libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
+libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','writing/friday-afternoon/dialogue-friday-afternoon.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
 # the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
 gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
 from courtyard.daypack import day_assets
@@ -64,15 +70,19 @@ if cast:
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
-out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':json.loads(words),'zip':z,'yard':yard,'yardWords':yardWords,**wing, **({'people': people} if people else {})})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'return.js').read_text(),entry]))
+# Elliot is in the corridor at night too (people.py): who he is first, then the rest
+hallWords=json.loads(words);el=next(t for t in json.loads(read('writing/hall-friday-night.json'))['talk'] if t['id']=='elliot');st=el['state']
+hallWords['hall'].append({'id':'elliot','state':[st[1],st[0],*st[2:]],'repeat':el['repeat']})
+out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+dump({'info':info,'atlas':atlas,'hall':data,'hallWords':hallWords,'zip':z,'yard':yard,'yardWords':yardWords,**wing, **({'people': people} if people else {})})+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[code,(r/'shell.js').read_text(),(r/'return.js').read_text(),entry]))
 if cast:
     out += '<script type="text/plain" id="school-asset-credits">\n' + (r/'people/LICENSES-school.txt').read_text() + '</script>\n'
 if preview or cast:
     out = re.sub(r'(?m)^[ 	]+$', '', out)
 assert '/Users/' not in out
-output = r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')
+import os
+output = Path(os.environ['OPENING_OUT']) if os.environ.get('OPENING_OUT') else r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')   # OPENING_OUT: write the page elsewhere (it opens from any folder beside the game's)
 output.write_text(out)
 print('wrote', len(out)//1024, 'kB')

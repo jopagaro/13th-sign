@@ -1,0 +1,21 @@
+{
+ "status": "proposed 21 December 2026, not approved, not in the game",
+ "use": "Copy one option's look over a person's own look (makeChar(x,y,h,{...look}) or CROWD.s.info.looks.<id> / CROWD.t.info.looks.<id>). model 's' and 't' are opening/people/cast/s.json and t.json.",
+ "characters": {
+  "tucker": {"recommended": "A", "options": {
+   "A": {"model": "s", "outfit": "blazer", "face": 15, "sweater": [0.038, 0.053, 0.108], "trousers": [0.045, 0.047, 0.056], "shirt": [0.74, 0.75, 0.74], "skin": [1, 1, 1], "hair": [0.105, 0.06, 0.036], "shoe": [0.022, 0.02, 0.02], "metal": [0.122, 0.01, 0.016], "tall": 0.985, "build": [0.95, 0.94, 0.94], "hairdo": "charlie", "extras": []},
+   "B": {"model": "s", "outfit": "jumper", "face": 11, "sweater": [0.16, 0.165, 0.175], "trousers": [0.045, 0.047, 0.056], "shirt": [0.74, 0.75, 0.74], "skin": [1, 1, 1], "hair": [0.105, 0.06, 0.036], "shoe": [0.022, 0.02, 0.02], "metal": [0.122, 0.01, 0.016], "tall": 0.99, "build": [0.97, 0.96, 0.97], "hairdo": "charlie", "extras": []},
+   "C": {"model": "s", "outfit": "shirt_tie", "face": 17, "sweater": [0.05, 0.042, 0.04], "trousers": [0.045, 0.047, 0.056], "shirt": [0.74, 0.75, 0.74], "skin": [1, 1, 1], "hair": [0.105, 0.06, 0.036], "shoe": [0.022, 0.02, 0.02], "metal": [0.122, 0.01, 0.016], "tall": 0.985, "build": [0.95, 0.94, 0.94], "hairdo": "charlie", "extras": []}
+  }},
+  "elliot": {"recommended": "A", "options": {
+   "A": {"model": "s", "outfit": "jumper", "face": 16, "sweater": [0.037, 0.053, 0.114], "trousers": [0.5, 0.42, 0.305], "shirt": [0.46, 0.58, 0.82], "skin": [1, 1, 1], "hair": [0.15, 0.09, 0.054], "shoe": [0.14, 0.065, 0.032], "metal": [0.122, 0.01, 0.016], "tall": 1.012, "build": [1, 0.96, 0.98], "hairdo": "regent-a", "extras": []},
+   "B": {"model": "s", "outfit": "jumper", "face": 17, "sweater": [0.037, 0.053, 0.114], "trousers": [0.5, 0.42, 0.305], "shirt": [0.46, 0.58, 0.82], "skin": [1, 1, 1], "hair": [0.066, 0.04, 0.026], "shoe": [0.14, 0.065, 0.032], "metal": [0.122, 0.01, 0.016], "tall": 1.012, "build": [0.98, 0.95, 0.96], "hairdo": "regent-c", "extras": ["glasses_s11"]},
+   "C": {"model": "s", "outfit": "jumper", "face": 7, "sweater": [0.037, 0.053, 0.114], "trousers": [0.5, 0.42, 0.305], "shirt": [0.46, 0.58, 0.82], "skin": [1, 1, 1], "hair": [0.2, 0.122, 0.07], "shoe": [0.14, 0.065, 0.032], "metal": [0.122, 0.01, 0.016], "tall": 1.0, "build": [0.97, 0.94, 0.95], "hairdo": "regent-c", "extras": []}
+  }},
+  "finch": {"recommended": "C", "options": {
+   "A": {"model": "t", "outfit": "caldwell", "face": 1, "hairdo": "twist", "skin": [1.0, 1.03, 1.08], "hair": [2.5, 4.1, 6.6], "sweater": [0.022, 0.058, 0.036], "shirt": [0.66, 0.66, 0.64], "trousers": [0.05, 0.05, 0.055], "shoe": [0.03, 0.022, 0.018], "metal": [0.5, 0.52, 0.55], "tall": 1.02, "build": [0.88, 0.84, 0.82]},
+   "B": {"model": "t", "outfit": "sinclair", "face": 1, "hairdo": "twist", "skin": [1.0, 1.03, 1.08], "hair": [2.5, 4.1, 6.6], "sweater": [0.022, 0.058, 0.036], "shirt": [0.6, 0.6, 0.56], "trousers": [0.03, 0.03, 0.034], "shoe": [0.014, 0.014, 0.016], "metal": [0.5, 0.52, 0.55], "tall": 1.02, "build": [0.88, 0.86, 0.82]},
+   "C": {"model": "t", "outfit": "caldwell", "face": 1, "hairdo": "twist", "skin": [1.0, 1.03, 1.08], "hair": [2.5, 4.1, 6.6], "sweater": [0.022, 0.058, 0.036], "shirt": [0.02, 0.022, 0.024], "trousers": [0.03, 0.04, 0.034], "shoe": [0.03, 0.022, 0.018], "metal": [0.05, 0.05, 0.055], "tall": 1.02, "build": [0.86, 0.82, 0.8]}
+  }}
+ }
+}

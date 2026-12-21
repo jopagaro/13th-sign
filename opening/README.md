@@ -14,6 +14,8 @@ and Mrs. Caldwell come from the packed North Hall page, so build `dorm/` first.
 | `shell.js` | the stage: one WebGL context, the scenes side by side, doorways, swinging doors, the hand-over, the camera at a door, picture size |
 | `main.js` | the director: what opens when, the bed and the evening, missions and saves, what is loaded for each step and when it is given back |
 | `lobby.js` | the ground floor of North Hall and the lower stairs, built in the hall's own scene with its own pieces |
+| `afternoon.js` | the errand, the library's doors and people, the Regents, Darius and Theo, what is said in passing |
+| `backstair/` | the green door in the quad and the stair behind it, up to the corridor by 207 |
 | `day.js` | the light in Room 207 at any hour from 3:30 PM to 10:38 PM |
 | `roomshade.js`, `fast.py` | the same shadows as in the scenes, made cheaper |
 
@@ -25,6 +27,12 @@ also fades him at a doorway). A new body goes in there; each scene still poses i
 
 **The bed and the evening.** In Room 207 by day E anywhere in the room sends him to the bed, round the furniture. Twenty seconds without a key or the mouse do the same. A movement
 key on the way stops him at once. Then the light goes from 3:30 PM to 10:38 PM in about seven seconds. Once a player has seen that (`localStorage` `s13-evening`), E hurries it along.
+
+**The afternoon** (`afternoon.js`, words in `../writing/friday-afternoon/SCRIPT.md`). 3:32 to 3:50 PM, inside the step `hall` and optional: Tucker at the foot of the tower
+stair, the library (`wing/library.js`), the four Regents in the quad, the green door and the back stair (`backstair/`). It hangs on `HOOKS` in `main.js` (`connect`, `start`, `step`,
+`crossed`). It keeps `lib.book`, `lib.met` and `shortcut.back` in the save, and the `dlg.<id>` flag of every conversation. Two noises in the library (running, the pale boards of the
+gallery) get a word from the desk; the third puts him out. If the errand was left undone, Charlie's texts are on the phone at 10:38. The people in the quad are added by day only.
+Tucker, Elliot, Mrs. Finch, Max, Louis, Gus and Jasper are played by others from the cast until their looks are chosen: `../art/look/afternoon-proposals/`.
 
 **Picture size.** Behind the loading card the costliest views are drawn a few times and timed (`measure()`); that sets the size for the whole walk, up to 4.2 million points.
 Changing the size takes about a tenth of a second, so it is only made smaller, or put back, while he stands still, unless a great many frames come late.

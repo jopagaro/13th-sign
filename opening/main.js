@@ -5,11 +5,15 @@ const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
 const at=n=>scenes[n]&&scenes[n].scene,far=(p,q)=>Math.hypot(p.x-q[0],p.y-q[1]);
 const schoolwalk=typeof installSchoolwalk==='function';
+// what other files add to the walk (afternoon.js, backstair/join.js): connect(leaf, id) once the doors are hung, start(id) when the picture comes up,
+// step(dt, env, player) every frame, crossed(doorway, from, to) at a doorway (return true and nothing else is done there)
+const HOOKS={connect:[],start:[],step:[],crossed:[]};
 const D={};                                         // the three doors: en (English), r7 (Room 207), out (the front doors)
 const director={lapse:0,day:true,
  goal:()=>$S.goal(),
  // ---------- through a doorway
  crossed(d,from,to){const n=to.name;
+  for(const f of HOOKS.crossed)if(f(d,from,to))return;
   if(schoolwalk&&schoolwalkCrossed(d,from,to))return;
   if(this.home){
    if(n==='room'){scene13('dorm-night',{fade:2});if(stp()==='service-entrance')$S.goal()}
@@ -39,7 +43,7 @@ const director={lapse:0,day:true,
   if(D.r7&&D.r7.d.isOpen){D.r7.swing(0);return}
   if(this.home){if(!this.ending){this.ending=true;lightsOut()}return}
   // the light itself
-  this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=15.5+7.1334*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
+  this.from??=Math.max(15.5,Math.min(17,$S.time.get()/60));this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=this.from+(22.6334-this.from)*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
   const now=Math.floor(h*60+1e-6);if(now!==$S.time.get()&&stp()==='hall')$S.time.set(now);s.$('now').textContent=$S.time.label();const c=document.querySelector('.s13-card .c');if(this.card&&c)c.textContent=$S.time.label();
   if(k>.5&&!this.card){this.card=1;$S.ui.card({date:$S.time.dateLabel(),title:'Front Gates',sub:$S.time.label()},4700)}
   if(k>=1){try{localStorage.setItem('s13-evening','1')}catch(x){}R.sit=false;s.rise=0;this.night();$S.goal()}},
@@ -59,6 +63,7 @@ const director={lapse:0,day:true,
  // ---------- every frame
  step(dt){if(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
+  for(const f of HOOKS.step)f(dt,a,p);
   if(schoolwalk&&schoolwalkStep(a,p))return;
   // a door shuts once he and the camera are well through it, and opens again if he turns back while it is still closing
   for(const k in D){const o=D[k],d=o.d;if(!d.isOpen||!cam)continue;const [ds,dt_]=d.local(a,p.x,p.y),[cs]=d.local(a,cam[0],cam[1]),r=Math.hypot(ds,dt_);
@@ -113,7 +118,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  const times=window.times={unpack:performance.now()-t0};
  if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H,...cast},{WRITING:PACK.hallWords})}
  if(need.includes('classroom'))makeScene('classroom',{...hero(),...cast,...(vera?{women:vera}:{})});if(need.includes('room'))makeScene('room',{...hero(),...cast});
- if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y})}
+ if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y,...(id==='classroom'||id==='hall'?cast:{})})}
  if(need.includes('wing'))await installSchoolwalk(hero,PACK,Z);
  PACK.zip=PACK.hall=PACK.yard=PACK.people=null;
  for(const n of need){scenes[n].home=id==='service-entrance';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
@@ -130,6 +135,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  else if(H)leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75);
  if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1})}
  if(at('wing'))connectSchoolCampus(leaf);
+ for(const f of HOOKS.connect)f(leaf,id);
  if(id==='service-entrance'){
   const panel=leaf(scenes.hall,H.LEAFS,[H.CX0+.065,H.SIDEY-H.SIDEW],-PI/2);
   D.service=door(doorway('service',
@@ -161,5 +167,5 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  else{active=scenes.yard;Y.reset();director.outside()}
  for(const n in scenes)scenes[n].host.style.opacity=0;active.host.style.opacity=1;
  last=performance.now();requestAnimationFrame(loop);times.all=performance.now()-t0;window.ready=true;
- $S.manual=false;$S.ui.card(card,skipCard?50:1500);setTimeout(()=>$S.ui.fade(false),120);if(st.onEnter)st.onEnter($S,{first:$S.state.entered!==id})})().catch(e=>{console.error(e.stack||e);window.ready='failed '+e.message});
+ $S.manual=false;$S.ui.card(card,skipCard?50:1500);setTimeout(()=>$S.ui.fade(false),120);if(st.onEnter)st.onEnter($S,{first:$S.state.entered!==id});for(const f of HOOKS.start)f(id)})().catch(e=>{console.error(e.stack||e);window.ready='failed '+e.message});
 function $now(R){R.$('place').innerHTML='<b>Room 207</b>North Hall \u00b7 <span id="now"></span>'}

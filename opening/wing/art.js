@@ -29,4 +29,8 @@ function art(heroImg,pics){const c=document.createElement('canvas');c.width=AW;c
  on(A.menu,(w,h)=>{x.fillStyle='#fbf7ea';x.fillRect(0,0,w,h);x.strokeStyle='#7a1420';x.lineWidth=2;x.strokeRect(8,8,w-16,h-16);T1('Great Hall',w/2,34,20,'#7a1420');T1('Friday supper',w/2,60,14,'#22242c','italic');['Tomato soup','Roast chicken','Sole meuni\u00e8re','Potatoes, green beans','Apple crumble'].forEach((t,i)=>T1(t,w/2,98+i*26,13,'#22242c',''));T1('6:00 to 7:15',w/2,246,13)});
  const brass=(w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#dcc070');g.addColorStop(.5,'#b08a3c');g.addColorStop(1,'#8f6d28');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='#5a4012';x.lineWidth=2;x.strokeRect(3,3,w-6,h-6);x.fillStyle='#2a1a06'};
  for(const [q,n,t] of [[A.p12,'12','ENGLISH'],[A.p11,'11','MATHEMATICS'],[A.p10,'10','HISTORY'],[A.p9,'9','LATIN']])on(q,(w,h)=>{brass(w,h);serif(44);x.fillText(n,w/2,34);serif(16);x.fillText(t,w/2,70)});
- on(A.case_,(w,h)=>{brass(w,h);serif(30);x.fillText('FOR THE HONOUR OF THE SCHOOL',w/2,h/2+1)});return c}
+ on(A.case_,(w,h)=>{brass(w,h);serif(30);x.fillText('FOR THE HONOUR OF THE SCHOOL',w/2,h/2+1)});
+ // the library: the plate over its doors, the range plates on the ends of the stacks, the board that asks for silence
+ on(A.libplate,(w,h)=>{brass(w,h);serif(46);x.fillText('LIBRARY',w/2,h/2+3)});
+ for(const [q,s] of [[A.r100,'100 \u2013 199'],[A.r200,'200 \u2013 399'],[A.r300,'400 \u2013 599'],[A.r400,'600 \u2013 799'],[A.r800,'800 \u2013 809'],[A.r810,'810 \u2013 819'],[A.r820,'820 \u2013 829'],[A.r830,'830 \u2013 899']])on(q,(w,h)=>{brass(w,h);serif(31);x.fillText(s,w/2,h/2+2)});
+ on(A.silence,(w,h)=>{wood(w,h);x.strokeStyle=gold;x.lineWidth=2;x.strokeRect(6,6,w-12,h-12);x.fillStyle=gold;serif(40);x.fillText('SILENCE',w/2,h/2-8);serif(15,'italic');x.fillText('in the reading room, please',w/2,h/2+28)});return c}
