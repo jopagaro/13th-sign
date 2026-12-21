@@ -95,28 +95,33 @@ function raceStep(r,h,a){
  const throttle=clamp(+a.gas||0),brake=clamp(+a.brake||0),hand=!!a.slide&&v>9;
  r.turn=ease(r.turn,k,hand?11:8,h);r.brake=ease(r.brake,brake||+hand,17,h);
  const boost=!!a.boost&&r.boost>0&&v>8&&throttle&& !brake;
- r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:hand?.068:0)*h);
+ // arcade handling: steering into a bend gets help, and a slide into it is the quick way round (it fills the boost)
+ const into=clamp(k*sign(curve))*sm(.002,.012,abs(curve)),drifting=hand&&into>.3;
+ r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:drifting?.3*sm(14,30,v):hand?.068:0)*h);
+ // a held slide into a bend ends in a kick of speed when it is let go: the longer and cleaner, the bigger (up to 4.5 m/s)
+ r.dt=drifting?(r.dt||0)+h:hand?(r.dt||0):0;if(!hand&&r.held>.45&&!ended){r.v+=min(4.5,(r.held-.3)*3.2);r.kick=1}r.held=hand?r.dt:0;r.kick=max(0,(r.kick||0)-2*h);if(r.kick>0)r.fire=max(r.fire,r.kick);   // the exhaust flares with it
  r.skid=ease(r.skid,hand?1:clamp((abs(r.turn)*v-34)*.052+brake*.32),10,h);
  r.shift=max(0,r.shift-h);r.damage=max(0,r.damage-2*h);
  let lim=[0,15.4,26,37,48,61.4],g=r.gear;
  if(!r.shift&&(v>lim[g]&&g<5||g>1&&v<lim[g-1]*.86)){r.gear+=v>lim[g]?1:-1;r.shift=.18}
  r.rpm=ease(r.rpm,min(7400,980+v/lim[r.gear]*5560+throttle*410+820*r.skid),15,h);
- let force=throttle*(r.shift>0?2.2:10.4-4.1*v/60)-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*4.21-14*max(0,abs(x)-W.soft);
+ let force=throttle*(r.shift>0?2.2:10.4-4.1*v/60)-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*(drifting?1.5:4.21)-14*max(0,abs(x)-W.soft);
  // cruise: never past the far edge of the parking zone, the car brakes itself when it is about to
  if(RT.park&&!ended){const need=v*v/(2*max(.6,RT.park.to-1-s));if(need>11||s>RT.park.to-2)force-=min(34,need*1.12+(s>RT.park.to-2?14:0))*clamp(v/1.5)}
  r.v=clamp(r.v+h*force,0,boost?68:max(59.2,v-h*6));
- let yawTarget=r.turn*(.245+hand*.29)-curve*v*.19;
+ const hold=1-.42*into;   // how much of the bend's outward pull is left when steering into it
+ let yawTarget=r.turn*(.245+hand*.34)-curve*v*.19*hold;
  r.yaw=ease(r.yaw,yawTarget,hand?6:10,h);
- let targetV=sin(r.yaw)*min(34,v*.945)-.108*curve*v*v;
+ let targetV=sin(r.yaw)*min(34,v*.945)-.108*curve*v*v*hold;
  r.vel=ease(r.vel,targetV,hand?3.4:8.7,h);
  r.roll=ease(r.roll,r.turn*.032+curve*v*.065,5,h);
  r.x+=r.vel*h;
  if(abs(r.x)>W.rail){
  r.x=W.in*sign(r.x);
- if(r.damage<=0){r.v*=.78;r.damage=1}
+ if(r.damage<=0){r.v*=.9;r.damage=1}
  r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-.12*sign(r.x)
  }
- r.s+=h*r.v*(1-r.skid*.075)*cos(r.yaw*.64);
+ r.s+=h*r.v*(1-r.skid*(drifting?.035:.075))*cos(r.yaw*.64);
  }
  // everything close enough to matter to anyone this step
  const near=T.length?r.ents.filter(e=>e.k!=='traffic'||abs(e.s-s)<830):O;

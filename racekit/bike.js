@@ -24,13 +24,15 @@ const BIKE=(()=>{
   brakeF:12.6,brakeR:4.2,stopK:.95,
   // tyres
   mu:1.32,muVerge:.8,leanGrip:.97,
-  grip:2.45,           // racekit: cornering force for a given lean, times the real figure, so the bike lives at the kit's race pace
-  slideK:2.1,slideDead:1.04,slideRec:1.1,aids:.9,
+  grip:2.9,           // racekit: cornering force for a given lean, times the real figure, so the bike lives at the kit's race pace
+  slideK:1.2,slideDead:1.2,slideRec:2.2,aids:1,
+  arcade:1,            // cornering slides scrub speed but never throw the rider off; only hard knocks do
+  bars:0,slideTurn:.75, // turn the handlebars add of their own; extra turn with the rear brake (Space) held, a power slide
   // lean
   leanCap:52*PI/180,lock:1/3.2,
-  leanRate:[2.05,1.25],leanAcc:15,leanW:7.5,leanZ:.95,gyroV:95,
-  keyRise:1.7,keyFlip:4.2,keyFall:3.2,
-  assist:.8,look:.32,alignT:1.4,
+  leanRate:[2.8,1.8],leanAcc:24,leanW:7.5,leanZ:.95,gyroV:95,
+  keyRise:4,keyFlip:7,keyFall:6,
+  assist:1,look:.32,alignT:1.4,
   // wheelie
   whSoft:.16,whCap:.38,whP:6,whD:1.3,whDamp:.6,
   // road edge
@@ -94,7 +96,8 @@ const BIKE=(()=>{
   const hard=min(B.leanCap+.05,leanStatic+.03);  // low-speed balance: lean can never exceed what the speed supports
   if(abs(q.lean)>hard){q.lean=sign(q.lean)*hard;if(q.leanV*q.lean>0)q.leanV=0}
   const kLean=clamp(GL*tan(q.lean)/max(v*v,4),-B.lock,B.lock);
-  const kap=mix(q.steer*B.lock,kLean,sm(1.5,5,v)),alat=v*v*kap;
+  // arcade: the bars add some turn of their own, more with the rear brake held (a power slide); past the tyres' grip it scrubs speed instead
+  const kap=clamp(mix(q.steer*B.lock,kLean,sm(1.5,5,v))+(B.arcade?q.steer*B.lock*(B.bars+B.slideTurn*q.rb)*sm(5,15,v):0),-B.lock,B.lock),alat=v*v*kap;
   // ---- slipstream ----
   let draft=0;
   if(others)for(const o of others){const d=o.s-q.s;if(d>1.5&&d<B.draftLen)draft=max(draft,(1-d/B.draftLen)*max(0,1-abs(o.x-q.x)/B.draftW)*(o.hole||.7))}
@@ -150,6 +153,7 @@ const BIKE=(()=>{
   q.slideF=max(0,q.slideF+h*(ex>0?B.slideK*ex*wF/(wF+wR):-B.slideRec));
   q.slideR=max(0,q.slideR+h*(ex>0?B.slideK*ex*wR/(wF+wR):-B.slideRec)+h*(spinR?leaned*.5:0));
   q.drift=ease(q.drift,sign(q.lean)*(min(.5,.42*q.slideR+.09*leaned*sm(.96,1.2,uR*max(1,over)))-.12*q.slideF),7,h);
+  if(B.arcade){q.slideF=min(q.slideF,.9);q.slideR=min(q.slideR,.9)}
   if(q.slideF>=1||q.slideR>=1){bikeCrash(q);if(q.crash)return;q.slideF=min(q.slideF,1);q.slideR=min(q.slideR,1)}
   // ---- longitudinal ----
   const ax=(Fxr+Fxf-Fd)/m-2.6*(q.slideF+q.slideR)*sm(0,2,v);
@@ -172,7 +176,7 @@ const BIKE=(()=>{
   if(abs(xn)>rail){
    const side=sign(xn),into=q.v*sin(q.e)*side;
    q.x-=xn-rail*side;
-   if(into>7){q.v*=.8;bikeCrash(q)}
+   if(into>(B.arcade?24:7)){q.v*=.8;bikeCrash(q)}
    if(!q.crash){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);q.lean*=.6;q.leanV=0;q.steer*=.4}
   }
  }
@@ -189,7 +193,7 @@ const BIKE=(()=>{
   if(ended){p.safe=1;k*=.35;if(p.v<.6)p.v=0}   // the run is over: roll over to the kerb gently, nobody falls off now
   // half-way values come from a stick: follow it directly instead of ramping up as for a key
   p.stick=k%1?1:k?p.stick:0;
-  const act={gas,brake,rear:a.slide?1:0,left:a.left,right:a.right,tuck:gas>.9&&!brake&&p.v>29&&abs(p.lean)<.45};
+  const act={gas,brake,rear:a.slide?(BK.arcade?.4:1):0,left:a.left,right:a.right,tuck:gas>.9&&!brake&&p.v>29&&abs(p.lean)<.45};
   if(p.stick)act.steer=sign(k)*abs(k)**1.2;
   const boost=!!a.boost&&r.boost>0&&p.v>8&&gas>0&&!brake&&!p.crash;
   r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:.012)*h);
