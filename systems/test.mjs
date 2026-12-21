@@ -17,7 +17,7 @@ function world({ page = '/game/systems/demo.html', hash = '', store = new Map(),
   vm.runInContext('var window = globalThis;', ctx);
   for (const [name, code] of src) vm.runInContext(code, ctx, { filename: name });
   const S = sandbox.Sign13;
-  const w = { S, store, went: null, hash, page, data: sandbox.Sign13Data };
+  const w = { S, breakEscape() { vm.runInContext('escape = unescape = function () { return 0; };', ctx); }, store, went: null, hash, page, data: sandbox.Sign13Data };
   Object.assign(S._env, {
     storage() { if (blocked) throw new Error('SecurityError'); return { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => { store.delete(k); } }; },
     hash: () => w.hash, setHash: h => { w.hash = h === '#' ? '' : h; }, page: () => w.page,
@@ -174,6 +174,12 @@ test('save/load: a page opened with #alone leaves the saved run as it is', async
   w = world({ page: '/game/opening/The-13th-Sign-Opening.html', store, hash: '#alone' }); w.S.boot(); w.S.mission.start('friday', 'courtyard'); w.S.goal(); await w.S.settled();
   assert.match(w.went, /#alone&m=friday&s=keep-up&sv=/); w = follow(w); w.S.boot();
   assert.equal(w.S.mission.step().id, 'keep-up'); assert.equal(w.S.mission.here, true); assert.equal(store.get('sign13.save'), saved);
+});
+
+test('save/load: a carried run survives a page with its own escape() (the fire escapes on the road to Siberia)', async () => {
+  let w = world({ page: '/game/routes/aries/The-13th-Sign-Aries.html', hash: '#alone&m=friday&s=aries' }); w.S.boot();
+  w.S.flag('said', 'Vera’s “yes” é 🙂'); w.S.goal(); await w.S.settled(); w = follow(w);
+  w.breakEscape(); w.S.boot(); assert.equal(w.S.mission.step().id, 'cruise'); assert.ok(w.S.state.done.includes('aries')); assert.equal(w.S.flag('said'), 'Vera’s “yes” é 🙂');
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from

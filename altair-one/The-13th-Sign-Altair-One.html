@@ -2421,14 +2421,15 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
   Object.defineProperty(S, 'state', { get() { return st; } });
 
   function b64e(str) {
-    const bin = unescape(encodeURIComponent(str));
+    // no escape()/unescape() here: a page may have a function of that name (the fire escapes of the city), and the carried save was lost there
+    const bin = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (m, x) => String.fromCharCode(parseInt(x, 16)));
     const b = root.btoa ? root.btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
     return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function b64d(str) {
     str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '=';
     const bin = root.atob ? root.atob(str) : Buffer.from(str, 'base64').toString('binary');
-    return decodeURIComponent(escape(bin));
+    return decodeURIComponent(bin.replace(/[^]/g, c => '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2)));
   }
   function valid(o) { return !!o && typeof o === 'object' && o.v === 1 && typeof o.flags === 'object'; }
   function parseBlob(json) { try { const o = typeof json === 'string' ? JSON.parse(json) : json; return valid(o) ? o : null; } catch (err) { return null; } }
