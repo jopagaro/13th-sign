@@ -2,6 +2,8 @@
 // The 13th Sign: SIBERIA, the underground club. On-foot engine from the dorm demo (WebGL 2, no libraries); the place is in geo.js, bikes.js, scene.js, people.js, art.js.
 const DATA=window.DATA,testing=location.search.includes('test');
 const cv=document.getElementById('scene'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,preserveDrawingBuffer:testing});
+// "flat" values taken from a triangle's first corner: with the usual last corner WebKit on a Mac rewrites and keeps every index list it draws (the school took 8 GB instead of 2.4, and was shut down at 8)
+{const e=gl&&gl.getExtension('WEBGL_provoking_vertex');if(e)e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL)}
 const {sin,cos,min,max,abs,PI,hypot,atan2,exp,floor,sqrt,random}=Math;
 const W=3.6,HW=W/2,LEN=40,HT=3.3,SC=1.088,NL=21;
 const clamp=(x,a,b)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;

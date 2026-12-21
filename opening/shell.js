@@ -4,6 +4,8 @@
 // it has the player, and one WebGL context, one model of Eli and one picture atlas that all of them share.
 const cv=document.getElementById('scene'),stage=document.getElementById('stage');
 const GL=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+// "flat" values taken from a triangle's first corner: with the usual last corner WebKit on a Mac rewrites and keeps every index list it draws (the school took 8 GB instead of 2.4, and was shut down at 8)
+{const e=GL&&GL.getExtension('WEBGL_provoking_vertex');if(e)e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL)}
 if(window.LOOK)LOOK.init(GL,cv);                   // look test only (look= in the address); see look.js
 const SHARED={bin:null,anim:null,info:null,img:null,atlas:null,vao:null};
 const scenes={};let active=null;                    // the scene that has the player

@@ -1,5 +1,7 @@
 const scene=document.querySelector('#scene'),hud=document.querySelector('#hud'),ctx=hud.getContext('2d');
 const gl=scene.getContext('webgl2',{alpha:false,antialias:!testing,preserveDrawingBuffer:testing,powerPreference:'high-performance'});
+// "flat" values taken from a triangle's first corner: with the usual last corner WebKit on a Mac rewrites and keeps every index list it draws (the school took 8 GB instead of 2.4, and was shut down at 8)
+{const e=gl&&gl.getExtension('WEBGL_provoking_vertex');if(e)e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL)}
 if(!gl)throw Error('Open the saved HTML in Safari or Chrome with WebGL 2 enabled.');
 const {sin,cos,tan,sqrt,atan,atan2,abs,exp,hypot,min,max,floor,round,PI,sign,pow}=Math,TAU=2*PI;
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{let q=clamp((x-a)/(b-a));return q*q*(3-2*q)},ease=(x,t,k,d)=>mix(x,t,1-exp(-d*k)),pulse=x=>exp(-x*x);

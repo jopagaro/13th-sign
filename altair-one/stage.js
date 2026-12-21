@@ -3,6 +3,8 @@
 // by adapt.py) and is handed a few stand-ins: its own small document for the words on the screen, key events only while it has the player, one WebGL context and one set of people.
 const cv=document.getElementById('scene'),stage=document.getElementById('stage');
 const GL=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+// "flat" values taken from a triangle's first corner: with the usual last corner WebKit on a Mac rewrites and keeps every index list it draws (the school took 8 GB instead of 2.4, and was shut down at 8)
+{const e=GL&&GL.getExtension('WEBGL_provoking_vertex');if(e)e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL)}
 const SHARED={crowd:null,eli:null};
 const scenes={},doorways=[],stat={two:0};let active=null;          // active: the scene that has the player
 const PI2=Math.PI*2,wrap=a=>{a%=PI2;return a>Math.PI?a-PI2:a<-Math.PI?a+PI2:a},smooth=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
