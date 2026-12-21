@@ -254,6 +254,7 @@
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
+    J.frame();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -309,7 +310,7 @@
       st.step = nxt ? nxt.id : null; if (!nxt) st.finished = true;
       M._obj = null; M.here = !!nxt && pageIs(nxt);
       S.save();
-      leave(nxt, skipped, opts || {});
+      leave(nxt, skipped, Object.assign({ from: cur.id }, opts || {}));
       return nxt;
     },
     /** Jump straight to a step (debug, chapter select). Navigates if the step lives on another page. */
@@ -361,9 +362,9 @@
     for (let i = a.indexOf(step) + 1; i < a.length; i++) { if (skips(a[i])) continue; const u = sceneUrl(a[i]); if (u && baseName(u) !== here) return u; }
     return null;
   }
-  function travelUrl(step) {
+  function travelUrl(step, from) {
     const u = sceneUrl(step); const n = nextSceneAfter(step);
-    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
+    return relative(u, hereDepth()) + '#' + (alone ? 'alone&' : '') + (from ? 'j=' + encodeURIComponent(from) + '&' : '') + 'm=' + st.mission + '&s=' + step.id + '&sv=' + hashBlob() + (n ? '&next=' + relative(n, depthOf(u)) : '');
   }
   function enterStep() {
     const s = M.step(); if (!s) return;
@@ -385,6 +386,9 @@
     const same = nxt && pageIs(nxt);
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
+    if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
         if (!nxt) {
@@ -414,6 +418,76 @@
     let t = st.clock; if (s.time && st.entered !== s.id) { const m = parseHM(s.time); t = Math.floor(st.clock / 1440) * 1440 + m; if (t < st.clock) t += 1440; }
     return { date: T.dateLabel(t), title: s.title || s.id, sub: s.time ? T.label(t) : '' };
   }
+  // ---------------------------------------------------------------- joins: on to the next page without black
+  // Leaving: the page's last picture is drawn once more and copied; the next page (../systems/held.js, at the top of every packed page)
+  // shows it at once, moving forward a little, and lets its own first live pictures come up through it. In the Mac app this page stays
+  // alive and moving while the next one loads beside it, and the app crossfades the two (../mac-demo/main.swift).
+  //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
+  //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
+  //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
+  //                                 window.ready is true and two frames have been drawn
+  //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
+  const J = S.join = {
+    on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
+    /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
+    still() {
+      if (!doc) return null;
+      try {
+        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        if (!cs.length) return null;
+        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
+        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+        g.drawImage(main, 0, 0, w, h);
+        // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
+        const px = g.getImageData(0, 0, w, h).data; let lit = 0; for (let y = 1; y < 8; y++) for (let x = 1; x < 8; x++) { const i = ((y * h / 8 | 0) * w + (x * w / 8 | 0)) * 4; if (px[i] + px[i + 1] + px[i + 2] > 6) lit++; }
+        if (lit < 3) return null;
+        for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
+        g.globalAlpha = 1;
+        return o.toDataURL('image/jpeg', 0.86);
+      } catch (err) { report(err); return null; }
+    },
+    /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
+    grab() {
+      return new Promise(res => {
+        const raf = root.requestAnimationFrame; let n = 0, done = false;
+        const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
+        if (!raf) { fin(J.still()); return; }
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
+        root.setTimeout(() => fin(J.still()), 500);
+      });
+    },
+    /** Go on to url (made by travelUrl with j=). */
+    go(url) {
+      J.t0 = root.performance ? root.performance.now() : 0;
+      const app = J.app();
+      if (app) {
+        try {
+          app.postMessage({ go: new root.URL(url, root.location.href).href });
+          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
+          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
+          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
+          return Promise.resolve();
+        } catch (err) { report(err); }
+      }
+      return J.grab().then(img => {
+        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
+        env.go(url);
+      });
+    },
+    /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
+    release(ms) {
+      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const app = J.app();
+      if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
+      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      root.setTimeout(() => H.el.remove(), ms + 120);
+    },
+    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+  };
+
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
   S.settled = function () { return pending; };
 
@@ -454,8 +528,9 @@
     S.manual = !!opts.manual;
     if (doc && !doc.body) { doc.addEventListener('DOMContentLoaded', () => S.boot(opts)); return S; }
     ui.mount();
-    if (opts.fadeIn !== false) ui.black(true);
     const h = readHash(); alone = 'alone' in h;
+    if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
+    if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
@@ -475,11 +550,12 @@
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (opts.fadeIn !== false) {
+      if (J.arriving) { if (card) ui.card(card, 2600); }
+      else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
       } else if (card) ui.card(card, 2300);
-    } else { ui.objective(); if (opts.fadeIn !== false) ui.fade(false); }
+    } else { ui.objective(); if (opts.fadeIn !== false && !J.arriving) ui.fade(false); }
     emit('boot');
     return S;
   };

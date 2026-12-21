@@ -7,7 +7,8 @@ if(!testing&&/[#&]m=/.test(location.hash)){
  S.phone.enabled=false;S.boot({manual:true,fadeIn:false});          // the chapter card stands on black while the road loads
  if(S.mission.here){
   // the card stands there, also after a reload, until the road is ready
-  const card={date:S.time.dateLabel(),title:S.mission.step().title,sub:S.time.label()};S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none';
+  const card={date:S.time.dateLabel(),title:S.mission.step().title,sub:S.time.label()};if(!S.join.arriving){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}   // reached by a join: the courtyard's last picture stands there instead (../../systems/held.js)
+
   const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500);S.ui.fade(false);
    // the objective shows for the first seconds of the race, then leaves the picture to the race
    const box=document.querySelector('.s13'),tell=setInterval(()=>{if(clock<21.5)return;const on=clock<28&&!r.end;box.classList.toggle('racing',on);if(clock>=28)clearInterval(tell)},250)},30);

@@ -84,6 +84,22 @@ When a step finishes, Sign13 saves, fades to black and opens the next step's pag
   in the address it never reads or writes the save; `PLAY.html`'s list of single scenes uses that.
 - Two steps in a row on the same page change in place, with no reload.
 
+## Joins: the next page without black
+
+When a step ends and the next step lives on another page (and nothing is skipped between them), `Sign13` does not fade to black.
+It copies the page's last picture (`Sign13.join.grab()`, every visible scene canvas, read in the same task the scene draws it), keeps it in
+`sessionStorage` under `s13.held` and opens the next page with `j=<step>` in the address. `held.js` is put at the very top of every packed
+page by the builders (`racekit/pack.py`, `opening/build.py`, `altair-one/build.py`, `siberia/build.py`). It shows that picture at once, in
+the 16:9 box, slowly moving toward the step's `join.focus` (a CSS animation, so it moves while the page loads). The arriving page skips its
+black and its card on black; once `window.ready` is true and two frames are drawn, the held picture fades out over 0.9 s through the live one
+(`Sign13.join.release()`; a page that wants to choose the moment sets `Sign13.join.wait = true`).
+
+In the Mac app the page being left posts `{go}` to the app instead. The app loads the next page in a second view under it. The old page keeps
+drawing and its canvases move toward `join.focus` until the new page posts `{ready}`. Then the app crossfades the two views over 0.9 s and closes the old one.
+
+Per step, in the mission data: `join: { focus: [x, y], push, secs }` (see `friday.js`). Races do not fade at the kerb while a join is under way
+(`racekit/ui.js`, `joinOut`). In the opening the camera rises over the Porsche before it hands over (`opening/main.js`, `crane`).
+
 ## What is played: the run, the opening clip and the last card
 
 `PLAY.html` has "Play from the start" (a new game), "Continue" (shown when a run is saved) and the single scenes.

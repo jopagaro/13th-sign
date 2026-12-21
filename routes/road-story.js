@@ -16,7 +16,7 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
  // race.js reads ROUTE after this file: too late also goes on, and the crane shot lasts as long as the talk on the line
  ROUTE.failGo=true;if(T.when)ROUTE.when=T.when;if(grid.length)ROUTE.flyby=max(ROUTE.flyby||4.2,2.4+lengthOf(grid));
  // the card stands there, also after a reload, until the road is ready
- const card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;if(card){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}
+ const card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;if(card&&!S.join.arriving){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}   // reached by a join: the last picture of the page before stands there instead (../systems/held.js)
  const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);wrap();if(card){document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500)}S.ui.fade(false);
   const box=document.querySelector('.s13'),tell=setInterval(()=>{if(clock<21.5)return;box.classList.toggle('racing',clock<28&&!r.end);if(clock>=28)clearInterval(tell)},250)},30);
 

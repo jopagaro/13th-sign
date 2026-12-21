@@ -96,6 +96,8 @@ def yard(read):
 function scenePass(""")
     s.sub("scenePass(vp,c,view,0,asp);","ENV.clip(gl,yk);scenePass(vp,c,view,0,asp);if(ENV.over)yardPortal(vp,ENV.open[0]);ENV.clip(gl,0);")
     s.sub("const fill=()=>", (Path(__file__).parent/'wing'/'yard-portal.js').read_text()+"\nconst fill=()=>")
+    # in the Porsche: the opening's director holds the car in the quad until its camera has risen over it (main.js, crane)
+    s.sub("if(state==='enter'&&CAR.state==='seated'&&CAR.t>1.5)state='leaving'","if(state==='enter'&&CAR.state==='seated'&&CAR.t>1.5&&!(ENV.stay&&ENV.stay()))state='leaving'")
     s.sub("for(const k of chars){if(near&&","for(const k of chars){if(k===player&&ENV.hero<=.002)continue;if(near&&")
     s.sub("const clearAt=(x,y,z)=>inC(x,y)","const clearAt=(x,y,z)=>inC0(x,y,z)||ENV.inC(x,y,z),inC0=(x,y,z)=>inC(x,y)")
     s.cut("if(window.Sign13&&Sign13.boot&&!testing){","\n // test hook: place the player","")
