@@ -10,9 +10,9 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
  const P={on:false,held:0,
   async load(D,z,unzip){info=D.eli.info;LIB=Motion.load(D.motion.info,(await unzip(z.mbin)).buffer);BODY=Motion.body(D.motion.body);
    const L=Object.values(info.looks)[0];
-   A=Motion.actor(LIB,BODY,{seed:3,tall:L.tall,own:'_b',ground:(x,y)=>{const [a,b]=back(x,y),e=active,p=e.scene.player;return F.z+(p.job?p.z:e.scene.gz(a,b))}});
-   P.actor=A;P.on=true;P.data={info,bin:await unzip(z.ebin),morph:await unzip(z.emorph),anim:new Uint8Array(0),atlas:D.eli.atlas};
-   const T={};for(const k of ['s','t'])T[k]={...D.cast[k],bin:await unzip(z[k+'bin']),anim:await unzip(z[k+'anim'])};P.cast={school:T.s,teachers:T.t};
+   A=Motion.actor(LIB,BODY,{seed:3,tall:L.tall,own:info.kind===4?'':'_b',ground:(x,y)=>{const [a,b]=back(x,y),e=active,p=e.scene.player;return F.z+(p.job?p.z:e.scene.gz(a,b))}});
+   P.actor=A;P.on=true;P.data={info,bin:await unzip(z.ebin),morph:await unzip(z.emorph),anim:z.eanim?await unzip(z.eanim):new Uint8Array(0),atlas:D.eli.atlas};
+   const T={};for(const k of ['s','t'])T[k]={...D.cast[k],bin:await unzip(z[k+'bin']),anim:await unzip(z[k+'anim']),...(z[k+'morph']?{morph:await unzip(z[k+'morph'])}:{})};P.cast={school:T.s,teachers:T.t};
    if(window.Sign13)Sign13.on('line',who=>{said=/^eli/i.test(who)?performance.now():0})},
   // the meshes and pictures of everybody are made once for all scenes, and given back with the last scene that shows them
   sets:{},
@@ -62,7 +62,7 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
    for(let a=0;a<3;a++)for(const g of [-1,1])for(const [b,c] of Q){const p=[0,0,0];p[a]=g/2;p[(a+1)%3]=b/2;p[(a+2)%3]=c/2;f.set(p,n*8);i8[n*32+12+a]=g*127;u8[n*32+24]=255;u8[n*32+28]=7;n++}
    const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,V,gl.STATIC_DRAW);[[0,3,gl.FLOAT,0,0],[1,4,gl.BYTE,12,1],[2,2,gl.UNSIGNED_SHORT,16,1],[3,4,gl.UNSIGNED_BYTE,20,2],[4,4,gl.UNSIGNED_BYTE,24,1],[5,4,gl.UNSIGNED_BYTE,28,0]].forEach(([i,c,t,o,m])=>{gl.enableVertexAttribArray(i);m===2?gl.vertexAttribIPointer(i,c,t,32,o):gl.vertexAttribPointer(i,c,t,!!m,32,o)});return v});
   // in the hand bone's bind place: the box's own axes, then that bone's matrix does the rest
-  const m=set.pose,o=23*12,B=new Float32Array(set.pose.length),M=r=>m.subarray(o+r*4,o+r*4+4),sc=1/(BODY.scale||1.088);gl.bindVertexArray(box);gl.uniform1f(u.fem,0);
+  const m=set.pose,hb=A.bone(23),B=new Float32Array(set.pose.length),M=r=>hb.subarray(r*4,r*4+4),sc=1/(BODY.scale||1.088);gl.bindVertexArray(box);gl.uniform1f(u.fem,0);
   for(const [c,z,col] of HANDSET){const at=[0,1,2].map(i=>H.at[i]+(H.axes[0][i]*c[0]+H.axes[1][i]*c[1]+H.axes[2][i]*c[2])*sc);for(let r=0;r<3;r++){const q=M(r);for(let j=0;j<3;j++)B[r*4+j]=(q[0]*H.axes[j][0]+q[1]*H.axes[j][1]+q[2]*H.axes[j][2])*z[j]*sc;B[r*4+3]=q[0]*at[0]+q[1]*at[1]+q[2]*at[2]+q[3]}
    gl.uniform4fv(u.B,B);gl.uniform3fv(u.shirt,col[2]>1?col.map(v=>v*14):col);gl.drawArrays(gl.TRIANGLES,0,36)}gl.uniform4fv(u.B,m)}
  return P})();

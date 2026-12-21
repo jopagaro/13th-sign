@@ -27,7 +27,10 @@ function fkFrom(B,pose,Q,P,i0,i1){const par=B.parents,b=B.bind;for(let i=i0;i<i1
   const q=p*4,X=Q[q],Y=Q[q+1],Z=Q[q+2],W=Q[q+3];Q[k]=W*x+X*w+Y*z-Z*y;Q[k+1]=W*y-X*z+Y*w+Z*x;Q[k+2]=W*z+X*y-Y*x+Z*w;Q[k+3]=W*w-X*x-Y*y-Z*z;
   const a=b[i*3]-b[p*3],c=b[i*3+1]-b[p*3+1],e=b[i*3+2]-b[p*3+2],tx=2*(Y*e-Z*c),ty=2*(Z*a-X*e),tz=2*(X*c-Y*a);P[i*3]=P[p*3]+a+W*tx+Y*tz-Z*ty;P[i*3+1]=P[p*3+1]+c+W*ty+Z*tx-X*tz;P[i*3+2]=P[p*3+2]+e+W*tz+X*ty-Y*tx}}
 const fk=(B,pose,Q,P)=>fkFrom(B,pose,Q,P,0,NB);
-function matrices(B,Q,P,out){const b=B.bind;for(let i=0;i<NB;i++){const k=i*4,x=Q[k],y=Q[k+1],z=Q[k+2],w=Q[k+3],o=i*12,a=b[i*3],c=b[i*3+1],e=b[i*3+2],
+// a body with bones of its own (B.follow: which bone of the 42 leads each of them, and how it lies in it; castkit/moves.py) gets the matrices of those
+function follow(B,Q,P,out){const F=B.follow;for(let j=0;j<F.length;j++){const f=F[j],i=f[0],k=i*4,x=Q[k],y=Q[k+1],z=Q[k+2],w=Q[k+3],o=j*12,m=[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)];
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++)out[o+r*4+c]=m[r*3]*f[1+c]+m[r*3+1]*f[5+c]+m[r*3+2]*f[9+c]+(c===3?P[i*3+r]:0)}return out}
+function matrices(B,Q,P,out){if(B.follow&&out.length!==NB*12)return follow(B,Q,P,out);const b=B.bind;for(let i=0;i<NB;i++){const k=i*4,x=Q[k],y=Q[k+1],z=Q[k+2],w=Q[k+3],o=i*12,a=b[i*3],c=b[i*3+1],e=b[i*3+2],
   m0=1-2*(y*y+z*z),m1=2*(x*y-z*w),m2=2*(x*z+y*w),m3=2*(x*y+z*w),m4=1-2*(x*x+z*z),m5=2*(y*z-x*w),m6=2*(x*z-y*w),m7=2*(y*z+x*w),m8=1-2*(x*x+y*y);
   out[o]=m0;out[o+1]=m1;out[o+2]=m2;out[o+3]=P[i*3]-m0*a-m1*c-m2*e;out[o+4]=m3;out[o+5]=m4;out[o+6]=m5;out[o+7]=P[i*3+1]-m3*a-m4*c-m5*e;out[o+8]=m6;out[o+9]=m7;out[o+10]=m8;out[o+11]=P[i*3+2]-m6*a-m7*c-m8*e}
  if(B.shift){const s=B.shift,o=36;for(const [i,f] of [[4,.4],[5,1]])for(let r=0;r<3;r++)out[i*12+r*4+3]+=f*(out[o+r*4]*s[0]+out[o+r*4+1]*s[1]+out[o+r*4+2]*s[2])}return out}
@@ -142,6 +145,8 @@ class Actor{
   const back=b?(db>0?hb:.10):0,front=a?(da>0?.105:.04):0;                      // a riser behind the heel or before the toes needs room; over an open edge the heel or the toes may hang
   let m=0;if(b&&b<back)m=back-b;if(a&&a+.0-m<front)m=b?min(m,a-front):a-front;if(a&&!b&&a<front)m=a-front;return clamp(m,-.15,.21)}
  matrices(out){return matrices(this.B,this.Q,this.P,out)}
+ // one of the 42 bones by itself, whatever body he has (for what he holds)
+ bone(i){return matrices(this.B,this.Q,this.P,this.all||(this.all=new Float32Array(NB*12))).subarray(i*12,i*12+12)}
  // where a joint is now: {p:[x,y,z] world, q: world rotation from the bind pose, as a quaternion}. For props in the hand and for cameras
  joint(name){const i=this.B.bones.indexOf(name);return {p:this.toWorld(pget(this.P,i)),q:qmul(qax(0,0,1,PI-this.h),qget(this.Q,i))}}
 }

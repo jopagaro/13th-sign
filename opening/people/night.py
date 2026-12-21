@@ -24,10 +24,11 @@ def glsl(t):
                 ('  else if(k==1){vec3 q=texture(atlas,uv).rgb;',cut('  else if(k==1&&fem>2.5)','  else if(k==1){')+'  else if(k==1){vec3 q=texture(atlas,uv).rgb;'),
                 ('  else if(k==3){float x=g*4.-2.,',cut('  else if(k==13)','  else if(k==3&&').replace('else if(k==13)','else if(k==13&&fem>2.5)').replace('else if(k==11)','else if(k==11&&fem>2.5)')+'  else if(k==3&&fem<2.5){float x=g*4.-2.,')):
         assert t.count(a)==1,('crowd.glsl.js',t.count(a),a);t=t.replace(a,b)
+    new=cut('if(fem>3.5){','if(fem>1.5){');t=t.replace('if(fem>1.5){',new+'if(fem>1.5){',1)                 # the new cast (kind 4; ../../castkit)
     return t+'\n'+E[E.index('// vertex shader: W_VDECL'):]
 def data(gz=True):
     z=lambda f:base64.b64encode(gzip.compress((HERE/f).read_bytes(),9,mtime=0) if gz else (HERE/f).read_bytes()).decode();j=lambda f:json.loads((HERE/f).read_text())
-    return {'eli':{'info':j('eli/e.json'),'bin':z('eli/e.bin'),'morph':z('eli/e.morph'),'anim':'','atlas':'data:image/webp;base64,'+base64.b64encode((HERE/'eli/e.webp').read_bytes()).decode()},
+    return {'eli':{'info':j('eli/n.json'),'bin':z('eli/n.bin'),'morph':z('eli/n.morph'),'anim':'','atlas':'data:image/webp;base64,'+base64.b64encode((HERE/'eli/n.webp').read_bytes()).decode()},
             'motion':{'info':j('motion/motion.json'),'bin':z('motion/motion.bin'),'body':j('motion/skeleton.json')}}
 def libs():return [(HERE/'motion/motion.js').read_text(),(HERE/'actor.js').read_text()]
 def vertex(t,start='const charPr=program(',end='`,`'):

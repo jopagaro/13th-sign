@@ -15,7 +15,8 @@ class Pack:
     def __init__(s,d):
         s.d=Path(d);s.vera=(s.d/'vera/f.json').exists();s.js,s.gl=[(s.d/'crowd'/f).read_text() for f in ('crowd.js','crowd.glsl.js')]
         s.bones=max(204,3*json.loads((s.d/'vera/f.json').read_text())['bones']) if s.vera else 126
-        if s.vera:          # her hair's own patch, run on a copy with a stand-in for the scene; the one line for a scene with direct sun is in scene()
+        s.new=s.vera and json.loads((s.d/'vera/f.json').read_text()).get('kind')==4          # the new cast (../../castkit)
+        if s.vera and not s.new:          # her hair's own patch, run on a copy with a stand-in for the scene; the one line for a scene with direct sun is in scene()
             with tempfile.TemporaryDirectory() as t:
                 t=Path(t);(t/'media').mkdir();(t/'crowd.js').write_text(s.js);(t/'crowd.glsl.js').write_text(s.gl);(t/'classroom.js').write_text('const charPr=program(`uniform vec4 B[204];`)')
                 subprocess.run([sys.executable,'-B',str((s.d/'hair/patch_hair.py').resolve()),str(t),str((s.d/'vera').resolve())],check=True,stdout=subprocess.DEVNULL)
@@ -39,8 +40,9 @@ class Pack:
     def data(s):
         z=lambda f:base64.b64encode(gzip.compress((s.d/f).read_bytes(),9,mtime=0)).decode();u=lambda f,t:'data:image/%s;base64,'%t+base64.b64encode((s.d/f).read_bytes()).decode();j=lambda f:json.loads((s.d/f).read_text())
         o={'eli':{'info':j('eli/e.json'),'bin':z('eli/e.bin'),'morph':z('eli/e.morph'),'atlas':u('eli/e.webp','webp')},'motion':{'info':j('motion/motion.json'),'bin':z('motion/motion.bin'),'body':j('motion/skeleton.json')}}
-        if s.vera:o['vera']={'info':j('vera/f.json'),'bin':z('vera/f.bin'),'anim':z('vera/f.anim'),'atlas':u('vera/f.png','png')}
+        if s.vera:e='webp' if s.new else 'png';o['vera']={'info':j('vera/f.json'),'bin':z('vera/f.bin'),'anim':z('vera/f.anim'),'atlas':u('vera/f.'+e,e)}
         o['cast']={k:{'info':j('cast/%s.json'%k),'bin':z('cast/%s.bin'%k),'anim':z('cast/%s.anim'%k),'atlas':u('cast/%s.webp'%k,'webp')} for k in ('s','t')}
+        if s.new:o['vera']['morph']=z('vera/f.morph');o['eli']['anim']=z('eli/e.anim');[o['cast'][k].update(morph=z('cast/%s.morph'%k)) for k in ('s','t')]
         return o
     def libs(s):return [(s.d/'motion/motion.js').read_text(),(s.d/'motion/handset.js').read_text(),(HERE/'people.js').read_text()]
     # ---- every scene: the character program learns the new materials, the body and its mouth; Eli is posed and placed by people.js
@@ -83,8 +85,8 @@ class Pack:
             i=q.t.index("function drawChars(pr,near){");j=q.t.index("}}",i);f=q.t[i:j];x="gl.drawElements(gl.TRIANGLES,info.indices,gl.UNSIGNED_INT,0)";assert f.count(x)==1 or 'ENV.drawHero' in f,f[-300:]
             f=f.replace(x,"if(k===player)ENV.drawEli(gl,k,()=>drawWoman(k,pr.u,pr===charDepth||near===2?1:0));else{const r=near&&near.length?hypot(k.x-near[0],k.y-near[1]):0;if(pr.u.sock)gl.uniform1f(pr.u.sock,k.sock||0);drawWoman(k,pr.u,pr===charDepth?1:r<4?0:r<10?1:2);if(pr.u.sock)gl.uniform1f(pr.u.sock,0)}gl.bindVertexArray(heroVao);gl.bindTexture(gl.TEXTURE_2D,atlasTex)");y='for(const k of chars){';assert f.count(y)==1;f=f.replace(y,y+'if(k.gone)continue;');q.t=q.t[:i]+f+q.t[j:]
             # one shoe off (k.sock), and the shoe by itself (k.shoeOnly): the foot of the same body, everything else drawn together inside it
-            q.sub("uniform float fem,blink;","uniform float fem,blink,sock;");q.sub("else if(k==9){base=shoe*f;gloss=.30;sh=26.;}","else if(k==9){base=(sock>.5&&rest.x>1.25?vec3(.035,.04,.065):shoe)*f;gloss=.30;sh=26.;}")
-            q.sub("if(isW(c)&&c!==player){setPoseW(c);return}","if(isW(c)&&c!==player){setPoseW(c);if(c.shoeOnly){const S=CROWD[c.model],P=S.pose,N=S.info.bone_names;P.fill(0);N.forEach((n,b)=>{const o=b*12;if(n==='foot_l'||n==='ball_l')P[o]=P[o+5]=P[o+10]=1;else{P[o+3]=c.shoeOnly[0];P[o+7]=c.shoeOnly[1];P[o+11]=c.shoeOnly[2]}})}return}")
+            q.sub("uniform float fem,blink;","uniform float fem,blink,sock;");q.sub("else if(k==9){base=shoe*f;gloss=.30;sh=26.;}","else if(k==9){base=(sock>.5&&rest.x>1.25?vec3(.035,.04,.065):shoe)*f;gloss=.30;sh=26.;}");q.sub("float pt=vk.w*255.;gloss=vk.z*.22;","if(k==9&&sock>.5&&rest.x>1.25)base=vec3(.035,.04,.065);float pt=vk.w*255.;gloss=vk.z*.22;")
+            q.sub("if(isW(c)&&c!==player){setPoseW(c);return}","if(isW(c)&&c!==player){setPoseW(c);if(c.shoeOnly){const S=CROWD[c.model],P=S.pose,N=S.info.bone_names;P.fill(0);N.forEach((n,b)=>{const o=b*12;if(n==='foot_l'||n==='ball_l'||n==='Foot.L'||n==='Toe.L')P[o]=P[o+5]=P[o+10]=1;else{P[o+3]=c.shoeOnly[0];P[o+7]=c.shoeOnly[1];P[o+11]=c.shoeOnly[2]}})}return}")
             q.sub("DM=sunCam(player.x,player.y,2.6,60,120)","DM=sunCam(player.x,player.y,ENV.schoolDay&&chars.length>1?7:2.6,60,120)")          # the shadows of those near him too
         else:
             if "isW(k)||gl.uniform4fv" not in q.t:q.sub("gl.uniform4fv(charPr.u.B,pose);","isW(k)||gl.uniform4fv(charPr.u.B,pose);")

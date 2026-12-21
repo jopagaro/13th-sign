@@ -133,8 +133,8 @@ const Afternoon=(()=>{
   for(const [k,l,x,y,h,c] of REG)add(k,l,x,y,h,c);
   const done=!!$S.flag('shortcut.back');add('DARIUS','darius',...DAR,'stand',done?{}:{sock:1});add('THEO','theo',...THEO,'stand',{gone:done?0:1});
   // his shoe was white: the foot of the same body, by itself. Theo has it
-  for(const k of ['DARIUS'])Q[k].shoe=[.72,.71,.68];
-  shoe=add('SHOE','darius',0,0,0,'stand',{gone:1,shoe:[.72,.71,.68],shoeOnly:[1.36,.0,-.13]});if(done)Q.DARIUS.sock=0}
+  
+  shoe=add('SHOE','darius',0,0,0,'stand',{gone:1,shoeOnly:[1.36,.0,-.13]});if(done)Q.DARIUS.sock=0}
  function clear_(){if(!Q)return;Y.chars.length=1;Q=null;shoe=null}
  const reg=()=>({TRIPP:Q.TRIPP,BROOKS:Q.BROOKS,FITZ:Q.FITZ,ASHBY:Q.ASHBY}),two=()=>({DARIUS:Q.DARIUS,THEO:Q.THEO.gone?null:Q.THEO});
  const hallTheo=()=>H&&H.npcs.find(n=>n.who==='theo');

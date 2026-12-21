@@ -7,7 +7,8 @@ args=[arg for arg in sys.argv[1:] if arg!="--schoolwalk"]
 root=Path(args[0]) if args else r.parent
 sys.path.insert(0,str(root));sys.path.insert(0,str(r));import adapt,adapt2
 from people.people import Pack
-cast = Pack(r / 'people')
+import os
+cast = Pack(Path(os.environ.get('CAST_DIR') or r / 'people'))
 read=lambda p:(root/p).read_text()
 only=args[1].split(',') if len(args)>1 else ['hall','room','classroom','yard']
 page=read('dorm/The-13th-Sign-North-Hall.html')
@@ -67,6 +68,8 @@ if cast:
         z[key+'bin'] = people['cast'][key].pop('bin')
         z[key+'anim'] = people['cast'][key].pop('anim')
     z.update(vbin=people['vera'].pop('bin'), vanim=people['vera'].pop('anim'))
+    if cast.new:
+        z.update(eanim=people['eli'].pop('anim'), vmorph=people['vera'].pop('morph'), **{k+'morph': people['cast'][k].pop('morph') for k in ('s', 't')})
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)

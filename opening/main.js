@@ -122,7 +122,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  SHARED.bin=await unzip(Z.bin);SHARED.anim=await unzip(Z.anim);SHARED.info=PACK.info;const im=SHARED.img=new Image;im.src=PACK.atlas;await im.decode();PACK.atlas=null;
  if(PACK.people)await People.load(PACK.people,Z,unzip);
  const vera=PACK.people?.vera;
- if(vera){vera.bin=await unzip(Z.vbin);vera.anim=await unzip(Z.vanim)}
+ if(vera){vera.bin=await unzip(Z.vbin);vera.anim=await unzip(Z.vanim);if(Z.vmorph)vera.morph=await unzip(Z.vmorph)}
  const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim,...(window.People?{eli:People.data}:{})});
  const cast=window.People?People.cast:{};
  const need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room']}[id],made=[];

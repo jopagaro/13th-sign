@@ -5,7 +5,7 @@
 //   a page with two scenes joined at a door calls E.cross(doorway,fromScene) when he goes through, so that for him the floor simply goes on
 window.EliActor=(LIB,BODY,info,ground)=>{let F={k:0,x:0,y:0,z:0},tag='',hold=null,talk=null,said=0;
  const rot=(k,x,y)=>{const c=Math.cos(k),s=Math.sin(k);return [c*x+s*y,c*y-s*x]},to=(x,y,z)=>{const [a,b]=rot(F.k,x,y);return [a+F.x,b+F.y,z+F.z]},back=(x,y)=>rot(-F.k,x-F.x,y-F.y);
- const L=Object.values(info.looks)[0],A=Motion.actor(LIB,BODY,{seed:3,tall:L.tall,own:'_b',ground:(x,y)=>{const [a,b]=back(x,y);return F.z+ground(a,b)}});
+ const L=Object.values(info.looks)[0],A=Motion.actor(LIB,BODY,{seed:3,tall:L.tall,own:info.kind===4?'':'_b',ground:(x,y)=>{const [a,b]=back(x,y);return F.z+ground(a,b)}});
  if(window.Sign13&&Sign13.on)Sign13.on('line',who=>{said=/^eli/i.test(who||'')?performance.now():0});
  return {actor:A,
   cross(d,from){const k=F.k-d.turn(from),m=d.map(from,[0,0,0]),[a,b]=rot(k,m[0],m[1]);F={k,x:F.x-a,y:F.y-b,z:F.z-m[2]}},
