@@ -19,17 +19,18 @@ Room 207. Black. Something taps on something. Then the plan's nine lines (`dorm-
 ### sat-essay
 Straight after the plan's lines. Everyone still around the bed.
 - **JULIAN:** Where's the essay?
-- **ELI:** What essay?
-- **THEO:** The group one. For Sinclair. You're in our group.
+- **ELI:** Mine? It's due Monday.
+- **THEO:** Not yours. The group one, for Sinclair. You're in our group.
 - **ELI:** Since when?
-- **THEO:** Monday. We voted.
+- **THEO:** Monday. We voted. It was due yesterday at five.
 - **CHARLIE:** Gus was supposed to hand it in!
 - **ELI:** Did he?
-- **THEO:** He's asleep on it.
+- **THEO:** He fell asleep on it. Common room, by the fire.
 - **SEBASTIAN:** My group's not doing it.
 - **CHARLIE:** What do you mean, not doing it?
 - **SEBASTIAN:** We had a meeting.
-- **THEO:** Hargreaves sorts the mail at ten. If it's in there, it was always in there.
+- **THEO:** Hargreaves sorts the faculty mail at ten. Main building, by the Great Hall.
+- **THEO:** If it's under the pile when he gets to it, it came in yesterday.
 - **CHARLIE:** So somebody go.
 - *(all-look) Pajamas, a towel, a bathrobe, one sock. Everyone looks at Eli, who has his shoes on.*
 - **ELI:** Okay.
@@ -43,9 +44,9 @@ At the door of 207, if he stops to talk to Theo.
 - `again` **THEO:** There might be two.
 
 ### sat-gus
-Room 302. Gus is asleep at his desk, face down on the essay. Pull while he breathes out.
+The North Hall common room. Gus Holloway is asleep in the armchair by the fire, his cheek on the essay. Pull while he breathes out.
 - *(gus-asleep) One corner of the essay sticks out from under his cheek.*
-- **ELI:** Gus.
+- **ELI:** Gus. The essay.
 - **GUS:** Can I get an extension?
 - **ELI:** Yeah.
 - **GUS:** 'Kay.
@@ -57,22 +58,22 @@ If Eli pulls too hard. Then he is asleep again and Eli has another go.
 - **ELI:** Yeah.
 - **GUS:** Put me first.
 - **ELI:** It's alphabetical.
-- **GUS:** I'm an H.
+- **GUS:** Holloway. I'm an H.
 - **ELI:** Then you're first.
 - **GUS:** 'Kay.
 
 ### sat-mail-caught
-The corridor with the faculty pigeonholes. Mr. Hargreaves has turned round. Eli is put back at the door.
+The main building: the faculty pigeonholes on the cupboard by the Great Hall doors. Mr. Hargreaves has turned round. Eli is put back at the door.
 - **MR. HARGREAVES:** Mr. Ophiuchus. It's Saturday.
 - **ELI:** Yeah.
-- **MR. HARGREAVES:** You're walking toward a classroom.
+- **MR. HARGREAVES:** And that's the faculty mail.
 - **ELI:** Yeah.
-- **MR. HARGREAVES:** I'd like to remember this. Now go outside.
+- **MR. HARGREAVES:** Two things I like to keep apart. Outside, please.
 
 ### sat-mail-done
 The essay is in, at the bottom of the pile.
 - *(under-the-pile) He finds it. He holds it up to the window. There is the print of an ear on it.*
-- **MR. HARGREAVES:** Hm.
+- **MR. HARGREAVES:** Hm. Yesterday's.
 - *(files-it) He puts it in Miss Sinclair's box.*
 
 ### text: vera-aria · 10:31
@@ -84,30 +85,31 @@ Eli steps out into the quad.
 ## 11:00 AM · The Regents · `regents`
 
 ### sat-quad
-The quad. Tripp's silver M6 stands on the one piece of grass nobody is allowed on. Tripp and Brooks are leaning on it. Ashby is holding the sign.
+The quad. Tripp's silver M6 stands on the one piece of grass nobody is allowed on. Tripp and Brooks are leaning on it. Ashby is holding the Keep Off the Grass board.
 - **TRIPP:** Elliot. You're up. Good for you.
 - **ELI:** Eli.
-- **TRIPP:** Right. I was just saying how nice it sounded. Leaving, last night.
+- **TRIPP:** Right. I was just saying how nice your car sounded. Leaving, last night.
 - **BROOKS:** Nice.
-- **TRIPP:** You can hear it from Carrow. You can hear it from most places.
+- **TRIPP:** You can hear it from Carrow House. You can probably hear it from the Headmaster's.
 - **CHARLIE:** What do you want, Tripp?
-- **TRIPP:** I'm driving down to Ellery Cove. I thought you'd like to follow somebody.
+- **TRIPP:** I'm driving down to Ellery Cove. Try and keep up. Loser buys lunch.
 - **CHARLIE:** We'd fucking smoke you.
 - **TRIPP:** No, good. Bring everyone. Bring Walsh.
 - **SEBASTIAN:** Do I need shoes?
-- **TRIPP:** Is yours all right on hills, Elliot?
+- **TRIPP:** Is yours all right on hills, Elliot? I think it's brave.
 - **ELI:** It's all right going down.
 
 ### sat-radios
-Student parking. Charlie has a canvas bag.
+Student parking. Charlie has a canvas bag. Tripp is already in his car at the far end, with the engine running.
 - **CHARLIE:** Okay. Everybody gets one. Channel thirteen.
 - **ELI:** Where'd you get these?
 - **CHARLIE:** My dad's boat.
 - **ELI:** Does he know?
 - **CHARLIE:** He's got, like, nine.
 - **SEBASTIAN:** Why thirteen?
-- **CHARLIE:** It's free. I listened. There's nobody on it.
-- **TRIPP:** What fun.
+- **CHARLIE:** It's free. I listened all night. There's nobody on it.
+- **SEBASTIAN:** Does Tripp get one?
+- **CHARLIE:** I threw one in his window. I want to hear him lose.
 
 ### sat-m6-call
 Only if Theo's card is on the M6 (flag tripp.calls). Plays once, as they get into the cars.
@@ -119,8 +121,8 @@ Only if Theo's card is on the M6 (flag tripp.calls). Plays once, as they get int
 The road, Tripp's grid lines, the radio talk and the two endings are already written in routes/regents/story.js. Nothing to add; the talks below follow them.
 
 ### sat-chowder-won
-Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Eli beat Tripp.
-- **TRIPP:** Get whatever you like. I mean that.
+Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Brooks and Fitz were already at the table. Eli beat Tripp, so Tripp pays.
+- **TRIPP:** Loser buys. Get whatever you like. I mean that.
 - **SEBASTIAN:** Can I get bread?
 - **TRIPP:** You can get bread.
 - **CHARLIE:** Can I get a hat?
@@ -131,33 +133,34 @@ Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe a
 ### sat-chowder-lost
 The same table. Tripp won, so Eli pays.
 - **CHARLIE:** I've got four dollars. And this one's Canadian.
-- **SEBASTIAN:** I don't have pockets.
+- **SEBASTIAN:** My robe doesn't have pockets.
 - **ELI:** I've got it.
 - **TRIPP:** You don't have to, Elliot. Really. I feel awful.
 - **BROOKS:** I'll have two.
 
 ### sat-chowder-tonight
-Follows either one.
+Follows either one. Tripp is telling Eli he is not invited; Fitz is wondering about his size.
 - **TRIPP:** What are you doing tonight?
 - **ELI:** Nothing.
-- **TRIPP:** That's a shame. There's a thing in town. It's mostly families.
-- **BROOKS:** Families.
-- **TRIPP:** Well. Enjoy the fair.
+- **TRIPP:** That's a shame. There's a dinner in town. It's mostly families.
+- **FITZ:** Black tie. Do you even own a tux?
+- **ELI:** Yeah.
+- **FITZ:** Huh.
 
 ### text: coralie-hi · 12:10
 Over the chowder.
 - `coralie` hi!! its coralie
-- `coralie` veras friend
+- `coralie` veras friend. she gave me your number
 - `coralie` do you eat crab
 - `eli>coralie` yeah
 - `coralie` ok GOOD
-- `coralie` solarium, its the one with the umbrellas
+- `coralie` come to the solarium. up the coast road, the one with the orange umbrellas
 - `coralie` bring a friend! we have so many crabs
 
 ### sat-friend
 Charlie is reading over his shoulder.
-- **CHARLIE:** What's that say?
-- **ELI:** Nothing.
+- **CHARLIE:** Who's Coralie?
+- **ELI:** Vera's friend.
 - **CHARLIE:** It says "bring a friend."
 - **ELI:** Charlie.
 - **CHARLIE:** I'm the friend.
@@ -167,14 +170,14 @@ Charlie is reading over his shoulder.
 ## 12:30 PM · Cancer · `cancer`
 
 ### text: julian-coralie · 12:24
-On the coast road.
-- `julian` coralie hayes?
+On the coast road. Charlie has told Julian where they are going.
+- `julian` charlie says coralie hayes?
 - `julian` i know her
 - `julian` she might not remember
 
 ### sat-beach-hello
 The Solarium. White linen, orange umbrellas. Coralie comes down the steps with tongs. Eli and Charlie have changed; Charlie, who came in his own car, still has his loafers on.
-- **CORALIE:** You're Eli! You made it. Have you eaten?
+- **CORALIE:** You're Eli! I'm Coralie. You made it. Have you eaten?
 - **ELI:** We just had lunch.
 - **CORALIE:** Okay, so you're hungry. Shoes off, you guys.
 - **CHARLIE:** Hey. I'm Charlie. I'm the friend.
@@ -183,16 +186,16 @@ The Solarium. White linen, orange umbrellas. Coralie comes down the steps with t
 - *(charlie-ice) He goes. He can be seen carrying ice for the rest of the scene.*
 - **CORALIE:** Vera said you don't talk.
 - **ELI:** When'd she say that?
-- **CORALIE:** Last night. And this morning. And then she called back.
+- **CORALIE:** Last night. And this morning. And then she called back to say it again.
 - *(coralie-stops) Coralie hears what she has said.*
-- **CORALIE:** I wasn't supposed to say she called back.
+- **CORALIE:** I wasn't supposed to say she called back. Three times is a lot.
 - **ELI:** Okay.
-- **CORALIE:** Do you like butter?
+- **CORALIE:** Don't tell her. Do you like butter?
 
 ### sat-kevin
 By the grill. A bucket, with one small crab in it.
 - **CORALIE:** Not that one. That's Kevin.
-- **ELI:** He's got a name?
+- **ELI:** The crab's got a name?
 - **CORALIE:** He's been through a lot.
 - `again` **CORALIE:** You can say hi. He can't hear you.
 - `again` **CORALIE:** Eat! There's potatoes.
@@ -202,7 +205,7 @@ The edge of the pool. A girl on a lounger takes her sunglasses off.
 - **CHARLIE:** Hey. I'm Charlie.
 - **TESS:** Charlie Whitmore?
 - **CHARLIE:** Yeah! How'd you know?
-- **TESS:** Eleven times.
+- **TESS:** Tess Marlowe. You texted me eleven times.
 - *(charlie-knows) It reaches him.*
 - **TESS:** On Tuesday.
 - **CHARLIE:** I thought maybe they weren't sending.
@@ -210,15 +213,15 @@ The edge of the pool. A girl on a lounger takes her sunglasses off.
 - *(charlie-pool) Charlie gets into the pool. He does not take anything off first.*
 - **TESS:** Is Julian Reyes coming?
 - **ELI:** You know Julian?
-- **TESS:** My roommate does. He's very sweet, apparently.
+- **TESS:** My roommate does. She says he's very sweet.
 - *(charlie-under) Charlie goes under.*
 - `again` **TESS:** Is he okay down there?
 
 ### sat-no-roof
 The oceanfront parking. Coralie's 911 Turbo has its top down. She looks at Eli's.
-- **CORALIE:** You can't bring that. It's got a roof.
-- **ELI:** Bring it where?
-- **CORALIE:** To the lighthouse and back. Everybody does it. Take my mom's.
+- **CORALIE:** You can't race in that. It's got a roof.
+- **ELI:** Race where?
+- **CORALIE:** To the lighthouse and back. Tops down. Everybody does it. Take my mom's.
 - *(cream-cabriolet) An old 911 Cabriolet, cream, under a sheet. It is Eli's car without the hat.*
 - **ELI:** She doesn't mind?
 - **CORALIE:** She doesn't drive it. It messes up her hair.
@@ -231,7 +234,7 @@ The oceanfront parking. Coralie's 911 Turbo has its top down. She looks at Eli's
 CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Coralie: 911 Turbo Cabriolet. Eli: the cream Cabriolet. Radios on 13; Charlie has the third one on the beach.
 - `grid` **CORALIE:** Are you on thirteen?
 - **ELI:** Yeah. Charlie said it was free.
-- **CORALIE:** It's not free. It's fine! Stay on.
+- **CORALIE:** It's not free. We're always on it. It's fine! Stay on.
 - `at .06` **CHARLIE:** Is this on?
 - **CORALIE:** Hi, friend!
 - `at .22` **CORALIE:** That's my dentist's house. Wave!
@@ -240,8 +243,8 @@ CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Cor
 - `back` **CORALIE:** Sorry! I'm not sorry.
 - `at .48` **CORALIE:** Honk at the lighthouse. You have to.
 - *(honk) Two horns. After a moment, the lighthouse.*
-- **CORALIE:** He loves it.
-- `at .72` **CHARLIE:** Eli. She moved her chair.
+- **CORALIE:** The keeper loves it.
+- `at .72` **CHARLIE:** Eli. Tess moved her chair.
 - **ELI:** Closer?
 - **CHARLIE:** No.
 - `won` **CORALIE:** I'm not mad.
@@ -257,7 +260,9 @@ CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Cor
 
 ### sat-leave-charlie
 Back at the Solarium. Charlie is asleep on a lounger, half of him under an umbrella.
-- **CORALIE:** Grant's doing lunch. You're coming.
+- **CORALIE:** Grant's doing lunch at his vineyard. You're coming.
+- **ELI:** Who's Grant?
+- **CORALIE:** Grant Sterling. It's his family's vineyard. He makes the ham himself.
 - **ELI:** We just had lunch.
 - **CORALIE:** You had crab.
 - **ELI:** What about Charlie?
@@ -283,13 +288,13 @@ On the way up to the vineyard.
 ### sat-grant
 Sterling Vineyard. One long table under the oaks. Grant Sterling is at the head of it with a knife, a ham and his sleeves rolled up.
 - **GRANT:** You're late.
-- **CORALIE:** We're on time.
+- **CORALIE:** We're on time. Eli, this is Grant. It's his vineyard.
 - **GRANT:** I've been sitting here since one.
 - **GRANT:** Eat that.
 - **ELI:** I'm kind of full.
 - **GRANT:** No rush.
-- *(eats) He waits. Everyone waits. Eli eats it.*
-- **GRANT:** That's the ninety-nine.
+- *(eats) He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with no label on the front.*
+- **GRANT:** Have some of the ninety-nine.
 - **ELI:** I'm driving.
 - **GRANT:** It's grape juice. We make that too. Nobody asks.
 - *(label) There is a bull on the label.*
@@ -310,7 +315,7 @@ The chair beside Eli's. A peach stone on the plate.
 ### sat-alexander
 Alexander Haddad walks up, in the middle of a story nobody has heard the start of.
 - **ALEXANDER:** And that's why I can't go back to Portugal. Who's this?
-- **CORALIE:** This is Eli.
+- **CORALIE:** Alex, this is Eli. Eli, Alexander.
 - **ALEXANDER:** The Porsche! Vera says you brake early.
 - **ELI:** When?
 - **ALEXANDER:** Every time, I think.
@@ -330,24 +335,26 @@ Optional. A pair of boots under an old tractor. Nobody says whose they are (it i
 - `again` **BOOTS:** Don't start it. I'm under it.
 
 ### sat-sinclair
-The barn with the old cars. A green Jaguar is parked at the door. Miss Sinclair has a cardboard box under one arm.
+The barn with the old cars. A green Jaguar is parked at the door. Miss Sinclair, his English teacher, has a cardboard box under one arm.
 - **SINCLAIR:** Mr. Ophiuchus.
 - **ELI:** Miss Sinclair. Hi. What are you doing here?
-- **SINCLAIR:** Returning a carburetor.
+- **SINCLAIR:** Returning a carburetor. To Grant's father.
 - **ELI:** You look really nice.
 - **SINCLAIR:** I have oil on my sleeve.
 - **ELI:** It's nice oil.
-- **SINCLAIR:** How is the essay coming?
+- **SINCLAIR:** Mr. Hargreaves telephoned. Your group's essay came in yesterday, he says.
+- **ELI:** Yeah.
+- **SINCLAIR:** He's never been so sure of anything. And yours? A thousand words, Monday.
 - **ELI:** Good. It's coming.
 - **SINCLAIR:** From where?
 - `again` **SINCLAIR:** Monday, Mr. Ophiuchus.
 
 ### sat-when-finished
 The table again. Nobody is in a hurry, least of all Grant.
-- **ALEXANDER:** Take him around the vines.
+- **ALEXANDER:** Grant. Race him round the vines.
 - **GRANT:** When I've finished.
 - *(grant-finishes) They watch him finish. It takes as long as it takes. He folds the napkin.*
-- **GRANT:** Right.
+- **GRANT:** Right. One lap.
 - **ELI:** What are we racing for?
 - **GRANT:** A case.
 - **ELI:** Of what?
@@ -361,8 +368,8 @@ TAURUS, 4:00 PM. The estate road, one lap through the vines, about 3 km, dust. G
 - `at .12` **ALEXANDER:** Who's winning?
 - **GRANT:** It's been nine seconds.
 - `at .34` **GRANT:** That's Hank on the tractor. Wave.
-- `near` **GRANT:** No.
-- `pass` **GRANT:** I'll wait.
+- `near` **GRANT:** No. Stay back there.
+- `pass` **GRANT:** Fine. I'll wait.
 - `back` **GRANT:** There.
 - `at .66` **CORALIE:** You guys! There's cake!
 - **GRANT:** What kind?
@@ -388,12 +395,12 @@ The table, late sun. Cake.
 - **CORALIE:** For Bianca's.
 - **ELI:** Who's Bianca?
 - *(table-quiet) Forks stop. Everyone looks at Coralie.*
-- **GRANT:** He hasn't had the card.
+- **GRANT:** He hasn't had the invitation yet.
 - **CORALIE:** Okay. Forget I said Bianca.
 - **ELI:** Okay.
 - **CORALIE:** Do you own a tux?
 - **ELI:** Yeah.
-- **CORALIE:** Forget I asked.
+- **CORALIE:** Forget I asked that too.
 
 ### sat-arrow
 Beside the Ford GT. There is a small silver arrow on his key.
@@ -440,7 +447,7 @@ North Hall, the front doors. Mrs. Caldwell has an envelope the size of a menu.
 - **MRS. CALDWELL:** Mr. Ophiuchus. This came for you.
 - **ELI:** In the mail?
 - **MRS. CALDWELL:** With a man. He had gloves.
-- *(card) Thick card, gold edge: Mr. and Mrs. Philippe Beaumont, Saturday, eight o'clock, black tie.*
+- *(card) Thick card, gold edge: Mr. and Mrs. Philippe Beaumont, dinner, Saturday, eight o'clock, black tie. Underneath, in pen: Bianca.*
 - **MRS. CALDWELL:** Mrs. Beaumont has also telephoned. You're signed out until midnight.
 - **ELI:** Thanks.
 - **MRS. CALDWELL:** That's the one after eleven, Mr. Ophiuchus.
@@ -449,7 +456,7 @@ North Hall, the front doors. Mrs. Caldwell has an envelope the size of a menu.
 
 ### sat-hanger
 Room 207. Darius has come to dress him. Charlie is exactly half red, with a straight line down the middle of his face. He stays that way until Monday.
-- **DARIUS:** Okay. Show me.
+- **DARIUS:** Okay. Show me the tux.
 - **ELI:** It's in the closet.
 - *(closet) The closet opens.*
 - **DARIUS:** That's a hanger.
@@ -457,14 +464,15 @@ Room 207. Darius has come to dress him. Charlie is exactly half red, with a stra
 - *(note) A note is pinned to the hanger.*
 - **ELI:** "Borrowed this. Knew you'd be cool. Fitz."
 - **CHARLIE:** Why does Fitz need a tux?
-- **JULIAN:** There's a thing at Bianca Beaumont's.
+- **JULIAN:** There's a dinner at Bianca Beaumont's tonight.
 - **ELI:** Yeah. I'm going to that.
 - *(quiet) Nobody says anything for a while.*
 - **CHARLIE:** You're going to Bianca Beaumont's?
 - **JULIAN:** I know her.
 - **CHARLIE:** No, you don't!
 - **JULIAN:** I know the house.
-- **DARIUS:** Carrow 4. Get the pants too. People forget the pants.
+- **DARIUS:** Fitz is in Carrow House. Room 4. Get the pants too. People forget the pants.
+- **CHARLIE:** Ashby does the Carrow door. He writes everything down.
 
 ### sat-charlie-face
 Optional, before he leaves 207.
@@ -475,9 +483,9 @@ Optional, before he leaves 207.
 
 ### sat-julian-calls
 Also in 207. Walk up to Julian before going over to Carrow.
-- **JULIAN:** Text me when you're outside his door.
+- **JULIAN:** Text me when you're outside Fitz's door.
 - **ELI:** Why?
-- **JULIAN:** I'll be somebody's dad.
+- **JULIAN:** I'll call him. I'll be somebody's dad.
 
 ### sat-ashby-door
 Carrow House, the foot of the stairs. Ashby is on the door again. Either get past him unseen, or walk up and talk to him.
@@ -549,11 +557,11 @@ Eli is back in 207 with the tuxedo, pants included.
 Room 207, the mirror. Darius is doing the tie.
 - **DARIUS:** Stand still.
 - **ELI:** Is it okay?
-- **DARIUS:** Bottom button stays open. And don't tell anyone about the tape deck.
+- **DARIUS:** Bottom button stays open. Always.
 - *(scarf) He finds a silk scarf in the pocket, holds it up, folds it, and puts it back so that a corner shows.*
 - **DARIUS:** This isn't yours.
-- **ELI:** No.
-- **DARIUS:** It is now.
+- **ELI:** Fitz's, probably.
+- **DARIUS:** It's yours now.
 - **CHARLIE:** Ask Bianca if she has a—
 - **ELI:** No.
 
@@ -581,7 +589,7 @@ The entrance hall. Lyle, the butler, with a list. On the table beside him, a big
 
 ### sat-are-you-parking
 The hall. Tripp and Brooks in evening dress. Fitz behind them in a gray suit.
-- **TRIPP:** Elliot. Are you parking tonight? I think that's great.
+- **TRIPP:** Elliot. Are you parking cars tonight? I think that's great.
 - **ELI:** I'm having dinner.
 - **TRIPP:** Oh. No, good. Who with?
 - **ELI:** Bianca.
@@ -619,8 +627,8 @@ By the windows. Tripp's father. It is the same voice, thirty years on.
 - `again` **MR. KINGSLEY:** Don't let me keep you.
 
 ### sat-bianca
-The salon, by the dining room steps. Bianca Beaumont, ivory silk, two glasses in her hands. She gives him one, looks at it, and swaps them.
-- **BIANCA:** Eli or Elliot? I've been told both.
+The salon, by the dining room steps. Bianca Beaumont, ivory silk, two glasses of ginger ale in her hands (she is driving later, and so is he). She gives him one, looks at it, and swaps them.
+- **BIANCA:** I'm Bianca. It's my house. Eli or Elliot? I've been told both.
 - **ELI:** Eli.
 - **BIANCA:** Good. You're between my aunt and the bear.
 - **ELI:** The bear.
@@ -634,7 +642,7 @@ The salon, by the dining room steps. Bianca Beaumont, ivory silk, two glasses in
 
 ### sat-dinner-scarf
 The dining room. Thirteen people, candles, and on Eli's left a large old teddy bear with a napkin round his neck. Across from them, Grant, Coralie and Alexander, all of them very clean.
-- **MRS. BEAUMONT:** Sit, sit. Grant, you are there. Who has my scarf?
+- **MRS. BEAUMONT:** Sit, sit. Grant, you are there. Headmaster, by me. Who has my scarf?
 - **ELI:** Sorry?
 - **MRS. BEAUMONT:** In your pocket. I lost it at Easter.
 - **ELI:** It was in the jacket.
@@ -664,7 +672,7 @@ Fish. Mr. Beaumont is a kind man and is making conversation.
 - *(all-turn) The table turns to Alexander.*
 - **ALEXANDER:** At tennis.
 - **PEMBROKE:** I was not aware that you played, Mr. Ophiuchus.
-- **ELI:** I'm new.
+- **ELI:** I'm new, sir.
 - **PEMBROKE:** Nor that you attended chapel.
 - **ELI:** I sit in the back.
 - **MR. BEAUMONT:** And what are you studying, Eli?
@@ -676,7 +684,7 @@ Fish. Mr. Beaumont is a kind man and is making conversation.
 Only if Theo's card is on the M6 (flag tripp.calls). Between courses.
 - *(tripp-phone) A phone vibrates against crystal.*
 - **TRIPP:** Excuse me. No. No, I'm at dinner. It has one owner. It's me.
-- **MR. KINGSLEY:** Lowell. Are you selling something?
+- **MR. KINGSLEY:** Son. Are you selling something?
 - **TRIPP:** No, sir.
 
 ### sat-dinner-road
@@ -685,9 +693,9 @@ The main course. Mrs. Thayer has not touched hers.
 - **MRS. BEAUMONT:** Poor Celia.
 - **MRS. THAYER:** They come down that road like hornets. Right under my bedroom.
 - **PEMBROKE:** Which road, Mrs. Thayer?
-- **MRS. THAYER:** Blackwood Road. I've been writing down the colors.
+- **MRS. THAYER:** Blackwood Pass. Down the mountain from your school. I've been writing down the colors.
 - *(forks) Four forks stop.*
-- **MRS. THAYER:** There was a motorcycle. And a red one.
+- **MRS. THAYER:** Last night there was a motorcycle. And a red one.
 - **CORALIE:** Does anybody want potatoes?
 - **GRANT:** Yes.
 - **MR. BEAUMONT:** What do you drive, Eli?
@@ -708,9 +716,10 @@ The main course. Mrs. Thayer has not touched hers.
 - *(list) Four pages come out of a very small handbag.*
 
 ### sat-dinner-bear
-The plates go out. Eli and the bear are left at their end of the table. Tripp is on the bear's other side, and has been all evening.
-- **TRIPP:** You'd think they'd have put him at the end.
-- **ELI:** He is at the end.
+The plates go out. Eli and the bear are left at their end of the table. Tripp is on the bear's other side, and has been all evening. Odette, on Eli's other side, is family.
+- **TRIPP:** I've been coming to these since I was nine.
+- **ELI:** Yeah?
+- **TRIPP:** I've never been next to the aunt.
 - *(tripp-sees) Tripp looks at the bear, and at his own chair.*
 - **TRIPP:** No. Good.
 
@@ -766,7 +775,7 @@ The dance goes on. A slow turn, and the landing comes into the picture over her 
 - **BIANCA:** Hm. Don't look up.
 - **ELI:** Why?
 - *(looks-up) He looks up. On the landing, behind the glass, a black dress and a motorcycle helmet.*
-- **BIANCA:** Because she's been there for three songs.
+- **BIANCA:** Because Vera's been up there for three songs.
 - **BIANCA:** You can finish the dance, or you can go upstairs.
 - **ELI:** Which one's polite?
 - **BIANCA:** Oh, neither.
@@ -784,7 +793,7 @@ The landing. The helmet is on the console, next to the lamp and a silver frame. 
 - **ELI:** Me.
 - **VERA:** He's good company.
 - **ELI:** Are you always late?
-- **VERA:** He only gets asked if I'm late.
+- **VERA:** Always. That's what the bear's for.
 - *(cake-down) He puts the plate on the rail between them.*
 - **ELI:** Bianca sent cake.
 - **VERA:** Bianca should mind her business.
@@ -808,7 +817,7 @@ The same. Eli picks up the silver frame: a night, a row of cars and motorcycles,
 - **ELI:** That's you.
 - **VERA:** It's mostly my bike.
 - **ELI:** You all know each other.
-- **VERA:** It's Port Aurelia. There's, like, forty people.
+- **VERA:** Everybody knows everybody. There's, like, forty people.
 - **ELI:** There's twelve.
 - *(frame) She takes the frame out of his hand and puts it back where it was, turned a little to the wall. There is room in the picture at the end of the row.*
 - **VERA:** Nobody counts them.
@@ -848,9 +857,9 @@ The entrance hall, nearly ten. Nobody is looking. Bianca has a coat over the ivo
 - **BIANCA:** My mother keeps the keys until eleven.
 - **ELI:** It's ten.
 - *(lifts-keys) She takes two keys out of the scales, one from each side, very slowly. The pans stay level.*
-- **BIANCA:** Orpheus. Last one there has to listen to Leo.
+- **BIANCA:** Race me to Orpheus. It's a bar downtown. Last one there has to listen to Leo.
 - **ELI:** Who's Leo?
-- **BIANCA:** Exactly. There are two ways. The hill or the harbor?
+- **BIANCA:** You'll know when you hear him. There are two ways. The hill or the harbor?
 - **ELI:** Which one's faster?
 - **BIANCA:** I've never been able to decide.
 
@@ -875,7 +884,7 @@ The curb. Tripp has come out without his coat. Brooks is not with him.
 - **TRIPP:** Good night, E—
 - **TRIPP:** Elliot.
 - *(tripp-goes) He goes back up the steps. Pembroke is still there, with four pages in his hand.*
-- **PEMBROKE:** Mr. Kingsley. A red one. Would you know whose that was?
+- **PEMBROKE:** Mr. Kingsley. Mrs. Thayer has a red car on her list. Would you know whose that was?
 - *(tripp-decides) Tripp looks back at Eli across the street. It takes him a moment.*
 - **TRIPP:** That would be Elliot, sir.
 
@@ -884,7 +893,7 @@ LIBRA, 10:05 PM. From the townhouse to Orpheus, about 4 km. After 1 km the road 
 - `grid` **BIANCA:** Ready, or do you want a minute?
 - **ELI:** Ready.
 - **BIANCA:** I want a minute.
-- `at .1` **BIANCA:** Was that red?
+- `at .1` **BIANCA:** Was that light red?
 - **ELI:** Yours or mine?
 - **BIANCA:** Either.
 - `hill` **BIANCA:** Vera told you.
@@ -910,17 +919,17 @@ LIBRA, 10:05 PM. From the townhouse to Orpheus, about 4 km. After 1 km the road 
 Orpheus. Red velvet, candles, a piano nobody is playing. In the biggest booth, a man standing up.
 - **LEONARDO:** You don't know me.
 - **ELI:** You're Leo.
-- **LEONARDO:** He knows me! Sit. Not there, I can't see you there.
-- **LEONARDO:** Tonight. Midnight. Eight of us, the whole city, the bridge. I've planned nothing. It's going to be perfect.
+- **LEONARDO:** He knows me! Leonardo. Sit. Not there, I can't see you there.
+- **LEONARDO:** Tonight. Midnight. A race: eight of us, the whole city, over the bridge. I've planned nothing. It's going to be perfect.
 - **ELI:** Who's the eighth?
 - *(leo-waits) Leo looks at him, delighted, until he gets it.*
-- **ELI:** Okay.
+- **ELI:** Me?
 - **LEONARDO:** Eight!
 - `again` **LEONARDO:** Did you tell them you met me?
 
 ### sat-scarlett
 The end of the piano. Scarlett Voss has been looking at him since he came in. She goes on doing it.
-- **SCARLETT:** That's a nice tie.
+- **SCARLETT:** Scarlett. That's a nice tie.
 - **ELI:** Thanks.
 - **SCARLETT:** Take it off.
 - **ELI:** Why?
@@ -933,6 +942,7 @@ The end of the piano. Scarlett Voss has been looking at him since he came in. Sh
 - *(the-black-one) Through the curtain: two MV Agustas at the curb. One is red and silver. One is black.*
 - **ELI:** You've got two.
 - **SCARLETT:** You looked at it twice, coming in.
+- **SCARLETT:** Race me to the plaza. Leo's thing starts there.
 - **SCARLETT:** Have you ridden before?
 - **ELI:** Last night.
 - **SCARLETT:** Did you drop it?
@@ -944,7 +954,7 @@ The curb. Bianca holds out a hand for his keys. Scarlett holds out a helmet and 
 - **BIANCA:** I'll bring yours. Windows up or down?
 - **ELI:** It pulls to the left a little.
 - **BIANCA:** Don't tell me. I'd rather find out.
-- **ELI:** It fits.
+- **ELI:** The helmet fits.
 - **SCARLETT:** Yes.
 - *(ready) White shirt, bow tie undone, black bike.*
 
@@ -1011,7 +1021,7 @@ The plaza in front of City Hall, cars and motorcycles in a fan, engines running.
 Leonardo De Luca is standing on the steps. He has a flashlight, pointed at himself.
 - **LEONARDO:** Everybody! This is Eli.
 - **ARIA:** We've met.
-- **GEMMA:** He was at mine.
+- **GEMMA:** He rode one of mine.
 - **CORALIE:** I fed him!
 - **GRANT:** So did I.
 - **LEONARDO:** Fine. Then I have a speech.
@@ -1019,6 +1029,7 @@ Leonardo De Luca is standing on the steps. He has a flashlight, pointed at himse
 - **LEONARDO:** It's a short speech.
 - **ALEXANDER:** Which way are we going?
 - **LEONARDO:** That's the speech.
+- **ARIA:** Over the bridge, back to Altair. It always ends at Altair.
 - *(bianca-scarf) Bianca walks out in front of the cars with her mother's scarf.*
 - **BIANCA:** When I drop it, or when it lands?
 - *(leo-goes) The Murciélago has already left.*
@@ -1141,8 +1152,8 @@ The same. She has taken her helmet back down.
 - **ELI:** What is it?
 - **VERA:** Beat me home and I'll tell you.
 - **ELI:** And if I don't?
-- **VERA:** You do the reading. All of it.
-- **ELI:** You waited for me. Friday.
+- **VERA:** You do the reading. Sinclair's book. All of it.
+- **ELI:** You waited for me Friday. On the mountain.
 - **VERA:** Yeah.
 - **ELI:** Are you going to wait tonight?
 - **VERA:** No.
@@ -1160,7 +1171,7 @@ VIRGO, 1:35 AM. Altair to the gates of Redwood: the road of Keep Up, the other w
 - `pass` **VERA:** Oh.
 - `back` **VERA:** Hi.
 - `at .74` **VERA:** You always brake here.
-- `at .96` **VERA:** Lights off. Briggs.
+- `at .96` **VERA:** Lights off. Briggs walks the gate.
 - *(roll) They roll the last hundred yards with the lamps out and the engines off.*
 - `won` **VERA:** Okay.
 - **ELI:** Okay, what?
@@ -1203,14 +1214,14 @@ Follows either one. She is pushing the Ducati toward the trees.
 Under the gates. All eleven at once. They were sent between 12:20 and 1:00, while nobody was picking up.
 - `charlie` PEMBROKE IS IN OUR HALL
 - `charlie` IN A TUX
-- `charlie` HE HAS A LIST
-- `charlie` ITS JUST COLORS
+- `charlie` HE HAS A LIST OF CAR COLORS
+- `charlie` FROM SOME LADY ON BLACKWOOD PASS
 - `charlie` HE ASKED WHAT COLOR MY CAR IS
 - `charlie` I SAID WHICH ONE
 - `charlie` HE ASKED WHERE YOU ARE
 - `charlie` SEB SAID SHOWER
 - `charlie` HE SAID IT ASLEEP
-- `charlie` PEMBROKE SAID TOMORROW
+- `charlie` HE TOOK OUR KEYS WE HAVE TO SEE HIM AT 10
 - `charlie` bro
 
 ### text: vera-night · 02:20
@@ -1265,7 +1276,7 @@ A waiter and a waitress, clearing.
 - `again` **WAITRESS:** He's got cake now.
 
 ### overheard: fitz-aria · salon, by the champagne
-Fitz has cornered Aria. He thinks so, anyway.
+Fitz has cornered Aria, who has a soda. He thinks he has cornered her, anyway.
 - **FITZ:** Vera and I have sort of a thing.
 - **ARIA:** Does she know?
 - **FITZ:** It's early.

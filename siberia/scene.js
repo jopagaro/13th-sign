@@ -270,7 +270,7 @@ function PEOPLE(){const G=[[.85,8.0],[1.65,10.95],[-.95,10.75]],face=(x,y,g)=>at
   him(-4.72,5.4,PI/2,'charcoal_blazer',{z:MZ,clip:'glass'}),her(-4.74,8.4,PI/2+.2,'emerald',{z:MZ,clip:'talk'}),him(-4.85,9.5,2.55,'slate_knit',{z:MZ,clip:'talk'}),her(1.2,2.2,0,'girl',{z:MZ,clip:'glass',talkId:'siberia-line',who:'GIRL IN LINE'}),
   her(-6.52,5.45,PI/2,'naomi',{clip:'sitx',who:'NAOMI'}),him(-6.52,7.6,PI/2,'alexander',{clip:'sit',who:'ALEXANDER'}),her(-6.52,8.95,PI/2+.12,'scarlett',{clip:'sitglass',who:'SCARLETT'}),
   // by the bikes, in a loose ring with room for Eli on its open side (writing/friday-part-two/scenes.json: "Aria is already there with her drink, and Marcus")
-  her(-3.75,15.45,2.5,'gemma',{clip:'stand',who:'GEMMA'}),him(-4.5,14.92,2.0,'marcus',{clip:'stand',who:'MARCUS'}),her(-2.62,15.2,-1.5,'aria',{clip:'glass',who:'ARIA'}),him(-1.35,15.75,2.7,'ink_shirt'),
+  her(-3.75,15.45,2.5,'gemma',{clip:'stand',who:'GEMMA'}),him(-4.5,14.92,2.0,'marcus',{clip:'stand',who:'MARCUS'}),her(-2.62,15.2,-1.5,'aria',{clip:'stand',who:'ARIA'}),him(-1.35,15.75,2.7,'ink_shirt'),
   // Theo, looking into the caged machine room; he walks over to the bikes while Gemma is talking
   him(4.5,15.62,.15,'theo',{clip:'stand',who:'THEO',talkId:'siberia-theo'}),
   him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman',who:'BARMAN'}),her(4.74,10.85,PI/2-1.0,'prudence',{clip:'stool',z:.08,who:'PRUDENCE'}),him(4.1,11.78,2.45,'odell',{clip:'talk',who:'ODELL'}),

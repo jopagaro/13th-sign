@@ -61,8 +61,8 @@ function movie(t){
  let f=sm(19.55,20.86,t);
  ctx.save();
  let b=round(32*(1-f));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
- const q=t-RT.fly;if(q<5.05&&(!arrived||!RT.intro)){
- ctx.globalAlpha=RT.intro?sm(.32,1.14,q)*(1-sm(4.31,4.99,q)):sm(.2,.8,q)*(1-sm(3.5,4.1,q));
+ const q=t-RT.fly,u=q-(RT.titleLate||0);if(u<5.05&&(!arrived||!RT.intro)){ // titleLate: a road whose story lays its own card over the start puts the place name after it
+ ctx.globalAlpha=RT.intro?sm(.32,1.14,u)*(1-sm(4.31,4.99,u)):sm(.2,.8,u)*(1-sm(3.5,4.1,u));
  fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
  txt(RT.region,66,544,small,gold,'left',2.35);
  txt(RT.place,64,589,'italic 54px Georgia,serif',pearl);

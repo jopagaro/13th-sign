@@ -136,8 +136,7 @@ into(GLOW,()=>py(VY-.01,1,.03,1.05,0,2.92,29));   // only the floor's mirror see
     s.sub('for(const z of [1.05,2.0])rod([s*.13,VY+.09,z],[s*.13,VY+.17,z],.012,38,8)}',''' into(s>0?LEAF:G,()=>{const V=VY-.1;box(s*.008,V+.05,.012,s*1.065,V+.092,2.928,59);box(s*.1,V+.092,.02,s*1.0,V+.098,.3,38);fpy(V+.0955,s*.04,s*1.03,2.72,2.89,33);
   rod([s*.13,V+.17,.8],[s*.13,V+.17,2.1],.02,38,12);for(const z of [.9,2.0])rod([s*.13,V+.092,z],[s*.13,V+.17,z],.012,38,8)});box(s*1.08,VY,0,s*1.19,VY+.12,3.04,38)}''')
     s.sub('py(VY+.03,1,-1.08,1.08,.0,2.472,39);box(-1.19,VY,2.472,1.19,VY+.12,2.58,38);','box(-1.19,VY,2.94,1.19,VY+.12,3.04,38);')
-    # ---- Vera, across from Aria: a drink in her hand, her helmet on a ledge beside her; when she has gone the glass stands there
-    s.sub("{who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,her:'vera',wc:'stand'}","{who:'Vera',x:-2.16,y:12.35,h:PI/2-.1,her:'vera',wc:'glass'}")
+    # ---- Vera, across from Aria, her helmet on a ledge beside her. She rides home, so she holds no drink; when she has gone the ledge is empty
     s.sub('// ---------- the lounge ----------',LEDGE+'\n// ---------- the lounge ----------')
     s.sub('gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass)}','gl.drawArrays(gl.TRIANGLES,nSolid+nWall+nFloor,nGlass);ENV.drawProps(1)}')
     s.sub("['ARIA','\\u201cNice.\\u201d','her'],","['ARIA','\\u201cNice.\\u201d','her'],['','','vera',1.5],")

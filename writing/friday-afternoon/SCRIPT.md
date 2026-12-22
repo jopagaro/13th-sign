@@ -4,13 +4,14 @@
 
 ### lib-errand
 The foot of the tower stair. Tucker stands by the doors to the library with a folder held in both hands.
-- **TUCKER:** You're Eli.
+- **TUCKER:** You're Eli. The new one.
 - **ELI:** Yeah.
-- **TUCKER:** Miss Sinclair left something for you in the library.
+- **TUCKER:** Tucker. Miss Sinclair left something for you in the library.
 - **ELI:** What?
-- **TUCKER:** An essay. A thousand words. Monday.
-- **ELI:** I got here today.
-- **TUCKER:** I asked for a second one. She said no.
+- **TUCKER:** An essay. A thousand words. By Monday.
+- **ELI:** I got here Monday.
+- **TUCKER:** She wrote you a whole assignment. By hand, probably.
+- **TUCKER:** She's never written me anything.
 - `again` **TUCKER:** Don't run in there.
 - `again` **TUCKER:** Mrs. Finch can hear a mint.
 
@@ -31,7 +32,7 @@ Mrs. Finch at the front desk. She does not look up.
 - **ELI:** I am walking.
 - **FINCH:** Less.
 - **ELI:** Miss Sinclair left something for me. Ophiuchus.
-- **FINCH:** You've been.
+- **FINCH:** You collected it.
 - **ELI:** I haven't.
 - **FINCH:** An hour ago. You were very polite.
 - **ELI:** Where am I now?
@@ -42,15 +43,15 @@ Mrs. Finch at the front desk. She does not look up.
 ### lib-elliot
 The last table, under the south wall. A boy with dark hair in a navy sweater. From the door he could be Eli.
 - **ELI:** Are you me?
-- **ELLIOT:** Since lunch.
+- **ELLIOT:** Since lunch. Elliot Marsh. People keep thinking I'm you.
 - **ELI:** You took my essay.
-- **ELLIOT:** She said Ophiuchus. She looked so relieved.
+- **ELLIOT:** She said Ophiuchus. I said yes. She looked so relieved.
 - **ELI:** Where is it?
 - **ELLIOT:** In the book. I put the book back.
 - **ELI:** Why?
 - **ELLIOT:** It's a library.
 - *(elliot-points) He points up at the gallery.*
-- **ELLIOT:** Eight twenty-two. Watch the boards.
+- **ELLIOT:** Gallery. Shelf eight twenty-two. Watch the boards.
 - `again` **ELLIOT:** People hold doors for you. Did you know that?
 - `again` **ELLIOT:** Up there. The pale boards are the loud ones.
 
@@ -156,14 +157,16 @@ Nate walks three steps behind Father Benedict, exactly like Father Benedict.
 Four of them by the path, up from the car park. The plan's exchange about the Porsche is word for word.
 - **TRIPP:** You must be Elliot.
 - **ELI:** Eli.
-- **TRIPP:** That's it.
+- **TRIPP:** That's it. Tripp Kingsley. Brooks, Fitz, Ashby.
 - **TRIPP:** Nice Porsche. Was it your grandfather's?
 - **ELI:** Yeah. He had good taste.
 - **BROOKS:** Good taste.
 - **TRIPP:** Brooks.
 - **FITZ:** Did Vera Moretti ask for your number?
 - **ELI:** Yeah.
-- **FITZ:** Which number?
+- **FITZ:** She asked for mine last spring.
+- **ELI:** What happened?
+- **FITZ:** She wanted a ride in the Aston.
 - **ASHBY:** Is the car registered?
 - **ELI:** With the DMV.
 - *(ashby-writes) Ashby writes that down.*
@@ -180,6 +183,9 @@ Said across the grass if he walks by without stopping.
 
 ### shortcut
 The west end of North Hall, by a plain green door with no handle to speak of. Darius stands in front of it in one shoe.
+- **DARIUS:** You're Charlie's roommate. 207.
+- **ELI:** Yeah.
+- **DARIUS:** Darius. Sorry about Charlie.
 - **ELI:** Where's your shoe?
 - **DARIUS:** Holding the door.
 - **ELI:** The door's shut.
@@ -190,20 +196,20 @@ The west end of North Hall, by a plain green door with no handle to speak of. Da
 - **THEO:** Push it.
 - **DARIUS:** It's a pull.
 - *(theo-opens) The door opens. Theo has the shoe.*
-- **THEO:** It only locks if it shuts.
+- **THEO:** Theo. It only locks if it shuts.
 - **DARIUS:** That was white.
 - **ELI:** Where does it go?
 - **THEO:** Up. It comes out by your room.
-- **THEO:** Nobody's ever asked what it's for.
+- **THEO:** Any door stays open if you've got a shoe.
 - `again` **DARIUS:** Use your own shoe.
 - `again` **THEO:** Second floor. Mind the bucket.
 
 ### shortcut-book
 Only if he has the book with him.
-- **THEO:** Is that from the library?
-- **ELI:** Yeah.
-- **THEO:** What's it like?
-- **ELI:** Quiet.
+- **THEO:** Is that the Sinclair book?
+- **ELI:** Yeah. Somebody wrote "he dies" in it.
+- **THEO:** Yeah. Me.
+- **THEO:** Sorry. It's a good one.
 
 ## 10:38 PM · The errand he did not run · `hall`
 

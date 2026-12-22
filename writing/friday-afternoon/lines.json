@@ -11,7 +11,7 @@
    "lines": [
     {
      "who": "TUCKER",
-     "text": "You're Eli."
+     "text": "You're Eli. The new one."
     },
     {
      "who": "ELI",
@@ -19,7 +19,7 @@
     },
     {
      "who": "TUCKER",
-     "text": "Miss Sinclair left something for you in the library."
+     "text": "Tucker. Miss Sinclair left something for you in the library."
     },
     {
      "who": "ELI",
@@ -27,15 +27,19 @@
     },
     {
      "who": "TUCKER",
-     "text": "An essay. A thousand words. Monday."
+     "text": "An essay. A thousand words. By Monday."
     },
     {
      "who": "ELI",
-     "text": "I got here today."
+     "text": "I got here Monday."
     },
     {
      "who": "TUCKER",
-     "text": "I asked for a second one. She said no."
+     "text": "She wrote you a whole assignment. By hand, probably."
+    },
+    {
+     "who": "TUCKER",
+     "text": "She's never written me anything."
     }
    ],
    "repeat": [
@@ -105,7 +109,7 @@
     },
     {
      "who": "FINCH",
-     "text": "You've been."
+     "text": "You collected it."
     },
     {
      "who": "ELI",
@@ -146,7 +150,7 @@
     },
     {
      "who": "ELLIOT",
-     "text": "Since lunch."
+     "text": "Since lunch. Elliot Marsh. People keep thinking I'm you."
     },
     {
      "who": "ELI",
@@ -154,7 +158,7 @@
     },
     {
      "who": "ELLIOT",
-     "text": "She said Ophiuchus. She looked so relieved."
+     "text": "She said Ophiuchus. I said yes. She looked so relieved."
     },
     {
      "who": "ELI",
@@ -179,7 +183,7 @@
     },
     {
      "who": "ELLIOT",
-     "text": "Eight twenty-two. Watch the boards."
+     "text": "Gallery. Shelf eight twenty-two. Watch the boards."
     }
    ],
    "repeat": [
@@ -317,7 +321,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "That's it."
+     "text": "That's it. Tripp Kingsley. Brooks, Fitz, Ashby."
     },
     {
      "who": "TRIPP",
@@ -345,7 +349,15 @@
     },
     {
      "who": "FITZ",
-     "text": "Which number?"
+     "text": "She asked for mine last spring."
+    },
+    {
+     "who": "ELI",
+     "text": "What happened?"
+    },
+    {
+     "who": "FITZ",
+     "text": "She wanted a ride in the Aston."
     },
     {
      "who": "ASHBY",
@@ -397,6 +409,18 @@
    "when": "The west end of North Hall, by a plain green door with no handle to speak of. Darius stands in front of it in one shoe.",
    "lines": [
     {
+     "who": "DARIUS",
+     "text": "You're Charlie's roommate. 207."
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Darius. Sorry about Charlie."
+    },
+    {
      "who": "ELI",
      "text": "Where's your shoe?"
     },
@@ -440,7 +464,7 @@
     },
     {
      "who": "THEO",
-     "text": "It only locks if it shuts."
+     "text": "Theo. It only locks if it shuts."
     },
     {
      "who": "DARIUS",
@@ -456,7 +480,7 @@
     },
     {
      "who": "THEO",
-     "text": "Nobody's ever asked what it's for."
+     "text": "Any door stays open if you've got a shoe."
     }
    ],
    "repeat": [
@@ -477,19 +501,19 @@
    "lines": [
     {
      "who": "THEO",
-     "text": "Is that from the library?"
+     "text": "Is that the Sinclair book?"
     },
     {
      "who": "ELI",
-     "text": "Yeah."
+     "text": "Yeah. Somebody wrote \"he dies\" in it."
     },
     {
      "who": "THEO",
-     "text": "What's it like?"
+     "text": "Yeah. Me."
     },
     {
-     "who": "ELI",
-     "text": "Quiet."
+     "who": "THEO",
+     "text": "Sorry. It's a good one."
     }
    ]
   },

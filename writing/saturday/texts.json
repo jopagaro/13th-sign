@@ -42,8 +42,8 @@
     },
     {
      "from": "coralie",
-     "text": "veras friend",
-     "delay": 1740
+     "text": "veras friend. she gave me your number",
+     "delay": 3490
     },
     {
      "from": "coralie",
@@ -63,8 +63,8 @@
     },
     {
      "from": "coralie",
-     "text": "solarium, its the one with the umbrellas",
-     "delay": 3700
+     "text": "come to the solarium. up the coast road, the one with the orange umbrellas",
+     "delay": 5000
     },
     {
      "from": "coralie",
@@ -76,11 +76,11 @@
   {
    "id": "julian-coralie",
    "at": "12:24",
-   "trigger": "On the coast road.",
+   "trigger": "On the coast road. Charlie has told Julian where they are going.",
    "messages": [
     {
      "from": "julian",
-     "text": "coralie hayes?",
+     "text": "charlie says coralie hayes?",
      "delay": 800
     },
     {
@@ -232,13 +232,13 @@
     },
     {
      "from": "charlie",
-     "text": "HE HAS A LIST",
-     "delay": 1810
+     "text": "HE HAS A LIST OF CAR COLORS",
+     "delay": 2790
     },
     {
      "from": "charlie",
-     "text": "ITS JUST COLORS",
-     "delay": 1950
+     "text": "FROM SOME LADY ON BLACKWOOD PASS",
+     "delay": 3140
     },
     {
      "from": "charlie",
@@ -267,8 +267,8 @@
     },
     {
      "from": "charlie",
-     "text": "PEMBROKE SAID TOMORROW",
-     "delay": 2440
+     "text": "HE TOOK OUR KEYS WE HAVE TO SEE HIM AT 10",
+     "delay": 3770
     },
     {
      "from": "charlie",

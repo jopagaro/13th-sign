@@ -25,7 +25,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "It's not free. It's fine! Stay on."
+     "text": "It's not free. We're always on it. It's fine! Stay on."
     }
    ],
    "at": [
@@ -65,7 +65,7 @@
       },
       {
        "who": "CORALIE",
-       "text": "He loves it."
+       "text": "The keeper loves it."
       }
      ]
     },
@@ -74,7 +74,7 @@
      "lines": [
       {
        "who": "CHARLIE",
-       "text": "Eli. She moved her chair."
+       "text": "Eli. Tess moved her chair."
       },
       {
        "who": "ELI",
@@ -220,13 +220,13 @@
    "near": [
     {
      "who": "GRANT",
-     "text": "No."
+     "text": "No. Stay back there."
     }
    ],
    "pass": [
     {
      "who": "GRANT",
-     "text": "I'll wait."
+     "text": "Fine. I'll wait."
     }
    ],
    "back": [
@@ -448,7 +448,7 @@
      "lines": [
       {
        "who": "BIANCA",
-       "text": "Was that red?"
+       "text": "Was that light red?"
       },
       {
        "who": "ELI",
@@ -881,7 +881,7 @@
      "lines": [
       {
        "who": "VERA",
-       "text": "Lights off. Briggs."
+       "text": "Lights off. Briggs walks the gate."
       },
       {
        "cue": "roll",

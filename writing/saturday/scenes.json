@@ -61,11 +61,11 @@
     },
     {
      "who": "ELI",
-     "text": "What essay?"
+     "text": "Mine? It's due Monday."
     },
     {
      "who": "THEO",
-     "text": "The group one. For Sinclair. You're in our group."
+     "text": "Not yours. The group one, for Sinclair. You're in our group."
     },
     {
      "who": "ELI",
@@ -73,7 +73,7 @@
     },
     {
      "who": "THEO",
-     "text": "Monday. We voted."
+     "text": "Monday. We voted. It was due yesterday at five."
     },
     {
      "who": "CHARLIE",
@@ -85,7 +85,7 @@
     },
     {
      "who": "THEO",
-     "text": "He's asleep on it."
+     "text": "He fell asleep on it. Common room, by the fire."
     },
     {
      "who": "SEBASTIAN",
@@ -101,7 +101,11 @@
     },
     {
      "who": "THEO",
-     "text": "Hargreaves sorts the mail at ten. If it's in there, it was always in there."
+     "text": "Hargreaves sorts the faculty mail at ten. Main building, by the Great Hall."
+    },
+    {
+     "who": "THEO",
+     "text": "If it's under the pile when he gets to it, it came in yesterday."
     },
     {
      "who": "CHARLIE",
@@ -150,7 +154,7 @@
   {
    "id": "sat-gus",
    "step": "morning-after",
-   "when": "Room 302. Gus is asleep at his desk, face down on the essay. Pull while he breathes out.",
+   "when": "The North Hall common room. Gus Holloway is asleep in the armchair by the fire, his cheek on the essay. Pull while he breathes out.",
    "lines": [
     {
      "cue": "gus-asleep",
@@ -159,7 +163,7 @@
     },
     {
      "who": "ELI",
-     "text": "Gus."
+     "text": "Gus. The essay."
     },
     {
      "who": "GUS",
@@ -203,7 +207,7 @@
     },
     {
      "who": "GUS",
-     "text": "I'm an H."
+     "text": "Holloway. I'm an H."
     },
     {
      "who": "ELI",
@@ -218,7 +222,7 @@
   {
    "id": "sat-mail-caught",
    "step": "morning-after",
-   "when": "The corridor with the faculty pigeonholes. Mr. Hargreaves has turned round. Eli is put back at the door.",
+   "when": "The main building: the faculty pigeonholes on the cupboard by the Great Hall doors. Mr. Hargreaves has turned round. Eli is put back at the door.",
    "lines": [
     {
      "who": "MR. HARGREAVES",
@@ -230,7 +234,7 @@
     },
     {
      "who": "MR. HARGREAVES",
-     "text": "You're walking toward a classroom."
+     "text": "And that's the faculty mail."
     },
     {
      "who": "ELI",
@@ -238,7 +242,7 @@
     },
     {
      "who": "MR. HARGREAVES",
-     "text": "I'd like to remember this. Now go outside."
+     "text": "Two things I like to keep apart. Outside, please."
     }
    ]
   },
@@ -254,7 +258,7 @@
     },
     {
      "who": "MR. HARGREAVES",
-     "text": "Hm."
+     "text": "Hm. Yesterday's."
     },
     {
      "cue": "files-it",
@@ -266,7 +270,7 @@
   {
    "id": "sat-quad",
    "step": "regents",
-   "when": "The quad. Tripp's silver M6 stands on the one piece of grass nobody is allowed on. Tripp and Brooks are leaning on it. Ashby is holding the sign.",
+   "when": "The quad. Tripp's silver M6 stands on the one piece of grass nobody is allowed on. Tripp and Brooks are leaning on it. Ashby is holding the Keep Off the Grass board.",
    "lines": [
     {
      "who": "TRIPP",
@@ -278,7 +282,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "Right. I was just saying how nice it sounded. Leaving, last night."
+     "text": "Right. I was just saying how nice your car sounded. Leaving, last night."
     },
     {
      "who": "BROOKS",
@@ -286,7 +290,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "You can hear it from Carrow. You can hear it from most places."
+     "text": "You can hear it from Carrow House. You can probably hear it from the Headmaster's."
     },
     {
      "who": "CHARLIE",
@@ -294,7 +298,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "I'm driving down to Ellery Cove. I thought you'd like to follow somebody."
+     "text": "I'm driving down to Ellery Cove. Try and keep up. Loser buys lunch."
     },
     {
      "who": "CHARLIE",
@@ -310,7 +314,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "Is yours all right on hills, Elliot?"
+     "text": "Is yours all right on hills, Elliot? I think it's brave."
     },
     {
      "who": "ELI",
@@ -321,7 +325,7 @@
   {
    "id": "sat-radios",
    "step": "regents",
-   "when": "Student parking. Charlie has a canvas bag.",
+   "when": "Student parking. Charlie has a canvas bag. Tripp is already in his car at the far end, with the engine running.",
    "lines": [
     {
      "who": "CHARLIE",
@@ -349,11 +353,15 @@
     },
     {
      "who": "CHARLIE",
-     "text": "It's free. I listened. There's nobody on it."
+     "text": "It's free. I listened all night. There's nobody on it."
     },
     {
-     "who": "TRIPP",
-     "text": "What fun."
+     "who": "SEBASTIAN",
+     "text": "Does Tripp get one?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "I threw one in his window. I want to hear him lose."
     }
    ]
   },
@@ -380,11 +388,11 @@
   {
    "id": "sat-chowder-won",
    "step": "regents",
-   "when": "Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Eli beat Tripp.",
+   "when": "Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Brooks and Fitz were already at the table. Eli beat Tripp, so Tripp pays.",
    "lines": [
     {
      "who": "TRIPP",
-     "text": "Get whatever you like. I mean that."
+     "text": "Loser buys. Get whatever you like. I mean that."
     },
     {
      "who": "SEBASTIAN",
@@ -423,7 +431,7 @@
     },
     {
      "who": "SEBASTIAN",
-     "text": "I don't have pockets."
+     "text": "My robe doesn't have pockets."
     },
     {
      "who": "ELI",
@@ -442,7 +450,7 @@
   {
    "id": "sat-chowder-tonight",
    "step": "regents",
-   "when": "Follows either one.",
+   "when": "Follows either one. Tripp is telling Eli he is not invited; Fitz is wondering about his size.",
    "lines": [
     {
      "who": "TRIPP",
@@ -454,15 +462,19 @@
     },
     {
      "who": "TRIPP",
-     "text": "That's a shame. There's a thing in town. It's mostly families."
+     "text": "That's a shame. There's a dinner in town. It's mostly families."
     },
     {
-     "who": "BROOKS",
-     "text": "Families."
+     "who": "FITZ",
+     "text": "Black tie. Do you even own a tux?"
     },
     {
-     "who": "TRIPP",
-     "text": "Well. Enjoy the fair."
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "FITZ",
+     "text": "Huh."
     }
    ]
   },
@@ -473,11 +485,11 @@
    "lines": [
     {
      "who": "CHARLIE",
-     "text": "What's that say?"
+     "text": "Who's Coralie?"
     },
     {
      "who": "ELI",
-     "text": "Nothing."
+     "text": "Vera's friend."
     },
     {
      "who": "CHARLIE",
@@ -508,7 +520,7 @@
    "lines": [
     {
      "who": "CORALIE",
-     "text": "You're Eli! You made it. Have you eaten?"
+     "text": "You're Eli! I'm Coralie. You made it. Have you eaten?"
     },
     {
      "who": "ELI",
@@ -545,7 +557,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "Last night. And this morning. And then she called back."
+     "text": "Last night. And this morning. And then she called back to say it again."
     },
     {
      "cue": "coralie-stops",
@@ -554,7 +566,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "I wasn't supposed to say she called back."
+     "text": "I wasn't supposed to say she called back. Three times is a lot."
     },
     {
      "who": "ELI",
@@ -562,7 +574,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "Do you like butter?"
+     "text": "Don't tell her. Do you like butter?"
     }
    ]
   },
@@ -577,7 +589,7 @@
     },
     {
      "who": "ELI",
-     "text": "He's got a name?"
+     "text": "The crab's got a name?"
     },
     {
      "who": "CORALIE",
@@ -614,7 +626,7 @@
     },
     {
      "who": "TESS",
-     "text": "Eleven times."
+     "text": "Tess Marlowe. You texted me eleven times."
     },
     {
      "cue": "charlie-knows",
@@ -648,7 +660,7 @@
     },
     {
      "who": "TESS",
-     "text": "My roommate does. He's very sweet, apparently."
+     "text": "My roommate does. She says he's very sweet."
     },
     {
      "cue": "charlie-under",
@@ -670,15 +682,15 @@
    "lines": [
     {
      "who": "CORALIE",
-     "text": "You can't bring that. It's got a roof."
+     "text": "You can't race in that. It's got a roof."
     },
     {
      "who": "ELI",
-     "text": "Bring it where?"
+     "text": "Race where?"
     },
     {
      "who": "CORALIE",
-     "text": "To the lighthouse and back. Everybody does it. Take my mom's."
+     "text": "To the lighthouse and back. Tops down. Everybody does it. Take my mom's."
     },
     {
      "cue": "cream-cabriolet",
@@ -719,7 +731,15 @@
    "lines": [
     {
      "who": "CORALIE",
-     "text": "Grant's doing lunch. You're coming."
+     "text": "Grant's doing lunch at his vineyard. You're coming."
+    },
+    {
+     "who": "ELI",
+     "text": "Who's Grant?"
+    },
+    {
+     "who": "CORALIE",
+     "text": "Grant Sterling. It's his family's vineyard. He makes the ham himself."
     },
     {
      "who": "ELI",
@@ -758,7 +778,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "We're on time."
+     "text": "We're on time. Eli, this is Grant. It's his vineyard."
     },
     {
      "who": "GRANT",
@@ -778,12 +798,12 @@
     },
     {
      "cue": "eats",
-     "note": "He waits. Everyone waits. Eli eats it.",
+     "note": "He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with no label on the front.",
      "pause": 1400
     },
     {
      "who": "GRANT",
-     "text": "That's the ninety-nine."
+     "text": "Have some of the ninety-nine."
     },
     {
      "who": "ELI",
@@ -860,7 +880,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "This is Eli."
+     "text": "Alex, this is Eli. Eli, Alexander."
     },
     {
      "who": "ALEXANDER",
@@ -935,7 +955,7 @@
   {
    "id": "sat-sinclair",
    "step": "taurus",
-   "when": "The barn with the old cars. A green Jaguar is parked at the door. Miss Sinclair has a cardboard box under one arm.",
+   "when": "The barn with the old cars. A green Jaguar is parked at the door. Miss Sinclair, his English teacher, has a cardboard box under one arm.",
    "lines": [
     {
      "who": "SINCLAIR",
@@ -947,7 +967,7 @@
     },
     {
      "who": "SINCLAIR",
-     "text": "Returning a carburetor."
+     "text": "Returning a carburetor. To Grant's father."
     },
     {
      "who": "ELI",
@@ -963,7 +983,15 @@
     },
     {
      "who": "SINCLAIR",
-     "text": "How is the essay coming?"
+     "text": "Mr. Hargreaves telephoned. Your group's essay came in yesterday, he says."
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "He's never been so sure of anything. And yours? A thousand words, Monday."
     },
     {
      "who": "ELI",
@@ -988,7 +1016,7 @@
    "lines": [
     {
      "who": "ALEXANDER",
-     "text": "Take him around the vines."
+     "text": "Grant. Race him round the vines."
     },
     {
      "who": "GRANT",
@@ -1001,7 +1029,7 @@
     },
     {
      "who": "GRANT",
-     "text": "Right."
+     "text": "Right. One lap."
     },
     {
      "who": "ELI",
@@ -1061,7 +1089,7 @@
     },
     {
      "who": "GRANT",
-     "text": "He hasn't had the card."
+     "text": "He hasn't had the invitation yet."
     },
     {
      "who": "CORALIE",
@@ -1081,7 +1109,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "Forget I asked."
+     "text": "Forget I asked that too."
     }
    ]
   },
@@ -1127,7 +1155,7 @@
     },
     {
      "cue": "card",
-     "note": "Thick card, gold edge: Mr. and Mrs. Philippe Beaumont, Saturday, eight o'clock, black tie.",
+     "note": "Thick card, gold edge: Mr. and Mrs. Philippe Beaumont, dinner, Saturday, eight o'clock, black tie. Underneath, in pen: Bianca.",
      "pause": 1400
     },
     {
@@ -1159,7 +1187,7 @@
    "lines": [
     {
      "who": "DARIUS",
-     "text": "Okay. Show me."
+     "text": "Okay. Show me the tux."
     },
     {
      "who": "ELI",
@@ -1193,7 +1221,7 @@
     },
     {
      "who": "JULIAN",
-     "text": "There's a thing at Bianca Beaumont's."
+     "text": "There's a dinner at Bianca Beaumont's tonight."
     },
     {
      "who": "ELI",
@@ -1222,7 +1250,11 @@
     },
     {
      "who": "DARIUS",
-     "text": "Carrow 4. Get the pants too. People forget the pants."
+     "text": "Fitz is in Carrow House. Room 4. Get the pants too. People forget the pants."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Ashby does the Carrow door. He writes everything down."
     }
    ]
   },
@@ -1258,7 +1290,7 @@
    "lines": [
     {
      "who": "JULIAN",
-     "text": "Text me when you're outside his door."
+     "text": "Text me when you're outside Fitz's door."
     },
     {
      "who": "ELI",
@@ -1266,7 +1298,7 @@
     },
     {
      "who": "JULIAN",
-     "text": "I'll be somebody's dad."
+     "text": "I'll call him. I'll be somebody's dad."
     }
    ]
   },
@@ -1495,7 +1527,7 @@
     },
     {
      "who": "DARIUS",
-     "text": "Bottom button stays open. And don't tell anyone about the tape deck."
+     "text": "Bottom button stays open. Always."
     },
     {
      "cue": "scarf",
@@ -1508,11 +1540,11 @@
     },
     {
      "who": "ELI",
-     "text": "No."
+     "text": "Fitz's, probably."
     },
     {
      "who": "DARIUS",
-     "text": "It is now."
+     "text": "It's yours now."
     },
     {
      "who": "CHARLIE",
@@ -1602,7 +1634,7 @@
    "lines": [
     {
      "who": "TRIPP",
-     "text": "Elliot. Are you parking tonight? I think that's great."
+     "text": "Elliot. Are you parking cars tonight? I think that's great."
     },
     {
      "who": "ELI",
@@ -1741,11 +1773,11 @@
   {
    "id": "sat-bianca",
    "step": "libra",
-   "when": "The salon, by the dining room steps. Bianca Beaumont, ivory silk, two glasses in her hands. She gives him one, looks at it, and swaps them.",
+   "when": "The salon, by the dining room steps. Bianca Beaumont, ivory silk, two glasses of ginger ale in her hands (she is driving later, and so is he). She gives him one, looks at it, and swaps them.",
    "lines": [
     {
      "who": "BIANCA",
-     "text": "Eli or Elliot? I've been told both."
+     "text": "I'm Bianca. It's my house. Eli or Elliot? I've been told both."
     },
     {
      "who": "ELI",
@@ -1796,7 +1828,7 @@
    "lines": [
     {
      "who": "MRS. BEAUMONT",
-     "text": "Sit, sit. Grant, you are there. Who has my scarf?"
+     "text": "Sit, sit. Grant, you are there. Headmaster, by me. Who has my scarf?"
     },
     {
      "who": "ELI",
@@ -1909,7 +1941,7 @@
     },
     {
      "who": "ELI",
-     "text": "I'm new."
+     "text": "I'm new, sir."
     },
     {
      "who": "PEMBROKE",
@@ -1953,7 +1985,7 @@
     },
     {
      "who": "MR. KINGSLEY",
-     "text": "Lowell. Are you selling something?"
+     "text": "Son. Are you selling something?"
     },
     {
      "who": "TRIPP",
@@ -1984,7 +2016,7 @@
     },
     {
      "who": "MRS. THAYER",
-     "text": "Blackwood Road. I've been writing down the colors."
+     "text": "Blackwood Pass. Down the mountain from your school. I've been writing down the colors."
     },
     {
      "cue": "forks",
@@ -1993,7 +2025,7 @@
     },
     {
      "who": "MRS. THAYER",
-     "text": "There was a motorcycle. And a red one."
+     "text": "Last night there was a motorcycle. And a red one."
     },
     {
      "who": "CORALIE",
@@ -2074,15 +2106,19 @@
   {
    "id": "sat-dinner-bear",
    "step": "libra",
-   "when": "The plates go out. Eli and the bear are left at their end of the table. Tripp is on the bear's other side, and has been all evening.",
+   "when": "The plates go out. Eli and the bear are left at their end of the table. Tripp is on the bear's other side, and has been all evening. Odette, on Eli's other side, is family.",
    "lines": [
     {
      "who": "TRIPP",
-     "text": "You'd think they'd have put him at the end."
+     "text": "I've been coming to these since I was nine."
     },
     {
      "who": "ELI",
-     "text": "He is at the end."
+     "text": "Yeah?"
+    },
+    {
+     "who": "TRIPP",
+     "text": "I've never been next to the aunt."
     },
     {
      "cue": "tripp-sees",
@@ -2279,7 +2315,7 @@
     },
     {
      "who": "BIANCA",
-     "text": "Because she's been there for three songs."
+     "text": "Because Vera's been up there for three songs."
     },
     {
      "who": "BIANCA",
@@ -2347,7 +2383,7 @@
     },
     {
      "who": "VERA",
-     "text": "He only gets asked if I'm late."
+     "text": "Always. That's what the bear's for."
     },
     {
      "cue": "cake-down",
@@ -2441,7 +2477,7 @@
     },
     {
      "who": "VERA",
-     "text": "It's Port Aurelia. There's, like, forty people."
+     "text": "Everybody knows everybody. There's, like, forty people."
     },
     {
      "who": "ELI",
@@ -2592,7 +2628,7 @@
     },
     {
      "who": "BIANCA",
-     "text": "Orpheus. Last one there has to listen to Leo."
+     "text": "Race me to Orpheus. It's a bar downtown. Last one there has to listen to Leo."
     },
     {
      "who": "ELI",
@@ -2600,7 +2636,7 @@
     },
     {
      "who": "BIANCA",
-     "text": "Exactly. There are two ways. The hill or the harbor?"
+     "text": "You'll know when you hear him. There are two ways. The hill or the harbor?"
     },
     {
      "who": "ELI",
@@ -2693,7 +2729,7 @@
     },
     {
      "who": "PEMBROKE",
-     "text": "Mr. Kingsley. A red one. Would you know whose that was?"
+     "text": "Mr. Kingsley. Mrs. Thayer has a red car on her list. Would you know whose that was?"
     },
     {
      "cue": "tripp-decides",
@@ -2721,11 +2757,11 @@
     },
     {
      "who": "LEONARDO",
-     "text": "He knows me! Sit. Not there, I can't see you there."
+     "text": "He knows me! Leonardo. Sit. Not there, I can't see you there."
     },
     {
      "who": "LEONARDO",
-     "text": "Tonight. Midnight. Eight of us, the whole city, the bridge. I've planned nothing. It's going to be perfect."
+     "text": "Tonight. Midnight. A race: eight of us, the whole city, over the bridge. I've planned nothing. It's going to be perfect."
     },
     {
      "who": "ELI",
@@ -2738,7 +2774,7 @@
     },
     {
      "who": "ELI",
-     "text": "Okay."
+     "text": "Me?"
     },
     {
      "who": "LEONARDO",
@@ -2759,7 +2795,7 @@
    "lines": [
     {
      "who": "SCARLETT",
-     "text": "That's a nice tie."
+     "text": "Scarlett. That's a nice tie."
     },
     {
      "who": "ELI",
@@ -2813,6 +2849,10 @@
     },
     {
      "who": "SCARLETT",
+     "text": "Race me to the plaza. Leo's thing starts there."
+    },
+    {
+     "who": "SCARLETT",
      "text": "Have you ridden before?"
     },
     {
@@ -2852,7 +2892,7 @@
     },
     {
      "who": "ELI",
-     "text": "It fits."
+     "text": "The helmet fits."
     },
     {
      "who": "SCARLETT",
@@ -2956,7 +2996,7 @@
     },
     {
      "who": "GEMMA",
-     "text": "He was at mine."
+     "text": "He rode one of mine."
     },
     {
      "who": "CORALIE",
@@ -2985,6 +3025,10 @@
     {
      "who": "LEONARDO",
      "text": "That's the speech."
+    },
+    {
+     "who": "ARIA",
+     "text": "Over the bridge, back to Altair. It always ends at Altair."
     },
     {
      "cue": "bianca-scarf",
@@ -3346,11 +3390,11 @@
     },
     {
      "who": "VERA",
-     "text": "You do the reading. All of it."
+     "text": "You do the reading. Sinclair's book. All of it."
     },
     {
      "who": "ELI",
-     "text": "You waited for me. Friday."
+     "text": "You waited for me Friday. On the mountain."
     },
     {
      "who": "VERA",

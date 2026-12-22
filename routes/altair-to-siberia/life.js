@@ -151,7 +151,7 @@ function drawFolk(s,t){
 // In the Friday run she has him on the phone instead: if there is a global roadSay() (routes/road-story.js) the lines are spoken there and no panel is drawn.
 const ARIA={
  start:['Stay behind me.','It\u2019s not on the map.'],
- tram:['It\u2019s always this one.'],
+ tram:['This light\u2019s always red.'],
  lux:['Don\u2019t see Slow Orbit.','It\u2019s four hours.'],
  bridge:['Boat.'],
  docks:['It\u2019s on the right.','Looks closed. It isn\u2019t.'],

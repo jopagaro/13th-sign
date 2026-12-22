@@ -1978,7 +1978,7 @@ function roadFX(t,F){
     },
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Reach the Porsche',
+      objective: 'Get to the Porsche · front gates at 11',
       // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
       join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
@@ -2012,7 +2012,7 @@ function roadFX(t,F){
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria',
+      objective: 'Follow Aria to Siberia',
       join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
@@ -2020,7 +2020,7 @@ function roadFX(t,F){
       id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
       objective: "Take Marcus's motorcycle",
       tasks: [
-        { id: 'gemma', text: 'Find Gemma, by the bikes' }
+        { id: 'gemma', text: 'Find Aria and Gemma, by the bikes' }
       ],
       onEnter(S) { S.flag('contact.gemma', 1); }
     },
@@ -2038,11 +2038,11 @@ function roadFX(t,F){
     },
     {
       id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
-      objective: 'Race back to school'
+      objective: 'Get back before the room check'
     },
     {
       id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
-      objective: 'Cross the quad and get to Room 207'
+      objective: 'In by the service door, up to Room 207'
     },
     {
       id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207',
@@ -2131,11 +2131,11 @@ function roadFX(t,F){
     { from: 'vera', text: 'my friends are at the bar', delay: 2200 }
   ];
 
-  // The end of the run, after Eli has left with Aria. Word for word from writing/texts-friday-night.json, where it was meant for the courtyard.
+  // Aries, under the freeway. From writing/texts-friday-night.json (same words), where it was meant for the courtyard.
   D.texts['charlie-friend'] = [
     { from: 'charlie', text: 'ASK IF SHE HAS A FRIEND', delay: 500 },
     { from: 'charlie', text: 'NOT IN A WEIRD WAY', delay: 2600 },
-    { from: 'charlie', text: 'SEB IS ASLEEP', delay: 5000 }
+    { from: 'charlie', text: 'SEB FELL ASLEEP COVERING FOR YOU', delay: 5000 }
   ];
 
   // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.
@@ -6665,8 +6665,8 @@ function movie(t){
  let f=sm(19.55,20.86,t);
  ctx.save();
  let b=round(32*(1-f));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
- const q=t-RT.fly;if(q<5.05&&(!arrived||!RT.intro)){
- ctx.globalAlpha=RT.intro?sm(.32,1.14,q)*(1-sm(4.31,4.99,q)):sm(.2,.8,q)*(1-sm(3.5,4.1,q));
+ const q=t-RT.fly,u=q-(RT.titleLate||0);if(u<5.05&&(!arrived||!RT.intro)){ // titleLate: a road whose story lays its own card over the start puts the place name after it
+ ctx.globalAlpha=RT.intro?sm(.32,1.14,u)*(1-sm(4.31,4.99,u)):sm(.2,.8,u)*(1-sm(3.5,4.1,u));
  fill(0,380,720,320,grad(64,604,640,400,'#03070ec7','#00000000'));
  txt(RT.region,66,544,small,gold,'left',2.35);
  txt(RT.place,64,589,'italic 54px Georgia,serif',pearl);

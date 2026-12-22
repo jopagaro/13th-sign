@@ -1,13 +1,14 @@
 /* The 13th Sign · Saturday, October 14 2006: the steps of the day, in order (data only). Load it after friday.js; the words are in
  * ../writing/saturday/dialogue-saturday.js (written from SCRIPT.md there). The fields of a step are explained at the top of friday.js.
- * Built so far: the morning, down to the table in Ellery Cove. The next steps (Cancer 12:30 PM, Taurus, Sagittarius, Black Tie, Libra, Scorpio,
- * Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
+ * Built so far: the morning, the table in Ellery Cove, and Cancer (the coast road, the Solarium, the lighthouse and back). The next steps (Taurus,
+ * Sagittarius, Black Tie, Libra, Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
 (function (root) {
   'use strict';
   const D = root.Sign13Data = root.Sign13Data || {};
   D.missions = D.missions || {}; D.missionMeta = D.missionMeta || {};
   const OPENING = '../opening/The-13th-Sign-Opening.html';                 // the school by morning: opening/saturday.js
   const REGENTS = '../routes/regents/The-13th-Sign-The-Regents.html';     // the road, and the table outside the Crab Pot after it
+  const CANCER = '../routes/cancer/The-13th-Sign-Cancer.html';             // the coast road on, the Solarium, the lighthouse and back
 
   // Friday's last picture goes on to Saturday
   if (D.missionMeta.friday && D.missionMeta.friday.end) Object.assign(D.missionMeta.friday.end, { next: 'saturday', nextLabel: 'Saturday morning' });
@@ -17,7 +18,7 @@
     end: { mission: 'saturday', title: 'The 13th Sign', sub: 'Saturday goes on', menu: '../PLAY.html', credit: ((D.missionMeta.friday || {}).end || {}).credit }
   };
 
-  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
+  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
   D.missions.saturday = [
     {
       id: 'sat-morning', scene: OPENING, mode: 'onfoot', title: 'Morning After', time: '09:30', loc: 'academy', place: 'Room 207',
@@ -35,6 +36,23 @@
     {
       id: 'crab-pot', scene: REGENTS, mode: 'cine', time: '11:20', loc: 'coast', place: 'Ellery Cove',
       objective: ''
+    },
+    {
+      // from the table to the car, then on along the coast; Charlie follows in his own. The text from Julian comes on the way
+      id: 'coast-road', scene: CANCER, mode: 'drive', time: '12:20', loc: 'coast', place: 'The coast road',
+      objective: 'Drive to the Solarium'
+    },
+    {
+      id: 'solarium', scene: CANCER, mode: 'onfoot', title: 'Cancer', time: '12:30', loc: 'solarium', place: 'The Solarium',
+      objective: S => S.flag('dlg.sat-tess') ? 'Coralie \u00b7 the parking' : S.flag('dlg.sat-kevin') ? 'Find Charlie \u00b7 the pool' : S.flag('dlg.sat-beach-hello') ? 'Coralie \u00b7 the grill' : 'Go up the steps'
+    },
+    {
+      id: 'cancer', scene: CANCER, mode: 'race', time: '13:40', loc: 'solarium', place: 'The Solarium',
+      objective: 'Race Coralie to the lighthouse and back'
+    },
+    {
+      id: 'cancer-after', scene: CANCER, mode: 'onfoot', time: '14:15', loc: 'solarium', place: 'The Solarium',
+      objective: S => S.flag('dlg.sat-leave-charlie') ? '' : 'Charlie \u00b7 the loungers'
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

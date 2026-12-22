@@ -17,8 +17,8 @@ Eli came out tonight for one girl, and she is always one place ahead of him. In 
 | **Siberia** 1:00 | To find Vera | "You just missed her." Gemma asks the first direct question anybody has asked him all night: do you ride | There is nobody left to look for, and somebody is holding out a key |
 | **Gemini** 2:00 | Not to drop Marcus's motorcycle | The first thing he does tonight that is not for Vera. He likes it | It was over too soon |
 | **Siberia again** 3:15 | One more go | Charlie: `BRIGGS IS DOING ROOM CHECKS` | He lives at a school |
-| **Going Home** 3:16 | His bed, in five and a half kilometres | It was Theo's drainpipe. The room check is Eli's own friends' fault | Charlie can only be two people for so long |
-| **The way in** 3:30 | Not to meet anybody | It is not Briggs upstairs, it is Mrs. Caldwell, and she counts feet | There are six doors before his |
+| **Going Home** 3:16 | His bed, before Mrs. Caldwell gets to it | Theo rides off ahead by his shortcut. Charlie's texts: Briggs found a drainpipe, Caldwell counts feet, a pillow is doing Eli's | Charlie can only be two people for so long |
+| **The way in** 3:30 | Not to meet anybody | Theo is at the car, wet. In by the service door he wedged open. Mrs. Caldwell is on the floor, door by door | There are six doors before his |
 | **Bed** 3:40 | To be asleep | In time: too many feet. Too late: not enough Eli | |
 | **The dark** 4:05 | Her to write | She writes. She knows the one thing he told somebody else | Saturday |
 
@@ -37,8 +37,8 @@ Nothing goes to black between Altair and the pillow, and every door is opened by
 | **Siberia, Gemini** | The motorcycles are already standing in the room. Marcus's key, then Gemma pulls the chain and the roller door behind them goes up, slowly and loudly. They ride out of the room on to the street and roll to the line, talking |
 | **Gemini, Siberia** | The lap ends at the same roller door. They ride in and stop where they started. Helmets off, the talk after the race |
 | **2 AM, 3:15 AM** | Eli sits on a crate. The hour goes past him the way the evening did on his bed: nobody near him moves quickly, everybody behind him does. Marcus goes round his motorcycle with a flashlight, again and again. The phone buzzes |
-| **Siberia, Going Home** | Back up the steps and out of the steel door with Theo, over the yard, into the Porsche. The clock starts when the engine does |
-| **Going Home, the car park** | The service lane is the last of the road. He lets the car roll in, puts the lamps out and gets out |
+| **Siberia, Going Home** | Back up the steps and out of the steel door with Theo, over the yard. Theo to his silver motorcycle, Eli into the Porsche. Theo goes first. The clock starts when the engine does |
+| **Going Home, the car park** | The drive up to the Academy is the last of the road, into the same student car park he left from. He lets the car roll in, puts the lamps out and gets out. Theo is by the car, soaked |
 | **The car park, his room** | Across the grounds, in at whichever door, up the stairs, along the hall, through his own door. One walk |
 | **Bed, the end** | He lies down. The flashlight goes, and the room is dark by itself. The phone lights the ceiling, then that goes out too, and the title is there |
 
@@ -54,7 +54,7 @@ In Altair she is across the room: she sends him away and minds that he goes. Aft
 
 ## The joke that runs through it
 
-Theo went out by the drainpipe (he recommends it earlier in the evening, not having tried it). It came off. Briggs found it on the lawn, which is why anybody is checking rooms at three in the morning. Nobody ever says this in one sentence.
+Theo went out by the drainpipe (at half past ten he asks Eli whether there is one outside the bathroom window). It came off. Briggs found it on the lawn, which is why anybody is checking rooms at three in the morning. Theo says so at Siberia, Charlie texts it on the road, Briggs mutters it in the quad and Mrs. Caldwell asks about it in 207. He came back by the service door, wedged open with Darius's shoe, the same trick as the back stair that afternoon.
 
 ## Who sounds like what
 
@@ -74,15 +74,17 @@ Theo went out by the drainpipe (he recommends it earlier in the evening, not hav
 
 The scene's own lines stay as they are. This is what is added.
 
-**Vera, across the room.** 11:30 PM, Altair. Optional: once he has met her friends, he can walk over to her instead of to Aria. She stands at the pier with a drink, her helmet on the ledge. He lost the race.
+**Vera, across the room.** 11:30 PM, Altair. Optional: once he has met her friends, he can walk over to her instead of to Aria. She stands at the pier with a glass of water, her helmet on the ledge. He lost the race.
 
 > **ELI** Hey.
 >
 > **VERA** You found parking.
 >
-> **ELI** Eventually.
+> **ELI** I came over to see you.
 >
 > *She looks past him, at the bar.*
+>
+> **VERA** Aria's waiting for you.
 >
 > **VERA** Are you just going to stand here?
 
@@ -100,6 +102,8 @@ If he comes back:
 >
 > *She looks past him, at the bar.*
 >
+> **VERA** Aria's waiting for you.
+>
 > **VERA** Are you just going to stand here?
 
 If he comes back:
@@ -108,11 +112,11 @@ If he comes back:
 
 **While he talks to Aria.** No new words: three pictures inside Altair's own talk with Aria.
 
-> *After "Ask her.": Vera, over Aria's shoulder. She is looking at them. She looks at her drink. She is looking at them again.*
+> *After "Ask her.": Vera, over Aria's shoulder. She is looking at them. She looks at her glass. She is looking at them again.*
 >
 > *Unseen, while Aria asks about the color: she puts the glass down, takes the helmet and walks out along the far wall.*
 >
-> *After "“Nice.”": the same place from the same side. A glass, half full. Nobody. Eli has his back to it.*
+> *After "“Nice.”": the same place from the same side. A glass of water, half full. Nobody. Eli has his back to it.*
 
 ### Leaving Altair · 11:55 PM
 
@@ -120,11 +124,11 @@ If he comes back:
 
 > **ELI** Is Vera still in there?
 >
-> **ARIA** You were there.
+> **ARIA** She left while you were talking to me.
 >
-> **ELI** I was talking to you.
+> **ELI** I didn't see her go.
 >
-> **ARIA** You were.
+> **ARIA** No. You were talking to me.
 >
 > *The man on the door opens it. Cold air, a wet street.*
 
@@ -150,15 +154,15 @@ If he comes back:
 >
 > *She walks to her own car and opens the door.*
 >
-> **ARIA** You want to know where she went?
+> **ARIA** I know where she went.
 >
 > **ELI** Where?
 >
-> **ARIA** Long Pier. Other end of the waterfront.
+> **ARIA** Race me to the Long Pier. Other end of the waterfront.
 >
-> **ELI** She's on a pier?
+> **ELI** And then you'll tell me?
 >
-> **ARIA** No. That's where I'll tell you.
+> **ARIA** If you get there first.
 
 ### Aries · 12:10 AM
 
@@ -176,11 +180,11 @@ On the line, as long as the talk outside Altair cannot be played yet:
 
 > **ELI** Do you know where Vera went?
 >
-> **ARIA** I'll tell you on the pier.
+> **ARIA** Beat me to the Long Pier and I'll tell you.
 >
-> **ELI** What pier?
+> **ELI** Where's that?
 >
-> **ARIA** The one at the end.
+> **ARIA** The end of the waterfront.
 
 At 700 m:
 
@@ -188,13 +192,13 @@ At 700 m:
 >
 > **CHARLIE** `NOT IN A WEIRD WAY`
 >
-> **CHARLIE** `SEB IS ASLEEP`
+> **CHARLIE** `SEB FELL ASLEEP COVERING FOR YOU`
 
 At 2,450 m:
 
 > **CHARLIE** `SEB WOKE UP`
 >
-> **CHARLIE** `HE WENT BACK`
+> **CHARLIE** `HE WENT BACK TO SLEEP`
 
 Won:
 
@@ -202,11 +206,11 @@ Won:
 >
 > **ELI** What?
 >
-> **ARIA** Where she went.
+> **ARIA** That's where she went.
 >
 > **ELI** What's Siberia?
 >
-> **ARIA** A basement.
+> **ARIA** A basement bar. By the docks.
 
 Lost:
 
@@ -218,7 +222,7 @@ Lost:
 >
 > **ELI** So you're not telling me.
 >
-> **ARIA** She's at Siberia. I'm going anyway.
+> **ARIA** Siberia. A basement by the docks. I'm going anyway.
 
 Then, either way:
 
@@ -242,7 +246,7 @@ At 110 m:
 >
 > **ELI** How'd you get my number?
 >
-> **ARIA** You gave it to Vera.
+> **ARIA** Vera gave it to me.
 
 At 430 m:
 
@@ -256,9 +260,9 @@ At 780 m:
 
 > **ELI** Who's Gemma?
 >
-> **ARIA** You'll like her.
+> **ARIA** Vera's friend. She has the bikes.
 >
-> **ARIA** Don't lend her anything.
+> **ARIA** Don't let her lend you anything.
 
 At 1,040 m:
 
@@ -280,9 +284,9 @@ At 1,580 m:
 
 At 1,900 m: *On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.*
 
-> **ARIA** Did you see that?
+> **ARIA** Did you see that bike?
 >
-> **ELI** See what?
+> **ELI** What bike?
 >
 > **ARIA** Nothing.
 
@@ -312,15 +316,19 @@ On the steps:
 >
 > **ELI** What are you doing here?
 >
-> **THEO** I found the key.
+> **THEO** I found my bike key.
+>
+> **ELI** Here, though?
+>
+> **THEO** Everybody with a bike ends up here.
 >
 > **ELI** How'd you get out?
 >
-> **THEO** Drainpipe.
+> **THEO** Bathroom window. Drainpipe.
 >
 > **ELI** How was it?
 >
-> **THEO** Fast.
+> **THEO** Fast. It came off the wall.
 
 If he comes back:
 
@@ -368,9 +376,9 @@ While he looks round:
 >
 > **CHARLIE** `ABOUT THE FRIEND`
 
-**By the bikes.** The player walks up to Gemma. Aria is already there with her drink, and Marcus. This one has to be played.
+**By the bikes.** The player walks up to Gemma. Aria is already there with a soda (she is driving), and Marcus. This one has to be played.
 
-> **ARIA** This is him.
+> **ARIA** Gemma, this is Eli.
 >
 > **GEMMA** Vera said you were taller.
 >
@@ -476,11 +484,11 @@ Lost:
 >
 > **MARCUS** That.
 >
-> **ELI** That was there.
+> **ELI** That scratch was there.
 >
 > **MARCUS** That wasn't there.
 >
-> **GEMMA** Did you ask him?
+> **GEMMA** Did you ask him his birthday?
 >
 > **ARIA** December.
 >
@@ -488,7 +496,7 @@ Lost:
 >
 > **ELI** The second.
 >
-> *Gemma looks at Aria. Aria drinks her drink.*
+> *Gemma looks at Aria. Aria looks at the floor.*
 >
 > **GEMMA** Huh.
 >
@@ -506,7 +514,7 @@ Lost:
 
 > **GEMMA** What's a Briggs?
 >
-> **ELI** The groundskeeper.
+> **ELI** The groundskeeper. He never checks rooms.
 >
 > **ARIA** You have room checks.
 >
@@ -514,15 +522,15 @@ Lost:
 >
 > **ARIA** "Yeah."
 >
-> **THEO** Did he find a drainpipe?
+> **THEO** That might be me.
 >
-> **ELI** Why would he find a drainpipe?
+> **ELI** Why?
 >
-> **THEO** It's on the lawn.
+> **THEO** The drainpipe came off the wall. It's on the lawn.
 >
 > *Everyone looks at Theo.*
 >
-> **THEO** Service door. I wedged it open.
+> **THEO** I wedged the service door open. Darius's shoe.
 >
 > **ELI** Why didn't you go out that way?
 >
@@ -539,26 +547,32 @@ On the line:
 > **ELI** Is it a road?
 >
 > **THEO** Part of it.
+>
+> **THEO** See you at your car.
 
 At 1,180 m:
 
-> **CHARLIE** `HE HAS A DRAINPIPE`
+> **CHARLIE** `BRIGGS FOUND A DRAINPIPE ON THE LAWN`
 >
-> **CHARLIE** `WHY DOES HE HAVE A DRAINPIPE`
+> **CHARLIE** `NOW EVERYBODY GETS CHECKED`
 
 At 2,900 m:
 
-> **CHARLIE** `HES COUNTING FEET`
+> **CHARLIE** `HE WOKE UP CALDWELL`
 >
-> **CHARLIE** `WE NEED 4`
+> **CHARLIE** `SHE COUNTS FEET IN EVERY BED`
 
 At 3,650 m:
 
-> **THEO** `found the pond`
+> **THEO** `shortcut had a pond in it`
+>
+> **THEO** `still faster`
 
 At 4,250 m:
 
-> **CHARLIE** `IM DOING YOUR FEET`
+> **CHARLIE** `I PUT A PILLOW IN YOUR BED`
+>
+> **CHARLIE** `AND SHOES SO IT HAS FEET`
 
 At 5,200 m:
 
@@ -566,21 +580,23 @@ At 5,200 m:
 
 ### The way in · 3:30 AM
 
-> **CHARLIE** `NOT BRIGGS`
+> **CHARLIE** `SHES ON OUR FLOOR`
 >
-> **CHARLIE** `CALDWELL`
+> **CHARLIE** `STARTING AT 201`
 >
 > **CHARLIE** `BRIGGS IS OUTSIDE`
 >
-> **CHARLIE** `SHE CAN HEAR RUNNING`
+> **CHARLIE** `DONT RUN SHE CAN HEAR RUNNING`
 
-**The car park.** 3:30 AM. The lamps are out and the engine is ticking. Theo is already there, standing in a puddle that is his.
+**The car park.** 3:30 AM. The student car park, the one he left from at eleven. The lamps are out and the engine is ticking. Theo is already there by the car, standing in a puddle that is his.
 
 > **ELI** You're wet.
 >
-> **THEO** Yeah.
+> **THEO** The shortcut had a pond in it.
 >
-> **THEO** You go first. I squeak.
+> **THEO** Service door. You go first.
+>
+> **THEO** I squeak.
 
 **In passing.** In the quad, to his dog or to nobody. He is carrying it.
 
@@ -608,13 +624,13 @@ At 5,200 m:
 
 **In bed, in time.** Eli has reached the bed before her.
 
-> *He is under the duvet in his clothes. Charlie has already put a pair of loafers at the foot of the bed, sticking out. The door opens. A flashlight.*
+> *He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.*
 >
 > **MRS. CALDWELL** Mr. Whitmore.
 >
 > **CHARLIE** We're asleep.
 >
-> **MRS. CALDWELL** I have six feet.
+> **MRS. CALDWELL** I count six feet.
 >
 > **CHARLIE** What?
 >
@@ -674,7 +690,7 @@ At 5,200 m:
 >
 > **CHARLIE** Vera!
 >
-> **ELI** Nothing.
+> **ELI** I barely saw her.
 >
 > **CHARLIE** All night?
 >
@@ -696,19 +712,19 @@ At 5,200 m:
 >
 > **CHARLIE** And?
 >
-> **ELI** I moved.
+> **ELI** I walked off.
 >
 > **CHARLIE** Where?
 >
-> **ELI** Over by Aria.
+> **ELI** Over to her friend Aria.
 >
 > *Charlie rolls over to face him.*
 >
-> **CHARLIE** Go back.
+> **CHARLIE** She has a friend?
 >
-> **ELI** Now?
+> **ELI** Go to sleep.
 >
-> **CHARLIE** In the story.
+> **CHARLIE** Does the friend have a friend?
 >
 > *He does not answer. After a while the phone lights up on the nightstand.*
 

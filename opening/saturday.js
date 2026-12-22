@@ -74,7 +74,7 @@ const Saturday=(()=>{
  async function gus(){K.hush();cam(gusView(),1.4);MODE.held=1;const p=H.player;p.h=Math.atan2(G.x-p.x,G.y-p.y);await $S.dialogue.play('sat-gus',{onLine(w,l){if(l&&l.cue==='gus-rolls')roll()}});start_()}
  const roll=()=>{G.to=-(G.loll>0?.22:-.18)};
  function start_(){pull={p:0,stir:0};breath=0;MODE.held=1}
- async function pulled(){pull=null;brEl.style.opacity=0;hide(scenes.hall,paper);const s=sound();s&&s.rustle&&s.rustle(.6);roll();flag('sat.essay',1);K.clock(9,44);await wait(500);camBack(1.2);await wait(900);MODE.held=0;K.say('ELI','Pigeons.')}
+ async function pulled(){pull=null;brEl.style.opacity=0;hide(scenes.hall,paper);const s=sound();s&&s.rustle&&s.rustle(.6);roll();flag('sat.essay',1);K.clock(9,44);await wait(500);camBack(1.2);await wait(900);MODE.held=0;K.say('ELI',"Got it. 'The Pigeon in the Poem.'")}
  async function stirred(){pull=null;brEl.style.opacity=0;shift(paper,[0,0,0]);G.nodTo=.12;G.awake=1;await $S.dialogue.play('sat-gus-wakes');G.nodTo=.62;roll();await wait(700);start_()}
  function hall(dt,p){let t=null;
   // he breathes: the head goes up and down with it
@@ -148,7 +148,7 @@ const Saturday=(()=>{
  // ================= what he is after, and every frame =================
  let shown='';
  function aim(a,p){const n=a.name;if(waking||$S.busy||director.hushed)return null;
-  if(stp()==='sat-quad'){if(n!=='yard'||!Q)return ['Go outside',null];if(!said('sat-quad'))return ['See what Tripp wants',[Q.TRIPP.x,Q.TRIPP.y,2.15],'Tripp'];if(phase==='go')return Y.CAR&&Y.CAR.busy?null:['Get in the Porsche',[-10.9,-48.2,1.75],'Porsche'];return ['Get to the cars',p.y>-27?[0,-20,3.2]:[Q.CHARLIE.x,Q.CHARLIE.y,2.1],p.y>-27?'The arch':'Charlie']}
+  if(stp()==='sat-quad'){if(n!=='yard'||!Q)return ['Go outside',null];if(!said('sat-quad'))return ['See what Tripp wants',[Q.TRIPP.x,Q.TRIPP.y,2.15],'Tripp'];if(phase==='go')return Y.CAR&&Y.CAR.busy?null:['Get in the Porsche \u00b7 race Tripp to Ellery Cove',[-10.9,-48.2,1.75],'Porsche'];return ['Get to the cars',p.y>-27?[0,-20,3.2]:[Q.CHARLIE.x,Q.CHARLIE.y,2.1],p.y>-27?'The arch':'Charlie']}
   if(!flag('sat.essay')){if(n==='hall')return ['Get the essay from Gus \u00b7 common room',p.z>-.5&&!pull?[G.x,G.y,1.75]:null,'Gus'];return ['Get the essay from Gus \u00b7 common room',null]}
   if(!flag('sat.mailed')){if(n==='room'||n==='hall')return ['Take the essay across the quad to the faculty mail',null];if(n==='yard')return [sent?'Try again: the faculty mail':'Take the essay to the main building',[20.2,0,3.4],'Main building'];
    if(sent)return ['Go outside, then try again',[20.8,0,2.6],'Out'];return ['Get it into the pile while his back is turned',[PILE[0],PILE[1],1.95],'Mail']}

@@ -13,7 +13,7 @@
    "id": "altair-vera-lost",
    "step": "altair",
    "title": "Vera, across the room",
-   "when": "11:30 PM, Altair. Optional: once he has met her friends, he can walk over to her instead of to Aria. She stands at the pier with a drink, her helmet on the ledge. He lost the race.",
+   "when": "11:30 PM, Altair. Optional: once he has met her friends, he can walk over to her instead of to Aria. She stands at the pier with a glass of water, her helmet on the ledge. He lost the race.",
    "lines": [
     {
      "who": "ELI",
@@ -25,12 +25,16 @@
     },
     {
      "who": "ELI",
-     "text": "Eventually."
+     "text": "I came over to see you."
     },
     {
      "cue": "vera-looks-past-him",
      "note": "She looks past him, at the bar.",
      "pause": 1100
+    },
+    {
+     "who": "VERA",
+     "text": "Aria's waiting for you."
     },
     {
      "who": "VERA",
@@ -69,6 +73,10 @@
     },
     {
      "who": "VERA",
+     "text": "Aria's waiting for you."
+    },
+    {
+     "who": "VERA",
      "text": "Are you just going to stand here?"
     }
    ],
@@ -87,7 +95,7 @@
    "lines": [
     {
      "cue": "vera-watches",
-     "note": "After \"Ask her.\": Vera, over Aria's shoulder. She is looking at them. She looks at her drink. She is looking at them again.",
+     "note": "After \"Ask her.\": Vera, over Aria's shoulder. She is looking at them. She looks at her glass. She is looking at them again.",
      "pause": 1900
     },
     {
@@ -97,7 +105,7 @@
     },
     {
      "cue": "vera-gone",
-     "note": "After \"“Nice.”\": the same place from the same side. A glass, half full. Nobody. Eli has his back to it.",
+     "note": "After \"“Nice.”\": the same place from the same side. A glass of water, half full. Nobody. Eli has his back to it.",
      "pause": 1500
     }
    ]
@@ -114,15 +122,15 @@
     },
     {
      "who": "ARIA",
-     "text": "You were there."
+     "text": "She left while you were talking to me."
     },
     {
      "who": "ELI",
-     "text": "I was talking to you."
+     "text": "I didn't see her go."
     },
     {
      "who": "ARIA",
-     "text": "You were."
+     "text": "No. You were talking to me."
     },
     {
      "cue": "door-opens",
@@ -182,7 +190,7 @@
     },
     {
      "who": "ARIA",
-     "text": "You want to know where she went?"
+     "text": "I know where she went."
     },
     {
      "who": "ELI",
@@ -190,15 +198,15 @@
     },
     {
      "who": "ARIA",
-     "text": "Long Pier. Other end of the waterfront."
+     "text": "Race me to the Long Pier. Other end of the waterfront."
     },
     {
      "who": "ELI",
-     "text": "She's on a pier?"
+     "text": "And then you'll tell me?"
     },
     {
      "who": "ARIA",
-     "text": "No. That's where I'll tell you."
+     "text": "If you get there first."
     }
    ]
   },
@@ -251,7 +259,15 @@
     },
     {
      "who": "THEO",
-     "text": "I found the key."
+     "text": "I found my bike key."
+    },
+    {
+     "who": "ELI",
+     "text": "Here, though?"
+    },
+    {
+     "who": "THEO",
+     "text": "Everybody with a bike ends up here."
     },
     {
      "who": "ELI",
@@ -259,7 +275,7 @@
     },
     {
      "who": "THEO",
-     "text": "Drainpipe."
+     "text": "Bathroom window. Drainpipe."
     },
     {
      "who": "ELI",
@@ -267,7 +283,7 @@
     },
     {
      "who": "THEO",
-     "text": "Fast."
+     "text": "Fast. It came off the wall."
     }
    ],
    "repeat": [
@@ -358,11 +374,11 @@
    "id": "siberia-gemma",
    "step": "siberia",
    "title": "By the bikes",
-   "when": "The player walks up to Gemma. Aria is already there with her drink, and Marcus. This one has to be played.",
+   "when": "The player walks up to Gemma. Aria is already there with a soda (she is driving), and Marcus. This one has to be played.",
    "lines": [
     {
      "who": "ARIA",
-     "text": "This is him."
+     "text": "Gemma, this is Eli."
     },
     {
      "who": "GEMMA",
@@ -505,7 +521,7 @@
     },
     {
      "who": "ELI",
-     "text": "That was there."
+     "text": "That scratch was there."
     },
     {
      "who": "MARCUS",
@@ -513,7 +529,7 @@
     },
     {
      "who": "GEMMA",
-     "text": "Did you ask him?"
+     "text": "Did you ask him his birthday?"
     },
     {
      "who": "ARIA",
@@ -529,7 +545,7 @@
     },
     {
      "cue": "gemma-looks-at-aria",
-     "note": "Gemma looks at Aria. Aria drinks her drink.",
+     "note": "Gemma looks at Aria. Aria looks at the floor.",
      "pause": 1600
     },
     {
@@ -558,7 +574,7 @@
     },
     {
      "who": "ELI",
-     "text": "The groundskeeper."
+     "text": "The groundskeeper. He never checks rooms."
     },
     {
      "who": "ARIA",
@@ -574,15 +590,15 @@
     },
     {
      "who": "THEO",
-     "text": "Did he find a drainpipe?"
+     "text": "That might be me."
     },
     {
      "who": "ELI",
-     "text": "Why would he find a drainpipe?"
+     "text": "Why?"
     },
     {
      "who": "THEO",
-     "text": "It's on the lawn."
+     "text": "The drainpipe came off the wall. It's on the lawn."
     },
     {
      "cue": "everyone-looks-at-theo",
@@ -591,7 +607,7 @@
     },
     {
      "who": "THEO",
-     "text": "Service door. I wedged it open."
+     "text": "I wedged the service door open. Darius's shoe."
     },
     {
      "who": "ELI",
@@ -611,7 +627,7 @@
    "id": "yard",
    "step": "service-entrance",
    "title": "The car park",
-   "when": "3:30 AM. The lamps are out and the engine is ticking. Theo is already there, standing in a puddle that is his.",
+   "when": "3:30 AM. The student car park, the one he left from at eleven. The lamps are out and the engine is ticking. Theo is already there by the car, standing in a puddle that is his.",
    "lines": [
     {
      "who": "ELI",
@@ -619,11 +635,15 @@
     },
     {
      "who": "THEO",
-     "text": "Yeah."
+     "text": "The shortcut had a pond in it."
     },
     {
      "who": "THEO",
-     "text": "You go first. I squeak."
+     "text": "Service door. You go first."
+    },
+    {
+     "who": "THEO",
+     "text": "I squeak."
     }
    ]
   },
@@ -635,7 +655,7 @@
    "lines": [
     {
      "cue": "light-under-door",
-     "note": "He is under the duvet in his clothes. Charlie has already put a pair of loafers at the foot of the bed, sticking out. The door opens. A flashlight.",
+     "note": "He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.",
      "pause": 1700
     },
     {
@@ -648,7 +668,7 @@
     },
     {
      "who": "MRS. CALDWELL",
-     "text": "I have six feet."
+     "text": "I count six feet."
     },
     {
      "who": "CHARLIE",
@@ -781,7 +801,7 @@
     },
     {
      "who": "ELI",
-     "text": "Nothing."
+     "text": "I barely saw her."
     },
     {
      "who": "CHARLIE",
@@ -830,7 +850,7 @@
     },
     {
      "who": "ELI",
-     "text": "I moved."
+     "text": "I walked off."
     },
     {
      "who": "CHARLIE",
@@ -838,7 +858,7 @@
     },
     {
      "who": "ELI",
-     "text": "Over by Aria."
+     "text": "Over to her friend Aria."
     },
     {
      "cue": "charlie-thinks",
@@ -847,15 +867,15 @@
     },
     {
      "who": "CHARLIE",
-     "text": "Go back."
+     "text": "She has a friend?"
     },
     {
      "who": "ELI",
-     "text": "Now?"
+     "text": "Go to sleep."
     },
     {
      "who": "CHARLIE",
-     "text": "In the story."
+     "text": "Does the friend have a friend?"
     },
     {
      "cue": "phone-lights-up",

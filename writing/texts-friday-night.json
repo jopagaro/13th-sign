@@ -110,17 +110,17 @@
     },
     {
      "from": "charlie",
-     "text": "WHY WOULD SHE ASK WHICH ONE",
+     "text": "I SAID THE GOOD ONE",
      "delay": 1800
     },
     {
      "from": "charlie",
-     "text": "bro",
+     "text": "SHE SAID SHE WILL CHECK AGAIN",
      "delay": 3600
     },
     {
      "from": "charlie",
-     "text": "I SAID THE GOOD ONE",
+     "text": "bro",
      "delay": 1600
     }
    ]
@@ -166,7 +166,7 @@
     },
     {
      "from": "charlie",
-     "text": "SEB IS ASLEEP",
+     "text": "SEB FELL ASLEEP COVERING FOR YOU",
      "delay": 5000
     }
    ]

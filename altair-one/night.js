@@ -76,9 +76,9 @@ const director={met:false,out:false,
  vera:{state:'here',a:null,v:0,way:[]},
  talkVera(){const V=this.vera,won=run()&&$S.flag('race.won')===1,id='altair-vera-'+(won?'won':'lost'),again=this.spoke||run()&&$S.flag('talk.altair-vera');this.spoke=1;V.look=1;
   this.converse({VERA:V.a},again?id+'.repeat':id,{cue:L=>{if(L.cue==='vera-looks-past-him'){V.look=2;this.turn(V.a,C.player)}}}).then(()=>{V.look=0;if(run()){$S.flag('talk.altair-vera',1);$S.save()}this.release(C.player.h)})},
- // she goes once the camera has turned away from her: the next time it shows the ledge, her glass, nobody
- veraGoes(){const V=this.vera;V.state='walks';V.a.mate=1;V.way=this.veraWay.slice();C.play(V.a,'stand');V.a.glass=0;const P=club.props;P.helmet.on=false;P.glass.on=P.drink.on=true},
- veraGone(){const V=this.vera;if(V.state==='gone')return;V.state='gone';V.a.off=1;V.a.mate=1;V.a.x=V.a.y=99;V.hold=0;const P=club.props;P.helmet.on=false;P.glass.on=P.drink.on=true;S.bikeGone()},
+ // she goes once the camera has turned away from her: the next time it shows the ledge, no helmet, nobody (she rides, so she had no drink)
+ veraGoes(){const V=this.vera;V.state='walks';V.a.mate=1;V.way=this.veraWay.slice();C.play(V.a,'stand');V.a.glass=0;const P=club.props;P.helmet.on=false;P.glass.on=P.drink.on=false},
+ veraGone(){const V=this.vera;if(V.state==='gone')return;V.state='gone';V.a.off=1;V.a.mate=1;V.a.x=V.a.y=99;V.hold=0;const P=club.props;P.helmet.on=false;P.glass.on=P.drink.on=false;S.bikeGone()},
  veraStep(dt){const V=this.vera,a=V.a,p=C.player;if(V.state==='here'){const to=V.look===1?Math.atan2(p.x-a.x,p.y-a.y):V.look===2?PI/2-.35:a.h0;a.h+=wrap(to-a.h)*ease(V.look?3:1.6,dt);return}
   if(V.state!=='walks')return;let go;V.v+=(1.5-V.v)*ease(4,dt);go=V.v*dt;while(go>1e-5&&V.way.length){const t=V.way[0],e=dist(a,t[0],t[1]);if(e<.02){V.way.shift();continue}const m=Math.min(e,go);a.h+=wrap(Math.atan2(t[0]-a.x,t[1]-a.y)-a.h)*ease(6,dt);a.x+=(t[0]-a.x)/e*m;a.y+=(t[1]-a.y)/e*m;go-=m}
   a.v=V.v;V.hold=a.y<C.VY+2.2;if(V.hold&&!D.to)D.swing(1);if(!V.way.length)this.veraGone()},

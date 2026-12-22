@@ -17,8 +17,8 @@ Eli came out tonight for one girl, and she is always one place ahead of him. In 
 | **Siberia** 1:00 | To find Vera | "You just missed her." Gemma asks the first direct question anybody has asked him all night: do you ride | There is nobody left to look for, and somebody is holding out a key |
 | **Gemini** 2:00 | Not to drop Marcus's motorcycle | The first thing he does tonight that is not for Vera. He likes it | It was over too soon |
 | **Siberia again** 3:15 | One more go | Charlie: `BRIGGS IS DOING ROOM CHECKS` | He lives at a school |
-| **Going Home** 3:16 | His bed, in five and a half kilometres | It was Theo's drainpipe. The room check is Eli's own friends' fault | Charlie can only be two people for so long |
-| **The way in** 3:30 | Not to meet anybody | It is not Briggs upstairs, it is Mrs. Caldwell, and she counts feet | There are six doors before his |
+| **Going Home** 3:16 | His bed, before Mrs. Caldwell gets to it | Theo rides off ahead by his shortcut. Charlie's texts: Briggs found a drainpipe, Caldwell counts feet, a pillow is doing Eli's | Charlie can only be two people for so long |
+| **The way in** 3:30 | Not to meet anybody | Theo is at the car, wet. In by the service door he wedged open. Mrs. Caldwell is on the floor, door by door | There are six doors before his |
 | **Bed** 3:40 | To be asleep | In time: too many feet. Too late: not enough Eli | |
 | **The dark** 4:05 | Her to write | She writes. She knows the one thing he told somebody else | Saturday |
 
@@ -37,8 +37,8 @@ Nothing goes to black between Altair and the pillow, and every door is opened by
 | **Siberia, Gemini** | The motorcycles are already standing in the room. Marcus's key, then Gemma pulls the chain and the roller door behind them goes up, slowly and loudly. They ride out of the room on to the street and roll to the line, talking |
 | **Gemini, Siberia** | The lap ends at the same roller door. They ride in and stop where they started. Helmets off, the talk after the race |
 | **2 AM, 3:15 AM** | Eli sits on a crate. The hour goes past him the way the evening did on his bed: nobody near him moves quickly, everybody behind him does. Marcus goes round his motorcycle with a flashlight, again and again. The phone buzzes |
-| **Siberia, Going Home** | Back up the steps and out of the steel door with Theo, over the yard, into the Porsche. The clock starts when the engine does |
-| **Going Home, the car park** | The service lane is the last of the road. He lets the car roll in, puts the lamps out and gets out |
+| **Siberia, Going Home** | Back up the steps and out of the steel door with Theo, over the yard. Theo to his silver motorcycle, Eli into the Porsche. Theo goes first. The clock starts when the engine does |
+| **Going Home, the car park** | The drive up to the Academy is the last of the road, into the same student car park he left from. He lets the car roll in, puts the lamps out and gets out. Theo is by the car, soaked |
 | **The car park, his room** | Across the grounds, in at whichever door, up the stairs, along the hall, through his own door. One walk |
 | **Bed, the end** | He lies down. The flashlight goes, and the room is dark by itself. The phone lights the ceiling, then that goes out too, and the title is there |
 
@@ -54,7 +54,7 @@ In Altair she is across the room: she sends him away and minds that he goes. Aft
 
 ## The joke that runs through it
 
-Theo went out by the drainpipe (he recommends it earlier in the evening, not having tried it). It came off. Briggs found it on the lawn, which is why anybody is checking rooms at three in the morning. Nobody ever says this in one sentence.
+Theo went out by the drainpipe (at half past ten he asks Eli whether there is one outside the bathroom window). It came off. Briggs found it on the lawn, which is why anybody is checking rooms at three in the morning. Theo says so at Siberia, Charlie texts it on the road, Briggs mutters it in the quad and Mrs. Caldwell asks about it in 207. He came back by the service door, wedged open with Darius's shoe, the same trick as the back stair that afternoon.
 
 ## Who sounds like what
 

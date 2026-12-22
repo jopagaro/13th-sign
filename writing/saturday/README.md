@@ -96,10 +96,11 @@ That is Sunday's 10 AM: Mrs. Thayer's list, Elliot Marsh on the bench, and the R
 
 ## Built so far (21 December)
 
-Playable from the menu (`PLAY.html`, SATURDAY) and from Friday's last card: **9:30 to 12:10**, the steps `sat-morning`, `sat-quad`, `regents`, `crab-pot` (`systems/saturday.js`).
+Playable from the menu (`PLAY.html`, SATURDAY) and from Friday's last card: **9:30 to 2:50 PM**, the steps `sat-morning`, `sat-quad`, `regents`, `crab-pot`, `coast-road`, `solarium`, `cancer`, `cancer-after` (`systems/saturday.js`).
 - **Morning After** and **the quad** are `opening/saturday.js`, on the school page with Friday's walk, doors and talk. Gus sleeps on the essay in the **North Hall common room** (an armchair by the fire), not in room 302, so no new room was needed. The faculty pigeonholes stand on a cupboard by the Great Hall doors, at the foot of the tower stair. Tripp drives off across the lawn and out through the arch.
 - **The Regents** and the **Crab Pot table** are `routes/regents/`: the road by day, then the table with no cut.
-- Next in story order: Cancer, 12:30.
+- **Cancer** is `routes/cancer/`: the coast road on from Ellery Cove, the Solarium on foot (Coralie, Kevin, Tess at the pool), the race to the lighthouse and back in two open 911s, and the loungers after. Still rough: people appear at car doors without getting in or out; the sheet comes off the cream car at once; no key is thrown.
+- Next in story order: Taurus, 3:00.
 
 ## Build order
 

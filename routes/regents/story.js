@@ -14,8 +14,8 @@ const TALK=[['at',260,[['CHARLIE',"Is this on?"],['CHARLIE',"Bro. Is this on?"],
  ['pass',2862,[['CHARLIE',"ELI."],['TRIPP',"He can have this bit."]]],
  ['lost',2862,[['TRIPP',"Sorry. Were you there?"]]],
  ['at',4377,[['CHARLIE',"I can see a boat."]]]];
-const AFTER={won:[['TRIPP',"I was being careful with the clutch."],['CHARLIE',"It doesn't have a clutch."],['TRIPP',"Right."],['SEBASTIAN',"I'm having the chowder."]],
- lost:[['TRIPP',"No, you did really well."],['TRIPP',"For what it is."],['CHARLIE',"What is it?"],['ELI',"It's lunch."]]};
+const AFTER={won:[['TRIPP',"I was being careful with the clutch."],['CHARLIE',"It doesn't have a clutch pedal."],['TRIPP',"Right."],['SEBASTIAN',"You're buying. I'm having the chowder."]],
+ lost:[['TRIPP',"No, you did really well, Elliot."],['TRIPP',"For what it is."],['CHARLIE',"What's that mean?"],['ELI',"It means I'm buying lunch."]]};
 const TINT={TRIPP:'#e4e8ee',CHARLIE:'#ffd08a',SEBASTIAN:'#a9e3bd',ELI:'#ffb3a3'};
 function line(who,text,f,y=616){if(f<=0)return;ctx.save();ctx.globalAlpha=f;ctx.font='500 23px Arial';const w=ctx.measureText(text).width,x=640-w/2;
  fill(x-24,y-35,w+48,62,'#060a12b0');txt(who,640,y-19,'bold 12px Arial',TINT[who]||pearl,'center',2.4);txt(text,640,y+8,'500 23px Arial','#fffaf0','center');ctx.restore()}
@@ -29,14 +29,14 @@ function drive(r,h){
  const [T,B,C]=r.o;if(!T)return;const d=T.d,gap=T.s-r.s,left=RT.length-r.s;
  // Tripp: first away, tidy, quick. He moves over once in front of whoever closes on him and holds it; a feint gets by. He waits to be seen winning
  RT.corner=mix(PACE,560,sm(2950,3100,r.s)); // the hairpins are slow, the farm road below them is not
- let p=.985;if(gap>55)p=mix(.985,.92,sm(60,160,gap));if(gap<-6)p=mix(.995,1.12,sm(6,80,-gap));if(r.s>3300&&gap>-25)p=max(p,mix(1.03,1.11,sm(12,45,gap)))+.05*sm(8,-20,gap);const tight=o=>.065*sm(.018,.032,abs(heading(o.s+16)-heading(o.s-2))/18);d.pace=p-tight(T);
+ let p=1.10;if(gap>70)p=mix(1.10,1.04,sm(70,180,gap));if(gap<-6)p=mix(1.10,1.125,sm(10,90,-gap));if(r.s>3300&&gap>-25)p=max(p,1.11);const tight=o=>.065*sm(.018,.032,abs(heading(o.s+16)-heading(o.s-2))/18);d.pace=p-tight(T);
  r.block=r.block||{t:0,x:d.home};const b=r.block;b.t-=h;
  if(gap>7&&gap<42&&b.t<=0&&r.v>T.v-1.5&&abs(r.x-T.x)>.8){b.x=clamp(r.x+(r.x>0?.3:-.3),-3,3);b.t=3.4}
  if(gap<=5||gap>60)b.x=d.home;d.lane=ease(d.lane,b.x,1.1,h);d.amp=gap<60&&gap>5?.12:.35;d.near=gap>0?5.2:9;
  // Sebastian: one hand on the wheel, wide round lines, never late on the brakes and never in a hurry
- if(B){const g=B.s-r.s;B.d.pace=(g>40?.90:g<-60?1.04:.945)-tight(B);B.d.lane=ease(B.d.lane,1.5*sin(B.s*.0053+.6),.5,h);B.d.amp=.15}
+ if(B){const g=B.s-r.s;B.d.pace=(g>40?.98:g<-60?1.12:1.04)-tight(B);B.d.lane=ease(B.d.lane,1.5*sin(B.s*.0053+.6),.5,h);B.d.amp=.15}
  // Charlie: everything at once. Flat out, brakes late, runs wide, gets it back
- if(C){const g=C.s-r.s,bc=heading(C.s+26)-heading(C.s-2);C.d.pace=(g>30?.92:g<-50?1.06:.97)+.05*sin(C.s*.011)-tight(C)*.7;C.d.lane=ease(C.d.lane,abs(bc)>.25?-sign(bc)*2.9:sin(C.s*.019)*1.2,1.5,h);C.d.amp=.55}
+ if(C){const g=C.s-r.s,bc=heading(C.s+26)-heading(C.s-2);C.d.pace=(g>30?1.0:g<-50?1.15:1.07)+.05*sin(C.s*.011)-tight(C)*.7;C.d.lane=ease(C.d.lane,abs(bc)>.25?-sign(bc)*2.9:sin(C.s*.019)*1.2,1.5,h);C.d.amp=.55}
 }
 // ----- as a step of Saturday (../../systems/saturday.js): `regents` is the race, `crab-pot` the table. One page, one picture: no cut and no black in between -----
 // Opened alone, without #m=, or with ?test, STORY is null and the road ends with the kit's own card
@@ -50,7 +50,7 @@ const STORY=(()=>{
  const step=S.mission.step(),direct=step.id==='crab-pot',card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;
  // the chapter card stands there, also after a reload, until the road is ready; reached by a join the last picture of the page before stands there instead
  if(card&&!S.join.arriving){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}
- const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);if(card){document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500)}S.ui.fade(false);
+ const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);if(card){document.querySelector('.s13-card').style.transition='';S.ui.card(card,1500);RT.titleLate=1.75}S.ui.fade(false);
   const box=document.querySelector('.s13'),tell=setInterval(()=>{if(clock<21.5)return;box.classList.toggle('racing',clock<28&&!r.end);if(clock>=28)clearInterval(tell)},250)},30);
  return {S,step,direct,over:false,keep(r){S.flag('regents.time',+r.finishTime.toFixed(2));S.flag('regents.place',r.place);S.flag('regents.won',r.won?1:0)}}})();
 

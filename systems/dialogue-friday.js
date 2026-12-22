@@ -74,11 +74,11 @@
     { from: 'vera', text: 'my friends are at the bar', delay: 2200 }
   ];
 
-  // The end of the run, after Eli has left with Aria. Word for word from writing/texts-friday-night.json, where it was meant for the courtyard.
+  // Aries, under the freeway. From writing/texts-friday-night.json (same words), where it was meant for the courtyard.
   D.texts['charlie-friend'] = [
     { from: 'charlie', text: 'ASK IF SHE HAS A FRIEND', delay: 500 },
     { from: 'charlie', text: 'NOT IN A WEIRD WAY', delay: 2600 },
-    { from: 'charlie', text: 'SEB IS ASLEEP', delay: 5000 }
+    { from: 'charlie', text: 'SEB FELL ASLEEP COVERING FOR YOU', delay: 5000 }
   ];
 
   // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.

@@ -1,6 +1,8 @@
 # Going Home
 
-Friday night, 3:15 AM. Eli drives from Kessler Street in Port Aurelia back to Redwood Academy: approach road, Ascension Bridge, headland, Blackwood tunnels, Blackwood Pass, the school drive and the service lane behind the kitchens. 5.9 km against a clock of 148 seconds. Charlie texts while the room check comes closer.
+Friday night, 3:15 AM. Eli drives from Kessler Street in Port Aurelia back to Redwood Academy: approach road, Ascension Bridge, headland, Blackwood tunnels, Blackwood Pass, through the gates and up the drive to the forecourt. 5.8 km against a clock of 138 seconds. Charlie texts while the room check comes closer. Theo leaves first on his silver motorcycle (`THEO` in `world.js`, his rider packed by `rider:true` and `escort`) and turns off for his shortcut; the school page has him waiting, wet, in the car park.
+
+The road used to end in the lane behind the kitchens. It now ends in the forecourt, so the school page goes on in the car park Eli left from; the lane and the kitchen yard still stand beyond the finish.
 
 ## Build
 
@@ -23,8 +25,9 @@ Driven with real key presses, at 60 frames a second:
 
 | driver | result |
 | --- | --- |
-| clean | arrives with 14.6 s left, no contact |
-| clumsy: late hands, wandering line | arrives with 11.9 s left, one touch |
+| clean | arrives with 14.6 s left, no contact (before the finish moved; not remeasured) |
+| clumsy: late hands, wandering line | arrives with 11.9 s left, one touch (before the finish moved) |
+| careful scripted (`routes/friday-pilot.test.js`), finish in the forecourt | arrives with 2.1 s left |
 | careful, never above 33 m/s | fails, 1.4 km short |
 
 The card after a failure restarts with Enter; after an arrival the next page opens by itself. To make it harder or easier, change `limit` in `ROUTE`.

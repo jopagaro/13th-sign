@@ -421,7 +421,8 @@ def table(name,f,lean=9,rest=((-.20,.17),(.20,.17)),bare=('Forearm','UpperArm','
         """the wrist so that the middle of the hand is at `to`; fw: the way the fingers point, bk: out of its back"""
         h=s.hand[d];fw=unit(fw);bk=unit(np.asarray(bk,float)-fw*(np.asarray(bk,float)@fw));H=(lambda a,b,c,e:np.stack([a,b,np.cross(a,b)],1)@np.stack([c,e,np.cross(c,e)],1).T)(fw,bk,h['f'],h['b']);miss=reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,np.asarray(to)-fw*h['len'],pole=(g*.30,-.45,-1.))
         j,e=I['Hand.'+d],I['Forearm.'+d];ax=unit(T[j]-T[e]);u=G[e]@h['b'];v=H@h['b'];u=unit(u-ax*(u@ax));v=unit(v-ax*(v@ax));G[e]=about(ax,np.arctan2(np.cross(u,v)@ax,u@v)*.5)@G[e]
-        for q in(j,*[I[x+'.'+d] for x in('Index','Middle','Ring','Little','Thumb')]):G[q]=H;T[q]=T[j]+H@(s.p[q]-s.p[j])
+        side=unit(np.cross(bk,fw))       # the fingers curl a little toward the palm, as a hand does at rest; the thumb less
+        for q,c in((j,0),*[(I[x+'.'+d],k) for x,k in(('Index',.30),('Middle',.38),('Ring',.44),('Little',.50),('Thumb',.12))]):G[q]=about(side,c)@H if c else H;T[q]=T[j]+H@(s.p[q]-s.p[j])
         return miss
     def pose(k,clip):
         G,T=G0[k].copy(),T0[k].copy();a=k/n*TAU;sit=(T0[0][I['Thigh.L']]+T0[0][I['Thigh.R']])/2;mv=np.array([-sit[0],-sit[1],seat+.085-sit[2]]);feet={d:T[I['Foot.'+d]]+np.array([mv[0],mv[1]+(.05 if d=='L' else -.03),0]) for d in SIDES};T+=mv
@@ -478,6 +479,70 @@ def d_w3():folk('d_w3','25_MrsCaldwell_Signature',cloth=(4.5,3.2,2.6),hair=(4,3.
 def d_w4():folk('d_w4','17_BiancaBeaumont_Day',cloth=(1.6,3.6,20.),hair=(.5,.4,.4))
 @person
 def d_w5():folk('d_w5','67_Imogen_Signature',cloth=(1.,.50,.42),hair=(1.8,1.2,1))
+# Cancer, Saturday 12:30 (routes/cancer): the Solarium on foot. Somebody who walks with the player, talks with a face that moves (head, jaw, lids, as table() above),
+# and may also carry a box of ice in front of them (carry), lie back on a lounger (lie) or hug somebody (hug). Clips: stand, talk, walk, run (Jog), sit, and those.
+def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),extra=(),cap=512):
+    s=body(f)
+    for q in s.pieces:
+        h=re.match('Hair|Espresso',q['name']);d=np.array(hair if h else cloth)
+        if q['name'] in('Portrait','skin','mouth','shade','Base') or (d==1).all():continue
+        if q['im'] is not None:q['im']=srgb(np.clip(lin(q['im'])*d,0,1))
+        else:q['C']=np.clip(q['C']*d,0,1)
+    s.curl(.045);I=s.i;C={};jaw=I['Jaw']
+    def frames(c,n):S,T=s.g.skin(c,n);G=B@S[...,:3]@B.T;return G,np.einsum('fjab,jb->fja',G,s.p)+S[...,3]@B.T,float(T)
+    one=lambda G,T:merged(s,matrices(s,G,T))
+    for k,c,n in(('stand','Idle',20),('talk','Speak',30),('walk','Walk',20),('run','Jog',16),('sit','Seated',1)):
+        G,T,sec=frames(c,n);C[k]=([one(G[i],T[i]) for i in range(n)],sec)
+    def stride(c):
+        S,T=s.g.skin(c,60);j=I['Foot.L'];a=np.einsum('fab,b->fa',S[:,j,:,:3],s.g.rest[j])+S[:,j,:,3];v=np.roll(a[:,2],-1)-a[:,2];low=a[:,1]<a[:,1].min()+.025;return float(-np.median(v[low&(v<0)])*60)
+    out={'stride':round(stride('Walk'),3),'runstride':round(stride('Jog'),3)}
+    arm=lambda G,T,d,g,to,pole:reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,np.asarray(to,float),pole=pole)
+    if 'carry' in extra:                              # the walk with both hands under a box of ice held at the waist
+        G0,T0,sec=frames('Walk',20);L=[]
+        for i in range(20):
+            G,T=G0[i].copy(),T0[i].copy();c=T[I['Chest']];hp=(T[I['Thigh.L']]+T[I['Thigh.R']])/2
+            for d,g in(('L',-1),('R',1)):arm(G,T,d,g,[hp[0]+g*.17,hp[1]+.30,c[2]-.30],(g*.6,-.2,-1))
+            L.append(one(G,T))
+        C['carry']=(L,sec)
+    if 'lie' in extra:                                # back on a lounger: the seat flat, the back raised, legs out straight, hands at the sides
+        G,T,_=frames('Seated',1);G,T=G[0],T[0]
+        place(s,G,T,I['Spine'],about(X,np.radians(52)));place(s,G,T,I['Head'],about(X,np.radians(-12)))
+        for d,g in(('L',-1),('R',1)):
+            th=T[I['Thigh.'+d]];l=np.linalg.norm(T[I['Shin.'+d]]-th)+np.linalg.norm(T[I['Foot.'+d]]-T[I['Shin.'+d]]);reach(s,G,T,'Thigh.'+d,'Shin.'+d,'Foot.'+d,th+np.array([g*.04,l*.985,-.02]),pole=(0,.3,1))
+            arm(G,T,d,g,T[I['Thigh.'+d]]+[g*.16,-.02,.08],(g*.5,-.6,0))
+        C['lie']=([one(G,T)],1.)
+    if 'hug' in extra:                                # arms round somebody standing close in front
+        G0,T0,_=frames('Idle',12);L=[]
+        for i in range(12):
+            G,T=G0[i].copy(),T0[i].copy();c=T[I['Chest']]
+            for d,g in(('L',-1),('R',1)):arm(G,T,d,g,[c[0]+g*.13,c[1]+.33,c[2]-.06],(g*1.,-.1,-.4))
+            L.append(one(G,T))
+        C['hug']=(L,4.)
+    P=wear(s,bare=bare)
+    for q in P:                                       # whatever hangs on the jaw goes with it (as in table())
+        J,wt=q['JW'];wj=np.where(q['J']==jaw,q['W'],0).sum(1) if 'J' in q else None
+        if wj is None or not (wj>.02).any():continue
+        D=np.zeros((len(J),len(BONES)));[np.add.at(D,(np.arange(len(J)),J[:,k]),wt[:,k]) for k in range(4)];m=np.minimum(D[:,BI['head']],wj);D[:,BI['head']]-=m;D[:,BI['visor']]+=m;J=np.argsort(-D,1)[:,:4];wt=np.take_along_axis(D,J,1);q['JW']=(J,wt/wt.sum(1,keepdims=True))
+    G,T,_=frames('Idle',1);G,T=G[0],T[0];base=one(G,T);h=base[BI['head']];at=lambda j:(h[:,:3]@s.p[j]+h[:,3]).round(5).tolist()
+    write(name,s,P,base,{'clips':C,**out,'neck':at(I['Head']),'nape':T[I['Neck']].round(5).tolist(),'jaw':at(jaw),'eyes':T[I['Head']].round(3).tolist(),'blink':lids(s)},cap=cap,first=0,cells=((.016,.024),(.045,.07)),fine=True)
+    print('   one cycle of the walk: %.2f m, of the run %.2f m'%(out['stride'],out['runstride']))
+@person
+def w_eli():walker('w_eli','Eli_Day',extra=('hug',))
+@person
+def w_charlie():walker('w_charlie','02_CharlieWhitmore_Day',extra=('carry','lie'))
+@person
+def w_coralie():walker('w_coralie','15_CoralieHayes_Day',extra=('hug',))
+@person
+def w_tess():walker('w_tess','68_TessMarlowe_Signature',bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Spine','Hips','Thigh','Shin','Foot','Toe'),extra=('lie',))
+# at the wheel in Cancer: Eli and Charlie have changed into their day clothes; Coralie drives her own car
+@person
+def eliday():
+    s=body('Eli_Day');s.curl(.024,(0,.55,0));driver('eliday',s,wear(s,bare=('Forearm',)))
+@person
+def charlieday():traffic('charlieday','02_CharlieWhitmore_Day')
+@person
+def coralie():
+    s=body('15_CoralieHayes_Day');s.curl(.023,(0,.55,0));driver('coralie',s,wear(s,bare=('Forearm',)),hip=(-.337,-.105,.425),lean=12)
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

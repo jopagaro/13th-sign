@@ -39,15 +39,15 @@
     },
     {
      "who": "ARIA",
-     "text": "I'll tell you on the pier."
+     "text": "Beat me to the Long Pier and I'll tell you."
     },
     {
      "who": "ELI",
-     "text": "What pier?"
+     "text": "Where's that?"
     },
     {
      "who": "ARIA",
-     "text": "The one at the end."
+     "text": "The end of the waterfront."
     }
    ],
    "at": [
@@ -71,7 +71,7 @@
     },
     {
      "who": "ARIA",
-     "text": "Where she went."
+     "text": "That's where she went."
     },
     {
      "who": "ELI",
@@ -79,7 +79,7 @@
     },
     {
      "who": "ARIA",
-     "text": "A basement."
+     "text": "A basement bar. By the docks."
     }
    ],
    "lost": [
@@ -101,7 +101,7 @@
     },
     {
      "who": "ARIA",
-     "text": "She's at Siberia. I'm going anyway."
+     "text": "Siberia. A basement by the docks. I'm going anyway."
     }
    ],
    "after": [
@@ -143,7 +143,7 @@
       },
       {
        "who": "ARIA",
-       "text": "You gave it to Vera."
+       "text": "Vera gave it to me."
       }
      ]
     },
@@ -173,11 +173,11 @@
       },
       {
        "who": "ARIA",
-       "text": "You'll like her."
+       "text": "Vera's friend. She has the bikes."
       },
       {
        "who": "ARIA",
-       "text": "Don't lend her anything."
+       "text": "Don't let her lend you anything."
       }
      ]
     },
@@ -213,11 +213,11 @@
      "lines": [
       {
        "who": "ARIA",
-       "text": "Did you see that?"
+       "text": "Did you see that bike?"
       },
       {
        "who": "ELI",
-       "text": "See what?"
+       "text": "What bike?"
       },
       {
        "who": "ARIA",
@@ -314,6 +314,10 @@
     {
      "who": "THEO",
      "text": "Part of it."
+    },
+    {
+     "who": "THEO",
+     "text": "See you at your car."
     }
    ],
    "at": [

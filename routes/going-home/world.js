@@ -1,12 +1,14 @@
-// GOING HOME: 3:15 AM, Saturday 14 October 2006. Kessler Street, under Siberia, to the service entrance behind the Academy kitchens.
+// GOING HOME: 3:15 AM, Saturday 14 October 2006. Kessler Street, under Siberia, back through the Academy gates to the forecourt (the school page goes on from the car park he left from).
+// The lane behind the kitchens (landmarks.js service()) still stands beyond the finish, off the way he goes.
 // Everything that belongs to this road is in this file and in landmarks.js. The race code is racekit.
-const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:5926,mode:'timetrial',music:.85,people:true,limit:148,warn:20,flyby:7,
+const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:5770,mode:'timetrial',music:.85,people:true,limit:138,warn:20,flyby:7,
  half:s=>roadLimit(s),startX:1.6,checkpoints:[1090,2480,3050,4146,5480],tunnels:[[2480,2760],[2850,3050]],fog:130,
- sections:[[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2170,'Headland Road'],[2480,'Blackwood Tunnels'],[3050,'Blackwood Pass'],[5480,'Redwood Academy'],[5860,'Service Lane']],
+ sections:[[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2170,'Headland Road'],[2480,'Blackwood Tunnels'],[3050,'Blackwood Pass'],[5480,'Redwood Academy']],
  traffic:{density:.2,lanes:[[-2.4,-1],[2.4,1]],speed:[17,22],from:300,to:5300,kinds:['saloon','offroad','taxi']},
+ rider:true,escort:{name:'Theo',kind:'bike'},   // Theo rides off first (THEO below): the packer brings his rider
  failText:'ROOM CHECK. YOU WERE NOT IN IT.',winText:'In bed by half past',sky:'night'
 };
-const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=finish+122,seaZ=-5;
+const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=5926+122,seaZ=-5;
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 // Fixed lattice noise. Nothing here uses the shared random stream.
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
@@ -438,11 +440,11 @@ function hooks(){
 const inRun=()=>hashArg.m!==undefined||!!RT.run;
 // Theo, only in the run: his silver motorcycle leaves first and turns right at the first cross street. He knows a shortcut.
 const THEO={s:13,x:2.7,turn:249,R:9};
-function theoRides(r,h){if(!inRun()||r.end)return;const d=r.theo||0,v=min(sqrt(16+24*d),35,sqrt(13*13+2*9*max(0,THEO.turn-THEO.s-d)));r.theo=d+h*(d>THEO.turn-THEO.s+14?min(28,13+(d-THEO.turn+THEO.s-14)*.3):v);r.theoB=d>1&&v<34&&v>13.2&&d>90}
+function theoRides(r,h){if(!inRun()||r.end)return;const d=r.theo||0,v=min(sqrt(16+24*d),35,sqrt(13*13+2*9*max(0,THEO.turn-THEO.s-d)));r.theo=d+h*(d>THEO.turn-THEO.s+14?min(28,13+(d-THEO.turn+THEO.s-14)*.3):v);r.theoB=d>1&&v<34&&v>13.2&&d>90;r.theoV=(r.theo-d)/max(h,1e-4)}
 function parkedInView(){
  if(!inRun()||typeof r==='undefined'||!r||r.s>700)return [];const d=r.theo||0,run=THEO.turn-THEO.s,arc=THEO.R*PI/2,f=clamp((d-run)/THEO.R,0,PI/2),u=max(0,d-run-arc);if(u>104)return [];
- const s=THEO.s+min(d,run)+THEO.R*sin(f),x=THEO.x+THEO.R*(1-cos(f))+u,M=surface(s,x,f),e=sub([M[12],M[13],M[14]],eye),D=hypot(...e);if(D>240||dot(e,fwd)<-3)return [];
- return [{m:CARMESH['996'],k:'bike',s:d,M,d:D,vis:1,paint:PAINTS.silver,suit:[.22,.24,.27],brake:r.theoB?.9:.12,steer:0,lean:.62*sm(run-9,run+3,d)*(1-sm(run+arc-3,run+arc+8,d))}]}
+ const L=.62*sm(run-9,run+3,d)*(1-sm(run+arc-3,run+arc+8,d)),s=THEO.s+min(d,run)+THEO.R*sin(f),x=THEO.x+THEO.R*(1-cos(f))+u,M=surface(s,x,f),e=sub([M[12],M[13],M[14]],eye),D=hypot(...e);if(D>240||dot(e,fwd)<-3)return [];
+ return [{m:CARMESH['996'],k:'bike',s:d,M,d:D,vis:1,paint:PAINTS.silver,suit:[.22,.24,.27],brake:r.theoB?.9:.12,steer:0,lean:L,rider:'theo',P:BIKE.rival(r.time||0,d,r.theoV||0,L,r.theoB?.9:0)}]}
 const NOTES=[[1180,'hes on the 2nd floor'],[2900,'just got Kip. 40 demerits'],[4200,'end of our hall. WHERE ARE YOU'],[5200,'5 doors. im putting pillows in ur bed']];
 // Uphill: gravity on the throttle and on the brake, and the engine stays on the boil.
 function uphill(r,h,a){const g=grade(r.s);r.v=max(0,r.v-h*g*9.81*1.5*clamp(r.v/3));r.rpm=min(7500,r.rpm+h*max(0,g)*9000*clamp(+a.gas||0))}

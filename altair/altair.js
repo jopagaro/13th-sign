@@ -520,9 +520,9 @@ function sceneTick(dt){fill.p[0]=player.x;fill.p[1]=player.y;fill.p[2]=player.z+
 // First Vera's friends (he can keep walking while they talk), then Aria further down the bar: he stops beside her, she turns round, the
 // camera cuts between them, and they leave together. Lines go by themselves; Space, E, Enter, a click or the pad's A button hurries them.
 const who=n=>npcs.find(c=>c.who===n);
-const FRIENDS=[['FRIEND','You\u2019re the Porsche.',1],['ELI','Eli.'],['FRIEND','She said you kept up.',1],['HER FRIEND','She said almost.',2],['FRIEND','Aria\u2019s down there. She wants to see it.',1]];
-const ARIA=[['ARIA','You\u2019re Vera\u2019s.','her'],['ELI','No.','him'],['ARIA','Does she know?','her'],['ELI','Ask her.','him'],['','','vera',1.9],['ARIA','I\u2019m fine here.','two'],['ARIA','What color\u2019s the Porsche?','her'],['ELI','Red.','him'],
- ['ARIA','Mine\u2019s red.','her'],['ELI','What is it?','him'],['ARIA','Three-fifty-five.','her'],['ELI','Nice.','him'],['ARIA','\u201cNice.\u201d','her'],['ELI','Is it fast?','him'],['ARIA','It\u2019s outside.','her'],['ARIA','Bring your keys.','two']];
+const FRIENDS=[['FRIEND','You\u2019re the Porsche.',1],['ELI','Eli.'],['FRIEND','Vera said you kept up.',1],['HER FRIEND','She said almost.',2],['FRIEND','Aria\u2019s down the bar. She wants to see the car.',1]];
+const ARIA=[['ARIA','I\u2019m Aria. You\u2019re Vera\u2019s.','her'],['ELI','No.','him'],['ARIA','Does she know?','her'],['ELI','Ask her.','him'],['','','vera',1.9],['ARIA','She can come over here.','two'],['ARIA','What color\u2019s the Porsche?','her'],['ELI','Red.','him'],
+ ['ARIA','Mine\u2019s red.','her'],['ELI','What is it?','him'],['ARIA','A Ferrari. Three-fifty-five.','her'],['ELI','Nice.','him'],['ARIA','\u201cNice.\u201d','her'],['ELI','Is it fast?','him'],['ARIA','Faster than yours.','her'],['ARIA','Bring your keys.','two']];
 // where the camera stands for each of them: eye, what it looks at, how wide
 const SHOTS={her:{eye:[-.5,11.28,1.6],at:[1.22,11.5,1.47],fov:.5},him:{eye:[.74,12.42,1.62],at:[.78,11.14,1.5],fov:.48},two:{eye:[-.75,12.6,1.5],at:[1.15,11.25,1.28],fov:.74},vera:{eye:[-.35,11.75,1.5],at:[-2.16,12.35,1.42],fov:.6}};
 const KEYS=new Map([[SHOTS.her,[.55,12.5,1.95,1.5]],[SHOTS.two,[.3,12.5,2.0,1.5]],[SHOTS.him,[.15,12.2,1.95,1.0]],[SHOTS.vera,[-1.3,11.5,2.05,1.5]]]),FC=[.5,.6,.95];

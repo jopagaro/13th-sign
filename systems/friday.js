@@ -108,7 +108,7 @@
     },
     {
       id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Reach the Porsche',
+      objective: 'Get to the Porsche · front gates at 11',
       // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
       join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
@@ -142,7 +142,7 @@
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria',
+      objective: 'Follow Aria to Siberia',
       join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
@@ -150,7 +150,7 @@
       id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
       objective: "Take Marcus's motorcycle",
       tasks: [
-        { id: 'gemma', text: 'Find Gemma, by the bikes' }
+        { id: 'gemma', text: 'Find Aria and Gemma, by the bikes' }
       ],
       onEnter(S) { S.flag('contact.gemma', 1); }
     },
@@ -168,11 +168,11 @@
     },
     {
       id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
-      objective: 'Race back to school'
+      objective: 'Get back before the room check'
     },
     {
       id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
-      objective: 'Cross the quad and get to Room 207'
+      objective: 'In by the service door, up to Room 207'
     },
     {
       id: 'bed', scene: OPENING, mode: 'onfoot', time: '03:40', loc: 'academy', place: 'Room 207',
