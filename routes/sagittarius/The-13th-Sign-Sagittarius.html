@@ -5829,7 +5829,8 @@ function walk(h){
  const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
  if(W.talking||W.busy||p.sitting||p.once||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
  const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
- let m=0;if(free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
+ // never boxed in: from a spot he may not be in, any step is allowed
+ let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
  p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
 const near=(p,s,x,r)=>hypot(p.s-s,p.x-x)<r;
 // what E does where Eli stands now
@@ -6465,7 +6466,9 @@ const BIKE=(()=>{
    const side=sign(xn),into=q.v*sin(q.e)*side;
    q.x-=xn-rail*side;
    if(into>(B.arcade?24:7)){q.v*=.8;bikeCrash(q)}
-   if(!q.crash){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);q.lean*=.6;q.leanV=0;q.steer*=.4}
+   // Only a bike running into the rail is knocked off it: speed, a heading turned back along it, and the lean and bars that point at it.
+   // Leaning away swings the tyres out towards the rail for a moment; that is not a hit, and the lean and bars away are left alone, so full lock always rides off it
+   if(!q.crash&&into>0){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);if(q.lean*side>0){q.lean*=.6;q.leanV=min(0,q.leanV*side)*side}if(q.steer*side>0)q.steer*=.4}
   }
  }
  // ---------- in the race ----------
@@ -6830,7 +6833,8 @@ function raceStep(r,h,a){
  if(abs(r.x)>W.rail){
  r.x=W.in*sign(r.x);
  if(r.damage<=0){r.v*=.9;r.damage=1}
- r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-.12*sign(r.x)
+ // bounced back off it; a car already turned away from it keeps its own heading
+ r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-sign(r.x)*max(.12,-sign(r.x)*r.yaw)
  }
  r.s+=h*r.v*(1-r.skid*(drifting?.035:.075))*cos(r.yaw*.64);
  }

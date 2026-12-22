@@ -31,7 +31,7 @@ One line of metres. 0 is the Solarium's turn; the race goes out to the lighthous
 | 400 to 890 | to the dentist's white house (*Wave!*) |
 | 890 to 1180 | down to Cypress Point |
 | 1180 to 1885 | the low road to the lighthouse |
-| 1885 to 2155 | round the lighthouse, one wide lane |
+| 1885 to 2155 | round the lighthouse, one wide lane, one way: in on the left arm, clockwise round the lawn (the light on the right), out on the other arm |
 | 2155 to 4040 | the same road back |
 
 ## Coralie
@@ -40,7 +40,7 @@ One car against one: Coralie in her Turbo Cabriolet, Eli in her mother's cream o
 
 ## The words
 
-All the words are in `../../writing/saturday` (`SCRIPT.md`, and the same as data in `dialogue-saturday.js`), used as written; nothing new was added. **They are a draft, for the user to read and change.** The race talk is `road: cancer`: the grid lines over the start, the marks at 6, 22, 48 and 72 % of the way (at 48 % two horns and then the lighthouse's own), `near`, `pass`, `back` when they happen, and `won` or `lost` said on foot in the parking after it (with the hug and the bread). Charlie has the third radio on the deck.
+All the words are in `../../writing/saturday` (`SCRIPT.md`, and the same as data in `dialogue-saturday.js`), used as written. **They are a draft, for the user to read and change.** The race talk is `road: cancer`: the grid lines over the start, the marks at 6, 22, 43 (Coralie: round the lighthouse, keep it on your right; added 22 Dec), 48 and 72 % of the way (at 48 % two horns and then the lighthouse's own), `near`, `pass`, `back` when they happen, and `won` or `lost` said on foot in the parking after it (with the hug and the bread). Charlie has the third radio on the deck.
 
 ## On foot
 
@@ -64,7 +64,8 @@ Northern California, an October afternoon. What is drawn, and where:
 - **The sea** (`k==14`): finer chop, two swells, kelp beds, a deep colour that does not go pale. **The surf** is one ribbon along the waterline (`surfLine()`, `k==3` in `airPr`): sets of waves breaking in sections, trailing foam, lace on the sand. Ten sea stacks off the bluffs (`stacks()`), boulders on the shelf.
 - **Trees and things on the land**: wind-bent Monterey cypresses (`cypress()`, groves at Cypress Point, windbreaks, a lone one on the bluff, nine round the lighthouse), oaks inland, a pole line with three sagging wires and transformers on the land side.
 - **The Solarium** (`places.js`): a two-storey clapboard clubhouse with shutters, dormers, a brick chimney, a cupola with a crab weathervane; the bar with its awning and sign, the changing cabins with doors that open (`cabinDoors()`), a white balustrade with pots of geraniums, hydrangeas in the planters, a steel grill cart with smoke, the buffet dressed, towels on the loungers. Under the deck the club's beach (`solBeach()`): a stair down, umbrellas and towels, the lifeguard's chair, a dinghy, driftwood.
-- **The lighthouse** (`lighthouse()`): a whitewashed conical tower on a stone plinth, door porch, stair windows, a gallery on corbels with its railing, a glazed lantern with the lens alight, a dome and ball, the horn; the keeper's two-storey house, the fog-signal building, the oil house, a washing line, a picket fence round the lawn, the path, a flagpole.
+- **The lighthouse** (`lighthouse()`): a whitewashed conical tower on a stone plinth, door porch, stair windows, a gallery on corbels with its railing, a glazed lantern with the lens alight, a dome and ball, the horn; the keeper's two-storey house, the fog-signal building, the oil house, a washing line, the picket fence along the inside of the loop, the path to its gate, a flagpole.
+- **Round the point** (22 Dec; the user found the loop confusing: the old picket fence was a circle round the light that crossed the road four times and stood across the way in like the end of the road). The fence now edges the inside of the loop 7.6 m from the road's middle (`pointFence()` in `places.js`), its two ends meeting on the nose between the way in and the way out, with a gate where the gravel path from the door meets it. `pointSigns()`: a concrete kerb along the inside edge from the nose; on the nose a board of three black chevrons on yellow pointing left with ONE WAY (arrow left) over it; big chevrons every 16 m round the outside behind the rail; a yellow diamond (the road going once round and back) 170 m before. The road's white edge lines now go on round the loop and draw the nose; no yellow in the middle there; a long white arrow on the tarmac every 45 m (`k==1` in `day.js`). Cypresses that stood on the road at the point are moved in towards the light. The map in the corner shows the whole loop with gold arrows from 200 m before it (`mapHUD` in `story.js`).
 - **The sky**: a low marine layer lying out on the sea, brightest towards the sun; far hills shaded by aspect. Across the water five ridges of headlands (`far()`), each paler and bluer, ending in bluffs, their feet lost in haze.
 - **Fog** (`fogs()`, `k==4` in `airPr`): thin banks lying on the water under the cliffs and a few wisps against the cliff faces, drifting; they fade when seen edge-on.
 - **The verge** (`verge()`): grass tufts close along both sides of the road, standing on the verge strip, drawn only near (140 m).

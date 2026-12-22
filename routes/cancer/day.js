@@ -144,6 +144,11 @@ void main(){
   float tr=exp(-pow((abs(abs(x)-hw*.46)-.78)/.36,2.));al*=1.-.20*tr;al*=1.-.10*step(.62,vn2(vec2(floor(x/2.4)*7.3,y*.031)))*step(abs(x),hw);
   float wear=.45+.55*smoothstep(.28,.55,g*.6+u*.5),on=co.b>.2?1.:0.;
   float yl=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),wl=1.-smoothstep(.055-pw*.4,.066+pw,abs(abs(x)-hw));
+  // round the lighthouse (y is the road's metre): one way, so no yellow in the middle; a long white arrow every 45 m, pointing the way round
+  if(y>${A.j}.&&y<${A.k}.){yl=0.;float py=max(fwidth(y),.01),ay=mod(y-${A.j+3}.,45.),hl=7.6,sl=5.;
+   float sh=smoothstep(-py,py,ay)*(1.-smoothstep(sl-py,sl+py,ay))*(1.-smoothstep(.15-pw,.15+pw,abs(x)));
+   float hd=smoothstep(sl-py,sl+py,ay)*(1.-smoothstep(-pw,pw,abs(x)-.62*(hl-ay)/(hl-sl)))*step(ay,hl);
+   wl=max(wl,max(sh,hd)*on);}
   al=mix(al,vec3(.72,.40,.055),yl*on*wear*.9);al=mix(al,vec3(.62,.60,.55),wl*on*wear*.85);
   float dirt=smoothstep(hw+.25,hw+1.5,abs(x)+(u-.5)*1.6);al=mix(al,M(3,v*.21)*1.1,dirt*.85*on);
   float lane=max(hw,3.),edge=smoothstep(lane-1.3,lane+.7,abs(x)),trk=exp(-pow((abs(abs(x)-lane*.46)-.78)/.62,2.)),cov=co.g*mix(.42*(1.-.88*trk)+.12*smoothstep(.5,0.,abs(x)),1.,edge),lm=smoothstep(1.-cov,1.22-cov,vn2(v*vec2(1.1,.42))*.62+vn2(v*vec2(3.4,2.1))*.38+.10);

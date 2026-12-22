@@ -168,7 +168,8 @@ function raceStep(r,h,a){
  if(abs(r.x)>W.rail){
  r.x=W.in*sign(r.x);
  if(r.damage<=0){r.v*=.9;r.damage=1}
- r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-.12*sign(r.x)
+ // bounced back off it; a car already turned away from it keeps its own heading
+ r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-sign(r.x)*max(.12,-sign(r.x)*r.yaw)
  }
  r.s+=h*r.v*(1-r.skid*(drifting?.035:.075))*cos(r.yaw*.64);
  }

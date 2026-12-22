@@ -244,6 +244,7 @@ CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Cor
 - `near` **CORALIE:** You're so close! Did you need something?
 - `pass` **CORALIE:** Hey! No. Hey!
 - `back` **CORALIE:** Sorry! I'm not sorry.
+- `at .43` **CORALIE:** Round the lighthouse. Keep it on your right!
 - `at .48` **CORALIE:** Honk at the lighthouse. You have to.
 - *(honk) Two horns. After a moment, the lighthouse.*
 - **CORALIE:** The keeper loves it.

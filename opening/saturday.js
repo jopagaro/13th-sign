@@ -89,21 +89,26 @@ const Saturday=(()=>{
 
  // ================= the main building: Mr. Hargreaves and the pigeonholes =================
  // They hang over the long table by the Great Hall's doors. He sorts with his back to the room; now and then he looks round. He sees what moves
- let hg=null,look_=null,slip=0,sent=false,doing=false;const HG=[27.1,2.42,0],PILE=[26.22,3.16,1.32],AT=[26.0,2.45];
- function wingDay(){for(const n of W.npcs)if(n.who!=='hargreaves')n.gone=1;hg=W.npcs.find(n=>n.who==='hargreaves');Object.assign(hg,{x:HG[0],y:HG[1],z:W.Z0,h:HG[2],home:HG[2],path:null,chair:null,clip:'idle',v:0});look_={ph:'sort',t:3.5}}
- function mail(dt,p){let t=null;const low=p.z<.7&&p.y>-3.9,d=far2(p,hg.x,hg.y);hg.h+=wrap(hg.home-hg.h)*ease(5,dt);if(!low||doing)return null;
+ let hg=null,look_=null,slip=0,sent=false,doing=false,cTap=0;addEventListener('keydown',e=>{if(e.code==='KeyC'&&!e.repeat)cTap=1});   // C crouches by the cupboard, as in Carrow House
+ const HG=[27.1,2.42,0],PILE=[26.22,3.16,1.32],AT=[26.0,2.45];
+ function wingDay(){for(const n of W.npcs)if(n.who!=='hargreaves')n.gone=1;hg=W.npcs.find(n=>n.who==='hargreaves');Object.assign(hg,{x:HG[0],y:HG[1],z:W.Z0,h:HG[2],home:HG[2],path:null,chair:null,clip:'idle',v:0});look_={ph:'sort',t:2.2};cTap=0}
+ function mail(dt,p){let t=null;const low=p.z<.7&&p.y>-3.9,d=far2(p,hg.x,hg.y);hg.h+=wrap(hg.home-hg.h)*ease(5,dt);if(cTap){cTap=0;if(low&&!doing&&!$S.busy&&!flag('sat.mailed'))p.crouch=!p.crouch}if(!low||doing)return null;
   if(!flag('sat.mailed')&&$S.time.get()%1440<600)K.clock(10,2);
   if(sent){hg.home=Math.atan2(p.x-hg.x,p.y-hg.y);if(!$S.busy&&d<2.6&&!K.barking)K.say('MR. HARGREAVES','Outside.');return null}
   if(flag('sat.mailed')||$S.busy)return null;
   look_.t-=dt;
-  if(look_.ph==='sort'){hg.home=HG[2];if(look_.t<=0){look_={ph:'tell',t:.75};K.say('MR. HARGREAVES','Hm.',900)}else if(p.v>2.1&&d<9&&look_.t>.3)look_.t=.3}
+  // red light, green light: while he sorts, move; when he says "Hm." stop. Standing still (or crouched below the cupboard) he does not see you, however close;
+  // moving while he looks, he does. Running near him makes him look up sooner. The slip keeps what it has while he looks, and carries on when he turns back
+  if(look_.ph==='sort'){hg.home=HG[2];if(look_.t<=0){look_={ph:'tell',t:1.1};K.say('MR. HARGREAVES','Hm.',900)}else if(p.v>2.1&&!p.crouch&&d<9&&look_.t>.6)look_.t=.6}
   else if(look_.ph==='tell'){if(look_.t<=0)look_={ph:'look',t:1.9}}
-  else{const a=Math.atan2(p.x-hg.x,p.y-hg.y);hg.home=Math.atan2(23.2-hg.x,-.4-hg.y)+.25*Math.sin(look_.t*2.4);const seen_=look_.t<1.5&&(p.v>.16||d<1.75);
-   if(seen_){caught(a);return null}if(look_.t<=0)look_={ph:'sort',t:4+Math.random()*2.6}}
-  if(flag('sat.essay')&&far2(p,AT[0],AT[1])<.95){t=['Hold to slip it under the others',()=>{}];if(held()){slip+=dt/1.15;if(slip>=1){mailed();return null}}else slip=Math.max(0,slip-dt*2)}else slip=0;
+  else{const a=Math.atan2(p.x-hg.x,p.y-hg.y);hg.home=Math.atan2(23.2-hg.x,-.4-hg.y)+.25*Math.sin(look_.t*2.4);const seen_=look_.t<1.6&&(p.crouch?p.v>.55&&d<3:p.v>.16);
+   if(seen_){caught(a);return null}if(look_.t<=0)look_={ph:'sort',t:4.5+Math.random()*2.5}}
+  const looking=look_.ph!=='sort';
+  if(flag('sat.essay')&&far2(p,AT[0],AT[1])<1.1){t=[looking?'He\u2019s looking \u00b7 keep still':'Hold to slip it under the others',()=>{}];if(held()&&!looking){slip+=dt/1.2;if(slip>=1){mailed();return null}}else if(!held())slip=Math.max(0,slip-dt*.4)}
+  else{slip=0;if(looking&&d<8)t=['He\u2019s looking \u00b7 keep still (C crouches)',null]}
   return t}
- async function caught(a){doing=true;slip=0;hg.home=a;K.hush();W.player.v=W.player.vx=W.player.vy=0;await K.talk('sat-mail-caught',{'MR. HARGREAVES':hg});doing=false;sent=true;W.player.v=0}
- async function mailed(){doing=true;slip=0;flag('sat.mailed',1);const s=sound();s&&s.rustle&&s.rustle(.5);hg.home=HG[2];
+ async function caught(a){doing=true;slip=0;W.player.crouch=false;hg.home=a;K.hush();W.player.v=W.player.vx=W.player.vy=0;await K.talk('sat-mail-caught',{'MR. HARGREAVES':hg});doing=false;sent=true;W.player.v=0}
+ async function mailed(){doing=true;slip=0;W.player.crouch=false;flag('sat.mailed',1);const s=sound();s&&s.rustle&&s.rustle(.5);hg.home=HG[2];
   go(W.player,[[24.9,1.55]],PI*.75,1.2);K.clock(10,20);cam({eye:[25.0,1.2,1.95],at:[26.75,3.1,1.40],fov:.74},1.9);await wait(1700);
   await $S.dialogue.play('sat-mail-done',{onLine(w,l){if(l&&l.cue==='under-the-pile')go(hg,[[26.45,2.42]],-.2,.8);if(l&&l.cue==='files-it')go(hg,[[27.15,2.42]],0,.8)}});camBack(1.3);await wait(900);doing=false}
 
@@ -154,7 +159,7 @@ const Saturday=(()=>{
   if(stp()==='sat-quad'){if(n!=='yard'||!Q)return ['Go outside',null];if(!said('sat-quad'))return ['See what Tripp wants',[Q.TRIPP.x,Q.TRIPP.y,2.15],'Tripp'];if(phase==='go')return Y.CAR&&Y.CAR.busy?null:['Get in the Porsche \u00b7 race Tripp to Ellery Cove',[-10.9,-48.2,1.75],'Porsche'];return ['Get to the cars',p.y>-27?[0,-20,3.2]:[Q.CHARLIE.x,Q.CHARLIE.y,2.1],p.y>-27?'The arch':'Charlie']}
   if(!flag('sat.essay')){if(n==='hall')return ['Get the essay from Gus \u00b7 common room',p.z>-.5&&!pull?[G.x,G.y,1.75]:null,'Gus'];return ['Get the essay from Gus \u00b7 common room',null]}
   if(!flag('sat.mailed')){if(n==='room'||n==='hall')return ['Take the essay across the quad to the faculty mail',null];if(n==='yard')return [sent?'Try again: the faculty mail':'Take the essay to the main building',[20.2,0,3.4],'Main building'];
-   if(sent)return ['Go outside, then try again',[20.8,0,2.6],'Out'];return ['Get it into the pile while his back is turned',[PILE[0],PILE[1],1.95],'Mail']}
+   if(sent)return ['Go outside, then try again',[20.8,0,2.6],'Out'];return ['Slip it into the pile while his back is turned \u00b7 freeze when he looks',[PILE[0],PILE[1],1.95],'Mail']}
   return ['Go outside',n==='wing'?[20.8,0,2.6]:null,'Out']}
  HOOKS.connect.push((leaf,id)=>{if(!id.startsWith('sat-'))return;leaf_=leaf;R=at('room');H=at('hall');W=at('wing');Y=at('yard');
   if(R){const a=[3.42,1.12,1.16],b=[2.74,.70,.99],d=a.map((v,i)=>v-b[i]),l=Math.hypot(...d),X=d.map(v=>v/2),u=[-d[1]/l,d[0]/l,0].map(v=>v*.017),w=[-d[0]*d[2],-d[1]*d[2],d[0]*d[0]+d[1]*d[1]],wl=Math.hypot(...w);ruler=leaf(scenes.room,slab([],a.map((v,i)=>(v+b[i])/2),X,u,w.map(v=>v/wl*.003),13),[0,0],0);hide(scenes.room,ruler);friends()}
@@ -169,7 +174,7 @@ const Saturday=(()=>{
  const PAPER=9;
  HOOKS.crossed.push((d,from,to)=>{if(!on())return false;const n=to.name;
   scene13(n==='yard'?'campus-night':'dorm-hall',{fade:2});
-  if(n==='yard'){sent=false;if(look_)look_={ph:'sort',t:3.5};K.clock(9,50);if(flag('sat.mailed')&&stp()==='sat-morning'){$S.goal();$S.after(2600,()=>$S.phone.receiveScript('vera-aria'))}}
+  if(n==='yard'){sent=false;if(W&&W.player)W.player.crouch=false;if(look_)look_={ph:'sort',t:2.2};K.clock(9,50);if(flag('sat.mailed')&&stp()==='sat-morning'){$S.goal();$S.after(2600,()=>$S.phone.receiveScript('vera-aria'))}}
   return true});
  HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);
   if(dawn>=0){dawn+=Math.max(0,dt);scenes.room.hour=5.5+4*smooth(.4,6.6,dawn);if(dawn>7)dawn=-1}
@@ -190,5 +195,5 @@ const Saturday=(()=>{
   if(said('sat-essay')){stand(AFTER);R.rise=1;Object.assign(R.player,{x:4.1,y:2.9,h:0,mixk:1});R.cam={camX:4.1,camY:2.9,camZ:0,camYaw:0,camPitch:.1};scene13('dorm-night',{fade:2});return scenes.room}
   R.reset();scene13('dorm-night',{fade:2});return scenes.room}
  HOOKS.start.push(id=>{if(id==='sat-morning'&&!said('sat-essay')&&active===scenes.room)wake()});
- return {begin,get B(){return B},get Q(){return Q},get gus(){return G},get pull(){return pull},get waking(){return waking},get phase(){return phase},get m6(){return m6},get driving(){return drive},get hg(){return hg},get look(){return look_},cam,V,start_}})();
+ return {begin,get B(){return B},get Q(){return Q},get gus(){return G},get pull(){return pull},get waking(){return waking},get phase(){return phase},get m6(){return m6},get driving(){return drive},get hg(){return hg},get wing(){return W},get mailLook(){return look_&&look_.ph},get look(){return look_},cam,V,start_}})();
 window.Saturday=Saturday;

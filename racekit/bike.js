@@ -177,7 +177,9 @@ const BIKE=(()=>{
    const side=sign(xn),into=q.v*sin(q.e)*side;
    q.x-=xn-rail*side;
    if(into>(B.arcade?24:7)){q.v*=.8;bikeCrash(q)}
-   if(!q.crash){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);q.lean*=.6;q.leanV=0;q.steer*=.4}
+   // Only a bike running into the rail is knocked off it: speed, a heading turned back along it, and the lean and bars that point at it.
+   // Leaning away swings the tyres out towards the rail for a moment; that is not a hit, and the lean and bars away are left alone, so full lock always rides off it
+   if(!q.crash&&into>0){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);if(q.lean*side>0){q.lean*=.6;q.leanV=min(0,q.leanV*side)*side}if(q.steer*side>0)q.steer*=.4}
   }
  }
  // ---------- in the race ----------

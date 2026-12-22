@@ -85,7 +85,8 @@ function walk(h){
  const p=W.eli,a=action;if(p.auto)return 0;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
  if(W.talking||W.busy||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
  const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
- let m=0;if(free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
+ // standing where he may not be (left inside a car's outline by a door, say), any step is allowed until he is out of it: he is never boxed in
+ let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
  p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
 // Eli's own steps: the kit only sees his speed, so his clip is set here
 function eliClip(p,h,t){const I=RIDER.who[p.model].I,c=p.v>2.4?'run':p.v>.25?'walk':p.talk?'talk':p.want;for(const k in I.clips)p.w[k]=ease(p.w[k]||0,k===c?1:0,8,h);
@@ -167,7 +168,9 @@ async function getIn(p,k,seat,via=[]){
 async function getOut(p,k,unseat){
  const c=carOf(k);Object.assign(p,{auto:1,ghost:1,aim:null,look:null,go:null,talk:0,pose:null});p.ride={c,t:0,dur:1.15,out:1};rideStep(p,0);p.ride.t=0;p.hide=1;
  c.D.toL=1;await wait(200);if(unseat)unseat();p.hide=0;
- await until(()=>!p.ride||p.ride.t>=p.ride.dur,3000);p.ride=null;p.lift=0;p.w={stand:1};p.a=c.ah;p.aim=null;await wait(250);c.D.toL=0;await wait(450);p.ghost=0;p.auto=0}
+ await until(()=>!p.ride||p.ride.t>=p.ride.dur,3000);p.ride=null;p.lift=0;p.w={stand:1};p.a=c.ah;p.aim=null;await wait(250);c.D.toL=0;await wait(450);clear_(p);p.ghost=0;p.auto=0}
+// out of a car's outline: the nearest free spot within a metre and a half (rings of 12 directions), so nobody is left standing in the car
+function clear_(p){if(free(p.s,p.x,p))return;for(let r=.2;r<=1.5;r+=.1)for(let i=0;i<12;i++){const a=i*PI/6,s=p.s+cos(a)*r,x=p.x+sin(a)*r;if(free(s,x,p)){p.s=s;p.x=x;return}}}
 // the sheet off the cream car: Coralie to the back of it, takes the back edge and pulls it off towards herself, holds it, drops it (dustSheet() in places.js)
 async function pullSheet(now){const c=W.coralie,[cs]=SOL.bay.cream;
  if(now||!c){SHEET.k=SHEET.N;return}
@@ -353,7 +356,11 @@ function hooks(){
    if(W.placed&&!W.outing&&W.hm>W.placedAt+(W.direct?1.5:1.2)&&!W.walkOn){W.walkOn=1;W.ph='after';W.camA=wrap(W.eli.a);W.camFrom={...W.lastCam};W.blend=0;afterTalk()}return}
   if(W.ph==='torace'){W.tr+=h;peopleStep(h);if(W.tr>3.4&&!W.raceOn){W.raceOn=1;startRace()}return}
   // on foot
-  if(W.look)W.look.t+=h;walk(h);peopleStep(h);offer()};
+  if(W.look)W.look.t+=h;unstick(h);walk(h);peopleStep(h);offer()};
+ // a safety net: on foot, if Eli is held (busy, or walked by the story) while nothing is going on (no talk, no line on screen, no walk, no door, no camera move)
+ // for four seconds, he is given back to the player. Whatever left him held, he is never stuck by a car or on the deck
+ function unstick(h){const e=W.eli,idle=!W.talking&&!W.look&&!W.crane&&!W.outing&&!(window.Sign13&&Sign13.dialogue&&Sign13.dialogue.active)&&!e.go&&!e.ride&&!e.hide&&!(W.coralie&&W.coralie.go)&&!(W.charlie&&W.charlie.go);
+  if((W.busy||e.auto)&&idle){W.stuckT=(W.stuckT||0)+h;if(W.stuckT>4){W.stuckT=0;W.busy=false;e.auto=0;e.ghost=0;e.aim=null;W.lockCam=0;console.warn('cancer: gave Eli back after a stall',W.ph,W.beat)}}else W.stuckT=0}
  // the camera: the kit's behind the car while driving and racing; on foot, behind Eli and a little above, turning after him
  camera=(...args)=>{
   const ph=W.ph;let v=null;
@@ -373,12 +380,31 @@ function hooks(){
  movie=t=>{const f=sm(19.55,20.86,t);const b=round(32*(1-f));if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
   const q=t-RT.fly;let at=1.2;for(const l of RADIO.grid||[]){const n=long(l.text);if(q>at&&q<at+n)line(l.who,l.text,sm(at,at+.14,q)*(1-sm(at+n-.16,at+n,q)),648);at+=n+.12}};
  raceUI=(S,t)=>{ui0(S,t);captions(S)};
+ // the map in the corner (the kit's, ../../racekit/ui.js, and the same here): coming up to the point and round it, the whole loop is drawn at once, with gold arrows the way round
+ mapHUD=S=>{
+  const x=126,y=585;
+  ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';
+  arc(0,0,87,'#070e17be',0);arc(0,0,87,'#ffd78895',1.5);arc(0,0,81,'#ffebc951',.65);
+  ctx.beginPath();ctx.arc(0,0,84,0,TAU);ctx.clip();
+  const q=at(S.s,S.x),a=heading(S.s);
+  const P=(s,x=0)=>{const [u,v]=sub(at(s,x),q);return [(u*cos(a)-v*sin(a))*1.2,30-(u*sin(a)+v*cos(a))*1.2]};
+  const road=[],loop=S.s>A.j-200&&S.s<A.k+30;
+  for(let i=-114;i<=160;i+=2)road.push(P(S.s+i));
+  const L=[];if(loop)for(let s=A.j-30;s<=A.k;s+=2)L.push(P(s));
+  for(const [w,c] of [[20,'#090f1a'],[15,'#dfdfd3'],[11,'#5f676c']]){if(loop)path(L,c,w);path(road,c,w)}
+  if(loop)for(let s=A.j+45;s<A.k-20;s+=50){const [u,v]=P(s),[u2,v2]=P(s+4),d=hypot(u2-u,v2-v)||1,f=[(u2-u)/d,(v2-v)/d],n=[-f[1],f[0]];
+   path([[u-f[0]*4+n[0]*3.6,v-f[1]*4+n[1]*3.6],[u+f[0]*3,v+f[1]*3],[u-f[0]*4-n[0]*3.6,v-f[1]*4-n[1]*3.6]],gold,2.6)}
+  if(RT.park){const b=RT.park;if(abs(S.s-b.from)<190)path([P(b.from,b.x[0]),P(b.from,b.x[1]),P(b.to,b.x[1]),P(b.to,b.x[0])],ice,0)}
+  else if(abs(S.s-finish)<140)path([P(finish,-8),P(finish,8)],gold,4);
+  for(const e of S.tr)if(abs(e.s-S.s)<120){const [u,v]=P(e.s,e.x);arc(u,v,4,'#0e0f15',0);arc(u,v,2.8,'#aab3c2',0)}
+  for(const o of S.o)if(abs(o.s-S.s)<170){const [u,v]=P(o.s,o.x);arc(u,v,6,'#0e0f15',0);arc(u,v,4.5,RT.mode==='cruise'?ice:red,0)}
+  ctx.rotate(S.yaw);path([[0,17],[8,38],[0,34],[-8,38],[0,17]],ink,3);path([[0,17],[8,38],[0,34],[-8,38]],'#ffdf78',0);ctx.restore()};
  // off the road, the picture is the page's own: no race card, no hints for the pedals; what to do, and who is speaking, is Sign13's
  paint=(t,S=r,view=cam,mode='play',video=false)=>{
   if(!STORY||mode!=='play'||W.ph==='race'&&!(r.end&&W.homeT))return paint0(t,S,view,mode,video);
   const F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);hud2(t);if(paused){paint0(t,S,view,mode,video)}};
  // the engine sound only while somebody drives; the sea always, louder on foot
- soundTick=()=>{sound0();if(!audio||!liveGain)return;const on=W.ph==='race'||W.ph==='drive'||W.ph==='park'||W.ph==='away'||W.ph==='pullout';if(!on)liveGain.gain.setTargetAtTime(0,audio.currentTime,.25);surf(W.ph==='race'?.12:.30)};
+ soundTick=()=>{sound0();if(!audio||!liveGain)return;const on=W.ph==='race'||W.ph==='drive'||W.ph==='park'||W.ph==='away'||W.ph==='pullout'||W.ph==='roll';if(!on)liveGain.gain.setTargetAtTime(0,audio.currentTime,.25);surf(W.ph==='race'?.12:.30)};
  start=d=>{if(!STORY){begin0(d);return}if(W.ph!=='none'&&W.ph!=='race')return;if(W.ph==='race'&&(r.end||clock>=21))return;begin0(d);if(W.ph==='none'){silence();clock=21.5;refTime=undefined;FEAT.recover=false;FEAT.splits=false;begin(STORY.step)}};
  title=()=>{silence();location.href='../../PLAY.html'};
  if(STORY)STORY.S.input.on('advance',()=>{if(W.act&&!W.talking){const f=W.act;W.act=null;f()}});

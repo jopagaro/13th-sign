@@ -101,7 +101,8 @@ function groves(){
   // a few alone on the bluff top, bent right over
   for(const s of [-960,-610,-470,210,380,720,980,1430,1700,1790])put(s,-(11+rnd()*10),5+rnd()*4);K.put();
   // round the lighthouse and its houses
-  for(let i=0;i<9;i++){const a=2.2+i*.33+rnd()*.2,r=LR0-14+rnd()*5,p=[LIGHT[0]+cos(a)*r,LIGHT[1]+sin(a)*r];const z=ground(...p);cypress(p[0],p[1],z,6+rnd()*5,unit([cos(a+1.6),sin(a+1.6)]))}K.put();
+  // (the loop is longer than it is wide: a tree that would stand on or beside the road is moved in towards the light, 10.5 m clear of the road's middle)
+  for(let i=0;i<9;i++){const a=2.2+i*.33+rnd()*.2;let r=LR0-14+rnd()*5,p=[LIGHT[0]+cos(a)*r,LIGHT[1]+sin(a)*r];while(r>12&&nearest(...p)[0]<10.5){r-=.5;p=[LIGHT[0]+cos(a)*r,LIGHT[1]+sin(a)*r]}const z=ground(...p);cypress(p[0],p[1],z,6+rnd()*5,unit([cos(a+1.6),sin(a+1.6)]))}K.put();
   // oaks in the folds of the hills inland
   for(let s=roadStart+60;s<A.j-60;s+=22){for(let i=0;i<2;i++){const x=40+rnd()*65,p=at(s+rnd()*20,x);if(keepOff(p[0],p[1]))continue;const z=ground(p[0],p[1]);if(gNear<x*.7)continue;
    if(vn(p[0]*.02,p[1]*.02)<.45)continue;const n=1+floor(rnd()*4);for(let j=0;j<n;j++){const u=p[0]+(rnd()-.5)*12,v=p[1]+(rnd()-.5)*12;oak(u,v,ground(u,v),4+rnd()*4)}}if(s%110<22)K.put()}});
@@ -210,7 +211,8 @@ function fogs(){K.group({blend:1,flat:1,far:3000},()=>{let n=0;for(let s=roadSta
   if(++n%6===0)K.put()}})}
 
 // ----- the road and its edges -----
-const paved=s=>{const g=fold(s);return g>A.j-6&&g<A.k+6?5.4:5.9},lanes=s=>{const g=fold(s);return g>A.j-30?0:4.35};
+// the lines go on round the loop: white at the edges (they draw the nose where the way in and the way out part), no yellow in the middle there (one way), see k==1 in day.js
+const paved=s=>{const g=fold(s);return g>A.j-6&&g<A.k+6?5.4:5.9},lanes=s=>4.35;
 function carriageway(from,to){
  for(let s=from;s<to;s+=2){if(s%48===0)K.put();
   const b=s+2,w0=paved(s),w1=paved(b),n=6,dz=s>A.k-44?-.012*sm(A.k-44,A.k-30,s):0,C=t=>[0,0,lanes(t)/4,1];

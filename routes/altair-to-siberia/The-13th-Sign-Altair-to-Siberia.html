@@ -4684,7 +4684,9 @@ const BIKE=(()=>{
    const side=sign(xn),into=q.v*sin(q.e)*side;
    q.x-=xn-rail*side;
    if(into>(B.arcade?24:7)){q.v*=.8;bikeCrash(q)}
-   if(!q.crash){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);q.lean*=.6;q.leanV=0;q.steer*=.4}
+   // Only a bike running into the rail is knocked off it: speed, a heading turned back along it, and the lean and bars that point at it.
+   // Leaning away swings the tyres out towards the rail for a moment; that is not a hit, and the lean and bars away are left alone, so full lock always rides off it
+   if(!q.crash&&into>0){if(q.hit<=0){q.v*=.86;q.hit=1}q.e=-side*min(.05,abs(q.e)*.5);if(q.lean*side>0){q.lean*=.6;q.leanV=min(0,q.leanV*side)*side}if(q.steer*side>0)q.steer*=.4}
   }
  }
  // ---------- in the race ----------
@@ -5049,7 +5051,8 @@ function raceStep(r,h,a){
  if(abs(r.x)>W.rail){
  r.x=W.in*sign(r.x);
  if(r.damage<=0){r.v*=.9;r.damage=1}
- r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-.12*sign(r.x)
+ // bounced back off it; a car already turned away from it keeps its own heading
+ r.vel=-sign(r.x)*max(2,abs(r.vel)*.42);r.yaw=-sign(r.x)*max(.12,-sign(r.x)*r.yaw)
  }
  r.s+=h*r.v*(1-r.skid*(drifting?.035:.075))*cos(r.yaw*.64);
  }

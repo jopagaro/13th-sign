@@ -249,13 +249,52 @@ function lighthouse(){
   q(Fo(-.5,-1.63,2.1),Fo(.5,-1.63,2.1),Fo(.5,-1.63,-.05),Fo(-.5,-1.63,-.05),[.12,.13,.14],16);box(Fo,-.62,-1.7,2.1,.62,-1.6,2.2,[.98,.96,.90],8,1);
   {const p0=add(b,[-20,3,0]),p1=add(b,[-20,11,0]);for(const p of [p0,p1]){p[2]=ground(p[0],p[1]);post(p,add(p,[0,0,2.1]),.05,[.6,.55,.5],6)}
    for(let i=0;i<5;i++){const t=.12+i*.18,p=add(lerp(p0,p1,t),[0,0,2.05]);const C=[[1.1,1.1,1.08],[.35,.5,.85],[1.1,1.1,1.08],[.95,.45,.25],[1.05,1.0,.85]][i];q(add(p,[0,-.35,0]),add(p,[0,.35,0]),add(p,[.02,.35,-.75]),add(p,[.02,-.35,-.75]),C,23)}}
-  // a white picket fence round the lawn, gravel to the door, and a flagpole
-  const R=LR0-7.5,n=900;for(let i=0;i<n;i++){const a=i/n*TAU,p=[LIGHT[0]+cos(a)*R,LIGHT[1]+sin(a)*R,0];p[2]=ground(p[0],p[1]);const t=[-sin(a)*.04,cos(a)*.04,0];q(add(p,add(t,[0,0,.95])),add(p,sub([0,0,.95],t)),sub(p,t),add(p,t),W2,5)}
-  for(const z of [.35,.75])for(let i=0;i<96;i++){const a=i/96*TAU,a2=(i+1)/96*TAU,p=[LIGHT[0]+cos(a)*(R+.03),LIGHT[1]+sin(a)*(R+.03),0],p2=[LIGHT[0]+cos(a2)*(R+.03),LIGHT[1]+sin(a2)*(R+.03),0];p[2]=ground(p[0],p[1])+z;p2[2]=ground(p2[0],p2[1])+z;q(add(p,[0,0,.06]),add(p2,[0,0,.06]),p2,p,W2,5)}
-  {const a0=heading(A.j)+PI*.5+1.4;for(let r=4;r<R;r+=2){const p=at3(r,a0,0),p2=at3(r+2,a0,0);p[2]=ground(p[0],p[1])+.03;p2[2]=ground(p2[0],p2[1])+.03;const t=[-sin(a0)*.8,cos(a0)*.8,0];q(add(p,t),add(p2,t),sub(p2,t),sub(p,t),[.78,.74,.66],21,[0,r,1.6,r+2],[0,0,1])}}
+  // gravel from the door out to the gate in the fence (the fence edges the road round the loop: pointFence()), and a flagpole
+  {const a0=heading(A.j)+PI*.5+1.4,t=[-sin(a0)*.8,cos(a0)*.8,0];for(let r=4;r<GATE.r;r+=2){const r2=min(r+2,GATE.r),p=at3(r,a0,0),p2=at3(r2,a0,0);p[2]=ground(p[0],p[1])+.03;p2[2]=ground(p2[0],p2[1])+.03;q(add(p,t),add(p2,t),sub(p2,t),sub(p,t),[.78,.74,.66],21,[0,r,1.6,r2],[0,0,1])}}
   const fp=add(b,[7,-6,0]);post(fp,add(fp,[0,0,11]),.07,W2,6,.04);post(add(fp,[0,0,8.5]),add(fp,[1.8,0,8.5]),.03,W2,4);
   q(add(fp,[0,0,10.9]),add(fp,[1.9,.4,10.8]),add(fp,[1.9,.4,9.8]),add(fp,[0,0,9.9]),[.25,.32,.75],23);
   board(A.j-120,8.6,2)})}
+// ----- round the point: what tells a driver at speed where the loop goes -----
+// The lawn of the light station is the island the road goes round, clockwise: in on the left, the light on the right, out on the other arm.
+// Its picket fence follows the inside edge of the road PF m from the middle (it used to be a circle round the light, which crossed the road
+// four times and stood across the way in like the end of the road). The way in (A.j + t) and the way out (A.k - t) mirror each other;
+// they part where the fence's two ends meet, on the nose between them: NOSE metres into the loop
+const PF=7.6,KB=5.65,meet=x=>{let b=0,m=1e9;for(let t=5;t<70;t+=.05){const p=at(A.j+t,x),q=at(A.k-t,x),d=hypot(p[0]-q[0],p[1]-q[1]);if(d<m){m=d;b=t}}return b},NOSE=meet(PF),KNOSE=meet(KB);
+// the gravel path from the light's door meets the fence here (r from the light; s on the road beside it): a gate
+const GATE=(()=>{const a=heading(A.j)+PI*.5+1.4,dr=r=>{const x=LIGHT[0]+cos(a)*r,y=LIGHT[1]+sin(a)*r;let m=1e9,ms=A.j;for(let s=A.j;s<=A.k;s+=.5){const p=at(s),d=hypot(x-p[0],y-p[1]);if(d<m){m=d;ms=s}}return [m,ms]};
+ let r=4;while(r<60&&dr(r)[0]>PF+.5)r+=.25;return {r,s:dr(r+.5)[1]}})();
+function pointFence(){const {q,post,tri}=K,W2=[1.10,1.09,1.05];
+ K.group({far:900},()=>{const P=(s,z=0)=>{const p=at(s,PF);p[2]=ground(p[0],p[1])-.05+z;return p},s0=A.j+NOSE,s1=A.k-NOSE;let n=0;
+  // pickets with pointed tops, a gap for the gate
+  for(let s=s0+.15;s<s1;s+=.3){if(abs(s-GATE.s)<.8)continue;const p=P(s),h=heading(s),t=[sin(h)*.045,cos(h)*.045,0];
+   q(add(p,add(t,[0,0,.98])),add(p,sub([0,0,.98],t)),sub(p,t),add(p,t),W2,5);tri(add(p,add(t,[0,0,.98])),add(p,[0,0,1.08]),add(p,sub([0,0,.98],t)),[0,0],[.5,1],[1,0],W2,5);
+   if(++n%160===0)K.put()}
+  // two rails behind them, posts every 2.4 m, a stout post at the nose and the gate
+  for(let s=s0;s<s1;s+=2.4){const s2=min(s+2.4,s1);for(const z of [.35,.75])if(!(s<GATE.s+.8&&s2>GATE.s-.8))q(P(s,z+.06),P(s2,z+.06),P(s2,z),P(s,z),W2,5);post(P(s,-.2),P(s,1.0),.05,W2,4)}
+  for(const s of [s0,s1])post(P(s,-.2),P(s,1.18),.09,W2,4,.07);
+  for(const s of [GATE.s-.8,GATE.s+.8])post(P(s,-.2),P(s,1.25),.07,W2,4,.05)});
+}
+// the kerb round the inside edge, from the nose; the board on the nose (three chevrons, ONE WAY: keep left); big chevrons round the outside; a diamond before it all
+function pointSigns(){const {q,post}=K,KC=[.92,.92,.88],BACK=[.55,.56,.57];
+ K.group({far:700},()=>{
+  // kerb: 14 cm up, 22 cm wide, light concrete, along the inside edge from where the two arms part
+  for(let s=A.j+KNOSE;s<A.k-KNOSE;s+=2){const b=min(s+2,A.k-KNOSE),i0=at(s,KB),i1=at(b,KB),o0=at(s,KB+.22),o1=at(b,KB+.22),u=[0,0,.14],d=[0,0,-.06];
+   q(add(i0,u),add(i1,u),add(o1,u),add(o0,u),KC,5,[0,0,1,1],[0,0,1]);q(add(i0,d),add(i1,d),add(i1,u),add(i0,u),mul(KC,.92),5)}
+  K.put();
+  // facing a driver at `from`: a frame at o whose v points from the driver to the board (the face is drawn at v = -0.04, looking back at him)
+  const facing=(o,from)=>K.frameAt(o,atan2(o[0]-from[0],o[1]-from[1]));
+  // the nose: a board 3.2 by 0.8 of three black chevrons on yellow pointing left, and ONE WAY over it, on two posts, standing where the arms are far enough apart
+  {const t=NOSE+3.2,a=at(A.j+t),c=at(A.k-t),o=mul(add(a,c),.5);o[2]=ground(o[0],o[1]);const F=facing(o,at(A.j-60)),zb=1.25,zt=zb+.8,y=8*.0625;
+   for(const u of [-1.15,1.15])post(F(u,.06,-.3),F(u,.06,zt+.7),.07,BACK,6);
+   q(F(-1.6,-.04,zt),F(1.6,-.04,zt),F(1.6,-.04,zb),F(-1.6,-.04,zb),[1,1,1],6,[.004,y+.002,.496,y+.0605]);q(F(1.6,.08,zt),F(-1.6,.08,zt),F(-1.6,.08,zb),F(1.6,.08,zb),BACK,16);
+   q(F(-1.1,-.04,zt+.66),F(1.1,-.04,zt+.66),F(1.1,-.04,zt+.1),F(-1.1,-.04,zt+.1),[1,1,1],6,[.504,y+.002,.996,y+.0605]);q(F(1.1,.08,zt+.66),F(-1.1,.08,zt+.66),F(-1.1,.08,zt+.1),F(1.1,.08,zt+.1),BACK,16)}
+  // round the outside of the loop: chevrons 1.2 m square on posts behind the rail, every 16 m, each turned to the driver coming up to it
+  for(let s=A.j+34;s<A.k-30;s+=16){const o=at(s,-7.2),F=facing(o,at(s-26,0)),z0=.9,z1=2.1;
+   post(F(0,.07,-1.2),F(0,.07,z1-.05),.05,BACK,5);q(F(-.6,-.04,z1),F(.6,-.04,z1),F(.6,-.04,z0),F(-.6,-.04,z0),[1,1,1],6,tileUV(6,1));q(F(.6,.03,z1),F(-.6,.03,z1),F(-.6,.03,z0),F(.6,.03,z0),BACK,16)}
+  // before the point, on the right going out: a yellow diamond, the road going once round to the right and back
+  {const F=K.frame(A.j-170,6.9),zc=1.9,r=.78;post(F(0,.07,-1.2),F(0,.07,zc+r-.1),.05,BACK,5);
+   q(F(0,-.04,zc+r),F(r,-.04,zc),F(0,-.04,zc-r),F(-r,-.04,zc),[1,1,1],6,tileUV(6,2));q(F(r,.03,zc),F(0,.03,zc+r),F(-r,.03,zc),F(0,.03,zc-r),BACK,16)}
+ })}
 // one wooden house, the others' kind: a frame at the road's side with v pointing away from it
 const HOUSECOL=[[.98,.965,.92],[.80,.89,.95],[.97,.86,.62],[.62,.78,.80],[.95,.70,.62],[.78,.85,.70]];
 function gable(F,u0,v0,u1,v1,z,rise,over,c,k=12,wall=null,wk=13,along='u'){

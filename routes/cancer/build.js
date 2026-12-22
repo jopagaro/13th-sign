@@ -15,12 +15,22 @@ function signs(){
  bd(7,'#f6f1e6','#23463c');fit('MEMBERS  ·  BEACH  STAIRS',512,7*H+66,'bold 54px Georgia',940);
  const tile=(j,f)=>{g.save();g.translate(j*H,6*H);g.beginPath();g.rect(0,0,H,H);g.clip();f();g.restore()},Y='#ffb41e',B='#16181b';
  for(const j of [0,1])tile(j,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.strokeStyle=B;g.lineWidth=24;g.beginPath();const m=j?x=>H-x:x=>x;g.moveTo(m(84),8);g.lineTo(m(35),64);g.lineTo(m(84),120);g.stroke()});
+ // row 6, tile 2: the yellow diamond before the point, a road that goes up, once round to the right and back (drawn turned a quarter, the board is hung as a diamond)
+ tile(2,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.strokeStyle=B;g.lineWidth=6;g.strokeRect(7,7,H-14,H-14);g.translate(64,64);g.rotate(-PI/4);g.lineWidth=14;g.lineCap='butt';
+  g.beginPath();g.moveTo(0,50);g.lineTo(0,14);g.stroke();g.beginPath();g.arc(0,-10,25,PI/2+.55,PI/2-.2,false);g.stroke();
+  g.fillStyle=B;g.beginPath();g.moveTo(25,14);g.lineTo(43,-12);g.lineTo(7,-12);g.closePath();g.fill()});
+ // row 8: on the left half the board on the nose between the way in and the way out (three chevrons, keep left); on the right half ONE WAY with its arrow to the left
+ {const y=8*H;g.fillStyle=Y;g.fillRect(0,y,512,H);g.strokeStyle=B;g.lineWidth=7;g.strokeRect(6,y+6,500,H-12);g.lineWidth=26;g.lineJoin='miter';
+  for(const cx of [118,256,394]){g.beginPath();g.moveTo(cx+30,y+20);g.lineTo(cx-28,y+64);g.lineTo(cx+30,y+108);g.stroke()}
+  g.fillStyle=B;g.fillRect(512,y,512,H);g.fillStyle='#f4f4ee';g.fillRect(520,y+8,496,H-16);g.fillStyle=B;g.fillRect(528,y+16,480,H-32);
+  g.fillStyle='#f4f4ee';g.beginPath();g.moveTo(548,y+64);g.lineTo(640,y+24);g.lineTo(640,y+42);g.lineTo(990,y+42);g.lineTo(990,y+86);g.lineTo(640,y+86);g.lineTo(640,y+104);g.closePath();g.fill();
+  g.fillStyle=B;fit('ONE  WAY',815,y+66,'bold 40px Arial',330)}
  texture('signs',img,false);
 }
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cabParts();
- solarium();cabinDoors();solBeach();lighthouse();houses();beach();slopes();step('places');
+ solarium();cabinDoors();solBeach();lighthouse();pointFence();pointSigns();houses();beach();slopes();step('places');
  carriageway(roadStart+2,A.k);edges();step('road');terrain();step('terrain');surfLine();stacks();verge();fogs();step('surf');far();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  // the race alone (no story): Eli in the cream car from the start, his own red one parked
