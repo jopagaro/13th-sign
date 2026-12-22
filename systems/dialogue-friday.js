@@ -81,11 +81,11 @@
     { from: 'charlie', text: 'SEB FELL ASLEEP COVERING FOR YOU', delay: 5000 }
   ];
 
-  // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.
+  // 10:38 PM, Room 207: "Vera texts." The Lodge Gate, at the bottom of the student car park (the Front Gates are the east exit). From writing/texts-friday-night.json.
   D.texts['vera-gates'] = [
     { from: 'vera', text: 'hey', delay: 1200 },
     { from: 'vera', text: 'its vera', delay: 2600 },
-    { from: 'vera', text: 'front gates', delay: 5200 },
+    { from: 'vera', text: 'lodge gate', delay: 5200 },
     { from: 'vera', text: '11', delay: 1500 },
     { from: 'vera', text: 'bring the porsche', delay: 3200 }
   ];

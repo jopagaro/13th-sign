@@ -12,6 +12,8 @@ function blocks(){
  const T=YD.table;BLOCK.push([T.s[0]-.05,T.s[1]+.05,T.x[0]+.05,T.x[1]-.05]);
  for(const k in YD.seat){if(SEATED[k])continue;const [s,x]=YD.seat[k];b(s,x,.24,.24)}
  for(const [s,x] of YD.oaks)b(s,x,.55,.55);
+ // the winery, the harvest bins and the barrels by the barn (grounds() in places.js)
+ BLOCK.push([WIN.s[0],WIN.s[1],WIN.x[0],WIN.x[1]],[65.7,68.5,-32.5,-41.7],[37.1,38.1,-40.9,-44.6]);
  // the barn's walls, the door open in the east one; the bench inside
  const [s0,s1]=B_.s,[x0,x1]=B_.x,t=.3;BLOCK.push([s0-t,D0()-.05,x0+t,x0-t],[D1()+.05,s1+t,x0+t,x0-t],[s0-t,s1+t,x1+t,x1-t],[s0-t,s0+t,x0,x1],[s1-t,s1+t,x0,x1],[s1-1.1,s1,x0,x1]);
  // the two big doors slid open along the outside of the wall
@@ -112,13 +114,14 @@ function cabParts(){
  const make=(roof)=>({parts:pts.slice(0,16).map((q,i)=>({p:q.p,m:i===0?I:q.rest,steer:i===4||i===8,spin:i===3||i===5||i===7||i===9,s:i===11?roof.s:q.s,g:i===11?roof.g:q.g})),wheelR:.318,seat:[0,0,0],head:CARMESH.e911.head,tail:CARMESH.e911.tail,len:0});
  CARMESH.red=make(ROOFED);CARMESH.cab=make(ROOFLESS)}
 let PARTS11=null;
-const TURBO=[.22,.38,.46],VANQ=[.115,.12,.13],JAG=null,OLDBLUE=[.42,.52,.58],MAROON=[.30,.05,.07];
+const TURBO=[.22,.38,.46],VANQ=[.19,.20,.215],JAG=[.12,.21,.15],OLDBLUE=[.42,.52,.58],MAROON=[.30,.05,.07];
 // cars standing about: where (s, x, a: heading against north), shown or not; one that moves has its driver in it while it does
 const CARS={
  red:{mesh:'red',s:YD.bay.red[0],x:YD.bay.red[1],a:-PI/2,show:0,lot:1},
  turbo:{mesh:'cab',paint:TURBO,s:YD.bay.turbo[0],x:YD.bay.turbo[1],a:-PI/2,show:1,lot:1},
  grant:{mesh:'tourer',paint:VANQ,s:YD.bay.grant[0],x:YD.bay.grant[1],a:-PI/2,show:1,lot:1},
- jag:{mesh:'tourer',s:YD.jag[0],x:YD.jag[1],a:YD.jag[2],show:1,lot:0},
+ // Miss Sinclair's old Jaguar: the kit's saloon (not the tourer, which is Sebastian's), in a dark Sherwood green
+ jag:{mesh:'saloon',paint:JAG,s:YD.jag[0],x:YD.jag[1],a:YD.jag[2],show:1,lot:0},
  old911:{mesh:'red',paint:OLDBLUE,s:YD.inside[1][0],x:-38.4,a:-PI/2,show:1,lot:0},
  oldgt:{mesh:'tourer',paint:MAROON,s:YD.inside[3][0],x:-38.4,a:-PI/2,show:1,lot:0}};
 function parkedInView(){const out=[];for(const k in CARS){const c=CARS[k];if(!c.show)continue;const m=CARMESH[c.mesh]||streetMesh(c.mesh);if(!m)continue;

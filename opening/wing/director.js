@@ -75,6 +75,7 @@ function schoolwalkCrossed(doorway, from, to) {
 }
 
 function schoolwalkStep(env, player) {
+  if (scenes.wing) scenes.wing.morning = director.sat && $S.time.get() % 1440 < 720;   // Saturday morning's light in Main (wing.js, morning())
   if (!director.day) {
     if (scenes.yard?.schoolDay) {
       const yard = scenes.yard;

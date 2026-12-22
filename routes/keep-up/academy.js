@@ -11,8 +11,14 @@ function tile(id,x=0,y=0,a=1,b=1){
  const t=(n,s)=>(n+.006+.988*s);
  return [t(id%3,x)/3,t(floor(id/3),y)/2,t(id%3,a)/3,t(floor(id/3),b)/2]
 }
-const SCHOOL={gx:-1,gy:-8,GY:-57};
-function schoolGrounds(){
+const SCHOOL={gx:-1,gy:-8,GY:-57,tx:23.55};
+// o (all optional; Keep Up and Going Home call it with none and get the night school exactly as before):
+//   front: true  also builds the other way out: Main's whole east front, the clock tower's road face, the forecourt and faculty parking (see schoolFront below)
+//   only: 'front' builds just that, for a road that sees the school only from the front (Sagittarius ends there)
+//   avenue: metres of the maple avenue east of the forecourt to plant; gates: metres from the steps to the Front Gates (none if not given)
+//   split: with front, a player s before which the clock stage stands where the quad and the car park see it, and from which where the road sees it
+//   lane: metres of the redwood lane to draw south of the Lodge Gate, for a road that turns off it (The Regents)
+function schoolGrounds(o={}){
  const {q,post,lamp,glow}=K,{ceil,acos}=Math,P=(X,Y,Z=0)=>[SCHOOL.gx-X,SCHOOL.gy+SCHOOL.GY-Y,Z];
  // materials (world.js): 30 brick, 31 slate, 32 window, 33 clock dial, 34 gilding, 18 dressed stone, 26 clipped hedge, 7 lamp glass, 1 wet asphalt
  const MOON=[.5,.56,.78],STONE=[.27,.262,.24],HIGH=[.36,.365,.38],IRON=[.03,.032,.037],GLASS=[1.35,1.02,.6],LAMP=[1,.72,.46],HEDGE=[.05,.088,.05];
@@ -65,6 +71,80 @@ function schoolGrounds(){
  // pointed arches: half the curve from the springing to the apex as [offset from the centre line, height over the springing]
  const CR=.25,archPts=(W,grow=0,n=8)=>{const cc=CR*W,R=W/2+cc+grow,a=acos(cc/R),o=[];for(let i=0;i<=n;i++){const t=a*i/n;o.push([R*cos(t)-cc,R*sin(t)])}return o};
 
+ // asphalt as the road draws it, uv = road coordinates (the car park, faculty parking, the lane, the avenue)
+ const pave=(x0,y0,x1,y1)=>{const n=max(1,ceil((x1-x0)/2)),m=max(1,ceil((y1-y0)/2));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=mix(x0,x1,i/n),b=mix(x0,x1,(i+1)/n),e=mix(y0,y1,j/m),f=mix(y0,y1,(j+1)/m),
+  A=P(a,e,.005),B=P(b,e,.005),C=P(b,f,.005),D=P(a,f,.005);K.q4(A,B,C,D,A.slice(0,2),B.slice(0,2),C.slice(0,2),D.slice(0,2),[-1,0,1],1)}};
+ // ---------- the other way out: Main's east front, the forecourt, faculty parking, the avenue and the Front Gates ----------
+ // Built only with o.front. Positions from ../../docs/CAMPUS.md: the front 13 bays of 5.4 m on x 34.5 (the 4th bay each side 1.65 m forward), three floors of
+ // white sashes with dark shutters, a dormer in every bay and a chimney in every second; the tower's foot with its columned door on x 35.2; the forecourt
+ // x 35.2 to 62 between low balustrades; faculty parking x 44 to 70, y -44 to -18, which the drive from the Lodge Gate runs through; the avenue east on y -5.8.
+ // the same stone-mullioned windows as the south range and the gatehouse (not sashes), the same crenellated parapet and stepped buttresses
+ const gwin=(ax,pos,dir,c,z0,w,h,lit)=>{win(ax,pos,dir,c,z0,w,h,lit,0,0);const B=onWall(ax,pos,dir);B(0,.07,c-.04,c+.04,z0,z0+h);B(0,.07,c-w/2,c+w/2,z0+h*.62,z0+h*.62+.07)};
+ function towerFoot(cx,ct){const x=cx+ct,E=onWall('x',x,1);
+  cube(cx-ct,-ct,0,x,ct,12.2,BR,MOON,2.2,null);
+  for(let i=0,z=.1;z<11.9;i++,z+=.46){const w=i%2?.42:.68;for(const s of [-1,1]){E(0,.05,s*(ct+.05),s*(ct-w),z,z+.43);onWall('y',s*ct,s)(0,.05,x-w,x+.05,z,z+.43)}}
+  E(0,.16,-ct-.1,ct+.1,0,.65);E(0,.1,-ct-.08,ct+.08,6.5,6.7);E(0,.14,-ct-.12,ct+.12,12.0,12.25);
+  // the door: oak under a fanlight, two columns and an entablature; two windows over it; a lantern either side
+  const A=at3('x',x,1),W=2.2,zs=3.0,R=archPts(W),Rg=archPts(W,.3);
+  q(P(x+.02,-W/2,zs),P(x+.02,W/2,zs),P(x+.02,W/2,.72),P(x+.02,-W/2,.72),[.09,.05,.03],0);
+  for(const sd of [-1,1]){for(let i=0;i<R.length-1;i++)q(P(...A(sd*R[i][0],.02,zs+R[i][1])),P(...A(sd*R[i+1][0],.02,zs+R[i+1][1])),P(...A(0,.02,zs)),P(...A(0,.02,zs)),[.09,.05,.03],0);
+   E(0,.24,sd*W/2,sd*(W/2+.3),.65,zs);
+   for(let i=0;i<R.length-1;i++){const f=(r,dd)=>P(...A(sd*r[0],dd,zs+r[1]));q(f(R[i],.24),f(Rg[i],.24),f(Rg[i+1],.24),f(R[i+1],.24),STONE,ST,[0,0,.3,.3]);q(f(R[i],0),f(R[i],.24),f(R[i+1],.24),f(R[i+1],0),STONE,ST,[0,0,.3,.3])}}
+  E(0,.1,-W/2-.5,W/2+.5,6.1,6.3);
+  for(const s of [-1,1])buttress('x',x,1,s*(ct-.35),.7,[[.75,4],[.5,8.2],[.3,11.8]]);
+  for(const s of [-1,1]){gwin('x',x,1,s*1.55,7.25,1.2,2.1,0);wallLantern('x',x,1,s*2.75,3.0)}
+  // the steps down to the forecourt
+  for(let j=0;j<5;j++)cube(x,-3.7+j*.16,j*.15,x+4.3-j*.72,3.7-j*.16,(j+1)*.15,ST,STONE,2)}
+ const RU=5.6;   // the steep slate roof of Main, as the quad sees it
+ const FXS=38.5;   // the foot of the steps, where the avenue's metres are counted from
+ function schoolFront(){
+  const H=12.1,FX=34.5,F=onWall('x',FX,1),tree=(X,Y,h)=>{const p=P(X,Y);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
+  // the body north of the south end Keep Up already has, its roof, and the north end's windows
+  if(o.only==='front')cube(22,-35.1,0,FX,-4.2,H,BR,MOON,2.4,null);cube(22,-4.2,0,FX,35.1,H,BR,MOON,2.4,null);
+  roof('y',-4.2,35.1,22.45,FX-.45,H+.3,RU,1);if(o.only==='front')roof('y',-35.1,-4.2,22.45,FX-.45,H+.3,RU,1);
+  for(const [j,z] of [1.25,5.1,8.9].entries())for(const [i,x] of [24.1,26.9,29.7,32.5].entries())gwin('y',35.1,1,x,z,1.3,2.0,(i+j)%3===2);
+  // the east face: plinth, bands, cornice the whole length; then bay by bay
+  F(0,.14,-35.1,35.1,0,.6);for(const z of [4.0,7.8])F(0,.08,-35.1,35.1,z,z+.2);F(0,.2,-35.3,35.3,H-.3,H);F(0,.34,-35.4,35.4,H,H+.14);
+  for(const s of [-1,1])for(let i=0,z=.1;z<H-.5;i++,z+=.46){const w=i%2?.42:.68;F(0,.05,s*(35.15-w),s*35.15,z,z+.43);onWall('y',s*35.1,s)(0,.05,FX-w,FX+.05,z,z+.43)}
+  for(let i=-6;i<=6;i++){if(!i)continue;const yc=i*5.4,fwd=abs(i)===4,x=FX+(fwd?1.65:0),B=onWall('x',x,1);
+   if(fwd){cube(FX,yc-2.7,0,x,yc+2.7,H,BR,MOON,2.4,null);B(0,.14,yc-2.7,yc+2.7,0,.6);for(const z of [4.0,7.8])B(0,.08,yc-2.7,yc+2.7,z,z+.2);B(0,.2,yc-2.8,yc+2.8,H-.3,H);
+    // a pointed gable over the forward bay: steep slate, stone coping up both rakes, a lancet in the end
+    roof('x',FX-3,x,yc-2.7,yc+2.7,H,4.3,1);for(const sd of [-1,1])post(P(x+.04,yc+sd*2.85,H-.12),P(x+.04,yc,H+4.45),.11,HIGH,4);post(P(x+.04,yc,H+4.5),P(x+.04,yc,H+5.0),.07,HIGH,4);gwin('x',x,1,yc,H+.7,.8,1.9,hsh(i,6)>.5);
+    for(const s of [-1,1])for(let k=0,z=.1;z<H-.5;k++,z+=.46){const w=k%2?.42:.68;B(0,.05,yc+s*(2.75-w),yc+s*2.75,z,z+.43)}}
+   for(const [f,z] of [1.05,4.85,8.6].entries()){for(const d of [-1.32,0,1.32])gwin('x',x,1,yc+d,z,d?.92:1.1,2.4,hsh(i*7+f,d*3)>.7);B(0,.14,yc-2.1,yc+2.1,z+2.72,z+2.84);B(0,.12,yc-2.1,yc+2.1,z-.22,z-.12)}
+   // stepped buttresses at the bay joints (not where a bay stands forward)
+   if(i!==-1&&i<6&&abs(i)!==4&&abs(i+1)!==4)buttress('x',FX,1,yc+2.7,.6,[[.8,3.6],[.55,7.2],[.3,10.7]]);
+   // tall paired chimneys on the ridge over every second bay
+   if(i%2===0)for(const xx of [27.35,28.55]){cube(xx,yc+1.5,15.2,xx+.7,yc+2.2,21.6,BR,MOON,1.4);cube(xx-.1,yc+1.4,21.6,xx+.8,yc+2.3,21.8,ST,STONE)}}
+  // the forecourt: setts before the steps, two lawns edged with box, balustrades either side, lamps at the corners
+  flat(FX+.7,-16,62,16,.012,5,[.15,.14,.12],4);
+  for(const s of [-1,1]){flat(41,s<0?-13:4,51,s<0?-4:13,.05,5,[.03,.049,.018],3);
+   for(const [a,b,c,d] of [[41,4,51,4.35],[41,12.65,51,13],[41,4,41.35,13],[50.65,4,51,13]])cube(a,s*b,0,c,s*d,.16,ST,STONE,3)}
+  const balustrade=(x0,x1,y)=>{cube(x0,y-.28,0,x1,y+.28,.22,ST,STONE,3);cube(x0,y-.3,.86,x1,y+.3,1.02,ST,STONE,3);
+   for(let x=x0+.2;x<x1-.1;x+=.34)prism(x,y,.09,.12,.22,.86,6,ST,STONE);for(let x=x0;x<=x1+.01;x+=(x1-x0)/max(1,round((x1-x0)/4.5)))cube(x-.3,y-.34,0,x+.3,y+.34,1.15,ST,STONE,3)};
+  balustrade(FX+.7,62,16);balustrade(FX+.7,45.5,-16);
+  for(const [x,y] of [[40,15],[40,-15],[61,15],[45,-15]])lampPost(x,y);
+  // faculty parking, east of the drive; the masters' cars nose in to the kerb
+  pave(59,-44,70,-20);for(const [y,m,c] of [[-42.2,'sedan',[.4,.42,.45]],[-39.4,'towncar',[.05,.05,.06]],[-33.8,'suv',[.3,.31,.3]],[-28.2,'sedan',[.5,.06,.05]],[-25.4,'sedan',[.62,.60,.55]]])PARKED.push({mesh:m,paint:c,p:P(66.2,y),h:-PI/2+(hsh(y,2)-.5)*.06});
+  // the redwoods round the forecourt and behind faculty parking
+  for(let i=0;i<5;i++){tree(40+i*6+hsh(i,21)*3,23+hsh(i,22)*5,28+hsh(i,23)*12);tree(74+hsh(i,24)*4,-48+i*8,30+hsh(i,25)*12)}
+  // the redwood lane from the Lodge Gate on to the south: Friday's road to the city, which this road leaves at the gate
+  if(o.lane){const L=o.lane,G=SCHOOL.GY;pave(-3.3,G-L,3.3,G-12);for(let y=G-16;y>G-L;y-=9){tree(-7.5-hsh(y,1)*4,y+hsh(y,2)*3,34+hsh(y,3)*12);tree(7.5+hsh(y,4)*4,y-4+hsh(y,5)*3,32+hsh(y,6)*12)}}
+  if(o.avenue)avenue(o.avenue,o.gates)}
+ // the avenue east on y -5.8: 9.8 m of asphalt, maples (a road's own maple(x, y, z, h) if it has one), lanterns; the Front Gates `gates` metres from the steps
+ function avenue(L,gates){const Y0=-5.8,X0=62,end=gates?FXS+gates:X0+L,leaf=(X,Y,h)=>{const p=P(X,Y);if(typeof maple==='function')maple(p[0],p[1],0,h);else{trunk(p[0],p[1],-.2,h*.6,.3);crown(p[0],p[1],-.2,h,[.62,.40,.12],.3)}};
+  pave(X0,Y0-4.9,min(X0+L,end),Y0+4.9);for(const s of [-1,1])cube(X0,Y0+s*4.9,0,min(X0+L,end),Y0+s*5.05,.12,ST,STONE,3);
+  for(let x=X0+6;x<min(X0+L,end-8);x+=21)for(const s of [-1,1])leaf(x+hsh(x,s)*3,Y0+s*(13.5+hsh(s,x)*1.5),13+hsh(x,s+4)*4);
+  for(let x=X0+16;x<min(X0+L,end-8);x+=28)for(const s of [-1,1])lampPost(x,Y0+s*7.2);
+  if(!gates)return;
+  // two stone piers 3.5 m with caps and lanterns, the iron leaves standing open, a low estate wall curving away each side
+  for(const s of [-1,1]){const y=Y0+s*6.2;cube(end-.6,y-.6,0,end+.6,y+.6,3.5,ST,STONE,2);cube(end-.75,y-.75,3.5,end+.75,y+.75,3.68,ST,STONE,2);
+   prism(end,y,.14,.21,3.68,4.16,4,7,GLASS,PI/4);prism(end,y,.34,.06,4.16,4.42,4,0,IRON,PI/4);glow(P(end,y,3.92),LAMP,1.5,0);lamp(P(end,y,3.9),LAMP,.8,14);
+   const h=[end-.6,Y0+s*5.6],len=2.75;for(let f=.03;f<1;f+=.06){const X=h[0]-len*f*.94,Yy=h[1]-s*len*f*.34;post(P(X,Yy,.08),P(X,Yy,2.4+.4*sin(f*PI)),.012,IRON,3)}
+   for(const z of [.15,1.1,2.25])post(P(h[0],h[1],z),P(h[0]-len*.94,h[1]-s*len*.34,z),.02,IRON,4);
+   for(let k=0;k<10;k++){const a=k/10*PI/2,b=(k+1)/10*PI/2,R=9,c=[end+R,y+s*.0],A=[c[0]-R*cos(a),y+s*R*sin(a)],Bp=[c[0]-R*cos(b),y+s*R*sin(b)];cube(min(A[0],Bp[0]),min(A[1],Bp[1])-.25,0,max(A[0],Bp[0])+.01,max(A[1],Bp[1])+.25,1.1,ST,STONE,3)}}}
+
+ const ALL=o.only!=='front';if(ALL){
  // ---------- the ground ----------
  // the car park: wet asphalt, as the road is drawn (no lines, no dark shoulders); uv = road coordinates so the head lamps fall on it right
  const yard=(x0,y0,x1,y1)=>{const n=max(1,ceil((x1-x0)/2)),m=max(1,ceil((y1-y0)/2));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=mix(x0,x1,i/n),b=mix(x0,x1,(i+1)/n),e=mix(y0,y1,j/m),f=mix(y0,y1,(j+1)/m),
@@ -170,16 +250,19 @@ function schoolGrounds(){
 
  // ---------- Main: its Georgian south end over the east wall, the long roof behind it ----------
  {const x0=22,x1=34.5,y0=-35.1,H=12.1;cube(x0,y0,0,x1,-4.2,H,BR,MOON,2.4,null);
-  const W=onWall('x',x0,-1),S=onWall('y',y0,-1);for(const z of [4.0,7.8]){W(0,.08,y0,SB,z,z+.2);S(0,.08,x0,x1,z,z+.2)}W(0,.35,y0-.35,-4.2,H-.05,H+.3);S(0,.35,x0-.35,x1,H-.05,H+.3);
+  const W=onWall('x',x0,-1),S=onWall('y',y0,-1);for(const z of [4.0,7.8]){W(0,.08,y0,SB,z,z+.2);S(0,.08,x0,x1,z,z+.2)}W(0,.35,y0-.35,-4.2,H-.05,H+.3);S(0,.35,x0-.35,x1,H-.05,H+.3);const gv=!!o.front,gw=(ax,pos,dir,c,z,lit)=>gv?gwin(ax,pos,dir,c,z,1.3,2.0,lit):win(ax,pos,dir,c,z,1.15,2.0,lit,0,1);
   for(let i=0,z=.1;z<H-.5;i++,z+=.46){const w=i%2?.4:.66;W(0,.05,y0-.05,y0+w,z,z+.43);S(0,.05,x0-.05,x0+w,z,z+.43)}
-  for(const [j,z] of [1.25,5.1,8.9].entries()){for(const y of [-33.3,-30.2])win('x',x0,-1,y,z,1.15,2.0,j===1&&y<-33||j===2&&y>-31,0,1);for(const [i,x] of [24.1,26.9,29.7,32.5].entries())win('y',y0,-1,x,z,1.15,2.0,(i+j)%3===1,0,1)}
-  roof('y',y0,-4.2,x0+.45,x1-.45,H+.3,2.9,1);cube(27.7,-32.9,14.4,28.7,-31.9,14.9,ST,STONE);for(const x of [27.95,28.45])prism(x,-32.4,.22,.22,14.9,16.9,8,BR,MOON)}
+  for(const [j,z] of [1.25,5.1,8.9].entries()){for(const y of [-33.3,-30.2])gw('x',x0,-1,y,z,j===1&&y<-33||j===2&&y>-31);for(const [i,x] of [24.1,26.9,29.7,32.5].entries())gw('y',y0,-1,x,z,(i+j)%3===1)}
+  roof('y',y0,-4.2,x0+.45,x1-.45,H+.3,gv?RU:2.9,1);if(gv){for(const xx of [27.35,28.55]){cube(xx,-32.9,15.2,xx+.7,-32.2,21.6,BR,MOON,1.4);cube(xx-.1,-33,21.6,xx+.8,-32.1,21.8,ST,STONE)}}else{cube(27.7,-32.9,14.4,28.7,-31.9,14.9,ST,STONE);for(const x of [27.95,28.45])prism(x,-32.4,.22,.22,14.9,16.9,8,BR,MOON)}}
 
+ }
  // ---------- the clock tower: the school's signature, the same from every side. 11:00 ----------
- {const tw=4.2,TZ=13,CT=18.3,ct=3.15,cx=20.4+ct,x1=20.4+2*tw;
+ // The clock stage is flush with the quad face (x 20.4) as the quad and the car park see it, and with the east face (x 35.2) as the road sees it (CAMPUS.md)
+ const tower=road=>{const tw=4.2,TZ=road?12.2:13,CT=18.3,ct=3.15,cx=road?35.2-ct:20.4+ct,x1=20.4+2*tw;SCHOOL.tx=cx;
+  if(road)towerFoot(cx,ct);else{
   cube(20.4,-tw,7.5,x1,tw,TZ,BR,MOON,2.2,null);for(const [x,y] of [[20.4,-tw],[20.4,tw],[x1,-tw],[x1,tw]]){prism(x,y,.95,.95,7.5,TZ,8,ST,STONE,PI/8);prism(x,y,1.05,1.05,9.6,9.8,8,ST,STONE,PI/8);prism(x,y,1.1,1.1,TZ,TZ+.3,8,ST,STONE,PI/8);prism(x,y,.98,.06,TZ+.3,TZ+1.5,8,SL,MOON,PI/8)}
   for(const s of [-1,1])q(P(20.5,s*(tw+.3),TZ+.16),P(x1,s*(tw+.3),TZ+.16),P(x1,s*ct,TZ+.85),P(20.5,s*ct,TZ+.85),MOON,SL,[0,0,8,1.3]);
-  for(const [xa,xb,ya,yb] of [[20.5,x1,-tw-.3,tw+.3]])flat(xa,ya,xb,yb,TZ+.1,SL,MOON,4);
+  for(const [xa,xb,ya,yb] of [[20.5,x1,-tw-.3,tw+.3]])flat(xa,ya,xb,yb,TZ+.1,SL,MOON,4)}
   cube(cx-ct,-ct,TZ-.1,cx+ct,ct,CT,BR,MOON,1.6,null);
   const faces=h=>[['x',cx-h,-1,0],['x',cx+h,1,0],['y',-h,-1,cx],['y',h,1,cx]];
   for(const [ax,pos,dir,c] of faces(ct)){const B=onWall(ax,pos,dir),A=at3(ax,pos,dir);for(let i=0,z=TZ+.2;z<CT-.3;i++,z+=.46){const w=i%2?.42:.68;for(const s of [-1,1])B(0,.05,c+s*(ct+.05),c+s*(ct-w),z,min(z+.43,CT-.1))}
@@ -196,14 +279,17 @@ function schoolGrounds(){
   hip(ct+.42,CT+.42,1.62,20.45,SL,MOON);cube(cx-1.62,-1.62,20.42,cx+1.62,1.62,20.66,ST,STONE);cube(cx-1.3,-1.3,20.66,cx+1.3,1.3,22.8,BR,MOON,1.4,null);
   for(const [ax,pos,dir,c] of faces(1.3)){const B=onWall(ax,pos,dir);for(const s of [-1,1])B(0,.07,c+s*1.37,c+s*1.02,20.66,22.8);win(ax,pos,dir,c,21.0,.95,1.45,1,0,1)}
   lamp(P(cx,0,21.7),LAMP,.7,4);cube(cx-1.48,-1.48,22.72,cx+1.48,1.48,22.86,ST,STONE);cube(cx-1.75,-1.75,22.86,cx+1.75,1.75,23.06,ST,STONE);hip(1.72,23.06,.07,25.9,SL,MOON);
-  prism(cx,0,.13,.13,25.75,25.95,8,34,[1,1,1]);prism(cx,0,.05,.26,25.95,26.2,10,34,[1,1,1]);prism(cx,0,.26,.05,26.2,26.45,10,34,[1,1,1]);prism(cx,0,.045,.012,26.45,27.5,6,34,[1,1,1])}
+  prism(cx,0,.13,.13,25.75,25.95,8,34,[1,1,1]);prism(cx,0,.05,.26,25.95,26.2,10,34,[1,1,1]);prism(cx,0,.26,.05,26.2,26.45,10,34,[1,1,1]);prism(cx,0,.045,.012,26.45,27.5,6,34,[1,1,1])};
+ if(o.front)schoolFront();
+ if(o.front&&o.split!==undefined){K.group({to:o.split},()=>tower(0));K.group({from:o.split},()=>tower(1))}else tower(!!o.front);
 
  // ---------- the trees: the quad's three redwoods, the woods round the walls and behind the school ----------
- {const tree=(X,Y,h)=>{const p=P(X,Y);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
+ const tree=(X,Y,h)=>{const p=P(X,Y);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
+ if(ALL){
   for(const [x,y,h] of [[-11,10.6,23],[11.6,-9.8,20],[11.2,10.8,15]])tree(x,y,h);
   for(let i=0;i<9;i++){tree(-18.6-hsh(i,1)*2-(i%3)*5.5,-31-i*3.3,27+hsh(i,2)*14);tree(18.8+hsh(i,3)*2+(i%3)*5.5,-31-i*3.3,i>4?16+hsh(i,4)*6:24+hsh(i,5)*10)}
   for(let i=0;i<14;i++){const x=-40+i*6+hsh(i,6)*2;tree(x,43+(i%2)*6+hsh(i,7)*4,30+hsh(i,8)*14)}
-  for(let i=0;i<6;i++){tree(41+(i%2)*7+hsh(i,9)*4,-30+i*9,32+hsh(i,10)*12);tree(-42-(i%2)*6-hsh(i,11)*4,-24+i*10,30+hsh(i,12)*12)}
+  for(let i=0;i<6;i++){if(!o.front)tree(41+(i%2)*7+hsh(i,9)*4,-30+i*9,32+hsh(i,10)*12);tree(-42-(i%2)*6-hsh(i,11)*4,-24+i*10,30+hsh(i,12)*12)}   // with the front built, the forecourt stands where the first six were
   // the far wood: cards on the rise behind the school
   for(let i=-9;i<=9;i++){const p=P(i*9+hsh(i,13)*4,62+hsh(i,14)*10),h=34+12*hsh(i,15);treeCard(p[0],p[1],-1,h,'red',mul([.36,.42,.52],.7+.3*hsh(i,16)),false,hsh(i,17)*.6-.3)}}
 }

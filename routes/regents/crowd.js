@@ -6,8 +6,8 @@ const ONLOOKERS=[];                                 // {p:[x,y,z], h: compass he
 // somebody at s, x, facing the compass heading of the road plus `turn`; z is the height above the road
 let who=0;function person(s,x,turn,look=who%10,z=0){const i=who++;ONLOOKERS.push({p:at(s,x,z),h:heading(s)+turn,who:FOLK[look],ph:hsh(i,7),clip:hsh(i,9)<.4?'talk':'stand'})}
 // ----- the table -----
-// who sits there and what they are doing. `in`: 1 when they have sat down (Brooks and Fitz from the start). w: share of each move; face: where the head is turned, [right, down]
-const TABLE={};for(const n in CRABPOT.seats)TABLE[n]={name:n,model:'t_'+n.toLowerCase(),seat:CRABPOT.seats[n],in:n==='BROOKS'||n==='FITZ'?1:0,w:{sit:1,talk:0,eat:0},ph:{sit:hsh(n.length,3),talk:0,eat:0},face:[0,.1],look:null,blink:0,next:2,meal:3+hsh(n.charCodeAt(0),5)*9,jaw:0};
+// who sits there and what they are doing. `in`: 1 when they have sat down (Fitz from the start: he drove down in his Aston by the other road; Brooks rides in Tripp's car, as he got in on the quad, and sits down with the others). w: share of each move; face: where the head is turned, [right, down]
+const TABLE={};for(const n in CRABPOT.seats)TABLE[n]={name:n,model:'t_'+n.toLowerCase(),seat:CRABPOT.seats[n],in:n==='FITZ'?1:0,w:{sit:1,talk:0,eat:0},ph:{sit:hsh(n.length,3),talk:0,eat:0},face:[0,.1],look:null,blink:0,next:2,meal:3+hsh(n.charCodeAt(0),5)*9,jaw:0};
 const seatAt=q=>{const [ds,e]=q.seat,s=CRABPOT.table[0]+ds,x=CRABPOT.table[1]+e*.90;q.p=at(s,x,CRABPOT.terrace);q.h=heading(s)+(e>0?-PI/2:PI/2);q.M=mm(tr(q.p),rz(-q.h));return q};
 const headOf=n=>{const q=TABLE[n];return add(q.p,[sin(q.h)*.12,cos(q.h)*.12,1.32])};
 // S.speaking: who has the word now, S.mouth: 1 while the words come. Everyone looks at whoever speaks, the speaker at `to`; whoever is not talking eats a little

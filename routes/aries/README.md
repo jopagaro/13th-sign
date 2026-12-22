@@ -14,7 +14,7 @@ From this folder: `python3 ../../racekit/pack.py --skip hall` writes `The-13th-S
 
 ## The road
 
-One-way boulevard of four lanes, city on the left, bay on the right. Altair (0 m), the freeway (335), the Embarcadero (690), Pier Row (1190), Ferry Terminal (1650), the marina (2190), Ascension Bridge (2640), Cannery Market (2990), the sea wall (3330), finish (4000). Nothing needs the brakes if the line is right; chevrons stand on every bend.
+It starts on Marlowe Street at Altair's kerb, the same block as the end of Keep Up and the street on foot (`landmarks.js` `marlowe`, `world.js` `ALTAIR`): the low black house, its neighbours, the parked cars, the doorman, the 911 where he left it and Aria's red car 9 m behind it. That block is two-way; both cars pull out of the parking lane and she goes by him before the lights at 110 m. From the lights it is a one-way boulevard of four lanes, city on the left, bay on the right. Altair (0 m), the freeway (335), the Embarcadero (690), Pier Row (1190), Ferry Terminal (1650), the marina (2190), Ascension Bridge (2640), Cannery Market (2990), the sea wall (3330), finish (4000). Nothing needs the brakes if the line is right; chevrons stand on every bend.
 
 ## The race
 

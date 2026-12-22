@@ -1,6 +1,8 @@
 # Keep Up
 
-Friday, 11:00 PM. Eli's 911 against Vera's Ducati, from the lane outside Redwood Academy's Lodge Gate (the bottom of the student car park, where the courtyard scene leaves him in the car) to the kerb outside Altair. 8.77 km of racing, then about 130 m rolling to the stop.
+Friday, 11:00 PM. Eli's 911 against Vera's Ducati, from the lane outside Redwood Academy's Lodge Gate (the bottom of the student car park, where the courtyard scene leaves him in the car) to the kerb outside Altair. 8.77 km of racing, then about 130 m rolling to the stop. The stop is the street on foot's first picture: the 911 pulls in to the kerb in front of Aria's red car, Vera's Ducati comes in behind him (if she was ahead she waits and lets him by), the kerb cars and the doorman are the street's (`route.js` `KERB`, `city.js` Altair's kerbs).
+
+**This is the city road.** The Academy has two ways out (`../../docs/CAMPUS.md`, "The two ways out"): this one, the Lodge Gate and the redwood lane past Summit Gas to Port Aurelia, which Going Home comes back up at 3:30 AM; and the Front Gates at the end of the maple avenue in front of Main, the bay road, which the Regents take on Saturday. Both are built from `schoolGrounds()` in `academy.js`; its options (`front`, `avenue`, `gates`, `lane`, `only`, `split`) add Main's east front, the forecourt and the avenue for the roads that need them, and with none it is this start, unchanged.
 
 Open `The-13th-Sign-Keep-Up.html`. After the finish it goes on to `../../altair-street/The-13th-Sign-Altair-Street.html`, unless the address carries its own `#next=`.
 

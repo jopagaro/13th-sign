@@ -1,7 +1,8 @@
 /* The 13th Sign · Saturday, October 14 2006: the steps of the day, in order (data only). Load it after friday.js; the words are in
  * ../writing/saturday/dialogue-saturday.js (written from SCRIPT.md there). The fields of a step are explained at the top of friday.js.
- * Built so far: the morning, the table in Ellery Cove, Cancer (the coast road, the Solarium, the lighthouse and back) and Taurus (the road inland,
- * the vineyard, a lap of its road). The next steps (Sagittarius, Black Tie, Libra, Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
+ * Built so far: the morning, the table in Ellery Cove, Cancer (the coast road, the Solarium, the lighthouse and back), Taurus (the road inland,
+ * the vineyard, a lap of its road) and Sagittarius (cake at the vineyard, the coast highway at sunset, the school's forecourt). The next steps (Black Tie, Libra,
+ * Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
 (function (root) {
   'use strict';
   const D = root.Sign13Data = root.Sign13Data || {};
@@ -10,6 +11,7 @@
   const REGENTS = '../routes/regents/The-13th-Sign-The-Regents.html';     // the road, and the table outside the Crab Pot after it
   const CANCER = '../routes/cancer/The-13th-Sign-Cancer.html';             // the coast road on, the Solarium, the lighthouse and back
   const TAURUS = '../routes/taurus/The-13th-Sign-Taurus.html';             // the road inland, Sterling Vineyard, one lap of the estate road
+  const SAGITTARIUS = '../routes/sagittarius/The-13th-Sign-Sagittarius.html'; // the vineyard's table again, then the coast highway north at sunset to the school's Front Gates
 
   // Friday's last picture goes on to Saturday
   if (D.missionMeta.friday && D.missionMeta.friday.end) Object.assign(D.missionMeta.friday.end, { next: 'saturday', nextLabel: 'Saturday morning' });
@@ -19,7 +21,7 @@
     end: { mission: 'saturday', title: 'The 13th Sign', sub: 'Saturday goes on', menu: '../PLAY.html', credit: ((D.missionMeta.friday || {}).end || {}).credit }
   };
 
-  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), taurus.won and taurus.time the same, sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
+  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), taurus.won and taurus.time the same, sagittarius.won and sagittarius.time the same, sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
   D.missions.saturday = [
     {
       id: 'sat-morning', scene: OPENING, mode: 'onfoot', title: 'Morning After', time: '09:30', loc: 'academy', place: 'Room 207',
@@ -45,14 +47,14 @@
     },
     {
       id: 'solarium', scene: CANCER, mode: 'onfoot', title: 'Cancer', time: '12:30', loc: 'solarium', place: 'The Solarium',
-      objective: S => S.flag('dlg.sat-tess') ? 'Coralie \u00b7 the parking' : S.flag('dlg.sat-kevin') ? 'Find Charlie \u00b7 the pool' : S.flag('dlg.sat-beach-hello') ? 'Coralie \u00b7 the grill' : 'Go up the steps'
+      objective: S => S.flag('dlg.sat-tess') ? 'Coralie \u00b7 the parking' : S.flag('dlg.sat-kevin') ? 'Find Charlie \u00b7 the pool' : S.flag('dlg.sat-beach-hello') ? 'Coralie \u00b7 the grill' : 'Change \u00b7 the cabins by the pool house'
     },
     {
       id: 'cancer', scene: CANCER, mode: 'race', time: '13:40', loc: 'solarium', place: 'The Solarium',
       objective: 'Race Coralie to the lighthouse and back'
     },
     {
-      id: 'cancer-after', scene: CANCER, mode: 'onfoot', time: '14:15', loc: 'solarium', place: 'The Solarium',
+      id: 'cancer-after', scene: CANCER, mode: 'onfoot', time: '13:45', loc: 'solarium', place: 'The Solarium',
       objective: S => S.flag('dlg.sat-leave-charlie') ? '' : 'Charlie \u00b7 the loungers'
     },
     {
@@ -71,6 +73,20 @@
     {
       id: 'taurus-after', scene: TAURUS, mode: 'onfoot', time: '16:20', loc: 'vineyard', place: 'Sterling Vineyard',
       objective: S => S.flag('taurus.case') ? '' : 'The table'
+    },
+    {
+      // the same table half an hour on: cake, Bianca's let slip; then Alexander's car
+      id: 'cake', scene: SAGITTARIUS, mode: 'onfoot', title: 'Sagittarius', time: '17:00', loc: 'vineyard', place: 'Sterling Vineyard',
+      objective: S => S.flag('dlg.sat-arrow') ? '' : S.flag('dlg.sat-biancas') ? "Alexander's car" : ''
+    },
+    {
+      id: 'sagittarius', scene: SAGITTARIUS, mode: 'race', time: '17:10', loc: 'coast', place: 'The coast highway',
+      objective: 'Race Alexander to your school · he follows your lead'
+    },
+    {
+      // in at the Front Gates and up the avenue: the forecourt, the last words, Alexander away down the avenue
+      id: 'sagittarius-after', scene: SAGITTARIUS, mode: 'cine', time: '17:16', loc: 'academy', place: 'Redwood Academy',
+      objective: ''
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

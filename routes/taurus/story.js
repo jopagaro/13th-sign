@@ -323,9 +323,13 @@ function walkCam(){
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;pos=[cx,cs,YZ+1.85-low];look=[e.x+d[1]*2.2,e.s+d[0]*2.2,YZ+1.15-low*.8];
  return {pos,look,f:44}}
 function parkCam(args){const a=W.camFrom||{pos:args[0],look:args[1],f:args[2]},me=at(r.s,r.x,.7),q=sm(0,1,W.blend);
- return {pos:lerp(a.pos,[6.5,-46,YZ+4.2],q),look:lerp(a.look,me,sm(0,.35,W.blend)),f:mix(a.f,42,q)}}
+ // the car drives on under the camera's straight way to its place, so the camera swings out to the right and up round it (a curve through ctl), never over its roof
+ const end=[6.5,-46,YZ+4.2],ctl=[a.pos[0]+16,a.pos[1]+12,YZ+8.5],pos=add(add(mul(a.pos,(1-q)*(1-q)),mul(ctl,2*q*(1-q))),mul(end,q*q));
+ return {pos,look:lerp(a.look,me,sm(0,.35,W.blend)),f:mix(a.f,42,q)}}
 // up over the vines and down again behind the two cars on the line
-function toRaceCam(){const q=W.tr/3.6,up={pos:[-14,4,YZ+16],look:[60,90,YZ+2],f:46};return arcMix(W.camFrom,{...up,turn:1},sm(0,1,q))}
+function toRaceCam(){const q=W.tr/3.6,up={pos:[-14,4,YZ+16],look:[60,90,YZ+2],f:46},a=W.camFrom,v=arcMix(a,{...up,turn:1},sm(0,1,q));
+ // the table is under the oaks: first out from under them, low, towards the road, and only then up (a straight line from the table to the sky goes through their crowns)
+ const out=[-12.5,min(a.pos[1],18),max(a.pos[2],YZ+1.9)];v.pos=lerp(lerp(a.pos,out,sm(0,.5,q)),up.pos,sm(.38,1,q));return v}
 function homeCam(args){const me=at(r.s,r.x,.7),b={pos:[-17.5,31,YZ+3.4],look:me,f:44};if(!W.homeFrom)W.homeFrom={pos:args[0],look:args[1],f:args[2]};return arcMix(W.homeFrom,b,sm(0,1,W.hm/3.2))}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));if(b.turn&&d*b.turn<0)d+=b.turn*TAU;
  const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};

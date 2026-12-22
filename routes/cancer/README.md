@@ -1,15 +1,15 @@
 # Cancer
 
-Saturday 14 October 2006, 12:20 PM to 2:50 PM. Eli drives from Ellery Cove along the coast to the Solarium, Coralie's lunch on one deck over the sea. On foot there: hello at the steps, Kevin at the grill, Tess by the pool, the cream car under its sheet. Then the race, tops down: the Solarium to the lighthouse and back, 4 km, about a minute and a half. Then the parking, Charlie asleep, and away.
+Saturday 14 October 2006, 12:20 PM to 2:50 PM. Eli and Charlie walk up from lunch at the Crab Pot to their cars at the kerb in Ellery Cove and drive along the coast to the Solarium, Coralie's lunch on one deck over the sea. On foot there: a change of clothes in the cabins, hello on the deck, Kevin at the grill, Tess by the pool, the cream car under its sheet. Then the race, tops down: the Solarium to the lighthouse and back, 4 km, about a minute and a half. Then the parking, Charlie asleep, and away.
 
 The page plays four steps of the mission `saturday` (`../../systems/saturday.js`), one after another in one picture without a cut:
 
 | step | time | what |
 | --- | --- | --- |
-| `coast-road` | 12:20 | the drive from Ellery Cove, Charlie's blue coupe behind; `julian-coralie` comes at 12:24; both cars turn into the parking |
-| `solarium` | 12:30 | on foot (title *Cancer* over the picture): `sat-beach-hello`, `sat-kevin`, `sat-tess`, `sat-no-roof` |
+| `coast-road` | 12:20 | at the kerb by the last houses of Ellery Cove the two cars stand as they were parked at the Crab Pot (Charlie's 12 m ahead); Eli and Charlie walk up in last night's clothes and get in; Eli pulls out past Charlie's car, Charlie pulls out behind and follows; `julian-coralie` comes at 12:24; both cars turn into the parking |
+| `solarium` | 12:30 | on foot (title *Cancer* over the picture): still in last night's clothes up the steps and along the deck to the changing cabins in the pool house (E at his door: it opens, he goes in, it shuts, it opens and he comes out in his day clothes; Charlie does the same next door), then `sat-beach-hello` where Coralie meets them, `sat-kevin`, `sat-tess`, `sat-no-roof` |
 | `cancer` | 1:40 | the race (`road: cancer` on the radio) |
-| `cancer-after` | 2:15 | back in the parking: the end of the radio talk (`won` or `lost`) on foot, `sat-leave-charlie`, the drive out; `vera-fed` at 2:20, `charlie-woke` at 2:50, then the mission's end card |
+| `cancer-after` | 1:45 | back in the parking: the end of the radio talk (`won` or `lost`) on foot; then the camera looks up the coast while the clock goes to 2:15 (Charlie lies down on his lounger out of the picture meanwhile) and comes back; `sat-leave-charlie`, `vera-fed` at 2:20, the drive out; well up the road the camera rises over the coast, the clock goes to 2:50 and `charlie-woke` comes; then the hand-over to Taurus |
 
 The Regents page hands over at the end of `crab-pot` the way Friday's pages do (held picture, `next=`), so the drive starts here at Ellery Cove's end of the coast road. `#alone&m=saturday&s=<step>` opens any of the four. Without `#m=` it is the race alone, with the kit's own result card.
 
@@ -17,7 +17,7 @@ It sets the flags `cancer.won` (1 or 0) and `cancer.time`.
 
 ## Build
 
-From this folder: `python3 -B ../../racekit/pack.py`. The people are made with `castkit/race.py` (the walkers `w_eli`, `w_charlie`, `w_coralie`, `w_tess` and the drivers `eliday`, `charlieday`, `coralie` were added for this page; see `walker()` there).
+From this folder: `python3 -B ../../racekit/pack.py`. The people are made with `castkit/race.py` (the walkers `w_eli`, `w_charlie`, `w_coralie`, `w_tess`, `w_elinight`, `w_charlienight` and the drivers `eliday`, `charlieday`, `coralie` were added for this page; see `walker()` there; on the drive there Eli and Charlie are the Night drivers `eli` and `charlie`).
 
 ## The road
 
@@ -49,11 +49,28 @@ WASD or the arrows walk (the camera's way), Shift runs, E talks or gets in the c
 - Coralie comes down the steps with the tongs when he gets near them. On the cue `charlie-ice` Charlie carries ice from the pool house to the cooler by the grill until he finds Tess.
 - `sat-tess`: on `charlie-pool` he walks into the pool in his clothes; on `charlie-under` he goes under, comes up, and climbs out by the ladder.
 - `sat-no-roof`: on `cream-cabriolet` the sheet comes off the cream car (it goes at once).
-- Eli and Charlie are in their Day clothes as the artist made them: Charlie's is a blazer.
+- Eli and Charlie arrive in last night's clothes, as they sat at the Crab Pot (`w_elinight`, `w_charlienight`), and change in the cabins (`CABINS`, `DOORS` in `places.js`; `cabin()` in `story.js`): the swap happens while the door is shut. After that they are in their Day clothes as the artist made them: Charlie's is a blazer.
+- Charlie stands at the rail with the third radio through the race and after it; he is moved to his lounger only while the camera looks up the coast.
 
 ## The cars
 
 Eli's red 911 is the kit's player car. The cream Cabriolet and Coralie's Turbo are the same rig with the roof taken off: `cabParts()` in `people.js` cuts the roof, the rear window and the side glass out of part 11 (roof, glass, seals and wipers) and keeps the windscreen and its frame. `mine()` swaps that part on the player's rig while he drives the cream car; the cream and the Turbo are painted (`CREAM`, `TURBO`), the red car is not (so it stays red in shade, see `dayCar()` in `day.js`). Charlie's coupe and the cars in the parking are the street meshes.
+
+## The look (22 Dec)
+
+Northern California, an October afternoon. What is drawn, and where:
+
+- **The ground** (`land.js`, material 26 in `day.js`): every tile of the land is one coast shader. Gold grass that greens on the shaded side, coyote brush, ice-plant mats (a few pink), a dirt shoulder by the road; on the sea side a terrace, a steep cliff with dipping strata, hard ledges and runnels, then a beach or a rock shelf (`coastAt()`), a wet band and the swash. The cliff and shore band is cut in 2 m tiles so the strata read; the rest is coarse.
+- **The sea** (`k==14`): finer chop, two swells, kelp beds, a deep colour that does not go pale. **The surf** is one ribbon along the waterline (`surfLine()`, `k==3` in `airPr`): sets of waves breaking in sections, trailing foam, lace on the sand. Ten sea stacks off the bluffs (`stacks()`), boulders on the shelf.
+- **Trees and things on the land**: wind-bent Monterey cypresses (`cypress()`, groves at Cypress Point, windbreaks, a lone one on the bluff, nine round the lighthouse), oaks inland, a pole line with three sagging wires and transformers on the land side.
+- **The Solarium** (`places.js`): a two-storey clapboard clubhouse with shutters, dormers, a brick chimney, a cupola with a crab weathervane; the bar with its awning and sign, the changing cabins with doors that open (`cabinDoors()`), a white balustrade with pots of geraniums, hydrangeas in the planters, a steel grill cart with smoke, the buffet dressed, towels on the loungers. Under the deck the club's beach (`solBeach()`): a stair down, umbrellas and towels, the lifeguard's chair, a dinghy, driftwood.
+- **The lighthouse** (`lighthouse()`): a whitewashed conical tower on a stone plinth, door porch, stair windows, a gallery on corbels with its railing, a glazed lantern with the lens alight, a dome and ball, the horn; the keeper's two-storey house, the fog-signal building, the oil house, a washing line, a picket fence round the lawn, the path, a flagpole.
+- **The sky**: a low marine layer lying out on the sea, brightest towards the sun; far hills shaded by aspect. Across the water five ridges of headlands (`far()`), each paler and bluer, ending in bluffs, their feet lost in haze.
+- **Fog** (`fogs()`, `k==4` in `airPr`): thin banks lying on the water under the cliffs and a few wisps against the cliff faces, drifting; they fade when seen edge-on.
+- **The verge** (`verge()`): grass tufts close along both sides of the road, standing on the verge strip, drawn only near (140 m).
+- **Close up**: the keeper's house and the fog-signal building have green shutters, sills and corner boards; the oil house is whitewashed brick with an iron door. The wall under the deck is weathered (streaks, wet green-black at the foot). The tables have pleated cloths; the buffet has a runner, sourdough, prawns, corn, a salad, a cheese board and a chafing dish.
+
+Peak in a hidden Chrome: about 1.0 to 1.3 GB, 60 fps; about 336 000 quads in 894 chunks.
 
 ## Files
 
@@ -61,8 +78,8 @@ Eli's red 911 is the kit's player car. The cream Cabriolet and Coralie's Turbo a
 | --- | --- |
 | `route.js` | shape of the road (the loop round the lighthouse closes by itself), marks `A` |
 | `day.js` | the Regents' daylight kit, copied and changed: the sun a little lower, the colours a little less strong, pool water, cloth, sand, and chunks that can be hidden (the sheet) |
-| `land.js` | the shore, slopes, scrub, cypresses, the edges of the road, the sea |
-| `places.js` | the Solarium (`SOL`), the lighthouse, the houses, the boats |
+| `land.js` | the ground and coast (`coastAt()`), slopes, scrub, cypresses and oaks, poles and wires, the surf line, sea stacks, the edges of the road, the sea |
+| `places.js` | the Solarium (`SOL`) and its beach, the cabin doors, the lighthouse and its station, the houses, the boats |
 | `people.js` | everybody on foot, the cars standing about, the roofless rig |
 | `story.js` | the link with the mission, the phases (drive, park, walk, race, home, after, away), the talks, Coralie, the radio, the cameras |
 | `world.js`, `build.js` | `ROUTE`; puts it together |
@@ -76,7 +93,7 @@ All from the repo: the materials and the forest pictures are the Regents' (`medi
 
 ## Weak or unfinished
 
-- Getting in and out of cars has no animation: people appear at the door, and vanish into the seat.
-- The sheet goes at once; Coralie throws no key that can be seen, and there are no tongs in her hand.
+- Getting in and out: the driver's door is cut out of the car's own mesh and swings (`doorCut()`, `rideStep()` in `people.js`); the person turns and sinks into the seat with a blend from `stand` to `sit`. There is no leg-over or hand-on-door clip in the cast, and the cut door has no inner edge.
+- The sheet slides off in 19 stages (`dustSheet()` in `places.js`, `pullSheet()` in `story.js`); Coralie tosses the key on an arc (`tossKey()`), but it is small. There are no tongs in her hand.
 - After the finish both cars roll on past the turn (the kit stops them 42 m on), then come back round through the gap in the kerb into their bays.
 - The camera that watches the arrival from the road's edge passes close over the red car on its way there.

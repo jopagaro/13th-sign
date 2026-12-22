@@ -140,7 +140,7 @@ void main(){
  if(k==1){ // the road. v = metres across and along, co.r damp, co.g leaves, co.b width of the marked lanes / 4
   float x=v.x,y=v.y,pw=max(.01,fwidth(x)),u=texture(road,v*.061).r,g=texture(road,v*.79).r,hw=co.b*4.;
   vec3 t=M(2,v*.145);float l=dot(t,vec3(.4));al=mix(vec3(l),t,.6)*vec3(1.04,1.,.94)*1.95*(.72+.5*u);
-  al=mix(al,vec3(.125,.122,.118)*(.7+.5*g),.45);
+  al=mix(al,vec3(.095,.093,.09)*(.7+.5*g),.52)*.74;
   float tr=exp(-pow((abs(abs(x)-hw*.46)-.78)/.36,2.));al*=1.-.20*tr;al*=1.-.10*step(.62,vn2(vec2(floor(x/2.4)*7.3,y*.031)))*step(abs(x),hw);
   float wear=.45+.55*smoothstep(.28,.55,g*.6+u*.5),on=co.b>.2?1.:0.;
   float yl=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),wl=1.-smoothstep(.055-pw*.4,.066+pw,abs(abs(x)-hw));
@@ -168,20 +168,24 @@ void main(){
   vec4 lv=texture(mats,vec3(w.xy*.56,8.));float lc=smoothstep(1.-co.a,1.22-co.a,q2*.45+q3*.55+.12);al=mix(al,lv.rgb*lv.rgb,lv.a*n*lc*.9);al=mix(al,vec3(.17,.10,.045),lc*(1.-n)*.45);
   float st=smoothstep(.80,.62,N.z);vec3 rk=mix(vec3(.13,.105,.07),vec3(.20,.18,.14),texture(road,vec2(w.x+w.y,w.z*3.)*.09).r)*(.35+.9*texture(road,(w.xy+w.zz)*.21).r);al=mix(al,rk,st);
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,w.yx*.27).r-.5,0.)*.55);
- }else if(k==11){vec3 pk=M(5,v);al*=mix(vec3(dot(pk,vec3(.4))),pk,.38)*5.2*(.7+.6*texture(road,v*.2).r);}
+ }else if(k==11){vec3 pk=M(5,v);al*=mix(vec3(dot(pk,vec3(.4))),pk,.26)*4.6*(.7+.6*texture(road,v*.2).r);}
  else if(k==12){al*=M(6,v)*2.2;}
  else if(k==13){ // painted boards: v in metres
   float b=fract(v.y/.16);al*=(.84+.16*smoothstep(0.,.16,b))*(.82+.3*texture(road,v*.23).r);N=normalize(N+vec3(0.,0.,.35*smoothstep(.2,0.,b)));}
  else if(k==14){ // the bay
-  vec2 p=w.xy;float t=time;vec3 n=vec3(0.);for(int i=0;i<4;i++){float f=float(i),s=.022*pow(2.3,f);vec2 q=p*s*mat2(.8,.6,-.6,.8)+t*vec2(.10,.06)*(1.+f*.5);n.xy+=(vec2(vn2(q),vn2(q+31.))-.5)*(1.-smoothstep(260.*(4.-f),900.*(4.-f),d));}
+  vec2 p=w.xy;float t=time;vec3 n=vec3(0.);for(int i=0;i<6;i++){float f=float(i),s=.03*pow(2.15,f);vec2 q=p*s*mat2(.8,.6,-.6,.8)+t*vec2(.13,.08)*(1.+f*.45);n.xy+=(vec2(vn2(q),vn2(q+31.))-.5)*(f<1.5?.45:1.)*(1.-smoothstep(120.*(6.5-f),420.*(6.5-f),d));}
+  // the swell of the Pacific, long and from the north-west, under the chop
+  float sw1=sin(dot(p,vec2(.55,.83))*.085-t*.95+vn2(p*.004)*3.),sw2=sin(dot(p,vec2(.72,.69))*.14-t*1.3);n.xy+=vec2(.55,.83)*sw1*.16*(1.-smoothstep(300.,1500.,d))+vec2(.72,.69)*sw2*.07*(1.-smoothstep(150.,700.,d));
   N=normalize(vec3(n.xy*.34,1.));float F=.03+.97*pow(1.-max(dot(E,N),0.),5.);vec3 R=reflect(-E,N);R.z=abs(R.z)+.02;
-  vec3 deep=mix(vec3(.012,.075,.105),vec3(.05,.21,.21),co.r);float lane=vn2(p*vec2(.0016,.006));
-  vec3 c=deep*(1.+.35*lane)+dySkyCol(R)*F*.9;c+=vec3(3.4,2.6,1.7)*pow(max(dot(R,dySunD),0.),180.)*(.5+1.6*step(.5,vn2(p*.21+t)));
-  float fo=smoothstep(.55,.95,co.r)*smoothstep(.42,.62,vn2(p*.16+vec2(t*.2,0.))*.6+vn2(p*.55)*.4);c=mix(c,vec3(.85,.9,.9)*1.6,fo*.8);
+  vec3 deep=vec3(.010,.050,.082)*(1.+.25*smoothstep(.1,.9,co.r));float lane=vn2(p*vec2(.0016,.006));
+  vec3 c=deep*(1.+.35*lane)+dySkyCol(R)*F*.9;c+=vec3(3.4,2.6,1.7)*pow(max(dot(R,dySunD),0.),180.)*(.35+1.3*smoothstep(.70,.86,vn2(p*2.1+t*1.3)));
+  // kelp: dark beds lying on the water a little way out
+  float kp=smoothstep(.25,.5,co.r)*(1.-smoothstep(.85,.97,co.r))*smoothstep(.58,.76,vn2(p*.045)*.55+vn2(p*.27)*.30+vn2(p*1.3)*.15);c=mix(c,vec3(.030,.026,.010)+dySkyCol(R)*F*.35,kp*.6);
   c=dyHaze(c,w,eye);frag=vec4(dyTone(c),1.);return;}
  else if(k==15){ // wooded or grassy hills beyond the detailed ground. co.r dry grass
   vec2 hp=w.xy+vec2(w.z*1.3,-w.z*.9);float a=vn2(hp*.16)*.6+texture(road,hp*.052).r*.6,b=vn2(w.xy*.47+9.),c2=vn2(w.xy*.011);vec3 tr=mix(vec3(.026,.042,.016),vec3(.085,.105,.030),a*b*1.2*(.4+1.2*texture(road,w.xy*.043).r));tr=mix(tr,vec3(.22,.145,.03),smoothstep(.72,.90,vn2(w.xy*.13+3.))*.30);
-  tr*=.45+1.25*smoothstep(.25,.75,vn2(hp*.23)*.55+vn2(hp*.61+3.)*.45)*(.7+.6*texture(road,hp*.17).r);al=mix(tr,vec3(.30,.195,.066)*(.6+.5*a),smoothstep(.42,.58,co.r+(c2-.5)*.5));N=normalize(N+vec3(a-.5,b-.5,0.)*1.3*(1.-co.r*.8));ao*=.55+.6*a;
+  tr*=.45+1.25*smoothstep(.25,.75,vn2(hp*.23)*.55+vn2(hp*.61+3.)*.45)*(.7+.6*texture(road,hp*.17).r);float shd=clamp(-dot(N.xy,normalize(dySunD.xy))*3.2+(vn2(w.xy*.017)-.5)*1.3+(N.z-.93)*-4.,0.,1.);
+  al=mix(tr,vec3(.26,.170,.060)*(.6+.5*a),smoothstep(.42,.58,co.r+(c2-.5)*.5)*(1.-smoothstep(.35,.75,shd)*.85));N=normalize(N+vec3(a-.5,b-.5,0.)*1.3*(1.-co.r*.8));ao*=.55+.6*a;
  }else if(k==16){shine=.25;rough=80.;} // painted metal
  else if(k==17){ // creek water: v.x across, v.y along
   float f=texture(road,vec2(v.x*.7,v.y*.16-time*.22)).r,f2=texture(road,vec2(v.x*2.1,v.y*.45-time*.5)).r,fo=smoothstep(.62,.95,f*.6+f2*.5+co.r*.35);
@@ -198,6 +202,44 @@ void main(){
   vec3 bot=mix(vec3(.30,.62,.66),vec3(.62,.80,.80),tile)*(1.+.9*ca);vec3 c=bot*exp(-co.r*vec3(1.1,.34,.22))*(dySunC*.30+dyAmb(vec3(0.,0.,1.))*.5)+dySkyCol(R)*F*.8;
   c+=vec3(3.4,2.9,2.3)*pow(max(dot(R,dySunD),0.),260.)*1.6;frag=vec4(dyTone(dyHaze(c,w,eye)),1.);return;}
  else if(k==23){al*=.82+.18*texture(road,v*2.).r;thin=1.;} // cloth in the sun: umbrellas, linen, the sheet; the light comes through it
+ else if(k==26){ // the coast's ground. co: r dry grass, g ice plant (on the land) or sand (on the shore), b brightness, a the shore below the cliff
+  ao=1.;vec2 p=w.xy;float q1=vn2(p*.055),q2=vn2(p*.17+4.),q3=vn2(p*.6),g=texture(road,p*.31).r,u=texture(road,p*.021).r,nr=1.-smoothstep(30.,120.,d);
+  // October grass, gold and straw, greener in the hollows and on the side away from the sun; dark clumps of coyote brush
+  vec3 gt=M(4,p*.13);float gl=dot(gt,vec3(.333)),sh=clamp(-dot(N.xy,normalize(dySunD.xy))*2.2,0.,1.);
+  vec3 gold=mix(vec3(gl),gt,.35)*vec3(.92,.66,.30)*(.50+.55*g*u+.25*q3)*(.8+.4*co.r);
+  vec3 grn=M(4,p*.15)*vec3(.50,.56,.26)*(.8+.4*q2);
+  vec3 c1=mix(gold,grn,clamp((1.-co.r)*.9+sh*.35-.15,0.,1.)*.75);
+  c1*=mix(.92,.55+.95*smoothstep(.25,.75,vn2(p*1.9)*.55+vn2(p*4.3)*.45),nr);
+  float br=smoothstep(.58,.70,vn2(p*.31)*.55+vn2(p*1.07+2.)*.28+sh*.42+(1.-co.r)*.12)*(1.-co.a);
+  vec3 bush=vec3(.050,.066,.032)*(.6+.9*vn2(p*2.7))*(.85+.3*q2);c1=mix(c1,bush,br*.92);
+  // ice plant: thick mats at the cliff's edge, green going red, now and then a pink flower
+  float ip=co.g*(1.-co.a)*smoothstep(.30,.50,vn2(p*.37)*.65+vn2(p*1.6)*.35+co.g*.25);
+  vec3 ice=mix(vec3(.030,.062,.016),vec3(.075,.040,.020),smoothstep(.55,.9,vn2(p*2.4+7.)))*(.75+.55*vn2(p*6.3));ice=mix(ice,vec3(.45,.14,.30),smoothstep(.88,.93,vn2(p*8.7))*smoothstep(.6,.75,vn2(p*.9))*.6);
+  c1=mix(c1,ice,ip);
+  c1=mix(c1,M(3,p*.21)*vec3(.95,.80,.62)*(.6+.6*g),smoothstep(.22,.06,co.r)*(1.-co.a));
+  // the shore: sand in the coves, a rock shelf between them; wet and dark where the sea reaches
+  vec3 sd=vec3(.215,.175,.125)*(.82+.22*texture(road,p*.11).r+.14*texture(road,p*.73).r);
+  vec3 shelf=mix(vec3(.045,.042,.038),vec3(.085,.075,.062),texture(road,p*.23).r)*(.7+.5*q3);
+  vec3 c2=mix(shelf,sd,smoothstep(.35,.65,co.g));
+  // the cliffs: layers of sandstone and mudstone, runnels down them, dark and wet at the foot
+  float st=smoothstep(.84,.50,N.z);
+  // the beds dip gently and pinch out; some are hard and stand out as ledges, the soft ones between are runnelled
+  float zz=w.z+(p.x*.011-p.y*.007)+(vn2(p*.03)-.5)*3.+(vn2(p*.19)-.5)*.5,bands=vn2(vec2(zz*.9,(p.x+p.y)*.004))*.65+(sin(zz*1.7)*.5+.5)*.35,thin2=sin(zz*7.3+vn2(p*.35)*2.5)*.5+.5;
+  float hard=smoothstep(.55,.85,vn2(vec2(zz*1.3,(p.x-p.y)*.01+4.)));
+  vec3 rk=mix(vec3(.080,.072,.064),vec3(.150,.118,.080),smoothstep(.2,.8,bands));rk=mix(rk,vec3(.15,.095,.050),smoothstep(.6,.9,vn2(vec2(zz*.45,(p.x+p.y)*.012)))*.6);rk=mix(rk,vec3(.17,.155,.135),hard*.45);
+  float run=vn2(vec2((p.x-p.y)*.55+(p.x+p.y)*.2,zz*.12))*.6+vn2(vec2((p.x-p.y)*1.9,zz*.4))*.4;
+  rk*=(.84+.24*thin2*(1.-hard))*(.75+.45*texture(road,vec2(p.x+p.y,zz*3.)*.07).r)*(.70+.5*run);
+  rk=mix(rk,vec3(.22,.21,.20),smoothstep(.80,.93,vn2(vec2((p.x-p.y)*2.3,zz*.08)))*smoothstep(3.,8.,w.z)*.35);
+  float lip=smoothstep(.95,.80,N.z)*smoothstep(.60,.80,N.z);rk=mix(rk,vec3(.12,.08,.045)*(.7+.6*g),lip*.5*(1.-co.a));
+  vec3 land=mix(c1,c2,co.a);al=mix(land,rk,st);
+  N=normalize(N+vec3(0.,0.,((thin2-.5)*.5+hard*.6-.2)*st)+vec3(g-.5,texture(road,p.yx*.27).r-.5,0.)*(.45-.25*st));
+  // at the sea's edge: the wet band, the swash running up the sand and back, weed on the rocks
+  float wz=w.z,sw=.22+.30*pow(max(sin(time*.66+p.x*.004+p.y*.003),0.),3.)+.12*sin(time*.31+p.y*.01);
+  float wet=smoothstep(.85,.35,wz)*co.a;al*=1.-.55*wet;al=mix(al,al*vec3(.55,.75,.45),smoothstep(1.3,.6,wz)*smoothstep(.2,.6,wz)*(1.-smoothstep(.35,.65,co.g))*co.a*.8);
+  float film=smoothstep(sw+.03,sw-.05,wz)*co.a;shine=film*.38+wet*.10;rough=film>.5?260.:60.;
+  float lace=smoothstep(.30,0.,abs(wz-sw))*smoothstep(.50,.80,texture(road,p*.35+time*.02).r);al=mix(al,vec3(.50,.52,.52),lace*co.a*.42);
+  al*=co.b*(.80+.36*g);
+ }
  else if(k==24){vec2 p=w.xy;float a=texture(road,p*.11).r,b=texture(road,p*.73).r,r2=vn2(p*vec2(.9,2.6)+vn2(p*.2)*3.);al*=vec3(1.08,.98,.82)*(.80+.25*a+.18*b)*(.94+.12*r2);N=normalize(N+vec3(b-.5,a-.5,0.)*.12);} // sand
  float nl=max(dot(N,dySunD),0.),vis=k==15?1.:dySun(w,k==2||k==4?dySunD:G,nl);
  vec3 c;
@@ -210,7 +252,22 @@ void main(){
 // light in the air: shafts, mist, spray. Drawn last, added to or laid over the picture
 const airPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;layout(location=4) in float e;uniform mat4 vp;out vec2 v;out vec3 w;out vec4 co;flat out int k;
 void main(){w=a;v=b;co=c;k=int(e+.5);gl_Position=vp*vec4(a,1.);}`,`in vec2 v;in vec3 w;in vec4 co;flat in int k;uniform sampler2D road;uniform vec3 eye;uniform float time;out vec4 frag;
+float h2(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
+float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 void main(){float d=length(w-eye),n=texture(road,vec2(w.x+w.y,w.z*1.4)*.013+vec2(time*.003,-time*.002)).r,m=texture(road,vec2(w.x-w.y,w.z*2.)*.031-vec2(time*.006,0.)).r,a;
+ if(k==3){ // surf: v.x metres out from the water's edge, v.y along the shore; co.r how rocky. Sets of waves come in, break and run up
+  float x=v.x,y=v.y,t=time,f=0.,lace=texture(road,w.xy*.075+vec2(t*.012,0.)).r*.55+texture(road,w.xy*.29-vec2(0.,t*.03)).r*.45,rk=co.r;
+  for(int i=0;i<3;i++){float fi=float(i),q=fract(t/11.+fi/3.+.22*sin(y*.011+fi*2.1)+y*.0007),xc=40.*(1.-q)-2.5,brk=smoothstep(17.+10.*rk,7.,xc)*smoothstep(-2.,1.,xc);
+   float crest=exp(-pow((x-xc)/(.7+1.2*brk),2.)),trail=step(xc,x)*exp(-(x-xc)/(2.5+7.*q));
+   float sect=smoothstep(.30,.70,vn2(vec2(y*.035+fi*7.,q*3.)));f+=brk*(crest*(.45+.65*sect)+trail*.75*smoothstep(.30,.62,lace+.25*(1.-q))*(.5+.5*sect));}
+  f+=smoothstep(5.+4.*rk,0.,x)*smoothstep(-2.5,.3,x)*smoothstep(.34,.62,lace)*(.55+.4*rk);
+  f*=smoothstep(42.,30.,x);
+  a=clamp(f,0.,1.)*smoothstep(2600.,250.,d)*(.55+.45*smoothstep(.25,.75,lace));float tq=smoothstep(26.,2.,x)*smoothstep(-1.,2.,x)*.10*smoothstep(1800.,200.,d);frag=vec4((vec3(.80,.84,.85)*a+vec3(.02,.16,.15)*tq*(1.-a))*co.a,a*co.a);return;}
+ if(k==4){ // fog lying against the cliffs: v.x along, v.y up; drifts slowly along the coast
+  float n1=texture(road,vec2((w.x+w.y)*.005+time*.0035,w.z*.025)).r,n2=texture(road,vec2((w.x-w.y)*.014-time*.006,w.z*.06+.3)).r;
+  float prof=smoothstep(0.,.3,v.y)*smoothstep(1.,.35,v.y)*smoothstep(0.,.3,v.x)*smoothstep(1.,.7,v.x);
+  vec3 Nf=normalize(cross(dFdx(w),dFdy(w)));float face=smoothstep(.08,.45,abs(dot(Nf,normalize(w-eye))));
+  a=face*prof*smoothstep(.40,1.0,n1*.7+n2*.5+.3*(1.-v.y))*smoothstep(30.,110.,d)*smoothstep(5000.,1200.,d);frag=vec4(vec3(.60,.60,.59)*a*co.a,a*co.a);return;}
  if(k==1){a=exp(-pow(v.x*2.1,2.))*smoothstep(0.,.25,v.y)*smoothstep(1.,.72,v.y)*(.45+.9*m)*smoothstep(2.,16.,d)*smoothstep(260.,120.,d);}
  else a=smoothstep(0.,.42,v.x)*smoothstep(1.,.58,v.x)*smoothstep(0.,.3,v.y)*smoothstep(1.,.25,v.y)*smoothstep(.62,1.25,n+m)*smoothstep(5.,30.,d);
  frag=vec4(co.rgb*2.*a*co.a,a*co.a);}`);
@@ -243,6 +300,9 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return s;}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);vec3 c=dySkyCol(d);float g=max(dot(d,dySunD),0.),z=max(d.z,0.);
  c=mix(c,vec3(.92,.78,.60),exp(-z*13.)*(.30+.45*g*g));
+ // the marine layer: a low bank of fog lying out on the sea, its top uneven, brightest towards the sun
+ {float az=atan(d.x,d.y),top=.007+.010*vn(vec2(az*5.,1.))+.005*vn(vec2(az*21.,3.)),fb=smoothstep(top+.007,top-.003,d.z),sd=max(dot(normalize(d.xy+1e-4),normalize(dySunD.xy)),0.);
+  c=mix(c,vec3(.86,.86,.86)+vec3(.30,.22,.12)*pow(sd,6.),fb*(.35+.35*sd));}
  if(d.z>.015){vec2 p=d.xy/(z+.14)*.95+vec2(time*.0025,0.);float n=fb(p*vec2(1.15,1.5)),m=fb(p*vec2(1.15,1.5)+dySunD.xy*.22),cl=smoothstep(.515,.70,n+.10*(vn(p*.33+5.)-.5))*smoothstep(.02,.12,d.z),lit=clamp(.62+(n-m)*3.4,0.,1.);
   c=mix(c,mix(vec3(.46,.56,.72),vec3(1.55,1.42,1.24),lit)*(1.+.6*pow(g,12.)),cl*.82);}
  c+=vec3(4.,3.4,2.5)*smoothstep(.99955,.99985,g)+vec3(1.,.78,.5)*(.8*pow(g,600.)+.25*pow(g,90.));frag=vec4(dyTone(c/max(dyAir.w,1.)),1.);}`);

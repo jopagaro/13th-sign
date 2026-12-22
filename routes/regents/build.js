@@ -17,11 +17,14 @@ function signs(){
  tile(2,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.fillStyle=B;fit('STEEP',64,44,'bold 25px Arial');fit('8 %',64,72,'bold 30px Arial');fit('GRADE',64,98,'bold 18px Arial')});
  for(const [j,d] of [[3,1],[4,-1]])tile(j,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.strokeStyle=g.fillStyle=B;g.lineWidth=10;g.translate(64,64);g.scale(d,1);g.beginPath();g.moveTo(-18,34);g.lineTo(-18,-8);g.arc(0,-8,18,PI,0);g.lineTo(18,12);g.stroke();g.beginPath();g.moveTo(4,8);g.lineTo(32,8);g.lineTo(18,30);g.fill()});
  tile(5,()=>{g.fillStyle='#4a3322';g.fillRect(0,0,H,H)});
+ // 6: the limit through the village; 7: the narrow bridge (both put up in scenery.js)
+ tile(6,()=>{g.fillStyle='#f4f2ea';g.fillRect(0,0,H,H);g.strokeStyle=B;g.lineWidth=5;g.strokeRect(10,6,H-20,H-12);g.fillStyle=B;fit('SPEED',64,26,'bold 19px Arial');fit('LIMIT',64,47,'bold 19px Arial');fit('25',64,92,'bold 50px Arial')});
+ tile(7,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.fillStyle=B;fit('NARROW',64,52,'bold 21px Arial');fit('BRIDGE',64,78,'bold 21px Arial')});
  texture('signs',img,false);
 }
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
- forest();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();step('places');
+ forest();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();step('places');
  carriageway(-14,A.end-8);edges();step('road');terrain();step('terrain');far();airLight();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length)
 }

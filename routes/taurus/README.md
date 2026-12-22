@@ -40,7 +40,7 @@ The roads are 8.5 m wide in the estate, 8.8 m on the county road; the tightest b
 
 ## Grant
 
-One car against one: Grant's Vanquish (the kit's `tourer` mesh painted near-black, `VANQ`) and Eli's red 911 (not painted; it stays red). Grant starts a car length ahead ("No. Stay back there.") and drives a little under the kit's standard pace (98.5 %) until Coralie calls the cake; from there he is 4 % over it. When Eli is close behind he takes the middle of the road for a few seconds. `drive()` in `story.js`.
+One car against one: Grant's Vanquish (the kit's `tourer` mesh painted dark grey, `VANQ`, as `writing/saturday/people.json` has it) and Eli's red 911 (not painted; it stays red). Grant starts a car length ahead ("No. Stay back there.") and drives a little under the kit's standard pace (98.5 %) until Coralie calls the cake; from there he is 4 % over it. When Eli is close behind he takes the middle of the road for a few seconds. `drive()` in `story.js`.
 
 Measured in the hidden tests with `pilot.js` (one lap, 3002 m): a clean line won by 27.9 m (58.44 s); the same line with one second off the throttle at 30 s still won by 4.8 m (58.94 s); two and a half seconds off lost by 10.7 m (59.50 s); the sloppy driver lost by most of a lap. So: drive well and it is close; one real mistake and he has it.
 
@@ -62,16 +62,16 @@ WASD or the arrows walk, Shift runs, E talks, sits or takes. The camera follows 
 
 ## The cars
 
-Eli's red 911 is the kit's player car; Coralie's Turbo is the roofless rig from the Cancer page (`cabParts()`), painted `TURBO`. In the barn: two cars under sheets, an old 911 and an old maroon tourer; the green Jaguar outside it is the `tourer` mesh in its own colour. The motorcycle at the gate is the kit's escort bike with the rider from the Keep Up page.
+Eli's red 911 is the kit's player car; Coralie's Turbo is the roofless rig from the Cancer page (`cabParts()`), painted `TURBO`. In the barn: two cars under sheets, an old 911 and an old maroon tourer; Miss Sinclair's green Jaguar outside it is the kit's `saloon` in a dark Sherwood green (`JAG`), so it is not mistaken for Sebastian's racing-green tourer. The saloon is named in `ROUTE.cars` so `pack.py` packs it (it brings the kit's three traffic drivers with it, about 1.5 MB). The motorcycle at the gate is the kit's escort bike with the rider from the Keep Up page.
 
 ## Files
 
 | file | what |
 | --- | --- |
 | `route.js` | shape of the road (the lap is a closed spline, the drive and the county road join it at the yard), marks `A` |
-| `day.js` | Cancer's daylight kit, copied and changed: a lower, warmer sun, dirt road, vineyard ground, the vine rows (one strip of leaves repeated, in the shader), dust behind the cars |
-| `land.js` | the ground, the vine rows, oaks, scrub, the hills, the road and its edges, fences |
-| `places.js` | the yard (`YD`), the table, the barn, the tractors, the gate, Hank's row, the case, glass and bottle |
+| `day.js` | Cancer's daylight kit, copied and changed: the sun of three o'clock (`SUNH -2.45`, `SUNE .62`: Cancer's, a little lower after the drive inland), dirt road, vineyard ground with its blocks, the vine rows (one strip of leaves repeated, in the shader, with bunches of grapes in the blocks not yet picked), the hills beyond (golden grass, oak dots and their shadows, k 15), the trees' picture (k 28), dry sandstone (k 29), fallen leaves (k 31), dust behind the cars |
+| `land.js` | the ground, the vine rows (end posts with their anchor wires at the road), the trees' picture painted at start (`oakArt()`, 2048 x 1024: two clumps of oak leaves, three whole oaks, a cypress, a bush), oaks built in full (`oak()`: trunk, roots, climbing limbs, a crown of leaf clumps lit from its middle), oaks on the hills as crossed cards (`standIn()`, about 7,000, thicker on the slopes facing north), cypresses (`cypress()`), scrub, the ranges beyond (`far()`, three ridged walls the haze layers), the road and its edges, fences |
+| `places.js` | the yard (`YD`), the table, the barn, the tractors, the gate, Hank's row, the case, glass and bottle; `grounds()`: the stone winery west of the table (`WIN`, arched cellar door, shutters, the name, barrels), the windmill and water tank north-west of the barn, harvest bins by the barn, lights strung between the oaks, cypresses up the drive and by the winery door, dry-stone walls; `litterUnder()`: fallen leaves under the two oaks |
 | `people.js` | everybody on foot, the cars standing about, the motorcycle |
 | `story.js` | the link with the mission, the phases (drive, park, walk, race, home, after), the talks, Grant, the radio, the cameras |
 | `world.js`, `build.js` | `ROUTE`; puts it together |
@@ -81,12 +81,13 @@ No change to `racekit/`.
 
 ## Where things come from
 
-All from the repo: the materials and the flora picture are the Cancer page's (`media/`, copied; Poly Haven and ambientCG, CC0), the cars and their credits are in `../../cars`, everybody is from the game's own cast (`racekit/media/cast`, `castkit/race.py`). The sky, the far hills and the dust are painted in the shaders. Music: the kit's.
+All from the repo: the materials and the flora picture are the Cancer page's (`media/`, copied; Poly Haven and ambientCG, CC0), the cars and their credits are in `../../cars`, everybody is from the game's own cast (`racekit/media/cast`, `castkit/race.py`). The sky, the far hills and the dust are painted in the shaders; the trees' picture is painted on a canvas when the page starts (`oakArt()` in `land.js`), and a page that uses `day.js` must make it: `texture('oak',oakArt(),false)` (in `signs()`, `build.js`). Music: the kit's.
 
 ## Weak or unfinished
 
 - Getting in and out of cars has no animation: people appear at the door, and vanish into the seat.
-- The Vanquish is the kit's `tourer` mesh painted dark; there is no Aston Martin in the repo.
+- The Vanquish is the kit's `tourer` mesh painted dark grey; there is no Aston Martin in the repo.
 - Hank is made from Mr Briggs's body with a work jacket's colours; he is only seen at 30 m from the road.
-- The oaks and vines are built in code from the flora picture; close up the oaks are plainer than the people.
-- The far vineyard is a flat painted ground past 120 m from the road.
+- The oaks are cards of a picture painted in code; from under a crown the cards still show.
+- The far vineyard is a painted ground past 120 m from the road (in blocks of 24 rows by 90 m, each its own grape and colour, as the rows built near the road).
+- The cypresses are four crossed cards; close beside the drive they are flat.

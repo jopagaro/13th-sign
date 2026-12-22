@@ -39,9 +39,20 @@ One school, seen from nine places. Anything that shows the Academy, inside or ou
      Building  ── west ────┤   STUDENT CAR PARK   30 x 29     ├── east door
      x -70..-40   door     │        (the Porsche: -11,-48.6)  │   (path to the forecourt)
      y -66..-40            └───────── LODGE GATE ──────[Lodge]┘ y -57
-                                       (0,-57)
+                                       (0,-57)  the redwood lane south: the city road
                                           S
 ```
+
+## The two ways out
+
+The Academy has two gates to the outside world and two roads down the mountain. Every page that shows a car leaving or coming back keeps to this:
+
+| Gate | Where | The road beyond it | Who uses it |
+|---|---|---|---|
+| **Lodge Gate** | (0, -57), the foot of the student car park | The redwood lane south, the Academy gates on the lane (Keep Up's s 392), Summit Gas (s 545), Blackwood Pass and the city, Port Aurelia | Keep Up leaves by it on Friday at 11 PM; Going Home comes back by it at 3:30 AM and parks in the Porsche's bay |
+| **Front Gates** | 392 m east of Main's steps, at the end of the maple avenue (y = -5.8) | The bay road: Chapel Grade, the Elbows, down to Ellery Cove | The Regents leave by it on Saturday at 11 AM; Sagittarius comes back up it to the forecourt |
+
+The Porsche lives in the student car park, so a car going out the front first takes **the drive**: out of the Lodge Gate, left at once off the lane (the lane goes on south to the city), east along the outside of the car park wall (y -64.9), north up x 52.8 through faculty parking, along the east front and round on to the avenue. `DRIVE` in `../routes/regents/route.js` is that shape; the Regents' opening drives it. The fork outside the Lodge Gate is where the two roads part.
 
 ## Buildings
 
@@ -111,10 +122,10 @@ Founded **1887** everywhere: gate plates, classroom portrait, boards. Arms: gold
 
 ## Gates, drive, walls, lamps, trees
 
-- **Front Gates:** 392 m down the avenue from the steps. Two stone piers 3.5 m high with caps and lanterns, black iron leaves standing open, low estate wall curving away each side. Board: REDWOOD ACADEMY, 1887.
-- **Avenue:** 9.8 m of asphalt with pale kerbs, leaves the forecourt eastward on the line y = -5.8. Iron lanterns, clipped hedge by the house, then lawns. Maples (gold in October) along the drive, redwoods behind them and round the forecourt.
+- **Front Gates:** 392 m down the avenue from the steps (campus x 427, the Regents' s 356, Sagittarius' gates at (427.2, -5.8)); the bay road. Two stone piers 3.5 m high with caps and lanterns, black iron leaves standing open, low estate wall curving away each side. Board: REDWOOD ACADEMY, 1887.
+- **Avenue:** 9.8 m of asphalt with pale kerbs, leaves the forecourt eastward on the line y = -5.8. Straight on the map; the Regents' road bends it gently after 130 m (its own curve, its gates at s 356 on it). Iron lanterns, clipped hedge by the house, then lawns. Maples (gold in October) along the drive, redwoods behind them and round the forecourt.
 - **Forecourt:** in front of the east steps, x 36 to 62, low balustrades either side.
-- **Lodge Gate** (0, -57): the closed iron pair at the bottom of the car park, 5.8 m wide, under an arch of iron with the crest. Outside it a lane runs south through the redwoods to the avenue and the Front Gates. **Keep Up starts on that lane**, 8 m outside the gate with the gate axis on road x = -1, the gates standing open: looking back from the grid you see the car park, the Lodge, the gatehouse and the tower's top. Vera rides out through the gate. (Before 21 Dec 2026 the race started at Main's east front.)
+- **Lodge Gate** (0, -57): the iron pair at the bottom of the car park, 5.8 m wide, under an arch of iron with the crest. The leaves **stand open**, swung into the car park a little past square, on every page (the quad, Keep Up, Going Home, the Regents). Outside it the redwood lane runs south to the city: Keep Up starts on it 8 m outside the gate, and Going Home comes back up it. It is not the way to the Front Gates; the drive leaves the lane at once to the east (see "The two ways out").
 - **Car park walls:** brick, 2.5 m, stone cap. There is a plank door in each side wall at y -42.1, where the hedge is broken: the west one to the Athletic Building, the east one to the forecourt and faculty parking.
 - **Lamps:** one pattern. Black iron post 3.9 m high with a four-sided lantern. On walls, the same lantern on a bracket. Positions in the quad are in `layout.js` and `scene.js`.
 - **Quad trees:** three redwoods, at (-11, 10.6), (11.6, -9.8) and (11.2, 10.8), 23, 20 and 15 m.
@@ -207,7 +218,7 @@ Places with room for something to happen: the four lawns (about 13 x 11 m each);
 
 **Three ways back in at night**, all of which fit the plan:
 
-1. **Service lane:** arch, yard, back door, service corridor, North Hall's cellar stairs. This is how Going Home ends. No windows look at it but the kitchen's.
+1. **Service lane:** arch, yard, back door, service corridor, North Hall's cellar stairs. This is how Friday ends: Going Home parks the Porsche in its bay and Eli walks from the car park to the service door. No windows look at it but the kitchen's.
 2. **Car park wall and cloister:** west door of the car park (-15, -42.1), round the outside of North Hall to the north-west block, in by a study hall window (first floor, west side), through the cloister's west end. Passes under Room 207.
 3. **Through the quad:** gatehouse, then the hedges. The dark line is along the foot of the Masters' wing and North Hall. The stair window in the tower and the landing window in North Hall both look at it.
 
@@ -216,9 +227,10 @@ Places with room for something to happen: the four lawns (about 13 x 11 m each);
 | Road | Sees | Place on the plan |
 |---|---|---|
 | Ridge Gate | East front and forecourt, from the steps | Race (x, y) is campus (62 + y, -5.8 - x) |
-| Keep Up | The same, then the avenue and the Front Gates at 392 m | The same |
-| The Regents | East front from the far end of the avenue, then the Front Gates | Tower on the avenue's axis is wrong by 5.8 m and the avenue is 84 m short; see below |
-| Going Home | Front Gates, avenue, east front ahead on the left, then the service lane | Arrives heading west |
+| Keep Up | The car park, the Lodge, the gatehouse and the tower from 8 m outside the Lodge Gate, then the redwood lane, the Academy gates at 392 m, Summit Gas | Keep Up's world (x, y) is campus (-1 - x, -65 - y): `P()` and `SCHOOL` in `../routes/keep-up/academy.js` |
+| The Regents | The car park from the crane's last picture, the Lodge Gate, the fork, the drive round the car park wall and through faculty parking, the east front and the clock tower, the forecourt, the maple avenue, the Front Gates at s 356 | s 0 is campus (74.5, -5.8) heading east: campus (74.5 + y, -5.8 - x). Built by `schoolByDay()` in `../routes/regents/academy.js` |
+| Going Home | Summit Gas, the Academy gates, the redwood lane uphill, the Lodge Gate, the car park; parks in the Porsche's bay | Keep Up's first 400 m reversed; campus (X, Y) is road (`M.lodge` + 57 + Y, X). Built by `../routes/going-home/school.js` |
+| Sagittarius | The Front Gates, the avenue, the forecourt and the east front from the east | Campus (427.2, -5.8) is its gates. `schoolByDay({only: 'front', avenue: 392, gates: 392, clock: [5, 16]})` in its `school.js`; the avenue is level with the forecourt |
 | Altair to Siberia, Aries, Gemini | Nothing | - |
 
 ## Where scenes disagree
@@ -233,8 +245,8 @@ Places with room for something to happen: the four lawns (about 13 x 11 m each);
 | Roof | Slate with dormers | Paler slate | Slate, six dormers | Slate | - | Slate `#5f6670`, dormer in every bay of the front |
 | Brick | Wine red | Paler, orange | Orange at the kitchens | Orange red | Brown | `#7a3f34` |
 | Founded | - | - | 1871 | 1887 | - | 1887 |
-| Front Gates | 392 m, stone and iron | 308 m, brick piers 4.3 m | about 350 m, stone, 3.5 m | - | - | 392 m, stone |
-| Avenue trees | Redwoods, ferns | Maples | Cypress | - | - | Maples, redwoods behind |
+| Front Gates | 392 m, stone and iron | 392 m from the steps (s 356), stone piers 3.5 m (Keep Up's builder) | Not seen any more: comes in by the Lodge Gate | - | - | 392 m, stone |
+| Avenue trees | Redwoods, ferns | Maples | Redwood lane (Keep Up's) | - | - | Maples, redwoods behind |
 | Lamps | 3.9 m, tapered glass | 4.3 m, round | Lantern | 3.9 m, four-sided | Point of light | Four-sided lantern, 3.9 m |
 | Clock at 3:30 PM | - | - | - | - | 10:50 | 3:30 |
 | Room 12 | - | - | - | - | A door in North Hall's lobby | Main, third floor, looking at North Hall |
@@ -251,7 +263,20 @@ Also found, between the rooms and the plan:
 **Two things the plan allows itself.** They cannot be seen by a player and must not be "corrected":
 
 - The clock stage is flush with the quad face (x 20.4) when seen from the quad, and flush with the east face (x 35.2) when seen from the road.
-- Going Home turns left off the avenue into the service lane and leaves out the right-hand bend before it.
+
+## Building the front
+
+`schoolGrounds(o)` in `../routes/keep-up/academy.js` builds the whole school in Keep Up's frame. With no options it is exactly Keep Up's start (and Going Home's arrival). The options:
+
+| option | what |
+|---|---|
+| `front: true` | also Main's east front (13 bays, sashes, shutters, dormers, chimneys), the tower's road face with its door and steps, the forecourt with its lawns and balustrades, faculty parking with five parked cars, redwoods round them |
+| `only: 'front'` | only that, not the quad, the car park and the other ranges (for a road that sees the school from the east only) |
+| `avenue: L`, `gates: G` | L metres of the maple avenue east of the forecourt, and the Front Gates G metres from the steps (piers, lanterns, iron leaves, the curved wall) |
+| `lane: L` | L metres of the redwood lane south of the Lodge Gate (the start of the city road) |
+| `split: s` | draw the tower's quad face while the player's s < s and its road face after |
+
+Keep Up's frame: campus (X, Y, Z) is `P(X, Y, Z) = [SCHOOL.gx - X, SCHOOL.gy + SCHOOL.GY - Y, Z]`; a road places it with `K.group` / its own transform. `../routes/regents/academy.js` shows how: `schoolByDay({o, X0, Y0, h, ...options})` lays campus (X0, Y0) at world point `o`, campus east along world heading `h`, recolours the surfaces for daylight and calls `schoolGrounds`. A road coming up the avenue from the Front Gates (Sagittarius) can call it with `{only: 'front', avenue: 392, gates: 392}` and its own `o`, `X0: 427.2, Y0: -5.8` and heading, after adding `../keep-up/academy.js` and `../regents/academy.js` to its `files.txt`.
 
 ## The shared road model
 

@@ -148,6 +148,19 @@
      ]
     },
     {
+     "s": 300,
+     "lines": [
+      {
+       "who": "ELI",
+       "text": "I should be in bed. They check rooms."
+      },
+      {
+       "who": "ARIA",
+       "text": "Then stop braking."
+      }
+     ]
+    },
+    {
      "s": 430,
      "lines": [
       {
@@ -265,11 +278,7 @@
    "won": [
     {
      "who": "GEMMA",
-     "text": "Again."
-    },
-    {
-     "who": "ELI",
-     "text": "Now?"
+     "text": "Aria. You lost to a dirt bike."
     },
     {
      "who": "ARIA",

@@ -1,32 +1,36 @@
-// GOING HOME: 3:15 AM, Saturday 14 October 2006. Kessler Street, under Siberia, back through the Academy gates to the forecourt (the school page goes on from the car park he left from).
-// The lane behind the kitchens (landmarks.js service()) still stands beyond the finish, off the way he goes.
-// Everything that belongs to this road is in this file and in landmarks.js. The race code is racekit.
-const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:5770,mode:'timetrial',music:.85,people:true,limit:138,warn:20,flyby:7,
- half:s=>roadLimit(s),startX:1.6,checkpoints:[1090,2480,3050,4146,5480],tunnels:[[2480,2760],[2850,3050]],fog:130,
+// GOING HOME: 3:15 AM, Saturday 14 October 2006. Kessler Street, under Siberia, over the bridge and up the pass, and back the way Keep Up left at eleven:
+// past Summit Gas, in at the Academy gates, up the lane and through the Lodge Gate into the student car park, where he reverses the Porsche into its bay.
+// The school page goes on from that bay (../../opening, step service-entrance), with Theo waiting beside it. This is the city road; the bay road leaves by
+// the Front Gates (../../docs/CAMPUS.md).
+// Everything that belongs to this road is in this file, landmarks.js and school.js (the Academy, from Keep Up's own). The race code is racekit.
+const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:5882,mode:'timetrial',music:.85,people:true,limit:143,warn:20,flyby:7,
+ half:s=>roadLimit(s),startX:5.6,kerb:{mesh:'aria'},   // he pulls out from the kerb across from Siberia, Aria's car parked ahead of his (../kessler-street.js); kerb.mesh has pack.py put her car's model in
+ checkpoints:[1090,2480,3050,4146,5480],tunnels:[[2480,2760],[2850,3050]],fog:130,
  sections:[[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2170,'Headland Road'],[2480,'Blackwood Tunnels'],[3050,'Blackwood Pass'],[5480,'Redwood Academy']],
  traffic:{density:.2,lanes:[[-2.4,-1],[2.4,1]],speed:[17,22],from:300,to:5300,kinds:['saloon','offroad','taxi']},
  rider:true,escort:{name:'Theo',kind:'bike'},   // Theo rides off first (THEO below): the packer brings his rider
  failText:'ROOM CHECK. YOU WERE NOT IN IT.',winText:'In bed by half past',sky:'night'
 };
-const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=5926+122,seaZ=-5;
+const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=6020,seaZ=-5;   // the flag in the Lodge Gate (M.lodge + 2: the car is through the piers); the road runs on into the car park
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 // Fixed lattice noise. Nothing here uses the shared random stream.
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
 // Section marks, metres along the road
-const M={ramp:520,deck:1090,towerA:1250,towerB:2010,land:2170,toll:2226,tun1:[2480,2760],tun2:[2850,3050],pass:3050,gate:5480,fork:5800,lane:5868,arch:5926,yard:5976};
+// gate: the Academy gates (Keep Up's s 392); lodge: the Lodge Gate, campus (0, -57), 400 m on up the lane (Keep Up's start line is 8 m short of it)
+const M={ramp:520,deck:1090,towerA:1250,towerB:2010,land:2170,toll:2226,tun1:[2480,2760],tun2:[2850,3050],pass:3050,gate:5480,lodge:5880};
 const inTunnel=s=>s>=M.tun1[0]&&s<M.tun1[1]||s>=M.tun2[0]&&s<M.tun2[1];
 // Bends: [start, end, change of heading]. Positive turns right.
 const turns=[[110,250,.2],[290,430,-.2],[600,930,-1.5708],
  [2200,2430,.8],[2520,2740,-.55],[2860,3040,.5],
  [3090,3230,-.62],[3250,3410,.78],[3470,3572,2.72],[3640,3780,-.52],[3810,3950,.46],[4040,4146,-2.84],
  [4220,4360,.56],[4385,4520,-.62],[4640,4742,2.62],[4820,4980,-.72],[5020,5200,.52],[5230,5400,-.46],
- [5530,5680,.38],[5700,5800,-.34],[5822,5872,-1.5]];
+ [5522,5662,.5934],[5682,5802,-.384]];   // the lane: Keep Up's first two bends the other way round (22 and -34 degrees), then straight into the car park
 const hairpins=[[3470,3572,1],[4040,4146,-1],[4640,4742,1]];
 const table=T=>s=>{for(let i=1;i<T.length;i++)if(s<=T[i][0]){let [a,p]=T[i-1],[b,q]=T[i];return s<=a?p:mix(p,q,sm(a,b,s))}return T[T.length-1][1]};
 const hd=[],hz=[];
 {const bend=t=>{t=clamp(t);const f=.28;return t<f?t*t/(2*f*(1-f)):t<1-f?(t-f/2)/(1-f):1-(1-t)*(1-t)/(2*f*(1-f))};
- const pts=[[-400,0],[520,0],[1090,38],[1630,50],[2170,42],[2480,53],[3050,71],[3500,108],[3950,145],[4110,144.5],[4700,206],[5200,246],[5480,258],[5800,261],[6300,260.4]];
+ const pts=[[-400,0],[520,0],[1090,38],[1630,50],[2170,42],[2480,53],[3050,71],[3500,108],[3950,145],[4110,144.5],[4700,206],[5200,246],[5480,258],[5812,264],[6300,264]];   // the lane climbs as Keep Up's falls, level for the last 70 m and the car park
  const raw=s=>{for(let i=1;i<pts.length;i++)if(s<=pts[i][0]){let [a,p]=pts[i-1],[b,q]=pts[i];return mix(p,q,clamp((s-a)/(b-a)))}return pts[pts.length-1][1]};
  for(let j=roadStart-4;j<=trackEnd+4;j++){
   let h=0;for(let [a,b,y] of turns)h+=y*bend((j-a)/(b-a));hd.push(h);
@@ -41,10 +45,14 @@ const grade=s=>(height(s+1)-height(s-1))*.5;
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan(grade(s)))));
 // How far the car's centre may go, and where the paved surface ends: street, approach, four-lane deck, two-lane pass, drive, lane.
-const roadLimit=table([[-400,6],[500,6],[590,4.1],[980,4.1],[1085,7.4],[2180,7.4],[2330,4.61],[5440,4.61],[5476,3.7],[5800,3.7],[5868,2.45],[5960,2.45],[5972,4.6],[6300,4.6]]);
-const roadWide=table([[-400,7.4],[500,7.4],[590,5.35],[980,5.35],[1085,8.65],[2180,8.65],[2330,6.2],[5440,6.2],[5476,4.9],[5800,4.9],[5868,3.5],[5958,3.5],[5966,9],[6300,9]]);
-// Where the Academy stands: beside the lane, its back to it, its face to the drive.
-const campus=at(5916,-30);
+const roadLimit=table([[-400,6],[500,6],[590,4.1],[980,4.1],[1085,7.4],[2180,7.4],[2330,4.61],[5881,4.61],[5884,14],[6300,14]]);
+const roadWide=table([[-400,7.4],[500,7.4],[590,5.35],[980,5.35],[1085,8.65],[2180,8.65],[2330,6.2],[5852,6.2],[5870,11.2],[6300,11.2]]);   // the lane widens to the Lodge Gate apron, as Keep Up's does
+// The campus (../../docs/CAMPUS.md: x east, y north, z up, metres from the armillary sphere in the quad) on this road: the Lodge Gate (0, -57) at M.lodge,
+// campus north along the road. From 78 m short of the gate the road is straight, so there campus (X, Y) is road (s = M.lodge + 57 + Y, x = X).
+const CAMPUS=(()=>{const o=at(M.lodge),h=heading(M.lodge);return {o,h,f:[sin(h),cos(h)],r:[cos(h),-sin(h)]}})();
+const campusAt=(X,Y,Z=0)=>{const {o,f,r}=CAMPUS,a=Y+57;return [o[0]+f[0]*a+r[0]*X,o[1]+f[1]*a+r[1]*X,o[2]+Z]};
+const toCampus=(x,y)=>{const {o,f,r}=CAMPUS,dx=x-o[0],dy=y-o[1];return [dx*r[0]+dy*r[1],dx*f[0]+dy*f[1]-57]};
+const campus=campusAt(0,0);
 // ---------- the mountain ----------
 // A tilted plane fitted to the road, bent so that the road always lies on it, with the ridge over the tunnels and a shore on the bay side.
 const spine=[];for(let s=M.land+6;s<=trackEnd;s+=6)spine.push([...at(s),s]);
@@ -73,8 +81,11 @@ function ground(x,y,rough=1){
  const R=s>M.tun1[0]-70&&s<M.tun2[1]+70?ridge(s,e*d):0;if(R>0)h=max(h,zr-1.2+R);
  // the outer slope falls clear of the sight line at the open views
  if(s<5100&&(e>0||d>60)&&d>W+3)for(const [p,hi,lo,sl] of openViews()){if(!sl)break;const dx=x-p[0],dy=y-p[1],q=hypot(dx,dy),a=atan2(dx,dy);if(q<1400&&a<hi+1&&a>lo-1)h=mix(h,min(h,p[2]-3-.125*q+q*1.1*max(0,a-hi,lo-a)),sm(W+3,W+12,d)*sm(1400,1000,q))}
- // level lawns round the Academy
- const f=max(sm(150,96,hypot(x-campus[0],y-campus[1])),s>5480?sm(5480,5540,s)*sm(105,55,d):0)*sm(W-1,W+4,d);h=mix(h,mix(260.2,zr,s<5800?sm(120,60,d):0)+(vn(x*.05,y*.05)-.5)*.9,f);if(s>5836&&d<19)h=min(h,height(s)-.5);
+ // the Academy (school.js): a little under the lawns either side of the lane, laid as Keep Up lays them; level under the campus and its forest floor;
+ // and Summit Gas's yard cut into the slope
+ {const sK=M.lodge-8-s,lz=zr+1.4*sm(20,70,d)+(vn(sK*.03-e*7,d*.05)-.5)*1.6*sm(14,40,d)-.4;h=mix(h,lz,sm(M.lodge-444,M.lodge-428,s)*sm(112,88,d)*sm(W-1,W+4,d));
+  const c=toCampus(x,y),out=hypot(max(0,abs(c[0])-64),max(0,-62-c[1],c[1]-64));h=mix(h,CAMPUS.o[2]-.3,sm(44,0,out));
+  if(gasSide(s,e))h=mix(h,min(h,min(zr,height(M.lodge-553))-1.2),sm(56,46,d))}
  const sh=shoreX(y)-x,near=sm(60,16,d);
  return max(seaZ-7,min(h,mix(seaZ+1+sh*.62+(vn(x*.05,y*.05)-.5)*12,h,max(near*sm(-14,-2,sh),sm(90,220,sh)))))
 }
@@ -122,7 +133,7 @@ if(k==1){
  float u=grit,b=texture(road,vec2(x*.852,y*.064)).r;
  float st=1.-smoothstep(500.,560.,y),br=smoothstep(${N1(M.deck-8)},${N1(M.deck+6)},y)*(1.-smoothstep(${N1(M.land-6)},${N1(M.land+8)},y));
  float tn=step(${N1(M.tun1[0])},y)*step(y,${N1(M.tun1[1])})+step(${N1(M.tun2[0])},y)*step(y,${N1(M.tun2[1])});
- float dr=smoothstep(5472.,5486.,y),ln=smoothstep(5846.,5856.,y);
+ float dr=smoothstep(${N1(M.lodge-1.5)},${N1(M.lodge-.5)},y),ln=0.;   // dr: the car park beyond the Lodge Gate (school.js), no lines
  float wtr=max(.0,(u*.78+grain*.22-.53)*3.)*(1.-.85*tn);
  float rou=.40+.61*u+.22*grain+.18*b;
  vec2 D=vec2(x-car.x,y-car.y);
@@ -157,7 +168,7 @@ if(k==1){
  col+=tn*vec3(.83,.46,.17)*(.2+.2*exp(-sq((mod(y+6.,12.)-6.)*.36)))*(.5+refl);
  col+=vec3(.78,.86,1.)*rail*.2*(amb+LT);
  col+=vec3(.06,.08,.12)*refl*amb*(.4+br);
- D.x-=car.z*D.y;
+ {float c=cos(car.z),n=sin(car.z);D=vec2(c*D.x-n*D.y,n*D.x+c*D.y);}   // into the car's own frame: it turns right round in the car park
  col+=vec3(1.,.929,.736)*cone(D)*car.w*(.13+.31*u+.19*wtr)*(1.+.6*(yel+line)*wear);
  col+=vec3(.93,.034,.009)*exp(-sq((abs(D.x)-.6)*2.7)-sq((D.y+3.)/3.7))*(.31+brake*.56)*refl;
  col*=1.-.91*exp(-pow(abs(D.x)/1.08,4.)-pow(abs(D.y)/2.39,4.));
@@ -170,6 +181,7 @@ else if(k==6){col=texture(signs,v).rgb*co*(.32*amb+LT*.8+hc*HL*1.5);done=true;}
 else if(k==7){vec2 p=v-.5;float h=dot(p,p);col=co*(.45+exp(-h*8.)*.65);done=true;}
 else if(k==8){col=co*(.69+.33*texture(road,v).r);}
 else if(k==9){col=texture(signs,v).rgb*co;done=true;}
+else if(k==10){vec4 q=texture(signs,v);if(q.a<.5)discard;col=q.rgb*co*(.32*amb+LT*.8+hc*HL*1.5);done=true;}   // paint on a wall: Siberia's stencil (landmarks.js siberiaFront)
 else if(k==11){
  // far glazing: most rooms dark at this hour, a floor left on here and there
  vec2 u=fract(v),id=floor(v);float noise=h1(id),n2=fract(noise*17.3);
@@ -290,8 +302,8 @@ function roadside(K,s){
  const steel=[.43,.47,.515],ash=[.135,.14,.16];
  // co carries the limit and the paved half width to the shader
  const R=(x0,x1)=>{const P=[[s,x0*W,L,W],[s,x1*W,L,W],[b,x1*W2,L2,W2],[b,x0*W2,L2,W2]];for(const i of [0,1,2,0,2,3]){const [t,x,l,w]=P[i];K.raw(at(t,x),x,t,[l,0,w],1)}};
- R(-1,0);R(0,1);
- const sec=s<M.ramp?'street':s<M.deck?'ramp':s<M.land?'deck':s<2330?'toll':inTunnel(s)?'bore':s<M.tun2[1]?'cut':s<5440?'pass':s<M.lane-14?'drive':'lane';
+ if(s<M.lodge){R(-1,0);R(0,1)}   // past the Lodge Gate the car park is school.js's
+ const sec=s<M.ramp?'street':s<M.deck?'ramp':s<M.land?'deck':s<2330?'toll':inTunnel(s)?'bore':s<M.tun2[1]?'cut':s<5440?'pass':'drive';
  for(const e of [-1,1]){
   const E=(t,x,z=0)=>at(t,e*x,z);
   if(sec==='street'){
@@ -307,7 +319,7 @@ function roadside(K,s){
   }else if(sec==='toll'){
    if(s%4===0)K.barrier(s,e,W)
   }else if(sec==='cut'||sec==='pass'){
-   if(s%4===0)K.rail(s,e,W-.57)
+   if(s%4===0&&!gasSide(s,e))K.rail(s,e,W-.57)
   }
   // cat's eyes and reflector posts
   if(s>540&&s<5470&&s%8===0){if(e>0)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
@@ -322,7 +334,6 @@ function roadside(K,s){
    else if(sec==='ramp'&&e===(s%72?1:-1))K.lamp(s,e*(W+.05),8.2,-1.5*e,S,44,.9);
    else if(sec==='deck')K.lamp(s,e*(W+.35),8.4,-2*e,ice,38);
    else if((sec==='toll'||s<2470&&s>2170)&&e>0)K.lamp(s,e*(W+.1),7.8,-1.6*e,S,40);
-   else if(sec==='drive'&&s>5500&&s<5840&&e===(s%72?1:-1))K.lantern(at(s,e*(W+.8),.02),s,3.4)
   }}
 }
 // ---------- every frame ----------
@@ -342,7 +353,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  gl.uniform3fv(u.amb,amb);gl.uniform3fv(u.fogc,fogc);gl.uniform4f(u.fogd,fd[0],fd[1],.75*sm(3040,3120,s)*(1-sm(5440,5520,s))+.5*sm(1080,1140,s)*(1-sm(2150,2250,s)),far);
  const H=heading(s)+yaw,p=at(s+1.9,x,.72),dir=unit([sin(H),cos(H),grade(s)-.015]);gl.uniform3fv(u.hp,p);gl.uniform3fv(u.hdir,dir);
  // the lamps that matter here: nearest first, fading in and out at the edge of their reach
- const mid=at(s+22,0,4),near=[];for(const l of beacons)if(l.l&&abs(l.s-s)<150){const d=hypot(...sub(l.p,mid));if(d<84)near.push([d,l])}
+ const mid=parkingHome()?campusAt(-6,-44,4):at(s+22,0,4),near=[];for(const l of beacons)if(l.l&&abs(l.s-s)<150){const d=hypot(...sub(l.p,mid));if(d<84)near.push([d,l])}
  near.sort((a,b)=>a[0]-b[0]);const P=new Float32Array(NL*4),C=new Float32Array(NL*3),edge=near.length>NL?near[NL][0]:84;
  near.slice(0,NL).forEach(([d,l],i)=>{P.set([...l.p,l.l*(1-sm(edge*.72,edge,d))],i*4);C.set(l.c,i*3)});
  gl.uniform4fv(u['lp[0]'],P);gl.uniform3fv(u['lc[0]'],C);
@@ -353,8 +364,11 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  drawParked(s,t);drawDots(tnl);drawBanks(s,t,fogc,tnl)
 }
 let testFree=false;
-// Eli kills the lamps as he turns in behind the kitchens
-const lampsOn=s=>1-sm(5862,5878,s);
+// Eli kills the head lamps before the Lodge, where the porter sits up all night
+const lampsOn=s=>1-sm(M.lodge-30,M.lodge-16,s);
+// the same for the glass of the Porsche's head lamps. racekit's car shader lights that glass whatever happens (engine.js, k==7); a kit that reads
+// headLamps(s) in pose() can put it out with the beams (see README, The arrival)
+const headLamps=lampsOn;
 const skyPr=program(full,`in vec2 uv;uniform sampler2D bay,road;uniform vec3 f,r,t,fogc;uniform float tn;uniform vec2 glow;out vec4 frag;
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);float az=atan(d.x,d.y)/6.28318;
  float e=max(d.z,0.);
@@ -429,22 +443,119 @@ function hooks(){
   for(const e of r.tr)if(e.s<9e4){e.lane=e.dir*min(5.4,roadLimit(e.s)*(e.s<520?.45:.54));if(e.s<r.s-250||e.s>5330||e.s<40){e.s=1e5;e.u=e.v=0}}else{e.s=1e5;e.v=0}
   // in the story's run the clock does not stop him: it stays at nothing, and he still drives home. Then r.late is true and he has not won
   if((RT.lateGo??inRun())&&!r.end&&r.time+h>=RT.limit+r.extra-.02){r.late=true;r.extra=r.time+h-RT.limit+.02}
-  const v=r.v;theoRides(r,h);step(r,h,a);if(r.late){r.left=0;if(r.end)r.won=false}
-  if(r.end>0){r.x=ease(r.x,0,1.6,h);r.yaw=ease(r.yaw,0,3,h);r.damage=0;r.v=max(0,r.v-h*(1.1+1.6*sm(5950,5985,r.s)*r.v*.4));if(r.s>5992)r.s=5992,r.v=0}
-  else uphill(r,h,a)
+  const v=r.v;theoRides(r,h);if(!r.end)a=gateBrake(r,a);step(r,h,a);if(r.late){r.left=0;if(r.end)r.won=false}
+  if(!r.arr)gateLine(r,h);
+  if(r.end>0&&!r.fail)arrive(r,h);
+  else if(r.end>0){r.x=ease(r.x,0,1.6,h);r.yaw=ease(r.yaw,0,3,h);r.damage=0;r.v=max(0,r.v-h*1.4)}
+  else{arriveCam=null;uphill(r,h,a)}
  };
+ // the arrival's camera: the kit's chase view until he stops, then down to the school page's first picture while he backs in (ARRIVE below)
+ // it swings out round the east side of the car as he backs past it, over the turning circle and down to the driver's door, watching the car all the way
+ const view=camera;camera=(p,l,f,b=0,n=.045)=>{const A=arriveCam;if(!A)return view(p,l,f,b,n);if(!A.from)A.from=[p.slice(),l.slice(),f];
+  const [p0,l0,f0]=A.from,w=A.w,P=[p0,...ARRIVE.via.map(v=>campusAt(...v)),campusAt(...ARRIVE.eye)],k=min(P.length-2,floor(w*(P.length-1))),u=w*(P.length-1)-k,
+   a=P[max(0,k-1)],b0=P[k],c=P[k+1],d=P[min(P.length-1,k+2)],e=[0,1,2].map(i=>.5*(2*b0[i]+(c[i]-a[i])*u+(2*a[i]-5*b0[i]+4*c[i]-d[i])*u*u+(3*b0[i]-a[i]-3*c[i]+d[i])*u*u*u)),
+   car=campusAt(A.X,A.Y,.62),lk=lerp(lerp(l0,car,sm(0,.22,w)),campusAt(...ARRIVE.look),sm(.72,1,w));
+  return view(e,lk,mix(f0,ARRIVE.fov,sm(.1,.9,w)),b*(1-w),n)};
+ // Theo is one of the vehicles in view (with his lamps and the pool of his head lamp on the road), not a parked one
+ if(typeof fleet==='function'){const kitFleet=fleet;fleet=(t,S,F,racing,yaw)=>{kitFleet(t,S,F,racing,yaw);theoFleet(t,F)}}
  movie=t=>{title(t);if(t>RT.fly+.9&&t<21)phone([[0,'BRIGGS IS DOING ROOM CHECKS'],[1.9,'bro'],[2.8,'BRO']],t-RT.fly-1.1,1-sm(20.2,20.9,t))};
  raceUI=(S,t)=>{ui(S,t);if(S.late&&!S.end)txt('OUT OF TIME',1234,112,'bold 14px Arial','#ff5a44','right',2);let m=null;for(const n of NOTES)if(S.s>=n[0])m=n;if(!m)return;S.note=S.note&&S.note.m===m?S.note:{m,t:S.time};const q=S.time-S.note.t;if(q<4.2)phone([[0,m[1]]],q,1-sm(3.7,4.2,q),1)}
 }
+// ---------- the arrival ----------
+// The flag is in the Lodge Gate. On the straight before it Eli brakes for the gate whatever the player does (gateBrake), and lines up between the piers
+// (gateLine); his lamps go off 30 m short of it. Past the flag he rolls on at walking pace, pulls up past
+// his bay, and reverses into it nose out, as he left it at eleven: campus (-11, -48.6) facing east (../../courtyard/layout.js PORSCHE). Meanwhile the camera
+// comes down from behind the car to the school page's first picture, and the page hands over there (the join cross-dissolves; nothing goes black).
+// The car is driven here, not by the kit: r.s, r.x and r.yaw are set after each of its steps. While he parks, r.end waits short of the hand-off.
+const ARRIVE={stop:[-3.2,-43.3],turn:[-8.5,-43.3],R:5.3,bay:[-11,-48.6],wait:.5,back:6.6,hold:4.16,
+ eye:[-12.75,-46.15,1.3],look:[-10.95,-48.12,.78],fov:37.8,
+ via:[[1.8,-47.5,2.6],[1.6,-37.2,3.4],[-11.5,-40.5,2.4]]};
+// via: the camera's way round, clear of the car and 2.7 m clear of the lamp in the turning circle (0, -42.5), whose lantern hangs at the camera's
+// height (the old way went through it). eye, look, fov: the school page's first view (opening/main.js, service-entrance)
+let arriveCam=null;
+// The way in: the gate is 5.6 m between the piers (../keep-up/academy.js, piers at x ±3.3) and the car park is 14 m deep to his stop, so he comes to the
+// flag at a walking pace whatever the player does. GATE.v: speed at the flag; GATE.b: how hard he brakes for it; GATE.x: how far off the lane's middle
+// the car may be at the piers (they stand 2.8 m out; the car is 0.9 m either side of its middle).
+const GATE={v:6,b:7.5,x:1.3};
+function gateBrake(r,a){const cap=sqrt(GATE.v**2+2*GATE.b*max(0,finish-r.s));if(r.s<M.lodge-200||r.v<cap-.4)return a;
+ return Object.assign({},a,{gas:0,boost:false,slide:false,brake:clamp((r.v-cap+.4)/1.2,.3,1)})}
+function gateLine(r,h){const w=mix(4.6,GATE.x,sm(M.lodge-75,M.lodge-12,r.s));if(abs(r.x)<=w)return;
+ r.x=sign(r.x)*max(w,abs(r.x)-h*max(1.2,(abs(r.x)-w)*6));r.vel*=exp(-h*6);r.yaw=ease(r.yaw,0,5,h)}
+const parkingHome=()=>typeof r!=='undefined'&&!!r&&!!r.arr&&r.arr.ph>0;
+function arrive(r,h){
+ const A=r.arr||(r.arr={ph:0,s:r.s,v:r.v,e:r.x,x:r.x,yaw:r.yaw,t:0}),sStop=M.lodge+57+ARRIVE.stop[1],R=ARRIVE.R;
+ let X,Y,H,v=0;
+ if(A.ph===0){
+  // forward: brake to walking pace for the gate, through it on the lane's line, then across to the right of the turning circle and stop
+  const left=sStop-A.s,vt=min(sqrt(1.4**2+2*2.4*max(0,left-.15)),sqrt(5.5**2+2*6.2*max(0,M.lodge-2-A.s)));
+  A.v=A.v>vt?max(vt,A.v-h*9.5):A.v<9?min(vt,A.v+h*2.5):A.v;   // coasts (a crawl picks up to a steady 9 m/s), brakes as late as is comfortable
+  const ds=A.v*h,x0=A.x;A.s+=ds;A.e*=exp(-ds/7);A.x=(A.s<M.lodge+1?0:ARRIVE.stop[0]*sm(M.lodge+1,M.lodge+10,A.s))+A.e;if(ds>1e-4)A.yaw=ease(A.yaw,atan2(A.x-x0,ds),12,h);
+  r.brake=A.v>vt+.3||left<5?1:0;r.turn=0;
+  if(left<.12||left<.6&&A.v<.3){A.ph=1;A.t=0;A.s=sStop;A.v=0}
+  X=A.x;Y=A.s-M.lodge-57;H=A.yaw;v=A.v;
+ }
+ if(A.ph>0){
+  // then back: round a quarter circle into the row and straight on to the wheel stop
+  A.t+=h;const T=ARRIVE.back,u=clamp((A.t-ARRIVE.wait)/T),arc=R*PI/2,L=arc+ARRIVE.turn[0]-ARRIVE.bay[0],d=L*sm(0,1,u);
+  if(A.ph===1&&u>0)A.ph=2;if(A.ph===2&&u>=1)A.ph=3;
+  if(d<arc){const th=-d/R;X=ARRIVE.turn[0]+R*cos(th);Y=ARRIVE.turn[1]+R*sin(th);H=-th}else{X=ARRIVE.turn[0]-(d-arc);Y=ARRIVE.turn[1]-R;H=PI/2}
+  if(A.ph===1){const q=sm(0,ARRIVE.wait,A.t);X=mix(A.x,X,q);H=mix(A.yaw,H,q)}
+  v=L*6*u*(1-u)/T;r.turn=A.ph===2&&d<arc?-.85:0;
+  r.brake=A.ph===2?.3:A.t-ARRIVE.wait-T<1.2?1:0;
+  arriveCam=A;A.w=sm(0,1,clamp(A.t/(ARRIVE.wait+T*.96)));
+ }
+ A.X=X;A.Y=Y;r.s=M.lodge+57+Y;r.x=X;r.yaw=H;r.v=v;r.vel=0;r.damage=0;r.skid=0;
+ r.still=A.ph===3?(r.still||0)+h:0;
+ if(!(r.still>.9))r.end=min(r.end,ARRIVE.hold)
+}
 // The page is part of the story's run when its address carries m= (ROUTE.run is for tests)
 const inRun=()=>hashArg.m!==undefined||!!RT.run;
-// Theo, only in the run: his silver motorcycle leaves first and turns right at the first cross street. He knows a shortcut.
-const THEO={s:13,x:2.7,turn:249,R:9};
-function theoRides(r,h){if(!inRun()||r.end)return;const d=r.theo||0,v=min(sqrt(16+24*d),35,sqrt(13*13+2*9*max(0,THEO.turn-THEO.s-d)));r.theo=d+h*(d>THEO.turn-THEO.s+14?min(28,13+(d-THEO.turn+THEO.s-14)*.3):v);r.theoB=d>1&&v<34&&v>13.2&&d>90;r.theoV=(r.theo-d)/max(h,1e-4)}
+// Theo: his silver motorcycle (Gemini's #c9ccd2), out of Siberia's bike door (landmarks.js siberiaFront), waits in the street beside the Porsche's
+// door for the talk on the grid. He leaves first: he pulls away during his last line, before the lights, and rides ahead of the Porsche down
+// Kessler Street, near enough to be seen, then brakes and turns right into the first cross street (s 262). He knows a shortcut.
+// He paces himself on the car: he means to be into his turn with the car about 32 m behind (THEO.lead), so he is in the picture all the way and clear of
+// it as it goes by; he never drops under 14 m/s, and if a car boosting off the line catches him anyway he moves over to the kerb and lets it by.
+const THEO={s:2,x:3.3,turn:249,R:14,head:2,vt:14,acc:10,br:9.5,top:46,lead:32,paint:'#c9ccd2'};
+// before the lights the car stands still: he rolls off at up to 14 m/s, `head` seconds before GO
+const theoPre=t=>{t=max(0,t);return t<14/6?3*t*t:49/3+14*(t-14/6)};
+// seconds to cover L metres from speed v, riding at most c and arriving at the corner at THEO.vt
+function theoTime(L,v,c){const {acc:A,br:B,vt:V}=THEO;c=max(c,V);const d1=abs(c*c-v*v)/(2*(v<c?A:B)),d3=(c*c-V*V)/(2*B);
+ if(d1+d3>L){const p=sqrt(max(V*V,v*v,(2*A*B*L+B*v*v+A*V*V)/(A+B)));return max(0,p-v)/A+(p-V)/B}
+ return abs(c-v)/(v<c?A:B)+(L-d1-d3)/c+(c-V)/B}
+// seconds the car needs for P metres from speed v, pulling as it does now (pa) and losing pull with speed as the 911 does flat out (racekit/race.js)
+function carTime(P,v,pa){const full=u=>max(.5,9.1-u*.068-u*u*.00168),k=clamp(pa/full(v),0,1.8);let t=0,x=0;while(x<P&&t<30){v+=k*full(v)*.05;x+=max(v,1)*.05;t+=.05}return t}
+function theoRides(r,h){
+ if(r.end)return;const T=THEO,run=T.turn-T.s;
+ if(r.theo===undefined){r.theo=theoPre(T.head);r.theoV=min(14,6*T.head);r.theoX=T.x;r.pa=3;r.pv=r.v}
+ const d=r.theo;let v=r.theoV;r.pa+=((r.v-r.pv)/max(h,1e-4)-r.pa)*min(1,3*h);r.pv=r.v;   // how hard the car is pulling, smoothed
+ if(d<run){
+  // when will the car be THEO.lead short of the corner? ride at the speed that has him there then
+  const P=T.turn-T.lead-r.s,when=carTime(P,r.v,r.pa);let lo=T.vt,hi=T.top;
+  for(let i=0;i<14;i++){const m=(lo+hi)/2;if(theoTime(run-d,v,m)>when)lo=m;else hi=m}
+  const want=min(lo,sqrt(T.vt**2+2*T.br*(run-d)));v=v<want?min(want,v+T.acc*h):max(want,v-T.br*1.4*h);
+  const gap=T.s+d-r.s;r.theoX=ease(r.theoX,gap<16&&gap>-10?5.3:T.x,2.5,h)
+ }else v=min(28,v+5*h);
+ r.theoB=v<r.theoV-h*.5;r.theo=d+v*h;r.theoV=v}
+// where he is: d metres along his way, before the lights from the clock, then from the race
+function theoAt(t){
+ if(typeof r==='undefined'||!r||r.s>700)return null;const T=THEO,run=T.turn-T.s,arc=T.R*PI/2,go=r.theo!==undefined&&t>=21;
+ const d=go?r.theo:theoPre(t-21+T.head),v=go?r.theoV:min(14,6*max(0,t-21+T.head)),x0=go?r.theoX:T.x,f=clamp((d-run)/T.R,0,PI/2),u=max(0,d-run-arc);if(u>104)return null;
+ const L=.66*sm(run-8,run+3,d)*(1-sm(run+arc-4,run+arc+7,d)),s=T.s+min(d,run)+T.R*sin(f),x=x0+T.R*(1-cos(f))+u,M=surface(s,x,f);
+ return {d,v,s,x,f,L,M,brake:go&&r.theoB?.9:t>21-T.head?.12:.9}}
+// he is one of the vehicles in view: drawn with the others, his head lamp's pool on the road while he is on it, and his lamps as halos
+function theoFleet(t,F){
+ const o=theoAt(t);if(!o)return;const {M,s,x,f,L,d,v}=o,m=CARMESH['996'],e=sub([M[12],M[13],M[14]],eye),D=hypot(...e);if(D>260)return;
+ fleetList.push({m,k:'bike',s,x,yaw:f,dir:1,M,d:D,vis:dot(e,fwd)>-4,lit:f>.25,rider:'theo',paint:paintOf(THEO.paint),lean:L,brake:o.brake,steer:0,cool:1,
+  P:BIKE.rival(t,d,v,L,o.brake>.5?.9:0)});
+ const nose=[M[4],M[5],M[6]];
+ for(const [p,head] of [[m.head[0],1],[m.tail[0],0]]){
+  const w=mv(M,p).slice(0,3),to=sub(eye,w),q=hypot(...to),k=dot(nose,to)/q*(head?1:-1);if(k<.03||q>330||!sightline(w,min(s,THEO.turn+4),F.eyeS))continue;const a=sm(.03,.3,k);
+  if(head)F.glow.push({p:w,c:[.8,.9,1],r:1.5,a:.42*a,min:9,far:330},{p:w,c:[1,.97,.88],r:.62,a,min:4,far:330});
+  else F.glow.push({p:w,c:[1,.096,.027],r:.85,a:(.75+.25*o.brake)*a,min:2.6,far:320})}}
+// what stands still beside the road: the cars at Summit Gas and in the car park (school.js)
 function parkedInView(){
- if(!inRun()||typeof r==='undefined'||!r||r.s>700)return [];const d=r.theo||0,run=THEO.turn-THEO.s,arc=THEO.R*PI/2,f=clamp((d-run)/THEO.R,0,PI/2),u=max(0,d-run-arc);if(u>104)return [];
- const L=.62*sm(run-9,run+3,d)*(1-sm(run+arc-3,run+arc+8,d)),s=THEO.s+min(d,run)+THEO.R*sin(f),x=THEO.x+THEO.R*(1-cos(f))+u,M=surface(s,x,f),e=sub([M[12],M[13],M[14]],eye),D=hypot(...e);if(D>240||dot(e,fwd)<-3)return [];
- return [{m:CARMESH['996'],k:'bike',s:d,M,d:D,vis:1,paint:PAINTS.silver,suit:[.22,.24,.27],brake:r.theoB?.9:.12,steer:0,lean:L,rider:'theo',P:BIKE.rival(r.time||0,d,r.theoV||0,L,r.theoB?.9:0)}]}
+ const o=[];for(const c of HOME_CARS){const m=CARMESH[c.mesh],e=sub(c.p,eye),D=hypot(...e);if(m&&D<260&&dot(e,fwd)>-6)o.push({m,k:'car',s:c.s,M:c.M,d:D,vis:1,paint:c.paint,brake:0,steer:0,lean:0})}
+ return o}
 const NOTES=[[1180,'hes on the 2nd floor'],[2900,'just got Kip. 40 demerits'],[4200,'end of our hall. WHERE ARE YOU'],[5200,'5 doors. im putting pillows in ur bed']];
 // Uphill: gravity on the throttle and on the brake, and the engine stays on the boil.
 function uphill(r,h,a){const g=grade(r.s);r.v=max(0,r.v-h*g*9.81*1.5*clamp(r.v/3));r.rpm=min(7500,r.rpm+h*max(0,g)*9000*clamp(+a.gas||0))}

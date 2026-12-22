@@ -762,9 +762,13 @@ function ctyStreetLife(){
  K.group({from:7480,to:7810,far:240},()=>{for(let s=7698;s<7780;s+=3.4)if(abs(s-7737)>8)K.post(at(s,9.8,.1),at(s,9.8,1.05),.08,ctyBRASS,7,.07);for(const s of [7712,7722,7752,7762]){const p=at(s,13.2,.1);ctyPalm(p,10+hsh(s,1)*2);ctyLit(add(p,[0,0,2]),[1,.75,.42],1.4,9)}});
  // parked cars in loose groups, never near a crossing, a bend, the tram, or Altair's kerb
  const mesh=['sedan','suv','towncar','sedan'],paint=['black','silver',[.02,.035,.08],[.12,.012,.02],'white','grey',[.015,.05,.035],[.2,.18,.15],[.05,.07,.085],'black'];let n=0;
- for(let s=6706;s<9300;s+=6.6)for(const e of [-1,1]){if(ctyNearCross(s,17)||s>6978&&s<7100||s>7680&&s<7796||e>0&&s>7316&&s<7412||s>8862&&s<8944||s>8752&&s<8790)continue;if(vn(s*.027+e*31,7)<.5||hsh(s,e+500)<.45)continue;n++;PARKED.push({mesh:mesh[floor(hsh(s,e+510)*4)],paint:paint[floor(hsh(s,e+520)*10)],s,x:e*8.06,turn:e<0?PI:0})}
+ for(let s=6706;s<9300;s+=6.6)for(const e of [-1,1]){if(ctyNearCross(s,17)||s>6978&&s<7100||s>7680&&s<7796||e>0&&s>7316&&s<7412||s>8862&&s<8984||s>8752&&s<8790)continue;if(vn(s*.027+e*31,7)<.5||hsh(s,e+500)<.45)continue;n++;PARKED.push({mesh:mesh[floor(hsh(s,e+510)*4)],paint:paint[floor(hsh(s,e+520)*10)],s,x:e*8.06,turn:e<0?PI:0})}
  for(const [x,d] of [[12.4,0]])PARKED.push({mesh:'towncar',paint:'black',s:7752,x:8.06,turn:0});
- for(const [y,mesh,paint] of [[8.4,'sedan','black'],[15,'suv','silver'],[33.6,'towncar',[.2,.18,.15]],[40.6,'sedan',[.12,.012,.02]],[47.2,'suv','black']])PARKED.push({mesh,paint,s:ctyS0+y,x:-8.06,turn:PI,keep:1});
+ // Altair's kerbs: the same cars as in ../../altair-street/street.js (car(...) under PX, and Aria's red car at 12.3 as ../../altair-one/adapt.py puts it), at y = s - ctyS0.
+ // Change one, change the other, and Aries' start in ../aries/landmarks.js (ALTAIR_KERB there). Her car keeps its own red (paint 0); the 911's place at 21.5 and the Ducati's at 17.05 are left for them.
+ for(const [e,y,mesh,paint] of [[1,4.9,'suv',[.03,.07,.05]],[1,12.3,'aria',0],[1,31.6,'towncar',[.012,.012,.016]],[1,38.9,'suv',[.2,.21,.23]],[1,45.4,'sedan',[.02,.035,.1]],[1,55.6,'e911',[.25,.26,.3]],[1,84,'sedan',[.2,.2,.22]],[1,97,'towncar',[.02,.02,.03]],[1,-4,'suv',[.02,.02,.03]],
+  [-1,8.4,'sedan',[.018,.018,.022]],[-1,15,'suv',[.3,.3,.32]],[-1,33.6,'towncar',[.22,.2,.17]],[-1,40.6,'sedan',[.16,.02,.03]],[-1,47.2,'suv',[.015,.016,.02]],[-1,56.2,'e911',[.02,.02,.026]],[-1,92,'suv',[.05,.05,.06]],[-1,-8,'sedan',[.25,.25,.27]]])
+  PARKED.push({mesh,paint,s:ctyS0+y,x:e*8.06,turn:e<0?PI:0,keep:1});
  CTY.parked=n;
  // steam from the grates
  for(const [s,x,h,w,c] of [[6742,7.9,5.5,3,[.2,.13,.08]],[6868,-6.2,6,3.2,[.15,.15,.12]],[6960,8,5,2.8,[.2,.12,.08]],[7040,-11.5,7,3.6,[.24,.14,.08]],[7172,7.6,6,3,[.2,.1,.14]],[7262,-8,5.5,3,[.2,.12,.12]],[7422,-7.6,6,3.2,[.12,.15,.2]],[7556,7.8,6,3,[.2,.13,.08]],[7640,-8,5,2.8,[.2,.1,.12]],[7770,-9,6,3,[.18,.14,.1]],[7876,7.4,6.5,3.2,[.14,.16,.16]],[7960,-8,5.5,3,[.17,.14,.1]],[8110,8,6,3,[.15,.15,.16]],[8238,-7.6,6,3,[.18,.14,.1]],[8330,8,5.5,3,[.18,.14,.1]],[8730,-7.8,6,3,[.2,.14,.08]],[8850,-8,5,2.6,[.14,.12,.14]],[9010,7.6,6,3,[.16,.13,.1]]])
@@ -929,7 +933,7 @@ function ctyAltair(){
   post(F(-31.2,-3.9,.15),F(-31.2,-3.9,2.6),.035,[.4,.42,.44],5,.035,71);ctyPic(F,'npark',-31.2,2.25,.52,.7,-3.94,[.7,.7,.7]);
   // the doorman, two with the valet, a driver waiting, two friends in the line
   const W=(u,v,h,o)=>ctyMan(K.frameAt(F(u,v,.15),heading(ctyS0)+PI/2+h),o);
-  W(m-1.75,-.95,.3,{who:'door'});W(-29.75,-2.25,.9,{who:'m1',talk:1});W(-30.5,-1.65,-2.2,{who:'m7'});W(-33.2,-3.85,1,{who:'m5'});
+  W(m-1.75,-.95,.3,{who:'altairdoor'});W(-29.75,-2.25,.9,{who:'m1',talk:1});W(-30.5,-1.65,-2.2,{who:'m7'});W(-33.2,-3.85,1,{who:'m5'});
   W(m+1.88,-1.42,-1.3,{who:'w1',talk:1});W(m+2.95,-1.5,-1.5,{who:'w5'});W(-44,-3.1,1.6,{who:'w4'});W(-39,-1.2,.2,{who:'m2'})});
  // --- MARLOWE EXCHANGE, y 33.5 to 50: tall clear glass, a white hall ---
  const mx=ctyMake({P:lot(1,33.5,50,26),c:[.1,.11,.13],tr:[.33,.33,.34],st:62,fl:16,seed:22,zb:8.3,base:'bank',crown:'mech',tiers:[[10,0],[6,2.5]]});

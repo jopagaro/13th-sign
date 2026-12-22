@@ -54,16 +54,79 @@ const tuft=(x,y,z,h,c)=>card(x,y,z-.04,h,h*.55,c,FL(3,1),rnd()*PI);
 function shrub(x,y,z,r,c,cell=2,n=12){for(let i=0;i<n;i++){const a=i*2.4+rnd(),e=rnd();bough([x+cos(a)*r*.18*e,y+sin(a)*r*.18*e,z+r*.10],a,r*(.75+.5*rnd()),.15+1.5*e*e,(rnd()-.5)*2.2,FL(cell,1),mul(c,.62+.5*rnd()))}}
 function boulder(x,y,z,r,id,c=[.80,.76,.68],k=8){const P=(a,b)=>{const t=a/6*TAU+hsh(id,9),f=b/3*PI/2,g=r*(.82+.36*hsh(id+(a%6)*3,b+1));return {p:[x+cos(t)*cos(f)*g*1.15,y+sin(t)*cos(f)*g,z+sin(f)*g*.72],N:[cos(t)*cos(f),sin(t)*cos(f),sin(f)]}};
  for(let b=0;b<3;b++)for(let a=0;a<6;a++){const A1=P(a,b+1),B=P(a+1,b+1),C=P(a+1,b),D=P(a,b);K.q4(A1.p,B.p,C.p,D.p,[a/6*r,b*.3*r],[(a+1)/6*r,b*.3*r],[(a+1)/6*r,(b+1)*.3*r],[a/6*r,(b+1)*.3*r],c,k,[A1.N,B.N,C.N,D.N])}}
+// ----- the trees' own picture, painted when the page starts: 1024 x 1024, four cells of 512 -----
+// 2048 x 1024, cells of 512: (0,0) and (1,0) clumps of valley-oak leaves, lit from above, for the crowns built close by; (2,0), (3,0) and (0,1) whole oaks, for the hills; (1,1) an Italian cypress; (2,1) a round bush
+function oakArt(){
+ const cv=document.createElement('canvas');cv.width=2048;cv.height=1024;const g=cv.getContext('2d');let sd=77;const R=()=>((sd=Math.imul(1664525,sd)+1013904223|0)>>>0)/4294967296;
+ const col=(r,gg,b,k)=>`rgb(${Math.min(255,r*k)|0},${Math.min(255,gg*k)|0},${Math.min(255,b*k)|0})`;
+ // a leaf: a small lobed oval, its colour from the palette, lighter where the light falls (l from 0 to 1)
+ const PAL=[[60,68,40],[72,78,46],[52,60,34],[82,86,52],[94,90,58],[104,98,62],[66,74,40],[48,54,34]];
+ const leaf=(x,y,s,a,l,autumn=.12)=>{const p=R()<autumn?[128+30*R(),108+24*R(),66+16*R()]:PAL[(R()*PAL.length)|0],k=.38+1.05*l+.12*(R()-.5);g.fillStyle=col(...p,k);g.save();g.translate(x,y);g.rotate(a);g.beginPath();
+  g.ellipse(0,0,s,s*.55,0,0,6.283);g.ellipse(-s*.45,s*.35,s*.45,s*.3,.5,0,6.283);g.ellipse(s*.2,-s*.4,s*.45,s*.3,-.4,0,6.283);g.fill();g.restore()};
+ // a cluster of leaves on a sphere seen from the side: (cx, cy) centre, r radius; leaves further back are painted first and darker
+ const blob=(cx,cy,r,n,s,lift=0)=>{const L=[];for(let i=0;i<n;i++){let u,v,w;do{u=R()*2-1;v=R()*2-1}while(u*u+v*v>1);w=Math.sqrt(1-u*u-v*v);
+   // the edge is ragged: some leaves stand out past it
+   const k=1+.18*(R()-.3);L.push([cx+u*r*k,cy+v*r*k*.86,w,u,v])}
+  L.sort((a,b)=>a[2]-b[2]);for(const [x,y,w,u,v] of L){const l=Math.max(0,Math.min(1,.12+.30*w+.42*(-v*.75-u*.3)+lift+.22*(R()-.5)));leaf(x,y,s*(.7+.6*R()),R()*6.283,l,.06)}};
+ const twig=(x0,y0,x1,y1,w,c='#3a2e24')=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2+(R()-.5)*40,(y0+y1)/2+(R()-.5)*30,x1,y1);g.stroke()};
+ // the two clumps: a dome of five to seven smaller clusters, twigs underneath
+ for(const [ox,seed] of [[0,11],[512,29]]){sd=seed;const cx=ox+256,cy=290;
+  for(let i=0;i<7;i++)twig(cx+(R()-.5)*60,500,cx+(R()-.5)*320,cy+(R()-.5)*120,3+R()*3);
+  const B=[[0,0,150]];for(let i=0;i<6;i++){const a=-Math.PI*(.1+.8*R()),d=90+60*R();B.push([Math.cos(a)*d*1.2,Math.sin(a)*d*.8+40,70+50*R()])}
+  B.sort((a,b)=>b[1]-a[1]);for(const [x,y,r] of B)blob(cx+x,cy+y,r,Math.round(r*r*.17),7,(-y/200)*.2)}
+ // whole oaks: a short trunk forking low into heavy limbs, a crown wider than it is tall (cw: half its width, ch: half its height, top: where its middle is), its lower edge flat-ish
+ const whole=(ox,oy,seed,cw,ch,top,lean=0)=>{sd=seed;const cx=ox+256,base=oy+505;g.fillStyle='#2f261e';
+  const limb=(x0,y0,x1,y1,w0,w1)=>{g.beginPath();const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;g.moveTo(x0+nx*w0,y0+ny*w0);g.quadraticCurveTo((x0+x1)/2+nx*w0*.6+(R()-.5)*20,(y0+y1)/2+ny*w0*.6,x1+nx*w1,y1+ny*w1);g.lineTo(x1-nx*w1,y1-ny*w1);g.quadraticCurveTo((x0+x1)/2-nx*w0*.6,(y0+y1)/2-ny*w0*.6,x0-nx*w0,y0-ny*w0);g.fill()};
+  const fk=oy+top+ch*.75;limb(cx,base,cx+lean*.3,fk,22,15);for(let i=0;i<6;i++){const x=(i%2?1:-1)*cw*(.25+.5*R())+lean,y=oy+top+ch*(.1-.5*R());limb(cx+lean*.3,fk,cx+x,y,13,6);limb(cx+x,y,cx+x*1.05+(R()-.5)*30,y-40-30*R(),6,2)}
+  const B=[];for(let i=0;i<34;i++){const a=Math.PI*(1.02+.96*R()),d=R()**.55,r=40+34*R();B.push([Math.max(-250+r,Math.min(250-r,Math.cos(a)*d*cw+lean*(1-d))),oy+top+20+Math.sin(a)*d*ch,r])}
+  B.sort((a,b)=>b[1]-a[1]);for(const [x,y,r] of B)blob(cx+x,y,r,Math.round(r*r*.22),5,(oy+top-y)/400)};
+ whole(1024,0,5,215,180,250);whole(1536,0,6,165,165,265,-20);whole(0,512,7,190,150,290,30);
+ // an Italian cypress: tall, narrow, a rounded point; made of upright sprays, each lit on the side towards the light, dark in the gaps between them
+ {sd=9;const cx=512+256,top=512+14,bot=512+506;const W=y=>{const t=(y-top)/(bot-top);return 70*Math.pow(Math.sin(Math.min(1,t*1.25)*Math.PI*.5),.6)*(1-.28*t)+3};
+  g.fillStyle='#141c10';g.beginPath();g.moveTo(cx,top+6);for(let y=top+6;y<=bot;y+=6)g.lineTo(cx+W(y)*.72,y);for(let y=bot;y>=top+6;y-=6)g.lineTo(cx-W(y)*.72,y);g.fill();
+  const CP=[[46,62,32],[58,74,38],[40,54,28],[66,82,42],[78,90,48],[52,64,30]];
+  const L=[];for(let i=0;i<1500;i++){const y=top+(bot-top)*R()**.85,w=W(y),u=(R()*2-1)*1.04;L.push([cx+u*w,y,Math.sqrt(Math.max(0,1-u*u)),u])}L.sort((a,b)=>a[2]-b[2]);
+  for(const [x,y,d,u] of L){const p=CP[(R()*CP.length)|0],len=16+16*R(),lean=u*.35+(R()-.5)*.3,l=Math.max(0,.18+.62*d+.30*(-u)-.12*(y-top)/(bot-top));
+   // a spray: a dark underside, then a few lit strokes from its foot up
+   g.save();g.translate(x,y);g.rotate(lean);g.fillStyle=col(...p,.35+.4*l);g.beginPath();g.ellipse(0,-len*.4,5.5,len*.62,0,0,6.283);g.fill();
+   for(let k=0;k<5;k++){g.fillStyle=col(...CP[(R()*CP.length)|0],.55+.95*l*(.7+.5*R()));g.beginPath();g.ellipse((R()-.5)*6,-len*(.2+.5*R()),1.6+R(),len*(.18+.14*R()),(R()-.5)*.5,0,6.283);g.fill()}g.restore()}}
+ // a round bush: coyote brush, dull green, on the hills and by the road
+ {sd=13;blob(1024+256,512+330,170,4200,5,.05);blob(1024+170,512+380,110,1800,5,0);blob(1024+350,512+390,100,1500,5,0)}
+ return cv}
 const BARK=[.50,.47,.44],OAKLEAF=[.50,.58,.36];
-// a valley oak: a short thick trunk, limbs spreading wide, a broad dome of small dark leaves. r: how far the crown reaches; hero: more of everything (the two over the table)
+// cells of the trees' picture (k 28): two clumps of leaves, a whole oak, a cypress
+const CELL=(i,j)=>[i*.25+.0015,j*.5+.003,(i+1)*.25-.0015,(j+1)*.5-.003],OAKC=[CELL(0,0),CELL(1,0)],OAKW=[CELL(2,0),CELL(3,0),CELL(0,1)],CYPW=CELL(1,1),BUSH=CELL(2,1);
+// a card of the trees' picture centred at o, w wide and h high, facing az; N at its four corners (spherical, from the crown's middle); col: tint and, in alpha, how much open sky it sees
+function leafCard(o,az,w,h,tilt,cell,col,N){const U=[cos(az)*w/2,sin(az)*w/2,0],V=[-sin(az)*sin(tilt)*h/2,cos(az)*sin(tilt)*h/2,cos(tilt)*h/2];
+ K.q4(add(sub(o,U),V),add(add(o,U),V),sub(add(o,U),V),sub(sub(o,U),V),[cell[0],cell[1]],[cell[2],cell[1]],[cell[2],cell[3]],[cell[0],cell[3]],col,28,N)}
+// a valley oak: a short thick trunk forking low into three to five heavy limbs that climb and then reach out level; a broad dome of clumps of small leaves on them.
+// r: how far the crown reaches; hero: more of everything (the two over the table)
 function oak(x,y,z,r,hero=false){
- const {post}=K,h1=hero?3.5:max(2.1,r*.27),lean=[(hsh(x,y)-.5)*.6,(hsh(y,x)-.5)*.6],top=[x+lean[0],y+lean[1],z+h1];post([x,y,z-.6],top,r*.04+.17,BARK,7,r*.03+.12,3);
- const L=hero?8:5,c=mul(OAKLEAF,.78+.3*hsh(x+1,y)),pick=()=>FL(rnd()<.7?3:2,0);
- for(let i=0;i<L;i++){const a=i/L*TAU+hsh(x,i)*.8,e=.55+.4*hsh(i,y),end=[top[0]+cos(a)*r*e*.72,top[1]+sin(a)*r*e*.72,z+h1+r*(.16+.22*hsh(i,x))];post(top,end,r*.016+.07,BARK,5,r*.006+.03,3);
-  const n=hero?30:11;for(let j=0;j<n;j++){const q=.3+.7*rnd(),b=a+(rnd()-.5)*2.6,o=add(lerp(top,end,q),[(rnd()-.5)*r*.22,(rnd()-.5)*r*.22,(rnd()-.35)*.9]);o[2]=max(o[2],z+h1-.15);
-   bough(o,b,r*(.24+.2*rnd()),.08+.45*rnd()*rnd(),(rnd()-.5)*1.4,pick(),mul(c,.72+.42*rnd()))}}
- // the top of the dome
- for(let j=0;j<(hero?26:9);j++){const b=rnd()*TAU,q=rnd(),o=[top[0]+cos(b)*r*.38*q,top[1]+sin(b)*r*.38*q,z+h1+r*(.28+.16*rnd())];bough(o,b,r*(.26+.2*rnd()),.2+.4*rnd(),(rnd()-.5)*1.2,pick(),mul(c,.85+.35*rnd()))}}
+ const {post}=K,h1=hero?2.9:max(1.8,r*.24),lean=[(hsh(x,y)-.5)*.7,(hsh(y,x)-.5)*.7],fork=[x+lean[0]*.4,y+lean[1]*.4,z+h1],tr=r*.05+.24;
+ // the trunk, wider at the foot, and the roots spreading into the ground
+ post([x,y,z-.5],[x,y,z+.5],tr*1.35,BARK,10,tr*1.05,3);post([x,y,z+.5],fork,tr*1.05,BARK,10,tr*.9,3);
+ for(let i=0;i<5;i++){const a=i/5*TAU+hsh(i,x)*.8;post([x+cos(a)*tr*.4,y+sin(a)*tr*.4,z+.55],[x+cos(a)*tr*2.6,y+sin(a)*tr*2.6,z-.12],tr*.42,BARK,5,tr*.12,3)}
+ const L=hero?5:3+floor(hsh(x,y)*2.99),C=[x+lean[0],y+lean[1],z+h1+r*.34],RX=r*.92,RZ=r*.42,tips=[];
+ for(let i=0;i<L;i++){const a=i/L*TAU+hsh(x,i)*1.1,out=r*(.55+.25*hsh(i,y)),up=r*(.30+.16*hsh(y,i));let p=fork,rad=tr*(L>3?.62:.7);
+  for(let j=1;j<=4;j++){const q=j/4,d=out*q,b=a+.18*sin(j*1.7+i),np=[fork[0]+cos(b)*d,fork[1]+sin(b)*d,z+h1+up*(1-(1-q)**2.2)-r*.05*q*q];post(p,np,rad,BARK,j<3?7:5,rad*.74,3);
+   if(j===2||j===3){const c=a+(hsh(i,j)-.5)*2.2,l=r*(.22+.12*hsh(j,i));post(np,[np[0]+cos(c)*l,np[1]+sin(c)*l,np[2]+l*.45],rad*.5,BARK,4,rad*.2,3)}
+   p=np;rad*=.74}tips.push(p)}
+ // the crown: clumps over the outside of a flattened dome, more of them up top; the ones inside see less sky
+ const n=round((hero?2.2:1.3)*(r*r*.9+20)),M=hero?14:6+floor(r*.6),sub=[];
+ for(let i=0;i<M;i++){let u,v,w;do{u=rnd()*2-1;v=rnd()*2-1;w=rnd()*1.2-.3}while(u*u+v*v+w*w>1||u*u+v*v+w*w<.45);sub.push([u*.8,v*.8,w*.8,.28+.22*rnd()])}
+ for(let i=0;i<n;i++){const S_=sub[i%M];let u,v,w;do{u=rnd()*2-1;v=rnd()*2-1;w=rnd()*2-1}while(u*u+v*v+w*w>1);u=S_[0]+u*S_[3];v=S_[1]+v*S_[3];w=S_[2]+w*S_[3]*.8;
+  const o=[C[0]+u*RX,C[1]+v*RX,C[2]+w*RZ],sz=r*(.17+.11*rnd()),Nn=unit([u*.75+(u-S_[0])*.8,v*.75+(v-S_[1])*.8,(w*1.4+.3)*.75+(w-S_[2])*.8]),sky=clamp(.25+.5*hypot(u,v,w)+.3*w+.25*hypot(u-S_[0],v-S_[1],w-S_[2])/S_[3]),tint=mul([.94,.96,.86],.9+.2*rnd());
+  tint[3]=sky;leafCard(o,rnd()*PI,sz,sz*.86,(rnd()-.5)*.6,OAKC[i&1],tint,Nn)}
+ // a few clumps low down round the limbs' ends, where the crown hangs over
+ for(const t of tips){for(let k=0;k<3;k++){const o=add(t,[(rnd()-.5)*r*.3,(rnd()-.5)*r*.3,.2+rnd()*.6]),sz=r*(.18+.08*rnd()),Nn=unit([o[0]-C[0],o[1]-C[1],(o[2]-C[2])*.6]);const tint=[.86,.88,.8,.36];leafCard(o,rnd()*PI,sz,sz*.86,0,OAKC[k&1],tint,Nn)}}}
+// trees on the hills, too far to need building: two cards of the picture across each other. kind 0 a valley oak, 1 a cypress; w wide and h high
+function standIn(x,y,z,w,h,kind=0,t=1){const cell=kind?CYPW:OAKW[floor(hsh(x+3,y)*3)],base=kind?.06:.03,a=hsh(x,y)*PI;
+ for(const b of [a,a+PI/2]){const U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z-h*base];const tint=kind?[.95*t,1.0*t,.88*t,.75]:[.92*t,.94*t,.84*t,.8],fl=hsh(y,x)<.5;
+  const c0=fl?cell[2]:cell[0],c2=fl?cell[0]:cell[2];K.q4(add(sub(o,U),[0,0,h]),add(add(o,U),[0,0,h]),add(o,U),sub(o,U),[c0,cell[1]],[c2,cell[1]],[c2,cell[3]],[c0,cell[3]],tint,28,[[-U[0]/w*1.2,-U[1]/w*1.2,.8],[U[0]/w*1.2,U[1]/w*1.2,.8],[U[0]/w*1.6,U[1]/w*1.6,-.2],[-U[0]/w*1.6,-U[1]/w*1.6,-.2]].map(unit))}}
+// an Italian cypress close by: four cards of the picture round a dark core, so it is round from every side
+function cypress(x,y,z,h){const w=h*.27,a=hsh(x,y)*PI;K.post([x,y,z-.2],[x,y,z+h*.78],w*.19,[.10,.12,.08],7,w*.025,5);K.post([x,y,z+h*.1],[x,y,z+h*.62],w*.27,[.12,.15,.09],7,w*.11,5);
+ for(let i=0;i<6;i++){const b=a+i*PI/6,U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z-h*.02];const tint=[.95,1.0,.88,.7];
+  K.q4(add(sub(o,U),[0,0,h]),add(add(o,U),[0,0,h]),add(o,U),sub(o,U),[CYPW[0],CYPW[1]],[CYPW[2],CYPW[1]],[CYPW[2],CYPW[3]],[CYPW[0],CYPW[3]],tint,28,[[-cos(b),-sin(b),.5],[cos(b),sin(b),.5],[cos(b),sin(b),0],[-cos(b),-sin(b),0]].map(unit))}}
 const GOLD=[[1.02,.86,.62],[.92,.80,.58],[.80,.78,.55],[1.10,.95,.70]];
 // places that keep the ground clear for themselves: [x, y, radius]
 const CLEAR=[];const keepOff=(x,y)=>CLEAR.some(([a,b,r])=>hypot(x-a,y-b)<r);
@@ -76,25 +139,36 @@ function country(){
    else if(q<.95)boulder(x,y,z-.25,.3+rnd()**2*.9,floor(rnd()*9999));
    else if(!seen.has(cell)&&d>14){seen.add(cell);oak(x,y,z,5+rnd()*5)}}
   if(p[5]%40===2)K.put()}});
- // valley oaks on the hills beyond, alone and in twos and threes
- K.group({far:2400},()=>{for(let i=0;i<260;i++){const a=rnd()*TAU,R=140+rnd()**.7*1100,x=380+cos(a)*R,y=120+sin(a)*R;if(vin(x,y)>.2||keepOff(x,y))continue;const z=ground(x,y);if(gNear<16)continue;
-  const n=rnd()<.4?1+floor(rnd()*3):1;for(let j=0;j<n;j++){const u=x+(rnd()-.5)*30*j,v=y+(rnd()-.5)*30*j;oak(u,v,ground(u,v),6+rnd()*6)}if(i%12===0)K.put()}})}
+ // valley oaks on the hills beyond: thicker on the slopes that face north and in the hollows, open grass on the ridges; in clumps, alone, or in twos and threes.
+ // Built in full within a hundred and forty metres of a road, further off two cards of the trees' picture
+ const dens=(x,y)=>{const n=HILL(x,y-15)-HILL(x,y+15);return clamp(sm(.36,.80,vn(x*.0048+4,y*.0048+9))*.9+clamp(n*.22,-.35,.45)+.06*vn(x*.03,y*.03))};
+ const spots=[];for(let i=0;i<14000;i++){const a=rnd()*TAU,R=150+rnd()**.85*2300,x=380+cos(a)*R,y=120+sin(a)*R;if(rnd()>dens(x,y)**1.6||vin(x,y)>.12||keepOff(x,y))continue;
+  const k=rnd()<.35?1+floor(rnd()*4):0;for(let j=0;j<=k;j++){const u=x+(rnd()-.5)*26*sign(j),v=y+(rnd()-.5)*26*sign(j);if(j&&vin(u,v)>.12)continue;const z=ground(u,v);if(gNear<15)continue;spots.push([u,v,z,gNear,5+rnd()*6])}}
+ let built=0;K.group({far:1600},()=>{for(const t of spots)if(t[3]<140&&built<70){built++;t.b=1;oak(t[0],t[1],t[2],t[4]);if(built%6===0)K.put()}});
+ const cells=new Map();for(const t of spots)if(!t.b){const c=floor(t[0]/320)*4096+floor(t[1]/320);cells.has(c)||cells.set(c,[]);cells.get(c).push(t)}
+ K.group({far:3600},()=>{for(const L of cells.values()){for(const [x,y,z,dn,r] of L)standIn(x,y,z,r*(1.8+.6*hsh(y,x)),r*(1.15+.5*hsh(x,y)),0,.8+.35*hsh(x,y));K.put()}});
+ country.trees=spots.length}
 // ----- the vines -----
 // leaves of late October: mostly gold, some rust, a little green left; a row's colour drifts slowly along it
-function leafCol(x,y){const n=vn(x*.021+1,y*.009),m=vn(x*.13,y*.05+3);const c=mix(0,1,n);return [mix(1.08,.98,c)*(.9+.2*m),mix(.80,.92,c)*(.9+.2*m),mix(.42,.52,c)*(.85+.3*m)]}
+// the vineyard's blocks, 24 rows by 90 m, each its own grape: 0 a red one turning crimson and rust, 1 gold, 2 still green-gold (the same sum in the shader, k 25 and 27)
+const blockOf=(x,y)=>{const h=((floor((x-1.3)/62.4)*.7548776+floor(y/90)*.5698403+.31)%1+1)%1;return h<.3?0:h<.75?1:2};
+function leafCol(x,y){const n=vn(x*.021+1,y*.009),m=vn(x*.13,y*.05+3);const c=mix(0,1,n),o=[mix(1.08,.98,c)*(.9+.2*m),mix(.80,.92,c)*(.9+.2*m),mix(.42,.52,c)*(.85+.3*m)],b=blockOf(x,y);
+ return b===0?[o[0]*1.1,o[1]*.74,o[2]*.78]:b===2?[o[0]*.86,o[1]*1.07,o[2]*.95]:o}
 function vines(){
  // which parts of each row lie near a road (built in full), further (one card), or far (the ground's pattern): [k, y0, y1, near]
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS)if(p[6]===1){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
  const k0=floor((lo[0]-110)/ROW),k1=Math.ceil((hi[0]+110)/ROW),T=new Map(),tile=(x,y)=>{const k=floor(x/64)*4096+floor(y/64);T.has(k)||T.set(k,[]);return T.get(k)};
  for(let k=k0;k<=k1;k++){const x=rowX(k);let run=null;
-  for(let y=lo[1]-110;y<hi[1]+110;y+=2){const v=vin(x,y);let dn=1e9;if(v>.5){const [d,p]=nearest(x,y);dn=d;if(p&&p[6]!==1&&d<40)dn=-1}
-   const band=v<=.5||dn<7.6||keepOff(x,y)?0:dn<30?2:dn<120?1:0;
-   if(run&&(run.band!==band||y-run.y0>=(band===2?16:32))){tile(x,run.y0).push([x,run.y0,y,run.band]);run=null}
-   if(band&&!run)run={y0:y,band}}
-  if(run)tile(x,run.y0).push([x,run.y0,hi[1]+110,run.band])}
+  let was=0;for(let y=lo[1]-110;y<hi[1]+110;y+=2){const v=vin(x,y);let dn=1e9;if(v>.5){const [d,p]=nearest(x,y);dn=d;if(p&&p[6]!==1&&d<40)dn=-1}
+   const band=v<=.5||dn<7.6||keepOff(x,y)?0:dn<30?2:dn<120?1:0,road=v>.5&&dn>=0&&dn<7.6;
+   if(run&&(run.band!==band||y-run.y0>=(band===2?16:32))){tile(x,run.y0).push([x,run.y0,y,run.band,run.e0,road&&!band]);run=null}
+   if(band&&!run)run={y0:y,band,e0:was};was=road}
+  if(run)tile(x,run.y0).push([x,run.y0,hi[1]+110,run.band,run.e0,0])}
  const {post}=K;let made=0;
  for(const list of T.values()){K.group({far:list.some(r=>r[3]===2)?380:700},()=>{
-  for(const [x,y0,y1,band] of list){
+  for(const [x,y0,y1,band,e0,e1] of list){
+   // the end of a row at the road: a thicker post, and the wire anchoring it into the ground
+   for(const [e,y,d] of [[e0,y0,-1],[e1,y1,1]])if(e){const z=ground(x,y);post([x,y,z-.2],[x,y+d*.06,z+1.95],.055,[.44,.40,.35],5,.045);post([x,y+d*.04,z+1.7],[x,y+d*1.35,z-.05],.008,[.25,.25,.26],3);made+=8}
    const n=max(1,round((y1-y0)/(band===2?4:8))),P=i=>{const y=mix(y0,y1,i/n);return [x,y,ground(x,y)]};
    for(let i=0;i<n;i++){const a=P(i),b=P(i+1),c=leafCol(x,a[1]),c2=leafCol(x,b[1]),ya=a[1]-y0,yb=b[1]-y0;
     if(band===2){const lo_=.78,hi_=1.78,w=.27;
@@ -102,7 +176,7 @@ function vines(){
      K.q4([x-w,a[1],a[2]+hi_-.06],[x-w,b[1],b[2]+hi_-.06],[x+w,b[1],b[2]+hi_-.06],[x+w,a[1],a[2]+hi_-.06],[ya+.45,.86],[yb+.45,.86],[yb+.45,.70],[ya+.45,.70],[c,c2,c2,c],27,[0,0,1]);made+=3}
     else{K.q4([x,a[1],a[2]+1.72],[x,b[1],b[2]+1.72],[x,b[1],b[2]+.70],[x,a[1],a[2]+.70],[ya,1],[yb,1],[yb,0],[ya,0],[c,c2,c2,c],27,[[1,0,.4],[1,0,.4],[1,0,.4],[1,0,.4]]);made++}}
    // stakes and the old trunks under the leaves, close to the road only
-   if(band===2)for(let y=ceil6(y0);y<y1;y+=6){const z=ground(x,y);post([x,y,z-.3],[x,y,z+1.86],.035,[.70,.62,.52],4);made+=4;
+   if(band===2)for(let y=ceil6(y0);y<y1;y+=6){const z=ground(x,y);post([x,y,z-.3],[x,y,z+1.86],.035,[.50,.46,.40],4);made+=4;
     for(const u of [1.5,3,4.5]){const yy=y+u;if(yy>=y1)break;const zz=ground(x,yy);post([x,yy,zz-.1],[x+(hsh(x,yy)-.5)*.12,yy,zz+.78],.045,[.42,.34,.27],4,.035);made+=4}}
   }});}
  return made}
@@ -127,10 +201,18 @@ function terrain(){
    if(max(...p.map(v=>v.vy))>.3)K.q4(...p,[0,0],[0,0],[0,0],[0,0],p.map(v=>[sqrt(v.vy),0,sqrt(.9),0]),25,[cn(i,j),cn(i+1,j),cn(i+1,j+1),cn(i,j+1)]);
    else K.q4(...p,[0,0],[0,0],[0,0],[0,0],p.map(v=>v.c),15,[cn(i,j),cn(i+1,j),cn(i+1,j+1),cn(i,j+1)])}K.put()}});
 }
-// the coast range far to the west and the mountains north and east, paler as they go
+// the ranges beyond, all round: the near one golden with dark oak woods in its folds, then blue ridges, then the high ones faint; the haze does the rest.
+// Each is a wall of columns from below the land up to its ridge; a face of a peak turned to the sun is lighter
 function far(){
- K.group({far:3e4,flat:1},()=>{const O=[380,120];for(const [R0,h0,n,c] of [[3600,260,5,[.42,.46,.40]],[6400,520,3.4,[.52,.58,.64]],[10500,900,2.2,[.62,.70,.82]]]){const z=t=>h0*(.25+.8*vn(t*n+R0,1)+.25*vn(t*n*4.1,R0))-20,P=(t,h)=>[O[0]+sin(t)*R0,O[1]+cos(t)*R0,h];
-  for(let t=0;t<TAU;t+=.02){const k=.97+.06*vn(t*40,R0);K.q4(P(t,z(t)),P(t+.02,z(t+.02)),P(t+.02,-60),P(t,-60),[0,0],[0,0],[0,0],[0,0],[mul(c,k),mul(c,k),mul(c,1.1),mul(c,1.1)],19,[0,0,1])}K.put()}})}
+ K.group({far:3e4,flat:1},()=>{const O=[380,120],SH=[sin(SUNH),cos(SUNH)];
+  for(const [R0,h0,n,gold,wood,base] of [[3300,330,5.5,[.50,.40,.22],[.13,.15,.08],[.42,.38,.28]],[5600,600,3.4,[.30,.32,.30],[.16,.20,.20],[.36,.40,.42]],[9400,1150,2.2,[.36,.42,.52],[.30,.36,.46],[.46,.52,.62]]]){
+   const rid=t=>{let s=0,a=1,f=n;for(let o=0;o<4;o++){s+=a*(1-abs(2*vn(t*f+R0*.001+o*7.3,o*3.1)-1));a*=.5;f*=2.3}return s/1.875};
+   const z=t=>h0*(.12+1.0*rid(t)**1.6*(.55+.45*vn(t*n*.31,R0*.002)))-20,P=(t,h)=>[O[0]+sin(t)*R0,O[1]+cos(t)*R0,h],dt=.005;
+   for(let t=0;t<TAU;t+=dt){const z0=z(t),z1=z(t+dt),sl=(z1-z(t-dt))/(2*dt*R0),T=[cos(t),-sin(t)],lit=clamp(.5-(T[0]*SH[0]+T[1]*SH[1])*clamp(sl*2.5,-1,1)*.5),w=vn(t*60+R0,2)*.6+vn(t*190,R0)*.4;
+    const top=mul(lerp(gold,wood,sm(.35,.75,w)),.72+.56*lit),mid=mul(lerp(gold,wood,.55+.3*w),.8+.3*lit);
+    const m0=z0*.55-10,m1=z1*.55-10;
+    K.q4(P(t,z0),P(t+dt,z1),P(t+dt,m1),P(t,m0),[0,0],[0,0],[0,0],[0,0],[top,top,mid,mid],19,[0,0,1]);
+    K.q4(P(t,m0),P(t+dt,m1),P(t+dt,-60),P(t,-60),[0,0],[0,0],[0,0],[0,0],[mid,mid,base,base],19,[0,0,1])}K.put()}})}
 
 // ----- the roads and their edges -----
 // the county road is asphalt with a yellow line; inside the gate the road is dirt (k 26); how wide each is paved

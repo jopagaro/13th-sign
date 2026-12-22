@@ -59,8 +59,8 @@ let atlasTex,decorTex,gridA,gridB;
 
 // ---------- light: the measured daylight as two small volumes, and the sun's shadow map of the building ----------
 function volume(d,[a,b,c]){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,a,b,c,0,gl.RGBA,gl.UNSIGNED_BYTE,d);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_3D,p,gl.LINEAR);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(gl.TEXTURE_3D,p,gl.CLAMP_TO_EDGE);return t}
-const LB=DATA.light,SMN=2048,smM=(()=>{const c=[27.2,-6,6.2],V=look([c[0]+SUN[0]*30,c[1]+SUN[1]*30,c[2]+SUN[2]*30],c),b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const x of [20.3,34.2])for(const y of [-19.95,7])for(const z of [.2,13])for(let i=0;i<3;i++){const v=V[i]*x+V[4+i]*y+V[8+i]*z+V[12+i];b[i]=min(b[i],v);b[i+3]=max(b[i+3],v)}
- const o=new Float32Array(16),s=i=>2/(b[i+3]-b[i]),m=i=>-(b[i+3]+b[i])/(b[i+3]-b[i]);o[0]=s(0);o[12]=m(0);o[5]=s(1);o[13]=m(1);o[10]=-s(2);o[14]=-m(2);o[15]=1;return mmul(o,V)})();
+const LB=DATA.light,SMN=2048,sunM=SUN=>{const c=[27.2,-6,6.2],V=look([c[0]+SUN[0]*30,c[1]+SUN[1]*30,c[2]+SUN[2]*30],c),b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const x of [20.3,34.2])for(const y of [-19.95,7])for(const z of [.2,13])for(let i=0;i<3;i++){const v=V[i]*x+V[4+i]*y+V[8+i]*z+V[12+i];b[i]=min(b[i],v);b[i+3]=max(b[i+3],v)}
+ const o=new Float32Array(16),s=i=>2/(b[i+3]-b[i]),m=i=>-(b[i+3]+b[i])/(b[i+3]-b[i]);o[0]=s(0);o[12]=m(0);o[5]=s(1);o[13]=m(1);o[10]=-s(2);o[14]=-m(2);o[15]=1;return mmul(o,V)};let smM=sunM(SUN);
 const sunTex=(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT16,SMN,SMN);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return t})();
 function sunShadows(){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sunTex,0);gl.drawBuffers([gl.NONE]);gl.viewport(0,0,SMN,SMN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,smM);
  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(0,0);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,solidN);if(props)props.depth();gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f)}
@@ -68,7 +68,15 @@ function sunShadows(){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAME
 // (the library's, 2: no beam of their own, its dusty air follows the sun's shadow map instead)
 const LW=[...LWIN.map(c=>[[LX0-.3,c,LWW/2-.04,LSILL],[LSPR+1.6,0,1.1,2]]),...LEW.flatMap(c=>[[[LX1+.3,c,LEWW/2,Z0+1.1],[Z0+3.1,0,.7,2]],[[LX1+.3,c,LEWW/2,GZ+1.2],[GZ+3.4,0,.7,2]]])];
 const WNv=new Float32Array([22,5.7,.66,Z3+1.09, 20.4,0,1.62,6.98, 20.4,0,1.14,Z0, 34.2,2.5,1.5,Z3+.9,...LW.flatMap(q=>q[0])]),WQv=new Float32Array([Z3+3.26,.020,1,1, 11.6,.0085,1,0, 4.2,0,0,0, Z3+3.16,0,.8,1,...LW.flatMap(q=>q[1])]);
-const EXPO=1.5,LIGHT={sunD:SUN,sunC:[3.6,2.75,1.65],fogC:[.62,.56,.45,.006]};
+const EXPO=1.5,LIGHT={sunD:SUN,sunC:[3.6,2.75,1.65],fogC:[.62,.56,.45,.006],morn:[0,0,0,0]};
+// Saturday morning (ENV.morning, set by the opening's director): the sun is low in the east-south-east, as on the quad (../../courtyard/layout.js, HOURS.morning), and comes in
+// only by the east windows (the corridor's bay, the library's sashes); the west windows and the great window show a bright sky and no sun, so their beams and dust go.
+// The measured daylight is the same sky, a little cooler. Friday is the light above, untouched.
+const AM={sunD:[.660,-.500,.560],sunC:[3.5,3.0,2.25],fogC:[.58,.60,.62,.006],morn:[-.17,-.05,.13,1]},PM={...LIGHT};let mornNow=0,booted=false;
+function morning(on){on=on?1:0;if(on===mornNow)return;mornNow=on;Object.assign(LIGHT,on?AM:PM);smM=sunM(LIGHT.sunD);WQv[1]=on?0:.020;WQv[5]=on?0:.0085;if(booted)reshadow()}
+// the shadow map drawn again in the middle of someone else's frame: the whole of it (no scissor), and what was bound put back
+function reshadow(){const sc=gl.isEnabled(gl.SCISSOR_TEST),bl=gl.isEnabled(gl.BLEND),fb=gl.getParameter(gl.FRAMEBUFFER_BINDING),v=gl.getParameter(gl.VIEWPORT),dm=gl.getParameter(gl.DEPTH_WRITEMASK),df=gl.getParameter(gl.DEPTH_FUNC);
+ gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);sunShadows();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(v[0],v[1],v[2],v[3]);gl.depthMask(dm);gl.depthFunc(df);if(sc)gl.enable(gl.SCISSOR_TEST);if(bl)gl.enable(gl.BLEND)}
 // dust in the two beams
 const BEAM=[[22.05,5.05,6.35,Z3+1.1,Z3+3.2],[20.9,-1.55,1.55,7,11.4]],motes=[];for(let i=0;i<130;i++){const b=BEAM[i%5?1:0];motes.push({b,u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}
 for(let i=0;i<170;i++){const c=LWIN[i%3];motes.push({b:[LX0,c-1.25,c+1.25,LSILL+.1,7.7],u:random(),v:random(),t:random(),f:random(),s:.005+.008*random()})}
@@ -167,10 +175,10 @@ function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),
 let TW=1280,TH=720;
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=TW;cv.height=TH}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
- const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.12,120),view),on=ENV.doorK||0;WQv[9]=.010*on;WQv[10]=.8*on;
+ const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.12,120),view),on=ENV.doorK||0;morning(ENV.morning);WQv[9]=.010*on*(1-mornNow);WQv[10]=.8*on;
  const CH=new Float32Array(chars.flatMap(k=>k.gone||k===player&&ENV.hero<=.002?[0,0,-9]:[k.x,k.y,k.z]));
  const common=pr=>{gl.useProgram(pr.p);const u=pr.u;gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,c.eye);for(const n in LIGHT)if(u[n]){const v=LIGHT[n];v.length===3?gl.uniform3fv(u[n],v):gl.uniform4fv(u[n],v)}
-  gl.uniform1f(u.expo,EXPO);gl.uniform1f(u.doorK,on);gl.uniform1f(u.libK,libOpen?1:0);gl.uniform4fv(u.WN,WNv);gl.uniform4fv(u.WQ,WQv);gl.uniform3fv(u.chars,CH);gl.uniform3fv(u.gO,LB.o);gl.uniform3fv(u.gS,LB.n.map(n=>1/(n*LB.step)));gl.uniformMatrix4fv(u.smM,false,smM);
+  gl.uniform1f(u.expo,EXPO*(mornNow?1.12:1));gl.uniform1f(u.doorK,on);gl.uniform1f(u.libK,libOpen?1:0);gl.uniform4fv(u.WN,WNv);gl.uniform4fv(u.WQ,WQv);gl.uniform3fv(u.chars,CH);gl.uniform3fv(u.gO,LB.o);gl.uniform3fv(u.gS,LB.n.map(n=>1/(n*LB.step)));gl.uniformMatrix4fv(u.smM,false,smM);
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_3D,gridA);gl.uniform1i(u.gA,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_3D,gridB);gl.uniform1i(u.gB,6);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,sunTex);gl.uniform1i(u.sm,7);gl.activeTexture(gl.TEXTURE0)};
  gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,vp);gl.bindVertexArray(hallVao);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4);gl.drawArrays(gl.TRIANGLES,0,hallCount);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);
  common(hallPr);gl.uniform1f(hallPr.u.tm,clock);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);const S=ENV.still;gl.uniform1i(hallPr.u.still,4);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S?S.tex:decorTex);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(hallPr.u.stillK,S?1:0);if(S)gl.uniformMatrix4fv(hallPr.u.stillM,false,S.M||(S.M=mmul(persp(S.fov,S.asp,.1,500),look(S.eye,S.at))));
@@ -188,7 +196,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindVertexArray(glowVao);
  // dust: specks that drift in the beams
- for(const m of motes){const t=clock*.2+m.f*9,[X,y0,y1,z0,z1]=m.b,s=.5+m.t*6+.12*sin(t*1.3),y=mix(y0,y1,m.u)+.12*cos(t),z=mix(z0,z1,m.v)+.08*sin(t*.7),q=[X+s,y+s*SUN[1]/SUN[0],z+s*SUN[2]/SUN[0]];if(q[2]<Z0+.04||hypot(q[0]-c.eye[0],q[1]-c.eye[1],q[2]-c.eye[2])>9)continue;const tw=.25+.75*(.5+.5*sin(clock*1.6+m.f*40))**2;
+ if(!mornNow)for(const m of motes){const t=clock*.2+m.f*9,[X,y0,y1,z0,z1]=m.b,s=.5+m.t*6+.12*sin(t*1.3),y=mix(y0,y1,m.u)+.12*cos(t),z=mix(z0,z1,m.v)+.08*sin(t*.7),q=[X+s,y+s*SUN[1]/SUN[0],z+s*SUN[2]/SUN[0]];if(q[2]<Z0+.04||hypot(q[0]-c.eye[0],q[1]-c.eye[1],q[2]-c.eye[2])>9)continue;const tw=.25+.75*(.5+.5*sin(clock*1.6+m.f*40))**2;
   gl.uniform3fv(glowPr.u.pos,q);gl.uniform1f(glowPr.u.size,m.s);gl.uniform3f(glowPr.u.colr,1.3*tw,1.05*tw,.7*tw);gl.drawArrays(gl.TRIANGLES,0,6)}
  // the lit wicks of the library's lamps
  if(c.eye[1]<LY1+3)for(const l of LAMPS){const q=[l.x,l.y,l.z+.27*l.s];if(hypot(q[0]-c.eye[0],q[1]-c.eye[1],q[2]-c.eye[2])>16)continue;const f=.85+.15*sin(clock*9+l.x*7)*sin(clock*5.3+l.y);gl.uniform3fv(glowPr.u.pos,q);gl.uniform1f(glowPr.u.size,.17*l.s);gl.uniform3f(glowPr.u.colr,.55*f,.33*f,.13*f);gl.drawArrays(gl.TRIANGLES,0,6)}
@@ -206,4 +214,4 @@ const LIB={
  near:[29.4,-10.2],far:[29.4,-14.6],tucker:[23.3,.9,-2.4],GZ,Z0,pale:PALE,inLib,onGallery};
 const place=(x,y,z,h,yaw=h)=>{Object.assign(player,{x,y,z,h,v:0,vx:0,vy:0,roll:0,pit:0});camX=x;camY=y;camZ=z;camYaw=yaw;camPitch=.1;lastLook=-9};
 (async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);const pics=new Image;pics.src=DATA.pics;await pics.decode();decorTex=tex(art(im,pics));
- gridA=volume(LB.a,LB.n);gridB=volume(LB.b,LB.n);if(props){props.build(program,LIGHTSF);await props.load()}sunShadows();$('toast').style.display='none';$('title').style.display='none';$('place').innerHTML='<b>Main \u00b7 the tower stair</b><span id="floor">third floor</span> \u00b7 Friday <span id="now">3:30 PM</span>'})();
+ gridA=volume(LB.a,LB.n);gridB=volume(LB.b,LB.n);if(props){props.build(program,LIGHTSF);await props.load()}sunShadows();booted=true;$('toast').style.display='none';$('title').style.display='none';$('place').innerHTML='<b>Main \u00b7 the tower stair</b><span id="floor">third floor</span> \u00b7 Friday <span id="now">3:30 PM</span>'})();

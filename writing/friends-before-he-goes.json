@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "Before he goes",
-  "when": "Friday 10:47 PM, the moment the \"front gates\" text lands. Plays in the common room if Eli is there, otherwise the five of them are in the doorway of 207 when he opens it.",
+  "when": "Friday 10:47 PM, the moment the \"lodge gate\" text lands. Plays in the common room if Eli is there, otherwise the five of them are in the doorway of 207 when he opens it.",
   "how_to_play": [
    "Play `intro`. Then the player turns to one of the friends in `turn_to` (walk up and talk, or pick from a list): play that one block only. Then play `outro`.",
    "One pass is 27 to 30 spoken lines. Julian and Sebastian have no block of their own here: turning to either plays his first vera_texted block in hall-friday-night.json, then `outro`.",
@@ -47,7 +47,7 @@
   },
   {
    "who": "ELI",
-   "text": "\"Front gates. Eleven.\""
+   "text": "\"Lodge gate. Eleven.\""
   },
   {
    "who": "SEBASTIAN",

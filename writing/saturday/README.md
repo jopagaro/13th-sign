@@ -24,7 +24,7 @@ Beside it runs a smaller story. Tripp Kingsley has wanted one thing since he was
 | **The Regents** 11:00 | To be left alone | Tripp, being nice. Charlie, answering for him | Four cars to Ellery Cove. Won: Tripp buys. Lost: Eli buys. Either way Tripp mentions "a thing in town. It's mostly families" | Tripp's manners. Sebastian in a bathrobe | Over the chowder: `do you eat crab` · `bring a friend!` |
 | **Cancer** 12:30 | To find out what Vera has told her | Lunch, again. Coralie cannot keep a secret and tries to | He learns Vera called about him three times. Charlie is at last *the friend*, meets the girl he texted eleven times, and gets into a pool | Coralie. Kevin | "Grant's doing lunch. You're coming" |
 | **Taurus** 3:00 | Not to eat any more | Grant, who waits | He just missed Vera, who left as he turned in at the gate. These people know each other | Grant, Alexander, a pair of boots, Miss Sinclair's other life | Coralie lets the name Bianca slip |
-| **Sagittarius** 5:00 | To get home and change | Fifty miles and Alexander's honesty | Somebody asks him whether he likes her. He says "Who?" | Alexander | The school at the end of the road, in the last light |
+| **Sagittarius** 5:00 | To get home and change | The other end of the coast and Alexander's honesty | Somebody asks him whether he likes her. He says "Who?" | Alexander | The school at the end of the road, in the last light |
 | **Black Tie** 6:30 | His tuxedo | Fitz is wearing it, in Carrow House | He sees the Regents when nobody is looking: Tripp ties Brooks's tie | The Regents as people. Ashby at the door, not invited | Mrs. Caldwell has signed him out until midnight |
 | **Libra** 8:00 | Vera, who is late | Thirteen at table, a bear, four pages of colors, and everybody's parents | All day turns out to have been one group. And Tripp is asked whose the red one is | Bianca, the families, Tripp's father. Vera, for the first time today | The keys, out of the scales, before eleven |
 | **Scorpio** 10:30 | Not to drop it | Scarlett, who puts out her lights | He takes the tie off. First real ride on a big motorcycle | Scarlett. Leonardo, from a distance, which is not possible | "Eight!" |
@@ -92,7 +92,7 @@ That is Sunday's 10 AM: Mrs. Thayer's list, Elliot Marsh on the bench, and the R
 | City roads (Libra, Scorpio, Leo) | The pieces exist in Keep Up, Aries and Gemini | Libra: new, short, with a fork. Scorpio: the docks and the waterfront the other way, plus the tunnel. Leo: downtown and the bridge from Keep Up, with eight on the road |
 | Outside Altair | Built | As it is, emptier. The music through the wall is already there, and gets louder at the door, which the dance needs |
 | **The long road** (Virgo) | Built the other way | Keep Up or Going Home uphill, with Vera from Keep Up as the rival |
-| Cars and motorcycles | Porsche, Tripp's car, Aria's, Charlie's, a green tourer, two motorcycles | New: Coralie's, Grant's, Alexander's, Bianca's, Leonardo's. The cream Cabriolet is Eli's own car without its roof. Aria's stays red; so does Eli's |
+| Cars and motorcycles | Porsche, Tripp's car, Aria's, Charlie's, a green tourer, two motorcycles | New: Coralie's, Grant's, Alexander's, Bianca's, Leonardo's. The cream Cabriolet is Coralie's mother's: the same model as Eli's car, without its roof. Aria's stays red; so does Eli's |
 
 ## Built so far (21 December)
 

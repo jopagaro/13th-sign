@@ -85,6 +85,55 @@ function duelPace(o,r,D,h){
  // behind the player or far ahead there is nobody to see how fast they really go
  return clamp(mix(led,own,f),ref*mix(.7,.5,sm(130,260,gap)),ref*1.1+7*sm(25,110,-gap)+4*(1-f))
 }
+// The player and one opponent touching, with equal masses: whoever runs into the other pays for it.
+// Nose to tail: the one behind is held there and loses about all it was closing at; the one in front is shoved on a little, and turned a touch
+// if it was hit on a corner. Side by side: both are pushed apart, and whoever came across into the other loses most of the speed and gets the knock.
+// The shake (r.damage) and a bike's wobble go with the fault, so being run into never costs the player. Nothing sticks, spins round or flips.
+function touchPlayer(r,o,h,W){
+ o.tc=max(0,(o.tc||0)-h);const was=o.tw;o.tw=0;
+ const [L,Wd]=reach(ME,o.k),ds=r.s-o.s,dx=r.x-o.x;
+ if(abs(ds)>=L||abs(dx)>=Wd)return;
+ o.tw=1;
+ const ended=r.end>0,side=dx<0?-1:1,bike=!!r.p,ovx=o.lx===undefined?0:clamp((o.x-o.lx)/h,-8,8);
+ if((L-abs(ds))/L<(Wd-abs(dx))/Wd){
+  // ---- nose to tail ----
+  const meBack=ds<0,c=meBack?r.v-o.v:o.v-r.v,corner=sm(.15,.7,abs(dx)/Wd);
+  if(meBack)r.s=o.s-L;else o.s=r.s-L;
+  if(c<=0)return;
+  const front=(meBack?o.v:r.v)+min(4,.35*c),back=max(0,front-.3*c-.3),turn=.07*clamp(c/8)*corner,nudge=.9*clamp(c/8)*corner;
+  if(meBack){
+   r.v=back;o.v=front;o.y-=side*turn;o.kx=clamp((o.kx||0)-side*nudge,-4,4);
+   if(!ended&&c>.8)r.damage=max(r.damage,clamp(.15+c/12))}
+  else{
+   // unless the player had just swerved across into the rival's nose: then it was the player's doing, and the player pays
+   const cut=sm(1.2,3,max(0,-side*r.vel))*(1-corner*.5);
+   o.v=mix(back,o.v-.15*c,cut);r.v=mix(front,r.v-.45*c,cut);o.br=1;
+   if(bike)r.vel=side*nudge;else{r.yaw+=side*turn*(1+2*cut);r.vel+=side*nudge}
+   if(!ended)r.damage=max(r.damage,mix(min(.22,c/30),clamp(.15+c/12),cut));   // a jolt, no more, when it was not the player's doing
+   if(o.k==='bike')o.wob=max(o.wob||0,clamp(c/10)*.6)}
+  return}
+ // ---- side by side ----
+ const pen=Wd-abs(dx),meIn=max(0,-side*r.vel),oIn=max(0,side*ovx),tot=meIn+oIn,u=max(0,-side*(r.vel-ovx));
+ // who came across: whoever moved sideways towards the other faster; when neither did, the one coming up from behind.
+ // Two cars drifting the same way through a bend and touching gently (u, how fast they close sideways, is small) share it
+ const f=.5+((tot>.25?meIn/tot:ds<0?(r.v>o.v?.75:.5):(o.v>r.v?.25:.5))-.5)*sm(.4,1.5,u);
+ // apart, half each; the player is never pushed into the barrier by somebody else, the other car gives way instead
+ const room=max(0,W.in-.05-side*r.x);let mine=min(pen*.5,room);
+ const ox=o.x;o.x=clamp(o.x-side*(pen-mine),-W.push,W.push);mine=pen-abs(o.x-ox);r.x+=side*mine;
+ const J=.65*u+.4,toMe=room>.8?J:0;
+ if(bike)r.vel=side*toMe;else r.vel+=side*toMe;
+ o.kx=clamp((o.kx||0)-side*(J+(J-toMe)),-4,4);
+ if(ended)return;
+ // still leaning on each other: the rub goes on costing a little, mostly to whoever keeps pushing; the knock itself counts once
+ if(was||o.tc>0){const g=h*(.8+.25*min(6,u));r.v=max(0,r.v-g*(.15+1.1*f));o.v=max(0,o.v-g*(.15+1.1*(1-f)));return}
+ o.tc=.35;
+ const rub=.25+.32*min(6,u),turn=.05*clamp(J/2.5)*clamp(abs(ds)/L*2);
+ r.v=max(0,r.v-rub*(.15+1.1*f));o.v=max(0,o.v-rub*(.15+1.1*(1-f)));if(f<.5)o.br=1;
+ if(!bike)r.yaw-=side*sign(ds)*turn*(1-.5*f);o.y-=side*sign(ds)*turn;
+ r.damage=max(r.damage,f>.5?clamp(.15+.6*f*min(1,u/3)):.1);
+ if(bike&&f>.6&&u>4){r.p.slideR=max(r.p.slideR,min(.7,.25+.08*(u-4)));if(u>11&&f>.8)BIKE.crash(r.p)}   // a rider who throws the bike at somebody may not stay on it
+ if(o.k==='bike')o.wob=max(o.wob||0,clamp(u/4)*(.2+.4*(1-f)))
+}
 function raceStep(r,h,a){
  let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
  if(r.end>0){holdEnd(r,h);a=r.park&&RT.mode!=='cruise'?parkAct(r):{};if(RT.stop&&!r.fail)rollTo(r,h,RT.stop);else r.v*=exp(-h*.52)}else r.time+=h;
@@ -138,12 +187,20 @@ function raceStep(r,h,a){
  }
  if(near.length>1)[aim,cap]=thread(o,aim,r,near,lim);
  o.x=ease(bx,clamp(aim,-lim,lim),2.63,h);
+ // nobody steers into the player's door: alongside, an opponent comes no closer sideways than a hand's width
+ const [Lp,Wp]=reach(ME,o.k),gp=r.s-b;
+ if(!ended&&abs(gp)<Lp+.6&&abs(bx-r.x)>=Wp+.1&&abs(o.x-r.x)<Wp+.1)o.x=r.x+(bx<r.x?-1:1)*(Wp+.1);
+ // a shove from a contact (touchPlayer) carries them sideways for a moment; a bike that took a knock wobbles and is ridden straight again
+ if(o.kx){o.x=clamp(o.x+o.kx*h,-lim-.3,lim+.3);o.kx*=exp(-4.5*h);if(abs(o.kx)<.03)o.kx=0}
  o.y=ease(o.y,atan2((o.x-bx)/h,max(5,bv)),7,h);
  o.lean=ease(o.lean,clamp(bc*bv*bv*.036+o.y*.46,-.71,.71),6,h);
+ if(o.wob>.01){o.wt=(o.wt||0)+h;o.lean+=o.wob*.55*sin(o.wt*17)*min(1,h*14);o.y+=o.wob*.18*sin(o.wt*17+.9)*min(1,h*14);o.wob*=exp(-2.4*h)}else o.wob=o.wt=0;
  let pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
  if(d.guide)pace=min(cap,guidePace(o,r,d));
  if(d.duel)pace=min(cap,duelPace(o,r,d.duel,h));
  if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,d.duel?62:56*max(1,d.pace));
+ // right behind the player and in line with them: brake, late and hard like a racing driver, rather than drive into them; going round is the lane's business
+ if(!ended&&gp>0&&abs(o.x-r.x)<Wp+.25){const room=gp-Lp-1.1,want=r.v+sqrt(20*max(0,room))-(room<0?1.5:0);if(o.v>want){o.v=max(want,o.v-24*h);pace=min(pace,want)}}
  o.br=ease(o.br,+(pace<bv-1.5),9,h);
  o.s+=o.v*h;
  }
@@ -174,20 +231,8 @@ function raceStep(r,h,a){
  e.x=ease(e.x,lx,1.4,h);e.y=ease(e.y,dir*atan2((e.x-px)/h,max(6,abs(e.v))),6,h);
  e.s+=e.v*h;
  }
- // the player against each opponent
- for(const o of O){
- const [L,Wd,P]=reach(ME,o.k),ds=r.s-o.s;
- if(abs(ds)<L&&abs(r.x-o.x)<Wd){
- let side=r.x<o.x?-1:1;
- if(o.k==='car'&&abs(ds)>L-1.4&&abs(r.x-o.x)<Wd-.55){
-  // nose to tail: whoever is behind is held there and loses the difference
-  if(ds<0){r.s=o.s-L;if(r.v>o.v){r.v=o.v*.95;o.v=min(58,o.v+1.1);if(!r.damage)r.damage=.55}}
-  else{o.s=r.s-L;o.v=min(o.v,r.v*.97)}
- }else{
- o.x=o.k==='car'?ease(o.x,clamp(r.x-side*P,-W.push,W.push),26,h):clamp(r.x-side*P,-W.push,W.push);r.vel=side*3.35;
- if(!r.damage){r.v*=.88;r.damage=.55}
- }}
- }
+ // the player against each opponent: see touchPlayer() above. Whoever runs into the other pays for it
+ for(const o of O)touchPlayer(r,o,h,W);
  // opponents against each other and against traffic: ease apart, the one behind gives way
  if(near.length>1)for(let i=0;i<O.length;i++)for(const e of near){
  const o=O[i];if(e===o||e.k!=='traffic'&&O.indexOf(e)<i)continue;
@@ -213,6 +258,7 @@ function raceStep(r,h,a){
   if(!r.damage){r.v*=.86;r.damage=.7;r.hits=(r.hits||0)+1}
  }
  }
+ for(const o of O)o.lx=o.x;   // where each opponent stood after this step: touchPlayer() reads their sideways speed from it
  if(r.end)return;
  let lead=r.o[0],n=1;
  for(const o of O){if(o.s>lead.s)lead=o;n+=o.s>r.s}

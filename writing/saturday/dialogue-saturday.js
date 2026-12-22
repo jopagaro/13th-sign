@@ -17,25 +17,27 @@
     {"who": "ELI", "text": "What time is it?"},
     {"who": "JULIAN", "text": "Nine-thirty."},
     {"who": "ELI", "text": "No."},
-    {"cue": "eyes-open", "note": "The picture opens. Four faces and a ruler. Sebastian is in a bathrobe. Eli is in last night's clothes. Theo's hair is still wet.", "pause": 1400}
+    {"cue": "eyes-open", "note": "The picture opens. Four faces and a ruler. Nobody has changed since last night: Sebastian slept in his suit, Eli is in last night's clothes. Theo's hair is still wet from the pond.", "pause": 1400}
   ];
   // Straight after the plan's lines. Everyone still around the bed.
   D.dialogue["sat-essay"] = [
+    {"who": "JULIAN", "text": "I wasn't in the city, by the way."},
+    {"who": "ELI", "text": "You texted me."},
     {"who": "JULIAN", "text": "Where's the essay?"},
     {"who": "ELI", "text": "Mine? It's due Monday."},
     {"who": "THEO", "text": "Not yours. The group one, for Sinclair. You're in our group."},
     {"who": "ELI", "text": "Since when?"},
     {"who": "THEO", "text": "Monday. We voted. It was due yesterday at five."},
-    {"who": "CHARLIE", "text": "Gus was supposed to hand it in!"},
+    {"who": "CHARLIE", "text": "Gus Holloway was supposed to hand it in!"},
     {"who": "ELI", "text": "Did he?"},
     {"who": "THEO", "text": "He fell asleep on it. Common room, by the fire."},
-    {"who": "SEBASTIAN", "text": "My group's not doing it."},
-    {"who": "CHARLIE", "text": "What do you mean, not doing it?"},
-    {"who": "SEBASTIAN", "text": "We had a meeting."},
+    {"who": "SEBASTIAN", "text": "Mine voted not to."},
+    {"who": "CHARLIE", "text": "Voted not to what?"},
+    {"who": "SEBASTIAN", "text": "Any of it."},
     {"who": "THEO", "text": "Hargreaves sorts the faculty mail at ten. Main building, by the Great Hall."},
     {"who": "THEO", "text": "If it's under the pile when he gets to it, it came in yesterday."},
     {"who": "CHARLIE", "text": "So somebody go."},
-    {"cue": "all-look", "note": "Pajamas, a towel, a bathrobe, one sock. Everyone looks at Eli, who has his shoes on.", "pause": 1400},
+    {"cue": "all-look", "note": "Last night's clothes all round, slept in: a creased suit, a damp collar, one sock. Everyone looks at Eli, who still has his shoes on.", "pause": 1400},
     {"who": "ELI", "text": "Okay."}
   ];
   // At the door of 207, if he stops to talk to Theo.
@@ -92,7 +94,7 @@
     {"who": "CHARLIE", "text": "What do you want, Tripp?"},
     {"who": "TRIPP", "text": "I'm driving down to Ellery Cove. Try and keep up. Loser buys lunch."},
     {"who": "CHARLIE", "text": "We'd fucking smoke you."},
-    {"who": "TRIPP", "text": "No, good. Bring everyone. Bring Walsh."},
+    {"who": "TRIPP", "text": "No, good. Bring everyone. Bring the one in the suit."},
     {"who": "SEBASTIAN", "text": "Do I need shoes?"},
     {"who": "TRIPP", "text": "Is yours all right on hills, Elliot? I think it's brave."},
     {"who": "ELI", "text": "It's all right going down."}
@@ -107,7 +109,8 @@
     {"who": "SEBASTIAN", "text": "Why thirteen?"},
     {"who": "CHARLIE", "text": "It's free. I listened all night. There's nobody on it."},
     {"who": "SEBASTIAN", "text": "Does Tripp get one?"},
-    {"who": "CHARLIE", "text": "I threw one in his window. I want to hear him lose."}
+    {"who": "CHARLIE", "text": "I threw one in his window. I want to hear him lose."},
+    {"who": "CHARLIE", "text": "Don't say anything you wouldn't say to a coast guard."}
   ];
   // Only if Theo's card is on the M6 (flag tripp.calls). Plays once, as they get into the cars.
   D.dialogue["sat-m6-call"] = [
@@ -115,7 +118,7 @@
     {"who": "TRIPP", "text": "Hello? No. No, it's not for sale."},
     {"who": "TRIPP", "text": "Four hundred what?"}
   ];
-  // Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Brooks and Fitz were already at the table. Eli beat Tripp, so Tripp pays.
+  // Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in last night's suit, slept in, and nobody has looked twice. Fitz was already at the table. Brooks got out of Tripp's car. Eli beat Tripp, so Tripp pays.
   D.dialogue["sat-chowder-won"] = [
     {"who": "TRIPP", "text": "Loser buys. Get whatever you like. I mean that."},
     {"who": "SEBASTIAN", "text": "Can I get bread?"},
@@ -128,7 +131,7 @@
   // The same table. Tripp won, so Eli pays.
   D.dialogue["sat-chowder-lost"] = [
     {"who": "CHARLIE", "text": "I've got four dollars. And this one's Canadian."},
-    {"who": "SEBASTIAN", "text": "My robe doesn't have pockets."},
+    {"who": "SEBASTIAN", "text": "I slept in this suit. My wallet slept somewhere else."},
     {"who": "ELI", "text": "I've got it."},
     {"who": "TRIPP", "text": "You don't have to, Elliot. Really. I feel awful."},
     {"who": "BROOKS", "text": "I'll have two."}
@@ -145,7 +148,7 @@
   // Charlie is reading over his shoulder.
   D.dialogue["sat-friend"] = [
     {"who": "CHARLIE", "text": "Who's Coralie?"},
-    {"who": "ELI", "text": "Vera's friend."},
+    {"who": "ELI", "text": "Vera's friend. Maybe she knows where Vera is."},
     {"who": "CHARLIE", "text": "It says \"bring a friend.\""},
     {"who": "ELI", "text": "Charlie."},
     {"who": "CHARLIE", "text": "I'm the friend."},
@@ -178,14 +181,14 @@
   ];
   D.repeat["sat-kevin"] = [
     {"who": "CORALIE", "text": "You can say hi. He can't hear you."},
-    {"who": "CORALIE", "text": "Eat! There's potatoes."}
+    {"who": "CORALIE", "text": "He's been through a lot. We all have."}
   ];
   // The edge of the pool. A girl on a lounger takes her sunglasses off.
   D.dialogue["sat-tess"] = [
     {"who": "CHARLIE", "text": "Hey. I'm Charlie."},
     {"who": "TESS", "text": "Charlie Whitmore?"},
     {"who": "CHARLIE", "text": "Yeah! How'd you know?"},
-    {"who": "TESS", "text": "Tess Marlowe. You texted me eleven times."},
+    {"who": "TESS", "text": "Tess Marlowe. Saint Cecilia's. You texted me eleven times."},
     {"cue": "charlie-knows", "note": "It reaches him.", "pause": 1400},
     {"who": "TESS", "text": "On Tuesday."},
     {"who": "CHARLIE", "text": "I thought maybe they weren't sending."},
@@ -233,11 +236,11 @@
     {"who": "GRANT", "text": "Eat that."},
     {"who": "ELI", "text": "I'm kind of full."},
     {"who": "GRANT", "text": "No rush."},
-    {"cue": "eats", "note": "He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with no label on the front.", "pause": 1400},
+    {"cue": "eats", "note": "He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with nothing on the front but a bull.", "pause": 1400},
     {"who": "GRANT", "text": "Have some of the ninety-nine."},
     {"who": "ELI", "text": "I'm driving."},
     {"who": "GRANT", "text": "It's grape juice. We make that too. Nobody asks."},
-    {"cue": "label", "note": "There is a bull on the label.", "pause": 1400},
+    {"cue": "label", "note": "The bull on the front, once more, up close.", "pause": 1400},
     {"who": "ELI", "text": "Nice cow."},
     {"who": "GRANT", "text": "It's a bull."}
   ];
@@ -252,7 +255,8 @@
     {"who": "ELI", "text": "Is she coming back?"},
     {"who": "GRANT", "text": "She had a peach. She left."},
     {"who": "ELI", "text": "When?"},
-    {"who": "GRANT", "text": "When you turned in at the gate."}
+    {"who": "GRANT", "text": "When you turned in at the gate."},
+    {"who": "ELI", "text": "Every time."}
   ];
   // Alexander Haddad walks up, in the middle of a story nobody has heard the start of.
   D.dialogue["sat-alexander"] = [
@@ -312,7 +316,7 @@
   // The table, late sun. Cake.
   D.dialogue["sat-biancas"] = [
     {"who": "ALEXANDER", "text": "I'll race you back to your school."},
-    {"who": "ELI", "text": "That's, like, fifty miles."},
+    {"who": "ELI", "text": "That's the other end of the coast."},
     {"who": "ALEXANDER", "text": "Is it? Great."},
     {"who": "CORALIE", "text": "He has to get back anyway. He has to change."},
     {"who": "ELI", "text": "For what?"},
@@ -331,7 +335,7 @@
     {"who": "ELI", "text": "What's the arrow for?"},
     {"who": "ALEXANDER", "text": "So I know which end's the front."},
     {"who": "ELI", "text": "Do you know the way?"},
-    {"who": "ALEXANDER", "text": "No. It's better."}
+    {"who": "ALEXANDER", "text": "No. You lead. I'll follow your brake lights."}
   ];
   // ------------------------------------------------------------ black-tie
   // North Hall, the front doors. Mrs. Caldwell has an envelope the size of a menu.
@@ -390,6 +394,7 @@
     {"who": "ASHBY", "text": "Somebody has to do the door."},
     {"who": "ELI", "text": "Who said?"},
     {"who": "ASHBY", "text": "Tripp says I'm good at it."},
+    {"cue": "eli-lies", "note": "Tripp never said it. Eli says it as if he had.", "pause": 1400},
     {"who": "ELI", "text": "He said it today, too. At lunch."},
     {"who": "ASHBY", "text": "He did? What'd he say? Exactly?"},
     {"who": "ELI", "text": "\"Ashby's good at the door.\""},
@@ -1069,7 +1074,7 @@
   ];
 
   // ------------------------------------------------------------ on the road
-  D.road["cancer"] = {"title": "Cancer", "flag": "cancer.won", "note": "CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Coralie: 911 Turbo Cabriolet. Eli: the cream Cabriolet. Radios on 13; Charlie has the third one on the beach.", "grid": [{"who": "CORALIE", "text": "Are you on thirteen?"}, {"who": "ELI", "text": "Yeah. Charlie said it was free."}, {"who": "CORALIE", "text": "It's not free. We're always on it. It's fine! Stay on."}], "at": [{"share": 0.06, "lines": [{"who": "CHARLIE", "text": "Is this on?"}, {"who": "CORALIE", "text": "Hi, friend!"}]}, {"share": 0.22, "lines": [{"who": "CORALIE", "text": "That's my dentist's house. Wave!"}]}, {"share": 0.48, "lines": [{"who": "CORALIE", "text": "Honk at the lighthouse. You have to."}, {"cue": "honk", "note": "Two horns. After a moment, the lighthouse.", "pause": 1400}, {"who": "CORALIE", "text": "The keeper loves it."}]}, {"share": 0.72, "lines": [{"who": "CHARLIE", "text": "Eli. Tess moved her chair."}, {"who": "ELI", "text": "Closer?"}, {"who": "CHARLIE", "text": "No."}]}], "near": [{"who": "CORALIE", "text": "You're so close! Did you need something?"}], "pass": [{"who": "CORALIE", "text": "Hey! No. Hey!"}], "back": [{"who": "CORALIE", "text": "Sorry! I'm not sorry."}], "won": [{"who": "CORALIE", "text": "I'm not mad."}, {"who": "ELI", "text": "Okay."}, {"who": "CORALIE", "text": "Give me a second."}, {"cue": "coralie-bread", "note": "She eats a roll, with her back to him, looking at the sea.", "pause": 1400}, {"who": "CORALIE", "text": "Okay. Come here."}, {"cue": "hug", "note": "She hugs him. It is a long one. There is butter on his shirt now.", "pause": 1400}], "lost": [{"who": "CORALIE", "text": "You were so good! You were almost there!"}, {"who": "ELI", "text": "I was behind you."}, {"who": "CORALIE", "text": "For so long!"}, {"cue": "hug", "note": "She hugs him. There is butter on his shirt now.", "pause": 1400}]};
+  D.road["cancer"] = {"title": "Cancer", "flag": "cancer.won", "note": "CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Coralie: 911 Turbo Cabriolet. Eli: the cream Cabriolet. Radios on 13; Charlie has the third one on the deck.", "grid": [{"who": "CORALIE", "text": "Are you on thirteen?"}, {"who": "ELI", "text": "Yeah. Charlie said it was free."}, {"who": "CORALIE", "text": "It's not free. We're always on it. It's fine! Stay on."}], "at": [{"share": 0.06, "lines": [{"who": "CHARLIE", "text": "Is this on?"}, {"who": "CORALIE", "text": "Hi, friend!"}]}, {"share": 0.22, "lines": [{"who": "CORALIE", "text": "That's my dentist's house. Wave!"}]}, {"share": 0.48, "lines": [{"who": "CORALIE", "text": "Honk at the lighthouse. You have to."}, {"cue": "honk", "note": "Two horns. After a moment, the lighthouse.", "pause": 1400}, {"who": "CORALIE", "text": "The keeper loves it."}]}, {"share": 0.72, "lines": [{"who": "CHARLIE", "text": "Eli. Tess moved her chair."}, {"who": "ELI", "text": "Closer?"}, {"who": "CHARLIE", "text": "No."}]}], "near": [{"who": "CORALIE", "text": "You're so close! Did you need something?"}], "pass": [{"who": "CORALIE", "text": "Hey! No. Hey!"}], "back": [{"who": "CORALIE", "text": "Sorry! I'm not sorry."}], "won": [{"who": "CORALIE", "text": "I'm not mad."}, {"who": "ELI", "text": "Okay."}, {"who": "CORALIE", "text": "Give me a second."}, {"cue": "coralie-bread", "note": "She eats a roll, with her back to him, looking at the sea.", "pause": 1400}, {"who": "CORALIE", "text": "Okay. Come here."}, {"cue": "hug", "note": "She hugs him. It is a long one. There is butter on his shirt now.", "pause": 1400}], "lost": [{"who": "CORALIE", "text": "You were so good! You were almost there!"}, {"who": "ELI", "text": "I was behind you."}, {"who": "CORALIE", "text": "For so long!"}, {"cue": "hug", "note": "She hugs him. There is butter on his shirt now.", "pause": 1400}]};
   D.road["taurus"] = {"title": "Taurus", "flag": "taurus.won", "note": "TAURUS, 4:00 PM. The estate road, one lap through the vines, about 3 km, dust. Grant: Aston Martin Vanquish. The table listens on 13.", "grid": [{"who": "GRANT", "text": "Don't touch the vines."}, {"who": "ELI", "text": "Okay."}, {"who": "GRANT", "text": "They're older than you."}], "at": [{"share": 0.12, "lines": [{"who": "ALEXANDER", "text": "Who's winning?"}, {"who": "GRANT", "text": "It's been nine seconds."}]}, {"share": 0.34, "lines": [{"who": "GRANT", "text": "That's Hank on the tractor. Wave."}]}, {"share": 0.66, "lines": [{"who": "CORALIE", "text": "You guys! There's cake!"}, {"who": "GRANT", "text": "What kind?"}, {"who": "CORALIE", "text": "Lemon."}, {"cue": "grant-cake", "note": "The Vanquish goes noticeably faster from here.", "pause": 1400}]}], "near": [{"who": "GRANT", "text": "No. Stay back there."}], "pass": [{"who": "GRANT", "text": "Fine. I'll wait."}], "back": [{"who": "GRANT", "text": "There."}], "won": [{"who": "GRANT", "text": "You touched a vine."}, {"who": "ELI", "text": "Which one?"}, {"who": "GRANT", "text": "I know which one."}, {"who": "GRANT", "text": "Take the case."}], "lost": [{"who": "ELI", "text": "What'd I do wrong?"}, {"who": "GRANT", "text": "You hurried."}, {"who": "GRANT", "text": "Take the case anyway. Nobody drinks it."}]};
   D.road["sagittarius"] = {"title": "Sagittarius", "flag": "sagittarius.won", "note": "SAGITTARIUS, 5:10 PM. The coast highway north, the long one: 9 to 10 km, wide and fast, the sun going into the sea on the left. Alexander: Ford GT. He talks the whole way.", "grid": [{"who": "ALEXANDER", "text": "It's one road. You can't get lost."}, {"who": "ALEXANDER", "text": "I've been lost on it twice."}], "at": [{"share": 0.08, "lines": [{"who": "ALEXANDER", "text": "Have you been to Norway?"}, {"who": "ELI", "text": "No."}, {"who": "ALEXANDER", "text": "You'd hate it. Come in June."}]}, {"share": 0.24, "lines": [{"who": "ALEXANDER", "text": "Look at that."}, {"who": "ELI", "text": "At what?"}, {"who": "ALEXANDER", "text": "All of it."}]}, {"share": 0.42, "lines": [{"who": "ALEXANDER", "text": "Do you like her?"}, {"who": "ELI", "text": "Who?"}, {"who": "ALEXANDER", "text": "Okay."}]}, {"share": 0.58, "lines": [{"who": "ALEXANDER", "text": "She doesn't usually call people, you know."}, {"who": "ELI", "text": "Who doesn't?"}, {"who": "ALEXANDER", "text": "Okay!"}]}, {"share": 0.76, "lines": [{"who": "ALEXANDER", "text": "I need gas."}, {"who": "ELI", "text": "Now?"}, {"who": "ALEXANDER", "text": "No. A while ago."}]}], "near": [{"who": "ALEXANDER", "text": "I can see you! Hi!"}], "pass": [{"who": "ALEXANDER", "text": "Oh, that's good. Do that again."}], "back": [{"who": "ALEXANDER", "text": "See, there, you braked."}], "won": [{"who": "ALEXANDER", "text": "That was great. Where are we?"}, {"who": "ELI", "text": "That's my school."}, {"who": "ALEXANDER", "text": "It looks like a hospital."}, {"who": "ALEXANDER", "text": "See you at eight. Be surprised."}], "lost": [{"who": "ALEXANDER", "text": "You brake early."}, {"who": "ELI", "text": "I heard."}, {"who": "ALEXANDER", "text": "No, early's good. You can't fix late."}, {"who": "ALEXANDER", "text": "See you at eight. Be surprised."}]};
   D.road["libra"] = {"title": "Libra", "flag": "libra.won", "note": "LIBRA, 10:05 PM. From the townhouse to Orpheus, about 4 km. After 1 km the road divides and the player chooses: over the hill (short, steep, tracks in the road, quicker if driven well) or round the harbor (wide, easy, longer). Bianca takes the other one. Bianca: Maserati GranSport. `hill` and `harbor` play when he has chosen.", "grid": [{"who": "BIANCA", "text": "Ready, or do you want a minute?"}, {"who": "ELI", "text": "Ready."}, {"who": "BIANCA", "text": "I want a minute."}], "at": [{"share": 0.1, "lines": [{"who": "BIANCA", "text": "Was that light red?"}, {"who": "ELI", "text": "Yours or mine?"}, {"who": "BIANCA", "text": "Either."}]}, {"share": 0.72, "lines": [{"cue": "phone", "note": "A phone rings in her car.", "pause": 1400}, {"who": "BIANCA", "text": "Maman? No, I'm in the library."}, {"who": "BIANCA", "text": "It's a very loud book."}]}], "hill": [{"who": "BIANCA", "text": "Vera told you."}, {"who": "ELI", "text": "No."}, {"who": "BIANCA", "text": "She did."}], "harbor": [{"who": "BIANCA", "text": "Oh, good. It's prettier."}], "near": [{"who": "BIANCA", "text": "Are you following me or chasing me?"}], "pass": [{"who": "BIANCA", "text": "Now I have to decide how I feel."}], "back": [{"who": "BIANCA", "text": "I've decided."}], "won": [{"who": "BIANCA", "text": "I let you."}, {"who": "ELI", "text": "Did you?"}, {"who": "BIANCA", "text": "I'm still deciding. I'll go and listen to Leo."}], "lost": [{"who": "BIANCA", "text": "You're last."}, {"who": "ELI", "text": "There's two of us."}, {"who": "BIANCA", "text": "Then you're also second. Leo's the loud one."}]};

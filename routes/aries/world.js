@@ -3,13 +3,15 @@
 // and drawing. landmarks.js paints the sign and facade sheets and places everything beside the road.
 // Aria reads the player: up to `free` metres she keeps to these gaps (metres ahead, minus is behind), so the lead changes hands three or four times.
 // From there she drives her own race: `pace` is a share of a clean line, `mercy` and `chase` how far she follows a slower or a faster player.
-const DUEL={free:2950,pace:1.06,mercy:.80,chase:.4,script:[[0,6],[250,18],[480,21],[720,9],[900,-3],[1250,-6],[1450,-3],[1700,10],[2050,15],[2250,7],[2450,-3],[2750,-5],[2960,3],[4000,3]]};
-// One-way boulevard: everybody on it drives with you. Slow cars keep to the two outer lanes; two are met in a middle lane on open straights.
-const ROUTE={id:'aries',title:'ARIES',place:'The Embarcadero, Port Aurelia',when:'S A T U R D A Y    12:10  AM',region:'PORT AURELIA    /    OCTOBER 2006',
- dest:'The Long Pier',length:4000,mode:'race',sky:'night',half:5.95,startX:2.1,fog:210,sight:60,
- opponents:[{name:'Aria',kind:'car',mesh:'aria',lane:-.6,amp:1.1,grid:[5.5,-1.9],duel:DUEL}],
+// She starts parked behind him at Altair's kerb (ALTAIR below), so she is behind for the first block and goes by him before the lights.
+const DUEL={free:2950,pace:1.06,mercy:.80,chase:.4,script:[[0,-9],[110,5],[250,18],[480,21],[720,9],[900,-3],[1250,-6],[1450,-3],[1700,10],[2050,15],[2250,7],[2450,-3],[2750,-5],[2960,3],[4000,3]]};
+// Marlowe Street, two-way, as far as the lights at 110; from there a one-way boulevard: everybody on it drives with you. Slow cars keep to the two outer lanes; two are met in a middle lane on open straights.
+const ROUTE={id:'aries',title:'ARIES',place:'Marlowe Street, Port Aurelia',when:'S A T U R D A Y    12:10  AM',region:'PORT AURELIA    /    OCTOBER 2006',
+ dest:'The Long Pier',length:4000,mode:'race',sky:'night',half:s=>s<-14?5.95:5.95+3.25*(1-sm(4,14,s)),startX:8.25,fog:210,sight:60,
+ opponents:[{name:'Aria',kind:'car',mesh:'aria',lane:-.6,amp:1.1,grid:[-9.2,8.25],duel:DUEL}],
  traffic:{density:.75,lanes:[[-5.25,1],[5.25,1]],speed:[17,24],from:420,to:3250,kinds:['saloon','offroad','saloon'],meet:[[1080,-1.75,1],[2560,1.75,1]]},
- parked:{kinds:['saloon','offroad','taxi']},people:true,air:s=>[560,.050,.046,.074],
+ parked:{kinds:['saloon','offroad','taxi']},door:{driver:'f_altairdoor'},people:true,   // door: Altair's doorman at the start (world.js DOOR); pack.py packs a cast member named as a driver
+air:s=>[560,.050,.046,.074],
  // on the way to another scene both cars roll on to the pier end and stop there; on its own the race ends on its result card with the retry
  stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4140:0,
  sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Ascension Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
@@ -17,7 +19,7 @@ const ROUTE={id:'aries',title:'ARIES',place:'The Embarcadero, Port Aurelia',when
 };
 // Aria's car keeps its own red. So that a red car ahead is always hers, the kit's burgundy traffic is slate blue on this road.
 function setupRoute(){PAINTS.burgundy=[.09,.14,.20]}
-const finish=ROUTE.length,track=[],roadStart=-150,roadEnd=4330;
+const finish=ROUTE.length,track=[],roadStart=-150,roadEnd=4640;
 // Net changes of direction: [start, end, yaw gained]. The bay is on the right for the whole race once the first corner is behind you.
 const bends=[[215,325,-1.05],[400,600,.62],[650,800,-.52],[900,1130,.42],[1260,1470,-.5],[1560,1690,.4],[1890,2090,-.42],[2200,2310,.98],[2420,2620,-.62],[2700,2880,.3],[2985,3065,-.86],[3225,3305,.9],[3380,3640,-.3]];
 function heading(s){let h=0;for(const [a,b,y] of bends)h+=y*sm(a,b,s);return h}
@@ -25,20 +27,59 @@ function height(s){return 6*(1-sm(20,325,s))}
 {let tx=0,ty=600+roadStart;for(let j=roadStart;j<roadEnd;j++){track.push([tx,ty,height(j)]);const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
+// Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round to the left, he follows her
+// back into the long freight shed beside the pier (landmarks.js freightShed), and they stop inside it, she SHED.lead metres ahead in his lane.
+// The drive to Siberia (../altair-to-siberia) starts in the same shed with the cars just so: its shed runs from -290 to -9, the player at
+// -250, Aria at -237, which is SHED.from, SHED.stop and SHED.stop+SHED.lead here less 4485. TURN [start, end, yaw] joins the road only once the
+// scenery stands (turnRound, from buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
+const STORY=typeof location==='object'&&/[#&]m=/.test(location.hash);
+const TURN=[4141,4191,-PI],SHED={from:4195,to:4476,stop:4235,lead:13,x:2.3,ax:1.9};
+const TURN_X=(()=>{let x=0;for(let j=TURN[0];j<TURN[1];j++)x+=sin(TURN[2]*sm(TURN[0],TURN[1],j+.5));return x})();
+const backAt=(s,x=0,z=0)=>at(TURN[0]-(s-TURN[1]),TURN_X-x,z);
+function turnRound(){if(!STORY)return;bends.push(TURN);let [tx,ty]=track[TURN[0]-roadStart];for(let j=TURN[0];j<roadEnd;j++){track[j-roadStart]=[tx,ty,height(j)];const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 // Kerb faces, metres either side of the centre. They step out to a parking bay downtown and in the market.
 const bay=(s,a,b)=>sm(a,a+7,s)*(1-sm(b-7,b,s));
 const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,122,212),bay(s,3075,3215));
-const kerbR=s=>7+2.5*max(bay(s,-150,-22),bay(s,40,96),bay(s,122,205),bay(s,3075,3215),bay(s,1205,1330));
+const kerbR=s=>7+2.5*max(bay(s,-150,96),bay(s,122,205),bay(s,3075,3215),bay(s,1205,1330));
 const SEA=-3.1;
+// ---------- the start: Altair's block of Marlowe Street (landmarks.js marlowe) ----------
+// The same street as Keep Up's arrival (../keep-up/city.js ctyAltair) and on foot outside Altair (../../altair-street, ../../altair-one), where
+// that street's y is s + 21.5 here: the 911 stands at the kerb where he left it (y 21.5), Aria's red car 9.2 m behind it on the same kerb (y 12.3).
+// ALTAIR_KERB: the other parked cars, [y, side, model, paint], the list Keep Up has (city.js). Change one, change the others.
+const ALTAIR_KERB=[[4.9,1,'suv',[.03,.07,.05]],[31.6,1,'towncar',[.012,.012,.016]],[38.9,1,'suv',[.2,.21,.23]],[45.4,1,'sedan',[.02,.035,.1]],[55.6,1,'e911',[.25,.26,.3]],[84,1,'sedan',[.2,.2,.22]],[97,1,'towncar',[.02,.02,.03]],[-4,1,'suv',[.02,.02,.03]],
+ [8.4,-1,'sedan',[.018,.018,.022]],[15,-1,'suv',[.3,.3,.32]],[33.6,-1,'towncar',[.22,.2,.17]],[40.6,-1,'sedan',[.16,.02,.03]],[47.2,-1,'suv',[.015,.016,.02]],[56.2,-1,'e911',[.02,.02,.026]],[92,-1,'suv',[.05,.05,.06]],[-8,-1,'sedan',[.25,.25,.27]]];
+const ALTAIR={y:21.5,kerb:8.25,out:3.6,by:9,aria:-9.2};
+// drawn by the kit with its other cars (racekit/engine.js fleetDraw: parkedInView, below, hands them over)
+function altairKerb(){const o=[];for(const [y,e,mesh,paint] of ALTAIR_KERB){const m=CARMESH[mesh],s=y-ALTAIR.y;if(!m||!(m.stat||m.parts||m.rig!==undefined))continue;
+ const p=at(s,e*ALTAIR.kerb),d=hypot(p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]);if(d>260)continue;
+ o.push({m,k:'car',s,M:mm(tr(p),rz(-heading(s)-(e<0?PI:0))),paint,d,vis:1,brake:0,steer:0,lean:0})}return o}
+// Altair's doorman, where he stands as Eli leaves (../../altair-one/night.js doorman: y 24.18, his back to the house), facing the street and the cars
+const DOOR={y:24.18,v:.14,turn:-.35,six:[.2,.24,.4,.2,.24,.4,.16,.18,.26,.16,.18,.26,.3,.33,.46,.04,.04,.05]};
+function folkInView(t){const P=RIDER.who&&RIDER.who.f_altairdoor;if(!P||!P.I.clips)return;
+ const s=DOOR.y-ALTAIR.y,p=at(s,14.1-DOOR.v,.15),d=hypot(p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]);if(d>150||dot(sub(p,eye),fwd)<-2)return;
+ const c=P.I.clips.stand;RIDER.stand('f_altairdoor',mm(tr(p),rz(-(heading(s)-PI/2+DOOR.turn))),RT.airAt(r.s),{d,near:7,six:DOOR.six,moves:[['stand',t/(c?c[2]||4:4)+.3,1]]});gl.bindVertexArray(null)}
+// Both pull out from the kerb: his nose clears the town car 10 m ahead, hers clears the 911. Until then neither can be further out than this.
+{const step=raceStep,path=(s,a,b,x)=>ALTAIR.kerb-(ALTAIR.kerb-x)*sm(a,b,s),slope=(s,a,b,x)=>(path(s+.5,a,b,x)-path(s-.5,a,b,x));
+ raceStep=(r,h,a)=>{step(r,h,a);if(r.end)return;
+  if(r.s<ALTAIR.by){const x=path(r.s,-1,ALTAIR.by,ALTAIR.out);if(r.x>x-.01){r.x=x;r.vel=0;r.yaw=atan(slope(r.s,-1,ALTAIR.by,ALTAIR.out))*sm(.3,2,r.v)}}
+  const o=r.o[0];if(o&&o.s<4){o.x=path(o.s,ALTAIR.aria-.3,4,-1.2);o.y=atan(slope(o.s,ALTAIR.aria-.3,4,-1.2))*sm(.3,2,o.v)}}}
 // A hit on traffic costs about a third of what the kit takes: the other car is shunted clear, the 911 glances off it and gets part of the
 // lost speed back once its nose is free. The knock, the shake and the stop behind a car that cannot be passed stay the kit's.
 const KNOCK={keep:.8,push:12,time:2.2};
 {const step=raceStep;raceStep=(r,h,a)=>{
- const v=r.v,n=r.hits||0,o=r.o[0],side=r.end>0&&RT.stop&&!r.fail&&o,ox=side&&o.x,oy=side&&o.y;
+ const v=r.v,n=r.hits||0,o=r.o[0],end=r.end>0&&RT.stop&&!r.fail&&o,lead=end&&STORY&&r.last&&(r.lead!==undefined||r.after>=(r.talk||0)),side=end&&!lead,ox=end&&o.x,oy=end&&o.y,px=r.x,ps=r.s;
  // at the pier end she pulls up beside him, on his window's side, level with him
  if(side){o.mark=RT.stop+.1;const d=o.s-r.s;if(abs(o.x-r.x)<2.1&&abs(d)<8){if(d<0)o.v=min(o.v,max(1,r.v-1));else r.v=min(r.v,max(1,o.v-1))}}
+ // the talk is over: she pulls away first and turns round, he moves off two seconds later and falls in behind her, at walking pace round
+ // the turn; both stop in the shed (SHED), and only then does he stand still for the hand-over (holdEnd waits for r.still)
+ if(lead&&r.lead===undefined){r.lead=0;RT.stop=SHED.stop;o.mark=SHED.stop+SHED.lead}
  step(r,h,a);
  if(side){o.x=ease(ox,clamp(r.x-2.5,-5,5),o.v>1?1.5:0,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h)}
+ if(lead){r.lead+=h;if(r.lead<2){r.s=ps;r.v=0}
+  for(const q of [r,o])if(q.s<TURN[1]+8)q.v=min(q.v,8);
+  if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand in the shed, then the result caption
+  o.x=ease(ox,SHED.ax,1.2,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h);
+  r.x=o.s-r.s>6?ease(px,SHED.x,1,h):px;r.turn=r.vel=0;r.yaw=ease(r.yaw,atan2((r.x-px)/h,max(6,r.v)),6,h)}
  if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
  const k=r.knock;if(!k)return;
  k.t-=h;if(k.t<=0||r.end||a.brake||!a.gas||r.v>=k.v){r.knock=null;return}
@@ -89,7 +130,7 @@ if(k==1||k==10||k==13){
  float big=texture(road,w.xy*.021).r;
  float under=smoothstep(338.,352.,y)*(1.-smoothstep(618.,640.,y));
  float fine=1.-smoothstep(.05,.3,fwidth(x)+fwidth(y)*.2);
- float dry=under*.82*step(abs(x),10.);
+ float dry=max(under*step(abs(x),10.),step(${TURN[0]}.,y))*.82;   // dry under the freeway and in the freight shed
  vec3 alb;float rails=0.;float puddle=smoothstep(.50,.66,big*.55+u*.5)*(1.-dry);
  float wet=mix(.36,1.,puddle);
  float wd=max(.012,fwidth(x)),wy=max(.02,fwidth(y));
@@ -109,19 +150,23 @@ if(k==1||k==10||k==13){
   float dash=step(mod(y,12.),3.6)*(1.-smoothstep(.05,.065+wd,lane))*step(ax,5.)*smoothstep(26.,26.5,jn);
   dash=max(dash,(1.-smoothstep(.05,.065+wd,lane))*step(ax,5.)*(1.-step(26.5,jn))*step(13.,jn));
   float el=(1.-smoothstep(.06,.075+wd,abs(x+6.55)))*open,er=(1.-smoothstep(.06,.075+wd,abs(x-6.55)))*open;
+  // Altair's block of Marlowe Street, up to the lights: two-way and painted as Keep Up paints it, a double yellow, a broken line each side, a faint edge
+  float mw=step(y,96.6),yl=(1.-smoothstep(.052,.061+wd,abs(ax-.123)))*mw,mb=step(mod(y,12.),4.)*(1.-smoothstep(.055,.085+wd,abs(ax-3.37)))*mw,me=(1.-smoothstep(.06,.071+wd,abs(ax-6.75)))*mw*.4;
+  dash*=1.-mw;el*=1.-mw;er*=1.-mw;
   float cw=(1.-smoothstep(1.6,1.7,abs(jn-10.2)))*step(fract(x/1.2),.5)*step(ax,6.9);
   float stopb=(1.-smoothstep(.22,.28+wy,abs(jn-13.4)))*step(ax,6.9);
   float tick=(1.-smoothstep(.05,.07+wy,abs(mod(y,6.)-3.)))*step(7.,ax);
-  float paintw=max(max(max(dash,er),max(cw,stopb)),tick*.8);
-  // the old streetcar line in the first street: rails still in the asphalt, tarred over here and there, and gone before the corner
-  float tk=(1.-smoothstep(176.,190.,y))*step(.30,h1(vec2(floor(y/19.),8.))+.5*step(y,46.));
+  float paintw=max(max(max(dash,er),max(cw,stopb)),max(tick*.8,max(mb,me)));
+  float shed=step(${TURN[0]}.,y);paintw*=1.-shed;el*=1.-shed;   // the freight shed's floor past the turn (landmarks.js freightShed): no paint
+  // the old streetcar line, from the lights to the corner: rails still in the asphalt, tarred over here and there (none in Altair's block)
+  float tk=step(104.,y)*(1.-smoothstep(176.,190.,y))*step(.30,h1(vec2(floor(y/19.),8.))+.5*step(y,124.));
   if(tk>0.){float gx=abs(ax-1.75),f=clamp(1.-wd*9.,0.,1.),rl=(1.-smoothstep(.032,.04+wd,abs(gx-.72)))*mix(.45,1.,f),gr=1.-smoothstep(.05,.07+wd,abs(gx-.63)),bed=1.-smoothstep(.99,1.01+wd,gx);
    float setts=f*max(smoothstep(.44,.5,abs(fract(y/.24)-.5)),smoothstep(.44,.5,abs(fract(gx/.14+.5*step(1.,mod(floor(y/.24),2.)))-.5)));
    alb=mix(alb,vec3(.085,.078,.074)*(.6+.6*u+.2*grain)*(1.-.5*setts),bed*tk*.9);alb=mix(alb,vec3(.012),gr*tk);alb=mix(alb,vec3(.26,.26,.28),rl*tk);rails=rl*tk;}
-  alb=mix(alb,vec3(.72,.46,.10)*.8,el*wear*.95);
+  alb=mix(alb,vec3(.72,.46,.10)*.8,max(el,yl)*wear*.95);
   alb=mix(alb,vec3(.56,.57,.56),paintw*wear);
   // lane arrows and the checkered finish
-  float ay=mod(y,310.)-150.,axl=x-5.25*sign(x);float arrow=(step(abs(axl),.09)*step(abs(ay),1.4)+step(abs(axl),(2.4-ay)*.45)*step(1.2,ay)*step(ay,2.4))*step(3.5,ax)*step(ax,6.9);
+  float ay=mod(y,310.)-150.,axl=x-5.25*sign(x);float arrow=(step(abs(axl),.09)*step(abs(ay),1.4)+step(abs(axl),(2.4-ay)*.45)*step(1.2,ay)*step(ay,2.4))*step(3.5,ax)*step(ax,6.9)*(1.-shed);
   alb=mix(alb,vec3(.5),clamp(arrow,0.,1.)*wear);
   float fin=step(${finish}.-1.2,y)*step(y,${finish}.+1.2);alb=mix(alb,vec3(.62)*step(1.,mod(floor(x/.6)+floor(y/.6),2.))+.02,fin*step(ax,7.));
   vec2 mh=vec2(x-1.2,mod(y+11.,62.)-31.);float md=length(mh);
@@ -144,6 +189,8 @@ if(k==1||k==10||k==13){
  }
  col=alb*co*(.8+.4*grain)*1.75;
  if(k==1){
+  // the freight shed's lamps, every 18 m down the middle at 6.8 m: a pool under each (the drive's shed has the same, ../altair-to-siberia)
+  float ls=mod(y-17.,18.)-9.;col+=vec3(1.,.64,.32)*exp(-sq(x/3.4)-sq(ls/5.5))*(.05+.6*alb.r)*step(${TURN[0]+4}.,y)*step(y,${SHED.to}.);
   vec2 D=vec2(x-car.x,y-car.y);D.x-=car.z*D.y;
   col+=vec3(1.,.929,.78)*cone(D)*car.w*(.06+.16*u+.05*wet+alb*1.1);
   col+=vec3(.93,.034,.009)*exp(-sq((abs(D.x)-.6)*2.7)-sq((D.y+3.)/3.7))*(.22+brake*.5)*(.35+.6*wet);
@@ -339,7 +386,8 @@ function buildRoad(){
  for(const p of [0,1]){K.begin(p);farChunks.length=0;parkedCars.length=0;S()}
  let n=0;
  for(const c of [...chunks,...farChunks])for(const k of ['g','o','d','h']){n+=c[k].n;c[k]=c[k].up()}
- window.sceneSize=n
+ window.sceneSize=n;
+ turnRound()
 }
 // ---------- drawing ----------
 let mirrorFB=null,mirrorTex=null;const MW=800,MH=450;
@@ -390,7 +438,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
 // well lit. The kit then draws the same car with the same matrices, and the depth test keeps this picture of it.
 const HERS={body:.7,wheels:3,tail:.5};
 function parkedInView(){
- const e=fleetList.find(e=>e.rider==='Aria'),u=e&&e.vis&&e.m.parts&&use(vehicle,VT),X=[];beacons.length=0;if(!u)return [];
+ const e=fleetList.find(e=>e.rider==='Aria'),u=e&&e.vis&&e.m.parts&&use(vehicle,VT),X=[];beacons.length=0;if(!u)return altairKerb();
  const lamp=.9*pulse((abs(e.s+18)%36-18)/6);
  gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,max(e.brake,HERS.tail));
  e.m.parts.forEach((o,i)=>{
@@ -398,7 +446,7 @@ function parkedInView(){
   const M=X[i]=o.p<0?a:mm(X[o.p],a);if(!o.s)return;
   gl.uniform1f(u.lamp,lamp+(o.spin?HERS.wheels:HERS.body));gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)});
  if(dot(sub(eye,e.M.slice(12,15)),e.M.slice(4,7))<0)for(const l of e.m.tail)beacons.push({s:e.s,p:mv(e.M,l).slice(0,3),c:[1,.12,.04],r:.34});
- return []
+ return altairKerb()   // and Altair's kerb (above)
 }
 // Aria and the traffic in the wet-road mirror: no glass, as far off as a reflection can be made out. The mirror is drawn
 // before the kit lists its vehicles, so the positions come from the race state that take() was called with.

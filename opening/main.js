@@ -45,7 +45,7 @@ const director={lapse:0,day:true,
   // the light itself
   this.from??=Math.max(15.5,Math.min(17,$S.time.get()/60));this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=this.from+(22.6334-this.from)*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
   const now=Math.floor(h*60+1e-6);if(now!==$S.time.get()&&stp()==='hall')$S.time.set(now);s.$('now').textContent=$S.time.label();const c=document.querySelector('.s13-card .c');if(this.card&&c)c.textContent=$S.time.label();
-  if(k>.5&&!this.card){this.card=1;$S.ui.card({date:$S.time.dateLabel(),title:'Front Gates',sub:$S.time.label()},4700)}
+  if(k>.5&&!this.card){this.card=1;$S.ui.card({date:$S.time.dateLabel(),title:'Lodge Gate',sub:$S.time.label()},4700)}
   if(k>=1){try{localStorage.setItem('s13-evening','1')}catch(x){}R.sit=false;s.rise=0;this.night();$S.goal()}},
  // North Hall changes over while his door is shut
  night(){if(!this.day)return;this.day=false;const H=at('hall'),R=scenes.room;R.hour=22.6334;R.mate=1;if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);this.rehearse=40;scenes.hall.look={eye:[1.2,32.5,1.6],at:[0,30,1.5],fov:.95};scenes.hall.pre=8}},
@@ -73,7 +73,8 @@ const director={lapse:0,day:true,
  quiet(){const y=active.name==='yard'&&active.scene.CAR,q=!!(this.hushed||$S.dialogue.active||y&&y.busy||bedtime.on);if(q!==this.still){this.still=q;document.documentElement.classList.toggle('s13-still',q)}},
  craning(){return !this.home&&!(this.cr&&this.cr.t>=CRANE+.25)},
  // ---------- every frame
- step(dt){this.crane(dt);bedtime.step(dt);this.quiet();if(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
+ step(dt){this.crane(dt);bedtime.step(dt);this.quiet();const Yc=at('yard');if(Yc&&Yc.setHands)Yc.setHands(($S.time.get()%1440+1440)%1440/60);   // the tower clock reads the story's clock
+  if(active&&active.name==='yard'&&(!this.day||this.home)){const el=active.scene.$('place'),w='<b>Redwood Academy</b>'+yardWhere(active.scene.player)+' \u00b7 '+(this.home?'':'Friday ')+$S.time.label();if(el&&el.dataset.w!==w){el.dataset.w=w;el.innerHTML=w}}   // at night the words follow him through the archif(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
   for(const f of HOOKS.step)f(dt,a,p);
   if(schoolwalk&&schoolwalkStep(a,p))return;
@@ -115,6 +116,8 @@ function wayTo(s,a,b){const g=.12,ok=(x,y)=>s.AREAS[0][0]<=x&&x<=s.AREAS[0][2]&&
  for(let h=0;h<Q.length&&!end;h++){const k=Q[h],[x,y]=at(k);if(Math.hypot(x-a[0],y-a[1])<.5&&clear(a,[x,y])){end=k;break}for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const n=k+i*1000+j;if(!from.has(n)&&ok(...at(n))){from.set(n,k);Q.push(n)}}}
  if(!end)return [b];const P=[];for(let k=end;k;k=from.get(k))P.push(at(k));P.push(b);const out=[];let p=a;while(P.length){let i=P.length-1;while(i>0&&!clear(p,P[i]))i--;p=P[i];out.push(p);P.splice(0,i+1)}return out}
 const r_=(a,p)=>Math.hypot(p.x+22,p.y);
+// the quad is y -20..20; the gatehouse arch, then student parking down to the Lodge Gate (courtyard/layout.js)
+const yardWhere=p=>p.y<-24?'Student car park':'Main quad';
 // the courtyard's render targets, made before its door opens (see picture())
 function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6],fov:.95};y.pre=3}
 (async()=>{const Z=PACK.zip,t0=performance.now();
@@ -166,13 +169,14 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);H.MODE.back();for(let i=0;i<40;i++)H.update(1/60);H.hush();H.place(0,30,0,0);warm([scenes.hall]);if(!night){H.MODE=H.AFTERNOON;H.MODE.setup()}H.state='play'}
  if(R){R.reset();R.rise=1;R.player.mixk=1;if(!night){scenes.room.hour=15.5;scenes.room.mate=0}$now(R)}
  if(Y){Y.reset();Y.ENV.stay=()=>director.craning()}
+ if(Y&&Y.setWet)Y.setWet(id==='service-entrance'?1:0)   // the car park is dry at 11 PM, as the race leaves it, and in puddles at 3:30 AM (the story: it rained after midnight)
  warm(made);
  if(need.includes('hall'))times.ms=+measure([['classroom',null],['hall',{eye:[.3,9,1.6],at:[0,30,1.4],fov:.95}],['room',{eye:[4.1,.8,1.6],at:[4.1,5,1.2],fov:.95}]]).toFixed(1);times.q=+quality.toFixed(2);
  if(id==='service-entrance'){
   rounds(H);active=scenes.yard;Y.ENV.home=true;Y.reset();
   Y.$('place').innerHTML='<b>Redwood Academy</b>Main quad · '+$S.time.label();
   Object.assign(Y.player,{x:-10.7,y:-47.1,h:.5});Y.cam={camX:-10.7,camY:-47.1,camYaw:.5};
-  if(Y.CAR){Y.CAR.sit(Y.player);Y.CAR.getOut(Y.player)}
+  if(Y.CAR){const C=Y.CAR;C.sit(Y.player);C.getOut(Y.player);C.lit.head=C.lit.tail=0;for(const l of C.lights)if(l.k!=='dome')l.i=0;for(const g of C.glows)g.c.fill(0)}   // the race put his lamps out 30 m short of the Lodge Gate: they stay out
   scene13('campus-night',{fade:2})
  }
  else if(id==='bed'){active=scenes.room;R.reset();bedtime.enter();scene13('dorm-night',{fade:2})}

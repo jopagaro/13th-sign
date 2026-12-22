@@ -5,8 +5,8 @@
 let seed=1014;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 const hsh=(i,j=0)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
-// where the sun stands: compass heading in radians (0 = +y, clockwise) and height. Four in the afternoon in late October, south-west and low
-const SUNH=-2.30,SUNE=.43,SUND=[sin(SUNH)*cos(SUNE),cos(SUNH)*cos(SUNE),sin(SUNE)];
+// where the sun stands: compass heading in radians (0 = +y, clockwise) and height. Three in the afternoon in mid October, south-south-west: the Cancer page's sun (-2.45, .74 at ten to three) a little lower after the drive inland
+const SUNH=-2.45,SUNE=.62,SUND=[sin(SUNH)*cos(SUNE),cos(SUNH)*cos(SUNE),sin(SUNE)];
 // materials of the array textures, in layer order; the first NMAP of them have a relief map
 const MATS=['bark','block','asph','duff','grass','plank','shing','brick','litter'],NMAP=2;
 
@@ -105,33 +105,38 @@ const LF=mul(SUND,-1),LR=unit(cross(LF,up)),LT=cross(LR,LF);
 function aim(S,c){const px=2*S.half/S.size,a=round(dot(c,LR)/px)*px,b=round(dot(c,LT)/px)*px,d=dot(c,LF),h=S.half,L=S.back+S.ahead;S.a=a;S.b=b;S.d=d;
  const row=(v,k,o)=>[v[0]*k,v[1]*k,v[2]*k,o],X=row(LR,1/h,-a/h),Y=row(LT,1/h,-b/h),Z=row(LF,2/L,(-d+S.back)*2/L-1),W=[0,0,0,1],mat=R=>{const m=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)m.push(R[i][j]);return m};
  S.p=mat([X,Y,Z,W]);S.m=mat([X.map((v,i)=>v*.5+W[i]*.5),Y.map((v,i)=>v*.5+W[i]*.5),Z.map((v,i)=>v*.5+W[i]*.5),W])}
-const CUT=`void main(){if(k==4&&texture(flora,v).a<.4||k==27&&vineLeaf(v,w).a<.45)discard;}`;
+const CUT=`void main(){if(k==4&&texture(flora,v).a<.4||k==27&&vineLeaf(v,w).a<.45||k==28&&texture(oak,v).a<.5||k==31)discard;}`;
 // the rows of vines: one strip of leaves, repeated. v.x metres along the row, v.y height over the ground (0 at the foot of the leaves, 1 at their top); the leaves are the flora picture's autumn cells
 const VINE=`float vh(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
 vec4 vineLeaf(vec2 v,vec3 w){float i=floor(v.x/.9),j=floor(v.y*2.2+vh(vec2(i,3.))*.7);vec2 f=vec2(fract(v.x/.9),fract(v.y*2.2+vh(vec2(i,3.))*.7));float c=floor(vh(vec2(i,j))*2.99);
  vec2 cell=vec2(c*.25+.004,.504),uv=cell+vec2(.242,.488)*(f*.86+.07);vec2 S=vec2(.208,.42);vec4 q=textureGrad(flora,uv,vec2(dFdx(v.x/.9),dFdx(v.y*2.2))*S,vec2(dFdy(v.x/.9),dFdy(v.y*2.2))*S);
- q.a*=smoothstep(1.02,.80,v.y+.12*vh(vec2(i,7.)))*smoothstep(-.05,.10,v.y);return q;}`;
-const depPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=4) in float e;uniform mat4 p,mdl;out vec2 v;out vec3 w;flat out int k;void main(){v=b;k=int(e+.5);vec4 P=mdl*vec4(a,1.);w=P.xyz;gl_Position=p*P;}`,`in vec2 v;in vec3 w;flat in int k;uniform sampler2D flora;`+VINE+CUT);
+ q.a*=smoothstep(1.02,.80,v.y+.12*vh(vec2(i,7.)))*smoothstep(-.05,.10,v.y);return q;}
+// bunches of grapes hanging in the fruiting zone, in the blocks not yet picked: dark for the red grapes, green-gold for the white
+vec4 grape(vec2 v,vec3 w){vec2 pc=floor(vec2((w.x-1.3)/62.4,w.y/90.));float bh=fract(pc.x*.7548776+pc.y*.5698403+.31);if(fract(bh*7.31)<.35)return vec4(0.);
+ float i=floor(v.x/.62);if(vh(vec2(i,17.))>.72)return vec4(0.);vec2 c=vec2((i+.25+.5*vh(vec2(i,11.)))*.62,.30+.08*vh(vec2(i,13.)));vec2 q=v-c;float t=clamp(-q.y/.2,0.,1.),wd=.075*(1.-t*.8)*(1.+.25*sin(q.y*90.));
+ if(abs(q.x)>wd||q.y<-.2||q.y>.015)return vec4(0.);vec2 b=fract(v/.026)-.5;float r=length(b);
+ vec3 col=(bh<.3||bh>.75?vec3(.20,.08,.20):vec3(.62,.58,.24))*(.40+.8*smoothstep(.5,.12,r))+vec3(.32)*smoothstep(.16,.04,length(b-vec2(-.12,.14)));return vec4(col,1.);}`;
+const depPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=4) in float e;uniform mat4 p,mdl;out vec2 v;out vec3 w;flat out int k;void main(){v=b;k=int(e+.5);vec4 P=mdl*vec4(a,1.);w=P.xyz;gl_Position=p*P;}`,`in vec2 v;in vec3 w;flat in int k;uniform sampler2D flora,oak;`+VINE+CUT);
 const depCar=program(`layout(location=0) in vec3 a;uniform mat4 p,m;void main(){gl_Position=p*(m*vec4(a/9000.,1.));}`,`void main(){}`);
 function shadowPass(S,cars,t){
  gl.bindFramebuffer(gl.FRAMEBUFFER,S.fb);gl.viewport(0,0,S.size,S.size);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,5);
- let u=use(depPr,['flora']);gl.uniformMatrix4fv(u.p,false,S.p);gl.uniformMatrix4fv(u.mdl,false,I);
+ let u=use(depPr,['flora','oak']);gl.uniformMatrix4fv(u.p,false,S.p);gl.uniformMatrix4fv(u.mdl,false,I);
  for(const c of chunks){if(c.blend||c.flat||curS<c.from||curS>c.to||c.hide&&c.hide())continue;const r=c.rad,z=dot(c.c,LF)-S.d;if(abs(dot(c.c,LR)-S.a)>S.half+r||abs(dot(c.c,LT)-S.b)>S.half+r||z<-S.back-r||z>S.ahead+r)continue;gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
  if(cars){u=use(depCar);gl.uniformMatrix4fv(u.p,false,S.p);
   const solid=(M,o)=>{gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,o.t,gl.UNSIGNED_SHORT,0)};
   const rig=(M,st)=>{const X=[];for(const i of RIGS[0]){const o=pts[i];let a=o.rest;if(i===0)a=M;const m=X[i]=o.p<0?a:mm(X[o.p],a);if(o.s)solid(m,o.s);if(o.g)solid(m,o.g)}};
   if(cars.me)rig(cars.me);
   for(const e of fleetList.concat(parkedInView())){if(e.d>90||e.me)continue;if(e.m.parts){const X=[];e.m.parts.forEach((o,i)=>{const m=X[i]=o.p<0?mm(e.M,o.m):mm(X[o.p],o.m);if(o.s)solid(m,o.s);if(o.g)solid(m,o.g)})}else if(e.m.rig===0)rig(e.M);else if(e.m.stat){gl.uniformMatrix4fv(u.m,false,e.M);gl.bindVertexArray(e.m.stat.vao);gl.drawElements(gl.TRIANGLES,e.m.stat.n,gl.UNSIGNED_INT,0)}}}
- pieces(S);u=use(depPr,['flora']);gl.uniformMatrix4fv(u.p,false,S.p);gl.uniformMatrix4fv(u.mdl,false,I);
+ pieces(S);u=use(depPr,['flora','oak']);gl.uniformMatrix4fv(u.p,false,S.p);gl.uniformMatrix4fv(u.mdl,false,I);
  drawPeople(t,S);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 
 // ===== materials =====
-const TEX=['road','flora','signs'];
+const TEX=['road','flora','signs','oak'];
 const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;layout(location=3) in vec3 n;layout(location=4) in float e;
 uniform mat4 vp,mdl;out vec2 v;out vec3 w,nn;out vec4 co;flat out int k;
 void main(){vec4 P=mdl*vec4(a,1.);w=P.xyz;v=b;co=vec4(c.rgb*2.,c.a);nn=mat3(mdl)*n;k=int(e+.5);gl_Position=vp*P;}`,`
 in vec2 v;in vec3 w,nn;in vec4 co;flat in int k;
-uniform sampler2D road,flora,signs;uniform highp sampler2DArray mats,norms;
+uniform sampler2D road,flora,signs,oak;uniform highp sampler2DArray mats,norms;
 uniform vec3 eye;uniform float time;uniform vec4 cars[8];uniform int carN;out vec4 frag;
 ${GLSL_LIGHT}${VINE}
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
@@ -142,7 +147,7 @@ vec3 relief(int l,vec2 p,vec3 N,float s){vec3 t=texture(norms,vec3(p,float(l))).
  vec3 T=normalize((a*y.y-b*x.y)/d),B=normalize((b*x.x-a*y.x)/d);return normalize(N*t.z+(T*t.x+B*t.y)*s);}
 void main(){
  vec3 E=eye-w;float d=length(E);E/=d;
- vec3 G=normalize(cross(dFdx(w),dFdy(w)));if(dot(G,E)<0.)G=-G;vec3 N=normalize(nn+vec3(1e-5));if(dot(N,G)<0.)N=-N;
+ vec3 G=normalize(cross(dFdx(w),dFdy(w)));if(dot(G,E)<0.)G=-G;vec3 N=normalize(nn+vec3(1e-5));if(dot(N,G)<0.&&k!=28)N=-N;
  vec3 al=co.rgb*co.rgb,add_=vec3(0.);float ao=co.a,wet=0.,thin=0.,shine=0.,rough=40.,hz=1.;
  if(k==1){ // the road. v = metres across and along, co.r damp, co.g leaves, co.b width of the marked lanes / 4
   float x=v.x,y=v.y,pw=max(.01,fwidth(x)),u=texture(road,v*.061).r,g=texture(road,v*.79).r,hw=co.b*4.;
@@ -174,17 +179,27 @@ void main(){
   vec4 lv=texture(mats,vec3(w.xy*.56,8.));float lc=smoothstep(1.-co.a,1.22-co.a,q2*.45+q3*.55+.12);al=mix(al,lv.rgb*lv.rgb,lv.a*n*lc*.9);al=mix(al,vec3(.17,.10,.045),lc*(1.-n)*.45);
   float st=smoothstep(.80,.62,N.z);vec3 rk=mix(vec3(.13,.105,.07),vec3(.20,.18,.14),texture(road,vec2(w.x+w.y,w.z*3.)*.09).r)*(.35+.9*texture(road,(w.xy+w.zz)*.21).r);al=mix(al,rk,st);
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,w.yx*.27).r-.5,0.)*.55);
- }else if(k==11){vec3 pk=M(5,v);al*=mix(vec3(dot(pk,vec3(.4))),pk,.38)*5.2*(.7+.6*texture(road,v*.2).r);}
+ }else if(k==29){N=relief(1,v,N,d<90.?1.2:0.);float m=texture(road,v*.37).r,m2=texture(road,v*.09+.3).r;al*=M(1,v)*1.8*(.62+.7*m)*(.85+.3*m2);}
+ else if(k==31){vec4 lv=texture(mats,vec3(w.xy*.45,8.));if(lv.a<.5||h2(floor(w.xy*7.))>co.a)discard;al=lv.rgb*lv.rgb*co.rgb*1.05;N=normalize(N+vec3(lv.r-.5,lv.g-.5,0.)*.4);} // k 29 above: dry sandstone; k 31: fallen oak leaves under the oaks, thinning out to the edge: walls, the winery
+ else if(k==11){vec3 pk=M(5,v);al*=mix(vec3(dot(pk,vec3(.4))),pk,.38)*5.2*(.7+.6*texture(road,v*.2).r);}
  else if(k==12){al*=M(6,v)*2.2;}
  else if(k==13){ // painted boards: v in metres
   float b=fract(v.y/.16);al*=(.84+.16*smoothstep(0.,.16,b))*(.82+.3*texture(road,v*.23).r);N=normalize(N+vec3(0.,0.,.35*smoothstep(.2,0.,b)));}
- else if(k==15){ // wooded or grassy hills beyond the detailed ground. co.r dry grass
-  vec2 hp=w.xy+vec2(w.z*1.3,-w.z*.9);float a=vn2(hp*.16)*.6+texture(road,hp*.052).r*.6,b=vn2(w.xy*.47+9.),c2=vn2(w.xy*.011);vec3 tr=mix(vec3(.026,.042,.016),vec3(.085,.105,.030),a*b*1.2*(.4+1.2*texture(road,w.xy*.043).r));tr=mix(tr,vec3(.22,.145,.03),smoothstep(.72,.90,vn2(w.xy*.13+3.))*.30);
-  tr*=.45+1.25*smoothstep(.25,.75,vn2(hp*.23)*.55+vn2(hp*.61+3.)*.45)*(.7+.6*texture(road,hp*.17).r);al=mix(tr,vec3(.30,.195,.066)*(.6+.5*a),smoothstep(.42,.58,co.r+(c2-.5)*.5));N=normalize(N+vec3(a-.5,b-.5,0.)*1.3*(1.-co.r*.8));ao*=.55+.6*a;
+ else if(k==15){ // the hills beyond the detailed ground: golden grass, valley oaks in clumps (thicker on the slopes facing north), each with its shadow away from the sun
+  vec2 p=w.xy;float t=texture(road,p*.0023).r,t2=texture(road,p*.011).r,a=vn2(p*.0042),b=vn2(p*.0048+vec2(4.,9.)),c3=vn2(p*.05);
+  vec3 straw=mix(vec3(.22,.145,.058),vec3(.32,.215,.088),a*.55+t*.45)*(.82+.34*t2);straw=mix(straw,vec3(.16,.12,.055),smoothstep(.5,.85,c3)*.4);
+  straw=mix(straw,vec3(.12,.11,.05),smoothstep(.55,.25,N.z+(t-.5)*.2)*.5);
+  float dens=clamp(smoothstep(.36,.80,b)*.9+clamp(N.y*2.2,-.35,.45)+.06,0.,1.),tr=0.,sd=0.;vec2 g=p/15.,i0=floor(g),sv=-normalize(dySunD.xy)*.5;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 c=i0+vec2(float(i),float(j)),o=vec2(h2(c),h2(c+17.3))*.8+.1;if(h2(c+31.7)>dens*.85)continue;float rr=.2+.17*h2(c+5.1);vec2 q=g-c-o;
+   tr=max(tr,smoothstep(rr,rr*.55,length(q*vec2(1.,1.15))));sd=max(sd,smoothstep(rr*1.3,rr*.5,length(q-sv)));}
+  float fade=smoothstep(.10,.40,length(fwidth(g))),avgT=dens*.85*.12;tr=mix(tr,avgT,fade);sd=mix(sd,avgT*1.5,fade);
+  float near_=smoothstep(110.,260.,d);tr*=near_;sd*=near_;
+  vec3 crown=vec3(.075,.085,.040)*(.75+.5*h2(i0+3.));al=straw*(1.-.6*sd*(1.-tr));al=mix(al,crown,tr);
+  N=normalize(N+vec3(t2-.5,t-.5,0.)*.35*(1.-tr));ao*=.85+.15*t;
  }else if(k==16){shine=.25;rough=80.;} // painted metal
  else if(k==18){vec2 p=w.xy;float st=step(.5,fract(v.x/5.2));vec3 t=M(4,p*.16);float l=dot(t,vec3(.45));al=mix(t,vec3(.6,1.,.32)*l,.75)*vec3(.92,1.05,.8)*co.rgb*(.84+.22*st)*(.8+.4*texture(road,p*.05).r);
   vec4 lv=texture(mats,vec3(p*.28,8.));al=mix(al,lv.rgb*lv.rgb,lv.a*smoothstep(.52,.30,texture(road,p*.013).r)*smoothstep(80.,30.,d));thin=.25;}
- else if(k==19){frag=vec4(dyTone(mix(al,dyHaze(al,w,eye),smoothstep(.0004,.0018,dyAir.x))),1.);return;} // far things with their own light
+ else if(k==19){frag=vec4(dyTone(dyHaze(al,eye+(w-eye)*.55,eye)),1.);return;} // the ranges beyond: hazed as if a little nearer than they are, so the layers still read // far things with their own light
  else if(k==20){al*=M(7,v)*2.4;}
  else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=.5+l*2.4;} // earth and gravel
  else if(k==23){al*=.82+.18*texture(road,v*2.).r;thin=1.;} // cloth in the sun: umbrellas, linen, the sheet; the light comes through it
@@ -193,7 +208,11 @@ void main(){
   vec3 earth=M(3,p*.19)*vec3(1.16,.88,.64)*(.75+.5*q3),grass=mix(M(4,p*.15)*vec3(.42,.60,.22),mix(M(4,p*.13),vec3(dot(M(4,p*.13),vec3(.5))),.6)*vec3(.92,.66,.30),.55+.3*q1)*(.7+.5*q3);
   float lane=smoothstep(.10,.30,abs(r)),strip=smoothstep(.40,.22,abs(r));vec3 row=mix(earth*.62,grass,lane*.85*(.4+.6*smoothstep(.3,.7,u)));
   // far off the rows are a pattern: the leaves of the row over its strip, its shadow on the side away from the sun
-  vec3 leaf=mix(vec3(.36,.24,.05),vec3(.30,.22,.06),q1)*(.8+.5*g),avg=mix(row,leaf,.62)*.9;float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
+  vec3 leaf=mix(vec3(.36,.24,.05),vec3(.30,.22,.06),q1)*(.8+.5*g),avg=mix(row,leaf,.62)*.9;
+  // seen from further off it is blocks: each a little different (older vines, another grape, turning earlier), with dirt lanes between them every 90 m and every 24 rows
+  {vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float ph=vn2(pc*1.37+.5),bh=fract(pc.x*.7548776+pc.y*.5698403+.31);vec3 bt=bh<.3?vec3(1.12,.74,.72):bh>.75?vec3(.85,1.06,1.):vec3(1.);
+   avg*=mix(vec3(.84,.86,.88),vec3(1.10,1.04,.92),ph)*(.88+.24*vn2(p*.004))*bt;leaf*=bt;
+   float ln=max(1.-smoothstep(1.8,3.,abs(fract(p.y/90.)*90.-45.)),1.-smoothstep(1.2,2.2,abs(fract((p.x-1.3)/62.4)*62.4-31.2)));avg=mix(avg,earth*.78,ln*.9);}float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
   al=mix(mix(row,leaf,(1.-smoothstep(.16,.24,abs(r)))*smoothstep(.04,.10,fw)*(1.-fr)*.9),avg,fr);al=mix(grass*mix(1.,.9,q1),al,co.r);
   float sh=smoothstep(-.06,.30,r*sign(dySunD.x))*(1.-smoothstep(.30,.45,abs(r)));al*=1.-.35*co.r*sh*smoothstep(.02,.08,fw)*(1.-fr);
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,p.yx*.27).r-.5,0.)*.45);
@@ -205,12 +224,17 @@ void main(){
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
   N=normalize(N+vec3((g-.5)*.22,(u-.5)*.12,0.));
  }else if(k==27){ // a row of vines: the strip of leaves; co tints it (gold, rust, a little green)
-  vec4 q=vineLeaf(v,w);if(q.a<.45)discard;al=q.rgb*q.rgb*co.rgb*1.15;thin=1.;N=normalize(mix(N,G,.35)+vec3(0.,0.,.25));ao=mix(.55,1.,clamp(v.y*1.3,0.,1.));
+  vec4 q=vineLeaf(v,w),gp=grape(v,w);if(q.a<.45&&gp.a<.5)discard;
+  if(gp.a>.5&&(q.a<.45||v.y<.27)){al=gp.rgb*gp.rgb;N=normalize(G+vec3(0.,0.,.4));ao=.65;}
+  else{al=q.rgb*q.rgb*co.rgb*1.15;thin=1.;N=normalize(mix(N,G,.35)+vec3(0.,0.,.25));ao=mix(.55,1.,clamp(v.y*1.3,0.,1.));}
+ }else if(k==28){ // the trees' own picture: clumps of oak leaves, whole oaks and cypresses far off. N: from the crown's middle; co.a: how much sky a clump sees
+  vec4 q=texture(oak,v);if(q.a<.5)discard;al=q.rgb*q.rgb*co.rgb;N=normalize(nn);ao=co.a;
  }
- float nl=max(dot(N,dySunD),0.),vis=k==15?1.:dySun(w,k==2||k==4||k==27?dySunD:G,nl);
+ float nl=max(dot(N,dySunD),0.),vis=k==15?1.:dySun(w,k==2||k==4||k==27||k==28?dySunD:G,nl);
  vec3 c;
  if(thin>.5){float bk=max(-dot(N,dySunD),0.),look=pow(max(dot(-E,dySunD),0.),3.);
   c=al*(dySunC*vis*(.22+.55*nl+.30*bk)+dyAmb(vec3(N.xy*.6,.55))*ao)+al*al*dySunC*vis*(look*1.1+bk*.35);}
+ else if(k==28){float wr=max((dot(N,dySunD)+.35)/1.35,0.);vis=.30+.70*vis;ao=.35+.65*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.1)+al*dySunC*vis*pow(max(dot(-E,dySunD),0.),4.)*.25;}
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}

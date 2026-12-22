@@ -56,7 +56,7 @@ A mission is an array of steps in `Sign13Data.missions`. Each step names the pag
 
 ```js
 { id: 'room', scene: '../opening/The-13th-Sign-Opening.html', mode: 'onfoot',   // 'onfoot' | 'drive' | 'race' | 'cine'
-  title: 'Front Gates', time: '22:38', loc: 'academy',
+  title: 'Lodge Gate', time: '22:38', loc: 'academy',
   objective: 'Sneak out of North Hall',       // string, or S => string
   tasks: [{ id: 'aria', text: 'Meet Aria' }], // optional checklist
   onEnter(S, { first }) { ... },              // when the step begins on its page

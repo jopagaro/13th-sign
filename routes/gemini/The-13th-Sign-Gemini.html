@@ -107,7 +107,7 @@ void main(){vec3 l=a/9000.;ly=l.y;
 in vec3 w,n,c;in vec2 v;in float ly;flat in int k;
 uniform vec3 eye;
 uniform vec4 mode,wardrobe,paint,suit;
-uniform float brake,lamp;uniform vec4 haze;
+uniform float brake,lamp,dark;uniform vec4 haze;
 uniform sampler2D actors,leather,sms,sleep,bay,academy,dial,hero;
 out vec4 frag;
 ${DAY?DAY.glsl:''}void main(){
@@ -181,7 +181,7 @@ if(gloss>0.){
  col+=gloss*(env*(.44+edge)+line*vec3(.3,.41,.58)+hi*(1.+lamp)+vec3(.24,.29,.4)*edge);
 }
 if(k==4)col=paint.w>0.?col+.08*edge*vec3(.85,.93,1.):col*vec3(.94,.91,.73)+.11*edge*vec3(1.,.94,.81);if(k==6)col=c*(1.+.8*brake)+vec3(.13,.015,.02)+brake*vec3(.3,.26,.15);
-if(k==7)col=paint.w>1.5&&ly<-1.?c*.22:c*1.24;
+if(k==7)col=mix(paint.w>1.5&&ly<-1.?c*.22:c*1.24,vec3(.02,.022,.026)+col*.12,dark);   // dark: the lamps are off (a road's headLamps(s))
 if(paint.w>1.5&&k!=6&&k!=7)col*=.5;
 if(k==13)col=texture(sms,v).rgb;
 if(k==14)col=texture(sleep,v).rgb*.63;
@@ -193,7 +193,7 @@ function mat12(a){return [a[0],a[1],a[2],0,a[3],a[4],a[5],0,a[6],a[7],a[8],0,a[9
 function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  let z=clamp((t-4)*8,0,147.999),j=floor(z),showBike=slot&&bdist-dist<160&&bdist-dist> -45&&t>11;
  const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
- gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
+ gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
  if(DAY)DAY.bind(u);
@@ -344,7 +344,7 @@ function fleetDraw(u,t,brake,dist,air){
  const draw=(M,vao,n,type,off=0)=>{gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,n,type,off)};
  for(const e of all){
   const m=e.m,P=e.paint||[0,0,0];if(!e.vis)continue;
-  gl.uniform1f(u.brake,e.brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(e.s+18)%36-18)/6));
+  gl.uniform1f(u.brake,e.brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(e.s+18)%36-18)/6));gl.uniform1f(u.dark,0);
   if(m.stat){
    const q=m.stat;
    gl.uniform4f(u.paint,P[0],P[1],P[2],2);draw(e.M,q.vao,q.n,gl.UNSIGNED_INT);
@@ -390,7 +390,7 @@ function fleetDraw(u,t,brake,dist,air){
   }
   gl.uniform4f(u.suit,0,0,0,0)
  }
- gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
+ gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
  return glass
 }
 // Light on the road for the vehicles in fleetList: head lamp pool, tail lamp glow and the shadow under the body, drawn as a strip
@@ -1888,6 +1888,8 @@ function roadFX(t,F){
  *   nocard     function (S) -> true to leave the chapter card out
  *   place      what PLAY.html's Continue button calls this step
  *   join       { focus: [x, y], push, secs }: when the next step is on another page, how the last picture moves while that page loads
+ *   runClock   a road (../routes/road-story.js): the clock runs on from this step's time to the next step's as the road goes by, and the
+ *              race's HUD shows it, so the next step begins at the minute the road ended on. For the races and the drive that join two times.
  *              (Sign13.join in ../systems/sign13.js, ../systems/held.js). Without it the picture moves on a little toward the middle.
  *   off        set by RUN below: the step is left out, with no card and no mention
  *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
@@ -1958,11 +1960,11 @@ function roadFX(t,F){
     },
     {
       id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
-      objective: 'Find your room · 207'
+      objective: S => S.flag('lib.book') ? 'Go up to Room 207' : 'Library · Miss Sinclair\u2019s essay (then Room 207)'
     },
-    // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
+    // ------------------------------------------------------------ 10:38 PM · Lodge Gate (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Lodge Gate', time: '22:38', loc: 'academy', place: 'Room 207',
       hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
@@ -1977,15 +1979,15 @@ function roadFX(t,F){
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Get to the Porsche · front gates at 11',
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The quad',
+      objective: 'Get to the Porsche · Vera at the Lodge Gate, 11',   // the gate at the bottom of the car park; the Front Gates are the other way out (docs/CAMPUS.md)
       // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
       join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
-      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
-      objective: 'Keep up with Vera',
+      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Redwood Academy',
+      objective: 'Keep up with Vera \u00b7 down the mountain to the city', runClock: true,             // 11:00 at the gate, 11:20 at Altair's kerb
       join: { focus: [0.52, 0.74], push: 1.5, secs: 4 }          // on toward the Porsche at the kerb: Marlowe Street begins beside it
     },
     {
@@ -2007,18 +2009,18 @@ function roadFX(t,F){
     },
     // ------------------------------------------------------------ 12:10 AM · Aries
     {
-      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
-      objective: 'Race Aria to the Long Pier'
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'Marlowe Street',
+      objective: 'Race Aria to the Long Pier', runClock: true     // 12:10 at the kerb, 12:40 at the pier end
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria to Siberia',
-      join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
+      objective: 'Follow Aria to Siberia', runClock: true,        // 12:40 in the pier shed, 1:00 parked across from Siberia
+      join: { focus: [0.38, 0.5], push: 1.45, secs: 2.8 }       // on toward Siberia's open door across the street, the doorman in it: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
       id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
-      objective: "Take Marcus's motorcycle",
+      objective: S => S.flag('dlg.siberia-gemma') ? 'Marcus\u2019s bike, the red one \u00b7 out by the roller door' : 'Find Aria and Gemma \u00b7 they know where Vera went',
       tasks: [
         { id: 'gemma', text: 'Find Aria and Gemma, by the bikes' }
       ],
@@ -2027,7 +2029,8 @@ function roadFX(t,F){
     // ------------------------------------------------------------ 2:00 AM · Gemini
     {
       id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
-      objective: 'Once around the docks'
+      objective: 'Once around the docks',
+      join: { focus: [0.86, 0.4], push: 1.35, secs: 3 }          // on into Siberia's bike door, rolled up on the right: the next picture is the bike bay at the foot of its ramp
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
@@ -2038,10 +2041,10 @@ function roadFX(t,F){
     },
     {
       id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
-      objective: 'Get back before the room check'
+      objective: 'Get back before the room check', runClock: true  // 3:16 at Siberia's door, 3:30 in the car park
     },
     {
-      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'Student car park',
       objective: 'In by the service door, up to Room 207'
     },
     {
@@ -2138,11 +2141,11 @@ function roadFX(t,F){
     { from: 'charlie', text: 'SEB FELL ASLEEP COVERING FOR YOU', delay: 5000 }
   ];
 
-  // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.
+  // 10:38 PM, Room 207: "Vera texts." The Lodge Gate, at the bottom of the student car park (the Front Gates are the east exit). From writing/texts-friday-night.json.
   D.texts['vera-gates'] = [
     { from: 'vera', text: 'hey', delay: 1200 },
     { from: 'vera', text: 'its vera', delay: 2600 },
-    { from: 'vera', text: 'front gates', delay: 5200 },
+    { from: 'vera', text: 'lodge gate', delay: 5200 },
     { from: 'vera', text: '11', delay: 1500 },
     { from: 'vera', text: 'bring the porsche', delay: 3200 }
   ];
@@ -2218,6 +2221,7 @@ function roadFX(t,F){
     {"who": "THEO", "text": "Oh, hey."},
     {"who": "ELI", "text": "What are you doing here?"},
     {"who": "THEO", "text": "I found my bike key."},
+    {"who": "THEO", "text": "It was in the pond."},
     {"who": "ELI", "text": "Here, though?"},
     {"who": "THEO", "text": "Everybody with a bike ends up here."},
     {"who": "ELI", "text": "How'd you get out?"},
@@ -2258,6 +2262,7 @@ function roadFX(t,F){
     {"who": "ELI", "text": "Where'd she go?"},
     {"who": "GEMMA", "text": "Home. It's one in the morning."},
     {"who": "ELI", "text": "Right."},
+    {"who": "GEMMA", "text": "Nobody leaves Siberia without one lap of the docks. House rule."},
     {"who": "GEMMA", "text": "Do you ride?"},
     {"who": "ELI", "text": "A dirt bike."},
     {"who": "GEMMA", "text": "How many wheels?"},
@@ -2315,7 +2320,7 @@ function roadFX(t,F){
   D.dialogue["yard"] = [
     {"who": "ELI", "text": "You're wet."},
     {"who": "THEO", "text": "The shortcut had a pond in it."},
-    {"who": "THEO", "text": "Service door. You go first."},
+    {"who": "THEO", "text": "Service door. The green one. Darius's shoe's still in it. You go first."},
     {"who": "THEO", "text": "I squeak."}
   ];
   D.dialogue["bed-made"] = [
@@ -2370,7 +2375,7 @@ function roadFX(t,F){
     {"who": "CHARLIE", "text": "Where?"},
     {"who": "ELI", "text": "Over to her friend Aria."},
     {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 1150},
-    {"who": "CHARLIE", "text": "She has a friend?"},
+    {"who": "CHARLIE", "text": "Aria. Is she the friend?"},
     {"who": "ELI", "text": "Go to sleep."},
     {"who": "CHARLIE", "text": "Does the friend have a friend?"},
     {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
@@ -2435,13 +2440,81 @@ function roadFX(t,F){
   ];
 
   D.road["aries"] = {"title": "ARIES, 12:10 AM", "flag": "aries.won", "grid": [{"who": "ARIA", "text": "Stay off the streetcar tracks."}, {"who": "ELI", "text": "Why?"}, {"who": "ARIA", "text": "They're slippery."}, {"who": "ARIA", "text": "That's me being nice."}], "grid_cold": [{"who": "ELI", "text": "Do you know where Vera went?"}, {"who": "ARIA", "text": "Beat me to the Long Pier and I'll tell you."}, {"who": "ELI", "text": "Where's that?"}, {"who": "ARIA", "text": "The end of the waterfront."}], "at": [{"s": 700, "texts": "charlie-friend"}, {"s": 2450, "texts": "charlie-seb"}], "won": [{"who": "ARIA", "text": "Siberia."}, {"who": "ELI", "text": "What?"}, {"who": "ARIA", "text": "That's where she went."}, {"who": "ELI", "text": "What's Siberia?"}, {"who": "ARIA", "text": "A basement bar. By the docks."}], "lost": [{"who": "ARIA", "text": "You lifted."}, {"who": "ELI", "text": "There was a car."}, {"who": "ARIA", "text": "Yeah. I went around it."}, {"who": "ELI", "text": "So you're not telling me."}, {"who": "ARIA", "text": "Siberia. A basement by the docks. I'm going anyway."}], "after": [{"who": "ARIA", "text": "When's your birthday?"}, {"who": "ELI", "text": "December. Why?"}, {"who": "ARIA", "text": "No reason."}, {"who": "ARIA", "text": "Follow me. And answer your phone."}]};
-  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "Vera gave it to me."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "Vera's friend. She has the bikes."}, {"who": "ARIA", "text": "Don't let her lend you anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that bike?"}, {"who": "ELI", "text": "What bike?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
-  D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Again."}, {"who": "ELI", "text": "Now?"}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
+  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "Vera gave it to me."}]}, {"s": 300, "lines": [{"who": "ELI", "text": "I should be in bed. They check rooms."}, {"who": "ARIA", "text": "Then stop braking."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "Vera's friend. She has the bikes."}, {"who": "ARIA", "text": "Don't let her lend you anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that bike?"}, {"who": "ELI", "text": "What bike?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
+  D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Aria. You lost to a dirt bike."}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
   D.road["home"] = {"title": "GOING HOME, 3:15 AM", "flag": "home.won", "grid": [{"who": "THEO", "text": "I know a shortcut."}, {"who": "ELI", "text": "Is it a road?"}, {"who": "THEO", "text": "Part of it."}, {"who": "THEO", "text": "See you at your car."}], "at": [{"s": 1180, "texts": "charlie-pipe"}, {"s": 2900, "texts": "charlie-feet"}, {"s": 3650, "texts": "theo-pond"}, {"s": 4250, "texts": "charlie-your-feet"}, {"s": 5200, "texts": "charlie-shoe"}], "won": [], "lost": []};
 
   D.barks = Object.assign(D.barks || {}, {"caldwell_room_checks": [{"who": "MRS. CALDWELL", "text": "Mr. Hathaway. In your own room. Well done.", "room": 201}, {"who": "MRS. CALDWELL", "text": "Feet, please.", "room": 202}, {"who": "MRS. CALDWELL", "text": "Go back to sleep, Mr. Amory.", "room": 203}, {"who": "MRS. CALDWELL", "text": "Put the notebook down, Mr. Vance.", "room": 204}, {"who": "MRS. CALDWELL", "text": "That's a broom, Mr. Thorne.", "room": 205}, {"who": "MRS. CALDWELL", "text": "One, two, three. Try again.", "room": 206}], "briggs_outside": [{"who": "MR. BRIGGS", "text": "That was a good drainpipe."}, {"who": "MR. BRIGGS", "text": "Who goes down a drainpipe."}, {"who": "MR. BRIGGS", "text": "Thirty years, that was up."}]});
   for (const [who, color] of [['DOORMAN', '#8b97a8'], ['MARCUS', '#b5524a'], ['BARMAN', '#9aa7b5'], ['GIRL IN LINE', '#b9b4d0']]) D.speakers[who] = D.speakers[who] || { color };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---------- Kessler Street outside Siberia: one street for every road that passes the door ----------
+// The drive from Altair ends here (../altair-to-siberia), Gemini starts and ends here (../gemini) and Going Home starts here (../going-home).
+// Each of those roads lists this file in its files.txt and draws what is below with its own kit, so the street is the same on all three.
+//
+// Coordinates: u is metres along the street from Siberia's steel door, in the direction the drive from Altair comes in and Going Home
+// leaves (on toward the cross street, the bridge and the pass), road s = door + u. Gemini's lap runs the street the other way (s = door - u).
+// e is the side: +1 Siberia's side (the left as the drive and Going Home go, the right as Gemini rides), -1 across the street.
+// Cars at the kerb stand with the traffic of their own side: across the street they face +u, on Siberia's side -u.
+const KESSLER={
+ // Siberia's front (../gemini/landmarks.js siberia() is the reference): brick, no windows, 12.6 m high, from u -41 to u 25. The steel door at
+ // u 0, the stencil beside it (u -4.5 to -2.2) and big up the wall (u -23.4 to -19), the queue rope along the wall from u 1.4 to 11.9.
+ // Two roller doors: rollers[0] u 13.5 to 19, shut; rollers[1] u -31 to -26, Siberia's own, rolled up, the ramp down to the bike bay in the
+ // hall (../../siberia/scene.js). The motorcycles leave and come back by it: Gemini's line is at u -9, and the race ends rolling up to it.
+ front:{from:-41,to:25,h:12.6,door:0,rollers:[[13.5,19],[-31,-26]]},
+ // [u, e, model, paint]. 'porsche' is Eli's 911 (its own red), 'aria' her red car: each is drawn only where nobody is driving it.
+ // The drive parks both in the bay across the street (../altair-to-siberia ROUTE.park): the Porsche at about u -3, Aria ahead at u 16.
+ // '996' is a motorcycle on its stand at the edge of the pavement. Gemma's (blue), Theo's (silver) and Marcus's (red) are not here:
+ // they stand in the bike bay inside, by the roller door.
+ parked:[
+  [-57,1,'saloon',[.3,.3,.31]],[-50,1,'offroad',[.03,.03,.03]],
+  [-13.8,1,'996',[.09,.005,.008]],[-12.5,1,'996',[.12,.12,.03]],[-11.35,1,'996',[.014,.1,.05]],[-10.2,1,'996',[.008,.008,.01]],
+  [31,1,'e911',[.02,.02,.025]],[38,1,'offroad',[.02,.02,.025]],[45,1,'saloon',[.03,.04,.1]],
+  [-47,-1,'offroad',[.2,.21,.23]],[-39.5,-1,'saloon',[.25,.02,.03]],[-3,-1,'porsche',null],[16,-1,'aria',null],[30,-1,'e911',[.5,.5,.52]],[40,-1,'saloon',[.3,.3,.32]]
+ ],
+ // the man on the door and the queue along the wall, at 1:00 (at 2:00 and 3:15 the queue has gone in; he stands by the door)
+ door:{queue:7},
+ // The stencil by the door and up the wall, painted into a 512 x 330 cell: the frost star, the name in Russian, the scratches, the Latin name under it.
+ // Every road paints it with this, so it is the same lettering on all three. Drawn on the canvas context g, which it leaves as it found it.
+ stencil(g,w,h){let sd=77;const rn=()=>((sd=Math.imul(1103515245,sd)+12345|0)>>>0)/4294967296,col='#e6edf5',NAR='Impact,"Arial Narrow Bold","Arial Black",sans-serif',PI=Math.PI;
+  g.save();g.textAlign='center';g.textBaseline='middle';g.save();g.translate(256,78);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=11;const r=70;
+  for(let i=0;i<6;i++){g.rotate(PI/3);g.beginPath();g.moveTo(0,r*.2);g.lineTo(0,r);g.stroke();for(const t of [.55,.8]){g.beginPath();g.moveTo(-r*.2,r*(t+.16));g.lineTo(0,r*t);g.lineTo(r*.2,r*(t+.16));g.stroke()}}
+  g.fillRect(-r*.1,-r*.1,r*.2,r*.2);g.restore();
+  g.font='112px '+NAR;g.fillStyle=col;g.fillText('СИБИРЬ',256,222);g.globalCompositeOperation='destination-out';
+  for(let i=0;i<9;i++)g.fillRect(58+i*49,160,5,122);for(let i=0;i<900;i++)g.fillRect(rn()*w,rn()*h,1+rn()*5,1+rn()*3);
+  g.globalCompositeOperation='source-over';g.font='32px '+NAR;g.fillStyle=col;const L=[...'SIBERIA'],cw=L.map(c=>g.measureText(c).width),tot=cw.reduce((a,b)=>a+b,0)+12*6;let u=256-tot/2;L.forEach((c,i)=>{g.fillText(c,u+cw[i]/2,304);u+=cw[i]+12});g.restore()},
+ // The brick of Siberia's front, as the drive lights it. Gemini and Going Home light brick differently and scale it with brick.k.
+ brick:[.36,.255,.225],
+ // The buildings either side of Siberia, [u0,u1,e,kind,options]. e is +1 on Siberia's side, -1 across the street. 'shed' is a brick front of bays
+ // (n of them, one of r roller door, w two rows of windows, d door, as plan says; high adds the top row of windows; lit is the share of windows lit),
+ // 'yard' a fenced forecourt with stacked containers. The drive (../altair-to-siberia shed) draws its own sheds from this list; Gemini and Going
+ // Home draw both kinds through nbBoxes below.
+ next:[
+  [-104,-64,1,'shed',{h:9,lay:0,tint:[.4,.33,.3],plan:'rrdrw',lit:.1,high:1}],[-64,-41,1,'shed',{h:8,lay:-1,tint:[.24,.26,.28],n:4,plan:'rrdr'}],
+  [25,116,1,'shed',{h:9,lay:1,tint:[.4,.33,.3],plan:'rrdrw'}],[116,150,1,'shed',{h:10,lay:0,tint:[.4,.33,.3],plan:'rwr'}],
+  [-72,-14,-1,'yard',{seed:11,rows:4,mast:-44}],[-14,52,-1,'shed',{h:9.5,lay:2,tint:[.42,.35,.32],plan:'rwrdrw',lit:.08,high:1}],[52,116,-1,'yard',{seed:13,rows:3}],[116,150,-1,'shed',{h:9,lay:-1,tint:[.28,.3,.32],plan:'rrr'}]
+ ],
+ // Boxes that make one entry of next, for a kit that draws boxes: [kind,u0,u1,v0,v1,z0,z1,colour]. v is metres in from the front (negative is out
+ // toward the street), u as above. kind 'b' brick, 't' trim, 'd' dark, 'm' metal, 'g' a lit pane or lamp (a flat quad on the plane v0).
+ nbBoxes(nb){const [a,b,e,kind,o]=nb,B=[],hs=(i,j)=>{const x=Math.sin(i*12.9898+j*78.233)*43758.5453;return x-Math.floor(x)};
+  const mul=(c,k)=>c.map(x=>x*k);
+  if(kind==='yard'){const C=[[.45,.17,.09],[.08,.2,.34],[.08,.27,.2],[.5,.36,.09],[.34,.36,.38],[.3,.08,.1]],F=[.34,.36,.38];
+   B.push(['d',a,b,0,40,0,.05,[.15,.15,.16]]);
+   for(let u=a;u<b;u+=3){B.push(['m',u-.04,u+.04,.1,.18,0,2.6,F]);B.push(['m',u,Math.min(b,u+3),.1,.14,2.5,2.58,F]);B.push(['m',u,Math.min(b,u+3),.1,.14,1.3,1.36,F])}
+   for(let u=a+6.2,i=0;u<b-5;u+=12.6,i++)for(let r=0;r<o.rows;r++)for(let k=0;k<3;k++){const c=C[Math.floor(hs(i*7+r*3+k,o.seed)*6)],n=1+Math.floor(hs(i*3+r,o.seed+5)*3),x=u+k*3.1;
+    for(let z=0;z<n;z++)B.push(['m',x,x+2.44,6+r*6.6,12.1+r*6.6,.05+z*2.6,2.63+z*2.6,mul(c,1.05)])}
+   if(o.mast!==undefined){const m=o.mast,z=15;B.push(['m',m-.17,m+.17,.9,1.24,0,z,[.3,.31,.32]],['g',m-.7,m+.7,.5,.5,z-.2,z+.2,[1,.62,.28]])}
+   return B}
+  const L=b-a,n=o.n||Math.max(2,Math.round(L/6.5)),W=L/n,h=o.h,t=o.tint,tr=[.3,.28,.26],plan=o.plan,dz=0;
+  B.push(['b',a,b,0,22,-.2,h,t],['t',a-.1,b+.1,-.3,.2,h,h+.3,tr]);
+  for(let i=0;i<=n;i++){const u=Math.min(Math.max(a+i*W,a+.3),b-.3);B.push(['b',u-.3,u+.3,-.22,0,-.2,h,mul(t,.9)])}
+  for(let i=0;i<n;i++){const m=a+i*W+W/2,k=plan[i%plan.length];
+   if(k==='r'){const w=1.75,hh=3.5;B.push(['m',m-w,m+w,-.12,0,0,hh,[.3,.31,.32]],['t',m-w-.18,m+w+.18,-.12,0,hh,hh+.25,tr],['t',m-w-.18,m-w,-.12,0,0,hh,tr],['t',m+w,m+w+.18,-.12,0,0,hh,tr],['g',m-.5,m+.5,-.2,-.2,hh+.5,hh+.8,[1.5,1.2,.8]])}
+   else if(k==='w'){for(let j=0;j<2;j++){const lit=hs(i*3+j,a)<(o.lit??.25);B.push([lit?'g':'d',m-1.9,m+1.9,-.03,-.03,2.4+j*2.6,4.6+j*2.6,lit?[1.4,1.1,.7]:[.05,.06,.08]])}B.push(['t',m-2.1,m+2.1,-.16,0,2.15,2.4,tr])}
+   else if(k==='d'){B.push(['d',m-1.2,m+1.2,-.1,0,0,2.5,[.1,.14,.15]],['t',m-1.4,m+1.4,-.14,0,2.5,2.7,tr],['g',m-.3,m+.3,-.2,-.2,3.1,3.4,[1.6,1.2,.7]])}}
+  if(o.high)for(let i=0;i<n;i++)for(let j=0;j<3;j++){const m=a+i*W+W*(j+.5)/3,lit=hs(i*3+j,a)<(o.lit??.25);B.push([lit?'g':'d',m-.75,m+.75,-.03,-.03,h-2.2,h-.9,lit?[1.4,1.1,.7]:[.05,.06,.08]])}
+  return B}
+};
 
 // The docks, district by district. Frames are rigid: u runs along the road, v to its right, z up, all in metres.
 const SOD=[1,.53,.17],COLD=[.66,.83,1],WARM=[1,.7,.38],MERC=[.72,1,.84],REDL=[1,.08,.03];
@@ -2496,9 +2569,8 @@ function signs(){
  ghost('ghostCoffee',768,256,[['Marlow’s',.36,'italic 700 128px Georgia'],['ROASTED ON THE DOCKS',.79,'700 46px Arial']],'#d9b98a');
  ghost('ghostBond',1024,200,[['HALCYON BONDED WAREHOUSE',.36,'700 74px Georgia'],['No. 4',.78,'700 56px Georgia']],'#d6d0c0');
  for(const n of [1,2,3])put('slow'+n,128,192,(g,w,h)=>{bg(g,w,h,'#eeb211');g.fillStyle='#0c0c0c';for(let i=0;i<n;i++){const y=h*(.5+(i-(n-1)/2)*.27);g.beginPath();g.moveTo(8,y+30);g.lineTo(w-8,y-8);g.lineTo(w-8,y-32);g.lineTo(8,y+6);g.fill()}g.strokeStyle='#0c0c0c';g.lineWidth=5;g.strokeRect(5,5,w-10,h-10)});
- // Siberia: the same stencil as inside
- put('siberia',256,256,(g,w,h)=>{g.translate(128,104);g.strokeStyle='#eaf4ff';g.lineWidth=11;for(let i=0;i<6;i++){g.save();g.rotate(i*PI/3);g.beginPath();g.moveTo(0,-14);g.lineTo(0,-84);g.moveTo(-22,-74);g.lineTo(0,-52);g.lineTo(22,-74);g.moveTo(-18,-46);g.lineTo(0,-28);g.lineTo(18,-46);g.stroke();g.restore()}g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over'});
- {const [a,b,c,d]=ATL.siberia;g.save();g.textAlign='center';g.textBaseline='middle';g.font='900 46px Arial Black, Arial';g.fillStyle='#eaf4ff';g.fillText('СИБИРЬ',(a+c)/2*SZ,b*SH+222);g.restore()}
+ // Siberia: the stencil, the same on every road (../kessler-street.js)
+ put('siberia',512,330,(g,w,h)=>KESSLER.stencil(g,w,h));
  put('steeldoor',160,256,(g,w,h)=>{bg(g,w,h,'#3b4149');g.fillStyle='#2a2f36';g.fillRect(0,0,w,7);g.fillRect(0,0,7,h);g.fillRect(w-7,0,7,h);for(let i=0;i<5;i++)for(let j=0;j<9;j++){g.fillStyle='#565d66';g.beginPath();g.arc(20+i*30,18+j*27,3,0,TAU);g.fill()}g.fillStyle='#14171b';g.fillRect(52,58,56,15);g.fillStyle='#8b929a';g.fillRect(w-34,132,15,34);g.fillStyle='#30353c';g.fillRect(0,h-38,w,38);dirt(g,w,h,60)});
  const board=(name,w,h,a,b,bgc,fg)=>put(name,w,h,(g,w,h)=>{bg(g,w,h,bgc);g.strokeStyle=fg;g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);t(g,a,w/2,h*(b?.38:.53),'bold '+round(h*(b?.40:.5))+'px Arial',fg,w-40);if(b)t(g,b,w/2,h*.76,'bold '+round(h*.2)+'px Arial',fg,w-40);dirt(g,w,h,70)});
  board('cold',640,128,'MERIDIAN COLD STORAGE','DOCKS 1 – 8      RECEIVING AT REAR','#24384f','#e8eef2');
@@ -2829,19 +2901,14 @@ function foundry(){ // start and finish straight
  const A=3802,Z=LOOP+250;
  for(const e of [-1,1]){verge(A-2,Z,e,2.7,[.185,.18,.172],4);bollards(A,Z-4,e)}
  lightsRow(A+14,Z-14,34,{h:8.4,arm:2.1,pw:105});gantryLine(A+2,Z-6);
- siberia(3998,4064);
+ siberia(3981.5,4047.5);KESSLER.next.forEach(neighbour);   // the front, and the buildings either side of it (../kessler-street.js), the door at s 4035
  // right side
- warehouse(3806,3878,1,{fl:4,bays:'RDDSDDDW',lit:.16,c:BRK,ghost:['ghostFoundry',42,13.6,0,.25],fire:[12],tank:-14});
- warehouse(3884,3946,1,{fl:2,fh:4.6,bays:'WRGSRW',c:BRKY,lit:.3,board:['machine',11,-12,6.2,.25],stack:20});
- alley(3972,1);
- warehouse(4074,4146,1,{fl:4,bays:'DDGDSDDR',c:BRKD,lit:.12,ghost:['ghostBond',40,18.2,0,.195],fire:[-13,22],tank:20,lampc:SOD});
+ warehouse(3790,3854,1,{fl:4,bays:'RDDSDW',lit:.16,c:BRK,ghost:['ghostFoundry',42,13.6,0,.25],fire:[12],tank:-14});
+ warehouse(4114,4150,1,{fl:4,bays:'DDGR',c:BRKD,lit:.12,ghost:['ghostBond',18,18.2,0,.195],fire:[-13],tank:20,lampc:SOD});
  alley(4154,1);warehouse(4162,4236,1,{fl:3,bays:'RWSWGWR',c:BRKY,lit:.4,fire:[2],arch:.5,board:['freight',13,-16,6,.2]});
  // left side: the foundry itself, still working
- works(3808,3900);
- warehouse(3908,3980,-1,{fl:3,bays:'WDDSDDR',c:BRKD,lit:.2,fire:[-18],tank:14});
- alley(3989,-1);
- warehouse(3998,4070,-1,{fl:4,bays:'RDGDSDDW',c:BRK,lit:.17,arch:.4,ghost:['ghostCoffee',30,17.6,4,.333],fire:[15]});
- cold(4078,4158);yardGap(4162,4226,-1);
+ works(3796,3854);
+ cold(4080,4158);yardGap(4162,4226,-1);
  // across the end of the street
  const T=inner(fr(Z),0,0,0,0),G=inner(T,52.5,14,0,-PI/2);
  const W=warehouseAt(G,-46,50,{fl:4,bays:'RGDDDSDDDR',c:BRK,lit:.15,ghost:['ghostKestrel',60,13.4,-8,.25],tank:30,fire:[-26]});
@@ -2849,7 +2916,7 @@ function foundry(){ // start and finish straight
  for(const [s,x] of [[3840,-3.9],[3925,3.6],[4016,-.6],[4107,3.8],[4190,-3.7]]){sel(s);const F=fr(s,x);fine(()=>decal(s,x-.42,x+.42,.84,'manhole'));steamSoft(F)}
  for(let s=A+20;s<Z-10;s+=46)for(const e of [-1,1]){sel(s);const x=e*(kerbAt(s)-.35);fine(()=>decal(s,x-.25,x+.25,.95,'drain'))}
  overhead2(1.5);sel(4110);
- for(const [s,e,m,c] of [[3890,-1,'sedan','grey'],[3952,1,'suv','navy'],[4150,1,'towncar','black'],[4236,-1,'sedan','burgundy']]){const F=fr(s,e*(kerbAt(s)+5.6));parkCar(F,0,0,e>0?1.45:-1.5,m,PAINTS0[c])}
+ for(const [s,e,m,c] of [[4150,1,'towncar','black'],[4236,-1,'sedan','burgundy']]){const F=fr(s,e*(kerbAt(s)+5.6));parkCar(F,0,0,e>0?1.45:-1.5,m,PAINTS0[c])}
 }
 const PAINTS0={grey:[.2,.21,.23],navy:[.03,.07,.25],black:[.03,.03,.04],burgundy:[.46,.078,.16],white:[.78,.78,.75],silver:[.43,.42,.4],green:[.03,.2,.11]};
 const steamSoft=F=>{const f=rnd();for(let i=0;i<5;i++)puff(F(0,0,.05),.75,4.6,[.085,.07,.055],2,f+i/5,.17)};
@@ -2867,27 +2934,44 @@ function overhead2(s){ // the line: a scaffold arch with two work lamps
  for(const z of [5.7,7])for(const a of [-.5,.5])cyl(F(a,-W-.9,z),F(a,W+.9,z),.05,.05,6,c);for(let i=0;i<12;i++){const a=mix(-W,W,i/12),b=mix(-W,W,(i+1)/12);beam(F(-.5,i%2?b:a,5.7),F(-.5,i%2?a:b,7),.035,.035,c)}
  frontSign(F,-.58,-5.2,5.2,5.82,6.94,'gemini',[.7,.85,1],14);frontSign(F,-.58,-5.2,5.2,5.45,5.8,'checker',[.8,.8,.8]);q(F(.56,5.2,6.94),F(.56,-5.2,6.94),F(.56,-5.2,5.82),F(.56,5.2,5.82),[.7,.85,1],14,S('gemini'))}
 function siberia(s0,s1){ // no windows, no name by the door: one cold light, a rope, and the mark
- const s=(s0+s1)/2,L=(s1-s0)/2,F=fr(s);sel(s);const E=kerbAt(s)+3.1,V=w=>E+w,c=[.15,.105,.092],H=12.6;
- box(F,-L,L,V(0),V(30),-.5,H,c,3);box(F,-L-.05,L+.05,V(-.12),V(0),-.5,1.2,[.2,.2,.2],4);for(let i=0;i<=8;i++){const u=mix(-L+.5,L-.5,i/8);box(F,u-.45,u+.45,V(-.32),V(0),0,H-1.1,mul(c,.92),3,'t');if(i<8){const a=u+1.2,b=mix(-L+.5,L-.5,(i+1)/8)-1.2;wall(F,V(-.03),a,b,4.4,7.4,mul(c,.62),3);box(F,a-.1,b+.1,V(-.13),V(0),4.2,4.4,CONC,4)}}
+ const s=(s0+s1)/2,L=(s1-s0)/2,F=fr(s);sel(s);const E=kerbAt(s)+3.1,V=w=>E+w,c=mul(KESSLER.brick,GK),H=12.6;
+ box(F,-L,18,V(0),V(30),-.5,H,c,3);box(F,23,L,V(0),V(30),-.5,H,c,3);box(F,18,23,V(0),V(30),3.8,H,c,3);box(F,-L-.05,18,V(-.12),V(0),-.5,1.2,[.2,.2,.2],4);box(F,23,L+.05,V(-.12),V(0),-.5,1.2,[.2,.2,.2],4);   // the bike door (openRoller) is a gap in the blockfor(let i=0;i<=8;i++){const u=mix(-L+.5,L-.5,i/8);box(F,u-.45,u+.45,V(-.32),V(0),0,H-1.1,mul(c,.92),3,'t');if(i<8){const a=u+1.2,b=mix(-L+.5,L-.5,(i+1)/8)-1.2;wall(F,V(-.03),a,b,4.4,7.4,mul(c,.62),3);box(F,a-.1,b+.1,V(-.13),V(0),4.2,4.4,CONC,4)}}
  for(const [a,b,w] of [[H-1.1,H-.8,.3],[H-.8,H-.5,.42]])box(F,-L-w,L+w,V(-w),V(.3),a,b,c,3);box(F,-L-.2,L+.2,V(-.2),V(.5),H,H+.18,CONC,4);
  const d=-8; // the door, about ten metres past the line
  box(F,d-1.15,d+1.15,V(-.34),V(0),0,3.05,[.17,.18,.19],4);sideSign(F,1,V(-.36),d-.72,d+.72,.12,2.5,'steeldoor',[1.1,1.15,1.25]);box(F,d-1.6,d+1.6,V(-1.5),V(0),-.1,.12,CONC,4);
  extr(F,[[d-.55,3.25],[d+.55,3.25],[d+.55,3.5],[d+.35,3.68],[d-.35,3.68],[d-.55,3.5]],V(-1.0),V(-.05),DARK,8,.04);q(F(d-.45,V(-.95),3.24),F(d+.45,V(-.95),3.24),F(d+.45,V(-.15),3.24),F(d-.45,V(-.15),3.24),[.78,.92,1],7);
  lamp(F(d,V(-1.9),3.1),[.6,.8,1],17,22);lamp(F(d,V(-4),2.4),[.55,.76,1],46,20);glow(F(d,V(-1.1),3.1),[.62,.84,1],4.4);puff(F(d,V(-.7),3.2),2.4,3.2,[.16,.22,.3],1);
- sideSign(F,1,V(-.06),d+2.2,d+4.5,2.3,4.6,'siberia',[.95,1.08,1.2]);
- sideSign(F,1,V(-.06),11,15.4,6,10.4,'siberia',[.34,.4,.46]);
+ sideSign(F,1,V(-.06),d+2.2,d+4.5,2.7,4.18,'siberia',[.95,1.05,1.15]);
+ sideSign(F,1,V(-.06),11,15.4,6.78,9.62,'siberia',[.5,.56,.64]);
  // queue rope: brass posts, slack cord, along the wall and out to the kerb
  const post=(u,v)=>{cyl(F(u,v,.12),F(u,v,.16),.2,.2,12,[.34,.35,.38],8,1);cyl(F(u,v,.14),F(u,v,1.08),.028,.028,8,[.42,.43,.46]);cyl(F(u,v,1.08),F(u,v,1.16),.05,.03,8,[.5,.5,.54],8,1)},rope=(a,b)=>wire(F(...a,1.0),F(...b,1.0),.2,.028,[.03,.05,.13],8);
  for(const v of [V(-1.35)]){for(let i=0;i<8;i++){post(d-1.4-i*1.5,v);if(i)rope([d-1.4-(i-1)*1.5,v],[d-1.4-i*1.5,v])}}post(d+1.5,V(-1.35));post(d+1.5,V(-2.2));rope([d+1.5,V(-1.35)],[d+1.5,V(-2.2)]);
- roller(F,(w)=>V(w),-27,-21.5,0,3.8,[.13,.15,.18],null,0);gooseneck(F,-24.2,V(0),4.9,-1,COLD,36,15);roller(F,(w)=>V(w),18,23,0,3.8,[.11,.12,.14],null,0);
+ roller(F,(w)=>V(w),-27,-21.5,0,3.8,[.13,.15,.18],null,0);gooseneck(F,-24.2,V(0),4.9,-1,COLD,36,15);openRoller(F,V,18,23);
  for(const u of [-16.5,3,27]){cyl(F(u,V(-.5),.2),F(u,V(-.5),H-1),.13,.13,8,[.07,.075,.085]);}cyl(F(-27,V(-.55),11),F(27,V(-.55),11),.3,.3,12,[.11,.12,.135]);for(let u=-26;u<27;u+=4)box(F,u-.08,u+.08,V(-.9),V(0),10.65,11.35,DARK);
  for(const u of [-15,8,20])extr(F,[[u,H],[u+3,H],[u+3,H+1.7],[u+2.6,H+2],[u+.4,H+2],[u,H+1.7]],V(6),V(10),[.2,.21,.22],8,.1);glow(F(0,V(3),H+3.4),REDL,1.6,3,.2);
- // friends' bikes, nose to the wall in the spill of the door lamp
- [['#5a0f12',0],['#c9ccd0',1.15],['#143a2c',2.3],['#101114',3.6]].forEach(([c,o],i)=>{const G=inner(F,2.2+o,V(-1.55),.1,PI/2+.5+.07*(i%3)),h=atan2(G.f[0],G.f[1]);parkedBikes.push({p:G(0,0,.6),M:mm(tr(G(0,0,0)),mm(rz(-h),ry(-.17))),paint:paintOf(c)})})
+ // what is parked on the street (../kessler-street.js KESSLER.parked, the same on the drive and on Going Home; this lap runs the street the
+ // other way, s = door - u): friends' bikes nose to the wall in the spill of the door lamp, cars at the kerb on the pavement side of the
+ // bollards. His 911 stands across the street where he left it; Aria's car is on the grid, she races it.
+ const door=s+d;KESSLER.parked.forEach(([u,e,m,p],i)=>{if(m==='aria')return;const t=door-u,G0=fr(t);
+  if(m==='996'){const G=inner(G0,0,e*(kerbAt(t)+1.55),.1,PI/2+.5+.07*(i%3)),h=atan2(G.f[0],G.f[1]);parkedBikes.push({p:G(0,0,.6),M:mm(tr(G(0,0,0)),mm(rz(-h),ry(-.17))),paint:p,k:'bike'});return}
+  const G=inner(G0,0,e*(kerbAt(t)+1.2),.12,e>0?0:PI),h=atan2(G.f[0],G.f[1]);parkedBikes.push({p:G(0,0,.7),M:mm(tr(G(0,0,0)),rz(-h)),paint:p,k:'car',mesh:m==='porsche'?'e911':m})})
 }
-const parkedBikes=[];
+const GK=.5,parkedBikes=[];   // the drive's colours lit by this road's lamps and haze come out twice as bright: GK takes matte colours down to match
+// one building of ../kessler-street.js KESSLER.next, drawn from its boxes. The door is at s 4006.5 (KESSLER u 0), s = 4006.5 - u; e +1 is the right of the road, Siberia's side.
+function neighbour(nb){const [u0,u1,e]=nb,D=4006.5,sa=D-u1,sb=D-u0,s=(sa+sb)/2,F=fr(s);sel(s);const E=kerbAt(s)+3.1;
+ for(const [k,a,b,v0,v1,z0,z1,c] of KESSLER.nbBoxes(nb)){const f0=D-s-b,f1=D-s-a;
+  if(k==='g'){const v=e*(E+v0);q(F(e>0?f1:f0,v,z1),F(e>0?f0:f1,v,z1),F(e>0?f0:f1,v,z0),F(e>0?f1:f0,v,z0),c,7);continue}
+  const x0=e*(E+v0),x1=e*(E+v1);box(F,f0,f1,min(x0,x1),max(x0,x1),z0,z1,mul(c,GK),k==='b'?3:4)}}
+// Siberia's bike door (KESSLER.front.rollers[1]), rolled up: the head box and the drum, guide rails, a ramp going down to the bike bay, cold light
+function openRoller(F,V,u0,u1){const m=(u0+u1)/2,c=[.2,.21,.22],R=9.5,zR=-2.7,S2=(a,b)=>[V(a),V(b)].sort((x,y)=>x-y);
+ box(F,u0-.35,u1+.35,...S2(-.35,0),3.8,4.25,c);box(F,u0,u1,...S2(.3,1),3.3,3.8,[.12,.13,.14]);for(const u of [u0-.16,u1])box(F,u,u+.16,...S2(-.16,0),0,3.8,STEEL);
+ q(F(u0,V(0),.02),F(u1,V(0),.02),F(u1,V(R),zR),F(u0,V(R),zR),[.09,.09,.1],4);for(let i=0;i<9;i++){const a=.6+i,z=t=>.02+zR*t/R;q(F(u0+.4,V(a),z(a)),F(u1-.4,V(a),z(a)),F(u1-.4,V(a+.12),z(a+.12)),F(u0+.4,V(a+.12),z(a+.12)),[.5,.36,.05],4)}
+ for(const [a,b] of [[u0,u0+.05],[u1-.05,u1]])box(F,a,b,...S2(0,14),zR-.2,3.8,[.07,.072,.08],4);box(F,u0,u1,...S2(1,14),3.8,4,[.05,.052,.06],4);box(F,u0,u1,...S2(14,14.3),zR-.2,3.8,[.04,.042,.05],4);
+ q(F(u0+.6,V(13.95),zR+2.2),F(u1-.6,V(13.95),zR+2.2),F(u1-.6,V(13.95),zR),F(u0+.6,V(13.95),zR),[.3,.45,.95],7);
+ for(const t of [3,8,12.5])q(F(m-1.3,V(t-.15),3.78),F(m+1.3,V(t-.15),3.78),F(m+1.3,V(t+.15),3.78),F(m-1.3,V(t+.15),3.78),[1.4,1.75,2.1],7);
+ lamp(F(m,V(1.6),3.2),[.6,.8,1],9,6);lamp(F(m,V(7),0),[.55,.75,1],8,6);glow(F(m,V(.4),2.6),[.5,.7,1],1.4)}
 const noRider={includes:i=>i>=33};
-function parkedInView(){const o=[];for(const b of parkedBikes){const d=hypot(b.p[0]-eye[0],b.p[1]-eye[1]);if(d<120&&inView(b.p,2))o.push({m:CARMESH['996'],k:'bike',s:0,M:b.M,d,vis:1,paint:b.paint,hide:noRider,brake:0,steer:0,lean:0})}return o}
+function parkedInView(){const o=[];for(const b of parkedBikes){const d=hypot(b.p[0]-eye[0],b.p[1]-eye[1]),m=CARMESH[b.k==='bike'?'996':b.mesh];if(m&&d<(b.k==='bike'?120:180)&&inView(b.p,b.k==='bike'?2:3.5))o.push({m,k:b.k,s:0,M:b.M,d,vis:1,paint:b.paint,hide:b.k==='bike'?noRider:null,brake:0,steer:0,lean:0})}return o}
 function works(s0,s1){ // saw-tooth roof with north lights, furnaces going behind the glass
  const s=(s0+s1)/2,L=(s1-s0)/2,F=fr(s);sel(s);const E=kerbAt(s)+2.7,V=w=>-(E+w),n=8,w=2*L/n,H=8.6;box(F,-L,L,V(34),V(0),-.5,H,BRKD,3);box(F,-L-.06,L+.06,V(0),V(-.12),-.5,1,CONC,4);
  for(let i=0;i<n;i++){const a=-L+i*w,b=a+w;q(F(a,V(0),H+4.2),F(a,V(34),H+4.2),F(b,V(34),H),F(b,V(0),H),[.09,.095,.1],5,[0,0,34,w]);face(F,a+.02,V(33),V(1),H+.3,H+3.9,[.1,.35,.75],9,[0,4,40,0]);q(F(a,V(0),H),F(b,V(0),H),F(a,V(0),H+4.2),F(a,V(0),H+4.2),BRKD,3,[0,0,w,0]);beam(F(a,V(-.1),H+4.25),F(b,V(-.1),H+.05),.25,.25,CONC,4);
@@ -3139,11 +3223,12 @@ function apron(){
 // world.js: the line of the road, the surface and building shaders, lamps, wet reflections, haze, and the drawing of all of it.
 // landmarks.js: everything that stands beside the road, district by district, and the painted sign sheet.
 const ROUTE={id:'gemini',title:'GEMINI',place:'Kessler Street',when:'Saturday 2:00 AM',length:4032,mode:'race',sky:'night',player:'bike',color:'red',
- opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',grid:[8,-1.5]},{name:'Aria',kind:'car',mesh:'aria',driver:'aria',grid:[8.6,1.6]},{name:'Theo',kind:'bike',color:'#c9ccd2',grid:[0,1.4]}],
+ opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',grid:[3.5,-1.5]},{name:'Aria',kind:'car',mesh:'aria',driver:'aria',grid:[8.6,1.6]},{name:'Theo',kind:'bike',color:'#c9ccd2',grid:[0,1.4]}],
  // the few who are still about at two in the morning: met at chosen places on the straights, never in a bend
  traffic:{density:1,lanes:[],speed:[17,20],from:150,to:4032,kinds:['offroad','taxi','saloon'],meet:[[800,3.9,1],[1010,-3.6,-1],[2110,2.7,1],[2960,-2.8,-1],[3080,2.7,1],[3610,-2.8,-1]]},
- // on the way to another scene everybody rolls out and stops past the line; on its own the race ends on its result card
- stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4178:0,
+ // on the way to another scene everybody rolls on past the line to Siberia's bike door (../kessler-street.js, the door is at the line, 1 to 6 m past it on the right)
+ // and stops beside it, the door open in the picture: the next picture is inside, in the bike bay. On its own the race ends on its result card.
+ stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4040:0,
  corner:800,half:s=>halfW(s),startX:-1.5,fog:170,sight:17,checkpoints:[532,1264,2268,3216],
  sections:[[0,'Kessler Street'],[320,'Slip Road'],[500,'Container Terminal 5'],[1264,'North Yard'],[1800,'Coal Road'],[1968,'The Underpass'],[2268,'Refinery Road'],[2786,'Carrier Way'],[3288,'Canal Street'],[3802,'Kessler Street']],
  tunnels:[[1990,2244],[3444,3484]],parked:['sedan','suv','towncar'],people:true,rider:true};
@@ -3734,9 +3819,14 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
    RT.winText='Back at Redwood';
   }
   const step0=raceStep,title0=movie,ui0=raceUI,card0=result,park0=parkCard;
+  // runClock (../systems/friday.js): the minutes between this step's time and the next step's go by along the road, so the next step
+  // begins where this one ended. The kit's HUD shows the time under its own timer.
+  const nx=step.runClock&&S.mission.next(),hm=nx&&/^(\d{1,2}):(\d{2})$/.exec(nx.time||''),c0=S.time.get(),
+   c1=hm?(()=>{let t=Math.floor(c0/1440)*1440+(+hm[1])*60+(+hm[2]);if(t<c0)t+=1440;return t})():c0;
+  const runClock=r=>{if(c1<=c0)return;const t=c0+Math.floor((c1-c0)*clamp(r.s/finish));if(t>S.time.get()&&t<=c1)S.time.set(t)};
   if(typeof phone==='function')phone=()=>{};                      // Going Home's own messages: they come from the run's data here
   raceStep=(r,h,a)=>{
-   r.told=(r.told||0)+h;step0(r,h,a);
+   r.told=(r.told||0)+h;step0(r,h,a);runClock(r);
    if(!r.end){r.heard=r.heard||[];(T.at||[]).forEach((e,i)=>{if(r.heard[i]||r.s<e.s)return;
      if(r.s>e.s+420){r.heard[i]=1;return}                          // long past it, for example after being put back
      if(e.after){const t=e.after.split('.').reduce((o,k)=>o&&o[k],r);if(!t||r.time<t+1.5)return}
@@ -3761,7 +3851,7 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
   };
   const captions=S2=>{for(const [t,w,x] of S2.say||[])line(w,x,S2.told-t);if(S2.phone)texts(S2.phone,S2.told-S2.phone.at)};
   movie=t=>{title0(t);let a=RT.fly+1.9;for(const l of grid){line(l.who,l.text,t-a,648);a+=long(l.text)+.12}};
-  raceUI=(S2,t)=>{ui0(S2,t);captions(S2)};
+  raceUI=(S2,t)=>{ui0(S2,t);if(c1>c0&&!S2.end)txt(S.time.label(),1232,RT.mode==='cruise'?80:113,'bold 14px Arial',gold,'right',1.2);captions(S2)};
   const talking=S2=>{if(!(S2.after<S2.talk||S2.over))return false;const b=round(32*sm(.1,.9,S2.after));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');captions(S2);return true};
   result=(S2,v)=>{if(!talking(S2))card0(S2,v)};parkCard=S2=>{if(!talking(S2))park0(S2)};
   // the picture is black: keep the result and go on, whichever it was
@@ -4419,6 +4509,55 @@ function duelPace(o,r,D,h){
  // behind the player or far ahead there is nobody to see how fast they really go
  return clamp(mix(led,own,f),ref*mix(.7,.5,sm(130,260,gap)),ref*1.1+7*sm(25,110,-gap)+4*(1-f))
 }
+// The player and one opponent touching, with equal masses: whoever runs into the other pays for it.
+// Nose to tail: the one behind is held there and loses about all it was closing at; the one in front is shoved on a little, and turned a touch
+// if it was hit on a corner. Side by side: both are pushed apart, and whoever came across into the other loses most of the speed and gets the knock.
+// The shake (r.damage) and a bike's wobble go with the fault, so being run into never costs the player. Nothing sticks, spins round or flips.
+function touchPlayer(r,o,h,W){
+ o.tc=max(0,(o.tc||0)-h);const was=o.tw;o.tw=0;
+ const [L,Wd]=reach(ME,o.k),ds=r.s-o.s,dx=r.x-o.x;
+ if(abs(ds)>=L||abs(dx)>=Wd)return;
+ o.tw=1;
+ const ended=r.end>0,side=dx<0?-1:1,bike=!!r.p,ovx=o.lx===undefined?0:clamp((o.x-o.lx)/h,-8,8);
+ if((L-abs(ds))/L<(Wd-abs(dx))/Wd){
+  // ---- nose to tail ----
+  const meBack=ds<0,c=meBack?r.v-o.v:o.v-r.v,corner=sm(.15,.7,abs(dx)/Wd);
+  if(meBack)r.s=o.s-L;else o.s=r.s-L;
+  if(c<=0)return;
+  const front=(meBack?o.v:r.v)+min(4,.35*c),back=max(0,front-.3*c-.3),turn=.07*clamp(c/8)*corner,nudge=.9*clamp(c/8)*corner;
+  if(meBack){
+   r.v=back;o.v=front;o.y-=side*turn;o.kx=clamp((o.kx||0)-side*nudge,-4,4);
+   if(!ended&&c>.8)r.damage=max(r.damage,clamp(.15+c/12))}
+  else{
+   // unless the player had just swerved across into the rival's nose: then it was the player's doing, and the player pays
+   const cut=sm(1.2,3,max(0,-side*r.vel))*(1-corner*.5);
+   o.v=mix(back,o.v-.15*c,cut);r.v=mix(front,r.v-.45*c,cut);o.br=1;
+   if(bike)r.vel=side*nudge;else{r.yaw+=side*turn*(1+2*cut);r.vel+=side*nudge}
+   if(!ended)r.damage=max(r.damage,mix(min(.22,c/30),clamp(.15+c/12),cut));   // a jolt, no more, when it was not the player's doing
+   if(o.k==='bike')o.wob=max(o.wob||0,clamp(c/10)*.6)}
+  return}
+ // ---- side by side ----
+ const pen=Wd-abs(dx),meIn=max(0,-side*r.vel),oIn=max(0,side*ovx),tot=meIn+oIn,u=max(0,-side*(r.vel-ovx));
+ // who came across: whoever moved sideways towards the other faster; when neither did, the one coming up from behind.
+ // Two cars drifting the same way through a bend and touching gently (u, how fast they close sideways, is small) share it
+ const f=.5+((tot>.25?meIn/tot:ds<0?(r.v>o.v?.75:.5):(o.v>r.v?.25:.5))-.5)*sm(.4,1.5,u);
+ // apart, half each; the player is never pushed into the barrier by somebody else, the other car gives way instead
+ const room=max(0,W.in-.05-side*r.x);let mine=min(pen*.5,room);
+ const ox=o.x;o.x=clamp(o.x-side*(pen-mine),-W.push,W.push);mine=pen-abs(o.x-ox);r.x+=side*mine;
+ const J=.65*u+.4,toMe=room>.8?J:0;
+ if(bike)r.vel=side*toMe;else r.vel+=side*toMe;
+ o.kx=clamp((o.kx||0)-side*(J+(J-toMe)),-4,4);
+ if(ended)return;
+ // still leaning on each other: the rub goes on costing a little, mostly to whoever keeps pushing; the knock itself counts once
+ if(was||o.tc>0){const g=h*(.8+.25*min(6,u));r.v=max(0,r.v-g*(.15+1.1*f));o.v=max(0,o.v-g*(.15+1.1*(1-f)));return}
+ o.tc=.35;
+ const rub=.25+.32*min(6,u),turn=.05*clamp(J/2.5)*clamp(abs(ds)/L*2);
+ r.v=max(0,r.v-rub*(.15+1.1*f));o.v=max(0,o.v-rub*(.15+1.1*(1-f)));if(f<.5)o.br=1;
+ if(!bike)r.yaw-=side*sign(ds)*turn*(1-.5*f);o.y-=side*sign(ds)*turn;
+ r.damage=max(r.damage,f>.5?clamp(.15+.6*f*min(1,u/3)):.1);
+ if(bike&&f>.6&&u>4){r.p.slideR=max(r.p.slideR,min(.7,.25+.08*(u-4)));if(u>11&&f>.8)BIKE.crash(r.p)}   // a rider who throws the bike at somebody may not stay on it
+ if(o.k==='bike')o.wob=max(o.wob||0,clamp(u/4)*(.2+.4*(1-f)))
+}
 function raceStep(r,h,a){
  let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
  if(r.end>0){holdEnd(r,h);a=r.park&&RT.mode!=='cruise'?parkAct(r):{};if(RT.stop&&!r.fail)rollTo(r,h,RT.stop);else r.v*=exp(-h*.52)}else r.time+=h;
@@ -4472,12 +4611,20 @@ function raceStep(r,h,a){
  }
  if(near.length>1)[aim,cap]=thread(o,aim,r,near,lim);
  o.x=ease(bx,clamp(aim,-lim,lim),2.63,h);
+ // nobody steers into the player's door: alongside, an opponent comes no closer sideways than a hand's width
+ const [Lp,Wp]=reach(ME,o.k),gp=r.s-b;
+ if(!ended&&abs(gp)<Lp+.6&&abs(bx-r.x)>=Wp+.1&&abs(o.x-r.x)<Wp+.1)o.x=r.x+(bx<r.x?-1:1)*(Wp+.1);
+ // a shove from a contact (touchPlayer) carries them sideways for a moment; a bike that took a knock wobbles and is ridden straight again
+ if(o.kx){o.x=clamp(o.x+o.kx*h,-lim-.3,lim+.3);o.kx*=exp(-4.5*h);if(abs(o.kx)<.03)o.kx=0}
  o.y=ease(o.y,atan2((o.x-bx)/h,max(5,bv)),7,h);
  o.lean=ease(o.lean,clamp(bc*bv*bv*.036+o.y*.46,-.71,.71),6,h);
+ if(o.wob>.01){o.wt=(o.wt||0)+h;o.lean+=o.wob*.55*sin(o.wt*17)*min(1,h*14);o.y+=o.wob*.18*sin(o.wt*17+.9)*min(1,h*14);o.wob*=exp(-2.4*h)}else o.wob=o.wt=0;
  let pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
  if(d.guide)pace=min(cap,guidePace(o,r,d));
  if(d.duel)pace=min(cap,duelPace(o,r,d.duel,h));
  if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,d.duel?62:56*max(1,d.pace));
+ // right behind the player and in line with them: brake, late and hard like a racing driver, rather than drive into them; going round is the lane's business
+ if(!ended&&gp>0&&abs(o.x-r.x)<Wp+.25){const room=gp-Lp-1.1,want=r.v+sqrt(20*max(0,room))-(room<0?1.5:0);if(o.v>want){o.v=max(want,o.v-24*h);pace=min(pace,want)}}
  o.br=ease(o.br,+(pace<bv-1.5),9,h);
  o.s+=o.v*h;
  }
@@ -4508,20 +4655,8 @@ function raceStep(r,h,a){
  e.x=ease(e.x,lx,1.4,h);e.y=ease(e.y,dir*atan2((e.x-px)/h,max(6,abs(e.v))),6,h);
  e.s+=e.v*h;
  }
- // the player against each opponent
- for(const o of O){
- const [L,Wd,P]=reach(ME,o.k),ds=r.s-o.s;
- if(abs(ds)<L&&abs(r.x-o.x)<Wd){
- let side=r.x<o.x?-1:1;
- if(o.k==='car'&&abs(ds)>L-1.4&&abs(r.x-o.x)<Wd-.55){
-  // nose to tail: whoever is behind is held there and loses the difference
-  if(ds<0){r.s=o.s-L;if(r.v>o.v){r.v=o.v*.95;o.v=min(58,o.v+1.1);if(!r.damage)r.damage=.55}}
-  else{o.s=r.s-L;o.v=min(o.v,r.v*.97)}
- }else{
- o.x=o.k==='car'?ease(o.x,clamp(r.x-side*P,-W.push,W.push),26,h):clamp(r.x-side*P,-W.push,W.push);r.vel=side*3.35;
- if(!r.damage){r.v*=.88;r.damage=.55}
- }}
- }
+ // the player against each opponent: see touchPlayer() above. Whoever runs into the other pays for it
+ for(const o of O)touchPlayer(r,o,h,W);
  // opponents against each other and against traffic: ease apart, the one behind gives way
  if(near.length>1)for(let i=0;i<O.length;i++)for(const e of near){
  const o=O[i];if(e===o||e.k!=='traffic'&&O.indexOf(e)<i)continue;
@@ -4547,6 +4682,7 @@ function raceStep(r,h,a){
   if(!r.damage){r.v*=.86;r.damage=.7;r.hits=(r.hits||0)+1}
  }
  }
+ for(const o of O)o.lx=o.x;   // where each opponent stood after this step: touchPlayer() reads their sideways speed from it
  if(r.end)return;
  let lead=r.o[0],n=1;
  for(const o of O){if(o.s>lead.s)lead=o;n+=o.s>r.s}

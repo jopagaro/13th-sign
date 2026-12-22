@@ -22,7 +22,7 @@ The source is `saturday/SCRIPT.md`; `python3 saturday/build.py --check` writes t
 
 **3:00, Taurus.** Coralie introduces Grant, who has been eating since one and waits until Eli eats too. The "ninety-nine" is grape juice. Vera was in the next chair and left as he drove in. Alexander Haddad arrives mid-story: "Vera says you brake early." In the barn, Miss Sinclair is returning a carburetor to Grant's father; Mr. Hargreaves has told her the group essay came in yesterday, and she asks after Eli's own. Alexander: "Race him round the vines." One lap, for a case of grape juice.
 
-**5:00, Sagittarius.** Alexander will race him back to school, fifty miles. Coralie says he needs to change "for Bianca's", and the table goes quiet: he hasn't had the invitation yet. On the highway Alexander asks if he likes her. "Who?"
+**5:00, Sagittarius.** Alexander will race him back to school, the other end of the coast. Coralie says he needs to change "for Bianca's", and the table goes quiet: he hasn't had the invitation yet. On the highway Alexander asks if he likes her. "Who?"
 
 **6:30, Black Tie.** Mrs. Caldwell has an invitation for him from the Beaumonts, signed Bianca, and has signed him out until midnight. His tuxedo is gone: on the hanger, a note from Fitz (who asked at lunch). Darius: Fitz is in Carrow House, room 4; get the pants. Charlie: Ashby does the Carrow door. Julian will phone Fitz as an angry father. Into Carrow, past Ashby, through Fitz's door while Fitz is at the window in his socks. On the way he sees Tripp tie Brooks's bow tie.
 
@@ -126,7 +126,7 @@ Same ids, same cues in the same order, same `again` lines and road markers. Only
 
 **The race** (`routes/regents/story.js`) · "What is it?" / "It's lunch." → "What's that mean?" / "It means I'm buying lunch." · "It doesn't have a clutch." → "...a clutch pedal." · "I'm having the chowder." → "You're buying. I'm having the chowder."
 
-**The Crab Pot** · "Get whatever you like." → "Loser buys. Get whatever you like." · "I don't have pockets." → "My robe doesn't have pockets." · "There's a thing in town." / "Families." / "Well. Enjoy the fair." → "There's a dinner in town." / "Black tie. Do you even own a tux?" (Fitz) / "Yeah." / "Huh." · Coralie's texts: `veras friend` → `veras friend. she gave me your number` · `solarium, its the one with the umbrellas` → `come to the solarium. up the coast road, the one with the orange umbrellas` · Charlie: "What's that say?" / "Nothing." → "Who's Coralie?" / "Vera's friend."
+**The Crab Pot** · "Get whatever you like." → "Loser buys. Get whatever you like." · "I don't have pockets." → "My robe doesn't have pockets." → "I slept in this suit. My wallet slept somewhere else." (no robe model; everyone is in last night's clothes) · "There's a thing in town." / "Families." / "Well. Enjoy the fair." → "There's a dinner in town." / "Black tie. Do you even own a tux?" (Fitz) / "Yeah." / "Huh." · Coralie's texts: `veras friend` → `veras friend. she gave me your number` · `solarium, its the one with the umbrellas` → `come to the solarium. up the coast road, the one with the orange umbrellas` · Charlie: "What's that say?" / "Nothing." → "Who's Coralie?" / "Vera's friend."
 
 **Cancer** · Julian: `coralie hayes?` → `charlie says coralie hayes?` · "You're Eli! You made it." → "You're Eli! I'm Coralie. You made it." · "I wasn't supposed to say she called back." → "...Three times is a lot." · "Eleven times." → "Tess Marlowe. You texted me eleven times." · "You can't bring that." / "Bring it where?" → "You can't race in that." / "Race where?" · "It's not free. It's fine!" → "It's not free. We're always on it. It's fine!" · "He loves it." → "The keeper loves it." · "She moved her chair." → "Tess moved her chair." · "Grant's doing lunch." → "Grant's doing lunch at his vineyard." / "Who's Grant?" / "Grant Sterling. He's Vera's friend too. Everybody is." · Objectives (`routes/cancer/story.js`): "The cream car" → "Get in the cream car"; "Back to the car" → "Back to the Porsche · follow Coralie to the vineyard".
 
@@ -162,3 +162,16 @@ Same ids, same cues in the same order, same `again` lines and road markers. Only
 - **Tripp's radio.** Charlie now says he threw one in Tripp's window, but nothing on screen shows it.
 - **The cream car's key** is still not thrown in the Solarium (the README notes it), though the cue `key-toss` says so.
 - **Bianca's glasses and Aria's soda** are in stage notes only; nothing built yet.
+
+## Second clarity pass (22 December, from the dialogue review)
+
+- **Morning:** `sat-essay` opens with Julian: "I wasn't in the city, by the way." / Eli: "You texted me." (`dorm-saturday` untouched.) Charlie: "Gus Holloway was supposed to hand it in!" Sebastian: "Mine voted not to." / "Voted not to what?" / "Any of it."
+- **Quad:** Tripp: "Bring Walsh." → "Bring the one in the suit."
+- **Radios:** Charlie ends on "Don't say anything you wouldn't say to a coast guard."
+- **Road to the Cove:** Tripp: "The Cove's the other way." → "The Cove's the bay road." (`routes/regents/story.js` GRID, and its README.)
+- **Chowder:** stage note: "Fitz was already at the table. Brooks got out of Tripp's car." `sat-friend`: Eli: "Vera's friend." → "Vera's friend. Maybe she knows where Vera is."
+- **Cancer:** Kevin `again`: "Eat! There's potatoes." → "He's been through a lot. We all have." Tess: "You texted me eleven times." → "Saint Cecilia's. You texted me eleven times."
+- **Taurus:** Grant's bottle: "nothing on the front but a bull" (cue now "The bull on the front, once more, up close."). `sat-empty-chair`: Eli: "Every time."
+- **Sagittarius:** Eli: "That's, like, fifty miles." → "That's the other end of the coast." Alexander: "No. It's better." → "No. You lead. I'll follow your brake lights." Objective: "Race Alexander to your school" → "Race Alexander to your school · he follows your lead".
+- **Black Tie:** Ashby at the door: added cue *(eli-lies) Tripp never said it. Eli says it as if he had.*
+- Skipped: Friday items (`stair-gears`), and the Ophiuchus question (kept as the joke).

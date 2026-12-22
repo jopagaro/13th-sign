@@ -17,8 +17,8 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
    if(window.Sign13)Sign13.on('line',(who,l)=>{said=/^eli/i.test(who)?performance.now():0;P.say(who,Math.min(2800,500+60*((l&&l.text)||'').length))})},
   // whoever speaks moves his mouth: the name in the script, the look it goes with (castkit/cast.py), and for how long
   AS:{tripp:'s08',brooks:'s14',fitz:'s06',gus:'s05',max:'s09',louis:'s13',jasper:'roommate',wes:'s07',nico:'s04',miles:'s10',owen:'s11',rhys:'s12',vera:'vera_uniform'},voice:null,talker:null,
-  say(who,ms){const k=String(who).toLowerCase().replace(/^(mrs?\.|miss|coach|father) /,'');P.voice=k==='eli'?null:{k:P.AS[k]||k,till:performance.now()+ms}},
-  lips(s){if(P.talker){P.talker.mouth=null;P.talker=null}const v=P.voice;if(!v)return;const t=performance.now();if(t>v.till){P.voice=null;return}const p=s.player,L=(s.npcs&&s.npcs.length?s.npcs:s.chars||[]).filter(q=>q&&!q.gone&&q!==p&&(q.as===v.k||q.id===v.k));if(!L.length)return;
+  say(who,ms){const k=String(who).toLowerCase().replace(/^(mrs?\.|miss|coach|father) /,'');P.voice=k==='eli'?null:{k:P.AS[k]||k,n:k,till:performance.now()+ms}},
+  lips(s){if(P.talker){P.talker.mouth=null;P.talker=null}const v=P.voice;if(!v)return;const t=performance.now();if(t>v.till){P.voice=null;return}const p=s.player,L=(s.npcs&&s.npcs.length?s.npcs:s.chars||[]).filter(q=>q&&!q.gone&&q!==p&&(q.as===v.k||q.as===v.n||q.id===v.k));if(!L.length)return;
    const q=L.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<=Math.hypot(b.x-p.x,b.y-p.y)?a:b),w=t/1000;q.mouth=[.14+.42*Math.max(0,Math.sin(w*16.3)*Math.sin(w*5.1+1)),.32*Math.max(0,Math.sin(w*8.7)),.32*Math.max(0,Math.sin(w*7.3+2))];P.talker=q},
   // the meshes and pictures of everybody are made once for all scenes, and given back with the last scene that shows them
   sets:{},

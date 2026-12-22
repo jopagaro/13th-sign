@@ -1,14 +1,14 @@
 // ---------- shaders: what the wing's walls, its furniture and its people share ----------
 // Daylight indoors is measured once, at build time (bake.mjs): for points 30 cm apart, how much light arrives and mostly from where (gA, gB). The sun itself is live, through a shadow map of the building.
-const LIGHTS=`uniform vec3 sunD,sunC,chars[NC],gO,gS;uniform vec4 fogC,WN[NW],WQ[NW];uniform float expo,doorK,libK;uniform highp sampler3D gA,gB;uniform highp sampler2DShadow sm;uniform mat4 smM;
+const LIGHTS=`uniform vec3 sunD,sunC,chars[NC],gO,gS;uniform vec4 fogC,WN[NW],WQ[NW],morn;uniform float expo,doorK,libK;uniform highp sampler3D gA,gB;uniform highp sampler2DShadow sm;uniform mat4 smM;
 // daylight that has gone round the building more often than the measurement follows, and the lanterns: nowhere in a school at half past three is black. The library (y < -4.36) has its own measured light
 const vec3 FILL=vec3(.31,.275,.225);
 void grid(vec3 w,vec3 N,out vec3 c,out vec3 d){vec3 p=(w+N*.17-gO)*gS;c=texture(gA,p).rgb;c*=c*GMAX;d=texture(gB,p).xyz*4.-2.;}
 float h3(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn3(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
-vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;return e*(lb<1.?vec3(.86,1.,1.26):vec3(1.));}
-// the west door stands in the sun's way until it opens
-float doorway(vec3 w){vec3 q=w+sunD*((20.7-w.x)/sunD.x);return w.x>20.7&&q.z<4.55&&abs(q.y)<1.3?doorK:1.;}
+vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;sp*=1.+morn.rgb;return e*(lb<1.?vec3(.86,1.,1.26):vec3(1.))*(1.+morn.rgb);}
+// the west door stands in the sun's way until it opens (an afternoon sun only: a morning one comes from the east)
+float doorway(vec3 w){if(sunD.x>=0.)return 1.;vec3 q=w+sunD*((20.7-w.x)/sunD.x);return w.x>20.7&&q.z<4.55&&abs(q.y)<1.3?doorK:1.;}
 // (what sun gets into the small hall comes in by the library's doors: none when they are shut)
 float sunAt(vec3 w){if(w.y>-4.33&&w.y<-1.9&&w.x>26.88&&w.z<3.1&&libK<.01)return 0.;vec3 p=(smM*vec4(w,1.)).xyz*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;p.z-=.0002;const float e=1./2048.;float s=0.;
  s=texture(sm,vec3(p.xy+vec2(.9,.35)*e,p.z))+texture(sm,vec3(p.xy+vec2(-.35,.9)*e,p.z))+texture(sm,vec3(p.xy+vec2(-.9,-.35)*e,p.z))+texture(sm,vec3(p.xy+vec2(.35,-.9)*e,p.z));return s>0.?s*.25*doorway(w):0.;}
@@ -25,7 +25,7 @@ vec3 libAir(vec3 e,vec3 w){if(w.y>-4.3&&e.y>-4.3)return vec3(0.);vec3 lo=vec3(22
  float L=length(d)*(t1-t0),j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),acc=0.;const int N=16;
  for(int i=0;i<N;i++){vec3 p=e+d*mix(t0,t1,(float(i)+j)/float(N)),q=(smM*vec4(p,1.)).xyz*.5+.5;float s=texture(sm,vec3(q.xy,q.z-.0012));
   if(s>0.)acc+=s*(.45+1.1*vn3(vec2(p.y*1.3+p.x*.35,p.z*1.1-p.x*.2)))*exp(-.03*distance(p,e))*smoothstep(.3,2.6,distance(p,e));}
- return vec3(3.3,2.75,1.9)*acc/float(N)*L*.019;}
+ return mix(vec3(3.3,2.75,1.9),vec3(3.0,2.8,2.3),morn.w)*acc/float(N)*L*.019;}
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*fogC.w);c=mix(c,fogC.rgb,f)+libAir(eye,w);c=1.-exp(-c*expo);return pow(c,vec3(.95));}`;
 // the furniture's own shader takes its light from one function: there the sun is added to the daylight
 const LIGHTSF=LIGHTS+`
@@ -39,13 +39,13 @@ ${LIGHTS}
 /*@classroom float h(vec2 p){||// what is outside the glass@*/
 // seen through the glass: to the west the quad itself (a picture of it taken at load, hung where its buildings and lawns stand), to the east the forecourt, the avenue and the hills
 vec3 outW(vec3 e,vec3 r){float t=(-22.-e.x)/min(r.x,-.02);if(r.z<0.)t=min(t,-e.z/r.z);vec4 p=stillM*vec4(e+r*t,1.);vec2 u=p.xy/p.w*.5+.5;float sd=max(dot(r,sunD),0.);
- vec3 sky=mix(vec3(.86,.83,.74),vec3(.45,.6,.82),smoothstep(-.02,.5,r.z));vec3 c=p.w>0.&&stillK>0.?texture(still,clamp(u,vec2(.002),vec2(.998))).rgb:mix(vec3(.4,.45,.3),sky,smoothstep(-.05,.02,r.z));
+ vec3 sky=mix(mix(vec3(.86,.83,.74),vec3(.80,.85,.90),morn.w),mix(vec3(.45,.6,.82),vec3(.42,.6,.88),morn.w),smoothstep(-.02,.5,r.z));vec3 c=p.w>0.&&stillK>0.?texture(still,clamp(u,vec2(.002),vec2(.998))).rgb:mix(vec3(.4,.45,.3),sky,smoothstep(-.05,.02,r.z));
  return c*1.08+vec3(.06,.05,.03)+vec3(.9,.7,.4)*pow(sd,20.)+vec3(1.)*pow(sd,420.);}
 vec3 outE(vec3 e,vec3 r){float ox=max(r.x,.03),ty=r.y/ox,tz=r.z/ox;vec3 c=mix(vec3(.95,.98,1.),vec3(.36,.56,.95),smoothstep(-.02,.6,tz));
  vec2 p=vec2(e.y+ty*600.,e.z+tz*600.);float rid=20.+50.*fbm(vec2(p.x*.003,3.));c=mix(c,vec3(.50,.58,.62),.9*(1.-smoothstep(rid-3.,rid+3.,p.y)));
  p=vec2(e.y+ty*110.,e.z+tz*110.);c=mix(c,vec3(.23,.30,.20)*(.8+.5*vn(p*1.2)),trees(p,4.6,4.,13.,1.));
  p=vec2(e.y+ty*52.,e.z+tz*52.);float m=smoothstep(.2,.5,fbm(p*.5+3.))*smoothstep(9.5,6.5,p.y+2.*vn(p*.7))*step(.0,p.y);c=mix(c,mix(vec3(.62,.26,.07),vec3(.72,.46,.10),vn(p*.9))*(.6+.7*vn(p*4.)),m*.95);
- if(r.z<0.){float t=-e.z/r.z;vec2 g=e.xy+r.xy*t;float path=smoothstep(3.6,3.2,abs(g.y-.5));vec3 q=mix(vec3(.27,.36,.13)*(.8+.4*vn(g*.6)),vec3(.62,.56,.44),path);c=mix(q,c,smoothstep(120.,420.,t));}return c;}
+ if(r.z<0.){float t=-e.z/r.z;vec2 g=e.xy+r.xy*t;float path=smoothstep(3.6,3.2,abs(g.y-.5));vec3 q=mix(vec3(.27,.36,.13)*(.8+.4*vn(g*.6)),vec3(.62,.56,.44),path);c=mix(q,c,smoothstep(120.,420.,t));}float sd=max(dot(r,sunD),0.)*morn.w;return c+vec3(.9,.75,.5)*pow(sd,16.)+vec3(1.)*pow(sd,400.);}
 vec3 ashlar(vec2 q,vec3 c){float r=floor(q.y/.34);q.x+=.5*.62*mod(r,2.)+.1*h(vec2(r,4.));float i=floor(q.x/.62);vec2 f=vec2(fract(q.x/.62)*.62,fract(q.y/.34)*.34);float e=min(min(f.x,.62-f.x),min(f.y,.34-f.y));
  return c*(.86+.2*h(vec2(i,r)))*(.9+.16*fbm(q*5.))*(.62+.38*smoothstep(.002,.011,e));}
 const vec3 BOOK[16]=vec3[16](vec3(.32,.05,.04),vec3(.06,.16,.09),vec3(.05,.07,.17),vec3(.42,.25,.12),vec3(.22,.12,.06),vec3(.045,.04,.04),vec3(.48,.09,.06),vec3(.25,.24,.10),
@@ -105,5 +105,5 @@ void main(){
  vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 col=base*(d*ao+sunC*sn)+sp*gloss*ao+emit+sunC*sn*gloss*.5*pow(max(dot(N,normalize(sunD+V)),0.),sh);
  // polished stone and oak hold a dim picture of the windows
  if(rf>0.){vec3 R=reflect(-V,N);for(int i=0;i<NW;i++){float t=(WN[i].x-w.x)/R.x;if(t<.02||int(WQ[i].w+.5)!=room)continue;vec3 q=w+R*t;float b=.02+t*rr*2.;vec2 m=smoothstep(vec2(-b),vec2(b),vec2(WN[i].z-abs(q.y-WN[i].y),min(q.z-WN[i].w,WQ[i].x-q.z)));
-   col+=(WN[i].x<26.?vec3(1.25,1.1,.85):vec3(.75,.85,1.))*WQ[i].z*m.x*m.y*rf*(.045+.955*pow(1.-max(dot(N,V),0.),4.))*ao;}}
+   col+=(WN[i].x<26.?mix(vec3(1.25,1.1,.85),vec3(.95,1.,1.05),morn.w):vec3(.75,.85,1.))*WQ[i].z*m.x*m.y*rf*(.045+.955*pow(1.-max(dot(N,V),0.),4.))*ao;}}
  col+=shaft(eye,w);frag=vec4(grade(col,w,eye),1.);}`);

@@ -8,7 +8,7 @@ A clarity pass over Friday's words, from English class to the pillow. The story 
 
 **3:30 PM, the afternoon.** Tucker (in love with Miss Sinclair) says Miss Sinclair left Eli an essay at the library. At the library a boy who looks like him, Elliot Marsh, has been letting people think he is Eli all day, and he took the essay. On the quad four Regents (Tripp Kingsley, who calls him "Elliot" on purpose, Brooks, Fitz, Ashby) needle him about the car and about Vera. By North Hall, Darius is holding the back-stair door open with his own shoe, and Theo comes out through it. *Must get:* who his friends are, that the Regents don't like him, and that Theo props doors open with Darius's shoe.
 
-**10:38 PM, Room 207.** Charlie: has she texted? She texts: *front gates, 11, bring the porsche.* Lights-out was at ten. Mrs. Caldwell is doing her rounds. *Must get:* sneak out, get to the car.
+**10:38 PM, Room 207.** Charlie: has she texted? She texts: *lodge gate, 11, bring the porsche.* Lights-out was at ten. Mrs. Caldwell is doing her rounds. *Must get:* sneak out, get to the car.
 
 **10:40 PM, North Hall.** Friends in the common room. Sebastian says he'll cover for him with Mrs. Caldwell (his eyes are shut). Theo wonders aloud if there's a drainpipe outside the bathroom window, and can't find his motorcycle key. Charlie texts: Caldwell came in, he told her Eli was in the bathroom, *the good one*, and she'll check again. *Must get:* he is missed already. Get back before she checks again.
 
@@ -103,12 +103,12 @@ Same story, same scenes, same cues. Only the words, and a few objective lines. T
 
 **Bed.** "I have six feet." → "I count six feet." · In the dark: "Nothing." → "I barely saw her." · If he spoke to Vera: "I moved." / "Over by Aria." / "Go back." / "Now?" / "In the story." → "I walked off." / "Over to her friend Aria." / "She has a friend?" / "Go to sleep." / "Does the friend have a friend?" (pays off Charlie's texts from all night)
 
-**Objectives.** "Reach the Porsche" → "Get to the Porsche · front gates at 11" · "Follow Aria" → "Follow Aria to Siberia" · "Find Gemma, by the bikes" → "Find Aria and Gemma, by the bikes" · "Race back to school" → "Get back before the room check" · "Cross the quad and get to Room 207" → "In by the service door, up to Room 207"
+**Objectives.** "Reach the Porsche" → "Get to the Porsche · Vera at the Lodge Gate, 11" · "Follow Aria" → "Follow Aria to Siberia" · "Find Gemma, by the bikes" → "Find Aria and Gemma, by the bikes" · "Race back to school" → "Get back before the room check" · "Cross the quad and get to Room 207" → "In by the service door, up to Room 207"
 
 **Drinks.** In the stage notes Vera's drink at Altair is now a glass of water and Aria's at Siberia a soda. The pictures still show glasses (see "Open" below).
 
 ## Open
 
 - **Drinks on screen.** Aria holds a glass (clip `glass`) at Siberia and drives in Gemini an hour later. Vera has a glass at Altair and rides off. The words now say soda and water, but nothing on screen says so. If the rule means no glass at all, that is a staging change.
-- **Keep Up has no words.** The race has no lines and its page loads no dialogue, so nothing tells the player where Vera is going. Her gate texts are fixed by a test (`hey / its vera / front gates / 11 / bring the porsche`), so a fifth "keep up" text would need the test changed.
+- **Keep Up has no words.** The race has no lines and its page loads no dialogue, so nothing tells the player where Vera is going. Her gate texts are fixed by a test (`hey / its vera / lodge gate / 11 / bring the porsche`), so a fifth "keep up" text would need the test changed.
 - **Unused files.** `friends-before-he-goes.json` (Theo's original drainpipe tip, Sebastian's "I'll cover") and Charlie's own hall talk are not played anywhere in the game. Their lines still agree with the story above.

@@ -244,8 +244,12 @@ const campaign=testing?null:window.Sign13;
 let outbound=false;
 function leaveClub(){
  outbound=true;state='play';
- campaign.mission.objective(campaign.mission.step().id==='going-home'?'Go out the way you came in, to the Porsche':'Go out the way you came in. Marcus\u2019s bike is outside');
+ campaign.mission.objective(campaign.mission.step().id==='going-home'?'Go out the way you came in, to the Porsche':'Marcus\u2019s bike, the red one \u00b7 out by the roller door');
 }
+// Marcus's motorcycle, the red one nearest the roller door (scene.js, the bike bay; bikes.glsl paints it): Gemini rides it out of that door,
+// up the ramp to Kessler Street (../routes/kessler-street.js, the roller door at u 26 to 31), and back in by it
+const BIKE={x:-4.3,y:17.9,label:'Marcus\u2019s bike'};
+const way=()=>outbound&&campaign.mission.step().id!=='going-home'?BIKE:outbound?START:GOAL;
 function byBikes(){
  Object.assign(player,{x:MARK[0],y:MARK[1],h:atan2(gemma.x-MARK[0],gemma.y-MARK[1]),vx:0,vy:0});
  camX=player.x;camY=player.y;camYaw=player.h;player.z=camZ=floorZ(camX,camY);
@@ -398,13 +402,13 @@ function showTip(hint){
  el.style.opacity=hint?1:0;
 }
 function campaignTick(p){
- const S=campaign,target=outbound?START:GOAL,d=hypot(p.x-target.x,p.y-target.y);
+ const S=campaign,target=way(),d=hypot(p.x-target.x,p.y-target.y);
  showTip(guestHint(p));
  const keys=S.busy?'':controls;
  if($('keys').textContent!==keys)$('keys').textContent=keys;
- $('goal').textContent=S.busy?'':(outbound?'Way out':GOAL.label)+' \u00b7 '+d.toFixed(0)+' m';
+ $('goal').textContent=S.busy?'':(target===BIKE?BIKE.label:outbound?'Way out':GOAL.label)+' \u00b7 '+d.toFixed(0)+' m';
  if(S.busy||p.z>=1)return;
- if(outbound&&p.y<START.y+1.2){state='done';S.goal()}
+ if(target===BIKE?d<.9:outbound&&p.y<START.y+1.2){state='done';S.goal()}
 }
 function startCampaign(){
  const S=campaign;if(!S)return;

@@ -1,7 +1,8 @@
 // ---------- layout ----------
 // Redwood Academy, the main quad. x runs east, y north, z up, metres. The quad is x -22..22, y -20..20, centred on an armillary sphere.
 // North Hall is the west range (the player comes out of its porch), the clock tower stands in the middle of the east range, the cloister
-// runs along the north side, and the gatehouse arch in the south range leads to student parking (y -29..-57) and the front gates.
+// runs along the north side, and the gatehouse arch in the south range leads to student parking (y -29..-57) and the Lodge Gate at its foot (0, -57): the lane to the city.
+// The Front Gates are the other way out, down the avenue from the forecourt in front of Main's east front (../docs/CAMPUS.md).
 // The dorm's windows show the same grounds: dorm (x,y,z) is here (-30.5-x, 18-y, z+4.3), half a turn.
 const QX=22,QY=20,SB=-28,CX=15,GY=-57,PORSCHE={x:-11,y:-48.6,h:PI/2},DOOR=[-10.7,-47.1],START=[-18.5,0,PI/2];
 const lamps=[],glows=[],BOXES=[],OCC=[],TALL=[];

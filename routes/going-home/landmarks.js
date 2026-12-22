@@ -49,7 +49,8 @@ function signs(){
  paint('halversen','HALVERSEN & SONS','MARINE SUPPLY     ROPE     CHAIN     CANVAS','#2b1511');paint('cold','AURELIA COLD STORAGE','FISH     FRUIT     FURS           EST. 1911','#1d2430');paint('iron','KESSLER IRON WORKS','NO. 9 SHED           DELIVERIES REAR','#20211f');
  const neon=(n,w,h,f)=>cell(n,w,h,(w,h)=>{bg(w,h,'#05060a');g.shadowBlur=22;f(w,h)});
  neon('diner',760,250,(w,h)=>{g.shadowColor='#ff3a50';T('Dot’s',200,96,'italic bold 120px Georgia','#ff8a8f');g.shadowColor='#45d6ff';T('DINER',520,100,'bold 112px Arial','#9ceaff');g.shadowColor='#ffb63a';T('OPEN ALL NIGHT',w/2,205,'bold 56px Arial','#ffd58a')});
- neon('siberia',170,760,(w,h)=>{g.shadowColor='#4fb4ff';[...'SIBERIA'].forEach((c,i)=>T(c,w/2,70+i*102,'bold 92px Arial','#c9ecff'))});
+ // Siberia's mark, stencilled on its wall: the frost star and the name, as on Gemini's and the drive's (../gemini/landmarks.js)
+ cell('siberia',512,330,(w,h)=>{g.clearRect(0,0,w,h);KESSLER.stencil(g,w,h)});   // the stencil, painted as on the other roads (../kessler-street.js)
  neon('motel',420,160,(w,h)=>{g.shadowColor='#ff4a3a';T('NO VACANCY',w/2,h/2,'bold 58px Arial','#ff9b86')});
  cell('dinerwin',1020,250,(w,h)=>{const G=g.createLinearGradient(0,0,0,h);G.addColorStop(0,'#ffe6b0');G.addColorStop(.35,'#e2a55c');G.addColorStop(1,'#6b3320');bg(w,h,G);
   for(let i=0;i<9;i++){g.fillStyle='#fff4d0';g.beginPath();g.arc(60+i*113,44,17,0,7);g.fill();g.fillStyle='#5b2c1c';g.fillRect(58+i*113,0,4,30)}
@@ -57,7 +58,7 @@ function signs(){
   g.fillStyle='#2a1812';g.beginPath();g.arc(402,118,17,0,7);g.fill();g.fillRect(380,134,46,40);g.fillStyle='#3c4a5c';g.beginPath();g.arc(718,112,17,0,7);g.fill();g.fillRect(694,128,50,44);
   g.fillStyle='#3a2a24';for(let i=0;i<=8;i++)g.fillRect(i*w/8-5,0,10,h);g.fillRect(0,0,w,8)});
  cell('bill1',1020,420,(w,h)=>{const G=g.createLinearGradient(0,0,w,h);G.addColorStop(0,'#3a1020');G.addColorStop(1,'#a5642e');bg(w,h,G);g.fillStyle='#1b0a10';g.beginPath();g.moveTo(0,h);for(let i=0;i<=20;i++)g.lineTo(i*w/20,h-70-50*sin(i*.7)-i*4);g.lineTo(w,h);g.fill();T('Sterling',300,150,'italic 128px Georgia','#f6dfb4');T('VINEYARD',310,262,'bold 54px Georgia','#e6c188');T('THE VALLEY, POURED.',730,372,'bold 30px Arial','#f6dfb4');g.fillStyle='#24060f';g.fillRect(800,90,72,240);g.fillRect(822,20,28,90);g.fillStyle='#ecdcc0';g.fillRect(800,190,72,80)});
- cell('bill2',1020,420,(w,h)=>{bg(w,h,'#070c1c');for(let i=0;i<70;i++){g.fillStyle='rgba(200,220,255,'+(.2+.7*hsh(i,2))+')';g.fillRect(hsh(i,5)*w,hsh(i,9)*h,3,3)}T('ALTAIR',w/2,170,'130px Georgia','#e9efff');T('THE CITY FROM THE 31ST FLOOR',w/2,292,'bold 36px Arial','#b9a36c')});
+ cell('bill2',1020,420,(w,h)=>{bg(w,h,'#070c1c');for(let i=0;i<70;i++){g.fillStyle='rgba(200,220,255,'+(.2+.7*hsh(i,2))+')';g.fillRect(hsh(i,5)*w,hsh(i,9)*h,3,3)}T('ALTAIR',w/2,170,'130px Georgia','#e9efff');T('MARLOWE STREET     OPEN TILL FOUR',w/2,292,'bold 36px Arial','#b9a36c')});
  const diamond=(n,f,c='#ffb21c')=>cell(n,250,250,(w,h)=>{g.clearRect(0,0,w,h);bg(w,h,c);g.strokeStyle='#17130a';g.lineWidth=7;g.strokeRect(12,12,w-24,h-24);g.translate(w/2,h/2);g.rotate(-PI/4);g.fillStyle=g.strokeStyle='#17130a';f()});
  // the board is turned 45 degrees in the world, so the picture is turned back here
  diamond('deer',()=>{g.beginPath();for(const [x,y] of [[-62,18],[-50,-2],[-12,-8],[16,-16],[32,-46],[26,-60],[44,-54],[58,-44],[64,-34],[50,-32],[44,-12],[34,8],[40,30],[58,34],[54,46],[30,40],[18,16],[-20,18],[-40,28],[-52,54],[-62,78],[-72,76],[-62,44]])g.lineTo(x,y);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(34,-56);g.lineTo(18,-82);g.moveTo(26,-70);g.lineTo(38,-86);g.moveTo(42,-54);g.lineTo(54,-82);g.stroke()});
@@ -72,7 +73,10 @@ function signs(){
  cell('sos',120,120,(w,h)=>{bg(w,h,'#0b7a4a');T('SOS',w/2,h/2,'bold 48px Arial','#eafff2')});
  cell('arrow',120,120,(w,h)=>{bg(w,h,'#050806');T('↓',w/2,h/2,'bold 110px Arial','#5cffa4')});
  cell('gate',420,250,(w,h)=>{bg(w,h,'#1b2a2b');g.strokeStyle='#c9a45c';g.lineWidth=7;g.strokeRect(12,12,w-24,h-24);T('XIII',w/2,62,'44px Georgia','#d9b56c');T('REDWOOD',w/2,120,'bold 50px Georgia','#e9d6a4');T('ACADEMY',w/2,172,'bold 50px Georgia','#e9d6a4');T('1871',w/2,218,'28px Georgia','#d9b56c')});
- cell('kitchen',420,130,(w,h)=>{bg(w,h,'#e4e0d2');T('KITCHENS',w/2,42,'bold 46px Arial','#20262c');T('DELIVERIES 6 AM TO 10 AM',w/2,92,'bold 25px Arial','#7a1d1d',390)});
+ // Keep Up's boards (keep-up/pass.js signs(), rows 8, 12 and 13): the Academy gates, and Summit Gas below them
+ cell('acad',1024,228,(w,h)=>{bg(w,h,'#131a17');g.strokeStyle='#c79a52';g.lineWidth=5;g.strokeRect(16,16,w-32,h-32);T('REDWOOD  ACADEMY',w/2,80,'bold 92px Georgia','#e7bd74',940);T('FOUNDED  MDCCCLXXXVII',w/2,164,'44px Georgia','#e7bd74')});
+ cell('summit',1024,228,(w,h)=>{bg(w,h,'#a81a12');T('Summit Gas',w/2,86,'italic bold 128px Georgia','#fff3da',960);T('OPEN  24  HOURS',w/2,179,'bold 50px Arial','#fff3da')});
+ cell('prices',1024,228,(w,h)=>{bg(w,h,'#0c0d10');[['REGULAR','2.49'],['PLUS','2.59'],['SUPREME','2.69']].forEach(([a,b],i)=>{g.textAlign='left';T(a,40,46+i*70,'bold 62px Arial','#e9e6da');g.textAlign='right';T(b,984,46+i*70,'bold 62px Arial','#ffc23a');g.textAlign='center'})});
  cell('roadclosed',300,110,(w,h)=>{for(let i=-2;i<9;i++){g.fillStyle=i%2?'#f2efe6':'#e8641c';g.beginPath();g.moveTo(i*44,0);g.lineTo(i*44+44,0);g.lineTo(i*44+4,h);g.lineTo(i*44-40,h);g.fill()}});
  cell('rail',120,250,(w,h)=>{bg(w,h,'#f1eee4');T('R',w/2,70,'bold 60px Arial','#111');T('R',w/2,180,'bold 60px Arial','#111')});
  cell('taxi',300,90,(w,h)=>{bg(w,h,'#12161c');T('CITY  CAB  CO.',w/2,h/2,'bold 36px Arial','#ffcf5c')});
@@ -152,30 +156,19 @@ function pole(K,s,x,n){const {post,q}=K,t=at(s,x),w=[.2,.15,.12];post(t,add(t,[0
 function park(mesh,s,x,h,paint){const p=at(s,x);parked.push({mesh,p,m:mm(tr(p),mm(rz(-heading(s)-h),rx(atan(grade(s))))),paint})}
 function street(K){
  const {q,post,fbox,glow,board,sign,box,dot}=K,on=K.on;
- // the dead end behind the start
- works(K,-112,1,74,24,4,{sign:'halversen',docks:[-22,-8,14],tank:16,escape:28});
- shed(K,-112,-1,70,30,8.5,[.2,.23,.26],{doors:[-18,10]});
- {const p=K.on(-152,0);fbox(p,-16,16,-14,-2,-.2,15,[.26,.16,.13],20,[.1,.1,.1],5,0);board(K.frame(at(-153.4,0),heading(-153)+PI),0,0,1.1,5,.5,'roadclosed',6);for(const u of [-2,2])fbox(p,u-.1,u+.1,-1.2,-1,0,1.4,[.5,.5,.5],5)}
- // Siberia: one steel door and a column of blue light
- {const p=works(K,-32,-1,60,26,3,{c:[.2,.15,.14],docks:[-20],escape:20});
-  fbox(p,-.2,.05,8,12.4,0,4.1,[.05,.06,.08],8);fbox(p,-.28,-.1,9,11.4,.1,3,[.12,.15,.2],8);for(const v of [8.2,12.2])fbox(p,-.34,-.2,v-.07,v+.07,.2,4,[.35,.75,1.3],7);fbox(p,-.34,-.2,8.2,12.2,3.95,4.1,[.35,.75,1.3],7);
-  const [a,b,c,d]=SG('siberia');for(const [v,L,R] of [[13.5,c,a],[13.62,a,c]])q(p(-1.9,v,11),p(-.3,v,11),p(-.3,v,4.6),p(-1.9,v,4.6),[1.5,1.5,1.5],9,[L,b,R,d]);fbox(p,-2,-.2,13.51,13.61,4.5,11.1,DARK,5);
-  glow(-21,p(-1.2,10.2,3.4),[.35,.7,1],2.4,30);glow(-18,p(-1.9,13.5,8),[.4,.75,1],2.6,26);
-  post(p(-2.2,7,0),p(-2.2,7,1),.04,[.6,.5,.25],6);post(p(-2.2,13,0),p(-2.2,13,1),.04,[.6,.5,.25],6)}
- // right side, heading north
- {const p0=on(30,11.8),p=(u,v,z)=>p0(u,v,z);q(p(0,-30,.05),p(46,-30,.05),p(46,30,.05),p(0,30,.05),[.17,.17,.18],28,[0,0,46,60]);fence(K,0,60,12);containers(K,p,5,-26,8,3);containers(K,p,8,-10,9,8);containers(K,p,4,10,7,21);
-  for(const v of [-29,28]){post(p(3,v,0),p(3,v,13),.16,STEELC,6,.1);fbox(p,2.2,3.8,v-.2,v+.2,12.7,13.3,[.8,.9,1],7);glow(30+v,p(3,v,12.7),[.8,.92,1],2.6,62);dot(p(3,v,13),[.8,.92,1],1.6)}}
- works(K,108,1,84,26,4,{sign:'cold',c:[.3,.17,.13],docks:[-30,-18,-6,22],door:[.3,.34,.36],tank:-20,escape:34});
+ // Behind the start Kessler Street meets the cross street from the docks at a T, where the drive from Altair came in (../altair-to-siberia).
+ works(K,-106,1,66,24,4,{sign:'halversen',docks:[-18,-4,14],tank:16,escape:24});
+ shed(K,-120,-1,38,30,8.5,[.2,.23,.26],{doors:[-6]});   // behind the neighbours of Siberia (KESSLER.next, drawn with the front)
+ {const p=K.on(-154,0);fbox(p,-62,62,-16,-.2,-.2,15,[.26,.16,.13],20,[.1,.1,.1],5,0);q(p(-62,-.2,.02),p(62,-.2,.02),p(62,13,.02),p(-62,13,.02),[.13,.14,.165],28,[0,0,4,1]);
+  for(const u of [-40,-20,20,40]){post(p(u,-.6,0),p(u,-.6,7.4),.08,STEELC,5);post(p(u,-.6,7.4),p(u,.8,7.6),.04,STEELC,4);glow(-154,p(u,.8,7.5),SODIUM,1.9,30);dot(p(u,.8,7.5),SODIUM,1)}}
+ siberiaFront(K);KESSLER.next.forEach(nb=>kesslerNext(K,nb));
+ // right side, heading north: across from Siberia the yards and the shed are KESSLER.next
  {shed(K,206,1,76,32,9,[.16,.22,.22],{doors:[-26,-6,20],door:[.34,.2,.08]})}
  diner(K);
  {const p0=on(412,15),p=(u,v,z)=>p0(u,v,z);for(let i=0;i<5;i++){const v=-30+i*13;post(p(9,v,0),p(9,v,27),6.2,[.4,.39,.37],18,6.2,16);post(p(9,v,27),p(9,v,29.5),6.2,[.34,.33,.32],18,1.2,16)}fbox(p,1,15,-39,28,27.5,32.5,[.22,.25,.28],21,[.1,.1,.11],5);fbox(p,16,24,26,34,0,44,[.36,.35,.34],16);dot(p(9,30,46),[1,.12,.06],1.6,.4);
   fbox(p,-2.6,2.2,-38,30,0,4.4,[.21,.23,.26],21,[.1,.1,.11],5);for(const v of [-28,-8,14])fbox(p,-2.7,-2.5,v-2,v+2,.1,3.6,[.28,.16,.1],22);for(const v of [-18,4,24]){fbox(p,-3.3,-2.6,v-.2,v+.2,4,4.2,[1,.75,.4],7);glow(412+v,p(-3.4,v,3.9),WARM,1.5,17)}}
  works(K,520,1,64,24,2,{c:[.24,.2,.18],docks:[-18,6]});
  // left side
- works(K,44,-1,82,28,3,{sign:'iron',docks:[-28,-14,12,26],door:[.2,.22,.2],escape:0});
- {const p0=on(130,-12),p=(u,v,z)=>p0(-u,v,z);q(p(0,-36,.05),p(44,-36,.05),p(44,36,.05),p(0,36,.05),[.16,.16,.17],28,[0,0,44,72]);fence(K,94,166,-12.2);trailer(K,106,-21,.04,[.5,.5,.48]);trailer(K,113,-27,-.03,[.3,.31,.34]);trailer(K,121,-21.5,.02,[.42,.16,.1]);
-  for(const [v,r,h] of [[14,8,13],[30,7,11]]){post(p(26,v,0),p(26,v,h),r,[.36,.37,.36],22,r,8);post(p(26,v,h),p(26,v,h+1.5),r,[.3,.3,.3],22,.4,8);for(const z of [.6,h-.3])post(p(26,v,z),p(26,v,z+.2),r+.08,[.22,.22,.22],22)}
-  post(p(9,0,0),p(9,0,13),.16,STEELC,6,.1);fbox(p,8.2,9.8,-.2,.2,12.7,13.3,[.8,.9,1],7);glow(130,p(9,0,12.7),[.8,.92,1],2.6,62)}
  works(K,212,-1,70,24,5,{c:[.3,.2,.17],docks:[-22,4],escape:22,tank:-10});
  shed(K,308,-1,60,30,8,[.24,.2,.17],{doors:[-12,14],door:[.18,.24,.3]});
  works(K,412,-1,84,28,3,{c:[.36,.17,.12],sign:'halversen',docks:[-30,-4,22],door:[.3,.18,.1]});
@@ -197,8 +190,50 @@ function street(K){
  for(const [s,x,c] of [[18,-11,[.1,.2,.14]],[66,10.9,[.1,.16,.24]],[152,10.8,[.1,.2,.14]],[190,-11,[.22,.12,.08]],[384,-11,[.1,.2,.14]],[448,10.8,[.1,.16,.24]]])bin(s,x,c);
  for(const [s,x] of [[-6,9],[96,-8.6],[230,9],[390,-8.8]]){const p=on(s,x);post(p(0,0,.16),p(0,0,.75),.13,[.6,.12,.06],8);post(p(0,0,.75),p(0,0,.9),.14,[.6,.12,.06],8,.04);post(p(-.2,0,.6),p(.2,0,.6),.06,[.5,.5,.45],6)}
  for(const [s,x] of [[72,10.3],[180,-10.2],[440,-10.3]]){const p=on(s,x);for(let i=0;i<5;i++)fbox(p,-.6,.6,-.5,.5,.16+i*.14,.27+i*.14,[.3,.21,.12],5)}
- park('saloon',-34,9.7,.02,[.03,.03,.05]);park('offroad',-48,10.4,PI+.04,[.2,.21,.23]);park('saloon',206,10.2,PI,[.3,.3,.32]);park('saloon',290,21,-1.2,[.35,.05,.05]);park('offroad',296,21.6,-1.2,[.06,.1,.07]);park('taxi',318,20.8,-1.15);
+ park('saloon',206,10.2,PI,[.3,.3,.32]);park('saloon',290,21,-1.2,[.35,.05,.05]);park('offroad',296,21.6,-1.2,[.06,.1,.07]);park('taxi',318,20.8,-1.15);
  banks.push(...[[14,-3.2],[140,3],[226,-2],[300,4.4],[430,-3.4]].map(([s,x])=>{const p=on(s,x);return [[p(-2.2,0,0),p(2.2,0,0),p(2.9,0,5.2),p(-2.9,0,5.2)],[[0,0],[1,0],[1,1],[0,1]],.6,1]}))
+}
+// ---------- Siberia, from the door as Going Home starts (../kessler-street.js KESSLER: u along the road from the steel door, at s 3 here) ----------
+// The same front as on Gemini and the drive: windowless brick, piers and blind panels, the steel door (shut behind Eli and Theo), the stencil,
+// the shut roller and the bike door rolled up, the ramp down lit cold (Theo has just ridden out of it). Across the street, what is parked there.
+const SIB_DOOR=3,GKH=.75;let kerbDone=false;   // GKH: the drive's brick colours, taken down a little for this road's light
+// one building of ../kessler-street.js KESSLER.next (u metres from the steel door, s = SIB_DOOR + u), drawn from its boxes; KESSLER's e +1 is Siberia's side, the left here
+function kesslerNext(K,nb){const {q,fbox}=K,[a0,a1,ke]=nb,e=-ke,p0=K.on(SIB_DOOR,e*11.8),p=(o,u,z)=>p0(e*o,u,z);
+ for(const [k,a,b,v0,v1,z0,z1,c] of KESSLER.nbBoxes(nb)){
+  if(k==='g'){const A=e<0?a:b,B=e<0?b:a;q(p(v0,A,z1),p(v0,B,z1),p(v0,B,z0),p(v0,A,z0),c,7);continue}
+  fbox(p,v0,v1,a,b,z0,z1,k==='b'||k==='m'?mul(c,GKH*(k==='m'?.7:1)):c,k==='b'?29:k==='t'?16:5)}}
+function siberiaFront(K){
+ const {q,post,fbox,glow,dot}=K,F=KESSLER.front,[[r0,r1],[b0,b1]]=F.rollers,H=F.h,BR=mul(KESSLER.brick,GKH),e=-1;
+ const p0=K.on(SIB_DOOR,e*11.8),p=(o,u,z)=>p0(e*o,u,z),S=u=>SIB_DOOR+u;   // o: metres in from the front, u along it
+ // the block, with a gap for the bike door
+ fbox(p,0,30,F.from,b0,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,b1,F.to,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,b0,b1,3.8,H,BR,29,[.09,.09,.1],5);
+ for(const [a,b] of [[F.from,b0],[b1,F.to]])fbox(p,-.12,0,a,b,-.2,1.2,[.2,.2,.2],16);
+ for(let i=0;i<=8;i++){const u=F.from+.5+(F.to-F.from-1)*i/8,z0=abs(u)<1.7||u>r0-.6&&u<r1+.6||u>b0-.6&&u<b1+.6?4.2:-.2;fbox(p,-.32,0,u-.45,u+.45,z0,H-1.1,mul(BR,.92),29);
+  if(i<8){const a=u+1.2,b=F.from+.5+(F.to-F.from-1)*(i+1)/8-1.2;q(p(-.03,a,7.4),p(-.03,b,7.4),p(-.03,b,4.4),p(-.03,a,4.4),mul(BR,.6),29,[0,7.4,b-a,4.4]);fbox(p,-.13,0,a-.1,b+.1,4.2,4.4,[.3,.3,.31],16)}}
+ for(const [z0,z1,d] of [[H-1.1,H-.8,.3],[H-.8,H-.5,.42]])fbox(p,-d,0,F.from-d,F.to+d,z0,z1,BR,29);fbox(p,-.2,.5,F.from-.2,F.to+.2,H,H+.18,[.3,.3,.31],16);
+ // the steel door, shut, its canopy and its one cold lamp
+ fbox(p,-.34,0,-1.15,1.15,0,3.05,[.17,.18,.19],5);fbox(p,-.4,-.34,-.75,.75,.12,2.55,[.12,.13,.15],5);for(const z of [.35,1.45,2.55])fbox(p,-.42,-.34,-1.1,1.1,z-.05,z+.05,[.3,.32,.35],5);
+ fbox(p,-1.6,0,-1.6,1.6,-.1,.12,[.3,.31,.33],16);fbox(p,-1,0,-.55,.55,3.25,3.5,DARK,5);q(p(-.95,-.45,3.24),p(-.95,.45,3.24),p(-.15,.45,3.24),p(-.15,-.45,3.24),[1.7,2,2.4],7);
+ glow(S(0),p(-1.4,0,3),[.62,.84,1],2.2,22);glow(S(0),p(-4,0,1.4),[.5,.72,1],1.4,0);dot(p(-.6,0,3.2),[.7,.88,1],1.4);
+ // the stencil, by the door and big up the wall
+ const st=(u0,u1,z0,z1,c)=>q(p(-.06,u0,z1),p(-.06,u1,z1),p(-.06,u1,z0),p(-.06,u0,z0),c,10,SG('siberia'));
+ st(-4.5,-2.2,2.7,4.18,[.95,1.05,1.15]);st(-23.4,-19,6.78,9.62,[.5,.56,.64]);
+ // drainpipes, the long pipe under the cornice
+ for(const u of [8.5,-11,-35])post(p(-.5,u,.2),p(-.5,u,H-1),.13,[.07,.075,.085],8);post(p(-.55,-35,11),p(-.55,r1,11),.3,[.11,.12,.135],10);
+ // the shut roller, a gooseneck lamp over it
+ fbox(p,-.1,0,r0,r1,0,3.8,[.13,.15,.18],22);fbox(p,-.4,0,r0-.2,r1+.2,3.8,4.22,[.2,.21,.22],5);for(const u of [r0-.08,r1+.08])fbox(p,-.16,0,u-.08,u+.08,0,3.9,STEELC,5);
+ post(p(-.1,16.2,4.9),p(-1.4,16.2,5.6),.04,DARK,5);q(p(-1.3,16,5.48),p(-1.3,16.4,5.48),p(-1.6,16.4,5.48),p(-1.6,16,5.48),[1.6,1.9,2.3],7);glow(S(16.2),p(-1.5,16.2,5.3),[.6,.8,1],1.6,14);
+ // the bike door, rolled up: drum box, guide rails, the ramp down and the light at its foot
+ {const m=(b0+b1)/2,R=9.5,zR=-2.7,z=t=>.02+zR*t/R;fbox(p,-.35,0,b0-.35,b1+.35,3.8,4.25,[.2,.21,.22],5);for(const u of [b0-.08,b1+.08])fbox(p,-.16,0,u-.08,u+.08,0,3.8,STEELC,5);
+  q(p(0,b0,.02),p(0,b1,.02),p(R,b1,zR),p(R,b0,zR),[.24,.24,.26],5);for(let i=0;i<9;i++){const a=.6+i;q(p(a,b0+.4,z(a)),p(a,b1-.4,z(a)),p(a+.12,b1-.4,z(a+.12)),p(a+.12,b0+.4,z(a+.12)),[.5,.36,.05],5)}
+  for(const u of [b0,b1])q(p(0,u,3.8),p(14,u,3.8),p(14,u,zR-.2),p(0,u,zR-.2),[.3,.3,.31],16,[0,0,5,2]);q(p(0,b0,3.8),p(14,b0,3.8),p(14,b1,3.8),p(0,b1,3.8),[.12,.125,.13],5);
+  q(p(14,b0,3.8),p(14,b1,3.8),p(14,b1,zR-.2),p(14,b0,zR-.2),[.08,.085,.09],5);q(p(13.9,b0+.6,zR+2.2),p(13.9,b1-.6,zR+2.2),p(13.9,b1-.6,zR),p(13.9,b0+.6,zR),[.3,.45,.95],7);
+  for(const t of [3,8,12.5])q(p(t-.15,m-1.3,3.78),p(t-.15,m+1.3,3.78),p(t+.15,m+1.3,3.78),p(t+.15,m-1.3,3.78),[1.4,1.75,2.1],7);glow(S(m),p(-.6,m,2.6),[.5,.7,1],2.2,18)}
+ // the rope along the wall where the queue stood (they have all gone in), brass posts
+ for(let i=0;i<8;i++){const u=1.4+i*1.5;post(p(-1.35,u,0),p(-1.35,u,1.1),.03,[.42,.43,.46],6);post(p(-1.35,u,0),p(-1.35,u,.05),.2,[.34,.35,.38],10);if(i)post(p(-1.35,u-1.5,1),p(-1.35,u,1),.028,[.03,.05,.13],4)}
+ // what is parked on the street (KESSLER.parked; his 911 is the car he drives off in, at the kerb across the street, ROUTE.startX)
+ if(!kerbDone){kerbDone=true;for(const [u,side,m,c] of KESSLER.parked){if(m==='porsche')continue;const t=S(u),bike=m==='996',x=side>0?-(bike?8.6:6.3):6.3,h=side>0?PI:0;
+  const P=at(t,x,bike?.15:0);HOME_CARS.push({mesh:m==='aria'?'aria':m,paint:c,p:P,M:mm(tr(P),mm(rz(-heading(t)-h+(bike?-1.1:0)),bike?ry(.17):I)),s:t})}}
 }
 // Dot's: a stainless dining car with the only warm windows on the street
 function diner(K){
@@ -321,7 +356,7 @@ const openTo=(s,e)=>e>0&&(s>3655&&s<4112||s>4805&&s<5030)||s>2175&&s<2330&&e<0;
 let views=null;
 function openViews(){
  if(!views){views=[];for(const [a,b,st] of [[3670,4080,30],[4820,5020,30]])for(let s=a;s<=b;s+=st){const p=at(s,0,2.4);views.push([p,atan2(-900-p[0],600-p[1]),atan2(340-p[0],1150-p[1])-.03,.075,3000])}
-  for(let s=5486;s<5790;s+=24){const p=at(s,0,2.2),a=at(5950,-14),b=at(5880,-14),u=atan2(a[0]-p[0],a[1]-p[1]),v=atan2(b[0]-p[0],b[1]-p[1]);views.push([p,max(u,v)+.04,min(u,v)-.04,0,hypot(a[0]-p[0],a[1]-p[1])])}}
+  for(let s=5486;s<5790;s+=24){const p=at(s,0,2.2),a=campusAt(-24,-24),b=campusAt(30,-10),u=atan2(a[0]-p[0],a[1]-p[1]),v=atan2(b[0]-p[0],b[1]-p[1]);views.push([p,max(u,v)+.04,min(u,v)-.04,0,hypot(a[0]-p[0],a[1]-p[1])])}}
  return views}
 function hides(x,y,top,s,e,r){
  for(const [p,hi,lo,sl,D] of openViews()){if(sl&&e<0&&r<60)continue;const dx=x-p[0],dy=y-p[1],d=hypot(dx,dy);if(d>D||top<p[2]-sl*d)continue;const a=atan2(dx,dy);if(a>lo-3/d&&a<hi+3/d)return true}
@@ -331,8 +366,8 @@ function mountain(K){
  // verges that follow the road exactly
  const D=[0,.8,2.2,4.2,7.5,12,17.5];
  const ring=(s,e)=>D.map((d,i)=>{const p=at(s,e*(roadWide(s)-.12+d));if(i)p[2]=i<2?p[2]-.12:max(ground(p[0],p[1]),i>4?-99:p[2]-7);else p[2]-=.03;return p});
- for(let s0=M.land+4;s0<trackEnd-4;s0+=120){for(const e of [-1,1]){let A=null;for(let s=s0;s<=min(s0+120,trackEnd-4);s+=4){const skip=s>M.tun1[0]+2&&s<M.tun1[1]-2||s>M.tun2[0]+2&&s<M.tun2[1]-2||s>5836&&s<M.arch+90;
-   const B=skip?null:ring(s,e);if(A&&B)for(let i=0;i<D.length-1;i++)q(A[i],B[i],B[i+1],A[i+1],s>5486?[.62,.95,.6]:C,14);A=B}}put(700)}
+ for(let s0=M.land+4;s0<trackEnd-4;s0+=120){for(const e of [-1,1]){let A=null;for(let s=s0;s<=min(s0+120,trackEnd-4);s+=4){const skip=s>M.tun1[0]+2&&s<M.tun1[1]-2||s>M.tun2[0]+2&&s<M.tun2[1]-2||s>M.lodge-448||gasSide(s,e);
+   const B=skip?null:ring(s,e);if(A&&B)for(let i=0;i<D.length-1;i++)q(A[i],B[i],B[i+1],A[i+1],C,14);A=B}}put(700)}
  // the ridge over the tunnels, finer than the rest
  {const X=[-112,-96,-82,-66,-54,-45,-38,-32,-27,-23,-19.5,-16.5,-14,-12,-10,-8,0,8,10,12,14,16.5,19.5,23,27,32,38,45,54,66,82,96,112],S=[];
   const step=[-64,-54,-44,-36,-28,-22,-16,-11,-7,-3,0,2,4,7,10,14,19,25,32,41,52,65,80,96,115];for(const d of step)S.push(M.tun1[0]+d);for(let s=M.tun1[0]+140;s<M.tun1[1]-40;s+=22)S.push(s);for(const d of [34,24,16,10,5,2,0,-4,-9,-16,-25,-36,-45])S.push(M.tun1[1]-d);for(const d of [-36,-25,-16,-9,-4,0,2,5,10,16,24,34])S.push(M.tun2[0]+d);for(let s=M.tun2[0]+54;s<M.tun2[1]-60;s+=20)S.push(s);for(const d of step.slice(0,-2).reverse())S.push(M.tun2[1]-d);
@@ -345,15 +380,15 @@ function mountain(K){
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=x0+i*g,y=y0+j*g,[d,s,e]=nearRoad(x,y),I=j*(nx+1)+i;N[I]=[d,s,e];let z=ground(x,y);if(d<roadWide(s)+10)z=min(z,height(s))-3.4;Z[I]=z}
  for(let J=0;J<ny;J+=20)for(let I=0;I<nx;I+=20){
   for(let j=J;j<min(J+20,ny);j++)for(let i=I;i<min(I+20,nx);i++){const k=j*(nx+1)+i,ks=[k,k+1,k+nx+2,k+nx+1],z=ks.map(k=>Z[k]);if(max(...z)<seaZ-1)continue;const [d,s]=N[k];
-   if(s>M.tun1[0]-46&&s<M.tun2[1]+46&&ks.every(k=>N[k][0]<100))continue;if(ks.some(k=>N[k][1]>5810&&N[k][0]<9))continue;
-   const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([i,j],n)=>[x0+i*g,y0+j*g,z[n]]);q(...P,hypot(x0+i*g-campus[0],y0+j*g-campus[1])<120?[.6,.92,.58]:mul(C,.85+.3*hsh(i,j)),14)}
+   if(s>M.tun1[0]-46&&s<M.tun2[1]+46&&ks.every(k=>N[k][0]<100))continue;if(ks.every(k=>N[k][1]>M.lodge-440&&N[k][0]<84))continue;{const c=toCampus(x0+i*g+5,y0+j*g+5);if(abs(c[0])<58&&c[1]>-54&&c[1]<56)continue}
+   const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([i,j],n)=>[x0+i*g,y0+j*g,z[n]]);q(...P,mul(C,.85+.3*hsh(i,j)),14)}
   put(2200)}
  // forest
  const tree=(p,h,tall,k,sh,two=1)=>{const w=h*(tall?.33:.41),a=hsh(p[0],p[1])*3,c=mul(tall?[.5,.62,.62]:[.5,.66,.62],sh),t=tall?[.01,0,.46,1]:[.57,0,.92,.609],v=[0,0,h];for(let i=0;i<=two;i++){const u=[cos(a+i*1.57)*w,sin(a+i*1.57)*w,0];q(add(sub(p,u),v),add(add(p,u),v),add(p,u),sub(p,u),c,k,t)}};
  K.tree=tree;
  for(let J=0;J<ny*g;J+=200)for(let I=0;I<nx*g;I+=200){
   for(let y=J;y<J+200;y+=12.5)for(let x=I;x<I+200;x+=12.5){const X=x0+x+hsh(x,y)*11,Y=y0+y+hsh(y,x+7)*11,[d,s,e]=nearRoad(X,Y),W=roadWide(s);
-   if(d<W+(inTunnel(s)?2:14)&&!(inTunnel(s)&&d>4))continue;const c=hypot(X-campus[0],Y-campus[1]);if(c<105)continue;if(openTo(s,e)&&d<170)continue;if(s>5484&&s<5830&&d<32)continue;
+   if(d<W+(inTunnel(s)?2:14)&&!(inTunnel(s)&&d>4))continue;{const c=toCampus(X,Y);if(abs(c[0])<78&&c[1]>-70&&c[1]<84)continue}if(openTo(s,e)&&d<170)continue;if(s>M.lodge-448&&d<60||gasSide(s,e)&&d<60)continue;
    if(vn(X*.013,Y*.013)<.27||hsh(X,Y)<.12)continue;const z=ground(X,Y);if(z<seaZ+4)continue;if(s<3110&&s>2400&&d<40&&z-height(s)<15)continue;
    const tall=hsh(X+1,Y)<.62,h=(tall?25:13)+hsh(X,Y+2)*(tall?20:9);if(hides(X,Y,z+h,s,e,d))continue;tree([X,Y,z-1.4],h,tall,15,.62+.5*hsh(X,Y+5),d<60?1:d<300?1:0)}
   put(1700)}
@@ -361,7 +396,7 @@ function mountain(K){
  const trunk=(p,r,H,c)=>{const n=12,k=r>.95?2:1,lx=rnd()-.5,ly=rnd()-.5,ph=rnd()*6,R=[[-4,1.95],[.2,1.6],[1.8,1.28],[4.6,1.08],[12,.93],[H,.55]].map(([z,f])=>[...Array(n+1)].map((_,i)=>{const a=TAU*i/n,g=r*f*(1+.13*sin(a*(r>.95?5:3)+ph)*sm(4,0,z));return [p[0]+cos(a)*g+lx*z/H,p[1]+sin(a)*g+ly*z/H,p[2]+z]})),Z=[-4,.2,1.8,4.6,12,H];
   for(let j=0;j<5;j++)for(let i=0;i<n;i++)q(R[j][i],R[j][i+1],R[j+1][i+1],R[j+1][i],c,3,[k*i/n,-Z[j]/14,k*(i+1)/n,-Z[j+1]/14])};
  // the trees that line the road: solid trunks, boughs overhead, ferns at the verge
- for(let s0=2340;s0<5484;s0+=96){for(let s=s0;s<min(s0+96,5484);s+=2){if(s>2392&&s<3074)continue;for(const e of [-1,1]){
+ for(let s0=2340;s0<5420;s0+=96){for(let s=s0;s<min(s0+96,5420);s+=2){if(s>2392&&s<3074)continue;for(const e of [-1,1]){if(gasSide(s,e))continue;
    const j=s+rnd()*2,open=openTo(s,e),W=roadWide(s),dense=s>3060?1:.55,put1=(x)=>{const p=at(j,e*x);p[2]=ground(p[0],p[1]);return p};
    const hp=hairpins.some(([a,b,t])=>s>a-14&&s<b+14&&e===t);
    if(rnd()<.2*dense&&!open){const big=rnd()<.3,x=W+(big?5.6:3.6)+rnd()*(hp?3:10),p=put1(x),r=big?1.1+rnd()*1.1:.36+rnd()*.5,H=26+rnd()*8,bc=mul([.5,.35,.31],.8+.4*rnd());if(nearRoad(p[0],p[1])[0]>W+3&&!hides(p[0],p[1],p[2]+30,s,e,x)){
@@ -408,82 +443,12 @@ function pass(K){
   for(const s of [5084,5096,5108,5120]){const p=on(s,-5.72);post(p(0,0),p(0,0,1.05),.25,[.8,.3,.05],10,.23);for(const z of [.35,.7])post(p(0,0,z),p(0,0,z+.14),.262,[.75,.75,.72],10,.255);post(p(0,0,1.1),p(0,0,1.28),.09,[1.3,.65,.1],8,.09,7);glow(s,p(0,0,1.2),[1,.58,.12],.8,5)}}
  {const p=on(5246,7.5);for(const u of [-1.6,1.6])post(p(u,.06,-.8),p(u,.06,3.2),.06,STEELC,5);board(p,0,0,2.6,4.4,1.08,'g-acad')}
  // mist lying in the bends
- for(const [s,x,w,h,k] of [[3090,0,30,11,.5],[3200,6,34,12,.6],[3360,-8,36,13,.62],[3462,0,34,12,.66],[3560,4,36,14,.6],[3650,-10,34,13,.45],[3990,0,34,13,.55],[4090,4,38,14,.66],[4210,0,34,12,.55],[4350,8,36,13,.62],[4480,-6,34,12,.55],[4620,0,38,14,.62],[4700,0,36,13,.6],[4830,-12,30,12,.4],[5050,-6,34,13,.55],[5180,0,36,13,.6],[5330,4,36,12,.5],[2350,0,40,12,.45],[2430,0,40,12,.5],[2806,0,28,10,.5]])veil(s,x,w,h,k);
+ for(const [s,x,w,h,k] of [[3090,0,30,11,.5],[3200,6,34,12,.6],[3360,-8,36,13,.62],[3462,0,34,12,.66],[3560,4,36,14,.6],[3650,-10,34,13,.45],[3990,0,34,13,.55],[4090,4,38,14,.66],[4210,0,34,12,.55],[4350,8,36,13,.62],[4480,-6,34,12,.55],[4620,0,38,14,.62],[4700,0,36,13,.6],[4830,-12,30,12,.4],[5050,-6,34,13,.55],[5180,0,36,13,.6],[2350,0,40,12,.45],[2430,0,40,12,.5],[2806,0,28,10,.5]])veil(s,x,w,h,k);
 }
 // ---------- Redwood Academy ----------
-function academy(K){
- const {q,post,fbox,glow,board,sign,dot}=K,on=K.on,L=M.gate;
- // estate wall, gate piers, the gates standing open
- for(const e of [-1,1]){stoneWall(K,5400,L-3,e,.75,1.5);
-  const p=on(L,e*6.3);fbox(p,-.75,.75,-.75,.75,-.4,3.5,[.5,.46,.4],27);fbox(p,-.95,.95,-.95,.95,3.5,3.75,[.56,.52,.46],16);fbox(p,-.9,.9,-.9,.9,-.3,.45,[.46,.42,.37],16);K.lantern(p(0,0,3.75),L,1.35,26);
-  const g=on(L+3,e*5.35);for(let i=0;i<14;i++){const v=i*.19,h=1.9+.55*sin(i/13*PI/2);post(g(e*.05,v,.12),g(e*.05,v,h),.017,[.05,.055,.06],4);post(g(e*.05,v,h),g(e*.05,v,h+.13),.034,[.4,.3,.12],4,.004)}for(const z of [.25,1.2,1.75])post(g(e*.05,0,z),g(e*.05,2.5,z),.028,[.05,.055,.06],4);
-  for(let i=0;i<5;i++){const a=on(L,e*(7.1+i*4.2)),z=2.1-i*.12;fbox(a,e>0?0:-4.2,e>0?4.2:0,-.3,.3,-2.5,z,[.46,.42,.37],27);fbox(a,e>0?0:-4.2,e>0?4.2:0,-.4,.4,z,z+.16,[.54,.5,.44],16)}}
- {const p=on(L-.8,6.3);board(p,0,-.0,2.1,1.2,.72,'gate')}
- // the drive: stone kerb, clipped hedge, an avenue of cypress, lanterns (placed with the road)
- for(let s=L+6;s<5846;s+=2)for(const e of [-1,1]){const W=roadWide(s),w2=roadWide(s+2);q(at(s,e*W),at(s+2,e*w2),at(s+2,e*w2,.14),at(s,e*W,.14),[.5,.47,.42],16);q(at(s,e*W,.14),at(s+2,e*w2,.14),at(s+2,e*(w2+.28),.14),at(s,e*(W+.28),.14),[.55,.52,.46],16)}
- for(let s=L+30;s<5800;s+=26)for(const e of [-1,1]){const p=at(s,e*13.5);p[2]=ground(p[0],p[1]);if(hides(p[0],p[1],p[2]+12,s,e,14))continue;K.tree(add(p,[0,0,-.4]),11+3*hsh(s,e),0,2,1.05)}
- hall(K);service(K)
-}
-// The main building. Local frame: u along the front, v out of it toward the drive. Nearly every window is dark.
+// Summit Gas, the Academy gates, the lane, the Lodge Gate and the student car park: Keep Up's own, laid on this road by school.js
+function academy(K){homeAcademy(K)}
+// Briggs's torch, going along the top floor of North Hall (set by school.js)
 let torchPath=null;
-function hall(K){
- const {q,post,fbox,glow,dot,sign}=K,h=heading(5916),c0=at(5916,-10.6),o=[c0[0],c0[1],260.2],F=K.frame(o,h-PI/2),p=(u,v,z=0)=>F(u,v,z);// v=0 is the back wall, v=11 the front
- const roofc=[.085,.1,.14],st=[.5,.44,.36],wall=(u0,u1,v,z0,z1,lit,id=3)=>q(p(u0,v,z1),p(u1,v,z1),p(u1,v,z0),p(u0,v,z0),[.92,.9,lit?1:.86],18,tile(id));
- const side=(u,v0,v1,z0,z1,n)=>{for(let i=0;i<n;i++)q(p(u,mix(v0,v1,i/n),z1),p(u,mix(v0,v1,(i+1)/n),z1),p(u,mix(v0,v1,(i+1)/n),z0),p(u,mix(v0,v1,i/n),z0),[.92,.9,.86],18,tile(3))};
- const N=9,B=5.4,up2=new Set(['3,1','-7,1','6,0']);
- for(let i=-N;i<=N;i++)for(let j=0;j<3;j++){const u=i*B,z=.5+j*3.9,bay=abs(i)===5||abs(i)===9?1.6:0;if(i)wall(u-B/2,u+B/2,11+bay,z,z+3.9,up2.has(i+','+j));wall(u-B/2,u+B/2,0,z,z+3.9,i===-2&&j===0);if(bay&&!j)for(const e of [-1,1])fbox(p,u+e*B/2-.18,u+e*B/2+.18,10.8,11+bay,0,12.2,[.3,.14,.1],29);
-  if(!j){fbox(p,u-B/2,u+B/2,10.9,11.15+bay,-1.5,.5,st,27);for(const [zz,d] of [[4.25,.14],[8.15,.1],[12,.5]])fbox(p,u-B/2,u+B/2,10.9,11+bay+d,zz,zz+.22,st,16);fbox(p,u-B/2,u+B/2,-.4,.05,12,12.25,st,16)}}
- for(const e of [-1,1])side(e*(N+.5)*B,0,11,.5,12.2,2);
- // roofs, dormers, chimneys
- const X=(N+.5)*B;q(p(-X-.4,11.6,12.2),p(X+.4,11.6,12.2),p(X-3,5.5,17.4),p(-X+3,5.5,17.4),roofc,31,[0,0,100,7]);q(p(-X-.4,-.5,12.2),p(X+.4,-.5,12.2),p(X-3,5.5,17.4),p(-X+3,5.5,17.4),roofc,31,[0,0,100,7]);for(const e of [-1,1])q(p(e*(X+.4),-.5,12.2),p(e*(X+.4),11.6,12.2),p(e*(X-3),5.5,17.4),p(e*(X-3),5.5,17.4),roofc,31);
- for(const i of [-5,5,-9,9]){const u=i*B;for(const e of [-1,1])q(p(u+e*2.9,13,12.2),p(u+e*2.9,6,12.2),p(u,6,15.9),p(u,13,15.9),roofc,31);q(p(u-2.7,12.6,12.2),p(u+2.7,12.6,12.2),p(u,12.6,15.6),p(u,12.6,15.6),[.3,.14,.1],29,[0,0,5,3])}
- for(const i of [-7,-3,-2,3,4,7]){const u=i*B;fbox(p,u-.8,u+.8,8.2,10.4,12.6,14.4,[.14,.15,.18],5);q(p(u-.6,10.43,14.2),p(u+.6,10.43,14.2),p(u+.6,10.43,12.9),p(u-.6,10.43,12.9),i===4?[1,.7,.34]:[.05,.06,.09],i===4?7:5);for(const e of [-1,1])q(p(u+e*1,10.7,14.3),p(u+e*1,7.4,14.3),p(u,7.4,15.3),p(u,10.7,15.3),roofc,31)}
- for(const i of [-8,-4,-1.5,1.8,6,8])fbox(p,i*B-.6,i*B+.6,4.6,6.4,15,19.4,[.3,.14,.1],29,[.2,.2,.2],5);
- // the clock tower, over the main door
- const tw=4.3,T0=8.2;fbox(p,-tw,tw,T0-2*tw+3.4,T0+4.6,0,20.5,[.42,.24,.18],29);for(const a of [-1,1])for(const b of [-1,1]){const u=a*tw,v=T0+(b>0?4.6:-5.2);for(let z=0;z<33;z+=1)fbox(p,u-.42-(z%2)*.16,u+.42+(z%2)*.16,v-.42,v+.42,z,z+.97,st,16)}
- q(p(-3.4,T0+4.66,7),p(3.4,T0+4.66,7),p(3.4,T0+4.66,0),p(-3.4,T0+4.66,0),[1,1,1],18,tile(4));for(const z of [7.2,13.4,20.5,32.6])fbox(p,-tw-.5,tw+.5,T0-5.7,T0+5.1,z,z+.45,st,16);
- for(const z of [9,15.3])for(const u of [-1.7,0,1.7]){fbox(p,u-.5,u+.5,T0+4.6,T0+4.72,z,z+3,st,16);fbox(p,u-.36,u+.36,T0+4.7,T0+4.76,z+.15,z+2.8,[.05,.06,.09],5)}
- fbox(p,-tw+.1,tw-.1,T0-5,T0+4.5,20.9,32.6,[.46,.26,.19],29);
- for(const [A,B2] of [[[3.9,T0+4.62],[-3.9,T0+4.62]],[[-tw-.02,T0+3.7],[-tw-.02,T0-4.1]],[[tw+.02,T0-4.1],[tw+.02,T0+3.7]]]){const c=u=>[mix(A[0],B2[0],u),mix(A[1],B2[1],u)],n=SG('clock'),d=26.8;sign(p(...c(0),d+3.9),p(...c(1),d+3.9),p(...c(1),d-3.9),p(...c(0),d-3.9),'clock',9,[1.15,1.1,1])}
- for(const a of [-1,1])for(const b of [-1,1]){const u=a*tw,v=T0+(b>0?4.6:-5.2);post(p(u,v,33),p(u,v,35.2),.5,st,8,.45,16);post(p(u,v,35.2),p(u,v,38),.5,st,8,.03,16)}for(let i=-3;i<=3;i++)for(const v of [T0+4.8,T0-5.4])fbox(p,i*1.15-.33,i*1.15+.33,v-.2,v+.2,33,34.1,st,16);
- post(p(0,T0-.3,33),p(0,T0-.3,42),3.6,roofc,8,.08,5);post(p(0,T0-.3,42),p(0,T0-.3,44.4),.06,[.6,.45,.2],5);
- glow(5700,p(0,T0+6,27),[1,.78,.42],3.6);dot(p(0,T0+5,26.8),[1,.75,.4],4.5);
- // forecourt lamps either side of the door, one on the steps
- for(const u of [-5.6,5.6]){K.lantern(p(u,16.5,0),5790,3.2,20)}for(let i=0;i<4;i++)fbox(p,-4+i*.4,4-i*.4,12.8,15.2-i*.5,-.2,.16+i*.15,st,16);
- for(const u of [-30,-16,16,30])K.lantern(p(u,24,0),5780,3.2,14);
- for(let u=-46;u<47;u+=4)if(abs(u)>8){fbox(p,u-1.9,u+1.9,13.4,14.4,0,1.15,[.1,.17,.09],5)}
- torchPath=[p(-7.5*B,11.3,6.6),p(-2*B,11.3,6.6)];
- q(p(-9,15,.04),p(9,15,.04),p(22,52,.04),p(-22,52,.04),[.24,.22,.19],28)
-}
 function torch(t){if(!torchPath)return;const f=(t*.021)%1,q=lerp(torchPath[0],torchPath[1],f),on=.65+.35*sin(t*3.1);dots[0]=[...q,.95*on,1*on,.85*on,1.7,0];if(dotVao){gl.bindBuffer(gl.ARRAY_BUFFER,dotVao.buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(dots[0]))}}
-// ---------- the lane behind the kitchens ----------
-function service(K){
- const {q,post,fbox,glow,board,sign}=K,on=K.on,br=[.27,.15,.12];
- const wall=(s0,s1,e,h,x=.25)=>{for(let s=s0;s<s1;s+=2){const b=min(s1,s+2),X=t=>e*(roadWide(t)+x),Y=t=>e*(roadWide(t)+x+.45);q(at(s,X(s),h),at(b,X(b),h),at(b,X(b),-.5),at(s,X(s),-.5),br,29,[s,h,b,-.5]);q(at(s,Y(s),h),at(b,Y(b),h),at(b,Y(b),-1.5),at(s,Y(s),-1.5),br,29,[s,h,b,-1.5]);q(at(s,X(s)-e*.08,h+.14),at(b,X(b)-e*.08,h+.14),at(b,Y(b)+e*.08,h+.14),at(s,Y(s)+e*.08,h+.14),[.5,.47,.42],16);for(const Z of [X,Y])q(at(s,Z(s)+(Z===X?-.08:.08)*e,h+.14),at(b,Z(b)+(Z===X?-.08:.08)*e,h+.14),at(b,Z(b)+(Z===X?-.08:.08)*e,h),at(s,Z(s)+(Z===X?-.08:.08)*e,h),[.5,.47,.42],16)}};
- wall(5852,5890,-1,2.3);wall(5846,5925,1,2.6);for(const s of [5852,5846]){const e=s===5852?-1:1,p=on(s,e*(roadWide(s)+.5));fbox(p,-.5,.5,-.5,.5,-.5,3.1,br,29);fbox(p,-.65,.65,-.65,.65,3.1,3.35,[.5,.47,.42],16)}
- // boards on the outer wall, so that the tight left turn into the yard is read in time
- for(const t of [5846,5853,5860,5867,5874]){const n=SG('chev'),x=roadWide(t)+.2;q(at(t+.48,x,2.3),at(t-.48,x,2.3),at(t-.48,x,1.05),at(t+.48,x,1.05),[1,1,1],6,[n[2],n[1],n[0],n[3]])}
- // kitchen range: one storey, slate roof, louvred vents, a tall flue
- const k=on(5916,-3.7),p=(u,v,z=0)=>k(-u,v,z);fbox(p,0,6.8,-26,9.4,-.5,4.6,br,29,[.1,.1,.12],5);q(p(-.4,-26.3,4.5),p(-.4,9.6,4.5),p(6.9,9.6,7.4),p(6.9,-26.3,7.4),[.09,.1,.13],31,[0,0,36,8]);fbox(p,-.1,0,-26,9.4,-.5,.5,[.38,.35,.31],16);
- for(let v=-23;v<8;v+=5.2){const lit=v>2&&v<5;fbox(p,-.09,.02,v-.95,v+.95,1.35,3.4,[.5,.46,.4],16);fbox(p,-.13,-.02,v-.8,v+.8,1.5,3.25,lit?[.75,.5,.22]:[.045,.055,.075],lit?7:5);for(const u of [-.27,.27])fbox(p,-.16,-.12,v+u-.03,v+u+.03,1.5,3.25,[.6,.58,.52],5);fbox(p,-.16,-.12,v-.8,v+.8,2.35,2.41,[.6,.58,.52],5)}
- for(const v of [-18,-6]){fbox(p,2.4,4.2,v-.9,v+.9,5.6,7.2,[.28,.29,.3],22);fbox(p,2.2,4.4,v-1.1,v+1.1,7.2,7.35,[.2,.21,.22],5)}post(p(5,4,5),p(5,4,12.5),.42,br,8,.36,29);
- for(const v of [-20.6,-10.2,7.6])post(p(-.14,v,0),p(-.14,v,4.4),.06,[.1,.11,.11],6);
- // the arch
- {const s=M.arch,a=on(s,0),R=3.65,H=2.5;for(const e of [-1,1]){fbox(a,min(e*3.62,e*5),max(e*3.62,e*5),-.9,.9,-.5,H,br,29);fbox(a,min(e*3.5,e*5.1),max(e*3.5,e*5.1),-1,1,H-.05,H+.2,[.5,.47,.42],16)}
-  const n=14,P=(i,r,v)=>a(cos(PI*i/n)*r,v,H+.2+sin(PI*i/n)*r*.82),top=6.9;for(let i=0;i<n;i++){q(P(i,R,-.9),P(i+1,R,-.9),P(i+1,R,.9),P(i,R,.9),mul(br,.8),29,[0,i*.8,1.8,i*.8+.8]);for(const v of [-.9,.9]){const m=v*1.03;q(P(i,R,m),P(i+1,R,m),P(i+1,R+.5,m),P(i,R+.5,m),mul([.52,.44,.36],.85+.2*(i%2)),16);const A=P(i,R+.5,v),B=P(i+1,R+.5,v),T1=a(cos(PI*i/n)*(R+.5)*1.2,v,top),T2=a(cos(PI*(i+1)/n)*(R+.5)*1.2,v,top);q(A,B,T2,T1,br,29,[i*.75,2,i*.75+.75,0])}}
-  for(const e of [-1,1])for(const v of [-.9,.9])q(a(e*4.15,v,H+.2),a(e*5,v,H+.2),a(e*5,v,top),a(e*4.15,v,top),br,29,[0,0,.85,4]);for(const e of [-1,1])q(a(e*5,-.9,top),a(e*5,.9,top),a(e*5,.9,H),a(e*5,-.9,H),br,29,[0,4,1.8,0]);
-  fbox(a,-5.2,5.2,-1.1,1.1,top,top+.3,[.5,.47,.42],16);q(a(-5.2,-1.1,top+.3),a(5.2,-1.1,top+.3),a(0,-1.1,top+1.9),a(0,-1.1,top+1.9),br,29,[0,0,10,1.6]);q(a(-5.2,1.1,top+.3),a(5.2,1.1,top+.3),a(0,1.1,top+1.9),a(0,1.1,top+1.9),br,29);for(const e of [-1,1])q(a(e*5.4,-1.3,top+.25),a(e*5.4,1.3,top+.25),a(0,1.3,top+2.05),a(0,-1.3,top+2.05),[.5,.47,.42],16);fbox(a,-.35,.35,-1.05,-.9,H+R*.82+.1,H+R*.82+.9,[.56,.5,.42],16);
-  board(on(s-1.0,-4.35),0,0,1.75,1.1,.36,'kitchen');
-  // the one lamp
-  post(a(0,-.95,6.55),a(0,-1.5,6.7),.035,DARK,5);post(a(0,-1.5,6.35),a(0,-1.5,6.7),.3,DARK,8,.06);post(a(0,-1.5,6.28),a(0,-1.5,6.36),.15,[1.2,.9,.5],7,.15,7);glow(s-1.5,a(0,-1.6,6.2),WARM,2.2,44)}
- // lawn under the verge before the yard: closes the two gaps between the hillside and the paving
- for(let s=5788;s<5842;s+=3)for(const e of [-1,1]){if(e>0&&s>5833)continue;const w=e<0?20:30;q(at(s,e*(roadWide(s)+.2),-.1),at(s+3,e*(roadWide(s+3)+.2),-.1),at(s+3,e*w,-.34),at(s,e*w,-.34),[.62,.95,.6],14)}
- for(let s=5836;s<6040;s+=3)for(const e of [-1,1]){const bb=s=>e<0?15:s<5966?roadWide(s)+.7:12.6,b=bb(s),b2=bb(s+3);q(at(s,e*3.2,-.05),at(s+3,e*3.2,-.05),at(s+3,e*b2,-.07),at(s,e*b,-.07),[.15,.148,.145],28,[s,0,s+3,b-3.2]);if(e>0)q(at(s,b-.1,-.09),at(s+3,b2-.1,-.09),at(s+3,30,-.3),at(s,30,-.3),[.62,.95,.6],14)}
- // the yard: bins, crates, a hand cart, the back door
- wall(5927,5966,1,2.6,.25);{const y=on(5986,0);q(y(-12,-22,-.02),y(12,-22,-.02),y(12,24,-.02),y(-12,24,-.02),[.16,.155,.15],28,[0,0,24,46]);fbox(y,-12,12,23,23.6,-.5,3.2,br,29);fbox(y,9.4,9.9,-19,23,-.5,2.8,br,29);
-  fbox(y,-16,-9.3,-60,23,-.5,5,br,29,[.1,.1,.12],5);fbox(y,-9.34,-9.2,-2,-.6,0,2.3,[.12,.2,.17],5);fbox(y,-9.36,-9.2,-1.9,-.7,1.3,2.1,[.9,.62,.3],7);fbox(y,-9.4,-7.9,-2.4,-.2,2.6,2.7,[.2,.2,.21],21);fbox(y,-9.3,-8.2,-2.4,-.2,-.1,.16,[.45,.43,.4],16);glow(5985,y(-8.9,-1.3,2.4),WARM,1.6,16);
-  for(let i=0;i<4;i++){const v=3+i*1.5;post(y(-8.5,v,0),y(-8.5,v,1),.36,[.34,.36,.37],12,.4,8);post(y(-8.5,v,1),y(-8.5,v,1.12),.43,[.4,.42,.43],12,.12,8)}for(const [v,c] of [[11,[.09,.2,.13]],[14,[.1,.15,.24]]]){fbox(y,-9,-7.4,v-1.1,v+1.1,.2,1.35,c,8);fbox(y,-9.05,-7.3,v-1.15,v+1.15,1.35,1.45,mul(c,.6),5)}
-  for(let i=0;i<9;i++){const u=6.6+(i%3)*.75,z=floor(i/3)*.36;fbox(y,u,u+.66,12+hsh(i,3)*.1,12.5,z,z+.34,[.36,.26,.15],5)}park('saloon',5994,6.6,PI+.02,[.3,.31,.3])}
- const b=on(5906,3.1);for(let i=0;i<3;i++){post(b(.1,i*.8),b(.1,i*.8,.95),.28,[.33,.35,.36],11,.32,8);post(b(.1,i*.8,.95),b(.1,i*.8,1.05),.34,[.4,.42,.43],11,.1,8)}
-}
 function landmarksAlong(K){dots.unshift([0,0,-99,0,0,0,1,0]);street(K);K.put(420);ramp(K);K.put(520);toll(K);K.put(500);for(const [a,b] of [M.tun1,M.tun2]){portal(K,a,-1);portal(K,b,1)}K.put(420);pass(K);K.put(900);academy(K);K.put(620)}

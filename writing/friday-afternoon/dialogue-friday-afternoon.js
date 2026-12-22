@@ -125,7 +125,7 @@
     {"who": "DARIUS", "text": "It's a pull."},
     {"cue": "theo-opens", "note": "The door opens. Theo has the shoe.", "pause": 1400},
     {"who": "THEO", "text": "Theo. It only locks if it shuts."},
-    {"who": "DARIUS", "text": "That was white."},
+    {"who": "DARIUS", "text": "That was a clean shoe."},
     {"who": "ELI", "text": "Where does it go?"},
     {"who": "THEO", "text": "Up. It comes out by your room."},
     {"who": "THEO", "text": "Any door stays open if you've got a shoe."}

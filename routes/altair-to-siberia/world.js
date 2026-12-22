@@ -3,14 +3,17 @@
 // landmarks.js paints the two texture sheets and places the buildings and set pieces district by district.
 const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,...f.c]},title:'ALTAIR TO SIBERIA',place:typeof location!=='undefined'&&/[#&]m=/.test(location.hash)?'The Long Pier':'Marlowe Street',   // in the Friday run it starts in the pier shed, after Aries
  when:'Saturday 1:00 AM',mode:'cruise',dest:'Siberia',music:.62,people:true,rider:true,folk:true,
- opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,
+ opponents:[{name:'Aria',kind:'car',mesh:'aria',pace:.5}],startX:2.3,flyby:STORY?0:undefined,   // from the pier shed it starts behind his car, as Aries ended
  park:{from:2931,to:2951,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:90,to:2840},
  parkedCars:[{mesh:'v10'},{mesh:'tourer'}],
  sections:[[12,'Marlowe Street'],[345,'Financial District'],[935,'Lantern Row'],[1262,'The Old Quarter'],[1545,'Under the Freeway'],[1876,'Canal Drawbridge'],[2090,'Warehouse Row'],[2560,'The Docks']],
  checkpoints:[900,1545,2090,2560]
 };
-const finish=2960,track=[],roadStart=-96,roadEnd=3150;
+// In the Friday run the road reaches back 290 m into the Long Pier's freight shed (landmarks.js pierShed), where Aries left both cars:
+// him at PIER.s, Aria at PIER.a, she in his lane 13 m ahead (../aries/world.js SHED: those places there, less 4485).
+const finish=2960,track=[],roadStart=STORY?-330:-96,roadEnd=3150,PIER={s:-250.4,a:-237.4,ax:1.9};
+if(STORY){const f=fresh;fresh=()=>{const r=f();r.s=PIER.s;const o=r.o[0];if(o){o.s=PIER.a;o.x=PIER.ax}return r}}
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 const pick=a=>a[floor(rnd()*a.length)%a.length];
 // Net changes of direction (city corners), not wiggles: [start, end, yaw gained]
@@ -22,11 +25,11 @@ function height(s){return 2.5*sm(380,640,s)+9*sm(960,1250,s)-13*sm(1340,1640,s)+
 const kerb=s=>5.9-1.0*sm(890,940,s)+1.0*sm(1490,1540,s)-.7*sm(1840,1870,s)+.7*sm(2090,2120,s)+2*(sm(2872,2896,s)-sm(2996,3020,s));
 const roadHalf=s=>min(4.61,kerb(s)-1.29)+2*(sm(2922,2928,s)-sm(2966,2972,s));
 // Parking bays cut into the sidewalk: [from, to, side]
-const BAYS=[[-40,34,1],[106,186,-1],[146,222,1],[348,436,-1],[358,436,1],[470,512,1],[516,596,1],[634,728,-1],[634,684,1],[744,786,-1],[812,846,-1],[2100,2134,1],[2214,2300,-1],[2256,2300,1],[2380,2466,-1],[2440,2486,1],[2566,2612,1],[2644,2700,-1],[2776,2840,-1],[2820,2866,1]];
+const BAYS=[[STORY?-5:-40,34,1],[106,186,-1],[146,222,1],[348,436,-1],[358,436,1],[470,512,1],[516,596,1],[634,728,-1],[634,684,1],[744,786,-1],[812,846,-1],[2100,2134,1],[2214,2300,-1],[2256,2300,1],[2380,2466,-1],[2440,2486,1],[2566,2612,1],[2644,2700,-1],[2776,2840,-1],[2820,2866,1]];
 const kerbE=(s,e)=>{let w=0;for(const [a,b,f] of BAYS)if(f===e&&s>a-3&&s<b+3)w=max(w,2.3*sm(a-3,a+1,s)*(1-sm(b-1,b+3,s)));return kerb(s)+w};
 const zone=s=>s<900?0:s<1520?1:s<1840?2:s<2100?3:4;
 const crossings=[45,235,450,610,800];
-let tx=0,ty=300;
+let tx=0,ty=300+roadStart+96;   // the road is straight until 262, so s=-96 stands where it always did
 for(let j=roadStart;j<roadEnd+80;j++){track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
@@ -128,7 +131,8 @@ if(k==1){
  albedo*=1.-.3*gut;
  float wd=max(.012,fwidth(x)),wy=max(.012,fwidth(y));
  float paint=1.-smoothstep(.052-wd*.4,.061+wd,abs(abs(x)-.123));
- float dash=step(mod(y,9.),3.2)*(1.-smoothstep(.05,.07+wd,abs(abs(x)-2.95)))*zDt;
+ float shed=${STORY?'1.-step(-9.5,y)':'0.'};paint*=1.-shed;wtr*=1.-shed;reflectance=mix(reflectance,.25,shed);albedo=mix(albedo,vec3(.16,.15,.14),shed);   // the pier shed's floor: no paint, dry
+ float dash=step(mod(y,9.),3.2)*(1.-smoothstep(.05,.07+wd,abs(abs(x)-2.95)))*zDt*(1.-shed);
  float edge=(1.-smoothstep(.05,.07+wd,abs(abs(x)-(kw-1.05))))*zIn*step(.52,patchn*.6+grain*.5);
  float zebra=cw*step(.46,fract(x/1.3+.27))*step(abs(x),kw-.3);
  float inX=step(abs(x),kw);
@@ -159,12 +163,14 @@ if(k==1){
  // street lamps
  float st=mod(y+18.,36.)-18.,ax=abs(x)-kw;
  vec3 lc=mix(mix(vec3(1.,.8,.52),vec3(1.,.64,.3),zOld),vec3(.72,.86,1.),smoothstep(1840.,1880.,y));
- float on36=(1.-smoothstep(1530.,1560.,y)+smoothstep(1800.,1830.,y))*(1.-zIn)*(.75+.25*zDt);
+ float on36=(1.-smoothstep(1530.,1560.,y)+smoothstep(1800.,1830.,y))*(1.-zIn)*(.75+.25*zDt)*(1.-shed);
  col+=lc*on36*(.15*spot(vec2((ax+1.9)*.72,st*.47),.108)+.5*reflectance*exp(-sq((ax+1.45)*1.47)-sq(st/10.)));
  float s24=mod(y+12.,24.)-12.;
  col+=vec3(1.,.58,.22)*zFw*(.22*spot(vec2((abs(x)-3.)*.5,s24*.4),.2)+.22*reflectance*exp(-sq((abs(x)-3.)*.8)-sq(s24/7.)));
  float s72=mod(y+36.,72.)-36.;
  col+=vec3(1.,.55,.18)*zIn*(.27*spot(vec2((x-kw+2.6)*.36,s72*.27),.12)+.62*reflectance*exp(-sq((x-kw+1.7)*1.1)-sq(s72/13.)));
+ // the pier shed's lamps, every 18 m down the middle at 6.8 m (the same pools as in ../aries, freight shed)
+ float ls=mod(y+31.,18.)-9.;col+=vec3(1.,.64,.32)*exp(-sq(x/3.4)-sq(ls/5.5))*(.05+.6*albedo.r)*shed*step(y,-12.);
  // light baked from signs, windows and lanterns
  col+=co*(albedo*rou*1.7+reflectance*.07);
  col+=wash*reflectance*.085*inX;
@@ -177,6 +183,7 @@ if(k==1){
  col+=vec3(.93,.034,.009)*exp(-sq((abs(E.x)-.6)*2.7)-sq((E.y+3.)/3.7))*.4*bike.w*reflectance;
  col*=1.-.91*exp(-pow(abs(D.x)/1.08,4.)-pow(abs(D.y)/2.39,4.));
  col*=1.-.90*exp(-pow(abs(E.x)/1.08,4.)-pow(abs(E.y)/2.39,4.))*bike.w;
+ col*=1.-.35*shed;
 }else if(k==2){
  vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.009,.015);
 }else if(k==5){col=co*(.47+.6*texture(road,v).r);}
@@ -399,7 +406,7 @@ function street(){
     q(m0,w0,w1,m1,null,18,[e*(kb+sw*.5),s,e*(kb+sw),b],[m0,w0,w1,m1].map(p=>shade(p,up)))}
   }
   // cat's eyes on the centre line outside the crossings
-  if(s%12===0&&!cross&&!deck)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
+  if(s%12===0&&!cross&&!deck&&!(STORY&&s<-9))for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
   streetLamps(s,z,kw,cross)
  }
  LEAF=0

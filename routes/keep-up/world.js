@@ -371,5 +371,5 @@ function parkedInView(){
  for(const c of PARKED){
   if(!c.M){const p=c.p||at(c.s,c.x),h=c.p?c.h:heading(c.s)+(c.turn||0);c.M=mm(tr(p),rz(-h));c.q=p}
   const e=sub(c.q,eye),z=dot(e,fwd);if(hypot(...e)>R||z<-4||abs(dot(e,right))>z*1.8/focus+6)continue;
-  out.push({m:CARMESH[c.mesh],k:'car',s:c.s||0,M:c.M,d:z,vis:1,paint:paintOf(c.paint||'black'),brake:0,steer:0,lean:0})}
+  out.push({m:CARMESH[c.mesh],k:'car',s:c.s||0,M:c.M,d:z,vis:1,paint:c.paint===0?null:paintOf(c.paint||'black'),brake:0,steer:0,lean:0})}
  return out}

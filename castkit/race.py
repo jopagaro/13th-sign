@@ -372,8 +372,13 @@ def sebastian():traffic('sebastian','04_SebastianWalsh_Night')
 @person
 def charlie():traffic('charlie','02_CharlieWhitmore_Night')
 # On the pavements: whoever stands, talks, sits or walks there, all with ROUTE folk:true
-def folk(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe')):
+def folk(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),parts=()):
     s=body(f)
+    # parts: (model, 'head' or 'hair') lent by another of the same skeleton, as castkit/cast.py mix() does for a crowd; sized to this body by the head joint
+    kind=lambda b,q:'hair' if re.match('Hair|Espresso',q['name']) else 'head' if np.where(np.isin(q['J'],[b.i[n] for n in b.n if re.match('Head|Jaw|Lid|Brow|Forelock|Pony|Visor',n)]),q['W'],0).sum(1).mean()>.6 else 'body'
+    for m,k in parts:
+        d=body(m);assert d.n==s.n,(m,'another skeleton');r=s.p[s.i['Head'],2]/d.p[d.i['Head'],2]
+        s.pieces=[q for q in s.pieces if kind(s,q)!=k]+[dict(q,P=q['P']*r) for q in d.pieces if kind(d,q)==k]
     for q in s.pieces:
         h=re.match('Hair|Espresso',q['name']);d=np.array(hair if h else cloth)
         if q['name'] in('Portrait','skin','mouth','shade','Base') or (d==1).all():continue
@@ -387,6 +392,9 @@ def folk(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle'
     write(name,s,wear(s,bare=bare),C['stand'][0][0],{'clips':C,'stride':round(st,3)},cap=256,first=1,cells=((.022,.030),(.055,.08)),fine=False);print('   one cycle of the walk: %.2f m in %.2f s'%(st,T))
 @person
 def f_door():folk('f_door','62_SiberiaDoorman_Signature')
+# Altair's doorman, as the club's crowd has him (castkit/cast.py: mix('L','nico','louis')): Lyle's tails, Nico's face, Louis's hair
+@person
+def f_altairdoor():folk('f_altairdoor','73_Lyle_Signature',parts=(('32_NicoAlbrecht_Signature','head'),('59_LouisCastellane_Signature','hair')))
 @person
 def f_m1():folk('f_m1','73_Lyle_Signature')
 @person
@@ -538,7 +546,12 @@ def w_charlie():walker('w_charlie','02_CharlieWhitmore_Day',extra=('carry','lie'
 def w_coralie():walker('w_coralie','15_CoralieHayes_Day',extra=('hug',))
 @person
 def w_tess():walker('w_tess','68_TessMarlowe_Signature',bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Spine','Hips','Thigh','Shin','Foot','Toe'),extra=('lie',))
-# at the wheel in Cancer: Eli and Charlie have changed into their day clothes; Coralie drives her own car
+# Eli and Charlie arrive at the Solarium in last night's clothes (as at the Crab Pot table) and walk to the changing cabins in them
+@person
+def w_elinight():walker('w_elinight','Eli_Night')
+@person
+def w_charlienight():walker('w_charlienight','02_CharlieWhitmore_Night')
+# at the wheel in Cancer: Eli and Charlie have changed into their day clothes; Coralie drives her own car (on the way there they drive as eli and charlie)
 @person
 def eliday():
     s=body('Eli_Day');s.curl(.024,(0,.55,0));driver('eliday',s,wear(s,bare=('Forearm',)))
@@ -651,6 +664,9 @@ def hank():
 @person
 def grant():
     s=body('13_GrantSterling_Day');s.curl(.024,(0,.55,0));driver('grant',s,wear(s,bare=('Forearm',)))
+@person
+def alexander():
+    s=body('19_AlexanderHaddad_Day');s.curl(.024,(0,.55,0));driver('alexander',s,wear(s,bare=('Forearm',)))
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

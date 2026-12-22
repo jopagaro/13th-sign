@@ -1451,6 +1451,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
  *   nocard     function (S) -> true to leave the chapter card out
  *   place      what PLAY.html's Continue button calls this step
  *   join       { focus: [x, y], push, secs }: when the next step is on another page, how the last picture moves while that page loads
+ *   runClock   a road (../routes/road-story.js): the clock runs on from this step's time to the next step's as the road goes by, and the
+ *              race's HUD shows it, so the next step begins at the minute the road ended on. For the races and the drive that join two times.
  *              (Sign13.join in ../systems/sign13.js, ../systems/held.js). Without it the picture moves on a little toward the middle.
  *   off        set by RUN below: the step is left out, with no card and no mention
  *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
@@ -1521,11 +1523,11 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     {
       id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
-      objective: 'Find your room · 207'
+      objective: S => S.flag('lib.book') ? 'Go up to Room 207' : 'Library · Miss Sinclair\u2019s essay (then Room 207)'
     },
-    // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
+    // ------------------------------------------------------------ 10:38 PM · Lodge Gate (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Lodge Gate', time: '22:38', loc: 'academy', place: 'Room 207',
       hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
@@ -1540,15 +1542,15 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Get to the Porsche · front gates at 11',
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The quad',
+      objective: 'Get to the Porsche · Vera at the Lodge Gate, 11',   // the gate at the bottom of the car park; the Front Gates are the other way out (docs/CAMPUS.md)
       // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
       join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
-      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
-      objective: 'Keep up with Vera',
+      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Redwood Academy',
+      objective: 'Keep up with Vera \u00b7 down the mountain to the city', runClock: true,             // 11:00 at the gate, 11:20 at Altair's kerb
       join: { focus: [0.52, 0.74], push: 1.5, secs: 4 }          // on toward the Porsche at the kerb: Marlowe Street begins beside it
     },
     {
@@ -1570,18 +1572,18 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     // ------------------------------------------------------------ 12:10 AM · Aries
     {
-      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
-      objective: 'Race Aria to the Long Pier'
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'Marlowe Street',
+      objective: 'Race Aria to the Long Pier', runClock: true     // 12:10 at the kerb, 12:40 at the pier end
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria to Siberia',
-      join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
+      objective: 'Follow Aria to Siberia', runClock: true,        // 12:40 in the pier shed, 1:00 parked across from Siberia
+      join: { focus: [0.38, 0.5], push: 1.45, secs: 2.8 }       // on toward Siberia's open door across the street, the doorman in it: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
       id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
-      objective: "Take Marcus's motorcycle",
+      objective: S => S.flag('dlg.siberia-gemma') ? 'Marcus\u2019s bike, the red one \u00b7 out by the roller door' : 'Find Aria and Gemma \u00b7 they know where Vera went',
       tasks: [
         { id: 'gemma', text: 'Find Aria and Gemma, by the bikes' }
       ],
@@ -1590,7 +1592,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     // ------------------------------------------------------------ 2:00 AM · Gemini
     {
       id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
-      objective: 'Once around the docks'
+      objective: 'Once around the docks',
+      join: { focus: [0.86, 0.4], push: 1.35, secs: 3 }          // on into Siberia's bike door, rolled up on the right: the next picture is the bike bay at the foot of its ramp
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
@@ -1601,10 +1604,10 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     },
     {
       id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
-      objective: 'Get back before the room check'
+      objective: 'Get back before the room check', runClock: true  // 3:16 at Siberia's door, 3:30 in the car park
     },
     {
-      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'Student car park',
       objective: 'In by the service door, up to Room 207'
     },
     {
@@ -1701,11 +1704,11 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     { from: 'charlie', text: 'SEB FELL ASLEEP COVERING FOR YOU', delay: 5000 }
   ];
 
-  // 10:38 PM, Front Gates: "Vera texts." From writing/texts-friday-night.json.
+  // 10:38 PM, Room 207: "Vera texts." The Lodge Gate, at the bottom of the student car park (the Front Gates are the east exit). From writing/texts-friday-night.json.
   D.texts['vera-gates'] = [
     { from: 'vera', text: 'hey', delay: 1200 },
     { from: 'vera', text: 'its vera', delay: 2600 },
-    { from: 'vera', text: 'front gates', delay: 5200 },
+    { from: 'vera', text: 'lodge gate', delay: 5200 },
     { from: 'vera', text: '11', delay: 1500 },
     { from: 'vera', text: 'bring the porsche', delay: 3200 }
   ];
@@ -1781,6 +1784,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     {"who": "THEO", "text": "Oh, hey."},
     {"who": "ELI", "text": "What are you doing here?"},
     {"who": "THEO", "text": "I found my bike key."},
+    {"who": "THEO", "text": "It was in the pond."},
     {"who": "ELI", "text": "Here, though?"},
     {"who": "THEO", "text": "Everybody with a bike ends up here."},
     {"who": "ELI", "text": "How'd you get out?"},
@@ -1821,6 +1825,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     {"who": "ELI", "text": "Where'd she go?"},
     {"who": "GEMMA", "text": "Home. It's one in the morning."},
     {"who": "ELI", "text": "Right."},
+    {"who": "GEMMA", "text": "Nobody leaves Siberia without one lap of the docks. House rule."},
     {"who": "GEMMA", "text": "Do you ride?"},
     {"who": "ELI", "text": "A dirt bike."},
     {"who": "GEMMA", "text": "How many wheels?"},
@@ -1878,7 +1883,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   D.dialogue["yard"] = [
     {"who": "ELI", "text": "You're wet."},
     {"who": "THEO", "text": "The shortcut had a pond in it."},
-    {"who": "THEO", "text": "Service door. You go first."},
+    {"who": "THEO", "text": "Service door. The green one. Darius's shoe's still in it. You go first."},
     {"who": "THEO", "text": "I squeak."}
   ];
   D.dialogue["bed-made"] = [
@@ -1933,7 +1938,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     {"who": "CHARLIE", "text": "Where?"},
     {"who": "ELI", "text": "Over to her friend Aria."},
     {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 1150},
-    {"who": "CHARLIE", "text": "She has a friend?"},
+    {"who": "CHARLIE", "text": "Aria. Is she the friend?"},
     {"who": "ELI", "text": "Go to sleep."},
     {"who": "CHARLIE", "text": "Does the friend have a friend?"},
     {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
@@ -1998,8 +2003,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   ];
 
   D.road["aries"] = {"title": "ARIES, 12:10 AM", "flag": "aries.won", "grid": [{"who": "ARIA", "text": "Stay off the streetcar tracks."}, {"who": "ELI", "text": "Why?"}, {"who": "ARIA", "text": "They're slippery."}, {"who": "ARIA", "text": "That's me being nice."}], "grid_cold": [{"who": "ELI", "text": "Do you know where Vera went?"}, {"who": "ARIA", "text": "Beat me to the Long Pier and I'll tell you."}, {"who": "ELI", "text": "Where's that?"}, {"who": "ARIA", "text": "The end of the waterfront."}], "at": [{"s": 700, "texts": "charlie-friend"}, {"s": 2450, "texts": "charlie-seb"}], "won": [{"who": "ARIA", "text": "Siberia."}, {"who": "ELI", "text": "What?"}, {"who": "ARIA", "text": "That's where she went."}, {"who": "ELI", "text": "What's Siberia?"}, {"who": "ARIA", "text": "A basement bar. By the docks."}], "lost": [{"who": "ARIA", "text": "You lifted."}, {"who": "ELI", "text": "There was a car."}, {"who": "ARIA", "text": "Yeah. I went around it."}, {"who": "ELI", "text": "So you're not telling me."}, {"who": "ARIA", "text": "Siberia. A basement by the docks. I'm going anyway."}], "after": [{"who": "ARIA", "text": "When's your birthday?"}, {"who": "ELI", "text": "December. Why?"}, {"who": "ARIA", "text": "No reason."}, {"who": "ARIA", "text": "Follow me. And answer your phone."}]};
-  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "Vera gave it to me."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "Vera's friend. She has the bikes."}, {"who": "ARIA", "text": "Don't let her lend you anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that bike?"}, {"who": "ELI", "text": "What bike?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
-  D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Again."}, {"who": "ELI", "text": "Now?"}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
+  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "Vera gave it to me."}]}, {"s": 300, "lines": [{"who": "ELI", "text": "I should be in bed. They check rooms."}, {"who": "ARIA", "text": "Then stop braking."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "Vera's friend. She has the bikes."}, {"who": "ARIA", "text": "Don't let her lend you anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that bike?"}, {"who": "ELI", "text": "What bike?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
+  D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Aria. You lost to a dirt bike."}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
   D.road["home"] = {"title": "GOING HOME, 3:15 AM", "flag": "home.won", "grid": [{"who": "THEO", "text": "I know a shortcut."}, {"who": "ELI", "text": "Is it a road?"}, {"who": "THEO", "text": "Part of it."}, {"who": "THEO", "text": "See you at your car."}], "at": [{"s": 1180, "texts": "charlie-pipe"}, {"s": 2900, "texts": "charlie-feet"}, {"s": 3650, "texts": "theo-pond"}, {"s": 4250, "texts": "charlie-your-feet"}, {"s": 5200, "texts": "charlie-shoe"}], "won": [], "lost": []};
 
   D.barks = Object.assign(D.barks || {}, {"caldwell_room_checks": [{"who": "MRS. CALDWELL", "text": "Mr. Hathaway. In your own room. Well done.", "room": 201}, {"who": "MRS. CALDWELL", "text": "Feet, please.", "room": 202}, {"who": "MRS. CALDWELL", "text": "Go back to sleep, Mr. Amory.", "room": 203}, {"who": "MRS. CALDWELL", "text": "Put the notebook down, Mr. Vance.", "room": 204}, {"who": "MRS. CALDWELL", "text": "That's a broom, Mr. Thorne.", "room": 205}, {"who": "MRS. CALDWELL", "text": "One, two, three. Try again.", "room": 206}], "briggs_outside": [{"who": "MR. BRIGGS", "text": "That was a good drainpipe."}, {"who": "MR. BRIGGS", "text": "Who goes down a drainpipe."}, {"who": "MR. BRIGGS", "text": "Thirty years, that was up."}]});

@@ -4,6 +4,8 @@ Saturday 14 October 2006, 2:00 AM. Cars against motorcycles, one 4,032 m lap of 
 
 Open `The-13th-Sign-Gemini.html`. It is a scene of its own: with nothing in the address it ends on the result card; with `#next=<relative url>` it fades and goes there, won or lost.
 
+Siberia's front and the buildings beside it are `../kessler-street.js` (`KESSLER`), the same as on the drive and Going Home. The line is at Siberia's open bike door (s 4033 to 4038, on the right): the grid stands at it, and with `#next=` the race rolls on to s 4040 and stops there, door beside them.
+
 Build: `python3 ../../racekit/pack.py` from this folder.
 
 | File | What it holds |

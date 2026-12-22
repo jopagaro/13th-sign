@@ -14,25 +14,27 @@ Room 207. Black. Something taps on something. Then the plan's nine lines (`dorm-
 - **ELI:** What time is it?
 - **JULIAN:** Nine-thirty.
 - **ELI:** No.
-- *(eyes-open) The picture opens. Four faces and a ruler. Sebastian is in a bathrobe. Eli is in last night's clothes. Theo's hair is still wet.*
+- *(eyes-open) The picture opens. Four faces and a ruler. Nobody has changed since last night: Sebastian slept in his suit, Eli is in last night's clothes. Theo's hair is still wet from the pond.*
 
 ### sat-essay
 Straight after the plan's lines. Everyone still around the bed.
+- **JULIAN:** I wasn't in the city, by the way.
+- **ELI:** You texted me.
 - **JULIAN:** Where's the essay?
 - **ELI:** Mine? It's due Monday.
 - **THEO:** Not yours. The group one, for Sinclair. You're in our group.
 - **ELI:** Since when?
 - **THEO:** Monday. We voted. It was due yesterday at five.
-- **CHARLIE:** Gus was supposed to hand it in!
+- **CHARLIE:** Gus Holloway was supposed to hand it in!
 - **ELI:** Did he?
 - **THEO:** He fell asleep on it. Common room, by the fire.
-- **SEBASTIAN:** My group's not doing it.
-- **CHARLIE:** What do you mean, not doing it?
-- **SEBASTIAN:** We had a meeting.
+- **SEBASTIAN:** Mine voted not to.
+- **CHARLIE:** Voted not to what?
+- **SEBASTIAN:** Any of it.
 - **THEO:** Hargreaves sorts the faculty mail at ten. Main building, by the Great Hall.
 - **THEO:** If it's under the pile when he gets to it, it came in yesterday.
 - **CHARLIE:** So somebody go.
-- *(all-look) Pajamas, a towel, a bathrobe, one sock. Everyone looks at Eli, who has his shoes on.*
+- *(all-look) Last night's clothes all round, slept in: a creased suit, a damp collar, one sock. Everyone looks at Eli, who still has his shoes on.*
 - **ELI:** Okay.
 
 ### sat-essay-about
@@ -94,7 +96,7 @@ The quad. Tripp's silver M6 stands on the one piece of grass nobody is allowed o
 - **CHARLIE:** What do you want, Tripp?
 - **TRIPP:** I'm driving down to Ellery Cove. Try and keep up. Loser buys lunch.
 - **CHARLIE:** We'd fucking smoke you.
-- **TRIPP:** No, good. Bring everyone. Bring Walsh.
+- **TRIPP:** No, good. Bring everyone. Bring the one in the suit.
 - **SEBASTIAN:** Do I need shoes?
 - **TRIPP:** Is yours all right on hills, Elliot? I think it's brave.
 - **ELI:** It's all right going down.
@@ -110,6 +112,7 @@ Student parking. Charlie has a canvas bag. Tripp is already in his car at the fa
 - **CHARLIE:** It's free. I listened all night. There's nobody on it.
 - **SEBASTIAN:** Does Tripp get one?
 - **CHARLIE:** I threw one in his window. I want to hear him lose.
+- **CHARLIE:** Don't say anything you wouldn't say to a coast guard.
 
 ### sat-m6-call
 Only if Theo's card is on the M6 (flag tripp.calls). Plays once, as they get into the cars.
@@ -118,10 +121,10 @@ Only if Theo's card is on the M6 (flag tripp.calls). Plays once, as they get int
 - **TRIPP:** Four hundred what?
 
 ### road: regents
-The road, Tripp's grid lines, the radio talk and the two endings are already written in routes/regents/story.js. Nothing to add; the talks below follow them.
+The road, Tripp's grid lines, the radio talk and the two endings are already written in routes/regents/story.js. Nothing to add; the talks below follow them. The four cars leave by the front, not by Friday's Lodge Gate: out of student parking, left at the fork outside the gate, round the car park wall, past Main's east front and the clock tower, across the forecourt to the start on the maple avenue; the race goes out through the Front Gates. On that drive (GRID in story.js), at the fork, CHARLIE: "Not the lane, Eli. That's the city." Then TRIPP: "Out the front gates, Elliot. The Cove's the bay road." At the start, Tripp's grid lines as before.
 
 ### sat-chowder-won
-Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Brooks and Fitz were already at the table. Eli beat Tripp, so Tripp pays.
+Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in last night's suit, slept in, and nobody has looked twice. Fitz was already at the table. Brooks got out of Tripp's car. Eli beat Tripp, so Tripp pays.
 - **TRIPP:** Loser buys. Get whatever you like. I mean that.
 - **SEBASTIAN:** Can I get bread?
 - **TRIPP:** You can get bread.
@@ -133,7 +136,7 @@ Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe a
 ### sat-chowder-lost
 The same table. Tripp won, so Eli pays.
 - **CHARLIE:** I've got four dollars. And this one's Canadian.
-- **SEBASTIAN:** My robe doesn't have pockets.
+- **SEBASTIAN:** I slept in this suit. My wallet slept somewhere else.
 - **ELI:** I've got it.
 - **TRIPP:** You don't have to, Elliot. Really. I feel awful.
 - **BROOKS:** I'll have two.
@@ -160,7 +163,7 @@ Over the chowder.
 ### sat-friend
 Charlie is reading over his shoulder.
 - **CHARLIE:** Who's Coralie?
-- **ELI:** Vera's friend.
+- **ELI:** Vera's friend. Maybe she knows where Vera is.
 - **CHARLIE:** It says "bring a friend."
 - **ELI:** Charlie.
 - **CHARLIE:** I'm the friend.
@@ -198,14 +201,14 @@ By the grill. A bucket, with one small crab in it.
 - **ELI:** The crab's got a name?
 - **CORALIE:** He's been through a lot.
 - `again` **CORALIE:** You can say hi. He can't hear you.
-- `again` **CORALIE:** Eat! There's potatoes.
+- `again` **CORALIE:** He's been through a lot. We all have.
 
 ### sat-tess
 The edge of the pool. A girl on a lounger takes her sunglasses off.
 - **CHARLIE:** Hey. I'm Charlie.
 - **TESS:** Charlie Whitmore?
 - **CHARLIE:** Yeah! How'd you know?
-- **TESS:** Tess Marlowe. You texted me eleven times.
+- **TESS:** Tess Marlowe. Saint Cecilia's. You texted me eleven times.
 - *(charlie-knows) It reaches him.*
 - **TESS:** On Tuesday.
 - **CHARLIE:** I thought maybe they weren't sending.
@@ -231,7 +234,7 @@ The oceanfront parking. Coralie's 911 Turbo has its top down. She looks at Eli's
 - **CHARLIE:** Yeah. No, I see it now.
 
 ### road: cancer
-CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Coralie: 911 Turbo Cabriolet. Eli: the cream Cabriolet. Radios on 13; Charlie has the third one on the beach.
+CANCER, 1:40 PM. Solarium to the lighthouse and back, about 4 km, tops down. Coralie: 911 Turbo Cabriolet. Eli: the cream Cabriolet. Radios on 13; Charlie has the third one on the deck.
 - `grid` **CORALIE:** Are you on thirteen?
 - **ELI:** Yeah. Charlie said it was free.
 - **CORALIE:** It's not free. We're always on it. It's fine! Stay on.
@@ -293,11 +296,11 @@ Sterling Vineyard. One long table under the oaks. Grant Sterling is at the head 
 - **GRANT:** Eat that.
 - **ELI:** I'm kind of full.
 - **GRANT:** No rush.
-- *(eats) He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with no label on the front.*
+- *(eats) He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with nothing on the front but a bull.*
 - **GRANT:** Have some of the ninety-nine.
 - **ELI:** I'm driving.
 - **GRANT:** It's grape juice. We make that too. Nobody asks.
-- *(label) There is a bull on the label.*
+- *(label) The bull on the front, once more, up close.*
 - **ELI:** Nice cow.
 - **GRANT:** It's a bull.
 - `again` **GRANT:** There's more ham.
@@ -311,6 +314,7 @@ The chair beside Eli's. A peach stone on the plate.
 - **GRANT:** She had a peach. She left.
 - **ELI:** When?
 - **GRANT:** When you turned in at the gate.
+- **ELI:** Every time.
 
 ### sat-alexander
 Alexander Haddad walks up, in the middle of a story nobody has heard the start of.
@@ -388,7 +392,7 @@ TAURUS, 4:00 PM. The estate road, one lap through the vines, about 3 km, dust. G
 ### sat-biancas
 The table, late sun. Cake.
 - **ALEXANDER:** I'll race you back to your school.
-- **ELI:** That's, like, fifty miles.
+- **ELI:** That's the other end of the coast.
 - **ALEXANDER:** Is it? Great.
 - **CORALIE:** He has to get back anyway. He has to change.
 - **ELI:** For what?
@@ -407,7 +411,7 @@ Beside the Ford GT. There is a small silver arrow on his key.
 - **ELI:** What's the arrow for?
 - **ALEXANDER:** So I know which end's the front.
 - **ELI:** Do you know the way?
-- **ALEXANDER:** No. It's better.
+- **ALEXANDER:** No. You lead. I'll follow your brake lights.
 
 ### road: sagittarius
 SAGITTARIUS, 5:10 PM. The coast highway north, the long one: 9 to 10 km, wide and fast, the sun going into the sea on the left. Alexander: Ford GT. He talks the whole way.
@@ -496,6 +500,7 @@ Carrow House, the foot of the stairs. Ashby is on the door again. Either get pas
 - **ASHBY:** Somebody has to do the door.
 - **ELI:** Who said?
 - **ASHBY:** Tripp says I'm good at it.
+- *(eli-lies) Tripp never said it. Eli says it as if he had.*
 - **ELI:** He said it today, too. At lunch.
 - **ASHBY:** He did? What'd he say? Exactly?
 - **ELI:** "Ashby's good at the door."

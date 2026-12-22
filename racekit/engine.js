@@ -66,7 +66,7 @@ void main(){vec3 l=a/9000.;ly=l.y;
 in vec3 w,n,c;in vec2 v;in float ly;flat in int k;
 uniform vec3 eye;
 uniform vec4 mode,wardrobe,paint,suit;
-uniform float brake,lamp;uniform vec4 haze;
+uniform float brake,lamp,dark;uniform vec4 haze;
 uniform sampler2D actors,leather,sms,sleep,bay,academy,dial,hero;
 out vec4 frag;
 ${DAY?DAY.glsl:''}void main(){
@@ -140,7 +140,7 @@ if(gloss>0.){
  col+=gloss*(env*(.44+edge)+line*vec3(.3,.41,.58)+hi*(1.+lamp)+vec3(.24,.29,.4)*edge);
 }
 if(k==4)col=paint.w>0.?col+.08*edge*vec3(.85,.93,1.):col*vec3(.94,.91,.73)+.11*edge*vec3(1.,.94,.81);if(k==6)col=c*(1.+.8*brake)+vec3(.13,.015,.02)+brake*vec3(.3,.26,.15);
-if(k==7)col=paint.w>1.5&&ly<-1.?c*.22:c*1.24;
+if(k==7)col=mix(paint.w>1.5&&ly<-1.?c*.22:c*1.24,vec3(.02,.022,.026)+col*.12,dark);   // dark: the lamps are off (a road's headLamps(s))
 if(paint.w>1.5&&k!=6&&k!=7)col*=.5;
 if(k==13)col=texture(sms,v).rgb;
 if(k==14)col=texture(sleep,v).rgb*.63;
@@ -152,7 +152,7 @@ function mat12(a){return [a[0],a[1],a[2],0,a[3],a[4],a[5],0,a[6],a[7],a[8],0,a[9
 function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  let z=clamp((t-4)*8,0,147.999),j=floor(z),showBike=slot&&bdist-dist<160&&bdist-dist> -45&&t>11;
  const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
- gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
+ gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
  if(DAY)DAY.bind(u);
@@ -303,7 +303,7 @@ function fleetDraw(u,t,brake,dist,air){
  const draw=(M,vao,n,type,off=0)=>{gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,n,type,off)};
  for(const e of all){
   const m=e.m,P=e.paint||[0,0,0];if(!e.vis)continue;
-  gl.uniform1f(u.brake,e.brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(e.s+18)%36-18)/6));
+  gl.uniform1f(u.brake,e.brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(e.s+18)%36-18)/6));gl.uniform1f(u.dark,0);
   if(m.stat){
    const q=m.stat;
    gl.uniform4f(u.paint,P[0],P[1],P[2],2);draw(e.M,q.vao,q.n,gl.UNSIGNED_INT);
@@ -349,7 +349,7 @@ function fleetDraw(u,t,brake,dist,air){
   }
   gl.uniform4f(u.suit,0,0,0,0)
  }
- gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));
+ gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
  return glass
 }
 // Light on the road for the vehicles in fleetList: head lamp pool, tail lamp glow and the shadow under the body, drawn as a strip

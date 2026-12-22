@@ -248,6 +248,12 @@ At 110 m:
 >
 > **ARIA** Vera gave it to me.
 
+At 300 m:
+
+> **ELI** I should be in bed. They check rooms.
+>
+> **ARIA** Then stop braking.
+
 At 430 m:
 
 > **ELI** Does everybody have it?
@@ -317,6 +323,8 @@ On the steps:
 > **ELI** What are you doing here?
 >
 > **THEO** I found my bike key.
+>
+> **THEO** It was in the pond.
 >
 > **ELI** Here, though?
 >
@@ -392,6 +400,8 @@ While he looks round:
 >
 > **ELI** Right.
 >
+> **GEMMA** Nobody leaves Siberia without one lap of the docks. House rule.
+>
 > **GEMMA** Do you ride?
 >
 > **ELI** A dirt bike.
@@ -454,9 +464,7 @@ At 2,420 m, near Theo:
 
 Won:
 
-> **GEMMA** Again.
->
-> **ELI** Now?
+> **GEMMA** Aria. You lost to a dirt bike.
 >
 > **ARIA** There was a truck.
 >
@@ -594,7 +602,7 @@ At 5,200 m:
 >
 > **THEO** The shortcut had a pond in it.
 >
-> **THEO** Service door. You go first.
+> **THEO** Service door. The green one. Darius's shoe's still in it. You go first.
 >
 > **THEO** I squeak.
 
@@ -720,7 +728,7 @@ At 5,200 m:
 >
 > *Charlie rolls over to face him.*
 >
-> **CHARLIE** She has a friend?
+> **CHARLIE** Aria. Is she the friend?
 >
 > **ELI** Go to sleep.
 >

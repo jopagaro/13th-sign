@@ -193,12 +193,16 @@ test('Saturday: Friday goes on to it, on the right day, and the race is followed
   // lunch over, the same page hands on to Cancer: the coast road, the Solarium, the race and the parking after it, all on one page
   w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/cancer\/The-13th-Sign-Cancer\.html#alone&m=saturday&s=coast-road/); w = follow(w); w.S.boot({ manual: true });
   assert.equal(w.S.mission.step().id, 'coast-road'); assert.equal(w.S.time.label(), '12:20 PM');
-  for (const [id, at] of [['solarium', '12:30 PM'], ['cancer', '1:40 PM'], ['cancer-after', '2:15 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
+  for (const [id, at] of [['solarium', '12:30 PM'], ['cancer', '1:40 PM'], ['cancer-after', '1:45 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
   // the drive out of the Solarium hands on to Taurus: the road inland, the table under the oaks, the race round the vines, the case
   w.S.flag('cancer.won', 1); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/taurus\/The-13th-Sign-Taurus\.html#alone&m=saturday&s=vineyard-road/); w = follow(w); w.S.boot({ manual: true });
   assert.equal(w.S.mission.step().id, 'vineyard-road'); assert.equal(w.S.time.label(), '2:50 PM'); assert.equal(w.S.flag('cancer.won'), 1);
   for (const [id, at] of [['vineyard', '3:00 PM'], ['taurus', '4:00 PM'], ['taurus-after', '4:20 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
-  w.S.flag('taurus.won', 1); w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
+  // the case in the car, the vineyard hands on to Sagittarius: the same table at five, Alexander's car, the coast highway to the school's Front Gates
+  w.S.flag('taurus.won', 1); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/sagittarius\/The-13th-Sign-Sagittarius\.html#alone&m=saturday&s=cake/); w = follow(w); w.S.boot({ manual: true });
+  assert.equal(w.S.mission.step().id, 'cake'); assert.equal(w.S.time.label(), '5:00 PM'); assert.equal(w.S.flag('taurus.won'), 1);
+  for (const [id, at] of [['sagittarius', '5:10 PM'], ['sagittarius-after', '5:16 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
+  w.S.flag('sagittarius.won', 0); w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from
@@ -224,12 +228,12 @@ async function playFriday(mode, all, won = true) {
       talkThrough(S); await flush(); assert.equal(S.flag('dlg.classroom'), 1); assert.equal(S.busy, false);
       assert.ok(S.phone.contacts().some(c => c.id === 'vera'), 'Vera is a contact after she takes the number');
     },
-    async hall(S) { assert.equal(S.mission.objective(), 'Find your room \u00b7 207'); },
+    async hall(S) { assert.equal(S.mission.objective(), 'Library \u00b7 Miss Sinclair\u2019s essay (then Room 207)'); },
     async room(S) {
       assert.equal(S.time.label(), '10:38 PM'); assert.equal(S.mission.objective(), 'Wait for Vera to text');
       S.tick(1300); talkThrough(S); await flush(); [1300, 2700, 5300, 1600, 3300].forEach(ms => S.tick(ms));
       assert.equal(S.phone.delivered('vera-gates'), true); assert.equal(S.phone.unread(), 5);
-      same(S.phone.threads()[0].messages.map(m => m.text), ['hey', 'its vera', 'front gates', '11', 'bring the porsche']);
+      same(S.phone.threads()[0].messages.map(m => m.text), ['hey', 'its vera', 'lodge gate', '11', 'bring the porsche']);
       assert.equal(S.mission.objective(), 'Sneak out of North Hall');
     },
     async 'keep-up'(S) { assert.equal(S.time.label(), '11:00 PM'); assert.equal(S.state.loc, 'blackwood'); },

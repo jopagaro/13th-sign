@@ -109,6 +109,9 @@ const Saturday=(()=>{
 
  // ================= the quad: Tripp's car on the grass =================
  // over the lawn, between the last hedge and the wall, and out through the arch
+ // Tripp's M6 goes off the grass, through the arch and down to the turning circle (2.4, -45), nose to the Lodge Gate. The race page starts from these same
+ // places (OPENING.bays in ../routes/regents/story.js) and drives all four cars out of the Lodge Gate, left round the car park wall and up to the forecourt:
+ // Saturday leaves by the Front Gates, not by Friday's lane (docs/CAMPUS.md, "The two ways out").
  const CAR0=[10.6,-6.7,-1.74],ROAD=[[10.6,-6.7],[8.0,-7.2],[6.4,-9.2],[5.7,-12],[4.9,-14.6],[3.3,-16.7],[1.35,-18.5],[.25,-20.7],[0,-24],[0,-29],[.2,-33],[1.2,-37],[2.2,-41],[2.4,-45]];
  const PLACES={TRIPP:['tripp_night',8.75,-4.15,.05,'stand'],BROOKS:['brooks_night',9.95,-4.45,-.3,'idle'],ASHBY:['ashby',7.45,-4.4,.5,'idle'],CHARLIE:['charlie_night',10.35,-1.75,PI+.55,'idle'],SEBASTIAN:['sebastian_night',7.0,-1.55,PI-.6,'stand']};
  const OUT_=[['parker',3.35,-11.45,-PI/2,'sit'],['bram',3.35,-12.2,-PI/2,'sittalk'],['sam',13.4,3.35,PI,'sit'],['hugo',-3.35,11.6,PI/2,'sit'],['donnelly',1.25,9.0,-1.7,'talk'],['dash',.15,9.35,1.95,'stand'],['kip',-9.6,1.05,1.2,'talk'],['raj',-8.7,1.5,-1.9,'idle']];
@@ -178,7 +181,7 @@ const Saturday=(()=>{
   let t=null;if(n==='room')t=room(dt,p);else if(n==='hall')t=hall(dt,p);else if(n==='wing')t=mail(dt,p);else t=yard(dt,p);K.showTip(shot||waking?null:t);
   const g=aim(a,p),[m0,m1]=K.marks;K.mark(m1);if(g){if(g[0]!==shown||$S.mission._obj!==g[0]){shown=g[0];$S.mission.objective(g[0])}K.mark(m0,g[1],g[2])}else K.mark(m0);
   const T=$S.time.label(),pl=s.$('place');
-  if(n==='room')s.$('now').textContent=T;else if(n!=='hall'){const w=n==='wing'?'<b>Main building</b>The tower stair \u00b7 Saturday '+T:'<b>Redwood Academy</b>Main quad \u00b7 Saturday '+T;if(pl.dataset.w!==w){pl.dataset.w=w;pl.innerHTML=w}s.$('goal').textContent=''}});
+  if(n==='room')s.$('now').textContent=T;else if(n!=='hall'){const w=n==='wing'?'<b>Main building</b>The tower stair \u00b7 Saturday '+T:'<b>Redwood Academy</b>'+yardWhere(p)+' \u00b7 Saturday '+T;if(pl.dataset.w!==w){pl.dataset.w=w;pl.innerHTML=w}s.$('goal').textContent=''}});
  // ---------- where the page begins (main.js) ----------
  function begin(id){director.day=true;
   if(Y)yardDay();if(W)wingDay();if(R){scenes.room.hour=9.5;scenes.room.mate=1}if(H){H.MODE=MODE;MODE.setup();const f=H.$('floor');if(f)f.textContent='second floor'}

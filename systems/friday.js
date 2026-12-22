@@ -18,6 +18,8 @@
  *   nocard     function (S) -> true to leave the chapter card out
  *   place      what PLAY.html's Continue button calls this step
  *   join       { focus: [x, y], push, secs }: when the next step is on another page, how the last picture moves while that page loads
+ *   runClock   a road (../routes/road-story.js): the clock runs on from this step's time to the next step's as the road goes by, and the
+ *              race's HUD shows it, so the next step begins at the minute the road ended on. For the races and the drive that join two times.
  *              (Sign13.join in ../systems/sign13.js, ../systems/held.js). Without it the picture moves on a little toward the middle.
  *   off        set by RUN below: the step is left out, with no card and no mention
  *   todo       true = no page exists for it yet. Skipped with a "not built yet" card.
@@ -88,11 +90,11 @@
     },
     {
       id: 'hall', scene: OPENING, mode: 'onfoot', time: '15:30', loc: 'academy', place: 'North Hall',
-      objective: 'Find your room · 207'
+      objective: S => S.flag('lib.book') ? 'Go up to Room 207' : 'Library · Miss Sinclair\u2019s essay (then Room 207)'
     },
-    // ------------------------------------------------------------ 10:38 PM · Front Gates (he leaves his room at 10:40; lights out was at ten)
+    // ------------------------------------------------------------ 10:38 PM · Lodge Gate (he leaves his room at 10:40; lights out was at ten)
     {
-      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Front Gates', time: '22:38', loc: 'academy', place: 'Room 207',
+      id: 'room', scene: OPENING, mode: 'onfoot', title: 'Lodge Gate', time: '22:38', loc: 'academy', place: 'Room 207',
       hold: 2200,                                            // for a page that shows the card on black; the opening lets the evening go by instead
       objective: S => S.phone.delivered('vera-gates') ? 'Sneak out of North Hall' : 'Wait for Vera to text',
       onEnter(S) {
@@ -107,15 +109,15 @@
       objective: 'Sneak out. Avoid faculty.'
     },
     {
-      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The courtyard',
-      objective: 'Get to the Porsche · front gates at 11',
+      id: 'courtyard', scene: OPENING, mode: 'onfoot', time: '22:50', loc: 'academy', place: 'The quad',
+      objective: 'Get to the Porsche · Vera at the Lodge Gate, 11',   // the gate at the bottom of the car park; the Front Gates are the other way out (docs/CAMPUS.md)
       // the hand-over to the race (Sign13.join): the last picture, the clock tower over the gatehouse roofs, moves on a little toward the dial until the race's first, the same view, comes up through it
       join: { focus: [0.68, 0.34], push: 1.05, secs: 5 }
     },
     // ------------------------------------------------------------ 11:00 PM · Keep Up
     {
-      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Blackwood Pass',
-      objective: 'Keep up with Vera',
+      id: 'keep-up', scene: KEEP_UP, mode: 'race', title: 'Keep Up', time: '23:00', loc: 'blackwood', place: 'Redwood Academy',
+      objective: 'Keep up with Vera \u00b7 down the mountain to the city', runClock: true,             // 11:00 at the gate, 11:20 at Altair's kerb
       join: { focus: [0.52, 0.74], push: 1.5, secs: 4 }          // on toward the Porsche at the kerb: Marlowe Street begins beside it
     },
     {
@@ -137,18 +139,18 @@
     },
     // ------------------------------------------------------------ 12:10 AM · Aries
     {
-      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'The waterfront',
-      objective: 'Race Aria to the Long Pier'
+      id: 'aries', scene: ARIES, mode: 'race', title: 'Aries', time: '00:10', loc: 'altair', place: 'Marlowe Street',
+      objective: 'Race Aria to the Long Pier', runClock: true     // 12:10 at the kerb, 12:40 at the pier end
     },
     {
       id: 'cruise', scene: CRUISE, mode: 'drive', time: '00:40', loc: 'altair', place: 'The drive to Siberia',
-      objective: 'Follow Aria to Siberia',
-      join: { focus: [0.74, 0.48], push: 1.45, secs: 2.8 }      // on toward Siberia's lit door: the next picture is just inside it
+      objective: 'Follow Aria to Siberia', runClock: true,        // 12:40 in the pier shed, 1:00 parked across from Siberia
+      join: { focus: [0.38, 0.5], push: 1.45, secs: 2.8 }       // on toward Siberia's open door across the street, the doorman in it: the next picture is just inside it
     },
     // ------------------------------------------------------------ 1:00 AM · Siberia
     {
       id: 'siberia', scene: SIBERIA, mode: 'onfoot', title: 'Siberia', time: '01:00', loc: 'siberia', place: 'Siberia',
-      objective: "Take Marcus's motorcycle",
+      objective: S => S.flag('dlg.siberia-gemma') ? 'Marcus\u2019s bike, the red one \u00b7 out by the roller door' : 'Find Aria and Gemma \u00b7 they know where Vera went',
       tasks: [
         { id: 'gemma', text: 'Find Aria and Gemma, by the bikes' }
       ],
@@ -157,7 +159,8 @@
     // ------------------------------------------------------------ 2:00 AM · Gemini
     {
       id: 'gemini', scene: GEMINI, mode: 'race', title: 'Gemini', time: '02:00', loc: 'industrial', place: 'The docks',
-      objective: 'Once around the docks'
+      objective: 'Once around the docks',
+      join: { focus: [0.86, 0.4], push: 1.35, secs: 3 }          // on into Siberia's bike door, rolled up on the right: the next picture is the bike bay at the foot of its ramp
     },
     // ------------------------------------------------------------ 3:15 AM · Going Home
     {
@@ -168,10 +171,10 @@
     },
     {
       id: 'race-home', scene: GOING_HOME, mode: 'race', time: '03:16', loc: 'blackwood', place: 'Going home',
-      objective: 'Get back before the room check'
+      objective: 'Get back before the room check', runClock: true  // 3:16 at Siberia's door, 3:30 in the car park
     },
     {
-      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'The service yard',
+      id: 'service-entrance', scene: OPENING, mode: 'onfoot', time: '03:30', loc: 'academy', place: 'Student car park',
       objective: 'In by the service door, up to Room 207'
     },
     {

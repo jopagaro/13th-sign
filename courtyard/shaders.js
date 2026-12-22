@@ -205,8 +205,8 @@ ${NOISE}${SKY}${LIGHT}
 vec3 env(vec3 r,float rough){float hz=.16+.10*fbm(vec2(atan(r.y,r.x)*3.,1.));vec3 c=mix(mix(vec3(.018,.02,.026),vec3(.12,.13,.10),day),sky(r,0.)*mix(1.5,1.,day),smoothstep(hz-.06-rough,hz+.06+rough,r.z));return r.z<0.?mix(c,vec3(.03,.03,.033),smoothstep(0.,-.15,r.z)):c;}
 void main(){if(mir>.5&&w.z<.0)discard;
  vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);float gloss=.06,sh=20.,F0=0.,ro=.25,al=1.;
- if(k==4){base=paint.x>=0.?paint:paint.y>.5?base*(1.-paint.z):base*vec3(1.10,.80,.52);F0=.05;gloss=.55;sh=90.;ro=.02;}else if(k==5){base=vec3(.02,.04,.06);F0=.07;gloss=.9;sh=140.;ro=0.;al=clear>.5?.22+.41*pow(1.-clamp(dot(N,V),0.,1.),3.):.84;}
- else if(k==2){base*=.35;F0=.65;gloss=1.;sh=60.;ro=.05;}else if(k==3){base*=.6;F0=.25;gloss=.6;sh=30.;}else if(k==6){base*=.6;F0=.06;gloss=.6;sh=80.;emit=vec3(1.,.05,.02)*lit*1.4*smoothstep(.0,.4,cl.r);}
+ if(k==4){base=paint.x>=0.?paint:paint.y>.5?base*(1.-paint.z):base*vec3(.92,.76,.58);F0=.05;gloss=.55;sh=90.;ro=.02;}else if(k==5){base=vec3(.02,.04,.06);F0=.07;gloss=.9;sh=140.;ro=0.;al=clear>.5?.22+.41*pow(1.-clamp(dot(N,V),0.,1.),3.):.84;}
+ else if(k==2){base=vec3(.50,.51,.55)*(.8+.4*h(floor(o.xy*60.)));F0=.35;gloss=.9;sh=60.;ro=.05;}   // the race's own silver rimselse if(k==3){base*=.6;F0=.25;gloss=.6;sh=30.;}else if(k==6){base*=.6;F0=.06;gloss=.6;sh=80.;emit=vec3(1.,.05,.02)*lit*1.4*smoothstep(.0,.4,cl.r);}
  else if(k==7){F0=.12;gloss=.9;sh=90.;bool am=cl.r>cl.b*1.8;emit=am?vec3(1.,.45,.05)*blink*2.2:vec3(1.,.92,.76)*lit*2.1;}else if(k==1){base*=.8;gloss=.12;}
  // the night's rain, standing in beads on the paint and glass
  if((k==4||k==5)&&length(eye-w)<7.){vec2 q=(abs(N.z)>.5?o.xy:vec2(o.x+o.y,o.z))*95.;vec2 i=floor(q),f=fract(q)-.5;float s=h(i),r=.12+.26*h(i+9.);vec2 c=f-(vec2(h(i+3.),h(i+5.))-.5)*.4;float dd=length(c);if(wetK>.2&&s>.62&&dd<r){vec3 tn=vec3(c/r,0.)*.22*smoothstep(7.,3.,length(eye-w));N=normalize(N+(abs(N.z)>.5?tn:vec3(tn.x,tn.x,tn.y)));}}

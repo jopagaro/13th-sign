@@ -45,7 +45,7 @@
     },
     {
      "cue": "eyes-open",
-     "note": "The picture opens. Four faces and a ruler. Sebastian is in a bathrobe. Eli is in last night's clothes. Theo's hair is still wet.",
+     "note": "The picture opens. Four faces and a ruler. Nobody has changed since last night: Sebastian slept in his suit, Eli is in last night's clothes. Theo's hair is still wet from the pond.",
      "pause": 1400
     }
    ]
@@ -55,6 +55,14 @@
    "step": "morning-after",
    "when": "Straight after the plan's lines. Everyone still around the bed.",
    "lines": [
+    {
+     "who": "JULIAN",
+     "text": "I wasn't in the city, by the way."
+    },
+    {
+     "who": "ELI",
+     "text": "You texted me."
+    },
     {
      "who": "JULIAN",
      "text": "Where's the essay?"
@@ -77,7 +85,7 @@
     },
     {
      "who": "CHARLIE",
-     "text": "Gus was supposed to hand it in!"
+     "text": "Gus Holloway was supposed to hand it in!"
     },
     {
      "who": "ELI",
@@ -89,15 +97,15 @@
     },
     {
      "who": "SEBASTIAN",
-     "text": "My group's not doing it."
+     "text": "Mine voted not to."
     },
     {
      "who": "CHARLIE",
-     "text": "What do you mean, not doing it?"
+     "text": "Voted not to what?"
     },
     {
      "who": "SEBASTIAN",
-     "text": "We had a meeting."
+     "text": "Any of it."
     },
     {
      "who": "THEO",
@@ -113,7 +121,7 @@
     },
     {
      "cue": "all-look",
-     "note": "Pajamas, a towel, a bathrobe, one sock. Everyone looks at Eli, who has his shoes on.",
+     "note": "Last night's clothes all round, slept in: a creased suit, a damp collar, one sock. Everyone looks at Eli, who still has his shoes on.",
      "pause": 1400
     },
     {
@@ -306,7 +314,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "No, good. Bring everyone. Bring Walsh."
+     "text": "No, good. Bring everyone. Bring the one in the suit."
     },
     {
      "who": "SEBASTIAN",
@@ -362,6 +370,10 @@
     {
      "who": "CHARLIE",
      "text": "I threw one in his window. I want to hear him lose."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Don't say anything you wouldn't say to a coast guard."
     }
    ]
   },
@@ -388,7 +400,7 @@
   {
    "id": "sat-chowder-won",
    "step": "regents",
-   "when": "Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in his bathrobe and nobody has looked twice. Brooks and Fitz were already at the table. Eli beat Tripp, so Tripp pays.",
+   "when": "Ellery Cove, the Crab Pot. The oyster fair is on. Sebastian is in last night's suit, slept in, and nobody has looked twice. Fitz was already at the table. Brooks got out of Tripp's car. Eli beat Tripp, so Tripp pays.",
    "lines": [
     {
      "who": "TRIPP",
@@ -431,7 +443,7 @@
     },
     {
      "who": "SEBASTIAN",
-     "text": "My robe doesn't have pockets."
+     "text": "I slept in this suit. My wallet slept somewhere else."
     },
     {
      "who": "ELI",
@@ -489,7 +501,7 @@
     },
     {
      "who": "ELI",
-     "text": "Vera's friend."
+     "text": "Vera's friend. Maybe she knows where Vera is."
     },
     {
      "who": "CHARLIE",
@@ -603,7 +615,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "Eat! There's potatoes."
+     "text": "He's been through a lot. We all have."
     }
    ]
   },
@@ -626,7 +638,7 @@
     },
     {
      "who": "TESS",
-     "text": "Tess Marlowe. You texted me eleven times."
+     "text": "Tess Marlowe. Saint Cecilia's. You texted me eleven times."
     },
     {
      "cue": "charlie-knows",
@@ -798,7 +810,7 @@
     },
     {
      "cue": "eats",
-     "note": "He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with no label on the front.",
+     "note": "He waits. Everyone waits. Eli eats it. Grant pours him a glass of something dark from a bottle with nothing on the front but a bull.",
      "pause": 1400
     },
     {
@@ -815,7 +827,7 @@
     },
     {
      "cue": "label",
-     "note": "There is a bull on the label.",
+     "note": "The bull on the front, once more, up close.",
      "pause": 1400
     },
     {
@@ -866,6 +878,10 @@
     {
      "who": "GRANT",
      "text": "When you turned in at the gate."
+    },
+    {
+     "who": "ELI",
+     "text": "Every time."
     }
    ]
   },
@@ -1060,7 +1076,7 @@
     },
     {
      "who": "ELI",
-     "text": "That's, like, fifty miles."
+     "text": "That's the other end of the coast."
     },
     {
      "who": "ALEXANDER",
@@ -1132,7 +1148,7 @@
     },
     {
      "who": "ALEXANDER",
-     "text": "No. It's better."
+     "text": "No. You lead. I'll follow your brake lights."
     }
    ]
   },
@@ -1334,6 +1350,11 @@
     {
      "who": "ASHBY",
      "text": "Tripp says I'm good at it."
+    },
+    {
+     "cue": "eli-lies",
+     "note": "Tripp never said it. Eli says it as if he had.",
+     "pause": 1400
     },
     {
      "who": "ELI",

@@ -197,7 +197,7 @@ The west end of North Hall, by a plain green door with no handle to speak of. Da
 - **DARIUS:** It's a pull.
 - *(theo-opens) The door opens. Theo has the shoe.*
 - **THEO:** Theo. It only locks if it shuts.
-- **DARIUS:** That was white.
+- **DARIUS:** That was a clean shoe.
 - **ELI:** Where does it go?
 - **THEO:** Up. It comes out by your room.
 - **THEO:** Any door stays open if you've got a shoe.

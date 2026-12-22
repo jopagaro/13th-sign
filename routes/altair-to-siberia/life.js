@@ -185,9 +185,10 @@ function ariaText(S){
 }
 // a word at the top of the picture while something is in the way, in the place of the parking prompt
 function waitPrompt(S){const L=lifeOf(S),a=L.red&&S.s>TRAM_C-110&&S.s<TRAM_C-10,b=L.shut&&S.s>WAIT.bridge[0]-150&&S.s<WAIT.bridge[0]+2;if(!a&&!b||S.end)return;ctx.save();ctx.shadowColor='#02020c';ctx.shadowBlur=4;ctx.shadowOffsetY=2;txt(a?'NIGHT TRAM':'BRIDGE COMING DOWN',640,58,'700 17px Arial',pearl,'center',2);ctx.restore()}
-// Parked: the view lets go of the car and goes round to the pavement side, where the steel door and the queue are.
+// Parked: the view lets go of the car and draws back along the kerb behind it, turning across the street to Siberia (landmarks.js
+// siberiaDoor): both cars in the bay on the right, the open steel door with the man in it and the queue along the wall on the left.
 {const base=camera;camera=(p,l,f,b,n)=>{
- if(phase==='play'&&r.end>0&&clock>=21&&r.won){const q=sm(.25,3.4,r.end),e=.5*sin(q*PI);base(add(lerp(p,at(2935.5,.6,1.75),q),mul(acrossOf(2940),-e)),lerp(l,at(2951,8.4,2.15),q),mix(f,54,q),b*(1-q),n)}else base(p,l,f,b,n)}}
+ if(phase==='play'&&r.end>0&&clock>=21&&r.won){const q=sm(.25,3.4,r.end),e=.4*sin(q*PI);base(add(lerp(p,at(2919,4.2,2.3),q),mul(acrossOf(2930),e)),lerp(l,at(2952,-8,1.8),q),mix(f,46,q),b*(1-q),n)}else base(p,l,f,b,n)}}
 queueMicrotask(()=>{const ui=raceUI;raceUI=(S,t)=>{ui(S,t);waitPrompt(S);ariaText(S)}});
 // ---------- small sounds ----------
 // A phone on the seat, the tram's gong, the bridge bell. Quiet, and only with the rest of the sound.

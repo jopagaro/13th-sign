@@ -14,11 +14,12 @@ function signs(){
  bd(2,'#d9c19a','#4a2f1c');fit('STERLING  \u00b7  99',512,2*H+64,'bold 70px Georgia',940);
  for(let i=3;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
  texture('signs',img,false);
+ texture('oak',oakArt(),false);
 }
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cabParts();
- yard();gate();hankTractor();piecesBuild();step('places');
+ yard();K.group({far:600},()=>{for(const [s,x,r] of YD.oaks)litterUnder(P(s,x,0),r*1.05)});grounds();gate();hankTractor();piecesBuild();step('places');
  carriageway(roadStart+2,finish+300);stubRoad();edges();fences();step('road');
  terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');far();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);

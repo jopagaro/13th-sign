@@ -44,9 +44,14 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
    RT.winText='Back at Redwood';
   }
   const step0=raceStep,title0=movie,ui0=raceUI,card0=result,park0=parkCard;
+  // runClock (../systems/friday.js): the minutes between this step's time and the next step's go by along the road, so the next step
+  // begins where this one ended. The kit's HUD shows the time under its own timer.
+  const nx=step.runClock&&S.mission.next(),hm=nx&&/^(\d{1,2}):(\d{2})$/.exec(nx.time||''),c0=S.time.get(),
+   c1=hm?(()=>{let t=Math.floor(c0/1440)*1440+(+hm[1])*60+(+hm[2]);if(t<c0)t+=1440;return t})():c0;
+  const runClock=r=>{if(c1<=c0)return;const t=c0+Math.floor((c1-c0)*clamp(r.s/finish));if(t>S.time.get()&&t<=c1)S.time.set(t)};
   if(typeof phone==='function')phone=()=>{};                      // Going Home's own messages: they come from the run's data here
   raceStep=(r,h,a)=>{
-   r.told=(r.told||0)+h;step0(r,h,a);
+   r.told=(r.told||0)+h;step0(r,h,a);runClock(r);
    if(!r.end){r.heard=r.heard||[];(T.at||[]).forEach((e,i)=>{if(r.heard[i]||r.s<e.s)return;
      if(r.s>e.s+420){r.heard[i]=1;return}                          // long past it, for example after being put back
      if(e.after){const t=e.after.split('.').reduce((o,k)=>o&&o[k],r);if(!t||r.time<t+1.5)return}
@@ -71,7 +76,7 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
   };
   const captions=S2=>{for(const [t,w,x] of S2.say||[])line(w,x,S2.told-t);if(S2.phone)texts(S2.phone,S2.told-S2.phone.at)};
   movie=t=>{title0(t);let a=RT.fly+1.9;for(const l of grid){line(l.who,l.text,t-a,648);a+=long(l.text)+.12}};
-  raceUI=(S2,t)=>{ui0(S2,t);captions(S2)};
+  raceUI=(S2,t)=>{ui0(S2,t);if(c1>c0&&!S2.end)txt(S.time.label(),1232,RT.mode==='cruise'?80:113,'bold 14px Arial',gold,'right',1.2);captions(S2)};
   const talking=S2=>{if(!(S2.after<S2.talk||S2.over))return false;const b=round(32*sm(.1,.9,S2.after));fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');captions(S2);return true};
   result=(S2,v)=>{if(!talking(S2))card0(S2,v)};parkCard=S2=>{if(!talking(S2))park0(S2)};
   // the picture is black: keep the result and go on, whichever it was

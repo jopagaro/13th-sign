@@ -1,5 +1,5 @@
 'use strict';
-// The 13th Sign: Redwood Academy's quad, student parking and front gates, on foot at night. WebGL 2, no libraries.
+// The 13th Sign: Redwood Academy's quad, student parking and the Lodge Gate, on foot at night. WebGL 2, no libraries.
 // build.py drops the other files in where they are named.
 const DATA=window.DATA,testing=location.search.includes('test');
 const cv=document.getElementById('scene'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:testing,powerPreference:'high-performance'});
@@ -101,7 +101,11 @@ function staticShadows(){gl.bindFramebuffer(gl.FRAMEBUFFER,sMap.f);gl.viewport(0
 // The hour of the day, 0 to 24: the light, the shadows, the lamps, the wet ground and the hands of the clock. Night from 18:00 to 6:00, morning until 11:00, then afternoon.
 // The shadow map is drawn anew when the light changes, so change it while nobody is looking.
 let NOW=HOURS.night,HANDS=[0,0];
-function setHour(h){HANDS=[(h%12)/12*2*PI,(h%1)*2*PI];const n=h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(n!==HOURS.night);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
+// the hands alone, from the story's clock (the school page moves them every frame; the light keeps its own hour)
+function setHands(h){h=(h%24+24)%24;HANDS=[(h%12)/12*2*PI,(h%1)*2*PI]}
+// rain: the car park is dry at eleven on Friday (as the race starts from it) and standing in puddles when he comes home at half past three
+function setWet(k){HOURS.night.wet=k}
+function setHour(h){setHands(h);const n=h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(n!==HOURS.night);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
 // the list of lamps that reach each 1.5 m square, strongest first; 255 ends it
 const zoneAt=(b,x,y)=>clamp(1-max(b[0]-x,x-b[2],b[1]-y,y-b[3])/1.6,0,1);
 const gridTex=(()=>{const d=new Uint8Array(GW*GH*12).fill(255);let most=0;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x0=-25.5+i*1.5,y0=-66+j*1.5,l=[];lamps.forEach((q,n)=>{const dx=max(x0-q.p[0],0,q.p[0]-x0-1.5),dy=max(y0-q.p[1],0,q.p[1]-y0-1.5),r2=dx*dx+dy*dy;if(r2>225)return;const z=max(...[0,.75,1.5].flatMap(a=>[0,.75,1.5].map(b=>zoneAt(q.zone,x0+a,y0+b))));if(z<=0)return;const f=max(0,1-r2*r2/50625),s=q.i*f*f/(1+r2*.42);if(s>.004)l.push([s,n])});l.sort((a,b)=>b[0]-a[0]);most=max(most,l.length);l.slice(0,12).forEach(([,n],k)=>d[(j*GW+i)*12+k]=n)}

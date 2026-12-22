@@ -152,7 +152,12 @@ void main(){
  }else if(k==2||k==4){ // leaves: painted cards, lit through from behind
   vec4 q=k==2?texture(forest,v):texture(flora,v);if(q.a<.4)discard;float far=smoothstep(40.,260.,d);
   al=q.rgb*q.rgb*co.rgb*(k==2?1.15:1.);thin=q.r>q.g*1.3&&k==2?0.:1.;N=normalize(mix(N,G,.25));
- }else if(k==3){vec2 p=v;N=relief(0,p,N,d<90.?1.5:0.);float m=texture(road,p*.3).r;al*=M(0,p)*5.2*(.6+.8*m);al=mix(al,vec3(.10,.125,.035)*(.4+m),smoothstep(2.2,0.,co.a<.995?co.a*3.:9.)*.0);}
+ }else if(k==3){ // bark. co.a<.995 marks a redwood's bole: v.y = -height/3.4, fibres, a black fire scar at the foot, moss low down
+  vec2 p=v;N=relief(0,p,N,d<90.?1.9:0.);float m=texture(road,p*.3).r,fib=vn2(vec2(p.x*15.,p.y*1.2))*.6+vn2(vec2(p.x*37.,p.y*2.9))*.4;
+  al*=M(0,p)*4.6*(.55+.8*m)*mix(1.,.55+.75*fib,smoothstep(60.,8.,d));
+  if(co.a<.995){float hg=-p.y*3.4,sc=step(.5,vn2(vec2(p.x*1.3+w.x*.7,w.y*.7)));al*=vec3(.96,.80,.70);
+   float ch=smoothstep(4.5+3.*vn2(vec2(p.x*2.1,1.)),1.,hg)*sc;al=mix(al,vec3(.020,.017,.015)*(.6+.8*fib),ch*.92);
+   al=mix(al,vec3(.075,.10,.03)*(.5+fib),smoothstep(2.4,-.5,hg)*(1.-ch)*.55);ao*=.5+.5*smoothstep(-.5,7.,hg);}}
  else if(k==5){al*=.75+.5*texture(road,v).r;}
  else if(k==6){al=texture(signs,v).rgb;al*=al*co.rgb;shine=.1;}
  else if(k==7){al*=.5;shine=1.;rough=500.;} // glass
@@ -161,9 +166,10 @@ void main(){
  else if(k==9){vec3 t=texture(hall,v).rgb;float warm=smoothstep(.16,.42,t.r-t.b)*smoothstep(.38,.62,t.r+t.g*.5-.25);float gl=warm*step(.42,t.g);t=pow(t,vec3(1.7));al=mix(t*vec3(1.25,1.12,1.05)*co.rgb*1.5,vec3(.02,.028,.036),gl);shine=.04+.9*gl;rough=300.;}
  else if(k==10){ // ground. co: r dry grass, g moss and green, b brightness; litter under the trees
   ao=1.;float n=1.-smoothstep(50.,160.,d),u=texture(road,w.xy*.021).r,g=texture(road,w.xy*.31).r;
-  vec3 du=M(3,w.xy*.17)*vec3(1.2,.86,.60)*1.0,gr=M(4,w.xy*.15)*vec3(.42,.60,.22),dr=mix(M(4,w.xy*.13),vec3(dot(M(4,w.xy*.13),vec3(.5))),.6)*vec3(.86,.60,.24)*(.42+.5*texture(road,w.xy*.006).r+.7*g*u);float q1=vn2(w.xy*.055),q2=vn2(w.xy*.17+4.),q3=vn2(w.xy*.60);dr=mix(dr,gr*vec3(1.05,.86,.80),smoothstep(.42,.72,q1*.7+q2*.35)*.8);dr*=.66+.55*q3*(.5+q2);dr=mix(dr,M(3,w.xy*.19)*vec3(.62,.46,.32),smoothstep(.66,.80,q2*.7+q3*.3)*.75);{float nr=1.-smoothstep(30.,110.,d),ts=vn2(w.xy*1.9)*.55+vn2(w.xy*4.3)*.45,tr=sin(w.z*3.1+q2*7.+q1*9.);dr*=mix(.92,.50+.95*smoothstep(.28,.72,ts),nr);dr*=1.-.30*smoothstep(.70,.96,tr)*smoothstep(.985,.93,N.z)*smoothstep(.3,.6,q1+q2*.3);}gr=mix(gr,dr,smoothstep(.45,.8,q1)*.35);gr*=.75+.45*q3;
+  vec3 du0=M(3,w.xy*.17),du=mix(du0*vec3(1.2,.86,.60),mix(vec3(dot(du0,vec3(.4)))*vec3(1.10,.56,.30)*(.62+.6*vn2(w.xy*.9)),du0*vec3(.42,.78,.22)*(.8+.5*vn2(w.xy*.37)),smoothstep(.60,.76,vn2(w.xy*.085)*.75+vn2(w.xy*.31)*.25)*.75),smoothstep(.97,.88,co.b)),gr=M(4,w.xy*.15)*vec3(.42,.60,.22),dr=mix(M(4,w.xy*.13),vec3(dot(M(4,w.xy*.13),vec3(.5))),.6)*vec3(.86,.60,.24)*(.42+.5*texture(road,w.xy*.006).r+.7*g*u);float q1=vn2(w.xy*.055),q2=vn2(w.xy*.17+4.),q3=vn2(w.xy*.60);dr=mix(dr,gr*vec3(1.05,.86,.80),smoothstep(.42,.72,q1*.7+q2*.35)*.8);dr*=.66+.55*q3*(.5+q2);dr=mix(dr,M(3,w.xy*.19)*vec3(.62,.46,.32),smoothstep(.66,.80,q2*.7+q3*.3)*.75);{float nr=1.-smoothstep(30.,110.,d),ts=vn2(w.xy*1.9)*.55+vn2(w.xy*4.3)*.45,tr=sin(w.z*3.1+q2*7.+q1*9.);dr*=mix(.92,.50+.95*smoothstep(.28,.72,ts),nr);dr*=1.-.30*smoothstep(.70,.96,tr)*smoothstep(.985,.93,N.z)*smoothstep(.3,.6,q1+q2*.3);}gr=mix(gr,dr,smoothstep(.45,.8,q1)*.35);gr*=.75+.45*q3;
   al=mix(du,gr,clamp(co.g*1.6-.35+(u-.5)*1.7,0.,1.));al=mix(al,dr,clamp(co.r*1.5-.2+(u-.5)*.9,0.,1.));
   vec4 lv=texture(mats,vec3(w.xy*.56,8.));float lc=smoothstep(1.-co.a,1.22-co.a,q2*.45+q3*.55+.12);al=mix(al,lv.rgb*lv.rgb,lv.a*n*lc*.9);al=mix(al,vec3(.17,.10,.045),lc*(1.-n)*.45);
+  al=mix(al,M(4,w.xy*.21)*vec3(.34,.66,.17)*(.8+.4*q3),smoothstep(1.03,1.08,co.g)*.85); // the village's watered lawns
   float st=smoothstep(.80,.62,N.z);vec3 rk=mix(vec3(.13,.105,.07),vec3(.20,.18,.14),texture(road,vec2(w.x+w.y,w.z*3.)*.09).r)*(.35+.9*texture(road,(w.xy+w.zz)*.21).r);al=mix(al,rk,st);
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,w.yx*.27).r-.5,0.)*.55);
  }else if(k==11){vec3 pk=M(5,v);al*=mix(vec3(dot(pk,vec3(.4))),pk,.38)*5.2*(.7+.6*texture(road,v*.2).r);}
@@ -172,14 +178,23 @@ void main(){
   float b=fract(v.y/.16);al*=(.84+.16*smoothstep(0.,.16,b))*(.82+.3*texture(road,v*.23).r);N=normalize(N+vec3(0.,0.,.35*smoothstep(.2,0.,b)));}
  else if(k==14){ // the bay
   vec2 p=w.xy;float t=time;vec3 n=vec3(0.);for(int i=0;i<4;i++){float f=float(i),s=.022*pow(2.3,f);vec2 q=p*s*mat2(.8,.6,-.6,.8)+t*vec2(.10,.06)*(1.+f*.5);n.xy+=(vec2(vn2(q),vn2(q+31.))-.5)*(1.-smoothstep(260.*(4.-f),900.*(4.-f),d));}
-  N=normalize(vec3(n.xy*.34,1.));float F=.03+.97*pow(1.-max(dot(E,N),0.),5.);vec3 R=reflect(-E,N);R.z=abs(R.z)+.02;
-  vec3 deep=mix(vec3(.012,.075,.105),vec3(.05,.21,.21),co.r);float lane=vn2(p*vec2(.0016,.006));
-  vec3 c=deep*(1.+.35*lane)+dySkyCol(R)*F*.9;c+=vec3(3.4,2.6,1.7)*pow(max(dot(R,dySunD),0.),180.)*(.5+1.6*step(.5,vn2(p*.21+t)));
-  float fo=smoothstep(.55,.95,co.r)*smoothstep(.42,.62,vn2(p*.16+vec2(t*.2,0.))*.6+vn2(p*.55)*.4);c=mix(c,vec3(.85,.9,.9)*1.6,fo*.8);
-  c=dyHaze(c,w,eye);frag=vec4(dyTone(c),1.);return;}
- else if(k==15){ // wooded or grassy hills beyond the detailed ground. co.r dry grass
-  vec2 hp=w.xy+vec2(w.z*1.3,-w.z*.9);float a=vn2(hp*.16)*.6+texture(road,hp*.052).r*.6,b=vn2(w.xy*.47+9.),c2=vn2(w.xy*.011);vec3 tr=mix(vec3(.026,.042,.016),vec3(.085,.105,.030),a*b*1.2*(.4+1.2*texture(road,w.xy*.043).r));tr=mix(tr,vec3(.22,.145,.03),smoothstep(.72,.90,vn2(w.xy*.13+3.))*.30);
-  tr*=.45+1.25*smoothstep(.25,.75,vn2(hp*.23)*.55+vn2(hp*.61+3.)*.45)*(.7+.6*texture(road,hp*.17).r);al=mix(tr,vec3(.30,.195,.066)*(.6+.5*a),smoothstep(.42,.58,co.r+(c2-.5)*.5));N=normalize(N+vec3(a-.5,b-.5,0.)*1.3*(1.-co.r*.8));ao*=.55+.6*a;
+  // wind lanes and cat's paws: rougher water is darker and shows less sky
+  float lane=vn2(p*vec2(.0016,.006)),paw=smoothstep(.45,.8,vn2(p*.011+vec2(t*.01,0.))*.7+vn2(p*.037)*.3),rgh=.25+.75*max(lane,paw);
+  N=normalize(vec3(n.xy*(.26+.22*rgh),1.));float F=.02+.98*pow(1.-max(dot(E,N),0.),5.);vec3 R=reflect(-E,N);R.z=abs(R.z)+.008+.03*rgh;
+  vec3 deep=mix(vec3(.008,.050,.085),vec3(.04,.19,.20),co.r)*(.85+.4*lane);
+  vec3 hills=mix(vec3(.13,.19,.24),vec3(.30,.40,.50),smoothstep(-.2,.6,dot(R.xy,dySunD.xy)));vec3 c=deep+mix(hills,dySkyCol(R),smoothstep(.012,.045,R.z))*F*(.82-.22*rgh);float sg=max(dot(R,dySunD),0.);c+=vec3(3.4,2.6,1.7)*(pow(sg,160.)*(.5+1.8*step(.55,vn2(p*.23+t*1.3)))+pow(sg,14.)*.10*rgh);
+  float fo=smoothstep(.82,.99,co.r)*smoothstep(.50,.70,vn2(p*.16+vec2(t*.2,0.))*.6+vn2(p*.55)*.4);c=mix(c,vec3(.85,.9,.9)*1.3,fo*.6);
+  c=dyHaze(c,eye+(w-eye)*.62,eye);frag=vec4(dyTone(c),1.);return;}
+ else if(k==15){ // the hills beyond the detailed ground. co.r: open grass country. Trees keep to the slopes turned from the sun and to the gullies, grass to the rest, oaks dot the grass
+  vec2 p=w.xy;float c1=vn2(p*.085),c2=vn2(p*.21+3.),c3=texture(road,p*.029).r,big=vn2(p*.0045+7.),mid=vn2(p*.013);
+  float sl=length(N.xy),asp=sl>.001?dot(N.xy/sl,normalize(dySunD.xy))*min(1.,sl*2.6):0.;
+  float fz=.62+(1.-co.r)*.55-co.r*.30-asp*.95+(big-.5)*.9+(mid-.5)*.45-smoothstep(.15,.0,sl)*.15*co.r;
+  float fo=smoothstep(.48,.56,fz+(c1-.5)*.22);
+  float crown=smoothstep(.30,.78,c1*.45+c2*.35+c3*.35);
+  vec3 tr=mix(vec3(.012,.022,.012),vec3(.060,.082,.034),crown)*(.8+.4*big);tr=mix(tr,vec3(.16,.10,.03),smoothstep(.80,.93,vn2(p*.11+3.))*.25);
+  float oak=smoothstep(.70,.80,vn2(p*.14)*.7+vn2(p*.47)*.3)*(1.-fo);
+  vec3 gr=vec3(.235,.150,.055)*(.62+.38*c3+.25*mid)*mix(vec3(1.),vec3(.78,.82,.6),smoothstep(.55,.9,vn2(p*.03+1.))*.6);gr=mix(gr,vec3(.03,.04,.016),oak);
+  al=mix(gr,tr,fo);N=normalize(N+vec3(c1-.5,c2-.5,0.)*(.9*fo+.25));ao*=mix(1.,.45+.55*crown,fo)*(1.-.35*oak);
  }else if(k==16){shine=.25;rough=80.;} // painted metal
  else if(k==17){ // creek water: v.x across, v.y along
   float f=texture(road,vec2(v.x*.7,v.y*.16-time*.22)).r,f2=texture(road,vec2(v.x*2.1,v.y*.45-time*.5)).r,fo=smoothstep(.62,.95,f*.6+f2*.5+co.r*.35);
@@ -188,11 +203,11 @@ void main(){
   vec4 lv=texture(mats,vec3(p*.28,8.));al=mix(al,lv.rgb*lv.rgb,lv.a*smoothstep(.52,.30,texture(road,p*.013).r)*smoothstep(80.,30.,d));thin=.25;}
  else if(k==19){frag=vec4(dyTone(mix(al,dyHaze(al,w,eye),smoothstep(.0004,.0018,dyAir.x))),1.);return;} // far things with their own light
  else if(k==20){al*=M(7,v)*2.4;}
- else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=.5+l*2.4;} // earth and gravel
+ else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=(.5+l*2.4)*.78;} // earth and gravel
  float nl=max(dot(N,dySunD),0.),vis=k==15?1.:dySun(w,k==2||k==4?dySunD:G,nl);
  vec3 c;
  if(thin>.5){float bk=max(-dot(N,dySunD),0.),look=pow(max(dot(-E,dySunD),0.),3.);
-  c=al*(dySunC*vis*(.30+.45*nl+.40*bk)+dyAmb(vec3(N.xy*.6,.55))*ao)+al*vec3(1.35,1.2,.4)*dySunC*vis*look*.95;}
+  c=al*(dySunC*vis*(.26+.42*nl+.36*bk)+dyAmb(vec3(N.xy*.6,.55))*ao*.9)+al*vec3(1.15,1.1,.45)*dySunC*vis*look*(k==2?.22:.62);}
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}
@@ -266,6 +281,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
+ if(typeof drawGulls==='function')drawGulls(t,s);
  u=use(airPr,['road']);gl.uniform1f(u.time,t);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
  for(const c of list.reverse())if(c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)

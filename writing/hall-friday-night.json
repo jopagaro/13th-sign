@@ -13,7 +13,7 @@
   ],
   "when": {
    "always": "No condition.",
-   "vera_texted": "The \"front gates\" text has arrived (about 10:38). Prefix ! for not yet.",
+   "vera_texted": "The \"lodge gate\" text has arrived (about 10:38). Prefix ! for not yet.",
    "near_eleven": "The clock is 10:50 PM or later.",
    "after_eleven": "The clock is 11:00 PM or later.",
    "ran_past": "The player was running within a few metres of this person in the last five seconds.",
@@ -165,7 +165,7 @@
      "lines": [
       {
        "who": "JULIAN",
-       "text": "Front gates. Yeah. That's where she had me meet her."
+       "text": "Lodge gate. Yeah. That's where she had me meet her."
       },
       {
        "who": "ELI",
@@ -983,7 +983,7 @@
       },
       {
        "who": "ANSEL",
-       "text": "\"Front gates.\" Shit."
+       "text": "\"Lodge gate.\" Shit."
       },
       {
        "who": "ANSEL",
@@ -1092,7 +1092,7 @@
       },
       {
        "who": "ELI",
-       "text": "\"Front gates.\""
+       "text": "\"Lodge gate.\""
       },
       {
        "who": "JASPER",

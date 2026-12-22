@@ -30,7 +30,7 @@ const WOOD=[[-340,.12],[330,.15],[440,.8],[520,1],[1738,1],[1798,.7],[1890,.75],
 const woodAt=s=>table(WOOD,s)[0];
 function woodOf(s){const w=woodAt(s);return [w*.9,mix(.95,.42,w),mix(1.,.86,w),0]}
 // [per metre, brightness of the haze, strength]
-const AIRS=[[-340,.0003,.95,.95],[300,.0004,.95,.95],[520,.0030,.62,.95],[1112,.0030,.6,.95],[1170,.0006,.9,.95],[1290,.0006,.9,.95],[1360,.0022,.7,.95],[1480,.0026,.62,.95],[1738,.0036,.72,.95],[1936,.0036,.7,.95],[2054,.0028,.62,.95],[2450,.0022,.65,.95],[2550,.00022,1,.95],[2830,.00022,1,.95],[3000,.00024,1,.95],[A.end,.00022,1,.95]];
+const AIRS=[[-340,.0003,.95,.95],[300,.0004,.95,.95],[520,.0030,.62,.95],[1112,.0030,.6,.95],[1170,.00042,.88,.95],[1290,.00042,.88,.95],[1360,.0022,.7,.95],[1480,.0026,.62,.95],[1738,.0025,.66,.95],[1936,.0025,.66,.95],[2054,.0028,.62,.95],[2450,.0022,.65,.95],[2550,.00022,1,.95],[2830,.00022,1,.95],[3000,.00024,1,.95],[A.end,.00022,1,.95]];
 const airOf=s=>[...table(AIRS,s),1+.34*woodAt(s)+.22*sm(1440,1480,s)*sm(1640,1600,s)];
 const leavesAt=s=>table([[-340,.5],[90,.45],[160,.10],[1700,.06],[1790,.45],[2100,.4],[2200,.05],[2900,.04],[3025,0],[A.end,0]],s)[0];
 
@@ -43,12 +43,12 @@ function card(x,y,z,h,kind,col,cross=true,ang=rnd()*PI,k=2,uv=FOR[kind]){const w
 // redwood trunk: one fluted skin, flared at the foot. kind 3, uv in pieces of bark
 function bole(x,y,z,h,r,c,lean=0,n=12,lobes=3,flare=1,sink=3.4){
  const ph=hsh(x,y)*6,rep=max(1,round(r*2.2)),R=[[-sink,2.0],[.05,1.62],[1.3*flare,1.28],[4.2*flare,1.06],[h*.5,.8],[h,.30]].map(([q,f])=>{const o=[];for(let i=0;i<=n;i++){const a=TAU*i/n,g=r*f*(1+(lobes>4?.16:.11)*sin(a*lobes+ph)*sm(5*flare,0,q)),t=lean*max(0,q)/h*2;o.push({p:[x+cos(a)*g+t,y+sin(a)*g+t*.4,z+q],N:[cos(a),sin(a),.06]})}o.q=q;return o});
- const bk=mul(c,.55+.5*hsh(y,x));
+ const bk=[...mul(c,.55+.5*hsh(y,x)),.99];
  for(let j=0;j<5;j++)for(let i=0;i<n;i++){const a=R[j+1][i],b=R[j+1][i+1],d=R[j][i+1],e=R[j][i];K.q4(a.p,b.p,d.p,e.p,[rep*i/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j].q/3.4],[rep*i/n,-R[j].q/3.4],bk,3,[a.N,b.N,d.N,e.N])}}
 // a fan of twigs reaching out from the trunk: az = compass angle it grows toward, len metres, rise at the tip
 function bough(o,az,len,rise,roll,cell,col,k=4){const u=[cos(az),sin(az),rise],l=hypot(...u),U=mul(u,len/l),side=[-sin(az),cos(az),0],v=add(mul(cross(side,mul(U,1/len)),-cos(roll)),mul(side,sin(roll))),V=mul(v,len*.5),N=unit(add(cross(mul(U,1/len),v),[0,0,.7]));
  K.q(add(o,V),add(add(o,U),V),sub(add(o,U),V),sub(o,V),col,k,cell,N)}
-const BARK=[.86,.72,.60],NEEDLE=[1.06,1.02,.95];
+const BARK=[.86,.72,.60],NEEDLE=[.80,.90,.86];
 function redwood(x,y,z,h,r,o={}){const c=mul(NEEDLE,.80+.35*hsh(x,y)),from=o.from??(.26+.16*hsh(y,x)),n=o.n??24;bole(x,y,z,h*.97,r,o.bark||BARK,o.lean||0,o.sides||12,o.lobes||3,o.flare||1);
  for(let i=0;i<n;i++){const q=from+(1.0-from)*((i+rnd()*.8)/n),a=i*2.4+rnd()*1.1,L=(2.2+h*.13)*(1.22-q)*(.75+.5*rnd())+.8,cell=FL([0,1,3][floor(rnd()*3)]);
   for(const rl of [rnd()*.5-.25,.9+rnd()*.5,-1.-rnd()*.4])bough([x+cos(a)*r*.2,y+sin(a)*r*.2,z+h*q],a,L,-.18-.25*rnd(),rl,cell,c)}
@@ -113,7 +113,7 @@ function terrain(){
  const T=6,tiles=new Map(),V=new Map(),R=104;
  for(let s=-232;s<A.end-6;s+=4){const p=at(s);for(let i=floor((p[0]-R)/T);i<=(p[0]+R)/T;i++)for(let j=floor((p[1]-R)/T);j<=(p[1]+R)/T;j++)if(hypot(i*T-p[0],j*T-p[1])<R)tiles.set(i*65536+j,[i,j])}
  const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*2.4,y=j*T+(hsh(j,i)-.5)*2.4,z=ground(x,y);v=[x,y,z];if(gNear<30)v[2]=min(z,carve(gS,gE,z));else v[2]-=3*sm(94,104,gNear);
-   const w=woodAt(gS),op=1-w,g=glade(x,y);v.c=[sqrt(clamp(op*(gS>2555?1.1:.1)))*.9,sqrt(clamp(gS<440?1.1:.35+.5*vn(x*.05,y*.05))),sqrt(mix(1.0,.80,w)),drift(x,y)*.95];if(gS>A.village-30)v.c=[.62,.95,1,0];V.set(k,v)}return v};
+   const w=woodAt(gS)*(viewTop(gS,gE)<30&&gNear<60?.25:1),op=1-w,g=glade(x,y);v.c=[sqrt(clamp(op*(gS>2555?1.1:.1)))*.9,sqrt(clamp(gS<440?1.1:mix(.35+.5*vn(x*.05,y*.05),.01+.14*vn(x*.07,y*.07)**2,w))),sqrt(mix(1.0,.74,w)),drift(x,y)*.95];if(gS>A.village-30)v.c=gNear<34?[.18,1.1,1,0]:[.62,.95,1,0];V.set(k,v)}return v};
  const N=(i,j)=>{const v=vtx(i,j);if(!v.N){const a=vtx(i-1,j),b=vtx(i+1,j),c=vtx(i,j-1),d=vtx(i,j+1);v.N=unit(cross(sub(b,a),sub(d,c)))}return v.N};
  const gr=new Map();for(const [i,j] of tiles.values()){const k=floor(i/10)*4096+floor(j/10);gr.has(k)||gr.set(k,[]);gr.get(k).push([i,j])}
  K.group({far:1200},()=>{for(const L of gr.values()){for(const [i,j] of L){const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1);if(max(a[2],b[2],c[2],d[2])<-3)continue;K.q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],[a.c,b.c,c.c,d.c],10,[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)])}K.put()}});
@@ -144,7 +144,7 @@ function parapet(s0,s1,x,h=.8,w=.5,zb=-.5,c=WALL){
   const c2=mul(CAP,.92+.16*hsh(i,s0)),g=.012;q(at(s+g,e*(a-.07),j+.13),at(t-g,e*(a-.07),k+.13),at(t-g,e*(a+w+.07),k+.13),at(s+g,e*(a+w+.07),j+.13),c2,8,[s/S,.1,t/S,.1+.64/S]);
   q(at(s+g,e*(a-.07),j+.13),at(t-g,e*(a-.07),k+.13),at(t-g,e*(a-.07),k-.01),at(s+g,e*(a-.07),j-.01),c2,8,[s/S,.02,t/S,.11]);q(at(s+g,e*(a+w+.07),j+.13),at(t-g,e*(a+w+.07),k+.13),at(t-g,e*(a+w+.07),k-.01),at(s+g,e*(a+w+.07),j-.01),c2,8,[s/S,.02,t/S,.11])}
  for(const s of [s0,s1])q(at(s,x,h+.1),at(s,e*(a+w),h+.1),at(s,e*(a+w),zb),at(s,x,zb),c,8,[0,-h/S,w/S,-zb/S])}
-const STEEL=[.82,.83,.84],ASH=[.42,.43,.45];
+const STEEL=[.64,.66,.67],ASH=[.42,.43,.45];
 // wooden posts with a steel strip: the parkway rail
 function rail(s0,s1,x){const {q,post}=K,e=sign(x),a=abs(x);for(let s=s0;s<s1;s+=4){const t=min(s+4,s1);post(at(s,e*(a+.22),-.5),at(s,e*(a+.22),.78),.11,[.66,.55,.43],6,.105);
   for(const [z0,z1,d] of [[.40,.50,0],[.50,.62,.05],[.62,.72,0]]){q(at(s,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z0),at(s,e*(a+(z0===.5?.05:0)),z0),STEEL,16)}
@@ -154,7 +154,7 @@ function edges(){
  const walled=(s,e)=>WALLS.some(([a,b,x])=>s+4>a&&s<b&&x*e>0),bare=(s,e)=>s<A.gate+40||BARE.some(([a,b,d])=>s+4>a&&s<b&&(!d||d*e>0));
  for(let s=-228;s<A.end-8;s+=4){if(s%48===0)K.put();const b=s+4;
   for(const e of [-1,1]){if(s>=A.br0-4&&s<A.br1)continue;const w=paved(s),w2=paved(b),wd=woodAt(s),O=(t,d,z)=>{const p=at(t,e*d);p[2]=min(ground(p[0],p[1]),p[2]+1.4)+z;return p};
-   const c=[sqrt(clamp((1-wd)*(s>2555?1.1:.1)))*.9,sqrt(s<430?1.1:.5),sqrt(mix(1,.8,wd)),0],c0=[.25,.2,1,0];{const p=at(s,e*9);c[3]=c0[3]=clamp(drift(p[0],p[1])+litter(s)*.8)}
+   const c=[sqrt(clamp((1-wd)*(s>2555?1.1:.1)))*.9,sqrt(s<430?1.1:mix(.5,.06,wd)),sqrt(mix(1,.76,wd)),0],c0=[.25,.2,1,0];{const p=at(s,e*9);c[3]=c0[3]=clamp(drift(p[0],p[1])+litter(s)*.8)}
    K.q4(at(s,e*(w-.05),-.015),at(b,e*(w2-.05),-.015),at(b,e*(w2+1.2),-.07),at(s,e*(w+1.2),-.07),[0,0],[0,0],[0,0],[0,0],[c0,c0,c,c],10,[0,0,1]);
    const m=O(s,11.5,.02),n=O(b,11.5,.02);K.q4(at(s,e*(w+1.2),-.07),at(b,e*(w2+1.2),-.07),n,m,[0,0],[0,0],[0,0],[0,0],c,10,unit(add([0,0,1.4],mul(cross(sub(n,m),sub(m,at(s,e*(w+1.2)))),-.02*e))));
    if(!walled(s,e)&&!bare(s,e)&&(s>3000?e<0:1))rail(s,b,e*5.63);

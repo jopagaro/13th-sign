@@ -151,7 +151,7 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
  rod([-e[0],-e[1],2.5-e[2]],[e[0],e[1],2.5+e[2]],.022,50);rod([e[0],e[1],2.5+e[2]],[e[0]*1.2,e[1]*1.2,2.5+e[2]*1.2],.05,50);prism(0,0,.06,.16,2.36,2.5,8,50);prism(0,0,.16,.06,2.5,2.64,8,50);
  for(const t of [0,PI/2,PI,1.5*PI])rod([.05*cos(t),.05*sin(t),1.6],[.62*cos(t),.62*sin(t),1.85],.022,50);block(-1.8,-1.8,1.8,1.8,.2,.32);OCC.push([-.4,-.4,.4,.4,0,1.5])}
 
-// ---------- student parking and the front gates ----------
+// ---------- student parking and the Lodge Gate ----------
 {ZONE=Z_PARK;const wall=(ax,pos,dir,a0,a1,h)=>{const B=onWall(ax,pos,dir,0);B(-.4,0,a0,a1,0,h,BR);B(-.5,.1,a0,a1,h,h+.12,32);B(-.44,.04,a0,a1,h+.12,h+.24,32);B(0,.06,a0,a1,0,.4,32);const n=round((a1-a0)/4.6);for(let i=0;i<=n;i++){const t=a0+(a1-a0)*i/n;B(-.55,.14,t-.3,t+.3,0,h+.34,32);B(-.62,.2,t-.36,t+.36,h+.34,h+.46,32)}};
  wall('x',-CX,1,GY,SB,2.5);wall('x',CX,-1,GY,SB,2.5);for(const s of [-1,1])wall('y',GY,1,s<0?-CX:3.75,s<0?-3.75:CX,2.1);
  for(const s of [-1,1]){if(s<0)hedge(s*(CX-.16),-31.2,s*(CX-.85),-41,1.15);else{const n=BOXES.length;hedge(CX-.16,-35.6,CX-.85,-41,1.15);BOXES.length=n;OCC.pop();block(CX-.16,-31.2,CX-.85,-41,.22,1.15);PAR=[0,0,0];bicycle('x',CX,-1,-32.5);PAR=[1,0,0];bicycle('x',CX,-1,-34.4,-1);PAR=[0,0,0]}hedge(s*(CX-.16),-43.2,s*(CX-.85),s<0?-55.6:-49.6,1.15)}
@@ -170,9 +170,14 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
  // gate piers, and a pair of iron gates under an overthrow that carries the crest
  for(const s of [-1,1]){const x=s*3.3;box(x-.48,GY-.68,0,x+.48,GY+.28,.5,32);box(x-.4,GY-.6,.5,x+.4,GY+.2,3.5,32);box(x-.52,GY-.72,3.5,x+.52,GY+.32,3.66,32);box(x-.45,GY-.65,3.66,x+.45,GY+.25,3.78,32);block(x-.5,GY-.7,x+.5,GY+.3,.2,3.8);
   lanternBig(x,GY-.2,3.78);panel('y',GY+.2,1,.02,x-.32,x+.32,1.75,2.39,8,cell(s<0?10:11))}
- const gx=2.9,gy=GY-.2,top=x=>2.55+.75*cos(x/gx*PI/2);for(let x=-gx+.1;x<gx-.05;x+=.145){const t=top(x);rod([x,gy,.08],[x,gy,t],.012,44);prism(x,gy,.028,.002,t,t+.16,4,44)}for(const z of [.12,.9,1.04,2.3])rod([-gx,gy,z],[gx,gy,z],.022,44);
- for(const x of [-gx,-.04,.04,gx])rod([x,gy,.05],[x,gy,abs(x)<1?3.35:2.75],.032,44);for(let i=0;i<16;i++){const a=-gx+2*gx*i/16,b=-gx+2*gx*(i+1)/16;rod([a,gy,top(a)-.1],[b,gy,top(b)-.1],.02,44)}
- for(let x=-gx+.36;x<gx;x+=.36)hoop([x,gy,.97],.066,[0,1,0],.01,44,10);hoop([0,gy,1.75],.42,[0,1,0],.03,44,28);late(()=>{py(gy+.02,1,-.4,.4,1.35,2.15,9,cell(12));py(gy-.02,-1,-.4,.4,1.35,2.15,9,cell(12))});
+ // the two leaves stand open, swung into the car park a little past square, as Keep Up and Going Home draw them (../routes/keep-up/academy.js): Vera
+ // has them open at eleven on Friday, Eli comes back through them at half past three, and by day the school keeps them open. M() takes a point of the
+ // shut pair (x across the gateway) to where it stands on its open leaf, hinged at the pier
+ const gx=2.9,gy=GY-.2,top=x=>2.55+.75*cos(x/gx*PI/2),SW=.17,M=(x,z)=>{const s=x<0?-1:1,u=gx-abs(x);return [s*gx+s*sin(SW)*u,gy+cos(SW)*u,z]},LN=s=>[cos(SW),-s*sin(SW),0];
+ for(let x=-gx+.1;x<gx-.05;x+=.145){if(abs(x)<.06)continue;const t=top(x),p=M(x,0);rod(M(x,.08),M(x,t),.012,44);prism(p[0],p[1],.028,.002,t,t+.16,4,44)}for(const z of [.12,.9,1.04,2.3])for(const [a,b] of [[-gx,-.04],[.04,gx]])rod(M(a,z),M(b,z),.022,44);
+ for(const x of [-gx,-.04,.04,gx])rod(M(x,.05),M(x,abs(x)<1?3.35:2.75),.032,44);for(let i=0;i<16;i++){const a=-gx+2*gx*i/16,b=-gx+2*gx*(i+1)/16;if(i===8)continue;rod(M(a,top(a)-.1),M(b,top(b)-.1),.02,44)}
+ for(let x=-gx+.36;x<gx;x+=.36)if(abs(x)>.2)hoop(M(x,.97),.066,LN(x<0?-1:1),.01,44,10);
+ for(const s of [-1,1]){const a=M(s*gx,0),b=M(s*.04,0);block(a[0],a[1],b[0],b[1],.06,2.4)}
  for(let i=0;i<20;i++){const f=i/20,g=(i+1)/20,z=t=>3.75+1.05*sin(t*PI),X=t=>-3.0+6*t;rod([X(f),gy,z(f)],[X(g),gy,z(g)],.03,44);rod([X(f),gy,z(f)-.28*sin(f*PI)-.05],[X(g),gy,z(g)-.28*sin(g*PI)-.05],.018,44)}hoop([0,gy,5.2],.36,[0,1,0],.03,44,26);late(()=>{py(gy+.02,1,-.35,.35,4.85,5.55,9,cell(12));py(gy-.02,-1,-.35,.35,4.85,5.55,9,cell(12))});
  for(const s of [-1,1]){const a=s<0?-CX:3.85,b=s<0?-3.85:CX;for(let x=a+.1;x<b;x+=.17){rod([x,gy,2.33],[x,gy,3.2],.011,44);prism(x,gy,.024,.002,3.2,3.34,4,44)}for(const z of [2.5,3.08])rod([a,gy,z],[b,gy,z],.016,44)}
  ZONE=Z_QUAD}

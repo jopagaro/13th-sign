@@ -2,6 +2,7 @@
 // The lines on the radio and the two endings are a DRAFT for the user to read; the talk at the table is in ../../writing/saturday (sat-chowder-*, sat-friend).
 // The four cars carry Charlie's marine radios, so anybody can talk and everybody hears it. Voices after wt-game/writing/STYLE.md.
 const RADIO='CH 13';
+// the talk on the grid, [seconds into the opening, who, line]; openingDrive() times it to the drive round from the car park
 const GRID=[[.5,'TRIPP',"First one to the water. Loser buys lunch."],[3.1,'SEBASTIAN',"What's lunch?"],[4.7,'TRIPP',"Whatever Elliot can afford."]];
 // [key, metres from which it may be said, lines]. Keys: at = when Eli gets there, pass = Eli goes past Tripp, lost = Tripp takes the place back, near = close behind Tripp
 const TALK=[['at',260,[['CHARLIE',"Is this on?"],['CHARLIE',"Bro. Is this on?"],['SEBASTIAN',"Yeah."]]],
@@ -58,7 +59,7 @@ const STORY=(()=>{
 // The camera leaves the road in one move: up behind the cars, round over the bay, and down to the table outside the Crab Pot. While it looks out over
 // the water the four cars go to their places and the boys sit down. Its places are [s, x, height over the road] and what it looks at the same way
 const LUNCH={on:false,t:0,dt:0,from:null,swap:false,side:0,want:0,look:0,wantLook:0,away:0,awayWant:0,label:null,surf:null};
-const sitDown=()=>{                                 // four cars in the marked places, nobody in them, six at the table
+const sitDown=()=>{                                 // four cars in the marked places, nobody in them, six at the table (Brooks out of Tripp's car with them)
  LUNCH.swap=true;const park=CRABPOT.park,none={I:{neck:[0,0,0]}};for(const n of ['eli','tripp','charlie','sebastian'])RIDER.who[n]=none;
  Object.assign(r,{s:park+9,x:6.85,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:900});r.o.forEach((o,i)=>Object.assign(o,{s:park+[3,15,21][i],x:6.8+.08*(i-1),v:0,y:0,lean:0,br:0}));
  for(const n in TABLE)TABLE[n].in=1};
@@ -99,6 +100,78 @@ async function lunch(direct){
  S.phone.enabled=true;TALKING.down.ELI=1;const reading=wait(6500).then(()=>{TALKING.down.CHARLIE=2;TABLE.CHARLIE.look='ELI'});
  await S.phone.receiveScript('coralie-hi');await reading;await wait(1500);TALKING.down={};
  S.phone.enabled=false;await talk('sat-friend');await wait(1500);S.goal()}
+// ----- the opening: out of the student car park, out of the Lodge Gate, round to the front and on to the grid. No cut from the school page -----
+// The school page ends with the camera over the car park wall, the clock tower over the roofs (../../opening/main.js crane: e1, a1, .64 rad).
+// This road's first picture is that one, the same eye and lens (both are vertical angles). Then the four cars pull out of their bays (Tripp's v10 is already
+// in the aisle, where he left it), go through the Lodge Gate one at a time, turn left off the redwood lane (that is Friday's road, to the city) on to
+// the school's drive, up through faculty parking, across the forecourt under the clock and out on to the avenue to their places: the kit's grid.
+// The drive is the road itself behind the start (DRIVE in route.js), so the cars are drawn where they are with the kit's own pictures.
+// Campus (X, Y) of a road point: X = 74.5 + world y, Y = -5.8 - world x (route.js); on the car park's straight s = sG - (Y + 57), x = -X.
+const OPENING={len:21,cars:null,sG:0,cam:{eye:[-3.6,-55.5,15.6],at:[11.5,0,9.6],fov:36.67},
+ // where the cars stand in the car park, as on the school page (../../opening/saturday.js, ../../courtyard/layout.js): campus x, y, heading (0 north, PI/2 east)
+ bays:{TRIPP:[2.4,-45,PI],SEBASTIAN:[-11.1,-38.9,PI/2-.02],CHARLIE:[-11.2,-35.2,PI/2+.02],ELI:[-11,-48.6,PI/2]}};
+const campusAt=p=>[CAMPUS0[0]+p[1],CAMPUS0[1]-p[0],p[2]-at(0)[2]],campusPt=(X,Y,Z)=>[CAMPUS0[1]-Y,X-CAMPUS0[0],at(0)[2]+Z];
+function openingPaths(){
+ const O=OPENING,bez=(a,b,c,d,t)=>[0,1].map(j=>(1-t)**3*a[j]+3*(1-t)**2*t*b[j]+3*(1-t)*t*t*c[j]+t**3*d[j]);
+ let sG=roadStart+2;while(sG<0&&campusAt(at(sG))[1]>-57)sG+=.05;O.sG=sG;
+ const slot={TRIPP:RT.opponents[0].g,SEBASTIAN:RT.opponents[1].g,CHARLIE:RT.opponents[2].g,ELI:[0,RT.startX]};
+ const car=(name,start)=>{const [X,Y,h]=O.bays[name],s0=sG-(Y+57),x0=-X,P=[],[S1,X1]=slot[name];
+  // out of the bay into the aisle, west of the turning circle (campus (0, -42.5)) for the two that start north of it
+  if(name==='TRIPP')for(let t=0;t<=1;t+=.02)P.push([s0+t*9,mix(x0,0,sm(0,1,t))]);
+  else{const aisle=name==='ELI'?0:4,len=name==='ELI'?6.5:9;for(let t=0;t<=1;t+=.02)P.push(bez([s0,x0],[s0,x0-3.4],[s0+len*.45,aisle],[s0+len,aisle],t))}
+  // then along the road: single file to the gate and round the drive, into its own lane for the last metres
+  const lane=s=>{const a=P[P.length-1];return s<sG?mix(a[1],0,sm(a[0],sG-1,s)):mix(0,X1,sm(-34,S1-4,s))};
+  for(let s=P[P.length-1][0]+.5;s<=S1;s+=.5)P.push([s,lane(s)]);P.push([S1,X1]);
+  const U=[0];for(let i=1;i<P.length;i++)U.push(U[i-1]+hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  // how fast: gently out of the bays and through the car park, then as a bend allows, and stopped on the mark
+  const n=P.length,V=new Float64Array(n),out=name==='ELI'?7:name==='TRIPP'?3:10;
+  for(let i=0;i<n;i++){const s=P[i][0],k=abs(heading(s+3)-heading(s-3))/6;V[i]=U[i]<out?3.9:s<sG+1?6.4:min(14,sqrt(5.6/max(k,1e-4)))}
+  V[n-1]=0;for(let i=n-2;i>=0;i--)V[i]=min(V[i],sqrt(V[i+1]**2+2*3.2*(U[i+1]-U[i])));
+  return {name,P,U,V,start,out,u:0,v:0,go:false,log:[]}};
+ const C=[car('TRIPP',.2),car('SEBASTIAN',.5),car('CHARLIE',.9),car('ELI',-1)];
+ const pos=c=>{const U=c.U;let i=0;while(i<U.length-2&&U[i+1]<c.u)i++;const q=clamp((c.u-U[i])/(U[i+1]-U[i]||1)),a=c.P[i],b=c.P[i+1];return [mix(a[0],b[0],q),mix(a[1],b[1],q),atan2(b[1]-a[1],b[0]-a[0])]};
+ const vAt=c=>{const U=c.U;let i=0;while(i<U.length-2&&U[i+1]<c.u)i++;return mix(c.V[i],c.V[i+1],clamp((c.u-U[i])/(U[i+1]-U[i]||1)))};
+ const dt=1/30;
+ for(let f=0;f<60*30;f++){const T=f*dt;let moving=0;
+  for(const c of C){const p=pos(c);c.log.push([p[0],p[1],p[2],c.v]);
+   if(!c.go){c.go=c.start>=0?T>=c.start:pos(C[2])[0]>c.P[0][0]+1.5;if(!c.go)continue}
+   const end=c.U[c.U.length-1];if(c.u>=end-.03){c.u=end;c.v=0;continue}moving=1;
+   let want=max(.3,min(vAt(c),sqrt(6.4*(end-c.u))));
+   // once out of its bay, keep eight metres behind whoever is ahead in the same lane
+   if(c.u>c.out)for(const d of C){if(d===c||!d.go)continue;const q=pos(d);if(q[0]>p[0]+.5&&q[0]<p[0]+16&&abs(q[1]-p[1])<2.4)want=min(want,max(0,(q[0]-p[0]-7.5)*1.2))}
+   c.v=clamp(want,c.v-3.8*dt,c.v+3.2*dt);c.u=min(end,c.u+c.v*dt)}
+  if(!moving&&C.every(c=>c.go)){for(const c of C){const p=pos(c);c.log.push([p[0],p[1],p[2],0])}break}}
+ O.cars=C;O.len=C[0].log.length*dt+.6;return O}
+// the state of the cars at a moment of the opening, as a copy of r the kit can draw
+function openingState(T){
+ const O=OPENING,k=min(floor(T*30),1e9),get=c=>{const L=c.log,a=L[min(k,L.length-1)],b=L[min(k+1,L.length-1)],q=T*30-k;return [mix(a[0],b[0],q),mix(a[1],b[1],q),a[2],a[3],b[3]]};
+ const by={};for(const c of O.cars)by[c.name]=get(c);const e=by.ELI;
+ const S=Object.assign(Object.create(Object.getPrototypeOf(r)),r,{s:e[0],x:e[1],yaw:e[2],v:e[3],brake:e[4]<e[3]-.01||e[3]<.05?1:0,turn:0,roll:0,fire:0,damage:0,skid:0,boost:1});
+ S.o=r.o.map((o,i)=>{const c=by[['TRIPP','SEBASTIAN','CHARLIE'][i]];return Object.assign(Object.create(Object.getPrototypeOf(o)),o,{s:c[0],x:c[1],y:c[2],v:c[3],lean:0,br:c[4]<c[3]-.01||c[3]<.05?1:0})});
+ return S}
+// the camera of the opening: the school page's last picture, down into the car park by the gate as the cars pull out, then after Eli round the drive,
+// across the forecourt with Main's east front and the clock beside the cars, and into the kit's own place behind the car on the grid
+function openingCamera(T,S){
+ const O=OPENING,C=campusPt,lerp3=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k)),D=O.len;
+ const top={eye:C(...O.cam.eye),at:C(...O.cam.at),f:O.cam.fov};top.eye[0]+=0;
+ const e=campusAt(at(S.s,S.x)),gate={eye:C(-6.6,-53.1,1.9),at:C(e[0],e[1],.9),f:50};
+ // behind Eli, in the road's own frame: [s, back, across, up, ahead, look across, look up, lens]
+ const R=[[O.sG-4,9,0,3.4,12,0,.8,50],[O.sG+3,8,-2.5,4.4,9,7,.4,54],[-108,10,2.5,4.6,14,-1,.4,50],[-80,10,3,3.4,14,-3,1.2,50],[-58,9,3.6,2.4,12,-6,3.2,52],[-36,7,5.2,2.0,6,-12,5.5,55],[-20,3,8,1.8,0,-22,7,56],[-1.5,6.58,-3.5,1.27,7,.255,.9,45],[0,6.58,-3.5,1.27,7,.255,.9,45]];
+ let i=0;while(i<R.length-2&&R[i+1][0]<S.s)i++;const q=sm(R[i][0],R[i+1][0],S.s),p=R[i].map((v,j)=>mix(v,R[i+1][j],q)),[,back,ac,up,ah,lac,lup,f]=p;
+ const chase={eye:at(S.s-back,S.x+ac,up),at:at(S.s+ah,S.x+lac,lup),f};chase.eye[2]=height(S.s-back)+up;
+ // the opening's three moves: off the crane, at the gate, after him
+ const k1=sm(1.5,7.6,T),k2=sm(0,1,(S.s-(O.sG-3))/10);let v={eye:lerp3(top.eye,gate.eye,sm(.25,1,k1)),at:lerp3(top.at,gate.at,sm(0,.75,k1)),f:mix(top.f,gate.f,k1)};
+ if(k2>0)v={eye:lerp3(v.eye,chase.eye,k2),at:lerp3(v.at,chase.at,k2),f:mix(v.f,chase.f,k2)};
+ return v}
+function openingDrive(){
+ if(testing)return;openingPaths();const O=OPENING;RT.fly=RT.t0-O.len;
+ // what they say on the way: at the gate, which way; on the drive, the bet (each line waits for the one before it)
+ const when=(name,s)=>{const c=O.cars.find(c=>c.name===name),i=c.log.findIndex(l=>l[0]>=s);return (i<0?c.log.length:i)/30};
+ GRID.splice(0,GRID.length,[when('ELI',O.sG-6),'CHARLIE',"Not the lane, Eli. That's the city."],[when('ELI',O.sG+6),'TRIPP',"Out the front gates, Elliot. The Cove's the bay road."],
+  [O.len-8.6,'TRIPP',"First one to the water. Loser buys lunch."],[0,'SEBASTIAN',"What's lunch?"],[0,'TRIPP',"Whatever Elliot can afford."]);
+ const shoot=take,lens=camera;let view=null;
+ camera=(...a)=>view?lens(view.eye,view.at,view.f,0,.2):lens(...a);
+ take=(t,S=r,m=cam)=>{const T=t-RT.fly;if(T<0||t>=RT.t0||S!==r)return shoot(t,S,m);const F=openingState(T);view=openingCamera(T,F);try{return shoot(21+.05*T,F,m)}finally{view=null}}}
 function hooks(){
  const step=raceStep,title0=movie,ui=raceUI,card=result,park=parkCard,make=fresh,begin=start,cam0=camera,quit=title;
  for(const o of RT.opponents)o.home=o.lane;
@@ -125,9 +198,10 @@ function hooks(){
  const talk=S=>{const L=LUNCH;if(!(S.after<S.talk)&&!STORY)return false;const b=round(32*sm(.1,.9,S.after)*(L.on?1-sm(.5,2.5,L.t):1));if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}if(!L.on)captions(S);
   if(L.label){const q=L.t-L.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;if(L.label.text)txt(L.label.text,62,604,'italic 40px Georgia','#fffaf0');txt(L.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}return true};
  result=(S,v)=>{if(!talk(S))card(S,v)};parkCard=S=>{if(!talk(S))park(S)};
- if(!STORY)return;
+ if(!STORY)return openingDrive();
  camera=(...a)=>LUNCH.on?lunchCamera(cam0,a):cam0(...a);
  // Enter and R do not begin the race again once it is run; Esc on the pause screen goes back to the list of scenes, where Continue picks this up again
  start=d=>{if(STORY.over||r.end)return;begin(d);if(STORY.direct){const w=STORY.S.flag('regents.won')?1:0;Object.assign(r,{s:A.stop,x:3,end:2.5,won:!!w,told:1,after:99,talk:0,finishTime:1});clock=40;lunch(true)}};
  title=()=>{if(!r.end){silence();location.href='../../PLAY.html'}};
+ openingDrive();
 }

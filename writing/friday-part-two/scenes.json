@@ -262,6 +262,10 @@
      "text": "I found my bike key."
     },
     {
+     "who": "THEO",
+     "text": "It was in the pond."
+    },
+    {
      "who": "ELI",
      "text": "Here, though?"
     },
@@ -403,6 +407,10 @@
     {
      "who": "ELI",
      "text": "Right."
+    },
+    {
+     "who": "GEMMA",
+     "text": "Nobody leaves Siberia without one lap of the docks. House rule."
     },
     {
      "who": "GEMMA",
@@ -639,7 +647,7 @@
     },
     {
      "who": "THEO",
-     "text": "Service door. You go first."
+     "text": "Service door. The green one. Darius's shoe's still in it. You go first."
     },
     {
      "who": "THEO",
@@ -867,7 +875,7 @@
     },
     {
      "who": "CHARLIE",
-     "text": "She has a friend?"
+     "text": "Aria. Is she the friend?"
     },
     {
      "who": "ELI",
