@@ -523,6 +523,10 @@ Carrow 4. Fitz, in Eli's tuxedo, in front of the mirror, with the door open so t
 - **FITZ:** Hey. No, I just threw it on.
 - **FITZ:** This? It's Italian.
 
+### text: julian-outside · 18:52
+Outside Fitz's door, as Julian asked.
+- `eli>julian` outside his door
+
 ### sat-carrow-dad
 Fitz's phone rings. Julian's voice is an octave lower than usual.
 - **FITZ:** Hello?

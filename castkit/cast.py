@@ -1,5 +1,6 @@
 """Who is where: makes the people of every place out of the cast's models.
    python3 -B castkit/cast.py <folder with the cast's .glb models> [school] [altair] [siberia] ...      without a place: all of them
+   the young men alone, or one of Eli's suits alone without his moves, in castkit: python3 -B -c "import cast;M='<folder>';n=cast.models(M);cast.students(M,n);cast.suit(M,n,'x','Eli_BlackTie')"
 Afterwards build the pages again (opening/build.py ...). forge.py makes a set, moves.py the clips motion.js plays. old/: the clips of the game's first skeleton, for what the models have no clip for."""
 import sys,warnings
 from pathlib import Path
@@ -18,15 +19,22 @@ STUDENTS={'charlie':'CharlieWhitmore_Day','charlie_night':'CharlieWhitmore_Night
  # the rest of the school, and the staff
  'hollis':'HollisVanDorn_Signature','teddy':'TeddyLathrop_Signature','hugo':'HugoLindqvist_Signature','ansel':'AnselRoth_Signature','raj':'RajMalhotra_Signature','ford':'FordEllery_Signature','kip':'KipHathaway_Signature','sam':'SamDelacroix_Signature','adrian':'AdrianLeung_Signature','emmett':'EmmettRourke_Signature','pierce':'PierceLangdon_Signature','callum':'CallumDrake_Signature','felix':'FelixAmory_Signature','dash':'DashOkafor_Signature',
  'cyrus':'CyrusFarahani_Signature','henry':'HenryAbbottReese_Signature','bram':'BramKeller_Signature','parker':'ParkerYates_Signature','nate':'NateOakes_Signature','pembroke':'ArchibaldPembroke_Signature','hargreaves':'MrHargreaves_Signature','donnelly':'CoachDonnelly_Signature','benedict':'FatherBenedict_Signature','briggs':'MrBriggs_Signature'}
+SUITS=(('e','Eli_Day'),('n','Eli_Night'),('x','Eli_BlackTie'))       # his clothes: by day, from the evening on, black tie (Saturday night). One skeleton: people.js only changes what is drawn
+def suit(M,n,f,l,out=R/'opening/people'):forge(M,out/'eli'/f,{'eli':n[l]},native=only('idle','walk'),key='e')
 @place
 def eli(M,n,out=R/'opening/people'):
-    """the player, by day and by night, and the moves of motion.js on his skeleton: the school and every night page take these"""
-    for f,l in (('e','Eli_Day'),('n','Eli_Night')):forge(M,out/'eli'/f,{'eli':n[l]},native=only('idle','walk'),key='e')
+    """the player, by day, by night and in black tie, and the moves of motion.js on his skeleton: the school and every night page take these"""
+    for f,l in SUITS:suit(M,n,f,l,out)
     moves(Path(M)/(n['Eli_Day']+'.glb'),json.loads((out/'eli/e.json').read_text())['looks']['eli']['tall'],out/'motion')
+# Saturday night, black tie: Fitz in the tuxedo he has borrowed from Eli (Eli's own), Brooks in the same; Tripp half dressed, and Fitz once the tux is off,
+# in Henry's white shirt: black trousers, and pale legs (shorts and long socks). Khaki is not pale cloth, so these tints are its own
+def students(M,n,out=R/'opening/people'):
+    forge(M,out/'cast/s',{k:n[v] for k,v in STUDENTS.items()},OLDM,NATIVE,['sitx','sittalk','lean'],spare=lent(n,TUX='Eli_BlackTie:body'),
+          mixed={'fitz_tux':mix('TUX','s06'),'brooks_tux':mix('TUX','s14'),'tripp_shirt':mix('henry','s08',trousers=[.027,.037,.073],shoe=[.15,.35,.6]),'fitz_shirt':mix('henry','s06',trousers=[1.16,1.69,3.28])})
 @place
 def school(M,n,out=R/'opening/people'):
     forge(M,out/'vera/f',{'vera_uniform':n['VeraMoretti_Day']},native={**only('idle','stand','talk','walk','run'),'desk':'Idle'})
-    forge(M,out/'cast/s',{k:n[v] for k,v in STUDENTS.items()},OLDM,NATIVE,['sitx','sittalk','lean'])
+    students(M,n,out)
     forge(M,out/'cast/t',{'sinclair':n['VivienneSinclair_Signature'],'caldwell':n['MrsCaldwell_Signature'],'finch':n['MrsFinch_Signature']},OLDW,NATIVE,['sitx','sittalk'])
 # ---- the clubs. Named people as themselves, once in a place; everybody else is put together from one person's body, another's head and a third one's hair, in colours of their own
 GLASS={k:K/('old/%s.glass'%k) for k in ('men','women')}

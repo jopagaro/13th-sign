@@ -254,7 +254,7 @@ vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.03);c=mix(c,ve
 const mapv=n=>{const m=props.maps[n];return 'vec4('+m.slice(1).map(v=>v.toFixed(6)).join(',')+')'};
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
 uniform mat4 vp;out vec3 w,n;out vec2 uv;flat out int k;invariant gl_Position;void main(){w=a;n=b;uv=c;k=int(d+.5);gl_Position=vp*vec4(a,1.);}`,`
-in vec3 w,n;in vec2 uv;flat in int k;uniform vec3 eye;uniform vec3 chars[NC];uniform sampler2D decor,damask;uniform highp sampler2DArray ptex;uniform float tm,day;uniform vec4 MO[NM],MA[NM];out vec4 frag;
+in vec3 w,n;in vec2 uv;flat in int k;uniform vec3 eye;uniform vec3 chars[NC];uniform sampler2D decor,damask;uniform highp sampler2DArray ptex;uniform float tm,day,dusk;uniform vec4 MO[NM],MA[NM];out vec4 frag;
 ${LIGHTS}
 #define MAPR ${mapv('runner')}
 #define LYR ${props.maps.runner[0].toFixed(1)}
@@ -286,8 +286,9 @@ vec3 facade(vec3 p,vec3 nn,int id){if(nn.z>.5)return vec3(.016,.02,.03);float u=
  return c;}
 vec3 outside(vec3 ro,vec3 rd){rd+=vec3(1e-5);float up=max(rd.z,0.),az=atan(rd.y,rd.x);
  vec3 col=mix(vec3(.06,.09,.175),vec3(.012,.022,.07),pow(up,.5));
- vec3 sd=floor(rd*190.);col+=vec3(.8,.86,1.)*step(.997,h(sd.xy+sd.z*7.3))*smoothstep(.03,.25,rd.z)*.8;
- float md=dot(rd,MOON);col+=vec3(.95,.97,1.)*smoothstep(.99905,.99935,md)*(.82+.18*fbm(rd.xy*60.))+vec3(.2,.27,.42)*pow(max(md,0.),70.)+vec3(.045,.06,.1)*pow(max(md,0.),6.);
+ col+=dusk*(vec3(.62,.27,.15)*pow(1.-up,4.5)*(.35+.65*pow(max(dot(normalize(rd.xy+1e-5),vec2(.966,.258)),0.),2.))+vec3(.02,.05,.16)*pow(1.-up,1.5));   // Black Tie, 6:30 to 7:00 PM: the afterglow in the west, over the quad
+ vec3 sd=floor(rd*190.);col+=(1.-dusk)*vec3(.8,.86,1.)*step(.997,h(sd.xy+sd.z*7.3))*smoothstep(.03,.25,rd.z)*.8;
+ float md=dot(rd,MOON);col+=(1.-dusk)*vec3(.95,.97,1.)*smoothstep(.99905,.99935,md)*(.82+.18*fbm(rd.xy*60.))+vec3(.2,.27,.42)*pow(max(md,0.),70.)+vec3(.045,.06,.1)*pow(max(md,0.),6.);
  col+=vec3(.035,.045,.07)*smoothstep(.45,.8,fbm(rd.xy/(rd.z+.3)*1.6))*smoothstep(0.,.25,rd.z);
  float hill=.03+.045*fbm(vec2(az*2.5,2.))+.02*fbm(vec2(az*11.,5.));col=mix(vec3(.012,.02,.034),col,smoothstep(hill-.004,hill+.004,rd.z));
  float tH=1e5;
@@ -583,13 +584,13 @@ function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
- const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);const day=MODE&&MODE.day?1:0;lamps.forEach((l,i)=>{const k=day?l.c===COOL?3:.6:1;L.set([...l.p,k*l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))],i*4);LC.set(day&&l.c===COOL?[1,.92,.78]:l.c,i*3)});
+ const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);const day=MODE&&MODE.day?1:0,dusk=MODE&&MODE.dusk?1:0;lamps.forEach((l,i)=>{const k=day?l.c===COOL?3:.6:1;L.set([...l.p,k*l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))],i*4);LC.set(day&&l.c===COOL?[1,.92,.78]:l.c,i*3)});
  const CHv=new Float32Array(NC*4);chars.forEach((k,i)=>{const s=k.clip==='sit',b=s?.3:0;CHv.set([k.x-sin(k.h)*b,k.y-cos(k.h)*b,k.z,s?1.36:1.84],i*4)});
  const common=(pr,me=-1)=>{gl.useProgram(pr.p);gl.uniform4fv(pr.u.CH,CHv);gl.uniform1i(pr.u.me,me);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D_ARRAY,shTex);gl.uniform1i(pr.u.shm,4);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
  // nearest surfaces first, without colour; then only those are shaded
  // The small offset pushes this pass a hair away from the eye: on Metal the two programs' depths are not bit-equal even with `invariant`, which tore black holes in the walls.
  if(preOn){gl.useProgram(zPr.p);gl.uniformMatrix4fv(zPr.u.vp,false,vp);gl.colorMask(false,false,false,false);if(preOff){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4)}gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,solidCount);props.depth();gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true)}gl.depthFunc(gl.LEQUAL);
- common(hallPr);{const a=new Float32Array(NC*3).fill(99);chars.forEach((k,i)=>a.set([k.x,k.y,0],i*3));gl.uniform3fv(hallPr.u.chars,a)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,props.tex);gl.uniform1i(hallPr.u.ptex,1);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,damaskTex);gl.uniform1i(hallPr.u.damask,5);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.day,day);lastVP=vp;gl.uniform4fv(hallPr.u.MO,MOv);gl.uniform4fv(hallPr.u.MA,MAv);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
+ common(hallPr);{const a=new Float32Array(NC*3).fill(99);chars.forEach((k,i)=>a.set([k.x,k.y,0],i*3));gl.uniform3fv(hallPr.u.chars,a)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,props.tex);gl.uniform1i(hallPr.u.ptex,1);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,damaskTex);gl.uniform1i(hallPr.u.damask,5);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.day,day);gl.uniform1f(hallPr.u.dusk,dusk);lastVP=vp;gl.uniform4fv(hallPr.u.MO,MOv);gl.uniform4fv(hallPr.u.MA,MAv);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,solidCount);
  common(props.pr);props.draw();props.shadows(vp);
  // the flames are light, so they are added on top

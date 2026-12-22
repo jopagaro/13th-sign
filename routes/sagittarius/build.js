@@ -29,6 +29,10 @@ function signs(){
  g.fillStyle='#f4f1ea';g.fillRect(0,7*H,256,H);g.fillStyle='#b01a14';g.fillRect(0,7*H,256,38);g.fillStyle='#fff';fit('GULL ROCK GAS',128,7*H+20,'bold 24px Arial',240);g.fillStyle='#111';
  fit('REG  2.79\u2079',128,7*H+60,'bold 26px Arial',240);fit('PREM  2.99\u2079',128,7*H+96,'bold 26px Arial',240);
  for(let i=8;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
+ // 8: the vista point's brown board; 9: the cattle guard's warning, black on yellow; 10: Highway 1's own 'slower traffic' board, black on white
+ bd(8,'#5a3a1e','#efe6cf');fit('VISTA  POINT',512,8*H+66,'bold 64px Arial',930);
+ bd(9,'#f2c40c','#111111');fit('CATTLE  GUARD',512,9*H+66,'bold 66px Arial',930);
+ bd(10,'#f2f2ea','#111111');fit('SLOWER  TRAFFIC  USE  TURNOUTS',512,10*H+66,'bold 54px Arial',950);
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }
@@ -39,9 +43,9 @@ function buildRoad(){
  // Taurus's roads on Taurus's own line: the county road, the drive, the lap round the vines
  asTaurus(()=>{carriageway(roadStart+2,finish+300);stubRoad();edges();fences()});step('taurus roads');
  // this road
- pave(SG.br,SG.gates+1);stubPave(SOUTH,7.1,3.7,3.15,-.03);stubPave(BAYON,7.1,3.7,3.15,-.03);verges(SG.br,SG.gates-8);furniture();creek();station();step('road');
+ pave(SG.br,SG.gates+1);stubPave(SOUTH,7.1,3.7,3.15,-.03);stubPave(BAYON,7.1,3.7,3.15,-.03);verges(SG.br,SG.gates-8);furniture();roadside();creek();station();step('road');
  terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');slopes();step('slopes');surfLine();stacks();horizon();step('coast');
- school();step('school');
+ school();parkedCars();step('school');
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  if(!STORY){CARS.red.show=0;CARS.gt.show=0}
 }

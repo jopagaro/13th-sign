@@ -19,13 +19,32 @@ function CW(x0,y0,x1,y1,z0,z1,c,k=5,um=1){const L=hypot(x1-x0,y1-y0);K.q(CF(x0,y
 function CG4(x0,y0,x1,y1,z,c,k=5,um=1){K.q4(CF(x0,y1,z),CF(x1,y1,z),CF(x1,y0,z),CF(x0,y0,z),[x0/um,y1/um],[x1/um,y1/um],[x1/um,y0/um],[x0/um,y0/um],c,k,[0,0,1])}
 function CP(x,y,z0,z1,r,c,n=8,r2=r,k=5){K.post(CF(x,y,z0),CF(x,y,z1),r,c,n,r2,k)}
 
-// ----- trees: Coast redwoods (tall, a straight red trunk, the crown in tiers of dark cards), and the avenue's maples, gold in October -----
-// a redwood: a thick fluted trunk of dull red-brown bark, bare for the first quarter, then a tall narrow spire of dark needles (crossed cards of the cypress picture,
-// darker and bluer than the vineyard's cypresses), a few dead lower limbs sticking out of the trunk
-function redwood(x,y,z,h){const r=.42+h*.02,bark=[.25,.155,.125],k=hsh(x,y);K.post([x,y,z-1],[x,y,z+h*.5],r,bark,9,r*.72,3);K.post([x,y,z+h*.5],[x,y,z+h*.97],r*.72,mul(bark,.9),6,.05,3);
- for(let i=0;i<3;i++){const a=k*9+i*2.1,zz=z+h*(.14+.07*i),L=1.2+1.4*hsh(i,x);K.post([x,y,zz],[x+cos(a)*L,y+sin(a)*L,zz-.3],.06,[.24,.17,.14],3,.02,3)}
- const a=k*PI,w=h*.34;for(let i=0;i<4;i++){const b=a+i*PI/4,U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z+h*.24],tint=[.42,.62,.62,.55];
-  K.q4(add(sub(o,U),[0,0,h*.8]),add(add(o,U),[0,0,h*.8]),add(o,U),sub(o,U),[CYPW[0],CYPW[1]],[CYPW[2],CYPW[1]],[CYPW[2],CYPW[3]],[CYPW[0],CYPW[3]],tint,28,[[-cos(b),-sin(b),.5],[cos(b),sin(b),.5],[cos(b),sin(b),0],[-cos(b),-sin(b),0]].map(unit))}}
+// ----- trees: Coast redwoods, and the avenue's maples, gold in October -----
+// a coast redwood, as The Regents draws them (../regents/land.js): one massive straight bole of red-brown bark, fluted and flared at the foot (k 3, its alpha
+// marks it for the redwood bark in day.js), bare for the lower half or more but for a few dead stubs; then a narrow, ragged crown of drooping sprays
+// (the flora picture's conifer sprays, k 4) in uneven tiers with gaps between, a few long limbs reaching out of it, and a thin leader at the top.
+// Its own random numbers (from where it stands), so the page's other random draws are not moved. o.lod: 1 for the ones well back from the road
+const RWBARK=[.50,.40,.37],RWNEEDLE=[.42,.54,.46];
+function rwBole(x,y,z,h,r,c,n=12,lobes=3,sink=3.4){
+ const ph=hsh(x,y)*6,rep=max(1,round(r*2.2)),R=[[-sink,2.0],[.05,1.62],[1.3,1.28],[4.2,1.06],[h*.5,.8],[h,.30]].map(([q,f])=>{const o=[];for(let i=0;i<=n;i++){const a=TAU*i/n,g=r*f*(1+(lobes>4?.16:.11)*sin(a*lobes+ph)*sm(5,0,q));o.push({p:[x+cos(a)*g,y+sin(a)*g,z+q],N:[cos(a),sin(a),.06]})}o.q=q;return o});
+ const bk=[...mul(c,.55+.5*hsh(y,x)),.99];
+ for(let j=0;j<5;j++)for(let i=0;i<n;i++){const a=R[j+1][i],b=R[j+1][i+1],d=R[j][i+1],e=R[j][i];K.q4(a.p,b.p,d.p,e.p,[rep*i/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j].q/3.4],[rep*i/n,-R[j].q/3.4],bk,3,[a.N,b.N,d.N,e.N])}}
+function redwood(x,y,z,h,o={}){let sd=(hsh(x*.37,y*.53)*2147483647)|0;const rr=()=>((sd=Math.imul(1664525,sd)+1013904223|0)>>>0)/4294967296;
+ const lod=o.lod||0,r=o.r||(.55+h*.021)*(.85+.3*rr()),c=mul(RWNEEDLE,.82+.32*rr()),from=.42+.16*rr(),top=z+h*.97;
+ rwBole(x,y,z,h*.97,r,RWBARK,lod?8:12,3);
+ // dead stubs on the bare trunk
+ for(let i=0;i<(lod?1:4);i++){const a=rr()*TAU,zz=z+h*(.16+rr()*(from-.2)),L=.8+1.6*rr(),rz=r*(1-.6*(zz-z)/h);K.post([x+cos(a)*rz*.7,y+sin(a)*rz*.7,zz],[x+cos(a)*(rz+L),y+sin(a)*(rz+L),zz-.25-.3*rr()],.07,[.30,.22,.18],3,.02,3)}
+ // the crown: tiers of limbs at uneven heights, now and then a gap or a side missing; the limbs droop and the sprays hang from them, dense enough to shade the bole
+ const tiers=lod?8:12+floor(rr()*4);let q=from;
+ for(let t=0;t<tiers&&q<.965;t++){const m=lod?4:5+floor(rr()*3),a0=rr()*TAU,span=(1-q);
+  for(let i=0;i<m;i++){if(rr()<.14)continue;const a=a0+i*TAU/m+(rr()-.5)*.9,qq=q+(rr()-.5)*.02,L=(1.8+h*.09)*(.28+.9*span**.8)*(.65+.7*rr()),
+   ox=x+cos(a)*r*.3*(1-qq),oy=y+sin(a)*r*.3*(1-qq),oz=z+h*qq,cell=FL([0,1,3][floor(rr()*3)]),col=mul(c,.74+.36*qq+.14*rr());
+   if(!lod&&L>3.2)K.post([ox,oy,oz],[ox+cos(a)*L*.75,oy+sin(a)*L*.75,oz-L*.14],.05+.012*L,[.30,.22,.19],3,.02,3);
+   for(const rl of [rr()*.5-.25,1.05+rr()*.45])bough([ox,oy,oz-.15],a,L,-.14-.24*rr(),rl,cell,col);
+   if(!lod&&L>3)bough([ox+cos(a)*L*.45,oy+sin(a)*L*.45,oz-L*.1-.3],a+(rr()-.5)*.8,L*.6,-.35,-1.1-rr()*.3,cell,mul(col,.9))}
+  q+=(1-from)/tiers*(.6+.8*rr())}
+ // the leader: two short sprays standing up at the top
+ for(let i=0;i<2;i++)bough([x,y,top-h*.06],rr()*TAU,h*.07+1,2.4,i*1.57,FL(1),mul(c,1.1))}
 function mapleW(x,y,z,r){
  const {post}=K,h1=r*.45,tr=.16+r*.03;post([x,y,z-.4],[x,y,z+h1],tr,BARK,8,tr*.8,3);
  const C=[x,y,z+h1+r*.62],L=4;for(let i=0;i<L;i++){const a=i/L*TAU+hsh(x,i),np=[x+cos(a)*r*.4,y+sin(a)*r*.4,z+h1+r*.7];post([x,y,z+h1],np,tr*.6,BARK,5,tr*.25,3)}
@@ -37,10 +56,13 @@ function mapleW(x,y,z,r){
 // the climb: redwoods close on both sides, thicker on the uphill side, a few big ones; ferns at their feet are the ground's colour
 function climbWoods(){
  K.group({far:1500},()=>{for(let s=SG.fork+70;s<SG.gates-12;s+=4){if(s%60===0)K.put();for(const e of [-1,1,-1,1]){if(rnd()<.3)continue;const x=e*(pavedAt(s)+3.5+rnd()**1.4*55),p=at(s+rnd()*6,x);const [d]=nearC(p[0],p[1]);if(d<pavedAt(s)+2.5)continue;
-   const z=ground(p[0],p[1]);redwood(p[0],p[1],z,24+rnd()*22)}}});
+   const z=ground(p[0],p[1]),h=30+rnd()*26,ax=abs(x)-pavedAt(s),rmax=(ax-1.2)/1.75;redwood(p[0],p[1],z,h,{lod:ax>26?1:0,r:min(.55+h*.021,max(.5,rmax))})}}});
  // further up the hill and down it, cards only
  K.group({far:4000},()=>{for(let i=0;i<900;i++){const a=rnd()*TAU,R=rnd()**.6*900,x=HILLTOP[0]+cos(a)*R,y=HILLTOP[1]+sin(a)*R;const [d]=nearC(x,y);if(d<14)continue;const [X,Y]=toCampus(x,y);if(X>-140&&X<75&&Y>-100&&Y<80)continue;if(X>60&&X<440&&abs(Y+5.8)<24)continue;
-  const z=ground(x,y);if(z<6)continue;const h=26+rnd()*20;standIn(x,y,z,h*.32,h,1,.75+.3*rnd());if(i%60===0)K.put()}})}
+  const z=ground(x,y);if(z<6)continue;const h=32+rnd()*24;rnd();farRedwood(x,y,z,h);if(i%60===0)K.put()}})}
+// far off on the hill: the bole as a tapering post and a ragged column of sprays, enough at three hundred metres and more
+function farRedwood(x,y,z,h){const k=hsh(x,y),c=mul(RWNEEDLE,.8+.3*k),r=.6+h*.02;const bk=[...mul(RWBARK,.72),.99];K.post([x,y,z-1],[x,y,z+h*.55],r,bk,6,r*.6,3);K.post([x,y,z+h*.55],[x,y,z+h*.95],r*.6,bk,5,.05,3);
+ for(let i=0;i<15;i++){const q=.40+.56*i/15,a=k*20+i*2.4,L=(2+h*.1)*(.3+.9*(1-q)**.8)*(.75+.5*hsh(i,k));for(const rl of [0,1.2])bough([x,y,z+h*q],a,L,-.2,rl+.3*hsh(k,i),FL([0,1,3][i%3]),mul(c,.8+.3*q))}}
 
 // ----- the school itself: the shared builder, with campus (427.2, -5.8), the Front Gates, standing at the gates on this road and campus east back down
 // the avenue. The trees it plants come through crown(), treeCard() and maple() in its own coordinates; they are kept and drawn after it, in this road's
@@ -49,7 +71,13 @@ const SCHOOLTREES=[],PARKED=[];   // PARKED: the cars the shared builder parks i
 function crown(x,y,z,h){const p=schoolAt([x,y,0]);SCHOOLTREES.push(()=>redwood(p[0],p[1],p[2]-.2,h))}
 function treeCard(x,y,z,h){const p=schoolAt([x,y,0]);SCHOOLTREES.push(()=>standIn(p[0],p[1],p[2]-1,h*.32,h,1,.6+.3*hsh(x,y)))}
 function maple(x,y,z,h){const p=schoolAt([x,y,z]);SCHOOLTREES.push(()=>mapleW(p[0],p[1],p[2],h*.36))}
+// the shared school is coloured for a morning; here the sun is low and orange and full on its front, so its colours are taken down before they are lit:
+// the brick darker and less red (else it glows orange), the white stone trim and the gate piers from near white to a warm grey limestone, the slate a touch darker
+function eveningTone(c,k){const a=c.slice(3);
+ if(k===20){const L=c[0]*.3+c[1]*.59+c[2]*.11;return [mix(c[0],L,.55)*.74,mix(c[1],L,.55)*.74,mix(c[2],L,.55)*.74,...a]}
+ if(k===5||k===12||k===18){const L=max(c[0],c[1],c[2]),f=L>.36?(.36+(L-.36)*.25)/L:1;return [c[0]*f*.92,c[1]*f*.96,c[2]*f,...a]}
+ return c}
 function school(){climbWoods();
- const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,only:'front',avenue:392,gates:392,clock:[5,16]});
+ const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,only:'front',avenue:392,gates:392,clock:[5,16],tone:eveningTone});
  K.group({far:1300},()=>{SCHOOLTREES.forEach((f,i)=>{f();if(i%12===11)K.put()})});SCHOOLTREES.length=0;
  PARKED.forEach((c,i)=>{CARS['fac'+i]={mesh:c.mesh,paint:c.paint,world:c.q,h:-atan2(c.M[1],c.M[0]),show:1}})}

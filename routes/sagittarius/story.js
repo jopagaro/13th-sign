@@ -1,6 +1,6 @@
 // ---------- SAGITTARIUS: the table with the cake, Alexander's car, the race up the coast at sunset, and the school's forecourt. One page, one picture: no cut and no black ----------
 // The words are in ../../writing/saturday (sat-biancas, sat-arrow, and road: sagittarius for the radio and the forecourt).
-// Steps of Saturday (../../systems/saturday.js): cake (on foot at the vineyard's table), sagittarius (the race), sagittarius-after (the forecourt, then the day's end card for now).
+// Steps of Saturday (../../systems/saturday.js): cake (on foot at the vineyard's table), sagittarius (the race), sagittarius-after (the forecourt, then the school page for Black Tie, ../../opening/blacktie.js).
 // Opened alone, without #m=, or with ?test, there is no story: the page is the race, with the kit's own card at the end.
 const PACE=900;                                           // how much a bend slows Alexander, see corner in ROUTE
 const RADIO=(window.Sign13Data&&Sign13Data.road&&Sign13Data.road.sagittarius)||{grid:[],at:[],near:[],pass:[],back:[],won:[],lost:[]};
@@ -265,12 +265,21 @@ function toRaceCam(){const q=W.tr/3.6,up={pos:[8,96,YZ+24],look:[-120,420,YZ-20]
 function rollCam(args){const k={pos:args[0],look:args[1],f:args[2]},q=sm(0,1,(W.t-W.endT)/2.5);
  if(r.s<SG.gates+60)return arcMix(W.camFrom||k,k,q);
  const a={pos:at(SG.gates+18,-6.5,2.6),look:at(r.s+8,r.x,1.2),f:40};W.rollFrom=W.rollFrom||{...W.lastCam};return arcMix(W.rollFrom,a,sm(0,1,(r.s-SG.gates-60)/40))}
-// at the school: from the avenue side, the two of them by their cars with the front and the tower behind; then the car going down the avenue
+// at the school: from the avenue side, low, the two of them by their cars on the right and the clock tower over them on the left. The aim and the lens are
+// reckoned each frame from where they stand and where the tower stands, so both stay in the picture: while they talk, closer, from their
+// knees to over the dial; before and after the lines, further back, from their feet to the top of the tower. Then the car going down the avenue
 function afterCam(){
- const e=W.eli,al=W.alex,m=al.hide?[e.s,e.x]:[(e.s+al.s)/2,(e.x+al.x)/2],h=heading(SG.stop);
- let pos=at(SG.stop-11.5,-5.2),look=[m[1],m[0],0];pos[2]=height(SG.stop)+1.75;look[2]=height(SG.stop)+1.45;
+ const e=W.eli,al=W.alex,m=al.hide?[e.s,e.x]:[(e.s+al.s)/2,(e.x+al.x)/2],z0=height(SG.stop);
+ const T=W.tower||(W.tower=schoolAt([SCHOOL.gx-SCHOOL.tx,SCHOOL.gy+SCHOOL.GY,0]));
+ W.ck=(W.ck??0)+((W.talking?1:0)-(W.ck??0))*.012;const k=sm(0,1,W.ck);
+ let pos=lerp(at(SG.stop-16,-6.4),at(SG.stop-9.5,-5.6),k);pos[2]=z0+mix(1.3,1.2,k);
+ const P=[m[1],m[0],z0+mix(0,.5,k)],Tp=[T[0],T[1],z0+mix(25,19,k)],dir=v=>{const d=sub(v,pos);return [atan2(d[1],d[0]),atan2(d[2],hypot(d[0],d[1]))]};
+ // their feet (in the talk, their knees) a quarter below the middle of the picture, as the lines are shown under them; the tower's top (in the talk, the top
+ // of the dial) near the top edge
+ const lo=mix(.24,.30,k),[ya,pa]=dir(P),[yb,pb]=dir(Tp),dy=atan2(sin(yb-ya),cos(yb-ya)),yaw=ya+dy*.5,H=max((pb-pa)/(.86+lo),.3),pitch=pa+lo*H,f=clamp(H*360/PI,36,62);
+ let look=add(pos,[20*cos(yaw)*cos(pitch),20*sin(yaw)*cos(pitch),20*sin(pitch)]);
  if(W.leave&&W.leave.d>14){const g=CARS.gt,q=sm(14,40,W.leave.d);const c=at(g.s,g.x,1.0);look=lerp(look,c,q*.85);pos=lerp(pos,at(SG.stop-4,-6.5,2.2),q)}
- return {pos,look,f:W.talking?36:40}}
+ return {pos,look,f}}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));if(b.turn&&d*b.turn<0)d+=b.turn*TAU;
  const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};
 

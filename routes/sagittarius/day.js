@@ -170,9 +170,16 @@ void main(){
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
   N=normalize(N+vec3((g-.5)*.10,(u-.5)*.06,0.)*(1.-wet));
  }else if(k==2||k==4){ // leaves: painted cards, lit through from behind
-  vec4 q=texture(flora,v);if(q.a<.4)discard;float far=smoothstep(40.,260.,d);
+  // far off the sprays' alpha thins out in the small mip levels, so a far crown went to a bare pole: the alpha is raised with the mip level the picture
+  // is read at (from the screen-space change of v), and the cut lowered a little with distance
+  vec2 ts=vec2(textureSize(flora,0)),ddx=dFdx(v*ts),ddy=dFdy(v*ts);float ml=max(0.,.5*log2(max(dot(ddx,ddx),dot(ddy,ddy))));
+  float far=smoothstep(40.,260.,d);vec4 q=texture(flora,v);q.a*=1.+ml*.3;if(q.a<mix(.4,.25,far))discard;
   al=q.rgb*q.rgb*co.rgb*(k==2?1.15:1.);thin=q.r>q.g*1.3&&k==2?0.:1.;N=normalize(mix(N,G,.25));
- }else if(k==3){vec2 p=v;N=relief(0,p,N,d<90.?1.5:0.);float m=texture(road,p*.3).r;al*=M(0,p)*5.2*(.6+.8*m);al=mix(al,vec3(.10,.125,.035)*(.4+m),smoothstep(2.2,0.,co.a<.995?co.a*3.:9.)*.0);}
+ }else if(k==3){vec2 p=v;N=relief(0,p,N,d<90.?1.5:0.);float m=texture(road,p*.3).r;al*=M(0,p)*5.2*(.6+.8*m);
+  // co.a<.995 marks a redwood's bole (The Regents' bark): v.y = -height/3.4; long fibres, a black fire scar at the foot, moss low down
+  if(co.a<.995){float hg=-p.y*3.4,fib=vn2(vec2(p.x*15.,p.y*1.2))*.6+vn2(vec2(p.x*37.,p.y*2.9))*.4,sc=step(.5,vn2(vec2(p.x*1.3+w.x*.7,w.y*.7)));al*=mix(1.,.55+.75*fib,smoothstep(60.,8.,d))*vec3(.96,.80,.70)*.885;
+   float ch=smoothstep(4.5+3.*vn2(vec2(p.x*2.1,1.)),1.,hg)*sc;al=mix(al,vec3(.020,.017,.015)*(.6+.8*fib),ch*.92);
+   al=mix(al,vec3(.075,.10,.03)*(.5+fib),smoothstep(2.4,-.5,hg)*(1.-ch)*.55);ao*=.5+.5*smoothstep(-.5,7.,hg);}}
  else if(k==5){al*=.75+.5*texture(road,v).r;}
  else if(k==6){al=texture(signs,v).rgb;al*=al*co.rgb;shine=.1;}
  else if(k==7){al*=.5;shine=1.;rough=500.;} // glass
@@ -205,6 +212,12 @@ void main(){
  else if(k==18){vec2 p=w.xy;float st=step(.5,fract(v.x/5.2));vec3 t=M(4,p*.16);float l=dot(t,vec3(.45));al=mix(t,vec3(.6,1.,.32)*l,.75)*vec3(.92,1.05,.8)*co.rgb*(.84+.22*st)*(.8+.4*texture(road,p*.05).r);
   vec4 lv=texture(mats,vec3(p*.28,8.));al=mix(al,lv.rgb*lv.rgb,lv.a*smoothstep(.52,.30,texture(road,p*.013).r)*smoothstep(80.,30.,d));thin=.25;}
  else if(k==19){frag=vec4(dyTone(dyHaze(al,w,eye)),1.);return;} // far things with their own light
+ // far land, the city and the bridge, lit by the low sun (horizon() in coast.js): co.a shortens the distance the haze sees, so the ranges one behind the other
+ // still part, paler and bluer as they go; v.y runs up a face to its crest (1), whose edge catches the sun where it faces it; v.x < -.5: a light of its own
+ else if(k==31){vec3 he=eye+(w-eye)*co.a;if(v.x<-.5){frag=vec4(dyTone(dyHaze(al,he,eye)),1.);return;}
+  float t1=vn2(w.xy*.0045),t2=vn2(w.xy*.019+3.),ch=smoothstep(.42,.72,t2*.6+t1*.4+(1.-v.y)*.12);al*=.78+.3*t1;al=mix(al,al*vec3(.40,.44,.34),ch*.75); // dark scrub in patches
+  float sl=max(dot(N,dySunD),0.),rim=smoothstep(.80,1.,v.y)*pow(max(dot(normalize(N.xy+vec2(1e-4)),normalize(dySunD.xy)),0.),1.5);
+  vec3 lc=al*(dySunC*(sl*1.05+rim*.5)+dyAmb(N)*.62);frag=vec4(dyTone(dyHaze(lc,he,eye)),1.);return;}
  else if(k==20){al*=M(7,v)*2.4;}
  else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=.5+l*2.4;} // earth and gravel
  else if(k==23){al*=.82+.18*texture(road,v*2.).r;thin=1.;} // cloth in the sun: umbrellas, linen, the sheet; the light comes through it

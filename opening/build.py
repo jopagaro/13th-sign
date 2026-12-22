@@ -34,7 +34,7 @@ if {'hall','yard'} <= set(only):
 import importlib.util
 def _load(path):
     spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',) if p.exists()]
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py') if p.exists()]
 def make_scene(name):
     scene = src[name][0](read)
     for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene
@@ -70,10 +70,12 @@ if cast:
     z.update(vbin=people['vera'].pop('bin'), vanim=people['vera'].pop('anim'))
     if cast.new:
         z.update(nbin=people['eli']['night'].pop('bin'), nmorph=people['eli']['night'].pop('morph'), eanim=people['eli'].pop('anim'), vmorph=people['vera'].pop('morph'), **{k+'morph': people['cast'][k].pop('morph') for k in ('s', 't')})
+        if 'tux' in people['eli']:
+            z.update(xbin=people['eli']['tux'].pop('bin'), xmorph=people['eli']['tux'].pop('morph'))   # Eli in black tie (people.js: director.tux)
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js') if (r/p).exists())   # they hook into main.js (HOOKS)
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js','blacktie.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
 # Elliot is in the corridor at night too (people.py): who he is first, then the rest

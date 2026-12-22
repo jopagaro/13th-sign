@@ -19,7 +19,9 @@ function treeCard(x,y,z,h){const p=schoolAt([x,y,0]);card(p[0],p[1],p[2]-1,h,'re
 function schoolByDay(place={}){
  const o=place.o||at(0),X0=place.X0??CAMPUS0[0],Y0=place.Y0??CAMPUS0[1],hE=place.h??heading(0),E=[sin(hE),cos(hE)],N=[-cos(hE),sin(hE)];
  // Keep Up's world (where schoolGrounds draws) to campus, campus to this road
- const T=schoolAt=p=>{const X=SCHOOL.gx-p[0]-X0,Y=SCHOOL.gy+SCHOOL.GY-p[1]-Y0;return [o[0]+X*E[0]+Y*N[0],o[1]+X*E[1]+Y*N[1],p[2]+o[2]]},turn=hE+PI/2,own={...K},Q=own.q,cars=typeof PARKED!=='undefined'?PARKED.length:0;
+ const T=schoolAt=p=>{const X=SCHOOL.gx-p[0]-X0,Y=SCHOOL.gy+SCHOOL.GY-p[1]-Y0;return [o[0]+X*E[0]+Y*N[0],o[1]+X*E[1]+Y*N[1],p[2]+o[2]]},turn=hE+PI/2,own={...K},cars=typeof PARKED!=='undefined'?PARKED.length:0;
+ // place.tone(colour, kind): a road's own light may ask for the school's colours another way (Sagittarius: the front in the last sun); without it they go as they are
+ const tone=place.tone,Q=tone?(A,B,C,D,c,k,uv,Nn)=>own.q(A,B,C,D,tone(c,k),k,uv,Nn):own.q;
  // the school stands on one level, and so does the lane below the Lodge Gate as far as it is drawn: the land is laid flat there before the terrain is made
  if(!place.o){const g0=ground,z0=o[2]-.04,box=(v,a,b,f)=>sm(a-f,a,v)*sm(b+f,b,v);
   ground=(x,y)=>{const z=g0(x,y),X=CAMPUS0[0]+y,Y=CAMPUS0[1]-x,w=max(box(X,-85,105,25)*box(Y,-78,58,25),box(X,-14,14,18)*box(Y,-60-(place.lane??90),-60,12));return w>0?mix(z,z0,w):z}}
@@ -50,7 +52,7 @@ function schoolByDay(place={}){
   if(k===26||kind(c))return Q(A,B,C,D,[.44,.58,.30],5,K3(uv,.5));if(k===7)return Q(A,B,C,D,[.95,.90,.74],5);
   Q(A,B,C,D,k===5&&c[0]>.4?[1.0,.92,.78]:day(c),5,k===5?K3(uv,.2):uv)};
  K.q4=(A,B,C,D,a,b,c,d,col,k)=>{const f=.10+.12*hsh(round(A[0]),round(A[1]));own.q4(T(A),T(B),T(C),T(D),a,b,c,d,[0,f*.5,.1,1],1,[0,0,1])};
- K.post=(P,R,r,c,n=6,r2=r,k=0)=>own.post(T(P),T(R),r,k===34?GILT:day(c),n,r2,5);
+ K.post=(P,R,r,c,n=6,r2=r,k=0)=>{const col=k===34?GILT:day(c);own.post(T(P),T(R),r,tone?tone(col,5):col,n,r2,5)};
  K.lamp=K.glow=()=>{};
  try{schoolGrounds(place.o?{front:true,...place}:{front:true,split:-118,lane:90,...place})}finally{Object.assign(K,own);delete K.lamp;delete K.glow}
  // the cars Keep Up parks there: its street cars are the night's; the same places, this road's meshes. The first two bays are Charlie's and Sebastian's,

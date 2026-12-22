@@ -146,6 +146,19 @@
    ]
   },
   {
+   "id": "julian-outside",
+   "at": "18:52",
+   "trigger": "Outside Fitz's door, as Julian asked.",
+   "messages": [
+    {
+     "from": "eli",
+     "text": "outside his door",
+     "to": "julian",
+     "delay": 800
+    }
+   ]
+  },
+  {
    "id": "fitz-tux",
    "at": "19:05",
    "trigger": "Eli is back in 207 with the tuxedo, pants included.",

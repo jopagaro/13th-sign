@@ -14,10 +14,11 @@ vec3 daysky(vec3 rd,float fine){float up=max(rd.z,0.),md=max(dot(rd,MOON),0.);ve
  vec2 q=rd.xy/(up+.16)*.9;float a=fbm(q*vec2(.9,1.7)+vec2(7.,2.)),cl=smoothstep(.46,.80,a)*smoothstep(.02,.22,rd.z);c=mix(c,HOR*1.12+MOONC*.22*pow(md,4.),cl*.55);
  if(fine>.5)c+=MOONC*3.*smoothstep(.9993,.9997,dot(rd,MOON));return c;}
 vec3 sky(vec3 rd,float fine){if(day>.5)return daysky(rd,fine);float up=max(rd.z,0.);vec3 c=mix(vec3(.066,.094,.175),vec3(.010,.019,.062),pow(up,.5));float md=max(dot(rd,MOON),0.);
+ float glo=clamp(dot(HOR,vec3(1.)),0.,1.);vec2 az=normalize(rd.xy+vec2(1e-5));c+=HOR*pow(1.-up,4.5)*(.35+.65*pow(max(dot(az,vec2(-.966,-.258)),0.),2.))+ZEN*pow(1.-up,1.5);   // dusk's afterglow (HOR, ZEN are zero at night)
  c+=vec3(.16,.22,.36)*pow(md,60.)*.8+vec3(.05,.068,.11)*pow(md,5.);
  vec2 q=rd.xy/(up+.22)*1.3;float cl=smoothstep(.42,.78,fbm(q+vec2(3.,1.)));c=mix(c,vec3(.055,.075,.125)+vec3(.16,.2,.3)*pow(md,9.),cl*.75*smoothstep(.0,.2,rd.z));
- if(fine>.5){vec3 sd=floor(rd*430.);float s=h(sd.xy+sd.z*7.3);c+=vec3(.8,.87,1.)*step(.9985,s)*(.35+.65*h(sd.yz))*smoothstep(.06,.3,rd.z)*(1.-cl)*.9;
-  float m=smoothstep(.99937,.99952,dot(rd,MOON));c=mix(c,vec3(1.5,1.56,1.62)*(.74+.34*fbm(rd.xy*55.+2.)),m*(1.-.45*cl));}
+ if(fine>.5){vec3 sd=floor(rd*430.);float s=h(sd.xy+sd.z*7.3);c+=(1.-glo)*vec3(.8,.87,1.)*step(.9985,s)*(.35+.65*h(sd.yz))*smoothstep(.06,.3,rd.z)*(1.-cl)*.9;
+  float m=smoothstep(.99937,.99952,dot(rd,MOON));c=mix(c,vec3(1.5,1.56,1.62)*(.74+.34*fbm(rd.xy*55.+2.)),m*(1.-.45*cl)*(1.-glo));}
  return c;}`;
 const LIGHT=`uniform vec4 L[NL],LB[NL];uniform vec3 LC[NL];uniform vec4 spot;uniform vec3 who;uniform vec4 whob;uniform float lampK;uniform vec3 AMB0,AMB1,FOGC,FOGG,FOGD;
 uniform sampler2DShadow smap,dmap;uniform highp usampler2D grid;uniform mat4 sm,dm;

@@ -1,7 +1,8 @@
 // ---------- the back stair (backstair/): the green door between the quad and North Hall, and the door at the top of the stair ----------
 // By day, once it is unlocked (BACKSTAIR.unlock(), kept in the save as shortcut.back), both swing open as he comes near and shut behind him. At night the stair is shut to everybody.
 const BACKSTAIR=(()=>{const FLAG='shortcut.back',top={a:0,to:0};let G=null,C=null,H=null,Y=null,using=false,way=false,hold=false;
- const alive=()=>!!(G&&scenes.hall&&scenes.yard&&!scenes.hall.gone&&!scenes.yard.gone),day=()=>director.day&&!director.home,isOpen=()=>!!$S.flag(FLAG);
+ const alive=()=>!!(G&&scenes.hall&&scenes.yard&&!scenes.hall.gone&&!scenes.yard.gone),day=()=>director.day&&!director.home&&!director.carrow,          // in Carrow House (blacktie.js) the corridor is not North Hall's: no green door
+ isOpen=()=>!!$S.flag(FLAG);
  const inStair=p=>p.x<H.BXT+.95-.05&&p.y>37;                                  // he, or the camera: a point in the hall that is past the corridor's wall
  const free_=(a,o)=>!a.open.length&&!o.open.length;
  function swingTop(on){if(top.to===on)return;top.to=on;doorSound(on?'open':'close',{gain:on?.45:.35})}

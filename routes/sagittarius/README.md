@@ -52,6 +52,8 @@ Measured in the hidden browser with `pilot.js` (9440 m to the gates, about 3 min
 | the same with 2.5 s off the throttle on the hill | lost by 2.2 m (192.0 s) |
 | sloppy (never over 22 m/s) | lost by about 3.6 km |
 
+Measured again after the art pass (redwoods, far land, roadside; the road and the drivers unchanged): clean line won by 5.9 m (191.1 s); 2.5 s off the throttle on the hill lost, 17 m behind when he crossed (192.2 s).
+
 Earlier settings for comparison: with `GTM` 1.30 and 2 % off up the hill a clean line won by 31 m and 2.5 s off still won by 5 m; with the kit's opponent unchecked he took the hairpins at 30 m/s and won by 150 m. The oncoming traffic on the highway (kit `traffic`, one lane, sparse) costs a driver who cuts the bends into the other lane: the first pilot, which ignored it, lost 20 to 40 m at each meeting.
 
 ## On foot
@@ -65,17 +67,18 @@ As Taurus: WASD or the arrows walk, Shift runs, E talks. Everyone is where Tauru
 | `plan.js` | the marks `SG`, the bends and heights of the new road |
 | `day.js` | Taurus's daylight kit, copied and changed: the sun at ten past five, a sunset sky (gold to the west, violet and blue round the rest), warmer haze, Cancer's sea (with the sun's track on it), creek, coast ground (k 30) and sand, the surf |
 | `road.js` | the road from the yard on (replaces Taurus's track from 170 m), widths, lines and shoulders by section, the junction's south arm and the shore road east, the coastline, the ground (`ground()`), the paving, verges, rails, guide posts, chevrons, boards, telephone poles |
-| `coast.js` | the ground in tiles, the surf line, sea stacks, what grows by the road (scrub, oaks in the canyon, cypress windbreaks, rocks), the creek bridge, the gas station, and far off: headlands across the bay's mouth, the far shore and the city, the bridge, the ranges inland, sails |
-| `school.js` | School Hill's redwoods; the shared school front (`schoolByDay`), its trees drawn in this road's redwoods and gold maples, its faculty cars as `CARS` |
+| `coast.js` | the ground in tiles, the surf line, sea stacks, what grows by the road (scrub, oaks in the canyon, cypress windbreaks, rocks), the creek bridge, the gas station, and far off (`horizon()`): five layers of headlands across the bay's mouth, the far shore and the city, the bridge, the ranges inland, sails, all lit by the low sun (k 31 in `day.js`, below) |
+| `roadside.js` | along the highway: three gravel turnouts and the vista point on the sea side (the rail stops there, `railGap()`), ranch driveways with mailboxes, two ranch gates behind cattle guards with barbed wire along the hill, four more cypress windbreaks, two parked cars (`parkedCars()`), spray at the stacks and the foot of the bluffs; the VISTA POINT, CATTLE GUARD and SLOWER TRAFFIC USE TURNOUTS boards (rows 8 to 10 of the signs picture). Its own random stream, so nothing else on the page moves |
+| `school.js` | School Hill's coast redwoods (The Regents' fluted bole, a high, narrow, ragged crown of sprays in tiers; cheaper ones far up the hill); the shared school front (`schoolByDay`) in the evening's colours (`eveningTone`), its trees drawn in this road's redwoods and gold maples, its faculty cars as `CARS` |
 | `story.js` | the link with the mission, the cake, the phases (walk, to the race, race, after), the talks, Alexander's driving, the radio, the cameras |
 | `world.js`, `build.js` | `ROUTE`; puts it together; the signs picture (Taurus's rows, then the highway, school, junction, chevron and gas boards) |
 | `pilot.js` | a scripted driver for tests (Taurus's, with this road's width and an eye on the traffic), not in the page |
 
-No change to `racekit/` or to `routes/taurus/`.
+No change to `racekit/` or to `routes/taurus/`. One option added to `../regents/academy.js` (`tone`, below); without it the Regents page is as it was.
 
 ## The school
 
-The Front Gates, the avenue, the forecourt and Main's east front are the shared ones: `schoolGrounds()` in `../keep-up/academy.js`, placed and lit for day by `schoolByDay()` in `../regents/academy.js` (both in `files.txt`), so this road and the Regents road show the same school. `school()` in `school.js` calls `schoolByDay({o: the gates at forecourt level, X0: 427.2, Y0: -5.8, h: campus east back down the avenue, only: 'front', avenue: 392, gates: 392, clock: [5, 16]})`. The `clock` option (the hands' time) was added to `schoolByDay` for this; without it the dial reads eleven as before. The trees the builder asks for (`crown`, `treeCard`, `maple`) are kept and drawn after it in this road's redwoods and gold maples; the cars it parks in faculty parking (`PARKED`) stand here as `CARS`. The shared school stands on one level, so the avenue is level from the gates to the forecourt and the climb ends at that height. `campusFlat()` in `school.js` lays the land flat round it.
+The Front Gates, the avenue, the forecourt and Main's east front are the shared ones: `schoolGrounds()` in `../keep-up/academy.js`, placed and lit for day by `schoolByDay()` in `../regents/academy.js` (both in `files.txt`), so this road and the Regents road show the same school. `school()` in `school.js` calls `schoolByDay({o: the gates at forecourt level, X0: 427.2, Y0: -5.8, h: campus east back down the avenue, only: 'front', avenue: 392, gates: 392, clock: [5, 16]})`. The `clock` option (the hands' time) was added to `schoolByDay` for this; without it the dial reads eleven as before. So was `tone(colour, kind)`: every colour the builder lays down goes through it first. Here `eveningTone()` takes the brick darker and greyer (in the orange sun it glowed), brings the white stone trim, the gate piers and the slate down to a warm grey limestone, so the front reads as brick and stone in the last sun; the Regents morning passes no `tone` and is unchanged. The trees the builder asks for (`crown`, `treeCard`, `maple`) are kept and drawn after it in this road's redwoods and gold maples; the cars it parks in faculty parking (`PARKED`) stand here as `CARS`. The shared school stands on one level, so the avenue is level from the gates to the forecourt and the climb ends at that height. `campusFlat()` in `school.js` lays the land flat round it.
 
 The climb from the bay to the gates is not the Regents road metre for metre (that one goes down the other side of the hill to Ellery Cove).
 
@@ -85,7 +88,6 @@ The climb from the bay to the gates is not the Regents road metre for metre (tha
 - The Ford GT is the `aria` mesh in silver.
 - The script used to have Eli say the school is "fifty miles"; the road is 9.8 km (about six miles); Eli now says "That's the other end of the coast."
 - Getting in and out of the cars has no animation (as Taurus): people appear at the doors.
-- The shared school's brick and stone are lit by a sunset here, so the front glows orange and the white stone trim is very bright; the gate piers read almost white in the low sun.
-- The redwoods are cards of the vineyard's cypress picture, darkened, on thick trunks; near the road they read as tall dark spires more than redwoods.
-- The headlands, the far shore, the city and the bridge are flat self-lit shapes in the haze, convincing at distance only.
-- The talk camera in the forecourt looks at the two of them from the avenue side, so the tower is often out of the frame.
+- The redwoods cost about 0.5 ms a frame on the hill over the old cards (about 1.26 million quads in the page against 1.04). Far up the hill their sprays are alpha-tested cards; `day.js` (k 2 and 4) raises the sprays' alpha with the mip level they are read at and lowers the cut a little with distance, so far crowns stay crowns (the shadow pass keeps the old cut). The furthest still read thinner than the near ones.
+- The city and the bridge are 6 to 12 km off and still mostly haze; the headlands' layers part but the furthest two are close in tone.
+- To keep the clock tower in the forecourt picture the talk camera is wide (up to 62 degrees) and low; the two of them are small in it.

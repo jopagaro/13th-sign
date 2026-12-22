@@ -2451,8 +2451,8 @@ function roadFX(t,F){
 /* The 13th Sign · Saturday, October 14 2006: the steps of the day, in order (data only). Load it after friday.js; the words are in
  * ../writing/saturday/dialogue-saturday.js (written from SCRIPT.md there). The fields of a step are explained at the top of friday.js.
  * Built so far: the morning, the table in Ellery Cove, Cancer (the coast road, the Solarium, the lighthouse and back), Taurus (the road inland,
- * the vineyard, a lap of its road) and Sagittarius (cake at the vineyard, the coast highway at sunset, the school's forecourt). The next steps (Black Tie, Libra,
- * Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
+ * the vineyard, a lap of its road), Sagittarius (cake at the vineyard, the coast highway at sunset, the school's forecourt) and Black Tie (the school page again: North Hall,
+ * Room 207, Carrow House). The next steps (Libra, Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
 (function (root) {
   'use strict';
   const D = root.Sign13Data = root.Sign13Data || {};
@@ -2471,7 +2471,7 @@ function roadFX(t,F){
     end: { mission: 'saturday', title: 'The 13th Sign', sub: 'Saturday goes on', menu: '../PLAY.html', credit: ((D.missionMeta.friday || {}).end || {}).credit }
   };
 
-  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), taurus.won and taurus.time the same, sagittarius.won and sagittarius.time the same, sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
+  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), taurus.won and taurus.time the same, sagittarius.won and sagittarius.time the same, sat.essay (he has the essay), sat.mailed (it is in the pile), bt.tux, bt.ashby, bt.brooks, bt.tripp (Black Tie, below), dlg.<id> for what has been said. */
   D.missions.saturday = [
     {
       id: 'sat-morning', scene: OPENING, mode: 'onfoot', title: 'Morning After', time: '09:30', loc: 'academy', place: 'Room 207',
@@ -2534,8 +2534,29 @@ function roadFX(t,F){
       objective: 'Race Alexander to your school · he follows your lead'
     },
     {
-      // in at the Front Gates and up the avenue: the forecourt, the last words, Alexander away down the avenue
+      // in at the Front Gates and up the avenue: the forecourt, the last words, Alexander away down the avenue. Then the school page: Black Tie
       id: 'sagittarius-after', scene: SAGITTARIUS, mode: 'cine', time: '17:16', loc: 'academy', place: 'Redwood Academy',
+      objective: ''
+    },
+    // ------------------------------------------------------------ 6:30 PM · Black Tie (../opening/blacktie.js): all on the school page, one walk.
+    // The quad and Mrs. Caldwell at North Hall's front doors, Room 207 and the empty hanger, across the quad to Carrow House (North Hall's own corridor and stairs,
+    // other people in them), past Ashby at the foot of the stairs, Fitz upstairs in the tux, back to 207 and the tie. Flags: bt.tux (he has it), bt.ashby ('talked' or 'sneaked'),
+    // bt.brooks / bt.tripp (who caught him, if anybody)
+    {
+      id: 'bt-card', scene: OPENING, mode: 'onfoot', title: 'Black Tie', time: '18:30', loc: 'academy', place: 'The quad',
+      objective: S => S.flag('dlg.sat-card') ? 'Go up to Room 207 · Darius is waiting to dress you' : 'Mrs. Caldwell has something for you · North Hall’s front doors'
+    },
+    {
+      id: 'bt-hanger', scene: OPENING, mode: 'onfoot', time: '18:36', loc: 'academy', place: 'Room 207',
+      objective: S => S.flag('dlg.sat-hanger') ? 'Get your tux back from Fitz · Carrow House, across the quad' : 'Show Darius the tux'
+    },
+    {
+      id: 'bt-carrow', scene: OPENING, mode: 'onfoot', time: '18:45', loc: 'academy', place: 'Carrow House',
+      objective: S => S.flag('bt.tux') ? 'Take the tux back to Room 207 · North Hall' : 'Get your tux back from Fitz · Carrow House, upstairs'
+    },
+    {
+      // back in 207 with the tux, pants included: Fitz texts, Darius does the tie. Then on to dinner at the Beaumonts' (Libra, 8:00 PM, not built yet: the day's end card)
+      id: 'bt-dressed', scene: OPENING, mode: 'onfoot', time: '19:05', loc: 'academy', place: 'Room 207',
       objective: ''
     }
   ];
@@ -3580,6 +3601,10 @@ function roadFX(t,F){
     {"from": "charlie", "text": "bro", "delay": 1110},
     {"from": "charlie", "text": "MY FACE FEELS WEIRD", "delay": 2230}
   ];
+  // 18:52 · Outside Fitz's door, as Julian asked.
+  D.texts["julian-outside"] = [
+    {"from": "eli", "text": "outside his door", "to": "julian", "delay": 800}
+  ];
   // 19:05 · Eli is back in 207 with the tuxedo, pants included.
   D.texts["fitz-tux"] = [
     {"from": "fitz", "text": "hey man", "delay": 800},
@@ -3880,9 +3905,16 @@ void main(){
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
   N=normalize(N+vec3((g-.5)*.10,(u-.5)*.06,0.)*(1.-wet));
  }else if(k==2||k==4){ // leaves: painted cards, lit through from behind
-  vec4 q=texture(flora,v);if(q.a<.4)discard;float far=smoothstep(40.,260.,d);
+  // far off the sprays' alpha thins out in the small mip levels, so a far crown went to a bare pole: the alpha is raised with the mip level the picture
+  // is read at (from the screen-space change of v), and the cut lowered a little with distance
+  vec2 ts=vec2(textureSize(flora,0)),ddx=dFdx(v*ts),ddy=dFdy(v*ts);float ml=max(0.,.5*log2(max(dot(ddx,ddx),dot(ddy,ddy))));
+  float far=smoothstep(40.,260.,d);vec4 q=texture(flora,v);q.a*=1.+ml*.3;if(q.a<mix(.4,.25,far))discard;
   al=q.rgb*q.rgb*co.rgb*(k==2?1.15:1.);thin=q.r>q.g*1.3&&k==2?0.:1.;N=normalize(mix(N,G,.25));
- }else if(k==3){vec2 p=v;N=relief(0,p,N,d<90.?1.5:0.);float m=texture(road,p*.3).r;al*=M(0,p)*5.2*(.6+.8*m);al=mix(al,vec3(.10,.125,.035)*(.4+m),smoothstep(2.2,0.,co.a<.995?co.a*3.:9.)*.0);}
+ }else if(k==3){vec2 p=v;N=relief(0,p,N,d<90.?1.5:0.);float m=texture(road,p*.3).r;al*=M(0,p)*5.2*(.6+.8*m);
+  // co.a<.995 marks a redwood's bole (The Regents' bark): v.y = -height/3.4; long fibres, a black fire scar at the foot, moss low down
+  if(co.a<.995){float hg=-p.y*3.4,fib=vn2(vec2(p.x*15.,p.y*1.2))*.6+vn2(vec2(p.x*37.,p.y*2.9))*.4,sc=step(.5,vn2(vec2(p.x*1.3+w.x*.7,w.y*.7)));al*=mix(1.,.55+.75*fib,smoothstep(60.,8.,d))*vec3(.96,.80,.70)*.885;
+   float ch=smoothstep(4.5+3.*vn2(vec2(p.x*2.1,1.)),1.,hg)*sc;al=mix(al,vec3(.020,.017,.015)*(.6+.8*fib),ch*.92);
+   al=mix(al,vec3(.075,.10,.03)*(.5+fib),smoothstep(2.4,-.5,hg)*(1.-ch)*.55);ao*=.5+.5*smoothstep(-.5,7.,hg);}}
  else if(k==5){al*=.75+.5*texture(road,v).r;}
  else if(k==6){al=texture(signs,v).rgb;al*=al*co.rgb;shine=.1;}
  else if(k==7){al*=.5;shine=1.;rough=500.;} // glass
@@ -3915,6 +3947,12 @@ void main(){
  else if(k==18){vec2 p=w.xy;float st=step(.5,fract(v.x/5.2));vec3 t=M(4,p*.16);float l=dot(t,vec3(.45));al=mix(t,vec3(.6,1.,.32)*l,.75)*vec3(.92,1.05,.8)*co.rgb*(.84+.22*st)*(.8+.4*texture(road,p*.05).r);
   vec4 lv=texture(mats,vec3(p*.28,8.));al=mix(al,lv.rgb*lv.rgb,lv.a*smoothstep(.52,.30,texture(road,p*.013).r)*smoothstep(80.,30.,d));thin=.25;}
  else if(k==19){frag=vec4(dyTone(dyHaze(al,w,eye)),1.);return;} // far things with their own light
+ // far land, the city and the bridge, lit by the low sun (horizon() in coast.js): co.a shortens the distance the haze sees, so the ranges one behind the other
+ // still part, paler and bluer as they go; v.y runs up a face to its crest (1), whose edge catches the sun where it faces it; v.x < -.5: a light of its own
+ else if(k==31){vec3 he=eye+(w-eye)*co.a;if(v.x<-.5){frag=vec4(dyTone(dyHaze(al,he,eye)),1.);return;}
+  float t1=vn2(w.xy*.0045),t2=vn2(w.xy*.019+3.),ch=smoothstep(.42,.72,t2*.6+t1*.4+(1.-v.y)*.12);al*=.78+.3*t1;al=mix(al,al*vec3(.40,.44,.34),ch*.75); // dark scrub in patches
+  float sl=max(dot(N,dySunD),0.),rim=smoothstep(.80,1.,v.y)*pow(max(dot(normalize(N.xy+vec2(1e-4)),normalize(dySunD.xy)),0.),1.5);
+  vec3 lc=al*(dySunC*(sl*1.05+rim*.5)+dyAmb(N)*.62);frag=vec4(dyTone(dyHaze(lc,he,eye)),1.);return;}
  else if(k==20){al*=M(7,v)*2.4;}
  else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=.5+l*2.4;} // earth and gravel
  else if(k==23){al*=.82+.18*texture(road,v*2.).r;thin=1.;} // cloth in the sun: umbrellas, linen, the sheet; the light comes through it
@@ -5067,7 +5105,9 @@ function treeCard(x,y,z,h){const p=schoolAt([x,y,0]);card(p[0],p[1],p[2]-1,h,'re
 function schoolByDay(place={}){
  const o=place.o||at(0),X0=place.X0??CAMPUS0[0],Y0=place.Y0??CAMPUS0[1],hE=place.h??heading(0),E=[sin(hE),cos(hE)],N=[-cos(hE),sin(hE)];
  // Keep Up's world (where schoolGrounds draws) to campus, campus to this road
- const T=schoolAt=p=>{const X=SCHOOL.gx-p[0]-X0,Y=SCHOOL.gy+SCHOOL.GY-p[1]-Y0;return [o[0]+X*E[0]+Y*N[0],o[1]+X*E[1]+Y*N[1],p[2]+o[2]]},turn=hE+PI/2,own={...K},Q=own.q,cars=typeof PARKED!=='undefined'?PARKED.length:0;
+ const T=schoolAt=p=>{const X=SCHOOL.gx-p[0]-X0,Y=SCHOOL.gy+SCHOOL.GY-p[1]-Y0;return [o[0]+X*E[0]+Y*N[0],o[1]+X*E[1]+Y*N[1],p[2]+o[2]]},turn=hE+PI/2,own={...K},cars=typeof PARKED!=='undefined'?PARKED.length:0;
+ // place.tone(colour, kind): a road's own light may ask for the school's colours another way (Sagittarius: the front in the last sun); without it they go as they are
+ const tone=place.tone,Q=tone?(A,B,C,D,c,k,uv,Nn)=>own.q(A,B,C,D,tone(c,k),k,uv,Nn):own.q;
  // the school stands on one level, and so does the lane below the Lodge Gate as far as it is drawn: the land is laid flat there before the terrain is made
  if(!place.o){const g0=ground,z0=o[2]-.04,box=(v,a,b,f)=>sm(a-f,a,v)*sm(b+f,b,v);
   ground=(x,y)=>{const z=g0(x,y),X=CAMPUS0[0]+y,Y=CAMPUS0[1]-x,w=max(box(X,-85,105,25)*box(Y,-78,58,25),box(X,-14,14,18)*box(Y,-60-(place.lane??90),-60,12));return w>0?mix(z,z0,w):z}}
@@ -5098,7 +5138,7 @@ function schoolByDay(place={}){
   if(k===26||kind(c))return Q(A,B,C,D,[.44,.58,.30],5,K3(uv,.5));if(k===7)return Q(A,B,C,D,[.95,.90,.74],5);
   Q(A,B,C,D,k===5&&c[0]>.4?[1.0,.92,.78]:day(c),5,k===5?K3(uv,.2):uv)};
  K.q4=(A,B,C,D,a,b,c,d,col,k)=>{const f=.10+.12*hsh(round(A[0]),round(A[1]));own.q4(T(A),T(B),T(C),T(D),a,b,c,d,[0,f*.5,.1,1],1,[0,0,1])};
- K.post=(P,R,r,c,n=6,r2=r,k=0)=>own.post(T(P),T(R),r,k===34?GILT:day(c),n,r2,5);
+ K.post=(P,R,r,c,n=6,r2=r,k=0)=>{const col=k===34?GILT:day(c);own.post(T(P),T(R),r,tone?tone(col,5):col,n,r2,5)};
  K.lamp=K.glow=()=>{};
  try{schoolGrounds(place.o?{front:true,...place}:{front:true,split:-118,lane:90,...place})}finally{Object.assign(K,own);delete K.lamp;delete K.glow}
  // the cars Keep Up parks there: its street cars are the night's; the same places, this road's meshes. The first two bays are Charlie's and Sebastian's,
@@ -5309,7 +5349,7 @@ function furniture(){
   for(let s=SG.lane+60;s<SG.junc-60;s+=4){const r=at(s,-11),l=at(s,11),zr=ground(r[0],r[1]),zl=ground(l[0],l[1]),z=height(s);if(zl<z-3.5&&s%8===0)rail(s,s+8,-(pavedAt(s)+.6));if(zr<z-3.5&&s%8===0)rail(s,s+8,pavedAt(s)+.6)}
   K.put();
   // the coast highway: the rail along the sea side, guide posts on the other, poles on the hill side
-  for(let s=SG.hwy;s<SG.fork;s+=8){if(s>5700&&s<5990)continue;rail(s,s+8,-(pavedAt(s)+.55));if(s%40===0)guide(s,pavedAt(s)+.9);if(s%240===0)K.put()}
+  for(let s=SG.hwy;s<SG.fork;s+=8){if(s>5700&&s<5990||railGap(s))continue;rail(s,s+8,-(pavedAt(s)+.55));if(s%40===0)guide(s,pavedAt(s)+.9);if(s%240===0)K.put()}
   // the climb to the school: rails where the hill falls away, chevrons round the hairpins, guide posts
   for(let s=SG.climb+20;s<SG.gates-40;s+=8){const r=at(s,-10),l=at(s,10),z=height(s);if(ground(r[0],r[1])<z-2.5)rail(s,s+8,-(pavedAt(s)+.6));if(ground(l[0],l[1])<z-2.5)rail(s,s+8,pavedAt(s)+.6);if(s%48===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
   for(const [a,b,d] of SGBENDS)if(a>=SG.climb-80&&abs(d)>60){const e=d>0?-1:1;for(let s=a+4;s<b;s+=14)chevrons(s,e*(pavedAt(s)+1.4),d)}
@@ -5449,36 +5489,171 @@ function station(){K.group({far:1400},()=>{const {box,post,q}=K,F=K.frame(GAS.s,
  const S_=K.frameAt(Fz(-12,0,0),heading(GAS.s));box(S_,-3.5,-6,0,3.5,6,3.4,[.92,.86,.74],5);q(S_(3.51,-4.5,2.6),S_(3.51,3,2.6),S_(3.51,3,.7),S_(3.51,-4.5,.7),[1.5,1.2,.8],19);box(S_,3.5,4,0,3.56,5.2,2.3,[.35,.24,.16],5);
  // the price board high on its pole by the road
  const B=K.frameAt(Fz(9,-20,0),heading(GAS.s));post(B(0,0,0),B(0,0,8.5),.16,[.55,.56,.58],6);q(B(-1.6,-.1,10.4),B(1.6,-.1,10.4),B(1.6,-.1,7.6),B(-1.6,-.1,7.6),[1,1,1],6,[.002,7*.0625+.002,.25,8*.0625-.002]);q(B(1.6,.1,10.4),B(-1.6,.1,10.4),B(-1.6,.1,7.6),B(1.6,.1,7.6),[1,1,1],6,[.002,7*.0625+.002,.25,8*.0625-.002])})}
-// ----- far off: the coast going on north past the bay's mouth, headland behind headland; the ranges inland; across the bay the city, its lights coming on, and the long bridge -----
+// ----- far off: the coast going on north past the bay's mouth, headland behind headland; the ranges inland; across the bay the city in the last sun, and the long bridge -----
+// All lit by the low sun (k 31 in day.js), not self-lit: each range is a face from its foot up to a crest set back from it, with spurs and gullies down it, so the
+// west-facing spurs catch the sun and the gullies stay dark; the crest's edge lights where it faces the sun. Aerial perspective: each layer back is paler and bluer,
+// and its haze is reckoned over a shorter distance (co.a) so that five layers one behind the other still part instead of all going to the haze's colour.
+// P(t): the foot's line (t 0 to 1), B: the way back into the land (a unit vector), H(t): the crest's height, deep: metres from the foot to the crest
+function farRange(P,B,n,H,deep,col,hz,id,z0=-30,dp=()=>1){
+ const U=[0,.035,.16,.40,.70,1],sp=t=>(vn(t*n/7+id,id*1.3)-.5)+.5*(vn(t*n/2.6+id*3,id)-.5),G=[];
+ for(let i=0;i<=n;i++){const t=i/n,f=P(t),b=B(t),h=H(t),s=sp(t),row=[],dd=deep*dp(t);
+  for(const u of U){const bulge=sin(PI*min(1,u*1.25)),d=u*dd+s*dd*.32*bulge,zz=u===0?z0:h*(.30+.70*(1-(1-(u-.035)/.965)**1.6))+s*h*.16*bulge;row.push([f[0]+b[0]*d,f[1]+b[1]*d,zz])}G.push(row)}
+ const nrm=(i,j)=>{const a=G[max(0,i-1)][j],b=G[min(n,i+1)][j],c=G[i][max(0,j-1)],d=G[i][min(U.length-1,j+1)];let N=unit(cross(sub(b,a),sub(d,c)));if(N[2]<0)N=mul(N,-1);return N};
+ const NN=G.map((r,i)=>r.map((_,j)=>nrm(i,j)));
+ for(let i=0;i<n;i++)for(let j=0;j<U.length-1;j++){const k=.90+.2*vn(i*.7+id,j*1.3),dk=j<2?.82:1,cA=[...mul(col,k*dk),hz],cB=[...mul(col,k*(j+1<2?.82:1)),hz];
+  K.q4(G[i][j+1],G[i+1][j+1],G[i+1][j],G[i][j],[0,U[j+1]],[0,U[j+1]],[0,U[j]],[0,U[j]],[cB,cB,cA,cA],31,[NN[i][j+1],NN[i+1][j+1],NN[i+1][j],NN[i][j]])}}
+// a headland running out to sea from o (inland end) along dir for len metres, its back to the north-east; it climbs from the sea in bluffs and is highest inland
+function headland(o,dir,len,h0,col,hz,id,n=90){const A=[sin(dir),cos(dir)],B=[cos(dir),-sin(dir)],ph=id*.013;
+ const H=t=>{const q=t*6+ph,f=q-floor(q);return h0*(.30+.62*sm(1,.45,t)*(.55+.45*sm(0,.3,t))+.16*vn(t*9+id,id)+.07*vn(t*31,id+2)+.04*vn(t*90,id+5))*(.82+.18*sm(0,.12,f)*sm(1,.8,f))*(.12+.88*sm(1,.94,t))+2};
+ // at its seaward end the land narrows and drops in a last bluff to the water, so its end is a point and not a cut
+ farRange(t=>[o[0]+A[0]*len*t,o[1]+A[1]*len*t],()=>B,n,H,h0*2.6,col,hz,id,-30,t=>.18+.82*sm(1,.9,t))}
+// a tower in the city across the bay (after The Regents' tower()): a box whose west face takes the sun, bands of glass and stone up it, now and then a crown on top
+function cityTower(x,y,w,dpt,h,c,id){const {q}=K,glass=hsh(id,7)<.45,band=3.4*(2+floor(hsh(id,6)*2)),hz=.30,base=c,dark=lerp(c,[.26,.30,.40],glass?.55:.3);
+ const F=(u,v,z)=>[x+u,y+v,z];
+ const face=(A,B,N,lit)=>{for(let z=-5;z<h-.01;z+=band){const zm=min(h,z+band*.6),z1=min(h,z+band);const g=[...mul(dark,lit?(glass?1.35:1):1),hz],s=[...base,hz];
+  q([A[0],A[1],zm],[B[0],B[1],zm],[B[0],B[1],z],[A[0],A[1],z],g,31,[0,0,0,0],N);if(z1>zm)q([A[0],A[1],z1],[B[0],B[1],z1],[B[0],B[1],zm],[A[0],A[1],zm],s,31,[0,0,0,0],N)}};
+ face([x,y],[x+w,y],[0,-1,0],0);face([x,y+dpt],[x,y],[-1,0,0],1);q([x,y+dpt,h],[x+w,y+dpt,h],[x+w,y,h],[x,y,h],[...mul(base,.9),hz],31,[0,0,0,0],[0,0,1]);
+ if(h>70&&hsh(id,8)<.45){const w2=w*(.4+.2*hsh(id,9)),h2=h*(.08+.1*hsh(id,10)),o=[x+(w-w2)/2,y+(dpt-w2)/2];q([o[0],o[1],h+h2],[o[0]+w2,o[1],h+h2],[o[0]+w2,o[1],h],[o[0],o[1],h],[...base,hz],31,[0,0,0,0],[0,-1,0]);q([o[0],o[1]+w2,h+h2],[o[0],o[1],h+h2],[o[0],o[1],h],[o[0],o[1]+w2,h],[...mul(base,1.1),hz],31,[0,0,0,0],[-1,0,0])}
+ // windows already lit inside, a few, on the shaded south face
+ if(hsh(id,12)<.55)for(let k=0;k<4+h/12;k++){const u=x+2+hsh(id,k*3)*(w-4),z=3+hsh(k,id)*(h-6);q([u,y-.6,z+1.1],[u+1.5,y-.6,z+1.1],[u+1.5,y-.6,z],[u,y-.6,z],[1.9,1.3,.62,hz],31,[-1,0,-1,0],[0,-1,0])}}
 function horizon(){
  K.group({far:4e4,flat:1},()=>{
-  // headlands across the mouth of the bay, north and north-west, paler as they go: each a ridge running out to sea and dropping into it
-  const ridge=(o,dir,len,h0,c,id)=>{const n=40,R=[-sin(dir+PI/2),-cos(dir+PI/2)];for(let i=0;i<n;i++){const t=i/n,t2=(i+1)/n,z=t_=>h0*(sm(1,.55,t_))*(.55+.45*sm(0,.35,t_))*(.8+.35*vn(t_*7+id,id))+6*vn(t_*30,id),P=(t_,hh)=>[o[0]+sin(dir)*len*t_,o[1]+cos(dir)*len*t_,hh];
-   const k=.96+.08*vn(t*20,id);K.q4(P(t,z(t)),P(t2,z(t2)),P(t2,-30),P(t,-30),[0,0],[0,0],[0,0],[0,0],[mul(c,k),mul(c,k),mul(c,1.08),mul(c,1.08)],19,[0,0,1])}};
-  for(const [x,y,dir,len,h,c] of [[-3200,10400,-1.25,3200,240,[.30,.24,.26]],[-2600,12600,-1.35,5200,330,[.38,.30,.34]],[-1400,15600,-1.45,7600,460,[.50,.42,.48]],[400,19000,-1.4,9800,620,[.62,.54,.62]]])ridge([x,y],dir,len,h,c,x);
+  // the coast going on north beyond the bay's mouth, headland behind headland, gold and dark scrub near, paler and bluer behind (five layers, as Cancer has them)
+  const L=[[-3200,10400,-1.25,3200,240,[.60,.47,.36],.62],[-2600,12600,-1.35,5200,330,[.56,.48,.44],.46],[-1400,15600,-1.45,7600,460,[.54,.50,.52],.36],[400,19000,-1.4,9800,620,[.56,.54,.60],.30],[2600,23500,-1.42,11800,760,[.58,.58,.68],.26]];
+  for(const [x,y,dir,len,h,c,hz] of L){headland([x,y],dir,len,h,c,hz,x+7);K.put()}
   // the near headland at the bay's mouth on this side, beyond the turn: the land the highway rounds
-  ridge([-2400,8200],-1.0,1400,120,[.22,.17,.15],7);
-  // across the bay: the far shore, low and long, the city on it
-  const shore=(y0,x0,x1,h,c,id)=>{for(let x=x0;x<x1;x+=60){const z=xx=>h*(.4+.6*vn(xx*.002,id))+12*vn(xx*.02,id);K.q4([x,y0+120*vn(x*.001,id),z(x)],[x+60,y0+120*vn((x+60)*.001,id),z(x+60)],[x+60,y0+120*vn((x+60)*.001,id),-20],[x,y0+120*vn(x*.001,id),-20],[0,0],[0,0],[0,0],[0,0],c,19,[0,0,1])}};
-  shore(12600,-1200,9000,70,[.36,.28,.31],3);shore(15800,-2000,14000,420,[.52,.44,.52],5);
+  headland([-2400,8200],-1.0,1400,120,[.50,.38,.25],.70,7,60);K.put();
+  // across the bay: the far shore, low and long, the city on it; behind it the hills
+  const shore=(y0,x0,x1,h,c,hz,id,deep)=>farRange(t=>{const x=mix(x0,x1,t);return [x,y0+120*vn(x*.001,id)]},()=>[0,1],round((x1-x0)/70),t=>{const x=mix(x0,x1,t);return h*(.4+.6*vn(x*.002,id))+12*vn(x*.02,id)+.08*h*vn(x*.011,id+4)},deep,c,hz,id);
+  shore(12600,-1200,9000,70,[.54,.46,.40],.40,3,260);K.put();shore(15800,-2000,14000,420,[.54,.50,.56],.30,5,1100);K.put();
+  // the city: towers in its middle, lower blocks round them; the west faces in the sun, a few windows already lit
+  for(let i=0;i<220;i++){const x=1600+rnd()*6400,y=12500+rnd()*500,c=sm(4800,1200,abs(x-4600)),h=10+rnd()**2.2*(30+170*c),w=20+rnd()*45,col=mul([.66,.60,.56],.8+.35*rnd());cityTower(x,y,w,w*(.6+.5*hsh(i,3)),h,col,i);if(rnd()<.6)for(let k=0;k<6+h/8;k++){rnd();rnd()}if(i%40===39)K.put()}
   K.put();
-  // the city: blocks of buildings, warm windows lighting here and there; taller in the middle
-  for(let i=0;i<220;i++){const x=1600+rnd()*6400,y=12500+rnd()*500,c=sm(4800,1200,abs(x-4600)),h=10+rnd()**2.2*(30+170*c),w=20+rnd()*45,col=mul([.30,.24,.28],.85+.3*rnd());
-   const a=[x,y,-5],b=[x+w,y,-5];K.q4([x,y,h],[x+w,y,h],b,a,[0,0],[0,0],[0,0],[0,0],col,19,[0,-1,0]);
-   if(rnd()<.6)for(let k=0;k<6+h/8;k++){const u=x+2+rnd()*(w-4),z=3+rnd()*(h-6),s_=1.1;K.q4([u,y-.5,z+s_],[u+s_*1.4,y-.5,z+s_],[u+s_*1.4,y-.5,z],[u,y-.5,z],[0,0],[0,0],[0,0],[0,0],[1.9,1.3,.62],19,[0,-1,0])}}
+  // the long bridge to the city, far out over the water: two towers, the deck, the cables hanging between and the hangers down from them; the bridge's red-orange
+  {const A_=[600,7660],B=[2700,12560],T1=lerp(A_,B,.3),T2=lerp(A_,B,.7),H=150,c=[.74,.36,.26,.62],at_=(t,z)=>[mix(A_[0],B[0],t),mix(A_[1],B[1],t),z],dir=unit([B[0]-A_[0],B[1]-A_[1]]),sd=[dir[1],-dir[0]];
+   for(let t=0;t<1;t+=.01){const a=at_(t,32),b=at_(t+.01,32);for(const e of [-1,1]){const o=[sd[0]*e*14,sd[1]*e*14,0];K.q(add(a,o),add(b,o),add(b,add(o,[0,0,-6])),add(a,add(o,[0,0,-6])),c,31,[0,1,0,1],[sd[0]*e,sd[1]*e,0])}
+    K.q(add(at_(t,32),[sd[0]*14,sd[1]*14,0]),add(at_(t+.01,32),[sd[0]*14,sd[1]*14,0]),add(at_(t+.01,32),[-sd[0]*14,-sd[1]*14,0]),add(at_(t,32),[-sd[0]*14,-sd[1]*14,0]),[.5,.48,.46,.62],31,[0,0,0,0],[0,0,1])}
+   for(const T of [T1,T2]){for(const e of [-14,14]){const p=[T[0]+sd[0]*e,T[1]+sd[1]*e];K.post([p[0],p[1],-10],[p[0],p[1],H],4.5,c,6,3.2,31)}for(const z of [H*.55,H*.8,H-4]){const p=[T[0]-sd[0]*14,T[1]-sd[1]*14],q2=[T[0]+sd[0]*14,T[1]+sd[1]*14];K.post([p[0],p[1],z],[q2[0],q2[1],z],2.2,c,4,2.2,31)}}
+   for(const e of [-13,13]){const cab=(t0,t1,z0,z1,sag)=>{let pr=at_(t0,z0);pr=[pr[0]+sd[0]*e,pr[1]+sd[1]*e,pr[2]];for(let i=1;i<=24;i++){const q=i/24,p0=at_(mix(t0,t1,q),mix(z0,z1,q)-sag*4*q*(1-q)),p=[p0[0]+sd[0]*e,p0[1]+sd[1]*e,p0[2]];K.post(pr,p,.9,c,3,.9,31);if(i%2===0&&p[2]>40)K.post(p,[p[0],p[1],33],.25,c,3,.25,31);pr=p}};
+    cab(0,.3,32,H,60);cab(.3,.7,H,H,105);cab(.7,1,H,32,60)}}
   K.put();
-  // the long bridge to the city, far out over the water: two towers, the deck, the cables hanging between
-  {const A_=[600,7660],B=[2700,12560],T1=lerp(A_,B,.3),T2=lerp(A_,B,.7),H=150,c=[.42,.22,.18],at_=(t,z)=>[mix(A_[0],B[0],t),mix(A_[1],B[1],t),z];
-   for(let t=0;t<1;t+=.02)K.q4(at_(t,32),at_(t+.02,32),at_(t+.02,26),at_(t,26),[0,0],[0,0],[0,0],[0,0],c,19,[0,0,1]);
-   for(const T of [T1,T2])for(const e of [-14,14]){const p=[T[0]+e*.83,T[1]-e*.55];K.post([p[0],p[1],-10],[p[0],p[1],H],5,c,4,3.5,19);K.post([p[0],p[1],H*.55],[p[0]-e*1.66,p[1]+e*1.1,H*.55],1.6,c,4,1.6,19)}
-   const cab=(t0,t1,z0,z1,sag)=>{let pr=at_(t0,z0);for(let i=1;i<=24;i++){const q=i/24,p=at_(mix(t0,t1,q),mix(z0,z1,q)-sag*4*q*(1-q));K.post(pr,p,1.1,c,3,1.1,19);pr=p}};
-   cab(0,.3,32,H,60);cab(.3,.7,H,H,105);cab(.7,1,H,32,60)}
-  // the ranges inland, east and south-east, gold near and blue far
-  const O=[-1400,3600];for(const [R0,h0,n,c] of [[5200,380,4,[.46,.34,.24]],[8200,640,3,[.42,.38,.44]],[12500,1100,2,[.52,.50,.62]]]){const z=t=>h0*(.25+.8*vn(t*n+R0,1)+.25*vn(t*n*4.1,R0))-20,P=(t,hh)=>[O[0]+sin(t)*R0,O[1]+cos(t)*R0,hh];
-   for(let t=R0<6000?1.05:.75;t<3.4;t+=.02){const k=.97+.06*vn(t*40,R0);K.q4(P(t,z(t)),P(t+.02,z(t+.02)),P(t+.02,-60),P(t,-60),[0,0],[0,0],[0,0],[0,0],[mul(c,k),mul(c,k),mul(c,1.1),mul(c,1.1)],19,[0,0,1])}K.put()}
+  // the ranges inland, east and south-east, gold near and blue far: each a lit face too
+  const O=[-1400,3600];for(const [R0,h0,n,c,hz] of [[5200,380,4,[.62,.48,.36],.55],[8200,640,3,[.56,.50,.52],.40],[12500,1100,2,[.56,.56,.66],.30]]){const a0=R0<6000?1.05:.75,a1=3.4;
+   farRange(t=>{const a=mix(a0,a1,t);return [O[0]+sin(a)*R0,O[1]+cos(a)*R0]},t=>{const a=mix(a0,a1,t);return [sin(a),cos(a)]},round((a1-a0)/.02),t=>{const a=mix(a0,a1,t);return h0*(.25+.8*vn(a*n+R0,1)+.25*vn(a*n*4.1,R0))-20},h0*2.2,c,hz,R0,-60);K.put()}
   // a few sails out on the bay, white triangles leaning
   for(let i=0;i<9;i++){const x=-2400+rnd()*3800,y=7700+rnd()*3600,h=6+rnd()*6,l=.6*h,a=rnd()*TAU;K.tri([x,y,0],[x+sin(a)*l,y+cos(a)*l,0],[x+sin(a)*l*.2,y+cos(a)*l*.2,h],[0,0],[0,0],[0,0],[1.9,1.6,1.3],19,[0,0,1]);K.tri([x+sin(a)*l,y+cos(a)*l,0],[x,y,0],[x+sin(a)*l*.2,y+cos(a)*l*.2,h],[0,0],[0,0],[0,0],[1.3,1.05,.95],19,[0,0,1])}
  })}
+
+// ---------- SAGITTARIUS: what stands along the coast highway, so the long fast stretch from the T to the bay keeps changing: gravel turnouts on the sea side
+// where the rail opens (TURNOUTS), the vista point with its wall, benches and a coin telescope, ranch driveways with their mailboxes, two ranch gates
+// behind cattle guards with barbed wire along the hill, more cypress windbreaks, a parked car or two, and spray blown up off the rocks and the stacks ----------
+// Only the land beside the road changes: the road's shape, widths and the drivable half are as road.js has them. Called from buildRoad() after furniture().
+// Placement is by hsh() or by its own stream of rnd() (the page's seed is put back afterwards), so nothing else on the page moves.
+
+// [from, to, side, widest metres beyond the paving]; the last is the vista point. The rail on the sea side stops where they are (railGap)
+const TURNOUTS=[[3280,3370,-1,4.2],[6170,6260,-1,4.2],[7560,7640,-1,4.2],[4320,4460,-1,12]],VISTA=TURNOUTS[3];
+const railGap=s=>TURNOUTS.some(([a,b])=>s+8>a+3&&s<b-3);
+// ranch driveways on the hill side: [s, how far up the hill, mailboxes, gate (1) or none]
+const DRIVES=[[3040,34,3,0],[3880,30,1,1],[4760,36,2,0],[5310,28,1,1],[6960,38,4,0]];
+const RSTONE=[.60,.56,.50],WIRE=[.10,.10,.10],FENCEP=[.56,.50,.44],GATEW=[.66,.60,.52];
+
+// the height of what is drawn beside the road at s, d metres out on side e: the paving, the verge strip of verges() (to 11.5 m), then the land itself
+function sideZ(s,d,e){const w=pavedAt(s),r=at(s,e*min(d,w))[2];
+ if(d<=w-.05)return r;
+ const r0=at(s,e*(w+1.2))[2]-.07;if(d<=w+1.2)return mix(r-.015,r0,(d-w+.05)/1.25);
+ const p=at(s,e*11.5),r1=min(ground(p[0],p[1]),p[2]+1.6)+.02;if(d<=11.5)return mix(r0,r1,(d-w-1.2)/(11.5-w-1.2));
+ const q=at(s,e*d);return ground(q[0],q[1])}
+const sideP=(s,d,e,dz=0)=>{const p=at(s,e*d);p[2]=sideZ(s,d,e)+dz;return p};
+// how far out the land is safe to use before the cliff's edge (sea side), from the ground's coast numbers
+function cliffRoom(s){const p=at(s,-14);ground(p[0],p[1]);return gCo?gCo[0]-gCo[1]-3:99}
+// keep a driveway off a telephone pole (every 46 m from SG.hwy+80) and a guide post (every 40 m)
+function clearSpot(s){for(let i=0;i<6;i++){const m=((s-(SG.hwy+80))%46+46)%46,g=((s%40)+40)%40;if(m<5||m>41||g<3.5||g>36.5)s+=7;else break}return s}
+
+// ----- a turnout: gravel from the paving's edge out to the rail line and beyond, tapered at each end; white posts along its outer edge -----
+function turnout([s0,s1,e,W]){const T=15,wid=s=>min(W,max(0,cliffRoom(s)-pavedAt(s)))*sm(s0,s0+T,s)*sm(s1,s1-T,s);
+ for(let s=s0;s<s1;s+=2){const b=s+2,wa=pavedAt(s),wb=pavedAt(b),A=wid(s),B=wid(b);if(A<.05&&B<.05)continue;
+  for(let j=0;j<2;j++){const f=j/2,g=(j+1)/2,P=(t,w,a,q)=>sideP(t,w-.05+a*q,e,.035);
+   K.q4(P(s,wa,A,f),P(b,wb,B,f),P(b,wb,B,g),P(s,wa,A,g),[A*f-2.1,s],[B*f-2.1,b],[B*g-2.1,b],[A*g-2.1,s],[0,0,.55,1],26,[0,0,1])}}
+ // white posts with a black band along the outer edge, a boulder or two at the ends
+ for(let s=s0+8;s<s1-6;s+=9){const d=pavedAt(s)+wid(s)+.4;if(wid(s)<1.5)continue;const p=sideP(s,d,e);K.post(add(p,[0,0,-.4]),add(p,[0,0,1.0]),.06,POSTW,4);K.post(add(p,[0,0,.72]),add(p,[0,0,.9]),.063,[.06,.06,.07],4)}
+ for(const s of [s0+5,s1-5]){const d=pavedAt(s)+1.4,p=sideP(s,d,e);boulder(p[0],p[1],p[2]-.25,.55+.3*hsh(s,e),floor(s),[.74,.70,.62])}}
+
+// ----- where the rail stops for a turnout: a turned-down end, the last post -----
+function railEnds(){const ends=[];let was=false;for(let s=SG.hwy;s<SG.fork;s+=8){if(s>5700&&s<5990){was=false;continue}const g=railGap(s);if(g&&!was&&s>SG.hwy)ends.push([s,1]);if(!g&&was)ends.push([s,-1]);was=g}
+ for(const [s,dir] of ends){const a=pavedAt(s)+.55,e=-1,P=(t,x,z)=>at(t,e*x,z);K.post(P(s,a+.22,-.5),P(s,a+.22,.78),.09,POSTW,6,.085);
+  // the end of the steel strip sloping down into the ground over three metres, flared away from the road
+  for(const [z0,z1] of [[.40,.50],[.50,.62],[.62,.72]])K.q(P(s,a,z1),P(s+dir*3,a+.6,z1*.25-.25),P(s+dir*3,a+.6,z0*.25-.25),P(s,a,z0),STEEL,16)}}
+
+// ----- the vista point: a paved lot on the sea side, stalls marked, a low stone wall along its outer edge, benches, a telescope; the board ahead of it -----
+function vista(){const [s0,s1,e,W]=VISTA,T=22,wid=s=>min(W,max(0,cliffRoom(s)-pavedAt(s)))*sm(s0,s0+T,s)*sm(s1,s1-T,s);
+ const Z=(s,d)=>max(sideZ(s,d,e)+.05,at(s,e*min(d,pavedAt(s)))[2]-.035),P=(s,d,dz=0)=>{const p=at(s,e*d);p[2]=Z(s,d)+dz;return p};
+ for(let s=s0;s<s1;s+=3){const b=s+3,wa=pavedAt(s)-.05,wb=pavedAt(b)-.05,A=wid(s),B=wid(b);if(A<.05&&B<.05)continue;const n=4;
+  for(let j=0;j<n;j++){const f=j/n,g=(j+1)/n;K.q4(P(s,wa+A*f),P(b,wb+B*f),P(b,wb+B*g),P(s,wa+A*g),[wa+A*f+20,s],[wb+B*f+20,b],[wb+B*g+20,b],[wa+A*g+20,s],[0,0,0,1],1,[0,0,1])}
+  // the wall on the outer edge: inner face, top, outer face down to the land (the lot stands up out of the slope where the land falls)
+  if(A>2&&B>2){const da=wa+A,db=wb+B,h=.62,t=.45;const ia=P(s,da),ib=P(b,db),oa=P(s,da+t),ob=P(b,db+t),ga=sideZ(s,da+t,e)-.3,gb=sideZ(b,db+t,e)-.3;
+   K.q(add(ia,[0,0,h]),add(ib,[0,0,h]),ib,ia,RSTONE,29,[s/1.5,-h/1.5,b/1.5,0]);
+   K.q(add(oa,[0,0,h+.06]),add(ob,[0,0,h+.06]),add(ib,[0,0,h+.06]),add(ia,[0,0,h+.06]),mul(RSTONE,1.08),29,[s/1.5,0,b/1.5,t/1.5]);
+   K.q(add(ob,[0,0,h]),add(oa,[0,0,h]),[oa[0],oa[1],min(ga,oa[2]-.3)],[ob[0],ob[1],min(gb,ob[2]-.3)],RSTONE,29,[b/1.5,-h/1.5,s/1.5,(oa[2]-min(ga,oa[2]-.3))/1.5])}}
+ // stall lines across the inner part of the lot
+ for(let s=s0+T+4;s<s1-T-4;s+=3.2){const d0=pavedAt(s)+wid(s)-5.6,d1=d0+5;if(wid(s)<9)continue;const a=P(s,d0,.012),b=P(s,d1,.012),c=P(s+.12,d1,.012),d=P(s+.12,d0,.012);K.q(a,b,c,d,[1.45,1.43,1.36],5,[0,0,1,1],[0,0,1])}
+ // benches looking out to sea, and a coin telescope on its post
+ const out=s=>pavedAt(s)+wid(s)-1.3;
+ for(const s of [s0+52,s0+88]){const F=K.frameAt(P(s,out(s)),heading(s));
+  for(const v of [-.8,.8])K.box(F,-.25,v-.04,0,.25,v+.04,.45,[.25,.24,.23],16);K.box(F,-.25,-1,.42,.25,1,.48,TIMB,13,1);K.box(F,.26,-1,.48,.32,1,.9,TIMB,13,1)}
+ {const s=s0+70,F=K.frameAt(P(s,out(s)+.4),heading(s));K.post(F(0,0,0),F(0,0,1.15),.05,[.18,.24,.22],6);K.box(F,-.28,-.1,1.15,.12,.1,1.35,[.20,.27,.24],16);K.post(F(-.28,0,1.25),F(-.36,0,1.25),.07,[.10,.10,.11],6)}
+ board(s0-260,pavedAt(s0-260)+3.4,8,3.6,.45,2.0)}
+
+// ----- a ranch driveway: dirt from the road up the hill, a cattle guard and a five-bar gate in the fence where there is a gate; the mailboxes by the road -----
+function driveway([s0,L,boxes,gated]){const s=clearSpot(s0),e=1,hw=2.1,w=pavedAt(s);
+ for(let d=w-.1;d<L;d+=2){const d2=min(L,d+2),fade=d>L-6?.8:1;const P=(u,dd)=>{const p=at(s+u,e*dd);p[2]=sideZ(s+u,dd,e)+.05;return p};
+  K.q4(P(-hw,d),P(hw,d),P(hw,d2),P(-hw,d2),[-hw,d],[hw,d],[hw,d2],[-hw,d2],[0,0,.5*fade,1],26,[0,0,1])}
+ const H=heading(s),M=[.72,.73,.75],C=[[.74,.75,.77],[.07,.07,.08],[.86,.84,.76],[.44,.20,.12]];
+ // the mailboxes: on a plank across two posts, each a box with a round top, its door to the road and its red flag
+ {const p=sideP(s+hw+2.2,w+1.7,e),F=K.frameAt(p,H),n=boxes,len=.62*n;for(const v of [-len/2+.1,len/2-.1])K.post(F(0,v,-.4),F(0,v,1.0),.055,FENCEP,5,.05,3);K.box(F,-.28,-len/2,.98,.28,len/2,1.04,TIMB,13,1);
+  for(let i=0;i<n;i++){const v=-len/2+.31+i*.62,c=C[floor(hsh(s,i)*4)];K.box(F,-.26,v-.12,1.04,.24,v+.12,1.2,c,16);K.post(F(-.26,v,1.2),F(.24,v,1.2),.12,c,6,.12,16);
+   if(hsh(i,s)<.6)K.box(F,.12,v+.12,1.1,.16,v+.14,1.42,[1.1,.12,.08],16)}}
+ if(!gated)return;
+ // the cattle guard: steel rails across the drive over a dark pit, posts at its ends
+ {const d0=w+2.4,P=(u,dd,z=0)=>{const p=at(s+u,e*dd);p[2]=sideZ(s+u,dd,e)+.07+z;return p};K.q(P(-hw,d0-.05,-.02),P(hw,d0-.05,-.02),P(hw,d0+1.45,-.02),P(-hw,d0+1.45,-.02),[.04,.04,.04],5,[0,0,1,1],[0,0,1]);
+  for(let i=0;i<8;i++){const dd=d0+i*.2;K.post(P(-hw-.1,dd),P(hw+.1,dd),.035,[.30,.30,.32],4,.035,16)}
+  for(const u of [-hw-.25,hw+.25])K.post(P(u,d0+.7,-.3),P(u,d0+.7,.35),.09,[.34,.34,.36],6,.09,16)}
+ // the gate in the fence, closed: two square posts, five bars and a brace; the barbed wire both ways along the hill
+ const dg=11.2,F=K.frameAt(sideP(s,dg,e),H);for(const v of [-hw-.15,hw+.15])K.box(F,-.11,v-.11,-.4,.11,v+.11,1.75,FENCEP,13,1);
+ for(let i=0;i<5;i++){const z=.28+i*.27;K.box(F,-.03,-hw,z,.03,hw,z+.09,GATEW,13,1)}{const a=F(0,-hw+.1,.32),b=F(0,hw-.1,1.36);K.post(a,b,.04,GATEW,4,.04,13)}
+ fence(s-90,s-hw-.15,dg);fence(s+hw+.15,s+90,dg)}
+function fence(a,b,d){let last=null;for(let s=a;s<=b+.01;s+=3){const p=sideP(s,d,1),t=add(p,[0,0,1.25]);K.post(add(p,[0,0,-.4]),t,.055,FENCEP,5,.045,3);
+  if(last)for(const z of [.55,.85,1.15])K.post(add(last,[0,0,z]),add(p,[0,0,z-.04]),.009,WIRE,3,.009,16);last=p}}
+
+// ----- spray blown up off the rocks: soft white plumes (the air's mist, kind 2) on the seaward side of the stacks and at the foot of the bluffs -----
+function plume(x,y,z0,H,W,a0,al){for(let i=0;i<3;i++){const a=a0+i*PI/3,U=[cos(a),sin(a),0],b=mul(U,W*.18),t=mul(U,W*.5);
+ K.q4([x-t[0],y-t[1],z0+H],[x+t[0],y+t[1],z0+H],[x+b[0],y+b[1],z0],[x-b[0],y-b[1],z0],[0,1],[1,1],[1,0],[0,0],[.88,.90,.90,al],2,[0,0,1])}}
+function spray(){K.group({far:2500,flat:1,blend:1},()=>{
+ for(const [s,e,r,h] of [[2560,30,5.5,16],[2620,64,3,9],[3060,18,4,12],[3520,44,6,19],[3560,80,3,8],[4120,26,4.6,14],[4720,40,3.6,10],[5080,22,5,15],[6560,50,7,22],[6620,92,3,9],[7120,30,4,13]]){
+  let w=8;while(w<400&&ground(...at(s,-w).slice(0,2))>-1.2)w+=2;const p=at(s,-w-e),hd=heading(s),L=[-cos(hd),sin(hd)];
+  for(let k=0;k<2;k++){const o=k?r*.9:-r*.7,c=[p[0]+L[0]*r*1.15+L[1]*o*.6,p[1]+L[1]*r*1.15-L[0]*o*.6];plume(c[0],c[1],.3,h*(.35+.25*hsh(s,k))+3,r*2.4,hsh(k,s)*PI,.55)}}
+ K.put();
+ // the bluffs' foot: where the water meets rock, now and then
+ let n=0;for(let s=SG.junc+100;s<SG.fork;s+=55){const o=at(s),hd=heading(s),L=[-cos(hd),sin(hd)],g=q=>ground(o[0]+L[0]*q,o[1]+L[1]*q);let prev=g(6),f=null;
+  for(let q=7;q<300;q+=1.5){const z=g(q);if(z<0&&prev>=0){f=q;break}prev=z}if(f===null)continue;g(f+4);const rk=gCo?1-gCo[5]:.4;if(hsh(s,7)>.25+.45*rk)continue;
+  const q=f+2+4*hsh(s,3),x=o[0]+L[0]*q,y=o[1]+L[1]*q;plume(x,y,.2,4+5*hsh(s,4),6+5*hsh(s,5),hsh(s,6)*PI,.45);if(++n%8===0)K.put()}})}
+
+// ----- the land beside the highway -----
+function roadside(){const keep=seed;seed=20061014;
+ try{
+  K.group({far:900},()=>{for(const t of TURNOUTS.slice(0,3)){turnout(t);K.put()}railEnds();K.put();vista();K.put();
+   // the highway's own boards: slower traffic to use the turnouts, and the cattle guard ahead of each ranch gate
+   board(3120,pavedAt(3120)+3.4,10,4.0,.5,1.8);board(6000,pavedAt(6000)+3.4,10,4.0,.5,1.8);
+   for(const [s,,,g] of DRIVES)if(g)board(s-150,pavedAt(s-150)+3.2,9,3.2,.4,1.6);K.put()});
+  K.group({far:700},()=>{for(const d of DRIVES){driveway(d);K.put()}});
+  // more windbreaks along the hill, and a short row by the gate at 5310
+  K.group({far:1800},()=>{for(const [a,b,d] of [[3560,3700,48],[5250,5300,24],[6260,6420,62],[7330,7440,40]])for(let s=a;s<b;s+=9){const p=at(s,d+(hsh(s,d)-.5)*4),z=ground(p[0],p[1]);if(gNear<12)continue;windCypress(p[0],p[1],z,9+5*hsh(d,s));if(s%45===0)K.put()}});
+  spray();
+ }finally{seed=keep}}
+// cars left at the side of the road: an old four-by-four in a turnout, a saloon at the vista point, its nose to the sea
+function parkedCars(){
+ const put=(id,s,d,turn,mesh,paint)=>{const z=max(sideZ(s,d,-1)+.05,at(s,-min(d,pavedAt(s)))[2]-.035),p=at(s,-d);CARS[id]={mesh,paint,world:[p[0],p[1],z],h:heading(s)+turn,show:1}};
+ put('park0',6214,pavedAt(6214)+2.3,0,'offroad',PAINTS.green);
+ put('park1',VISTA[0]+64,pavedAt(VISTA[0]+64)+8.2,-PI/2,'saloon',PAINTS.silver)}
 
 // ---------- SAGITTARIUS: Redwood Academy from the bay side. The climb's redwoods; the Front Gates, the avenue of maples, the forecourt and Main's east front in the last sun ----------
 // The gates, the avenue and the front are the shared ones: schoolGrounds() in ../keep-up/academy.js, placed and lit for day by schoolByDay() in
@@ -5501,13 +5676,32 @@ function CW(x0,y0,x1,y1,z0,z1,c,k=5,um=1){const L=hypot(x1-x0,y1-y0);K.q(CF(x0,y
 function CG4(x0,y0,x1,y1,z,c,k=5,um=1){K.q4(CF(x0,y1,z),CF(x1,y1,z),CF(x1,y0,z),CF(x0,y0,z),[x0/um,y1/um],[x1/um,y1/um],[x1/um,y0/um],[x0/um,y0/um],c,k,[0,0,1])}
 function CP(x,y,z0,z1,r,c,n=8,r2=r,k=5){K.post(CF(x,y,z0),CF(x,y,z1),r,c,n,r2,k)}
 
-// ----- trees: Coast redwoods (tall, a straight red trunk, the crown in tiers of dark cards), and the avenue's maples, gold in October -----
-// a redwood: a thick fluted trunk of dull red-brown bark, bare for the first quarter, then a tall narrow spire of dark needles (crossed cards of the cypress picture,
-// darker and bluer than the vineyard's cypresses), a few dead lower limbs sticking out of the trunk
-function redwood(x,y,z,h){const r=.42+h*.02,bark=[.25,.155,.125],k=hsh(x,y);K.post([x,y,z-1],[x,y,z+h*.5],r,bark,9,r*.72,3);K.post([x,y,z+h*.5],[x,y,z+h*.97],r*.72,mul(bark,.9),6,.05,3);
- for(let i=0;i<3;i++){const a=k*9+i*2.1,zz=z+h*(.14+.07*i),L=1.2+1.4*hsh(i,x);K.post([x,y,zz],[x+cos(a)*L,y+sin(a)*L,zz-.3],.06,[.24,.17,.14],3,.02,3)}
- const a=k*PI,w=h*.34;for(let i=0;i<4;i++){const b=a+i*PI/4,U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z+h*.24],tint=[.42,.62,.62,.55];
-  K.q4(add(sub(o,U),[0,0,h*.8]),add(add(o,U),[0,0,h*.8]),add(o,U),sub(o,U),[CYPW[0],CYPW[1]],[CYPW[2],CYPW[1]],[CYPW[2],CYPW[3]],[CYPW[0],CYPW[3]],tint,28,[[-cos(b),-sin(b),.5],[cos(b),sin(b),.5],[cos(b),sin(b),0],[-cos(b),-sin(b),0]].map(unit))}}
+// ----- trees: Coast redwoods, and the avenue's maples, gold in October -----
+// a coast redwood, as The Regents draws them (../regents/land.js): one massive straight bole of red-brown bark, fluted and flared at the foot (k 3, its alpha
+// marks it for the redwood bark in day.js), bare for the lower half or more but for a few dead stubs; then a narrow, ragged crown of drooping sprays
+// (the flora picture's conifer sprays, k 4) in uneven tiers with gaps between, a few long limbs reaching out of it, and a thin leader at the top.
+// Its own random numbers (from where it stands), so the page's other random draws are not moved. o.lod: 1 for the ones well back from the road
+const RWBARK=[.50,.40,.37],RWNEEDLE=[.42,.54,.46];
+function rwBole(x,y,z,h,r,c,n=12,lobes=3,sink=3.4){
+ const ph=hsh(x,y)*6,rep=max(1,round(r*2.2)),R=[[-sink,2.0],[.05,1.62],[1.3,1.28],[4.2,1.06],[h*.5,.8],[h,.30]].map(([q,f])=>{const o=[];for(let i=0;i<=n;i++){const a=TAU*i/n,g=r*f*(1+(lobes>4?.16:.11)*sin(a*lobes+ph)*sm(5,0,q));o.push({p:[x+cos(a)*g,y+sin(a)*g,z+q],N:[cos(a),sin(a),.06]})}o.q=q;return o});
+ const bk=[...mul(c,.55+.5*hsh(y,x)),.99];
+ for(let j=0;j<5;j++)for(let i=0;i<n;i++){const a=R[j+1][i],b=R[j+1][i+1],d=R[j][i+1],e=R[j][i];K.q4(a.p,b.p,d.p,e.p,[rep*i/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j].q/3.4],[rep*i/n,-R[j].q/3.4],bk,3,[a.N,b.N,d.N,e.N])}}
+function redwood(x,y,z,h,o={}){let sd=(hsh(x*.37,y*.53)*2147483647)|0;const rr=()=>((sd=Math.imul(1664525,sd)+1013904223|0)>>>0)/4294967296;
+ const lod=o.lod||0,r=o.r||(.55+h*.021)*(.85+.3*rr()),c=mul(RWNEEDLE,.82+.32*rr()),from=.42+.16*rr(),top=z+h*.97;
+ rwBole(x,y,z,h*.97,r,RWBARK,lod?8:12,3);
+ // dead stubs on the bare trunk
+ for(let i=0;i<(lod?1:4);i++){const a=rr()*TAU,zz=z+h*(.16+rr()*(from-.2)),L=.8+1.6*rr(),rz=r*(1-.6*(zz-z)/h);K.post([x+cos(a)*rz*.7,y+sin(a)*rz*.7,zz],[x+cos(a)*(rz+L),y+sin(a)*(rz+L),zz-.25-.3*rr()],.07,[.30,.22,.18],3,.02,3)}
+ // the crown: tiers of limbs at uneven heights, now and then a gap or a side missing; the limbs droop and the sprays hang from them, dense enough to shade the bole
+ const tiers=lod?8:12+floor(rr()*4);let q=from;
+ for(let t=0;t<tiers&&q<.965;t++){const m=lod?4:5+floor(rr()*3),a0=rr()*TAU,span=(1-q);
+  for(let i=0;i<m;i++){if(rr()<.14)continue;const a=a0+i*TAU/m+(rr()-.5)*.9,qq=q+(rr()-.5)*.02,L=(1.8+h*.09)*(.28+.9*span**.8)*(.65+.7*rr()),
+   ox=x+cos(a)*r*.3*(1-qq),oy=y+sin(a)*r*.3*(1-qq),oz=z+h*qq,cell=FL([0,1,3][floor(rr()*3)]),col=mul(c,.74+.36*qq+.14*rr());
+   if(!lod&&L>3.2)K.post([ox,oy,oz],[ox+cos(a)*L*.75,oy+sin(a)*L*.75,oz-L*.14],.05+.012*L,[.30,.22,.19],3,.02,3);
+   for(const rl of [rr()*.5-.25,1.05+rr()*.45])bough([ox,oy,oz-.15],a,L,-.14-.24*rr(),rl,cell,col);
+   if(!lod&&L>3)bough([ox+cos(a)*L*.45,oy+sin(a)*L*.45,oz-L*.1-.3],a+(rr()-.5)*.8,L*.6,-.35,-1.1-rr()*.3,cell,mul(col,.9))}
+  q+=(1-from)/tiers*(.6+.8*rr())}
+ // the leader: two short sprays standing up at the top
+ for(let i=0;i<2;i++)bough([x,y,top-h*.06],rr()*TAU,h*.07+1,2.4,i*1.57,FL(1),mul(c,1.1))}
 function mapleW(x,y,z,r){
  const {post}=K,h1=r*.45,tr=.16+r*.03;post([x,y,z-.4],[x,y,z+h1],tr,BARK,8,tr*.8,3);
  const C=[x,y,z+h1+r*.62],L=4;for(let i=0;i<L;i++){const a=i/L*TAU+hsh(x,i),np=[x+cos(a)*r*.4,y+sin(a)*r*.4,z+h1+r*.7];post([x,y,z+h1],np,tr*.6,BARK,5,tr*.25,3)}
@@ -5519,10 +5713,13 @@ function mapleW(x,y,z,r){
 // the climb: redwoods close on both sides, thicker on the uphill side, a few big ones; ferns at their feet are the ground's colour
 function climbWoods(){
  K.group({far:1500},()=>{for(let s=SG.fork+70;s<SG.gates-12;s+=4){if(s%60===0)K.put();for(const e of [-1,1,-1,1]){if(rnd()<.3)continue;const x=e*(pavedAt(s)+3.5+rnd()**1.4*55),p=at(s+rnd()*6,x);const [d]=nearC(p[0],p[1]);if(d<pavedAt(s)+2.5)continue;
-   const z=ground(p[0],p[1]);redwood(p[0],p[1],z,24+rnd()*22)}}});
+   const z=ground(p[0],p[1]),h=30+rnd()*26,ax=abs(x)-pavedAt(s),rmax=(ax-1.2)/1.75;redwood(p[0],p[1],z,h,{lod:ax>26?1:0,r:min(.55+h*.021,max(.5,rmax))})}}});
  // further up the hill and down it, cards only
  K.group({far:4000},()=>{for(let i=0;i<900;i++){const a=rnd()*TAU,R=rnd()**.6*900,x=HILLTOP[0]+cos(a)*R,y=HILLTOP[1]+sin(a)*R;const [d]=nearC(x,y);if(d<14)continue;const [X,Y]=toCampus(x,y);if(X>-140&&X<75&&Y>-100&&Y<80)continue;if(X>60&&X<440&&abs(Y+5.8)<24)continue;
-  const z=ground(x,y);if(z<6)continue;const h=26+rnd()*20;standIn(x,y,z,h*.32,h,1,.75+.3*rnd());if(i%60===0)K.put()}})}
+  const z=ground(x,y);if(z<6)continue;const h=32+rnd()*24;rnd();farRedwood(x,y,z,h);if(i%60===0)K.put()}})}
+// far off on the hill: the bole as a tapering post and a ragged column of sprays, enough at three hundred metres and more
+function farRedwood(x,y,z,h){const k=hsh(x,y),c=mul(RWNEEDLE,.8+.3*k),r=.6+h*.02;const bk=[...mul(RWBARK,.72),.99];K.post([x,y,z-1],[x,y,z+h*.55],r,bk,6,r*.6,3);K.post([x,y,z+h*.55],[x,y,z+h*.95],r*.6,bk,5,.05,3);
+ for(let i=0;i<15;i++){const q=.40+.56*i/15,a=k*20+i*2.4,L=(2+h*.1)*(.3+.9*(1-q)**.8)*(.75+.5*hsh(i,k));for(const rl of [0,1.2])bough([x,y,z+h*q],a,L,-.2,rl+.3*hsh(k,i),FL([0,1,3][i%3]),mul(c,.8+.3*q))}}
 
 // ----- the school itself: the shared builder, with campus (427.2, -5.8), the Front Gates, standing at the gates on this road and campus east back down
 // the avenue. The trees it plants come through crown(), treeCard() and maple() in its own coordinates; they are kept and drawn after it, in this road's
@@ -5531,14 +5728,20 @@ const SCHOOLTREES=[],PARKED=[];   // PARKED: the cars the shared builder parks i
 function crown(x,y,z,h){const p=schoolAt([x,y,0]);SCHOOLTREES.push(()=>redwood(p[0],p[1],p[2]-.2,h))}
 function treeCard(x,y,z,h){const p=schoolAt([x,y,0]);SCHOOLTREES.push(()=>standIn(p[0],p[1],p[2]-1,h*.32,h,1,.6+.3*hsh(x,y)))}
 function maple(x,y,z,h){const p=schoolAt([x,y,z]);SCHOOLTREES.push(()=>mapleW(p[0],p[1],p[2],h*.36))}
+// the shared school is coloured for a morning; here the sun is low and orange and full on its front, so its colours are taken down before they are lit:
+// the brick darker and less red (else it glows orange), the white stone trim and the gate piers from near white to a warm grey limestone, the slate a touch darker
+function eveningTone(c,k){const a=c.slice(3);
+ if(k===20){const L=c[0]*.3+c[1]*.59+c[2]*.11;return [mix(c[0],L,.55)*.74,mix(c[1],L,.55)*.74,mix(c[2],L,.55)*.74,...a]}
+ if(k===5||k===12||k===18){const L=max(c[0],c[1],c[2]),f=L>.36?(.36+(L-.36)*.25)/L:1;return [c[0]*f*.92,c[1]*f*.96,c[2]*f,...a]}
+ return c}
 function school(){climbWoods();
- const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,only:'front',avenue:392,gates:392,clock:[5,16]});
+ const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,only:'front',avenue:392,gates:392,clock:[5,16],tone:eveningTone});
  K.group({far:1300},()=>{SCHOOLTREES.forEach((f,i)=>{f();if(i%12===11)K.put()})});SCHOOLTREES.length=0;
  PARKED.forEach((c,i)=>{CARS['fac'+i]={mesh:c.mesh,paint:c.paint,world:c.q,h:-atan2(c.M[1],c.M[0]),show:1}})}
 
 // ---------- SAGITTARIUS: the table with the cake, Alexander's car, the race up the coast at sunset, and the school's forecourt. One page, one picture: no cut and no black ----------
 // The words are in ../../writing/saturday (sat-biancas, sat-arrow, and road: sagittarius for the radio and the forecourt).
-// Steps of Saturday (../../systems/saturday.js): cake (on foot at the vineyard's table), sagittarius (the race), sagittarius-after (the forecourt, then the day's end card for now).
+// Steps of Saturday (../../systems/saturday.js): cake (on foot at the vineyard's table), sagittarius (the race), sagittarius-after (the forecourt, then the school page for Black Tie, ../../opening/blacktie.js).
 // Opened alone, without #m=, or with ?test, there is no story: the page is the race, with the kit's own card at the end.
 const PACE=900;                                           // how much a bend slows Alexander, see corner in ROUTE
 const RADIO=(window.Sign13Data&&Sign13Data.road&&Sign13Data.road.sagittarius)||{grid:[],at:[],near:[],pass:[],back:[],won:[],lost:[]};
@@ -5803,12 +6006,21 @@ function toRaceCam(){const q=W.tr/3.6,up={pos:[8,96,YZ+24],look:[-120,420,YZ-20]
 function rollCam(args){const k={pos:args[0],look:args[1],f:args[2]},q=sm(0,1,(W.t-W.endT)/2.5);
  if(r.s<SG.gates+60)return arcMix(W.camFrom||k,k,q);
  const a={pos:at(SG.gates+18,-6.5,2.6),look:at(r.s+8,r.x,1.2),f:40};W.rollFrom=W.rollFrom||{...W.lastCam};return arcMix(W.rollFrom,a,sm(0,1,(r.s-SG.gates-60)/40))}
-// at the school: from the avenue side, the two of them by their cars with the front and the tower behind; then the car going down the avenue
+// at the school: from the avenue side, low, the two of them by their cars on the right and the clock tower over them on the left. The aim and the lens are
+// reckoned each frame from where they stand and where the tower stands, so both stay in the picture: while they talk, closer, from their
+// knees to over the dial; before and after the lines, further back, from their feet to the top of the tower. Then the car going down the avenue
 function afterCam(){
- const e=W.eli,al=W.alex,m=al.hide?[e.s,e.x]:[(e.s+al.s)/2,(e.x+al.x)/2],h=heading(SG.stop);
- let pos=at(SG.stop-11.5,-5.2),look=[m[1],m[0],0];pos[2]=height(SG.stop)+1.75;look[2]=height(SG.stop)+1.45;
+ const e=W.eli,al=W.alex,m=al.hide?[e.s,e.x]:[(e.s+al.s)/2,(e.x+al.x)/2],z0=height(SG.stop);
+ const T=W.tower||(W.tower=schoolAt([SCHOOL.gx-SCHOOL.tx,SCHOOL.gy+SCHOOL.GY,0]));
+ W.ck=(W.ck??0)+((W.talking?1:0)-(W.ck??0))*.012;const k=sm(0,1,W.ck);
+ let pos=lerp(at(SG.stop-16,-6.4),at(SG.stop-9.5,-5.6),k);pos[2]=z0+mix(1.3,1.2,k);
+ const P=[m[1],m[0],z0+mix(0,.5,k)],Tp=[T[0],T[1],z0+mix(25,19,k)],dir=v=>{const d=sub(v,pos);return [atan2(d[1],d[0]),atan2(d[2],hypot(d[0],d[1]))]};
+ // their feet (in the talk, their knees) a quarter below the middle of the picture, as the lines are shown under them; the tower's top (in the talk, the top
+ // of the dial) near the top edge
+ const lo=mix(.24,.30,k),[ya,pa]=dir(P),[yb,pb]=dir(Tp),dy=atan2(sin(yb-ya),cos(yb-ya)),yaw=ya+dy*.5,H=max((pb-pa)/(.86+lo),.3),pitch=pa+lo*H,f=clamp(H*360/PI,36,62);
+ let look=add(pos,[20*cos(yaw)*cos(pitch),20*sin(yaw)*cos(pitch),20*sin(pitch)]);
  if(W.leave&&W.leave.d>14){const g=CARS.gt,q=sm(14,40,W.leave.d);const c=at(g.s,g.x,1.0);look=lerp(look,c,q*.85);pos=lerp(pos,at(SG.stop-4,-6.5,2.2),q)}
- return {pos,look,f:W.talking?36:40}}
+ return {pos,look,f}}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));if(b.turn&&d*b.turn<0)d+=b.turn*TAU;
  const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};
 
@@ -5866,6 +6078,10 @@ function signs(){
  g.fillStyle='#f4f1ea';g.fillRect(0,7*H,256,H);g.fillStyle='#b01a14';g.fillRect(0,7*H,256,38);g.fillStyle='#fff';fit('GULL ROCK GAS',128,7*H+20,'bold 24px Arial',240);g.fillStyle='#111';
  fit('REG  2.79\u2079',128,7*H+60,'bold 26px Arial',240);fit('PREM  2.99\u2079',128,7*H+96,'bold 26px Arial',240);
  for(let i=8;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
+ // 8: the vista point's brown board; 9: the cattle guard's warning, black on yellow; 10: Highway 1's own 'slower traffic' board, black on white
+ bd(8,'#5a3a1e','#efe6cf');fit('VISTA  POINT',512,8*H+66,'bold 64px Arial',930);
+ bd(9,'#f2c40c','#111111');fit('CATTLE  GUARD',512,9*H+66,'bold 66px Arial',930);
+ bd(10,'#f2f2ea','#111111');fit('SLOWER  TRAFFIC  USE  TURNOUTS',512,10*H+66,'bold 54px Arial',950);
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }
@@ -5876,9 +6092,9 @@ function buildRoad(){
  // Taurus's roads on Taurus's own line: the county road, the drive, the lap round the vines
  asTaurus(()=>{carriageway(roadStart+2,finish+300);stubRoad();edges();fences()});step('taurus roads');
  // this road
- pave(SG.br,SG.gates+1);stubPave(SOUTH,7.1,3.7,3.15,-.03);stubPave(BAYON,7.1,3.7,3.15,-.03);verges(SG.br,SG.gates-8);furniture();creek();station();step('road');
+ pave(SG.br,SG.gates+1);stubPave(SOUTH,7.1,3.7,3.15,-.03);stubPave(BAYON,7.1,3.7,3.15,-.03);verges(SG.br,SG.gates-8);furniture();roadside();creek();station();step('road');
  terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');slopes();step('slopes');surfLine();stacks();horizon();step('coast');
- school();step('school');
+ school();parkedCars();step('school');
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  if(!STORY){CARS.red.show=0;CARS.gt.show=0}
 }

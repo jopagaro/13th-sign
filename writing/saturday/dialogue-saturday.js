@@ -1037,6 +1037,10 @@
     {"from": "charlie", "text": "bro", "delay": 1110},
     {"from": "charlie", "text": "MY FACE FEELS WEIRD", "delay": 2230}
   ];
+  // 18:52 · Outside Fitz's door, as Julian asked.
+  D.texts["julian-outside"] = [
+    {"from": "eli", "text": "outside his door", "to": "julian", "delay": 800}
+  ];
   // 19:05 · Eli is back in 207 with the tuxedo, pants included.
   D.texts["fitz-tux"] = [
     {"from": "fitz", "text": "hey man", "delay": 800},

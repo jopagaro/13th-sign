@@ -3,7 +3,7 @@
 // other people, and nothing of Friday's afternoon runs. The words on the screen, the talks and the E key are afternoon.js's (Afternoon.kit).
 // Flags: sat.essay (he has it), sat.mailed (it is in the pile), dlg.<id>. Loaded again half way he stands where the last of these left him.
 const Saturday=(()=>{
- const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?!!$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sat,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
+ const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?!!$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sat&&!director.bt,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
  let R=null,H=null,W=null,Y=null,leaf_=null;
  const look=(S,n,as)=>({...S.castLook(n),as:as||n.replace('_night','')}),put=(S,list,n,as,x,y,h,clip,o)=>{const k=Object.assign(S.makeChar(x,y,h,look(S,n,as)),{home:h,clip,still:1,led:1},o);for(const l of list)l.push(k);return k};
  const pose=(k,clip)=>{if(k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};

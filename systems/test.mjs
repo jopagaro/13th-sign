@@ -202,7 +202,12 @@ test('Saturday: Friday goes on to it, on the right day, and the race is followed
   w.S.flag('taurus.won', 1); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/sagittarius\/The-13th-Sign-Sagittarius\.html#alone&m=saturday&s=cake/); w = follow(w); w.S.boot({ manual: true });
   assert.equal(w.S.mission.step().id, 'cake'); assert.equal(w.S.time.label(), '5:00 PM'); assert.equal(w.S.flag('taurus.won'), 1);
   for (const [id, at] of [['sagittarius', '5:10 PM'], ['sagittarius-after', '5:16 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
-  w.S.flag('sagittarius.won', 0); w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
+  // home by the Front Gates, the school page again for Black Tie: the quad at half past six, Room 207, Carrow House, back to 207 for the tie, all on one page
+  w.S.flag('sagittarius.won', 0); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/opening\/The-13th-Sign-Opening\.html#alone&m=saturday&s=bt-card/); w = follow(w); w.S.boot({ manual: true });
+  assert.equal(w.S.mission.step().id, 'bt-card'); assert.equal(w.S.time.label(), '6:30 PM'); assert.equal(w.S.flag('sagittarius.won'), 0);
+  for (const [id, at] of [['bt-hanger', '6:36 PM'], ['bt-carrow', '6:45 PM'], ['bt-dressed', '7:05 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
+  // dressed, the day goes on to dinner at the Beaumonts' (Libra, not built yet): the end card for now
+  w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from

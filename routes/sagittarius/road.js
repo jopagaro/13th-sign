@@ -172,7 +172,7 @@ function furniture(){
   for(let s=SG.lane+60;s<SG.junc-60;s+=4){const r=at(s,-11),l=at(s,11),zr=ground(r[0],r[1]),zl=ground(l[0],l[1]),z=height(s);if(zl<z-3.5&&s%8===0)rail(s,s+8,-(pavedAt(s)+.6));if(zr<z-3.5&&s%8===0)rail(s,s+8,pavedAt(s)+.6)}
   K.put();
   // the coast highway: the rail along the sea side, guide posts on the other, poles on the hill side
-  for(let s=SG.hwy;s<SG.fork;s+=8){if(s>5700&&s<5990)continue;rail(s,s+8,-(pavedAt(s)+.55));if(s%40===0)guide(s,pavedAt(s)+.9);if(s%240===0)K.put()}
+  for(let s=SG.hwy;s<SG.fork;s+=8){if(s>5700&&s<5990||railGap(s))continue;rail(s,s+8,-(pavedAt(s)+.55));if(s%40===0)guide(s,pavedAt(s)+.9);if(s%240===0)K.put()}
   // the climb to the school: rails where the hill falls away, chevrons round the hairpins, guide posts
   for(let s=SG.climb+20;s<SG.gates-40;s+=8){const r=at(s,-10),l=at(s,10),z=height(s);if(ground(r[0],r[1])<z-2.5)rail(s,s+8,-(pavedAt(s)+.6));if(ground(l[0],l[1])<z-2.5)rail(s,s+8,pavedAt(s)+.6);if(s%48===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
   for(const [a,b,d] of SGBENDS)if(a>=SG.climb-80&&abs(d)>60){const e=d>0?-1:1;for(let s=a+4;s<b;s+=14)chevrons(s,e*(pavedAt(s)+1.4),d)}

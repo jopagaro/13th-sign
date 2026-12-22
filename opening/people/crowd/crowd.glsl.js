@@ -1,5 +1,5 @@
 // shader text for the character program (fragment): declare W_DECL with the other uniforms, put W_MAT before the light call and W_SPEC after it
-const W_DECL='in vec4 vk;uniform float fem,blink;uniform vec2 gaze;uniform vec3 fskin,shoe,metal;const vec2 CO=vec2(.779297,.541992),CS=vec2(.046875,.09375);',
+const W_DECL='in vec4 vk;uniform float fem,blink;uniform float halfRed;uniform vec2 gaze;uniform vec3 fskin,shoe,metal;const vec2 CO=vec2(.779297,.541992),CS=vec2(.046875,.09375);',
 W_MAT=`vec3 spt=vec3(1.);if(fem>3.5){vec3 q=texture(atlas,uv).rgb;N=normalize(n);if(dot(N,V)<0.)N=-N;                          // the cast of castkit/forge.py (kind 4): the picture has every colour; vk.y shade, vk.z gloss, vk.w 1 hair, 2 metal
   base=pow(q,vec3(1.75))*(vk.w*255.>.5&&vk.w*255.<1.5?hair:k==1?sweater:k==3?trousers:k==9?shoe:vec3(1.));if(k==5)base*=mix(vec3(1.),skin,smoothstep(.2,.45,1.-base.b/max(base.r,.01)));base=mix(vec3(dot(base,vec3(.35,.45,.2))),base,.74)*(1.-vk.y);float pt=vk.w*255.;gloss=vk.z*.22;sh=10.+30.*vk.z;if(pt>.5&&pt<1.5){gloss=.10;sh=12.;spt=base/max(max(base.r,base.g),max(base.b,.02));}else if(pt>1.5){gloss=1.1;sh=40.;spt=base/max(max(base.r,base.g),max(base.b,.02))*1.2;}}
  else if(fem>1.5){float g=vk.z,pt=vk.w;if(fem<2.5||k>4)N=normalize(n);if(fem<2.5||k>4){float nv=dot(N,V);if(nv<.04)N=normalize(N+V*(.04-nv));}                          // men: cloth comes from detail maps (red = folds, green = trousers, blue = third colour)
@@ -31,7 +31,9 @@ W_MAT=`vec3 spt=vec3(1.);if(fem>3.5){vec3 q=texture(atlas,uv).rgb;N=normalize(n)
   else if(k==6||k==8){vec3 c=k==6?(vk.w>0.?shirt:sweater):trousers;float sat=smoothstep(.2,.5,g);base=c*(.45+.55*sd);gloss=mix(.05,.75,sat)*(.3+.7*sd);sh=mix(7.,20.,sat);spt=mix(vec3(1.),c*1.9+.06,sat*.85+.1);}
   else if(k==9){base=shoe*sd;gloss=.55;sh=34.;}
   else if(k==11){base=metal*.55;gloss=1.3;sh=44.;spt=metal*1.3;}
-  else if(k==12){base=vk.w*255.>.5?vec3(.62,.42,.16):vec3(.16,.17,.19);gloss=1.5;sh=70.;}}`,
+  else if(k==12){base=vk.w*255.>.5?vec3(.62,.42,.16):vec3(.16,.17,.19);gloss=1.5;sh=70.;}}
+ // exactly half of his face red, a straight line down the middle (Charlie, Saturday evening: k.halfRed): the face's skin on one side of the head's middle (rest x 1.25), from the jaw up
+ if(halfRed>.5&&k==5&&rest.z>1.17&&abs(rest.x-1.25)<.2){float r=smoothstep(-.0015,.0015,rest.x-1.25);base=mix(base,vec3(dot(base,vec3(.35,.45,.2)))*vec3(2.5,.30,.24)+vec3(.03,0.,0.),r*.92);}`,
 W_SPEC='sp*=spt;';
 
 // vertex shader: W_VDECL with the other inputs, W_VPOS at the start of main (a is the position attribute; use ap in its place)
