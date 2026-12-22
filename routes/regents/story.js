@@ -119,7 +119,7 @@ function hooks(){
    else if(STORY){r.end=min(r.end,1.2);if(!STORY.over&&(r.still>.3||r.after>14||r.s<A.stop-200&&r.after>r.talk+.5)){STORY.over=true;STORY.keep(r);STORY.S.goal();lunch(false)}}}
  };
  const captions=S=>{for(const [t,w,x] of S.say||[]){const q=(S.clock||0)-t,n=long(x);if(q>0&&q<n)line(w,x,sm(0,.14,q)*(1-sm(n-.16,n,q)))}};
- movie=t=>{title0(t);const q=t-RT.fly;for(const [a,w,x] of GRID){const n=long(x);if(q>a&&q<a+n)line(w,x,sm(a,a+.14,q)*(1-sm(a+n-.16,a+n,q)),648)}};
+ movie=t=>{title0(t);const q=t-RT.fly;let end=0;for(const [a0,w,x] of GRID){const n=long(x),a=max(a0,end+.15);end=a+n;if(q>a&&q<a+n)line(w,x,sm(a,a+.14,q)*(1-sm(a+n-.16,a+n,q)),648)}};   // each line waits for the one before it
  raceUI=(S,t)=>{ui(S,t);captions(S)};
  // the exchange comes first, with the picture clear; the card after it. In the story there is no card: the bars open again as the camera leaves the road
  const talk=S=>{const L=LUNCH;if(!(S.after<S.talk)&&!STORY)return false;const b=round(32*sm(.1,.9,S.after)*(L.on?1-sm(.5,2.5,L.t):1));if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}if(!L.on)captions(S);

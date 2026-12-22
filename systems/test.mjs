@@ -194,7 +194,11 @@ test('Saturday: Friday goes on to it, on the right day, and the race is followed
   w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/cancer\/The-13th-Sign-Cancer\.html#alone&m=saturday&s=coast-road/); w = follow(w); w.S.boot({ manual: true });
   assert.equal(w.S.mission.step().id, 'coast-road'); assert.equal(w.S.time.label(), '12:20 PM');
   for (const [id, at] of [['solarium', '12:30 PM'], ['cancer', '1:40 PM'], ['cancer-after', '2:15 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
-  w.S.flag('cancer.won', 1); w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
+  // the drive out of the Solarium hands on to Taurus: the road inland, the table under the oaks, the race round the vines, the case
+  w.S.flag('cancer.won', 1); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/taurus\/The-13th-Sign-Taurus\.html#alone&m=saturday&s=vineyard-road/); w = follow(w); w.S.boot({ manual: true });
+  assert.equal(w.S.mission.step().id, 'vineyard-road'); assert.equal(w.S.time.label(), '2:50 PM'); assert.equal(w.S.flag('cancer.won'), 1);
+  for (const [id, at] of [['vineyard', '3:00 PM'], ['taurus', '4:00 PM'], ['taurus-after', '4:20 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
+  w.S.flag('taurus.won', 1); w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from

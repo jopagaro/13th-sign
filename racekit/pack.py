@@ -33,7 +33,12 @@ said=head+json.dumps(test or {})
 field=lambda k,d:(re.search(r"\b"+k+r"\s*:\s*(['\"])(.*?)\1",head) or [0,0,d])[2]
 def b64(p):return base64.b64encode(p.read_bytes()).decode()
 def find(f):return own/f if (own/f).exists() else game/f
-def pic(p):return 'data:image/'+('jpeg' if p.suffix=='.jpg' else 'png')+';base64,'+b64(p)
+def pic(p):
+  """a picture as a data URL; a PNG over 1 MB goes in as WebP (about a fifth of the size, alpha kept), so the pages stay small"""
+  if p.suffix=='.png' and p.stat().st_size>1_000_000:
+    import io;from PIL import Image
+    b=io.BytesIO();Image.open(p).save(b,'WEBP',quality=92,alpha_quality=100,method=6);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+  return 'data:image/'+('jpeg' if p.suffix=='.jpg' else 'png')+';base64,'+b64(p)
 skip=opt.get('skip','').split(',')
 imgs={f.split('.')[0]:pic(find(f)) for f in 'actors.png hero.png hall.png sms.png sleep.png road.jpg bark.jpg leather.jpg forest.jpg bay.jpg academy.jpg dial.png'.split() if f.split('.')[0] not in skip}
 if here!=kit and own.is_dir():

@@ -481,7 +481,7 @@ def d_w4():folk('d_w4','17_BiancaBeaumont_Day',cloth=(1.6,3.6,20.),hair=(.5,.4,.
 def d_w5():folk('d_w5','67_Imogen_Signature',cloth=(1.,.50,.42),hair=(1.8,1.2,1))
 # Cancer, Saturday 12:30 (routes/cancer): the Solarium on foot. Somebody who walks with the player, talks with a face that moves (head, jaw, lids, as table() above),
 # and may also carry a box of ice in front of them (carry), lie back on a lounger (lie) or hug somebody (hug). Clips: stand, talk, walk, run (Jog), sit, and those.
-def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),extra=(),cap=512):
+def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),extra=(),cap=512,dn=None):
     s=body(f)
     for q in s.pieces:
         h=re.match('Hair|Espresso',q['name']);d=np.array(hair if h else cloth)
@@ -518,12 +518,16 @@ def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicl
             for d,g in(('L',-1),('R',1)):arm(G,T,d,g,[c[0]+g*.13,c[1]+.33,c[2]-.06],(g*1.,-.1,-.4))
             L.append(one(G,T))
         C['hug']=(L,4.)
+    # Taurus (routes/taurus): more moves for the people at the long table, see vineyard() below
+    if set(extra)&{'dine','sitdown','standup','tuck','hold'}:out.update(vineyard(s,C,extra,frames,one,arm,**(dn or {})))
     P=wear(s,bare=bare)
     for q in P:                                       # whatever hangs on the jaw goes with it (as in table())
         J,wt=q['JW'];wj=np.where(q['J']==jaw,q['W'],0).sum(1) if 'J' in q else None
         if wj is None or not (wj>.02).any():continue
         D=np.zeros((len(J),len(BONES)));[np.add.at(D,(np.arange(len(J)),J[:,k]),wt[:,k]) for k in range(4)];m=np.minimum(D[:,BI['head']],wj);D[:,BI['head']]-=m;D[:,BI['visor']]+=m;J=np.argsort(-D,1)[:,:4];wt=np.take_along_axis(D,J,1);q['JW']=(J,wt/wt.sum(1,keepdims=True))
     G,T,_=frames('Idle',1);G,T=G[0],T[0];base=one(G,T);h=base[BI['head']];at=lambda j:(h[:,:3]@s.p[j]+h[:,3]).round(5).tolist()
+    for k in('box','case'):
+        if k in out:out[k]=np.round(out[k],4).tolist()
     write(name,s,P,base,{'clips':C,**out,'neck':at(I['Head']),'nape':T[I['Neck']].round(5).tolist(),'jaw':at(jaw),'eyes':T[I['Head']].round(3).tolist(),'blink':lids(s)},cap=cap,first=0,cells=((.016,.024),(.045,.07)),fine=True)
     print('   one cycle of the walk: %.2f m, of the run %.2f m'%(out['stride'],out['runstride']))
 @person
@@ -543,6 +547,110 @@ def charlieday():traffic('charlieday','02_CharlieWhitmore_Day')
 @person
 def coralie():
     s=body('15_CoralieHayes_Day');s.curl(.023,(0,.55,0));driver('coralie',s,wear(s,bare=('Forearm',)),hip=(-.337,-.105,.425),lean=12)
+# ---------- Taurus, Saturday 3 PM (routes/taurus): the long table under the oaks at Sterling Vineyard, the barn, a pair of boots under a tractor ----------
+def vineyard(s,C,extra,frames,one,arm,lean=9,rest=((-.20,.17),(.20,.17)),seat=.46,top=.77,talks=.26,carve=False):
+    """moves for a walker() who also sits at a table (as table() above, in the walker's own frame: the chair under them, the table in front):
+    dsit, dtalk, deat (and dcarve: the right hand saws at the ham); sitdown and standup, the model's own clips, ending and starting in dsit;
+    tstand, ttalk, twalk: a box held under the left arm (out['box']: where it is); hold: standing with both hands under a case (out['case'])"""
+    I=s.i;n=30;TAU=2*np.pi;out={};X=np.array([1.,0,0])
+    S,_=s.g.skin('Seated',n);G0=B@S[:,:,:,:3]@B.T;T0=np.einsum('fjab,jb->fja',G0,s.p)+S[:,:,:,3]@B.T
+    sit0=(T0[0][I['Thigh.L']]+T0[0][I['Thigh.R']])/2;mv=np.array([-sit0[0],-sit0[1],seat+.085-sit0[2]])
+    def hand(G,T,d,g,to,fw,bk):
+        h=s.hand[d];fw=unit(fw);bk=unit(np.asarray(bk,float)-fw*(np.asarray(bk,float)@fw));H=(lambda a,b,c,e:np.stack([a,b,np.cross(a,b)],1)@np.stack([c,e,np.cross(c,e)],1).T)(fw,bk,h['f'],h['b']);reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,np.asarray(to)-fw*h['len'],pole=(g*.30,-.45,-1.))
+        j,e=I['Hand.'+d],I['Forearm.'+d];ax=unit(T[j]-T[e]);u=G[e]@h['b'];v=H@h['b'];u=unit(u-ax*(u@ax));v=unit(v-ax*(v@ax));G[e]=about(ax,np.arctan2(np.cross(u,v)@ax,u@v)*.5)@G[e]
+        side=unit(np.cross(bk,fw))
+        for q,c in((j,0),*[(I[x+'.'+d],k) for x,k in(('Index',.30),('Middle',.38),('Ring',.44),('Little',.50),('Thumb',.12))]):G[q]=about(side,c)@H if c else H;T[q]=T[j]+H@(s.p[q]-s.p[j])
+    def pose(k,clip):
+        G,T=G0[k].copy(),T0[k].copy();a=k/n*TAU;feet={d:T[I['Foot.'+d]]+np.array([mv[0],mv[1]+(.05 if d=='L' else -.03),0]) for d in SIDES};T+=mv
+        talk,eat,cv=clip=='talk',clip=='eat',clip=='carve';go=.5-.5*np.cos(a);bite=np.clip(1.5*go-.25,0,1);bite=bite*bite*(3-2*bite);lw=lean+(4 if cv else 0)
+        for j,q in(('Spine',.55),('Chest',.45)):place(s,G,T,I[j],about([0,0,1],(.05*np.sin(a)+.02*np.sin(2*a) if talk else 0)*q)@about(X,-np.radians(lw+(2.2*np.sin(a+1) if talk else 6*bite if eat else 0))*q))
+        place(s,G,T,I['Neck'],about(X,np.radians(lw*.55)));place(s,G,T,I['Head'],about([0,0,1],.05*np.sin(2*a+.6) if talk else 0)@about(X,np.radians(lw*.35)+(.045*np.sin(3*a) if talk else -.12*bite if eat else .10 if cv else 0)))
+        for d,g,(x,y) in(('L',-1,rest[0]),('R',1,rest[1])):
+            to=np.array([x,y,top+s.r*.55+.012]);fw=np.array([-g*.55,1,-.05]);bk=np.array([g*.35,.15,1])
+            if d=='R' and talk:u=go*(.8+.2*np.sin(3*a));to=to+np.array([.05*np.sin(a),.05*u,talks*u*.62]);fw=fw+np.array([.25*u,0,.75*u]);bk=bk+np.array([.9*u,0,-.35*u])
+            if d=='R' and eat:hd=T[I['Head']]+G[I['Head']]@np.array([.075,.155,-.045]);to=to*(1-bite)+hd*bite;fw=unit(fw)*(1-bite)+np.array([-.75,-.25,.6])*bite;bk=unit(bk)*(1-bite)+np.array([.6,.75,.25])*bite
+            if cv:                                    # the knife in the right hand going to and fro across the ham, the fork in the left holding it
+                if d=='R':to=np.array([.07+.015*np.sin(2*a),.30+.075*np.sin(2*a),top+.10]);fw=np.array([-.75,.45,-.35]);bk=np.array([.45,.1,1])
+                else:to=np.array([-.10,.36,top+.13]);fw=np.array([.7,.6,-.45]);bk=np.array([-.3,.2,1])
+            hand(G,T,d,g,to,fw,bk)
+        for d,g in(('L',-1),('R',1)):reach(s,G,T,'Thigh.'+d,'Shin.'+d,'Foot.'+d,feet[d],pole=(g*.12,.6,1))
+        o=merged(s,matrices(s,G,T));o[BI['visor']]=o[BI['head']];return o
+    if 'dine' in extra:
+        for c,sec in(('sit',4.),('talk',2.9),('eat',3.4))+((('carve',2.6),) if carve else ()):C['d'+c]=([pose(k,c) for k in range(n)],sec)
+    def once(clip,up):                                # sitting down onto the chair, or getting up from it: the clip's hips moved, over its length, to where dsit has them
+        G,T,sec=frames(clip,24);m=24;e=(T[-1 if not up else 0][I['Thigh.L']]+T[-1 if not up else 0][I['Thigh.R']])/2;sh=np.array([-e[0],-e[1],seat+.085-e[2]]);L=[]
+        for i in range(m):t=i/(m-1);w=t*t*(3-2*t);w=1-w if up else w;Ti=T[i]+sh*w;L.append(one(G[i],Ti))
+        return (L,sec)
+    if 'sitdown' in extra:C['sitdown']=once('SitDown',False)
+    if 'standup' in extra:C['standup']=once('StandUp',True)
+    if 'tuck' in extra:                               # a cardboard box under the left arm: the forearm under it, the hand at its front corner
+        for k,c,nn in(('tstand','Idle',20),('ttalk','Speak',30),('twalk','Walk',20)):
+            G0_,T0_,sec=frames(c,nn);L=[]
+            for i in range(nn):
+                G,T=G0_[i].copy(),T0_[i].copy();hp=(T[I['Thigh.L']]+T[I['Thigh.R']])/2
+                arm(G,T,'L',-1,[hp[0]-.24,hp[1]+.19,hp[2]+.06],(-.4,-.9,-.2));L.append(one(G,T))
+            C[k]=(L,sec)
+        G,T,_=frames('Idle',1);hp=(T[0][I['Thigh.L']]+T[0][I['Thigh.R']])/2;out['box']=hp+np.array([-.24,.02,.17])
+    if 'hold' in extra:                               # standing still with a case held in both hands at the waist, as 'carry' walks with it
+        G0_,T0_,sec=frames('Idle',20);L=[]
+        for i in range(20):
+            G,T=G0_[i].copy(),T0_[i].copy();c=T[I['Chest']];hp=(T[I['Thigh.L']]+T[I['Thigh.R']])/2
+            for d,g in(('L',-1),('R',1)):arm(G,T,d,g,[hp[0]+g*.17,hp[1]+.30,c[2]-.30],(g*.6,-.2,-1))
+            L.append(one(G,T))
+        C['hold']=(L,sec);G,T,_=frames('Idle',1);c=T[0][I['Chest']];hp=(T[0][I['Thigh.L']]+T[0][I['Thigh.R']])/2;out['case']=np.array([hp[0],hp[1]+.30,c[2]-.30])
+    return out
+@person
+def v_eli():walker('v_eli','Eli_Day',extra=('carry','hold','dine','sitdown','standup'),dn=dict(lean=11,rest=((-.17,.24),(.19,.25))))
+@person
+def v_coralie():walker('v_coralie','15_CoralieHayes_Day',extra=('dine','sitdown','standup'),dn=dict(lean=8,rest=((-.18,.20),(.18,.22)),talks=.30))
+@person
+def v_grant():walker('v_grant','13_GrantSterling_Day',extra=('dine','sitdown','standup'),dn=dict(lean=9,rest=((-.21,.22),(.21,.24)),talks=.22,carve=True))
+@person
+def v_alexander():walker('v_alexander','19_AlexanderHaddad_Day')
+@person
+def v_sinclair():walker('v_sinclair','24_VivienneSinclair_Signature',extra=('tuck',))
+@person
+def v_boots():
+    """Naomi under the old tractor: on her back on a creeper, knees up, boots flat on the ground. Only what shows is kept: from the knees down, and the right forearm and hand,
+    which comes out for the wrench (clip reach). Head towards -y, face up; the edge of the tractor goes at info['edge'] (y), past which only shins and boots lie"""
+    s=body('21_NaomiAkiyama_Day');s.curl(.03);I=s.i;C={};X=np.array([1.,0,0]);R=about(X,np.pi/2);lift=np.array([0,0,.17])
+    def frames(c,n):S,T=s.g.skin(c,n);G=B@S[...,:3]@B.T;return G,np.einsum('fjab,jb->fja',G,s.p)+S[...,3]@B.T,float(T)
+    def lie(G,T,reaching):
+        G=np.einsum('ab,jbc->jac',R,G);T=T@R.T+lift;hp=(T[I['Thigh.L']]+T[I['Thigh.R']])/2
+        for d,g in(('L',-1),('R',1)):
+            reach(s,G,T,'Thigh.'+d,'Shin.'+d,'Foot.'+d,np.array([hp[0]+g*.17,hp[1]+.62,.10]),pole=(g*.15,.2,1));place(s,G,T,I['Foot.'+d],about(X,-np.pi/2*.92))
+        c=T[I['Chest']]
+        if reaching:reach(s,G,T,'UpperArm.R','Forearm.R','Hand.R',np.array([c[0]+.42,hp[1]+.36,.07]),pole=(1,0,.3))
+        else:reach(s,G,T,'UpperArm.R','Forearm.R','Hand.R',np.array([c[0]+.12,c[1]-.05,c[2]+.42]),pole=(1,-.2,-.2))
+        reach(s,G,T,'UpperArm.L','Forearm.L','Hand.L',np.array([c[0]-.14,c[1]-.10,c[2]+.40]),pole=(-1,-.2,-.2))
+        return G,T
+    one=lambda G,T:merged(s,matrices(s,G,T))
+    for k,r_ in(('under',0),('reach',1)):
+        G0,T0,sec=frames('Idle',12);L=[]
+        for i in range(12):G,T=lie(G0[i].copy(),T0[i].copy(),r_);L.append(one(G,T))
+        C[k]=(L,sec)
+    C['stand']=C['under']
+    G,T,_=frames('Idle',1);G,T=lie(G[0],T[0],0);base=one(G,T);hp=(T[I['Thigh.L']]+T[I['Thigh.R']])/2;knee=(T[I['Shin.L']]+T[I['Shin.R']])/2
+    P=[]
+    for q in wear(s,bare=('Shin','Foot','Toe')):
+        J,w=q['JW'];keepb=[BI[b+d] for b in('shin','foot','toe') for d in SIDES]+[BI[b+'R'] for b in('fore','hand','fing','tip','thumb')]
+        m=(np.isin(J,keepb)*w).sum(1)>.5;q=keep(q,m)
+        if len(q['T']):P.append(q)
+    write('v_boots',s,P,base,{'clips':C,'stride':1,'runstride':1,'edge':round(float(knee[1]),3),'hips':np.round(hp,3).tolist()},cap=256,first=0,cells=((.016,.024),(.045,.07)),fine=True);print('   knees at',knee.round(3),'hips',hp.round(3))
+def tinted(s,cloth=(1,1,1),hair=(1,1,1)):
+    for q in s.pieces:
+        h=re.match('Hair|Espresso',q['name']);d=np.array(hair if h else cloth)
+        if q['name'] in('Portrait','skin','mouth','shade','Base') or (d==1).all():continue
+        if q['im'] is not None:q['im']=srgb(np.clip(lin(q['im'])*d,0,1))
+        else:q['C']=np.clip(q['C']*d,0,1)
+    return s
+@person
+def hank():
+    """Hank on his tractor in the vines, in a work jacket, seen from the road"""
+    s=tinted(body('30_MrBriggs_Signature'),cloth=(1.15,.95,.7));s.curl(.024,(0,.55,0));driver('hank',s,wear(s),first=1,fine=False,cells=((.014,.022),(.045,.07)))
+@person
+def grant():
+    s=body('13_GrantSterling_Day');s.curl(.024,(0,.55,0));driver('grant',s,wear(s,bare=('Forearm',)))
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

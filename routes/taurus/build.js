@@ -1,0 +1,27 @@
+// ---------- TAURUS: puts the road together ----------
+// The rig's roof is cut before the kit turns the packed meshes into buffers (meshes() lets go of them), see cabParts() in people.js
+const setupRoute=()=>{matArrays();PARTS11={s:pts[11].s.slice(),g:pts[11].g.slice()};RAW=decode(data.bin);hooks()};
+function signs(){
+ // rows 0-5 and 7: boards 8:1; row 1 the label on the back of a bottle (a bull, the name, small print); row 2 the case's side
+ const img=document.createElement('canvas');img.width=1024;img.height=2048;const g=img.getContext('2d'),H=128;g.textAlign='center';g.textBaseline='middle';
+ const fit=(t,x,y,f,w)=>{g.font=f;g.fillText(t,x,y,w)},bd=(i,bg,edge)=>{g.fillStyle=bg;g.fillRect(0,i*H,1024,H);g.strokeStyle=edge;g.lineWidth=5;g.strokeRect(9,i*H+9,1006,H-18);g.fillStyle=edge};
+ bd(0,'#2e2a22','#e9dcb8');fit('STERLING  VINEYARD',512,52,'bold 66px Georgia',930);fit('EST. 1937  \u00b7  PRIVATE ROAD',512,100,'bold 26px Arial',930);
+ // the label: cream paper, a bull in black, the name under it. Only the first eighth of the row is used (the bottle's back)
+ g.fillStyle='#efe6cf';g.fillRect(0,H,128,H);g.fillStyle='#1a1512';g.save();g.translate(64,H+52);g.scale(1.05,1);g.beginPath();
+ g.moveTo(-34,8);g.bezierCurveTo(-36,-10,-20,-16,0,-15);g.bezierCurveTo(16,-16,26,-14,30,-6);g.lineTo(40,-16);g.lineTo(38,-6);g.lineTo(34,2);g.lineTo(30,10);g.lineTo(26,24);g.lineTo(21,24);g.lineTo(21,12);
+ g.lineTo(-18,12);g.lineTo(-20,25);g.lineTo(-25,25);g.lineTo(-26,12);g.bezierCurveTo(-34,12,-38,4,-44,6);g.lineTo(-34,8);g.fill();g.beginPath();g.moveTo(28,-9);g.quadraticCurveTo(34,-26,24,-30);g.lineWidth=3;g.strokeStyle='#1a1512';g.stroke();g.restore();
+ fit('STERLING',64,H+92,'bold 15px Georgia',118);g.font='9px Arial';g.fillText('NINETY-NINE',64,H+110,118);
+ bd(2,'#d9c19a','#4a2f1c');fit('STERLING  \u00b7  99',512,2*H+64,'bold 70px Georgia',940);
+ for(let i=3;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
+ texture('signs',img,false);
+}
+function buildRoad(){
+ const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
+ cabParts();
+ yard();gate();hankTractor();piecesBuild();step('places');
+ carriageway(roadStart+2,finish+300);stubRoad();edges();fences();step('road');
+ terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');far();
+ sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
+ // the race alone (no story): Grant's car and Eli's are on the grid, so not in the yard
+ if(!STORY){CARS.grant.show=0;CARS.red.show=0}
+}

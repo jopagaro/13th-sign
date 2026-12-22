@@ -1,7 +1,7 @@
 /* The 13th Sign · Saturday, October 14 2006: the steps of the day, in order (data only). Load it after friday.js; the words are in
  * ../writing/saturday/dialogue-saturday.js (written from SCRIPT.md there). The fields of a step are explained at the top of friday.js.
- * Built so far: the morning, the table in Ellery Cove, and Cancer (the coast road, the Solarium, the lighthouse and back). The next steps (Taurus,
- * Sagittarius, Black Tie, Libra, Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
+ * Built so far: the morning, the table in Ellery Cove, Cancer (the coast road, the Solarium, the lighthouse and back) and Taurus (the road inland,
+ * the vineyard, a lap of its road). The next steps (Sagittarius, Black Tie, Libra, Scorpio, Leo, Virgo) go in here as their places are made; writing/saturday/README.md has the whole day. */
 (function (root) {
   'use strict';
   const D = root.Sign13Data = root.Sign13Data || {};
@@ -9,6 +9,7 @@
   const OPENING = '../opening/The-13th-Sign-Opening.html';                 // the school by morning: opening/saturday.js
   const REGENTS = '../routes/regents/The-13th-Sign-The-Regents.html';     // the road, and the table outside the Crab Pot after it
   const CANCER = '../routes/cancer/The-13th-Sign-Cancer.html';             // the coast road on, the Solarium, the lighthouse and back
+  const TAURUS = '../routes/taurus/The-13th-Sign-Taurus.html';             // the road inland, Sterling Vineyard, one lap of the estate road
 
   // Friday's last picture goes on to Saturday
   if (D.missionMeta.friday && D.missionMeta.friday.end) Object.assign(D.missionMeta.friday.end, { next: 'saturday', nextLabel: 'Saturday morning' });
@@ -18,7 +19,7 @@
     end: { mission: 'saturday', title: 'The 13th Sign', sub: 'Saturday goes on', menu: '../PLAY.html', credit: ((D.missionMeta.friday || {}).end || {}).credit }
   };
 
-  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
+  /* Flags: regents.won 1 or 0 (won or lost, the day goes on), cancer.won 1 or 0 and cancer.time (seconds), taurus.won and taurus.time the same, sat.essay (he has the essay), sat.mailed (it is in the pile), dlg.<id> for what has been said. */
   D.missions.saturday = [
     {
       id: 'sat-morning', scene: OPENING, mode: 'onfoot', title: 'Morning After', time: '09:30', loc: 'academy', place: 'Room 207',
@@ -53,6 +54,23 @@
     {
       id: 'cancer-after', scene: CANCER, mode: 'onfoot', time: '14:15', loc: 'solarium', place: 'The Solarium',
       objective: S => S.flag('dlg.sat-leave-charlie') ? '' : 'Charlie \u00b7 the loungers'
+    },
+    {
+      // inland behind Coralie, Charlie left asleep at the Solarium. At the gate a motorcycle comes out the other way
+      id: 'vineyard-road', scene: TAURUS, mode: 'drive', time: '14:50', loc: 'vineyard', place: 'The road inland',
+      objective: 'Follow Coralie to the vineyard'
+    },
+    {
+      id: 'vineyard', scene: TAURUS, mode: 'onfoot', title: 'Taurus', time: '15:00', loc: 'vineyard', place: 'Sterling Vineyard',
+      objective: S => S.flag('dlg.sat-when-finished') ? '' : S.flag('dlg.sat-sinclair') ? 'Back to the table' : S.flag('dlg.sat-alexander') ? 'The barn' : S.flag('dlg.sat-grant') ? '' : 'The table under the oaks'
+    },
+    {
+      id: 'taurus', scene: TAURUS, mode: 'race', time: '16:00', loc: 'vineyard', place: 'Sterling Vineyard',
+      objective: 'Race Grant once round the vines'
+    },
+    {
+      id: 'taurus-after', scene: TAURUS, mode: 'onfoot', time: '16:20', loc: 'vineyard', place: 'Sterling Vineyard',
+      objective: S => S.flag('taurus.case') ? '' : 'The table'
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
