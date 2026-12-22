@@ -148,7 +148,7 @@ Same ids, same cues in the same order, same `again` lines and road markers. Only
 
 ## Open
 
-- **Odette's "Sagittarius" and "You're a Capricorn."** The rule bans zodiac, sign and club, not the names, and the README plans Odette's line. But they are the only two places a sign's name is said aloud. Keep, or cut to "December second." / "You can both be it."?
+- **Odette's sign names: decided 21 December, keep them out.** "Sagittarius" is now "December. Like Alexander." / "I'm November." and "You're a Capricorn." is "You were born in January."
 - **"Everybody is."** (Coralie, leaving the Solarium: "He's Vera's friend too. Everybody is.") Clearer, but it gives away a little early that the day is one group. Cut if the landing at 9 PM should be the first time the player sees it.
 - **Tripp's "I think it's brave."** is new, at the quad, so that Eli's "He says it's brave" to Tripp's father lands. Fine with you?
 - **Fitz at lunch** ("Do you even own a tux?" / "Huh.") is new, to set up the stolen tux. Coralie asks the same thing at 5 PM; one of them could go.

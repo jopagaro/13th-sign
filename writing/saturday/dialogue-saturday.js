@@ -548,9 +548,9 @@
     {"who": "BIANCA", "text": "Nothing, Tante. That's Eli."},
     {"who": "ODETTE", "text": "When were you born?"},
     {"who": "ELI", "text": "December second. People keep asking me that."},
-    {"who": "ODETTE", "text": "Sagittarius."},
-    {"who": "ALEXANDER", "text": "No, that's me."},
-    {"who": "ODETTE", "text": "You can both be it."},
+    {"who": "ODETTE", "text": "December. Like Alexander."},
+    {"who": "ALEXANDER", "text": "I'm November, Tante Odette."},
+    {"who": "ODETTE", "text": "The end of it. You can both be December."},
     {"who": "ALEXANDER", "text": "We can't, though."},
     {"cue": "under-table", "note": "Something happens to Alexander's shin.", "pause": 1400},
     {"who": "ALEXANDER", "text": "I mean, we can. Sure."}
@@ -1085,7 +1085,7 @@
     {"id": "quartet", "where": "salon, the quartet's corner", "spot": "Between two pieces, without moving their faces.", "who": ["viola", "cello"], "lines": [{"who": "VIOLA", "text": "If they ask for the movie one again, I'm leaving."}, {"who": "CELLO", "text": "You drove."}, {"who": "VIOLA", "text": "Then we're all leaving."}], "again": [{"who": "CELLO", "text": "It's the movie one."}]},
     {"id": "bear-fish", "where": "dining room, the sideboard", "spot": "A waiter and a waitress, clearing.", "who": ["waitress", "waiter"], "lines": [{"who": "WAITRESS", "text": "Does the bear get fish?"}, {"who": "WAITER", "text": "Everyone gets fish."}, {"who": "WAITRESS", "text": "He hasn't touched it."}, {"who": "WAITER", "text": "Clear from the left."}], "again": [{"who": "WAITRESS", "text": "He's got cake now."}]},
     {"id": "fitz-aria", "where": "salon, by the champagne", "spot": "Fitz has cornered Aria, who has a soda. He thinks he has cornered her, anyway.", "who": ["fitz", "aria"], "lines": [{"who": "FITZ", "text": "Vera and I have sort of a thing."}, {"who": "ARIA", "text": "Does she know?"}, {"who": "FITZ", "text": "It's early."}, {"who": "ARIA", "text": "\"It's early.\""}], "again": [{"who": "ARIA", "text": "Can you get me some ice?"}]},
-    {"id": "presbyterian", "where": "dining room, after the cheese", "spot": "Odette has moved to the chair beside Pembroke.", "who": ["odette", "pembroke"], "lines": [{"who": "ODETTE", "text": "You're a Capricorn."}, {"who": "PEMBROKE", "text": "I'm a Presbyterian, madam."}, {"who": "ODETTE", "text": "They all say that."}], "again": [{"who": "ODETTE", "text": "Show me your hand. The other one."}]},
+    {"id": "presbyterian", "where": "dining room, after the cheese", "spot": "Odette has moved to the chair beside Pembroke.", "who": ["odette", "pembroke"], "lines": [{"who": "ODETTE", "text": "You were born in January."}, {"who": "PEMBROKE", "text": "I'm a Presbyterian, madam."}, {"who": "ODETTE", "text": "They all say that."}], "again": [{"who": "ODETTE", "text": "Show me your hand. The other one."}]},
     {"id": "count-them", "where": "the passage to the dining room", "spot": "Mrs. Beaumont and Lyle, low voices, before dinner.", "who": ["mrs-beaumont", "lyle"], "lines": [{"who": "MRS. BEAUMONT", "text": "Count them again."}, {"who": "LYLE", "text": "Thirteen, madam. And the bear."}, {"who": "MRS. BEAUMONT", "text": "And if Vera comes?"}, {"who": "LYLE", "text": "Then the bear goes, madam."}, {"who": "MRS. BEAUMONT", "text": "He'll be so disappointed."}], "again": [{"who": "LYLE", "text": "Still thirteen, madam."}]},
     {"id": "incentive", "where": "sitting room", "spot": "Mr. Beaumont, Mr. Kingsley, two armchairs.", "who": ["mr-beaumont", "mr-kingsley"], "lines": [{"who": "MR. BEAUMONT", "text": "You gave the boy an M6?"}, {"who": "MR. KINGSLEY", "text": "It wasn't a present. It was an incentive."}, {"who": "MR. BEAUMONT", "text": "For what?"}, {"who": "MR. KINGSLEY", "text": "We're waiting to see."}], "again": [{"who": "MR. BEAUMONT", "text": "Does it work?"}]},
     {"id": "tomorrow", "where": "upstairs, the dark end of the mezzanine", "spot": "A tall man in a very good coat, who has not been introduced. Gemma, with her shoes in her hand.", "who": ["conrad", "gemma"], "lines": [{"who": "CONRAD", "text": "He brakes early."}, {"who": "GEMMA", "text": "He's had one day."}, {"who": "CONRAD", "text": "He's had two."}, {"who": "GEMMA", "text": "So ask him."}, {"who": "CONRAD", "text": "Tomorrow."}], "again": [{"who": "CONRAD", "text": "Who brought the bear?"}]}

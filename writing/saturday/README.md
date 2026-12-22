@@ -49,7 +49,7 @@ Nobody says zodiac, sign or club. Each of them has a small silver tag on a key, 
 | Leo | Leonardo | |
 | Virgo | An M with a loop | "Sort of." |
 
-Then the numbers. **Channel 13** is "free", says Charlie; "it's not free", says Coralie. **Thirteen at table** may not sit down, so Mrs. Beaumont has a bear; and Great-aunt Odette makes Eli a Sagittarius, which Alexander says is taken. **Twelve in the photograph** on the landing, and room at the end of the row. If he beats Vera he gets the only straight answer of the day: the mark is her. "What's mine?" "You don't have one." Sunday does the rest (the hooks, the cake, the ceiling), and loses nothing if he lost.
+Then the numbers. **Channel 13** is "free", says Charlie; "it's not free", says Coralie. **Thirteen at table** may not sit down, so Mrs. Beaumont has a bear; and Great-aunt Odette puts Eli in December with Alexander, who says he is November (the end of it). Nobody says a sign's name, Odette included: the user decided so on 21 December. **Twelve in the photograph** on the landing, and room at the end of the row. If he beats Vera he gets the only straight answer of the day: the mark is her. "What's mine?" "You don't have one." Sunday does the rest (the hooks, the cake, the ceiling), and loses nothing if he lost.
 
 Marina is at the party. Eli treads on her dress and does not notice who it is. Sunday needs that.
 

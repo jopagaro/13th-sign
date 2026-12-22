@@ -656,9 +656,9 @@ Soup. Great-aunt Odette has been looking at Eli for some time.
 - **BIANCA:** Nothing, Tante. That's Eli.
 - **ODETTE:** When were you born?
 - **ELI:** December second. People keep asking me that.
-- **ODETTE:** Sagittarius.
-- **ALEXANDER:** No, that's me.
-- **ODETTE:** You can both be it.
+- **ODETTE:** December. Like Alexander.
+- **ALEXANDER:** I'm November, Tante Odette.
+- **ODETTE:** The end of it. You can both be December.
 - **ALEXANDER:** We can't, though.
 - *(under-table) Something happens to Alexander's shin.*
 - **ALEXANDER:** I mean, we can. Sure.
@@ -1285,7 +1285,7 @@ Fitz has cornered Aria, who has a soda. He thinks he has cornered her, anyway.
 
 ### overheard: presbyterian · dining room, after the cheese
 Odette has moved to the chair beside Pembroke.
-- **ODETTE:** You're a Capricorn.
+- **ODETTE:** You were born in January.
 - **PEMBROKE:** I'm a Presbyterian, madam.
 - **ODETTE:** They all say that.
 - `again` **ODETTE:** Show me your hand. The other one.
