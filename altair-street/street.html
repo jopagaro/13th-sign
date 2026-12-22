@@ -24,4 +24,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
 <div id="title"><h1>THE 13TH SIGN</h1><h2>Altair · the street outside · 11:20 PM</h2><button id="start">Step out of the car</button></div>
 <div id="end"><h1>ALTAIR</h1><h2>Downtown Port Aurelia · press R to walk it again</h2></div></div>
 <script>if(/[#&](m|from)=/.test(location.hash))document.getElementById("title").style.display="none"</script>
-/*libs*/<script>/*sound*/</script><script>window.DATA=/*data*/;</script><script>/*entercar*/</script><script>/*code*/</script></body></html>
+/*libs*/<script>/*sound*/</script><script>window.DATA=/*data*/;</script><script>/*entercar*/</script><script type="text/plain" id="code">/*code*/</script><script>
+// the page's code starts once the gzipped blobs listed in DATA.gz are unzipped, so window.ready still means everything is in
+(async()=>{const z=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
+for(const p of DATA.gz||[]){const k=p.split('.'),n=k.pop();let o=DATA;for(const x of k)o=o[x];o[n]=await z(o[n])}
+const s=document.createElement('script');s.textContent=document.getElementById('code').textContent;document.body.appendChild(s)})()</script></body></html>

@@ -1,7 +1,13 @@
 """Packs the Altair street demo into one HTML file that opens straight from disk."""
-import base64,json,sys
+import base64,gzip,json,sys
 from pathlib import Path
 r=Path(__file__).resolve().parent;m=r/'media';b=lambda f:base64.b64encode((m/f).read_bytes()).decode()
+def pic(f):
+    """a picture as a data URL; a PNG over 1 MB goes in as WebP, alpha kept (as racekit/pack.py does), so the page stays small"""
+    if f.endswith('.png') and (m/f).stat().st_size>1_000_000:
+        import io;from PIL import Image
+        o=io.BytesIO();Image.open(m/f).save(o,'WEBP',quality=92,alpha_quality=100,method=6);return 'data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode()
+    return 'data:image/png;base64,'+b(f)
 # Eli on the men's body with his own walk, as in the opening (../opening/people/night.py): the crowd engine that knows him, his data, motion.js
 sys.path.insert(0,str(r.parent/'opening/people'));sys.dont_write_bytecode=True;import night
 own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text())}
@@ -12,7 +18,7 @@ for f in ('vehicles','cars'):
     for k,v in json.loads((m/(f+'.json')).read_text()).items():meshes[k]={'v':[v['v'][0]+o,v['v'][1]],'i':[v['i'][0]+o,v['i'][1],v['i'][2]]}
 snd=r.parent/"audio"/"sound13.js"   # the shared sound layer; the street runs silent without it
 # the old Eli (media/hero.*) is no longer drawn; the engine still counts in his clips and the car's two
-data={'info':json.loads((m/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png'),
+data={'info':json.loads((m/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':pic('hero.png'),
       'veh':{'meshes':meshes,'bin':base64.b64encode(blob).decode()}}
 # everybody else: the women and the men of ../altair-one/cast (../castkit/cast.py)
 for k,n in (('f','women'),('m','men')):data[n]=night.people(r.parent/'altair-one/cast'/k)
@@ -24,6 +30,13 @@ if (ec/'entercar.js').exists():
     data.update(anim=base64.b64encode(raw+(ec/'media'/'entercar.anim').read_bytes()).decode(),ecar=C,car=base64.b64encode((ec/'media'/'porsche.bin').read_bytes()).decode())
     ecjs=(ec/'entercar.js').read_text()
 data.update(night.data(gz=False))
+# the big binary blobs (meshes, clips, morphs) go in gzipped, as in the opening: street.html unzips the ones listed in data.gz before the code runs
+def squeeze(d,path=()):
+    for k,v in d.items():
+        if isinstance(v,dict):squeeze(v,path+(k,))
+        elif isinstance(v,str) and len(v)>100_000 and not v.startswith('data:'):
+            d[k]=base64.b64encode(gzip.compress(base64.b64decode(v),9,mtime=0)).decode();data['gz'].append('.'.join(path+(k,)))
+data['gz']=[];squeeze(data)
 def eli(code):
     """his mouth and eyelids in the character program, his pose from the actor (ELI), his look; the actor is told where the scene has put him once a frame, and about the car"""
     code=night.vertex(code)
