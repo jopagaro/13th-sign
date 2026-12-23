@@ -143,6 +143,15 @@ ${CARMAT_CORE}
 vec3 carSurface(int k,int kd,vec3 base,vec3 N,vec3 V,vec3 w,inout float alpha){
  mat3 B=transpose(mat3(carM));vec3 cq=B*(w-carM[3].xyz),cn=B*N;
  float me=k==4&&paint.w<.5&&base.r>2.5*base.g&&base.b>1.6*base.g&&base.r<.6?1.:0.;   // the 911's own 118,20,41 (not Aria's 194,18,26, nor a cream or teal 911)
+ // r-cars: road grime (grime x how much, yzw its colour): low on the body, thrown up behind each wheel, over the tail on a wet road; dust on the wheels
+ cmDirt=0.;
+ if(grime.x>0.&&k!=2&&k<5&&carA.z>0.){
+  float low=1.-smoothstep(.10,.66,cq.z),arch=0.;
+  for(int i=0;i<2;i++){float dy=cq.y-(i==0?carA.x:carA.y)+.42;arch=max(arch,exp(-dy*dy/.22)*(1.-smoothstep(.25,.85,cq.z))*smoothstep(carA.w-.35,carA.w+.05,abs(cq.x)));}
+  float tail=envk.z*smoothstep(-.35,-.85,cn.y)*(1.-smoothstep(.35,.95,cq.z)),
+   nz=.5+.28*sin(cq.x*7.3+cq.y*2.1)*sin(cq.y*5.7-cq.z*9.1)+.22*sin(cq.y*13.3+cq.z*17.)*sin(cq.x*11.+cq.z*5.),   // soft streaks, no cells
+   m=k==3?grime.x*.7:clamp((low*low*.8+arch*.6+tail*.7)*grime.x*(.55+.6*nz)*(1.-.6*smoothstep(.2,.8,cn.z)),0.,.55);
+  base=mix(base,grime.yzw,m);cmDirt=m;}
  vec3 o=cmSurface(kd,base,N,V,w,lp,me,cLit()*(k==7&&paint.w>1.5&&ly<-1.?.12:1.),brake,k==5?1.:cmAO(cq,cn.z,carA,k),alpha);
  ${/[#&]cs=env\b/.test(location.hash)?'o=cEnv(reflect(-V,N),.02);':''}   // #cs=env: what the paint mirrors, alone (a check)
  return o;}
@@ -179,6 +188,7 @@ uniform vec4 envk,lampP;
 // cars-shade: the vehicle's own frame (carM: its line and heading, z 0 on the road) and wheels (carA: front axle y, rear axle y, wheel radius, half track;
 // z 0 = not known), and the next street lamp along (lampQ), so two highlights slide over the body
 uniform mat4 carM;uniform vec4 carA,lampQ;
+uniform vec4 grime;   // r-cars: road grime on this vehicle (x amount, yzw colour), set per car (rcGrimeOf)
 out vec4 frag;
 vec3 carEnv(vec3 R,float lod){
  vec2 st=vec2(atan(R.x,R.y)*.15915+.5,clamp(.5-asin(clamp(R.z,-1.,1.))*.3183,.01,.99));
@@ -217,15 +227,16 @@ if(k==1)gloss=.24;if(k==2)gloss=.78;if(k==3)gloss=.34;
 // fix-cars: the player's 911 keeps its own burgundy (vertex colour 118,20,41, the approved Ridge Gate car) with no warm cast, as in the courtyard
 if(k==4){gloss=.287;light*=.93;if(paint.w>0.){base=paint.rgb;gloss=.34;}}
 // fix-cars: tinted glass that reflects (Schlick, F0 .06): a hard top reads as a hard top, the cabin is seen dimly through it
+if(k==19)alpha=.06+.62*pow(1.-clamp(dot(N,V),0.,1.),5.);   // r-cars: a clear lamp cover: mostly see-through, a reflection at a glance
 if(k==5){gloss=.6;alpha=mode.z>1.5?.93:mode.z>.5?.52:clamp(.68+.30*pow(1.-clamp(dot(N,V),0.,1.),5.),0.,.95);base=vec3(.012,.018,.024);}   // cars-shade: a little darker (.46 was)
 int kd=k; // the material carSurface is told: bare metal wheels are lit as brightwork (2)
 if(finish.w>0.){ // the paint finish: pearl towards the edges and metallic flop (darker at grazing angles); chrome brightwork; the body's own dark tones (shut lines, vents) in the new paint
  if(k==4){float e=1.-clamp(dot(N,V),0.,1.);base=mix(base,pearl.rgb,pearl.w*smoothstep(.2,.9,e));base*=(1.-.32*finish.x*e*e)*(1.-.2*finish.x);}
  if(k==2&&finish.z>0.){base*=.42;gloss=1.;}
- if(k<2&&paint.w>.5&&paint.w<1.5){float hi=max(c.r,max(c.g,c.b));if(hi<(k==0?.32:.6)&&hi-min(c.r,min(c.g,c.b))>.05&&c.b<max(c.r,c.g))base=paint.rgb*clamp(hi*1.3,.12,1.);}
+ if(k<2&&paint.w>.5&&paint.w<1.5&&finish.w>.75){float hi=max(c.r,max(c.g,c.b));if(hi<(k==0?.32:.6)&&hi-min(c.r,min(c.g,c.b))>.05&&c.b<max(c.r,c.g))base=paint.rgb*clamp(hi*1.3,.12,1.);}
 }
 if(rim.w>0.&&(k==3||k==2)){ // the wheel: alloy is material 3, the 911's polished Fuchs 2
- base=rim.rgb*min(1.,dot(c,vec3(.333))/.42);gloss=rim.w>1.5?.78:rim.w;if(rim.w>1.5)kd=2;}
+ base=rim.rgb*min(1.,dot(c,vec3(.333))/.42);gloss=rim.w>1.5?.78:rim.w;if(rim.w>1.5){kd=3;base*=1.45;}}   // r-cars: bare metal wheels are bright alloy (k 3, keeps its silver at night), not a dark mirror
 if(k==8||k==9){
  float rough=texture(leather,vec2(w.x+w.y,w.z)*3.).r;
  base*=.68+.55*rough;
@@ -277,7 +288,7 @@ if(k==15)base*=texture(leather,v*2.).rgb;
 vec3 col=base*light;
 vec3 hi=vec3(1.,.68,.34)*pow(max(0.,dot(R,normalize(vec3(.58,.53,.56)))),35.)+vec3(.65,.79,1.)*pow(max(0.,dot(R,normalize(vec3(-.52,-.63,.58)))),58.);
 // cars-shade: every vehicle surface (k 0..7) goes through the one car material, carSurface() (CARMAT below), by day and by night alike
-if(k<=7){vec3 o=carSurface(k,kd,base,N,V,w,alpha);
+if(k<=7||k==19){vec3 o=k==19?carSurface(5,5,base,N,V,w,alpha):carSurface(k,kd,base,N,V,w,alpha);
 ${DAY?' frag=vec4(dyTone(dyHaze(o,w,eye)),alpha);return;\n':''} col=pow(max(o,0.),vec3(1./2.2));
 }else if(gloss>0.){
  vec3 env=carEnv(R,2.);
@@ -296,7 +307,7 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  let z=clamp((t-4)*8,0,147.999),j=floor(z),showBike=slot&&bdist-dist<160&&bdist-dist> -45&&t>11;
  const u=use(vehicle,VT);
  gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
- gl.uniform4f(u.envk,carEnvAt(dist),1.9,0,0);gl.uniform4fv(u.lampP,lampNear(dist));gl.uniform4fv(u.lampQ,lampNext(dist));   // fix-cars: the road's own surroundings in the paint, the lamp overhead (cars-shade: and the next)
+ gl.uniform4f(u.envk,carEnvAt(dist),1.9,!DAY&&RT.wet!==false?1:0,0);gl.uniform4fv(u.grime,rcGrimeOf(dist,null));   // r-cars: envk z the wet road (grime over the tail)gl.uniform4fv(u.lampP,lampNear(dist));gl.uniform4fv(u.lampQ,lampNext(dist));   // fix-cars: the road's own surroundings in the paint, the lamp overhead (cars-shade: and the next)
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
  if(DAY)DAY.bind(u);
@@ -329,7 +340,8 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
   veil=RIDER.draw(at,hers,air,{who:'vera',d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
   use(vehicle,VT)
  }
- const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(veil&&!MIRRORING)more.push(()=>{veil();use(vehicle,VT)});
+ if(!phone&&!MIRRORING&&ME==='car'&&slot!==false)rcLights.me(mCar,t,dist,brake);   // r-cars: the 911's own beams in the air
+ const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(!MIRRORING)rcLights.frame(more,t,dist);if(veil&&!MIRRORING)more.push(()=>{veil();use(vehicle,VT)});
  if(typeof FX==='object')FX.copies(u);   // cars-fx: fast wheels smeared round their axles
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  for(let o of glass){gl.uniform4f(u.mode,0,0,o===pts[37]?1:0,0);draw(o,o.g)}
@@ -382,7 +394,7 @@ function kitCars(){
   const b=decode(o.bin),m=CARMESH[name]=Object.assign({len:max(0,(o.size?o.size[1]:4.3)-4.3),head:(o.lamps||{}).head||[],tail:(o.lamps||{}).tail||[],both:1},CARMESH[name]);
   const hide=o.optional?(data.people||data.cast?['driver','blinds']:o.hide||[]).map(k=>o.optional[k]):[];m.seat=o.seat;m.who=o.who;
   m.parts=o.parts.map((q,i)=>{
-   const hub=/^Hub/.test(q.n),e={p:q.p,m:mat12(q.m),steer:hub&&/front/.test(q.n),spin:q.p>=0&&/^Hub/.test(o.parts[q.p].n),body:q.p===0&&/sprung chassis|• body$/.test(q.n)};   // body: cars-fx springs
+   const hub=/^Hub/.test(q.n),e={p:q.p,m:mat12(q.m),steer:hub&&/front/.test(q.n),spin:q.p>=0&&/^Hub/.test(o.parts[q.p].n)&&q.n[0]!=='@',body:q.p===0&&/sprung chassis|• body$/.test(q.n)};   // body: cars-fx springs
    if(!hide.includes(i))for(const k of ['s','g'])if(q[k]){const [v,n,t]=q[k];e[k]={vao:meshVao(b,v,n,b.subarray(v+18*n,v+18*n+2*t)),t}}
    if(o.lod){const l=o.lod[i];e.lod={};if(l&&!hide.includes(i))for(const k of ['s','g'])if(l[k]){const [v,n,t]=l[k];e.lod[k]={vao:meshVao(b,v,n,b.subarray(v+18*n,v+18*n+2*t)),t}}}   // cars-models: the far version (cars/tools/lod.py)
    return e});
@@ -460,11 +472,11 @@ function shownOf(o,t,s,x,y,k,racing){
  let D=SHOWN.get(o);
  if(!D||!racing||t<D.t-1e-6||t-D.t>.5||abs(s-D.s)>15||abs(x-D.x)>4){D={t,s,x,px:x,y,vx:0,steer:D&&racing?D.steer:0};SHOWN.set(o,D);return D}
  const dt=t-D.t;if(dt<1e-5)return D;
- const ds=s-D.s,v=ds/dt,err=x-D.x,kmax=k==='bike'?1.0:.6,ymax=k==='bike'?2.0:1.2;D.vx=ease(D.vx||0,(x-D.px)/dt,10 12,dt);const vx=D.vx;
+ const ds=s-D.s,v=ds/dt,err=x-D.x,kmax=k==='bike'?1.0:.6,ymax=k==='bike'?2.0:1.2;D.vx=ease(D.vx||0,(x-D.px)/dt,20,dt);const vx=D.vx;
  D.t=t;D.s=s;D.px=x;
  // the way it goes (its sideways speed smoothed: the race starts a move across at full rate in one frame), and a little more to make up what
  // the picture is behind; standing, its nose stays where it is; no faster round than a driver (1.2 rad/s) or a rider (2) swings it
- const want=abs(v)>.3?clamp(atan((vx+err/.35)/v),-1.2,1.2):D.y,lim=min(kmax*abs(ds),ymax*dt),turn=clamp(ease(D.y,want,,dt)-D.y,-lim,lim);D.y+=turn;
+ const want=abs(v)>.3?clamp(atan((vx+err/.35)/v),-1.2,1.2):D.y,lim=min(kmax*abs(ds),ymax*dt),turn=clamp(ease(D.y,want,20,dt)-D.y,-lim,lim);D.y+=turn;
  const go=ds*Math.tan(D.y),left=x-(D.x+go),give=.03*abs(ds)+max(0,abs(left)-.5)*min(1,3*dt);D.x+=go+clamp(left,-give,give);
  if(abs(ds)>.004){const kap=roadK(s)+turn/ds;D.steer=ease(D.steer,clamp(atan(2.4*kap)/.23,-1.8,1.8),8,dt)}
  return D}
@@ -489,9 +501,10 @@ function fleetDraw(u,t,brake,dist,air){
  for(const e of all){
   const m=e.m,P=e.paint||[0,0,0];if(!e.vis||e.fade>=1)continue;
   if((e.fade||0)!==fd){fd=e.fade||0;gl.uniform1f(u.vfade,fd)}
-  const fin=P.finish||null,rimU=fin&&fin.rim;if(fin!==fon){fon=fin;gl.uniform4fv(u.finish,fin?fin.u:z4);gl.uniform4fv(u.pearl,fin?fin.pearl:z4)}
+  const fin=P.finish||(m.parts&&!e.dim?RC_KITFIN:null),rimU=fin&&fin.rim;   // r-cars: a kit car in a plain colour still gets flake and pearl (RC_KITFIN)if(fin!==fon){fon=fin;gl.uniform4fv(u.finish,fin?fin.u:z4);gl.uniform4fv(u.pearl,fin?fin.pearl:z4)}
   gl.uniform1f(u.brake,e.brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(e.s+18)%36-18)/6));gl.uniform1f(u.dark,e.dark||0);   // e.dark: a road may put a rider's lamps out (Scorpio)
-  gl.uniform4fv(u.lampP,lampNear(e.s||0));gl.uniform4fv(u.lampQ,lampNext(e.s||0));carFrame(u,e.M,carAxles(m));   // fix-cars: the lamp this one is passing; cars-shade: the next, and its frame
+  gl.uniform4fv(u.lampP,lampNear(e.s||0));gl.uniform4fv(u.lampQ,lampNext(e.s||0));carFrame(u,e.M,carAxles(m));gl.uniform4fv(u.grime,rcGrimeOf(e.s||0,e));   // r-cars: grime
+  if(!MIRRORING)rcLights.car(e,t,m);   // fix-cars: the lamp this one is passing; cars-shade: the next, and its frame
   if(m.stat){
    const q=m.stat;
    gl.uniform4f(u.paint,P[0],P[1],P[2],2);draw(e.M,q.vao,q.n,gl.UNSIGNED_INT);
@@ -509,7 +522,7 @@ function fleetDraw(u,t,brake,dist,air){
    const lk=m.lod?sm(LOD[0],LOD[1],e.d):0,f0=e.fade||0;
    if(lk<=0)pass(0);else if(lk>=1)pass(1);else if(f0>0)pass(lk>.5);
    else{fd=lk;gl.uniform1f(u.vfade,fd);pass(0);fd=-lk;gl.uniform1f(u.vfade,fd);pass(1);fd=f0;gl.uniform1f(u.vfade,fd)}
-   if(PEOPLE&&m.seat&&e.d<130&&e.ph!==undefined&&!MIRRORING){gl.uniform4f(u.paint,0,0,0,0);seatPerson(air,driverOf(e,m),mm(X[1],tr(m.seat)))}
+   if(PEOPLE&&m.seat&&e.d<130&&e.ph!==undefined&&!MIRRORING){gl.uniform4f(u.paint,0,0,0,0);seatPerson(air,driverOf(e,m),mm(X[1],tr(m.seat)),{car:e})}   // r-feel: car, so FEEL knows whose hands and head
    continue
   }
   const car=m.rig===0;let dyed=-1;
@@ -536,7 +549,7 @@ function fleetDraw(u,t,brake,dist,air){
    if(os){if(wheel)gl.uniform4fv(u.rim,rimU);draw(M,os.vao,os.t,gl.UNSIGNED_SHORT);if(wheel)gl.uniform4fv(u.rim,z4);if(e.fxSpan&&(i===3||i===5||i===7||i===9||i===24||i===25))FX.copy(M,os,e.fxSpan,wheel?rimU:null)}
    if(og)glass.push(()=>{gl.uniform4f(u.mode,0,0,i===37?e.suit?2:1:0,0);draw(M,og.vao,og.t,gl.UNSIGNED_SHORT)})
   }
-  if(car&&PEOPLE&&e.d<130&&e.ph!==undefined&&!MIRRORING)seatPerson(air,driverOf(e,m),scr[1]);
+  if(car&&PEOPLE&&e.d<130&&e.ph!==undefined&&!MIRRORING)seatPerson(air,driverOf(e,m),scr[1],{car:e});   // r-feel
   if(!car&&RIDER.on&&(!e.me||RIDER.player)&&!(e.fade>.5)&&!(MIRRORING&&e.d>40)){   // a fading bike's rider goes at half fade (a pixel or two by then)
    const veil=RIDER.draw(scr[22],e.P||{},air,{who:riderOf(e),d:e.me?0:e.d,lamp:.9*pulse((Math.abs(e.s+18)%36-18)/6),head:!e.hide});
    use(vehicle,VT);if(veil&&!MIRRORING)glass.push(()=>{veil();use(vehicle,VT)})
@@ -546,9 +559,58 @@ function fleetDraw(u,t,brake,dist,air){
  if(fon){gl.uniform4fv(u.finish,z4);gl.uniform4fv(u.pearl,z4)}
  if(fd){fd=0;gl.uniform1f(u.vfade,0)}
  gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
- gl.uniform4fv(u.lampP,lampNear(dist));gl.uniform4fv(u.lampQ,lampNext(dist));carFrame(u,null);
+ gl.uniform4fv(u.lampP,lampNear(dist));gl.uniform4fv(u.lampQ,lampNext(dist));carFrame(u,null);gl.uniform4fv(u.grime,rcGrimeOf(dist,null));
  return glass
 }
+// ---------- r-cars (racing wave, 23 Dec 2026): grime, and light in the air round the cars at night ----------
+// RC_KITFIN: the finish a kit car (cars/media) gets when its road gives it a plain colour: some flake, no pearl, its own wheels (w .5: dark trims stay dark).
+const RC_KITFIN={u:[.42,2.2,0,.5],pearl:[0,0,0,0],rim:null};
+// rcGrimeOf(s,e): road grime on a vehicle s metres down the road: dust by day, a dark wet film (and spray over the tail) on a wet night road, a dry
+// city film otherwise; it builds over the first few kilometres. The player's car (e null) carries less. ROUTE.grime: false (none) or a number (scale).
+const RC_GRIME={dust:[.50,.43,.33],wet:[.10,.09,.08],dry:[.22,.21,.19]};
+function rcGrimeOf(s,e){const g=RT.grime;if(g===false||location.hash.includes('fx=off'))return [0,0,0,0];
+ const c=RC_GRIME[DAY?'dust':RT.wet!==false?'wet':'dry'],d=max(0,(s||0)-roadStart),k=typeof g==='number'?g:1;
+ const a=e&&e.dim?.38:(.20+.42*(1-Math.exp(-d/2400)))*(e?1:.55);return [a*k,c[0],c[1],c[2]]}
+// rcLights: by night each car's tail lamps leave a short red streak along the way it went (its last ~0.13 s: a long exposure at speed, nothing standing
+// still), and its head lamps throw beams into the air, stronger in thick air and in the spray of a wet road. Collected while the fleet is drawn
+// (rcLights.car, rcLights.me for the player's beams), drawn once with the glass (rcLights.frame), added light (ONE, ONE), no depth writes. Not by day, not in the
+// wet-road mirror, not with #fx=off.
+const rcLights=(()=>{
+ const pr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;uniform mat4 vp;out vec4 col;out vec2 q;out vec3 w;
+void main(){col=b;q=c;w=a;gl_Position=vp*vec4(a,1.);}`,`in vec4 col;in vec2 q;in vec3 w;uniform vec3 eye;uniform vec2 fogd;out vec4 frag;
+void main(){float vis=1.-smoothstep(fogd.x,fogd.y,length(w-eye));float a=col.a*exp(-3.2*q.x*q.x)*vis;frag=vec4(col.rgb*a,a);}`);
+ const buf=gl.createBuffer(),vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);attr(0,3,gl.FLOAT,36,0);attr(1,4,gl.FLOAT,36,12);attr(2,2,gl.FLOAT,36,28);gl.bindVertexArray(null);
+ const H=new Map(),A=[],WIN=.13,on=()=>!DAY&&!location.hash.includes('fx=off');let last=-1;
+ const vtx=(p,c,a,u,v)=>A.push(p[0],p[1],p[2],c[0],c[1],c[2],a,u,v);
+ const strip=(L,c)=>{   // L: [{p,w,a}] newest first; a ribbon turned to the camera
+  for(let i=0;i+1<L.length;i++){const P=L[i],Q=L[i+1],d=sub(Q.p,P.p),n=unit(cross(d,sub(eye,P.p)));if(!(n[0]===n[0]))continue;
+   const p0=add(P.p,mul(n,P.w)),p1=sub(P.p,mul(n,P.w)),q0=add(Q.p,mul(n,Q.w)),q1=sub(Q.p,mul(n,Q.w));
+   const pa=P.a*sm(1.5,5,hypot(...sub(P.p,eye))),qa=Q.a*sm(1.5,5,hypot(...sub(Q.p,eye)));   // nothing thick right in front of the lens
+   for(const [p,a,u] of [[p0,pa,1],[p1,pa,-1],[q1,qa,-1],[p0,pa,1],[q1,qa,-1],[q0,qa,1]])vtx(p,c,a,u,0)}};
+ function trail(key,w,t,k){
+  let h=H.get(key);if(!h||t<h.t-1e-6||t-h.t>.25){h={t,l:[]};H.set(key,h)}h.t=t;
+  if(!h.l.length||t>h.l[0].t+1e-4)h.l.unshift({t,p:w});else h.l[0].p=w;while(h.l.length>2&&h.l[h.l.length-2].t<t-WIN)h.l.pop();
+  const l=h.l;if(l.length<2)return;let len=0;for(let i=1;i<l.length;i++)len+=hypot(...sub(l[i].p,l[i-1].p));if(len<.6)return;
+  const g=min(1,(len-.6)/2.5);strip(l.map((o,i)=>({p:o.p,w:.06*(1-.75*i/(l.length-1)),a:g*k*(1-i/(l.length-1))**1.3})),[1,.07,.02])}
+ function beam(M,lp,sx,k,len,rad){
+  const f=unit([M[4],M[5],M[6]]),r=unit([M[0],M[1],M[2]]),z=unit([M[8],M[9],M[10]]),ax=unit(sub(add(f,mul(r,sx*.025)),mul(z,.045))),
+   o=mv(M,[lp[0]*sx,lp[1]+.04,lp[2]]).slice(0,3),b1=unit(cross(ax,z)),b2=cross(b1,ax),N=10,T=[0,.12,.4,1],ring=[];
+  if(hypot(...sub(o,eye))>140)return;
+  for(const t of T){const c=add(o,mul(ax,t*len)),R=.06+t*rad,q=[];for(let i=0;i<=N;i++){const g=2*PI*i/N,d=add(mul(b1,cos(g)),mul(b2,sin(g))),p=add(c,mul(d,R)),
+   v=unit(sub(eye,p)),e=abs(dot(d,v));q.push({p,a:k*(1-t)**1.7*sm(0,.1,t)*e*e,u:0})}ring.push(q)}
+  for(let j=0;j+1<ring.length;j++)for(let i=0;i<N;i++){const a=ring[j][i],b=ring[j][i+1],c=ring[j+1][i+1],d=ring[j+1][i];
+   for(const o of [a,b,c,a,c,d])vtx(o.p,[1,.9,.72],o.a,o.u,0)}}
+ return {
+  car(e,t,m){if(!on()||e.d>170||!e.vis||e.fade>.6)return;const key=(e.ph===undefined?'p':(e.dim?'t':'o'))+(e.ph??e.s|0);if(e.ph===undefined)return;   // parked cars: no streaks
+   const both=m.both,k=e.k==='bike';const tl=m.tail||[],hd=m.head||[];
+   for(let j=0;j<tl.length;j++)for(const sx of tl[j][0]&&!both?[-1,1]:[1]){const p=tl[j];trail(key+'t'+j+sx,mv(e.M,[p[0]*sx,p[1],p[2]]).slice(0,3),t,(k?.9:.55)*(1+1.3*(e.brake||0)))}
+   if(!(e.dark>.5)&&e.d<140){const wet=RT.wet!==false?1:0,heavy=(1+.9*wet)*(.8+.4*sm(140,40,(RT.airAt(e.s)||[178])[0]));
+    for(let j=0;j<hd.length;j++)for(const sx of hd[j][0]&&!both?[-1,1]:[1])beam(e.M,[hd[j][0],hd[j][1],hd[j][2]],sx,(e.dim?.035:.05)*heavy,k?11:15,k?1.3:1.7)}},
+  me(M,t,dist,brake){if(!on()||typeof headLamps==='function'&&headLamps(dist)<.5)return;const wet=RT.wet!==false?1:0,heavy=(1+.9*wet)*(.8+.4*sm(140,40,(RT.airAt(dist)||[178])[0]));
+   for(const sx of [-1,1])beam(M,CARMESH.e911.head[0],sx,.05*heavy,16,1.7)},
+  frame(more,t,dist){if(!A.length)return;const data=new Float32Array(A);A.length=0;const air=RT.airAt(dist)||[178];
+   more.push(()=>{const u=use(pr);gl.uniform2f(u.fogd,20,max(90,air[0]*.9));gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+    gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(null);use(vehicle,VT)})}}})();
 // ---------- fix-cars: the vehicles in the wet road ----------
 // A road's mirror pass calls mirrorFleet(plane) (plane [a,b,c,d]: a x + b y + c z = d, the road surface) with its mirror target bound, after it has drawn
 // its own scenery there; or mirrorFleet(null,vp,eye) with its own mirrored matrix and eye. The player's car or bike and everyone within MIRROR_REACH are

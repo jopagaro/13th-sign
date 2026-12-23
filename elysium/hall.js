@@ -48,6 +48,11 @@ for(const y of [-1.0,-3.0])downs.push([0,y,3.0,2.4,OUT]);
 pz(.006,-.7,K0+.05,.7,0,CER,[10,.1,10,.1]);
 // a strip of light along the top of the front, and the name's place: a white disc over the canopy (no words)
 bx(-60,-.1,10.2,60,0,10.32,COVE,0);
+// (w3-mountain) the front given weight: a rusticated base of darker stone to the knee with a chamfered capping, string courses at the floors, a
+// cornice of three steps with dentils under it and a parapet over it (FST: u how light, v which stone)
+for(const [a,b] of [[-60,-DW-.06],[DW+.06,60]]){bx(a,-.2,0,b,0,1.05,FST,.62,4);bx(a,-.26,1.05,b,0,1.17,FST,.7,4);bx(a,-.12,3.5,b,0,3.68,FST,.92,0);bx(a,-.12,7.1,b,0,7.26,FST,.92,0)}
+bx(-DW-.06,-.12,3.5,DW+.06,0,3.68,FST,.92,0);bx(-DW-.06,-.12,7.1,DW+.06,0,7.26,FST,.92,0);bx(-60,-.3,10.55,60,0,10.75,FST,.95,0);bx(-60,-.46,10.75,60,0,10.95,FST,1,0);bx(-60,-.62,10.95,60,0,11.14,FST,1.04,0);bx(-60,-.2,11.14,60,0,11.9,FST,.9,0);bx(-60,-.26,11.9,60,0,12.0,FST,.96,0);
+for(let x=-59.8;x<60;x+=.42)bx(x,-.44,10.62,x+.2,-.3,10.75,FST,1,0);
 // the valet's stand, at the kerb east of the canopy
 bx(3.15,-3.7,0,3.65,-3.35,1.05,WLQ,0);bx(3.1,-3.75,1.05,3.7,-3.3,1.1,SILV,0);solid(3.15,-3.7,3.65,-3.35);
 // street lamps on both pavements, sodium-warm, and the city across the road: dark fronts with lit windows, the sky above them

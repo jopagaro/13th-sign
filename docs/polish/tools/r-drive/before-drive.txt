@@ -1,0 +1,13 @@
+keepup 8900 m 205.4 s lost 1 hits []
+keepup 8900 m 203.3 s won 1 hits []
+aries 4235 m 78.5 s lost 2 hits [ 1, 1 ]
+aries 4235 m 77.4 s won 2 hits [ 1, 1 ]
+cruise-altair-siberia 2938 m 138.6 s won 0 hits [
+  1, 1, 1, 1,
+  1, 1, 1
+]
+gemini 4040 m 94.8 s lost 1 hits [ 1 ]
+gemini 4040 m 93.5 s won 0 hits [ 1 ]
+home 7276 m 196.3 s lost 1 hits [ 1, 1, 1, 1, 1 ]
+home 7276 m 166.8 s won 1 hits [ 1, 1, 1, 1, 1 ]
+node routes/road-story.test.cjs --drive  12.78s user 0.50s system 42% cpu 31.035 total

@@ -7195,6 +7195,7 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
 //                                              z up from the road), nz the normal's up component, A = front axle y, rear axle y, wheel radius, half track
 const CARMAT_PAINT={me:[.47,1.45,.9],axles911:[1.106,-1.165,.318,.7]};   // the 911's vertex colour (118,20,41) deepened to a wine red (~#6e2a34) in linear light
 const CARMAT_CORE=`
+float cmDirt=0.;   // r-cars: road grime on this pixel (0 clean .. 1), set by a page before cmSurface (racekit's carSurface); it dulls the lacquer
 vec3 cmLin(vec3 c){return pow(max(c,0.),vec3(2.2));}
 float cmBlinn(float nh,float n){return (n+8.)*.0398*pow(nh,n);}
 float cmAO(vec3 q,float nz,vec4 A,int k){
@@ -7212,7 +7213,7 @@ vec3 cmSurface(int m,vec3 base,vec3 N,vec3 V,vec3 w,vec3 lp,float me,float lit,f
  vec3 R=reflect(-V,N),b=cmLin(base),o=vec3(0.),L,C;
  if(m==4&&me>.5)b*=vec3(${CARMAT_PAINT.me.join(',')});   // the 911: burgundy
  if(m==4||m==1){   // paint: a base coat with a metallic sheen under a clear coat (Schlick, F0 .04); satin: a thinner, rougher coat
-  float coat=m==4?1.:.5,F0=m==4?.07:.04,F=F0+(1.-F0)*F5,ro=m==4?.02:.22;   // a deep waxed lacquer: a little more than glass's .04, so a roof or bonnet seen from above still carries the sky
+  float coat=(m==4?1.:.5)*(1.-.85*cmDirt),F0=m==4?.07:.04,F=F0+(1.-F0)*F5,ro=m==4?.02+.4*cmDirt:.22;   // a deep waxed lacquer: a little more than glass's .04, so a roof or bonnet seen from above still carries the sky
   vec3 dif=cIrr(N)*ao;
   o+=cEnv(R,ro)*F*coat*so;
   for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);if(nl<=0.)continue;vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),Fh=.04+.96*pow(1.-max(dot(V,H),0.),5.);
@@ -7227,7 +7228,7 @@ vec3 cmSurface(int m,vec3 base,vec3 N,vec3 V,vec3 w,vec3 lp,float me,float lit,f
   o=F0*(cEnv(R,.06)*so+cIrr(N)*.06*ao);
   for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=F0*C*nl*cmBlinn(max(dot(N,H),0.),500.);}
  }else if(m==3){   // alloy: a dull mirror that keeps its own silver
-  vec3 F0=clamp(b*1.15,0.,.9);o=F0*(cEnv(R,.32)*.8*so+cIrr(N)*.25*ao);
+  vec3 F0=clamp(b*1.15,0.,.9)*(1.-.6*cmDirt);o=F0*(cEnv(R,.32+.5*cmDirt)*.8*so+cIrr(N)*.25*ao)+b*cIrr(N)*.3*cmDirt*ao;   // r-cars: brake dust dulls an alloy wheel
   for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=F0*C*nl*(.25+cmBlinn(max(dot(N,H),0.),60.));}
  }else if(m==5){   // glass: tinted, a reflection by Fresnel laid over what is seen through it (the page blends it with alpha)
   float F=.07+.93*F5;vec3 rf=cEnv(R,0.)*F*1.3*so;
@@ -7480,6 +7481,11 @@ for(const y of [-1.0,-3.0])downs.push([0,y,3.0,2.4,OUT]);
 pz(.006,-.7,K0+.05,.7,0,CER,[10,.1,10,.1]);
 // a strip of light along the top of the front, and the name's place: a white disc over the canopy (no words)
 bx(-60,-.1,10.2,60,0,10.32,COVE,0);
+// (w3-mountain) the front given weight: a rusticated base of darker stone to the knee with a chamfered capping, string courses at the floors, a
+// cornice of three steps with dentils under it and a parapet over it (FST: u how light, v which stone)
+for(const [a,b] of [[-60,-DW-.06],[DW+.06,60]]){bx(a,-.2,0,b,0,1.05,FST,.62,4);bx(a,-.26,1.05,b,0,1.17,FST,.7,4);bx(a,-.12,3.5,b,0,3.68,FST,.92,0);bx(a,-.12,7.1,b,0,7.26,FST,.92,0)}
+bx(-DW-.06,-.12,3.5,DW+.06,0,3.68,FST,.92,0);bx(-DW-.06,-.12,7.1,DW+.06,0,7.26,FST,.92,0);bx(-60,-.3,10.55,60,0,10.75,FST,.95,0);bx(-60,-.46,10.75,60,0,10.95,FST,1,0);bx(-60,-.62,10.95,60,0,11.14,FST,1.04,0);bx(-60,-.2,11.14,60,0,11.9,FST,.9,0);bx(-60,-.26,11.9,60,0,12.0,FST,.96,0);
+for(let x=-59.8;x<60;x+=.42)bx(x,-.44,10.62,x+.2,-.3,10.75,FST,1,0);
 // the valet's stand, at the kerb east of the canopy
 bx(3.15,-3.7,0,3.65,-3.35,1.05,WLQ,0);bx(3.1,-3.75,1.05,3.7,-3.3,1.1,SILV,0);solid(3.15,-3.7,3.65,-3.35);
 // street lamps on both pavements, sodium-warm, and the city across the road: dark fronts with lit windows, the sky above them
@@ -7745,7 +7751,8 @@ void main(){
  else if(k==66){vec2 p=w.xy;float pud=smoothstep(.45,.75,fbm(p*.35+2.)),g=vn(p*40.);base=vec3(.065,.062,.065)*(.8+.4*g)*(1.-.45*pud);gloss=mix(.5,1.6,pud);sh=mix(60.,500.,pud);
   if(mode==2)alpha=.08+.48*pud*(.3+.7*pow(1.-nv,2.));else refl=env(reflect(-V,N))*(.05+.6*fr)*(.3+pud);}
  else if(k==67){vec2 p=w.xy/.6;vec2 c=fract(p);float j=min(min(c.x,1.-c.x),min(c.y,1.-c.y));base=vec3(.34,.33,.31)*(.85+.25*h(floor(p)))*(1.-.4*smoothstep(.03,.0,j));gloss=.35;sh=40.;if(mode==2)alpha=.06+.2*pow(1.-nv,3.);}
- else if(k==68){float r=step(.97,fract(w.z/.62));base=vec3(.62,.60,.56)*(.9+.12*fbm(w.xz*1.3))*(1.-.3*r);gloss=.15;sh=20.;emit=vec3(1.,.88,.72)*.05*smoothstep(7.,0.,w.z)*(.7+.3*sin(w.x*.8));}
+ else if(k==68){float cz=w.z/.62,row=floor(cz),cx=w.x/1.24+.5*mod(row,2.),r=max(step(.965,fract(cz)),step(.982,fract(cx))*.8),bl=fbm(vec2(floor(cx),row)*3.1);   // (w3-mountain) ashlar: staggered blocks, each its own shade, weathered darker low down and under the cornice
+  base=vec3(.62,.60,.56)*(.86+.12*fbm(w.xz*1.3)+.1*bl)*(1.-.32*r)*(1.-.12*smoothstep(2.,0.,w.z-1.2))*(1.-.1*smoothstep(9.6,10.5,w.z));N=normalize(N+vec3(0.,0.,.25)*(fract(cz)<.06?-1.:0.));gloss=.15;sh=20.;emit=vec3(1.,.88,.72)*.05*smoothstep(7.,0.,w.z)*(.7+.3*sin(w.x*.8));}
  else if(k==69){emit=vec3(1.,.78,.52)*2.3;base=vec3(0.);}
  else if(k==71){vec2 c=vec2(w.x/1.7,w.z/2.6),f=fract(c),i=floor(c);float lit=step(.55,h(i+vec2(floor(w.x/24.),3.))),win=step(.18,f.x)*step(f.x,.78)*step(.22,f.y)*step(f.y,.7);base=vec3(.06,.06,.07)*(.8+.3*h(vec2(floor(w.x/18.),1.)));
   emit=win*lit*mix(vec3(1.,.62,.28),vec3(.95,.8,.6),h(i))*(.22+.3*h(i+7.));if(win>.5&&lit<.5)base=vec3(.02,.025,.035);}
@@ -8375,14 +8382,17 @@ function manoeuvre(legs,from,o={}){
  for(const L of legs){const P=L.P||path(L.pts,{from:L.from===false?null:cur,a0:cur.a,back:L.back,end:L.end,lead:L.lead,run:L.run}),
   vf=speeds(P,{top:L.top??(L.back?1.4:6),lat:L.lat,brake:L.brake??(L.back?1.0:2.4),acc:L.acc??(L.back?.9:2),v0:cur.v,vend:L.vend??0});
   M.legs.push({P,vf,pause:L.pause??.8,hard:L.hard,pull:L.pull});const e=P.at(P.len);cur={s:e[0],x:e[1],a:P.yaw(P.len),v:L.vend??0}}
- M.c={d:0,v:M.v,steer:M.steer,odo:M.odo};return M}
+ M.c={d:0,v:M.v,steer:M.steer,odo:M.odo};
+ // motion-cars: from a standstill the driver puts the lock on before moving off (o.prelock false: not), as between legs
+ if(M.v<.1&&o.prelock!==false){const N=M.legs[0],lim=o.maxSteer??1.85,tgt=clamp((N.P.back?-1:1)*atan((o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);if(abs(tgt-M.steer)>.4){M.state='pause';M.pause=0;M.brake=1}}
+ return M}
 function step(M,h){
  if(M.done){M.v=0;M.acc=0;M.lat=0;M.t+=h;M.brake=M.t<(M.o.holdBrake??1.0)?1:0;M.steer=M.o.keepLock?M.steer:stepTo(M.steer,0,h,1.2);return M}
  const L=M.legs[M.i],c=M.c;
  if(M.state==='pause'){M.t+=h;M.v=0;M.acc=0;M.lat=0;M.brake=1;
   // standing on the brakes, the wheels go over to the next leg's lock
   const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
-  if(M.t>=M.pause)M.state='go';return M}
+  if(M.t>=M.pause&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
  drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,cap:M.cap,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
  Object.assign(M,{s:c.s,x:c.x,a:c.a,v:c.v,steer:c.steer,odo:c.odo,acc:c.acc,lat:c.lat,brake:c.brake});M.dir=L.P.back?-1:1;
  if(c.done){M.i++;if(M.i>=M.legs.length){M.done=1;M.t=0}else{M.state='pause';M.t=0;M.pause=L.pause;Object.assign(c,{d:0,v:0,done:0})}}
@@ -8437,7 +8447,7 @@ function wheels(odo){ME.odo=odo;if(hooked||typeof FX!=='object'||!FX||!FX.pre)re
 return {WB,SU,WR,wrapA,lerpA,path,speeds,drive,stepTo,manoeuvre,step,arc,threePoint,body,slam,ground,dress,wheels,ME}})();
 
 return CARPATH})();
-
+   // motion-cars: ../routes/shared/carpath.js, for Marina's pull-out (build.py)
 // ---------- the cars at the kerb ----------
 // Baked car meshes (14 bytes a vertex, then the indices; ../courtyard/src/race_car.py and src/bake_car.py), drawn with the street's lamps.
 // Nose west (-x) along the kerb, as the Beaumont page parks them: Aria's red one, then his, then the silver one that has been parked near his since
@@ -8810,7 +8820,8 @@ function rideStep(dt){for(let i=RIDES.length-1;i>=0;i--){const R_=RIDES[i],n=R_.
   rideAt(R_,k);
   if(R_.t>=R_.dur){if(R_.out){if(me){player.sitZ=undefined}else n.clip='idle';R_.ph='clear';R_.walk=0}
    else{if(!me)n.clip='sit';R_.ph='shut'}}continue}
- if(R_.ph==='clear'){if(!R_.cl)R_.cl=CARS.pt(c,I.stand[0]-.65,I.stand[1]);rideWalk(R_,R_.cl,'shut',dt);continue}
+ if(R_.ph==='clear'){if(!R_.cl){let k=.65;const inBox=q=>BOXES.some(([x0,y0,x1,y1])=>q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1);while(k<1.4&&inBox(CARS.pt(c,I.stand[0]-k,I.stand[1])))k+=.05;R_.cl=CARS.pt(c,I.stand[0]-k,I.stand[1])}   // out past the door's swing, and past the car's blocking box (else the push out of it is a snap once he is on his feet)
+ rideWalk(R_,R_.cl,'shut',dt);continue}
  if(R_.ph==='shut'){R_.ph='closing';c.doorTo=0;try{window.Sound13&&Sound13.door&&Sound13.door('close',{})}catch(e){}R_.close=R_.out?.5:.7;continue}
  if((R_.close-=dt)<=0){RIDES.splice(i,1);if(!R_.out)n.off=1;else if(me){player.sitting=false;player.sitZ=undefined;player.z=floorZ(player.x,player.y)}R_.then&&R_.then()}}}
 // outside: Marina by the silver car

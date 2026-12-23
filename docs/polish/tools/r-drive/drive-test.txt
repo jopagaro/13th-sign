@@ -1,0 +1,43 @@
+
+911, RIDGE GATE RACE
+ {"name":"auto","won":true,"time":51.25,"v":56.9,"gap":47.5,"launch":"","perfect":0,"ups":0,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"perfect","won":true,"time":50.908,"v":57,"gap":47.9,"launch":"PERFECT LAUNCH","perfect":4,"ups":4,"downs":0,"heatMax":0.05,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"early","won":true,"time":51.567,"v":57,"gap":47.9,"launch":"PERFECT LAUNCH","perfect":0,"ups":4,"downs":0,"heatMax":0.05,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"amber","won":true,"time":51.125,"v":57,"gap":48,"launch":"PERFECT LAUNCH","perfect":0,"ups":4,"downs":0,"heatMax":0.05,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"limiter","won":false,"time":59.633,"v":36.6,"gap":-140.4,"launch":"PERFECT LAUNCH","perfect":2,"ups":2,"downs":0,"heatMax":1,"overheats":6,"hotAt":13.2,"coolAt":17.1,"limiter":27.1}
+ok   automatic is check.cjs exactly: 51.25
+ok   shifting at the light is a little quicker than the automatic: 50.908 vs 51.25 (0.67%)
+ok   shifting early bogs: 51.567 vs 51.25
+ok   shifting at the amber lamps is about the automatic: 51.125 vs 51.25
+ok   living on the limiter in third overheats (13.2 s), recovers (17.1 s) and still finishes (59.633 s)
+ok   neither the automatic nor a clean manual overheats (heat max 0.05)
+
+911, DRAG TO 400 M ON THE FLAT
+ {"name":"auto","won":false,"time":12.008,"v":56,"gap":11948.1,"launch":"","perfect":0,"ups":0,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"perfect","won":false,"time":11.558,"v":56.1,"gap":11979.1,"launch":"PERFECT LAUNCH","perfect":4,"ups":4,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"early","won":false,"time":12.408,"v":56.1,"gap":11925.3,"launch":"PERFECT LAUNCH","perfect":0,"ups":4,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"amber","won":false,"time":11.858,"v":56.1,"gap":11959.1,"launch":"PERFECT LAUNCH","perfect":0,"ups":4,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"limiter","won":false,"time":12.717,"v":39.3,"gap":11436.3,"launch":"PERFECT LAUNCH","perfect":2,"ups":2,"downs":0,"heatMax":1,"overheats":3,"hotAt":13.2,"coolAt":17.1,"limiter":15}
+ok   shifting at the light is a little quicker than the automatic: 11.558 vs 12.008 (3.75%)
+ok   shifting early bogs: 12.408 vs 11.558
+ok   shifting at the amber lamps is about the automatic: 11.858 vs 12.008
+ok   held on the limiter in gear 3: overheats (13.2 s) and recovers (17.1 s)
+
+BIKE, DRAG TO 400 M ON THE FLAT
+ {"name":"auto","won":false,"time":10.833,"v":47.4,"gap":11268.5,"launch":"","perfect":0,"ups":0,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"perfect","won":false,"time":10.675,"v":49.3,"gap":11284.7,"launch":"PERFECT LAUNCH","perfect":8,"ups":8,"downs":5,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"early","won":false,"time":11.492,"v":35.9,"gap":11113.3,"launch":"PERFECT LAUNCH","perfect":0,"ups":4,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"amber","won":false,"time":11.033,"v":39.4,"gap":11227.7,"launch":"PERFECT LAUNCH","perfect":0,"ups":3,"downs":1,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"limiter","won":false,"time":12.492,"v":34.7,"gap":11038,"launch":"PERFECT LAUNCH","perfect":1,"ups":1,"downs":0,"heatMax":1,"overheats":2,"hotAt":10,"coolAt":13.8,"limiter":12.1}
+ok   shifting at the light is a little quicker than the automatic: 10.675 vs 10.833 (1.46%)
+ok   shifting early bogs: 11.492 vs 10.675
+ok   shifting at the amber lamps is about the automatic: 11.033 vs 10.833
+ok   held on the limiter in gear 2: overheats (10 s) and recovers (13.8 s)
+
+BIKE, RIDGE GATE RACE (reported only)
+ {"name":"auto","won":true,"time":53.65,"v":51.5,"gap":12.3,"launch":"","perfect":0,"ups":0,"downs":0,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"perfect","won":false,"time":53.183,"v":45.3,"gap":-0.2,"launch":"PERFECT LAUNCH","perfect":8,"ups":8,"downs":5,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"early","won":false,"time":58.425,"v":50,"gap":-36.8,"launch":"PERFECT LAUNCH","perfect":0,"ups":7,"downs":2,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"amber","won":true,"time":55.133,"v":53.3,"gap":2.7,"launch":"PERFECT LAUNCH","perfect":0,"ups":9,"downs":6,"heatMax":0,"overheats":0,"hotAt":-1,"coolAt":-1,"limiter":0}
+ {"name":"limiter","won":false,"time":59.4,"v":35.8,"gap":-215.9,"launch":"PERFECT LAUNCH","perfect":1,"ups":1,"downs":0,"heatMax":1,"overheats":4,"hotAt":14.9,"coolAt":18.7,"limiter":26.1}
+ok   the bike finishes in both boxes

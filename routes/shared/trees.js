@@ -39,7 +39,7 @@ const TREES=(()=>{let real=null;const make=()=>{
     turn:[[.757,.27,.915,.47]],gold:[[.757,.27,.915,.47]],grass:[[.48,.61,.99,1]],k:2};
  const pick=(a,r)=>a[floor(r()*a.length)%a.length];
  // palettes per kit: the same tree reads the same by day and by night
- const P=DAY?{needle:[.56,.68,.60],fir:[.46,.58,.50],pine:[.50,.60,.46],cyp:[.50,.60,.44],euc:[.70,.58,.78],live:[.46,.56,.40],valley:[.66,.72,.50],plane:[.98,.96,.70],bay:[.50,.60,.44],
+ const P=DAY?{needle:[.56,.68,.60],fir:[.46,.58,.50],pine:[.50,.60,.46],cyp:[.50,.60,.44],euc:[.70,.58,.78],live:[.54,.60,.40],valley:[.66,.72,.50],plane:[.98,.96,.70],bay:[.50,.60,.44],
    rwbark:[.47,.37,.34,.99],bark:[.44,.41,.38],grey:[.50,.50,.49],pale:[.64,.64,.61],fern:[.70,.86,.58],coyote:[.62,.70,.50],manz:[.50,.58,.42]}
   :{needle:[.40,.52,.54],fir:[.34,.46,.46],pine:[.36,.48,.44],cyp:[.36,.48,.42],euc:[.52,.64,.62],live:[.36,.48,.40],valley:[.46,.56,.44],plane:[.58,.62,.42],bay:[.34,.46,.40],
    rwbark:[.31,.235,.215],bark:[.25,.22,.20],grey:[.30,.29,.28],pale:[.50,.48,.44],fern:[.43,.52,.53],coyote:[.38,.46,.40],manz:[.34,.42,.36]};
@@ -108,9 +108,10 @@ const TREES=(()=>{let real=null;const make=()=>{
  // ===== Monterey pine: straight trunk, a few big upswept limbs, pads of needles at their ends: a broken, dark, rounded top =====
  function pine(x,y,z,h){const r=RNG(x,y,5);T.stats.trees++;const rad=.28+h*.016,c=mul(P.pine,.8+.3*r()),B=DAY?[...P.grey,1]:P.grey;
   bole(x,y,z,h*.7,rad,B,{n:8,lobes:5,flare:.7,top:.5});const head=[x,y,z+h*.7],pads=[];
-  const L=4+floor(r()*3);for(let i=0;i<L;i++){const a=i/L*TAU+r()*.9,e=[x+cos(a)*h*(.18+.14*r()),y+sin(a)*h*(.18+.14*r()),z+h*(.62+.3*r())];const s=[x,y,z+h*(.32+.2*r())];
-   const pts=limb(s,e,rad*.55,rad*.18,B,h*.05,3,5);pads.push([e,h*(.19+.07*r())]);pads.push([pts[2],h*.15])}
-  pads.push([[x,y,z+h*.96],h*.2]);
+  // (w3-coast) more limbs, from lower, reaching wider: a full broken dome, not three balls on a pole
+  const L=6+floor(r()*4);for(let i=0;i<L;i++){const a=i/L*TAU+r()*.7,w=h*(.17+.2*r()),e=[x+cos(a)*w,y+sin(a)*w,z+h*(.56+.34*r())];const s=[x,y,z+h*(.26+.22*r())];
+   const pts=limb(s,e,rad*.55,rad*.18,B,h*.05,3,5);pads.push([e,h*(.17+.08*r())]);pads.push([pts[2],h*.14]);if(r()<.6)pads.push([pts[1],h*.11])}
+  pads.push([[x,y,z+h*.96],h*.2]);for(let i=0;i<3;i++){const a=r()*TAU;pads.push([[x+cos(a)*h*.1,y+sin(a)*h*.1,z+h*(.8+.1*r())],h*.16])}
   for(const [o,R] of pads)core(o,R*.85,R*.55,[[0,0,0,1]],mul(c,.6),r,1);
   for(const [o,R] of pads){const n=11;for(let j=0;j<n;j++){const a=j*TAU/n+r()*.5;spray([o[0],o[1],o[2]+(r()-.35)*R*.3],a,R*(.6+.5*r()),.08+.25*r(),(r()<.5?1:-1)*(1+.5*r()),pick(SPR.needle,r),[...mul(c,.72+.4*r()),.5+.5*r()])}
    spray([o[0],o[1],o[2]+R*.25],r()*TAU,R*.7,.1,0,pick(SPR.needle,r),[...mul(c,1.05),1])}}
@@ -147,29 +148,46 @@ const TREES=(()=>{let real=null;const make=()=>{
    for(let j=1;j<=4;j++){const q=j/4,b=a+.25*sin(j*1.7+i),d=out*q,np=[fork[0]+cos(b)*d,fork[1]+sin(b)*d,fork[2]+up*(1-(1-q)**2)+o.sag*r*q*q+(R()-.5)*.4];
     K.post(p,np,rad,B,j<3?7:5,rad*.74,3);if(j>=2){const cb=b+(R()-.5)*2,l=r*(.2+.12*R());K.post(np,[np[0]+cos(cb)*l,np[1]+sin(cb)*l,np[2]+l*o.twig],rad*.45,B,4,rad*.15,3);tips.push([np[0]+cos(cb)*l,np[1]+sin(cb)*l,np[2]+l*o.twig])}
     p=np;rad*=.74}tips.push(p)}
-  return {R,fork,tips}}
+  // (w3-coast) the coast live oak's signature: one to three great low limbs from the foot of the trunk, sweeping out nearly level and
+  // twisting, their ends dipping toward the grass with leaves on them; sometimes a second stem leaning away from the first
+  if(o.low){const nl=1+floor(R()*2.6);for(let i=0;i<nl;i++){const a=R()*TAU,out=r*(.85+.35*R()),z0=z+h1*(.35+.4*R());let p=[x,y,z0],rad=tr*.62;
+    for(let j=1;j<=5;j++){const q=j/5,b=a+.35*sin(j*1.3+i*2),d=out*q,np=[x+cos(b)*d,y+sin(b)*d,z0+r*.16*sin(PI*q*.8)-r*.22*q*q*q];K.post(p,np,rad,B,j<3?6:5,rad*.78,3);
+     if(j>=3){const cb=b+(R()-.5)*1.6,l=r*(.16+.1*R()),e=[np[0]+cos(cb)*l,np[1]+sin(cb)*l,np[2]+l*.3];K.post(np,e,rad*.4,B,4,rad*.15,3);tips.push(e)}
+     p=np;rad*=.8}tips.push(p)}
+   if(R()<.4){const a=R()*TAU,e=[x+cos(a)*r*.32,y+sin(a)*r*.32,z+h1*1.6];K.post([x+cos(a)*tr*.5,y+sin(a)*tr*.5,z-.5],e,tr*.72,B,7,tr*.48,3);tips.push(e)}}
+  return {R,fork,tips,h1}}
+ // (w3-coast) under every oak, ground it: a pool of shade and leaf litter on the ground, following the slope, a little wider than the crown's foot
+ function shadePool(x,y,z,r,R,cast=[.35,.25]){if(!DAY)return;const n=7,cx=x+cast[0]*r,cy=y+cast[1]*r;
+  for(let i=0;i<n;i++){const a=i/n*TAU+R(),d=r*(i?.45+.25*R():0),s=r*(.42+.12*R()),px=cx+cos(a)*d,py=cy+sin(a)*d,t=R()*TAU,u=[cos(t)*s,sin(t)*s],v=[-u[1],u[0]];
+   const P=(f,g)=>{const qx=px+u[0]*f+v[0]*g,qy=py+u[1]*f+v[1]*g;return [qx,qy,gz(qx,qy,z)+.05]},c=tint([.17,.16,.10,.02]);
+   if(OAKA){const cell=OAKC[0];K.q4(P(-1,-1),P(1,-1),P(1,1),P(-1,1),[cell[0],cell[1]],[cell[2],cell[1]],[cell[2],cell[3]],[cell[0],cell[3]],c,28,[0,0,1])}
+   else K.q(P(-1,-1),P(1,-1),P(1,1),P(-1,1),c,SPR.k,SPR.grass[0],[0,0,1])}}
  function oakCrown(x,y,z,r,o,F,col){const {R,tips}=F,C=[x,y,z+o.trunk+r*o.mid],RX=r,RZ=r*o.flat,n=round(o.dens*(r*r*.62+16));
   // lumps: the crown is a few big rounded masses, not one smooth dome
   // a full rounded crown of a few overlapping masses: one in the middle, the rest round it, leaning toward the limb tips
   const M=5+floor(r*.4),lump=[[0,0,.12,.66]];for(let i=1;i<M;i++){const t=tips[floor(R()*tips.length)],a=atan2(t[1]-C[1],t[0]-C[0])+(R()-.5)*1.2,e=.34+.18*R();lump.push([cos(a)*e,sin(a)*e,(R()-.55)*.55,.50+.16*R()])}
-  core(C,RX,RZ,lump,mul(col,OAKA?.9:.62),R);
-  for(let i=0;i<n;i++){const S=lump[i%M];let u,v,w;do{u=R()*2-1;v=R()*2-1;w=R()*2-1}while(u*u+v*v+w*w>1);u=S[0]+u*S[3];v=S[1]+v*S[3];w=S[2]+w*S[3]*.8;
+  // (w3-coast) the solid core is small now (sky shows between the masses, the limbs show in the gaps), lighter, and the clumps sit on each mass's skin
+  const lv=o===LIVE,inner=lump.map(S=>[S[0],S[1],S[2]-.04,S[3]*(lv?.56:.66)]);core(C,RX,RZ,inner,mul(col,OAKA?.92:.74),R);
+  if(lv)shadePool(x,y,z,r,R);const gapA=R()*TAU;
+  for(let i=0;i<n;i++){const S=lump[i%M];let u,v,w;do{u=R()*2-1;v=R()*2-1;w=R()*2-1}while(u*u+v*v+w*w>1||u*u+v*v+w*w<.3);
+   if(lv&&i>=M&&sin(atan2(v,u)*2.+gapA+i%M*1.7)*cos(w*2.4+i%M)>.8)continue;   // windows through the crown
+   u=S[0]+u*S[3];v=S[1]+v*S[3];w=S[2]+w*S[3]*.8;
    const dd=hypot(u,v,w);if(dd>1.08){u/=dd;v/=dd;w/=dd}
    // the outer edge hangs (valley oak) or is clipped round (live oak)
    const rim=hypot(u,v),wz=w-o.weep*sm(.55,1,rim);const p=[C[0]+u*RX,C[1]+v*RX,C[2]+wz*RZ],sz=r*(.30+.15*R())*(o.clump||1),
-    N=unit([u*.8+(u-S[0])*.7,v*.8+(v-S[1])*.7,(w*1.4+.3)*.8]),sky=clamp(.22+.48*hypot(u,v,w)+.3*w),cc=mul(col,(.78+.3*R())*(.8+.25*sky));
+    N=unit([u*.8+(u-S[0])*.7,v*.8+(v-S[1])*.7,(w*1.4+.3)*.8]),sky=clamp(.22+.48*hypot(u,v,w)+.3*w),cc=lv?mul([col[0]*(1+.16*sky),col[1]*(1+.08*sky),col[2]*(1-.1*sky)],(.86+.26*R())*(.86+.5*sky)):mul(col,(.78+.3*R())*(.8+.25*sky));
    clump(p,R()*PI,sz,(R()-.5)*.6,cc,N,sky,R)}
   for(const t of tips)for(let k=0;k<2;k++){const p=add(t,[(R()-.5)*r*.25,(R()-.5)*r*.25,.1+R()*.5]);clump(p,R()*PI,r*(.2+.08*R()),0,mul(col,.82),unit([p[0]-C[0],p[1]-C[1],(p[2]-C[2])*.6+.2]),.4,R)}}
- const LIVE={trunk:1.1,limbs:5,out:.72,up:.34,sag:-.05,twig:.45,mid:.40,flat:.64,weep:.12,dens:.9,clump:1.1};
+ const LIVE={low:1,trunk:1.25,limbs:5,out:.72,up:.34,sag:-.05,twig:.45,mid:.40,flat:.64,weep:.12,dens:1.5,clump:.78};
  const VALLEY={trunk:2.8,limbs:4,out:.62,up:.58,sag:-.12,twig:.25,mid:.52,flat:.70,weep:.38,dens:1.0};
  function liveOak(x,y,z,r){const F=oakFrame(x,y,z,r,LIVE);oakCrown(x,y,z,r,LIVE,F,mul(P.live,.85+.25*hsh(x,y)))}
  function valleyOak(x,y,z,r){const F=oakFrame(x,y,z,r,VALLEY);oakCrown(x,y,z,r,VALLEY,F,mul(P.valley,.85+.25*hsh(x,y)))}
  // far oaks: a short trunk and two dozen clumps over a dome, no limbs
  function farOak(x,y,z,r,live=1){const R=RNG(x,y,13),o=live?LIVE:VALLEY,B=DAY?[...P.bark,1]:P.bark,col=mul(live?P.live:P.valley,.85+.25*R());T.stats.trees++;
   K.post([x,y,z-.4],[x,y,z+o.trunk+r*.3],r*.07+.2,B,5,r*.05+.12,3);const C=[x,y,z+o.trunk+r*o.mid];
-  core(C,r,r*o.flat,[[0,0,.1,.75],[.4,.1,-.15,.5],[-.3,.35,-.1,.5],[-.1,-.4,-.05,.5]],mul(col,OAKA?.9:.62),R);
+  core(C,r,r*o.flat,[[0,0,.1,.66],[.4,.1,-.15,.42],[-.3,.35,-.1,.42],[-.1,-.4,-.05,.42]],mul(col,OAKA?.95:.74),R);   // (w3-coast) lighter, smaller core: the clumps make the edge
   for(let i=0;i<22;i++){let u,v,w;do{u=R()*2-1;v=R()*2-1;w=R()*2-1}while(u*u+v*v+w*w>1||u*u+v*v+w*w<.35);const p=[C[0]+u*r,C[1]+v*r,C[2]+(w-o.weep*sm(.55,1,hypot(u,v)))*r*o.flat];
-   clump(p,R()*PI,r*.42,(R()-.5)*.5,mul(col,.8+.3*R()),unit([u,v,w+.3]),clamp(.3+.5*w+.3),R)}}
+   clump(p,R()*PI,r*.42,(R()-.5)*.5,mul(col,(.8+.3*R())*(.8+.3*clamp(.5+.5*w))),unit([u,v,w+.3]),clamp(.3+.5*w+.3),R)}}
 
  // ===== street tree (London plane): straight mottled trunk, a few limbs, an oval crown going yellow =====
  function plane(x,y,z,h){const R=RNG(x,y,15),B=DAY?[...P.grey,1]:P.grey,r=h*.34;T.stats.trees++;bole(x,y,z,h*.42,.12+h*.012,B,{n:7,lobes:2,flare:.3,sink:.5,top:.8});

@@ -9,3 +9,26 @@
   x.textAlign='left';serif(8,'');[1965,1967,1968,1971,1974,1979,1983,1986,1990,1994,1997,2001,2004,2005].forEach((y,i)=>x.fillText(y+'   stroke  '+nm(),18+(i<7?0:w/2),54+(i%7)*13));x.textAlign='center'});
  on(A.atSign,(w,h)=>{brass(w,h);serif(26);x.fillText('GYMNASIUM',w/2,h/2+1)});
  ['ASHBY','BRIGHTWELL','CASTELLANO','DUNMORE','HARGREAVE','KITTREDGE','NAKAMURA','OKAFOR','PRENTISS','WHITLOCK'].forEach((n,i)=>on(A['atN'+i],(w,h)=>{x.fillStyle='#e9e4d2';x.fillRect(0,0,w,h);x.strokeStyle='#4a4a50';x.lineWidth=3;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#1d1d22';x.font='bold '+(n.length>8?8:10)+'px "Courier New",monospace';x.fillText(n,w/2,h/2+1)}));
+ // ---- athletic (fix-school-2), the second round ---- pennants (the Regents Cup, the Head of the Bay, the school's colours), the 1964 crew's board, the gym's scoreboard face and
+ // the coach's training chart: in x 1890..2046, y 330..830 (painted nowhere else; logged in docs/polish/CROSS-EDITS.md)
+ const felt=(w,h0,bg,fg,t1,t2,yr)=>{const h=60;x.scale(1,h0/60);x.fillStyle=bg;x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle='rgba(0,0,0,'+(.05+.08*r())+')';x.fillRect(r()*w,r()*h,1,1)}x.fillStyle=fg;x.fillRect(0,0,10,h);x.fillRect(0,4,w,3);x.fillRect(0,h-7,w,3);
+  x.fillStyle=fg;serif(12);x.fillText(t1,w*.42,h*.36);serif(9,'');x.fillText(t2,w*.42,h*.6);serif(8,'italic');x.fillText(yr,w*.42,h*.8)};
+ on(A.atPenA,(w,h)=>felt(w,h,'#1b2a52','#d9b45e','REGENTS CUP','First Eight','1964 \u00b7 1997 \u00b7 2005'));
+ on(A.atPenB,(w,h)=>felt(w,h,'#6e1420','#f1ead6','HEAD OF THE BAY','Varsity Four','1971 \u00b7 2004'));
+ on(A.atPenC,(w,h)=>felt(w,h,'#1d3d2a','#e0c46c','REDWOOD','Basketball','League 1988'));
+ on(A.atCrew,(w,h)=>{wood(w,h);x.strokeStyle=gold;x.lineWidth=2;x.strokeRect(4,4,w-8,h-8);x.fillStyle=gold;serif(11);x.fillText('THE FIRST EIGHT',w/2,14);serif(7,'italic');x.fillText('Regents Cup \u00b7 1964',w/2,25);
+  x.textAlign='left';serif(7,'');['Bow','2','3','4','5','6','7','Stroke','Cox'].forEach((s,i)=>{x.fillText(s,10,36+i*7.1);x.fillText(nm(),48,36+i*7.1)});x.textAlign='center'});
+ on(A.atScore,(w,h)=>{x.fillStyle='#121212';x.fillRect(0,0,w,h);x.strokeStyle='#5a4012';x.lineWidth=3;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#e9e2c9';serif(9);x.fillText('HOME',w*.25,10);x.fillText('GUESTS',w*.75,10);x.fillText('PERIOD',w/2,36);
+  x.fillStyle='#ffb347';x.shadowColor='#ff8a1a';x.shadowBlur=6;x.font='bold 24px "Courier New",monospace';x.fillText('42',w*.25,30);x.fillText('38',w*.75,30);x.font='bold 13px "Courier New",monospace';x.fillText('4',w/2,50);x.shadowBlur=0});
+ on(A.atChart,(w,h)=>{x.fillStyle='#f4f0e2';x.fillRect(0,0,w,h);T1('TRAINING \u00b7 OCTOBER',w/2,10,8,'#15305e');x.strokeStyle='rgba(40,60,120,.35)';x.lineWidth=.6;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(8,18+i*9.5);x.lineTo(w-8,18+i*9.5);x.stroke()}
+  for(let i=0;i<=6;i++){x.beginPath();x.moveTo(8+i*(w-16)/6,18);x.lineTo(8+i*(w-16)/6,94);x.stroke()}x.strokeStyle='#7a1420';x.lineWidth=1.4;x.beginPath();for(let i=0;i<12;i++){const X=12+i*(w-24)/11,Y=80-i*4.2-6*r();i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()});
+ // ---- athletic (fix-school-2), the third round ---- the three houses' banners (North Hall navy and gold, Carrow oxblood and green, Whitcombe sage), drawn tall and squeezed
+ // into short cells (the banners stretch them back); the changing room's chalked team list; the lost-property label
+ const house=(q,bg,fg,band,t,nm)=>on(q,(w,h)=>{x.save();x.scale(1,h/110);const H=110;x.fillStyle=bg;x.fillRect(0,0,w,H);x.fillStyle=band;x.fillRect(0,H*.62,w,H*.1);x.fillStyle=fg;x.fillRect(0,0,w,4);x.fillRect(0,0,3,H);x.fillRect(w-3,0,3,H);
+  x.beginPath();x.moveTo(0,H-14);x.lineTo(w/2,H);x.lineTo(w,H-14);x.lineTo(w,H);x.lineTo(0,H);x.fillStyle='#1a1410';x.fill();x.fillStyle=fg;x.beginPath();x.moveTo(w/2,18);x.lineTo(w*.8,30);x.lineTo(w*.72,52);x.lineTo(w/2,60);x.lineTo(w*.28,52);x.lineTo(w*.2,30);x.closePath();x.fill();
+  x.fillStyle=bg;serif(16);x.fillText(t,w/2,40);x.fillStyle=fg;serif(7.5);x.fillText(nm,w/2,85,w-6);x.restore()});
+ house(A.atHouseN,'#1b2a52','#d9b45e','#d9b45e','N','NORTH HALL');house(A.atHouseC,'#5e1420','#3f8a5a','#2f6b45','C','CARROW');house(A.atHouseW,'#7d927a','#efe9d6','#4f6350','W','WHITCOMBE');
+ on(A.atChalk,(w,h)=>{x.fillStyle='#22302a';x.fillRect(0,0,w,h);for(let i=0;i<300;i++){x.fillStyle='rgba(220,230,220,'+(.03+.05*r())+')';x.fillRect(r()*w,r()*h,2+6*r(),1)}x.strokeStyle='#6b4a2a';x.lineWidth=3;x.strokeRect(1,1,w-2,h-2);
+  x.fillStyle='rgba(235,240,230,.9)';x.font='bold 7px "Comic Sans MS","Marker Felt",sans-serif';x.fillText('1st XV  v  ST. COLUMBA\u2019S  \u00b7  SAT 2 PM',w/2,7);x.font='6px "Marker Felt",sans-serif';x.textAlign='left';
+  ['Ashby','Brightwell','Dunmore','Okafor','Prentiss','Kittredge','Castellano','Whitlock','Hargreave','Nakamura','Reyes','Lindqvist','Moreau','Hale','Fenwick'].forEach((n,i)=>x.fillText((i+1)+'. '+n,6+(i/5|0)*50,15+(i%5)*6.2));x.textAlign='center'});
+ on(A.atLost,(w,h)=>{x.fillStyle='#efe6cf';x.fillRect(0,0,w,h);x.fillStyle='#22242c';x.font='bold 10px "Courier New",monospace';x.fillText('LOST PROPERTY',w/2,h/2+1)});

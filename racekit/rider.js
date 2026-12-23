@@ -170,9 +170,13 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
  // somebody at the wheel, in the frame of the 911's body. o: {steer: -1..1 of the wheel's turn, head: a matrix that turns the head, blink, d, cabin: the light inside}
  function seat(n,root,air,o={}){
   const p=who[n];if(!p||!p.I.poses||!textures[p.tex])return false;
+  const X=typeof FEEL==='object'&&FEEL.on?FEEL.driver(n,o):null;if(X&&X.steer!==undefined)o={...o,steer:X.steer};   // r-feel: an opponent's wheel turned for its line
   const P=p.I.poses,x=clamp(o.steer||0,-1,1)*2+2,i=min(3,floor(x)),t=x-i,A=P[i],C=P[i+1];
   for(let j=0;j<A.length;j+=8){const s=A[j]*C[j]+A[j+1]*C[j+1]+A[j+2]*C[j+2]+A[j+3]*C[j+3]<0?-1:1;let l=0;for(let k=0;k<8;k++){BM[j+k]=A[j+k]*(1-t)+C[j+k]*t*s;if(k<4)l+=BM[j+k]**2}l=1/sqrt(l);for(let k=0;k<8;k++)BM[j+k]*=l}
-  if(o.blink)BM.set(qblink(p,o.blink),p.head[1]*8);
+  if(o.blink&&p.I.blink)BM.set(qblink(p,o.blink),p.head[1]*8);
+  // r-feel: the inside hand to the gear lever on a change of gear; the head into the bend ahead or across at a car alongside
+  if(X&&X.reach>0)reachTo(p,'R',X.lever,X.reach,[.5,-.35,-.8]);
+  if(X&&abs(X.yaw)>.002){const Y=rotAt(p.I.neck||[-.337,-.266,1.075],[0,0,1],X.yaw);o={...o,head:o.head?mm(Y,o.head):Y}}
   if(o.head){const H=quat(o.head);for(const b of p.head)after(b,H)}
   const u=set(p,root,air,o),lod=level(o.d||0);gl.uniform4fv(u['B[0]'],BM);run(p,lod,0);run(p,lod,1);return true
  }
@@ -184,6 +188,7 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
   for(const [clip,ph,share] of o.moves){if(share<=0)continue;const [at0,k]=p.I.clips[clip]||p.I.clips.stand,x=((ph%1)+1)%1*k,i=floor(x)%k,f=x-floor(x);
    for(const [a,w] of [[(at0+i)*W,share*(1-f)],[(at0+(i+1)%k)*W,share*f]])if(w>0)for(let j=0;j<W;j+=8){const A=p.moves,s=(A[a+j]*B[j]+A[a+j+1]*B[j+1]+A[a+j+2]*B[j+2]+A[a+j+3]*B[j+3]<0?-w:w)/8192;for(let c=0;c<8;c++)B[j+c]+=A[a+j+c]*s}}
   if(p.I.nape)face(p,o);
+  if(o.arms)for(const k of 'LR')reachTo(p,k,o.arms.T,o.arms.w,o.arms.pole&&o.arms.pole(k));   // r-feel: a starter's arms
   const u=set(p,root,air,o),lod=level((o.d||0)*.7);gl.uniform4fv(u['B[0]'],B);run(p,lod,0);run(p,lod,1);return true
  }
  // head, jaw and lids of somebody on foot, on top of the move: the neck takes a third of the head's turn
@@ -193,8 +198,38 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
   const J=p.I,[h,lid]=p.head,n=J.bones.indexOf('neck'),jaw=J.bones.indexOf('visor'),[y,x]=o.head||[0,0],all=[h,lid,jaw];
   if(y){const A=spin(carry(n,J.nape),[0,0,1],-y*.35);for(const i of [n,...all])after(i,A)}
   if(y||x){const c=carry(h,J.neck);let A=spin(c,[0,0,1],-y*.65);for(const i of all)after(i,A);const ax=unit(sub(carry(h,add(J.neck,[1,0,0])),c));A=spin(c,ax,-x);for(const i of all)after(i,A)}
-  if(o.jaw){const c=carry(h,J.jaw),A=spin(c,unit(sub(carry(h,add(J.jaw,[1,0,0])),c)),-o.jaw);after(jaw,A)}
-  if(o.blink)BM.set(qblink(p,o.blink),lid*8)
+  if(o.jaw&&J.jaw&&jaw>=0){const c=carry(h,J.jaw),A=spin(c,unit(sub(carry(h,add(J.jaw,[1,0,0])),c)),-o.jaw);after(jaw,A)}   // w3-links: folk with a nape but no jaw joint (Scorpio's Orpheus) talk too: carry(h,undefined) threw
+  if(o.blink&&p.I.blink)BM.set(qblink(p,o.blink),lid*8)   // w3-coast: the f_* folk have no lids (no I.blink); they used to throw here and stop the frame
+ }
+ // r-feel: an arm reaching for a point (a driver's hand to the gear lever, a starter's arms up and down). The shoulder, elbow and wrist are
+ // found from the person's own poses (drivers) or moves (people on foot): each is the point the bones either side of it carry to the same
+ // place in every frame. Then a two-bone reach in the person's own frame, the hand going with the forearm.
+ function armJoints(p){
+  if(p.arms!==undefined)return p.arms;p.arms=null;
+  const B=p.I.bones,W=8*B.length,fr=[];
+  if(p.I.poses)for(const a of p.I.poses)fr.push([a,0]);else if(p.moves){const F=floor(p.moves.length/W),k=max(1,floor(F/48));for(let f=0;f<F;f+=k)fr.push([p.moves,f*W])}
+  if(fr.length<3)return null;
+  const rt=(m,o)=>{let [x,y,z,w]=[m[o],m[o+1],m[o+2],m[o+3]],[dx,dy,dz,dw]=[m[o+4],m[o+5],m[o+6],m[o+7]];const l=hypot(x,y,z,w)||1;x/=l;y/=l;z/=l;w/=l;dx/=l;dy/=l;dz/=l;dw/=l;
+   return [[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)],[2*(w*dx-dw*x+y*dz-z*dy),2*(w*dy-dw*y+z*dx-x*dz),2*(w*dz-dw*z+x*dy-y*dx)]]};
+  const joint=(a,b)=>{const M=new Float64Array(9),r=[0,0,0];
+   for(const [m,o] of fr){const [Ra,ta]=rt(m,o+a*8),[Rb,tb]=rt(m,o+b*8),A=[0,1,2].map(i=>[0,1,2].map(j=>Ra[i*3+j]-Rb[i*3+j])),d=[ta[0]-tb[0],ta[1]-tb[1],ta[2]-tb[2]];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){let s=0;for(let k=0;k<3;k++)s+=A[k][i]*A[k][j];M[i*3+j]+=s}for(let i=0;i<3;i++)for(let k=0;k<3;k++)r[i]-=A[k][i]*d[k]}
+   const [a0,a1,a2,b0,b1,b2,c0,c1,c2]=M,det=a0*(b1*c2-b2*c1)-a1*(b0*c2-b2*c0)+a2*(b0*c1-b1*c0),tc=a0+b1+c2;if(!(det>1e-5*tc*tc*tc))return null;
+   const inv=[(b1*c2-b2*c1),-(a1*c2-a2*c1),(a1*b2-a2*b1),-(b0*c2-b2*c0),(a0*c2-a2*c0),-(a0*b2-a2*b0),(b0*c1-b1*c0),-(a0*c1-a1*c0),(a0*b1-a1*b0)];
+   return [0,1,2].map(i=>(inv[i*3]*r[0]+inv[i*3+1]*r[1]+inv[i*3+2]*r[2])/det)};
+  const out={};for(const k of 'LR'){const ix=n=>B.indexOf(n+k),j=[['clav','uparm'],['uparm','fore'],['fore','hand']].map(([a,b])=>ix(a)<0||ix(b)<0?null:joint(ix(a),ix(b)));if(j.some(v=>!v))return null;out[k]=j}
+  return p.arms=out}
+ const rotAt=(c,[x,y,z],a)=>{const k=1-cos(a),e=cos(a),s=sin(a);return mm(tr(c),mm([x*x*k+e,y*x*k+z*s,z*x*k-y*s,0,x*y*k-z*s,y*y*k+e,z*y*k+x*s,0,x*z*k+y*s,y*z*k-x*s,z*z*k+e,0,0,0,0,1],tr(mul(c,-1))))};
+ const turnTo=(c,a,b)=>{const ax=cross(a,b),l=hypot(...ax);return l<1e-7?I:rotAt(c,mul(ax,1/l),atan2(l,dot(a,b)))};
+ // k 'L' or 'R'; T a point (or T(shoulder,wrist,k) gives it), w how far of the way there, pole which way the elbow points (default: as it is)
+ function reachTo(p,k,T,w,pole){
+  const J=armJoints(p);if(!J||!(w>0))return;const B=p.I.bones,ix=n=>B.indexOf(n+k),ua=ix('uparm'),fa=ix('fore'),ha=ix('hand');
+  const S=carry(ua,J[k][0]),E=carry(fa,J[k][1]),W=carry(ha,J[k][2]),r1=hypot(...sub(E,S)),r2=hypot(...sub(W,E));
+  const Tw=lerp(W,typeof T==='function'?T(S,W,k):T,min(1,w)),u0=sub(Tw,S),d=min(max(hypot(...u0),abs(r1-r2)+.01),(r1+r2)*.998),u=unit(u0);
+  const sw=unit(sub(W,S)),pl=pole||sub(sub(E,S),mul(sw,dot(sub(E,S),sw))),v=unit(sub(pl,mul(u,dot(pl,u))));
+  const a=(r1*r1+d*d-r2*r2)/(2*d),E2=add(S,add(mul(u,a),mul(v,sqrt(max(1e-7,r1*r1-a*a))))),W2=add(S,mul(u,d));
+  const G1=turnTo(S,sub(E,S),sub(E2,S)),W1=mv(G1,W).slice(0,3),G2=mm(turnTo(E2,sub(W1,E2),sub(W2,E2)),G1);
+  after(ua,quat(G1));const q2=quat(G2);for(const n of ['fore','hand','fing','tip','thumb']){const i=ix(n);if(i>=0)after(i,q2)}
  }
  // the lids slide down in the head's own frame: a shift before the head's turn
  function qblink(p,b){const q=[...BM.subarray(p.head[0]*8,p.head[0]*8+8)],t=mul(p.I.blink,b/2),r=q.slice(0,4),d=q.slice(4),s=qq(r,[...t,0]);return [...r,...d.map((v,i)=>v+s[i])]}

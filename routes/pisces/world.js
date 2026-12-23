@@ -526,6 +526,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const inside=inTunnel(s)&&!testFree;
  for(const c of chunks){if(!shown(c,s))continue;const to=sub(c.c,eye),d=hypot(...to);if(d-c.r>c.view||d>c.r&&dot(to,fwd)<-c.r)continue;if(inside&&c.view>2000)continue;
   gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
+ if(!inside&&typeof FARWORLD==='object')FARWORLD.page('pisces',{skip:{bridge:1},light:{preset:'night',hazeA:fogc,hazeS:fogc,night:1-sm(.35,.9,L.day)}});   // w3-farworld: the one far world (routes/shared/farworld.js); the bridge near is the page's own
  gl.bindVertexArray(null);
  drawParked(s,t);drawDots(s,tnl,L);drawBanks(s,t,fogc,tnl)
 }
@@ -553,7 +554,7 @@ void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);float az=atan(d.x,d.
  // two ranges of hills far off
  float h1=.03+.02*sin(az*31.+2.)+.012*sin(az*73.)+.006*sin(az*191.),h2=.012+.014*sin(az*23.+1.)+.008*sin(az*97.+3.);
  c=mix(c,fogc,.86*exp(-e*9.)*(1.-.6*dawn));
- c=mix(c,fogc*.86,smoothstep(.002,-.002,d.z-h1));c=mix(c,fogc*.66,smoothstep(.002,-.002,d.z-h2));
+ ${typeof FARWORLD==='object'?'// (w3-farworld: the far world draws the real hills)':`c=mix(c,fogc*.86,smoothstep(.002,-.002,d.z-h1));c=mix(c,fogc*.66,smoothstep(.002,-.002,d.z-h2));`}
  c=mix(c,fogc,smoothstep(.004,-.03,d.z));
  frag=vec4(mix(c,fogc*.35,tn),1.);}`);
 function skyDraw(s,L){

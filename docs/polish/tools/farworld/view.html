@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>farworld viewer</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id=c></canvas>
+<script>
+// w3-farworld: the far world alone, in the campus frame, for checking it from set views. #x,y,z,yaw,pitch,fov,light
+const scene=document.querySelector('#c');scene.width=innerWidth*devicePixelRatio;scene.height=innerHeight*devicePixelRatio;
+const gl=scene.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+let VP,eye,nearZ=.24,focus;
+function cam(p,yaw,pitch,fov){eye=p;const f=[Math.sin(yaw)*Math.cos(pitch),Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch)];
+ const r=[Math.cos(yaw),-Math.sin(yaw),0],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];focus=1/Math.tan(fov*Math.PI/360);const asp=scene.height/scene.width;
+ const d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];const P=[focus*asp,0,0,0,0,focus,0,0,0,0,1.00002,1,0,0,-nearZ*2,0];
+ const V=[r[0],u[0],f[0],0,r[1],u[1],f[1],0,r[2],u[2],f[2],0,-d(r,p),-d(u,p),-d(f,p),1];
+ VP=[];for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)VP.push(P[i]*V[j]+P[i+4]*V[j+1]+P[i+8]*V[j+2]+P[i+12]*V[j+3]);}
+</script>
+<script src="../../../../routes/shared/farworld-data.js"></script>
+<script src="../../../../routes/shared/farworld.js"></script>
+<script>
+window.go=function(h){const q=decodeURIComponent(h||location.hash.slice(1)).split(',');const [x,y,z,yaw,pitch,fov]=q.slice(0,6).map(Number),light=q[6]||'day';
+ FARWORLD.init('none',{frame:[1,0,0,1,0,0,0],w:0});cam([x,y,z],yaw*Math.PI/180,pitch*Math.PI/180,fov||55);
+ const L=FARWORLD.PRESET[light]||FARWORLD.PRESET.day;const top=light==='night'?[.01,.015,.03]:[.35,.5,.75];const hz=L.hazeA;
+ gl.viewport(0,0,scene.width,scene.height);gl.clearColor(...hz,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.SCISSOR_TEST);const H=scene.height;for(let i=0;i<40;i++){const t=i/40;gl.scissor(0,Math.round(H*(.5+t*.5)),scene.width,Math.ceil(H*.5/40)+1);const k=Math.pow(t,.6);gl.clearColor(hz[0]+(top[0]-hz[0])*k,hz[1]+(top[1]-hz[1])*k,hz[2]+(top[2]-hz[2])*k,1);gl.clear(gl.COLOR_BUFFER_BIT)}gl.disable(gl.SCISSOR_TEST);
+ FARWORLD.draw({light,t:12.3,res:[scene.width,scene.height]});window.READY=1;return FARWORLD.stats};
+if(location.hash)go();
+</script>

@@ -1,0 +1,3 @@
+[{"name":"virgo-kerb","url":"routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb","wait":3000,
+ "until":"!!(W.vera&&W.vera.go&&W.vera.go.pts.length)","maxWarm":2400,"n":540,
+ "probe":"JSON.stringify([W.ph,W.shot,W.talking,W.speaker&&W.speaker.model,+W.vera.s.toFixed(2),+W.vera.x.toFixed(2),W.vera.sitting,Object.entries(W.vera.w).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')])"}]

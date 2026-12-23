@@ -1,0 +1,12 @@
+[
+{
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-race",
+"wait": 1500,
+"setup": "JSON.stringify({ph:LIBRA10.D10.ph})",
+"frames": 180,
+"every": 250,
+"probe": "[LIBRA10.D10.ph,W.ph,+r.s.toFixed(2),+r.x.toFixed(2),+r.v.toFixed(1),+r.yaw.toFixed(3),r.o&&r.o[0]?+r.o[0].s.toFixed(2):0,r.o&&r.o[0]?+r.o[0].x.toFixed(3):0,r.o&&r.o[0]?+(r.o[0].y||0).toFixed(3):0,r.o&&r.o[0]?+r.o[0].v.toFixed(2):0,clock]",
+"probeEvery": 4,
+"name": "li-start"
+}
+]

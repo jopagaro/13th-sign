@@ -485,6 +485,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
   // Orpheus's room and its lamps (room.js), and what moves in it (its doors, a key, a helmet: roomDyn)
   if(typeof ROOM!=='undefined'&&ROOM.u){const R=ROOM.u;gl.uniform4fv(u.roomO,R.O);gl.uniform4fv(u.roomA,R.A);gl.uniform4fv(u.roomB,R.B);gl.uniform4fv(u['inL[0]'],R.L)}else gl.uniform4f(u.roomB,0,0,0,0);
   for(const c of chunks){const d=hypot(c.c[0]-eye[0],c.c[1]-eye[1])-c.r;if(!(testing&&window.nocull)&&d>(c.near?far*.6:min(c.sight,far*(c.sight>900?3:1)))||c.near&&clip>-900&&d>45&&!(testing&&window.nocull)||!inView(c.c,c.r,clip>-900?clip:undefined))continue;gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n*6,gl.UNSIGNED_INT,0)}
+  if(clip<=-900&&typeof FARWORLD==='object')FARWORLD.page('scorpio',{vp:M,eye:E});   // w3-farworld: the one far world beyond the city (routes/shared/farworld.js)
   if(typeof roomDyn==='function')roomDyn();
   // Keep Up's square and Union Street (kcity.js), with Keep Up's own materials
   KCITY.draw(M,clip,far,t,cw,p,nose);

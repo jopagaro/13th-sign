@@ -91,3 +91,7 @@ All from the repo: the materials and the flora picture are the Cancer page's (`m
 - The oaks are cards of a picture painted in code; from under a crown the cards still show.
 - The far vineyard is a painted ground past 120 m from the road (in blocks of 24 rows by 90 m, each its own grape and colour, as the rows built near the road).
 - The cypresses are four crossed cards; close beside the drive they are flat.
+
+## The working estate (w3-valley, 23 Dec)
+
+`estate.js`: frost fans over the blocks the lap runs past, owl boxes on poles, block boards at the lanes (rows 4-9 of the signs picture), heritage valley oaks left standing in the rows, the pickers' camp at 1830 (flatbed with bins, canopy, porta-john), the pond and pump house at the dip, the lone oak and bench at the top of the hill, a power line along the county road and the east side, stones and weeds along the dirt. `estatePre()` keeps the rows off those places before `vines()`; `estateDress()` builds them after. In `land.js` `vines()`: roses at the heads of the rows by the road, trellis posts that stand clear of the leaves with cross-arms. The light (`day.js`) is clearer and a little lower (SUNE .54).

@@ -89,7 +89,7 @@ uniform mat4 vp;out vec2 v;out vec3 w,co;flat out int k;
 void main(){w=a;v=b;co=c.rgb;k=int(c.a+.5);gl_Position=vp*vec4(a,1.);}`,`
 in vec2 v;in vec3 w,co;flat in int k;
 uniform sampler2D road,forest,bark,signs;
-uniform vec3 eye,cp,cd,mp,md;uniform vec4 car,mar,fogc,LP[${NL}],LC[${NL}];uniform float brake,mbrake,fogz;uniform int nl;
+uniform vec3 eye,cp,cd,mp,md;uniform vec4 car,mar,fogc,LP[${NL}],LC[${NL}];uniform float brake,mbrake,fogz,tm;uniform int nl;
 out vec4 frag;
 float sq(float a){return a*a;}
 // a head lamp: low beam from p along d
@@ -147,10 +147,16 @@ void main(){
   col*=1.-.85*exp(-pow(abs(D.x)/1.0,4.)-pow(abs(D.y)/2.3,4.));col*=1.-.8*exp(-pow(abs(E.x)/1.0,4.)-pow(abs(E.y)/2.3,4.))*mar.w;
  }
  // fog: by distance, and the bank that lies in the low ground and comes up the hill with the night
- float f=1.-exp(-d/fogc.w*1.9);
- float bank=(1.-smoothstep(fogz-14.,fogz+6.,w.z))*smoothstep(4.,60.,d)*.85;
+ // w3-mountain: the fog moves. Its density drifts in slow wisps off the sea (two scales of the road's noise, blown along), and the bank's top rolls
+ float fn=texture(road,w.xy*.0042+vec2(tm*.0021,tm*.0009)).r,fn2=texture(road,w.xy*.019+w.z*.01-vec2(tm*.0062,tm*.002)).r;
+ float f=(1.-exp(-d/fogc.w*1.9))*(.72+.42*fn+.22*fn2);
+ float fz=fogz+9.*(fn-.5)+4.*(fn2-.5);
+ float bank=(1.-smoothstep(fz-14.,fz+6.,w.z))*smoothstep(4.,60.,d)*.85;
  f=max(f,bank);if(k==22||k==23)f*=.6;
- col=mix(col,fogc.rgb,clamp(f,0.,1.));
+ col=mix(col,fogc.rgb*(.92+.16*fn2),clamp(f,0.,1.));
+ // the head lamps' beams stand in the fog: light scattered back along the line of sight (four steps through the first forty metres)
+ {vec3 rd2=(w-eye)/d;float sc=0.,L2=min(d,42.);for(int i=0;i<4;i++){vec3 x=eye+rd2*L2*(float(i)+.5)/4.;float n3=texture(road,x.xy*.03+x.z*.02-vec2(tm*.01,0.)).r;sc+=(beam(cp,cd,x)*car.w+beam(mp,md,x)*mar.w*.8)*(.55+.9*n3);}
+  col+=vec3(1.,.93,.80)*sc*L2/4.*.011*(.25+1.6*(1.-exp(-60./fogc.w)));}
  // the fog glows round each lamp: light scattered toward the eye along the line of sight
  vec3 rd=(w-eye)/d;float dens=.35+1.6*(1.-exp(-60./fogc.w));
  for(int i=0;i<${NL};i++){if(i>=nl)break;vec3 lp=LP[i].xyz-eye;float t=clamp(dot(lp,rd),0.,d);float m=length(lp-rd*t),R=LP[i].w*.33;col+=LC[i].rgb*exp(-m*m/(R*R))*dens*.09*smoothstep(.5,3.,t);}
@@ -277,7 +283,8 @@ function roadway(){
  // rails where the ground falls away, white posts with their reflectors where it does not
  for(let s=STREET_END+62;s<G-6;s+=4){if(s>BR.r0+40&&s<BR.d1-10)continue;for(const e of [-1,1]){const p=at(s,e*5.1),z=terZ(...at(s,e*9.5).slice(0,2)),fall=height(s)-z;
    const refl=e<0?[1,.5,.12]:[.9,.9,.95];
-   if(fall>2.2){q(at(s,e*4.25,.42),at(s+4,e*4.25,.42),at(s+4,e*4.25,.74),at(s,e*4.25,.74),[.55,.57,.6],8);post(at(s,e*4.3,-.3),at(s,e*4.3,.72),.06,[.35,.36,.38],5,.06,8);
+   if(PINS.some(([c,pe])=>pe===e&&s>c-12&&s<c+64)){}else if(fall>2.2){for(const [z0,z1,x0,x1] of [[.42,.50,4.31,4.25],[.50,.58,4.25,4.31],[.58,.66,4.31,4.25],[.66,.74,4.25,4.31]])q(at(s,e*x0,z0),at(s+4,e*x0,z0),at(s+4,e*x1,z1),at(s,e*x1,z1),[.50,.52,.55],8);   // w3-mountain: a W-beam on timber posts (was one flat strip)
+    for(const ds of [0,2]){post(at(s+ds,e*4.45,-.4),at(s+ds,e*4.45,.74),.08,[.27,.22,.17],4,.08,16);post(at(s+ds,e*4.36,.42),at(s+ds,e*4.36,.70),.06,[.25,.2,.16],4,.06,16)}
     if(s%12===0)refl_(at(s,e*4.18,.6),refl,frame(s)[1])}
    else if(s%16===0){post(at(s,e*4.5,-.2),at(s,e*4.5,.95),.06,[.82,.82,.8],5,.06,16);refl_(at(s,e*4.42,.82),refl,frame(s)[1])}}}
 }
@@ -294,8 +301,41 @@ function forest(){
   const near=d0<70,pr=near?.34:d0<150?.08:.02;if(rnd()>pr)continue;
   const z=terZ(px,py);if(z<4)continue;if(z<z0_(px,py)-4&&d0>10&&rnd()<.9)continue;if(s0>G-20&&d0>12)continue;if([774+LB,1129+LB,1464+LB].some(h=>s0>h-25&&s0<h+80)&&d0>9&&rnd()<.85)continue;   // round the hairpins the hill is open: the city shows below          // below the road: mostly open, so the city shows
   const big=rnd()<.6,h=big?14+rnd()*14:3+rnd()*4,w=min(h*(big?.36:.6),d0-4.4),col=mul(big?[.30,.38,.40]:[.36,.44,.42],.6+rnd()*.4);
+  if(big&&d0<38&&s0>CLIMB+40&&s0<G-14)continue;   // w3-mountain: built trees stand here (woodsNear)
   card([px,py,z-.4],h,w,col,big?(rnd()<.5?TALL:MID):BUSH,rnd()*PI);
   if(big&&near&&rnd()<.4)post([px,py,z-.5],[px+.3,py,z+h*.6],.25+rnd()*.25,[.3,.24,.2],6,.14,3)}
+}
+// ===================== w3-mountain: the woods close to the climb, from the shared tree set; the road's own sides =====================
+// forest()'s flat cards stay beyond forty metres. Inside it the trees are built by ../../routes/shared/trees.js (its night kit: bark k 3, sprays k 2
+// cut from the same forest picture these cards use). TREES writes through K, so K here is a thin adapter onto this page's q and post.
+const hsh=(i,j=0)=>hash2(i,j);
+const K={q:(A,B,C,D,c,k=20,uv=[0,0,1,1])=>q(A,B,C,D,c,k,uv),
+ q4:(A,B,C,D,a,b,c_,d,col,k=20)=>{const o=Array.isArray(col[0])?col:[col,col,col,col];for(const [W,t,cc] of [[A,a,o[0]],[B,b,o[1]],[C,c_,o[2]],[A,a,o[0]],[C,c_,o[2]],[D,d,o[3]]])G_.push(W[0],W[1],W[2],t[0],t[1],cc[0],cc[1],cc[2],k)},
+ post:(P,Q,r,c,n=6,r2=r,k=20)=>post(P,Q,r,c,n,r2,k),put(){},group(o,fn){fn()}};
+const PINS=[[2664,-1],[774+LB,1],[1129+LB,-1],[1464+LB,1],[3959,-1]];                 // the climb's corners and their outsides (+1 right)
+function woodsNear(){
+ if(typeof TREES==='undefined')return;TREES.ground=(x,y)=>terZ(x,y);let n=0,f=0;
+ for(let s=CLIMB+40;s<G-14;s+=2.6)for(const e of [-1,1]){const h=hash2(s*.37,e*5.1);if(h>.6)continue;
+  const d=paved(s)+4.6+hash2(e*3.3,s*.71)**1.3*34,p=at(s+hash2(s,e*9)*3,e*d),[d0,z0,s0]=NEAR(p[0],p[1],64);if(d0<paved(s)+3.8)continue;
+  const z=terZ(p[0],p[1]);if(z<4)continue;const open=PINS.some(([c])=>s0>c-25&&s0<c+80)&&d0>9;if((open||z<z0-4&&d0>10)&&hash2(p[0],p[1]*.3)<.85)continue;
+  const kind=hash2(p[1],p[0]);if(kind<.5)TREES.redwood(p[0],p[1],z-.4,28+kind*40,{lod:1});else if(kind<.8)TREES.fir(p[0],p[1],z-.3,14+kind*16,{lod:1});else TREES.bay(p[0],p[1],z-.2,5+kind*5);n++;
+  // sword fern and young growth at their feet
+  for(let i=0;i<3;i++){const a=i*2.1+h*6,r_=1.5+2.5*hash2(i,s),u=p[0]+cos(a)*r_,v=p[1]+sin(a)*r_;if(NEAR(u,v,24)[0]<paved(s)+1.6)continue;TREES.fern(u,v,terZ(u,v)-.05,.8+.6*hash2(u,v));f++}}
+ woodsNear.n=[n,f]}
+// the road's sides on the climb: rock where it is cut into the hill, a stone wall round the outside of each hairpin, chevrons on it, and the county's
+// W-beam where the hill falls away, on timber posts, its reflectors lit only by head lamps (k 23)
+function roadSides(){
+ const ROCK=[.40,.38,.35],GALV=[.46,.48,.50],WOOD=[.25,.21,.17],STONE=[.47,.45,.41];
+ for(let s=CLIMB+40;s<G-10;s+=2.5){const t=s+2.5,w0=paved(s),w1=paved(t);
+  for(const e of [-1,1]){const pa=at(s,e*(w0+8)),pb=at(t,e*(w1+8)),ra=terZ(pa[0],pa[1])-height(s),rb=terZ(pb[0],pb[1])-height(t);if(ra<1.6||rb<1.6)continue;
+   if(NEAR(pa[0],pa[1],48)[2]<s-60||NEAR(pa[0],pa[1],48)[2]>s+60)continue;
+   const J=i=>hash2(floor(s/2.5)+i*7.1,e*3+i),prof=(m,w,r)=>[[w+.9,-.34],[w+1.3+.3*J(1),r*.35],[w+1.8+.4*J(2),r*.7],[w+2.6,r*.92],[w+8,r]].map(([x,z])=>at(m,e*x,z));
+   const A=prof(s,w0,ra),B=prof(t,w1,rb);for(let i=0;i<4;i++)e>0?q(A[i],B[i],B[i+1],A[i+1],mul(ROCK,.85+.3*J(i+3)),16):q(B[i],A[i],A[i+1],B[i+1],mul(ROCK,.85+.3*J(i+3)),16)}}
+ for(const [c,e] of PINS){for(let s=c-10;s<c+62;s+=2){const w=paved(s)+.9;box(at(s,e*w,-.8),...frame(s).slice(1),0,2.1,-.28,.28,0,1.6+.05*sin(s*1.7),mul(STONE,.9+.2*hash2(s,e)),16)}
+  for(let s=c+4;s<c+52;s+=12){const F=frame(s),p=at(s,e*(paved(s)+.95),1.15),A=F[1],X=F[2],P=(a,b,z)=>[p[0]+A[0]*a+X[0]*b,p[1]+A[1]*a+X[1]*b,p[2]+z];
+   q(P(-.02,-.45,.85),P(-.02,.45,.85),P(-.02,.45,0),P(-.02,-.45,0),[1,.72,.08],23);
+   for(const z of [.12,.47]){const k=-e;q(P(-.04,-.25*k,z+.3),P(-.04,-.05*k,z+.3),P(-.04,.2*k,z+.15),P(-.04,0,z+.15),[.02,.02,.02],20);q(P(-.04,0,z+.15),P(-.04,.2*k,z+.15),P(-.04,-.05*k,z),P(-.04,-.25*k,z),[.02,.02,.02],20)}
+   post(at(s,e*(paved(s)+.95),.8),at(s,e*(paved(s)+.95),1.15),.04,[.3,.3,.32],4,.04,8)}}
 }
 function terrain(){const W=TER.W+1;for(let j=0;j<TER.H;j++)for(let i=0;i<TER.W;i++){const x=TER.x0+i*TER.n,y=TER.y0+j*TER.n,P=(a,b)=>[x+a*TER.n,y+b*TER.n,TER.z[(j+b)*W+i+a]];
   const zs=[P(0,0),P(1,0),P(1,1),P(0,1)];if(max(...zs.map(p=>p[2]))<SEAZ+1){q(...zs,[.022,.03,.045],8);continue}   // the strait: dark water that takes the lamps' light (fix-sunday)
@@ -334,6 +374,10 @@ function bridge(){
  for(const e of [-1,1]){for(let s=anc[0];s<anc[1];s+=12){const b=min(s+12,anc[1]);post(P(s,e*W,cz(s)-height(s)),P(b,e*W,cz(b)-height(b)),.42,OR,6,.42,19)}
   for(let s=anc[0]+15;s<anc[1]-10;s+=15){if(abs(s-BR.t1)<6||abs(s-BR.t2)<6)continue;const h=cz(s)-height(s);if(h<2)continue;post(P(s,e*W,.1),P(s,e*W,h),.05,OR,4,.05,19)}
   for(const a of anc)box(at(a,e*W,-2),...frame(a).slice(1),-6,6,-2.5,2.5,0,6,CON,16)}
+ // w3-mountain: the cables' necklace, as Keep Up's bridge has it: a warm bulb every six metres along the top of each main cable, on a short stalk,
+ // each with its glow; in the fog they go off into it in two strings of soft lights over the towers
+ for(const e of [-1,1])for(let s=anc[0]+6;s<anc[1]-4;s+=6.25){if(abs(s-BR.t1)<4||abs(s-BR.t2)<4)continue;const z=cz(s)-height(s),p=P(s,e*W,z+.42),b=P(s,e*W,z+.78);
+  post(p,b,.035,[.25,.25,.25],3,.035,16);post(b,P(s,e*W,z+.96),.09,[1.6,1.2,.7],5,.09,22);glowAt(P(s,e*W,z+.87),[1,.80,.50],.22)}
  // the lamps along the deck, both sides, every fifty metres: soft sodium pools in the fog
  for(let s=BR.d0-150;s<BR.d1+10;s+=50)for(const e of [-1,1]){const ss=s+(e>0?25:0),p=at(ss,e*5.6),hp=at(ss,e*4.6,7.2);post(p,add(p,[0,0,7.2]),.07,OR,6,.05,19);post(add(p,[0,0,7.2]),hp,.05,OR,4,.05,19);
   const lp=add(hp,[0,0,-.15]);glowAt(lp,[1,.72,.42],.14);lampAt(add(lp,[0,0,-.3]),mul(SODIUM,1.3),22);beacons.push({s:ss,p:lp,c:SODIUM,r:1.8})}
@@ -380,12 +424,12 @@ function signs(){
  texture('signs',img,false)}
 let VAO=null,NV=0;
 function buildRoad(){
- street();houses();roadway();terrain();forest();summit();bridge();
+ street();houses();roadway();terrain();forest();woodsNear();roadSides();summit();bridge();
  // the sign at the corner where the street ends
  {const [o,A,X]=frame(STREET_END+44);const p=at(STREET_END+44,5.6);post(add(p,[0,0,-.2]),add(p,[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);post(add(at(STREET_END+44,7.6),[0,0,-.2]),add(at(STREET_END+44,7.6),[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);
   const P=(a,b,z)=>[p[0]+X[0]*b+A[0]*a,p[1]+X[1]*b+A[1]*a,p[2]+z];q(P(-.08,2.5,1.6),P(-.08,-.5,1.6),P(-.08,-.5,2.35),P(-.08,2.5,2.35),[1,1,1],6,[0,1,1,0])}
  const a=new Float32Array(G_);NV=a.length/9;VAO=gl.createVertexArray();gl.bindVertexArray(VAO);buff(a);attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,4,gl.FLOAT,36,20);gl.bindVertexArray(null);G_.length=0;
- if(testing)console.log('pisces road',NV/6|0,'quads',LAMPS.length,'lamps')}
+ if(testing)console.log('pisces road',NV/6|0,'quads',LAMPS.length,'lamps','near woods',woodsNear.n)}
 // Tripp's car, still at the kerb ahead of Eli's where the Elysium page has it (x -15 there: 16.75 m on)
 const TRIPP={s:16.75,x:3.85};
 function parkedInView(){const m=CARMESH.v10||streetMesh('sedan');if(!m)return [];const p=at(TRIPP.s,TRIPP.x),d=hypot(p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]);if(d>240)return [];
@@ -402,5 +446,6 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  gl.uniform4f(u.car,x,s,yaw,1);gl.uniform1f(u.brake,brake);
  const on=b>-1e3?1:0,mh=heading(b)+(by||0),mp=at(b,bx,.68),ms=(height(b+1)-height(b-1))*.5;gl.uniform3fv(u.mp,add(mp,[sin(mh)*1.9,cos(mh)*1.9,0]));gl.uniform3fv(u.md,unit([sin(mh),cos(mh),ms]));
  gl.uniform4f(u.mar,bx,b,by||0,on);gl.uniform1f(u.mbrake,typeof r==='object'&&r&&r.o&&r.o[0]?+(r.o[0].v<(r.o[0].pv??r.o[0].v)-.02):0);if(typeof r==='object'&&r&&r.o&&r.o[0])r.o[0].pv=r.o[0].v;
- const a=AIR(s);gl.uniform4f(u.fogc,a[1],a[2],a[3],a[0]);gl.uniform1f(u.fogz,mix(-12,TOPZ-70,fogAt(s)));
- gl.bindVertexArray(VAO);gl.drawArrays(gl.TRIANGLES,0,NV);gl.bindVertexArray(null)}
+ const a=AIR(s);gl.uniform4f(u.fogc,a[1],a[2],a[3],a[0]);gl.uniform1f(u.fogz,mix(-12,TOPZ-70,fogAt(s)));gl.uniform1f(u.tm,(t||0)%4000);
+ gl.bindVertexArray(VAO);gl.drawArrays(gl.TRIANGLES,0,NV);gl.bindVertexArray(null);
+ if(typeof FARWORLD==='object')FARWORLD.page('observatory-road',{s,skip:{bridge:1},light:{preset:'night',hazeA:[a[1],a[2],a[3]],hazeS:[a[1],a[2],a[3]],vis:9000-6500*fogAt(s)}})}   // w3-farworld: the one far world (routes/shared/farworld.js) past the page's own bridge, woods and city carpet

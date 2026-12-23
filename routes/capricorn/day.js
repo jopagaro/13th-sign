@@ -52,7 +52,7 @@ const GLSL_LIGHT=`
 uniform highp sampler2DShadow dyNear,dyFar;uniform highp mat4 dyM1,dyM2;uniform vec4 dyAir,dyWood,dyNight;
 const vec3 dySunD=vec3(${SUND.map(v=>v.toFixed(5))});
 #define dySunC (vec3(3.6,1.62,.62)*dyNight.w)
-#define dySky (mix(vec3(.34,.38,.66),vec3(.075,.10,.24),dyNight.x))
+#define dySky (mix(vec3(.38,.40,.60),vec3(.075,.10,.24),dyNight.x))   /* w3-mountain: a little less violet in the shade (was .34,.38,.66): the road read purple */
 #define dyGnd (mix(vec3(.40,.25,.14),vec3(.035,.035,.05),dyNight.x))
 
 float dyTap(highp sampler2DShadow m,vec3 p,float r){return (texture(m,p+vec3(-r,-.4*r,0.))+texture(m,p+vec3(.4*r,-r,0.))+texture(m,p+vec3(r,.4*r,0.))+texture(m,p+vec3(-.4*r,r,0.))+texture(m,p))*.2;}
@@ -77,7 +77,7 @@ vec3 dySkyCol(vec3 d){float z=max(d.z,0.),g=max(dot(d,dySunD),0.),a=dot(normaliz
 vec3 dyEnv(vec3 r){float edge=dyWood.x*(.50+.10*sin(atan(r.x,r.y)*23.)+.05*sin(atan(r.x,r.y)*61.));
  vec3 c=dySkyCol(r),t=vec3(.030,.044,.020)+.035*dyWood.y;c=mix(t,c,smoothstep(edge-.03,edge+.07,r.z+.06));return mix(c,vec3(.085,.072,.05),smoothstep(.02,-.05,r.z));}
 vec3 dyHaze(vec3 c,vec3 w,vec3 e){vec3 v=w-e;float d=length(v);v/=d;float g=max(dot(v,dySunD),0.);
- vec3 h=mix(mix(vec3(.50,.44,.60),vec3(1.70,.82,.36),.10+.85*pow(g,2.2)*dyNight.w),mix(vec3(.11,.11,.20),vec3(.30,.16,.12),pow(g,2.)),dyNight.x);h=mix(h,vec3(.78,.82,.88)+vec3(.5,.3,.1)*pow(g,2.2),clamp((dyNight.w-1.)*4.5,0.,1.)*.8);h=h*dyAir.y*(1.-.7*smoothstep(.85,1.,dyNight.x));float k=1.-exp(-pow(d*dyAir.x,1.25));return mix(c,h,k*dyAir.z);}
+ vec3 h=mix(mix(vec3(.31,.33,.58),vec3(1.50,.78,.38),.06+.85*pow(g,2.4)*dyNight.w),mix(vec3(.11,.11,.20),vec3(.30,.16,.12),pow(g,2.)),dyNight.x);h=mix(h,vec3(.78,.82,.88)+vec3(.5,.3,.1)*pow(g,2.2),clamp((dyNight.w-1.)*4.5,0.,1.)*.8);h=h*dyAir.y*(1.-.7*smoothstep(.85,1.,dyNight.x));float k=1.-exp(-pow(d*dyAir.x,1.12));return mix(c,h,k*dyAir.z);}
 vec3 dyTone(vec3 c){c*=.80*max(dyAir.w,1.)*(1.+.4*clamp((dyNight.w-1.)*4.5,0.,1.))*(1.+.9*dyNight.x*(1.-.85*smoothstep(.8,1.,dyNight.x)));c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));float l=dot(c,vec3(.3,.59,.11));return clamp(mix(vec3(l),c,.97),0.,1.);}
 `;
 // The kit's vehicle shader lights the cars from the sun, sky and air declared here (see CARMAT in racekit/engine.js)
@@ -148,6 +148,13 @@ ${GLSL_LIGHT}${COVER}float cv=1.;${VINE}
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 vec3 M(int l,vec2 p){vec3 c=texture(mats,vec3(p,float(l))).rgb;return c*c*(.6+.4*c);}
+// w3-mountain (land pass): the hills' one grass, near (k 10) and far (k 15) alike, so where the two meshes meet nothing shows. Gold on the open slopes,
+// varied only at the scale of a hillside (no blotches), olive in the hollows and the folds (hol), the faces turned from the low sun olive-grey
+vec3 hillGrass(vec2 p,vec3 N,float hol){float a=vn2(p*.0042),b=vn2(p*.017+3.),c=vn2(p*.055+7.);
+ vec3 gold=mix(vec3(.40,.275,.10),vec3(.54,.39,.15),a*.55+b*.45)*(.92+.14*c);
+ vec3 olive=mix(vec3(.17,.17,.075),vec3(.25,.23,.10),b);
+ vec3 g=mix(gold,olive,clamp(hol*1.15+smoothstep(.62,.90,b*.6+a*.4)*.25,0.,1.));
+ float sh=smoothstep(.28,-.12,dot(N,dySunD));return mix(g,g*vec3(.78,.90,.80),sh*.7);}
 // relief from a normal map, with the tangent frame taken from the picture itself
 vec3 relief(int l,vec2 p,vec3 N,float s){vec3 t=texture(norms,vec3(p,float(l))).xyz*2.-1.;vec3 a=dFdx(w),b=dFdy(w);vec2 x=dFdx(p),y=dFdy(p);float d=x.x*y.y-x.y*y.x;if(abs(d)<1e-12)return N;
  vec3 T=normalize((a*y.y-b*x.y)/d),B=normalize((b*x.x-a*y.x)/d);return normalize(N*t.z+(T*t.x+B*t.y)*s);}
@@ -160,13 +167,21 @@ void main(){
   vec3 t=M(2,v*.145);float l=dot(t,vec3(.4));al=mix(vec3(l),t,.6)*vec3(1.04,1.,.94)*1.95*(.72+.5*u);
   al=mix(al,vec3(.125,.122,.118)*(.7+.5*g),.45);
   float tr=exp(-pow((abs(abs(x)-hw*.46)-.78)/.36,2.));al*=1.-.20*tr;al*=1.-.10*step(.62,vn2(vec2(floor(x/2.4)*7.3,y*.031)))*step(abs(x),hw);
-  float wear=.45+.55*smoothstep(.28,.55,g*.6+u*.5),on=co.b>.2?1.:0.;
+  float wear=.45+.55*smoothstep(.28,.55,g*.6+u*.5),on=co.b>.2?1.:0.,np=step(.55,co.r);
   float yl=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),wl=1.-smoothstep(.055-pw*.4,.066+pw,abs(abs(x)-hw));
-  al=mix(al,vec3(.72,.40,.055),yl*on*wear*.9);al=mix(al,vec3(.62,.60,.55),wl*on*wear*.85);
-  float sh4=co.r*4.;float dirt=smoothstep(hw+sh4+.25,hw+sh4+1.5,abs(x)+(u-.5)*1.6);al=mix(al,M(3,v*.21)*1.1,dirt*.85*on);
+  al=mix(al,vec3(.72,.40,.055),yl*on*wear*.9*(1.-np));al=mix(al,vec3(.62,.60,.55),wl*on*wear*.85*(1.-np));
+  float sh4=(co.r-.6*np)*4.;float dirt=smoothstep(hw+sh4+.25,hw+sh4+1.5,abs(x)+(u-.5)*1.6);al=mix(al,M(3,v*.21)*1.1,dirt*.85*on);
   float lane=max(hw,3.),edge=smoothstep(lane-1.3,lane+.7,abs(x)),trk=exp(-pow((abs(abs(x)-lane*.46)-.78)/.62,2.)),cov=co.g*mix(.42*(1.-.88*trk)+.12*smoothstep(.5,0.,abs(x)),1.,edge),lm=smoothstep(1.-cov,1.22-cov,vn2(v*vec2(1.1,.42))*.62+vn2(v*vec2(3.4,2.1))*.38+.10);
   vec4 lv=texture(mats,vec3(v*.62,8.));float L=lv.a*lm*smoothstep(75.,25.,d);al=mix(al,lv.rgb*lv.rgb*1.05,L);al=mix(al,vec3(.17,.10,.045),lm*smoothstep(25.,75.,d)*.40);
   float pu=vn2(v*vec2(.30,.11)+7.)*.62+u*.38;al*=1.-.06*smoothstep(.55,.8,pu)*on;
+  // w3-mountain: patched and tar-snaked. Patches: squares of newer, blacker asphalt cut in where it broke up, a sealed seam round each; on the old roads
+  // (co.r over .55, and the far side) more of them. Crack sealer: long wandering black lines, glossy, close to
+  {float old_=step(.55,co.r)+.5;vec2 cl=vec2(x/2.7+.37,y/7.3),c=floor(cl),f=fract(cl);float a1=fract(sin(dot(c,vec2(12.99,78.23)))*43758.5),a2=fract(a1*91.7),a3=fract(a1*37.3),a4=fract(a1*53.9);
+   vec2 lo=vec2(.08+.25*a2,.05+.3*a3),hi=vec2(.92-.25*a3,.95-.3*a4);float dx=min(f.x-lo.x,hi.x-f.x)*2.7,dy=min(f.y-lo.y,hi.y-f.y)*7.3,de=min(dx,dy);
+   float pa=step(a1,.028*old_)*smoothstep(-.05,.25,de)*step(abs(x),hw+.6),pc=(1.-smoothstep(0.,.015+pw,abs(vn2(v*vec2(2.1,1.3)+a2*9.)-.5)))*step(.5,a3);   // w3-mountain: patches subtle: a little darker, matte, feathered, cracked
+   al=mix(al,al*vec3(.70,.70,.72)*(.9+.2*g),pa);al*=1.-.18*step(a1,.028*old_)*(1.-smoothstep(.0,.05+pw,abs(de)));al*=1.-.4*pc*pa;
+   float tn=vn2(v*vec2(1.1,.34)+3.1)*.75+vn2(v*vec2(3.7,1.3))*.25,tz=step(.58,vn2(v*vec2(.05,.017)+9.))*step(abs(x),hw+.4)*smoothstep(45.,8.,d);
+   float tw=fwidth(tn),ts=(1.-smoothstep(.0,.006+tw*.8,abs(tn-.5)))*tz*min(old_,1.)*smoothstep(.06,.02,tw);al=mix(al,vec3(.020,.020,.022),ts*.85);shine=max(shine,ts*.12);}
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
   N=normalize(N+vec3((g-.5)*.10,(u-.5)*.06,0.)*(1.-wet));
  }else if(k==2||k==4){ // leaves: painted cards, lit through from behind
@@ -187,25 +202,75 @@ void main(){
   float ms=smoothstep(.60,.86,s*.6+m*.4+.22*N.z)*.55;al=mix(al,vec3(.085,.115,.032)*(.5+m),ms);}
  else if(k==10){ // ground. co: r dry grass, g moss and green, b brightness; litter under the trees
   ao=1.;float n=1.-smoothstep(50.,160.,d),u=texture(road,w.xy*.021).r,g=texture(road,w.xy*.31).r;
-  vec3 du=M(3,w.xy*.17)*vec3(1.2,.86,.60)*1.0,gr=M(4,w.xy*.15)*vec3(.42,.60,.22),dr=mix(M(4,w.xy*.13),vec3(dot(M(4,w.xy*.13),vec3(.5))),.6)*vec3(1.02,.75,.31)*(.42+.5*texture(road,w.xy*.006).r+.7*g*u);float q1=vn2(w.xy*.055),q2=vn2(w.xy*.17+4.),q3=vn2(w.xy*.60);dr=mix(dr,gr*vec3(1.05,.86,.80),smoothstep(.42,.72,q1*.7+q2*.35)*.28);/* fix-sunday: less green smear in the gold (was .8) */dr*=.66+.55*q3*(.5+q2);dr=mix(dr,M(3,w.xy*.19)*vec3(.62,.46,.32),smoothstep(.66,.80,q2*.7+q3*.3)*.75);{float nr=1.-smoothstep(30.,110.,d),ts=vn2(w.xy*1.9)*.55+vn2(w.xy*4.3)*.45,tr=sin(w.z*3.1+q2*7.+q1*9.);dr*=mix(.92,.50+.95*smoothstep(.28,.72,ts),nr);dr*=1.-.30*smoothstep(.70,.96,tr)*smoothstep(.985,.93,N.z)*smoothstep(.3,.6,q1+q2*.3);}gr=mix(gr,dr,smoothstep(.45,.8,q1)*.35);gr*=.75+.45*q3;
+  vec3 du=M(3,w.xy*.17)*vec3(1.2,.86,.60)*1.0,gr=M(4,w.xy*.15)*vec3(.42,.60,.22),dr;float q1=vn2(w.xy*.055),q2=vn2(w.xy*.17+4.),q3=vn2(w.xy*.60);dr=hillGrass(w.xy,N,clamp((co.g*co.g-.40)*2.,0.,1.))*(.86+.28*g)*(.94+.12*u);   /* w3-mountain (land pass): one grass with the far hills; was a mottled mix (dr*=.66+.55*q3.., bare patches .75) */dr=mix(dr,M(3,w.xy*.19)*vec3(.62,.46,.32),smoothstep(.80,.90,q2*.7+q3*.3)*.35);{float nr=1.-smoothstep(30.,110.,d),ts=vn2(w.xy*1.9)*.55+vn2(w.xy*4.3)*.45,tr=sin(w.z*3.1+q2*7.+q1*9.);dr*=mix(.96,.72+.50*smoothstep(.28,.72,ts),nr);dr*=1.-.30*smoothstep(.70,.96,tr)*smoothstep(.985,.93,N.z)*smoothstep(.3,.6,q1+q2*.3);}gr=mix(gr,dr,smoothstep(.45,.8,q1)*.35);gr*=.75+.45*q3;
   al=mix(du,gr,clamp(co.g*1.6-.35+(u-.5)*1.7,0.,1.));al=mix(al,dr,clamp(co.r*1.5-.2+(u-.5)*.9,0.,1.));
   vec4 lv=texture(mats,vec3(w.xy*.56,8.));float lc=smoothstep(1.-co.a,1.22-co.a,q2*.45+q3*.55+.12);al=mix(al,lv.rgb*lv.rgb,lv.a*n*lc*.9);al=mix(al,vec3(.17,.10,.045),lc*(1.-n)*.45);
   float st=smoothstep(.80,.62,N.z);vec3 rk=mix(vec3(.13,.105,.07),vec3(.20,.18,.14),texture(road,vec2(w.x+w.y,w.z*3.)*.09).r)*(.35+.9*texture(road,(w.xy+w.zz)*.21).r);al=mix(al,rk,st);
+  // w3-mountain: what the hills carry: cattle trails along the contours (bare, a little trodden down either side), erosion gullies down the fall
+  // line where it steepens (raw red-brown soil, darker), outcrops' scree; all of them fade as they get finer than a pixel
+  {float sl=1.-N.z,tz=w.z/3.6+(vn2(w.xy*.011)-.5)*2.6+(vn2(w.xy*.05)-.5)*.35,fw=fwidth(tz)*3.6,dm=abs(fract(tz)-.5)*3.6,on_=smoothstep(.04,.10,sl)*smoothstep(.45,.25,sl)*step(.38,vn2(w.xy*.017+2.));
+   float trl=(1.-smoothstep(.16,.30+fw,dm))*on_*smoothstep(1.6,.5,fw)*(1.-co.a);al=mix(al,du*vec3(1.05,.95,.85),trl*.7);al*=1.-.12*(1.-smoothstep(.3,.7+fw,dm))*on_*(1.-trl);
+   vec2 gd=normalize(N.xy+vec2(1e-4)),acr=vec2(-gd.y,gd.x);float ga=dot(w.xy,acr),glv=dot(w.xy,gd),gu=vn2(vec2(ga*.075,glv*.006))*.7+vn2(vec2(ga*.21,glv*.02))*.3;
+   float gully=smoothstep(.66,.82,gu)*smoothstep(.10,.30,sl)*smoothstep(.0,.25,1.-fwidth(ga*.075)*4.);al=mix(al,vec3(.20,.13,.075)*(.7+.6*g),gully*.55);}
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,w.yx*.27).r-.5,0.)*.55);
  }else if(k==29){N=relief(1,v,N,d<90.?1.2:0.);float m=texture(road,v*.37).r,m2=texture(road,v*.09+.3).r;al*=M(1,v)*3.1*(.62+.7*m)*(.85+.3*m2);} // dry sandstone: walls, the winery
+ else if(k==33){ // w3-mountain: rock cut into the hill (slopes.js). v: metres along the road, metres up the face; co tints it. The mountain's Franciscan
+  // sandstone in thick buff-grey beds with dark shale partings that weather back; joints as wandering fractures (no grid), dark varnish run down from the
+  // ledges, grey-green and orange lichen on the tops, iron stain, dust at the foot. Dark enough that the low sun rakes it, not washes it out
+  vec2 p=v;float n1=texture(road,p*vec2(.045,.11)).r,n2=texture(road,p*vec2(.21,.43)+.37).r,n3=vn2(p*vec2(.23,.9)+n1*3.);
+  float zb=p.y*.58+p.x*.045+n1*1.4,bi=floor(zb),bf=fract(zb),hb=fract(sin(bi*12.989+3.1)*437.585),sh=step(hb,.32);
+  N=relief(1,p*vec2(.21,.33)+vec2(n1,n2)*.4,N,d<120.?2.4:0.);
+  N=normalize(N+vec3(0.,0.,(smoothstep(.0,.12,bf)-smoothstep(.88,1.,bf))*.35*(1.-sh)));   // each sandstone bed's top catches the light, its foot is in shade
+  vec3 sand=mix(vec3(.205,.178,.140),vec3(.165,.158,.148),smoothstep(.3,.7,n3))*(.68+.5*n2),shl=vec3(.092,.086,.080)*(.75+.5*vn2(p*vec2(3.,11.)));
+  vec3 r=mix(sand,shl,sh);
+  float part=smoothstep(.07,0.,bf)+smoothstep(.93,1.,bf),f1=1.-smoothstep(0.,.022,abs(vn2(p*vec2(.33,.11)+n2*.8)-.5)),f2=(1.-smoothstep(0.,.018,abs(vn2(p*vec2(.10,.45)+3.)-.5)))*step(.45,n2);
+  r*=1.-.7*clamp(part*.75+f1*step(.35,n1)+f2*.7,0.,1.);
+  float st=smoothstep(.55,.9,vn2(vec2(p.x*1.9,p.y*.11)+n1*1.5))*smoothstep(.25,.75,n3);r=mix(r,vec3(.045,.040,.036),st*.6);
+  r=mix(r,vec3(.30,.16,.07),smoothstep(.66,.85,n1*.6+n3*.5)*.32*(1.-sh));
+  float top=smoothstep(.1,.7,N.z+.2);r=mix(r,vec3(.40,.42,.35)*(.8+.3*n2),smoothstep(.68,.80,vn2(p*1.9+5.))*top*.65);
+  r=mix(r,vec3(.52,.28,.06),smoothstep(.80,.87,vn2(p*3.1+11.))*smoothstep(.4,.8,N.z)*.55);
+  r=mix(r,vec3(.25,.21,.16),smoothstep(.9,0.,p.y)*.5);
+  r*=.58+.42*smoothstep(-.25,.55,N.z+.3*n2);ao*=.72+.28*smoothstep(0.,1.6,p.y);
+  al=r*co.rgb;}
+ else if(k==34){ // w3-mountain: old lime stucco, warm cream (the observatory): trowel marks, hairline cracks, rain stain run down under the ledges
+  vec3 p=w;float n1=texture(road,(p.xy+p.zz)*.31).r,n2=vn2(vec2(p.x+p.y,p.z)*1.7),n3=vn2(vec2((p.x-p.y)*.9,p.z*.18)),cr=1.-smoothstep(0.,.010,abs(vn2(vec2(p.x+p.y,p.z)*.8+n1)-.5));
+  al=al*(.84+.18*n1+.08*n2)*(1.-.20*smoothstep(.55,.85,n3))*(1.-.22*cr*step(.45,n2));N=normalize(N+vec3(n1-.5,n2-.5,0.)*.10);shine=.04;}
+ else if(k==35){ // w3-mountain: a dome's painted steel, off-white and matte: faint plate seams (uv 0..1 a plate; the joins across fainter than those up it),
+  // streaks of weather run down from the seams and the crown, the paint chalky where the sun gets it
+  float e1=min(v.x,1.-v.x),e3=min(v.y,1.-v.y),fw=fwidth(v.x)+fwidth(v.y),seam=(1.-smoothstep(.0,.012+fw,e1))*.10+(1.-smoothstep(.0,.008+fw,e3))*.05,n1=texture(road,w.xy*.4+w.z*.3).r;
+  float st=vn2(vec2((w.x+w.y)*2.3+w.z*.05,w.z*.22))*.6+vn2(vec2((w.x-w.y)*5.1,w.z*.6))*.4,run=smoothstep(.55,.85,st);
+  al=al*(.93+.07*n1)*(1.-seam)*(1.-.10*run)+vec3(.012,.008,.0)*run;N=normalize(N+vec3(n1-.5,0.,0.)*.04);shine=.10;rough=40.;}
+ else if(k==37){ // w3-mountain (land pass): weathered granite, the tors on the ridges: grey, speckled, dark streaks down the faces, lichen on the tops
+  vec3 p=w;float n1=texture(road,(p.xy+p.zz)*.21).r,n2=texture(road,(p.yx-p.zz)*.9).r,sp=step(.74,texture(road,(p.xy+p.zz)*3.1).r);
+  al=co.rgb*.44*(.80+.35*n1)*(.9+.2*n2);al=mix(al,vec3(.04,.04,.04),sp*.35*smoothstep(40.,8.,d));
+  al*=1.-.32*smoothstep(.58,.9,vn2(vec2((p.x+p.y)*2.2,p.z*.3)))*smoothstep(.6,.2,N.z);al=mix(al,vec3(.36,.34,.20),smoothstep(.60,.80,vn2(p.xy*.7+p.z))*smoothstep(.3,.8,N.z)*.55);
+  N=normalize(N+vec3(n1-.5,n2-.5,0.)*.30);}
+ else if(k==36){ // w3-mountain: the summit car park's asphalt. v: metres across (the road's frame) and along from the lot's start. Sun-greyed, worn,
+  // oil in the middle of each bay, white bay lines worn where the tyres cross them; two rows of bays, nose to the wall and to the kerb
+  vec2 p=w.xy;float a=texture(road,p*.37).r,b=texture(road,p*.071).r,c=texture(road,p*2.3).r,x=v.x,y=v.y;
+  al=vec3(.105,.102,.096)*(.80+.30*a)*(.86+.26*b)*(.9+.2*c);
+  float o1=step(-25.7,x)*step(x,-20.2),o2=step(-9.9,x)*step(x,-4.4)*step(14.,y)*step(y,40.5),st=max(o1,o2)*step(4.,y)*step(y,48.3),sp=2.75,ly=abs(fract((y-9.625)/sp+.5)-.5)*sp;
+  float fw=fwidth(y)+fwidth(x),ln=(1.-smoothstep(.055,.075+fw,ly))*st,hd=(1.-smoothstep(.055,.075+fw,min(abs(x+20.2),abs(x+9.9))))*step(4.,y)*step(y,48.3)*(abs(x+9.9)<.5?step(14.,y)*step(y,40.5):1.);
+  float wear=smoothstep(.15,.6,vn2(p*1.9)*.6+vn2(p*7.)*.4);al=mix(al,vec3(.70,.69,.64),max(ln,hd)*wear);
+  float oil=smoothstep(.55,.85,vn2(p*.8+3.))*smoothstep(.9,.25,abs(ly-1.375))*st;al*=1.-.35*oil;
+  ao=1.;for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 cc=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(cc.x)/.95,4.)-pow(abs(cc.y)/2.15,6.));}
+  N=normalize(N+vec3(a-.5,b-.5,0.)*.10);shine=.04+.10*oil;rough=30.;}
  else if(k==11){vec3 pk=M(5,v);al*=mix(vec3(dot(pk,vec3(.4))),pk,.38)*5.2*(.7+.6*texture(road,v*.2).r);}
  else if(k==12){al*=M(6,v)*2.2;}
  else if(k==13){ // painted boards: v in metres
   float b=fract(v.y/.16);al*=(.84+.16*smoothstep(0.,.16,b))*(.82+.3*texture(road,v*.23).r);N=normalize(N+vec3(0.,0.,.35*smoothstep(.2,0.,b)));}
  else if(k==15){ // the hills beyond the detailed ground: golden grass, valley oaks in clumps (thicker on the slopes facing north), each with its shadow away from the sun
   vec2 p=w.xy;float t=texture(road,p*.0023).r,t2=texture(road,p*.011).r,a=vn2(p*.0042),b=vn2(p*.0048+vec2(4.,9.)),c3=vn2(p*.05);
-  vec3 straw=mix(vec3(.33,.230,.085),vec3(.47,.335,.120),a*.55+t*.45)   /* fix-sunday: gold, not brown */*(.82+.34*t2);straw=mix(straw,vec3(.16,.12,.055),smoothstep(.5,.85,c3)*.4);
+  float hol=clamp(1.-co.g,0.,1.);vec3 straw=hillGrass(p,N,hol*.9)*(.94+.12*t2);   /* w3-mountain (land pass): the near ground's grass (hillGrass) */
   straw=mix(straw,vec3(.12,.11,.05),smoothstep(.55,.25,N.z+(t-.5)*.2)*.5);
-  float dens=clamp(smoothstep(.30,.78,b)*1.05+clamp(N.y*2.2,-.35,.45)+.10,0.,1.),tr=0.,sd=0.;vec2 g=p/15.,i0=floor(g),sv=-normalize(dySunD.xy)*.5;
+  float dens=clamp(smoothstep(.30,.78,b)*.8+clamp(N.y*2.6,-.35,.55)+hol*1.3-.05,0.,1.),tr=0.,sd=0.;vec2 g=p/15.,i0=floor(g),sv=-normalize(dySunD.xy)*.5;
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 c=i0+vec2(float(i),float(j)),o=vec2(h2(c),h2(c+17.3))*.8+.1;if(h2(c+31.7)>dens*.85)continue;float rr=.2+.17*h2(c+5.1);vec2 q=g-c-o;
    tr=max(tr,smoothstep(rr,rr*.55,length(q*vec2(1.,1.15))));sd=max(sd,smoothstep(rr*1.3,rr*.5,length(q-sv)));}
   float fade=smoothstep(.10,.40,length(fwidth(g))),avgT=dens*.85*.12;tr=mix(tr,avgT,fade);sd=mix(sd,avgT*1.5,fade);
   float near_=smoothstep(110.,260.,d);tr*=near_;sd*=near_;
+  {straw=mix(straw,vec3(.07,.075,.035)*(.8+.4*t2),smoothstep(.55,.95,dens)*.75);   /* w3-mountain (land pass): under thick woods, the crowns' dark mass */   // w3-mountain: the hollows greener and darker; gullies down the steeper faces; cattle trails along the contours
+   float sl=1.-N.z;vec2 gd=normalize(N.xy+vec2(1e-4));float gu=vn2(vec2(dot(p,vec2(-gd.y,gd.x))*.05,dot(p,gd)*.004));straw=mix(straw,vec3(.19,.12,.06),smoothstep(.68,.84,gu)*smoothstep(.12,.32,sl)*.5);
+   float tz=w.z/4.+(vn2(p*.009)-.5)*2.4,fw=fwidth(tz)*4.,dm=abs(fract(tz)-.5)*4.;straw=mix(straw,straw*1.35+vec3(.03,.02,.0),(1.-smoothstep(.2,.4+fw,dm))*smoothstep(.05,.12,sl)*smoothstep(.45,.25,sl)*smoothstep(1.8,.6,fw)*step(.4,vn2(p*.015+2.))*.6);}
   vec3 crown=vec3(.075,.085,.040)*(.75+.5*h2(i0+3.));al=straw*(1.-.6*sd*(1.-tr));al=mix(al,crown,tr);
   N=normalize(N+vec3(t2-.5,t-.5,0.)*.35*(1.-tr));ao*=.85+.15*t;
  }else if(k==16){shine=.25;rough=80.;} // painted metal
@@ -305,7 +370,7 @@ void main(){
  vec3 c;
  if(thin>.5){float bk=max(-dot(N,dySunD),0.),look=pow(max(dot(-E,dySunD),0.),3.);
   c=al*(dySunC*vis*(.22+.55*nl+.30*bk)+dyAmb(vec3(N.xy*.6,.55))*ao)+al*al*dySunC*vis*(look*1.1+bk*.35);}
- else if(k==28){float wr=max((dot(N,dySunD)+.35)/1.35,0.);vis=.30+.70*vis;ao=.35+.65*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.1)+al*dySunC*vis*pow(max(dot(-E,dySunD),0.),4.)*.25;}
+ else if(k==28){float wr=max((dot(N,dySunD)+.55)/1.55,0.),lk=max(dot(-E,dySunD),0.),rim=pow(1.-abs(dot(N,E)),2.),sa=co.a*smoothstep(.04,.2,co.a);vis=.30+.70*vis;ao=.42+.58*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.2)+al*dySunC*vis*vec3(1.2,1.,.68)*(pow(lk,3.)*(.25+.45*sa)+pow(lk,1.5)*rim*.5*sa);}   // w3-coast: against a low sun the leaves let it through, warm, brightest round the crown's edge; undersides lit by the sky, never black
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}
@@ -392,6 +457,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
  A2C(1);for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}A2C(0);
  pieces(null,u);gl.uniformMatrix4fv(u.mdl,false,I);
+ if(typeof FARWORLD==='object')FARWORLD.page('capricorn',{s,skip:{bridge:1}});   // w3-farworld: the one far world (routes/shared/farworld.js); its frame follows s
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
  u=use(airPr,['road']);gl.uniform1f(u.time,t);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);

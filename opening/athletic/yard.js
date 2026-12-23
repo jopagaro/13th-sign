@@ -9,7 +9,7 @@ const PARKWAY={parkW:[[-15.9,-42.75,-14.3,-41.45],[-15.85,-42.7,-14.35,-41.5]],p
 function parkWay(k,on){const [a,c]=PARKWAY[k];for(const [L,r] of [[AREAS,a],[CAM,c]]){const i=L.indexOf(r);if(on&&i<0)L.push(r);if(!on&&i>=0)L.splice(i,1)}}
 // where the trees are not: round the building and its forecourt, along the east path, over the playing field (a running track round a pitch)
 const athOval=(x,y)=>{const qx=abs(x+105)-25,qy=y+100;return (qx>0?hypot(qx,qy):abs(qy))-31.3};
-const athClear=(x,y)=>x>-82&&x<-29&&y>-76&&y<-33||x>15&&x<31&&y>-47.5&&y<-37||athOval(x,y)<6;
+const athClear=(x,y)=>x>-82&&x<-29&&y>-76&&y<-33||x>-29&&x<-15&&y>-48&&y<-37||x>15&&x<37&&y>-49&&y<-35||athOval(x,y)<6;
 // two oak leaves with a square head, each in a list of its own (as doorLeaves, without the arch)
 function plankLeaves(name,ax,pos,dir,c,W,z0,top,d){const keep=TG,P=P3(ax,pos,dir);for(const s of [-1,1]){const V=[];TG=V;PAR=[W,top-z0+.4,0];const a=c+min(0,s*W/2),b=c+max(0,s*W/2),u=dir*(ax==='x'?1:-1);
   for(const [dd,f] of [[d+.03,1],[d-.03,-1]]){const [p,q]=(ax==='x')===(dir*f>0)?[a,b]:[b,a];quad(P(p,dd,z0),P(q,dd,z0),P(q,dd,top),P(p,dd,top),49,[u*(p-c),top-z0,u*(q-c),0])}
@@ -36,7 +36,7 @@ function athBuilding(){const BRK=30;
  {const e=i=>-69.65+5.86*i,S=[0,1,2,3,4].map(i=>[e(i)+.5,e(i+1)-.5,7.0,2.2]),B=onWall('y',-66,-1,0);athFace('y',-66,-1,-70,-40,0,8,BRK,S);S.forEach((q,i)=>steelWin('y',-66,-1,q[0],q[1],q[3],q[2],0,i+1));
   for(let i=1;i<5;i++)B(0,.12,e(i)-.35,e(i)+.35,1.35,7.0,BRK);B(0,.05,-70.05,-39.95,1.2,1.35,55);B(0,.04,-70.1,-39.9,7.0,8.0,57);B(-.05,.1,-70.15,-39.85,8.0,8.1,57)}
  {const W=[[-64.6,-58.6,7.0,4.2],[-57.2,-51.2,7.0,4.2]],E=[[-64.6,-58.6,7.0,2.2],[-57.2,-51.2,7.0,2.2]],front=[[-49.55,-46.4,2.6,.9],[-45.9,-44.1,2.4,0],[-43.6,-40.7,2.6,.9],[-49.55,-40.7,6.2,4.4]];
-  athFace('x',-70,-1,-66,-40,0,8,BRK,[...W,[-47.4,-42.8,2.8,0],[-48.5,-41.5,6.4,4.3]]);W.forEach((q,i)=>steelWin('x',-70,-1,q[0],q[1],q[3],q[2],0,6+i));steelWin('x',-70,-1,-48.5,-41.5,4.3,6.4,0,8);
+  athFace('x',-70,-1,-66,-40,0,8,BRK,[...W,[-47.4,-42.8,2.8,0],[-48.5,-41.5,6.4,4.3],[-49.5,-47.9,2.95,2.05],[-42.4,-41.4,2.95,2.05]]);steelWin('x',-70,-1,-49.5,-47.9,2.05,2.95,0,21);steelWin('x',-70,-1,-42.4,-41.4,2.05,2.95,0,22);W.forEach((q,i)=>steelWin('x',-70,-1,q[0],q[1],q[3],q[2],0,6+i));steelWin('x',-70,-1,-48.5,-41.5,4.3,6.4,0,8);
   athFace('x',-40,1,-66,-40,0,8,BRK,[...E,...front]);E.forEach((q,i)=>steelWin('x',-40,1,q[0],q[1],q[3],q[2],0,9+i));[front[0],front[2],front[3]].forEach((q,i)=>steelWin('x',-40,1,q[0],q[1],q[3],q[2],1,11+i));
   for(const [x,d] of [[-70,-1],[-40,1]]){const B=onWall('x',x,d,0);B(0,.05,-66.05,-49.6,1.2,1.35,55);B(0,.04,-66.1,-39.9,7.0,8.0,57);B(-.05,.1,-66.15,-39.85,8.0,8.1,57);
    quad([x,-66,8.1],[x,-50,8.1],[x,-58,11],[x,-58,11],BRK)}
@@ -52,8 +52,8 @@ function athBuilding(){const BRK=30;
     TG=keep;LEAVES.push({name:'athletic',V,hinge:[-40.18,y0],turn:s>0?-1.45:1.45})}}
   box(-40,-47.3,2.8,-37.4,-42.7,3.05,57);for(const y of [-47.0,-43.0]){box(-37.72,y-.07,0,-37.58,y+.07,2.8,44);block(-37.72,y-.07,-37.58,y+.07,.2,2.8)}hangLantern(-38.7,-45,2.25,2.8,0,1.4);
   // ATHLETICS 1964 in brass letters on the brick between the canopy and the upper glass
-  {const p=.072,txt='ATHLETICS 1964',B=onWall('x',-40,1,0);let y=-45-(txt.length*.46-.1)/2;for(const ch of txt){const g=ATH_FONT[ch];if(g)g.forEach((row,r)=>{let i=0;while(i<5){if(row[i]!=='#'){i++;continue}let j=i;while(j<5&&row[j]==='#')j++;
-     B(0,.05,y+i*p,y+j*p,3.9-(r+1)*p,3.9-r*p,59);i=j}});y+=.46}}}
+  {const p=.08,txt='ATHLETICS 1964',B=onWall('x',-40,1,0);let y=-45-(txt.length*.5-.1)/2;for(const ch of txt){const g=ATH_FONT[ch];if(g)g.forEach((row,r)=>{let i=0;while(i<5){if(row[i]!=='#'){i++;continue}let j=i;while(j<5&&row[j]==='#')j++;
+     B(0,.06,y+i*p,y+j*p,3.95-(r+1)*p,3.95-r*p,59);i=j}});y+=.5}}}
  // ---- the north range: two storeys under a flat roof; the changing room's high window, the store's, a row of windows upstairs ----
  {const up=[[-69,-64],[-63,-58],[-57,-52],[-51,-46],[-45,-41]].map(([a,b])=>[a,b,6.4,4.3]),lo=[[-56.4,-48.4,2.8,2.1],[-60.3,-58.6,2.8,1.2]];
   athFace('y',-40,1,-70,-40,0,8,BRK,[...up,...lo]);up.forEach((q,i)=>steelWin('y',-40,1,q[0],q[1],q[3],q[2],i%2,14+i));lo.forEach((q,i)=>steelWin('y',-40,1,q[0],q[1],q[3],q[2],0,19+i));

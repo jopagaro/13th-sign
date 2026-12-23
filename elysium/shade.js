@@ -67,7 +67,8 @@ void main(){
  else if(k==66){vec2 p=w.xy;float pud=smoothstep(.45,.75,fbm(p*.35+2.)),g=vn(p*40.);base=vec3(.065,.062,.065)*(.8+.4*g)*(1.-.45*pud);gloss=mix(.5,1.6,pud);sh=mix(60.,500.,pud);
   if(mode==2)alpha=.08+.48*pud*(.3+.7*pow(1.-nv,2.));else refl=env(reflect(-V,N))*(.05+.6*fr)*(.3+pud);}
  else if(k==67){vec2 p=w.xy/.6;vec2 c=fract(p);float j=min(min(c.x,1.-c.x),min(c.y,1.-c.y));base=vec3(.34,.33,.31)*(.85+.25*h(floor(p)))*(1.-.4*smoothstep(.03,.0,j));gloss=.35;sh=40.;if(mode==2)alpha=.06+.2*pow(1.-nv,3.);}
- else if(k==68){float r=step(.97,fract(w.z/.62));base=vec3(.62,.60,.56)*(.9+.12*fbm(w.xz*1.3))*(1.-.3*r);gloss=.15;sh=20.;emit=vec3(1.,.88,.72)*.05*smoothstep(7.,0.,w.z)*(.7+.3*sin(w.x*.8));}
+ else if(k==68){float cz=w.z/.62,row=floor(cz),cx=w.x/1.24+.5*mod(row,2.),r=max(step(.965,fract(cz)),step(.982,fract(cx))*.8),bl=fbm(vec2(floor(cx),row)*3.1);   // (w3-mountain) ashlar: staggered blocks, each its own shade, weathered darker low down and under the cornice
+  base=vec3(.62,.60,.56)*(.86+.12*fbm(w.xz*1.3)+.1*bl)*(1.-.32*r)*(1.-.12*smoothstep(2.,0.,w.z-1.2))*(1.-.1*smoothstep(9.6,10.5,w.z));N=normalize(N+vec3(0.,0.,.25)*(fract(cz)<.06?-1.:0.));gloss=.15;sh=20.;emit=vec3(1.,.88,.72)*.05*smoothstep(7.,0.,w.z)*(.7+.3*sin(w.x*.8));}
  else if(k==69){emit=vec3(1.,.78,.52)*2.3;base=vec3(0.);}
  else if(k==71){vec2 c=vec2(w.x/1.7,w.z/2.6),f=fract(c),i=floor(c);float lit=step(.55,h(i+vec2(floor(w.x/24.),3.))),win=step(.18,f.x)*step(f.x,.78)*step(.22,f.y)*step(f.y,.7);base=vec3(.06,.06,.07)*(.8+.3*h(vec2(floor(w.x/18.),1.)));
   emit=win*lit*mix(vec3(1.,.62,.28),vec3(.95,.8,.6),h(i))*(.22+.3*h(i+7.));if(win>.5&&lit<.5)base=vec3(.02,.025,.035);}

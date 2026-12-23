@@ -1,0 +1,17 @@
+evalmachine.<anonymous>:1293
+function estate(){const keep=seed;seed=19371014;
+^
+
+SyntaxError: Identifier 'estate' has already been declared
+    at new Script (node:vm:117:7)
+    at createScript (node:vm:269:10)
+    at Object.runInContext (node:vm:300:10)
+    at run (/Users/johnpaulroche/coding projects/Racing/wt-master/docs/polish/tools/night/virgo-pilot.cjs:12:18)
+    at Object.<anonymous> (/Users/johnpaulroche/coding projects/Racing/wt-master/docs/polish/tools/night/virgo-pilot.cjs:15:2)
+    at Module._compile (node:internal/modules/cjs/loader:1829:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1969:10)
+    at Module.load (node:internal/modules/cjs/loader:1552:32)
+    at Module._load (node:internal/modules/cjs/loader:1354:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+
+Node.js v25.8.1

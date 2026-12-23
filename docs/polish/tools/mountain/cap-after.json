@@ -1,0 +1,7 @@
+[{"name":"cap","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate","settle":6000,"actions":[["eval","sceneInfo.quads+' quads, '+chunks.length+' chunks'"],["hidehud"],["tour",12,-4250,4465],
+ ["rcam",4400,[4380,0,4],[4480,-20,6],60],["shot","x-top-approach"],
+ ["rcam",4470,[4440,10,14],[4520,-50,2],60],["shot","x-top-hall"],
+ ["rcam",1500,[1470,0,3.2],[1530,0,2],62],["shot","x-1500"],
+ ["rcam",2600,[2570,0,3.2],[2630,0,2],62],["shot","x-2600"],
+ ["rcam",800,[780,0,3.2],[840,0,2],62],["shot","x-0800"]]},
+ {"name":"capa","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-after","settle":6000,"actions":[["hidehud"],["eval","W.ph='drive';1"],["tour",6,4480,6900]]}]

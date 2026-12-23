@@ -159,7 +159,7 @@ function cityTower(x,y,w,dpt,h,c,id){const {q}=K,glass=hsh(id,7)<.45,band=3.4*(2
  if(h>70&&hsh(id,8)<.45){const w2=w*(.4+.2*hsh(id,9)),h2=h*(.08+.1*hsh(id,10)),o=[x+(w-w2)/2,y+(dpt-w2)/2];q([o[0],o[1],h+h2],[o[0]+w2,o[1],h+h2],[o[0]+w2,o[1],h],[o[0],o[1],h],[...base,hz],31,[0,0,0,0],[0,-1,0]);q([o[0],o[1]+w2,h+h2],[o[0],o[1],h+h2],[o[0],o[1],h],[o[0],o[1]+w2,h],[...mul(base,1.1),hz],31,[0,0,0,0],[-1,0,0])}
  // windows already lit inside, a few, on the shaded south face
  if(hsh(id,12)<.55)for(let k=0;k<4+h/12;k++){const u=x+2+hsh(id,k*3)*(w-4),z=3+hsh(k,id)*(h-6);q([u,y-.6,z+1.1],[u+1.5,y-.6,z+1.1],[u+1.5,y-.6,z],[u,y-.6,z],[1.9,1.3,.62,hz],31,[-1,0,-1,0],[0,-1,0])}}
-function horizon(){
+function horizon(){if(typeof FARWORLD==='object')return;   // w3-farworld: the shared far world draws the real land beyond (routes/shared/farworld.js)
  K.group({far:4e4,flat:1},()=>{
   // the coast going on north beyond the bay's mouth, headland behind headland, gold and dark scrub near, paler and bluer behind (five layers, as Cancer has them)
   const L=[[-3200,10400,-1.25,3200,240,[.60,.47,.36],.62],[-2600,12600,-1.35,5200,330,[.56,.48,.44],.46],[-1400,15600,-1.45,7600,460,[.54,.50,.52],.36],[400,19000,-1.4,9800,620,[.56,.54,.60],.30],[2600,23500,-1.42,11800,760,[.58,.58,.68],.26]];

@@ -97,7 +97,9 @@ function npcLegs(p,h,I,base,k,runW){
   // motion-player: about where that foot really is (between the stand's wide stance and the walk's passing pose, by their weights), and the
   // body may swing up to 0.2 m round it (it was held within 5 cm, so the foot twisted across the floor: 13 cm on the first half step of a 180)
   if(p.da){const [fx,fy]=npcFoot(p,odd),a1=p.a,a0=a1-p.da,off=a=>[fx*-sin(a)+fy*cos(a),fx*cos(a)+fy*sin(a)],o0=off(a0),o1=off(a1),ns=p.s+o0[0]-o1[0],nx=p.x+o0[1]-o1[1];
-   if(hypot(ns-p.tuA[0],nx-p.tuA[1])<.2&&(p.ghost||p.player||free(ns,nx,p))){p.s=ns;p.x=nx}}}
+   if(hypot(ns-p.tuA[0],nx-p.tuA[1])<.2&&(p.ghost||p.player||free(ns,nx,p))){p.s=ns;p.x=nx}}
+  // motion-player: and while a foot is up the body drifts back over the spot the turn began on (15 cm/s at most; it ended 5-12 cm off), so a turn on a mark ends on it
+  if(sw>.3*NPCW.lift){const ds=p.tuA[0]-p.s,dx=p.tuA[1]-p.x,d=hypot(ds,dx);if(d>.004){const m=min(d,.15*h);p.s+=ds/d*m;p.x+=dx/d*m}}}
  else if(gw>.03){const r=npcFrac((NPCW.pass-ph)*2)/2;if(r>.01&&r<.44)ph+=min(r,h*1.3)}        // the stop: on to the passing pose
  const gait=moving?1:0,T={};let b=C[base]?base:'stand';
  for(const c in C)T[c]=0;T[b]=(T[b]||0)+1-gait;if(C.walk)T.walk+=gait*(1-run);if(C.run)T.run+=gait*run;

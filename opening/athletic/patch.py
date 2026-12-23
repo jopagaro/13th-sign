@@ -13,6 +13,8 @@ def yard(s):
     s.sub("if(ENV.monday){wall('x',-CX,1,GY,-44.0,2.5);wall('x',-CX,1,-41.0,SB,2.5)}else wall('x',-CX,1,GY,SB,2.5);wall('x',CX,-1,GY,SB,2.5);",
           "if(ENV.monday){wall('x',-CX,1,GY,-44.0,2.5);wall('x',-CX,1,-41.0,SB,2.5)}else{wall('x',-CX,1,GY,-43.6,2.5);wall('x',-CX,1,-40.6,SB,2.5);parkDoor(-1)}"
           "wall('x',CX,-1,GY,-43.6,2.5);wall('x',CX,-1,-40.6,SB,2.5);parkDoor(1);")
+    # the black sedan in the east row stood in the bay in front of the east door: it is parked one bay north (y -37.9), which was empty
+    s.sub("{mesh:'sedan',x:11.2,y:-41.6,", "{mesh:'sedan',x:11.2,y:-37.9,")
     s.sub("// two of the lane's iron lamps just outside the gate", "athBuilding();\n// two of the lane's iron lamps just outside the gate")
     # the forest: every tree, fern and fallen limb is made as before, and those that stand on the new ground are dropped again
     s.sub("continue;giant(x,y,band===0?55+rnd()*30:65+rnd()*28,band)}",

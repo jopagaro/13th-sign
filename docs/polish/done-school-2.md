@@ -61,11 +61,62 @@ The new rooms in Main and the chapel are part of the `wing` scene, which is load
   - `opening/wing/check.js` (desk → stair → quad → North Hall → Room 207) passes (`after/walk-check-desk-to-207.jpg`).
   - Smoke loads of `hall`, `service-entrance`, `bt-carrow`, `damage-control` and `gates` showed no page errors.
 
+## 4. Round two: more places to walk (the lead's list)
+
+All of these are walked with no fades, and each was proved by a key-driven walk there and back.
+
+- **Clock room** (helper; `opening/wing/clockroom.js`, `clockroom_art.js`, `clock-bake.mjs`):
+  - **Way in:** through the iron gate in the corner of the third-floor landing (by the great window), then up an iron spiral stair (22 risers) to the clock stage at z 13.3.
+  - **Inside:**
+    - the milk-glass backs of the four dials, the hands showing the story's time, and the movement on its oak stand with a swinging pendulum and a ticking escape wheel;
+    - weights on chains into their trunks, the winder's chair, carved names, pigeons, and the maker's plate (E. Halloran & Sons, 1887);
+    - the west dial's VII pane opens on the quad and North Hall.
+- **Long Room** (helper; `opening/wing/longroom.js`, `longroom-bake.mjs`):
+  - **Ways in:** through a door in the chapel organ loft's west wall, or up a new stone stair behind a new quad door at the cloister's west end (−20.6, 23.6).
+  - **Inside:**
+    - a screens passage, a minstrels' gallery, an arch-braced roof, and seven leaded windows to the quad;
+    - exam tables with green lamps, a fireplace with the arms, cases of cups, and honours boards (scholarships, Oxford, Cambridge, captains, the Boat Race);
+    - oars, banners, portraits, and a dais with the prize lectern.
+- **Car park side doors** (helper; `opening/athletic/patch.py`, `yard.js`, `join.js`):
+  - Oak plank pairs at (±15, −42.1) that open as he comes.
+  - **West door:** leads by a gravel track to the Athletic Building. On Monday it is still Briggs's iron service gate.
+  - **East door:** leads to a short hedged path that ends at shut iron gates on the faculty drive.
+  - The black sedan now parks one bay north so the east door is clear.
+- **Athletic Building** (same helper; `opening/wing/athletic.js`, `athletic_art.js`, `athletic-bake.mjs`):
+  - **Outside:** a 1964 brick-and-steel wing with ATHLETICS 1964 in brass, a canopied door at (−40, −45), and a forecourt. The playing field shows through the trees.
+  - **Inside:**
+    - a lobby with the Regents Cup and an open stair to the gym's viewing balcony;
+    - the gym/court, with a sprung maple floor, lines, baskets, ropes and wall bars;
+    - the changing room, with named lockers, showers and steam;
+    - the boat and kit store, with shells, oars, sticks and a rowing machine.
+  - **Second dressing pass** (asked for by the lead) adds the oar racks, rigger parts, crew photos and pennants, team boards, wet floor marks, the workbench, the coach's office window, and pooled light. Status: SEE_ATHLETIC.
+- **Pembroke's office window** (mine; `opening/sunday/patch.py` `courtView`, office scene only): the window now looks north over the **Kitchen Court**. The view shows:
+  - setts with a gutter;
+  - the kitchens' brick front with lit windows and a door, their slate roof, the tall flue and steam from the vents;
+  - the carriageway to the service lane on the right;
+  - redwoods over everything.
+
+  Room 207 keeps its own view of the west lawn. Shot: `after/office-window.jpg`.
+- **Plan and diagram:**
+  - `docs/CAMPUS.md` covers every new door and room. The doors table gains the Long Room's door, the clock gate, the side doors and the Athletic door.
+  - `shots/school-2/school-layout.png` is redrawn, with new insets for the Long Room and the clock room and the Athletic Building's rooms and paths on the ground plan.
+- **Light:** each room has its own small stacked light grid, placed in spare layers of the existing 3D light texture. The texture did not grow for the Long Room or the clock room.
+
+| File | Size |
+|---|---|
+| `light.bin` | 1.69 MB, unchanged |
+| clock | 31 kB |
+| Long Room | 0.53 MB |
+| Athletic | 0.32 MB |
+
+MEMORY2
+
 ## Left
 
-- Not walked yet. The diagram lists these as the next places for missions: the clock room, the Long Room, the Headmaster's study, the Masters' common room, the kitchens and service lane, Whitcombe House's inside, and the Athletic Building and fields.
-- The car park's plank doors at (±15, −42.1) are still not drawn.
-- The office window still shows Room 207's lawn-and-redwoods view, not the Kitchen Court.
+- Not walked yet. The next places for missions are the Headmaster's study, the Masters' common room, the kitchens and service lane, Whitcombe House inside, the playing field, and the tower's lantern.
+- The Long Room's minstrels' gallery can't be walked onto.
+- The store's west doors stay shut.
+- In the clock room's view out, the redwoods read as flat stripes.
 - Carrow's far-end window looks west where North Hall stands.
 - The chapel's side windows can't be seen from the quad.
 - The road models still draw North Hall 12.5 m deep and the kitchens at their old size. No road shows either.

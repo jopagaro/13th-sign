@@ -4,21 +4,25 @@
 // downtown (street.js) instead of Kessler Street; the school end is Going Home's, metre for metre. The talk before it and the gates after it are story.js.
 // She does not wait (DUEL): the better driver gets home first.
 const DUEL={free:-1e4,pace:.925,mercy:0,chase:.25,memory:10,script:[[0,0],[1e5,0]]};
-const ROUTE={id:'virgo',title:'VIRGO',place:'Marlowe Street',when:'S U N D A Y    1 : 3 5   A M',length:7270,mode:'race',music:.85,people:true,rider:true,sky:'night',
+const ROUTE={id:'virgo',title:'VIRGO',place:'Marlowe Street',when:'S U N D A Y    1 : 3 5   A M',length:8918,mode:'race',music:.85,people:true,rider:true,sky:'night',
  half:s=>roadLimit(s),startX:5.6,corner:640,fog:130,flyby:4.2,
  opponents:[{name:'Vera',kind:'bike',mesh:'996',duel:DUEL,grid:[-3.2,2.3],lane:.6}],
  // the cars at Altair's kerb (street.js KERB) and who is in them; on foot (castkit/race.py): Eli with the tie off, Vera in her riding jacket, Alexander at the door
  cars:[{driver:'eliopen'},{mesh:'aria'},{mesh:'tourer'},{mesh:'v10'},{mesh:'murci'},{mesh:'fordgt'},{mesh:'vanquish'}],walkers:[{driver:'w_eliopen'},{driver:'w_vera'},{driver:'w_alexnight'}],
- checkpoints:[1090,2540,3640,5150,6868],tunnels:[[2540,2980],[3110,3640]],   // the road home is Keep Up's, backwards (../going-home/kroad.js)
- sections:[[-200,'Marlowe Street'],[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2380,'Ascension Head'],[2540,'Mountain Tunnel No. 2'],[2980,'Widow Gorge'],[3110,'Mountain Tunnel No. 1'],[3640,'Blackwood Pass'],[3930,'The Giants'],[4620,'Lantern Point'],[5150,'Widow Creek'],[5598,'Raven Cut'],[5855,'Blackwood Pass'],[6820,'Redwood Academy']],
- traffic:{density:.08,lanes:[[-2.4,-1],[2.4,1]],speed:[15,19],from:700,to:6400,kinds:['saloon','offroad','taxi']},
+ checkpoints:[2738,4188,5288,6798,8516],tunnels:[[4188,4628],[4758,5288]],   // the road home is Keep Up's, backwards from Altair (../going-home/kroad.js)
+ sections:[[-600,'Marlowe Street'],[348,'Union Street'],[1133,'Meridian Street'],[1833,'Downtown Port Aurelia'],[2168,'Bridge Approach'],[2738,'Ascension Bridge'],[4028,'Ascension Head'],[4188,'Mountain Tunnel No. 2'],[4628,'Widow Gorge'],[4758,'Mountain Tunnel No. 1'],[5288,'Blackwood Pass'],[5578,'The Giants'],[6268,'Lantern Point'],[6798,'Widow Creek'],[7246,'Raven Cut'],[7503,'Blackwood Pass'],[8468,'Redwood Academy']],
+ traffic:{density:.08,lanes:[[-2.4,-1],[2.4,1]],speed:[15,19],from:700,to:8048,kinds:['saloon','offroad','taxi']},
  failText:'SHE GOT HOME FIRST',winText:'Home first'
 };
 // The road home is Keep Up's road driven backwards (../going-home/kroad.js: Keep Up's own code and drawing), from the foot of the bridge's city ramp, where Marlowe
 // Street runs into it, to the Lodge Gate: the ramp, the Ascension Bridge, Ascension Head, the two tunnels, the pass, Summit Gas, the lane. J is this
 // road's metre at the join, KJ Keep Up's; Keep Up's metre ku is this road's s = J + KJ - ku. Before J the road is this road's own (Marlowe Street, street.js).
-const J=520,KJ=KROAD.KX.j,kuOf=s=>J+KJ-s,sOfKu=ku=>J+KJ-ku;
-const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=sOfKu(-148),seaZ=-5;   // the flag in the Lodge Gate (M.lodge + 2: the car is through the piers); the road runs on into the car park
+// w3-links (23 Dec, approved by the lead): the race starts at the real Altair, Keep Up's metre 8908 (its door at 8904, the kerb Leo leaves the cars at),
+// and drives all of Keep Up's downtown backwards: Marlowe, Union and Meridian Streets, to the ramp. KROAD is told to keep Keep Up's road and town as
+// far as its metre 9500, past the end of Marlowe Street; this road's own piece is only the last 8 m behind that. s 0 is the Porsche's place.
+KROAD.KX.j=9500;
+const J=-592,KJ=KROAD.KX.j,kuOf=s=>J+KJ-s,sOfKu=ku=>J+KJ-ku,S6740=sOfKu(6740);
+const finish=ROUTE.length,track=[],roadStart=-600,trackEnd=sOfKu(-148),seaZ=-5;   // the flag in the Lodge Gate (M.lodge + 2: the car is through the piers); the road runs on into the car park
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 // Fixed lattice noise. Nothing here uses the shared random stream.
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
@@ -34,6 +38,10 @@ const table=T=>s=>{for(let i=1;i<T.length;i++)if(s<=T[i][0]){let [a,p]=T[i-1],[b
 // Keep Up's line runs 1 m off the Lodge Gate's axis (../keep-up/academy.js: the gate axis is Keep Up's road x = -1); this road's line eases over to it
 // through the lane's bends, so that from 78 m short of the gate campus (X, Y) is road (s = M.lodge + 57 + Y, x = X), as the arrival wants
 const XS=ku=>1-sm(70,200,ku);
+// w3-links: at Altair this road's line runs 2.16 m to its right of Keep Up's (OFF), so the scene at the kerb keeps its numbers: the parked cars at
+// x 5.9 stand at Keep Up's kerb line (8.06), the pavement starts at 6.94; it eases back onto Keep Up's line by s 150. Altair is across the street,
+// on the left (street.js ALT)
+const OFF=ku=>2.16*sm(8758,8878,ku);
 // Keep Up's line, run on straight past its own end into the car park
 const kLine=(ku,x)=>ku>=-60?KROAD.kAt(ku,x):add(KROAD.kAt(-60,x),[0,ku+60,0]);
 const hd=[],hz=[];
@@ -44,10 +52,10 @@ const heading=s=>tab(hd,s),height=s=>tab(hz,s);
 // Slope of the road, rise over run. The car feels it (uphill() below).
 const grade=s=>(height(s+1)-height(s-1))*.5;
 {let tx=0,ty=roadStart;for(let j=roadStart;j<=J;j++){track.push([tx,ty,0]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
- let o=track[-roadStart].slice();for(let p of track){p[0]-=o[0];p[1]-=o[1]}
+ let o=track[-roadStart]?track[-roadStart].slice():[0,0,0];for(let p of track){p[0]-=o[0];p[1]-=o[1]}
  // Keep Up's road from the join on, in this road's world
  KROAD.place(track[J-roadStart],heading(J));
- const P=[];for(let j=J+1;j<=trackEnd+5;j++){const ku=kuOf(j);P.push(KROAD.toS(kLine(ku,-XS(ku))))}
+ const P=[];for(let j=J+1;j<=trackEnd+5;j++){const ku=kuOf(j);P.push(KROAD.toS(kLine(ku,-XS(ku)-OFF(ku))))}
  for(let i=0;i<P.length&&J+1+i<=trackEnd;i++)track.push(P[i]);
  hd.length=hz.length=J+1-(roadStart-4);let last=hd[hd.length-1];
  for(let i=0;i<P.length-1;i++){const a=i?P[i-1]:track[J-roadStart],b=P[i+1];let h=atan2(b[0]-a[0],b[1]-a[1]);while(h-last>PI)h-=TAU;while(h-last<-PI)h+=TAU;hd.push(h);hz.push(P[i][2]);last=h}}
@@ -276,7 +284,9 @@ function buildRoad(){
  for(const L of [dots,banks,beacons]){const keep=L.filter((d,i)=>L===dots&&i===0||mine(L===dots?d:L===banks?d[0][0]:d.p));L.length=0;L.push(...keep)}
  // Keep Up's road, Keep Up's own: from the ramp to the Lodge Gate (kroad.js); the cars it parks (Summit Gas, the car park) stand on this road
  const info=KROAD.build();if(testing)console.log('kroad',JSON.stringify(info));
- for(const c of KROAD.cars){let s=0,b=1e18;for(let i=0;i<track.length;i+=3){const d=(track[i][0]-c.p[0])**2+(track[i][1]-c.p[1])**2;if(d<b){b=d;s=i+roadStart}}HOME_CARS.push({...c,s})}
+ altairLights();   // w3-links: Keep Up's lamps and Altair's blue at the kerb, for the people and the cars there (street.js)
+ for(const c of KROAD.cars){if(c.ku!=null&&c.ku>8850&&c.ku<8990)continue;   // w3-links: Keep Up's Friday cars at Altair's kerbs make way for tonight's (street.js KERB)
+  let s=0,b=1e18;for(let i=0;i<track.length;i+=3){const d=(track[i][0]-c.p[0])**2+(track[i][1]-c.p[1])**2;if(d<b){b=d;s=i+roadStart}}HOME_CARS.push({...c,s})}
  // Briggs's torch along the top floor of North Hall, the boys' house: the windows at its south end, over the car park's west wall
  torchPath=[campusAt(-31.8,-20.06,8.95),campusAt(-24.6,-20.06,8.95)];
  hooks()
@@ -322,7 +332,7 @@ function roadside(K,s){
   }}
 }
 // ---------- every frame ----------
-const secFog=table([[-400,0],[J-60,0],[J+200,1],[J+600,2],[9999,2]]);   // this road's own pieces: Marlowe Street's air, then the town seen from the ramp and the bridge
+const secFog=table([[-700,0],[S6740-60,0],[S6740+200,1],[S6740+600,2],[99999,2]]);   // this road's own pieces: downtown's air, then the town seen from the ramp and the bridge
 //              street               approach            bridge              headland           tunnel             pass               Academy
 const FOGC=[[.075,.07,.1],[.07,.078,.118],[.083,.1,.152],[.066,.083,.125],[.09,.06,.032],[.05,.068,.098],[.058,.07,.108]];
 const FOGD=[[10,230],[14,420],[30,1100],[12,300],[10,230],[9,185],[16,560]];
@@ -332,7 +342,7 @@ const mixSec=(T,u)=>{const i=min(floor(u),T.length-2),f=u-i;return Array.isArray
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const u0=secFog(s),fogc=mixSec(FOGC,u0),fd=mixSec(FOGD,u0),amb=mixSec(AMBC,u0),far=mixSec(FARD,u0),tnl=tunnelAt(s,(a,b)=>sm(a-10,a+14,s)*(1-sm(b-30,b+2,s)));
  // Keep Up's sky, its wet-road mirror and all of its road (kroad.js), the car on it backwards; then this road's own pieces over it
- {const ku=kuOf(s),on=lampsOn(s)*CARLAMP.on;KROAD.frame(ku,-(x+(s>J?XS(ku):0)),yaw,-1e4,0,0,on>.999?max(t,11.1):10.6+.44*on,brake);if(!warmed&&KROAD.ready){warmed=true;KROAD.warm()}}
+ {const ku=kuOf(s),on=lampsOn(s)*CARLAMP.on;KROAD.frame(ku,-(x+(s>J?XS(ku)+OFF(ku):0)),yaw,-1e4,0,0,on>.999?max(t,11.1):10.6+.44*on,brake);if(!warmed&&KROAD.ready){warmed=true;KROAD.warm()}}
  torch(t);
  const u=use(envPr,['road','forest','bark','signs','hall']);
  const on=lampsOn(s)*CARLAMP.on;
@@ -422,13 +432,13 @@ function drawParked(s,t){
 }
 // ---------- what this road adds to the kit while it runs ----------
 // Wrapped from outside so that racekit stays untouched: the climb, the few other cars, Vera at the gate, the roll-in at the end. story.js wraps these again.
-const meet=[['taxi',60,70,1,14],['offroad',1180,330,-1,21],['saloon',1480,150,1,19],['saloon',2120,300,-1,18],['offroad',3700,230,-1,15],['saloon',4460,250,-1,15]];// mesh, when Eli passes, metres ahead, direction, speed
+const meet=[['taxi',60,70,1,14],['saloon',700,260,-1,14],['taxi',1500,220,-1,13],['offroad',2828,330,-1,21],['saloon',3128,150,1,19],['saloon',3768,300,-1,18],['offroad',5348,230,-1,15],['saloon',6108,250,-1,15]];// mesh, when Eli passes, metres ahead, direction, speed
 function hooks(){
  const step=raceStep,view=camera;
  raceStep=(r,h,a)=>{
   if(!r.due){r.due=0;for(const e of r.tr){e.s=1e5;e.u=0;e.v=0}}
   while(r.due<min(meet.length,r.tr.length)&&r.s>=meet[r.due][1]){const [m,,d,dir,v]=meet[r.due],e=r.tr[r.due++];Object.assign(e,{mesh:m,paint:m==='taxi'?null:PAINTS[r.due%2?'silver':'navy'],dir,u:v,v:dir*v,s:r.s+d,hit:0,y:0,lane:dir*roadLimit(r.s+d)*.52});e.x=e.lane}
-  for(const e of r.tr)if(e.s<9e4){e.lane=e.dir*min(5.4,roadLimit(e.s)*(e.s<520?.45:.54));if(e.s<r.s-250||e.s>M.gate-150||e.s<40){e.s=1e5;e.u=e.v=0}}else{e.s=1e5;e.v=0}
+  for(const e of r.tr)if(e.s<9e4){e.lane=e.dir*min(5.4,roadLimit(e.s)*(e.s<S6740?.45:.54));if(e.s<r.s-250||e.s>M.gate-150||e.s<40){e.s=1e5;e.u=e.v=0}}else{e.s=1e5;e.v=0}
   if(!r.end)a=gateBrake(r,a);step(r,h,a);veraGate(r,h);
   if(!r.arr)gateLine(r,h);
   if(r.end>0&&(!r.fail||inRun()))arrive(r,h);   // in the story he drives home whoever won

@@ -17,7 +17,7 @@ try{
   for(let i=0;i<g.n;i++){
    await B.e(`(()=>{for(const k of ['gas','brake','left','right','boost'])action[k]=0;Object.assign(action,${JSON.stringify(g.act||{})});${S.each||''};${g.cam===null?'':'W.camA=__a0+('+(g.cam??'Math.PI/2')+')'}})()`);
    await B.e('__adv(1)');
-   const r=await B.e(`(()=>{const e=${who};const mv=[];for(const k in e.w)if(e.w[k]>.01)mv.push([k,e.ph[k]||0,e.w[k]]);return {m:e.model,o:[e.x,e.s,0],y:e.a,mv,v:e.v,a:e.a,s:e.s,x:e.x,seg:'${g.name}',W:+(e.w.walk||0).toFixed(2),R:+(e.w.run||0).toFixed(2)}})()`);
+   const r=await B.e(`(()=>{const e=${who};const mv=[];for(const k in e.w)if(e.w[k]>.01)mv.push([k,e.ph[k]||0,e.w[k]]);return {m:e.model,o:[e.x,e.s,0],y:e.a,mv,v:e.v,a:e.a,s:e.s,x:e.x,seg:'${g.name}',W:+(e.w.walk||0).toFixed(2),R:+(e.w.run||0).toFixed(2),z:e.z0==null?null:+e.z0.toFixed(3)}})()`);
    rows.push(r);if(g.shoot&&i%g.shoot===0){await B.frame(String(fi).padStart(3,'0')+'-'+g.name+'-'+String(i).padStart(2,'0'));fi++}
   }
  }

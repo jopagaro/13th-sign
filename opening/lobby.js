@@ -91,7 +91,9 @@ lower(()=>nh(()=>{
   lathe([[.001,0],[.1,0],[.1,.008],[.001,.008]],(a,b,h)=>{const p=Q(-4.42+a,.31+b,.035+h);return p},5,16);ntb([Q(-4.42,.31,.06),Q(-4.3,.16,.06)],.009,'chrome',4);ntb([Q(-4.42,.31,-.06),Q(-4.54,.46,-.06)],.009,'chrome',4)}
  // a skateboard under the bench, a kit bag at its end
  {const xs=-5.05,ys=-10.75;obox(xs,ys,.06,.075,.4,.1,PI/2+.04,'black');for(const t of [-.27,.27]){obox(xs,ys+t,.04,.06,.025,.08,PI/2,'alu');for(const u of [-.08,.08])lathe([[.001,-.02],[.027,-.02],[.027,.02],[.001,.02]],(a,b,h)=>[xs+u*1.1+h,ys+t+a,.027+b],8,10,flat('cream'))}}
- kitbag(CX1-.3,-9.86,PI/2-.08,.6)}));
+ kitbag(CX1-.3,-9.86,PI/2-.08,.6);
+ // two prints of the house's own, a shade out of true on their cords: Audubon's peregrines over the bike, Weed's Yosemite by the front doors (Cleveland Museum of Art, CC0)
+ nhHang('D-19','x',CX0,1,-4.37,1.76,-.012,FL);nhHang('D-25','y',YE,1,-7.79,1.7,.01,FL)}));
 NH_BOX.push([CX1-.42,-7.5,CX1,-6.0],[CX1-.26,-5.1,CX1,-4.6],[CX0,-5.25,CX0+.5,-3.45],[CX1-.48,-10.2,CX1,-9.5]);
 // On the school page these rooms are also Carrow House (../carrow/house.js, switched by CARROW): North Hall's colours are drawn only while it is North Hall,
 // and everything made in nh() is marked (100 added to its material) so the hall's vertex shaders drop it in Carrow, as they drop Carrow's picture cords in North Hall.

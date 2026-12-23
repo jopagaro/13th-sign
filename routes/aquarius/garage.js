@@ -235,7 +235,8 @@ function garage(){
    for(let i=0;i<2;i++){const c=T(-.22+.44*i,-.25,.16);for(let k=0;k<7;k++){const a0=k*1.6,a1=(k+1)*1.6;post(add(c,[cos(a0)*.07,sin(a0)*.07,k*.05]),add(c,[cos(a1)*.07,sin(a1)*.07,(k+1)*.05]),.012,[1.25,.95,.1],4,.012,16)}}}
   // ---- the boatyard's end of the yard, past the van: three hulls up on stands for the winter, a shipping container of parts
   onStands(-33,-34,0,10,3.3,1.9,{kind:'sail',mast:1,top:BOATC[0],anti:ANTI[1]});onStands(-16,-35,.06,12,4,2.3,{kind:'work',top:BOATC[4],anti:ANTI[0],cabin:[.9,.88,.8]});onStands(0,-33,-.05,8.5,2.8,1.6,{kind:'launch',top:BOATC[3],anti:ANTI[2]});
-  {const F=Fr(10,-40.2,0),c=[.30,.42,.52];K.box(F,-1.22,-3.05,0,1.22,3.05,2.59,c,26,1);K.box(F,-1.25,-3.08,2.55,1.25,3.08,2.62,mulc(c,.8),16);for(const u of [-.4,.4])post(F(u,-3.07,.2),F(u,-3.07,2.4),.03,[.5,.3,.2],4,.03,16)}
+  if(0){const F=Fr(10,-40.2,0),c=[.30,.42,.52];K.box(F,-1.22,-3.05,0,1.22,3.05,2.59,c,26,1);   // w3-coast: no container (keep it rural): yard.js's rack of masts and spars stands here
+  K.box(F,-1.25,-3.08,2.55,1.25,3.08,2.62,mulc(c,.8),16);for(const u of [-.4,.4])post(F(u,-3.07,.2),F(u,-3.07,2.4),.03,[.5,.3,.2],4,.03,16)}
   // ---- trees: a live oak behind the garage, one by the gate
   for(const [s,x,r] of [[-60,-52,6.6],[-118,-53.5,6.0],[-26,-51,5.4]]){const p=wp(s,x),z=ground(p[0],p[1]);oak(p[0],p[1],z,r)}
  })}

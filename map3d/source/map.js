@@ -132,24 +132,27 @@ function common(p) {
 // ------------------------------------------------------------------ the land
 const terrVS = `
 uniform sampler2D uH; uniform ivec2 uN; uniform vec3 uG;
-out vec3 vW; out vec3 vN; out vec2 vUV; out float vH; out float vCurv;
+out vec3 vW; out vec3 vN; out vec2 vUV; out float vH; out float vCurv; out float vSk;
 float hT(ivec2 c){c=clamp(c,ivec2(0),uN-1);return texelFetch(uH,c,0).r;}
 void main(){
   int W=uN.x+2; int i=gl_VertexID%W, j=gl_VertexID/W;
   ivec2 c=ivec2(clamp(i-1,0,uN.x-1),clamp(j-1,0,uN.y-1));
   float h=hT(c); vec2 p=uG.xy+vec2(c)*uG.z;
-  if(i==0||j==0||i==W-1||j==uN.y+1){vec2 o=vec2(i==0?-1.:i==W-1?1.:0.,j==0?-1.:j==uN.y+1?1.:0.);p+=o*2500.;h=-60.;}
   float hx=hT(c+ivec2(1,0))-hT(c-ivec2(1,0)),hy=hT(c+ivec2(0,1))-hT(c-ivec2(0,1));
-  vN=normalize(vec3(-hx*uVex/(2.*uG.z),-hy*uVex/(2.*uG.z),1.));
+  vN=normalize(vec3(-hx*uVex/(2.*uG.z),-hy*uVex/(2.*uG.z),1.));vSk=0.;
+  // the skirt: the land past the grid's edge runs on a long, even slope down under the sea, out in the haze; its own slope lights it, and the
+  // fragment shader leaves the edge's land classes off it (they would only be the edge row stretched 6 km)
+  if(i==0||j==0||i==W-1||j==uN.y+1){vec2 o=vec2(i==0?-1.:i==W-1?1.:0.,j==0?-1.:j==uN.y+1?1.:0.);float t=dot(p,vec2(o.y,o.x)),SK=6000.*(.75+.18*sin(t/1900.+1.3)+.12*sin(t/730.)+.06*sin(t/310.+2.));float dh=max(h,0.)+60.;   // a ragged far shore, not a ruled line
+    vN=normalize(vec3(normalize(o)*dh*uVex/SK,1.));p+=o*SK;h=-60.;vSk=1.;}
   vCurv=hT(c+ivec2(2,0))+hT(c-ivec2(2,0))+hT(c+ivec2(0,2))+hT(c-ivec2(0,2))-4.*h;
   vH=h; vUV=(vec2(c)+.5)/vec2(uN); vW=vec3(p,h*uVex); gl_Position=uVP*vec4(vW,1.);
 }`;
 const terrFS = `
 uniform sampler2D uC1,uC2;
-in vec3 vW; in vec3 vN; in vec2 vUV; in float vH; in float vCurv; out vec4 o;
+in vec3 vW; in vec3 vN; in vec2 vUV; in float vH; in float vCurv; in float vSk; out vec4 o;
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x+s*p.y,-s*p.x+c*p.y);}
 void main(){
-  vec4 c1=texture(uC1,vUV),c2=texture(uC2,vUV);
+  vec4 c1=texture(uC1,vUV),c2=texture(uC2,vUV);float skf=1.-smoothstep(0.,.08,vSk);c1*=skf;c2*=skf;c1.g+=(1.-skf)*smoothstep(.42,.72,vnoise(vW.xy/700.)*.7+vnoise(vW.xy/170.)*.3);   // on the skirt, oak in patches from the world's own noise
   vec3 n=normalize(vN); float slope=1.-n.z; vec2 wp=vW.xy;
   float nz=vnoise(wp/230.)*.55+vnoise(wp/61.)*.3+vnoise(wp/17.)*.15;
   float big=vnoise(wp/1400.);
@@ -191,7 +194,7 @@ void main(){
   o=vec4(tone(haze(col,vW)),1.);
 }`;
 const DEPTHFS = ins => `${ins} out vec4 o; void main(){o=vec4(1);}`;
-const pTerr = prog(terrVS, terrFS), pTerrD = prog(terrVS, DEPTHFS('in vec3 vW; in vec3 vN; in vec2 vUV; in float vH; in float vCurv;'));
+const pTerr = prog(terrVS, terrFS), pTerrD = prog(terrVS, DEPTHFS('in vec3 vW; in vec3 vN; in vec2 vUV; in float vH; in float vCurv; in float vSk;'));
 const TW = NX + 2, TH = NY + 2;
 const tIdx = new Uint32Array((TW - 1) * (TH - 1) * 6); { let k = 0; for (let j = 0; j < TH - 1; j++) for (let i = 0; i < TW - 1; i++) { const a = j * TW + i, b = a + 1, c = a + TW, d = c + 1; tIdx[k++] = a; tIdx[k++] = b; tIdx[k++] = d; tIdx[k++] = a; tIdx[k++] = d; tIdx[k++] = c; } }
 const vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT); buf(tIdx, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null);

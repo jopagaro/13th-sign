@@ -14,6 +14,7 @@ own['carpath.js']=("// motion-cars: ../routes/shared/carpath.js (CARPATH), with 
   "const CARPATH=(()=>{const TAU=2*PI,atan=Math.atan,tan=Math.tan,ease=(x,t,k,d)=>mix(x,t,1-exp(-d*k)),mm=(a,b)=>{let t=[];for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)t.push(a[i]*b[j]+a[i+4]*b[j+1]+a[i+8]*b[j+2]+a[i+12]*b[j+3]);return t},"
   "tr=([x,y,z])=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],rx=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],ry=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1];\n"
   +(R/'routes'/'shared'/'carpath.js').read_text()+"\nreturn CARPATH})();\n")
+own['farworld.js']=(R/'routes'/'shared'/'farworld-data.js').read_text()+'\n'+(R/'routes'/'shared'/'farworld.js').read_text()   # w3-farworld: the one far world (map3d/tools/farworld.py)
 inc=lambda s:re.sub(r'/\*#([\w.]+)\*/',lambda m:inc(own.get(m.group(1)) or (r/m.group(1)).read_text()),s)
 code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+inc((r/'observatory.js').read_text())   # cars-shade: the one car material first
 # only the furniture and pictures this house really uses are sent

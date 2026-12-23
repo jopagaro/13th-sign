@@ -84,7 +84,7 @@ function slopes(){
 const FORK0=735,FORK=GATES.line(at0(FORK0),heading0(FORK0),[10,60,-10*PI/180],64);
 const VIEW=[[1172,1295,-1,1.5],[2469,2586,1,2],[2565,2978,1,-3],[2849,2978,-1,2],[3000,A.end,-1,-4],[1780,1890,-1,-5],[1780,1890,1,-5]],KEEP=[[CRK,-1,200,26],[CRK,1,200,26]];
 const viewTop=(s,e)=>{let t=99;for(const [a,b,d,h] of VIEW)if(s>a&&s<b&&d*e>0)t=min(t,h);return t};
-const kept=(s,x)=>KEEP.some(([c,e,w,l])=>abs(s-c)<l&&x*e>0&&abs(x)<w)||s>FORK0-20&&s<FORK0+200&&x<0&&(p=>GATES.near(p[0],p[1],7+abs(x)*.05))(at0(s,x));   // fix-approaches: School Hill's stub (FORK above)
+const kept=(s,x)=>KEEP.some(([c,e,w,l])=>abs(s-c)<l&&x*e>0&&abs(x)<w)||s>FORK0-20&&s<FORK0+200&&x<0&&(p=>GATES.near(p[0],p[1],7+abs(x)*.05))(at0(s,x))||typeof CK!=='undefined'&&(p=>CK.near(p[0],p[1],10))(at0(s,x));   // fix-approaches (w3-coast: and Aquarius's road at Hale Farm, CK.near): School Hill's stub (FORK above)
 const glade=(x,y)=>vn(x*.021+5,y*.021);
 function forest(){
  const free=(p,pad=0)=>{const z=ground(p[0],p[1]);return gNear>7.4+pad&&z>.5?z:null};
@@ -181,8 +181,8 @@ function edges(){
    K.q4(at0(s,e*(w-.05),-.015),at0(b,e*(w2-.05),-.015),at0(b,e*(w2+1.2),-.07),at0(s,e*(w+1.2),-.07),[0,0],[0,0],[0,0],[0,0],[c0,c0,c,c],10,[0,0,1]);
    const m=O(s,11.5,.02),n=O(b,11.5,.02);K.q4(at0(s,e*(w+1.2),-.07),at0(b,e*(w2+1.2),-.07),n,m,[0,0],[0,0],[0,0],[0,0],c,10,unit(add([0,0,1.4],mul(cross(sub(n,m),sub(m,at0(s,e*(w+1.2)))),-.02*e))));
    if(!walled(s,e)&&!bare(s,e)&&(s>3000?e<0:1))rail(s,b,e*5.63);
-   const turn=heading0(s+12)-heading0(s);if(s%12===0&&e*turn<-.11&&s>430&&s<A.village-60&&!(p=>GATES.near(p[0],p[1],9))(at0(s,e*6.3))){const z=walled(s,e)?1.05:.85,F=K.frame(s,e*(walled(s,e)?6.5:6.05));K.q(F(-.5,0,z+1),F(.5,0,z+1),F(.5,0,z),F(-.5,0,z),[1,1,1],6,tileUV(6,e>0?0:1));K.q(F(-.5,.03,z+1),F(.5,.03,z+1),F(.5,.03,z),F(-.5,.03,z),ASH,16);K.post(F(0,.07,-.5),F(0,.07,z+.95),.04,ASH,5)}
+   const turn=heading0(s+12)-heading0(s);if(s%12===0&&e*turn<-.11&&s>430&&s<A.village-60&&!(p=>GATES.near(p[0],p[1],9)||typeof CK!=='undefined'&&CK.near(p[0],p[1],9))(at0(s,e*6.3))){const z=walled(s,e)?1.05:.85,F=K.frame(s,e*(walled(s,e)?6.5:6.05));K.q(F(-.5,0,z+1),F(.5,0,z+1),F(.5,0,z),F(-.5,0,z),[1,1,1],6,tileUV(6,e>0?0:1));K.q(F(-.5,.03,z+1),F(.5,.03,z+1),F(.5,.03,z),F(-.5,.03,z),ASH,16);K.post(F(0,.07,-.5),F(0,.07,z+.95),.04,ASH,5)}
   }}
  K.put();for(const [a,b,x,h] of WALLS){parapet(a,b,x,h||.8);K.put()}
 }
-const WALLS=[[1172,1313,-5.75],[1197,1295,5.9,.62],[1464,1612,5.75],[1493,1582,-5.9,.62],[2433,2580,5.75],[2463,2552,-5.9,.62],[2586,2830,5.75],[2830,2963,-5.75],[2843,2932,5.9,.62],[3900,4333,-5.75]],BARE=[[4362,A.end,0],[A.br0-14,A.br1+14,0],[FORK0-10,FORK0+90,-1]];   // fix-approaches: [FORK0..]: no rail across School Hill's mouth
+const WALLS=[[1172,1313,-5.75],[1197,1295,5.9,.62],[1464,1612,5.75],[1493,1582,-5.9,.62],[2433,2580,5.75],[2463,2552,-5.9,.62],[2586,2830,5.75],[2830,2889,-5.75],[2941,2963,-5.75],[2843,2932,5.9,.62],[3900,4333,-5.75]],BARE=[[4362,A.end,0],[A.br0-14,A.br1+14,0],[FORK0-10,FORK0+90,-1],[2885,2945,-1]];   // w3-coast: [2885..]: the wall and rail open for Aquarius's road at Hale Farm (CK.hale)   // fix-approaches: [FORK0..]: no rail across School Hill's mouth

@@ -1,0 +1,30 @@
+keepup ready 1
+eval 1
+eval "{\"s\":8770,\"end\":true,\"won\":true,\"time\":203.2,\"fin\":203.2,\"hits\":0,\"drops\":1,\"at\":[5866],\"gap\":87,\"heat\":0,\"shifts\":null}"
+scorpio ready 1
+eval 1
+eval "{\"s\":4398,\"end\":true,\"won\":true,\"time\":94.58333333333333,\"fin\":94.583,\"hits\":0,\"drops\":1,\"at\":[2308],\"gap\":35,\"heat\":0,\"shifts\":null}"
+libra ready 1
+eval 1
+eval "{\"s\":6975,\"end\":true,\"won\":true,\"time\":295.5833333333333,\"fin\":295.583,\"hits\":25,\"drops\":6,\"at\":[1230,1243,2456,2469,2512,2563],\"gap\":null,\"heat\":0,\"shifts\":null}"
+capricorn ready 1
+eval 1
+eval "{\"s\":4465,\"end\":true,\"won\":true,\"time\":155.25833333333333,\"fin\":155.258,\"hits\":0,\"drops\":0,\"at\":[],\"gap\":14,\"heat\":0,\"shifts\":null}"
+rivalry ready 0
+eval 1
+eval "{\"s\":4386,\"end\":true,\"won\":true,\"time\":104,\"fin\":104,\"hits\":0,\"drops\":0,\"at\":[],\"gap\":34,\"heat\":0,\"shifts\":null}"
+rivalry LOGS ERR TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+    at clipPart (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/rivalry/The-13th-Sign-Rivalry.html:7573:18)
+    at clipCut (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes
+aries ready 0
+eval 1
+evalerr Error: ReferenceError: r is not defined
+    at <anonymous>:8:55
+    at <anonymous>:8:477
+aries LOGS EXC SyntaxError: Identifier 'CL' has already been declared
+leo ready 0
+eval 1
+eval "{\"s\":7686,\"end\":true,\"won\":true,\"time\":164.10833333333332,\"fin\":164.108,\"hits\":0,\"drops\":0,\"at\":[],\"gap\":28,\"heat\":0,\"shifts\":null}"
+leo LOGS ERR TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+    at clipPart (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/leo/The-13th-Sign-Leo.html:9328:18)
+    at clipCut (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/leo/The

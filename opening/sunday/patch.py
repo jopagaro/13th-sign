@@ -14,6 +14,30 @@ WALL = 23.6          # the cloister's back wall, facing the quad (courtyard/scen
 TH = .16             # its thickness at the doors: the office's linings are as deep
 
 
+COURT = r"""vec3 courtView(vec2 p,vec3 sky,vec3 hc){float lit=clamp(dot(hc,vec3(1.))/.85,0.,1.3),el=(p.y-.45)*1.05,az=(p.x-.5)*1.05,ca=cos(az),E=1.6;vec3 hz=mix(sky,vec3(dot(sky,vec3(.33))),.3)*.82,c=sky;
+ float X=-6.6+tan(az)*6.8,kit=step(X,-6.);
+ for(int i=0;i<3;i++){float D=i==0?140.:i==1?80.:42.,tr;vec2 q=vec2(tan(az)*D,E+tan(el)*D/ca);float m=rwRank(q,i==0?5.:i==1?6.5:8.,i==2?50.:56.,22.,float(i)*4.+9.,tr);
+  vec3 fol=vec3(.10,.17,.125)*(.75+.5*vn(q*vec2(.6,1.1)+float(i)*7.)),bark=vec3(.36,.16,.10)*(.8+.4*vn(vec2(q.x*2.5,q.y*.15)));vec3 col=mix(fol,bark,tr)*lit;
+  col=mix(col,hz,clamp(1.-exp(-D*.006),0.,1.)*(.35+.65*lit));c=mix(c,col,m);}
+ // the service lane's far wall and its lamp, seen down the carriageway
+ float dl=17.3/ca;if(kit<.5&&el<atan((2.2-E)/dl)){vec3 b=vec3(.24,.105,.075)*(.75+.3*fbm(vec2(tan(az)*dl*2.,el*60.)));c=mix(b*lit,hz,.15);}
+ // the ground: setts in the court, a gutter, the lane's asphalt beyond
+ if(el<0.){float g=E/max(tan(-el),.01)*ca;vec2 q=vec2(tan(az)*g,g);vec3 st=vec3(.36,.34,.31)*(.7+.35*h(floor(q*vec2(5.,8.))))*(.85+.15*smoothstep(.0,.08,min(fract(q.x*5.),fract(q.y*8.))));
+  if(g>13.6)st=vec3(.20,.20,.21)*(.8+.3*fbm(q*.6));st=mix(st,st*.55,smoothstep(.3,0.,abs(g-5.2)));if(g<17.3||kit>.5)c=mix(st*lit,hz,1.-exp(-g*.01));}
+ // the kitchens: brick front 4.6 m, lean-to slate roof up to 7.4 m at the back, lit windows, a door, steam and a flue
+ if(kit>.5){float dw=6.8/ca,top=atan((4.6-E)/dw),rf=atan((7.4-E)/(13.6/ca));
+  if(el<rf&&el>-atan(E/dw)){vec3 col;vec3 em=vec3(0.);
+   if(el>top){col=vec3(.17,.19,.22)*(.8+.3*vn(vec2(X*4.,el*120.)));float fl=step(abs(X+17.),.45)*step(el,rf+.12);}
+   else{float z=E+tan(el)*dw;col=vec3(.29,.12,.085)*(.72+.4*fbm(vec2(X*3.,z*9.)))*(.88+.12*step(.5,fract(z/.0775)))*(.9+.1*step(.08,fract(X/.229+.5*floor(z/.0775))));
+    float fx=fract((X+26.)/3.4),w=step(.22,fx)*step(fx,.78)*step(1.1,z)*step(z,3.3);if(w>.5){float mu=step(.9,fract((X+26.)/.6))+step(.92,fract(z/.55));col=mix(mix(vec3(.05,.055,.07),hz*.45,.4),vec3(.85,.82,.76),mu);em=(1.-mu)*vec3(1.,.72,.42)*.35*(.6+.4*h(vec2(floor((X+26.)/3.4),3.)))*clamp(1.-lit*1.1,.12,1.);}
+    if(abs(X+9.)<.6&&z<2.2){col=vec3(.24,.15,.09);em=vec3(0.);}}
+   c=mix(col*lit,hz,.10)+em;}
+  // the tall flue over the roof, and steam from the louvred vents
+  if(abs(X+17.)<.5&&el>top&&el<atan((10.5-E)/(10.5/ca)))c=vec3(.26,.11,.08)*lit;
+  float stm=smoothstep(.9,0.,length(vec2(X+12.,(el-rf)*12.-.4)*vec2(.7,1.)))*(.5+.5*vn(vec2(X*1.5,el*40.)));c=mix(c,vec3(.9,.9,.88)*max(lit,.4),stm*.45);}
+ return c;}
+"""
+
 def yard(s):
     m, sd = MAIN, SIDE
     # the back wall in pieces round the two openings, a stone lining in each, a square-headed stone surround and hood, and one oak leaf
@@ -49,6 +73,18 @@ function sundayWall(){const y=%(w)g,D=[[%(mc)g,%(mh)g,%(mt)g,'office'],[%(sc)g,%
     return s
 
 
+# fix-school-2: the office's pictures are museum pictures (../../art/art.json, CC0, credited in ../../art/CREDITS.md), cut from the atlases at build time into one strip
+OPICS = [('B-01', 512, 367), ('A-16', 256, 316), ('D-14', 206, 155), ('D-15', 206, 150), ('C-14', 206, 147), ('D-11', 206, 172), ('textures/carpet_kashan_H-03.jpg', 206, 293)]
+def office_pics():
+    import json, io, base64
+    from PIL import Image
+    root = HERE.parent.parent; P = {p['id']: p for p in json.loads((root / 'art/art.json').read_text())['pictures']}
+    W = sum(w for _, w, _ in OPICS); H = max(h for *_, h in OPICS); o = Image.new('RGB', (W, H)); x = 0
+    for i, w, h in OPICS:
+        if '/' in i: o.paste(Image.open(root / 'art' / i).convert('RGB').resize((w, h), Image.LANCZOS), (x, 0)); x += w; continue
+        p = P[i]; X, Y, w0, h0 = p['rect']; o.paste(Image.open(root / 'art' / p['sheet']).convert('RGB').crop((X, Y, X + w0, Y + h0)).resize((w, h), Image.LANCZOS), (x, 0)); x += w
+    b = io.BytesIO(); o.save(b, 'WEBP', quality=86); return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+
 def office(s):
     """Room 207's code, made into the office: the same engine, light and people, its own shell and furniture (office.js) in place of 207's"""
     a = "// ---------- the shell ----------"
@@ -63,7 +99,15 @@ def office(s):
     s.sub("const BOXES=[RB(", "const BOXES=OFFICE?OFFB:[RB(")
     s.sub("const CAM=[RB(.3,.3,2.6,4.72),", "const CAM=OFFICE?[RB(.3,.3,RW-.3,RD-.3)]:[RB(.3,.3,2.6,4.72),")
     # the office's own pictures, painted into the same sheet (office.js OFFICE_ART), in a part of it Room 207 does not use
-    s.sub("felt:[1152,1152,256,128]};", "felt:[1152,1152,256,128],o_photo:[1360,1320,320,240],o_baro:[1700,1320,192,192],o_oil:[1360,1580,256,320],o_rug:[0,1736,640,240]};")
+    # fix-school-2: the window looks north over the Kitchen Court (docs/CAMPUS.md): setts, the kitchens' brick front with its lit windows, steam and a tall flue
+    # on the left, the carriageway to the service lane on the right, redwoods over everything. Eye 1.6 m up, the kitchens 6.8 m off, the window at campus x -6.6
+    s.sub("vec3 westView(vec2 p,vec3 sky,vec3 hc){", COURT + "vec3 westView(vec2 p,vec3 sky,vec3 hc){")
+    s.sub("sky=westView(p,sky,HC);", "sky=${ENV.name==='office'?'courtView':'westView'}(p,sky,HC);")
+    s.sub("felt:[1152,1152,256,128]};", "felt:[1152,1152,256,128],o_photo:[1360,1320,320,240],o_baro:[1700,1320,192,192],o_oil:[1360,1580,256,320],o_rug:[0,1736,640,240],o_bier:[640,1540,512,367],o_pr1:[1624,1584,206,155],o_pr2:[1836,1584,206,150],o_pr3:[1624,1745,206,147],o_plq1:[640,1912,256,64],o_plq2:[900,1912,256,64],o_globe:[1836,1745,206,172],o_kashan:[1152,1668,206,293]};")
+    # the museum strip is decoded before the sheet is painted, and drawn into it (officeart.js)
+    s.sub("decorTex=tex(art(im));", "if(ENV.name==='office'){const p=new Image;p.src='" + office_pics() + "';await p.decode();window.OPICS_IM=p}decorTex=tex(art(im));")
+    # a carved, water-gilt moulding (k 62) and the warm strip under a picture light's hood (k 63)
+    s.sub(" else if(k==60){", " else if(k==62){float c=fbm(vec2(al,w.z)*55.)+.5*vn(vec2(al+w.z,w.z-al)*140.);base=vec3(.66,.47,.17)*(.45+.75*c)*(1.-.35*smoothstep(.55,.95,c));gloss=.9;sh=24.;} else if(k==63){emit=vec3(1.,.8,.52)*2.2;base=vec3(0.);} else if(k==66){emit=vec3(1.,.38,.08)*(.5+.6*vn(w.xy*40.+tm*1.5));base=vec3(.05,.02,.01);} else if(k==65){base=vec3(.50,.45,.37)*(.84+.22*fbm(w.xy*1.7));} else if(k==64){float v=fbm(vec2(al,w.z)*3.+w.xy*2.),vein=smoothstep(.05,0.,abs(sin((al+w.z*.7)*7.+v*8.)))+.5*smoothstep(.03,0.,abs(sin((al-w.z)*13.+v*11.)));base=mix(vec3(.82,.79,.72),vec3(.38,.36,.35),clamp(vein,0.,1.)*.65)*(.9+.14*v);gloss=.7;sh=70.;} else if(k==60){")
     s.sub("\n return c}\nconst tex=(im,rep)", "\n if(OFFICE)officeArt(x,on,fill);\n return c}\nconst tex=(im,rep)")
     s.sub("function art(heroImg){", (HERE / 'officeart.js').read_text() + "\nfunction art(heroImg){")
     return s

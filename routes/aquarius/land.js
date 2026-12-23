@@ -118,7 +118,7 @@ function slopes(){
    if(q<.62){const n=4+floor(rnd()*6),c=GOLD[floor(rnd()*4)];for(let j=0;j<n;j++){const u=p[0]+(rnd()-.5)*2.6,v=p[1]+(rnd()-.5)*2.6;tuft(u,v,ground(u,v),.55+rnd()*.75,mul(c,.8+.4*rnd()))}}
    else if(q<.84)shrub(p[0],p[1],z-.1,.5+rnd()**2*1.5,rnd()<.25?[.95,.78,.5]:[.62+.2*rnd(),.72,.5]);
    else if(q<.95)boulder(p[0],p[1],z-.25,.3+rnd()**2*1.2,floor(rnd()*9999),[.74,.70,.62]);
-   else if(topAt(s,e)>6)card(p[0],p[1],z-.3,2.5+rnd()*4,'fir',mul(NEEDLE,.75+.35*rnd()))}}})}
+   else if(topAt(s,e)>6){const h=2.5+rnd()*4,c=mul(NEEDLE,.75+.35*rnd());if(typeof TREES!=='undefined'){rnd();TREES.fir(p[0],p[1],z-.2,h*1.25,{lod:1})}else card(p[0],p[1],z-.3,h,'fir',c)}}}})}   // w3-coast: a built Douglas-fir, not a flat card (rnd() drawn as the card would, so nothing else moves)
 
 // ===== valley and coast live oaks, from ../taurus/land.js (the trees' own picture, k 28 in day.js) =====
 // ----- the trees' own picture, painted when the page starts: 1024 x 1024, four cells of 512 -----
@@ -196,7 +196,7 @@ function standIn(x,y,z,w,h,kind=0,t=1){const cell=kind?CYPW:OAKW[floor(hsh(x+3,y
 const VIEW=[[3080,4060,1,-6],[3080,4060,-1,1],[4000,5800,-1,-3],[A.J,A.end,-1,-4]],KEEP=[[A.door,-1,60,120],[A.fin+40,1,30,40],[A.view,1,14,64]];
 const topAt=(s,e)=>{let t=99;for(const [a,b,d,h] of VIEW)if(s>a&&s<b&&d*e>0)t=min(t,h);return t};
 const viewTop=top;
-const kept=(s,x)=>KEEP.some(([c,e,w,l])=>abs(s-c)<l&&x*e>0&&abs(x)<w);
+const kept=(s,x)=>KEEP.some(([c,e,w,l])=>abs(s-c)<l&&x*e>0&&abs(x)<w)||s>5560&&s<5760&&x>0&&typeof CK!=='undefined'&&(p=>CK.near(p[0],p[1],10))(at(s,x));   // w3-coast: the bay road's stub at Hale Farm
 const glade=(x,y)=>vn(x*.021+5,y*.021);
 function forest(){
  const free=(p,pad=0)=>{const z=ground(p[0],p[1]);return gNear>7.4+pad&&z>.5&&gFlat>6&&waterD(p[0],p[1])>5+pad?z:null};
@@ -207,7 +207,7 @@ function forest(){
     const h=(s>A.fin?22:30)+rnd()*24,r=.45+rnd()**2*1.15,tp=topAt(u,e);if(z+h>height(u)+tp){if(z+9<height(u)+tp)card(p[0],p[1],z-.6,min(14,height(u)+tp-z),'fir',mul([.58,.70,.58],.8+.3*rnd()));continue}
     if(s>A.fin&&rnd()<.6)oak(p[0],p[1],z,5.2+rnd()*2.6);else redwood(p[0],p[1],z,h,r,{lean:(rnd()-.5)*.8,lod:abs(x)>26?1:0})}
    // young firs and maples under them
-   if(rnd()<.55*w){const u=s+rnd()*8,x=e*(10+rnd()*26),p=at(u,x),z=kept(u,x)?null:free(p,1);if(z!==null&&gNear>abs(x)*.8){const h=5+rnd()*9;if(z+h<height(u)+topAt(u,e))card(p[0],p[1],z-.5,h,'fir',mul([.58,.70,.58],.8+.3*rnd()))}}
+   if(rnd()<.55*w){const u=s+rnd()*8,x=e*(10+rnd()*26),p=at(u,x),z=kept(u,x)?null:free(p,1);if(z!==null&&gNear>abs(x)*.8){const h=5+rnd()*9;if(z+h<height(u)+topAt(u,e)){const c=mul([.58,.70,.58],.8+.3*rnd());if(w<.6&&typeof TREES!=='undefined'){rnd();TREES.fir(p[0],p[1],z-.3,h*1.1,{lod:1})}else card(p[0],p[1],z-.5,h,'fir',c)}}}   // w3-coast: built firs where the wood is open enough to see them whole
    if(hsh(s,e+31)<(s>1500&&s<2300?.22:.09)){const u=s+rnd()*8,x=e*(11+rnd()*12),p=at(u,x),z=kept(u,x)?null:free(p,1);if(z!==null&&gNear>abs(x)*.8){const h=9+rnd()*7;if(z+h<height(u)+topAt(u,e))broadleaf(p[0],p[1],z,h,rnd()<.12?0:2,{wide:.5,n:50})}}
    // floor: ferns, tufts
    for(let i=0;i<5;i++){const u=s+rnd()*8,x=e*(7.7+rnd()**1.6*22),p=at(u,x);if(kept(u,x))continue;const z=free(p);if(z===null)continue;if(w>.6&&rnd()<w)fern(p[0],p[1],z,.6+rnd()*1.1);else tuft(p[0],p[1],z,.7+rnd()*.9)}
@@ -281,7 +281,7 @@ const STEEL=[.64,.66,.67],ASH=[.42,.43,.45];
 function rail(s0,s1,x){const {q,post}=K,e=sign(x),a=abs(x);for(let s=s0;s<s1;s+=4){const t=min(s+4,s1);post(at(s,e*(a+.22),-.5),at(s,e*(a+.22),.78),.11,[.66,.55,.43],6,.105);
   for(const [z0,z1,d] of [[.40,.50,0],[.50,.62,.05],[.62,.72,0]]){q(at(s,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z0),at(s,e*(a+(z0===.5?.05:0)),z0),STEEL,16)}
   q(at(s,e*(a+.1),.72),at(t,e*(a+.1),.72),at(t,e*(a+.1),.40),at(s,e*(a+.1),.40),ASH,16)}}
-const tileUV=(i,j)=>[j*.125+.004,i*.0625+.002,(j+1)*.125-.004,(i+1)*.0625-.002],rowUV=i=>[.002,i*.0625+.002,.998,(i+1)*.0625-.002];
+const tileUV=(i,j)=>[j*.125+.004,i/18+.002,(j+1)*.125-.004,(i+1)/18-.002],rowUV=i=>[.002,i/18+.002,.998,(i+1)/18-.002];   // 18 rows (w3-coast: 16 and 17 Hale Farm's fingerpost, build.js)
 function edges(){
  const walled=(s,e)=>WALLS.some(([a,b,x])=>s+4>a&&s<b&&x*e>0),bare=(s,e)=>BARE.some(([a,b,d])=>s+4>a&&s<b&&(!d||d*e>0));
  for(let s=roadStart+4;s<A.end-8;s+=4){if(s%48===0)K.put();const b=s+4;
@@ -299,4 +299,4 @@ function edges(){
 // the low stone walls on the outside of the hairpins and along the view; Saturday's along the shore
 const WALLS=[[985,1130,-5.75],[1010,1100,5.9,.62],[1285,1430,5.75],[1310,1400,-5.9,.62],[2085,2230,-5.75],[2365,2510,5.75],[3110,3330,5.75],[4065,4220,-5.75],[4385,4530,5.75],[4685,4830,-5.75],[3900+OFF,4333+OFF,-5.75]];
 // no rail: the street at the bottom, the summit lay-by, the village
-const BARE=[[roadStart,240,0],[A.fin-30,A.fin+80,1],[4362+OFF,A.end,0]];
+const BARE=[[roadStart,240,0],[A.fin-30,A.fin+80,1],[4362+OFF,A.end,0],[5680,5745,1]];   // w3-coast: [5680..]: open for the bay road at Hale Farm

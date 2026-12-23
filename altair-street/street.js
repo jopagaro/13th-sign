@@ -223,23 +223,22 @@ box(-60,-92,0,60,-74,30,38,F(21,0));py(-73.9,1,-60,60,0,4.5,46);py(-73.85,1,-3,3
  // cross street: buildings down both arms
  for(const s of [1,-1]){const f=s>0?FA:FB;box(f+s*34,80.5,0,f+s*230,110,36,38,F(30+s,2));box(f+s*30,40,0,f+s*230,59.5,48,38,F(33+s,1));
   for(let i=0;i<4;i++){const x=f+s*(46+i*44);streetLamp(x,62.9,0,0);glow([x,70,3+i],1.2,i%2?NEON:COOL,.3)}}
- // the waterfront (docs/polish/WORLD-ATLAS.md row 11): two blocks on, the street meets the Embarcadero and the bay. Across it a stone promenade, a
- // railing and the black water; the Ascension Bridge stands off to the west, its south foot on the shore where Aries passes under it, running north
+ // the waterfront (docs/polish/WORLD-ATLAS.md row 11): two blocks on, the street meets the quay of the inner harbour. Across it a stone promenade, a
+ // railing and the black water (w3-links: no Ascension Bridge here; it is behind Altair, see below)
  pz(0,-240,262,240,290,31);pz(.15,-240,290,240,302,21);box(-240,301.6,-2.2,240,302.4,.15,21);pz(-2.2,-1900,302.4,1900,2900,46);
  for(let x=-238;x<=238;x+=3){cyl(x,301.2,.15,1.15,.05,.05,42,5)}box(-240,301.1,1.1,240,301.3,1.2,42);
  for(let x=-228;x<=228;x+=26){streetLamp(x,298,1,0,20);glow([x,296.5,6.6],.9,SOD,.5)}
  for(let y=88,i=0;y<250;y+=24,i++){if(i!==0)streetLamp(5.95,y,1,0);if(i!==1)streetLamp(-5.95,y+12,-1,0)}
- const BX=-620,DZ=34;
- const tower=(y,h)=>{for(const s of [-1,1]){const x=BX+s*13;box(x-3,y-3.5,-2,x+3,y+3.5,h*.45,59,[0,h,0,h]);box(x-2.5,y-3,h*.45,x+2.5,y+3,h*.8,59,[0,h,0,h]);box(x-2,y-2.5,h*.8,x+2,y+2.5,h,59,[0,h,0,h]);glow([x,y,h+3],9,[1,.08,.04],1.2)}
-  for(const z of [.3,.55,.8,.97])box(BX-13,y-2.5,h*z-4,BX+13,y+2.5,h*z+(z>.9?3:2),59,[0,h,0,h])};
- tower(700,150);tower(1450,150);
- const cable=(y0,z0,y1,z1,sag)=>{for(const s of [-1,1]){let p=null;for(let i=0;i<=24;i++){const t=i/24,q=[BX+s*13,mix(y0,y1,t),mix(z0,z1,t)-sag*4*t*(1-t)];if(p){quad([p[0],p[1],p[2]-.7],[q[0],q[1],q[2]-.7],[q[0],q[1],q[2]+.7],[p[0],p[1],p[2]+.7],60,[i-1,0,i,1]);
-    if(i%2===0)quad([q[0]-.12,q[1],DZ],[q[0]+.12,q[1],DZ],[q[0]+.12,q[1],q[2]],[q[0]-.12,q[1],q[2]],42)}p=q}}};
- cable(330,DZ+2,700,150,22);cable(700,150,1450,150,118);cable(1450,150,1820,DZ+2,22);
- // the deck, the lamps along it as a string of points, and the approach coming down to the shore
- box(BX-12,330,DZ-2.5,BX+12,2400,DZ,42);for(let y=340;y<2400;y+=34)for(const s of [-1,1])glow([BX+s*11,y,DZ+3],1.6+(y-200)*.0035,SOD,.9);
- for(let y=0;y<330;y+=40){const z=DZ*y/330;box(BX-12,y,z-2.5,BX+12,y+40,z+DZ/330*40,42);glow([BX-11,y,z+3],1.6,SOD,.8);glow([BX+11,y,z+3],1.6,SOD,.8)}
- for(const y of [380,470,560])box(BX-8,y-3,-2,BX+8,y+3,DZ-2.5,42)}
+ // w3-links (23 Dec, one world): the water at the street's end is the inner harbour, south-west of downtown (map v2b). Ascension Bridge is behind
+ // Altair, 2 km back up Keep Up's road, so it is not drawn here (it stood off to the left, running on ahead). Across the basin, ahead and to the
+ // right, the container quay of the docks: its cranes are the ones Keep Up shows over the street's far end (../routes/keep-up/city.js).
+ {const QY=650,ST=42;box(-60,QY,-2.2,260,QY+200,.6,ST);
+  const crane=(x,y)=>{for(const dx of [-7,7])for(const dy of [-9,9])box(x+dx-.6,y+dy-.6,.6,x+dx+.6,y+dy+.6,44,ST);
+   for(const dy of [-9,9])box(x-7.6,y+dy-.6,43.4,x+7.6,y+dy+.6,44.6,ST);box(x-30,y-3.4,48.4,x+64,y+3.4,50,ST);box(x-1,y-2.5,44,x+1,y+2.5,70,ST);
+   for(let k=0;k<6;k++)glow([x-24+k*17,y,47.6],2.4,SOD,.9);glow([x,y,72],7,[1,.08,.04],1.2);glow([x+64,y,50.5],5,[1,.08,.04],1.2)};
+  for(let i=0;i<3;i++)crane(30,QY+40+i*58);
+  for(let i=0;i<10;i++){const x=-40+i*9,y=QY+60+(i%3)*40;box(x,y,.6,x+2.4,y+12,.6+2.6*(2+i%3),ST)}
+  for(const x of [-50,60,170])glow([x,QY+8,12],5,SOD,.7)}}
 
 // ---------- lamps, signals, meters and the rest of the kerbside ----------
 streetLamp(-5.95,4,-1);streetLamp(-5.95,28,-1);streetLamp(-5.95,52,-1);streetLamp(5.95,15.6,1);streetLamp(5.95,40,1);streetLamp(5.95,60.6,1);

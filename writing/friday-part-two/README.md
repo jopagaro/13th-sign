@@ -186,7 +186,7 @@ On the line, as long as the talk outside Altair cannot be played yet:
 >
 > **ARIA** The end of the waterfront.
 
-At 700 m:
+At 800 m:
 
 > **CHARLIE** `ASK IF SHE HAS A FRIEND`
 >
@@ -194,7 +194,7 @@ At 700 m:
 >
 > **CHARLIE** `SEB FELL ASLEEP COVERING FOR YOU`
 
-At 2,450 m:
+At 2,750 m:
 
 > **CHARLIE** `SEB WOKE UP`
 >
@@ -238,7 +238,7 @@ Then, either way:
 
 Aria is ahead, on the phone.
 
-At 110 m:
+At 150 m:
 
 > **ELI** Hello?
 >
@@ -248,13 +248,13 @@ At 110 m:
 >
 > **ARIA** Vera gave it to me.
 
-At 300 m:
+At 420 m:
 
 > **ELI** I should be in bed. They check rooms.
 >
 > **ARIA** Then stop braking.
 
-At 430 m:
+At 640 m:
 
 > **ELI** Does everybody have it?
 >
@@ -262,7 +262,7 @@ At 430 m:
 >
 > **ARIA** Gemma does.
 
-At 780 m:
+At 1,000 m:
 
 > **ELI** Who's Gemma?
 >
@@ -270,7 +270,7 @@ At 780 m:
 >
 > **ARIA** Don't let her lend you anything.
 
-At 1,040 m:
+At 1,450 m:
 
 > **ARIA** What is that?
 >
@@ -280,7 +280,7 @@ At 1,040 m:
 >
 > **ELI** It doesn't come out.
 
-At 1,580 m:
+At 2,400 m:
 
 > **JULIAN** `im in the city too`
 >
@@ -288,7 +288,7 @@ At 1,580 m:
 >
 > **CHARLIE** `HE IS IN THE SHOWER`
 
-At 1,900 m: *On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.*
+At 3,735 m: *On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.*
 
 > **ARIA** Did you see that bike?
 >

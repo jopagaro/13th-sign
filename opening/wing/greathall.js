@@ -38,6 +38,45 @@ const ghPlate=(x,y,z,r=.13)=>lathe(x,y,[[z,0],[z+.004,r*.55],[z+.012,r*.8],[z+.0
 const ghGoblet=(x,y,z,h=.17)=>lathe(x,y,[[z,.035],[z+.008,.035],[z+.015,.008],[z+h*.45,.008],[z+h*.55,.03],[z+h,.04],[z+h,.036],[z+h*.6,.0]],59,null,10);
 function ghPlace(x,y,z,h){ghPlate(x,y,z);ghGoblet(x+.19*cos(h)-.17*sin(h),y+.19*sin(h)+.17*cos(h),z);at(x,y,h,()=>{for(const s of [-1,1])box(s*.17-.008,-.1,.0,s*.17+.008,.1,.006,59);box(-.08,.14,0,.08,.2,.012,35,C(6))},z)}
 const ghJug=(x,y,z)=>{lathe(x,y,[[z,.0],[z,.06],[z+.03,.075],[z+.14,.08],[z+.2,.055],[z+.24,.05],[z+.26,.058]],36,C(6),12);rod([x+.075,y,z+.2],[x+.1,y,z+.09],.009,36,C(6),5)};
+// ---- wing rooms (fix-school-2): the oak of the furniture here (67 with uv.x -1: figured, waxed oak, light.glsl.js); paintings from the museum pack hung with brass picture lights ----
+const OAK=[-1,0,-1,0];
+// a brass picture light over a frame whose top is at zt and which is w wide, on the wall ax = pos facing dir, centred at c: a wall plate, an arm, a tubular hood with
+// the lamp's glow under it, end caps. Its light is baked (lamp) as a warm pool over the picture
+function picLight(ax,pos,dir,c,zt,w,li=.14){const B=onWall(ax,pos,dir,c),hw=min(.45,max(.16,w*.3)),P=(d,u,z)=>ax==='x'?[pos+dir*d,c+u,z]:[c+u,pos+dir*d,z],zh=zt+.17;
+ B(0,.018,-.045,.045,zt+.04,zt+.2,5);rod(P(.018,0,zt+.13),P(.2,0,zh+.03),.01,5,null,6);ball(P(.2,0,zh+.03),.018,5,null,0,4,6);
+ rod(P(.215,-hw,zh),P(.215,hw,zh),.038,5,null,12);for(const s of [-1,1])ball(P(.215,s*hw,zh),[.03,.03,.03],5,null,0,4,8);
+ B(.19,.24,-hw+.02,hw-.02,zh-.05,zh-.034,64);lamp(P(.24,0,zh-.12),li,[1,.8,.52])}
+// what the museum pack's frames measure at s 1 (../../props/hall/media/art/art13.json): width, height
+const PICDIM={'A-01':[.96,1.16],'A-02':[1.11,1.34],'A-03':[.9,1.01],'A-05':[.84,.91],'A-06':[.9,1.13],'A-07':[.88,1.07],'A-08':[.9,1.08],'A-15':[.84,1.06],'A-16':[.82,.99],
+ 'B-01':[1.62,1.22],'B-02':[1.18,1.47],'B-06':[1.62,1.08],'B-10':[1.52,1.2],'C-01':[1.63,1.21],'C-04':[.88,.73],'C-11':[.67,.48],'D-01':[1.05,1.14],'D-04':[.51,.63],'D-05':[.51,.74],
+ 'D-14':[.67,.52],'D-15':[.67,.5],'D-30':[.86,1.05],'E-01':[1.07,.91]};
+// a hanging: [id, ax, pos, dir, c, centre height, scale, picture light (0: none), roll in its own plane]; hangLights builds the lights, hangPics (at run time) the pictures
+const hangLights=L=>{for(const [id,ax,pos,dir,c,z,s,li] of L)if(li){const d=PICDIM[id];picLight(ax,pos,dir,c,z+d[1]*s/2,d[0]*s,li)}};
+function hangPics(props,L){for(const [id,ax,pos,dir,c,z,s,li,roll=0] of L){if(!props.index['pic_'+id])continue;const o=dir*.006;
+ props.put('pic_'+id,ax==='x'?pos+o:c,ax==='x'?c:pos+o,z,ax==='x'?(dir>0?PI/2:-PI/2):(dir>0?0:PI),{s,roll,shadow:.25})}}
+// the headmasters since 1887 round the Great Hall: three over the high table, two on the west piers under the honours boards, three on the east piers between the sashes;
+// in the entrance hall the founder and Bierstadt's Nevada Falls over the visitors' chairs
+const GHHANG=[['A-06','y',GHY1,-1,25.0,4.95,1.65,.16],['A-16','y',GHY1,-1,FX,5.72,1.35,.13],['A-15','y',GHY1,-1,31.5,4.95,1.75,.16],
+ ['A-01','x',GHX0,1,9.465,2.8,1.5,.14],['A-07','x',GHX0,1,14.735,2.8,1.6,.14],
+ ['A-03','x',GHX1,-1,8.1,2.45,1.32,.12],['A-05','x',GHX1,-1,10.8,2.45,1.45,.12],['A-08','x',GHX1,-1,13.5,2.45,1.3,.12],
+ ['A-02','x',EHX0,1,2.7,2.3,1.3,.16],['B-02','y',EHY,-1,29.62,2.5,.85,.13]];
+hangLights(GHHANG);
+// a carpet from the museum pack laid flat (k 78: the Kashan, k 79: the runner, both sampled from the pack's own sheet by the shader), its edges and a fringe at the ends
+function ghRug(x,y,w,d,z,k=78,ax=1){const P=(a,b)=>ax?[x+a,y+b,z]:[x+b,y+a,z],A=w/2,D=d/2;quad(P(-A,-D),P(A,-D),P(A,D),P(-A,D),k,ax?[0,1,1,0]:[1,1,0,0]);
+ for(const s of [-1,1]){ax?py(y+s*D,s,x-A,x+A,z-.012,z,k,[0,0,1,.01]):px(x+s*D,s,y-A,y+A,z-.012,z,k,[0,0,1,.01])}
+ for(const s of [-1,1])for(let i=0;i<Math.round(d/.04);i++){const b=-D+(i+.5)*d/Math.round(d/.04);rod(P(s*A,b),P(s*(A+.06),b),.005,5,null,3)}}
+// heavy velvet curtains (k 34, crimson) on a brass pole across a window: gathered in folds, tied back at a third of their drop. ax = pos is the wall, dir into the room
+function curtains(ax,pos,dir,c,W,zt,zb,ci=1){const U=C(ci),d0=.07;rod(ax==='x'?[pos+dir*.14,c-W/2-.35,zt+.08]:[c-W/2-.35,pos+dir*.14,zt+.08],ax==='x'?[pos+dir*.14,c+W/2+.35,zt+.08]:[c+W/2+.35,pos+dir*.14,zt+.08],.025,5,null,8);
+ for(const s of [-1,1]){const e=ax==='x'?[pos+dir*.14,c+s*(W/2+.4),zt+.08]:[c+s*(W/2+.4),pos+dir*.14,zt+.08];ball(e,.05,5,null,0,4,8);
+  const n=14,m=12,tie=zb+(zt-zb)*.36,P=(i,j)=>{const z=mix(zt,zb,j/m),pinch=1-.55*exp(-(((z-tie)/.5)**2)),u=i/n,a=c+s*(W/2+.38-(.62*u)*pinch*(z>tie?1:1)),fold=.06*sin(u*PI*7.)*(z<tie?1.15:1)+.04;
+   const off=d0+fold*(.6+.4*pinch),fl=z<tie?(tie-z)/(tie-zb)*.12:0;return ax==='x'?[pos+dir*(off+fl),a,z]:[a,pos+dir*(off+fl),z]};
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=[P(i,j+1),P(i+1,j+1),P(i+1,j),P(i,j)];quad(q[0],q[1],q[2],q[3],34,U)}
+  // the tie-back: a gilt cord round the gathered cloth, its tassel
+  const tz=tie,tc=c+s*(W/2+.38-.62*.45),T0=ax==='x'?[pos+dir*.05,tc,tz]:[tc,pos+dir*.05,tz];rod(T0,ax==='x'?[pos+dir*.2,tc+s*.1,tz-.02]:[tc+s*.1,pos+dir*.2,tz-.02],.012,5,null,5);
+  lathe(...(ax==='x'?[pos+dir*.2,tc+s*.1]:[tc+s*.1,pos+dir*.2]),[[tz-.3,.0],[tz-.3,.035],[tz-.12,.02],[tz-.06,.012],[tz-.02,.0]],5,null,8)}}
+// a silver-mounted claret jug and a cut-glass decanter, laid on a table
+const ghClaret=(x,y,z)=>{lathe(x,y,[[z,.0],[z,.05],[z+.01,.055],[z+.06,.035],[z+.16,.07],[z+.24,.065],[z+.28,.03],[z+.33,.03],[z+.34,.04]],59,null,12);rod([x-.04,y,z+.3],[x-.09,y,z+.14],.007,59,null,4)};
+const ghDecanter=(x,y,z)=>{lathe(x,y,[[z,.0],[z,.06],[z+.02,.075],[z+.13,.075],[z+.17,.04],[z+.22,.022],[z+.25,.026],[z+.25,.0]],36,C(9),14);ball([x,y,z+.28],.03,36,C(9),0,4,8)};
 
 // ---------- the stair hall's side: the Great Hall's doors become an opening (their frame, the oak tympanum and the banner stay in plan.js) ----------
 // the opening through the tower's north wall: its lining, a stone sill; the frame on the hall's side, and a brass plate over the arch on the stair's side
@@ -64,7 +103,7 @@ pz(Z0,GHX0,GHY0,GHX1,GHY1,68);down(LZC,GHX0,GHY0,GHX1,GHY1,7);
   panel('x',X,1,0,c-h,c+h,LSILL,LSPR+rise(LWW)+.02,37);box(X-.04,c-.05,LSILL,X+.1,c+.05,LSPR+.1,57);
   for(const s of [-1,1])archRing('x',X-.04,1,c+s*h/2,h-.1,LSPR,LSPR,.05,.14,57);
   ringFrame('x',X-.04,1,c,LSPR+1.3,.34,.05,.14,57,24);for(let i=0;i<4;i++){const a=PI/4+i*PI/2;ringFrame('x',X-.04,1,c+.15*cos(a),LSPR+1.3+.15*sin(a),.13,.035,.12,57,12)}
-  WINDOWS.push({ax:'x',pos:X,dir:1,c,w:LWW,z0:LSILL,z1:LSPR+rise(LWW),zs:LSPR})}
+  WINDOWS.push({ax:'x',pos:X,dir:1,c,w:LWW,z0:LSILL,z1:LSPR+rise(LWW),zs:LSPR});curtains('x',GHX0,1,c,LWW,LSPR+.25,Z0+.03)}
  ghWall('x',GHX0,1,t,GHY1,Z0,LZC)}
 // the east wall: two rows of sashes to the forecourt (the front's own, as in the library), radiators under the lower ones
 {const W=GHEW.map(c=>[c-LEWW/2,c+LEWW/2]);ghWall('x',GHX1,-1,GHY0,GHY1,Z0,LZC,[...W.map(([a,b])=>[a,b,Z0+1.1,Z0+3.1]),...W.map(([a,b])=>[a,b,5.1,7.3])]);
@@ -103,10 +142,10 @@ pz(LZC+.14,GHX0-.4,GHY0,GHX1+.4,GHY1+.5,32);py(GHY1+.5,1,GHX0-.3,GHX1+.4,Z0-.3,L
 // ---------- the dais: a step along its front, oak boards; the high table with its cloth and its places, a lectern at its east end ----------
 box(DAX0,DAY0,Z0,DAX1,GHY1,DAZ,13);pz(DAZ+.003,DAX0,DAY0,DAX1,GHY1,65);box(DAX0,DAY0-.3,Z0,DAX1,DAY0,Z0+.18,13);pz(Z0+.183,DAX0,DAY0-.3,DAX1,DAY0,65);
 box(DAX0,DAY0-.32,Z0+.16,DAX1,DAY0-.28,Z0+.19,13);box(DAX0,DAY0-.02,DAZ-.02,DAX1,DAY0+.02,DAZ+.006,13);
-{const x0=25.4,x1=31.1,y0=16.95,y1=17.75,zt=DAZ+.76;box(x0,y0,zt-.06,x1,y1,zt,13);box(x0+.05,y0+.05,zt-.16,x1-.05,y1-.05,zt-.06,13);
+{const x0=25.4,x1=31.1,y0=16.95,y1=17.75,zt=DAZ+.76;box(x0,y0,zt-.06,x1,y1,zt,67,OAK);box(x0+.05,y0+.05,zt-.16,x1-.05,y1-.05,zt-.06,67,OAK);
  for(const x of [x0+.12,(x0+x1)/2,x1-.12])for(const y of [y0+.12,y1-.12])lathe(x,y,[[DAZ,.055],[DAZ+.1,.055],[DAZ+.14,.035],[DAZ+.3,.045],[DAZ+.38,.065],[DAZ+.46,.045],[zt-.16,.04]],13,null,8);
  box(x0-.03,y0-.03,zt,x1+.03,y1+.03,zt+.006,16);py(y0-.03,-1,x0-.03,x1+.03,zt-.24,zt+.006,16);for(const x of [x0-.03,x1+.03])px(x,x<28?-1:1,y0-.03,y1+.03,zt-.24,zt+.006,16);
- for(let i=0;i<7;i++)ghPlace(25.75+i*.8,17.48,zt+.006,PI);BOXES.push([x0-.3,y0-.3,x1+.3,y1+.3,DAZ])}
+ for(let i=0;i<7;i++)ghPlace(25.75+i*.8,17.48,zt+.006,PI);ghClaret(27.6,17.15,zt+.006);ghDecanter(29.0,17.12,zt+.006);BOXES.push([x0-.3,y0-.3,x1+.3,y1+.3,DAZ])}
 {const x=31.68,y=16.85,z=DAZ;box(x-.24,y-.2,z,x+.24,y+.2,z+.06,13);lathe(x,y,[[z+.06,.09],[z+.12,.065],[z+.5,.05],[z+.56,.07],[z+.62,.05],[z+.98,.055],[z+1.02,.08]],13,null,10);
  const A0=[x-.3,y-.22,z+1.18],A1=[x+.3,y-.22,z+1.18],B1=[x+.3,y+.2,z+1.0],B0=[x-.3,y+.2,z+1.0];quad(A0,A1,B1,B0,13);quad(B0,B1,A1,A0,13);
  for(const s of [-1,1])quad([x+s*.3,y-.22,z+1.18],[x+s*.3,y+.2,z+1.0],[x+s*.3,y+.2,z+.95],[x+s*.3,y-.22,z+.95],13);
@@ -142,9 +181,9 @@ box(DAX0,DAY0-.32,Z0+.16,DAX1,DAY0-.28,Z0+.19,13);box(DAX0,DAY0-.02,DAZ-.02,DAX1
 
 // ---------- the tables: three long oak boards on trestles, a bench either side; places laid at one, jugs on all ----------
 for(const x of GTX){const zt=GTZ;
- box(x-.425,GTY0,zt-.06,x+.425,GTY1,zt,13);box(x-.37,GTY0+.06,zt-.15,x+.37,GTY1-.06,zt-.06,13);box(x-.05,GTY0+.25,Z0+.2,x+.05,GTY1-.25,Z0+.3,13);
- for(const y of GTS){box(x-.3,y-.045,Z0+.07,x+.3,y+.045,zt-.15,13);box(x-.36,y-.08,Z0,x+.36,y+.08,Z0+.07,13)}
- for(const s of [-1,1]){const bx=x+s*.72;box(bx-.16,GTY0+.1,Z0+.41,bx+.16,GTY1-.1,Z0+.45,13);for(const y of GTS)box(bx-.13,y-.03,Z0,bx+.13,y+.03,Z0+.41,13);box(bx-.02,GTY0+.3,Z0+.13,bx+.02,GTY1-.3,Z0+.19,13)}
+ box(x-.425,GTY0,zt-.06,x+.425,GTY1,zt,67,OAK);box(x-.37,GTY0+.06,zt-.15,x+.37,GTY1-.06,zt-.06,67,OAK);box(x-.05,GTY0+.25,Z0+.2,x+.05,GTY1-.25,Z0+.3,67,OAK);
+ for(const y of GTS){box(x-.3,y-.045,Z0+.07,x+.3,y+.045,zt-.15,67,OAK);box(x-.36,y-.08,Z0,x+.36,y+.08,Z0+.07,67,OAK)}
+ for(const s of [-1,1]){const bx=x+s*.72;box(bx-.16,GTY0+.1,Z0+.41,bx+.16,GTY1-.1,Z0+.45,67,OAK);for(const y of GTS)box(bx-.13,y-.03,Z0,bx+.13,y+.03,Z0+.41,67,OAK);box(bx-.02,GTY0+.3,Z0+.13,bx+.02,GTY1-.3,Z0+.19,67,OAK)}
  for(const y of [9.3,13.9])ghJug(x+.05,y,zt);BOXES.push([x-1.13,GTY0-.3,x+1.13,GTY1+.3,Z0])}
 // the middle table half laid for supper by the boy on hall duty: six places a side, the rest of the plates stacked, a tray
 {const x=GTX[1],zt=GTZ;for(let i=0;i<6;i++){const y=8.45+i*.62;ghPlace(x-.24,y,zt,-PI/2);ghPlace(x+.24,y,zt,PI/2)}
@@ -187,7 +226,7 @@ for(const [y,r] of [[9.465,A.board],[14.735,A.honour2]])pic('x',GHX0,1,y,Z0+4.85
  ghWall('y',-EHY,1,EHX0,EHX1,Z0,EHZC,[],dado);
  ghWall('x',EHX1,-1,-EHY,EHY,Z0,EHZC,[[-EDW/2-.68,EDW/2+.68,Z0,Z0+EDH+.78]],dado);
  for(const [ax,p,d,u,v] of [['x',EHX0,1,-EHY,-W/2-.2],['x',EHX0,1,W/2+.2,EHY],['y',EHY,-1,EHX0,EHX1],['y',-EHY,1,EHX0,EHX1]])onWall(ax,p,d,0)(0,.03,u,v,Z0+2.88,Z0+2.92,13);
- pz(Z0,EHX0,-EHY,EHX1,EHY,69);down(EHZC,EHX0,-EHY,EHX1,EHY,7);
+ pz(Z0,EHX0,-EHY,EHX1,EHY,69);down(EHZC,EHX0,-EHY,EHX1,EHY,7);ghRug(31.55,0,2.0,2.85,Z0+.012,78,0);
  // a plaster rose in the middle of the ceiling, the lantern on it (props); a lamp on the porter's desk
  lathe(31.55,0,[[EHZC,.0],[EHZC,.42],[EHZC-.03,.4],[EHZC-.05,.3],[EHZC-.04,.2],[EHZC-.07,.12],[EHZC-.08,.0]],16,null,20);lamp([31.55,0,3.5],.7,[1,.78,.5]);GHGLOWS.push({p:[31.55,0,3.5],s:.5,c:[.42,.3,.15]});lamp([33.55,-2.75,Z0+1.25],.22,[1,.8,.55]);
  // over the ceiling and outside the east wall: the skin that keeps the shadow map honest
@@ -220,10 +259,11 @@ for(const [y,r] of [[9.465,A.board],[14.735,A.honour2]])pic('x',GHX0,1,y,Z0+4.85
 {const y=-2.75,z=Z0+2.0,w=1.2,h=1.17,B=onWall('x',EHX0,1,y);B(0,.06,-w/2-.14,w/2+.14,z-h/2-.12,z+h/2+.1,57);B(0,.1,-w/2-.2,w/2+.2,z+h/2+.1,z+h/2+.2,57);B(0,.14,-w/2-.16,w/2+.16,z-h/2-.2,z-h/2-.12,57);
  panel('x',EHX0,1,.064,y-w/2,y+w/2,z-h/2,z+h/2,8,T(GA.memorial));B(.06,.2,-.4,.4,z-h/2-.34,z-h/2-.3,57);
  for(let i=0;i<24;i++){const a=i/24*2*PI,q=[EHX0+.17,y+.13*cos(a),z-h/2-.17+.13*sin(a)];ball(q,i%3?.026:.03,i%3?45:34,C(i%3?13:7),0,4,6)}
- // a brass picture light over the founder
- const F=onWall('x',EHX0,1,2.7);F(0,.04,-.08,.08,Z0+3.05,Z0+3.17,5);rod([EHX0+.04,2.7,Z0+3.12],[EHX0+.22,2.7,Z0+3.2],.008,5,null,5);box(EHX0+.17,2.35,Z0+3.17,EHX0+.27,3.05,Z0+3.23,5)}
+ // (the founder's picture light: GHHANG)
+}
 // north wall: two chairs for visitors under the board that says where everything is, the Headmaster's door, the School Office's hatch with its bell
-{pic('y',EHY,-1,29.62,Z0+1.95,.6,.71,T(GA.direct),13,.045);
+{pic('y',-EHY,1,31.95,Z0+1.9,.6,.71,T(GA.direct),13,.045);          // (the board moved to the south wall for Nevada Falls: wing rooms, fix-school-2)
+ 
  shutDoor('y',EHY,-1,31.2,Z0,null,.92,2.25);panel('y',EHY,-1,.035,30.98,31.42,Z0+1.5,Z0+1.6,8,T(GA.head));
  const c=33.3,k=.45,z0=Z0+.98,z1=Z0+1.72,B=onWall('y',EHY,-1,c);for(const s of [-1,1])px(c+s*k,-s,EHY,EHY+.2,z0,z1,32);down(z1,c-k,EHY,c+k,EHY+.2,32);
  for(const s of [-1,1])box(c+s*k/2-k/2,EHY+.17,z0,c+s*k/2+k/2,EHY+.2,z1,64);box(c-.02,EHY+.15,z0,c+.02,EHY+.2,z1,13);for(const s of [-1,1])box(c-k,EHY+.15,s<0?z0:z1-.03,c+k,EHY+.2,s<0?z0+.03:z1,13);
@@ -266,14 +306,14 @@ const ghFloor=(x,y)=>{if(y>=TY-.02&&y<GHY0&&x>GDX0-.05&&x<GDX1+.05)return Z0;
 // the furniture from ../../props (called by wing.js once the pack is there): portraits, chests, chairs, candelabra, lanterns, the trophies, a plant
 function ghProps(props){const P=(n,...a)=>props.index[n]?props.put(n,...a):null,solidZ=(n,x,y,z,h,o={})=>{if(!props.index[n])return null;const k=props.boxes.length,it=props.put(n,x,y,z,h,{...o,solid:true});for(const b of props.boxes.slice(k))BOXES.push([...b,z]);return it},solid=(n,x,y,z,h,o)=>solidZ(n,x,y,z,h,o);
  // over the high table three headmasters (Marsh, Larkspur, Vane); on the west piers the First Visitor and a benefactor. The museum portraits carry their own plates (../../props/README.md)
- for(const [id,x] of [['A-06',25.3],['A-16',28.25],['A-15',31.2]])P('pic_'+id,x,GHY1-.004,id==='A-16'?5.62:4.65,PI,{s:1.3});
- for(const [id,y] of [['A-01',9.465],['A-07',14.735]])P('pic_'+id,GHX0+.004,y,2.6,PI/2,{s:1.12});
- for(const y of [9.465,14.735]){const c=solid('commode',GHX0+.31,y,Z0,PI/2);if(c){props.on(c,'candelabra_small',-.38,0,0);props.on(c,'books',.3,.04,.08,{s:.8})}}
+ hangPics(props,GHHANG);          // the headmasters, the founder, Nevada Falls (GHHANG)
+ for(const y of [9.465,14.735]){const c=solid('commode',GHX0+.31,y,Z0,PI/2);if(c){props.on(c,'candelabra_small',-.38,0,0);if(y<12)props.on(c,'books',.3,.04,.08,{s:.8});else props.on(c,'obj_G-04',.32,0,0,{s:.8})}}
+ solid('obj_G-03',GHX1-.26,16.2,Z0,-PI/2);P('obj_G-11',28.3,17.12,DAZ+.766,0,{s:.75});
  // the high table's chairs, its candelabra
  for(let i=0;i<7;i++)solidZ('hall_chair',25.75+i*.8,18.2,DAZ,PI,{s:.95});for(const x of [26.95,29.55])P('candelabra',x,17.33,DAZ+.766,0,{s:.9});
  for(const x of GTX)for(const y of [9.8,13.4])P('lantern',x,y,6.1,0,{s:1.3});
  // the entrance hall: the founder (Lord Ansel Redmayne), its lantern, two hall chairs, the porter's chair and his lamp, cups in the cabinet, a tree in a pot by the door
- P('pic_A-02',EHX0+.004,2.7,Z0+2.05,PI/2,{s:1.12});P('lantern',31.55,0,EHZC,0,{s:1.05});
+ P('lantern',31.55,0,EHZC,0,{s:1.05});
  for(const x of [29.25,29.95])solid('hall_chair',x,EHY-.4,Z0,PI);solid('hall_chair',33.15,-3.55,Z0,0,{s:.95});P('oil_lamp',33.55,-2.75,Z0+.98,0,{s:.9});
  for(const [n,x] of [['obj_G-11',29.65],['obj_G-12',30.35],['obj_G-13',31.05]])P(n,x,-EHY+.22,Z0+1.32,0,{s:n==='obj_G-12'?.7:.95,shadow:.3,solid:false});
  solid('plant_tree',33.8,2.35,Z0,.8,{s:.9})}

@@ -169,6 +169,11 @@ const inHall=(x,y,z,m=.3)=>{const [u,v]=hallUV(x,y);return z<HALL.H+1&&u>-2.2-m&
  // low brush just over the brow round the terrace and the parking, so the edge is ragged, not a line
  {const sh=(x,y,z,t)=>shrub(x,y,z-.15,t*.45);tall=0;at(70,2,16,sh);tall=1}
  at(60,3,180,oak);at(26,10,240,pine);
+ // w3-mountain: the near cover filled in. Bunch grass and young chamise in the first thirty metres off the brow (the views stay open: tall=0 keeps
+ // only the low things there), more chaparral down the shoulders, outcrops of the mountain's grey rock breaking the slope, a few more oaks framing it
+ {const tuft=(x,y,z,t)=>{const s=.3+.35*t;for(let i=0;i<3;i++)blob(x+rr2(-.35,.35),y+rr2(-.35,.35),z-.05,rr2(.18,.30)*s*2,rr2(.18,.30)*s*2,rr2(.35,.6)*s,FOLI,{e1:.6,e2:1,nu:6,nv:4,jit:.3,js:r2()*9,u:.55+r2()*.45,v:2/3})};
+  tall=0;at(520,.8,32,tuft);at(160,1.5,40,(x,y,z,t)=>shrub(x,y,z-.1,t*.7));at(220,40,260,shrub);tall=1;
+  at(18,8,90,(x,y,z,t)=>rock(x,y,z-.4,.6+.4*t));at(24,30,200,oak)}
  // the firs: the north-east side, below, where the mountain runs toward the redwoods
  for(let k=0,t=0;k<60&&t<3000;t++){const a=rr2(-30,100)*D2R,r=rr2(90,420),x=9+r*cos(a),y=-11+r*sin(a);if(!free(x,y,40))continue;fir(x,y,groundZ(x,y),r2());k++}}
 // the lighthouse on the far shore of the strait (south-west, 3.8 km), its light going round: a flash every few seconds (story's clock)

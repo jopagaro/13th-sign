@@ -1,0 +1,14 @@
+{
+"wait": 6000,
+"who": "W.leo",
+"setup": "(()=>{const L=W.leo;W.ph='walk';W.busy=true;Object.assign(L,{hide:0,ride:null,go:null,auto:1,ghost:1,z0:.62,down:1,lph:null,still:0});L.w={stand:1};W.cine=null;W.shot=null;walkTo(L,[[L.s,L.x-4.5]],null,true);return [L.s,L.x,L.a,L.z0]})()",
+"each": "W.shot=null;W.cine=null",
+"segs": [
+{
+"name": "down",
+"n": 120,
+"cam": null,
+"shoot": 2
+}
+]
+}

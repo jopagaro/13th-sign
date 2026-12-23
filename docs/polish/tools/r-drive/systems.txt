@@ -1,0 +1,38 @@
+ok   mission: start, objective, step and complete
+ok   mission: complete(id) for another step only records it
+ok   mission: objective override and tasks
+ok   Friday: the packed script source matches the writing folder
+ok   Friday: the room check and Charlie remember the race, patrol and Vera
+ok   Friday: the Altair shortcut carries progress without replacing Continue
+ok   mission: the last beat, after bed
+ok   mission: a run that starts and ends elsewhere, switched by RUN
+ok   transition: pages two folders deep, and PLAY.html beside the folders
+ok   save/load: a page opened with #alone leaves the saved run as it is
+ok   save/load: a carried run survives a page with its own escape() (the fire escapes on the road to Siberia)
+ok   Saturday: Friday goes on to it, on the right day, and the race is followed by lunch on the same page
+ok   Saturday: Virgo hands over to the school page, home and to bed, and the day ends
+ok   mission: the whole run, shared localStorage
+ok   mission: the whole run, every race lost
+ok   mission: the whole run with the steps that are not ready yet
+ok   mission: a page that plays two steps goes from one to the other without loading
+ok   mission: the whole run, localStorage blocked (state rides in the hash)
+ok   mission: the whole run, localStorage private to each file
+ok   transition: a stale save in a private store loses to the newer hash
+ok   mission: config.skipTodo = false plays a todo step that names a scene, and still skips one that does not
+ok   save/load: Continue takes a save made before the opening page to the same step there
+ok   transition: a plain #next= or #from= link to another page leaves the saved run alone
+ok   transition: with no mission, goal() follows #next= and reports false without it
+ok   transition: the hash keeps step, save and next in step
+ok   save/load: round trip through the JSON blob
+ok   save/load: localStorage, then a new page reads it back
+ok   save/load: falls back to the url hash when localStorage throws
+ok   dialogue: runner states, typing, advance, beats, auto and skip
+ok   dialogue: punctuation slows the typing
+ok   dialogue: play() queues, calls onLine, sets busy and the dlg flag
+ok   dialogue: scripts match docs/CAMPAIGN.md word for word
+ok   phone: timed thread, unread badge, read on open, resume after a reload
+ok   phone: routes and the destination picker
+ok   clock: moves forward only and rolls over midnight
+ok   input: actions go to dialogue, then phone, then the scene
+
+all 36 passed

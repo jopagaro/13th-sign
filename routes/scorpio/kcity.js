@@ -335,7 +335,8 @@ void matCity(inout vec3 col,inout vec3 alb,inout float soft){
  else if(k==73){vec4 t=texture(city,v,-.5);if(t.a<.4)discard;col=t.rgb*co*(cAmb(z+2.,vec3(0.,0.,1.))*1.6);alb=t.rgb*co*.75;soft=.6;}
  else if(k==75){float f=fwidth(v.x),id=floor(v.x);vec2 q=vec2(fract(v.x)-.5,v.y-.5);float on=.22+1.5*step(fract((id-floor(time*9.))/3.),.4),m=smoothstep(.2,.05,dot(q,q));col=co*.1+mix(vec3(1.5,.92,.4)*on*m,vec3(1.,.6,.26)*.42,smoothstep(.3,.8,f));soft=.3;}
  else if(k==77){float t=texture(road,vec2(w.x+w.y,w.z)*.08).r;vec3 n=facet();col=co*(.6+.6*t)*mix(1.7,.35,clamp(v.y,0.,1.))*(1.+.35*smoothstep(400.,1600.,length(w-eye)))*(.6+.4*abs(dot(n,vec3(.5,-.86,0.))))*(.85+.25*step(.12,abs(fract(v.x)-.5)))+co*cAmb(z,n)*.5;soft=.6;}
- else if(k==78){float t=texture(road,w.xy*.08).r;col=co*(.5+.6*t)*(vec3(.09,.11,.17)+SOD*.05);alb=co*t*1.6;soft=.8;}
+ // (fix-night, polish: roofs read as black voids from the ramp and the aerials) tar in patches, the city's ambient like the walls, wet sheen of the sky
+ else if(k==78){vec3 n=vec3(0,0,1),V=normalize(eye-w),R=reflect(-V,n);float t=texture(road,w.xy*.08).r,p=h2(floor(w.xy/5.3)+vec2(3.1,7.7)),wet=smoothstep(.45,.72,texture(road,w.xy*.021+.31).r);vec3 b=co*(.72+.56*p)*(.62+.5*t);col=b*cAmb(z,n)*1.15+b*SOD*.06+cEnv(R)*(.03+.2*wet)*(.35+.65*pow(1.-abs(V.z),3.));alb=b*1.6;soft=.8;}
  else if(k==80){vec2 q=vec2(v.x/.14,v.y);float f=fwidth(q.x),on=f>.7?step(h2(floor(gl_FragCoord.xy)),.28):step(abs(fract(q.x)-.5),.13+f*.3);if(on<.5&&v.y>.07&&v.y<.93)discard;col=co*cAmb(z,vec3(0.,0.,0.));alb=co;soft=.6;}
  else if(k==81){vec3 n=facet(),V=normalize(w-eye);float F=.2+.75*pow(1.-abs(dot(n,V)),3.);col=co+cEnv(reflect(V,n))*F;soft=.5;}
  else if(k==84){vec2 p=vec2(v.x,v.y);float t=texture(road,p*.09).r,m=texture(road,p*.21+t*.4).r,ve=smoothstep(.03,.0,abs(m-.5))*.5;vec2 f=fract(p/vec2(2.2,1.1));float j=cB(f.x,.006,.994,.006)*cB(f.y,.01,.99,.01);vec3 n=facet(),V=normalize(w-eye);vec3 a=(vec3(.02,.022,.03)+ve*vec3(.06,.07,.1))*(.4+.6*j);col=a*1.2+cEnv(reflect(V,n))*(.035+.4*pow(1.-abs(dot(n,V)),4.))*vec3(.62,.72,1.);alb=a*1.1+vec3(.008);soft=.5;}
@@ -609,7 +610,8 @@ function ctySignals(c,name){
 function ctyTree(p,h=8,r=3.2,o={}){
  const {post,q}=K,z=h*.42,t=[.2,.165,.13],U=ctyUV('leaf'),a0=hsh(p[0],p[1])*3;post(p,add(p,[0,0,z]),.17,t,6,.13,3);
  for(let i=0;i<4;i++){const a=a0+i*1.7;post(add(p,[0,0,z]),add(p,[cos(a)*r*.5,sin(a)*r*.5,h*.7]),.1,t,3,.04,3)}
- for(let i=0;i<7;i++){const a=a0+i*TAU/7*2.3,R=i?r*.42*(.6+.5*hsh(i,p[0])):0,c=add(p,[cos(a)*R,sin(a)*R,h*(.62+.24*hsh(p[1],i))]),w=r*(.62+.25*hsh(i,p[1])),g=mul([1,1,1],.75+.5*hsh(i,h)),d=[cos(a+1.2)*w,sin(a+1.2)*w,0];q(add(sub(c,d),[0,0,w*.85]),add(add(c,d),[0,0,w*.85]),add(add(c,d),[0,0,-w*.85]),add(sub(c,d),[0,0,-w*.85]),g,73,i%2?U:[U[2],U[1],U[0],U[3]])}
+ // fix-trees: a London plane's crown, not a lollipop: eighteen smaller clumps over an upright oval, darker inside and below, lighter on top
+ for(let i=0;i<18;i++){const a=a0+i*2.39996,f=sqrt((i+.5)/18),R=r*.78*f*(.75+.4*hsh(i,p[0])),up=hsh(p[1],i),c=add(p,[cos(a)*R,sin(a)*R,h*(.56+.34*up*(1-.45*f))]),w=r*(.34+.14*hsh(i,p[1])),g=mul([.92,1,.9],(.58+.3*up+.18*f)*(.85+.3*hsh(i,h))),b=a+.6+hsh(i,7)*1.5,d=[cos(b)*w,sin(b)*w,0];q(add(sub(c,d),[0,0,w*.85]),add(add(c,d),[0,0,w*.85]),add(add(c,d),[0,0,-w*.85]),add(sub(c,d),[0,0,-w*.85]),g,73,i%2?U:[U[2],U[1],U[0],U[3]])}
  if(o.grate!==false){const F=K.frameAt(p,o.h||0);K.box(F,-.8,-.8,-.02,.8,.8,.04,[.06,.065,.07],71)}
  if(o.lights){const n=10;for(let i=0;i<n;i++){const a=i*2.4,y=.3+i/n*z;K.q(add(p,[cos(a)*.2-.18,sin(a)*.2,y+.18]),add(p,[cos(a)*.2+.18,sin(a)*.2,y+.18]),add(p,[cos(a)*.2+.18,sin(a)*.2,y-.18]),add(p,[cos(a)*.2-.18,sin(a)*.2,y-.18]),[.9,.65,.35],100)}for(let i=0;i<9;i++){const a=a0+i*.7,R=r*.75;K.glow(add(p,[cos(a)*R*hsh(i,3),sin(a)*R*hsh(3,i),h*(.5+.4*hsh(i,9))]),[1,.72,.38],.34,200)}}
 }
@@ -1089,14 +1091,22 @@ function ctyAltair(){
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
  K.group({from:8400,to:8900,far:440},()=>{for(let i=0;i<4;i++){const s=8816+i*15;ctyString(at(s,-13.2,9.6),at(s+(i%2?5:-5),13.2,9.2),30,1.7,[.16,.36,1.5],.75);ctyLit(at(s,0,7),[.14,.32,1],.75+.15*i,13)}});
  K.group({from:8640,to:9000,far:230},()=>{for(const y of [8.6,14.2,19.2,35.2,43.8,49.4,55])ctyPut('meter',ctyS0+y,9.7);for(const y of [10.5,21,34,46,57])ctyPut('meter',ctyS0+y,-9.7);for(const [y,x] of [[12.6,10.1],[58.2,10.1],[24.6,-10.1]])ctyPut('bin',ctyS0+y,x);ctyPut('hydrant',ctyS0+51.6,9.9)});
- // --- far end: a floodlit tower of Ascension Bridge, orange-red steel, stands over the street ---
+ // --- far end (w3-links, 23 Dec: one world): Marlowe Street runs on south-west, away from the bridge (which is behind, north-east, where the
+ // road came in), toward Kessler Street and the docks on the inner harbour (WORLD-ATLAS §0, map v2b). So what stands over the street's end is
+ // the container quay: three ship-to-shore cranes along it, booms out over the water to the right (west), floodlit, red lamps on top, and stacks
+ // of containers below. (Until now a tower of Ascension Bridge stood here, ahead of Altair, while the real bridge is 2 km behind.) ---
  const p=at(9500,0),B=K.frameAt([p[0],p[1],cityZ],heading(9500));ctyTake([B(-46,30,0),B(46,30,0),B(46,240,0),B(-46,240,0)].map(p=>[p[0],p[1]]));
- K.group({from:8560,far:2700,flat:0},()=>{const h=176,c=[1.75,.56,.27],T=(u0,u1,v0,v1,z0,z1)=>{for(const [a,e,v] of [[u0,u1,v0]])q(B(a,v,z1),B(e,v,z1),B(e,v,z0),B(a,v,z0),c,77,[.5,z1/h*.8,.5,z0/h*.8]);for(const [u,x,y,s] of [[u0,v1,v0,.6],[u1,v0,v1,.6]])q(B(u,x,z1),B(u,y,z1),B(u,y,z0),B(u,x,z0),mul(c,s),77,[.5,z1/h*.8,.5,z0/h*.8])};
-  for(const e of [-1,1]){T(e*16-3.4,e*16+3.4,36,44,0,h*.45);T(e*16-2.8,e*16+2.8,36.6,43.4,h*.45,h*.8);T(e*16-2.2,e*16+2.2,37.2,42.8,h*.8,h);glow(B(e*16,33,h+3),[1,.08,.04],9,3000);ctyBeacon(B(e*16,36,0),h+3,2)}
-  for(const z of [.3,.55,.8,.97])T(-16,16,37.5,42.5,h*z-4,h*z+3);
-  for(const e of [-1,1])for(const [v0,z0,v1,z1,g] of [[-190,10,40,h,26],[40,h,230,44,20]]){let a=null;for(let i=0;i<=14;i++){const t=i/14,n=B(e*15.5,mix(v0,v1,t),mix(z0,z1,t)-g*4*t*(1-t));if(a){post(a,n,.4,[.34,.12,.07],3);if(i%2)glow(n,[1,.75,.42],1.7,1500)}a=n}}
-  for(let v=6;v<230;v+=20)for(const e of [-1,1]){post(B(e*11,v,0),B(e*11,v,9),.1,ctyDARK,3);glow(B(e*10,v,9),SODl,2.2,1500)}
-  q(B(-12,240,.02),B(12,240,.02),B(12,-2,.02),B(-12,-2,.02),[.15,1,0],82,[-12,240,12,-2])});
+ K.group({from:8560,far:2700,flat:0},()=>{const ST=[.44,.47,.52],L=(a,b,r=.8)=>post(B(...a),B(...b),r,ST,4);
+  const crane=(u,v)=>{for(const du of [-7,7])for(const dv of [-9,9])L([u+du,v+dv,0],[u+du,v+dv,44],1);
+   for(const dv of [-9,9])L([u-7,v+dv,44],[u+7,v+dv,44]);for(const du of [-7,7])L([u+du,v-9,44],[u+du,v+9,44]);
+   for(const dv of [-3,3]){L([u-30,v+dv,49],[u+64,v+dv,49],.7);L([u-7,v+dv,44],[u,v+dv,70],.6);L([u+7,v+dv,44],[u,v+dv,70],.6);L([u,v+dv,70],[u+62,v+dv,50],.22);L([u,v+dv,70],[u-28,v+dv,50],.22)}
+   for(let k=0;k<6;k++)glow(B(u-24+k*17,v,47.6),[1,.8,.5],2.4,2700);glow(B(u,v,72),[1,.08,.04],7,3000);glow(B(u+64,v,50.5),[1,.08,.04],5,3000);ctyBeacon(B(u,v,0),71,1.6)};
+  for(let i=0;i<3;i++)crane(30,70+i*58);
+  // the stacks: rows of containers two to four high, the yard's lamps on tall masts
+  const CC=[[.42,.1,.07],[.1,.2,.32],[.14,.26,.2],[.45,.3,.1],[.36,.36,.38]];
+  for(let r=0;r<4;r++)for(let j=0;j<8;j++){const u=-30+r*7,v=46+j*21,n=2+floor(hsh(r*9+j,711)*3);for(let k=0;k<n;k++)box(B,u,v,k*2.6,u+2.45,v+12.2,k*2.6+2.55,CC[floor(hsh(r*31+j*7+k,712)*5)],5)}
+  for(const [u,v] of [[-36,60],[-36,150],[-8,110],[-8,200]]){post(B(u,v,0),B(u,v,30),.35,ctyDARK,4);glow(B(u,v,30),SODl,6,2700)}
+  });
 }
 // ===== 6 the district behind the fronts, the low quarter round the ramp, and the skyline seen from the bridge =====
 const ctyG=K0=>K0;// (grid axes: the streets run 30 and 120 degrees)
@@ -1216,8 +1226,8 @@ function buildCity(){const n0=PARKED.length;
 // Each branch sets col (what it shows by itself: moon ambience, emission) and alb (what lamps and head lamps light up).
 // Own ranges: 40-49 tunnels.js, 50-59 bridge.js, 60-89 city.js; blended (added light): 100-109 here, 110-119 tunnels, 120-129 bridge, 130-149 city.
 const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec3 c;layout(location=3) in vec4 e;
-uniform mat4 vp;out vec2 v;out vec3 w,co,lt;flat out int k;
-void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);gl_Position=vp*vec4(a,1.);}`,`
+uniform mat4 vp;uniform float time;out vec2 v;out vec3 w,co,lt;flat out int k;
+void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);vec3 p=a;if(k==2||k==22){float t=1.-clamp(b.y,0.,1.),f=dot(p.xy,vec2(.071,.093)),g=.55+.45*sin(time*.21+p.x*.004+p.y*.003);p.xy+=vec2(sin(time*1.27+f)+.4*sin(time*2.9+f*1.7),cos(time*1.05+f*.8))*.12*t*g;}gl_Position=vp*vec4(p,1.);}`,`
 in vec2 v;in vec3 w,co,lt;flat in int k;
 uniform sampler2D road,forest,bark,academy,signs,hall,city,refl,wref;
 uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;
@@ -1253,7 +1263,7 @@ if(k==1){
  a*=1.-.49*smoothstep(hw-.16,hw+1.7,abs(x))*(1.-city*.7)*step(-.5,co.r); // co.r -1: the Academy car park, no shoulders
  float paint=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),line=1.-smoothstep(.06-pw*.4,.071+pw,abs(abs(x)-hw));
  float broken=wd*step(mod(y,12.),4.)*(1.-smoothstep(.055,.085+pw,abs(abs(x)-3.37)));
- a=mix(a,vec3(.9,.60,.161),paint*on*.83);a=mix(a,vec3(.61,.66,.68),on*max(line*(1.-city*.6),broken));
+ a=mix(a,vec3(.9,.60,.161),paint*on*.83*smoothstep(${A.gate-4}.,${A.gate+6}.,y));a=mix(a,vec3(.61,.66,.68),on*max(line*(1.-city*.6),broken));
  // zebra and stop line
  float zeb=co.g*step(.5,fract(x*.8333))*step(abs(x),6.9);a=mix(a,vec3(.64,.67,.68),zeb*(.55+.45*grain));
  // tram rails on Meridian Street

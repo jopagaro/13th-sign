@@ -1,0 +1,66 @@
+keepup ready 1
+eval ["keepup",21.02,0]
+eval [19,"16.1",1,7289,"PERFECT LAUNCH",0]
+shot keepup-00
+eval [58,"26.9",2,7238,"LATE",0]
+shot keepup-01
+eval [142,"27.5",2,7354,"LATE",0]
+shot keepup-02
+eval 1
+shot keepup-hot
+eval 1
+shot keepup-overheat
+scorpio ready 1
+eval ["scorpio",21.02,0]
+eval [30,"22.6",1,8207,"GOOD LAUNCH",0]
+shot scorpio-00
+eval [84,"34.0",1,12449,"GOOD LAUNCH",0]
+shot scorpio-01
+eval [188,"33.8",1,12353,"GOOD LAUNCH",0]
+shot scorpio-02
+eval 1
+shot scorpio-hot
+eval 1
+shot scorpio-overheat
+aries ready 0
+evalerr Error: ReferenceError: GEARBOX is not defined
+    at <anonymous>:10:1
+    at <anonymous>:16:184
+evalerr Error: ReferenceError: r is not defined
+    at <anonymous>:1:2
+shot aries-00
+evalerr Error: ReferenceError: r is not defined
+    at <anonymous>:1:2
+shot aries-01
+evalerr Error: ReferenceError: r is not defined
+    at <anonymous>:1:2
+shot aries-02
+evalerr Error: ReferenceError: r is not defined
+    at <anonymous>:1:7
+    at <anonymous>:1:27
+shot aries-hot
+evalerr Error: ReferenceError: r is not defined
+    at <anonymous>:1:7
+    at <anonymous>:1:34
+shot aries-overheat
+aries LOGS EXC SyntaxError: Identifier 'walkR' has already been declared
+rg ready 1
+eval 1
+eval 1
+shot rg-01-line-revs
+eval [20.696488208616778,5006.4800000000005]
+eval [20.946102721088433,4056.4800000000005]
+eval [21.84335759637189,7.762984551529362,1,5199.999999990667,"GOOD LAUNCH","GOOD LAUNCH"]
+shot rg-02-launch
+eval [23.626457596371917,21.156437311584984,2,5666.078312183107,"PERFECT",1]
+shot rg-03-revs
+eval [24.60975759637192,27.44282594969766,3,5214.271661683895,"PERFECT",2]
+shot rg-04-shift
+eval 1
+shot rg-05-engine-hot
+eval 1
+shot rg-06-overheat
+eval 1
+shot rg-07-overheat-close
+eval 1
+shot rg-08-automatic

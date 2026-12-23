@@ -1,9 +1,10 @@
 # Front-engined 2+2 grand tourer built from a table of curves (S). Used by v10.py and tourer.py, run after kit.py.
 # optional in S: NT, NE, TOPX, DOME, DENT, CRO (how far the crease stands in from the widest line), STW (steering wheel behind the cowl), SY (front seats), MIRROR
-makecol('GT • '+NAME);globals().update(dict(NT=10,NE=[3,3,5],TOPX=None,DOME=None,DENT=None,CRO=.014,STW=.48,SY=-.22,MIRROR=None,NST=76,EX=(),NA=18,NF=4,DBOT=.22,HOLE=None,SKIRT=[]));globals().update(S)
+makecol('GT • '+NAME);globals().update(dict(PLATE=None,EXH=[],CALIP=None,COVERS=(),NT=10,NE=[3,3,5],TOPX=None,DOME=None,DENT=None,CRO=.014,STW=.48,SY=-.22,MIRROR=None,NST=76,EX=(),NA=18,NF=4,DBOT=.22,HOLE=None,SKIRT=[]));globals().update(S)
 shut=M('Shut line',SHUT,.05,0);mesh_blk=M('Grille mesh','0b0b10',.03,0)
 stop=M('Tail lamps','bc020a',0,6,glow=1);stopc=M('Tail lamp core','ff1a10',0,6,glow=1.6);stopd=M('Tail lens dark','8e040a',0,6,glow=.6)
-head=M('Head lamps','fff0c8',0,7,glow=3);lens=M('Lamp lens','8f9298',.5,2);ambr=M('Indicator','ff8a1e',0,7,glow=1.1)
+head=M('Head lamps','fff0c8',0,7,glow=3);lens=M('Lamp lens','a6a49c',.5,7);   # r-cars: the reflector round each projector is lamp (k 7): it lights up with the lamps at night
+ambr=M('Indicator','ff8a1e',0,7,glow=1.1)
 plate=M('Plate','b9b3a4',.05,0);alloy=M('Alloy',WHEEL[1],.5,WHEEL[2] if len(WHEEL)>2 else 3);chrome=M('Chrome','a5a39f',1,2);grey=M('Reversing lens','a08e8c',.2,1)
 hair=M('Driver • hair',HAIR,.03,0);skin_=M('Driver • skin',SKIN,0,0);coat=M('Driver • jacket',COAT,.05,8)
 root=pivot(NAME.upper()+' • line and heading');body=pivot('GT • sprung chassis',root)
@@ -50,6 +51,9 @@ for s in (-1,1):
  path3([(s*(x-.004),MIR+.050,z+.018),(s*(x+.050),MIR+.028,z+.040),(s*(x+.125),MIR-.004,z+.070)],[(.030,.0085),(.023,.0075),(.018,.0075)],blk,8)
  ball(m,(.094,.050,.055),rosso,16,10,k=.55);ball(m-Z*.034,(.078,.042,.026),blk,14,6,k=.55);ball(m-Y*.036,(.082,.012,.044),polish,12,6,k=.45)
 DETAIL()
+# r-cars: the plate's number, and clear covers over the lamp units (COVERS: (kind, centre, rx, rz, rot, k, n, front, red))
+if PLATE:platetext(PLATE[0],PLATE[4] if len(PLATE)>4 else (lambda x,z:hull.end_pt(x,z,False,.017)),PLATE[1],PLATE[2],PLATE[3])
+for kind,c,rx,rz,rot,kk,n,front,red in COVERS:oval(kind,c,rx,rz,tailcover if red else cover,rot=rot,k=kk,n=n,front=front,out=.019,rings=5)
 done('GT • bodywork and lamps',body)
 CREATED[-1].data.use_auto_smooth=True;CREATED[-1].data.auto_smooth_angle=rad(40)
 # ---- glasshouse
@@ -88,4 +92,4 @@ ball((dx,dy-.02,dz+.06),(.078,.094,.115),skin_,14,10);ball((dx,dy-.04,dz+.085),(
 ball((dx,dy-.03,dz-.29),(.225,.12,.24),coat,16,10,k=.8);tube((dx,dy-.03,dz-.12),(dx,dy-.02,dz),.052,skin_,8)
 for s in (-1,1):path3([(dx+s*.205,dy,dz-.17),(dx+s*.24,dy+.17,dz-.31),(dx+s*.15,CY1-STW-.02,bz-.05)],[.056,.046,.034],coat,8)
 done('GT • driver',body)
-META=dict(title=TITLE,wheelR=WR,wheelbase=round(FA-RA,3),frontAxle=FA,rearAxle=RA,track=[TF,TR],size=[round(2*(W(RA)-(DENT(RA,.70) if DENT else 0)),2),round(Y1-Y0,2),round(RZ(-.1)+.03,2)],lamps=LAMPS,exhaust=[],optional=dict(driver='GT • driver'),seat=[-.033,round(CY1-STW-.331,3),round(bz-.897,3)],who=WHO)
+META=dict(title=TITLE,wheelR=WR,wheelbase=round(FA-RA,3),frontAxle=FA,rearAxle=RA,track=[TF,TR],size=[round(2*(W(RA)-(DENT(RA,.70) if DENT else 0)),2),round(Y1-Y0,2),round(RZ(-.1)+.03,2)],lamps=LAMPS,exhaust=EXH,optional=dict(driver='GT • driver'),seat=[-.033,round(CY1-STW-.331,3),round(bz-.897,3)],who=WHO)

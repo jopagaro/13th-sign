@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|tv|{"times":[2],"post":"JSON.stringify({fans:chunks.length,q:sceneInfo.quads})","views":[["high",[300,-40,60],[700,300,0],60],["camp",[1790,-6,3],[1830,16,1],60],["pond",[2200,4,4],[2240,-46,0],60],["top",[660,4,3],[700,-24,3],60],["rows",[400,-6,2],[430,12,1],55],["oak",[290,-6,2.5],[330,17,4],60]]}

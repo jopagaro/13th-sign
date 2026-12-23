@@ -1,0 +1,30 @@
+keepup-man ready 1
+eval 1
+eval "{\"s\":8770,\"end\":true,\"won\":true,\"time\":202.13333333333333,\"fin\":202.133,\"hits\":0,\"drops\":1,\"at\":[5868],\"gap\":88,\"heat\":0,\"shifts\":[21,21,17,0]}"
+scorpio-man ready 1
+eval 1
+eval "{\"s\":4398,\"end\":true,\"won\":true,\"time\":89.80833333333334,\"fin\":89.808,\"hits\":0,\"drops\":1,\"at\":[2196],\"gap\":37,\"heat\":0,\"shifts\":[13,13,10,0]}"
+libra-man ready 1
+eval 1
+eval "{\"s\":6975,\"end\":true,\"won\":true,\"time\":295.30833333333334,\"fin\":295.308,\"hits\":25,\"drops\":6,\"at\":[1230,1243,2456,2469,2512,2564],\"gap\":null,\"heat\":0,\"shifts\":[6,6,5,0]}"
+capricorn-man ready 1
+eval 1
+eval "{\"s\":4465,\"end\":true,\"won\":true,\"time\":152.34166666666667,\"fin\":152.342,\"hits\":0,\"drops\":0,\"at\":[],\"gap\":16,\"heat\":0,\"shifts\":[42,42,39,0]}"
+rivalry-man ready 0
+eval 1
+eval "{\"s\":4386,\"end\":true,\"won\":true,\"time\":103.03333333333333,\"fin\":103.033,\"hits\":0,\"drops\":0,\"at\":[],\"gap\":56,\"heat\":0,\"shifts\":[17,17,13,0]}"
+rivalry-man LOGS ERR TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+    at clipPart (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/rivalry/The-13th-Sign-Rivalry.html:7573:18)
+    at clipCut (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes
+aries-man ready 0
+eval 1
+evalerr Error: ReferenceError: GEARBOX is not defined
+    at <anonymous>:10:1
+    at <anonymous>:16:491
+aries-man LOGS EXC SyntaxError: Identifier 'walkR' has already been declared
+leo-man ready 0
+eval 1
+eval "{\"s\":7686,\"end\":true,\"won\":true,\"time\":162.59166666666667,\"fin\":162.592,\"hits\":0,\"drops\":0,\"at\":[],\"gap\":32,\"heat\":0,\"shifts\":[16,16,12,0]}"
+leo-man LOGS ERR TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+    at clipPart (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/leo/The-13th-Sign-Leo.html:9328:18)
+    at clipCut (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/leo/The

@@ -1,0 +1,4 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|tau-oak|{"times":[4],"pilot":"routes/taurus/pilot.js","drive":[0.2,0.45,0.7,0.9]}
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|sag-oak|{"times":[4],"pilot":"routes/sagittarius/pilot.js","drive":[0.3,0.6,0.85]}
+routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn|cap-race|{"times":[4],"pilot":"routes/capricorn/pilot.js","drive":[0.3,0.6,0.9,1.0]}
+routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=cancer|can-oak|{"times":[3,14],"pilot":"routes/cancer/pilot.js","drive":[-2000,-500,700,1600,4040],"post":"[r.s|0,finish,r.end,r.place||null]"}

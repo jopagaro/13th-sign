@@ -1,0 +1,1 @@
+for(const v of [['obl-nw-from-north','yard',[-25,75,30],[-20,30,0],1.1],['obl-nw-from-west','yard',[-85,30,25],[-30,30,0],1.1],['obl-east-front','yard',[85,-5.8,18],[35,-5.8,4],1.1],['obl-north-from-ne','yard',[40,70,30],[0,35,0],1.1]])await free(...v);

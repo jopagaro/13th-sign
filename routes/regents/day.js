@@ -255,6 +255,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const list=visible();let u=use(envPr,TEX);DAYLIGHT.bind(u);bindArrays(u);gl.uniform1f(u.time,t);
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
  A2C(1);for(const c of list)if(!c.blend){dayFade(u,c);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}if(u.dyFade)gl.uniform2f(u.dyFade,1e9,1e9);A2C(0);
+ if(typeof FARWORLD==='object')FARWORLD.page('regents',{});   // w3-farworld: the one far world (routes/shared/farworld.js)
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
  if(typeof drawGulls==='function')drawGulls(t,s);

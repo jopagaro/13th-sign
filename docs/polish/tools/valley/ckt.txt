@@ -1,0 +1,2 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|ckt|{"times":[],"post":"(()=>{let a=0,b=0,c=0,k=0;for(let i=0;i<120;i++)for(let j=0;j<120;j++){const x=-2400+i*30,y=-2400+j*30;a+=ground(x,y);b+=gNear;c+=gS;k+=keepOff(x,y)?1:0}return JSON.stringify({a,b,c,k,q:sceneInfo.quads})})()"}
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|cks2|{"times":[],"post":"(()=>{let k=0;for(let i=0;i<200;i++)for(let j=0;j<200;j++){if(keepOff(-4200+i*27,-1800+j*54))k++}return JSON.stringify({k,q:sceneInfo.quads})})()"}

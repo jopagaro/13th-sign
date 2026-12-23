@@ -1,0 +1,1 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|sp2|{"times":[],"post":"JSON.stringify({o:at(7600),h:heading(7600),pier:chunks.filter(c=>c.far===1800).map(c=>[c.c.map(v=>v|0),c.rad|0,c.n])})","views":[["pierhigh",[7560,-20,60],[7600,-90,0],60]]}

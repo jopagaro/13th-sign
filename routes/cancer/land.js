@@ -39,7 +39,8 @@ function ground(x,y){
   else h=mix(-.45,-7,sm(C+bw,C+bw+45,e));
   // a shelf of rock where there is no sand: reefs, ledges, rocks awash
   if(e>C-1)h+=(1-b)*max(0,vn(x*.21,y*.21)*.7+vn(x*.6,y*.6)*.3-.42)*4.2*sm(C+bw+16,C+bw+3,e)}
- else{const e=max(0,u-8.5);h=z0-.3+(climb>0?70*(1-exp(-e*climb/70)):0)+(n1*7+n2*2)*sm(12,40,u)}
+ else{const e=max(0,u-8.5);h=z0-.3+(climb>0?70*(1-exp(-e*climb/70)):0)+(n1*7+n2*2)*sm(12,40,u);
+  const cg=sm(.75,1.2,climb)*sm(10.5,17,u);if(cg>0)h+=cg*((vn(x*.11+5,y*.11)-.5)*6+(vn(x*.37,y*.37+3)-.5)*2.2+max(0,vn(x*.06+1,y*.06)-.55)*9)}   // w3-coast: the Big Sur cut's face is crags and buttresses, not one smooth ramp
  if(dn>130){const far=u<0?-8:z0+70*(1-exp(-(dn-8)*.28/70))+(vn(x*.004,y*.004)-.5)*120*sm(150,400,dn);h=mix(h,far,sm(130,260,dn))}
  // the Solarium: deck and parking level with the road, the beach under the deck, then the water
  const so=SOLAREA(x,y);if(so)h=mix(h,so[0],so[1]);
@@ -193,7 +194,7 @@ function stack(x,y,r,h,id){const n=11,R=[],rings=7;for(let j=0;j<=rings;j++){con
  K.group({blend:1,flat:1,far:3200},()=>{const X=[0,2,5,9,14];for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,o=(t,x)=>[x0+cos(t)*(r*1.2+x),y0+sin(t)*(r*.96+x),.05],x0=x,y0=y;for(let k=0;k<X.length-1;k++)K.q4(o(a,X[k]),o(b,X[k]),o(b,X[k+1]),o(a,X[k+1]),[X[k],a*r],[X[k],b*r],[X[k+1],b*r],[X[k+1],a*r],[1.2,1,1,.55],3,[0,0,1])}})}
 function stacks(){K.group({far:5000},()=>{for(const [s,e,r,h] of [[262,14,4.5,13],[300,30,2.6,8],[640,10,3.4,11],[1010,18,5,16],[1062,36,2.2,6],[1420,16,3.8,10],[1960,22,4.2,12],[2040,40,2.5,7],[-420,26,3.5,9],[-880,18,2.8,8],[-2050,55,5,18],[-1940,82,3.5,12],[-1720,48,6,22],[-1650,96,3,9],[-1480,62,4.5,15],[-1300,44,3.2,10],[-1180,70,5,17],[-2860,30,2.6,7]]){
   let w=8;while(w<300&&ground(...at(s,-w).slice(0,2))>-1.2)w+=2;const p=at(s,-w-e);stack(p[0],p[1],r,h,s);K.put()}})}
-function far(){
+function far(){if(typeof FARWORLD==='object')return;   // w3-farworld: the shared far world draws the real land beyond (routes/shared/farworld.js)
  // across the water to the north: the coast going on, headland behind headland, each paler and bluer in the haze; the near ones keep a little of the hills' gold.
  // Each ridge ends in steep bluffs where the headlands drop to the sea, and the foot of each is lost in the marine layer (paler at the bottom)
  K.group({far:2.5e4,flat:1},()=>{const O=at(A.j);for(const [R0,h0,n,c] of [[3400,130,6,[.42,.44,.32]],[4700,190,5,[.44,.52,.48]],[6200,270,4,[.50,.60,.64]],[8000,380,3.2,[.56,.66,.76]],[9800,540,2.4,[.62,.72,.86]]]){

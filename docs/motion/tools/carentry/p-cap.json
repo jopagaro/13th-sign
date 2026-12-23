@@ -1,0 +1,13 @@
+[
+ {
+  "name": "cap-after",
+  "url": "routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-after",
+  "wait": 0,
+  "steps": [],
+  "frames": 60,
+  "every": 150,
+  "tel": false,
+  "probe": "(()=>{const e=W.eli;return [+W.t.toFixed(2),W.ph,+RDOOR.L.toFixed(3),+e.s.toFixed(3),+e.x.toFixed(3),+e.a.toFixed(3),+(e.lift||0).toFixed(3),e.hide?1:0,e.dr?(e.dr.out+':'+e.dr.t.toFixed(2)+(e.dr.inGap?'g':'')):'',e.ride?e.ride.t.toFixed(2):'']})()",
+  "probeEvery": 1
+ }
+]

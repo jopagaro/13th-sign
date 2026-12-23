@@ -1,0 +1,26 @@
+== routes/regents/The-13th-Sign-The-Regents.html rg
+ready 1 4700
+shot rg-s0300-gates-ahead.jpg
+shot rg-s0400-gates-back.jpg
+shot rg-s0735-fork.jpg
+shot rg-s0735-fork-high.jpg
+shot rg-s2920-halefarm-junc.jpg
+shot rg-s2950-halefarm-high.jpg
+shot rg-s3020-halefarm-back.jpg
+shot rg-s4600-cove.jpg
+shot rg-s4825-stop.jpg
+shot rg-s4900-beyond.jpg
+== routes/rivalry/The-13th-Sign-Rivalry.html rv
+ready 1 4386
+shot rv-s1700-halefarm-up.jpg
+shot rv-s1772-halefarm-high.jpg
+== routes/keep-up/The-13th-Sign-Keep-Up.html ku
+ready 1 8770
+shot ku-s3560-tunnel1-approach.jpg
+shot ku-s3600-tunnel1-high.jpg
+shot ku-s4760-aschead.jpg
+shot ku-s4780-aschead-high.jpg
+shot ku-s4850-aschead-back.jpg
+shot ku-s6740-ghjoin.jpg
+shot ku-s6760-ghjoin-back.jpg
+shot ku-s8950-past-altair.jpg

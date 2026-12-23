@@ -1,0 +1,7 @@
+// w3-farworld: page bearings (degrees, clockwise from the page's +y) from a page point toward campus targets. node bearing.cjs <page> <s> [...]
+const fs=require('fs'),R=__dirname+'/../../../../';const s=fs.readFileSync(R+'routes/shared/farworld-data.js','utf8');const F=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1));
+const [page,...ss]=process.argv.slice(2);const D=JSON.parse(fs.readFileSync(R+'map3d/data/'+page+'.json'));
+const fr=(t)=>{const K=F.framesS[page];if(!K)return F.frames[page];if(t<=K[0][0])return K[0].slice(1);for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b[0]){let u=(t-a[0])/Math.max(b[0]-a[0],1e-6);u=u*u*(3-2*u);const a0=Math.atan2(a[3],a[1]),a1=Math.atan2(b[3],b[1]);let da=(a1-a0+Math.PI)%(2*Math.PI);if(da<0)da+=2*Math.PI;da-=Math.PI;const an=a0+da*u;return [Math.cos(an),-Math.sin(an),Math.sin(an),Math.cos(an),...[5,6,7].map(k=>a[k]+(b[k]-a[k])*u)]}}return K[K.length-1].slice(1)};
+const T={bridge:[(F.bridge.tw[0][0]+F.bridge.tw[1][0])/2,(F.bridge.tw[0][1]+F.bridge.tw[1][1])/2],dome:F.lm.dome,light:F.lm.light,city:[-1000,-6500],school:F.lm.school};
+for(const t of ss.map(Number)){const q=D.pts.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);const f=fr(t);const X=f[0]*q[1]+f[1]*q[2]+f[4],Y=f[2]*q[1]+f[3]*q[2]+f[5];const al=Math.atan2(f[2],f[0])*180/Math.PI;
+ console.log(page,t,'campus',X.toFixed(0),Y.toFixed(0),Object.entries(T).map(([k,v])=>{const th=Math.atan2(v[0]-X,v[1]-Y)*180/Math.PI;return k+' '+(((th+al)%360+360)%360).toFixed(0)+' '+(Math.hypot(v[0]-X,v[1]-Y)/1000).toFixed(1)+'km'}).join(' | '))}

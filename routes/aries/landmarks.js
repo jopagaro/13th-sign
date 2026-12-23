@@ -35,6 +35,7 @@ function signs(){
  cell('finish',1020,120,(w,h)=>{bg('#101114',w,h);const c=15;for(let i=0;i<68;i++)for(let j=0;j<8;j++)if((i+j)%2){g.fillStyle='#eeeae0';g.fillRect(i*c,j*c,c,c)}g.fillStyle='#a51a22';g.fillRect(270,0,480,120);T('FINISH',515,64,'italic bold 92px Arial','#fff7ea','center',10)});
  cell('longpier',700,120,(w,h)=>{nt('THE LONG PIER',w/2,58,'bold 68px Georgia','#ff9a2a',5,8,630)});
  cell('barque',420,90,(w,h)=>{bg('#1b130c',w,h);g.strokeStyle='#d9b56a';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);T('BARQUE  ALCYONE  ·  1886',w/2,36,'bold 25px Georgia','#f3d9a0');T('MUSEUM SHIP',w/2,66,'bold 18px Arial','#d9b56a','center',5)});
+ cell('siberia',512,330,(w,h)=>KESSLER.stencil(g,w,h));
  cell('cafe',360,90,(w,h)=>{bg('#07090c',w,h);nt('CALYPSO',w/2,46,'italic bold 60px Georgia','#ff6ad0',4.5,4)});
  // --- road signs
  const gs=(n,w,h,f)=>cell(n,w,h,(a,b)=>{bg('#0c5a3c',a,b);g.strokeStyle='#eef4ec';g.lineWidth=5;g.beginPath();g.roundRect(6,6,a-12,b-12,14);g.stroke();f(a,b)});
@@ -118,51 +119,10 @@ function scenery(K){
  const SOD=[1.9,1.0,.38],WARM=[1.85,1.22,.68],COOL=[1.15,1.42,1.72],RED=[1.2,.10,.05];
  const F=n=>32+n,Z=(s,x,z)=>at(s,x,z-height(s)); // Z: height above the sea-front datum instead of above the road
  // ---------- cross-section of the waterfront ----------
- const walkR=s=>s<330?4.6:s<700?6:s<1195?6.6:s<1640?8:s<1690?mix(8,17,sm(1640,1690,s)):s<1870?17:s<1925?mix(17,6,sm(1870,1925,s)):s<2960?6:s<3320?4.6:3.4;
+ const walkR0=s=>s<330?4.6:s<700?6:s<1195?6.6:s<1640?8:s<1690?mix(8,17,sm(1640,1690,s)):s<1870?17:s<1925?mix(17,6,sm(1870,1925,s)):s<2960?6:s<3320?4.6:3.4;
  const landR=s=>s<300?120:s<370?mix(120,46,sm(300,370,s)):s<540?46:s<620?mix(46,13,sm(540,620,s)):0; // 0: the bay starts at the edge of the walk
  const medianAt=s=>s>=645&&s<2172,crossing=s=>[110,1170,1645,2180,2965].some(c=>abs(s-c)<8);
  const TRK=-11.9,OPP0=-16.8,OPP1=-27.4;
- function roadbed(){
-  for(let s=roadStart;s<roadEnd-6;s+=3){
-   setS(s);const b=s+3,l0=-kerbL(s),l1=-kerbL(b),r0=kerbR(s),r1=kerbR(b),cr=crossing(s+1.5),pier=s>=3780;
-   const strip=(xa,xb,ya,yb,n,k,o=0,zz)=>{for(let i=0;i<n;i++){const p=mix(xa,xb,i/n),r=mix(xa,xb,(i+1)/n),p2=mix(ya,yb,i/n),r2=mix(ya,yb,(i+1)/n),z=zz??(k===1&&!o?0:.15);
-     ground(at(b,p2,z),at(b,r2,z),at(s,r,z),at(s,p,z),k,[[p2-o,b],[r2-o,b],[r-o,s],[p-o,s]])}};
-   if(s<4028)strip(l0,r0,l1,r1,9,1);
-   // fix-clipping: the causeway's carriageway and the round are paved at the road's own level (were 15 cm above it: the cars rolled out sunk into them); the walks either side keep their kerb
-   else if(s<4134){strip(-7,7,-7,7,4,10,0,0);for(const e of [-1,1]){const x=e*7;q(at(s,x,.15),at(b,x,.15),at(b,x,-.01),at(s,x,-.01),[.30,.30,.29],5,[0,s*.4,.1,b*.4],mul(unit(sub(at(s,1),at(s,0))),-e))}}
-   const face=(x0,x1,e)=>{q(at(s,x0,.15),at(b,x1,.15),at(b,x1,-.01),at(s,x0,-.01),[.30,.30,.29],5,[0,s*.4,.1,b*.4],mul(unit(sub(at(s,1),at(s,0))),-e))};
-   // right walk
-   const wr=walkR(s),wr2=walkR(b);
-   if(!cr||s>2900&&s<3000||s>1100&&s<1700||s>2100&&s<2200){if(s<4028)face(r0,r1,1)}
-   if(s<4028)strip(r0,r0+wr,r1,r1+wr2,wr>10?5:3,10);
-   // left side
-   if(s<4028){
-    if(cr){
-     const far=medianAt(s)||abs(s-2180)<9||abs(s-1645)<9?-32:-60;for(let i=0;i<5;i++)strip(mix(l0,far,i/5),mix(l0,far,(i+1)/5),mix(l1,far,i/5),mix(l1,far,(i+1)/5),1,1,60)
-    }else if(medianAt(s)){
-     face(l0,l1,-1);strip(-8.4,l0,-8.4,l1,1,10);strip(TRK-3.5,-8.4,TRK-3.5,-8.4,3,13,TRK);strip(OPP0,TRK-3.5,OPP0,TRK-3.5,1,10);
-     strip(OPP1,OPP0,OPP1,OPP0,4,1,(OPP0+OPP1)/2);strip(OPP1-4.8,OPP1,OPP1-4.8,OPP1,2,10)
-    }else{
-     const w=s<330?4.6:s<645?7:s<2960?4:s<3320?4.6:pier?3.4:3;face(l0,l1,-1);strip(l0-w,l0,l1-w,l1,2,10);
-    }
-   }
-   // everything behind the walks: dark yards on the city side, the sea wall on the bay side
-   const back=s<330?-kerbL(s)-4.6:s<645?-14:medianAt(s)||abs(s-2180)<9?-32:s<2960?-11:s<3320?-12:s<3690?-10:mix(-10,-120,sm(3690,3780,s));
-   const deep=s<3330?(s<330?-130:-175):-345;
-   const land=(x0,x1,n,k,alb)=>{for(let i=0;i<n;i++){const p=mix(x0,x1,(i/n)**2),r=mix(x0,x1,((i+1)/n)**2);ground(at(b,p,.12),at(b,r,.12),at(s,r,.12),at(s,p,.12),k,[[p*.1,b*.1],[r*.1,b*.1],[r*.1,s*.1],[p*.1,s*.1]],alb)}};
-   if(s<4010)land(back,deep,5,s>2188&&s<2960?18:5,s>2188&&s<2960?[1.5,1.5,1.5]:[.17,.17,.18]);
-   const lr=landR(s);if(lr)land(r0+wr,lr+r0,3,5,[.10,.10,.10]);
-   const edge=lr?r0+lr:r0+wr,e2=landR(b)?r1+landR(b):r1+wr2;
-   const wall=(x0,x1,e)=>{q(at(s,x0,.15),at(b,x1,.15),Z(b,x1,SEA-.6),Z(s,x0,SEA-.6),[.30,.29,.27],14,UV4,mul(unit(sub(at(s,1),at(s,0))),e));q(at(s,x0,.15),at(b,x1,.15),at(b,x1+.001,.02),at(s,x0+.001,.02),conc,5)};
-   if(s<4028)wall(edge,e2,1);if(s>=3690&&s<4010)wall(back,s+3<3780?mix(-10,-120,sm(3690,3780,s+3)):-120,1);if(pier&&s<4028)wall(-10.4,-10.4,-1);
-   // rails
-   if(s>=560&&s<4020&&!lr&&!(s>=1195&&s<1640)&&!(s>1684&&s<1846)&&!(s>2960&&s<3322)){
-    if(s<3320)rail(s,b,r0+wr-.25,r1+wr2-.25);else parapet(s,b,10.1,1)
-   }
-   if(s>=3320&&s<4128)parapet(s,b,-10.1,-1);if(s>=4020&&s<4128)parapet(s,b,10.1,1);if(s>=4028&&s<4132){wall(10.4,10.4,1);wall(-10.4,-10.4,-1)}
-   if(s>=3330&&s<3780&&0)rail(s,b,-10,-10)
-  }
- }
  const UV4=[0,0,1,1];
  // a second dice for detail that is only drawn in the last pass, so both passes place the same things
  let sd2=9;const rn2=()=>((sd2=Math.imul(1103515245,sd2)+12345|0)>>>0)/4294967296;const pick2=a=>a[floor(rn2()*a.length)%a.length];
@@ -360,116 +320,151 @@ function scenery(K){
   marlowe();
   // its neighbours
   row(-150,-21,x=>kerbR(0)+4.6,1,['stone','glass','brick','ribbon'],{f:[5,16],w:[18,30]});
-  row(43,104,kerbR(60)+4.7,1,['stone','ribbon','glass'],{f:[6,18],w:[18,28]});row(118,236,kerbR(60)+4.7,1,['brick','stone','glass','flats'],{f:[4,14],w:[16,26]});
+  row(43,88,kerbR(60)+4.7,1,['stone','ribbon','glass'],{f:[6,18],w:[18,28]});
   row(-150,-16,-kerbL(0)-4.7,-1,['ribbon','stone','glass'],{f:[6,18],w:[18,28]});
-  row(43,104,-kerbL(40)-4.7,-1,['glass','stone','brick'],{f:[6,20],w:[18,28],on:(M,w,H,s)=>{if(s>40&&s<80)blade(M,0,6,1.6,5.2,'parking',[.3,.5,1.2])}});
-  row(118,330,-kerbL(170)-4.7,-1,['brick','garage','stone','glass'],{f:[3,12],w:[16,26]});
+  row(43,92,-kerbL(40)-4.7,-1,['glass','stone','brick'],{f:[6,20],w:[18,28],on:(M,w,H,s)=>{if(s>40&&s<80)blade(M,0,6,1.6,5.2,'parking',[.3,.5,1.2])}});
   // street wall at the top of the hill, so nothing behind the start is empty
   setS(-145);const E=frame(-140,0,1,PI/2);if(plot(E,-46,46,0,24,0.1)||1)bldg(sub2(E,0,0),-46,46,24,14,'stone',{shops:['lobby','gallery','bar']});
-  for(let s=-132;s<330;s+=33){const own=s=>s>-26&&s<45;setS(s);if(!own(s))acorn(s,kerbR(s)+.7,1);setS(s+16);if(abs(s+16-110)>10&&!own(s+16))acorn(s+16,-kerbL(s+16)-.7,-1);
-   if(s<200){setS(s+8);for(const e of [-1,1]){const x=e*((e>0?kerbR:kerbL)(s+8)+1.1),p=at(s+8,x,.15);if(abs(s+8-20)<46)continue;post(p,add(p,[0,0,3.6]),.1,wood,6,.07,16);tree(add(p,[0,0,2.75]),4.1,2.05,SG.leaf,[.62,.62,.5],3);shadow(frame(s+8,x,1),-.6,.6,-.6,.6,.5,.165);em(at(s+8-.6,x-.6,.165),at(s+8+.6,x-.6,.165),at(s+8+.6,x+.6,.165),at(s+8-.6,x+.6,.165),[.02,.02,.02],8)}}}
-  for(const [s,x] of [[62,1],[-60,1],[150,-1],[190,1]]){setS(s);hydrant(s,x*(7+2.5+.5));bin(s+3,x*(7+2.5+.8))}
-  for(let s=-120;s<205;s+=6.6){setS(s);for(const e of [-1,1]){const k=(e>0?kerbR:kerbL);if(k(s-3)>9.3&&k(s+3)>9.3){const own=s>-34&&s<80;if(!own)meter(s+3,e*(k(s)+.35));if(rnd()<.62&&!own)parked(s,e*8.25,pick(['saloon','saloon','offroad','taxi']),1)}}}
-  setS(100);signals(101,8.0,1);signals(101.2,-8,-1);sign(100,9.4,2.2,1.3,.5,'oneway');
+  for(let s=-132;s<96;s+=33){const own=s=>s>-26&&s<45;setS(s);if(!own(s))acorn(s,kerbR(s)+.7,1);setS(s+16);if(abs(s+16-110)>10&&!own(s+16))acorn(s+16,-kerbL(s+16)-.7,-1);
+   if(s<70){setS(s+8);for(const e of [-1,1]){const x=e*((e>0?kerbR:kerbL)(s+8)+1.1),p=at(s+8,x,.15);if(abs(s+8-20)<46)continue;post(p,add(p,[0,0,3.6]),.1,wood,6,.07,16);tree(add(p,[0,0,2.75]),4.1,2.05,SG.leaf,[.62,.62,.5],3);shadow(frame(s+8,x,1),-.6,.6,-.6,.6,.5,.165);em(at(s+8-.6,x-.6,.165),at(s+8+.6,x-.6,.165),at(s+8+.6,x+.6,.165),at(s+8-.6,x+.6,.165),[.02,.02,.02],8)}}}
+  for(const [s,x] of [[62,1],[-60,1]]){setS(s);hydrant(s,x*(7+2.5+.5));bin(s+3,x*(7+2.5+.8))}
+  for(let s=-120;s<90;s+=6.6){setS(s);for(const e of [-1,1]){const k=(e>0?kerbR:kerbL);if(k(s-3)>9.3&&k(s+3)>9.3){const own=s>-34&&s<80;if(!own)meter(s+3,e*(k(s)+.35));if(rnd()<.62&&!own)parked(s,e*8.25,pick(['saloon','saloon','offroad','taxi']),1)}}}
   // valet cars in the drop-off
   parked(-31,8.3,'saloon',1,PAINTS.black);
  }
- // ---------- 2. under the freeway ----------
- const fx=s=>s<380?118*(1-sm(232,352,s)):-150*sm(600,770,s);
- function freeway(){
-  const D=(s,x,z)=>Z(s,fx(s)+x,z),W=8.7,soff=[.30,.29,.28],side=[.40,.39,.36];
-  for(let s=236;s<768;s+=6){
-   setS(s);const b=s+6;
-   const bar=(x0,x1,z0,z1,c,k=14)=>{const g=(i,j,l)=>D(i?b:s,j?x1:x0,l?z1:z0),n=unit(sub(at(s,1),at(s,0)));
-    q(g(0,0,1),g(1,0,1),g(1,0,0),g(0,0,0),c,k,UV4,mul(n,-1));q(g(1,1,1),g(0,1,1),g(0,1,0),g(1,1,0),c,k,UV4,n);qs(g(0,0,0),g(0,1,0),g(1,1,0),g(1,0,0),c,22,UV4,x1-x0>4?5:1,2,[0,0,-1]);q(g(0,0,1),g(1,0,1),g(1,1,1),g(0,1,1),c,5,UV4,up)};
-   for(const z of [7.7,14.6]){
-    bar(-W,W,z+.75,z+1.2,soff);for(const x of [-6.3,-2.2,2.2,6.3])bar(x-.35,x+.35,z-.15,z+.75,mul(soff,1.1));
-    bar(-W-.1,-W+.25,z+1.2,z+2.1,side);bar(W-.25,W+.1,z+1.2,z+2.1,side);
-    for(const x of [-W+.05,W-.05])post(D(s,x,z+2.45),D(b,x,z+2.45),.05,steel,4)
-   }
-   if((s-236)%24===0){
-    const f=fx(s),L=frame(s,0,1),h=height(s),cl=x=>abs(x)<9.5?(x<0?-9.5:9.5):x,xs=[cl(f-9.4),cl(f+9.4)];if(xs[0]===xs[1])xs[0]=f<0?f-9.4:-9.5;
-    for(const x of xs){
-     box(L,-.8,.8,x-.8,x+.8,-h,14.6-h,[.42,.41,.38],14,{cut:2.6});box(L,-1.05,1.05,x-1.05,x+1.05,-h,.5-h+.1,conc,14);
-     shadow(L,-1.2,1.2,x-1.2,x+1.2,.75,.16);
-     if(abs(x)<13){const e=sign0(x);qs(L(e>0?.82:.82,x-.82*1,2.6),L(-.82,x-.82,2.6),L(-.82,x-.82,.7),L(.82,x-.82,.7),[.8,.8,.8],6,SG.stripe,1,2);for(const a of [-.83])q(L(a,x+.8,2.6),L(a,x-.8,2.6),L(a,x-.8,.7),L(a,x+.8,.7),[.8,.8,.8],6,SG.stripe);q(L(.83,x-.8,2.6),L(.83,x+.8,2.6),L(.83,x+.8,.7),L(.83,x-.8,.7),[.8,.8,.8],6,SG.stripe)}
-    }
-    const lo=min(xs[0],f-8.7)-1,hi=max(xs[1],f+8.7)+1;for(const z of [6.2,13.1])box(L,-.75,.75,lo,hi,z-h,z+1.5-h,[.42,.41,.38],14,{cut:5});
-   }
-   if((s-236)%24===12){
-    for(const x of [-4.1,4.1]){const p=D(s,x,7.5);em(D(s+.9,x-.18,7.46),D(s+.9,x+.18,7.46),D(s-.9,x+.18,7.46),D(s-.9,x-.18,7.46),[2.4,1.5,.62]);box(frame(s,fx(s)+x,1),-1,1,-.25,.25,7.48-height(s),7.6-height(s),iron);light(p,mul(SOD,1.7),9.5,{size:1.9,hc:[.8,.44,.17]})}
-    light(D(s,0,14.1),mul(SOD,.7),9,{size:0});for(const x of [-6,6]){em(D(s+.6,x-.12,14.3),D(s+.6,x+.12,14.3),D(s-.6,x+.12,14.3),D(s-.6,x-.12,14.3),[2.2,1.4,.6]);halo(D(s,x,14.2),[.6,.34,.14],1.6)}
-    for(const x of [-8.9,8.9]){post(D(s,x,16.4),D(s,x,23),.09,steel,5);post(D(s,x,23),D(s,x*.8,23.4),.05,steel,4);halo(D(s,x*.8,23.2),[.75,.42,.16],2.2)}
-   }
-   const on=abs(fx(s))>13;if(on)reserve(frame(s+3,fx(s+3),1),-3.2,3.2,-9.5,9.5);else if(!on){reserve(frame(s+3,-500,1),-1,1,0,1)}
+
+ // ===================== (w3-city, 23 Dec) the road through Keep Up's city =====================
+ // Everything below follows the road's own streets in Keep Up's world (world.js KU): Kessler Street past Siberia, Slip Road, the quay of the
+ // inner harbour, Harbour Avenue; along the Embarcadero, Pier Row and the shore the city is Keep Up's own (acity.js) and this page adds only
+ // the road, its kerbs and lamps, Cannery Market, the Long Pier, the plaza and the freight shed.
+ const OWN=[[-150,2345],[2905,3500]];   // where the road has pavements of its own (the Embarcadero's are Libra's)
+ const walkL=s=>s>3540&&s<4215?(s<3790?3:2.2):s>4271?3.4:4.6,walkR=s=>s>3540&&s<4215?.6:s>4271?3.4:4.6;
+ function roadbed2(){
+  for(let s=roadStart;s<roadEnd-6;s+=3){
+   setS(s);const b=s+3,l0=-kerbL(s),l1=-kerbL(b),r0=kerbR(s),r1=kerbR(b),pier=s>=4271,emb=s>2350&&s<2900;
+   if(STORY&&s>=TURN[0]-1)break;
+   const strip=(xa,xb,ya,yb,n,k,o=0,zz)=>{for(let i=0;i<n;i++){const p=mix(xa,xb,i/n),r=mix(xa,xb,(i+1)/n),p2=mix(ya,yb,i/n),r2=mix(ya,yb,(i+1)/n),z=zz??(k===1&&!o?0:.15);
+     ground(at(b,p2,z),at(b,r2,z),at(s,r,z),at(s,p,z),k,[[p2-o,b],[r2-o,b],[r-o,s],[p-o,s]])}};
+   const face=(x0,x1,e)=>{q(at(s,x0,.15),at(b,x1,.15),at(b,x1,-.01),at(s,x0,-.01),[.30,.30,.29],5,[0,s*.4,.1,b*.4],mul(unit(sub(at(s,1),at(s,0))),-e))};
+   if(s<4519)strip(l0,r0,l1,r1,9,1);else if(s<4625){strip(-7,7,-7,7,4,10,0,0);face(-7,-7,-1);face(7,7,1)}
+   if(emb||s>=4519)continue;
+   face(r0,r1,1);face(l0,l1,-1);
+   const wl=walkL(s),wr=walkR(s);strip(l0-wl,l0,l1-walkL(b),l1,2,10);strip(r0,r0+wr,r1,r1+walkR(b),2,10);
+   // dark yards behind the walks where the road has houses of its own (Kessler Street to Harbour Avenue)
+   if(s<2300){const land=(x0,x1,n)=>{for(let i=0;i<n;i++){const p=mix(x0,x1,(i/n)**2),r=mix(x0,x1,((i+1)/n)**2);ground(at(b,p,.12),at(b,r,.12),at(s,r,.12),at(s,p,.12),5,[[p*.1,b*.1],[r*.1,b*.1],[r*.1,s*.1],[p*.1,s*.1]],[.17,.17,.18])}};
+    if(!(s>627&&s<1330))land(-kerbL(s)-wl,-60,3);land(kerbR(s)+wr,60,3)}
   }
-  // overhead signs hung from the first bents
-  for(const [s,n,x,w] of [[356,'gMarina',3.4,4.6],[356,'gBridge',-3.2,5]]){setS(s-1.2);sign(s-1.2,x,4.95,w,w*.43,n,0,{c:[2.6,2.6,2.6]});for(const d of [-1.5,1.5])post(at(s-1.1,x+d,4.95),at(s-1.1,x+d,7.4),.05,steel,4);light(at(s-3.2,x,4.6),[.6,.6,.5],3.4,{size:0})}
-  // yards and warehouses either side, seen between the columns
-  row(330,560,23,1,['ware','ware','garage'],{f:[1,3],w:[22,40],d:[18,24],gap:.4,on:(M,w,H)=>{if(rnd()<.6){const a=-w*.2,p=M(a,-.5,4.3);post(M(a,0,4.5),M(a,-.7,4.6),.04,iron,4);post(M(a,-.7,4.6),M(a,-.7,4.35),.22,iron,8,.28);light(M(a,-.75,4.2),[1,.62,.28],6,{size:1.5,hc:[.7,.4,.16]})}}});
-  row(335,640,-24,-1,['ware','brick','garage','ware'],{f:[1,4],w:[22,38],d:[18,26],gap:.5,on:(M,w,H)=>{if(rnd()<.5)light(M(0,-1,4.4),[.95,.6,.28],6,{size:1.5,hc:[.7,.42,.18]})}});
-  for(let s=362;s<600;s+=8){setS(s);for(const e of [-1,1]){if((s-236)%24<4||(s-236)%24>20)continue;if(rnd()<.5)parked(s,e*(12.4+rnd()),pick(['saloon','offroad','saloon','taxi']),rnd()<.5?1:-1)}}
-  for(let s=345;s<640;s+=6){setS(s);const x=-16.5,y=19.2;if(s%24){post(at(s,x,.1),at(s,x,2.5),.04,steel,4);post(at(s,x,2.45),at(s+6,x,2.45),.025,steel,4);post(at(s,x,1.3),at(s+6,x,1.3),.015,steel,3)}if(s<545){post(at(s,y,.1),at(s,y,2.5),.04,steel,4);post(at(s,y,2.45),at(s+6,y,2.45),.025,steel,4)}}
-  setS(470);{const M=frame(560,16.4,1);for(const z of [0])0}
  }
- const sign0=x=>x<0?-1:1;
- // ---------- 3. the boulevard: palms, lamps, tracks, wires ----------
- function boulevard(){
-  for(let s=664,i=0;s<1180;s+=14,i++){setS(s);
-   if(i%2){globes(s,-7.75);globes(s+3.5,kerbR(s)+1.2)}
-   else{palm(s,-7.75,8+rnd()*2.4);palm(s+3.5,kerbR(s)+1.2,7.6+rnd()*2.4)}
-   if(i%2===0)palm(s+7,-16.1,7.5+rnd()*2,false)}
-  for(let s=675;s<1180;s+=28){setS(s);bench(s,12.2,1);if(s%56<28)bin(s+3,12.4)}
-  // the opposite carriageway's own lamps
-  for(let s=660;s<2170;s+=42){setS(s);if(!crossing(s))cobra(s,-28.2,1)}
-  // trackside: steel poles with bracket arms, contact wires
-  for(let s=650;s<2170;s+=30){setS(s);if(crossing(s))continue;post(at(s,TRK,.15),at(s,TRK,7.2),.1,green,7,.07);post(at(s,TRK,7.2),at(s,TRK,7.5),.12,green,6,.02);post(at(s,TRK-2.6,6.3),at(s,TRK+2.6,6.3),.035,green,4);for(const d of [-1,1])post(at(s,TRK,7),at(s,TRK+d*2.3,6.32),.018,green,3)}
-  for(let s=650;s<2160;s+=10){setS(s);for(const d of [-1.75,1.75])post(at(s,TRK+d,5.75+.09*cos((s-650)/30*TAU)),at(s+10,TRK+d,5.75+.09*cos((s-640)/30*TAU)),.013,[.05,.05,.055],3)}
-  // the city side
-  row(780,1162,-32.4,-1,['glass','ribbon','stone','brick','glass','flats'],{f:[4,20],w:[20,38],d:[20,28],gap:.15,on:(M,w,H,s)=>{if(H<30&&rnd()<.5&&w>18)board(M,0,H+1.1,pick(['bill1','bill2']));if(rnd()<.35)blade(M,-w*.3,7,1.5,4.6,pick(['cocktail','hotel','parking']),pick([[1,.3,.9],[1.2,.3,.2],[.3,.5,1.2]]))}});
-  row(1180,1640,-32.4,-1,['ware','brick','ribbon','garage','stone','brick'],{f:[3,14],w:[20,38],d:[20,28],gap:.2,on:(M,w,H,s)=>{if(H<26&&rnd()<.45&&w>18)board(M,0,H+1.1,pick(['bill1','bill2']))}});
-  row(1652,2168,-32.4,-1,['stone','glass','ribbon','stone','brick'],{f:[6,24],w:[22,40],d:[20,30],gap:.12,on:(M,w,H,s)=>{if(rnd()<.3)blade(M,w*.3,7,1.5,4.6,pick(['cocktail','hotel']),pick([[1,.3,.9],[1.2,.3,.2]]))}});
-  for(let s=690;s<2160;s+=13){setS(s);if(rnd()<.3&&!crossing(s)&&!crossing(s+6)&&!crossing(s-6))parked(s,-26.2,pick(['saloon','offroad','taxi','saloon']),-1)}
-  for(const s of [1162,1637]){setS(s);signals(s,8,1);signals(s+.2,-8,-1);sign(s-2,-8.2,2,1.4,.55,'oneway')}
-  setS(905);chevrons(905,1120,-1);chevrons(1270,1460,1);chevrons(1900,2080,1);
+ // ---------- Kessler Street: Siberia's front (../kessler-street.js), the sheds either side, the corner of Slip Road ----------
+ // This road runs the street the way Gemini's lap does: s = DOOR_S - u, Siberia's side on the right. KESSLER's pieces past u 25 would stand in
+ // Altair's block (this page's, as Keep Up builds it), so they are left out here.
+ const DOOR_S=117;
+ function kessler(){
+  const K=KESSLER,f=K.front,S=u=>DOOR_S-u,BR=mul(K.brick,1.15),X=kerbR(DOOR_S)+walkR(DOOR_S);
+  // the front: one long brick wall without a window, 12.6 m, its door open and lit cold, the stencil, two roller doors
+  setS(S(f.to));const Fr=frame(S(f.from),X,1),L=(u,v,w)=>Fr(u-f.from,v,w),a=u=>u-f.from;
+  // Fr: a 0 at u f.from, growing with u (back along the road); L(u, v, w)
+  const W=(u0,u1,z0,z1,c=BR)=>q(L(u0,0,z1),L(u1,0,z1),L(u1,0,z0),L(u0,0,z0),c,F(2),[u0/3.4,z1/3.5,u1/3.4,z0/3.5]);
+  const [[r0,r1],[b0,b1]]=f.rollers,d=f.door;
+  W(f.from,b0,0,f.h);W(b1,d-1.2,0,f.h);W(d+1.2,r0,0,f.h);W(r1,f.to,0,f.h);W(b0,b1,3.8,f.h);W(d-1.2,d+1.2,2.95,f.h);W(r0,r1,3.8,f.h);
+  box(Fr,a(f.from),a(f.to),0,22,f.h,f.h+.3,[.12,.11,.11]);box(Fr,a(f.from)-.2,a(f.to)+.2,-.25,.3,f.h,f.h+.25,[.3,.3,.31]);
+  for(let u=f.from+4;u<f.to;u+=8.25)box(Fr,a(u)-.45,a(u)+.45,-.4,0,4.2,f.h-1.1,mul(BR,1.12));
+  // the door: a dark way down, a cold lamp over it, the canopy
+  q(L(d-1.2,.05,2.95),L(d+1.2,.05,2.95),L(d+1.2,.05,0),L(d-1.2,.05,0),[.03,.035,.05]);em(L(d-1.1,.3,2.8),L(d+1.1,.3,2.8),L(d+1.1,.3,1.4),L(d-1.1,.3,1.4),[.16,.26,.6]);
+  box(Fr,a(d-.55),a(d+.55),-1,0,3.25,3.5,[.05,.05,.055]);em(L(d-.45,-.15,3.24),L(d+.45,-.15,3.24),L(d+.45,-.95,3.24),L(d-.45,-.95,3.24),[1.7,2,2.4]);
+  light(L(d,-1.9,3.1),[.62,.82,1.2],7,{size:1.6,hc:[.25,.35,.6]});light(L(d,-4,2.2),[.4,.55,.9],6,{size:0});
+  // the stencil beside the door and big up the wall
+  for(const [u0,u1,zc,c] of [[-4.5,-2.2,3.45,[.95,1.05,1.15]],[-23.4,-19,8.2,[.5,.56,.64]]]){const w=u1-u0,h=w*330/512;em(L(u0,-.05,zc+h/2),L(u1,-.05,zc+h/2),L(u1,-.05,zc-h/2),L(u0,-.05,zc-h/2),c,9,SG.siberia)}
+  light(L(-21.2,-3,7),[.5,.62,.95],9,{size:0});
+  // roller doors: the shut one, and Siberia's own rolled up and lit inside
+  q(L(r0,.08,3.8),L(r1,.08,3.8),L(r1,.08,0),L(r0,.08,0),[.13,.15,.18],F(6));
+  q(L(b0,.2,3.8),L(b1,.2,3.8),L(b1,.2,0),L(b0,.2,0),[.04,.045,.06]);em(L(b0+.6,1,2.4),L(b1-.6,1,2.4),L(b1-.6,1,.2),L(b0+.6,1,.2),[.25,.38,.8]);light(L((b0+b1)/2,-1.2,3),[.5,.7,1],6,{size:1.2,hc:[.2,.3,.5]});
+  for(const u of [20,6,-14,-34])light(L(u,-5,8),[.3,.42,.78],10,{size:0});
+  // the queue along the wall and the rope
+  for(let i=0;i<8;i++){const u=d+1.4+i*1.5;post(L(u,-1.35,.15),L(u,-1.35,1.05),.03,[.62,.6,.55],5);if(i)post(L(u-1.5,-1.35,.95),L(u,-1.35,.95),.025,[.5,.08,.06],4)}
+  // the cars at the kerb, both sides (his and hers are not here yet)
+  for(const [u,e,m,p] of K.parked){if(m==='porsche'||m==='aria'||m==='996')continue;const s=S(u),x=e*(e>0?kerbR(s):kerbL(s))-e*1.25;setS(s);parked(s,x,m,e>0?1:-1,p)}
+  for(const [u,e,m,p] of K.parked)if(m==='996'){const s=S(u);setS(s);const M=frame(s,X-.9,1);box(M,-.12,.12,-.9,.9,.3,.95,mul(p,2.2),8)}
+  // the buildings either side (KESSLER.next), boxes for this kit; across the way the side is the left
+  const col={b:K.brick,t:[.3,.28,.26],d:[.05,.05,.055],m:null,g:null};
+  for(const nb of K.next){const [u0,u1,e]=nb;if(u1>40||u0>25)continue;const side=e>0?1:-1,x=side>0?X:-(kerbL(S(u0))+walkL(S(u0)));
+   const G=frame(S(u0),x,side),A=u=>side>0?(u-u0):-(u-u0);setS(S((u0+u1)/2));
+   for(const [k,a,b2,v0,v1,z0,z1,c] of K.nbBoxes(nb)){const lo=min(A(a),A(b2)),hi=max(A(a),A(b2));
+    if(k==='g'){em(G(lo,v0-.02,z1),G(hi,v0-.02,z1),G(hi,v0-.02,z0),G(lo,v0-.02,z0),mul(c,1.4))}
+    else box(G,lo,hi,v0,v1,max(0,z0),z1,mul(c,k==='b'?1.15:1),k==='b'?F(2):8)}}
+  // on toward the corner: brick sheds and yards of the docks, both sides
+  row(S(-104),352,X,1,['ware','brick','ware'],{f:[1,3],w:[22,40],d:[20,30],base:'shutter'});
+  row(S(-72),352,-(kerbL(200)+walkL(200)),-1,['ware','ware','brick'],{f:[1,3],w:[22,36],d:[20,30],base:'shutter'});
+  // the old streetcar rails' last stop, lamps, a stop sign at the corner, the lights where the race goes right
+  for(let s=200;s<360;s+=31){setS(s);cobra(s,kerbR(s)+.6,1);setS(s+15);cobra(s+15,-kerbL(s+15)-.6,-1)}
+  setS(352);signals(352,kerbR(352)+.6,1);signals(352.2,-kerbL(352)-.6,-1);
  }
+ // ---------- Slip Road, the quay of the inner harbour, the harbour's head and Harbour Avenue ----------
+ const QUAY=[627,1330];   // the quay: water on the left
+ function docks(){
+  const kinds=['ware','brick','ware','flats'],o={f:[2,5],w:[18,34],d:[18,28],base:'shutter'};
+  row(440,550,kerbR(500)+walkR(500),1,['ware','brick'],o);row(445,552,-(kerbL(500)+walkL(500)),-1,['ware','flats','brick'],o);
+  // the quay: on the right the backs of the docks, a street to Orpheus, on the left the apron, the edge and the water
+  row(640,1128,kerbR(800)+walkR(800),1,kinds,o);row(1168,1340,kerbR(1200)+walkR(1200),1,['brick','flats','ware'],{...o,f:[3,6]});
+  const E=s=>-(kerbL(s)+walkL(s));
+  for(let s=QUAY[0];s<QUAY[1];s+=3){setS(s);const b=s+3,e0=E(s)-16,e1=E(b)-16;
+   ground(at(b,e1,.13),at(b,E(b),.13),at(s,E(s),.13),at(s,e0,.13),10,[[e1,b],[E(b),b],[E(s),s],[e0,s]],[.8,.8,.8]);
+   q(at(b,e1,.13),at(s,e0,.13),at(s,e0,SEA-.6),at(b,e1,SEA-.6),[.3,.29,.27],14,UV4,unit(sub(at(s,-1),at(s,0))));
+   if(s%27<3){post(at(s,e0+.6,.13),at(s,e0+.6,.75),.22,iron,7,.25)}}
+  // the water of the inner harbour, out to the far quay
+  {const c={lo:QUAY[0]-300,hi:QUAY[1]+600,g:new Bag,o:new Bag,d:new Bag,h:new Bag,far:1};farChunks.push(c);setFar(c);
+   for(let s=QUAY[0]-60;s<QUAY[1]+120;s+=30){const b=s+30;for(let j=0;j<6;j++){const x0=E(s)-16-j*70,x1=x0-70;ground(at(b,x1,SEA),at(b,x0,SEA),at(s,x0,SEA),at(s,x1,SEA),12,[[0,0],[1,0],[1,1],[0,1]])}}
+   // the far side: sheds and cranes of the container quay, its lamps over the water
+   for(let s=QUAY[0];s<QUAY[1];s+=46){const x=E(s)-330;const L=frame(s,x,-1);box(L,-20,20,0,30,0,9+rnd()*7,[.2,.17,.15],8);light(L(0,-3,10),[1,.62,.28],16,{size:2.2,hc:[.7,.42,.18]})}
+   for(const s of [760,980,1200]){const L=frame(s,E(s)-300,-1);for(const a of [-7,7])for(const v of [-6,6])post(L(a,v,0),L(a,v,30),.6,[.45,.16,.08],4);post(L(-30,0,32),L(40,0,32),.9,[.45,.16,.08],4);halo(L(0,0,44),[1,.1,.05],2.5);post(L(0,0,30),L(0,0,44),.5,[.45,.16,.08],4)}
+   setS(QUAY[0])}
+  for(let s=QUAY[0]+10;s<QUAY[1];s+=34){setS(s);twin(s,E(s)-1);if(rnd()<.4)bench(s+8,E(s)+.6,-1)}
+  for(let s=QUAY[0]+20;s<QUAY[1];s+=37){setS(s);cobra(s,kerbR(s)+.6,1)}
+  for(const [s,x] of [[700,-60],[880,-48],[1050,-70],[1230,-55]]){setS(s);const L=frame(s,E(s)+x,-1),yaw=atan2(-L.a[1],-L.a[0]);boat(L(0,0,SEA),yaw,'tug',{l:15+rnd()*8,b:2.4,f:1.6,c:pick([[.5,.52,.5],[.08,.16,.28],[.3,.08,.05]]),s:[.5,.45,.3]})}
+  // Orpheus's street goes off on the right at 1148: a corner lamp and a sign
+  setS(1140);sign(1140,kerbR(1140)+.8,2.4,1.6,.34,'street1',1);
+  // the head of the harbour and Harbour Avenue: the docks give way to the city
+  row(1340,1520,-(kerbL(1400)+walkL(1400)),-1,['ware','brick'],o);
+  const av=['stone','glass','brick','ribbon','flats'];
+  row(1520,2255,kerbR(1600)+walkR(1600),1,av,{f:[4,14],w:[16,30],d:[18,26]});row(1520,2255,-(kerbL(1600)+walkL(1600)),-1,av,{f:[4,16],w:[16,30],d:[18,26]});
+  for(let s=1520;s<2260;s+=33){setS(s);const own=rnd();acorn(s,kerbR(s)+.7,1);setS(s+16);acorn(s+16,-kerbL(s+16)-.7,-1);
+   setS(s+8);for(const e of [-1,1]){const x=e*((e>0?kerbR:kerbL)(s+8)+1.1),p=at(s+8,x,.15);post(p,add(p,[0,0,3.6]),.1,wood,6,.07,16);tree(add(p,[0,0,2.75]),4.1,2.05,SG.leaf,[.62,.62,.5],3);shadow(frame(s+8,x,1),-.6,.6,-.6,.6,.5,.165)}}
+  for(let s=1530;s<2240;s+=6.6){setS(s);for(const e of [-1,1]){if(rnd()<.5&&!(s>1890&&s<1930))parked(s,e*((e>0?kerbR:kerbL)(s)-1.25),pick(['saloon','saloon','offroad','taxi']),1)}}
+  setS(1890);signals(1896,kerbR(1896)+.6,1);signals(1896.2,-kerbL(1896)-.6,-1);
+  setS(2250);signals(2255,kerbR(2255)+.6,1);
+ }
+ // ---------- Pier Row, under the bridge, the ferry hall, Cannery Market: the lamps of the road along the shore ----------
+ function shore(){
+  // Pier Row: the shore promenade and the piers are Keep Up's; on the land side a row of the road's own (sheds and bars of the waterfront)
+  row(2915,3480,kerbR(3000)+walkR(3000),1,['ware','brick','ware','flats'],{f:[1,4],w:[16,30],d:[16,24],shops:['bar','seafood','chandler','diner','shutter','bar','chowder']});
+  for(let s=2920;s<3500;s+=31){setS(s);globes(s,-kerbL(s)-.9,6.2)}
+  // under the bridge's south approach: the deck 33 m up, its piers either side, sodium light under it, the fog in the lamps
+  for(const s of [3606,3626,3646,3666]){setS(s);for(const e of [-1,1]){const x=e*((e>0?kerbR:kerbL)(s)+.4);post(at(s,x,.15),at(s,x,7.2),.1,iron,6,.07);post(at(s,x,7.2),at(s,x-e*1.6,7.4),.06,iron,4);light(at(s,x-e*1.6,7),mul(SOD,1.5),12,{size:2.6,hc:[.55,.3,.12]})}}
+  for(const s of [3560,3620,3680,3740])halo(at(s,0,4),[.05,.04,.035],22);
+  // (w3-city) the span overhead, Keep Up's own (ACITY): a double row of sodium lamps under the deck, seen from 300 m off in a far chunk;
+  // the ramp's columns beside the road lit from their feet; mist hanging in the light under the deck
+  {const A=ACITY,DZ=A.DZ,c={lo:3150,hi:3820,g:new Bag,o:new Bag,d:new Bag,h:new Bag,far:1},deck=[],cols=[];farChunks.push(c);setFar(c);
+   for(let ks=6140;ks<=6300;ks+=10){const p=A.kAt(ks),h=A.kHeading(ks),n=[cos(h),-sin(h),0],z=p[2]+DZ-1.9;
+    for(const e of [-3.6,3.6]){const f=[p[0]+n[0]*e,p[1]+n[1]*e,z];post(f,add(f,[0,0,-.35]),.2,[2.6,1.6,.62],6,.22,7,true);deck.push(add(f,[0,0,-.45]))}}
+   for(const ks of [6192,6224,6256])for(const e of [-5.4,5.4]){const p=A.kAt(ks),h=A.kHeading(ks),n=[cos(h),-sin(h),0],b=[p[0]+n[0]*e,p[1]+n[1]*e,0];
+    for(const d of [-1.6,1.6]){const f=add(b,[n[1]*d,-n[0]*d,0]);post(f,add(f,[0,0,.45]),.32,[.1,.1,.11],6);post(add(f,[0,0,.45]),add(f,[0,0,.5]),.26,[2.4,1.9,1.2],6,.26,7,true)}cols.push(b)}
+   setS(3642);for(const f of deck)halo(f,[.55,.32,.12],2.4);
+   for(const b of cols)for(const [z,r,k] of [[1.2,2.8,.6],[5,3.4,.34],[11,3.8,.2],[19,4,.1],[27,4,.05]])halo(add(b,[0,0,z]),[k*1.1,k*.78,k*.45],r);
+   for(const [a_,x,z] of [[3610,-6,14],[3630,8,20],[3650,-10,24],[3672,4,12]])halo(at(a_,x,z),[.07,.05,.035],18)}
+  // along the ferry hall and the bluff: low lamps on the left, chevrons on the bluff's foot
+  for(let s=3700;s<4200;s+=29){setS(s);twin(s,-kerbL(s)-1)}
+  chevrons(3700,3790,1);
+  // Cannery Market: stalls and fish bars on the water side between the ferry hall and the pier, their signs to the road
+  const sg=[['dory',5.6,2.3,[1.1,.25,.35]],['fish',5.6,2.4,[.5,.9,1]],['crab',4.8,2.7,[1.2,.45,.15]],['nettuno',7.4,1.6,[.2,1.1,.75]],['anchor',4.4,3.2,[.4,.6,1.2]],['gull',3.4,3.4,[1.1,.8,.3]],['open',3.6,1.6,[.6,.4,.9]]];
+  let n=0;const deco=(M,w,H)=>{const [k,ww,hh,c]=sg[n++%sg.length],z=min(H-.2,5.6);lsign(M,0,-.52,z,ww,hh,k,1.5);light(M(0,-2.2,z+hh/2),mul(c,1.1),7.5,{size:4,hc:mul(c,.13)})};
+  row(3965,4180,-(kerbL(4000)+walkL(4000)),-1,['brick','ware','brick'],{f:[1,2],w:[13,20],d:[12,16],shops:['seafood','bar','market2','chowder','chandler','diner'],on:deco});
+  setS(3958);sign(3958,0,6,13.4,2.5,'market',0,{lit:1.0,open:1});for(const e of [-1,1]){post(at(3958,e*7.2,.1),at(3958,e*7.2,8.8),.16,iron,7,.12)}for(const z of [5.9,8.2])post(at(3958,-7.2,z),at(3958,7.2,z),.07,iron,5);halo(at(3957,0,7.2),[.28,.13,.05],8);
+  for(let s=3975;s<4180;s+=11){setS(s);const N=14;let p=null;for(let i=0;i<=N;i++){const t=i/N,c=at(s,mix(-kerbL(s)-1,kerbR(s),t),6.4-1.4*4*t*(1-t));if(p){post(p,c,.012,iron,3);if(i<N){post(c,add(c,[0,0,-.16]),.05,[2.6,1.9,.95],5,.06,7,true);halo(add(c,[0,0,-.1]),[.42,.27,.11],.5)}}p=c}}
+  setS(4200);sign(4200,-kerbL(4200)-1.2,2.4,1.6,.34,'street1',1)
+ }
+ // ---------- helpers ----------
+ const fx=s=>s<380?118*(1-sm(232,352,s)):-150*sm(600,770,s);
  function chevrons(a,b,e){for(let s=a;s<b;s+=24){setS(s);const x=e*(e>0?kerbR(s)+.5:7.5);post(at(s,x,.1),at(s,x,2.4),.04,steel,4);sign(s-.05,x,1.5,.75,.94,'chev',0,{c:[2.2,2.2,2.2]});if(e<0&&K.pass){const uv=SG.chev;q(at(s-.07,x-.375,2.44),at(s-.07,x+.375,2.44),at(s-.07,x+.375,1.5),at(s-.07,x-.375,1.5),[2.2,2.2,2.2],6,[uv[2],uv[1],uv[0],uv[3]])}else if(e>0)0}}
- function board(M,a,z,name){for(const d of [-5,0,5]){post(M(a+d,3,z-1.1),M(a+d,3,z+6),.09,iron,4);post(M(a+d,7,z-1.1),M(a+d,3,z+5),.07,iron,4)}box(M,a-6.6,a+6.6,2.6,2.9,z+.8,z+6.6,iron);const A=[M(a-6.3,2.55,z+6.4),M(a+6.3,2.55,z+6.4),M(a+6.3,2.55,z+1),M(a-6.3,2.55,z+1)];em(...A,[.95,.95,.95],9,SG[name]);for(const d of [-4,0,4]){post(M(a+d,2.6,z+.7),M(a+d,1.4,z+.5),.03,iron,4);halo(M(a+d,1.5,z+.8),[.5,.45,.35],.8)}light(M(a,-1,z+3),[.5,.4,.35],7,{size:0})}
- // ---------- 4. pier row ----------
- function pierShed(s,n,o={}){
-  setS(s);const X=kerbR(s)+8.2,L=frame(s,X,1),w=17,H=12.5,R=5.2,sp=3.2,c=o.c||cream,tr=mul(c,1.18),lampc=n===13?[.35,1.1,.62]:WARM;
-  // front wall around the great arch
-  const arch=i=>{const t=PI*(1-i/16);return [R*cos(t),sp+R*sin(t)]};
-  for(let i=0;i<16;i++){const [a,z]=arch(i),[b,y]=arch(i+1);q(L(a,0,H),L(b,0,H),L(b,0,y),L(a,0,z),c,F(10),[a/6,H/6,b/6,0]);q(L(a,0,z),L(b,0,y),L(b,1.1,y),L(a,1.1,z),mul(c,.9),5);
-   const m=1.13,e=p=>[p[0]*m,sp+(p[1]-sp)*m],[a2,z2]=e([a,z]),[b2,y2]=e([b,y]);q(L(a2,-.14,z2),L(b2,-.14,y2),L(b,-.14,y),L(a,-.14,z),mul(tr,i%2?1:.86),8)}
-  for(const e of [-1,1]){const A=e<0?-w:R,B=e<0?-R:w;qs(L(A,0,H),L(B,0,H),L(B,0,0),L(A,0,0),c,F(10),[A/6,H/6,B/6,0],4,4);const j=e*R;q(L(j,e<0?0:1.1,sp),L(j,e<0?1.1:0,sp),L(j,e<0?1.1:0,0),L(j,e<0?0:1.1,0),mul(c,.9),5);
-   // side bays: tall window over a door, flanked by pilasters
-   for(const a of [e*7.1,e*11.2,e*15.9])box(L,a-.5,a+.5,-.42,0,.15,H-.9,tr,8,{no:'b',cut:3});
-   for(const a of [e*9.15,e*13.55]){box(L,a-1.15,a+1.15,-.1,0,5.1,9.5,tr);(rnd()<.6?em:q)(L(a-.95,-.12,9.3),L(a+.95,-.12,9.3),L(a+.95,-.12,5.3),L(a-.95,-.12,5.3),[.75,.75,.75],6,SG.fan);qs(L(a-1.2,-.05,4),L(a+1.2,-.05,4),L(a+1.2,-.05,.15),L(a-1.2,-.05,.15),[.8,.8,.8],6,SG.roller,1,2)}}
-  // deep doorway: open hall with light in it, or a shutter
-  const open=o.open;for(let i=0;i<16;i++){const [a,z]=arch(i),[b,y]=arch(i+1),uv=SG.fan,f=(x,zz)=>[mix(uv[0],uv[2],(x+R)/(2*R)),mix(uv[3],uv[1],(zz-sp)/R)];if(K.pass){const A=f(a,z),B=f(b,y),C=f(b,sp),D=f(a,sp),P=[L(a,1.1,z),L(b,1.1,y),L(b,1.1,sp),L(a,1.1,sp)],U=[A,B,C,D],cc=n===13?[.25,.6,.4]:[1.15,1.15,1.15];for(const k of [0,1,2,0,2,3])K.cur.o.v(P[k],U[k][0],U[k][1],cc,n===13?6:9)}}
-  if(open){q(L(-R,1.1,sp),L(R,1.1,sp),L(R,1.1,sp-.4),L(-R,1.1,sp-.4),iron);q(L(-R,26,7),L(R,26,7),L(R,26,0),L(-R,26,0),[.5,.45,.38],F(11),[0,1,2,0]);q(L(-R,1.1,sp),L(-R,26,sp),L(-R,26,0),L(-R,1.1,0),[.6,.5,.4],19,[0,0,6,1]);q(L(R,26,sp),L(R,1.1,sp),L(R,1.1,0),L(R,26,0),[.6,.5,.4],19,[0,0,6,1]);q(L(-R,1.1,sp-.1),L(R,1.1,sp-.1),L(R,26,sp-.1),L(-R,26,sp-.1),[.3,.25,.2],19);ground(L(-R,26,.14),L(R,26,.14),L(R,0,.14),L(-R,0,.14),10,[[0,26],[10,26],[10,0],[0,0]]);
-   for(const v of [5,13,21]){em(L(-.8,v,sp-.15),L(.8,v,sp-.15),L(.8,v+.3,sp-.15),L(-.8,v+.3,sp-.15),[2.4,1.8,1]);light(L(0,v,sp-.5),[1.1,.75,.36],6,{size:1.2,hc:[.5,.33,.16]})}
-   for(let i=0;i<7;i++){const a=-4+rnd()*8,v=8+rnd()*15,z=.9+rnd()*.9;if(abs(a)<1.5)continue;box(L,a-.6,a+.6,v-.6,v+.6,.15,z,wood,19)}light(L(0,-2,2.4),[1,.66,.32],6.5,{size:0})}
-  else{qs(L(-R,1.1,sp),L(R,1.1,sp),L(R,1.1,.15),L(-R,1.1,.15),[.85,.85,.85],6,SG.roller,3,2)}
-  // entablature, parapet, numbers, flag, gooseneck lamps
-  box(L,-w-.25,w+.25,-.55,.4,H-.9,H-.3,tr,8,{cut:6});box(L,-w,w,-.3,.4,H-.3,H+.6,c,8,{cut:6});qs(L(-w,-.32,H+.45),L(w,-.32,H+.45),L(w,-.32,H-.2),L(-w,-.32,H-.2),[1.1,1.1,1.1],6,[SG.deco[0],SG.deco[1],SG.deco[2],SG.deco[3]],6,1);
-  box(L,-5.6,5.6,-.45,.5,H-.3,H+3.1,c,8,{cut:4});box(L,-6,6,-.75,.6,H+3.1,H+3.6,tr,8,{cut:4});box(L,-3,3,-.5,.5,H+3.6,H+4.5,tr,8,{cut:4});
-  qs(L(-2.35,-.5,H+2.95),L(2.35,-.5,H+2.95),L(2.35,-.5,H),L(-2.35,-.5,H),[1.35,1.35,1.35],6,SG['pier'+n],2,2);
-  post(L(0,0,H+4.5),L(0,0,H+12),.07,[.6,.6,.58],5,.03);
-  for(const a of [-3.4,3.4]){post(L(a,-.5,H+3.2),L(a*.9,-2,H+3.7),.035,iron,4);post(L(a*.9,-2,H+3.75),L(a*.9,-2,H+3.5),.1,iron,7,.3);light(L(a*.75,-2.1,H+3.0),mul(WARM,1.0),4.2,{size:1.1,hc:[.75,.5,.25]})}
-  for(const a of [-7.1,7.1]){post(L(a,-.45,5),L(a,-1,5.1),.04,iron,4);post(L(a,-1,4.5),L(a,-1,5),.16,mul(lampc,1.8),7,.22,7,true);post(L(a,-1,5),L(a,-1,5.25),.25,iron,7,.05);light(L(a,-1.2,4.7),mul(lampc,1.1),6.4,{size:1.8,hc:mul(lampc,.62)})}
-  for(const a of [-13.4,13.4])light(L(a,-1.4,.4),mul(WARM,.95),6.5,{size:0});
-  for(const a of [-11.4,11.4])light(L(a,-3.2,7.2),mul(WARM,.55),7,{size:0});
-  // the shed: corrugated walls, long clerestory, piles and fender timbers
-  const len=o.len||118,sh=8.6,z0=SEA-.5;
-  for(let v=1.2;v<len;v+=14){const b=min(len,v+14);for(const e of [-1,1]){const a=e*(w-1.2),A=L(a,e<0?b:v,sh),B=L(a,e<0?v:b,sh),C=L(a,e<0?v:b,0),D=L(a,e<0?b:v,0),u0=n*40+round(v/5);qs(A,B,C,D,mul(c,.85),F(7),[u0,n*20+2,u0+3,n*20],2,2);q(L(e*(w-1.2),v,sh),L(e*(w-1.2),b,sh),L(e*4,b,sh+2.1),L(e*4,v,sh+2.1),[.16,.17,.18],21,[0,0,10,1],unit([0,0,1]));q(L(e*4,v,sh+3.6),L(e*4,b,sh+3.6),L(e*4,b,sh+2.1),L(e*4,v,sh+2.1),mul(c,.7),F(7),[u0+9,1,u0+12,.2]);
-    q(L(a,e<0?b:v,0),L(a,e<0?v:b,0),L(a,e<0?v:b,-.8),L(a,e<0?b:v,-.8),wood,19,[0,0,3,1]);
-    for(let i=0;i<3;i++){const y=v+i*4.7;post(L(a,y,z0),L(a,y,-.5),.22,wood,6,.22,16)}
-    if(v<75||round(v/14)%2===0){light(L(e*(w-.2),v+4,4.6),mul(SOD,v<75?1.15:.75),v<75?7:5.5,{size:1.4,hc:[.7,.38,.14]});post(L(e*(w-1.2),v+4,5),L(e*(w-.3),v+4,4.8),.05,iron,4)}}
-   q(L(-4.4,v,sh+3.6),L(0,v,sh+4.7),L(0,b,sh+4.7),L(-4.4,b,sh+3.6),[.16,.17,.18],21,[0,0,4,1]);q(L(0,v,sh+4.7),L(4.4,v,sh+3.6),L(4.4,b,sh+3.6),L(0,b,sh+4.7),[.16,.17,.18],21,[0,0,4,1])}
-  q(L(w-1.2,len,sh),L(-w+1.2,len,sh),L(-w+1.2,len,-.8),L(w-1.2,len,-.8),mul(c,.7),F(10),[0,2,5,0]);light(L(0,len+.5,sh),RED,3,{size:1.8,hc:[.9,.08,.04]});
- }
  function boat(p,yaw,kind,o={}){ // local: x forward
   if(!K.pass){if(kind==='sail'){const t=p;light([t[0],t[1],t[2]+o.m],[.5,.5,.5],2,{size:0})}if(kind==='tug')light([p[0],p[1],p[2]+7],[.9,.8,.6],6);return}
   const c=cos(yaw),s=sin(yaw),P=(x,y,z)=>[p[0]+x*c-y*s,p[1]+x*s+y*c,p[2]+z],l=o.l||10,b=o.b||1.6,f=o.f||1.1,hull=o.c||[.62,.63,.62],deck=[.4,.33,.25];
@@ -486,191 +481,15 @@ function scenery(K){
   else{cab(-.12*l,.2*l,b*.62,f,f+2.4,[.55,.48,.36],2);cab(-.02*l,.16*l,b*.48,f+2.4,f+4.5,[.55,.48,.36],2);post(P(-.1*l,0,f+2.4),P(-.14*l,0,f+6),.5,[.4,.07,.05],9,.42);post(P(.05*l,0,f+4.5),P(.05*l,0,f+9),.07,steel,5);halo(P(.05*l,0,f+9),[.7,.75,.85],1.4);halo(P(0,0,f+3.6),[.5,.34,.16],2.4);for(let i=-4;i<=4;i++)post(P(i*l*.1,b*.98,f-.1),P(i*l*.1,b*1.06,f-.7),.32,[.03,.03,.03],7)}
  }
  const nr=(A,B,D)=>unit(cross(sub(D,A),sub(B,A)));
- function piers(){
-  [[1228,3,{open:1}],[1291,5,{c:[.50,.54,.52]}],[1356,7,{open:1,c:[.64,.54,.42]}],[1424,9,{}],[1492,11,{open:1,c:[.60,.58,.52]}],[1562,13,{c:[.36,.36,.36]}]].forEach(([s,n,o])=>pierShed(s,n,o));
-  for(const s of [1196,1259,1324,1390,1458,1527,1600]){setS(s);const L=frame(s,kerbR(s)+8,1),w=s===1600?20:s===1196?13:13;
-   for(let a=-w;a<w;a+=2.6){post(L(a,-.1,.15),L(a,-.1,1.2),.05,green,5);for(const z of [1.2,.8,.45])post(L(a,-.1,z),L(a+2.6,-.1,z),z>1?.035:.018,green,4)}
-   for(let i=0;i<3;i++){const p=L(-6+i*6,5+i*4,0);for(const [x,y] of [[0,0],[.5,.2],[.1,.5]])post([p[0]+x,p[1]+y,SEA-1],[p[0]+x*.6,p[1]+y*.6,1.4],.22,wood,6,.2,16)}
-   const yaw=atan2(L.out[1],L.out[0]);if(s===1324||s===1527)boat(L(0,26,SEA),yaw,'tug',{l:24,b:4,f:2.2,c:[.05,.07,.09],s:[.5,.1,.05]});else if(s!==1196)boat(L(2,20,SEA),yaw+PI,'motor',{l:15,b:2.4,f:1.6,c:[.55,.56,.56],s:[.3,.07,.05],big:1})}
-  for(let s=1200;s<1640;s+=31){setS(s);globes(s,kerbR(s)+1.1,5.8);globes(s+15,-7.75,6.2);if(rnd()<.8)palm(s+7,-7.75,7+rnd()*2,false)}
-  for(let s=1216;s<1326;s+=6.5){setS(s);if(kerbR(s-3)>9.3&&kerbR(s+3)>9.3&&rnd()<.7)parked(s,8.25,pick(['saloon','offroad','saloon','taxi']),1)}
-  for(const s of [1272,1404,1500]){setS(s);const L=frame(s,13.6,1);for(let i=0;i<5;i++){const a=-2+i*1.1;box(L,a-.5,a+.5,-.4,.6,.15,.95+(i%2)*.8,i%3?wood:[.12,.2,.28],19)}shadow(L,-2.6,3,-.5,.7,.6,.165);hydrant(s+6,7.6+(kerbR(s)-7))}
-  for(let i=0;i<9;i++){const s=1350+i*9;setS(s);post(at(s,7.5,.15),at(s,7.5,.85),.16,iron,7,.19);post(at(s,7.5,.85),at(s,7.5,1),.22,iron,7,.12)}
- }
- // ---------- 5. ferry terminal ----------
- function terminal(){
-  setS(1765);const L=frame(1765,24.5,1),c=[.66,.61,.51],tr=mul(c,1.15),H=13;reserve(L,-76,76,0,30);
-  const arcade=(a0,a1,H0)=>{const n=round((a1-a0)/6.9),w=(a1-a0)/n,R=w*.34,sp=5.4;
-   for(let i=0;i<n;i++){const m=a0+(i+.5)*w;setS(1765-m*L.e);
-    for(let j=0;j<8;j++){const t0=PI*(1-j/8),t1=PI*(1-(j+1)/8),A=[m+R*cos(t0),sp+R*sin(t0)],B=[m+R*cos(t1),sp+R*sin(t1)];q(L(A[0],0,9.4),L(B[0],0,9.4),L(B[0],0,B[1]),L(A[0],0,A[1]),c,F(10),[A[0]/6,1.5,B[0]/6,.9]);q(L(A[0],0,A[1]),L(B[0],0,B[1]),L(B[0],1.4,B[1]),L(A[0],1.4,A[1]),c,5)}
-    for(const [x,y] of [[m-w/2,m-R],[m+R,m+w/2]])qs(L(x,0,9.4),L(y,0,9.4),L(y,0,0),L(x,0,0),c,F(10),[x/6,1.5,y/6,0],1,4);
-    box(L,m-w/2-.45,m-w/2+.45,-.45,0,0,9.2,tr,8,{no:'b',cut:3});box(L,m-w/2-.6,m-w/2+.6,-.6,0,0,1,tr,8,{no:'b'});
-    q(L(m-R,0,sp),L(m-R,1.4,sp),L(m-R,1.4,0),L(m-R,0,0),c,5);q(L(m+R,1.4,sp),L(m+R,0,sp),L(m+R,0,0),L(m+R,1.4,0),c,5);
-    em(L(m-R,1.4,sp+R),L(m+R,1.4,sp+R),L(m+R,1.4,sp-.4),L(m-R,1.4,sp-.4),[1.2,1.2,1.2],9,SG.fan);qs(L(m-R,1.4,sp-.4),L(m+R,1.4,sp-.4),L(m+R,1.4,0),L(m-R,1.4,0),[1,1,1],20,SG[i%3===1?'lobby':'gallery'],1,1);
-    light(L(m,-1.6,3.6),[1,.68,.34],5.5,{size:0});post(L(m-w/2,-.5,4.3),L(m-w/2,-.9,4.4),.04,iron,4);post(L(m-w/2,-.95,4.1),L(m-w/2,-.95,4.55),.12,[2,1.5,.85],6,.18,7,true);halo(L(m-w/2,-1,4.35),[.6,.4,.2],1.3);
-    // upper storey
-    const u=(x0,x1)=>{q(L(x0,0,H0-1),L(x1,0,H0-1),L(x1,0,9.4),L(x0,0,9.4),c,F(3),[floor(m)*2+200,1,floor(m)*2+202,0])};u(m-w/2,m+w/2)}
-   const st=24;for(let a=a0;a<a1;a+=st){const b=min(a1,a+st);box(L,a,b,-.5,.3,9.1,9.6,tr,8,{cut:6});box(L,a,b,-.9,.4,H0-1,H0-.4,tr,8,{cut:6});box(L,a,b,-.2,.4,H0-.4,H0+.8,c,8,{cut:6})}
-   q(L(a0,28,H0),L(a1,28,H0),L(a1,0,H0),L(a0,0,H0),[.12,.13,.14],5);qs(L(a1,28,H0),L(a0,28,H0),L(a0,28,-.5),L(a1,28,-.5),c,F(3),[100,3,118,0],8,2);
-   for(const [a,s] of [[a0,1],[a1,-1]])qs(L(a,s>0?28:0,H0),L(a,s>0?0:28,H0),L(a,s>0?0:28,0),L(a,s>0?28:0,0),c,F(3),[60,3,67,0],3,3)};
-  arcade(-76,-14,H);arcade(14,76,H);arcade(-14,14,17.5);
-  setS(1765);lsign(L,0,-.96,15,18,2.1,'terminal',0,{c:[1.5,1.5,1.5]});for(const a of [-6,0,6])light(L(a,-2.6,14.6),mul(WARM,.9),4,{size:0});
-  // roof sign in red letters on a frame, facing the boulevard
-  for(let a=-30;a<=30;a+=5){post(L(a,6,17.5),L(a,6,23.6),.09,iron,4);post(L(a,10,17.5),L(a,6,22),.07,iron,4)}for(const z of [19.2,23.4])post(L(-31,6,z),L(31,6,z),.07,iron,4);
-  // clock tower: shaft, belfry, dial stage, lantern
-  const T=(h0,h1,r,cc=c,k=8,o={})=>box(L,-r,r,16-r,16+r,h0,h1,cc,k,{cut:4,...o});
-  T(17,40,5.2,c,F(10),{uv:[0,1,1,0]});for(const a of [-5.2,-2.6,0,2.6,5.2])for(const v of [10.6,21.4])box(L,a-.28,a+.28,v-.2,v+.2,17.5,40,tr,8,{cut:6});for(const v of [13.4,16,18.6])for(const a of [-5.4,5.4])box(L,a-.2,a+.2,v-.28,v+.28,17.5,40,tr,8,{cut:6});
-  for(const z of [22,27,32])for(const a of [-3.9,-1.3,1.3,3.9])em(L(a-.4,10.55,z+2.4),L(a+.4,10.55,z+2.4),L(a+.4,10.55,z),L(a-.4,10.55,z),rnd()<.4?[1.1,.72,.32]:[.03,.035,.05],8);
-  T(40,40.9,6,tr);T(40.9,50,5,c);
-  for(const [dx,dy,f] of [[0,-1,0],[0,1,1],[-1,0,2],[1,0,3]]){const r=5.06,z0=42,z1=49.2,h=3.6,P=f===0?[L(-h,16-r,z1),L(h,16-r,z1),L(h,16-r,z0),L(-h,16-r,z0)]:f===1?[L(h,16+r,z1),L(-h,16+r,z1),L(-h,16+r,z0),L(h,16+r,z0)]:f===2?[L(-r,16+h,z1),L(-r,16-h,z1),L(-r,16-h,z0),L(-r,16+h,z0)]:[L(r,16-h,z1),L(r,16+h,z1),L(r,16+h,z0),L(r,16-h,z0)];em(...P,[1.35,1.3,1.15],9,SG.clock);halo(mul(add(P[0],P[2]),.5),[.34,.27,.16],8)}
-  T(50,51,6,tr);for(const a of [-3.6,-1.2,1.2,3.6])for(const v of [12.4,19.6]){box(L,a-.35,a+.35,v-.35,v+.35,51,57,tr,8,{cut:3})}for(const v of [14.8,17.2])for(const a of [-3.6,3.6])box(L,a-.35,a+.35,v-.35,v+.35,51,57,tr,8,{cut:3});T(51,51.5,3,[.3,.3,.3]);T(57,58,4.7,tr);T(58,61,3.2,c);T(61,61.6,3.7,tr);
-  post(L(0,16,61.6),L(0,16,66),2.6,[.22,.33,.30],8,.5);post(L(0,16,66),L(0,16,76),.14,[.7,.68,.6],5,.04);light(L(0,16,54),mul(WARM,1.6),7,{size:7,hc:[.4,.27,.13]});light(L(0,16,76),RED,2,{size:2.2,hc:[1,.08,.04]});
-  for(const a of [-9,9])for(const v of [6,16,25])light(L(a,v,19.5),mul(WARM,1.5),14,{size:0});for(const a of [-8,8])light(L(a,7,40),mul(WARM,.7),9,{size:0});
-  lsign(L,0,5.8,19.5,37,3.7,'port',1.6);halo(L(0,5,21),[.35,.06,.03],13);light(L(0,-3,21),[.9,.16,.08],11,{size:0});
-  // forecourt: palms, flag poles, taxis on the rank
-  for(const a of [-66,-50,-34,34,50,66]){setS(1765-a);palm(1765-a,13.6,9.5+rnd()*1.5);}
-  for(const a of [-58,-42,-26,-10,10,26,42,58]){setS(1765-a);globes(1765-a,8.3,6)}
-  for(const a of [-20,-15,15,20]){setS(1765-a);post(at(1765-a,18,.15),at(1765-a,18,13),.08,[.6,.6,.58],6,.04);const p=at(1765-a,18,12.8);q(p,add(at(1765-a+2.6,18,12.5),[0,0,0]),at(1765-a+2.5,18.3,11),at(1765-a,18,11.2),a%2?[.5,.08,.07]:[.08,.12,.4])}
-  for(let i=0;i<4;i++){setS(1712+i*6.4);bin(1712+i*9,16)}
-  // the moored ferry behind the north wing
-  setS(1905);const B=frame(1912,30,1),hull=[.72,.72,.70];if(plot(B,-34,34,0,13,18)){
-   const X=[-1,-.82,-.5,.5,.82,1],Y=[.12,.75,1,1,.75,.12];for(const [z0,z1,k] of [[SEA-.2,-.2,0],[-.2,2.6,1],[2.6,5.4,2]])for(let i=0;i<5;i++)for(const e of [-1,1]){const r=k===2?.78:1,A=[X[i]*34*r,6.5+e*6.4*Y[i]*(k===2?.9:1)],C=[X[i+1]*34*r,6.5+e*6.4*Y[i+1]*(k===2?.9:1)],Q=[B(A[0],A[1],z1),B(C[0],C[1],z1),B(C[0],C[1],z0),B(A[0],A[1],z0)];q(...(e<0?Q:[Q[1],Q[0],Q[3],Q[2]]),k?hull:[.05,.12,.1]);if(k&&i>0&&i<4)for(let j=0;j<8;j++){const m=(u,v)=>add(lerp(lerp(Q[0],Q[1],u),lerp(Q[3],Q[2],u),v),mul(B.out,e*.04));em(m((j+.18)/8,.25),m((j+.82)/8,.25),m((j+.82)/8,.66),m((j+.18)/8,.66),[1.5,1.15,.65])}}
-   for(const z of [2.6,5.45])q(B(-30,13,z),B(30,13,z),B(30,0,z),B(-30,0,z),[.3,.3,.3],5,UV4,up);box(B,-5,5,4,9,5.4,8,hull);em(B(-4.6,3.95,7.5),B(4.6,3.95,7.5),B(4.6,3.95,6.5),B(-4.6,3.95,6.5),[1.2,.9,.5]);post(B(0,6.5,8),B(0,6.5,13),1.1,[.5,.08,.05],10,1);post(B(8,6.5,5),B(8,6.5,17),.1,steel,5);halo(B(8,6.5,17),[.7,.75,.85],1.6);light(B(0,-1,3),[1,.75,.4],9,{size:0})}
- }
- // ---------- 6. streetcar stop, cafe, marina ----------
- function tram(){
-  setS(1595);const L=frame(1596,TRK+1.75,-1),c=[.52,.48,.36],g=[.05,.2,.14];shadow(L,-7,7,-1.3,1.3,.85,.17);
-  const X=[-7.1,-6.8,-6,6,6.8,7.1],W=[.55,1.0,1.25,1.25,1.0,.55];
-  for(let i=0;i<5;i++)for(const e of [-1,1]){const P=(x,w,z)=>L(x,e*w,z),s=(z0,z1,col,k,f0=1,f1=1)=>{const Q=[P(X[i],W[i]*f1,z1),P(X[i+1],W[i+1]*f1,z1),P(X[i+1],W[i+1]*f0,z0),P(X[i],W[i]*f0,z0)];(k===7?em:q)(...(e<0?Q:[Q[1],Q[0],Q[3],Q[2]]),col,k)};s(.45,1.35,g,8);s(1.35,1.55,[.7,.6,.35],8);s(1.55,2.55,[1.5,1.15,.65],7);s(2.55,3.0,c,8,1,.93);const Q=[P(X[i],W[i]*.93,3),P(X[i+1],W[i+1]*.93,3),L(X[i+1]*.97,0,3.35),L(X[i]*.97,0,3.35)];q(...Q,c,8,UV4,up)}
-  for(let x=-5.6;x<=5.7;x+=1.4)for(const e of [-1,1])box(L,x-.09,x+.09,min(e*1.27,e*1.23),max(e*1.27,e*1.23),1.5,2.6,c);
-  post(L(0,0,3.3),L(-2.4,0,5.7),.035,iron,4);for(const x of [-4.3,4.3])box(L,x-1,x+1,-.9,.9,.2,.5,iron);for(const e of [-1,1]){em(L(e*7.12,-.2,1.2),L(e*7.12,.2,1.2),L(e*7.12,.2,.85),L(e*7.12,-.2,.85),[2,1.8,1.3]);halo(L(e*7.3,0,1),[.5,.45,.3],1.4)}
-  light(L(0,2,2),[.9,.68,.36],5.5,{size:0});light(L(0,-2,2),[.9,.68,.36],5.5,{size:0});
-  // shelter
-  const S=frame(1612,-8.7,-1);for(const a of [-3,3])for(const v of [0,1.3])post(S(a,v,.15),S(a,v,2.9),.05,green,5);box(S,-3.6,3.6,-.4,1.7,2.9,3.05,green);em(S(-2.8,.4,2.89),S(2.8,.4,2.89),S(2.8,.6,2.89),S(-2.8,.6,2.89),[1.8,1.9,1.7]);light(S(0,.5,2.6),[.7,.8,.7],4,{size:1.2,hc:[.35,.4,.36]})
- }
- function cafe(){
-  // a restaurant on its own piles off the promenade
-  setS(2040);const L=frame(2040,17,1),c=[.5,.52,.5];if(!plot(L,-16,16,0,16,15))return;
-  box(L,-17,17,-1,17,-.5,.16,wood,19);for(let a=-16;a<=16;a+=5)for(const v of [0,8,16])post(L(a,v,SEA-1),L(a,v,-.4),.22,wood,6,.22,16);
-  for(const [a,b] of [[-14,14]]){for(let i=0;i<4;i++){const x=a+i*7;qs(L(x,1,4),L(x+7,1,4),L(x+7,1,.16),L(x,1,.16),[1,1,1],20,SG[['bar','diner','bar','gallery'][i]],2,1);light(L(x+3.5,-.6,2),[1,.66,.32],5.5,{size:0});q(L(x+7,15,4),L(x,15,4),L(x,15,.16),L(x+7,15,.16),c,20,SG.bar)}for(const e of [-14,14])q(L(e,e<0?15:1,4),L(e,e<0?1:15,4),L(e,e<0?1:15,.16),L(e,e<0?15:1,.16),c,20,SG.diner)}
-  q(L(-15,8,6.6),L(15,8,6.6),L(15,0,4),L(-15,0,4),[.12,.16,.17],21,[0,0,60,1]);q(L(15,8,6.6),L(-15,8,6.6),L(-15,16,4),L(15,16,4),[.12,.16,.17],21,[0,0,60,1]);for(const e of [-15,15])q(L(e,0,4),L(e,8,6.6),L(e,8,6.6),L(e,16,4),c);
-  lsign(L,0,3,5.6,7.5,1.9,'cafe',1.5);halo(L(0,2.5,6.5),[.3,.12,.24],4);light(L(0,-1,6),[.8,.3,.65],6,{size:0});
-  for(let i=0;i<=14;i++){const a=-16+i*2.3;const p=L(a,-.9,3.1+.25*cos(i*PI));em(L(a-.06,-.9,3.1),L(a+.06,-.9,3.1),L(a+.06,-.9,2.95),L(a-.06,-.9,2.95),[2.2,1.6,.8]);halo(L(a,-.9,3.02),[.35,.24,.1],.45);if(i<14)post(L(a,-.9,3.12),L(a+2.3,-.9,3.12),.012,iron,3)}
-  for(let a=-16;a<=16;a+=8)post(L(a,-.9,.16),L(a,-.9,3.2),.04,iron,4);
-  box(L,-3,3,-4.2,-1,-.1,.17,wood,19)
- }
- function marina(){
-  // basin on the right from 2205 to 2640: floating docks run out from the promenade, boats both sides
-  for(const s of [2250,2296,2334,2366,2398,2430,2470,2512,2556,2600]){
-   setS(s);const L=frame(s,kerbR(s)+7.4,1),len=s<2330?38:62;if(!plot(L,-1.2,1.2,0,len,13.5))continue;
-   const z=SEA+.55;box(L,-1.1,1.1,0,len,z-.35,z,wood,19,{cut:8,uv:[0,0,1,6]});q(L(-.7,-1.3,.1),L(.7,-1.3,.1),L(.7,5,z),L(-.7,5,z),steel,8,UV4,up);
-   for(let v=6;v<len;v+=11){for(const e of [-1,1]){post(L(e*1.25,v,SEA-1),L(e*1.25,v,1.1),.16,wood,6,.15,16);post(L(e*1.25,v,1.1),L(e*1.25,v,1.35),.19,[.5,.5,.48],6,.02)}post(L(.9,v+3,z),L(.9,v+3,z+.9),.08,[.5,.5,.5],5);em(L(.8,v+2.9,z+.95),L(1,v+2.9,z+.95),L(1,v+2.9,z+.75),L(.8,v+2.9,z+.75),[2,1.9,1.5]);light(L(.9,v+3,z+1.1),[1.9,1.6,1.1],8.5,{size:1.2,hc:[.55,.5,.36]})}
-   for(let v=10;v<len-2;v+=5.6)for(const e of [-1,1]){const l=8.5+rnd()*4.5,r=rnd(),a=e*(2+l/2);if(!plot(sub2(L,a,v),-l/2,l/2,-1.7,1.7,13.5)){rnd();continue}if(r<.08)continue;
-    const yaw=atan2(L.a[1],L.a[0])+(e>0?0:PI);boat(L(a,v,SEA),yaw,r<.74?'sail':'motor',{l,b:1.35+l*.035,f:1.05,m:l*1.15+2,c:pick([[.62,.63,.62],[.6,.6,.56],[.07,.1,.2],[.5,.52,.54]]),s:pick([[.06,.12,.3],[.36,.06,.06],[.06,.2,.16],[.1,.1,.1]])})}
-  }
-  // harbour master's house on the promenade corner, breakwater with its light
-  setS(2262);
-  const h=frame(2452,19,1);
-  for(let s=2196;s<2640;s+=27){setS(s);globes(s,8.1,5.6);if((s-2196)%54===0)bench(s+9,12.1,1)}
-  for(let i=0;i<60;i++){const s=2230+i*7,p=at(s,118+10*sin(i*.3));setS(s);const L=frame(s,118+10*sin(i*.3),1);if(plot(L,-3.6,3.6,-2.5,2.5,30))box(L,-3.7,3.7,-2.4+rnd(),2.4+rnd(),0,SEA+1.3+rnd()*.8+0,[.2,.2,.2],14)}
-  // city side: lawn, cypress, low white flats beyond
-  for(let i=0;i<70;i++){const s=2196+rnd()*760,x=-(15+rnd()*36),r=rnd();setS(s);if(abs(s-2180)<14)continue;const p=at(s,x,.1);const h2=r<.4?9+rnd()*6:6+rnd()*3;if(r<.4)tree(p,h2,h2*.26,TALL,[.42,.55,.5]);else{post(p,add(p,[0,0,h2*.45]),.16,wood,6,.09,16);tree(add(p,[0,0,h2*.28]),h2*.8,h2*.42,SG.leaf,[.55,.58,.45],3)}}
-  for(let s=2200;s<2960;s+=30){setS(s);acorn(s,-8.2,-1,4.8);if(s%60<30){const p=s+12;post(at(p,-24,.1),at(p,-24,3.6),.06,iron,5);post(at(p,-24,3.6),at(p,-24,4),.16,[1.9,1.5,.9],7,.2,7,true);light(at(p,-24,3.9),mul(WARM,.9),6.5,{size:1.4,hc:[.6,.4,.2]})}}
-  row(2196,2740,-58,-1,['flats','flats','brick','flats'],{f:[2,5],w:[12,20],d:[14,18],gap:.1});row(2830,2962,-40,-1,['flats','brick'],{f:[3,6],w:[14,22],d:[14,18]});
-  setS(2650);chevrons(2204,2300,-1);chevrons(2436,2610,1);
-  for(let s=2650;s<2960;s+=27){setS(s);globes(s,8.1,5.6);if(abs(s-2790)>26)palm(s+13,8.4,7+rnd()*2);bench(s+6,12.1,1)}
- }
- // ---------- 7. the Ascension Bridge passes overhead ----------
- const BX=2790;
- // (polish, 23 Dec: one world) the bridge itself is Keep Up's, placed by world.js (buildRoad, KROAD.placePart) with its south anchorage 50 to 92 m
- // inland on the left at BX and its off-ramp going on into the city. Until then this road had a twin-deck truss bridge of its own, 3.7 km from
- // Keep Up's. Here only the ground it stands on is kept free of this road's scenery, and the lamps under it light the road.
- function bridge(){
-  const L=frame(BX,0,1);reserve(L,-26,26,-112,-46);
-  setS(BX);for(const v of [-44,40])for(const a of [-13,13])light(L(a,v,1),mul(SOD,1.4),13,{size:1.2,hc:[.5,.3,.12]});
- }
- // ---------- 8. cannery market ----------
- function market(){
-  const x=12.1;
-  const sg=[['dory',5.6,2.3,[1.1,.25,.35]],['fish',5.6,2.4,[.5,.9,1]],['crab',4.8,2.7,[1.2,.45,.15]],['nettuno',7.4,1.6,[.2,1.1,.75]],['anchor',4.4,3.2,[.4,.6,1.2]],['gull',3.4,3.4,[1.1,.8,.3]],['open',3.6,1.6,[.6,.4,.9]],['crab',4.8,2.7,[1.2,.45,.15]]];
-  // the first house on either side, and the one beyond the harbour gap, shows its end wall to whoever drives in: a painted mural on the left, neon on the right
-  const met={};const gate=(M,w,H)=>{if(M.e>0&&M.s>3168&&M.s<3192&&!met.gap){met.gap=1;const f=(v,z)=>M(w/2+.1,v,z),z=min(3.2,H-5.2);q(f(1.3,z+4.7),f(11.2,z+4.7),f(11.2,z+.2),f(1.3,z+.2),[1.2,1.2,1.2],6,SG.bill1);for(const v of [3,6.2,9.4]){post(f(v,z+5.3),M(w/2+.95,v,z+5.5),.03,iron,4);light(M(w/2+1.3,v,z+5.1),mul(WARM,1),4.4,{size:.8,hc:[.6,.42,.2]})}}if(met[M.e])return;met[M.e]=1;const z=min(2.4,H-5);
-   if(M.e<0){const f=(v,z)=>M(-w/2-.07,v,z);q(f(12.6,z+4.4),f(1.2,z+4.4),f(1.2,z+.3),f(12.6,z+.3),[1.25,1.25,1.25],6,SG.mural);for(const v of [3,7,11]){post(f(v,z+5.1),M(-w/2-.9,v,z+5.3),.03,iron,4);light(M(-w/2-1.3,v,z+4.9),mul(WARM,.95),4.4,{size:.8,hc:[.6,.42,.2]})}}
-   else{const f=(v,z)=>M(w/2+.1,v,z);em(f(1.4,z+4.6),f(6.8,z+4.6),f(6.8,z+1.6),f(1.4,z+1.6),[1.35,1.35,1.35],9,SG.crab);em(f(7.6,z+4.3),f(12.8,z+4.3),f(12.8,z+2.1),f(7.6,z+2.1),[1.35,1.35,1.35],9,SG.fish);light(M(w/2+2,4,z+3),[1.2,.5,.2],6,{size:3,hc:[.12,.05,.02]});light(M(w/2+2,10,z+3),[.4,.9,1.1],6,{size:3,hc:[.04,.09,.1]})}};
-  let n=0;const deco=(M,w,H)=>{gate(M,w,H);const [k,ww,hh,c]=sg[n++%sg.length],z=min(H-.2,7.6);box(M,-ww/2-.2,ww/2+.2,-.5,-.25,z-.2,z+hh+.2,[.05,.05,.06]);lsign(M,0,-.52,z,ww,hh,k,1.5);light(M(0,-2.2,z+hh/2),mul(c,1.1),7.5,{size:4,hc:mul(c,.13)});
-   const b=[['cocktail',1.3,3.7,[1,.35,1]],['gull',2.2,2.2,[1.1,.8,.3]],['open',2.3,1.05,[.6,.4,.9]],['anchor',2.5,1.8,[.4,.6,1.2]]][n%4];blade(M,-w*.36,5.4,b[1],b[2],b[0],b[3],1.5);
-   for(const a of [-w*.3,w*.3]){post(M(a,0,4.6),M(a,-.8,4.75),.03,iron,4);post(M(a,-.8,4.75),M(a,-.8,4.5),.08,iron,6,.24);light(M(a,-1,4.35),mul(WARM,.8),4.6,{size:.9,hc:[.6,.42,.2]})}};
-  const o={f:[1,3],w:[13,20],d:[14,18],shops:['seafood','bar','market2','chowder','chandler','diner','market2','bar','chowder','seafood','chandler'],on:deco};
-  row(2980,3062,-x,-1,['brick','ware','brick'],o);row(3066,3222,-(9.5+4.7),-1,['brick','ware','flats','brick'],o);row(3222,3322,-x,-1,['brick','ware','brick'],o);
-  row(2972,3064,x,1,['ware','brick'],o);row(3068,3140,9.5+4.7,1,['ware','brick','ware'],o);row(3168,3222,9.5+4.7,1,['brick','ware'],o);row(3226,3322,x,1,['ware','brick'],o);
-  // harbour gap between the sheds: fishing boats under work lights
-  setS(3154);const G=frame(3154,14.5,1);for(let a=-12;a<12;a+=2.4){post(G(a,0,.15),G(a,0,1.15),.05,wood,5);post(G(a,0,1.1),G(a+2.4,0,1.1),.035,wood,4)}
-  for(const [a,v] of [[-7,10],[0,14],[7,9]])boat(G(a,v,SEA),atan2(G.out[1],G.out[0])+PI,'tug',{l:13,b:2.1,f:1.5,c:pick([[.5,.52,.5],[.08,.16,.28],[.3,.08,.05]]),s:[.5,.45,.3]});
-  // gateway sign and bulbs strung across the street
-  setS(3076);for(const e of [-1,1]){post(at(3076,e*10.3,.1),at(3076,e*10.3,8.8),.16,iron,7,.12);post(at(3076,e*10.3,8.8),at(3076,e*10.3,9.2),.2,[2,1.5,.8],7,.1,7,true);halo(at(3076,e*10.3,9),[.7,.5,.25],1.6)}for(const z of [5.9,8.2])post(at(3076,-10.3,z),at(3076,10.3,z),.07,iron,5);
-  sign(3075.8,0,6,13.4,2.5,'market',0,{lit:1.0,open:1});light(at(3073,-3,6.2),[1.1,.55,.2],7,{size:0});light(at(3073,3,6.2),[1.1,.55,.2],7,{size:0});halo(at(3075,0,7.2),[.28,.13,.05],8);
-  for(let s=3090;s<3222;s+=11){setS(s);const N=18;let p=null;for(let i=0;i<=N;i++){const t=i/N,c=at(s+(i%2)*0+sin(s)*2*t,mix(-11.4,11.4,t),6.9-1.5*4*t*(1-t));if(p){post(p,c,.012,iron,3);if(i<N){post(c,add(c,[0,0,-.16]),.05,[2.6,1.9,.95],5,.06,7,true);halo(add(c,[0,0,-.1]),[.42,.27,.11],.5)}}p=c}light(at(s,-4.5,5.2),mul(WARM,.5),6,{size:0});light(at(s,4.5,5.2),mul(WARM,.5),6,{size:0})}
-  for(let s=3082;s<3214;s+=6.6){setS(s);for(const e of [-1,1]){if(rnd()<.6)parked(s,e*8.25,pick(['saloon','offroad','saloon']),1);if(rnd()<.5){const L=frame(s+3,e*(9.5+1.2),e);const c0=pick([wood,[.1,.22,.3],[.4,.4,.38]]);box(L,-.55,.55,0,.8,.15,.75,c0,19);if(rnd()<.6)box(L,-.45,.45,.05,.75,.75,1.3,wood,19);shadow(L,-.7,.7,-.1,1,.6,.165)}}}
-  chevrons(2992,3062,1);chevrons(3230,3302,-1);
-  for(const s of [2990,3030,3240,3285])for(const e of [-1,1]){setS(s);acorn(s+(e>0?10:0),e*7.7,e,4.8)}
-  setS(2957);signals(2957,8,1)
- }
- // ---------- 9. stadium and the seawall straight ----------
- function stadium(){
-  const c={lo:2900,hi:4330,g:new Bag,o:new Bag,d:new Bag,h:new Bag,far:1};farChunks.push(c);setFar(c);
-  const L=frame(3812,-242,-1),N=44,R=98,Ry=82,P=(i,r,z)=>{const t=i/N*TAU;return L(R*r*cos(t),Ry*r*sin(t),z)};reserve(L,-104,104,-88,88);
-  for(let i=0;i<N;i++){
-   const lo=mul([.42,.2,.14],1);const open=i>7&&i<12;const H=open?14:27;
-   if(K.pass){const face=(r,z1,z0,r2,cc,k,uv)=>{raw(c.o,P(i,r,z1),P(i+1,r,z1),P(i+1,r2,z0),P(i,r2,z0),cc,k,uv)};
-    face(1,12,0,1,[.17,.085,.055],F(4),[i*2,2,i*2+2,0]);face(1.015,13.2,12,1.015,[.36,.33,.28],8,UV4);if(!open){face(1,24,13.2,1,[.12,.11,.10],F(1),[i*2+90,3,i*2+92,0]);face(1.03,27,24,1.03,[.2,.2,.21],8,UV4)}
-    // inside of the far stand, washed by the lights
-    face(.96,H+3,4,.62,mul([.50,.55,.60],open?.5:1),21,[0,0,14,1]);face(.97,H+3.4,H+2.9,1.04,[1.2,1.25,1.3],7,UV4)}
-   if(i%2===0)halo(P(i,1.06,5),[.6,.36,.15],3.2)}
-  for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,b=L(R*1.05*cos(a),Ry*1.05*sin(a),0),n=a;for(const d of [-3,3])post(add(b,[d*-sin(a),0,20]),add(b,[d*-sin(a)*.6,0,52]),.5,steel,4,.3);
-   const t=add(b,[0,0,52]),ux=[L.a[0],L.a[1],0];if(K.pass){for(let j=0;j<4;j++)for(let k=0;k<9;k++){const p=add(t,add(mul(ux,(k-4)*1.7),[0,0,j*1.8]));raw(c.o,add(p,add(mul(ux,-.65),[0,0,.65])),add(p,add(mul(ux,.65),[0,0,.65])),add(p,add(mul(ux,.65),[0,0,-.65])),add(p,add(mul(ux,-.65),[0,0,-.65])),[2.6,2.8,3],7,UV4)}}
-   halo(add(t,[0,0,3]),[1.1,1.2,1.3],15);halo(add(t,[0,0,3]),[.20,.23,.28],46)}
-  halo(L(0,0,38),[.13,.15,.18],150);light(L(0,0,30),[1.2,1.3,1.4],60,{size:0});
-  // lots between the road and the ballpark
-  for(let s=3345;s<3680;s+=34){setS(s);for(const x of [-45,-85])if(x>-60||s<3760-120)cobra(s,x,1,11,SOD,2.2)}
-  for(let s=3784;s<4005;s+=24){setS(s);globes(s,-123,6);if(s%48<24)palm(s+12,-124,7.5+rnd()*2)}
-  for(let i=0;i<7;i++){const s=3800+i*27,x=-(34+rnd()*62);setS(s);boat(at(s,x,SEA),rnd()*6,rnd()<.7?'sail':'motor',{l:9+rnd()*4,b:1.7,f:1.05,m:13,c:[.6,.6,.58]})}
-  for(let i=0;i<46;i++){const s=3345+rnd()*330,x=-(18+floor(rnd()*3)*11);setS(s);parked(s,x,pick(['saloon','offroad','saloon']),rnd()<.5?1:-1)}
- }
- function tallShip(){
-  // the museum barque alongside the sea wall, dressed with lamps
-  setS(3520);const L=frame(3520,30,1),yaw=atan2(-L.a[1],-L.a[0]),c=cos(yaw),s=sin(yaw),b=L(0,0,SEA),P=(x,y,z)=>[b[0]+x*c-y*s,b[1]+x*s+y*c,b[2]+z];
-  boat(b,yaw,'hull',{l:58,b:5,f:5.2,c:[.07,.075,.085],s:[.62,.58,.48]});
-  const bulbs=(a,d,n,hc=[.75,.50,.24])=>{for(let i=0;i<=n;i++){const p=lerp(a,d,i/n);p[2]-=1.2*4*(i/n)*(1-i/n)*.5;post(p,add(p,[0,0,-.2]),.07,[2.8,2.0,1.0],5,.08,7,true);halo(p,hc,.95)}};
-  const tops=[];for(const [x,h] of [[-16,30],[0,36],[16,33]]){const k=[.50,.38,.24];post(P(x,0,4),P(x,0,h*.55),.42,k,8,.34);post(P(x,0,h*.55),P(x,0,h),.28,k,7,.1);tops.push(P(x,0,h));
-   for(const [t,w] of [[.34,9.5],[.5,8.6],[.64,7.2],[.78,5.6],[.9,3.8]]){post(P(x+.5,-w,h*t),P(x+.5,w,h*t),.13,k,6,.13);post(P(x+.5,-w*.9,h*t+.28),P(x+.5,w*.9,h*t+.28),.26,[.62,.58,.5],6,.26)}
-   for(const e of [-1,1])for(const d of [-2.4,-.8,.8,2.4])post(P(x+d,e*4.9,5.2),P(x+d*.15,e*.3,h*.55),.028,[.14,.13,.12],3);for(const e of [-1,1])for(let j=1;j<7;j++)post(P(x-2.4*(1-j/8),e*(4.9-j*.58),5.2+j*(h*.55-5.2)/8),P(x+2.4*(1-j/8),e*(4.9-j*.58),5.2+j*(h*.55-5.2)/8),.016,[.14,.13,.12],3);
-   light(P(x,0,9),[1.6,1.15,.6],11,{size:0});halo(P(x,0,h),[1,.1,.05],1.8)}
-  const bow=P(39,0,11),stem=P(28,0,6.6),stern=P(-28.5,0,7);post(stem,bow,.3,[.5,.38,.24],7,.12);
-  for(const [a,d,n] of [[bow,tops[2],26],[tops[2],tops[1],14],[tops[1],tops[0],14],[tops[0],stern,24]]){post(a,d,.03,[.12,.12,.12],3);bulbs(a,d,n)}
-  for(const x of [-21,-8,8,21]){const M=(i,j,k)=>P(x+(i?3.2:-3.2),(j?1:-1)*1.7,k?7:5);for(const [A,B,C,D] of [[M(1,0,1),M(0,0,1),M(0,0,0),M(1,0,0)],[M(0,1,1),M(1,1,1),M(1,1,0),M(0,1,0)]]){q(A,B,C,D,[.6,.57,.5]);const o=mul(nr(A,B,D),.03),m=(u,v)=>add(lerp(lerp(A,B,u),lerp(D,C,u),v),o);for(let i=0;i<3;i++)em(m(.12+i*.3,.25),m(.28+i*.3,.25),m(.28+i*.3,.65),m(.12+i*.3,.65),[1.6,1.1,.5])}q(M(0,1,1),M(1,1,1),M(1,0,1),M(0,0,1),[.4,.3,.2],19,UV4,up);light(P(x,-3,6.2),[1.3,.9,.45],5,{size:0})}
-  for(let x=-25;x<=25;x+=2.5)for(const e of [-1,1]){post(P(x,e*4.6,5.2),P(x,e*4.6,6.1),.05,[.6,.56,.48],4);post(P(x,e*4.6,6.1),P(x+2.5,e*4.6,6.1),.05,[.6,.56,.48],4)}
-  // gangway, gate and board on the sea wall
-  for(const a of [-1,1]){post(L(a,-19.4,.1),L(a,-19.4,3.6),.1,iron,6);post(L(a,-19.2,1),L(a,-4.5,3.4),.05,iron,4)}q(L(-1,-19.4,.5),L(1,-19.4,.5),L(1,-4.5,2.4),L(-1,-4.5,2.4),wood,19,UV4,up);lsign(L,0,-19.5,3.2,5.2,1.1,'barque',1.3);light(L(0,-20.5,3),mul(WARM,.9),5,{size:1.2,hc:[.5,.35,.18]})
- }
- function wheel(){
-  const s0=4226,x0=35;setS(s0);const L=frame(s0,x0,1,-PI/2),R=23,Z0=27.5,N=20,col=[[2.6,1.5,.5],[2.4,.35,.25],[2.5,2.2,1.5],[.4,1.1,2.4]],P=(i,r,v)=>L(r*sin(i/N*TAU),v,Z0+r*cos(i/N*TAU));
-  for(let i=0;i<N;i++){for(const v of [-1.3,1.3]){post(P(i,R,v),P(i+1,R,v),.12,[.6,.6,.62],5);post(P(i,R*.62,v),P(i+1,R*.62,v),.07,[.6,.6,.62],4);post(P(i,1,v*.6),P(i,R,v),.06,[.6,.6,.62],4)}post(P(i,R,-1.3),P(i,R,1.3),.08,steel,4);
-   for(let j=0;j<7;j++){const r=5+j*3,c=col[(i+(j>>1))%4];const p=P(i,r,-1.5);post(p,add(p,[0,0,.3]),.14,c,5,.14,7,true);halo(p,mul(c,.5),1.5)}
-   for(const h of [.25,.5,.75]){const p=P(i+h,R*.998,-1.5),c=col[i%4];post(p,add(p,[0,0,.28]),.13,c,5,.13,7,true);halo(p,mul(c,.5),1.4)}
-   const g=P(i,R,0);post(g,add(g,[0,0,-1]),.05,steel,4);const G=(a,v,w)=>add(g,add(add(mul(L.a,a),mul(L.out,v)),[0,0,w]));const k=pick([[.5,.06,.06],[.06,.2,.4],[.5,.36,.08],[.08,.3,.2]]);for(let j=0;j<8;j++){const a=j/8*TAU,b=(j+1)/8*TAU;q(G(1.1*cos(b),1.1*sin(b),-1.9),G(1.1*cos(a),1.1*sin(a),-1.9),G(.9*cos(a),.9*sin(a),-2.9),G(.9*cos(b),.9*sin(b),-2.9),k);q(G(1.25*cos(a),1.25*sin(a),-1),G(1.25*cos(b),1.25*sin(b),-1),G(0,0,-.5),G(0,0,-.5),k)}
-   if(i%5===0)light(P(i,R*.7,-3),[1.1,.7,.45],11,{size:0})}
-  for(const e of [-1,1])for(const v of [-2.4,2.4]){post(L(e*12,v*1.5,.15),L(0,v,Z0),.34,[.62,.62,.64],7,.24);post(L(e*6,v*1.25,Z0*.5),L(0,v*1.25,Z0*.5),.12,[.6,.6,.62],5)}post(L(0,-2.6,Z0),L(0,2.6,Z0),.7,[.6,.6,.62],9);halo(L(0,-2.8,Z0),[.6,.42,.22],4);
-  box(L,-9,9,-4,4,.15,1.1,wood,19);box(L,-2.5,2.5,-6.4,-4.4,.15,3,[.5,.12,.1],21,{uv:[0,0,14,1]});em(L(-1.6,-6.45,2.4),L(1.6,-6.45,2.4),L(1.6,-6.45,1.4),L(-1.6,-6.45,1.4),[1.5,1.1,.55]);light(L(0,-7.5,2),[1.2,.8,.4],6,{size:0});halo(L(0,-2,Z0),[.10,.07,.05],30)
- }
+ // ---------- the Long Pier ----------
  function seawall(){
-  for(let s=3345,i=0;s<4020;s+=31,i++){setS(s);twin(s,i%2?-8.6:8.6);if(s<3680&&i%2)for(let j=0;j<3;j++){const p=at(s+8+j*7,-13-rnd()*2,.1);post(p,add(p,[0,0,2.2]),.1,wood,5,.07,16);tree(add(p,[0,0,1.5]),3.8+rnd(),1.9,SG.leaf,[.55,.58,.45],3)}
-   if(s>3760&&s<3990){post(at(s+15,-8.5,.15),at(s+15,-8.5,1),.2,iron,7,.16)}else if(i%3===1)bench(s+12,9.4,1)}
-  chevrons(3400,3600,1);
-  for(const s of [3420,3560,3700]){setS(s);sign(s,8.0,2.0,.6,.78,'speed');post(at(s+.04,8,.1),at(s+.04,8,2.6),.035,steel,4);sign(s-.1,8.0,2.9,0.6,1.6,'banner')}
+  // (w3-city) the Long Pier, from the corner of the shore road at 4271 (was 3780 when the road came along its own sea wall)
+  for(let s=4276,i=0;s<4511;s+=31,i++){setS(s);twin(s,i%2?-8.6:8.6);if(s>4251&&s<4481){post(at(s+15,-8.5,.15),at(s+15,-8.5,1),.2,iron,7,.16)}else if(i%3===1)bench(s+12,9.4,1)}
+  for(let s=4271;s<4519;s+=3){setS(s);const b=s+3;for(const e of [-1,1]){const x=e*10.1;parapet(s,b,x,e);const W=e*10.4;q(at(s,W,.15),at(b,W,.15),Z(b,W,SEA-.6),Z(s,W,SEA-.6),[.30,.29,.27],14,UV4,mul(unit(sub(at(s,1),at(s,0))),e))}}
   // piles under the Long Pier
-  for(let s=3784;s<4028;s+=9){setS(s);for(const x of [-10.3,10.3])post(Z(s,x,SEA-1),Z(s,x,-.1),.32,wood,7,.3,16)}
+  for(let s=4275;s<4519;s+=9){setS(s);for(const x of [-10.3,10.3])post(Z(s,x,SEA-1),Z(s,x,-.1),.32,wood,7,.3,16)}
   // anglers' shelters and a hoist along the pier
-  for(const [s,e] of [[3830,1],[3905,-1]]){setS(s);const L=frame(s,e*8.4,e);for(const a of [-2.6,2.6])for(const v of [.1,1.5])post(L(a,v,.15),L(a,v,2.7),.06,green,5);q(L(-3,-.2,2.75),L(3,-.2,2.75),L(3,.8,3.3),L(-3,.8,3.3),[.12,.2,.17],21,[0,0,14,1],up);q(L(-3,.8,3.3),L(3,.8,3.3),L(3,1.8,2.75),L(-3,1.8,2.75),[.12,.2,.17],21,[0,0,14,1],up);box(L,-2.2,2.2,.9,1.35,.5,.6,wood,19);light(L(0,.6,2.5),mul(WARM,.8),4.5,{size:1,hc:[.5,.35,.18]})}
+  for(const [s,e] of [[4321,1],[4396,-1]]){setS(s);const L=frame(s,e*8.4,e);for(const a of [-2.6,2.6])for(const v of [.1,1.5])post(L(a,v,.15),L(a,v,2.7),.06,green,5);q(L(-3,-.2,2.75),L(3,-.2,2.75),L(3,.8,3.3),L(-3,.8,3.3),[.12,.2,.17],21,[0,0,14,1],up);q(L(-3,.8,3.3),L(3,.8,3.3),L(3,1.8,2.75),L(-3,1.8,2.75),[.12,.2,.17],21,[0,0,14,1],up);box(L,-2.2,2.2,.9,1.35,.5,.6,wood,19);light(L(0,.6,2.5),mul(WARM,.8),4.5,{size:1,hc:[.5,.35,.18]})}
   // the finish: lattice gantry, banner, floods
   const s=finish;setS(s-1);for(const e of [-1,1])for(const d of [-.75,.75])for(const x of [7.5,8.5]){post(at(s+d,e*x,.1),at(s+d,e*x,8.4),.07,steel,5);if(x<8)for(let z=.2;z<8;z+=1.6){post(at(s+d,e*7.5,z),at(s+d,e*8.5,z+1.6),.03,steel,3);post(at(s-.75,e*x,z+(d>0?1.6:0)),at(s+.75,e*x,z+(d>0?0:1.6)),.03,steel,3)}}
   for(const d of [-.75,.75])for(const z of [6.2,8.4])post(at(s+d,-8.5,z),at(s+d,8.5,z),.07,steel,5);for(let i=0;i<12;i++){const a=-8.5+i*17/12,b=a+17/12;post(at(s+.75,i%2?b:a,6.2),at(s+.75,i%2?a:b,8.4),.03,steel,3);post(at(s-.75,a,8.4),at(s+.75,b,8.4),.03,steel,3)}
@@ -678,15 +497,15 @@ function scenery(K){
  }
  // ---------- 10. the plaza at the end of the Long Pier ----------
  function plaza(){
-  const c0=4190,R=62;setS(c0);const C=at(c0);const P=(t,r,z=0)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
+  const c0=4681,R=62;setS(c0);const C=at(c0);const P=(t,r,z=0)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
   const h=heading(c0),N=48;
   for(let i=0;i<N;i++){const a=h+i/N*TAU,b=h+(i+1)/N*TAU;for(let j=0;j<9;j++){const r0=R*j/9,r1=R*(j+1)/9,X=[P(a,r1),P(b,r1),P(b,r0),P(a,r0)];setS(c0-140+((i+N/2)%N)*0);ground(...X,10,X.map(p=>[p[0]-C[0],p[1]-C[1]]))}
    q(P(b,R,0),P(a,R,0),P(a,R,SEA-1),P(b,R,SEA-1),conc,14);
    // the railing stops at the causeway and at the mouth of the freight shed (freightShed), on the left as you drive out
    const open=k=>{const rel=(k+.5)/N*TAU-PI;return abs(rel)<.2||rel>.24&&rel<.57};if(!open(i)){post(P(a,R-.5),P(a,R-.5,1.3),.06,green,5);if(open(i+1))post(P(b,R-.5),P(b,R-.5,1.3),.06,green,5);for(const z of [1.25,.85,.5])post(P(a,R-.5,z),P(b,R-.5,z),z>1?.04:.02,green,4)}}
   // the causeway widens into the round, lit by the same old standards as the boulevard
-  for(const s of [4036,4062,4088,4114])for(const e of [-1,1]){setS(s);globes(s,e*9.1,5.6)}
-  for(let s=4028;s<4134;s+=3){setS(s);for(const e of [-1,1]){const r=x=>{const d=c0-x;return abs(d)<R?sqrt(R*R-d*d):10.4},a=max(10.4,r(s)),b=max(10.4,r(s+3));if(s<4130)ground(...(e>0?[at(s+3,7,.15),at(s+3,10.4,.15),at(s,10.4,.15),at(s,7,.15)]:[at(s+3,-10.4,.15),at(s+3,-7,.15),at(s,-7,.15),at(s,-10.4,.15)]),10,[[7,s],[10.4,s],[10.4,s],[7,s]]);}}
+  for(const s of [4527,4553,4579,4605])for(const e of [-1,1]){setS(s);globes(s,e*9.1,5.6)}
+  for(let s=4519;s<4625;s+=3){setS(s);for(const e of [-1,1]){const r=x=>{const d=c0-x;return abs(d)<R?sqrt(R*R-d*d):10.4},a=max(10.4,r(s)),b=max(10.4,r(s+3));if(s<4621)ground(...(e>0?[at(s+3,7,.15),at(s+3,10.4,.15),at(s,10.4,.15),at(s,7,.15)]:[at(s+3,-10.4,.15),at(s+3,-7,.15),at(s,-7,.15),at(s,-10.4,.15)]),10,[[7,s],[10.4,s],[10.4,s],[7,s]]);}}
   // ring of lamps with strings of bulbs swagged between them
   // (the second on the left would stand in the way out to the shed: there is none, and no string to it)
   const M=16;for(let i=0;i<M;i++){if(i===1)continue;const a=h+PI+(i+.5)/M*TAU,b=h+PI+(i+1.5)/M*TAU,r=46,p=P(a,r),t=P(a,r,7.4),u=P(b,r,7.4);post(p,P(a,r,1),.3,iron,8,.16);post(P(a,r,1),t,.1,iron,7,.07);post(t,add(t,[0,0,.5]),.2,[2.3,1.8,1.1],8,.28,7,true);post(add(t,[0,0,.5]),add(t,[0,0,.8]),.28,iron,8,.02);light(add(t,[0,0,.2]),mul(WARM,1.6),10,{size:2.6,hc:[1,.64,.3]});
@@ -711,7 +530,7 @@ function scenery(K){
  // (../altair-to-siberia/landmarks.js pierShed): the same width and height, walks, floor and lamps, so the race's last picture is the drive's first.
  // B(s,x,z): s along the turned road (SHED.from at the plaza mouth, SHED.to at the shore end), x to the right of whoever drives in toward the shore.
  function freightShed(){
-  const B=backAt,t0=SHED.from,t1=SHED.to,t2=4632,W=7.4,K=5.9,Z=10.2,T=5.6,O=6.4,G=8.9,F=unit(sub(B(t0+1),B(t0))),R=unit(sub(B(t0,1),B(t0))),
+  const B=backAt,t0=SHED.from,t1=SHED.to,t2=5065,W=7.4,K=5.9,Z=10.2,T=5.6,O=6.4,G=8.9,F=unit(sub(B(t0+1),B(t0))),R=unit(sub(B(t0,1),B(t0))),
    dark=[.06,.062,.068],inner=[.2,.18,.16],rust=[.3,.22,.17],tin=[.40,.33,.29],warm=[1.3,.78,.36];
   const slab=(ta,tb,y0,y1,z0,z1,alb,k=14)=>{const P=(i,j,l)=>B(i?tb:ta,j?y1:y0,l?z1:z0);
    q(P(0,0,1),P(0,1,1),P(0,1,0),P(0,0,0),alb,k,UV4,mul(F,-1));q(P(1,1,1),P(1,0,1),P(1,0,0),P(1,1,0),alb,k,UV4,F);
@@ -729,7 +548,7 @@ function scenery(K){
    qs(B(t,-W,Z),B(b,-W,Z),B(b,W,Z),B(t,W,Z),dark,8,UV4,2,1,[0,0,-1]);
    if(t%8===3)for(const e of [-1,1])post(B(t,e*W,SEA-1),B(t,e*W,-1.1),.3,wood,7,.3,16)}
   // lamps down the middle, as many metres apart as in the drive's shed and in the same places from the cars
-  for(let t=4463;t>t0+4;t-=18){setS(t);const p=B(t,0,T+1.2);post(add(p,[0,0,.25]),B(t,0,Z),.012,iron,3);post(p,add(p,[0,0,.25]),.22,[2.4,1.6,.85],6,.28,7,true);light(add(p,[0,0,-.3]),mul(warm,1.5),7.5,{size:1.1,hc:[.5,.3,.12]})}
+  for(let t=4954;t>t0+4;t-=18){setS(t);const p=B(t,0,T+1.2);post(add(p,[0,0,.25]),B(t,0,Z),.012,iron,3);post(p,add(p,[0,0,.25]),.22,[2.4,1.6,.85],6,.28,7,true);light(add(p,[0,0,-.3]),mul(warm,1.5),7.5,{size:1.1,hc:[.5,.3,.12]})}
   // both gables: two piers and a lintel round the opening, a pitched top, a lamp either side of the opening
   for(const [ta,tb,e] of [[t0,t0+.7,-1],[t1-.7,t1,1]]){const tf=e<0?ta:tb;setS(ta);
    slab(ta,tb,-G,-O,0,Z+.3,rust);slab(ta,tb,O,G,0,Z+.3,rust);slab(ta,tb,-O,O,T,Z+.3,rust);
@@ -744,34 +563,5 @@ function scenery(K){
    if((t-t1)%32===16)for(const e of [-1,1]){const p=B(t,e*(W-.6),0);post(p,add(p,[0,0,6.4]),.1,iron,6,.07);post(add(p,[0,0,6.4]),add(p,[0,0,6.75]),.2,[2.3,1.7,1],6,.22,7,true);light(add(p,[0,0,6.2]),warm,9,{size:1.6,hc:[.6,.4,.18]})}}
  }
  // ---------- far city, far shore ----------
- function horizon(){
-  const A=at(330),B=at(4000),dir=unit(sub(B,A)),R=[dir[1],-dir[0],0],W=(u,v,z)=>[A[0]+dir[0]*u+R[0]*v,A[1]+dir[1]*u+R[1]*v,z];
-  const c={lo:-1e4,hi:1e4,g:new Bag,o:new Bag,d:new Bag,h:new Bag,far:1};farChunks.push(c);setFar(c);
-  if(K.pass){const s=5200,m=mul(add(A,B),.5);for(const [x0,y0] of [[-1,-1],[0,-1],[-1,0],[0,0]]){const P=[[x0,y0+1],[x0+1,y0+1],[x0+1,y0],[x0,y0]].map(p=>[m[0]+p[0]*s,m[1]+p[1]*s,SEA]);raw(c.g,...P,[1,1,1],12,UV4)}}
-  // three ridges across the water, lit houses along their feet
-  const ridge=(v,h,col,seed,sc,lo=-2600,hi=6400)=>{const n=70,H=i=>h*(.45+.55*sin(i*.21+seed)*sin(i*.083+seed*2)+.18*sin(i*.9+seed*3))+14;for(let i=0;i<n;i++){const u0=mix(lo,hi,i/n),u1=mix(lo,hi,(i+1)/n),h0=max(9,H(i)),h1=max(9,H(i+1));if(K.pass)raw(c.o,W(u0,v,h0),W(u1,v,h1),W(u1,v,SEA),W(u0,v,SEA),col,23,[u0/sc,0,u1/sc,h/sc])}};
-  ridge(3300,330,[.020,.026,.050],1.2,34);ridge(2500,190,[.014,.019,.036],4.1,26);ridge(1900,74,[.008,.011,.020],2.3,17);
-  for(let i=0;i<150;i++){const u=-1500+rnd()*6500,v=1840;halo(W(u,v,1+rnd()*8),pick([[1.6,.9,.34],[1.6,.9,.34],[1.3,1.45,1.7]]),4+rnd()*5)}
-  // container port opposite the piers: gantry cranes under white floods
-  for(let i=0;i<9;i++){const u=300+i*118+(i%3)*22,v=1040+40*sin(i),p=W(u,v,0),cc=i%3===1?[.30,.10,.06]:[.12,.2,.3],X=mul(dir,14),Y=mul(R,-12);
-   if(K.pass){const bar=(a,b,r)=>{const m=unit(sub(b,a)),s=mul(unit(cross(m,[R[0],R[1],.01])),r);raw(c.o,add(a,s),add(b,s),sub(b,s),sub(a,s),mul(cc,.9),8,UV4);const t=mul(R,r);raw(c.o,add(a,t),add(b,t),sub(b,t),sub(a,t),mul(cc,.6),8,UV4)};
-    for(const e of [-1,1]){const o=add(p,mul(X,e));bar(o,add(o,[0,0,52]),1.4);bar(add(o,[0,0,30]),add(add(o,[0,0,30]),mul(X,-2*e)),1.1)}const t=add(p,[0,0,52]);bar(sub(t,X),add(t,X),1.5);const boom=i%4===0?[0,0,62]:add(mul(R,-70),[0,0,0]);bar(add(t,mul(R,34)),add(t,boom),1.5);bar(t,add(t,[0,0,24]),1);bar(add(t,[0,0,24]),add(t,boom),.5);bar(add(t,[0,0,24]),add(t,mul(R,34)),.5)}
-   halo(add(p,[0,0,50]),[1.5,1.6,1.7],13);halo(add(p,[0,0,78]),[1,.08,.04],7);halo(add(p,[0,0,12]),[1.7,1.2,.6],18)}
-  if(K.pass)for(let i=0;i<60;i++){const u=200+rn2()*1150,v=1070+rn2()*60,w=12+rn2()*26,h=3+floor(rn2()*5)*2.6,cc=pick2([[.14,.05,.03],[.04,.08,.12],[.12,.1,.05],[.06,.09,.07]]);raw(c.o,W(u-w,v,h),W(u+w,v,h),W(u+w,v,SEA),W(u-w,v,SEA),cc,21,[0,0,20,1])}
-  // a lighthouse on its rock
-  {const p=W(2050,700,SEA);for(let i=0;i<7;i++){const a=i*TAU/7,b=(i+1)*TAU/7;if(K.pass)raw(c.o,add(p,[9*sin(a),9*cos(a),8]),add(p,[9*sin(b),9*cos(b),8]),add(p,[34*sin(b),34*cos(b),0]),add(p,[34*sin(a),34*cos(a),0]),[.03,.034,.04],14,UV4)}post(add(p,[0,0,7]),add(p,[0,0,27]),2.6,[.75,.74,.7],10,1.8);post(add(p,[0,0,27]),add(p,[0,0,30]),1.5,[3,3,2.4],8,1.5,7,true);post(add(p,[0,0,30]),add(p,[0,0,32]),1.9,iron,8,.1);halo(add(p,[0,0,28.5]),[1.4,1.3,1.0],15);light(add(p,[0,0,34]),[.7,.7,.6],18,{size:0})}
-  // the towers behind the first row
-  const tower=(s,x,w,d,h,st)=>{const L=frame(s,x,-1,(rnd()-.5)*.2),cc=pick([[.05,.058,.075],[.072,.066,.06],[.04,.045,.058],[.085,.074,.062]]),u=floor(rnd()*900)*1.0,vv=floor(rnd()*900),dark=.7;if(!plot(L,-w/2,w/2,0,d,58)){for(let i=0;i<4;i++)rnd();return}
-   const r1=rnd(),r2=rnd(),r3=rnd(),r4=rnd();if(!K.pass)return;
-   const slab=(a,v0,v1,z0,z1,c1=cc,k=15)=>{const fu=2*a/3.4,fv=(z1-z0)/3.7,fd=(v1-v0)/3.4,y=vv+z0/3.7;raw(c.o,L(-a,v0,z1),L(a,v0,z1),L(a,v0,z0),L(-a,v0,z0),c1,k,[u,y+fv,u+fu,y]);raw(c.o,L(-a,v1,z1),L(-a,v0,z1),L(-a,v0,z0),L(-a,v1,z0),mul(c1,.75),k,[u+60,y+fv,u+60+fd,y]);raw(c.o,L(a,v0,z1),L(a,v1,z1),L(a,v1,z0),L(a,v0,z0),mul(c1,.8),k,[u+120,y+fv,u+120+fd,y]);raw(c.o,L(-a,v1,z1),L(a,v1,z1),L(a,v0,z1),L(-a,v0,z1),[.03,.03,.035],8,UV4)};
-   if(r1<.4)slab(w/2,0,d,0,h);else if(r1<.8){slab(w/2,0,d,0,h*.62);slab(w*.38,d*.12,d*.88,h*.62,h*.86);slab(w*.26,d*.24,d*.76,h*.86,h)}else{slab(w/2,0,d,0,h*.9);slab(w*.3,d*.2,d*.8,h*.9,h,[.05,.05,.06])}
-   const crown=pick2([[1.0,.66,.3],[.5,.7,1.1],[1.1,1.0,.8],[.2,.5,1.2]]);
-   if(r2<.42){const a=r1<.4?w/2:r1<.8?w*.26:w*.3,v0=r1<.4?0:d*.22;raw(c.o,L(-a-.2,v0-.2,h),L(a+.2,v0-.2,h),L(a+.2,v0-.2,h-1.3),L(-a-.2,v0-.2,h-1.3),mul(crown,1.3),7,UV4);raw(c.o,L(-a-.2,v0+d*.5,h),L(-a-.2,v0-.2,h),L(-a-.2,v0-.2,h-1.3),L(-a-.2,v0+d*.5,h-1.3),crown,7,UV4);raw(c.o,L(a+.2,v0-.2,h),L(a+.2,v0+d*.5,h),L(a+.2,v0+d*.5,h-1.3),L(a+.2,v0-.2,h-1.3),crown,7,UV4);halo(L(0,v0,h),mul(crown,.10),w*.9)}
-   if(h>100){const z=h+16+20*r3;post(L(0,d/2,h),L(0,d/2,z),.7,steel,4,.12);halo(L(0,d/2,z),[1.2,.1,.05],4.5);halo(L(-w*.2,d/2,h+1),[.9,.08,.04],3)}};
-  for(let i=0;i<260;i++){const s=-140+rnd()*3150,x=-(66+rnd()**1.4*330),core=exp(-(((s-900)/900)**2)),h=26+rnd()*40+core*rnd()**1.5*170;tower(s,x,20+rnd()*22,18+rnd()*18,s>2180?min(h,46):h)}
-  for(let i=0;i<46;i++){const s=-150+rnd()*330,x=46+rnd()*90;const L=frame(s,x,1);if(!plot(L,-13,13,0,24,40)){rnd();rnd();continue}const h=40+rnd()*110,u=floor(rnd()*900);if(K.pass){const cc=[.055,.06,.075];raw(c.o,L(-13,0,h),L(13,0,h),L(13,0,0),L(-13,0,0),cc,15,[u,h/3.7,u+8,0]);for(const a of [-13,13])raw(c.o,L(a,a<0?24:0,h),L(a,a<0?0:24,h),L(a,a<0?0:24,0),L(a,a<0?24:0,0),mul(cc,.8),15,[u+30,h/3.7,u+37,0])}}
-  // Meridian Spire, the one everybody knows
-  {const s=1330,L=frame(s,-118,-1);reserve(L,-20,20,0,40);if(K.pass){const H=232;for(let i=0;i<12;i++){const z0=i*H/12,z1=(i+1)*H/12,f=z=>19*(1-(z/H)**1.35)+1.6,a=f(z0),b=f(z1);for(const [p,r] of [[[-1,-1],[1,-1]],[[-1,1],[-1,-1]],[[1,-1],[1,1]]])raw(c.o,L(p[0]*b,20+p[1]*b,z1),L(r[0]*b,20+r[1]*b,z1),L(r[0]*a,20+r[1]*a,z0),L(p[0]*a,20+p[1]*a,z0),[.075,.078,.09],15,[500,i*5.4+5.4,500+a*.6,i*5.4])}for(const e of [-1,1])for(let i=7;i<12;i++){const f=z=>19*(1-(z/H)**1.35)+1.7,z0=i*H/12,z1=(i+1)*H/12;raw(c.o,L(e*f(z1)-.4,20-f(z1),z1),L(e*f(z1)+.4,20-f(z1),z1),L(e*f(z0)+.4,20-f(z0),z0),L(e*f(z0)-.4,20-f(z0),z0),[1.3,1.1,.75],7,UV4)}post(L(0,20,H),L(0,20,H+38),1.4,[.8,.7,.5],6,.15);halo(L(0,20,H+38),[1.3,.12,.06],7);halo(L(0,18,H),[.5,.42,.28],20)}}
- }
- return()=>{sd2=9;[roadbed,freeway,bridge,downtown,terminal,piers,boulevard,tram,cafe,marina,market,stadium,seawall,tallShip,plaza,wheel,horizon,freightShed].forEach((f,i)=>{K.seed(1310+i*97);f()})}
+ return()=>{sd2=9;[roadbed2,downtown,kessler,docks,shore,seawall,plaza,freightShed].forEach((f,i)=>{K.seed(1310+i*97);f()})}
 }

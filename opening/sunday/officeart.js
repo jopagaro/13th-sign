@@ -2,6 +2,13 @@
 function officeArt(x,on,fill){let sd=17;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
  const disc=(col,a,b,r,ry,rot=0)=>{x.fillStyle=col;x.beginPath();x.ellipse(a,b,r,ry||r,rot,0,7);x.fill()},
   poly=(col,pts)=>{x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()};
+ // fix-school-2: the museum pictures (../../art, CC0), cut at build time (patch.py office_pics), each under a little old varnish; the brass plates under the two big ones
+ const OP=window.OPICS_IM;if(OP){let sx=0;for(const [k,w,h,v] of [['o_bier',512,367,.3],['o_oil',256,316,.38],['o_pr1',206,155,.12],['o_pr2',206,150,.12],['o_pr3',206,147,.12],['o_globe',206,172,.2],['o_kashan',206,293,.05]]){on(k,(W,H)=>{x.drawImage(OP,sx,0,w,h,0,0,W,H);
+   const g=x.createRadialGradient(W/2,H*.45,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(255,214,140,.05)');g.addColorStop(1,'rgba(36,18,2,'+v+')');x.fillStyle=g;x.fillRect(0,0,W,H)});sx+=w}
+  const plq=(k,a,b)=>on(k,(W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e6c87e');g.addColorStop(.5,'#b38c3c');g.addColorStop(1,'#7a5a1e');x.fillStyle=g;x.fillRect(0,0,W,H);
+   x.strokeStyle='#5a3e12';x.lineWidth=3;x.strokeRect(5,5,W-10,H-10);for(const [cx,cy] of [[12,H/2],[W-12,H/2]]){disc('#6a4c18',cx,cy,4)}x.fillStyle='#2a1a06';x.textAlign='center';x.textBaseline='middle';
+   x.font='bold 20px Georgia,serif';x.fillText(a,W/2,H*.36);x.font='italic 16px Georgia,serif';x.fillText(b,W/2,H*.7)});
+  plq('o_plq1','ALBERT BIERSTADT','The Merced River, Yosemite');plq('o_plq2','DR. E. G. VANE','Headmaster 1958 \u2013 1979')}
  // the carpet: a worn Turkey carpet, red field, navy and gold borders, a row of medallions down it (it is laid lengthways across the room)
  on('o_rug',(w,h)=>{fill('#5a1712',0,0,w,h);
   const band=(m,col)=>{x.strokeStyle=col;x.lineWidth=m[1];x.strokeRect(m[0],m[0],w-2*m[0],h-2*m[0])};
@@ -39,7 +46,7 @@ function officeArt(x,on,fill){let sd=17;const rn=()=>(sd=sd*16807%2147483647)/21
   for(let i=0;i<=40;i++){const a=-2.7+i*(2.25/40),r0=w*.4,r1=i%5?w*.37:w*.35;x.beginPath();x.moveTo(c+r0*cos(a),c+r0*sin(a));x.lineTo(c+r1*cos(a),c+r1*sin(a));x.stroke()}
   x.lineWidth=4;x.strokeStyle='#111';const a=-2.45;x.beginPath();x.moveTo(c-12*cos(a),c-12*sin(a));x.lineTo(c+w*.36*cos(a),c+w*.36*sin(a));x.stroke();disc('#b08a3e',c,c,7)});
  // the founder in oils over the fire: dark ground, a black coat, a white collar, the face lit from the left
- on('o_oil',(w,h)=>{const g=x.createRadialGradient(w*.45,h*.35,10,w*.5,h*.5,w*.8);g.addColorStop(0,'#4a3a22');g.addColorStop(1,'#140e08');x.fillStyle=g;x.fillRect(0,0,w,h);
+ if(!OP)on('o_oil',(w,h)=>{const g=x.createRadialGradient(w*.45,h*.35,10,w*.5,h*.5,w*.8);g.addColorStop(0,'#4a3a22');g.addColorStop(1,'#140e08');x.fillStyle=g;x.fillRect(0,0,w,h);
   poly('#0d0b0a',[[w*.12,h],[w*.2,h*.62],[w*.36,h*.52],[w*.64,h*.52],[w*.8,h*.62],[w*.88,h]]);poly('#e5dccb',[[w*.42,h*.52],[w*.58,h*.52],[w*.54,h*.62],[w*.46,h*.62]]);
   disc('#b98a62',w*.5,h*.38,w*.14,h*.15);disc('rgba(40,25,15,.55)',w*.56,h*.39,w*.08,h*.13);disc('#d8d2c6',w*.5,h*.25,w*.15,h*.06);
   disc('#3a2414',w*.45,h*.37,5,3);disc('#3a2414',w*.55,h*.37,5,3);fill('#6a3a28',w*.46,h*.46,w*.08,3);

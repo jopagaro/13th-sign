@@ -176,7 +176,7 @@ void main(){
   // wind lanes and cat's paws: rougher water is darker and shows less sky
   float lane=vn2(p*vec2(.0016,.006)),paw=smoothstep(.45,.8,vn2(p*.011+vec2(t*.01,0.))*.7+vn2(p*.037)*.3),rgh=.25+.75*max(lane,paw);
   N=normalize(vec3(n.xy*(.26+.22*rgh),1.));float F=.02+.98*pow(1.-max(dot(E,N),0.),5.);vec3 R=reflect(-E,N);R.z=abs(R.z)+.008+.03*rgh;
-  vec3 deep=mix(vec3(.008,.050,.085),vec3(.04,.19,.20),co.r)*(.85+.4*lane);
+  vec3 deep=mix(vec3(.010,.048,.070),vec3(.045,.125,.105),co.r)*(.85+.4*lane);   // w3-coast: the bay grey-green and murky in the shallows (was .04,.19,.20)
   vec3 hills=mix(vec3(.13,.19,.24),vec3(.30,.40,.50),smoothstep(-.2,.6,dot(R.xy,dySunD.xy)));vec3 c=deep+mix(hills,dySkyCol(R),smoothstep(.012,.045,R.z))*F*(.82-.22*rgh);float sg=max(dot(R,dySunD),0.);c+=vec3(3.4,2.6,1.7)*(pow(sg,160.)*(.5+1.8*step(.55,vn2(p*.23+t*1.3)))+pow(sg,14.)*.10*rgh);
   float fo=smoothstep(.82,.99,co.r)*smoothstep(.50,.70,vn2(p*.16+vec2(t*.2,0.))*.6+vn2(p*.55)*.4);c=mix(c,vec3(.85,.9,.9)*1.3,fo*.6);
   c=dyHaze(c,eye+(w-eye)*.62,eye);
@@ -224,7 +224,7 @@ void main(){
   vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);
   if(k==23){float m=texture(road,w.xy*.05).r,m2=texture(road,w.yx*.31).r;c+=(F*.9+.07)*vec3(1.,.92,.82)*(.30+1.3*smoothstep(.25,.95,R.z)*(.4+.9*m))*(.7+.6*m2);}
   if(k==27)c+=F*vec3(1.,.84,.62)*.55+vec3(1.,.88,.7)*pow(max(R.z,0.),24.)*.35*co.a;}
- else if(k==28){float wr=max((dot(N,dySunD)+.35)/1.35,0.);vis=.30+.70*vis;ao=.35+.65*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.1)+al*dySunC*vis*pow(max(dot(-E,dySunD),0.),4.)*.25;}
+ else if(k==28){float wr=max((dot(N,dySunD)+.55)/1.55,0.),lk=max(dot(-E,dySunD),0.),rim=pow(1.-abs(dot(N,E)),2.),sa=co.a*smoothstep(.04,.2,co.a);vis=.30+.70*vis;ao=.42+.58*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.2)+al*dySunC*vis*vec3(1.2,1.,.68)*(pow(lk,3.)*(.25+.45*sa)+pow(lk,1.5)*rim*.5*sa);}   // w3-coast: against a low sun the leaves let it through, warm, brightest round the crown's edge; undersides lit by the sky, never black
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}
@@ -297,6 +297,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
  A2C(1);for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}A2C(0);
  pieces(null,u);gl.uniformMatrix4fv(u.mdl,false,I);
+ if(typeof FARWORLD==='object')FARWORLD.page('aquarius',{});   // w3-farworld: the one far world (routes/shared/farworld.js)
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
  if(typeof drawGulls==='function')drawGulls(t,s);

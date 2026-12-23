@@ -24,7 +24,8 @@ function marks(g,i){
   ()=>{B(-24,-28,-8,-14,-8,14,-24,28);B(24,-28,8,-14,8,14,24,28);L(-16,0,16,0)}][i]()}
 function signs(){
  // rows 0, 3-5: boards 8:1 of this page; 1, 2 and 6-15 the Cove's (as on Saturday, ../regents/build.js); row 6: eight square signs
- const img=document.createElement('canvas');img.width=1024;img.height=2048;const g=img.getContext('2d'),H=128;g.textAlign='center';g.textBaseline='middle';
+ const img=document.createElement('canvas');img.width=1024;img.height=2304;const g=img.getContext('2d'),H=128;   // w3-coast: 18 rows; 16 and 17 Hale Farm's fingerpost (CK.paint)
+g.textAlign='center';g.textBaseline='middle';
  const fit=(t,x,y,f,w)=>{g.font=f;g.fillText(t,x,y,w)},bd=(i,bg,edge)=>{g.fillStyle=bg;g.fillRect(0,i*H,1024,H);g.strokeStyle=edge;g.lineWidth=5;g.strokeRect(9,i*H+9,1006,H-18);g.fillStyle=edge};
  // 0: the strip over the hooks, plain wood; a mark over each of the first twelve hooks (hookBoard() in garage.js: hook j stands at u = -1.385 + j x 2.77/12 on a strip from -1.45 to 1.45, +u is to the left seen from inside, where the strip's picture starts; the broom's hook j = 0 on the right)
  g.fillStyle='#caa577';g.fillRect(0,0,1024,H);g.strokeStyle='#1d1a17';g.lineWidth=5.5;g.lineCap=g.lineJoin='round';
@@ -43,6 +44,7 @@ function signs(){
  tile(5,()=>{g.fillStyle='#4a3322';g.fillRect(0,0,H,H)});
  tile(6,()=>{g.fillStyle='#f4f2ea';g.fillRect(0,0,H,H);g.strokeStyle=Bk;g.lineWidth=5;g.strokeRect(10,6,H-20,H-12);g.fillStyle=Bk;fit('SPEED',64,26,'bold 19px Arial');fit('LIMIT',64,47,'bold 19px Arial');fit('25',64,92,'bold 50px Arial')});
  tile(7,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.fillStyle=Bk;fit('NARROW',64,52,'bold 21px Arial');fit('BRIDGE',64,78,'bold 21px Arial')});
+ if(typeof CK!=='undefined')CK.paint(g,16*H,H);
  texture('signs',img,false);shopArt();texture('oak',oakArt(),false);
 }
 // the shop's own pictures (garage.js, SHOP: [x0, y0, x1, y1] in pixels of this 1024 square): the painted sign, the pegboard, posters, the cassette, the gauge,
@@ -113,7 +115,7 @@ function buildRoad(){
  // the Boatyards: the hardstand on the shore road, the hard beside the yard, the quay along the basin, the basin's far bank (mountain.js)
  flatRect(-720,-640,7.2,24.4);flatRect(-640,-334,7.2,24.4);flatRect(-278,-160,-7.2,-46);flatRect(-278,16,7.2,13.9);flatRect(-278,-96,74,112);
  forest();shoreWoods();farWood();step('forest');garage();boatyards();heights();step('garage');coveBuild();slopes();step('places');
- carriageway(roadStart+4,A.end-8);edges();step('road');terrain();step('terrain');COVE.far();piecesBuild();
+ carriageway(roadStart+4,A.end-8);edges();step('road');terrain();step('terrain');COVE.far();piecesBuild();aqDress();yardDress();   // w3-coast: dress.js, yard.js (last: its rnd() draws move nothing else)
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  // the friends' cars at the Cove's kerb, where ../rivalry/story.js has them (KERB, MESH, PAINT; their metres s are 7572 - these, x is -KX)
  const KERB={fitz:-3,hollis:-10,tripp:-17,darius:-24,julian:-31,charlie:-38,sebastian:-45},MESH={tripp:'v10',julian:'coupe',hollis:'aria',fitz:'tourer',darius:'tourer',charlie:'coupe',sebastian:'tourer'},PAINT={julian:'burgundy',hollis:'white',fitz:'silver',darius:'black',sebastian:'green',charlie:'blue'};

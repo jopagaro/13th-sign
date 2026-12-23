@@ -111,6 +111,34 @@ With a finish the body's own dark tones (shut lines, vents and the strakes' inse
 - **Cameras.** Chase, low behind the tail, overhead, and from inside the helmet; the first two roll with the lean.
 - **Light on the road.** The kit calls `drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike)`. A road that declares the ninth argument should draw a motorcycle's light and shadow under the player when it is 1 (see world.js here: one lamp pool, one tail streak, a narrow shadow). A road that does not gets `x` = 10000, so its car light and shadow fall out of sight, and the kit lays the bike's pool on the road instead; its head lamp then does not light walls or scenery.
 
+## Gearbox: automatic or manual, the limiter, heat and the launch
+
+`GEARBOX` in race.js. **Automatic** is the default and drives exactly as before (raceStep's own shift table and drive term; `check.cjs`, the
+road-story drive and every pilot give the same numbers); it only gets real revs to show and hear. **Manual** is the player's choice: `G` on
+the title screen, the pause screen or while racing (gamepad: Y on the title or pause screen), stored in `localStorage['xiii.gearbox']` for every page.
+
+- **Keys.** `E` up, `Q` down; gamepad RB up, LB down (X alone is then the boost). Shown under the dial. Touch screens stay automatic.
+- **Only the player's own keys.** main.js marks its keys `manual`; raceStep gives the manual box only to those. A story or test that drives the
+  car with keys of its own (`step0(r,h,{gas:1})`) gets the automatic, so scripted drives never bog in a wrong gear.
+- **The 911.** Five gears, the automatic's own shift speeds (15.4, 26, 37, 48 m/s at 7050 rpm) and a tall fifth (65 m/s). Torque relative to
+  the automatic's pull (`SPEC.e911.torque`): the automatic's own from 5800 rpm, 3% more near the light (6900-7250), soft at the bottom.
+  Shift light from 6000, shift point 7050, limiter 7500 (a hard cut with 160 rpm of hysteresis: it bounces and the car stops pulling).
+- **Shift timing.** Torque cut for an upshift: PERFECT (7050 to the limiter) 0.07 s and +0.35 m/s, GOOD (6550-7050) 0.14 s, EARLY 0.18 s and
+  the low revs bog it, LATE (off the limiter) 0.2 s; the automatic's own is 0.18 s. A downshift that would pass the limiter by 80 rpm is
+  refused (OVER-REV); a good one blips (rpm, crackle, fx.js pops). Off the throttle the engine brakes up to 1.05 m/s² at the limiter.
+- **Heat.** On the limiter +0.22/s, in the red band +0.05/s, elsewhere -0.08/s (-0.14/s lifted): about 4.5 s on the limiter from cold. At 1
+  it overheats: limp at 60% power with the limiter at the shift point until it is down to 0.38 (about 4 s), whatever the driver does. It
+  never ends a race. The temperature bar wakes from 8%, a lamp lights at 60%, ENGINE HOT at 72%, steam from 80%. The automatic never heats.
+- **Launch.** On the line (from the lights, manual only) the revs follow the throttle. At GO: in the window (4800-6400) PERFECT LAUNCH, 1.15x
+  drive for 1.1 s; on the limiter WHEELSPIN 0.72x for 0.9 s; under 2500 BOG 0.7x; otherwise GOOD 1.06x. A line that was never revved is not judged.
+- **The bike** (`bike.js`): its own six-speed and torque table; manual shifts in `manualBox` (PERFECT from `BK.shiftUp-300`), the same heat,
+  the launch as a push of its own (more torque would only lift the front). Scorpio's tuned F4 moves the windows with its own `BK`.
+- **Rivals** (`GEARBOX.ai`): each car's engine from `SPEC[mesh]` (cylinders, rpm, six ratios) gives `o.gear o.rpm o.ups o.downs o.blip`
+  for the eye and ear only; nothing there touches `o.v` or `o.s`. Charlie's `coupe` is the turbo (whistle, blow-off on upshifts).
+- **For drawing and sound:** `r.rpm r.gear r.shift` (cut timer) `r.cut` (on the limiter) `r.heat r.hot r.sq r.sqAt` (last shift or launch
+  and when) `r.deny r.blip r.perfect r.ups r.downs`.
+- **Test:** `node drive-test.cjs` (Ridge Gate and a flat drag, auto against four manual drivers, car and bike).
+
 ## Tests
 
 `python3 pack.py` builds Ridge Gate; `python3 pack.py pack`, `bike`, `trial` and `cruise` build the test pages (ignored by git). `node check.cjs` runs the pilot without a browser: the first line must end `true 51.258...`.

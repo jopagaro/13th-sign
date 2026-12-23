@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|probe|{"times":[],"post":"JSON.stringify([[230,170],[470,330],[700,120],[420,-40]].map(([x,y])=>[x*1.32,y*1.32]).map(([x,y])=>[x|0,y|0,inLap(x,y),estRoom(x,y,26),nearest(x,y)[0]|0,ground(x,y)|0]))"}

@@ -3,23 +3,21 @@
 // Alexander at the door (w_alexnight); at the wheel Eli is eliopen (elitux with the tie off). RIDER.stand() in racekit/rider.js draws them. The people code is Libra's
 // (../libra/people.js) on this road: s along Marlowe Street, x to the right of it (Altair's side), a: the way somebody faces, 0 up the street, π/2 towards Altair.
 const KZ=.16;                                       // the pavement over the road (roadside() in world.js)
-// how high the ground is over the road: the kerb at 7.4 m each side, then the pavement; Altair's doorway is level with it
-function zAt(s,x){const W=roadWide(s);return abs(x)<W-.02?0:abs(x)<W+.02?KZ*sm(W-.02,W+.02,abs(x)):KZ}
+// how high the ground is over the road: the kerb, then the pavement
+function zAt(s,x){const W=s>-150&&s<60?(x<0?11.26:6.94):roadWide(s);   // w3-links: at Altair, Keep Up's kerbs (9.1) seen from this road's line (world.js OFF)
+ return abs(x)<W-.02?0:abs(x)<W+.02?KZ*sm(W-.02,W+.02,abs(x)):KZ}
 const BLOCK=[];                                     // [s0,s1,x0,x1] (x0 > x1): things that stand in the way
 function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]);
  for(const [s,x,m,c,t] of KERB)if(abs(s)<60){const a=(x<0?PI:0)+(t||0);if(m==='996')carBlock(b,s,x,a,1.05,.4);else carBlock(b,s,x,a,2.4,.98)}   // fix-clipping: the 996s stand turned on the pavement
  if(VB.parked)carBlock(b,VB.s,VB.x,VB.a||0,1.05,.4);
- // the kerb clutter (street.js): the hydrant, the two newspaper boxes, the bins; Altair's rope line (posts at .45 and 2 m off the face, 1.25 m either side of the door, the queue's rope to 3.4)
- b(-16,8.1,.22,.22);b(-23.7,8.3,.55,.25);b(40,-8.3,.25,.22);b(-30,-8.4,.38,.38);
- b(ALT.door+1.25,ALT.face-1.225,.06,.82);b(ALT.door-1.25,ALT.face-1.225,.06,.82);b(ALT.door+2.325,ALT.face-2,1.1,.06);
- for(let s=-144;s<60;s+=36)for(const e of [-1,1])b(s,e*8.15,.2,.2);        // the street lamps
- for(const v of [-2.35,2.35])b(ALT.door+v,ALT.face-.42,.34,.34);           // the cone trees at Altair's door
+ // w3-links (re-route): the pavement on this side is Keep Up's (../keep-up/city.js ctyAltair), across the street from Altair: its lamps (metres
+ // 8882.5, 8906.5, 8930.5), parking meters and a bin, at s = 8908 - Keep Up's metre, x = Keep Up's x less 2.16 (world.js OFF)
+ for(const s of [25.5,1.5,-22.5])b(s,7.49,.2,.2);for(const s of [19,8.5,-4.5,-16.5,-27.5])b(s,7.54,.12,.12);b(4.9,7.94,.38,.38);
  if(typeof r!=='undefined'&&r)b(r.s,r.x,2.3,.95)}
 // where one can walk: the street outside Altair, both pavements, Altair's doorway when its door is open
 function free(s,x,who){
- if(s<-40||s>40||x<-11.5)return false;
- if(x>ALT.face-.1){if(abs(s-ALT.door)>1.4||x>ALT.face+1.2)return false}
+ if(s<-40||s>40||x<-11.5||x>10.9)return false;   // w3-links: the street and this pavement to its fronts (11.34); Altair is across the street
  for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.28&&s<s1+.28&&x<x0+.28&&x>x1-.28&&!(who&&who.s>s0-.28&&who.s<s1+.28&&who.x<x0+.28&&who.x>x1-.28))return false;
  for(const p of PEOPLE_ON)if(p!==who&&!p.hide&&!p.ghost&&!(who&&who.ghost)&&hypot(p.s-s,p.x-x)<(who&&who.player?.48:.62)&&hypot(p.s-s,p.x-x)<hypot(p.s-who.s,p.x-who.x))return false;
  return true}

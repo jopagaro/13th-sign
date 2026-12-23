@@ -78,7 +78,7 @@ const VS={M:null,steer:0,odo:0,t:0};
 const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined';
 function veraLegs(o){const B=KERB.bike,R=2.5,b=-B.yaw,x1=6.4,L=(B.x-x1-R*(1-cos(b)))/sin(b),s1=B.s+R*sin(b)+L*cos(b),arc=CARPATH.arc(s1,x1,PI,R,b,-1);
  return [{pts:[[o.s,o.x],[s1-2.5,x1-.25],[s1,x1]],top:max(2.5,min(6,o.v)),end:0,brake:1.6,lat:1.5,pause:.9},{pts:[[s1,x1],...arc,[B.s,B.x]],back:true,end:B.yaw,top:.55,brake:.5,acc:.45,from:false}]}
-{const step=raceStep;raceStep=(r,h,a)=>{
+if(typeof KROAD_HEADONLY==='undefined'){const step=raceStep;raceStep=(r,h,a)=>{
  const o=r.o[0],on=r.end>0&&RT.stop&&!r.fail;
  if(!on||!o){step(r,h,a);return}
  const ox=o.x,oy=o.y,by=o.s<r.s-6||r.s>=KERB.from&&o.s<KERB.from-2;if(by)o.passed=1;
@@ -220,14 +220,17 @@ function manoeuvre(legs,from,o={}){
  for(const L of legs){const P=L.P||path(L.pts,{from:L.from===false?null:cur,a0:cur.a,back:L.back,end:L.end,lead:L.lead,run:L.run}),
   vf=speeds(P,{top:L.top??(L.back?1.4:6),lat:L.lat,brake:L.brake??(L.back?1.0:2.4),acc:L.acc??(L.back?.9:2),v0:cur.v,vend:L.vend??0});
   M.legs.push({P,vf,pause:L.pause??.8,hard:L.hard,pull:L.pull});const e=P.at(P.len);cur={s:e[0],x:e[1],a:P.yaw(P.len),v:L.vend??0}}
- M.c={d:0,v:M.v,steer:M.steer,odo:M.odo};return M}
+ M.c={d:0,v:M.v,steer:M.steer,odo:M.odo};
+ // motion-cars: from a standstill the driver puts the lock on before moving off (o.prelock false: not), as between legs
+ if(M.v<.1&&o.prelock!==false){const N=M.legs[0],lim=o.maxSteer??1.85,tgt=clamp((N.P.back?-1:1)*atan((o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);if(abs(tgt-M.steer)>.4){M.state='pause';M.pause=0;M.brake=1}}
+ return M}
 function step(M,h){
  if(M.done){M.v=0;M.acc=0;M.lat=0;M.t+=h;M.brake=M.t<(M.o.holdBrake??1.0)?1:0;M.steer=M.o.keepLock?M.steer:stepTo(M.steer,0,h,1.2);return M}
  const L=M.legs[M.i],c=M.c;
  if(M.state==='pause'){M.t+=h;M.v=0;M.acc=0;M.lat=0;M.brake=1;
   // standing on the brakes, the wheels go over to the next leg's lock
   const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
-  if(M.t>=M.pause)M.state='go';return M}
+  if(M.t>=M.pause&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
  drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,cap:M.cap,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
  Object.assign(M,{s:c.s,x:c.x,a:c.a,v:c.v,steer:c.steer,odo:c.odo,acc:c.acc,lat:c.lat,brake:c.brake});M.dir=L.P.back?-1:1;
  if(c.done){M.i++;if(M.i>=M.legs.length){M.done=1;M.t=0}else{M.state='pause';M.t=0;M.pause=L.pause;Object.assign(c,{d:0,v:0,done:0})}}
@@ -323,7 +326,7 @@ const TREES=(()=>{let real=null;const make=()=>{
     turn:[[.757,.27,.915,.47]],gold:[[.757,.27,.915,.47]],grass:[[.48,.61,.99,1]],k:2};
  const pick=(a,r)=>a[floor(r()*a.length)%a.length];
  // palettes per kit: the same tree reads the same by day and by night
- const P=DAY?{needle:[.56,.68,.60],fir:[.46,.58,.50],pine:[.50,.60,.46],cyp:[.50,.60,.44],euc:[.70,.58,.78],live:[.46,.56,.40],valley:[.66,.72,.50],plane:[.98,.96,.70],bay:[.50,.60,.44],
+ const P=DAY?{needle:[.56,.68,.60],fir:[.46,.58,.50],pine:[.50,.60,.46],cyp:[.50,.60,.44],euc:[.70,.58,.78],live:[.54,.60,.40],valley:[.66,.72,.50],plane:[.98,.96,.70],bay:[.50,.60,.44],
    rwbark:[.47,.37,.34,.99],bark:[.44,.41,.38],grey:[.50,.50,.49],pale:[.64,.64,.61],fern:[.70,.86,.58],coyote:[.62,.70,.50],manz:[.50,.58,.42]}
   :{needle:[.40,.52,.54],fir:[.34,.46,.46],pine:[.36,.48,.44],cyp:[.36,.48,.42],euc:[.52,.64,.62],live:[.36,.48,.40],valley:[.46,.56,.44],plane:[.58,.62,.42],bay:[.34,.46,.40],
    rwbark:[.31,.235,.215],bark:[.25,.22,.20],grey:[.30,.29,.28],pale:[.50,.48,.44],fern:[.43,.52,.53],coyote:[.38,.46,.40],manz:[.34,.42,.36]};
@@ -392,9 +395,10 @@ const TREES=(()=>{let real=null;const make=()=>{
  // ===== Monterey pine: straight trunk, a few big upswept limbs, pads of needles at their ends: a broken, dark, rounded top =====
  function pine(x,y,z,h){const r=RNG(x,y,5);T.stats.trees++;const rad=.28+h*.016,c=mul(P.pine,.8+.3*r()),B=DAY?[...P.grey,1]:P.grey;
   bole(x,y,z,h*.7,rad,B,{n:8,lobes:5,flare:.7,top:.5});const head=[x,y,z+h*.7],pads=[];
-  const L=4+floor(r()*3);for(let i=0;i<L;i++){const a=i/L*TAU+r()*.9,e=[x+cos(a)*h*(.18+.14*r()),y+sin(a)*h*(.18+.14*r()),z+h*(.62+.3*r())];const s=[x,y,z+h*(.32+.2*r())];
-   const pts=limb(s,e,rad*.55,rad*.18,B,h*.05,3,5);pads.push([e,h*(.19+.07*r())]);pads.push([pts[2],h*.15])}
-  pads.push([[x,y,z+h*.96],h*.2]);
+  // (w3-coast) more limbs, from lower, reaching wider: a full broken dome, not three balls on a pole
+  const L=6+floor(r()*4);for(let i=0;i<L;i++){const a=i/L*TAU+r()*.7,w=h*(.17+.2*r()),e=[x+cos(a)*w,y+sin(a)*w,z+h*(.56+.34*r())];const s=[x,y,z+h*(.26+.22*r())];
+   const pts=limb(s,e,rad*.55,rad*.18,B,h*.05,3,5);pads.push([e,h*(.17+.08*r())]);pads.push([pts[2],h*.14]);if(r()<.6)pads.push([pts[1],h*.11])}
+  pads.push([[x,y,z+h*.96],h*.2]);for(let i=0;i<3;i++){const a=r()*TAU;pads.push([[x+cos(a)*h*.1,y+sin(a)*h*.1,z+h*(.8+.1*r())],h*.16])}
   for(const [o,R] of pads)core(o,R*.85,R*.55,[[0,0,0,1]],mul(c,.6),r,1);
   for(const [o,R] of pads){const n=11;for(let j=0;j<n;j++){const a=j*TAU/n+r()*.5;spray([o[0],o[1],o[2]+(r()-.35)*R*.3],a,R*(.6+.5*r()),.08+.25*r(),(r()<.5?1:-1)*(1+.5*r()),pick(SPR.needle,r),[...mul(c,.72+.4*r()),.5+.5*r()])}
    spray([o[0],o[1],o[2]+R*.25],r()*TAU,R*.7,.1,0,pick(SPR.needle,r),[...mul(c,1.05),1])}}
@@ -431,29 +435,46 @@ const TREES=(()=>{let real=null;const make=()=>{
    for(let j=1;j<=4;j++){const q=j/4,b=a+.25*sin(j*1.7+i),d=out*q,np=[fork[0]+cos(b)*d,fork[1]+sin(b)*d,fork[2]+up*(1-(1-q)**2)+o.sag*r*q*q+(R()-.5)*.4];
     K.post(p,np,rad,B,j<3?7:5,rad*.74,3);if(j>=2){const cb=b+(R()-.5)*2,l=r*(.2+.12*R());K.post(np,[np[0]+cos(cb)*l,np[1]+sin(cb)*l,np[2]+l*o.twig],rad*.45,B,4,rad*.15,3);tips.push([np[0]+cos(cb)*l,np[1]+sin(cb)*l,np[2]+l*o.twig])}
     p=np;rad*=.74}tips.push(p)}
-  return {R,fork,tips}}
+  // (w3-coast) the coast live oak's signature: one to three great low limbs from the foot of the trunk, sweeping out nearly level and
+  // twisting, their ends dipping toward the grass with leaves on them; sometimes a second stem leaning away from the first
+  if(o.low){const nl=1+floor(R()*2.6);for(let i=0;i<nl;i++){const a=R()*TAU,out=r*(.85+.35*R()),z0=z+h1*(.35+.4*R());let p=[x,y,z0],rad=tr*.62;
+    for(let j=1;j<=5;j++){const q=j/5,b=a+.35*sin(j*1.3+i*2),d=out*q,np=[x+cos(b)*d,y+sin(b)*d,z0+r*.16*sin(PI*q*.8)-r*.22*q*q*q];K.post(p,np,rad,B,j<3?6:5,rad*.78,3);
+     if(j>=3){const cb=b+(R()-.5)*1.6,l=r*(.16+.1*R()),e=[np[0]+cos(cb)*l,np[1]+sin(cb)*l,np[2]+l*.3];K.post(np,e,rad*.4,B,4,rad*.15,3);tips.push(e)}
+     p=np;rad*=.8}tips.push(p)}
+   if(R()<.4){const a=R()*TAU,e=[x+cos(a)*r*.32,y+sin(a)*r*.32,z+h1*1.6];K.post([x+cos(a)*tr*.5,y+sin(a)*tr*.5,z-.5],e,tr*.72,B,7,tr*.48,3);tips.push(e)}}
+  return {R,fork,tips,h1}}
+ // (w3-coast) under every oak, ground it: a pool of shade and leaf litter on the ground, following the slope, a little wider than the crown's foot
+ function shadePool(x,y,z,r,R,cast=[.35,.25]){if(!DAY)return;const n=7,cx=x+cast[0]*r,cy=y+cast[1]*r;
+  for(let i=0;i<n;i++){const a=i/n*TAU+R(),d=r*(i?.45+.25*R():0),s=r*(.42+.12*R()),px=cx+cos(a)*d,py=cy+sin(a)*d,t=R()*TAU,u=[cos(t)*s,sin(t)*s],v=[-u[1],u[0]];
+   const P=(f,g)=>{const qx=px+u[0]*f+v[0]*g,qy=py+u[1]*f+v[1]*g;return [qx,qy,gz(qx,qy,z)+.05]},c=tint([.17,.16,.10,.02]);
+   if(OAKA){const cell=OAKC[0];K.q4(P(-1,-1),P(1,-1),P(1,1),P(-1,1),[cell[0],cell[1]],[cell[2],cell[1]],[cell[2],cell[3]],[cell[0],cell[3]],c,28,[0,0,1])}
+   else K.q(P(-1,-1),P(1,-1),P(1,1),P(-1,1),c,SPR.k,SPR.grass[0],[0,0,1])}}
  function oakCrown(x,y,z,r,o,F,col){const {R,tips}=F,C=[x,y,z+o.trunk+r*o.mid],RX=r,RZ=r*o.flat,n=round(o.dens*(r*r*.62+16));
   // lumps: the crown is a few big rounded masses, not one smooth dome
   // a full rounded crown of a few overlapping masses: one in the middle, the rest round it, leaning toward the limb tips
   const M=5+floor(r*.4),lump=[[0,0,.12,.66]];for(let i=1;i<M;i++){const t=tips[floor(R()*tips.length)],a=atan2(t[1]-C[1],t[0]-C[0])+(R()-.5)*1.2,e=.34+.18*R();lump.push([cos(a)*e,sin(a)*e,(R()-.55)*.55,.50+.16*R()])}
-  core(C,RX,RZ,lump,mul(col,OAKA?.9:.62),R);
-  for(let i=0;i<n;i++){const S=lump[i%M];let u,v,w;do{u=R()*2-1;v=R()*2-1;w=R()*2-1}while(u*u+v*v+w*w>1);u=S[0]+u*S[3];v=S[1]+v*S[3];w=S[2]+w*S[3]*.8;
+  // (w3-coast) the solid core is small now (sky shows between the masses, the limbs show in the gaps), lighter, and the clumps sit on each mass's skin
+  const lv=o===LIVE,inner=lump.map(S=>[S[0],S[1],S[2]-.04,S[3]*(lv?.56:.66)]);core(C,RX,RZ,inner,mul(col,OAKA?.92:.74),R);
+  if(lv)shadePool(x,y,z,r,R);const gapA=R()*TAU;
+  for(let i=0;i<n;i++){const S=lump[i%M];let u,v,w;do{u=R()*2-1;v=R()*2-1;w=R()*2-1}while(u*u+v*v+w*w>1||u*u+v*v+w*w<.3);
+   if(lv&&i>=M&&sin(atan2(v,u)*2.+gapA+i%M*1.7)*cos(w*2.4+i%M)>.8)continue;   // windows through the crown
+   u=S[0]+u*S[3];v=S[1]+v*S[3];w=S[2]+w*S[3]*.8;
    const dd=hypot(u,v,w);if(dd>1.08){u/=dd;v/=dd;w/=dd}
    // the outer edge hangs (valley oak) or is clipped round (live oak)
    const rim=hypot(u,v),wz=w-o.weep*sm(.55,1,rim);const p=[C[0]+u*RX,C[1]+v*RX,C[2]+wz*RZ],sz=r*(.30+.15*R())*(o.clump||1),
-    N=unit([u*.8+(u-S[0])*.7,v*.8+(v-S[1])*.7,(w*1.4+.3)*.8]),sky=clamp(.22+.48*hypot(u,v,w)+.3*w),cc=mul(col,(.78+.3*R())*(.8+.25*sky));
+    N=unit([u*.8+(u-S[0])*.7,v*.8+(v-S[1])*.7,(w*1.4+.3)*.8]),sky=clamp(.22+.48*hypot(u,v,w)+.3*w),cc=lv?mul([col[0]*(1+.16*sky),col[1]*(1+.08*sky),col[2]*(1-.1*sky)],(.86+.26*R())*(.86+.5*sky)):mul(col,(.78+.3*R())*(.8+.25*sky));
    clump(p,R()*PI,sz,(R()-.5)*.6,cc,N,sky,R)}
   for(const t of tips)for(let k=0;k<2;k++){const p=add(t,[(R()-.5)*r*.25,(R()-.5)*r*.25,.1+R()*.5]);clump(p,R()*PI,r*(.2+.08*R()),0,mul(col,.82),unit([p[0]-C[0],p[1]-C[1],(p[2]-C[2])*.6+.2]),.4,R)}}
- const LIVE={trunk:1.1,limbs:5,out:.72,up:.34,sag:-.05,twig:.45,mid:.40,flat:.64,weep:.12,dens:.9,clump:1.1};
+ const LIVE={low:1,trunk:1.25,limbs:5,out:.72,up:.34,sag:-.05,twig:.45,mid:.40,flat:.64,weep:.12,dens:1.5,clump:.78};
  const VALLEY={trunk:2.8,limbs:4,out:.62,up:.58,sag:-.12,twig:.25,mid:.52,flat:.70,weep:.38,dens:1.0};
  function liveOak(x,y,z,r){const F=oakFrame(x,y,z,r,LIVE);oakCrown(x,y,z,r,LIVE,F,mul(P.live,.85+.25*hsh(x,y)))}
  function valleyOak(x,y,z,r){const F=oakFrame(x,y,z,r,VALLEY);oakCrown(x,y,z,r,VALLEY,F,mul(P.valley,.85+.25*hsh(x,y)))}
  // far oaks: a short trunk and two dozen clumps over a dome, no limbs
  function farOak(x,y,z,r,live=1){const R=RNG(x,y,13),o=live?LIVE:VALLEY,B=DAY?[...P.bark,1]:P.bark,col=mul(live?P.live:P.valley,.85+.25*R());T.stats.trees++;
   K.post([x,y,z-.4],[x,y,z+o.trunk+r*.3],r*.07+.2,B,5,r*.05+.12,3);const C=[x,y,z+o.trunk+r*o.mid];
-  core(C,r,r*o.flat,[[0,0,.1,.75],[.4,.1,-.15,.5],[-.3,.35,-.1,.5],[-.1,-.4,-.05,.5]],mul(col,OAKA?.9:.62),R);
+  core(C,r,r*o.flat,[[0,0,.1,.66],[.4,.1,-.15,.42],[-.3,.35,-.1,.42],[-.1,-.4,-.05,.42]],mul(col,OAKA?.95:.74),R);   // (w3-coast) lighter, smaller core: the clumps make the edge
   for(let i=0;i<22;i++){let u,v,w;do{u=R()*2-1;v=R()*2-1;w=R()*2-1}while(u*u+v*v+w*w>1||u*u+v*v+w*w<.35);const p=[C[0]+u*r,C[1]+v*r,C[2]+(w-o.weep*sm(.55,1,hypot(u,v)))*r*o.flat];
-   clump(p,R()*PI,r*.42,(R()-.5)*.5,mul(col,.8+.3*R()),unit([u,v,w+.3]),clamp(.3+.5*w+.3),R)}}
+   clump(p,R()*PI,r*.42,(R()-.5)*.5,mul(col,(.8+.3*R())*(.8+.3*clamp(.5+.5*w))),unit([u,v,w+.3]),clamp(.3+.5*w+.3),R)}}
 
  // ===== street tree (London plane): straight mottled trunk, a few limbs, an oval crown going yellow =====
  function plane(x,y,z,h){const R=RNG(x,y,15),B=DAY?[...P.grey,1]:P.grey,r=h*.34;T.stats.trees++;bole(x,y,z,h*.42,.12+h*.012,B,{n:7,lobes:2,flare:.3,sink:.5,top:.8});
@@ -1361,10 +1382,11 @@ function tunHeadland(){
  const HR=(x,s)=>{const b=sea(s),n=(vn(s*.05,x*.02+3)-.5)*16+(vn(s*.14,x*.05)-.5)*7,w=mix(30,19,sm(4800,4880,s));let t=(x-edge(s)-mix(1.5,5,sm(4735,4790,s))+n*sm(9,20,x))/w;
   let z=sh([[0,-.35],[.12,-3],[.3,-13],[.42,-16],[.62,-28],[.8,-33],[1.05,b-.2],[1.4,b-5],[3,b-14]],t);z=x<12?min(z,-.35):z;
   const up=1-sm(4590,4630,s);z=mix(z,14+x*.2,up*(1-sm(20,90,x)));const end=sm(4876,4903,s+(vn(x*.1,2)-.5)*14*sm(10,20,x));return mix(z,min(z,b-6),end)};
- const HL=(x,s)=>{const a=-x,b=sea(s),n=(vn(s*.05+7,x*.03)-.5)*20+(vn(s*.13,x*.06+2)-.5)*7;
+ const HL_=(x,s)=>{const a=-x,b=sea(s),n=(vn(s*.05+7,x*.03)-.5)*20+(vn(s*.13,x*.06+2)-.5)*7;
   // cut wall by the portal, dying away into the top of the headland
   const up=(1-sm(4738,4800,s)),t=a-edge(s)-1.2-10*sm(4745,4790,s)+((vn(s*.11,a*.08+6)-.5)*9+(vn(s*.31,a*.2)-.5)*4)*sm(1,6,a-edge(s));let z=-.35+up*sh([[0,0],[2,7],[6,20],[9,23],[16,40],[30,58],[60,84],[120,92]],t+n*.3*sm(3,12,t))+(1-up)*(sm(2,16,t)*2.6+(vn(s*.06,x*.06)-.5)*3*sm(4,14,t));
   const far=mix(120,66,sm(4730,4860,s)),c=sm(far-30+n,far+14+n,a);z=mix(z,b-6,c);const end=sm(4874,4904,s+(vn(x*.1,5)-.5)*18*sm(10,20,a));return mix(z,min(z,b-6),end)};
+ const HL=(x,s)=>headCut(x,s,HL_(x,s));   // w3-head: the old state road's cutting
  // the hill over the tunnel
  const HT=(x,s)=>{const t=s0+3-s+((vn(x*.06,3)-.5)*14*sm(8,24,abs(x))+(vn(x*.17,s*.09)-.5)*9)*sm(s0+1,s0-9,s);if(s>s0+.2)return abs(x)<9.4?13.2:mix(-3,sea(s)-8,sm(50,110,abs(x)));let z=13.2+sh(tunCliff,max(0,t))*(.86-.4*sm(0,120,x)+(vn(x*.02,8)-.5)*.3)+(vn(x*.06,s*.05)-.5)*8*sm(4,20,t);
   const e=sm(4600,4628,s);if(x>0)z=mix(z,min(z,9.4+max(0,8.6-x)*5.5+(1-sm(4700,4722,s))*0),e);return mix(z,sea(s)-6,sm(130,186,-x))};
@@ -1380,19 +1402,19 @@ function tunHeadland(){
   for(let i=0;i<5;i++){const a=4884+i*3.4,z=i=>mix(-.4,sea(4884)-3,sm(0,5,i)),x=10;for(let j=-2;j<2;j++)q(R(j*x/2,a,z(i)),R(j*x/2+x/2,a,z(i)),R(j*x/2+x/2,a+3.4,z(i+1)),R(j*x/2,a+3.4,z(i+1)),[.9,.9,.9],10)}
  });
  group({from:4540,to:5500,far:900,bay:1},()=>{
-  for(let i=0;i<330;i++){if(i%110===0)put();const top=i<170,s=top?4570+tunSeed(i,51)*146:4724+tunSeed(i,51)*146,x=top?-170+tunSeed(i,52)*172:-14-tunSeed(i,52)*90,Q=top?HT:HL,z=Q(x,s),n=hypot(Q(x+2,s)-z,Q(x,s+2)-z)/2;if(n>1.3||z<-6||!top&&s>4752&&x>-24)continue;tunTree(R(x,s,z),7+tunSeed(i,54)*(top?13:6),heading(4780)+(tunSeed(i,55)-.5)*.6,'fir',.6+.5*tunSeed(i,57))}
+  for(let i=0;i<330;i++){if(i%110===0)put();const top=i<170,s=top?4570+tunSeed(i,51)*146:4724+tunSeed(i,51)*146,x=top?-170+tunSeed(i,52)*172:-14-tunSeed(i,52)*90,Q=top?HT:HL,z=Q(x,s),n=hypot(Q(x+2,s)-z,Q(x,s+2)-z)/2;if(n>1.3||z<-6||!top&&s>4752&&x>-24||!top&&headIn(s,x,5))continue;tunTree(R(x,s,z),7+tunSeed(i,54)*(top?13:6),heading(4780)+(tunSeed(i,55)-.5)*.6,'fir',.6+.5*tunSeed(i,57))}
  });
  // wind-bent cypress on the edge of the land
- const cypress=(s,x,h,k)=>{const b=R(x,s,(x>0?HR(x,s):HL(x,s))-.4),lean=[.28*h,.10*h,0],t=add(add(b,lean),[0,0,h*.7]);post(b,lerp(b,t,.55),.34,[.2,.17,.15],6,.22,3);post(lerp(b,t,.55),t,.22,[.2,.17,.15],5,.1,3);
+ const cypress=(s,x,h,k)=>{if(headIn(s,x))return;const b=R(x,s,(x>0?HR(x,s):HL(x,s))-.4),lean=[.28*h,.10*h,0],t=add(add(b,lean),[0,0,h*.7]);post(b,lerp(b,t,.55),.34,[.2,.17,.15],6,.22,3);post(lerp(b,t,.55),t,.22,[.2,.17,.15],5,.1,3);
   for(let i=0;i<9;i++){const p=add(lerp(b,t,.55+.5*hsh(i,k)),[(hsh(i,k+1)-.25)*h*.55,(hsh(i,k+2)-.4)*h*.5,h*(.08+.2*hsh(i,k+3))]),w=h*(.26+.16*hsh(i,k+4)),y=w*.62,a=heading(s)+(hsh(i,k+5)-.5)*1.5,u=[cos(a)*w,-sin(a)*w,0];q(add(sub(p,u),[0,0,y*.6]),add(add(p,u),[0,0,y*.75]),add(add(p,u),[0,0,-y*.35]),add(sub(p,u),[0,0,-y*.5]),mul([.26,.36,.36],.6+.7*hsh(i,k+6)),41,[.66,.2,.86,.5])}};
  group({from:4540,to:5300,far:700,bay:1},()=>{for(const [s,x,h] of [[4768,-17,7.5],[4772,-27,8.5],[4812,-20,6.5],[4815,-24,8],[4838,-18,7],[4858,-27,8.5],[4864,15.5,6],[4836,17,5.5],[4790,14.5,5]])cypress(s,x,h,s)});
  group({from:4480,to:4960},()=>{
   // edge of the shelf: stone parapet both sides, kerb, lamps
-  for(const e of [-1,1])for(let s=e>0?4723:4726;s<4878;s+=3){if(e<0&&s>=4780&&s<4804)continue;const t=s+3,x=s=>paved(s)+.75,Y=(s,d,z)=>at(s,e*(x(s)+d),z),c=[.52,.49,.45];
+  for(const e of [-1,1])for(let s=e>0?4723:4726;s<4878;s+=3){if(e<0&&(s>=4780&&s<4804||headGap(s)))continue;const t=s+3,x=s=>paved(s)+.75,Y=(s,d,z)=>at(s,e*(x(s)+d),z),c=[.52,.49,.45];
    q(at(s,e*paved(s),-.02),at(t,e*paved(t),-.02),Y(t,-.55,.16),Y(s,-.55,.16),[.34,.33,.31],5);q(Y(s,-.55,.16),Y(t,-.55,.16),Y(t,0,.16),Y(s,0,.16),[.3,.3,.28],5);
    q(Y(s,0,.95),Y(t,0,.95),Y(t,0,.1),Y(s,0,.1),c,18,[s,.95,t,.1]);q(Y(s,-.07,1.08),Y(t,-.07,1.08),Y(t,.5,1.08),Y(s,.5,1.08),mul(c,1.2),18,[s,0,t,.28]);q(Y(s,-.07,1.08),Y(t,-.07,1.08),Y(t,-.07,.95),Y(s,-.07,.95),mul(c,1.2),18,[s,.3,t,.16]);q(Y(s,.45,1.0),Y(t,.45,1.0),Y(t,.45,-1.2),Y(s,.45,-1.2),mul(c,.8),18,[s,1,t,-1.2]);
    if((s-(e>0?4723:4726))%15===0)box(frame(s,e*(x(s)+.22)),-.36,-.36,-.6,.36,.36,1.4,mul(c,1.1),18,[0,2,.7,0])}
-  for(let i=0;i<6;i++){const s=i===2?4777:4738+i*26,e=i%2?1:-1;roadLamp(s,e,paved(s)+.95,7.8,ORANGE,2.2,1.35)}
+  for(let i=0;i<6;i++){const s=i===2?(HEADON&&HEAD.arm?4755:4777):4738+i*26,e=i%2?1:-1;roadLamp(s,e,paved(s)+.95,7.8,ORANGE,2.2,1.35)}
  });
  group({from:4540,to:5300,bay:1},()=>{tunPortalDeco(P,10);for(const u of [-11,11])lamp(P(u,-8,17),[1,.6,.26],.6,32)});
  group({from:4480,to:4730},()=>tunMouth(P,[.05,.07,.12],-1));
@@ -3025,14 +3047,22 @@ function ctyAltair(){
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
  K.group({from:8400,to:8900,far:440},()=>{for(let i=0;i<4;i++){const s=8816+i*15;ctyString(at(s,-13.2,9.6),at(s+(i%2?5:-5),13.2,9.2),30,1.7,[.16,.36,1.5],.75);ctyLit(at(s,0,7),[.14,.32,1],.75+.15*i,13)}});
  K.group({from:8640,to:9000,far:230},()=>{for(const y of [8.6,14.2,19.2,35.2,43.8,49.4,55])ctyPut('meter',ctyS0+y,9.7);for(const y of [10.5,21,34,46,57])ctyPut('meter',ctyS0+y,-9.7);for(const [y,x] of [[12.6,10.1],[58.2,10.1],[24.6,-10.1]])ctyPut('bin',ctyS0+y,x);ctyPut('hydrant',ctyS0+51.6,9.9)});
- // --- far end: a floodlit tower of Ascension Bridge, orange-red steel, stands over the street ---
+ // --- far end (w3-links, 23 Dec: one world): Marlowe Street runs on south-west, away from the bridge (which is behind, north-east, where the
+ // road came in), toward Kessler Street and the docks on the inner harbour (WORLD-ATLAS §0, map v2b). So what stands over the street's end is
+ // the container quay: three ship-to-shore cranes along it, booms out over the water to the right (west), floodlit, red lamps on top, and stacks
+ // of containers below. (Until now a tower of Ascension Bridge stood here, ahead of Altair, while the real bridge is 2 km behind.) ---
  const p=at(9500,0),B=K.frameAt([p[0],p[1],cityZ],heading(9500));ctyTake([B(-46,30,0),B(46,30,0),B(46,240,0),B(-46,240,0)].map(p=>[p[0],p[1]]));
- K.group({from:8560,far:2700,flat:0},()=>{const h=176,c=[1.75,.56,.27],T=(u0,u1,v0,v1,z0,z1)=>{for(const [a,e,v] of [[u0,u1,v0]])q(B(a,v,z1),B(e,v,z1),B(e,v,z0),B(a,v,z0),c,77,[.5,z1/h*.8,.5,z0/h*.8]);for(const [u,x,y,s] of [[u0,v1,v0,.6],[u1,v0,v1,.6]])q(B(u,x,z1),B(u,y,z1),B(u,y,z0),B(u,x,z0),mul(c,s),77,[.5,z1/h*.8,.5,z0/h*.8])};
-  for(const e of [-1,1]){T(e*16-3.4,e*16+3.4,36,44,0,h*.45);T(e*16-2.8,e*16+2.8,36.6,43.4,h*.45,h*.8);T(e*16-2.2,e*16+2.2,37.2,42.8,h*.8,h);glow(B(e*16,33,h+3),[1,.08,.04],9,3000);ctyBeacon(B(e*16,36,0),h+3,2)}
-  for(const z of [.3,.55,.8,.97])T(-16,16,37.5,42.5,h*z-4,h*z+3);
-  for(const e of [-1,1])for(const [v0,z0,v1,z1,g] of [[-190,10,40,h,26],[40,h,230,44,20]]){let a=null;for(let i=0;i<=14;i++){const t=i/14,n=B(e*15.5,mix(v0,v1,t),mix(z0,z1,t)-g*4*t*(1-t));if(a){post(a,n,.4,[.34,.12,.07],3);if(i%2)glow(n,[1,.75,.42],1.7,1500)}a=n}}
-  for(let v=6;v<230;v+=20)for(const e of [-1,1]){post(B(e*11,v,0),B(e*11,v,9),.1,ctyDARK,3);glow(B(e*10,v,9),SODl,2.2,1500)}
-  q(B(-12,240,.02),B(12,240,.02),B(12,-2,.02),B(-12,-2,.02),[.15,1,0],82,[-12,240,12,-2])});
+ K.group({from:8560,far:2700,flat:0},()=>{const ST=[.44,.47,.52],L=(a,b,r=.8)=>post(B(...a),B(...b),r,ST,4);
+  const crane=(u,v)=>{for(const du of [-7,7])for(const dv of [-9,9])L([u+du,v+dv,0],[u+du,v+dv,44],1);
+   for(const dv of [-9,9])L([u-7,v+dv,44],[u+7,v+dv,44]);for(const du of [-7,7])L([u+du,v-9,44],[u+du,v+9,44]);
+   for(const dv of [-3,3]){L([u-30,v+dv,49],[u+64,v+dv,49],.7);L([u-7,v+dv,44],[u,v+dv,70],.6);L([u+7,v+dv,44],[u,v+dv,70],.6);L([u,v+dv,70],[u+62,v+dv,50],.22);L([u,v+dv,70],[u-28,v+dv,50],.22)}
+   for(let k=0;k<6;k++)glow(B(u-24+k*17,v,47.6),[1,.8,.5],2.4,2700);glow(B(u,v,72),[1,.08,.04],7,3000);glow(B(u+64,v,50.5),[1,.08,.04],5,3000);ctyBeacon(B(u,v,0),71,1.6)};
+  for(let i=0;i<3;i++)crane(30,70+i*58);
+  // the stacks: rows of containers two to four high, the yard's lamps on tall masts
+  const CC=[[.42,.1,.07],[.1,.2,.32],[.14,.26,.2],[.45,.3,.1],[.36,.36,.38]];
+  for(let r=0;r<4;r++)for(let j=0;j<8;j++){const u=-30+r*7,v=46+j*21,n=2+floor(hsh(r*9+j,711)*3);for(let k=0;k<n;k++)box(B,u,v,k*2.6,u+2.45,v+12.2,k*2.6+2.55,CC[floor(hsh(r*31+j*7+k,712)*5)],5)}
+  for(const [u,v] of [[-36,60],[-36,150],[-8,110],[-8,200]]){post(B(u,v,0),B(u,v,30),.35,ctyDARK,4);glow(B(u,v,30),SODl,6,2700)}
+  });
 }
 // ===== 6 the district behind the fronts, the low quarter round the ramp, and the skyline seen from the bridge =====
 const ctyG=K0=>K0;// (grid axes: the streets run 30 and 120 degrees)
@@ -3928,7 +3958,7 @@ uniform mat4 vp;uniform float time;out vec2 v;out vec3 w,co,lt;flat out int k;
 void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);vec3 p=a;if(k==2||k==22){float t=1.-clamp(b.y,0.,1.),f=dot(p.xy,vec2(.071,.093)),g=.55+.45*sin(time*.21+p.x*.004+p.y*.003);p.xy+=vec2(sin(time*1.27+f)+.4*sin(time*2.9+f*1.7),cos(time*1.05+f*.8))*.12*t*g;}gl_Position=vp*vec4(p,1.);}`,`
 in vec2 v;in vec3 w,co,lt;flat in int k;
 uniform sampler2D road,forest,bark,academy,signs,hall,city,refl,wref;
-uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;
+uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;uniform vec4 hday;uniform vec3 hsun,hamb;
 out vec4 frag;
 const float CITYZ=${cityZ.toFixed(2)},SEAZ=${seaZ.toFixed(2)};
 float sq(float a){return a*a;}
@@ -4107,6 +4137,7 @@ if(k<100&&k!=7&&k!=17){
   bool lf=k==2||k==15||k==22;vec3 n=lf?vec3(0.):facet();float nd=lf?.62:.2+.8*abs(dot(n,H/hl));
   col+=alb*vec3(1.,.93,.76)*abs(car.w)*nd*(smoothstep(.80,.985,ca)+.16*smoothstep(.45,.9,ca))*(lf||k==3?2.3:1.6)/(1.+hl*hl*.0016)*smoothstep(1.5,4.,hl);}
 }
+if(hday.w>0.){float dl=hday.w;bool lf=k==2||k==15||k==22||k==41;if(k<100&&k!=7&&k!=17){vec3 nn=lf?vec3(0.,0.,1.):facet();float lam=lf?.45+.35*max(0.,hsun.z):max(0.,dot(nn,hsun));vec3 base=dot(alb,vec3(1.))>.001?alb*.5:col*2.2;col=mix(col,base*(hamb*(.55+.45*max(nn.z,0.))+hday.rgb*lam),dl);}else if(k!=7&&k!=17)col*=1.-.85*dl;}
 float far=air.a,near=smoothstep(7.,far,d),deep=1.-exp(-d/(far*1.25));
 float fog=mix(deep*.35,max(near,0.),soft);
 if(k==1)fog=near;if(k==20||k==21||k==23||k==24)fog=0.;
@@ -4121,8 +4152,8 @@ frag=vec4(mix(col,air.rgb,fog*.92),1.);}`);
 
 // ===== halos: depth-tested, so hills, walls and towers hide the lamps behind them =====
 const haloPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec3 c;layout(location=3) in vec4 e;
-uniform mat4 vp;uniform vec3 eye;uniform vec4 mir;uniform float focus,s,far,pass;out vec2 v;out vec3 co;
-void main(){v=b;co=c;float d=length(a-eye);vec3 p=a+(eye-a)/d*min(.5,d*.2);vec4 q=vp*vec4(p,1.);
+uniform mat4 vp;uniform vec3 eye;uniform vec4 mir;uniform float focus,s,far,pass,hdim;out vec2 v;out vec3 co;
+void main(){v=b;co=c*(1.-hdim);float d=length(a-eye);vec3 p=a+(eye-a)/d*min(.5,d*.2);vec4 q=vp*vec4(p,1.);
  float lim=e.y>0.?e.y:far*2.6,r=e.x*focus/q.w,m=.0078,g=max(r,m);co*=clamp(r/m*1.6,.5,1.)*(1.-smoothstep(lim*.55,lim,d));
  if(s<e.z||s>e.w||q.w<.4||d>lim||pass>.5&&dot(mir.xyz,a)<mir.w){gl_Position=vec4(2.,2.,2.,1.);return;}
  g=min(g,.5);gl_Position=q+vec4(b*vec2(g*.5625,g)*q.w,0.,0.);}`,`in vec2 v;in vec3 co;out vec4 frag;void main(){float d=dot(v,v);if(d>1.)discard;float r=sqrt(d);frag=vec4(co*(.62*exp(-d*38.)+.26*exp(-r*7.)+.05*(1.-r))*(1.-d),1.);}`);
@@ -4770,6 +4801,127 @@ function drawPart(vp,ey,air,t,flip,res){
   const v=kuse(haloPr);gl.uniform4fv(v.mir,[0,0,1,-1e9]);gl.uniform1f(v.focus,focus);gl.uniform1f(v.s,curS);gl.uniform1f(v.far,air[1]);gl.uniform1f(v.pass,0);gl.bindVertexArray(halo);gl.drawArrays(gl.TRIANGLES,0,haloN);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)
  }finally{VP=V0;eye=e0;fwd=f0;right=r0;topV=u0;curS=s0}}
-return {placePart,buildPart,drawPart,PART,seaZ,KX,A,kAt:at,kHeading:heading,kHeight:height,paved,half:KROUTE.half,airAt,place,toS,toK,turnK,kept,keepPt,build,frame,warm,cars,
+// ===== w3-head (23 Dec): ASCENSION HEAD, one piece for the roads that come to it without driving the whole of Keep Up's road =====
+// Capricorn's far side (down the old state road), the Pisces road (over the bridge in fog, round the island, up the old state road) and the Long
+// Way Home (over the bridge at dawn and into tunnel 2) place it with placePart() and build it with buildHead(): Keep Up's own road from inside
+// tunnel 2 to the bridge's south end, the headland (tunHeadland: the land, the parapets, lamps, cypress, the overlook and its shrine, the path and
+// steps, the houses), the coast road under the north span, both anchorages, both towers, the cables, the deck and its lamps. Then what only this
+// piece adds: Leo's island in the road (places.js buildIsland, the same place and size), and the OLD STATE ROAD: it leaves the main road on the
+// overlook's side just north of the island, up a short cutting between stone wing walls to a 1911 portal in the rock, so the road to the
+// observatory goes into the hill here and its junction is seen from the bridge. Drawn with drawHead() in the host's picture, with the host's air
+// and (light) the host's sun: golden hour, night, fog, dawn. Hosts set HEAD.* before buildHead(); nothing here runs for Going Home or Virgo.
+const HEAD={from:4560,to:6200,bore:0,island:true,arm:true,armBore:46,armOpen:false,board:true,
+ isl:{c:[526.0167,3504.1705],r:3.852,out:11.409,z:-209.5775},       // Leo's island (../../leo/places.js islandShape(), measured on Leo's page)
+ A:{s:4770,turn:.9,app:20,w:3.6,rise:.05,grade:.06}};               // the old state road: where it leaves, how far it turns off, the cutting, the half width
+let HEADON=false,HEADREADY=false,AF=null;
+// the old state road in Keep Up's world: a frame at the road's edge, u across (right as you go in), v in, z up from the main road there
+function headArm(){if(AF)return AF;const a=HEAD.A,s=a.s,o=at(s,-(paved(s)+.15)),h=heading(s)+PI+a.turn,F=K.frameAt(o,h);
+ const zv=v=>v<=0?0:v<a.app?a.rise*v*v/(2*a.app):a.rise*a.app/2+(v-a.app)*a.grade;
+ AF={F,h,o,zv,dir:[sin(h),cos(h)],rt:[cos(h),-sin(h)],uv:p=>{const d=[p[0]-o[0],p[1]-o[1]];return [d[0]*cos(h)-d[1]*sin(h),d[0]*sin(h)+d[1]*cos(h)]}};return AF}
+// is Keep Up's road point (s, x) in the old state road's cutting (or within m metres of it)?
+function headIn(s,x,m=3){if(!HEADON||!HEAD.arm)return false;const A=headArm(),[u,v]=A.uv(at(s,x));return v>-2-m&&v<HEAD.A.app+1&&abs(u)<HEAD.A.w+3+m}
+const headGap=s=>headIn(s,-(paved(s)+.75),1.5);
+// the headland's land, cut down to the old state road's floor where it goes in, with steep banks rising behind the wing walls
+function headCut(x,s,z){if(!HEADON||!HEAD.arm)return z;const A=headArm(),p=at(s,x),[u,v]=A.uv(p),a=HEAD.A;if(v<-6||v>a.app+.6)return z;
+ const fl=height(a.s)+A.zv(max(0,v))-height(s)-.35,side=max(0,abs(u)-a.w-1.1);return min(z,mix(z,fl+side*2.4,sm(-6,-1,v)*(1-sm(a.w+14,a.w+24,abs(u)))))}
+// Keep Up's metres (s along, x across) of a point of Keep Up's world, from the nearest of a few guesses
+function kProj(p,s0){let s=s0;if(s0===undefined){let b=1e18;for(let t=4300;t<=6600;t+=40){const o=at(t),d=(o[0]-p[0])**2+(o[1]-p[1])**2;if(d<b){b=d;s=t}}}
+ for(let i=0;i<5;i++){const o=at(s),h=heading(s);s+=(p[0]-o[0])*sin(h)+(p[1]-o[1])*cos(h)}const o=at(s),h=heading(s);return {s,x:(p[0]-o[0])*cos(h)-(p[1]-o[1])*sin(h)}}
+// the head's own sign sheet (two rows of 228 in 1024 x 456): the green junction board, the old portal's name stone. Read by kind 9 (hall) in drawHead
+function headSigns(){const c=document.createElement('canvas');c.width=1024;c.height=456;const g=c.getContext('2d'),H=228;
+ {const y=0;g.fillStyle='#0e5349';g.fillRect(0,y,1024,H);g.strokeStyle='#e7ecdf';g.lineWidth=6;g.strokeRect(9,y+9,1006,H-18);g.fillStyle='#fffceb';g.textAlign='center';
+  g.font='bold 74px Arial';g.fillText('Old State Road',560,y+96,760);g.font='bold 50px Arial';g.fillText('OBSERVATORY   4 MI',560,y+180,760);
+  g.save();g.translate(110,y+114);g.fillStyle='#fffceb';g.beginPath();g.moveTo(-62,0);g.lineTo(-8,-52);g.lineTo(-8,-22);g.lineTo(62,-22);g.lineTo(62,22);g.lineTo(-8,22);g.lineTo(-8,52);g.closePath();g.fill();g.restore()}
+ {const y=H;g.fillStyle='#8d867a';g.fillRect(0,y,1024,H);g.strokeStyle='#5f5a52';g.lineWidth=5;g.strokeRect(14,y+14,996,H-28);g.fillStyle='#3a3632';g.textAlign='center';g.font='bold 92px Georgia';g.fillText('OLD  STATE  ROAD',512,y+112,930);g.font='bold 46px Georgia';g.fillText('—   1911   —',512,y+184)}
+ texture('kheadsigns',c,false)}
+// Leo's island: the same asphalt round it, red and white kerb, grass and tall lamp as ../../leo/places.js buildIsland (its boards and arrows are Leo's)
+function headIsland(){const {q,post,lamp,glow,group}=K,I=HEAD.isl,c=I.c,z=I.z,R=I.r,P=(a,d,h=0)=>[c[0]+sin(a)*d,c[1]+cos(a)*d,z+h];
+ group({from:4480,to:5300,far:620},()=>{
+  const Ro=I.out+3.4,N=48,kOf=p=>{const k=kProj(p,4790);return [k.x,k.s]};
+  for(let i=0;i<N;i++){const a=i*TAU/N,b=(i+1)*TAU/N;for(const [d0,d1] of [[R-.2,R+3],[R+3,Ro]]){const A=P(a,d0,.075),B=P(b,d0,.075),C=P(b,d1,.075),D=P(a,d1,.075);
+   const edge=pt=>{const k=kProj(pt,4790);return abs(k.x)<paved(k.s)+.3||k.x<0&&k.x>-17.6&&k.s>4783&&k.s<4801};
+   if(!edge(C)&&!edge(D))continue;K.q4(A,B,C,D,kOf(A),kOf(B),kOf(C),kOf(D),[1,0,1],1)}}
+  for(let i=0;i<40;i++){const a=i*TAU/40,b=(i+1)*TAU/40,col=i%2?[.95,.93,.88]:[.75,.08,.06];
+   q(P(a,R,.28),P(b,R,.28),P(b,R,.06),P(a,R,.06),col,5,[0,0,1,.3]);q(P(a,R-.35,.3),P(b,R-.35,.3),P(b,R,.28),P(a,R,.28),mul(col,1.1),5,[0,0,1,.3]);
+   q(P(a,0,.32),P(b,0,.32),P(b,R-.35,.3),P(a,R-.35,.3),[.07,.13,.06],5,[0,0,R,1])}
+  const o=P(0,0,0);post(o,add(o,[0,0,8.4]),.13,STEEL,8,.09);post(add(o,[0,0,8.2]),add(o,[0,0,8.9]),.34,[1.5,1.2,.75],8,.3,7);
+  glow(add(o,[0,0,8.55]),WARM,4.2,900);lamp(add(o,[0,0,8]),[1,.72,.42],2.4,24)})}
+// the old state road: its mouth on the main road (flared, a stop line), the cutting and its wing walls, the 1911 portal, the bore, the boards
+function headArmBuild(){const {q,q4,post,lamp,glow,group,box}=K,a=HEAD.A,A=headArm(),F=A.F,L=a.app+HEAD.armBore,W=a.w;
+ const Z=v=>A.zv(v),hw=v=>W+5.5*(1-sm(-1,10,v)),P=(u,v,dz=0)=>F(u,v,Z(v)+dz),onRoad=p=>{const k=kProj(p,a.s);return k.x>-paved(k.s)-.05};
+ // a point across the mouth: pushed in along the old road until it is off the main road's asphalt (the two surfaces meet at its edge)
+ const mouth=(f,v)=>{let p=P(f*hw(v),v);if(!onRoad(p))return [p,v];let lo=v,hi=v+16;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(onRoad(P(f*hw(m),m)))lo=m;else hi=m}return [P(f*hw(hi),hi),hi]};
+ group({from:4480,to:5300,far:900},()=>{
+  // the asphalt: Keep Up's road shader, v.y in the pass's range (1100 + metres in), v.x stretched so its edge lines are this road's edges
+  const sx=4.76/W,fs=[-1,-.6,-.25,0,.25,.6,1];
+  for(let v=-6;v<L;v+=2){const v1=v+2;for(let i=0;i<fs.length-1;i++){const f0=fs[i],f1=fs[i+1];
+   const [A0,va]=mouth(f0,v),[B0,vb]=mouth(f1,v),[C0,vc]=mouth(f1,v1),[D0,vd]=mouth(f0,v1);if(va>=v1+1e-3&&vb>=v1+1e-3)continue;
+   const flag=v<2?[1,0,1]:[1,0,0];q4(add(A0,[0,0,.02]),add(B0,[0,0,.02]),add(C0,[0,0,.02]),add(D0,[0,0,.02]),[f0*hw(va)*sx,1100+va],[f1*hw(vb)*sx,1100+vb],[f1*hw(vc)*sx,1100+vc],[f0*hw(vd)*sx,1100+vd],flag,1)}}
+  // the stop line across the way out, 3 m in
+  q(P(-W+.1,3,.04),P(W-.1,3,.04),P(W-.1,2.55,.04),P(-W+.1,2.55,.04),[.78,.79,.76],5,[0,0,1,.2]);
+  // wing walls: coursed stone along both sides of the cutting, rising with the bank to the portal; a coping on top
+  const st=[.5,.47,.42];
+  for(const e of [-1,1])for(let v=1;v<a.app;v+=1.5){const v1=min(a.app,v+1.5),h0=.9+8.6*sm(1,a.app,v),h1=.9+8.6*sm(1,a.app,v1),u=e*(W+.75);
+   q(P(u,v,h0),P(u,v1,h1),P(u,v1,-.4),P(u,v,-.4),st,18,[v,h0,v1,-.4]);q(P(u+e*.55,v,h0+.1),P(u+e*.55,v1,h1+.1),P(u-e*.06,v1,h1+.1),P(u-e*.06,v,h0+.1),mul(st,1.22),18,[v,0,v1,.5])}
+  // the portal: a stone head wall round a round-headed arch, a name stone, a cornice, two lanterns
+  const AW=W+.55,AZ=4.3,arch=u=>abs(u)>=AW?0:AZ+AW*.62*sqrt(1-(u/AW)**2),cols=[-10,-8.5,-7,-5.5,-AW,-3.2,-2.2,-1.1,0,1.1,2.2,3.2,AW,5.5,7,8.5,10];
+  for(let i=0;i<cols.length-1;i++){const u0=cols[i],u1=cols[i+1],H=12.2;q4(P(u0,a.app,H),P(u1,a.app,H),P(u1,a.app,arch(u1)),P(u0,a.app,arch(u0)),[u0,H],[u1,H],[u1,arch(u1)],[u0,arch(u0)],st,18)}
+  box((u,v,z)=>P(u,a.app+v,z),-10.4,-.55,12.2,10.4,.6,12.75,mul(st,1.25),18,[0,.6,20,0]);box((u,v,z)=>P(u,a.app+v,z),-AW-.5,-.45,AZ-.2,AW+.5,.05,AZ+.15,mul(st,1.15),18,[0,.4,8,0]);
+  q(P(-4.2,a.app-.08,10.9),P(4.2,a.app-.08,10.9),P(4.2,a.app-.08,8.7),P(-4.2,a.app-.08,8.7),[.5,.48,.45],9,[0,.5,1,1]);
+  for(const e of [-1,1])lantern((u,v,z)=>P(u,a.app+v,z),e*(W+2.6),-.9,3.1,.9,11);
+  // the bore: a lining of board-formed concrete, a lamp every 15 m; its far end shut by the dark unless a host drives on into it
+  for(let v=a.app;v<L;v+=3){const v1=min(L,v+3);const N=10;for(let i=0;i<N;i++){const t0=PI*i/N,t1=PI*(i+1)/N,pa=t=>[-cos(t)*AW,sin(t)*AW*.62+AZ];const [u0,w0]=pa(t0),[u1,w1]=pa(t1);q(P(u0,v1,w0),P(u1,v1,w1),P(u1,v,w1),P(u0,v,w0),[.62,.6,.56],16)}
+   for(const e of [-1,1])q(P(e*AW,v,AZ),P(e*AW,v1,AZ),P(e*AW,v1,-.1),P(e*AW,v,-.1),[.58,.56,.52],16);
+   if((v-a.app)%15<3&&v>a.app+4){const o=P(0,v+1.5,AZ+AW*.62-.25);post(o,add(o,[0,0,-.12]),.22,[1.6,1.2,.6],6,.2,7);glow(add(o,[0,0,-.2]),WARM,.9,260);lamp(add(o,[0,0,-.6]),[1,.7,.36],.8,9)}}
+  if(!HEAD.armOpen)q(P(-AW,L,AZ+AW*.62+.2),P(AW,L,AZ+AW*.62+.2),P(AW,L,-.2),P(-AW,L,-.2),[0,0,0],5);
+ });
+ // the green board before the junction, going up from the bridge (on the right, by the parapet) and coming down from the tunnel
+ if(HEAD.board)group({from:4480,to:5300,far:700},()=>{for(const [s,e] of [[4836,-1],[4712,1]]){const x=e*(paved(s)+1.6),o=at(s,x),F=K.frameAt(o,heading(s)+(e<0?PI:0));
+  for(const u of [-1.7,1.7])post(F(u,0,-.3),F(u,0,3.6),.08,STEEL,6);box(F,-2.3,-.05,1.55,2.3,.05,3.85,[.62,.64,.62],9,[0,0,1,.5]);lamp(F(0,-1.3,4.2),[.8,.85,.9],.45,6)}});
+}
+// builds it all once (the host calls placePart first); KEEP is not used, nothing is cut away
+function buildHead(){const T=performance.now();HEADON=true;
+ signs();headSigns();
+ const {put,group}=K;
+ const strip=(from,to)=>{for(let s=from;s<to;s+=2){if(s%64===0)put();const b=s+2,w0=paved(s),w1=paved(b),N=s<A.t2b+20?6:8;
+  for(let i=0;i<N;i++){const f=-1+2*i/N,g=-1+2*(i+1)/N;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],[1,0,0],1)}}put()};
+ group({from:4300,to:6800},()=>strip(HEAD.bore?A.t2a:HEAD.from,HEAD.to));
+ // tunnel 2 as Keep Up builds it: the whole bore for a road that drives into it, else its last 70 m behind the portal
+ tunBore(HEAD.bore?A.t2a:A.t2b-70,A.t2b);if(!HEAD.bore)group({from:4480,to:5300},()=>{const F=K.frameAt(at(A.t2b-70),heading(A.t2b-70)+PI);K.q(F(-8,0,9),F(8,0,9),F(8,0,-.5),F(-8,0,-.5),[0,0,0],5)});
+ tunHeadland();tunCoastRoad();
+ briAnchor(A.br0,1);briAnchor(A.br1,-1);briTower(A.tw1);briTower(A.tw2);briCables();briDeck();briFurniture();
+ if(HEAD.island)headIsland();if(HEAD.arm)headArmBuild();
+ HEADON=false;
+ sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);ready=HEADREADY=true;
+ return {ms:round(performance.now()-T),quads:sceneInfo.quads,chunks:chunks.length}}
+// the host's sun on the head (light): {day 0 night..1 full day, sun:[x,y,z] toward the sun in the host's world, sunc:[r,g,b], amb:[r,g,b] sky light}
+const HL0={day:0,sun:[0,0,1],sunc:[1,1,1],amb:[.3,.35,.45]};
+// drawn into the host's picture with the host's camera (vp, eye; the mirror pass too, flip); air = [_, far, r, g, b] the host's haze;
+// o.car = {p, h, on}: the host's car (world point, heading, head lamps 0..1), so its lamps light the head's road and walls; o.light as HL0
+function drawHead(vp,ey,air,t,flip,res,o={}){
+ if(!HEADREADY)return;const V0=VP,e0=eye,f0=fwd,r0=right,u0=topV,s0=curS,L=o.light||HL0;
+ VP=mm(vp,MK);eye=toK(ey);fwd=turnK(f0);right=turnK(r0);topV=turnK(u0);curS=clamp(kProj(eye).s,4480,6400);envT=t;
+ const tx0=TX.hall;TX.hall='kheadsigns';
+ try{
+  const list=visibleChunks(air,chunks,flip?1:0),u=kuse(envPr,['road','forest','bark','academy','signs','hall','city','refl','wref']);
+  let cw=0,cx=0,cs=-1e4,cy=0,hp=[0,0,-1e4],hd=[0,1,0];
+  if(o.car&&o.car.on>0){const p=toK(o.car.p),hK=o.car.h-PHI,k=kProj(p,curS),d=hK-heading(k.s),dir=cos(d)<0?-1:1;
+   const A2=HEAD.arm?headArm():null,[au,av]=A2?A2.uv(p):[0,-1e3];
+   if(A2&&av>2&&av<HEAD.A.app+HEAD.armBore+40&&abs(au)<HEAD.A.w+2){const dd=hK-A2.h,di=cos(dd)<0?-1:1;cx=au*4.76/HEAD.A.w;cs=1100+av;cy=di<0?atan2(sin(dd+PI),cos(dd+PI)):atan2(sin(dd),cos(dd));cw=di*o.car.on}
+   else{cx=k.x;cs=k.s;cy=dir<0?atan2(sin(d+PI),cos(d+PI)):atan2(sin(d),cos(d));cw=dir*o.car.on}
+   hp=add(p,[sin(hK)*1.9,cos(hK)*1.9,.7]);hd=[sin(hK),cos(hK),0]}
+  gl.uniform4f(u.car,cx,cs,cy,cw);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,0);gl.uniform1f(u.time,t);gl.uniform1f(u.pass,0);
+  gl.uniform4f(u.air,air[2],air[3],air[4],air[1]);gl.uniform4fv(u.mir,[0,0,1,-1e9]);gl.uniform2f(u.res,res[0],res[1]);gl.uniform3fv(u.hp,hp);gl.uniform3fv(u.hd,hd);
+  if(u.hday){gl.uniform4f(u.hday,...L.sunc,L.day);gl.uniform3fv(u.hsun,turnK(L.sun));gl.uniform3fv(u.hamb,L.amb)}
+  for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
+  for(const c of list)if(c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
+  const v=kuse(haloPr);gl.uniform4fv(v.mir,[0,0,1,-1e9]);gl.uniform1f(v.focus,focus);gl.uniform1f(v.s,curS);gl.uniform1f(v.far,air[1]);gl.uniform1f(v.pass,0);if(v.hdim)gl.uniform1f(v.hdim,.85*L.day);gl.bindVertexArray(halo);gl.drawArrays(gl.TRIANGLES,0,haloN);
+  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)
+ }finally{TX.hall=tx0;VP=V0;eye=e0;fwd=f0;right=r0;topV=u0;curS=s0}}
+// where the old state road goes in, in the host's world: the frame at its mouth (u across, v in), the portal, the end of the piece's bore, heading
+function headPlaces(){const a=HEAD.A,A=headArm(),z0=height(a.s);const W=(u,v)=>toS([...A.F(u,v,0).slice(0,2),z0+A.zv(v)]);
+ return {mouth:W(0,0),portal:W(0,a.app),end:W(0,a.app+HEAD.armBore),h:A.h+PHI,at:W,zv:A.zv}}
+return {HEAD,buildHead,drawHead,headPlaces,kProj,placePart,buildPart,drawPart,PART,seaZ,KX,A,kAt:at,kHeading:heading,kHeight:height,paved,half:KROUTE.half,airAt,place,toS,toK,turnK,kept,keepPt,build,frame,warm,cars,
  get PHI(){return PHI},get DZ(){return DZ},get ready(){return ready},get chunks(){return chunks},get info(){return sceneInfo&&{quads:sceneInfo.quads,chunks:chunks.length}}};
 })();

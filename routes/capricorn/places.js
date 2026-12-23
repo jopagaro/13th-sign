@@ -11,7 +11,8 @@ const FC={s:[-76,-15],x:[-8.0,7.1]},BARRIER={s:-14,x:3.9,len:7.9},LODGE={s:[-37,
 const YZ=(()=>{let z=0;for(let s=-70;s<-14;s+=4)z+=height(s);return z/14-.03})();
 const G=(s,x,z=0,turn=0)=>{const o=at(s,x);o[2]=YZ+z;return K.frameAt(o,heading(s)+turn)};
 const P=(s,x,z=0)=>{const o=at(s,x);o[2]=YZ+z;return o};
-const tileUV=(i,j)=>[j*.125+.004,i*.0625+.002,(j+1)*.125-.004,(i+1)*.0625-.002],rowUV=i=>[.002,i*.0625+.002,.998,(i+1)*.0625-.002];
+const SIGNROWS=1/20;   // w3-mountain: the signs picture is twenty rows of 128 now (build.js), was sixteen
+const tileUV=(i,j)=>[j*.125+.004,i*SIGNROWS+.002,(j+1)*.125-.004,(i+1)*SIGNROWS-.002],rowUV=i=>[.002,i*SIGNROWS+.002,.998,(i+1)*SIGNROWS-.002];
 // the signs picture (build.js): row 0 the gate's board, 1 'PRIVATE ROAD', 2 chevrons in tiles, 3 to 6 the numbers 1 to 32 in tiles, 7 to 15 the enamel plates
 const numUV=n=>tileUV(3+floor((n-1)/8),(n-1)%8);
 // things that move: drawn with a matrix of their own, not with the land. PIECES[name] = {on, M}
@@ -113,22 +114,37 @@ function forecourt(){
 // ----- along the road -----
 const POSTW=[.95,.94,.90],STEEL=[.82,.83,.84],ASH=[.42,.43,.45],CONC=[.86,.84,.80],DRY=[.84,.78,.66];
 function pave(from,to){
- for(let s=from;s<to;s+=2){if(s%48===0)K.put();const b=s+2,w0=pavedAt(s),w1=pavedAt(b),n=8,C=t=>[0,0,lineAt(t)?(pavedAt(t)-.32)/4:0,1];
+ for(let s=from;s<to;s+=2){if(s%48===0)K.put();const b=s+2,w0=pavedAt(s),w1=pavedAt(b),n=8,C=t=>lineAt(t)?[0,0,(pavedAt(t)-.32)/4,1]:kindAt(t)===2||kindAt(t)===3?[.6,0,(pavedAt(t)-.7)/4,1]:[0,0,0,1];   // w3-mountain: Conrad's road has no paint but a worn, crumbling edge (day.js np)
   for(let i=0;i<n;i++){const f=-1+2*i/n,g=-1+2*(i+1)/n;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],[C(s),C(s),C(b),C(b)],1,[0,0,1])}}
  K.put()}
 // verges: a strip of earth and dry grass from the paving's edge, sloping to the ground
 function verges(from,to){
  for(let s=from;s<to;s+=4){if(s%48===0)K.put();const b=s+4;if(s>FC.s[0]-2&&s<FC.s[1]+2)continue;
   for(const e of [-1,1]){const w=pavedAt(s),w2=pavedAt(b),O=(t,d,z)=>{const p=at(t,e*d);p[2]=min(ground(p[0],p[1]),p[2]+1.6)+z;return p};
-   const L=lawnAt(...at(s,e*6).slice(0,2)),c=[.9*(1-L),mix(.40,.95,L),.96,0],c0=[.40*(1-L),mix(.22,.8,L),.9,0];
-   K.q4(at(s,e*(w-.05),-.015),at(b,e*(w2-.05),-.015),at(b,e*(w2+1.1),-.07),at(s,e*(w+1.1),-.07),[0,0],[0,0],[0,0],[0,0],[c0,c0,c,c],10,[0,0,1]);
+   const q6=at(s,e*6),L=lawnAt(q6[0],q6[1]),Wd=woodsAt(q6[0],q6[1])*(1-L),c=[.9*(1-L)*(1-Wd),mix(mix(.40,.95,L),.5,Wd),.96*(1-.3*Wd),Wd*.85],c0=[.40*(1-L)*(1-Wd),mix(mix(.22,.8,L),.45,Wd),.9*(1-.3*Wd),Wd*.85];   // w3-mountain: under School Hill's redwoods the verge is the forest's floor, not gold grass
+   const kk=kindAt(s);if(kk>=2&&kk<=4&&!(woodsAt(q6[0],q6[1])>.5)){   // w3-mountain: on the mountain road the paving's broken edge spills gravel a ragged half metre into the grass
+    const gw=.45+.35*hsh(s*.37,e),gw2=.45+.35*hsh(b*.37,e),GR=[.66,.61,.53];
+    K.q4(at(s,e*(w-.05),-.015),at(b,e*(w2-.05),-.015),at(b,e*(w2+gw2),-.045),at(s,e*(w+gw),-.045),[e*w,s],[e*w2,b],[e*(w2+gw2),b],[e*(w+gw),s],GR,21,[0,0,1]);
+    K.q4(at(s,e*(w+gw),-.045),at(b,e*(w2+gw2),-.045),at(b,e*(w2+1.1),-.07),at(s,e*(w+1.1),-.07),[0,0],[0,0],[0,0],[0,0],[c0,c0,c,c],10,[0,0,1])}
+   else K.q4(at(s,e*(w-.05),-.015),at(b,e*(w2-.05),-.015),at(b,e*(w2+1.1),-.07),at(s,e*(w+1.1),-.07),[0,0],[0,0],[0,0],[0,0],[c0,c0,c,c],10,[0,0,1]);
    const m=O(s,11,.02),n=O(b,11,.02);K.q4(at(s,e*(w+1.1),-.07),at(b,e*(w2+1.1),-.07),n,m,[0,0],[0,0],[0,0],[0,0],c,10,[0,0,1])}}
  K.put()}
-// a rail: white posts and a steel strip, where the hill falls away
-function rail(s0,s1,x){const {q,post}=K,e=sign(x),a=abs(x);for(let s=s0;s<s1;s+=4){const t=min(s+4,s1);post(at(s,e*(a+.22),-.5),at(s,e*(a+.22),.78),.09,POSTW,6,.085);
-  for(const [z0,z1] of [[.40,.50],[.50,.62],[.62,.72]])q(at(s,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z0),at(s,e*(a+(z0===.5?.05:0)),z0),STEEL,16);
-  q(at(s,e*(a+.1),.72),at(t,e*(a+.1),.72),at(t,e*(a+.1),.40),at(s,e*(a+.1),.40),ASH,16)}}
-function guide(s,x){const F=K.frame(s,x),e=sign(x);K.box(F,-.06,-.04,-.3,.06,.04,1.05,POSTW,5);K.box(F,-.061,-.041,.72,.061,.041,.92,[.06,.06,.07],5);K.box(F,-.03,-.045,.82,.03,-.041,.9,e>0?[1.6,.8,.2]:[1.5,1.5,1.4],7)}
+// a rail where the hill falls away (w3-mountain: the county's W-beam, as on Mount Hamilton Road): a galvanised beam on timber posts every two metres with
+// timber blocks between, a reflector on every fourth post (white on the right going up, amber on the left), a flared end where it starts and stops
+const GALV=[.66,.68,.70],WOODP=[.40,.33,.26];
+function rail(s0,s1,x){const {q,box}=K,e=sign(x);let a=abs(x);
+ for(let s=s0;s<s1;s+=2){const t=min(s+2,s1),i=round(s/2);a=pavedAt(s)+.55;
+  box(K.frame(s,e*(a+.30)),-.075,-.09,-.55,.075,.09,.74,mul(WOODP,.9+.2*hsh(s,e)),5);box(K.frame(s,e*(a+.13)),-.06,-.07,.40,.06,.07,.70,mul(WOODP,.85),5);
+  if(i%4===0)box(K.frame(s,e*(a+.13)),-.065,-.035,.72,.065,.035,.80,e>0?[1.5,1.5,1.4]:[1.7,.85,.18],32);
+  // the beam's W: two ridges and a hollow, facing the road; its back plain
+  const W=[[.42,.05],[.47,0],[.535,.0],[.575,.06],[.615,0],[.68,0],[.72,.05]],P=(m,j)=>at(m,e*(a+W[j][1]),W[j][0]+.02);
+  for(let j=0;j<W.length-1;j++)q(e>0?P(s,j+1):P(t,j+1),e>0?P(t,j+1):P(s,j+1),e>0?P(t,j):P(s,j),e>0?P(s,j):P(t,j),GALV,16,[s*.5,0,t*.5,1]);
+  q(at(s,e*(a+.09),.74),at(t,e*(a+.09),.74),at(t,e*(a+.09),.44),at(s,e*(a+.09),.44),mul(GALV,.7),16)}
+ // the flared ends, turned down into the ground
+ for(const [m,d] of [[s0,-1],[s1,1]]){const F=K.frame(m,e*(pavedAt(m)+.70));for(let j=0;j<3;j++){const u0=j*.6,u1=u0+.6,z0=.44-j*.12,z1=.74-j*.14;q(F(e*.05*j,d*u0,z1),F(e*.05*(j+1),d*u1,z1-.14),F(e*.05*(j+1),d*u1,z0-.12),F(e*.05*j,d*u0,z0),GALV,16)}}}
+// runs of rail: open(s,e,want) once per step; a run is drawn as one rail from where it starts to where it stops (w3-mountain: no flared ends mid-run)
+function railRuns(){const o={};return {step(s,e,want){if(want&&o[e]===undefined)o[e]=s;else if(!want&&o[e]!==undefined){if(s-o[e]>=8)rail(o[e],s,e);o[e]=undefined}},end(s){for(const e of [-1,1])if(o[e]!==undefined){if(s-o[e]>=8)rail(o[e],s,e);o[e]=undefined}}}}
+function guide(s,x){const F=K.frame(s,x),e=sign(x);K.box(F,-.06,-.04,-.3,.06,.04,1.05,POSTW,5);K.box(F,-.061,-.041,.72,.061,.041,.92,[.06,.06,.07],5);K.box(F,-.03,-.045,.82,.03,-.041,.9,e>0?[1.6,.8,.2]:[1.5,1.5,1.4],32)}   // w3-mountain: k 32, so it shines in the head lamps after dark
 function chevrons(s,x,dir){const F=K.frame(s,x),z=.9;K.q(F(-.45,0,z+.9),F(.45,0,z+.9),F(.45,0,z),F(-.45,0,z),[1,1,1],6,tileUV(2,dir>0?4:0));K.q(F(-.45,.03,z+.9),F(.45,.03,z+.9),F(.45,.03,z),F(-.45,.03,z),ASH,16);K.post(F(0,.07,-.5),F(0,.07,z+.85),.04,ASH,5)}
 // the number of a corner: a white enamel plate on a short black post, on the outside, before it, its face to whoever comes up the road
 function cornerPlate(s,x,n){const F=K.frame(s,x),z=1.05;K.post(F(0,.05,-.4),F(0,.05,z+.05),.045,[.08,.08,.09],6);K.box(F,-.3,0,z,.3,.04,z+.58,[.10,.10,.11],16);K.q(F(-.27,-.005,z+.55),F(.27,-.005,z+.55),F(.27,-.005,z+.03),F(-.27,-.005,z+.03),[1,1,1],6,numUV(n))}
@@ -141,9 +157,9 @@ function furniture(){
  group({far:900},()=>{
   // the climb: a rail wherever the hill falls away on the outside, except round six (waived, page two); guide posts; chevrons round the hairpins; the numbers
   const C=MTN.corners,noRail=s=>C.some(c=>c.kind==='drop'&&s>c.from-30&&s<c.to+30),wall=C.find(c=>c.kind==='wall');
-  for(let s=8;s<M.top-8;s+=8){const z=height(s);for(const e of [-1,1]){const w=pavedAt(s),o=at(s,e*(w+8));if(ground(o[0],o[1])<z-3.2&&!noRail(s)&&!(wall&&e>0&&s>wall.from-24&&s<wall.to+24))rail(s,s+8,e*(w+.55))}
+  const RR=railRuns();for(let s=8;s<M.top-8;s+=8){const z=height(s);for(const e of [-1,1]){const w=pavedAt(s),o=at(s,e*(w+8));RR.step(s,e,ground(o[0],o[1])<z-3.2&&!noRail(s)&&!(wall&&e>0&&s>wall.from-24&&s<wall.to+24))}
    if(s%48===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
-  for(const c of C){const e=c.deg>0?-1:1;if(abs(c.deg)>100)for(let s=c.from+6;s<c.to-4;s+=13)chevrons(s,e*(pavedAt(s)+1.3),c.deg);
+  for(const c of C){const e=c.deg>0?-1:1;if(abs(c.deg)>45)for(let s=c.from+4;s<c.to-3;s+=abs(c.deg)>100?10:13)chevrons(s,e*(pavedAt(s)+1.3),c.deg);   // w3-mountain: every corner over 45 degrees, closer round the hairpins
    cornerPlate(c.from-26,e*(pavedAt(c.from-26)+1.4),c.n)}
   K.put();
   // round six, nothing: the old posts of a rail that is not there, sawn off
@@ -151,8 +167,8 @@ function furniture(){
   // his mother's wall round the outside of twelve
   if(wall)stoneWall(wall.from-22,wall.to+22,pavedAt(wall.from)+.9);
   // the far side: rails, posts
-  for(let s=M.upper+10;s<M.city-20;s+=8){const z=height(s);for(const e of [-1,1]){const w=pavedAt(s),o=at(s,e*(w+8));if(ground(o[0],o[1])<z-3.2)rail(s,s+8,e*(w+.55))}if(s%48===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
-  K.put();
+  RR.end(M.top-8);for(let s=M.upper+10;s<M.city-20;s+=8){const z=height(s);for(const e of [-1,1]){const w=pavedAt(s),o=at(s,e*(w+8));RR.step(s,e,ground(o[0],o[1])<z-3.2)}if(s%24===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
+  RR.end(M.city-20);K.put();
   // the lane: a ranch fence each side, the gate's board where it turns in
   for(let s=max(M.start+20,-1500);s<M.fc-30;s+=4){if(s%96===0)K.put();for(const e of [-1,1]){const x=e*8.2,p=at(s,x),q=at(s+4,x);p[2]=ground(p[0],p[1]);q[2]=ground(q[0],q[1]);
    if(s%8===0)K.post([p[0],p[1],p[2]-.3],[p[0],p[1],p[2]+1.2],.06,[.66,.62,.56],5);for(const z of [.55,.85,1.12])K.q([p[0],p[1],p[2]+z+.012],[q[0],q[1],q[2]+z+.012],[q[0],q[1],q[2]+z-.012],[p[0],p[1],p[2]+z-.012],[.3,.3,.3],16)}}
@@ -170,17 +186,18 @@ function summit(){
   // the finish: a white line across, and BLACKWELL in small letters at the side
   box(K.frame(M.top,0),-3.8,-.2,.004,3.8,.2,.014,[1.0,1.0,.96],5);
   // the parking: gravel, a kerb of stone, a low wall round the far edge looking out
-  for(let s=TOP.lot[0];s<TOP.lot[1];s+=4){const t=min(s+4,TOP.lot[1]);q4(Pt(s,-3.5,.01),Pt(s,TOP.x[1],.01),Pt(t,TOP.x[1],.01),Pt(t,-3.5,.01),[-3.5,s],[TOP.x[1],s],[TOP.x[1],t],[-3.5,t],[0,0,1.2,1],26,[0,0,1])}
-  for(let s=TOP.lot[0];s<TOP.lot[1];s+=2){const F=Gt(s+1,TOP.x[1]-.3);box(F,-.3,-1,-.2,.3,1,.62,[.86,.80,.70],8,.9)}
-  for(let s=TOP.lot[0]+3;s<TOP.lot[1]-3;s+=5.2)box(Gt(s,-11),-.05,-.04,.012,.05,2.4,.02,[.95,.94,.9],5);
+  for(let s=TOP.lot[0];s<TOP.lot[1];s+=4){const t=min(s+4,TOP.lot[1]);q4(Pt(s,-3.5,.01),Pt(s,TOP.x[1],.01),Pt(t,TOP.x[1],.01),Pt(t,-3.5,.01),[-3.5,s-TOP.lot[0]],[TOP.x[1],s-TOP.lot[0]],[TOP.x[1],t-TOP.lot[0]],[-3.5,t-TOP.lot[0]],[0,0,1.2,1],36,[0,0,1])}   // w3-mountain: asphalt with its bays (k 36; was the estate road's dirt, k 26)
+  for(let s=TOP.lot[0];s<TOP.lot[1];s+=2){if(abs(s+1-TOP.dome[0])<2.4)continue;const F=Gt(s+1,TOP.x[1]-.3);box(F,-.3,-1,-.2,.3,1,.62,[.86,.80,.70],8,.9)}   // w3-mountain: open where the steps go up to the dome (slopes.js summitGrounds)
   // the dome on its rise: a white drum, the dome, the slit closed, one window lit; steps up from the parking
   const [ds,dx,dz]=TOP.dome,O=Pt(ds,dx,dz),R=6.2,HD=4.6;
-  for(let i=0;i<32;i++){const a=i/32*TAU,b=(i+1)/32*TAU,A=[O[0]+cos(a)*R,O[1]+sin(a)*R],B=[O[0]+cos(b)*R,O[1]+sin(b)*R];q([A[0],A[1],O[2]+HD],[B[0],B[1],O[2]+HD],[B[0],B[1],O[2]-1.5],[A[0],A[1],O[2]-1.5],[1.05,1.04,1.0],5,[0,0,1,1],[cos((a+b)/2),sin((a+b)/2),0]);
+  for(let i=0;i<32;i++){const a=i/32*TAU,b=(i+1)/32*TAU,A=[O[0]+cos(a)*R,O[1]+sin(a)*R],B=[O[0]+cos(b)*R,O[1]+sin(b)*R];q([A[0],A[1],O[2]+HD],[B[0],B[1],O[2]+HD],[B[0],B[1],O[2]-1.5],[A[0],A[1],O[2]-1.5],[.92,.86,.76],34,[0,0,1,1],[cos((a+b)/2),sin((a+b)/2),0]);   // w3-mountain: stucco (k 34), the dome painted plates (k 35)
    for(let j=0;j<8;j++){const u=j/8*PI/2,v=(j+1)/8*PI/2,r0=R*cos(u),r1=R*cos(v),z0=O[2]+HD+R*.92*sin(u),z1=O[2]+HD+R*.92*sin(v),N0=[cos(a)*cos(u),sin(a)*cos(u),sin(u)],N1=[cos(b)*cos(u),sin(b)*cos(u),sin(u)];
-    const slit=abs(wrap0((a+b)/2-(heading(M.top)-PI*.25)))<.09;q4([O[0]+cos(a)*r0,O[1]+sin(a)*r0,z0],[O[0]+cos(b)*r0,O[1]+sin(b)*r0,z0],[O[0]+cos(b)*r1,O[1]+sin(b)*r1,z1],[O[0]+cos(a)*r1,O[1]+sin(a)*r1,z1],[0,0],[1,0],[1,1],[0,1],slit?[.62,.63,.64]:[1.08,1.08,1.05],slit?16:5,[N0,N1,N1,N0])}}
+    const slit=abs(wrap0((a+b)/2-(heading(M.top)-PI*.25)))<.09;q4([O[0]+cos(a)*r0,O[1]+sin(a)*r0,z0],[O[0]+cos(b)*r0,O[1]+sin(b)*r0,z0],[O[0]+cos(b)*r1,O[1]+sin(b)*r1,z1],[O[0]+cos(a)*r1,O[1]+sin(a)*r1,z1],[0,0],[1,0],[1,1],[0,1],slit?[.10,.10,.11]:[.88,.86,.81],slit?16:35,[N0,N1,N1,N0])}}
   // the window: facing the parking, lit
   {const a=atan2(at(TOP.lot[0]+20,-8)[1]-O[1],at(TOP.lot[0]+20,-8)[0]-O[0]),c=[O[0]+cos(a)*(R+.02),O[1]+sin(a)*(R+.02)],t=[-sin(a),cos(a)];
-   q([c[0]-t[0]*.55,c[1]-t[1]*.55,O[2]+2.6],[c[0]+t[0]*.55,c[1]+t[1]*.55,O[2]+2.6],[c[0]+t[0]*.55,c[1]+t[1]*.55,O[2]+1.3],[c[0]-t[0]*.55,c[1]-t[1]*.55,O[2]+1.3],[1.9,.42,.22,1],32,[0,0,0,0],[cos(a),sin(a),0]);
+   {const W_=(u,z,o=0)=>[c[0]+t[0]*u+cos(a)*o,c[1]+t[1]*u+sin(a)*o,O[2]+z],G_=[1.5,1.0,.55];q(W_(-.5,2.4),W_(.5,2.4),W_(.5,1.2),W_(-.5,1.2),G_,32,[0,0,0,0],[cos(a),sin(a),0]);   // w3-mountain: an arched window in a frame (was a red square)
+    for(let j=0;j<6;j++){const t0=j/6*PI,t1=(j+1)/6*PI;tri(W_(0,2.4),W_(cos(t0)*.5,2.4+sin(t0)*.5),W_(cos(t1)*.5,2.4+sin(t1)*.5),[0,0],[1,0],[1,1],G_,32,[cos(a),sin(a),0])}
+    for(const d of [-1,1])post(W_(d*.6,1.05,.1),W_(d*.6,2.4,.1),.08,[.98,.94,.86],4,.08,34);for(let j=0;j<6;j++){const t0=j/6*PI,t1=(j+1)/6*PI;post(W_(cos(t0)*.6,2.4+sin(t0)*.6,.1),W_(cos(t1)*.6,2.4+sin(t1)*.6,.1),.08,[.98,.94,.86],4,.08,34)}post(W_(-.75,1.05,.14),W_(.75,1.05,.14),.07,[.98,.94,.86],4,.07,34)}
    const d=[O[0]+cos(a+.5)*(R+.02),O[1]+sin(a+.5)*(R+.02)],t2=[-sin(a+.5),cos(a+.5)];q([d[0]-t2[0]*.6,d[1]-t2[1]*.6,O[2]+2.2],[d[0]+t2[0]*.6,d[1]+t2[1]*.6,O[2]+2.2],[d[0]+t2[0]*.6,d[1]+t2[1]*.6,O[2]-1.4],[d[0]-t2[0]*.6,d[1]-t2[1]*.6,O[2]-1.4],[.30,.32,.34],11,[0,0,1,1],[cos(a+.5),sin(a+.5),0])}
   // a terrace round it, a rail; steps
   for(let i=0;i<40;i++){const a=i/40*TAU,b=(i+1)/40*TAU;q4([O[0]+cos(a)*R,O[1]+sin(a)*R,O[2]-1.48],[O[0]+cos(b)*R,O[1]+sin(b)*R,O[2]-1.48],[O[0]+cos(b)*(R+3),O[1]+sin(b)*(R+3),O[2]-1.48],[O[0]+cos(a)*(R+3),O[1]+sin(a)*(R+3),O[2]-1.48],[0,0],[1,0],[1,1],[0,1],[.80,.78,.74],8,[0,0,1]);

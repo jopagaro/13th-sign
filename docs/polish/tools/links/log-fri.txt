@@ -1,0 +1,41 @@
+ku ready 1
+shot ku-first
+shot ku-first4s
+shot ku-s0010
+shot ku-s0392-lanegate
+shot ku-s4700-ascHead
+shot ku-s4760-ascHead-high
+shot ku-s6215-bridgePlaza
+shot ku-s6260-plaza-high
+shot ku-s8745-kessler-x
+shot ku-s8880-altair
+shot ku-s8900-kerb-side
+a1-street ready 1
+shot a1-street-first
+shot a1-street-first4s
+a1-leaving ready 1
+shot a1-leaving-first
+shot a1-leaving-first4s
+ge ready 1
+shot ge-first
+shot ge-first4s
+shot ge-s0000
+shot ge-s3990-end
+shot ge-s0000-high
+sb-sib ready 1
+shot sb-sib-first
+shot sb-sib-first4s
+sb-gohome ready 1
+shot sb-gohome-first
+shot sb-gohome-first4s
+gh ready 1
+shot gh-first
+shot gh-first4s
+shot gh-s0000
+shot gh-s0520-ramp
+shot gh-s2420-ascHead
+shot gh-s6860-lanegate
+shot gh-s7250-lodge
+op-service ready 1
+shot op-service-first
+shot op-service-first4s

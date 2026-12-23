@@ -57,6 +57,56 @@ Still live, **keep out** (at most a tiny logged cross-edit, and none at all in f
 - **Rebuild rule now:** after touching `routes/keep-up/*` or `routes/shared/*`: `gen.py`, then repack Going Home, Virgo **and Aries**.
 - Still live: fix-satday (Saturday routes), fix-approaches (school gates on several race pages), the school agents (`opening/`), cars-models, cars-fx (`racekit/fx.js` and race pages), fix-libra.
 
+### New waves in the other session (23 Dec, later; see docs/polish/OWNERS.md "Wave 3" and "Racing wave")
+
+Wave 1 is committed (81bb25f on master-build). Now live beside us:
+- w3-city: `routes/aries`, `routes/altair-to-siberia` (re-routing onto the real city). **Hold all Aries edits until it reports.**
+- w3-coast: `regents`, `cancer`, `rivalry`, `aquarius`, `routes/shared/trees.js`. w3-valley: `taurus`, `sagittarius`, `routes/shared/day.js`. w3-mountain: `capricorn`, `pisces`, `observatory`, `elysium`. w3-farworld: `routes/shared/farworld.js`, horizon code on every page. w3-links: road ends and junctions everywhere. These rework scenery and roads; on their pages, edit only people and car-motion code, Read right before every Edit, keep edits small.
+- r-cars: `cars/**`, `racekit/carmat.js`. r-drive: `racekit/race.js` gearbox and physics, `bike.js` gearbox, `racekit/main.js` input, `sound.js`. **r-feel: `racekit/fx.js`, `racekit/rider.js` (drivers and riders in cars, hands on the wheel), race cameras, starts and finishes.**
+- Overlaps: `racekit/rider.js` is r-feel's now (no foot-locking edits there; propose them in CROSS-EDITS.md); drivers seated in cars are r-feel's (our get-in ends where their seated pose begins: coordinate through CROSS-EDITS.md); `racekit/race.js` and `main.js` only small pre-start/post-finish edits, logged.
+
+## Wave 3 (23 Dec, evening): smoother, and nothing passes through anything
+
+After watching the before/after page (`docs/motion/shots/showcase/`), the user said: "better but still needs more work, honestly needs to be smoother and more polished and like not driving through and rendering each other etc etc. but much better, keep going".
+
+So wave 3 has two goals, measured, not guessed:
+1. **No interpenetration.** No car or bike passes through another car, bike, person, wall or prop. No person walks through a car, a person, furniture or a wall. No two things are drawn inside each other at any frame of any story move, arrival, park, pull-out, turnaround or walk. Measure it: oriented boxes (cars and bikes from their model's real size; people as a ~0.25 m capsule) on every frame of every scripted move. Overlap must be 0 cm, apart from intended contact such as sitting in a car seat or a hand on a door.
+   Fix it with motion only:
+   - paths that go round;
+   - waiting or yielding until the way is clear;
+   - staggered departures;
+   - slower approaches;
+   - wider or tighter turning lines;
+   - side-steps.
+   Start and end points stay where they are (no locational changes). If something truly cannot get from A to B without moving A or B, write it up for the user.
+2. **Smoother.**
+   - **Cars:** jerk-limited speed changes (no instant accelerations or brake steps), a steering wheel that winds at a believable rate, no heading or position steps between frames, body motion that settles without buzz, and wheel roll locked to the ground.
+   - **People:** blends with no pops, no foot skate at any speed, turns and starts and stops that ease, and seated and standing transitions with no snaps.
+   - **How to judge:** real-time films at 30 fps of continuous play, not sampled frames. Check that motion is frame-rate independent (30, 60 and 144 Hz, and dt spikes). Fix any update cadence that steps the motion: for example, the ~0.35 s single-frame heading spikes `ana.py` saw on Rivalry must be explained, and fixed if they are real.
+
+### Wave 3 owners (from the polish lead, 23 Dec evening)
+
+Live, with their files:
+- fix-school-2: `opening/**`. It rebuilds the Opening often.
+- w4-vineyard: `routes/taurus/**`.
+- w3-valley: `routes/sagittarius/**`.
+- w3-coast: `aquarius`, `rivalry`, `regents`, `cancer`, `routes/shared/trees.js`.
+- w3-mountain: `capricorn`, `observatory/`, `elysium/`.
+- w3-head: `routes/going-home/kroad-src/**` and the Ascension Head parts of the capricorn/pisces/observatory road, the Long Way Home and Leo's island.
+- w3-city: `aries`, `altair-to-siberia`.
+- w3-links: `routes/virgo/**`, Leo-after and Scorpio errors.
+- w3-farworld: `routes/shared/farworld*.js`, plus one-line hooks on many pages.
+- r-feel: `racekit/fx.js`, `rider.js`, cameras, starts and finishes, the rest of `ui.js`.
+
+Done: r-cars and r-drive, so `racekit/engine.js` and `race.js` are free (keep their prefixed globals).
+
+Rules for wave 3:
+- **Motion edits are allowed on every page**, including `opening/*.js` and `courtyard/`. Keep them small, Read right before each Edit, tag them `motion-`, and log them in `docs/motion/CROSS-EDITS.md`.
+- **Do not repack or rebuild a page whose owner is live** (above). The Opening is never rebuilt by us. To test, build a verification copy outside the game folders (for example into `docs/motion/shots/build/`, which is git-ignored, or the scratchpad) and test that copy. Then log "repack needed: <page>, <why>" in `docs/polish/CROSS-EDITS.md` for the owner.
+- Pages with no live owner may be rebuilt as before: libra, leo (not the Leo-after/island parts), keep-up (rebuild rule), scorpio (careful: w3-links), gemini, beaumont, beaumont-street, altair, altair-street, altair-one, siberia, onfoot, entercar.
+- When you touch `opening/` or `courtyard/`, add one line for fix-school-2 to `docs/polish/CROSS-EDITS.md` naming the files.
+- `racekit/fx.js`, `rider.js` and the camera code: propose changes in CROSS-EDITS.md first; r-feel decides.
+
 ## Working alongside the other session
 
 All work happens in the same checkout, `wt-master` (disk is 95 % full: no new worktrees). Their fix agents may still be editing files.

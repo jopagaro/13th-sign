@@ -100,10 +100,10 @@ for(const F of CKFACE){const pt=(a,r,d)=>[F.C[0]-F.N[0]*d+F.U[0]*r*sin(a),F.C[1]
  // the motion works on a bar across the opening, and the arbor out through the glass to the hands
  const c=pt(0,0,.22);rod(pt(PI/2,1.96,.2),pt(-PI/2,1.96,.2),.025,29,null,4);box(c[0]-.13,c[1]-.13,CKDZ-.13,c[0]+.13,c[1]+.13,CKDZ+.13,73);rod(pt(0,0,.34),pt(0,0,CKWT+.03),.028,5,null,8);
  for(const s of [-1,1])rod(pt(PI/2,s*.09,.08),pt(PI/2,s*.09,.095),.07,5,null,12)}
-// the open segment, on its stay, swung in about its upper edge
+// the open segment, swung in about its upper edge and laid back on its stay
 {const F=CKFACE[0],[o0,o1,r0,r1]=CKOPEN,gx=F.C[0]-CKWT,pt=(a,r)=>[gx,F.U[1]*r*sin(a),CKDZ+r*cos(a)],ax0=pt(o1,r0),u=norm(sub(pt(o1,r1),ax0));
  const R=(p,th)=>{const v=sub(p,ax0),c=cos(th),s=sin(th),d=dot(u,v),x=cross(u,v);return [ax0[0]+v[0]*c+x[0]*s+u[0]*d*(1-c),ax0[1]+v[1]*c+x[1]*s+u[1]*d*(1-c),ax0[2]+v[2]*c+x[2]*s+u[2]*d*(1-c)]};
- const th=R(pt((o0+o1)/2,(r0+r1)/2),1.2)[0]>gx?1.2:-1.2,keep=G.length;
+ const th=R(pt((o0+o1)/2,(r0+r1)/2),1.2)[0]>gx?2.5:-2.5,keep=G.length;          // swung right back against the glass beside it, out of the way of the view
  for(let i=0;i<6;i++){const a=mix(o0,o1,i/6),b=mix(o0,o1,(i+1)/6);quad(pt(a,r0),pt(a,r1),pt(b,r1),pt(b,r0),71,[-1,0,-1,0])}
  for(let i=0;i<6;i++){const a=mix(o0,o1,i/6),b=mix(o0,o1,(i+1)/6);for(const r of [r0,r1])rod(pt(a,r),pt(b,r),.016,29,null,4)}for(const a of [o0,o1])rod(pt(a,r0),pt(a,r1),.016,29,null,4);
  const S=G.splice(keep);for(let i=0;i<S.length;i+=9){const p=R([S[i],S[i+1],S[i+2]],th),q=R([S[i]+S[i+3],S[i+1]+S[i+4],S[i+2]+S[i+5]],th);S[i]=p[0];S[i+1]=p[1];S[i+2]=p[2];S[i+3]=q[0]-p[0];S[i+4]=q[1]-p[1];S[i+5]=q[2]-p[2]}
@@ -132,7 +132,7 @@ function ckWheel(x,y,z,R,n,t,m=5,spokes=5,saw=0){const ri=spokes?R*.8:0,td=min(.
  for(const s of [-.24,.24])box(CKPX-.03,s-.02,CKPZ+.17,CKPX+.03,s+.02,CKEZ+.06,73);rod([CKPX,-.27,CKEZ],[CKPX,.27,CKEZ],.011,29,null,6);
  // the anchor over the escape wheel, its arbor; the barrels with their winding squares
  rod([CKPX,-.27,CKEZ+.17],[CKPX,.27,CKEZ+.17],.01,29,null,6);rod([CKPX-.13,-.08,CKEZ+.06],[CKPX,-.08,CKEZ+.17],.012,29,null,4);rod([CKPX,-.08,CKEZ+.17],[CKPX+.13,-.08,CKEZ+.06],.012,29,null,4);
- rod([23.78,-.22,14.72],[23.78,-.12,14.72],.1,73,null,14);rod([23.98,.14,14.76],[23.98,.23,14.76],.11,73,null,14);for(const [x,z] of [[23.78,14.72],[23.98,14.76]])box(x-.02,.27,z-.02,x+.02,.32,z+.02,29);
+ rod([23.78,-.22,14.72],[23.78,-.12,14.72],.085,5,null,14);rod([23.98,.14,14.76],[23.98,.23,14.76],.09,5,null,14);for(const [x,z] of [[23.78,14.72],[23.98,14.76]])box(x-.02,.27,z-.02,x+.02,.32,z+.02,29);
  // the fly, the locking plate, the hammer and its wire
  rod([24.3,.0,15.18],[24.3,.27,15.18],.01,29,null,6);box(24.296,.04,15.06,24.304,.24,15.3,73);for(const s of [-.24,.24])box(24.27,s-.02,CKPZ+.17,24.33,s+.02,15.2,73);
  ckWheel(23.95,.3,14.76,.17,11,.008,73,0,1);rod([24.36,.1,14.55],[24.36,.1,CKZC-.3],.005,29,null,4);rod([24.36,.1,14.55],[24.2,.1,14.62],.014,29,null,4);
@@ -184,7 +184,7 @@ function ckFloors(x,y,o){const dx=x-SPX,dy=y-SPY,r=hypot(dx,dy),inR=x>=CKX0&&x<=
 const ckA=(x,y,z)=>{if(z<7.4||z>14.4)return null;const dx=x-SPX,dy=y-SPY,r=hypot(dx,dy),nook=x<22.68&&y>WELL&&z<9.4;if(r>1.3&&!nook)return null;
  const f=ckAng(dx,dy),sw=ckSw(f);
  if(r>.3&&r<.68&&abs(z-ckTreadZ(sw))<.45)return true;                                                    // on the stair, between the newel and the rail
- if(z>12.8){if(x<CKX0+.3||abs(y)>CKY-.3||r<.32)return false;if(ckInHole(f))return r>ckRho(f)+.3;     // the room: not over the hole
+ if(z>12.8){if(x<CKX0+.3||abs(y)>CKY-(x<23.3&&y>0?.18:.3)||r<.32)return false;if(ckInHole(f))return r>ckRho(f)+.3;     // the room: not over the hole
   const e=f-CKH1;return !(e>0&&e<PI/2&&r*sin(e)<.28)}                                                     // nor against its balustrade
  if(abs(z-Z3)<.5){if(f>18*PI/180&&f<77*PI/180){if(dx*cos(CKGN)+dy*sin(CKGN)>1.22)return true;             // the landing, before the gate
    return ckOpen&&r>.3&&f>=SPA&&f<70*PI/180}                                                                           // through it, under the top of the stair
@@ -200,10 +200,14 @@ const ckCam=(x,y,z)=>{const dx=x-SPX,dy=y-SPY,r=hypot(dx,dy),f=ckAng(dx,dy),col=
   return !(props&&props.blocks(x,y,z,.12))}
  if(z>12.2&&z<=12.95&&col)return abs(z-ckTreadZ(ckSw(f)))>.35;
  return null};
+// ---- wing rooms (fix-school-2): the clockkeeper's wall of the heavens, pinned up wherever the dials leave room: Dürer's star map, Baldung's zodiac, Mellan's two moons,
+// in plain black frames, none quite straight
+const CKHANG=[['D-01','y',-CKY,1,21.22,15.45,.57,0,-.035],['D-30','x',CKX1,-1,2.3,15.55,.6,0,.045],['D-04','y',CKY,-1,25.86,15.85,.7,0,.03],['D-05','x',CKX0,1,-2.3,15.3,.64,0,-.05]];
 // the furniture from ../../props: the winder's chair before the open segment, his lantern, an old trunk with a case on it, books and a lamp on his shelf
-function ckProps(props){const P=(n,...a)=>props.index[n]?props.put(n,...a):null,solid=(n,x,y,z,h,o={})=>{if(!props.index[n])return null;const k=props.boxes.length,it=props.put(n,x,y,z,h,{...o,solid:true});for(const b of props.boxes.slice(k))BOXES.push([...b,z]);return it};
+function ckProps(props){if(props.maps&&props.maps.kashan&&props.maps.runner){const K=props.maps.kashan,Rn=props.maps.runner;LIGHT.rugK=new Float32Array(K.slice(1));LIGHT.rugR=new Float32Array(Rn.slice(1));LIGHT.rugL=new Float32Array([K[0],Rn[0],1,0])}
+ const P=(n,...a)=>props.index[n]?props.put(n,...a):null,solid=(n,x,y,z,h,o={})=>{if(!props.index[n])return null;const k=props.boxes.length,it=props.put(n,x,y,z,h,{...o,solid:true});for(const b of props.boxes.slice(k))BOXES.push([...b,z]);return it};
  solid('hall_chair',21.55,.55,CKZ,-PI/2-.25,{s:.95});P('lantern',21.3,-.15,CKZ,.4,{s:.75});
- const t=solid('trunk',21.4,-2.12,CKZ,PI/2,{s:.95});if(t)props.on(t,'suitcase_b',0,0,0,{s:.8});
+ const t=solid('trunk',21.4,-2.12,CKZ,PI/2,{s:.95});if(t){props.on(t,'obj_G-08',0,.05,0,{s:.75});props.on(t,'books',.02,-.3,0,{s:.7})}hangPics(props,CKHANG);
  P('books',25.6,CKY-.15,14.6,PI,{s:.8});P('oil_lamp',25.98,CKY-.14,14.6,0,{s:.8})}
 // his shelf, by the ladder
 box(25.3,CKY-.3,14.55,26.15,CKY,14.6,13);for(const x of [25.4,26.05])box(x-.02,CKY-.28,14.35,x+.02,CKY-.02,14.55,13);
@@ -234,6 +238,12 @@ vec3 clockGrid(vec3 q,vec3 p,inout float k){`+(c?`if(!(q.x>20.5&&q.x<26.6&&abs(q
 `}
 // the backs of the dials (k 71) and the view through the open segment (k 37 in the room)
 const CK_FRAG=`
+// ---- wing rooms (fix-school-2): figured oak (growth rings, open pores, the rays of quartered oak) for the Great Hall's panelling, floor and furniture; the museum pack's
+// carpets, read from the props' own texture array (ptex, bound by wing.js draw(); rugK/rugR: where the Kashan and the runner lie on it, rugL: their layers, set by ckProps)
+uniform highp sampler2DArray ptex;uniform vec4 rugK,rugR,rugL;
+vec3 ghOak(vec2 p,vec3 c){float g=fbm(vec2(p.x*1.7,p.y*34.)),f=fbm(vec2(p.x*.35,p.y*5.)+3.),r=fract(p.y*5.+f*2.2+g*.35);
+ float fig=smoothstep(.15,0.,abs(r-.5)-.32),pore=step(.86,vn(vec2(p.x*14.,p.y*260.))),fleck=smoothstep(.8,.95,vn(vec2(p.x*6.,p.y*60.)+7.))*smoothstep(.4,.7,f);
+ return c*(.58+.5*g)*(1.-.22*fig)*(1.-.2*pore)+c*fleck*.45;}
 // ---- clock room (fix-school-2): the dials from behind, and the quad, North Hall and the redwoods through the open segment of the west one ----
 float ckSeg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
 float ckGlyph(vec2 p,int c){if(c==1)return ckSeg(p,vec2(0.),vec2(0.,1.));if(c==2)return min(ckSeg(p,vec2(-.3,1.),vec2(0.)),ckSeg(p,vec2(.3,1.),vec2(0.)));return min(ckSeg(p,vec2(-.32,1.),vec2(.32,0.)),ckSeg(p,vec2(.32,1.),vec2(-.32,0.)));}
@@ -313,4 +323,6 @@ const CK_MAT=`
   else if(N.z<-.5)base*=.7;gloss=.06;sh=20.;}
  else if(k==73){base=vec3(.06,.13,.08)*(.8+.3*fbm(w.xz*6.+w.y*3.));base=mix(base,vec3(.12,.11,.1),smoothstep(.7,.85,fbm(w.xy*12.+w.z*9.)));gloss=.5;sh=40.;}
  else if(k==75){base=mix(vec3(.5,.51,.55),vec3(.82,.82,.84),uv.x)*(1.-.35*smoothstep(.08,0.,abs(uv.y-.5)))*(.85+.2*vn(uv*vec2(40.,8.)));gloss=.05;}
+ else if(k==78||k==79){vec4 M=k==78?rugK:rugR;vec2 q=k==78?uv:vec2(uv.y,.08+fract(uv.x/4.9)*.84);base=pow(texture(ptex,vec3(mix(M.xy,M.zw,q),k==78?rugL.x:rugL.y)).rgb,vec3(1.25))*(.82+.3*vn(w.xy*140.))*.95;
+  if(rugL.z<.5)base=vec3(.3,.05,.06);gloss=.03;}          // wing rooms (fix-school-2): the carpets (until the pack is there: plain red)
  else if(k==76){int p=int(uv.x+.5);base=p==0?vec3(.42,.44,.5):p==1?mix(vec3(.18,.32,.25),vec3(.36,.2,.4),vn(w.xz*60.)):p==2?vec3(.55,.25,.22):vec3(.22,.23,.27);gloss=p==1?.6:.1;}`;

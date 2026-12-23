@@ -1,0 +1,9 @@
+sc-sloppy-auto ready 1
+eval 1
+eval "{\"won\":false,\"fin\":95.383,\"gap\":-46,\"delta\":0.7,\"shifts\":null}"
+sc-sloppy-man ready 1
+eval 1
+eval "{\"won\":false,\"fin\":95.083,\"gap\":-42.1,\"delta\":0.64,\"shifts\":[18,18,15,0]}"
+sc-m09-man ready 1
+eval 1
+eval "{\"won\":true,\"fin\":93.25,\"gap\":8.7,\"delta\":0.13,\"shifts\":[17,17,14,0]}"

@@ -74,6 +74,14 @@
     a.slice().forEach(fn => { try { fn.apply(S, args); } catch (err) { report(err); } });
   }
   function report(err) { if (root.console) root.console.error(err); }
+  // r-drive: the race kit's gearbox (automatic or manual), one choice for every page, kept in step with G in a race: the phone menu's
+  // Gears row reads and sets the kit's GEARBOX when the page has one, else the same stored key ('xiii.gearbox').
+  function gears(m) {
+    const G = typeof GEARBOX !== 'undefined' ? GEARBOX : null;
+    if (m === undefined) { if (G) return G.manual; try { const ls = env.storage(); return !!ls && ls.getItem('xiii.gearbox') === 'manual'; } catch (err) { return false; } }
+    if (G) G.set(m); else try { const ls = env.storage(); if (ls) ls.setItem('xiii.gearbox', m ? 'manual' : 'auto'); } catch (err) { /* blocked */ }
+    return !!m;
+  }
 
   // Everything that touches the browser goes through env, so node tests can replace it.
   const env = S._env = {
@@ -802,7 +810,7 @@
     },
     items() {
       const sc = P.screen();
-      if (sc.name === 'menu') return [{ id: 'threads', label: 'Messages', icon: 'mail', count: P.unread() }, { id: 'contacts', label: 'Contacts', icon: 'person' }, { id: 'dest', label: 'Go to', icon: 'pin' }, { id: 'save', label: 'Save game', icon: 'disk' }];
+      if (sc.name === 'menu') return [{ id: 'threads', label: 'Messages', icon: 'mail', count: P.unread() }, { id: 'contacts', label: 'Contacts', icon: 'person' }, { id: 'dest', label: 'Go to', icon: 'pin' }, { id: 'save', label: 'Save game', icon: 'disk' }, { id: 'gears', label: 'Gears: ' + (gears() ? 'Manual' : 'Automatic'), icon: 'gear' }];
       if (sc.name === 'threads') return P.threads();
       if (sc.name === 'contacts') return P.contacts();
       if (sc.name === 'dest') return P.destList();
@@ -821,7 +829,7 @@
       if (a !== 'ok') return;
       sfx('ok');
       if (sc.name === 'home') P.push('menu');
-      else if (sc.name === 'menu') { const it = items[sc.sel]; if (it.id === 'save') { S.save(); sc.note = 'Saved ' + T.label(); sc.noteT = 1800; ui.dirty(); } else P.push(it.id); }
+      else if (sc.name === 'menu') { const it = items[sc.sel]; if (it.id === 'save') { S.save(); sc.note = 'Saved ' + T.label(); sc.noteT = 1800; ui.dirty(); } else if (it.id === 'gears') { gears(!gears()); sc.note = gears() ? 'Manual: Q and E' : 'Automatic'; sc.noteT = 1800; ui.dirty(); } else P.push(it.id); }
       else if (sc.name === 'threads') { if (items[sc.sel]) P.push('thread', items[sc.sel].id); }
       else if (sc.name === 'contacts') { if (items[sc.sel]) P.push('contact', items[sc.sel].id); }
       else if (sc.name === 'contact') { if (st.sms.some(m => m.th === sc.arg)) P.push('thread', sc.arg); }
@@ -962,6 +970,7 @@
     pin: ['..#####..', '.##...##.', '.#..#..#.', '.##...##.', '..#####..', '...###...', '....#....'],
     disk: ['########.', '#.####.##', '#.####..#', '#.......#', '#.#####.#', '#.#...#.#', '#########'],
     here: ['.........', '...###...', '..#####..', '..#####..', '..#####..', '...###...', '.........'],
+    gear: ['...#.#...', '.#######.', '.##...##.', '###.#.###', '.##...##.', '.#######.', '...#.#...'],
     lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
     up: ['..#..', '.###.', '#####'], down: ['#####', '.###.', '..#..'], right: ['#..', '##.', '###', '##.', '#..']
   };
@@ -1180,7 +1189,8 @@
       glyphs(ICONS[it.icon], 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
       if (it.count) { const cw = textW(String(it.count)) + 6; rect(LW - 8 - cw, y + 3, cw, 10, COL.red); text(String(it.count), LW - 5 - cw, y + 4, '#fff'); }
     });
-    if (sc.note) { rect(10, 104, LW - 20, 15, COL.bar); rect(10, 104, LW - 20, 1, COL.gold); rect(10, 118, LW - 20, 1, COL.gold); text(sc.note, LW / 2, 108, COL.goldHi, { align: 'center' }); }
+    const ny = Math.max(104, 31 + items.length * 17);
+    if (sc.note) { rect(10, ny, LW - 20, 15, COL.bar); rect(10, ny, LW - 20, 1, COL.gold); rect(10, ny + 14, LW - 20, 1, COL.gold); text(sc.note, LW / 2, ny + 4, COL.goldHi, { align: 'center' }); }
     softKeys('Select', 'Back');
   }
   function drawThreads(sc) {

@@ -1,0 +1,7 @@
+[{"name":"diag","url":"racekit/The-13th-Sign-Ridge-Gate.html","settle":3000,"actions":[
+ ["eval","(()=>{GEARBOX.set(true);start(true);held.add('KeyW');applyKeys();return 1})()"],
+ ["sleep",3500],
+ ["eval","(()=>{r.heat=1;r.hot=1;const F=take(clock);const p=mv(F.mc,[0,-1.75,1.0]);const q=mv(VP,p);return {mc:!!F.mc,p,q,focus,v:r.v,hot:r.hot,heat:r.heat}})()"],
+ ["sleep",200],
+ ["shot","steam"]
+]}]

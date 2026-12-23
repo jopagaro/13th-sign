@@ -20,6 +20,6 @@ HOOKS.step.push((dt,env,p)=>{
   const r=Math.hypot(P.x-p.x,-42.1-p.y),inGap=Math.abs(p.y+42.1)<.7&&Math.abs(p.x-P.x)<.75,to=r<2.1?1:r>3.6&&!inGap?0:P.to;
   if(to!==P.to){P.to=to;doorSound(to?'open':'close',{gain:to?.4:.3})}P.a+=Math.sign(P.to-P.a)*Math.min(Math.abs(P.to-P.a),dt/.9);const e=P.a*P.a*(3-2*P.a);Y.swing[k]=e;Y.parkWay(k,e>.55)}
  // the words in the corner: the building's name while he is in it
- if(env===scenes.wing){const b=env.scene.$('place')?.querySelector('b'),inA=p.x<-39.9,w='Redwood Academy \u00b7 the Athletic Building';
+ if(env===scenes.wing){const b=env.scene.$('place')?.querySelector('b'),inA=p.x<-39.9,w='Redwood Academy \u00b7 Athletics';
   if(b&&inA&&(!b.dataset.athWas||b.textContent!==w)){if(!b.dataset.athWas)b.dataset.athWas=b.textContent;b.textContent=w}else if(b&&!inA&&b.dataset.athWas){b.textContent=b.dataset.athWas;delete b.dataset.athWas}}});
 HOOKS.crossed.push((d,from,to)=>d.name==='athletic');

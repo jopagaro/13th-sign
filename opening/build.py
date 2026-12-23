@@ -38,7 +38,7 @@ if {'hall','yard'} <= set(only):
 import importlib.util
 def _load(path):
     spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py') if p.exists()]   # chapel, athletic: fix-school-2
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'room207'/'patch.py') if p.exists()]   # chapel, athletic, room207: fix-school-2
 def make_scene(name):
     scene = src[name][0](read)
     for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene

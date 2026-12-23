@@ -234,7 +234,7 @@ function far(){
   // hills beyond the water, three rows, paler as they go. Their colour already holds the air in between
   // five ridges, ridged noise for their crests; the side of a crest turned to the sun is lighter, the foot is paler with the air over the water
   const ridged=(t,o0)=>{let h=0,a=1,f=1;for(let o=0;o<5;o++){const v=vn(t*f+o*7.31+o0,o*1.7+.4);h+=a*(o<2?v:1-abs(2*v-1));a*=.45;f*=2.4}return h/1.8},sunH=[sin(SUNH),cos(SUNH)];
-  [[4300,110,9,[.30,.40,.42]],[5700,230,6,[.37,.48,.54]],[7500,380,4.2,[.45,.57,.66]],[9600,560,3,[.53,.66,.79]],[12000,800,2.1,[.61,.74,.88]]].forEach(([R0,h0,n,c],row)=>{
+  if(typeof FARWORLD!=='object')[[4300,110,9,[.30,.40,.42]],[5700,230,6,[.37,.48,.54]],[7500,380,4.2,[.45,.57,.66]],[9600,560,3,[.53,.66,.79]],[12000,800,2.1,[.61,.74,.88]]].forEach(([R0,h0,n,c],row)=>{
    const O=at(2690),z=t=>h0*(.22+.85*ridged(t*n,row*3.3)),P=(t,h)=>[O[0]+sin(t)*R0,O[1]+cos(t)*R0,h],st=.01+.003*row;
    // the side of a crest turned to the sun a little lighter; the foot paler with the air over the water
    const shade=t=>{const s=(z(t+.03)-z(t-.03))/(.06*R0),tg=[cos(t),-sin(t)];return clamp(1-1.6*s*(tg[0]*sunH[0]+tg[1]*sunH[1]),.88,1.12)},foot=lerp(c,[.70,.80,.90],.22);

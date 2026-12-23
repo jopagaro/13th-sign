@@ -18,6 +18,7 @@
 //                                              z up from the road), nz the normal's up component, A = front axle y, rear axle y, wheel radius, half track
 const CARMAT_PAINT={me:[.47,1.45,.9],axles911:[1.106,-1.165,.318,.7]};   // the 911's vertex colour (118,20,41) deepened to a wine red (~#6e2a34) in linear light
 const CARMAT_CORE=`
+float cmDirt=0.;   // r-cars: road grime on this pixel (0 clean .. 1), set by a page before cmSurface (racekit's carSurface); it dulls the lacquer
 vec3 cmLin(vec3 c){return pow(max(c,0.),vec3(2.2));}
 float cmBlinn(float nh,float n){return (n+8.)*.0398*pow(nh,n);}
 float cmAO(vec3 q,float nz,vec4 A,int k){
@@ -35,7 +36,7 @@ vec3 cmSurface(int m,vec3 base,vec3 N,vec3 V,vec3 w,vec3 lp,float me,float lit,f
  vec3 R=reflect(-V,N),b=cmLin(base),o=vec3(0.),L,C;
  if(m==4&&me>.5)b*=vec3(${CARMAT_PAINT.me.join(',')});   // the 911: burgundy
  if(m==4||m==1){   // paint: a base coat with a metallic sheen under a clear coat (Schlick, F0 .04); satin: a thinner, rougher coat
-  float coat=m==4?1.:.5,F0=m==4?.07:.04,F=F0+(1.-F0)*F5,ro=m==4?.02:.22;   // a deep waxed lacquer: a little more than glass's .04, so a roof or bonnet seen from above still carries the sky
+  float coat=(m==4?1.:.5)*(1.-.85*cmDirt),F0=m==4?.07:.04,F=F0+(1.-F0)*F5,ro=m==4?.02+.4*cmDirt:.22;   // a deep waxed lacquer: a little more than glass's .04, so a roof or bonnet seen from above still carries the sky
   vec3 dif=cIrr(N)*ao;
   o+=cEnv(R,ro)*F*coat*so;
   for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);if(nl<=0.)continue;vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),Fh=.04+.96*pow(1.-max(dot(V,H),0.),5.);
@@ -50,7 +51,7 @@ vec3 cmSurface(int m,vec3 base,vec3 N,vec3 V,vec3 w,vec3 lp,float me,float lit,f
   o=F0*(cEnv(R,.06)*so+cIrr(N)*.06*ao);
   for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=F0*C*nl*cmBlinn(max(dot(N,H),0.),500.);}
  }else if(m==3){   // alloy: a dull mirror that keeps its own silver
-  vec3 F0=clamp(b*1.15,0.,.9);o=F0*(cEnv(R,.32)*.8*so+cIrr(N)*.25*ao);
+  vec3 F0=clamp(b*1.15,0.,.9)*(1.-.6*cmDirt);o=F0*(cEnv(R,.32+.5*cmDirt)*.8*so+cIrr(N)*.25*ao)+b*cIrr(N)*.3*cmDirt*ao;   // r-cars: brake dust dulls an alloy wheel
   for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=F0*C*nl*(.25+cmBlinn(max(dot(N,H),0.),60.));}
  }else if(m==5){   // glass: tinted, a reflection by Fresnel laid over what is seen through it (the page blends it with alpha)
   float F=.07+.93*F5;vec3 rf=cEnv(R,0.)*F*1.3*so;

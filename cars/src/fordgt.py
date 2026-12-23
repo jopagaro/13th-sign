@@ -12,10 +12,10 @@ trim=M('Satin black','121318',.10,0)
 stop=M('Tail lamps','ff1c0e',0,6,glow=1)
 stopc=M('Tail lamp core','ff3a22',0,6,glow=1.6)
 head=M('Head lamps','fff0c8',0,7,glow=3)
-lens=M('Lamp lens','d9d2c0',.5,2)
-bowl=M('Lamp bowl','50545c',.5,3)
+lens=M('Lamp lens','b2aea2',.5,7)
+bowl=M('Lamp bowl','6e6a60',.5,7)   # r-cars: a reflector that lights with the lamps
 ambr=M('Indicator','ff8a1e',0,7,glow=1.1)
-alloy=M('Alloy • forged','8a8a86',.5,3)
+alloy=M('Alloy • forged','a2a29e',.5,3)
 hair=M('Driver • hair','1a120e',.03,0);skin_=M('Driver • skin','8a6250',0,0);coat=M('Driver • jacket','1a1c26',.05,8)
 hide=M('Hide • ebony','24232a',.04,8)
 plate=M('Plate','e9e2cf',.05,0)
@@ -98,6 +98,7 @@ for s in (-1,1):
  for x,r in ((.60,.042),(.71,.040)):
   oval('end',(s*x,.505),r*1.15,r*1.15,lens,out=0.022,n=22,rings=2);oval('end',(s*x,.505),r*.72,r*.72,head,out=0.030,n=18,rings=2)
  oval('end',(s*.775,.505),.018,.034,ambr,out=0.027,n=12,rings=2)
+ oval('end',c,.146,.071,cover,out=0.038,n=32,k=.9,rings=5)   # r-cars: the clear cover over the lamps
  q4('end',(s*.48,.205),(s*.78,.222),(s*.74,.290),(s*.50,.283),mesh_blk,6,2,out=0.010)
  hull.line('top',[(s*.56,.90),(s*.58,1.6),(s*.52,2.10),(s*.36,2.26)],.0035,rossod,sub=8)
  hull.rect('side',2.02,2.10,.45,.47,ambr,2,1,sd=s,out=0.013)
@@ -115,17 +116,19 @@ for s in (-1,1):
   grid([[(s*(inner[i]-.004),y,zk-.006),(s*(inner[i]-.004),y,zk+.006)] for i,y in enumerate(ys)],trim,smooth=False)
  tube((s*.83,.64,.82),(s*.97,.60,.86),.016,blk,8)
  ball((s*.99,.585,.875),(.080,.048,.052),rosso,14,8,k=.6);ball((s*.99,.546,.875),(.068,.010,.042),polish,12,6,k=.6)
- box((s*(TF-.05),FA-.13,WR),(.05,.075,.15),calip);box((s*(TR-.06),RA+.13,WR),(.05,.080,.16),calip)
  hull.rect('side',-.40,.78,.165,.20,blk,10,1,sd=s,out=0.010)
 # ---- tail -------------------------------------------------------------
 for s in (-1,1):
  for x in (.52,.74):
   oval('end',(s*x,.700),.068,.068,trim,front=False,out=0.010,n=24);oval('end',(s*x,.700),.060,.060,stop,front=False,out=0.018,n=24)
   oval('end',(s*x,.700),.026,.026,stopc,front=False,out=0.025,n=14,rings=2)
+  ring(hull.end_pt(s*x,.700,False,.027),Y,.043,.0045,polish,24,4);oval('end',(s*x,.700),.064,.064,tailcover,front=False,out=0.034,n=24,rings=5)   # r-cars: a bright ring round each core, a lens over it
  q4('end',(s*.30,.690),(s*.40,.690),(s*.40,.715),(s*.30,.715),grey,2,1,front=False,out=0.020)
  hull.rect('side',-2.18,-2.10,.46,.48,stop,2,1,sd=s,out=0.013)
 hull.rect('end',-.90,.90,.39,.60,mesh_blk,14,3,front=False,out=0.010)
 box((0,Y0-.006,.66),(.48,.006,.10),plate)
+platetext('4GTW066',lambda x,z:V((x,Y0-.0105,z)),0,.655,.058)
+for i in range(4):hull.line('end',[(-.86,.415+i*.05),(.86,.415+i*.05)],.0045,trim,front=False,out=0.015,sub=14)   # r-cars: the mesh of the valance
 for s in (-1,1):
  tube((s*.10,Y0+.10,.48),(s*.10,Y0-.030,.48),.060,polish,22);tube((s*.10,Y0-.028,.48),(s*.10,Y0-.034,.48),.052,'050508',20)
 box((0,Y0+.05,.295),(1.62,.10,.13),mesh_blk)   # the diffuser: a solid panel under the tail

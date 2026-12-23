@@ -2,7 +2,7 @@
 # creases on the bonnet running into it, large swept lamps pointed at the back, a vent in each front wing, a tall glasshouse with a
 # long roof, a notchback boot and boomerang-shaped tail lamps, two big oval pipes. 4.52 x 1.82 x 1.31 m, wheelbase 2.44. Own design.
 NAME='gransport';rosso=M('Blu Nettuno','0a1636',.36,4)
-chr_=M('Chrome trim','a5a39f',1,2);trim=M('Satin black','121318',.10,0);gap=M('Duct','08080c',.02,0);bowl=M('Lamp bowl','585c66',.5,3)
+chr_=M('Chrome trim','a5a39f',1,2);trim=M('Satin black','121318',.10,0);gap=M('Duct','08080c',.02,0);bowl=M('Lamp bowl','6e6a60',.5,7)   # r-cars: a reflector that lights with the lamps
 def creases(y,u):
  k=step(.75,.95,y)*(1-step(1.90,2.12,y))
  return k*(.012*ga((u-.36)/.05)-.004*ga(u/.20))
@@ -45,7 +45,7 @@ def detail():
  # a small spoiler lip on the boot lid
  lipx=[-.62+1.24*i/24 for i in range(25)];ry=lambda x:Y0+.08+.04*abs(x/.62)**4
  grid([[V((x,ry(x)+d,hull.Zt(ry(x)+max(d,0),abs(x))+h*(1-abs(x/.62)**8))) for x in lipx] for d,h in ((.10,.001),(.04,.008),(.0,.018),(-.006,.015),(-.003,.006),(.012,-.002))],rosso)
-S=dict(TITLE='Dark blue Italian grand tourer',SHUT='0a0f22',HAIR='1a120e',SKIN='b08670',COAT='0f1018',WHEEL=('split5','6c6e73'),WR=.336,RR=.240,WW=.118,TRACK=(.76,.77),FA=1.26,RA=-1.18,AR=.380,Y0=-2.26,Y1=2.26,
+S=dict(TITLE='Dark blue Italian grand tourer',SHUT='0a0f22',HAIR='1a120e',SKIN='b08670',COAT='0f1018',WHEEL=('split5','8e9095'),WR=.336,RR=.240,WW=.118,TRACK=(.76,.77),FA=1.26,RA=-1.18,AR=.380,Y0=-2.26,Y1=2.26,
  RC=(-2.05,.22),Wk=[(-2.15,.85),(-1.85,.892),(-1.18,.908),(-.30,.885),(.50,.885),(1.26,.905),(1.70,.870),(1.98,.790),(2.15,.660),(2.24,.52),(2.26,.40)],
  INk=[(-2.26,.11),(-1.18,.13),(-.30,.085),(.60,.085),(1.26,.13),(2.0,.15),(2.26,.10)],
  ZCk=[(-2.26,.58),(-2.235,.760),(-2.18,.880),(-2.05,.925),(-1.75,.940),(-1.48,.935),(.70,.870),(1.25,.820),(1.75,.735),(2.05,.650),(2.20,.585),(2.26,.52)],
@@ -57,5 +57,7 @@ S=dict(TITLE='Dark blue Italian grand tourer',SHUT='0a0f22',HAIR='1a120e',SKIN='
  RE=-.72,RB=-1.40,HD=.22,QB=-1.02,BP=-.58,PIL=-.42,UG=.84,KINK=.9,DOOR=(.66,-.56),SILL=(.18,.205,trim),HANDLE=(-.42,.77),MIR=.48,TRIM=chr_,WTRIM=chr_,ROOF=rosso,HIDE=M('Hide • cuoio','8a5a36',.05,8),
  NT=12,TOPX=[0,.14,.26,.31,.33,.35,.38,.48,.62,.77,.90,1],DOME=creases,STW=.56,SY=-.06,WHO='woman',DETAIL=lambda:detail(),
  EX=[c+e*d for c in (1.26,-1.18) for e in (-1,1) for d in (.39,.42)],
- LAMPS=dict(head=[[s*.57,2.15,.54] for s in (-1,1)],tail=[[s*.60,-2.25,.80] for s in (-1,1)]))
+ LAMPS=dict(head=[[s*.57,2.15,.54] for s in (-1,1)],tail=[[s*.60,-2.25,.80] for s in (-1,1)]),
+ PLATE=('4GRN044',0,.59,.056),CALIP='b3191f',EXH=[[s*.50,-2.276,.295] for s in (-1,1)],
+ COVERS=[('end',(s*.60,.555),.182,.083,s*.36,.80,36,True,False) for s in (-1,1)]+[('end',(s*.54,.826),.24,.022,0,.5,30,False,True) for s in (-1,1)])
 exec(compile(open('gt.py').read(),'gt.py','exec'))

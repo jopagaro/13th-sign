@@ -28,12 +28,18 @@ function signs(){
  // 7: the gas station's board, prices of October 2006
  g.fillStyle='#f4f1ea';g.fillRect(0,7*H,256,H);g.fillStyle='#b01a14';g.fillRect(0,7*H,256,38);g.fillStyle='#fff';fit('GULL ROCK GAS',128,7*H+20,'bold 24px Arial',240);g.fillStyle='#111';
  fit('REG  2.79\u2079',128,7*H+60,'bold 26px Arial',240);fit('PREM  2.99\u2079',128,7*H+96,'bold 26px Arial',240);
+ // (w3-valley) the rest of row 7: the fishing pier's board at the turnout, cream on brown
+ g.fillStyle='#5a3a1e';g.fillRect(256,7*H,768,H);g.strokeStyle='#efe6cf';g.lineWidth=5;g.strokeRect(265,7*H+9,750,H-18);g.fillStyle='#efe6cf';fit('PUBLIC  FISHING  PIER',640,7*H+54,'bold 52px Arial',700);fit('STAIRS  TO  THE  WATER  \u2193',640,7*H+100,'bold 26px Arial',700);
  for(let i=8;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
  // 8: the turnout's brown board (the Vista Point is Aquarius', over the bridge); 9: the cattle guard's warning, black on yellow; 10: Highway 1's own 'slower traffic' board, black on white
  bd(8,'#5a3a1e','#efe6cf');fit('GULL  ROCK  TURNOUT',512,8*H+66,'bold 64px Arial',930);
  bd(9,'#f2c40c','#111111');fit('CATTLE  GUARD',512,9*H+66,'bold 66px Arial',930);
  bd(10,'#f2f2ea','#111111');fit('SLOWER  TRAFFIC  USE  TURNOUTS',512,10*H+66,'bold 54px Arial',950);
- if(typeof GATES!=='undefined')GATES.paint(g,11*H,H);   // fix-approaches: rows 11 and 12 the fingerpost at the fork (school.js forkSign)
+ if(typeof GATES!=='undefined')GATES.paint(g,11*H,H);
+ // 13-15 (w3-valley): the farm stand's board, hand-lettered on white; the ranch's name, burnt into a plank; the State's road-crew yard, white on green
+ bd(13,'#f3efe2','#8a2a14');g.fillStyle='#b5401a';fit('PUMPKINS  \u00b7  APPLES  \u00b7  HONEY',512,13*H+58,'italic bold 60px Georgia',930);g.fillStyle='#2e4a22';fit('FRESH  PICKED  \u00b7  OPEN  TILL  DARK',512,13*H+104,'bold 26px Arial',900);
+ bd(14,'#6a4a2c','#2a1a0e');g.fillStyle='#1e120a';fit('WILLET  CREEK  RANCH',512,14*H+56,'bold 70px Georgia',930);fit('E S T .   1 9 0 8',512,14*H+104,'bold 24px Georgia',900);
+ bd(15,'#1f5a3a','#f2f2ea');fit('STATE  HIGHWAY  MAINTENANCE  \u00b7  YARD  14',512,15*H+66,'bold 48px Arial',950);   // fix-approaches: rows 11 and 12 the fingerpost at the fork (school.js forkSign)
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }
@@ -45,7 +51,7 @@ function buildRoad(){
  asTaurus(()=>{carriageway(roadStart+2,finish+300);stubRoad();edges();fences()});step('taurus roads');
  // this road
  pave(SG.br,SG.gates+1);stubPave(SOUTH,7.1,3.7,3.15,-.03);stubPave(BAYON,7.1,3.7,3.15,-.03);verges(SG.br,SG.gates-8);furniture();roadside();creek();station();step('road');
- terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');slopes();step('slopes');surfLine();stacks();horizon();step('coast');
+ terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');slopes();step('slopes');surfLine();stacks();horizon();step('coast');valley();asTaurus(()=>estateTall());step('valley');
  school();parkedCars();step('school');
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  if(!STORY){CARS.red.show=0;CARS.gt.show=0}

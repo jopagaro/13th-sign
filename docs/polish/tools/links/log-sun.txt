@@ -1,0 +1,77 @@
+op-carpark ready 1
+shot op-carpark-first
+shot op-carpark-first4s
+aq-garage ready 1
+shot aq-garage-first
+shot aq-garage-first4s
+shot aq-garage-s-1250-start
+shot aq-garage-s-0300-corner
+shot aq-garage-s-0060-yard-high
+aq-race ready 1
+shot aq-race-first
+shot aq-race-first4s
+shot aq-race-s3990-fin
+shot aq-race-s5800-J-join
+shot aq-race-s5800-J-high
+shot aq-race-s7220-cove
+shot aq-race-s7560-park
+aq-after ready 1
+shot aq-after-first
+shot aq-after-first4s
+rv-terms ready 1
+shot rv-terms-first
+shot rv-terms-first4s
+rv-race ready 1
+shot rv-race-first
+shot rv-race-first4s
+shot rv-race-s0000
+shot rv-race-s4040-fork
+shot rv-race-s4380-gates
+rv-after ready 1
+shot rv-after-first
+shot rv-after-first4s
+cp-gate ready 1
+shot cp-gate-first
+shot cp-gate-first4s
+shot cp-gate-s-4240-gates
+shot cp-gate-s-3985-fork
+shot cp-gate-s-3985-fork-high
+shot cp-gate-s-0620-lane
+shot cp-gate-s4560-uppergate
+shot cp-gate-s6681-city
+shot cp-gate-s7180-end
+cp-after ready 1
+shot cp-after-first
+shot cp-after-first4s
+el ready 1
+shot el-first
+shot el-first4s
+el-stairs ready 1
+shot el-stairs-first
+shot el-stairs-first4s
+or ready 1
+shot or-first
+shot or-first4s
+shot or-s0000
+shot or-s0230-bridge
+shot or-s2420-ascHead
+shot or-s2480-ascHead-high
+shot or-s2522-oldstate
+shot or-s4019-uppergate
+shot or-s4110-end
+ob ready 1
+shot ob-first
+shot ob-first4s
+pi ready 1
+shot pi-first
+shot pi-first4s
+shot pi-s-10780-start
+shot pi-s-6780-docks
+shot pi-s-4705-waterfront
+shot pi-s-2720-beach
+shot pi-s0560-bridge
+shot pi-s2620-pass
+shot pi-s5400-end
+op-gates ready 1
+shot op-gates-first
+shot op-gates-first4s

@@ -59,20 +59,18 @@ for k, a, b in [('going-home', 1090, 2380), ('virgo', 1090, 2380), ('pisces', 10
 # ---- Leo: its bridge (2300 is on the deck going north; 3590 Ascension Head) on Keep Up's
 f, mis = rigid2(at('leo', 2300), at('leo', 3590), at('keep-up', 5525), at('keep-up', 4720)); fits['leo'] = round(mis)
 out['leo'] = [[q[0], *KU(f(q[1:3])), q[3]] for q in arr('leo')]
-# ---- Aries and the drive to Siberia: from Altair's kerb, Keep Up's way on (as frames.py)
-ka = at('keep-up', 8900); hk = head('keep-up', 8900)
+# ---- Aries and the drive to Siberia (w3-city, 23 Dec): both pages lay their road in Keep Up's world itself, so no fitting
 for k in ['aries', 'altair-to-siberia']:
-    th = hk - head(k, 0); p0 = at(k, 0); f = lambda p, th=th, p0=p0: ka + rot(np.asarray(p) - p0, th)
-    out[k] = [[q[0], *KU(f(q[1:3])), 25.0] for q in arr(k)]
+    out[k] = [[q[0], *KU(q[1:3]), 25.0] for q in arr(k)]
 # ---- places, campus
 gs = dict((n, s_) for s_, n in D['gemini']['sections'])
 P = {'altair': KU(at('keep-up', 8900)), 'orpheus': GK([156, -272]), 'quay': GK([236, -272]), 'crossing': GK([0, -272]), 'cityhall': KU(at('keep-up', 8520)),
      'siberia': GK([0, 0]), 'ct5': GK(gat(gs['Container Terminal 5'] + 250)), 'northyard': GK(gat(gs['North Yard'] + 200)), 'coalroad': GK(gat(gs['The Coal Road'] + 80)) if 'The Coal Road' in gs else GK(gat(1850)),
      'slip': GK(gat(gs['Slip Road'])), 'refinery': GK(gat(gs['Refinery Road'] + 200)), 'canal': GK(gat(gs['Canal Street'] + 200)), 'oldquarter': None}
-# the drive to Siberia's Old Quarter, set down from Altair
-a2 = np.array([q[:3] for q in out['altair-to-siberia']]); i = int(np.argmin(abs(a2[:, 0] - 1262))); P['oldquarter'] = a2[i, 1:3]
-P['a2s_end'] = a2[-1, 1:3]
-ar = np.array([q[:3] for q in out['aries']]); P['aries_bridge'] = ar[int(np.argmin(abs(ar[:, 0] - 2640))), 1:3]; P['aries_end'] = ar[-1, 1:3]
+# the drive to Siberia's Old Quarter (its houses on Ramp Street past Vallejo), its end at Siberia's door; Aries under the bridge and at the pier end
+a2 = np.array([q[:3] for q in out['altair-to-siberia']]); i = int(np.argmin(abs(a2[:, 0] - 1700))); P['oldquarter'] = a2[i, 1:3]
+P['a2s_end'] = a2[int(np.argmin(abs(a2[:, 0] - 4490))), 1:3]
+ar = np.array([q[:3] for q in out['aries']]); P['aries_bridge'] = ar[int(np.argmin(abs(ar[:, 0] - 3640))), 1:3]; P['aries_end'] = ar[int(np.argmin(abs(ar[:, 0] - 4491))), 1:3]
 for k in ['going-home', 'virgo', 'pisces']:
     g = np.array([q[:3] for q in out[k]]); P[k + '_start'] = g[0, 1:3]
 pz = np.array([q[:3] for q in out['pisces']]); P['pisces_docks'] = pz[int(np.argmin(abs(pz[:, 0] + 6630))), 1:3]; P['pisces_water'] = pz[int(np.argmin(abs(pz[:, 0] + 4620))), 1:3]

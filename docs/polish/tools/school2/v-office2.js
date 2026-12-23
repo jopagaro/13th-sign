@@ -1,0 +1,1 @@
+for(const v of [['office2-fire','office',[3.9,3.4,1.65],[7.4,2.95,1.6],1.0],['office2-west','office',[5.6,4.4,1.6],[2,4.5,1.4],1.0],['office2-window','office',[4.7,5.7,1.6],[4.7,0,1.35],1.15],['office2-chair','office',[4.6,3.2,1.5],[7.0,.6,1.0],1.0]])await free(...v);

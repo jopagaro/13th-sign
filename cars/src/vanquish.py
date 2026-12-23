@@ -2,7 +2,7 @@
 # horizontal bars, teardrop lamps set back in the wings, a chrome strake behind each front wheel, a short high tail with a lip and
 # round-cornered lamps, two pairs of oval pipes. 4.67 x 1.92 x 1.32 m, wheelbase 2.69. An own design, no badges.
 NAME='vanquish';rosso=M('Tungsten grey','2e3034',.34,4)
-chr_=M('Chrome trim','a5a39f',1,2);trim=M('Satin black','121318',.10,0);gap=M('Duct','08080c',.02,0);bowl=M('Lamp bowl','4a4d55',.5,3)
+chr_=M('Chrome trim','a5a39f',1,2);trim=M('Satin black','121318',.10,0);gap=M('Duct','08080c',.02,0);bowl=M('Lamp bowl','6e6a60',.5,7)   # r-cars: a reflector that lights with the lamps
 def dome(y,u):return .020*step(.60,.82,y)*(1-step(1.85,2.20,y))*(1-sat((u-.30)/.10))
 def detail():
  # ---- the grille: wide, rounded shoulders, sides drawing in to a flat bottom; bars across
@@ -54,7 +54,7 @@ def detail():
  lipx=[-.68+1.36*i/24 for i in range(25)];ry=lambda x:Y0+.075+.05*abs(x/.68)**4
  grid([[V((x,ry(x)+d,hull.Zt(ry(x)+max(d,0),abs(x))+h*(1-abs(x/.68)**8))) for x in lipx] for d,h in ((.110,.001),(.05,.010),(.0,.026),(-.006,.022),(-.003,.008),(.012,-.002))],rosso)
 _w=lambda y:.012*step(-1.10,-.95,y)*(1-step(1.05,1.20,y))
-S=dict(TITLE='Dark grey V12 grand tourer',SHUT='0d0e11',HAIR='3a2a1c',SKIN='a07a64',COAT='1a1c24',WHEEL=('twin5','8a8b8e'),WR=.343,RR=.245,WW=.122,TRACK=(.79,.80),FA=1.405,RA=-1.285,AR=.392,Y0=-2.335,Y1=2.335,
+S=dict(TITLE='Dark grey V12 grand tourer',SHUT='0d0e11',HAIR='3a2a1c',SKIN='a07a64',COAT='1a1c24',WHEEL=('twin5','a2a3a6'),WR=.343,RR=.245,WW=.122,TRACK=(.79,.80),FA=1.405,RA=-1.285,AR=.392,Y0=-2.335,Y1=2.335,
  RC=(-2.10,.22),Wk=[(-2.20,.90),(-1.90,.945),(-1.285,.962),(-.40,.930),(.50,.930),(1.405,.950),(1.85,.905),(2.10,.810),(2.26,.660),(2.335,.48)],
  INk=[(-2.335,.11),(-1.285,.13),(-.40,.085),(.60,.085),(1.405,.14),(2.10,.15),(2.335,.10)],
  ZCk=[(-2.335,.56),(-2.31,.72),(-2.26,.865),(-2.15,.915),(-1.80,.935),(-1.40,.930),(.40,.885),(1.0,.850),(1.60,.790),(2.0,.700),(2.22,.610),(2.31,.520),(2.335,.45)],
@@ -66,5 +66,7 @@ S=dict(TITLE='Dark grey V12 grand tourer',SHUT='0d0e11',HAIR='3a2a1c',SKIN='a07a
  RE=-.80,RB=-1.62,HD=.06,QB=-1.12,BP=-.70,PIL=-.52,UG=.84,KINK=1.0,DOOR=(.44,-.76),SILL=(.185,.215,trim),HANDLE=(-.60,.76),MIR=.30,TRIM=chr_,WTRIM=chr_,ROOF=rosso,HIDE=M('Hide • oxblood','4a1a1c',.05,8),
  NT=12,TOPX=[0,.14,.26,.31,.33,.35,.38,.48,.62,.77,.90,1],DOME=dome,STW=.58,SY=-.04,WHO='man2',DETAIL=lambda:detail(),
  EX=[c+e*d for c in (1.405,-1.285) for e in (-1,1) for d in (.40,.43)],
- LAMPS=dict(head=[[s*.585,2.20,.545] for s in (-1,1)],tail=[[s*.57,-2.32,.757] for s in (-1,1)]))
+ LAMPS=dict(head=[[s*.585,2.20,.545] for s in (-1,1)],tail=[[s*.57,-2.32,.757] for s in (-1,1)]),
+ PLATE=('5VQS117',0,.538,.052),CALIP='a9abb0',EXH=[[s*x,-2.351,.285] for s in (-1,1) for x in (.37,.49)],
+ COVERS=[('end',(s*.585,.545),.158,.073,s*.30,.85,34,True,False) for s in (-1,1)]+[('end',(s*.57,.757),.215,.048,0,.6,30,False,True) for s in (-1,1)])
 exec(compile(open('gt.py').read(),'gt.py','exec'))

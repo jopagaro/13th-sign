@@ -6,8 +6,9 @@ const RISE=140.6;for(const p of track)p[2]+=RISE;for(const p of STUB)p[2]+=RISE;
 let seed=1014;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 const hsh=(i,j=0)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
-// where the sun stands: compass heading in radians (0 = +y, clockwise) and height. Four in the afternoon in late October, south-west and low
-const SUNH=-1.74,SUNE=.085,SUND=[sin(SUNH)*cos(SUNE),cos(SUNH)*cos(SUNE),sin(SUNE)];
+// where the sun stands: compass heading in radians (0 = +y, clockwise) and height. Ten past five in mid October, west-south-west and low (w3-valley: 8.6 deg, was 4.9: at 5:10 PM
+// the sun is still a hand over the sea, and the light it rakes along the road warms the asphalt instead of leaving it to the blue sky)
+const SUNH=-1.74,SUNE=.15,SUND=[sin(SUNH)*cos(SUNE),cos(SUNH)*cos(SUNE),sin(SUNE)];
 // materials of the array textures, in layer order; the first NMAP of them have a relief map
 const MATS=['bark','block','asph','duff','grass','plank','shing','brick','litter'],NMAP=2;
 
@@ -174,7 +175,7 @@ void main(){
   float b=fract(v.y/.16);al*=(.84+.16*smoothstep(0.,.16,b))*(.82+.3*texture(road,v*.23).r);N=normalize(N+vec3(0.,0.,.35*smoothstep(.2,0.,b)));}
  else if(k==15){ // the hills beyond the detailed ground: golden grass, valley oaks in clumps (thicker on the slopes facing north), each with its shadow away from the sun
   vec2 p=w.xy;float t=texture(road,p*.0023).r,t2=texture(road,p*.011).r,a=vn2(p*.0042),b=vn2(p*.0048+vec2(4.,9.)),c3=vn2(p*.05);
-  vec3 straw=mix(vec3(.22,.145,.058),vec3(.32,.215,.088),a*.55+t*.45)*(.82+.34*t2);straw=mix(straw,vec3(.16,.12,.055),smoothstep(.5,.85,c3)*.4);
+  vec3 straw=mix(vec3(.20,.125,.046),vec3(.31,.195,.072),a*.55+t*.45)*(.82+.34*t2);straw=mix(straw,vec3(.16,.12,.055),smoothstep(.5,.85,c3)*.4);
   straw=mix(straw,vec3(.12,.11,.05),smoothstep(.55,.25,N.z+(t-.5)*.2)*.5);
   float dens=clamp(smoothstep(.36,.80,b)*.9+clamp(N.y*2.2,-.35,.45)+.06,0.,1.),tr=0.,sd=0.;vec2 g=p/15.,i0=floor(g),sv=-normalize(dySunD.xy)*.5;
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 c=i0+vec2(float(i),float(j)),o=vec2(h2(c),h2(c+17.3))*.8+.1;if(h2(c+31.7)>dens*.85)continue;float rr=.2+.17*h2(c+5.1);vec2 q=g-c-o;
@@ -203,8 +204,8 @@ void main(){
   // far off the rows are a pattern: the leaves of the row over its strip, its shadow on the side away from the sun
   vec3 leaf=mix(vec3(.36,.24,.05),vec3(.30,.22,.06),q1)*(.8+.5*g),avg=mix(row,leaf,.62)*.9;
   // seen from further off it is blocks: each a little different (older vines, another grape, turning earlier), with dirt lanes between them every 90 m and every 24 rows
-  {vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float ph=vn2(pc*1.37+.5),bh=fract(pc.x*.7548776+pc.y*.5698403+.31);vec3 bt=bh<.3?vec3(1.12,.74,.72):bh>.75?vec3(.85,1.06,1.):vec3(1.);
-   avg*=mix(vec3(.84,.86,.88),vec3(1.10,1.04,.92),ph)*(.88+.24*vn2(p*.004))*bt;leaf*=bt;
+  {vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float ph=vn2(pc*1.37+.5),bh=fract(pc.x*.7548776+pc.y*.5698403+.31);vec3 bt=bh<.3?vec3(1.12,.74,.72):bh>.75?vec3(.85,1.06,1.):vec3(1.);bt=mix(vec3(1.),bt,.5);   /* w3-valley: the blocks differ, but not as a quilt */
+   avg*=mix(vec3(.90,.91,.92),vec3(1.06,1.03,.95),ph)*(.88+.24*vn2(p*.004))*bt;leaf*=bt;
    float ln=max(1.-smoothstep(1.8,3.,abs(fract(p.y/90.)*90.-45.)),1.-smoothstep(1.2,2.2,abs(fract((p.x-1.3)/62.4)*62.4-31.2)));avg=mix(avg,earth*.78,ln*.9);}float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
   al=mix(mix(row,leaf,(1.-smoothstep(.16,.24,abs(r)))*smoothstep(.04,.10,fw)*(1.-fr)*.9),avg,fr);al=mix(grass*mix(1.,.9,q1),al,co.r);
   float sh=smoothstep(-.06,.30,r*sign(dySunD.x))*(1.-smoothstep(.30,.45,abs(r)));al*=1.-.35*co.r*sh*smoothstep(.02,.08,fw)*(1.-fr);
@@ -278,7 +279,7 @@ void main(){
  vec3 c;
  if(thin>.5){float bk=max(-dot(N,dySunD),0.),look=pow(max(dot(-E,dySunD),0.),3.);
   c=al*(dySunC*vis*(.22+.55*nl+.30*bk)+dyAmb(vec3(N.xy*.6,.55))*ao)+al*al*dySunC*vis*(look*1.1+bk*.35);}
- else if(k==28){float wr=max((dot(N,dySunD)+.35)/1.35,0.);vis=.30+.70*vis;ao=.35+.65*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.1)+al*dySunC*vis*pow(max(dot(-E,dySunD),0.),4.)*.25;}
+ else if(k==28){float wr=max((dot(N,dySunD)+.55)/1.55,0.),lk=max(dot(-E,dySunD),0.),rim=pow(1.-abs(dot(N,E)),2.),sa=co.a*smoothstep(.04,.2,co.a);vis=.30+.70*vis;ao=.42+.58*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.2)+al*dySunC*vis*vec3(1.2,1.,.68)*(pow(lk,3.)*(.25+.45*sa)+pow(lk,1.5)*rim*.5*sa);}   // w3-coast: against a low sun the leaves let it through, warm, brightest round the crown's edge; undersides lit by the sky, never black
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}
@@ -350,6 +351,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
  A2C(1);for(const c of list)if(!c.blend){dayFade(u,c);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}if(u.dyFade)gl.uniform2f(u.dyFade,1e9,1e9);A2C(0);
  pieces(null,u);gl.uniformMatrix4fv(u.mdl,false,I);
+ if(typeof FARWORLD==='object')FARWORLD.page('sagittarius',{s});   // w3-farworld: the one far world (routes/shared/farworld.js); its frame follows s
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
  u=use(airPr,['road']);gl.uniform1f(u.time,t);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);

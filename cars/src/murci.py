@@ -11,10 +11,10 @@ trim=M('Satin black','121318',.10,0)
 stop=M('Tail lamps','ff1c0e',0,6,glow=1)
 stopc=M('Tail lamp core','ff3a22',0,6,glow=1.6)
 head=M('Head lamps','fff0c8',0,7,glow=3)
-lens=M('Lamp lens','d9d2c0',.5,2)
-bowl=M('Lamp bowl','50545c',.5,3)
+lens=M('Lamp lens','b2aea2',.5,7)
+bowl=M('Lamp bowl','6e6a60',.5,7)   # r-cars: a reflector that lights with the lamps
 ambr=M('Indicator','ff8a1e',0,7,glow=1.1)
-alloy=M('Alloy • silver','7a7872',.5,3)
+alloy=M('Alloy • silver','9a9892',.5,3)
 hair=M('Driver • hair','1a120e',.03,0);skin_=M('Driver • skin','a07860',0,0);coat=M('Driver • jacket','16161c',.05,8)
 hide=M('Hide • nero','26252b',.04,8)
 plate=M('Plate','e9e2cf',.05,0)
@@ -96,6 +96,9 @@ for s in (-1,1):
  hull.drape('end',[[(lerp(s*.415,s*.85,i/10),lerp(.426,.401,i/10)) for i in range(11)],[(lerp(s*.42,s*.86,i/10),lerp(.463,.436,i/10)) for i in range(11)]],bowl,out=0.018)
  for x,z in ((.49,.443),(.60,.437),(.71,.430)):oval('end',(s*x,z),.036,.017,head,out=0.025,n=18,rings=2)
  hull.drape('end',[[(s*.80,.410),(s*.85,.405)],[(s*.80,.432),(s*.855,.428)]],ambr,out=0.025)
+ hull.drape('end',[[(lerp(s*.41,s*.865,i/10),lerp(.428,.398,i/10)) for i in range(11)],[(lerp(s*.415,s*.87,i/10),lerp(.468,.441,i/10)) for i in range(11)]],cover,out=0.034)   # r-cars: clear cover
+ for k in (.25,.5,.75):hull.line('end',[(s*lerp(.43,.48,k),lerp(.234,.362,k)),(s*lerp(.76,.75,k),lerp(.245,.355,k))],.004,trim,out=0.020,sub=8)   # r-cars: the intake's mesh
+ for x in (.52,.60,.68):hull.line('end',[(s*x,.236),(s*x,.364)],.004,trim,out=0.020,sub=6)
  # bonnet shut line and the boot under it
  hull.line('top',[(s*.58,.88),(s*.62,1.6),(s*.58,2.05),(s*.40,2.22)],.0035,rossod,sub=8)
  hull.rect('side',1.95,2.03,.465,.485,ambr,2,1,sd=s,out=0.013)
@@ -116,7 +119,6 @@ for s in (-1,1):
  # mirrors on a slim arm from the door
  tube((s*.86,.62,.78),(s*1.00,.56,.84),.016,blk,8)
  ball((s*1.02,.545,.855),(.080,.050,.055),rosso,14,8,k=.6);ball((s*1.02,.505,.855),(.068,.010,.044),polish,12,6,k=.6)
- box((s*(TF-.05),FA-.13,WR),(.05,.075,.15),calip);box((s*(TR-.06),RA+.13,WR),(.05,.080,.16),calip)
  hull.rect('side',-.40,.75,.172,.205,blk,10,1,sd=s,out=0.010)
  # the scoops on the haunches, standing up behind the side glass
  c=V((s*.80,-1.08,hull.Zt(-1.08,.80)-.01))
@@ -127,12 +129,15 @@ for s in (-1,1):
  # wide lamps across the top corners of the tail: a dark frame, a red field, three round cores
  hull.drape('end',[[(lerp(s*.30,s*.93,i/12),.870) for i in range(13)],[(lerp(s*.30,s*.95,i/12),.735+.01*(i/12)) for i in range(13)]],trim,front=False,out=0.010)
  hull.drape('end',[[(lerp(s*.31,s*.92,i/12),.860) for i in range(13)],[(lerp(s*.31,s*.935,i/12),.745+.01*(i/12)) for i in range(13)]],stop,front=False,out=0.018)
+ for x in (.42,.58,.74):ring(hull.end_pt(s*x,.800,False,.027),Y,.039,.0045,polish,24,4)   # r-cars: bright rings round the cores
+ hull.drape('end',[[(lerp(s*.31,s*.92,i/12),.858) for i in range(13)],[(lerp(s*.31,s*.935,i/12),.747+.01*(i/12)) for i in range(13)]],tailcover,front=False,out=0.034)
  for x in (.42,.58,.74):oval('end',(s*x,.800),.032,.032,stopc,front=False,out=0.025,n=16,rings=2)
  q4('end',(s*.84,.755),(s*.92,.757),(s*.92,.780),(s*.84,.778),grey,2,1,front=False,out=0.025)
  hull.rect('side',-2.15,-2.07,.46,.48,stop,2,1,sd=s,out=0.013)
 hull.rect('end',-.85,.85,.40,.73,mesh_blk,14,4,front=False,out=0.010)
 for i in range(6):hull.line('end',[(-.82,.43+i*.055),(.82,.43+i*.055)],.004,trim,front=False,out=0.015,sub=12)
 box((0,Y0-.006,.560),(.50,.006,.105),plate)
+platetext('5WDG112',lambda x,z:V((x,Y0-.0105,z)),0,.555,.060)
 # two pipes in the middle of the diffuser
 for s in (-1,1):
  tube((s*.11,Y0+.10,.300),(s*.11,Y0-.025,.300),.055,polish,20);tube((s*.11,Y0-.023,.300),(s*.11,Y0-.029,.300),.047,'050508',18)

@@ -1,1 +1,1 @@
-../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../kessler-street landmarks world life music ../road-story
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../aries/acity ../kessler-street landmarks ../shared/farworld-data ../shared/farworld world life music ../road-story

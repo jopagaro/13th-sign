@@ -70,16 +70,29 @@ void main(){vec4 m=texture(src,q);float z0=m.g+m.b/255.,s=0.,n=0.;
  frag=vec4(s/max(n,1e-4),m.g,m.b,1.);}`);
 const last2=program(V,`in vec2 q;uniform sampler2D src,mov,b0,b1,occ,sk;uniform float time,blur,edge,day,occOn;out vec4 frag;
 float rnd(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+// r-feel (racekit/feel.js sets fe0: edge blur, lens dirt, spray on the lens, time; fe1: heat shimmer at x,y, radius, strength). All zero: as before
+uniform vec4 fe0,fe1;
+float fh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec3 feDrop(vec2 q){if(fe0.z<.01)return vec3(0.);   // drops on the lens: one to a cell, each with its own size and life, sliding down; seen through, the picture turns over
+ vec2 g=q*vec2(16.,9.),c=floor(g),f=fract(g)-.5;float r=fh(c),life=fract(fe0.w*.13+r*7.),on=step(r,fe0.z*.85)*smoothstep(0.,.06,life)*(1.-smoothstep(.6,1.,life));
+ vec2 o=vec2(fh(c+3.1),fh(c+7.7))*.5-.25;o.y+=.5-life*.45*fh(c+1.3)-.25;float rad=mix(.09,.26,fh(c+9.2)),L=length(f-o)/rad;
+ if(L>1.||on<=0.)return vec3(0.);return vec3(-(f-o)/vec2(16.,9.)*2.2*(1.-L*L)*on,on*smoothstep(.55,1.,L));}
+vec2 feHaze(vec2 q){if(fe1.w<=0.)return vec2(0.);vec2 d=(q-fe1.xy)*vec2(1.7778,1.);d.y-=fe1.z*.7;float h=exp(-dot(d,d)/(fe1.z*fe1.z))*fe1.w;
+ return h*vec2(sin(q.y*260.-fe0.w*14.)+.5*sin(q.y*410.+q.x*90.-fe0.w*23.),cos(q.x*200.+q.y*120.-fe0.w*17.))*.0017;}
+float feDirt(vec2 q){vec2 p=q*vec2(1.7778,1.)*5.;float a=0.;for(int i=0;i<3;i++){vec2 c=floor(p),f=fract(p)-.5,o=vec2(fh(c),fh(c+5.3))-.5;float r=.12+.3*fh(c+2.7);a+=smoothstep(r,r*.25,length(f-o*.6))*(.3+.7*fh(c+8.1));p=p*1.93+3.7;}return a*.45+.1;}
 void main(){
- vec4 m=texture(mov,q);vec3 c=texture(src,q).rgb;vec2 v=(m.xy-.5)/6.;
+ vec3 dr=feDrop(q);vec2 wq=q+feHaze(q)+dr.xy;   // r-feel
+ vec4 m=texture(mov,q);vec3 c=texture(src,wq).rgb;vec2 v=(m.xy-.5)/6.;
  if(blur>0.&&m.b<.5&&length(v)>.0012){
   float j=rnd(gl_FragCoord.xy)-.5,n=1.;
   for(int i=0;i<12;i++){vec2 p=q+v*((float(i)+.5+j)/12.-.5);float w=1.-step(.5,texture(mov,p).b);c+=texture(src,p).rgb*w;n+=w;}
   c/=n;
  }
+ if(fe0.x>.01){vec2 d=q-.5;float e=smoothstep(.38,.9,length(d*vec2(1.7778,1.)))*fe0.x;if(e>.01){vec3 a=c;for(int i=1;i<7;i++)a+=texture(src,wq-d*e*.008*float(i)).rgb;c=mix(c,a/7.,min(1.,e*1.2));}}   // r-feel: the edges smear outwards flat out
  if(occOn>1.5){frag=vec4(texture(occ,q).rrr,1.);return;}
  if(occOn>0.){float a=texture(occ,q).r,hi=max(c.r,max(c.g,c.b));c*=mix(1.,a,1.-smoothstep(.5,.95,hi));}
  c+=texture(b0,q).rgb*.20+texture(b1,q).rgb*.17+texture(sk,q).rgb*vec3(.75,.85,1.)*.34*(1.-day);   // cars-shade: + the lamps' streak by night
+ c+=texture(b1,q).rgb*feDirt(q)*fe0.y*.6;c=c*(1.-dr.z*.3)+dr.z*.02;   // r-feel: dirt on the lens catching lamps and the sun; the rim of a drop
  // film: shadows keep a little light, highlights roll off instead of clipping. A road by day (DAYLIGHT) has already been through its own filmic curve
  // (dyTone, an ACES fit): it gets only a soft knee over the bloom, so its blacks stay black and its whites white (the curve used to run twice: milky days)
  if(day<.5){c=c*1.02+.004;vec3 hi=max(c-.72,0.);c=min(c,.72)+.28*(1.-exp(-hi/.28));
@@ -121,7 +134,7 @@ void main(){
     u=go(B.f,B.w,B.h,occlBlur,{src:A.x});gl.uniform2f(u.px,1/A.w,0);gl.uniform1f(u.far,AO.far);tri();
     u=go(A.f,A.w,A.h,occlBlur,{src:B.x});gl.uniform2f(u.px,0,1/A.h);gl.uniform1f(u.far,AO.far);tri();
    }
-   const u=go(null,W,H,last2,{src:col,mov:mask,b0:bl[0].x,b1:bl[2].x,occ:ao[0].x,sk:sk.x});gl.uniform1f(u.occOn,aoOn?/[#&]ao=show\b/.test(location.hash)?2:1:0);gl.uniform1f(u.time,t);gl.uniform1f(u.blur,run?1:0);gl.uniform1f(u.day,DAY?1:0);tri();
+   const u=go(null,W,H,last2,{src:col,mov:mask,b0:bl[0].x,b1:bl[2].x,occ:ao[0].x,sk:sk.x});gl.uniform1f(u.occOn,aoOn?/[#&]ao=show\b/.test(location.hash)?2:1:0);gl.uniform1f(u.time,t);gl.uniform1f(u.blur,run?1:0);gl.uniform1f(u.day,DAY?1:0);{const fe=typeof FEEL==='object'&&FEEL.on?FEEL.post(t):null;gl.uniform4fv(u.fe0,fe?fe[0]:[0,0,0,0]);gl.uniform4fv(u.fe1,fe?fe[1]:[0,0,0,0])}tri();   // r-feel
    for(let i=5;i>=0;i--){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,null)}
    gl.bindVertexArray(null);gl.depthMask(true);gl.enable(gl.DEPTH_TEST)
   }

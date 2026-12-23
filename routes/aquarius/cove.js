@@ -117,7 +117,7 @@ function far(){
   // hills beyond the water, three rows, paler as they go. Their colour already holds the air in between
   // five ridges, ridged noise for their crests; the side of a crest turned to the sun is lighter, the foot is paler with the air over the water
   const ridged=(t,o0)=>{let h=0,a=1,f=1;for(let o=0;o<5;o++){const v=vn(t*f+o*7.31+o0,o*1.7+.4);h+=a*(o<2?v:1-abs(2*v-1));a*=.45;f*=2.4}return h/1.8},sunH=[sin(SUNH),cos(SUNH)];
-  [[4300,110,9,[.30,.40,.42]],[5700,230,6,[.37,.48,.54]],[7500,380,4.2,[.45,.57,.66]],[9600,560,3,[.53,.66,.79]],[12000,800,2.1,[.61,.74,.88]]].forEach(([R0,h0,n,c],row)=>{
+  if(typeof FARWORLD!=='object')[[4300,110,9,[.30,.40,.42]],[5700,230,6,[.37,.48,.54]],[7500,380,4.2,[.45,.57,.66]],[9600,560,3,[.53,.66,.79]],[12000,800,2.1,[.61,.74,.88]]].forEach(([R0,h0,n,c],row)=>{
    const O=BAYO,z=t=>h0*(.22+.85*ridged(t*n,row*3.3)),P=(t,h)=>[O[0]+sin(t)*R0,O[1]+cos(t)*R0,h],st=.01+.003*row;
    // the side of a crest turned to the sun a little lighter; the foot paler with the air over the water
    const shade=t=>{const s=(z(t+.03)-z(t-.03))/(.06*R0),tg=[cos(t),-sin(t)];return clamp(1-1.6*s*(tg[0]*sunH[0]+tg[1]*sunH[1]),.88,1.12)},foot=lerp(c,[.70,.80,.90],.22);
@@ -126,7 +126,7 @@ function far(){
   {const O=BAYO,R=3950;for(let t=-4.0;t<1.2;t+=.01){const P=(u,h)=>[O[0]+sin(u)*R,O[1]+cos(u)*R,h],a=P(t,0),b=P(t+.01,0);if(a[0]>shoreX(a[1])-400||b[0]>shoreX(b[1])-400)continue;
    const z=u=>max(0,26*(vn(u*16,5.5)-.42))+4*vn(u*90,1.1);if(z(t)<.8&&z(t+.01)<.8)continue;K.q4(P(t,z(t)),P(t+.01,z(t+.01)),P(t+.01,-2),P(t,-2),[0,0],[0,0],[0,0],[0,0],[[.92,.95,.98],[.92,.95,.98],[.80,.86,.92],[.80,.86,.92]],19,[0,0,1])}K.put()}
   // the city on the other side: the towers of Friday night, blue with distance
-  {const O=BAYO,a0=-1.30,R=4700,F=K.frameAt([O[0]+sin(a0)*R,O[1]+cos(a0)*R,0],a0);for(let i=0;i<46;i++)for(let j=0;j<3;j++){const u=(i-23)*44+(hsh(i,j)-.5)*20,core=exp(-(((u-40)/330)**2)),h=26+hsh(i,j+4)*40+core*(60+230*hsh(j+3,i)**1.4),w=14+hsh(i,j+8)*10,c=mulc([.56,.64,.70],.90+.14*hsh(i,j+2)+.05*j),v=j*60;tower(F,u,v,w,h,c,i*7+j)}
+  if(typeof FARWORLD!=='object'){const O=BAYO,a0=-1.30,R=4700,F=K.frameAt([O[0]+sin(a0)*R,O[1]+cos(a0)*R,0],a0);for(let i=0;i<46;i++)for(let j=0;j<3;j++){const u=(i-23)*44+(hsh(i,j)-.5)*20,core=exp(-(((u-40)/330)**2)),h=26+hsh(i,j+4)*40+core*(60+230*hsh(j+3,i)**1.4),w=14+hsh(i,j+8)*10,c=mulc([.56,.64,.70],.90+.14*hsh(i,j+2)+.05*j),v=j*60;tower(F,u,v,w,h,c,i*7+j)}
    post(F(60,-4,200),F(60,-4,345),22,[.58,.66,.72],4,1,19);
    // Ascension Bridge, leaving the city to the right
    const bx=u=>F(640+u,-700+u*.10),T=[300,1250],pale=[.64,.66,.66];for(const t of T){for(const e of [-8,8]){const p=F(640+t+e*.3,-700+t*.1+e);post([p[0],p[1],0],[p[0],p[1],228],7,pale,4,5,19)}for(const h of [70,130,180,222]){const p=bx(t);post([p[0]-9,p[1],h],[p[0]+9,p[1],h],5,pale,4,5,19)}}

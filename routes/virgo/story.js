@@ -53,10 +53,12 @@ function talk(id,opts={}){
 const linesOf=l=>l.filter(x=>x.text||x.cue).map(x=>x.text?{who:x.who,text:x.text}:{cue:x.cue,note:x.note,pause:x.pause||1400});
 
 // ----- the places outside Altair (road metres: s up Marlowe Street from the Porsche's middle, x to the right, Altair's side) -----
+// w3-links: since the re-route Altair is across the street, on the left (street.js ALT): the Porsche is valet-parked on the far kerb, facing home
 const HOOD={s:1.92,lift:.27,eli:6.12,vera:5.02,closer:5.3};           // the front of the Porsche's hood, and where each of them sits on it
 const SPOT={s:3.75,x:4.15};                                            // where they dance: on the wet street off the Porsche's nose, across from Altair's door
 // Vera's way in: round the corner out of Harbor Street at the end of the street behind, up the right-hand lane, and into the gap behind the Porsche
-const RIDE=[[-151,-34],[-149,-20],[-143,-6],[-133,2.4],[-112,3.6],[-70,3.9],[-30,4.3],[-14,5.1],[-7.5,5.75],[VB.s,VB.x]];
+// (w3-links: the corner is Keep Up's cross street at its metre 9030, s -122, out of the left-hand arm)
+const RIDE=[[-122,-34],[-120,-20],[-114,-6],[-104,2.4],[-84,3.6],[-56,3.9],[-30,4.3],[-14,5.1],[-7.5,5.75],[VB.s,VB.x]];
 let RIDEP=null,VISOR=0;
 function rideTrail(){if(RIDEP)return RIDEP;const P=RIDE,out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
  for(let i=0;i<P.length-1;i++){const a=P[max(0,i-1)],b=P[i],c=P[i+1],d=P[min(P.length-1,i+2)];for(let k=0;k<24;k++){const t=k/24;out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}
@@ -67,14 +69,28 @@ function cast(){
  if(W.eli)return;
  W.eli=person('w_eliopen',HOOD.s,HOOD.eli,0,{player:1});
  W.vera=person('w_vera',VB.s-.2,VB.x-1,0,{hide:1});   // motion-npc: her own pace (was 1.2 m/s, 1.3x her walk's)
- W.alex=person('w_alexnight',ALT.door+.2,ALT.face+1.3,-PI/2,{hide:1,ghost:1});
+ W.alex=person('w_alexnight',ALT.door-.2,-ALT.face-1.3,PI/2,{hide:1,ghost:1});   // w3-links: in Altair's doorway across the street, facing it
  blocks()}
 // the Porsche at the kerb with nobody in it, the engine ticking; the kit's rig, as the race leaves it
 function parkMe(){Object.assign(r,{s:0,x:RT.startX,yaw:0,v:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:0,end:0});RIDER.who.eli=NONE;CARLAMP.on=0}
 function hideVera(){const o=r.o[0];if(o){o.s=-1e4;o.v=0;o.x=0;o.y=0;o.lean=0;o.br=0}}
 function sitOn(p,x,lift=HOOD.lift){Object.assign(p,{s:HOOD.s,x,a:0,lift,sitting:1,want:'sit',go:null,aim:null});p.w={sit:1};p.v=0}
-function sitDown(p,x,done){const s0=p.s,x0=p.x,a0=p.a;let k=0;p.once=h=>{k=min(1,k+h/1.3);const q=sm(0,1,k);p.s=mix(s0,HOOD.s,q);p.x=mix(x0,x,q);p.a=a0+wrap(0-a0)*q;p.lift=HOOD.lift*sm(.35,1,k);p.w={stand:1-sm(.2,.8,k),sit:sm(.2,.8,k)};if(k>=1){p.once=null;p.sitting=1;p.want='sit';if(done)done()}}}
-function standUp(p,to,done){const s0=p.s,x0=p.x;let k=0;p.sitting=0;p.once=h=>{k=min(1,k+h/1.1);const q=sm(0,1,k);p.s=mix(s0,to[0],q);p.x=mix(x0,to[1],q);p.lift=HOOD.lift*(1-sm(0,.6,k));p.w={stand:sm(.2,.8,k),sit:1-sm(.2,.8,k)};if(k>=1){p.once=null;p.want='stand';p.w={stand:1};if(done)done()}}}
+// motion-player: sitting down on the hood is two moves, as people do it: a step or two back and round to just in front of the seat (the walk clip
+// stepping by the distance, backwards when it goes back), then down: the hips go back the last 15 cm onto the hood as the sit pose comes in, which
+// puts its feet where the standing feet were (they slid 0.4-0.5 m before, the body gliding the whole way on the blend). The seat is where it was.
+const SITBACK=.15;
+function shuffle(p,to,a1,k,s0,x0,a0,str){const q=sm(0,1,k),ps=p.s,px=p.x;p.s=mix(s0,to[0],q);p.x=mix(x0,to[1],q);p.a=a0+wrap(a1-a0)*q;
+ const ds=p.s-ps,dx=p.x-px,f=ds*cos(p.a)+dx*sin(p.a);p.ph.walk=(p.ph.walk||0)+(f<0?-1:1)*hypot(ds,dx)/str}
+function sitDown(p,x,done){const s0=p.s,x0=p.x,a0=p.a,P1=[HOOD.s+SITBACK,x],d=hypot(P1[0]-s0,P1[1]-x0),tA=d>.04?max(.6,d/.4):0,str=RIDER.who[p.model].I.stride||1;let t=0,k=0;
+ p.once=h=>{if(t<tA){t=min(tA,t+h);const kk=t/tA;shuffle(p,P1,0,kk,s0,x0,a0,str);const w=.85*sin(PI*kk);p.w={stand:1-w,walk:w,sit:1e-4};return}   // (sit: a trace, so peopleStep leaves these legs to this)
+  k=min(1,k+h/1.3);const q=sm(0,1,k),c=sm(.2,.8,k);p.s=HOOD.s+SITBACK*(1-c);p.x=x;p.a=0;p.lift=HOOD.lift*sm(.35,1,k);p.w={stand:1-c,sit:c};
+  if(k>=1){p.once=null;p.sitting=1;p.want='sit';if(done)done()}}}
+// motion-player: standing up is the same backwards: up first (the hips forward 15 cm over the feet as he rises), then he walks to his mark at his own
+// pace (npcGo) and turns to face (he was carried 1.2 m in 1.1 s before, rising and sliding at once)
+function standUp(p,to,done,face){const s0=p.s,x0=p.x;let k=0;p.sitting=0;
+ p.once=h=>{if(k<1){k=min(1,k+h/1.1);const c=sm(.2,.8,k);p.s=s0+cos(p.a)*SITBACK*c;p.x=x0+sin(p.a)*SITBACK*c;p.lift=HOOD.lift*(1-sm(0,.6,k));p.w={stand:c,sit:1-c};
+   if(k>=1){p.once=null;p.want='stand';p.w={stand:1};p.vs=0;walkTo(p,[to],face);
+    const t0=W.t,til=()=>{if((!p.go&&(face==null||abs(wrap(face-p.a))<.04))||W.t-t0>8){p.aim=null;if(done)done()}else setTimeout(til,16)};setTimeout(til,16)}}}}
 
 // ----- the beats -----
 const near=(p,s,x,d)=>hypot(p.s-s,p.x-x)<d;
@@ -106,12 +122,12 @@ async function beat(id){
   beat('up');return}
  if(id==='up'){
   // he gets up and stands in front of her; on foot from here: ask her
-  W.busy=true;W.shot=null;await new Promise(res=>standUp(e,[HOOD.s+1.15,HOOD.closer+.35],res));e.a=PI+.25;e.look=v;
+  W.busy=true;W.shot=null;await new Promise(res=>standUp(e,[HOOD.s+1.15,HOOD.closer+.35],res,PI+.25));e.a=PI+.25;e.look=v;   // motion-player: he walks there and turns (face)
   W.camA=PI-.2;W.camFrom={...W.lastCam};W.blend=0;W.ph='walk';W.busy=false;objective('Talk to Vera');return}
  if(id==='quartet'){
   W.busy=true;W.prompt='';objective('');e.aim=v;e.look=v;W.shot='quartet';W.shotT=0;WALL.level(.75,0);
   await talk('sat-no-quartet',{with:['ELI','VERA','ALEXANDER'],cue(k,skip){
-   if(k==='the-wall'){e.fixLook=v.fixLook=1;e.look=v.look={pos:at(ALT.door,ALT.face,2)};WALL.level(1,0);setTimeout(()=>{e.fixLook=v.fixLook=0;e.look=v;v.look=e},skip?0:1300)}
+   if(k==='the-wall'){e.fixLook=v.fixLook=1;e.look=v.look={pos:at(ALT.door,-ALT.face,2)};WALL.level(1,0);setTimeout(()=>{e.fixLook=v.fixLook=0;e.look=v;v.look=e},skip?0:1300)}
    if(k==='dance')danceStart(skip);
    if(k==='dance-still')W.danceStill=1;
    if(k==='nobody-moves'){DOORS.to=1;al.hide=0;al.look={pos:headPos(e)};W.shot='door';W.shotT=0;WALL.level(.4,1,.15)}
@@ -202,6 +218,11 @@ const VK=[[0,.9],[200,.92],[520,.879],[1090,.896],[1600,.997],[2170,.941],[2480,
 // headland and the pass, with Keep Up's harder bends. Its marks are moved to the same places on that road: bridge, headland, tunnels, pass top, gates, finish.
 {const P=[[0,0],[520,520],[1090,1090],[2170,2380],[2480,2540],[2760,2980],[2850,3110],[3050,3640],[5480,6868],[5882,7270]],
   to=s=>{let i=0;while(i<P.length-2&&s>P[i+1][0])i++;const [a,A]=P[i],[b,B]=P[i+1];return A+(B-A)*(s-a)/(b-a)};for(const v of VK){v[0]=Math.round(to(v[0]));if(v[0]>=2380)v[1]*=1.068}}   // and from the headland on she is 6.8% quicker, so the race comes out as before (README)
+// w3-links (23 Dec): the road now starts at the real Altair and drives Keep Up's downtown (2168 m) where Marlowe Street was 520 m; the rest is +1648
+const RERT=s=>s<520?s*S6740/520:s+(S6740-520);for(const v of VK)v[0]=Math.round(RERT(v[0]));
+// and her share downtown a little lower (Union and Meridian Streets' two chicanes, the ramp up to the deck), so the race comes out as it did on the
+// 7270 m road: pilots 1.05 and 1.12 win by 6.5 and 2.0 m, 1.2 loses by 2.7 m, no boost by 44 m (README)
+for(const v of VK){if(v[0]===834)v[1]*=.94;if(v[0]===2168)v[1]*=.94*.985;if(v[0]===2738)v[1]*=.985}   // Union/Meridian Streets, the ramp, the deck
 const vkAt=s=>{let i=0;while(i<VK.length-1&&s>=VK[i+1][0])i++;let k=VK[i][1];const B=30;
  if(i>0&&s<VK[i][0]+B)k=mix(VK[i-1][1],k,.5+.5*(s-VK[i][0])/B);if(i<VK.length-1&&s>VK[i+1][0]-B)k=mix(k,VK[i+1][1],.5-.5*(VK[i+1][0]-s)/B);return k};
 const VGRIP=1.12;let VSPD=null;
@@ -214,7 +235,7 @@ function veraPace(o){let p=vkAt(o.s+4)*veraLimit(o.s+4);
  return min(p,sqrt(GATE.v**2+2*GATE.b*max(0,finish-o.s)))}
 // off the line the bike goes first (the kit's opponents accelerate like a car): a little more pull while she is slow, nothing by 50 m/s
 function launch(r,h){const o=r.o[0];if(!o||r.end||o.s>600)return;const P=veraPace(o);if(o.v<P)o.v=min(P,o.v+h*max(0,6-o.v*.12))}
-const AT=(RADIO.at||[]).map(a=>[a.share*finish,a.lines]);
+const AT=(RADIO.at||[]).map(a=>[RERT(a.share*7270),a.lines]);   // w3-links: the shares were set on the 7270 m road (RERT above)
 function radio(r){
  const G=r.o[0];if(!G)return;const gap=G.s-r.s,ahead=gap<-5?1:gap>5?0:r.was??0;r.rows=r.rows||AT.map(()=>0);r.ev=r.ev||{};
  const ev=r.was===undefined||r.s<300?'':ahead!==r.was?(ahead?'pass':'back'):gap>5&&gap<13?'near':'';r.was=ahead;
@@ -369,9 +390,9 @@ function shotCam(){
   c={pos:at(m[0]+3.9-.25*abs(W.hw),m[1]-.55*W.hw-.2,1.12),look:at(m[0]+.1,m[1]+.18*W.hw,1.0),f:39-3*abs(W.hw)}}
  else if(sh==='quartet'||sh==='dance'||sh==='challenge'){
   // a slow turn round them, the Porsche and Altair's black front beside them
-  const m=W.dance?[SPOT.s,SPOT.x]:mid(e,v),a=-1.95+.12*sin(W.t*.07)+(sh==='dance'?.35*sm(0,30,W.shotT):0),R=sh==='challenge'?3.2:3.9;
+  const m=W.dance?[SPOT.s,SPOT.x]:mid(e,v),a=1.95-.12*sin(W.t*.07)-(sh==='dance'?.35*sm(0,30,W.shotT):0),R=sh==='challenge'?3.2:3.9;   // w3-links: from the kerb side, Altair across the street behind them
   c={pos:at(m[0]+cos(a)*R,m[1]+sin(a)*R,1.5),look:at(m[0],m[1],1.3),f:40}}
- else if(sh==='door'){const m=[SPOT.s,SPOT.x];c={pos:at(m[0]-2.6,m[1]-2.9,1.6),look:at(ALT.door-.5,(m[1]+ALT.face)/2+1.5,1.7),f:44}}
+ else if(sh==='door'){const m=[SPOT.s,SPOT.x];c={pos:at(m[0]-2.6,m[1]+2.9,1.6),look:at(ALT.door-.5,(m[1]-ALT.face)/2-1.5,1.7),f:44}}   // w3-links: over them to Altair's door across the street
  else if(sh==='eliface'){c={pos:at(e.s+1.6,e.x+1.55,1.62),look:at(e.s,e.x,1.55),f:34}}
  else if(sh==='gates'){
   // the car park: the two of them by the Porsche's door, from the open side, the Lodge Gate behind
@@ -384,7 +405,8 @@ function shotCam(){
  if(!c)return null;
  const L=W.shotCam||(W.shotCam={...c});const k=W.shotT<.05&&!W.shotSoft?.04:.03;L.pos=lerp(L.pos,c.pos,k);L.look=lerp(L.look,c.look,k);L.f=mix(L.f,c.f,k);return {pos:L.pos.slice(),look:L.look.slice(),f:L.f}}
 // can the camera stand here
-function open(s,x){if(s<-40||s>40||x<-10||x>ALT.face-.3)return false;for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x<x0+.3&&x>x1-.3)return false;return true}
+function open(s,x){if(s<-40||s>40||x<-10||x>11)return false;   // w3-links: the fronts on this side stand at 11.34 since the re-route
+for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x<x0+.3&&x>x1-.3)return false;return true}
 function walkCam(){
  const e=W.eli,run=W.run&&e.v>2;if(e.v>.3)W.camA+=wrap(e.a-W.camA)*camK(.97*(1+e.v*.6));   // motion-player: per second, not per frame (camK)
  const A=W.camA,d=[cos(A),sin(A)];let D=run?4.6:3.9;for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;

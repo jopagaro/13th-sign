@@ -95,7 +95,7 @@ function strait(){
   // lamp standards along both edges of the deck and the approach, every 50 m (Keep Up's bridge lamps, unlit by day)
   for(let u=BR.sEnd-120;u<BR.portal-6;u+=50)for(const e of [-1,1]){const z=brDeck(u),b=F(u,e*(W+.2),z+1.6);post(b,add(b,[0,0,8.4]),.13,mul(BRSTEEL,.95),6,.09,16);const t=F(u,e*(W-1.3),z+10);post(add(b,[0,0,8.3]),t,.07,mul(BRSTEEL,.95),4,.07,16);post(add(t,[0,0,-.7]),add(t,[0,0,.1]),.32,BRIVORY,6,.26,8)}
   K.put()});
- portAurelia(F);
+ if(typeof FARWORLD!=='object')portAurelia(F);   // w3-farworld: with the shared far world the city across the Strait is the map's own (routes/shared/farworld.js)
  bigSur();ascHead();
 }
 // the city across the Strait (polish v2): the Strait keeps about 1.2 km wide along the coast road, west to Land's End where the city's shore turns south and

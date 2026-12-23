@@ -47,6 +47,7 @@ The user's words: "siberia and aries should be made to fit the map and also make
 | One far world, seen right from everywhere | w3-farworld | new `routes/shared/farworld.js` (+ its data, generated from `map3d/`), the horizon/backdrop code in every road page (cross-edit those lines only, log them) |
 | Aries and the drive to Siberia onto the map | w3-city | `routes/aries/**`, `routes/altair-to-siberia/**` |
 | Vineyard and valley: Taurus, Sagittarius | w3-valley | `routes/taurus/**`, `routes/sagittarius/**`, `routes/shared/day.js` (others cross-edit it) |
+| The vineyard, second pass (Taurus) | w4-vineyard | `routes/taurus/**` (taken over from w3-valley, who keeps Sagittarius), new `routes/shared/hills.js` (the interior's gold hills, woodland, chaparral and rock: shared with Capricorn / the observatory) |
 | Coast: Regents, Cancer, Rivalry, Aquarius | w3-coast | `routes/regents/**`, `routes/cancer/**`, `routes/rivalry/**`, `routes/aquarius/**`, `routes/shared/trees.js` (others cross-edit it) |
 | Mountain and observatory: Capricorn, Pisces, the Observatory, Elysium | w3-mountain | `routes/capricorn/**`, `routes/pisces/**`, `observatory/**`, `elysium/**` |
 | Roads link up: every hand-over and junction | w3-links | `docs/polish/links/**`; small edits at road ends and junctions (first and last ~400 m) in any road page, logged; `routes/shared/gates.js` |

@@ -66,6 +66,9 @@ if people:
  cast+=['eli']*(not re.search(r"\bplayer\W+bike\b",said))+re.findall(r"\bdriver\W+(\w+)",said)+[data['models'][w].get('who') for w in sorted(words) if w in data.get('models',{})]
  if data.get('models') and words&{'saloon','offroad','taxi'}:cast+=['man1','woman','man2']
 if re.search(r'\bfolk\s*:\s*(true|1)\b',head):cast+=sorted(p.stem for p in (kit/'media'/'cast').glob('f_*.json'))   # whoever stands and walks on the pavements
+# r-feel: the race's starter, one of the cast at the kerb ahead of the grid (racekit/feel.js picks the same one: the id's letters, summed)
+if cast and re.search(r"\bmode\s*:\s*'race'",head) and not re.search(r'\bintro\s*:\s*(true|1)\b',head) and not re.search(r'\bstarter\s*:\s*false\b',head) and field('id','') not in('rivalry','pisces','leo'):
+ _st=['f_w2','f_w4','f_w1','f_w3','f_w5','f_m3','f_m1'];cast.append(_st[sum(map(ord,field('id','')))%len(_st)])
 cast=[n for n in dict.fromkeys(cast) if n and (kit/'media'/'cast'/(n+'.json')).exists()]
 if cast:
  m=kit/'media'/'cast';data['people']=int(people);data['cast']={n:{'info':json.loads((m/(n+'.json')).read_text()),'bin':b64(m/(n+'.bin'))} for n in cast}
@@ -78,7 +81,7 @@ if cast:
    elif o.get(k):v,n,t=o[k];o[k]=[len(new),n,t];new+=raw[v:v+18*n+2*t];new+=bytes(-len(new)%4)
  data['bin']=base64.b64encode(new).decode()
  imgs['actors']=imgs['hero']='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOICnD7DwAD6AHwSIK9EQAAAABJRU5ErkJggg=='
-js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','sound','ui','main']])
+js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','feel','sound','ui','main']])
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))

@@ -1,5 +1,5 @@
 # Charlie's car: compact German sports coupe of the early 2000s in strong blue, flared arches, two grilles, slim slanted lamps. 4.46 x 1.80 x 1.36 m. An own design, no badges.
-NAME='coupe';rosso=M('Strong blue','0b3fe6',.32,4);trim=M('Satin black trim','14151b',.12,0);ring_=M('Lamp ring','c4c6cc',1,2);gap=M('Duct','08080c',.02,0);back=M('Lamp bowl','3b3e48',.4,3)
+NAME='coupe';rosso=M('Strong blue','0b3fe6',.32,4);trim=M('Satin black trim','14151b',.12,0);ring_=M('Lamp ring','c4c6cc',1,2);gap=M('Duct','08080c',.02,0);back=M('Lamp bowl','5e5b54',.4,7)
 def flare(y,z):
  # wheel arches: the side swells out round each opening and ends in a crisp folded lip
  o=0
@@ -74,6 +74,10 @@ def detail():
  # small lip on the boot
  xs=[-.650+1.30*i/24 for i in range(25)];ry=lambda x:Y0+.085+.05*abs(x/.65)**4;top=lambda y,x:hull.Zt(y,abs(x))
  grid([[V((x,ry(x)+d,top(ry(x)+max(d,0),x)+h*(1-abs(x/.65)**8))) for x in xs] for d,h in ((.100,.001),(.045,.008),(.0,.023),(-.006,.021),(-.004,.010),(.012,-.002))],rosso)
+ # r-cars: clear covers over the slim lamps and the tail bars (laid with the corner-bent end_pt), and the plate's number
+ for s in (-1,1):
+  oval('end',(s*.53,.590),.265,.030,cover,rot=s*.063,k=.6,n=34,out=.016,rings=5);oval('end',(s*.66,.818),.29,.016,tailcover,k=.4,n=34,front=False,out=.016,rings=5)
+ platetext('5CPE309',lambda x,z:V((x,ya+.0225,z)),0,zm,.052)
  hull.end_pt=plain
 _w=lambda y:.016*step(-1.05,-.92,y)*(1-step(1.10,1.23,y))
 S=dict(TITLE='Blue compact sports coupe',SHUT='0a1a3c',HAIR='8a6a3c',SKIN='a87a62',COAT='3a1a20',WHEEL=('pair5','3d3f45',0),WR=.335,RR=.252,WW=.116,TRACK=(.772,.768),FA=1.46,RA=-1.27,AR=.359,Y0=-2.24,Y1=2.22,
@@ -89,5 +93,5 @@ S=dict(TITLE='Blue compact sports coupe',SHUT='0a1a3c',HAIR='8a6a3c',SKIN='a87a6
  CRk=[(-1.58,.022),(-.55,.026),(.04,.030),(.66,.036)],BUk=[(-1.58,.06),(-.96,.02),(-.35,0),(.04,-.03),(.66,-.11)],
  RE=-.98,RB=-1.49,HD=.04,QB=-1.17,BP=-.96,PIL=-.60,UG=.88,KINK=1.15,DOOR=(.58,-.70),HANDLE=(-.54,.772),MIR=.42,TRIM=rosso,WTRIM=trim,ROOF=rosso,HIDE=M('Hide • black','2a2a31',.06,8),
  STW=.55,SY=-.18,WHO='man1',DETAIL=lambda:detail(),
- LAMPS=dict(head=[[s*.51,2.12,.578] for s in (-1,1)],tail=[[s*.62,-2.19,.78] for s in (-1,1)]))
+ LAMPS=dict(head=[[s*.51,2.12,.578] for s in (-1,1)],tail=[[s*.62,-2.19,.78] for s in (-1,1)]),CALIP='b01a1a',EXH=[[s*x,-2.272,.287] for s in (-1,1) for x in (.365,.45)])
 exec(compile(open('gt.py').read(),'gt.py','exec'))

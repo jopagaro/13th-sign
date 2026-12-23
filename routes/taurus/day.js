@@ -2,11 +2,12 @@
 // Taken over from ../cancer/day.js (itself the Regents' kit): a late October afternoon inland, the sun low in the south-west and gold, long shadows.
 // New surfaces: packed dirt for the estate road, the vineyard's ground between the rows, the rows themselves (one strip of leaves, repeated),
 // and dust behind the cars. A group may say hide:()=>true; things that move (the case, the glass, the wrench) are drawn with a matrix of their own (piece()).
+const TAURUS_LAND=1;   // w4-vineyard: Taurus's own land (land.js reads it; Sagittarius, which borrows land.js, does not declare it)
 let seed=1014;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 const hsh=(i,j=0)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
 // where the sun stands: compass heading in radians (0 = +y, clockwise) and height. Three in the afternoon in mid October, south-south-west: the Cancer page's sun (-2.45, .74 at ten to three) a little lower after the drive inland
-const SUNH=-2.45,SUNE=.62,SUND=[sin(SUNH)*cos(SUNE),cos(SUNH)*cos(SUNE),sin(SUNE)];
+const SUNH=-2.45,SUNE=.54,SUND=[sin(SUNH)*cos(SUNE),cos(SUNH)*cos(SUNE),sin(SUNE)];
 // materials of the array textures, in layer order; the first NMAP of them have a relief map
 const MATS=['bark','block','asph','duff','grass','plank','shing','brick','litter'],NMAP=2;
 
@@ -48,8 +49,11 @@ const K=(()=>{
 
 // ===== light shared by the road, the scenery and the cars =====
 // the light, the sky's colours and the grade are shared by the four day roads: ../shared/day.js. This page says only its hour
-const GLSL_LIGHT=dayLight({sunC:[3.48,2.70,1.80],sky:[.40,.54,.88],gnd:[.46,.35,.20],zen:[.055,.15,.42],hor:[.52,.61,.78],zk:3.0,glow:[1.,.70,.40],
- hazeA:[.72,.68,.64],hazeS:[1.06,.86,.62],sat:1.0,cool:.16,warm:.13,aerial:.60,mid:.45});
+// w3-valley: clearer valley air (the hills keep their gold and their oaks instead of going to a pale dust), a deeper sky, a touch more colour
+// w4-vineyard: clearer still, and the distance goes blue-violet instead of white: the haze builds slowly (dyAir.x), the aerial blueing does more of the work,
+// and towards the sun the air is a warm grey, not a glare, so a backlit mountain keeps its shape
+const GLSL_LIGHT=dayLight({sunC:[3.20,2.46,1.56],sky:[.32,.44,.86],gnd:[.46,.32,.17],zen:[.034,.105,.40],hor:[.40,.50,.80],zk:3.0,glow:[1.,.68,.38],
+ hazeA:[.50,.52,.74],hazeS:[.80,.68,.58],sat:1.10,cool:.20,warm:.13,aerial:.50,mid:.12});
 // The kit's vehicle shader lights the cars from the sun, sky and air declared here (see CARMAT in racekit/engine.js)
 const DAYLIGHT={top:'#0b2a5c60',vignette:'#04060a42',glsl:GLSL_LIGHT+`
 // cars-shade: the cars' own light (dayCar) is now the kit's one car material, carSurface() in racekit/engine.js, lit by this file's dySun/dyEnv/dyAmb
@@ -82,7 +86,10 @@ function aim(S,c){const px=2*S.half/S.size,a=round(dot(c,LR)/px)*px,b=round(dot(
 const CUT=`void main(){if(k==4&&texture(flora,v).a<.4||k==27&&vineLeaf(v,w).a<.45||k==28&&texture(oak,v).a<.5||k==31)discard;}`;
 // the rows of vines: one strip of leaves, repeated. v.x metres along the row, v.y height over the ground (0 at the foot of the leaves, 1 at their top); the leaves are the flora picture's autumn cells
 const VINE=`float vh(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
-vec4 vineLeaf(vec2 v,vec3 w){float i=floor(v.x/.9),j=floor(v.y*2.2+vh(vec2(i,3.))*.7);vec2 f=vec2(fract(v.x/.9),fract(v.y*2.2+vh(vec2(i,3.))*.7));float c=floor(vh(vec2(i,j))*2.99);
+// w4-vineyard: a block's rows (land.js VBLK): x across the row in metres from the nearest row's middle, its own row number, and how far inside the block (headland)
+vec4 vblk(vec2 p){vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float bh=fract(pc.x*.7548776+pc.y*.5698403+.31),t=fract(bh*13.73),a=t<.38?0.:t<.62?1.5707963:t<.75?.38:t<.88?-.30:.79;
+ vec2 c=vec2(1.3+62.4*(pc.x+.5),90.*(pc.y+.5)),n=vec2(cos(a),-sin(a)),q=p-c;float ac=dot(q,n)/2.6;vec2 e=vec2(31.2,45.)-abs(q);return vec4(fract(ac+.5)-.5,a,min(e.x,e.y),floor(ac+.5));}
+vec4 vineLeaf(vec2 v,vec3 w){float i=floor(v.x/.9),j=floor(v.y*2.2+vh(vec2(i,3.))*.7);vec2 f=vec2(fract(v.x/.9),fract(v.y*2.2+vh(vec2(i,3.))*.7));vec2 pb=floor(vec2((w.x-1.3)/62.4,w.y/90.));float bh=fract(pb.x*.7548776+pb.y*.5698403+.31),r0=vh(vec2(i,j));float c=bh<.3?(r0<.72?0.:1.):bh>.75?(r0<.30?1.:2.):(r0<.45?0.:r0<.92?1.:2.);   /* w4-vineyard: each block its own leaves: red grapes turning rust, the gold, the late green-gold */
  vec2 cell=vec2(c*.25+.004,.504),uv=cell+vec2(.242,.488)*(f*.86+.07);vec2 S=vec2(.208,.42);vec4 q=textureGrad(flora,uv,vec2(dFdx(v.x/.9),dFdx(v.y*2.2))*S,vec2(dFdy(v.x/.9),dFdy(v.y*2.2))*S);
  q.a*=smoothstep(1.02,.80,v.y+.12*vh(vec2(i,7.)))*smoothstep(-.05,.10,v.y);return q;}
 // bunches of grapes hanging in the fruiting zone, in the blocks not yet picked: dark for the red grapes, green-gold for the white
@@ -112,7 +119,7 @@ void main(){vec4 P=mdl*vec4(a,1.);w=P.xyz;v=b;co=vec4(c.rgb*2.,c.a);nn=mat3(mdl)
 in vec2 v;in vec3 w,nn;in vec4 co;flat in int k;
 uniform sampler2D road,flora,signs,oak;uniform highp sampler2DArray mats,norms;
 uniform vec3 eye;uniform float time;uniform vec4 cars[8];uniform int carN;out vec4 frag;
-${GLSL_LIGHT}${COVER}float cv=1.;${DAYCUT}${VINE}
+${GLSL_LIGHT}${COVER}float cv=1.;${DAYCUT}${VINE}${typeof HILLS==="object"?HILLS.glsl:""}
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 vec3 M(int l,vec2 p){vec3 c=texture(mats,vec3(p,float(l))).rgb;return c*c*(.6+.4*c);}
@@ -161,17 +168,8 @@ void main(){
  else if(k==12){al*=M(6,v)*2.2;}
  else if(k==13){ // painted boards: v in metres
   float b=fract(v.y/.16);al*=(.84+.16*smoothstep(0.,.16,b))*(.82+.3*texture(road,v*.23).r);N=normalize(N+vec3(0.,0.,.35*smoothstep(.2,0.,b)));}
- else if(k==15){ // the hills beyond the detailed ground: golden grass, valley oaks in clumps (thicker on the slopes facing north), each with its shadow away from the sun
-  vec2 p=w.xy;float t=texture(road,p*.0023).r,t2=texture(road,p*.011).r,a=vn2(p*.0042),b=vn2(p*.0048+vec2(4.,9.)),c3=vn2(p*.05);
-  vec3 straw=mix(vec3(.22,.145,.058),vec3(.32,.215,.088),a*.55+t*.45)*(.82+.34*t2);straw=mix(straw,vec3(.16,.12,.055),smoothstep(.5,.85,c3)*.4);
-  straw=mix(straw,vec3(.12,.11,.05),smoothstep(.55,.25,N.z+(t-.5)*.2)*.5);
-  straw=mix(straw,vec3(.085,.085,.045)*(.8+.4*t2),(1.-co.g)*.6);float dens=clamp(smoothstep(.36,.80,b)*.9+clamp(N.y*2.2,-.35,.45)+.06+(1.-co.g)*.9,0.,1.),tr=0.,sd=0.;vec2 g=p/15.,i0=floor(g),sv=-normalize(dySunD.xy)*.5;
-  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 c=i0+vec2(float(i),float(j)),o=vec2(h2(c),h2(c+17.3))*.8+.1;if(h2(c+31.7)>dens*.85)continue;float rr=.2+.17*h2(c+5.1);vec2 q=g-c-o;
-   tr=max(tr,smoothstep(rr,rr*.55,length(q*vec2(1.,1.15))));sd=max(sd,smoothstep(rr*1.3,rr*.5,length(q-sv)));}
-  float fade=smoothstep(.10,.40,length(fwidth(g))),avgT=dens*.85*.12;tr=mix(tr,avgT,fade);sd=mix(sd,avgT*1.5,fade);
-  float near_=smoothstep(110.,260.,d);tr*=near_;sd*=near_;
-  vec3 crown=vec3(.075,.085,.040)*(.75+.5*h2(i0+3.));al=straw*(1.-.6*sd*(1.-tr));al=mix(al,crown,tr);
-  N=normalize(N+vec3(t2-.5,t-.5,0.)*.35*(1.-tr));ao*=.85+.15*t;
+ else if(k==15){ // the hills beyond the detailed ground (w4-vineyard): routes/shared/hills.js. co = [oak wood, chaparral, rock, tone] from the land's shape (land.js terrain())
+  al=hlSurf(w,N,co,d,dySunD);ao=1.;
  }else if(k==16){shine=.25;rough=80.;} // painted metal
  else if(k==18){vec2 p=w.xy;float st=step(.5,fract(v.x/5.2));vec3 t=M(4,p*.16);float l=dot(t,vec3(.45));al=mix(t,vec3(.6,1.,.32)*l,.75)*vec3(.92,1.05,.8)*co.rgb*(.84+.22*st)*(.8+.4*texture(road,p*.05).r);
   vec4 lv=texture(mats,vec3(p*.28,8.));al=mix(al,lv.rgb*lv.rgb,lv.a*smoothstep(.52,.30,texture(road,p*.013).r)*smoothstep(80.,30.,d));thin=.25;}
@@ -180,17 +178,17 @@ void main(){
  else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=.5+l*2.4;} // earth and gravel
  else if(k==23){al*=.82+.18*texture(road,v*2.).r;thin=1.;} // cloth in the sun: umbrellas, linen, the sheet; the light comes through it
  else if(k==25){ // the vineyard's ground: rows north to south every 2.6 m (x = 2.6 k + 1.3 under the vines). co.r: how much of it is vineyard, co.b brightness
-  ao=1.;vec2 p=w.xy;float u=texture(road,p*.021).r,g=texture(road,p*.31).r,q1=vn2(p*.055),q3=vn2(p*.6),r=fract((p.x-1.3)/2.6+.5)-.5,fw=fwidth(p.x)/2.6;
+  ao=1.;vec2 p=w.xy;float u=texture(road,p*.021).r,g=texture(road,p*.31).r,q1=vn2(p*.055),q3=vn2(p*.6),r,fw;vec4 VB4=vblk(p);r=VB4.x;fw=length(fwidth(p))/2.6*.75;vec2 rn=vec2(cos(VB4.y),-sin(VB4.y));
   vec3 earth=M(3,p*.19)*vec3(1.16,.88,.64)*(.75+.5*q3),grass=mix(M(4,p*.15)*vec3(.42,.60,.22),mix(M(4,p*.13),vec3(dot(M(4,p*.13),vec3(.5))),.6)*vec3(.92,.66,.30),.55+.3*q1)*(.7+.5*q3);
   float lane=smoothstep(.10,.30,abs(r)),strip=smoothstep(.40,.22,abs(r));vec3 row=mix(earth*.62,grass,lane*.85*(.4+.6*smoothstep(.3,.7,u)));
   // far off the rows are a pattern: the leaves of the row over its strip, its shadow on the side away from the sun
-  vec3 leaf=mix(vec3(.36,.24,.05),vec3(.30,.22,.06),q1)*(.8+.5*g),avg=mix(row,leaf,.62)*.9;
+  vec3 leaf=mix(vec3(.31,.215,.07),vec3(.26,.20,.075),q1)*(.8+.5*g),avg=mix(row,leaf,.62)*.9;
   // seen from further off it is blocks: each a little different (older vines, another grape, turning earlier), with dirt lanes between them every 90 m and every 24 rows
-  {vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float ph=vn2(pc*1.37+.5),bh=fract(pc.x*.7548776+pc.y*.5698403+.31);vec3 bt=bh<.3?vec3(1.12,.74,.72):bh>.75?vec3(.85,1.06,1.):vec3(1.);
-   avg*=mix(vec3(.84,.86,.88),vec3(1.10,1.04,.92),ph)*(.88+.24*vn2(p*.004))*bt;leaf*=bt;
-   float ln=max(1.-smoothstep(1.8,3.,abs(fract(p.y/90.)*90.-45.)),1.-smoothstep(1.2,2.2,abs(fract((p.x-1.3)/62.4)*62.4-31.2)));avg=mix(avg,earth*.78,ln*.9);}float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
-  al=mix(mix(row,leaf,(1.-smoothstep(.16,.24,abs(r)))*smoothstep(.04,.10,fw)*(1.-fr)*.9),avg,fr);al=mix(grass*mix(1.,.9,q1),al,co.r);
-  float sh=smoothstep(-.06,.30,r*sign(dySunD.x))*(1.-smoothstep(.30,.45,abs(r)));al*=1.-.35*co.r*sh*smoothstep(.02,.08,fw)*(1.-fr);
+  {vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float ph=vn2(pc*1.37+.5),bh=fract(pc.x*.7548776+pc.y*.5698403+.31);vec3 bt=bh<.3?vec3(1.06,.80,.80):bh>.75?vec3(.90,1.02,.94):vec3(1.02,.97,.90);bt=mix(vec3(1.),bt,smoothstep(.9,.2,fw)*.6+.25);   /* w3-valley: the blocks differ, but not as a quilt */
+   avg*=mix(vec3(.90,.91,.92),vec3(1.06,1.03,.95),ph)*(.88+.24*vn2(p*.004))*bt;leaf*=bt;
+   float ln=1.-smoothstep(2.4,3.4,VB4.z);avg=mix(avg,earth*.78,ln*.9);}float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
+  al=mix(mix(row,leaf,(1.-smoothstep(.16,.24,abs(r)))*smoothstep(.04,.10,fw)*(1.-fr)*.9),avg,fr);{float hd=1.-smoothstep(2.6,3.3,VB4.z);al=mix(al,mix(earth*.7,grass,.55+.3*q1),hd*(1.-fr*.1));}al=mix(grass*mix(1.,.9,q1),al,co.r);
+  float sh=smoothstep(-.06,.30,r*sign(dot(dySunD.xy,rn)+1e-4))*(1.-smoothstep(.30,.45,abs(r)));al*=1.-.35*co.r*sh*smoothstep(.02,.08,fw)*(1.-fr);
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,p.yx*.27).r-.5,0.)*.45);
  }else if(k==26&&co.r>.3){ // the yard and the winery's gravel (co.r flags it; Sagittarius' copy of this shader ignores the flag and draws them as the drive). World metres: x east, y = s north.
   // Crushed stone over packed earth, darker and greyer than the drive; the cars' ruts worn into it from the drive to the barn door and to the Jaguar's place; dry weeds at the edges (co.g) and between the tracks
@@ -208,13 +206,26 @@ void main(){
   base=mix(base,weed,wd*.9);
   float oil=smoothstep(.80,.92,vn2(p*.45+11.))*co.b*.35;base*=1.-.5*oil;
   al=base;N=normalize(N+vec3((g-.5)*.30+(g3-.5)*.25*st,(u-.5)*.15+(g2-.5)*.2*st,0.));
- }else if(k==26){ // the estate road: packed dirt, pale in the middle of each lane where the wheels go, gravel and dust at the sides. v = metres across and along
-  float x=v.x,y=v.y,u=texture(road,v*.061).r,g=texture(road,v*.79).r,g2=texture(road,v*2.3).r;
-  vec3 dirt=M(3,v*.23)*vec3(1.22,.95,.68),dust=vec3(.29,.225,.155);al=mix(dirt,dust,.40)*(.80+.40*u)*(.9+.2*g2);ao=1.;
-  float trk=exp(-pow((abs(abs(x)-1.6)-.82)/.55,2.)),mid=exp(-pow(x/.6,2.));al=mix(al,dust*1.18,trk*.35);al=mix(al,dirt*.75,mid*.25*(.5+.5*u));
-  float crw=max(exp(-pow(x/.5,2.)),exp(-pow((abs(x)-1.6)/.35,2.))*.6)*smoothstep(.30,.68,vn2(v*vec2(1.3,.32))*.65+g*.45);al=mix(al,vec3(.30,.235,.11)*(.6+.55*g2),crw*.75);al*=.86;float grv=step(.80,texture(road,v*3.7).r)*(.6+.4*g);al=mix(al,vec3(.34,.31,.27)*(.7+.5*g2),grv*.45);float edge=smoothstep(co.b*4.-1.,co.b*4.+.6,abs(x)+(u-.5)*.9);al=mix(al,M(4,v*.15)*vec3(.80,.62,.30),edge*.6);
+ }else if(k==26){ // the estate road (w4-vineyard): a farm road, not a strip. Two pairs of wheel ruts worn smooth and dark into packed earth, a crown of dry grass and weeds
+  // between the middle pair, loose gravel and stones towards the sides, then the verge: dry grass, weeds and wild fennel growing in over the edge. v = metres across and along
+  float x=v.x,y=v.y,u=texture(road,v*.061).r,g=texture(road,v*.79).r,g2=texture(road,v*2.3).r,g3=texture(road,v*5.1).r;ao=1.;
+  float wob=(vn2(vec2(y*.031,1.7))-.5)*.9+(vn2(vec2(y*.11,4.2))-.5)*.25,xr=x-wob,ar=abs(xr);
+  vec3 dirt=M(3,v*.23)*vec3(1.12,.86,.60)*(.80+.40*u)*(.88+.24*g2)*.60;
+  float pack=exp(-pow((ar-.86)/.40,2.))+.6*exp(-pow((ar-2.75)/.45,2.));           // where the wheels go: two tracks each way, bare and dusty
+  vec3 rut=dirt*vec3(1.22,1.14,1.04)*(.92+.16*g);al=mix(dirt*vec3(.86,.84,.80),rut,clamp(pack,0.,1.)*.8);
+  al*=1.+.10*exp(-pow((ar-.86)/.12,2.))*(g2-.3);                                  // polished bottoms of the ruts catch the light a little
+  float crown=smoothstep(.52,.30,ar)*smoothstep(.25,.62,vn2(v*vec2(1.6,.38))*.6+g*.45+.1);
+  vec3 weed=mix(vec3(.20,.145,.06),vec3(.12,.12,.05),smoothstep(.45,.8,vn2(v*.9+3.)))*(.62+.55*g2);
+  al=mix(al,weed,crown*.9);
+  float gv=smoothstep(2.9,3.6,ar+(u-.5)*.8);vec3 grav=mix(vec3(.25,.22,.18),vec3(.40,.36,.30),g3)*(.75+.4*g);
+  al=mix(al,mix(dirt*1.05,grav,step(.55,g3*.7+g*.4)),gv*.75);
+  float stn=step(.78,texture(road,v*1.7+.3).r)*smoothstep(2.4,3.4,ar);al=mix(al,vec3(.42,.39,.34)*(.7+.5*g3),stn*.6);
+  float vg=smoothstep(3.7,4.9,ar+(u-.5)*1.1+(g2-.5)*.5);
+  vec3 grass=mix(vec3(.24,.16,.058),vec3(.17,.14,.06),smoothstep(.4,.75,vn2(v*vec2(.4,.15))))*(.55+.6*g3)*(.85+.3*u);
+  grass=mix(grass,vec3(.13,.15,.06)*(.7+.6*g3),smoothstep(.62,.85,vn2(v*vec2(.7,.25)+9.))*.55);   // green fennel and weeds in the dry grass
+  al=mix(al,grass,vg);
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
-  N=normalize(N+vec3((g-.5)*.22,(u-.5)*.12,0.));
+  N=normalize(N+vec3((g-.5)*.22,(u-.5)*.12,0.)+vec3((g3-.5)*.25,(g2-.5)*.25,0.)*gv);
  }else if(k==27){ // a row of vines: the strip of leaves; co tints it (gold, rust, a little green)
   vec4 q=vineLeaf(v,w),gp=grape(v,w);cv=max(cover(q.a,.45),cover(gp.a,.5));if(cv<.02)discard;
   if(gp.a>.5&&(q.a<.45||v.y<.27)){al=gp.rgb*gp.rgb;N=normalize(G+vec3(0.,0.,.4));ao=.65;}
@@ -226,8 +237,9 @@ void main(){
  vec3 c;
  if(thin>.5){float bk=max(-dot(N,dySunD),0.),look=pow(max(dot(-E,dySunD),0.),3.);
   c=al*(dySunC*vis*(.22+.55*nl+.30*bk)+dyAmb(vec3(N.xy*.6,.55))*ao)+al*al*dySunC*vis*(look*1.1+bk*.35);}
- else if(k==28){float wr=max((dot(N,dySunD)+.35)/1.35,0.);vis=.30+.70*vis;ao=.35+.65*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.1)+al*dySunC*vis*pow(max(dot(-E,dySunD),0.),4.)*.25;}
+ else if(k==28){float wr=max((dot(N,dySunD)+.55)/1.55,0.),lk=max(dot(-E,dySunD),0.),rim=pow(1.-abs(dot(N,E)),2.),sa=co.a*smoothstep(.04,.2,co.a);vis=.30+.70*vis;ao=.42+.58*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.2)+al*dySunC*vis*vec3(1.2,1.,.68)*(pow(lk,3.)*(.25+.45*sa)+pow(lk,1.5)*rim*.5*sa)*(1.-.85*smoothstep(160.,700.,d));}   // w3-coast: against a low sun the leaves let it through, warm, brightest round the crown's edge; undersides lit by the sky, never black
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
+ if(k==15)c=hlLight(c,al,N,nl);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}
  frag=vec4(dyTone(dyHaze(c+add_,w,eye)),cv);}`);   // cv: the leaves' coverage (alpha to coverage, render polish)
@@ -290,6 +302,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
  A2C(1);for(const c of list)if(!c.blend){dayFade(u,c);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}if(u.dyFade)gl.uniform2f(u.dyFade,1e9,1e9);A2C(0);
  pieces(null,u);gl.uniformMatrix4fv(u.mdl,false,I);
+ if(typeof FARWORLD==='object')FARWORLD.page('taurus',{s});   // w3-farworld: the one far world (routes/shared/farworld.js); its frame follows s
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
  u=use(airPr,['road']);gl.uniform1f(u.time,t);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);

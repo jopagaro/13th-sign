@@ -1,0 +1,1 @@
+routes/sagittarius/zz-before-sag.html#alone&m=saturday&s=sagittarius|bsag2|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[1.0],"post":"new Promise(f=>setTimeout(()=>f(JSON.stringify({end:r.end,ph:W.ph,won:W.won,place:typeof place!=='undefined'?place:null,s:r.s|0})),6000))"}

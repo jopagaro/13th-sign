@@ -358,8 +358,8 @@ function skyline(){
  tower(640,-800,17,17,214,900,[.05,.045,.05]);tower(640,-800,11,11,232,930,[.06,.055,.05]);glow([640,-800,240],[1,.82,.5],16);
  // the far shore across the harbour, and the east bay hills
  sel('shore',3000);for(let i=0;i<120;i++){const y=-420+i*18+hh(i,8)*9,x=1120+hh(i,9)*130;tower(x,y,7+hh(i,10)*12,8,7+hh(i,11)**2*34,i*7+300,mul(c,.8));if(i%2)glow([1104,y,5],mul(SOD,.85),5)}
- for(let i=0;i<50;i++){const r=1650,A=t=>[r*sin(t),r*cos(t)+300,60+60*vn(t*3.1+4,1)+40*vn(t*9,3)],a=i/50*TAU,b=(i+1)/50*TAU,p=A(a),n=A(b);q(p,n,[n[0],n[1],-5],[p[0],p[1],-5],[.028,.032,.046],12)}
- for(let i=0;i<150;i++){const t=hh(i,20)*TAU,r=1600;glow([r*sin(t),r*cos(t)+300,14+hh(i,21)*70],mul(hh(i,22)>.3?SOD:COLD,.5+.4*hh(i,23)),6+3*hh(i,24))}
+ if(typeof FARWORLD!=='object')for(let i=0;i<50;i++){const r=1650,A=t=>[r*sin(t),r*cos(t)+300,60+60*vn(t*3.1+4,1)+40*vn(t*9,3)],a=i/50*TAU,b=(i+1)/50*TAU,p=A(a),n=A(b);q(p,n,[n[0],n[1],-5],[p[0],p[1],-5],[.028,.032,.046],12)}
+ if(typeof FARWORLD!=='object')for(let i=0;i<150;i++){const t=hh(i,20)*TAU,r=1600;glow([r*sin(t),r*cos(t)+300,14+hh(i,21)*70],mul(hh(i,22)>.3?SOD:COLD,.5+.4*hh(i,23)),6+3*hh(i,24))}
 }
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}

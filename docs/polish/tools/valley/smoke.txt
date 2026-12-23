@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|smoke-tau|{"times":[],"post":"JSON.stringify({finish:typeof finish,est:typeof estate,dress:typeof estateDress,q:sceneInfo.quads|0})"}

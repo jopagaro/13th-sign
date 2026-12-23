@@ -3,7 +3,7 @@
 # lamps in the wing fronts, the cabin set far back, a fastback to a short high tail with an air brake lip, gills behind the front
 # wheels and the exhausts running out along the sills under the doors. 4.66 x 1.91 x 1.26 m, wheelbase 2.70. Own design, no badges.
 NAME='slr';rosso=M('Crystal silver','8e9196',.36,4)
-chr_=M('Chrome trim','a5a39f',1,2);trim=M('Satin black','121318',.10,0);gap=M('Duct','08080c',.02,0);bowl=M('Lamp bowl','50545c',.5,3)
+chr_=M('Chrome trim','a5a39f',1,2);trim=M('Satin black','121318',.10,0);gap=M('Duct','08080c',.02,0);bowl=M('Lamp bowl','6e6a60',.5,7)   # r-cars: a reflector that lights with the lamps
 def ridges(y,u):
  # two low ridges along the bonnet, from the nose to the windscreen
  k=step(.15,.40,y)*(1-step(2.05,2.28,y))
@@ -51,7 +51,7 @@ def detail():
  q4('end',(-.70,.205),(.70,.205),(.62,.420),(-.62,.420),mesh_blk,14,4,front=False,out=.004)
  for x in (-.42,-.28,-.14,0,.14,.28,.42):box((x,Y0+.07,.28),(.010,.10,.11),trim)
 _w=lambda y:0
-S=dict(TITLE='Silver gullwing-era supercar',SHUT='3c3f44',HAIR='2a201a',SKIN='9a7460',COAT='14161c',WHEEL=('ten','8c8e92'),WR=.345,RR=.252,WW=.124,TRACK=(.80,.81),FA=1.25,RA=-1.45,AR=.392,Y0=-2.33,Y1=2.33,
+S=dict(TITLE='Silver gullwing-era supercar',SHUT='3c3f44',HAIR='2a201a',SKIN='9a7460',COAT='14161c',WHEEL=('ten','a4a6aa'),WR=.345,RR=.252,WW=.124,TRACK=(.80,.81),FA=1.25,RA=-1.45,AR=.392,Y0=-2.33,Y1=2.33,
  RC=(-2.15,.20),Wk=[(-2.25,.88),(-1.95,.945),(-1.45,.958),(-.60,.925),(.40,.925),(1.25,.950),(1.70,.910),(2.00,.815),(2.18,.680),(2.28,.520),(2.33,.36)],
  INk=[(-2.33,.10),(-1.45,.13),(-.60,.08),(.50,.085),(1.25,.15),(2.0,.16),(2.33,.08)],
  ZCk=[(-2.33,.60),(-2.31,.78),(-2.25,.920),(-2.10,.965),(-1.80,.985),(-1.55,.985),(0,.880),(.40,.860),(1.20,.815),(1.80,.745),(2.10,.680),(2.26,.610),(2.33,.53)],
@@ -63,5 +63,7 @@ S=dict(TITLE='Silver gullwing-era supercar',SHUT='3c3f44',HAIR='2a201a',SKIN='9a
  RE=-1.12,RB=-1.92,HD=-.24,QB=-1.45,BP=-1.10,PIL=-.98,UG=.86,KINK=1.0,DOOR=(.05,-1.08),SILL=None,HANDLE=(-.95,.74),MIR=-.06,TRIM=chr_,WTRIM=trim,ROOF=rosso,HIDE=M('Hide • red','5a1414',.05,8),
  NT=12,TOPX=[0,.10,.20,.26,.30,.34,.38,.48,.62,.77,.90,1],DOME=ridges,DBOT=.30,STW=.50,SY=-.56,WHO='man1',DETAIL=lambda:detail(),
  EX=[c+e*d for c in (1.25,-1.45) for e in (-1,1) for d in (.40,.43)],
- LAMPS=dict(head=[[s*.61,2.24,.52] for s in (-1,1)],tail=[[s*.56,-2.31,.83] for s in (-1,1)]))
+ LAMPS=dict(head=[[s*.61,2.24,.52] for s in (-1,1)],tail=[[s*.56,-2.31,.83] for s in (-1,1)]),
+ PLATE=('6SLR722',0,.5825,.05),CALIP='b9bcc2',EXH=[[s*.94,-.83,.235] for s in (-1,1)],
+ COVERS=[('end',(s*.65,.524),.215,.052,-s*.10,.8,34,True,False) for s in (-1,1)]+[('end',(s*.58,.830),.25,.027,-s*.04,.5,30,False,True) for s in (-1,1)])
 exec(compile(open('gt.py').read(),'gt.py','exec'))

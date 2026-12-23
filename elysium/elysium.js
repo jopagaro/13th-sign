@@ -179,7 +179,7 @@ function heldDraw(vp,eye,clip,see){if(!heldN)return;common(hallPr,vp,eye,clip);g
 const TAPEG=holdable(()=>{box(-.032,-.05,-.008,.032,.05,.008,CER,[1,.3,1,.3]);box(-.022,-.03,.0081,.022,.03,.0086,CER,[10,.2,10,.2]);for(const s of [-1,1])lathe(s*.0,s*.018,[[0,.0087],[.008,.0087]],CER,{seg:8,u:1})});
 const PENG=holdable(()=>{tube([[-.07,0,0],[.07,0,0]],.0045,CER,{sides:6,u:1,v:.8});tube([[.07,0,0],[.085,0,0]],t=>.0045*(1-t)+.0005,SILV,{sides:6})});
 /*#frame.js*/
-/*#carpath.js*/
+/*#carpath.js*/   // motion-cars: ../routes/shared/carpath.js, for Marina's pull-out (build.py)
 /*#street.js*/
 /*#story.js*/
 

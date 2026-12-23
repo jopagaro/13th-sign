@@ -1,0 +1,21 @@
+{
+"wait": 6000,
+"who": "W.eli",
+"setup": "(()=>{const e=W.eli;e.go=null;e.once=null;sitOn(e,HOOD.eli);W.busy=true;W.ph='kerb';return [e.s,e.x,e.sitting]})()",
+"each": "W.shot='hood'",
+"segs": [
+{
+"name": "up",
+"n": 240,
+"cam": null,
+"shoot": 4,
+"js": "(()=>{standUp(W.eli,[HOOD.s+1.15,HOOD.closer+.35],()=>{W.__up=1},Math.PI+.25);return 1})()"
+},
+{
+"name": "after",
+"n": 10,
+"cam": null,
+"shoot": 5
+}
+]
+}

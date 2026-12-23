@@ -126,6 +126,8 @@ if(k==1){
  vec2 mh=vec2(x-1.9,mod(y+9.,61.)-30.);float mr=length(mh);alb=mix(alb,vec3(.06,.065,.075)*(1.+.6*step(.5,fract(mh.x*9.))*step(.5,fract(mh.y*9.))),st*smoothstep(.47,.44,mr));
  float stop=step(abs(abs(y-262.)-11.5),.22)*step(0.,-x*sign(y-262.))+step(abs(abs(y-470.)-9.),.22)*step(0.,-x*sign(y-470.));alb=mix(alb,vec3(.6,.62,.64),stop*wear*step(ax,W-.4));
  float zeb=step(abs(abs(y-262.)-14.2),1.1)*step(.5,fract(x*.72));alb=mix(alb,vec3(.58,.6,.62),zeb*wear*step(ax,W-.3));
+ // w3-links: a zebra and a stop bar at the join with Keep Up's road (s 520): the street ends at a crossing, so the change of surface reads as the far kerb line
+ zeb=step(abs(y-513.6),2.4)*step(.5,fract(x*.72))+step(abs(y-509.4),.22)*step(0.,x);alb=mix(alb,vec3(.58,.6,.62),min(1.,zeb)*wear*step(ax,W-.3));
  float rx=y-352.-x*.16,rail=smoothstep(.05,.03,abs(abs(abs(rx)-2.1)-.72))*st;alb=mix(alb,vec3(.05,.052,.06),st*smoothstep(3.6,3.4,abs(rx))*.6);
  // old bridge deck joints, tunnel dust, leaves and needles on the pass, worn setts in the lane
  float pass=smoothstep(3070.,3110.,y)*(1.-dr),lv=texture(bark,vec2(x*.31,y*.21)).r*texture(road,v*.41).r;

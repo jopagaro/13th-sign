@@ -30,7 +30,7 @@ const Sunday=(()=>{
  const walking=k=>walks.some(w=>w.k===k),stop=k=>{const i=walks.findIndex(w=>w.k===k);if(i>=0){const w=walks[i];walks.splice(i,1);k.v=0;w.done()}};
 
  // ---------- a camera that travels (as in saturday.js); b may be a function, followed for as long as it is the shot ----------
- let shot=null,lock=null;
+ let shot=null,lock=null,estab=0;
  const cam=(v,dur=1.6)=>{const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
  function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
   s.free={eye:m(c.a.eye,b.eye,k),at:m(c.a.at,b.at,k),fov:mix(c.a.fov,b.fov||.95,k)};if(c.t>=c.dur&&typeof c.b!=='function'){shot=null;if(!c.b)s.free=null}}
@@ -185,7 +185,7 @@ const Sunday=(()=>{
   if(EMM)Object.assign(EMM,{gone:0,x:-9.35,y:-46.6,h:.4,home:.4,clip:'idle'});
   go(p,P,PI,1.38);// along the cloister the camera waits at its east end and they walk toward it; once they are out in the quad it follows behind (kept off the cloister's back wall)
   cam(()=>{const h=p.h,k=smooth(20.8,18.6,p.y),F={eye:[.5,22.55,2.05],at:[p.x,p.y,1.25]},B={eye:[p.x-Math.sin(h)*2.9,Math.min(22.9,p.y-Math.cos(h)*2.9),2.5],at:[p.x+Math.sin(h)*2.6,p.y+Math.cos(h)*2.6,1.0]};
-   return {eye:F.eye.map((v,i)=>mix(v,B.eye[i],k)),at:F.at.map((v,i)=>mix(v,B.at[i],k)),fov:.95}},.6);
+   return {eye:F.eye.map((v,i)=>mix(v,B.eye[i],k)),at:F.at.map((v,i)=>mix(v,B.at[i],k)),fov:.95}},estab?3.6:.6);estab=0;
   keysIn();if(KY&&KY.back){const who=['CHARLIE','DARIUS','SEBASTIAN','THEO'];who.forEach((n,i)=>{KY.back[i].hold(p,{grip:'side',off:[.0,.02*i,-.01*i]});$S.after(1600+i*2300,()=>KY.back[i].pass(F[n],{grip:'show',secs:.7}).then(()=>{KY.back[i].hold(F[n],{grip:'side'});$S.after(2500,()=>KY.back[i].hide())}))})}
   await K.talk('sun-keys-back',F,{main:'CHARLIE'});K.clock(10,45);
   // they go back toward North Hall; he goes on through the arch
@@ -358,9 +358,12 @@ const Sunday=(()=>{
   if(O){scenes.office.hour=10.2;scenes.office.mate=1;O.reset();O.rise=1;O.player.mixk=1}
   if(id==='sun-wake'){scenes.room.hour=22.6334;scenes.room.mate=1;R.reset();R.rise=0;onBench();scene13('dorm-night',{fade:2});return scenes.room}
   if(id==='damage-control'){onBench();Object.assign(Y.player,{x:-11,y:19.5,z:0,h:0});Y.cam={camX:-11,camY:19.5,camYaw:0,camPitch:.08};scene13('campus-night',{fade:2});return scenes.yard}
-  // sun-car-park: outside his door in the cloister, the four with him
-  Object.assign(Y.player,{x:-6.6,y:22.6,z:0,h:PI});Y.cam={camX:-6.6,camY:22.6,camYaw:PI,camPitch:.08};startEngine(.08);
-  if(!said('sun-keys-back'))$S.after(600,keysBack);else for(const n of ORDER)QY[n].gone=1;
+  // sun-car-park: outside his door in the cloister, the four with him. The page opens on the car park itself (fix-school-2: its first frame was the quad), seen from over the
+  // south range: the Porsche running in its bay, Vera by the wall; then the camera comes back over the quad to the five in the cloister as the keys go back.
+  // Resumed after the keys are back, he starts under the arch, looking down the car park.
+  if(!said('sun-keys-back')){Object.assign(Y.player,{x:-6.6,y:22.6,z:0,h:PI});Y.cam={camX:-6.6,camY:22.6,camYaw:PI,camPitch:.08};Y.free={eye:[-1.5,-29.5,21],at:[-8.6,-46.5,.6],fov:.85};estab=1;$S.after(2800,keysBack)}
+  else{for(const n of ORDER)QY[n].gone=1;Object.assign(Y.player,{x:-1,y:-17.5,z:0,h:PI});Y.cam={camX:-1,camY:-17.5,camYaw:PI,camPitch:.08}}
+  startEngine(.08);
   scene13('campus-night',{fade:2});return scenes.yard}
  HOOKS.start.push(id=>{if(id==='sun-wake'&&active===scenes.room)wake()});
  return {begin,left,get game(){return game},get keys(){return keys.slice()},get att(){return att.s},get caught(){return caught},get under(){return under},get driving(){return driving},get shot(){return shot},get B(){return B},get PEM(){return PEM},get QY(){return QY},get VERA(){return VERA},

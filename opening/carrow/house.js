@@ -13,11 +13,14 @@ const CARROW_OFF=[['trunk',CX0+.42,-7.95],['pic_B-21',CX0,-7.6],['pic_B-22',CX0,
  ...[['A-01',1.28],['A-07',2.36],['A-03',3.42],['A-05',4.43],['A-02',5.52],['A-06',6.62],['A-08',7.63],['A-15',8.62],['A-16',9.6]].map(([id,y])=>['pic_'+id,HW,y]),
  ['pic_D-01',6.62,25],['hutch',HW-.40,38.45],
  // North Hall's moon, tarot and flower prints and the memento mori over the console: Carrow hangs its old men there instead (CARROW_PORT)
- ['pic_D-04',HW,12.25],['pic_D-05',HW,13.75],['pic_D-07',HW,16.25],['pic_D-08',HW,17.75],['pic_D-20',HW,33.75],['pic_D-21',HW,35.25],['pic_E-02',-HW,25]];
+ ['pic_D-04',HW,12.25],['pic_D-05',HW,13.75],['pic_D-07',HW,16.25],['pic_D-08',HW,17.75],['pic_D-20',HW,33.75],['pic_D-21',HW,35.25],['pic_E-02',-HW,25],
+ // the Yosemite photographs and the Magdalen print on the left wall: the hunt hangs there (CARROW_PRINTS); the bronze on the console and the lion on the common
+ // room's stand make room for the tray of drinks and the gramophone
+ ['pic_B-21',-HW,12.68],['pic_B-22',-HW,15.35],['pic_D-15',-HW,20.9],['bust',-HW+.36,24.5],['lion_bust',2.24,LY1-.4]];
 // ---------- Carrow's own pieces from the pack ----------
 const carrowPut=(n,x,y,z,h,q={})=>props.put(n,x,y,z+CARROW_UP,h,{solid:false,shadow:false,...q});
-// at the far end, where North Hall has its china cabinet: a chest of drawers with a clock and a vase on it
-{const c=carrowPut('commode',HW-.31,38.45,0,-PI/2);props.on(c,'obj_G-04',0,-.06,0,{solid:false,shadow:false});props.on(c,'china_vase',.42,-.02,0,{solid:false,shadow:false,s:.8});props.on(c,'books',-.36,-.05,.1,{solid:false,shadow:false,s:.8})}
+// at the far end, where North Hall has its china cabinet: a chest of drawers with a clock and books on it (and the reading lamp, below)
+{const c=carrowPut('commode',HW-.31,38.45,0,-PI/2);props.on(c,'obj_G-04',0,-.06,0,{solid:false,shadow:false});props.on(c,'books',-.36,-.05,.1,{solid:false,shadow:false,s:.8})}
 // the cups in the trophy case (the case itself is made below): the big two-handled cup in the middle, two more upstairs
 const CASE={y:-7.95,w:1.42,d:.42,x:CX0},caseZ=z=>FL+z;
 carrowPut('obj_G-12',CX0+.2,CASE.y,caseZ(.92),PI/2,{s:.95});carrowPut('obj_G-11',CX0+.2,CASE.y-.36,caseZ(1.56),PI/2,{s:.95});carrowPut('obj_G-13',CX0+.2,CASE.y+.38,caseZ(1.56),PI/2+.3);
@@ -25,8 +28,15 @@ carrowPut('brass_urn',CX0+.2,CASE.y+.05,caseZ(1.56),0,{s:1.1});carrowPut('horse_
 // ---------- the old Carrow men: oil portraits in gilt down the corridor, each under its own brass picture light (the pack's nine sitters; in North Hall they are the
 // headmasters by the stairs, which Carrow has not got). [picture, wall x, facing, along y, height of its middle, floor z]
 const CARROW_PORT=[['A-01',HW,-PI/2,12.25,1.74],['A-07',HW,-PI/2,13.75,1.74],['A-03',HW,-PI/2,16.25,1.74],['A-08',HW,-PI/2,17.75,1.74],['A-15',HW,-PI/2,33.75,1.74],['A-16',HW,-PI/2,35.25,1.74],
- ['A-06',-HW,PI/2,25,1.86],['A-05',CX1,-PI/2,-6.7,1.74,FL]].map(([id,x,h,y,z,f=0])=>{const p=carrowPut('pic_'+id,x,y,f+z,h);
-  return {x,y,dir:h<0?-1:1,top:p.hi[2]-CARROW_UP,w:abs(p.hi[1]-p.lo[1]),low:f!==0}});
+ ['A-06',-HW,PI/2,25,1.86],['A-05',CX1,-PI/2,-6.7,1.74,FL],['A-02',6.62,-PI/2,25,2.2]].map(([id,x,h,y,z,f=0])=>{const p=carrowPut('pic_'+id,x,y,f+z,h);
+  return {x,y,dir:h<0?-1:1,top:p.hi[2]-CARROW_UP,w:abs(p.hi[1]-p.lo[1]),low:f!==0,lamp:!(x===HW&&abs(y-13)<1.1||x===HW&&abs(y-17)<1.1||x===HW&&abs(y-34.5)<1.1),cord:x!==6.62}});
+// Fox Hunting, Nos. 1 to 3 (Henry Alken's set; the pack's C-06..C-08) down the left wall, each a hair off true on its two cords from the picture rail
+const CARROW_PRINTS=[['C-06',12.68,.012],['C-07',15.35,-.009],['C-08',21.2,.015]].map(([id,y,r])=>{const p=carrowPut('pic_'+id,-HW,y,1.8,PI/2,{roll:r});
+  return {x:-HW,y,dir:1,top:p.hi[2]-CARROW_UP,w:abs(p.hi[1]-p.lo[1])}});
+// brass picture lights over the big landscapes North Hall already hangs (Merced River, Twilight in the Wilderness, Nevada Falls): found where they hang
+const CARROW_BIG=[['pic_B-01',-HW,8.62],['pic_B-06',-HW,30.12],['pic_B-02',HW,30.72]].map(([n,x,y])=>{const p=props.placed.find(q=>q.name===n&&q.z<50&&abs(q.y-y)<.3);
+  return p&&{x,y,dir:x>0?-1:1,top:p.hi[2],w:abs(p.hi[1]-p.lo[1]),lamp:true,big:true}}).filter(Boolean);
+const CARROW_LIT=[...CARROW_PORT,...CARROW_BIG];
 
 // ---------- the pieces made here, into CARROW_G ----------
 const CARROW_G=[];
@@ -69,13 +79,10 @@ into(CARROW_G,()=>{
  oar('x',HW,-1,4.75,.75,2.3);oar('x',HW,-1,5.95,9.95,2.3);
  photo('x',HW,-1,6.65,1.72,.48,.31,U('ph1'));photo('x',HW,-1,7.95,1.72,.66,.31,U('team'));photo('x',HW,-1,9.25,1.72,.48,.31,U('ph2'));
  photo('x',-HW,1,33.75,1.72,.46,.30,U('ph2'));photo('x',-HW,1,35.25,1.72,.46,.30,U('ph1'));
- // --- the common room: a looking-glass over the fire where North Hall has the star chart; the crews stacked where it hangs hunting prints ---
- {const B=oW('x',6.62,-1,25),z0=1.25,z1=2.58,w=1.02;pic('x',6.62,-1,.022,25,(z0+z1)/2,w,z1-z0,60);
-  for(const t of [-1,1]){B(0,.06,t*w/2,t*(w/2+.075),z0-.02,z1+.075,5);B(0,.06,-w/2-.075,w/2+.075,t<0?z0-.02:z1,t<0?z0+.03:z1+.075,5);B(0,.075,t*(w/2+.02),t*(w/2+.045),z0,z1+.05,5)}
-  lathe([[.001,0],[.03,.01],[.045,.05],[.03,.09],[.012,.1],[.02,.14],[.001,.17]],(p,q,h)=>[6.58+p,25+q,z1+.075+h],5,14)}
+ // --- the common room: the crews stacked where North Hall hung hunting prints ---
  photo('y',LY1,-1,2.75,2.3,.6,.38,U('ph1'));photo('y',LY1,-1,2.75,1.84,.8,.39,U('team'));photo('y',LY1,-1,2.75,1.38,.6,.38,U('ph2'));
  // --- a brass picture light over each old Carrow man: a plate on the frame's top rail, two swan-neck arms, a long hood with the warm slit of the bulb under it ---
- for(const P_ of CARROW_PORT){const {x:pos,dir,y:c,top}=P_,w=min(.62,P_.w*.8),z=top+.08,B=oW('x',pos,dir,c),Q=(d,t,zz)=>ow('x',pos,dir,c+t,d,zz),X=d=>pos+dir*d;
+ for(const P_ of CARROW_LIT){const {x:pos,dir,y:c,top}=P_,w=P_.big?min(.95,P_.w*.6):min(.62,P_.w*.8),z=top+.08,B=oW('x',pos,dir,c),Q=(d,t,zz)=>ow('x',pos,dir,c+t,d,zz),X=d=>pos+dir*d;
   B(0,.014,-.05,.05,z-.075,z+.005,5);
   for(const t of [-w*.3,w*.3])tube([Q(.012,t,z-.03),Q(.05,t,z-.005),Q(.1,t,z+.03),Q(.15,t,z+.045),Q(.17,t,z+.04)],.0065,5,6);
   sheet(12,1,(u,v)=>{const q=-.25*PI+u*1.5*PI;return [X(.175+.034*cos(q)),c-w/2+w*v,z+.04+.03*sin(q)]},5);       // the hood, open underneath
@@ -84,6 +91,47 @@ into(CARROW_G,()=>{
  // --- a green-shaded brass reading lamp on the chest of drawers at the far end, as in a club library ---
  {const x=HW-.31,y=38.45+.38,z0=1.215;lathe([[.001,0],[.075,0],[.08,.012],[.07,.022],[.03,.03],[.014,.045],[.012,.3],[.02,.31],[.02,.33],[.001,.33]],up(x,y,z0),5,16);
   tube([[x,y,z0+.32],[x-.03,y,z0+.36],[x-.1,y,z0+.37]],.008,5,6);sheet(16,1,(u,v)=>{const q=u*PI*2,r=.13-.04*v;return [x-.12+r*cos(q)*.65,y+r*sin(q)*1.25,z0+.33+.06*v]},61)}
+ // --- every picture Carrow hangs hangs from the picture rail: two cords from the frame's top to brass hooks on the rail (the founder over the fire hangs on a hook) ---
+ for(const P_ of [...CARROW_PORT.filter(q=>q.cord),...CARROW_PRINTS]){const {x:pos,dir,y:c,top}=P_,rail=(P_.low?FL:0)+2.645;
+  for(const t of [-1,1]){const q=t*P_.w*.36;tube([ow('x',pos,dir,c+q,.014,top-.05),ow('x',pos,dir,c+q*.55,.028,rail-.01)],.0032,36,5);
+   lathe([[.001,.012],[.012,.006],[.013,-.004],[.001,-.008]],(k,b,g)=>{const S=ow('x',pos,dir,c+q*.55+k,.05+g,rail+b);return S},5,8)}}
+ // --- the window seats: their fronts in buttoned green hide, a row of brass studs along the top and the foot ---
+ for(const c of BAYS){const x=-HW+.016;px(x,1,c-.87,c+.87,.11,.335,67);
+  for(const z of [.325,.115])for(let y=c-.85;y<=c+.851;y+=.042)lathe([[.001,.0065],[.006,.0052],[.0072,.002],[.0074,0]],(a,b,h)=>[x+h,y+a,z+b],5,6)}
+ // --- the console in the corridor: a silver tray with a decanter of whisky and two cut tumblers where North Hall keeps a bronze ---
+ {const con=props.placed.find(q=>q.name==='console'&&q.z<50),zt=con?con.hi[2]:.95,x=-HW+.38,y=24.42;
+  box(x-.13,y-.2,zt,x+.13,y+.2,zt+.008,64);for(const [a,b,c_,d] of [[-.13,-.2,.13,-.19],[-.13,.19,.13,.2],[-.13,-.2,-.12,.2],[.12,-.2,.13,.2]])box(x+a,y+b,zt+.008,x+c_,y+d,zt+.024,64);
+  // the spirit shows through the cut body (drawn as the body), the glass above it
+  lathe([[.001,0],[.046,0],[.052,.01],[.054,.05],[.0535,.105],[.001,.105]],up(x-.03,y-.07,zt+.008),63,14);
+  lathe([[.0535,.105],[.052,.12],[.044,.15],[.02,.17],[.016,.2],[.019,.215],[.016,.22],[.001,.22]],up(x-.03,y-.07,zt+.008),62,14);
+  lathe([[.001,0],[.016,0],[.024,.015],[.026,.03],[.02,.045],[.001,.05]],up(x-.03,y-.07,zt+.226),62,10);          // its stopper
+  for(const [dx,dy,f] of [[.06,.06,.4],[.05,.14,.15]]){const hl=.012+.07*f;lathe([[.001,0],[.031,0],[.033,.012]],up(x+dx,y+dy,zt+.008),62,8);lathe([[.033,.012],[.0335,hl],[.001,hl]],up(x+dx,y+dy,zt+.008),63,12);
+   lathe([[.0335,hl],[.036,.088],[.033,.09],[.031,.075]],up(x+dx,y+dy,zt+.008),62,8)}}
+ // --- the common room: a game half played (three men already taken, by the board), a cut-glass ashtray, the evening paper folded on the table ---
+ {const T=props.placed.find(q=>q.name==='coffee_table'&&q.z<50),zt=T?T.hi[2]-.005:.395,pawn=[[.001,0],[.013,0],[.013,.005],[.009,.009],[.0055,.024],[.0095,.028],[.0045,.032],[.0075,.038],[.001,.045]];
+  lathe(pawn,up(3.98,24.66,zt),68,10);lathe(pawn,up(3.96,24.74,zt),68,10);lathe([[.001,0],[.015,0],[.015,.006],[.01,.01],[.007,.03],[.012,.036],[.012,.052],[.008,.058],[.001,.06]],up(4.74,25.38,zt),29,10);
+  lathe([[.001,0],[.05,0],[.062,.006],[.066,.026],[.056,.03],[.05,.012],[.001,.012]],up(4.7,24.66,zt),62,8);box(4.66,24.655,zt+.024,4.74,24.665,zt+.03,35);
+  const nx=3.92,ny=25.12,a=.34,cs=cos(a),sn=sin(a),P=(u,v,dz)=>[nx+cs*u*.3-sn*v*.22,ny+sn*u*.3+cs*v*.22,zt+dz];
+  sheet(6,3,(u,v)=>P(u,v,.006+.007*Math.sin(u*PI)*(1-.6*v)),8,(u,v)=>[u*.25,v*.25*.73])}
+ // the morning's paper, read and left on the window seat by Room 4
+ {const nx=-2.08,ny=17.42,zt=.462,a=-.5,cs=cos(a),sn=sin(a),P=(u,v,dz)=>[nx+cs*u*.22-sn*v*.3,ny+sn*u*.22+cs*v*.3,zt+dz];sheet(5,4,(u,v)=>P(u,v,.008*Math.sin(v*PI)),8,(u,v)=>[.25+u*.25,v*.25])}
+ // --- a wind-up gramophone where North Hall's stand has the lion: oak case, the black disc, a brass horn turned to the room ---
+ {const st=props.placed.find(q=>q.name==='plant_stand'&&q.z<50&&abs(q.x-2.24)<.2&&abs(q.y-(LY1-.4))<.2),x=2.24,y=LY1-.4,z=st?st.hi[2]:.76;
+  box(x-.16,y-.16,z,x+.16,y+.16,z+.12,13);box(x-.165,y-.165,z+.12,x+.165,y+.165,z+.135,13);lathe([[.001,0],[.13,0],[.13,.004],[.001,.006]],up(x,y,z+.135),29,24);
+  lathe([[.001,0],[.02,0],[.02,.008],[.001,.01]],up(x,y,z+.139),20,8);tube([[x+.13,y+.1,z+.14],[x+.13,y+.1,z+.17],[x+.07,y+.04,z+.165],[x+.035,y+.01,z+.148]],.006,5,6);
+  box(x+.165,y-.01,z+.05,x+.2,y+.01,z+.07,5);tube([[x+.2,y,z+.06],[x+.2,y+.05,z+.06]],.005,13,6);
+  tube([[x+.1,y+.12,z+.135],[x+.1,y+.12,z+.2],[x+.08,y+.06,z+.33],[x+.04,y-.06,z+.43],[x,y-.2,z+.5],[x-.02,y-.33,z+.54]],[.011,.013,.024,.05,.095,.15],5,18)}
+ // --- the brass inkwell and its pen on the chest of drawers between the cups ---
+ {const x=4.38,y=LY1-.5,z=1.215;box(x-.11,y-.07,z,x+.11,y+.07,z+.012,5);lathe([[.001,0],[.032,0],[.034,.03],[.02,.045],[.012,.05],[.001,.052]],up(x-.04,y,z+.012),62,10);
+  lathe([[.001,0],[.016,0],[.016,.012],[.001,.014]],up(x-.04,y,z+.05),5,10);tube([[x+.03,y-.04,z+.022],[x+.09,y+.03,z+.018]],.0045,29,6)}
+ // --- a wooden racquet left against the wall by Fitz's door, its head in the press ---
+ {const x0=-HW+.04,y=33.32,B=[x0+.1,y,.02],T=[x0+.012,y,.68],ax=norm(sub(T,B)),L=hypot(...sub(T,B)),at=s_=>B.map((v,i)=>v+ax[i]*s_),hc=at(L-.17),
+   rim=[];for(let i=0;i<=24;i++){const q=i/24*2*PI;rim.push(hc.map((v,k)=>v+ax[k]*.165*cos(q)+(k===1?.118*sin(q):0)))}
+  tube(rim,.009,65,6);tube([at(0),at(.3)],[.016,.014],29,8);tube([at(.3),at(L-.335)],.011,65,8);for(const t of [-1,1])tube([at(L-.43),hc.map((v,k)=>v+ax[k]*-.15+(k===1?t*.06:0))],.007,65,6);
+  for(let i=-4;i<=4;i++){const d=i*.025,e=.118*Math.sqrt(max(0,1-(d/.165)**2)),f=.165*Math.sqrt(max(0,1-((i*.023)/.118)**2));tube([hc.map((v,k)=>v+ax[k]*d+(k===1?-e:0)),hc.map((v,k)=>v+ax[k]*d+(k===1?e:0))],.0015,66,3);
+   tube([hc.map((v,k)=>v-ax[k]*f+(k===1?i*.023:0)),hc.map((v,k)=>v+ax[k]*f+(k===1?i*.023:0))],.0015,66,3)}
+  // the press: a trapezoid of laminated wood clamped over the head with four brass wing nuts
+  for(const d of [-.012,.012]){const o=[d,0,0],Q=(s_,t)=>at(s_).map((v,k)=>v+o[k]+(k===1?t:0));tube([Q(L-.36,-.06),Q(L-.36,.06),Q(L+.005,.13),Q(L+.005,-.13),Q(L-.36,-.06)],.008,13,4)}}
 });
 ENV.carrowGeo=CARROW_G;
 
@@ -97,7 +145,7 @@ for(const l of lamps){const [x,y,z]=l.p;let k=1;
  else if(abs(x-4.35)<.01&&abs(y-25)<.01)k=.55;                                                          // the common room's chandelier
  if(k!==1)CARROW_LAMP.push([l,l.i,l.i*k])}
 for(const g of glows)if(abs(g.p[0])<.01&&abs(g.p[2]-(HT-.64))<.02||abs(g.p[0]-4.35)<.01&&abs(g.p[1]-25)<.01&&g.r>.9)CARROW_GLOW.push([g,g.c,g.c.map(v=>v*.45)]);
-for(const P_ of CARROW_PORT){const L=out('x',P_.x,P_.dir,P_.y,.34,P_.top-.06);carrowLamp(L,.42,WARM,!P_.low);glows.push({p:out('x',P_.x,P_.dir,P_.y,.17,P_.top+.1),r:.22,c:[0,0,0]});CARROW_GLOW.push([glows[glows.length-1],[0,0,0],[.55,.4,.23]])}
+for(const P_ of CARROW_LIT){const L=out('x',P_.x,P_.dir,P_.y,.34,P_.top-.06);if(P_.lamp)carrowLamp(L,P_.big?.5:.42,WARM,!P_.low);glows.push({p:out('x',P_.x,P_.dir,P_.y,.17,P_.top+.1),r:.22,c:[0,0,0]});CARROW_GLOW.push([glows[glows.length-1],[0,0,0],[.55,.4,.23]])}
 carrowLamp([HW-.5,38.83,1.5],.8,[1,.8,.5]);
 ENV.carrowNL=()=>[lamps.length,NL,CARROW_LAMP.length];
 function carrowLight(){for(const [l,n,c] of CARROW_LAMP)l.i=CARROW?c:n;for(const [g,n,c] of CARROW_GLOW)g.c=CARROW?c:n}
@@ -142,7 +190,13 @@ const CARROW_CUT=(()=>{const P=props.placed,B=[];let n=0;
 const CARROW_GLSL=`
  if(carrow>.5){
   // the walls: dark mahogany, raised and fielded panels from the chair rail up to the picture rail, and over it a frieze of dark green flock up to the cornice
-  if(k==0){float z=w.z;if(z<2.64){vec2 s=vec2(.62,1.54),q=vec2(mod(al+.07,.62),z-1.075);base=wood(vec2(z*.7,al*.42),vec3(.17,.054,.03))*(z>1.075?panel(q,s):1.);gloss=.42;sh=44.;}
+  if(k==0){float z=w.z;if(z<2.64){vec2 s=vec2(.62,1.54),q=vec2(mod(al+.07,.62),z-1.075);float pid=floor((al+.07)/.62);
+    // each panel its own board, a shade lighter or darker, with a flame figure up its middle; the wood rubbed paler just over the chair rail by shoulders and hands
+    vec3 C=vec3(.17,.054,.03)*(.86+.28*h(vec2(pid,floor(abs(N.x)>.5?w.x:w.y))));float fig=fbm(vec2((al-pid*.62)*3.4+z*.3+pid*1.7,z*.85));
+    base=wood(vec2(z*.7,al*.42),C)*(.84+.34*fig)*(z>1.075?panel(q,s):1.);base*=1.+.3*smoothstep(.24,.0,abs(z-1.17))*fbm(vec2(al*5.,z*14.));
+    // where pictures hung once and hang no longer: a paler, unfaded oblong with a line of dust round it (over the far chest of drawers; by the front doors)
+    float fd=0.;if(abs(w_.x-1.8)<.02)fd=1.-smoothstep(-.015,.015,max(abs(w.y-38.45)-.31,abs(z-2.04)-.38));if(abs(w_.x+8.15)<.02)fd=max(fd,1.-smoothstep(-.015,.015,max(abs(w.y+11.3)-.25,abs(z-1.85)-.31)));
+    base=mix(base,base*1.55+vec3(.01,.005,.002),fd*.75);base*=1.-.25*fd*(1.-smoothstep(.0,.012,abs(max(abs(w.y-38.45)-.31,abs(z-2.04)-.38))));gloss=.42;sh=44.;}
    else{base=vec3(.026,.058,.038)*(.75+.5*fbm(vec2(al,z)*7.));gloss=.04;}}
   // the dado, the mouldings, the beams: the same mahogany
   else if(k==1||k==13){base*=vec3(.5,.34,.32);gloss*=1.5;}
@@ -159,9 +213,20 @@ const CARROW_GLSL=`
   else if(k==24){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.3,.30,.22)*l;}
   else if(k==28){base=vec3(.03,.095,.058)*(.82+.3*fbm(vec2(al*9.,w.z*3.)));base+=vec3(.02,.07,.045)*pow(1.-abs(dot(N,V)),2.5);base=mix(base,vec3(.5,.36,.13),step(.05,uv.y)*step(uv.y,.085)+step(.11,uv.y)*step(uv.y,.118));}
   // the runners in the corridor and on the stairs: oxblood, the pattern's light parts going to old gold
-  else if(k==31||k==39){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.45,.29,.21)*l*.92+vec3(.09,.06,.015)*smoothstep(.28,.5,l);}
+  else if(k==31||k==39){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.45,.29,.21)*l*.92+vec3(.09,.06,.015)*smoothstep(.28,.5,l);
+   // forty years of boys down the middle of it: the pile worn flat and paler where the feet go, the pattern going grey
+   if(k==31&&w.z<.02){float wr=smoothstep(.5,.06,abs(w.x+.08*sin(w.y*.7)))*(.5+.5*fbm(w.xy*vec2(2.2,.3)));base=mix(base,vec3(l*1.2,l*.8,l*.66)+vec3(.025,.014,.008),wr*.5);}}
+  // the brass kick plates at the foot of the doors: dulled and scored by forty years of shoes
+  else if(k==5&&w.z<.27&&abs(abs(w_.x)-1.8)<.09&&w_.y>0.){float sc=fbm(vec2(w.y*70.,w.z*12.));base=vec3(.44,.30,.11)*(.5+.55*sc)*(1.-.4*step(.82,fract(w.y*41.+sc*4.+w.z*9.)));gloss=.45;sh=18.;emit=vec3(.03,.02,.008);}
   // the window seats: buttoned green leather
-  else if(k==14){base=vec3(.032,.088,.052)*(.85+.3*vn(w.xy*40.+w.z*30.))+vec3(.03,.06,.04)*pow(1.-abs(dot(N,V)),2.);gloss=.6;sh=30.;}
+  else if(k==14||k==67){base=vec3(.032,.088,.052)*(.85+.3*vn(w.xy*40.+w.z*30.))+vec3(.03,.06,.04)*pow(1.-abs(dot(N,V)),2.);gloss=.6;sh=30.;}
+  // the decanter's cut glass, the spirit in it and in the tumblers, the tray's silver, the racquet's ash and gut, the taken chessmen
+  else if(k==62){float f=pow(1.-abs(dot(N,V)),2.5);base=vec3(.012,.013,.014);gloss=1.6;sh=140.;emit=vec3(.12,.11,.095)*f+vec3(.016,.015,.013)+vec3(.018,.016,.014)*smoothstep(.3,.7,fract(atan(N.y,N.x)*1.27+w.z*14.));}
+  else if(k==63){float f=pow(1.-abs(dot(N,V)),2.);base=vec3(.15,.055,.012);gloss=1.4;sh=120.;emit=vec3(.06,.022,.004)*(.4+.9*f)+vec3(.05,.045,.04)*f;}
+  else if(k==64){base=vec3(.42,.42,.44)*(.8+.2*fbm(w.xy*40.));gloss=1.3;sh=60.;emit=vec3(.04,.04,.045)*(.5+.5*N.z);}
+  else if(k==65){base=wood(vec2(w.z*3.,al*2.),vec3(.5,.34,.19));gloss=.4;sh=40.;}
+  else if(k==66){base=vec3(.62,.58,.45);}
+  else if(k==68){base=vec3(.72,.66,.52)*(.9+.1*fbm(w.xy*60.));gloss=.6;sh=60.;}
   // the reading lamp's green glass shade, lit from inside
   else if(k==61){base=vec3(.02,.07,.035);gloss=1.2;sh=90.;emit=vec3(.04,.22,.09)*(.5+.6*pow(abs(dot(N,V)),2.));}
   else if(k==60){vec3 r=reflect(-V,N);float up=r.z;
@@ -232,4 +297,16 @@ function carrowArt(x){const R=CARROW_ART,F=(px,w='bold',f='Georgia,"Times New Ro
   note(60,280,180,130,'#5c1113',.025,(nw,nh)=>{x.fillStyle='#d8b25a';F(14);x.fillText('HEAD OF THE RIVER',nw/2,30);F(11,'normal');x.fillText('Regatta · the boathouse',nw/2,50);x.fillRect(30,62,nw-60,2)});
   note(268,236,200,96,'#f1ead6',-.02,(nw,nh)=>{x.fillStyle='#1d2545';F(13);x.fillText('CHAPEL · SUNDAY 9',nw/2,30);lines(nw,3,46)});
   note(300,352,150,110,'#efe4b8',.05,(nw,nh)=>{x.fillStyle='#3a220f';F(12);x.fillText('SQUASH LADDER',nw/2,30);lines(nw,4,46)})});
+ // two newspapers: Saturday's front page folded to the top half (cell 0, the table's) and the sports pages (cell 1, the window seat's)
+ const paper=(r,f)=>area(r,(w,h)=>{x.fillStyle='#e4ddca';x.fillRect(0,0,w,h);for(let i=0;i<1400;i++){x.fillStyle=`rgba(${rnd()<.5?'60,50,40':'255,250,235'},${.07*rnd()})`;x.fillRect(rnd()*w,rnd()*h,2,2)}f(w,h);
+  x.fillStyle='rgba(90,70,40,.12)';x.fillRect(0,h*.5-2,w,4)});
+ const col=(x0,y0,cw,n,lh=9)=>{x.fillStyle='rgba(30,28,26,.62)';for(let i=0;i<n;i++)x.fillRect(x0,y0+i*lh,cw*(i%7===6?.55:.92+.08*rnd()),3)};
+ paper([0,0,512,512],(w,h)=>{x.fillStyle='#16130f';x.textAlign='center';F(46,'bold','"Old English Text MT","Engravers MT",Georgia,serif');x.fillText('The Coast Chronicle',w/2,44);
+  x.fillRect(20,72,w-40,2);F(12,'normal');x.fillText('SATURDAY, OCTOBER 14  ·  FIFTY CENTS',w/2,84);x.fillRect(20,92,w-40,1);
+  F(30,'bold');x.fillText('FOG HOLDS ON THE COAST ROAD',w/2,126);F(15,'italic');x.fillText('Highway crews close two miles above the cove overnight',w/2,150);
+  for(let c=0;c<4;c++)col(24+c*120,168,108,c===1?8:20);x.fillStyle='#5b564c';x.fillRect(144,168,228,96);x.fillStyle='#3a362f';x.fillRect(144,226,228,38);x.fillStyle='#7c776a';x.beginPath();x.moveTo(150,226);x.lineTo(220,190);x.lineTo(290,214);x.lineTo(370,180);x.lineTo(370,226);x.fill();
+  col(24,360,230,12);col(268,360,220,12)});
+ paper([512,0,1024,512],(w,h)=>{x.fillStyle='#16130f';x.textAlign='left';F(26,'bold');x.fillText('SPORTS',22,34);x.fillRect(20,46,w-40,3);F(22,'bold');x.fillText('Academy eight takes the cup',22,78);
+  F(13,'italic');x.fillText('A length clear of St. Ignatius on a flat river',22,98);x.fillStyle='#55504a';x.fillRect(22,112,250,140);x.fillStyle='#2c2925';x.fillRect(22,200,250,4);for(let i=0;i<8;i++)x.fillRect(40+i*28,186,6,14);
+  col(290,112,200,16);col(22,268,150,22);col(186,268,150,22);col(350,268,140,22)});
  x.restore()}

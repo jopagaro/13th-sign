@@ -293,7 +293,8 @@ function rideStep(dt){for(let i=RIDES.length-1;i>=0;i--){const R_=RIDES[i],n=R_.
   rideAt(R_,k);
   if(R_.t>=R_.dur){if(R_.out){if(me){player.sitZ=undefined}else n.clip='idle';R_.ph='clear';R_.walk=0}
    else{if(!me)n.clip='sit';R_.ph='shut'}}continue}
- if(R_.ph==='clear'){if(!R_.cl)R_.cl=CARS.pt(c,I.stand[0]-.65,I.stand[1]);rideWalk(R_,R_.cl,'shut',dt);continue}
+ if(R_.ph==='clear'){if(!R_.cl){let k=.65;const inBox=q=>BOXES.some(([x0,y0,x1,y1])=>q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1);while(k<1.4&&inBox(CARS.pt(c,I.stand[0]-k,I.stand[1])))k+=.05;R_.cl=CARS.pt(c,I.stand[0]-k,I.stand[1])}   // out past the door's swing, and past the car's blocking box (else the push out of it is a snap once he is on his feet)
+ rideWalk(R_,R_.cl,'shut',dt);continue}
  if(R_.ph==='shut'){R_.ph='closing';c.doorTo=0;try{window.Sound13&&Sound13.door&&Sound13.door('close',{})}catch(e){}R_.close=R_.out?.5:.7;continue}
  if((R_.close-=dt)<=0){RIDES.splice(i,1);if(!R_.out)n.off=1;else if(me){player.sitting=false;player.sitZ=undefined;player.z=floorZ(player.x,player.y)}R_.then&&R_.then()}}}
 // outside: Marina by the silver car

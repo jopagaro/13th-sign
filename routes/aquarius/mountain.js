@@ -4,14 +4,15 @@
 // stands, houseboats, a basin of moored boats; Naomi's shop is its old machine shop. Bay Area colours: faded barn red, white-wash, weathered grey timber, rust.
 function signBoard(s,x,row,w=1.6,h=.62,z=1.6){const F=K.frame(s,x);for(const u of [-w*.7,w*.7])K.post(F(u,.06,-.6),F(u,.06,z+h),.05,ASH,5);K.q(F(-w,-.04,z+h),F(w,-.04,z+h),F(w,-.04,z),F(-w,-.04,z),[1,1,1],6,rowUV(row));K.q(F(-w,.02,z+h),F(w,.02,z+h),F(w,.02,z),F(-w,.02,z),ASH,16)}
 const BOATC=[[.92,.90,.84],[.16,.26,.42],[.86,.82,.70],[.62,.14,.11],[.30,.44,.38],[.95,.93,.88],[.20,.22,.26]],ANTI=[[.42,.14,.12],[.14,.18,.30],[.18,.20,.22]];
-const SHEDC=[[.62,.27,.21],[.80,.78,.72],[.52,.58,.56],[.70,.52,.36],[.58,.62,.66]],RUST=[.52,.40,.33],PILE=[.36,.31,.27];
+const SHEDC=[[.54,.25,.20],[.72,.70,.64],[.44,.48,.45],[.56,.44,.32],[.48,.50,.52]]   // w3-coast: weathered (was [.62,.27,.21],[.80,.78,.72],[.52,.58,.56],[.70,.52,.36],[.58,.62,.66])
+,RUST=[.52,.40,.33],PILE=[.36,.31,.27];
 // a frame at road point (s, x) standing on the ground (or at z), turned rot from the road's heading; u across, v along
 const onG=(s,x,rot=0,z)=>{const o=at(s,x);o[2]=z??ground(o[0],o[1]);return K.frameAt(o,heading(s)+rot)};
 // a hull: F has u across, v along (bow at +v), z up from the keel's foot. L long, B beam, D from the keel's foot to the sheer amidships. o.kind: 'sail' (fin keel,
 // rudder, maybe a mast), 'work' (a wheelhouse forward of the middle), 'launch' (low cabin aft). Colours: o.top the topsides, o.anti the bottom, a stripe between.
 function hull(F,L,B,D,o={}){const {q4,post,box}=K,N=10,M=6,top=o.top||BOATC[0],anti=o.anti||ANTI[0],wl=o.wl??D*.42,str=o.stripe||[.86,.84,.80];
  const half=t=>B/2*max(.02,1-((t-.42)/(t<.42?.70:.58))**2)**.6,keel=t=>D*(o.kind==='sail'?.32:.10)+D*.55*sm(.66,1,t)**1.6,sheer=t=>D*(1+.22*(t-.45)**2*4*(t>.45?1.4:.5)),P=(t,f,e)=>{const b=half(t),k=keel(t),h=sheer(t);return F(e*b*sin(f*PI/2)**.55,(t-.5)*L,k+(h-k)*(1-cos(f*PI/2))**.9)};
- const col=z=>z<wl-.04?anti:z<wl+.12?str:top;
+ const col=z=>z<wl-.04?anti:z<wl+.03?[.16,.17,.10]:z<wl+.12?str:z<wl+.2?mulc(top,.82):top;   // w3-coast: a band of weed at the waterline, the topsides grubby just above it
  for(let i=0;i<N;i++)for(let j=0;j<M;j++)for(const e of [-1,1]){const t0=i/N,t1=(i+1)/N,f0=j/M,f1=(j+1)/M,a=P(t0,f0,e),b=P(t1,f0,e),c=P(t1,f1,e),d=P(t0,f1,e),cz=F(0,0,0)[2],zc=(a[2]+c[2])/2-cz;
   if(e>0)q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],col(zc),16);else q4(b,a,d,c,[0,0],[0,0],[0,0],[0,0],col(zc),16)}
  // the transom and the deck

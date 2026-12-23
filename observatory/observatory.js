@@ -71,6 +71,7 @@ ZONES.forEach((Z,zi)=>{const [x0,y0,x1,y1]=Z.b,sc=(p,i,rr_,z)=>{if(!Z.from.inclu
  const own=lamps.find(l=>l.z===zi&&l.key);Z.key=own?[...own.p,1]:[0,0,0,0];Z.DV=new Float32Array(ND*4);Z.D.forEach((d,i)=>Z.DV.set(d.slice(0,4),i*4));Z.LV=new Float32Array(NL*4);Z.LCV=new Float32Array(NL*4);Z.L.forEach((l,i)=>Z.LCV.set([...l.c,l.r],i*4))});
 
 /*#sky.js*/
+/*#farworld.js*/
 /*#shade.js*/
 // ---------- people ----------
 const b64=s=>{if(typeof s!=='string')return s;const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a},info={dur:{}};
@@ -86,7 +87,7 @@ function makeChar(x,y,h,l){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0
 function animate(c,dt){NPC.step(c,dt)}
 // change what someone is doing without a jump
 function play(c,clip){if(c.clip===clip)return;c.clip0=c.clip;c.idle0=c.idle;c.clip=clip;c.idle=0;c.mixT=0}
-/*#carpath.js*/
+/*#carpath.js*/   // motion-cars: ../routes/shared/carpath.js, for Marina's pull-out (build.py)
 /*#cars.js*/
 /*#cast.js*/
 const chars=[player,...npcs];
@@ -286,6 +287,9 @@ function draw(){const q=min(devicePixelRatio||1,2)*quality,w=cv.clientWidth*q|0,
  gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,starTex);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,landTex);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,liveTex);gl.activeTexture(gl.TEXTURE0);
  gl.useProgram(hallPr.p);hinge(hallPr);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1i(hallPr.u.decor,0);gl.uniform1i(hallPr.u.stars,5);gl.uniform1i(hallPr.u.land,6);gl.uniform1i(hallPr.u.live,7);gl.uniform1f(hallPr.u.dimK,.35+.65*LIGHT.dim);gl.uniform1f(hallPr.u.skyRot,LIGHT.sky);gl.uniform1f(hallPr.u.fogA,LIGHT.fog);gl.uniform1f(hallPr.u.scrOn,LIGHT.screenOn??1);
  scene(vp,view,c.eye,NOCLIP,see,c,0);
+ // w3-farworld: the far world (routes/shared/farworld.js) past the mountain's edge, in front of the painted sky sphere (R 1800): the strait, Port Aurelia's lights, the bridge
+ if(typeof FARWORLD==='object'&&see.includes(OUT)){const fo=smoothstep(.14,.9,LIGHT.fog);FARWORLD.page('observatory',{vp,eye:c.eye,proj:[2600.12/2599.88,2*2600*.12/2599.88],d0:1650,top:1790,nr:[700,300],res:[cv.width,cv.height],focus:1/Math.tan(c.fov/2),
+  light:{preset:'night',hazeA:[.030,.040,.068],hazeS:[.030,.040,.068],vis:16000-13000*fo,exp:1.3}})}
  // mirrors and the polished floor: mark the sheet in the stencil, clear it, draw the scene again as seen from behind the glass, then lay the tinted sheet over it
  const sheet=(m,mode)=>{common(hallPr,vp,c.eye,NOCLIP);gl.uniform1i(hallPr.u.mode,mode);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.bindVertexArray(hallVao);for(const [z,f,n] of m.parts)if(see.includes(z)){zoneLight(hallPr,z);gl.drawArrays(gl.TRIANGLES,f,n)}};
  gl.enable(gl.STENCIL_TEST);let id=0;

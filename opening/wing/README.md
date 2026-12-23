@@ -31,6 +31,11 @@ From the game worktree, run the muted headless launcher with `PLAY.html` and `op
 - Materials: 67 is panelling, 68 is the basket-weave oak floor, 69 is marble (`light.glsl.js`).
 - Walk areas, floors and camera come from `GHAREAS`, `ghFloor` and `inGHC`, which `wing.js` uses.
 - The light grid reaches y 20.1 (`bake.mjs`).
+- **Paintings and furnishing (wing rooms pass, fix-school-2).** The pictures are the museum pack's own framed `pic_` props. Each room has a hanging list: `GHHANG` (greathall.js: eight headmasters, the founder, Nevada Falls), `LRHANG` (longroom.js) and `CKHANG` (clockroom.js: the celestial prints, tilted). Each list gives id, wall, position, centre height, scale, picture light and roll. `hangLights` draws a brass picture light (plate, arm, hood, glow) with a baked lamp over each big picture; `hangPics` hangs the props at run time.
+  - Furniture oak is k 67 with uv.x −1 (`OAK`): figured grain, pores and rays (`ghOak` in clockroom.js `CK_FRAG`).
+  - The parquet has worn lanes and dark wax at the walls.
+  - The west windows have velvet curtains (`curtains`), and the high tables carry a decanter and a claret jug.
+  - Carpets: k 78 is the Kashan, k 79 the Five Medallion runner. They are sampled from the props' texture array (`ptex` on unit 3, bound in `wing.js` draw; `rugK/rugR/rugL` set by `ckProps` from `props.maps`).
 
 ## The clock room
 

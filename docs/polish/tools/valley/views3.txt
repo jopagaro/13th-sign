@@ -1,0 +1,2 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|sv|{"times":[2],"views":[["cows",[4560,4,4],[4600,105,6],55],["pier",[7690,2,4],[7740,-70,0],60],["creek",[5800,6,3],[5846,60,4],55],["euc",[4060,-2,2.5],[4150,30,8],60],["culvert",[960,-2,2.5],[985,-14,-2],60],["fennel",[3200,2,1.6],[3240,-14,0.5],60]]}
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|tv3|{"times":[2],"views":[["fence",[170,0,1.6],[260,-6,1],55],["fan",[230,0,2],[300,50,6],55],["roses",[1000,-4,1.5],[1030,8,0.8],55]]}

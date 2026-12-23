@@ -1,0 +1,2 @@
+routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=aquarius|aq|{"times":[3],"pilot":"routes/aquarius/pilot.js","drive":[150,400,800,1300,1800,2300,2800,3100,3300,3600,3900,4000],"post":"[r.s|0,finish,r.end,r.place||null]"}
+routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry|riv|{"times":[1,3,6],"pilot":"routes/rivalry/pilot.js","drive":[200,500,800,1100,1400,1700,2000,2300,2600,2900,3200,3500,3800,4100,1.0],"post":"[r.s|0,finish,r.end,r.place||null]"}

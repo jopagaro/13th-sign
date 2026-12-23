@@ -564,6 +564,16 @@ test('input: actions go to dialogue, then phone, then the scene', async () => {
   S.phone.enabled = false; assert.equal(S.phone.open(), false);
 });
 
+test('phone menu: Gears row switches the race gearbox, stored for every page', async () => {
+  const w = world(), { S } = w; S.phone.open(); S.input.inject('advance');
+  const row = () => S.phone.items().findIndex(it => it.id === 'gears'), label = () => S.phone.items()[row()].label;
+  assert.ok(row() >= 0); assert.equal(label(), 'Gears: Automatic');
+  for (let i = 0; i < 9 && S.phone.screen().sel !== row(); i++) S.input.inject('down');
+  S.input.inject('advance'); assert.equal(label(), 'Gears: Manual'); assert.equal(w.store.get('xiii.gearbox'), 'manual');
+  { const T = world({ store: w.store }).S; T.phone.open(); T.input.inject('advance'); assert.equal(T.phone.items().find(it => it.id === 'gears').label, 'Gears: Manual', 'the next page reads it'); }
+  S.input.inject('advance'); assert.equal(w.store.get('xiii.gearbox'), 'auto'); assert.equal(S.phone.screen().name, 'menu');
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { await fn(); console.log('ok   ' + name); }

@@ -22,7 +22,7 @@ def cluster(v, idx, cell):
     n = v['n'].astype(np.float64)
     ax = np.argmax(np.abs(n), 1); sg = np.sign(n[np.arange(len(n)), ax]).astype(int)
     face = ax * 2 + (sg > 0)
-    fine = np.isin(v['k'], (2, 6, 7, 16))   # chrome, the lamps and the dials keep their small shapes
+    fine = np.isin(v['k'], (2, 6, 7, 16, 19))   # chrome, the lamps, the dials and the lamp covers (r-cars) keep their small shapes
     q = np.floor(p / np.where(fine, cell * .3, cell)[:, None]).astype(np.int64)
     key = np.stack([q[:, 0], q[:, 1], q[:, 2], v['k'].astype(np.int64), face], 1)
     uk, inv = np.unique(key, axis=0, return_inverse=True)

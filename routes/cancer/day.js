@@ -210,11 +210,11 @@ void main(){
   float hard=smoothstep(.55,.85,vn2(vec2(zz*1.3,(p.x-p.y)*.01+4.)));
   vec3 rk=mix(vec3(.080,.072,.064),vec3(.150,.118,.080),smoothstep(.2,.8,bands));rk=mix(rk,vec3(.15,.095,.050),smoothstep(.6,.9,vn2(vec2(zz*.45,(p.x+p.y)*.012)))*.6);rk=mix(rk,vec3(.17,.155,.135),hard*.45);
   float run=vn2(vec2((p.x-p.y)*.55+(p.x+p.y)*.2,zz*.12))*.6+vn2(vec2((p.x-p.y)*1.9,zz*.4))*.4;
-  rk*=(.84+.24*thin2*(1.-hard))*(.75+.45*texture(road,vec2(p.x+p.y,zz*3.)*.07).r)*(.70+.5*run);
+  rk*=(.90+.14*thin2*(1.-hard))*(.80+.35*texture(road,vec2(p.x+p.y,zz*3.)*.07).r)*(.80+.32*run);   // w3-coast: the beds and runnels softer (the cut read as corrugated)
   rk=mix(rk,vec3(.22,.21,.20),smoothstep(.80,.93,vn2(vec2((p.x-p.y)*2.3,zz*.08)))*smoothstep(3.,8.,w.z)*.35);
   float lip=smoothstep(.95,.80,N.z)*smoothstep(.60,.80,N.z);rk=mix(rk,vec3(.12,.08,.045)*(.7+.6*g),lip*.5*(1.-co.a));
-  vec3 land=mix(c1,c2,co.a);al=mix(land,rk,st);
-  N=normalize(N+vec3(0.,0.,((thin2-.5)*.5+hard*.6-.2)*st)+vec3(g-.5,texture(road,p.yx*.27).r-.5,0.)*(.45-.25*st));
+  vec3 land=mix(c1,c2,co.a);al=mix(land,rk,st*(1.-.8*br*smoothstep(.25,.55,N.z)));   // w3-coast: coyote brush and grass hang on the cut's ledges
+  N=normalize(N+vec3(0.,0.,((thin2-.5)*.25+hard*.4-.13)*st)+vec3(g-.5,texture(road,p.yx*.27).r-.5,0.)*(.45-.25*st));
   // at the sea's edge: the wet band, the swash running up the sand and back, weed on the rocks
   float wz=w.z,sw=.22+.30*pow(max(sin(time*.66+p.x*.004+p.y*.003),0.),3.)+.12*sin(time*.31+p.y*.01);
   float wet=smoothstep(.85,.35,wz)*co.a;al*=1.-.55*wet;al=mix(al,al*vec3(.55,.75,.45),smoothstep(1.3,.6,wz)*smoothstep(.2,.6,wz)*(1.-smoothstep(.35,.65,co.g))*co.a*.8);
@@ -305,6 +305,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const list=visible();let u=use(envPr,TEX);DAYLIGHT.bind(u);bindArrays(u);gl.uniform1f(u.time,t);
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
  A2C(1);for(const c of list)if(!c.blend){dayFade(u,c);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}if(u.dyFade)gl.uniform2f(u.dyFade,1e9,1e9);A2C(0);
+ if(typeof FARWORLD==='object')FARWORLD.page('cancer',{skip:{bridge:1}});   // w3-farworld: the one far world (routes/shared/farworld.js)
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}
  u=use(airPr,['road']);gl.uniform1f(u.time,t);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);

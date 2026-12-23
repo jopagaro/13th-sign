@@ -384,6 +384,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
   gl.uniform3fv(u.air,air);gl.uniform4f(u.car,x,U,yaw,cw);gl.uniform1f(u.brake,brake);gl.uniform1f(u.rider,bike);gl.uniform1f(u.time,t);gl.uniform1f(u.plane,clip);
   gl.uniform4f(u.view,1/gl.drawingBufferWidth,1/gl.drawingBufferHeight,clip>-900||!deep?0:1,0);gl.uniform3fv(u.carP,p);gl.uniform3fv(u.carD,nose);
   for(const c of chunks){const d=hypot(c.c[0]-eye[0],c.c[1]-eye[1])-c.r;if(!(testing&&window.nocull)&&d>(c.near?far*.6:min(c.sight,far*(c.sight>900?3:1)))||c.near&&clip>-900&&d>45&&!(testing&&window.nocull)||!inView(c.c,c.r,clip>-900?clip:undefined))continue;gl.bindVertexArray(c.vao);gl.drawElements(gl.TRIANGLES,c.n*6,gl.UNSIGNED_INT,0)}
+  if(clip<=-900&&typeof FARWORLD==='object')FARWORLD.page('gemini',{vp:M,eye:E});   // w3-farworld: the one far world beyond the city (routes/shared/farworld.js)
   u=use(airPr,['road']);gl.uniformMatrix4fv(u.vp,false,M);gl.uniform3fv(u.eye,E);gl.uniform3fv(u.rt,right);gl.uniform1f(u.time,t);gl.uniform1f(u.plane,clip);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(puffVao);gl.drawArrays(gl.TRIANGLES,0,puffN);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
  };

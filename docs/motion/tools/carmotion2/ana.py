@@ -24,14 +24,14 @@ def rep(name,seq):
         fx,fy=c[3],c[4];fn=math.hypot(fx,fy) or 1
         slip=math.degrees(math.asin(max(-1,min(1,(fx*dy-fy*dx)/(fn*d)))))
         fwd=(fx*dx+fy*dy)/(fn*d)
-        if fwd<0: slip=180-abs(slip)
+        # reversing: asin already gives the angle off the tail (motion-cars: it used to report 180 minus it)
         ya=math.atan2(b[4],b[3]);yb=math.atan2(fy,fx);yr=(yb-ya+math.pi)%(2*math.pi)-math.pi
         ds=sc-sb;roll=ds/d if d>1e-3 else 0
         dirsign=1 if fwd>=0 else -1
         want=-math.atan(2.3*yr/d)/.23*dirsign if d>1e-3 else 0   # motion-cars: the kit's steer is + to the right (rz(-steer*.23)), a clockwise (negative) yaw rate; the audit's copy had it the other way
         if v0 is not None and dt<.1: worst['decel']=max(worst['decel'],(v0-v)/dt)
         v0=v
-        worst['slip']=max(worst['slip'],abs(slip) if abs(slip)<90 else 0)
+        if d>=.02: worst['slip']=max(worst['slip'],abs(slip) if abs(slip)<90 else 0)   # (carmotion-2: positions are logged to the centimetre: a step under 2 cm gives no slip worth the name)
         worst['yawjump']=max(worst['yawjump'],abs(math.degrees(yr)))
         worst['zjump']=max(worst['zjump'],abs(dz))
         if abs(roll*dirsign-1)>.35: worst['roll_bad']+=1

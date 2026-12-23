@@ -1,0 +1,2 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|g4a|{"times":[2],"views":[["gates",[9458,-6.5,2.6],[9500,0,1.2],40]]}
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|g4b|{"times":[2],"pre":"for(const c of chunks)if(c.far>=40000)c.hide=()=>true;1","views":[["gates",[9458,-6.5,2.6],[9500,0,1.2],40]]}

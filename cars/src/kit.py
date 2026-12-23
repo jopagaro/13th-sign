@@ -15,6 +15,59 @@ def mesh(points,faces,mats,smooth=True):
  n=len(B.v);B.v.extend(points)
  for f,m in zip(faces,mats):
   B.f.append([x+n for x in f]);B.mat.append(mat(m));B.s.append(smooth);B.uv.extend([(0,0)]*len(f))
+# ---- r-cars (racing wave, 23 Dec): shared detail for every kit car ----
+# k 19: a clear lamp cover (engine.js draws it as thin glass: mostly see-through, a reflection by Fresnel), exported with the glass
+cover=M('Lamp cover • clear','dfe6ee',.6,19);tailcover=M('Lamp cover • red','b07070',.6,19)
+discm=M('Brake disc','6a6764',.3,3);hatm=M('Disc hat','26262a',.2,1);drillm=M('Disc • drilling','08080a',.02,0)
+grooves=M('Tyre • tread groove','08070a',.01,0);wallm=M('Tyre • wall band','2c2a33',.02,0)
+platech=M('Plate • letters','16224a',.05,0);platered=M('Plate • script','8e1a1e',.05,0)
+CALIPER='8a1218'   # a car without its own `calip` material gets this colour (gt.py: S CALIP)
+LASTW=None         # the last wheel mkwheel built (r, half width, rim radius, side, face): done() hangs its caliper on the same hub
+def caliper_(w,front,m):
+ # a fixed four-pot caliper round the top of the disc, behind the axle: it steers with the hub and never turns with the wheel
+ r,ww,rr,side,off=w;di=off-side*.078;R0=rr*.84;a=pi*(.86 if front else .80)
+ rows=[]
+ for k in range(9):
+  b=a+(k/8-.5)*.66;u=Y*cos(b)+Z*sin(b)
+  rows.append([X*(di-side*.034)+u*(R0-.040),X*(di-side*.034)+u*(R0+.010),X*(di+side*.030)+u*(R0+.010),X*(di+side*.030)+u*(R0-.040)])
+ for j in range(3):grid([q[j:j+2] for q in rows],m,smooth=False)
+ for j in (0,8):B.patch(rows[j],[(0,1,2,3)],m,False)
+ for k in (-1,1):
+  b=a+k*.24;u=Y*cos(b)+Z*sin(b);tube(X*(di-side*.038)+u*(R0-.004),X*(di+side*.034)+u*(R0-.004),.0055,polish,6)
+ # the maker's band across the face: a pale stripe
+ b0=a-.20;b1=a+.20;grid([[X*(di+side*.0305)+(Y*cos(lerp(b0,b1,i/6))+Z*sin(lerp(b0,b1,i/6)))*q for i in range(7)] for q in (R0-.022,R0-.010)],'d8d4cc',smooth=False)
+_done0=done
+def done(name,parent=None,loc=O):
+ global LASTW
+ o=_done0(name,parent,loc)
+ if LASTW and parent is not None and parent.name.startswith('Hub') and not name.startswith('@'):
+  PENDING.append((LASTW,parent));LASTW=None   # built at export, after every other part, so the part numbers pages rely on (doors: 10 body, 11 roof, 12 interior) stay as they were
+ return o
+PENDING=[]
+def calipers_():
+ g=globals()
+ if 'calip' not in g:g['calip']=M('Caliper',g.get('CALIP') or CALIPER,.2,1)
+ for w,parent in PENDING:caliper_(w,'front' in parent.name,g['calip']);_done0('@caliper',parent)
+ PENDING.clear()
+# plates: a stroke font (x 0..4, y 0..6) for the numbers on the plates; California-style, a red script line along the top
+GLYPH={'0':[[(0,0),(4,0),(4,6),(0,6),(0,0)],[(0,0),(4,6)]],'1':[[(1,5),(2,6),(2,0)],[(1,0),(3,0)]],'2':[[(0,6),(4,6),(4,3),(0,3),(0,0),(4,0)]],'3':[[(0,6),(4,6),(4,0),(0,0)],[(1,3),(4,3)]],
+ '4':[[(0,6),(0,3),(4,3)],[(3,6),(3,0)]],'5':[[(4,6),(0,6),(0,3),(4,3),(4,0),(0,0)]],'6':[[(4,6),(0,6),(0,0),(4,0),(4,3),(0,3)]],'7':[[(0,6),(4,6),(1,0)]],'8':[[(0,0),(4,0),(4,6),(0,6),(0,0)],[(0,3),(4,3)]],'9':[[(4,3),(0,3),(0,6),(4,6),(4,0),(0,0)]],
+ 'A':[[(0,0),(0,4),(2,6),(4,4),(4,0)],[(0,2.5),(4,2.5)]],'B':[[(0,0),(0,6),(3,6),(4,5),(3,3.2),(0,3.2)],[(3,3.2),(4,2),(4,1),(3,0),(0,0)]],'C':[[(4,6),(0,6),(0,0),(4,0)]],'D':[[(0,0),(0,6),(2.6,6),(4,4.5),(4,1.5),(2.6,0),(0,0)]],
+ 'E':[[(4,6),(0,6),(0,0),(4,0)],[(0,3),(3,3)]],'F':[[(4,6),(0,6),(0,0)],[(0,3),(3,3)]],'G':[[(4,6),(0,6),(0,0),(4,0),(4,3),(2,3)]],'H':[[(0,6),(0,0)],[(4,6),(4,0)],[(0,3),(4,3)]],'I':[[(1,6),(3,6)],[(2,6),(2,0)],[(1,0),(3,0)]],
+ 'K':[[(0,6),(0,0)],[(4,6),(0,2.5)],[(1.3,3.5),(4,0)]],'L':[[(0,6),(0,0),(4,0)]],'M':[[(0,0),(0,6),(2,3),(4,6),(4,0)]],'N':[[(0,0),(0,6),(4,0),(4,6)]],'P':[[(0,0),(0,6),(4,6),(4,3),(0,3)]],
+ 'R':[[(0,0),(0,6),(4,6),(4,3),(0,3),(4,0)]],'O':[[(0,0),(4,0),(4,6),(0,6),(0,0)]],'Q':[[(0,0),(4,0),(4,6),(0,6),(0,0)],[(2.4,1.6),(4.4,-.6)]],'U':[[(0,6),(0,0),(4,0),(4,6)]],'J':[[(4,6),(4,0),(0,0),(0,2)]],'S':[[(4,6),(0,6),(0,3),(4,3),(4,0),(0,0)]],'T':[[(0,6),(4,6)],[(2,6),(2,0)]],'V':[[(0,6),(2,0),(4,6)]],'W':[[(0,6),(1,0),(2,3),(3,0),(4,6)]],'X':[[(0,6),(4,0)],[(0,0),(4,6)]],'Y':[[(0,6),(2,3),(4,6)],[(2,3),(2,0)]],'Z':[[(0,6),(4,6),(0,0),(4,0)]],' ':[]}
+def platetext(txt,pt,cx,cz,h,rear=True,script=True):
+ # txt laid on a plate whose surface point at (x,z) is pt(x,z) (a little proud of it); characters h high, read from behind (rear) or in front
+ sc=h/6;lw=h*.115;adv=5.2*sc;x0=-adv*(len(txt)-1)/2-2*sc;d=1 if rear else -1
+ for i,ch in enumerate(txt.upper()):
+  for stroke in GLYPH.get(ch,[]):
+   for (a,b),(c,e) in zip(stroke,stroke[1:]):
+    ax,az=x0+i*adv+a*sc,cz-h/2+b*sc;bx,bz=x0+i*adv+c*sc,cz-h/2+e*sc;L=max(1e-6,hypot2(bx-ax,bz-az));nx,nz=-(bz-az)/L*lw/2,(bx-ax)/L*lw/2
+    tx,tz=(bx-ax)/L*lw*.45,(bz-az)/L*lw*.45
+    q=[(ax-tx+nx,az-tz+nz),(bx+tx+nx,bz+tz+nz),(bx+tx-nx,bz+tz-nz),(ax-tx-nx,az-tz-nz)]
+    quad(*[pt(cx+d*x,z) for x,z in q],platech)
+ if script:
+  w=adv*len(txt)*.42;q=[(-w,cz+h*.80),(w,cz+h*.80),(w,cz+h*.88),(-w,cz+h*.88)];quad(*[pt(cx+d*x,z) for x,z in q],platered)
 def spline(knots,cr=False):
  xs=[float(k[0]) for k in knots];ys=[float(k[1]) for k in knots];n=len(xs)
  if n==1:return lambda x:ys[0]
@@ -232,13 +285,24 @@ def mkwheel(r,w,rr,style,side,n=40,rim=None,spoke=None,disc=True,lite=False,face
  else:prof=[(-w*.6,rr-.005),(-w,rr+.008),(-w,rr+.045),(-w*.94,r-.027),(-w*.79,r-.004),(-w*.53,r),(.53*w,r),(.79*w,r-.004),(.94*w,r-.027),(w,rr+.045),(w,rr+.008),(.6*w,rr-.005)]
  grid([[(a,b*cos(i*T/n),b*sin(i*T/n)) for i in range(n+1)] for a,b in prof],tire)
  off=side*(w*.62 if face==None else face)
+ global LASTW;LASTW=(r,w,rr,side,off)
+ if not lite:
+  # r-cars: three grooves round the tread and a band on the outer wall (no lettering)
+  for g0 in (-.40,0,.40):grid([[(g0*w+e*.0055,(r+.0007)*cos(i*T/n),(r+.0007)*sin(i*T/n)) for i in range(n+1)] for e in (-1,1)],grooves,smooth=False)
+  grid([[(side*w*1.004,q*cos(i*T/n),q*sin(i*T/n)) for i in range(n+1)] for q in (rr+.055,rr+.062)],wallm,smooth=False)
  # rim lip and barrel
  ring((side*w*.94,0,0),X,rr,.008,rim,n,5)
  grid([[(a,b*cos(i*T/n),b*sin(i*T/n)) for i in range(n+1)] for a,b in [(side*w*.96,rr),(side*w*.5,.93*rr),(-side*w*.7,.9*rr),(-side*w,.97*rr)]],rim)
  if disc:
-  dn=max(12,n//2)
-  tube((off-side*.07,0,0),(off-side*.085,0,0),rr*.8,iron,dn)
-  tube((off-side*.05,0,0),(off-side*.105,0,0),rr*.36,blk,dn)
+  # r-cars: a cross-drilled disc with a dark edge (vented) and a hat out to the hub, behind the spokes
+  dn=max(24,n//2+4);di=off-side*.078;R0=rr*.84
+  tube((di-side*.012,0,0),(di+side*.012,0,0),R0,discm,dn)
+  tube((di-side*.0045,0,0),(di+side*.0045,0,0),R0+.001,drillm,dn,cap=False)
+  for j,q in enumerate((.60,.73,.86)):
+   for i in range(16):
+    g=T*(i+j*.33)/16;c_=X*(di+side*.0128)+(Y*cos(g)+Z*sin(g))*R0*q;u_,v_=perp(X);B.patch([c_+(u_*cos(k*T/6)+v_*sin(k*T/6))*.0068 for k in range(6)],[tuple(range(6))],drillm,False)
+  tube((di+side*.012,0,0),(di+side*.040,0,0),rr*.42,hatm,20)
+  tube((off-side*.05,0,0),(off-side*.105,0,0),rr*.30,blk,dn)
  else:tube((off-side*.06,0,0),(off-side*.075,0,0),rr*.95,blk,max(12,n//2))
  def spokes(k,profile,m,ns=6,tw=0,pair=0,r0=.03):
   for i in range(k):
@@ -334,7 +398,7 @@ def roundlamp(c,axis,r,lens,bezel=None,core=None,n=18,depth=.012):
  if core:ball(c+w*depth*.2,(r*.44,)*3,core,n,6)
 def export_car(name,meta,folder=None):
  import struct,json
- folder=folder or (ROOT.parent/'media');obs=CREATED[:]
+ calipers_();folder=folder or (ROOT.parent/'media');obs=CREATED[:]   # r-cars: the calipers last
  file=open(folder/(name+'.dat'),'wb');lst=[];tris=0
  def matinfo(m):
   c=[int(255*sat((1.055*t**(1/2.4)-.055))) for t in m.diffuse_color[:3]];return (*c,MID.get(m,0))
@@ -347,7 +411,7 @@ def export_car(name,meta,folder=None):
    vs={};ind=[]
    for tri in d.loop_triangles:
     m=d.materials[tri.material_index]
-    if (MID.get(m,0)==5)!=trans:continue
+    if (MID.get(m,0) in (5,19))!=trans:continue   # r-cars: k 19 lamp covers are drawn with the glass
     color=matinfo(m)
     for k in tri.loops:
      l=normals[k];co=d.vertices[l.vertex_index].co

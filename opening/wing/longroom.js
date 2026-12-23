@@ -64,7 +64,7 @@ function lrWin(y,dir,c,zs=LRWS,zh=LRWH,w=LRWW,n=4,th=.47,H=LRSPL,zp=.22){const h
  // the passage over the stair hall: flags round the stairwell
  s(LRX0,LRY0,LRSX,LRSY0,LRZ,55);s(LRSF2[1],LRSY0,LRSX,LRY1,LRZ,55);
  // a red runner down the middle to the dais
- pz(LRZ+.014,LRSX+.6,LRYM-.7,LRDX-.5,LRYM+.7,106,[0,0,(LRDX-.5-LRSX-.6),1]);for(const [y,d] of [[LRYM-.7,-1],[LRYM+.7,1]])py(y,d,LRSX+.6,LRDX-.5,LRZ,LRZ+.014,106,[0,0,1,.02])}
+ pz(LRZ+.014,LRSX+.6,LRYM-.7,LRDX-.5,LRYM+.7,79,[0,0,(LRDX-.5-LRSX-.6),1]);for(const [y,d] of [[LRYM-.7,-1],[LRYM+.7,1]])py(y,d,LRSX+.6,LRDX-.5,LRZ,LRZ+.014,79,[0,0,1,.02])}          // the runner: the museum's Five Medallion Carpet (k 79, wing rooms, fix-school-2)
 
 // ---------- the roof: arch-braced collar trusses on stone corbels, purlins, wind braces, boarded panels ----------
 {const t=.24,Hr=.34,col=13.75,yc=y=>[y,lrRoof(y)],ya=LRY0+(col-LRZP)/(LRZR-LRZP)*(LRYM-LRY0),yb=LRY1-(ya-LRY0);
@@ -120,12 +120,14 @@ function lrWin(y,dir,c,zs=LRWS,zh=LRWH,w=LRWW,n=4,th=.47,H=LRSPL,zp=.22){const h
  rod([LRX0+.07,LRSY0,.95],[LRX0+.07,LRSY1,LRSZ1+.9],.024,13,null,8);rod([LRX0+.07,LRSY1,LRSZ1+.9],[LRX0+.07,LRY1-.07,LRSZ1+.9],.024,13,null,8)}
 
 // ---------- the high table on the dais, the prize-giving lectern, the oriel's window seat ----------
-const lrTable=(x0,y0,x1,y1,z,top=.76,m=13)=>{box(x0,y0,z+top-.07,x1,y1,z+top,m);box(x0+.12,y0+.1,z+top-.2,x1-.12,y1-.1,z+top-.07,m);const lx=x1-x0>y1-y0;
+const lrTable=(x0,y0,x1,y1,z,top=.76,m=67)=>{const U=m===67?OAK:undefined,ml=m===67?13:m;          // (figured oak: wing rooms, fix-school-2)
+ box(x0,y0,z+top-.07,x1,y1,z+top,m,U);box(x0+.12,y0+.1,z+top-.2,x1-.12,y1-.1,z+top-.07,m,U);const lx=x1-x0>y1-y0;
  const legs=lx?[x0+.25,...Array.from({length:max(0,Math.round((x1-x0)/2.1)-1)},(_,i)=>x0+(x1-x0)*(i+1)/Math.round((x1-x0)/2.1)),x1-.25]:[y0+.25,y1-.25];
- for(const t of legs)for(const s of [0,1]){const [x,y]=lx?[t,s?y1-.17:y0+.17]:[s?x1-.17:x0+.17,t];lathe(x,y,[[z,.06],[z+.08,.06],[z+.1,.045],[z+.25,.06],[z+.4,.08],[z+.52,.05],[z+top-.2,.045]],m,null,8)}
- if(lx)box(x0+.25,(y0+y1)/2-.04,z+.1,x1-.25,(y0+y1)/2+.04,z+.18,m);else box((x0+x1)/2-.04,y0+.25,z+.1,(x0+x1)/2+.04,y1-.25,z+.18,m)};
-const lrBench=(x0,y0,x1,y1,z)=>{box(x0,y0,z+.4,x1,y1,z+.46,13);for(const x of [x0+.18,(x0+x1)/2,x1-.18])box(x-.04,y0+.04,z,x+.04,y1-.04,z+.4,13)};
-{lrTable(6.55,21.0,7.45,24.7,LRDZ);box(6.53,20.98,LRDZ+.6,6.56,24.72,LRDZ+.73,84);BOXES.push([6.2,20.8,8.6,24.9,LRDZ]);
+ for(const t of legs)for(const s of [0,1]){const [x,y]=lx?[t,s?y1-.17:y0+.17]:[s?x1-.17:x0+.17,t];lathe(x,y,[[z,.06],[z+.08,.06],[z+.1,.045],[z+.25,.06],[z+.4,.08],[z+.52,.05],[z+top-.2,.045]],ml,null,8)}
+ if(lx)box(x0+.25,(y0+y1)/2-.04,z+.1,x1-.25,(y0+y1)/2+.04,z+.18,m,U);else box((x0+x1)/2-.04,y0+.25,z+.1,(x0+x1)/2+.04,y1-.25,z+.18,m)};
+const lrBench=(x0,y0,x1,y1,z)=>{box(x0,y0,z+.4,x1,y1,z+.46,67,OAK);for(const x of [x0+.18,(x0+x1)/2,x1-.18])box(x-.04,y0+.04,z,x+.04,y1-.04,z+.4,67,OAK)};
+{lrTable(6.55,21.0,7.45,24.7,LRDZ);ghDecanter(6.85,22.55,LRDZ+.76);ghClaret(6.9,23.05,LRDZ+.76);          // (a decanter and a claret jug: wing rooms, fix-school-2)
+ box(6.53,20.98,LRDZ+.6,6.56,24.72,LRDZ+.73,84);BOXES.push([6.2,20.8,8.6,24.9,LRDZ]);
  // the lectern: an oak desk on a stem, its brass book rest
  {const x=5.75,y=25.65,z=LRDZ;box(x-.32,y-.32,z,x+.32,y+.32,z+.12,13);box(x-.12,y-.12,z+.12,x+.12,y+.12,z+1.02,13);quad([x+.05,y-.36,z+1.02],[x+.05,y+.36,z+1.02],[x-.33,y+.36,z+1.22],[x-.33,y-.36,z+1.22],13);
   quad([x+.05,y-.36,z+1.0],[x+.05,y+.36,z+1.0],[x-.33,y+.36,z+1.2],[x-.33,y-.36,z+1.2],13);for(const s of [-1,1])quad([x+.05,y+s*.36,z+1.0],[x+.05,y+s*.36,z+1.02],[x-.33,y+s*.36,z+1.22],[x-.33,y+s*.36,z+1.2],13);
@@ -243,11 +245,16 @@ function lrProps(props){const P=(n,...a)=>props.index&&!props.index[n]?null:prop
  for(const [x,y] of LRCH)P('chandelier',x,y,9.85,0,{s:1.5,shadow:false});P('lantern',-18.3,26.5,LRZ-.32,0,{s:.85,shadow:false});
  P('longcase_clock',8.5,29.55,LRDZ,-PI/2);P('hall_chair',-19.6,23.0,LRGZ,PI/2);P('hall_chair',-19.6,27.6,LRGZ,PI/2);P('bust',-19.0,25.3,LRGZ,PI/2);
  // the portraits on the piers between the south windows; the founder's picture over the high table; prints of Oxford and Cambridge
- for(const [id,x,s] of [['D-15',-13.2,1.3],['A-03',-8.8,1.12],['A-05',-4.4,1.12],['A-08',0,1.12],['D-14',4.4,1.3]])P('pic_'+id,x,LRY0+.004,7.75,0,{s});
- P('pic_C-01',LRX1-.004,24.0,8.35,-PI/2,{s:1.25});P('pic_C-11',LRSX+.124,25.3,6.4,PI/2,{s:1.2})}
+ hangPics(props,LRHANG);          // (wing rooms, fix-school-2)
+ P('obj_G-07',6.95,24.25,LRDZ+.76,-.5,{s:.85});P('obj_G-12',6.95,21.55,LRDZ+.76,0,{s:.6})}
 
 CHFLAMES.push(...LRFLAMES);
 
+// ---- wing rooms (fix-school-2): pictures on the piers between the south windows, Rowlandson's Oxford and Cambridge at the ends, between them Bierstadt's Merced River,
+// Church's Twilight in the Wilderness and Homer's Moonlight, Wood Island Light, under brass picture lights; Eakins's sculler over the high table; a cricket print by the stair
+const LRHANG=[['D-15','y',LRY0,1,-13.2,7.6,1.3,0],['B-01','y',LRY0,1,-8.8,7.55,.68,.12],['B-06','y',LRY0,1,-4.4,7.55,.68,.12],['B-10','y',LRY0,1,0,7.55,.72,.12],['D-14','y',LRY0,1,4.4,7.6,1.3,0],
+ ['C-01','x',LRX1,-1,24.0,8.35,1.25,.15],['C-11','x',LRSX+.12,1,25.3,6.4,1.2,0]];
+hangLights(LRHANG);
 // ---------- its materials (k 90..98), appended to the chapel's in the hall's shader; and its floors for the shading ----------
 const LR_MAT=`
  else if(k==100){float id=floor(uv.x+.001),u=fract(uv.x),v=uv.y;u=N.y>0.||N.x<0.?1.-u:u;vec3 bg=id<.5||id>3.5?vec3(.035,.06,.045):id<1.5?vec3(.03,.04,.10):id<2.5?vec3(.03,.06,.09):vec3(.09,.025,.02),gd=vec3(.86,.63,.24);

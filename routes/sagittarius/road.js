@@ -42,7 +42,7 @@ const MG=new Map(),MPTS=[],CG=new Map(),CPTS=[];
  for(let i=0;i<BAYON.length;i+=2){const [x,y,z,h]=BAYON[i];put([x,y,z,cos(h),-sin(h),-2e4-i,7,SG.fork+40])}}
 function nearIn(G,P,x,y,wide){let dn=1e9,best=null;
  if(!wide){const ci=floor(x/GC),cj=floor(y/GC);for(let i=ci-3;i<=ci+3;i++)for(let j=cj-3;j<=cj+3;j++){const L=G.get(i*4096+j);if(L)for(const p of L){const d=hypot(x-p[0],y-p[1]);if(d<dn){dn=d;best=p}}}}
- if(!best)for(const p of P){const d=hypot(x-p[0],y-p[1]);if(d<dn){dn=d;best=p}}
+ if(!best)return farNear(P,x,y);   // (../taurus/land.js: the same answer, quicker)
  return [dn,best]}
 const nearM=(x,y,wide=false)=>nearIn(MG,MPTS,x,y,wide),nearC=(x,y,wide=false)=>nearIn(CG,CPTS,x,y,wide);
 // ----- the land's own shape, away from any road: a coastal shelf that climbs inland from the shore, and the school's hill over the bay. SHL: the shoreline, world points with the sea on the left
@@ -58,8 +58,12 @@ const SHL=(()=>{const o=[];const off=(p,h,c)=>[p[0]-cos(h)*c,p[1]+sin(h)*c];
  q=o[0];const pre=[];for(let i=1;i<40;i++){q=[q[0]+sin(PI*1.03)*90,q[1]+cos(PI*1.03)*90];pre.unshift(q)}
  return pre.concat(o)})();
 // signed distance to the shoreline: plus inland (right of its way), minus out at sea
-function shoreDist(x,y){let best=1e9,sg=1;for(let i=0;i<SHL.length-1;i++){const a=SHL[i],b=SHL[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/l2),px=a[0]+dx*t,py=a[1]+dy*t,d=hypot(x-px,y-py);
- if(d<best){best=d;sg=(dx*(y-a[1])-dy*(x-a[0]))<0?1:-1}}return best*sg}
+// (w3-valley, load time) the segments in runs of 8, each in a circle: a run that cannot come nearer than the nearest run's best is passed over; the rest in order as before, so the answer is the same
+const SHR=(()=>{const R=[];for(let i=0;i<SHL.length-1;i+=8){const e=min(SHL.length-1,i+8);let cx=0,cy=0,n=0;for(let k=i;k<=e;k++){cx+=SHL[k][0];cy+=SHL[k][1];n++}cx/=n;cy/=n;let r=0;for(let k=i;k<=e;k++)r=max(r,hypot(SHL[k][0]-cx,SHL[k][1]-cy));R.push([cx,cy,r+1e-6,i,e])}return R})(),SHLB=new Float64Array(SHR.length);
+function shoreDist(x,y){let m=0;for(let r=0;r<SHR.length;r++){const q=SHR[r],dx=x-q[0],dy=y-q[1];SHLB[r]=Math.sqrt(dx*dx+dy*dy)-q[2];if(SHLB[r]<SHLB[m])m=r}
+ let B=1e9;for(let i=SHR[m][3];i<SHR[m][4];i++){const a=SHL[i],b=SHL[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/l2);B=min(B,hypot(x-(a[0]+dx*t),y-(a[1]+dy*t)))}
+ let best=1e9,sg=1;for(let r=0;r<SHR.length;r++){if(SHLB[r]>B)continue;for(let i=SHR[r][3];i<SHR[r][4];i++){const a=SHL[i],b=SHL[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/l2),px=a[0]+dx*t,py=a[1]+dy*t,d=hypot(x-px,y-py);
+ if(d<best){best=d;sg=(dx*(y-a[1])-dy*(x-a[0]))<0?1:-1}}}return best*sg}
 // the school's hill: a broad dome over the south shore of the bay, the Academy on its shoulder
 const HILLTOP=[-1020,6180];
 const BC=new Map();
@@ -105,6 +109,11 @@ function groundC(x,y,dn,p){
  return h}
 // Taurus's land by its roads, as ../taurus/land.js has it (HILL and lift are its own)
 function groundT(x,y,dn,p){let h=HILL(x,y)+lift(x,y);const flat=p[2]-.28;h=mix(flat,h,sm(6.5,22,dn));const yl=yardLevel(x,y);if(yl)h=mix(h,yl[0],yl[1]);return h}
+// (w3-valley) level pads cut into the hill side of the highway for what stands there: [from s, to s, from, to metres out (right), level: 'road' (the road's
+// height at the middle, plus the last) or 'hill' (the hill's own near its front), metres over which the pad meets the hill]. valley.js builds on them
+const PADS=[[4712,4744,6.5,16,'road',5,.05],[3852,3926,31,62,'hill',16,0],[6080,6164,13,42,'road',15,.1]];
+function padLevel(P){if(P.L===undefined){if(P[4]==='road')P.L=height((P[0]+P[1])/2)+P[6];else{P.L=0;const c=at((P[0]+P[1])/2,P[2]+5),k=gCo;/* the hill's height at the pad's front: cut into the slope behind, not built up in front */P.L=ground(c[0],c[1])+P[6];gCo=k}}return P.L}
+function padAt(s,u,m=0){for(const P of PADS)if(s>P[0]-m&&s<P[1]+m&&u>P[2]-m&&u<P[3]+m)return P;return null}
 // height of the land at a world point (this takes the place of Taurus's ground(): the vineyard by its roads, the rest by mine). gNear and the rest: the nearest road's
 function ground(x,y){
  let [dT,pT]=nearest(x,y);if(dT>150)[dT,pT]=nearest(x,y,true);
@@ -116,6 +125,7 @@ function ground(x,y){
  const dN=min(dM,dC),pN=dC<dM?pC:pM;
  const wT=(1-sm(240,420,dT))*sm(-45,45,dN-dT);
  if(wT>=.999)h=groundT(x,y,dT,pT);else if(wT>.001)h=mix(h,groundT(x,y,dT,pT),wT);
+ if(dM<100){const u=(x-pM[0])*pM[3]+(y-pM[1])*pM[4],s=pM[5];for(const Q of PADS){const o=max(Q[0]-s,s-Q[1],Q[2]-u,u-Q[3]);if(o<Q[5]&&Q.L!==0)h=mix(h,padLevel(Q),1-sm(0,Q[5],max(0,o)))}}
  const P=dT<dN?pT:pN;gNear=min(dT,dN);gS=P[5];gE=(x-P[0])*P[3]+(y-P[1])*P[4];zNear=P[2];gKind=dT<dN?P[6]:10+P[6];if(dT<dN)gCo=null;
  return h}
 // the vines keep off my road (Taurus's vineyard(), with the north track and the canyon road kept clear)

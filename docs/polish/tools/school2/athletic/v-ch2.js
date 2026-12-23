@@ -1,0 +1,1 @@
+for(const v of [['changing','wing',[-48,-41.5,1.6],[-56,-48,1.2],1.15],['changing-west','wing',[-50.5,-45,1.6],[-57.9,-43,1.3],1.15],['changing-showers','wing',[-48.2,-48.6,1.6],[-57,-46,1.4],1.15],['changing-mirror','wing',[-55.0,-42.4,1.6],[-57.9,-42.9,1.4],1.1]])await free('after2-'+v[0],...v.slice(1));

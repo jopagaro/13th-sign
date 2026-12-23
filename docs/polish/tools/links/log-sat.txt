@@ -1,0 +1,121 @@
+rg ready 1
+shot rg-first
+shot rg-first4s
+shot rg-s0356-gates
+shot rg-s0735-fork
+shot rg-s0735-fork-high
+shot rg-s4420-cove
+shot rg-s4800-end
+rg-crab ready 1
+shot rg-crab-first
+shot rg-crab-first4s
+ca-road ready 1
+shot ca-road-first
+shot ca-road-first4s
+shot ca-road-s-3330-start
+shot ca-road-s-2320-bridge-ahead
+shot ca-road-s-2250-bridge-high
+shot ca-road-s-2150-bridge-back
+shot ca-road-s-1100-bigsur-end
+shot ca-road-s-0060-solarium
+ca-road LOGS EXC TypeError: Cannot read properties of undefined (reading 'map')
+    at mul (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/cancer/The-13th-Sign-Cancer.html:124:84)
+    at qblink (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/cancer/The-13th-Sign-Cancer.h
+ca-race ready 1
+shot ca-race-first
+shot ca-race-first4s
+shot ca-race-s4040-fin
+shot ca-race-s4300-out
+ca-race LOGS EXC TypeError: Cannot read properties of undefined (reading 'map')
+    at mul (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/cancer/The-13th-Sign-Cancer.html:124:84)
+    at qblink (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/cancer/The-13th-Sign-Cancer.h
+ta-road ready 1
+shot ta-road-first
+shot ta-road-first4s
+shot ta-road-s-1480-start
+shot ta-road-s-0340-gate
+ta-after ready 1
+shot ta-after-first
+shot ta-after-first4s
+sg-cake ready 1
+shot sg-cake-first
+shot sg-cake-first4s
+sg-race ready 1
+shot sg-race-first
+shot sg-race-first4s
+shot sg-race-s2390-hwy1-junc
+shot sg-race-s2390-junc-high
+shot sg-race-s7250-northbay
+shot sg-race-s8000-fork
+shot sg-race-s9200-fork-high
+shot sg-race-s9440-gates
+sg-after ready 1
+shot sg-after-first
+shot sg-after-first4s
+op-btcard ready 1
+shot op-btcard-first
+shot op-btcard-first4s
+li-road ready 1
+shot li-road-first
+shot li-road-first4s
+shot li-road-s0392-lanegate
+shot li-road-s4700-ascHead
+shot li-road-s6215-bridgePlaza
+shot li-road-s6260-plaza-high
+li-door ready 1
+shot li-door-first
+shot li-door-first4s
+be ready 1
+shot be-first
+shot be-first4s
+li-steps ready 1
+shot li-steps-first
+shot li-steps-first4s
+li-race ready 1
+shot li-race-first
+shot li-race-first4s
+sc-orph ready 1
+shot sc-orph-first
+shot sc-orph-first4s
+sc-orph LOGS EXC TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+    at cross (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/scorpio/The-13th-Sign-Scorpio.html:124:149)
+    at carry (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/scor
+sc-race ready 1
+shot sc-race-first
+shot sc-race-first4s
+shot sc-race-s0000-quay
+shot sc-race-s0000-high
+shot sc-race-s3640-kessler
+shot sc-race-s4330-cityhall
+le-plaza ready 1
+shot le-plaza-first
+shot le-plaza-first4s
+le-race ready 1
+shot le-race-first
+shot le-race-first4s
+shot le-race-s2300-bridge
+shot le-race-s3590-ascHead
+shot le-race-s3660-island-high
+shot le-race-s7450-altair
+le-after ready 1
+shot le-after-first
+shot le-after-first4s
+le-after LOGS EXC TypeError: Cannot read properties of undefined (reading '0')
+    at at (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/leo/The-13th-Sign-Leo.html:4224:15)
+    at surface (file:///Users/johnpaulroche/coding%20projects/Racing/wt-master/routes/leo/The-13th-Sign-Leo.html:4225:32)
+
+vi-kerb ready 1
+shot vi-kerb-first
+shot vi-kerb-first4s
+vi-race ready 1
+shot vi-race-first
+shot vi-race-first4s
+shot vi-race-s0000
+shot vi-race-s0520-ramp
+shot vi-race-s7250-lodge
+vi-gates ready 1
+shot vi-gates-first
+shot vi-gates-first4s
+op-sathome ready 1
+shot op-sathome-first
+shot op-sathome-first4s

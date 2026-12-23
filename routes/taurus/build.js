@@ -15,15 +15,18 @@ function signs(){
  for(let i=3;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
  // 3: the farm stand's board at the yard's mouth, hand-painted, in the middle half of the row (yardDress() in places.js)
  g.fillStyle='#2e2a22';g.fillRect(0,3*H,1024,H);g.fillStyle='#ead9b0';g.fillRect(262,3*H+8,500,H-16);g.strokeStyle='#7a2a1c';g.lineWidth=4;g.strokeRect(270,3*H+14,484,H-28);g.fillStyle='#7a2a1c';fit('FARM  STAND',512,3*H+52,'italic bold 50px Georgia',460);g.fillStyle='#2e3a22';fit('GRAPE JUICE  ·  EGGS  ·  HONEY',512,3*H+96,'bold 24px Georgia',460);
+ // 4-9 (w3-valley): the block boards at the lanes round the lap, painted white, the block's number and its grape (estate.js blockBoard)
+ ['BLOCK 3  \u00b7  CABERNET SAUVIGNON','BLOCK 7  \u00b7  MERLOT','BLOCK 9  \u00b7  CHARDONNAY','BLOCK 12  \u00b7  PINOT NOIR','BLOCK 14  \u00b7  ZINFANDEL','BLOCK 2  \u00b7  SAUVIGNON BLANC'].forEach((t,i)=>{const y=(4+i)*H;
+  g.fillStyle='#efeadc';g.fillRect(0,y,1024,H);g.strokeStyle='#2c4a30';g.lineWidth=8;g.strokeRect(10,y+10,1004,H-20);g.fillStyle='#2c4a30';fit(t,512,y+66,'bold 60px Georgia',940)});
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cabParts();
- yard();K.group({far:600},()=>{for(const [s,x,r] of YD.oaks)litterUnder(P(s,x,0),r*1.05)});grounds();gate();hankTractor();piecesBuild();step('places');
+ estatePre();sterlingPre();yard();K.group({far:600},()=>{for(const [s,x,r] of YD.oaks)litterUnder(P(s,x,0),r*1.05)});grounds();gate();hankTractor();piecesBuild();step('places');
  carriageway(roadStart+2,finish+300);stubRoad();edges();fences();step('road');
- terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');far();
+ terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');estateDress();step('estate');sterling();step('sterling');far();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  // the race alone (no story): Grant's car and Eli's are on the grid, so not in the yard
  if(!STORY){CARS.grant.show=0;CARS.red.show=0}

@@ -14,7 +14,7 @@
 const EW={walk:1.2,run:3.0,acc:3.4,racc:5.0,brk:7.5,tW:5.2,tR:3.4,tS:4.4,tacc:26,back:2.0,still:.3};
 function eliWalk(p,h,o){
  p.steered=0;
- if(p.go||p.auto||p.ride||p.once||p.sitting||p.hide||p.mount||p.dr){p.vs=0;p.stopAt=null;p.pfit=1;p.runW=null;return 0}   // the story walks him (npcGo) or holds him
+ if(p.go||p.auto||p.ride||p.once||p.sitting||p.hide||p.mount||p.dr){if(!p.go)p.vs=0;p.stopAt=null;p.pfit=1;p.runW=null;return 0}   // the story walks him (npcGo: its speed p.vs is left alone, or it could never build) or holds him
  const R=typeof RIDER!=='undefined'&&RIDER.who[p.model]?RIDER.who[p.model].I:{},str=R.stride||1.05,rstr=R.runstride||1.8;
  const n=o.hold?0:min(1,hypot(o.f||0,o.sd||0)),dir=(o.camA||0)+atan2(o.sd||0,o.f||0);
  const vW=o.sp?o.sp[0]:EW.walk,vR=o.sp?o.sp[1]:EW.run,top=(n>.05&&o.run?vR:vW)*n;if(n>.05)p.aim=null;   // the keys have him: a story's last aim lets go

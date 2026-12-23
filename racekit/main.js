@@ -23,7 +23,9 @@ const PARK={fade:4.2,go:5.3};
 // out of time on a road that insists on being finished: the card with the retry stays up (ROUTE.failGo hands on anyway, with won=0)
 const stay=()=>r.fail&&!RT.failGo;
 let recT=0,stuck=0,leaving=false,padAct=null,padWas=[],padSeen=false,padDev=null,hurt=0,unlock=false;
-const bindings={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftRight:'boost',ShiftLeft:'boost'};
+// r-feel: C goes round chase, close, overhead, cockpit, and in the car also hood and bumper (feel.js)
+const CAMS=ME==='car'&&typeof FEEL==='object'&&FEEL.on?6:4;
+const bindings={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftRight:'boost',ShiftLeft:'boost',KeyE:'up',KeyQ:'down'};   // r-drive: E / Q change gear in manual
 const held=new Set(),touches=new Map();
 let prev=0,elapsed=0,anim=0,changed=true,skipped=false;
 function applyKeys(){
@@ -31,7 +33,15 @@ function applyKeys(){
  for(let k of held)action[bindings[k]]=1;
  for(let k of touches.values())if(k)action[k]=1;
  if(padAct)for(let k in padAct)if(padAct[k]>(action[k]||0))action[k]=padAct[k];
+ // r-drive: the player's own keys carry the manual flag (raceStep gives the manual box only to these; a story's own keys get the automatic)
+ if(GEARBOX.manual&&!mobile)action.manual=1;
+ // r-drive: while a story's prompt is up (W.act, its "E to ..."), E acts and doesn't shift, and stays a non-shift until it is let go
+ if(actUp())eAct=true;else if(!held.has('KeyE'))eAct=false;
+ if(eAct&&held.has('KeyE')&&!(padAct&&padAct.up))delete action.up;
 }
+// r-drive: a story page's W.act prompt (Sign13 sends E there as 'advance'); false on pages without one
+function actUp(){try{return typeof W==='object'&&!!W&&typeof W.act==='function'&&!W.talking}catch(e){return false}}
+let eAct=false;
 function clearKeys(){held.clear();touches.clear();applyKeys()}
 function pause(value){
  if(phase!=='play'||r.end)return;
@@ -47,7 +57,7 @@ function title(){
 }
 function keypress(e){
  let k=e.code;
- if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
+ if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR','KeyG'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
  e.preventDefault();
  if(e.repeat)return;
  wake();command(k)
@@ -56,6 +66,8 @@ function keypress(e){
 function command(k){
  changed=true;
  if(k==='KeyM'){muted=!muted;volume();return}
+ // r-drive: G changes the gearbox anywhere (title, pause, racing); remembered for every race page
+ if(k==='KeyG'){const m=GEARBOX.toggle();gearNote={at:performance.now()/1000,text:m?'MANUAL    Q  ▼     E  ▲':'AUTOMATIC'};applyKeys();return}
  // while the race is running the recovery key puts the car back on the road; anywhere else R restarts as before
  if(FEAT.recover&&k===FEAT.recoverKey&&phase==='play'&&clock>=21&&!r.end&&!paused){recover();return}
  if(k==='KeyR'){clearKeys();start(true);return}
@@ -71,8 +83,8 @@ function command(k){
  if(k==='KeyP'||paused&&k==='Enter'){pause(!paused);return}
  if(paused)return;
  if((k==='Space'||k==='Enter'||k==='NumpadEnter')&&clock<RT.t0){start(true);return}
- if(k==='KeyC'&&clock>=21){cam=(cam+1)%4;return}
- if(bindings[k]){held.add(k);applyKeys()}
+ if(k==='KeyC'&&clock>=21){cam=(cam+1)%CAMS;return}
+ if(bindings[k]){held.add(k);applyKeys();if((k==='KeyE'||k==='KeyQ')&&!GEARBOX.manual&&clock>=21)gearNote={at:performance.now()/1000,text:'G   FOR MANUAL GEARS'}}
 }
 const pads=[
  [22,562,122,118,'left','◀'],[156,562,122,118,'right','▶'],[1150,534,108,145,'gas','GAS'],
@@ -105,7 +117,7 @@ function point(e,down){
  let k=pads.find(([a,b,w,h])=>x>=a-5&&y>=b-5&&x<=a+w+5&&y<=b+h+5)?.[4];
  if(!mobile)return;
  if(down&&k==='pause'){pause(true);return}
- if(down&&k==='cam'&&clock>=21){cam=(cam+1)%4;return}
+ if(down&&k==='cam'&&clock>=21){cam=(cam+1)%CAMS;return}
  touches.set(e.pointerId,k);applyKeys()
 }
 function release(e){touches.delete(e.pointerId);applyKeys()}
@@ -145,11 +157,12 @@ function pollPad(){
  const hit=i=>now[i]&&!padWas[i],gas=dead(val(7),.06),brake=dead(val(6),.06);
  const menu=phase==='menu',over=r.end>0;
  if(!padSeen&&(k||gas||brake||now.includes(true))){padSeen=true;changed=true}
- padDev=g;padAct={gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
+ // r-drive: in manual RB / LB change gear and X alone is the boost
+ padDev=g;padAct=GEARBOX.manual?{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+now[2],up:+now[5],down:+now[4]}:{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
  if(now.some((v,i)=>v&&!padWas[i]))wake();
  if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
  if(hit(0)&&(menu||paused||r.end>1||!over&&clock<RT.t0))command('Enter');
- if(hit(3))command('KeyC');
+ if(hit(3))command(paused||menu?'KeyG':'KeyC');   // r-drive: Y on the title or pause screen changes the gearbox
  if(hit(2)&&paused)command('KeyR');
  if(hit(8)){if(paused||over)command('Escape');else if(!menu&&clock>=21)recover()}
  if(menu&&(hit(12)||hit(13)))command('ArrowUp');
@@ -205,8 +218,10 @@ function loop(ms){
  if(changed){paint(clock);changed=false}
  }else{
  let before=clock;
- clock+=dt;
+ clock+=dt*(typeof FEEL==='object'?FEEL.scale(r,clock):1);   // r-feel: a close finish in slow motion (the race is still stepped at 1/120 s of its own time)
  if(before<21&&audio&&audio.state==='running'&&refTime!==undefined)clock=max(before,audio.currentTime-refTime);
+ // r-drive: on the line in manual the revs follow the throttle (the clutch is in): GO judges the launch from them
+ if(GEARBOX.manual&&!mobile&&clock>=RT.t0&&clock<21&&RT.mode!=='cruise'){const q=r.p||r;GEARBOX.prerev(q,dt,+action.gas||0,r.p?{idle:BIKE.BK.idle,limit:BIKE.BK.limit}:null);r.rpm=q.rpm;r.cut=q.cut}
  if(clock>=21){
  let done=r.end;
  elapsed+=min(.15,clock-max(21,before));

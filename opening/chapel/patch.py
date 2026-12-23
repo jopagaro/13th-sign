@@ -32,7 +32,10 @@ function lrWall(){const y=%(y)g,c=%(c)g,W=%(w)g,zs=%(zs)g,h=W/2,seg=(a,b,z0,z1)=
  for(const s of [-1,1])for(let i=0;i<p.length-1;i++){const a=c+s*p[i][0],b=c+s*p[i+1][0],za=zs+p[i][1],zb=zs+p[i+1][1],[l,r,zl,zr]=s<0?[a,b,za,zb]:[b,a,zb,za];
   quad([l,y,zl],[r,y,zr],[r,y,4.6],[l,y,4.6],55,[l+22,4.6,r+22,(zl+zr)/2])}
  archRing('y',y,-1,c,W,0,zs,.2,.14,32);archRing('y',y,-1,c,W+.5,zs-.3,zs,.05,.18,32);onWall('y',y,-1,c)(0,.2,-h-.32,h+.32,-.02,.03,32);
- doorLeaves('longroom','y',y,-1,c,W,0,zs,zs+rise(W),-.12);for(const l of LEAVES)if(l.name==='longroom')l.turn=l.turn>0?-1.5:1.5;return c+h}
+ doorLeaves('longroom','y',y,-1,c,W,0,zs,zs+rise(W),-.12);for(const l of LEAVES)if(l.name==='longroom')l.turn=l.turn>0?-1.5:1.5;
+ // fix-school-2: the corner is lived in: a wall lantern by the door, the Long Room's own notice board (exam lists, prize-giving), ivy in from the garth on the end wall
+ wallLantern('y',y,-1,c+h+.62,2.3);framed('y',y,-1,-17.85,1.62,.82,1.04,2);onWall('y',y,-1,-17.85)(0,.1,-.5,.5,.98,1.04,13);
+ ivy('x',-QX,1,20.4,23.4,.1,4.3);ivy('y',y,-1,-21.98,c-h-.34,.1,3.9);return c+h}
 """ % dict(y=WALL, c=LC, w=LW, zs=LZS)
     s.sub("// ---------- north: the cloister, with the chapel gable over its east end ----------", wall + "// ---------- north: the cloister, with the chapel gable over its east end ----------")
     # every day: the wall with the opening (on Sunday Pembroke's doors are cut into its west part first: ../sunday/patch.py sundayWall); the painted door at x 11 goes

@@ -1,30 +1,39 @@
 // ARIES: the waterfront race. Friday night after rain, from the kerb outside Altair along the bay to the end of the Long Pier.
+// (w3-city, 23 Dec: one world) The road is laid in Keep Up's world (KU below): from Altair's kerb (Keep Up's metre 8900) down Kessler Street past
+// Siberia's door, right into Slip Road, right again up the quay of the inner harbour past the end of Orpheus's street, up Harbour Avenue to the
+// waterfront, right along the Embarcadero past Market Hall and Pier Street (Libra's), Pier Row, under the bridge's south approach between the
+// anchorage and the plaza, past the ferry hall and Cannery Market, and left out along the Long Pier. The bridge, the bay, the shore, the ferry hall,
+// the Embarcadero, Harbour Heights and downtown are Keep Up's own (../aries/acity.js); what stands along the road's own streets is this page's.
 // world.js holds the road line, the materials (one shader), baked lamp light, the mirror pass that puts the city in the wet road,
 // and drawing. landmarks.js paints the sign and facade sheets and places everything beside the road.
 // Aria reads the player: up to `free` metres she keeps to these gaps (metres ahead, minus is behind), so the lead changes hands three or four times.
 // From there she drives her own race: `pace` is a share of a clean line, `mercy` and `chase` how far she follows a slower or a faster player.
 // She starts parked behind him at Altair's kerb (ALTAIR below), so she is behind for the first block and goes by him before the lights.
-const DUEL={free:2950,pace:1.06,mercy:.80,chase:.4,script:[[0,-9],[110,5],[250,18],[480,21],[720,9],[900,-3],[1250,-6],[1450,-3],[1700,10],[2050,15],[2250,7],[2450,-3],[2750,-5],[2960,3],[4000,3]]};
-// Marlowe Street, two-way, as far as the lights at 110; from there a one-way boulevard: everybody on it drives with you. Slow cars keep to the two outer lanes; two are met in a middle lane on open straights.
+const DUEL={free:3350,pace:1.06,mercy:.80,chase:.4,script:[[0,-9],[180,5],[330,18],[560,21],[820,9],[1010,-3],[1400,-6],[1630,-3],[1910,10],[2300,15],[2530,7],[2750,-3],[3090,-5],[3330,3],[4491,3]]};
+// Two-way all the way: Kessler Street (Altair's block) to the lights at the Slip Road corner, then the docks, the avenue and the waterfront. Slow cars keep to the two outer lanes; two are met in a middle lane on open straights.
 const ROUTE={id:'aries',title:'ARIES',place:'Marlowe Street, Port Aurelia',when:'S A T U R D A Y    12:10  AM',region:'PORT AURELIA    /    OCTOBER 2006',
- dest:'The Long Pier',length:4000,mode:'race',sky:'night',half:s=>s<-14?5.95:5.95+3.25*(1-sm(4,14,s)),startX:8.25,fog:210,sight:60,
+ dest:'The Long Pier',length:4491,mode:'race',sky:'night',half:s=>s<-14?5.95:5.95+3.25*(1-sm(4,14,s)),startX:8.25,fog:210,sight:60,
  opponents:[{name:'Aria',kind:'car',mesh:'aria',lane:-.6,amp:1.1,grid:[-9.2,8.25],duel:DUEL}],
- traffic:{density:.75,lanes:[[-5.25,1],[5.25,1]],speed:[17,24],from:420,to:3250,kinds:['saloon','offroad','saloon'],meet:[[1080,-1.75,1],[2560,1.75,1]]},
+ traffic:{density:.75,lanes:[[-5.25,1],[5.25,1]],speed:[17,24],from:470,to:4150,kinds:['saloon','offroad','saloon'],meet:[[1000,-1.75,1],[1900,1.75,1],[3200,-1.75,1]]},
  parked:{kinds:['saloon','offroad','taxi']},door:{driver:'f_altairdoor'},people:true,   // door: Altair's doorman at the start (world.js DOOR); pack.py packs a cast member named as a driver
 air:s=>[560,.050,.046,.074],
  // on the way to another scene both cars roll on to the pier end and stop there; on its own the race ends on its result card with the retry
- stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4140:0,
- sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Under the Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
- checkpoints:[660,1640,2640,3330],tunnels:[[300,700]]
+ stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4631:0,
+ sections:[[0,'Altair'],[110,'Kessler Street'],[400,'Slip Road'],[630,'The Quay'],[1150,'Orpheus'],[1330,'Harbour Avenue'],[2300,'The Embarcadero'],[2910,'Pier Row'],[3500,'Under the Bridge'],[3700,'Ferry Terminal'],[3975,'Cannery Market'],[4230,'The Long Pier']],
+ checkpoints:[700,1700,2910,3600],tunnels:[[3560,3600]]
 };
 // Aria's car keeps its own red. So that a red car ahead is always hers, the kit's burgundy traffic is slate blue on this road.
 function setupRoute(){PAINTS.burgundy=[.09,.14,.20]}
-const finish=ROUTE.length,track=[],roadStart=-150,roadEnd=4640;
-// Net changes of direction: [start, end, yaw gained]. The bay is on the right for the whole race once the first corner is behind you.
-const bends=[[215,325,-1.05],[400,600,.62],[650,800,-.52],[900,1130,.42],[1260,1470,-.5],[1560,1690,.4],[1890,2090,-.42],[2200,2310,.98],[2420,2620,-.62],[2700,2880,.3],[2985,3065,-.86],[3225,3305,.9],[3380,3640,-.3]];
-function heading(s){let h=0;for(const [a,b,y] of bends)h+=y*sm(a,b,s);return h}
-function height(s){return 6*(1-sm(20,325,s))}
-{let tx=0,ty=600+roadStart;for(let j=roadStart;j<roadEnd;j++){track.push([tx,ty,height(j)]);const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
+const finish=ROUTE.length,track=[],roadStart=-150,roadEnd=5131;
+// KU: where the road stands in Keep Up's world. s 0 is Keep Up's metre 8900 at Altair's door, on Keep Up's heading there; x and y are Keep Up's,
+// heights are above downtown's street level (Keep Up's cityZ; acity.js DZ). docs/polish/tools/city/aries_design.py lays the same line for the map.
+const KU={s:8900,p:ACITY.kAt(8900),h:ACITY.kHeading(8900)};
+// Net changes of direction: [start, end, yaw gained], city corners (docs/polish/tools/city/aries_design.py). Right into Slip Road (367) and up the
+// quay (555), the jog round the harbour's head (1327, 1459), right onto the Embarcadero (2273), the step in under the bridge (3503, 3551), left onto the pier (4211).
+const bends=[[367,437,1.5708],[555,627,1.5708],[1327,1377,-.6632],[1459,1509,.6632],[2273,2333,1.0472],[3503,3543,.4363],[3551,3591,-.4363],[4211,4271,-1.5708]];
+function heading(s){let h=KU.h;for(const [a,b,y] of bends)h+=y*sm(a,b,s);return h}
+function height(s){return 0}
+{let tx=KU.p[0]+roadStart*sin(KU.h),ty=KU.p[1]+roadStart*cos(KU.h);for(let j=roadStart;j<roadEnd;j++){track.push([tx,ty,height(j)]);const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
 // Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round to the left, he follows her
@@ -33,15 +42,21 @@ const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s
 // TURN [start, end, yaw] joins the road only once the
 // scenery stands (turnRound, from buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
 const STORY=typeof location==='object'&&/[#&]m=/.test(location.hash);
-const TURN=[4141,4191,-PI],SHED={from:4195,to:4476,stop:4235,lead:13,x:2.3,ax:1.9};
+const TURN=[4632,4682,-PI],SHED={from:4686,to:4967,stop:4726,lead:13,x:2.3,ax:1.9};
 const TURN_X=(()=>{let x=0;for(let j=TURN[0];j<TURN[1];j++)x+=sin(TURN[2]*sm(TURN[0],TURN[1],j+.5));return x})();
-const backAt=(s,x=0,z=0)=>at(TURN[0]-(s-TURN[1]),TURN_X-x,z);
+// (w3-city) behind the pier's first metre (PIER0) the turned road goes on straight, along the pier's line, to the shore: the shed's quay
+const PIER0=4275,pierAt=(t,x=0,z=0)=>{if(t>=PIER0)return at(t,x,z);const p=at(PIER0,x,z),h=heading(PIER0),d=t-PIER0;return [p[0]+sin(h)*d,p[1]+cos(h)*d,p[2]]};
+const backAt=(s,x=0,z=0)=>pierAt(TURN[0]-(s-TURN[1]),TURN_X-x,z);
 function turnRound(){if(!STORY)return;bends.push(TURN);let [tx,ty]=track[TURN[0]-roadStart];for(let j=TURN[0];j<roadEnd;j++){track[j-roadStart]=[tx,ty,height(j)];const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 // Kerb faces, metres either side of the centre. They step out to a parking bay downtown and in the market.
 const bay=(s,a,b)=>sm(a,a+7,s)*(1-sm(b-7,b,s));
-const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,122,212),bay(s,3075,3215));
-const kerbR=s=>7+2.5*max(bay(s,-150,96),bay(s,122,205),bay(s,3075,3215),bay(s,1205,1330));
-const SEA=-3.1;
+const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,170,212))+EMB(s)-.4*SHORE(s);
+const kerbR=s=>7+2.5*max(bay(s,-150,96),bay(s,170,205))+EMB(s)-.4*SHORE(s);
+// along the shore under Harbour Heights the road is 13.2 m between the kerbs: the ferry hall's steps on the left, the foot of the bluff on the right
+const SHORE=s=>sm(3540,3590,s)*(1-sm(4200,4240,s));
+// Libra's Embarcadero is 16 m between the kerbs (../shared/ways-line.js): its stretch of this road, Market Hall to Pier Street
+const EMB=s=>sm(2345,2362,s)*(1-sm(2890,2907,s));
+const SEA=ACITY.seaZ-ACITY.cityZ;   // Keep Up's sea level, below the city's street level
 // ---------- the start: Altair's block of Marlowe Street (landmarks.js marlowe) ----------
 // The same street as Keep Up's arrival (../keep-up/city.js ctyAltair) and on foot outside Altair (../../altair-street, ../../altair-one), where
 // that street's y is s + 21.5 here: the 911 stands at the kerb where he left it (y 21.5), Aria's red car 9.2 m behind it on the same kerb (y 12.3).
@@ -79,11 +94,7 @@ const KNOCK={keep:.8,push:12,time:2.2};
   for(const q of [r,o])if(q.s<TURN[1]+8)q.v=min(q.v,8);
   if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand in the shed, then the result caption
   o.x=ease(ox,SHED.ax,1.2,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h);
-  // motion-cars: his car only moves across while it rolls (at most 0.35 m across for each metre forward, about 19 degrees), its nose on the
-  // way it goes (it was eased sideways with the nose held near straight at walking pace), vel its real
-  // sideways speed (fx.js reads vel against yaw as a slide); still to the same place in the shed
-  {const ds=max(0,r.s-ps),want=o.s-r.s>6?ease(px,SHED.x,1,h)-px:0;r.x=px+clamp(want,-.35*ds,.35*ds);r.vel=(r.x-px)/max(h,1e-4);
-   r.yaw=ds>.002?ease(r.yaw,atan2(r.x-px,ds),9,h):r.yaw;r.turn=0}}
+  r.x=o.s-r.s>6?ease(px,SHED.x,1,h):px;r.turn=r.vel=0;r.yaw=ease(r.yaw,atan2((r.x-px)/h,max(6,r.v)),6,h)}
  if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
  const k=r.knock;if(!k)return;
  k.t-=h;if(k.t<=0||r.end||a.brake||!a.gas||r.v>=k.v){r.knock=null;return}
@@ -132,7 +143,7 @@ if(k==1||k==10||k==13){
  float x=v.x,y=v.y;
  float u=texture(road,w.xy*.134).r,grain=texture(road,w.xy*.79).r,b=texture(road,vec2(x*.75,y*.05)).r;
  float big=texture(road,w.xy*.021).r;
- float under=smoothstep(338.,352.,y)*(1.-smoothstep(618.,640.,y));
+ float under=smoothstep(3620.,3632.,y)*(1.-smoothstep(3652.,3664.,y));   // under the bridge's south approach
  float fine=1.-smoothstep(.05,.3,fwidth(x)+fwidth(y)*.2);
  float dry=max(under*step(abs(x),10.),step(${TURN[0]}.,y))*.82;   // dry under the freeway and in the freight shed
  vec3 alb;float rails=0.;float puddle=smoothstep(.50,.66,big*.55+u*.5)*(1.-dry);
@@ -149,13 +160,13 @@ if(k==1||k==10||k==13){
   alb*=1.-.35*(1.-smoothstep(.012,.03+wy,abs(mod(y+x*.02,23.)-11.)))*step(.5,h1(vec2(floor(y/23.),5.)));
   vec2 cut=vec2(x-2.2,mod(y,131.)-60.);alb*=1.-.22*step(abs(cut.x),1.1)*step(abs(cut.y),4.2);
   float wear=.5+.5*smoothstep(.2,.62,grain*.7+u*.4);
-  float jn=min(min(abs(y-110.),abs(y-1170.)),min(abs(y-1645.),min(abs(y-2180.),abs(y-2965.))));
+  float jn=min(min(abs(y-352.),abs(y-1158.)),min(abs(y-1896.),min(abs(y-2255.),abs(y-2925.))));   // the corner of Slip Road, Orpheus's street, the avenue's lights, the Embarcadero, Pier Street
   float open=smoothstep(8.,8.4,jn);
   float dash=step(mod(y,12.),3.6)*(1.-smoothstep(.05,.065+wd,lane))*step(ax,5.)*smoothstep(26.,26.5,jn);
   dash=max(dash,(1.-smoothstep(.05,.065+wd,lane))*step(ax,5.)*(1.-step(26.5,jn))*step(13.,jn));
   float el=(1.-smoothstep(.06,.075+wd,abs(x+6.55)))*open,er=(1.-smoothstep(.06,.075+wd,abs(x-6.55)))*open;
   // Altair's block of Marlowe Street, up to the lights: two-way and painted as Keep Up paints it, a double yellow, a broken line each side, a faint edge
-  float mw=step(y,96.6),yl=(1.-smoothstep(.052,.061+wd,abs(ax-.123)))*mw,mb=step(mod(y,12.),4.)*(1.-smoothstep(.055,.085+wd,abs(ax-3.37)))*mw,me=(1.-smoothstep(.06,.071+wd,abs(ax-6.75)))*mw*.4;
+  float mw=step(y,340.),yl=(1.-smoothstep(.052,.061+wd,abs(ax-.123)))*mw,mb=step(mod(y,12.),4.)*(1.-smoothstep(.055,.085+wd,abs(ax-3.37)))*mw,me=(1.-smoothstep(.06,.071+wd,abs(ax-6.75)))*mw*.4;
   dash*=1.-mw;el*=1.-mw;er*=1.-mw;
   float cw=(1.-smoothstep(1.6,1.7,abs(jn-10.2)))*step(fract(x/1.2),.5)*step(ax,6.9);
   float stopb=(1.-smoothstep(.22,.28+wy,abs(jn-13.4)))*step(ax,6.9);
@@ -290,7 +301,7 @@ ${SKYFN}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);if(flip>0.)d=reflect(d,plane.xyz);frag=vec4(night(d,bay,0.),1.);}`);
 // Halos are drawn in the scene itself, so walls and cars hide them; the kit's own list only holds Aria's tail lamps.
 const beacons=[],chunks=[],farChunks=[],parkedCars=[];
-const CL=60;
+const CHUNK=60;
 // ---------- geometry store: 24 bytes a vertex (position, uv, colour as square root, material) ----------
 class Bag{constructor(){this.n=0;this.cap=0}
  grow(){const c=this.cap?this.cap*2:4096,f=new Float32Array(c*6);if(this.f)f.set(this.f);this.f=f;this.u=new Uint32Array(f.buffer);this.cap=c}
@@ -305,7 +316,7 @@ const KIT13=(()=>{
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296,pick=a=>a[floor(rnd()*a.length)%a.length];
  const lights=[],grid=new Map();
  const newC=(lo,hi)=>({lo,hi,g:new Bag,o:new Bag,d:new Bag,h:new Bag});
- const setS=s=>{cur=chunks[clamp(floor((s-roadStart)/CL),0,chunks.length-1)]};
+ const setS=s=>{cur=chunks[clamp(floor((s-roadStart)/CHUNK),0,chunks.length-1)]};
  const setFar=c=>{cur=c};
  const lit=()=>PASS===1;
  // ---------- baked light ----------
@@ -385,21 +396,34 @@ const KIT13=(()=>{
 })();
 function buildRoad(){
  const K=KIT13;
- for(let lo=roadStart;lo<roadEnd;lo+=CL)chunks.push(K.newC(lo,lo+CL));
+ for(let lo=roadStart;lo<roadEnd;lo+=CHUNK)chunks.push(K.newC(lo,lo+CHUNK));
  const S=scenery(K);
  for(const p of [0,1]){K.begin(p);farChunks.length=0;parkedCars.length=0;S()}
  let n=0;
  for(const c of [...chunks,...farChunks])for(const k of ['g','o','d','h']){n+=c[k].n;c[k]=c[k].up()}
  window.sceneSize=n;
  turnRound();
- // (polish, 23 Dec: one world) the Ascension Bridge is Keep Up's own (../going-home/kroad.js, built by ../keep-up/bridge.js), not a bridge of this road's.
- // This road runs along the city's shore under its south end: Keep Up's metre KU_UNDER on the bridge's axis (50 m out from the sea face of the south
- // anchorage, 190 m short of the south tower) stands over this road's centre at BRIDGE_S, the bridge going inland on the left and out over the bay
- // on the right, Keep Up's sea level on this road's (SEA). Its off-ramp viaduct goes on into the city on the left, as it does on Keep Up.
- KROAD.placePart(KROAD.kAt(KU_UNDER),KROAD.kHeading(KU_UNDER),[...at(BRIDGE_S).slice(0,2),KROAD.kAt(KU_UNDER)[2]+SEA-KROAD.seaZ],heading(BRIDGE_S)-PI/2);
- const info=KROAD.buildPart();if(testing)console.log('bridge',JSON.stringify(info))
+ // (w3-city, 23 Dec: one world) Keep Up's city round the road, its own (acity.js): the bridge, the bay, the shore, the ferry hall, downtown,
+ // Harbour Heights, Libra's streets. ACITY.AC.keep leaves out what this road has of its own (CITYMASK below).
+ ACITY.AC.keep=CITYMASK.keep;ACITY.AC.cross=(x,y)=>{const [d,s]=CITYMASK.near(x,y);return d<max(kerbL(s),kerbR(s))-.5};const info=ACITY.build();if(testing)console.log('acity',JSON.stringify(info))
 }
-const BRIDGE_S=2790,KU_UNDER=6092;
+// What of Keep Up's city this road leaves out: its own carriageway (the asphalt is this page's, wet and lit by the 911), Kessler Street beyond
+// Keep Up's last crossing before it (8736, Gemini's street: this page builds Altair's block, Siberia's front and the docks), the inner harbour and
+// Harbour Avenue east of Union's side streets, Keep Up's shed pier where the Long Pier stands, and the end of the low town at its foot.
+const CITYMASK=(()=>{
+ const O=ACITY.kAt(8745),FW=[sin(ACITY.kHeading(8745)),cos(ACITY.kHeading(8745))],RT=[FW[1],-FW[0]];
+ const lap=(x,y)=>{const dx=x-O[0],dy=y-O[1];return [dx*RT[0]+dy*RT[1],dx*FW[0]+dy*FW[1]-272]};
+ const C=16,G=new Map();
+ for(let s=roadStart;s<roadEnd;s+=2){const p=at(s),k=floor(p[0]/C)*8192+floor(p[1]/C);(G.get(k)||G.set(k,[]).get(k)).push(s)}
+ const near=(x,y)=>{let d=1e9,b=0;const i=floor(x/C),j=floor(y/C);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const l=G.get((i+a)*8192+j+c);if(l)for(const s of l){const p=at(s),e=hypot(p[0]-x,p[1]-y);if(e<d){d=e;b=s}}}return [d,b]};
+ const boxes=[[-100,-48,4690,4886],[-140,-4,4880,4950]];
+ const keep=(x,y)=>{
+  for(const [x0,x1,y0,y1] of boxes)if(x>x0&&x<x1&&y>y0&&y<y1)return false;
+  const [u,v]=lap(x,y);
+  if(u>-175&&u<175&&v>-281&&v<430)return false;          // Kessler Street past Keep Up's 8736 (Altair's block, Siberia, the corner)
+  if(u>=175&&v>-1267&&y>4925)return false;                 // the docks and Harbour Avenue, east of Union's side streets
+  const [d,s]=near(x,y);return !(d<max(kerbL(s),kerbR(s))-.25)};
+ return {keep,lap,near}})();
 // ---------- drawing ----------
 let mirrorFB=null,mirrorTex=null;const MW=800,MH=450;
 function mirrorTarget(){
@@ -422,7 +446,8 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
   gl.disable(gl.DEPTH_TEST);let u=use(domePr,['bay']);
   gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);
-  {const a=ROUTE.air(s);KROAD.drawPart(vp,ey,[0,2300,a[1],a[2],a[3]],t,flip,flip?[MW,MH]:[W,H])}   // Keep Up's Ascension Bridge (buildRoad)
+  {const a=ROUTE.air(s);ACITY.draw(vp,ey,[0,2300,a[1],a[2],a[3]],t,flip,flip?[MW,MH]:[W,H],flip?null:mirrorTex)   // Keep Up's city (buildRoad)
+   if(!flip&&typeof FARWORLD==='object')FARWORLD.page('aries',{vp,eye:ey,skip:{bridge:1,bld:1},light:{preset:'night',hazeA:[a[1],a[2],a[3]],hazeS:[a[1],a[2],a[3]]}})}   // w3-farworld: the far world beyond Keep Up's city (the north shore, the mountain, the Pacific)
   u=use(envPr,['road','forest','bark','bay','signs']);
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D_ARRAY,textures.fac);gl.uniform1i(u.fac,5);
   gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,flip?null:mirrorTex);gl.uniform1i(u.mirror,6);
@@ -454,7 +479,7 @@ function parkedInView(){
  const lamp=.9*pulse((abs(e.s+18)%36-18)/6);
  gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,max(e.brake,HERS.tail));
  e.m.parts.forEach((o,i)=>{
-  let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-(e.rs||1)*(e.fxRoll??e.s)/e.m.wheelR));if(o.body&&e.fxB)a=mm(a,e.fxB);   // motion-cars: as the kit's fleetDraw (wheels rolled by fx.js, body on its springs), so the two pictures of her car agree
+  let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-e.s/e.m.wheelR));
   const M=X[i]=o.p<0?a:mm(X[o.p],a);if(!o.s)return;
   gl.uniform1f(u.lamp,lamp+(o.spin?HERS.wheels:HERS.body));gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)});
  if(dot(sub(eye,e.M.slice(12,15)),e.M.slice(4,7))<0)for(const l of e.m.tail)beacons.push({s:e.s,p:mv(e.M,l).slice(0,3),c:[1,.12,.04],r:.34});
@@ -482,7 +507,9 @@ const decalPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec4 c
 void main(){co=c.rgb*c.rgb*4.;vec4 p=vp*vec4(a,1.);p.z-=.004;gl_Position=p;}`,`in vec3 co;out vec4 frag;void main(){frag=vec4(co,1.);}`);
 // Parked cars use the kit's traffic models. Nothing here moves.
 function drawParked(s,t){
- const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+330&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);if(!list.length)return;
+ const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+330&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);
+ for(const c of ACITY.carsNear(eye,160,30))if(dot(sub(c.p,eye),fwd)>-4)list.push({M:c.M,mesh:c.mesh,paint:c.paint||[.3,.3,.32]});   // Keep Up's, on its streets
+ if(!list.length)return;
  const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
  gl.uniform1f(u.brake,0);gl.uniform1f(u.lamp,.25);gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);
  for(const c of list){const m=CARMESH[c.mesh];if(!m||!m.parts)continue;

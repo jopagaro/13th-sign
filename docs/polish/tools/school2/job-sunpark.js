@@ -1,0 +1,1 @@
+await sleep(1200);await snap('sun-car-park-1s');await sleep(1600);await snap('sun-car-park-3s');await sleep(1500);await snap('sun-car-park-4s');await sleep(1500);await snap('sun-car-park-6s');await sleep(2500);await snap('sun-car-park-8s');

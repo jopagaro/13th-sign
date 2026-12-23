@@ -1,0 +1,27 @@
+#!/bin/bash
+# w3-links: one contact sheet per hand-over / junction into docs/polish/links/ (from shots/links)
+cd "$(dirname "$0")"; O=../../links
+s(){ n=$1; c=$2; shift 2; python3 sheet.py "$O/$n.jpg" $c "$@" | tail -1; }
+s 01-fri-school-to-keepup 3 'ku-first*.jpg' 'ku-s0010.jpg' 'ku-s0392-lanegate.jpg'
+s 02-fri-keepup-to-altair 3 'ku-s8745-kessler-x.jpg' 'ku-s8880-altair.jpg' 'ku-s8900-kerb-side.jpg' 'a1-street-first*.jpg' 'ku-s8950-past-altair.jpg' 'kuA-*.jpg' 'alt-*.jpg'
+s 03-fri-altair-leaving 2 'a1-leaving-first*.jpg'
+s 04-fri-siberia-gemini 3 'sb-sib-first*.jpg' 'ge-*.jpg'
+s 05-fri-siberia-to-goinghome 3 'sb-gohome-first*.jpg' 'gh-first*.jpg' 'gh-s0000.jpg' 'gh-s0520-ramp.jpg' 'ghdrive-*.jpg'
+s 06-fri-goinghome-to-school 3 'gh-s2420-ascHead.jpg' 'gh-s6860-lanegate.jpg' 'gh-s7250-lodge.jpg' 'op-service-first*.jpg'
+s 07-sat-school-to-regents 3 'op-gates-first*.jpg' 'rg-first*.jpg' 'rg-s0300-gates-ahead.jpg' 'rg-s0356-gates.jpg' 'rg-s0400-gates-back.jpg' 'rg-s0735-fork*.jpg' 'rgp-fork-*.jpg'
+s 08-sat-regents-to-cancer 3 'rg-s4*.jpg' 'rg-s4825-stop.jpg' 'rg-s4900-beyond.jpg' 'rg-crab-first*.jpg' 'ca-road-*.jpg'
+s 09-sat-cancer-race 3 'ca-race-*.jpg'
+s 10-sat-taurus 3 'ta-*.jpg'
+s 11-sat-sagittarius 3 'sg-*.jpg' 'op-btcard-first*.jpg'
+s 12-sat-libra 3 'li-*.jpg' 'be-first*.jpg' 'ku-s6215-bridgePlaza.jpg' 'ku-s6260-plaza-high.jpg'
+s 13-sat-scorpio 3 'sc-*.jpg' 'or-first*.jpg'
+s 14-sat-leo 3 'le-*.jpg'
+s 15-sat-leo-to-virgo 3 'le-race-s7450-altair.jpg' 'le-after-first*.jpg' 'vi-kerb-first*.jpg' 'vi-race-*.jpg' 'vidrive-*.jpg'
+s 16-sat-virgo-to-home 3 'vi-gates-first*.jpg' 'op-carpark-first*.jpg' 'op-sathome-first*.jpg'
+s 17-sun-aquarius 3 'aq-*.jpg'
+s 18-sun-hale-farm-junction 3 'rg-s2920-halefarm-junc.jpg' 'rg-s2950-halefarm-high.jpg' 'rg-s3020-halefarm-back.jpg' 'rv-s1700-halefarm-up.jpg' 'rv-s1772-halefarm-high.jpg' 'aq-race-s5800-J-*.jpg'
+s 19-sun-rivalry-to-capricorn 3 'rv-*.jpg' 'cp-gate-first*.jpg' 'cp-gate-s-4240-gates.jpg' 'cp-gate-s-3985-fork*.jpg' 'cp-gate-s-0620-lane.jpg'
+s 20-sun-capricorn-to-elysium 3 'cp-gate-s4560-uppergate.jpg' 'cp-gate-s6681-city.jpg' 'cp-gate-s7180-end.jpg' 'cp-after-first*.jpg' 'el-*.jpg'
+s 21-sun-observatory-road 3 'or-s*.jpg' 'ob-first*.jpg'
+s 22-sun-pisces-to-school 3 'pi-*.jpg'
+s 23-keepup-junctions 3 'ku-s3560-tunnel1-approach.jpg' 'ku-s3600-tunnel1-high.jpg' 'ku-s4700-ascHead.jpg' 'ku-s4760-*.jpg' 'ku-s4780-aschead-high.jpg' 'ku-s4850-aschead-back.jpg' 'ku-s6740-ghjoin.jpg' 'ku-s6760-ghjoin-back.jpg' 'li-road-s4700-ascHead.jpg' 'le-race-s3590-ascHead.jpg' 'le-race-s3660-island-high.jpg' 'or-s2420-ascHead.jpg' 'or-s2522-oldstate.jpg'

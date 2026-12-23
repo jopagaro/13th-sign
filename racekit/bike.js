@@ -46,11 +46,25 @@ const BIKE=(()=>{
   for(let i=1;i<T.length;i++)if(rpm<=T[i][0]){const [a,b]=T[i-1],[c,d]=T[i];return mix(b,d,(rpm-a)/(c-a))}
   return 0
  }
- function bikeFresh(s=0,x=0){return {s,x,e:0,v:0,lean:0,leanV:0,pitch:0,pitchV:0,stoppie:0,gear:1,rpm:BK.idle,shift:0,shiftDir:0,
+ function bikeFresh(s=0,x=0){return {s,x,e:0,v:0,lean:0,leanV:0,pitch:0,pitchV:0,stoppie:0,gear:1,rpm:BK.idle,shift:0,shiftDir:0,heat:0,hot:0,cut:0,
   thr:0,fb:0,rb:0,tuck:0,steer:0,slideF:0,slideR:0,drift:0,useF:0,useR:0,over:0,crash:0,crashSide:1,crashes:0,safe:0,hit:0,rail:0,kk:0,
   draft:0,ax:0,ay:0,kap:0,off:0,odo:0,land:0,dive:0,nf:.5}}
  const bikeContact=q=>q.x-mix(BK.cgH[0],BK.cgH[1],q.tuck)*sin(q.lean);
  function bikeCrash(q){if(q.crash||q.safe>0)return;q.crash=.0001;q.crashSide=sign(q.lean)||sign(q.e)||1;q.crashes++}
+ // r-drive: the rider's own shifts. Up at the shift light (from BK.shiftUp-300 to the limiter: PERFECT, a shorter cut and a small kick),
+ // early and it bogs, on the limiter and it bounces; down only when the lower gear has room under the limiter (else OVER-REV, refused)
+ const CUTB={PERFECT:.045,GOOD:.075,EARLY:.09,LATE:.1};
+ function manualBox(q,h,a,v,wrpm){
+  const B=BK,up=!!a.up,dn=!!a.down,shift=B.shiftUp-300;
+  if(!q.launched){if((a.t||0)<.05&&q.pre)GEARBOX.launch(q,q.rpm,[B.launch-1000,B.launch+1400],B.limit,a.t||0);else q.launched=1}
+  if(up&&!q.upWas)q.req=1;if(dn&&!q.dnWas)q.req=-1;q.upWas=up;q.dnWas=dn;
+  q.deny=max(0,(q.deny||0)-h);q.blip=max(0,(q.blip||0)-3*h);
+  if(!q.req||q.shift>.02)return;
+  const w=max(wrpm,q.gear===1?B.idle+q.thr*(B.launch-B.idle):0);
+  if(q.req>0&&q.gear<6){const g=GEARBOX.grade(w,shift,B.limit,q.cut);q.gear++;q.shift=CUTB[g];q.shiftDir=1;q.sq=g;q.sqAt=a.t||0;q.ups=(q.ups||0)+1;if(g==='PERFECT'){q.perfect=(q.perfect||0)+1;q.v+=.25}}
+  else if(q.req<0&&q.gear>1){if(wrpm*B.ratios[q.gear-2]/B.ratios[q.gear-1]>B.limit+150){q.deny=.5;q.sq='OVER-REV';q.sqAt=a.t||0}else{q.gear--;q.shift=B.shiftT*1.6;q.shiftDir=-1;q.blip=1;q.sq='';q.downs=(q.downs||0)+1}}
+  q.req=0
+ }
  function bikeStep(q,h,a,others,rail=4.96,extra=0){
   const B=BK,GL=G0*B.grip,edge=rail-.42,m=B.mass,L=B.L;
   q.safe=max(0,q.safe-h);q.hit=max(0,q.hit-2*h);q.rail=max(0,q.rail-h);q.land=max(0,q.land-3*h);
@@ -108,16 +122,24 @@ const BIKE=(()=>{
   // ---- gearbox and engine ----
   q.shift=max(0,q.shift-h);
   let ratio=B.ratios[q.gear-1],wrpm=v/B.rw*ratio*60/TAU;
-  if(!q.shift){
+  // r-drive: in manual (a.manual, the player's own keys) the rider changes gear (manualBox); the automatic below is unchanged
+  if(a.manual){manualBox(q,h,a,v,wrpm);ratio=B.ratios[q.gear-1];wrpm=v/B.rw*ratio*60/TAU}
+  else if(!q.shift){
    const up=mix(B.shiftCruise,B.shiftUp,clamp(q.thr/.6));
    if(q.thr>.15&&wrpm>up&&q.gear<6){q.gear++;q.shift=B.shiftT;q.shiftDir=1}
    else if(q.gear>1&&wrpm*B.ratios[q.gear-2]/ratio<(q.thr>.9?B.kick:B.shiftDown)){q.gear--;q.shift=B.shiftT*1.6;q.shiftDir=-1}
    ratio=B.ratios[q.gear-1];wrpm=v/B.rw*ratio*60/TAU
   }
-  const erpm=max(wrpm,q.gear===1?B.idle+q.thr*(B.launch-B.idle):B.idle);
-  const Te=erpm>B.limit?0:q.thr*torqueAt(erpm),eb=(1-q.thr)*(B.eb0+B.eb1*erpm)*sm(1800,3200,wrpm);
+  const erpm=max(wrpm,q.gear===1?B.idle+q.thr*(B.launch-B.idle):B.idle),lim=a.manual&&q.hot?B.shiftUp-300:B.limit;
+  let Te=erpm>lim?0:q.thr*torqueAt(erpm);const eb=(1-q.thr)*(B.eb0+B.eb1*erpm)*sm(1800,3200,wrpm);
+  if(a.manual){
+   // the limiter's bounce, heat (GEARBOX.heat: limp at 60% with the limiter at the shift point) and the launch
+   if(erpm>=lim)q.cut=1;else if(erpm<lim-200)q.cut=0;if(q.cut)Te=0;
+   GEARBOX.heat(q,h,q.cut&&q.thr>.1,erpm>=B.shiftUp,q.thr);if(q.hot)Te*=.6;
+   if(q.launchT>0){q.launchT-=h;extra+=(q.launchK-1)*8}   // the launch as a push of its own: more torque would only lift the front
+  }else{q.cut=0;q.heat=max(0,(q.heat||0)-.14*h);if(q.hot&&q.heat<.38)q.hot=0}
   let Fe=(Te-eb)*ratio*B.eff/B.rw;if(q.shift&&q.shiftDir>0)Fe=min(Fe,0);
-  q.rpm=ease(q.rpm,min(B.limit,erpm)+(q.shift&&q.shiftDir<0?500:0),18,h);
+  q.rpm=a.manual?ease(q.rpm,min(lim,erpm)+(q.shift&&q.shiftDir<0?500:0)+700*(q.blip||0)-(q.cut?150:0),22,h):ease(q.rpm,min(B.limit,erpm)+(q.shift&&q.shiftDir<0?500:0),18,h);
   // ---- resistance ----
   const cdA=mix(B.cdA[0],B.cdA[1],q.tuck)+B.cdBrake*q.fb*(1-q.tuck);
   const Fd=.6*cdA*(1-B.draftGain*q.draft)*v*v+(v>.2?B.crr*m*G0:0)+m*G0*grade+verge*m*B.vergeDrag*sm(0,3,v);
@@ -200,7 +222,8 @@ const BIKE=(()=>{
   if(ended){p.safe=1;k*=.35;if(p.v<.6)p.v=0}   // the run is over: roll over to the kerb gently, nobody falls off now
   // half-way values come from a stick: follow it directly instead of ramping up as for a key
   p.stick=k%1?1:k?p.stick:0;
-  const act={gas,brake,rear:a.slide?(BK.arcade?.4:1):0,left:a.left,right:a.right,tuck:gas>.9&&!brake&&p.v>29&&abs(p.lean)<.45};
+  const act={gas,brake,rear:a.slide?(BK.arcade?.4:1):0,left:a.left,right:a.right,tuck:gas>.9&&!brake&&p.v>29&&abs(p.lean)<.45,
+   manual:GEARBOX.on(a,ended),up:a.up,down:a.down,t:r.time};   // r-drive: the player's manual box
   if(p.stick)act.steer=sign(k)*abs(k)**1.2;
   const boost=!!a.boost&&r.boost>0&&p.v>8&&gas>0&&!brake&&!p.crash;
   r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:.012)*h);
@@ -210,7 +233,9 @@ const BIKE=(()=>{
   bikeStep(p,h,act,r.tr.length?r.ents:r.o,rail,(boost?7.5*(1-sm(60,80,p.v)):0)+(p.shift?0:3.2*p.thr*(1-sm(18,42,p.v))*sm(0,2,p.v+p.thr)));
   if(p.crash&&!was||p.hit>hit)r.damage=1;else r.damage=max(0,r.damage-2*h);
   r.s=p.s;r.x=bikeContact(p);r.v=p.v;r.vel=p.v*sin(p.e);r.yaw=p.e+p.drift;r.turn=p.steer;r.roll=0;
-  r.brake=max(p.fb,p.rb);r.gear=p.gear;r.rpm=p.rpm;r.shift=p.shift;r.skid=p.crash?1:clamp((max(p.useF,p.useR)-.95)*4+p.slideF+p.slideR);
+  r.brake=max(p.fb,p.rb);r.gear=p.gear;r.rpm=p.rpm;r.shift=p.shift;
+  for(const k of ['heat','hot','cut','sq','sqAt','deny','blip','perfect','ups','downs','heatMax','hotN','launchQ'])r[k]=p[k];   // r-drive: for the HUD and sound
+  r.skid=p.crash?1:clamp((max(p.useF,p.useR)-.95)*4+p.slideF+p.slideR);
   r.po={s:r.s,x:r.x,v:r.v,vel:r.vel}
  }
  // ---------- how it looks: matrices for the bike and the rider, and the cameras ----------

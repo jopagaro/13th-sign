@@ -1,0 +1,10 @@
+log(await info());
+await free('w1-lobby','wing',[-41.2,-41.2,1.7],[-46,-48,1.4],1.1);
+await free('w1-lobby-door','wing',[-45.5,-47,1.7],[-40,-44.5,1.4],1.1);
+await free('w1-gym','wing',[-42,-51.2,1.7],[-66,-60,2.5],1.15);
+await free('w1-gym-back','wing',[-68,-64.5,1.7],[-46,-52,3],1.15);
+await free('w1-balcony','wing',[-50,-51.4,5.0],[-60,-60,2],1.15);
+await free('w1-changing','wing',[-48,-41.5,1.6],[-56,-48,1.2],1.15);
+await free('w1-showers','wing',[-56.5,-48.8,1.6],[-50,-42,1.2],1.15);
+await free('w1-store','wing',[-59,-41.5,1.6],[-68,-48,1.0],1.15);
+await free('w1-store2','wing',[-68.5,-49.2,1.7],[-60,-42,1.0],1.15);

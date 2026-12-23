@@ -6,8 +6,8 @@
 let LEAF=0;
 const MOVE=[I,I,I,I,I,I,I,I],moveBuf=new Float32Array(128);
 const about=(p,axis,a)=>{const [x,y,z]=axis,c=cos(a),s=sin(a),t=1-c;return mm(mm(tr(p),[t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,0,0,0,1]),tr(mul(p,-1)))};
-const TRAM_AT=3,TRAM_C=crossings[TRAM_AT],SPAN=[1898,1980,2062],GATES=[[1884,1],[1884,-1],[2076,1],[2076,-1]];
-const WAIT={tram:[TRAM_C-15.4,TRAM_C+15.4],bridge:[1879.5,2080.5],up:.62};
+const TRAM_AT=3,TRAM_C=crossings[TRAM_AT],GATES=[[DBM-29,1],[DBM-29,-1],[DBM+29,1],[DBM+29,-1]];   // SPAN: world.js (the canal is 40 m wide: ../gemini canal)
+const WAIT={tram:[TRAM_C-15.4,TRAM_C+15.4],bridge:[DBM-30.5,DBM+30.5],up:.62};
 const acrossOf=s=>unit(sub(at(s,1),at(s,0)));
 // ---------- the state of a drive ----------
 // sig: where each crossing is in its 18 second cycle (0 green, 8 amber, 10 red). tram: how far it has come. up: angle of the leaves. arm: gates, 1 down.
@@ -86,7 +86,7 @@ function veraSeen(t){
 {const step=raceStep;raceStep=(r,h,a)=>{step(r,h,a);lifeStep(r,h)}}
 // The matrices for this frame.
 function moveNow(){
- const L=lifeOf(r),[a,,b]=SPAN,x=acrossOf(1980);
+ const L=lifeOf(r),[a,,b]=SPAN,x=acrossOf(DBM);
  MOVE[1]=L.up?about(at(a,0,-.1),x,L.up):I;MOVE[2]=L.up?about(at(b,0,-.1),x,-L.up*.94):I;
  MOVE[3]=L.tram?tr(mul(acrossOf(TRAM_C),L.tram)):I;
  GATES.forEach(([s,e],i)=>{const d=unit(sub(at(s+1,0),at(s,0)));MOVE[4+i]=L.arm?about(at(s,e*(kerb(s)+.6),1.15),d,-e*L.arm*1.46):I});
@@ -109,13 +109,14 @@ function stroll(who,s0,s1,x,o={}){if(PASS!==1)return;const X=typeof x==='functio
 // who is out at one in the morning
 function passersBy(){
  const R_=d=>s=>kerb(s)+d,L_=d=>s=>-kerb(s)-d;
- stroll('m2',56,132,R_(2.5),{t0:20});stroll('w5',56.4,132.4,R_(3.05),{t0:20});
- stroll('m5',248,330,R_(2.6),{t0:60});
- stroll('w3',462,590,L_(2.4),{t0:96});stroll('w2',461.8,589.8,L_(2.95),{t0:96});
- stroll('m4',850,890,R_(2.4),{t0:12});
- stroll('m1',960,1060,R_(1.25),{t0:118,v:1.05});stroll('w1',960.5,1060.5,R_(1.8),{t0:118,v:1.05});
- stroll('m7',1010,1110,L_(1.4),{t0:30});stroll('w4',1120,1230,R_(1.4),{t0:150});stroll('m3',1140,1235,L_(1.4),{t0:70,v:1.3});
- stroll('m6',1335,1430,R_(1.5),{t0:40});stroll('w2',1345,1440,L_(1.35),{t0:170});stroll('m2',1344.6,1439.6,L_(1.9),{t0:170})
+ stroll('m3',170,300,R_(2.2),{t0:40});stroll('w4',170.6,300.6,R_(2.75),{t0:40});stroll('w1',430,560,R_(2.4),{t0:90});stroll('m6',600,720,L_(2.3),{t0:12});   // (w3-city) the shore road
+ stroll('m2',1006,1082,R_(2.5),{t0:20});stroll('w5',1006.4,1082.4,R_(3.05),{t0:20});
+ stroll('m5',1198,1280,R_(2.6),{t0:60});
+ stroll('w3',1412,1540,L_(2.4),{t0:96});stroll('w2',1411.8,1539.8,L_(2.95),{t0:96});
+ stroll('m4',1800,1840,R_(2.4),{t0:12});
+ stroll('m1',1390,1490,R_(1.25),{t0:118,v:1.05});stroll('w1',1390.5,1490.5,R_(1.8),{t0:118,v:1.05});
+ stroll('m7',1440,1540,L_(1.4),{t0:30});stroll('w4',1550,1660,R_(1.4),{t0:150});stroll('m3',1570,1665,L_(1.4),{t0:70,v:1.3});
+ stroll('m6',1765,1860,R_(1.5),{t0:40});stroll('w2',1775,1870,L_(1.35),{t0:170});stroll('m2',1774.6,1869.6,L_(1.9),{t0:170})
 }
 function folkAt(f,t){
  if(!f.walk)return {s:f.s,x:f.x,yaw:f.yaw,ph:f.ph,L:f.L,on:0};
@@ -154,7 +155,7 @@ const ARIA={
  tram:['This light\u2019s always red.'],
  lux:['Don\u2019t see Slow Orbit.','It\u2019s four hours.'],
  bridge:['Boat.'],
- docks:['It\u2019s on the right.','Looks closed. It isn\u2019t.'],
+ docks:['It\u2019s on the left.','Looks closed. It isn\u2019t.'],
  passed:['You don\u2019t know where it is.'],
  again:['Still don\u2019t.'],
  stopped:['Did you stop?'],
@@ -171,8 +172,8 @@ function talkStep(r,L,g,h){
  if(gap<-14&&r.v>3)say('passed',1);if(L.said.passed&&gap<-45&&t>L.said.passed+32)say('again',1);
  if(L.still>7&&r.s<RT.park.from-60)say('stopped',1);if(L.still>30&&r.s<RT.park.from-60)say('waiting',1);
  if((r.hits||0)>0)say('hit',1);if(r.damage>.97&&r.v>11&&!(r.hits||0)&&r.s>60)L.sums.w=(L.sums.w||0)+1;if(L.sums.w)say('wall',1);
- if(r.s>22)say('start');if(L.red&&L.sig[TRAM_AT]>10&&r.s>TRAM_C-60&&r.s<TRAM_C)say('tram');if(r.s>1225&&r.s<1330)say('lux');
- if(L.bst<3&&r.s>1745&&r.s<1890)say('bridge');if(r.s>2585&&r.s<2760)say('docks');if(r.s>RT.park.from-6&&r.x<RT.park.x[0]&&r.v<4)say('bay',1)
+ if(r.s>22)say('start');if(L.red&&L.sig[TRAM_AT]>10&&r.s>TRAM_C-60&&r.s<TRAM_C)say('tram');if(r.s>1650&&r.s<1730)say('lux');
+ if(L.bst<3&&r.s>DBM-235&&r.s<DBM-90)say('bridge');if(r.s>4190&&r.s<4330)say('docks');if(r.s>RT.park.from-6&&r.x<RT.park.x[0]&&r.v<4)say('bay',1)
 }
 const clockFrom=(/(\d+):(\d+)/.exec(ROUTE.when)||[0,1,0]).slice(1).map(Number),clockText=t=>{const m=clockFrom[1]+floor(t/60);return ((clockFrom[0]+floor(m/60)-1)%12+1)+':'+String(m%60).padStart(2,'0')};
 const B0near=r=>r.s>WAIT.bridge[0]-70&&r.s<WAIT.bridge[0]+3;
@@ -188,7 +189,7 @@ function waitPrompt(S){const L=lifeOf(S),a=L.red&&S.s>TRAM_C-110&&S.s<TRAM_C-10,
 // Parked: the view lets go of the car and draws back along the kerb behind it, turning across the street to Siberia (landmarks.js
 // siberiaDoor): both cars in the bay on the right, the open steel door with the man in it and the queue along the wall on the left.
 {const base=camera;camera=(p,l,f,b,n)=>{
- if(phase==='play'&&r.end>0&&clock>=21&&r.won){const q=sm(.25,3.4,r.end),e=.4*sin(q*PI);base(add(lerp(p,at(2919,4.2,2.3),q),mul(acrossOf(2930),e)),lerp(l,at(2952,-8,1.8),q),mix(f,46,q),b*(1-q),n)}else base(p,l,f,b,n)}}
+ if(phase==='play'&&r.end>0&&clock>=21&&r.won){const q=sm(.25,3.4,r.end),e=.4*sin(q*PI);base(add(lerp(p,at(DOOR-25,4.2,2.3),q),mul(acrossOf(DOOR-14),e)),lerp(l,at(DOOR+8,-8,1.8),q),mix(f,46,q),b*(1-q),n)}else base(p,l,f,b,n)}}
 queueMicrotask(()=>{const ui=raceUI;raceUI=(S,t)=>{ui(S,t);waitPrompt(S);ariaText(S)}});
 // ---------- small sounds ----------
 // A phone on the seat, the tram's gong, the bridge bell. Quiet, and only with the rest of the sound.

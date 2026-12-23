@@ -72,7 +72,15 @@ void main(){
  else if(k==75){vec2 q=uv;float bar=step(abs(q.x-.5),.012)+step(abs(q.y-.5),.015)+step(q.x,.03)+step(.97,q.x)+step(q.y,.04)+step(.96,q.y);emit=vec3(1.,.13,.05)*(.9+.3*fbm(q*6.))*1.4*(1.-min(bar,1.));base=vec3(.02);gloss=1.;sh=120.;refl=env(reflect(-V,N))*.3*fr;}   // the window, lit red
  else if(k==77){vec2 p=w.xy;float g=fbm(p*.12),g2=vn(p*5.),g3=fbm(p*.03+7.),steep=smoothstep(.85,.6,N.z);   // the mountain: dry grass on the top, chaparral down the sides, grey rock where it is steep
   vec3 grass=mix(vec3(.15,.14,.11),vec3(.11,.12,.09),g),brush=mix(vec3(.08,.10,.07),vec3(.12,.13,.09),g)*(.6+.7*smoothstep(.3,.7,fbm(p*.5))),rk=vec3(.24,.23,.21)*(.8+.4*fbm(p*.8));
-  float top=smoothstep(-4.,-.5,w.z);base=mix(mix(brush,grass,top*.8+.2*g3),rk,steep*.6)*(.85+.25*g2);gloss=.02;}
+  float top=smoothstep(-4.,-.5,w.z);base=mix(mix(brush,grass,top*.8+.2*g3),rk,steep*.6)*(.85+.25*g2);gloss=.02;
+  // w3-mountain: close to, the summit's cover reads as itself: pale dry wild oats in combed tufts (lit straw in the lamps, silver in the starlight),
+  // worn paths of bare decomposed granite, loose stones, a little green where the fog drips under the shrubs
+  float dd=length(w-eye),near=smoothstep(45.,6.,dd);if(near>0.){
+   vec2 a=vec2(p.x*.8+p.y*.6,-p.x*.6+p.y*.8);float comb=vn(a*vec2(9.,55.)+fbm(p*.7)*4.),tuft=smoothstep(.35,.75,vn(p*2.7+g*2.)),bare=smoothstep(.56,.70,fbm(p*.33+11.))*top;
+   vec3 straw=mix(vec3(.29,.26,.19),vec3(.22,.21,.16),vn(p*1.3))*(.55+.75*comb)*(.75+.35*tuft),soil=vec3(.27,.245,.215)*(.8+.3*vn(p*7.));
+   float st=smoothstep(.82,.9,vn(p*13.))*(.5+.5*bare);soil=mix(soil,vec3(.36,.35,.33),st);
+   vec3 nb=mix(straw,soil,bare);nb=mix(nb,vec3(.07,.10,.06)*(.7+.6*comb),smoothstep(.62,.8,fbm(p*.9+3.))*(1.-bare)*.5);
+   base=mix(base,mix(nb,rk,steep*.6),near*mix(.45,1.,top));}}
  else if(k==78){vec2 p=w.xy;float b=floor(p.x/.14),t=fract(p.x/.14);base=vec3(.20,.12,.075)*(.75+.35*h(vec2(b,floor(p.y/2.4+h(vec2(b,1.))))))*(.9+.15*fbm(vec2(p.x*2.,p.y*.3)));base*=1.-.5*smoothstep(.04,.0,min(t,1.-t));gloss=.35;sh=50.;refl=env(reflect(-V,N))*(.02+.2*fr);}   // the floor: old boards
  else if(k==79){vec2 p=uv;base=vec3(.70,.64,.55)*(.92+.08*fbm(p*3.))*(1.-.25*smoothstep(.5,0.,w.z));gloss=.05;sh=10.;}   // the wall inside: old cream paint
  else if(k==80){base=pow(texture(decor,uv).rgb,vec3(2.0))*1.05;gloss=.08;sh=20.;}                                            // pictures and paper

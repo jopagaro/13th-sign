@@ -132,14 +132,13 @@ HOUSE13 = HLp[76]; BEL = HLp[87]
 CJ = json.load(open(os.path.join(HERE, 'data', 'city.json'))); CP = {k: np.array(v) / 1000 for k, v in CJ['places'].items()}
 def CR(k, a=None, b=None, z=None):
     P = np.array([[q[1] / 1000, q[2] / 1000, (q[3] if z is None else z)] for q in CJ['routes'][k] if (a is None or q[0] >= a) and (b is None or q[0] <= b)]); return P
-ALTAIR = Tat('keep-up', 8900, KUZ)[:2]; ORPHEUS = CP['orpheus']; SIBERIA = CP['siberia']; CITYHALL = CP['cityhall']; OLDQ = np.array([-1.62, -6.72])
+ALTAIR = Tat('keep-up', 8900, KUZ)[:2]; ORPHEUS = CP['orpheus']; SIBERIA = CP['siberia']; CITYHALL = CP['cityhall']; OLDQ = CP['oldquarter']
 KUCITY = Tr('keep-up', 6215, 8900, zoff=KUZ)                                     # the bridge's end -> Altair (traced)
-SCO = CR('scorpio', 0, 4398); GEMI = CR('gemini', 0, None); ATOS_T = CR('altair-to-siberia', 0, None, 25.0); ARIES_T = CR('aries', 0, None, 25.0)
+SCO = CR('scorpio', 0, 4398); GEMI = CR('gemini', 0, None); ATOS_T = CR('altair-to-siberia', 0, 4490, 25.0); ARIES_T = CR('aries', 0, 4491, 25.0)   # to Siberia's door; to the finish at the pier end
 SCO_ORPH = CR('scorpio', -80, 156)                                               # Orpheus's street, the quay to the crossing
 SCO_HOME = CR('scorpio', 3930, 4202)                                             # Siberia's door down Kessler Street to the crossing (the race home's start)
-# not placed by the shared frame (dotted): Aries and the drive to Siberia are their own compressed cities (set down from Altair's kerb with
-# Keep Up's heading, as their pages begin); the Long Way Home's city legs are drawn to plan
-LONGPIER = np.array([ARIES_T[-40, :2], ARIES_T[-1, :2]])
+# Aries and the drive to Siberia are laid in Keep Up's world by their pages (w3-city, 23 Dec); the Long Way Home's city legs are drawn to plan
+_LP = CR('aries', 4275, 4491); LONGPIER = np.array([_LP[0, :2], _LP[-1, :2]])
 LWH_CITY = S(SIBERIA, (-2.25, -6.15), (-2.05, -5.95), (-1.85, -5.6), (-1.95, -5.1), (-2.5, -5.12), (-2.95, -5.2), (-3.2, -5.26), (-3.6, -5.42), (-4.0, -5.55),
              (-3.85, -5.62), (-3.3, -5.6), (-2.7, -5.55), (-2.2, -5.35), (-1.5, -5.15), (-0.9, -5.08), PLAZA[:2])
 PRESIDIO = LWH_CITY
@@ -419,8 +418,8 @@ DESC = {}
 ORPH_IN = CR('scorpio', 0, 156)[::-1]                                             # the crossing -> Orpheus's kerb
 ROUTES = [
  ('1', 'fri', 'Keep Up', '11:00 PM', 'Lodge Gate → Summit Gas → Blackwood Pass → the two mountain tunnels → Ascension Head → Ascension Bridge → downtown (Meridian, Union) → Altair', [ku_part(60, 8900)]),
- ('2', 'fri', 'Aries', '12:10 AM', 'Altair → under the freeway → the Embarcadero → Pier Row → the Ferry Terminal → under the bridge → Cannery Market → the Long Pier. Dotted: the page’s own city, set down from Altair’s kerb; its “bridge” and waterfront are not Ascension Bridge’s', [part(ARIES_T, True)]),
- ('3', 'fri', 'The drive to Siberia', '12:40 AM', 'Altair’s block on Marlowe Street → the Financial District → the Old Quarter → the canal drawbridge → Siberia at the docks Dotted: its page’s own city, set down from Altair’s kerb; in Scorpio’s and Gemini’s docks Siberia is 130 m from Altair)', [part(ATOS_T, True)]),
+ ('2', 'fri', 'Aries', '12:10 AM', 'Altair → past Siberia’s door on Kessler Street → Slip Road → the Quay → Orpheus → Harbour Avenue → the Embarcadero → Pier Row → under Ascension Bridge’s south approach → the Ferry Terminal → Cannery Market → the Long Pier', [part(ARIES_T)]),
+ ('3', 'fri', 'The drive to Siberia', '12:40 AM', 'the pier shed at the Long Pier → the shore → under the bridge → Ramp Street under Keep Up’s ramp → Vallejo → Lantern Row and the Old Quarter → Broadway → Canal Street → the canal drawbridge → Warehouse Row → Kessler Street → Siberia’s door', [part(ATOS_T)]),
  ('4', 'fri', 'Gemini', '2:00 AM', 'one lap of the docks from Siberia’s door: Container Terminal 5, North Yard, the Coal Road, Refinery Road, Canal Street', [part(GEMI)]),
  ('5', 'fri', 'The race home', '3:16 AM', 'Kessler Street → Union Street → Keep Up’s road backwards: downtown, the bridge, the tunnels, the pass, the Lodge Gate', [part(SCO_HOME), ku_part(60, 8745, True)]),
  ('6', 'sat', 'The Regents', '11:00 AM', 'Front Gates → the bay road: Chapel Grade, the Elbows, Hale Farm → Ellery Cove', [part(REG)]),
@@ -488,8 +487,8 @@ PLACES = [  # name, sub, point, kind, prio (1 = always), shot, line
  ('Signal Hill', 'the tower in the park', [1.15, -6.0], 'place', 3, None, 'East of the Heights, the other way from downtown.'),
  ('Siberia', 'Kessler Street, the docks', SIBERIA, 'club', 2, 'siberia', 'The warehouse club on Kessler Street, as Scorpio and Gemini build it. Gemini laps from its door; the race home leaves from it.'),
  ('The docks', 'CT5, North Yard, the Coal Road', CP['ct5'], 'district', 3, None, ''),
- ('The Old Quarter', 'the canal drawbridge', OLDQ, 'place', 3, None, 'On the drive to Siberia; its page’s own city, placed here by hand.'),
- ('Long Pier', 'the end of Aries (its own city)', LONGPIER[1], 'place', 4, 'aries', ''),
+ ('The Old Quarter', 'Ramp Street past Vallejo', OLDQ, 'place', 3, None, 'On the drive to Siberia, between the ramp and Broadway.'),
+ ('Long Pier', 'the end of Aries', LONGPIER[1], 'place', 4, 'aries', ''),
  ('Ferry Terminal', 'the waterfront', (-1.12, -4.98), 'place', 4, None, ''),
  ('The Presidio', 'woods and the headland tunnel', [-3.45, -5.4], 'area', 3, None, ''),
  ('East Head', 'the coast road rounds it', EASTHEAD, 'place', 3, None, 'The headland south of Ellery Cove. The coast road goes round it before it turns west along the bay.'),

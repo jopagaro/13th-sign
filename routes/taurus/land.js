@@ -13,14 +13,28 @@ let gNear=0,gS=0,gE=0,zNear=0,gKind=0;
 // nearest point of a road to (x, y): distance and the point
 function nearest(x,y,wide=false){let dn=1e9,best=null;
  if(!wide){const ci=floor(x/GC),cj=floor(y/GC);for(let i=ci-3;i<=ci+3;i++)for(let j=cj-3;j<=cj+3;j++){const L=GS.get(i*4096+j);if(L)for(const p of L){const d=hypot(x-p[0],y-p[1]);if(d<dn){dn=d;best=p}}}}
- if(!best)for(const p of ROADPTS){const d=hypot(x-p[0],y-p[1]);if(d<dn){dn=d;best=p}}
+ if(!best)return farNear(ROADPTS,x,y);
+ return [dn,best]}
+// the nearest of a list of points, the same answer as going through them all but quicker (w3-valley, load time): the list in runs of 8 in its own order,
+// each run a circle; runs taken nearest first and left once no point in them can be nearer. Built the first time it is asked, again if the list has grown
+function farNear(P,x,y){let R=P.__runs;if(!R||R.n!==P.length){R=[];R.n=P.length;for(let i=0;i<P.length;i+=8){const e=min(P.length,i+8);let cx=0,cy=0;for(let k=i;k<e;k++){cx+=P[k][0];cy+=P[k][1]}cx/=e-i;cy/=e-i;let r=0;for(let k=i;k<e;k++)r=max(r,hypot(P[k][0]-cx,P[k][1]-cy));R.push([cx,cy,r,i,e])}Object.defineProperty(P,'__runs',{value:R,writable:true,configurable:true})}
+ const n=R.length,LB=R.lb||(R.lb=new Float64Array(n));let m=0;for(let r=0;r<n;r++){const q=R[r],dx=x-q[0],dy=y-q[1];LB[r]=Math.sqrt(dx*dx+dy*dy)-q[2]-1e-6;if(LB[r]<LB[m])m=r}
+ let dn=1e9,best=null,bi=1e9;const scan=r=>{for(let k=R[r][3],e=R[r][4];k<e;k++){const p=P[k],d=hypot(x-p[0],y-p[1]);if(d<dn||d===dn&&k<bi){dn=d;best=p;bi=k}}};
+ scan(m);for(let r=0;r<n;r++)if(r!==m&&LB[r]<=dn)scan(r);
  return [dn,best]}
 // the hills as they would be without the roads; the roads cut into them and lift them, and the difference is spread smoothly between (Shepard)
 // Blackwell's Mountain: its south-west shoulder stands over the first half of the road in, on the right; the road has come round it from the coast
 // and drops off it into the valley. A ridge of three summits, gullied; seen from the yard across the vines to the south-west
 const MTN=[[-930,-1400,520,420],[-1500,-1560,430,380],[-520,-1480,260,330]];   // [x,y,height,spread]: 10-25 m over the road at its foot, ~600 m at the top
-const mountain=(x,y)=>{let h=0;for(const [a,b,z,r] of MTN)h+=z*exp(-((x-a)**2+(y-b)**2)/(2*r*r));return h*(.82+.30*vn(x*.0045+2,y*.0045+5))+h*.10*(vn(x*.017,y*.017+3)-.5)};
-const HILL=(x,y)=>{const far=sm(260,1400,hypot(x-380,y-120));return mountain(x,y)+9*vn(x*.0031+.5,y*.0031)+3.2*vn(x*.011,y*.011+7)+.8*vn(x*.045,y*.045)+far*(70*vn(x*.0013+3,y*.0013+1)-8)+far*far*60};
+const mountain0=(x,y)=>{let h=0;for(const [a,b,z,r] of MTN)h+=z*exp(-((x-a)**2+(y-b)**2)/(2*r*r));return h*(.82+.30*vn(x*.0045+2,y*.0045+5))+h*.10*(vn(x*.017,y*.017+3)-.5)};
+// w4-vineyard: a real mountain, not a cone. Above ~90 m the flanks are cut by ridges and gullies running down from the summit (ridged noise), the top is a
+// defined rocky peak, and a saddle joins the three summits. Only the upper slopes change: the county road at the foot (10-25 m of mountain) is as before
+const ridged=(x,y,f=.0042,n=3)=>{let s=0,a=1,t=0;for(let o=0;o<n;o++){s+=a*(1-abs(2*vn(x*f+o*5.1,y*f+o*2.3)-1));t+=a;a*=.5;f*=2.2}return s/t};
+const mountain=(x,y)=>{const h=mountain0(x,y),t=sm(90,380,h);if(t<=0)return h;const [a,b]=MTN[0],r=hypot(x-a,y-b);
+ return h+t*(120*(ridged(x,y)-.58)+30*(ridged(x+311,y-97,.013,2)-.5))+t*t*55*max(0,1-r/420)**2};
+const HILL=(x,y)=>{const far=sm(260,1400,hypot(x-380,y-120));return mountain(x,y)+9*vn(x*.0031+.5,y*.0031)+3.2*vn(x*.011,y*.011+7)+.8*vn(x*.045,y*.045)+far*(70*vn(x*.0013+3,y*.0013+1)-8)+far*far*60
+ // w4-vineyard (Taurus only; Sagittarius's land is its own): the valley's walls in folds, spurs and gullies a few hundred metres across, so they model in the low sun
+ +(typeof TAURUS_LAND!=='undefined'?far*far*(95*(ridged(x+2000,y-700,.0024,3)-.55)+22*(vn(x*.009+3,y*.009+8)-.5))+far*30*(ridged(x-900,y+400,.0034,2)-.55):0)};
 for(const p of ROADPTS)if(p[6]!==2&&((floor(p[5])%8)+8)%8===2||p[6]===2&&(-p[5])%8<2)CORR.push([p[0],p[1],p[2]-.28-HILL(p[0],p[1])]);
 const CX=new Float64Array(CORR.map(c=>c[0])),CY=new Float64Array(CORR.map(c=>c[1])),CZ=new Float64Array(CORR.map(c=>c[2]));
 function lift(x,y){let a=0,b=0;for(let i=0;i<CX.length;i++){const dx=x-CX[i],dy=y-CY[i],d=dx*dx+dy*dy+30,w=1/(d*d);a+=w*CZ[i];b+=w}return a/b}
@@ -43,10 +57,16 @@ function ground(x,y){
  const flat=p[2]-.28;h=mix(flat,h,sm(6.5,22,dn));
  // the yard (parking, table, barn) is level with the road there
  const yl=yardLevel(x,y);if(yl)h=mix(h,yl[0],yl[1]);
+ if(typeof stCreekCut==='function')h-=stCreekCut(x,y);   // w4-vineyard: the creek's channel at the dip (sterling.js)
  return h}
+// w4-vineyard: what covers the hills (routes/shared/hills.js), and on Blackwell's Mountain more: oak and bay woodland on the lower and middle flanks,
+// chaparral above, sandstone crags round the summit
+function hillCover(x,y){const c=typeof HILLS==='object'?HILLS.cover(HILL,x,y):[0,0,0,.5],m=mountain(x,y);if(m<40)return c;
+ const fl=sm(40,150,m)*(1-sm(330,470,m)),up=sm(260,420,m),q=vn(x*.011+5,y*.011+1);
+ c[2]*=1-.6*fl;c[0]=clamp(max(c[0],fl*(.62+.55*q)-.15*c[2]));c[1]=clamp(max(c[1],up*(.55+.5*q)*(1-c[0])));c[2]=clamp(max(c[2],sm(400,560,m)*(.6+.6*q)+up*c[2]));return c}
 // how wooded it is (here: open country), haze, light
 function woodOf(s){return [0,.95,1,0]}
-const airOf=s=>[.00046,1,.92,1];   // inland in October: warm dust in the air over the valley
+const airOf=s=>[.00022,.90,.82,1];   // w4-vineyard: thinner again (was .00030, .92, .86), the blue-violet does the distance   // w3-valley: clearer (was .00046, 1, .92): the hills keep their gold   // inland in October: warm dust in the air over the valley
 const leavesAt=()=>0,litter=()=>0,drift=()=>0;
 
 // ----- what grows here: cards and boughs from the flora picture -----
@@ -135,7 +155,10 @@ function cypress(x,y,z,h){const w=h*.27,a=hsh(x,y)*PI;K.post([x,y,z-.2],[x,y,z+h
   K.q4(add(sub(o,U),[0,0,h]),add(add(o,U),[0,0,h]),add(o,U),sub(o,U),[CYPW[0],CYPW[1]],[CYPW[2],CYPW[1]],[CYPW[2],CYPW[3]],[CYPW[0],CYPW[3]],tint,28,[[-cos(b),-sin(b),.5],[cos(b),sin(b),.5],[cos(b),sin(b),0],[-cos(b),-sin(b),0]].map(unit))}}
 const GOLD=[[1.02,.86,.62],[.92,.80,.58],[.80,.78,.55],[1.10,.95,.70]];
 // places that keep the ground clear for themselves: [x, y, radius]
-const CLEAR=[];const keepOff=(x,y)=>CLEAR.some(([a,b,r])=>hypot(x-a,y-b)<r);
+const CLEAR=[];
+// (w3-valley, load time) the same test through cells of 64 m, each holding the circles that reach into it; made again whenever CLEAR has grown
+let CLG=null;const keepOff=(x,y)=>{if(!CLG||CLG.n!==CLEAR.length){CLG=new Map();CLG.n=CLEAR.length;for(const c of CLEAR){const [a,b,r]=c;for(let i=floor((a-r)/64);i<=floor((a+r)/64);i++)for(let j=floor((b-r)/64);j<=floor((b+r)/64);j++){const k=i*65536+j;CLG.has(k)||CLG.set(k,[]);CLG.get(k).push(c)}}}
+ const L=CLG.get(floor(x/64)*65536+floor(y/64));return !!L&&L.some(([a,b,r])=>hypot(x-a,y-b)<r)};
 // ----- the country: grass, scrub, oaks and rock where there are no vines -----
 function country(){
  K.group({far:520},()=>{const seen=new Set();for(const p of ROADPTS){const cell=floor(p[0]/24)*4096+floor(p[1]/24);
@@ -147,7 +170,7 @@ function country(){
   if(p[5]%40===2)K.put()}});
  // valley oaks on the hills beyond: thicker on the slopes that face north and in the hollows, open grass on the ridges; in clumps, alone, or in twos and threes.
  // Built in full within a hundred and forty metres of a road, further off two cards of the trees' picture
- const dens=(x,y)=>{const n=HILL(x,y-15)-HILL(x,y+15);return clamp(sm(.36,.80,vn(x*.0048+4,y*.0048+9))*.9+clamp(n*.22,-.35,.45)+.06*vn(x*.03,y*.03))};
+ const dens=typeof TAURUS_LAND!=='undefined'?(x,y)=>hillCover(x,y)[0]:(x,y)=>{const n=HILL(x,y-15)-HILL(x,y+15);return clamp(sm(.36,.80,vn(x*.0048+4,y*.0048+9))*.9+clamp(n*.22,-.35,.45)+.06*vn(x*.03,y*.03))};
  const spots=[];for(let i=0;i<14000;i++){const a=rnd()*TAU,R=150+rnd()**.85*2300,x=380+cos(a)*R,y=120+sin(a)*R;if(rnd()>dens(x,y)**1.6||vin(x,y)>.12||keepOff(x,y))continue;
   const k=rnd()<.35?1+floor(rnd()*4):0;for(let j=0;j<=k;j++){const u=x+(rnd()-.5)*26*sign(j),v=y+(rnd()-.5)*26*sign(j);if(j&&vin(u,v)>.12)continue;const z=ground(u,v);if(gNear<15)continue;spots.push([u,v,z,gNear,5+rnd()*6])}}
  let built=0;K.group({far:1600},()=>{for(const t of spots)if(t[3]<140&&built<70){built++;t.b=1;oak(t[0],t[1],t[2],t[4]);if(built%6===0)K.put()}});
@@ -163,9 +186,11 @@ function country(){
 // leaves of late October: mostly gold, some rust, a little green left; a row's colour drifts slowly along it
 // the vineyard's blocks, 24 rows by 90 m, each its own grape: 0 a red one turning crimson and rust, 1 gold, 2 still green-gold (the same sum in the shader, k 25 and 27)
 const blockOf=(x,y)=>{const h=((floor((x-1.3)/62.4)*.7548776+floor(y/90)*.5698403+.31)%1+1)%1;return h<.3?0:h<.75?1:2};
-function leafCol(x,y){const n=vn(x*.021+1,y*.009),m=vn(x*.13,y*.05+3);const c=mix(0,1,n),o=[mix(1.08,.98,c)*(.9+.2*m),mix(.80,.92,c)*(.9+.2*m),mix(.42,.52,c)*(.85+.3*m)],b=blockOf(x,y);
- return b===0?[o[0]*1.1,o[1]*.74,o[2]*.78]:b===2?[o[0]*.86,o[1]*1.07,o[2]*.95]:o}
-function vines(){
+// w4-vineyard: less orange. The tint now only nudges the leaf picture (day.js picks the block's own leaf cells): crimson and rust for the red grapes,
+// warm gold for the white, a cooler green-gold for the late ones; older rows a little darker, the colour drifting along each row
+function leafCol(x,y){const n=vn(x*.021+1,y*.009),m=vn(x*.13,y*.05+3),b=blockOf(x,y),age=.86+.2*vn(floor((x-1.3)/62.4)*3.1,floor(y/90)*1.7);
+ const o=b===0?[1.10,.60,.58]:b===2?[.84,.98,.80]:[1.00,.86,.66];const k=(.84+.24*n)*(.9+.18*m)*age;return [o[0]*k,o[1]*k,o[2]*k]}
+function vines(){if(typeof TAURUS_LAND!=='undefined')return vinesB();   // w4-vineyard: Taurus plants its blocks each its own way (vinesB); Sagittarius still the old north-south rows
  // which parts of each row lie near a road (built in full), further (one card), or far (the ground's pattern): [k, y0, y1, near]
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS)if(p[6]===1){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
  const k0=floor((lo[0]-110)/ROW),k1=Math.ceil((hi[0]+110)/ROW),T=new Map(),tile=(x,y)=>{const k=floor(x/64)*4096+floor(y/64);T.has(k)||T.set(k,[]);return T.get(k)};
@@ -181,7 +206,9 @@ function vines(){
  for(const list of T.values()){K.group({far:list.some(r=>r[3]===2)?380:700},()=>{
   for(const [x,y0,y1,band,e0,e1] of list){
    // the end of a row at the road: a thicker post, and the wire anchoring it into the ground
-   for(const [e,y,d] of [[e0,y0,-1],[e1,y1,1]])if(e){const z=ground(x,y);post([x,y,z-.2],[x,y+d*.06,z+1.95],.055,[.44,.40,.35],5,.045);post([x,y+d*.04,z+1.7],[x,y+d*1.35,z-.05],.008,[.25,.25,.26],3);made+=8}
+   for(const [e,y,d] of [[e0,y0,-1],[e1,y1,1]])if(e){const z=ground(x,y);post([x,y,z-.2],[x,y+d*.06,z+1.95],.055,[.44,.40,.35],5,.045);post([x,y+d*.04,z+1.7],[x,y+d*1.35,z-.05],.008,[.25,.25,.26],3);made+=8;
+    // w3-valley: a rose at the head of the row, as the old growers planted them (the first sign of mildew); every other row
+    if(typeof EST!=='undefined'&&(round((x-1.3)/ROW)&1)===0){const ry=y+d*.9,rz=ground(x,ry),sk=seed;shrub(x,ry,rz-.05,.42,EST.rose,2,7);seed=sk;for(let j=0;j<5;j++){const a=j*1.3+x;card(x+cos(a)*.22,ry+sin(a)*.22,rz+.35+.25*hsh(j,x),.22,.16,j%2?[1.9,.30,.36]:[1.8,.62,.66],FL(1,1),a)}made+=26}}
    const n=max(1,round((y1-y0)/(band===2?4:8))),P=i=>{const y=mix(y0,y1,i/n);return [x,y,ground(x,y)]};
    for(let i=0;i<n;i++){const a=P(i),b=P(i+1),c=leafCol(x,a[1]),c2=leafCol(x,b[1]),ya=a[1]-y0,yb=b[1]-y0;
     if(band===2){const lo_=.78,hi_=1.78,w=.27;
@@ -189,24 +216,72 @@ function vines(){
      K.q4([x-w,a[1],a[2]+hi_-.06],[x-w,b[1],b[2]+hi_-.06],[x+w,b[1],b[2]+hi_-.06],[x+w,a[1],a[2]+hi_-.06],[ya+.45,.86],[yb+.45,.86],[yb+.45,.70],[ya+.45,.70],[c,c2,c2,c],27,[0,0,1]);made+=3}
     else{K.q4([x,a[1],a[2]+1.72],[x,b[1],b[2]+1.72],[x,b[1],b[2]+.70],[x,a[1],a[2]+.70],[ya,1],[yb,1],[yb,0],[ya,0],[c,c2,c2,c],27,[[1,0,.4],[1,0,.4],[1,0,.4],[1,0,.4]]);made++}}
    // stakes and the old trunks under the leaves, close to the road only
-   if(band===2)for(let y=ceil6(y0);y<y1;y+=6){const z=ground(x,y);post([x,y,z-.3],[x,y,z+1.86],.035,[.50,.46,.40],4);made+=4;
+   // w3-valley: the trellis posts stand clear of the leaves, a cross-arm on every other one carrying the catch wires
+   if(band===2)for(let y=ceil6(y0);y<y1;y+=6){const z=ground(x,y);post([x,y,z-.3],[x,y,z+2.12],.04,[.52,.48,.42],4);made+=4;if(round(y/6)%2===0){post([x-.34,y,z+1.62],[x+.34,y,z+1.62],.022,[.50,.46,.40],4);made+=4}
     for(const u of [1.5,3,4.5]){const yy=y+u;if(yy>=y1)break;const zz=ground(x,yy);post([x,yy,zz-.1],[x+(hsh(x,yy)-.5)*.12,yy,zz+.78],.045,[.42,.34,.27],4,.035);made+=4}}
   }});}
  return made}
 const ceil6=y=>Math.ceil(y/6)*6;
+// ----- w4-vineyard: the blocks, each planted its own way -----
+// The same blocks as before (62.4 m by 90 m, from x = 1.3, y = 0), but the rows in each run their own way: most north to south, many east to west,
+// some at a slant to follow the fall of the land, with a headland of bare earth and grass round every block where the tractors turn.
+// VBLK(i, j) and the GLSL of the same name in day.js (k 25) must agree.
+const VB={W:62.4,H:90,head:3.2};
+function VBLK(i,j){const bh=(((i*.7548776+j*.5698403+.31)%1)+1)%1,t=(((bh*13.73)%1)+1)%1,a=t<.38?0:t<.62?PI/2:t<.75?.38:t<.88?-.30:.79;
+ const c=[1.3+VB.W*(i+.5),VB.H*(j+.5)],d=[sin(a),cos(a)],n=[cos(a),-sin(a)];return {a,c,d,n,x0:1.3+VB.W*i,x1:1.3+VB.W*(i+1),y0:VB.H*j,y1:VB.H*(j+1)}}
+function vinesB(){
+ const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS)if(p[6]===1){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
+ const T=new Map(),tile=(x,y)=>{const k=floor(x/64)*4096+floor(y/64);T.has(k)||T.set(k,[]);return T.get(k)};
+ const I0=floor((lo[0]-110-1.3)/VB.W),I1=floor((hi[0]+110-1.3)/VB.W),J0=floor((lo[1]-110)/VB.H),J1=floor((hi[1]+110)/VB.H);
+ for(let i=I0;i<=I1;i++)for(let j=J0;j<=J1;j++){const B=VBLK(i,j),h=VB.head,R=hypot(VB.W,VB.H)/2;
+  // is any of the block near a road at all? (its centre within 140 m + half its diagonal)
+  if(nearest(B.c[0],B.c[1])[0]>140+R)continue;
+  for(let k=-floor(R/ROW);k<=floor(R/ROW);k++){const o=[B.c[0]+B.n[0]*k*ROW,B.c[1]+B.n[1]*k*ROW];
+   // the part of the row's line inside the block, less the headland: b from bl to bh along d
+   let bl=-1e9,bh=1e9;for(const [dc,o0,lo_,hi_] of [[B.d[0],o[0],B.x0+h,B.x1-h],[B.d[1],o[1],B.y0+h,B.y1-h]]){if(abs(dc)<1e-6){if(o0<lo_||o0>hi_){bl=1;bh=0}continue}let t0=(lo_-o0)/dc,t1=(hi_-o0)/dc;if(t0>t1)[t0,t1]=[t1,t0];bl=max(bl,t0);bh=min(bh,t1)}
+   if(bh-bl<4)continue;
+   let run=null,was=0;const P=b=>[o[0]+B.d[0]*b,o[1]+B.d[1]*b];
+   for(let b=bl;b<=bh;b+=2){const [x,y]=P(b),v=vin(x,y);let dn=1e9;if(v>.5){const [d,p]=nearest(x,y);dn=d;if(p&&p[6]!==1&&d<40)dn=-1}
+    const band=v<=.5||dn<9||keepOff(x,y)?0:dn<30?2:dn<120?1:0,road=v>.5&&dn>=0&&dn<9;
+    if(run&&(run.band!==band||b-run.b0>=(band===2?16:32))){tile(x,y).push([B,o,run.b0,b,run.band,run.e0,road&&!band]);run=null}
+    if(band&&!run)run={b0:b,band,e0:was||b-2<bl};was=road}
+   if(run)tile(...P(run.b0)).push([B,o,run.b0,bh,run.band,run.e0,1])}}
+ const {post}=K;let made=0;
+ for(const list of T.values()){K.group({far:list.some(r=>r[4]===2)?380:700},()=>{
+  for(const [B,o,b0,b1,band,e0,e1] of list){const d=B.d,n=B.n,at_=b=>{const x=o[0]+d[0]*b,y=o[1]+d[1]*b;return [x,y,ground(x,y)]};
+   // the end of a row: a thicker post leaning out, its anchor wire into the ground, and at the road a rose
+   for(const [e,b,sg] of [[e0,b0,-1],[e1,b1,1]])if(e&&band){const p=at_(b);post([p[0],p[1],p[2]-.2],[p[0]+d[0]*sg*.06,p[1]+d[1]*sg*.06,p[2]+1.95],.055,[.44,.40,.35],5,.045);
+    post([p[0]+d[0]*sg*.04,p[1]+d[1]*sg*.04,p[2]+1.7],[p[0]+d[0]*sg*1.35,p[1]+d[1]*sg*1.35,p[2]-.05],.008,[.25,.25,.26],3);made+=8;
+    if(band===2&&typeof EST!=='undefined'&&(((round(b0*7+o[0]*3))&1)===0)&&nearest(p[0],p[1])[0]<14){const ry=b+sg*.9,q=at_(ry),sk=seed;shrub(q[0],q[1],q[2]-.05,.42,EST.rose,2,7);seed=sk;
+     for(let jj=0;jj<5;jj++){const a=jj*1.3+q[0];card(q[0]+cos(a)*.22,q[1]+sin(a)*.22,q[2]+.35+.25*hsh(jj,q[0]),.22,.16,jj%2?[1.9,.30,.36]:[1.8,.62,.66],FL(1,1),a)}made+=26}}
+   const nseg=max(1,round((b1-b0)/(band===2?4:8)));
+   for(let i=0;i<nseg;i++){const ba=mix(b0,b1,i/nseg),bb=mix(b0,b1,(i+1)/nseg),a=at_(ba),c2p=at_(bb),c=leafCol(a[0],a[1]),c2=leafCol(c2p[0],c2p[1]),ya=ba-b0,yb=bb-b0;
+    const S=(p,e,w,z)=>[p[0]+n[0]*e*w,p[1]+n[1]*e*w,p[2]+z];
+    if(band===2){const lo_=.78,hi_=1.78,w=.27;
+     for(const e of [-1,1])K.q4(S(a,e,w,hi_),S(c2p,e,w,hi_),S(c2p,e,w*.7,lo_),S(a,e,w*.7,lo_),[ya,1],[yb,1],[yb,0],[ya,0],[c,c2,c2,c],27,[[n[0]*e,n[1]*e,.25],[n[0]*e,n[1]*e,.25],[n[0]*e,n[1]*e,.25],[n[0]*e,n[1]*e,.25]]);
+     K.q4(S(a,-1,w,hi_-.06),S(c2p,-1,w,hi_-.06),S(c2p,1,w,hi_-.06),S(a,1,w,hi_-.06),[ya+.45,.86],[yb+.45,.86],[yb+.45,.70],[ya+.45,.70],[c,c2,c2,c],27,[0,0,1]);
+     // the catch wires either side of the canopy and the fruiting wire under it, readable close up
+     for(const [e,z] of [[-1,1.30],[1,1.30],[0,.80]])post(S(a,e,.33,z),S(c2p,e,.33,z),.006,[.30,.30,.31],3);made+=12}
+    else{K.q4(S(a,0,0,1.72),S(c2p,0,0,1.72),S(c2p,0,0,.70),S(a,0,0,.70),[ya,1],[yb,1],[yb,0],[ya,0],[c,c2,c2,c],27,[[n[0],n[1],.4],[n[0],n[1],.4],[n[0],n[1],.4],[n[0],n[1],.4]]);made++}}
+   // stakes, cross-arms and the old trunks under the leaves, close to the road only
+   if(band===2)for(let b=Math.ceil(b0/6)*6;b<b1;b+=6){const p=at_(b);post([p[0],p[1],p[2]-.3],[p[0],p[1],p[2]+2.12],.04,[.52,.48,.42],4);made+=4;if(round(b/6)%2===0){post([p[0]-n[0]*.34,p[1]-n[1]*.34,p[2]+1.62],[p[0]+n[0]*.34,p[1]+n[1]*.34,p[2]+1.62],.022,[.50,.46,.40],4);made+=4}
+    for(const uu of [1.5,3,4.5]){const bb=b+uu;if(bb>=b1)break;const q=at_(bb),j=(hsh(q[0],q[1])-.5)*.12;post([q[0],q[1],q[2]-.1],[q[0]+n[0]*j,q[1]+n[1]*j,q[2]+.78],.045,[.42,.34,.27],4,.035);made+=4}}
+  }});}
+ return made}
+
 
 // ----- the ground itself, and the hills far off -----
 function terrain(){
  const T=5,tiles=new Map(),V=new Map(),R=130;
  for(const p of ROADPTS){for(let i=floor((p[0]-R)/T);i<=(p[0]+R)/T;i++)for(let j=floor((p[1]-R)/T);j<=(p[1]+R)/T;j++)if(hypot(i*T-p[0],j*T-p[1])<R)tiles.set(i*65536+j,[i,j])}
  const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*1.6,y=j*T+(hsh(j,i)-.5)*1.6;let z=ground(x,y);const dn=gNear;if(dn<11)z=min(z,zNear-.22*sm(11,6,dn)-.05);else z-=.6*sm(R-12,R+4,dn);v=[x,y,z];
-   const dry=.55+.45*vn(x*.03,y*.03),vy=vin(x,y)*sm(5.5,9,dn);v.vy=vy;v.c=vy>.02?[sqrt(vy),0,sqrt(.95),0]:[sqrt(dry),sqrt(.22+.3*vn(x*.05+3,y*.05)),sqrt(.92),0];V.set(k,v)}return v};
+   const dry=.55+.45*vn(x*.03,y*.03),vy=vin(x,y)*sm(5.5,9,dn);v.vy=vy;v.c=vy>.02?[sqrt(vy),0,sqrt(.95),0]:[sqrt(dry),sqrt(.22+.3*vn(x*.05+3,y*.05)),sqrt(typeof TAURUS_LAND!=='undefined'?.72:.92),0];V.set(k,v)}return v};
  const N=(i,j)=>{const v=vtx(i,j);if(!v.N){const a=vtx(i-1,j),b=vtx(i+1,j),c=vtx(i,j-1),d=vtx(i,j+1);v.N=unit(cross(sub(b,a),sub(d,c)))}return v.N};
  const gr=new Map();for(const [i,j] of tiles.values()){const k=floor(i/12)*4096+floor(j/12);gr.has(k)||gr.set(k,[]);gr.get(k).push([i,j])}
  K.group({far:1600},()=>{for(const L of gr.values()){for(const [i,j] of L){const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1),NN=[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)];
    const vy=max(a.vy,b.vy,c.vy,d.vy)>.02;if(vy){const cv=[a,b,c,d].map(v=>[sqrt(v.vy),0,sqrt(.95),0]);K.q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],cv,25,NN)}else K.q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],[a.c,b.c,c.c,d.c],10,NN)}K.put()}});
  // beyond, in larger pieces: the hills, grass and oaks, far into the haze; the vineyard goes on in its pattern
- const M=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,z-.6-.9*(1-sm(R-50,R-10,gNear))];v.c=[.55+.4*vn(x*.01,y*.01),1-sm(50,220,mountain(x,y))*sm(.35,.62,vn(x*.0075+1,y*.0075+2)*.7+vn(x*.03,y*.03)*.3)*.9,1,1];v.dn=gNear;   // co.g < 1: the mountain's chaparral and oak woods in its folds (day.js k 15)
+ const M=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,z-.6-.9*(1-sm(R-50,R-10,gNear))];v.c=hillCover(x,y);v.dn=gNear;   // w4-vineyard: co = [oak wood, chaparral, rock, tone] (routes/shared/hills.js; day.js k 15)
 v.vy=vin(x,y);C.set(k,v)}return v};
  const cn=(i,j)=>{const v=cv(i,j);return v.N=v.N||unit(cross(sub(cv(i+1,j),cv(i-1,j)),sub(cv(i,j+1),cv(i,j-1))))};
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
@@ -217,7 +292,7 @@ v.vy=vin(x,y);C.set(k,v)}return v};
 }
 // the ranges beyond, all round: the near one golden with dark oak woods in its folds, then blue ridges, then the high ones faint; the haze does the rest.
 // Each is a wall of columns from below the land up to its ridge; a face of a peak turned to the sun is lighter
-function far(){
+function far(){if(typeof FARWORLD==='object')return;   // w3-farworld: the shared far world draws the real land beyond (routes/shared/farworld.js)
  K.group({far:3e4,flat:1},()=>{const O=[380,120],SH=[sin(SUNH),cos(SUNH)];
   for(const [R0,h0,n,gold,wood,base] of [[3300,330,5.5,[.50,.40,.22],[.13,.15,.08],[.42,.38,.28]],[5600,600,3.4,[.30,.32,.30],[.16,.20,.20],[.36,.40,.42]],[9400,1150,2.2,[.36,.42,.52],[.30,.36,.46],[.46,.52,.62]]]){
    const rid=t=>{let s=0,a=1,f=n;for(let o=0;o<4;o++){s+=a*(1-abs(2*vn(t*f+R0*.001+o*7.3,o*3.1)-1));a*=.5;f*=2.3}return s/1.875};

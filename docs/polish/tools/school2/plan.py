@@ -8,9 +8,9 @@ F = lambda s, b=False: ImageFont.truetype('/System/Library/Fonts/Avenir Next.ttc
 def font(s, b=False):
     try: return ImageFont.truetype('/System/Library/Fonts/Avenir Next.ttc', s, index=(2 if b else 0))
     except Exception: return ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', s)
-W, H = 2700, 1640
+W, H = 2700, 1840
 im = Image.new('RGB', (W, H), (24, 28, 26)); d = ImageDraw.Draw(im)
-C = dict(nh=(66, 96, 150), carrow=(122, 44, 32), whit=(120, 150, 112), main=(201, 176, 128), chapel=(118, 96, 152), admin=(214, 140, 60),
+C = dict(athl=(64, 128, 138), nh=(66, 96, 150), carrow=(122, 44, 32), whit=(120, 150, 112), main=(201, 176, 128), chapel=(118, 96, 152), admin=(214, 140, 60),
          serv=(120, 120, 118), pave=(176, 168, 150), lawn=(92, 128, 70), asph=(78, 78, 80), forest=(31, 48, 36), new=(255, 214, 74), open=(80, 230, 110), shut=(230, 70, 70), white=(240, 236, 226), dim=(170, 170, 160))
 
 class Panel:
@@ -62,7 +62,7 @@ G.rect(-60, -20, -38, 20, fill=C['lawn']); G.text(-49, 17, 'west lawn', 13, C['w
 G.rect(-22, -20, 22, 23.6, fill=C['pave'])
 for (a, b, c, e) in ((-20, 2, -2, 18), (2, 2, 20, 18), (-20, -18, -2, -2), (2, -18, 20, -2)): G.rect(a, b, c, e, fill=C['lawn'])
 G.text(0, 0, 'THE QUAD\n44 × 40 m', 18, C['white'], True)
-G.rect(-22, 20, 22, 23.6, fill=(196, 188, 170)); G.text(-12, 21.8, 'cloister walk', 12, (60, 50, 40))
+G.rect(-22, 20, 22, 23.6, fill=(196, 188, 170)); G.text(-12, 21.8, 'cloister walk', 12, (60, 50, 40)); G.door(-20.6, 23.6, 'new')
 G.rect(-15, -57, 15, -28.7, fill=C['asph']); G.text(0, -40, 'STUDENT CAR PARK', 15, C['white'], True); G.text(-11, -48.6, '911', 12, C['shut'], True)
 G.rect(-3.3, -70, 3.3, -57, fill=C['asph']); G.text(0, -67, 'lane to the city', 12, C['white'], anchor='mm')
 G.rect(3.3, -66.2, 56.2, -59.3, fill=C['asph']); G.rect(49.6, -59.3, 56.2, -18, fill=C['asph']); G.text(30, -62.7, 'the drive > Front Gates', 12)
@@ -76,14 +76,24 @@ B = [(-38, -20, -22, 20, 'nh', 'NORTH HALL\n(boys)'), (-38, 20, -22, 33, 'main',
      (-22, 23.6, 8.8, 30.5, 'admin', ''), (22, 20, 34.5, 35, 'main', 'Main north:\nstaff room'), (22, -35, 34.5, -20, 'main', 'Main south:\nclassrooms'),
      (-22, -28, -5.2, -20, 'admin', 'Masters’ wing'), (5.2, -28, 22, -20, 'carrow', 'CARROW HOUSE'), (-5.2, -28.7, 5.2, -19.3, None, ''),
      (9.2, -56.9, 14.9, -51.6, 'serv', 'Lodge'), (-26, 37, -6, 43.8, 'serv', 'Kitchens'), (-76.5, -12, -60.5, 14, 'whit', 'WHITCOMBE\nHOUSE\n(girls)'),
-     (-70, -66, -40, -40, None, 'Athletic Building\n(planned)')]
+     ]
 for (a, b, c, e, k, t) in B:
     if k: G.rect(a, b, c, e, fill=C[k], outline=(20, 20, 20), w=2)
     elif t: G.rect(a, b, c, e, outline=C['dim'], w=2, dash=True)
     if t: G.text((a + c) / 2, (b + e) / 2, t, 13, C['white'] if k not in ('main', 'whit', 'admin') else (30, 26, 20), True)
 G.rect(-5.2, -28.7, 5.2, -19.3, fill=C['pave'], outline=(20, 20, 20), w=2); G.text(0, -24, 'arch', 11, (40, 40, 40))
 G.rect(-9.3, 23.8, -3.9, 30.2, fill=(240, 170, 90), outline=(20, 20, 20), w=2); G.text(-6.6, 27, 'Pembroke', 11, (30, 20, 10), True)
-G.text(-15, 27, 'Dean’s row', 11, (30, 20, 10), True); G.text(3, 27, 'Bursar', 11, (30, 20, 10), True)
+G.text(-15, 27, 'Dean’s row\n(Long Room above)', 10, (30, 20, 10), True); G.text(3, 27, 'Bursar', 11, (30, 20, 10), True)
+# the Athletic Building, its paths and the car park's side doors
+G.rect(-29, -43.3, -15, -40.9, fill=(150, 140, 118)); G.rect(-40, -50, -29, -40, fill=(150, 140, 118)); G.text(-34.5, -47.5, 'forecourt', 10, (40, 40, 40))
+G.rect(15, -43.3, 27.3, -40.9, fill=(150, 140, 118)); G.rect(15, -44.5, 27.3, -43.3, fill=(40, 80, 44)); G.rect(15, -40.9, 27.3, -39.7, fill=(40, 80, 44))
+G.rect(-69.65, -65.65, -40.35, -50.1, fill=C['athl'], outline=C['new'], w=4); G.text(-55, -58, 'GYM / COURT\nbalcony along the north side', 13, C['white'], True)
+G.rect(-46.9, -49.9, -40.35, -40.35, fill=(96, 160, 168), outline=C['new'], w=3); G.text(-43.6, -45.5, 'lobby', 11, C['white'], True)
+G.rect(-57.9, -49.9, -47.1, -40.35, fill=(84, 146, 156), outline=C['new'], w=3); G.text(-52.5, -45, 'changing\nroom', 11, C['white'], True)
+G.rect(-69.65, -49.9, -58.1, -40.35, fill=(84, 146, 156), outline=C['new'], w=3); G.text(-63.9, -45, 'boat & kit\nstore', 11, C['white'], True)
+G.text(-55, -37.5, 'ATHLETIC BUILDING (1964)', 13, C['white'], True)
+G.text(-90 + 25, -69, '', 10)
+G.door(-40, -45, 'new'); G.door(27.3, -42.1, 'shut')
 # Main, walked
 G.rect(22.4, -19.6, 34.1, -4.4, fill=C['main'], outline=(20, 20, 20), w=2); G.text(28.2, -12, 'LIBRARY', 13, (30, 26, 20), True)
 G.rect(20.9, -3.8, 28.4, 3.8, fill=(222, 204, 160), outline=(20, 20, 20), w=2); G.text(24.6, 0, 'tower\nstair', 11, (30, 26, 20), True)
@@ -101,7 +111,7 @@ G.door(11, 23.6, 'new')
 G.door(-6.6, 23.6, 'open'); G.door(-7.95, 23.6, 'open')
 G.door(11, -20, 'open', 'Carrow door (Black Tie)', -25, 105)
 G.door(0, -57, 'open', 'LODGE GATE', 40, 8, 14)
-G.door(9.2, -53.1, 'shut'); G.door(-15, -42.1, 'shut', 'service gate (Mon)', -40, 30); G.door(15, -42.1, 'shut')
+G.door(9.2, -53.1, 'shut'); G.door(-15, -42.1, 'new', 'side door (NEW)\nMon: service gate', -30, 60); G.door(15, -42.1, 'new', 'side door (NEW) > hedged path', 30, 75)
 G.door(34.5, 0, 'shut', 'front door (locked)', 40, 40)
 G.door(24.7, 4.36, 'new'); G.door(28.4, 0, 'new'); G.door(27.65, -4.36, 'open')
 G.text(-2, 60 - 13, '', 10)
@@ -116,6 +126,8 @@ G.route([(-11, -48.6), (0, -40), (0, -24), (-10, -15), (-21.5, -13.3)], (255, 25
 G.route([(0, -24), (0, 0), (-21.5, 0)], (200, 220, 255))
 G.route([(0, 0), (11, 15), (11, 23.2)], C['new'])
 G.route([(0, 0), (20, 0)], C['new'])
+G.route([(-12, -42.1), (-15, -42.1), (-29, -42.1), (-34, -45), (-40, -45)], C['new'])
+G.route([(-5, 10), (-20.6, 23.2)], C['new'])
 # compass + scale
 X, Y = G.p(64, 44); d.polygon([(X, Y - 26), (X - 9, Y + 4), (X + 9, Y + 4)], fill=C['white']); d.text((X, Y + 18), 'N', font=font(18, True), fill=C['white'], anchor='mm')
 X, Y = G.p(-76, -68); d.rectangle([X, Y - 5, X + 200, Y], fill=C['white']); d.text((X, Y - 22), '20 m', font=font(13), fill=C['white'])
@@ -148,7 +160,7 @@ U.rect(30.26, 7, 34.1, 17, outline=C['dim'], w=2, dash=True); U.text(32.2, 12, '
 U.rect(22.26, -19.6, 34.1, -4.4, outline=C['dim'], w=2, dash=True); U.text(28, -12, 'classrooms over\nthe library\n(shut)', 12, C['dim'])
 U.door(29.06, 6.8, 'open'); U.door(23.4, 4.2, 'open'); U.door(33.8, 5.7, 'shut')
 U.text(29.4, 7.6, 'Room 12 door', 10, C['open'], True, 'lm'); U.text(33.9, 3.6 + 2.8, 'to the east\nfront (shut)', 9, C['shut'], True, 'lm')
-U.text(28, 21, 'clock room z 13–18 (behind the dials) · not walkable yet', 10, C['dim'])
+U.text(28, 21, 'clock room above (z 13.3): iron gate + spiral stair (NEW)', 10, C['new']); U.door(22.5, 2.7, 'new')
 
 N = Panel(2300, 130, 2300 + 20 * 18, 130 + 44 * 16, 16, -40, 22, 'NORTH HALL · 2nd floor')
 N.rect(-40, -22, -17.5, 22, fill=C['forest']); N.rect(-38, -20, -22, 20, fill=(48, 70, 110))
@@ -185,7 +197,7 @@ P.door(11, 23.6, 'new')
 L0, LY = 40, 1360
 d.text((L0, LY), 'KEY', font=font(20, True), fill=C['white'])
 items = [(C['nh'], 'North Hall — boys (worn oak, navy & gold, kit and posters)'), (C['carrow'], 'Carrow House — the Regents (dark mahogany, green leather, brass, portraits)'), (C['whit'], 'Whitcombe House — girls (sage; exterior only)'),
-         (C['main'], 'Main — teaching, library, Great Hall'), (C['chapel'], 'Chapel'), (C['admin'], 'Offices: Dean’s row (Pembroke), Bursar, Masters’ wing'), (C['serv'], 'Service: Lodge, kitchens')]
+         (C['main'], 'Main — teaching, library, Great Hall'), (C['chapel'], 'Chapel'), (C['admin'], 'Offices: Dean’s row (Pembroke), Bursar, Masters’ wing'), (C['serv'], 'Service: Lodge, kitchens'), (C['athl'], 'Athletic Building: gym, changing room, boat store')]
 for i, (c, t) in enumerate(items):
     y = LY + 34 + i * 30; d.rectangle([L0, y, L0 + 26, y + 20], fill=c, outline=(10, 10, 10)); d.text((L0 + 36, y + 10), t, font=font(16), fill=C['white'], anchor='lm')
 x2 = 760
@@ -194,14 +206,32 @@ for i, (k, t) in enumerate([('open', 'door you can walk through'), ('new', 'NEW 
 y = LY + 44 + 3 * 30; d.rectangle([x2, y - 8, x2 + 26, y + 8], outline=C['new'], width=4); d.text((x2 + 36, y), 'NEW walkable room', font=font(16), fill=C['white'], anchor='lm')
 y += 30; d.line([(x2, y), (x2 + 26, y)], fill=C['white'], width=2); d.text((x2 + 36, y), 'Friday 3:30 AM way home (car > arch > service door)', font=font(16), fill=C['white'], anchor='lm')
 y += 30; d.line([(x2, y), (x2 + 26, y)], fill=C['new'], width=2); d.text((x2 + 36, y), 'new walks from the quad', font=font(16), fill=C['white'], anchor='lm')
-HX = 1600; d.text((HX, 1230), 'HOW TO REACH THE NEW ROOMS (by day: Fri 3:30 PM walk, Sat morning, Monday)', font=font(18, True), fill=C['new'])
+# row 3: the Long Room, the clock room
+LR = Panel(1600, 1150, 1600 + 33 * 13, 1150 + 13 * 13, 13, -23, 32, 'LONG ROOM (NEW) · north range, upstairs')
+LR.rect(-23, 19, 10, 32, fill=C['forest']); LR.rect(-22, 20, 8.8, 30.5, fill=(150, 118, 80), outline=C['new'], w=4)
+LR.rect(-22, 20, -17, 30.5, fill=(120, 92, 62)); LR.text(-19.5, 25.2, 'stair ·\nscreens\npassage', 10, C['white'], True)
+LR.rect(3, 20, 8.8, 30.5, fill=(175, 140, 96)); LR.text(5.9, 25.2, 'dais ·\nhigh\ntable', 10, (30, 20, 10), True)
+LR.text(-6, 25.2, 'exam tables · fireplace · honours boards · cups · oars', 11, C['white'], True)
+for i in range(7): LR.rect(-18 + i * 3.6, 19.6, -16.4 + i * 3.6, 20.2, fill=(170, 210, 240))
+LR.door(-20.6, 20.4, 'new'); LR.door(8.8, 27.2, 'new'); LR.text(9.3, 28.6, 'chapel\nloft', 10, C['new'], True, 'lm'); LR.text(-20.6, 21.6, 'from the\ncloister', 9, C['new'], True)
+CK = Panel(2100, 1150, 2100 + 8 * 20, 1150 + 8 * 20, 20, 19.5, 4, 'CLOCK ROOM (NEW)')
+CK.rect(19.5, -4, 27.5, 4, fill=C['forest']); CK.rect(20.85, -2.7, 26.25, 2.7, fill=(150, 128, 96), outline=C['new'], w=4)
+CK.rect(22.8, -.9, 24.6, .9, fill=(70, 90, 70)); CK.text(23.7, 0, 'move-\nment', 9, C['white'], True)
+X0, Y0 = CK.p(21.9, 2.05); d.ellipse([X0 - 20, Y0 - 20, X0 + 20, Y0 + 20], outline=C['white'], width=2); CK.text(21.9, 2.05, 'spiral', 8, C['white'])
+for (a, b, c, e) in ((20.6, -1.95, 20.9, 1.95), (26.2, -1.95, 26.5, 1.95), (21.6, 2.65, 25.5, 2.95), (21.6, -2.95, 25.5, -2.65)): CK.rect(a, b, c, e, fill=(240, 236, 210))
+CK.text(23.5, -3.5, 'dials on 4 sides · VII pane opens west', 9, C['dim'])
+HX = 1600; d.text((HX, 1400), 'HOW TO REACH THE NEW ROOMS (by day: Fri 3:30 PM walk, Sat morning, Monday)', font=font(18, True), fill=C['new'])
 for i, t in enumerate(['Chapel: walk north across the quad to the cloister’s east door (11, 23.6); it opens as you come. Organ loft by the stair at the back.',
                        'Great Hall: in through the tower’s west door, then the double doors in the stair hall’s north wall (24.7, 4.4).',
                        'Entrance hall: through the arch under the east flight of the tower stair (28.4, 0). Front door to the forecourt stays locked.',
                        'Library (as before): the doors under the stair’s corner landing (27.65, −4.4).',
                        'Carrow House (Sat 6:30 PM): its door in the south range (11, −20); North Hall: porch, service door or green door.',
-                       'Pembroke’s office (Sun 10 AM): the cloister door (−6.6, 23.6); its window looks north over the Kitchen Court.']):
-    d.text((HX, 1264 + i * 26), '• ' + t, font=font(15), fill=C['white'])
-d.text((HX, 1440), 'Still outside only (next candidates for missions): Whitcombe House, the Athletic Building and fields, the kitchens and service lane,', font=font(15), fill=C['dim'])
-d.text((HX, 1464), 'the clock room, the Long Room over the cloister, the Masters’ common room, the Headmaster’s study (2nd floor over the entrance hall).', font=font(15), fill=C['dim'])
+                       'Pembroke’s office (Sun 10 AM): the cloister door (−6.6, 23.6); its window now looks north over the Kitchen Court.',
+ 'Long Room: up the stair behind the cloister’s west door (−20.6, 23.6), or through the chapel’s organ loft.',
+ 'Clock room: third-floor landing, the iron gate in the corner by the great window, then the spiral stair.',
+ 'Athletic Building: the car park’s west side door (−15, −42.1), the gravel track, the front door (−40, −45).',
+ 'East side door (15, −42.1): a hedged path to the faculty drive’s gates (shut).']):
+    d.text((HX, 1434 + i * 26), '• ' + t, font=font(15), fill=C['white'])
+d.text((HX, 1720), 'Still outside only (next candidates for missions): Whitcombe House, the playing field, the kitchens and service lane,', font=font(15), fill=C['dim'])
+d.text((HX, 1744), 'the Masters’ common room, the Headmaster’s study (2nd floor over the entrance hall), the tower’s lantern.', font=font(15), fill=C['dim'])
 im.save(OUT); print(OUT, im.size)

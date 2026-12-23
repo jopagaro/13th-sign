@@ -968,14 +968,22 @@ function ctyAltair(){
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
  K.group({from:8400,to:8900,far:440},()=>{for(let i=0;i<4;i++){const s=8816+i*15;ctyString(at(s,-13.2,9.6),at(s+(i%2?5:-5),13.2,9.2),30,1.7,[.16,.36,1.5],.75);ctyLit(at(s,0,7),[.14,.32,1],.75+.15*i,13)}});
  K.group({from:8640,to:9000,far:230},()=>{for(const y of [8.6,14.2,19.2,35.2,43.8,49.4,55])ctyPut('meter',ctyS0+y,9.7);for(const y of [10.5,21,34,46,57])ctyPut('meter',ctyS0+y,-9.7);for(const [y,x] of [[12.6,10.1],[58.2,10.1],[24.6,-10.1]])ctyPut('bin',ctyS0+y,x);ctyPut('hydrant',ctyS0+51.6,9.9)});
- // --- far end: a floodlit tower of Ascension Bridge, orange-red steel, stands over the street ---
+ // --- far end (w3-links, 23 Dec: one world): Marlowe Street runs on south-west, away from the bridge (which is behind, north-east, where the
+ // road came in), toward Kessler Street and the docks on the inner harbour (WORLD-ATLAS §0, map v2b). So what stands over the street's end is
+ // the container quay: three ship-to-shore cranes along it, booms out over the water to the right (west), floodlit, red lamps on top, and stacks
+ // of containers below. (Until now a tower of Ascension Bridge stood here, ahead of Altair, while the real bridge is 2 km behind.) ---
  const p=at(9500,0),B=K.frameAt([p[0],p[1],cityZ],heading(9500));ctyTake([B(-46,30,0),B(46,30,0),B(46,240,0),B(-46,240,0)].map(p=>[p[0],p[1]]));
- K.group({from:8560,far:2700,flat:0},()=>{const h=176,c=[1.75,.56,.27],T=(u0,u1,v0,v1,z0,z1)=>{for(const [a,e,v] of [[u0,u1,v0]])q(B(a,v,z1),B(e,v,z1),B(e,v,z0),B(a,v,z0),c,77,[.5,z1/h*.8,.5,z0/h*.8]);for(const [u,x,y,s] of [[u0,v1,v0,.6],[u1,v0,v1,.6]])q(B(u,x,z1),B(u,y,z1),B(u,y,z0),B(u,x,z0),mul(c,s),77,[.5,z1/h*.8,.5,z0/h*.8])};
-  for(const e of [-1,1]){T(e*16-3.4,e*16+3.4,36,44,0,h*.45);T(e*16-2.8,e*16+2.8,36.6,43.4,h*.45,h*.8);T(e*16-2.2,e*16+2.2,37.2,42.8,h*.8,h);glow(B(e*16,33,h+3),[1,.08,.04],9,3000);ctyBeacon(B(e*16,36,0),h+3,2)}
-  for(const z of [.3,.55,.8,.97])T(-16,16,37.5,42.5,h*z-4,h*z+3);
-  for(const e of [-1,1])for(const [v0,z0,v1,z1,g] of [[-190,10,40,h,26],[40,h,230,44,20]]){let a=null;for(let i=0;i<=14;i++){const t=i/14,n=B(e*15.5,mix(v0,v1,t),mix(z0,z1,t)-g*4*t*(1-t));if(a){post(a,n,.4,[.34,.12,.07],3);if(i%2)glow(n,[1,.75,.42],1.7,1500)}a=n}}
-  for(let v=6;v<230;v+=20)for(const e of [-1,1]){post(B(e*11,v,0),B(e*11,v,9),.1,ctyDARK,3);glow(B(e*10,v,9),SODl,2.2,1500)}
-  q(B(-12,240,.02),B(12,240,.02),B(12,-2,.02),B(-12,-2,.02),[.15,1,0],82,[-12,240,12,-2])});
+ K.group({from:8560,far:2700,flat:0},()=>{const ST=[.44,.47,.52],L=(a,b,r=.8)=>post(B(...a),B(...b),r,ST,4);
+  const crane=(u,v)=>{for(const du of [-7,7])for(const dv of [-9,9])L([u+du,v+dv,0],[u+du,v+dv,44],1);
+   for(const dv of [-9,9])L([u-7,v+dv,44],[u+7,v+dv,44]);for(const du of [-7,7])L([u+du,v-9,44],[u+du,v+9,44]);
+   for(const dv of [-3,3]){L([u-30,v+dv,49],[u+64,v+dv,49],.7);L([u-7,v+dv,44],[u,v+dv,70],.6);L([u+7,v+dv,44],[u,v+dv,70],.6);L([u,v+dv,70],[u+62,v+dv,50],.22);L([u,v+dv,70],[u-28,v+dv,50],.22)}
+   for(let k=0;k<6;k++)glow(B(u-24+k*17,v,47.6),[1,.8,.5],2.4,2700);glow(B(u,v,72),[1,.08,.04],7,3000);glow(B(u+64,v,50.5),[1,.08,.04],5,3000);ctyBeacon(B(u,v,0),71,1.6)};
+  for(let i=0;i<3;i++)crane(30,70+i*58);
+  // the stacks: rows of containers two to four high, the yard's lamps on tall masts
+  const CC=[[.42,.1,.07],[.1,.2,.32],[.14,.26,.2],[.45,.3,.1],[.36,.36,.38]];
+  for(let r=0;r<4;r++)for(let j=0;j<8;j++){const u=-30+r*7,v=46+j*21,n=2+floor(hsh(r*9+j,711)*3);for(let k=0;k<n;k++)box(B,u,v,k*2.6,u+2.45,v+12.2,k*2.6+2.55,CC[floor(hsh(r*31+j*7+k,712)*5)],5)}
+  for(const [u,v] of [[-36,60],[-36,150],[-8,110],[-8,200]]){post(B(u,v,0),B(u,v,30),.35,ctyDARK,4);glow(B(u,v,30),SODl,6,2700)}
+  });
 }
 // ===== 6 the district behind the fronts, the low quarter round the ramp, and the skyline seen from the bridge =====
 const ctyG=K0=>K0;// (grid axes: the streets run 30 and 120 degrees)

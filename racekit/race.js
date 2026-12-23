@@ -49,8 +49,112 @@ function trafficCars(){
  // cars that are met at a chosen place: they wait out of sight beyond it and set off so as to pass the player there
  for(const [m,x,way] of T.meet||[])out.push({k:'traffic',mesh:T.kinds[floor(rn()*T.kinds.length)],paint:PAINTS[tones[floor(rn()*8)]],lane:x,x,s:way>0?m-310:m+150,dir:way>0?1:-1,u:17,v:0,y:0,ph:rn()*9,br:0,hit:0,meet:m,wait:1});
  return out}
+// ---------- r-drive: the gearbox, the rev limiter, heat and the launch ----------
+// Automatic is the default and drives exactly as before: raceStep's own shift table and force line, untouched (pilots and AI pace hold).
+// GEARBOX only gives it a real engine to show and hear (rpm from the gear ratios). Manual is the player's choice (G; stored for every page)
+// and is in force only while the player's own keys reach raceStep (main.js marks them a.manual), so a story or a test that drives the car
+// with keys of its own gets the automatic. Manual: E up, Q down (pad RB / LB). Shift at the shift light (PERFECT: a shorter torque cut and a
+// small kick), early and the car bogs, late and it bounces off the limiter and loses drive. Sitting on the limiter heats the engine: the gauge
+// wakes, warns, and at the top the engine goes into limp (60% power, limiter at the shift point) and cools off by itself in about 4 s.
+const GEARBOX=(()=>{
+ const KEY='xiii.gearbox';
+ const store=()=>typeof window!=='undefined'&&window.localStorage||null;   // (not node's own: the tests run in the automatic)
+ let manual=false;try{manual=store().getItem(KEY)==='manual'}catch(e){}
+ // cyl: firing voice; rpm: idle, first shift lamp, shift point (the PERFECT window opens), limiter; ref: m/s in each gear at the shift point
+ const C=(cyl,idle,light,shift,limit,ref,o={})=>Object.assign({cyl,idle,light,shift,limit,ref},o);
+ const SPEC={
+  // the 911: a light, rear-engined 3.8 flat six with a 5-speed box. The gears are the automatic's own shift speeds (15.4, 26, 37, 48 m/s),
+  // so the automatic changes up in the PERFECT window too; a tall fifth. Torque relative to the automatic's pull: the automatic's own from
+  // 5800 rpm, a little more near the shift light (6900-7250), soft at the bottom (an early shift bogs) and fading at the limiter
+  e911:C(6,900,6000,7050,7500,[15.4,26,37,48,65],{torque:[[800,.3],[1500,.42],[2500,.6],[3500,.8],[4200,.92],[5000,.98],[5800,1],[6400,1.01],[6900,1.03],[7250,1.03],[7500,.97]],
+   launch:[4800,6400],slip:[5200,3000,1500]}),
+  // the others, heard and drawn (rpm, gear, the shifts), never driven by it: their pace is the race's
+  aria:C(8,1000,7000,8100,8500,[16.5,27,38,49,61,72]),           // Aria's mid-engined V8 berlinetta
+  v10:C(10,950,7000,8200,8700,[16,27,37,48,59,70]),
+  coupe:C(4,850,5600,6600,7000,[13.5,23,33,43,55,64],{turbo:1}),   // Charlie's compact coupe: the only turbo (spool and blow-off)
+  tourer:C(12,750,5600,6500,6900,[16,28,40,52,63,74]),
+  murci:C(12,900,6800,7700,8000,[17,28,39,50,62,74]),
+  fordgt:C(8,850,5400,6300,6600,[18,31,42,54,64,74],{sc:1}),       // supercharged
+  carreragt:C(10,1000,7200,8000,8400,[16,27,37,48,58,68]),
+  slr:C(8,750,5500,6200,6500,[17,29,41,52,63,72],{sc:1}),
+  vanquish:C(12,800,5800,6700,7000,[16,28,40,52,63,73]),
+  gransport:C(8,850,6200,7100,7500,[15,26,37,48,59,69]),
+  '996':C(2,1300,9000,10200,10500,[27.6,38.5,50.3,62.3,70.9,79.3]), // the V-twin superbike (bike.js BK)
+  cbr:C(4,1300,11000,12500,13000,[26,36,46,56,65,74]),
+  r1:C(4,1400,12000,13300,13750,[27,37,47,57,66,75]),
+  f4:C(4,1300,11500,12800,13300,[26,36,46,56,65,74])};
+ const ME_=SPEC.e911;
+ const curve=(T,x)=>{if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const [a,b]=T[i-1],[c,d]=T[i];return b+(d-b)*(x-a)/(c-a)}return T[T.length-1][1]};
+ const rpmAt=(E,v,g)=>v/E.ref[g-1]*E.shift;
+ // seconds of torque cut for an upshift by how it was timed; the automatic's own is 0.18
+ const CUT={PERFECT:.07,GOOD:.14,EARLY:.18,LATE:.2};
+ function set(m){manual=!!m;try{store().setItem(KEY,manual?'manual':'auto')}catch(e){}}
+ function grade(rpm,shift,limit,cut){return cut||rpm>=limit-40?'LATE':rpm>=shift?'PERFECT':rpm>=shift-500*(limit>9000?1.8:1)?'GOOD':'EARLY'}
+ // heat, shared by the car and the bike: on the limiter it builds (about 4.5 s from cold), in the red band slowly, anywhere else it cools.
+ // At the top: limp until it is down to .38 (about 4 s), whatever the driver does
+ function heat(q,h,onLim,red,thr){
+  if(q.hot){q.heat=max(0,q.heat-.16*h);if(q.heat<.38)q.hot=0}
+  else{q.heat=clamp(q.heat+h*(onLim?.22*max(.3,thr):red&&thr>.5?.05:-(thr>.5?.08:.14)));if(q.heat>=1){q.hot=1;q.hotN=(q.hotN||0)+1}}
+  q.heatMax=max(q.heatMax||0,q.heat)
+ }
+ // the launch, judged on the first step of the race from the revs held on the line (pre-rev in main.js): K times the drive for T seconds
+ function launch(q,rpm,win,limit,t){
+  const L=rpm>=limit-260?['WHEELSPIN',.72,.9]:rpm>=win[0]&&rpm<=win[1]?['PERFECT LAUNCH',1.15,1.1]:rpm<2500?['BOG',.7,.7]:['GOOD LAUNCH',1.06,.8];
+  q.sq=q.launchQ=L[0];q.sqAt=t;q.launchK=L[1];q.launchT=L[2];q.launched=1
+ }
+ // one 120 Hz step of the 911 in manual: shifts asked for, engine, limiter, heat; returns the drive (m/s²) that takes the automatic's
+ // throttle*(r.shift>0?2.2:10.4-4.1*v/60) in raceStep's force line
+ function drive(r,h,a,v,throttle){
+  const E=ME_,n=E.ref.length,up=!!a.up,dn=!!a.down,slipOf=g=>E.idle+throttle*(E.slip[min(g,3)-1]-E.idle);
+  if(!r.launched){if(r.time<.05&&r.pre)launch(r,r.rpm,E.launch,E.limit,r.time);else r.launched=1}   // only off a line that was revved (r.pre): not mid-race, not in a cruise
+  if(up&&!r.upWas)r.req=1;if(dn&&!r.dnWas)r.req=-1;r.upWas=up;r.dnWas=dn;
+  r.deny=max(0,(r.deny||0)-h);r.blip=max(0,(r.blip||0)-3*h);
+  if(r.req&&r.shift<=.02){
+   const w=max(rpmAt(E,v,r.gear),slipOf(r.gear));
+   if(r.req>0&&r.gear<n){const q=grade(w,E.shift,E.limit,r.cut);r.gear++;r.shift=CUT[q];r.sq=q;r.sqAt=r.time;r.ups=(r.ups||0)+1;if(q==='PERFECT'){r.perfect=(r.perfect||0)+1;r.v+=.35}}
+   else if(r.req<0&&r.gear>1){if(rpmAt(E,v,r.gear-1)>E.limit+80){r.deny=.5;r.sq='OVER-REV';r.sqAt=r.time}else{r.gear--;r.shift=.1;r.blip=1;r.sq='';r.downs=(r.downs||0)+1}}
+   r.req=0
+  }
+  const g=r.gear,limit=r.hot?E.shift:E.limit,rpm=max(rpmAt(E,v,g),slipOf(g),E.idle);
+  if(rpm>=limit)r.cut=1;else if(rpm<limit-160)r.cut=0;
+  heat(r,h,r.cut&&throttle>.1,rpm>=E.shift+150,throttle);
+  let k=r.cut?0:curve(E.torque,rpm);if(r.hot)k*=.6;
+  if(r.launchT>0){r.launchT-=h;k*=r.launchK}
+  r.rpm=ease(r.rpm,min(limit,rpm)+600*r.blip-(r.cut?120:0),r.shift>0?22:30,h);
+  // engine braking off the throttle, more in a lower gear (higher revs)
+  return throttle*(r.shift>0?2.2:(10.4-4.1*v/60)*k)-(1-throttle)*1.05*sm(1500,E.limit,rpm)
+ }
+ // the automatic, as seen and heard: the same box's revs (the shifts are raceStep's own)
+ function shown(r,h,v,throttle){
+  const E=ME_,g=min(r.gear,E.ref.length),slip=E.idle+throttle*(E.slip[min(g,3)-1]-E.idle);
+  r.cut=0;r.heat=max(0,(r.heat||0)-.14*h);if(r.hot&&r.heat<.38)r.hot=0;
+  r.rpm=ease(r.rpm,min(E.limit,max(rpmAt(E,v,g),slip,E.idle)+600*r.skid*throttle),15,h)
+ }
+ // countdown: the revs follow the throttle with the clutch in (main.js, manual only); the limiter bounces at the top
+ function prerev(r,dt,gas,E){
+  E=E||ME_;r.pre=1;const want=gas>0?E.idle+gas*(E.limit+200-E.idle):E.idle;
+  r.rpm=r.rpm<want?min(want,r.rpm+(E.limit>9000?8000:5600)*dt):max(want,r.rpm-(E.limit>9000?5200:3800)*dt);
+  if(r.rpm>=E.limit){r.rpm=E.limit-240;r.cut=1}else if(r.rpm<E.limit-300)r.cut=0
+ }
+ // an opponent's engine, for the eye and ear only (o.gear, o.rpm, o.ups for the shifts): nothing here touches o.v or o.s
+ function ai(o,h){
+  const E=SPEC[o.d.mesh]||(o.k==='bike'?SPEC['996']:ME_),n=E.ref.length;
+  if(!o.gear){o.gear=1;o.rpm=E.idle;o.pv=o.v;o.gs=0;o.ups=o.downs=0}
+  const acc=(o.v-o.pv)/h;o.pv=o.v;o.acc=ease(o.acc||0,acc,6,h);o.gs=max(0,o.gs-h);
+  if(!o.gs){
+   if(o.gear<n&&rpmAt(E,o.v,o.gear)>E.shift*(o.acc>.6?1:.8)){o.gear++;o.gs=.2;o.ups++}
+   else if(o.gear>1&&rpmAt(E,o.v,o.gear-1)<E.shift*(o.acc<-1?.86:.62)){o.gear--;o.gs=.16;o.downs++;o.blip=1}}
+  o.blip=max(0,(o.blip||0)-3*h);
+  const thr=clamp(o.acc/3+.3),w=max(rpmAt(E,o.v,o.gear),E.idle+thr*(E.shift*.55-E.idle)*(o.gear===1?1:0),E.idle);
+  o.rpm=ease(o.rpm,min(E.limit,w+E.shift*.08*o.blip),o.gs?10:16,h)
+ }
+ return {SPEC,CUT,curve,rpmAt,grade,heat,launch,drive,shown,prerev,ai,set,
+  get manual(){return manual},toggle(){set(!manual);return manual},spec:k=>SPEC[k]||ME_,
+  // a step of the player's car is manual when the player chose it and their own keys are driving
+  on:(a,ended)=>manual&&!ended&&!!(a&&a.manual)}
+})();
 function fresh(){
- const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
+ const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,heat:0,hot:0,cut:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
  r.o=RT.opponents.map(d=>({d,k:d.k,s:d.g[0],x:d.g[1],v:0,y:0,lean:0,br:0}));r.tr=trafficCars();r.ents=[...r.o,...r.tr];if(ME==='bike')r.p=BIKE.fresh(0,r.x);return r}
 let r=fresh(),cam=0,action={},clock=0,phase='menu',best=0;
 const chaseDist=6.58;
@@ -151,10 +255,15 @@ function raceStep(r,h,a){
  r.dt=drifting?(r.dt||0)+h:hand?(r.dt||0):0;if(!hand&&r.held>.45&&!ended){r.v+=min(4.5,(r.held-.3)*3.2);r.kick=1}r.held=hand?r.dt:0;r.kick=max(0,(r.kick||0)-2*h);if(r.kick>0)r.fire=max(r.fire,r.kick);   // the exhaust flares with it
  r.skid=ease(r.skid,hand?1:clamp((abs(r.turn)*v-34)*.052+brake*.32),10,h);
  r.shift=max(0,r.shift-h);r.damage=max(0,r.damage-2*h);
+ // r-drive: the automatic is this shift table and drive term, unchanged; GEARBOX.shown only gives it real revs. Manual: GEARBOX.drive
+ let drive;
+ if(GEARBOX.on(a,ended))drive=GEARBOX.drive(r,h,a,v,throttle);
+ else{
  let lim=[0,15.4,26,37,48,61.4],g=r.gear;
  if(!r.shift&&(v>lim[g]&&g<5||g>1&&v<lim[g-1]*.86)){r.gear+=v>lim[g]?1:-1;r.shift=.18}
- r.rpm=ease(r.rpm,min(7400,980+v/lim[r.gear]*5560+throttle*410+820*r.skid),15,h);
- let force=throttle*(r.shift>0?2.2:10.4-4.1*v/60)-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*(drifting?1.5:4.21)-14*max(0,abs(x)-W.soft);
+ GEARBOX.shown(r,h,v,throttle);
+ drive=throttle*(r.shift>0?2.2:10.4-4.1*v/60)}
+ let force=drive-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*(drifting?1.5:4.21)-14*max(0,abs(x)-W.soft);
  // cruise: never past the far edge of the parking zone, the car brakes itself when it is about to
  if(RT.park&&!ended){const need=v*v/(2*max(.6,RT.park.to-1-s));if(need>11||s>RT.park.to-2)force-=min(34,need*1.12+(s>RT.park.to-2?14:0))*clamp(v/1.5)}
  r.v=clamp(r.v+h*force,0,boost?68:max(59.2,v-h*6));
@@ -204,6 +313,7 @@ function raceStep(r,h,a){
  if(!ended&&gp>0&&abs(o.x-r.x)<Wp+.25){const room=gp-Lp-1.1,want=r.v+sqrt(20*max(0,room))-(room<0?1.5:0);if(o.v>want){o.v=max(want,o.v-24*h);pace=min(pace,want)}}
  o.br=ease(o.br,+(pace<bv-1.5),9,h);
  o.s+=o.v*h;
+ GEARBOX.ai(o,h);   // r-drive: its engine and gear, seen and heard only
  }
  // ambient traffic keeps its lane and its distance from whatever is ahead of it
  const me={s:r.s,x:r.x,v:r.v,k:ME};
@@ -312,6 +422,7 @@ function take(t,S=r,cameraMode=cam){
  // cars-fx: the player's springs, rolling wheels and steering for this frame, and the camera's feel (fx.js; reads S, never writes it)
  const fx=typeof FX==='object'&&FX.on?FX.pre(t,S,cameraMode):null,steerV=fx?fx.steer:S.turn;
  if(fx&&racing&&ME==='car'&&FX.me.M)meRoll(t,S);   // motion-cars: its wheels by the distance it really goes
+ const fe=typeof FEEL==='object'&&FEEL.on;let stg=null;if(fe)FEEL.tick(t,S,cameraMode);   // r-feel: starts, beats, finishes, cameras (feel.js; reads S, never writes it)
  if(fig&&t<0){
  // title screen with the bike: a slow drift round it
  const A=.5+.16*sin(t*.31);camera(add(at(0,x),[4.1*sin(A)+.9,4.1*cos(A),.86+.08*sin(t*.2)]),add(at(0,x),[1.12,.1,.66]),37)
@@ -320,7 +431,9 @@ function take(t,S=r,cameraMode=cam){
  camera(at(4.84,x+4.42+.15*sin(t*.4),1.23),at(.14,x+1.21,1.17),38)
  }else if(!RT.intro&&t<RT.t0){
  // no opening on this road: a crane shot from ahead of the grid down to the chase position
- let q=sm(RT.fly,RT.t0,t),g=max(0,...RT.opponents.map(d=>d.g[0]));camera(at(g+30-22*q,3.9-7.9*q+x*.4*q,4.7-(g>4?2.7:3.4)*q),at(g*.55+8-6*q,x*.6*(1-q*.5),.75),40+6*q)
+ // r-feel: the grid staged (FEEL.stage: crane, the rear wheel as the engine is blipped, behind the starter); the same crane without it
+ if(fe&&(stg=FEEL.stage(t,x)))camera(stg[0],stg[1],stg[2],stg[3]);else{
+ let q=sm(RT.fly,RT.t0,t),g=max(0,...RT.opponents.map(d=>d.g[0]));camera(at(g+30-22*q,3.9-7.9*q+x*.4*q,4.7-(g>4?2.7:3.4)*q),at(g*.55+8-6*q,x*.6*(1-q*.5),.75),40+6*q)}
  }else if(t<0){
  camera([3.05+.15*sin(t*.4),4.84,1.23],[-.16,.14,1.17],38)
  }else if(t<5.04){
@@ -342,7 +455,7 @@ function take(t,S=r,cameraMode=cam){
  camera([-1.339,.414,1.107],[-1.707,-.162,1.111],29.6,-.014,.011)
  }else if(t<19.56){
  camera([.72,.831,1.40],[1.226,.12,1.39-(t-18.44)*.092],30.6,0,.016)
- }else if(fig)BIKE.view(t,S,cameraMode,fig,surface(s,x,h));
+ }else if(fig){BIKE.view(t,S,cameraMode,fig,surface(s,x,h));if(fe)FEEL.bike(t,S)}   // r-feel: the finish cameras over it
  else{
  let v=racing?S.v:0;let extra=racing?0:1-sm(19.56,21,t);
  let behind=chaseDist+.018*v+S.fire*.55+(fx&&racing?fx.lag:0);   // cars-fx: the camera drifts in under braking, back under power
@@ -363,9 +476,11 @@ function take(t,S=r,cameraMode=cam){
  if(RT.mode==='cruise')f-=3;
  // cars-fx: a little shake and a wider lens at speed (chase cameras); the cockpit rides in the body's own pitch and roll
  if(fx&&racing&&cameraMode!==2){if(cameraMode===3){pos=FX.attach(pos);look=FX.attach(look)}else{const rr=sub(at(s,1),at(s,0));pos=add(pos,add(mul(rr,fx.shake[0]),[0,0,fx.shake[1]]));look=add(look,mul(rr,fx.shake[0]*.4));roll+=fx.roll}f+=fx.fov}
- camera(pos,look,f,roll*(cameraMode===2?.3:1),cameraMode===3?.07:.24)
+ // r-feel: beats (overtake, near miss, launch, slipstream), the hood and bumper cameras (4, 5) and the finish cameras; fix-clipping's clamp above still holds for the chase
+ let nearC=cameraMode===3?.07:.24;if(fe){const q=FEEL.cam(t,S,cameraMode,pos,look,f,roll,s,x,h);if(q){[pos,look,f,roll]=q;if(q[4])nearC=q[4]}}
+ camera(pos,look,f,roll*(cameraMode===2?.3:1),nearC)
  }
- const eyeS=!RT.intro&&t>=0&&t<RT.t0?max(0,...RT.opponents.map(d=>d.g[0]))+30-22*sm(RT.fly,RT.t0,t):s-chaseDist;
+ const eyeS=stg?stg[4]:!RT.intro&&t>=0&&t<RT.t0?max(0,...RT.opponents.map(d=>d.g[0]))+30-22*sm(RT.fly,RT.t0,t):s-chaseDist;
  const mc=surface(s,x,h),mb=surface(slot?b:0,bx,bh);
  POST.begin();gl.viewport(0,0,scene.width,scene.height);gl.clearColor(.025,.03,.063,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  // the road shader lights and shadows one rival, the original bike; every other vehicle is listed in fleet() and lit by roadFX()
@@ -378,6 +493,7 @@ function take(t,S=r,cameraMode=cam){
  F.h=h;MIRROR_NOW=phone?null:{t,mc,mb,s,b:slot?b:0,turn:steerV,lean,brake,slot};
  if(!phone){fleet(t,S,F,racing,h);if(fx)FX.frame(t,S,F);drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);if(fx)FX.ground(t);roadFX(t,F)}else fleetList.length=0;
  pose(t,mc,mb,phone,s,b,steerV,lean,brake,slot,slot?o0.d:null);
+ if(fe&&!phone)FEEL.scene(t,S,F);   // r-feel: the starter at the kerb
  if(fx&&!phone)FX.draw(F);   // cars-fx: smoke, spray, sparks, flame (one pass)
  POST.end(F,S,t);
  return F

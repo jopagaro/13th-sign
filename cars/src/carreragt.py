@@ -13,10 +13,10 @@ trim=M('Satin black','121318',.10,0)
 stop=M('Tail lamps','ff1c0e',0,6,glow=1)
 stopc=M('Tail lamp core','ff3a22',0,6,glow=1.6)
 head=M('Head lamps','fff0c8',0,7,glow=3)
-lens=M('Lamp lens','d9d2c0',.5,2)
-bowl=M('Lamp bowl','50545c',.5,3)
+lens=M('Lamp lens','b2aea2',.5,7)
+bowl=M('Lamp bowl','6e6a60',.5,7)   # r-cars: a reflector that lights with the lamps
 ambr=M('Indicator','ff8a1e',0,7,glow=1.1)
-alloy=M('Alloy • forged','8a8a86',.5,3)
+alloy=M('Alloy • forged','a2a29e',.5,3)
 hair=M('Driver • hair','1a120e',.03,0);skin_=M('Driver • skin','8a6250',0,0);coat=M('Driver • jacket','1a1c26',.05,8)
 hide=M('Hide • ebony','24232a',.04,8)
 plate=M('Plate','e9e2cf',.05,0)
@@ -96,6 +96,7 @@ for s in (-1,1):
  c=(s*.69,.505);oval('end',c,.075,.120,trim,rot=-s*.15,out=0.010,n=30,k=.9);oval('end',c,.066,.110,bowl,rot=-s*.15,out=0.018,n=30,k=.9)
  for z in (.545,.470):oval('end',(s*(.69+(z-.505)*.15),z),.040,.036,lens,out=0.022,n=20,rings=2);oval('end',(s*(.69+(z-.505)*.15),z),.026,.024,head,out=0.030,n=16,rings=2)
  oval('end',(s*.70,.415),.032,.012,ambr,out=0.027,n=12,rings=2)
+ oval('end',c,.072,.116,cover,rot=-s*.15,out=0.038,n=30,k=.9,rings=5)   # r-cars: the clear cover over the stacked lamps
  q4('top',(s*.10,1.72),(s*.40,1.72),(s*.38,1.95),(s*.12,1.95),mesh_blk,4,3,out=0.013)
  for k in range(4):y=1.75+k*.055;hull.rect('top',s*.11,s*.39,y-.008,y+.008,trim,3,1,out=0.025)
  hull.line('top',[(s*.56,.90),(s*.58,1.6),(s*.52,2.10),(s*.36,2.26)],.0035,rossod,sub=8)
@@ -114,18 +115,19 @@ for s in (-1,1):
   grid([[(s*(inner[i]-.004),y,zk-.006),(s*(inner[i]-.004),y,zk+.006)] for i,y in enumerate(ys)],trim,smooth=False)
  tube((s*.83,.64,.82),(s*.97,.60,.86),.016,blk,8)
  ball((s*.99,.585,.875),(.080,.048,.052),rosso,14,8,k=.6);ball((s*.99,.546,.875),(.068,.010,.042),polish,12,6,k=.6)
- box((s*(TF-.05),FA-.13,WR),(.05,.075,.15),calip);box((s*(TR-.06),RA+.13,WR),(.05,.080,.16),calip)
  hull.rect('side',-.40,.78,.165,.20,blk,10,1,sd=s,out=0.010)
 # ---- tail -------------------------------------------------------------
 for s in (-1,1):
  # slim lamps across the top corners, under the wing
  q4('end',(s*.42,.735),(s*.92,.722),(s*.93,.775),(s*.43,.790),trim,10,2,front=False,out=0.010)
  q4('end',(s*.43,.742),(s*.91,.729),(s*.92,.768),(s*.44,.782),stop,10,2,front=False,out=0.018)
+ q4('end',(s*.43,.742),(s*.91,.729),(s*.92,.768),(s*.44,.782),tailcover,10,3,front=False,out=0.032)
  oval('end',(s*.80,.750),.026,.018,stopc,front=False,out=0.025,n=14,rings=2)
  hull.rect('side',-2.18,-2.10,.46,.48,stop,2,1,sd=s,out=0.013)
 hull.rect('end',-.40,.40,.70,.80,mesh_blk,8,2,front=False,out=0.010)
 hull.rect('end',-.90,.90,.40,.62,mesh_blk,14,3,front=False,out=0.010)
 box((0,Y0-.006,.52),(.48,.006,.10),plate)
+platetext('6CGT980',lambda x,z:V((x,Y0-.0105,z)),0,.515,.058)
 # two pipes high in the middle of the tail
 for s in (-1,1):
  tube((s*.075,Y0+.10,.745),(s*.075,Y0-.030,.745),.048,polish,20);tube((s*.075,Y0-.028,.745),(s*.075,Y0-.034,.745),.040,'050508',18)
@@ -192,4 +194,4 @@ for s in (-1,1):path3([(dx+s*.19,dy,.71),(dx+s*.225,dy+.16,.57),(dx+s*.15,dy+.46
 done('Roadster • driver',body)
 META=dict(title="Marina's silver roadster",wheelR=WR,wheelbase=FA-RA,frontAxle=FA,rearAxle=RA,track=[TF,TR],size=[1.95,4.64,1.13],
  lamps=dict(tail=[[s*x,Y0,.70] for s in (-1,1) for x in (.52,.74)],head=[[s*.66,2.28,.505] for s in (-1,1)]),
- exhaust=[[s*.10,Y0-.03,.48] for s in (-1,1)],optional=dict(driver='Roadster • driver'),seat=[-.043,-.181,-.117],who='man1')
+ exhaust=[[s*.075,Y0-.034,.745] for s in (-1,1)],optional=dict(driver='Roadster • driver'),seat=[-.043,-.181,-.117],who='man1')

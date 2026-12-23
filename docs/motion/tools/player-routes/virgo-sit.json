@@ -1,0 +1,27 @@
+{
+"wait": 6000,
+"who": "W.vera",
+"setup": "(()=>{const v=W.vera,e=W.eli;Object.assign(v,{sitting:0,once:null,want:'stand',lift:0,go:null,aim:null,s:HOOD.s+.35,x:HOOD.vera-.3,a:2.2,v:0});v.w={stand:1};W.shot='hood';W.shotT=0;W.busy=true;return [v.s,v.x,W.ph,W.beat]})()",
+"each": "W.shot='hood'",
+"segs": [
+{
+"name": "idle",
+"n": 4,
+"cam": null,
+"shoot": 2
+},
+{
+"name": "sit",
+"n": 110,
+"cam": null,
+"shoot": 3,
+"js": "(()=>{sitDown(W.vera,HOOD.vera,()=>{W.__sat=1});return 1})()"
+},
+{
+"name": "after",
+"n": 10,
+"cam": null,
+"shoot": 5
+}
+]
+}

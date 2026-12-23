@@ -74,7 +74,7 @@ const carC=c=>c==='me'?carOf('me'):{s:c.s,x:c.x,a:c.a,ah:c.a,D:c.doors,kind:KIND
 // (seatK); it shuts once the legs are in. Was: stood where it swings through; side 'B' walked to the left door and sat in through the right one
 async function getIn(p,c,side='L'){const C=carC(c),D=C.D,dk=side==='B'?'R':side,e=dk==='R'?-1:1,S_=INOUT[C.kind],[ds,dx]=carPt(C,e*S_.stand[0],S_.stand[1]);
  const wt=doorWait(C,e),hd=doorHandle(C,e),hf=atan2(hd[1]-wt[1],hd[0]-wt[0]);
- p.ghost=1;p.sitting=0;walkTo(p,[...offTerrace(p,wt[0]),wt],hf);await until(()=>!p.go,25000);await until(()=>abs(wrap(p.a-hf))<.1,1500);
+ p.ghost=1;p.sitting=0;walkTo(p,[...offTerrace(p,wt[0]),wt],hf);await until(()=>!p.go,45000);await until(()=>abs(wrap(p.a-hf))<.1,1500);   // motion-player: 45 s (was 25): at their own pace Sebastian's 36.6 m takes ~38 s, Charlie's 33.4 m ~37 s; at 25 s they were cut 10-11 m short of the car
  D['to'+dk]=1;await until(()=>D[dk]>.75,1500);p.aim=null;walkTo(p,[[ds,dx]],C.ah);await until(()=>!p.go,3500);p.go=null;p.aim=null;
  p.ride={t:0,dur:1.9,c:C,out:0,side:dk};await until(()=>!p.ride||p.ride.t>=p.ride.dur,4000);p.ride=null;await wait(120);D['to'+dk]=0;
  if(c==='me'){p.hide=1;RIDER.who.eli=ELIDAY}else p.car={c,side};p.ghost=0}
@@ -104,7 +104,7 @@ async function beat(id){
   // to the end of the two tables, between the Regents' and the friends'
   e.ghost=1;walkTo(e,[[TABLES.long.s+3.2,-10.4]],null);await until(()=>!e.go,8000);e.aim={s:T.s,x:T.x};e.ghost=0;W.shot='talk';W.shotT=0;await wait(600);
   await talk('sun-terms',{cue(k){if(k==='ashby-holds-it'){BOOK.who='table';P.ASHBY.faceTo=[0,.35];setTimeout(()=>P.ASHBY.faceTo=[0,0],900)}}});await wait(600);
-  if(P.MAN){const m=P.MAN;m.hide=0;walkTo(m,[[-26,4],[-18.5,-8.4]],{s:T.s,x:T.x});W.shot=null;W.shotCam=null;W.shot='talk';await until(()=>!m.go,25000);m.ghost=0;await talk('sun-m6-man');await wait(400);m.ghost=1;walkTo(m,[[-26,3],[-52,9.4]],null);setTimeout(()=>{m.hide=1},22000)}
+  if(P.MAN){const m=P.MAN;m.hide=0;walkTo(m,[[-26,4],[-18.5,-8.4]],{s:T.s,x:T.x});W.shot=null;W.shotCam=null;W.shot='talk';await until(()=>!m.go,25000);m.ghost=0;await talk('sun-m6-man');await wait(400);m.ghost=1;walkTo(m,[[-26,3],[-52,9.4]],null);until(()=>!m.go,60000).then(()=>{m.hide=1})}   // motion-player: hidden when he gets there (40 m at his pace is ~40 s; at 22 s he vanished mid-walk)
   await talk('sun-who-drives');await wait(500);
   // the judge: everybody looks at Vera by her Ducati
   const v=P.VERA;for(const p of PEOPLE_ON)if(p!==v&&p!==P.MAN){p.look=v;p.fixLook=1}W.shot='judge';W.shotT=0;await wait(1500);for(const p of PEOPLE_ON)p.fixLook=0;
@@ -130,7 +130,9 @@ function toGrid(){
  // motion-cars: the same lines, each car driven along its own as a car (people.js carGo/carMove, routes/shared/carpath.js): out of the kerb with
  // its front wheels on the lock the line needs, its heading only from where it rolls, the wheels rolled by the distance, brake lamps as it stops
  // on its grid slot facing up the road; the Porsche likewise (its wheels: the kit's, by the distance it really goes)
- order.forEach((k,i)=>{const c=CARS[k],g=RT.opponents[OPP[k]].g,s0=c.s,x0=c.x;c.v=0;carGo(c,[{pts:[[s0,x0],[s0+2.5,x0+.5],[s0+6,x0+2.2],[min(g[0]-8,s0+12),mix(x0,g[1],.8)],[g[0]-3,g[1]],[g[0],g[1]]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{holdBrake:.8});c.path=c.mv;c.d=0;c.go=.6+i*1.3});
+ // (Fitz, nearest the grid, has no room for the long line: its fourth point went back down the road and the car looped on the spot; his is a
+ // plain S out of the kerb onto his slot)
+ order.forEach((k,i)=>{const c=CARS[k],g=RT.opponents[OPP[k]].g,s0=c.s,x0=c.x;c.v=0;carGo(c,[{pts:g[0]-8>s0+7?[[s0,x0],[s0+2.5,x0+.5],[s0+6,x0+2.2],[min(g[0]-8,s0+12),mix(x0,g[1],.8)],[g[0]-3,g[1]],[g[0],g[1]]]:[[s0,x0],[s0+3,x0+.6],[s0+6.5,x0+3.2],[g[0],g[1]]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{holdBrake:.8});c.path=c.mv;c.d=0;c.go=.6+i*1.3});
  const p0=[r.s,r.x];W.me={M:CARPATH.manoeuvre([{pts:[p0,[p0[0]+2.5,p0[1]-.5],[p0[0]+7,p0[1]-2.6],[-3,RT.startX+.1],[0,RT.startX]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{s:r.s,x:r.x,a:r.yaw||0,v:0}),go:.6+order.length*1.3+.4}}
 function gridStep(h){
  W.gt+=h;let all=true;
@@ -205,8 +207,12 @@ function arrive(){
   // frame: it used to be cut to 24 m/s at once), braking at a sports car's 4.5 m/s^2 (harder only if the place is too near for that) to its place,
   // nose lined up with it before it stops; front wheels steered, wheels rolled by the distance, brake lamps, the body dipping as it stops
   const v=max(q.v,6),rn=max(8,spot[0]-q.s),leg={pts,top:24,brake:4.5,hard:clamp(v*v/(2*max(6,rn-6))*1.1,6,13),lat:3.2,end:0};
-  if(q.k==='me')W.me={M:CARPATH.manoeuvre([leg],{s:q.s,x:q.x,a:r.yaw||0,v})};
-  else{const c=CARS[q.k],o=r.o[OPP[q.k]];Object.assign(c,{s:q.s,x:q.x,a:o.y||0,v,d:0,show:true,roll:1});carGo(c,[leg]);c.path=c.mv;o.s=-1e4;o.v=0}}
+  // motion-cars: a place too near to stop for at this speed (the Regents' places outside the gates are 5-20 m past the line, the cars come over
+  // it at 20 m/s): it brakes hard (8 m/s^2) on past it along its own side of the road, stops, and backs straight into it (it used to stop dead)
+  const D=v*v/16+v*.35+2,legs=v*v/(2*max(6,rn-6))*1.1>9?[{pts:[[q.s,q.x],[q.s+D*.55,mix(q.x,spot[1],.7)],[q.s+D,spot[1]]],top:24,brake:8,hard:9,lat:3.2,end:0,pause:.7},
+   {pts:[[q.s+D,spot[1]],[spot[0]+2,spot[1]],spot],back:true,end:0,top:3,brake:1.2,acc:1,from:false}]:[leg];
+  if(q.k==='me')W.me={M:CARPATH.manoeuvre(legs,{s:q.s,x:q.x,a:r.yaw||0,v})};
+  else{const c=CARS[q.k],o=r.o[OPP[q.k]];Object.assign(c,{s:q.s,x:q.x,a:o.y||0,v,d:0,show:true,roll:1});carGo(c,legs);c.path=c.mv;o.s=-1e4;o.v=0}}
  // the drivers in their seats (the kit's are hidden with their cars), Brooks beside Tripp
  hideField();const P=W.P;for(const k in OPP){P[DRIVER[k]].hide=0;P[DRIVER[k]].car={c:CARS[k],side:'L'}}P.BROOKS.hide=0;P.BROOKS.car={c:CARS.tripp,side:'R'};
  // Charlie (Ashby beside him) and Sebastian come up the hill behind, a few seconds after

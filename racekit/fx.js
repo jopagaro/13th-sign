@@ -69,6 +69,8 @@ void main(){
  if(kind==0.||kind==2.||kind==5.){
   // lit by the street, the moon and the lamps of the cars round it
   vec3 l=amb.rgb;for(int i=0;i<16;i++){if(i>=nl)break;vec3 D=L[i*2].xyz-p;float r=L[i*2].w;l+=L[i*2+1].rgb/(1.+dot(D,D)/(r*r));}
+  // a drop of water takes the lamp's light as a glint, not its colour: near a tail lamp it should read wet and pale, not pink
+  if(kind==5.){l=min(l,vec3(1.1));l=mix(vec3(dot(l,vec3(.3,.55,.15))),l,.35);}
   c*=l;
  }
  float fog=smoothstep(26.,haze.w,length(eye-p));
@@ -134,7 +136,13 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
   dtF=t-lastT;lastT=t;
   const racing=t>=21,car=ME==='car';
   wetRoad=!DAY&&RT.wet!==false;
-  if(!car||!racing){me.M=null;me.Bm=null;me.steer=S.turn||0;return {steer:S.turn||0,fov:0,lag:0,shake:[0,0,0],roll:0}}
+  if(!car||!racing){me.M=null;me.Bm=null;me.steer=S.turn||0;
+   // r-feel: on the grid the engine is blipped and the body rocks on its mounts with it (FEEL.rev), squatting a little as the revs are held;
+   // a blip let go pops the exhaust
+   if(car&&typeof FEEL==='object'&&FEEL.on&&!RT.intro&&t>=RT.fly&&t<21){const rv=FEEL.rev(t),dv=(rv-(me.rv||0))/max(dtF,1e-3);me.rv=rv;
+    if(dv<-2.2&&rv>.25&&me.popT<=0&&rnd()<.7){me.pop=R(.12,.26);me.popT=.45}
+    me.M=surface(0,RT.startX,0);me.Bm=bodyM({q:[.006*rv+.0012*sin(t*47)*(.3+rv),.011*rv+.0015*sin(t*61)*(.3+rv),-.003*rv]},SPR.e911)}
+   return {steer:S.turn||0,fov:0,lag:0,shake:[0,0,0],roll:0}}
   const M=surface(S.s,S.x,S.yaw),half=RT.halfAt?RT.halfAt(S.s):4.61;
   const dmgUp=S.damage>me.dmg+.25;let kick=null;
   if(dmgUp){const side=abs(S.x)>half-.15?sign(S.x):rnd()<.5?-1:1;kick=[-.25*S.damage,side*.9*S.damage,.35*S.damage];camK.sh=max(camK.sh,S.damage)}
@@ -161,7 +169,7 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
  // ---- after fleet(): every other vehicle's springs and wheels, and what everyone throws off ----
  function frame(t,S,F){
   if(OFF)return;
-  const dt=dtF,live=dt>0&&dt<.2&&t>=19.56;lights=[];
+  const dt=dtF,live=dt>0&&dt<.2&&t>=(RT.intro?19.56:min(19.56,RT.fly));   // r-feel: from the grid shots onlights=[];
   if(dt>0){camV=camP&&dt<.2?lerp(camV,mul(sub(eye,camP),1/dt),.5):[0,0,0];camP=eye.slice()}
   const amb=ambient(F.s);
   // the player's own lamps light what is round the car
@@ -177,7 +185,8 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
    let o=them.get(key);if(!o){o={B:{},W:{},key,br:e.brake||0,s:e.s};them.set(key,o)}
    const ds=dt>0?e.s-o.s:0;o.s=e.s;o.v=dt>0?ds/dt:o.v||0;
    if(abs(ds)>30){o.B={};o.W={}}
-   if(e.k!=='bike'&&e.m&&(e.m.rig===0||e.m.parts||e.m.stat)){const Pm=e.m.stat?SPR.street:springOf(e.m);body(o.B,e.M,dt,Pm,{s:e.s});e.fxB=bodyM(o.B,Pm)}
+   if(e.k!=='bike'&&e.m&&(e.m.rig===0||e.m.parts||e.m.stat)){const Pm=e.m.stat?SPR.street:springOf(e.m);body(o.B,e.M,dt,Pm,{s:e.s});e.fxB=bodyM(o.B,Pm);
+    if(t<21&&typeof FEEL==='object'&&FEEL.on&&Number.isInteger(e.ph)&&!e.dim){const rv=FEEL.rev(t,e.ph+1);e.fxB=mm(e.fxB||I,ry(.01*rv+.0012*sin(t*53+e.ph)*(.3+rv)))}}   // r-feel: the rivals rev on the grid too
    roll(o.W,ds,dt,e.k==='bike'?.304:e.m&&e.m.wheelR||.318);e.fxRoll=o.W.d;e.fxOdo=e.s;e.fxSpan=e.d<70?o.W.span:0;
    const v=abs(o.v||0);
    if(night&&e.d<60&&e.dir>0){const y=-(4.3+(e.m&&e.m.len||0))/2-.15;lights.push([pt(e.M,[0,e.k==='bike'?-1.1:y,.6]),1.6,[.8*(.3+.9*(e.brake||0)),.045,.012]])}
@@ -211,7 +220,7 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
    emit(big?{x:p[0]+R(-.1,.1),y:p[1]+R(-.1,.1),z:p[2]+.15,vx:f[0]*vs*u+r[0]*side*out,vy:f[1]*vs*u+r[1]*side*out,vz:R(.4,1.2),
     life:R(1.2,2),s0:.3,s1:R(1.6,2.6),k:0,c:[.7,.74,.8],a:.1,drag:1.1,g:-.15,gz:p[2]}
     :{x:p[0]-f[0]*.3+R(-.1,.1),y:p[1]-f[1]*.3+R(-.1,.1),z:p[2]+R(.05,.2),vx:f[0]*vs*u+r[0]*side*out*.7,vy:f[1]*vs*u+r[1]*side*out*.7,vz:R(.4,1.9),
-    life:R(.25,.45),s0:R(.012,.022),s1:.03,k:5,c:[1.25,1.28,1.35],a:.55,drag:.5,g:7,gz:p[2]-.2,rot:0,rv:0})}
+    life:R(.25,.45),s0:R(.012,.022),s1:.03,k:5,c:[1.1,1.15,1.25],a:.38,drag:.5,g:7,gz:p[2]-.2,rot:0,rv:0})}
  }
  function smoke(p,vel,k,amb,heavy,light){
   const L=light?.6:1;
@@ -261,6 +270,10 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
   // against the rail: a fan of sparks off the corner rubbing it; a knock: a burst, bits of trim
   const side=sign(S.x),bounce=S.damage>.6&&(me.hit||0)<S.damage-.3&&abs(S.x)>half-.3;if(bounce)me.rub=.45;me.rub=max(0,(me.rub||0)-dt);
   const onRail=(abs(S.x)>=half-.08||me.rub>0)&&v>4;
+  // r-feel: rubbing a rival (raceStep's touch flag): sparks where the two meet
+  for(const o of S.o)if(o.tw&&v>4){const ds=clamp(o.s-S.s,-1.9,1.9),sd=sign(o.x-S.x)||1;sparks(pt(M,[sd*.88,ds*.8,.36]),mul(vel,.8),dt*(o.k==='bike'?40:70)*(1+abs(S.vel||0)*.3))}
+  // r-feel: after the flag, a little smoke off the hot rear tyres and brakes as it rolls to a stop
+  if(S.end>0&&v>.8&&v<22)for(const [x,y] of [[-.71,-1.165],[.71,-1.165]])smoke(pt(M,[x,y,0]),vel,dt*7*sm(22,8,v),amb,false,true);
   if(onRail){for(const y of [1.75,-1.7])sparks(pt(M,[side*.86,y,.32]),mul(vel,.75),dt*110*sm(4,30,v)*(me.rub>0?1:.6))}
   if(S.damage>.6&&(me.hit||0)<S.damage-.3){const y=onRail?1.6:2.1,q=pt(M,[onRail?side*.86:R(-.5,.5),y,.4]);sparks(q,mul(vel,.6),40+30*S.damage);if(v>12)chips(q,mul(vel,.5),10,[.04,.04,.045],{s:S.s,f}),chips(q,mul(vel,.5),4,[.5,.08,.1],{s:S.s,f})}
   me.hit=S.damage;

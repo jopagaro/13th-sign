@@ -277,7 +277,7 @@ function grounds(){
     K.q4([p[0]+nx,p[1]+ny,z0+hh],[q_[0]+nx,q_[1]+ny,z1+hh],[q_[0]+nx*1.2,q_[1]+ny*1.2,z1-.3],[p[0]+nx*1.2,p[1]+ny*1.2,z0-.3],[0,hh/1.1],[l/n/1.1,hh/1.1],[l/n/1.1,0],[0,0],mulc(SANDST,.78),29);
     K.q4([q_[0]-nx,q_[1]-ny,z1+hh],[p[0]-nx,p[1]-ny,z0+hh],[p[0]-nx*1.2,p[1]-ny*1.2,z0-.3],[q_[0]-nx*1.2,q_[1]-ny*1.2,z1-.3],[0,hh/1.1],[l/n/1.1,hh/1.1],[l/n/1.1,0],[0,0],mulc(SANDST,.78),29);
     K.q4([p[0]-nx,p[1]-ny,z0+hh],[q_[0]-nx,q_[1]-ny,z1+hh],[q_[0]+nx,q_[1]+ny,z1+hh],[p[0]+nx,p[1]+ny,z0+hh],[0,0],[l/n/1.1,0],[l/n/1.1,.6],[0,.6],mulc(SANDST,.86),29)}}};
-  wall([[-60,-58],[-60,20]]);wall([[-60,58],[-60,80],[-28,80]]);
+  wall([[-60,-58],[-60,-23.8]]);wall([[-60,-18.2],[-60,20]]);   // w4-vineyard: a gap at y -21 where the path comes through from the house (sterling.js)wall([[-60,58],[-60,80],[-28,80]]);
   for(const e of [-1,1]){const pts=[];for(let s=A.gate+18;s>A.gate-60;s-=4){const p=at(s,e*8.6);pts.push([p[0],p[1]])}if(e<0)wall(pts)}
   const st=[];for(let i=0;i<STUB.length&&i<40;i+=3){const [x,y,z,h]=STUB[i];if(i<6)continue;st.push([x-cos(h)*8.6,y+sin(h)*8.6])}wall(st)});
  CLEAR.push([-69,36,15],[-50,86,7],[-36,67,5])}

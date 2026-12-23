@@ -1,0 +1,4 @@
+[{"name":"probe-ely","url":"elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium","wait":2000,"T":4,"keys":[[0.5,"KeyW",1],[3.5,"KeyW",0]]},
+ {"name":"probe-bea","url":"beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra","wait":2000,"T":4,"keys":[[0.5,"KeyW",1],[3.5,"KeyW",0]]},
+ {"name":"probe-alt","url":"altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair","wait":2000,"T":4,"keys":[[0.5,"KeyW",1],[3.5,"KeyW",0]]},
+ {"name":"probe-sib","url":"siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia","wait":2000,"T":4,"keys":[[0.5,"KeyW",1],[3.5,"KeyW",0]]}]

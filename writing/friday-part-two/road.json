@@ -52,11 +52,11 @@
    ],
    "at": [
     {
-     "s": 700,
+     "s": 800,
      "texts": "charlie-friend"
     },
     {
-     "s": 2450,
+     "s": 2750,
      "texts": "charlie-seb"
     }
    ],
@@ -127,7 +127,7 @@
    "title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.",
    "at": [
     {
-     "s": 110,
+     "s": 150,
      "lines": [
       {
        "who": "ELI",
@@ -148,7 +148,7 @@
      ]
     },
     {
-     "s": 300,
+     "s": 420,
      "lines": [
       {
        "who": "ELI",
@@ -161,7 +161,7 @@
      ]
     },
     {
-     "s": 430,
+     "s": 640,
      "lines": [
       {
        "who": "ELI",
@@ -178,7 +178,7 @@
      ]
     },
     {
-     "s": 780,
+     "s": 1000,
      "lines": [
       {
        "who": "ELI",
@@ -195,7 +195,7 @@
      ]
     },
     {
-     "s": 1040,
+     "s": 1450,
      "lines": [
       {
        "who": "ARIA",
@@ -216,11 +216,11 @@
      ]
     },
     {
-     "s": 1580,
+     "s": 2400,
      "texts": "julian-in-the-city"
     },
     {
-     "s": 1900,
+     "s": 3735,
      "cue": "vera-passes",
      "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.",
      "lines": [

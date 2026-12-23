@@ -103,7 +103,8 @@ function rideStep(dt){for(let i=RIDES.length-1;i>=0;i--){const R_=RIDES[i],n=R_.
   rideAt(R_,k);
   if(R_.t>=R_.dur){if(R_.out){if(me){player.sitZ=undefined}else n.clip='idle';R_.ph='clear';R_.walk=0}
    else{if(!me)n.clip='sit';R_.ph='shut'}}continue}
- if(R_.ph==='clear'){if(!R_.cl)R_.cl=CARS.pt(c,I.stand[0]-.65,I.stand[1]);rideWalk(R_,R_.cl,'shut',dt);continue}
+ if(R_.ph==='clear'){if(!R_.cl){let k=.65;const inBox=q=>BOXES.some(([x0,y0,x1,y1])=>q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1);while(k<1.4&&inBox(CARS.pt(c,I.stand[0]-k,I.stand[1])))k+=.05;R_.cl=CARS.pt(c,I.stand[0]-k,I.stand[1])}   // out past the door's swing, and past the car's blocking box (else the push out of it is a snap once he is on his feet)
+ rideWalk(R_,R_.cl,'shut',dt);continue}
  if(R_.ph==='shut'){R_.ph='closing';c.doorTo=0;try{window.Sound13&&Sound13.door&&Sound13.door('close',{})}catch(e){}R_.close=R_.out?.5:.7;continue}
  if((R_.close-=dt)<=0){RIDES.splice(i,1);if(!R_.out)n.off=1;else if(me){player.sitting=false;player.sitZ=undefined;player.z=floorZ(player.x,player.y)}R_.then&&R_.then()}}}
 // ---------- things in hands ----------
@@ -271,7 +272,7 @@ function leave(){cine=true;LEFT=true;const e=CARS.by.eli,c=CARS.by.marina;if(ESS
 // gently to the stop; the body on its springs. One baked mesh, so no wheels turned or rolled
 function driveStep(dt){if(!OUT_)return;const c=CARS.by.marina;OUT_.t+=dt;
  if(!OUT_.M){const P0=[OUT_.x0,OUT_.y0],P1=[OUT_.x0+2.5,OUT_.y0-7],P2=[GATE[0],GATE[1]+1],P3=[GATE[0]+1.2,GATE[1]-4],B=(t_)=>{const s=1-t_;return [0,1].map(i=>s*s*s*P0[i]+3*s*s*t_*P1[i]+3*s*t_*t_*P2[i]+t_*t_*t_*P3[i])};
-  const pts=[0,.15,.3,.45,.6,.75,.9,1].map(B).map(p=>[p[1],p[0]]),e=B(1),f=B(.98);
+  const pts=[0,.35,.6,.8,1].map(B).map(p=>[p[1],p[0]]),e=B(1),f=B(.98);
   OUT_.M=CARPATH.manoeuvre([{pts,top:4.6,acc:1.8,hard:2.2,lat:2.4,end:atan2(e[0]-f[0],e[1]-f[1])}],{s:P0[1],x:P0[0],a:c.h,v:0,odo:0},{wb:2.5});
   OUT_.B={py:-.2,pz:.32};const g0=Object.getOwnPropertyDescriptor(c,'M').get;Object.defineProperty(c,'M',{configurable:true,get(){const m=g0.call(this);return this.body?mmul(m,this.body):m}})}
  const Q=CARPATH.step(OUT_.M,dt);c.x=Q.x;c.y=Q.s;c.h=Q.a;c.v=Q.v;c.body=CARPATH.body(OUT_.B,dt,{acc:Q.acc,lat:Q.lat,idle:Q.done?1:0})}

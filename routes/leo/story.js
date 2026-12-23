@@ -224,6 +224,9 @@ function parkLegs(q,T){const lane=T.x>6?2.4:T.x,X=(s,tx)=>mix(mix(q.x0,lane,sm(T
  const R=2.5,b=-T.y,x1=T.x-1.86,L=(T.x-x1-R*(1-cos(b)))/sin(b),s1=T.s+R*sin(b)+L*cos(b),arc=CARPATH.arc(s1,x1,PI,R,b,-1);
  return [{pts:line(s1,x1).map(([s,x])=>[s,s>s1-14?min(x,x1):x]),top:16,brake:3.2,hard:11,end:0,pause:.9},{pts:[[s1,x1],...arc,[T.s,T.x]],back:true,end:T.y,top:.55,brake:.5,acc:.45,from:false}]}
 function parkStep(q,h,k){const T=q.slot||(q.slot=slotOf(k));if(q.x0===undefined)q.x0=q.x;
+ // w3-links: already in its place (leo-after opened from the list or a save: begin() puts everyone there): nothing to drive. A manoeuvre from a
+ // point to the same point has no length, and CARPATH's step returned NaN for s and x, which stopped the page in fx.js (surface of NaN)
+ if(!q.M&&hypot(q.s-T.s,q.x-T.x)<.05){Object.assign(q,{s:T.s,x:T.x,yy:T.y,v:0,odo:q.odo??T.s,cpSteer:0,cpBrake:1,cpAcc:0,cpLat:0});q.parked=1;return}
  if(!q.M){const bike=T.y<-.3;q.M=CARPATH.manoeuvre(parkLegs(q,T),{s:q.s,x:q.x,a:q.yy??q.y??0,v:max(0,q.v),odo:q.odo??q.s},bike?{wb:1.43,maxSteer:2.4,holdBrake:1.5}:{holdBrake:1})}
  const M=CARPATH.step(q.M,h);Object.assign(q,{s:M.s,x:M.x,yy:M.a,v:M.v,odo:M.odo,cpSteer:M.steer,cpBrake:M.brake,cpAcc:M.acc,cpLat:M.lat});if(M.done)q.parked=1}
 // motion-cars: what the kit draws for the ones parking: the front wheels (and a motorcycle's bars) as they are steered, the wheels rolled by
@@ -298,7 +301,7 @@ async function outAtKerb(){
  W.ph='after';W.eli.a=atan2(ALT.door[1]-W.eli.x,ALT.door[0]-W.eli.s);W.camA=W.eli.a;W.camFrom={...W.lastCam};W.blend=0;afterTalk()}
 async function afterTalk(){
  const S=STORY&&STORY.S,e=W.eli,L=W.leo;W.busy=true;
- L.ghost=1;L.auto=1;walkTo(L,route(L,[e.s+1.1,e.x-.7]),e);await until(()=>!L.go,12000);L.aim=e;e.aim=L;
+ L.ghost=1;L.auto=1;walkTo(L,route(L,[e.s+1.1,e.x-.7]),e);await until(()=>!L.go,24000);L.aim=e;e.aim=L;   // motion-player: 24 s (was 12): his 17 m to Eli takes 18.5 s at his pace; the talk began with him still walking
  const won=S?S.flag('leo.won'):0;
  await talk(lines(won?RADIO.won:RADIO.lost),{with:['ELI','LEONARDO']});
  // Leo goes in to tell it; the others too, all but Aria and Coralie, who wait by the doors

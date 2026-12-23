@@ -11,12 +11,11 @@ bool ghIn(vec3 w){return w.y>4.38&&w.z<7.99&&w.x>22.38||w.x>28.42&&w.z<4.1&&abs(
 void grid(vec3 w,vec3 N,out vec3 c,out vec3 d){float gk;vec3 p=athGrid(w+N*.17,clockGrid(w+N*.17,chapelGrid(w+N*.17,(w+N*.17-gO)*gS,gk),gk),gk);c=texture(gA,p).rgb;c*=c*GMAX*gk;d=texture(gB,p).xyz*4.-2.;}
 float h3(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn3(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
-vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36||ghIn(w)||ckIn(w)?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;sp*=1.+morn.rgb;return e*(lb<1.?(inAth(w)?vec3(1.06,1.,.9):ckIn(w)?vec3(1.04,1.,.94):vec3(.86,1.,1.26)):vec3(1.))*(1.+morn.rgb);}
+vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36||ghIn(w)||ckIn(w)?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;sp*=1.+morn.rgb;return e*(lb<1.?(inAth(w)?athTint(w):ckIn(w)?vec3(1.04,1.,.94):vec3(.86,1.,1.26)):vec3(1.))*(1.+morn.rgb);}
 // the west door stands in the sun's way until it opens (an afternoon sun only: a morning one comes from the east)
 float doorway(vec3 w){if(sunD.x>=0.)return 1.;vec3 q=w+sunD*((20.7-w.x)/sunD.x);return w.x>20.7&&q.z<4.55&&abs(q.y)<1.3?doorK:1.;}
 // (what sun gets into the small hall comes in by the library's doors: none when they are shut)
 // ---- chapel (fix-school-2): the sun through its stained glass is coloured (TNT, sunC), its dusty air, its door ----${chapelGLSL(1)}
-// ---- athletic (fix-school-2): the Athletic Building's warm air, and its sunlit dust in the gym ----${athGLSL(1)}
 float sunAt(vec3 w){TNT=chTint(w);if(w.y>-4.33&&w.y<-1.9&&w.x>26.88&&w.z<3.1&&libK<.01)return 0.;vec3 p=(smM*vec4(w,1.)).xyz*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 0.;p.z-=.0002;const float e=1./2048.;float s=0.;
  s=texture(sm,vec3(p.xy+vec2(.9,.35)*e,p.z))+texture(sm,vec3(p.xy+vec2(-.35,.9)*e,p.z))+texture(sm,vec3(p.xy+vec2(-.9,-.35)*e,p.z))+texture(sm,vec3(p.xy+vec2(.35,-.9)*e,p.z));return s>0.?s*.25*doorway(w):0.;}
 float shade(vec3 w){return 1.;}
@@ -34,6 +33,7 @@ vec3 airIn(vec3 e,vec3 w,vec3 lo,vec3 hi){vec3 d=w-e,id=1./mix(d,vec3(1e-5),less
   if(s>0.)acc+=s*(.45+1.1*vn3(vec2(p.y*1.3+p.x*.35,p.z*1.1-p.x*.2)))*exp(-.03*distance(p,e))*smoothstep(.3,2.6,distance(p,e));}
  return mix(vec3(3.3,2.75,1.9),vec3(3.0,2.8,2.3),morn.w)*acc/float(N)*L*.019;}
 // ---- great hall (fix-school-2) ---- the same dusty air in the Great Hall, the library's mirror north of the tower
+// ---- athletic (fix-school-2): the Athletic Building's warm air, and its sunlit dust in the gym ----${athGLSL(1)}
 vec3 libAir(vec3 e,vec3 w){vec3 c=vec3(0.);if(w.y<-4.3||e.y<-4.3)c+=airIn(e,w,vec3(22.35,-19.6,.3),vec3(34.1,-4.4,7.98));if((w.y>4.38||e.y>4.38)&&min(w.z,e.z)<7.98)c+=airIn(e,w,vec3(22.35,4.4,.3),vec3(34.1,19.6,7.98));if(max(w.z,e.z)>13.2&&min(w.x,e.x)<26.3)c+=airIn(e,w,vec3(20.85,-2.7,13.3),vec3(26.25,2.7,17.95))*.9;return c;}          // clock room (fix-school-2): its dusty air
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*fogC.w);c=mix(c,fogC.rgb,f)+libAir(eye,w)+chapelAir(eye,w)+athAir(eye,w);c=1.-exp(-c*expo);return pow(c,vec3(.95));}`;
 // the furniture's own shader takes its light from one function: there the sun is added to the daylight
@@ -113,10 +113,14 @@ void main(){
    base=mix(base,vec3(.72,.54,.22),clamp(g,0.,1.)*(st<.75?1.:.35));}gloss=.18;sh=30.;}
  // ---- great hall (fix-school-2) ---- 67 its oak panelling: linenfold below, raised fields above, fields again on the gallery's front; 68 its oak floor in basket weave;
  // 69 the entrance hall's marble, black and white on the diagonal inside a black border
+ else if(k==67&&uv.x<-.5){vec2 q=abs(N.z)>.5?(w.y<16.&&w.y>4.4?w.yx:w.xy):vec2(al,w.z);base=ghOak(q,vec3(.29,.16,.08));          // wing rooms (fix-school-2): figured, waxed oak furniture
+  if(N.z>.5)base*=.92+.22*fbm(w.xy*2.6);else base*=mix(.72,1.,smoothstep(0.,.3,hz));gloss=.34;sh=55.;rf=.12;rr=.05;}
  else if(k==67){float u=mod(al,.56),lo=1.3,s=1.;if(hz>.18&&hz<lo){float f=cos((u-.075)/.41*6.2832*2.5);s=panel(vec2(u,hz-.18),vec2(.56,lo-.18))*(u>.1&&u<.46&&hz>.3&&hz<lo-.12?.8+.26*f*f:1.);}
-  else if(hz>=lo&&hz<3.16)s=panel(vec2(u,mod(hz-lo,(3.16-lo)*.5)),vec2(.56,(3.16-lo)*.5));else if(hz>=3.16)s=panel(vec2(u,mod(hz-3.16,.5)),vec2(.56,.5));base=wood(vec2(w.z,al),vec3(.25,.125,.06))*s;gloss=.28;sh=40.;rf=.1;rr=.07;}
+  else if(hz>=lo&&hz<3.16)s=panel(vec2(u,mod(hz-lo,(3.16-lo)*.5)),vec2(.56,(3.16-lo)*.5));else if(hz>=3.16)s=panel(vec2(u,mod(hz-3.16,.5)),vec2(.56,.5));float pi=floor(al/.56);base=ghOak(vec2(w.z*1.1+pi*3.7,al),vec3(.25,.125,.06))*(.9+.2*h(vec2(pi,floor(hz/.95))))*s*mix(.8,1.,smoothstep(0.,.2,hz));gloss=.28;sh=40.;rf=.1;rr=.07;}
  else if(k==68){vec2 q=w.xy/.6,c=floor(q),f=fract(q);bool ew=mod(c.x+c.y,2.)<.5;vec2 g=ew?f:f.yx;float sl=floor(g.y*4.),e=min(min(g.x,1.-g.x)*.6,min(fract(g.y*4.),1.-fract(g.y*4.))*.15),t=h(c*7.+sl);
-  base=wood(ew?vec2(w.x*1.3+t*7.,w.y*.9):vec2(w.y*1.3+t*7.,w.x*.9),vec3(.36,.22,.12))*(.8+.36*t)*(.55+.45*smoothstep(.0008,.004,e));gloss=.45;sh=60.;rf=.4;rr=.05;}
+  base=ghOak(ew?vec2(w.x*1.3+t*7.,w.y*.9):vec2(w.y*1.3+t*7.,w.x*.9),vec3(.36,.22,.12))*(.8+.36*t)*(.55+.45*smoothstep(.0008,.004,e));gloss=.45;sh=60.;rf=.4;rr=.05;
+  float lane=max(max(smoothstep(.9,0.,abs(w.x-26.57)),smoothstep(.9,0.,abs(w.x-29.93)))*step(w.y,16.3),smoothstep(1.3,0.,length(w.xy-vec2(24.7,5.)))),edge=smoothstep(.55,0.,min(min(w.x-22.4,34.1-w.x),min(w.y-4.4,19.6-w.y)));          // wing rooms (fix-school-2): worn lanes, dark wax by the walls
+  lane*=.45+.55*fbm(w.xy*1.7);base=mix(base,base*vec3(1.2,1.13,1.)+vec3(.03,.025,.015),lane);gloss*=1.-.45*lane;rf*=1.-.5*lane;base*=1.-.3*edge;}
  else if(k==69){vec2 q=mat2(.7071,.7071,-.7071,.7071)*(w.xy-vec2(31.55,0.))/.42,i=floor(q),f=fract(q);float ck=mod(i.x+i.y,2.),e=min(min(f.x,1.-f.x),min(f.y,1.-f.y))*.42,v=fbm(w.xy*2.3+i*3.)*.6+.4*vn(w.xy*9.);
   vec3 wh=vec3(.86,.84,.79)*(.9+.12*v)-vec3(.1,.1,.09)*smoothstep(.62,.7,fbm(w.xy*4.+i)),bk=vec3(.05,.05,.055)*(.8+.5*v);base=mix(wh,bk,ck);
   float b=min(min(w.x-28.8,34.3-w.x),4.2-abs(w.y));if(w.x<28.8||b<.3)base=bk*(1.+.4*vn(w.xy*20.));else if(b<.34)base=wh;base*=.7+.3*smoothstep(.0008,.003,w.x<28.8||b<.34?1.:e);gloss=.7;sh=110.;rf=.75;rr=.02;}
