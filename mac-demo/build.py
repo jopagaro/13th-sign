@@ -30,7 +30,7 @@ class MenuFiles(HTMLParser):
 def build(output):
     menu = MenuFiles()
     menu.feed((ROOT / "PLAY.html").read_text())
-    mission_source = "\n".join(line for day in ("friday", "saturday") for line in (ROOT / f"systems/{day}.js").read_text().splitlines() if not line.lstrip().startswith(("*", "//")))
+    mission_source = "\n".join(line for day in ("friday", "saturday", "sunday") for line in (ROOT / f"systems/{day}.js").read_text().splitlines() if not line.lstrip().startswith(("*", "//")))
     mission_pages = set(re.findall(r"""['"]\.\./([^'"]+\.html)['"]""", mission_source))
     clip = {"cutscenes/opening.mp4"} if (ROOT / "cutscenes/opening.mp4").is_file() else set()
     files = clip | menu.paths | mission_pages | {

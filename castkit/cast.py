@@ -33,7 +33,7 @@ def students(M,n,out=R/'opening/people'):
           mixed={'fitz_tux':mix('TUX','s06'),'brooks_tux':mix('TUX','s14'),'tripp_shirt':mix('henry','s08',trousers=[.027,.037,.073],shoe=[.15,.35,.6]),'fitz_shirt':mix('henry','s06',trousers=[1.16,1.69,3.28])})
 @place
 def school(M,n,out=R/'opening/people'):
-    forge(M,out/'vera/f',{'vera_uniform':n['VeraMoretti_Day']},native={**only('idle','stand','talk','walk','run'),'desk':'Idle'})
+    forge(M,out/'vera/f',{'vera_uniform':n['VeraMoretti_Day']},native={**only('idle','stand','talk','walk','run','sit'),'desk':'Idle'})   # sit: at her desk on Monday (opening/monday.js)
     students(M,n,out)
     forge(M,out/'cast/t',{'sinclair':n['VivienneSinclair_Signature'],'caldwell':n['MrsCaldwell_Signature'],'finch':n['MrsFinch_Signature']},OLDW,NATIVE,['sitx','sittalk'])
 # ---- the clubs. Named people as themselves, once in a place; everybody else is put together from one person's body, another's head and a third one's hair, in colours of their own
@@ -260,6 +260,41 @@ def beaumont(M,n,out=R/'beaumont/cast'):
         I=json.loads((out/(s+'.json')).read_text())
         if 'traywalk' in I['clips']:
             g=Glb(Path(M)/(n['GrantSterling_Night']+'.glb'));rig=Rig(g,float(g.rest[g.jn.index('Head')][1]/HEAD_AT));I['dist']['traywalk']=round(stride(rig,[np.fromfile(out/(s+'.anim'),'<f4').reshape(-1,I['bones'],3,4)],I['clips'],'traywalk'),3);(out/(s+'.json')).write_text(json.dumps(I,separators=(',',':')))
+# ---- Elysium (Sunday 8 PM, Bianca's birthday): everybody in their own evening clothes, the Night looks; f the women, m the men, e Eli in his own (Eli_Night)
+@place
+def elysium(M,n,out=R/'elysium/cast'):
+    """../elysium: the friends, the twelve, the Regents, Imogen at the curtain, Nell, the valet and the staff. Extras: tumbler, flute, plate (standing), knee (a plate held on the knee, seated)"""
+    W_=dict(old=OLDW+[(BM/'f.json',BM/'f.anim')]);M_=dict(old=OLDM+[(BM/'m.json',BM/'m.anim')])
+    def water():                     # Vera's glass: she rides at seven. The tumbler with water in it, clear, and the ice
+        return [dict(d,C=(.70,.80,.84) if d['C']==ALE else d['C']) for d in tumbler()]
+    forge(M,out/'f',{k:n[v] for k,v in {'vera':'VeraMoretti_Night','bianca':'BiancaBeaumont_Night','aria':'AriaBellini_Night','scarlett':'ScarlettVoss_Night','coralie':'CoralieHayes_Night','gemma':'GemmaLaurent_Signature',
+              'naomi':'NaomiAkiyama_Night','marina':'MarinaDelphine_Night','nell':'NellWhitaker_Signature','imogen':'Imogen_Signature'}.items()},
+          W_['old'],BEAU_W,['glass','sitx','sittalk','sitglass','sway'],key='f',made=beau_made(M,n,'BiancaBeaumont_Night'),
+          extras={'flute':glassy(flute,.022,.05),'tumbler':glassy(tumbler,.033,.06),'water':glassy(water,.033,.06),'plate':plated(),'knee':plated('sit',0)},
+          spare=lent(n,W='GirlontheWalkway_Signature:body head hair',ald='MrsAldrich_Signature:head hair',hel='HeleneBeaumont_Signature:head hair',tess='TessMarlowe_Signature:hair',prud='PrudenceWhitlock_Signature:head hair'),
+          mixed={'g_ivory':mix('W','hel','tess',sweater=[1.25,1.15,1]),'g_slate':mix('W','ald',hair=[.35,.28,.25],sweater=[.34,.38,.5]),'g_black':mix('W','prud','tess',sweater=BLK),
+                 'g_teal':mix('marina','hel','W',hair=[.45,.4,.4],sweater=[.06,.42,.45],trousers=[.04,.26,.28]),'g_rose':mix('marina','prud','ald',hair=[.35,.4,.4],sweater=[.8,.42,.5],trousers=[.62,.26,.30])})
+    WHITE=[1.25,1.25,1.4]
+    forge(M,out/'m',{k:n[v] for k,v in {'charlie':'CharlieWhitmore_Night','julian':'JulianReyes_Night','sebastian':'SebastianWalsh_Night','darius':'DariusBennett_Night','theo':'TheoPark_Night',
+              'grant':'GrantSterling_Night','leonardo':'LeonardoDeLuca_Night','alexander':'AlexanderHaddad_Night','conrad':'ConradBlackwell_Signature','tripp':'LowellThatcherKingsleyIII_Night',
+              'brooks':'BrooksAldrich_Night','hollis':'HollisVanDorn_Signature','fitz':'FitzgeraldCarrington_Signature','elliot':'ElliotMarsh_Signature'}.items()},
+          M_['old'],BEAU_W,['glass','sitx','sittalk','sitglass','sway','tray','traywalk'],key='m',made=beau_made(M,n,'GrantSterling_Night'),
+          extras={'flute':glassy(flute,.022,.05),'tumbler':glassy(tumbler,.033,.06),'plate':plated(),'knee':plated('sit',0),'tray':old_held(BM/'m.json','tray',flutes=(0,2,4))},
+          spare=lent(n,_leo='LeonardoDeLuca_Day:body',B='TheBarman_Signature:body head hair',L='Lyle_Signature:body',T='LowellKingsleyJr_Signature:body',A='AlexanderHaddad_Day:body',
+                     _odell='OdellCrane_Signature:head hair',_louis='LouisCastellane_Signature:head hair',_nico='NicoAlbrecht_Signature:head hair',_park='ParkerYates_Signature:head hair',_max='MaxBrandt_Signature:head hair',_adrian='AdrianLeung_Signature:head hair'),
+          mixed={'valet':mix('B','_louis','_nico',sweater=[.5,.05,.07]),'waiter1':mix('_leo','B',sweater=WHITE),'waiter2':mix('_leo','_odell',sweater=WHITE),
+                 'm_navy':mix('T','_louis','_park',sweater=[.7,.85,1.7],trousers=[.12,.13,.18]),'m_white':mix('A','_adrian','_park',hair=[.45,.4,.4],trousers=BLK),'m_charcoal':mix('T','_max',trousers=[.12,.12,.14])})
+    forge(M,out/'e',{'eli':n['Eli_Night']},OLDM+[(BM/'m.json',BM/'m.anim')],only('idle','walk'),['sittalk'],key='e',
+          extras={'tumbler':glassy(tumbler,.033,.06,'idle',0),'plate':plated('idle',0)})
+    I=json.loads((out/'m.json').read_text())          # how far one cycle of the waiters' walk with the tray carries
+    if 'traywalk' in I['clips']:
+        g=Glb(Path(M)/(n['GrantSterling_Night']+'.glb'));rig=Rig(g,float(g.rest[g.jn.index('Head')][1]/HEAD_AT));I['dist']['traywalk']=round(stride(rig,[np.fromfile(out/'m.anim','<f4').reshape(-1,I['bones'],3,4)],I['clips'],'traywalk'),3);(out/'m.json').write_text(json.dumps(I,separators=(',',':')))
+# ---- the observatory (Sunday 11 PM to 2 AM, Pisces): Marina in her own evening clothes (as at Elysium), and Eli in his own (Eli_Night); nobody else is there
+@place
+def observatory(M,n,out=R/'observatory/cast'):
+    """../observatory: f Marina alone, e Eli. Things in hands are made on the page (the sandwich, the chart)"""
+    forge(M,out/'f',{'marina':n['MarinaDelphine_Night']},OLDW+[(BM/'f.json',BM/'f.anim')],BEAU_W,['sitx','sittalk'],key='f',made=beau_made(M,n,'MarinaDelphine_Night'))
+    forge(M,out/'e',{'eli':n['Eli_Night']},OLDM+[(BM/'m.json',BM/'m.anim')],only('idle','walk'),['sittalk'],key='e')
 if __name__=='__main__':
     M=sys.argv[1];n=models(M)
     for p in sys.argv[2:] or PLACES:print(p);PLACES[p](M,n)

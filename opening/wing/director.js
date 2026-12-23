@@ -75,7 +75,7 @@ function schoolwalkCrossed(doorway, from, to) {
 }
 
 function schoolwalkStep(env, player) {
-  if (scenes.wing) scenes.wing.morning = director.sat && $S.time.get() % 1440 < 720;   // Saturday morning's light in Main (wing.js, morning())
+  if (scenes.wing) scenes.wing.morning = (director.sat || director.mon) && $S.time.get() % 1440 < 720;   // Saturday morning's light in Main (wing.js, morning())
   if (!director.day) {
     if (scenes.yard?.schoolDay) {
       const yard = scenes.yard;
@@ -91,14 +91,14 @@ function schoolwalkStep(env, player) {
   if (env.name === 'wing') {
     const entry = D.en;
     if (entry && entry.to && Math.hypot(player.x - entry.d.b.x, player.y - entry.d.b.y) > 2.1) entry.swing(0);
-    if (entry && !entry.d.isOpen && scenes.classroom) {
+    if (entry && !entry.d.isOpen && scenes.classroom && !director.mon) {      // on Monday Room 12 is where he is going (monday.js)
       freeScene(scenes.classroom);
       delete D.en;
     }
     const floor = player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
     const words = window.Afternoon && Afternoon.wing(player);          // the library and the errand have their own
-    if (!director.sat) env.scene.$('floor').textContent = words?.[0] ?? floor;
-    if (!director.sat) env.scene.$('goal').textContent = words?.[1] ?? (player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
+    if (!director.sat && !director.mon) env.scene.$('floor').textContent = words?.[0] ?? floor;
+    if (!director.sat && !director.mon) env.scene.$('goal').textContent = words?.[1] ?? (player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
   }
   if (!scenes.yard?.schoolDay || !D.west || !D.out) return env.name === 'wing';
 

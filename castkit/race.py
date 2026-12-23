@@ -924,6 +924,61 @@ def t_hank():
         F=[s.i[x+'.R'] for x in('Index','Middle','Ring','Little','Thumb')];w=np.where(np.isin(q['J'],F),q['W'],0).sum(1)>.02
         if w.any():q['P'][w],q['N'][w]=P[id(q)][0][w],P[id(q)][1][w];q.setdefault('tip',np.zeros(len(q['P'])))[w]=0
     tractorseat('t_hank',s,wear(s,bare=('Forearm',)),first=1,fine=False,cells=((.014,.022),(.045,.07)))
+# Sunday afternoon, The Rivalry (routes/rivalry): everybody in their own day clothes at Ellery Cove and at the Front Gates. At the wheel (rv_*) and on foot (wv_*)
+@person
+def rv_tripp():traffic('rv_tripp','07_LowellThatcherKingsleyIII_Day')
+@person
+def rv_darius():traffic('rv_darius','05_DariusBennett_Day')
+@person
+def rv_julian():traffic('rv_julian','03_JulianReyes_Day')
+@person
+def rv_hollis():traffic('rv_hollis','10_HollisVanDorn_Signature')
+@person
+def rv_fitz():traffic('rv_fitz','11_FitzgeraldCarrington_Signature')
+@person
+def rv_sebastian():traffic('rv_sebastian','04_SebastianWalsh_Day')
+@person
+def wv_tripp():walker('wv_tripp','07_LowellThatcherKingsleyIII_Day')
+@person
+def wv_brooks():walker('wv_brooks','08_BrooksAldrich_Day')
+@person
+def wv_darius():walker('wv_darius','05_DariusBennett_Day')
+@person
+def wv_julian():walker('wv_julian','03_JulianReyes_Day')
+@person
+def wv_hollis():walker('wv_hollis','10_HollisVanDorn_Signature')
+@person
+def wv_fitz():walker('wv_fitz','11_FitzgeraldCarrington_Signature')
+@person
+def wv_ashby():walker('wv_ashby','09_PrestonAshby_Signature')
+@person
+def wv_sebastian():walker('wv_sebastian','04_SebastianWalsh_Day')
+# Sunday noon to three, Aquarius (routes/aquarius): Naomi's garage and the mountain road. On foot (wa_*), Naomi at the wheel of the 911 for the tape (na_naomi),
+# and Naomi on her motorcycle in a white helmet with a red line (naomi: an opponent's rider is found by the opponent's name). Eli on foot is v_eli, at the wheel eliday
+@person
+def wa_naomi():walker('wa_naomi','21_NaomiAkiyama_Day')
+@person
+def wa_odell():walker('wa_odell','65_OdellCrane_Signature')
+@person
+def wa_pru():walker('wa_pru','66_PrudenceWhitlock_Signature')
+@person
+def wa_theo():walker('wa_theo','06_TheoPark_Day')
+@person
+def na_naomi():traffic('na_naomi','21_NaomiAkiyama_Day')
+@person
+def naomi():racer('naomi','21_NaomiAkiyama_Day',lid([.80,.80,.78],[.42,.03,.03]),1.)
+# Odell rides the motorcycle Eli borrowed back up the hill from Ellery Cove (aquarius-after), in a plain dark helmet
+@person
+def odell():racer('odell','65_OdellCrane_Signature',lid([.10,.10,.11],[.22,.22,.24]),1.)
+# Sunday six o'clock, Capricorn (routes/capricorn): Conrad in the very good coat, on foot at his gatehouse (wc_conrad) and at the wheel of his silver car (rc_conrad)
+@person
+def wc_conrad():walker('wc_conrad','20_ConradBlackwell_Signature')
+@person
+def rc_conrad():traffic('rc_conrad','20_ConradBlackwell_Signature')
+# Sunday eleven o'clock, Pisces (observatory/road): Marina at the wheel of her silver car, Eli's red one behind her up to the observatory (as biancanight's)
+@person
+def rd_marina():
+    s=body('22_MarinaDelphine_Night');s.curl(.023,(0,.55,0));driver('rd_marina',s,wear(s,bare=('Forearm','Thigh','Shin','Foot','Toe')),hip=(-.337,-.105,.425),lean=12)
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

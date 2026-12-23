@@ -7,7 +7,7 @@ A draft for the author. This file is the source: `python3 build.py` makes the JS
 
 ## 10:00 AM · Damage Control · `damage-control`
 
-Five hours of sleep. Pembroke collected the keys last night in a tuxedo, going by Mrs. Thayer's list of colors.
+Five hours of sleep. Pembroke collected the keys last night in a tuxedo, going by Mrs. Thayer's list of colors. Eli is out of the tux and in his own clothes, and stays in them until Monday. The Porsche is in its bay in the student car park, where Vera's race left it.
 
 ### text: sun-vera-won · 09:40
 Eli wakes, if he won the race with Vera on Saturday night (virgo.won = 1).
@@ -25,24 +25,24 @@ Eli wakes, if he lost it, and owes her the reading.
 ### text: sun-summons · 09:52
 Room 207. Charlie's bed is empty.
 - `charlie` BRO
-- `charlie` HE GOT DARIUS AND THEO AT BREAKFAST
-- `charlie` HE HAS ALL 5 KEYS
-- `charlie` WERE OUTSIDE HIS OFFICE
+- `charlie` PEMBROKES OFFICE AT 10
+- `charlie` WERE ON THE BENCH OUTSIDE
+- `charlie` HE STILL HAS ALL 5 KEYS
 - `charlie` DONT COME HERE
 - `charlie` WAIT NO COME HERE
 
 ### sun-bench
 The bench outside the Headmaster's office.
 Seven boys on a bench for five: his five friends, then Elliot Marsh, then Teddy Lathrop. Charlie is still exactly half red.
-- **JULIAN:** I told him mine were at the cleaners.
+- **JULIAN:** I told him my keys were at the dry cleaner's.
 - **ELI:** Did that work?
 - **JULIAN:** He waited.
 - **ELI:** Why didn't he send for me?
 - **DARIUS:** He did. That's you, down there.
 - *(elliot-waves) At the far end of the bench Elliot Marsh raises a hand.* {1200}
-- **ELLIOT:** Hey.
-- **THEO:** The lady had the colors. Pembroke asked Tripp whose the red one was. He said Elliot.
-- **TEDDY:** And Ashby's book says "new boy." So I'm here too.
+- **ELLIOT:** Hey. Elliot Marsh. I had your essay.
+- **THEO:** Mrs. Thayer's list says red. Pembroke asked Tripp whose. Tripp said "Elliot."
+- **TEDDY:** Teddy Lathrop. Ashby's book just says "the new boy." I'm new.
 - **ELI:** You guys can tell him it wasn't you.
 - **ELLIOT:** Why would I do that?
 - **ELLIOT:** Apparently I did a hundred and ten on the bridge.
@@ -50,24 +50,27 @@ Seven boys on a bench for five: his five friends, then Elliot Marsh, then Teddy 
 ### sun-plan
 Theo's plan.
 Straight after, still on the bench. The chapel bell stops.
-- **THEO:** He's still in chapel. Get under the desk.
+- **THEO:** He's still in chapel, and his door's open. Get under his desk.
 - **ELI:** And then what?
-- **THEO:** He's got the keys on him. He'll put them on the desk and walk up and down. He's done me six times.
+- **THEO:** He's got our keys. He puts them on the desk and walks up and down. He's done me six times.
 - **ELI:** He'll see me.
 - **THEO:** He looks at whoever's talking. So we talk.
 - **ELI:** He'll see they're gone.
 - *(theo-keys) Theo empties a pocket into Eli's hand: five old keys, one of them slimy.* {1200}
-- **THEO:** Put those back instead.
+- **THEO:** So you swap them. Ours come off the tray, these go on.
 - **ELI:** What do they open?
 - **THEO:** One's the boathouse.
+- **THEO:** And give me your car key. When you've got all five, Emmett starts it under his window.
+- **ELI:** Emmett?
+- **THEO:** My roommate. He loves your car. Pembroke hates it. He'll go and look.
 - **SEBASTIAN:** I could faint.
 - **ELI:** Can you do that?
 - **SEBASTIAN:** I'm most of the way there.
 
 ### sun-benedict
 Through the door.
-Eli is in the office looking for somewhere to be. This is how long he has. Father Benedict saw him go in.
-- **FATHER BENEDICT:** One more thing about the roof, Headmaster.
+Eli is in the office looking for somewhere to be. This is how long he has. Father Benedict, the chaplain, saw him go in, and is keeping the Headmaster talking in the corridor.
+- **FATHER BENEDICT:** Headmaster. One more thing about the chapel roof.
 - **PEMBROKE:** There has been one more thing about the roof since Easter, Father.
 - **FATHER BENEDICT:** It's a different corner.
 
@@ -81,7 +84,7 @@ Eli is under the desk. What he can see: seven pairs of shoes, the fringe of a ru
 - **PEMBROKE:** It wasn't a question, Mr. Park.
 - **PEMBROKE:** Mr. Whitmore. Why are you two colors?
 - **CHARLIE:** I fell asleep, sir.
-- **PEMBROKE:** At dinner last night I was handed four pages. This morning I had a telephone call from my sister.
+- **PEMBROKE:** At dinner last night Mrs. Thayer handed me four pages. This morning my sister telephoned.
 - **PEMBROKE:** She lives on the coast road. She was watering.
 - **PEMBROKE:** She used a word I haven't heard from her since her wedding.
 
@@ -113,7 +116,7 @@ Darius turns him round.
 - **PEMBROKE:** I beg your pardon?
 - **DARIUS:** On the waistcoat. You leave that one open.
 - **PEMBROKE:** I have fastened it for forty years.
-- **DARIUS:** Yes, sir. I've seen the pictures.
+- **DARIUS:** Yes, sir. It's in all the photographs.
 - *(pembroke-looks) He looks at himself in the glass of the bookcase. He undoes it. He does it up again.* {2200}
 
 ### sun-turn-theo
@@ -163,17 +166,17 @@ Caught again, and out by the same door. After that Pembroke takes longer over ev
 
 ### sun-window
 The way out.
-The fifth key is in his pocket. Under the window an old flat six starts up, badly, then well.
+The fifth key is in his pocket. Under the window, as Theo arranged, an old flat six starts up, badly, then well: Emmett, in the Porsche.
 - *(porsche-starts) Pembroke stops walking.* {1400}
 - **PEMBROKE:** I know that motor car.
 - *(eli-crawls-out) He goes to the window. Eli goes round the other side of the desk to the door, stands up and turns round.* {2600}
 - **PEMBROKE:** Mr. Ophiuchus. I didn't send for you.
 - **ELI:** No, sir. I was looking for Elliot.
 - **ELLIOT:** Here.
-- **PEMBROKE:** Your car is running in my courtyard. And you are standing in here.
+- **PEMBROKE:** Your car is running under my window. And you are standing in here.
 - **ELI:** Yes, sir.
 - **PEMBROKE:** Then who is in it?
-- **ELI:** Emmett.
+- **ELI:** Emmett Rourke, sir.
 - **PEMBROKE:** To what end?
 - **ELI:** I think he just likes it.
 - *(the-photograph) On the wall by the door: a young man in goggles, very pleased, beside a Jaguar with a number on it.* {1600}
@@ -181,42 +184,47 @@ The fifth key is in his pocket. Under the window an old flat six starts up, badl
 - **PEMBROKE:** Nineteen sixty-one.
 - **ELI:** Nice car.
 - **PEMBROKE:** That is a motor car. What you have is a noise.
-- **PEMBROKE:** It is also red. But the list says Elliot, and I am a fair man. It's a great inconvenience to me.
-- **PEMBROKE:** At ten o'clock tonight those gates are shut, and I shall be standing at them. If one of you is outside, I will telephone seven fathers.
+- **PEMBROKE:** It is also red. But Mr. Kingsley says Elliot, and I am a fair man.
+- **PEMBROKE:** It's a great inconvenience to me.
+- **PEMBROKE:** At ten o'clock tonight the Lodge Gate will be shut, and I shall be standing at it.
+- **PEMBROKE:** If one of you is outside, I will telephone seven fathers.
 - **SEBASTIAN:** Mine'll be asleep.
 - **PEMBROKE:** Get up, Mr. Walsh.
 
 ### sun-keys-back
 Round the corner.
-The cloister, walking fast.
-- **CHARLIE:** What's on the list?
-- **ELI:** It's just colors.
+The cloister, walking fast. Eli hands the five keys back as they go.
+- **CHARLIE:** Did you see the list?
+- **ELI:** It was under the tray. It's just colors.
 - **DARIUS:** What am I?
 - **ELI:** "Black. Music."
 - **DARIUS:** That's fair.
 - **SEBASTIAN:** Tripp knows you're not Elliot, though.
 - **ELI:** Yeah.
-- **THEO:** Did you put all five back?
+- **THEO:** Did you leave him all five of mine?
 - **ELI:** Yeah.
 - **THEO:** I think one of those was his.
 - **ELI:** His what?
-- **THEO:** I don't know. It was in the pond.
+- **THEO:** I don't know. I found it in the pond.
 
 ### sun-vera-steps
 The steps.
-Vera is sitting on the wall by student parking with her helmet beside her. It is the first time since Friday's class that he has seen her in daylight.
-- **ELI:** He get you too?
+Vera is sitting on the wall by student parking with her helmet beside her. Her red Ducati is out of sight in the redwoods, where she pushed it last night. It is the first time since Friday's class that he has seen her in daylight.
+- **ELI:** Did Pembroke get you too?
 - **VERA:** He asked me to keep an eye out.
 - **ELI:** For what?
 - **VERA:** A young man on a red motorcycle.
 - {700}
-- **ELI:** What'd you say?
-- **VERA:** That I'd look.
+- **ELI:** Yours is red.
+- **VERA:** I said I'd look.
 - *(dust) She looks at his knees. They are gray.* {900}
 - **ELI:** I was under a desk.
 - **VERA:** Okay.
-- **VERA:** Naomi wants to see the car. Noon.
+- **VERA:** Naomi wants to see your car. Noon, at her garage. By the docks.
 - **ELI:** Who's Naomi?
+- **VERA:** The boots under Grant's tractor. She fixes things.
+- **ELI:** It isn't broken.
+- **VERA:** She'll find something.
 - *(vera-helmet-on) She has put the helmet on.* {1200}
 
 ## 12:00 PM · Garage Day · `garage`
@@ -228,27 +236,27 @@ Shoes.
 A steel door in the industrial district. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.
 - **ODELL:** Shoes.
 - **ELI:** What?
-- **ODELL:** She did the floor.
-- **PRU:** I've been standing here since ten.
+- **ODELL:** Shoes off. Naomi did the floor.
+- **PRU:** I'm Pru. That's Odell. We've been out here since ten.
 - **ELI:** Why don't you go in?
 - **PRU:** He's scared of her.
 - **ODELL:** I'm not scared of her. It's a nice floor.
 
 ### sun-naomi
 Naomi Akiyama.
-White floor, twelve machines, one on the lift. He knows the boots. The rest of her is new, and has a stopwatch round its neck. (If he never met the boots on Saturday, leave out the tractor: the last two lines.)
+White floor, twelve machines, one on the lift. He knows the boots. The rest of her is new, and has a stopwatch round its neck. Theo has come along on his Honda, to see the bikes; he told Charlie he was going to the library. (If he never met the boots on Saturday, leave out the tractor: the last two lines.)
 - **NAOMI:** You're four minutes early.
 - **ELI:** Sorry.
-- **NAOMI:** No. I like it. What do you weigh?
+- **NAOMI:** No. I like it. I'm Naomi. What do you weigh?
 - **ELI:** One seventy.
 - **NAOMI:** With the shoes?
-- **ELI:** You've got my shoes.
+- **ELI:** Odell's got my shoes.
 - *(naomi-writes) She writes it down.* {900}
-- **THEO:** One fifty-one.
+- **THEO:** Theo Park. One fifty-one.
 - **NAOMI:** I didn't ask.
 - **THEO:** I thought I'd save you the time.
 - *(naomi-writes-again) She writes that down too.* {900}
-- **ELI:** You were under the tractor.
+- **ELI:** You were under the tractor. At Grant's.
 - **NAOMI:** You passed me the wrong one.
 
 ### sun-tape
@@ -275,10 +283,11 @@ Opens the upgrade bench: brakes, tires, springs. Two of the three.
 
 ### sun-hooks
 The hooks.
-Optional. A board by the door: a row of key hooks, a small mark painted over each. Two curls. A bull's head. An arrow. Twelve have keys. On the last one hangs a broom.
-- **THEO:** Is that plumbing?
-- **ELI:** That's Coralie. That's Grant.
-- **NAOMI:** I didn't want to write names.
+Optional. A board by the door: thirteen key hooks. Over twelve of them a small mark is painted, the same marks as on the silver key tags: two curls, a bull's head, an arrow, two wavy lines. Those twelve have keys on them. The thirteenth has no mark, and a broom hangs on it.
+- **THEO:** Is that one plumbing?
+- **NAOMI:** That's mine.
+- **ELI:** That's Coralie's crab. That's Grant's bull.
+- **NAOMI:** Spares. I do everybody's. I didn't want to write names.
 - **ELI:** Whose is the last one?
 - **NAOMI:** That's the broom.
 
@@ -302,9 +311,12 @@ Timed laps round cones in the yard. Said as he hits them, and at the end.
 - **NAOMI:** Forty-one two.
 - **ELI:** Is that good?
 - **NAOMI:** It's forty-one two.
+- **NAOMI:** Half past two, we ride up the mountain. Bikes. You can borrow one of mine.
+- **ELI:** Why bikes?
+- **NAOMI:** Cars lie.
 
 ### text: sun-charlie-noon · 13:10
-In the garage. The others are out, with their own keys.
+In the garage. The others are out, with their own keys back. Charlie is at school.
 - `charlie` WHERE ARE YOU
 - `charlie` IS THEO WITH YOU
 - `charlie` HE SAID HE WAS AT THE LIBRARY
@@ -312,12 +324,12 @@ In the garage. The others are out, with their own keys.
 
 ## 2:30 PM · Aquarius · `aquarius`
 
-Three motorcycles up the mountain in clear light. No crowd, no music but her watch.
+Three motorcycles up the mountain in clear light: Naomi, Theo on his Honda, and Eli on one of Naomi's. The Porsche stays on her lift. No crowd, no music but her watch.
 
 ### road: aquarius
 AQUARIUS, 2:30 PM.
-- `grid` **NAOMI:** My best is eight fifty.
-- **ELI:** What if I do eight forty?
+- `grid` **NAOMI:** To the top. My best is a minute twenty-six.
+- **ELI:** What if I do a minute twenty?
 - **NAOMI:** Then I'll get a new watch.
 - **THEO:** Is there a prize?
 - **NAOMI:** No.
@@ -330,21 +342,22 @@ AQUARIUS, 2:30 PM.
 - *(the-view) The trees stop. The whole bay, and the bridge, and nothing moving. Two seconds.* {1800}
 - **ELI:** Wow.
 - **NAOMI:** That cost you two seconds.
-- `won` **NAOMI:** Eight forty-four.
+- `won` **NAOMI:** Minute twenty-four.
 - **ELI:** Is your watch right?
 - **NAOMI:** It was this morning.
-- `lost` **NAOMI:** Eight forty-nine.
-- **ELI:** You said eight fifty was your best.
+- `lost` **NAOMI:** Minute twenty-five.
+- **ELI:** You said a minute twenty-six was your best.
 - **NAOMI:** You were right behind me. It was annoying.
 - `after` *(theo-arrives) Theo rolls in. There is a small branch in his brake lever.* {1600}
 - **THEO:** What'd I miss?
 - **NAOMI:** The road.
-- **NAOMI:** Do you want to see my spreadsheet?
+- **NAOMI:** Your car's done, Eli. Odell's driving it down to Ellery Cove. In his socks.
+- **NAOMI:** Theo. Do you want to see my spreadsheet?
 - **THEO:** Yes.
 
 ### text: sun-theo-months · 15:40
-After the race, on the way down.
-- `theo` she has everyones birthday in it
+After the race, on the way down the far side to Ellery Cove, where Odell is bringing the Porsche.
+- `theo` naomis spreadsheet has all her friends birthdays
 - `theo` theres twelve of them
 - `theo` two in november, then one in every other month
 - `theo` none in december
@@ -357,32 +370,34 @@ After the race, on the way down.
 Saturday was downhill. This one goes up.
 
 ### text: sun-tripp-harbor · 15:55
-On the road back. Nobody gave Tripp the number.
+On the way down. Nobody gave Tripp the number. With their keys back, Charlie, Julian, Sebastian and Darius each drove down to the Crab Pot for lunch in his own car; the Regents came after them. Theo rides down with Eli.
 - `tripp` Hi Elliot, it's Tripp.
-- `tripp` We're all down at Ellery Cove. Come and say hi, if the car's working.
-- `charlie` THEYRE EATING CHOWDER
-- `charlie` AT OUR TABLE
+- `tripp` We're at the Crab Pot, at Ellery Cove. Your friends are here too.
+- `tripp` Come and say hi, if the car's working.
+- `charlie` THEY SAT AT OUR TABLE
+- `charlie` TRIPP ORDERED FOR US
 
 ### sun-terms
 Ellery Cove.
-Outside the Crab Pot again. Five Regents, five friends, two tables.
-- **TRIPP:** You got your keys back. No, good. I'm glad.
+Outside the Crab Pot again, the same table as Saturday's chowder. Odell has handed over the Porsche and gone. Five Regents, five friends, two tables.
+- **TRIPP:** You all got your keys back. No, good. I'm glad.
 - **JULIAN:** He apologized.
 - **TRIPP:** Pembroke did?
 - **JULIAN:** He got pretty emotional.
 - **ELI:** You told him Elliot.
 - **TRIPP:** Did I? I'm terrible with names.
-- **TRIPP:** Three of us, three of you. Up to the gates. Then we can all stop doing this.
+- **TRIPP:** Three of us, three of you. Up the bay road to the Front Gates.
+- **TRIPP:** Then we can all stop doing this.
 - **CHARLIE:** Doing what?
 - **TRIPP:** I don't know. This.
 - **ELI:** For what?
 - **TRIPP:** Your parking space. It's just that parents see it first.
 - **DARIUS:** And if we win?
-- **ELI:** The book.
+- **ELI:** Ashby's book.
 - *(ashby-holds-it) Ashby puts both hands on it.* {1000}
 - **ASHBY:** What? No. Tripp.
 - **TRIPP:** Fine.
-- **ASHBY:** There's three years in it.
+- **ASHBY:** There's three years in it. Everybody's ins and outs.
 - **TRIPP:** It's fine, Preston.
 
 ### sun-m6-man
@@ -405,13 +420,17 @@ Who drives.
 - **JULIAN:** I'm in. I used to race.
 - **ELI:** Where?
 - **JULIAN:** Europe.
+- **HOLLIS:** Hollis Van Dorn. I'm driving for us, with Tripp and Fitz.
+- **CHARLIE:** Fitz doesn't race. He orders.
+- **HOLLIS:** Today he'd like to be seen.
 - **HOLLIS:** My father knows the man who paved this road.
 - **DARIUS:** Tell him it's bumpy.
 
 ### sun-judge
 The judge.
-Vera is there. Both sides look at her. Nobody asked her; nobody minds.
-- **VERA:** I'll be at the top.
+Vera has ridden down and is standing by her Ducati. Both sides look at her. Nobody asked her; nobody minds.
+- **VERA:** I heard you all on channel thirteen. I'll judge.
+- **VERA:** I'll be at the top. At the Front Gates.
 - **FITZ:** You could ride up with me.
 - *(vera-looks-at-bike) She looks at her motorcycle, then at him.* {1100}
 - **JULIAN:** Hi.
@@ -423,9 +442,9 @@ Vera is there. Both sides look at her. Nobody asked her; nobody minds.
 
 ### road: rivalry
 THE RIVALRY, 4:30 PM.
-Charlie's marine radios again, channel 13. The Regents have been given one each and cannot find the off switch.
+Ellery Cove up the bay road to the Front Gates: Saturday's race, the other way. Eli, Darius and Julian against Tripp (Brooks beside him), Hollis and Fitz. Charlie and Sebastian follow in their own cars, not racing. Charlie's marine radios again, channel 13. The Regents have been given one each and cannot find the off switch.
 - `grid` **TRIPP:** Everybody ready? Elliot?
-- **FITZ:** Is she waving a flag or what?
+- **FITZ:** Who waves the flag? Vera's at the top.
 - **CHARLIE:** You guys know I can hear this, right?
 - `at .06` **HOLLIS:** This is a lot of car for this road. I want to say that now.
 - `at .19` **JULIAN:** Fitz. How's the back of my car look?
@@ -441,7 +460,7 @@ Charlie's marine radios again, channel 13. The Regents have been given one each 
 - **SEBASTIAN:** Can you turn him down?
 
 ### sun-rivalry-won
-At the gates, won.
+The Front Gates, won. Vera is sitting on her Ducati by the stone pier.
 - **ASHBY:** By my count it's very close.
 - **VERA:** It isn't.
 - **TRIPP:** There was a bit of traffic.
@@ -455,28 +474,31 @@ At the gates, won.
 - **TRIPP:** That's what I said.
 
 ### sun-rivalry-lost
-At the gates, lost.
+The Front Gates, lost. Vera is sitting on her Ducati by the stone pier.
 - **VERA:** Them.
 - **CHARLIE:** Are you sure?
 - **VERA:** Yeah.
-- **TRIPP:** No, you did really well. It's behind the gym. There's a drain, but it's mostly flat.
+- **TRIPP:** No, you did really well. Your new space is behind the gym.
+- **TRIPP:** There's a drain, but it's mostly flat.
 - **TRIPP:** We're going to go and eat.
 - **ASHBY:** Is there room?
 - **TRIPP:** There really isn't, Preston. It's the bags.
-- *(regents-go) Three cars go out of the gates, with two people in each. Ashby writes the time down. Then he looks at what he has written.* {2600}
-- **SEBASTIAN:** Can you drive?
+- *(regents-go) Three cars go back out of the gates: Tripp and Brooks in the M6, Hollis and Fitz alone, a bag in every passenger seat. Ashby writes the time down. Then he looks at what he has written.* {2600}
+- **SEBASTIAN:** Can you drive? I'll lie in the back.
 - **ASHBY:** It's an Aston.
 - **SEBASTIAN:** Yeah. It's mostly third.
-- *(seb-keys) Sebastian holds out the keys. After a moment Ashby gives Eli the book, to have a hand free.* {2000}
+- *(seb-keys) Sebastian holds out the keys of his DB7. After a moment Ashby gives Eli the book, to have a hand free.* {2000}
 
 ### sun-vera-gate
 Vera, after.
 The others have gone in. Both results.
-- **VERA:** It's Bianca's birthday. Eight.
-- **ELI:** Wasn't that last night?
-- **VERA:** That was her mother's.
+- **VERA:** It's Bianca's birthday. Eight o'clock, at Elysium. In the city.
+- **ELI:** I was at her house last night.
+- **VERA:** That was her mother's party.
 - **ELI:** Am I invited?
 - **VERA:** I'm inviting you.
+- **ELI:** Can the guys come?
+- **VERA:** They'd come anyway.
 - **ELI:** Do I bring something?
 - **VERA:** Yeah.
 - **ELI:** What?
@@ -485,24 +507,26 @@ The others have gone in. Both results.
 ## 6:00 PM · Capricorn · `capricorn`
 
 ### text: sun-conrad · 17:20
-At the gates.
+At the Front Gates. The number is new.
 - `conrad` Dear Eli,
-- `conrad` Six o'clock, at the mountain. Dry weather only.
+- `conrad` We have not met. I was at the Beaumonts' last night, upstairs.
+- `conrad` Six o'clock, at Blackwell's Mountain. Dry weather only.
 - `conrad` You will need a pen.
 - `conrad` Regards, Conrad Blackwell
 
 ### text: sun-bianca · 17:24
 Straight after.
-- `bianca` Eight, not nine. Please don't let Conrad keep you. He has a form.
+- `bianca` Vera says you're coming tonight. How nice. Eight. I nearly said nine.
+- `bianca` And don't let Conrad keep you. He has a form.
 
 ### sun-conrad-sign
 The form.
-A gatehouse at the foot of a private road. A silver SLR, very straight in its bay.
-- **CONRAD:** Sign this.
+A gatehouse at the foot of a private road up Blackwell's Mountain. A silver SLR, very straight in its bay. Conrad, tall, in the very good coat from the dark end of Bianca's landing.
+- **CONRAD:** Conrad Blackwell. Initial every page.
 - **ELI:** What does it say?
 - **CONRAD:** That I told you.
 - **ELI:** Told me what?
-- **CONRAD:** Page four.
+- **CONRAD:** Page four. Then we race to the top.
 - **ELI:** Is this your road?
 - **CONRAD:** The state closed it in seventy-one. My grandfather bought it.
 - **ELI:** He bought a road?
@@ -529,11 +553,11 @@ Optional. A row of old numbered garages.
 
 ### road: capricorn
 CAPRICORN, 6:10 PM.
-- `grid` **CONRAD:** There are thirty-one corners. I would remember nineteen.
+- `grid` **CONRAD:** Thirty-one corners to the top. I would remember nineteen.
 - **ELI:** What's nineteen?
 - **CONRAD:** Page three.
 - `at .17` **CONRAD:** You waived this one.
-- `at .35` **CONRAD:** Careful. It's my mother's.
+- `at .35` **CONRAD:** Careful. That wall is my mother's.
 - `pass` **CONRAD:** Noted.
 - `back` **CONRAD:** As discussed.
 - `at .65` **CONRAD:** Nineteen.
@@ -553,11 +577,11 @@ CAPRICORN, 6:10 PM.
 
 ## 8:00 PM · Elysium · `elysium`
 
-Bianca's birthday. White curtains, shallow water, stars on the ceiling. He knows nearly everybody in it.
+Bianca's birthday, at Elysium, in the city. White curtains, shallow water, stars on the ceiling. He knows nearly everybody in it. His five friends drove down at seven in Darius's car and Julian's (Vera asked them, through Eli), and Elliot Marsh came with them without telling anyone. Eli comes straight from Conrad's mountain, in the clothes he drove in.
 
 ### sun-door
 The list.
-A long white curtain, and Imogen with a list. The Regents are in front of her. They have been for a while.
+A long white curtain, and Imogen, who runs the door, with a list. The Regents are in front of her, Tripp first. None of them is on it. They have been there for a while.
 - **HOLLIS:** Van Dorn. It's two words. My father knows the owner.
 - **IMOGEN:** She's inside. Should I get her?
 - **HOLLIS:** The old owner.
@@ -621,14 +645,14 @@ At the edge of the water. Theo is wet to the shins.
 ### sun-talk-julian
 Julian and Nell.
 Julian is standing very straight and not saying anything. A girl nobody has met is holding his arm.
-- **NELL:** Hi, I'm Nell. I'm Tess's roommate.
-- **ELI:** You're the roommate?
+- **NELL:** Hi, I'm Nell. Tess's roommate, at Saint Cecilia's.
+- **ELI:** Tess said her roommate knew Julian.
 - **NELL:** Julian said you'd all be here.
 - **ELI:** He didn't say you'd be here.
 - {900}
 - **JULIAN:** I was going to.
-- **ELI:** You never said anything.
-- **JULIAN:** Yeah.
+- **ELI:** You never said she was real.
+- **JULIAN:** You don't know her.
 - `again` **NELL:** He's really shy.
 
 ### text: sun-charlie-real · 20:20
@@ -642,12 +666,12 @@ Ten seconds after that. Charlie is across the room.
 Aria.
 - **ARIA:** You parked next to me.
 - **ELI:** Is that okay?
-- **ARIA:** People will think they're a set.
+- **ARIA:** Two red cars. People will think they're a set.
 - `again` **ARIA:** "Okay."
 
 ### sun-talk-scarlett
 Scarlett.
-- **SCARLETT:** You have my gloves.
+- **SCARLETT:** You still have my gloves. From last night.
 - **ELI:** Do you want them back?
 - **SCARLETT:** No. I wanted to see your face.
 - `again` **SCARLETT:** Gloves.
@@ -656,7 +680,7 @@ Scarlett.
 Coralie.
 - **CORALIE:** You came! Did you eat? There's cake. There isn't cake yet.
 - **ELI:** I'm okay.
-- **CORALIE:** You still have sand in your ear.
+- **CORALIE:** You've still got sand in your ear. From my beach!
 - `again` **CORALIE:** Other ear.
 - `again` **CORALIE:** Kevin says hi.
 
@@ -692,12 +716,14 @@ Along a wall that is an aquarium. Nobody has told them they can sit.
 ### sun-talk-vera
 Vera, across the water.
 No words. If he goes toward her she is talking to somebody. If he stays where he is she looks over.
-- *(vera-across) She lifts her glass about an inch.* {1500}
+- *(vera-across) She lifts her glass of water about an inch.* {1500}
 
 ### sun-talk-bianca
 The present. Required: her cake is waiting on this.
 - **BIANCA:** You brought something. How kind. What is it?
 - **ELI:** It's a tape. Happy birthday.
+- **BIANCA:** Who's on it?
+- **ELI:** Nobody knows. It was stuck in my car until today.
 - **BIANCA:** I don't own anything that plays one.
 - **ELI:** I do.
 - **BIANCA:** Then I'll have to be driven around, or not listen to it.
@@ -710,11 +736,11 @@ The lights go down. Round the pool stands a ring of white chairs. Twelve people 
 - *(the-cake) The cake. Candles in the water. Somebody starts to sing and is stopped.* {2600}
 - **LEONARDO:** Speech!
 - **BIANCA:** No. Sit down.
-- **GEMMA:** Who's next? Who's November?
+- **GEMMA:** Whose birthday's next? Who's November?
 - **SCARLETT:** Me.
 - **ALEXANDER:** And me.
 - **SCARLETT:** I'm first.
-- **CORALIE:** And then it's January, and Conrad makes us all sign something.
+- **CORALIE:** And then it's January, and Conrad brings a form.
 - **CONRAD:** Once.
 - **ELI:** What about December?
 - **GRANT:** It's quiet, December. I get a lot done.
@@ -722,7 +748,7 @@ The lights go down. Round the pool stands a ring of white chairs. Twelve people 
 - {800}
 - **ARIA:** He's a December.
 - **ELI:** Why does everybody know that?
-- **ARIA:** I asked you.
+- **ARIA:** I asked you. Friday, on the pier.
 - **ELI:** You said "no reason."
 - **ARIA:** People say that when there's a reason.
 - **LEONARDO:** Then give him December! He can be number thirteen!
@@ -760,13 +786,13 @@ Straight on. Conrad has a pen out.
 - **GEMMA:** And you didn't say anything?
 - **ELI:** Nobody asked.
 - **GEMMA:** Vera. Did you know?
-- **VERA:** They read it out on Monday. In class.
+- **VERA:** Sinclair read it out on Monday. In class.
 - *(eli-looks-at-vera) Eli looks at her. She is looking at the cake.* {1800}
 
 ### sun-the-rule
 There is one rule.
 Straight on. Nobody is laughing now, and nobody has noticed that they stopped.
-- **CONRAD:** There's a rule.
+- **CONRAD:** If he's going to be thirteen, there's a rule.
 - **GEMMA:** There's one rule.
 - **CONRAD:** Then it should be easy. He has to have raced everybody.
 - **GRANT:** He's raced me.
@@ -777,7 +803,7 @@ Straight on. Nobody is laughing now, and nobody has noticed that they stopped.
 - **ARIA:** Vera?
 - **VERA:** Last night.
 - **CORALIE:** Eleven.
-- **ELI:** Is this a club?
+- **ELI:** What is this?
 - **BIANCA:** It's my birthday.
 - **CONRAD:** Eleven. Who haven't you raced?
 - **ELI:** I don't know. Who's left?
@@ -791,7 +817,7 @@ Straight on. Nobody is laughing now, and nobody has noticed that they stopped.
 ### sun-charlie-march
 Charlie would like to join.
 Optional, afterwards.
-- **CHARLIE:** Are you in a club?
+- **CHARLIE:** Are you in a gang now?
 - **ELI:** I don't know.
 - **CHARLIE:** Can I be in it?
 - **ELI:** When's your birthday?
@@ -800,17 +826,19 @@ Optional, afterwards.
 - **CHARLIE:** Fuck.
 
 ### sun-friends-go
-Nine fifteen.
-- **DARIUS:** He shuts the gates at ten. We're going.
+Twenty to ten, after the cake. School is twenty minutes away, up Blackwood Pass.
+- **DARIUS:** Pembroke shuts the Lodge Gate at ten. We're going.
 - **CHARLIE:** I'm talking to Gemma.
 - **GEMMA:** He told me about the swan.
-- **JULIAN:** What do we tell Caldwell?
+- **JULIAN:** Eli's staying. What do we tell Caldwell?
 - **SEBASTIAN:** He's in the shower.
 - **DARIUS:** No.
 - **ELLIOT:** I could be him.
 - *(elliot-is-here) Elliot Marsh is standing there in somebody else's scarf.* {1300}
 - **CHARLIE:** Where did you come from?
 - **ELLIOT:** The back seat.
+- **DARIUS:** Of my car?
+- **ELLIOT:** It's very clean.
 
 ### sun-vera-stairs
 The stairs.
@@ -818,7 +846,7 @@ Ten forty. The floating stairs, the water underneath. He sits down one step belo
 - **ELI:** You knew the whole time.
 - **VERA:** Since Monday.
 - {900}
-- **ELI:** You said it was the car.
+- **ELI:** Last night you said you wanted my number for the car.
 - **VERA:** It was the car.
 - {700}
 - **ELI:** And the name.
@@ -828,7 +856,7 @@ Ten forty. The floating stairs, the water underneath. He sits down one step belo
 - *(the-water) Below them somebody's shoe goes past, floating.* {2200}
 - **VERA:** You've got frosting on your sleeve.
 - *(the-sleeve) She takes it off with her thumb. She does not move away.* {1800}
-- **ELI:** So which was it?
+- **ELI:** So which was it? The car or the name?
 - **VERA:** Ask me Monday.
 - **ELI:** That's in an hour.
 - **VERA:** In class.
@@ -853,11 +881,14 @@ Outside Elysium. Two Porsches at the curb: his, and a silver Carrera GT he has n
 - **ELI:** In the car.
 - **MARINA:** Bring it. It's cold up there.
 - **ELI:** Up where?
-- **MARINA:** Work.
+- **MARINA:** Work. The white dome, on Conrad's mountain.
+- **ELI:** That light was you?
+- **MARINA:** It usually is. Follow me.
 
 ### text: sun-chair · 23:15
 On the mountain road, behind her tail lights.
-- `charlie` PEMBROKE IS AT THE GATE
+- `charlie` WE MADE IT BACK. 9 58
+- `charlie` PEMBROKE IS AT THE LODGE GATE
 - `charlie` HE HAS A CHAIR
 - `charlie` AND A BLANKET
 - `charlie` ELLIOT IS IN YOUR BED
@@ -905,7 +936,7 @@ The terrace. No moon. She points without looking.
 - **ELI:** When's that?
 - **MARINA:** Seven eighteen.
 - {1400}
-- **MARINA:** I'll get you back for it.
+- **MARINA:** I'll get you home for it.
 
 ### sun-essay
 Ten past twelve.
@@ -913,9 +944,11 @@ Ten past twelve.
 - **MARINA:** Ten past twelve.
 - **ELI:** Oh, fuck.
 - **MARINA:** What?
-- **ELI:** I've got an essay due. "Is character destiny?"
+- **ELI:** It's Monday. I've got an essay due at eight. For Miss Sinclair.
+- **MARINA:** What's the question?
+- **ELI:** "Is character destiny?"
 - **MARINA:** Is it?
-- **ELI:** I haven't read it.
+- **ELI:** I haven't read the book.
 - **MARINA:** How long does it have to be?
 - **ELI:** A thousand words. Typed.
 - *(the-terminal) She clears a sweater off an old terminal. Beside it, a printer with a box of star charts in it.* {1500}
@@ -935,6 +968,8 @@ The terrace again. Fog has come in from the sea and filled everything below them
 - **ELI:** So how does anyone know if you win?
 - **MARINA:** They ask me.
 - {700}
+- **ELI:** So this is it. You're the last one.
+- **MARINA:** I'm always the last one.
 - **ELI:** Where to?
 - **MARINA:** Your school. The long way. Alexander drew it.
 - *(the-map) She gives him a star chart. On the back, in marker, a line that goes nearly everywhere.* {1600}
@@ -1002,7 +1037,7 @@ No town, no lamps. A very slow light coming up behind the hills.
 - `at .10` **CORALIE:** I'm on the beach! I made soup!
 - **ELI:** It's twenty to five.
 - **CORALIE:** It's really good soup!
-- `at .33` **GRANT:** Would you mind slowing down by the gate. It's the dogs.
+- `at .33` **GRANT:** Would you mind slowing down by our gate. It's the dogs.
 - *(the-dogs) Nine dogs, sitting in a row at the roadside, watching them come. Both cars lift. This is the one place she does.* {2400}
 - **GRANT:** Thanks. Off you go.
 - `at .62` **ALEXANDER:** I can see you! I'm waving!
@@ -1015,7 +1050,7 @@ No town, no lamps. A very slow light coming up behind the hills.
 
 ### text: long-texts · 06:05
 Over the coast leg, for anybody who has not got a radio. One at a time, at the top of the screen.
-- `owen` hi its owen from 206
+- `owen` hi its owen. 206, next door
 - `owen` paige wrote back
 - `owen` she said hey
 - `owen` with a period
@@ -1038,12 +1073,12 @@ The bridge is gray and then, at the second tower, not quite gray.
 - **CHARLIE:** Does she have a roommate?
 - **JULIAN:** It's Tess, Charlie.
 - `at .43` **DARIUS:** There's a clean shirt in your locker. It's not the one you'd pick.
-- `at .60` **ELLIOT:** She came in. She said, "Goodnight, Mr. Ophiuchus."
+- `at .60` **ELLIOT:** It's Elliot. I'm in your bed. Caldwell came in and said, "Goodnight, Mr. Ophiuchus."
 - **ELI:** What'd you say?
 - **ELLIOT:** "Yeah."
 - `at .77` **SEBASTIAN:** Who's in the shower?
 - **DARIUS:** Go back to sleep, Seb.
-- `at .90` **THEO:** I moved the clock. You've got ten minutes.
+- `at .90` **THEO:** I moved the tower clock. You've got ten minutes.
 - **ELI:** Moved it where?
 - **THEO:** Back.
 
@@ -1057,7 +1092,7 @@ Friday's road, the other way, as on Saturday night. In the last tunnel a single 
 - **VERA:** He's terrible.
 - **ELI:** Yeah.
 - `at .34` **VERA:** Don't brake here.
-- `at .50` **EMMETT:** I can hear you.
+- `at .50` **EMMETT:** It's Emmett. I can hear you from my window.
 - **ELI:** Can you?
 - **EMMETT:** You're in third.
 - **ELI:** Fourth.
@@ -1080,22 +1115,24 @@ Friday's road, the other way, as on Saturday night. In the last tunnel a single 
 
 ### sun-number
 Above the school.
-A turnout, two hundred yards short of the gates. Both engines ticking. The sun is on the clock tower, which says ten minutes less than it is.
+A turnout on the redwood lane, two hundred yards short of the Lodge Gate. Both engines ticking. The sun is on the clock tower, which says ten minutes less than it is.
 - **ELI:** Can I get your number?
 - **MARINA:** No.
 - {800}
 - **MARINA:** I have yours.
-- *(the-chair) At the gates a man in tweed gets up out of a folding chair. He folds the blanket. Beside him, immaculate, the Jaguar.* {2000}
+- *(the-chair) At the Lodge Gate, shut, a man in tweed gets up out of a folding chair. He folds the blanket. Beside him, immaculate, the Jaguar.* {2000}
 - **MARINA:** Is that your headmaster?
 - **ELI:** Yeah.
 - **MARINA:** Is he any good?
-- **ELI:** There's a picture.
-- **MARINA:** He'll want the loud one.
-- *(marina-goes) She goes past the gates in second, all ten cylinders. A moment later the Jaguar goes after her. It goes quite well.* {3400}
+- **ELI:** There's a picture. Nineteen sixty-one.
+- **MARINA:** He can't stand loud cars?
+- **ELI:** No.
+- **MARINA:** Then he'll want the loud one.
+- *(marina-goes) She goes past the gate in second, all ten cylinders. A moment later the Jaguar goes after her. It goes quite well.* {3400}
 
 ### sun-briggs
 The service gate.
-Lamps off, coasting. Mr. Briggs is standing on the other side of it with his dog.
+While the Jaguar is away, the back way in: along the drive and into the service lane behind the kitchens. Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.
 - **MR. BRIGGS:** Nope.
 - **ELI:** I was just—
 - **MR. BRIGGS:** Nope.
@@ -1103,8 +1140,8 @@ Lamps off, coasting. Mr. Briggs is standing on the other side of it with his dog
 - **MR. BRIGGS:** Mind the hedge.
 
 ### sun-quite-good
-In the car park, engine off.
-The radio, very faint.
+Inside the service gate, engine off.
+Charlie's radio on the seat, very faint.
 - **MARINA:** Your headmaster's quite good.
 
 ### text: unknown-number · 07:49
@@ -1117,7 +1154,7 @@ The sneak is a proposal (see README): about a minute, and the play is in `docs/C
 
 ### mon-caldwell
 The cloister.
-Two lines in passing. She is going the other way with a pile of sheets.
+Two lines in passing. Mrs. Caldwell, North Hall's housemother, is going the other way with a pile of sheets. From behind, Eli looks like Elliot; last night Elliot slept in Eli's bed.
 - **MRS. CALDWELL:** Good morning, Mr. Marsh.
 - **ELI:** Morning.
 - **MRS. CALDWELL:** Tell Mr. Ophiuchus he talks in his sleep.
@@ -1146,7 +1183,7 @@ Works once.
 ### mon-charlie
 Charlie buys him time.
 Once, when he is in the open and the sentence on the board is nearly finished.
-- **CHARLIE:** Miss Sinclair? Why doesn't anyone just tell him?
+- **CHARLIE:** Miss Sinclair? In the play. Why doesn't anyone just tell him?
 - **SINCLAIR:** They do, Mr. Whitmore. Several times.
 - **CHARLIE:** So he's an idiot.
 - **SINCLAIR:** Keep going.

@@ -16,11 +16,11 @@
    "grid": [
     {
      "who": "NAOMI",
-     "text": "My best is eight fifty."
+     "text": "To the top. My best is a minute twenty-six."
     },
     {
      "who": "ELI",
-     "text": "What if I do eight forty?"
+     "text": "What if I do a minute twenty?"
     },
     {
      "who": "NAOMI",
@@ -96,7 +96,7 @@
    "won": [
     {
      "who": "NAOMI",
-     "text": "Eight forty-four."
+     "text": "Minute twenty-four."
     },
     {
      "who": "ELI",
@@ -110,11 +110,11 @@
    "lost": [
     {
      "who": "NAOMI",
-     "text": "Eight forty-nine."
+     "text": "Minute twenty-five."
     },
     {
      "who": "ELI",
-     "text": "You said eight fifty was your best."
+     "text": "You said a minute twenty-six was your best."
     },
     {
      "who": "NAOMI",
@@ -137,7 +137,11 @@
     },
     {
      "who": "NAOMI",
-     "text": "Do you want to see my spreadsheet?"
+     "text": "Your car's done, Eli. Odell's driving it down to Ellery Cove. In his socks."
+    },
+    {
+     "who": "NAOMI",
+     "text": "Theo. Do you want to see my spreadsheet?"
     },
     {
      "who": "THEO",
@@ -147,7 +151,7 @@
   },
   "rivalry": {
    "title": "The Rivalry",
-   "note": "THE RIVALRY, 4:30 PM. Charlie's marine radios again, channel 13. The Regents have been given one each and cannot find the off switch.",
+   "note": "THE RIVALRY, 4:30 PM. Ellery Cove up the bay road to the Front Gates: Saturday's race, the other way. Eli, Darius and Julian against Tripp (Brooks beside him), Hollis and Fitz. Charlie and Sebastian follow in their own cars, not racing. Charlie's marine radios again, channel 13. The Regents have been given one each and cannot find the off switch.",
    "flag": "rivalry.won",
    "grid": [
     {
@@ -156,7 +160,7 @@
     },
     {
      "who": "FITZ",
-     "text": "Is she waving a flag or what?"
+     "text": "Who waves the flag? Vera's at the top."
     },
     {
      "who": "CHARLIE",
@@ -255,7 +259,7 @@
    "grid": [
     {
      "who": "CONRAD",
-     "text": "There are thirty-one corners. I would remember nineteen."
+     "text": "Thirty-one corners to the top. I would remember nineteen."
     },
     {
      "who": "ELI",
@@ -281,7 +285,7 @@
      "lines": [
       {
        "who": "CONRAD",
-       "text": "Careful. It's my mother's."
+       "text": "Careful. That wall is my mother's."
       }
      ]
     },
@@ -605,7 +609,7 @@
      "lines": [
       {
        "who": "GRANT",
-       "text": "Would you mind slowing down by the gate. It's the dogs."
+       "text": "Would you mind slowing down by our gate. It's the dogs."
       },
       {
        "cue": "the-dogs",
@@ -736,7 +740,7 @@
      "lines": [
       {
        "who": "ELLIOT",
-       "text": "She came in. She said, \"Goodnight, Mr. Ophiuchus.\""
+       "text": "It's Elliot. I'm in your bed. Caldwell came in and said, \"Goodnight, Mr. Ophiuchus.\""
       },
       {
        "who": "ELI",
@@ -766,7 +770,7 @@
      "lines": [
       {
        "who": "THEO",
-       "text": "I moved the clock. You've got ten minutes."
+       "text": "I moved the tower clock. You've got ten minutes."
       },
       {
        "who": "ELI",
@@ -825,7 +829,7 @@
      "lines": [
       {
        "who": "EMMETT",
-       "text": "I can hear you."
+       "text": "It's Emmett. I can hear you from my window."
       },
       {
        "who": "ELI",

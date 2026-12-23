@@ -16,7 +16,7 @@
    "lines": [
     {
      "who": "JULIAN",
-     "text": "I told him mine were at the cleaners."
+     "text": "I told him my keys were at the dry cleaner's."
     },
     {
      "who": "ELI",
@@ -41,15 +41,15 @@
     },
     {
      "who": "ELLIOT",
-     "text": "Hey."
+     "text": "Hey. Elliot Marsh. I had your essay."
     },
     {
      "who": "THEO",
-     "text": "The lady had the colors. Pembroke asked Tripp whose the red one was. He said Elliot."
+     "text": "Mrs. Thayer's list says red. Pembroke asked Tripp whose. Tripp said \"Elliot.\""
     },
     {
      "who": "TEDDY",
-     "text": "And Ashby's book says \"new boy.\" So I'm here too."
+     "text": "Teddy Lathrop. Ashby's book just says \"the new boy.\" I'm new."
     },
     {
      "who": "ELI",
@@ -72,7 +72,7 @@
    "lines": [
     {
      "who": "THEO",
-     "text": "He's still in chapel. Get under the desk."
+     "text": "He's still in chapel, and his door's open. Get under his desk."
     },
     {
      "who": "ELI",
@@ -80,7 +80,7 @@
     },
     {
      "who": "THEO",
-     "text": "He's got the keys on him. He'll put them on the desk and walk up and down. He's done me six times."
+     "text": "He's got our keys. He puts them on the desk and walks up and down. He's done me six times."
     },
     {
      "who": "ELI",
@@ -101,7 +101,7 @@
     },
     {
      "who": "THEO",
-     "text": "Put those back instead."
+     "text": "So you swap them. Ours come off the tray, these go on."
     },
     {
      "who": "ELI",
@@ -110,6 +110,18 @@
     {
      "who": "THEO",
      "text": "One's the boathouse."
+    },
+    {
+     "who": "THEO",
+     "text": "And give me your car key. When you've got all five, Emmett starts it under his window."
+    },
+    {
+     "who": "ELI",
+     "text": "Emmett?"
+    },
+    {
+     "who": "THEO",
+     "text": "My roommate. He loves your car. Pembroke hates it. He'll go and look."
     },
     {
      "who": "SEBASTIAN",
@@ -128,11 +140,11 @@
   {
    "id": "sun-benedict",
    "step": "damage-control",
-   "when": "Through the door. Eli is in the office looking for somewhere to be. This is how long he has. Father Benedict saw him go in.",
+   "when": "Through the door. Eli is in the office looking for somewhere to be. This is how long he has. Father Benedict, the chaplain, saw him go in, and is keeping the Headmaster talking in the corridor.",
    "lines": [
     {
      "who": "FATHER BENEDICT",
-     "text": "One more thing about the roof, Headmaster."
+     "text": "Headmaster. One more thing about the chapel roof."
     },
     {
      "who": "PEMBROKE",
@@ -180,7 +192,7 @@
     },
     {
      "who": "PEMBROKE",
-     "text": "At dinner last night I was handed four pages. This morning I had a telephone call from my sister."
+     "text": "At dinner last night Mrs. Thayer handed me four pages. This morning my sister telephoned."
     },
     {
      "who": "PEMBROKE",
@@ -286,7 +298,7 @@
     },
     {
      "who": "DARIUS",
-     "text": "Yes, sir. I've seen the pictures."
+     "text": "Yes, sir. It's in all the photographs."
     },
     {
      "cue": "pembroke-looks",
@@ -446,7 +458,7 @@
   {
    "id": "sun-window",
    "step": "damage-control",
-   "when": "The way out. The fifth key is in his pocket. Under the window an old flat six starts up, badly, then well.",
+   "when": "The way out. The fifth key is in his pocket. Under the window, as Theo arranged, an old flat six starts up, badly, then well: Emmett, in the Porsche.",
    "lines": [
     {
      "cue": "porsche-starts",
@@ -476,7 +488,7 @@
     },
     {
      "who": "PEMBROKE",
-     "text": "Your car is running in my courtyard. And you are standing in here."
+     "text": "Your car is running under my window. And you are standing in here."
     },
     {
      "who": "ELI",
@@ -488,7 +500,7 @@
     },
     {
      "who": "ELI",
-     "text": "Emmett."
+     "text": "Emmett Rourke, sir."
     },
     {
      "who": "PEMBROKE",
@@ -521,11 +533,19 @@
     },
     {
      "who": "PEMBROKE",
-     "text": "It is also red. But the list says Elliot, and I am a fair man. It's a great inconvenience to me."
+     "text": "It is also red. But Mr. Kingsley says Elliot, and I am a fair man."
     },
     {
      "who": "PEMBROKE",
-     "text": "At ten o'clock tonight those gates are shut, and I shall be standing at them. If one of you is outside, I will telephone seven fathers."
+     "text": "It's a great inconvenience to me."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "At ten o'clock tonight the Lodge Gate will be shut, and I shall be standing at it."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "If one of you is outside, I will telephone seven fathers."
     },
     {
      "who": "SEBASTIAN",
@@ -540,15 +560,15 @@
   {
    "id": "sun-keys-back",
    "step": "damage-control",
-   "when": "Round the corner. The cloister, walking fast.",
+   "when": "Round the corner. The cloister, walking fast. Eli hands the five keys back as they go.",
    "lines": [
     {
      "who": "CHARLIE",
-     "text": "What's on the list?"
+     "text": "Did you see the list?"
     },
     {
      "who": "ELI",
-     "text": "It's just colors."
+     "text": "It was under the tray. It's just colors."
     },
     {
      "who": "DARIUS",
@@ -572,7 +592,7 @@
     },
     {
      "who": "THEO",
-     "text": "Did you put all five back?"
+     "text": "Did you leave him all five of mine?"
     },
     {
      "who": "ELI",
@@ -588,18 +608,18 @@
     },
     {
      "who": "THEO",
-     "text": "I don't know. It was in the pond."
+     "text": "I don't know. I found it in the pond."
     }
    ]
   },
   {
    "id": "sun-vera-steps",
    "step": "damage-control",
-   "when": "The steps. Vera is sitting on the wall by student parking with her helmet beside her. It is the first time since Friday's class that he has seen her in daylight.",
+   "when": "The steps. Vera is sitting on the wall by student parking with her helmet beside her. Her red Ducati is out of sight in the redwoods, where she pushed it last night. It is the first time since Friday's class that he has seen her in daylight.",
    "lines": [
     {
      "who": "ELI",
-     "text": "He get you too?"
+     "text": "Did Pembroke get you too?"
     },
     {
      "who": "VERA",
@@ -615,12 +635,12 @@
     },
     {
      "who": "ELI",
-     "text": "What'd you say?",
+     "text": "Yours is red.",
      "pause": 700
     },
     {
      "who": "VERA",
-     "text": "That I'd look."
+     "text": "I said I'd look."
     },
     {
      "cue": "dust",
@@ -637,11 +657,23 @@
     },
     {
      "who": "VERA",
-     "text": "Naomi wants to see the car. Noon."
+     "text": "Naomi wants to see your car. Noon, at her garage. By the docks."
     },
     {
      "who": "ELI",
      "text": "Who's Naomi?"
+    },
+    {
+     "who": "VERA",
+     "text": "The boots under Grant's tractor. She fixes things."
+    },
+    {
+     "who": "ELI",
+     "text": "It isn't broken."
+    },
+    {
+     "who": "VERA",
+     "text": "She'll find something."
     },
     {
      "cue": "vera-helmet-on",
@@ -665,11 +697,11 @@
     },
     {
      "who": "ODELL",
-     "text": "She did the floor."
+     "text": "Shoes off. Naomi did the floor."
     },
     {
      "who": "PRU",
-     "text": "I've been standing here since ten."
+     "text": "I'm Pru. That's Odell. We've been out here since ten."
     },
     {
      "who": "ELI",
@@ -688,7 +720,7 @@
   {
    "id": "sun-naomi",
    "step": "garage",
-   "when": "Naomi Akiyama. White floor, twelve machines, one on the lift. He knows the boots. The rest of her is new, and has a stopwatch round its neck. (If he never met the boots on Saturday, leave out the tractor: the last two lines.)",
+   "when": "Naomi Akiyama. White floor, twelve machines, one on the lift. He knows the boots. The rest of her is new, and has a stopwatch round its neck. Theo has come along on his Honda, to see the bikes; he told Charlie he was going to the library. (If he never met the boots on Saturday, leave out the tractor: the last two lines.)",
    "lines": [
     {
      "who": "NAOMI",
@@ -700,7 +732,7 @@
     },
     {
      "who": "NAOMI",
-     "text": "No. I like it. What do you weigh?"
+     "text": "No. I like it. I'm Naomi. What do you weigh?"
     },
     {
      "who": "ELI",
@@ -712,7 +744,7 @@
     },
     {
      "who": "ELI",
-     "text": "You've got my shoes."
+     "text": "Odell's got my shoes."
     },
     {
      "cue": "naomi-writes",
@@ -721,7 +753,7 @@
     },
     {
      "who": "THEO",
-     "text": "One fifty-one."
+     "text": "Theo Park. One fifty-one."
     },
     {
      "who": "NAOMI",
@@ -738,7 +770,7 @@
     },
     {
      "who": "ELI",
-     "text": "You were under the tractor."
+     "text": "You were under the tractor. At Grant's."
     },
     {
      "who": "NAOMI",
@@ -820,19 +852,23 @@
   {
    "id": "sun-hooks",
    "step": "garage",
-   "when": "The hooks. Optional. A board by the door: a row of key hooks, a small mark painted over each. Two curls. A bull's head. An arrow. Twelve have keys. On the last one hangs a broom.",
+   "when": "The hooks. Optional. A board by the door: thirteen key hooks. Over twelve of them a small mark is painted, the same marks as on the silver key tags: two curls, a bull's head, an arrow, two wavy lines. Those twelve have keys on them. The thirteenth has no mark, and a broom hangs on it.",
    "lines": [
     {
      "who": "THEO",
-     "text": "Is that plumbing?"
-    },
-    {
-     "who": "ELI",
-     "text": "That's Coralie. That's Grant."
+     "text": "Is that one plumbing?"
     },
     {
      "who": "NAOMI",
-     "text": "I didn't want to write names."
+     "text": "That's mine."
+    },
+    {
+     "who": "ELI",
+     "text": "That's Coralie's crab. That's Grant's bull."
+    },
+    {
+     "who": "NAOMI",
+     "text": "Spares. I do everybody's. I didn't want to write names."
     },
     {
      "who": "ELI",
@@ -909,17 +945,29 @@
     {
      "who": "NAOMI",
      "text": "It's forty-one two."
+    },
+    {
+     "who": "NAOMI",
+     "text": "Half past two, we ride up the mountain. Bikes. You can borrow one of mine."
+    },
+    {
+     "who": "ELI",
+     "text": "Why bikes?"
+    },
+    {
+     "who": "NAOMI",
+     "text": "Cars lie."
     }
    ]
   },
   {
    "id": "sun-terms",
    "step": "rivalry",
-   "when": "Ellery Cove. Outside the Crab Pot again. Five Regents, five friends, two tables.",
+   "when": "Ellery Cove. Outside the Crab Pot again, the same table as Saturday's chowder. Odell has handed over the Porsche and gone. Five Regents, five friends, two tables.",
    "lines": [
     {
      "who": "TRIPP",
-     "text": "You got your keys back. No, good. I'm glad."
+     "text": "You all got your keys back. No, good. I'm glad."
     },
     {
      "who": "JULIAN",
@@ -943,7 +991,11 @@
     },
     {
      "who": "TRIPP",
-     "text": "Three of us, three of you. Up to the gates. Then we can all stop doing this."
+     "text": "Three of us, three of you. Up the bay road to the Front Gates."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Then we can all stop doing this."
     },
     {
      "who": "CHARLIE",
@@ -967,7 +1019,7 @@
     },
     {
      "who": "ELI",
-     "text": "The book."
+     "text": "Ashby's book."
     },
     {
      "cue": "ashby-holds-it",
@@ -984,7 +1036,7 @@
     },
     {
      "who": "ASHBY",
-     "text": "There's three years in it."
+     "text": "There's three years in it. Everybody's ins and outs."
     },
     {
      "who": "TRIPP",
@@ -1062,6 +1114,18 @@
     },
     {
      "who": "HOLLIS",
+     "text": "Hollis Van Dorn. I'm driving for us, with Tripp and Fitz."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Fitz doesn't race. He orders."
+    },
+    {
+     "who": "HOLLIS",
+     "text": "Today he'd like to be seen."
+    },
+    {
+     "who": "HOLLIS",
      "text": "My father knows the man who paved this road."
     },
     {
@@ -1073,11 +1137,15 @@
   {
    "id": "sun-judge",
    "step": "rivalry",
-   "when": "The judge. Vera is there. Both sides look at her. Nobody asked her; nobody minds.",
+   "when": "The judge. Vera has ridden down and is standing by her Ducati. Both sides look at her. Nobody asked her; nobody minds.",
    "lines": [
     {
      "who": "VERA",
-     "text": "I'll be at the top."
+     "text": "I heard you all on channel thirteen. I'll judge."
+    },
+    {
+     "who": "VERA",
+     "text": "I'll be at the top. At the Front Gates."
     },
     {
      "who": "FITZ",
@@ -1118,7 +1186,7 @@
   {
    "id": "sun-rivalry-won",
    "step": "rivalry",
-   "when": "At the gates, won.",
+   "when": "The Front Gates, won. Vera is sitting on her Ducati by the stone pier.",
    "lines": [
     {
      "who": "ASHBY",
@@ -1170,7 +1238,7 @@
   {
    "id": "sun-rivalry-lost",
    "step": "rivalry",
-   "when": "At the gates, lost.",
+   "when": "The Front Gates, lost. Vera is sitting on her Ducati by the stone pier.",
    "lines": [
     {
      "who": "VERA",
@@ -1186,7 +1254,11 @@
     },
     {
      "who": "TRIPP",
-     "text": "No, you did really well. It's behind the gym. There's a drain, but it's mostly flat."
+     "text": "No, you did really well. Your new space is behind the gym."
+    },
+    {
+     "who": "TRIPP",
+     "text": "There's a drain, but it's mostly flat."
     },
     {
      "who": "TRIPP",
@@ -1202,12 +1274,12 @@
     },
     {
      "cue": "regents-go",
-     "note": "Three cars go out of the gates, with two people in each. Ashby writes the time down. Then he looks at what he has written.",
+     "note": "Three cars go back out of the gates: Tripp and Brooks in the M6, Hollis and Fitz alone, a bag in every passenger seat. Ashby writes the time down. Then he looks at what he has written.",
      "pause": 2600
     },
     {
      "who": "SEBASTIAN",
-     "text": "Can you drive?"
+     "text": "Can you drive? I'll lie in the back."
     },
     {
      "who": "ASHBY",
@@ -1219,7 +1291,7 @@
     },
     {
      "cue": "seb-keys",
-     "note": "Sebastian holds out the keys. After a moment Ashby gives Eli the book, to have a hand free.",
+     "note": "Sebastian holds out the keys of his DB7. After a moment Ashby gives Eli the book, to have a hand free.",
      "pause": 2000
     }
    ]
@@ -1231,15 +1303,15 @@
    "lines": [
     {
      "who": "VERA",
-     "text": "It's Bianca's birthday. Eight."
+     "text": "It's Bianca's birthday. Eight o'clock, at Elysium. In the city."
     },
     {
      "who": "ELI",
-     "text": "Wasn't that last night?"
+     "text": "I was at her house last night."
     },
     {
      "who": "VERA",
-     "text": "That was her mother's."
+     "text": "That was her mother's party."
     },
     {
      "who": "ELI",
@@ -1248,6 +1320,14 @@
     {
      "who": "VERA",
      "text": "I'm inviting you."
+    },
+    {
+     "who": "ELI",
+     "text": "Can the guys come?"
+    },
+    {
+     "who": "VERA",
+     "text": "They'd come anyway."
     },
     {
      "who": "ELI",
@@ -1271,11 +1351,11 @@
   {
    "id": "sun-conrad-sign",
    "step": "capricorn",
-   "when": "The form. A gatehouse at the foot of a private road. A silver SLR, very straight in its bay.",
+   "when": "The form. A gatehouse at the foot of a private road up Blackwell's Mountain. A silver SLR, very straight in its bay. Conrad, tall, in the very good coat from the dark end of Bianca's landing.",
    "lines": [
     {
      "who": "CONRAD",
-     "text": "Sign this."
+     "text": "Conrad Blackwell. Initial every page."
     },
     {
      "who": "ELI",
@@ -1291,7 +1371,7 @@
     },
     {
      "who": "CONRAD",
-     "text": "Page four."
+     "text": "Page four. Then we race to the top."
     },
     {
      "who": "ELI",
@@ -1369,7 +1449,7 @@
   {
    "id": "sun-door",
    "step": "elysium",
-   "when": "The list. A long white curtain, and Imogen with a list. The Regents are in front of her. They have been for a while.",
+   "when": "The list. A long white curtain, and Imogen, who runs the door, with a list. The Regents are in front of her, Tripp first. None of them is on it. They have been there for a while.",
    "lines": [
     {
      "who": "HOLLIS",
@@ -1580,11 +1660,11 @@
    "lines": [
     {
      "who": "NELL",
-     "text": "Hi, I'm Nell. I'm Tess's roommate."
+     "text": "Hi, I'm Nell. Tess's roommate, at Saint Cecilia's."
     },
     {
      "who": "ELI",
-     "text": "You're the roommate?"
+     "text": "Tess said her roommate knew Julian."
     },
     {
      "who": "NELL",
@@ -1601,11 +1681,11 @@
     },
     {
      "who": "ELI",
-     "text": "You never said anything."
+     "text": "You never said she was real."
     },
     {
      "who": "JULIAN",
-     "text": "Yeah."
+     "text": "You don't know her."
     }
    ],
    "repeat": [
@@ -1630,7 +1710,7 @@
     },
     {
      "who": "ARIA",
-     "text": "People will think they're a set."
+     "text": "Two red cars. People will think they're a set."
     }
    ],
    "repeat": [
@@ -1647,7 +1727,7 @@
    "lines": [
     {
      "who": "SCARLETT",
-     "text": "You have my gloves."
+     "text": "You still have my gloves. From last night."
     },
     {
      "who": "ELI",
@@ -1680,7 +1760,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "You still have sand in your ear."
+     "text": "You've still got sand in your ear. From my beach!"
     }
    ],
    "repeat": [
@@ -1804,7 +1884,7 @@
    "lines": [
     {
      "cue": "vera-across",
-     "note": "She lifts her glass about an inch.",
+     "note": "She lifts her glass of water about an inch.",
      "pause": 1500
     }
    ]
@@ -1821,6 +1901,14 @@
     {
      "who": "ELI",
      "text": "It's a tape. Happy birthday."
+    },
+    {
+     "who": "BIANCA",
+     "text": "Who's on it?"
+    },
+    {
+     "who": "ELI",
+     "text": "Nobody knows. It was stuck in my car until today."
     },
     {
      "who": "BIANCA",
@@ -1864,7 +1952,7 @@
     },
     {
      "who": "GEMMA",
-     "text": "Who's next? Who's November?"
+     "text": "Whose birthday's next? Who's November?"
     },
     {
      "who": "SCARLETT",
@@ -1880,7 +1968,7 @@
     },
     {
      "who": "CORALIE",
-     "text": "And then it's January, and Conrad makes us all sign something."
+     "text": "And then it's January, and Conrad brings a form."
     },
     {
      "who": "CONRAD",
@@ -1909,7 +1997,7 @@
     },
     {
      "who": "ARIA",
-     "text": "I asked you."
+     "text": "I asked you. Friday, on the pier."
     },
     {
      "who": "ELI",
@@ -2052,7 +2140,7 @@
     },
     {
      "who": "VERA",
-     "text": "They read it out on Monday. In class."
+     "text": "Sinclair read it out on Monday. In class."
     },
     {
      "cue": "eli-looks-at-vera",
@@ -2068,7 +2156,7 @@
    "lines": [
     {
      "who": "CONRAD",
-     "text": "There's a rule."
+     "text": "If he's going to be thirteen, there's a rule."
     },
     {
      "who": "GEMMA",
@@ -2112,7 +2200,7 @@
     },
     {
      "who": "ELI",
-     "text": "Is this a club?"
+     "text": "What is this?"
     },
     {
      "who": "BIANCA",
@@ -2161,7 +2249,7 @@
    "lines": [
     {
      "who": "CHARLIE",
-     "text": "Are you in a club?"
+     "text": "Are you in a gang now?"
     },
     {
      "who": "ELI",
@@ -2192,11 +2280,11 @@
   {
    "id": "sun-friends-go",
    "step": "elysium",
-   "when": "Nine fifteen.",
+   "when": "Twenty to ten, after the cake. School is twenty minutes away, up Blackwood Pass.",
    "lines": [
     {
      "who": "DARIUS",
-     "text": "He shuts the gates at ten. We're going."
+     "text": "Pembroke shuts the Lodge Gate at ten. We're going."
     },
     {
      "who": "CHARLIE",
@@ -2208,7 +2296,7 @@
     },
     {
      "who": "JULIAN",
-     "text": "What do we tell Caldwell?"
+     "text": "Eli's staying. What do we tell Caldwell?"
     },
     {
      "who": "SEBASTIAN",
@@ -2234,6 +2322,14 @@
     {
      "who": "ELLIOT",
      "text": "The back seat."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Of my car?"
+    },
+    {
+     "who": "ELLIOT",
+     "text": "It's very clean."
     }
    ]
   },
@@ -2252,7 +2348,7 @@
     },
     {
      "who": "ELI",
-     "text": "You said it was the car.",
+     "text": "Last night you said you wanted my number for the car.",
      "pause": 900
     },
     {
@@ -2289,7 +2385,7 @@
     },
     {
      "who": "ELI",
-     "text": "So which was it?"
+     "text": "So which was it? The car or the name?"
     },
     {
      "who": "VERA",
@@ -2370,7 +2466,15 @@
     },
     {
      "who": "MARINA",
-     "text": "Work."
+     "text": "Work. The white dome, on Conrad's mountain."
+    },
+    {
+     "who": "ELI",
+     "text": "That light was you?"
+    },
+    {
+     "who": "MARINA",
+     "text": "It usually is. Follow me."
     }
    ]
   },
@@ -2507,7 +2611,7 @@
     },
     {
      "who": "MARINA",
-     "text": "I'll get you back for it.",
+     "text": "I'll get you home for it.",
      "pause": 1400
     }
    ]
@@ -2535,7 +2639,15 @@
     },
     {
      "who": "ELI",
-     "text": "I've got an essay due. \"Is character destiny?\""
+     "text": "It's Monday. I've got an essay due at eight. For Miss Sinclair."
+    },
+    {
+     "who": "MARINA",
+     "text": "What's the question?"
+    },
+    {
+     "who": "ELI",
+     "text": "\"Is character destiny?\""
     },
     {
      "who": "MARINA",
@@ -2543,7 +2655,7 @@
     },
     {
      "who": "ELI",
-     "text": "I haven't read it."
+     "text": "I haven't read the book."
     },
     {
      "who": "MARINA",
@@ -2609,8 +2721,16 @@
     },
     {
      "who": "ELI",
-     "text": "Where to?",
+     "text": "So this is it. You're the last one.",
      "pause": 700
+    },
+    {
+     "who": "MARINA",
+     "text": "I'm always the last one."
+    },
+    {
+     "who": "ELI",
+     "text": "Where to?"
     },
     {
      "who": "MARINA",
@@ -2650,7 +2770,7 @@
   {
    "id": "sun-number",
    "step": "gates",
-   "when": "Above the school. A turnout, two hundred yards short of the gates. Both engines ticking. The sun is on the clock tower, which says ten minutes less than it is.",
+   "when": "Above the school. A turnout on the redwood lane, two hundred yards short of the Lodge Gate. Both engines ticking. The sun is on the clock tower, which says ten minutes less than it is.",
    "lines": [
     {
      "who": "ELI",
@@ -2667,7 +2787,7 @@
     },
     {
      "cue": "the-chair",
-     "note": "At the gates a man in tweed gets up out of a folding chair. He folds the blanket. Beside him, immaculate, the Jaguar.",
+     "note": "At the Lodge Gate, shut, a man in tweed gets up out of a folding chair. He folds the blanket. Beside him, immaculate, the Jaguar.",
      "pause": 2000
     },
     {
@@ -2684,15 +2804,23 @@
     },
     {
      "who": "ELI",
-     "text": "There's a picture."
+     "text": "There's a picture. Nineteen sixty-one."
     },
     {
      "who": "MARINA",
-     "text": "He'll want the loud one."
+     "text": "He can't stand loud cars?"
+    },
+    {
+     "who": "ELI",
+     "text": "No."
+    },
+    {
+     "who": "MARINA",
+     "text": "Then he'll want the loud one."
     },
     {
      "cue": "marina-goes",
-     "note": "She goes past the gates in second, all ten cylinders. A moment later the Jaguar goes after her. It goes quite well.",
+     "note": "She goes past the gate in second, all ten cylinders. A moment later the Jaguar goes after her. It goes quite well.",
      "pause": 3400
     }
    ]
@@ -2700,7 +2828,7 @@
   {
    "id": "sun-briggs",
    "step": "gates",
-   "when": "The service gate. Lamps off, coasting. Mr. Briggs is standing on the other side of it with his dog.",
+   "when": "The service gate. While the Jaguar is away, the back way in: along the drive and into the service lane behind the kitchens. Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.",
    "lines": [
     {
      "who": "MR. BRIGGS",
@@ -2728,7 +2856,7 @@
   {
    "id": "sun-quite-good",
    "step": "gates",
-   "when": "In the car park, engine off. The radio, very faint.",
+   "when": "Inside the service gate, engine off. Charlie's radio on the seat, very faint.",
    "lines": [
     {
      "who": "MARINA",
@@ -2739,7 +2867,7 @@
   {
    "id": "mon-caldwell",
    "step": "late-for-class",
-   "when": "The cloister. Two lines in passing. She is going the other way with a pile of sheets.",
+   "when": "The cloister. Two lines in passing. Mrs. Caldwell, North Hall's housemother, is going the other way with a pile of sheets. From behind, Eli looks like Elliot; last night Elliot slept in Eli's bed.",
    "lines": [
     {
      "who": "MRS. CALDWELL",
@@ -2830,7 +2958,7 @@
    "lines": [
     {
      "who": "CHARLIE",
-     "text": "Miss Sinclair? Why doesn't anyone just tell him?"
+     "text": "Miss Sinclair? In the play. Why doesn't anyone just tell him?"
     },
     {
      "who": "SINCLAIR",

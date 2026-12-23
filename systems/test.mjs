@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const src = ['sign13.js', 'friday.js', 'dialogue-friday.js', 'dialogue-friday-two.js', 'saturday.js'].map(f => [f, readFileSync(path.join(dir, f), 'utf8')]);
+const src = ['sign13.js', 'friday.js', 'dialogue-friday.js', 'dialogue-friday-two.js', 'saturday.js', 'sunday.js'].map(f => [f, readFileSync(path.join(dir, f), 'utf8')]);
 let MORE = [];                            // more scripts after those, for one test: [name, code]
 
 let wallClock = 1160780000000;            // fake Date.now(), moved forward by hand
@@ -94,7 +94,7 @@ test('mission: objective override and tasks', async () => {
 });
 
 test('Friday: the packed script source matches the writing folder', () => {
-  assert.equal(src.at(-2)[1], readFileSync(path.join(dir, '../writing/friday-part-two/dialogue-friday-two.js'), 'utf8'));
+  assert.equal(src.find(f => f[0] === 'dialogue-friday-two.js')[1], readFileSync(path.join(dir, '../writing/friday-part-two/dialogue-friday-two.js'), 'utf8'));
 });
 
 test('Friday: the room check and Charlie remember the race, patrol and Vera', async () => {

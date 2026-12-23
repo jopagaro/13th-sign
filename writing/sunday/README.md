@@ -169,4 +169,7 @@ It should take a minute. If it spoils the ending when played, leave it out.
 - **Names:** Father Benedict is the plan's chaplain, here for three lines. Odell and Pru are the plan's "other racing crew".
 - **The essay:** "Is character destiny?", a thousand words, typed. The game never says what is in it. Miss Sinclair reads the first line and then the second.
 - Nobody is seen drinking alcohol who is going to drive.
+- **Where the cars are (from the clarity pass, `../sunday-CLARITY.md`):** the Porsche goes on Naomi's lift at noon. Aquarius is ridden on motorcycles (Eli on one of Naomi's, Theo on his Honda), and Odell drives the finished Porsche down to Ellery Cove "in his socks". The friends drove to the Crab Pot in their own cars; in the Rivalry Charlie and Sebastian follow, not racing. At night the friends go to Elysium in Darius's car and Julian's (Elliot in Darius's back seat).
+- **Which gate:** the Rivalry ends at the Front Gates. Pembroke shuts the Lodge Gate at ten on Sunday and sits at it all night. At 7:20 the race comes up Blackwood Pass to the Lodge Gate; Marina draws the Jaguar off along the drive, and Eli goes in by the service lane, where Briggs opens the service gate.
+- **"Club"** is said by nobody before the plan's last text, so that `welcome to the club` is the first time anyone names it.
 - In `road.json` places are shares of the road (0 to 1).

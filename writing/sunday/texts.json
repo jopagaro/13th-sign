@@ -70,17 +70,17 @@
     },
     {
      "from": "charlie",
-     "text": "HE GOT DARIUS AND THEO AT BREAKFAST",
-     "delay": 3350
+     "text": "PEMBROKES OFFICE AT 10",
+     "delay": 2440
     },
     {
      "from": "charlie",
-     "text": "HE HAS ALL 5 KEYS",
-     "delay": 2090
+     "text": "WERE ON THE BENCH OUTSIDE",
+     "delay": 2650
     },
     {
      "from": "charlie",
-     "text": "WERE OUTSIDE HIS OFFICE",
+     "text": "HE STILL HAS ALL 5 KEYS",
      "delay": 2510
     },
     {
@@ -98,7 +98,7 @@
   {
    "id": "sun-charlie-noon",
    "at": "13:10",
-   "trigger": "In the garage. The others are out, with their own keys.",
+   "trigger": "In the garage. The others are out, with their own keys back. Charlie is at school.",
    "messages": [
     {
      "from": "charlie",
@@ -125,11 +125,11 @@
   {
    "id": "sun-theo-months",
    "at": "15:40",
-   "trigger": "After the race, on the way down.",
+   "trigger": "After the race, on the way down the far side to Ellery Cove, where Odell is bringing the Porsche.",
    "messages": [
     {
      "from": "theo",
-     "text": "she has everyones birthday in it",
+     "text": "naomis spreadsheet has all her friends birthdays",
      "delay": 800
     },
     {
@@ -167,7 +167,7 @@
   {
    "id": "sun-tripp-harbor",
    "at": "15:55",
-   "trigger": "On the road back. Nobody gave Tripp the number.",
+   "trigger": "On the way down. Nobody gave Tripp the number. With their keys back, Charlie, Julian, Sebastian and Darius each drove down to the Crab Pot for lunch in his own car; the Regents came after them. Theo rides down with Eli.",
    "messages": [
     {
      "from": "tripp",
@@ -176,25 +176,30 @@
     },
     {
      "from": "tripp",
-     "text": "We're all down at Ellery Cove. Come and say hi, if the car's working.",
+     "text": "We're at the Crab Pot, at Ellery Cove. Your friends are here too.",
      "delay": 5000
     },
     {
+     "from": "tripp",
+     "text": "Come and say hi, if the car's working.",
+     "delay": 3560
+    },
+    {
      "from": "charlie",
-     "text": "THEYRE EATING CHOWDER",
+     "text": "THEY SAT AT OUR TABLE",
      "delay": 2370
     },
     {
      "from": "charlie",
-     "text": "AT OUR TABLE",
-     "delay": 1740
+     "text": "TRIPP ORDERED FOR US",
+     "delay": 2300
     }
    ]
   },
   {
    "id": "sun-conrad",
    "at": "17:20",
-   "trigger": "At the gates.",
+   "trigger": "At the Front Gates. The number is new.",
    "messages": [
     {
      "from": "conrad",
@@ -203,8 +208,13 @@
     },
     {
      "from": "conrad",
-     "text": "Six o'clock, at the mountain. Dry weather only.",
-     "delay": 4190
+     "text": "We have not met. I was at the Beaumonts' last night, upstairs.",
+     "delay": 5000
+    },
+    {
+     "from": "conrad",
+     "text": "Six o'clock, at Blackwell's Mountain. Dry weather only.",
+     "delay": 4750
     },
     {
      "from": "conrad",
@@ -225,8 +235,13 @@
    "messages": [
     {
      "from": "bianca",
-     "text": "Eight, not nine. Please don't let Conrad keep you. He has a form.",
+     "text": "Vera says you're coming tonight. How nice. Eight. I nearly said nine.",
      "delay": 800
+    },
+    {
+     "from": "bianca",
+     "text": "And don't let Conrad keep you. He has a form.",
+     "delay": 4050
     }
    ]
   },
@@ -264,8 +279,13 @@
    "messages": [
     {
      "from": "charlie",
-     "text": "PEMBROKE IS AT THE GATE",
+     "text": "WE MADE IT BACK. 9 58",
      "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "PEMBROKE IS AT THE LODGE GATE",
+     "delay": 2930
     },
     {
      "from": "charlie",
@@ -296,7 +316,7 @@
    "messages": [
     {
      "from": "owen",
-     "text": "hi its owen from 206",
+     "text": "hi its owen. 206, next door",
      "delay": 800
     },
     {
