@@ -59,8 +59,15 @@ function talk(id,opts={}){
 function talkLines(lines,opts){return talk(lines.filter(l=>l.text||l.cue).map(l=>l.text?{who:l.who,text:l.text}:{cue:l.cue,note:l.note,pause:l.pause||1400}),opts)}
 
 // ----- getting there: the coast road, Charlie behind, the turn into the parking -----
-// It starts at the kerb by the last houses of Ellery Cove, the two cars parked as they were at the Crab Pot: Charlie's twelve metres ahead of Eli's.
-// The two come up from lunch on foot and get in; Eli pulls out first and goes past, Charlie pulls out behind him
+// The page before (../regents/story.js, leaveTable()) walks them from the Crab Pot's table to their cars, sends Tripp (Brooks with him) and Sebastian back the
+// other way, and drives Eli and Charlie out of Ellery Cove: it ends with the two cars rolling on at 11 m/s, Charlie 18 m behind, the camera turned to the
+// water on the left of Eli's car. This page begins there (ROLL): the same look over the water (seaView), the cars rolling on, and the camera comes down behind him.
+// (KERB, PULLOUT and the walk up to the cars below are the old start at a kerb; the step no longer begins there.)
+const ROLL={s:-1022,v:11,gap:18,eliX:1.6,charlieX:1.9,secs:4.6};
+// the first picture, as the Regents page's last (SEA there): out over the shore, down on open water to the left of the car, no land and no far shore in it.
+// [back, side (left negative), eye over the sea, yaw from the road (left negative), pitch, lens]; the eye's height is over the sea, not the road
+const SEA={back:3,side:-40,z:20,yaw:-1.45,pitch:-.5,f:34};
+const seaView=()=>{const S=SEA,s=r.s-S.back,x=r.x+S.side,d=40,pos=at(s,x,0),look=at(s+d*cos(S.yaw)*cos(S.pitch),x+d*sin(S.yaw)*cos(S.pitch),0);pos[2]=S.z;look[2]=S.z+d*sin(S.pitch);return {pos,look,f:S.f}};
 const KERB={eli:[-1024,3.5],charlie:[-1012,3.5]},KERBVIEW={pos:at(-1037,-1.2,2.3),look:at(-1010,2.6,1.0),f:42};
 const PULLOUT=[[-1024,3.5],[-1022,3.3],[-1019.5,2.4],[-1017,1.4],[-1013,1.0],[-1006,1.1],[-996,1.6]];
 const chaseView=()=>({pos:at(r.s-6.6,r.x*.8,2.2),look:at(r.s+12,r.x*.9,1.0),f:45.4});     // where the kit's own camera settles behind the car
@@ -212,7 +219,13 @@ function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
 function begin(id){
  const S=STORY&&STORY.S;W.t=0;
  if(id==='coast-road'){
-  // both cars at the kerb, nobody in them; Eli and Charlie walk up from lunch in last night's clothes and get in
+  // rolling out of Ellery Cove as the Crab Pot's page left them: Eli at the wheel, Charlie behind, both in last night's clothes
+  W.ph='roll';W.po=0;mine('red');CARS.red.show=0;RIDER.who.eli=ELINIGHT||ELIDAY;
+  Object.assign(r,{s:ROLL.s,x:ROLL.eliX,yaw:0,v:ROLL.v,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:900+ROLL.v*120,end:0});
+  Object.assign(CARS.charlie,{show:1,s:ROLL.s-ROLL.gap,x:ROLL.charlieX,a:0,v:ROLL.v,who:RIDER.who.charlie?'charlie':'charlieday',lot:0,roll:0,brake:0});
+  for(const k of ['turbo','cream','g1','g2','g3','g4'])CARS[k].show=1;CARS.turbo.lot=CARS.cream.lot=1;RT.music=0;objective('');cast();W.eli.hide=W.charlie.hide=1;return}
+ if(id==='coast-road-kerb'){
+  // (the old start) both cars at the kerb, nobody in them; Eli and Charlie walk up from lunch in last night's clothes and get in
   W.ph='kerb';W.kt=0;mine('red');CARS.red.show=0;RIDER.who.eli=NONE;
   Object.assign(r,{s:KERB.eli[0],x:KERB.eli[1],yaw:0,v:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:900,end:0});
   Object.assign(CARS.charlie,{show:1,s:KERB.charlie[0],x:KERB.charlie[1],a:0,v:0,who:null,lot:0,roll:0,brake:0});
@@ -228,6 +241,9 @@ function begin(id){
 // at the kerb: the two walk to their doors and get in; then Eli's car pulls out past Charlie's (the camera goes from the pavement to behind the car)
 function kerbStep(r,h){
  W.kt+=h;hideRivals();
+ // rolling on as the page before left them, at the same pace; then the player has the car
+ if(W.ph==='roll'){W.po+=h;const C=CARS.charlie;r.s+=ROLL.v*h;Object.assign(r,{x:ROLL.eliX,yaw:0,v:ROLL.v,vel:0,turn:0,skid:0,rpm:900+ROLL.v*120});C.s+=ROLL.v*h;C.roll=(C.roll||0)+ROLL.v*h;C.v=ROLL.v;C.a=0;
+  if(W.po>ROLL.secs){W.ph='drive';W.drive0=W.t;W.camFrom={...W.lastCam};objective('Drive to the Solarium')}return}
  if(W.ph==='kerb'){
   Object.assign(r,{s:KERB.eli[0],x:KERB.eli[1],yaw:0,v:0,vel:0,turn:0,skid:0,rpm:900});
   if(W.inAt&&W.kt>W.inAt+1.0){W.ph='pullout';W.po=0;W.PO={d:0,v:0,P:trail(PULLOUT)}}
@@ -349,7 +365,7 @@ function hooks(){
    if(W.ph==='race'&&STORY)peopleStep(h);
    return}
   r.end=0;
-  if(W.ph==='kerb'||W.ph==='pullout'){kerbStep(r,h);peopleStep(h);return}
+  if(W.ph==='kerb'||W.ph==='pullout'||W.ph==='roll'){kerbStep(r,h);peopleStep(h);return}
   if(W.ph==='drive'||W.ph==='park'){driveStep(r,h,a);return}
   if(W.ph==='away'){awayStep(r,h);peopleStep(h);return}
   if(W.ph==='home'){r.end=2.5;W.hm+=h;homeStep(r,h);if(W.direct&&!W.placed){W.placed=1;W.placedAt=0}peopleStep(h);
@@ -366,6 +382,7 @@ function hooks(){
   const ph=W.ph;let v=null;
   if(ph==='after'&&W.look)v=lookCam();
   else if(ph==='walk'||ph==='after'||ph==='home'&&W.direct)v=walkCam();
+  else if(ph==='roll')v=arcMix(seaView(),chaseView(),sm(.6,ROLL.secs,W.po));
   else if(ph==='kerb')v=KERBVIEW;
   else if(ph==='pullout')v=arcMix(KERBVIEW,chaseView(),sm(0,1,W.po/3.6));
   else if(ph==='drive'&&W.drive0!==undefined&&W.t-W.drive0<3.4)v=arcMix(chaseView(),{pos:args[0],look:args[1],f:args[2]},sm(1.4,3.4,W.t-W.drive0));   // the kit's camera takes a moment to come up behind

@@ -122,7 +122,13 @@ async function beat(id){
  if(id==='grant-again'){W.busy=true;e.a=atan2(g.x-e.x,g.s-e.s);await again('sat-grant',{with:['ELI','GRANT']});W.busy=false;beat(said('sat-sinclair')?'back':'barn')}
  if(id==='race'){W.busy=true;objective('');toRace()}
  if(id==='take'){W.busy=true;W.prompt='';CASE.on=0;e.hold=1;e.want='stand';if(S)S.flag('taurus.case',1);objective('');
-  await wait(2600);W.busy=false;if(S){S.time.advanceTo('16:30');S.goal()}}}
+  // with the case, back along the table to his place: he puts it down beside his plate and sits. The next page (cake, half an hour on) finds it there and him in his chair
+  await wait(1100);const [bs,bx]=besideSeat('eli');
+  for(let i=0;i<260&&hypot(e.s-bs,e.x-bx)>.06;i++){const d=hypot(bs-e.s,bx-e.x),st=min(d,1.25*.03);e.a+=wrap(atan2(bx-e.x,bs-e.s)-e.a)*.3;e.s+=(bs-e.s)/d*st;e.x+=(bx-e.x)/d*st;e.v=d>.2?1.25:.4;await wait(30)}
+  const [s0,x0,a0]=YD.seat.eli;for(let i=0;i<20&&abs(wrap(a0-e.a))>.05;i++){e.a+=wrap(a0-e.a)*.3;e.v=.3;await wait(30)}e.v=0;await wait(250);
+  e.hold=0;Object.assign(CASE,{on:1,s:20.35,x:-29.62});CASE.p=[CASE.x,CASE.s,YZ+YD.table.top];CASE.a=-PI/2;await wait(500);
+  for(let i=0;i<30&&(hypot(e.s-s0,e.x-x0)>.04||abs(wrap(e.a-a0))>.05);i++){e.s=mix(e.s,s0,.25);e.x=mix(e.x,x0,.25);e.a+=wrap(a0-e.a)*.3;e.v=.4;await wait(30)}
+  e.v=0;await new Promise(res=>sitDown(e,'eli',res));await wait(1400);W.busy=false;if(S){S.time.advanceTo('16:30');S.goal()}}}
 async function grantTalk(){
  const e=W.eli,g=W.grant,c=W.coralie;W.busy=true;g.look=e;e.look=g;
  await talk('sat-grant',{with:['ELI','CORALIE','GRANT'],cue(k,skip){

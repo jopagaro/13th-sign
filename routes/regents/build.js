@@ -1,5 +1,12 @@
 // ---------- THE REGENTS: puts the road together ----------
-const setupRoute=()=>{matArrays();hooks()};
+// squeeze (../leo/squeeze.py) packs the big meshes gzipped, listed in data.gz: back to the base64 the kit reads, before meshes() and kitCars()
+async function setupRoute(){await unzip();matArrays();hooks()}
+async function unzip(){
+ for(const path of data.gz||[]){const k=path.split('.'),n=k.pop();let o=data;for(const x of k)o=o[x];
+  const b=atob(o[n]),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);
+  const u=new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));o[n]=btoa(s)}
+ data.gz=null}
 function signs(){
  // rows 0-5 and 7: boards 8:1; row 6: eight square signs
  const img=document.createElement('canvas');img.width=1024;img.height=2048;const g=img.getContext('2d'),H=128;g.textAlign='center';g.textBaseline='middle';

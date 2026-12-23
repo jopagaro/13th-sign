@@ -57,15 +57,19 @@
    "lines": [
     {
      "who": "JULIAN",
-     "text": "I wasn't in the city, by the way."
+     "text": "I wasn't in the city last night, by the way."
     },
     {
      "who": "ELI",
-     "text": "You texted me."
+     "text": "You texted me you were."
     },
     {
      "who": "JULIAN",
-     "text": "Where's the essay?"
+     "text": "Different phone."
+    },
+    {
+     "who": "THEO",
+     "text": "Okay. The essay."
     },
     {
      "who": "ELI",
@@ -85,7 +89,7 @@
     },
     {
      "who": "CHARLIE",
-     "text": "Gus Holloway was supposed to hand it in!"
+     "text": "Gus Holloway had it! He was supposed to hand it in!"
     },
     {
      "who": "ELI",
@@ -97,11 +101,11 @@
     },
     {
      "who": "SEBASTIAN",
-     "text": "Mine voted not to."
+     "text": "My group voted not to."
     },
     {
      "who": "CHARLIE",
-     "text": "Voted not to what?"
+     "text": "Not to what?"
     },
     {
      "who": "SEBASTIAN",
@@ -302,7 +306,19 @@
     },
     {
      "who": "CHARLIE",
-     "text": "What do you want, Tripp?"
+     "text": "You're parked on the grass, Tripp."
+    },
+    {
+     "who": "TRIPP",
+     "text": "I didn't want to miss you. And my grandfather paid for the grass."
+    },
+    {
+     "who": "BROOKS",
+     "text": "The grass."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "So what do you want?"
     },
     {
      "who": "TRIPP",
@@ -416,7 +432,7 @@
     },
     {
      "who": "CHARLIE",
-     "text": "Can I get a hat?"
+     "text": "Can I get a boat?"
     },
     {
      "who": "TRIPP",
@@ -466,6 +482,10 @@
    "lines": [
     {
      "who": "TRIPP",
+     "text": "You remember Fitz. He doesn't race. He orders."
+    },
+    {
+     "who": "TRIPP",
      "text": "What are you doing tonight?"
     },
     {
@@ -474,7 +494,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "That's a shame. There's a dinner in town. It's mostly families."
+     "text": "That's a shame. There's a dinner in town. Families, mostly. Old ones."
     },
     {
      "who": "FITZ",
@@ -522,6 +542,10 @@
     {
      "who": "CHARLIE",
      "text": "I'm the friend, Seb!"
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "Fine. I'm going back to bed."
     }
    ]
   },
@@ -751,7 +775,15 @@
     },
     {
      "who": "CORALIE",
-     "text": "Grant Sterling. It's his family's vineyard. He makes the ham himself."
+     "text": "Grant Sterling. Vera's friend. It's his family's vineyard."
+    },
+    {
+     "who": "ELI",
+     "text": "Is Vera going?"
+    },
+    {
+     "who": "CORALIE",
+     "text": "She said maybe. She always says maybe."
     },
     {
      "who": "ELI",
@@ -1021,6 +1053,10 @@
    "repeat": [
     {
      "who": "SINCLAIR",
+     "text": "Your car's running rich, by the way. I heard it come in."
+    },
+    {
+     "who": "SINCLAIR",
      "text": "Monday, Mr. Ophiuchus."
     }
    ]
@@ -1203,7 +1239,7 @@
    "lines": [
     {
      "who": "DARIUS",
-     "text": "Okay. Show me the tux."
+     "text": "Caldwell says you've got a black-tie thing. Show me the tux."
     },
     {
      "who": "ELI",
@@ -1270,7 +1306,7 @@
     },
     {
      "who": "CHARLIE",
-     "text": "Ashby does the Carrow door. He writes everything down."
+     "text": "Ashby's on the Carrow door. Anything you say, he writes down."
     }
    ]
   },
@@ -1337,7 +1373,7 @@
     },
     {
      "who": "ELI",
-     "text": "You're not going tonight?"
+     "text": "You're not going to the dinner?"
     },
     {
      "who": "ASHBY",
@@ -1676,7 +1712,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "She didn't mention it."
+     "text": "She didn't mention it. Our families do this every year."
     },
     {
      "who": "FITZ",
@@ -1823,6 +1859,10 @@
     {
      "who": "BIANCA",
      "text": "He's very easy. My aunt's the work."
+    },
+    {
+     "who": "BIANCA",
+     "text": "Your headmaster's here too. My mother collects them."
     },
     {
      "who": "ELI",
@@ -2648,6 +2688,11 @@
      "pause": 1400
     },
     {
+     "cue": "his-key",
+     "note": "One of them has no tag. She puts that one in his hand.",
+     "pause": 1400
+    },
+    {
      "who": "BIANCA",
      "text": "Race me to Orpheus. It's a bar downtown. Last one there has to listen to Leo."
     },
@@ -2929,8 +2974,20 @@
   {
    "id": "sat-car-or-bike",
    "step": "scorpio",
-   "when": "The plaza. Bianca gets out of the red Porsche and gives Eli his keys. He has the black Agusta's in the other hand. This picks what he drives next.",
+   "when": "The plaza. Bianca gets out of the red Porsche she drove from Orpheus and gives Eli his keys. He races in the car; the black Agusta stays parked.",
    "lines": [
+    {
+     "who": "BIANCA",
+     "text": "I drove it from Orpheus. It pulls to the left."
+    },
+    {
+     "who": "ELI",
+     "text": "I told you."
+    },
+    {
+     "who": "BIANCA",
+     "text": "I wanted to find out."
+    },
     {
      "who": "BIANCA",
      "text": "There's a crab claw in the ashtray."
@@ -2941,18 +2998,18 @@
     },
     {
      "cue": "two-keys",
-     "note": "She looks from one hand to the other.",
+     "note": "She drops his keys in his hand and takes the bike's.",
      "pause": 1400
     },
     {
      "who": "BIANCA",
-     "text": "Car or bike?"
+     "text": "Leave the bike. You're in the car."
     }
    ],
    "repeat": [
     {
      "who": "BIANCA",
-     "text": "I couldn't either."
+     "text": "Mind the claw."
     }
    ]
   },
@@ -2963,23 +3020,23 @@
    "lines": [
     {
      "who": "ARIA",
-     "text": "You changed."
+     "text": "You lost the tie."
     },
     {
      "who": "ELI",
-     "text": "It's a tux."
+     "text": "Scarlett said."
     },
     {
      "who": "ARIA",
-     "text": "Did Vera see it?"
+     "text": "We saw you on the landing."
     },
     {
      "who": "ELI",
-     "text": "Yeah."
+     "text": "Everybody waved."
     },
     {
      "who": "ARIA",
-     "text": "What'd she say?"
+     "text": "Alexander waved. What'd she say?"
     },
     {
      "who": "ELI",
@@ -3013,23 +3070,43 @@
     },
     {
      "who": "ARIA",
-     "text": "We've met."
+     "text": "We've met. Last night, at Altair."
+    },
+    {
+     "who": "ARIA",
+     "text": "That's Gemma. From Siberia."
     },
     {
      "who": "GEMMA",
-     "text": "He rode one of mine."
+     "text": "He rode one of my bikes round the docks."
     },
     {
      "who": "CORALIE",
-     "text": "I fed him!"
+     "text": "I fed him lunch! At the beach!"
     },
     {
      "who": "GRANT",
-     "text": "So did I."
+     "text": "Then I fed him again. At the vineyard."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "I raced him home after."
+    },
+    {
+     "who": "SCARLETT",
+     "text": "I just raced him here."
+    },
+    {
+     "who": "CORALIE",
+     "text": "We should do this every weekend."
+    },
+    {
+     "who": "ARIA",
+     "text": "We do."
     },
     {
      "who": "LEONARDO",
-     "text": "Fine. Then I have a speech."
+     "text": "Fine. Everybody's met. Then I have a speech."
     },
     {
      "who": "ARIA",
@@ -3070,7 +3147,7 @@
   {
    "id": "sat-wheres-vera",
    "step": "leo",
-   "when": "Outside Altair. Everyone is going in. Scarlett has already taken the black helmet and the bike; he did not hear her. He still has her gloves on.",
+   "when": "Outside Altair, the cars and bikes at the kerb. Everyone is going in. Eli still has Scarlett's gloves on.",
    "lines": [
     {
      "who": "ELI",
@@ -3434,7 +3511,7 @@
   {
    "id": "sat-gates-won",
    "step": "virgo",
-   "when": "The front gates, dark. He won, so she has to tell him. She holds the tag where the moon gets it.",
+   "when": "The Lodge Gate, dark. He won, so she has to tell him. She holds the tag where the moon gets it.",
    "lines": [
     {
      "who": "VERA",
@@ -3478,7 +3555,7 @@
   {
    "id": "sat-gates-lost",
    "step": "virgo",
-   "when": "The front gates, dark. He lost.",
+   "when": "The Lodge Gate, dark. He lost.",
    "lines": [
     {
      "who": "ELI",

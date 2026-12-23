@@ -8,6 +8,8 @@ const ROUTE={id:'sagittarius',title:'SAGITTARIUS',place:'The Coast Highway',regi
  cars:[{driver:'eliday'},{driver:'coralie'}],
  // on foot (castkit/race.py)
  walkers:[{driver:'v_eli'},{driver:'v_coralie'},{driver:'v_grant'},{driver:'v_alexander'}],
+ // standing in the student car park at the end (school.js YARDCARS): Charlie's coupe, Sebastian's tourer (Grant's car at the vineyard is a tourer too), Tripp's M6
+ parked:[{mesh:'coupe'},{mesh:'tourer'},{mesh:'v10'}],
  startX:-1.75,corner:PACE,flyby:7.4,stop:SG.stop,air:s=>[1600,.72,.62,.52],half:s=>wideAt(s),
  sections:[[0,'Sterling Vineyard'],[SG.lane,'Arroyo Grade'],[SG.junc,'Highway 1'],[CREEK.s-200,'Salmon Creek'],[GAS.s-300,'Gull Rock'],[SG.bay,'The Bay Road'],[SG.climb,'School Hill'],[SG.gates,'Redwood Academy']],
  checkpoints:[SG.junc+200,4600,CREEK.s+300,GAS.s+200]};

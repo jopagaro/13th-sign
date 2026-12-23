@@ -46,11 +46,15 @@ def make_scene(name):
     return adapt.wrap(scene)
 
 code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(make_scene(k) for k in only)
-libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','systems/saturday.js','writing/friday-afternoon/dialogue-friday-afternoon.js','writing/saturday/dialogue-saturday.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
+libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','systems/saturday.js','opening/satend-steps.js','writing/friday-afternoon/dialogue-friday-afternoon.js','writing/saturday/dialogue-saturday.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
 # the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
 gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
 from courtyard.daypack import day_assets
 yard={'cars':{k:{'info':json.loads(read('courtyard/media/%s.json'%k)),'bin':gz('courtyard/media/%s.bin'%k)} for k in ('porsche','sedan','suv','v10','coupe','tourer')}}   # the last three: Tripp's, Charlie's and Sebastian's, on Saturday (saturday.js; courtyard/src/race_car.py)
+from bike import yard_bike                      # Theo's silver motorcycle, parked in the student car park all Saturday (saturday.js carPark): the game's own superbike as Siberia has it
+_bi,_bb=yard_bike(root);yard['cars']['bike']={'info':_bi,'bin':base64.b64encode(gzip.compress(_bb,9,mtime=0)).decode()}
+from quadprops import quad_props               # Saturday morning on the quad: the Keep Off the Grass board in Ashby's hands, its empty post, the M6's tyre marks
+for _k,(_i,_b) in quad_props().items():yard['cars'][_k]={'info':_i,'bin':base64.b64encode(gzip.compress(_b,9,mtime=0)).decode()}
 yard.update(day_assets(root))
 C=json.loads(read('entercar/media/entercar.json'));raw=(root/'courtyard/media/hero.anim').read_bytes();n0=len(raw)//(info['bones']*48);assert gzip.decompress(base64.b64decode(z['anim']))==raw
 for c in (C['in'],C['out']):info['clips'][c['clip']]=[n0+c['first'],c['frames']];info['dur'][c['clip']]=c['dur']
@@ -72,10 +76,12 @@ if cast:
         z.update(nbin=people['eli']['night'].pop('bin'), nmorph=people['eli']['night'].pop('morph'), eanim=people['eli'].pop('anim'), vmorph=people['vera'].pop('morph'), **{k+'morph': people['cast'][k].pop('morph') for k in ('s', 't')})
         if 'tux' in people['eli']:
             z.update(xbin=people['eli']['tux'].pop('bin'), xmorph=people['eli']['tux'].pop('morph'))   # Eli in black tie (people.js: director.tux)
+        if 'open' in people['eli']:
+            z.update(obin=people['eli']['open'].pop('bin'), omorph=people['eli']['open'].pop('morph'))   # the bow tie off, the collar open (people.js: director.tux===3)
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js','blacktie.js') if (r/p).exists())   # they hook into main.js (HOOKS)
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js','blacktie.js','satend.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
 # Elliot is in the corridor at night too (people.py): who he is first, then the rest

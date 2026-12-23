@@ -714,7 +714,7 @@
       },
       {
        "who": "TRIPP",
-       "text": "That's nice of her. She's like that. Last year it was otters."
+       "text": "That's nice of her. She likes a project. Last year it was otters."
       }
      ],
      "once": true
@@ -1706,7 +1706,7 @@
      "lines": [
       {
        "who": "ELLIOT",
-       "text": "Is Thorne in there?"
+       "text": "Is Jasper in there? My roommate."
       },
       {
        "who": "ELI",
@@ -1714,7 +1714,7 @@
       },
       {
        "who": "ELLIOT",
-       "text": "Is he saying arm?"
+       "text": "Is he telling people Vera wrote her number on your arm?"
       },
       {
        "who": "ELI",
@@ -2345,7 +2345,7 @@
     },
     {
      "who": "RHYS",
-     "text": "Teddy. It's 2006."
+     "text": "Teddy. Look where you are."
     },
     {
      "who": "TEDDY",

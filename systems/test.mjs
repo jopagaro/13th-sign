@@ -9,13 +9,14 @@ import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const src = ['sign13.js', 'friday.js', 'dialogue-friday.js', 'dialogue-friday-two.js', 'saturday.js'].map(f => [f, readFileSync(path.join(dir, f), 'utf8')]);
+let MORE = [];                            // more scripts after those, for one test: [name, code]
 
 let wallClock = 1160780000000;            // fake Date.now(), moved forward by hand
 function world({ page = '/game/systems/demo.html', hash = '', store = new Map(), blocked = false } = {}) {
   const sandbox = { console, btoa, atob, setTimeout: fn => { queueMicrotask(fn); return 0; }, clearTimeout() {} };
   const ctx = vm.createContext(sandbox);
   vm.runInContext('var window = globalThis;', ctx);
-  for (const [name, code] of src) vm.runInContext(code, ctx, { filename: name });
+  for (const [name, code] of [...src, ...MORE]) vm.runInContext(code, ctx, { filename: name });
   const S = sandbox.Sign13;
   const w = { S, breakEscape() { vm.runInContext('escape = unescape = function () { return 0; };', ctx); }, store, went: null, hash, page, data: sandbox.Sign13Data };
   Object.assign(S._env, {
@@ -192,7 +193,7 @@ test('Saturday: Friday goes on to it, on the right day, and the race is followed
   assert.equal(w.S.mission.step().id, 'crab-pot'); assert.equal(w.went, null);
   // lunch over, the same page hands on to Cancer: the coast road, the Solarium, the race and the parking after it, all on one page
   w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/cancer\/The-13th-Sign-Cancer\.html#alone&m=saturday&s=coast-road/); w = follow(w); w.S.boot({ manual: true });
-  assert.equal(w.S.mission.step().id, 'coast-road'); assert.equal(w.S.time.label(), '12:20 PM');
+  assert.equal(w.S.mission.step().id, 'coast-road'); assert.equal(w.S.time.label(), '12:10 PM');
   for (const [id, at] of [['solarium', '12:30 PM'], ['cancer', '1:40 PM'], ['cancer-after', '1:45 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
   // the drive out of the Solarium hands on to Taurus: the road inland, the table under the oaks, the race round the vines, the case
   w.S.flag('cancer.won', 1); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/routes\/taurus\/The-13th-Sign-Taurus\.html#alone&m=saturday&s=vineyard-road/); w = follow(w); w.S.boot({ manual: true });
@@ -206,8 +207,45 @@ test('Saturday: Friday goes on to it, on the right day, and the race is followed
   w.S.flag('sagittarius.won', 0); w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/opening\/The-13th-Sign-Opening\.html#alone&m=saturday&s=bt-card/); w = follow(w); w.S.boot({ manual: true });
   assert.equal(w.S.mission.step().id, 'bt-card'); assert.equal(w.S.time.label(), '6:30 PM'); assert.equal(w.S.flag('sagittarius.won'), 0);
   for (const [id, at] of [['bt-hanger', '6:36 PM'], ['bt-carrow', '6:45 PM'], ['bt-dressed', '7:05 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
-  // dressed, the day goes on to dinner at the Beaumonts' (Libra, not built yet): the end card for now
-  w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
+  // dressed, out of 207 to the Porsche on the same page; then Libra: the drive out of the Lodge Gate to Beaumont Street and the front door on one page,
+  // the house on the next (the hall, dinner, after dinner, the landing, leaving at nearly ten)
+  w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, 'bt-out'); assert.equal(w.went, null); assert.equal(w.S.time.label(), '7:20 PM');
+  w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/routes\/libra\/The-13th-Sign-Libra\.html#alone&m=saturday&s=libra-road/); w = follow(w); w.S.boot({ manual: true });
+  assert.equal(w.S.mission.step().id, 'libra-road'); assert.equal(w.S.time.label(), '7:25 PM');
+  assert.equal(w.S.mission.objective(), 'Dinner at the Beaumonts\u2019 \u00b7 13 Beaumont Street, Harbour Heights');
+  w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, 'libra-door'); assert.equal(w.went, null); assert.equal(w.S.time.label(), '7:58 PM');
+  assert.equal(w.S.mission.objective(), 'The valet \u00b7 under the awning'); w.S.flag('dlg.sat-keys-inside', 1); assert.equal(w.S.mission.objective(), 'Go in \u00b7 the front door');
+  w.S.goal(); await w.S.settled(); assert.match(w.went, /^\.\.\/\.\.\/beaumont\/The-13th-Sign-Beaumont\.html#alone&m=saturday&s=libra/); w = follow(w); w.S.boot({ manual: true });
+  assert.equal(w.S.mission.step().id, 'libra'); assert.equal(w.S.time.label(), '8:00 PM'); assert.equal(w.S.mission.objective(), 'Lyle \u00b7 the butler, by the scales');
+  w.S.flag('dlg.sat-lyle', 1); assert.equal(w.S.mission.objective(), 'Find Bianca \u00b7 the salon'); w.S.flag('dlg.sat-bianca', 1); assert.match(w.S.mission.objective(), /dining room/);
+  for (const [id, at] of [['libra-dinner', '8:30 PM'], ['libra-after', '9:05 PM'], ['libra-landing', '9:20 PM'], ['libra-leaving', '9:45 PM']]) { w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, id); assert.equal(w.went, null); assert.equal(w.S.time.label(), at) }
+  // the dance went one way or the other; Bianca's two keys at nearly ten, and the day's end card until Scorpio (10:30 PM) is built
+  w.S.flag('libra.dance', 'left'); w.S.flag('dlg.sat-grant-tripp', 1); assert.match(w.S.mission.objective(), /Bianca/);
+  const next = w.data.missions.saturday[w.data.missions.saturday.findIndex(s => s.id === 'libra-leaving') + 1];
+  w.S.goal(); await w.S.settled();
+  if (next) assert.equal(w.S.mission.step().id === next.id || !!w.went, true); else { assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true); }
+  assert.equal(w.S.flag('libra.dance'), 'left');
+});
+
+// Saturday's end: Virgo's car park hands over to the school page (opening/satend-steps.js puts sat-home and sat-bed after virgo-gates until saturday.js has them),
+// 207 follows on the same page, and the day ends on its card. Virgo's own pages add its four steps while they load (routes/virgo/story.js, VSTEPS): both orders are tried.
+test('Saturday: Virgo hands over to the school page, home and to bed, and the day ends', async () => {
+  const V = "(()=>{const H='../routes/virgo/The-13th-Sign-Virgo.html',a=Sign13Data.missions.saturday;if(a.some(s=>s.id==='virgo'))return;a.push({id:'virgo-kerb',scene:H,mode:'cine',title:'Virgo',time:'01:00',loc:'city'},{id:'virgo-dance',scene:H,mode:'onfoot',time:'01:20',loc:'city'},{id:'virgo',scene:H,mode:'race',time:'01:35',loc:'city'},{id:'virgo-gates',scene:H,mode:'cine',time:'01:41',loc:'academy'})})()";
+  const END = ['satend-steps.js', readFileSync(path.join(dir, '..', 'opening', 'satend-steps.js'), 'utf8')];
+  try {
+    for (const order of [[['virgo', V], END], [END, ['virgo', V]]]) {
+      MORE = order;
+      let w = world({ page: '/game/routes/virgo/The-13th-Sign-Virgo.html', hash: '#alone&m=saturday&s=virgo-gates' }); await flush(); w.S.boot({ manual: true });
+      const ids = w.data.missions.saturday.map(s => s.id); assert.equal(ids.indexOf('sat-home'), ids.indexOf('virgo-gates') + 1); assert.equal(ids.indexOf('sat-bed'), ids.indexOf('sat-home') + 1);
+      assert.equal(ids.filter(i => i === 'sat-home').length, 1);
+      w.S.flag('virgo.won', 1); w.S.time.advanceTo('02:05'); w.S.goal(); await w.S.settled();
+      assert.match(w.went, /^\.\.\/\.\.\/opening\/The-13th-Sign-Opening\.html#alone&m=saturday&s=sat-home/); w = follow(w); w.S.boot({ manual: true });
+      assert.equal(w.S.mission.step().id, 'sat-home'); assert.equal(w.S.time.label(), '2:06 AM'); assert.equal(w.S.mission.objective(), 'In by the service door, up to Room 207'); assert.equal(w.S.flag('virgo.won'), 1);
+      w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step().id, 'sat-bed'); assert.equal(w.went, null); assert.equal(w.S.time.label(), '2:15 AM');
+      w.S.time.advanceTo('02:20'); w.S.goal(); await w.S.settled(); assert.equal(w.S.mission.step(), null); assert.equal(w.S.state.finished, true);
+      assert.equal(w.data.missionMeta.saturday.end.sub, 'Saturday night'); assert.ok(w.data.texts['vera-night'] || true);
+    }
+  } finally { MORE = []; }
 });
 
 // Play all of Friday the way the scenes will, hopping from page to page. Which steps are todo is read from

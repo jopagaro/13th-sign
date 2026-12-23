@@ -10,7 +10,7 @@ The approved Ridge Gate race, generalised. A road supplies `world.js` and `landm
 4. `drawEnvironment(s,x,yaw,b,bx,by,t,brake)`, `at`, `heading`, `height`, `surface`, `track`, `roadStart`, `finish`, `signs()` and `buildRoad()` must exist, as in the base. `b` is -10000 when no original rival bike is on the road. Extend `track` at least 120 m beyond `finish`.
 5. A road in more files lists them in `files.txt`, in loading order, e.g. `route academy tunnels bridge city world pass build`. They take the place of `landmarks world`; `ROUTE` may be in any of them. They load after engine.js and before bike.js and race.js.
 6. Optional functions a road may define: `setupRoute()` runs once when the page opens, before `signs()` and `buildRoad()` (make extra textures here; may be async); `parkedInView()` returns parked cars to draw with the traffic's shader, `[{m:CARMESH[name],k:'car',s,M,d:distance,vis:1,paint,brake:0,steer:0,lean:0}]`; `beaconSeen(p)`.
-7. Do not reuse these top-level names: RIDER RB riderBones VT BIKE CARMESH KD ME PAINTS RIGS RT dirPool fleet fleetDraw fleetList fxBuf fxPr fxVao gridS guidePace holdEnd kitCars meshVao nextRival ordinal paintOf reach rivalView roadFX rollTo sightline standings stay streetMesh thread touchPlayer trafficCars tunnelAt verdict.
+7. Do not reuse these top-level names: RIDER RB RIMS riderBones VT BIKE CARMESH KD ME PAINTS RIGS RT dirPool fleet fleetDraw fleetList fxBuf fxPr fxVao gridS guidePace holdEnd kitCars meshVao nextRival ordinal paintFinish paintOf reach rivalView roadFX rollTo sightline standings stay streetMesh thread touchPlayer trafficCars tunnelAt verdict.
 
 A countdown, guide car, parking bay or destination HUD written for one road should be removed: the kit has them.
 
@@ -73,6 +73,18 @@ const ROUTE={id:'to-siberia',title:'ALTAIR TO SIBERIA',place:'Downtown',when:'Sa
 
 Files in the format of `wt-game/cars` (`name.json` + `name.dat`) need no code: write `mesh:'name'` (or list it in `traffic.kinds`). `pack.py` finds them in the road's `media/` or `wt-game/cars/media/`, and the model brings its own lamps, wheel size and steering hubs. Give no `color` to keep the model's own paint. Static models go in `cars.json`/`cars.bin` with a row in `CARMESH` (engine.js) for the lamps. Built-in names: `e911`, `996`. Default traffic is `saloon`, `offroad` and `taxi`, whose wheels turn. `sedan`, `suv` and `towncar` are the static cars shared with the street scenes: fine parked, wrong when moving. They are packed only when a road names them.
 
+**Paint finish.** A paint may carry a finish: `paintFinish([r,g,b],{flake,size,pearl,rims,chrome})` (engine.js) returns the colour with `.finish`, and it goes wherever a paint goes: an opponent's `color`, a parked car's `paint` in `parkedInView()`. All fields are optional; a paint without a finish draws exactly as before.
+
+| Field | Meaning |
+| --- | --- |
+| `flake` | Metallic, 0 to 1 (.5 is a usual metallic): a sheen of the paint's own colour round the mirror direction, a little darker at grazing angles, and flakes that glint in the sun's or a lamp's highlight. Each flake is a cell of the car's own space, so the glints stay put on the body; where a cell is smaller than a pixel they give way to their average, so a car further off has the sheen and no grain |
+| `size` | Flake cell in mm (2.5) |
+| `pearl` | `[r,g,b,amount]`: the colour the paint turns towards at grazing angles (amount .35) |
+| `rims` | `'dark'`, `'gunmetal'` (painted, satin), `'silver'` (bare metal), or `[r,g,b,gloss]` (gloss 0 to 1 painted, 2 bare metal). The wheels are the children of a `Hub` in a model, parts 3, 5, 7, 9 of the 911 rig; static cars (`cars.bin`) have none |
+| `chrome` | `true`: brightwork (material 2: window frames, grille, lamp rings, bumper strips) as chrome. No model has a separate strake material: Aria's strakes are body paint and dark material 0 |
+
+With a finish the body's own dark tones (shut lines, vents and the strakes' inserts, materials 0 and 1 in the model's own colour) take a dark shade of the new paint, so a silver `aria` has no red lines. By night the kit lights the flakes itself; by day a road's `dayCar` adds them with one line, as in `../routes/taurus/day.js`: `#ifdef PAINT_FINISH` / `if(k==4)o+=paintFlake(b,N,V,sunDir,sunColour*shadow);` / `#endif` (rider.js compiles `dayCar` too, without it). Used for Grant's Vanquish (`VANQ`, taurus/people.js) and Alexander's GT (`GTSILVER`, sagittarius/story.js). The player's own car (drawn by `pose()`) takes no finish: Eli's red 911 is as approved.
+
 **Cost.** Measured on an M5 with eight times the Keep Up road's traffic (about 75 cars within 460 m, 25 to 55 drawn): 12 to 18 ms a frame with a forced read-back, against 8 to 17 without the crowd.
 
 ## Hand-off
@@ -82,7 +94,7 @@ Files in the format of `wt-game/cars` (`name.json` + `name.dat`) need no code: w
 ## What changed from the base
 
 - **race.js** New: PAINTS, paintOf, RT, ME, tunnelAt, KD, reach, rivalView, trafficCars, thread, guidePace, gridS, rollTo, holdEnd. Changed: `fresh` (opponents in `r.o`, traffic in `r.tr`; `r.b r.bx r.bv r.by r.lean` still read and write the first opponent), `raceStep`, `take`.
-- **engine.js** Changed: `meshes` (rest pose), vehicle shader (`paint`, `suit`, `ly`), `pose` (argument `slot`, draws the fleet). New: CARMESH, RIGS, meshVao, streetMesh, kitCars, fleet, sightline, fleetDraw, fxPr, dirPool, roadFX.
+- **engine.js** Changed: `meshes` (rest pose), vehicle shader (`paint`, `suit`, `ly`, `finish`, `pearl`, `rim`), `pose` (argument `slot`, draws the fleet). New: CARMESH, RIGS, RIMS, paintFinish, meshVao, streetMesh, kitCars, fleet, sightline, fleetDraw, fxPr, dirPool, roadFX.
 - **main.js** Changed: `setup`, `start`, `command`, `point`, `putBack`, `leave`/`depart`, `pollPad`, `run`, `loop`. New: nextRival, stay. Gone: the global `checkpoints` (now `RT.checkpoints`).
 - **ui.js** Changed: `mist`, `lightFX`, `movie`, `mapHUD`, `raceUI`, `countdown`, `home`, `result`, `splitHUD`, `parkCard`, `paint`. New: ordinal, verdict, standings.
 - **sound.js** Changed: `soundStart` (third engine voice, only where there are other cars), `score` (no beeps in a cruise), `soundTick`.

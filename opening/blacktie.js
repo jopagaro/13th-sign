@@ -40,7 +40,7 @@ const BlackTie=(()=>{
 
  // ================= the quad: Mrs. Caldwell at North Hall's front doors =================
  let mrsC=null;
- function yardPeople(){if(mrsC||!Y)return;mrsC=Object.assign(Y.makeChar(-21.05,.98,PI/2+.35,look(Y,'caldwell')),{home:PI/2+.35,clip:'idle',still:1,led:1});Y.chars.push(mrsC);if(said('sat-card'))mrsC.gone=1}
+ function yardPeople(){if(mrsC||!Y)return;mrsC=Object.assign(Y.makeChar(-21.05,.98,PI/2+.35,look(Y,'caldwell')),{home:PI/2+.35,clip:'idle',still:1,led:1});Y.chars.push(mrsC);if(said('sat-card')||stp()!=='bt-card')mrsC.gone=1}
  async function cardTalk(){busy=true;K.hush();const p=Y.player;go(p,[[-19.25,-.85]],-PI/2+.55,1.2);cam({eye:[-16.9,-1.55,1.72],at:[-20.5,.45,1.38],fov:.74},1.6);await wait(900);
   await K.talk('sat-card',{'MRS. CALDWELL':mrsC},{cue:{card(){showCard(1);$S.after(5200,()=>showCard(0))}}});showCard(0);
   camBack(1.3);busy=false;
@@ -52,7 +52,10 @@ const BlackTie=(()=>{
  let B=null;
  function friends(){if(B||!R)return;const L=[R.npcs,R.chars],put=(n,as,x,y,h,clip)=>{const k=Object.assign(R.makeChar(x,y,h,look(R,n,as)),{home:h,clip,still:1,led:1});for(const l of L)l.push(k);return k};
   B={CHARLIE:R.npcs[0],DARIUS:put('darius','darius',2.72,3.9,1.45,'idle'),JULIAN:put('julian_night','julian',4.62,1.2,-.85,'idle')};
-  Object.assign(B.CHARLIE,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit',led:1,halfRed:1})}   // exactly half red, a straight line down the middle of his face (SCRIPT.md, sat-hanger): crowd.glsl.js
+  Object.assign(B.CHARLIE,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit',led:1,halfRed:1});charlieDay()}   // exactly half red, a straight line down the middle of his face (SCRIPT.md, sat-hanger): crowd.glsl.js
+ // Charlie changed into his day clothes at the Solarium (../routes/cancer) and is still in them: people.js dresses the room's Charlie in last night's when Eli's clothes
+ // change (dress()), so he is put back in these whenever that has happened
+ let CDAY=null;function charlieDay(){if(!B||!R)return;if(!CDAY){const {outfit,face,hairdo,tall}=R.castLook('charlie');CDAY={outfit,face,hairdo,tall}}if(B.CHARLIE.outfit!==CDAY.outfit)Object.assign(B.CHARLIE,CDAY)}
  const roomTalk=(id,cue={})=>{const quiet=()=>{for(const k in B)pose(B[k],/^sit/.test(B[k].clip)?'sit':'idle')};return $S.dialogue.play(id,{onLine(who,l){if(l&&l.cue&&cue[l.cue]){cue[l.cue]();return}quiet();const n=B[who];if(n)pose(n,/^sit/.test(n.clip)?'sittalk':'talk')}}).then(()=>{quiet();$S.save()})};
  async function hanger(){busy=true;$S.mission.objective(null);const p=R.player;go(p,[[3.95,4.05]],-1.69,1.1);cam(RV.all,1.8);await wait(1300);
   await roomTalk('sat-hanger',{closet(){cam(RV.closet,1.4);doorSound('open',{gain:.25})},note(){},quiet(){cam(RV.boys,2.2)}});
@@ -178,12 +181,12 @@ const BlackTie=(()=>{
   free();busy=false;caught=null;grace=2.5;makeSim()}
 
  // ---------- the hall's mode while Black Tie is on: the people, the eye, the words ----------
- const MODE={stairs:false,held:0,day:false,get dusk(){return stp()!=='bt-dressed'},setup(){},start(){},
+ const MODE={stairs:false,held:0,day:false,get dusk(){return stp()!=='bt-dressed'&&stp()!=='bt-out'},setup(){},start(){},
   hint(){if(mode!=='carrow'||!sim)return '';const h=H.NIGHT.hint.call({sim});return h},
   update(dt){const p=H.player;if(ghost){p.x=ghost.x;p.y=ghost.y;p.h=ghost.h;p.vx=p.vy=0;p.v=ghost.v||0}},
   hud(dt){const p=H.player,low=p.z<-1.6,$=H.$;$('clock').textContent=' \u00b7 '+$S.time.label();
    if(mode==='carrow'&&out&&!busy){H.NIGHT.hud.call(eye_,dt)}else{$('eye').style.opacity=0}
-   $('goal').textContent=mode!=='carrow'?(low?'Up the stairs to Room 207':''):flag('bt.tux')?(low?'Out the front door':'Down the stairs'):low?(ash.writing?'Up the stairs':ash.up?'Ashby is looking up':'Ashby is writing'):fitz.ph==='gone'?'Your tux \u00b7 at Fitz\u2019s door':'Fitz \u00b7 '+far2(p,G_FITZ[0],G_FITZ[1]).toFixed(0)+' m'}};
+   $('goal').textContent=mode!=='carrow'?(low&&stp()!=='bt-out'?'Up the stairs to Room 207':''):flag('bt.tux')?(low?'Out the front door':'Down the stairs'):low?(ash.writing?'Up the stairs':ash.up?'Ashby is looking up':'Ashby is writing'):fitz.ph==='gone'?'Your tux \u00b7 at Fitz\u2019s door':'Fitz \u00b7 '+far2(p,G_FITZ[0],G_FITZ[1]).toFixed(0)+' m'}};
  const eye_={get out(){return out},held:0,lv:'',get she(){const p=H.player;return p.z<-1.6?C.ASHBY:far2(p,C.BROOKS.x,C.BROOKS.y)<far2(p,C.TRIPP.x,C.TRIPP.y)?C.BROOKS:C.TRIPP}};
  function hallStep(dt,p){let t=null;if(mode!=='carrow'||!C)return null;
   eyes(dt);
@@ -211,13 +214,13 @@ const BlackTie=(()=>{
   // in the quad with both doors shut, the doorway goes to whichever house he is after
   if(a.name==='yard'&&!d.isOpen&&!o.to)setMode(stp()==='bt-carrow'&&!flag('bt.tux')?'carrow':'north')}
  // which side of a door he is heading for, so that it shuts behind him once he is through (main.js)
- function left(k,a){const st=stp(),n=a.name;if(k==='r7')return n===(st==='bt-hanger'?'hall':'room');
+ function left(k,a){const st=stp(),n=a.name;if(k==='r7')return n===(st==='bt-hanger'||st==='bt-out'?'hall':'room');
   const inward=st==='bt-card'||st==='bt-carrow'&&(mode==='carrow')!==!!flag('bt.tux');return n===(inward?'hall':'yard')}
 
  // ================= what he is after =================
  let shown='';
  function aim(a,p){const n=a.name,st=stp();if(busy||director.hushed)return null;
-  if(st==='bt-card'){if(!said('sat-card'))return n==='yard'&&mrsC?['Mrs. Caldwell has something for you \u00b7 North Hall\u2019s front doors',[mrsC.x,mrsC.y,2.1],'Mrs. Caldwell']:['Mrs. Caldwell has something for you',null];
+  if(st==='bt-card'){const O='Mrs. Caldwell has something for you \u00b7 North Hall\u2019s front doors';if(!said('sat-card'))return n==='yard'&&mrsC?p.y<-22?[O,[0,-20,3.2],'The arch']:[O,[mrsC.x,mrsC.y,2.1],'Mrs. Caldwell']:['Mrs. Caldwell has something for you',null];
    return ['Go up to Room 207 \u00b7 Darius is waiting to dress you',n==='yard'?[-21.4,0,2.6]:n==='hall'&&p.z>-.5?[H.DW,32.5,2.2]:null,n==='yard'?'North Hall':'207']}
   if(st==='bt-hanger'){if(!said('sat-hanger'))return null;if(n==='room'&&!said('sat-julian-calls'))return ['Julian has an idea \u00b7 talk to him',[B.JULIAN.x,B.JULIAN.y,2.0],'Julian'];
    return ['Get your tux back from Fitz \u00b7 Carrow House, across the quad',n==='room'?[4.1,5.5,2.2]:n==='hall'?null:null,'Out']}
@@ -227,6 +230,11 @@ const BlackTie=(()=>{
    if(n==='hall'&&mode==='carrow'){if(p.z<-1.6)return [ash.writing?'Up the stairs while Ashby writes it down':'Get past Ashby to the stairs \u00b7 or talk your way past him',ash.writing?[-6.35,-2.2,1.6]:null,'Stairs'];
     if(fitz.ph==='gone')return ['Take your tux while Fitz is at the window',[TUX[0],TUX[1],.6],'Your tux'];
     if(p.y<29.5)return ['Fitz has your tux \u00b7 his door is past the common room \u00b7 crouch (C) by the far wall',null];return ['Text Julian when you\u2019re outside Fitz\u2019s door',[C.FITZ.x,C.FITZ.y,2.1],'Fitz']}}
+  // dressed: out of 207, down North Hall's stairs, out of its front doors, across the quad and through the arch to the Porsche
+  if(st==='bt-out'){if(Y.CAR&&Y.CAR.busy)return null;const O='Dinner at the Beaumonts\u2019 \u00b7 the Porsche, in the student car park';
+   if(n==='room')return [O,[4.1,5.5,2.2],'Out'];
+   if(n==='hall')return p.z>-.5?[O,[-5.6,1.9,1.4],'Stairs']:[O,[H.OUTX,H.YE+.2,H.FL+2.5],'North Hall\u2019s front doors'];
+   if(n==='yard')return p.y>-21.5?[O,[0,-20,3.2],'The arch']:[O,[-10.9,-48.2,1.75],'Porsche']}
   return null}
 
  // ================= hooks =================
@@ -239,7 +247,20 @@ const BlackTie=(()=>{
   if(d.name==='207'&&n==='room'){if(st==='bt-card'&&said('sat-card')){$S.goal();hanger()}else if(st==='bt-carrow'&&flag('bt.tux')){$S.goal();dressed()}}
   if(d.name==='out'&&n==='yard'&&st==='bt-hanger'&&said('sat-hanger')){K.clock(18,45);$S.goal()}
   return true});
- HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);
+ // ---------- 7:20, dressed: out to the Porsche (bt-out). The hall is North Hall's and stays so: nothing of Carrow House or the stealth runs. The car answers his key
+ // (the quad's own: scenes.yard.byCar), getting in is the quad's, and the camera rising to the tower is main.js's crane, as on Friday night; then the quad hands over ----------
+ let outOn=false;
+ function outStart(){outOn=true;director.tux=true;scenes.yard.byCar=true;if(H){setMode('north');H.SPOTS.length=0}
+  if(B&&walking(B.DARIUS)===false&&far2(B.DARIUS,2.72,3.9)>.2)go(B.DARIUS,[[2.72,3.9]],1.45,.9)}   // Darius steps back out of his way to the door
+ // ---------- the light goes with the story's clock: dusk at half past six, deeper by seven, night by twenty past (the quad: courtyard/layout.js HOURS.dusk
+ // going over to HOURS.night; Room 207's window by its own hours, day.js). It follows the clock slowly, so when the clock moves on the light never jumps ----------
+ let DUSK=null,dark=-1;
+ function light(dt,now){const m=(($S.time.get()%1440)+1440)%1440/60,k=Math.pow(Math.max(0,Math.min(1,(m-18.5)/.83)),1.6);   // 6:45 .15, 7:00 .42, 7:05 .56, 7:20 1
+  dark=now||dark<0?k:dark+(k-dark)*Math.min(1,dt*.1);
+  if(Y&&Y.HOURS){const D=Y.HOURS.dusk,N=Y.HOURS.night;if(!DUSK)DUSK=JSON.parse(JSON.stringify(D));for(const key of ['sunC','amb0','amb1','fog','glow','fogD','hill','zen','hor'])for(let i=0;i<3;i++)D[key][i]=mix(DUSK[key][i],N[key][i],dark);D.lamp=mix(DUSK.lamp,N.lamp,dark)}
+  if(R)scenes.room.hour=mix(18.5,20.4,dark)}
+ HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);light(dt);charlieDay();if(!outOn&&stp()==='bt-out')outStart();
+  if(B&&stp()==='bt-card')B.DARIUS.gone=said('sat-card')?0:1;   // Darius comes up to 207 once Mrs. Caldwell has told him ("Caldwell says you've got a black-tie thing"): not there before the card
   stepWalks(dt);stepCam(dt);
   for(const G_ of [B,C])for(const k in G_||{}){const c=G_[k];if(c.mixT<1)c.mixT=Math.min(1,c.mixT+dt/.45);if(!walking(c)&&c.home!==undefined&&!/^sit/.test(c.clip))c.h+=wrap(c.home-c.h)*ease(4,dt)}
   if(mrsC&&!walking(mrsC)&&!mrsC.gone)mrsC.h+=wrap(mrsC.home-mrsC.h)*ease(4,dt);
@@ -257,16 +278,19 @@ const BlackTie=(()=>{
 
  // ---------- where the page begins (main.js) ----------
  function begin(id){director.day=true;director.bt=true;
-  if(Y){Y.setHour(18.5);scenes.yard.schoolDay=true;if(Y.setWet)Y.setWet(0);Y.staticShadows()}
-  if(R){scenes.room.hour=18.5;scenes.room.mate=1}
+  if(Y){Y.setHour(18.5);scenes.yard.schoolDay=true;if(Y.setWet)Y.setWet(0);Saturday.carPark(Y,true)}   // the car park as the day has left it (saturday.js)
+  if(R)scenes.room.mate=1;
+  light(0,true);if(Y)Y.staticShadows();
   if(H){H.MODE=MODE;setMode(id==='bt-carrow'&&!flag('bt.tux')?'carrow':'north')}
-  director.tux=id==='bt-dressed'&&said('sat-dressed');
+  director.tux=id==='bt-out'||id==='bt-dressed'&&said('sat-dressed');
   const yardAt=(x,y,h)=>{Object.assign(Y.player,{x,y,z:0,h});Y.cam={camX:x,camY:y,camYaw:h,camPitch:.08};scene13('campus-night',{fade:2});return scenes.yard};
   const roomAt=(x,y,h)=>{R.reset();R.rise=1;Object.assign(R.player,{x,y,h,mixk:1});R.cam={camX:x,camY:y,camZ:0,camYaw:h,camPitch:.1};scene13('dorm-night',{fade:2});return scenes.room};
-  if(id==='bt-card'){if(said('sat-card'))return yardAt(-18.6,.2,-PI/2);return yardAt(17.6,-1.2,-PI/2)}
+  // 6:30: he has just put the Porsche in its bay (the Sagittarius page drives it there from the forecourt and hands over here): by its driver's door, facing the arch
+  if(id==='bt-card'){if(said('sat-card'))return yardAt(-18.6,.2,-PI/2);return yardAt(-9.4,-46.2,.35)}
   if(id==='bt-hanger'){const r=roomAt(4.1,4.5,PI);if(!said('sat-hanger'))$S.after(700,hanger);return r}
   if(id==='bt-carrow')return flag('bt.tux')?yardAt(8.5,-17.2,-PI/2-.6):yardAt(-18.4,-.6,PI/2+.35);
   if(id==='bt-dressed'){const r=roomAt(4.1,4.5,PI);if(!said('sat-dressed'))$S.after(700,dressed);else $S.after(1500,()=>$S.goal());return r}
+  if(id==='bt-out')return roomAt(4.05,3.3,0);                                     // dressed, the tie done, facing the door
   return yardAt(17.6,-1.2,-PI/2)}
  return {begin,left,get mode(){return mode},get C(){return C},get B(){return B},get sim(){return sim},get ash(){return ash},get room(){return room_},get fitz(){return fitz},get busy(){return busy},setMode,cam}})();
 window.BlackTie=BlackTie;

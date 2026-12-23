@@ -1,5 +1,5 @@
 // what joins what, and what happens on the way from the desk to the Porsche
-const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed','sat-morning','sat-quad','bt-card','bt-hanger','bt-carrow','bt-dressed'];
+const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed','sat-morning','sat-quad','bt-card','bt-hanger','bt-carrow','bt-dressed','bt-out','sat-home','sat-bed'];
 $S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?('../opening/'+(location.pathname.endsWith('/The-13th-Sign-Schoolwalk.html')?'The-13th-Sign-Schoolwalk.html':'The-13th-Sign-Opening.html')):s.scene;
 const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
@@ -41,7 +41,7 @@ const director={lapse:0,day:true,
   if(this.seated<1){this.seated=Math.min(1,this.seated+dt/.95);const k=1-this.seated,e=smooth(.1,1,k);p.x=B[0]+(A[0]-B[0])*e;p.y=B[1]+(A[1]-B[1])*e;p.mixk=smooth(0,.85,k);s.rise=k;return}
   p.x=B[0];p.y=B[1];
   if(D.r7&&D.r7.d.isOpen&&!bedtime.on){D.r7.swing(0);return}
-  if(this.home){if(!this.ending){this.ending=true;bedtime.lightsOut()}return}
+  if(this.home||this.satEnd){if(!this.ending){this.ending=true;if(this.satEnd)SatEnd.lightsOut();else bedtime.lightsOut()}return}
   // the light itself
   this.from??=Math.max(15.5,Math.min(17,$S.time.get()/60));this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=this.from+(22.6334-this.from)*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
   const now=Math.floor(h*60+1e-6);if(now!==$S.time.get()&&stp()==='hall')$S.time.set(now);s.$('now').textContent=$S.time.label();const c=document.querySelector('.s13-card .c');if(this.card&&c)c.textContent=$S.time.label();
@@ -51,7 +51,7 @@ const director={lapse:0,day:true,
  night(){if(!this.day)return;this.day=false;const H=at('hall'),R=scenes.room;R.hour=22.6334;R.mate=1;if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);this.rehearse=40;scenes.hall.look={eye:[1.2,32.5,1.6],at:[0,30,1.5],fov:.95};scenes.hall.pre=8}},
  // what the room's door and bed do
  room(dt,pad){const R=scenes.room,s=R.scene,p=s.player,$=s.$,st=stp();$('now').textContent=$S.time.label();let t='',act=null,key=true;
-  if(this.home){if(!R.sit&&!$S.busy&&!bedtime.on&&far(p,s.doorAt)>1){t='Get into bed';act=()=>this.sit()}}
+  if(this.home||this.satEnd){if(!R.sit&&!$S.busy&&!bedtime.on&&!this.hushed&&far(p,s.doorAt)>1){t='Get into bed';act=()=>this.sit()}}
   else if(R.sit){if(this.seated===1&&!this.quick&&this.lapse<.85&&seen())t='Skip'}
   else if(st==='hall'&&this.day&&!$S.busy){const [gone]=D.r7.d.isOpen?D.r7.d.local(R,p.x,p.y):[-9];if(gone<-1){t='Sit on your bed';act=()=>this.sit();if(p.v>.1)touched=performance.now();if(performance.now()-touched>2e4)act()}}
   else if(!this.day&&!D.r7.to&&far(p,s.doorAt)<1.15){if(st==='room'&&!$S.phone.delivered('vera-gates')){key=false;t=s.texting()?'Not yet. She is still texting':'Not yet. She has not texted'}else{t='Slip out';act=()=>this.slipOut()}}
@@ -74,13 +74,13 @@ const director={lapse:0,day:true,
  craning(){return !this.home&&!(this.cr&&this.cr.t>=CRANE+.25)},
  // ---------- every frame
  step(dt){this.crane(dt);bedtime.step(dt);this.quiet();const Yc=at('yard');if(Yc&&Yc.setHands)Yc.setHands(($S.time.get()%1440+1440)%1440/60);   // the tower clock reads the story's clock
-  if(active&&active.name==='yard'&&(!this.day||this.home)){const el=active.scene.$('place'),w='<b>Redwood Academy</b>'+yardWhere(active.scene.player)+' \u00b7 '+(this.home?'':'Friday ')+$S.time.label();if(el&&el.dataset.w!==w){el.dataset.w=w;el.innerHTML=w}}   // at night the words follow him through the archif(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
+  if(active&&active.name==='yard'&&(!this.day||this.home)){const el=active.scene.$('place'),w='<b>Redwood Academy</b>'+yardWhere(active.scene.player)+' \u00b7 '+(this.home||this.satEnd?'':'Friday ')+$S.time.label();if(el&&el.dataset.w!==w){el.dataset.w=w;el.innerHTML=w}}   // at night the words follow him through the archif(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
   for(const f of HOOKS.step)f(dt,a,p);
   if(schoolwalk&&schoolwalkStep(a,p))return;
   // a door shuts once he and the camera are well through it, and opens again if he turns back while it is still closing
   for(const k in D){const o=D[k],d=o.d;if(!d.isOpen||!cam||k==='r7'&&bedtime.on)continue;const [ds,dt_]=d.local(a,p.x,p.y),[cs]=d.local(a,cam[0],cam[1]),r=Math.hypot(ds,dt_);
-   const left=this.bt?BlackTie.left(k,a):this.home?(k!=='r7'?a.name==='hall':a.name==='room'):k==='en'?a.name==='hall':k==='out'?a.name==='yard':this.day&&!this.sat?a.name==='room':a.name==='hall';
+   const left=this.bt?BlackTie.left(k,a):this.home||this.satEnd?(k!=='r7'?a.name==='hall':a.name==='room'):k==='en'?a.name==='hall':k==='out'?a.name==='yard':this.day&&!this.sat?a.name==='room':a.name==='hall';
    let shut=!!(o.to&&left&&r>1.75||d.shut&&r>1.15);
    // the camera comes in after him, but while it would stand too close behind him there it stays in the doorway
    if(shut&&!d.shut&&r<3.4){d.shut=true;const c=a.scene.camera().eye;d.shut=false;if(Math.hypot(c[0]-p.x,c[1]-p.y)<1.9)shut=false}
@@ -102,7 +102,7 @@ const director={lapse:0,day:true,
     if(r<3.2&&!a.open.length){o.swing(1);doorSound('open',{heavy:o===D.out,gain:.6})}
    }
   }
-  else if(a.name==='yard'&&!this.bt&&scenes.hall&&D.out&&!D.out.d.isOpen&&r_(a,p)>4){delete D.out;freeScene(scenes.hall)}
+  else if(a.name==='yard'&&!this.bt&&!this.satEnd&&scenes.hall&&D.out&&!D.out.d.isOpen&&r_(a,p)>4){delete D.out;freeScene(scenes.hall)}
   if(a.name==='hall'){if(this.theo)this.theo.gone=1;const low=p.z<-1.6;if(this.low!==low){this.low=low;const f=s.$('floor');if(f)f.textContent=low?'ground floor':'second floor'}
    // the quad's working pictures are made while he is on the lower stairs; its doors open as he comes up to them
    if(s.MODE===s.OUTSIDE&&scenes.yard){if(this.down<1&&p.z<-1.2){this.down=1;prepareYard()}
@@ -125,7 +125,8 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  $S.boot({manual:true,fadeIn:false});$S.ui.fade(true,0);
  if(!$S.mission.here){const cur=$S.mission.step();if(cur&&!$S.state.finished&&!STEPS.includes(cur.id)){$S.go();return}$S.mission.start('friday')}
  const st=$S.mission.step(),id=st.id,in207=id==='hall'&&$S.flag('in207'),skipCard=st.nocard&&st.nocard($S);
- const bt=id.startsWith('bt-'),sat=id.startsWith('sat-')||bt,card={date:$S.time.dateLabel(),title:id==='classroom'||id==='room'||id==='sat-morning'||id==='bt-card'?st.title:id==='courtyard'||id==='sat-quad'||id==='bt-carrow'?'The quad':id==='bt-hanger'||id==='bt-dressed'?'Room 207':id==='service-entrance'?'Redwood Academy':schoolwalk&&id==='hall'&&!in207?'Teaching Wing':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
+ const satEnd=id==='sat-home'||id==='sat-bed';if(satEnd&&$S.time.get()<2*1440)$S.time.set(2*1440+$S.time.get()%1440);   // past midnight it is Sunday by the clock (as on Virgo's page)
+ const bt=id.startsWith('bt-'),sat=id.startsWith('sat-')||bt,card={date:$S.time.dateLabel(),title:id==='classroom'||id==='room'||id==='sat-morning'||id==='bt-card'?st.title:id==='courtyard'||id==='sat-quad'||id==='bt-carrow'?'The quad':id==='bt-hanger'||id==='bt-dressed'||id==='bt-out'||id==='sat-bed'?'Room 207':id==='service-entrance'||id==='sat-home'?'Redwood Academy':schoolwalk&&id==='hall'&&!in207?'Teaching Wing':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
  await new Promise(r=>setTimeout(r,480));
  SHARED.bin=await unzip(Z.bin);SHARED.anim=await unzip(Z.anim);SHARED.info=PACK.info;const im=SHARED.img=new Image;im.src=PACK.atlas;await im.decode();PACK.atlas=null;
  if(PACK.people)await People.load(PACK.people,Z,unzip);
@@ -133,7 +134,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(vera){vera.bin=await unzip(Z.vbin);vera.anim=await unzip(Z.vanim);if(Z.vmorph)vera.morph=await unzip(Z.vmorph)}
  const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim,...(window.People?{eli:People.data}:{})});
  const cast=window.People?People.cast:{};
- const need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room'],'sat-morning':['wing','hall','room','yard'],'sat-quad':['yard'],'bt-card':['hall','room','yard'],'bt-hanger':['hall','room','yard'],'bt-carrow':['hall','room','yard'],'bt-dressed':['hall','room','yard']}[id],made=[];
+ const need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room'],'sat-morning':['wing','hall','room','yard'],'sat-quad':['yard'],'bt-card':['hall','room','yard'],'bt-hanger':['hall','room','yard'],'bt-carrow':['hall','room','yard'],'bt-dressed':['hall','room','yard'],'bt-out':['hall','room','yard'],'sat-home':['hall','room','yard'],'sat-bed':['room']}[id],made=[];
  if(schoolwalk&&['classroom','hall'].includes(id)&&!in207)need.splice(1,0,'wing');
  const times=window.times={unpack:performance.now()-t0};
  if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H,...cast},{WRITING:PACK.hallWords})}
@@ -141,7 +142,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y,...(id==='classroom'||id==='hall'||id==='service-entrance'||sat?cast:{})})}   // coming home Theo waits in the car park; the hall holds the same set, so it costs nothing
  if(need.includes('wing'))await installSchoolwalk(hero,PACK,Z);
  PACK.zip=PACK.hall=PACK.yard=PACK.people=null;
- for(const n of need){scenes[n].home=id==='service-entrance';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
+ for(const n of need){scenes[n].home=id==='service-entrance'||id==='sat-home';await startScene(scenes[n]);made.push(scenes[n]);times[n]=scenes[n].ms|0;await new Promise(r=>setTimeout(r,0))}
  SHARED.img=null;SHARED.bin=null;SHARED.anim=null;if(window.People)People.data=People.cast=People.night=People.tux=null;
  const C=at('classroom'),H=at('hall'),R=at('room'),Y=at('yard');
  if(H){H.ENV.lampK=(i,e)=>i<H.LOW0?1-smooth(-5.5,-8.5,e[1]):e[1]<.2?1:smooth(-2.2,-3.6,e[0])*smooth(4.6,3.2,e[1]);H.ENV.stairs=()=>director.stairs();H.ENV.is207=()=>!!(D.r7&&D.r7.to)||scenes.hall.open.some(d=>d.name==='207');
@@ -157,7 +158,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1})}
  if(at('wing'))connectSchoolCampus(leaf);
  for(const f of HOOKS.connect)f(leaf,id);
- if(id==='service-entrance'){
+ if(id==='service-entrance'||id==='sat-home'){
   const panel=leaf(scenes.hall,H.LEAFS,[H.CX0+.065,H.SIDEY-H.SIDEW],-PI/2);
   D.service=door(doorway('service',
    {env:scenes.hall,x:H.CX0,y:H.SIDEY,z:H.FL,h:-PI/2},
@@ -165,11 +166,11 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
    {half:H.SIDEW,top:H.SIDEH}),panel,panel);
  }
  // where he is
- director.home=id==='service-entrance'||id==='bed';const night=director.home||id==='room'||id==='sneak'||id==='courtyard';director.day=!night;director.sat=sat;director.bt=bt;
+ director.home=id==='service-entrance'||id==='bed';director.satEnd=satEnd;const night=director.home||satEnd||id==='room'||id==='sneak'||id==='courtyard';director.day=!night;director.sat=sat;director.bt=bt;
  if(H){H.MODE=H.NIGHT;H.MODE.setup();H.state='play';H.place(.6,32.5,-PI/2,-PI/2);H.MODE.back();for(let i=0;i<40;i++)H.update(1/60);H.hush();H.place(0,30,0,0);warm([scenes.hall]);if(!night){H.MODE=H.AFTERNOON;H.MODE.setup()}H.state='play'}
  if(R){R.reset();R.rise=1;R.player.mixk=1;if(!night){scenes.room.hour=15.5;scenes.room.mate=0}$now(R)}
  if(Y){Y.reset();Y.ENV.stay=()=>director.craning()}
- if(Y&&Y.setWet)Y.setWet(id==='service-entrance'?1:0)   // the car park is dry at 11 PM, as the race leaves it, and in puddles at 3:30 AM (the story: it rained after midnight)
+ if(Y&&Y.setWet)Y.setWet(id==='service-entrance'||satEnd?1:0)   // the car park is dry at 11 PM, as the race leaves it, and in puddles at 3:30 AM (the story: it rained after midnight)
  warm(made);
  if(need.includes('hall'))times.ms=+measure([['classroom',null],['hall',{eye:[.3,9,1.6],at:[0,30,1.4],fov:.95}],['room',{eye:[4.1,.8,1.6],at:[4.1,5,1.2],fov:.95}]]).toFixed(1);times.q=+quality.toFixed(2);
  if(id==='service-entrance'){
@@ -186,6 +187,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  else if(id==='hall'){active=scenes.hall;H.place(H.CX1-.75,H.ENG,-PI/2,-PI/2);scene13('dorm-hall',{fade:2})}
  else if(id==='room'){active=scenes.room;R.reset()}
  else if(id==='sneak'){active=scenes.hall;H.MODE.start()}
+ else if(satEnd)active=SatEnd.begin(id)
  else if(bt)active=BlackTie.begin(id)
  else if(sat)active=Saturday.begin(id)
  else{active=scenes.yard;Y.reset();director.outside()}

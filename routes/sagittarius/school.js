@@ -77,7 +77,39 @@ function eveningTone(c,k){const a=c.slice(3);
  if(k===20){const L=c[0]*.3+c[1]*.59+c[2]*.11;return [mix(c[0],L,.55)*.74,mix(c[1],L,.55)*.74,mix(c[2],L,.55)*.74,...a]}
  if(k===5||k===12||k===18){const L=max(c[0],c[1],c[2]),f=L>.36?(.36+(L-.36)*.25)/L:1;return [c[0]*f*.92,c[1]*f*.96,c[2]*f,...a]}
  return c}
+// the tower's hands turn with the story's clock (S.time): each is a piece of its own (PIECES, ../taurus/places.js), turned about the middle of its dial every frame
+const DIALS=[];
+function handsBuild(){DIALS.forEach((d,i)=>{const P=d.P;d.c=P(0,0,.05);d.u=unit(sub(P(0,1,.05),d.c));d.r=unit(sub(P(1,0,.05),d.c));d.n=cross(d.r,d.u);
+ for(const [k,r0,r1,w] of [['h',-.12,.52,.045],['m',-.16,.80,.03]]){const id='dial'+k+i;PIECES[id]={on:1,M:I};
+  K.group({hide:()=>true,piece:id,far:1e9},()=>K.q(P(-w,r0,.05),P(w,r0,.05),P(w,r1,.05),P(-w,r1,.05),[.15,.15,.18],5))}})}
+// hours (0..24, from the story's clock; quarter past five without it), each hand turned clockwise as the dial is seen
+function towerHands(){const S=window.Sign13,m=S&&S.mission&&S.mission.here?((S.time.get()%1440)+1440)%1440:17*60+16;
+ for(let i=0;i<DIALS.length;i++){const d=DIALS[i];if(!d.c)continue;
+  for(const [k,a] of [['h',(m/60%12)/12*TAU],['m',(m%60)/60*TAU]]){const p=PIECES['dial'+k+i];if(!p)continue;const c=cos(a),s=sin(a),R=[];
+   for(let j=0;j<3;j++){const rj=d.r[j],uj=d.u[j],nj=d.n[j];R.push([0,1,2].map(t=>rj*(c*d.r[t]-s*d.u[t])+uj*(s*d.r[t]+c*d.u[t])+nj*d.n[t]))}
+   const t=[0,1,2].map(q=>d.c[q]-(R[0][q]*d.c[0]+R[1][q]*d.c[1]+R[2][q]*d.c[2]));p.M=[...R[0],0,...R[1],0,...R[2],0,...t,1]}}}
+// a heading in campus (0 north, π/2 east: the yard's h) as a heading in the world (CARS h, a person's a)
+const CAMPUSH=hc=>{const U=CAMPUS.U,V=CAMPUS.V,s=sin(hc),c=cos(hc);return atan2(U[0]*s+V[0]*c,U[1]*s+V[1]*c)};
+const CAMPUSOF=H=>{const w=[sin(H),cos(H)],U=CAMPUS.U,V=CAMPUS.V;return atan2(w[0]*U[0]+w[1]*U[1],w[0]*V[0]+w[1]*V[1])};
+// the student car park as the school page has it on Saturday: the yard's CARS (../../courtyard/layout.js) with yardDay's swaps (../../opening/saturday.js):
+// Charlie's blue coupe and Sebastian's green tourer in the first two bays west, Tripp's silver M6 at the turning circle where the morning left it (nose to the
+// Lodge Gate), the grey 911, the black saloon and the navy offroader on the east side. The Porsche's own bay (-11, -48.6) is empty: Eli drives into it
+// (story.js). [mesh, x, y, h (the yard's: 0 north), paint (null: the model's own)]
+const YARDCARS=[['coupe',-11.2,-35.2,PI/2+.02,[.025,.13,.34]],['tourer',-11.1,-38.9,PI/2-.02,null],['red',11.3,-34.3,-PI/2-.02,[.42,.43,.45]],['saloon',11.2,-41.6,-PI/2+.03,[.02,.02,.026]],
+ ['offroad',11.1,-45.4,PI/2-.02,[.05,.07,.16]],['v10',2.4,-45,PI,null]];
+const BAY={x:-11,y:-48.6,h:PI/2,door:[-10.7,-47.1]};
+// Theo's silver motorcycle (the one he rode home on Friday night, ../going-home: THEO, #c9ccd2), on its side stand by the wall south of the Porsche's bay
+const THEOBIKE={x:-11.9,y:-51.5,h:-PI/2-.3,lean:-.2,paint:[.79,.8,.82]};
+// the drive outside the car park (docs/CAMPUS.md, "The two ways out"): from the forecourt's south edge down x 52.8 through faculty parking, west along
+// y -64.9 outside the car park wall to the Lodge Gate, and the apron up to the gate. Asphalt as schoolByDay lays faculty parking's (k 1, 2 m cells)
+function drivePave(){
+ const cell=(x0,y0,x1,y1)=>{const n=max(1,Math.ceil((x1-x0)/2)),m=max(1,Math.ceil((y1-y0)/2));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=mix(x0,x1,i/n),b=mix(x0,x1,(i+1)/n),e=mix(y0,y1,j/m),f=mix(y0,y1,(j+1)/m),k=.10+.12*hsh(round(a),round(e));
+  K.q4(CF(a,f,.005),CF(b,f,.005),CF(b,e,.005),CF(a,e,.005),[a,f],[b,f],[b,e],[a,e],[0,k*.5,.1,1],1,[0,0,1])}};
+ K.group({far:700},()=>{cell(49.8,-61.9,55.8,-16);cell(55.8,-44,59,-20);cell(-3.3,-68.9,55.8,-61.9);cell(-2.9,-61.9,2.9,-57.7)})}
 function school(){climbWoods();
- const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,only:'front',avenue:392,gates:392,clock:[5,16],tone:eveningTone});
+ // the whole school (not only the front), for the drive round to the student car park at the end (story.js); the lane a little way past the Lodge Gate
+ const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,avenue:392,gates:392,lane:40,hands:DIALS,tone:eveningTone});handsBuild();drivePave();
  K.group({far:1300},()=>{SCHOOLTREES.forEach((f,i)=>{f();if(i%12===11)K.put()})});SCHOOLTREES.length=0;
- PARKED.forEach((c,i)=>{CARS['fac'+i]={mesh:c.mesh,paint:c.paint,world:c.q,h:-atan2(c.M[1],c.M[0]),show:1}})}
+ // faculty parking's cars as the shared builder parks them; the student car park's as the school page has them
+ PARKED.forEach((c,i)=>{const [X,Y]=toCampus(c.q[0],c.q[1]);if(abs(X)<16&&Y<-27&&Y>-58)return;CARS['fac'+i]={mesh:c.mesh,paint:c.paint,world:c.q,h:-atan2(c.M[1],c.M[0]),show:1}});
+ YARDCARS.forEach(([mesh,x,y,h,paint],i)=>{CARS['yard'+i]={mesh,paint,world:CF(x,y,.005),h:CAMPUSH(h),show:1}})}

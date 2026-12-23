@@ -45,7 +45,7 @@ const K=(()=>{
 
 // ===== light shared by the road, the scenery and the cars =====
 const GLSL_LIGHT=`
-uniform highp sampler2DShadow dyNear,dyFar;uniform highp mat4 dyM1,dyM2;uniform vec4 dyAir,dyWood;
+uniform highp sampler2DShadow dyNear,dyFar;uniform highp mat4 dyM1,dyM2;uniform vec4 dyAir,dyWood,dySea;
 const vec3 dySunD=vec3(${SUND.map(v=>v.toFixed(5))}),dySunC=vec3(3.35,2.70,1.98),dySky=vec3(.36,.58,1.06),dyGnd=vec3(.40,.32,.21);
 float dyTap(highp sampler2DShadow m,vec3 p,float r){return (texture(m,p+vec3(-r,-.4*r,0.))+texture(m,p+vec3(.4*r,-r,0.))+texture(m,p+vec3(r,.4*r,0.))+texture(m,p+vec3(-.4*r,r,0.))+texture(m,p))*.2;}
 // how much sun reaches a point: sharp close to the car, soft further on, an average of the wood beyond the maps
@@ -90,8 +90,10 @@ vec3 dayPerson(vec3 base,vec3 N,vec3 V,float g,int k,float occ,vec3 w,vec3 cabin
 `,bind(u){
  for(const [n,i,t] of [['dyNear',8,smNear],['dyFar',9,smFar]])if(u[n]&&t){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(u[n],i)}
  if(u.dyM1&&smNear)gl.uniformMatrix4fv(u.dyM1,false,smNear.m);if(u.dyM2&&smFar)gl.uniformMatrix4fv(u.dyM2,false,smFar.m);
- if(u.dyAir)gl.uniform4f(u.dyAir,...dayAir);if(u.dyWood)gl.uniform4f(u.dyWood,...dayWood);gl.activeTexture(gl.TEXTURE0)}};
-let dayAir=[.0016,1,.9,1],dayWood=[0,.8,1,0];
+ if(u.dyAir)gl.uniform4f(u.dyAir,...dayAir);if(u.dyWood)gl.uniform4f(u.dyWood,...dayWood);if(u.dySea){const h=heading(A.end)+SEASUN[0],e=SEASUN[1];gl.uniform4f(u.dySea,daySea,sin(h)*cos(e),cos(h)*cos(e),sin(e))}gl.activeTexture(gl.TEXTURE0)}};
+let dayAir=[.0016,1,.9,1],dayWood=[0,.8,1,0],daySea=0;   // daySea: the bay's water as the open sea of the next page (../cancer/day.js), as the cars leave the Cove (story.js)
+// the sun of that page where its road begins (its SUNH and SUNE: the road there runs to heading 0), turned to lie the same way from this road's end
+const SEASUN=[-2.45,.74];
 
 // ===== shadow maps: one for the cars and the road close by, one for the trees of the next two hundred metres =====
 let smNear,smFar;
@@ -184,7 +186,14 @@ void main(){
   vec3 deep=mix(vec3(.008,.050,.085),vec3(.04,.19,.20),co.r)*(.85+.4*lane);
   vec3 hills=mix(vec3(.13,.19,.24),vec3(.30,.40,.50),smoothstep(-.2,.6,dot(R.xy,dySunD.xy)));vec3 c=deep+mix(hills,dySkyCol(R),smoothstep(.012,.045,R.z))*F*(.82-.22*rgh);float sg=max(dot(R,dySunD),0.);c+=vec3(3.4,2.6,1.7)*(pow(sg,160.)*(.5+1.8*step(.55,vn2(p*.23+t*1.3)))+pow(sg,14.)*.10*rgh);
   float fo=smoothstep(.82,.99,co.r)*smoothstep(.50,.70,vn2(p*.16+vec2(t*.2,0.))*.6+vn2(p*.55)*.4);c=mix(c,vec3(.85,.9,.9)*1.3,fo*.6);
-  c=dyHaze(c,eye+(w-eye)*.62,eye);frag=vec4(dyTone(c),1.);return;}
+  c=dyHaze(c,eye+(w-eye)*.62,eye);
+  // leaving the Cove: the water of the next page's open sea (../cancer/day.js, k 14, without the kelp), its colour and its sun (dySea.yzw), for the picture the two pages share
+  if(dySea.x>0.){vec3 m=vec3(0.);for(int i=0;i<6;i++){float f=float(i),s=.03*pow(2.15,f);vec2 q=p*s*mat2(.8,.6,-.6,.8)+t*vec2(.13,.08)*(1.+f*.45);m.xy+=(vec2(vn2(q),vn2(q+31.))-.5)*(f<1.5?.45:1.)*(1.-smoothstep(120.*(6.5-f),420.*(6.5-f),d));}
+   float sw1=sin(dot(p,vec2(.55,.83))*.085-t*.95+vn2(p*.004)*3.),sw2=sin(dot(p,vec2(.72,.69))*.14-t*1.3);m.xy+=vec2(.55,.83)*sw1*.16*(1.-smoothstep(300.,1500.,d))+vec2(.72,.69)*sw2*.07*(1.-smoothstep(150.,700.,d));
+   vec3 Ns=normalize(vec3(m.xy*.34,1.));float Fs=.03+.97*pow(1.-max(dot(E,Ns),0.),5.);vec3 Rs=reflect(-E,Ns);Rs.z=abs(Rs.z)+.02;
+   vec3 o=vec3(.010,.050,.082)*1.1*(1.+.35*lane)+dySkyCol(Rs)*Fs*.9;o+=vec3(3.4,2.6,1.7)*pow(max(dot(Rs,dySea.yzw),0.),180.)*(.35+1.3*smoothstep(.70,.86,vn2(p*2.1+t*1.3)));
+   c=mix(c,dyHaze(o,w,eye),dySea.x);}
+  vec3 tc=dyTone(c);float tl=dot(tc,vec3(.3,.59,.11));frag=vec4(mix(tc,clamp(mix(vec3(tl),tc,.86),0.,1.),dySea.x),1.);return;}   // .86: that page's tone is less saturated
  else if(k==15){ // the hills beyond the detailed ground. co.r: open grass country. Trees keep to the slopes turned from the sun and to the gullies, grass to the rest, oaks dot the grass
   vec2 p=w.xy;float c1=vn2(p*.085),c2=vn2(p*.21+3.),c3=texture(road,p*.029).r,big=vn2(p*.0045+7.),mid=vn2(p*.013);
   float sl=length(N.xy),asp=sl>.001?dot(N.xy/sl,normalize(dySunD.xy))*min(1.,sl*2.6):0.;

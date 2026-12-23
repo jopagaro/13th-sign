@@ -45,7 +45,7 @@ const diamond=(s,x,i)=>{const F=K.frame(s,x),z=2.3,r=.6,[a,b,c,d]=tileUV(6,i);K.
 function academy(){
  const {q,q4,post,box,frame,group}=K;
  group({to:700,far:900},()=>{
-  schoolByDay();K.put();
+  schoolByDay({clock:()=>typeof dialStart==='function'?dialStart():[11,0]});K.put();   // the tower's hands: the time the school page handed over at (story.js)
   // avenue of maples, lamp standards, white posts
   for(const e of [-1,1]){for(let s=2;s<64;s+=21){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],p[2],13+hsh(s,e+4)*4,hsh(s,e+8)<.7?0:1,{n:64,wide:.40})}
    for(let s=16;s<64;s+=28){const F=frame(s,e*8);post(F(0,0,-.2),F(0,0,.4),.2,IRON,8,.14);post(F(0,0,.4),F(0,0,3.5),.06,IRON,6,.05);post(F(0,0,3.5),F(0,0,4.0),.14,[.8,.8,.75],6,.22,7);post(F(0,0,4),F(0,0,4.3),.27,IRON,6,.03)}

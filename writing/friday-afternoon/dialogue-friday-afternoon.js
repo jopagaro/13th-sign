@@ -8,7 +8,7 @@
   D.dialogue["lib-errand"] = [
     {"who": "TUCKER", "text": "You're Eli. The new one."},
     {"who": "ELI", "text": "Yeah."},
-    {"who": "TUCKER", "text": "Tucker. Miss Sinclair left something for you in the library."},
+    {"who": "TUCKER", "text": "Tucker. From English. Miss Sinclair left you something in the library."},
     {"who": "ELI", "text": "What?"},
     {"who": "TUCKER", "text": "An essay. A thousand words. By Monday."},
     {"who": "ELI", "text": "I got here Monday."},
@@ -61,6 +61,7 @@
   D.dialogue["lib-desk"] = [
     {"who": "FINCH", "text": "You've had that out already."},
     {"who": "ELI", "text": "That wasn't me."},
+    {"who": "FINCH", "text": "It never is."},
     {"who": "FINCH", "text": "It's due Monday."},
     {"who": "ELI", "text": "The book?"},
     {"who": "FINCH", "text": "All of it."}
@@ -89,7 +90,7 @@
   D.dialogue["chirp"] = [
     {"who": "TRIPP", "text": "You must be Elliot."},
     {"who": "ELI", "text": "Eli."},
-    {"who": "TRIPP", "text": "That's it. Tripp Kingsley. Brooks, Fitz, Ashby."},
+    {"who": "TRIPP", "text": "That's it. Tripp Kingsley. Carrow House. Brooks, Fitz, Ashby."},
     {"who": "TRIPP", "text": "Nice Porsche. Was it your grandfather's?"},
     {"who": "ELI", "text": "Yeah. He had good taste."},
     {"who": "BROOKS", "text": "Good taste."},
@@ -113,7 +114,7 @@
   D.dialogue["shortcut"] = [
     {"who": "DARIUS", "text": "You're Charlie's roommate. 207."},
     {"who": "ELI", "text": "Yeah."},
-    {"who": "DARIUS", "text": "Darius. Sorry about Charlie."},
+    {"who": "DARIUS", "text": "Darius. 209, next door. Sorry about Charlie."},
     {"who": "ELI", "text": "Where's your shoe?"},
     {"who": "DARIUS", "text": "Holding the door."},
     {"who": "ELI", "text": "The door's shut."},
@@ -124,11 +125,15 @@
     {"who": "THEO", "text": "Push it."},
     {"who": "DARIUS", "text": "It's a pull."},
     {"cue": "theo-opens", "note": "The door opens. Theo has the shoe.", "pause": 1400},
-    {"who": "THEO", "text": "Theo. It only locks if it shuts."},
+    {"who": "THEO", "text": "Theo. 210. It only locks if it shuts."},
     {"who": "DARIUS", "text": "That was a clean shoe."},
     {"who": "ELI", "text": "Where does it go?"},
     {"who": "THEO", "text": "Up. It comes out by your room."},
-    {"who": "THEO", "text": "Any door stays open if you've got a shoe."}
+    {"who": "THEO", "text": "Any door stays open if you've got a shoe."},
+    {"who": "DARIUS", "text": "You met Kingsley? Silver M6, collar up."},
+    {"who": "ELI", "text": "Sort of."},
+    {"who": "THEO", "text": "The Regents. Carrow House. They named themselves."},
+    {"who": "DARIUS", "text": "Nobody else would."}
   ];
   D.repeat["shortcut"] = [{"who": "DARIUS", "text": "Use your own shoe."}, {"who": "THEO", "text": "Second floor. Mind the bucket."}];
   // Only if he has the book with him.
@@ -151,13 +156,13 @@
   // Gus has a blank sheet in front of him and a dictionary.
   D.scraps["lib-words"] = [{"who": "GUS", "text": "How long is a thousand words?"}, {"who": "JASPER", "text": "Four pages."}, {"who": "GUS", "text": "What if I use long ones?"}, {"who": "JASPER", "text": "Three."}];
   // Mr. Hargreaves has caught Teddy between lessons.
-  D.scraps["stair-maths"] = [{"who": "HARGREAVES", "text": "What's x, Mr. Lathrop?"}, {"who": "TEDDY", "text": "Thank you, sir."}, {"who": "HARGREAVES", "text": "Close."}];
+  D.scraps["stair-maths"] = [{"who": "HARGREAVES", "text": "What's x, Mr. Lathrop?"}, {"who": "TEDDY", "text": "Is it seven, sir?"}, {"who": "HARGREAVES", "text": "It was on Tuesday."}];
   // Emmett is listening to a car on the drive.
   D.scraps["stair-gears"] = [{"who": "EMMETT", "text": "Hear that? He missed third."}, {"who": "ADRIAN", "text": "Who did?"}, {"who": "EMMETT", "text": "Everyone here."}];
   // The Headmaster and the groundskeeper are looking at a tire track.
   D.scraps["quad-lawn"] = [{"who": "PEMBROKE", "text": "Who drove on my lawn, Mr. Briggs?"}, {"who": "MR. BRIGGS", "text": "Want it alphabetical?"}, {"who": "PEMBROKE", "text": "By donation."}];
   // 
-  D.scraps["quad-track"] = [{"who": "COACH DONNELLY", "text": "Drake. Jog."}, {"who": "CALLUM", "text": "I am jogging, Coach."}, {"who": "DASH", "text": "He is. That's it."}, {"who": "COACH DONNELLY", "text": "Laps."}];
+  D.scraps["quad-track"] = [{"who": "COACH DONNELLY", "text": "Drake. Jog."}, {"who": "CALLUM", "text": "I am jogging, Coach."}, {"who": "DASH", "text": "He is, Coach. That's his jog."}, {"who": "COACH DONNELLY", "text": "Laps."}];
   // Ford is down one jet ski.
   D.scraps["quad-cards"] = [{"who": "FORD", "text": "Double or nothing."}, {"who": "RAJ", "text": "You have nothing."}, {"who": "FORD", "text": "I have another jet ski."}, {"who": "RAJ", "text": "Your brother has another jet ski."}];
   // 
@@ -167,7 +172,7 @@
   // Nate walks three steps behind Father Benedict, exactly like Father Benedict.
   D.scraps["quad-walk"] = [{"who": "NATE", "text": "Bless you, my child."}, {"who": "BENEDICT", "text": "Thank you, Nathaniel."}];
   // 
-  D.scraps["quad-phone"] = [{"who": "HUGO", "text": "It's nine degrees, Mama. They're all wearing coats."}];
+  D.scraps["quad-phone"] = [{"who": "HUGO", "text": "Mama, they're all in coats. It isn't even cold."}];
   // Only if the errand was left undone. It is on the phone when the evening is over.
   D.texts["elliot-left-a-book"] = [{"from": "charlie", "text": "ELLIOT MARSH LEFT A BOOK FOR YOU", "delay": 800}, {"from": "charlie", "text": "ITS ON YOUR DESK", "delay": 2020}, {"from": "charlie", "text": "HE WOULDNT LEAVE", "delay": 2020}];
   const color = {"FINCH": "#7f9c86", "TUCKER": "#b8a47c", "ELLIOT": "#8fa3bf", "TRIPP": "#b9c0cb", "BROOKS": "#8f98a6", "FITZ": "#a7b59a", "ASHBY": "#9aa7c0"};

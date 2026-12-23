@@ -1,0 +1,382 @@
+// ---------- VIRGO: outside Altair at one in the morning, the race home, the car park under the Lodge Gate. One page, one picture: no cut and no black ----------
+// Saturday 14 October 2006, past midnight (Sunday 15 by the clock). The words are in ../../writing/saturday/SCRIPT.md, "1:00 AM · Virgo": sat-kerb, sat-why,
+// sat-no-quartet, sat-challenge, road: virgo (the radio), sat-gates-won or -lost, sat-gates-end, and the texts charlie-eleven (02:05).
+// Steps (WIRING.md says how they go into ../../systems/saturday.js): virgo-kerb (Eli on the Porsche's hood, Vera rides up, the two talks),
+// virgo-dance (on foot: he asks her, the wall, the door, the challenge, into the car), virgo (the race), virgo-gates (the car park: her tag, the
+// Ducati pushed off into the redwoods, Charlie's eleven texts; then the school page goes on from the picture Going Home ends on).
+// Opened alone, without #m=, or with ?test, there is no story: the page is the race, with the kit's own card at the end.
+const RADIO=(window.Sign13Data&&Sign13Data.road&&Sign13Data.road.virgo)||{grid:[],at:[],near:[],pass:[],back:[],won:[],lost:[]};
+const TINT={VERA:'#f3d7a4',ELI:'#ffb3a3',ALEXANDER:'#9fd0ff'};
+const long=t=>max(1.6,.8+t.length*.055);
+function line(who,text,f,y=616){if(f<=0)return;ctx.save();ctx.globalAlpha=f;ctx.font='500 23px Arial';const w=ctx.measureText(text).width,x=640-w/2;
+ fill(x-24,y-35,w+48,62,'#060a12b0');txt(who,640,y-19,'bold 12px Arial',TINT[who]||pearl,'center',2.4);txt(text,640,y+8,'500 23px Arial','#fffaf0','center');ctx.restore()}
+// a list of lines said one after another from the race clock on; a cue line (no words) is a pause, and its cue is acted on (onCue)
+function speak(S,list,onCue){S.say=S.say||[];let t=max(S.clock||0,S.until||0);for(const l of list){if(!l.text){if(l.cue&&onCue)(S.cues=S.cues||[]).push([t,l.cue]);t+=(l.pause||1400)/1000;continue}S.say.push([t,l.who,l.text]);t+=long(l.text)+.12}S.until=t+.5}
+const captions=S=>{for(const [t,w,x] of S.say||[]){const q=(S.clock||0)-t,n=long(x);if(q>0&&q<n)line(w,x,sm(0,.14,q)*(1-sm(n-.16,n,q)))}};
+
+// ----- the steps, if ../../systems/saturday.js has not got them yet (WIRING.md); the same objects as there -----
+const HERE='../routes/virgo/The-13th-Sign-Virgo.html';
+const VSTEPS=[
+ {id:'virgo-kerb',scene:HERE,mode:'cine',title:'Virgo',time:'01:00',loc:'city',place:'Outside Altair',objective:''},
+ {id:'virgo-dance',scene:HERE,mode:'onfoot',time:'01:20',loc:'city',place:'Outside Altair',objective:S=>S.flag('dlg.sat-challenge')?'Get in the Porsche':'Talk to Vera'},
+ {id:'virgo',scene:HERE,mode:'race',time:'01:35',loc:'city',place:'Marlowe Street',objective:'Beat Vera home · the Lodge Gate'},
+ {id:'virgo-gates',scene:HERE,mode:'cine',time:'01:41',loc:'academy',place:'Student car park',objective:''}];
+(()=>{const D=window.Sign13Data;if(!D||!D.missions||!D.missions.saturday)return;const a=D.missions.saturday;if(a.some(s=>s.id==='virgo'))return;a.push(...VSTEPS.map(s=>({...s})))})();
+
+// ----- the story -----
+const STORY=(()=>{
+ if(testing||!window.Sign13||!/[#&]m=/.test(location.hash))return null;
+ if(!/[#&]from=/.test(location.hash))history.replaceState(null,'','#from=story&'+location.hash.slice(1));
+ const S=window.Sign13,style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.walking .s13-obj{display:block}';document.head.append(style);
+ S.phone.enabled=false;S.boot({manual:true,fadeIn:false});
+ if(!S.mission.here){S.ui.fade(false,1);return null}
+ // past midnight: Sunday by the clock, also when the step is opened straight from the list (day 1 is Saturday)
+ if(S.time.get()<2*1440)S.time.set(2*1440+S.time.get()%1440);
+ const step=S.mission.step(),card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;
+ if(card&&!S.join.arriving){S.ui.card(card,6e5);document.querySelector('.s13-card').style.transition='none'}
+ const show=setInterval(()=>{if(!window.ready)return;clearInterval(show);if(card){document.querySelector('.s13-card').style.transition='';S.ui.card(card,1800)}S.ui.fade(false)},30);
+ return {S,step:step.id}})();
+// what is happening: none (loading), kerb (on the hood, she rides up, they talk), walk (on foot), dance, mount (she gets on), torace (he gets in), race, after (the car park)
+const W={ph:STORY?'none':'race',t:0,eli:null,vera:null,alex:null,talking:false,busy:false,camA:-PI/2,camFrom:null,blend:1,lastCam:null,prompt:'',act:null,beat:'',shot:null,shotT:0};
+const byName=n=>({ELI:W.eli,VERA:W.vera,ALEXANDER:W.alex})[n];
+const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
+const until=(f,ms=6e4)=>new Promise(res=>{const t0=performance.now(),k=setInterval(()=>{if(f()||performance.now()-t0>ms){clearInterval(k);res()}},30)});
+function objective(t){if(STORY)STORY.S.mission.objective(t||null)}
+// a conversation: everybody in it looks at whoever speaks; cues (the lines in italics in the script) go to opts.cue
+function talk(id,opts={}){
+ if(!STORY)return Promise.resolve();const S=STORY.S;W.talking=true;W.talkId=id;let last=null;
+ const people=(opts.with||[]).map(byName).filter(Boolean);W.talkWith=people;
+ return S.dialogue.play(id,{onLine(who,l,i,info){if(info&&info.skipped){if(l.cue&&opts.cue)opts.cue(l.cue,true);return}
+   for(const p of PEOPLE_ON)p.talk=0;if(l.cue){W.speaker=null;if(opts.cue)opts.cue(l.cue);return}
+   const p=byName(who);if(p){p.talk=1;for(const q of people)if(q!==p&&!q.fixLook)q.look=p;if(!p.fixLook)p.look=last&&last!==p?last:people.find(q=>q!==p)||null;W.speaker=p}last=p||last}})
+  .then(()=>{for(const p of PEOPLE_ON)p.talk=0;W.talking=false;W.speaker=null;W.talkWith=null})}
+const linesOf=l=>l.filter(x=>x.text||x.cue).map(x=>x.text?{who:x.who,text:x.text}:{cue:x.cue,note:x.note,pause:x.pause||1400});
+
+// ----- the places outside Altair (road metres: s up Marlowe Street from the Porsche's middle, x to the right, Altair's side) -----
+const HOOD={s:1.92,lift:.27,eli:6.12,vera:5.02,closer:5.3};           // the front of the Porsche's hood, and where each of them sits on it
+const SPOT={s:3.75,x:4.15};                                            // where they dance: on the wet street off the Porsche's nose, across from Altair's door
+// Vera's way in: round the corner out of Harbor Street at the end of the street behind, up the right-hand lane, and into the gap behind the Porsche
+const RIDE=[[-151,-34],[-149,-20],[-143,-6],[-133,2.4],[-112,3.6],[-70,3.9],[-30,4.3],[-14,5.1],[-7.5,5.75],[VB.s,VB.x]];
+let RIDEP=null,VISOR=0;
+function rideTrail(){if(RIDEP)return RIDEP;const P=RIDE,out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+ for(let i=0;i<P.length-1;i++){const a=P[max(0,i-1)],b=P[i],c=P[i+1],d=P[min(P.length-1,i+2)];for(let k=0;k<24;k++){const t=k/24;out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}
+ out.push(P[P.length-1].slice());const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
+ return RIDEP={p:out,L,len:L[L.length-1],at(d){let i=0,j=L.length-1;while(j-i>1){const m=(i+j)>>1;if(L[m]<d)i=m;else j=m}const q=clamp((d-L[i])/max(1e-6,L[j]-L[i])),A=out[i],B=out[j];return [mix(A[0],B[0],q),mix(A[1],B[1],q),atan2(B[1]-A[1],B[0]-A[0])]}}}
+
+function cast(){
+ if(W.eli)return;
+ W.eli=person('w_eliopen',HOOD.s,HOOD.eli,0,{player:1});
+ W.vera=person('w_vera',VB.s-.2,VB.x-1,0,{speed:1.2,hide:1});
+ W.alex=person('w_alexnight',ALT.door+.2,ALT.face+1.3,-PI/2,{hide:1,ghost:1});
+ blocks()}
+// the Porsche at the kerb with nobody in it, the engine ticking; the kit's rig, as the race leaves it
+function parkMe(){Object.assign(r,{s:0,x:RT.startX,yaw:0,v:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:0,end:0});RIDER.who.eli=NONE;CARLAMP.on=0}
+function hideVera(){const o=r.o[0];if(o){o.s=-1e4;o.v=0;o.x=0;o.y=0;o.lean=0;o.br=0}}
+function sitOn(p,x,lift=HOOD.lift){Object.assign(p,{s:HOOD.s,x,a:0,lift,sitting:1,want:'sit',go:null,aim:null});p.w={sit:1};p.v=0}
+function sitDown(p,x,done){const s0=p.s,x0=p.x,a0=p.a;let k=0;p.once=h=>{k=min(1,k+h/1.3);const q=sm(0,1,k);p.s=mix(s0,HOOD.s,q);p.x=mix(x0,x,q);p.a=a0+wrap(0-a0)*q;p.lift=HOOD.lift*sm(.35,1,k);p.w={stand:1-sm(.2,.8,k),sit:sm(.2,.8,k)};if(k>=1){p.once=null;p.sitting=1;p.want='sit';if(done)done()}}}
+function standUp(p,to,done){const s0=p.s,x0=p.x;let k=0;p.sitting=0;p.once=h=>{k=min(1,k+h/1.1);const q=sm(0,1,k);p.s=mix(s0,to[0],q);p.x=mix(x0,to[1],q);p.lift=HOOD.lift*(1-sm(0,.6,k));p.w={stand:sm(.2,.8,k),sit:1-sm(.2,.8,k)};if(k>=1){p.once=null;p.want='stand';p.w={stand:1};if(done)done()}}}
+
+// ----- the beats -----
+const near=(p,s,x,d)=>hypot(p.s-s,p.x-x)<d;
+async function beat(id){
+ const S=STORY&&STORY.S,e=W.eli,v=W.vera,al=W.alex;W.beat=id;
+ if(id==='ride'){
+  // the street, empty; Eli on the hood. A single lamp comes round the corner at the far end and up the street, slowly
+  W.busy=true;W.shot='ride';W.shotT=0;sitOn(e,HOOD.eli);e.look={pos:at(-60,4,1.2)};WALL.level(.55,0);
+  await wait(2600);W.rideOn=1;await until(()=>W.rideDone);
+  // she stops in the gap behind the Porsche, a foot down, and lifts the visor: her eyes under the fringe
+  e.look={pos:at(VB.s,VB.x,1.45)};await wait(700);W.visorTo=1;await wait(1900);
+  // off the bike (the camera is on Eli), the helmet on the seat, and she walks up and sits on the hood, not very near
+  W.shot='eli';W.shotT=0;await wait(900);W.swap='off';await until(()=>!W.swap);
+  walkTo(v,[[VB.s+1.6,4.3],[HOOD.s+.35,HOOD.vera-.3]],null);v.look=e;await until(()=>!v.go,9000);
+  await new Promise(res=>sitDown(v,HOOD.vera,res));W.shot='hood';W.shotT=0;e.look=v;v.look=e;await wait(900);
+  await talk('sat-kerb',{with:['ELI','VERA'],cue(k,skip){
+   if(k==='engine-ticks')W.tick=4;
+   if(k==='quiet'){W.cab=0;e.look={pos:at(-150,0,1)};v.look={pos:at(-150,0,1)};setTimeout(()=>{e.look=v;v.look=e},skip?0:2200)}
+   if(k==='vera-shoes'){v.fixLook=1;v.look={pos:at(HOOD.s+1.4,HOOD.vera,0)};setTimeout(()=>{v.fixLook=0},skip?0:2600)}}});
+  await wait(1400);
+  // a little nearer, or he has
+  {const x0=v.x;let k=0;v.once=h=>{k=min(1,k+h/1.6);v.x=mix(x0,HOOD.closer,sm(0,1,k));if(k>=1)v.once=null}}
+  await wait(1800);
+  await talk('sat-why',{with:['ELI','VERA'],cue(k,skip){
+   if(k==='laugh'){e.faceTo=[0,-.12];setTimeout(()=>e.faceTo=[0,0],skip?0:1600)}
+   if(k==='quiet'){v.fixLook=1;v.look={pos:at(HOOD.s+.6,HOOD.closer,.55)};setTimeout(()=>v.fixLook=0,skip?0:2400)}}});
+  await wait(900);
+  if(S&&S.mission.step().id==='virgo-kerb')S.goal();
+  beat('up');return}
+ if(id==='up'){
+  // he gets up and stands in front of her; on foot from here: ask her
+  W.busy=true;W.shot=null;await new Promise(res=>standUp(e,[HOOD.s+1.15,HOOD.closer+.35],res));e.a=PI+.25;e.look=v;
+  W.camA=PI-.2;W.camFrom={...W.lastCam};W.blend=0;W.ph='walk';W.busy=false;objective('Talk to Vera');return}
+ if(id==='quartet'){
+  W.busy=true;W.prompt='';objective('');e.aim=v;e.look=v;W.shot='quartet';W.shotT=0;WALL.level(.75,0);
+  await talk('sat-no-quartet',{with:['ELI','VERA','ALEXANDER'],cue(k,skip){
+   if(k==='the-wall'){e.fixLook=v.fixLook=1;e.look=v.look={pos:at(ALT.door,ALT.face,2)};WALL.level(1,0);setTimeout(()=>{e.fixLook=v.fixLook=0;e.look=v;v.look=e},skip?0:1300)}
+   if(k==='dance')danceStart(skip);
+   if(k==='dance-still')W.danceStill=1;
+   if(k==='nobody-moves'){DOORS.to=1;al.hide=0;al.look={pos:headPos(e)};W.shot='door';W.shotT=0;WALL.level(.4,1,.15)}
+   if(k==='door-shuts'){DOORS.to=0;setTimeout(()=>{al.hide=1},500);WALL.level(1,0,.2);W.shot='dance';W.shotT=0}}});
+  if(DOORS.to){DOORS.to=0;al.hide=1;WALL.level(1,0)}
+  danceEnd();await wait(700);W.shot='challenge';W.shotT=0;
+  await talk('sat-challenge',{with:['ELI','VERA'],cue(k,skip){if(k==='vera-key')W.key=1}});
+  W.key=0;
+  // she does not wait: back to the Ducati (the camera stays on Eli), helmet on, and she rolls it out beside the Porsche
+  W.shot='eliface';W.shotT=0;walkTo(v,[[HOOD.s+.9,HOOD.vera-.9],[HOOD.s-.2,3.7],[VB.s+.6,VB.x-.95]],null);v.look=null;e.look=v;
+  await until(()=>!v.go,9000);W.swap='on';await until(()=>!W.swap);W.outT=0;W.out=1;
+  W.ph='walk';W.shot=null;W.camFrom={...W.lastCam};W.blend=0;W.camA=PI*.8;W.busy=false;e.look=null;e.aim=null;objective('Get in the Porsche');W.beat='tocar';return}
+ if(id==='getin'){
+  W.busy=true;W.prompt='';W.act=null;objective('');RDOOR.toL=1;e.ride={t:0,dur:1.5,c:carOf(),out:0};await wait(1550);e.hide=1;e.ride=null;RIDER.who.eli=ELITUX;RDOOR.toL=0;
+  await wait(650);CARLAMP.on=1;W.ph='torace';W.camFrom={...W.lastCam};W.tr=0;
+  if(S&&S.mission.step().id==='virgo-dance')S.goal();
+  return}}
+// the dance: half a song through a wall. Close, turning slowly on the spot, not well (the hold clip, with a sway and a step that goes wrong now and then)
+function danceStart(skip){const e=W.eli,v=W.vera;if(HELMET.on)HELMET.to='hood';W.dance={t:skip?9:0,a:-PI/2+.3,still:0,from:[[e.s,e.x,e.a],[v.s,v.x,v.a,v.lift]]};for(const p of [e,v]){p.go=null;p.aim=null;p.once=null;p.sitting=0;p.ghost=1;p.want='hug';p.slow=1;p.hugRate=.7}}
+function danceStep(h){const D=W.dance;if(!D)return;const e=W.eli,v=W.vera;D.t+=h;const into=sm(0,2.4,D.t);D.still=ease(D.still,W.danceStill?1:0,.8,h);
+ const turn=(1-D.still)*(.22+.08*sin(D.t*.7)),sway=(1-D.still*.7)*.07*sin(D.t*TAU*174/60/4);D.a+=h*turn*.32;
+ const gap=mix(.36,.27,D.still),c=[SPOT.s+.05*sin(D.t*.5)*(1-D.still),SPOT.x+.04*cos(D.t*.43)*(1-D.still)],dir=D.a;
+ e.s=c[0]-cos(dir)*gap/2;e.x=c[1]-sin(dir)*gap/2+sway;v.s=c[0]+cos(dir)*gap/2;v.x=c[1]+sin(dir)*gap/2+sway;e.a=dir;v.a=dir+PI;
+ // from where they were (she gets up off the hood) into the hold
+ if(into<1){const [E,V]=D.from;e.s=mix(E[0],e.s,into);e.x=mix(E[1],e.x,into);e.a=E[2]+wrap(e.a-E[2])*into;v.s=mix(V[0],v.s,into);v.x=mix(V[1],v.x,into);v.a=V[2]+wrap(v.a-V[2])*into;v.lift=(V[3]||0)*(1-sm(0,.5,into))}else v.lift=0;
+ e.w.sit=0;v.w.sit=into<.5?1-sm(0,.5,into):0;
+ // her head on his shoulder once he stands still
+ v.faceTo=[.35*D.still,.25*D.still];e.faceTo=[-.2*D.still,.1*D.still];e.fixLook=v.fixLook=1;e.look=v.look=null;
+ // he gets a step wrong: "Left." "My left?"
+ if(!W.danceStill&&W.talking&&W.speaker===v)e.x+=.015*sin(D.t*9)}
+function danceEnd(){const e=W.eli,v=W.vera;W.dance=null;W.danceStill=0;for(const p of [e,v]){p.want='stand';p.slow=0;p.ghost=0;p.faceTo=[0,0];p.fixLook=0}e.look=v;v.look=e;
+ // they let go and stand back half a step each, facing
+ for(const p of [e,v]){p.sitting=0;p.lift=0;const s0=p.s,x0=p.x,d=p.a;let k=0;p.once=h=>{k=min(1,k+h/1.2);const q=sm(0,1,k);p.s=s0-cos(d)*.32*q;p.x=x0-sin(d)*.32*q;p.w={stand:sm(0,.7,k),hug:1-sm(0,.7,k)};if(k>=1){p.once=null;p.w={stand:1};p.want='stand'}}}}
+
+// ----- the ride up, Vera's bike, her helmet -----
+function rideStep(h){
+ const o=r.o[0];if(!o)return;
+ if(W.rideOn&&!W.rideDone){const T=rideTrail(),R=W.ride||(W.ride={d:0,v:7.5});const left=T.len-R.d,vt=min(left<40?max(0,sqrt(2*1.15*max(0,left-.05))):7.5,R.d<24?4.5+R.d*.12:7.5);
+  R.v=R.v>vt?max(vt,R.v-h*3.2):min(vt,R.v+h*1.5);R.d=min(T.len,R.d+R.v*h);const [s,x,a]=T.at(R.d);
+  const ky=wrap(a-(heading(s)-heading(o.s||s)));o.lean=ease(o.lean||0,clamp(-(R.ya!==undefined?wrap(a-R.ya)/max(h,1e-3):0)*R.v*.04,-.4,.4),4,h);R.ya=a;
+  Object.assign(o,{s,x,y:a,v:R.v,br:R.v>vt+.1||left<14?1:0});if(left<.05&&R.v<.05){W.rideDone=1;o.v=0;o.lean=0;o.y=0}}
+ VISOR=ease(VISOR,W.visorTo||0,2.2,h);
+ // the swap off the bike and on, done while the camera does not see the bike
+ if(W.swap){const b=at(VB.s,VB.x,.9),dv=sub(b,eye),ok=dot(unit(dv),fwd)<cos(.62)||hypot(...dv)>60;
+  if(ok&&W.swap==='off'){VB.parked=1;hideVera();HELMET.on=1;HELMET.to='arm';HELMET.p=null;const v=W.vera;Object.assign(v,{hide:0,s:VB.s+.2,x:VB.x-.95,a:.3});W.visorTo=0;VISOR=0;blocks();W.swap=null}
+  else if(ok&&W.swap==='on'){VB.parked=0;HELMET.on=0;W.vera.hide=1;const o=r.o[0];Object.assign(o,{s:VB.s,x:VB.x,y:0,v:0,lean:0,br:1});W.visorTo=0;VISOR=0;blocks();W.swap=null}}
+ // out beside the Porsche, where the start is (ROUTE grid)
+ if(W.out&&!VB.parked&&o.s>-50){W.outT+=h;const q=sm(1.2,4.6,W.outT),g=RT.opponents[0].g;o.s=mix(VB.s,g[0],q);o.x=mix(VB.x,g[1],q);o.y=-.35*sin(PI*q);o.v=q>0&&q<1?1.2:0;o.br=q>=1?1:0;o.lean=0}
+ // the helmet: under her left arm while she is off the bike (on her lap on the hood), put down on the hood for the dance and picked up again, on the
+ // seat while she pushes the bike at the gates
+ if(HELMET.on){const v=W.vera,to=HELMET.to;let tg=null,a=heading(VB.s)+.4;
+  if(to==='arm'&&v&&!v.hide){const sat=v.sitting||v.w&&v.w.sit>.5,f=sat?.14:.05,sd=sat?-.17:-.27,s=v.s+f*cos(v.a)-sd*sin(v.a),x=v.x+f*sin(v.a)+sd*cos(v.a);
+   tg=at(s,x,zAt(v.s,v.x)+v.lift+(sat?.5:.98));a=heading(v.s)+v.a+PI/2}
+  else if(to==='hood'){tg=at(HOOD.s+.12,HOOD.vera-.1,.8);a=heading(HOOD.s)+2.2}
+  else if(to==='seat')tg=at(VB.s-.12,VB.x,.98);
+  if(!tg)HELMET.on=0;else HELMET.p=HELMET.p?lerp(HELMET.p,tg,min(1,h*(to==='arm'?14:3))):tg;HELMET.a=a;
+  // she picks it up off the hood on her way back to the bike
+  if(to==='hood'&&v&&v.go&&hypot(v.s-HOOD.s,v.x-(HOOD.vera-.1))<1.3)HELMET.to='arm'}}
+// Vera rides with the visor shut; stopped at the kerb, it lifts and her eyes show under the fringe (racekit/rider.js: the visor's bone, 36)
+function visorHook(){const d0=RIDER.draw;RIDER.draw=(root,M,air,o={})=>{if(o.who==='vera'&&VISOR>.01){const P=Array.isArray(M)?M.slice():Object.assign({},M);P[36]=rx(1.05*VISOR);return d0(root,P,air,{...o,open:VISOR})}return d0(root,M,air,o)}}
+
+// ----- the race -----
+// Vera's pace: an honest one. How fast a 996 can take each stretch on a good clean line (the grip the kit's vehicles have, braking before the bends, the
+// climb), times her share of it on that stretch (VK). No waiting and no catching up: the kit's duel bends its pace to the player's (racekit/race.js
+// duelPace); hers is the same whatever he does. She is strong off the line, downtown and on the bridge, and careful in the tunnels, down the pass and in
+// the redwood lane, so her tail lamp is in front of him most of the way (20 to 80 m on a clean drive) and a clean drive catches her late: alongside past
+// Summit Gas, by her through the Academy gates or the lane, home first by about half a second. A careful drive does not get by; a slow one never sees her
+// again after the bridge. Pilot runs (pilot.js; README): 1.05 wins by 0.8 s, 1.12 by 0.4 s, 1.2 loses by 0.1 s, a slow one by seconds.
+// VK: [from road metre, share of the clean line]; each joins the next over 60 m.
+const VK=[[0,.9],[200,.92],[520,.879],[1090,.896],[1600,.997],[2170,.941],[2480,.864],[3050,.855],[3600,.786],[4146,.761],[4742,.687],[5200,.807],[5400,.775],[5480,.771],[5600,.76],[5700,.85]];
+const vkAt=s=>{let i=0;while(i<VK.length-1&&s>=VK[i+1][0])i++;let k=VK[i][1];const B=30;
+ if(i>0&&s<VK[i][0]+B)k=mix(VK[i-1][1],k,.5+.5*(s-VK[i][0])/B);if(i<VK.length-1&&s>VK[i+1][0]-B)k=mix(k,VK[i+1][1],.5-.5*(VK[i+1][0]-s)/B);return k};
+const VGRIP=1.12;let VSPD=null;
+function veraLimit(s){if(!VSPD){VSPD=[];for(let q=roadStart;q<trackEnd-4;q+=2){const c=abs((heading(q+8)-heading(q-3))/11);let v=10;while(v<62&&sin(max(.02,.245-c*v*.19))*min(34,v*.945)>.108*c*v*v*VGRIP)v+=.25;VSPD.push(v)}
+ for(let i=VSPD.length-2;i>=0;i--)VSPD[i]=min(VSPD[i],sqrt(VSPD[i+1]**2+2*2*(13/VGRIP+9.8*(height(roadStart+2*i+2)-height(roadStart+2*i))/2)))}return VSPD[clamp(floor((s-roadStart)/2),0,VSPD.length-1)]}
+function veraPace(o){let p=vkAt(o.s+4)*veraLimit(o.s+4);
+ // "On the bridge she sits up and takes one hand off the bars. For three seconds nobody is racing."
+ if(r.sitUp)p*=mix(1,.62,sm(0,.6,r.sitUp)*(1-sm(3,3.8,r.sitUp)));
+ // and she brakes for the Lodge Gate as he does (world.js GATE), early enough to be down to a walk between the piers
+ return min(p,sqrt(GATE.v**2+2*GATE.b*max(0,finish-o.s)))}
+// off the line the bike goes first (the kit's opponents accelerate like a car): a little more pull while she is slow, nothing by 50 m/s
+function launch(r,h){const o=r.o[0];if(!o||r.end||o.s>600)return;const P=veraPace(o);if(o.v<P)o.v=min(P,o.v+h*max(0,6-o.v*.12))}
+const AT=(RADIO.at||[]).map(a=>[a.share*finish,a.lines]);
+function radio(r){
+ const G=r.o[0];if(!G)return;const gap=G.s-r.s,ahead=gap<-5?1:gap>5?0:r.was??0;r.rows=r.rows||AT.map(()=>0);r.ev=r.ev||{};
+ const ev=r.was===undefined||r.s<300?'':ahead!==r.was?(ahead?'pass':'back'):gap>5&&gap<13?'near':'';r.was=ahead;
+ if(ev==='pass'||ev==='back')r.pend=ev;else if(ev&&!r.pend)r.pend=ev;
+ for(const c of r.cues||[])if(!c.done&&r.clock>=c[0]){c.done=1;if(c[1]==='sits-up')r.sitUp=.001;if(c[1]==='roll')r.roll=1}
+ if((r.until||0)>r.clock)return;
+ for(let i=0;i<AT.length;i++){const [s,l]=AT[i];if(r.rows[i]||(l.some(x=>x.cue==='sits-up')?G.s:r.s)<s)continue;r.rows[i]=1;speak(r,linesOf(l),1);return}
+ const pe=r.pend;r.pend=null;if(pe==='near'&&!(gap>-3&&gap<16))return;if(pe==='back'&&gap<3)return;
+ if(pe&&!r.ev[pe]&&RADIO[pe]&&r.s<finish-150){r.ev[pe]=1;if(pe==='pass')r.ev.back=0;speak(r,linesOf(RADIO[pe]))}}
+
+// ----- the car park under the Lodge Gate -----
+const CP=(X,Y)=>[M.lodge+57+Y,X];                                     // campus metres (school.js) to this road's s, x
+function after(){
+ const S=STORY&&STORY.S;W.ph='after';W.af=0;W.camFrom={...(W.lastCam||{pos:campusAt(-12.75,-46.15,1.3),look:campusAt(-10.95,-48.12,.78),f:37.8})};W.blend=0;
+ W.won=S?!!S.flag('virgo.won'):!!r.won;W.lines=0;
+ if(S&&S.mission.step().id==='virgo')S.goal()}
+async function gates(){
+ const S=STORY&&STORY.S,e=W.eli,v=W.vera;await wait(900);
+ // her bike stands where she stopped; she is off it (the camera is on the Porsche), and walks over as he gets out
+ const st=VSTOP,[bs,bx]=CP(st[0],st[1]);Object.assign(VB,{s:bs,x:bx,a:0,parked:1});W.swap=null;hideVera();HELMET.on=1;HELMET.to='arm';HELMET.p=null;
+ Object.assign(v,{hide:0,s:bs+.1,x:bx-.9,a:-PI/2,ghost:1,go:null});blocks();
+ RDOOR.toL=1;Object.assign(e,{hide:0,ghost:1});e.ride={t:0,dur:1.5,c:carOf(),out:1};RIDER.who.eli=NONE;await wait(1600);e.ride=null;e.want='stand';e.w={stand:1};RDOOR.toL=0;
+ const [ds,dx]=carPt(carOf(),-1.3,.4);e.s=ds;e.x=dx;e.lift=0;
+ walkTo(v,[[ds+.4,dx+1.25]],e);W.shot='gates';W.shotT=0;await until(()=>!v.go,12000);e.aim=v;v.aim=e;await wait(700);
+ await talk(W.won?'sat-gates-won':'sat-gates-lost',{with:['ELI','VERA'],cue(k){if(k==='vera-looks'){v.fixLook=1;v.look=e;setTimeout(()=>v.fixLook=0,2400)}if(k==='vera-tag')W.key=0}});
+ // the bike, pushed back out under the gate and into the redwoods beside the lane; the talk goes on across the car park
+ v.aim=null;walkTo(v,[[bs+.1,bx-.85]],null);await until(()=>!v.go,12000);HELMET.to='seat';W.push={d:0,P:pushTrail([[bs,bx],[...CP(3.2,-51)],[...CP(1.5,-56.5)],[...CP(1.2,-61)],[...CP(3.4,-66.5)],[...CP(5.6,-71)]])};
+ e.aim=null;e.look=v;e.ghost=1;walkTo(e,[CP(-8.6,-46.6),CP(-7.4,-45.3)],null);await wait(2600);
+ await talk('sat-gates-end',{with:['ELI','VERA'],cue(k){if(k==='vera-gone'){W.gone=1}}});
+ await until(()=>W.push&&W.push.done,15000);v.hide=1;VB.parked=0;HELMET.on=0;
+ // his phone, off since Leo's race: eleven texts at once
+ // he turns to the Lodge Gate, where she went, and looks down at it: over his right shoulder, the phone's glow, the gate's lanterns and the lane beyond
+ {const [gs,gx]=CP(0,-57.5),a0=e.a,a1=atan2(gx-e.x,gs-e.s);let k=0;e.once=h=>{k=min(1,k+h/1.1);e.a=a0+wrap(a1-a0)*sm(0,1,k);e.w={stand:1};if(k>=1)e.once=null};W.phoneA=a1}
+ W.shot='phone';W.shotT=0;e.look=null;e.faceTo=[0,.45];
+ if(S){S.time.advanceTo('02:05');S.phone.enabled=true;await wait(900);await S.phone.receiveScript('charlie-eleven');await wait(1800)}
+ // and back to the Porsche in its bay, where the school page begins (Going Home's last picture)
+ W.shot='home';W.shotT=0;e.faceTo=[0,0];await wait(5200);if(S)S.goal()}
+function pushTrail(P){const out=[];for(let i=0;i<P.length-1;i++)for(let k=0;k<20;k++){const t=k/20;out.push([mix(P[i][0],P[i+1][0],t),mix(P[i][1],P[i+1][1],t)])}out.push(P[P.length-1]);const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
+ return {len:L[L.length-1],at(d){let i=0;while(i<L.length-2&&L[i+1]<d)i++;const q=clamp((d-L[i])/max(1e-6,L[i+1]-L[i])),A=out[i],B=out[i+1];return [mix(A[0],B[0],q),mix(A[1],B[1],q),atan2(B[1]-A[1],B[0]-A[0])]}}}
+function pushStep(h){const P=W.push;if(!P||P.done)return;P.d=min(P.P.len,P.d+h*1.05);const [s,x,a]=P.P.at(P.d);Object.assign(VB,{s,x,a,up:1});const v=W.vera;
+ v.s=s-.15*cos(a)+.62*sin(a);v.x=x-.15*sin(a)-.62*cos(a);v.a=a;v.v=1.05;v.go=null;if(P.d>=P.P.len-.05)P.done=1}
+
+// ----- the kit, told how this page goes -----
+let step0,cam0,paint0,movie0,ui0,begin0,quit0,sound0,park0,ELITUX=null;
+function storyHooks(){
+ step0=raceStep;cam0=camera;paint0=paint;movie0=movie;ui0=raceUI;begin0=start;quit0=title;sound0=soundTick;park0=parkedInView;
+ ELITUX=RIDER.who.eliopen||RIDER.who.elitux||RIDER.who.eli;RIDER.who.eli=ELITUX;cabParts();visorHook();
+ const dp=duelPace;duelPace=(o,r,D,h)=>D===DUEL?veraPace(o):dp(o,r,D,h);
+ // Vera's lamp goes out with his for the last hundred yards
+ const fl=fleet;fleet=(t,S_,F,racing,yaw)=>{fl(t,S_,F,racing,yaw);if(!r.roll||!r.o[0])return;const o=r.o[0],p=at(o.s,o.x,.9);for(const e of fleetList)if(e.rider==='Vera')e.dark=1;
+  for(let i=F.glow.length-1;i>=0;i--){const g=F.glow[i];if(hypot(...sub(g.p,p))<2.2)F.glow.splice(i,1)}};
+ parkedInView=()=>{const out=park0();
+  if(VB.parked){const P=at(VB.s,VB.x,.15),M_=mm(tr(P),mm(rz(-heading(VB.s)-VB.a),VB.up?I:ry(.17))),e=sub(P,eye);out.push({m:CARMESH['996'],k:'car',s:VB.s,M:M_,d:hypot(...e),vis:1,paint:null,brake:0,steer:0,lean:0})}
+  rigDoors();if(anyOpen(RDOOR)&&pts[10].model)doorsOf(out,RDOOR,pts[10].model,r.s,3);return out};
+ raceStep=(r,h,a)=>{
+  W.t+=h;const S=STORY&&STORY.S;doorsStep(h);DOORS.q=ease(DOORS.q,DOORS.to,DOORS.to?2.6:3.4,h);
+  if(W.ph==='race'||W.ph==='none'){
+   if(STORY&&W.ph==='none')return;
+   r.clock=(r.clock||0)+h;if(r.sitUp)r.sitUp+=h;if(!r.end&&r.clock>.3)radio(r);step0(r,h,a);launch(r,h);
+   if(r.roll&&!r.end)r.rpm=min(r.rpm,2600);
+   if(r.end&&STORY){if(r.end>2.5)r.end=2.5;   // the kit stops stepping past 2.9 (its result card); the car park goes on
+    if(!W.ended){W.ended=1;W.endT=W.t;S.flag('virgo.won',r.won?1:0);S.flag('virgo.time',+(r.finishTime||r.time).toFixed(2));W.won=r.won;
+     // "Okay." or "You brake early.": on the radio as they roll in
+     r.until=0;speak(r,linesOf(r.won?RADIO.won:RADIO.lost))}
+    const o=r.o[0];if(o&&o.s<M.lodge-60&&W.t-W.endT>22){o.s=M.lodge-60;o.x=0}   // a long way back: she comes up the lane out of sight
+    if(r.still>1.2&&(o&&o.parked||W.t-W.endT>13)&&!W.afterOn&&W.t-W.endT>(r.won?6:3)){W.afterOn=1;after()}}
+   return}
+  if(W.ph==='after'){r.end=2.5;r.v=0;W.af+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.4);r.clock=(r.clock||0)+h;peopleStep(h);pushStep(h);rideStep(h);if(W.af>.6&&!W.lines){W.lines=1;gates()}return}
+  r.end=0;
+  if(W.ph==='torace'){W.tr+=h;peopleStep(h);rideStep(h);if(W.tr>1.6&&!W.raceOn){W.raceOn=1;startRace()}return}
+  if(W.ph==='kerb'||W.ph==='walk'){if(W.blend<1)W.blend=min(1,W.blend+h/2.2);r.s=0;r.x=RT.startX;r.v=0;rideStep(h);danceStep(h);if(W.ph==='walk')walk(h);peopleStep(h);offer();WALL.level(W.dance?(DOORS.to?.4:1):.75*(W.ph==='walk'?1:.75),DOORS.to?1:0)}};
+ camera=(...args)=>{
+  const ph=W.ph;let v=null;
+  if(ph==='kerb'||ph==='walk'&&W.shot)v=shotCam();
+  else if(ph==='walk')v=walkCam();
+  else if(ph==='torace')v=toRaceCam();
+  else if(ph==='after')v=W.shot?shotCam():null;
+  // the kit's fly-round before the start is not shown (it would cut): the camera stays behind the car until the lights, then eases into the chase view
+  else if(ph==='race'&&clock<22.4&&W.camFrom)v=clock<21?{...W.camFrom}:arcMix({...W.camFrom},{pos:args[0],look:args[1],f:args[2]},sm(21,22.4,clock));
+  if(v){if(W.blend<1&&W.camFrom)v=arcMix(W.camFrom,v,sm(0,1,W.blend));W.lastCam=v;if(ph==='after')arriveCam=null;   // after the race the world's arrival camera would ignore these
+  cam0(v.pos,v.look,v.f,0,.05);return}
+  W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
+ movie=t=>{const q=t-RT.fly;let at_=1.2;for(const l of RADIO.grid||[]){const n=long(l.text);if(q>at_&&q<at_+n)line(l.who,l.text,sm(at_,at_+.14,q)*(1-sm(at_+n-.16,at_+n,q)),648);at_+=n+.12}};
+ raceUI=(S,t)=>{if(!r.end)ui0(S,t);captions(S)};
+ paint=(t,S=r,view=cam,mode='play',video=false)=>{
+  // in the story the kit's "SPACE Skip" is not shown over the grid (video hides it; it hides nothing else before the lights)
+  if(!STORY||mode!=='play'||W.ph==='race'&&!r.end)return paint0(t,S,view,mode,video||!!STORY&&W.ph==='race'&&t<RT.t0);
+  const F=take(t,S,view);ctx.clearRect(0,0,1280,720);
+  // the Porsche's lamps are off at the kerb and in the car park: no halos at its head lamps (the kit draws them for the player's car unless it is a bike, F.me)
+  lightFX(t,headLamps(S.s)>.5?F:Object.assign({},F,{me:F.me||1}));hud2(t);if(paused)paint0(t,S,view,mode,video)};
+ // the engine only while he drives; the Ducati's idle while she sits on it at the kerb; the ticking of a hot engine
+ soundTick=()=>{sound0();if(!audio||!liveGain)return;const on=W.ph==='race'&&!(r.roll&&r.s>M.lodge-100);if(!on)liveGain.gain.setTargetAtTime(W.ph==='race'?.04:0,audio.currentTime,.4);
+  if(W.ph!=='race'&&W.ph!=='after'&&W.ph!=='none')WALL.level(...WALL_NOW());else if(W.ph==='race'||W.ph==='after')WALL.level(0,0,1.2)};
+ start=d=>{if(!STORY){begin0(d);return}if(W.ph!=='none'&&W.ph!=='race')return;if(W.ph==='race'&&(r.end||clock>=21))return;begin0(d);if(W.ph==='none'){silence();clock=21.5;refTime=undefined;FEAT.recover=false;FEAT.splits=false;begin(STORY.step)}};
+ title=()=>{silence();location.href='../../PLAY.html'};
+ if(STORY)STORY.S.input.on('advance',()=>{if(W.act&&!W.talking){const f=W.act;W.act=null;f()}});
+}
+const WALL_NOW=()=>[W.ph==='after'?0:W.dance?(DOORS.to?.45:1):.7,DOORS.to?1:0];
+function begin(id){
+ const S=STORY&&STORY.S;W.t=0;cast();parkMe();hideVera();
+ if(id==='virgo-kerb'){W.ph='kerb';beat('ride')}
+ if(id==='virgo-dance'){W.ph='kerb';VB.parked=1;HELMET.on=1;HELMET.to='arm';sitOn(W.vera,HOOD.closer);W.vera.hide=0;sitOn(W.eli,HOOD.eli);W.rideDone=1;blocks();beat('up')}
+ if(id==='virgo'){VB.parked=0;W.vera.hide=1;W.eli.hide=1;Object.assign(r.o[0],{s:RT.opponents[0].g[0],x:RT.opponents[0].g[1]});startRace()}
+ if(id==='virgo-gates'){W.eli.hide=1;W.vera.hide=1;r.won=S?!!S.flag('virgo.won'):true;homeNow();after()}}
+// opened at the gates: the Porsche backed into its bay and Vera stopped by the turning circle, as the race leaves them
+function homeNow(){const B=ARRIVE.bay;Object.assign(r,{s:M.lodge+57+B[1],x:B[0],yaw:PI/2,v:0,vel:0,end:2.5,still:2,arr:{ph:3,t:99,X:B[0],Y:B[1]}});RIDER.who.eli=ELITUX;
+ const o=r.o[0];Object.assign(o,{s:M.lodge+57+VSTOP[1],x:VSTOP[0],v:0,y:0,lean:0,parked:1})}
+function startRace(){
+ W.ph='race';FEAT.recover=true;FEAT.splits=true;RIDER.who.eli=ELITUX;W.eli.hide=1;W.vera.hide=1;VB.parked=0;HELMET.on=0;CARLAMP.on=1;W.visorTo=0;
+ W.camFrom={...(W.lastCam||{pos:at(-9,3,2.4),look:at(6,5,1),f:44})};begin0(false);r.clock=0;FEAT.recover=true}
+function peopleStep(h){for(const p of PEOPLE_ON){if(p.hide)continue;if(p.ride){rideStep2(p,h);continue}if(p.once){p.once(h);const I=RIDER.who[p.model].I;faceStep(p,h,W.t);if(p.want==='hug'||!p.sitting&&!p.w.sit)clips(p,h,I);continue}
+ if(p===W.eli&&W.ph==='walk'&&!W.busy){const I=RIDER.who[p.model].I;clips(p,h,I);faceStep(p,h,W.t);continue}
+ if(p.sitting){const I=RIDER.who[p.model].I;p.w={sit:1};for(const k of ['sit'])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2];faceStep(p,h,W.t);continue}
+ stepPerson(p,h,W.t)}}
+const rideStep2=(p,h)=>{rideStepPerson(p,h);faceStep(p,h,W.t)};
+// ----- on foot: keys move Eli about the camera's view; Shift runs -----
+function walk(h){
+ const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
+ if(W.talking||W.busy||p.sitting||p.once||p.ride||!n){p.v=ease(p.v,0,10,h);if(!W.talking&&!p.sitting)p.want='stand';return 0}
+ const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
+ let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
+ p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
+// what E does where Eli stands now
+function offer(){
+ const e=W.eli,v=W.vera,b=W.beat;W.prompt='';W.act=null;if(W.ph!=='walk'||W.talking||W.busy||e.once)return;
+ const say=(t,fn)=>{W.prompt=t;W.act=fn};
+ if(b==='up'&&!v.hide&&near(e,v.s,v.x,2.4))say('Vera',()=>beat('quartet'));
+ else if(b==='tocar'){const [s,x]=carPt(carOf(),...INOUT.e911.stand);if(near(e,s,x,1.3))say('Get in',()=>beat('getin'))}}
+// the person getting in or out of the Porsche (../libra/people.js rideStep, called here by another name: rideStep is the bike's here)
+function rideStepPerson(p,h){const R=p.ride;R.t+=h;const q=sm(0,1,R.t/R.dur),k=R.out?1-q:q,c=R.c,S_=INOUT[c.kind],[s0,x0]=carPt(c,...S_.stand),[s1,x1]=carPt(c,S_.seat[0],S_.seat[1]);
+ const m=sm(.08,.8,k),sit=sm(.05,.5,k);p.s=mix(s0,s1,m);p.x=mix(x0,x1,m);p.a=c.a-PI*.5*sin(PI*clamp(k/.9));p.lift=S_.seat[2]*sm(.25,.85,k);
+ p.w={stand:1-sit,sit};p.v=0;p.go=null;p.jaw=0}
+
+// ----- the cameras -----
+// set pieces, chosen by W.shot: each is where the camera wants to be; it eases there
+function shotCam(){
+ const e=W.eli,v=W.vera,sh=W.shot;W.shotT+=1/60;let c=null;
+ const mid=(a,b)=>[(a.s+b.s)/2,(a.x+b.x)/2];
+ if(sh==='ride'){
+  // in front of the Porsche, low, looking back down the empty street: Eli on the hood, and far off the lamp coming round the corner
+  const o=r.o[0],far=o&&o.s>-1e3?o:{s:-150,x:0},q=sm(0,1,W.shotT/40);
+  c={pos:at(8.6-q*1.2,3.7+q*.4,1.05),look:lerp(at(-40,4.6,1.4),at(far.s,far.x,1.1),sm(-150,-40,far.s)*.5+sm(-40,-8,far.s)*.5),f:mix(36,40,q)}}
+ else if(sh==='eli'){c={pos:at(HOOD.s+.5,HOOD.eli+1.75,1.35),look:at(HOOD.s-.25,HOOD.eli-.6,1.05),f:38}}   // from the pavement, across him: the bike behind is out of the picture
+ else if(sh==='hood'){
+  // the two of them on the hood, from the street before the car; closer on whoever speaks, slowly
+  const sp=W.speaker,w=sp===e?-1:sp===v?1:0;W.hw=ease(W.hw||0,w,.25,1/60);const m=[HOOD.s,(e.x+v.x)/2];
+  c={pos:at(m[0]+3.9-.25*abs(W.hw),m[1]-.55*W.hw-.2,1.12),look:at(m[0]+.1,m[1]+.18*W.hw,1.0),f:39-3*abs(W.hw)}}
+ else if(sh==='quartet'||sh==='dance'||sh==='challenge'){
+  // a slow turn round them, the Porsche and Altair's black front beside them
+  const m=W.dance?[SPOT.s,SPOT.x]:mid(e,v),a=-1.95+.12*sin(W.t*.07)+(sh==='dance'?.35*sm(0,30,W.shotT):0),R=sh==='challenge'?3.2:3.9;
+  c={pos:at(m[0]+cos(a)*R,m[1]+sin(a)*R,1.5),look:at(m[0],m[1],1.3),f:40}}
+ else if(sh==='door'){const m=[SPOT.s,SPOT.x];c={pos:at(m[0]-2.6,m[1]-2.9,1.6),look:at(ALT.door-.5,(m[1]+ALT.face)/2+1.5,1.7),f:44}}
+ else if(sh==='eliface'){c={pos:at(e.s+1.6,e.x+1.55,1.62),look:at(e.s,e.x,1.55),f:34}}
+ else if(sh==='gates'){
+  // the car park: the two of them by the Porsche's door, from the open side, the Lodge Gate behind
+  const m=v.hide?[e.s,e.x]:mid(e,v);
+  if(W.push&&!v.hide){const g=[(e.s+VB.s)/2,(e.x+VB.x)/2];c={pos:at(e.s+4.2,e.x-1.2,1.75),look:at(g[0],g[1],1.1),f:44}}   // from behind him, over the car park to her and the gate
+  else c={pos:at(m[0]+5.4,m[1]+2.4,1.6),look:at(m[0]-1.2,m[1]-.6,1.2),f:40}}
+ else if(sh==='phone'){const a=W.phoneA??e.a,f=[cos(a),sin(a)],rt=[-sin(a),cos(a)];   // over his right shoulder, towards the Lodge Gate
+  c={pos:at(e.s-f[0]*1.45+rt[0]*.66,e.x-f[1]*1.45+rt[1]*.66,1.8),look:at(e.s+f[0]*9+rt[0]*.6,e.x+f[1]*9+rt[1]*.6,1.05),f:42}}
+ else if(sh==='home'){c={pos:campusAt(...ARRIVE.eye),look:campusAt(...ARRIVE.look),f:ARRIVE.fov}}
+ if(!c)return null;
+ const L=W.shotCam||(W.shotCam={...c});const k=W.shotT<.05&&!W.shotSoft?.04:.03;L.pos=lerp(L.pos,c.pos,k);L.look=lerp(L.look,c.look,k);L.f=mix(L.f,c.f,k);return {pos:L.pos.slice(),look:L.look.slice(),f:L.f}}
+// can the camera stand here
+function open(s,x){if(s<-40||s>40||x<-10||x>ALT.face-.3)return false;for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x<x0+.3&&x>x1-.3)return false;return true}
+function walkCam(){
+ const e=W.eli,run=W.run&&e.v>2;if(e.v>.3)W.camA+=wrap(e.a-W.camA)*min(1,.016*(1+e.v*.6));
+ const A=W.camA,d=[cos(A),sin(A)];let D=run?4.6:3.9;for(;D>1.1;D-=.25){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx))break}
+ const cs=e.s-d[0]*D,cx=e.x-d[1]*D;return {pos:at(cs,cx,1.85),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,1.15),f:44}}
+// into the car: down behind it, where the kit's chase camera starts
+function toRaceCam(){return arcMix(W.camFrom,{pos:at(-7.5,RT.startX-.6,2.2),look:at(8,RT.startX-.8,1.0),f:46},sm(0,1,W.tr/1.6))}
+const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));
+ const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};
+
+// ----- over the picture off the road: what E does, the bars while somebody speaks, the key's tag -----
+function hud2(t){
+ const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',W.ph==='walk'&&!W.talking&&!W.busy);
+ const bars=W.talking||W.ph==='kerb'||W.ph==='torace'||W.ph==='after'||W.ph==='race'&&r.end?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
+ if(W.ph==='walk'&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
+ // the silver tag on her key: an M with a loop at the end (in sat-challenge), the same tag under the moon at the gates
+ if(W.key){W.keyF=ease(W.keyF||0,1,3,1/60)}else W.keyF=ease(W.keyF||0,0,3,1/60);
+ if(W.keyF>.01){ctx.save();ctx.globalAlpha=W.keyF;const x=1120,y=150;ctx.fillStyle='#0a0d14c0';ctx.beginPath();ctx.arc(x,y,58,0,TAU);ctx.fill();ctx.strokeStyle='#d9dde6';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x-30,y+22);ctx.lineTo(x-30,y-18);ctx.lineTo(x-12,y+8);ctx.lineTo(x+6,y-18);ctx.lineTo(x+6,y+14);ctx.bezierCurveTo(x+6,y+30,x+30,y+30,x+26,y+12);ctx.bezierCurveTo(x+22,y-2,x+8,y+6,x+14,y+18);ctx.stroke();ctx.restore()}
+ if(W.ph==='race')captions(r)}

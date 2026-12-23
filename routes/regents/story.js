@@ -41,11 +41,17 @@ function drive(r,h){
 }
 // ----- as a step of Saturday (../../systems/saturday.js): `regents` is the race, `crab-pot` the table. One page, one picture: no cut and no black in between -----
 // Opened alone, without #m=, or with ?test, STORY is null and the road ends with the kit's own card
+// the tower's hands in the first picture (academy.js): the time the school page handed over at, as its own tower showed it, if the page was reached that way; else the story's clock
+const DIAL={before:null};
+function dialStart(){const S=window.Sign13;if(!S||!S.time||!S.mission||!S.mission.here)return [11,0];const now=S.time.get(),b=DIAL.before;
+ const m=S.join&&S.join.arriving&&b!=null&&now-b>=0&&now-b<40?b:now;return S.time.hm(m)}
 const STORY=(()=>{
  if(testing||!window.Sign13||!/[#&]m=/.test(location.hash))return null;
  // the kit skips its title screen for #from=; main.js reads the address after this file has run
  if(!/[#&]from=/.test(location.hash))history.replaceState(null,'','#from=story&'+location.hash.slice(1));
  const S=window.Sign13,style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
+ // the clock as the page before left it (the school page hands over at 10:52): the step's own time (11:00) is put on it as the step begins, so it is read first
+ const adv=S.time.advanceTo;S.time.advanceTo=function(hm){S.time.advanceTo=adv;if(DIAL.before==null)DIAL.before=S.time.get();return adv.apply(this,arguments)};
  S.phone.enabled=false;S.boot({manual:true,fadeIn:false});
  if(!S.mission.here){S.ui.fade(false,1);return null}
  const step=S.mission.step(),direct=step.id==='crab-pot',card=step.title?{date:S.time.dateLabel(),title:step.title,sub:S.time.label()}:null;
@@ -60,7 +66,7 @@ const STORY=(()=>{
 // the water the four cars go to their places and the boys sit down. Its places are [s, x, height over the road] and what it looks at the same way
 const LUNCH={on:false,t:0,dt:0,from:null,swap:false,side:0,want:0,look:0,wantLook:0,away:0,awayWant:0,label:null,surf:null};
 const sitDown=()=>{                                 // four cars in the marked places, nobody in them, six at the table (Brooks out of Tripp's car with them)
- LUNCH.swap=true;const park=CRABPOT.park,none={I:{neck:[0,0,0]}};for(const n of ['eli','tripp','charlie','sebastian'])RIDER.who[n]=none;
+ LUNCH.swap=true;const park=CRABPOT.park,none={I:{neck:[0,0,0]}};for(const n of ['eli','tripp','charlie','sebastian']){if(!RIDERS0[n])RIDERS0[n]=RIDER.who[n];RIDER.who[n]=none}
  Object.assign(r,{s:park+9,x:6.85,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:900});r.o.forEach((o,i)=>Object.assign(o,{s:park+[3,15,21][i],x:6.8+.08*(i-1),v:0,y:0,lean:0,br:0}));
  for(const n in TABLE)TABLE[n].in=1};
 // where the camera sits at the table: on an arc round its near end. side: -1 over the shoulders with their backs to the street, 1 by the house
@@ -82,6 +88,7 @@ function lunchCamera(set,args){
   const a={...L.from,pos:add(L.from.pos,[roll,0,0]),look:add(L.from.look,[roll,0,0])},bay={pos:[a.pos[0]-4,1.5,5.4],look:[a.pos[0]+(L.far>250?42:-9),-60,3.2],f:46,turn:-1},go=q=>L.fly?sm(0,1,q):sm(0,1,q)*.5+q/2;
   const to={...near,turn:-1,pos:sub(near.pos,[L.far,0,0]),look:sub(near.look,[L.far,0,0])};
   v=L.t<6.25*L.k?arcMix(a,bay,go(L.t/6.25/L.k)):T<6.25*L.k?{...arcMix(bay,to,0)}:arcMix(bay,to,go(T/6.25/L.k-1));v={...v,pos:add(v.pos,[far,0,up]),look:add(v.look,[far,0,up])}}
+ if(LEAVE.on)v=leaveView(near);
  set(flat(v.pos),flat(v.look),v.f,0,.12)}
 // the sea against the wall, in place of the music
 function surf(){const L=LUNCH;if(L.surf||!audio)return;try{const n=audio.createBufferSource(),b=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate),w=b.getChannelData(0);let z=0;for(let i=0;i<w.length;i++){z+=(Math.random()*2-1-z)*.09;w[i]=z}
@@ -99,7 +106,92 @@ async function lunch(direct){
  L.awayWant=1;await wait(4300);S.time.advanceTo('12:10');L.label={t0:L.t,text:'',sub:S.time.label()};await wait(1500);L.want=1;L.wantLook=.1;L.awayWant=0;await wait(4200);
  S.phone.enabled=true;TALKING.down.ELI=1;const reading=wait(6500).then(()=>{TALKING.down.CHARLIE=2;TABLE.CHARLIE.look='ELI'});
  await S.phone.receiveScript('coralie-hi');await reading;await wait(1500);TALKING.down={};
- S.phone.enabled=false;await talk('sat-friend');await wait(1500);S.goal()}
+ // after the talk the text's little window would come back up for the rest of its time: it stays down, and nothing is on the screen as they get up
+ S.phone.enabled=false;await talk('sat-friend');S.phone.peekUntil=min(S.phone.peekUntil,1);await wait(900);leaveTable()}
+// ----- after lunch: up from the table, to the cars and away, in one picture. Tripp (Brooks beside him) and Sebastian turn in the street and go back
+// the way they came; Eli and Charlie pull out and go on along the coast, the camera behind Eli's car, until it goes out over the shore and looks down on
+// the water (seaView). The next page (../cancer, coast-road) begins with the same picture, the two cars rolling on at the same pace (LV), and comes down behind his car.
+// Fitz stays at the table: he came by the other road and is in no hurry. The walkers (w_*night, castkit/race.py) are the same people as at the table
+const RIDERS0={};
+const LV={v:11,gap:18,eliX:1.6,charlieX:1.9};      // the two leave the village at 11 m/s, Charlie 18 m behind: ../cancer/story.js (ROLL) starts from this
+const LEAVE={on:false,t:0,walk:{},cars:{},cam:'table',camT:0,gone:false};
+const WALKER={ELI:'w_elinight',CHARLIE:'w_charlienight',TRIPP:'w_trippnight',BROOKS:'w_brooksnight',SEBASTIAN:'w_sebastiannight'};
+// a path of [s, x] points, sampled every 10 cm: s, x and heading at each, and its length (as ../cancer/story.js)
+function trail(pts){const out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+ for(let i=0;i<pts.length-1;i++){const a=pts[max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[min(pts.length-1,i+2)];for(let k=0;k<20;k++){const t=k/20;out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}
+ out.push(pts[pts.length-1].slice());const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
+ return {p:out,L,len:L[L.length-1],at(d){let i=0;while(i<out.length-2&&L[i+1]<d)i++;const q=clamp((d-L[i])/max(1e-6,L[i+1]-L[i])),A=out[i],B=out[i+1];return [mix(A[0],B[0],q),mix(A[1],B[1],q),atan2(B[1]-A[1],B[0]-A[0])]}}}
+// where each walks: from where they stand up, round the end of the table or straight out to the pavement, between two cars to the street side, to the driver's door.
+// The cars stand at CRABPOT.park + 3, 9, 15, 21 (Tripp, Eli, Sebastian, Charlie), x about 6.8, nose along the road; Brooks gets in on the kerb side
+function leavePaths(){const P=CRABPOT.park,T=P+3,E=P+9,B=P+15,C=P+21,t0=CRABPOT.table[0];
+ return {SEBASTIAN:[[B+3.0,10.9],[B+3.0,8.3],[B+3.0,5.0],[B+.4,5.0]],
+  ELI:[[E+5.2,10.6],[E+3.0,8.3],[E+3.0,5.0],[E+.4,5.0]],
+  CHARLIE:[[C+3.0,10.9],[C+3.0,8.3],[C+3.0,5.0],[C+.4,5.05]],
+  TRIPP:[[t0-2.6,14.4],[t0-3.0,10.6],[T+3.0,8.5],[T+3.0,5.0],[T+.4,5.0]],
+  BROOKS:[[t0-2.6,14.6],[t0-3.4,10.9],[T+1.4,8.5],[T+.4,8.3]]}}
+// the cars' ways out: Tripp and Sebastian round in the street and back towards the finish; Eli and Charlie out past the car in front and on along the shore
+function carPaths(){const P=CRABPOT.park,T=P+3,E=P+9,B=P+15,C=P+21,line=(a,b,x)=>{const o=[];for(let s=a;b>a?s<=b:s>=b;s+=b>a?8:-8)o.push([s,x]);return o},   // straight on, a point every 8 m (the spline needs them even)
+  round=(a,x0)=>[[a,x0],[a+2,x0-.85],[a+4.5,4.35],[a+7.5,2.3],[a+10.5,-.7],[a+11.5,-3.7],[a+10,-6.1],[a+6,-6.9],[a,-6.5],[a-7,-5.3],[a-15,-3.1],[a-23,-2.2],...line(a-31,A.fin-120,-2.0)];
+ return {TRIPP:trail(round(T,6.72)),SEBASTIAN:trail(round(B,6.8)),
+  ELI:trail([[E,6.85],[E+2.5,6.1],[E+5.5,4.4],[E+8.5,2.7],[E+12,LV.eliX+.1],...line(E+20,A.end-30,LV.eliX)]),
+  CHARLIE:trail([[C,6.88],[C+2.5,6.0],[C+5.5,4.2],[C+8.5,2.5],[C+12,LV.charlieX],...line(C+20,A.end-30,LV.charlieX)])}}
+const zAt=x=>mix(.02,.15,sm(7.7,8.0,x));             // the road and the parking, or the pavement and the terrace
+function leaveTable(){if(LEAVE.on)return;
+ const L=LEAVE,P=leavePaths();L.on=true;L.t=0;L.cam='table';L.camT=0;TALKING.who=null;TALKING.down={};
+ // up from the bench (Fitz stays), then each is the walker of the same model in the same place, and walks
+ const order={SEBASTIAN:1.15,CHARLIE:1.35,ELI:1.7,TRIPP:1.5,BROOKS:2.3};
+ for(const n in order){const q=TABLE[n];q.up=0;const [ds,e]=q.seat,s=CRABPOT.table[0]+ds,x=CRABPOT.table[1]+e*(.90+.45);   // a step back from the bench, as in drawPeople
+  L.walk[n]={name:n,model:WALKER[n],s,x,a:e>0?-PI/2:PI/2,v:0,ph:0,wk:0,pts:P[n].map(p=>p.slice()),at:order[n],on:false,ready:false,inT:0,in:false}}
+ const C=carPaths();for(const n in C)L.cars[n]={P:C[n],d:0,v:0,go:false,done:false};
+ L.cars.ELI.o=r;[L.cars.TRIPP.o,L.cars.SEBASTIAN.o,L.cars.CHARLIE.o]=r.o}
+// a car along its way; returns where it is. vmax(d): the pace at d along it
+function carStep(c,h,vmax,acc=2.6){c.v=min(c.v+acc*h,vmax(c.d),c.v+2.6*h);c.v=max(0,min(c.v,sqrt(2*3*max(0,c.P.len-c.d))+.3));c.d=min(c.P.len,c.d+c.v*h);return c.P.at(c.d)}
+function leaveStep(h){
+ const L=LEAVE,S=STORY.S;L.t+=h;L.camT+=h;
+ for(const n in L.walk){const w=L.walk[n],q=TABLE[n];
+  if(!w.on){q.up=min(1,sm(w.at-1.15,w.at,L.t));if(L.t>=w.at){w.on=true;q.in=0}continue}
+  if(w.in)continue;
+  if(w.pts.length){const [ts,tx]=w.pts[0],ds=ts-w.s,dx=tx-w.x,d=hypot(ds,dx);
+   if(d<.14){w.pts.shift()}else{const want=atan2(dx,ds);w.a+=atan2(sin(want-w.a),cos(want-w.a))*min(1,h*6);const k=clamp(cos(want-w.a)*1.3,0,1),st=min(d,1.35*h*k);w.s+=ds/d*st;w.x+=dx/d*st;w.v=st/h}}
+  else{w.v=0;const face=n==='BROOKS'?-PI/2:PI/2;w.a+=atan2(sin(face-w.a),cos(face-w.a))*min(1,h*5);w.inT+=h;
+   // in: the door is the car's own, shut; the person sits down out of sight and is the driver (or the one beside him)
+   if(w.inT>.7){w.in=true;if(n==='BROOKS')L.brooks=1;else RIDER.who[{ELI:'eli',TRIPP:'tripp',CHARLIE:'charlie',SEBASTIAN:'sebastian'}[n]]=RIDERS0[n.toLowerCase()]}}
+  w.wk=ease(w.wk,w.v>.2?1:0,8,h);const I=RIDER.who[w.model]&&RIDER.who[w.model].I;w.ph+=h*w.v/((I&&I.stride)||1.1)}
+ if(L.cam==='table'&&L.t>1.4){L.cam='street';L.camT=0}
+ const W=L.walk,K=L.cars,T=K.TRIPP,B=K.SEBASTIAN,E=K.ELI,C=K.CHARLIE;
+ // Tripp once he and Brooks are in; Sebastian when Tripp is round; Eli when Sebastian is round; Charlie when Eli has gone by
+ if(!T.go&&W.TRIPP.in&&W.BROOKS.in){T.wait=(T.wait||0)+h;if(T.wait>1.1)T.go=true}
+ if(!B.go&&W.SEBASTIAN.in&&T.d>17)B.go=true;
+ if(!E.go&&W.ELI.in&&B.d>15&&W.CHARLIE.in){E.go=true;L.cam='out';L.camT=0}
+ if(!C.go&&E.go&&E.d>11)C.go=true;
+ const turnPace=d=>d<24?3.6:d<40?7:13;
+ for(const [c,pace] of [[T,turnPace],[B,turnPace]]){if(!c.go||c.done)continue;const o=c.o,[s,x,a]=carStep(c,h,pace);Object.assign(o,{s,x,y:a,v:c.v,lean:0,br:c.v<1?1:0});if(c.d>=c.P.len-.5||c.d>60&&abs(s-r.s)>140){c.done=true;o.s=-1e4;o.v=0}}
+ if(E.go){const [s,x,a]=carStep(E,h,d=>d<14?5.5:LV.v,2.4);Object.assign(r,{s,x,yaw:a,v:E.v,vel:0,turn:0,roll:0,skid:0,brake:0,rpm:900+E.v*120})}
+ if(C.go){const gap=r.s-C.o.s,[s,x,a]=carStep(C,h,d=>d<14?5.5:clamp(LV.v+(gap-LV.gap)*.5,0,LV.v+4),3);Object.assign(C.o,{s,x,y:a,v:C.v,lean:0,br:0})}
+ // well out of the village, the camera turns to the water; then the next page
+ if(L.cam==='out'&&r.s>CRABPOT.park+9+46){L.cam='sea';L.camT=0}
+ // the water, as the camera turns down to it: from the Cove's bay to the next page's open sea, its colour and its sun on it (daySea, day.js)
+ if(L.cam==='sea')daySea=sm(0,4.2,L.camT);
+ if(L.cam==='sea'&&L.camT>4.2&&!L.gone){L.gone=true;S.goal()}}
+// the views, [s, x, height] as in lunchCamera. From the pavement past Charlie's car, back along the four cars to the table; behind Eli's car as the kit's camera
+// would be; and out over the water to the left of the car, looking down on it (the next page's first picture is this one: ../cancer/story.js, seaView)
+const streetView=()=>({pos:[CRABPOT.park+27.5,9.6,2.5],look:[CRABPOT.park+8,3.2,.9],f:46});
+const chaseView=()=>({pos:[r.s-6.6,r.x*.8,2.2],look:[r.s+12,r.x*.9,1.0],f:45.4});
+// The hand-over picture (SEA, the same in ../cancer/story.js): out over the shore, down on open water to the left of the car, with no land and no far shore
+// in it, so that both pages show the same thing. [back, side (left negative), eye over the sea, yaw from the road (left negative), pitch, lens]
+const SEA={back:3,side:-40,z:20,yaw:-1.45,pitch:-.5,f:34};
+const seaView=()=>{const S=SEA,s=r.s-S.back,x=r.x+S.side,d=40,ls=s+d*cos(S.yaw)*cos(S.pitch),lx=x+d*sin(S.yaw)*cos(S.pitch);return {pos:[s,x,S.z-height(s)],look:[ls,lx,S.z+d*sin(S.pitch)-height(ls)],f:S.f}};
+function leaveView(T0){const L=LEAVE,k=q=>sm(0,1,q);
+ if(L.cam==='street')return arcMix(T0,streetView(),k(L.camT/3.4));
+ if(L.cam==='out')return arcMix(streetView(),chaseView(),k(L.camT/3.6));
+ if(L.cam==='sea')return arcMix(chaseView(),seaView(),k(L.camT/3.6));
+ return T0}
+// the five on their feet (drawPeople in crowd.js calls this); Brooks beside Tripp in the silver car
+function leavePeople(t,S,see){const L=LEAVE;if(!L.on)return;
+ for(const n in L.walk){const w=L.walk[n];if(!w.on||w.in)continue;const p=at(w.s,w.x,zAt(w.x)),d=see(p,S?70:120);if(!d)continue;const I=RIDER.who[w.model]&&RIDER.who[w.model].I;if(!I)continue;
+  RIDER.stand(w.model,mm(tr(p),rz(-(heading(w.s)+w.a))),NOAIR,{d:S?20:d,shade:S&&S.p,moves:[['walk',w.ph,w.wk],['stand',t/I.clips.stand[2],1-w.wk]]})}
+ if(L.brooks&&RIDER.who.w_brooksnight){const e=fleetList.find(e=>e.who==='tripp');if(e&&e.vis)RIDER.stand('w_brooksnight',mm(e.M,tr(BROOKSEAT)),NOAIR,{d:S?20:e.d,shade:S&&S.p,moves:[['sit',0,1]]})}}
+const BROOKSEAT=[.38,-.12,-.2];                        // in the silver car's own frame: right of Tripp, the seat lower than a chair
 // ----- the opening: out of the student car park, out of the Lodge Gate, round to the front and on to the grid. No cut from the school page -----
 // The school page ends with the camera over the car park wall, the clock tower over the roofs (../../opening/main.js crane: e1, a1, .64 rad).
 // This road's first picture is that one, the same eye and lens (both are vertical angles). Then the four cars pull out of their bays (Tripp's v10 is already
@@ -179,7 +271,7 @@ function hooks(){
  raceStep=(r,h,a)=>{
   if(LUNCH.on){                                     // the race is over: only the table lives
    const L=LUNCH;r.end=2.5;L.t+=h;L.side=ease(L.side,L.want*.85,.55,h);L.look=ease(L.look,L.wantLook,.5,h);L.away+=clamp(L.awayWant-L.away,-h/3.6,h/3.6);
-   if(!L.swap){const d=r.v*h;r.s+=d;for(const o of r.o)if(o.v>1&&o.s<A.stop)o.s+=min(o.v,14)*h;if(L.t>(L.fly?5.5:L.come*.5))sitDown()}RT.music=max(0,(RT.music??1)-h/7);surf();tableMoves(h,L.t+3);return}
+   if(!L.swap){const d=r.v*h;r.s+=d;for(const o of r.o)if(o.v>1&&o.s<A.stop)o.s+=min(o.v,14)*h;if(L.t>(L.fly?5.5:L.come*.5))sitDown()}RT.music=max(0,(RT.music??1)-h/7);surf();tableMoves(h,L.t+3);if(LEAVE.on)leaveStep(h);return}
   r.clock=(r.clock||0)+h;if(!r.end)drive(r,h);step(r,h,a);tableMoves(h,r.clock);
   const T=r.o[0];
   if(!r.end){const g=slope(r.s);r.v=max(0,r.v-g*9.81*h*clamp(r.v/4));

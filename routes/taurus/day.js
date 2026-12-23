@@ -77,6 +77,9 @@ vec3 dayCar(vec3 base,vec3 col,vec3 N,vec3 V,float gloss,int k,vec3 w,vec3 c,flo
  vec3 o=b*(dySunC*nl*vis+dyAmb(N));
  float f0=k==4||k==6||k==7?.045:k==2?.45:k==5?.05:gloss*.12,H=max(dot(R,dySunD),0.);
  if(f0>0.){vec3 tint=k==2?vec3(1.,.97,.92):me?vec3(1.,.62,.5):vec3(1.);o+=dyEnv(R)*tint*(f0+(1.-f0)*fr*(k==4||k==5||k==2?.85:.35));o+=dySunC*vis*(pow(H,k==4||k==5?700.:60.)*(k==4||k==5?7.:gloss*1.5)+pow(H,26.)*(k==4?.12:0.));}
+#ifdef PAINT_FINISH
+ if(k==4)o+=paintFlake(b,N,V,dySunD,dySunC*vis); // metallic sheen and flakes of a paint with a finish (racekit/engine.js; only in the cars' shader), nothing otherwise
+#endif
  if(k==6)o+=vec3(1.5,.05,.02)*brake;
  return dyTone(dyHaze(o,w,eye));}
 `,

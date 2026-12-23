@@ -8,7 +8,7 @@ The page plays three steps of the mission `saturday` (`../../systems/saturday.js
 | --- | --- | --- |
 | `cake` | 5:00 | on foot (title *Sagittarius*): `sat-biancas` at the table (its cue `table-quiet` turns every head to Coralie); Alexander walks to his car, Eli stands up with the case; at the car (E) `sat-arrow`; goodbyes to Coralie and Grant are optional (E) |
 | `sagittarius` | 5:10 | the race, `road: sagittarius` on channel 13 (grid lines, the marks at 8, 24, 42, 58 and 76 % of the road, `near`, `pass`, `back`) |
-| `sagittarius-after` | 5:16 | the two cars roll up the avenue and stop in the forecourt; on foot by the doors, `won` ("That's my school." / "It looks like a hospital.") or `lost`; Alexander gets in and drives back down the avenue; the clock goes to 5:50 and the mission's end card ("Saturday goes on") follows |
+| `sagittarius-after` | 5:16 | the two cars roll up the avenue and stop in the forecourt; on foot by the doors, `won` ("That's my school." / "It looks like a hospital.") or `lost`; Alexander gets in and drives back down the avenue; while the camera watches him go Eli gets back into the Porsche, and it drives round to its bay: out of the forecourt to the south, down the drive through faculty parking (x 52.8), west along the outside of the car park wall (y -64.9), in at the Lodge Gate (0, -57), up past the bay, and back into it, (-11, -48.6) nose east, the camera following all the way. Eli gets out at the driver's door, steps clear to (-9.4, -46.2) and looks up the car park to the gatehouse arch; then the hand-over to the school page (Black Tie, 6:30 PM, `bt-card`), which opens on that same picture. The clock is not moved on here: the tower is in the picture, and its hands read the story's clock |
 
 The Taurus page hands over at the end of `taurus-after` (held picture, `next=`), so `cake` opens at the same table. `#alone&m=saturday&s=<step>` opens any of the three. Without `#m=` it is the race alone, with the kit's own result card.
 
@@ -16,7 +16,7 @@ Flags: `sagittarius.won` (1 or 0) and `sagittarius.time` (seconds). Won or lost,
 
 ## Build
 
-From this folder: `python3 -B ../../racekit/pack.py --skip hall,forest,bark` (about 31 MB). The vineyard is Taurus's: `files.txt` takes `../taurus/route`, `land`, `places` and `people` as they are, and `media/` is a copy of Taurus's pictures. Nothing in `../taurus/` is changed. Where this page needs something different, a later file declares a function of the same name, and in the packed page the later one wins: `ground()`, `vineyard()` and `terrain()` (in `road.js` and `coast.js`).
+From this folder: `python3 -B ../../racekit/pack.py --skip hall,forest,bark` (about 38 MB). The vineyard is Taurus's: `files.txt` takes `../taurus/route`, `land`, `places` and `people` as they are, and `media/` is a copy of Taurus's pictures. Nothing in `../taurus/` is changed. Where this page needs something different, a later file declares a function of the same name, and in the packed page the later one wins: `ground()`, `vineyard()` and `terrain()` (in `road.js` and `coast.js`).
 
 The new driver `alexander` (the Ford GT's driver) was added to `castkit/race.py` beside `grant`; the walkers `v_eli`, `v_coralie`, `v_grant`, `v_alexander` are Taurus's.
 
@@ -34,7 +34,7 @@ One line of metres, from Taurus's yard straight (0). 9.8 km in all; the finish l
 | 7250 to 8000 | round the headland into the bay, along the shore; the shore road goes straight on east at the fork |
 | 8000 to 9440 | School Hill: two hairpins up through redwoods, about 140 m of climb |
 | 9440 | the Front Gates: stone piers, lanterns, iron leaves standing open, the REDWOOD ACADEMY board |
-| 9440 to 9832 | the avenue, 392 m, maples gold in October, redwoods behind, lanterns; the forecourt and Main's east front with the clock tower at a quarter past five |
+| 9440 to 9832 | the avenue, 392 m, maples gold in October, redwoods behind, lanterns; the forecourt and Main's east front with the clock tower, its hands at the story's time |
 
 The sun is low in the west-south-west (`SUNH -1.74`, `SUNE .085`): along the highway it is on the left over the sea, and it lights the school's front from behind the player as they come up the avenue.
 
@@ -58,7 +58,7 @@ Earlier settings for comparison: with `GTM` 1.30 and 2 % off up the hill a clean
 
 ## On foot
 
-As Taurus: WASD or the arrows walk, Shift runs, E talks. Everyone is where Taurus left them (Coralie and Grant seated, the cake on the table); Alexander stands by the end of the table. After `sat-biancas` he walks to his car at the lot; the talk at the car can start from either side of it.
+As Taurus: WASD or the arrows walk, Shift runs, E talks. Everyone is where Taurus left them (Coralie and Grant seated, Eli in his chair with the case on the table beside him, the cake on the table); Alexander stands by the end of the table. Miss Sinclair has gone in the half hour, and her Jaguar with her. After `sat-biancas` he walks to his car at the lot; the talk at the car can start from either side of it.
 
 ## Files
 
@@ -78,7 +78,7 @@ No change to `racekit/` or to `routes/taurus/`. One option added to `../regents/
 
 ## The school
 
-The Front Gates, the avenue, the forecourt and Main's east front are the shared ones: `schoolGrounds()` in `../keep-up/academy.js`, placed and lit for day by `schoolByDay()` in `../regents/academy.js` (both in `files.txt`), so this road and the Regents road show the same school. `school()` in `school.js` calls `schoolByDay({o: the gates at forecourt level, X0: 427.2, Y0: -5.8, h: campus east back down the avenue, only: 'front', avenue: 392, gates: 392, clock: [5, 16]})`. The `clock` option (the hands' time) was added to `schoolByDay` for this; without it the dial reads eleven as before. So was `tone(colour, kind)`: every colour the builder lays down goes through it first. Here `eveningTone()` takes the brick darker and greyer (in the orange sun it glowed), brings the white stone trim, the gate piers and the slate down to a warm grey limestone, so the front reads as brick and stone in the last sun; the Regents morning passes no `tone` and is unchanged. The trees the builder asks for (`crown`, `treeCard`, `maple`) are kept and drawn after it in this road's redwoods and gold maples; the cars it parks in faculty parking (`PARKED`) stand here as `CARS`. The shared school stands on one level, so the avenue is level from the gates to the forecourt and the climb ends at that height. `campusFlat()` in `school.js` lays the land flat round it.
+The Front Gates, the avenue, the forecourt and Main's east front are the shared ones: `schoolGrounds()` in `../keep-up/academy.js`, placed and lit for day by `schoolByDay()` in `../regents/academy.js` (both in `files.txt`), so this road and the Regents road show the same school. `school()` in `school.js` calls `schoolByDay({o: the gates at forecourt level, X0: 427.2, Y0: -5.8, h: campus east back down the avenue, only: 'front', avenue: 392, gates: 392, hands: DIALS})`. With `hands` (an array) the builder leaves the hands off each dial and gives the road the dial's face instead; `handsBuild()` makes each hand a piece of its own (`PIECES`, `../taurus/places.js`) and `towerHands()` turns them about the middle of the dial every frame with the story's clock (`Sign13.time`), so the tower reads 5:13, 5:16 and on as the story goes. (`clock: [h, m]`, or a function giving it, still fixes the hands at a time; without either the dial reads eleven.) So was `tone(colour, kind)`: every colour the builder lays down goes through it first. Here `eveningTone()` takes the brick darker and greyer (in the orange sun it glowed), brings the white stone trim, the gate piers and the slate down to a warm grey limestone, so the front reads as brick and stone in the last sun; the Regents morning passes no `tone` and is unchanged. The trees the builder asks for (`crown`, `treeCard`, `maple`) are kept and drawn after it in this road's redwoods and gold maples; the cars it parks in faculty parking (`PARKED`) stand here as `CARS`. The whole school is built (not `only: 'front'`), with the lane a little way past the Lodge Gate (`lane: 40`), for the drive round to the student car park at the end; `drivePave()` lays the drive outside the car park wall, which the shared builder does not. The student car park holds what the school page has there on Saturday (`YARDCARS`: Charlie's blue coupe, Sebastian's tourer, Tripp's M6 at the turning circle nose to the gate, the grey 911, the black saloon, the navy offroader; `parked` in `ROUTE` packs the coupe, the tourer and the v10, so Grant's car at the vineyard is a tourer now, as on the Taurus page) and Theo's silver motorcycle on its side stand south of the Porsche's bay (`THEOBIKE`; the kit's superbike without rider or lettering, drawn by `theoBike()` in `story.js`). Campus to world: `CF`, `toCampus`, and for headings `CAMPUSH` / `CAMPUSOF`. The shared school stands on one level, so the avenue is level from the gates to the forecourt and the climb ends at that height. `campusFlat()` in `school.js` lays the land flat round it.
 
 The climb from the bay to the gates is not the Regents road metre for metre (that one goes down the other side of the hill to Ellery Cove).
 
@@ -87,7 +87,10 @@ The climb from the bay to the gates is not the Regents road metre for metre (tha
 - The margin is thin: a clean line wins by about 5 m. One mistake on the hill and he has it; a mistake on the highway costs less, because both cars sit at top speed there and he cannot pass a car he is stuck behind.
 - The Ford GT is the `aria` mesh in silver.
 - The script used to have Eli say the school is "fifty miles"; the road is 9.8 km (about six miles); Eli now says "That's the other end of the coast."
-- Getting in and out of the cars has no animation (as Taurus): people appear at the doors.
+- Getting in and out of the cars has no animation (as Taurus): people appear at the doors. At the end Eli gets in while the camera is looking down the avenue after Alexander, and gets out behind the Porsche's roof, rising from the seat height (a lift, not a clip).
+- The drive round to the bay takes about 50 seconds (about 140 m forward at up to 8.5 m/s, then 13 m back into the bay). The kit's own car is moved 10 km off to the side while `CARS.red` drives; the engine note is the kit's, from `r.rpm`.
+- The light is still 5:16 PM when it hands over to the school page at 6:30 PM dusk; the held picture covers the change.
+- From the watching eye in the car park the motorcycle's front wheel is just in the left edge of the picture.
 - The redwoods cost about 0.5 ms a frame on the hill over the old cards (about 1.26 million quads in the page against 1.04). Far up the hill their sprays are alpha-tested cards; `day.js` (k 2 and 4) raises the sprays' alpha with the mip level they are read at and lowers the cut a little with distance, so far crowns stay crowns (the shadow pass keeps the old cut). The furthest still read thinner than the near ones.
 - The city and the bridge are 6 to 12 km off and still mostly haze; the headlands' layers part but the furthest two are close in tone.
 - To keep the clock tower in the forecourt picture the talk camera is wide (up to 62 degrees) and low; the two of them are small in it.

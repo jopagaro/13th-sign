@@ -40,7 +40,10 @@ function schoolByDay(place={}){
   const c0=T([SCHOOL.gx-SCHOOL.tx,SCHOOL.gy+SCHOOL.GY,0]),P=(x,y,d=0)=>{const p=part(A,B,C,D,.5+x*.5,.5-y*.5),n=unit(sub(p,[c0[0],c0[1],p[2]]));n[2]=0;return add(p,mul(n,d))},N=32;
   for(let i=0;i<N;i+=2){const a=i/N*TAU,b=(i+1)/N*TAU,e=(i+2)/N*TAU;Q(P(0,0,.02),P(sin(a),cos(a),.02),P(sin(b),cos(b),.02),P(sin(e),cos(e),.02),[1.32,1.26,1.08],5)}
   const mark=(a,r0,r1,w,c)=>{const u=[sin(a),cos(a)],v=[cos(a)*w,-sin(a)*w];Q(P(u[0]*r0-v[0],u[1]*r0-v[1],.05),P(u[0]*r0+v[0],u[1]*r0+v[1],.05),P(u[0]*r1+v[0],u[1]*r1+v[1],.05),P(u[0]*r1-v[0],u[1]*r1-v[1],.05),c,5)};
-  for(let i=0;i<12;i++)mark(i*TAU/12,.74,.93,i%3?.022:.04,[.2,.2,.23]);const [hh,mm]=place.clock||[11,0];mark((hh%12+mm/60)/12*TAU,-.12,.52,.045,[.15,.15,.18]);mark(mm/60*TAU,-.16,.80,.03,[.15,.15,.18])}
+  for(let i=0;i<12;i++)mark(i*TAU/12,.74,.93,i%3?.022:.04,[.2,.2,.23]);
+  // place.hands (an array): the hands are left to the road, which turns them with the story's clock; each dial gives its face, P(x, y, out) (x right, y up, -1..1)
+  if(Array.isArray(place.hands)){place.hands.push({P});return}
+  const [hh,mm]=(typeof place.clock==='function'?place.clock():place.clock)||[11,0];mark((hh%12+mm/60)/12*TAU,-.12,.52,.045,[.15,.15,.18]);mark(mm/60*TAU,-.16,.80,.03,[.15,.15,.18])}
  const kind=c=>c[1]>c[0]&&c[1]>c[2]&&c[1]<.2&&c[1]>.05;
  K.q=(A,B,C,D,c,k=0,uv=[0,0,1,1])=>{
   if(k>=100)return;                                                 // light in the air and mist: not in the morning

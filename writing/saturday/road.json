@@ -622,7 +622,7 @@
       },
       {
        "who": "SCARLETT",
-       "text": "On the landing."
+       "text": "Tonight."
       },
       {
        "who": "ELI",
@@ -656,7 +656,7 @@
    "won": [
     {
      "who": "SCARLETT",
-     "text": "Keep it. Until the next one."
+     "text": "Leave it by the column."
     },
     {
      "who": "ELI",
@@ -682,14 +682,14 @@
     },
     {
      "who": "SCARLETT",
-     "text": "Keep it for the next one. You'll want it."
+     "text": "Leave it by the column. You'll want the car."
     }
    ]
   },
   "leo": {
    "title": "Leo",
    "flag": "leo.won",
-   "note": "LEO, 11:50 PM. Eight racers, about 7 km: the plaza, downtown, the waterfront, the Ascension Bridge and back to Altair. Leo (Lamborghini Murciélago), Aria, Grant, Coralie and Alexander in cars; Scarlett and Gemma on motorcycles; Eli on whatever he picked. All on channel 13. A cheerful mess.",
+   "note": "LEO, 11:50 PM. Eight racers, about 7 km: the plaza, downtown, the waterfront, the Ascension Bridge and back to Altair. Leo (Lamborghini Murciélago), Aria, Grant, Coralie and Alexander in cars; Scarlett and Gemma on motorcycles; Eli in the red Porsche (Virgo begins with it at Altair's kerb). All on channel 13. A cheerful mess.",
    "at": [
     {
      "share": 0.05,
@@ -709,20 +709,7 @@
      ]
     },
     {
-     "share": 0.16,
-     "lines": [
-      {
-       "who": "CORALIE",
-       "text": "Everyone's so fast!"
-      },
-      {
-       "who": "ARIA",
-       "text": "That's the idea."
-      }
-     ]
-    },
-    {
-     "share": 0.3,
+     "share": 0.1,
      "lines": [
       {
        "who": "ALEXANDER",
@@ -738,8 +725,30 @@
       },
       {
        "cue": "alexander-wrong",
-       "note": "The Ford GT goes straight on. It comes back in from a side street at .5, ahead of somebody.",
+       "note": "The Ford GT goes straight on at the corner. A few blocks on it comes back in from a side street, ahead of somebody.",
        "pause": 1400
+      }
+     ]
+    },
+    {
+     "share": 0.17,
+     "lines": [
+      {
+       "who": "CORALIE",
+       "text": "Everyone's so fast!"
+      },
+      {
+       "who": "ARIA",
+       "text": "That's the idea."
+      }
+     ]
+    },
+    {
+     "share": 0.41,
+     "lines": [
+      {
+       "who": "ARIA",
+       "text": "At the top of the hill, round the island and back. Keep it on your left."
       }
      ]
     },
@@ -837,7 +846,7 @@
   "virgo": {
    "title": "Virgo",
    "flag": "virgo.won",
-   "note": "VIRGO, 1:35 AM. Altair to the gates of Redwood: the road of Keep Up, the other way. Porsche against Ducati 996. She does not wait, and the player can lose. The radio is on and almost nothing is said on it. No music until the bridge.",
+   "note": "VIRGO, 1:35 AM. Altair to Redwood's Lodge Gate and the student car park: the road of Keep Up, the other way. Porsche against Ducati 996. She does not wait, and the player can lose. The radio is on and almost nothing is said on it. No music until the bridge.",
    "grid": [
     {
      "who": "ELI",

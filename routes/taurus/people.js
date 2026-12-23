@@ -114,7 +114,7 @@ function cabParts(){
  const make=(roof)=>({parts:pts.slice(0,16).map((q,i)=>({p:q.p,m:i===0?I:q.rest,steer:i===4||i===8,spin:i===3||i===5||i===7||i===9,s:i===11?roof.s:q.s,g:i===11?roof.g:q.g})),wheelR:.318,seat:[0,0,0],head:CARMESH.e911.head,tail:CARMESH.e911.tail,len:0});
  CARMESH.red=make(ROOFED);CARMESH.cab=make(ROOFLESS)}
 let PARTS11=null;
-const TURBO=[.22,.38,.46],VANQ=[.19,.20,.215],JAG=[.12,.21,.15],OLDBLUE=[.42,.52,.58],MAROON=[.30,.05,.07];
+const TURBO=[.22,.38,.46],VANQ=paintFinish([.19,.20,.215],{flake:.55,rims:'gunmetal',chrome:true}),JAG=[.12,.21,.15],OLDBLUE=[.42,.52,.58],MAROON=[.30,.05,.07];
 // cars standing about: where (s, x, a: heading against north), shown or not; one that moves has its driver in it while it does
 const CARS={
  red:{mesh:'red',s:YD.bay.red[0],x:YD.bay.red[1],a:-PI/2,show:0,lot:1},
@@ -123,7 +123,10 @@ const CARS={
  // Miss Sinclair's old Jaguar: the kit's saloon (not the tourer, which is Sebastian's), in a dark Sherwood green
  jag:{mesh:'saloon',paint:JAG,s:YD.jag[0],x:YD.jag[1],a:YD.jag[2],show:1,lot:0},
  old911:{mesh:'red',paint:OLDBLUE,s:YD.inside[1][0],x:-38.4,a:-PI/2,show:1,lot:0},
- oldgt:{mesh:'tourer',paint:MAROON,s:YD.inside[3][0],x:-38.4,a:-PI/2,show:1,lot:0}};
+ oldgt:{mesh:'tourer',paint:MAROON,s:YD.inside[3][0],x:-38.4,a:-PI/2,show:1,lot:0},
+ // Alexander's silver Ford GT (the kit's berlinetta, as GTSILVER on the Sagittarius page): he was here before Eli, somewhere behind the barn, and walks up in the middle of a story.
+ // It stands where it still stands at five (GTBAY in ../sagittarius/story.js, which takes this entry over)
+ gt:{mesh:'aria',paint:paintFinish([.50,.505,.50],{flake:.6,rims:'silver'}),s:33.0,x:-9.6,a:PI,show:1,lot:1}};
 function parkedInView(){const out=[];for(const k in CARS){const c=CARS[k];if(!c.show)continue;const m=CARMESH[c.mesh]||streetMesh(c.mesh);if(!m)continue;
  const q=c.world||[...at(c.s,c.x).slice(0,2),c.lot!==undefined&&!c.road?YZ:at(c.s,c.x)[2]],M=mm(tr(q),rz(-(c.world?c.h:heading(c.s)+c.a))),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>320||z<-6||abs(dot(e,right))>z*1.9/focus+7)continue;
  const o={m,k:'car',s:c.roll??c.s,M,d:max(z,1),vis:1,paint:c.paint,brake:c.brake||0,steer:c.steer||0,lean:0};if(c.who){o.ph=1;o.who=c.who}out.push(o)}

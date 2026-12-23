@@ -210,7 +210,7 @@ Won:
 >
 > **ELI** What's Siberia?
 >
-> **ARIA** A basement bar. By the docks.
+> **ARIA** A basement. By the docks. Don't order the water.
 
 Lost:
 
@@ -400,7 +400,7 @@ While he looks round:
 >
 > **ELI** Right.
 >
-> **GEMMA** Nobody leaves Siberia without one lap of the docks. House rule.
+> **GEMMA** Not yet. House rule. One lap of the docks.
 >
 > **GEMMA** Do you ride?
 >
@@ -600,9 +600,9 @@ At 5,200 m:
 
 > **ELI** You're wet.
 >
-> **THEO** The shortcut had a pond in it.
+> **THEO** It was a deep shortcut.
 >
-> **THEO** Service door. The green one. Darius's shoe's still in it. You go first.
+> **THEO** Green door. Darius's shoe's still in it. You go first.
 >
 > **THEO** I squeak.
 

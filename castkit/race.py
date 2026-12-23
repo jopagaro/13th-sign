@@ -8,6 +8,7 @@ import sys,warnings
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent));sys.dont_write_bytecode=True;warnings.filterwarnings('ignore')
 from forge import *
+from PIL import ImageFilter
 np.seterr(all='ignore')
 OUT=Path(__file__).parent.parent/'racekit/media/cast';B=np.array([[-1,0,0],[0,0,1],[0,1,0]],float)
 SIDES='LR'
@@ -551,6 +552,13 @@ def w_tess():walker('w_tess','68_TessMarlowe_Signature',bare=('Forearm','UpperAr
 def w_elinight():walker('w_elinight','Eli_Night')
 @person
 def w_charlienight():walker('w_charlienight','02_CharlieWhitmore_Night')
+# The Regents (routes/regents): from the Crab Pot's table to the cars, in last night's clothes. Tripp and Brooks to the silver car, Sebastian to his green one
+@person
+def w_trippnight():walker('w_trippnight','07_LowellThatcherKingsleyIII_Night')
+@person
+def w_brooksnight():walker('w_brooksnight','08_BrooksAldrich_Night')
+@person
+def w_sebastiannight():walker('w_sebastiannight','04_SebastianWalsh_Night')
 # at the wheel in Cancer: Eli and Charlie have changed into their day clothes; Coralie drives her own car (on the way there they drive as eli and charlie)
 @person
 def eliday():
@@ -667,6 +675,175 @@ def grant():
 @person
 def alexander():
     s=body('19_AlexanderHaddad_Day');s.curl(.024,(0,.55,0));driver('alexander',s,wear(s,bare=('Forearm',)))
+# ---------- Libra, Saturday 7:25 to 8:00 PM (routes/libra): the drive to Harbour Heights in black tie, and Beaumont Street on foot ----------
+# Eli at the wheel and on foot in his tuxedo (the look castkit/cast.py suit(...,'x','Eli_BlackTie') makes for the school), and the valet under the awning:
+# the Siberia doorman's dark double-breasted coat with Marcus's face (neither is in Saturday evening's story), in white gloves.
+def dressed(name,f,parts=(),gloves=None,**w):
+    """walker() for somebody put together from two models of the same skeleton: the body of f with the head (face, skin of the head, mouth) and the
+    hair of another (parts: (model, 'head'), (model, 'hair')), cut triangle by triangle where the head's bones take over, the skin of the body
+    coloured as the new head's; and in gloves of a colour"""
+    global body,wear
+    b0,w0=body,wear
+    HEAD='Head|Jaw|Lid|Brow|Forelock|Pony|Visor'
+    hair=lambda q:bool(re.match('Hair|Espresso',q['name']))
+    def cut(b,q,head):                                # the triangles of a piece that the head's bones carry (or the others)
+        hw=np.where(np.isin(q['J'],[b.i[n] for n in b.n if re.match(HEAD,n)]),q['W'],0).sum(1);t=hw[q['T']].mean(1)>.6
+        T=q['T'][t==head];u=np.zeros(len(q['P']),bool);u[np.unique(T)]=1
+        return keep({**q,'T':T},u) if len(T) else None
+    def mixed(n):
+        s=b0(n)
+        for m,k in parts:
+            d=b0(m);assert d.n==s.n,(m,'another skeleton');r=s.p[s.i['Head'],2]/d.p[d.i['Head'],2]
+            if k=='hair':s.pieces=[q for q in s.pieces if not hair(q)]+[dict(q,P=q['P']*r) for q in d.pieces if hair(q)];continue
+            tone={q['name']:np.median(q['C'],0) for q in d.pieces if q['name'] in('skin','shade')}
+            keep_=[]
+            for q in s.pieces:
+                if hair(q):keep_.append(q);continue
+                y=cut(s,q,False)
+                if y is None:continue
+                if q['name'] in tone:y['C']=y['C']*tone[q['name']]/np.maximum(np.median(q['C'],0),1e-4)
+                keep_.append(y)
+            s.pieces=keep_+[dict(y,P=y['P']*r) for y in(cut(d,q,True) for q in d.pieces if not hair(q)) if y is not None]
+        return s
+    def gloved(s,**o):
+        P=w0(s,gloves=gloves is not None or o.pop('gloves',False),**o)
+        for q in P:                                   # wear() makes gloves black leather: these are cotton of the colour asked
+            if gloves is not None and q['kind']=='leather' and np.allclose(q['C'],.022):q['C']=np.tile(np.array(gloves,float),(len(q['C']),1));q.update(kind='cloth',gloss=.1)
+        return P
+    body,wear=mixed,gloved
+    try:walker(name,f,**w)
+    finally:body,wear=b0,w0
+@person
+def x_eli():walker('x_eli','Eli_BlackTie',bare=('Neck',))
+@person
+def elitux():
+    s=body('Eli_BlackTie');s.curl(.024,(0,.55,0));driver('elitux',s,wear(s,bare=()))
+@person
+def valet():dressed('valet','62_SiberiaDoorman_Signature',parts=(('63_TheBarman_Signature','head'),('63_TheBarman_Signature','hair')),gloves=(.86,.86,.83),bare=('Neck',))
+# Saturday 10 PM on the Beaumonts' front steps (routes/libra steps.js): the headmaster and Tripp as they were at dinner, in Eli's dinner jacket with
+# their own heads and hair (castkit/cast.py TUX('_pem'), TUX('_tripp'), as ../beaumont dresses them)
+@person
+def biancanight():
+    # Bianca at the wheel of her Maserati after the dinner (routes/libra steps.js), in the dress she wore at the table (17_BiancaBeaumont_Night, as aria's)
+    s=body('17_BiancaBeaumont_Night');s.curl(.023,(0,.55,0));driver('biancanight',s,wear(s,bare=('Forearm','Thigh','Shin','Foot','Toe')),hip=(-.337,-.105,.425),lean=12)
+@person
+def w_pemtux():dressed('w_pemtux','Eli_BlackTie',parts=(('23_ArchibaldPembroke_Signature','head'),('23_ArchibaldPembroke_Signature','hair')),bare=('Neck',))
+@person
+def w_tripptux():dressed('w_tripptux','Eli_BlackTie',parts=(('07_LowellThatcherKingsleyIII_Night','head'),('07_LowellThatcherKingsleyIII_Night','hair')),bare=('Neck',))
+# Tripp come out to the kerb at 10 PM without his coat (writing/saturday/SCRIPT.md sat-steps-tripp): the same black tie in shirtsleeves
+def shirtpicture(im):
+    """the suit's picture (1024 square: the front on the left half, the back on the right, the jacket above the middle, the trousers below): the jacket
+    painted out as a white dress shirt that keeps the broad folds of the cloth; the shirt front, its studs and the bow tie as they were; a black silk
+    cummerbund round the front of the waist, the shirt tucked in at the back"""
+    im=im.copy();H,W,_=im.shape;f=W/1024;L=im.mean(2);mid=int(512*f)
+    soft=np.asarray(Image.fromarray((np.clip(L,0,1)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9*f)),float)/255    # the folds without the lapels' edges
+    white=np.array([.80,.77,.72]);k=np.clip(.86+.14*soft[:mid]/max(float(np.median(soft[:int(400*f)])),1e-3),.72,1.04)
+    r,c=np.mgrid[:mid,:W];x=c/f;y=r/f
+    keep_=((abs(x-259)<44)&(y<300)&(L[:mid]>.33))|((abs(x-259)<40)&(y<44))          # the shirt front between the lapels, and the bow tie at its top
+    band=(.028+.018*np.sin((y-345)*np.pi/11)**8)[...,None]*np.array([1,1,1.12])     # the cummerbund's pleats, on the jacket's last band above the waist
+    front=(y>=345)&(y<412)&(x<512)
+    im[:mid]=np.where(keep_[...,None],im[:mid],np.where(front[...,None],band,white[None,None]*k[...,None]))
+    return im
+def shirtsleeves(s):
+    """Eli_BlackTie without the dinner jacket: its skirt below the waist gone (the trousers' own top is under it), the band above the waist drawn in to the
+    trousers as a cummerbund, the satin edge of the jacket's hem gone, and the jacket's picture painted as the shirt (shirtpicture)"""
+    arm=[s.i[n] for n in s.n if re.match('UpperArm|Forearm|Hand|Clavicle',n)];k=s.p[s.i['Head'],2]/1.65
+    for q in s.pieces:
+        if not q['name'].startswith('Midnight'):continue
+        a=lambda:np.where(np.isin(q['J'],arm),q['W'],0).sum(1)>.5
+        v=q['uv'][:,1];skirt=(v>.395)&(v<.5)&~a();q['T']=q['T'][~skirt[q['T']].all(1)];q.update(keep(q,np.ones(len(v),bool)))
+        v=q['uv'][:,1];w=(v>.395)&(v<.45)&~a();q['P'][w,:2]*=.125/np.hypot(q['P'][w,0],q['P'][w,1]).mean();q['P'][w,2]=1.03*k
+        if q['im'] is not None:q['im']=shirtpicture(q['im'])
+    for q in s.pieces:
+        if q['name']!='Gloss':continue
+        c=parts(q);hem=np.zeros(len(c),bool)
+        for u in np.unique(c):
+            m=c==u;lo,hi=q['P'][m].min(0),q['P'][m].max(0)
+            if hi[2]-lo[2]<.05*k and lo[2]>.7*k and hi[0]-lo[0]>.3*k:hem|=m
+        q.update(keep(q,~hem))
+    return s
+@person
+def w_trippshirt():
+    global body
+    b0=body;body=lambda n:shirtsleeves(b0(n)) if n=='Eli_BlackTie' else b0(n)
+    try:dressed('w_trippshirt','Eli_BlackTie',parts=(('07_LowellThatcherKingsleyIII_Night','head'),('07_LowellThatcherKingsleyIII_Night','hair')),bare=('Neck',))
+    finally:body=b0
+# ---------- the two motorcycles of Saturday night: Scarlett on her red and silver MV Agusta F4, Eli on her black bike in his black tie, in her spare helmet ----------
+def lidband(main,stripe,band):
+    """lid(), and the cream band either side of the red line in a third colour"""
+    f=lid(main,stripe)
+    def g(C):
+        w=(C[:,0]>.8)&(C[:,2]>.7);C=f(C);C[w]=band;return C
+    return g
+@person
+def scarlett():
+    """racer() in black leather (her night coat and trousers), a red helmet with a silver band, and her dark red hair falling from under it"""
+    v=body('01_VeraMoretti_Helmet');s=body('18_ScarlettVoss_Night');s.curl(.025,(0,.55,0));P=wear(s,gloves=True,rider=True)
+    for q in P:
+        if q['name'] in('Cloth officer','Tint 14151b','Trouser ink'):q.update(kind='leather',gloss=.3)
+    H=helmet(v,s,1.,lidband([.42,.012,.018],[.30,.31,.34],[.70,.71,.74]));A=np.concatenate([q['P'] for q in H]);c=(A.min(0)+A.max(0))/2;a=(A.max(0)-A.min(0))/2
+    q=next(q for q in s.pieces if q['name'].startswith('Hair'));r=np.sqrt((((q['P']-c)/a)**2).sum(1));q=keep(q,(r>.97)&(q['P'][:,1]<.03));q['JW']=weights(s,q)
+    rider('scarlett',s,rollneck(P,s)+H+[dress(q,s,group='head')],visor=.62)
+@person
+def elibt():
+    """Eli in black tie on Scarlett's black bike: the bow tie taken off (three small black pieces of Gloss at the throat), the collar open on his neck, a black helmet with two thin silver lines"""
+    v=body('01_VeraMoretti_Helmet');s=body('Eli_BlackTie');k=s.g.over[0,0];h=s.p[s.i['Head']]
+    for q in s.pieces:
+        if q['name']!='Gloss':continue
+        c=parts(q);tie=np.zeros(len(c),bool)
+        for u in np.unique(c):
+            m=c==u;lo,hi=q['P'][m].min(0),q['P'][m].max(0)
+            if lo[2]>h[2]-.2*k and hi[2]<h[2]-.08*k and lo[1]>.07*k and max(-lo[0],hi[0])<.08*k:tie|=m
+        u=np.zeros(len(c),bool);u[np.unique(q['T'][~tie[q['T']].any(1)])]=1;q.update(keep(q,u))
+    s.curl(.026,(0,.55,0));P=wear(s,gloves=True,rider=True,bare=('Neck',))
+    rider('elibt',s,P+helmet(v,s,1.03,lidband([.012,.012,.014],[.012,.012,.014],[.62,.63,.66])),visor=.62)
+# ---------- Virgo (routes/virgo): outside Altair at one in the morning. Eli on foot in black tie with the tie off (as elibt), Vera in her riding jacket, Alexander at the door ----------
+def untie(s):
+    """the bow tie taken off: the three small black pieces of Gloss at the throat (as elibt)"""
+    k=s.g.over[0,0];h=s.p[s.i['Head']]
+    for q in s.pieces:
+        if q['name']!='Gloss':continue
+        c=parts(q);tie=np.zeros(len(c),bool)
+        for u in np.unique(c):
+            m=c==u;lo,hi=q['P'][m].min(0),q['P'][m].max(0)
+            if lo[2]>h[2]-.2*k and hi[2]<h[2]-.08*k and lo[1]>.07*k and max(-lo[0],hi[0])<.08*k:tie|=m
+        u=np.zeros(len(c),bool);u[np.unique(q['T'][~tie[q['T']].any(1)])]=1;q.update(keep(q,u))
+    for q in s.pieces:                                # and the bow tie painted on the shirt front of the suit's picture: gone, with the collar open
+        if q['name'].startswith('Midnight') and q['im'] is not None:q['im']=openneck(q['im'])
+    return s
+def openneck(im):
+    """the suit's picture (1024 square, the shirt front at the top middle): the painted bow tie replaced by the shirt's pleats, a V of skin at the throat
+    with a shadow in it, and the collar's points turned out either side"""
+    im=im.copy();H,W,_=im.shape;f=W/1024
+    src=np.median(im[int(73*f):int(81*f)],0)         # the pleats just under where the tie was, column by column
+    im[:int(72*f),int(196*f):int(322*f)]=src[None,int(196*f):int(322*f)]
+    cx,tip,half=259*f,46*f,26*f;skin,deep=np.array([.80,.58,.44]),np.array([.52,.34,.25])
+    for r in range(int(tip)+3):
+        w=half*(1-r/tip)
+        for c in range(int(cx-half-6),int(cx+half+7)):
+            d=abs(c-cx)-w
+            if d<0:t=r/tip;im[r,c]=skin*(1-.45*t)+deep*.45*t
+            elif d<2.2*f:im[r,c]=im[r,c]*.55
+    for g in(-1,1):
+        for k in range(int(40*f)):
+            t=k/(40*f);r=int(t*30*f);c=int(cx+g*(half+2*f+t*22*f))
+            for dr in(-1,0,1):
+                if 0<=r+dr<H:im[r+dr,c]=im[r+dr,c]*(.62 if dr==0 else .8)
+    return im
+@person
+def eliopen():
+    """Eli at the wheel in black tie with the tie off and the collar open (Virgo's race home; elitux keeps the tie for Libra and Leo)"""
+    s=untie(body('Eli_BlackTie'));s.curl(.024,(0,.55,0));driver('eliopen',s,wear(s,bare=()))
+@person
+def w_eliopen():
+    global body
+    b0=body;body=lambda n:untie(b0(n)) if n=='Eli_BlackTie' else b0(n)
+    try:walker('w_eliopen','Eli_BlackTie',bare=('Neck',),extra=('hug',))
+    finally:body=b0
+@person
+def w_vera():walker('w_vera','01_VeraMoretti_Night',bare=('Neck',),extra=('hug',))
+@person
+def w_alexnight():walker('w_alexnight','19_AlexanderHaddad_Night')
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

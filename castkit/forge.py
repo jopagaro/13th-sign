@@ -176,10 +176,14 @@ def lighter(pos,nrm,uv,grp,tri,cell,uvcell):
 def look_of(who,tall,cast,face):
     # the last four are tints: 1 leaves the picture's own colours
     return {'model':None,'outfit':who,'face':face,'hairdo':who,'tall':round(tall,4),'skin':[1,1,1],'hair':[1,1,1],'sweater':[1,1,1],'trousers':[1,1,1],'shirt':[1,1,1],'shoe':[1,1,1],'metal':[.5,.5,.5],'cast':cast}
-def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,seat=(.172,.322),key=None,mixed=None,glass=None,spare=None):
+def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,seat=(.172,.322),key=None,mixed=None,glass=None,spare=None,extras=None,made=None):
     """looks: {id: model file name without .glb}. native: {game's clip: the model's clip}. carry: clips taken over from `old`, a list of (json, anim) whose first match counts. All of one kind of skeleton (men or women).
     key: the name the engine knows the set by (else the file's). mixed: {id: {body, head, hairdo (else the head's own), hair, skin, sweater, trousers, shoe (tints)}}: more people out of the parts of those above, for a crowd.
-    spare: {id: (model, 'body head hair')}: models that only lend these parts to the mixed ones and are nobody here"""
+    spare: {id: (model, 'body head hair')}: models that only lend these parts to the mixed ones and are nobody here
+    extras: {name: f(rig, posed) -> [pieces]}: small rigid things (a glass, a tray, a violin) in info.extras, drawn for whoever names them (crowd.js: look.extras). A piece is a dict:
+      bone (name), P (n,3) the engine's space at rest, T (m,3), C (n,3) or (3,) linear colour, N (else from the triangles), gloss 0..1, part (2: shines like metal). Its colours become small squares of the picture.
+      posed(clip) gives that clip of this set as it will be written, (frames, joints, 3, 4), to fit a thing to a hand.
+    made: {clip: f(rig, posed) -> (matrices (frames, joints, 3, 4), seconds)}: clips made here rather than taken from a model (a wave). Without extras and made nothing changes."""
     models=Path(models);out=Path(out);at=Atlas();V=[];IX=[];off=0;info={'kind':kind,'outfits':{},'faces':[],'hairdos':{},'looks':{},'lods':{},'glass':[0,0]};rig=None;todo=[];seen={}
     base=None
     spare=spare or {};wants={k:v[1].split() for k,v in spare.items()}
@@ -215,6 +219,24 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
             parts[where].append(dict(pos=r.space(ps),nrm=g.acc(a['NORMAL'])@AX.T,uv=uv,src=src,W=W,J=J,tri=tr,mo=np.concatenate([mo,bl[None]])@AX.T*r.k,dark=dark,gloss=np.clip(1-rough,0,1),part=1 if hair else 2 if metal>.3 else 0,mat=mat))
         todo.append((who,parts));info['looks'][who]=look_of(who,tall,name,len(info['faces']))
         info['faces'].append({'range':None,'skin':[.6,.4,.3],'name':who})
+    def posed(c):
+        """a clip of this set as it is written below"""
+        if c in (native or {}):
+            nc=native[c];T=max(first.acc(q['input']).max() for q in first.ani[nc]['samplers']);M,_=first.skin(nc,max(8,int(round(T*frames))));M=rig.native(M);return rig.settle(M,seat) if nc=='Seated' and seat else M
+        for js,an in old:
+            I=json.loads(Path(js).read_text())
+            if c in I['clips']:W=np.fromfile(an,'<f4').reshape(-1,I['bones'],3,4)[:,:42].astype(float);a,k=I['clips'][c];return rig.carry(W[a:a+k],pivots(W),bool(SEATED.search(c)))
+        raise KeyError(c)
+    held=[]
+    for name,f in (extras or {}).items():
+        ps=[]
+        for d in f(rig,posed):
+            P=np.asarray(d['P'],float);T=np.asarray(d['T'],int).reshape(-1,3);C=np.broadcast_to(np.asarray(d['C'],float),P.shape);N=d.get('N')
+            if N is None:
+                N=np.zeros_like(P);fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]])
+                for k in range(3):np.add.at(N,T[:,k],fn)
+            q=np.round(srgb(np.clip(C,0,1))*31)/31;ps.append(dict(d,P=P,T=T,N=np.asarray(N,float),cols=[at.colour(lin(c)) for c in q]))
+        held.append((name,ps))
     pic=at.pack();MO=[];end=0
     for q,(who,parts) in enumerate(todo):
         for where in ('body','head','hair'):
@@ -246,6 +268,14 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
     if glass:                          # the glass sits in the new hand as it sat in the old one
         G=Path(glass).read_bytes();n,m=np.frombuffer(G,'<u4',2);v=np.frombuffer(G,V[0].dtype,n,8).copy();h=rig.i['Hand.R'];A=rig.A[h];v['p']=(v['p']-src[0][2][OI['hand_r']])@A+rig.p[h]
         v['n'][:,:3]=np.round(v['n'][:,:3].astype(float)@A);v['j']=h;v['w']=[255,0,0,0];V.append(v);MO.append(np.zeros((4,n,3)));IX.append((np.frombuffer(G,'<u4',m,8+int(n)*32)+off).astype('<u4'));info['glass']=[end,int(m)];info['lods'][str(end)]=[[end,int(m)]]*3;off+=int(n);end+=int(m)
+    if held:info['extras']={}
+    for name,ps in held:                   # the things in hands: each piece wholly on its bone, its colours from the squares
+        st=end
+        for d in ps:
+            n=len(d['P']);v=np.zeros(n,V[0].dtype);v['p']=d['P'];nn=d['N']/np.maximum(np.linalg.norm(d['N'],axis=1,keepdims=True),1e-9);v['n'][:,:3]=np.round(nn*127);v['uv']=np.round(np.clip(np.array([at.sw[k] for k in d['cols']]),0,1)*65535)
+            v['j'][:,0]=rig.i[d['bone']];v['w'][:,0]=255;v['m'][:,0]=d.get('mat',4);v['m'][:,2]=round(float(d.get('gloss',.3))*255);v['m'][:,3]=d.get('part',0)
+            V.append(v);MO.append(np.zeros((4,n,3)));IX.append((d['T'].reshape(-1)+off).astype('<u4'));off+=n;end+=d['T'].size
+        info['extras'][name]=[st,end-st];info['lods'][str(st)]=[[st,end-st]]*3
     V=np.concatenate(V);IX=np.concatenate(IX);MO=np.concatenate(MO,1);info.update(verts=len(V),indices=len(IX),totalIndices=len(IX),bones=len(rig.n),bone_names=rig.n,parents=rig.par,bind=rig.p.round(4).tolist())
     lo=np.nonzero(np.abs(MO).max((0,2))>1e-6)[0];a0,a1=int(lo[0]),int(lo[-1])+1;sc=[max(float(np.abs(m).max()),1e-6) for m in MO];q=np.zeros((a1-a0,4,4),'i1')
     for k in range(4):q[:,k,:3]=np.round(MO[k,a0:a1]/sc[k]*127)
@@ -259,6 +289,7 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
         T=max(first.acc(q['input']).max() for q in first.ani[c]['samplers']);k=max(8,int(round(T*frames)));M,_=first.skin(c,k);M=rig.native(M);put(n,rig.settle(M,seat) if c=='Seated' and seat else M,T)
     for n in carry:
         I,W,b=next(x for x in src if n in x[0]['clips']);a,k=I['clips'][n];put(n,rig.carry(W[a:a+k],b,bool(SEATED.search(n))),I['dur'][n])
+    for n,f in (made or {}).items():M,d=f(rig,posed);put(n,np.asarray(M,float),d)
     info['clips']=clips;info['dur']=dur;info['dist']={n:round(stride(rig,AN,clips,n),3) for n in ('walk','run') if n in clips}
     b=V['p'];info['min']=[float(x) for x in b.min(0)];info['max']=[float(x) for x in b.max(0)]
     key=key or out.name;L=info['looks']

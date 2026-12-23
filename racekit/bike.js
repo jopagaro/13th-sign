@@ -47,13 +47,13 @@ const BIKE=(()=>{
   return 0
  }
  function bikeFresh(s=0,x=0){return {s,x,e:0,v:0,lean:0,leanV:0,pitch:0,pitchV:0,stoppie:0,gear:1,rpm:BK.idle,shift:0,shiftDir:0,
-  thr:0,fb:0,rb:0,tuck:0,steer:0,slideF:0,slideR:0,drift:0,useF:0,useR:0,over:0,crash:0,crashSide:1,crashes:0,safe:0,hit:0,
+  thr:0,fb:0,rb:0,tuck:0,steer:0,slideF:0,slideR:0,drift:0,useF:0,useR:0,over:0,crash:0,crashSide:1,crashes:0,safe:0,hit:0,rail:0,kk:0,
   draft:0,ax:0,ay:0,kap:0,off:0,odo:0,land:0,dive:0,nf:.5}}
  const bikeContact=q=>q.x-mix(BK.cgH[0],BK.cgH[1],q.tuck)*sin(q.lean);
  function bikeCrash(q){if(q.crash||q.safe>0)return;q.crash=.0001;q.crashSide=sign(q.lean)||sign(q.e)||1;q.crashes++}
  function bikeStep(q,h,a,others,rail=4.96,extra=0){
   const B=BK,GL=G0*B.grip,edge=rail-.42,m=B.mass,L=B.L;
-  q.safe=max(0,q.safe-h);q.hit=max(0,q.hit-2*h);q.land=max(0,q.land-3*h);
+  q.safe=max(0,q.safe-h);q.hit=max(0,q.hit-2*h);q.rail=max(0,q.rail-h);q.land=max(0,q.land-3*h);
   const kr=kappaRoad(q.s);
   if(q.crash>0){
    // Lowside: bike and rider slide on, scrubbing speed, then are put back on the road
@@ -70,11 +70,12 @@ const BIKE=(()=>{
   const thrIn=clamp(a.gas===true?1:+a.gas||0),fbIn=clamp(a.brake===true?1:+a.brake||0),rbIn=clamp(a.rear===true?1:+a.rear||0);
   q.thr=ease(q.thr,thrIn,thrIn>q.thr?7:15,h);q.fb=ease(q.fb,fbIn,fbIn>q.fb?9:16,h);q.rb=ease(q.rb,rbIn,12,h);
   q.tuck=ease(q.tuck,(a.tuck?1:0)*(1-.85*q.fb),5,h);
+  q.kk=a.steer!==undefined?min(1,abs(a.steer)):abs((a.right||0)-(a.left||0));   // how hard the rider is steering
   if(a.steer!==undefined)q.steer=ease(q.steer,clamp(a.steer,-1,1),14,h);
   else{
    const k=(a.right||0)-(a.left||0);
    if(k)q.steer=clamp(q.steer+k*h*(q.steer*k<0?B.keyFlip:B.keyRise),-1,1);
-   else q.steer-=sign(q.steer)*min(abs(q.steer),h*B.keyFall)
+   else q.steer-=sign(q.steer)*min(abs(q.steer),h*B.keyFall*(1+4*sm(0,.3,q.rail)))   // after a rail touch the bars come back to centre faster
   }
   const v=q.v,hc=mix(B.cgH[0],B.cgH[1],q.tuck),b=mix(B.cgB[0],B.cgB[1],q.tuck);
   const grade=(height(q.s+1)-height(q.s-1))*.5,hpp=height(q.s+1)-2*height(q.s)+height(q.s-1);
@@ -169,12 +170,14 @@ const BIKE=(()=>{
   // ---- path ----
   q.kap=kap*fy*(1-.45*w);
   const sd=q.v*cos(q.e)/max(.5,1-q.x*kr);
-  q.e+=h*(q.v*q.kap-kr*sd);q.x+=h*q.v*sin(q.e);q.s+=h*sd;q.odo+=h*q.v;
+  q.e+=h*(q.v*q.kap-kr*sd);
+  // For about half a second after a rail touch, a rider who is not steering has the heading eased back along the road, so a keyboard rider settles instead of ping-ponging between the rails. Steering (full lock away) is untouched
+  if(q.rail>0)q.e*=exp(-8*h*sm(0,.3,q.rail)*(1-q.kk));q.x+=h*q.v*sin(q.e);q.s+=h*sd;q.odo+=h*q.v;
   if(abs(xc)>edge)q.off+=h;
   // ---- guard rail ----
   const xn=bikeContact(q);
   if(abs(xn)>rail){
-   const side=sign(xn),into=q.v*sin(q.e)*side;
+   const side=sign(xn),into=q.v*sin(q.e)*side;q.rail=.6;
    q.x-=xn-rail*side;
    if(into>(B.arcade?24:7)){q.v*=.8;bikeCrash(q)}
    // Only a bike running into the rail is knocked off it: speed, a heading turned back along it, and the lean and bars that point at it.

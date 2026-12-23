@@ -3,7 +3,7 @@
 // other people, and nothing of Friday's afternoon runs. The words on the screen, the talks and the E key are afternoon.js's (Afternoon.kit).
 // Flags: sat.essay (he has it), sat.mailed (it is in the pile), dlg.<id>. Loaded again half way he stands where the last of these left him.
 const Saturday=(()=>{
- const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?!!$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sat&&!director.bt,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
+ const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?!!$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sat&&!director.bt&&!director.satEnd,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
  let R=null,H=null,W=null,Y=null,leaf_=null;
  const look=(S,n,as)=>({...S.castLook(n),as:as||n.replace('_night','')}),put=(S,list,n,as,x,y,h,clip,o)=>{const k=Object.assign(S.makeChar(x,y,h,look(S,n,as)),{home:h,clip,still:1,led:1},o);for(const l of list)l.push(k);return k};
  const pose=(k,clip)=>{if(k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};
@@ -118,16 +118,34 @@ const Saturday=(()=>{
  // places (OPENING.bays in ../routes/regents/story.js) and drives all four cars out of the Lodge Gate, left round the car park wall and up to the forecourt:
  // Saturday leaves by the Front Gates, not by Friday's lane (docs/CAMPUS.md, "The two ways out").
  const CAR0=[10.6,-6.7,-1.74],ROAD=[[10.6,-6.7],[8.0,-7.2],[6.4,-9.2],[5.7,-12],[4.9,-14.6],[3.3,-16.7],[1.35,-18.5],[.25,-20.7],[0,-24],[0,-29],[.2,-33],[1.2,-37],[2.2,-41],[2.4,-45]];
- const PLACES={TRIPP:['tripp_night',8.75,-4.15,.05,'stand'],BROOKS:['brooks_night',9.95,-4.45,-.3,'idle'],ASHBY:['ashby',7.45,-4.4,.5,'idle'],CHARLIE:['charlie_night',10.35,-1.75,PI+.55,'idle'],SEBASTIAN:['sebastian_night',7.0,-1.55,PI-.6,'stand']};
+ // Tripp sits on the side of his car, Brooks leans on it beside him (SCRIPT.md: they are leaning on it); Ashby has the Keep Off the Grass board he pulled up so that
+ // Tripp could park, and its empty post stands beside the car's nose; the car's tyre marks run back across the grass toward the arch (quadprops.py)
+ const onCar=(a,b)=>[CAR0[0]+Math.sin(CAR0[2])*a+Math.cos(CAR0[2])*b,CAR0[1]+Math.cos(CAR0[2])*a-Math.sin(CAR0[2])*b];
+ const PLACES={TRIPP:['tripp_night',...onCar(1.1,1.22),CAR0[2]+PI/2,'sit',{z:.27}],BROOKS:['brooks_night',...onCar(-.7,1.12),CAR0[2]+PI/2-.15,'lean'],ASHBY:['ashby',7.45,-4.4,.5,'idle'],CHARLIE:['charlie_night',10.35,-1.75,PI+.55,'idle'],SEBASTIAN:['sebastian_night',7.0,-1.55,PI-.6,'stand']};
  const OUT_=[['parker',3.35,-11.45,-PI/2,'sit'],['bram',3.35,-12.2,-PI/2,'sittalk'],['sam',13.4,3.35,PI,'sit'],['hugo',-3.35,11.6,PI/2,'sit'],['donnelly',1.25,9.0,-1.7,'talk'],['dash',.15,9.35,1.95,'stand'],['kip',-9.6,1.05,1.2,'talk'],['raj',-8.7,1.5,-1.9,'idle']];
- let Q=null,extras=null,m6=null,drive=null,phase='';
- function yardDay(){Y.setHour(10.4);scenes.yard.schoolDay=true;const c=Y.CARS;Object.assign(c[1],{mesh:'coupe',paint:[.025,.13,.34]});Object.assign(c[2],{mesh:'tourer',paint:[-1,1,.2],h:PI/2-.02});for(const k of [c[1],c[2]])k.model=Y.carModel(k);
+ let Q=null,extras=null,m6=null,drive=null,phase='',board=null;
+ function yardDay(){Y.setHour(10.4);scenes.yard.schoolDay=true;carPark(Y,false);
   extras=OUT_.map(([n,x,y,h,clip])=>{const k=put(Y,[Y.chars],n,n,x,y,h,clip);if(/^sit/.test(clip)){k.x+=Math.sin(h)*.24;k.y+=Math.cos(h)*.24}return k});Y.staticShadows()}
- const carBox=k=>{const a=Math.abs(Math.sin(k.h)),b=Math.abs(Math.cos(k.h)),X=a*2.45+b*.95+.28,Z=b*2.45+a*.95+.28;return [k.x-X,k.y-Z,k.x+X,k.y+Z]};
- function regents(){if(Q)return;m6={mesh:'v10',x:CAR0[0],y:CAR0[1],h:CAR0[2],paint:[-1,1,0]};m6.model=Y.carModel(m6);Y.CARS.push(m6);m6.box=carBox(m6);Y.BOXES.push(m6.box);Q={};for(const k in PLACES){const [n,x,y,h,clip]=PLACES[k];Q[k]=put(Y,[Y.chars],n,k.toLowerCase(),x,y,h,clip)}Y.staticShadows();
+ const carBox=(k,L=2.45,W=.95)=>{const a=Math.abs(Math.sin(k.h)),b=Math.abs(Math.cos(k.h)),X=a*L+b*W+.28,Z=b*L+a*W+.28;return [k.x-X,k.y-Z,k.x+X,k.y+Z]};
+ // ---------- the student car park as the day leaves it: all Saturday, morning and evening (Black Tie calls it too: blacktie.js) ----------
+ // Charlie's blue coupe and Sebastian's green tourer in the two west bays by the arch; Theo's silver motorcycle beside Eli's bay, on its side stand, where he left it
+ // on Friday night (../routes/going-home); in the evening Tripp's silver M6 back at the turning circle, nose to the Lodge Gate, where the morning left it (the race
+ // pages' cars: ../routes/sagittarius/school.js parks the same ones in the same places, THEOBIKE the bike)
+ const THEOBIKE={x:-11.9,y:-51.5,h:-PI/2-.3},M6AT=[2.4,-45,PI];
+ function carPark(Y,evening){if(Y.parked)return;Y.parked=1;const c=Y.CARS,add=(k,L,W)=>{k.model=Y.carModel(k);c.push(k);Y.BOXES.push(carBox(k,L,W));return k};
+  Object.assign(c[1],{mesh:'coupe',paint:[.025,.13,.34]});Object.assign(c[2],{mesh:'tourer',paint:[-1,1,.2],h:PI/2-.02});for(const k of [c[1],c[2]])k.model=Y.carModel(k);
+  add({mesh:'bike',...THEOBIKE,paint:[.60,.62,.66]},.95,.32);
+  if(evening)add({mesh:'v10',x:M6AT[0],y:M6AT[1],h:M6AT[2],paint:[-1,1,0]});
+  Y.staticShadows()}
+ function regents(){if(Q)return;m6={mesh:'v10',x:CAR0[0],y:CAR0[1],h:CAR0[2],paint:[-1,1,0]};m6.model=Y.carModel(m6);Y.CARS.push(m6);m6.box=carBox(m6);Y.BOXES.push(m6.box);Q={};for(const k in PLACES){const [n,x,y,h,clip,o]=PLACES[k];Q[k]=put(Y,[Y.chars],n,k.toLowerCase(),x,y,h,clip,o)}
+  const prop=(mesh,x,y,h)=>{const k={mesh,x,y,h,paint:[-1,1,0]};k.model=Y.carModel(k);Y.CARS.push(k);return k};board=prop('board',0,0,0);holdBoard();const po=prop('post',...onCar(2.0,1.6),CAR0[2]);Y.BOXES.push([po.x-.09,po.y-.09,po.x+.09,po.y+.09]);   // beside the car's nose, clear of the way it drives off
+  for(const s of [4.0,7.2]){const a=curve.at(s-1),b=curve.at(s+1),c=curve.at(s);prop('marks',c[0],c[1],Math.atan2(b[0]-a[0],b[1]-a[1]))}Y.staticShadows();
   if(said('sat-quad'))settled()}
  // loaded again after the talk: everybody is by the cars
- function settled(){for(const k of ['TRIPP','BROOKS'])Q[k].gone=1;Q.ASHBY.gone=1;const [x,y]=ROAD[ROAD.length-1];Object.assign(m6,{x,y,h:PI});place_();Object.assign(Q.CHARLIE,{x:PARK.CHARLIE[0],y:PARK.CHARLIE[1],h:PARK.CHARLIE[2],home:PARK.CHARLIE[2]});Object.assign(Q.SEBASTIAN,{x:PARK.SEBASTIAN[0],y:PARK.SEBASTIAN[1],h:PARK.SEBASTIAN[2],home:PARK.SEBASTIAN[2]});phase=said('sat-radios')?'go':'park';if(phase==='go')ready_()}
+ // the board goes where Ashby goes, held in front of him, and away with him
+ function holdBoard(){const A=Q.ASHBY;if(!board)return;if(A.gone){Y.CARS.splice(Y.CARS.indexOf(board),1);board=null;Y.staticShadows();return}
+  const x=A.x+Math.sin(A.h)*.22,y=A.y+Math.cos(A.h)*.22;if(Math.abs(x-board.x)+Math.abs(y-board.y)+Math.abs(wrap(A.h-board.h))<.004)return;Object.assign(board,{x,y,h:A.h});board.model=Y.carModel(board);if(!drive)Y.staticShadows()}
+ function settled(){for(const k of ['TRIPP','BROOKS'])Q[k].gone=1;Q.ASHBY.gone=1;holdBoard();const [x,y]=ROAD[ROAD.length-1];Object.assign(m6,{x,y,h:PI});place_();Object.assign(Q.CHARLIE,{x:PARK.CHARLIE[0],y:PARK.CHARLIE[1],h:PARK.CHARLIE[2],home:PARK.CHARLIE[2]});Object.assign(Q.SEBASTIAN,{x:PARK.SEBASTIAN[0],y:PARK.SEBASTIAN[1],h:PARK.SEBASTIAN[2],home:PARK.SEBASTIAN[2]});phase=said('sat-radios')?'go':'park';if(phase==='go')ready_()}
  const PARK={CHARLIE:[-6.9,-45.1,-.6],SEBASTIAN:[-7.5,-43.9,-1.9]};
  function place_(){m6.model=Y.carModel(m6);m6.box.splice(0,4,...carBox(m6))}
  // the road he drives, as a curve through the points
@@ -139,7 +157,7 @@ const Saturday=(()=>{
   if(left<.12&&drive.v<.6){drive=null}}
  async function quadTalk(){phase='talk';K.hush();K.clock(10,40);director.hushed=true;const p=Y.player;go(p,[[8.72,-1.72]],PI,1.3).then(()=>lock=[p.x,p.y]);cam({eye:[10.15,.55,1.86],at:[8.55,-4.3,1.12],fov:.78},1.6);await wait(1100);await K.talk('sat-quad',{TRIPP:Q.TRIPP,BROOKS:Q.BROOKS,CHARLIE:Q.CHARLIE,SEBASTIAN:Q.SEBASTIAN},{main:'TRIPP',side:-.75});phase='leave';
   // the picture is on Eli and his two friends while the others get into the car
-  cam({eye:[8.55,-5.0,1.62],at:[8.75,-1.5,1.46],fov:.92},1.5);go(Q.TRIPP,[[10.3,-5.0]],-2.6,1.2);await wait(1500);
+  cam({eye:[8.55,-5.0,1.62],at:[8.75,-1.5,1.46],fov:.92},1.5);await wait(700);Object.assign(Q.TRIPP,{z:0,clip:'idle'});go(Q.TRIPP,[[10.3,-5.0]],-2.6,1.2);await wait(800);
   const door=()=>doorSound('close',{heavy:true,gain:.35});Q.TRIPP.gone=1;door();$S.after(420,()=>{Q.BROOKS.gone=1;door()});go(Q.ASHBY,[[4.6,-1.2],[2.6,2.4],[-2.4,2.6],[-18.5,.6]],-PI/2,1.3).then(()=>Q.ASHBY.gone=1);
   await wait(900);drive={s:0,v:0};cam(()=>({eye:[7.9,-2.9,1.95],at:[m6.x,m6.y-.2,.72],fov:.86}),1.5);const far=w=>()=>{const g=PARK[w],k=Q[w],pd=far2(p,g[0],g[1]);return pd<far2(k,g[0],g[1])+4?3.3:1.65};
   const WAY=[[6.2,-1.5],[3.2,-2.4],[2.1,-4.4],[1.35,-8],[1.3,-17],[1.3,-29.5],[-3.5,-35.5]];go(Q.CHARLIE,[...WAY,[-5.6,-42],PARK.CHARLIE],PARK.CHARLIE[2],far('CHARLIE'));$S.after(500,()=>go(Q.SEBASTIAN,[...WAY.map(([x,y])=>[x-.75*(y<-5?1:0),y+(y<-5?0:.7)]),[-5.8,-41],PARK.SEBASTIAN],PARK.SEBASTIAN[2],far('SEBASTIAN')));
@@ -149,7 +167,7 @@ const Saturday=(()=>{
  function yard(dt,p){let t=null;
   for(const n of Y.chars)if(n!==p&&!n.gone){const dx=p.x-n.x,dy=p.y-n.y,d=Math.hypot(dx,dy);if(d<.52&&d>1e-3){p.x+=dx/d*(.52-d);p.y+=dy/d*(.52-d)}}
   if(!Q||$S.busy)return null;
-  if(!said('sat-quad')){if(phase===''&&far2(p,Q.TRIPP.x,Q.TRIPP.y)<3.3)quadTalk()}
+  if(!said('sat-quad')){if(phase===''&&far2(p,8.75,-4.15)<3.3)quadTalk()}
   else if(phase==='park'&&!walking(Q.CHARLIE)&&!walking(Q.SEBASTIAN)&&p.y<-28&&far2(p,Q.CHARLIE.x,Q.CHARLIE.y)<4.2)radios();
   return t}
 
@@ -161,7 +179,8 @@ const Saturday=(()=>{
   if(!flag('sat.mailed')){if(n==='room'||n==='hall')return ['Take the essay across the quad to the faculty mail',null];if(n==='yard')return [sent?'Try again: the faculty mail':'Take the essay to the main building',[20.2,0,3.4],'Main building'];
    if(sent)return ['Go outside, then try again',[20.8,0,2.6],'Out'];return ['Slip it into the pile while his back is turned \u00b7 freeze when he looks',[PILE[0],PILE[1],1.95],'Mail']}
   return ['Go outside',n==='wing'?[20.8,0,2.6]:null,'Out']}
- HOOKS.connect.push((leaf,id)=>{if(!id.startsWith('sat-'))return;leaf_=leaf;R=at('room');H=at('hall');W=at('wing');Y=at('yard');
+ HOOKS.connect.push((leaf,id)=>{if(!id.startsWith('sat-')||id==='sat-home'||id==='sat-bed')return;   // the end of the night is satend.js's
+ leaf_=leaf;R=at('room');H=at('hall');W=at('wing');Y=at('yard');
   if(R){const a=[3.42,1.12,1.16],b=[2.74,.70,.99],d=a.map((v,i)=>v-b[i]),l=Math.hypot(...d),X=d.map(v=>v/2),u=[-d[1]/l,d[0]/l,0].map(v=>v*.017),w=[-d[0]*d[2],-d[1]*d[2],d[0]*d[0]+d[1]*d[1]],wl=Math.hypot(...w);ruler=leaf(scenes.room,slab([],a.map((v,i)=>(v+b[i])/2),X,u,w.map(v=>v/wl*.003),13),[0,0],0);hide(scenes.room,ruler);friends()}
   if(H){hallDay();const f=[Math.sin(G.h),Math.cos(G.h)],r=[f[1],-f[0]],c=[G.x+f[0]*.32+r[0]*.19,G.y+f[1]*.32+r[1]*.19,G.z+.50];paper=leaf(scenes.hall,slab([],c,[f[0]*.15+r[0]*.03,f[1]*.15+r[1]*.03,-.012],[r[0]*.105-f[0]*.02,r[1]*.105-f[1]*.02,.01],[0,0,.004],16),[0,0],0);if(flag('sat.essay'))hide(scenes.hall,paper)}
   if(W){const V_=[],z=W.Z0,x0=26.04,x1=27.72,yb=3.79,y0=3.47,za=1.02,zb=2.02,nx=7,nz=4;const bx=(a,b,c,d,e,g,k)=>slab(V_,[(a+d)/2,(b+e)/2,(c+g)/2],[(d-a)/2,0,0],[0,(e-b)/2,0],[0,0,(g-c)/2],k);
@@ -181,7 +200,7 @@ const Saturday=(()=>{
   if(lid<1||lidTo<1){lid+=(lidTo-lid)*ease(3.4,dt);if(lidTo===1&&lid>.985)lid=1;lids(lid)}
   if(lock&&!walking(p)){p.x=lock[0];p.y=lock[1];p.v=p.vx=p.vy=0}
   stepWalks(dt);stepCam(dt);for(const G_ of [B,Q])for(const k in G_||{}){const c=G_[k];if(c.mixT<1)c.mixT=Math.min(1,c.mixT+dt/.45);if(!walking(c)&&c.home!==undefined&&!/^sit/.test(c.clip))c.h+=wrap(c.home-c.h)*ease(4,dt)}
-  if(!waking&&!shot&&!s.free)K.facing(dt,p,s);K.giveWay(p,s);if(Y&&n==='yard')stepCar(dt,p);
+  if(!waking&&!shot&&!s.free)K.facing(dt,p,s);K.giveWay(p,s);if(Y&&n==='yard'){stepCar(dt,p);if(Q)holdBoard()}
   if(Y&&!Q&&(stp()==='sat-quad'||flag('sat.mailed')&&!scenes.yard.open.length&&n==='wing'))regents();
   let t=null;if(n==='room')t=room(dt,p);else if(n==='hall')t=hall(dt,p);else if(n==='wing')t=mail(dt,p);else t=yard(dt,p);K.showTip(shot||waking?null:t);
   const g=aim(a,p),[m0,m1]=K.marks;K.mark(m1);if(g){if(g[0]!==shown||$S.mission._obj!==g[0]){shown=g[0];$S.mission.objective(g[0])}K.mark(m0,g[1],g[2])}else K.mark(m0);
@@ -195,5 +214,5 @@ const Saturday=(()=>{
   if(said('sat-essay')){stand(AFTER);R.rise=1;Object.assign(R.player,{x:4.1,y:2.9,h:0,mixk:1});R.cam={camX:4.1,camY:2.9,camZ:0,camYaw:0,camPitch:.1};scene13('dorm-night',{fade:2});return scenes.room}
   R.reset();scene13('dorm-night',{fade:2});return scenes.room}
  HOOKS.start.push(id=>{if(id==='sat-morning'&&!said('sat-essay')&&active===scenes.room)wake()});
- return {begin,get B(){return B},get Q(){return Q},get gus(){return G},get pull(){return pull},get waking(){return waking},get phase(){return phase},get m6(){return m6},get driving(){return drive},get hg(){return hg},get wing(){return W},get mailLook(){return look_&&look_.ph},get look(){return look_},cam,V,start_}})();
+ return {begin,carPark,get B(){return B},get Q(){return Q},get gus(){return G},get pull(){return pull},get waking(){return waking},get phase(){return phase},get m6(){return m6},get driving(){return drive},get hg(){return hg},get wing(){return W},get mailLook(){return look_&&look_.ph},get look(){return look_},cam,V,start_}})();
 window.Saturday=Saturday;

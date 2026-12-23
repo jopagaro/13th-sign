@@ -19,7 +19,7 @@
     },
     {
      "who": "TUCKER",
-     "text": "Tucker. Miss Sinclair left something for you in the library."
+     "text": "Tucker. From English. Miss Sinclair left you something in the library."
     },
     {
      "who": "ELI",
@@ -227,6 +227,10 @@
     },
     {
      "who": "FINCH",
+     "text": "It never is."
+    },
+    {
+     "who": "FINCH",
      "text": "It's due Monday."
     },
     {
@@ -321,7 +325,7 @@
     },
     {
      "who": "TRIPP",
-     "text": "That's it. Tripp Kingsley. Brooks, Fitz, Ashby."
+     "text": "That's it. Tripp Kingsley. Carrow House. Brooks, Fitz, Ashby."
     },
     {
      "who": "TRIPP",
@@ -418,7 +422,7 @@
     },
     {
      "who": "DARIUS",
-     "text": "Darius. Sorry about Charlie."
+     "text": "Darius. 209, next door. Sorry about Charlie."
     },
     {
      "who": "ELI",
@@ -464,7 +468,7 @@
     },
     {
      "who": "THEO",
-     "text": "Theo. It only locks if it shuts."
+     "text": "Theo. 210. It only locks if it shuts."
     },
     {
      "who": "DARIUS",
@@ -481,6 +485,22 @@
     {
      "who": "THEO",
      "text": "Any door stays open if you've got a shoe."
+    },
+    {
+     "who": "DARIUS",
+     "text": "You met Kingsley? Silver M6, collar up."
+    },
+    {
+     "who": "ELI",
+     "text": "Sort of."
+    },
+    {
+     "who": "THEO",
+     "text": "The Regents. Carrow House. They named themselves."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Nobody else would."
     }
    ],
    "repeat": [
@@ -618,11 +638,11 @@
     },
     {
      "who": "TEDDY",
-     "text": "Thank you, sir."
+     "text": "Is it seven, sir?"
     },
     {
      "who": "HARGREAVES",
-     "text": "Close."
+     "text": "It was on Tuesday."
     }
    ],
    "again": []
@@ -695,7 +715,7 @@
     },
     {
      "who": "DASH",
-     "text": "He is. That's it."
+     "text": "He is, Coach. That's his jog."
     },
     {
      "who": "COACH DONNELLY",
@@ -806,7 +826,7 @@
    "lines": [
     {
      "who": "HUGO",
-     "text": "It's nine degrees, Mama. They're all wearing coats."
+     "text": "Mama, they're all in coats. It isn't even cold."
     }
    ],
    "again": []

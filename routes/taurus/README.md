@@ -9,7 +9,7 @@ The page plays four steps of the mission `saturday` (`../../systems/saturday.js`
 | `vineyard-road` | 2:50 | the drive from the coast, Coralie's Turbo ahead; the motorcycle at the gate; both cars park by the barn |
 | `vineyard` | 3:00 | on foot (title *Taurus* over the picture): `sat-grant` at the table, `sat-empty-chair`, `sat-alexander` (he walks up while Grant talks), `sat-sinclair` at the Jaguar, `sat-boots` (optional, the tractor), then `sat-when-finished` back at the table |
 | `taurus` | 4:00 | the race (`road: taurus` on channel 13) |
-| `taurus-after` | 4:20 | the cars roll back to the yard; at the table the end of the radio talk (`won` or `lost`) on foot; E takes the case; then the mission's end card |
+| `taurus-after` | 4:20 | the cars roll back to the yard; at the table the end of the radio talk (`won` or `lost`) on foot; E takes the case, Eli carries it back along the table to his place, puts it down beside his plate and sits; then the hand-over to Sagittarius (the same table, half an hour on) |
 
 The Cancer page hands over at the end of `cancer-after` (its drive out ends in `S.goal()`; held picture, `next=`), so the drive starts here at the coast end of the county road. `#alone&m=saturday&s=<step>` opens any of the four. Without `#m=` it is the race alone, with the kit's own result card.
 
@@ -62,7 +62,7 @@ WASD or the arrows walk, Shift runs, E talks, sits or takes. The camera follows 
 
 ## The cars
 
-Eli's red 911 is the kit's player car; Coralie's Turbo is the roofless rig from the Cancer page (`cabParts()`), painted `TURBO`. In the barn: two cars under sheets, an old 911 and an old maroon tourer; Miss Sinclair's green Jaguar outside it is the kit's `saloon` in a dark Sherwood green (`JAG`), so it is not mistaken for Sebastian's racing-green tourer. The saloon is named in `ROUTE.cars` so `pack.py` packs it (it brings the kit's three traffic drivers with it, about 1.5 MB). The motorcycle at the gate is the kit's escort bike with the rider from the Keep Up page.
+Alexander's silver Ford GT (the kit's `aria` mesh, as on the Sagittarius page) stands beside the lap road north of the table (s 33, x -9.6) from the start of the page: he was here before Eli and walks up from behind the barn; it stands in the same place at five on the next page. Eli's red 911 is the kit's player car; Coralie's Turbo is the roofless rig from the Cancer page (`cabParts()`), painted `TURBO`. In the barn: two cars under sheets, an old 911 and an old maroon tourer; Miss Sinclair's green Jaguar outside it is the kit's `saloon` in a dark Sherwood green (`JAG`), so it is not mistaken for Sebastian's racing-green tourer. The saloon is named in `ROUTE.cars` so `pack.py` packs it (it brings the kit's three traffic drivers with it, about 1.5 MB). The motorcycle at the gate is the kit's escort bike with the rider from the Keep Up page.
 
 ## Files
 

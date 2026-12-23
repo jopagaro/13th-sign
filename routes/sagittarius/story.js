@@ -55,7 +55,7 @@ function trail(pts){const out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b
 
 // ----- at the vineyard: the table after the race, cake; the cars by the oaks where they stopped after it -----
 // Alexander's car, a Ford GT: the kit's berlinetta in silver (there is no Ford GT among the cars yet)
-const GTSILVER=[.50,.505,.50];
+const GTSILVER=paintFinish([.50,.505,.50],{flake:.6,rims:'silver'});
 CARS.gt={mesh:'aria',paint:GTSILVER,s:0,x:0,a:0,show:0,lot:1};
 // the cake (Bianca's is the party; the cake is Grant's): a round two-layer cake on a stand, a slice gone, plates and forks round it
 PIECES.cake={on:0,M:I};
@@ -79,7 +79,8 @@ function lot(){
  Object.assign(CARS.turbo,{show:1,s:YD.bay.turbo[0],x:YD.bay.turbo[1],a:-PI/2,who:null,lot:1,road:0});
  Object.assign(CARS.grant,{show:1,s:47.5,x:-8.4,a:PI,who:null,lot:1,road:0});
  Object.assign(CARS.gt,{show:1,s:GTBAY[0],x:GTBAY[1],a:GTBAY[2],who:null,lot:1,road:0});
- CARS.red.show=0;parkMe([40.5,-11.6],PI);blocks()}
+ // Miss Sinclair has gone with her box in the half hour since the case (she is not here at five): her Jaguar is gone from the barn door
+ CARS.jag.show=0;CARS.red.show=0;parkMe([40.5,-11.6],PI);blocks()}
 // the player's car (the kit's) standing still: nobody at the wheel
 function parkMe(bay,a=-PI/2){Object.assign(r,{s:bay[0],x:bay[1],yaw:a,v:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:900,end:0});RIDER.who.eli=NONE}
 function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
@@ -187,18 +188,93 @@ function leaveStep(h){
  const L=W.leave;if(!L)return;W.leaveT+=h;const g=CARS.gt,vmax=L.d<26?5:L.d<60?11:22;
  L.v=min(vmax,L.v+h*(L.d<26?2.6:4.2));L.v=max(0,min(L.v,L.v-6*h+6*h));L.d=min(L.P.len,L.d+L.v*h);const [s,x,a]=L.P.at(L.d);
  g.roll=(g.roll||0)+hypot(s-g.s,x-g.x);g.s=s;g.x=x;g.a=a;g.v=L.v;g.brake=0;g.steer=0;
- W.eli.look={pos:at(g.s,g.x,1.0)};
+ if(!W.board)W.eli.look={pos:at(g.s,g.x,1.0)};
  if(L.d>L.P.len-2)g.show=0;
- if((L.d>200||W.leaveT>16)&&!W.over){W.over=1;if(STORY){const S=STORY.S;S.time.advanceTo('17:50');S.goal()}}}
+ // while the camera watches him go down the avenue, Eli is at his own door and in (out of the picture: there is no clip for getting in)
+ boardCar(L.d>30);
+ if((L.d>200||W.leaveT>16)&&!W.over){W.over=1;boardCar(true,true);toBay()}}   // the clock is not moved on here: the tower is in the picture (the next step, 6:30 PM, moves it)
+
+// ----- then Eli drives round to the student car park, to the Porsche's bay, where the school page has it at 6:30 (Black Tie) -----
+// docs/CAMPUS.md "The two ways out", the drive backwards: from the forecourt south through faculty parking on x 52.8, west along the outside of the car park
+// wall (y -64.9), right in at the Lodge Gate (0, -57) and up the car park; past the bay, a stop, and back into it on a curve: (-11, -48.6), nose east, rear
+// to the west wall (BAY in school.js). Eli gets out at the driver's door, steps clear and looks up the car park to the gatehouse arch, and the step hands
+// over to bt-card on the school page, which starts with him there (the same eye: FINAL). Campus numbers throughout (CF, CAMPUSH in school.js).
+// The kit's own car (r) is moved off the world while CARS.red, the same 911 with Eli at the wheel, drives.
+const inPicture=(p,m=1)=>{const e=sub(p,eye),z=dot(e,fwd);if(z<.2)return false;return abs(dot(e,right))<z*16/9/focus+m&&abs(dot(e,topV))<z/focus+m};
+function boardCar(go,now){
+ const e=W.eli;if(W.board===2||!go)return;const out=()=>!inPicture(posOf(e))&&!inPicture(headPos(e));
+ if(!W.board&&(out()||now)){W.board=1;e.aim=null;e.look=null;walkTo(e,[sideOf(r.s,r.x,r.yaw,-1.08,.12).slice(0,2).reverse()],null)}
+ if(W.board===1&&(!e.go&&out()||now)){W.board=2;e.go=null;e.hide=1;e.v=0;
+  // the swap: CARS.red stands where the kit's car stands, the same matrix (the forecourt is level); the kit's car goes off the world
+  const q=at(r.s,r.x),H=heading(r.s)+r.yaw;Object.assign(CARS.red,{mesh:'red',paint:null,world:q.slice(),h:H,show:1,who:RIDER.who.eliday?'eliday':null,roll:0,brake:1,steer:0,lot:undefined});
+  W.dr={q0:q,h0:H,p0:toCampus(q[0],q[1]),hc0:CAMPUSOF(H)};r.x=1e4}}
+// a line of campus points as a path: X, Y and the way along it (the yard's heading) at d metres; heading from either side of d, so it turns smoothly
+function cpath(pts){const T=trail(pts.map(p=>[p[1],p[0]])),P=d=>{const q=T.at(clamp(d,0,T.len));return [q[1],q[0]]};
+ return {len:T.len,at(d){const [X,Y]=P(d),a=P(d-.6),b=P(d+.6);return [X,Y,atan2(b[0]-a[0],b[1]-a[1])]}}}
+// how fast at each half metre: walking pace in the forecourt and the car park, up to 8.5 m/s on the drive, slower in the bends (2.2 m/s² across), starting
+// from rest and stopping at the end (2.4 m/s² down)
+function speeds(P,top){const n=Math.ceil(P.len/.5)+1,st=P.len/(n-1),v=[];for(let i=0;i<n;i++){const d=i*st,[X,Y]=P.at(d),a=P.at(d-1.5)[2],b=P.at(d+1.5)[2],k=abs(wrap(b-a))/3;v.push(min(top(X,Y,d),sqrt(2.2/max(k,1e-4))))}
+ v[n-1]=0;for(let i=n-2;i>=0;i--)v[i]=min(v[i],sqrt(v[i+1]**2+2*2.4*st));return d=>{const f=clamp(d/st,0,n-1),i=floor(f),j=min(n-1,i+1);return mix(v[i],v[j],f-i)}}
+// the eye the school page opens bt-card with: behind Eli by the Porsche, looking up the car park to the arch
+const FINAL={eli:[-9.4,-46.2],hc:.35,eye:[-10.2,-49.3,1.9],pitch:-.08,f:56};
+const WATCH={eye:[-7.6,-54.4,1.7],look:[-8.9,-46.6,.75],f:50};
+function toBay(){
+ const D=W.dr;if(!D)return;const [X0,Y0]=D.p0,dir=[sin(D.hc0),cos(D.hc0)];
+ // round to the left out of the forecourt and down to faculty parking, then the drive
+ D.fw=cpath([[X0,Y0],[X0+dir[0]*2,Y0+dir[1]*2],[X0+dir[0]*4.6-.9,Y0+dir[1]*4.6-1.3],[54.3,Y0-4.6],[53.1,min(Y0-9,-14)],[52.8,-24],[52.8,-44],[52.8,-57],[51.9,-62.4],[48.6,-64.9],[40,-64.9],
+  [20,-64.9],[8.4,-64.9],[3.6,-64.0],[.9,-61.4],[0,-57.6],[-.4,-54],[-2.2,-50.2],[-3.5,-46.5],[-3.6,-43],[-3.6,-40.6]]);
+ D.vf=speeds(D.fw,(X,Y,d)=>Y>-16?3.6:X<16&&Y>-58.5?2.6:X<9?4.2:8.5);
+ // back into the bay: straight back a little, then round to the left on a 5.5 m curve, then straight back to the wheel stops
+ const B=[],R=5.5,C=[-9.1,-43.1];for(let y=-40.6;y>-43.1;y-=.25)B.push([-3.6,y]);for(let i=0;i<=24;i++){const a=-i/24*PI/2;B.push([C[0]+R*cos(a),C[1]+R*sin(a)])}B.push([-10,-48.6],[BAY.x,BAY.y]);
+ D.bk=cpath(B);D.vb=speeds(D.bk,()=>1.3);
+ Object.assign(D,{st:'start',t:0,d:0,v:0,roll:0,engine:0,zc:CAMPUS.z+.005});
+ W.ph='drive';W.camFrom={...W.lastCam};W.blend=0;D.cam=null}
+// the car's pose from a path at d; back: going backwards (the car faces against the way)
+function carAt(P,d,back){const [X,Y,hc]=P.at(d),D=W.dr,z=mix(D.q0[2],D.zc,sm(0,10,D.dist||0)),c=CARS.red;c.world=CF(X,Y,0);c.world[2]=z;c.h=CAMPUSH(back?hc+PI:hc);return [X,Y,back?hc+PI:hc]}
+function driveStep(h){
+ const D=W.dr,c=CARS.red,e=W.eli;if(!D)return;D.t+=h;const st=D.st;let v0=D.v;
+ const move=(P,vf,back,next)=>{const want=vf(D.d);D.v=D.v<want?min(want,D.v+h*(back?.9:2.2)):want;if(D.d>P.len-.04&&D.v<.3){D.d=P.len;D.v=0;next()}else D.d=min(P.len,D.d+max(D.v,.08)*h);
+  const a=P.at(D.d-.5)[2],b=P.at(D.d+.5)[2];c.steer=clamp((back?-1:1)*atan(2.35*wrap(b-a))/.23,-1.8,1.8);D.dist=(D.dist||0)+D.v*h;c.roll=(c.roll||0)+(back?-1:1)*D.v*h;carAt(P,D.d,back);c.brake=D.v<want-.05||D.v<.05?1:0};
+ if(st==='start'){c.brake=1;if(D.t>.5)D.engine=1;if(D.t>2.2){D.st='go';D.d=0}}
+ else if(st==='go')move(D.fw,D.vf,false,()=>{D.st='pause';D.t=0;D.cam={from:{...W.lastCam},t0:W.t,to:'watch'}});
+ else if(st==='pause'){c.brake=1;c.steer=ease(c.steer,0,3,h);if(D.t>1.1){D.st='back';D.d=0}}
+ else if(st==='back')move(D.bk,D.vb,true,()=>{D.st='parked';D.t=0});
+ else if(st==='parked'){c.brake=D.t<.9?1:0;c.steer=ease(c.steer,0,2,h);if(D.t>.7)D.engine=0;
+  // out at the driver's door (the car's left, north side), rising from the seat behind the roof, then a step clear and a look up the car park
+  if(D.t>1.4&&!D.out){D.out=1;c.who=null;const p=CF(...BAY.door,0);Object.assign(e,{x:p[0],s:p[1],z0:CAMPUS.z+.005-YZ,a:CAMPUSH(.15),hide:0,lift:-.95,v:0,aim:null,look:null,go:null,once:null,talk:0});D.ot=W.t}}
+ if(D.out){e.lift=-.95*(1-sm(0,1.15,W.t-D.ot));
+  if(W.t-D.ot>1.0&&D.out===1){D.out=2;const [ex,ey]=FINAL.eli,[dx,dy]=BAY.door,L=hypot(ex-dx,ey-dy),p=CF(ex+(ex-dx)/L*.1,ey+(ey-dy)/L*.1,0);walkTo(e,[[p[1],p[0]]],CAMPUSH(FINAL.hc));e.speed=1.1;D.cam={from:{...W.lastCam},t0:W.t,to:'final'}}
+  if(D.out===2&&!e.go&&abs(wrap(e.a-CAMPUSH(FINAL.hc)))<.05&&W.t-D.cam.t0>3.6&&!W.handed){W.handed=1;e.aim=null;e.a=CAMPUSH(FINAL.hc);if(STORY)STORY.S.goal()}}
+ // the engine's note for the sound (sound.js reads r.rpm)
+ r.rpm=900+min(2400,D.v*300);if(D.v<.05)r.rpm=900;
+ // the camera on the drive: on the way itself, 7 m behind the car and 2.3 m up, looking just ahead of it; eased, so it never jumps
+ const P=st==='go'||st==='start'?D.fw:null;if(P){const k=1-exp(-h*4.5),dd=D.d-7,[X0,Y0]=D.p0,dir=[sin(D.hc0),cos(D.hc0)],
+  at_=dd<0?[X0+dir[0]*dd,Y0+dir[1]*dd]:P.at(dd),zc=c.world[2],pos=CF(at_[0],at_[1],0),ch=c.h,look=[c.world[0]+sin(ch)*3,c.world[1]+cos(ch)*3,zc+.75];pos[2]=zc+2.3;
+  if(!D.rail){D.rail={pos,look}}else{D.rail.pos=lerp(D.rail.pos,pos,k);D.rail.look=lerp(D.rail.look,look,k)}}}
+function driveCam(){
+ const D=W.dr;if(!D)return W.lastCam;let v=D.rail?{pos:D.rail.pos,look:D.rail.look,f:50}:W.lastCam;
+ // turning from the avenue back to the car: about half a turn, so the way round is chosen once, past the car
+ if(W.blend<1&&W.camFrom){if(D.turn===undefined){const a=W.camFrom,ang=u=>atan2(u[1],u[0]),A=ang(sub(a.look,a.pos));D.turn=abs(wrap(ang(sub(v.look,v.pos))-A))>2.2?(wrap(ang(sub(CARS.red.world,a.pos))-A)>=0?1:-1):0}if(D.turn)v={...v,turn:D.turn}}
+ if(D.cam){const q=sm(0,1,(W.t-D.cam.t0)/(D.cam.to==='watch'?2.8:3.4));v=arcMix(D.cam.from,D.cam.to==='watch'?{pos:CF(...WATCH.eye),look:CF(...WATCH.look),f:WATCH.f}:finalCam(),q)}
+ return v}
+// Theo's motorcycle (THEOBIKE in school.js): the kit's own superbike, its frame, body, forks and wheels only (no rider, no maker's lettering), leaning on its
+// side stand; drawn as a parked car with parts (so it has a shadow, and no rider is put on it)
+let BIKEM=null;
+function theoBike(){
+ if(BIKEM===null){const ids=[20,21,22,23,24,25,26,27];BIKEM=pts[27]&&pts[27].s?{parts:ids.map(i=>({p:i===20?-1:ids.indexOf(pts[i].p),m:i===20?I:i===21?ry(THEOBIKE.lean):pts[i].rest,s:pts[i].s,g:pts[i].g})),wheelR:.304,head:[],tail:[],len:0}:false}
+ if(!BIKEM)return null;const q=CF(THEOBIKE.x,THEOBIKE.y,.005),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>220||z<-3)return null;
+ return {m:BIKEM,k:'car',s:0,M:mm(tr(q),rz(-CAMPUSH(THEOBIKE.h))),d:max(z,1),vis:1,paint:THEOBIKE.paint,brake:0,steer:0,lean:0}}
+function finalCam(){const F=FINAL,pos=CF(...F.eye),a=CAMPUSH(F.hc);return {pos,look:add(pos,[20*sin(a)*cos(F.pitch),20*cos(a)*cos(F.pitch),20*sin(F.pitch)]),f:F.f}}
 
 // ----- the kit, told how this page goes -----
 let step0,cam0,paint0,movie0,ui0,begin0,quit0,sound0;
 function hooks(){
+ const parked0=parkedInView;parkedInView=()=>{const o=parked0(),b=theoBike();if(b)o.push(b);return o};
  step0=raceStep;cam0=camera;paint0=paint;movie0=movie;ui0=raceUI;begin0=start;quit0=title;sound0=soundTick;
  RT.opponents[0].home=RT.opponents[0].lane;
  ELIDAY=RIDER.who.eliday||RIDER.who.eli;if(RIDER.who.eliday)RIDER.who.eli=ELIDAY;
  raceStep=(r,h,a)=>{
-  W.t+=h;const S=STORY&&STORY.S;
+  W.t+=h;const S=STORY&&STORY.S;towerHands();
   if(W.ph==='race'||W.ph==='none'){
    if(STORY&&W.ph==='none')return;
    r.clock=(r.clock||0)+h;if(!r.end){drive(r,h);if(r.clock>.3)radio(r)}step0(r,h,a);
@@ -208,6 +284,7 @@ function hooks(){
     if(r.still>.5&&(r.o[0].still>.3||W.t-W.endT>50)&&!W.homeT){W.homeT=1;arrive(false)}}
    return}
   if(W.ph==='after'){r.end=2.5;r.v=0;W.af+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.6);r.clock=(r.clock||0)+h;peopleStep(h);leaveStep(h);if(W.af>1.4&&!W.lines){W.lines=1;afterTalk()}return}
+  if(W.ph==='drive'){r.end=2.5;r.v=0;if(W.blend<1)W.blend=min(1,W.blend+h/3);r.clock=(r.clock||0)+h;leaveStep(h);driveStep(h);peopleStep(h);return}
   r.end=0;
   if(W.ph==='torace'){W.tr+=h;peopleStep(h);if(W.tr>3.3&&!W.gridded){W.gridded=1;CARS.gt.show=0;W.alex.hide=1;W.eli.hide=1}if(W.tr>3.6&&!W.raceOn){W.raceOn=1;startRace()}return}
   // on foot
@@ -219,9 +296,10 @@ function hooks(){
   if(ph==='walk')v=walkCam();
   else if(ph==='torace')v=toRaceCam();
   else if(ph==='after')v=afterCam();
+  else if(ph==='drive')v=driveCam();
   else if(ph==='race'&&r.end&&W.ended)v=rollCam(args);
   else if(ph==='race'&&clock<RT.fly+3.4&&W.camFrom)v=arcMix({...W.camFrom,turn:1},{pos:args[0],look:args[1],f:args[2]},sm(0,1,(clock-RT.fly)/3.4));
-  if(v){if(W.blend<1&&W.camFrom&&(ph==='walk'||ph==='after')){v=arcMix(W.camFrom,v,sm(0,1,W.blend))}W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
+  if(v){if(W.blend<1&&W.camFrom&&(ph==='walk'||ph==='after'||ph==='drive')){v=arcMix(W.camFrom,v,sm(0,1,W.blend))}W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
  // in the countdown the kit fades in from black and shows the road's name: here the picture is already there, so neither; Alexander's words on the grid instead
  movie=t=>{const f=sm(19.55,20.86,t);const b=round(32*(1-f));if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
@@ -231,7 +309,7 @@ function hooks(){
   if(!STORY||mode!=='play'||W.ph==='race'&&!r.end)return paint0(t,S,view,mode,video);
   const F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);hud2(t);if(paused){paint0(t,S,view,mode,video)}};
  // the engine only while somebody drives; the wind always, louder on foot
- soundTick=()=>{sound0();if(!audio||!liveGain)return;const on=W.ph==='race';if(!on)liveGain.gain.setTargetAtTime(0,audio.currentTime,.25);vineWind(W.ph==='race'?.05:.14)};
+ soundTick=()=>{sound0();if(!audio||!liveGain)return;const on=W.ph==='race',eng=W.ph==='drive'&&W.dr&&W.dr.engine;if(!on)liveGain.gain.setTargetAtTime(eng?.5:0,audio.currentTime,eng?.35:.25);vineWind(W.ph==='race'?.05:.14)};
  start=d=>{if(!STORY){begin0(d);return}if(W.ph!=='none'&&W.ph!=='race')return;if(W.ph==='race'&&(r.end||clock>=21))return;begin0(d);if(W.ph==='none'){silence();clock=21.5;refTime=undefined;FEAT.recover=false;FEAT.splits=false;begin(STORY.step)}};
  title=()=>{silence();location.href='../../PLAY.html'};
  if(STORY)STORY.S.input.on('advance',()=>{if(W.act&&!W.talking){const f=W.act;W.act=null;f()}});
@@ -287,7 +365,7 @@ const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan
 // ----- what is drawn over the picture off the road: what E does, the bars while somebody speaks -----
 function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',W.ph==='walk');
- const bars=W.talking||W.ph==='torace'||W.ph==='after'||W.ph==='race'&&r.end?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ const bars=W.talking||W.ph==='torace'||W.ph==='after'||W.ph==='drive'||W.ph==='race'&&r.end?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
  if(W.ph==='walk'&&W.beat==='tocar'&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
  if(W.label){const q=W.t-W.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;if(W.label.text)txt(W.label.text,62,604,'italic 40px Georgia','#fffaf0');txt(W.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}

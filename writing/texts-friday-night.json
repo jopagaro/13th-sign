@@ -190,12 +190,12 @@
    "messages": [
     {
      "from": "theo",
-     "text": "found the key",
+     "text": "found my bike key",
      "delay": 0
     },
     {
      "from": "theo",
-     "text": "it was in the bike",
+     "text": "it was in the pond",
      "delay": 3000
     }
    ]

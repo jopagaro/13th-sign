@@ -6,7 +6,7 @@
 The foot of the tower stair. Tucker stands by the doors to the library with a folder held in both hands.
 - **TUCKER:** You're Eli. The new one.
 - **ELI:** Yeah.
-- **TUCKER:** Tucker. Miss Sinclair left something for you in the library.
+- **TUCKER:** Tucker. From English. Miss Sinclair left you something in the library.
 - **ELI:** What?
 - **TUCKER:** An essay. A thousand words. By Monday.
 - **ELI:** I got here Monday.
@@ -64,6 +64,7 @@ The gallery. A thin red book with an envelope in it. The slip, the borrowing car
 The front desk, with the book.
 - **FINCH:** You've had that out already.
 - **ELI:** That wasn't me.
+- **FINCH:** It never is.
 - **FINCH:** It's due Monday.
 - **ELI:** The book?
 - **FINCH:** All of it.
@@ -105,8 +106,8 @@ Gus has a blank sheet in front of him and a dictionary.
 ### overheard: stair-maths · the third-floor landing
 Mr. Hargreaves has caught Teddy between lessons.
 - **HARGREAVES:** What's x, Mr. Lathrop?
-- **TEDDY:** Thank you, sir.
-- **HARGREAVES:** Close.
+- **TEDDY:** Is it seven, sir?
+- **HARGREAVES:** It was on Tuesday.
 
 ### overheard: stair-gears · the foot of the tower stair
 Emmett is listening to a car on the drive.
@@ -123,7 +124,7 @@ The Headmaster and the groundskeeper are looking at a tire track.
 ### overheard: quad-track · the north path
 - **COACH DONNELLY:** Drake. Jog.
 - **CALLUM:** I am jogging, Coach.
-- **DASH:** He is. That's it.
+- **DASH:** He is, Coach. That's his jog.
 - **COACH DONNELLY:** Laps.
 
 ### overheard: quad-cards · the bench by North Hall
@@ -149,7 +150,7 @@ Nate walks three steps behind Father Benedict, exactly like Father Benedict.
 - **BENEDICT:** Thank you, Nathaniel.
 
 ### overheard: quad-phone · the north bench
-- **HUGO:** It's nine degrees, Mama. They're all wearing coats.
+- **HUGO:** Mama, they're all in coats. It isn't even cold.
 
 ## 3:40 PM · The Regents · `hall`
 
@@ -157,7 +158,7 @@ Nate walks three steps behind Father Benedict, exactly like Father Benedict.
 Four of them by the path, up from the car park. The plan's exchange about the Porsche is word for word.
 - **TRIPP:** You must be Elliot.
 - **ELI:** Eli.
-- **TRIPP:** That's it. Tripp Kingsley. Brooks, Fitz, Ashby.
+- **TRIPP:** That's it. Tripp Kingsley. Carrow House. Brooks, Fitz, Ashby.
 - **TRIPP:** Nice Porsche. Was it your grandfather's?
 - **ELI:** Yeah. He had good taste.
 - **BROOKS:** Good taste.
@@ -185,7 +186,7 @@ Said across the grass if he walks by without stopping.
 The west end of North Hall, by a plain green door with no handle to speak of. Darius stands in front of it in one shoe.
 - **DARIUS:** You're Charlie's roommate. 207.
 - **ELI:** Yeah.
-- **DARIUS:** Darius. Sorry about Charlie.
+- **DARIUS:** Darius. 209, next door. Sorry about Charlie.
 - **ELI:** Where's your shoe?
 - **DARIUS:** Holding the door.
 - **ELI:** The door's shut.
@@ -196,11 +197,15 @@ The west end of North Hall, by a plain green door with no handle to speak of. Da
 - **THEO:** Push it.
 - **DARIUS:** It's a pull.
 - *(theo-opens) The door opens. Theo has the shoe.*
-- **THEO:** Theo. It only locks if it shuts.
+- **THEO:** Theo. 210. It only locks if it shuts.
 - **DARIUS:** That was a clean shoe.
 - **ELI:** Where does it go?
 - **THEO:** Up. It comes out by your room.
 - **THEO:** Any door stays open if you've got a shoe.
+- **DARIUS:** You met Kingsley? Silver M6, collar up.
+- **ELI:** Sort of.
+- **THEO:** The Regents. Carrow House. They named themselves.
+- **DARIUS:** Nobody else would.
 - `again` **DARIUS:** Use your own shoe.
 - `again` **THEO:** Second floor. Mind the bucket.
 

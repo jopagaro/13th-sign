@@ -34,7 +34,11 @@ function drawPeople(t,S){
  for(const p of ONLOOKERS){const d=see(p.p,S?min(60,S.half+12):150);if(!d||S&&S.half>60&&d<18)continue;const I=RIDER.who[p.who].I,c=p.clip||'talk';p.M=p.M||mm(tr(p.p),rz(-p.h));
   RIDER.stand(p.who,p.M,NOAIR,{d:S?99:max(d,13),shade:S&&S.p,moves:[[c,t/I.clips[c][2]*.85+p.ph,1]]})}
  for(const n in TABLE){const q=TABLE[n];if(!q.M)seatAt(q);if(!q.in)continue;const d=see(q.p,S?70:120);if(!d)continue;const w=q.share||[1,0,0];
-  RIDER.stand(q.model,q.M,NOAIR,{d:S?20:d,shade:S&&S.p,moves:[['sit',q.ph.sit,w[0]],['talk',q.ph.talk,w[1]],['eat',q.ph.eat,w[2]]],head:q.face,jaw:q.jaw,blink:q.blink})}
+  // q.up: getting up from the bench at the end of lunch (story.js, leave()), a step back from the table as they rise
+  const u=q.up||0,M=u?mm(q.M,tr([0,-.45*sm(.2,1,u),0])):q.M,I=RIDER.who[q.model].I;
+  RIDER.stand(q.model,M,NOAIR,{d:S?20:d,shade:S&&S.p,moves:[['sit',q.ph.sit,w[0]*(1-u)],['talk',q.ph.talk,w[1]*(1-u)],['eat',q.ph.eat,w[2]*(1-u)],['stand',t/I.clips.stand[2],u]],head:q.face,jaw:q.jaw,blink:q.blink})}
+ // on their feet, from the table to the cars (story.js, LEAVE)
+ if(typeof leavePeople==='function')leavePeople(t,S,see);
  gl.bindVertexArray(null)}
 // parked cars: [mesh, s, x, turn, paint] or {mesh, paint, q: place, M, s}. Drawn with the street's own shader when near
 const PARKED=[];
