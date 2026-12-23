@@ -29,6 +29,9 @@ zip_={'props.bin':gz(P),'props.more.0.bin':gz(A)}
 for key,k in (('women','f'),('men','m'),('eli','e')):
     data[key]={'info':json.loads((cast/f'{k}.json').read_text()),'atlas':img(cast/f'{k}.webp')}
     for e in ('bin','anim','morph'):zip_[f'{key}.{e}']=gz((cast/f'{k}.{e}').read_bytes())
+# outside the front doors (street.js): the cars at the kerb, the courtyard's meshes (Eli's 911, Tripp's M6, the tourer for Bianca's Maserati and the headmaster's Jaguar)
+yd=R/'courtyard'/'media';data['streetInfo']={};data['street']={}
+for k in ('porsche','v10','tourer'):data['streetInfo'][k]=json.loads((yd/f'{k}.json').read_text());zip_[f'street.{k}']=gz((yd/f'{k}.bin').read_bytes())
 # Eli's moves (motion.js): the library and his skeleton
 data['motion']={'info':json.loads((ppl/'motion'/'motion.json').read_text()),'body':json.loads((ppl/'motion'/'skeleton.json').read_text())};zip_['motion.bin']=gz((ppl/'motion'/'motion.bin').read_bytes())
 boot="""(async()=>{const Z=window.ZIP,un=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};

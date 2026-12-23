@@ -81,6 +81,14 @@ let doorTo=0;
 const SCALE={k:0,to:0,mode:0},FRAME_={a:0,to:0};let COURSE=-1;
 // which picture of the scales: level before his key; going down with it; level again (more keys since) at nearly ten
 const scaleAt=()=>SCALE.mode===2?1:SCALE.mode===1?1+Math.round(clamp(SCALE.k,0,1)*5):0,frameAt=()=>FRAME_.a;
+// close on the scales: both pans, the silver tags lying on the keys, his hand coming in from the right
+const PANS={eye:[SCALES[0]-.5,SCALES[1]-.74,1.52],at:[SCALES[0]+.1,SCALES[1]+.02,1.1],fov:.62};
+// his key: out of his pocket, a step to the table (round to its east side, past the pan, beside Lyle: the one place the pan is in reach), his hand
+// into the east pan, and it is let go; that pan goes down
+let MYKEY=null;
+function putKeyIn(){const p=player;if(MYKEY)ungrip(MYKEY);MYKEY=grip(p,KEYG,{size:.95,pinch:1});walkTo(SCALES[0]+.86,SCALES[1]-.15,()=>{},2.5);
+ const t=setInterval(()=>{if(sim)return;clearInterval(t);p.vx=p.vy=0;p.h=atan2(SCALES[0]+.36-p.x,SCALES[1]-p.y);p.reach=[{side:'R',at:[SCALES[0]+.35,SCALES[1]+.01,1.2],t0:clock,up:.8,hold:.5,down:.8}];
+  S.after(1000,()=>{if(MYKEY)ungrip(MYKEY);MYKEY=null;SCALE.mode=1;SCALE.k=0;SCALE.to=1})},40)}
 function things(dt){for(const d of DOORS)d.a+=(doorTo-d.a)*ease(2.4,dt);
  SCALE.k+=(SCALE.to-SCALE.k)*ease(3,dt);FRAME_.a+=(FRAME_.to-FRAME_.a)*ease(2.5,dt);
  if(VERA_GO.on)veraBike(dt)}
@@ -140,7 +148,7 @@ function where(id){const at=(x,y,h)=>{Object.assign(player,{x,y,z:floorZ(x,y),h,
   [['aria',-1.2,17.5],['gemma',-.4,17.75],['coralie',.4,17.6],['grant',1.2,17.8],['alexander',2.0,17.45]].forEach(([k,x,y])=>Object.assign(who[k],{x,y,z:0,h:PI,seated:null}));
   Object.assign(who.tripp,{x:9.2,y:6.3,z:0,h:-PI/2,seated:null});sitAt(who.kingsley,SEATS[4],'sittalk');sitAt(who.philippe,SEATS[3],'sittalk');Object.assign(who.fitz,{x:-2.15,y:9.35,z:0,h:-.4,extras:['tray'],clip:'tray'});Object.assign(who.thayer,{x:-1.5,y:9.95,h:-2.2});Object.assign(who.helene,{x:2.6,y:14.6,h:-1.6})}
  if(id==='libra-landing'){Object.assign(who.vera,{off:0,x:-3.35,y:7.75,z:UZ,h:0,clip:'idle'});HELMET.off=0;at(-2.95,7.0,-.5);carryPlate(true)}
- if(id==='libra-leaving'){at(-1.6,1.9,PI/2);CAKE=2;if(said('sat-grant-tripp')){Object.assign(who.bianca,{x:1.1,y:3.55,z:0,h:-PI/2});coatOn()}}}
+ if(id==='libra-leaving'){at(-1.6,1.9,PI/2);CAKE=2;if(said('sat-grant-tripp')){Object.assign(who.bianca,{x:1.42,y:3.42,z:0,h:-PI/2});coatOn()}}}
 // 8:00. Just inside the front door, which is still open behind him and closes; the hall in front: Lyle at the scales, Tripp, Brooks and Fitz further in
 function arrive(){Object.assign(player,{x:START[0],y:START[1],h:0,vx:0,vy:0});camX=player.x;camY=player.y;camYaw=0;camPitch=.12;camD=2.9;for(const d of DOORS)d.a=1.45;doorTo=1.45;
  // he walks in out of the evening; the doors close behind him once he is through them
@@ -252,16 +260,25 @@ function leaving(){cine=false;S.time.advanceTo('21:45');HELMET.off=1;who.vera.of
  SCALE.mode=2}
 function grantTripp(){if(said('sat-grant-tripp')||busy())return;const g=who.grant,t=who.tripp;if(!near(g,player,2.6))return;
  talk('sat-grant-tripp',[t,g],{to:{0:'GRANT',1:'TRIPP',2:'GRANT',3:'TRIPP',4:'GRANT',5:'TRIPP',6:'GRANT',7:'TRIPP'},toward:[1.2,3.6]}).then(()=>{S.time.advanceTo('21:55');coatOn();
-  const b=who.bianca;go(b,[[1.0,8.6],[1.0,5.0],[1.1,3.55]],n=>{n.back=atan2(player.x-n.x,player.y-n.y)},{wait:0})})}
+  const b=who.bianca;go(b,[[1.0,8.6],[1.0,5.0],[1.42,3.42]],n=>{n.back=atan2(player.x-n.x,player.y-n.y)},{wait:0})})}
 async function hillOrHarbor(){if(said('sat-hill-or-harbor')||busy()||!said('sat-grant-tripp'))return;const b=who.bianca;if(b.route||!near(b,player,1.9))return;
- await talk('sat-hill-or-harbor',[b],{stay:1,cue(c){if(c==='his-key'){hold=1;b.clip='talk';b.idle=0;b.h=atan2(player.x-b.x,player.y-b.y);try{ELI.actor.play('pull',{part:'arms',in:.25})}catch(e){}
-  // the one with no tag goes from her hand to his; he has it for a moment, then it is in his pocket
-  if(KEYS[0])ungrip(KEYS[0]);const mine=grip(player,KEYG,{turn:.4,size:1.5});setTimeout(()=>ungrip(mine),4600)
-  // a side-on two-shot, far enough back to have both faces and the hands between them: whichever side is open
-  const m=[(b.x+player.x)/2,(b.y+player.y)/2],sx=-(player.y-b.y),sy=player.x-b.x,l=hypot(sx,sy)||1,side=[1,-1].map(g=>{const e=[m[0]+g*sx/l*2.1,m[1]+g*sy/l*2.1,1.6];let c=inC(...e)?0:9;for(const n of chars)if(n!==b&&n!==player&&!n.off&&hypot(n.x-e[0],n.y-e[1])<.9)c+=3;for(let t=.15;t<.9;t+=.15)if(!inC(e[0]+(m[0]-e[0])*t,e[1]+(m[1]-e[1])*t,1.4))c+=2;return [c,e]}).sort((a,b)=>a[0]-b[0])[0][1];
-  T.look({eye:side,at:[m[0],m[1],1.3],fov:.68},1.2);setTimeout(()=>{b.clip='idle'},2200)}
-  if(c==='lifts-keys'){hold=1;b.clip='check';KEYS.forEach(ungrip);KEYS=[grip(b,KEYG,{turn:.4,size:1.5}),grip(b,KEYG,{hand:'L',turn:-.4,size:1.5})];T.look({eye:[SCALES[0]-.9,SCALES[1]-1.1,1.55],at:[SCALES[0],SCALES[1],.95],fov:.7},1.4);setTimeout(()=>{b.clip='idle'},2500)}}});
- await wait(.8);KEYS.forEach(ungrip);KEYS=[];cine=true;
+ await talk('sat-hill-or-harbor',[b],{stay:1,cue(c,l){
+  // (the beats are given time for the hands: the dialogue reads a beat's pause as it waits)
+  if(l&&(c==='lifts-keys'||c==='his-key'))l.pause=max(l.pause||0,c==='lifts-keys'?2900:2700);
+  // she turns to the scales and takes a key out of each pan, slowly, with both hands; the pans stay level. He comes a step nearer
+  if(c==='lifts-keys'){hold=1;b.clip='idle';b.idle=0;b.h=0;b.back=undefined;const sp=[b.x-.62,b.y-.3];walkTo(sp[0],sp[1],()=>{player.h=atan2(b.x-player.x,b.y-player.y)},2.5);
+   b.reach=[{side:'R',at:[SCALES[0]+.34,SCALES[1]-.02,1.19],t0:clock,up:1.3,hold:.55,down:1.0},{side:'L',at:[SCALES[0]-.34,SCALES[1]-.02,1.19],t0:clock+.12,up:1.3,hold:.55,down:1.0}];
+   S.after(1500,()=>{KEYS.forEach(ungrip);KEYS=[grip(b,KEYG,{size:.95,pinch:1}),grip(b,KEYT,{hand:'L',size:.95,pinch:1})];SCALE.mode=3});
+   T.look({eye:[SCALES[0]-.95,SCALES[1]+.5,1.58],at:[SCALES[0]-.02,SCALES[1]-.18,1.18],fov:.66},1.4)}
+  // the one with no tag goes from her right hand into his: both hands meet between them; he has it for a moment, then it is in his pocket
+  if(c==='his-key'){hold=1;b.clip='talk';b.idle=0;b.h=atan2(player.x-b.x,player.y-b.y);player.h=atan2(b.x-player.x,b.y-player.y);
+   const m=[(b.x+player.x)/2,(b.y+player.y)/2],meet=()=>[(b.x+player.x)/2,(b.y+player.y)/2,1.02];
+   b.reach=[{side:'R',at:meet,t0:clock,up:.9,hold:1.0,down:.9}];player.reach=[{side:'R',at:()=>{const q=meet();return [q[0],q[1],q[2]-.03]},t0:clock+.35,up:.7,hold:1.2,down:.9}];
+   S.after(1250,()=>{if(KEYS[0])ungrip(KEYS[0]);KEYS[0]=null;if(MYKEY)ungrip(MYKEY);MYKEY=grip(player,KEYG,{size:.95,pinch:1});S.after(4200,()=>{if(MYKEY)ungrip(MYKEY);MYKEY=null})});
+   // side-on, from whichever side is open: first close on the hands between them (the key going across), then back for both faces as he pockets it
+   const sx=-(player.y-b.y),sy=player.x-b.x,l=hypot(sx,sy)||1,pick=(d,z)=>[1,-1].map(g=>{const e=[m[0]+g*sx/l*d,m[1]+g*sy/l*d,z];let c=inC(...e)?0:9;for(const n of chars)if(n!==b&&n!==player&&!n.off&&hypot(n.x-e[0],n.y-e[1])<.9)c+=3;for(let t=.15;t<.9;t+=.15)if(!inC(e[0]+(m[0]-e[0])*t,e[1]+(m[1]-e[1])*t,1.3))c+=2;return [c,e]}).sort((a,b)=>a[0]-b[0])[0][1];
+   T.look({eye:pick(.62,1.14),at:[m[0],m[1],1.0],fov:.5},1.0);S.after(2700,()=>T.look({eye:pick(1.5,1.36),at:[m[0],m[1],1.22],fov:.72},1.3));setTimeout(()=>{b.clip='idle'},2400)}}});
+ await wait(.8);KEYS.forEach(k=>k&&ungrip(k));KEYS=[];cine=true;
  // Bianca goes ahead, out of the front door to her car; the doors open for her and close behind her
  T.look({eye:[-.75,4.55,1.75],at:[.2,.7,1.25],fov:.85},1.8);b.clip='idle';
  frontDoor(b);await new Promise(r=>go(b,[[.55,2.3],[0,1.35],[0,-.4],[0,-2.2]],n=>{n.off=1;r()},{pace:1.15}));
@@ -284,7 +301,7 @@ function story(dt){things(dt);danceStep(dt);
   if(!player.sitting&&!DANCE&&!player.route){const q=ring.say===player?ring.hear:ring.say;if(q&&q!==player)player.h+=angd(atan2(q.x-player.x,q.y-player.y),player.h)*ease(5,dt)}}
  if(busy()){showTip(choose?tip:'');return}
  if(step==='libra'){
-  if(!said('sat-lyle')&&near(who.lyle,player,2.4))talk('sat-lyle',[who.lyle],{cue(c){if(c==='scales'){hold=1;SCALE.mode=1;SCALE.to=1;T.look({eye:[SCALES[0]-.75,SCALES[1]-.95,1.6],at:[SCALES[0],SCALES[1],1.0],fov:.62},1.2)}},toward:[3,6.4]}).then(()=>{S.after(500,parking)});
+  if(!said('sat-lyle')&&near(who.lyle,player,2.4))talk('sat-lyle',[who.lyle],{cue(c,l){if(c==='scales'){l.pause=max(l.pause||0,3400);hold=1;T.look(PANS,1.3);putKeyIn()}},toward:[3,6.4]}).then(()=>{S.after(500,parking)});
   else if(said('sat-are-you-parking')&&!said('sat-bianca')&&near(who.bianca,player,2.2))talk('sat-bianca',[who.bianca],{toward:[6.6,12.2]}).then(()=>{player.extras=[];toTable(false);setTimeout(()=>go(who.bianca,toDining(SEATING.bianca,[who.bianca.x,who.bianca.y]),null,{face:PLACES[SEATING.bianca].h}),900)});
   else if(said('sat-bianca')&&zoneOf(player.x,player.y,player.z)===DINE&&player.x>7.0){S.goal();return}}
  if(step==='libra-after'){passage();fitzTray();dance();

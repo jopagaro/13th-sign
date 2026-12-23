@@ -17,7 +17,7 @@ It sets the flags `taurus.won` (1 or 0), `taurus.time` and `taurus.case`.
 
 ## Build
 
-From this folder: `python3 -B ../../racekit/pack.py --skip hall,forest,bark` (the hall and forest pictures are not used here; that keeps the page at about 30 MB). The people are made with `castkit/race.py`: the walkers `v_eli`, `v_coralie`, `v_grant`, `v_alexander`, `v_sinclair`, `v_boots` and the drivers `grant`, `hank` were added for this page (`vineyard()` there); Eli and Coralie drive as `eliday` and `coralie` from the Cancer page.
+From this folder: `python3 -B ../../racekit/pack.py --skip hall,forest,bark` (the hall and forest pictures are not used here; that keeps the page at about 30 MB). The people are made with `castkit/race.py`: the walkers `v_eli`, `v_coralie`, `v_grant`, `v_alexander`, `v_sinclair`, `v_boots` and the drivers `grant`, `hank` were added for this page (`vineyard()` there); Hank now drives as `t_hank`; Eli and Coralie drive as `eliday` and `coralie` from the Cancer page.
 
 ## The road
 
@@ -31,7 +31,7 @@ One line of metres. 0 is the line on the yard straight beside the table; the lap
 | -80 to 0 | the yard straight: lot, table, oaks and barn on the left |
 | 0 to 700 | north and up to the top of the hill |
 | 700 to 1450 | the east side, the S |
-| about 1170 | Hank on his tractor in a row of vines, to the right (`at .34`) |
+| about 1170 | Hank on his tractor in a row of vines, to the right (`at .34`); he waves as Eli comes by |
 | 1450 to 2150 | down the east side to the dip |
 | about 1980 | the cake (`at .66`): from here Grant is quicker |
 | 2150 to 3002 | the dip along the south, back up to the yard; the line |
@@ -87,7 +87,7 @@ All from the repo: the materials and the flora picture are the Cancer page's (`m
 
 - Getting in and out of cars has no animation: people appear at the door, and vanish into the seat.
 - The Vanquish is the kit's `tourer` mesh painted dark grey; there is no Aston Martin in the repo.
-- Hank is made from Mr Briggs's body with a work jacket's colours; he is only seen at 30 m from the road.
+- Hank (`t_hank`, castkit/race.py) is put together from the cast: Wes Calloway's ranch jacket and jeans, Lyle's face browned by the sun, Mr Briggs's flat cap in a dusty tan. He sits on the tractor's seat with his boots on its footplates, one hand on the wheel and the other on his knee, and as Eli comes up the road he lifts it and waves. From the road at race speed he is a small figure 13 m off in the vines; the wave reads, the face does not. His face is Lyle's, a lean older man's, not deeply lined.
 - The oaks are cards of a picture painted in code; from under a crown the cards still show.
 - The far vineyard is a painted ground past 120 m from the road (in blocks of 24 rows by 90 m, each its own grape and colour, as the rows built near the road).
 - The cypresses are four crossed cards; close beside the drive they are flat.

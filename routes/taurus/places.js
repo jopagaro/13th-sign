@@ -117,6 +117,8 @@ function tractor(F,body,wheel){const {box,post,q}=K;
  box(F,-.25,-.12,.98,.25,.18,1.24,body,16);post(F(.18,.95,1.2),F(.18,.95,1.85),.038,[.10,.10,.10],6,.034);for(const e of [-1,1])post(F(e*.24,1.32,1.16),F(e*.24,1.40,1.16),.06,[.95,.93,.80],8,.06,16);
  for(const e of [-1,1]){const R=.74,n=10;for(let i=0;i<n;i++){const a=.35+(PI-.7)*i/n,b=.35+(PI-.7)*(i+1)/n,A1=[-.72+cos(a)*R,.62+sin(a)*R],B1=[-.72+cos(b)*R,.62+sin(b)*R];
   for(const [u0,u1] of [[e*.48,e*.88],[e*.88,e*.48]])q(F(u0,A1[0],A1[1]),F(u1,A1[0],A1[1]),F(u1,B1[0],B1[1]),F(u0,B1[0],B1[1]),body,16)}}
+ // the footplates either side of the gearbox, where the driver's boots go (castkit/race.py t_hank)
+ for(const e of [-1,1])box(F,e<0?-.53:.32,-.24,.66,e<0?-.32:.53,.14,.70,[.15,.15,.15],16);
  box(F,-.24,-.78,1.0,.24,-.48,1.12,[.18,.16,.14],3);box(F,-.24,-.80,1.1,.24,-.72,1.45,[.18,.16,.14],3);
  post(F(.12,.9,1.18),F(.12,.9,1.62),.035,[.2,.2,.2],6);post(F(0,.3,1.0),F(TWHEEL[0],TWHEEL[1],TWHEEL[2]-.05),.025,[.2,.2,.2],5);
  const c=F(...TWHEEL),n=12;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,r=.2;post(F(cos(a)*r,TWHEEL[1]+sin(a)*r*.4,TWHEEL[2]+sin(a)*r*.92),F(cos(b)*r,TWHEEL[1]+sin(b)*r*.4,TWHEEL[2]+sin(b)*r*.92),.014,[.12,.12,.12],4)}

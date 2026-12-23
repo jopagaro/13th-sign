@@ -753,6 +753,17 @@ def shirtsleeves(s):
         a=lambda:np.where(np.isin(q['J'],arm),q['W'],0).sum(1)>.5
         v=q['uv'][:,1];skirt=(v>.395)&(v<.5)&~a();q['T']=q['T'][~skirt[q['T']].all(1)];q.update(keep(q,np.ones(len(v),bool)))
         v=q['uv'][:,1];w=(v>.395)&(v<.45)&~a();q['P'][w,:2]*=.125/np.hypot(q['P'][w,0],q['P'][w,1]).mean();q['P'][w,2]=1.03*k
+        # the sleeves (each a piece of its own) are made inside out in the model, unseen on the black jacket: white, they took no light and came out grey.
+        # A sleeve whose faces mostly look into the arm is turned outward, all of it (the shoulder and the elbow too)
+        c=parts(q);aw=np.where(np.isin(q['J'],arm),q['W'],0).sum(1);out=np.zeros(len(c))
+        for d in SIDES:
+            for bn,cn in(('UpperArm.','Forearm.'),('Forearm.','Hand.')):
+                b=s.i[bn+d];a0,a1=s.p[b],s.p[s.i[cn+d]];w=np.where(q['J']==b,q['W'],0).sum(1)>.5
+                if not w.any():continue
+                ax=a1-a0;t=np.clip(((q['P'][w]-a0)@ax)/(ax@ax),0,1);out[w]=np.sign((q['N'][w]*(q['P'][w]-(a0+t[:,None]*ax))).sum(1))
+        for u in np.unique(c):
+            m=c==u
+            if aw[m].mean()>.5 and out[m].sum()<0:q['N'][m]=-q['N'][m]
         if q['im'] is not None:q['im']=shirtpicture(q['im'])
     for q in s.pieces:
         if q['name']!='Gloss':continue
@@ -844,6 +855,75 @@ def w_eliopen():
 def w_vera():walker('w_vera','01_VeraMoretti_Night',bare=('Neck',),extra=('hug',))
 @person
 def w_alexnight():walker('w_alexnight','19_AlexanderHaddad_Night')
+# ---------- Taurus, Saturday 4 PM (routes/taurus): Hank, the vineyard's old hand, on his tractor in the vines ----------
+# His own look, put together from the cast (none of these people is in the vineyard): Wes Calloway's ranch jacket and jeans, worn and faded; Lyle's face
+# and hands, browned and lined by the sun; Mr Briggs's flat cap over its short grey hair, gone a dusty tan. On the tractor's seat (routes/taurus/places.js
+# TSEAT, the 911's seat moved by .337, -.505, .795): the left hand on the wheel, the right on his knee, the feet out on the footplates either side of the gearbox. The right
+# hand is open; poses 0 and 1 are a wave with it (the road is on his right), 2 to 4 sitting. people.js blends them as RIDER.seat()'s steer
+def farmhand(s):
+    """Wes's clothes with Lyle's head and Briggs's cap and hair, sized to Wes by the head joint"""
+    HEAD='Head|Jaw|Lid|Brow|Forelock|Pony|Visor'
+    def cut(b,q,head):
+        hw=np.where(np.isin(q['J'],[b.i[n] for n in b.n if re.match(HEAD,n)]),q['W'],0).sum(1);t=hw[q['T']].mean(1)>.6
+        T=q['T'][t==head];u=np.zeros(len(q['P']),bool);u[np.unique(T)]=1
+        return keep({**q,'T':T},u) if len(T) else None
+    face,cap=body('73_Lyle_Signature'),body('30_MrBriggs_Signature')
+    for d in(face,cap):assert d.n==s.n,'another skeleton'
+    rf,rc=s.p[s.i['Head'],2]/face.p[face.i['Head'],2],s.p[s.i['Head'],2]/cap.p[cap.i['Head'],2]
+    tone={q['name']:np.median(q['C'],0) for q in face.pieces if q['name'] in('skin','shade')}
+    out=[]
+    for q in s.pieces:
+        if re.match('Hair',q['name']):continue
+        y=cut(s,q,False)
+        if y is None:continue
+        if q['name'] in tone:y['C']=y['C']*tone[q['name']]/np.maximum(np.median(q['C'],0),1e-4)
+        out.append(y)
+    out+=[dict(y,P=y['P']*rf) for y in(cut(face,q,True) for q in face.pieces if not re.match('Hair',q['name'])) if y is not None]
+    out+=[dict(q,P=q['P']*rc) for q in cap.pieces if re.match('Hair|Tint 5f503d|Tint 4b4233',q['name'])]
+    s.pieces=out
+    sun=np.array([.93,.80,.68])                       # weathered: browner, a little darker
+    for q in s.pieces:
+        n=q['name'];d=sun if n in('Portrait','skin','shade') else np.array([1.25,1.12,.82]) if n.startswith('Tint 5f503d') or n.startswith('Tint 4b4233') else np.array([1.05,.98,.88]) if n=='Cloth ranch' else np.array([1.12,1.1,1.05]) if n=='Trouser jean' else None
+        if d is None:continue
+        if q['im'] is not None:q['im']=srgb(np.clip(lin(q['im'])*d,0,1))
+        else:q['C']=np.clip(q['C']*d,0,1)
+    return s
+def tractorseat(name,s,pieces,hip=(-.337,-.115,.405),lean=4,feet=((-.715,.43,.0),(.04,.43,.0)),at=74,elbow=(.45,-.25,-.9),wave='R',**w):
+    """driver() on a tractor: feet wide on the footplates, one hand on the wheel, the other (wave) on his knee or waving in two poses"""
+    I=s.i;miss=[];g0=1 if wave=='R' else -1
+    def rest():
+        G,T=s.clip('Drive');T+=np.array(hip)-(T[I['Thigh.L']]+T[I['Thigh.R']])/2
+        place(s,G,T,I['Hips'],about(X,np.radians(lean)));place(s,G,T,I['Neck'],about(X,np.radians(-lean*.55)));place(s,G,T,I['Head'],about(X,np.radians(-lean*.45)))
+        for d,g in(('L',-1),('R',1)):
+            h=s.hand[d];t=np.radians(g*at);out=np.sin(t)*X+np.cos(t)*WU;rim=WC+WR*out;tan=unit(np.cross(out,WA));tan*=np.sign(tan@WU) or 1
+            b=unit(out*.80-WA*.60);f=unit(np.cross(b,tan));f*=np.sign(f@WA);K=rim+b*s.r;wr=K-f*h['len']
+            miss.append(reach(s,G,T,'Thigh.'+d,'Shin.'+d,'Foot.'+d,np.array(feet[0 if d=='L' else 1]),pole=(g*.9,.6,.5)))
+            if d==wave:                               # the waving hand rests on his knee, palm down, until it goes up
+                hp,kn=T[I['Thigh.'+d]],T[I['Shin.'+d]];f=unit(kn-hp);f=unit(f+np.array([-g*.25,0,0]));wr=hp+(kn-hp)*.62+np.array([0,0,.075])
+                miss.append(reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,wr,pole=(g*.6,-.3,-.8)));hand(G,T,d,f,np.array([0,0,1.]));continue
+            miss.append(reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,wr,pole=(g*elbow[0],elbow[1],elbow[2])))
+            hand(G,T,d,f,b)
+        return G,T
+    def hand(G,T,d,f,b):
+        h=s.hand[d];b=unit(b-f*(b@f));F=lambda f,b:np.stack([f,b,np.cross(f,b)],1);H=F(f,b)@F(h['f'],h['b']).T;j=I['Hand.'+d];e=I['Forearm.'+d];ax=unit(T[j]-T[e]);u=G[e]@h['b'];v=H@h['b'];u=unit(u-ax*(u@ax));v=unit(v-ax*(v@ax))
+        G[e]=about(ax,np.arctan2(np.cross(u,v)@ax,u@v)*.5)@G[e]
+        for q in(j,*[I[x+'.'+d] for x in('Index','Middle','Ring','Little','Thumb')]):G[q]=H;T[q]=T[j]+H@(s.p[q]-s.p[j])
+    poses=[]
+    for k,(side,up) in enumerate(((.40,.30),(.16,.44))):      # the hand up beside the head, the forearm swung out and back in
+        G,T=rest();d=wave;sh=T[I['UpperArm.'+d]];to=sh+np.array([g0*side,.10,up])
+        miss.append(reach(s,G,T,'UpperArm.'+d,'Forearm.'+d,'Hand.'+d,to,pole=(g0,-.2,-.6)))
+        f=unit(T[I['Hand.'+d]]-T[I['Forearm.'+d]]);hand(G,T,d,f,np.array([-g0*.35,-1.,0]))
+        poses.append(merged(s,matrices(s,G,T)))
+    G,T=rest();base=merged(s,matrices(s,G,T));poses+=[base,base,base]
+    write(name,s,pieces,base,{'poses':poses,'neck':T[I['Head']].round(5).tolist(),'blink':lids(s)},**w);print('   reach missed by',[round(float(m),3) for m in miss],'head',T[I['Head']].round(3))
+@person
+def t_hank():
+    s=farmhand(body('31_WesCalloway_Signature'))
+    P={id(q):(q['P'].copy(),q['N'].copy()) for q in s.pieces};s.curl(.024,(0,.55,0))
+    for q in s.pieces:                                # the waving hand stays open: its fingers as they were
+        F=[s.i[x+'.R'] for x in('Index','Middle','Ring','Little','Thumb')];w=np.where(np.isin(q['J'],F),q['W'],0).sum(1)>.02
+        if w.any():q['P'][w],q['N'][w]=P[id(q)][0][w],P[id(q)][1][w];q.setdefault('tip',np.zeros(len(q['P'])))[w]=0
+    tractorseat('t_hank',s,wear(s,bare=('Forearm',)),first=1,fine=False,cells=((.014,.022),(.045,.07)))
 if __name__=='__main__':
     a=sys.argv[1:]
     if not a:raise SystemExit(__doc__)

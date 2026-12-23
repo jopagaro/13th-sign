@@ -291,20 +291,29 @@ const DOORS=[-1,1].map(sd=>{const g=[];into(g,()=>{const s=-sd;place(sd*.9,0,0,(
 // east wall: the black carved console under a tall bronze mirror, candles and white lilies on it
 mirror('x',4.5,-1,1.3,3.7,1.02,2.55,[-4,0,4.5,10],.6);
 {const t=props.put('console',4.5-.32,2.5,0,-PI/2);props.on(t,'candelabra',-.52,0,0,{s:.8});props.on(t,'candelabra',.52,0,0,{s:.8});glow([4.2,1.98,1.6],.4,CANDLE);glow([4.2,3.02,1.6],.4,CANDLE);lamp([4.0,2.5,1.75],1.5,CANDLE,null,.03,4.2);place(4.2,2.5,0,()=>lilies(1,.9),.95)}
+// a car key of 2006: a fob (black plastic, dark leather, now and then a colour) with a little silver badge on it, a steel blade out of one end with its cuts,
+// a ring through the other. Along +x to the blade's tip, flat in x-y, thin in z; k scales it (1: 0.105 m from the ring to the tip). Used in the pans and in hands.
+function carKey(fob=1,ring=1,k=1,badge=1){const S=v=>v*k;blob(S(-.006),0,0,S(.024),S(.0135),S(.0072),CER,{e1:.45,e2:.55,nu:10,nv:6,u:fob,v:.75});
+ if(badge)lathe(S(-.004),0,[[0,S(.0071)],[S(.006),S(.0071)],[S(.006),S(.0077)],[0,S(.0077)]],SILV,{seg:10});
+ box(S(.016),S(-.0042),S(-.0013),S(.072),S(.0042),S(.0013),SILV);box(S(.072),S(-.0042),S(-.0013),S(.079),S(.0018),S(.0013),SILV);
+ for(const x of [.026,.038,.05,.062])box(S(x),S(.0042),S(-.0014),S(x+.006),S(.0062),S(.0014),SILV);
+ if(ring){const C=[...Array(11)].map((_,i)=>{const a=i/10*2*PI;return [S(-.04+.011*cos(a)),S(.011*sin(a)),0]});tube(C,S(.0016),SILV,{sides:4})}}
 // the round table in the middle, and on it Mrs. Beaumont's scales, with everybody's keys in the pans
 const SCALES=[1.5,4.1];props.put('round_table',...SCALES,0,0,{s:.84,round:true,tint:[.42,.30,.26,3]});
 const scales=(tilt,extra=0)=>place(SCALES[0],SCALES[1],.0,()=>{const t=o=>o;lathe(0,0,[[0,0],[.17,0],[.175,.012],[.16,.022],[.13,.028],[.06,.045],[.03,.075],[.022,.12],[.032,.15],[.020,.18],[.018,.40],[.030,.42],[.018,.44],[.016,.66],[.034,.685],[.026,.71],[.012,.73],[.02,.75],[0,.775]],BRS,{seg:20,smooth:1});
  const c=cos(tilt),s=sin(tilt),B=u=>[u*c,0,.69+u*s+.03*(1-(u/.36)**2)];tube([-.36,-.27,-.15,-.05,0,.05,.15,.27,.36].map(B),u=>.006+.008*sin(u*PI),BRS,{sides:8});
  for(const g of [-1,1]){const e=B(g*.36),pz_=e[2]-.40;blob(...e,.014,.014,.02,BRS,{nu:8,nv:6});for(let i=0;i<3;i++){const a=i/3*2*PI+.5;tube([e,[e[0]+cos(a)*.155,sin(a)*.155,pz_+.03]],.0022,BRS,{sides:4})}
   lathe(e[0],0,[[0,pz_-.012],[.07,pz_-.008],[.13,pz_+.008],[.165,pz_+.032],[.16,pz_+.034],[.125,pz_+.014],[0,pz_]],BRS,{seg:24,smooth:1});let q=g>0?11:5;const R=()=>(q=q*16807%2147483647)/2147483647;
-  for(let i=0;i<13+(g>0?extra:0);i++){const a=R()*6.28,r=.11*sqrt(R()),x=e[0]+cos(a)*r,y=sin(a)*r,z=pz_+.016+.03*R()*(1-r/.13),d=R()*6.28,m=i%3?SILV:BRS;place(x,y,d,()=>{tube([0,1,2,3,4,5,6].map(k=>[cos(k*PI/3)*.011,sin(k*PI/3)*.011,.002]),.0016,m,{sides:4});box(.011,-.003,0,.05,.003,.003,m);box(.034,.003,0,.048,.008,.003,m);if(i%2)bx(-.045,-.010,-.001,-.012,.010,.007,CER,i%4?1:6,.6)},z)}
+  for(let i=0;i<13;i++){const a=R()*6.28,r=.105*sqrt(R()),x=e[0]+cos(a)*r,y=sin(a)*r,z=pz_+.016+.026*R()*(1-r/.13),d=R()*6.28,f=[1,1,2,1,7,1,2,1,6,1,1,2,9][i];place(x,y,d,()=>carKey(f,i%3!==1,.82,0),z)}
+  // his own, once it is in: black, no tag, lying on top in the middle of the pan
+  if(g>0&&extra)place(e[0]-.01,.012,.5,()=>carKey(9,0,1,1),pz_+.064);
   // the three tags he has seen today, lying on top: two curls (the cream car at the Solarium), a bull's head (Grant's), an arrow (Alexander's)
   for(const [kind,tx,ty,ta] of g<0?[[0,-.035,.04,.4],[1,.045,-.03,-1.1]]:[[2,.02,.05,2.2]])place(e[0]+tx,ty,ta,()=>{
-   lathe(0,0,[[0,0],[.026,0],[.028,.002],[.026,.004],[0,.004]],SILV,{seg:16});box(.026,-.004,0,.07,.004,.003,BRS);box(.058,.004,0,.068,.009,.003,BRS);
-   const G=(pts,r=.0018)=>tube(pts.map(([x,y])=>[x,y,.0055]),r,BRS,{sides:4}),arc=(cx,cy,r,a0,a1,n=8)=>[...Array(n+1)].map((_,k)=>{const a=a0+(a1-a0)*k/n;return [cx+cos(a)*r,cy+sin(a)*r]});
+   lathe(0,0,[[0,0],[.034,0],[.036,.002],[.034,.0045],[0,.0045]],SILV,{seg:18});box(.034,-.0045,0,.07,.0045,.003,SILV);box(.06,.0045,0,.07,.01,.003,SILV);
+   const G=(pts,r=.0027)=>tube(pts.map(([x,y])=>[x*1.35,y*1.35,.006]),r,LAQ,{sides:4}),arc=(cx,cy,r,a0,a1,n=8)=>[...Array(n+1)].map((_,k)=>{const a=a0+(a1-a0)*k/n;return [cx+cos(a)*r,cy+sin(a)*r]});
    if(kind===0){G(arc(-.006,.006,.0055,0,2*PI));G(arc(.006,-.006,.0055,0,2*PI));G(arc(-.006,.006,.012,PI*1.0,PI*.05,7));G(arc(.006,-.006,.012,0,-PI*.95,7))}
    else if(kind===1){G(arc(0,-.004,.0075,0,2*PI));G(arc(0,.009,.011,PI*1.05,PI*-.05,8))}
-   else{G([[-.014,-.014],[.014,.014]]);G([[.014,.014],[.004,.012]]);G([[.014,.014],[.012,.004]]);G([[-.006,-.010],[-.010,-.006]])}},pz_+.05)}},.84);
+   else{G([[-.014,-.014],[.014,.014]]);G([[.014,.014],[.004,.012]]);G([[.014,.014],[.012,.004]]);G([[-.006,-.010],[-.010,-.006]])}},pz_+.058)}},.84);
 const SCALEV=[xr(HALL,()=>scaleAt()===0,()=>scales(0,0)),...[0,1,2,3,4,5].map(i=>xr(HALL,()=>scaleAt()===i+1,()=>scales(-.024*i,1)))];
 // south wall, right of the door: a silk bench under the valley; a brass stand for umbrellas
 place(2.95,.42,0,()=>{blob(0,0,.36,.85,.24,.09,SILK,{e1:.4,e2:.25,u:2,v:1,nu:20,nv:10});for(const sx of [-1,1])for(const sy of [-1,1])tube([[sx*.74,sy*.17,0],[sx*.72,sy*.16,.3]],.018,BRS,{sides:8});box(-.76,-.19,.26,.76,.19,.29,BRS);solid(-.85,-.24,.85,.24)});painting('y',0,1,2.95,1.72,'B-01',.95);
@@ -623,23 +632,50 @@ function makeCoat(set,outfit,col,o={}){const S=CROWD[set],I=S.info,D=set==='f'?D
  return {vao,count:tri.length,col}}
 // after the look itself, with its pose and placing still set
 function drawCoat(k,u){const C=k.coat,S=CROWD[k.model];gl.bindVertexArray(C.vao);gl.uniform1f(u.fem,S.fem);if(u.trousers)gl.uniform3fv(u.trousers,C.col);gl.drawElements(gl.TRIANGLES,C.count,gl.UNSIGNED_INT,0);gl.uniform1f(u.fem,0)}
-// the pose someone is drawn in: their clip, and on top of it, for someone eating (k.eat), the right forearm brought from the plate up to the mouth and down again
-function poseOf(k){setPoseW(k);if(k.eat)eatArm(k)}
-const EATB={};
-function eatArm(k){const S=CROWD[k.model],I=S.info,P=S.pose,B=EATB[k.model]??=(()=>{const N=I.bone_names,i=n=>N.indexOf(n);return {ua:i('UpperArm.R'),fa:i('Forearm.R'),ha:i('Hand.R'),hd:i('Head'),arm:['Forearm.R','Hand.R','Index.R','Middle.R','Ring.R','Little.R','Thumb.R'].map(i).filter(b=>b>=0)}})();
- const at=(b,r)=>{const o=b*12;return [0,4,8].map(q=>P[o+q]*r[0]+P[o+q+1]*r[1]+P[o+q+2]*r[2]+P[o+q+3])},sm=x=>x*x*(3-2*x);
+// the pose someone is drawn in: their clip, and on top of it an arm put somewhere: for someone eating (k.eat), the fork from the plate to the mouth and
+// back; for someone reaching (k.reach), a hand to a point in the room (a pan of the scales, somebody's hand) and back
+function poseOf(k){setPoseW(k);if(k.eat)eatArm(k);if(k.reach&&k.reach.length)reachArms(k)}
+// An arm is reached, not aimed: the wrist is put where the hand's working point must be (two bones, shoulder to elbow to wrist, the elbow kept out and
+// down where it hangs), then the hand is turned so that point is on the goal. The working point is the middle of the grip, or the tines of a fork held
+// the way heldBuild() draws FORKG (turn .3: out of the fist, .105 beyond the grip). Everything is in the model's own space (it faces -y, its right is -x).
+const ARMB={};
+function armBones(k,side){const S=CROWD[k.model],I=S.info,key=k.model+side;return ARMB[key]??=(()=>{const N=I.bone_names,i=n=>N.indexOf(n),kids=b=>{const o=[b];for(let j=0;j<N.length;j++){let p=I.parents[j];while(p>=0&&p!==b)p=I.parents[p];if(p===b&&j!==b)o.push(j)}return o};
+  const ha=i('Hand.'+side),hb=I.bind[ha],ax=norm(sub(I.bind[i('Middle.'+side)],hb)),t0=sub(I.bind[i('Thumb.'+side)],hb),az=norm(cross(ax,t0)),ay=cross(az,ax),c=cos(.3),s=sin(.3),ux=ay.map((v,j)=>v*c+az[j]*s),
+   grip=hb.map((v,j)=>v+ax[j]*.055+t0[j]*.25),fork=grip.map((v,j)=>v+ux[j]*.105),hd=i('Head'),hh=I.bind[hd];
+  return {ua:i('UpperArm.'+side),fa:i('Forearm.'+side),ha,hd,grip,fork,mid:I.bind[i('Middle.'+side)],lips:[hh[0],hh[1]-.088,hh[2]+.004],head:kids(hd),hand:kids(ha),fore:kids(i('Forearm.'+side)),upper:kids(i('UpperArm.'+side)),out:side==='R'?-1:1}})()}
+const poseAt=(P,b,r)=>{const o=b*12;return [0,4,8].map(q=>P[o+q]*r[0]+P[o+q+1]*r[1]+P[o+q+2]*r[2]+P[o+q+3])};
+// turn a chain of bones about a pivot: about an axis by an angle, or so that the direction from the pivot to one point swings onto another
+function poseTurn(P,bones,pv,n,an){const c=cos(an),sv=sin(an),C=1-c,Q=[c+n[0]*n[0]*C,n[0]*n[1]*C-n[2]*sv,n[0]*n[2]*C+n[1]*sv,n[1]*n[0]*C+n[2]*sv,c+n[1]*n[1]*C,n[1]*n[2]*C-n[0]*sv,n[2]*n[0]*C-n[1]*sv,n[2]*n[1]*C+n[0]*sv,c+n[2]*n[2]*C];
+ for(const b of bones){const o=b*12,M=P.slice(o,o+12),t3=[M[3]-pv[0],M[7]-pv[1],M[11]-pv[2]];for(let r=0;r<3;r++){for(let j=0;j<3;j++)P[o+r*4+j]=Q[r*3]*M[j]+Q[r*3+1]*M[4+j]+Q[r*3+2]*M[8+j];P[o+r*4+3]=Q[r*3]*t3[0]+Q[r*3+1]*t3[1]+Q[r*3+2]*t3[2]+pv[r]}}}
+function poseSwing(P,bones,pv,from,to){const v=norm(sub(from,pv)),w=norm(sub(to,pv)),ax=cross(v,w),sn=hypot(...ax);if(sn<1e-5)return;poseTurn(P,bones,pv,ax.map(q=>q/sn),atan2(sn,dot(v,w)))}
+// a point in the room, in someone's model space (before they are turned and scaled into the room)
+function toModel(k,p){const S=CROWD[k.model],a=PI-k.h,ca=cos(a),sa=sin(a),s=SC*(k.tall||1),dx=(p[0]-k.x)/s,dy=(p[1]-k.y)/s;return [ca*dx+sa*dy+S.cx,-sa*dx+ca*dy,(p[2]-k.z)/s-S.oz]}
+// the arm: the end point (B.grip or B.fork) onto goal, the wrist off it along wv (the hand's length away)
+function armTo(k,B,goal,wv,end,fd){const P=CROWD[k.model].pose,I=CROWD[k.model].info,at=(b,r)=>poseAt(P,b,r),add3=(a,b,f=1)=>a.map((q,i)=>q+b[i]*f);
+ const S0=at(B.ua,I.bind[B.ua]),E0=at(B.fa,I.bind[B.fa]),W0=at(B.ha,I.bind[B.ha]),la=hypot(...sub(E0,S0)),lb=hypot(...sub(W0,E0)),Tw=add3(goal,wv);
+ const D=sub(Tw,S0),dd=hypot(...D)||1,n=D.map(q=>q/dd),d=clamp(dd,abs(la-lb)+.01,la+lb-.004);
+ let pole=add3(sub(E0,S0),[B.out*.3,-.05,-.6]);pole=norm(add3(pole,n,-dot(pole,n)));
+ const x=(la*la-lb*lb+d*d)/(2*d),hh=sqrt(max(0,la*la-x*x)),E1=add3(add3(S0,n,x),pole,hh);
+ poseSwing(P,B.upper,S0,E0,E1);poseSwing(P,B.fore,at(B.fa,I.bind[B.fa]),at(B.ha,I.bind[B.ha]),Tw);poseSwing(P,B.hand,at(B.ha,I.bind[B.ha]),at(B.ha,end),goal);
+ // and rolled about the line from the wrist to that point so the fingers go the way asked (fd), not up across the face
+ if(fd){const W=at(B.ha,I.bind[B.ha]),a=norm(sub(goal,W)),f=sub(at(B.ha,B.mid),W),pr=v=>{const q=sub(v,a.map(x=>x*dot(v,a)));return norm(q)},f1=pr(f),d1=pr(fd),an=atan2(dot(cross(f1,d1),a),dot(f1,d1));poseTurn(P,B.hand,W,a,an)}}
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+function eatArm(k){const S=CROWD[k.model],I=S.info,P=S.pose,B=armBones(k,'R'),at=(b,r)=>poseAt(P,b,r);
  // a mouthful every few seconds: down at the plate, up, a moment there, down; not while he is speaking
- const t=(clock+k.eat.ph)%k.eat.every,u=k.says!==undefined&&performance.now()-k.says<2600?0:t<1.6?0:t<2.25?sm((t-1.6)/.65):t<2.8?1:t<3.5?1-sm((t-2.8)/.7):0;
- const hb=I.bind[B.hd],mouth=at(B.hd,[hb[0]+.02,hb[1]-.22,hb[2]-.11]),plate=k.eat.plate;
- // the plate is a point in the room: into the model's own space (before it is turned and scaled to the room)
- const a=PI-k.h,ca=cos(a),sa=sin(a),s=SC*(k.tall||1),dx=(plate[0]-k.x)/s,dy=(plate[1]-k.y)/s,pz=(plate[2]-k.z)/s,pm=[ca*dx+sa*dy+S.cx,-sa*dx+ca*dy,pz-S.oz],tg=pm.map((q,i)=>q+(mouth[i]-q)*u);
- // turn the bones of a chain about a pivot so that the direction from the pivot to one point swings toward another, by a fraction
- const swing=(bones,pv,from,to,f)=>{const v=norm(sub(from,pv)),w=norm(sub(to,pv)),ax=cross(v,w),sn=hypot(...ax);if(sn<1e-4)return;const n=ax.map(q=>q/sn),an=atan2(sn,dot(v,w))*f,c=cos(an),sv=sin(an),C=1-c,
-   Q=[c+n[0]*n[0]*C,n[0]*n[1]*C-n[2]*sv,n[0]*n[2]*C+n[1]*sv,n[1]*n[0]*C+n[2]*sv,c+n[1]*n[1]*C,n[1]*n[2]*C-n[0]*sv,n[2]*n[0]*C-n[1]*sv,n[2]*n[1]*C+n[0]*sv,c+n[2]*n[2]*C];
-  for(const b of bones){const o=b*12,M=P.slice(o,o+12),t3=[M[3]-pv[0],M[7]-pv[1],M[11]-pv[2]];for(let r=0;r<3;r++){for(let j=0;j<3;j++)P[o+r*4+j]=Q[r*3]*M[j]+Q[r*3+1]*M[4+j]+Q[r*3+2]*M[8+j];P[o+r*4+3]=Q[r*3]*t3[0]+Q[r*3+1]*t3[1]+Q[r*3+2]*t3[2]+pv[r]}}};
- // the upper arm comes forward and up part of the way (the elbow lifts off the table), then the forearm points the fork at the target
- const sh=at(B.ua,I.bind[B.ua]),hd=at(B.ha,I.bind[B.ha]);if(B.ua>=0)swing([B.ua,B.fa,...B.arm],sh,hd,tg,.5*u);
- const el=at(B.fa,I.bind[B.fa]),hd2=at(B.ha,I.bind[B.ha]);swing(B.arm,el,hd2,tg,1)}
+ const t=(clock+k.eat.ph)%k.eat.every,u=k.says!==undefined&&performance.now()-k.says<2600?0:t<1.6?0:t<2.25?smooth((t-1.6)/.65):t<2.8?1:t<3.5?1-smooth((t-2.8)/.7):0;
+ // the head comes down to the fork as it rises (a turn about the model's +x puts the face down)
+ if(u>0)poseTurn(P,B.head,at(B.hd,I.bind[B.hd]),[1,0,0],.16*u);
+ const mouth=at(B.hd,B.lips),pm=toModel(k,k.eat.plate);
+ // where the tines go, and the wrist then: over and behind the plate, the fork pointing down into it; at the top below the lips, in front and a little
+ // out to his right, so the fork comes up at a shallow slope from the front (the elbow kept down under the shoulder, the forearm clear of the face)
+ const goal=pm.map((q,i)=>q+(mouth[i]-q)*u),vp=norm([-.25,.45,.85]),vm=norm([-.5,-.8,-.3]),v=norm(vp.map((q,i)=>q+(vm[i]-q)*u)),lw=hypot(...sub(B.fork,I.bind[B.ha]));
+ armTo(k,B,goal,v.map(q=>q*lw),B.fork,norm([-B.out*.45,-.25*u,-.85]))}
+// k.reach: [{side:'R'|'L', at:[x,y,z] or a function giving it, t0 (clock), up, hold, down (seconds; hold null: until let go)}]. On the way the hand moves
+// from where the clip has it to the goal; the wrist stays on the line back toward the shoulder, so the arm goes out straight-ish and the elbow bends down
+function reachArms(k){const S=CROWD[k.model],I=S.info,P=S.pose;for(const r of k.reach){const e=clock-r.t0,u=e<0?0:e<r.up?smooth(e/r.up):r.hold==null||e<r.up+r.hold?1:1-smooth((e-r.up-r.hold)/r.down);if(u<=0)continue;
+  const B=armBones(k,r.side),at=(b,q)=>poseAt(P,b,q),g0=at(B.ha,B.grip),W0=at(B.ha,I.bind[B.ha]),tg=toModel(k,typeof r.at==='function'?r.at():r.at),S0=at(B.ua,I.bind[B.ua]),lw=hypot(...sub(B.grip,I.bind[B.ha]));
+  const goal=g0.map((q,i)=>q+(tg[i]-q)*u),wv1=norm(sub(S0,tg)).map((q,i)=>q*lw*.9+[0,0,.35*lw][i]),wv0=sub(W0,g0),wv=wv0.map((q,i)=>q+(wv1[i]-q)*u);armTo(k,B,goal,wv,B.grip,r.fingers||[0,-.5,-.85])}
+ k.reach=k.reach.filter(r=>r.hold==null||clock-r.t0<r.up+r.hold+r.down)}
 // where a point given in a person's rest pose is now, bent by one bone: the same sums the character shader does, for one bone
 function boneTo(k,bone){const S=CROWD[k.model],I=S.info,b=I.bone_names.indexOf(bone);poseOf(k);const P=S.pose.slice(b*12,b*12+12),a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll||0),sr=sin(k.roll||0),cp=cos(k.pit||0),sp=sin(k.pit||0),
   R=[ca*cr,sa*cr,-sr,ca*sr*sp-sa*cp,sa*sr*sp+ca*cp,cr*sp,ca*sr*cp+sa*sp,sa*sr*cp-ca*sp,cr*cp].map(v=>v*SC*(k.tall||1));
@@ -649,17 +685,21 @@ function boneTo(k,bone){const S=CROWD[k.model],I=S.info,b=I.bone_names.indexOf(b
 // small things held in a hand (a key, a fork): made once round the origin (x out of the fist, z along the fingers), placed in the grip each frame and drawn with the rooms' materials
 const HELD=[];
 function holdable(f){const g=[],o=XF;XF=null;into(g,f);XF=o;return new Float32Array(g)}
-const KEYG=holdable(()=>{lathe(0,0,[[0,-.004],[.013,-.004],[.013,.004],[0,.004]].map(([r,z])=>[r,z]),BRS,{seg:12});tube([[.012,0,0],[.058,0,0]],.0026,BRS,{sides:6});box(.036,-.001,-.0015,.054,.009,.0015,BRS);box(.046,.006,-.0015,.052,.012,.0015,BRS);
- tube([[-.012,0,0],[-.03,0,0]],.0035,SILV,{sides:8});lathe(-.042,0,[[0,-.003],[.016,-.003],[.016,.003],[0,.003]],SILV,{seg:12})});
+const KEYG=holdable(()=>carKey(9,1,1.0,1));   // his: tan leather, so it reads against black cloth and the brass
+// hers: dark leather, and a silver tag on the ring
+const KEYT=holdable(()=>{carKey(2,1,1.0,1);lathe(-.058,0,[[0,-.0012],[.014,-.0012],[.014,.0012],[0,.0012]],SILV,{seg:14})});
 const FORKG=holdable(()=>{tube([[-.09,0,0],[.04,0,0],[.075,0,.006]],t=>.0045-.0015*t,SILV,{sides:6});for(const y of [-.008,-.003,.003,.008])tube([[.072,y*.8,.005],[.11,y,.004]],.0013,SILV,{sides:4})});
 // hand: which hand, at: [out of the fist, along the fingers, through the palm] from the middle of the grip, turn: about the fingers
-function grip(k,g,o={}){const h={k,g,hand:o.hand||'R',at:o.at||[0,0,0],turn:o.turn||0,tilt:o.tilt||0,s:o.size||1};HELD.push(h);return h}
+function grip(k,g,o={}){const h={k,g,hand:o.hand||'R',at:o.at||[0,0,0],turn:o.turn||0,tilt:o.tilt||0,s:o.size||1,pinch:o.pinch||0};HELD.push(h);return h}
 const ungrip=h=>{const i=HELD.indexOf(h);if(i>=0)HELD.splice(i,1)};
 let heldVao=null,heldBuf=null,heldN=0;
 function heldBuild(){heldN=0;if(!HELD.length)return;const parts=[];for(const h of HELD){const k=h.k;if(k.off)continue;const B=boneTo(k,'Hand.'+h.hand),hb=B.bind('Hand.'+h.hand),mb=B.bind('Middle.'+h.hand),tb=B.bind('Thumb.'+h.hand);
   const ax=norm(sub(mb,hb)),t0=sub(tb,hb),az=norm(cross(ax,t0)),ay=cross(az,ax),c=cos(h.turn),s=sin(h.turn),ux=ay.map((v,i)=>v*c+az[i]*s),uz=az.map((v,i)=>v*c-ay[i]*s),grip=hb.map((v,i)=>v+ax[i]*(.055+h.at[1])+ux[i]*h.at[0]+uz[i]*h.at[2]+t0[i]*.25);
-  const ct=cos(h.tilt),st=sin(h.tilt),X=ux.map((v,i)=>v*ct+ax[i]*st),Y=ax.map((v,i)=>v*ct-ux[i]*st),G=h.g,out=new Float32Array(G.length);
-  for(let i=0;i<G.length;i+=9){const q=h.s,p=[0,1,2].map(j=>grip[j]+(X[j]*G[i]+uz[j]*G[i+1]+Y[j]*G[i+2])*q),n=[0,1,2].map(j=>X[j]*G[i+3]+uz[j]*G[i+4]+Y[j]*G[i+5]),w=B.pt(p),wn=B.dir(n);out.set(w,i);out.set(wn,i+3);out[i+6]=G[i+6];out[i+7]=G[i+7];out[i+8]=G[i+8]}
+  let ct=cos(h.tilt),st=sin(h.tilt),X=ux.map((v,i)=>v*ct+ax[i]*st),Y=ax.map((v,i)=>v*ct-ux[i]*st),Z=uz;const G=h.g,out=new Float32Array(G.length);
+  // pinched (a key): between the thumb and the side of the forefinger, the bow in the pinch and the blade out past the forefinger, away from the hand,
+  // its flat to the thumb; nothing of it inside the fingers
+  if(h.pinch){const ib=B.bind('Index.'+h.hand),ds=norm(sub(ib,mb));X=norm(ds.map((v,i)=>v*.8+ax[i]*.6));Z=az;Y=norm(cross(X,az));const P0=ib.map((v,i)=>v+ax[i]*.026+ds[i]*.012);for(let i=0;i<3;i++)grip[i]=P0[i]}
+  for(let i=0;i<G.length;i+=9){const q=h.s,p=[0,1,2].map(j=>grip[j]+(X[j]*G[i]+Z[j]*G[i+1]+Y[j]*G[i+2])*q),n=[0,1,2].map(j=>X[j]*G[i+3]+Z[j]*G[i+4]+Y[j]*G[i+5]),w=B.pt(p),wn=B.dir(n);out.set(w,i);out.set(wn,i+3);out[i+6]=G[i+6];out[i+7]=G[i+7];out[i+8]=G[i+8]}
   parts.push([out,zoneOf(k.x,k.y,k.z)])}
  const all=new Float32Array(parts.reduce((a,p)=>a+p[0].length,0));let o=0;for(const [p] of parts){all.set(p,o);o+=p.length}
  if(!heldVao){heldVao=gl.createVertexArray();gl.bindVertexArray(heldVao);heldBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,heldBuf);[[0,3,0],[1,3,12],[2,2,24],[3,1,32]].forEach(([i,n,q])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,q)});gl.bindVertexArray(null)}
@@ -667,6 +707,7 @@ function heldBuild(){heldN=0;if(!HELD.length)return;const parts=[];for(const h o
 function heldDraw(vp,eye,clip,see){if(!heldN)return;common(hallPr,vp,eye,clip);gl.uniform1i(hallPr.u.mode,0);hinge(hallPr);gl.bindVertexArray(heldVao);let f=0;for(const [p,z] of heldBuild.parts){const n=p.length/9;if(see.includes(z)){zoneLight(hallPr,z);gl.drawArrays(gl.TRIANGLES,f,n)}f+=n}}
 /*#frame.js*/
 /*#story.js*/
+/*#street.js*/
 
 // ---------- the city behind the glass ----------
 function paintCity(){const W=4096,H=1024,P=W/240,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),X=az=>(az+75)*P,Y=el=>(34-el)*P,HZ=Y(-1);
@@ -818,6 +859,7 @@ function scene(vp,view,eye,clip,see,cam,mir){
  for(const [k,dd,vis] of L){if(k.zn!==lit)zoneLight(charPr,lit=k.zn);if(!k.prop)for(const nm of ['sweater','hair','skin','trousers','shirt'])gl.uniform3fv(charPr.u[nm],k[nm]);const lod=mir?2:dd<2.8?0:dd<6.5?1:2,hl=mir?2:dd<8?0:1;
   // faded: lay down the nearest surface first, then blend only that, so no insides show through
   if(vis>.97)person(k,charPr,lod,hl);else{gl.colorMask(false,false,false,false);person(k,charPr,lod,hl);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,vis);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);person(k,charPr,lod,hl);gl.disable(gl.BLEND)}}
+ if(see.includes(HALL))OUT.draw(vp,eye,clip);   // what the open front doors show (street.js)
  heldDraw(vp,eye,clip,see);gl.depthFunc(gl.LESS);if(mir)glowsPass(vp,view,clip)}
 function glowsPass(vp,view,clip){gl.useProgram(glowPr.p);gl.uniformMatrix4fv(glowPr.u.vp,false,vp);gl.uniform3f(glowPr.u.rt,view[0],view[4],view[8]);gl.uniform3f(glowPr.u.upv,view[1],view[5],view[9]);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindVertexArray(glowVao);

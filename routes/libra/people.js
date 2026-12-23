@@ -111,7 +111,8 @@ const MASPAINT=typeof paintFinish==='function'?paintFinish([.022,.042,.135],{fla
 const CARS={
  tripp:{mesh:'v10',s:A.kerb+7.4,x:3.95,a:0,show:1},
  bianca:{mesh:'tourer',paint:MASPAINT,s:A.kerb+13.9,x:3.95,a:0,show:1},
- pembroke:{mesh:'tourer',paint:[.03,.11,.06],s:A.kerb-7.3,x:3.95,a:0,show:1}};
+ pembroke:{mesh:'jaguar',paint:[.03,.11,.06],s:A.kerb-7.3,x:3.95,a:0,show:1}};
+// Bianca's car carries a badge and the other tourer does not (badge.js): the headmaster's Jaguar is CARMESH.jaguar, the same kit car without it.
 function parkedInView(){const out=[],R=min(airAt(curS)[1],260);
  for(const k in CARS){const c=CARS[k];if(!c.show)continue;const m=CARMESH[c.mesh]||streetMesh(c.mesh);if(!m)continue;
   const q=at(c.s,c.x),M=mm(tr(q),rz(-heading(c.s)-c.a)),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>300||z<-6||abs(dot(e,right))>z*1.9/focus+7)continue;

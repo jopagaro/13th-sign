@@ -1,7 +1,7 @@
 // ---------- TAURUS: the people on foot, the cars standing about, Hank on his tractor, the boots under the old one, Vera riding away ----------
 // Everybody is from the game's cast (racekit/media/cast, made by castkit/race.py): on foot v_eli, v_coralie, v_grant (they sit at the table too:
 // dsit, dtalk, deat, dcarve, sitdown, standup), v_alexander, v_sinclair (a box under her arm: tstand, ttalk, twalk), v_boots (shins and boots out
-// from under a tractor, and a hand); at the wheel eliday, coralie, grant, hank; on the motorcycle vera. RIDER.stand() and RIDER.seat() draw them.
+// from under a tractor, and a hand); at the wheel eliday, coralie, grant, t_hank (Hank on his tractor); on the motorcycle vera. RIDER.stand() and RIDER.seat() draw them.
 const NOAIR=[0,0,0,0];
 const H0=0;                                            // the yard straight runs due north: a person's a is their heading
 const inRect=(s,x,[s0,s1],[x0,x1],m=0)=>s>s0-m&&s<s1+m&&x<x0+m&&x>x1-m;
@@ -84,10 +84,12 @@ function drawPeople(t,S){
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),d=see(o,S?min(70,S.half+14):170);if(!d)continue;
   const M=mm(tr(o),rz(-(H0+p.a))),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push([p.sitting?'dsit':'stand',0,1]);
   RIDER.stand(p.model,M,NOAIR,{d:S?99:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});p.M=M}
- // Hank on his tractor in the vines, his head after the cars going by
- if(HANK.F&&RIDER.who.hank){const o=HANK.F(.337,-.505,.795),d=see(o,S?min(90,S.half+14):260);if(d){const M=mm(tr(o),rz(-HANK.a));let hd=null;
-  if(!S&&typeof r!=='undefined'&&r){const c=at(r.s,r.x),y=wrap(atan2(c[0]-o[0],c[1]-o[1])-HANK.a);const m=rz(-clamp(y,-1.2,1.2)*.8),n=RIDER.who.hank.I.neck,R=[];for(let c=0;c<3;c++)for(let i=0;i<3;i++)R[c*3+i]=m[c*4+i];hd=mat12([...R,...[0,1,2].map(i=>n[i]-R[i]*n[0]-R[3+i]*n[1]-R[6+i]*n[2])])}
-  RIDER.seat('hank',M,NOAIR,{d:S?99:d,shade:S&&S.p,head:hd});if(!S)use(vehicle,VT)}}
+ // Hank on his tractor in the vines, his head after the cars going by. As Eli comes up the road (Grant: "Wave.") he lifts his right hand off his knee and waves (castkit/race.py
+ // t_hank: steer 0 is both hands on the wheel, -.5 and -1 the wave's two ends), and puts it back once the car has gone
+ if(HANK.F&&RIDER.who.t_hank){const o=HANK.F(.337,-.505,.795),d=see(o,S?min(90,S.half+14):260);if(d){const M=mm(tr(o),rz(-HANK.a));let hd=null;
+  if(!S&&typeof r!=='undefined'&&r){const c=at(r.s,r.x),y=wrap(atan2(c[0]-o[0],c[1]-o[1])-HANK.a);const m=rz(-clamp(y,-1.2,1.2)*.8),n=RIDER.who.t_hank.I.neck,R=[];for(let c=0;c<3;c++)for(let i=0;i<3;i++)R[c*3+i]=m[c*4+i];hd=mat12([...R,...[0,1,2].map(i=>n[i]-R[i]*n[0]-R[3+i]*n[1]-R[6+i]*n[2])])}
+  let wave=0;if(typeof r!=='undefined'&&r&&W.ph==='race'){const g=r.s-A.hank;wave=sm(-230,-170,g)*(1-sm(10,40,g))}
+  RIDER.seat('t_hank',M,NOAIR,{d:S?99:d,shade:S&&S.p,head:hd,steer:-wave*(.5+.25*(1+sin(t*7.5)))});if(!S)use(vehicle,VT)}}
  // the things people hold
  const E=W.eli;
  PIECES.case.on=0;PIECES.box.on=0;

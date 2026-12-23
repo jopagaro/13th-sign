@@ -3,7 +3,7 @@
 // main.js and return.js), with director.satEnd set and nobody about: no Theo in the car park, no Mrs. Caldwell doing the rooms. Charlie's eleven texts have said it all.
 //  - The first picture is Virgo's last one (ARRIVE in ../routes/virgo/world.js): the Porsche in its bay. He stands where Virgo left him, by the turning circle, out of that
 //    picture; the camera comes round behind him and he walks: through the arch, in at the service door on the quad's west wall, up the stairs, 207.
-//  - 207: one lamp left on, Charlie asleep sitting up in his bed, still exactly half red (Black Tie's halfRed). E: into bed (main.js, the bed as on Friday). The camera is
+//  - 207: one lamp left on, Charlie asleep in his bed under the duvet, his head on the pillow, still exactly half red (Black Tie's halfRed). E: into bed (main.js, the bed as on Friday). The camera is
 //    his, from the pillow: Charlie; the lamp goes out; the moonlight; his phone lights the dark with Vera's "night" at 2:20 (vera-night), and the day's card follows.
 // Nothing here goes to black; the only black is the day's own end card (Sign13's closing).
 const SatEnd=(()=>{
@@ -15,7 +15,7 @@ const SatEnd=(()=>{
  // where Virgo leaves him: between the turning circle and his bay, turned toward the Lodge Gate, where she went (CP(-7.4,-45.3) in ../routes/virgo/story.js)
  const START={x:-7.4,y:-45.3,h:Math.atan2(0+7.4,-57.5+45.3)};
  // Room 207 at night, seen from his pillow (return.js's VIEW): Charlie's bed across the room; the window and the ceiling; the dark
- const V={charlie:{eye:[2.62,.66,.92],at:[5.35,1.62,1.02],fov:.80},moon:{eye:[2.62,.64,.88],at:[4.0,2.2,2.15],fov:.92},dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86}};
+ const V={charlie:{eye:[2.62,.66,.92],at:[5.35,1.0,.8],fov:.52},moon:{eye:[2.62,.64,.88],at:[4.0,2.2,2.15],fov:.92},dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86}};
 
  // ---------- a camera that travels (as in saturday.js) ----------
  let shot=null,lock=null,stall=0;
@@ -35,9 +35,11 @@ const SatEnd=(()=>{
   H.MODE=MODE;H.$('place').innerHTML='<b>North Hall</b><span id="floor">ground floor</span><span id="clock"></span>';director.low=undefined}
 
  // ---------- Room 207: Charlie asleep, half red ----------
- // still sitting up. Lying down is ready in people.py (lieW) but not yet checked on screen; to try it, assign instead
- // {x:5.66,y:1.2,z:-.33,h:0,home:0,clip:'stand',nod:.3,loll:0,lie:{turn:.6,roll:-.25,side:'L',arm:[.5,-.15,1.5]}} and tune z and the camera V.charlie
- function charlie(){if(!R)return;const c=R.npcs[0];if(!c)return;Object.assign(c,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit',idle:0,v:0,gone:0,led:1,halfRed:1,nod:.72,loll:-.36});
+ // lying on his back under his duvet, his head on the pillow turned toward Eli's bed, so the line down the middle of his face shows. There is no lying clip:
+ // the idle clip's one frame laid down on the mattress (people.py lieW: the head turned, the upper body raised onto the pillow, the legs level, the arms at
+ // his sides), and on these two steps his duvet is made over a body (people.py, the room's ASLEEP). He breathes: the chest and head rise and fall (step hook)
+ const ASLEEP={turn:.9,lift:.2,feet:.7,splay:.05,tuck:.12,back:.15,side:'R',legs:[0,.14]};
+ function charlie(){if(!R)return;const c=R.npcs[0];if(!c)return;Object.assign(c,{x:5.66,y:1.08,z:-.3,h:0,home:0,clip:'idle',idle:.25,v:0,gone:0,led:1,halfRed:1,nod:0,loll:0,lie:{...ASLEEP}});
   // eyes shut (crowd.js blinkOf: a blink that never ends)
   Object.defineProperty(c,'bk',{configurable:true,get:()=>[.185-R.clock,1e6]});
   const she=R.npcs[1];if(she)she.gone=1}
@@ -70,6 +72,8 @@ const SatEnd=(()=>{
   if(lock){p.x=lock[0];p.y=lock[1];p.v=p.vx=p.vy=0}
   // a safety net: held with nothing going on (no camera move, no bedtime) for four seconds, he is given back
   if((lock||director.hushed)&&!shot&&!busy){stall+=dt;if(stall>4){stall=0;lock=null;director.hushed=false;s.free=null;console.warn('satend: gave Eli back after a stall')}}else stall=0;
+  // Charlie breathing in his sleep: one held frame of the idle clip, the upper body rising and falling every 4.6 s
+  if(R){const c=R.npcs[0];if(c&&c.lie){c.idle=.25;c.lie.lift=ASLEEP.lift+.014*Math.sin(R.clock*2*PI/4.6)}}
   // the lamp in 207
   if(R){lamp+=(lampTo-lamp)*ease(lampTo>lamp?7:2,dt);scenes.room.dark=mix(.62,1,lamp)}
   // the doors: the car park's two into North Hall open as he comes up to them, 207's as he comes up the hall
@@ -88,7 +92,7 @@ const SatEnd=(()=>{
   // the car park, as Virgo leaves it: Y.ENV.home makes the service door (adapt2.py); his lamps are out
   Y.ENV.home=true;Y.reset();
   const [x,y]=freeSpot(Y,START.x,START.y);Object.assign(Y.player,{x,y,z:0,h:START.h,v:0,vx:0,vy:0});Y.cam={camX:x,camY:y,camYaw:START.h,camPitch:.05};
-  if(Y.CAR){const C=Y.CAR;C.lit.head=C.lit.tail=0;for(const l of C.lights)if(l.k!=='dome')l.i=0;for(const g of C.glows)g.c.fill(0)}
+  if(Y.CAR){const C=Y.CAR;C.reset&&C.reset(Y.player);C.lit.head=C.lit.tail=0;for(const l of C.lights)if(l.k!=='dome')l.i=0;for(const g of C.glows)g.c.fill(0)}
   Y.$('place').innerHTML='<b>Redwood Academy</b>Student car park \u00b7 '+$S.time.label();
   // Virgo's last picture holds a moment, then the camera comes round behind him
   Y.free={eye:LAST.eye.slice(),at:LAST.at.slice(),fov:LAST.fov};lock=[x,y];

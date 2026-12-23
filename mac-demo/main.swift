@@ -75,7 +75,22 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
         view.allowsMagnification = false
         view.underPageBackgroundColor = .black
         view.autoresizingMask = [.width, .height]
+        // a scene loads at full speed even when the window is behind another one: macOS slows a hidden page so far that its pictures
+        // never finish decoding, and the scene stays on "Loading". Once the page says it is ready, hidden windows may rest again (watchReady)
+        if ProcessInfo.processInfo.environment["CHECK_NOFIX"] == nil { Check.call(view, "_setWindowOcclusionDetectionEnabled:", false) }
         return view
+    }
+
+    /// after a page has loaded, ask once a second whether its scene is ready; then let macOS rest it when the window is hidden
+    private func watchReady(_ view: WKWebView, tries: Int = 0) {
+        guard check == nil, tries < 180 else { return }
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: false) { [weak self, weak view] _ in
+            guard let self, let view, view.superview != nil else { return }
+            view.evaluateJavaScript("window.ready===true") { result, _ in
+                if (result as? Bool) == true { Check.call(view, "_setWindowOcclusionDetectionEnabled:", true) }
+                else { self.watchReady(view, tries: tries + 1) }
+            }
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -220,6 +235,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         check?.note("LOADED \(webView.url?.lastPathComponent ?? "?")")
         if check == nil { window.makeFirstResponder(web) }
+        watchReady(webView)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
@@ -306,7 +322,8 @@ final class Check {
     /// every view of the game: silent, and drawn at full speed although the window is hidden
     func prepare(_ view: WKWebView) {
         Check.mute(view)
-        Check.call(view, "_setWindowOcclusionDetectionEnabled:", false)
+        // CHECK_OCCLUDE leaves the hidden-window slowdown as the app has it outside checks (only makeView's loading exception)
+        if ProcessInfo.processInfo.environment["CHECK_OCCLUDE"] == nil { Check.call(view, "_setWindowOcclusionDetectionEnabled:", false) }
     }
 
     func start(_ window: NSWindow, _ game: Game) {
@@ -322,6 +339,7 @@ final class Check {
         } else {
             window.orderFrontRegardless()
         }
+        if ProcessInfo.processInfo.environment["CHECK_MINI"] != nil { window.alphaValue = 1; window.miniaturize(nil) }   // a hidden window for certain
         prepare(web)
         if ProcessInfo.processInfo.environment["CHECK_WHY"] != nil {
             note("window visible \(window.isVisible) occlusion \(window.occlusionState.rawValue) spi \(web.responds(to: NSSelectorFromString("_setWindowOcclusionDetectionEnabled:")))")

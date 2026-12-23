@@ -4683,47 +4683,6 @@ if (arrived && global.location && !/[?&]test/.test(global.location.search)) {
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script>/* The 13th Sign · the end of Saturday night on the school page: the steps sat-home and sat-bed, until ../systems/saturday.js has them (SAT-END-WIRING.md
- * has the same objects to paste there after virgo-gates). Data only. Load it after saturday.js. Once saturday.js has a step called sat-home, this does nothing.
- *
- * sat-home (2:06 AM, on foot): Virgo's last picture (the Porsche in its bay, routes/virgo) is this page's first. He walks from the student car park through the arch, in at the
- *   service door on the quad's west wall, up North Hall's stairs to Room 207. Nobody is about. The step ends at 207's doorway.
- * sat-bed (2:15 AM, on foot): Charlie asleep sitting up in his bed, still half red. E: he goes to bed, the lamp goes out, Vera's "night" (vera-night) comes in the dark at 2:20,
- *   and the day ends on its card (missionMeta.saturday.end). */
-(function (root) {
-  'use strict';
-  const D = root.Sign13Data = root.Sign13Data || {};
-  const M = D.missions && D.missions.saturday; if (!M) return;
-  const OPENING = '../opening/The-13th-Sign-Opening.html';
-  const STEPS = [
-    {
-      // from the Porsche's bay: through the arch, the service door on the quad's west wall, up the stairs to 207. Charlie's eleven texts have said it all
-      id: 'sat-home', scene: OPENING, mode: 'onfoot', time: '02:06', loc: 'academy', place: 'Student car park',
-      objective: 'In by the service door, up to Room 207'
-    },
-    {
-      // Charlie asleep sitting up, still half red. Into bed; the lamp goes out; Vera's "night" at 2:20; the day's card
-      id: 'sat-bed', scene: OPENING, mode: 'onfoot', time: '02:15', loc: 'academy', place: 'Room 207',
-      objective: 'Get into bed'
-    }
-  ];
-  // the day's end: in bed, after Vera's text (it comes in the picture, so the card has no texts of its own)
-  const end = D.missionMeta && D.missionMeta.saturday && D.missionMeta.saturday.end;
-  if (end && end.sub === 'Saturday goes on') end.sub = 'Saturday night';
-  if (M.some(s => s.id === 'sat-home')) return;
-  // straight after Virgo's car park if it is there; otherwise at the end of the day for now, and moved there if Virgo's steps are added later on the same page
-  // (routes/virgo/story.js adds them while it loads, when saturday.js has not got them)
-  const place = () => {
-    const at = M.findIndex(s => s.id === 'virgo-gates'), mine = M.findIndex(s => s.id === 'sat-home');
-    if (at < 0 || mine === at + 1) return;
-    const two = M.splice(mine, 2); M.splice(M.findIndex(s => s.id === 'virgo-gates') + 1, 0, ...two);
-  };
-  M.push(...STEPS.map(s => ({ ...s })));
-  place();
-  if (typeof root.setTimeout === 'function') root.setTimeout(place, 0);
-  root.addEventListener && root.addEventListener('load', place);
-})(typeof window !== 'undefined' ? window : globalThis);
-</script>
 <script>/* The 13th Sign, Friday, October 13 2006, 3:30 PM: the errand, the library, the Regents, the back stair. Data only.
  * Written by writing/friday-afternoon/build.py from SCRIPT.md. Load it after sign13.js and dialogue-friday.js. */
 (function (root) {
@@ -7579,6 +7538,174 @@ const BY=38.2,BY0=37.5,BY1=38.9,BXT=-2.95,BXF=BXT-18*STEP,BXS=-9.15,LEAFG=[],LEA
  lathe([[.001,0],[.12,0],[.15,.27],[.155,.275],[.14,.26],[.112,.02],[.001,.02]],up(-8.88,BY0+.19,FL),10,18);tube([[-8.88,BY0+.19,FL+.06],[-8.72,BY0+.05,FL+1.4]],.013,13,7);
  lathe([[.03,1.0],[.034,1.02],[.05,1.1],[.07,1.2],[.06,1.21],[.001,1.2]].map(([r,h])=>[r,h-1]),(p,q,h)=>[-8.88+p,BY0+.19+q,FL+.02+h],16,12)}
 if(lamps.length>NL)throw Error('North Hall has too many lamps: '+lamps.length);
+// ---------- Carrow House: what makes North Hall's rooms another house (../blacktie.js turns it on with ENV.house('Carrow House')) ----------
+// patch.py puts this text into the hall's own scene, after the ground floor (lobby.js) and before the hall's buffers are made, so it can use the hall's pieces.
+// Three kinds of change, all switched by one number, CARROW (0 North Hall, 1 Carrow House), which nothing but ENV.house sets:
+//  - colour: the hall's shader paints the same walls, wood, doors, curtains and rugs in Carrow's own colours (CARROW_GLSL, below);
+//  - furniture of the hall's own pack (props): Carrow's pieces are put 100 m up and come down only in Carrow, and some of North Hall's go away there (carrowVS);
+//  - pieces made here (CARROW_G): a trophy case, the house crest, rowing oars, the captains' board, crew photographs, a glass over the fire. ../blacktie.js
+//    hangs them in the hall as one leaf that it shows only in Carrow. Their pictures are painted into the hall's decor sheet by carrowArt, in Carrow only.
+let CARROW=0;
+const CARROW_UP=100,CARROW_ART={board:[1028,1028,2044,1360],blade:[1028,1376,1532,1528],ph1:[1548,1376,1788,1528],ph2:[1804,1376,2044,1528],team:[1028,1540,1532,1780],crest:[1540,1540,2044,2044]},
+ carrowUV=n=>CARROW_ART[n].map(v=>v/2048);
+// ---------- North Hall's pieces that Carrow has not got: name and where it stands (each is found among the placed pieces, with whatever stands on it) ----------
+const CARROW_OFF=[['trunk',CX0+.42,-7.95],['pic_B-21',CX0,-7.6],['pic_B-22',CX0,-8.3],['pic_B-18',CX1,-10.95],
+ ...[['A-01',1.28],['A-07',2.36],['A-03',3.42],['A-05',4.43],['A-02',5.52],['A-06',6.62],['A-08',7.63],['A-15',8.62],['A-16',9.6]].map(([id,y])=>['pic_'+id,HW,y]),
+ ['pic_D-09',-HW,33.75],['pic_D-10',-HW,35.25],['pic_D-01',6.62,25],['pic_C-06',2.75,LY1],['pic_C-07',2.75,LY1],['pic_C-08',2.75,LY1],['hutch',HW-.40,38.45]];
+// ---------- Carrow's own pieces from the pack ----------
+const carrowPut=(n,x,y,z,h,q={})=>props.put(n,x,y,z+CARROW_UP,h,{solid:false,shadow:false,...q});
+// at the far end, where North Hall has its china cabinet: a chest of drawers with a clock and a vase on it
+{const c=carrowPut('commode',HW-.31,38.45,0,-PI/2);props.on(c,'obj_G-04',0,-.06,0,{solid:false,shadow:false});props.on(c,'china_vase',.42,-.02,0,{solid:false,shadow:false,s:.8});props.on(c,'books',-.36,-.05,.1,{solid:false,shadow:false,s:.8})}
+// the cups in the trophy case (the case itself is made below): the big two-handled cup in the middle, two more upstairs
+const CASE={y:-7.95,w:1.42,d:.42,x:CX0},caseZ=z=>FL+z;
+carrowPut('obj_G-12',CX0+.2,CASE.y,caseZ(.92),PI/2,{s:.95});carrowPut('obj_G-11',CX0+.2,CASE.y-.36,caseZ(1.56),PI/2,{s:.95});carrowPut('obj_G-13',CX0+.2,CASE.y+.38,caseZ(1.56),PI/2+.3);
+carrowPut('brass_urn',CX0+.2,CASE.y+.05,caseZ(1.56),0,{s:1.1});carrowPut('horse_figurine',CX0+.22,CASE.y+.5,caseZ(.92),PI/2-.5,{s:.95});
+
+// ---------- the pieces made here, into CARROW_G ----------
+const CARROW_G=[];
+into(CARROW_G,()=>{
+ const oW=(ax,pos,dir,c)=>onWall(ax,pos,dir,c),U=carrowUV,ow=(ax,pos,dir,c,d,z)=>out(ax,pos,dir,c,d,z);
+ // a picture panel on a wall, d out from it
+ const pic=(ax,pos,dir,d,c,z,w,h,m,uv)=>panel(ax,pos,dir,d,c-w/2,c+w/2,z-h/2,z+h/2,m,uv);
+ // a crew photograph: black frame, white mount, the print
+ const photo=(ax,pos,dir,c,z,w,h,uv)=>{const B=oW(ax,pos,dir,c);for(const t of [-1,1]){B(0,.028,t*(w/2+.035),t*(w/2+.085),z-h/2-.085,z+h/2+.085,29);B(0,.028,-w/2-.085,w/2+.085,z+t*(h/2+.035),z+t*(h/2+.085),29)}
+  pic(ax,pos,dir,.012,c,z,w+.07,h+.07,16);pic(ax,pos,dir,.016,c,z,w,h,8,uv)};
+ // a board with gold letters, or the crest, in an oak frame
+ const board=(ax,pos,dir,c,z,w,h,uv,f=.06)=>{const B=oW(ax,pos,dir,c);B(0,.03,-w/2,w/2,z-h/2,z+h/2,13);pic(ax,pos,dir,.031,c,z,w,h,8,uv);
+  for(const t of [-1,1]){B(0,.055,t*w/2,t*(w/2+f),z-h/2-f,z+h/2+f,13);B(0,.055,-w/2-f,w/2+f,z+t*h/2,z+t*(h/2+f),13);B(.0,.045,t*(w/2-.012),t*w/2,z-h/2,z+h/2,5);B(0,.045,-w/2,w/2,z+t*(h/2-.012),z+t*h/2,5)}};
+ // a racing oar hung flat on a wall on two brass hooks: handle at a0, blade tip at a1, the blade in the house colours
+ const oar=(ax,pos,dir,a0,a1,z)=>{const L=abs(a1-a0),P=(s,d=.075,dz=0)=>ow(ax,pos,dir,a0+(a1-a0)*s/L,d,z+dz),nb=L-.56;
+  tube([P(-.01),P(.32)],[.012,.0175],29,10);tube([P(.32),P(nb)],.019,16,10);
+  tube([P(.98),P(1.12)],.026,16,12);tube([P(1.12),P(1.22)],.03,29,12);
+  // the blade: a tulip widening to the tip, a little spooned
+  sheet(16,6,(u,v)=>{const s=nb+u*.56,w=.045+.165*Math.pow(min(1,u*1.15),.75)*(1-.55*Math.pow(max(0,u-.88)/.12,2)),q=(v-.5)*w;return P(s,.075+.012*(1-Math.pow(2*v-1,2)),q+.02*u*u)},8,(u,v)=>{const r=U('blade'),f=(a1<a0)===(dir<0)?u:1-u;return [r[0]+(r[2]-r[0])*f,r[3]+(r[1]-r[3])*v]});   // the letters read left to right from the corridor
+  for(const s of [L*.22,L*.68]){const B=oW(ax,pos,dir,a0+(a1-a0)*s/L);B(0,.112,-.012,.012,z-.042,z-.022,5);B(.098,.112,-.012,.012,z-.042,z+.006,5)}};
+
+ // --- the ground floor: the trophy case where North Hall keeps a trunk, the crest by the front doors ---
+ {const x=CASE.x,y0=CASE.y-CASE.w/2,y1=CASE.y+CASE.w/2,D=CASE.d,Z=caseZ;
+  box(x,y0,Z(0),x+D,y1,Z(.1),13);box(x,y0+.01,Z(.1),x+D-.02,y1-.01,Z(.84),13);box(x,y0-.02,Z(.84),x+D+.02,y1+.02,Z(.9),13);
+  // two cupboard doors with raised panels and brass knobs
+  for(const s of [-1,1]){const c=CASE.y+s*CASE.w/4;box(x+D-.02,c-.3,Z(.16),x+D-.005,c+.3,Z(.78),13);box(x+D-.005,c-.24,Z(.22),x+D+.006,c+.24,Z(.72),13);lathe([[.001,0],[.014,.004],[.016,.014],[.008,.022],[.001,.026]],(p,q,g)=>[x+D+.006+g,CASE.y+s*.05+p,Z(.5)+q],5,10)}
+  box(x+D-.022,CASE.y-.004,Z(.14),x+D-.002,CASE.y+.004,Z(.8),29);
+  // the glazed case: sides, a red velvet back, one shelf, top and cornice, the glazing bars
+  for(const [a,b] of [[y0,y0+.045],[y1-.045,y1]])box(x,a,Z(.9),x+D-.03,b,Z(1.98),13);px(x+.012,1,y0,y1,Z(.9),Z(1.98),20);
+  box(x,y0+.045,Z(1.52),x+D-.06,y1-.045,Z(1.545),13);box(x,y0-.02,Z(1.98),x+D,y1+.02,Z(2.07),13);box(x,y0-.045,Z(2.07),x+D+.03,y1+.045,Z(2.1),13);box(x,y0-.06,Z(2.1),x+D+.045,y1+.06,Z(2.125),13);
+  for(const [a,b] of [[y0,y0+.05],[CASE.y-.016,CASE.y+.016],[y1-.05,y1]])box(x+D-.05,a,Z(.9),x+D-.03,b,Z(1.98),13);for(const [a,b] of [[.9,.95],[1.93,1.98]])box(x+D-.05,y0,Z(a),x+D-.03,y1,Z(b),13);
+  // small cups of our own between the pack's, and two shields on the back
+  const cup=(y,z,s,shape)=>lathe(shape.map(([r,h])=>[r*s,h*s]),(p,q,h)=>[x+.2+p,y+q,Z(z)+h],5,16);
+  const goblet=[[.001,0],[.05,0],[.05,.012],[.016,.03],[.012,.09],[.022,.1],[.06,.14],[.068,.2],[.058,.205],[.001,.19]];
+  cup(CASE.y-.55,.92,1,goblet);cup(CASE.y-.35,.92,.75,goblet);cup(CASE.y+.31,.92,.8,[[.001,0],[.04,0],[.04,.015],[.014,.04],[.014,.07],[.05,.09],[.058,.16],[.05,.17],[.001,.16]]);cup(CASE.y+.55,1.56,.7,goblet);cup(CASE.y-.58,1.56,.62,goblet);
+  for(const c of [CASE.y-.4,CASE.y+.42]){box(x+.012,c-.08,Z(1.2),x+.03,c+.08,Z(1.4),13);lathe([[.001,0],[.05,0],[.05,.004],[.001,.006]],(p,q,h)=>[x+.03+h,c+p,Z(1.3)+q],5,16)}}
+ board('x',CX1,-1,-10.95,FL+1.86,.92,.92,U('crest'),.07);
+ // --- the second floor: the near end of the corridor, two oars over the captains' board and three crews; two more crews by Room 4 ---
+ board('x',HW,-1,2.7,1.6,2.86,.93,U('board'));
+ oar('x',HW,-1,4.75,.75,2.3);oar('x',HW,-1,5.95,9.95,2.3);
+ photo('x',HW,-1,6.65,1.72,.48,.31,U('ph1'));photo('x',HW,-1,7.95,1.72,.66,.31,U('team'));photo('x',HW,-1,9.25,1.72,.48,.31,U('ph2'));
+ photo('x',-HW,1,33.75,1.72,.46,.30,U('ph2'));photo('x',-HW,1,35.25,1.72,.46,.30,U('ph1'));
+ // --- the common room: a looking-glass over the fire where North Hall has the star chart; the crews stacked where it hangs hunting prints ---
+ {const B=oW('x',6.62,-1,25),z0=1.25,z1=2.58,w=1.02;pic('x',6.62,-1,.022,25,(z0+z1)/2,w,z1-z0,60);
+  for(const t of [-1,1]){B(0,.06,t*w/2,t*(w/2+.075),z0-.02,z1+.075,5);B(0,.06,-w/2-.075,w/2+.075,t<0?z0-.02:z1,t<0?z0+.03:z1+.075,5);B(0,.075,t*(w/2+.02),t*(w/2+.045),z0,z1+.05,5)}
+  lathe([[.001,0],[.03,.01],[.045,.05],[.03,.09],[.012,.1],[.02,.14],[.001,.17]],(p,q,h)=>[6.58+p,25+q,z1+.075+h],5,14)}
+ photo('y',LY1,-1,2.75,2.3,.6,.38,U('ph1'));photo('y',LY1,-1,2.75,1.84,.8,.39,U('team'));photo('y',LY1,-1,2.75,1.38,.6,.38,U('ph2'));
+});
+ENV.carrowGeo=CARROW_G;
+
+// ---------- the pack's pieces: where each goes in either house (put into the props' vertex shader by carrowVS) ----------
+// North Hall's pieces in CARROW_OFF are found now, after everything has been put, as boxes round each with whatever stands on it; no other piece may cross a box
+function carrowBoxes(){const P=props.placed,B=[];
+ for(const [n,x,y] of CARROW_OFF){const it=P.filter(p=>p.name===n&&p.z<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!it||Math.hypot(it.x-x,it.y-y)>.6){console.warn('carrow: no '+n+' near',x,y);continue}
+  const lo=it.lo.slice(),hi=it.hi.slice();for(const q of P)if(q!==it&&q.z<50&&q.lo[2]>=it.hi[2]-.05&&q.lo[2]<it.hi[2]+.05&&q.x>it.lo[0]&&q.x<it.hi[0]&&q.y>it.lo[1]&&q.y<it.hi[1])for(let k=0;k<3;k++){lo[k]=min(lo[k],q.lo[k]);hi[k]=max(hi[k],q.hi[k])}
+  B.push([lo.map(v=>v-.012),hi.map(v=>v+.012)])}
+ for(const q of P)if(q.z<50)for(const [lo,hi] of B){const inside=[0,1,2].every(k=>q.lo[k]>=lo[k]&&q.hi[k]<=hi[k]),apart=[0,1,2].some(k=>q.hi[k]<=lo[k]||q.lo[k]>=hi[k]);if(!inside&&!apart)console.warn('carrow: '+q.name+' crosses a box')}
+ return B}
+function carrowVS(v){const from='uniform mat4 vp;out vec3 w,n,uv;invariant gl_Position;void main(){w=a;n=b;uv=c;gl_Position=vp*vec4(a,1.);}';if(!v.includes(from))return v;
+ const B=carrowBoxes(),f3=p=>'vec3('+p.map(v=>v.toFixed(3)).join(',')+')',N=max(1,B.length),L=B.length?B:[[[0,0,-99],[0,0,-99]]];
+ return v.replace(from,`uniform mat4 vp;uniform float carrow;out vec3 w,n,uv;invariant gl_Position;
+const vec3 HB0[${N}]=vec3[${N}](${L.map(b=>f3(b[0])).join(',')}),HB1[${N}]=vec3[${N}](${L.map(b=>f3(b[1])).join(',')});
+vec3 carrowAt(vec3 a){if(a.z>${CARROW_UP/2}.)return carrow>.5?a-vec3(0.,0.,${CARROW_UP}.):vec3(0.,0.,-1e4);if(carrow>.5)for(int i=0;i<${N};i++)if(all(greaterThan(a,HB0[i]))&&all(lessThan(a,HB1[i])))return vec3(0.,0.,-1e4);return a;}
+void main(){vec3 A=carrowAt(a);w=A;n=b;uv=c;gl_Position=vp*vec4(A,1.);}`)}
+
+// ---------- the cords and rail hooks of the pictures Carrow has not got. They are in the hall's own buffer, so every triangle of theirs (a cord or a hook wholly inside
+// a box from the frame up to the picture rail and out past the hooks) is marked here by adding 100 to its material, and the hall's vertex shaders (the colour pass,
+// the depth pass and the lamps' shadow pictures) drop marked triangles in Carrow and take the 100 off again in North Hall ----------
+const CARROW_CUT=(()=>{const P=props.placed,B=[];let n=0;
+ for(const [nm,x,y] of CARROW_OFF){if(!nm.startsWith('pic_'))continue;const it=P.filter(p=>p.name===nm&&p.z<50).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!it||Math.hypot(it.x-x,it.y-y)>.6)continue;
+  const lo=it.lo.map(v=>v-.03),hi=it.hi.map(v=>v+.03);hi[2]=2.72;const ax=abs(it.hi[0]-it.lo[0])<abs(it.hi[1]-it.lo[1])?0:1,side=Math.sign(ax?LY1/2-it.y:-it.x);
+  if(side>0)hi[ax]=max(hi[ax],(ax?it.hi[1]:it.hi[0])+.1);else lo[ax]=min(lo[ax],(ax?it.lo[1]:it.lo[0])-.1);B.push([lo,hi])}
+ const inB=(A,o,b)=>{for(let v=0;v<3;v++)for(let c=0;c<3;c++){const q=A[o+v*9+c];if(q<=b[0][c]||q>=b[1][c])return false}return true};
+ for(const A of [G,GN,GF])for(let o=0;o+27<=A.length;o+=27){const k=A[o+8];if((k===36||k===5)&&A[o+17]===k&&A[o+26]===k&&B.some(b=>inB(A,o,b))){A[o+8]+=100;A[o+17]+=100;A[o+26]+=100;n++}}
+ if(!n)console.warn('carrow: no picture cords found');
+ return 'uniform float carrow;'})();
+
+// ---------- Carrow's colours, in the hall's own material code (put after the last material, before the light) ----------
+const CARROW_GLSL=`
+ if(carrow>.5){
+  if(k==0){float st=smoothstep(.46,.5,abs(fract(al/.16)-.5));base=mix(vec3(.105,.205,.14),vec3(.088,.175,.12),st)*(.9+.14*fbm(vec2(al,w.z)*3.));}
+  else if(k==1||k==13){base*=vec3(.5,.45,.42);gloss*=1.35;}
+  else if(k==2||k==15){base*=vec3(.62,.55,.5);}
+  else if(k==4){base=vec3(.34,.045,.04)*(base.g/.15);gloss=.5;sh=60.;}
+  else if(k==24){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.95,.42,.33)*l;}
+  else if(k==28){base=vec3(.03,.095,.058)*(.82+.3*fbm(vec2(al*9.,w.z*3.)));base+=vec3(.02,.07,.045)*pow(1.-abs(dot(N,V)),2.5);base=mix(base,vec3(.5,.36,.13),step(.05,uv.y)*step(uv.y,.085)+step(.11,uv.y)*step(uv.y,.118));}
+  else if(k==31||k==39){base=vec3(base.g*.75+base.b*.2,base.r*.55+base.g*.2,base.b*.7+base.r*.32);}
+  else if(k==33){base=vec3(base.b*.85,base.g*.8,base.r*.95);}
+  else if(k==16&&w_.x>-6.3&&w_.x<-2.85&&w_.y>2.2&&w_.y<2.36&&w_.z>.06&&w_.z<.92){base=vec3(.028,.028,.032);gloss=.9;sh=70.;}
+  else if(k==60){vec3 r=reflect(-V,N);float up=r.z;
+   // an old glass: what it shows is made up from where it looks (the red room, the cream ceiling, the chandelier's lights), a little grey and soft
+   vec3 room=mix(vec3(.17,.045,.035),vec3(.34,.27,.19),smoothstep(.3,.62,up));room=mix(vec3(.05,.03,.02),room,smoothstep(-.55,-.12,up));
+   room*=.7+.55*fbm(vec2(atan(r.y,r.x)*4.,up*5.));vec3 cd=vec3(4.35,25.,2.6)-w_;float cl=length(cd);cd/=cl;float a=max(dot(r,cd),0.);
+   base=vec3(.025,.026,.024);gloss=1.2;sh=200.;emit=room*.42+vec3(1.,.72,.38)*(1.3*pow(a,900.)+.22*pow(a,60.)+.05*pow(a,8.))+vec3(.03,.032,.03)*pow(1.-abs(dot(N,V)),3.);}
+ }
+`;
+
+// ---------- Carrow's pictures, painted into the decor sheet (art(), when the house is Carrow) ----------
+function carrowArt(x){const R=CARROW_ART,F=(px,w='bold',f='Georgia,"Times New Roman",serif')=>{x.font=w+' '+px+'px '+f},rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(11);
+ x.save();x.textAlign='center';x.textBaseline='middle';
+ const area=(r,f)=>{const [x0,y0,x1,y1]=r;x.save();x.translate(x0,y0);x.beginPath();x.rect(0,0,x1-x0,y1-y0);x.clip();f(x1-x0,y1-y0);x.restore()};
+ const grain=(w,h,n,a)=>{for(let i=0;i<n;i++){x.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,240,210'},${a*rnd()})`;x.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}};
+ // the captains' board: gold leaf on dark mahogany
+ area(R.board,(w,h)=>{let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2b1309');g.addColorStop(.5,'#3b1c0d');g.addColorStop(1,'#231008');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<260;i++){x.fillStyle=`rgba(0,0,0,${.05+.08*rnd()})`;x.fillRect(0,rnd()*h,w,1+rnd()*2)}
+  x.strokeStyle='#c9a24a';x.lineWidth=5;x.strokeRect(12,12,w-24,h-24);x.lineWidth=1.5;x.strokeRect(22,22,w-44,h-44);
+  x.fillStyle='#dcb55c';F(44);x.fillText('CARROW  HOUSE',w/2,60);F(20,'normal');x.fillText('C A P T A I N S   O F   B O A T S',w/2,96);x.fillRect(w/2-150,114,300,2);
+  const N=['R. H. ASHWORTH','J. C. PEMBURY','A. W. KENDRICK','T. F. LOWELL','M. S. FAIRCHILD','E. J. WHITCOMBE','C. D. DANFORTH','H. P. HALE','G. R. MERRIWEATHER','W. A. OSGOOD','P. L. BRAMWELL','S. T. THAYER','N. C. VANCE','D. M. HOLLOWAY','J. K. STRAND','L. B. CHATWIN','F. E. PRESCOTT','T. W. DALTON'];
+  F(19,'normal');N.forEach((n,i)=>{const col=i<9?0:1,row=i%9,cx=col?w*.74:w*.26,y=142+row*20;x.textAlign='right';x.fillText(String(1988+i),cx-120,y);x.textAlign='left';x.fillText(n,cx-100,y);x.textAlign='center';if(i===10){F(13,'italic');x.fillText('Head of the River',cx+175,y);F(19,'normal')}});
+  grain(w,h,900,.12)});
+ // the blade of an oar, house colours: oxblood, a gold band, the year
+ area(R.blade,(w,h)=>{x.fillStyle='#5c1113';x.fillRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.5,'rgba(255,255,255,.06)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#c9a24a';x.fillRect(w*.8,0,w*.06,h);x.fillStyle='#e8dfc8';x.fillRect(w*.87,0,w*.015,h);x.fillStyle='#d8b25a';F(30);x.fillText('CARROW',w*.42,h*.44);F(18,'normal');x.fillText('1998',w*.42,h*.7)});
+ // the crews, in brown photographs
+ const sepia=(w,h)=>{x.fillStyle='rgba(112,74,30,.22)';x.fillRect(0,0,w,h);const v=x.createRadialGradient(w/2,h/2,h*.2,w/2,h/2,w*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(30,18,6,.55)');x.fillStyle=v;x.fillRect(0,0,w,h);grain(w,h,1600,.16)};
+ const river=(w,h,seats,far)=>{let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#cfc7b2');g.addColorStop(.42,'#b9b09a');g.addColorStop(.43,'#5d5546');g.addColorStop(.5,'#8e8674');g.addColorStop(1,'#a59d88');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#3b3529';x.beginPath();x.moveTo(0,h*.45);for(let i=0;i<=40;i++)x.lineTo(i*w/40,h*(.44-.06*rnd()-(far?.1*Math.sin(i/6):0)));x.lineTo(w,h*.47);x.lineTo(0,h*.47);x.fill();
+  for(let i=0;i<70;i++){x.fillStyle=`rgba(${rnd()<.5?'60,55,45':'210,205,190'},.35)`;x.fillRect(rnd()*w,h*(.52+.45*rnd()),10+rnd()*40,1.5)}
+  const y=h*.72,x0=w*.08,x1=w*.9;x.fillStyle='#1e1a14';x.beginPath();x.moveTo(x0,y);x.quadraticCurveTo(w/2,y+7,x1,y-2);x.quadraticCurveTo(w/2,y+2,x0,y);x.fill();
+  for(let i=0;i<seats;i++){const px=x0+(x1-x0)*(.16+.68*i/(seats-1));x.strokeStyle='#2a251d';x.lineWidth=1.6;x.beginPath();x.moveTo(px,y-4);x.lineTo(px-26,y+h*.2);x.stroke();x.fillStyle='#24201a';x.fillRect(px-3,y-17,7,14);x.beginPath();x.arc(px+.5,y-20,3.4,0,7);x.fill()}
+  x.fillStyle='#24201a';x.beginPath();x.arc(x1-12,y-10,3.4,0,7);x.fill();x.fillRect(x1-15,y-8,7,8)};
+ area(R.ph1,(w,h)=>{river(w,h,8,0);sepia(w,h)});
+ area(R.ph2,(w,h)=>{river(w,h,4,1);x.fillStyle='#2e281f';x.fillRect(w*.02,h*.2,w*.3,h*.26);x.beginPath();x.moveTo(0,h*.22);x.lineTo(w*.17,h*.06);x.lineTo(w*.34,h*.22);x.fill();x.fillStyle='#57503f';for(const d of [.06,.19])x.fillRect(w*d,h*.3,w*.09,h*.16);sepia(w,h)});
+ // the eight and their cox on the boathouse steps, the oar across the back row, and the caption
+ area(R.team,(w,h)=>{let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#c9bfa8');g.addColorStop(1,'#9a917c');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#857c68';x.fillRect(0,h*.62,w,h*.38);
+  for(let i=0;i<8;i++)x.fillRect(0,h*(.62+i*.05),w,1);
+  const man=(cx,y,s,seat)=>{x.fillStyle='#1d1a16';x.beginPath();x.moveTo(cx-17*s,y+60*s);x.lineTo(cx-15*s,y+8*s);x.quadraticCurveTo(cx,y,cx+15*s,y+8*s);x.lineTo(cx+17*s,y+60*s);x.fill();x.fillStyle='#e9e2d2';x.beginPath();x.moveTo(cx-4*s,y+4*s);x.lineTo(cx,y+20*s);x.lineTo(cx+4*s,y+4*s);x.fill();
+   x.fillStyle='#d9cdb4';x.beginPath();x.ellipse(cx,y-8*s,7*s,8.5*s,0,0,7);x.fill();x.fillStyle='#2b241b';x.beginPath();x.ellipse(cx,y-13*s,7.4*s,4.4*s,0,PI,2*PI);x.fill();if(seat){x.fillStyle='#cfc6b2';x.fillRect(cx-15*s,y+42*s,30*s,8*s)}};
+  x.fillStyle='#e6ddc8';x.fillRect(w*.06,h*.16,w*.88,6);x.fillStyle='#5c1113';x.fillRect(w*.83,h*.13,w*.11,12);
+  for(let i=0;i<5;i++)man(w*(.18+i*.16),h*.24,1.25,0);for(let i=0;i<4;i++)man(w*(.26+i*.16),h*.5,1.2,1);man(w*.5,h*.73,.9,0);
+  x.fillStyle='#efe8d8';x.fillRect(0,h*.88,w,h*.12);x.fillStyle='#2c2418';F(17,'italic');x.fillText('Carrow House First Eight \u00b7 1998',w/2,h*.94);sepia(w,h)});
+ // the crest: crossed oars behind a shield, the name over it and the motto under it, on a dark oak board
+ area(R.crest,(w,h)=>{let g=x.createRadialGradient(w/2,h/2,40,w/2,h/2,w*.75);g.addColorStop(0,'#3a1d0d');g.addColorStop(1,'#1f0e06');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<180;i++){x.fillStyle=`rgba(0,0,0,${.06*rnd()})`;x.fillRect(0,rnd()*h,w,1+rnd()*2)}
+  const oarL=(s)=>{x.save();x.translate(w/2,h*.5);x.rotate(s*.62);x.fillStyle='#e6dcc4';x.fillRect(-5,-205,10,330);x.fillStyle='#5c1113';x.beginPath();x.ellipse(0,-200,24,56,0,0,7);x.fill();x.fillStyle='#c9a24a';x.fillRect(-24,-170,48,7);x.restore()};oarL(1);oarL(-1);
+  const sh=()=>{x.beginPath();x.moveTo(w*.29,h*.27);x.lineTo(w*.71,h*.27);x.lineTo(w*.71,h*.52);x.quadraticCurveTo(w*.7,h*.7,w*.5,h*.79);x.quadraticCurveTo(w*.3,h*.7,w*.29,h*.52);x.closePath()};
+  sh();x.fillStyle='#6a1416';x.fill();x.lineWidth=9;x.strokeStyle='#c9a24a';x.stroke();x.save();sh();x.clip();x.fillStyle='#d4ae55';x.beginPath();x.moveTo(w*.27,h*.66);x.lineTo(w*.5,h*.43);x.lineTo(w*.73,h*.66);x.lineTo(w*.73,h*.74);x.lineTo(w*.5,h*.51);x.lineTo(w*.27,h*.74);x.fill();
+  x.fillStyle='#1f4a30';x.fillRect(w*.29,h*.27,w*.42,h*.075);x.restore();
+  const star=(cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,q=i%2?r*.42:r;x.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a))}x.fillStyle='#d4ae55';x.fill()};star(w*.4,h*.39,15);star(w*.6,h*.39,15);star(w*.5,h*.64,13);
+  x.fillStyle='#d8b25a';F(44);x.fillText('CARROW',w/2,h*.15);
+  x.fillStyle='#e9dfc6';x.beginPath();x.moveTo(w*.16,h*.83);x.quadraticCurveTo(w*.5,h*.9,w*.84,h*.83);x.lineTo(w*.86,h*.92);x.quadraticCurveTo(w*.5,h*.99,w*.14,h*.92);x.fill();x.fillStyle='#3a220f';F(22);x.fillText('REMIS  VELISQUE',w/2,h*.9)});
+ // the house banners over the bench (North Hall's navy ones are cell 4)
+ area([0,512,512,1024],(w,h)=>{x.fillStyle='#4e0f11';x.fillRect(0,0,w,h);x.fillStyle='#c9a24a';x.fillRect(0,0,w,26);x.fillRect(0,h-26,w,26);x.fillStyle='#1f4a30';x.fillRect(96,26,30,h);x.fillRect(386,26,30,h);
+  const [a,b,c,d]=R.crest;x.drawImage(x.canvas,a+100,b+110,c-a-200,d-b-170,256-105,70,210,210*(d-b-170)/(c-a-200));x.fillStyle='#c9a24a';F(54);x.fillText('CARROW',256,360);F(30,'normal');x.fillText('HOUSE',256,420)});
+ x.restore()}
+
 const MOv=new Float32Array(moons.flatMap(m=>m.o)),MAv=new Float32Array(moons.flatMap(m=>m.a));
 const castCount=G.length/9,solidCount=castCount+GN.length/9;
 const hallCount=solidCount+GF.length/9,hallVao=gl.createVertexArray();gl.bindVertexArray(hallVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(G.concat(GN,GF)),gl.STATIC_DRAW);
@@ -7604,8 +7731,9 @@ vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.03);c=mix(c,vec3(.035,.03,.04),f);c=1.-exp(-c*1.5);return pow(c,vec3(.95));}`;
 const mapv=n=>{const m=props.maps[n];return 'vec4('+m.slice(1).map(v=>v.toFixed(6)).join(',')+')'};
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
-uniform mat4 vp;out vec3 w_,n;out vec2 uv;flat out int k;invariant gl_Position;void main(){w_=a;n=b;uv=c;k=int(d+.5);gl_Position=vp*vec4(a,1.);}`,`
-in vec3 w_,n;in vec2 uv;flat in int k;uniform vec3 eye;uniform vec3 chars[NC];uniform sampler2D decor,damask;uniform highp sampler2DArray ptex;uniform float tm,day,dusk;uniform vec4 MO[NM],MA[NM];out vec4 frag;
+uniform mat4 vp;out vec3 w_,n;out vec2 uv;flat out int k;invariant gl_Position;${CARROW_CUT}
+void main(){w_=a;n=b;uv=c;int kk=int(d+.5);k=kk>=100?kk-100:kk;gl_Position=kk>=100&&carrow>.5?vec4(0.,0.,-2.,1.):vp*vec4(a,1.);}`,`
+in vec3 w_,n;in vec2 uv;flat in int k;uniform vec3 eye;uniform vec3 chars[NC];uniform float carrow;uniform sampler2D decor,damask;uniform highp sampler2DArray ptex;uniform float tm,day,dusk;uniform vec4 MO[NM],MA[NM];out vec4 frag;
 ${LIGHTS}
 #define MAPR ${mapv('runner')}
 #define LYR ${props.maps.runner[0].toFixed(1)}
@@ -7711,7 +7839,7 @@ void main(){vec3 w=w_;if(w.y<-.0005)w.z+=3.06;bool stair=w.x<-1.99&&w.y>37.&&w.z
   float chip=smoothstep(.73,.77,fbm(p*vec2(19.,23.)+t*3.)+.15*smoothstep(.5,.0,w.z));base=mix(base,vec3(.34,.165,.115)*(.7+.5*t),chip*.55);
   base=mix(base,base*vec3(.62,.58,.52),smoothstep(.62,.80,fbm(p*vec2(1.1,.7)+4.))*.45);gloss=mix(.05,.20,dado);sh=22.;}
  else if(k==52){vec2 p=abs(N.z)>.5?w_.xy:vec2(w_.z*1.3+w_.x,w_.y);float id=floor(p.x/.13),e=min(fract(p.x/.13),1.-fract(p.x/.13))*.13,g=fbm(vec2(p.y*1.6+id*7.1,p.x*30.));base=vec3(.42,.325,.225)*(.66+.5*g)*(.86+.24*h(vec2(id,5.)));
-  if(abs(N.z)>.5){base*=.5+.5*smoothstep(0.,.004,e);float wear=smoothstep(.62,.10,abs(w_.y-38.2));base=mix(base*vec3(.80,.76,.72),base*vec3(1.22,1.18,1.12),wear);}gloss=.10;sh=20.;}
+  if(abs(N.z)>.5){base*=.5+.5*smoothstep(0.,.004,e);float wear=smoothstep(.62,.10,abs(w_.y-38.2));base=mix(base*vec3(.80,.76,.72),base*vec3(1.22,1.18,1.12),wear);}gloss=.10;sh=20.;}${CARROW_GLSL}
  float ao=(.5+.5*smoothstep(0.,.5,w.z))*(.62+.38*smoothstep(0.,.45,3.3-w.z));bool open=(w.x>0.&&w.y>21.&&w.y<29.)||(w.x<0.&&w.y<7.);if(abs(N.z)>.5&&abs(w.x)<1.8&&!open)ao*=.62+.38*smoothstep(0.,.5,1.8-abs(w.x));
  if(k==2||k==31||k==33||k==15){for(int i=0;i<NC;i++){float d=length(w.xy-chars[i].xy);ao*=1.-.5*smoothstep(.42,.06,d);}
   emit+=base*mix(vec3(.5,.62,1.)*.6,vec3(1.5,1.22,.82)*1.25,day)*moon(w.xy)*step(-.05,w.z);}
@@ -7777,18 +7905,20 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base
  vec3 col=base*(vec3(.15,.14,.165)+d*.95)+sp*gloss+base*rim*.25*d;frag=vec4(grade(col,w,eye),1.);}`);
 const glowPr=program(`layout(location=0) in vec2 a;uniform mat4 vp;uniform vec3 pos,rt,upv;uniform float size;out vec2 q;void main(){q=a;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*size,1.);}`,
 `in vec2 q;uniform vec3 colr;out vec4 frag;void main(){float d=length(q);frag=vec4(colr*(.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),1.);}`);
-props.build(program,LIGHTS);
+props.build((v,f)=>program(carrowVS(v),f),LIGHTS);
 // depth only: for the pass that runs before the room is shaded (so no wall behind a wall is ever lit), and for the shadow maps
-const zPr=program('layout(location=0) in vec3 a;uniform mat4 vp;invariant gl_Position;void main(){gl_Position=vp*vec4(a,1.);}','out vec4 frag;void main(){frag=vec4(0.);}');
+const zP2=program(carrowVS('layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec3 c;uniform mat4 vp;out vec3 w,n,uv;invariant gl_Position;void main(){w=a;n=b;uv=c;gl_Position=vp*vec4(a,1.);}'),'in vec3 w,n,uv;out vec4 frag;void main(){frag=vec4(0.);}');
+const zPr=program(`layout(location=0) in vec3 a;layout(location=3) in float d;uniform mat4 vp;invariant gl_Position;${CARROW_CUT}
+void main(){gl_Position=int(d+.5)>=100&&carrow>.5?vec4(0.,0.,-2.,1.):vp*vec4(a,1.);}`,'out vec4 frag;void main(){frag=vec4(0.);}');
 // The lamps and the furniture do not move, so every lamp's six shadow pictures are drawn once, at the start.
 const shTex=gl.createTexture();
-function bakeShadows(){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D_ARRAY,shTex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.DEPTH_COMPONENT16,SRES,SRES,NL*6);
+function bakeShadows(){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D_ARRAY,shTex);if(!shTex.made){gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.DEPTH_COMPONENT16,SRES,SRES,NL*6);shTex.made=1}
  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v);
  const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.viewport(0,0,SRES,SRES);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);gl.useProgram(zPr.p);
  const A=(SF+SN)/(SF-SN),B=-2*SF*SN/(SF-SN),AX=[[0,1,2,1],[0,1,2,-1],[1,0,2,1],[1,0,2,-1],[2,0,1,1],[2,0,1,-1]];
  lamps.forEach((l,i)=>AX.forEach(([m,s,t,g],f)=>{gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,shTex,0,i*6+f);gl.clear(gl.DEPTH_BUFFER_BIT);
   const M=new Float32Array(16);M[s*4]=1/SK;M[t*4+1]=1/SK;M[m*4+2]=g*A;M[m*4+3]=g;M[12]=-l.p[s]/SK;M[13]=-l.p[t]/SK;M[14]=-g*A*l.p[m]+B;M[15]=-g*l.p[m];
-  gl.uniformMatrix4fv(zPr.u.vp,false,M);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,castCount);props.depth()}));
+  gl.uniformMatrix4fv(zPr.u.vp,false,M);gl.uniform1f(zPr.u.carrow,CARROW);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,castCount);gl.useProgram(zP2.p);gl.uniformMatrix4fv(zP2.u.vp,false,M);gl.uniform1f(zP2.u.carrow,CARROW);props.depth();gl.useProgram(zPr.p)}));
  gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);gl.activeTexture(gl.TEXTURE0)}
 const glowVao=gl.createVertexArray();gl.bindVertexArray(glowVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 
@@ -7837,7 +7967,7 @@ const strideW=(wr,c)=>{const d=(CROWD[c&&c.model]||W_M||M_M).info.dist;return (d
 function setPoseW(c){const S=CROWD[c.model];if(c.actor){c.actor.matrices(S.pose);if(c.build)buildW(S,c.build);return}S.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(S,c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(S,c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW(S,'walk',c.ph,c.w[1]/s);sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)buildW(S,c.build);if(c.nod)nodW(S,c.nod,c.loll||0);if(c.lie)lieW(S,c.lie)}
 function rotW(S,b,ax,a,pv=b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,par=S.info.parents,q=B[pv],o=pv*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),u=ax==='x'?[1,2]:ax==='y'?[0,2]:[0,1];
  for(let n=Math.max(b,0);n<N.length;n++){if(b>=0){let j=n;while(j>b)j=par[j];if(j!==b)continue}const e=n*12;for(let k=0;k<4;k++){const v=[0,1,2].map(r=>P[e+r*4+k]-(k===3?c[r]:0)),x=v[u[0]],y=v[u[1]];v[u[0]]=x*ca-y*sa;v[u[1]]=x*sa+y*ca;for(let r=0;r<3;r++)P[e+r*4+k]=v[r]+(k===3?c[r]:0)}}}
-function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);
+function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);if(L.lift)rotW(S,I('Spine'),'x',L.lift);if(L.feet)for(const f of ['Foot.L','Foot.R'])rotW(S,I(f),'x',L.feet);if(L.legs){rotW(S,I('Thigh.L'),'x',L.legs[0]);rotW(S,I('Thigh.R'),'x',L.legs[1])}if(L.splay)for(const f of ['L','R'])rotW(S,I('Thigh.'+f),'z',f==='L'?-L.splay:L.splay);if(L.tuck){rotW(S,I('UpperArm.L'),'y',-L.tuck);rotW(S,I('UpperArm.R'),'y',L.tuck)}if(L.back)for(const f of ['L','R'])rotW(S,I('UpperArm.'+f),'x',L.back*(f===s?1.4:1));
  if(L.arm){const [f,w,el]=L.arm,U=I('UpperArm.'+s);rotW(S,U,'x',-f);rotW(S,U,'y',s==='R'?-w:w);rotW(S,I('Forearm.'+s),'x',-el)}
  rotW(S,-1,'x',-Math.PI/2,h);if(L.roll)rotW(S,-1,'y',L.roll,h)}
 function nodW(S,a,b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,i=N.indexOf('Neck'),q=B[i],o=i*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -7907,6 +8037,7 @@ function art(heroImg){const c=document.createElement('canvas');c.width=c.height=
  x.save();x.translate(0,1024);let g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'#3d2410');g.addColorStop(1,'#22130a');x.fillStyle=g;x.fillRect(0,0,1024,740);x.strokeStyle='#c9a24a';x.lineWidth=8;x.strokeRect(28,28,968,680);x.fillStyle='#c9a24a';serif(110);x.fillText(HOUSE.toUpperCase(),512,210);serif(60,'normal');x.fillText('Second Floor',512,360);x.fillText(HOUSE==='North Hall'?'Rooms 201 – 210':'Rooms 1 – 10',512,470);serif(44,'italic');x.fillText('Lights out at ten',512,610);x.restore();
 
  doors.forEach((d,i)=>{x.save();x.translate(i*128,1792);x.fillStyle='#3a260d';x.fillRect(0,0,128,64);const gg=x.createLinearGradient(0,0,0,64);gg.addColorStop(0,'#d9b862');gg.addColorStop(1,'#8f6d28');x.fillStyle=gg;x.beginPath();x.ellipse(64,32,58,27,0,0,7);x.fill();x.fillStyle='#2a1a06';serif(34);x.fillText(HOUSE==='North Hall'?d.n:CARROW_NO[d.n]||d.n,64,34);x.restore()});
+ if(HOUSE!=='North Hall')carrowArt(x);
  return c}
 const tex=(im,rep)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return t};
@@ -8018,10 +8149,10 @@ function draw(){ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1
  const common=(pr,me=-1)=>{gl.useProgram(pr.p);gl.uniform4fv(pr.u.CH,CHv);gl.uniform1i(pr.u.me,me);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D_ARRAY,shTex);gl.uniform1i(pr.u.shm,4);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
  // nearest surfaces first, without colour; then only those are shaded
  // The small offset pushes this pass a hair away from the eye: on Metal the two programs' depths are not bit-equal even with `invariant`, which tore black holes in the walls.
- if(preOn){gl.useProgram(zPr.p);gl.uniformMatrix4fv(zPr.u.vp,false,vp);gl.colorMask(false,false,false,false);if(preOff){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4)}gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,solidCount);props.depth();gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true)}gl.depthFunc(gl.LEQUAL);
- common(hallPr);{const a=new Float32Array(NC*3).fill(99);chars.forEach((k,i)=>k.gone||a.set([k.x,k.y,0],i*3));gl.uniform3fv(hallPr.u.chars,a)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,props.tex);gl.uniform1i(hallPr.u.ptex,1);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,damaskTex);gl.uniform1i(hallPr.u.damask,5);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.day,day);gl.uniform1f(hallPr.u.dusk,dusk);lastVP=vp;gl.uniform4fv(hallPr.u.MO,MOv);gl.uniform4fv(hallPr.u.MA,MAv);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
+ if(preOn){gl.useProgram(zPr.p);gl.uniformMatrix4fv(zPr.u.vp,false,vp);gl.uniform1f(zPr.u.carrow,CARROW);gl.colorMask(false,false,false,false);if(preOff){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4)}gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,solidCount);gl.useProgram(zP2.p);gl.uniformMatrix4fv(zP2.u.vp,false,vp);gl.uniform1f(zP2.u.carrow,CARROW);props.depth();gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true)}gl.depthFunc(gl.LEQUAL);
+ common(hallPr);{const a=new Float32Array(NC*3).fill(99);chars.forEach((k,i)=>k.gone||a.set([k.x,k.y,0],i*3));gl.uniform3fv(hallPr.u.chars,a)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,props.tex);gl.uniform1i(hallPr.u.ptex,1);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,damaskTex);gl.uniform1i(hallPr.u.damask,5);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.carrow,CARROW);gl.uniform1f(hallPr.u.day,day);gl.uniform1f(hallPr.u.dusk,dusk);lastVP=vp;gl.uniform4fv(hallPr.u.MO,MOv);gl.uniform4fv(hallPr.u.MA,MAv);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,solidCount);ENV.drawLeaves();
- common(props.pr);props.draw();props.shadows(vp);
+ common(props.pr);gl.uniform1f(props.pr.u.carrow,CARROW);props.draw();props.shadows(vp);
  // the flames are light, so they are added on top
  common(hallPr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,solidCount,hallCount-solidCount);gl.depthMask(true);gl.disable(gl.BLEND);
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
@@ -8044,7 +8175,7 @@ function reset(){state='play';handing=false;$('end').style.opacity=0;$('title').
 // he is on the stairs (or at his door, in the afternoon): hand over to the next scene. Sign13 does it when it is there and knows what follows; otherwise this page's own end card
 function leaveFloor(){if(state==='done')return;state='done';MODE.leave&&MODE.leave();if(window.Sign13&&!testing&&Sign13.goal()){handing=true;return}$('end').style.opacity=1}
 let lastVP=null;let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}
-ENV.booting=(async()=>{const im=ENV.heroImage();atlasTex=ENV.heroAtlas(()=>tex(im));await loadCrowd(tex);decorTex=tex(art(im));ENV.house=n=>{if(HOUSE===n)return;HOUSE=n;gl.deleteTexture(decorTex);decorTex=tex(art(im))};await props.load();
+ENV.booting=(async()=>{const im=ENV.heroImage();atlasTex=ENV.heroAtlas(()=>tex(im));await loadCrowd(tex);decorTex=tex(art(im));ENV.house=n=>{if(HOUSE===n)return;HOUSE=n;const was=CARROW;CARROW=n==='North Hall'?0:1;gl.deleteTexture(decorTex);decorTex=tex(art(im));if(was!==CARROW&&shTex.made)bakeShadows()};await props.load();
  {const d=new Image;d.src=DATA.damask;await d.decode();damaskTex=tex(d);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.MIRRORED_REPEAT)}bakeShadows();G.length=GN.length=GF.length=0;
  const S=window.Sign13;if(S&&!testing)S.boot({manual:true});
  const step=null;MODE=step&&step.id==='hall'?AFTERNOON:NIGHT;MODE.setup();place(START.x,START.y,START.h,START.yaw);
@@ -8336,19 +8467,22 @@ function bed(o,sx,f){at(o,0,()=>{for(const x of [0,.94]){box(x,0,0,x+.06,.06,1.0
   solid(.04,.05,.19,.97,2.01,.49);solid(.03,.01,.2,.97,.05,.94);solid(.03,2.01,.2,.97,2.05,.6)},0,sx)}
 // a duvet on the bed from y0 to y1, hanging drop over the open side; it is puffed in the middle, creased, rolled at its top edge,
 // and pressed flat round dent = [x, y, rx, ry] where someone is sitting on it
-function duvet(y0,y1,drop,uv,sd,amp=.02,roll=.05,skew=0,dent=null){surf(24,32,(u,v)=>{const L=.93+drop,s=u*L,R=.06;let y=mix(y0,y1,v)+skew*(u-.5),X,Z,top=1;
+function duvet(y0,y1,drop,uv,sd,amp=.02,roll=.05,skew=0,dent=null,body=null){surf(24,32,(u,v)=>{const L=.93+drop,s=u*L,R=.06;let y=mix(y0,y1,v)+skew*(u-.5),X,Z,top=1;
   if(s<.93){X=.03+s;Z=.56+.035*sqrt(sin(PI*s/.93))}else{const t=s-.93;top=0;if(t<R*PI/2){const a=t/R;X=.96+R*sin(a);Z=.56-R+R*cos(a)}else{X=.96+R;Z=.56-R-(t-R*PI/2)}}
   const e=sst(0,.08,v)*sst(0,.06,1-v),cr=amp*(ridge(3.4*X+2.2*y+sd)+.7*ridge(-2.6*X+4.1*y+1.7*sd)+.5*nz(X*5+sd,y*4));
-  if(top){Z=.505+(Z-.505+cr+roll*exp(-(((v-.1)/.055)**2)))*sqrt(e);if(dent)Z=mix(Z,.512,exp(-(((X-dent[0])/dent[2])**2+((y-dent[1])/dent[3])**2)))}else{X+=.6*cr+.012*sin(y*13+sd)*sst(0,.2,.56-Z);Z-=.02*(1-e)}return [X,y,Z]},8,uv)}
+  if(top){Z=.505+(Z-.505+cr+roll*exp(-(((v-.1)/.055)**2)))*sqrt(e);if(dent)Z=mix(Z,.512,exp(-(((X-dent[0])/dent[2])**2+((y-dent[1])/dent[3])**2)));if(body)Z+=body(X,y)}else{X+=.6*cr+.012*sin(y*13+sd)*sst(0,.2,.56-Z);Z-=.02*(1-e)}return [X,y,Z]},8,uv)}
 function pillow(c,yaw,m=ART.linen){at(c,yaw,()=>blob([0,0,0],[.33,.21,.085],8,m,.55,.035,-9,16,10),0)}
 // Eli's bed, west wall: duvet shoved down where he has been sitting on it, a book left open
 bed([.04,.16,0],1,()=>{pillow([.48,.34,.585],.12);duvet(.62,1.99,.26,ART.navy,1.3,.034,.06,.1,[.84,1.34,.26,.3]);
  at([.5,1.72,.615],.5,()=>blob([0,0,0],[.26,.19,.045],8,ART.tartan,.5,.05,-9,14,8));
  at([.34,.82,.6],-.4,()=>{cbox(-.1,-.07,0,.1,.07,.012,'bk1');pz(.0125,-.095,-.065,.095,.065,8,C('paper'))})});
 // Charlie's bed, east wall: not made since Tuesday
-bed([RW-.04,.16,0],-1,()=>{pillow([.5,.3,.585],-.3);duvet(.5,1.96,.34,ART.check,4.1,.042,.05,-.22);
+const ASLEEP=(()=>{try{const s=Sign13.mission.step();return !!s&&(s.id==='sat-home'||s.id==='sat-bed')}catch(e){return false}})();
+const SLEEPER=(X,y)=>{const T=SLEEPER.T;let h=0;for(let i=1;i<T.length;i++)if(y<T[i][0]){const a=T[i-1],b=T[i];h=mix(a[1],b[1],sst(a[0],b[0],y));break}const c=SLEEPER.x,w=mix(.32,.26,sst(1.1,1.5,y));return h*exp(-(((X-c)/w)**2))};
+SLEEPER.x=.5;SLEEPER.T=[[.4,0],[.6,.19],[.9,.2],[1.1,.18],[1.3,.19],[1.5,.16],[1.72,.14],[1.84,.24],[1.96,.23]];
+bed([RW-.04,.16,0],-1,()=>{pillow([.5,.3,.585],-.3);duvet(.5,1.96,.34,ART.check,4.1,ASLEEP?.026:.042,.05,-.22,null,ASLEEP?SLEEPER:null);if(!ASLEEP){
  blob([.42,1.5,.62],[.22,.17,.06],8,ART.marl,.8,.12,-9,12,8);at([.6,.95,.63],.7,()=>pz(0,-.105,-.14,.105,.14,8,ART.mag));
- blob([.3,.62,.6],[.2,.13,.05],8,ART.denim,.7,.15,-9,12,8)});
+ blob([.3,.62,.6],[.2,.13,.05],8,ART.denim,.7,.15,-9,12,8)}});
 // things kept under the beds
 cbox(.2,.7,0,.85,1.5,.17,'dtan');box(.2,.9,.17,.85,.93,.175,5);cbox(3.4,1.1,0,4.0,1.9,.15,'navy');shoe([3.3,.9,0],1.9,'dgrey','black');
 
@@ -8675,7 +8809,7 @@ const strideW=(wr,c)=>{const d=(CROWD[c&&c.model]||W_M||M_M).info.dist;return (d
 function setPoseW(c){const S=CROWD[c.model];if(c.actor){c.actor.matrices(S.pose);if(c.build)buildW(S,c.build);return}S.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(S,c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(S,c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW(S,'walk',c.ph,c.w[1]/s);sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)buildW(S,c.build);if(c.nod)nodW(S,c.nod,c.loll||0);if(c.lie)lieW(S,c.lie)}
 function rotW(S,b,ax,a,pv=b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,par=S.info.parents,q=B[pv],o=pv*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),u=ax==='x'?[1,2]:ax==='y'?[0,2]:[0,1];
  for(let n=Math.max(b,0);n<N.length;n++){if(b>=0){let j=n;while(j>b)j=par[j];if(j!==b)continue}const e=n*12;for(let k=0;k<4;k++){const v=[0,1,2].map(r=>P[e+r*4+k]-(k===3?c[r]:0)),x=v[u[0]],y=v[u[1]];v[u[0]]=x*ca-y*sa;v[u[1]]=x*sa+y*ca;for(let r=0;r<3;r++)P[e+r*4+k]=v[r]+(k===3?c[r]:0)}}}
-function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);
+function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);if(L.lift)rotW(S,I('Spine'),'x',L.lift);if(L.feet)for(const f of ['Foot.L','Foot.R'])rotW(S,I(f),'x',L.feet);if(L.legs){rotW(S,I('Thigh.L'),'x',L.legs[0]);rotW(S,I('Thigh.R'),'x',L.legs[1])}if(L.splay)for(const f of ['L','R'])rotW(S,I('Thigh.'+f),'z',f==='L'?-L.splay:L.splay);if(L.tuck){rotW(S,I('UpperArm.L'),'y',-L.tuck);rotW(S,I('UpperArm.R'),'y',L.tuck)}if(L.back)for(const f of ['L','R'])rotW(S,I('UpperArm.'+f),'x',L.back*(f===s?1.4:1));
  if(L.arm){const [f,w,el]=L.arm,U=I('UpperArm.'+s);rotW(S,U,'x',-f);rotW(S,U,'y',s==='R'?-w:w);rotW(S,I('Forearm.'+s),'x',-el)}
  rotW(S,-1,'x',-Math.PI/2,h);if(L.roll)rotW(S,-1,'y',L.roll,h)}
 function nodW(S,a,b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,i=N.indexOf('Neck'),q=B[i],o=i*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -9407,7 +9541,7 @@ const strideW=(wr,c)=>{const d=(CROWD[c&&c.model]||W_M||M_M).info.dist;return (d
 function setPoseW(c){const S=CROWD[c.model];if(c.actor){c.actor.matrices(S.pose);if(c.build)buildW(S,c.build);return}S.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(S,c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(S,c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW(S,'walk',c.ph,c.w[1]/s);sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)buildW(S,c.build);if(c.nod)nodW(S,c.nod,c.loll||0);if(c.lie)lieW(S,c.lie)}
 function rotW(S,b,ax,a,pv=b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,par=S.info.parents,q=B[pv],o=pv*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),u=ax==='x'?[1,2]:ax==='y'?[0,2]:[0,1];
  for(let n=Math.max(b,0);n<N.length;n++){if(b>=0){let j=n;while(j>b)j=par[j];if(j!==b)continue}const e=n*12;for(let k=0;k<4;k++){const v=[0,1,2].map(r=>P[e+r*4+k]-(k===3?c[r]:0)),x=v[u[0]],y=v[u[1]];v[u[0]]=x*ca-y*sa;v[u[1]]=x*sa+y*ca;for(let r=0;r<3;r++)P[e+r*4+k]=v[r]+(k===3?c[r]:0)}}}
-function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);
+function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);if(L.lift)rotW(S,I('Spine'),'x',L.lift);if(L.feet)for(const f of ['Foot.L','Foot.R'])rotW(S,I(f),'x',L.feet);if(L.legs){rotW(S,I('Thigh.L'),'x',L.legs[0]);rotW(S,I('Thigh.R'),'x',L.legs[1])}if(L.splay)for(const f of ['L','R'])rotW(S,I('Thigh.'+f),'z',f==='L'?-L.splay:L.splay);if(L.tuck){rotW(S,I('UpperArm.L'),'y',-L.tuck);rotW(S,I('UpperArm.R'),'y',L.tuck)}if(L.back)for(const f of ['L','R'])rotW(S,I('UpperArm.'+f),'x',L.back*(f===s?1.4:1));
  if(L.arm){const [f,w,el]=L.arm,U=I('UpperArm.'+s);rotW(S,U,'x',-f);rotW(S,U,'y',s==='R'?-w:w);rotW(S,I('Forearm.'+s),'x',-el)}
  rotW(S,-1,'x',-Math.PI/2,h);if(L.roll)rotW(S,-1,'y',L.roll,h)}
 function nodW(S,a,b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,i=N.indexOf('Neck'),q=B[i],o=i*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -10391,7 +10525,7 @@ const strideW=(wr,c)=>{const d=(CROWD[c&&c.model]||W_M||M_M).info.dist;return (d
 function setPoseW(c){const S=CROWD[c.model];if(c.actor){c.actor.matrices(S.pose);if(c.build)buildW(S,c.build);return}S.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(S,c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(S,c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW(S,'walk',c.ph,c.w[1]/s);sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)buildW(S,c.build);if(c.nod)nodW(S,c.nod,c.loll||0);if(c.lie)lieW(S,c.lie)}
 function rotW(S,b,ax,a,pv=b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,par=S.info.parents,q=B[pv],o=pv*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),u=ax==='x'?[1,2]:ax==='y'?[0,2]:[0,1];
  for(let n=Math.max(b,0);n<N.length;n++){if(b>=0){let j=n;while(j>b)j=par[j];if(j!==b)continue}const e=n*12;for(let k=0;k<4;k++){const v=[0,1,2].map(r=>P[e+r*4+k]-(k===3?c[r]:0)),x=v[u[0]],y=v[u[1]];v[u[0]]=x*ca-y*sa;v[u[1]]=x*sa+y*ca;for(let r=0;r<3;r++)P[e+r*4+k]=v[r]+(k===3?c[r]:0)}}}
-function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);
+function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);if(L.lift)rotW(S,I('Spine'),'x',L.lift);if(L.feet)for(const f of ['Foot.L','Foot.R'])rotW(S,I(f),'x',L.feet);if(L.legs){rotW(S,I('Thigh.L'),'x',L.legs[0]);rotW(S,I('Thigh.R'),'x',L.legs[1])}if(L.splay)for(const f of ['L','R'])rotW(S,I('Thigh.'+f),'z',f==='L'?-L.splay:L.splay);if(L.tuck){rotW(S,I('UpperArm.L'),'y',-L.tuck);rotW(S,I('UpperArm.R'),'y',L.tuck)}if(L.back)for(const f of ['L','R'])rotW(S,I('UpperArm.'+f),'x',L.back*(f===s?1.4:1));
  if(L.arm){const [f,w,el]=L.arm,U=I('UpperArm.'+s);rotW(S,U,'x',-f);rotW(S,U,'y',s==='R'?-w:w);rotW(S,I('Forearm.'+s),'x',-el)}
  rotW(S,-1,'x',-Math.PI/2,h);if(L.roll)rotW(S,-1,'y',L.roll,h)}
 function nodW(S,a,b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,i=N.indexOf('Neck'),q=B[i],o=i*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -11340,7 +11474,7 @@ const strideW=(wr,c)=>{const d=(CROWD[c&&c.model]||W_M||M_M).info.dist;return (d
 function setPoseW(c){const S=CROWD[c.model];if(c.actor){c.actor.matrices(S.pose);if(c.build)buildW(S,c.build);return}S.pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;sampleW(S,c.clip,c.idle,c.w[0]/s*m);if(m<1)sampleW(S,c.clip0,c.idle0,c.w[0]/s*(1-m));sampleW(S,'walk',c.ph,c.w[1]/s);sampleW(S,'run',c.ph,c.w[2]/s);for(const l of c.lay||[]){const w=min(1,l.w),P=S.pose;if(w<=0)continue;for(let i=0;i<P.length;i++)P[i]*=1-w;sampleW(S,l.clip,l.t/(S.info.dur[l.clip]||4),w)}if(c.build)buildW(S,c.build);if(c.nod)nodW(S,c.nod,c.loll||0);if(c.lie)lieW(S,c.lie)}
 function rotW(S,b,ax,a,pv=b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,par=S.info.parents,q=B[pv],o=pv*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),u=ax==='x'?[1,2]:ax==='y'?[0,2]:[0,1];
  for(let n=Math.max(b,0);n<N.length;n++){if(b>=0){let j=n;while(j>b)j=par[j];if(j!==b)continue}const e=n*12;for(let k=0;k<4;k++){const v=[0,1,2].map(r=>P[e+r*4+k]-(k===3?c[r]:0)),x=v[u[0]],y=v[u[1]];v[u[0]]=x*ca-y*sa;v[u[1]]=x*sa+y*ca;for(let r=0;r<3;r++)P[e+r*4+k]=v[r]+(k===3?c[r]:0)}}}
-function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);
+function lieW(S,L){const N=S.info.bone_names,I=n=>N.indexOf(n),s=L.side||'R',h=I('Hips');if(L.turn)rotW(S,I('Neck'),'z',L.turn);if(L.lift)rotW(S,I('Spine'),'x',L.lift);if(L.feet)for(const f of ['Foot.L','Foot.R'])rotW(S,I(f),'x',L.feet);if(L.legs){rotW(S,I('Thigh.L'),'x',L.legs[0]);rotW(S,I('Thigh.R'),'x',L.legs[1])}if(L.splay)for(const f of ['L','R'])rotW(S,I('Thigh.'+f),'z',f==='L'?-L.splay:L.splay);if(L.tuck){rotW(S,I('UpperArm.L'),'y',-L.tuck);rotW(S,I('UpperArm.R'),'y',L.tuck)}if(L.back)for(const f of ['L','R'])rotW(S,I('UpperArm.'+f),'x',L.back*(f===s?1.4:1));
  if(L.arm){const [f,w,el]=L.arm,U=I('UpperArm.'+s);rotW(S,U,'x',-f);rotW(S,U,'y',s==='R'?-w:w);rotW(S,I('Forearm.'+s),'x',-el)}
  rotW(S,-1,'x',-Math.PI/2,h);if(L.roll)rotW(S,-1,'y',L.roll,h)}
 function nodW(S,a,b){const P=S.pose,N=S.info.bone_names,B=S.info.bind,i=N.indexOf('Neck'),q=B[i],o=i*12,M=r=>P[o+r*4]*q[0]+P[o+r*4+1]*q[1]+P[o+r*4+2]*q[2]+P[o+r*4+3],c=[M(0),M(1),M(2)],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
@@ -12684,7 +12818,7 @@ window.Saturday=Saturday;
 const BlackTie=(()=>{
  const K=Afternoon.kit,{far2,ease,said}=K,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r)),flag=(k,v)=>v===undefined?$S.flag(k):($S.flag(k,v),$S.save());
  const on=()=>!!director.bt,DL=()=>window.Sign13Data.dialogue;
- let R=null,H=null,Y=null,leaf_=null,mode='north';
+ let R=null,H=null,Y=null,leaf_=null,mode='north',carrowL=null;
  const pose=(k,clip)=>{if(k&&k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};
  const look=(S,n,as)=>({...S.castLook(n),as:as||n.replace(/_(night|tux|shirt)$/,''),gone:0});
 
@@ -12724,7 +12858,7 @@ const BlackTie=(()=>{
   go(mrsC,[[-19.4,1.0],[-17.5,1.6],[-9.5,1.6],[-5.3,2.2],[-5.3,18.6],[-6.6,19.6]],0,1.15).then(()=>{mrsC.gone=1;doorSound('close',{gain:.25})})}
 
  // ================= Room 207: Darius, Charlie, Julian, and a hanger =================
- const RV={all:{eye:[5.75,1.05,1.72],at:[3.55,4.35,1.15],fov:1.0},closet:{eye:[3.75,2.55,1.62],at:[2.6,5.1,1.25],fov:.85},tie:{eye:[5.65,3.5,1.6],at:[4.0,3.58,1.42],fov:.72},boys:{eye:[3.3,3.2,1.5],at:[5.4,1.3,1.0],fov:.95}};
+ const RV={all:{eye:[5.75,1.05,1.72],at:[3.55,4.35,1.15],fov:1.0},closet:{eye:[3.75,2.55,1.62],at:[2.6,5.1,1.25],fov:.85},tie:{eye:[5.65,3.5,1.6],at:[4.0,3.58,1.42],fov:.72},boys:{eye:[3.3,3.2,1.5],at:[5.4,1.3,1.0],fov:.95},change:{eye:[5.35,1.6,1.62],at:[3.25,4.25,1.05],fov:.98}};
  let B=null;
  function friends(){if(B||!R)return;const L=[R.npcs,R.chars],put=(n,as,x,y,h,clip)=>{const k=Object.assign(R.makeChar(x,y,h,look(R,n,as)),{home:h,clip,still:1,led:1});for(const l of L)l.push(k);return k};
   B={CHARLIE:R.npcs[0],DARIUS:put('darius','darius',2.72,3.9,1.45,'idle'),JULIAN:put('julian_night','julian',4.62,1.2,-.85,'idle')};
@@ -12747,18 +12881,42 @@ const BlackTie=(()=>{
    else if(!said('sat-julian-calls')&&far2(p,4.1,5.5)<1.25&&!K.talking){K.talk('sat-julian-calls',{JULIAN:B.JULIAN});return null}}
   if(!K.talking&&D.r7&&!D.r7.to&&far2(p,4.1,5.5)<1.5&&!scenes.hall.open.length&&(stp()!=='bt-hanger'||said('sat-julian-calls'))&&stp()!=='bt-dressed'){D.r7.d.shut=false;D.r7.swing(1);doorSound('open',{gain:.45})}
   return t}
- // back with the tux: Fitz's texts, a minute out of sight by the wardrobe, then Darius does the tie
+ // ---------- the screen he changes behind: Darius has stood Charlie's folding screen across the corner between the wardrobe and the door (three oak-framed panels of red
+ // cloth, the room's own materials). He goes in from the door side; once he has changed, his sweater is over the top of it and the empty hanger hangs on the end post.
+ // Leaves of the room, shown from the time he comes back with the tux ----------
+ const SCR=[[3.0,4.05],[3.62,4.1],[3.84,4.64]],SPOT=[3.38,4.5];
+ let screenL=null,drapeL=null,hangL=null,draped=false;
+ // what it blocks, for his centre, while it stands
+ const SCRB=[[2.88,3.93,3.74,4.22],[3.5,3.98,3.86,4.4],[3.62,4.35,3.96,4.72]];
+ function screenGeo(){const V=[],seg=(a,b,f)=>{const u=[b[0]-a[0],b[1]-a[1],0],L=Math.hypot(u[0],u[1]),d=[u[0]/L,u[1]/L,0],n=[-d[1],d[0],0],c=[(a[0]+b[0])/2,(a[1]+b[1])/2];f(c,d,n,L)};
+  for(let i=0;i<SCR.length-1;i++)seg(SCR[i],SCR[i+1],(c,d,n,L)=>{const A=k=>d.map(v=>v*k),N=k=>n.map(v=>v*k),P=(t,z)=>[c[0]+d[0]*t,c[1]+d[1]*t,z];
+   for(const t of [-L/2+.022,L/2-.022]){slab(V,P(t,.89),A(.02),N(.02),[0,0,.87],13);slab(V,P(t,.012),A(.03),N(.05),[0,0,.012],13);slab(V,P(t,1.772),A(.026),N(.026),[0,0,.012],13)}
+   for(const z of [.17,1.71])slab(V,P(0,z),A(L/2-.04),N(.016),[0,0,.022],13);slab(V,P(0,.94),A(L/2-.04),N(.006),[0,0,.75],28);
+   for(const z of [.6,1.28])for(const t of [-L/2+.022,L/2-.022])slab(V,P(t,z),A(.026),N(.026),[0,0,.025],5)});return V}
+ // the navy sweater over the top of the first panel, down both faces
+ function drapeGeo(){const V=[],a=SCR[0],b=SCR[1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L,0],n=[-d[1],d[0],0],m=[a[0]+d[0]*L*.55,a[1]+d[1]*L*.55];
+  slab(V,[m[0],m[1],1.735],d.map(v=>v*.19),n.map(v=>v*.034),[0,0,.014],14);
+  for(const s of [-1,1])slab(V,[m[0]+n[0]*.034*s+d[0]*.02*s,m[1]+n[1]*.034*s+d[1]*.02*s,s<0?1.55:1.6],d.map(v=>v*(s<0?.18:.15)),n.map(v=>v*.012),[0,0,s<0?.18:.13],14);return V}
+ // the empty hanger on the end post, on the outside
+ function hangGeo(){const V=[],e=SCR[2],n=[.93,-.37];const q=[e[0]+n[0]*.05,e[1]+n[1]*.05];
+  slab(V,[q[0],q[1],1.6],[-n[1]*.2,n[0]*.2,0],[n[0]*.012,n[1]*.012,0],[0,0,.014],13);slab(V,[q[0],q[1],1.62],[-n[1]*.17,n[0]*.17,0],[n[0]*.01,n[1]*.01,0],[0,0,.008],13);
+  slab(V,[e[0]+n[0]*.028,e[1]+n[1]*.028,1.7],[.004,0,0],[0,.004,0],[0,0,.08],5);return V}
+ // back with the tux: Fitz's texts, then behind the screen with it while the camera stays on the room, and out again dressed; then Darius does the tie
  async function dressed(){busy=true;$S.mission.objective(null);const p=R.player;await wait(600);go(p,[[4.2,4.3]],PI,1);cam(RV.all,1.8);
-  await wait(700);await $S.phone.receiveScript('fitz-tux');await wait(1200);
-  // he changes by the wardrobe while the picture is on the other two
-  cam(RV.boys,1.6);await go(p,[[3.55,4.75]],-PI/2,1);await wait(1500);director.tux=true;$S.save();await wait(900);
-  await go(p,[[4.05,3.2]],0,.9);Object.assign(B.DARIUS,{x:4.05,y:3.92,h:PI,home:PI});cam(RV.tie,1.8);await wait(1500);
+  await wait(700);await $S.phone.receiveScript('fitz-tux');await wait(900);
+  // round the end of the screen and in behind it, by the wardrobe; Darius waits by the desk
+  cam(RV.change,1.6);Object.assign(B.DARIUS,{home:.94});await go(p,[[4.14,4.92],[3.62,4.92],SPOT],PI,1);p.h=PI;
+  const s=sound();s&&s.rustle&&s.rustle(.5);await wait(1300);
+  // the sweater comes off over the top of the screen; the tux goes on
+  draped=true;s&&s.rustle&&s.rustle(.7);await wait(900);director.tux=true;$S.save();if(hangL)show(scenes.room,hangL);await wait(1400);s&&s.rustle&&s.rustle(.4);await wait(900);
+  await go(p,[[3.62,4.92],[4.14,4.92],[4.1,4.3],[4.05,3.2]],0,.9);Object.assign(B.DARIUS,{x:4.05,y:3.92,h:PI,home:PI});cam(RV.tie,1.8);await wait(1500);
   K.clock(19,15);await roomTalk('sat-dressed',{scarf(){}});
-  camBack(1.6);busy=false;$S.mission.objective('Dinner at the Beaumonts\u2019 \u00b7 eight o\u2019clock');K.clock(19,20);await wait(2600);$S.goal()}
+  // back to him from the room's side, looking at the door (the screen, his sweater over it, beyond)
+  R.cam={camYaw:.3,camPitch:.14,since:0};camBack(1.6);busy=false;$S.mission.objective('Dinner at the Beaumonts\u2019 \u00b7 eight o\u2019clock');K.clock(19,20);await wait(2600);$S.goal()}
 
  // ================= North Hall or Carrow House: who is in the hall =================
  // North Hall at half past six: a couple of boys about. Carrow House: Ashby at the foot of the stairs, Tripp and Brooks in the common room, Fitz at his door
- const G_ASH=[-7.55,-3.35,PI],G_TIE={BROOKS:[4.65,25.0,-PI/2],TRIPP:[4.05,25.0,PI/2]},G_AFTER={BROOKS:[6.2,25.0,PI/2],TRIPP:[3.35,21.55,.75]},G_FITZ=[-.85,32.5,-PI/2],G_WIN=[0,38.55,0],TUX=[-.7,31.55];
+ const G_ASH=[-7.55,-3.35,PI],G_TIE={BROOKS:[5.8,25.0,-PI/2],TRIPP:[5.2,25.0,PI/2]},G_AFTER={BROOKS:[6.2,25.0,PI/2],TRIPP:[3.35,21.55,.75]},G_FITZ=[-.85,32.5,-PI/2],G_WIN=[0,38.55,0],TUX=[-.7,31.55];
  let C=null,tux=null,sim=null,out=null,ash={up:false,t:3,writing:false},room_={ph:'wait',t:0,i:0,brooksT:5,brooksUp:0},fitz={ph:'mirror',t:0},caught=null,grace=0,busy=false;
  const hc=(n,as,[x,y,h],clip,o)=>Object.assign(H.makeChar(x,y,h,look(H,n,as)),{z:0,home:h,clip,still:1,guard:1,led:1},o);
  function northHall(){const cl=H.castLook,st=(n,at,clip,o)=>({...H.makeChar(at.x,at.y,at.h,cl(n)),z:at.z||0,still:1,clip,...o});
@@ -12766,6 +12924,7 @@ const BlackTie=(()=>{
   H.SPOTS.length=0;H.SPOTS.push({x:H.DW-.3,y:32.5,r:1.3,arc:4,label:'Open your door \u00b7 207',on:()=>H.ENV.open207(),off:()=>H.ENV.is207()});if(tux)hide(scenes.hall,tux)}
  function carrowHall(){C={ASHBY:hc('ashby','ashby',G_ASH,'idle',{z:H.FL}),BROOKS:hc('brooks_tux','brooks',G_TIE.BROOKS,'idle'),TRIPP:hc('tripp_shirt','tripp',G_TIE.TRIPP,'idle'),FITZ:hc(flag('bt.tux')?'fitz_shirt':'fitz_tux','fitz',flag('bt.tux')?G_WIN:G_FITZ,'idle')};
   if(said('sat-carrow-tie'))for(const k of ['BROOKS','TRIPP'])Object.assign(C[k],{x:G_AFTER[k][0],y:G_AFTER[k][1],h:G_AFTER[k][2],home:G_AFTER[k][2]});
+  handsOn(C.TRIPP,'tripp');handsOn(C.BROOKS,'brooks');
   H.cast(Object.values(C));H.SPOTS.length=0;ash={up:false,t:3,writing:flag('bt.ashby')==='talked'};room_={ph:said('sat-carrow-tie')?'after':'wait',t:0,i:0,brooksT:5,brooksUp:0};fitz={ph:flag('bt.tux')?'window':said('sat-carrow-dad')?'gone':'mirror',t:0};
   if(tux){if(said('sat-carrow-dad')&&!flag('bt.tux'))show(scenes.hall,tux);else hide(scenes.hall,tux)}makeSim()}
  // the stealth: a world of the second floor (the hall's own, night.js) and the ground floor's corridor; four people who see, none who walk after him
@@ -12787,6 +12946,65 @@ const BlackTie=(()=>{
   if(walking(C.TRIPP)&&room_.ph==='escort')t.range=0;
   for(const k of ['ASHBY','BROOKS','TRIPP','FITZ']){const q=G(k.toLowerCase()),c=C[k];q.x=c.x;q.y=c.y;q.h=c.h;q.lookBase=c.h}}
 
+ // ---------- hands at work: Tripp's at Brooks's collar, Brooks's chin up. The cast's clips have no such pose, so the bones are turned after the clip has been sampled:
+ // the hall reads each person's `build` just after sampling (setPoseW), and for these two that is a getter that does the cast's own build and then this ----------
+ const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]}};
+ const axisRot=(ax,an)=>{const [x,y,z]=V3.norm(ax),c=Math.cos(an),s=Math.sin(an),t=1-c;return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]};
+ const turnTo=(u,v)=>{const a=V3.norm(u),b=V3.norm(v),ax=V3.cross(a,b),s=V3.len(ax);return s<1e-6?null:axisRot(ax,Math.atan2(s,V3.dot(a,b)))};
+ const kids={};function under(S,b){const k=S.info.bone_names.join();const T=kids[k]||(kids[k]={});if(T[b])return T[b];const P=S.info.parents,out=[b];for(let i=0;i<out.length;i++)for(let j=0;j<P.length;j++)if(P[j]===out[i])out.push(j);return T[b]=out}
+ const joint=(S,b)=>{const P=S.pose,o=b*12,p=S.info.bind[b];return [0,1,2].map(r=>P[o+r*4]*p[0]+P[o+r*4+1]*p[1]+P[o+r*4+2]*p[2]+P[o+r*4+3])};
+ // turn a bone and everything under it by R about the point c (all in the model's own space)
+ function turnBones(S,b,R,c){const P=S.pose;for(const i of under(S,b)){const o=i*12,M=[0,1,2].map(r=>[P[o+r*4],P[o+r*4+1],P[o+r*4+2],P[o+r*4+3]]);
+   for(let r=0;r<3;r++){for(let j=0;j<4;j++)P[o+r*4+j]=R[r][0]*M[0][j]+R[r][1]*M[1][j]+R[r][2]*M[2][j];P[o+r*4+3]+=c[r]-(R[r][0]*c[0]+R[r][1]*c[1]+R[r][2]*c[2])}}}
+ // the cast's own build (crowd.js buildW), for the two whose `build` is taken over here
+ function buildW(S,[sh,wa,de]){const P=S.pose,N=S.info.bone_names;for(let b=0;b<N.length;b++){const n=N[b],L=/_l$/.test(n)?1:/_r$/.test(n)?-1:0,arm=/upperarm|lowerarm|hand|index|middle|ring|pinky|thumb/.test(n),leg=/thigh|calf|foot|ball/.test(n);if(/neck|Head/.test(n))continue;
+  let sx=1,sy=1,t=0;if(arm)t=L*(sh-1)*.165;else if(leg){t=L*(wa-1)*.09;sy=/thigh/.test(n)?(1+de)/2:1}else{sx=/pelvis/.test(n)?wa:/spine_01/.test(n)?wa:/spine_02/.test(n)?(sh+wa)/2:sh;sy=de}
+  const cx=1.25*(1-sx)+t,cy=.04*(1-sy);for(let r=0;r<3;r++){const o=b*12+r*4;P[o+3]+=P[o]*cx+P[o+1]*cy;P[o]*=sx;P[o+1]*=sy}}}
+ // a point of the world in somebody's model space (the hall's character matrix, people.js: x across about 1.25, -y forwards, z up, feet at -.238)
+ const SC_=1.088,toModel=(k,w)=>{const a=PI-k.h,c=Math.cos(a),s=Math.sin(a),d=[(w[0]-k.x)/SC_,(w[1]-k.y)/SC_,(w[2]-(k.z||0))/SC_];return [1.25+c*d[0]+s*d[1],-s*d[0]+c*d[1],d[2]-.238]};
+ // two bones from the shoulder to a point: the elbow out and down
+ function reach(S,side,T,w){const N=S.info.bone_names,ua=N.indexOf('UpperArm.'+side),fa=N.indexOf('Forearm.'+side),hd=N.indexOf('Hand.'+side);if(ua<0||!(w>0))return;
+  const s0=joint(S,ua),e0=joint(S,fa),h0=joint(S,hd),a=V3.len(V3.sub(e0,s0)),b=V3.len(V3.sub(h0,e0)),goal=V3.add(h0,V3.mul(V3.sub(T,h0),w));
+  let d=V3.sub(goal,s0);const dl=Math.min(V3.len(d),(a+b)*.985),u=V3.norm(d),pole=V3.norm([side==='R'?-.55:.55,.25,-1]),v=V3.norm(V3.sub(pole,V3.mul(u,V3.dot(pole,u)))),ca=(a*a+dl*dl-b*b)/(2*a*dl),sa=Math.sqrt(Math.max(0,1-ca*ca));
+  const e1=V3.add(s0,V3.add(V3.mul(u,a*ca),V3.mul(v,a*sa)));let R=turnTo(V3.sub(e0,s0),V3.sub(e1,s0));if(R)turnBones(S,ua,R,s0);
+  const h1=joint(S,hd),e2=joint(S,fa);R=turnTo(V3.sub(h1,e2),V3.sub(V3.add(s0,V3.mul(u,dl)),e2));if(R)turnBones(S,fa,R,e2)}
+ const work={tie:0,chin:0,t:0};
+ function handsOn(k,who){if(!k||k.handsOn)return;const b0=k.build;k.handsOn=1;Object.defineProperty(k,'build',{configurable:true,set(v){this._build=v},get(){const S=H&&H.CROWD&&H.CROWD[this.model];if(!S)return this._build;if(this._build)buildW(S,this._build);
+   if(who==='tripp'&&work.tie>.01&&C){const B=C.BROOKS,f=[Math.sin(B.h),Math.cos(B.h)],t=work.t,col=[B.x+f[0]*.13,B.y+f[1]*.13,1.36*(B.tall||1)],m=toModel(this,col);
+    for(const [side,x,ph] of [['R',-.045,0],['L',.045,PI]])reach(S,side,[m[0]+x+.012*Math.cos(t*7.5+ph),m[1]+.035+.008*Math.sin(t*7.5+ph),m[2]+.014*Math.sin(t*7.5+ph)],work.tie)}
+   if(who==='brooks'&&work.chin>.01){const N=S.info.bone_names,nk=N.indexOf('Neck'),hd=N.indexOf('Head');if(nk>=0){turnBones(S,nk,axisRot([1,0,0],-.1*work.chin),joint(S,nk));turnBones(S,hd,axisRot([1,0,0],-.24*work.chin),joint(S,hd))}}
+   return null}});k.build=b0}
+ function stepWork(dt){work.t+=dt;const tie=C&&room_.ph==='tie'&&!caught?1:0,chin=tie&&room_.chin?1:0;work.tie+=(tie-work.tie)*ease(tie?3:5,dt);work.chin+=(chin-work.chin)*ease(4,dt)}
+
+ // ================= the tux on its hanger, in his left hand from Fitz's door to Room 207 =================
+ // Drawn after him by each scene's own character program, as people.js draws the phone in his other hand: boxes at his left palm, hanging straight down whatever
+ // the hand does, and swinging a little as it goes. Sizes in metres: [centre, size, colour, roll about the across axis]
+ const TUXB=(()=>{const J=[.016,.016,.02],S=[.075,.075,.085],W=[.8,.8,.78],o=[];
+  // hook, and the wooden hanger's two arms sloping down from it
+  o.push([[0,0,-.035],[.007,.007,.07],[.6,.6,.62],0]);for(const s of [-1,1])o.push([[0,s*.1,-.086],[.02,.21,.026],[.30,.17,.08],-s*.2]);
+  // the jacket: shoulders following the hanger, the body, the skirt, the sleeves; the trousers folded over the bar show below
+  for(const s of [-1,1])o.push([[0,s*.125,-.15],[.05,.23,.1],J,-s*.22]);
+  o.push([[0,0,-.36],[.05,.44,.34],J,0],[[0,0,-.66],[.048,.42,.3],J,0],[[0,.218,-.44],[.056,.08,.56],J,0],[[0,-.218,-.44],[.056,.08,.56],J,0],[[0,0,-.88],[.034,.15,.16],J,0]);
+  // on both faces: the shirt and the bow tie in the opening, satin lapels down to the button
+  for(const f of [-1,1]){o.push([[f*.0265,0,-.2],[.004,.085,.17],W,0],[[f*.0285,0,-.135],[.006,.07,.026],J,0]);for(const s of [-1,1])o.push([[f*.028,s*.05,-.245],[.006,.045,.28],S,-s*.3])}return o})();
+ let tuxVao=null;const swing={a:0,v:0,p:null,vy:0,t:0};
+ const carrying=()=>on()&&!!flag('bt.tux')&&!director.tux;
+ function drawTux(h,gl,u){const S=h&&h.CROWD&&h.CROWD.e;if(!S||!u)return;const N=S.info.bone_names,hb=N.indexOf('Hand.L'),fb=N.indexOf('Forearm.L');if(hb<0)return;
+  if(!tuxVao){const V=new ArrayBuffer(36*32),f=new Float32Array(V),i8=new Int8Array(V),u8=new Uint8Array(V),Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];let n=0;
+   for(let a=0;a<3;a++)for(const g of [-1,1])for(const [b,c] of Q){const p=[0,0,0];p[a]=g/2;p[(a+1)%3]=b/2;p[(a+2)%3]=c/2;f.set(p,n*8);i8[n*32+12+a]=g*127;u8[n*32+24]=255;u8[n*32+28]=7;n++}
+   tuxVao=gl.createVertexArray();gl.bindVertexArray(tuxVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,V,gl.STATIC_DRAW);
+   [[0,3,gl.FLOAT,0,0],[1,4,gl.BYTE,12,1],[2,2,gl.UNSIGNED_SHORT,16,1],[3,4,gl.UNSIGNED_BYTE,20,2],[4,4,gl.UNSIGNED_BYTE,24,1],[5,4,gl.UNSIGNED_BYTE,28,0]].forEach(([i,c,t,o,m])=>{gl.enableVertexAttribArray(i);m===2?gl.vertexAttribIPointer(i,c,t,32,o):gl.vertexAttribPointer(i,c,t,!!m,32,o)})}
+  const w=joint(S,hb),e=joint(S,fb),d=V3.norm(V3.sub(w,e)),palm=V3.add(w,V3.mul(d,.07));
+  // it lags behind the hand as it swings
+  const now=performance.now()/1000,dt=Math.min(.05,now-(swing.t||now));swing.t=now;
+  if(swing.p&&dt>.001){const vy=(palm[1]-swing.p[1])/dt,ay=(vy-swing.vy)/dt;swing.vy+=(vy-swing.vy)*Math.min(1,dt*20);swing.v+=(-22*swing.a-3.2*swing.v-Math.max(-12,Math.min(12,ay))*1.4)*dt;swing.a=Math.max(-.45,Math.min(.45,swing.a+swing.v*dt))}swing.p=palm;
+  const sc=1/SC_,B=new Float32Array(S.pose.length);gl.bindVertexArray(tuxVao);gl.uniform1f(u.fem,0);
+  for(const [c,z,col,roll] of TUXB){const an=swing.a+roll,ca=Math.cos(an),sa=Math.sin(an),cb=Math.cos(swing.a),sb=Math.sin(swing.a),R=[[1,0,0],[0,ca,-sa],[0,sa,ca]],cc=[c[0],cb*c[1]-sb*c[2],sb*c[1]+cb*c[2]];
+   for(let r=0;r<3;r++){for(let j=0;j<3;j++)B[r*4+j]=R[r][j]*z[j]*sc;B[r*4+3]=palm[r]+cc[r]*sc}
+   gl.uniform4fv(u.B,B);gl.uniform3fv(u.shirt,col);gl.drawArrays(gl.TRIANGLES,0,36)}
+  gl.uniform4fv(u.B,S.pose)}
+
  // ---------- the foot of the stairs: Ashby ----------
  // He writes, head down, and every few seconds looks up at the door for a moment. Seen by him, or walking up to him, there is the talk: he turns his back on the stairs to write down
  // what Eli says Tripp said, and Eli goes up behind him. Unseen past him to the stairs, he never knew.
@@ -12803,11 +13021,11 @@ const BlackTie=(()=>{
  // ---------- the common room: Tripp ties Brooks's bow tie, then the two of them wait to go ----------
  const TIE_GAP={TRIPP:1300,BROOKS:1500};
  async function tieScene(){room_.ph='tie';room_.chin=1;const L=DL()['sat-carrow-tie'];for(const l of L){if(caught||room_.ph!=='tie'){await until(()=>!caught);if(room_.ph!=='tie')return}
-   if(l.cue==='tie-done'){go(C.TRIPP,[[3.55,25.0]],PI/2,.6);room_.chin=0;await wait(l.pause||1400);continue}
+   if(l.cue==='tie-done'){go(C.TRIPP,[[4.98,25.0]],PI/2,.6);room_.chin=0;await wait(l.pause||1400);continue}
    room_.chin=l.who==='BROOKS'||/There/.test(l.text)?0:1;pose(C[l.who],'talk');K.say(l.who,l.text);await wait(900+l.text.length*62+TIE_GAP[l.who]);pose(C[l.who],'idle');room_.chin=l.who==='BROOKS'?1:room_.chin}
   $S.flag('dlg.sat-carrow-tie',1);$S.save();afterTie()}
  const until=f=>new Promise(r=>{const k=()=>f()?r():$S.after(200,k);k()});
- function afterTie(){room_.ph='after';room_.brooksT=4;go(C.TRIPP,[[3.4,24.2],[3.35,21.9],G_AFTER.TRIPP.slice(0,2)],G_AFTER.TRIPP[2],1.0).then(()=>pose(C.TRIPP,'idle'));$S.after(900,()=>go(C.BROOKS,[[5.6,25.0],G_AFTER.BROOKS.slice(0,2)],G_AFTER.BROOKS[2],.9))}
+ function afterTie(){room_.ph='after';room_.brooksT=4;go(C.TRIPP,[[4.98,24.06],[3.3,24.06],[3.35,21.9],G_AFTER.TRIPP.slice(0,2)],G_AFTER.TRIPP[2],1.0).then(()=>pose(C.TRIPP,'idle'));$S.after(900,()=>go(C.BROOKS,[[5.6,25.0],G_AFTER.BROOKS.slice(0,2)],G_AFTER.BROOKS[2],.9))}
  function commonRoom(dt,p){
   if(room_.ph==='wait'&&p.z>-.3&&p.y>9&&!said('sat-carrow-tie'))tieScene();
   if(room_.ph==='after'&&!walking(C.BROOKS)){
@@ -12877,6 +13095,7 @@ const BlackTie=(()=>{
  let dressedAs=null;
  function setMode(m){if(m===dressedAs)return;dressedAs=mode=m;director.carrow=m==='carrow';const b=D.out.d.b,q=m==='carrow'?CARROW:PORCH;b.x=q.x;b.y=q.y;b.h=q.h;D.out.d.carrow=m==='carrow';
   if(m==='carrow')carrowHall();else{C=null;sim=null;out=null;northHall()}
+  if(carrowL)(m==='carrow'?show:hide)(scenes.hall,carrowL);   // Carrow's own things: the trophy case, the crest, the oars, the crews (carrow/house.js)
   if(H.ENV.house)H.ENV.house(m==='carrow'?'Carrow House':'North Hall');
   H.$('place').innerHTML='<b>'+(m==='carrow'?'Carrow House':'North Hall')+'</b><span id="floor">ground floor</span><span id="clock"></span>';director.low=undefined}
  function doors(dt,a,p){const o=D.out;if(!o)return;
@@ -12916,6 +13135,10 @@ const BlackTie=(()=>{
  // ================= hooks =================
  HOOKS.connect.push((leaf,id)=>{if(!id.startsWith('bt-'))return;leaf_=leaf;R=at('room');H=at('hall');Y=at('yard');
   if(H){const V=[];slab(V,[TUX[0],TUX[1],.045],[.28,.06,0],[-.05,.22,0],[0,0,.04],29);slab(V,[TUX[0]+.12,TUX[1]+.22,.03],[.2,-.12,0],[.08,.14,0],[0,0,.028],29);slab(V,[TUX[0]-.02,TUX[1]+.02,.092],[.07,.012,0],[-.01,.1,0],[0,0,.004],16);tux=leaf(scenes.hall,V,[0,0],0);hide(scenes.hall,tux)}
+  if(H&&H.ENV.carrowGeo&&!carrowL){carrowL=leaf(scenes.hall,H.ENV.carrowGeo.slice(),[0,0],0);hide(scenes.hall,carrowL)}
+  // the tux in his hand, in every scene he carries it through
+  for(const [env,h] of [[scenes.hall,H],[scenes.yard,Y],[scenes.room,R]])if(env&&h&&env.phoneIn&&!env.phoneIn.bt){const o=env.phoneIn;env.phoneIn=Object.assign((gl,u)=>{o(gl,u);if(carrying())drawTux(h,gl,u)},{bt:1})}
+  if(R&&!screenL){screenL=leaf(scenes.room,screenGeo(),[0,0],0);drapeL=leaf(scenes.room,drapeGeo(),[0,0],0);hangL=leaf(scenes.room,hangGeo(),[0,0],0);for(const l of [screenL,drapeL,hangL])hide(scenes.room,l)}
   if(R)friends();if(Y)yardPeople()});
  HOOKS.crossed.push((d,from,to)=>{if(!on())return false;const n=to.name,st=stp();
   scene13(n==='yard'?'campus-night':n==='room'?'dorm-night':'dorm-hall',{fade:2});
@@ -12937,7 +13160,9 @@ const BlackTie=(()=>{
   if(R)scenes.room.hour=mix(18.5,20.4,dark)}
  HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);light(dt);charlieDay();if(!outOn&&stp()==='bt-out')outStart();
   if(B&&stp()==='bt-card')B.DARIUS.gone=said('sat-card')?0:1;   // Darius comes up to 207 once Mrs. Caldwell has told him ("Caldwell says you've got a black-tie thing"): not there before the card
-  stepWalks(dt);stepCam(dt);
+  stepWalks(dt);stepCam(dt);if(C)stepWork(dt);
+  if(screenL){const st=stp(),up=st==='bt-dressed'||st==='bt-out'||st==='bt-carrow'&&!!flag('bt.tux');(up?show:hide)(scenes.room,screenL);(up&&(draped||director.tux)?show:hide)(scenes.room,drapeL);(up&&director.tux?show:hide)(scenes.room,hangL);
+   const has=R.BOXES.includes(SCRB[0]);if(up&&!has)R.BOXES.push(...SCRB);else if(!up&&has)for(const b of SCRB)R.BOXES.splice(R.BOXES.indexOf(b),1)}   // the screen, put up while he is over at Carrow for the tux
   for(const G_ of [B,C])for(const k in G_||{}){const c=G_[k];if(c.mixT<1)c.mixT=Math.min(1,c.mixT+dt/.45);if(!walking(c)&&c.home!==undefined&&!/^sit/.test(c.clip))c.h+=wrap(c.home-c.h)*ease(4,dt)}
   if(mrsC&&!walking(mrsC)&&!mrsC.gone)mrsC.h+=wrap(mrsC.home-mrsC.h)*ease(4,dt);
   if(!shot&&!s.free)K.facing(dt,p,s);K.giveWay(p,s);
@@ -12975,7 +13200,7 @@ window.BlackTie=BlackTie;
 // main.js and return.js), with director.satEnd set and nobody about: no Theo in the car park, no Mrs. Caldwell doing the rooms. Charlie's eleven texts have said it all.
 //  - The first picture is Virgo's last one (ARRIVE in ../routes/virgo/world.js): the Porsche in its bay. He stands where Virgo left him, by the turning circle, out of that
 //    picture; the camera comes round behind him and he walks: through the arch, in at the service door on the quad's west wall, up the stairs, 207.
-//  - 207: one lamp left on, Charlie asleep sitting up in his bed, still exactly half red (Black Tie's halfRed). E: into bed (main.js, the bed as on Friday). The camera is
+//  - 207: one lamp left on, Charlie asleep in his bed under the duvet, his head on the pillow, still exactly half red (Black Tie's halfRed). E: into bed (main.js, the bed as on Friday). The camera is
 //    his, from the pillow: Charlie; the lamp goes out; the moonlight; his phone lights the dark with Vera's "night" at 2:20 (vera-night), and the day's card follows.
 // Nothing here goes to black; the only black is the day's own end card (Sign13's closing).
 const SatEnd=(()=>{
@@ -12987,7 +13212,7 @@ const SatEnd=(()=>{
  // where Virgo leaves him: between the turning circle and his bay, turned toward the Lodge Gate, where she went (CP(-7.4,-45.3) in ../routes/virgo/story.js)
  const START={x:-7.4,y:-45.3,h:Math.atan2(0+7.4,-57.5+45.3)};
  // Room 207 at night, seen from his pillow (return.js's VIEW): Charlie's bed across the room; the window and the ceiling; the dark
- const V={charlie:{eye:[2.62,.66,.92],at:[5.35,1.62,1.02],fov:.80},moon:{eye:[2.62,.64,.88],at:[4.0,2.2,2.15],fov:.92},dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86}};
+ const V={charlie:{eye:[2.62,.66,.92],at:[5.35,1.0,.8],fov:.52},moon:{eye:[2.62,.64,.88],at:[4.0,2.2,2.15],fov:.92},dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86}};
 
  // ---------- a camera that travels (as in saturday.js) ----------
  let shot=null,lock=null,stall=0;
@@ -13007,9 +13232,11 @@ const SatEnd=(()=>{
   H.MODE=MODE;H.$('place').innerHTML='<b>North Hall</b><span id="floor">ground floor</span><span id="clock"></span>';director.low=undefined}
 
  // ---------- Room 207: Charlie asleep, half red ----------
- // still sitting up. Lying down is ready in people.py (lieW) but not yet checked on screen; to try it, assign instead
- // {x:5.66,y:1.2,z:-.33,h:0,home:0,clip:'stand',nod:.3,loll:0,lie:{turn:.6,roll:-.25,side:'L',arm:[.5,-.15,1.5]}} and tune z and the camera V.charlie
- function charlie(){if(!R)return;const c=R.npcs[0];if(!c)return;Object.assign(c,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit',idle:0,v:0,gone:0,led:1,halfRed:1,nod:.72,loll:-.36});
+ // lying on his back under his duvet, his head on the pillow turned toward Eli's bed, so the line down the middle of his face shows. There is no lying clip:
+ // the idle clip's one frame laid down on the mattress (people.py lieW: the head turned, the upper body raised onto the pillow, the legs level, the arms at
+ // his sides), and on these two steps his duvet is made over a body (people.py, the room's ASLEEP). He breathes: the chest and head rise and fall (step hook)
+ const ASLEEP={turn:.9,lift:.2,feet:.7,splay:.05,tuck:.12,back:.15,side:'R',legs:[0,.14]};
+ function charlie(){if(!R)return;const c=R.npcs[0];if(!c)return;Object.assign(c,{x:5.66,y:1.08,z:-.3,h:0,home:0,clip:'idle',idle:.25,v:0,gone:0,led:1,halfRed:1,nod:0,loll:0,lie:{...ASLEEP}});
   // eyes shut (crowd.js blinkOf: a blink that never ends)
   Object.defineProperty(c,'bk',{configurable:true,get:()=>[.185-R.clock,1e6]});
   const she=R.npcs[1];if(she)she.gone=1}
@@ -13042,6 +13269,8 @@ const SatEnd=(()=>{
   if(lock){p.x=lock[0];p.y=lock[1];p.v=p.vx=p.vy=0}
   // a safety net: held with nothing going on (no camera move, no bedtime) for four seconds, he is given back
   if((lock||director.hushed)&&!shot&&!busy){stall+=dt;if(stall>4){stall=0;lock=null;director.hushed=false;s.free=null;console.warn('satend: gave Eli back after a stall')}}else stall=0;
+  // Charlie breathing in his sleep: one held frame of the idle clip, the upper body rising and falling every 4.6 s
+  if(R){const c=R.npcs[0];if(c&&c.lie){c.idle=.25;c.lie.lift=ASLEEP.lift+.014*Math.sin(R.clock*2*PI/4.6)}}
   // the lamp in 207
   if(R){lamp+=(lampTo-lamp)*ease(lampTo>lamp?7:2,dt);scenes.room.dark=mix(.62,1,lamp)}
   // the doors: the car park's two into North Hall open as he comes up to them, 207's as he comes up the hall
@@ -13060,7 +13289,7 @@ const SatEnd=(()=>{
   // the car park, as Virgo leaves it: Y.ENV.home makes the service door (adapt2.py); his lamps are out
   Y.ENV.home=true;Y.reset();
   const [x,y]=freeSpot(Y,START.x,START.y);Object.assign(Y.player,{x,y,z:0,h:START.h,v:0,vx:0,vy:0});Y.cam={camX:x,camY:y,camYaw:START.h,camPitch:.05};
-  if(Y.CAR){const C=Y.CAR;C.lit.head=C.lit.tail=0;for(const l of C.lights)if(l.k!=='dome')l.i=0;for(const g of C.glows)g.c.fill(0)}
+  if(Y.CAR){const C=Y.CAR;C.reset&&C.reset(Y.player);C.lit.head=C.lit.tail=0;for(const l of C.lights)if(l.k!=='dome')l.i=0;for(const g of C.glows)g.c.fill(0)}
   Y.$('place').innerHTML='<b>Redwood Academy</b>Student car park \u00b7 '+$S.time.label();
   // Virgo's last picture holds a moment, then the camera comes round behind him
   Y.free={eye:LAST.eye.slice(),at:LAST.at.slice(),fov:LAST.fov};lock=[x,y];

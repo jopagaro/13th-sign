@@ -227,13 +227,12 @@ test('Saturday: Friday goes on to it, on the right day, and the race is followed
   assert.equal(w.S.flag('libra.dance'), 'left');
 });
 
-// Saturday's end: Virgo's car park hands over to the school page (opening/satend-steps.js puts sat-home and sat-bed after virgo-gates until saturday.js has them),
+// Saturday's end: Virgo's car park hands over to the school page (saturday.js puts sat-home and sat-bed after virgo-gates),
 // 207 follows on the same page, and the day ends on its card. Virgo's own pages add its four steps while they load (routes/virgo/story.js, VSTEPS): both orders are tried.
 test('Saturday: Virgo hands over to the school page, home and to bed, and the day ends', async () => {
   const V = "(()=>{const H='../routes/virgo/The-13th-Sign-Virgo.html',a=Sign13Data.missions.saturday;if(a.some(s=>s.id==='virgo'))return;a.push({id:'virgo-kerb',scene:H,mode:'cine',title:'Virgo',time:'01:00',loc:'city'},{id:'virgo-dance',scene:H,mode:'onfoot',time:'01:20',loc:'city'},{id:'virgo',scene:H,mode:'race',time:'01:35',loc:'city'},{id:'virgo-gates',scene:H,mode:'cine',time:'01:41',loc:'academy'})})()";
-  const END = ['satend-steps.js', readFileSync(path.join(dir, '..', 'opening', 'satend-steps.js'), 'utf8')];
   try {
-    for (const order of [[['virgo', V], END], [END, ['virgo', V]]]) {
+    for (const order of [[['virgo', V]], []]) {
       MORE = order;
       let w = world({ page: '/game/routes/virgo/The-13th-Sign-Virgo.html', hash: '#alone&m=saturday&s=virgo-gates' }); await flush(); w.S.boot({ manual: true });
       const ids = w.data.missions.saturday.map(s => s.id); assert.equal(ids.indexOf('sat-home'), ids.indexOf('virgo-gates') + 1); assert.equal(ids.indexOf('sat-bed'), ids.indexOf('sat-home') + 1);

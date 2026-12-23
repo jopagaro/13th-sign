@@ -8,7 +8,7 @@
 const BlackTie=(()=>{
  const K=Afternoon.kit,{far2,ease,said}=K,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r)),flag=(k,v)=>v===undefined?$S.flag(k):($S.flag(k,v),$S.save());
  const on=()=>!!director.bt,DL=()=>window.Sign13Data.dialogue;
- let R=null,H=null,Y=null,leaf_=null,mode='north';
+ let R=null,H=null,Y=null,leaf_=null,mode='north',carrowL=null;
  const pose=(k,clip)=>{if(k&&k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};
  const look=(S,n,as)=>({...S.castLook(n),as:as||n.replace(/_(night|tux|shirt)$/,''),gone:0});
 
@@ -48,7 +48,7 @@ const BlackTie=(()=>{
   go(mrsC,[[-19.4,1.0],[-17.5,1.6],[-9.5,1.6],[-5.3,2.2],[-5.3,18.6],[-6.6,19.6]],0,1.15).then(()=>{mrsC.gone=1;doorSound('close',{gain:.25})})}
 
  // ================= Room 207: Darius, Charlie, Julian, and a hanger =================
- const RV={all:{eye:[5.75,1.05,1.72],at:[3.55,4.35,1.15],fov:1.0},closet:{eye:[3.75,2.55,1.62],at:[2.6,5.1,1.25],fov:.85},tie:{eye:[5.65,3.5,1.6],at:[4.0,3.58,1.42],fov:.72},boys:{eye:[3.3,3.2,1.5],at:[5.4,1.3,1.0],fov:.95}};
+ const RV={all:{eye:[5.75,1.05,1.72],at:[3.55,4.35,1.15],fov:1.0},closet:{eye:[3.75,2.55,1.62],at:[2.6,5.1,1.25],fov:.85},tie:{eye:[5.65,3.5,1.6],at:[4.0,3.58,1.42],fov:.72},boys:{eye:[3.3,3.2,1.5],at:[5.4,1.3,1.0],fov:.95},change:{eye:[5.35,1.6,1.62],at:[3.25,4.25,1.05],fov:.98}};
  let B=null;
  function friends(){if(B||!R)return;const L=[R.npcs,R.chars],put=(n,as,x,y,h,clip)=>{const k=Object.assign(R.makeChar(x,y,h,look(R,n,as)),{home:h,clip,still:1,led:1});for(const l of L)l.push(k);return k};
   B={CHARLIE:R.npcs[0],DARIUS:put('darius','darius',2.72,3.9,1.45,'idle'),JULIAN:put('julian_night','julian',4.62,1.2,-.85,'idle')};
@@ -71,18 +71,42 @@ const BlackTie=(()=>{
    else if(!said('sat-julian-calls')&&far2(p,4.1,5.5)<1.25&&!K.talking){K.talk('sat-julian-calls',{JULIAN:B.JULIAN});return null}}
   if(!K.talking&&D.r7&&!D.r7.to&&far2(p,4.1,5.5)<1.5&&!scenes.hall.open.length&&(stp()!=='bt-hanger'||said('sat-julian-calls'))&&stp()!=='bt-dressed'){D.r7.d.shut=false;D.r7.swing(1);doorSound('open',{gain:.45})}
   return t}
- // back with the tux: Fitz's texts, a minute out of sight by the wardrobe, then Darius does the tie
+ // ---------- the screen he changes behind: Darius has stood Charlie's folding screen across the corner between the wardrobe and the door (three oak-framed panels of red
+ // cloth, the room's own materials). He goes in from the door side; once he has changed, his sweater is over the top of it and the empty hanger hangs on the end post.
+ // Leaves of the room, shown from the time he comes back with the tux ----------
+ const SCR=[[3.0,4.05],[3.62,4.1],[3.84,4.64]],SPOT=[3.38,4.5];
+ let screenL=null,drapeL=null,hangL=null,draped=false;
+ // what it blocks, for his centre, while it stands
+ const SCRB=[[2.88,3.93,3.74,4.22],[3.5,3.98,3.86,4.4],[3.62,4.35,3.96,4.72]];
+ function screenGeo(){const V=[],seg=(a,b,f)=>{const u=[b[0]-a[0],b[1]-a[1],0],L=Math.hypot(u[0],u[1]),d=[u[0]/L,u[1]/L,0],n=[-d[1],d[0],0],c=[(a[0]+b[0])/2,(a[1]+b[1])/2];f(c,d,n,L)};
+  for(let i=0;i<SCR.length-1;i++)seg(SCR[i],SCR[i+1],(c,d,n,L)=>{const A=k=>d.map(v=>v*k),N=k=>n.map(v=>v*k),P=(t,z)=>[c[0]+d[0]*t,c[1]+d[1]*t,z];
+   for(const t of [-L/2+.022,L/2-.022]){slab(V,P(t,.89),A(.02),N(.02),[0,0,.87],13);slab(V,P(t,.012),A(.03),N(.05),[0,0,.012],13);slab(V,P(t,1.772),A(.026),N(.026),[0,0,.012],13)}
+   for(const z of [.17,1.71])slab(V,P(0,z),A(L/2-.04),N(.016),[0,0,.022],13);slab(V,P(0,.94),A(L/2-.04),N(.006),[0,0,.75],28);
+   for(const z of [.6,1.28])for(const t of [-L/2+.022,L/2-.022])slab(V,P(t,z),A(.026),N(.026),[0,0,.025],5)});return V}
+ // the navy sweater over the top of the first panel, down both faces
+ function drapeGeo(){const V=[],a=SCR[0],b=SCR[1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L,0],n=[-d[1],d[0],0],m=[a[0]+d[0]*L*.55,a[1]+d[1]*L*.55];
+  slab(V,[m[0],m[1],1.735],d.map(v=>v*.19),n.map(v=>v*.034),[0,0,.014],14);
+  for(const s of [-1,1])slab(V,[m[0]+n[0]*.034*s+d[0]*.02*s,m[1]+n[1]*.034*s+d[1]*.02*s,s<0?1.55:1.6],d.map(v=>v*(s<0?.18:.15)),n.map(v=>v*.012),[0,0,s<0?.18:.13],14);return V}
+ // the empty hanger on the end post, on the outside
+ function hangGeo(){const V=[],e=SCR[2],n=[.93,-.37];const q=[e[0]+n[0]*.05,e[1]+n[1]*.05];
+  slab(V,[q[0],q[1],1.6],[-n[1]*.2,n[0]*.2,0],[n[0]*.012,n[1]*.012,0],[0,0,.014],13);slab(V,[q[0],q[1],1.62],[-n[1]*.17,n[0]*.17,0],[n[0]*.01,n[1]*.01,0],[0,0,.008],13);
+  slab(V,[e[0]+n[0]*.028,e[1]+n[1]*.028,1.7],[.004,0,0],[0,.004,0],[0,0,.08],5);return V}
+ // back with the tux: Fitz's texts, then behind the screen with it while the camera stays on the room, and out again dressed; then Darius does the tie
  async function dressed(){busy=true;$S.mission.objective(null);const p=R.player;await wait(600);go(p,[[4.2,4.3]],PI,1);cam(RV.all,1.8);
-  await wait(700);await $S.phone.receiveScript('fitz-tux');await wait(1200);
-  // he changes by the wardrobe while the picture is on the other two
-  cam(RV.boys,1.6);await go(p,[[3.55,4.75]],-PI/2,1);await wait(1500);director.tux=true;$S.save();await wait(900);
-  await go(p,[[4.05,3.2]],0,.9);Object.assign(B.DARIUS,{x:4.05,y:3.92,h:PI,home:PI});cam(RV.tie,1.8);await wait(1500);
+  await wait(700);await $S.phone.receiveScript('fitz-tux');await wait(900);
+  // round the end of the screen and in behind it, by the wardrobe; Darius waits by the desk
+  cam(RV.change,1.6);Object.assign(B.DARIUS,{home:.94});await go(p,[[4.14,4.92],[3.62,4.92],SPOT],PI,1);p.h=PI;
+  const s=sound();s&&s.rustle&&s.rustle(.5);await wait(1300);
+  // the sweater comes off over the top of the screen; the tux goes on
+  draped=true;s&&s.rustle&&s.rustle(.7);await wait(900);director.tux=true;$S.save();if(hangL)show(scenes.room,hangL);await wait(1400);s&&s.rustle&&s.rustle(.4);await wait(900);
+  await go(p,[[3.62,4.92],[4.14,4.92],[4.1,4.3],[4.05,3.2]],0,.9);Object.assign(B.DARIUS,{x:4.05,y:3.92,h:PI,home:PI});cam(RV.tie,1.8);await wait(1500);
   K.clock(19,15);await roomTalk('sat-dressed',{scarf(){}});
-  camBack(1.6);busy=false;$S.mission.objective('Dinner at the Beaumonts\u2019 \u00b7 eight o\u2019clock');K.clock(19,20);await wait(2600);$S.goal()}
+  // back to him from the room's side, looking at the door (the screen, his sweater over it, beyond)
+  R.cam={camYaw:.3,camPitch:.14,since:0};camBack(1.6);busy=false;$S.mission.objective('Dinner at the Beaumonts\u2019 \u00b7 eight o\u2019clock');K.clock(19,20);await wait(2600);$S.goal()}
 
  // ================= North Hall or Carrow House: who is in the hall =================
  // North Hall at half past six: a couple of boys about. Carrow House: Ashby at the foot of the stairs, Tripp and Brooks in the common room, Fitz at his door
- const G_ASH=[-7.55,-3.35,PI],G_TIE={BROOKS:[4.65,25.0,-PI/2],TRIPP:[4.05,25.0,PI/2]},G_AFTER={BROOKS:[6.2,25.0,PI/2],TRIPP:[3.35,21.55,.75]},G_FITZ=[-.85,32.5,-PI/2],G_WIN=[0,38.55,0],TUX=[-.7,31.55];
+ const G_ASH=[-7.55,-3.35,PI],G_TIE={BROOKS:[5.8,25.0,-PI/2],TRIPP:[5.2,25.0,PI/2]},G_AFTER={BROOKS:[6.2,25.0,PI/2],TRIPP:[3.35,21.55,.75]},G_FITZ=[-.85,32.5,-PI/2],G_WIN=[0,38.55,0],TUX=[-.7,31.55];
  let C=null,tux=null,sim=null,out=null,ash={up:false,t:3,writing:false},room_={ph:'wait',t:0,i:0,brooksT:5,brooksUp:0},fitz={ph:'mirror',t:0},caught=null,grace=0,busy=false;
  const hc=(n,as,[x,y,h],clip,o)=>Object.assign(H.makeChar(x,y,h,look(H,n,as)),{z:0,home:h,clip,still:1,guard:1,led:1},o);
  function northHall(){const cl=H.castLook,st=(n,at,clip,o)=>({...H.makeChar(at.x,at.y,at.h,cl(n)),z:at.z||0,still:1,clip,...o});
@@ -90,6 +114,7 @@ const BlackTie=(()=>{
   H.SPOTS.length=0;H.SPOTS.push({x:H.DW-.3,y:32.5,r:1.3,arc:4,label:'Open your door \u00b7 207',on:()=>H.ENV.open207(),off:()=>H.ENV.is207()});if(tux)hide(scenes.hall,tux)}
  function carrowHall(){C={ASHBY:hc('ashby','ashby',G_ASH,'idle',{z:H.FL}),BROOKS:hc('brooks_tux','brooks',G_TIE.BROOKS,'idle'),TRIPP:hc('tripp_shirt','tripp',G_TIE.TRIPP,'idle'),FITZ:hc(flag('bt.tux')?'fitz_shirt':'fitz_tux','fitz',flag('bt.tux')?G_WIN:G_FITZ,'idle')};
   if(said('sat-carrow-tie'))for(const k of ['BROOKS','TRIPP'])Object.assign(C[k],{x:G_AFTER[k][0],y:G_AFTER[k][1],h:G_AFTER[k][2],home:G_AFTER[k][2]});
+  handsOn(C.TRIPP,'tripp');handsOn(C.BROOKS,'brooks');
   H.cast(Object.values(C));H.SPOTS.length=0;ash={up:false,t:3,writing:flag('bt.ashby')==='talked'};room_={ph:said('sat-carrow-tie')?'after':'wait',t:0,i:0,brooksT:5,brooksUp:0};fitz={ph:flag('bt.tux')?'window':said('sat-carrow-dad')?'gone':'mirror',t:0};
   if(tux){if(said('sat-carrow-dad')&&!flag('bt.tux'))show(scenes.hall,tux);else hide(scenes.hall,tux)}makeSim()}
  // the stealth: a world of the second floor (the hall's own, night.js) and the ground floor's corridor; four people who see, none who walk after him
@@ -111,6 +136,65 @@ const BlackTie=(()=>{
   if(walking(C.TRIPP)&&room_.ph==='escort')t.range=0;
   for(const k of ['ASHBY','BROOKS','TRIPP','FITZ']){const q=G(k.toLowerCase()),c=C[k];q.x=c.x;q.y=c.y;q.h=c.h;q.lookBase=c.h}}
 
+ // ---------- hands at work: Tripp's at Brooks's collar, Brooks's chin up. The cast's clips have no such pose, so the bones are turned after the clip has been sampled:
+ // the hall reads each person's `build` just after sampling (setPoseW), and for these two that is a getter that does the cast's own build and then this ----------
+ const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]}};
+ const axisRot=(ax,an)=>{const [x,y,z]=V3.norm(ax),c=Math.cos(an),s=Math.sin(an),t=1-c;return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]};
+ const turnTo=(u,v)=>{const a=V3.norm(u),b=V3.norm(v),ax=V3.cross(a,b),s=V3.len(ax);return s<1e-6?null:axisRot(ax,Math.atan2(s,V3.dot(a,b)))};
+ const kids={};function under(S,b){const k=S.info.bone_names.join();const T=kids[k]||(kids[k]={});if(T[b])return T[b];const P=S.info.parents,out=[b];for(let i=0;i<out.length;i++)for(let j=0;j<P.length;j++)if(P[j]===out[i])out.push(j);return T[b]=out}
+ const joint=(S,b)=>{const P=S.pose,o=b*12,p=S.info.bind[b];return [0,1,2].map(r=>P[o+r*4]*p[0]+P[o+r*4+1]*p[1]+P[o+r*4+2]*p[2]+P[o+r*4+3])};
+ // turn a bone and everything under it by R about the point c (all in the model's own space)
+ function turnBones(S,b,R,c){const P=S.pose;for(const i of under(S,b)){const o=i*12,M=[0,1,2].map(r=>[P[o+r*4],P[o+r*4+1],P[o+r*4+2],P[o+r*4+3]]);
+   for(let r=0;r<3;r++){for(let j=0;j<4;j++)P[o+r*4+j]=R[r][0]*M[0][j]+R[r][1]*M[1][j]+R[r][2]*M[2][j];P[o+r*4+3]+=c[r]-(R[r][0]*c[0]+R[r][1]*c[1]+R[r][2]*c[2])}}}
+ // the cast's own build (crowd.js buildW), for the two whose `build` is taken over here
+ function buildW(S,[sh,wa,de]){const P=S.pose,N=S.info.bone_names;for(let b=0;b<N.length;b++){const n=N[b],L=/_l$/.test(n)?1:/_r$/.test(n)?-1:0,arm=/upperarm|lowerarm|hand|index|middle|ring|pinky|thumb/.test(n),leg=/thigh|calf|foot|ball/.test(n);if(/neck|Head/.test(n))continue;
+  let sx=1,sy=1,t=0;if(arm)t=L*(sh-1)*.165;else if(leg){t=L*(wa-1)*.09;sy=/thigh/.test(n)?(1+de)/2:1}else{sx=/pelvis/.test(n)?wa:/spine_01/.test(n)?wa:/spine_02/.test(n)?(sh+wa)/2:sh;sy=de}
+  const cx=1.25*(1-sx)+t,cy=.04*(1-sy);for(let r=0;r<3;r++){const o=b*12+r*4;P[o+3]+=P[o]*cx+P[o+1]*cy;P[o]*=sx;P[o+1]*=sy}}}
+ // a point of the world in somebody's model space (the hall's character matrix, people.js: x across about 1.25, -y forwards, z up, feet at -.238)
+ const SC_=1.088,toModel=(k,w)=>{const a=PI-k.h,c=Math.cos(a),s=Math.sin(a),d=[(w[0]-k.x)/SC_,(w[1]-k.y)/SC_,(w[2]-(k.z||0))/SC_];return [1.25+c*d[0]+s*d[1],-s*d[0]+c*d[1],d[2]-.238]};
+ // two bones from the shoulder to a point: the elbow out and down
+ function reach(S,side,T,w){const N=S.info.bone_names,ua=N.indexOf('UpperArm.'+side),fa=N.indexOf('Forearm.'+side),hd=N.indexOf('Hand.'+side);if(ua<0||!(w>0))return;
+  const s0=joint(S,ua),e0=joint(S,fa),h0=joint(S,hd),a=V3.len(V3.sub(e0,s0)),b=V3.len(V3.sub(h0,e0)),goal=V3.add(h0,V3.mul(V3.sub(T,h0),w));
+  let d=V3.sub(goal,s0);const dl=Math.min(V3.len(d),(a+b)*.985),u=V3.norm(d),pole=V3.norm([side==='R'?-.55:.55,.25,-1]),v=V3.norm(V3.sub(pole,V3.mul(u,V3.dot(pole,u)))),ca=(a*a+dl*dl-b*b)/(2*a*dl),sa=Math.sqrt(Math.max(0,1-ca*ca));
+  const e1=V3.add(s0,V3.add(V3.mul(u,a*ca),V3.mul(v,a*sa)));let R=turnTo(V3.sub(e0,s0),V3.sub(e1,s0));if(R)turnBones(S,ua,R,s0);
+  const h1=joint(S,hd),e2=joint(S,fa);R=turnTo(V3.sub(h1,e2),V3.sub(V3.add(s0,V3.mul(u,dl)),e2));if(R)turnBones(S,fa,R,e2)}
+ const work={tie:0,chin:0,t:0};
+ function handsOn(k,who){if(!k||k.handsOn)return;const b0=k.build;k.handsOn=1;Object.defineProperty(k,'build',{configurable:true,set(v){this._build=v},get(){const S=H&&H.CROWD&&H.CROWD[this.model];if(!S)return this._build;if(this._build)buildW(S,this._build);
+   if(who==='tripp'&&work.tie>.01&&C){const B=C.BROOKS,f=[Math.sin(B.h),Math.cos(B.h)],t=work.t,col=[B.x+f[0]*.13,B.y+f[1]*.13,1.36*(B.tall||1)],m=toModel(this,col);
+    for(const [side,x,ph] of [['R',-.045,0],['L',.045,PI]])reach(S,side,[m[0]+x+.012*Math.cos(t*7.5+ph),m[1]+.035+.008*Math.sin(t*7.5+ph),m[2]+.014*Math.sin(t*7.5+ph)],work.tie)}
+   if(who==='brooks'&&work.chin>.01){const N=S.info.bone_names,nk=N.indexOf('Neck'),hd=N.indexOf('Head');if(nk>=0){turnBones(S,nk,axisRot([1,0,0],-.1*work.chin),joint(S,nk));turnBones(S,hd,axisRot([1,0,0],-.24*work.chin),joint(S,hd))}}
+   return null}});k.build=b0}
+ function stepWork(dt){work.t+=dt;const tie=C&&room_.ph==='tie'&&!caught?1:0,chin=tie&&room_.chin?1:0;work.tie+=(tie-work.tie)*ease(tie?3:5,dt);work.chin+=(chin-work.chin)*ease(4,dt)}
+
+ // ================= the tux on its hanger, in his left hand from Fitz's door to Room 207 =================
+ // Drawn after him by each scene's own character program, as people.js draws the phone in his other hand: boxes at his left palm, hanging straight down whatever
+ // the hand does, and swinging a little as it goes. Sizes in metres: [centre, size, colour, roll about the across axis]
+ const TUXB=(()=>{const J=[.016,.016,.02],S=[.075,.075,.085],W=[.8,.8,.78],o=[];
+  // hook, and the wooden hanger's two arms sloping down from it
+  o.push([[0,0,-.035],[.007,.007,.07],[.6,.6,.62],0]);for(const s of [-1,1])o.push([[0,s*.1,-.086],[.02,.21,.026],[.30,.17,.08],-s*.2]);
+  // the jacket: shoulders following the hanger, the body, the skirt, the sleeves; the trousers folded over the bar show below
+  for(const s of [-1,1])o.push([[0,s*.125,-.15],[.05,.23,.1],J,-s*.22]);
+  o.push([[0,0,-.36],[.05,.44,.34],J,0],[[0,0,-.66],[.048,.42,.3],J,0],[[0,.218,-.44],[.056,.08,.56],J,0],[[0,-.218,-.44],[.056,.08,.56],J,0],[[0,0,-.88],[.034,.15,.16],J,0]);
+  // on both faces: the shirt and the bow tie in the opening, satin lapels down to the button
+  for(const f of [-1,1]){o.push([[f*.0265,0,-.2],[.004,.085,.17],W,0],[[f*.0285,0,-.135],[.006,.07,.026],J,0]);for(const s of [-1,1])o.push([[f*.028,s*.05,-.245],[.006,.045,.28],S,-s*.3])}return o})();
+ let tuxVao=null;const swing={a:0,v:0,p:null,vy:0,t:0};
+ const carrying=()=>on()&&!!flag('bt.tux')&&!director.tux;
+ function drawTux(h,gl,u){const S=h&&h.CROWD&&h.CROWD.e;if(!S||!u)return;const N=S.info.bone_names,hb=N.indexOf('Hand.L'),fb=N.indexOf('Forearm.L');if(hb<0)return;
+  if(!tuxVao){const V=new ArrayBuffer(36*32),f=new Float32Array(V),i8=new Int8Array(V),u8=new Uint8Array(V),Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];let n=0;
+   for(let a=0;a<3;a++)for(const g of [-1,1])for(const [b,c] of Q){const p=[0,0,0];p[a]=g/2;p[(a+1)%3]=b/2;p[(a+2)%3]=c/2;f.set(p,n*8);i8[n*32+12+a]=g*127;u8[n*32+24]=255;u8[n*32+28]=7;n++}
+   tuxVao=gl.createVertexArray();gl.bindVertexArray(tuxVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,V,gl.STATIC_DRAW);
+   [[0,3,gl.FLOAT,0,0],[1,4,gl.BYTE,12,1],[2,2,gl.UNSIGNED_SHORT,16,1],[3,4,gl.UNSIGNED_BYTE,20,2],[4,4,gl.UNSIGNED_BYTE,24,1],[5,4,gl.UNSIGNED_BYTE,28,0]].forEach(([i,c,t,o,m])=>{gl.enableVertexAttribArray(i);m===2?gl.vertexAttribIPointer(i,c,t,32,o):gl.vertexAttribPointer(i,c,t,!!m,32,o)})}
+  const w=joint(S,hb),e=joint(S,fb),d=V3.norm(V3.sub(w,e)),palm=V3.add(w,V3.mul(d,.07));
+  // it lags behind the hand as it swings
+  const now=performance.now()/1000,dt=Math.min(.05,now-(swing.t||now));swing.t=now;
+  if(swing.p&&dt>.001){const vy=(palm[1]-swing.p[1])/dt,ay=(vy-swing.vy)/dt;swing.vy+=(vy-swing.vy)*Math.min(1,dt*20);swing.v+=(-22*swing.a-3.2*swing.v-Math.max(-12,Math.min(12,ay))*1.4)*dt;swing.a=Math.max(-.45,Math.min(.45,swing.a+swing.v*dt))}swing.p=palm;
+  const sc=1/SC_,B=new Float32Array(S.pose.length);gl.bindVertexArray(tuxVao);gl.uniform1f(u.fem,0);
+  for(const [c,z,col,roll] of TUXB){const an=swing.a+roll,ca=Math.cos(an),sa=Math.sin(an),cb=Math.cos(swing.a),sb=Math.sin(swing.a),R=[[1,0,0],[0,ca,-sa],[0,sa,ca]],cc=[c[0],cb*c[1]-sb*c[2],sb*c[1]+cb*c[2]];
+   for(let r=0;r<3;r++){for(let j=0;j<3;j++)B[r*4+j]=R[r][j]*z[j]*sc;B[r*4+3]=palm[r]+cc[r]*sc}
+   gl.uniform4fv(u.B,B);gl.uniform3fv(u.shirt,col);gl.drawArrays(gl.TRIANGLES,0,36)}
+  gl.uniform4fv(u.B,S.pose)}
+
  // ---------- the foot of the stairs: Ashby ----------
  // He writes, head down, and every few seconds looks up at the door for a moment. Seen by him, or walking up to him, there is the talk: he turns his back on the stairs to write down
  // what Eli says Tripp said, and Eli goes up behind him. Unseen past him to the stairs, he never knew.
@@ -127,11 +211,11 @@ const BlackTie=(()=>{
  // ---------- the common room: Tripp ties Brooks's bow tie, then the two of them wait to go ----------
  const TIE_GAP={TRIPP:1300,BROOKS:1500};
  async function tieScene(){room_.ph='tie';room_.chin=1;const L=DL()['sat-carrow-tie'];for(const l of L){if(caught||room_.ph!=='tie'){await until(()=>!caught);if(room_.ph!=='tie')return}
-   if(l.cue==='tie-done'){go(C.TRIPP,[[3.55,25.0]],PI/2,.6);room_.chin=0;await wait(l.pause||1400);continue}
+   if(l.cue==='tie-done'){go(C.TRIPP,[[4.98,25.0]],PI/2,.6);room_.chin=0;await wait(l.pause||1400);continue}
    room_.chin=l.who==='BROOKS'||/There/.test(l.text)?0:1;pose(C[l.who],'talk');K.say(l.who,l.text);await wait(900+l.text.length*62+TIE_GAP[l.who]);pose(C[l.who],'idle');room_.chin=l.who==='BROOKS'?1:room_.chin}
   $S.flag('dlg.sat-carrow-tie',1);$S.save();afterTie()}
  const until=f=>new Promise(r=>{const k=()=>f()?r():$S.after(200,k);k()});
- function afterTie(){room_.ph='after';room_.brooksT=4;go(C.TRIPP,[[3.4,24.2],[3.35,21.9],G_AFTER.TRIPP.slice(0,2)],G_AFTER.TRIPP[2],1.0).then(()=>pose(C.TRIPP,'idle'));$S.after(900,()=>go(C.BROOKS,[[5.6,25.0],G_AFTER.BROOKS.slice(0,2)],G_AFTER.BROOKS[2],.9))}
+ function afterTie(){room_.ph='after';room_.brooksT=4;go(C.TRIPP,[[4.98,24.06],[3.3,24.06],[3.35,21.9],G_AFTER.TRIPP.slice(0,2)],G_AFTER.TRIPP[2],1.0).then(()=>pose(C.TRIPP,'idle'));$S.after(900,()=>go(C.BROOKS,[[5.6,25.0],G_AFTER.BROOKS.slice(0,2)],G_AFTER.BROOKS[2],.9))}
  function commonRoom(dt,p){
   if(room_.ph==='wait'&&p.z>-.3&&p.y>9&&!said('sat-carrow-tie'))tieScene();
   if(room_.ph==='after'&&!walking(C.BROOKS)){
@@ -201,6 +285,7 @@ const BlackTie=(()=>{
  let dressedAs=null;
  function setMode(m){if(m===dressedAs)return;dressedAs=mode=m;director.carrow=m==='carrow';const b=D.out.d.b,q=m==='carrow'?CARROW:PORCH;b.x=q.x;b.y=q.y;b.h=q.h;D.out.d.carrow=m==='carrow';
   if(m==='carrow')carrowHall();else{C=null;sim=null;out=null;northHall()}
+  if(carrowL)(m==='carrow'?show:hide)(scenes.hall,carrowL);   // Carrow's own things: the trophy case, the crest, the oars, the crews (carrow/house.js)
   if(H.ENV.house)H.ENV.house(m==='carrow'?'Carrow House':'North Hall');
   H.$('place').innerHTML='<b>'+(m==='carrow'?'Carrow House':'North Hall')+'</b><span id="floor">ground floor</span><span id="clock"></span>';director.low=undefined}
  function doors(dt,a,p){const o=D.out;if(!o)return;
@@ -240,6 +325,10 @@ const BlackTie=(()=>{
  // ================= hooks =================
  HOOKS.connect.push((leaf,id)=>{if(!id.startsWith('bt-'))return;leaf_=leaf;R=at('room');H=at('hall');Y=at('yard');
   if(H){const V=[];slab(V,[TUX[0],TUX[1],.045],[.28,.06,0],[-.05,.22,0],[0,0,.04],29);slab(V,[TUX[0]+.12,TUX[1]+.22,.03],[.2,-.12,0],[.08,.14,0],[0,0,.028],29);slab(V,[TUX[0]-.02,TUX[1]+.02,.092],[.07,.012,0],[-.01,.1,0],[0,0,.004],16);tux=leaf(scenes.hall,V,[0,0],0);hide(scenes.hall,tux)}
+  if(H&&H.ENV.carrowGeo&&!carrowL){carrowL=leaf(scenes.hall,H.ENV.carrowGeo.slice(),[0,0],0);hide(scenes.hall,carrowL)}
+  // the tux in his hand, in every scene he carries it through
+  for(const [env,h] of [[scenes.hall,H],[scenes.yard,Y],[scenes.room,R]])if(env&&h&&env.phoneIn&&!env.phoneIn.bt){const o=env.phoneIn;env.phoneIn=Object.assign((gl,u)=>{o(gl,u);if(carrying())drawTux(h,gl,u)},{bt:1})}
+  if(R&&!screenL){screenL=leaf(scenes.room,screenGeo(),[0,0],0);drapeL=leaf(scenes.room,drapeGeo(),[0,0],0);hangL=leaf(scenes.room,hangGeo(),[0,0],0);for(const l of [screenL,drapeL,hangL])hide(scenes.room,l)}
   if(R)friends();if(Y)yardPeople()});
  HOOKS.crossed.push((d,from,to)=>{if(!on())return false;const n=to.name,st=stp();
   scene13(n==='yard'?'campus-night':n==='room'?'dorm-night':'dorm-hall',{fade:2});
@@ -261,7 +350,9 @@ const BlackTie=(()=>{
   if(R)scenes.room.hour=mix(18.5,20.4,dark)}
  HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);light(dt);charlieDay();if(!outOn&&stp()==='bt-out')outStart();
   if(B&&stp()==='bt-card')B.DARIUS.gone=said('sat-card')?0:1;   // Darius comes up to 207 once Mrs. Caldwell has told him ("Caldwell says you've got a black-tie thing"): not there before the card
-  stepWalks(dt);stepCam(dt);
+  stepWalks(dt);stepCam(dt);if(C)stepWork(dt);
+  if(screenL){const st=stp(),up=st==='bt-dressed'||st==='bt-out'||st==='bt-carrow'&&!!flag('bt.tux');(up?show:hide)(scenes.room,screenL);(up&&(draped||director.tux)?show:hide)(scenes.room,drapeL);(up&&director.tux?show:hide)(scenes.room,hangL);
+   const has=R.BOXES.includes(SCRB[0]);if(up&&!has)R.BOXES.push(...SCRB);else if(!up&&has)for(const b of SCRB)R.BOXES.splice(R.BOXES.indexOf(b),1)}   // the screen, put up while he is over at Carrow for the tux
   for(const G_ of [B,C])for(const k in G_||{}){const c=G_[k];if(c.mixT<1)c.mixT=Math.min(1,c.mixT+dt/.45);if(!walking(c)&&c.home!==undefined&&!/^sit/.test(c.clip))c.h+=wrap(c.home-c.h)*ease(4,dt)}
   if(mrsC&&!walking(mrsC)&&!mrsC.gone)mrsC.h+=wrap(mrsC.home-mrsC.h)*ease(4,dt);
   if(!shot&&!s.free)K.facing(dt,p,s);K.giveWay(p,s);
