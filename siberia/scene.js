@@ -247,9 +247,10 @@ for(const x of [-3.62,3.62]){tube([[x,HY-.04,0],[x,HY-.04,HH]],.022,33,6,{us:6})
 px(HX-.012,-1,.55,2.2,3.5,5.15,30,cell(1));
 // ----- where you can walk, what blocks you, how high the floor is, where the camera may go -----
 const LV=()=>player.z>MZ/2?1:0;
-const AREAS=[[-.9,-11.5,.9,.6,0],[-6.6,.42,5.3,19.6,0],[5.3,7.62,6.6,8.55,0],[5.78,2.05,6.82,7.75,2],[-6.6,.42,6.6,2.2,1],[-6.6,.42,-4.82,13.0,1]],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]&&(a[4]===2||a[4]===LV()));
+// (fix-clipping) stair lane 6.62 (was 6.82: his shoulder in the rail); monitor stacks and the doorman's podium boxed to their feet
+const AREAS=[[-.9,-11.5,.9,.6,0],[-6.6,.42,5.3,19.6,0],[5.3,7.62,6.6,8.55,0],[5.78,2.05,6.62,7.75,2],[-6.6,.42,6.6,2.2,1],[-6.6,.42,-4.82,13.0,1]],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]&&(a[4]===2||a[4]===LV()));
 const BOXES=[[-PX-1.4,16.3,PX+1.4,HY,0],[4.5,8.55,HX,15.35,0],[3.6,16.0,HX,HY,0],[-HX,3.2,-5.3,12.9,0],[-HX,14.75,-4.75,19.1,0],[-HX,13.3,-6.1,14.75,0],[-HX,19.0,-5.4,HY,0],[-4.65,18.45,-3.7,HY,0],
- [-3.2,3.0,-2.2,4.36,0],[2.2,3.0,3.2,4.36,0],[-1.3,-2.9,-.45,-1.6,0],...COLS.map(([x,y])=>[x-.36,y-.36,x+.36,y+.36,0])];
+ [-3.35,2.65,-2.05,4.36,0],[2.05,2.65,3.35,4.36,0],[-1.3,-2.9,-.22,-1.6,0],...COLS.map(([x,y])=>[x-.36,y-.36,x+.36,y+.36,0])];
 const floorZ=(x,y)=>{if(y<.3)return y<-9?LZ:y<-7.5?LZ-min(5,floor((y+9)/.3)+1)*.17:0;
  if(x>SXa-.1&&y>2&&y<YB)return y<=MW?MZ:MZ-min(17,floor((y-MW)/RUNS)+1)*RISE;
  if(LV()&&(y<MW+.2||x<EX+.2))return MZ;return x>-DX&&x<DX&&y>DY0&&y<DY1?DZ:0};
@@ -274,7 +275,7 @@ function PEOPLE(){const G=[[.85,8.0],[1.65,10.95],[-.95,10.75]],face=(x,y,g)=>at
   // Theo, looking into the caged machine room; he walks over to the bikes while Gemma is talking
   him(4.5,15.62,.15,'theo',{clip:'stand',who:'THEO',talkId:'siberia-theo'}),
   him(6.15,11.9,-PI/2,'barman2',{talkId:'siberia-barman',who:'BARMAN'}),her(4.74,10.85,PI/2-1.0,'prudence',{clip:'stool',z:.08,who:'PRUDENCE'}),him(4.1,11.78,2.45,'odell',{clip:'talk',who:'ODELL'}),
-  {...her(3.3,6,0,'halter_charcoal'),still:0,a:3.4,b:15.4,dir:1,lane:3.3,wait:0},{...him(-5.7,3,0,'olive_shirt'),still:0,z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0}]}
+  {...her(3.3,6,0,'halter_charcoal'),still:0,a:3.4,b:15.4,dir:1,lane:3.3,wait:0,sp:1.05,ph:.2},{...him(-5.7,3,0,'olive_shirt'),still:0,z:MZ,a:1.2,b:12.6,dir:1,lane:-5.7,wait:0,sp:.92,ph:.5}]}
 
 // see-through geometry goes to the end of the buffer: solid first, then blended, then added light
 {const kind=new Uint8Array(G.length/9);for(const [s,e,k] of TR)kind.fill(k,s/9,e/9);const src=G.slice(),cnt=[0,0,0];let o=0;

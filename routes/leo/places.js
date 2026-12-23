@@ -1,4 +1,4 @@
-// ---------- LEO: where things stand. The fan in front of City Hall, the island at the top of Harbour Heights, the kerb outside Altair ----------
+// ---------- LEO: where things stand. The fan in front of City Hall, the island at the top of Ascension Head, the kerb outside Altair ----------
 // Leo's metres: s along the race (0 at the grid, ku 8470 beside the square), x to the right of the way the race goes there.
 // On the way out downtown s = 8470 - ku and x = -(Keep Up's x); on the way back s = finish + (ku - 8770) and x = Keep Up's x (line.js).
 const sOut=ku=>LN.k0-ku,sBack=ku=>finish+(ku-LN.fin);
@@ -78,9 +78,9 @@ function signs(){
  {const y=8*H;g.fillStyle='#131a17';g.fillRect(0,y,1024,H);g.strokeStyle='#c79a52';g.lineWidth=5;g.strokeRect(16,y+16,992,H-32);g.fillStyle='#e7bd74';g.font='bold 92px Georgia';g.fillText('REDWOOD  ACADEMY',512,y+110,940);g.font='44px Georgia';g.fillText('FOUNDED  MDCCCLXXXVII',512,y+178)}
  {const y=9*H;g.fillStyle='#3b2a1c';g.fillRect(0,y,1024,H);g.strokeStyle='#e8dcb9';g.lineWidth=6;g.strokeRect(14,y+14,996,H-28);g.fillStyle='#f3e8c8';g.font='bold 88px Georgia';g.fillText('Lantern Point',512,y+108);g.font='44px Georgia';g.fillText('ELEV  1 940  FT',512,y+178)}
  {const y=11*H;g.fillStyle='#ece9de';g.fillRect(0,y,1024,H);for(let i=0;i<64;i++)for(let j=0;j<3;j++){g.fillStyle=(i+j)%2?'#f4f1e6':'#15161a';g.fillRect(i*16,y+j*16,16,16)}}
- // row 12: the board before the island. A green board: Harbour Heights, then the roundabout drawn (a ring, the way in from below, the way back out), BACK TO DOWNTOWN
+ // row 12: the board before the island. A green board: Ascension Head, then the roundabout drawn (a ring, the way in from below, the way back out), BACK TO DOWNTOWN
  {const y=12*H;g.fillStyle='#0e5349';g.fillRect(0,y,1024,H);g.strokeStyle='#e7ecdf';g.lineWidth=6;g.strokeRect(9,y+9,1006,H-18);g.fillStyle='#fffceb';g.textAlign='left';
-  g.font='bold 66px Arial';g.fillText('Harbor Heights',250,y+94,740);g.font='bold 46px Arial';g.fillText('ROUNDABOUT  ·  BACK TO DOWNTOWN',250,y+170,740);
+  g.font='bold 66px Arial';g.fillText('Ascension Head',250,y+94,740);g.font='bold 46px Arial';g.fillText('ROUNDABOUT  ·  BACK TO PORT AURELIA',250,y+170,740);
   g.save();g.translate(124,y+116);g.strokeStyle='#fffceb';g.lineWidth=16;g.beginPath();g.arc(0,-14,40,0,TAU);g.stroke();g.lineWidth=14;g.beginPath();g.moveTo(14,100);g.lineTo(14,24);g.stroke();g.beginPath();g.moveTo(-14,24);g.lineTo(-14,100);g.stroke();
   g.fillStyle='#fffceb';g.beginPath();g.moveTo(-14,104);g.lineTo(-36,74);g.lineTo(8,74);g.closePath();g.fill();
   g.beginPath();g.moveTo(-40,-14);g.lineTo(-60,-38);g.lineTo(-20,-38);g.closePath();g.fill();g.restore()}

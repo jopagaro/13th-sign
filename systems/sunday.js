@@ -36,7 +36,7 @@
 
     // 12:00, Naomi's garage, then Aquarius at 2:30 and down to Ellery Cove
     { id: 'garage', scene: AQUARIUS, mode: 'onfoot', title: 'Garage Day', time: '12:00', loc: 'garage', place: 'Naomi\u2019s garage',
-      objective: 'Naomi\u2019s garage \u00b7 a steel door on the left, past the cones' },   // routes/aquarius: the drive in, the door, the bench, the cones, the wait
+      objective: 'Naomi\u2019s garage \u00b7 the Boatyards, along the shore road' },   // routes/aquarius: the drive in, the door, the bench, the cones, the wait
     { id: 'aquarius', scene: AQUARIUS, mode: 'race', title: 'Aquarius', time: '14:30', loc: 'blackwood', place: 'The mountain road',
       objective: 'Beat Naomi\u2019s number \u00b7 to the top, on her motorcycle' },   // on one of Naomi's bikes; the Porsche stays on her lift
     { id: 'aquarius-after', scene: AQUARIUS, mode: 'drive', time: '15:20', loc: 'coast', place: 'Down to Ellery Cove',

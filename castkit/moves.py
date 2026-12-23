@@ -73,7 +73,76 @@ def gait(B,q,o,dur):
         return best
     n0,s0=run(on[:,0]);n1,s1=run(on[:,1]);q=np.roll(q,-s0,0);o=np.roll(o,-s0,0);h=((s1-s0)%F)/F;duty=(n0+n1)/2/F;S=np.roll(S,-s0,0)
     down=''.join(str((f<n0)+2*(((f-(s1-s0))%F)<n1)) for f in range(F));return q,o,dict(speed=round(m*F*SC/dur,3),dist=round(float(m*F*SC),4),duty=round(duty,3),land=float(-S[0,0,1,1]*SC),landz=0.,ramp=0.,foot=[[0,round(duty,3)],[.5,round(.5+duty,3)]],down=down),h
-def moves(model,tall,out,old=None,seat=(.172,.322)):
+# motion-entry: a clean-up pass for the old clips carried onto the new skeleton (audit-core findings 5 and 9). World positions of every joint stay where
+# the clip put them, except in the few frames of a knee kick or a loop seam, which are smoothed.
+def qmul(a,b):
+    ax,ay,az,aw=np.moveaxis(a,-1,0);bx,by,bz,bw=np.moveaxis(b,-1,0)
+    return np.stack([aw*bx+ax*bw+ay*bz-az*by,aw*by-ax*bz+ay*bw+az*bx,aw*bz+ax*by-ay*bx+az*bw,aw*bw-ax*bx-ay*by-az*bz],-1)
+def turn(a,t):return np.concatenate([np.asarray(a)[None]*np.sin(t/2)[:,None],np.cos(t/2)[:,None]],1)            # a turn by t (per frame) about the unit axis a
+def twist(q,a):t=2*np.arctan2(q[:,:3]@a,q[:,3]);return (t+np.pi)%(2*np.pi)-np.pi                              # how far q turns about a (swing-twist)
+def axis(B,b,c):v=B.b[c]-B.b[b];return v/np.linalg.norm(v)
+def bend(B,q,s):
+    """the knee: how far it is bent (deg) and the normal of the plane it bends in, in the thigh's own frame"""
+    t,c,f=OI['thigh_'+s],OI['calf_'+s],OI['foot_'+s];a=axis(B,t,c);d=np.einsum('fab,b->fa',Glb.quat(q[:,c]),axis(B,c,f));n=np.cross(a,d)
+    k=np.degrees(np.arcsin(np.clip(np.linalg.norm(n,axis=-1),0,1)));return np.where(d@a<0,180-k,k),n-a[None]*(n@a)[:,None],a
+def kneeplane(B,walk):
+    """the knee's own bend plane, from the model's walk (where the thigh and the knee agree)"""
+    out={}
+    for s in 'lr':k,n,a=bend(B,walk,s);m=n[k>15].mean(0);out[s]=m/np.linalg.norm(m)
+    return out
+def qsmooth(q,f0,f1,sig,loop):
+    """frames f0..f1 of q (one bone) as a gaussian average of their neighbours (sign-matched), the far ends of the window kept"""
+    F=len(q);out=q.copy();R=int(3*sig)+1
+    for f in range(f0,f1+1):
+        acc=np.zeros(4);ref=q[f%F]
+        for d in range(-R,R+1):
+            g=f+d
+            if loop:g%=F
+            elif g<0 or g>=F:continue
+            w=np.exp(-.5*(d/sig)**2);x=q[g];acc+=w*(x if (x*ref).sum()>=0 else -x)
+        out[f%F]=acc/np.linalg.norm(acc)
+    return out
+def jump(x):return np.degrees(2*np.arccos(np.clip(np.abs((x[1:]*x[:-1]).sum(-1)),0,1))).max()          # a bone's largest turn from one frame to the next
+SMOOTH={'stairsup','stairsdown','carin','carout'}        # the clips the game plays that had a kick or a seam (start, stop, turn*: unused, left as they were)
+def clean(B,n,q,o,plane,meta,log=print):
+    q=q.copy();F=len(q);note=[]
+    # 1. the thigh's roll follows the knee: where the knee is bent, the thigh is turned about its own length until the knee bends in its own plane
+    #    (the calf is turned back by as much, so nothing moves). carin 57-61 and carout 37-40 had the thigh rolled ~180 deg (the trouser wrung)
+    for s in 'lr':
+        k,nn,a=bend(B,q,s);h=plane[s];g=np.arctan2(np.cross(h,nn)@a,nn@h);w=np.clip((k-35)/20,0,1);w=w*w*(3-2*w)
+        d=g*w                                     # exactly what each frame needs: no smoothing, so a flip in the data is cancelled in the frame it happens
+        if np.abs(d).max()<np.radians(25):continue
+        t,c=OI['thigh_'+s],OI['calf_'+s];x=q.copy();x[:,t]=qmul(q[:,t],turn(a,d));x[:,c]=qmul(turn(a,-d),q[:,c])
+        if jump(x[:,t])>jump(q[:,t]):continue                  # only where it takes a jump out, never puts one in
+        q=x;note.append('thigh_%s roll up to %.0f deg'%(s,np.degrees(np.abs(d).max())))
+    # 1b. the shin does not roll on the knee: a calf turned about its own length (the same flip, one bone down) is turned back, the foot keeping its place
+    for s in 'lr':
+        c,f=OI['calf_'+s],OI['foot_'+s];a=axis(B,c,f);tw=twist(q[:,c],a)
+        if np.abs(tw).max()<np.radians(30):continue
+        x=q.copy();x[:,c]=qmul(q[:,c],turn(a,-tw));x[:,f]=qmul(turn(a,tw),q[:,f])
+        if max(jump(x[:,c]),jump(x[:,f]))>max(jump(q[:,c]),jump(q[:,f])):continue
+        q=x;note.append('calf_%s roll up to %.0f deg'%(s,np.degrees(np.abs(tw).max())))
+    # 2. a knee kick or a seam: one frame's turn of a leg bone far above the clip's usual: the leg (thigh to toe) smoothed over a few frames there
+    loop=bool(meta.get('loop'));fps=meta.get('fps',30)
+    for s in ('lr' if n in SMOOTH else ''):
+        L=[OI[x+'_'+s] for x in ('thigh','calf','foot','ball')]
+        for it in range(3):
+            st=np.zeros(F)
+            for b in L:x=q[:,b];y=np.roll(x,-1,0);st=np.maximum(st,np.degrees(2*np.arccos(np.clip(np.abs((x*y).sum(-1)),0,1))))
+            if not loop:st[-1]=0
+            med=np.median(st);nb=(np.roll(st,2)+np.roll(st,-2))/2;bad=np.where((st>max(4*med,9*60/fps))&(st>2.5*nb))[0]          # a kick stands alone: a fast swing is not one
+            if not len(bad):break
+            for f in bad:
+                for b in L:q[:,b]=qsmooth(q[:,b],f-3,f+4,2.2,loop)
+            note.append('%s leg smoothed at %s'%(s,','.join(map(str,bad))))
+    # 3. the wrist: half the hand's roll about the forearm goes to the forearm (one forearm bone: a big roll at the wrist alone wrings it)
+    for s in 'lr':
+        la,ha=OI['lowerarm_'+s],OI['hand_'+s];a=axis(B,la,ha);tw=twist(q[:,ha],a)
+        if np.abs(tw).max()<np.radians(25):continue
+        h=turn(a,tw*.5);q[:,la]=qmul(q[:,la],h);q[:,ha]=qmul(turn(a,-tw*.5),q[:,ha]);note.append('wrist %s %.0f deg halved'%(s,np.degrees(np.abs(tw).max())))
+    if note:log('  clean %-10s %s'%(n,'; '.join(note)))
+    return q,o
+def moves(model,tall,out,old=None,seat=(.172,.322),clean_on=True):
     old=Path(old or Path(__file__).parent/'old');M=json.loads((old/'motion.json').read_text());S=json.loads((old/'skeleton.json').read_text());raw=np.fromfile(old/'motion.bin','<i2').reshape(-1,171).astype(float);g=Glb(model);r=Rig(g,tall);B=Body(r,shoe_of(g,r));b0=np.array(S['bind']);OBd=type('',(),{'b':b0,'fk':Body.fk})()
     out=Path(out);rows=[];clips={};at=0
     def put(n,q,o,meta):
@@ -85,7 +154,7 @@ def moves(model,tall,out,old=None,seat=(.172,.322)):
         T=max(g.acc(x['input']).max() for x in g.ani[c]['samplers']);k=int(round(T*fps));A=r.native(g.skin(c,k)[0])
         if settle:A=r.settle(A,settle)
         G=A[...,:3];return (*B.encode(G,np.einsum('fjab,jb->fja',G,r.p)+A[...,3]),k/T,T)
-    w,wo,_,wt=own('Walk',60);j,jo,_,jt=own('Jog',72);made={}
+    w,wo,_,wt=own('Walk',60);j,jo,_,jt=own('Jog',72);made={};plane=kneeplane(B,w)          # motion-entry: the knee's bend plane, for clean()
     for n,(q,o,t,k) in {'stroll':(w,wo,wt,1.),'walk':(w,wo,wt,1.22),'brisk':(w,wo,wt,1.42),'jog':(j,jo,jt,1.12),'run':(j,jo,jt,1.42)}.items():
         q2,o2=widen(B,q,o,k) if k>1 else (q,o);q2,o2,m,h=gait(B,q2,o2,t);made[n]=(q2,o2,{'fps':float(len(q2)/t),'loop':1,**m});print('  %-7s one cycle %.2f m, on the ground %.2f, lands %.2f m ahead, other foot at %.2f'%(n,m['dist'],m['duty'],m['land'],h))
     for n,c in M['clips'].items():
@@ -95,7 +164,9 @@ def moves(model,tall,out,old=None,seat=(.172,.322)):
         nat={'idle':('Idle',30,False),'talk':('Speak',30,False),'talk2':('Speak',30,False),'sit':('Seated',30,seat),'idle2':('CheckTime',30,False)}.get(n)
         if nat:q,o,fps,T=own(*nat);put(n,q,o,{**meta,'fps':float(fps),'loop':1,'down':'3'*len(q)});continue
         x=raw[c['at']:c['at']+c['n']];q=x[:,:168].reshape(-1,42,4);q/=np.linalg.norm(q,axis=-1,keepdims=True);R,P=OBd.fk(q,x[:,168:]/20000);W=np.concatenate([R,(P-np.einsum('fbij,bj->fbi',R,b0))[...,None]],-1)
-        put(n,*B.encode(*r.carry(W,b0,hands=bool(re.match('door|pull|car|drive|sit|stand',n)),pose=True)),meta)
+        q,o=B.encode(*r.carry(W,b0,hands=bool(re.match('door|pull|car|drive|sit|stand',n)),pose=True))
+        if clean_on:q,o=clean(B,n,q,o,plane,meta)       # motion-entry
+        put(n,q,o,meta)
     ph=M['phone'];ph={**ph,'at':(np.array(ph['at'])-b0[OI['hand_r']]+B.b[OI['hand_r']]).round(4).tolist()};out.mkdir(parents=True,exist_ok=True)
     (out/'skeleton.json').write_text(json.dumps(B.json(),separators=(',',':')));(out/'motion.json').write_text(json.dumps({**M,'clips':clips,'phone':ph},separators=(',',':')));(out/'motion.bin').write_bytes(np.concatenate(rows).tobytes());return B,made
 if __name__=='__main__':

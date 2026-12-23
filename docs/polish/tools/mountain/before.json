@@ -1,0 +1,4 @@
+[{"name":"cap","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate","settle":6000,"actions":[["hidehud"],["tour",12,-4250,4465]]},
+ {"name":"capa","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-after","settle":6000,"actions":[["hidehud"],["eval","W.ph='drive';1"],["tour",6,4480,6900]]},
+ {"name":"pr","url":"observatory/road/The-13th-Sign-Pisces-Road.html#alone&m=sunday&s=observatory-road","settle":6000,"actions":[["hidehud"],["tour",12]]},
+ {"name":"lwh","url":"routes/pisces/The-13th-Sign-Pisces.html#alone&m=sunday&s=long-way-home","settle":6000,"actions":[["hidehud"],["tour",12]]}]

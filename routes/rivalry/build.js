@@ -9,7 +9,8 @@ async function unzip(){
  data.gz=null}
 function signs(){
  // rows 0-5 and 7: boards 8:1; row 6: eight square signs
- const img=document.createElement('canvas');img.width=1024;img.height=2048;const g=img.getContext('2d'),H=128;g.textAlign='center';g.textBaseline='middle';
+ const img=document.createElement('canvas');img.width=1024;img.height=2304;   // fix-approaches: 18 rows (was 16); rows 16 and 17 the fingerpost at the fork (GATES.paint)
+ const g=img.getContext('2d'),H=128;g.textAlign='center';g.textBaseline='middle';
  const fit=(t,x,y,f,w)=>{g.font=f;g.fillText(t,x,y,w)},bd=(i,bg,edge)=>{g.fillStyle=bg;g.fillRect(0,i*H,1024,H);g.strokeStyle=edge;g.lineWidth=5;g.strokeRect(9,i*H+9,1006,H-18);g.fillStyle=edge};
  bd(0,'#16201b','#d9b26a');fit('REDWOOD  ACADEMY',512,64,'bold 70px Georgia',930);
  bd(1,'#23463c','#f4ead0');fit('Ellery Cove General Store',512,H+64,'italic bold 66px Georgia',940);
@@ -27,12 +28,13 @@ function signs(){
  // 6: the limit through the village; 7: the narrow bridge (both put up in scenery.js)
  tile(6,()=>{g.fillStyle='#f4f2ea';g.fillRect(0,0,H,H);g.strokeStyle=B;g.lineWidth=5;g.strokeRect(10,6,H-20,H-12);g.fillStyle=B;fit('SPEED',64,26,'bold 19px Arial');fit('LIMIT',64,47,'bold 19px Arial');fit('25',64,92,'bold 50px Arial')});
  tile(7,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.fillStyle=B;fit('NARROW',64,52,'bold 21px Arial');fit('BRIDGE',64,78,'bold 21px Arial')});
+ if(typeof GATES!=='undefined')GATES.paint(g,16*H,H);
  texture('signs',img,false);
 }
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cutDoors();
- forest();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();step('places');
+ forest();schoolWoods();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();step('places');
  carriageway(-14,A.end-8);edges();step('road');terrain();step('terrain');far();airLight();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length)
 }

@@ -16,6 +16,13 @@ From this folder: `python3 ../../racekit/pack.py --skip hall` writes `The-13th-S
 
 It starts on Marlowe Street at Altair's kerb, the same block as the end of Keep Up and the street on foot (`landmarks.js` `marlowe`, `world.js` `ALTAIR`): the low black house, its neighbours, the parked cars, the doorman, the 911 where he left it and Aria's red car 9 m behind it. That block is two-way; both cars pull out of the parking lane and she goes by him before the lights at 110 m. From the lights it is a one-way boulevard of four lanes, city on the left, bay on the right. Altair (0 m), the freeway (335), the Embarcadero (690), Pier Row (1190), Ferry Terminal (1650), the marina (2190), Ascension Bridge (2640), Cannery Market (2990), the sea wall (3330), finish (4000). Nothing needs the brakes if the line is right; chevrons stand on every bend.
 
+**The Ascension Bridge is Keep Up's own** (polish round, 23 Dec). At 2790 ("Under the Bridge") the road runs along the city's shore beneath the bridge's south end. `files.txt` lists `../going-home/kroad`.
+- `world.js` `buildRoad` places Keep Up's bridge with `KROAD.placePart`. Keep Up's metre 6092 on the bridge's axis stands over this road's centre at `BRIDGE_S`. The bridge goes inland on the left and out over the bay on the right, with Keep Up's sea level on this road's `SEA`.
+- `KROAD.buildPart` builds it with Keep Up's own `bridge.js`: both anchorages, both towers, cables, deck, lamps and the off-ramp viaduct. The south anchorage stands 50 to 92 m inland on the left.
+- `drawEnvironment` draws it with `KROAD.drawPart`, in the picture and the wet road's mirror.
+- The road's own twin-deck truss bridge is gone. `landmarks.js` `bridge()` now only keeps the anchorage's ground clear and lights the road under it.
+- After an edit to `keep-up/bridge.js`, run `python3 -B ../going-home/kroad-src/gen.py`, then pack this road too.
+
 ## The race
 
 - **Aria** drives her red car. Up to 2950 m she keeps to a script of gaps measured from the player (`DUEL.script`), so the lead changes hands and she stays in the picture, mostly within 20 m. After that she drives her own race and the better driver wins.

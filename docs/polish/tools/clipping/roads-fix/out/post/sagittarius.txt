@@ -1,0 +1,46 @@
+== sagittarius (race) S -1500..9866 finish 9440  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s 9436..9438 side + clear -4.39 z 0.18..0.31 half 4.55 kinds 1,8 n 193
+  s 9436..9438 side - clear -4.39 z 0.18..0.31 half 4.55 kinds 1,8 n 192
+  s -144..-104 side + clear -4.25 z 0.18..0.75 half 4.25 kinds 10,25,30,26 n 3407
+  s -134..-104 side - clear -4.25 z 0.18..0.54 half 4.25 kinds 10,26 n 2229
+  s -318..-314 side + clear -4.23 z 0.20..0.77 half 4.25 kinds 29 n 303
+  s -324..-316 side - clear -4.20 z 0.22..0.79 half 4.25 kinds 29 n 364
+  s 9832..9832 side - clear -4.03 z 0.27..1.14 half 4.05 kinds 20,8,7,5 n 1228
+  s 9828..9846 side + clear -4.03 z 0.19..1.29 half 4.05 kinds 8,20,7,5 n 3001
+  s 9846..9846 side - clear -3.87 z 0.27..1.14 half 4.05 kinds 20 n 85
+  s 9864..9864 side - clear -2.95 z 0.37..0.82 half 4.05 kinds 5 n 80
+  s 9854..9862 side + clear -2.86 z 0.25..1.28 half 4.05 kinds 5 n 752
+  s 9854..9858 side - clear -1.72 z 0.47..1.10 half 4.05 kinds 3 n 241
+  s 6620..6656 side + clear -0.10 z 0.18..1.35 half 6.1 kinds 1,5 n 406
+  s -1150..-1146 side - clear -0.09 z 0.60..1.33 half 4.25 kinds 28 n 38
+  s 3848..3850 side + clear 0.24 z 0.18..0.27 half 6.1 kinds 30 n 14
+  s 4952..4954 side + clear 0.34 z 0.21..0.29 half 6.1 kinds 30 n 16
+  s 3928..3930 side + clear 0.62 z 0.19..0.26 half 6.1 kinds 30 n 7
+  s 7112..7114 side + clear 0.72 z 0.18..0.18 half 6.1 kinds 30 n 5
+  s 3872..3872 side + clear 0.72 z 0.18..0.18 half 6.1 kinds 30 n 3
+  s 4030..4030 side + clear 0.72 z 0.24..0.24 half 6.1 kinds 30 n 3
+  s 4010..4010 side + clear 0.75 z 0.18..0.18 half 6.1 kinds 30 n 3
+  s 7228..7228 side + clear 0.79 z 0.22..0.22 half 6.1 kinds 30 n 3
+  s 5046..5046 side + clear 0.85 z 0.25..0.25 half 6.1 kinds 30 n 2
+  s 6988..6988 side + clear 0.87 z 0.22..0.22 half 6.1 kinds 30 n 2
+  s 5100..5100 side + clear 0.94 z 0.20..0.20 half 6.1 kinds 30 n 2
+  s 5880..5880 side - clear 0.95 z 0.45..1.15 half 6.1 kinds 8 n 33
+  s 5880..5880 side + clear 0.95 z 0.45..1.15 half 6.1 kinds 8 n 18
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s 9832..9846 side + clear -4.02 zmin 1.61 kinds 20,7,5,8 n 2931
+  s 9846..9846 side - clear -3.95 zmin 1.73 kinds 20 n 126
+  s 9832..9832 side - clear -3.95 zmin 1.73 kinds 20,7,5,8 n 2138
+  s 9862..9864 side + clear -2.89 zmin 1.65 kinds 5 n 480
+  s 9854..9854 side + clear -1.44 zmin 1.65 kinds 5 n 480
+  s 9854..9856 side - clear -1.42 zmin 1.83 kinds 3 n 414
+  s 1378..1382 side - clear -0.97 zmin 1.78 kinds 28 n 75
+  s 1810..1812 side + clear -0.90 zmin 1.88 kinds 28 n 51
+  s -474..-472 side - clear -0.68 zmin 2.71 kinds 28 n 10
+  s -1150..-1146 side - clear -0.09 zmin 1.60 kinds 28 n 65
+  s 6644..6656 side + clear 0.40 zmin 1.60 kinds 5 n 422
+  s 2720..2720 side + clear 0.80 zmin 2.30 kinds 6,16 n 66
+  s 2296..2296 side + clear 0.85 zmin 1.70 kinds 6,16 n 68
+  s 8862..8862 side + clear 1.23 zmin 3.08 kinds 4 n 1
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m

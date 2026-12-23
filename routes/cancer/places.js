@@ -320,12 +320,12 @@ function house(F,w,d,o={}){
 function houses(){
  const on=(s,x,e,w,d,o)=>{const p=at(s,x);p[2]=max(ground(p[0],p[1]),height(s)-.4);CLEAR.push([p[0],p[1],max(w,d)]);house(K.frameAt(p,heading(s)+(e>0?PI/2:-PI/2)),w,d,o)};
  K.group({far:1600},()=>{
-  [[-1070,16,1,8,8,{porch:1,col:HOUSECOL[1]}],[-1052,17,1,9,8,{col:HOUSECOL[4],along:'v',rise:3.2}],[-1033,15,1,8,8,{porch:1,col:HOUSECOL[0]}],[-1060,-15,-1,8,7,{col:HOUSECOL[3]}],[-1040,-16,-1,9,8,{porch:1,col:HOUSECOL[2]}],[-1012,18,1,8,8,{col:HOUSECOL[5],along:'v',rise:3.3}]].forEach(a=>on(...a));K.put();
+  [[-3370,16,1,8,8,{porch:1,col:HOUSECOL[1]}],[-3352,17,1,9,8,{col:HOUSECOL[4],along:'v',rise:3.2}],[-3333,15,1,8,8,{porch:1,col:HOUSECOL[0]}],[-3360,-15,-1,8,7,{col:HOUSECOL[3]}],[-3340,-16,-1,9,8,{porch:1,col:HOUSECOL[2]}],[-3312,18,1,8,8,{col:HOUSECOL[5],along:'v',rise:3.3}]].forEach(a=>on(...a));   // (polish v2: Ellery Cove moved back with A.eco, -2300 m);K.put();
   on(-560,26,1,10,8,{porch:1,col:HOUSECOL[0]});on(-300,34,1,9,8,{col:HOUSECOL[3],along:'v',rise:3.2});on(330,40,1,10,9,{porch:1,col:HOUSECOL[2]});K.put();
   // the dentist's: big, white, a porch all the way along, a flag
   on(A.dent,22,1,15,10,{floors:2,porch:1,col:WHITE,roof:[.62,.66,.74]});const f=at(A.dent-9,13);f[2]=ground(f[0],f[1]);K.post(f,add(f,[0,0,8]),.05,WHITE,6);K.q(add(f,[0,0,7.9]),add(f,[0,1.5,7.9]),add(f,[0,1.5,7.1]),add(f,[0,0,7.1]),[.3,.4,.85],5);
   board(A.dent-30,8.6,1);K.put();
-  board(-930,8.6,3);board(-140,8.6,0);K.put()})}
+  board(-3230,8.6,3);board(-140,8.6,0);K.put()})}
 // a painted board on two posts at the road's side
 const board=(s,x,row,w=2,h=.9,z=1.75)=>{const F=K.frame(s,x);for(const u of [-w*.75,w*.75])K.post(F(u,.06,-1.4),F(u,.06,z+h+.05),.07,DARKWOOD,6);K.q(F(-w,-.04,z+h),F(w,-.04,z+h),F(w,-.04,z),F(-w,-.04,z),[1,1,1],6,rowUV(row));K.q(F(w,.1,z+h),F(-w,.1,z+h),F(-w,.1,z),F(w,.1,z),[.5,.42,.34],5)};
 // the beach under the deck and the line of the sea's edge along it; boats far out
@@ -368,3 +368,50 @@ function dustSheet(){const [s,x]=SOL.bay.cream,F=G(s,x,0,-PI/2),q=K.q,W=1.02,Lh=
  for(let k=1;k<=N;k++)K.group({far:300,hide:()=>SHEET.off||SHEET.k!==k},()=>{
   const P=U.map((u,i)=>M.map((m,j)=>{const p=where(k,i,j);return F(p[0],-p[1],p[2])}));
   for(let i=0;i<U.length-1;i++)for(let j=0;j<M.length-1;j++)q(P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1],mulc(LINEN,.9+.08*hsh(i,j)),23)})}
+// ----- polish round (23 Dec 2026): the deck was a wide empty plane. The solarium itself (a glass sunroom off the clubhouse's sea end, which the
+// place is named for), strings of lights over the deck, olive trees in pots, side tables and towels by the loungers, ribs under the umbrellas,
+// timber wheel stops in the bays. Everything solid is in SOLDRESS, which people.js blocks() keeps people out of
+const SOLDRESS={glass:{s:[-40,-34.8],x:[-51,-58.2]},olives:[[-36.8,-28.8],[-9.6,-58.2],[8.2,-58.2],[17.4,-28.8],[-24.2,-58.2]],sides:[[-29,-52.6],[-18.2,-52.6],[-29,-37.2],[-18.5,-37.2]]};
+function olive(p,h=2.6){const B=[.42,.38,.32],C=[.56,.64,.50];let q0=p;
+ for(let i=0;i<3;i++){const q1=add(q0,[(hsh(p[0],i)-.5)*.35,(hsh(i,p[1])-.5)*.35,h*.22]);K.post(q0,q1,.07-.012*i,B,6,.06-.012*i,3);q0=q1}
+ for(let j=0;j<5;j++){const a=j*1.26+hsh(p[0],j),o=add(q0,[cos(a)*.35,sin(a)*.35,.25+.3*hsh(j,p[1])]);K.post(q0,o,.04,B,5,.025,3);
+  for(let i=0;i<9;i++){const b=i*.7+a;bough(add(o,[0,0,.1]),b,.55+.3*hsh(i,j),.25+.4*hsh(j,i),(hsh(i+j,3)-.5)*2,FL(2,1),mul(C,.75+.4*hsh(i,j+p[0])))}}}
+function solDress(){
+ const {q,post,box,tri}=K,D=SOL.z,L=SOL.deck,TR=[1.06,1.05,1.01],GL=[.34,.42,.44];
+ K.group({far:700},()=>{
+  // the sunroom: a white timber frame on a panelled knee wall, tall panes, a hipped roof of glass, a cresting along the ridge; ferns and palms inside
+  {const [s0,s1]=SOLDRESS.glass.s,[x0,x1]=SOLDRESS.glass.x,F=G(s0,0,D),V=s1-s0,H=3.3,R=5.1,mx=(x0+x1)/2;
+   box(F,x1,.05,0,x0,V,.62,TR,13,1);box(F,x1-.05,0,.62,x0+.05,V+.05,.7,TR,5);
+   const pane=(A,B,C,Dd)=>{q(A,B,C,Dd,GL,7);q(Dd,C,B,A,GL,7)};
+   // the long side to the deck (v = V) and the end to the sea (u = x1); the side to the parking end (u = x0) half wall
+   for(let x=x0;x>x1+.01;x-=1.2){const y=max(x-1.2,x1);pane(F(x,V,.7),F(y,V,.7),F(y,V,H),F(x,V,H));box(F,x-.06,V-.06,.62,x+.06,V+.06,H,TR,5)}
+   for(const u of [x0,x1])for(let v=0;v<V-.01;v+=1.3){const w=min(v+1.3,V);pane(F(u,v,.7),F(u,w,.7),F(u,w,H),F(u,v,H));box(F,u-.06,v-.06,.62,u+.06,v+.06,H,TR,5)}
+   box(F,x1-.08,V-.08,H-.1,x0+.08,V+.08,H+.12,TR,5);for(const u of [x0,x1])box(F,u-.08,-.08,H-.1,u+.08,V+.08,H+.12,TR,5);
+   for(const z of [1.9])box(F,x1-.04,V-.04,z-.04,x0+.04,V+.04,z+.04,TR,5);
+   // the roof: from the eaves to a ridge along u at mid depth; glazing bars down it
+   const rz=H+(R-H),vm=V*.45;pane(F(x0,V,H+.12),F(x1,V,H+.12),F(x1+1.2,vm,rz),F(x0-1.2,vm,rz));
+   pane(F(x1,V,H+.12),F(x1,0,H+.12),F(x1+1.2,vm,rz),F(x1+1.2,vm,rz));tri(F(x1,V,H+.12),F(x1,0,H+.12),F(x1+1.2,vm,rz),[0,0],[1,0],[.5,1],GL,7);tri(F(x1+1.2,vm,rz),F(x1,0,H+.12),F(x1,V,H+.12),[0,0],[1,0],[.5,1],GL,7);
+   tri(F(x0,0,H+.12),F(x0,V,H+.12),F(x0-1.2,vm,rz),[0,0],[1,0],[.5,1],GL,7);tri(F(x0-1.2,vm,rz),F(x0,V,H+.12),F(x0,0,H+.12),[0,0],[1,0],[.5,1],GL,7);
+   for(let x=x0;x>x1-.01;x-=1.2){const t=(x0-x)/(x0-x1),xr=mix(x0-1.2,x1+1.2,t);post(F(x,V,H+.12),F(xr,vm,rz),.05,TR,4)}
+   post(F(x0-1.2,vm,rz),F(x1+1.2,vm,rz),.09,TR,4);for(let x=x0-1.6;x>x1+1.4;x-=.9)post(F(x,vm,rz),F(x,vm,rz+.35),.025,[.30,.32,.30],4);
+   // inside: two palms in pots, wicker chairs, a table, a rug
+   for(const [u,v] of [[x0-1.1,1.2],[x1+1.1,1.0]]){const p=F(u,v,0);post(p,add(p,[0,0,.6]),.32,[.82,.48,.34],8,.38,5);for(let i=0;i<12;i++){const a=i*.52;bough(add(p,[0,0,1.3+.4*hsh(i,u)]),a,1.0+.3*hsh(u,i),-.35+.5*hsh(i,v),(hsh(i,2)-.5)*1.5,FL(1,1),[.42,.58,.34])}post(add(p,[0,0,.6]),add(p,[0,0,1.5]),.06,[.45,.38,.28],5)}
+   box(F,mx-1.6,1.6,.02,mx+1.6,4.0,.04,[.62,.22,.18],23);box(F,mx-.5,2.4,0,mx+.5,3.2,.72,[.88,.80,.66],11,.5);
+   for(const [du,dv] of [[-1.2,2.8],[1.2,2.8]])box(F,mx+du-.35,dv-.35,0,mx+du+.35,dv+.35,.48,[.86,.74,.52],23)}
+  K.put();
+  // strings of lights: poles along the sea rail and the wall to the parking, the strings zig-zag across the deck between them
+  {const rail=[],wall=[];for(const s of [-30,-17,-4,9,19]){rail.push(P(s,L[1]+.45,D));wall.push(P(s+6.5>SOL.steps[0]&&s+6.5<SOL.steps[1]?s+8:s+6.5,L[0]-.4,D+.42))}
+   for(const p of rail.concat(wall)){post(p,add(p,[0,0,3.6]),.05,TR,6,.04);post(add(p,[0,0,3.5]),add(p,[0,0,3.62]),.07,TR,6,.05)}
+   const str=(a,b)=>{const A=add(a,[0,0,3.55]),B=add(b,[0,0,3.55]),n=24,pt=t=>add(lerp(A,B,t),[0,0,-1.1*4*t*(1-t)]);for(let i=0;i<n;i++){const p0=pt(i/n),p1=pt((i+1)/n);post(p0,p1,.008,[.12,.12,.12],3);
+     const b=add(p0,[0,0,-.12]);post(add(b,[0,0,.1]),b,.045,[1.6,1.4,1.0],5,.03,7)}};
+   for(let i=0;i<rail.length;i++){str(rail[i],wall[i]);if(i+1<rail.length)str(wall[i],rail[i+1])}}
+  // olive trees in big terracotta pots
+  for(const [s,x] of SOLDRESS.olives){const p=P(s,x,D);post(p,add(p,[0,0,.75]),.5,[.82,.48,.34],10,.6,5);post(add(p,[0,0,.68]),add(p,[0,0,.74]),.55,[.22,.17,.12],10,.55,5);olive(add(p,[0,0,.7]),2.4+.5*hsh(s,x))}
+  // side tables between the loungers, a folded towel and a glass on each
+  for(const [s,x] of SOLDRESS.sides){const F=G(s,x,D);box(F,-.25,-.25,0,.25,.25,.42,TEAK,11,.5);box(F,-.18,-.15,.42,.12,.15,.5,hsh(s,x)<.5?[.95,.40,.16]:[.18,.27,.48],23);post(F(.16,.1,.42),F(.16,.1,.56),.035,[.6,.75,.8],8,.03,7)}
+  // ribs under the umbrellas: they read from below now, and a little valance
+  for(const [s,x] of SOL.brellas){const o=P(s,x,D),r=1.45,h=2.35;for(let i=0;i<8;i++){const a=i*PI/4+.2,A=add(o,[cos(a)*r*.98,sin(a)*r*.98,h-.31]);post(add(o,[0,0,h+.18]),A,.012,WHITE,3);post(add(o,[0,0,h-.6]),lerp(add(o,[0,0,h+.18]),A,.55),.01,WHITE,3)}}
+  K.put();
+  // the parking: timber wheel stops at the head of each bay
+  for(const b of [-26.6,-23.4,-20.2,-17.0,-13.8,-11.0,-8.2])box(G(b,-25.2,0,0),-.85,-.12,0,.85,.12,.14,[.62,.50,.38],11,.5);
+ })}

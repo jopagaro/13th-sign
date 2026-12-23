@@ -1,0 +1,3 @@
+/private/tmp/claude-501/s/722965113166/scratchpad/before/sagittarius.html#alone&m=saturday&s=sagittarius|sag-g3|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[9300],"views":[["gates-close",[9425,4,1.6],[9442,-9,2.2],60]]}
+/private/tmp/claude-501/s/722965113166/scratchpad/before/sagittarius.html#alone&m=saturday&s=sagittarius|sag-bay|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[7400],"views":[["bay",[7450,0,3],[7800,-80,3],50]]}
+/private/tmp/claude-501/s/722965113166/scratchpad/before/sagittarius.html#alone&m=saturday&s=sagittarius|sag-junc|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[2300],"views":[["junction",[2330,0,2],[2420,0,2],55],["board",[2280,0,1.6],[2300,5,2.2],55]]}

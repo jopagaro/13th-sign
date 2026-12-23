@@ -19,10 +19,12 @@ function blocks(){
 function free(s,x,who){
  const plaza=s>-34&&s<44&&x>-7.2&&x<42,altair=s>sBack(8850)&&s<sBack(8950)&&x>-7.2&&x<ALT.wall;
  if(!plaza&&!altair)return false;
+ // the lawns at the top of the square, behind their 0.4 m kerb (keep-up/city.js): not walked on (fix-clipping)
+ if(x>35.3)for(const [a,b] of [[8406,8450],[8484,8510]])if(s>min(sOut(a),sOut(b))-.3&&s<max(sOut(a),sOut(b))+.3)return false;
  for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x>x0-.3&&x<x1+.3)return false;
  for(const p of PEOPLE_ON)if(p!==who&&!p.hide&&!p.ghost&&who&&hypot(p.s-s,p.x-x)<.6&&hypot(p.s-s,p.x-x)<hypot(p.s-who.s,p.x-who.x))return false;
  return true}
-function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:1.4,hide:false,lift:0},o);
+function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:0,hide:false,lift:0},o);   // motion-npc: speed 0 = their own pace (npcPace)
  for(const k in RIDER.who[model]?RIDER.who[model].I.clips:{stand:1})p.ph[k]=hsh(s+k.length,x);PEOPLE_ON.push(p);return p}
 const posOf=p=>at(p.s,p.x,(p.z0??groundZ(p.s,p.x))+p.lift);
 const headPos=p=>add(posOf(p),[0,0,p.w.sit>.5?1.15:1.55]);
@@ -32,15 +34,13 @@ function walkTo(p,pts,face,run=false){p.go={pts:pts.map(q=>q.slice()),face,run};
 function stepPerson(p,h,t){
  const I=RIDER.who[p.model]?RIDER.who[p.model].I:null;if(!I)return;
  let move=0;
- if(p.go&&p.go.pts.length){const [ts,tx]=p.go.pts[0],ds=ts-p.s,dx=tx-p.x,d=hypot(ds,dx),sp=p.go.run?3.4:p.speed;
-  if(d<.12){p.go.pts.shift();if(!p.go.pts.length){const f=p.go.face;p.go=null;if(f!=null)p.aim=f}}
-  else{const want=atan2(dx,ds);p.a+=wrap(want-p.a)*min(1,h*7);const k=clamp(cos(wrap(want-p.a))*1.2,0,1),st=min(d,sp*h*k);
-   if(p.ghost||free(p.s+ds/d*st,p.x+dx/d*st,p)){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}else{p.wait=(p.wait||0)+h;if(p.wait>1.2){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}}}}
- else if(p.aim!=null){const tgt=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tgt-p.a)*min(1,h*4)}
- p.v=ease(p.v,move,10,h);
- const run=p.go&&p.go.run,clip=p.v>.25?(run?'run':'walk'):p.want;
- for(const k in I.clips){const on=k===clip?1:0;p.w[k]=ease(p.w[k]||0,on,7,h)}
- for(const k of ['walk','run'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h*(p.v>.25?p.v/(k==='run'?I.runstride||1.8:I.stride||1.05):0);
+ // motion-npc: a real speed (it speeds up, brakes, stops on the mark), eased and capped turns, a side step when blocked (../shared/npcwalk.js)
+ if(p.go&&p.go.pts.length)move=npcGo(p,h,I);
+ else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}
+ else npcCoast(p,h);
+ p.v=move;
+ // motion-npc: the legs from npcLegs; whoever speaks plays their talk clip (it was never chosen here: they stood still with moving jaws)
+ npcLegs(p,h,I,p.talk&&I.clips.talk&&p.want==='stand'?'talk':p.want,6);
  for(const k of ['stand','talk'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2];
  faceStep(p,h,t)}
 // the head: to whoever speaks, else to whoever they talk to, else a little about; the jaw while they speak; blinking
@@ -67,7 +67,7 @@ function drawPeople(t){
 // who: who sits at the wheel or on the seat (the kit's driver, or the rider by name), null while it stands empty. Coralie's 911 is 'red', the rig's own
 // parts made a car of their own (doors.js), so that it keeps its doors while the player's are open. wide: how far its driver's door opens (radians)
 const CARS={
- leo:{mesh:'v10',paint:null,k:'car',who:null},aria:{mesh:'aria',k:'car'},grant:{mesh:'tourer',k:'car'},coralie:{mesh:'red',k:'car',wide:.72},alexander:{mesh:'aria',k:'car'},
+ leo:{mesh:'murci',paint:null,k:'car',who:null},aria:{mesh:'aria',k:'car'},grant:{mesh:'vanquish',k:'car'},coralie:{mesh:'red',k:'car',wide:.72},alexander:{mesh:'fordgt',k:'car'},
  gemma:{mesh:'996',k:'bike'},scarlett:{mesh:'996',k:'bike'},black:{mesh:'996',k:'bike'}};
 function fanCars(){for(const k in CARS){const c=CARS[k],f=FAN[k];Object.assign(c,{s:f[0],x:f[1],a:f[2],show:1,v:0,roll:0,who:null,brake:0,go:0,lean:.13});if(c.doors)Object.assign(c.doors,{L:0,R:0,toL:0,toR:0});
  const o=RT.opponents.find(d=>d.name.toLowerCase()===k);if(o)c.paint=o.paint}
@@ -80,6 +80,19 @@ function scarfMesh(){const V=[],X=[];
  const B=new Uint8Array(V.length*18),D=new DataView(B.buffer);
  V.forEach(([p,n,c,k],i)=>{for(let j=0;j<3;j++){D.setInt16(i*18+j*2,round(p[j]*9000),true);D.setInt8(i*18+6+j,round(n[j]*127));D.setUint8(i*18+14+j,c[j])}D.setUint8(i*18+17,k)});
  return {parts:[{p:-1,m:I,s:{vao:meshVao(B,0,V.length,new Uint16Array(X)),t:X.length}}]}}
+// fix-props: car keys passing hand to hand on the square (two-keys): a fob, a blade and a ring in the car format, a little larger than life so they read.
+// LKEY: [{on, p: where, a: heading, col}]; the scarf, while Bianca carries it (SCARF.held), is the same square folded long and hanging from her hand
+const LKEY=[],KEYMESH={};
+function keyMesh(col){const id=col.join();if(KEYMESH[id])return KEYMESH[id];const V=[],X=[],S=2.2;
+ const box=(x0,y0,z0,x1,y1,z1,c,k)=>{const P=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(q=>q.map(v=>v*S));
+  for(const [f,n] of [[[0,3,2,1],[0,0,-1]],[[4,5,6,7],[0,0,1]],[[0,1,5,4],[0,-1,0]],[[2,3,7,6],[0,1,0]],[[1,2,6,5],[1,0,0]],[[3,0,4,7],[-1,0,0]]]){const b=V.length;for(const i of f)V.push([P[i],n,c,k]);X.push(b,b+1,b+2,b,b+2,b+3,b,b+2,b+1,b,b+3,b+2)}};
+ box(-.017,-.035,-.008,.017,.02,.008,col,1);box(-.005,.02,-.002,.005,.078,.002,[205,205,210],2);box(-.013,-.058,-.0012,.013,-.035,.0012,[190,190,196],2);box(-.004,-.01,.008,.004,.0,.0095,[200,170,90],2);
+ const B=new Uint8Array(V.length*18),D=new DataView(B.buffer);
+ V.forEach(([p,n,c,k],i)=>{for(let j=0;j<3;j++){D.setInt16(i*18+j*2,round(p[j]*9000),true);D.setInt8(i*18+6+j,round(n[j]*127));D.setUint8(i*18+14+j,c[j])}D.setUint8(i*18+17,k)});
+ return KEYMESH[id]={parts:[{p:-1,m:I,s:{vao:meshVao(B,0,V.length,new Uint16Array(X)),t:X.length}}]}}
+const scl=(x,y,z)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+function scarfM(){const H=SCARF.held;if(H&&!H.hide){const a=yawOf(H),o=posOf(H),q=[o[0]+cos(a)*.24+sin(a)*.06,o[1]-sin(a)*.24+cos(a)*.06,o[2]+.5];return mm(tr(q),mm(rz(-a),mm(rx(PI/2),scl(.16,.36,1))))}
+ const u=SCARF.u??1;return mm(tr(SCARF.p),mm(rz(SCARF.a),mm(rx(SCARF.b+(1-u)*PI/2),mm(ry(SCARF.c),scl(.16+.84*u,.36+.64*u,1)))))}
 function parkedInView(){
  // Keep Up's kerb cars: a 911 among them is the 'red' copy, which keeps its doors while the player's rig has its own open (rigDoors)
  const out=kParkedInView();if(CARMESH.red)for(const o of out)if(o.m===CARMESH.e911)o.m=CARMESH.red;
@@ -90,8 +103,10 @@ function parkedInView(){
   const q=at(c.s,c.x,0),M=mm(tr(q),mm(rz(-heading(c.s)-c.a),c.k==='bike'&&!ride?ry(c.lean??.13):I)),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>320||z<-6||abs(dot(e,right))>z*1.9/focus+7)continue;
   // on a motorcycle, the rider is drawn by name (rider.js); in a car, the kit's driver at the wheel
   const o={m,k:c.k,s:c.roll||c.s,M,d:max(z,1),vis:1,paint:c.paint,brake:c.brake||0,steer:0,lean:c.k==='bike'?(c.lean??.13):0,rider:c.k==='bike'&&c.who||'none',P:ride?BIKE.rival(W.t||0,c.s,0,c.lean||0,1):null};if(c.who){o.ph=1;o.who=c.who}out.push(o);
+  if(c.M&&typeof CARPATH==='object')CARPATH.dress(o,{steer:c.steer||0,odo:c.roll,body:c.body});   // motion-cars: Leo's car driven away (story.js leoStep): its wheels steered and rolled, its body on its springs
   if(open){const P=m.parts;doorsOf(out,c.mesh,c.doors,mm(mm(mm(M,P[0].m),P[1].m),P[10].m),c.paint,o.s,o.d)}}
  // the player's car, the kit's rig, with its driver's door open: its bodywork was placed just before (pose() in engine.js)
  if(anyOpen(RDOOR)&&pts[10].model)doorsOf(out,'red',RDOOR,pts[10].model,null,r.s,3);
- if(SCARF.on&&SCARFMESH)out.push({m:SCARFMESH,k:'car',s:0,M:mm(tr(SCARF.p),mm(rz(SCARF.a),mm(rx(SCARF.b),ry(SCARF.c)))),d:3,vis:1,paint:null,brake:0,steer:0,lean:0});
+ if(SCARF.on&&SCARFMESH)out.push({m:SCARFMESH,k:'car',s:0,M:scarfM(),d:3,vis:1,paint:null,brake:0,steer:0,lean:0});
+ for(const K of LKEY)if(K.on&&K.p)out.push({m:keyMesh(K.col),k:'car',s:0,M:mm(tr(K.p),rz(-(K.a||0))),d:2,vis:1,paint:null,brake:0,steer:0,lean:0});   // fix-props
  return out}

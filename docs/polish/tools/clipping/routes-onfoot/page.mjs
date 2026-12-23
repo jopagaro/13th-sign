@@ -1,0 +1,21 @@
+// node page.mjs <key> : top-down walkable-grid overlays of one page's on-foot stop
+import {open,sleep} from '../cdp.mjs';import {run} from './lib.mjs';
+const MK=`marks:()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.s,p.x,(p.model||'').replace(/^._/,''),'#0ff'])`;
+const P={
+ rivalry:{url:'routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-terms',ov:`{pt:(s,x,z)=>at(s,x,zAt(s,x)+z),free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK,grid:{s0:-55,s1:18,x0:11,x1:-16,st:.4},red:1,${MK}}`,views:[{n:'south',s:-36,x:-2,h:30},{n:'north',s:-4,x:-2,h:30}]},
+ rivgates:{url:'routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-terms',ov:`{pt:(s,x,z)=>at(s,x,zAt(s,x)+z),free:(s,x)=>free(s,x,W.P.ELI),blocks:()=>BLOCK,grid:{s0:M.gate-34,s1:M.gate+60,x0:11,x1:-11,st:.4},red:1,marks:()=>[]}`,eval:'JSON.stringify({gate:M.gate})',views:[{n:'gates',s:'M.gate',x:0,h:24},{n:'avenue',s:'M.gate+40',x:0,h:30}]},
+ leo:{url:'routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza',ov:`{pt:(s,x,z)=>at(s,x,groundZ(s,x)+z),free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK.map(b=>[b[0],b[1],b[3],b[2]]),grid:{s0:-35,s1:45,x0:43,x1:-8,st:.5,alt:1},red:1,${MK}}`,views:[{n:'plaza-a',s:-14,x:8,h:34},{n:'plaza-b',s:24,x:8,h:34},{n:'plaza-c',s:5,x:32,h:34},{n:'altair',s:'sBack(8900)',x:3,h:34}],eval:'JSON.stringify({alt:[sBack(8850),sBack(8950)],ALT,k0:sOut(8468)})'},
+ virgo:{url:'routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb',ov:`{pt:(s,x,z)=>at(s,x,zAt(s,x)+z),free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK,grid:{s0:-41,s1:41,x0:14,x1:-12,st:.4},red:1,${MK}}`,views:[{n:'south',s:-20,x:1,h:30},{n:'north',s:18,x:1,h:30}]},
+ aquarius:{url:'routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage',ov:`{pt:(s,x,z)=>at(s,x,z),free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK,grid:{s0:-100,s1:20,x0:-7,x1:-45,st:.4},red:1,${MK}}`,views:[{n:'garage-in',s:-62,x:-26,h:7.6,f:115,z:'YZ'},{n:'yard',s:-30,x:-24,h:34,z:'YZ'},{n:'garage-roof',s:-62,x:-26,h:34,z:'YZ'}]},
+ capricorn:{url:'routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate',ov:`{pt:(s,x,z)=>{const o=at(s,x);o[2]=zAt(s)+z;return o},free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK,grid:{s0:-80,s1:-10,x0:12,x1:-16,st:.4},red:1,${MK}}`,views:[{n:'forecourt-a',s:-62,x:-2,h:30},{n:'forecourt-b',s:-28,x:0,h:30},{n:'garage13',s:'GAR.s0+12.5*GAR.w',x:'GAR.x-3',h:2.6,f:110},{n:'gates',s:'GATE.s',x:0,h:30},{n:'top',s:'TOP.lot[0]+20',x:-10,h:34}],eval:'JSON.stringify({GAR,GATE,TOP,FC,M})'},
+ scorpio:{url:'routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio-orpheus',ov:`{pt:(s,x,z)=>{const q=at(s,x);q[2]=zAt(s,x)+z;return q},free:(s,x)=>free(s,x,W.eli),blocks:()=>[],grid:{s0:-31,s1:33,x0:ORPHE()+16,x1:-5,st:.3},red:1,${MK}}`,views:[{n:'street',s:0,x:2,h:30},{n:'room',s:'ORPH.s',x:'ORPHE()+(ORPH.v0+ORPH.v1)/2',h:3.0,f:120}],eval:'JSON.stringify({E:ORPHE(),ORPH})'},
+ libra:{url:'routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps',ov:`{pt:(s,x,z)=>at(s,x,zAt(s,x)+z),free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK,grid:{s0:4939,s1:5031,x0:13,x1:-9,st:.4},red:1,${MK}}`,views:[{n:'house',s:4978,x:2,h:24},{n:'east',s:4950,x:0,h:26},{n:'west',s:5012,x:0,h:26}]},
+ sagittarius:{url:'routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=cake',ov:`{pt:(s,x,z)=>[x,s,YZ+z],free:(s,x)=>free(s,x,W.eli),blocks:()=>BLOCK,grid:{s0:-55,s1:80,x0:-2,x1:-60,st:.5},red:1,${MK}}`,views:[{n:'table',s:18,x:-30,h:28},{n:'lot',s:-14,x:-22,h:34},{n:'barn',s:50,x:-30,h:34}]},
+};
+for(const key of process.argv[2].split(',')){const C=P[key];const extra=null;
+let B;try{B=await open(C.url,{extraWait:+process.env.WAIT||9000});
+ console.log(key,await B.e(`JSON.stringify({ph:W.ph,beat:W.beat,eli:W.eli&&[W.eli.s,W.eli.x,W.eli.hide],nb:typeof BLOCK!=='undefined'?BLOCK.length:-1,people:PEOPLE_ON.map(p=>[p.model,+p.s.toFixed(1),+p.x.toFixed(1),p.hide?1:0])})`).catch(e=>'ERR '+e.message));
+ if(C.eval)console.log(key,'EVAL',await B.e(C.eval).catch(e=>'ERR '+e.message));
+ await run(B,C.ov,C.views,key);
+ for(const l of B.logs.filter(l=>/EXC/.test(l)).slice(0,3))console.log('LOG',l);
+}catch(e){console.log(key,'FAILED',e.message)}finally{if(B)await B.close()}}

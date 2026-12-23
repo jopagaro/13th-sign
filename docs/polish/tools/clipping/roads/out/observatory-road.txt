@@ -1,0 +1,28 @@
+== pisces-road (cruise) S -60..2077 finish 1927  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s 1918..1918 side - clear -9.85 z 0.42..1.26 half 11.3 kinds 8 n 216
+  s 1954..1956 side + clear -2.62 z 0.19..0.75 half 2.75 kinds 16 n 783
+  s 1954..1956 side - clear -2.44 z 0.19..0.75 half 2.75 kinds 16 n 692
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s 1918..1918 side - clear -9.85 zmin 1.68 kinds 8 n 288
+  s -2..4 side + clear 0.85 zmin 1.81 kinds 8,19 n 862
+  s -24..-24 side - clear 1.10 zmin 1.82 kinds 8 n 364
+  s 0..0 side - clear 1.10 zmin 1.82 kinds 8 n 364
+  s 26..26 side - clear 1.10 zmin 1.82 kinds 8 n 364
+  s 84..84 side - clear 1.10 zmin 1.82 kinds 8 n 364
+  s 132..132 side - clear 1.10 zmin 1.82 kinds 8 n 364
+  s 180..180 side - clear 1.10 zmin 1.82 kinds 8 n 364
+  s -10..-10 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 14..14 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 36..36 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 60..60 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 108..108 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 156..156 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 204..204 side + clear 1.10 zmin 1.82 kinds 8 n 364
+  s 1908..1910 side - clear 1.23 zmin 1.86 kinds 16,8 n 116
+  s 1908..1910 side + clear 1.23 zmin 1.86 kinds 16,8 n 116
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+  s 1958..1972 offset -0.24..-0.06
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m
+  side - s 1974..2072 half 2.75
+  side + s 1974..2072 half 2.75

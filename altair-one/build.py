@@ -30,7 +30,11 @@ pack={'info':info,'bin':zb(by('altair-street/media/hero.bin')),'anim':zb(anim),'
       'veh':{'meshes':meshes,'bin':zb(blob)},'ecar':E,'car':zb(by('entercar/media/porsche.bin')),**night.data()}
 two='writing/friday-part-two/dialogue-friday-two.js'
 libs=[read(p) for p in ('audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js',two,'entercar/entercar.js') if (root/p).exists()]+night.libs()
-page=(r/'stage.js').read_text()+(r/'frame.js').read_text()+code+(r/'night.js').read_text();esc=lambda s:s.replace('</script','<\\/script')
+if (root/'entercar/carpath_lib.py').exists():sys.path.insert(0,str(root/'entercar'));import carpath_lib;libs.insert(libs.index(read('entercar/entercar.js')),carpath_lib.lib(root))   # motion-entry: CARPATH (routes/shared/carpath.js) before entercar.js: the idling 911's shake
+# (fix-night, polish 23 Dec) the school's look (../opening/look.js, unchanged) in the clubs' preset, as ../altair/build.py packs it: paint, glow, haze;
+# ../altair/lookctx.js gives this page's context its own knob buffer and runs LOOK.init/LOOK.end on #scene (see there). #look=off leaves it out.
+libs=['window.LOOK_SET=window.LOOK_SET||{shader:{HAZE:.12,HD:.07,HZF:.3,HAZEG:2.2,CHAR:.5},post:{paint:.45,glow:.45,thr:.75,sat:1.15,orton:.12}};',read('opening/look.js'),read('altair/lookctx.js')]+libs
+page=(root/'racekit'/'carmat.js').read_text()+(r/'stage.js').read_text()+(r/'frame.js').read_text()+code+(r/'night.js').read_text();esc=lambda s:s.replace('</script','<\\/script')
 out=(r/'shell.html').read_text().replace('<!--parts-->','<script>window.PACK='+json.dumps(pack,separators=(',',':'))+';</script>'+''.join('<script>'+esc(l)+'</script>\n' for l in libs+[page])+'<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n')
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
 out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once

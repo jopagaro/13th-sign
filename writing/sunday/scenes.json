@@ -657,7 +657,7 @@
     },
     {
      "who": "VERA",
-     "text": "Naomi wants to see your car. Noon, at her garage. By the docks."
+     "text": "Naomi wants to see your car. Noon, at her garage. The Boatyards, at the bottom of the pass."
     },
     {
      "who": "ELI",
@@ -685,7 +685,7 @@
   {
    "id": "sun-garage-door",
    "step": "garage",
-   "when": "Shoes. A steel door in the industrial district. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.",
+   "when": "Shoes. A steel door in an old boatyard on the bay. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.",
    "lines": [
     {
      "who": "ODELL",
@@ -2828,7 +2828,7 @@
   {
    "id": "sun-briggs",
    "step": "gates",
-   "when": "The service gate. While the Jaguar is away, the back way in: along the drive and into the service lane behind the kitchens. Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.",
+   "when": "The service gate. While the Jaguar is away, the back way in: round the outside of the car park by the lane, to the service gate in its west wall (the path to the Athletic Building). Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.",
    "lines": [
     {
      "who": "MR. BRIGGS",

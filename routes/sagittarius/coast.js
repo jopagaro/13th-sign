@@ -1,8 +1,9 @@
 // ---------- SAGITTARIUS: the land. The ground of the whole page (the vineyard's by its own roads), the bluffs and the shore, the sea, the surf, what grows by the road,
-// the bridge over the creek, the gas station, and far off: the coast going on north beyond the bay's mouth, the ranges inland, the city and its bridge across the bay ----------
+// the bridge over the creek, the gas station, and far off: the coast going on north beyond the bay's mouth, the ranges inland, a small town across the North Bay ----------
 // The coast's ground is Cancer's (k 30 here); the vineyard's ground between the rows is Taurus's (k 25).
 const CREEK={s:5846,w:34};
 // ----- the ground itself, in tiles of six metres; on the bluffs and the shore in tiles of two; further off in tiles of forty -----
+let FARBOX=[-1e9,1e9,-1e9,1e9];
 function terrain(){
  const T=6,FS=3,tf=T/FS,tiles=new Map(),V=new Map(),VF=new Map();
  const around=(p,R)=>{for(let i=floor((p[0]-R)/T);i<=(p[0]+R)/T;i++)for(let j=floor((p[1]-R)/T);j<=(p[1]+R)/T;j++)if(hypot(i*T-p[0],j*T-p[1])<R)tiles.set(i*65536+j,[i,j])};
@@ -40,16 +41,17 @@ function terrain(){
    quad([a,b,c,d],[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)])}K.put()}});
  if(testing)console.log('fine tiles',nf,'tiles',tiles.size);
  // further off, in larger pieces: the hills, gold and dark with scrub in their folds; the vineyard goes on in its pattern
- const M=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,gNear<110?z-3*sm(80,110,gNear):z];v.c=[.55+.4*vn(x*.01,y*.01),1,1,1];v.dn=gNear;v.vy=gNear<900?vin(x,y):0;C.set(k,v)}return v};
+ const M=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;let z=ground(x,y);const ef=sm(0,600,min(x-I0*M,I1*M-x,y-J0*M,J1*M-y));if(z>-6)z=mix(-8,z,ef);   // (polish) the land sinks into the sea towards the grid's edge: no wall at its end
+  v=[x,y,gNear<110?z-3*sm(80,110,gNear):z];v.c=[.55+.4*vn(x*.01,y*.01),1,1,1];v.dn=gNear;v.vy=gNear<900?vin(x,y):0;C.set(k,v)}return v};
  const cn=(i,j)=>{const v=cv(i,j);return v.N=v.N||unit(cross(sub(cv(i+1,j),cv(i-1,j)),sub(cv(i,j+1),cv(i,j-1))))};
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS.concat(MPTS)){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
- const I0=floor((lo[0]-1400)/M),I1=Math.ceil((hi[0]+1800)/M),J0=floor((lo[1]-1400)/M),J1=Math.ceil((hi[1]+1600)/M);
+ const I0=floor((lo[0]-1400)/M),I1=Math.ceil((hi[0]+1800)/M),J0=floor((lo[1]-1400)/M),J1=Math.ceil((hi[1]+1600)/M);FARBOX=[I0*M+300,I1*M-300,J0*M+300,J1*M-300];
  K.group({far:6000,flat:1},()=>{for(let a=I0;a<I1;a+=8)for(let b=J0;b<J1;b+=8){for(let i=a;i<a+8;i++)for(let j=b;j<b+8;j++){const p=[cv(i,j),cv(i+1,j),cv(i+1,j+1),cv(i,j+1)];if(max(...p.map(v=>v.dn))<92||max(...p.map(v=>v[2]))<-1.5)continue;
    const NN=[cn(i,j),cn(i+1,j),cn(i+1,j+1),cn(i,j+1)];if(max(...p.map(v=>v.vy))>.3)K.q4(...p,[0,0],[0,0],[0,0],[0,0],p.map(v=>[sqrt(v.vy),0,sqrt(.9),0]),25,NN);else K.q4(...p,[0,0],[0,0],[0,0],[0,0],p.map(v=>v.c),15,NN)}K.put()}});
  // the sea: one sheet, in squares of twenty metres along the coast and ever larger ones out to the horizon. co.r: how shallow
  K.group({far:4e4,flat:1},()=>{const edge=(a,b,far)=>{const o=[];for(let v=a;v<b;v+=20)o.push(v);o.push(b);let d=20;for(let v=b;v<b+far;){d*=1.3;v+=d;o.push(v)}let u=a;d=20;const L=[];while(u>a-far){d*=1.3;u-=d;L.unshift(u)}return L.concat(o)};
   const box=[-3400,-200,-1300,9200],X=edge(box[0],box[1],30000),Y=edge(box[2],box[3],30000),inBox=(x,y)=>x>=box[0]&&x<=box[1]&&y>=box[2]&&y<=box[3];
-  const D=new Map(),dep=(i,j)=>{const k=i*4096+j;let v=D.get(k);if(v===undefined){const x=X[i],y=Y[j];const g=inBox(x,y)?ground(x,y):base(x,y);v=[clamp(1+g/5),g>1.5?1:0];D.set(k,v)}return v};
+  const D=new Map(),dep=(i,j)=>{const k=i*4096+j;let v=D.get(k);if(v===undefined){const x=X[i],y=Y[j];const g=inBox(x,y)?ground(x,y):base(x,y);v=[clamp(1+g/5),g>1.5&&x>FARBOX[0]&&x<FARBOX[1]&&y>FARBOX[2]&&y<FARBOX[3]?1:0];/* (polish) beyond the land that is drawn the sea is drawn too: a hole there showed the sky as a pale sheet */D.set(k,v)}return v};
   for(let i=0;i<X.length-1;i++){for(let j=0;j<Y.length-1;j++){const c=[dep(i,j+1),dep(i+1,j+1),dep(i+1,j),dep(i,j)];if(c.every(v=>v[1]))continue;
     K.q4([X[i],Y[j+1],0],[X[i+1],Y[j+1],0],[X[i+1],Y[j],0],[X[i],Y[j],0],[0,0],[0,0],[0,0],[0,0],c.map(v=>[min(v[0],1),1,1,1]),14,[0,0,1])}if(i%5===0)K.put()}});
 }
@@ -75,7 +77,8 @@ function stacks(){K.group({far:6000},()=>{for(const [s,e,r,h] of [[2560,30,5.5,1
 
 // ----- what grows by the road -----
 // a Monterey cypress: a bent trunk and flat layers of dark green, leaning away from the wind off the sea
-function windCypress(x,y,z,h){const lean=[.25*h,-.05*h],t=[x+lean[0]*.6,y+lean[1]*.6,z+h*.62];K.post([x,y,z-.5],t,.18+h*.02,[.62,.52,.44],7,.1+h*.012,3);
+function windCypress(x,y,z,h){if(typeof TREES!=='undefined')return TREES.cypress(x,y,z,h*1.1,[.98,-.2]);   // fix-trees: shared cypress
+ const lean=[.25*h,-.05*h],t=[x+lean[0]*.6,y+lean[1]*.6,z+h*.62];K.post([x,y,z-.5],t,.18+h*.02,[.62,.52,.44],7,.1+h*.012,3);
  const c=mul([.55,.66,.48],.75+.3*hsh(x,y));for(let i=0;i<5;i++){const q=i/4,cz=z+h*(.48+.48*q),cx=x+lean[0]*(.4+.7*q),cy=y+lean[1]*(.4+.7*q),R=h*(.46-.16*q);
   for(let j=0;j<13;j++){const a=j*TAU/13+rnd()*.4;bough([cx,cy,cz],a,R*(.7+.5*rnd()),.05+.1*rnd(),(rnd()-.5)*.6,FL(2,1),mul(c,.8+.3*rnd()))}}}
 const DRY=[[1.02,.86,.62],[.92,.80,.58],[.80,.78,.55],[1.10,.95,.70]];
@@ -127,22 +130,24 @@ function station(){K.group({far:1400},()=>{const {box,post,q}=K,F=K.frame(GAS.s,
  const S_=K.frameAt(Fz(-12,0,0),heading(GAS.s));box(S_,-3.5,-6,0,3.5,6,3.4,[.92,.86,.74],5);q(S_(3.51,-4.5,2.6),S_(3.51,3,2.6),S_(3.51,3,.7),S_(3.51,-4.5,.7),[1.5,1.2,.8],19);box(S_,3.5,4,0,3.56,5.2,2.3,[.35,.24,.16],5);
  // the price board high on its pole by the road
  const B=K.frameAt(Fz(9,-20,0),heading(GAS.s));post(B(0,0,0),B(0,0,8.5),.16,[.55,.56,.58],6);q(B(-1.6,-.1,10.4),B(1.6,-.1,10.4),B(1.6,-.1,7.6),B(-1.6,-.1,7.6),[1,1,1],6,[.002,7*.0625+.002,.25,8*.0625-.002]);q(B(1.6,.1,10.4),B(-1.6,.1,10.4),B(-1.6,.1,7.6),B(1.6,.1,7.6),[1,1,1],6,[.002,7*.0625+.002,.25,8*.0625-.002])})}
-// ----- far off: the coast going on north past the bay's mouth, headland behind headland; the ranges inland; across the bay the city in the last sun, and the long bridge -----
+// ----- far off: the coast going on north past the bay's mouth, headland behind headland; the ranges inland; across the North Bay a small town in the last sun (the city and Ascension Bridge are south, behind the player: WORLD-ATLAS) -----
 // All lit by the low sun (k 31 in day.js), not self-lit: each range is a face from its foot up to a crest set back from it, with spurs and gullies down it, so the
 // west-facing spurs catch the sun and the gullies stay dark; the crest's edge lights where it faces the sun. Aerial perspective: each layer back is paler and bluer,
 // and its haze is reckoned over a shorter distance (co.a) so that five layers one behind the other still part instead of all going to the haze's colour.
 // P(t): the foot's line (t 0 to 1), B: the way back into the land (a unit vector), H(t): the crest's height, deep: metres from the foot to the crest
+// HZK (polish): the day haze is thicker now (day.js airHere); the far layers take a shorter share of their distance so they keep their shape and shading
+const HZK=.5;
 function farRange(P,B,n,H,deep,col,hz,id,z0=-30,dp=()=>1){
  const U=[0,.035,.16,.40,.70,1],sp=t=>(vn(t*n/7+id,id*1.3)-.5)+.5*(vn(t*n/2.6+id*3,id)-.5),G=[];
  for(let i=0;i<=n;i++){const t=i/n,f=P(t),b=B(t),h=H(t),s=sp(t),row=[],dd=deep*dp(t);
   for(const u of U){const bulge=sin(PI*min(1,u*1.25)),d=u*dd+s*dd*.32*bulge,zz=u===0?z0:h*(.30+.70*(1-(1-(u-.035)/.965)**1.6))+s*h*.16*bulge;row.push([f[0]+b[0]*d,f[1]+b[1]*d,zz])}G.push(row)}
  const nrm=(i,j)=>{const a=G[max(0,i-1)][j],b=G[min(n,i+1)][j],c=G[i][max(0,j-1)],d=G[i][min(U.length-1,j+1)];let N=unit(cross(sub(b,a),sub(d,c)));if(N[2]<0)N=mul(N,-1);return N};
  const NN=G.map((r,i)=>r.map((_,j)=>nrm(i,j)));
- for(let i=0;i<n;i++)for(let j=0;j<U.length-1;j++){const k=.90+.2*vn(i*.7+id,j*1.3),dk=j<2?.82:1,cA=[...mul(col,k*dk),hz],cB=[...mul(col,k*(j+1<2?.82:1)),hz];
+ for(let i=0;i<n;i++)for(let j=0;j<U.length-1;j++){const k=.90+.2*vn(i*.7+id,j*1.3),dk=j<2?.82:1,cA=[...mul(col,k*dk),hz*HZK],cB=[...mul(col,k*(j+1<2?.82:1)),hz*HZK];
   K.q4(G[i][j+1],G[i+1][j+1],G[i+1][j],G[i][j],[0,U[j+1]],[0,U[j+1]],[0,U[j]],[0,U[j]],[cB,cB,cA,cA],31,[NN[i][j+1],NN[i+1][j+1],NN[i+1][j],NN[i][j]])}}
 // a headland running out to sea from o (inland end) along dir for len metres, its back to the north-east; it climbs from the sea in bluffs and is highest inland
 function headland(o,dir,len,h0,col,hz,id,n=90){const A=[sin(dir),cos(dir)],B=[cos(dir),-sin(dir)],ph=id*.013;
- const H=t=>{const q=t*6+ph,f=q-floor(q);return h0*(.30+.62*sm(1,.45,t)*(.55+.45*sm(0,.3,t))+.16*vn(t*9+id,id)+.07*vn(t*31,id+2)+.04*vn(t*90,id+5))*(.82+.18*sm(0,.12,f)*sm(1,.8,f))*(.12+.88*sm(1,.94,t))+2};
+ const H=t=>{const q=t*6+ph,f=q-floor(q);return h0*(.30+.62*sm(1,.45,t)*(.55+.45*sm(0,.3,t))+.16*vn(t*9+id,id)+.07*vn(t*31,id+2)+.04*vn(t*90,id+5))*(.82+.18*sm(0,.12,f)*sm(1,.8,f))*(.12+.88*sm(1,.94,t))*(.10+.90*sm(0,.07,t))+2};   // (polish) its inland end slopes down too: a cut there showed across the bay as a pale curled cap
  // at its seaward end the land narrows and drops in a last bluff to the water, so its end is a point and not a cut
  farRange(t=>[o[0]+A[0]*len*t,o[1]+A[1]*len*t],()=>B,n,H,h0*2.6,col,hz,id,-30,t=>.18+.82*sm(1,.9,t))}
 // a tower in the city across the bay (after The Regents' tower()): a box whose west face takes the sun, bands of glass and stone up it, now and then a crown on top
@@ -161,14 +166,15 @@ function horizon(){
   for(const [x,y,dir,len,h,c,hz] of L){headland([x,y],dir,len,h,c,hz,x+7);K.put()}
   // the near headland at the bay's mouth on this side, beyond the turn: the land the highway rounds
   headland([-2400,8200],-1.0,1400,120,[.50,.38,.25],.70,7,60);K.put();
-  // across the bay: the far shore, low and long, the city on it; behind it the hills
-  const shore=(y0,x0,x1,h,c,hz,id,deep)=>farRange(t=>{const x=mix(x0,x1,t);return [x,y0+120*vn(x*.001,id)]},()=>[0,1],round((x1-x0)/70),t=>{const x=mix(x0,x1,t);return h*(.4+.6*vn(x*.002,id))+12*vn(x*.02,id)+.08*h*vn(x*.011,id+4)},deep,c,hz,id);
+  // across the bay: the far shore, low and long, a town on it; behind it the hills
+  const shore=(y0,x0,x1,h,c,hz,id,deep)=>farRange(t=>{const x=mix(x0,x1,t);return [x,y0+120*vn(x*.001,id)]},()=>[0,1],round((x1-x0)/70),t=>{const x=mix(x0,x1,t);return (h*(.4+.6*vn(x*.002,id))+12*vn(x*.02,id)+.08*h*vn(x*.011,id+4))*(.04+.96*sm(0,.16,t))},deep,c,hz,id,-30,t=>.3+.7*sm(0,.12,t));   // (polish) its west end runs down into the water: it was a cut end, a pale curled cap seen from the road
   shore(12600,-1200,9000,70,[.54,.46,.40],.40,3,260);K.put();shore(15800,-2000,14000,420,[.54,.50,.56],.30,5,1100);K.put();
-  // the city: towers in its middle, lower blocks round them; the west faces in the sun, a few windows already lit
-  for(let i=0;i<220;i++){const x=1600+rnd()*6400,y=12500+rnd()*500,c=sm(4800,1200,abs(x-4600)),h=10+rnd()**2.2*(30+170*c),w=20+rnd()*45,col=mul([.66,.60,.56],.8+.35*rnd());cityTower(x,y,w,w*(.6+.5*hsh(i,3)),h,col,i);if(rnd()<.6)for(let k=0;k<6+h/8;k++){rnd();rnd()}if(i%40===39)K.put()}
+  // a North Bay town: houses and a few two- and three-storey blocks along the shore, a church; the west faces in the sun, a few windows already lit.
+  // (The same random draws as the city it replaces, so nothing else on the page moves.)
+  for(let i=0;i<220;i++){const x=1600+rnd()*6400,y=12500+rnd()*500,r=rnd(),hO=10+r**2.2*(30+170*sm(4800,1200,abs(x-4600))),c=sm(1400,300,abs(x-4600)),h=5+r**2.2*(6+16*c),w=8+rnd()*14,col=mul([.66,.60,.56],.8+.35*rnd());cityTower(x,y,w,w*(.6+.5*hsh(i,3)),h,col,i);if(rnd()<.6)for(let k=0;k<6+hO/8;k++){rnd();rnd()}if(i%40===39)K.put()}
   K.put();
-  // the long bridge to the city, far out over the water: two towers, the deck, the cables hanging between and the hangers down from them; the bridge's red-orange
-  {const A_=[600,7660],B=[2700,12560],T1=lerp(A_,B,.3),T2=lerp(A_,B,.7),H=150,c=[.74,.36,.26,.62],at_=(t,z)=>[mix(A_[0],B[0],t),mix(A_[1],B[1],t),z],dir=unit([B[0]-A_[0],B[1]-A_[1]]),sd=[dir[1],-dir[0]];
+  // (the long red bridge that stood here was a second Ascension Bridge in the wrong place: gone)
+  if(0){const A_=[600,7660],B=[2700,12560],T1=lerp(A_,B,.3),T2=lerp(A_,B,.7),H=150,c=[.74,.36,.26,.62],at_=(t,z)=>[mix(A_[0],B[0],t),mix(A_[1],B[1],t),z],dir=unit([B[0]-A_[0],B[1]-A_[1]]),sd=[dir[1],-dir[0]];
    for(let t=0;t<1;t+=.01){const a=at_(t,32),b=at_(t+.01,32);for(const e of [-1,1]){const o=[sd[0]*e*14,sd[1]*e*14,0];K.q(add(a,o),add(b,o),add(b,add(o,[0,0,-6])),add(a,add(o,[0,0,-6])),c,31,[0,1,0,1],[sd[0]*e,sd[1]*e,0])}
     K.q(add(at_(t,32),[sd[0]*14,sd[1]*14,0]),add(at_(t+.01,32),[sd[0]*14,sd[1]*14,0]),add(at_(t+.01,32),[-sd[0]*14,-sd[1]*14,0]),add(at_(t,32),[-sd[0]*14,-sd[1]*14,0]),[.5,.48,.46,.62],31,[0,0,0,0],[0,0,1])}
    for(const T of [T1,T2]){for(const e of [-14,14]){const p=[T[0]+sd[0]*e,T[1]+sd[1]*e];K.post([p[0],p[1],-10],[p[0],p[1],H],4.5,c,6,3.2,31)}for(const z of [H*.55,H*.8,H-4]){const p=[T[0]-sd[0]*14,T[1]-sd[1]*14],q2=[T[0]+sd[0]*14,T[1]+sd[1]*14];K.post([p[0],p[1],z],[q2[0],q2[1],z],2.2,c,4,2.2,31)}}
@@ -177,7 +183,7 @@ function horizon(){
   K.put();
   // the ranges inland, east and south-east, gold near and blue far: each a lit face too
   const O=[-1400,3600];for(const [R0,h0,n,c,hz] of [[5200,380,4,[.62,.48,.36],.55],[8200,640,3,[.56,.50,.52],.40],[12500,1100,2,[.56,.56,.66],.30]]){const a0=R0<6000?1.05:.75,a1=3.4;
-   farRange(t=>{const a=mix(a0,a1,t);return [O[0]+sin(a)*R0,O[1]+cos(a)*R0]},t=>{const a=mix(a0,a1,t);return [sin(a),cos(a)]},round((a1-a0)/.02),t=>{const a=mix(a0,a1,t);return h0*(.25+.8*vn(a*n+R0,1)+.25*vn(a*n*4.1,R0))-20},h0*2.2,c,hz,R0,-60);K.put()}
+   farRange(t=>{const a=mix(a0,a1,t);return [O[0]+sin(a)*R0,O[1]+cos(a)*R0]},t=>{const a=mix(a0,a1,t);return [sin(a),cos(a)]},round((a1-a0)/.02),t=>{const a=mix(a0,a1,t);return (h0*(.25+.8*vn(a*n+R0,1)+.25*vn(a*n*4.1,R0))+20)*(.05+.95*sm(0,.09,t))-40},h0*2.2,c,hz,R0,-60);/* (polish) the north end runs down to the bay: it was a cut end, the pale curled cap seen across the water */K.put()}
   // a few sails out on the bay, white triangles leaning
   for(let i=0;i<9;i++){const x=-2400+rnd()*3800,y=7700+rnd()*3600,h=6+rnd()*6,l=.6*h,a=rnd()*TAU;K.tri([x,y,0],[x+sin(a)*l,y+cos(a)*l,0],[x+sin(a)*l*.2,y+cos(a)*l*.2,h],[0,0],[0,0],[0,0],[1.9,1.6,1.3],19,[0,0,1]);K.tri([x+sin(a)*l,y+cos(a)*l,0],[x,y,0],[x+sin(a)*l*.2,y+cos(a)*l*.2,h],[0,0],[0,0],[0,0],[1.3,1.05,.95],19,[0,0,1])}
  })}

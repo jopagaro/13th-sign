@@ -118,6 +118,8 @@ function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fir
   if(RT.park)r.s=min(r.s,max(0,RT.park.from-24));
   if(RT.traffic){r.x=max(RT.startX,1.7);for(const e of r.tr)if(abs(e.s-r.s)<(e.dir<0?70:26)&&abs(e.x-r.x)<2.2)e.s=r.s+(e.dir<0?-40:60)}
  }
+ // fix-clipping: not on top of an opponent alongside: take the clearest of the centre and the two lanes
+ if(r.o&&r.o.length){const H=RT.halfAt?RT.halfAt(r.s)-1:3.6,gap=x=>min(...r.o.map(o=>abs(o.s-r.s)<6?abs(o.x-x):9));if(gap(r.x)<2.3){let bx=r.x,bg=gap(r.x);for(const c of [0,-2.6,2.6,-H,H]){const g=gap(clamp(c,-H,H));if(g>bg+.01){bg=g;bx=clamp(c,-H,H)}}r.x=bx}}
  if(r.p){r.p=BIKE.fresh(r.s,r.x);r.p.safe=1.6;r.po=null}}
 // ---------- scene hand-off ----------
 function leave(){r.end=max(r.end,PARK.fade);changed=true}
@@ -166,21 +168,35 @@ function run(){
  hud.addEventListener('contextmenu',e=>e.preventDefault());
  hud.addEventListener('pointerdown',wake);
  if(arrived){start(false);unlock=true}
+ fitScene();addEventListener('resize',()=>{fitScene();changed=true});
  requestAnimationFrame(loop)
 }
 // the name of the racer the player's gap is measured against: the one just ahead, or the closest behind when leading
 function nextRival(S){let a=null;for(const o of S.o){const d=o.s-S.s,q=a&&a.s-S.s;if(!a||(d>=0?q<0||d<q:q<0&&d>q))a=o}return a}
-let menuFrame=-1,slowFrames=0;
+let menuFrame=-1;
+// The picture is drawn at the window's own pixels: devicePixelRatio up to 2 (the Mac app's 1280x720 window is 2560x1440 on a Retina screen), capped at
+// about 3.7 million points so a 5K full screen does not ask for 14. The type and gauges on #hud are drawn at the same density, still in 1280x720 units.
+// If frames come late the 3D picture alone is drawn a little smaller (x.87 a step, down to half); after about 7 s of good frames it tries a step back up,
+// and if that comes late again soon it waits three times as long before the next try (as the school's shell does). ?test keeps the 1280x720 canvas.
+const MAXPX=3.7e6;let sceneQ=1,lateN=0,goodN=0,patienceN=420,triedN=0,hudK=0;
+function fitScene(){
+ if(testing)return;
+ const r_=min(devicePixelRatio||1,window.MAXDPR||2),cw=scene.clientWidth||1280,k=sceneQ*min(1,sqrt(MAXPX/(cw*cw*.5625*r_*r_)));
+ const w=max(320,round(cw*r_*k/8)*8),h=round(w*.5625);
+ if(scene.width!==w||scene.height!==h){scene.width=w;scene.height=h;changed=true}
+ const hk=clamp(round(cw*r_/1280*4)/4,1,2);
+ if(hk!==hudK){hudK=hk;hud.width=1280*hk;hud.height=720*hk;ctx.setTransform(hk,0,0,hk,0,0);changed=true}
+}
 function adaptFrame(ms){
- // Only the 3D image scales. Typography and gauges keep their original resolution.
- if(testing||ms<=0||document.hidden||paused||r.end)return;
- slowFrames=ms>47?slowFrames+1:max(0,slowFrames-1);
- if(slowFrames>=9&&scene.width>640){
-   scene.width=scene.width===1280?960:640;scene.height=scene.width*9/16;slowFrames=0;
- }
+ fitScene();
+ if(testing||ms<=0||ms>200||document.hidden||paused||phase!=='play'||r.end)return;
+ triedN++;
+ if(ms>1000/48){lateN++;goodN=0}else{lateN=max(0,lateN-.34);goodN++}
+ if(lateN>24){lateN=-30;goodN=0;if(sceneQ>.5){sceneQ=max(.5,sceneQ*.87);fitScene()}if(triedN<300)patienceN*=3}
+ else if(goodN>patienceN&&sceneQ<1){goodN=0;triedN=0;sceneQ=min(1,sceneQ/.87);fitScene()}
 }
 function loop(ms){
- if(phase==='play'&&prev>0)adaptFrame(ms-prev);
+ if(prev>0)adaptFrame(ms-prev);
  const dt=clamp((ms-prev)*.001,0,.136);prev=ms;
  pollPad();
  if(phase==='menu'){

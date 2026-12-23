@@ -1,0 +1,38 @@
+[
+ {
+  "page": "routes/libra/The-13th-Sign-Libra.html",
+  "hash": "alone&m=saturday&s=libra-door",
+  "shots": [
+   {
+    "name": "03-aerial-heights-and-bridge-v2",
+    "S": 6976,
+    "cam": "{eye:[720,4700,-80],at:[260,5030,-185],f:55}",
+    "wait": 4000
+   },
+   {
+    "name": "05-house-front-v2",
+    "S": 6976,
+    "cam": "{eye:atL(ML,6976,-3.5,1.6),at:atL(ML,6976,9.6,6),f:62}",
+    "wait": 3500
+   },
+   {
+    "name": "06-house-front-wide-v2",
+    "S": 6976,
+    "cam": "{eye:atL(ML,6950,-4,2.2),at:atL(ML,6984,9.6,6),f:55}",
+    "wait": 3500
+   },
+   {
+    "name": "13-bluff-from-bay-v2",
+    "S": 6300,
+    "cam": "{eye:[160,4760,-228],at:[240,4935,-222],f:55}",
+    "wait": 3500
+   },
+   {
+    "name": "14-house-back-from-bay-v2",
+    "S": 6976,
+    "cam": "{eye:[200,4830,-215],at:[250,5040,-176],f:45}",
+    "wait": 3500
+   }
+  ]
+ }
+]

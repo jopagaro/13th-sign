@@ -185,7 +185,7 @@
     {"cue": "dust", "note": "She looks at his knees. They are gray.", "pause": 900},
     {"who": "ELI", "text": "I was under a desk."},
     {"who": "VERA", "text": "Okay."},
-    {"who": "VERA", "text": "Naomi wants to see your car. Noon, at her garage. By the docks."},
+    {"who": "VERA", "text": "Naomi wants to see your car. Noon, at her garage. The Boatyards, at the bottom of the pass."},
     {"who": "ELI", "text": "Who's Naomi?"},
     {"who": "VERA", "text": "The boots under Grant's tractor. She fixes things."},
     {"who": "ELI", "text": "It isn't broken."},
@@ -193,7 +193,7 @@
     {"cue": "vera-helmet-on", "note": "She has put the helmet on.", "pause": 1200}
   ];
   // ------------------------------------------------------------ garage
-  // Shoes. A steel door in the industrial district. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.
+  // Shoes. A steel door in an old boatyard on the bay. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.
   D.dialogue["sun-garage-door"] = [
     {"who": "ODELL", "text": "Shoes."},
     {"who": "ELI", "text": "What?"},
@@ -793,7 +793,7 @@
     {"who": "MARINA", "text": "Then he'll want the loud one."},
     {"cue": "marina-goes", "note": "She goes past the gate in second, all ten cylinders. A moment later the Jaguar goes after her. It goes quite well.", "pause": 3400}
   ];
-  // The service gate. While the Jaguar is away, the back way in: along the drive and into the service lane behind the kitchens. Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.
+  // The service gate. While the Jaguar is away, the back way in: round the outside of the car park by the lane, to the service gate in its west wall (the path to the Athletic Building). Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.
   D.dialogue["sun-briggs"] = [
     {"who": "MR. BRIGGS", "text": "Nope."},
     {"who": "ELI", "text": "I was just—"},

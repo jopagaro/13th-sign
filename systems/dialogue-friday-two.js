@@ -167,7 +167,7 @@
   D.dialogue["yard"] = [
     {"who": "ELI", "text": "You're wet."},
     {"who": "THEO", "text": "It was a deep shortcut."},
-    {"who": "THEO", "text": "Green door. Darius's shoe's still in it. You go first."},
+    {"who": "THEO", "text": "Service door. Darius's shoe's still in it. You go first."},
     {"who": "THEO", "text": "I squeak."}
   ];
   D.dialogue["bed-made"] = [

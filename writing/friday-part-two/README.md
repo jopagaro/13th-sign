@@ -602,7 +602,7 @@ At 5,200 m:
 >
 > **THEO** It was a deep shortcut.
 >
-> **THEO** Green door. Darius's shoe's still in it. You go first.
+> **THEO** Service door. Darius's shoe's still in it. You go first.
 >
 > **THEO** I squeak.
 

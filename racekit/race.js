@@ -294,6 +294,13 @@ function rollTo(q,h,mark){
 function holdEnd(r,h){if(RT.stop&&!r.fail&&r.end>=2.8&&r.end<2.9&&!(r.still>.6)&&(r.held=(r.held||0)+h)<30)return;r.end+=h}
 // where an opponent stands before the lights: on its grid slot, except that the original rival still rolls up during the opening
 const gridS=(o,i,t)=>!i&&o.d.slot&&RT.intro?o.d.g[0]-21*(1-clamp((t-12)/3.96))**2:o.d.g[0];
+// motion-cars: fx.js rolls the 911's wheels by how far it goes along the road (s). A story that moves it across the road (into a kerb, a bay,
+// a turn round) left them still while it slid, and one that sends it the other way rolled them backwards. Here the rest is added: the distance
+// it really goes, forwards or back by where its nose points. Drawn only: S is never written. A page that sets them itself (CARPATH.wheels) wins.
+const MEROLL={S:null,t:-1,s:0,x:0};
+function meRoll(t,S){const O=MEROLL,fresh=O.S!==S||t<O.t-.001||t-O.t>1,ds=S.s-O.s,dx=S.x-O.x;O.S=S;O.t=t;O.s=S.s;O.x=S.x;
+ if(fresh||abs(ds)+abs(dx)>6||typeof CARPATH==='object'&&CARPATH&&CARPATH.ME&&CARPATH.ME.odo!=null)return;
+ const d=hypot(ds,dx),dd=(ds*cos(S.yaw||0)+dx*sin(S.yaw||0)<0?-1:1)*d,W=FX.me.W&&FX.me.W[0];if(!W||abs(dd-ds)<1e-6)return;W.d=(W.d||0)+dd-ds;FX.me.roll=W.d}
 function take(t,S=r,cameraMode=cam){
  let racing=t>=21,tt=t;
  const o0=S.o[0],slot=!!(o0&&o0.d.slot);
@@ -302,6 +309,9 @@ function take(t,S=r,cameraMode=cam){
  // the player's bike and its rider, posed for this frame
  const fig=S.p&&BIKE.figure(t,S);
  let phone=false,brake=racing?S.brake:1-sm(18.8,20.7,t);
+ // cars-fx: the player's springs, rolling wheels and steering for this frame, and the camera's feel (fx.js; reads S, never writes it)
+ const fx=typeof FX==='object'&&FX.on?FX.pre(t,S,cameraMode):null,steerV=fx?fx.steer:S.turn;
+ if(fx&&racing&&ME==='car'&&FX.me.M)meRoll(t,S);   // motion-cars: its wheels by the distance it really goes
  if(fig&&t<0){
  // title screen with the bike: a slow drift round it
  const A=.5+.16*sin(t*.31);camera(add(at(0,x),[4.1*sin(A)+.9,4.1*cos(A),.86+.08*sin(t*.2)]),add(at(0,x),[1.12,.1,.66]),37)
@@ -335,12 +345,15 @@ function take(t,S=r,cameraMode=cam){
  }else if(fig)BIKE.view(t,S,cameraMode,fig,surface(s,x,h));
  else{
  let v=racing?S.v:0;let extra=racing?0:1-sm(19.56,21,t);
- let behind=chaseDist+.018*v+S.fire*.55;
+ let behind=chaseDist+.018*v+S.fire*.55+(fx&&racing?fx.lag:0);   // cars-fx: the camera drifts in under braking, back under power
  let roll=(S.roll||0)+S.damage*.022*sin(t*83);
  let shift=sin(t*91)*S.damage*.079;
  let f=45+v*.115+5*S.fire;let heightCam=2.26+.007*v+shift;
  let d=heading(s+15)-heading(s);
- let pos=at(s-behind,x-1.28*h-3.5*extra-.93*d,heightCam-.99*extra);
+ // fix-clipping: the chase camera stays over the road. Its swing (yaw, the bend ahead) may not carry it more than 0.6 m past
+ // the rail at its own s, where walls, containers and cuttings stand; a soft limit, so it eases to the edge rather than stopping.
+ let cx=x-1.28*h-.93*d;if(racing){const L=(RT.halfAt?RT.halfAt(s-behind):4.61)+.6,a=abs(cx),k=L-.6;if(a>k)cx=sign(cx)*(k+.6*Math.tanh((a-k)/.6))}
+ let pos=at(s-behind,cx-3.5*extra,heightCam-.99*extra);
  let look=at(s+7,x*.83+h*1.12,.72+.18*extra);
  if(cameraMode===1){pos=at(s-4.7,x-.77*h,1.43+shift);look=at(s+8,x*.93+h*1.25,.79);f+=6}
  if(cameraMode===2){
@@ -348,6 +361,8 @@ function take(t,S=r,cameraMode=cam){
  }
  if(cameraMode===3){pos=at(s+.63,x-.22+h*.45,1.121+shift);look=at(s+10,x+4*h,.76);f=66+v*.085}
  if(RT.mode==='cruise')f-=3;
+ // cars-fx: a little shake and a wider lens at speed (chase cameras); the cockpit rides in the body's own pitch and roll
+ if(fx&&racing&&cameraMode!==2){if(cameraMode===3){pos=FX.attach(pos);look=FX.attach(look)}else{const rr=sub(at(s,1),at(s,0));pos=add(pos,add(mul(rr,fx.shake[0]),[0,0,fx.shake[1]]));look=add(look,mul(rr,fx.shake[0]*.4));roll+=fx.roll}f+=fx.fov}
  camera(pos,look,f,roll*(cameraMode===2?.3:1),cameraMode===3?.07:.24)
  }
  const eyeS=!RT.intro&&t>=0&&t<RT.t0?max(0,...RT.opponents.map(d=>d.g[0]))+30-22*sm(RT.fly,RT.t0,t):s-chaseDist;
@@ -359,8 +374,11 @@ function take(t,S=r,cameraMode=cam){
  // Otherwise the road is told the player is far off to the side and roadFX lays the bike's light on it.
  if(fig)F.me={fig,M:mc,lit:drawEnvironment.length>8},F.helmet=cameraMode===3&&t>=19.56;
  // by day the road draws the shadows of the cars, so it has to know them first
- if(!phone){if(DAY)fleet(t,S,F,racing,h);drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);if(!DAY)fleet(t,S,F,racing,h);roadFX(t,F)}else fleetList.length=0;
- pose(t,mc,mb,phone,s,b,S.turn,lean,brake,slot,slot?o0.d:null);
+ // fix-cars: the fleet is listed before the road by night too, and this frame's pose is kept, so a road's wet-road mirror can draw the vehicles (mirrorFleet in engine.js)
+ F.h=h;MIRROR_NOW=phone?null:{t,mc,mb,s,b:slot?b:0,turn:steerV,lean,brake,slot};
+ if(!phone){fleet(t,S,F,racing,h);if(fx)FX.frame(t,S,F);drawEnvironment(s,fig&&!F.me.lit?1e4:x,h,slot?b:-1e4,bx,bh,t,brake,+!!fig);if(fx)FX.ground(t);roadFX(t,F)}else fleetList.length=0;
+ pose(t,mc,mb,phone,s,b,steerV,lean,brake,slot,slot?o0.d:null);
+ if(fx&&!phone)FX.draw(F);   // cars-fx: smoke, spray, sparks, flame (one pass)
  POST.end(F,S,t);
  return F
 }

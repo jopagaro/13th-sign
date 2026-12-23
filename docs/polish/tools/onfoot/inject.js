@@ -1,0 +1,4 @@
+(()=>{window.HUD=()=>{const cv=document.querySelector('canvas');for(const el of document.body.querySelectorAll('*'))if(el!==cv&&!el.contains(cv)&&el.tagName!=='CANVAS')el.style.visibility='hidden';return 1};
+window.V=(sc,eye,at,fov)=>{const e=scenes[sc];if(!e)return 'no '+sc;active=e;e.scene.free={eye,at,fov:fov||1.0};return sc};
+window.R=(sc,a,{back=0,up=0,dist=8,drop=0,fov=1.0,side=0}={})=>{const e=scenes[sc];if(!e)return 'no '+sc;const p=e.scene.player,s=Math.sin(a),c=Math.cos(a);const eye=[p.x-s*back+c*side,p.y-c*back-s*side,(p.z||0)+1.6+up],at=[eye[0]+s*dist,eye[1]+c*dist,eye[2]-drop];return V(sc,eye,at,fov)};
+window.INFO=()=>{const o={act:active&&active.name,step:Sign13.mission.step&&Sign13.mission.step()&&Sign13.mission.step().id};for(const n in scenes){const s=scenes[n].scene;if(s&&s.player)o[n]=[+s.player.x.toFixed(2),+s.player.y.toFixed(2),+(s.player.z||0).toFixed(2),+s.player.h.toFixed(2)]}return o};return INFO()})()

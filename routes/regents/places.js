@@ -47,22 +47,15 @@ function academy(){
  group({to:700,far:900},()=>{
   schoolByDay({clock:()=>typeof dialStart==='function'?dialStart():[11,0]});K.put();   // the tower's hands: the time the school page handed over at (story.js)
   // avenue of maples, lamp standards, white posts
-  for(const e of [-1,1]){for(let s=2;s<64;s+=21){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],p[2],13+hsh(s,e+4)*4,hsh(s,e+8)<.7?0:1,{n:64,wide:.40})}
+  for(const e of [-1,1]){for(let s=2+(e>0?0:21);s<64;s+=42){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],p[2],13+hsh(s,e+4)*4,hsh(s,e+8)<.35?1:2,{n:64,wide:.40})}   // polish: one maple in two, staggered, green turning (the gold was noisy against the redwoods)
    for(let s=16;s<64;s+=28){const F=frame(s,e*8);post(F(0,0,-.2),F(0,0,.4),.2,IRON,8,.14);post(F(0,0,.4),F(0,0,3.5),.06,IRON,6,.05);post(F(0,0,3.5),F(0,0,4.0),.14,[.8,.8,.75],6,.22,7);post(F(0,0,4),F(0,0,4.3),.27,IRON,6,.03)}
    K.put()}
-  // the gates
-  const g=A.gate;
-  for(const e of [-1,1]){
-   const F=frame(g,e*8.1);box(F,-1.1,-1.1,-.4,1.1,1.1,4.3,WALL,8,1.5);box(F,-1.35,-1.35,4.3,1.35,1.35,4.62,CAP,8,1.5);box(F,-.9,-.9,4.62,.9,.9,4.95,WALL,8,1.5);
-   post(F(0,0,4.95),F(0,0,5.42),.5,IRON,8,.4);post(F(0,0,5.42),F(0,0,6.35),.34,[.9,.86,.7],8,.46,7);post(F(0,0,6.35),F(0,0,6.95),.62,IRON,8,.03);
-   q(F(-.98,-1.13,3.0),F(.98,-1.13,3.0),F(.98,-1.13,2.55),F(-.98,-1.13,2.55),[1,1,1],6,rowUV(0));q(F(.98,1.13,3.0),F(-.98,1.13,3.0),F(-.98,1.13,2.55),F(.98,1.13,2.55),[1,1,1],6,rowUV(0));
-   for(let i=0;i<9;i++){const u=j=>9.2+j*2.6,v=j=>-.045*j*j,a=at(g+v(i),e*u(i)),b=at(g+v(i+1),e*u(i+1)),z=.95,n=[0,e>0?1:1,0];
-    for(const off of [-.22,.22])q(add(a,[0,off,z]),add(b,[0,off,z]),add(b,[0,off,-.8]),add(a,[0,off,-.8]),WALL,8,[i*1.75,-.63,i*1.75+1.75,.5]);q(add(a,[0,-.3,z+.1]),add(b,[0,-.3,z+.1]),add(b,[0,.3,z+.1]),add(a,[0,.3,z+.1]),CAP,8,[i*1.75,0,i*1.75+1.75,.4]);for(const off of [-.3,.3])q(add(a,[0,off,z+.1]),add(b,[0,off,z+.1]),add(b,[0,off,z-.03]),add(a,[0,off,z-.03]),CAP,8,[i*1.75,0,i*1.75+1.75,.1]);
-    for(let j=0;j<9;j++){const p=lerp(a,b,j/9);post(add(p,[0,0,z]),add(p,[0,0,2.35]),.022,IRON,4);post(add(p,[0,0,2.35]),add(p,[0,0,2.6]),.05,[.75,.58,.28],4,.005)}for(const h of [1.2,2.2])post(add(a,[0,0,h]),add(b,[0,0,h]),.025,IRON,4)}
-   const L=j=>at(g-1.2-j,e*(6.7+j*.16));for(let j=0;j<=4.2;j+=.3){const h=3.0+.9*sin(j/4.2*PI*.5);post(add(L(j),[0,0,.15]),add(L(j),[0,0,h]),.025,IRON,4);post(add(L(j),[0,0,h]),add(L(j),[0,0,h+.25]),.055,[.75,.58,.28],4,.005);if(j)for(const z of [.3,1.5,2.7])post(add(L(j-.3),[0,0,z]),add(L(j),[0,0,z]),.028,IRON,4)}
-  }
-  // the school's field: goal posts, a pavilion, the white rail along the road
-  railFence(112,A.gate-12,9.2,2,WHITE);railFence(112,300,-9.2,2,WHITE);
+  // the gates: the shared Front Gates (../shared/gates.js; fix-approaches), the same piers, lanterns, boards, walls and leaves on every page that shows them
+  GATES.front(K.frameAt(at(A.gate),heading(A.gate)),{stone:[WALL,8,1.5],cap:CAP,iron:[IRON,5],gilt:[[.75,.58,.28],5],glass:[[.9,.86,.7],7],sign:[6,rowUV(0)]});K.put();
+  // the fork (land.js FORK): a stub of School Hill and a fingerpost in the gore, its arms to the gates, the Cove and the North Bay (GATES.paint, sign rows 16 and 17)
+  K.group({from:200,to:1100,far:900},()=>{GATES.pave(FORK,height(FORK0),3.6,ground,paved(FORK0)+.6);const g=GATES.gore(FORK,d=>at(FORK0+d)),p=[g[0],g[1],ground(g[0],g[1])];
+   GATES.sign(p,heading(FORK0)+PI,heading(FORK0+g[2]*2),FORK[g[2]][2],rowUV(16),rowUV(17),{wood:[[.92,.90,.84],5]});K.put()});   // its own stretch: the academy's group ends at 700
+  // the school's field: goal posts, a pavilion (fix-approaches: no white rail along the avenue, as on every other page: lawns, maples, redwoods behind)
   {const o=at(200,66),F0=K.frameAt(o,heading(200)+.25),F=(u,v,z=0)=>{const p=F0(u,v,0);p[2]=ground(p[0],p[1])+z;return p};
    for(const v of [-46,46]){for(const u of [-2.8,2.8])post(F(u,v,0),F(u,v,9),.07,WHITE,6,.05);post(F(-2.8,v,3),F(2.8,v,3),.05,WHITE,6)}
    const line=(a,b,c,d)=>{const n=12;for(let i=0;i<n;i++){const p=F(mix(a,c,i/n),mix(b,d,i/n),.05),r=F(mix(a,c,(i+1)/n),mix(b,d,(i+1)/n),.05),s=a===c?[.07,0,0]:[0,.07,0];q(sub(p,s),sub(r,s),add(r,s),add(p,s),WHITE,5)}};
@@ -171,8 +164,12 @@ function village(){
   for(let k=0;k<2;k++)for(const h of row){s+=h.w/2+3.5;if(k&&h.o.trade){s+=h.w/2+3;continue}{const o={...h.o,...(k?{col:SIDING[(i*5+2)%6]}:{})},L=looks(i+k*11,o);house(G(s,h.x),h.w,h.d,{...o,...L});VILLAGE.push({s,x:h.x,w:h.w,d:h.d,o:{...o,...L}})}if(h.x>13){const a=s-h.w/2-1,b=s+h.w/2+1;if((i+k)%3===1){for(let t=a;t<b;t+=.75)if(abs(t-s)>1){const p=at(t,11.2);shrub(p[0],p[1],p[2],.62,[.55,.72,.42],2,9)}}else{picket(a,s-.9,10.9);picket(s+.9,b,10.9)}const g=at(s+h.w/2+1.4,h.x-3);shrub(g[0],g[1],g[2],1.1,[.8,.85,.6]);const w=at(s-h.w/2-1.6,h.x-1);if(i%2)broadleaf(w[0],w[1],w[2],7.5,i%4===1?1:2,{n:40})}s+=h.w/2+3.5;i++;K.put()}
   {const C=G(4720,32),w=WHITE;box(C,-4.6,0,-2,4.6,17,6,w,13);gable(C,-4.6,0,4.6,17,6,5.2,.45,SLATE,12,w,13,'v');box(C,-2,-3.4,-2,2,.4,11,w,13);box(C,-2.2,-3.6,11,2.2,.6,11.3,w,5);box(C,-1.5,-2.9,11.3,1.5,-.1,13.6,w,13);for(const [a,b] of [[0,1],[1,2],[2,3],[3,0]]){const c=[[-1.8,-3.2],[1.8,-3.2],[1.8,.2],[-1.8,.2]];K.tri(C(...c[a],13.6),C(...c[b],13.6),C(0,-1.5,23),[0,0],[1.2,0],[.6,3],SLATE,12)}for(const z of [4.4,8])sash((x,y,n=0)=>C(x,-3.4-n,y),0,z,1,1.9);box(C,-.8,-3.5,0,.8,-3.38,2.5,[.45,.25,.2],5);for(const e of [-1,1])for(let j=0;j<4;j++)sash((x,y,n=0)=>C(e*(4.6+n),x,y),3+j*3.6,1.6,1.1,3)}
   // the Crab Pot, past the finish: a terrace with one long table for eight, two small ones, and four free places for the cars (see CRABPOT)
-  {const [cs,cx]=CRABPOT.house,H=G(cs,cx);house(H,12.5,9,{trade:1,sign:2,awning:[.90,.32,.26],col:HOUSECOL[0],chim:1,dorm:[-3.6,0,3.6],trim:[.55,.2,.16],roof:[.9,.6,.5]});
-   for(let t=cs-9;t<cs+9;t+=3)q(at(t,10.5,.15),at(t+3,10.5,.15),at(t+3,cx+.3,.15),at(t,cx+.3,.15),[.66,.55,.46],21,[0,t,2,t+3]);
+  {const [cs,cx]=CRABPOT.house,H=G(cs,cx);house(H,12.5,9,{trade:1,sign:2,awning:[.90,.32,.26],col:[.84,.80,.74],sh:1,chim:1,dorm:[-3.6,0,3.6],trim:[.55,.2,.16],roof:[.62,.56,.50]});
+   // the yard round it is gravel and crushed shell, not lawn: in front out to the pavement, down both sides and a strip behind; under the long table a deck of grey boards
+   for(let t=cs-12;t<cs+12;t+=3)q(at(t,10.5,.15),at(t+3,10.5,.15),at(t+3,cx+.3,.15),at(t,cx+.3,.15),[.58,.53,.46],21,[0,t,2,t+3]);
+   const gp=(t,x)=>{const p=at(t,x);p[2]=max(ground(p[0],p[1]),height(t))+.09;return p};
+   for(const [a,b] of [[cs-9.3,cs-6.3],[cs+6.3,cs+9.3]])for(let x=cx+.3;x<cx+7.2;x+=2.3)q(gp(a,x),gp(b,x),gp(b,x+2.3),gp(a,x+2.3),[.50,.46,.40],21,[x/2,a,(x+2.3)/2,b]);
+   {const D=K.frame(cs,12.95);for(let v=-5.1;v<5.1;v+=.3)box(D,-2.4,v,.02,2.55,v+.27,.18,mulc([1.30,1.26,1.18],.82+.3*hsh(v*7,3)),11,1.4);for(const v of [-5.15,5.1])box(D,-2.45,v,-.05,2.6,v+.05,.2,[.55,.50,.44],11,1.4);box(D,-2.45,-5.15,-.05,-2.4,5.15,.2,[.55,.50,.44],11,1.4)}
    const tb=(s,x,L,n=0)=>{const F=K.frame(s,x);for(let j=0;j<4;j++)box(F,-.46+j*.235,-L/2,.87,-.245+j*.235,L/2,.92,mul(TIMBER,.85+.3*hsh(j,s)),11,1.1);for(const v of [-L/2+.35,L/2-.35]){for(const e of [-1,1])post(F(e*.42,v,.15),F(e*.18,v,.88),.045,TIMBER,4);post(F(-.75,v,.46),F(.75,v,.46),.04,TIMBER,4)}for(const e of [-1,1])box(F,e*.86-.16,-L/2,.56,e*.86+.16,L/2,.61,TIMBER,11,1.1);for(const e of [-1,1])for(const v of [-L/2+.35,L/2-.35])post(F(e*.86,v,.15),F(e*.80,v,.57),.04,TIMBER,4);
     for(let i=0;i<n;i++){const p=F((i%2?.20:-.20),n===6?(floor(i/2)-1)*.95:-L/2+.45+floor(i/2)*(L-.9)/max(1,n/2-1),.92);if(n===6)post(add(p,[0,0,.044]),add(p,[0,0,.052]),.105,[1.22,1.08,.80],12,.0);post(p,add(p,[0,0,.05]),.10,WHITE,10,.12);post(add(p,[.16,.1,0]),add(p,[.16,.1,.13]),.033,[.80,.50,.24],12,.038,7);post(add(p,[.16,.1,.105]),add(p,[.16,.1,.108]),.037,[.95,.62,.30],12,.037,7)}};
    tb(...CRABPOT.table,3.6,6);{const F=K.frame(...CRABPOT.table);box(F,-.16,.36,.92,.10,.62,.985,[.72,.50,.30],11,.4);for(let i=0;i<6;i++){const o=F(-.10+(i%3)*.1,.44+floor(i/3)*.1,.99);boulder(o[0],o[1],o[2],.048,i+800,[.86,.58,.34],5)}for(const [u,v,h] of [[-.27,1.42,.16],[-.33,1.5,.12]])post(F(u,v,.92),F(u,v,.92+h),.026,h>.13?[.75,.18,.14]:WHITE,8,.018)}tb(cs-6.6,12.5,1.7,4);tb(cs+6.8,12.3,1.7,2);
@@ -245,8 +242,9 @@ function far(){
   // the marine layer: a low white bank lying on the water along the far shore
   {const O=at(2690),R=3950;for(let t=-4.0;t<1.2;t+=.01){const P=(u,h)=>[O[0]+sin(u)*R,O[1]+cos(u)*R,h],a=P(t,0),b=P(t+.01,0);if(a[0]>shoreX(a[1])-400||b[0]>shoreX(b[1])-400)continue;
    const z=u=>max(0,26*(vn(u*16,5.5)-.42))+4*vn(u*90,1.1);if(z(t)<.8&&z(t+.01)<.8)continue;K.q4(P(t,z(t)),P(t+.01,z(t+.01)),P(t+.01,-2),P(t,-2),[0,0],[0,0],[0,0],[0,0],[[.92,.95,.98],[.92,.95,.98],[.80,.86,.92],[.80,.86,.92]],19,[0,0,1])}K.put()}
-  // the city on the other side: the towers of Friday night, blue with distance
-  {const O=at(2690),a0=-1.30,R=4700,F=K.frameAt([O[0]+sin(a0)*R,O[1]+cos(a0)*R,0],a0);for(let i=0;i<46;i++)for(let j=0;j<3;j++){const u=(i-23)*44+(hsh(i,j)-.5)*20,core=exp(-(((u-40)/330)**2)),h=26+hsh(i,j+4)*40+core*(60+230*hsh(j+3,i)**1.4),w=14+hsh(i,j+8)*10,c=mulc([.56,.64,.70],.90+.14*hsh(i,j+2)+.05*j),v=j*60;tower(F,u,v,w,h,c,i*7+j)}
+  // the city on the other side: the towers of Friday night, blue with distance. (polish v2, WORLD-ATLAS §0: from the Cove the bridge and the city are some
+  // 6-9 km down the bay, out of this view: not drawn. Only the far shore's hills and the marine layer stay.)
+  if(0){const O=at(2690),a0=-1.30,R=4700,F=K.frameAt([O[0]+sin(a0)*R,O[1]+cos(a0)*R,0],a0);for(let i=0;i<46;i++)for(let j=0;j<3;j++){const u=(i-23)*44+(hsh(i,j)-.5)*20,core=exp(-(((u-40)/330)**2)),h=26+hsh(i,j+4)*40+core*(60+230*hsh(j+3,i)**1.4),w=14+hsh(i,j+8)*10,c=mulc([.56,.64,.70],.90+.14*hsh(i,j+2)+.05*j),v=j*60;tower(F,u,v,w,h,c,i*7+j)}
    post(F(60,-4,200),F(60,-4,345),22,[.58,.66,.72],4,1,19);
    // Ascension Bridge, leaving the city to the right
    const bx=u=>F(640+u,-700+u*.10),T=[300,1250],pale=[.64,.66,.66];for(const t of T){for(const e of [-8,8]){const p=F(640+t+e*.3,-700+t*.1+e);post([p[0],p[1],0],[p[0],p[1],228],7,pale,4,5,19)}for(const h of [70,130,180,222]){const p=bx(t);post([p[0]-9,p[1],h],[p[0]+9,p[1],h],5,pale,4,5,19)}}

@@ -1,0 +1,14 @@
+== capricorn (race) S -4330..4565 finish 4465  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s -14..-14 side + clear 0.30 z 0.29..1.07 half 3.4 kinds 16 n 120
+  s -3864..-3864 side - clear 0.82 z 0.56..0.56 half 2.95 kinds 4 n 2
+  s 1632..1654 side + clear 0.84 z 0.18..1.14 half 3.46 kinds 8 n 559
+  s -1626..-1626 side - clear 0.95 z 1.20..1.20 half 2.95 kinds 4 n 2
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s 2194..2196 side - clear -0.41 zmin 2.27 kinds 28 n 16
+  s 1956..1958 side + clear -0.16 zmin 2.52 kinds 28 n 30
+  s -38..-20 side + clear 0.90 zmin 1.62 kinds 8,12,11,5,16,32,6 n 1278
+  s -14..-12 side + clear 1.05 zmin 1.89 kinds 8 n 68
+  s -14..-12 side - clear 1.05 zmin 1.89 kinds 8 n 70
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m

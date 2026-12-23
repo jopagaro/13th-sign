@@ -6,7 +6,7 @@ r=Path(__file__).resolve().parent;b=lambda f:base64.b64encode((r/'media'/f).read
 sys.path.insert(0,str(r.parent/'opening/people'));sys.dont_write_bytecode=True;import night
 GLASS="if((k.glass||/glass/.test(k.clip))&&I.glass&&I.glass[1])rs.push(I.glass);"
 crowd=(r.parent/'opening/people/crowd/crowd.js').read_text();assert crowd.count(GLASS)==1   # altair.js draws the glasses itself, after everybody
-own={'crowd.js':crowd.replace(GLASS,''),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text())}
+own={'crowd.js':crowd.replace(GLASS,''),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step
 # the old Eli (media/hero.*) is no longer drawn; the club paints its crests from his picture and the engine still counts in his clips
 data={'info':json.loads((r/'media'/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png')}
 # everybody else: the women and the men of ../altair-one/cast (../castkit/cast.py)
@@ -25,7 +25,11 @@ def eli(code):
 snd=r.parent/'audio'/'sound13.js';sound=snd.read_text() if snd.exists() else ''
 assert '</script' not in sound
 # the mission, dialogue and phone layer with Friday's data (../systems)
+# the school's look (../opening/look.js) with the clubs' preset (docs/polish/audit-art-onfoot.md finding 7): the painted flattening and warm grade, neon
+# that blooms, a soft diffusion, a breath of smoky haze and the people on the soft light ramp. It must run before any shader is compiled. #look=off shows the old picture
+LOOK='<script>window.LOOK_SET=window.LOOK_SET||{shader:{HAZE:.12,HD:.07,HZF:.3,HAZEG:2.2,CHAR:.5},post:{paint:.45,glow:.45,thr:.75,sat:1.15,orton:.12}};</script><script>'+(r.parent/'opening'/'look.js').read_text().replace('</script','<\\/script')+'</script><script>'+(r/'lookctx.js').read_text()+'</script>\n'
 libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())
+libs=LOOK+libs
 out=(r/'altair.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*sound*/',sound).replace('/*code*/',eli(re.sub(r'/\*#([\w.]+)\*/',lambda m:own.get(m.group(1)) or (r/m.group(1)).read_text(),(r/'altair.js').read_text())))
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page

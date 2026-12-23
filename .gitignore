@@ -5,3 +5,4 @@ frames/
 *.log
 __pycache__/
 *.wav
+docs/motion/shots/

@@ -1,0 +1,12 @@
+[
+{
+"url": "/private/tmp/claude-501/s/562095880547/scratchpad/bh/routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio-kerb",
+"wait": 3000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{CAR.run={t:0,d:0,v:0};window.__cam={P:[-16,-5,9],L:[8,3,0],f:74};return [CAR.s,CAR.x,CAR.h]})()",
+"frames": 64,
+"every": 250,
+"probe": "[W.ph,CAR.run?+CAR.run.d.toFixed(2):-1,CAR.M?+CAR.M[12].toFixed(3):0,CAR.M?+CAR.M[13].toFixed(3):0,+(CAR.h||0).toFixed(4),CAR.run?+CAR.run.v.toFixed(2):0,...['black','red'].flatMap(k=>{const b=BIKES[k];return [+b.s.toFixed(3),+b.x.toFixed(3),+(b.a||0).toFixed(4),+(b.lean||0).toFixed(3),+(b.v||0).toFixed(2)]})]",
+"probeEvery": 1,
+"name": "sc-car"
+}
+]

@@ -1,6 +1,6 @@
 // ---------- LIBRA: the drive to dinner and the front door. One page, one picture: no cut and no black ----------
 // Saturday 14 October 2006. Steps of Saturday (../../systems/saturday.js): libra-road (the drive, 7:25 PM: from the student car park out of the
-// Lodge Gate, down Blackwood Pass and through the tunnels to Harbour Heights, left off the shelf into Beaumont Street, to the kerb under the
+// Lodge Gate, down Blackwood Pass and through the tunnels, over Ascension Head and across the bridge, left at Bridge Plaza up into Harbour Heights and Beaumont Street, to the kerb under the
 // awning of number 13) and libra-door (on foot, 7:58 PM: out of the car, the valet, sat-keys-inside, up the steps and in at the front door,
 // which hands over to ../../beaumont, the house, by the game's join: the last picture held, no black).
 // Opened alone, without #m=, or with ?test, there is no story: the page is the road, with the kit's own card at the end.
@@ -35,7 +35,7 @@ let ELITUX=null;
 function cast(){
  if(W.eli)return;
  W.eli=person('x_eli',A.kerb,2.7,0,{player:1,hide:1});
- W.valet=person('valet',VPOST[0],VPOST[1],-PI/2,{speed:1.45});
+ W.valet=person('valet',VPOST[0],VPOST[1],-PI/2,{speed:0});   // motion-npc: his own pace (was 1.45 m/s, 1.5x his walk's)
  blocks()}
 // the player's car standing at the kerb under the awning: nobody at the wheel once he is out
 const KERB=[A.kerb,3.92];
@@ -47,13 +47,15 @@ function begin(id){
  const S=STORY&&STORY.S;W.t=0;cast();blocks();
  if(id==='libra-road'){W.ph='drive';RIDER.who.eli=ELITUX;W.eli.hide=1;RT.music=0;objective(null);return}
  if(id==='libra-door'){parkMe();RIDER.who.eli=ELITUX;W.ph='out';W.camFrom=null;W.blend=1;blocks();arrive()}}
-// the drive. Ahead of him the traffic going his way turns off on the shelf for the bridge; the last 45 m are taken from him: the Porsche pulls in
-const ARRIVE=[[-46,1.5],[-22,1.5],[-10,1.7],[-5,2.6],[-2,3.5],[0,KERB[1]]];
-function trail(pts){const out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
- for(let i=0;i<pts.length-1;i++){const a=pts[max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[min(pts.length-1,i+2)];for(let k=0;k<20;k++){const t=k/20;out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}
- out.push(pts[pts.length-1].slice());const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
- return {p:out,L,len:L[L.length-1],at(d){let i=0;while(i<out.length-2&&L[i+1]<d)i++;const q=clamp((d-L[i])/max(1e-6,L[i+1]-L[i])),A_=out[i],B=out[i+1];return [mix(A_[0],B[0],q),mix(A_[1],B[1],q),atan2(B[1]-A_[1],B[0]-A_[0])]}}}
-function follow(c,P,h,vmax){const left=P.len-c.d,v=min(max(vmax,c.v-6*h),c.v+3*h,sqrt(2*2.6*max(0,left)));c.v=max(0,v);c.d=min(P.len,c.d+c.v*h);const [s,x,a]=P.at(c.d);return [s,x,c.d>P.len-2?a*(1-sm(P.len-2,P.len,c.d)):a,left<.04]}
+// the drive. The traffic going his way stays on the pass and the tunnels; the last of it is taken from him: the Porsche pulls in
+// motion-cars: and parks as a driver does: on past the space under the awning to stop alongside Tripp's M6, then back into it on two arcs
+// (5.8 m, the 911's lock), wheels steered and rolling backwards, straight at the end (routes/shared/carpath.js). The spot is where it was
+// (KERB); only the way in changed (it used to cut in forwards across the Jaguar's nose, ~0.3 m into it, and crab the last 2 m)
+const ARRIVE=[[-30,1.5],[-14,1.4]],REV={x:1.37,R:5.8};   // where it stops beside the M6 (x), the arcs' radius
+function parkLegs(){const R=REV.R,dx=KERB[1]-REV.x,b=Math.acos(1-dx/(2*R)),s0=A.kerb+2*R*sin(b),mid=CARPATH.arc(s0,REV.x,PI,R,b,-1),m=mid[mid.length-1],
+  rest=CARPATH.arc(m[0],m[1],PI-b,R,b,1);rest[rest.length-1]=[KERB[0],KERB[1]];
+ return [{pts:[[r.s,r.x],...ARRIVE.filter(p=>p[0]>r.s-A.kerb+8).map(([s,x])=>[A.kerb+s,x]),[s0,REV.x]],top:9.5,end:0,brake:2.2,lat:2.4,pause:.9},
+  {pts:[[s0,REV.x],...mid,...rest],back:true,end:0,top:1.25,brake:.9,acc:.7,from:false}]}
 function driveStep(r,h,a){
  const S=STORY&&STORY.S;
  if(W.ph==='drive'){
@@ -62,19 +64,21 @@ function driveStep(r,h,a){
   step0(r,h,want);hideRivals();
   for(const e of r.tr||[])if(e.dir>0&&e.s>A.turn-30&&e.s<A.turn+400){e.s=-1e5}
   if(r.s>A.t2b&&!W.said.heights){W.said.heights=1}
-  if(r.s>A.kerb-46){W.ph='park';W.me={d:0,v:r.v,P:trail([[r.s,r.x],...ARRIVE.filter(p=>p[0]>r.s-A.kerb+2).map(([s,x])=>[A.kerb+s,x])])};W.camFrom=W.lastCam;W.blend=0;W.pt=0}
+  // motion-cars: taken a little sooner when he comes in fast, so it brakes at a sports car's ~4 m/s^2, never in one frame
+  if(r.s>A.kerb-max(46,r.v*r.v/8+12)){W.ph='park';W.me=CARPATH.manoeuvre(parkLegs(),{s:r.s,x:r.x,a:r.yaw,v:r.v,steer:r.turn||0,odo:r.s},{holdBrake:1.2});W.camFrom=W.lastCam;W.blend=0;W.pt=0}
   return}
- // in to the kerb: the car along its path, slowing to a stop under the awning; the camera swings round to the house
- W.pt+=h;const [s,x,ya,done]=follow(W.me,W.me.P,h,9.5);Object.assign(r,{s,x,yaw:ya,v:W.me.v,turn:0,vel:0,roll:(r.roll||0),skid:0,brake:W.me.v<6?1:0,rpm:900+W.me.v*110});r.time+=h;
+ // in to the kerb: the car along its path, slowing to a stop beside the M6, then back under the awning; the camera swings round to the house
+ W.pt+=h;const M=CARPATH.step(W.me,h);Object.assign(r,{s:M.s,x:M.x,yaw:M.a,v:M.v,turn:M.steer,vel:0,roll:(r.roll||0),skid:0,brake:M.brake,rpm:900+M.v*110});CARPATH.wheels(M.odo);r.time+=h;
  W.blend=min(1,W.blend+h/4);
- if(done&&W.pt>1&&!W.parked){W.parked=1;parkMe();r.brake=0;blocks();W.ph='out';W.outT=0;if(S)S.goal();arrive()}}
+ if(M.done&&M.t>.6&&!W.parked){W.parked=1;parkMe();CARPATH.wheels(null);r.brake=0;blocks();W.ph='out';W.outT=0;if(S)S.goal();arrive()}}
 // out of the car: the door opens, he stands up out of it; the valet comes round the front of the car to him. Then they talk
 async function arrive(){
  const e=W.eli,v=W.valet;W.busy=true;W.outT=0;objective(null);
  await wait(900);
  v.look=null;walkTo(v,[[VPOST[0]-.3,5.2],[A.kerb+2.9,4.95],[A.kerb+2.95,2.6],[A.kerb+1.1,1.75]],e);
  await getOut(e,()=>{RIDER.who.eli=NONE});
- e.a=.15;await until(()=>!v.go,9000);v.aim=e;e.aim=v;e.look=v;v.look=e;
+ e.aim=.15;   // motion-entry: a stepping turn (was e.a=.15, one frame)
+await until(()=>!v.go,9000);v.aim=e;e.aim=v;e.look=v;v.look=e;
  // he turns to the valet
  for(let i=0;i<30;i++){e.a+=wrap(atan2(v.x-e.x,v.s-e.s)-e.a)*.2;await wait(30)}
  W.ph='walk';W.camA=wrap(e.a);W.camFrom={...W.lastCam};W.blend=0;
@@ -84,21 +88,23 @@ async function arrive(){
  v.aim=e;
  W.busy=false;W.camFrom={...W.lastCam};W.blend=0;W.camA=PI*.35;W.hintT=W.t}
 async function getOut(p,unseat){
- const c=carOf();Object.assign(p,{auto:1,ghost:1,aim:null,look:null,go:null,talk:0});p.ride={c,t:0,dur:1.15,out:1};rideStep(p,0);p.ride.t=0;p.hide=1;
+ // motion-entry: he waits in the seat until the door is well open (R.until), gets out facing out (no turn to face ahead in one frame: p.a=c.ah),
+ // and steps out past the door's swing before it shuts
+ const c=carOf();Object.assign(p,{auto:1,ghost:1,aim:null,look:null,go:null,talk:0});p.ride={c,t:0,dur:1.9,out:1,until:()=>doorOpen(c)};rideStep(p,0);p.ride.t=0;p.hide=1;
  c.D.toL=1;await wait(250);if(unseat)unseat();p.hide=0;
- await until(()=>!p.ride||p.ride.t>=p.ride.dur,3000);p.ride=null;p.lift=0;p.w={stand:1};p.a=c.ah;p.aim=null;await wait(300);c.D.toL=0;await wait(450);p.ghost=0;blocks();clear_(p);p.auto=0}
+ await until(()=>!p.ride||p.ride.t>=p.ride.dur,4500);p.ride=null;p.lift=0;p.w={stand:1};p.aim=null;
+ {const S=INOUT[c.kind];walkTo(p,[carPt(c,S.stand[0]-.65,S.stand[1])],null);await until(()=>!p.go,2500);p.go=null}
+ await wait(300);c.D.toL=0;await wait(450);p.ghost=0;blocks();clear_(p);p.auto=0}
 // out of the car he may still stand inside its outline: put him on the nearest free spot (a few centimetres, never through the car)
 function clear_(p){if(free(p.s,p.x,p))return;for(let r=.2;r<=1.5;r+=.1)for(let i=0;i<12;i++){const a=i*PI/6,s=p.s+cos(a)*r,x=p.x+sin(a)*r;if(free(s,x,p)){p.s=s;p.x=x;return}}}
 // a safety net: if Eli is held (busy or auto) for 4 s with nothing going on, give him back to the player
 function unstick(h){const e=W.eli;if(!e||W.ph!=='walk')return;const idle=!W.talking&&!(window.Sign13&&Sign13.dialogue&&Sign13.dialogue.active)&&!e.go&&!e.ride&&!e.hide&&!(W.valet&&W.valet.go);
  if((W.busy||e.auto)&&idle){W.stuckT=(W.stuckT||0)+h;if(W.stuckT>4){W.stuckT=0;W.busy=false;e.auto=0;e.ghost=0;e.aim=null;console.warn('libra: gave Eli back after a stall')}}else W.stuckT=0}
 // the walk: keys move Eli about the camera's view; Shift walks a little quicker (no running in black tie)
+// motion-player: ../shared/walker.js (a real speed, the stride finished on a stop, eased and stepped turns); his walk 1.2 m/s, Shift 1.45 (was 1.5 and 2.1)
 function walk(h){
- const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
- if(W.talking||W.busy||p.auto||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),sp=a.boost?2.1:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
- let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
- p.v=ease(p.v,m/h,12,h);p.go=null;return m}
+ const p=W.eli,a=action;if(!W.talking&&!p.go&&!p.auto)p.want='stand';
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy,sp:[EW.walk,1.45],walkOnly:1})}
 // the front doors open as he comes up to them (from inside: the house expects him); on the landing the last steps are his own way in
 function doorWatch(){
  const e=W.eli,m=A.house;if(W.ph!=='walk'||W.busy)return;
@@ -110,7 +116,8 @@ const LAST={eli:[0,1.0],eye:[.32,-1.885,1.93],at:[.32,1.0,1.62],f:.95*180/PI};
 const lastCam=()=>({pos:HF(...LAST.eye),look:HF(...LAST.at),f:LAST.f});
 async function goIn(){
  const e=W.eli,S=STORY&&STORY.S;W.ph='in';W.busy=true;W.camFrom={...W.lastCam};W.blend=0;W.inT=0;DOOR.to=1;
- const [s,x]=[A.house-LAST.eli[0],ST.door+LAST.eli[1]];e.speed=1.25;e.ghost=1;walkTo(e,[[s,ST.door-.35],[s,x]],PI/2);
+ const [s,x]=[A.house-LAST.eli[0],ST.door+LAST.eli[1]];e.speed=0;e.ghost=1;   // motion-npc: his own pace (was 1.25)
+walkTo(e,[[s,ST.door-.35],[s,x]],PI/2);
  await until(()=>!e.go,8000);e.s=s;e.x=x;e.aim=PI/2;await until(()=>abs(wrap(e.a-PI/2))<.03&&W.blend>=1&&e.v<.05,4000);e.a=PI/2;
  W.ph='done';await wait(250);
  if(S){S.join.focus=[.47,.56];S.join.push=1.04;S.join.secs=5;S.goal()}}
@@ -155,7 +162,7 @@ function hooks(){
  if(STORY)STORY.S.input.on('advance',()=>{if(W.act&&!W.talking){const f=W.act;W.act=null;f()}});
 }
 function peopleStep(h){for(const p of PEOPLE_ON){if(p.hide)continue;if(p.ride){rideStep(p,h);continue}
- if(p===W.eli&&!p.auto&&!p.go){const I=RIDER.who[p.model].I;if(p.aim!=null&&W.talking){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tg-p.a)*min(1,h*4)}else if(typeof p.aim==='number'){p.a+=wrap(p.aim-p.a)*min(1,h*4)}clips(p,h,I);faceStep(p,h,W.t)}
+ if(p===W.eli&&!p.auto&&!p.go){const I=RIDER.who[p.model].I;if(p.aim!=null&&W.talking){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}else if(typeof p.aim==='number'){npcTurn(p,p.aim,h,NPCW.turn)}else npcCoast(p,h);clips(p,h,I);faceStep(p,h,W.t)}   // motion-npc: eased, stepped turns (../shared/npcwalk.js)
  else stepPerson(p,h,W.t)}}
 
 // ----- the cameras -----
@@ -170,14 +177,14 @@ function kerbCam(){const e=W.eli,v=W.valet,q=sm(0,1,(W.outT||0)/6);
 function open(s,x){if(x<-8.4||x>8.45&&abs(s-A.house)>1.2||x>9.4)return false;for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x<x0+.3&&x>x1-.3&&!(s1-s0>3))return false;return true}
 function walkCam(){
  const e=W.eli,o=posOf(e),gz=zAt(e.s,e.x);
- if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*min(1,.016*(1+e.v*.6));
+ if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*camK(.97*(1+e.v*.6));                    // motion-player: per second, not per frame (camK, ../shared/walker.js)
  if(W.talking&&W.talkWith&&W.talkWith.length>1){const p=W.talkWith.find(q=>q!==e)||W.valet,m=[(e.s+p.s)/2,(e.x+p.x)/2],dir=atan2(p.x-e.x,p.s-e.s),R=3.6;
   let ang=dir+PI/2+.35;for(const k of [dir+PI/2+.35,dir-PI/2-.35,dir+PI/2,dir-PI/2])if(open(m[0]-cos(k)*R,m[1]-sin(k)*R)){ang=k;break}
   W.tA=W.tA===undefined?ang:W.tA+wrap(ang-W.tA)*.03;const cs=m[0]-cos(W.tA)*R,cx=m[1]-sin(W.tA)*R;
   return {pos:at(cs,cx,zAt(cs,cx)+1.72),look:at(m[0],m[1],gz+1.42),f:40}}
  W.tA=undefined;
  const A_=W.camA,d=[cos(A_),sin(A_)];let D=3.9;
- for(;D>1.2;D-=.25){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx))break}
+ for(;D>1.2;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;
  return {pos:at(cs,cx,gz+1.85),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,gz+1.2),f:44}}
 // in at the door: from behind him to the house page's own first picture

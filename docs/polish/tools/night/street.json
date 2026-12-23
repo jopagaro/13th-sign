@@ -1,0 +1,6 @@
+[{"url":"altair-street/zz-before.html?test","wait":1500,"setup":"JSON.stringify(demo.pos())","shots":[
+ {"name":"marlowe-north-before","demo":"{\"x\":0,\"y\":40,\"h\":0,\"steps\":4,\"cam\":{\"eye\":[-2,40,1.7],\"at\":[0,400,10],\"fov\":1.0}}"},
+ {"name":"marlowe-high-before","demo":"{\"x\":0,\"y\":40,\"h\":0,\"steps\":4,\"cam\":{\"eye\":[4,120,14],\"at\":[-200,800,30],\"fov\":1.1}}"}]},
+ {"url":"altair-street/The-13th-Sign-Altair-Street.html?test","wait":1500,"setup":"JSON.stringify(demo.pos())","shots":[
+ {"name":"marlowe-north-after","demo":"{\"x\":0,\"y\":40,\"h\":0,\"steps\":4,\"cam\":{\"eye\":[-2,40,1.7],\"at\":[0,400,10],\"fov\":1.0}}"},
+ {"name":"marlowe-high-after","demo":"{\"x\":0,\"y\":40,\"h\":0,\"steps\":4,\"cam\":{\"eye\":[4,120,14],\"at\":[-200,800,30],\"fov\":1.1}}"}]}]

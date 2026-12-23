@@ -203,3 +203,10 @@ ENGINE changes (outside the scene section):
 12. `b64()` also takes byte arrays; start-up loads the damask tile; `window.demo` gains `step`, `props`, `npcs`, `camera`, `camInfo`, `inC`, `collide`, `counts`, `update`, `player`, `AREAS`, `BOXES`, and `shot()` takes `pre` and `off` to switch the depth pass.
 
 `build.py`: sends only the furniture that is placed, compresses meshes and animation with gzip, and adds a short start script that unpacks them with `DecompressionStream` (Safari 16.4, Chrome 80, Firefox 113 or newer).
+
+## Things held and passed: `things.py` + `hold.js`
+
+`things.py` builds the small story props in code (radios, keys with tags, pages, notes, the scarf, the drainpipe, shoes…) in the yard's car-vertex
+format; `../opening/build.py` packs them into the yard and as `window.THINGS`. `hold.js` (`window.Hold`) holds a thing in a hand, passes it from one
+person to another over a cue, puts it down, picks it up, tosses it, and gives a short look-at camera beat; it draws through the page's own drawer
+(the yard's car list, the rooms' leaves, or its own small GL program). Its header documents the calls.

@@ -1,0 +1,4 @@
+routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=crab-pot|crabpot|{"times":[3,10,20,35,55]}
+routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=coast-road|cancer-coastroad|{"times":[3,10,20,32,45],"pilot":"routes/cancer/pilot.js"}
+routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=solarium|cancer-solarium|{"times":[3,10,22,40]}
+routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=cancer|cancer-race|{"times":[3,12,25],"pilot":"routes/cancer/pilot.js","drive":[0.15,0.3,0.45,0.55,0.7,0.85,0.97]}

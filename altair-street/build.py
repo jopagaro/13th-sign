@@ -10,7 +10,7 @@ def pic(f):
     return 'data:image/png;base64,'+b(f)
 # Eli on the men's body with his own walk, as in the opening (../opening/people/night.py): the crowd engine that knows him, his data, motion.js
 sys.path.insert(0,str(r.parent/'opening/people'));sys.dont_write_bytecode=True;import night
-own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text())}
+own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step
 # the 911 and the Ducati (src/export_vehicles.py) and the other parked cars (src/gen_cars.py) share one buffer
 blob=b'';meshes={}
 for f in ('vehicles','cars'):
@@ -29,6 +29,7 @@ if (ec/'entercar.js').exists():
     for c in (C['in'],C['out']):I['clips'][c['clip']]=[n0+c['first'],c['frames']];I['dur'][c['clip']]=c['dur']
     data.update(anim=base64.b64encode(raw+(ec/'media'/'entercar.anim').read_bytes()).decode(),ecar=C,car=base64.b64encode((ec/'media'/'porsche.bin').read_bytes()).decode())
     ecjs=(ec/'entercar.js').read_text()
+    sys.path.insert(0,str(ec));import carpath_lib;ecjs=carpath_lib.lib(r.parent)+ecjs   # motion-entry: CARPATH (routes/shared/carpath.js) for the idling 911's shake
 data.update(night.data(gz=False))
 # the big binary blobs (meshes, clips, morphs) go in gzipped, as in the opening: street.html unzips the ones listed in data.gz before the code runs
 def squeeze(d,path=()):
@@ -46,10 +47,10 @@ def eli(code):
                 (' for(const c of chars)animate(c,dt);'," ELI.step(dt,p,{car:CAR,talking:p.clip==='talk'});for(const c of chars)animate(c,dt);")):
         assert code.count(a)==1,a;code=code.replace(a,c)
     return code
-code=(r/'street.js').read_text()
+code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+(r/'street.js').read_text()   # cars-shade: the one car material first
 # the mission, dialogue and phone layer with Friday's data (../systems)
 libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())
-for f in ('crowd.js','crowd.glsl.js'):code=code.replace('/*#'+f+'*/',own[f])   # the loader and shader text of the crowd
+for f in ('crowd.js','crowd.glsl.js','npcstep.js','steer.js'):code=code.replace('/*#'+f+'*/',own[f])   # the loader and shader text of the crowd
 out=(r/'street.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace("/*sound*/",snd.read_text() if snd.exists() else "").replace("/*entercar*/",ecjs).replace("/*code*/",eli(code))
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page

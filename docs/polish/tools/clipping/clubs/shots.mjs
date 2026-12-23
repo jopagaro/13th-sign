@@ -1,0 +1,6 @@
+// node shots.mjs <page#hash> <shots.json> : demo.shot() each entry ({name, ...demo.shot options}), saves docs/polish/shots/clipping/clubs/<name>.jpg. Run via slot.sh.
+import {open,ROOT} from '../cdp.mjs';import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';import path from 'node:path';
+const [page,file]=process.argv.slice(2);const L=JSON.parse(readFileSync(file,'utf8'));const OUT=path.join(ROOT,'docs/polish/shots/clipping/clubs');mkdirSync(OUT,{recursive:true});
+const [f,h]=page.split('#');const B=await open(f+'?test'+(h?'#'+h:''),{timeout:90000,extraWait:3000});
+try{for(const s of L){const {name,pre,info,camAuto,xyExpr,...o}=s;if(pre)console.log(name,'pre',await B.e(pre));if(xyExpr){const q=await B.e(xyExpr);console.log(name,'xy',q);if(!q)continue;o.x=q[0];o.y=q[1]}if(camAuto)o.cam=await B.e(`(()=>{const z=floorZ(${o.x},${o.y});return {eye:[${o.x}+${camAuto[0]},${o.y}+${camAuto[1]},z+1.8],at:[${o.x},${o.y},z+.9],fov:.9}})()`);const b=await B.e('demo.shot('+JSON.stringify(o)+')');writeFileSync(path.join(OUT,name+'.jpg'),Buffer.from(b,'base64'));console.log(name,await B.e('JSON.stringify(demo.pos())'))}}
+catch(e){console.log('ERR',e.message,B.logs.slice(-5))}finally{await B.close()}

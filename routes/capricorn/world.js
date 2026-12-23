@@ -2,7 +2,7 @@
 // Sunday 15 October 2006, six in the evening. Conrad Blackwell's private road up Blackwell's Mountain: from the barrier at his gatehouse, thirty-one corners
 // to the top, the sun going down over the sea. Conrad's silver gullwing (the kit's V10 coupe in a deep silver, its doors cut free to open upward: people.js) is the only other car.
 const ROUTE={id:'capricorn',title:'CAPRICORN',place:'Blackwell\u2019s Mountain',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'S U N D A Y   6 : 1 0   P M',length:finish,mode:'race',sky:'day',people:true,traffic:{lanes:[],kinds:[]},
- opponents:[{name:'Conrad',kind:'car',mesh:'v10',driver:'rc_conrad',color:SLRSILVER,pace:1.0,lane:.4,grid:[7,-1.6]}],
+ opponents:[{name:'Conrad',kind:'car',mesh:'slr',driver:'rc_conrad',color:SLRSILVER,pace:1.0,lane:.4,grid:[7,-1.6]}],
  // Eli at the wheel (eliday) and on foot in his own clothes (w_eli, as the Rivalry page); Conrad on foot (racekit/pack.py packs every driver named here)
  cars:[{driver:'eliday'}],
  walkers:[{driver:'w_eli'},{driver:'wc_conrad'}],

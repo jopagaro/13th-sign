@@ -75,7 +75,8 @@ const Sunday=(()=>{
 
  // ================= the quad, Sunday morning =================
  // benches and lawn (as Saturday's, other people); the bench outside the Headmaster's office in the cloister (x -11, sunday/patch.py: 2.5 m long), seven on it
- const OUT_=[['hugo',-3.35,11.6,PI/2,'sit'],['sam',13.4,3.35,PI,'sit'],['kip',-9.6,1.05,1.2,'talk'],['raj',-8.7,1.5,-1.9,'idle'],['parker',3.35,-11.45,-PI/2,'sit']];
+ const OUT_=[['hugo',-3.35,11.6,PI/2,'sit'],['sam',13.4,3.35,PI,'sit'],['kip',-9.6,1.05,1.2,'talk'],['raj',-8.7,1.5,-1.9,'idle'],['parker',3.35,-11.45,-PI/2,'sit'],
+  ['felix',5.5,22.0,1.85,'talk'],['pierce',6.6,22.3,-1.35,'idle'],['cyrus',18.0,-2.6,-1.75,'stand'],['adrian',-9.5,-17.4,1.3,'idle']];   // a Sunday morning, not an empty set (23 Dec polish)
  const ORDER=['CHARLIE','JULIAN','DARIUS','THEO','SEBASTIAN','ELLIOT','TEDDY'],FRIENDS=ORDER.slice(0,5);
  // all seven have come from chapel, in the school's Sunday dress; Eli, who slept through it, is the one in his own clothes
  const LOOK={CHARLIE:'charlie',JULIAN:'julian',DARIUS:'darius',THEO:'theo',SEBASTIAN:'sebastian',ELLIOT:'elliot',TEDDY:'teddy'};
@@ -109,6 +110,16 @@ const Sunday=(()=>{
  function officeCast(){if(PEM)return;const L=[O.npcs,O.chars];for(const c of O.npcs)c.gone=1;
   PEM=put(O,L,'pembroke','pembroke',4.7,7.4,PI,'idle',{gone:1});B={};ORDER.forEach(n=>{B[n]=put(O,L,LOOK[n],n.toLowerCase(),4.7,7.4,PI,'idle',{gone:1});if(n==='CHARLIE')B[n].halfRed=1})}
  const ppl=()=>({PEMBROKE:PEM,...B});
+ // ---------- the keys (../props/things.py, ../props/hold.js): Theo's five old ones from the pond, the five sets on Pembroke's tray, Mrs. Thayer's four pages under it ----------
+ // KY.old: the bunch, Theo's hand to Eli's on the bench; KY.set[i] / KY.swap[i]: friend i's own set on the tray, and the old key that takes its place
+ let KY=null;const OLDAT=i=>({x:TRAY[0]+(i-2)*.075,y:TRAY[1]+.015*((i%2)*2-1),z:TRAY[2]+.004,h:.3*(i-2)});
+ function keysIn(){if(KY||!globalThis.Hold||!globalThis.THINGS)return KY;KY={};if(Y)KY.old=Hold.thing('oldkeys',Hold.carDrawer(Y)).hide();
+  if(O&&scenes.office){const d=Hold.leafDrawer(scenes.office,(e,v,h,o)=>{const l=new Leaf(GL,v,h,o);e.leaves.push(l);return l});KY.set=[0,1,2,3,4].map(i=>Hold.thing('keyset'+i,d).hide());KY.swap=[0,1,2,3,4].map(()=>Hold.thing('oldkey',d).hide());
+   KY.list=Hold.thing('pages',d).put({x:TRAY[0]+.17,y:TRAY[1]+.09,z:TRAY[2]-.012,h:.5,pitch:PI/2})}
+  if(Y)KY.back=['CHARLIE','DARIUS','SEBASTIAN','THEO'].map(n=>Hold.thing('keyset'+FRIENDS.indexOf(n),Hold.carDrawer(Y)).hide());return KY}
+ // a look at the top of the desk from in front of it, and back under it: Eli cannot see the tray from where he is, the player can
+ const PEEK={eye:[4.55,3.25,1.5],at:[5.15,2.1,.82],fov:.62};
+ const peek=(ms=2600)=>{cam(PEEK,.9);$S.after(ms,()=>{if(under)cam(VO.under,.9)})};
  // ---------- the hand: the speaker's key, or if his is done (or he has none), the next still on the tray ----------
  const keyFor=n=>{const i=FRIENDS.indexOf(n);if(i>=0&&!keys[i])return i;return keys.findIndex(v=>!v)};
  const nKeys=()=>keys.reduce((a,b)=>a+b,0);
@@ -128,7 +139,9 @@ const Sunday=(()=>{
   PEM.gone=0;Object.assign(PEM,{x:4.7,y:6.9,h:PI});go(PEM,[[4.7,5.6],[4.2,3.0]],0,1.0);
   ORDER.forEach((n,i)=>$S.after(500+i*520,()=>{const k=B[n];Object.assign(k,{gone:0,x:4.7,y:6.9,h:PI,clip:'idle'});go(k,[[4.7,5.6],[CARPET[i][0],4.4],CARPET[i]],PI,1.05)}));
   await wait(500+7*520+3200);DO.swing(0);doorSound('close',{gain:.4});await wait(600);
-  await K.talk('sun-carpet',ppl(),{main:'PEMBROKE',cue:{'keys-out'(){go(PEM,[[5.25,2.95]],PI,.8);for(let i=0;i<5;i++)$S.after(500+i*380,()=>{const s=snd();s&&s.step&&s.step('wood',.35,0)})}}});
+  keysIn();
+  await K.talk('sun-carpet',ppl(),{main:'PEMBROKE',cue:{'keys-out'(){go(PEM,[[5.25,2.95]],PI,.8);if(KY&&KY.set){peek(3600);for(let i=0;i<5;i++)$S.after(500+i*380,()=>{KY.set[i].put(Hold.handOf(PEM,'show'));KY.set[i].move(OLDAT(i),{secs:.3,arc:.04})})}
+    for(let i=0;i<5;i++)$S.after(500+i*380,()=>{const s=snd();s&&s.step&&s.step('wood',.35,0)})}}});
   K.clock(10,8);game='turns';att={s:'desk',t:0,who:null};pace()}
  // between turns he walks up and down in front of the desk, looking at it
  function pace(){if(game!=='turns'||talkOn||att.s!=='desk')return;const x=PEM.x<4.7?5.45:3.95;go(PEM,[[x,2.95]],PI,.55).then(()=>$S.after(900,pace))}
@@ -173,6 +186,7 @@ const Sunday=(()=>{
   go(p,P,PI,1.38);// along the cloister the camera waits at its east end and they walk toward it; once they are out in the quad it follows behind (kept off the cloister's back wall)
   cam(()=>{const h=p.h,k=smooth(20.8,18.6,p.y),F={eye:[.5,22.55,2.05],at:[p.x,p.y,1.25]},B={eye:[p.x-Math.sin(h)*2.9,Math.min(22.9,p.y-Math.cos(h)*2.9),2.5],at:[p.x+Math.sin(h)*2.6,p.y+Math.cos(h)*2.6,1.0]};
    return {eye:F.eye.map((v,i)=>mix(v,B.eye[i],k)),at:F.at.map((v,i)=>mix(v,B.at[i],k)),fov:.95}},.6);
+  keysIn();if(KY&&KY.back){const who=['CHARLIE','DARIUS','SEBASTIAN','THEO'];who.forEach((n,i)=>{KY.back[i].hold(p,{grip:'side',off:[.0,.02*i,-.01*i]});$S.after(1600+i*2300,()=>KY.back[i].pass(F[n],{grip:'show',secs:.7}).then(()=>{KY.back[i].hold(F[n],{grip:'side'});$S.after(2500,()=>KY.back[i].hide())}))})}
   await K.talk('sun-keys-back',F,{main:'CHARLIE'});K.clock(10,45);
   // they go back toward North Hall; he goes on through the arch
   for(const n in F)go(F[n],[[F[n].x-1.5,F[n].y+3],[-18.5,1.0]],-PI/2,1.3).then(()=>F[n].gone=1);
@@ -248,7 +262,9 @@ const Sunday=(()=>{
  async function bench(){game='bench';director.hushed=true;const p=Y.player;go(p,[[-12.75,22.3]],1.16,1.2).then(()=>lock=[p.x,p.y]);cam({eye:[-8.75,20.75,1.62],at:[-11.5,23.0,.98],fov:.9},1.6);await wait(900);
   if(stp()==='sun-wake')$S.goal();K.clock(10,0);
   await K.talk('sun-bench',QY,{main:'JULIAN',cue:{'elliot-waves'(){pose(QY.ELLIOT,'sittalk')}}});
-  await K.talk('sun-plan',QY,{main:'THEO',cue:{'theo-keys'(){pose(QY.THEO,'sittalk')}}});
+  keysIn();
+  await K.talk('sun-plan',QY,{main:'THEO',cue:{'theo-keys'(){pose(QY.THEO,'sittalk');if(!KY||!KY.old)return;const T=QY.THEO;p.h=Math.atan2(T.x-p.x,T.y-p.y);KY.old.hold(T,{grip:'show'});KY.old.pass(p,{grip:'show',secs:.8}).then(()=>{$S.after(2600,()=>KY.old.hide())});
+    cam(Hold.beat({x:(T.x+p.x)/2,y:(T.y+p.y)/2,z:.98},{eye:[-8.75,20.75,1.62],dist:1.7,up:.35,fov:.6}),.9);$S.after(2600,()=>cam({eye:[-8.75,20.75,1.62],at:[-11.5,23.0,.98],fov:.9},1.2))}}});
   // Theo gets up and opens it for him
   const T=QY.THEO;await go(T,[[-10.0,22.4],[-7.3,22.55]],0,1.3);DO.swing(1);doorSound('open',{gain:.45});go(T,[[-5.75,22.7]],-PI/2,.9);
   lock=null;camBack(1.3);director.hushed=false;game='door';$S.save()}
@@ -260,7 +276,7 @@ const Sunday=(()=>{
  // so it loads again at sun-wake (the card is already black, and the end= that would bring the card back is taken off the address)
  $S.on&&$S.on('step',s=>{if(s&&['sun-wake','damage-control','sun-car-park'].includes(s.id)&&window.ready===true&&!director.sun){history.replaceState(null,'',location.href.replace(/([#&])end=[^&]*&?/,'$1'));location.reload()}});
  let cWas=false;
- HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);if(n!=='office')hud.style.opacity=0;
+ HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);if(n!=='office')hud.style.opacity=0;if(KY)Hold.step(dt);
   // C crouches, as in the faculty mail (saturday.js), in the quad and the office
   const kc=!!(s.keys&&s.keys.KeyC);if(kc&&!cWas&&(n==='yard'||n==='office')&&!under&&!crawl&&!director.hushed)p.crouch=!p.crouch;cWas=kc;
   if(lid<1||lidTo<1){lid+=(lidTo-lid)*ease(3.4,dt);if(lidTo===1&&lid>.985)lid=1;lids(lid)}
@@ -317,7 +333,7 @@ const Sunday=(()=>{
    if(att.s==='on'&&att.who&&!walking(PEM))PEM.home=Math.atan2(B[att.who].x-PEM.x,B[att.who].y-PEM.y);
    const watching=att.s==='desk'||att.s==='look',k=talkOn?keyFor(talkOn):-1,held=!!(O.keys.KeyF||O.keys.KeyR);
    if(under&&held&&watching){if(caught<2)caughtNow();else hand=0}
-   else if(under&&held&&k>=0&&(att.s==='on'||att.s==='glass'||att.s==='turn'&&att.t>.6||att.s==='warn'||att.s==='back')){hand+=dt/2.3;if(hand>=1){hand=0;keys[k]=1;flag('sun.keys',nKeys());const s=snd();s&&s.step&&s.step('wood',.25,0);$S.sfx&&$S.sfx('ok')}}
+   else if(under&&held&&k>=0&&(att.s==='on'||att.s==='glass'||att.s==='turn'&&att.t>.6||att.s==='warn'||att.s==='back')){hand+=dt/2.3;if(hand>=1){hand=0;keys[k]=1;flag('sun.keys',nKeys());if(KY&&KY.set){const q=OLDAT(k);KY.set[k].move({x:KNEE[0],y:KNEE[1],z:.4,h:0},{secs:.35}).then(()=>KY.set[k].hide());KY.swap[k].put({...q,z:q.z+.06}).move(q,{secs:.3})}const s=snd();s&&s.step&&s.step('wood',.25,0);$S.sfx&&$S.sfx('ok')}}
    if(!held)hand=Math.max(0,hand-dt*.15);
    // the words at the bottom
    if(showHud){const who=att.who?att.who.charAt(0)+att.who.slice(1).toLowerCase():'';

@@ -1,6 +1,7 @@
 // ---------- TAURUS: the roads themselves. Everything else reads their shape from here ----------
 // Sterling Vineyard, inland from the coast. World axes: x east, y north, z up, metres. One line of metres, s:
-//   roadStart to A.gate    the county road from the coast, heading east over the hills (the drive there, no race); asphalt
+//   roadStart to A.gate    the county road from the coast: it has climbed round the shoulder of Blackwell's Mountain (on the right) and comes down
+//                          east into the valley (the drive there, no race); asphalt
 //   A.gate                 the estate's gate: the road turns in to the left; the county road goes on east (STUB, drawn by itself)
 //   A.gate to -A.fork      the estate drive, up through the vines; dirt from here on
 //   -A.fork to 0           the drive and the end of the lap are one road: the yard straight (table, oaks and barn to the left, x < 0)
@@ -30,7 +31,8 @@ const track=[],HD=[];let finish=0,roadStart=-1500,roadEnd=0;
  const bends=[[-1440,-1370,-16],[-1260,-1180,24],[-1080,-990,-20],[-900,-830,14],[-760,-690,-22],[-600,-520,28],[-440,-380,-8],[A.gate-12,A.gate+22,-62],[-250,-200,14],[-150,-90,-30]];
  const hf=finish-A.fork,hF=atan2(P[hf+1][0]-P[hf-1][0],P[hf+1][1]-P[hf-1][1]);
  const head=s=>{let h=hF;for(const [p,q,d] of bends)if(q<=-A.fork+.01)h-=d*PI/180*(1-sm(p,q,s));return h};
- const zA=s=>zl(finish-A.fork)-24*(1-sm(-1500,-300,s))+3.5*sin(s*.0071+1)*(1-sm(-500,-200,s))*sm(-1500,-1350,s)-1.2*(1-sm(-200,-A.fork,s))*sm(-420,-300,s);
+ // the approach comes down off the shoulder of Blackwell's Mountain (the road inland from the coast climbs round it, then drops into the valley): 74 m over the valley at the start, level by the gate
+ const zA=s=>zl(finish-A.fork)+74*(1-sm(-1500,-470,s))+3.5*sin(s*.0071+1)*(1-sm(-500,-200,s))*sm(-1500,-1350,s)-1.2*(1-sm(-200,-A.fork,s))*sm(-420,-300,s);
  const ap=new Map();ap.set(-A.fork,[...P[hf]]);for(let s=-A.fork;s>roadStart-2;s--){const h=head(s-.5),p=ap.get(s);ap.set(s-1,[p[0]-sin(h),p[1]-cos(h)])}
  roadEnd=finish+300;
  for(let s=roadStart;s<=roadEnd+2;s++){if(s<-A.fork){const p=ap.get(s);track.push([p[0],p[1],zA(s)])}else{const k=((s%finish)+finish)%finish;track.push([P[k][0],P[k][1],zl(k)])}}

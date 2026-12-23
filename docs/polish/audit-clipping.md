@@ -1,0 +1,111 @@
+# Clipping and movement glitches: audit (polish round, 23 Dec 2026)
+
+Scope: everything the player moves with. Eli on foot (walls, furniture, props, doors, people, stairs, the follow camera), getting into and out of cars, and the player's car or bike on every road (barriers, scenery, the road surface, the chase camera). Audit only: no game file was changed and nothing was committed.
+
+This file has the ranked list and the systemic fixes. Each finding names its file and line. The full evidence (numbers, code quotes, exact boxes to add) is in three part reports, by area. The school is covered in this file.
+
+| area | part report | how it was checked |
+|---|---|---|
+| The school (opening page: classroom, North Hall, Room 207, quad, library, Porsche) | this file, "The school" | in-page probe of the standalone scene pages; a top-down overlay inside the opening; door and get-in films |
+| Route on-foot stops (Crab Pot, Solarium, vineyard, cake, Beaumont St steps, Orpheus, the square, Altair kerb, garage, Front Gates / Conrad) | `audit-clipping-parts/routes-onfoot.md` | top-down `free()` / BLOCK overlays over the real render; walk probes |
+| Clubs and houses (Marlowe St, Altair, Siberia, Beaumont, Elysium, Observatory) | `audit-clipping-parts/clubs.md` | in-page probe on a 10 cm grid: body against geometry, floor against `floorZ`, camera rays and near plane |
+| Every drivable road (18 race and cruise pages) | `audit-clipping-parts/roads.md` | a geometry probe that projects every static triangle onto the road and compares it with `half(s)`; chase-camera shots |
+
+Screenshots: `docs/polish/shots/clipping/{school,routes-onfoot,clubs,roads}/`. Probes: `docs/polish/tools/clipping/` (shared driver `cdp.mjs`). Re-run any of them with `bash docs/polish/tools/slot.sh node <script>`.
+
+**The big picture.** The Friday school is nearly clean: its engine got the most care. The Saturday-night and Sunday interiors (Beaumont, Elysium, Observatory) and the route stops built later are where the clipping is, and almost all of it comes from six repeated causes (see "Systemic fixes"). That matches the user's sense that quality falls off on Saturday and Sunday.
+
+---
+
+## Ranked findings (most often hit first)
+
+"Every player" means it is on the story path and can't be avoided.
+
+| # | Where (page, step) | What the player sees | Cause (file:line) | Fix | Detail |
+|---|---|---|---|---|---|
+| 1 | **Beaumont, Elysium, Observatory**: every walk (Sat 8 PM to Sun 11 PM) | Back up to any wall, column, palm or stair and the screen turns into a wall, or shows the room behind it | `camTarget()` returns `dist:max(dist,.6)`, so the camera may never come closer than 0.6 m even when a wall is nearer: `beaumont/beaumont.js:818`, `elysium/elysium.js:222`, `observatory/observatory.js:219` | Port Altair's version (`altair/altair.js:1018-1021`): nudge the target out of geometry and use `max(dist,0)`; Eli already fades when the camera is close | clubs #1 |
+| 2 | **All races and cruises** that run beside walls, containers, cuttings or tunnels | The chase camera swings out on a bend or a slide and ends up inside a wall or a container stack (`roads/pi-m5730L.jpg`) | `racekit/race.js` `take()`: the camera's sideways offset grows with yaw and with the bend ahead and is never limited | Clamp the camera's x to `±(RT.halfAt(s-behind)+0.6)`; where something solid is nearer, shorten `behind` and lift the camera. A per-road "wall at x" table, like `RT.tunnels` | roads A |
+| 3 | **Taurus race**, s 2862–2888, every run | Two cypresses from the estate drive stand in the race road; the racing line goes through a trunk (`roads/ta-gate2864.jpg`) | `routes/taurus/places.js:232`: the avenue is placed beside the drive with no test against the later stretch of the same track, which crosses it | Skip any cypress within `half(s')+1.5` of the race road over s' 2800–2950, or end the avenue before the crossing | roads #1 |
+| 4 | **Race Home (Fri), Virgo (Sat), Long Way Home (Sun)**: the finish at the Academy gate | The gate opening is ±2.8 m but the car may go ±4.61 m, so a car off centre drives through a stone pier. After the flag `parkAct` steers sideways into the forecourt wall (`roads/gh-gateR.jpg`) | `routes/going-home/world.js:48` `roadLimit` keeps 4.61 to s 5881, then jumps to 14 (Virgo and Pisces share it) | Taper: `[5850,4.61],[5872,1.85],[5888,1.85],[5900,14]`; `parkAct` targets `min(half-.56,1.6)` until s 5890 | roads #2 |
+| 5 | **Beaumont (Sat after dinner), Elysium (Sun), Observatory** | Eli walks straight through standing guests, and through the knees of seated ones | Anyone who has walked or sat is made a `ghost` and never made solid again: `beaumont.js:796`, `elysium.js:200`, `observatory.js:197` skip `n.ghost`; set in each `cast.js` (`sitAt`, `go`) and `beaumont/story.js:187`; no `ghost=0` anywhere | Clear `ghost` when a route ends (`router()` in each `cast.js`); a knee blocker (radius 0.32, 0.28 m in front) for seated people | clubs #3 |
+| 6 | **Beaumont, libra-landing**: the curved stair, every player | Climbing to Vera, the camera goes into the underside of the flight above or the hall ceiling: black screen (`clubs/bea-cam1.jpg`, `bea-cam3.jpg`) | `beaumont/beaumont.js:477`: the stair clause of `inC` allows any z up to 6.1 m and ignores the soffit and the ceiling | Cap it by the real headroom, `z<min(6.1,overhead(x,y)-.25)`; or on the stair hold the pitch ≥ 0.25 and lead the yaw along the flight | clubs #2 |
+| 7 | **Rivalry, rivalry-terms** (Sun 4 PM), every player | Eli walks into his own Porsche (shot: standing up through the roof), and an invisible car-sized wall stands mid-street | `routes/rivalry/story.js:300` `cast();parkMe();`: blocks are built before the car is parked | `parkMe();cast();` (the same order bug sits harmlessly in `libra/steps.js:387`) | routes #1 |
+| 8 | **Capricorn**: the barrier, the forecourt, the top (Sun), three times per play | No door: Eli rises out of the tarmac beside the car, and sinks into it to get in | `routes/capricorn/story.js:135-136, 155, 288` (`lift:-.9`) | Use the page's own Front Gates boarding (`story.js:229-236`) or `getIn/getOut` from `routes/rivalry/doors.js` | routes #2 |
+| 9 | **Sagittarius cake, Capricorn gate, Taurus barn, Aquarius garage, Virgo kerb** | Waist-deep in a car's nose or tail, and invisible walls 1.3 m beside its doors (`routes-onfoot/capricorn-walk-gate-porsche-tail.png`, `taurus-walk-barn-911-nose.png`) | Car blocks are hand-written `b(s,x,halfS,halfX)` with the halves swapped for cars that stand across: `taurus/people.js:21,24,25`, `capricorn/people.js:17-18`, `aquarius/people.js:20,24`, `virgo/people.js:11` | Swap the halves per line (listed in the part report), or better, oriented boxes as Scorpio does (`scorpio/story.js:146`) via one shared `carBlock(c)` | routes #3 |
+| 10 | **Aquarius, garage** (Sun noon), four times | Getting in or out of the 911 is a teleport: the driver vanishes, and Eli appears 1.3 m away | `routes/aquarius/story.js:207, 183, 143, 145` | `getIn/getOut` with `RDOOR` (`routes/rivalry/doors.js`), as Libra, Virgo, Cancer and Rivalry do. Also call `blocks()` after the cones (the 911's old box stays behind) | routes #4 |
+| 11 | **Leo, leo-plaza** and the walk to Altair's kerb after the race | The camera goes through the tree trunks, lamp posts, the kiosk and the column's pedestal, and into Altair when he turns his back to it | `routes/leo/story.js:400-415` `walkCam()` has no collision at all | Copy Virgo's pull-in (`virgo/story.js:363-372`) and add `x<ALT.wall-.3` | routes #5 |
+| 12 | **Long Way Home (Pisces)**, the docks: 9 places between s −5920 and −4850 | Container rows reach 2.5 m into the road; on the left the car drives into them and the camera ends up inside (`roads/pi-m5730L.jpg`) | `routes/pisces/legs.js:169` + `going-home/landmarks.js:150`: rows on the left are laid towards the road | Lay the row away from the road (`containers(K,p,-(n*2.7),0,n,s)`) | roads #3 |
+| 13 | **Room 207 door, every day** (Fri 10:38, Sat morning, Black Tie, Sun morning, both returns); **North Hall front doors** when running | The leaf swings through Eli. It opens inward over walkable floor, has no collision, and the doorway opens for walking the moment the swing starts. Details below | `opening/shell.js` `Leaf`/`door()` (no leaf collision; `swing(1)` → `d.set(true)` at once); triggers `blacktie.js:72`, `saturday.js:62`, `sunday.js:280` (`far2(...)<1.5`), `main.js:109` (front doors at 2.9 m) | See "The school", S1 | school S1 |
+| 14 | **Beaumont**: the music stands, four palms (one at the foot of the stair), the dining commode, the end chair | Eli walks through the music stands and the commode; his head and shoulders go through the fronds (`clubs/b-stands.jpg`, `b-commode.jpg`, `b-palm-nw.jpg`) | `beaumont.js:433-434` (`stand()` has no `solid`), palms at `:322,:390,:427,:437`, commode `:456` with `props13.js:45` (only floor props at z<.05 are solid, and the dining floor is at 0.3) | Exact boxes are in the part report; `props13.js:45`: compare with the local floor, not 0 | clubs #4, #5, #7 |
+| 15 | **Elysium, elysium-stairs** (Vera) and the round room's wall | The near plane cuts the curtain wall open (blue void or the street). On the upper treads his shoulder sinks into the curtain | `elysium/hall.js:170` (`onStair r<RR-.25`), `:183` (`inC r>RR-.2`) | `RR-.45` in both, together with #1 | clubs #6 |
+| 16 | **Rivalry** terrace; **Virgo / Leo** Altair kerb; **Regents** leaving the table | Walks through the second café table and its umbrella, four planters, the house front, the Altair rope line, the hydrant, the news boxes and the bin. In the Regents scripted exit Eli and Charlie walk through planters | Props drawn in `places.js` / `street.js` that never reach `blocks()`: `rivalry/places.js:178,181`, `rivalry/people.js:19,60`; `virgo/street.js:56-57,106-110`; `regents/story.js:126-130` | Exact blocks and paths are in the part report | routes #6, #7, #8 |
+| 17 | **Pisces** coast road (≈210 posts) and **Taurus** (gate, mailbox and vine posts); **Going Home / Virgo / Pisces** tunnels | On the rail, the car's flank passes through every white post; in the tunnels the sill sits 13 cm inside the walkway kerb | Posts at `half+0.25` (Pisces) and `half+0.38..0.62` (Taurus); tunnel kerb at `half+0.79` | Anything solid at least `half+1.0` from the centre, or lower `half` there | roads #6, #8 |
+| 18 | **Aries**, after the flag (every story run) | The car rolls 15 cm sunk into the pier round while the result plays | `routes/aries/landmarks.js:700,708` draws the round at z 0.15; `world.js:26` `height(s)` is 0 there | `height += .15*sm(4020,4030,s)` or draw the round at 0 | roads #7 |
+| 19 | **Altair club**, the arch between the vestibule and the lounge (Fri, both ways) | The camera sits inside the arch wall; half the frame is the wall seen from inside (`clubs/alt-club-cam1.jpg`) | `altair/altair.js:639`: `CAM[0]` is the full vestibule width up to y 0.6, but the arch is only ±0.66 | Split it: `[-1.06,VY+.34,1.06,-.95]` and `[-.62,-.95,.62,.6]` | clubs #9 |
+| 20 | **Observatory** | The camera cuts the dome wall all round. The telescope, the essay chair (walked through for the whole step) and the step cheek walls clip him | `observatory/place.js:182` (`RD-.12`), `:171` (`r>.82`), `:125` (chair `solid:false`), `:46` (step cheeks) | `RD-.35`, `r>1.05`, chair solid until he sits, `abs(v)<STEPW-.45` | clubs #8 |
+| 21 | **Leo square**: the lawns at the top | Feet 0.25 m inside the lawn behind its kerb | `routes/leo/people.js:8,19-23` against `keep-up/city.js:688` | `x<35.3` there, or `groundZ` .34 on the lawns | routes #9 |
+| 22 | **Cancer, the Solarium deck** | The umbrella valances sweep across the lens; the camera's only rule is the pool house | `routes/cancer/story.js:457-470` | Shared pull-in + an overhead check under umbrellas | routes #10 |
+| 23 | Smaller ones | Siberia: the stair rail, monitor stacks and podium (centimetres). Marlowe St: every post boxed flush, so his shoulder goes into it. Capricorn: Front Gates pier boxes 1.4 m off the piers. Garage lift arms. Taurus sleepers. A 5–8 cm pop on getting out at Cancer, Libra and Taurus. Sagittarius finish gantry posts at half+0.19, and the road bobs ±0.25 m there. Libra turn-off: the band narrows late (probe only) | | | clubs #10–12, routes #11, roads #9–10 |
+| 24 | **North Hall**, Fri/Sat/Sun, when the player looks steeply down | The camera rises into the cross beams under the corridor ceiling | `dorm/dorm.js:615` (also in the opening's adapted hall): ceiling clamp `HT-.3` while the beams hang to `HT-.2` (`:118`), and the eye adds +0.12 | `HT-.55` | school S3 |
+
+---
+
+## The school (opening page)
+
+The Friday school is the cleanest part of the game. Each of its scenes has walk areas, furniture boxes, a 3-D camera volume with furniture occluders, and a camera that may come all the way in (`max(dist,0)` in the classroom, 0.2 m in the hall, 0.05 m in the quad).
+
+**Probe results** (`tools/clipping/school/`, the clubs probe run on the standalone scene pages that the opening is built from):
+- Classroom: 4 tiny clusters (1–3 cells, a waste basket and a globe's foot). No floor errors, 0 bad camera samples of 2,400.
+- North Hall: 2 clusters of 12 cells at x 1.7–1.9 (door architraves at head height). No floor errors. 219 of 8,592 camera samples are bad, almost all at pitch 0.4 (see S3).
+- Room 207: 1 cluster of 10 cells at (4.81–5.21, 2.91–3.51), z 0.93: the desk edge, a hand's width. No floor errors. 0 of 464 camera samples bad.
+- The quad: the camera is clean (0 of 150,928 samples bad). The body test couldn't run there, because the scene empties its geometry array after upload. The top-down overlay inside the opening at `sat-quad` (`shots/clipping/school/satquad-yard-*.png`; green = where his centre may stand, red = boxes) shows every hedge, bench, lamp post, the armillary sphere, the trees and Saturday's parked cars boxed.
+
+**The Porsche get-in** (Friday 10:50, new-cast Eli with the `carin` clip; `shots/clipping/school/getin-sheet.jpg`, frames `getin-NN{g,s}.png`, game camera and side camera): he opens the door, steps in over the sill and sits, and the door shuts. No body-through-door or body-through-roof was seen. At the start of the walk to the door his leg brushes the rear quarter (`getin-01s.png`), but that is only because the probe put him a little closer than a player arrives. Clean.
+
+### S1. Doors swing through Eli (Room 207 every day; the front doors when running)
+- **Cause.** In `opening/shell.js` a door is a `doorway` (walk areas) plus a `Leaf` that is only drawn. `door().swing(1)` calls `d.set(true)` at once, so the opening is walkable from the first frame, while the leaf takes 0.75 s to swing. The leaf itself has no collision.
+- **Room 207.** The leaf hinges at room (4.555, 5.5) and swings 1.75 rad into the room. Its free edge sweeps a quarter circle of radius 0.92 m over y 4.6–5.5. That floor is walkable: the room's `BOXES` (`room/dorm.js:550`) leave x 3.74–4.56, y 4.0–5.25 free in front of the door. The step hooks open it when he is within 1.5 m of the doorway centre (`opening/blacktie.js:72`, `saturday.js:62`, `sunday.js:280`, also `main.js:151`). Walking up (1.35 m/s), he is 0.6–0.9 m in front of the door 0.4–0.6 s later, which is where the leaf edge is (at 0.5 s the edge is at about (4.30, 4.62)). The open leaf stands at x 4.56–4.72, y 4.6–4.95, beside a strip where his centre may be at x 4.55, so his right shoulder passes into it as he goes by. `door207-a-320.png` shows the open leaf over that floor.
+- **Front doors of North Hall.** They open into the hall at 2.9 m (`main.js:109`), Carrow at 2.4 m (`blacktie.js:297`), Sunday at 2.6 m (`sunday.js:285`). At a run (4 m/s) he is at the leaves in 0.6–0.7 s, before they have finished swinging toward him.
+- **Evidence:** code and geometry above, plus `door207-*.png`. A walking film could not be taken: at `sun-wake` the director walks him to the door itself and overrides a test placement. Treat this as high-likelihood but not filmed.
+- **Fix (any of these):**
+  - (a) Trigger 207 from further off (2.4 m) and from the hall side only when he is coming in.
+  - (b) Add the swept quarter circle as a temporary box while `0<D.a<1`, plus the open leaf's footprint `[4.5,4.55,4.75,5.5]` while it is open.
+  - (c) In `door().swing(1)`, call `d.set(true)` only when `D.a>.5`, as `altair-one`'s doors already do (`D.a>.5` street, `.42` club).
+  - Option (c) is one line in `shell.js` and fixes every school door at once.
+
+### S2. Doors opened by hand: running skips the hand
+`opening/people/people.js` `door()`: "Running, or too far away, he goes through as before". When the player runs, the door just swings, and with S1 he can be in it before it opens. Same fix as S1 (c).
+
+### S3. North Hall camera in the ceiling beams
+`dorm/dorm.js:615` `camTarget` limits the eye to `HT-.3` above the floor (3.0 m). `camera()` then adds 0.12, so the eye can be at 3.12 m. The cross beams (`dorm.js:118`, every 5 m) hang from 3.1 m, and the near plane reaches about 0.29 m. Looking steeply down (pitch > ~0.38) in the corridor, the camera enters a beam. Low frequency. Fix: `HT-.55`.
+
+### Not found in the school
+No floor errors (stairs, the lobby stair, the library stair and gallery, the back stair all follow `floorZ`). There are no props without colliders in the classroom, the hall or 207, and no camera through walls outside S3. The shell's doorway hand-over carries place, speed and camera (`cross()`, `drift`), and no snaps were seen.
+
+---
+
+## Systemic fixes (each fixes many findings at once)
+
+1. **Let the follow camera come all the way in.**
+   - Beaumont, Elysium and the Observatory clamp the camera at 0.6 m (`max(dist,.6)`); port Altair's `camTarget` (#1).
+   - Leo's walking camera has no test (#11). Cancer tests only the pool house (#22).
+   - The other route walkers pull in through BLOCK in 0.25 m steps with no easing, so the camera pops along walls and cars.
+   - Write one shared `camPull()` for the route walkers that ray-tests every block (thin ones too), eases the distance (fast in, slow out), and takes a list of overhead boxes (umbrellas, awnings, eaves, lintels, soffits, which nothing tests today).
+2. **Camera volumes must sit 0.35 m inside every surface.** The near plane is 0.2 m and its corners reach about 0.29 m. Volumes inset by only 0.12–0.2 m cut walls open: Observatory `RD-.12`, Elysium `RR-.2`, Altair's vestibule against the arch, North Hall's ceiling. Stairs also need a soffit or ceiling limit (Beaumont #6, Elysium #15).
+3. **Give the race chase camera collision** (#2): clamp it to the road band plus 0.6 m, or a per-road wall table.
+4. **Derive collision from what is drawn, not a second hand-typed list.**
+   - Route pages: each `places.js`/`street.js` drawing call that makes something solid should push its own footprint (`solid(s,x,hs,hx[,a])`) into a list that `blocks()` copies. That would have caught #16 (and most of #14 in the clubs).
+   - Beaumont/Elysium/Observatory: `props13.js:45` makes only props at z < 0.05 solid. Compare with the local floor, so the dining room, the landing and raised floors count.
+5. **Boxes must be oriented and grown by Eli's radius.** Car and bike blocks should be oriented boxes with one shared `carBlock(c)` (#9). Every `BOXES`/`block()` entry is a point test on his centre, so it must be the mesh footprint plus 0.27 m (Marlowe St posts, the Siberia stacks and podium, the Altair booth pockets).
+6. **Rebuild blockers when things move.** BLOCK is a snapshot (Rivalry #7, Aquarius after the cones #10, Libra's latent bug). Call `blocks()` from `parkMe()` and at the end of every car step, or test the live `CARS`/`r` in `free()`.
+7. **People: never ghost for good.** Clear `ghost` when a route ends (#5). Route NPCs that are blocked for 1.2 s walk through Eli (`cancer/people.js:45` and the same in every `stepPerson`); make them side-step instead. Scripted walks should go round BLOCK (Leo already has a grid search, `leo/story.js:103`).
+8. **One way to get in and out of a car.** `getIn`/`getOut`/`INOUT`/`RDOOR` (now in `routes/rivalry/doors.js` and copies) should move into a shared racekit file and be used by Capricorn (#8) and Aquarius (#10). The school's `entercar/` is already good.
+9. **Doors become walkable only once the leaf is half open** (`shell.js` `door()`, as `altair-one` does), and an inward leaf's sweep is kept clear (#13).
+10. **Road scenery is tested against the physics band, by its extent.** Anything solid needs `|x| - extent ≥ half(s) + 1.0` against the nearest point of the whole track, not only the stretch it was built for. That covers the Taurus cypresses, the Pisces containers, posts, fern cards and tunnel kerbs (#3, #12, #17). `half` must narrow through gates and turn-offs (#4, the Libra turn). `docs/polish/tools/clipping/roads/geo.mjs` does this check on any road page in about a minute and could run before packing.
+
+## Not verified
+- **Motorbike rider against the bike**: one spot check on Gemini (`shots/clipping/school/bike-sheet.jpg`: upright and at 0.9 rad lean, chase and side cameras). He sits on the bike with no visible penetration; at full lean his inside knee and helmet come down to the road, which reads as knee-down, not a clip. The crash pose (1.36 rad) and Scorpio's and Aquarius's bikes were not checked. The bike's crash restart (`racekit/bike.js:66`) snaps x to `±(rail-1)` at v = 0 mid-race. `putBack()` (`racekit/main.js:116`) puts the car at x 0 without checking for an opponent alongside.
+- **Opponents and traffic interpenetrating in motion**, and the parked-car probe (`tools/clipping/roads/parked.mjs`, written, not run). From the code, parked cars are drawn but not solid, except Tripp's on the Observatory road.
+- **Page-to-page hand-overs** (`Sign13.join`): from the code these are matched held pictures. They were not filmed for snaps.
+- **Held items** (phone, glasses, keys): they attach to the skinning matrices everywhere. None were seen floating in the shots, but they were not checked one by one.
+- **Elysium and Observatory third-person shots**: test mode holds the player in the arrival ride and the talk camera, so those findings rest on the probe's numbers.

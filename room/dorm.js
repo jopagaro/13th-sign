@@ -309,6 +309,28 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return .5*vn(p)+.25*vn(p*2.1)+.125*vn(p*4.3)+.0625*vn(p*8.7);}
 float moon(vec2 p){float m=0.;for(int i=0;i<NM;i++){vec2 d=p-MO[i].xy,st=vec2(dot(d,MA[i].xy),dot(d,MA[i].zw));if(st.x>0.&&st.x<1.&&st.y>0.&&st.y<1.){vec2 g=abs(fract(st*vec2(3.,4.))-.5);m+=(1.-.75*step(.44,max(g.x,g.y)))*smoothstep(1.,.3,st.y)*smoothstep(0.,.05,st.y);}}return m;}
+// what the window shows (../docs/CAMPUS.md: Room 207 looks west over the lawn): p is on the glass, 0 to 1 left to right and up, hc the hour's light on the land
+// (near black at night). The lawn, Whitcombe House's long front low on the right 26 m off, and the redwoods behind it: trunks out of the top of the frame,
+// narrow ragged crowns from half way up, three ranks fading into the haze. No hills: the school is in the woods
+float rwRank(vec2 p,float sp,float H,float Hv,float sd,out float tr){float m=0.;tr=0.;float i0=floor(p.x/sp);
+ for(float j=-1.;j<=1.;j++){float i=i0+j,a=h(vec2(i,sd)),top=H+Hv*a,xc=(i+.2+.6*h(vec2(i,sd+3.)))*sp,dx=abs(p.x-xc),u=p.y/top;if(u>1.||p.y<0.)continue;
+  float tw=(.55+.45*a)*(1.-.8*u)+.12,cb=.40+.14*h(vec2(i,sd+7.)),v=(u-cb)/(1.-cb),cw=-1.;
+  if(v>0.){float tier=.5+.5*sin(p.y*.42+h(vec2(i,sd+5.))*6.3);cw=(3.6*pow(1.-v,.75)+.35)*(.85+.25*tier)*(.8+.4*a)+1.3*(vn(vec2(p.y*.9+i*7.,sd))-.5)+.6*(vn(vec2(p.y*3.1+i*3.,sd+2.))-.5);}
+  float f=1.-smoothstep(cw-.35,cw,dx),t_=1.-smoothstep(tw-.06,tw,dx);m=max(m,max(f,t_));tr=max(tr,t_*(1.-.85*f));}return m;}
+vec3 westView(vec2 p,vec3 sky,vec3 hc){float lit=clamp(dot(hc,vec3(1.))/.85,0.,1.3),el=(p.y-.42)*1.05,az=(p.x-.5)*.95,ca=cos(az);vec3 hz=mix(sky,vec3(dot(sky,vec3(.33))),.3)*.82,c=sky;
+ // the lawn, and Whitcombe House on it
+ if(el<0.){float g=5.9/max(tan(-el),.01);vec2 q=vec2(tan(az)*g,g);vec3 l=mix(vec3(.20,.30,.11),vec3(.16,.09,.05),smoothstep(40.,60.,g))*(.75+.5*fbm(q*.35))*(.93+.14*step(.5,fract(q.y/3.)));c=mix(l*lit,hz,1.-exp(-g*.006));}
+ // three ranks of redwoods, far to near (metres out from the window, eye 5.9 m up)
+ for(int i=0;i<3;i++){float D=i==0?150.:i==1?95.:60.,tr;vec2 q=vec2(tan(az)*D,5.9+tan(el)*D/ca);float m=rwRank(q,i==0?5.:i==1?6.5:8.5,i==2?48.:54.,22.,float(i)*4.+2.,tr);
+  vec3 fol=vec3(.10,.17,.125)*(.75+.5*vn(q*vec2(.6,1.1)+float(i)*7.)),bark=vec3(.36,.16,.10)*(.8+.4*vn(vec2(q.x*2.5,q.y*.15)));vec3 col=mix(fol,bark,tr)*lit;
+  col=mix(col,hz,clamp(1.-exp(-D*.0052),0.,1.)*(.35+.65*lit));c=mix(c,col,m);}
+ float d=25.5/ca,y=-14.5+tan(az)*25.5;
+ if(y>-12.&&y<14.){float wt=atan(1.4/d),rd=atan(5.1/(d+8./ca))*(1.-.35*smoothstep(10.,14.,y))*(1.-.35*smoothstep(-8.,-12.,y));
+  if(el<rd&&el>-atan(5.9/d)){vec3 col,em=vec3(0.);if(el>wt+.004)col=vec3(.22,.25,.30)*(.8+.3*vn(vec2(y*3.,el*90.)));
+   else{float u=el/max(wt,.001);col=vec3(.42,.15,.10)*(.8+.3*fbm(vec2(y*2.,el*80.)));float zz=5.9+tan(el)*d,fx=fract(y/3.2),wn=step(.3,fx)*step(fx,.7)*(step(.9,zz)*step(zz,2.3)+step(4.1,zz)*step(zz,5.5));
+    if(wn>.5){col=vec3(.05,.06,.08);em=vec3(1.,.66,.32)*.9*step(.6,h(vec2(floor(y/3.2),floor(zz/3.))))*clamp(1.-lit*1.5,0.,1.);}}
+   c=mix(col*lit,hz,.12)+em;}}
+ return c;}
 vec3 wood(vec2 p,vec3 c){float g=fbm(vec2(p.x*2.,p.y*36.));return c*(.6+.55*g+.09*sin(p.y*95.+g*9.));}
 float panel(vec2 q,vec2 s){vec2 d=min(q-.075,s-.075-q);float e=min(d.x,d.y),bev=smoothstep(0.,.045,e);
  float tilt=d.x<d.y?(q.x<s.x*.5?.9:-.9):(q.y<s.y*.5?-1.:1.);return (1.-.55*smoothstep(.011,0.,abs(e)))*(1.+.17*step(0.,e)*(1.-bev)*tilt+.05*bev);}
@@ -327,8 +349,8 @@ void main(){
  else if(k==6){emit=vec3(1.,.74,.40)*(1.5+.4*sin(w.z*40.));base=vec3(0.);}
  else if(k==7){base=vec3(.78,.74,.66)*(.95+.07*fbm(w.xy*2.));}
  else if(k==8){base=texture(decor,uv).rgb;gloss=.08;}
- else if(k==9){vec2 p=vec2(uv.x,1.-uv.y);vec3 sky=mix(vec3(.05,.09,.20),vec3(.015,.03,.09),p.y);float mo=length((p-vec2(.68,.74))*vec2(1.7,2.1)/2.1);sky+=vec3(.9,.95,1.)*smoothstep(.07,.062,mo)+vec3(.25,.33,.5)*exp(-mo*9.);
-  sky=mix(sky,vec3(.01,.02,.03),smoothstep(.02,0.,p.y-.22-.16*fbm(vec2(p.x*7.,1.))));vec2 g=abs(fract(p*vec2(3.,4.))-.5);float bar=step(.46,max(g.x,g.y*1.0));emit=mix(sky*1.25,vec3(.06,.035,.02),bar);base=vec3(0.);}
+ else if(k==9){vec2 p=vec2(uv.x,1.-uv.y);vec3 sky=mix(vec3(.05,.09,.20),vec3(.015,.03,.09),p.y);float mo=length((p-vec2(.68,.74))*vec2(1.7,2.1)/2.1);sky+=vec3(.9,.95,1.)*smoothstep(.035,.031,mo)+vec3(.25,.33,.5)*exp(-mo*16.);
+  vec3 HC=vec3(.01,.02,.03);sky=westView(p,sky,HC);vec2 g=abs(fract(p*vec2(3.,4.))-.5);float bar=step(.46,max(g.x,g.y*1.0));emit=mix(sky*1.25,vec3(.06,.035,.02),bar);base=vec3(0.);}
  else if(k==10){base=vec3(.11,.10,.10)*(.6+.4*smoothstep(.2,.5,abs(fract(w.x/.07)-.5)*2.));gloss=.35;}
  else if(k==11){emit=texture(decor,uv).rgb*1.5;base=vec3(0.);}
  else if(k==13){base=wood(abs(N.z)>.5?w.xy:vec2(w.z,al),vec3(.37,.20,.10));gloss=.22;sh=40.;}

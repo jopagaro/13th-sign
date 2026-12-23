@@ -66,18 +66,16 @@ const CON0=[BARRIER.s-2.6,2.9];                       // where Conrad waits: by 
 function cast(){
  if(W.eli)return;
  W.eli=person('w_eli',-30,.4,0,{player:1});
- W.conrad=person('wc_conrad',CON0[0],CON0[1],PI*1.05,{speed:1.2});blocks()}
+ W.conrad=person('wc_conrad',CON0[0],CON0[1],PI*1.05);blocks()}   // motion-player: his own pace (npcPace; was 1.2)
 function parkMe(s,x,a=0){Object.assign(r,{s,x,yaw:a,v:0,vel:0,turn:0,roll:0,skid:0,fire:0,brake:0,damage:0,rpm:900});RIDER.who.eli=NONE}
 function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
 // a point beside a car standing at (s, x), turned h from the road: u to its right, v ahead; as [s, x]
 function sideOf(s,x,h,u,v=0){const F=K.frameAt(at(s,x),heading(s)+h),p=F(u,v,0),h0=heading(s),d=sub(p,at(s,0));return [s+d[0]*sin(h0)+d[1]*cos(h0),d[0]*cos(h0)-d[1]*sin(h0)]}
 // the walk: keys move Eli about the camera's view; Shift runs
+// motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
- const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
- if(W.talking||W.busy||p.once||!n||FORM.open){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
- let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
- p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
+ const p=W.eli,a=action;if(!W.talking&&!p.go)p.want='stand';W.run=!!a.boost;
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy||!!FORM.open})}
 const near=(p,s,x,rr)=>hypot(p.s-s,p.x-x)<rr;
 // what E does where Eli stands now
 function offer(){
@@ -116,6 +114,7 @@ function initialPage(){if(!FORM.open||FORM.done[FORM.page]||W.t-FORM.t<.45)retur
 function begin(id){
  const S=STORY&&STORY.S;W.t=0;cast();backTexts();
  CARS.slr.show=1;Object.assign(CARS.slr,{s:BAYS.slr[0],x:BAYS.slr[1],a:0,road:0,world:null,who:null,roll:undefined});GULL.open=GULL.want=0;
+ W.aM=W.uM=null;   // motion-cars: no manoeuvre carried over
  if(id==='capricorn-gate'){
   // where the Rivalry leaves them: the Porsche inside the Front Gates, its nose to the school; Eli by the left pier, where Vera was (gates.js)
   W.gates=1;W.clkA=STORY?STORY.S.time.get():0;RT.music=0;hideRivals();const U=uturn();parkMe(GATE.car[0],GATE.car[1],U.a0);
@@ -127,13 +126,17 @@ function begin(id){
 function arriveStep(r,h,a){
  const want={...a},stop=-21,togo=stop-r.s;r.v=min(r.v,r.s<GATE.s+50?15:r.s<-760?29:22);clockTo(W.clkA,18*60,(r.s-M.start-30)/(stop-M.start-30));
  if(togo<34){want.gas=0;want.boost=0;want.brake=r.v>sqrt(max(0,togo)*2*3.2)+.3?1:0}
- step0(r,h,want);hideRivals();if(togo<34){r.v=min(r.v,sqrt(max(0,togo)*2*3.4)+.05);r.x=ease(r.x,1.7,.8,h);r.yaw=ease(r.yaw,0,1.5,h)}
- if(r.s>stop-.25||togo<2&&r.v<.3){W.ph='park';W.parkT=0;r.v=0;W.camFrom={...W.lastCam};W.blend=0;clockTo(W.clkA,18*60,1);W.label={t0:W.t+.6,text:'Capricorn',sub:'SUNDAY  \u00b7  '+(STORY?STORY.S.time.label():'6:00 PM')}}}
+ step0(r,h,want);hideRivals();
+ // motion-cars: the last 34 m to the barrier driven as a car (routes/shared/carpath.js): from the car as it is (its line, heading and speed: no
+ // sideways ease with the nose held straight), braking at about 3.2 m/s^2 to the same place (s -21, x 1.7), its nose lined up before it stops
+ if(togo<34){if(!W.aM)W.aM=CARPATH.manoeuvre([{pts:[[r.s,r.x],[stop-7,mix(r.x,1.7,.85)],[stop,1.7]],top:max(2,r.v),brake:3.2,lat:2.6,end:0}],{s:r.s,x:r.x,a:r.yaw||0,v:r.v,odo:0},{holdBrake:2});
+  const M=CARPATH.step(W.aM,h);Object.assign(r,{s:M.s,x:M.x,yaw:M.a,v:M.v,vel:M.v*sin(M.a),turn:M.steer,brake:M.brake})}   // motion-cars: vel, its sideways speed (fx.js reads vel against yaw as a slide and turned the wheels into it)
+ if(W.aM?W.aM.done:r.s>stop-.25||togo<2&&r.v<.3){W.aM=null;W.ph='park';W.parkT=0;r.v=0;W.camFrom={...W.lastCam};W.blend=0;clockTo(W.clkA,18*60,1);W.label={t0:W.t+.6,text:'Capricorn',sub:'SUNDAY  \u00b7  '+(STORY?STORY.S.time.label():'6:00 PM')}}}
 // the clock, run on as the road goes by: from the minute c0 (absolute) to hm (minutes after midnight, the same day), q of the way; never backwards
 function clockTo(c0,hm,q){if(!STORY||c0==null)return;const S=STORY.S,c1=floor(c0/1440)*1440+hm;if(c1<=c0)return;const t=c0+floor((c1-c0)*clamp(q));if(t>S.time.get())S.time.set(t)}
 function parkStep(r,h){W.parkT+=h;Object.assign(r,{v:0,vel:0,turn:0,brake:1,rpm:900});
- if(W.parkT>1.0&&!W.out){W.out=1;parkMe(r.s,r.x,r.yaw);const [s,x]=sideOf(r.s,r.x,r.yaw,-1.15,.2);Object.assign(W.eli,{s,x,a:PI*.35,hide:0,lift:-.9,v:0});W.outT=W.t;blocks()}
- if(W.out){W.eli.lift=-.9*(1-sm(0,1.1,W.t-W.outT));if(W.t-W.outT>1.2){W.eli.lift=0;W.ph='walk';W.camA=PI*.2;W.camFrom={...W.lastCam};W.blend=0;beat('meet')}}}
+ if(W.parkT>1.0&&!W.out){W.out=1;parkMe(r.s,r.x,r.yaw);Object.assign(W.eli,{hide:0,v:0,go:null});doorOut(W.eli,'me');W.outT=W.t;blocks()}
+ if(W.out&&W.t-W.outT>2.6&&!W.eli.dr){W.eli.lift=0;W.ph='walk';W.camA=PI*.2;W.camFrom={...W.lastCam};W.blend=0;beat('meet')}}
 // from the forecourt to the line: each to his car (Conrad's doors go up, he gets in, they come down), then the two of them roll under the barrier to the
 // foot of the road, his ahead on the left, and the race begins from there. The camera stands behind them and follows at a walk
 function toCars(direct){
@@ -141,26 +144,38 @@ function toCars(direct){
  const e=W.eli,c=W.conrad,C=CARS.slr;W.cIn=W.eIn=0;W.cDone=W.eDone=0;
  if(direct){W.cDone=W.eDone=W.t-5;return}
  for(const p of [e,c]){p.ghost=1;p.aim=null;p.look=null;p.once=null}c.speed=1.5;
- const cd=sideOf(C.s,C.x,0,-1.3,.15),ed=sideOf(r.s,r.x,r.yaw,-1.15,.2),behind=v=>min(v,r.s-3.4);
+ const cd=standAt('slr'),ed=waitAt('me'),behind=v=>min(v,r.s-3.4);
  walkTo(c,c.s>C.s-1?[[BARRIER.s-1.9,c.x],[BARRIER.s-1.9,cd[1]],cd]:[[behind(c.s),c.x],[behind(c.s),cd[1]],cd],{s:C.s,x:C.x});
  walkTo(e,e.s>r.s+1?[[r.s+3.0,e.x],[r.s+3.0,ed[1]],ed]:[[behind(e.s),e.x],[behind(e.s),ed[1]],ed],{s:r.s,x:r.x})}
 function carsStep(h){
  W.ct+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.4);peopleStep(h);const e=W.eli,c=W.conrad,C=CARS.slr;
  // Conrad: at his door it goes up; he turns and sits; it comes down
  if(!W.cDone){if(!c.go&&!W.cIn){W.cIn=W.t;W.cAt=[c.s,c.x];GULL.want=1}
-  if(W.cIn){const q=W.t-W.cIn,to=sideOf(C.s,C.x,0,-.45,0);if(q>.7)c.aim=0;if(q>1.1){const k=sm(1.1,2.0,q);c.lift=-.9*k;c.s=mix(W.cAt[0],to[0],k*.8);c.x=mix(W.cAt[1],to[1],k*.8)}
-   if(q>2.0){c.hide=1;c.lift=0;C.who='rc_conrad';GULL.want=0;W.cDone=W.t}}}
+  if(W.cIn){const q=W.t-W.cIn;if(q>.7&&!W.cRide){W.cRide=1;doorIn(c,'slr',()=>{C.who='rc_conrad';GULL.want=0;W.cDone=W.t})}}}
  // Eli: into the Porsche, as he got out of it
  if(!W.eDone){if(!e.go&&!W.eIn)W.eIn=W.t;
-  if(W.eIn){const q=W.t-W.eIn;if(q>.4)e.lift=-.9*sm(.4,1.3,q);if(q>1.3){e.hide=1;e.lift=0;RIDER.who.eli=ELIDAY;W.eDone=W.t}}}
- if(W.cDone&&W.eDone&&GULL.open<.01&&W.t-max(W.cDone,W.eDone)>.7)toRoll()}
-function toRoll(){W.ph='roll';W.rt=0;W.r0=[r.s,r.x];W.c0=[CARS.slr.s,CARS.slr.x];
+  if(W.eIn&&!W.eRide){W.eRide=1;doorIn(e,'me',()=>{RIDER.who.eli=ELIDAY;W.eDone=W.t})}}
+ if(W.cDone&&W.eDone&&GULL.open<.01&&RDOOR.L<.01&&W.t-max(W.cDone,W.eDone)>.7)toRoll()}
+// motion-cars: the two of them are driven as cars (routes/shared/carpath.js), not slid sideways with their noses straight: each from where it
+// stands on a gentle S out to its place on the line (he x 1.6 at s 0, Conrad's SLR x -1.6 at s 7), the nose lined up before it stops; the
+// heading only from where it rolls, the front wheels steered for it, the wheels rolled by the distance, brake lamps, the SLR on its springs
+// (slrMotion). Unhurried, about as long as it took before; the camera goes at their pace (rollCam: W.rq)
+function toRoll(){W.ph='roll';W.rt=0;W.r0=[r.s,r.x];W.c0=[CARS.slr.s,CARS.slr.x];const C=CARS.slr;W.rq=0;
+ W.rM=CARPATH.manoeuvre([{pts:[[r.s,r.x],[mix(r.s,0,.5),mix(r.x,1.6,.5)],[0,1.6]],top:4.6,acc:1.4,brake:1.5,end:0}],{s:r.s,x:r.x,a:r.yaw||0,v:0,odo:0},{holdBrake:.6});
+ W.cM=CARPATH.manoeuvre([{pts:[[C.s,C.x],[mix(C.s,7,.5),mix(C.x,-1.6,.5)],[7,-1.6]],top:5.4,acc:1.5,brake:1.5,end:0}],{s:C.s,x:C.x,a:C.a||0,v:0,odo:C.roll??C.s},{holdBrake:.6});
  if(STORY){const S=STORY.S;if(S.mission.step().id==='capricorn-gate')S.goal();W.label={t0:W.t+1.5,text:'',sub:S.time.label()}}}
 const ROLL=7;
-function rollStep(h){W.rt+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.4);const q=sm(0,ROLL,W.rt),C=CARS.slr,s1=mix(W.r0[0],0,q);
- r.v=max(0,(s1-r.s)/max(h,1e-3));Object.assign(r,{s:s1,x:mix(W.r0[1],1.6,q),yaw:0,vel:0,turn:0,brake:0,rpm:950+r.v*260});
- C.s=mix(W.c0[0],7,q);C.x=mix(W.c0[1],-1.6,q);C.roll=C.s;hideRivals();
- if(W.rt>ROLL+.5&&!W.raceOn){W.raceOn=1;startRace()}}
+function rollStep(h){W.rt+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.4);const C=CARS.slr;
+ // motion-cars: both moved by their manoeuvres (toRoll); the Conrad's car starts a breath after his
+ const A=CARPATH.step(W.rM,h);Object.assign(r,{s:A.s,x:A.x,yaw:A.a,v:A.v,vel:A.v*sin(A.a),turn:A.steer,brake:A.brake,rpm:950+A.v*260});   // motion-cars: vel, its sideways speed (fx.js reads vel against yaw as a slide and turned the wheels into it)
+ if(W.rt>.35){const B=CARPATH.step(W.cM,h);Object.assign(C,{s:B.s,x:B.x,a:B.a,v:B.v,steer:B.steer,roll:B.odo,acc:B.acc,lat:B.lat,brake:B.brake})}hideRivals();
+ W.rq=clamp(((r.s-W.r0[0])/max(1,-W.r0[0])+(C.s-W.c0[0])/max(1,7-W.c0[0]))/2);
+ if((W.rM.done&&W.cM.done&&W.cM.t>.6||W.rt>ROLL+8)&&!W.raceOn){W.raceOn=1;startRace()}}
+// motion-cars: Conrad's SLR on its springs (routes/shared/carpath.js body): the nose dips as it brakes, squats pulling away, leans out in the
+// turn, rocks once when it stops and when the gull-wings come down, and shakes a little while its engine idles with him in it
+function slrMotion(h){const C=CARS.slr;if(!C||!C.show)return;const B=C.bst||(C.bst={py:-.15,pz:.32});
+ const shut=GULL.open<.02&&(C.go_||0)>=.02;C.go_=GULL.open;if(shut)CARPATH.slam(B,-1,.7);
+ C.body=CARPATH.body(B,h,{acc:W.ph==='roll'?C.acc||0:0,lat:W.ph==='roll'?C.lat||0:0,idle:C.who&&(W.ph!=='roll'||(C.v||0)<.05)?1:0})}
 function startRace(){
  W.ph='race';FEAT.recover=true;FEAT.splits=true;CARS.slr.show=0;CARS.slr.who=null;RIDER.who.eli=ELIDAY;RT.music=1;ARMUP=1;GULL.open=GULL.want=0;
  W.eli.hide=1;W.conrad.hide=1;FORM.with=null;
@@ -220,10 +235,10 @@ async function afterTalk(){
  objective('Elysium \u00b7 down the far side into the city \u00b7 Bianca\u2019s birthday at eight');W.beat='todrive'}
 const DOMEWIN=()=>{const O=at(TOP.dome[0],TOP.dome[1]);return [O[0],O[1],TZ+TOP.dome[2]+2]};
 // into the car and away: the kit's car again, the player at the wheel, the rest of the road open to the city's first street
-function toDrive(){const e=W.eli;W.ph='board';W.bt=0;W.camFrom={...W.lastCam};W.blend=0;walkTo(e,[sideOf(r.s,r.x,r.yaw,-1.05,.1)],null)}
+function toDrive(){const e=W.eli;W.ph='board';W.bt=0;W.camFrom={...W.lastCam};W.blend=0;e.ghost=1;walkTo(e,[waitAt('me')],null)}
 function boardStep(h){W.bt+=h;const e=W.eli;
- if(!e.go&&!W.inCar){W.inCar=1;e.hide=1;RIDER.who.eli=ELIDAY;W.inT=W.t}
- if(W.inCar&&W.t-W.inT>1.2){W.ph='drive';W.camFrom={...W.lastCam};W.blend=0;finish=M.end+600;r.end=0;r.v=0;FEAT.recover=true;FEAT.splits=false;W.conrad.hide=1;
+ if(!e.go&&!W.inCar){W.inCar=1;doorIn(e,'me',()=>{RIDER.who.eli=ELIDAY;W.inT=W.t})}
+ if(W.inCar&&W.inT&&W.t-W.inT>1.2){W.ph='drive';W.camFrom={...W.lastCam};W.blend=0;finish=M.end+600;r.end=0;r.v=0;FEAT.recover=true;FEAT.splits=false;W.conrad.hide=1;
   objective('Elysium \u00b7 the city \u00b7 eight o\u2019clock')}}
 // ----- at the Front Gates: into the Porsche through its door (../rivalry/doors.js: RDOOR, the left door, the driver's), round on the avenue, out -----
 function toGateCar(){const e=W.eli;W.ph='gboard';W.gIn=0;W.camFrom={...W.lastCam};W.blend=0;e.ghost=1;e.aim=null;walkTo(e,[sideOf(r.s,r.x,r.yaw,-1.25,-.2)],null)}
@@ -238,15 +253,21 @@ function gboardStep(h){const e=W.eli;if(W.blend<1)W.blend=min(1,W.blend+h/2.2);
 // the turn: forward and round to the right across the avenue, nose to the gates, out through them in the right-hand lane. U.at(d): [s, x, yaw] d metres on
 let UT=null;
 function uturn(){if(UT)return UT;const S=GATE.car[0],X=GATE.car[1];
- let P=[[0,0],[-3,-.1],[-6.5,-.8],[-9.4,-2.4],[-11,-4.6],[-11,-6.8],[-9.5,-8.4],[-6.5,-8.9],[-2.5,-8.0],[2.5,-6.0],[8,-3.8],[13,-2.2],[19,-1.7],[30,-1.7]].map(([a,b])=>[S+a,X+b]);
+ let P=[[0,0],[-3,-.1],[-6.5,-.8],[-9.4,-2.4],[-11,-4.6],[-11,-6.8],[-9.5,-8.4],[-6.5,-8.9],[-2.5,-8.0],[2.5,-6.0],[8,-3.8],[13,-2.2],[19,-1.7],[30,-1.7]].map(([a,b])=>[S+a,X+b]);const P0=P;
  for(let k=0;k<3;k++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];Q.push([mix(a[0],b[0],.25),mix(a[1],b[1],.25)],[mix(a[0],b[0],.75),mix(a[1],b[1],.75)])}Q.push(P[P.length-1]);P=Q}
  const D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const L=D[D.length-1];
  const at_=d=>{d=clamp(d,0,L);let i=0;while(i<P.length-2&&D[i+1]<d)i++;const q=(d-D[i])/max(1e-6,D[i+1]-D[i]),a=P[i],b=P[i+1];return [mix(a[0],b[0],q),mix(a[1],b[1],q),atan2(b[1]-a[1],b[0]-a[0])]};
- UT={L,at:at_,a0:at_(.5)[2]};return UT}
+ UT={L,at:at_,a0:at_(.5)[2],P0};return UT}
+// motion-cars: driven round as a car (routes/shared/carpath.js) on the same line: it pulls away, slows for the tight part of the turn (no faster
+// than the grip there), the front wheels on the lock the bend needs, its heading only ever from where it rolls (it used to be eased after
+// the line's segments), the wheels rolled by the distance; then on up to 9 m/s out through the gates as before. The line runs on 30 m past the
+// hand-over so the car is not braking for an end it never reaches
 function uturnStep(h){const U=uturn();W.ut+=h;if(W.blend<1)W.blend=min(1,W.blend+h/1.8);
- const v=min(1+W.ut*1.6,W.ud<U.L-24?4.4:mix(4.4,9,sm(U.L-24,U.L,W.ud)));W.ud=min(U.L,W.ud+v*h);const [s,x,a]=U.at(W.ud),[s2,x2,a2]=U.at(W.ud+2.5);
- Object.assign(r,{s,x,yaw:r.yaw+wrap(a-r.yaw)*min(1,h*12),v,vel:0,turn:clamp(wrap(a2-a)*1.4,-1,1),brake:0,rpm:950+v*260});hideRivals();
- if(W.ud>=U.L-.01){W.ph='arrive';Object.assign(r,{yaw:0,v:9});W.camFrom={...W.lastCam};W.blend=0;W.conrad.hide=0;blocks();objective('Conrad\u2019s gatehouse \u00b7 over the hills, at the end of the lane')}}
+ if(!W.uM){const S=GATE.car[0],X=GATE.car[1],P=CARPATH.path([...U.P0,[S+60,X-1.7]],{a0:r.yaw,end:0}),L=P.len-30;
+  W.uM=CARPATH.manoeuvre([{P,top:d=>d<L-24?4.4:mix(4.4,9.4,sm(L-24,L,d)),lat:2.8,acc:1.8}],{s:r.s,x:r.x,a:r.yaw,v:0,odo:0},{maxSteer:2.6,rate:4});W.uL=L}   // motion-cars: the line's tightest part wants about 34 degrees of lock
+ const M=CARPATH.step(W.uM,h);W.ud=min(U.L,M.c.d*U.L/W.uL);
+ Object.assign(r,{s:M.s,x:M.x,yaw:M.a,v:M.v,vel:M.v*sin(M.a),turn:M.steer,brake:M.brake&&M.v<4?1:0,rpm:950+M.v*260});hideRivals();   // motion-cars: vel, its sideways speed (fx.js reads vel against yaw as a slide and turned the wheels into it)
+ if(M.c.d>=W.uL){W.ph='arrive';W.uM=null;W.aM=null;Object.assign(r,{v:M.v});W.camFrom={...W.lastCam};W.blend=0;W.conrad.hide=0;blocks();objective('Conrad\u2019s gatehouse \u00b7 over the hills, at the end of the lane')}}
 // watching it: from the left of the avenue by the gates, as it comes round and goes out past
 function uturnCam(){const q=sm(0,1,W.ud/uturn().L),p=W3(GATE.s-5,-6.6,1.7),c=at(r.s,r.x);c[2]=zAt(r.s)+.9;return {pos:p,look:lerp(c,add(p,mul(unit(sub(c,p)),20)),0),f:mix(40,46,q)}}
 // Down the far side the clock runs on, faster while driving as the game does elsewhere (6:20 at the top, 7:58 where this page lets go), and the light goes
@@ -272,7 +293,7 @@ function hooks(){
  RT.opponents[0].home=RT.opponents[0].lane;
  ELIDAY=RIDER.who.eliday||RIDER.who.eli;if(RIDER.who.eliday)RIDER.who.eli=ELIDAY;
  raceStep=(r,h,a)=>{
-  W.t+=h;gullStep(h);doorsStep(h);
+  W.t+=h;gullStep(h);doorsStep(h);slrMotion(h);   // motion-cars: the SLR's springs
   if(W.lift!==undefined)ARMUP=sm(0,2.2,W.t-W.lift-.4);
   if(W.ph==='race'||W.ph==='none'){
    if(STORY&&W.ph==='none')return;
@@ -285,8 +306,8 @@ function hooks(){
   if(W.ph==='park'){parkStep(r,h);peopleStep(h);return}
   if(W.ph==='after'){r.end=2.5;r.v=0;W.af+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.6);r.clock=(r.clock||0)+h;
    // out of the cars: Eli from the Porsche; Conrad's doors go up, he climbs out, they come down
-   const e=W.eli,c=W.conrad;if(W.af>.6&&!W.outE){W.outE=W.t;RIDER.who.eli=NONE;e.hide=0;e.lift=-.9}if(W.outE)e.lift=-.9*(1-sm(0,1.0,W.t-W.outE));
-   if(W.af>.4)GULL.want=1;if(W.af>1.5&&!W.outC){W.outC=W.t;CARS.slr.who=null;c.hide=0;c.lift=-.9}if(W.outC)c.lift=-.9*(1-sm(0,1.0,W.t-W.outC));if(W.af>3.1)GULL.want=0;
+   const e=W.eli,c=W.conrad;if(W.af>.6&&!W.outE){W.outE=W.t;RIDER.who.eli=NONE;e.hide=0;doorOut(e,'me')}
+   if(W.af>.4)GULL.want=1;if(W.af>1.5&&!W.outC){W.outC=W.t;CARS.slr.who=null;c.hide=0;doorOut(c,'slr')}if(W.af>3.6)GULL.want=0;
    peopleStep(h);if(W.af>3.2&&!W.lines){W.lines=1;afterTalk()}return}
   if(W.ph==='board'){r.end=2.5;r.v=0;if(W.blend<1)W.blend=min(1,W.blend+h/2.2);peopleStep(h);boardStep(h);return}
   if(W.ph==='gboard'){r.end=0;r.v=0;gboardStep(h);return}
@@ -323,9 +344,32 @@ function hooks(){
  title=()=>{silence();location.href='../../PLAY.html'};
  if(STORY)STORY.S.input.on('advance',()=>{if(W.act&&!W.talking){const f=W.act;if(!FORM.open)W.act=null;f()}});
 }
-function peopleStep(h){for(const p of PEOPLE_ON){if(p.hide)continue;if(p===W.eli){eliStep(p,h);continue}stepPerson(p,h,W.t)}}
-function eliStep(p,h){const I=RIDER.who[p.model].I;if(p.aim){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tg-p.a)*min(1,h*4)}
- if(p.go)stepPerson(p,h,W.t);else{clips(p,h,I);faceStep(p,h,W.t)}}
+function peopleStep(h){for(const p of PEOPLE_ON){if(p.dr&&doorRun(p,h))continue;if(p.hide)continue;if(p===W.eli){eliStep(p,h);continue}stepPerson(p,h,W.t)}}
+// ----- fix-clipping: in and out of a car through its door, sitting into the seat and swinging round (../rivalry/doors.js: INOUT, carOf, carPt, rideStep),
+// as the Front Gates board (gboardStep) and the Rivalry's getIn/getOut. They used to rise out of the tarmac beside a shut door and sink back into it.
+// k: 'me' (the Porsche, its left door RDOOR) or a key of CARS (Conrad's SLR: its gull-wings are GULL, opened by the story round this). p.dr runs it
+const standAt=k=>{const c=carOf(k),S=INOUT[c.kind]||INOUT.e911;return carPt(c,S.stand[0],S.stand[1])};
+const waitAt=k=>doorWait(carOf(k));   // motion-entry: where to wait while the door swings (the 911's sweeps its stand; the SLR's gull-wings do not)
+function doorIn(p,k,then){const c=carOf(k);p.go=null;p.ghost=1;p.once=null;if(k==='me')RDOOR.toL=1;p.dr={c,k,out:0,t:0,then}}
+function doorOut(p,k,then){const c=carOf(k);p.go=null;p.ghost=1;p.once=null;p.hide=0;if(k==='me')RDOOR.toL=1;p.dr={c,k,out:1,t:0,then};p.ride={t:0,dur:1.9,c,out:1,side:'L'};rideStep(p,0)}
+// motion-entry: in: he waits clear of the door's sweep facing the handle (walked to waitAt), the door opens, and only once it is well open does
+// he step into the gap and sit in (seatK: ../rivalry/doors.js); out: he sits until it is well open. Was: stood in its sweep, in 0.45 s after it started
+function doorRun(p,h){const R=p.dr;R.t+=h;const dur=1.9,me=R.k==='me',open=me?RDOOR.L>.75:R.t>=(R.out?.35:.45);
+ if(!R.out&&!R.inGap){const I=RIDER.who[p.model].I;
+  if(!open){const hd=doorHandle(R.c),tg=me?atan2(hd[1]-p.x,hd[0]-p.s):R.c.ah;npcTurn(p,tg,h,NPCW.turn);p.v=ease(p.v,0,10,h);clips(p,h,I);faceStep(p,h,W.t);return true}
+  if(!R.walk){R.walk=1;walkTo(p,[standAt(R.k)],R.c.ah)}
+  if(p.go){stepPerson(p,h,W.t);return true}
+  R.inGap=1;p.aim=null}
+ if(R.out&&!open){rideStep(p,0);faceStep(p,h,W.t);return true}
+ if(!p.ride)p.ride={t:0,dur,c:R.c,out:R.out,side:'L'};rideStep(p,h);faceStep(p,h,W.t);
+ if(p.ride.t<dur+.05)return true;p.ride=null;
+ if(!R.out){p.hide=1;p.lift=0;p.w={stand:1};if(R.k==='me')RDOOR.toL=0;p.dr=null;if(R.then)R.then();return true}
+ // out: stood up beside the door; a step clear of it, and the door shuts behind
+ p.lift=0;p.w={stand:1};p.want='stand';const S=INOUT[R.c.kind]||INOUT.e911,q=carPt(R.c,S.stand[0]-.25,.45),o=carPt(R.c,S.stand[0]-.65,S.stand[1]);walkTo(p,[o,q],null);p.dr=null;   // motion-entry: out past the door's swing first (q is ahead of the open door)
+ setTimeout(()=>{if(R.k==='me')RDOOR.toL=0;p.ghost=0},1100);if(R.then)R.then();return false}
+function eliStep(p,h){const I=RIDER.who[p.model].I;if(p.go){stepPerson(p,h,W.t);return}
+ if(p.aim){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}else npcCoast(p,h);   // motion-player: eased, stepped turns (../shared/npcwalk.js)
+ clips(p,h,I);faceStep(p,h,W.t)}
 
 // ----- the cameras -----
 const W3=(s,x,z)=>{const o=at(s,x);o[2]=zAt(s)+z;return o};
@@ -335,7 +379,7 @@ function walkCam(){
  const e=W.eli,run=W.run&&e.v>2;
  if(W.shot==='dome'){const q=sm(0,2.6,W.t-W.shotT),a={pos:W3(STOP-8,4.5,8.5),look:add(DOMEWIN(),[0,0,-3.2]),f:38};return W.domeFrom?arcMix(W.domeFrom,a,q):(W.domeFrom={...W.lastCam},W.lastCam)}
  W.domeFrom=null;
- if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*min(1,.016*(1+e.v*.6));
+ if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*camK(.97*(1+e.v*.6));   // motion-player: per second, not per frame (camK)
  const sp=W.talking&&W.speaker;
  if(sp&&!FORM.open){const p=W.speaker===e?W.conrad:W.speaker;
   if(p&&p!==e&&!p.hide){const m=[(e.s+p.s)/2,(e.x+p.x)/2],dir=atan2(p.x-e.x,p.s-e.s),R=4.0,z=1.72;
@@ -345,13 +389,13 @@ function walkCam(){
    return {pos:W3(cs,cx,z),look:W3(m[0],m[1],1.38),f:40}}}
  W.tA=undefined;
  const A=W.camA,d=[cos(A),sin(A)];let D=run?4.6:3.9;
- for(;D>1.1;D-=.25){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOK(cs,cx))break}
+ for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOK(cs,cx))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;
  return {pos:W3(cs,cx,1.85),look:W3(e.s+d[0]*2.2,e.x+d[1]*2.2,1.15),f:44}}
 // out of the car at the barrier: from the forecourt's side, the car and the gatehouse and Conrad by the post
 function parkCam(args){const k=W.lastCam||{pos:args[0],look:args[1],f:args[2]},a={pos:W3(-31,-4.6,1.9),look:W3(-18,2.2,1.1),f:44};W.parkFrom=W.parkFrom||{...k};return arcMix(W.parkFrom,a,sm(0,1,W.parkT/1.6))}
 // behind the two cars at the barrier, low, the barrier up beyond them; as they roll to the line it follows at a walk
-function rollCam(){const q=W.ph==='roll'?sm(0,ROLL,W.rt):0,C=CARS.slr,ms=(r.s+C.s)/2;
+function rollCam(){const q=W.ph==='roll'?W.rq||0:0,C=CARS.slr,ms=(r.s+C.s)/2;
  return {pos:W3(mix(-31,-15,q),mix(-1.6,.1,q),mix(2.1,2.4,q)),look:W3(ms+mix(3,15,q),mix(-.8,0,q),mix(1.0,1.3,q)),f:42}}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));if(b.turn&&d*b.turn<0)d+=b.turn*TAU;
  const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};

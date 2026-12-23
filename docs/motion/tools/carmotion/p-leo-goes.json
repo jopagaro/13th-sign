@@ -1,0 +1,18 @@
+[
+{
+"name": "leo-goes",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 6000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{window.__cam={P:[3,-8.5,3.2],L:[24,1.5,.6],f:60};return 1})();JSON.stringify({ph:W.ph,leo:[CARS.leo.s,CARS.leo.x,CARS.leo.a]})",
+"steps": [
+{
+"at": 500,
+"js": "(()=>{CARS.leo.who=null;leoGoes(false);return [CARS.leo.go,CARS.leo.who]})()"
+}
+],
+"frames": 40,
+"every": 150,
+"probe": "[W.ph,+CARS.leo.s.toFixed(2),+CARS.leo.x.toFixed(2),+(CARS.leo.a||0).toFixed(3),+(CARS.leo.v||0).toFixed(2),+(CARS.leo.steer||0).toFixed(2)]",
+"probeEvery": 2
+}
+]

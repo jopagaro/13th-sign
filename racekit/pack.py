@@ -51,7 +51,7 @@ if (here!=kit and (own/'cars.json').exists()) or 'cars' in opt or re.search(r"['
  m=own if (own/'cars.json').exists() else kit/'media'
  data['cars']={'index':json.loads((m/'cars.json').read_text()),'bin':b64(m/'cars.bin')}
 # articulated cars from wt-game/cars: any mesh or traffic kind in ROUTE that has name.json + name.dat there
-words=set(re.findall(r"\bmesh\W+([\w-]+)",said))
+words=set(re.findall(r"\bmesh\W+([\w-]+)",said))|set(re.findall(r"\bride\W+([\w-]+)",said))   # cars-models: ROUTE ride:'f4', the player's own motorcycle
 tr=(test or {}).get('traffic')
 if tr and not(isinstance(tr,dict) and 'kinds' in tr) or not tr and re.search(r'\btraffic\b',said) and not re.search(r'\bkinds\b',said):words|={'saloon','offroad','taxi'}
 for k in re.findall(r"\bkinds\W*\[(.*?)\]",said,re.S):words|=set(re.findall(r"[\w-]+",k))
@@ -78,7 +78,7 @@ if cast:
    elif o.get(k):v,n,t=o[k];o[k]=[len(new),n,t];new+=raw[v:v+18*n+2*t];new+=bytes(-len(new)%4)
  data['bin']=base64.b64encode(new).decode()
  imgs['actors']=imgs['hero']='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOICnD7DwAD6AHwSIK9EQAAAABJRU5ErkJggg=='
-js='\n'.join([(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','race','sound','ui','main']])
+js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','sound','ui','main']])
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))

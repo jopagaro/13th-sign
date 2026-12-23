@@ -1,0 +1,17 @@
+[{"url":"opening/The-13th-Sign-Opening.html#alone&m=saturday&s=sat-quad","wait":5000,
+ "setup":"(()=>{window.ADV=()=>{for(const t of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'Enter',key:'Enter',bubbles:true}));return Sign13.busy};const p=active.scene.player;p.x=8.9;p.y=-3.4;return [active.name,p.x,p.y]})()",
+ "shots":[
+  {"name":"","js":"1","wait":4000},
+  {"name":"radios-0-quadtalk","js":"Sign13.busy","wait":1500},
+  {"name":"","js":"(async()=>{for(let i=0;i<40&&!Sign13.flag('dlg.sat-quad');i++){ADV();await new Promise(r=>setTimeout(r,700))}return Sign13.flag('dlg.sat-quad')})()","wait":9000},
+  {"name":"","js":"(()=>{const p=active.scene.player;p.x=-5.2;p.y=-42.6;p.h=-2.2;return [p.x,p.y]})()","wait":3500},
+  {"name":"radios-1-first","js":"Sign13.busy","wait":800},
+  {"name":"","js":"ADV()","wait":2500},
+  {"name":"radios-2","js":"ADV()","wait":2500},
+  {"name":"","js":"ADV()","wait":2000},
+  {"name":"radios-3","js":"ADV()","wait":2500},
+  {"name":"","js":"ADV()","wait":2000},
+  {"name":"radios-4-window","js":"ADV()","wait":2500},
+  {"name":"","js":"ADV()","wait":2000},
+  {"name":"radios-5","js":"ADV()","wait":2500}
+ ]}]

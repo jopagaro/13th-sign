@@ -18,11 +18,13 @@ function blocks(){
  const [s0,s1]=B_.s,[x0,x1]=B_.x,t=.3;BLOCK.push([s0-t,D0()-.05,x0+t,x0-t],[D1()+.05,s1+t,x0+t,x0-t],[s0-t,s1+t,x1+t,x1-t],[s0-t,s0+t,x0,x1],[s1-t,s1+t,x0,x1],[s1-1.1,s1,x0,x1]);
  // the two big doors slid open along the outside of the wall
  BLOCK.push([D0()-4.9,D0()+.1,x0+.4,x0+.05],[D1()-.1,D1()+4.9,x0+.4,x0+.05]);
- for(const [s,what] of YD.inside)b(s,-38.4,2.35,1.05);
- b(YD.jag[0],YD.jag[1],2.4,1.0);
+ for(const [s,what] of YD.inside)carBlock(b,s,-38.4,-PI/2,2.35,1.05);           // across the barn (fix-clipping: shared/carblock.js, was turned 90°)
+ carBlock(b,YD.jag[0],YD.jag[1],YD.jag[2],2.4,1.0);
+ // the yard's clutter (yardDress() in places.js)
+ for(const [s_,x_,ds,dx] of YCLUT)b(s_,x_,ds,dx);
  b(YD.tractor[0],YD.tractor[1]-.15,.95,1.3);
- for(const k in CARS){const c=CARS[k];if(c.show&&c.lot)b(c.s,c.x,.98,2.35)}
- if(typeof r!=='undefined'&&r&&r.v<.5&&inRect(r.s,r.x,[-62,82],[-2,-74]))b(r.s,r.x,.98,2.35)}
+ for(const k in CARS){const c=CARS[k];if(c.show&&c.lot)carBlock(b,c.s,c.x,c.a||0,2.35,.98)}
+ if(typeof r!=='undefined'&&r&&r.v<.5&&inRect(r.s,r.x,[-62,82],[-2,-74]))carBlock(b,r.s,r.x,r.yaw,2.35,.98)}
 const D0=()=>B_.door[0],D1=()=>B_.door[1];
 // where one can walk: the yard (parking, the table, round the barn and inside it), not the road
 const YARDR={s:[-52,76],x:[-4.2,-58]};
@@ -121,14 +123,14 @@ const TURBO=[.22,.38,.46],VANQ=paintFinish([.19,.20,.215],{flake:.55,rims:'gunme
 const CARS={
  red:{mesh:'red',s:YD.bay.red[0],x:YD.bay.red[1],a:-PI/2,show:0,lot:1},
  turbo:{mesh:'cab',paint:TURBO,s:YD.bay.turbo[0],x:YD.bay.turbo[1],a:-PI/2,show:1,lot:1},
- grant:{mesh:'tourer',paint:VANQ,s:YD.bay.grant[0],x:YD.bay.grant[1],a:-PI/2,show:1,lot:1},
+ grant:{mesh:'vanquish',paint:VANQ,s:YD.bay.grant[0],x:YD.bay.grant[1],a:-PI/2,show:1,lot:1},
  // Miss Sinclair's old Jaguar: the kit's saloon (not the tourer, which is Sebastian's), in a dark Sherwood green
  jag:{mesh:'saloon',paint:JAG,s:YD.jag[0],x:YD.jag[1],a:YD.jag[2],show:1,lot:0},
  old911:{mesh:'red',paint:OLDBLUE,s:YD.inside[1][0],x:-38.4,a:-PI/2,show:1,lot:0},
  oldgt:{mesh:'tourer',paint:MAROON,s:YD.inside[3][0],x:-38.4,a:-PI/2,show:1,lot:0},
  // Alexander's silver Ford GT (the kit's berlinetta, as GTSILVER on the Sagittarius page): he was here before Eli, somewhere behind the barn, and walks up in the middle of a story.
  // It stands where it still stands at five (GTBAY in ../sagittarius/story.js, which takes this entry over)
- gt:{mesh:'aria',paint:paintFinish([.50,.505,.50],{flake:.6,rims:'silver'}),s:33.0,x:-9.6,a:PI,show:1,lot:1}};
+ gt:{mesh:'fordgt',paint:paintFinish([.86,.86,.84],{flake:.25,rims:'silver'}),s:33.0,x:-9.6,a:PI,show:1,lot:1}};
 function parkedInView(){const out=[];for(const k in CARS){const c=CARS[k];if(!c.show)continue;const m=CARMESH[c.mesh]||streetMesh(c.mesh);if(!m)continue;
  const q=c.world||[...at(c.s,c.x).slice(0,2),c.lot!==undefined&&!c.road?YZ:at(c.s,c.x)[2]],M=mm(tr(q),rz(-(c.world?c.h:heading(c.s)+c.a))),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>320||z<-6||abs(dot(e,right))>z*1.9/focus+7)continue;
  const o={m,k:'car',s:c.roll??c.s,M,d:max(z,1),vis:1,paint:c.paint,brake:c.brake||0,steer:c.steer||0,lean:0};if(c.who){o.ph=1;o.who=c.who}out.push(o)}

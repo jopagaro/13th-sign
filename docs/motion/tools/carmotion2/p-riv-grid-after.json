@@ -1,0 +1,12 @@
+[
+{
+"url": "routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-terms",
+"wait": 3000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{getIn=async()=>{};W.busy=true;W.P.ELI.hide=1;RIDER.who.eli=ELIDAY;toGrid();window.__cam={P:[-14,12,15],L:[-8,-2,0],f:72};return [r.s,r.x]})()",
+"frames": 80,
+"every": 250,
+"probe": "[W.ph,+r.s.toFixed(2),+r.x.toFixed(2),+r.yaw.toFixed(3),+r.v.toFixed(2),...['tripp','julian','hollis','fitz','darius'].flatMap(k=>[+CARS[k].s.toFixed(2),+CARS[k].x.toFixed(2),+(CARS[k].a||0).toFixed(3),+(CARS[k].v||0).toFixed(2)])]",
+"probeEvery": 2,
+"name": "riv-grid"
+}
+]

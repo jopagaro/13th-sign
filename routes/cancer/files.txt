@@ -1,1 +1,1 @@
-../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../../systems/saturday ../../writing/saturday/dialogue-saturday route day land places people story world build
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../../systems/saturday ../../writing/saturday/dialogue-saturday route ../shared/day ../shared/trees day land places bridge people story world build

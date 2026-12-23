@@ -24,9 +24,21 @@ const POST={
  b:{paint:.65,glow:.5,thr:.86,orton:.28,lift:[.035,.03,.045],gain:[1.04,1.0,.95],lo:[.96,.97,1.07],hi:[1.06,1.0,.9],sat:1.2,con:.88,vign:.22,half:0,dith:0},
  c:{paint:.35,glow:.32,thr:.88,orton:.15,lift:[.04,.03,.035],gain:[1.05,1.0,.93],lo:[1.0,.96,.98],hi:[1.05,1.0,.92],sat:1.3,con:.97,vign:.18,half:1,dith:48}}[id];
 // for tuning from a test page: window.LOOK_SET={shader:{...},post:{...}} set before the page's scripts run
-if(window.LOOK_SET){Object.assign(SHADER,LOOK_SET.shader||{});Object.assign(POST,LOOK_SET.post||{})}
-const f=v=>{const s=String(+v);return s.includes('.')||s.includes('e')?s:s+'.'};
-const DEFS='\n'+Object.entries(SHADER).map(([k,v])=>'#define LK_'+k+' '+f(v)).join('\n')+`
+// Look a by the hour (23 Dec 2026 polish, docs/polish/audit-art-onfoot.md "Bully + ethereal"): one set of knobs was used all day, so daylight came out flat and milky.
+// Now a has three rows, and the picture eases between them over about two seconds as he goes through a door or the hour turns:
+//   night  out of doors after dark and at dusk: the Keep Up start, warm lamps, a soft mist and halos, people on the soft light ramp (close to b)
+//   day    out of doors by day: real shadows, less fill, a thin warm depth haze, no milkiness
+//   inside the rooms (classroom, North Hall, Room 207, the wing, the office), as approved on 21 Dec, with a breath of mist
+// b and c stay one fixed row each. The shader knobs live in a uniform block (LKU) shared by every program, so they change without compiling anything again.
+const ROWS=id!=='a'?null:{
+ night:{shader:{SH:.42,AMB:1.30,SP:.45,HF:.3,BUMP:.4,YBLM:.36,YS:.06,HAZE:.16,HD:.045,HZF:.30,HAZEG:1.8,CHAR:.5,CBUMP:.5,CTEX:.75},
+  post:{paint:.75,glow:.42,thr:.84,orton:.18,lift:[.03,.024,.03],gain:[1.04,1.0,.94],lo:[.98,.97,1.04],hi:[1.05,1.0,.91],sat:1.22,con:.94,vign:.18}},
+ day:{shader:{SH:.18,AMB:1.08,SP:.40,HF:.3,BUMP:.45,YBLM:.30,YS:.10,HAZE:.06,HD:.02,HZF:.30,HAZEG:1.0,CHAR:.4,CBUMP:.6,CTEX:.8},
+  post:{paint:.75,glow:.26,thr:.82,orton:.06,lift:[.026,.02,.012],gain:[1.05,1.0,.93],lo:[1.03,.99,.94],hi:[1.03,1.0,.95],sat:1.2,con:1.0,vign:.12}},
+ inside:{shader:{...SHADER,SH:.38,AMB:1.26,HAZE:.04,HD:.06,HZF:.35,HAZEG:1.3},post:{...POST,glow:.24,thr:.88,orton:.04}}};
+if(window.LOOK_SET){Object.assign(SHADER,LOOK_SET.shader||{});Object.assign(POST,LOOK_SET.post||{});if(ROWS)for(const r of Object.values(ROWS)){Object.assign(r.shader,LOOK_SET.shader||{});Object.assign(r.post,LOOK_SET.post||{})}}
+const KEYS=['SH','AMB','SP','HF','BUMP','YBLM','YS','HAZE','HD','HZF','HAZEG','CHAR','CBUMP','CTEX'],LKB=9;
+const DEFS='\nlayout(std140) uniform LKU{vec4 LKv[4];};\n'+KEYS.map((k,i)=>'#define LK_'+k+' LKv['+(i>>2)+'].'+'xyzw'[i&3]).join('\n')+`
 vec3 LK_in(vec3 c,vec3 w,vec3 e,vec3 fc){if(LK_HAZE<=0.)return c;float d=length(w-e),h=exp(-max(w.z-e.z+1.2,0.)*LK_HZF),k=LK_HAZE*(1.-exp(-d*LK_HD))*mix(.4,1.,h);
  return mix(c,fc*LK_HAZEG+vec3(.012,.010,.012)*LK_HAZEG,k);}
 // the people: light measured in stops against their own colour, pulled together and eased towards soft steps, a little warmer in the shade
@@ -71,8 +83,21 @@ function edit(src){
  const fog=/uniform vec4[^;]*\bfogC\b/.test(s)?'fogC.rgb':'vec3(.035,.03,.04)';
  const i=s.indexOf('\n',s.indexOf('precision'));s=s.slice(0,i)+DEFS+'#define LKFOG '+fog+'\n'+s.slice(i);
  stats.set(n,(stats.get(n)||0)+1);return s}
-const P=WebGL2RenderingContext.prototype,src0=P.shaderSource;
+const P=WebGL2RenderingContext.prototype,src0=P.shaderSource,link0=P.linkProgram;
 P.shaderSource=function(sh,src){return src0.call(this,sh,edit(src))};
+// every program that took the edits reads its knobs from binding point LKB
+P.linkProgram=function(p){link0.call(this,p);if(!ubo)knobs(this);const i=this.getUniformBlockIndex(p,'LKU');if(i!==this.INVALID_INDEX&&i!==4294967295)this.uniformBlockBinding(p,i,LKB)};
+// the knobs now (K), where they are going (row), and the blend; ubo holds K for the shaders
+const K={shader:{...SHADER},post:JSON.parse(JSON.stringify(POST))};let ubo=null,lastT=0,row=null,lastU='';
+// which row the picture should be in: the scene that has him (shell.js's active), and for the quad its hour (its NOW, given out by adapt2.py)
+function want(){if(!ROWS)return null;let a=null;try{a=typeof active!=='undefined'?active:null}catch(e){}if(!a&&window.LOOK_ROW)return ROWS[typeof LOOK_ROW==='function'?LOOK_ROW():LOOK_ROW]||ROWS.inside;if(!a||a.name!=='yard')return ROWS.inside;   // other pages: window.LOOK_ROW='night'|'day'|'inside' (or a function giving one)
+ const N=a.scene&&a.scene.NOW;return N&&N.day?ROWS.day:ROWS.night}
+function ease(){const t=performance.now(),dt=lastT?Math.min(.25,(t-lastT)/1000):1e3;lastT=t;const r=want();if(r){const k=r===row?1-Math.exp(-dt/.6):1-Math.exp(-dt/.6);row=r;
+  for(const n of KEYS)K.shader[n]+=(r.shader[n]-K.shader[n])*k;for(const n in r.post){const v=r.post[n];if(Array.isArray(v))K.post[n]=K.post[n].map((x,i)=>x+(v[i]-x)*k);else K.post[n]+=(v-K.post[n])*k}}
+ Object.assign(POST,K.post);if(!ubo)return;const d=new Float32Array(16);KEYS.forEach((n,i)=>d[i]=K.shader[n]);const u=Array.from(d,v=>v.toFixed(4)).join();if(u===lastU)return;lastU=u;
+ const was=gl.getParameter(gl.UNIFORM_BUFFER_BINDING);gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferSubData(gl.UNIFORM_BUFFER,0,d);gl.bindBuffer(gl.UNIFORM_BUFFER,was)}
+// the first picture comes up already in its row, not easing into it
+function snap(){const r=want();if(r){K.shader={...r.shader};K.post=JSON.parse(JSON.stringify(r.post))}lastT=0;lastU=''}
 
 // ---------- the last pass ----------
 let gl,cv,ok=false,W=0,H=0,ms,msC,msD,T0,F0,levels=[],haze=[],progs={},vao,half=null,fmt;
@@ -118,6 +143,8 @@ function alloc(w,h){const tb=gl.getParameter(gl.TEXTURE_BINDING_2D),rb=gl.getPar
  let x=w,y=h;for(let i=0;i<6;i++){x=Math.max(1,x>>1);y=Math.max(1,y>>1);levels.push(target(x,y))}
  x=w>>1;y=h>>1;half=target(x,y,gl.RGBA8);haze.push(half);for(let i=0;i<3;i++){x=Math.max(1,x>>1);y=Math.max(1,y>>1);haze.push(target(x,y))}
  gl.bindTexture(gl.TEXTURE_2D,tb);gl.bindRenderbuffer(gl.RENDERBUFFER,rb)}
+// made on the first link if the page never calls LOOK.init (the clubs only take the shader edits), from the prototype so no scene counts it as its own
+function knobs(g){gl=gl||g;ubo=P.createBuffer.call(gl);gl.bindBuffer(gl.UNIFORM_BUFFER,ubo);gl.bufferData(gl.UNIFORM_BUFFER,64,gl.DYNAMIC_DRAW);gl.bindBufferBase(gl.UNIFORM_BUFFER,LKB,ubo);gl.bindBuffer(gl.UNIFORM_BUFFER,null);lastU='';ease()}
 function init(G,canvas){gl=G;cv=canvas;fmt=gl.getExtension('EXT_color_buffer_float')?gl.RGBA16F:gl.RGBA8;
  for(const k in FS)progs[k]=program(FS[k]);vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
  // the screen, as the scenes ask for it, is our picture
@@ -128,7 +155,7 @@ function init(G,canvas){gl=G;cv=canvas;fmt=gl.getExtension('EXT_color_buffer_flo
  ok=true;B.call(gl,gl.FRAMEBUFFER,null)}
 function pass(pr,dst,set){gl.useProgram(pr.p);B.call(gl,gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:W,dst?dst.h:H);set(pr.u);gl.drawArrays(gl.TRIANGLES,0,3)}
 const tex=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
-function end(){if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PROGRAM),v:gl.getParameter(gl.VERTEX_ARRAY_BINDING),at:gl.getParameter(gl.ACTIVE_TEXTURE),vp:gl.getParameter(gl.VIEWPORT),
+function end(){ease();if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PROGRAM),v:gl.getParameter(gl.VERTEX_ARRAY_BINDING),at:gl.getParameter(gl.ACTIVE_TEXTURE),vp:gl.getParameter(gl.VIEWPORT),
   e:[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST].map(k=>[k,gl.isEnabled(k)]),bs:gl.getParameter(gl.BLEND_SRC_RGB),bd:gl.getParameter(gl.BLEND_DST_RGB),bsa:gl.getParameter(gl.BLEND_SRC_ALPHA),bda:gl.getParameter(gl.BLEND_DST_ALPHA),dm:gl.getParameter(gl.DEPTH_WRITEMASK),cm:gl.getParameter(gl.COLOR_WRITEMASK)};
  gl.activeTexture(gl.TEXTURE0);const t0=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE1);const t1=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE2);const t2=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE3);const t3=gl.getParameter(gl.TEXTURE_BINDING_2D);
  for(const k of [gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST])gl.disable(k);gl.depthMask(false);gl.colorMask(true,true,true,true);
@@ -146,6 +173,6 @@ function end(){if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PROGRAM),
  B.call(gl,gl.FRAMEBUFFER,ms);gl.useProgram(S.p);gl.bindVertexArray(S.v);
  for(const [i,t] of [[0,t0],[1,t1],[2,t2],[3,t3]]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)}gl.activeTexture(S.at);gl.viewport(...S.vp);
  for(const [k,on] of S.e)on?gl.enable(k):gl.disable(k);gl.blendFuncSeparate(S.bs,S.bd,S.bsa,S.bda);gl.depthMask(S.dm);gl.colorMask(...S.cm)}
-window.LOOK={id,init(G,canvas){try{init(G,canvas)}catch(x){console.error(x);ok=false}},end,stats,SHADER,POST,
+window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x){console.error(x);ok=false}},end,stats,SHADER,POST,K,ROWS,snap,
  // for timing only: the last pass off (the shader changes stay)
  enable(on){if(!progs.fin)return;ok=!!on;if(!ok)B.call(gl,gl.FRAMEBUFFER,null)}}})();

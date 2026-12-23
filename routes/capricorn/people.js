@@ -9,13 +9,13 @@ const zAt=s=>s<M.fc-10?height(s):s<FC.s[1]+3?YZ:s>M.top-20&&s<M.lot+10?TZ:height
 function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]);
  const L=LODGE;BLOCK.push([L.s[0],L.s[1],L.x[1],L.x[0]]);
- for(const e of [-1,1])b(GATE.s,e*8.1,1.15,1.15);                     // the piers of the Front Gates
+ for(const e of [-1,1]){b(GATE.s,e*8.1,1.15,1.15);b(GATE.s-3.3,e*7.05,2.25,.3)}   // the piers of the Front Gates and their open leaves (fix-approaches: ../shared/gates.js, on the gate line as the Rivalry's, ±8.1; leaves folded back inside)
  // the garages: their front wall, except into thirteen, a step
  const g13=GAR.s0+12*GAR.w;BLOCK.push([GAR.s0,g13+.15,GAR.x+.1,GAR.x-7],[g13+GAR.w-.15,GAR.s0+13*GAR.w+.3,GAR.x+.1,GAR.x-7]);
  b(BARRIER.s,BARRIER.x,.25,.25);for(const e of [-1,1])b(BARRIER.s+.8,e*5,.5,.5);
  if(ARMUP<.5)BLOCK.push([BARRIER.s-.12,BARRIER.s+.12,BARRIER.x,BARRIER.x-BARRIER.len]);
- for(const k in CARS){const c=CARS[k];if(c.show&&!c.world)b(c.s,c.x,1.0,2.35)}
- if(typeof r!=='undefined'&&r&&r.x<100&&W.ph!=='race')b(r.s,r.x,1.0,2.3);
+ for(const k in CARS){const c=CARS[k];if(c.show&&!c.world)carBlock(b,c.s,c.x,c.a||0,2.35,1.0)}             // fix-clipping: was (1.0, 2.35), turned 90°
+ if(typeof r!=='undefined'&&r&&r.x<100&&W.ph!=='race')carBlock(b,r.s,r.x,r.yaw,2.3,.95);
  // the top: the dome's rise, the wall round the parking
  BLOCK.push([TOP.lot[0],TOP.lot[1],TOP.x[1]+.6,TOP.x[1]-2])}
 // where one can walk: the forecourt (and into thirteen), the top's parking and the road beside it
@@ -27,7 +27,7 @@ function free(s,x,who){
  for(const p of PEOPLE_ON)if(p!==who&&!p.hide&&!p.ghost&&hypot(p.s-s,p.x-x)<.55&&hypot(p.s-s,p.x-x)<hypot(p.s-who.s,p.x-who.x))return false;
  return true}
 const PEOPLE_ON=[];
-function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:1.35,hide:false,lift:0},o);
+function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:0,hide:false,lift:0},o);   // motion-player: speed 0 = their own pace (npcPace, ../shared/npcwalk.js; was 1.35)
  for(const k in RIDER.who[model]?RIDER.who[model].I.clips:{stand:1})p.ph[k]=hsh(s+k.length,x);PEOPLE_ON.push(p);return p}
 const posOf=p=>{const o=at(p.s,p.x);o[2]=zAt(p.s)+p.lift-(p.s<M.fc-10?.08*sm(3.7,4.8,abs(p.x)):0);return o};   // off the paving at the gates, on the verge
 const headPos=p=>add(posOf(p),[0,0,1.62]);
@@ -39,20 +39,20 @@ function clipOf(p,I){
  if(p.talk&&p.want==='stand'&&I.clips.talk)return 'talk';
  if(p.hold&&I.clips.hold)return 'hold';
  return p.want}
+// motion-player: on foot the legs are npcLegs (../shared/npcwalk.js: phase by distance, the walk into the run on one phase, the stop on to the
+// passing pose, stepped standing turns); a one-off clip keeps its own weights as before
 function clips(p,h,I){
- const c=clipOf(p,I);
- for(const k in I.clips){const on=k===c?1:0;p.w[k]=p.once?on:ease(p.w[k]||0,on,7,h)}
+ if(!p.once)npcLegs(p,h,I,p.talk&&p.want==='stand'&&I.clips.talk?'talk':p.hold&&I.clips.hold?'hold':p.want,7);
+ else{const c=clipOf(p,I);for(const k in I.clips){const on=k===c?1:0;p.w[k]=on}}
  if(p.once){const o=p.once,sec=I.clips[o.clip][2],q=(W.t-o.t0)/sec;p.ph[o.clip]=min(.999,q);if(q>=1){p.once=null;if(o.then)o.then()}}
- for(const k of ['walk','run'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h*(p.v>.25?p.v/(k==='run'?I.runstride||1.8:I.stride||1.05):0);
  for(const k of ['stand','talk','hold'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2]}
-function stepPerson(p,h,t){
+function stepPerson(p,h,t){   // motion-player: a real speed, eased and capped turns, a side step when blocked (../shared/npcwalk.js)
  const I=RIDER.who[p.model]?RIDER.who[p.model].I:null;if(!I)return;
  let move=0;
- if(p.go&&p.go.pts.length&&!p.once){const [ts,tx]=p.go.pts[0],ds=ts-p.s,dx=tx-p.x,d=hypot(ds,dx),sp=p.go.run?3.4:p.speed;
-  if(d<.12){p.go.pts.shift();if(!p.go.pts.length){const f=p.go.face;p.go=null;if(f!=null)p.aim=f}}
-  else{const want=atan2(dx,ds);p.a+=wrap(want-p.a)*min(1,h*7);const k=clamp(cos(wrap(want-p.a))*1.2,0,1),st=min(d,sp*h*k);if(p.ghost||free(p.s+ds/d*st,p.x+dx/d*st,p)){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}else{p.wait=(p.wait||0)+h;if(p.wait>1.2){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}}}}
- else if(p.aim!=null){const tgt=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tgt-p.a)*min(1,h*4)}
- p.v=ease(p.v,move,10,h);clips(p,h,I);faceStep(p,h,t)}
+ if(p.go&&p.go.pts.length&&!p.once)move=npcGo(p,h,I);
+ else if(p.aim!=null){const tgt=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tgt,h,NPCW.turn)}
+ else npcCoast(p,h);
+ p.v=move;clips(p,h,I);faceStep(p,h,t)}
 // the head: to whoever speaks, else to whoever they talk to, else a little about
 function faceStep(p,h,t){
  let f=[.06*sin(t*.4+p.s),.04+.03*sin(t*.31+p.x)];const L=p.look||(W.talking&&W.speaker!==p?W.speaker:null);
@@ -80,15 +80,17 @@ function drawPeople(t,S){
 // It stands nose to the barrier beside where Eli stops, and at the top where it rolled to
 const SLRSILVER=paintFinish([.56,.575,.59],{flake:.7,rims:'silver',chrome:true});
 const CARS={
- slr:{mesh:'v10',paint:SLRSILVER,s:BAYS.slr[0],x:BAYS.slr[1],a:0,show:1}};
+ slr:{mesh:'slr',paint:SLRSILVER,s:BAYS.slr[0],x:BAYS.slr[1],a:0,show:1}};
 // The doors. The V10 has none of its own: each is cut out of its body, its roof and its side glass by where it is (between the seams in front of and behind
 // the door, from the sill up over the roof's edge) and hung on a part of its own from a hinge along the roof near its middle. GULL.want: 1 open, 0 shut
-const GULL={b:null,open:0,want:0,parts:[],H:[.30,1.33],A:1.12};
-function gullPrep(){const o=data.models&&data.models.v10;if(o&&o.bin)GULL.b=decode(o.bin)}
+// cars-models (23 Dec): Conrad's car is the SLR's own body now (cars/src/slr.py: door from y -1.08 to .05 under a roof 1.29 high, belt .86-.90);
+// the cut and the hinge below are measured off it
+const GULL={b:null,open:0,want:0,parts:[],H:[.30,1.26],A:1.12,k:'slr'};
+function gullPrep(){const o=data.models&&data.models[GULL.k];if(o&&o.bin)GULL.b=decode(o.bin)}
 function gullBuild(){
- const m=CARMESH.v10,o=data.models&&data.models.v10,b=GULL.b;if(!m||!m.parts||!o||!b)return;const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ const m=CARMESH[GULL.k],o=data.models&&data.models[GULL.k],b=GULL.b;if(!m||!m.parts||!o||!b)return;const dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
  // x is outward from the middle, the normal's x outward too (the glass faces either way)
- const isDoor=(kind,x,y,z,nx)=>kind==='body'?x>.5&&y>-.46&&y<.87&&z>.24&&z<.935&&nx>-.3:kind==='glass'?x>.2&&y>-.40&&y<1.2&&z>.85&&abs(nx)>.55:x>.30&&y>-.42&&y<1&&z>.86&&y<1-(z-.9)*1.9;
+ const isDoor=(kind,x,y,z,nx)=>kind==='body'?x>.5&&y>-1.04&&y<.07&&z>.24&&z<.905&&nx>-.3:kind==='glass'?x>.2&&y>-1.06&&y<.25&&z>.82&&abs(nx)>.55:x>.30&&y>-1.06&&y<.25&&z>.84&&y<.15-(z-.90)*1.0;
  for(const [pi,key,kind] of [[10,'s','body'],[11,'s','roof'],[11,'g','glass']]){const q=o.parts[pi]&&o.parts[pi][key];if(!q||!m.parts[pi])continue;const [v,n,t]=q,ib=v+18*n;
   const P=i=>{const a=v+18*i;return [dv.getInt16(a,true)/9000,dv.getInt16(a+2,true)/9000,dv.getInt16(a+4,true)/9000,dv.getInt8(a+6)/127]};
   const keep=[],side={1:[],'-1':[]};
@@ -101,8 +103,12 @@ function gullBuild(){
 function gullPose(){const a=sm(0,1,GULL.open)*GULL.A,[hx,hz]=GULL.H;for(const e of GULL.parts){const s=e.door;e.m=mm(tr([s*hx,0,hz]),mm(ry(-s*a),tr([-s*hx,0,-hz])))}}
 function gullStep(h){GULL.open=clamp(GULL.open+clamp(GULL.want-GULL.open,-h/1.1,h/1.1))}
 function parkedInView(){gullPose();rigDoors();const out=[];if(anyOpen(RDOOR))doorsOf(out,'red',RDOOR,surface(r.s,r.x,r.yaw),null,r.s,3);for(const k in CARS){const c=CARS[k];if(!c.show)continue;const m=CARMESH[c.mesh]||streetMesh(c.mesh);if(!m)continue;
- const q=c.world||[...at(c.s,c.x).slice(0,2),c.road?at(c.s,c.x)[2]:zAt(c.s)],M=mm(tr(q),rz(-(c.world?c.h:heading(c.s)+c.a))),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>320||z<-6||abs(dot(e,right))>z*1.9/focus+7)continue;
- const o={m,k:'car',s:c.roll??c.s,M,d:max(z,1),vis:1,paint:c.paint,brake:c.brake||0,steer:c.steer||0,lean:0};if(c.who){o.ph=1;o.who=c.who}out.push(o)}
+ // motion-cars: on the ground under its four wheels (routes/shared/carpath.js ground: height, pitch and roll from the road or the forecourt
+ // there, so it climbs and leans with the road as the Porsche does; it used to sit level at one height), and steered, rolled and sprung (dress)
+ const zg=(s,x)=>c.road?at(s,x)[2]:zAt(s),G=c.world?null:CARPATH.ground(c.s,c.x,c.a||0,zg);
+ const q=c.world||[...at(c.s,c.x).slice(0,2),G.z],M=c.world?mm(tr(q),rz(-c.h)):mm(tr(q),mm(rz(-(heading(c.s)+c.a)),mm(rx(G.pitch),ry(G.roll)))),e=sub(q,eye),z=dot(e,fwd),d=hypot(...e);if(d>320||z<-6||abs(dot(e,right))>z*1.9/focus+7)continue;
+ const o={m,k:'car',s:c.roll??c.s,M,d:max(z,1),vis:1,paint:c.paint,brake:c.brake||0,steer:c.steer||0,lean:0};if(c.who){o.ph=1;o.who=c.who}out.push(o);
+ CARPATH.dress(o,{steer:c.steer||0,odo:c.roll??c.s,body:c.body})}
  return out}
 // the form: four pages, Conrad's; with whom it is ('conrad', 'eli' or nobody), the page open, which are initialled
 const FORM={with:null,page:0,done:[0,0,0,0],open:0,t:0};

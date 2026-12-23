@@ -1,1 +1,1 @@
-../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../../systems/saturday ../../writing/saturday/dialogue-saturday route ../keep-up/academy academy day land places crowd scenery story world build
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../../systems/saturday ../../writing/saturday/dialogue-saturday route ../shared/trees ../shared/gates ../keep-up/academy academy ../shared/day day land places crowd scenery story world build

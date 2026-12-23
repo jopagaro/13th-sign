@@ -9,7 +9,10 @@ const TT={track:track.map(p=>p.slice()),HD:HD.slice(),finish,roadEnd};
  for(let s=SG.br-60;s<=SG.end+70;s++)L.push(Zc(s));
  const Zs=s=>{const j=s-SG.br+60;let t=0,n=0;for(let k=-28;k<=28;k++){const q=L[clamp(j+k,0,L.length-1)];t+=q;n++}return t/n};
  let p=track[i0].slice(0,2);track.length=i0;HD.length=i0;const H=[];
- for(let s=SG.br;s<=SG.end+60;s++){let h=h0;for(const [a,b,d] of SGBENDS)h+=d*PI/180*sm(a,b,s);H.push(h);track.push([p[0],p[1],mix(z0,Zs(s),sm(SG.br,SG.br+40,s))]);p=[p[0]+sin(h),p[1]+cos(h)]}
+ // fix-clipping: the avenue beyond the Front Gates is drawn flat at the campus level (school.js CAMPUS.z); the smoothing above left the road up to 0.36 m
+ // under it for 28 m past the gates (the car sank into the avenue, then bobbed). The last 60 m of the climb ease up to that level, and from the gates it is flat
+ const zf=Zs(SG.court),Zg=s=>s>=SG.gates?zf:Zs(s)+(zf-Zs(SG.gates))*sm(SG.gates-60,SG.gates,s);
+ for(let s=SG.br;s<=SG.end+60;s++){let h=h0;for(const [a,b,d] of SGBENDS)h+=d*PI/180*sm(a,b,s);H.push(h);track.push([p[0],p[1],mix(z0,Zg(s),sm(SG.br,SG.br+40,s))]);p=[p[0]+sin(h),p[1]+cos(h)]}
  for(const h of H)HD.push(h);
  finish=SG.gates;roadEnd=SG.end;
 }
@@ -49,6 +52,8 @@ const SHL=(()=>{const o=[];const off=(p,h,c)=>[p[0]-cos(h)*c,p[1]+sin(h)*c];
  for(let i=0;i<BAYON.length;i+=10){const [x,y,,h]=BAYON[i];o.push(off([x,y],h,42+30*sm(0,600,i*2)))}
  // on east along the bay, then round to the north
  let q=o[o.length-1];for(let i=1;i<40;i++){const a=PI*.40-i*.012;q=[q[0]+sin(a)*90,q[1]+cos(a)*90];o.push(q)}
+ // (polish) then far on to the north in a few long reaches, so its end is never in sight across the bay (it showed as a curled cap)
+ for(let i=0;i<4;i++){q=[q[0]+sin(.1)*3000,q[1]+cos(.1)*3000];o.push(q)}
  // and on south beyond the stub, far out of sight
  q=o[0];const pre=[];for(let i=1;i<40;i++){q=[q[0]+sin(PI*1.03)*90,q[1]+cos(PI*1.03)*90];pre.unshift(q)}
  return pre.concat(o)})();
@@ -157,7 +162,8 @@ function guide(s,x){const F=K.frame(s,x),e=sign(x);K.box(F,-.06,-.04,-.3,.06,.04
 function chevrons(s,x,dir){const F=K.frame(s,x),z=.9;K.q(F(-.45,0,z+.9),F(.45,0,z+.9),F(.45,0,z),F(-.45,0,z),[1,1,1],6,tileUV(6,dir>0?4:0));K.q(F(-.45,.03,z+.9),F(.45,.03,z+.9),F(.45,.03,z),F(-.45,.03,z),ASH,16);K.post(F(0,.07,-.5),F(0,.07,z+.85),.04,ASH,5)}
 // a sign board of the signs picture: row r, w wide, h high, on two posts, its face to the traffic
 function board(s,x,r,w,h,z=1.4,turn=0){const F=K.frameAt(at(s,x),heading(s)+turn),uv=rowUV(r);K.q(F(-w/2,0,z+h),F(w/2,0,z+h),F(w/2,0,z),F(-w/2,0,z),[1,1,1],6,uv);K.q(F(w/2,.04,z+h),F(-w/2,.04,z+h),F(-w/2,.04,z),F(w/2,.04,z),ASH,16);
- for(const u of [-w*.32,w*.32])K.post(F(u,.08,-.5),F(u,.08,z+h-.05),.045,ASH,6)}
+ // the legs go down into the ground wherever it falls away from the road (they stood in the air off the shoulder)
+ for(const u of [-w*.32,w*.32]){const t=F(u,.08,0),g=ground(t[0],t[1])-t[2];K.post(F(u,.08,min(-.5,g-.45)),F(u,.08,z+h-.05),.045,ASH,6)}}
 // telephone poles along the inland side of the highway, and their wires sagging between
 function poles(s0,s1,x){K.group({far:1400},()=>{let last=null;for(let s=s0;s<s1;s+=46){const p=at(s,x);p[2]=ground(p[0],p[1]);const top=add(p,[0,0,9.2]);K.post(add(p,[0,0,-.6]),top,.14,[.40,.32,.25],6,.11,3);
   const F=K.frameAt(top,heading(s));K.box(F,-1.2,-.06,-.75,1.2,.06,-.6,[.36,.29,.22],11);for(const u of [-1,1])K.post(F(u*1.05,0,-.6),F(u*1.05,0,-.4),.04,[.30,.48,.45],5);
@@ -174,8 +180,8 @@ function furniture(){
   // the coast highway: the rail along the sea side, guide posts on the other, poles on the hill side
   for(let s=SG.hwy;s<SG.fork;s+=8){if(s>5700&&s<5990||railGap(s))continue;rail(s,s+8,-(pavedAt(s)+.55));if(s%40===0)guide(s,pavedAt(s)+.9);if(s%240===0)K.put()}
   // the climb to the school: rails where the hill falls away, chevrons round the hairpins, guide posts
-  for(let s=SG.climb+20;s<SG.gates-40;s+=8){const r=at(s,-10),l=at(s,10),z=height(s);if(ground(r[0],r[1])<z-2.5)rail(s,s+8,-(pavedAt(s)+.6));if(ground(l[0],l[1])<z-2.5)rail(s,s+8,pavedAt(s)+.6);if(s%48===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
-  for(const [a,b,d] of SGBENDS)if(a>=SG.climb-80&&abs(d)>60){const e=d>0?-1:1;for(let s=a+4;s<b;s+=14)chevrons(s,e*(pavedAt(s)+1.4),d)}
+  for(let s=SG.climb+20;s<SG.gates-40;s+=8){const r=at(s,-10),l=at(s,10),z=height(s);if(ground(r[0],r[1])<z-2.5&&!GATES.near(r[0],r[1],12))rail(s,s+8,-(pavedAt(s)+.6));if(ground(l[0],l[1])<z-2.5&&!GATES.near(l[0],l[1],12))rail(s,s+8,pavedAt(s)+.6);if(s%48===0)for(const e of [-1,1])guide(s,e*(pavedAt(s)+.9));if(s%240===0)K.put()}
+  for(const [a,b,d] of SGBENDS)if(a>=SG.climb-80&&abs(d)>60){const e=d>0?-1:1;for(let s=a+4;s<b;s+=14){const q=at(s,e*(pavedAt(s)+1.4));if(!GATES.near(q[0],q[1],9))chevrons(s,e*(pavedAt(s)+1.4),d)}}   // fix-approaches: none across the bay road's mouth (school.js SGFORK)
   K.put();
   // the boards: at the foot of the canyon the junction with the highway, then the highway's own board north
   board(SG.junc-95,pavedAt(SG.junc-95)+3.2,5,6.4,.8,1.7);board(SG.hwy+260,pavedAt(SG.hwy+260)+3.4,3,7.2,.9,2.3);

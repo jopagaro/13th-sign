@@ -175,10 +175,13 @@ const Monday=(()=>{
   C.BOXES.push(R.footBox=FOOTBOX.slice());
   // Monday's board (paintBoard), and the star chart under his arm on the desk
   board(0,0);essay(true);
-  // the morning: the sun in at the windows from lower down and warmer, the patches on the far desks
-  const Lt=C.ENV.cLIGHT;if(Lt){R.sun0=Lt.sunD.slice();setSun(0)}
+  // the morning: Room 12's windows face west over the quad (../docs/CAMPUS.md), so at eight the sun is behind the building, low in the east. No sun comes in and
+  // there are no patches on the desks: the room is lit by the bright sky over the quad, cool, and the quad and North Hall's front outside are in full sun
+  const Lt=C.ENV.cLIGHT;if(Lt){R.sun0=Lt.sunD.slice();R.sky0=Lt.skyC.slice();R.amb0=Lt.ambC.slice();setSun(0)}
   C.$('place').innerHTML='<b>English</b>Room 12 \u00b7 Monday';C.$('goal').textContent='';const t=C.$('toast');if(t)t.style.display='none'}   // Friday's last words, not Monday's
- function setSun(k){const Lt=C&&C.ENV.cLIGHT;if(!Lt)return;const d=[-.86,mix(.42,-.18,k),mix(.30,.46,k)],l=Math.hypot(...d);for(let i=0;i<3;i++)Lt.sunD[i]=d[i]/l;Lt.sunC[0]=mix(3.9,3.6,k);Lt.sunC[1]=mix(2.7,2.8,k);Lt.sunC[2]=mix(1.5,1.75,k)}
+ function setSun(k){const Lt=C&&C.ENV.cLIGHT;if(!Lt)return;const d=[.78,mix(.34,.12,k),mix(.26,.48,k)],l=Math.hypot(...d);for(let i=0;i<3;i++)Lt.sunD[i]=d[i]/l;Lt.sunC[0]=Lt.sunC[1]=Lt.sunC[2]=0;
+  // the sky's light through the glass grows as the morning goes on: that, the board and the pages are what show the time going by
+  const f=mix(1.55,1.85,k);if(R.sky0)for(let i=0;i<3;i++){Lt.skyC[i]=R.sky0[i]*f*[.94,1,1.1][i];Lt.ambC[i]=R.amb0[i]*mix(1.25,1.4,k)*[.97,1,1.05][i]}}
  // the star chart he typed the essay on, face down on his desk, under his arm: a leaf of the classroom's own kind, with the page from its atlas
  let sheet=null;
  function essay(show){const env=scenes.classroom;if(!env||env.gone)return;if(!sheet){const T=r=>[r[0]/2048,r[1]/2048,(r[0]+r[2])/2048,(r[1]+r[3])/2048],uv=T([1264,1608,290,400]),x=SEAT[0]+.04,y=ROWY[1]-.06,z=.803,w=.105,d=.145,a=.12,c=Math.cos(a),s=Math.sin(a),P=(u,v)=>[x+u*c+v*s,y-u*s+v*c,z];
@@ -338,7 +341,7 @@ const Monday=(()=>{
   if(id==='gates'&&Y){gatesSet();Y.reset();const P=Y.CARS[0];
    Object.assign(Y.player,{x:-11.4,y:-47.4,z:0,h:PI/2,v:0,vx:0,vy:0});Y.$('place').innerHTML='<b>Redwood Academy</b>The Lodge Gate \u00b7 Monday '+$S.time.label();
    scene13('campus-night',{fade:2});$S.after(10,()=>gatesPlay().catch(e=>console.error(e)));return scenes.yard}
-  if(id==='late-for-class'){const p=C.player;C.reset();Object.assign(p,{x:2.8,y:.25,z:0,h:0,seat:0,rise:1,v:0,vx:0,vy:0});C.cam={camX:2.8,camY:.25,camZ:0,camYaw:0,camPitch:.15};if(D.en){D.en.a=D.en.la.a=D.en.lb.a=0;D.en.to=0;D.en.d.set(false)}
+  if(id==='late-for-class'){const p=C.player;C.reset();Object.assign(p,{x:2.8,y:1.25,z:0,h:0,seat:0,rise:1,v:0,vx:0,vy:0});C.cam={camX:2.8,camY:1.25,camZ:0,camYaw:0,camPitch:.15};   // a step inside the door: at the threshold the camera was pulled in against the frame, half a metre behind his head (the 'brown slab' was Eli's own hair)if(D.en){D.en.a=D.en.la.a=D.en.lb.a=0;D.en.to=0;D.en.d.set(false)}
    scene13('mon-classroom',{fade:2});$S.after(10,lateStart);return scenes.classroom}
   // class: he is in his chair already
   const p=C.player;C.reset();seated=2;scene13('mon-classroom',{fade:2});$S.after(10,()=>classPlay().catch(e=>console.error(e)));return scenes.classroom}

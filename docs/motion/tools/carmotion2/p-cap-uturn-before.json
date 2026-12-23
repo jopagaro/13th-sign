@@ -1,0 +1,12 @@
+[
+{
+"url": "/private/tmp/claude-501/s/562095880547/scratchpad/bh/routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate",
+"wait": 2500,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{W.eli.hide=1;RIDER.who.eli=ELIDAY;W.ph='uturn';W.ut=0;W.ud=0;W.blend=1;window.__cam0={P:[0, 0, 0],L:[0, 0, 0],f:60};1})();(()=>{const S=GATE.car[0],X=GATE.car[1];window.__cam={P:[S-4,X-4,14],L:[S-4,X-4.5,0],f:66};return [S,X,r.yaw]})()",
+"frames": 72,
+"every": 250,
+"probe": "[W.ph,+r.s.toFixed(2),+r.x.toFixed(2),+r.yaw.toFixed(3),+r.v.toFixed(2),+(r.turn||0).toFixed(2),+CARS.slr.s.toFixed(2),+CARS.slr.x.toFixed(2),+(CARS.slr.a||0).toFixed(3),+(CARS.slr.steer||0).toFixed(2)]",
+"probeEvery": 2,
+"name": "cap-uturn"
+}
+]

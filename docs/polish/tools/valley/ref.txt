@@ -1,0 +1,2 @@
+routes/keep-up/The-13th-Sign-Keep-Up.html#alone&m=friday&s=keep-up|ku|{"times":[3],"pilot":"routes/keep-up/pilot.js","drive":[300,900,1600,2500,3400,4300,5200,6200,7200,8200]}
+routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio|sc|{"times":[3],"pilot":"routes/scorpio/pilot.js","drive":[0.08,0.2,0.32,0.45,0.58,0.7,0.82,0.94]}

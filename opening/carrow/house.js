@@ -11,7 +11,9 @@ const CARROW_UP=100,CARROW_ART={board:[1028,1028,2044,1360],blade:[1028,1376,153
 // ---------- North Hall's pieces that Carrow has not got: name and where it stands (each is found among the placed pieces, with whatever stands on it) ----------
 const CARROW_OFF=[['trunk',CX0+.42,-7.95],['pic_B-21',CX0,-7.6],['pic_B-22',CX0,-8.3],['pic_B-18',CX1,-10.95],
  ...[['A-01',1.28],['A-07',2.36],['A-03',3.42],['A-05',4.43],['A-02',5.52],['A-06',6.62],['A-08',7.63],['A-15',8.62],['A-16',9.6]].map(([id,y])=>['pic_'+id,HW,y]),
- ['pic_D-09',-HW,33.75],['pic_D-10',-HW,35.25],['pic_D-01',6.62,25],['pic_C-06',2.75,LY1],['pic_C-07',2.75,LY1],['pic_C-08',2.75,LY1],['hutch',HW-.40,38.45]];
+ ['pic_D-01',6.62,25],['hutch',HW-.40,38.45],
+ // North Hall's moon, tarot and flower prints and the memento mori over the console: Carrow hangs its old men there instead (CARROW_PORT)
+ ['pic_D-04',HW,12.25],['pic_D-05',HW,13.75],['pic_D-07',HW,16.25],['pic_D-08',HW,17.75],['pic_D-20',HW,33.75],['pic_D-21',HW,35.25],['pic_E-02',-HW,25]];
 // ---------- Carrow's own pieces from the pack ----------
 const carrowPut=(n,x,y,z,h,q={})=>props.put(n,x,y,z+CARROW_UP,h,{solid:false,shadow:false,...q});
 // at the far end, where North Hall has its china cabinet: a chest of drawers with a clock and a vase on it
@@ -20,6 +22,11 @@ const carrowPut=(n,x,y,z,h,q={})=>props.put(n,x,y,z+CARROW_UP,h,{solid:false,sha
 const CASE={y:-7.95,w:1.42,d:.42,x:CX0},caseZ=z=>FL+z;
 carrowPut('obj_G-12',CX0+.2,CASE.y,caseZ(.92),PI/2,{s:.95});carrowPut('obj_G-11',CX0+.2,CASE.y-.36,caseZ(1.56),PI/2,{s:.95});carrowPut('obj_G-13',CX0+.2,CASE.y+.38,caseZ(1.56),PI/2+.3);
 carrowPut('brass_urn',CX0+.2,CASE.y+.05,caseZ(1.56),0,{s:1.1});carrowPut('horse_figurine',CX0+.22,CASE.y+.5,caseZ(.92),PI/2-.5,{s:.95});
+// ---------- the old Carrow men: oil portraits in gilt down the corridor, each under its own brass picture light (the pack's nine sitters; in North Hall they are the
+// headmasters by the stairs, which Carrow has not got). [picture, wall x, facing, along y, height of its middle, floor z]
+const CARROW_PORT=[['A-01',HW,-PI/2,12.25,1.74],['A-07',HW,-PI/2,13.75,1.74],['A-03',HW,-PI/2,16.25,1.74],['A-08',HW,-PI/2,17.75,1.74],['A-15',HW,-PI/2,33.75,1.74],['A-16',HW,-PI/2,35.25,1.74],
+ ['A-06',-HW,PI/2,25,1.86],['A-05',CX1,-PI/2,-6.7,1.74,FL]].map(([id,x,h,y,z,f=0])=>{const p=carrowPut('pic_'+id,x,y,f+z,h);
+  return {x,y,dir:h<0?-1:1,top:p.hi[2]-CARROW_UP,w:abs(p.hi[1]-p.lo[1]),low:f!==0}});
 
 // ---------- the pieces made here, into CARROW_G ----------
 const CARROW_G=[];
@@ -67,8 +74,42 @@ into(CARROW_G,()=>{
   for(const t of [-1,1]){B(0,.06,t*w/2,t*(w/2+.075),z0-.02,z1+.075,5);B(0,.06,-w/2-.075,w/2+.075,t<0?z0-.02:z1,t<0?z0+.03:z1+.075,5);B(0,.075,t*(w/2+.02),t*(w/2+.045),z0,z1+.05,5)}
   lathe([[.001,0],[.03,.01],[.045,.05],[.03,.09],[.012,.1],[.02,.14],[.001,.17]],(p,q,h)=>[6.58+p,25+q,z1+.075+h],5,14)}
  photo('y',LY1,-1,2.75,2.3,.6,.38,U('ph1'));photo('y',LY1,-1,2.75,1.84,.8,.39,U('team'));photo('y',LY1,-1,2.75,1.38,.6,.38,U('ph2'));
+ // --- a brass picture light over each old Carrow man: a plate on the frame's top rail, two swan-neck arms, a long hood with the warm slit of the bulb under it ---
+ for(const P_ of CARROW_PORT){const {x:pos,dir,y:c,top}=P_,w=min(.62,P_.w*.8),z=top+.08,B=oW('x',pos,dir,c),Q=(d,t,zz)=>ow('x',pos,dir,c+t,d,zz),X=d=>pos+dir*d;
+  B(0,.014,-.05,.05,z-.075,z+.005,5);
+  for(const t of [-w*.3,w*.3])tube([Q(.012,t,z-.03),Q(.05,t,z-.005),Q(.1,t,z+.03),Q(.15,t,z+.045),Q(.17,t,z+.04)],.0065,5,6);
+  sheet(12,1,(u,v)=>{const q=-.25*PI+u*1.5*PI;return [X(.175+.034*cos(q)),c-w/2+w*v,z+.04+.03*sin(q)]},5);       // the hood, open underneath
+  for(const s of [-1,1])lathe([[.001,0],[.036,0],[.036,.006],[.001,.006]],(a,b,h)=>[X(.175)+a,c+s*(w/2+h)-(s>0?0:0),z+.04+b],5,12);
+  pz(z+.022,X(.152),c-w/2+.01,X(.198),c+w/2-.01,6)}
+ // --- a green-shaded brass reading lamp on the chest of drawers at the far end, as in a club library ---
+ {const x=HW-.31,y=38.45+.38,z0=1.215;lathe([[.001,0],[.075,0],[.08,.012],[.07,.022],[.03,.03],[.014,.045],[.012,.3],[.02,.31],[.02,.33],[.001,.33]],up(x,y,z0),5,16);
+  tube([[x,y,z0+.32],[x-.03,y,z0+.36],[x-.1,y,z0+.37]],.008,5,6);sheet(16,1,(u,v)=>{const q=u*PI*2,r=.13-.04*v;return [x-.12+r*cos(q)*.65,y+r*sin(q)*1.25,z0+.33+.06*v]},61)}
 });
 ENV.carrowGeo=CARROW_G;
+
+// ---------- Carrow's light: pools of it, and dark between. The ceiling lanterns are turned well down; the wall lights, the table lamps and a picture light over every
+// portrait carry the house. Carrow's own lamps are made here (dark in North Hall); ENV.house sets every lamp's strength for the house (carrowLight) ----------
+const CARROW_LAMP=[],CARROW_GLOW=[],CAMB=.56;
+const carrowLamp=(p,i,c=WARM,upstairs=1)=>{if(lamps.length>=NL){console.warn('carrow: no lamp left for',p);return}lamp(p,0,c);const l=lamps[lamps.length-1];if(upstairs)l.up=1;CARROW_LAMP.push([l,0,i])};
+for(const l of lamps){const [x,y,z]=l.p;let k=1;
+ if(abs(x)<.01&&abs(z-(HT-.92))<.02)k=.38;                                                              // the corridor's lanterns
+ else if(abs(x+4)<.01&&abs(y-4.6)<.01&&abs(z-(HT-.78))<.02)k=.62;                                       // the landing's, less so: the way past Ashby must read
+ else if(abs(x-4.35)<.01&&abs(y-25)<.01)k=.55;                                                          // the common room's chandelier
+ if(k!==1)CARROW_LAMP.push([l,l.i,l.i*k])}
+for(const g of glows)if(abs(g.p[0])<.01&&abs(g.p[2]-(HT-.64))<.02||abs(g.p[0]-4.35)<.01&&abs(g.p[1]-25)<.01&&g.r>.9)CARROW_GLOW.push([g,g.c,g.c.map(v=>v*.45)]);
+for(const P_ of CARROW_PORT){const L=out('x',P_.x,P_.dir,P_.y,.34,P_.top-.06);carrowLamp(L,.42,WARM,!P_.low);glows.push({p:out('x',P_.x,P_.dir,P_.y,.17,P_.top+.1),r:.22,c:[0,0,0]});CARROW_GLOW.push([glows[glows.length-1],[0,0,0],[.55,.4,.23]])}
+carrowLamp([HW-.5,38.83,1.5],.8,[1,.8,.5]);
+ENV.carrowNL=()=>[lamps.length,NL,CARROW_LAMP.length];
+function carrowLight(){for(const [l,n,c] of CARROW_LAMP)l.i=CARROW?c:n;for(const [g,n,c] of CARROW_GLOW)g.c=CARROW?c:n}
+// ---------- the leather: in Carrow the common room's chesterfields and armchairs are deep green hide (they are oxblood and cream in North Hall). The props' colour code
+// (carrowFS) turns red or pale cloth inside these boxes green; everything the props draw gets Carrow's lower fill light ----------
+const CARROW_LEATHER=props.placed.filter(p=>p.z<50&&/^(sofa|armchair|green_chair)$/.test(p.name)).map(p=>[p.lo.map(v=>v-.02),p.hi.map(v=>v+.02)]);
+function carrowFS(f){const at='float gloss=m.r,metal=m.g,glow=m.b*3.;';if(!f.includes(at))return f;const N=max(1,CARROW_LEATHER.length),L=CARROW_LEATHER.length?CARROW_LEATHER:[[[0,0,-99],[0,0,-99]]],f3=p=>'vec3('+p.map(v=>v.toFixed(3)).join(',')+')';
+ return f.replace('out vec4 frag;','out vec4 frag;uniform float carrow;\nconst vec3 LB0['+N+']=vec3['+N+']('+L.map(b=>f3(b[0])).join(',')+'),LB1['+N+']=vec3['+N+']('+L.map(b=>f3(b[1])).join(',')+');')
+  .replace(at,at+`if(carrow>.5&&metal<.5){bool lea=false;for(int i=0;i<${N};i++)if(all(greaterThan(w,LB0[i]))&&all(lessThan(w,LB1[i])))lea=true;
+   float l=dot(base,vec3(.3,.59,.11)),s=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b));
+   if(lea&&(base.r>base.g*1.35||l>.28&&s<.18)){base=vec3(.05,.135,.08)*(.5+2.4*l);gloss=max(gloss,.5);}}`)
+  .replace('vec3 col=base*(vec3(.17,.15,.15)+d)','vec3 col=base*(vec3(.17,.15,.15)*(carrow>.5?'+CAMB.toFixed(2)+':1.)+d)')}
 
 // ---------- the pack's pieces: where each goes in either house (put into the props' vertex shader by carrowVS) ----------
 // North Hall's pieces in CARROW_OFF are found now, after everything has been put, as boxes round each with whatever stands on it; no other piece may cross a box
@@ -100,18 +141,32 @@ const CARROW_CUT=(()=>{const P=props.placed,B=[];let n=0;
 // ---------- Carrow's colours, in the hall's own material code (put after the last material, before the light) ----------
 const CARROW_GLSL=`
  if(carrow>.5){
-  if(k==0){float st=smoothstep(.46,.5,abs(fract(al/.16)-.5));base=mix(vec3(.105,.205,.14),vec3(.088,.175,.12),st)*(.9+.14*fbm(vec2(al,w.z)*3.));}
-  else if(k==1||k==13){base*=vec3(.5,.45,.42);gloss*=1.35;}
-  else if(k==2||k==15){base*=vec3(.62,.55,.5);}
-  else if(k==4){base=vec3(.34,.045,.04)*(base.g/.15);gloss=.5;sh=60.;}
-  else if(k==24){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.95,.42,.33)*l;}
-  else if(k==28){base=vec3(.03,.095,.058)*(.82+.3*fbm(vec2(al*9.,w.z*3.)));base+=vec3(.02,.07,.045)*pow(1.-abs(dot(N,V)),2.5);base=mix(base,vec3(.5,.36,.13),step(.05,uv.y)*step(uv.y,.085)+step(.11,uv.y)*step(uv.y,.118));}
-  else if(k==31||k==39){base=vec3(base.g*.75+base.b*.2,base.r*.55+base.g*.2,base.b*.7+base.r*.32);}
-  else if(k==33){base=vec3(base.b*.85,base.g*.8,base.r*.95);}
+  // the walls: dark mahogany, raised and fielded panels from the chair rail up to the picture rail, and over it a frieze of dark green flock up to the cornice
+  if(k==0){float z=w.z;if(z<2.64){vec2 s=vec2(.62,1.54),q=vec2(mod(al+.07,.62),z-1.075);base=wood(vec2(z*.7,al*.42),vec3(.17,.054,.03))*(z>1.075?panel(q,s):1.);gloss=.42;sh=44.;}
+   else{base=vec3(.026,.058,.038)*(.75+.5*fbm(vec2(al,z)*7.));gloss=.04;}}
+  // the dado, the mouldings, the beams: the same mahogany
+  else if(k==1||k==13){base*=vec3(.5,.34,.32);gloss*=1.5;}
   else if(k==16&&w_.x>-6.3&&w_.x<-2.85&&w_.y>2.2&&w_.y<2.36&&w_.z>.06&&w_.z<.92){base=vec3(.028,.028,.032);gloss=.9;sh=70.;}
+  else if(k==16){base=wood(vec2(w.z,al*.5),vec3(.17,.056,.03));gloss=.4;sh=40.;}
+  // the ceiling: no white plaster, a coffered ceiling of dark stained wood between the beams
+  else if(k==7){vec2 s=vec2(1.25,1.8),q=vec2(mod(w.y-.15,1.25),mod(w.x+1.8,1.8));base=wood(w.xy,vec3(.10,.046,.026))*panel(q,s);gloss=.18;sh=30.;}
+  else if(k==2||k==15){base*=vec3(.6,.5,.44);}
+  // the window at the corridor's west end is two metres from North Hall's wall: frosted glass, lit soft and warm by the hall's windows behind it
+  else if(k==9&&w_.y>39.8){vec2 p=vec2(w_.x,w_.z);emit=vec3(.085,.07,.058)*(.75+.35*fbm(p*9.))+vec3(.2,.13,.06)*smoothstep(.9,.2,length((p-vec2(.25,2.05))*vec2(1.,.8)))*.55;base=vec3(.05);gloss=.3;}
+  // the doors: mahogany, polished, the brass of the numbers and handles as they were
+  else if(k==4){base=wood(vec2(uv.y*1.4,uv.x*.5),vec3(.2,.062,.032))*(base.g/.15);gloss=.55;sh=60.;}
+  // the common room's damask: oxblood
+  else if(k==24){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.3,.30,.22)*l;}
+  else if(k==28){base=vec3(.03,.095,.058)*(.82+.3*fbm(vec2(al*9.,w.z*3.)));base+=vec3(.02,.07,.045)*pow(1.-abs(dot(N,V)),2.5);base=mix(base,vec3(.5,.36,.13),step(.05,uv.y)*step(uv.y,.085)+step(.11,uv.y)*step(uv.y,.118));}
+  // the runners in the corridor and on the stairs: oxblood, the pattern's light parts going to old gold
+  else if(k==31||k==39){float l=dot(base,vec3(.3,.59,.11));base=vec3(1.45,.29,.21)*l*.92+vec3(.09,.06,.015)*smoothstep(.28,.5,l);}
+  // the window seats: buttoned green leather
+  else if(k==14){base=vec3(.032,.088,.052)*(.85+.3*vn(w.xy*40.+w.z*30.))+vec3(.03,.06,.04)*pow(1.-abs(dot(N,V)),2.);gloss=.6;sh=30.;}
+  // the reading lamp's green glass shade, lit from inside
+  else if(k==61){base=vec3(.02,.07,.035);gloss=1.2;sh=90.;emit=vec3(.04,.22,.09)*(.5+.6*pow(abs(dot(N,V)),2.));}
   else if(k==60){vec3 r=reflect(-V,N);float up=r.z;
-   // an old glass: what it shows is made up from where it looks (the red room, the cream ceiling, the chandelier's lights), a little grey and soft
-   vec3 room=mix(vec3(.17,.045,.035),vec3(.34,.27,.19),smoothstep(.3,.62,up));room=mix(vec3(.05,.03,.02),room,smoothstep(-.55,-.12,up));
+   // an old glass: what it shows is made up from where it looks (the red room, the dark ceiling, the chandelier's lights), a little grey and soft
+   vec3 room=mix(vec3(.17,.045,.035),vec3(.12,.07,.04),smoothstep(.3,.62,up));room=mix(vec3(.05,.03,.02),room,smoothstep(-.55,-.12,up));
    room*=.7+.55*fbm(vec2(atan(r.y,r.x)*4.,up*5.));vec3 cd=vec3(4.35,25.,2.6)-w_;float cl=length(cd);cd/=cl;float a=max(dot(r,cd),0.);
    base=vec3(.025,.026,.024);gloss=1.2;sh=200.;emit=room*.42+vec3(1.,.72,.38)*(1.3*pow(a,900.)+.22*pow(a,60.)+.05*pow(a,8.))+vec3(.03,.032,.03)*pow(1.-abs(dot(N,V)),3.);}
  }
@@ -164,4 +219,17 @@ function carrowArt(x){const R=CARROW_ART,F=(px,w='bold',f='Georgia,"Times New Ro
  // the house banners over the bench (North Hall's navy ones are cell 4)
  area([0,512,512,1024],(w,h)=>{x.fillStyle='#4e0f11';x.fillRect(0,0,w,h);x.fillStyle='#c9a24a';x.fillRect(0,0,w,26);x.fillRect(0,h-26,w,26);x.fillStyle='#1f4a30';x.fillRect(96,26,30,h);x.fillRect(386,26,30,h);
   const [a,b,c,d]=R.crest;x.drawImage(x.canvas,a+100,b+110,c-a-200,d-b-170,256-105,70,210,210*(d-b-170)/(c-a-200));x.fillStyle='#c9a24a';F(54);x.fillText('CARROW',256,360);F(30,'normal');x.fillText('HOUSE',256,420)});
+ // the notice board: green baize in a mahogany frame, brass drawing pins, the house's own notices
+ area([1536,0,2048,512],(w,h)=>{x.fillStyle='#2a1408';x.fillRect(0,0,w,h);x.fillStyle='#1d4a2c';x.fillRect(16,16,w-32,h-32);
+  for(let i=0;i<5200;i++){x.fillStyle=rnd()<.5?'rgba(0,0,0,.16)':'rgba(120,190,130,.10)';x.fillRect(16+rnd()*(w-32),16+rnd()*(h-32),2,2)}
+  const note=(px,py,nw,nh,col,rot,f)=>{x.save();x.translate(px,py);x.rotate(rot);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(5,6,nw,nh);x.fillStyle=col;x.fillRect(0,0,nw,nh);f(nw,nh);
+   x.fillStyle='#d8b25a';x.beginPath();x.arc(nw/2,10,6,0,7);x.fill();x.fillStyle='#7a5a1c';x.beginPath();x.arc(nw/2+1.5,11.5,2.5,0,7);x.fill();x.restore()};
+  const lines=(nw,n,y0=50)=>{x.fillStyle='rgba(30,30,40,.5)';for(let i=0;i<n;i++)x.fillRect(12,y0+i*14,(nw-24)*(.55+.45*rnd()),3)};
+  x.textAlign='center';
+  note(36,40,170,210,'#f1ead6',-.03,(nw,nh)=>{x.fillStyle='#5c1113';F(15);x.fillText('CARROW HOUSE',nw/2,28);F(12,'normal');x.fillText('Prefects & Monitors',nw/2,44);lines(nw,10,62)});
+  note(226,30,140,150,'#e8dfc4',.04,(nw,nh)=>{x.fillStyle='#1d2545';F(14);x.fillText('BOAT CLUB',nw/2,28);F(11,'normal');x.fillText('Outings 6 a.m.',nw/2,46);lines(nw,5,64)});
+  note(378,48,104,140,'#f4f1ea',-.05,(nw,nh)=>{x.fillStyle='#5c1113';F(12);x.fillText('LOST',nw/2,30);F(10,'normal');x.fillText('silver cufflink',nw/2,46);lines(nw,4,62)});
+  note(60,280,180,130,'#5c1113',.025,(nw,nh)=>{x.fillStyle='#d8b25a';F(14);x.fillText('HEAD OF THE RIVER',nw/2,30);F(11,'normal');x.fillText('Regatta · the boathouse',nw/2,50);x.fillRect(30,62,nw-60,2)});
+  note(268,236,200,96,'#f1ead6',-.02,(nw,nh)=>{x.fillStyle='#1d2545';F(13);x.fillText('CHAPEL · SUNDAY 9',nw/2,30);lines(nw,3,46)});
+  note(300,352,150,110,'#efe4b8',.05,(nw,nh)=>{x.fillStyle='#3a220f';F(12);x.fillText('SQUASH LADDER',nw/2,30);lines(nw,4,46)})});
  x.restore()}

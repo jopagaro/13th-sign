@@ -30,7 +30,7 @@ function signs(){
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cabParts();
- solarium();cabinDoors();solBeach();lighthouse();pointFence();pointSigns();houses();beach();slopes();step('places');
+ solarium();solDress();cabinDoors();solBeach();lighthouse();pointFence();pointSigns();houses();beach();strait();slopes();step('places');
  carriageway(roadStart+2,A.k);edges();step('road');terrain();step('terrain');surfLine();stacks();verge();fogs();step('surf');far();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  // the race alone (no story): Eli in the cream car from the start, his own red one parked

@@ -55,8 +55,8 @@ function trail(pts){const out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b
 
 // ----- at the vineyard: the table after the race, cake; the cars by the oaks where they stopped after it -----
 // Alexander's car, a Ford GT: the kit's berlinetta in silver (there is no Ford GT among the cars yet)
-const GTSILVER=paintFinish([.50,.505,.50],{flake:.6,rims:'silver'});
-CARS.gt={mesh:'aria',paint:GTSILVER,s:0,x:0,a:0,show:0,lot:1};
+const GTSILVER=paintFinish([.86,.86,.84],{flake:.25,rims:'silver'});   // cars-models: the story's white Ford GT; the blue stripes are in the model (name kept for the pages that use it)
+CARS.gt={mesh:'fordgt',paint:GTSILVER,s:0,x:0,a:0,show:0,lot:1};
 // the cake (Bianca's is the party; the cake is Grant's): a round two-layer cake on a stand, a slice gone, plates and forks round it
 PIECES.cake={on:0,M:I};
 function cakeBuild(){K.group({hide:()=>true,piece:'cake',far:1e9},()=>{const {post,q,tri}=K,F=K.frameAt([0,0,0],0),CR=[1.25,1.18,1.02],SP=[.55,.30,.20];
@@ -335,7 +335,7 @@ function walkCam(){
    return {pos:[cx,cs,YZ+z],look:[m[1],m[0],YZ+(e.sitting||p.sitting?1.05:1.38)],f:40}}}
  W.tA=undefined;
  const A=W.camA,d=[cos(A),sin(A)];let D=(run?4.6:3.9)-(e.sitting?.6:0),pos,look;
- for(;D>1.1;D-=.25){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}
+ for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*.035;D=W.camD;
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;pos=[cx,cs,YZ+1.85-low];look=[e.x+d[1]*2.2,e.s+d[0]*2.2,YZ+1.15-low*.8];
  return {pos,look,f:44}}
 // up over the vines, looking north over the canyon to the sea in the sun; down again behind the two cars on the line

@@ -48,44 +48,16 @@ const K=(()=>{
 })();
 
 // ===== light shared by the road, the scenery and the cars =====
-const GLSL_LIGHT=`
-uniform highp sampler2DShadow dyNear,dyFar;uniform highp mat4 dyM1,dyM2;uniform vec4 dyAir,dyWood;
-const vec3 dySunD=vec3(${SUND.map(v=>v.toFixed(5))}),dySunC=vec3(3.6,1.78,.74),dySky=vec3(.34,.38,.66),dyGnd=vec3(.40,.25,.14);
-float dyTap(highp sampler2DShadow m,vec3 p,float r){return (texture(m,p+vec3(-r,-.4*r,0.))+texture(m,p+vec3(.4*r,-r,0.))+texture(m,p+vec3(r,.4*r,0.))+texture(m,p+vec3(-.4*r,r,0.))+texture(m,p))*.2;}
-// how much sun reaches a point: sharp close to the car, soft further on, an average of the wood beyond the maps
-float dySun(vec3 w,vec3 n,float nl){
- vec3 o=w+n*(.035+.05*(1.-nl)),a=(dyM1*vec4(o,1.)).xyz,b=(dyM2*vec4(w+n*.22,1.)).xyz;
- vec2 e=abs(a.xy-.5),f=abs(b.xy-.5);float i=smoothstep(.498,.44,max(e.x,e.y))*step(a.z,.995),j=smoothstep(.498,.42,max(f.x,f.y))*step(b.z,.995),v=dyWood.y;   // a point past a map's far end is not in it
- if(j>0.)v=mix(v,dyTap(dyFar,b,.0007),j);if(i>0.)v=mix(v,dyTap(dyNear,a,.0007),i);return v;}
-vec3 dyAmb(vec3 n){float z=n.z*.5+.5;return mix(dyGnd,dySky,z*z*(3.-2.*z))*dyWood.z;}
-vec3 dySkyCol(vec3 d){float z=max(d.z,0.),g=max(dot(d,dySunD),0.),a=dot(normalize(d.xy+1e-5),normalize(dySunD.xy)),to=smoothstep(-.4,1.,a);
- // high up a deep evening blue; low down the band of the sunset, gold and orange towards the sun, pink and violet round the rest of the horizon
- vec3 c=mix(vec3(.50,.46,.66),vec3(.030,.072,.235),1.-exp(-z*3.4));
- c=mix(c,mix(vec3(.86,.52,.58),vec3(1.65,.78,.30),to*to),exp(-z*(5.5-2.*to))*(.55+.45*to));
- c=mix(c,vec3(.36,.34,.56),exp(-z*30.)*(1.-to)*.5);
- return c*1.02+vec3(1.,.48,.16)*(.85*pow(g,4.)+1.4*pow(g,30.)+2.2*pow(g,300.))*(1.-.4*z);}
-// what a polished surface sees: sky above, the dark edge of the trees at the side, ground below
-vec3 dyEnv(vec3 r){float edge=dyWood.x*(.50+.10*sin(atan(r.x,r.y)*23.)+.05*sin(atan(r.x,r.y)*61.));
- vec3 c=dySkyCol(r),t=vec3(.030,.044,.020)+.035*dyWood.y;c=mix(t,c,smoothstep(edge-.03,edge+.07,r.z+.06));return mix(c,vec3(.085,.072,.05),smoothstep(.02,-.05,r.z));}
-vec3 dyHaze(vec3 c,vec3 w,vec3 e){vec3 v=w-e;float d=length(v);v/=d;float g=max(dot(v,dySunD),0.);
- vec3 h=mix(vec3(.50,.44,.60),vec3(1.70,.82,.36),.10+.85*pow(g,2.2))*dyAir.y;float k=1.-exp(-pow(d*dyAir.x,1.25));return mix(c,h,k*dyAir.z);}
-vec3 dyTone(vec3 c){c*=.80*max(dyAir.w,1.);c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));float l=dot(c,vec3(.3,.59,.11));return clamp(mix(vec3(l),c,.97),0.,1.);}
-`;
-// The kit's vehicle shader hands every lit pixel to dayCar (see DAY in racekit/engine.js)
+// the light, the sky's colours and the grade are shared by the four day roads: ../shared/day.js. This page says only its hour
+const GLSL_LIGHT=dayLight({sunC:[3.6,1.95,.86],sky:[.30,.42,.66],gnd:[.44,.27,.14],glow:[1.,.48,.16],hazeA:[.70,.62,.56],hazeS:[1.45,.86,.45],sat:1.0,cool:.14,warm:.12,aerial:.55,mid:.42,
+ skyCol:`float a=dot(normalize(d.xy+1e-5),normalize(dySunD.xy)),to=smoothstep(-.4,1.,a);
+ // high up a deep evening blue; low down the band of the sunset, gold and orange towards the sun, peach and soft rose round the rest of the horizon
+ vec3 c=mix(vec3(.42,.52,.70),vec3(.030,.090,.27),1.-exp(-z*3.4));
+ c=mix(c,mix(vec3(.86,.66,.52),vec3(1.60,.84,.36),to*to),exp(-z*(5.5-2.*to))*(.55+.45*to));
+ return c*1.02+vec3(1.,.50,.16)*(.85*pow(g,4.)+1.4*pow(g,30.)+2.2*pow(g,300.))*(1.-.4*z);`});
+// The kit's vehicle shader lights the cars from the sun, sky and air declared here (see CARMAT in racekit/engine.js)
 const DAYLIGHT={top:'#0b2a5c60',vignette:'#04060a42',glsl:GLSL_LIGHT+`
-vec3 dayCar(vec3 base,vec3 col,vec3 N,vec3 V,float gloss,int k,vec3 w,vec3 c,float painted,float brake,out float fr){
- fr=pow(1.-clamp(dot(N,V),0.,1.),5.);
- if(k==13||k==14||k==16)return col;
- vec3 R=reflect(-V,N),b=pow(max(base,0.),vec3(2.2));float nl=max(dot(N,dySunD),0.),vis=dySun(w,N,nl);
- if(k==6)b=pow(c,vec3(2.2))*.8+vec3(.05,0.,0.);if(k==7)b=pow(c,vec3(2.2))*.75;bool me=k==4&&painted<.5;if(me)b*=vec3(1.75,.45,.16);
- vec3 o=b*(dySunC*nl*vis+dyAmb(N));
- float f0=k==4||k==6||k==7?.045:k==2?.45:k==5?.05:gloss*.12,H=max(dot(R,dySunD),0.);
- if(f0>0.){vec3 tint=k==2?vec3(1.,.97,.92):me?vec3(1.,.62,.5):vec3(1.);o+=dyEnv(R)*tint*(f0+(1.-f0)*fr*(k==4||k==5||k==2?.85:.35));o+=dySunC*vis*(pow(H,k==4||k==5?700.:60.)*(k==4||k==5?7.:gloss*1.5)+pow(H,26.)*(k==4?.12:0.));}
-#ifdef PAINT_FINISH
- if(k==4)o+=paintFlake(b,N,V,dySunD,dySunC*vis); // metallic sheen and flakes of a paint with a finish (racekit/engine.js; only in the cars' shader), nothing otherwise
-#endif
- if(k==6)o+=vec3(1.5,.05,.02)*brake;
- return dyTone(dyHaze(o,w,eye));}
+// cars-shade: the cars' own light (dayCar) is now the kit's one car material, carSurface() in racekit/engine.js, lit by this file's dySun/dyEnv/dyAmb
 `,
 // everybody in the kit's cast (racekit/rider.js): k 0 cloth, 1 skin, 2 hair, 3 leather, 4 lacquer, 5 metal
 person:`
@@ -103,7 +75,7 @@ vec3 dayPerson(vec3 base,vec3 N,vec3 V,float g,int k,float occ,vec3 w,vec3 cabin
  if(u.dyAir)gl.uniform4f(u.dyAir,...dayAir);if(u.dyWood)gl.uniform4f(u.dyWood,...dayWood);gl.activeTexture(gl.TEXTURE0)}};
 let dayAir=[.0016,1,.9,1],dayWood=[0,.8,1,0];
 // the air: thin haze by the vineyard, more of it over the sea, gold towards the sun
-const airHere=s=>s<SG.lane?[.00036,1,.92,1]:[.00046,1,.96,1];
+const airHere=s=>s<SG.lane?[.00044,1,.92,1]:[.00052,1,.96,1];
 
 // ===== shadow maps: one for the cars and the road close by, one for the trees of the next two hundred metres =====
 let smNear,smFar;
@@ -142,12 +114,12 @@ function shadowPass(S,cars,t){
 // ===== materials =====
 const TEX=['road','flora','signs','oak'];
 const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;layout(location=3) in vec3 n;layout(location=4) in float e;
-uniform mat4 vp,mdl;out vec2 v;out vec3 w,nn;out vec4 co;flat out int k;
-void main(){vec4 P=mdl*vec4(a,1.);w=P.xyz;v=b;co=vec4(c.rgb*2.,c.a);nn=mat3(mdl)*n;k=int(e+.5);gl_Position=vp*P;}`,`
+uniform mat4 vp,mdl;uniform float time;out vec2 v;out vec3 w,nn;out vec4 co;flat out int k;
+void main(){vec4 P=mdl*vec4(a,1.);w=P.xyz;v=b;co=vec4(c.rgb*2.,c.a);nn=mat3(mdl)*n;k=int(e+.5);vec3 p=P.xyz;if(k==2||k==4||k==28){float t=k==4?fract(b.x*4.):k==2?1.-fract(b.y):.6,f=dot(p.xy,vec2(.071,.093)),g=.55+.45*sin(time*.21+p.x*.004+p.y*.003);p.xy+=vec2(sin(time*1.27+f)+.4*sin(time*2.9+f*1.7),cos(time*1.05+f*.8))*.16*t*g;p.xy+=vec2(sin(time*6.3+dot(p,vec3(1.3,1.7,2.1))),cos(time*5.7+dot(p,vec3(2.3,.7,1.1))))*.025*t;}gl_Position=vp*vec4(p,1.);}`,`
 in vec2 v;in vec3 w,nn;in vec4 co;flat in int k;
 uniform sampler2D road,flora,signs,oak;uniform highp sampler2DArray mats,norms;
 uniform vec3 eye;uniform float time;uniform vec4 cars[8];uniform int carN;out vec4 frag;
-${GLSL_LIGHT}${VINE}
+${GLSL_LIGHT}${COVER}float cv=1.;${DAYCUT}${VINE}
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
 vec3 M(int l,vec2 p){vec3 c=texture(mats,vec3(p,float(l))).rgb;return c*c*(.6+.4*c);}
@@ -155,7 +127,7 @@ vec3 M(int l,vec2 p){vec3 c=texture(mats,vec3(p,float(l))).rgb;return c*c*(.6+.4
 vec3 relief(int l,vec2 p,vec3 N,float s){vec3 t=texture(norms,vec3(p,float(l))).xyz*2.-1.;vec3 a=dFdx(w),b=dFdy(w);vec2 x=dFdx(p),y=dFdy(p);float d=x.x*y.y-x.y*y.x;if(abs(d)<1e-12)return N;
  vec3 T=normalize((a*y.y-b*x.y)/d),B=normalize((b*x.x-a*y.x)/d);return normalize(N*t.z+(T*t.x+B*t.y)*s);}
 void main(){
- vec3 E=eye-w;float d=length(E);E/=d;
+ vec3 E=eye-w;float d=length(E);E/=d;dyCut(d);
  vec3 G=normalize(cross(dFdx(w),dFdy(w)));if(dot(G,E)<0.)G=-G;vec3 N=normalize(nn+vec3(1e-5));if(dot(N,G)<0.&&k!=28)N=-N;
  vec3 al=co.rgb*co.rgb,add_=vec3(0.);float ao=co.a,wet=0.,thin=0.,shine=0.,rough=40.,hz=1.;
  if(k==1){ // the road. v = metres across and along, co.r damp, co.g leaves, co.b width of the marked lanes / 4
@@ -176,7 +148,7 @@ void main(){
   // far off the sprays' alpha thins out in the small mip levels, so a far crown went to a bare pole: the alpha is raised with the mip level the picture
   // is read at (from the screen-space change of v), and the cut lowered a little with distance
   vec2 ts=vec2(textureSize(flora,0)),ddx=dFdx(v*ts),ddy=dFdy(v*ts);float ml=max(0.,.5*log2(max(dot(ddx,ddx),dot(ddy,ddy))));
-  float far=smoothstep(40.,260.,d);vec4 q=texture(flora,v);q.a*=1.+ml*.3;if(q.a<mix(.4,.25,far))discard;
+  float far=smoothstep(40.,260.,d);vec4 q=texture(flora,v);q.a*=1.+ml*.3;cv=cover(q.a,mix(.4,.25,far));if(cv<.02)discard;
   al=q.rgb*q.rgb*co.rgb*(k==2?1.15:1.);thin=q.r>q.g*1.3&&k==2?0.:1.;N=normalize(mix(N,G,.25));
  }else if(k==3){vec2 p=v;N=relief(0,p,N,d<90.?1.5:0.);float m=texture(road,p*.3).r;al*=M(0,p)*5.2*(.6+.8*m);
   // co.a<.995 marks a redwood's bole (The Regents' bark): v.y = -height/3.4; long fibres, a black fire scar at the foot, moss low down
@@ -245,11 +217,11 @@ void main(){
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
   N=normalize(N+vec3((g-.5)*.22,(u-.5)*.12,0.));
  }else if(k==27){ // a row of vines: the strip of leaves; co tints it (gold, rust, a little green)
-  vec4 q=vineLeaf(v,w),gp=grape(v,w);if(q.a<.45&&gp.a<.5)discard;
+  vec4 q=vineLeaf(v,w),gp=grape(v,w);cv=max(cover(q.a,.45),cover(gp.a,.5));if(cv<.02)discard;
   if(gp.a>.5&&(q.a<.45||v.y<.27)){al=gp.rgb*gp.rgb;N=normalize(G+vec3(0.,0.,.4));ao=.65;}
   else{al=q.rgb*q.rgb*co.rgb*1.15;thin=1.;N=normalize(mix(N,G,.35)+vec3(0.,0.,.25));ao=mix(.55,1.,clamp(v.y*1.3,0.,1.));}
  }else if(k==28){ // the trees' own picture: clumps of oak leaves, whole oaks and cypresses far off. N: from the crown's middle; co.a: how much sky a clump sees
-  vec4 q=texture(oak,v);if(q.a<.5)discard;al=q.rgb*q.rgb*co.rgb;N=normalize(nn);ao=co.a;
+  vec4 q=texture(oak,v);cv=cover(q.a,.5);if(cv<.02)discard;al=q.rgb*q.rgb*co.rgb;N=normalize(nn);ao=co.a;
  }
  else if(k==14){ // the bay
   vec2 p=w.xy;float t=time;vec3 n=vec3(0.);for(int i=0;i<6;i++){float f=float(i),s=.03*pow(2.15,f);vec2 q=p*s*mat2(.8,.6,-.6,.8)+t*vec2(.13,.08)*(1.+f*.45);n.xy+=(vec2(vn2(q),vn2(q+31.))-.5)*(f<1.5?.45:1.)*(1.-smoothstep(120.*(6.5-f),420.*(6.5-f),d));}
@@ -310,7 +282,7 @@ void main(){
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);
  if(wet>0.||shine>0.){vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);vec3 ev=dyEnv(R);float H=max(dot(R,dySunD),0.);
   c+=wet*(ev*F*.85+dySunC*vis*(pow(H,90.)*1.1));c+=shine*(ev*(F+.05)+dySunC*vis*pow(H,rough)*1.4);}
- frag=vec4(dyTone(dyHaze(c+add_,w,eye)),1.);}`);
+ frag=vec4(dyTone(dyHaze(c+add_,w,eye)),cv);}`);   // cv: the leaves' coverage (alpha to coverage, render polish)
 // light in the air: shafts, mist, spray. Drawn last, added to or laid over the picture
 const airPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec4 c;layout(location=4) in float e;uniform mat4 vp;out vec2 v;out vec3 w;out vec4 co;flat out int k;
 void main(){w=a;v=b;co=c;k=int(e+.5);gl_Position=vp*vec4(a,1.);}`,`in vec2 v;in vec3 w;in vec4 co;flat in int k;uniform sampler2D road;uniform vec3 eye;uniform float time;out vec4 frag;
@@ -348,16 +320,7 @@ function wake(t,me,s,x){const dt=t-wakeT;if(dt>0&&dt<.2)wakeV+=((s-wakeS)/dt-wak
   gl.uniformMatrix4fv(u.m,false,M);gl.uniform1f(u.v0,v);gl.uniform1f(u.amount,am);gl.drawArrays(gl.TRIANGLES,0,6*46)}}
 
 // ===== sky: deep above, pale and warm low down, thin high cloud, the sun itself =====
-const skyPr=program(full,`in vec2 uv;uniform sampler2D road;uniform vec3 f,r,t;uniform float time;out vec4 frag;
-${GLSL_LIGHT}
-float h2(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
-float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return s;}
-void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);vec3 c=dySkyCol(d);float g=max(dot(d,dySunD),0.),z=max(d.z,0.);
- c=mix(c,vec3(1.75,.78,.30),exp(-z*14.)*(.15+.85*pow(g,3.)));
- if(d.z>.015){vec2 p=d.xy/(z+.14)*.95+vec2(time*.0025,0.);float n=fb(p*vec2(1.15,1.5)),m=fb(p*vec2(1.15,1.5)+dySunD.xy*.22),cl=smoothstep(.555,.74,n+.10*(vn(p*.33+5.)-.5))*smoothstep(.02,.12,d.z),lit=clamp(.62+(n-m)*3.4,0.,1.);
-  c=mix(c,mix(vec3(.30,.22,.34),vec3(1.95,.86,.48),lit)*(1.+1.8*pow(g,5.)),cl*.70);}
- c+=vec3(6.,2.6,.8)*smoothstep(.99935,.99968,g)+vec3(1.,.45,.15)*(1.2*pow(g,260.)+.4*pow(g,30.));frag=vec4(dyTone(c/max(dyAir.w,1.)),1.);}`);
+const skyPr=daySkyPr(GLSL_LIGHT,{band:6.,marine:.8,clouds:[.555,[.32,.24,.30],[1.95,.92,.50],.70],disc:[6.,2.7,.9],glow:[1.,.45,.15],skyExtra:'c=mix(c,vec3(1.75,.82,.32),exp(-z*14.)*(.15+.85*pow(g,3.)));'});
 function daySky(){
  gl.disable(gl.DEPTH_TEST);gl.depthMask(false);const u=use(skyPr,['road']);gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform1f(u.time,envT);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.enable(gl.DEPTH_TEST)}
 
@@ -385,7 +348,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  gl.viewport(0,0,scene.width,scene.height);daySky();
  const list=visible();let u=use(envPr,TEX);DAYLIGHT.bind(u);bindArrays(u);gl.uniform1f(u.time,t);gl.uniformMatrix4fv(u.mdl,false,I);
  const C=[[me[12],me[13],sin(heading(s)+yaw),cos(heading(s)+yaw)],...fleetList.filter(e=>e.d<80).map(e=>[e.M[12],e.M[13],e.M[4],e.M[5]])].slice(0,8);gl.uniform4fv(u['cars[0]'],new Float32Array(C.flat()));gl.uniform1i(u.carN,C.length);
- for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}
+ A2C(1);for(const c of list)if(!c.blend){dayFade(u,c);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n);drawnQuads+=c.n/6}if(u.dyFade)gl.uniform2f(u.dyFade,1e9,1e9);A2C(0);
  pieces(null,u);gl.uniformMatrix4fv(u.mdl,false,I);
  drawPeople(t);wake(t,me,s,x);
  const la=leavesAt(s);if(la>0){u=use(leafPr);bindArrays(u);gl.uniform3fv(u.ru,right);gl.uniform3fv(u.rt,topV);gl.uniform1f(u.time,t);gl.uniform1f(u.amount,la);gl.bindVertexArray(null);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,6*150)}

@@ -67,3 +67,32 @@ pendant(OUTX,-4.6,1.7,FL+HT-.14);pendant(OUTX,-10.4,1.6,FL+HT-.14);lamp([-6.35,1
 props.put('bench',-6.35+1.46,-11.1,FL,-PI/2);props.put('trunk',CX0+.42,-7.95,FL,PI/2);{const st=props.put('plant_stand',CX0+.3,-3.0,FL,PI/2);props.on(st,'bust',0,0,.2)}
 props.put('pic_B-18',CX1,-10.95,FL+1.9,-PI/2);props.put('pic_B-21',CX0,-7.6,FL+1.75,PI/2);props.put('pic_B-22',CX0,-8.3,FL+1.75,PI/2);
 // where the shader measures the height of panelling and skirting from: the floor you stand on
+// ---------- North Hall's boot room by the front doors (../../dorm/dorm.js, 'North Hall's own'): coats and scarves on pegs over a boot tray, the house telephone
+// with its rules and numbers, a bike by the foot of the stairs, a kit bag by the bench and a skateboard under it ----------
+lower(()=>nh(()=>{
+ const x=CX1,s=-1,P=(a,d,z)=>out('x',x,s,a,d,z);
+ pegs('x',x,s,-6.75,1.5,1.68,5);coat('x',x,s,-7.33,1.71,'navy');scarf('x',x,s,-7.03,1.72);coat('x',x,s,-6.73,1.71,'heather',.42,.72);coat('x',x,s,-6.43,1.71,'denim',.44,.76);scarf('x',x,s,-6.13,1.72,.62,.5);
+ nbx(x-.38,-7.45,0,x-.02,-6.05,.025,'rubber');boot(x-.17,-7.25,PI+.15);boot(x-.27,-7.08,PI-.1);boot(x-.16,-6.78,PI,'white',0);boot(x-.27,-6.62,PI+.2,'white',0);boot(x-.18,-6.3,PI-.25);
+ // the telephone: a grey box with a black handset on its side, a coiled cord, a shelf with the book under it, the rules over it and the numbers round it
+ {const y=-4.85,B=nwall('x',x,s,y);B(0,.1,-.1,.1,1.28,1.6,'grey');B(.1,.104,-.06,.06,1.36,1.5,'chrome');B(.1,.106,-.07,.07,1.53,1.57,'black');
+  ntb([P(y+.115,.06,1.33),P(y+.115,.065,1.56)],.02,'black',6);ntb([P(y+.115,.06,1.33),P(y+.11,.09,1.31)],.024,'black',6);ntb([P(y+.115,.065,1.56),P(y+.11,.095,1.58)],.024,'black',6);
+  const C=[];for(let i=0;i<=40;i++){const t=i/40,a=t*PI*18;C.push(P(y+.115+.018*Math.cos(a),.06+.018*Math.sin(a)+.02*t,1.3-.25*Math.sin(t*PI)))}ntb(C,.004,'black',4);
+  B(0,.24,-.22,.22,.96,.99,13);B(.02,.2,-.17,.11,.99,1.05,'red');B(.02,.2,-.15,.1,1.05,1.07,'paper');
+  paperUp('x',x,s,y,1.86,.3,.22,NHP('phone'),1);paperUp('x',x,s,y-.42,1.44,.24,.24,NHP('numbers'),-1);paperUp('x',x,s,y+.36,1.47,.2,.2,NHP('lost'),1)}
+ // the laundry notice by the front doors
+ paperUp('y',YE,1,OUTX+OUTW+.5,1.5,.28,.22,NHP('laundry'),-1);
+ // a bike leaning on the wall by the stairs, its front wheel turned a little
+ {const w=CX0,Q=(a,z,dd=0)=>out('x',w,1,a,.3-.11*z+dd,z),wheel=(a)=>{const T=[],Rm=[];for(let i=0;i<=24;i++){const g=i/24*2*PI;T.push(Q(a+.31*Math.cos(g),.33+.31*Math.sin(g)));Rm.push(Q(a+.285*Math.cos(g),.33+.285*Math.sin(g)))}
+   ntb(T,.022,'rubber',6);ntb(Rm,.009,'chrome',4);for(let i=0;i<12;i++){const g=i/12*2*PI;ntb([Q(a,.33,i%2?.025:-.025),Q(a+.28*Math.cos(g),.33+.28*Math.sin(g))],.0025,'chrome',3)}ntb([Q(a,.33,-.04),Q(a,.33,.04)],.018,'grey',6)};
+  wheel(-4.88);wheel(-3.86);const bb=Q(-4.42,.31),st=Q(-4.62,.86),ht=Q(-3.98,.84),hb=Q(-3.94,.66);
+  for(const [p,q] of [[bb,st],[bb,hb],[st,ht],[st,Q(-4.88,.33)],[bb,Q(-4.88,.33)]])ntb([p,q],.016,'paintN',6);ntb([hb,Q(-3.86,.33)],.013,'chrome',6);ntb([ht,hb],.02,'paintN',6);
+  ntb([ht,Q(-3.99,1.0)],.012,'chrome',5);ntb([Q(-4.14,1.0,.2),Q(-3.99,1.0),Q(-3.86,1.0,-.12)],.011,'chrome',5);ntb([Q(-4.16,1.0,.22),Q(-4.11,1.0,.17)],.016,'black',5);ntb([Q(-3.89,1.0,-.09),Q(-3.84,1.0,-.15)],.016,'black',5);
+  ntb([st,Q(-4.64,.95)],.012,'chrome',5);{const sa=Q(-4.64,.97);obox(sa[0],sa[1],.95,1.0,.13,.05,PI/2,'black')}
+  lathe([[.001,0],[.1,0],[.1,.008],[.001,.008]],(a,b,h)=>{const p=Q(-4.42+a,.31+b,.035+h);return p},5,16);ntb([Q(-4.42,.31,.06),Q(-4.3,.16,.06)],.009,'chrome',4);ntb([Q(-4.42,.31,-.06),Q(-4.54,.46,-.06)],.009,'chrome',4)}
+ // a skateboard under the bench, a kit bag at its end
+ {const xs=-5.05,ys=-10.75;obox(xs,ys,.06,.075,.4,.1,PI/2+.04,'black');for(const t of [-.27,.27]){obox(xs,ys+t,.04,.06,.025,.08,PI/2,'alu');for(const u of [-.08,.08])lathe([[.001,-.02],[.027,-.02],[.027,.02],[.001,.02]],(a,b,h)=>[xs+u*1.1+h,ys+t+a,.027+b],8,10,flat('cream'))}}
+ kitbag(CX1-.3,-9.86,PI/2-.08,.6)}));
+NH_BOX.push([CX1-.42,-7.5,CX1,-6.0],[CX1-.26,-5.1,CX1,-4.6],[CX0,-5.25,CX0+.5,-3.45],[CX1-.48,-10.2,CX1,-9.5]);
+// On the school page these rooms are also Carrow House (../carrow/house.js, switched by CARROW): North Hall's colours are drawn only while it is North Hall,
+// and everything made in nh() is marked (100 added to its material) so the hall's vertex shaders drop it in Carrow, as they drop Carrow's picture cords in North Hall.
+NH_ON='carrow<.5';for(const [A,a,b] of NH_ONLY)for(let i=a+8;i<b;i+=9)A[i]+=100;

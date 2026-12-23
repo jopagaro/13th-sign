@@ -1,0 +1,13 @@
+[{"page":"routes/keep-up/The-13th-Sign-Keep-Up.html","hash":"alone&m=friday&s=keep-up","pre":"new Promise(r=>setTimeout(r,9000))",
+ "shots":[
+ {"name":"q1-air-lantern","S":6700,"cam":"{eye:[520,5700,-150],at:[380,5200,-215],f:55}","wait":3500},
+ {"name":"q2-lantern-down","S":6600,"cam":"{eye:WAYS.at('hill',WAYS.lines.M.top+20,0,1.6),at:WAYS.at('hill',WAYS.lines.M.top+140,0,-4),f:60}","wait":3000},
+ {"name":"q3-corso","S":6950,"cam":"{eye:WAYS.at('hill',WAYS.lines.M.hill.corso+150,-1.5,1.4),at:WAYS.at('hill',WAYS.lines.M.hill.corso+260,0,3),f:60}","wait":3000},
+ {"name":"q4-piazza","S":7000,"cam":"{eye:WAYS.at('hill',WAYS.lines.M.hill.piazza-40,4,2.5),at:WAYS.at('hill',WAYS.lines.M.hill.piazza+10,-60,12),f:60}","wait":3000},
+ {"name":"q5-broadway","S":7400,"cam":"{eye:WAYS.at('hill',WAYS.lines.M.hill.bway+400,-1.5,1.4),at:WAYS.at('hill',WAYS.lines.M.hill.bway+520,0,3),f:60}","wait":3000},
+ {"name":"q6-embarcadero","S":7600,"cam":"{eye:WAYS.at('harbor',WAYS.lines.M.harbor.emb+80,-1.5,1.6),at:WAYS.at('harbor',WAYS.lines.M.harbor.emb+260,1,6),f:60}","wait":3000},
+ {"name":"q7-market-hall","S":7800,"cam":"{eye:WAYS.at('harbor',WAYS.lines.M.harbor.market+120,0,8),at:WAYS.at('harbor',WAYS.lines.M.harbor.market-60,0,25),f:60}","wait":3000},
+ {"name":"q8-front-street","S":6880,"cam":"{eye:WAYS.at('harbor',WAYS.lines.M.harbor.front+20,-1.5,1.4),at:WAYS.at('harbor',WAYS.lines.M.harbor.front+150,0,3),f:60}","wait":3000},
+ {"name":"q9-ramp-view","S":6450,"cam":"{eye:at(6420,1.5,1.3),at:[380,5300,-215],f:60}","wait":3000},
+ {"name":"q10-air-city","S":7300,"cam":"{eye:[1300,4500,150],at:[1100,5600,-243],f:60}","wait":3500}
+ ]}]

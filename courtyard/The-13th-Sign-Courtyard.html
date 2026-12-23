@@ -4096,10 +4096,10 @@ const WARM=[1,.72,.42],COOL=[.42,.55,1];
 // wet how rained on the ground is, lamp whether lamps burn, win how much of a lit room shows through its window, ex exposure
 const HOURS={
  night:{dir:[cos(-.678)*cos(.74),sin(-.678)*cos(.74),sin(.74)],sunC:[.44,.56,.92],amb0:[.066,.067,.080],amb1:[.120,.150,.225],fog:[.030,.044,.080],glow:[.05,.065,.10],fogD:[.0062,.014,.42],wet:1,lamp:1,win:1,day:0,ex:2,hill:[.022,.034,.058],zen:[0,0,0],hor:[0,0,0]},
- morning:{dir:[.660,-.500,.560],sunC:[1.62,1.32,.94],amb0:[.33,.325,.305],amb1:[.50,.57,.66],fog:[.60,.65,.70],glow:[.52,.42,.27],fogD:[.0026,.012,.30],wet:.55,lamp:0,win:.30,day:1,ex:1.75,hill:[.36,.42,.46],zen:[.24,.38,.60],hor:[.66,.68,.68]},
+ morning:{dir:[.660,-.500,.560],sunC:[1.75,1.38,.92],amb0:[.30,.27,.22],amb1:[.40,.44,.50],fog:[.62,.62,.58],glow:[.60,.44,.24],fogD:[.0024,.009,.30],wet:.55,lamp:0,win:.30,day:1,ex:1.75,hill:[.36,.42,.46],zen:[.24,.38,.60],hor:[.66,.68,.68]},
  // dusk (Saturday 6:30 to 7:00 PM, Black Tie): the sun is down, the west still glows, lamps just lit, every window on. It keeps the night's shaders and moon-side shadows (day:0) and adds an afterglow (zen, hor) to the night sky
  dusk:{dir:[cos(-.678)*cos(.74),sin(-.678)*cos(.74),sin(.74)],sunC:[.30,.36,.60],amb0:[.105,.100,.115],amb1:[.20,.235,.36],fog:[.075,.085,.150],glow:[.30,.13,.08],fogD:[.0058,.012,.40],wet:0,lamp:.85,win:1,day:0,ex:2,hill:[.030,.036,.070],zen:[.020,.050,.160],hor:[.62,.27,.15]},
- afternoon:{dir:[-.845,-.226,.485],sunC:[1.50,1.20,.80],amb0:[.34,.31,.27],amb1:[.46,.54,.67],fog:[.60,.60,.58],glow:[.50,.34,.16],fogD:[.0026,.004,.30],wet:0,lamp:0,win:.20,day:1,ex:1.75,hill:[.30,.37,.39],zen:[.17,.33,.64],hor:[.74,.70,.60]}};
+ afternoon:{dir:[-.845,-.226,.485],sunC:[1.62,1.26,.82],amb0:[.32,.28,.23],amb1:[.40,.45,.53],fog:[.64,.62,.56],glow:[.50,.34,.16],fogD:[.0026,.004,.30],wet:0,lamp:0,win:.20,day:1,ex:1.75,hill:[.30,.37,.39],zen:[.17,.33,.64],hor:[.74,.70,.60]}};
 const MOON=[...HOURS.night.dir];
 // each lamp only lights the space it stands in: ZONE is that space as x0,y0,x1,y1
 const Z_QUAD=[-22.5,-24,22.5,24],Z_PARK=[-CX-1,-64,CX+1,-25],Z_ALL=[-60,-110,60,60];let ZONE=Z_QUAD;
@@ -4248,7 +4248,11 @@ function lanternBig(x,y,z){box(x-.16,y-.16,z,x+.16,y+.16,z+.08,44);const q=(r,zz
  prism(x,y,.34,.34,z+.56,z+.6,4,44,PI/4);prism(x,y,.34,.06,z+.6,z+.86,4,44,PI/4);prism(x,y,.04,0,z+.86,z+1.1,4,44);lamp([x,y+.45,z+.3],2.0,WARM,{p:[x,y,z+.32],r:1.6},[-60,-110,60,SB])}
 
 // ---------- the ground ----------
-pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-CX,GY-.5,CX,SB,34);pz(0,-2.9,GY-14,2.9,GY-.5,34);pz(-.03,-70,-120,70,70,51);
+pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-CX,GY-.5,CX,SB,34);pz(-.03,-300,-340,300,280,51);
+// outside the Lodge Gate (CAMPUS "The two ways out"): the redwood lane south to the city, 6.6 m with pale kerbs; the drive east along the car park wall to faculty
+// parking and the front (Marina and the Jaguar leave by it on Monday, monday.js); and the gravel track round the west wall to the service gate (the 911's way in)
+pz(0,-3.3,-250,3.3,GY-.5,34);pz(0,3.3,-66.2,66,-59.3,34);pz(0,49.6,-66.2,56.2,-16,34);pz(0,-29.2,-64.4,-3.3,-59.6,34);pz(0,-29.2,-64.4,-24.8,-40.4,34);pz(0,-29.2,-44.6,-15.2,-40.4,34);
+for(const s of [-1,1]){for(const [a,b] of s<0?[[-250,-64.4],[-59.6,GY-.6]]:[[-250,-66.2],[-59.3,GY-.6]])box(s*3.3,a,0,s*3.56,b,.13,32);}box(3.3,-59.3,0,66,-59.05,.13,32);box(3.56,-66.45,0,49.6,-66.2,.13,32);
 
 // ---------- west: North Hall ----------
 {const bays=[-17.6,-13.3,-9,-4.7,4.7,9,13.3,17.6],W=['x',-QX,1];
@@ -4392,15 +4396,38 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
 
 // ---------- trees and small planting ----------
 let BACK0,BACK1;        // the woods behind the buildings, as a range of both lists: the low sun shines past them
-function redwood(x,y,h,r,n=60,solid=0){const r0=.16+h*.0155,lean=(rnd()-.5)*.02*h,seg=7;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,solid?18:9,41)}
+// o (the forest round the school, 23 Dec polish): from, where the crown starts as a share of the height (old coast redwoods are bare for half their height);
+// seg/sides, how fine the trunk is; flare, root buttresses at the foot; stubs, dead limbs on the bare bole. With o.from the crown is a narrow column that tapers
+// to a leader, its sprays short and drooping, as a redwood's are, instead of a fir's cone from the ground
+function redwood(x,y,h,r,n=60,solid=0,o={}){const r0=o.r0||.16+h*.0155,lean=(rnd()-.5)*.02*h,seg=o.seg||7,sides=solid?18:o.sides||9;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,sides,41)}
+ if(o.flare)for(let i=0;i<5;i++){const a=i*1.257+rnd()*.6,c=cos(a),s=sin(a);prism(x+c*r0*.95,y+s*r0*.95,r0*.62,r0*.1,0,r0*2.4+rnd()*1.4,5,41,a)}
+ if(o.stubs)for(let i=0;i<o.stubs;i++){const z=h*(.1+rnd()*((o.from||.3)-.1)),a=rnd()*6.3,R=r0*(1-z/h*.92)*.9,L=.7+rnd()*1.8,bx=x+lean*z/h;rod([bx+cos(a)*R,y+sin(a)*R,z],[bx+cos(a)*(R+L),y+sin(a)*(R+L),z-L*(.3+.4*rnd())],.045+.04*rnd(),41)}
  if(solid)block(x-r0*1.25,y-r0*1.25,x+r0*1.25,y+r0*1.25,.2,5);
- late(()=>{let a=rnd()*6;const z0=h*(solid?.2:.22);for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;const len=r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12,d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
+ late(()=>{let a=rnd()*6,tier=1;const z0=h*(o.from||(solid?.2:.22));for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;if(i%4===0)tier=.5+.85*rnd();   // limbs in clumps, long and short, so the crown is ragged
+  const len=o.from?r*(.42+.58*pow(1-f,1.3))*min(1,(1-f)*3.4+.14)*(.72+.5*rnd())*tier:r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12-(o.from?.16:0),d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
   for(const k of [-1,1]){const tilt=.55*k,o=[s[0]*wd*cos(tilt),s[1]*wd*cos(tilt),wd*sin(tilt)],A=[bx,y,z],B=[bx+d[0]*len,y+d[1]*len,z+dr*len],q=(p,e)=>[p[0]+o[0]*e,p[1]+o[1]*e,p[2]+o[2]*e-abs(e)*wd*.12];AO=.45+.55*f;quad(q(A,-1),q(B,-1),q(B,1),q(A,1),42,L,norm([d[0]*.8,d[1]*.8,.75]))}}AO=1})}
-redwood(-11,10.6,23,3.7,90,1);redwood(11.6,-9.8,20,3.4,80,1);redwood(11.2,10.8,15,2.9,64,1);
-{const put=(x,y,h)=>{const n=[G.length,GC.length];redwood(x,y,h,h*.085+1.2,h>30?42:34);if(x>20&&y>-38&&y<-18&&x<37){G.length=n[0];GC.length=n[1]}};     // none inside the main building
- BACK0=[G.length,GC.length];for(let i=0;i<13;i++)put(-17.8-rnd()*2-(i%3)*6,-30-i*2.9+rnd()*2,27+rnd()*16);for(let i=0;i<13;i++)put(18+rnd()*2+(i%3)*6,-30-i*2.9+rnd()*2,i>4?15+rnd()*6:24+rnd()*12);
- for(let i=0;i<22;i++){const x=-34+i*3.2;put(x+rnd()*2+(abs(x)<6?sign(x+.1)*4:0),-63-(i%3)*6-rnd()*3,x>8?15+rnd()*7:26+rnd()*16)}
- for(let i=0;i<9;i++)put(-34+i*5+rnd()*2,41+(i%2)*6+rnd()*4,30+rnd()*14);for(let i=0;i<9;i++)put(41+(i%2)*7+rnd()*4,-30+i*8+rnd()*3,32+rnd()*14);for(let i=0;i<7;i++)put(-44-(i%2)*6-rnd()*4,-22+i*9+rnd()*3,30+rnd()*14);BACK1=[G.length,GC.length]}
+redwood(-11,10.6,28,3.5,96,1,{from:.3,stubs:5,flare:1});redwood(11.6,-9.8,25,3.3,86,1,{from:.3,stubs:4,flare:1});redwood(11.2,10.8,19,2.8,70,1,{from:.28,stubs:3,flare:1});
+// The forest the school stands in (23 Dec polish; the user: "stuck up in the redwoods"). Old coast redwoods, 55 to 90 m, bare for half their height,
+// three or four deep out to about 110 m, then the painted tree line in the sky (shaders.js). Kept off the buildings, the car park, the lane south, the drive east
+// and north to the front, the track round the west wall to the service gate (Monday), the service lane and the yard. Ferns and fallen limbs on the duff near the walls.
+{const keep=(x,y)=>!(x>-38&&x<38&&y>-31&&y<47.5||x>-17.5&&x<17.5&&y>-59&&y<-26||abs(x)<6.4&&y<-56||x>1&&x<68&&y>-69&&y<-56.5||x>46.5&&x<59.5&&y>-69&&y<-14||
+   x>36&&x<76&&y>-47&&y<24||x>58&&abs(y+5.8)<10||x>-66&&x<68&&y>43&&y<53.5||x>-66&&x<-36&&y>29&&y<53.5||x>-33&&x<1&&y>-67&&y<-57||x>-32.5&&x<-21.5&&y>-67&&y<-37||x>-33&&x<-15&&y>-47.5&&y<-37.5),
+  out=(x,y)=>hypot(max(-38-x,x-38,0),max(-60-y,y-47,0));
+ const giant=(x,y,h,band)=>band===0?redwood(x,y,h,h*.072+1.3,round(40+h*.22),0,{from:.46+rnd()*.1,seg:6,sides:8,flare:1,stubs:3}):band===1?redwood(x,y,h,h*.085+1.6,30,0,{from:.5,seg:4,sides:7,stubs:1}):redwood(x,y,h,h*.1+2.2,16,0,{from:.52,seg:3,sides:6});
+ BACK0=[G.length,GC.length];
+ // the lane: a redwood each side every 5 to 8 m, 7.5 to 12 m off its middle, a pale bole between them, so it is a corridor into the trees as Ridge Gate's is
+ for(const s of [-1,1]){for(let y=GY-7-rnd()*3;y>-245;y-=5+rnd()*3){if(s<0&&y>-66&&y<-58||s>0&&y>-68&&y<-57)continue;giant(s*(7.6+rnd()*4.2),y,52+rnd()*30,0);if(rnd()<.6){const yy=y-2.5,xx=s*(6.6+rnd()*1.4);prism(xx,yy,.42+rnd()*.3,.16,0,24+rnd()*14,7,41)}}}
+ // three bands round the school, nearest first (they are drawn in that order, so the near trees hide the far ones)
+ for(const [band,cell,d0,d1] of [[0,7.4,0,34],[1,11,34,70],[2,16,70,118]])for(let gx=-175;gx<175;gx+=cell)for(let gy=-215;gy<175;gy+=cell){const x=gx+rnd()*cell*.85,y=gy+rnd()*cell*.85,d=out(x,y);
+   if(d<d0||d>=d1||!keep(x,y)||abs(x)<14&&y<-58)continue;giant(x,y,band===0?55+rnd()*30:65+rnd()*28,band)}
+ // the forest floor near the walls and along the lane: sword ferns (redwood-branch cards, arched, a fresher green: par.x) and a few fallen limbs
+ late(()=>{PAR=[1,0,0];let made=0;for(let t=0;t<9000&&made<760;t++){const x=-70+rnd()*140,y=-150+rnd()*230,d=out(x,y);if(d>26||!keep(x,y)||abs(x)<4.4&&y<-57)continue;made++;
+   const n=5+(rnd()*3|0),L=.7+rnd()*.55,a0=rnd()*6.3;AO=.75;for(let i=0;i<n;i++){const a=a0+i/n*6.283+rnd()*.4,d2=[cos(a),sin(a)],sd=[-d2[1],d2[0]],w=L*.2,up=.35+rnd()*.25,
+     A=[x,y,.04],B=[x+d2[0]*L,y+d2[1]*L,up*L*.6],q=(p,e)=>[p[0]+sd[0]*w*e,p[1]+sd[1]*w*e,p[2]];quad(q(A,-.35),q(B,-1),q(B,1),q(A,.35),42,rnd()<.5?LEAF.branch:LEAF.branch2,norm([d2[0]*.3,d2[1]*.3,1]))}}AO=1;PAR=[0,0,0]});
+ for(let i=0;i<46;i++){const x=-80+rnd()*160,y=-160+rnd()*240;if(out(x,y)>40||!keep(x,y)||!keep(x+3,y+3)||abs(x)<5&&y<-57)continue;const a=rnd()*6.3,L=4+rnd()*9,r=.12+rnd()*.25;rod([x,y,r*.7],[x+cos(a)*L,y+sin(a)*L,r*.5],r,41)}
+ BACK1=[G.length,GC.length]}
+// two of the lane's iron lamps just outside the gate (pass.js draws them on the race's lane): lanterns only, their light is the lane's own glow
+{const n=lamps.length;for(const [x,y] of [[-4.1,-66],[4.1,-79],[-4.1,-93]])lampPost(x,y,1);lamps.length=n}
 // grass along the kerbs and at the foot of walls
 late(()=>{const L=LEAF.grass,tuft=(x,y,s=1)=>{const a=rnd()*PI,w=(.12+.10*rnd())*s,h=(.05+.055*rnd())*s,c=cos(a)*w,d=sin(a)*w;quad([x-c,y-d,0],[x+c,y+d,0],[x+c,y+d,h*1.4],[x-c,y-d,h*1.4],48,L,[0,0,1])};
  for(const sx of [-1,1])for(const sy of [-1,1]){for(let i=0;i<260;i++){tuft(sx*(5.6+rnd()*12.4),sy*(2.58+rnd()*.14));tuft(sx*(2.58+rnd()*.14),sy*(5.6+rnd()*10.4));tuft(sx*(2.5+rnd()*15.4),sy*(16.22-rnd()*.14));tuft(sx*(18.02-rnd()*.14),sy*(2.5+rnd()*13.8))}
@@ -4432,6 +4459,81 @@ function drawLeaves(){for(const l of LEAVES){const a=swing[l.name];if(a!==l.a){l
  for(const k in fillMesh)if(swing[k]>0&&!seeThrough[k]){gl.bindVertexArray(fillMesh[k].v);gl.drawArrays(gl.TRIANGLES,0,fillMesh[k].n)}}
 const back0=BACK0.map(n=>n/STRIDE),back1=BACK1.map(n=>n/STRIDE);
 G.length=GC.length=GD.length=0;
+
+// ---------- cars-shade (polish, 23 Dec 2026): THE car material, one text for every page that draws a car ----------
+// Every vehicle surface is shaded here, in linear light: the race pages (racekit/engine.js, packed first by racekit/pack.py) and the walked pages
+// (courtyard, Altair Street, Elysium, the Observatory, Beaumont: their build.py puts this file in). The same 911 is the same burgundy, the same
+// lacquer, glass, chrome and lamps everywhere; only the light differs, and each page supplies that light itself, before CARMAT_CORE:
+//   vec3 cEnv(vec3 R,float rough)          what a surface mirrors (the sky and tree line by day, the city or the woods at night, the room inside)
+//   vec3 cIrr(vec3 N)                      the light from all round, as it falls on a surface facing N
+//   vec3 cKey(int i,vec3 w,vec3 N,out vec3 L)   light i (its colour times its shadow and fall-off; L towards it), for i < CM_NL
+//   #define CM_NL n                        how many lights cKey knows (a constant or a uniform int)
+//   #define CM_FLAKE                       (optional) the page has paintFlake(b,N,V,L,C) and finish.x (racekit's paint finish)
+// and then calls
+//   vec3 cmSurface(int k,vec3 base,vec3 N,vec3 V,vec3 w,vec3 lp,float me,float lit,float brk,float ao,inout float alpha)
+// k: 0 rubber and black trim, 1 satin (the V10's body, satin trims), 2 chrome and brightwork, 3 alloy, 4 paint, 5 glass, 6 tail lamp, 7 head lamp;
+// base: the vertex (or paint) colour as stored (sRGB); lp: the point in the part's own metres (lamp ribs and flutes); me: 1 on the 911's own
+// vertex-coloured burgundy body; lit: head and tail lamps burning (0..1); brk: brake (0..1); ao: carAO() or the page's own; alpha: glass (in/out).
+// The result is linear radiance: a page tone-maps it as it does everything else (dyTone by day, pow 1/2.2 by night on a race road, the
+// walked pages' own exposure curve).
+//   float cmAO(vec3 q,float nz,vec4 A,int k)   the car's own shade from where a point lies on the car: q in the car's frame (x right, y forward,
+//                                              z up from the road), nz the normal's up component, A = front axle y, rear axle y, wheel radius, half track
+const CARMAT_PAINT={me:[.47,1.45,.9],axles911:[1.106,-1.165,.318,.7]};   // the 911's vertex colour (118,20,41) deepened to a wine red (~#6e2a34) in linear light
+const CARMAT_CORE=`
+vec3 cmLin(vec3 c){return pow(max(c,0.),vec3(2.2));}
+float cmBlinn(float nh,float n){return (n+8.)*.0398*pow(nh,n);}
+float cmAO(vec3 q,float nz,vec4 A,int k){
+ if(A.z<=0.)return 1.;
+ float r=A.z,lo=smoothstep(.04,.5,q.z),down=clamp(-nz,0.,1.),ao=mix(1.,mix(.3,1.,lo),.2+.8*down);   // the road shades the underside and the sills
+ for(int i=0;i<2;i++){vec2 d=vec2(q.y-(i==0?A.x:A.y),q.z-r);float dd=length(d);
+  float inner=smoothstep(A.w+.17,A.w-.12,abs(q.x)),up=smoothstep(-.4*r,.55*r,d.y),near=1.-smoothstep(r+.05,r+.32,dd);
+  ao*=1.-near*up*mix(.3,.78,inner)*(k==4?.45:1.);}   // under the arch: the top of the tyre, the inner rim, the well
+ return clamp(ao,.1,1.);}
+#ifndef CM_KS
+#define CM_KS 1.
+#endif
+vec3 cmSurface(int m,vec3 base,vec3 N,vec3 V,vec3 w,vec3 lp,float me,float lit,float brk,float ao,inout float alpha){
+ float nv=clamp(dot(N,V),0.,1.),F5=pow(1.-nv,5.),so=mix(1.,ao,.75);
+ vec3 R=reflect(-V,N),b=cmLin(base),o=vec3(0.),L,C;
+ if(m==4&&me>.5)b*=vec3(${CARMAT_PAINT.me.join(',')});   // the 911: burgundy
+ if(m==4||m==1){   // paint: a base coat with a metallic sheen under a clear coat (Schlick, F0 .04); satin: a thinner, rougher coat
+  float coat=m==4?1.:.5,F0=m==4?.07:.04,F=F0+(1.-F0)*F5,ro=m==4?.02:.22;   // a deep waxed lacquer: a little more than glass's .04, so a roof or bonnet seen from above still carries the sky
+  vec3 dif=cIrr(N)*ao;
+  o+=cEnv(R,ro)*F*coat*so;
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);if(nl<=0.)continue;vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),Fh=.04+.96*pow(1.-max(dot(V,H),0.),5.);
+   dif+=C*nl;o+=C*nl*(Fh*coat*CM_KS*(cmBlinn(nh,m==4?1600.:140.)+.35*cmBlinn(nh,90.))+mix(b,vec3(dot(b,vec3(.3333))),.5)*.2*cmBlinn(nh,28.)*(m==4?1.:.4));   // the base coat's own sheen: small and greyed, so a panel facing the light shows the lamp or the sky, not a blot of its own colour
+#ifdef CM_FLAKE
+   if(m==4&&finish.x>0.)o+=paintFlake(b,N,V,L,C*.5);
+#endif
+  }
+  o+=b*dif*(1.-F*coat);
+ }else if(m==2){   // chrome and brightwork: a mirror tinted by the metal
+  float l=max(max(b.r,b.g),max(b.b,.002));vec3 F0=mix(vec3(.5),b/l*.5,.25);
+  o=F0*(cEnv(R,.06)*so+cIrr(N)*.06*ao);
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=F0*C*nl*cmBlinn(max(dot(N,H),0.),500.);}
+ }else if(m==3){   // alloy: a dull mirror that keeps its own silver
+  vec3 F0=clamp(b*1.15,0.,.9);o=F0*(cEnv(R,.32)*.8*so+cIrr(N)*.25*ao);
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=F0*C*nl*(.25+cmBlinn(max(dot(N,H),0.),60.));}
+ }else if(m==5){   // glass: tinted, a reflection by Fresnel laid over what is seen through it (the page blends it with alpha)
+  float F=.07+.93*F5;vec3 rf=cEnv(R,0.)*F*1.3*so;
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);rf+=C*nl*F*CM_KS*cmBlinn(max(dot(N,H),0.),2400.);}
+  o=b*cIrr(N)*.6+rf/max(alpha,.05);
+ }else if(m==6){   // tail lamp: a ribbed red lens; lit, it glows, brighter on the brake
+  float rib=.78+.22*smoothstep(.2,.8,abs(fract(lp.z*70.)-.5)*2.)*(1.-smoothstep(.4,1.,fwidth(lp.z*70.)));
+  vec3 F=vec3(.04+.96*F5);o=b*.55*(cIrr(N)*ao)+cEnv(R,.03)*F*so+b*rib*(1.3*lit+3.2*brk)+vec3(.9,.03,.01)*brk*.6;
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=C*nl*(b*.4+F*cmBlinn(max(dot(N,H),0.),900.));}
+ }else if(m==7){   // head lamp: a fluted glass lens over a chrome reflector; lit, a hot core where it looks at you
+  bool amber=base.r>base.b*1.8;float fl=1.-smoothstep(.35,1.,fwidth(lp.x*160.)),flute=.82+.18*fl*abs(sin(lp.x*502.)),F=.04+.96*F5;
+  vec3 refl=cEnv(reflect(-V,normalize(N+vec3(sin(lp.x*502.)*.18*fl,0.,0.))),.05)*(amber?b*1.5:vec3(.55))*flute;
+  o=refl*so+cEnv(R,0.)*F*so+b*cIrr(N)*.25*ao;
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=C*nl*(b*.2+(F+.3)*cmBlinn(max(dot(N,H),0.),700.));}
+  o+=b*lit*(amber?.3:1.)*flute*(1.1+4.*pow(nv,2.5));
+ }else{   // rubber and black trim: a soft broad sheen, never a lacquer
+  float F=.04+.96*F5;o=b*cIrr(N)*ao+cEnv(R,.7)*F*.45*so;
+  for(int i=0;i<CM_NL;i++){C=cKey(i,w,N,L);float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);o+=C*nl*(b+F*.35*cmBlinn(max(dot(N,H),0.),14.));}
+ }
+ return o;}
+`;
 
 // ---------- shaders ----------
 // Materials: 6 lamp glass, 8 picture sheet, 9 picture sheet with holes, 13 oak, 30 brick, 31 quad (lawns and flagstones), 32 dressed stone, 34 asphalt,
@@ -4544,8 +4646,10 @@ void main(){
  else if(k==34){ground=true;float g=vn(w.xy*95.)*.5+vn(w.xy*43.)*.5;base=vec3(.205,.20,.20)*(.6+.7*g)*(.75+.5*fbm(w.xy*.6));float pud=wetK*smoothstep(.50,.60,fbm(w.xy*.42+5.)+.02*g);
   float crack=smoothstep(.012,.0,abs(fbm(w.xy*.8+31.)-.42))*(1.-smoothstep(.01,.05,fw));crack*=smoothstep(.52,.68,fbm(w.xy*.23+71.));base*=1.-.4*crack;
   if(w.y>-49.8||w.x<0.){float b=abs(w.x);float ln=step(8.6,b)*step(b,13.7)*smoothstep(.06,.045,abs(abs(fract((w.y+1.9+(w.x>0.?-.7:0.))/3.7)-.5)-.5)*3.7);base=mix(base,vec3(.55,.54,.50)*(.5+.6*smoothstep(.25,.6,fbm(w.xy*7.))),ln*.8*step(w.y,-31.)*step(-56.5,w.y));}
-  if(abs(w.x)>13.95){base=vec3(.10,.062,.038)*(.5+.9*vn(w.xy*21.));pud=0.;wet=0.;}else{wet=mix(.42,1.,pud);rough=mix(3.8,.5,pud);base*=mix(.85,.55,pud);}hh=.004*g*(1.-pud)*(1.-smoothstep(.008,.03,fw));N=bump(N,hh);}
- else if(k==51){ground=true;base=vec3(.055,.05,.034)*(.6+.7*fbm(w.xy*1.2));}
+  if(abs(w.x)>13.95&&abs(w.x)<15.3&&w.y>-57.){base=vec3(.10,.062,.038)*(.5+.9*vn(w.xy*21.));pud=0.;wet=0.;}else{wet=mix(.42,1.,pud);rough=mix(3.8,.5,pud);base*=mix(.85,.55,pud);}hh=.004*g*(1.-pud)*(1.-smoothstep(.008,.03,fw));N=bump(N,hh);}
+ else if(k==51){ground=true;vec2 p=w.xy;float f=fbm(p*.9),nd=vn(p*vec2(6.5,2.1)+f)*.5+vn(p*vec2(2.3,7.4)-f)*.5;base=mix(vec3(.058,.032,.021),vec3(.100,.058,.034),f)*(.72+.5*nd);   // redwood duff: needles in streaks
+  float sor=smoothstep(.55,.68,fbm(p*.31+17.));base=mix(base,vec3(.030,.058,.026)*(.7+.6*vn(p*8.)),sor*.7);                              // redwood sorrel in patches
+  base=mix(base,vec3(.125,.085,.052)*(.8+.4*vn(p*3.)),smoothstep(.58,.76,fbm(p*.47+3.))*.4);hh=.012*nd*(1.-smoothstep(.01,.05,fw));N=bump(N,hh);}
  else if(k==36){float row=floor(uv.y/.2);vec2 q=vec2(uv.x/.24+mod(row,2.)*.5,uv.y/.2),f=fract(q);float far=smoothstep(.03,.12,fw);base=mix(vec3(.115,.125,.15),vec3(.19,.195,.215),mix(h(floor(q)),.5,far))*(.75+.4*fbm(uv*1.3));base*=mix(.62+.38*smoothstep(0.,.2,f.y)*smoothstep(.0,.05,min(f.x,1.-f.x)),.95,far);gloss=.35;sh=26.;hh=.008*f.y*(1.-far);}
  else if(k==37){vec2 d=(uv-.5)*2.;float r=length(d);if(r>1.)discard;vec3 c=texture(decor,(vec2(1.,3.)+.5+d*.4844)/4.).rgb;
   vec2 p=vec2(d.x,-d.y),hd=vec2(sin(hands.x),cos(hands.x)),md=vec2(sin(hands.y),cos(hands.y));float ha=dot(p,hd),hb=abs(p.x*hd.y-p.y*hd.x),ma=dot(p,md),mb=abs(p.x*md.y-p.y*md.x),e=.004+fw*.3;
@@ -4564,8 +4668,8 @@ void main(){
  else if(k==40){float r=length(uv)*1.02,a=atan(uv.x,uv.y);if(r>1.)discard;float p=13.,s=a/6.28318*p,f=abs(fract(s)-.5),id=floor(s);float st=step(r,.2)*step(.165,r)+step(.2,r)*step(r,.62)*step(.5-.032/r,f+.0)+step(abs(r-.64),.03)+step(.66,r)*smoothstep(.0,.02,length(vec2((fract(s+.5)-.5)*r*6.28318/p,r-.81))-.135)+step(.97,r);st=clamp(st,0.,1.);
   vec3 c=r<.2?vec3(1.,.72,.25):r<.64?mix(vec3(.10,.22,.85),vec3(.85,.10,.08),mod(id+13.,2.)*.0+step(.45,h(vec2(id,2.)))):mix(vec3(.95,.5,.12),vec3(.12,.5,.4),step(.5,h(vec2(floor(s+.5),5.))));c=mix(c,vec3(1.,.8,.4),smoothstep(.06,.03,abs(r-.42))*.8);float ld=step(.46,abs(fract(r*9.+id*.3)-.5))*.5+lead(uv*2.1,.22,fw)*.5;
   emit=mix(c*(.75+.5*vn(uv*7.))*.95*(1.-ld)*mix(1.,.16,day),vec3(0.),st);base=st*vec3(.5,.465,.40);}
- else if(k==41){float a=dot(w.xy,T.xy)*3.1+atan(N.y,N.x)*2.;float rd=1.-abs(2.*vn(vec2(a*2.6+.9*vn(vec2(a*1.1,w.z*.6)),w.z*.55))-1.);float g=.65*rd*rd+.25*vn(vec2(a*13.,w.z*1.3))+.15*fbm(vec2(a*2.,w.z*3.));base=mix(vec3(.042,.026,.020),vec3(.215,.130,.092),g);hh=.07*g*(1.-smoothstep(.02,.1,fw));N=bump(N,hh);base*=smoothstep(-.2,1.4,w.z)*.5+.5;base*=1.+.7*day;}
- else if(k==42){base=mix(vec3(.018,.036,.022),lf.rgb*vec3(.42,.52,.34),.75)*(.75+.5*vn(w.xy*.9+w.z));trans=.5;wrap=.45;shade=ao;}
+ else if(k==41){float a=dot(w.xy,T.xy)*3.1+atan(N.y,N.x)*2.;float rd=1.-abs(2.*vn(vec2(a*2.6+.9*vn(vec2(a*1.1,w.z*.6)),w.z*.55))-1.);float g=.65*rd*rd+.25*vn(vec2(a*13.,w.z*1.3))+.15*fbm(vec2(a*2.,w.z*3.));g=g*g*(3.-2.*g);base=mix(vec3(.030,.017,.013),vec3(.200,.098,.066),g);base=mix(base,vec3(.20,.18,.165),.3*smoothstep(.6,.95,g)*vn(vec2(a*3.,w.z*.25)));hh=.09*g*(1.-smoothstep(.02,.1,fw));N=bump(N,hh);base*=smoothstep(-.2,1.4,w.z)*.5+.5;base*=1.+.25*day;}
+ else if(k==42){base=mix(vec3(.016,.030,.024),lf.rgb*mix(vec3(.46,.40,.48),vec3(.50,.62,.36),par.x),.75)*(.75+.5*vn(w.xy*.9+w.z));trans=.5;wrap=.45;shade=ao;}
  else if(k==47){base=lf.rgb*vec3(.62,.85,.55);gloss=.16;sh=16.;wrap=.3;N=normalize(N+.55*(vec3(vn(wall*17.),vn(wall*17.+9.),.6)-.5));}
  else if(k==48){float f=fbm(w.xy*1.3);base=mix(vec3(.038,.070,.030),vec3(.078,.108,.046),f)*(.35+lf.g*2.1);ground=true;N=G=vec3(0.,0.,1.);}
  else if(k==43){vec2 q=abs(N.z)>.6?w.xy:vec2(dot(w.xy,T.xy),w.z);float lv=0.,m1=0.;for(int i=0;i<2;i++){vec2 p=q*(i==0?23.:37.)+float(i)*7.3,id=floor(p);float best=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 g=id+vec2(x,y),c=p-g-vec2(h(g),h(g+31.))*.8-.1;float an=h(g+7.)*6.28;c=mat2(cos(an),sin(an),-sin(an),cos(an))*c;float l=(1.-smoothstep(.35,.62,length(c*vec2(1.,1.75))))*(.35+.65*h(g+3.));best=max(best,l);}lv=max(lv,best*(i==0?1.:.75));}float fr=smoothstep(.02,.07,fw);lv=mix(lv,.5+.25*(vn(q*9.)-.5),fr);base=mix(vec3(.008,.019,.009),vec3(.060,.112,.040),lv)*(.75+.5*fbm(q*2.1));hh=.022*lv*(1.-smoothstep(.015,.06,fw));N=bump(N,hh);gloss=.12;sh=14.;wrap=.25;shade=.55+.45*smoothstep(0.,.7,w.z);}
@@ -4590,7 +4694,7 @@ void main(){
   if(rev){base=vec3(.46,.43,.37)*(.7+.4*fbm(wall*5.))*.55;if(k==46)emit=vec3(.10,.065,.03);}
   else{float ld=par.z<0.?0.:max(lead(q,.145,fw),smoothstep(.062,.05,mx)*.9);float id=h(floor(vec2(q.x+q.y*.62,q.x-q.y*.62)/.145));vec3 rf=reflect(-V,normalize(N+.035*(vec3(id,h(vec2(id,3.)),.5)-.5)));float fr=.08+.6*pow(1.-max(dot(V,N),0.),3.);base=vec3(.02);
    vec3 rs=sky(rf,0.);if(day>.5)rs=mix(vec3(.10,.10,.09),rs,smoothstep(-.1,.35,rf.z+.06*vn(q*3.)));if(k==46)emit=room(q,W,H,abs(par.z),rr)*(.9+.12*id)*(1.-.86*ld)*winK+rs*fr*mix(.5,1.,day);else emit=(rs*(.30*mix(1.,.5,day)+fr)+vec3(.010,.010,.014))*(1.-.7*ld);if(k==45||day>.5){gloss=.5;sh=70.;}}}
- wet*=wetK;if(day>.5){if(k==31)base*=lawn?2.7:1.22;else if(k==42)base*=vec3(2.15,1.95,1.75);else if(k==43)base*=2.3;else if(k==48)base*=1.75;else if(k==47)base*=.8;else if(k==51)base*=2.2;}
+ wet*=wetK;if(day>.5){if(k==31)base*=lawn?2.1:1.22;else if(k==42)base*=vec3(1.3,1.25,1.35);else if(k==43)base*=1.7;else if(k==48)base*=1.5;else if(k==47)base*=.8;else if(k==51)base*=1.9;}
  // ---- light ----
  vec3 col,sp=vec3(0.),d;float mo=moonlit(w,G);vec3 mc=MOONC*(ground?.66:.98);
  
@@ -4616,7 +4720,9 @@ const worldPr=program(worldVS,worldFS),mirrorPr=program(worldVS,"#define MIRROR\
 const depthPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec2 c;layout(location=3) in vec2 d;invariant gl_Position;uniform mat4 vp;out vec2 uv;flat out int k;void main(){uv=c;k=int(d.x+.5);gl_Position=vp*vec4(a,1.);}`,
 `in vec2 uv;flat in int k;uniform sampler2D leaf;uniform float cut;out vec4 frag;void main(){if(cut>.5&&texture(leaf,uv).a<.4)discard;frag=vec4(1.);}`);
 const skyPr=program(`layout(location=0) in vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,.99999,1.);}`,`in vec2 q;uniform vec3 fx,fy,fz,HILL;out vec4 frag;${NOISE}${SKY}
-void main(){vec3 rd=normalize(fz+fx*q.x+fy*q.y);vec3 c=sky(rd,1.);float az=atan(rd.y,rd.x),hill=.045+.05*fbm(vec2(az*2.6,2.))+.02*fbm(vec2(az*21.,5.));c=mix(HILL,c,smoothstep(hill-.004,hill+.004,rd.z));frag=vec4(c,1.);}`);
+void main(){vec3 rd=normalize(fz+fx*q.x+fy*q.y);vec3 c=sky(rd,1.);float az=atan(rd.y,rd.x);
+ for(int l=0;l<2;l++){float fq=l==0?34.:52.,s=az*fq+float(l)*17.3,id=floor(s),fx=fract(s)-.5,ht=(l==0?.16:.24)+.07*h(vec2(id,float(l)))+.05*fbm(vec2(az*2.6,float(l)*3.)),tip=ht-abs(fx)*(.10+.07*h(vec2(id,4.)))-.02*abs(sin(fx*40.+id));
+  float base_=.05+.03*fbm(vec2(az*3.,7.)),top=max(tip,base_);vec3 hc=l==0?mix(HILL,c,.38):HILL*(.82+.18*vn(vec2(az*300.,rd.z*40.)));c=mix(hc,c,smoothstep(top-.003,top+.003,rd.z));}frag=vec4(c,1.);}`);
 const charVS=`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
 uniform mat4 vp,model;uniform vec4 B[57];out vec3 w,n,rest;out vec2 uv;flat out int k;
 void main(){vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int j=int(bi[i])*3;r0+=bw[i]*B[j];r1+=bw[i]*B[j+1];r2+=bw[i]*B[j+2];}
@@ -4639,15 +4745,24 @@ in vec3 w,n,o,cl;flat in int k;uniform vec3 paint;uniform float mir,lit,blink,cl
 ${NOISE}${SKY}${LIGHT}
 // what the polish reflects: the sky, the dark line of trees and walls, and the lamps
 vec3 env(vec3 r,float rough){float hz=.16+.10*fbm(vec2(atan(r.y,r.x)*3.,1.));vec3 c=mix(mix(vec3(.018,.02,.026),vec3(.12,.13,.10),day),sky(r,0.)*mix(1.5,1.,day),smoothstep(hz-.06-rough,hz+.06+rough,r.z));return r.z<0.?mix(c,vec3(.03,.03,.033),smoothstep(0.,-.15,r.z)):c;}
+// cars-shade: what the one car material needs from the yard (see racekit/carmat.js)
+#define CMG 2.4
+#define CM_NL 15
+vec3 cEnv(vec3 R,float r){return env(R,r)*1.3;}
+vec3 cIrr(vec3 N){return ambient(N)*1.1*CMG;}
+vec3 cKey(int j,vec3 w,vec3 N,out vec3 Ld){Ld=MOON;if(j==14)return MOONC*moonlit(w,N)*CMG;
+ if(lampK<=0.)return vec3(0.);ivec2 c=cellAt(w.xy);int i;if(j<12){i=pick(c,j);if(i>=NL)return vec3(0.);}else{if(spot.w<=0.)return vec3(0.);i=NL-14+j;}
+ float z=zone(LB[i],w.xy);if(z<=0.)return vec3(0.);vec3 l=L[i].xyz-w;float r2=dot(l,l);if(r2>225.)return vec3(0.);Ld=l*inversesqrt(r2);return LC[i]*atten(L[i].w,r2)*z*cone(i,Ld)*lampK*CMG;}
+${CARMAT_CORE}
 void main(){if(mir>.5&&w.z<.0)discard;
- vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);float gloss=.06,sh=20.,F0=0.,ro=.25,al=1.;
- if(k==4){base=paint.x>=0.?paint:paint.y>.5?base*(1.-paint.z):base*vec3(.92,.76,.58);F0=.05;gloss=.55;sh=90.;ro=.02;}else if(k==5){base=vec3(.02,.04,.06);F0=.07;gloss=.9;sh=140.;ro=0.;al=clear>.5?.22+.41*pow(1.-clamp(dot(N,V),0.,1.),3.):.84;}
- else if(k==2){base=vec3(.50,.51,.55)*(.8+.4*h(floor(o.xy*60.)));F0=.35;gloss=.9;sh=60.;ro=.05;}   // the race's own silver rimselse if(k==3){base*=.6;F0=.25;gloss=.6;sh=30.;}else if(k==6){base*=.6;F0=.06;gloss=.6;sh=80.;emit=vec3(1.,.05,.02)*lit*1.4*smoothstep(.0,.4,cl.r);}
- else if(k==7){F0=.12;gloss=.9;sh=90.;bool am=cl.r>cl.b*1.8;emit=am?vec3(1.,.45,.05)*blink*2.2:vec3(1.,.92,.76)*lit*2.1;}else if(k==1){base*=.8;gloss=.12;}
+ vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;float al=1.;
+ if(k==5)al=clear>.5?.22+.41*pow(1.-clamp(dot(N,V),0.,1.),3.):.84;
  // the night's rain, standing in beads on the paint and glass
  if((k==4||k==5)&&length(eye-w)<7.){vec2 q=(abs(N.z)>.5?o.xy:vec2(o.x+o.y,o.z))*95.;vec2 i=floor(q),f=fract(q)-.5;float s=h(i),r=.12+.26*h(i+9.);vec2 c=f-(vec2(h(i+3.),h(i+5.))-.5)*.4;float dd=length(c);if(wetK>.2&&s>.62&&dd<r){vec3 tn=vec3(c/r,0.)*.22*smoothstep(7.,3.,length(eye-w));N=normalize(N+(abs(N.z)>.5?tn:vec3(tn.x,tn.x,tn.y)));}}
- vec3 sp;vec3 d=lights(w,N,V,sh,.1,0,sp)+cabinLight(w,N);float mo=moonlit(w,normalize(n)),fr=F0+(1.-F0)*pow(1.-max(dot(N,V),0.),5.)*(F0>0.?.85:.12);float ao=smoothstep(-.05,.45,w.z)*.75+.25;
- vec3 r=reflect(-V,N),col=base*(ambient(N)*1.1*ao+MOONC*1.0*mo+d*ao)+env(r,ro)*fr*ao*1.3+sp*gloss*1.5+emit+MOONC*pow(max(dot(r,MOON),0.),sh*2.)*gloss*step(.01,mo)*1.6;
+ // cars-shade: the one car material (racekit/carmat.js, here as carmat.js), lit by the yard's own lamps, moon, sky and ambient
+ bool own=paint.x<0.&&paint.y<.5;vec3 b0=k==4?(paint.x>=0.?paint:paint.y>.5?cl*(1.-paint.z):cl):cl;bool amb=cl.r>cl.b*1.8;
+ vec3 col=cmSurface(k,b0,N,V,w,o,own&&k==4?1.:0.,k==7&&amb?0.:lit,0.,k==5?1.:cmAO(o,N.z,vec4(1.106,-1.165,.318,.7),k),al)+cabinLight(w,N)*cmLin(b0)*.6;
+ if(k==7&&amb)col+=cmLin(cl)*blink*2.2;
  frag=vec4(air(col,w),al);}`);
 const carDepth=program(carVS,BLANK);
 const glowPr=program(`layout(location=0) in vec2 a;uniform mat4 vp;uniform vec3 pos,rt,upv;uniform float size;out vec2 q;void main(){q=a;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*size,1.);}`,

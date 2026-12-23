@@ -17,7 +17,7 @@ const RS={t0:SC.y0-SC.t1,t1:SC.y0-SC.t0,fin:SC.fin,stop:SC.fin+70};
 // lets him by and takes it back; from `free` the better rider wins. Tuned with pilot.js.
 const DUEL={free:2900,pace:.955,mercy:0,chase:0,m:1,script:[[0,6],[160,12],[700,16],[1300,14],[1640,12],[1760,12],[1860,-2],[2150,8],[2450,-6],[2700,-4],[2900,4]]};
 const ROUTE={id:'scorpio',title:'SCORPIO',place:'Orpheus',when:'S A T U R D A Y    1 0 : 4 0   P M',region:'PORT AURELIA    /    OCTOBER 2006',length:SC.fin,mode:'race',sky:'night',player:'bike',color:'#0b0b0d',
- opponents:[{name:'Scarlett',kind:'bike',color:'#9e0d14',grid:[6,-1.6],lane:-1.2,amp:.9,duel:DUEL}],
+ ride:'f4',opponents:[{name:'Scarlett',kind:'bike',mesh:'f4',color:'#9e0d14',grid:[6,-1.6],lane:-1.2,amp:.9,duel:DUEL}],
  // the people on the bikes (castkit/race.py): Scarlett, and Eli in his black tie without the tie (elibt, put on the player's bike in scorpio.js).
  // Both are packed as people (pack.py: people:true and these drivers). `rider` is written !0 so that pack.py does not also pack the kit's
  // own player rider (elirider, about 1 MB), which this road never shows; the page still reads rider as true.
@@ -25,7 +25,7 @@ const ROUTE={id:'scorpio',title:'SCORPIO',place:'Orpheus',when:'S A T U R D A Y 
  // on foot in and outside Orpheus before the race (story.js): Eli in black tie (the tie on, x_eli; at the kerb the tie off and Scarlett's gloves on,
  // l_eli), Leonardo, Bianca and Scarlett as Leo's page has them (../leo/cast.py), the maitre d' (valet), four diners; Bianca's Maserati at the kerb
  walkers:[{driver:'x_eli'},{driver:'l_eli'},{driver:'l_leonardo'},{driver:'l_bianca'},{driver:'l_scarlett'},{driver:'valet'},{driver:'f_m3'},{driver:'f_m7'},{driver:'f_w3'},{driver:'f_w5'}],
- kerb:[{mesh:'tourer'}],
+ kerb:[{mesh:'gransport'}],
  stop:RS.stop,
  corner:800,half:s=>halfR(s),startX:1.5,fog:170,sight:17,checkpoints:[700,RS.t0,RS.t1,3360],
  sections:[[0,'Orpheus'],[200,'Canal Street'],[670,'Carrier Way'],[1100,'Refinery Road'],[RS.t0,'The Coal Road Tunnel'],[RS.t1,'North Yard'],[2700,'Container Terminal 5'],[3430,'Slip Road'],[3640,'Kessler Street'],[4205,'Union Street'],[4340,'City Hall']],
@@ -372,11 +372,18 @@ void main(){
   a=f;c=mix(vec3(1.,.28,.04),vec3(1.,.8,.4),clamp(f*1.1,0.,1.));}
  a*=co.a;frag=vec4(c*a,cover*co.a);}`);
 const skyPr=program(full,`in vec2 uv;uniform sampler2D road;uniform vec3 f,r,t;uniform float time;out vec4 frag;${glAir}
+float skH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.55);}
+float skN(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(skH(i),skH(i+vec2(1.,0.)),q.x),mix(skH(i+vec2(0.,1.)),skH(i+1.),q.x),q.y);}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);
  vec3 c=haze(vec3(d.xy,max(0.,d.z)));
- // low cloud, lit from below by the city
- if(d.z>.015){vec2 p=d.xy/(d.z+.12);float n=textureLod(road,p*.021+time*.0003,3.5).r*.62+textureLod(road,p*.055+.4,3.).r*.38;float m=smoothstep(.40,.60,n);
-  vec3 cl=mix(vec3(.016,.021,.044),vec3(.050,.042,.048)+haze(vec3(d.xy,.05))*.62,m);c=mix(c,cl,smoothstep(.02,.30,d.z));}
+ // (fix-night, polish 23 Dec) the sodium haze stays at the horizon; above it the night is Friday's deep blue (../keep-up's sky), not a flat brown
+ // overcast: the clouds were the road texture at a blurred mip (all but even); now broken low cloud, its bellies lit by the city, stars in the gaps
+ vec3 hi=vec3(.034,.05,.118)*(1.+.25*air.y);
+ if(d.z>.0){vec2 p=d.xy/(d.z+.12)*.55+vec2(time*.004,0.);float n=.5*skN(p)+.25*skN(p*2.03+3.1)+.125*skN(p*4.1+7.7)+.0625*skN(p*8.3+1.3);
+  float m=smoothstep(.40,.62,n),e=smoothstep(.34,.46,n)*(1.-smoothstep(.5,.64,n));vec3 lo=haze(vec3(d.xy,.05));
+  vec3 cl=mix(hi,vec3(.05,.048,.066)+lo*.8,m)+lo*.3*e;
+  vec2 g=floor(d.xy/(d.z+.35)*420.);float st=step(.9965,skH(g))*(1.-m)*smoothstep(.12,.4,d.z)*(1.-.6*air.x);
+  c=mix(c,cl,smoothstep(.02,.32,d.z))+vec3(.55,.6,.75)*st;}
  frag=vec4(c,1.);}`);
 
 // ---------- geometry store ----------
@@ -486,7 +493,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
  };
  if(deep){
   gl.bindFramebuffer(gl.FRAMEBUFFER,mirrorFb);gl.viewport(0,0,640,360);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  pass(mm(VP,[1,0,0,0,0,1,0,0,0,0,-1,0,0,0,2*plane,1]),plane,300);
+  pass(mm(VP,[1,0,0,0,0,1,0,0,0,0,-1,0,0,0,2*plane,1]),plane,300);if(typeof mirrorFleet==='function')mirrorFleet([0,0,1,plane]);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height);
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,textures.mirror);gl.generateMipmap(gl.TEXTURE_2D)
  }

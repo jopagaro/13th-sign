@@ -125,8 +125,8 @@ function trail(pts){const out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b
 // The cars stand at CRABPOT.park + 3, 9, 15, 21 (Tripp, Eli, Sebastian, Charlie), x about 6.8, nose along the road; Brooks gets in on the kerb side
 function leavePaths(){const P=CRABPOT.park,T=P+3,E=P+9,B=P+15,C=P+21,t0=CRABPOT.table[0];
  return {SEBASTIAN:[[B+3.0,10.9],[B+3.0,8.3],[B+3.0,5.0],[B+.4,5.0]],
-  ELI:[[E+5.2,10.6],[E+3.0,8.3],[E+3.0,5.0],[E+.4,5.0]],
-  CHARLIE:[[C+3.0,10.9],[C+3.0,8.3],[C+3.0,5.0],[C+.4,5.05]],
+  ELI:[[t0,10.2],[E+3.0,8.3],[E+3.0,5.0],[E+.4,5.0]],                          // a step back off the table first: the planters (fix-clipping)
+  CHARLIE:[[t0+.9,10.2],[C+3.0,10.2],[C+3.0,8.3],[C+3.0,5.0],[C+.4,5.05]],
   TRIPP:[[t0-2.6,14.4],[t0-3.0,10.6],[T+3.0,8.5],[T+3.0,5.0],[T+.4,5.0]],
   BROOKS:[[t0-2.6,14.6],[t0-3.4,10.9],[T+1.4,8.5],[T+.4,8.3]]}}
 // the cars' ways out: Tripp and Sebastian round in the street and back towards the finish; Eli and Charlie out past the car in front and on along the shore

@@ -225,7 +225,7 @@ function dchair(){for(const sx of [-1,1])for(const sy of [-1,1])tube([[sx*.19,sy
 function gilt(){for(const sx of [-1,1])for(const sy of [-1,1])tube([[sx*.18,sy*.18,sy<0?.9:.44],[sx*.19,sy*.2,0]],.012,BRS,{sides:5});box(-.2,-.2,.42,.2,.2,.45,BRS);blob(0,0,.47,.19,.19,.03,SILK,{e1:.5,u:3});
  for(const z of [.6,.75,.89])box(-.18,-.19,z,.18,-.17,z+.025,BRS);for(const x of [-.09,0,.09])box(x-.008,-.188,.6,x+.008,-.172,.9,BRS);solid(-.2,-.2,.2,.2)}
 function stand(){for(let i=0;i<3;i++){const a=i/3*2*PI+.5;tube([[0,0,.3],[cos(a)*.24,sin(a)*.24,.01]],.007,LAQ,{sides:4})}tube([[0,0,.3],[0,0,.92]],.008,LAQ,{sides:5});
- const D=(y0,z0,y1,z1,w,m,uv)=>quad([-w,y0,z0],[w,y0,z0],[w,y1,z1],[-w,y1,z1],m,uv);D(.05,.80,-.09,1.01,.17,LAQ);D(.07,.805,.05,.80,.17,LAQ);D(.053,.812,-.08,1.0,.145,PIC,cell(4));solid(-.1,-.1,.1,.1,1)}
+ const D=(y0,z0,y1,z1,w,m,uv)=>quad([-w,y0,z0],[w,y0,z0],[w,y1,z1],[-w,y1,z1],m,uv);D(.05,.80,-.09,1.01,.17,LAQ);D(.07,.805,.05,.80,.17,LAQ);D(.053,.812,-.08,1.0,.145,PIC,cell(4));solid(-.2,-.2,.2,.2)}   // (fix-clipping) the tripod and desk block him (was walk-through)
 
 // ---------- plants ----------
 function leaf(a,b,wd,u=rnd(),m=LEAF){const d=sub(b,a);let s=cross(d,[0,0,1]);if(hypot(...s)<1e-5)s=[1,0,0];s=norm(s);const q=[a[0]+d[0]*.4,a[1]+d[1]*.4,a[2]+d[2]*.4];quad(a,[q[0]+s[0]*wd,q[1]+s[1]*wd,q[2]+wd*.25],b,[q[0]-s[0]*wd,q[1]-s[1]*wd,q[2]+wd*.25],m,[u,0,u,0])}
@@ -460,6 +460,10 @@ const COURSES=[0,1,2].map(c=>xr(DINE,()=>COURSE===c,()=>{for(let i=0;i<14;i++){i
  if(c===0){lathe(x,y,[[0,z],[.055,z],[.095,z+.04],[.1,z+.046],[.088,z+.046],[0,z+.034]],CER,{seg:18,u:0,v:.8});lathe(x,y,[[0,z+.036],[.088,z+.036]],CER,{seg:18,u:9,v:.25})}
  else if(c===1){const a=i<6?0:i<12?PI:PI/2;blob(x,y,z+.012,.08,.032,.014,CER,{u:8,v:.35,rz:a});blob(x+.03,y+.04,z+.012,.022,.016,.01,CER,{u:9,v:.4});blob(x-.04,y-.035,z+.01,.03,.02,.008,CER,{u:4,v:.2})}
  else{blob(x-.025,y+.01,z+.02,.05,.04,.022,CER,{u:5,v:.45});for(const [dx,dy] of [[.045,-.03],[.04,.03]])blob(x+dx,y+dy,z+.016,.022,.02,.018,CER,{u:9,v:.3});blob(x-.01,y-.055,z+.008,.045,.018,.01,CER,{u:4,v:.2})}}}));
+// fix-props: Mrs. Thayer's clutch on the cloth by her plate until she takes it up for the list; the headmaster's coupe once he has put it down
+let CLUTCH=0,PGLASS=0;
+xr(DINE,()=>CLUTCH===1,()=>{const [x,y]=PLATE(4);place(x+.02,y-.29,0,()=>{blob(0,0,.02,.088,.052,.019,CER,{e1:.3,e2:.35,u:1,v:.55,nu:14,nv:8});box(-.08,.046,.006,.08,.054,.034,BRS);for(const s of [-1,1])blob(0,.06,.02+s*.0045,.0055,.0065,.0045,BRS,{nu:6,nv:4})},PZT-.012)});
+xr(DINE,()=>PGLASS===1,()=>{const [x,y]=PLATE(5);place(x-.1,y+.25,0,()=>lathe(0,0,[[0,0],[.03,0],[.004,.008],[.004,.08],[.042,.11],[.046,.125]],CRY,{seg:10,u:.5}),PZT-.012)});
 // the bear: large, old, brown, and dressed for dinner. Third from the end, at Eli's left
 const BEAR=1;{const q=PLACES[BEAR];place(q.x,q.y,-q.h,()=>{const f=(x,y,z,a,b,c,o={})=>blob(x,y,z,a,b,c,FUR,{nu:20,nv:14,...o}),z=.44;f(0,-.05,z+.22,.17,.14,.22);f(0,-.03,z+.53,.135,.125,.125);f(0,.085,z+.49,.065,.065,.05,{u:1});for(const s of [-1,1]){f(s*.105,-.04,z+.645,.05,.025,.05);f(s*.105,-.018,z+.645,.030,.012,.030,{u:1});f(s*.175,.04,z+.28,.055,.15,.055,{rx:.55,rz:-s*.25});f(s*.10,.17,z+.07,.07,.18,.07);f(s*.10,.35,z+.09,.062,.035,.075,{u:1});blob(s*.045,.085,z+.565,.011,.008,.012,CER,{u:1,v:1,nu:8,nv:6})}blob(0,.148,z+.51,.018,.012,.013,CER,{u:1,v:.7,nu:10,nv:6});
  // a white napkin round his neck
@@ -467,6 +471,8 @@ const BEAR=1;{const q=PLACES[BEAR];place(q.x,q.y,-q.h,()=>{const f=(x,y,z,a,b,c,
 
 // ---------- where the player may go ----------
 const inStair=(x,y,m=0)=>{const r=hypot(x-SCX,y-SCY),p=(atan2(y-SCY,x-SCX)+2*PI)%(2*PI);return r>R0+.28-m&&r<R1-.22+m&&p>F1-.02&&p<F0+7*D2R};
+// (fix-clipping) the fronds of the palms at body height (the probe's clip cells round each palm, +.1)
+BOXES.push([-2.55,4.8,-1.45,5.8],[-3.45,3.6,-2.95,4.8],[-3.55,17.0,-.65,19.1],[-5.25,17.7,-3.85,19.1],[-6.15,8.6,-4.95,10.0],[9.55,6.9,10.65,7.9]);   // (the end chair stays open on purpose: story.js 'Mr. Beaumont's chair')
 const AREAS=[[-1.85,.45,4.1,7.6],[-1.0,7.3,2.6,8.9],[-6.1,8.7,6.1,19.0],[4.0,4.95,7.5,6.05],[7.4,3.0,11.6,7.8],[6.0,10.95,7.3,13.45],[7.2,10.0,10.9,14.4],[-4.0,6.05,-2.7,7.8]];
 const inA=(x,y)=>inStair(x,y)||hypot(x-SCX,y-SCY)<R0-.4||AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]);
 BOXES.push([-4.6,5.5,-2.05,8.25]);
@@ -474,7 +480,9 @@ function floorZ(x,y){const r=hypot(x-SCX,y-SCY),p=(atan2(y-SCY,x-SCX)+2*PI)%(2*P
  if(x>-4.5&&x<-2.3&&y>5.75&&y<8.3&&p<F1)return UZ;if(x>6.5&&y>9.5&&y<14.9)return .3;if(x>6.2&&y>10.6&&y<13.8)return .15;return 0}
 // where the camera may be: [x0,y0,z0,x1,y1,z1] boxes, plus the stair well above the flight
 const CAM=[[-2.0,.3,0,4.25,7.75,2.6],[-3.2,3.1,0,-1.9,5.4,2.6],[-1.1,7.6,0,2.7,8.7,2.6],[-4.1,8.6,0,6.25,19.1,6.0],[-6.2,8.6,0,-4.0,19.1,2.75],[4.2,4.9,0,7.3,6.1,2.25],[7.3,2.9,0,11.7,7.9,2.55],[6.2,10.9,.3,7.2,13.5,2.6],[6.95,9.9,.5,11.0,14.5,3.05],[-4.2,5.95,UZ+.3,-2.5,8.1,6.0]];
-const inC=(x,y,z)=>!(z<2.3&&(props.blocks(x,y,z,.12)||z<1.05&&BOXES.some(b=>x>b[0]+.2&&x<b[2]-.2&&y>b[1]+.2&&y<b[3]-.2)))&&(CAM.some(a=>x>=a[0]&&x<=a[3]&&y>=a[1]&&y<=a[4]&&z>=a[2]&&z<=a[5])||DOORS[0].a>.6&&x>-.85&&x<.85&&y>-3.2&&y<.2&&z>.3&&z<2.6)||(inStair(x,y,.12)&&z>floorZ(x,y)+.3&&z<6.1);
+// (fix-clipping) headroom over the stair for the camera: the open well (F1..FL) goes up to the 6.3 m ceiling; the foot of the flight is under the hall ceiling (3.0) and the lintel at FL
+const stairTop=(x,y)=>{const p=(atan2(y-SCY,x-SCX)+2*PI)%(2*PI);return p>F1-.05&&p<FL-.12?6.0:HC-.32};
+const inC=(x,y,z)=>!(z<2.3&&(props.blocks(x,y,z,.12)||z<1.05&&BOXES.some(b=>x>b[0]+.2&&x<b[2]-.2&&y>b[1]+.2&&y<b[3]-.2)))&&(CAM.some(a=>x>=a[0]&&x<=a[3]&&y>=a[1]&&y<=a[4]&&z>=a[2]&&z<=a[5])||DOORS[0].a>.6&&x>-.85&&x<.85&&y>-3.2&&y<.2&&z>.3&&z<2.6)||(inStair(x,y,.12)&&z>floorZ(x,y)+.3&&z<stairTop(x,y));
 // ---------- vertex ranges: room by room, then the floors, the mirrors and the door leaves, so that each can be drawn on its own ----------
 const reflect=(n,d)=>{const [a,b,c]=n;return new Float32Array([1-2*a*a,-2*a*b,-2*a*c,0,-2*a*b,1-2*b*b,-2*b*c,0,-2*a*c,-2*b*c,1-2*c*c,0,-2*d*a,-2*d*b,-2*d*c,1])};
 const planes=[{floor:1,n:[0,0,1],d:0,parts:[]},...mirrors];const ZR=[];let hallCount=0;
@@ -531,7 +539,8 @@ float rc(vec2 p,vec4 r){vec2 d=min(p-r.xy,r.zw-p);return min(d.x,d.y);}
 // distance in from the nearest wall of whichever room the point is in (for darkening floors and ceilings toward the walls)
 float edge(vec2 p){float e=max(max(rc(p,vec4(-6.5,8.3,6.5,19.5)),rc(p,vec4(-1.3,6.4,2.9,10.))),max(rc(p,vec4(3.,4.6,8.5,6.4)),rc(p,vec4(7.,2.6,12.,8.2))));
  e=max(e,max(rc(p,vec4(6.8,9.6,11.3,14.8)),rc(p,vec4(5.,10.6,8.,13.8))));return max(e,max(rc(p,vec4(-2.1,0.,4.5,8.)),3.56-length(p-vec2(-1.6,4.4))));}
-// Port Aurelia from the back windows: painted once (paintCity), looked up by direction. The windows face +y; the bridge lies a little to the right
+// The bay from the back windows, over the Heights' roofs and the ferry hall (the house is in Harbour Heights, its back to the south): painted once
+// (paintCity), looked up by direction. The windows face +y (south); Ascension Bridge lies close on the left, the mountain across the water
 vec3 sky(vec3 D){if(D.y<.02)return vec3(.03,.03,.08);float az=atan(D.x,D.y)*57.29578+83.,el=atan(D.z,length(D.xy))*57.29578-1.5;vec3 c=texture(city,vec2((az+75.)/240.,(34.-el)*(1024./240.*4.)/1024.)).rgb;return c*c*1.25+c*.10;}
 void main(){
  if(dot(vec4(w,1.),clip)<0.)discard;if(mode==3){frag=vec4(0.,0.,0.,1.);return;}
@@ -604,11 +613,13 @@ const glowVao=gl.createVertexArray();gl.bindVertexArray(glowVao);gl.bindBuffer(g
 const b64=s=>{if(typeof s!=='string')return s;const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a},info={dur:{}};
 const WALK=1.35,RUN=4.0,ease=(k,dt)=>1-exp(-k*dt);let clock=0;
 /*#crowd.js*/
+/*#npcstep.js*/
+/*#steer.js*/
 const dress=(m,n)=>womanLook({model:m,...CROWD[m].info.looks[n]});
 function makeChar(x,y,h,l){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...l}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
-function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
- c.ph+=dt*max(v,.35)/strideW(wr,c);c.idle+=dt/durOf(c);c.mixT=min(1,(c.mixT??1)+dt*3);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
+// motion-npc-clubs: everyone's step is NPC.step (../people/npcstep.js): phase by distance only, shorter steps when slow, clip fades on any clip change, own idle rates, heads turned to c.heed
+function animate(c,dt){NPC.step(c,dt)}
 // change what someone is doing without a jump
 function play(c,clip){if(c.clip===clip)return;c.clip0=c.clip;c.idle0=c.idle;c.clip=clip;c.idle=0;c.mixT=0}
 /*#cast.js*/
@@ -634,7 +645,8 @@ function makeCoat(set,outfit,col,o={}){const S=CROWD[set],I=S.info,D=set==='f'?D
 function drawCoat(k,u){const C=k.coat,S=CROWD[k.model];gl.bindVertexArray(C.vao);gl.uniform1f(u.fem,S.fem);if(u.trousers)gl.uniform3fv(u.trousers,C.col);gl.drawElements(gl.TRIANGLES,C.count,gl.UNSIGNED_INT,0);gl.uniform1f(u.fem,0)}
 // the pose someone is drawn in: their clip, and on top of it an arm put somewhere: for someone eating (k.eat), the fork from the plate to the mouth and
 // back; for someone reaching (k.reach), a hand to a point in the room (a pan of the scales, somebody's hand) and back
-function poseOf(k){setPoseW(k);if(k.eat)eatArm(k);if(k.reach&&k.reach.length)reachArms(k)}
+function poseOf(k){NPC.pose(k);if(k.eat)eatArm(k);   // motion-npc-clubs: clips blended as rotations, head turned to k.heed
+if(k.reach&&k.reach.length)reachArms(k)}
 // An arm is reached, not aimed: the wrist is put where the hand's working point must be (two bones, shoulder to elbow to wrist, the elbow kept out and
 // down where it hangs), then the hand is turned so that point is on the goal. The working point is the middle of the grip, or the tines of a fork held
 // the way heldBuild() draws FORKG (turn .3: out of the fist, .105 beyond the grip). Everything is in the model's own space (it faces -y, its right is -x).
@@ -689,6 +701,18 @@ const KEYG=holdable(()=>carKey(9,1,1.0,1));   // his: tan leather, so it reads a
 // hers: dark leather, and a silver tag on the ring
 const KEYT=holdable(()=>{carKey(2,1,1.0,1);lathe(-.058,0,[[0,-.0012],[.014,-.0012],[.014,.0012],[0,.0012]],SILV,{seg:14})});
 const FORKG=holdable(()=>{tube([[-.09,0,0],[.04,0,0],[.075,0,.006]],t=>.0045-.0015*t,SILV,{sides:6});for(const y of [-.008,-.003,.003,.008])tube([[.072,y*.8,.005],[.11,y,.004]],.0013,SILV,{sides:4})});
+// fix-props: what the dinner talks about. (Here x is out of the fist, y through the palm, z along the fingers.)
+// Mrs. Thayer's four pages: folded once, fanned a little, her list of colours down the outer sheet in blue-black ink
+const PAGESG=holdable(()=>{for(let i=0;i<4;i++){const o=i*.0018,f=i*.005;bx(-.03+f,-.0035+o,-.07+f*.4,.15+f*.5,-.0027+o,.06-f*.3,CER,10,.12)}
+ for(const s of [-1,1]){const y=s<0?-.0038:.0038+.0054;for(let j=0;j<10;j++){const z=.045-j*.0105,L=.025+((j*37+(s>0?11:0))%5)*.011;bx(-.012,y-.0002,z,-.012+L,y+.0002,z+.0032,CER,7,.1);if(j%3!==1)bx(L-.004,y-.0002,z,L+.022,y+.0002,z+.0032,CER,7,.1)}}});
+// her very small handbag: black satin, a gilt frame with a kiss-lock, held by its body
+const clutchBody=()=>{blob(.06,0,0,.088,.019,.052,CER,{e1:.3,e2:.35,u:1,v:.55,nu:14,nv:8});box(-.028,-.008,.046,.148,.008,.054,BRS);for(const s of [-1,1])blob(.06,s*.0045,.06,.0055,.0045,.0065,BRS,{nu:6,nv:4})};
+const CLUTCHG=holdable(clutchBody);
+// Mrs. Beaumont's scarf out of his jacket: navy silk with a gold border, gathered in the hand
+const SCARFG=holdable(()=>{for(const [x,z,r] of [[.01,0,.034],[.05,-.012,.03],[.085,.01,.026],[-.02,.012,.024]])blob(x,0,z,r,.022,r*.8,CER,{u:7,v:.5,nu:10,nv:6});tube([[-.03,-.018,.02],[.02,-.024,-.018],[.07,-.02,.02],[.11,-.012,-.004]],.0045,BRS,{sides:4});
+ tube([[.1,.004,.0],[.13,.01,-.04],[.15,.006,-.1]],t=>.016-.006*t,CER,{sides:6,u:7,v:.5})});
+// the headmaster's champagne: a coupe, held by the stem (its foot toward the little finger, the bowl up out of the fist)
+const COUPEG=(()=>{const g=holdable(()=>lathe(0,0,[[0,0],[.03,0],[.004,.008],[.004,.08],[.042,.11],[.046,.125]].map(([r,z])=>[r,z-.045]),CRY,{seg:10,u:.5}));for(let i=0;i<g.length;i+=9){const x=g[i],z=g[i+2],nx=g[i+3],nz=g[i+5];g[i]=z;g[i+2]=-x;g[i+3]=nz;g[i+5]=-nx}return g})();
 // hand: which hand, at: [out of the fist, along the fingers, through the palm] from the middle of the grip, turn: about the fingers
 function grip(k,g,o={}){const h={k,g,hand:o.hand||'R',at:o.at||[0,0,0],turn:o.turn||0,tilt:o.tilt||0,s:o.size||1,pinch:o.pinch||0};HELD.push(h);return h}
 const ungrip=h=>{const i=HELD.indexOf(h);if(i>=0)HELD.splice(i,1)};
@@ -720,31 +744,42 @@ function paintCity(){const W=4096,H=1024,P=W/240,c=document.createElement('canva
  for(let i=0;i<900;i++){x.fillStyle=`rgba(${pick(LIT)},${R(.15,.7)})`;x.fillRect(R(0,W),HZ-R(1,26),1.4,1.4)}
  // a building: body, its own faint light from below, lit windows
  const tower=(px,pb,w,hh,body,cw,ch,p,al,hue)=>{g=x.createLinearGradient(0,pb-hh,0,pb);g.addColorStop(0,body);g.addColorStop(1,hue||body);x.fillStyle=g;x.fillRect(px,pb-hh,w,hh);const warm=r()<.7;for(let wy=pb-hh+ch*.8;wy<pb-ch*.3;wy+=ch){const floor_=r()<.08?1.7:1,dark=r()<.12;if(dark)continue;for(let wx=px+cw*.45;wx<px+w-cw*.7;wx+=cw)if(r()<p*floor_){x.fillStyle=`rgba(${warm?LIT[floor(r()*3)]:LIT[2+floor(r()*3)]},${al*R(.25,1)})`;x.fillRect(wx,wy,cw*.58,ch*.5)}}};
- for(let k=0;k<4;k++){const sc=[.6,.8,1,1.15][k];for(let az=-75;az<165;){const w=R(.5,1.7)*sc,core=exp(-(((az-66)/17)**2))+.8*exp(-(((az-118)/13)**2))+.7*exp(-(((az-8)/20)**2)),hh=(R(.5,1.5)+core*R(1,6.4)*(r()<.25?1.35:1))*(k===3?.62:1),px=X(az);
-   tower(px,HZ,w*P,hh*P,['#1c1c38','#16162f','#101026','#0b0b1c'][k],3.1,3.6,[.34,.34,.32,.3][k],[.5,.65,.85,.9][k],['#3c2a3a','#2c2236','#1c1a2e','#121222'][k]);
-   if(hh>4.4&&r()<.5){x.fillStyle='#0b0e20';x.fillRect(px+w*P*.45,HZ-hh*P-R(8,22),1.6,22);if(r()<.6){x.fillStyle=pick(['rgba(120,170,255,.8)','rgba(255,214,150,.85)','rgba(190,120,255,.6)']);x.fillRect(px,HZ-hh*P,w*P,2.4)}}az+=w*R(.75,1.5)}}
+ // the far shore across the bay: the mountain behind Ascension Head and Blackwood Pass, ridge over ridge, a few lights on the road down to the bridge
+ for(const [k,base,amp,col,f] of [[0,9,6,'#0b0d22',.004],[1,6,4,'#090b1d',.007],[2,3.2,2.4,'#070918',.013]]){x.fillStyle=col;x.beginPath();x.moveTo(0,HZ+2);
+  for(let px=0;px<=W;px+=6){const az=px/P-75,e=base+amp*(.55+.45*sin(px*f+k*2.1))*(.7+.3*sin(px*f*3.7+k))+(k===0?7*exp(-(((az-95)/30)**2)):0)-(az<30?(30-az)*.08:0);x.lineTo(px,Y(max(-.6,e)))}x.lineTo(W,HZ+2);x.fill()}
+ for(let i=0;i<70;i++){const az=R(-40,150),e=R(-.4,5);blob(X(az),Y(e),2.2,2.2,pick(LIT),R(.2,.7))}
+ {let az=30,e=.2;for(let i=0;i<60;i++){az+=R(.6,1.4);e+=R(-.05,.17)*(i%14<7?1:-1);blob(X(az),Y(max(.1,e)),2.6,2.6,'255,176,92',.8)}}
  // water: the skyline turned over, pulled long and broken by ripples
  const copy=document.createElement('canvas');copy.width=W;copy.height=H;copy.getContext('2d').drawImage(c,0,0);x.fillStyle='#0a0c22';x.fillRect(0,HZ,W,H-HZ);x.save();x.translate(0,HZ);x.scale(1,-1.5);for(const [dx,a] of [[0,.34],[-2,.2],[2,.2],[5,.12],[-5,.12]]){x.globalAlpha=a;x.drawImage(copy,0,HZ-150,W,150,dx,-150,W,150)}x.restore();x.globalAlpha=1;
  for(let i=0;i<5200;i++){const t=r()**1.5,py=HZ+1+t*150,l=R(6,40)*(.4+t);x.fillStyle=r()<.72?`rgba(3,6,20,${R(.15,.6)})`:`rgba(120,130,190,${R(.02,.1)})`;x.fillRect(R(0,W),py,l,1+1.6*t)}
  for(let i=0;i<90;i++){const px=X(R(-75,165)),col=pick(LIT),n=R(40,130);for(let j=0;j<n;j+=3){x.fillStyle=`rgba(${col},${.34*(1-j/n)*R(.2,1)})`;x.fillRect(px-R(1,4)-j*.02,HZ+j,R(3,9),1.8)}}
- // the bridge: two towers, main cable, hangers, the deck with its traffic
- {const a=79,b=101,dk=1.15,tp=8.2,E=14,cab=az=>az<a?mix(dk+.1,tp,((az-a+E)/E)**1.25):az>b?mix(dk+.1,tp,((b+E-az)/E)**1.25):dk+.7+(tp-dk-.7)*((az-90)/11)**2;
-  for(let az=a-E+.01;az<b+E;az+=.42){x.lineWidth=1;x.strokeStyle='rgba(150,165,215,.22)';x.beginPath();x.moveTo(X(az),Y(cab(az)));x.lineTo(X(az),Y(dk));x.stroke()}
-  x.fillStyle='#070a1a';x.fillRect(X(a-E-40),Y(dk)-1,X(b+E+40)-X(a-E-40),6);for(let az=a-E-38;az<b+E+40;az+=5)x.fillRect(X(az),Y(dk),3,HZ-Y(dk)+3);
-  for(const t of [a,b]){x.fillStyle='#10142c';for(const dx of [-.42,.28])x.fillRect(X(t+dx),Y(tp+.15),.2*P,HZ+5-Y(tp+.15));for(const e of [tp,tp-2.2,tp-4.6])x.fillRect(X(t-.42),Y(e),.9*P,4);blob(X(t),Y(dk+1.2),16,62,'255,196,120',.55);blob(X(t),Y(tp),22,22,'255,90,60',.4);blob(X(t),HZ+40,10,60,'255,180,110',.35)}
-  for(let az=a-E+.02;az<b+E;az+=.36){blob(X(az),Y(cab(az)),3.6,3.6,'255,238,206',1);x.fillStyle='rgba(255,244,220,.95)';x.fillRect(X(az)-.8,Y(cab(az))-.8,1.7,1.7)}
-  for(let az=a-E-38;az<b+E+40;az+=.62)blob(X(az),Y(dk+.22),4.2,4.2,'255,176,92',.9);for(let i=0;i<150;i++){x.fillStyle=r()<.5?'rgba(255,250,236,.95)':'rgba(255,60,40,.9)';x.fillRect(X(R(a-E-38,b+E+40)),Y(dk)-2.2,2.6,1.7)}
-  for(let i=0;i<44;i++){const px=X(R(a-E,b+E));for(let j=0;j<110;j+=3){x.fillStyle=`rgba(255,200,130,${.3*(1-j/110)*R(.2,1)})`;x.fillRect(px+R(-4,3),HZ+6+j,R(3,8),1.7)}}}
- // boats at anchor, then the near shore: the quay with its lamps, wet streets, dark roofs
- for(let i=0;i<16;i++){const px=X(R(-60,160)),py=Y(R(-7,-3));blob(px,py,6,6,pick(LIT),.9);blob(px,py+14,4,20,pick(LIT),.3)}
- const Q=Y(-9.6);x.fillStyle='#060817';x.fillRect(0,Q,W,H-Q);x.fillStyle='#11142a';x.fillRect(0,Q,W,3);for(let az=-75;az<165;az+=1.45){const px=X(az+R(-.1,.1));blob(px,Q-7,15,15,'255,184,104',.75);x.fillStyle='rgba(255,236,200,1)';x.fillRect(px-1.2,Q-8,2.6,2.6);blob(px,Q-26,5,26,'255,184,104',.22);blob(px,Q+9,22,7,'255,170,96',.28)}
- for(let i=0;i<120;i++){const px=R(0,W),k=r()<.5;blob(px,Q+R(13,17),7,4,k?'255,246,226':'255,54,36',.8)}
- for(let k=0;k<3;k++)for(let az=-76;az<165;){const w=R(2.4,6)*(1+.4*k),el=-11.4-k*3.4-R(0,1.8),px=X(az);tower(px,H+4,w*P,H+4-Y(el),['#0a0c1c','#080a18','#060813'][k],9+3*k,12+4*k,.14,.62,'#0d0c18');x.fillStyle='rgba(90,104,160,.28)';x.fillRect(px,Y(el),w*P,1.5);
-   if(r()<.5){x.fillStyle='#0b0d1c';x.fillRect(px+w*P*R(.1,.6),Y(el)-R(7,15),R(12,30),16)}az+=w*R(1,1.12)}
- // towers close by, standing up past the top of the glass
- for(const [az,w,el,p,bd] of [[-58,13,30,.2,'#0a0d20'],[-34,9,17,.26,'#0b0e22'],[12.5,8.5,24,.2,'#090c1e'],[21,6,16.2,.3,'#0c1026'],[34,5,11,.24,'#0a0d20'],[124,6,21.2,.24,'#0a0d20'],[133,10,30,.18,'#080b1c'],[149,7,15,.26,'#0b0e22']]){const px=X(az),ww=w*P;tower(px,H,ww,H-Y(el),bd,10.5,14.5,p,.95,'#121128');
-  x.fillStyle='rgba(120,140,210,.16)';for(let wx=px;wx<px+ww;wx+=10.5*4)x.fillRect(wx,Y(el),1.2,H);g=x.createLinearGradient(px,0,px+ww,0);g.addColorStop(0,'rgba(90,110,190,.2)');g.addColorStop(.12,'rgba(0,0,0,0)');g.addColorStop(.88,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(px,Y(el),ww,H);
-  x.fillStyle=pick(['rgba(110,160,255,.7)','rgba(255,206,140,.7)','rgba(170,120,255,.6)']);x.fillRect(px,Y(el)-1,ww,2.6);blob(px+ww/2,Y(el),ww*.7,16,'110,130,220',.22)}
+ // Ascension Bridge, close on the left: its north end below the window at 59 degrees left, the near tower at 34, the far one at 15, the deck on
+ // to the far shore; the cables, the hangers, the lit deck and its traffic (canvas az = the window's angle + 83, left negative)
+ {const N=24,T1=49,T2=68,S=72,dk=az=>az<T1?mix(-6.2,-2.6,(az-N)/(T1-N)):az<T2?mix(-2.6,-.9,(az-T1)/(T2-T1)):mix(-.9,-.45,(az-T2)/(S-T2)),top=[16,6.2],tw=[[T1,2.4],[T2,1.05]];
+  const cab=az=>az<T1?mix(dk(N)+.6,top[0],((az-N)/(T1-N))**1.6):az<T2?mix(top[0],top[1],(az-T1)/(T2-T1))-7.5*sin(PI*(az-T1)/(T2-T1)):mix(top[1],dk(S)+.3,((az-T2)/(S-T2))**.7);
+  for(let az=N+.01;az<S;az+=.3){x.lineWidth=az<T1?2:1;x.strokeStyle='rgba(190,90,70,.32)';x.beginPath();x.moveTo(X(az),Y(cab(az)));x.lineTo(X(az),Y(dk(az)));x.stroke()}
+  x.fillStyle='#120a14';x.beginPath();x.moveTo(X(N),Y(dk(N)-1.1));for(let az=N;az<=S;az+=.5)x.lineTo(X(az),Y(dk(az)-.35*(1-(az-N)/(S-N))));for(let az=S;az>=N;az-=.5)x.lineTo(X(az),Y(dk(az)+.25));x.fill();
+  for(const [t,wd] of tw){const tp=t===T1?top[0]:top[1];x.fillStyle='#2a1418';for(const dx of [-wd*.42,wd*.3])x.fillRect(X(t+dx),Y(tp+.4),wd*.14*P,Y(dk(t)-4)-Y(tp+.4));for(const e of [tp,tp*.72,tp*.42])x.fillRect(X(t-wd*.45),Y(e),wd*.9*P,3+wd*2);
+   blob(X(t),Y((tp+dk(t))/2),wd*9,wd*40,'255,150,90',.32);blob(X(t),Y(tp+.3),10+wd*6,10+wd*6,'255,60,40',.9)}
+  for(let az=N+.02;az<S;az+=.3){blob(X(az),Y(cab(az)),2.6,2.6,'255,226,190',.85)}
+  for(let az=N;az<S;az+=az<T1?.45:.3)blob(X(az),Y(dk(az)+.25),az<T1?6:3.4,az<T1?6:3.4,'255,176,92',.9);
+  for(let i=0;i<120;i++){const az=R(N,S);x.fillStyle=r()<.5?'rgba(255,250,236,.95)':'rgba(255,60,40,.9)';x.fillRect(X(az),Y(dk(az))-1.4,az<T1?4:2.2,1.6)}
+  for(let i=0;i<40;i++){const px=X(R(N+4,S));for(let j=0;j<110;j+=3){x.fillStyle=`rgba(255,190,120,${.28*(1-j/110)*R(.2,1)})`;x.fillRect(px+R(-4,3),HZ+6+j,R(3,8),1.7)}}}
+ // boats at anchor; the finger piers along the waterfront below, their lamps, the pleasure pier's wheel far down on the left
+ for(let i=0;i<16;i++){const px=X(R(40,160)),py=Y(R(-7,-3));blob(px,py,6,6,pick(LIT),.9);blob(px,py+14,4,20,pick(LIT),.3)}
+ for(let i=0;i<14;i++){const az=-30+i*10+R(-2,2),e0=-17-R(0,2),e1=e0+R(3,5);for(let t=0;t<1;t+=.12)blob(X(az+t*R(-3,3)),Y(mix(e0,e1,t)),3,3,'255,190,110',.7)}
+ {const cx=X(7),cy=Y(-8.5),rr=3.2*P;x.strokeStyle='rgba(255,120,190,.6)';x.lineWidth=2;x.beginPath();x.arc(cx,cy,rr,0,2*PI);x.stroke();for(let i=0;i<24;i++){const t=i/24*2*PI;blob(cx+cos(t)*rr,cy+sin(t)*rr,4,4,i%3?'255,200,120':'255,90,170',.9)}}
+ // the quay below: the promenade's twin lamps, the ferry hall's arcade with its clock tower (24 degrees left), cars on the waterfront
+ const Q=Y(-19.5);x.fillStyle='#060817';x.fillRect(0,Q,W,H-Q);x.fillStyle='#11142a';x.fillRect(0,Q,W,3);for(let az=-75;az<165;az+=1.1){const px=X(az+R(-.1,.1));blob(px,Q-6,12,12,'255,184,104',.75);x.fillStyle='rgba(255,236,200,1)';x.fillRect(px-1,Q-7,2.2,2.2)}
+ for(let i=0;i<90;i++){const px=R(0,W);blob(px,Q+R(10,14),6,3.4,r()<.5?'255,246,226':'255,54,36',.8)}
+ {const t=59,F_=Y(-21.5);x.fillStyle='#3a2e24';x.fillRect(X(t-14),Y(-15),28*P,F_-Y(-15));for(let az=t-13;az<t+13;az+=1.2)blob(X(az),Y(-18.4),5,9,'255,200,120',.8);
+  x.fillStyle='#4a4034';x.fillRect(X(t-1.1),Y(-4),2.2*P,Y(-15)-Y(-4));x.fillStyle='#0e2a24';x.beginPath();x.moveTo(X(t-1.25),Y(-4));x.lineTo(X(t+1.25),Y(-4));x.lineTo(X(t),Y(-1));x.fill();
+  blob(X(t),Y(-6),1.3*P,1.3*P,'255,210,140',.9);x.fillStyle='rgba(30,20,10,.85)';x.fillRect(X(t)-1,Y(-6)-1.1*P*.8,2,1.1*P*.8);x.save();x.translate(X(t),Y(-6));x.rotate(1.1);x.fillRect(-1,-.8*P*.8,2,.8*P*.8);x.restore();
+  blob(X(t),Y(-1.2),5,5,'255,40,20',.95);x.fillStyle='rgba(255,90,40,.9)';x.font='bold 22px Arial';x.textAlign='center';x.fillText('PORT AURELIA FERRY',X(t),Y(-14.2))}
+ // the Heights' own roofs below the windows: Cliff Avenue's painted houses, their attic lights, the lanterns along the balustrade
+ for(let k=0;k<2;k++)for(let az=-75;az<165;){const w=R(3,6)*(k?1.4:1),el=-12.5-k*4-R(0,1.4),px=X(az);x.fillStyle=['#0d0d1c','#0a0a16'][k];x.beginPath();x.moveTo(px,H+4);x.lineTo(px,Y(el));x.lineTo(px+w*P*.5,Y(el+R(.6,2.2)*(r()<.4?1:0)));x.lineTo(px+w*P,Y(el));x.lineTo(px+w*P,H+4);x.fill();
+  for(let wy=Y(el)+10;wy<H;wy+=26)for(let wx=px+6;wx<px+w*P-8;wx+=22)if(r()<.3){x.fillStyle=`rgba(${pick(LIT)},${R(.5,.9)})`;x.fillRect(wx,wy,9,13)}az+=w*R(1,1.1)}
+ for(let az=-75;az<165;az+=3.4)blob(X(az),Y(-11.6),5,5,'255,200,130',.75);
  return c}
 // ---------- painted pictures ----------
 function art(){const c=document.createElement('canvas');c.width=c.height=2048;const x=c.getContext('2d'),S=512;let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
@@ -793,7 +828,8 @@ const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d}
 function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
  if(c.z<1)for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
 if(c.z<1||c.z>2.5)props.push(c,.26);
- for(const n of npcs){if(n.off||n.ghost)continue;const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4&&abs(n.z-c.z)<1){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
+ // (fix-clipping) seated people block at the knees; a ghost (walking, riding, dancing) turns solid again once it has stopped and he has stepped clear
+ for(const n of npcs){if(n.off)continue;let nx=n.x,ny=n.y,R=.5;if(n.seated){nx+=.28*sin(n.h);ny+=.28*cos(n.h);R=.42}else if(n.ghost){if(!n.route&&n.clip!=='slow'&&!(typeof RIDES!=='undefined'&&RIDES.some(q=>q.n===n))&&hypot(c.x-n.x,c.y-n.y)>.7)n.ghost=0;continue}const dx=c.x-nx,dy=c.y-ny,d=hypot(dx,dy);if(d<R&&d>1e-4&&abs(n.z-c.z)<1){const k=(R-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;const p=player;
@@ -803,10 +839,10 @@ function update(dt){clock+=dt;const p=player;
  if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||busy()&&!(hearing&&!ring&&!cine)||player.sitting||DANCE)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
- p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;if(player.sitting||DANCE){p.x=ox;p.y=oy;p.vx=p.vy=0}else collide(p,ox,oy);p.v=hypot(p.vx,p.vy);
+ STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;if(player.sitting||DANCE){p.x=ox;p.y=oy;p.vx=p.vy=0}else collide(p,ox,oy);p.v=hypot(p.vx,p.vy);
  if(sim&&sim.done&&(hypot(sim.to[0]-p.x,sim.to[1]-p.y)<.12||(sim.left-=dt)<0)){const f_=sim.done;sim=null;p.vx*=.3;p.vy*=.3;f_()}
 p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
- const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
+ const h0=p.h;STEER.turn(p,dt);   /* motion-player: capped, eased turn rate (was: heading chased the velocity at 11/s with no limit, 20 rad/s reversals) */
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
@@ -814,11 +850,13 @@ p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
  party(dt);for(const c of chars)animate(c,dt);
  story(dt)}
 function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],ok=s=>inC(t[0]-d[0]*s,t[1]-d[1]*s,t[2]-d[2]*s+.12);let dist=3.0;
+ // (fix-clipping, from Altair) if the point over his head is itself in a wall, move it a little into the room; the camera may then come all the way in (he fades), never through the wall
+ if(!ok(0)){near:for(let r=.04;r<1;r+=.04)for(let i=0;i<24;i++){const x=t[0]+r*cos(i*PI/12),y=t[1]+r*sin(i*PI/12);if(inC(x,y,t[2]+.12)){t[0]=x;t[1]=y;break near}}}
  for(let s=.15;s<=3.01;s+=.15)if(!ok(s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
- return {t,d,dist:max(dist,.6)}}
+ return {t,d,dist:max(dist,0)}}
 function camera(){if(T.on&&T.cam)return T.cam;return walkCam()}
 function walkCam(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+ return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK+.12*(1-clamp(dist/1.2,0,1))}}
 // how solid someone is drawn: they fade out as the play camera gets within arm's length
 // (a talking camera is placed clear of everyone's head, so there only someone the camera is actually inside fades)
 const solidity=(k,r)=>free?+(r>=.5):T.on&&T.cam?clamp((r-.28)/.17,0,1):clamp((r-.38)/.5,0,1);

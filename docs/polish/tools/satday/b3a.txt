@@ -1,0 +1,1 @@
+/private/tmp/claude-501/s/722965113166/scratchpad/before/cancer.html#alone&m=saturday&s=cancer|cancer-v|{"times":[2],"views":[["br-under",[-790,1.5,1.4],[-600,-25,40],60],["br-approach",[-980,0,4],[-640,-220,50],55],["br-from-sol",[60,-12,6],[-640,-800,60],50],["strait",[300,-10,18],[-300,-1300,40],50],["race-back",[1300,0,3],[400,-500,30],55]]}

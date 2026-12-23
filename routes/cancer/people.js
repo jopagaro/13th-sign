@@ -18,6 +18,8 @@ function blocks(){
  // the planters along the wall to the parking, the pool house and its counter
  BLOCK.push([SOL.s0,SOL.steps[0]-.3,SOL.deck[0],SOL.deck[0]-1.05],[SOL.steps[1]+.3,SOL.s1,SOL.deck[0],SOL.deck[0]-1.05]);
  BLOCK.push([SOL.house.s[0],SOL.house.s[1]+1,SOL.house.x[0]+1,SOL.house.x[1]]);
+ // the sunroom, the olive trees, the side tables (places.js solDress)
+ {const g=SOLDRESS.glass;BLOCK.push([g.s[0],g.s[1]+.1,g.x[0]+.1,g.x[1]-.1]);for(const [s,x] of SOLDRESS.olives)b(s,x,.65,.65);for(const [s,x] of SOLDRESS.sides)b(s,x,.3,.3)}
  for(const k in CARS){const c=CARS[k];if(c.show&&c.lot)b(c.s,c.x,.95,2.3)}
  if(typeof r!=='undefined'&&r&&r.v<.5&&inRect(r.s,r.x,[-55,24],[-6.9,-25.5]))b(r.s,r.x,.95,2.3);     // the player's car, standing
 }

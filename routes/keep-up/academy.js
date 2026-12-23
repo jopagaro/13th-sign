@@ -98,7 +98,7 @@ function schoolGrounds(o={}){
  const RU=5.6;   // the steep slate roof of Main, as the quad sees it
  const FXS=38.5;   // the foot of the steps, where the avenue's metres are counted from
  function schoolFront(){
-  const H=12.1,FX=34.5,F=onWall('x',FX,1),tree=(X,Y,h)=>{const p=P(X,Y);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
+  const H=12.1,FX=34.5,F=onWall('x',FX,1),tree=(X,Y,h)=>{const p=P(X,Y);if(typeof TREES!=='undefined')return TREES.schoolTree(p,h);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
   // the body north of the south end Keep Up already has, its roof, and the north end's windows
   if(o.only==='front')cube(22,-35.1,0,FX,-4.2,H,BR,MOON,2.4,null);cube(22,-4.2,0,FX,35.1,H,BR,MOON,2.4,null);
   roof('y',-4.2,35.1,22.45,FX-.45,H+.3,RU,1);if(o.only==='front')roof('y',-35.1,-4.2,22.45,FX-.45,H+.3,RU,1);
@@ -137,11 +137,16 @@ function schoolGrounds(o={}){
   for(let x=X0+6;x<min(X0+L,end-8);x+=21)for(const s of [-1,1])leaf(x+hsh(x,s)*3,Y0+s*(13.5+hsh(s,x)*1.5),13+hsh(x,s+4)*4);
   for(let x=X0+16;x<min(X0+L,end-8);x+=28)for(const s of [-1,1])lampPost(x,Y0+s*7.2);
   if(!gates)return;
+  // fix-approaches: the Front Gates are the shared ones (../shared/gates.js), as the Regents and the Rivalry draw them: the gate line at `end`, going out = campus east,
+  // across to the right = campus south. o.sign: [k, uv] of the page's REDWOOD ACADEMY board. The old pair below is kept for a page that does not load gates.js
+  if(typeof GATES!=='undefined'){GATES.front((u,v,z)=>P(end+v,Y0-u,z),{stone:[STONE,ST,1],cap:STONE,iron:[IRON,0],gilt:[[1,1,1],34],glass:[GLASS,7],sign:o.sign||null,
+   light:(p,e)=>{glow(p,LAMP,1.5,0);lamp(p,LAMP,.8,14)}});return}
   // two stone piers 3.5 m with caps and lanterns, the iron leaves standing open, a low estate wall curving away each side
+  // (fix-clipping: the leaves are swung right back along the avenue's edge, LO; at .34 their tips stood 4.66 m off the middle, inside a car driving through)
   for(const s of [-1,1]){const y=Y0+s*6.2;cube(end-.6,y-.6,0,end+.6,y+.6,3.5,ST,STONE,2);cube(end-.75,y-.75,3.5,end+.75,y+.75,3.68,ST,STONE,2);
    prism(end,y,.14,.21,3.68,4.16,4,7,GLASS,PI/4);prism(end,y,.34,.06,4.16,4.42,4,0,IRON,PI/4);glow(P(end,y,3.92),LAMP,1.5,0);lamp(P(end,y,3.9),LAMP,.8,14);
-   const h=[end-.6,Y0+s*5.6],len=2.75;for(let f=.03;f<1;f+=.06){const X=h[0]-len*f*.94,Yy=h[1]-s*len*f*.34;post(P(X,Yy,.08),P(X,Yy,2.4+.4*sin(f*PI)),.012,IRON,3)}
-   for(const z of [.15,1.1,2.25])post(P(h[0],h[1],z),P(h[0]-len*.94,h[1]-s*len*.34,z),.02,IRON,4);
+   const h=[end-.6,Y0+s*5.6],len=2.75,LO=.06,LC=Math.sqrt(1-LO*LO);for(let f=.03;f<1;f+=.06){const X=h[0]-len*f*LC,Yy=h[1]-s*len*f*LO;post(P(X,Yy,.08),P(X,Yy,2.4+.4*sin(f*PI)),.012,IRON,3)}
+   for(const z of [.15,1.1,2.25])post(P(h[0],h[1],z),P(h[0]-len*LC,h[1]-s*len*LO,z),.02,IRON,4);
    for(let k=0;k<10;k++){const a=k/10*PI/2,b=(k+1)/10*PI/2,R=9,c=[end+R,y+s*.0],A=[c[0]-R*cos(a),y+s*R*sin(a)],Bp=[c[0]-R*cos(b),y+s*R*sin(b)];cube(min(A[0],Bp[0]),min(A[1],Bp[1])-.25,0,max(A[0],Bp[0])+.01,max(A[1],Bp[1])+.25,1.1,ST,STONE,3)}}}
 
  const ALL=o.only!=='front';if(ALL){
@@ -284,12 +289,13 @@ function schoolGrounds(o={}){
  if(o.front&&o.split!==undefined){K.group({to:o.split},()=>tower(0));K.group({from:o.split},()=>tower(1))}else tower(!!o.front);
 
  // ---------- the trees: the quad's three redwoods, the woods round the walls and behind the school ----------
- const tree=(X,Y,h)=>{const p=P(X,Y);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
+ const tree=(X,Y,h)=>{const p=P(X,Y);if(typeof TREES!=='undefined')return TREES.schoolTree(p,h);trunk(p[0],p[1],-.2,h*.86,.42+h*.012);crown(p[0],p[1],-.2,h*.92,mul([.42,.54,.56],.7+.4*hsh(X,Y)),.22)};
  if(ALL){
   for(const [x,y,h] of [[-11,10.6,23],[11.6,-9.8,20],[11.2,10.8,15]])tree(x,y,h);
   for(let i=0;i<9;i++){tree(-18.6-hsh(i,1)*2-(i%3)*5.5,-31-i*3.3,27+hsh(i,2)*14);tree(18.8+hsh(i,3)*2+(i%3)*5.5,-31-i*3.3,i>4?16+hsh(i,4)*6:24+hsh(i,5)*10)}
   for(let i=0;i<14;i++){const x=-40+i*6+hsh(i,6)*2;tree(x,43+(i%2)*6+hsh(i,7)*4,30+hsh(i,8)*14)}
   for(let i=0;i<6;i++){if(!o.front)tree(41+(i%2)*7+hsh(i,9)*4,-30+i*9,32+hsh(i,10)*12);tree(-42-(i%2)*6-hsh(i,11)*4,-24+i*10,30+hsh(i,12)*12)}   // with the front built, the forecourt stands where the first six were
   // the far wood: cards on the rise behind the school
+  if(typeof TREES!=='undefined')TREES.schoolWoods(P);else   // fix-trees: the shared redwoods all round the campus (routes/shared/trees.js)
   for(let i=-9;i<=9;i++){const p=P(i*9+hsh(i,13)*4,62+hsh(i,14)*10),h=34+12*hsh(i,15);treeCard(p[0],p[1],-1,h,'red',mul([.36,.42,.52],.7+.3*hsh(i,16)),false,hsh(i,17)*.6-.3)}}
 }

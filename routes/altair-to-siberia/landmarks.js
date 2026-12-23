@@ -370,7 +370,10 @@ function altair(){
 // the foot of Marlowe Street (writing/friday-part-two/README.md, "Aries, the drive"). So behind the two cars, where the standalone road has the
 // front of Altair, there is the mouth of that shed: a dark gable across the street with its name over the opening, and a long dim shed behind it.
 // The drive starts inside it, where Aries stopped the two cars (world.js PIER), with no crane shot, and comes out here on to the street.
-const STORY=typeof location!=='undefined'&&/[#&]m=/.test(location.hash);
+// Polish round, 23 Dec (docs/polish/WORLD-ATLAS.md row 11): the Long Pier is 4 km west along the waterfront, so a shed from it cannot open on Marlowe
+// Street. In the Friday run too the drive now starts at Altair's block, as on its own: Aria has led him back along the waterfront to the club (Marlowe
+// Street runs two blocks on to the waterfront), and from there to Siberia. pierShed() is kept, no longer built.
+const STORY=false;
 function pierShed(){
  const s0=-9,G=13.6,W=7.4,Z=10.2,O=6.4,T=5.6,rust=[.3,.22,.17],dark=[.06,.062,.068];
  // the gable: two piers and a lintel round the opening, and a pitched top (in the chunk at the mouth, so it is drawn from inside too)

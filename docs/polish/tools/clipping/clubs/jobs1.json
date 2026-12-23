@@ -1,0 +1,63 @@
+[
+{
+"name": "altair-street",
+"page": "altair-street/The-13th-Sign-Altair-Street.html",
+"cam": 1
+},
+{
+"name": "altair",
+"page": "altair/The-13th-Sign-Altair.html",
+"opts": {
+"only": [
+"GO",
+"GM",
+"GF"
+]
+},
+"cam": 1
+},
+{
+"name": "siberia",
+"page": "siberia/The-13th-Sign-Siberia.html",
+"opts": {
+"levelsExpr": "[0,MZ]"
+},
+"cam": 1
+},
+{
+"name": "beaumont",
+"page": "beaumont/The-13th-Sign-Beaumont.html",
+"cam": 1
+},
+{
+"name": "beaumont-street",
+"page": "beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"cam": 1
+},
+{
+"name": "elysium",
+"page": "elysium/The-13th-Sign-Elysium.html",
+"cam": 1,
+"opts": {
+"bounds": [
+-11,
+-6,
+11,
+22
+]
+}
+},
+{
+"name": "observatory",
+"page": "observatory/The-13th-Sign-Observatory.html",
+"cam": 1,
+"opts": {
+"bounds": [
+-28,
+-28,
+28,
+28
+]
+}
+}
+]

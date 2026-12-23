@@ -1,0 +1,2 @@
+pilot 1.05  WINS time 144.82 gap m -4.0 ahead 85% 15-85 53% back 5,by 6358
+pilot 1.2  loses time 145.33 gap m 0.4 ahead 99% 15-85 55% back 5

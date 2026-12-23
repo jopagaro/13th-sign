@@ -68,7 +68,7 @@ function converse(id,{to={},cue,letterbox,keep,line:line_}={}){
   if(hold>0){hold--;ring.say=s;ring.hear=h}else if(!keep)turnTo(s,h)}}).then(()=>{for(const n of ring?ring.who:[]){n.says=undefined;if(!n.path&&!n.route&&n.clip!=='slow'&&n.clip!=='sitdown'&&n.clip!=='standup')n.clip=n.seated?/glass/.test(rest(n))?'sitglass':'sit':rest(n)}});
 }
 // the walking camera again; toward: where he goes next
-function disperse(toward,yaw){hold=0;if(!ring)return;TC.on=0;TC.now=null;for(const [n,[clip,h]] of ring.was)if(!n.path&&!n.route&&!n.seated&&!n.stays)n.back=h;ring=null;
+function disperse(toward,yaw){hold=0;if(!ring)return;TC.on=0;TC.now=null;for(const [n,[clip,h]] of ring.was){n.heed=null;if(!n.path&&!n.route&&!n.seated&&!n.stays)n.back=h}ring=null;   // motion-npc-clubs: heads come back (heed)
  if(yaw!==undefined)camYaw=yaw;else if(toward){const want=atan2(toward[0]-player.x,toward[1]-player.y);let best=null;for(let a=-1.5;a<=1.51;a+=.15){camYaw=want+a;const c=camTarget(),cost=abs(a)*.5+(3-c.dist);if(!best||cost<best[0])best=[cost,camYaw]}camYaw=best[1]}else camYaw=player.h;
  camPitch=.12;camD=camTarget().dist;lastLook=clock+1;T.end(follow)}
 async function talk(id,list,o={}){gather(list);await converse(id,o);if(!o.stay)disperse(o.toward);S.mission.objective(null)}
@@ -143,6 +143,7 @@ function where(id){const at=(x,y,h)=>{Object.assign(player,{x,y,z:floorZ(x,y),h,
  if(id!=='libra'){SCALE.mode=id==='libra-leaving'?2:1;SCALE.k=SCALE.to=1;for(const k of ['lyle'])who[k].off=1}
  if(id==='libra-dinner')at(5.6,12.2,PI/2);
  if(id==='libra-after')seatDiners();
+ if(id!=='libra'&&id!=='libra-dinner')setTimeout(pagesToPembroke,0);   // fix-props: the list stays in the headmaster's hand from dinner on
  if(id==='libra-landing'||id==='libra-leaving'){for(const k of DINERS)if(k!=='odette'&&k!=='pembroke'){const n=who[k];n.extras=[];n.seated=null}
   sitAt(who.odette,PLACES[4],'sittalk');sitAt(who.pembroke,PLACES[5],'sittalk');Object.assign(who.bianca,{x:.4,y:12.6,h:PI});who.marina.x=-.6;who.marina.y=10.9;
   [['aria',-1.2,17.5],['gemma',-.4,17.75],['coralie',.4,17.6],['grant',1.2,17.8],['alexander',2.0,17.45]].forEach(([k,x,y])=>Object.assign(who[k],{x,y,z:0,h:PI,seated:null}));
@@ -157,8 +158,51 @@ function arrive(){Object.assign(player,{x:START[0],y:START[1],h:0,vx:0,vy:0});ca
 // after Bianca: the thirteen go in and stand behind their chairs; he follows
 function toTable(now){for(const k of DINERS){const n=who[k],i=SEATING[k];if(now){const b=behind(i);Object.assign(n,{x:b[0],y:b[1],z:.3,h:PLACES[i].h,route:null,seated:null});n.clip='idle';continue}
   go(n,toDining(i,[n.x,n.y]),null,{wait:.4+random()*2.2,face:PLACES[i].h})}}
+// ---------- fix-props: things the dinner talks about, in hands (beaumont.js: PAGESG, CLUTCHG, SCARFG, COUPEG, FORKG; CLUTCH and PGLASS on the cloth) ----------
+// a hand put somewhere and kept there (handGo), or brought back to where the clip has it (handBack); each move eased from wherever the hand is now
+function handGo(k,side,at,up=.8){k.reach=(k.reach||[]).filter(r=>r.hold==null||clock-r.t0<r.up+r.hold+r.down);k.reach.push({side,at,t0:clock,up,hold:null})}
+function handBack(k,side,down=.8){const r=[...(k.reach||[])].reverse().find(q=>q.side===side);if(!r)return;const at=typeof r.at==='function'?r.at():r.at;k.reach=(k.reach||[]).filter(q=>q.side!==side);k.reach.push({side,at,t0:clock-.01,up:.01,hold:0,down})}
+// which of a seated person's hands is on the side of a point: forward is (sin h, cos h), right (cos h, -sin h)
+const sideOf=(k,p)=>((p[0]-k.x)*cos(k.h)-(p[1]-k.y)*sin(k.h))>0?'R':'L';
+// a thing handed from one seat to the next: the giver's hand goes out, the taker's comes to meet it, it changes hands, both come back (or the taker keeps it up: at)
+let PAGES=null,BAG=null,PCOUPE=null,SCARFH=null,DFORKS=[];
+function handOver(h,to,o={}){return new Promise(done=>{const a=h.k,m=o.meet||[(a.x+to.x)/2,(a.y+to.y)/2,o.z||1.2],sb=o.side||sideOf(to,m),up=o.up||.7;
+ handGo(a,h.hand,m,up);S.after(up*450,()=>handGo(to,sb,[m[0],m[1],m[2]-.02],up*.75));
+ S.after(up*1000+150,()=>{ungrip(h);const n=grip(to,h.g,{hand:sb,...(o.grip||{})});handBack(a,h.hand,.8);if(o.keep)handGo(to,sb,o.keep,.8);else if(!o.hold)handBack(to,sb,.8);done(n)})})}
+// Mrs. Thayer's list: out of the clutch, across to the headmaster, who keeps it up in front of him (and has it in his hand for the rest of the evening)
+const readAt=()=>{const [x,y]=PLATE(SEATING.pembroke);return [x+.17,y-.12,1.3]};
+function pagesToPembroke(){if(PAGES)ungrip(PAGES);const p=who.pembroke;PAGES=grip(p,PAGESG,{hand:'L',turn:-.3});if(p.seated)handGo(p,'L',readAt(),.01);
+ if(!BAG){CLUTCH=0;BAG=grip(who.thayer,CLUTCHG,{hand:'L'})}PGLASS=1}
+const LISTCAM=()=>{const [x,y]=PLATE(SEATING.thayer),[,y5]=PLATE(SEATING.pembroke),m=(y+y5)/2;return {eye:[TABLE[0]-.62,m-.15,2.25],at:[x+.22,m+.06,1.18],fov:.98}};   // from high over the far side of the cloth: over the heads, clear of the candles
+function clutchUp(){const t=who.thayer;if(BAG||!t.seated)return;const [x,y]=PLATE(SEATING.thayer);handGo(t,'L',[x+.03,y-.29,PZT+.02],.7);
+ S.after(750,()=>{CLUTCH=0;if(!BAG)BAG=grip(t,CLUTCHG,{hand:'L'});handGo(t,'L',[x+.14,y-.12,1.17],.6)})}
+async function listOut(skipped){const t=who.thayer,p=who.pembroke;if(skipped||!t.seated||!p.seated){pagesToPembroke();return}
+ if(!BAG){clutchUp();await wait(1.3)}
+ tableLook(LISTCAM(),1.1);const [x,y]=PLATE(SEATING.thayer);
+ // her right hand to the bag's mouth; the pages come out in it
+ handGo(t,'R',[x+.15,y-.08,1.2],.6);await wait(.65);if(PAGES)ungrip(PAGES);PAGES=grip(t,PAGESG,{hand:'R',turn:-.3});
+ handGo(t,'R',[x+.16,y+.02,1.25],.4);await wait(.5);
+ PAGES=await handOver(PAGES,p,{meet:[x+.2,(y+PLATE(SEATING.pembroke)[1])/2,1.24],side:'L',grip:{turn:-.3},keep:readAt(),up:.8});
+ handBack(t,'L',.9)}
+// the headmaster's coupe: in his hand through the talk of the road, put down on the cloth when the Porsche turns out to be red
+function coupeUp(){const p=who.pembroke;if(PCOUPE||PGLASS||!p.seated)return;const [x,y]=PLATE(SEATING.pembroke);PCOUPE=grip(p,COUPEG,{hand:'R'});handGo(p,'R',[x+.14,y+.12,1.16],.9)}
+function coupeDown(){const p=who.pembroke;if(!PCOUPE){PGLASS=1;return}const [x,y]=PLATE(SEATING.pembroke);handGo(p,'R',[x-.1,y+.25,PZT+.035],.75);
+ S.after(850,()=>{ungrip(PCOUPE);PCOUPE=null;PGLASS=1;handBack(p,'R',.8)})}
+// four forks: Grant's, Coralie's, Alexander's and Eli's, stopped halfway to the mouth
+function forksStop(){const four=[who.grant,who.coralie,who.alexander,player];DFORKS.forEach(ungrip);DFORKS=[];
+ four.forEach((k,i)=>{const [x,y]=PLATE(SEATING[k===player?'eli':k.id]),dx=Math.sign(k.x-x);if(k!==who.grant)DFORKS.push(grip(k,FORKG,{turn:.3}));handGo(k,'R',[x+dx*.2,y+.05,1.24],.35+i*.08)})}
+function forksGo(){for(const k of [who.grant,who.coralie,who.alexander,player])handBack(k,'R',.9);S.after(1200,()=>{DFORKS.forEach(ungrip);DFORKS=[]})}
+// the scarf: out of his jacket and down the table, hand to hand, to Mrs. Beaumont at the end; then Fitz, with a fork, studying it
+async function scarfBack(skipped){if(skipped)return;const [ex,ey]=PLATE(SEATING.eli);
+ tableLook({eye:[TABLE[0]-.62,12.45,2.2],at:[TABLE[0]+.5,12.55,1.1],fov:.9},1.1);
+ SCARFH=grip(player,SCARFG,{size:1.6});handGo(player,'R',[ex+.18,ey+.05,1.22],.6);await wait(.7);
+ const chain=[who.odette,who.thayer,who.pembroke,who.helene];let h=SCARFH;
+ for(let i=0;i<chain.length;i++){const a=h.k,b=chain[i],m=[(a.x+b.x)/2+(b===who.helene?0:-.32),(a.y+b.y)/2,1.2];if(i===2)tableLook({eye:[TABLE[0],12.9,2.1],at:[TABLE[0]+.4,13.95,1.3],fov:.95},1.3);h=await handOver(h,b,{meet:m,up:.75,hold:b===who.helene})}
+ SCARFH=h;const hl=who.helene;handGo(hl,h.hand,[hl.x,hl.y-.3,1.3],.7);
+ const f=who.fitz,[fx,fy]=PLATE(SEATING.fitz);const FF=grip(f,FORKG,{turn:.3});handGo(f,'R',[fx-.18,fy,1.42],.7);
+ await wait(.6);tableLook({eye:[TABLE[0]+.35,fy-.35,1.75],at:[f.x+.1,f.y,1.42],fov:.62},1.1);await wait(2.2);handBack(f,'R',.9);handBack(hl,h.hand,1.0);S.after(1100,()=>{ungrip(FF);if(SCARFH)ungrip(SCARFH);SCARFH=null})}
 // 8:30, thirteen at table. He goes to his chair (between the bear and Odette), everybody sits when Mrs. Beaumont says so; soup, fish, the main course
-async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));const b=behind(SEATING.eli);
+async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));const b=behind(SEATING.eli);let LIST=null;CLUTCH=BAG?0:1;
  for(const k of ['w1','w2'])Object.assign(who[k],{off:1});
  // a wide picture of the table from the end by the door while he goes round to his place
  if(!T.on)T.begin(follow());T.look(WIDE,2.2);
@@ -167,14 +211,18 @@ async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));
  const sitAll=()=>{if(player.sitting)return;for(const k of DINERS){const n=who[k],q=PLACES[SEATING[k]];if(n.route){const b=behind(SEATING[k]);Object.assign(n,{x:b[0],y:b[1],z:.3})}n.extras=[];go(n,[[q.x,q.y]],n=>{sitAt(n,q);n.clip='sitdown';n.idle=0;setTimeout(()=>{if(n.clip==='sitdown')n.clip='sit'},1600+random()*400)},{pace:.9,wait:random()*.5,face:q.h})}seatEli()};
  gather([who.helene,who.grant,who.pembroke,who.odette,who.tripp,who.bianca,who.coralie,who.alexander,who.fitz,who.thayer,who.philippe,who.kingsley]);
  S.time.advanceTo('20:30');
- await converse('sat-dinner-scarf',{line(i){if(i===0)setTimeout(sitAll,900)},cue(c){if(c==='scarf-back'){tableLook(tableShot(who.fitz),1.6)}}});if(!player.sitting)sitAll();
+ await converse('sat-dinner-scarf',{line(i){if(i===0)setTimeout(sitAll,900)},cue(c,l,sk){if(c==='scarf-back'){if(l)l.pause=max(l.pause||0,7400);scarfBack(sk)}}});if(!player.sitting)sitAll();
  await wait(1.2);course(0);S.time.advanceTo('20:36');
  await converse('sat-dinner-odette',{to:{1:'ODETTE',5:'ODETTE',7:'ODETTE'},cue(c){if(c==='under-table')tableLook(tableShot(who.alexander),1.2)}});
  await wait(.6);course(1);S.time.advanceTo('20:44');
  await converse('sat-dinner-tennis',{to:{1:'MR. BEAUMONT',2:'MR. BEAUMONT',3:'MR. BEAUMONT',5:'MR. BEAUMONT'},cue(c){if(c==='all-turn')tableLook(tableShot(who.alexander),1.4)}});
  if(S.flag('tripp.calls'))await converse('sat-dinner-m6',{to:{1:'MR. KINGSLEY',2:'TRIPP',3:'MR. KINGSLEY'},cue(c){if(c==='tripp-phone')tableLook(tableShot(who.tripp),1.2)}});
  await wait(.6);course(2);S.time.advanceTo('20:52');
- await converse('sat-dinner-road',{to:{0:'MRS. BEAUMONT',1:'MRS. THAYER',2:'MRS. BEAUMONT',3:'MRS. THAYER',4:'PEMBROKE',6:'PEMBROKE',7:'GRANT',8:'CORALIE',12:'MR. BEAUMONT',13:'MR. BEAUMONT',18:'MR. BEAUMONT',19:'BIANCA',20:'MR. BEAUMONT',21:'MRS. THAYER',22:'MRS. THAYER',23:'PEMBROKE'},cue(c){if(c==='forks')tableLook(tableShot(null),1.6);if(c==='pembroke-glass')tableLook(tableShot(who.pembroke),1.2);if(c==='list')tableLook(tableShot(who.thayer),1.2)}});
+ await converse('sat-dinner-road',{to:{0:'MRS. BEAUMONT',1:'MRS. THAYER',2:'MRS. BEAUMONT',3:'MRS. THAYER',4:'PEMBROKE',6:'PEMBROKE',7:'GRANT',8:'CORALIE',12:'MR. BEAUMONT',13:'MR. BEAUMONT',18:'MR. BEAUMONT',19:'BIANCA',20:'MR. BEAUMONT',21:'MRS. THAYER',22:'MRS. THAYER',23:'PEMBROKE'},line(i){if(i===0)coupeUp();if(i===7)forksGo();if(i===23)clutchUp()},cue(c,l,sk){
+  if(c==='forks'&&!sk){if(l)l.pause=max(l.pause||0,1900);forksStop();const q=seatShot(who.coralie,player);tableLook({eye:q.eye,at:[q.at[0],q.at[1],q.at[2]-.32],fov:min(1.05,q.fov*2.3)},1.1)}
+  if(c==='pembroke-glass'){if(l)l.pause=max(l.pause||0,2000);coupeDown();const q=seatShot(who.pembroke,player);tableLook({eye:q.eye,at:[q.at[0],q.at[1],q.at[2]-.25],fov:min(1.0,q.fov*2)},1.0)}
+  if(c==='list'){if(l)l.pause=max(l.pause||0,4300);LIST=listOut(sk)}}});
+ if(LIST)await LIST;if(DFORKS.length)forksGo();
  await wait(.4);course(-1);S.time.advanceTo('21:00');
  await converse('sat-dinner-bear',{cue(c){if(c==='tripp-sees')tableLook(tableShot(who.tripp,1),1.4)}});
  cine=false;standEli();disperse([6.4,12.2]);S.goal()}
@@ -253,7 +301,7 @@ function veraDown(part){const P=[];if(!part){P.push([-3.5,6.9]);for(let i=0;i<=5
 // 9:45, leaving: Tripp has found Grant; then the hall, nearly ten, Bianca with two keys
 let COAT=null,KEYS=[];const coatOn=()=>{who.bianca.coat=COAT??=makeCoat('f','bianca',[.13,.12,.16])};
 function pembrokeOut(){const n=who.pembroke;if(n.off||n.route)return;n.clip='standup';n.idle=0;
- setTimeout(()=>{n.seated=null;n.extras=[];const q=behind(5);go(n,[q,[10.78,10.1],[7.3,10.1],[6.9,11.5],[5.7,11.4],[2.4,9.6],[1.2,8.6],[.9,6.4],[.35,3.0],[0,1.35],[0,-.4],[0,-2.2]],n=>{n.off=1},{pace:1.05});frontDoor(n)},1500)}
+ setTimeout(()=>{n.seated=null;n.extras=[];n.reach=[];const q=behind(5);go(n,[q,[10.78,10.1],[7.3,10.1],[6.9,11.5],[5.7,11.4],[2.4,9.6],[1.2,8.6],[.9,6.4],[.35,3.0],[0,1.35],[0,-.4],[0,-2.2]],n=>{n.off=1},{pace:1.05});frontDoor(n)},1500)}
 function leaving(){cine=false;S.time.advanceTo('21:45');HELMET.off=1;who.vera.off=1;stopDance();if(CAKE===1)CAKE=2;setTimeout(pembrokeOut,7000);
  const g=who.grant,t=who.tripp;Object.assign(g,{x:.9,y:9.35,z:0,h:2.6,route:null,seated:null,clip:'idle',off:0});Object.assign(t,{x:1.6,y:9.0,z:0,h:-1.9,route:null,seated:null,clip:'glass',extras:TUMBLER,off:0});
  for(const k of ['aria','gemma','coralie','alexander'])who[k].route=null;
@@ -297,8 +345,10 @@ function story(dt){things(dt);danceStep(dt);
  if(!S||!S.mission||!S.mission.here)return;
  const st=S.mission.step();if(st&&st.id!==step)enter(st.id);
  if(choose){const k=keys.KeyA||keys.ArrowLeft?'left':keys.KeyD||keys.ArrowRight?'right':null;if(k){const f=choose;choose=null;f(k)}}
- if(ring&&ring.say&&!sim){const face=(c,q,k)=>{if(!c.path&&!c.route&&!c.seated&&c!==player&&c.clip!=='slow')c.h+=angd(atan2(q.x-c.x,q.y-c.y),c.h)*ease(k,dt)};for(const c of ring.who)face(c,c===ring.say?ring.hear:ring.say,c===ring.say?6:3.5);
-  if(!player.sitting&&!DANCE&&!player.route){const q=ring.say===player?ring.hear:ring.say;if(q&&q!==player)player.h+=angd(atan2(q.x-player.x,q.y-player.y),player.h)*ease(5,dt)}}
+ // motion-npc-clubs: everyone in the talk looks at the speaker (the speaker at whom they speak to) with the head and a little of the chest (c.heed, ../people/npcstep.js);
+ // the body turns only past that, at a capped rate and stepping; seated people and dancers turn only their heads
+ if(ring&&ring.say&&!sim){const face=(c,q,k)=>{if(c===player||!q||q===c)return;c.heed=q;if(!c.path&&!c.route&&!c.seated&&c.clip!=='slow')NPC.face(c,q,dt,{dead:k>5?.25:.45})};for(const c of ring.who)face(c,c===ring.say?ring.hear:ring.say,c===ring.say?6:3.5);
+  if(!player.sitting&&!DANCE&&!player.route){const q=ring.say===player?ring.hear:ring.say;if(q&&q!==player)STEER.face(player,atan2(q.x-player.x,q.y-player.y),dt,5)}}   // motion-player: Eli turns at his standing rate, stepping
  if(busy()){showTip(choose?tip:'');return}
  if(step==='libra'){
   if(!said('sat-lyle')&&near(who.lyle,player,2.4))talk('sat-lyle',[who.lyle],{cue(c,l){if(c==='scales'){l.pause=max(l.pause||0,3400);hold=1;T.look(PANS,1.3);putKeyIn()}},toward:[3,6.4]}).then(()=>{S.after(500,parking)});

@@ -21,7 +21,10 @@ const CAST=[
  // the rest of the house and the staff. Upstairs Mr. Hargreaves with Teddy, and someone for Sebastian to talk to; at the foot of the stair Adrian and Emmett; in the library whoever has an essay left
  {who:'cyrus',look:3,at:[26.95,5.98,-1.85],home:-1.85,clip:'idle'},{who:'hargreaves',look:3,at:[30.35,4.3,.75],home:.75,clip:'talk'},{who:'teddy',look:3,at:[31.0,4.95,-2.4],home:-2.4,clip:'stand'},
  {who:'adrian',look:3,at:[25.5,-1.55,1.35],home:1.35,clip:'talk'},{who:'emmett',look:3,at:[26.4,-1.35,-1.75],home:-1.75,clip:'idle'},
- {who:'ansel',look:3,at:[30,-9.4,PI],home:PI,clip:'sit',chair:'near1'},{who:'felix',look:3,at:[30,-15.4,0],home:0,clip:'sit',chair:'far3'},{who:'henry',look:3,at:[24.4,-9.4,PI],home:PI,clip:'sit',chair:'w10'},{who:'s12',look:3,at:[25.6,-13.8,PI],home:PI,clip:'sit',chair:'w21'},{who:'pierce',look:3,at:[28.8,-13.8,PI],home:PI,clip:'sit',chair:'far0'}],NCH=CAST.length+1,NW=17;
+ {who:'ansel',look:3,at:[30,-9.4,PI],home:PI,clip:'sit',chair:'near1'},{who:'felix',look:3,at:[30,-15.4,0],home:0,clip:'sit',chair:'far3'},{who:'henry',look:3,at:[24.4,-9.4,PI],home:PI,clip:'sit',chair:'w10'},{who:'s12',look:3,at:[25.6,-13.8,PI],home:PI,clip:'sit',chair:'w21'},{who:'pierce',look:3,at:[28.8,-13.8,PI],home:PI,clip:'sit',chair:'far0'},
+ // ---- great hall (fix-school-2) ---- the Great Hall (greathall.js): Sam and Callum on the first table's benches, Dash on hall duty laying the middle table for supper and fetching from the kitchens' door
+ {id:'gh-sam',who:'sam',look:3,at:[GTX[0]-.5,11.35,PI/2],z:Z0,home:PI/2,clip:'sittalk'},{id:'gh-callum',who:'callum',look:3,at:[GTX[0]+.5,11.95,-PI/2],z:Z0,home:-PI/2,clip:'sit'},
+ {id:'gh-dash',who:'dash',look:3,at:[29.92,10.2,PI],z:Z0,sp:1.05,path:[[29.92,9.2,{wait:7,h:-PI/2}],[29.92,12.5,{wait:9,h:-PI/2}],[30.1,15.85],[33.1,16.0],[33.2,18.75,{wait:6,h:0}],[33.1,16.0],[30.1,15.85],[29.92,13.6,{wait:5,h:-PI/2}]]}],NCH=CAST.length+1,NW=17+GHWN.length;
 // ---------- Room 12's door as it is seen from here, and the two leaves of the west door; hung in their openings by main.js ----------
 const LEAF=[],LEAFN=[],LEAFS=[];
 {const x=DOOR12,y=CY1+.2,keep=G.length;py(y-.04,-1,x-.455,x+.455,Z3+.012,Z3+2.142,44);py(y-.002,1,x-.455,x+.455,Z3+.012,Z3+2.142,44);for(const s of [-1,1])px(x+s*.455,s,y-.04,y,Z3+.012,Z3+2.142,13);pz(Z3+2.142,x-.455,y-.04,x+.455,y,13);box(x-.42,y-.046,Z3+.05,x+.42,y-.04,Z3+.25,5);ball([x-.37,y-.085,Z3+1.02],.028,5);rod([x-.37,y-.04,Z3+1.02],[x-.37,y-.085,Z3+1.02],.011,5);
@@ -50,7 +53,7 @@ const GMAX=DATA.light.max.toFixed(4);
 /*@classroom const charPr=program(||// ---------- hero mesh and animation ----------@*/
 /*@classroom // ---------- hero mesh and animation ----------||// Eli starts in his seat@*/
 const player=makeChar(DOOR12,6.2,PI,LOOKS[0]);player.z=Z3;
-const npcs=CAST.map(c=>({...makeChar(c.at[0],c.at[1],c.at[2],{...LOOKS[c.look],who:c.who}),...c,at:0,clip:c.clip||'idle',ph:random(),z:c.at[1]>TY-.05?Z3:Z0}));
+const npcs=CAST.map(c=>({...makeChar(c.at[0],c.at[1],c.at[2],{...LOOKS[c.look],who:c.who}),...c,at:0,clip:c.clip||'idle',ph:random(),z:c.z??(c.at[1]>TY-.05?Z3:Z0)}));          // (c.z: the Great Hall's people, under the corridor)
 const chars=[player,...npcs];
 
 /*#art.js*/
@@ -59,7 +62,7 @@ let atlasTex,decorTex,gridA,gridB;
 
 // ---------- light: the measured daylight as two small volumes, and the sun's shadow map of the building ----------
 function volume(d,[a,b,c]){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,a,b,c,0,gl.RGBA,gl.UNSIGNED_BYTE,d);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_3D,p,gl.LINEAR);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(gl.TEXTURE_3D,p,gl.CLAMP_TO_EDGE);return t}
-const LB=DATA.light,SMN=2048,sunM=SUN=>{const c=[27.2,-6,6.2],V=look([c[0]+SUN[0]*30,c[1]+SUN[1]*30,c[2]+SUN[2]*30],c),b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const x of [20.3,34.2])for(const y of [-19.95,7])for(const z of [.2,13])for(let i=0;i<3;i++){const v=V[i]*x+V[4+i]*y+V[8+i]*z+V[12+i];b[i]=min(b[i],v);b[i+3]=max(b[i+3],v)}
+const LB=DATA.light,SMN=2048,sunM=SUN=>{const c=[27.2,-6,6.2],V=look([c[0]+SUN[0]*30,c[1]+SUN[1]*30,c[2]+SUN[2]*30],c),b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const x of [20.3,34.2])for(const y of [-19.95,19.9])for(const z of [.2,18.4])for(let i=0;i<3;i++){const v=V[i]*x+V[4+i]*y+V[8+i]*z+V[12+i];b[i]=min(b[i],v);b[i+3]=max(b[i+3],v)}
  const o=new Float32Array(16),s=i=>2/(b[i+3]-b[i]),m=i=>-(b[i+3]+b[i])/(b[i+3]-b[i]);o[0]=s(0);o[12]=m(0);o[5]=s(1);o[13]=m(1);o[10]=-s(2);o[14]=-m(2);o[15]=1;return mmul(o,V)};let smM=sunM(SUN);
 const sunTex=(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT16,SMN,SMN);for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return t})();
 function sunShadows(){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sunTex,0);gl.drawBuffers([gl.NONE]);gl.viewport(0,0,SMN,SMN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,smM);
@@ -67,7 +70,7 @@ function sunShadows(){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAME
 // the windows for the beams and for the floor's reflections: x, middle, half width, sill; head, strength of the beam, of the reflection, 1 = belongs to the corridor
 // (the library's, 2: no beam of their own, its dusty air follows the sun's shadow map instead)
 const LW=[...LWIN.map(c=>[[LX0-.3,c,LWW/2-.04,LSILL],[LSPR+1.6,0,1.1,2]]),...LEW.flatMap(c=>[[[LX1+.3,c,LEWW/2,Z0+1.1],[Z0+3.1,0,.7,2]],[[LX1+.3,c,LEWW/2,GZ+1.2],[GZ+3.4,0,.7,2]]])];
-const WNv=new Float32Array([22,5.7,.66,Z3+1.09, 20.4,0,1.62,6.98, 20.4,0,1.14,Z0, 34.2,2.5,1.5,Z3+.9,...LW.flatMap(q=>q[0])]),WQv=new Float32Array([Z3+3.26,.020,1,1, 11.6,.0085,1,0, 4.2,0,0,0, Z3+3.16,0,.8,1,...LW.flatMap(q=>q[1])]);
+const WNv=new Float32Array([22,5.7,.66,Z3+1.09, 20.4,0,1.62,6.98, 20.4,0,1.14,Z0, 34.2,2.5,1.5,Z3+.9,...LW.flatMap(q=>q[0]),...GHWN.flatMap(q=>q[0])]),WQv=new Float32Array([Z3+3.26,.020,1,1, 11.6,.0085,1,0, 4.2,0,0,0, Z3+3.16,0,.8,1,...LW.flatMap(q=>q[1]),...GHWN.flatMap(q=>q[1])]);   // (and the Great Hall's and the entrance hall's, rooms 3 and 4: greathall.js)
 const EXPO=1.5,LIGHT={sunD:SUN,sunC:[3.6,2.75,1.65],fogC:[.62,.56,.45,.006],morn:[0,0,0,0]};
 // Saturday morning (ENV.morning, set by the opening's director): the sun is low in the east-south-east, as on the quad (../../courtyard/layout.js, HOURS.morning), and comes in
 // only by the east windows (the corridor's bay, the library's sashes); the west windows and the great window show a bright sky and no sun, so their beams and dust go.
@@ -77,9 +80,17 @@ function morning(on){on=on?1:0;if(on===mornNow)return;mornNow=on;Object.assign(L
 // the shadow map drawn again in the middle of someone else's frame: the whole of it (no scissor), and what was bound put back
 function reshadow(){const sc=gl.isEnabled(gl.SCISSOR_TEST),bl=gl.isEnabled(gl.BLEND),fb=gl.getParameter(gl.FRAMEBUFFER_BINDING),v=gl.getParameter(gl.VIEWPORT),dm=gl.getParameter(gl.DEPTH_WRITEMASK),df=gl.getParameter(gl.DEPTH_FUNC);
  gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);gl.depthFunc(gl.LESS);sunShadows();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(v[0],v[1],v[2],v[3]);gl.depthMask(dm);gl.depthFunc(df);if(sc)gl.enable(gl.SCISSOR_TEST);if(bl)gl.enable(gl.BLEND)}
+// ---- chapel (fix-school-2) ---- the sun's shadow map is fitted to the chapel while the camera is in it, or looks into it from the quad (chapel.js)
+const sunMC=(SUN,B=[8.4,22.4,19.6,42.4,-.1,18.2])=>{const c=[(B[0]+B[1])/2,(B[2]+B[3])/2,(B[4]+B[5])/2],V=look([c[0]+SUN[0]*30,c[1]+SUN[1]*30,c[2]+SUN[2]*30],c),b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const x of [B[0],B[1]])for(const y of [B[2],B[3]])for(const z of [B[4],B[5]])for(let i=0;i<3;i++){const v=V[i]*x+V[4+i]*y+V[8+i]*z+V[12+i];b[i]=min(b[i],v);b[i+3]=max(b[i+3],v)}
+ const o=new Float32Array(16),s=i=>2/(b[i+3]-b[i]),m=i=>-(b[i+3]+b[i])/(b[i+3]-b[i]);o[0]=s(0);o[12]=m(0);o[5]=s(1);o[13]=m(1);o[10]=-s(2);o[14]=-m(2);o[15]=1;return mmul(o,V)};
+let chSunNow='';const chapelSun=eye=>{const lr=eye[0]>-22.4&&eye[0]<8.85&&eye[1]>19.6&&eye[1]<32.4||ENV.open.some(d=>d.name==='longroom'),on=!lr&&(chIn(eye[0],eye[1])&&eye[1]>CHYD-.4||ENV.open.some(d=>d.name==='chapel')),k=(lr?'l':on?'c':'w')+mornNow;if(k===chSunNow||!booted)return;chSunNow=k;smM=lr?sunMC(LIGHT.sunD,[-22.4,9.3,19.6,32.2,-.1,16.6]):(on?sunMC:sunM)(LIGHT.sunD);reshadow()};   // (and the Long Room's, longroom.js)
+// ---- athletic (fix-school-2) ---- the same fitted to the Athletic Building while the camera is in it or looks in at its front door (athletic.js)
+const athSun=eye=>{if(!(atIn(eye[0],eye[1])||ENV.open.some(d=>d.name==='athletic'))){chapelSun(eye);return}const k='a'+mornNow;if(k===chSunNow||!booted)return;chSunNow=k;smM=sunMC(LIGHT.sunD,[...ATBOX[0],...ATBOX[1],...ATBOX[2]]);reshadow()};
 // dust in the two beams
 const BEAM=[[22.05,5.05,6.35,Z3+1.1,Z3+3.2],[20.9,-1.55,1.55,7,11.4]],motes=[];for(let i=0;i<130;i++){const b=BEAM[i%5?1:0];motes.push({b,u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}
 for(let i=0;i<170;i++){const c=LWIN[i%3];motes.push({b:[LX0,c-1.25,c+1.25,LSILL+.1,7.7],u:random(),v:random(),t:random(),f:random(),s:.005+.008*random()})}
+// ---- great hall (fix-school-2) ---- dust under the Great Hall's three windows
+for(let i=0;i<170;i++){const c=GHWIN[i%3];motes.push({b:[GHX0,c-1.25,c+1.25,LSILL+.1,7.7],u:random(),v:random(),t:random(),f:random(),s:.005+.008*random()})}
 
 // ---------- furniture (../../props): the same pieces and the same pictures on the graphics card as North Hall's ----------
 let props=null;const LAMPS=[];if(DATA.props&&window.Props13){props=Props13(gl,DATA.props);const b=props.put('bench',31.5,BY+.42,Z3,0);props.put('plant_tree',33.3,.95,Z3,.4,{s:.95});
@@ -94,6 +105,10 @@ let props=null;const LAMPS=[];if(DATA.props&&window.Props13){props=Props13(gl,DA
   solid('longcase_clock',30.95,LY1-.24,Z0,PI);props.put('oil_lamp',30.62,-6.0,Z0+.98,0);props.put('books',28.75,-6.05,Z0+.98,.1);LAMPS.push(props.placed.at(-2));
   if(props.index['obj_G-07'])solid('obj_G-07',23.62,-12.3,Z0,.6);props.put('bust',LX0+.21,-9.46,6.15,PI/2,{shadow:false});props.put('bust',LX0+.21,-14.72,6.15,PI/2,{shadow:false});props.put('china_vase',LX0+.2,-12.1,1.95,PI/2,{shadow:.3});
   props.put('chandelier',25.0,-12.4,LZC);props.put('chandelier',29.4,-12.4,LZC);}
+ ghProps(props);          // ---- great hall (fix-school-2) ---- the Great Hall's and the entrance hall's furniture (greathall.js)
+ athProps(props);          // ---- athletic (fix-school-2) ---- the tree, the bust, the trunk, a chair (athletic.js)
+ ckProps(props);          // ---- clock room (fix-school-2) ---- the winder's chair, his lantern, a trunk, his books and lamp (clockroom.js)
+ chProps(props);          // ---- chapel (fix-school-2) ---- the coronae, the candles in the stalls, the lanterns under the gallery, the choir's chairs (chapel.js)
  for(const n of npcs)if(n.chair&&chair[n.chair])Object.assign(n,props.seat(chair[n.chair]),{home:chair[n.chair].h})}
 
 // ---------- camera, input, game ----------
@@ -102,7 +117,11 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(['ArrowUp','ArrowDown','ArrowLe
 /*@classroom const lookBy=||function reset()@*/
 /*@classroom const angd=||// where the player's centre may be@*/
 // the floors he can stand on at x, y: the one nearest to where he is counts, because the hall lies under the stairs
-function floors(x,y){const o=[];
+function floors(x,y){return ckFloors(x,y,floors0(x,y))}          // ---- clock room (fix-school-2) ---- the clock stair's treads and the clock room's floor over all the rest (clockroom.js)
+function floors0(x,y){const o=[];
+ {const a=athFloors(x,y);if(a)return a}          // ---- athletic (fix-school-2) ---- the Athletic Building's floors, stair, landing and balcony (athletic.js)
+ {const c=chFloors(x,y);if(c)return c}          // ---- chapel (fix-school-2) ---- its floor, its steps, the stair and the gallery (chapel.js)
+ {const g=ghFloor(x,y);if(g!==null)return [g,Z3]}          // ---- great hall (fix-school-2) ---- the Great Hall, its doorway, the dais, the arch and the entrance hall: their floor, and the corridor's over them
  // the library, its doorway, and its stair and gallery (library.js): the ground, a tread, or the gallery over the ground
  if(y<-TY){o.push(Z0);if(y>LY1-.05)return o;if(y<LSY+.02&&x>LS0-.05&&x<LL0){o[0]=Z0+clamp(floor((x-LS0)/LG)+1,0,LN)*LR;return o}if(x>GX-.05||x>=LL0&&y<LSY+.02)o.push(GZ);return o}
  if(y>TY-.02||x>TX1){o.push(Z3);return o}if(!(y<-WELL+.04&&x>FOOT&&x<SX1))o.push(Z0);
@@ -119,7 +138,14 @@ const AREAS=[[CX0+.32,CY0+.3,CX1-.4,CY1-.3,Z3,Z3],[BX+.2,BY+.3,CX1-.34,CY0+.5,Z3
  // the library: the floor west of the stacks and south to the stair; along the north wall between the cases; the south-west corner; under the landing; the bays between the stacks
  [LX0+.72,LSY+.3,32.15,LY1-.68,Z0,Z0],[26.95,LY1-.8,31.25,LY1-.32,Z0,Z0],[LX0+.72,LY0+.68,LS0-.25,LSY+.35,Z0,Z0],[LL0+.35,LY0+.66,32.15,LSY+.35,Z0,Z0],...LBAYS(LY0+.66,32.0,Z0),
  // the stair, its landing, the gallery and its bays
- [LS0-.3,LY0+.3,LL0+.25,LSY-.35,Z0,GZ],[LL0-.1,LY0+.3,GX-.2,LSY-.35,GZ,GZ],[GX-.25,LY0+.66,33.44,LSY-.3,GZ,GZ],[GX+.35,LY0+.66,32.72,LY1-.66,GZ,GZ],...LBAYS(LY0+.66,32.6,GZ)],inA=(x,y,z=player.z)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]&&(a[4]===undefined||z>a[4]-.5&&z<a[5]+.5));
+ [LS0-.3,LY0+.3,LL0+.25,LSY-.35,Z0,GZ],[LL0-.1,LY0+.3,GX-.2,LSY-.35,GZ,GZ],[GX-.25,LY0+.66,33.44,LSY-.3,GZ,GZ],[GX+.35,LY0+.66,32.72,LY1-.66,GZ,GZ],...LBAYS(LY0+.66,32.6,GZ),
+ // ---- great hall (fix-school-2) ---- the Great Hall and the entrance hall (greathall.js)
+ ...GHAREAS],inA=(x,y,z=player.z)=>{const q=ckA(x,y,z);return q!==null?q:AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]&&(a[4]===undefined||z>a[4]-.5&&z<a[5]+.5))};          // ckA: ---- clock room (fix-school-2) ---- its stair, its gate and its room decide there (clockroom.js)
+// ---- chapel (fix-school-2) ---- where he may stand in the chapel, and dust in the light of its west lancets (chapel.js)
+AREAS.push(...ATH_AREAS);for(let i=0;i<110;i++){const c=i%2?-61.6:-54.2;motes.push({b:[ATX0+.1,c-2.8,c+2.8,4.3,7.0],u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}          // ---- athletic (fix-school-2) ---- where he may stand in the Athletic Building; dust in its west windows' light
+AREAS.push(...CH_AREAS);for(let i=0;i<120;i++){const c=CHWW[i%3];motes.push({b:[CHX0+.1,c-.55,c+.55,CHLS+.2,CHLP+.6],u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}
+for(let i=0;i<150;i++){const X=LRX0+.1+6.4*(i%3),y=LRYM+.267*(X-LRX0),z=12.75-.574*(X-LRX0);motes.push({b:[X,y-.7,y+.7,z,z+1.2],u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}   // the Long Room's west window (longroom.js)
+AREAS.push(...CKAREAS);BOXES.push(...CKBOXES);          // ---- clock room (fix-school-2) ---- the clock room's floor, the clock, the weights' trunks, the ladder (clockroom.js)
 BOXES.push([TX1-.95,1.0,TX1,2.95,Z0],[25.35,TY-.75,27.75,TY,Z0],[20.9,2.75,21.95,TY,Z0],[30.35,BY,32.65,BY+1.05,Z3],[32.75,BY,CX1,1.6,Z3]);
 const hit=(x,y,z)=>BOXES.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]&&abs(z-b[4])<1),clear=(x,y,z=player.z)=>inA(x,y,z)&&!hit(x,y,z);
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
@@ -165,7 +191,11 @@ const inLibC=(x,y,z)=>{
  if(x>33.6&&(z<Z0+1.2||z>GZ&&z<GZ+1.3))return false;
  if(x>28.4&&x<31.0&&y>-6.5&&y<-5.15&&z<Z0+1.35||x>25.15&&x<26.85&&y>LY1-.75&&z<Z0+1.65)return false;
  return !(props&&props.blocks(x,y,z,.12))};
-const inC0=(x,y,z)=>{const l=inLibC(x,y,z);if(l!==null)return l;if(CAM.some(a=>inR3(x,y,z,a)))return !(z<Z3+2.3&&hit(x,y,Z3)&&BOXES.some(b=>b[4]===Z3&&x>b[0]-.02&&x<b[2]+.02&&y>b[1]-.02&&y<b[3]+.02&&(b[1]===BY?z<Z3+1.5:y>CY1-.5?z<Z3+2.3:false)));
+const inC0=(x,y,z)=>{{const a=athCam(x,y,z);if(a!==null)return a&&!(props&&props.blocks(x,y,z,.12))}          // ---- athletic (fix-school-2) ----
+ {const q=chCam(x,y,z);if(q!==null)return q&&!(props&&props.blocks(x,y,z,.12))}          // ---- chapel (fix-school-2) ----
+ {const q=ckCam(x,y,z);if(q!==null)return q}          // ---- clock room (fix-school-2) ----
+ const l=inLibC(x,y,z);if(l!==null)return l;const gh=inGHC(x,y,z);if(gh!==null)return gh;          // ---- great hall (fix-school-2) ----
+if(CAM.some(a=>inR3(x,y,z,a)))return !(z<Z3+2.3&&hit(x,y,Z3)&&BOXES.some(b=>b[4]===Z3&&x>b[0]-.02&&x<b[2]+.02&&y>b[1]-.02&&y<b[3]+.02&&(b[1]===BY?z<Z3+1.5:y>CY1-.5?z<Z3+2.3:false)));
  if(!(x>=TX0+.3&&x<=TX1-.3&&y>=-TY+.3&&y<=TY-.3&&z>=Z0+.25&&z<=ZT-.6))return false;for(const s of floors(x,y))if(s>Z0&&z>s-.62&&z<s+.3)return false;if(y<-WELL+.3&&x>FOOT+.3&&z<floors(x,y).at(-1)+.3)return false;return true},inC=(x,y,z)=>inC0(x,y,z)||ENV.inC(x,y,z);
 function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)];let dist=3.1;
  if(!inC(...t)){let q=null,l=1.2;for(let i=0;i<24;i++)for(const r of [.08,.16,.3]){const a=i/24*2*PI,x=t[0]+r*cos(a),y=t[1]+r*sin(a);if(r<l&&inC(x,y,t[2])){l=r;q=[x,y]}}if(q)[t[0],t[1]]=q}
@@ -175,14 +205,14 @@ function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),
 let TW=1280,TH=720;
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=TW;cv.height=TH}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
- const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.12,120),view),on=ENV.doorK||0;morning(ENV.morning);WQv[9]=.010*on*(1-mornNow);WQv[10]=.8*on;
+ const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.12,120),view),on=ENV.doorK||0;morning(ENV.morning);athSun(c.eye);ckFrame();WQv[9]=.010*on*(1-mornNow);WQv[10]=.8*on;
  const CH=new Float32Array(chars.flatMap(k=>k.gone||k===player&&ENV.hero<=.002?[0,0,-9]:[k.x,k.y,k.z]));
  const common=pr=>{gl.useProgram(pr.p);const u=pr.u;gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,c.eye);for(const n in LIGHT)if(u[n]){const v=LIGHT[n];v.length===3?gl.uniform3fv(u[n],v):gl.uniform4fv(u[n],v)}
   gl.uniform1f(u.expo,EXPO*(mornNow?1.12:1));gl.uniform1f(u.doorK,on);gl.uniform1f(u.libK,libOpen?1:0);gl.uniform4fv(u.WN,WNv);gl.uniform4fv(u.WQ,WQv);gl.uniform3fv(u.chars,CH);gl.uniform3fv(u.gO,LB.o);gl.uniform3fv(u.gS,LB.n.map(n=>1/(n*LB.step)));gl.uniformMatrix4fv(u.smM,false,smM);
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_3D,gridA);gl.uniform1i(u.gA,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_3D,gridB);gl.uniform1i(u.gB,6);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,sunTex);gl.uniform1i(u.sm,7);gl.activeTexture(gl.TEXTURE0)};
  gl.useProgram(depthPr.p);gl.uniformMatrix4fv(depthPr.u.vp,false,vp);gl.bindVertexArray(hallVao);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4);gl.drawArrays(gl.TRIANGLES,0,hallCount);gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);
  common(hallPr);gl.uniform1f(hallPr.u.tm,clock);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);const S=ENV.still;gl.uniform1i(hallPr.u.still,4);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S?S.tex:decorTex);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(hallPr.u.stillK,S?1:0);if(S)gl.uniformMatrix4fv(hallPr.u.stillM,false,S.M||(S.M=mmul(persp(S.fov,S.asp,.1,500),look(S.eye,S.at))));
- gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,hallCount);ENV.drawLeaves();gl.depthFunc(gl.LESS);
+ gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,hallCount);ENV.drawLeaves();ckDraw(c.eye);gl.depthFunc(gl.LESS);
  if(props){common(props.pr);props.draw();props.shadows(vp)}
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
  // only those who can be in the picture: in front of the camera, and from the next room only those near its door
@@ -200,7 +230,13 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
   gl.uniform3fv(glowPr.u.pos,q);gl.uniform1f(glowPr.u.size,m.s);gl.uniform3f(glowPr.u.colr,1.3*tw,1.05*tw,.7*tw);gl.drawArrays(gl.TRIANGLES,0,6)}
  // the lit wicks of the library's lamps
  if(c.eye[1]<LY1+3)for(const l of LAMPS){const q=[l.x,l.y,l.z+.27*l.s];if(hypot(q[0]-c.eye[0],q[1]-c.eye[1],q[2]-c.eye[2])>16)continue;const f=.85+.15*sin(clock*9+l.x*7)*sin(clock*5.3+l.y);gl.uniform3fv(glowPr.u.pos,q);gl.uniform1f(glowPr.u.size,.17*l.s);gl.uniform3f(glowPr.u.colr,.55*f,.33*f,.13*f);gl.drawArrays(gl.TRIANGLES,0,6)}
+ // ---- great hall (fix-school-2) ---- the lanterns and the fire in the Great Hall and the entrance hall
+ if(c.eye[2]<Z3-.3&&(c.eye[1]>TY-.6||c.eye[0]>TX1-1.5))for(const l of GHGLOWS){if(hypot(l.p[0]-c.eye[0],l.p[1]-c.eye[1],l.p[2]-c.eye[2])>18)continue;const f=l.fire?.8+.2*sin(clock*11+l.p[0])*sin(clock*7.3):1;gl.uniform3fv(glowPr.u.pos,l.p);gl.uniform1f(glowPr.u.size,l.s*(l.fire?f:1));gl.uniform3f(glowPr.u.colr,l.c[0]*f,l.c[1]*f,l.c[2]*f);gl.drawArrays(gl.TRIANGLES,0,6)}
  if(c.eye[1]<3.7)for(const l of glows){if(hypot(l.p[0]-c.eye[0],l.p[1]-c.eye[1],l.p[2]-c.eye[2])>18)continue;gl.uniform3fv(glowPr.u.pos,l.p);gl.uniform1f(glowPr.u.size,l.s);gl.uniform3f(glowPr.u.colr,.4,.28,.14);gl.drawArrays(gl.TRIANGLES,0,6)}
+ if(atIn(c.eye[0],c.eye[1]))athGlows(c.eye,clock,(p,s,r,g,b)=>{gl.uniform3fv(glowPr.u.pos,p);gl.uniform1f(glowPr.u.size,s);gl.uniform3f(glowPr.u.colr,r,g,b);gl.drawArrays(gl.TRIANGLES,0,6)});          // ---- athletic (fix-school-2) ---- its lamps, the steam over the showers (athletic.js)
+ // ---- chapel (fix-school-2) ---- its candle flames, the light of the coronae and the sanctuary lamp (chapel.js)
+ if(c.eye[1]>19.5&&c.eye[0]<22.6){for(const f of CHFLAMES){if(hypot(f[0]-c.eye[0],f[1]-c.eye[1],f[2]-c.eye[2])>24)continue;const k=.85+.15*sin(clock*9+f[0]*7+f[1]*3)*sin(clock*5.3+f[1]);gl.uniform3fv(glowPr.u.pos,[f[0],f[1],f[2]+.03]);gl.uniform1f(glowPr.u.size,f[4]?.22:.07*(f[3]||1));if(f[4])gl.uniform3f(glowPr.u.colr,.55*k,.05*k,.02*k);else gl.uniform3f(glowPr.u.colr,.62*k,.38*k,.15*k);gl.drawArrays(gl.TRIANGLES,0,6)}
+  for(const [x,y] of chHang){gl.uniform3fv(glowPr.u.pos,[x,y,6.45]);gl.uniform1f(glowPr.u.size,.9);gl.uniform3f(glowPr.u.colr,.16,.10,.045);gl.drawArrays(gl.TRIANGLES,0,6)}}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)}
 // ---------- the library as main.js uses it ----------
 const inLib=(x,y,z=Z0)=>x>LX0&&x<LX1&&y>LY0&&y<LY1&&z<LZC,onGallery=(x,y,z)=>inLib(x,y)&&x>GX-.4&&z>GZ-.6;

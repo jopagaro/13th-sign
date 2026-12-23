@@ -625,4 +625,35 @@ function tunOverlook(HL,HR,HT,sea){
    for(let f=0;f<1+i%2;f++)for(let k=0;k<3;k++)if(hsh(i*5+k,f+124)<.85){const u=mix(-w+1.1,w-1.1,k/2),g=.85+.5*hsh(k,i);q(F(u-.75,-d-.05,f*2.7+2.4),F(u+.75,-d-.05,f*2.7+2.4),F(u+.75,-d-.05,f*2.7+.7),F(u-.75,-d-.05,f*2.7+.7),mul([1.6,1.0,.46],g),7,[.2,.2,.8,.8]);glow(F(u,-d-.4,f*2.7+1.6),mul([.8,.5,.22],g),3.4,1600)}
    lamp(F(0,-d-3,2.4),[1,.66,.34],.4,11);box(F,w*.4,-.4,h,w*.4+.8,.4,h+3.1,[.3,.2,.16],5)})
  })}
-function buildTunnels(){tunBlackwood();tunBore(A.t1a,A.t1b);tunGorge();tunBore(A.t2a,A.t2b);tunFittings();tunHeadland()}
+// (polish, fix-satday) Saturday's coast road (routes/cancer/bridge.js, Cancer v2) passes under the north side span, between the north tower in the water
+// and the anchorage on Ascension Head: seen from the deck, a strip of shore with a two-lane road, a stone guard wall on the sea side and a couple of
+// sodium lamps where it goes under the bridge. Left (x<0) it runs back along the bay shore toward Ellery Cove; right it climbs onto the Big Sur cliffs.
+// Laid out in one fixed frame at s 4980 (Cancer's u = 0, under the side span): x across the bridge, s along it, z over the sea.
+function tunCoastRoad(){
+ const {q,post,lamp,glow,group,put}=K,s0=4980,o=at(s0),F0=K.frameAt([o[0],o[1],0],heading(s0)),R=(x,s,z)=>F0(x,s-s0,z);
+ const lin=(T,x)=>{if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const [a,p]=T[i-1],[b,r]=T[i],t=(x-a)/(b-a);return p+(r-p)*(t*t*(3-2*t))}return T[T.length-1][1]};
+ // Cancer's road at the bridge, as [x, metres inland of the bridge's u = 0] and [x, height over the sea]
+ const UR=[[-1100,252],[-1076,245],[-999,223],[-532,58],[-149,-8],[0,0],[150,0],[438,40],[629,73],[921,83],[1100,90]],ER=[[-1100,5.5],[-532,5.8],[-149,6.7],[0,6.8],[150,7.6],[438,28.9],[629,34.9],[921,18.6],[1100,12]];
+ const sr=x=>s0-lin(UR,x),er=x=>seaZ+lin(ER,x),ends=x=>sm(-760,-640,x)*(1-sm(640,760,x));
+ const H=(x,s)=>{const d=s-sr(x),e=er(x),n=(vn(x*.03,s*.03)-.5)*6+(vn(x*.11+3,s*.11)-.5)*2;let z;
+  if(d>8)z=mix(e-1,seaZ-4,sm(8,40,d+n*.6));
+  else if(d>-8)z=e-.3;
+  else{const b=-d-8;z=e+min(7,b*.3)+n*.6*sm(0,12,b);z=mix(z,seaZ-3,sm(24,80,b+n*2))}   // a narrow rocky shelf: the land behind it is Cancer's, out of this view
+  return mix(seaZ-6,z,ends(x))};
+ const xs=[],ss=[];for(let x=-780;x<=780;x+=12)xs.push(x);for(let s=4800;s<=5030;s+=5)ss.push(s);
+ group({from:4480,to:5600,far:2600,bay:1},()=>tunLand(R,xs,ss,H,{lit:1,rough:.35,tint:[.55,.55,.55],gain:z=>.8,chunk:16,skip:(x,s)=>H(x,s)<seaZ-3.5&&H(x-12,s)<seaZ-3.5&&H(x+12,s)<seaZ-3.5}));
+ group({from:4480,to:5600,far:2200,flat:1,bay:1},()=>{
+  // the road: dark asphalt with white edge lines
+  for(let x=-680;x<680;x+=8){const a=x,b=x+8,P=(x,d,dz=0)=>R(x,sr(x)+d,er(x)+dz);
+   q(P(a,-3.9,.04),P(b,-3.9,.04),P(b,3.9,.04),P(a,3.9,.04),[.075,.075,.08],5,[0,0,1,1]);
+   for(const e of [-3.4,3.4])q(P(a,e-.08,.07),P(b,e-.08,.07),P(b,e+.08,.07),P(a,e+.08,.07),[.55,.55,.52],5,[0,0,1,1]);
+   if(x%200===0)put()}
+  // the guard wall on the sea side: Big Sur stone, as Cancer's
+  const c=[.52,.49,.45];for(let x=-620;x<620;x+=6){const a=x,b=x+6,P=(x,dz)=>R(x,sr(x)+4.9,er(x)+dz),Pi=(x,dz)=>R(x,sr(x)+4.5,er(x)+dz);
+   q(Pi(a,.9),Pi(b,.9),Pi(b,0),Pi(a,0),c,18,[a,.9,b,0]);q(Pi(a,.9),Pi(b,.9),P(b,.9),P(a,.9),mul(c,1.2),18,[a,0,b,.4]);q(P(b,.9),P(a,.9),P(a,-1.2),P(b,-1.2),mul(c,.8),18,[a,.9,b,-1.2])}
+ });
+ // two sodium lamps where it passes under the bridge
+ group({from:4480,to:5600,far:2600},()=>{for(const x of [-80,95]){const b=R(x,sr(x)-5.2,er(x)),t=R(x,sr(x)-5.2,er(x)+8),h=R(x,sr(x)-3.4,er(x)+8);
+  post(b,t,.12,ASH,6,.08,5);post(t,h,.06,ASH,4,.05,5);post(add(h,[0,0,-.15]),add(h,[0,0,.05]),.28,[1.5,1.0,.45],6,.2,7);glow(add(h,[0,0,-.3]),ORANGE,2.6,4000);lamp(add(h,[0,0,-.6]),[1,.62,.28],.9,22)}});
+}
+function buildTunnels(){tunBlackwood();tunBore(A.t1a,A.t1b);tunGorge();tunBore(A.t2a,A.t2b);tunFittings();tunHeadland();tunCoastRoad()}

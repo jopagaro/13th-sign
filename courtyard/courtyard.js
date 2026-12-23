@@ -32,6 +32,7 @@ function drawLeaves(){for(const l of LEAVES){const a=swing[l.name];if(a!==l.a){l
 const back0=BACK0.map(n=>n/STRIDE),back1=BACK1.map(n=>n/STRIDE);
 G.length=GC.length=GD.length=0;
 
+/*#carmat.js*/
 /*#shaders.js*/
 
 const quadVao=gl.createVertexArray();gl.bindVertexArray(quadVao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);

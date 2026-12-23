@@ -1,0 +1,16 @@
+[{"page":"routes/libra/The-13th-Sign-Libra.html","hash":"alone&m=saturday&s=libra-door",
+"shots":[
+{"name":"01-door-step-default","wait":7000,"info":"({kerb:A.kerb,house:atL(ML,A.house,9.6),cur:curS})"},
+{"name":"02-drive-bridge-plaza-turn","S":6190,"cam":"{eye:atL(ML,6175,1.5,2.4),at:atL(ML,6255,-2,3),f:55}","wait":3500},
+{"name":"03-aerial-heights-and-bridge","S":6976,"cam":"{eye:[720,4700,-80],at:[260,5030,-185],f:55}","wait":4000},
+{"name":"04-beaumont-street-from-sweep","S":6870,"cam":"{eye:atL(ML,6860,-1.5,1.8),at:atL(ML,6990,2.5,4),f:55}","wait":3500},
+{"name":"05-house-front","S":6976,"cam":"{eye:atL(ML,6976,-3.5,1.6),at:atL(ML,6976,9.6,6),f:62}","wait":3500},
+{"name":"06-house-front-wide","S":6976,"cam":"{eye:atL(ML,6950,-4,2.2),at:atL(ML,6984,9.6,6),f:55}","wait":3500},
+{"name":"07-street-looking-west","S":6976,"cam":"{eye:atL(ML,7060,-1,2.0),at:atL(ML,6900,0,4),f:55}","wait":3500},
+{"name":"08-above-house-to-bay","S":6976,"cam":"{eye:atL(ML,6976,30,28),at:atK(5600,40,-20),f:55}","wait":4000},
+{"name":"09-cliff-avenue","S":6300,"cam":"{eye:atL(ML,6290,1.5,1.8),at:atL(ML,6420,-2,4),f:55}","wait":3500},
+{"name":"10-house-back-from-cliff","S":6976,"cam":"{eye:[262,4950,-207],at:[250,5022,-172],f:55}","wait":3500}
+]},
+{"page":"routes/libra/The-13th-Sign-Libra.html","hash":"alone&m=saturday&s=libra-race","pre":"new Promise(r=>setTimeout(r,5000))",
+"shots":[{"name":"11-race-start-default","wait":6000,"info":"({cur:curS,line:LINE===RACE.LB?'LB':LINE===RACE.LH?'LH':'none'})"},
+{"name":"12-race-fork-gantry","S":680,"cam":"{eye:atL(RACE.LB,560,1,2.2),at:atL(RACE.LB,700,0,6),f:55}","wait":3500}]}]

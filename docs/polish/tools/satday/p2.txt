@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|p-taurus|{"times":[3],"pilot":"routes/taurus/pilot.js","drive":[0.5,1.0]}

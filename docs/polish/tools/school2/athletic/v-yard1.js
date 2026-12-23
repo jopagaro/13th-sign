@@ -1,0 +1,9 @@
+log(await info());
+await free('y1-west-wall','yard',[-4,-44,1.7],[-15,-42.1,1.4],1.0);
+await free('y1-east-wall','yard',[4,-44,1.7],[15,-42.1,1.4],1.0);
+await free('y1-west-path','yard',[-17,-42.3,1.7],[-40,-45,2.5],1.0);
+await free('y1-front','yard',[-30,-41,1.8],[-40,-46,3.5],1.0);
+await free('y1-front-far','yard',[-28,-56,5],[-55,-52,4],1.0);
+await free('y1-high','yard',[-6,-36,12],[-50,-55,2],1.0);
+await free('y1-east-path','yard',[16.5,-42.1,1.7],[28,-42.1,1.4],1.0);
+await free('y1-air','yard',[-10,-25,40],[-70,-80,0],1.0);

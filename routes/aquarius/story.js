@@ -64,50 +64,53 @@ function carStep(c,h,a,ok){
 // the car's four corners and middle, in (s, x)
 const corners=(s,x,a)=>[[0,0],[1.0,2.2],[-1.0,2.2],[1.0,-2.2],[-1.0,-2.2]].map(([u,v])=>[s+v*cos(a)-u*sin(a),x+v*sin(a)+u*cos(a)]);
 const inGarage=(s,x,m=0)=>s>GA.s[0]-m&&s<GA.s[1]+m&&x<GA.x[0]+m&&x>GA.x[1]-m;
-const yardBad=(cs,cx)=>cx<-43.2||cx<-7.4&&inGarage(cs,cx,.2)||cs>-80&&cs<-73&&cx<-9.6&&cx>-12.4;
+const yardBad=(cs,cx)=>cx<-43.2||cx<-7.4&&inGarage(cs,cx,.2)||cs>-80&&cs<-74.6&&cx<-9.6&&cx>-12.4||cs>-77.4&&cs<-74.6&&cx<-14.2&&cx>-15.6||cs>-53.4&&cs<-47.4&&cx<-18.6&&cx>-21.4||cs>-53.5&&cs<-51.8&&cx<-12.4&&cx>-13.6||cs>-41&&cs<14&&cx<-22.4||cs>-67.6&&cs<-66&&cx<-12.3&&cx>-13.6;
 function yardOK(s,x,a){for(const [cs,cx] of corners(s,x,a))if(cx>7.4||cs<-158||cs>18||yardBad(cs,cx))return false;return true}
 function streetOK(s,x,a){for(const [cs,cx] of corners(s,x,a)){const yard=cs>-158&&cs<18;if(cx>7.4||!yard&&cx<-7.4||yard&&yardBad(cs,cx))return false}return true}
-function showCar(c){Object.assign(CARS.red,{s:c.s,x:c.x,a:c.a,roll:c.roll,steer:c.steer*1.6,brake:c.brake,show:1});keepR(c.s,c.x)}
+// motion-cars: the front wheels show the lock that turns the car (c.steer is in radians; the kit's unit is 0.23 rad: it showed 37 % of it),
+// and the body rides on its springs (routes/shared/carpath.js body()): squat, dive, lean in the turns, a shake while it idles
+function showCar(c){const h=clamp(W.t-(c.tb??W.t),0,.1);c.tb=W.t;const B=c.bst||(c.bst={}),acc=h>0?(c.v-(c.v0??c.v))/h:0,lat=h>0?c.v*CARPATH.wrapA(c.a-(c.a0??c.a))/h:0;c.v0=c.v;c.a0=c.a;
+ const body=h>0?CARPATH.body(B,h,{acc:clamp(acc,-9,9),lat:clamp(lat,-9,9),idle:CARS.red.who&&abs(c.v)<.1?1:0}):B.M||null;
+ Object.assign(CARS.red,{s:c.s,x:c.x,a:c.a,roll:c.roll,steer:(c.steer||0)/.23,brake:c.brake,show:1,body});keepR(c.s,c.x)}
 // the kit's own position follows whoever the picture is about, so that the land and the light are those of the place
 function keepR(s,x){Object.assign(r,{s,x,v:0,vel:0,yaw:0});if(r.p)Object.assign(r.p,{s,x,v:0,e:0,lean:0})}
 const CAR={s:0,x:0,a:0,v:0,steer:0,roll:0};
-// a path of [s, x] points, sampled every 10 cm (../taurus/story.js)
-function trail(pts){const out=[];const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
- for(let i=0;i<pts.length-1;i++){const a=pts[max(0,i-1)],b=pts[i],c=pts[i+1],d=pts[min(pts.length-1,i+2)];for(let k=0;k<20;k++){const t=k/20;out.push([cr(a[0],b[0],c[0],d[0],t),cr(a[1],b[1],c[1],d[1],t)])}}
- out.push(pts[pts.length-1].slice());const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
- return {p:out,L,len:L[L.length-1],at(d){let i=0;while(i<out.length-2&&L[i+1]<d)i++;const q=clamp((d-L[i])/max(1e-6,L[i+1]-L[i])),A=out[i],B=out[i+1];return [mix(A[0],B[0],q),mix(A[1],B[1],q),atan2(B[1]-A[1],B[0]-A[0])]}}}
-function follow(c,P,h,vmax,endA=0){const left=P.len-c.d,v=min(max(vmax,c.v-6*h),c.v+3*h,sqrt(2*3.2*max(0,left)));c.v=max(0,v);c.d=min(P.len,c.d+c.v*h);const [s,x,a]=P.at(c.d);return [s,x,c.d>P.len-1.6?a+wrap(endA-a)*sm(P.len-1.6,P.len,c.d):a,left<.05]}
 // a car moved along a path by the story: Eli parking it, Naomi taking it in onto the lift
-async function carPath(pts,vmax,endA,who){const P=trail(pts),c={d:0,v:CAR.v>0?CAR.v:0};CARS.red.who=who;W.cp={P,c,vmax,endA};await until(()=>!W.cp,60000)}
-function carPathStep(h){const q=W.cp;if(!q)return;const [s,x,a,done]=follow(q.c,q.P,h,q.vmax,q.endA);CAR.roll+=q.c.v*h;Object.assign(CAR,{s,x,a,v:q.c.v,steer:0,brake:q.c.v<2&&!done?1:0});showCar(CAR);if(done){CAR.v=0;CARS.red.brake=0;W.cp=null}}
+// motion-cars: routes/shared/carpath.js: from the car as it is (its own heading and speed, no whip at the hand-over), its heading only from
+// where it rolls, the wheels steered from the bend and rolled by the distance, braking comfortably, lined up before it stops (it used to turn
+// on the spot over the last 1.6 m to endA). legs: a ready list of legs (see the overshoot in driveStep)
+async function carPath(pts,vmax,endA,who,legs){const M=CARPATH.manoeuvre(legs||[{pts,top:vmax,end:endA,brake:2.2,lat:2.0}],{s:CAR.s,x:CAR.x,a:CAR.a,v:max(0,CAR.v),steer:(CAR.steer||0)/.23,odo:CAR.roll||0},{holdBrake:.8});
+ CARS.red.who=who;W.cp={M};await until(()=>!W.cp,60000)}
+function carPathStep(h){const q=W.cp;if(!q)return;const M=CARPATH.step(q.M,h);Object.assign(CAR,{s:M.s,x:M.x,a:M.a,v:M.v*(M.dir||1),steer:M.steer*.23,roll:M.odo,brake:M.brake});showCar(CAR);
+ if(M.done&&M.t>.5){CAR.v=0;CARS.red.brake=0;W.cp=null}}
 
 // ----- everyone -----
 function cast(){
  if(W.eli)return;
  W.eli=person('v_eli',GA.park[0]+.4,GA.park[1]-1.4,-PI/2,{player:1,hide:1});
- W.odell=person('wa_odell',-73.6,-12.6,PI*.55,{speed:1.2});
- W.pru=person('wa_pru',-75.2,-13.4,PI*.4,{speed:1.3});
- W.naomi=person('wa_naomi',GA.lift[0]-2.4,GA.lift[1]+2.6,PI/2,{speed:1.45});
- W.theo=person('wa_theo',-52.6,-21.4,PI*.8,{speed:1.4});
+ W.odell=person('wa_odell',-73.6,-12.6,PI*.55,{});   // motion-npc: each at their own pace (they were 1.2 to 1.45 m/s, 1.2x to 1.7x their walks')
+ W.pru=person('wa_pru',-75.2,-13.4,PI*.4,{});
+ W.naomi=person('wa_naomi',GA.lift[0]-2.4,GA.lift[1]+2.6,PI/2,{speed:1.05});   // motion-npc: a little brisk (she works; 1.2x her walk's pace)
+ W.theo=person('wa_theo',-52.6,-13.0,PI*.9,{});
  blocks()}
-// the motorcycles: Naomi's twelve (the one Eli borrows is the kit's own, standing in the fourth place), the V-Rods outside, Theo's Honda
+// the motorcycles: Naomi's twelve (the one Eli borrows is the kit's own, standing in the fifth place; the eleventh up on the bike table, the twelfth under its dust sheet), the V-Rods outside, Theo's Honda
 const MINE=4;
 function bikesStand(){
  const col=['#e8e6e0','#1d2a44','#b8241c','#2a2b2e','#d8d2c0','#3c5a3e','#8a8d92','#e8e6e0','#c46a12','#14161a','#6e1820','#d8d8d8'];
- GA.machines.forEach(([s,x],i)=>{if(i===MINE)return;BIKES['m'+i]={s,x,a:i>=9&&i<11?PI/2:-PI/2,paint:paintOf(col[i]),show:1,z:i===11?.76:0}});
- BIKES.naomi={s:-75,x:-21.5,a:PI/2+.2,paint:paintOf('#e8e6e0'),show:1};                          // hers, by the door, ready
+ // cars-models: not twelve 996s but a mix (the 996, Hondas, MVs, Yamahas: cars/media cbr, f4, r1); the eleventh, up on the table, a 996
+ const kind=['996','cbr','f4','996','996','r1','cbr','f4','996','r1','996','996'];
+ GA.machines.forEach(([s,x],i)=>{if(i===MINE||i===11)return;BIKES['m'+i]={s,x,a:i===10?PI/2:-PI/2+((i*7)%3-1)*.13,paint:paintOf(col[i]),show:1,z:i===10?.76:0,mesh:kind[i]}});
+ BIKES.naomi={s:-66.6,x:-16.0,a:-PI/2-.3,paint:paintOf('#e8e6e0'),show:1,mesh:'cbr'};                          // hers, inside the door, ready
  BIKES.vrod1={s:-76.4,x:-10.9,a:PI*.95,paint:paintOf('#0b0b0d'),show:1};BIKES.vrod2={s:-78.6,x:-10.9,a:PI*.95,paint:paintOf('#1a1c20'),show:1};
- BIKES.theo={s:-52.6,x:-19.4,a:PI/2+.25,paint:paintOf('#c9ccd2'),show:1};blocks()}
+ BIKES.theo={s:-50.8,x:-11.6,a:PI*.92,paint:paintOf('#c9ccd2'),show:1,mesh:'cbr'};blocks()}
 // the borrowed one standing in its place among the twelve: the kit's player, nobody on it, shown as a parked machine
 function bikeMine(on){if(on){const [s,x]=GA.machines[MINE];BIKES.mine={s,x,a:-PI/2,paint:RT.paint,show:1}}else if(BIKES.mine)BIKES.mine.show=0}
 
 // ----- the walk: keys move Eli about the camera's view; Shift runs -----
+// motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
- const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
- if(W.talking||W.busy||p.sitting||p.once||!n||W.choose){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
- let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
- p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
+ const p=W.eli,a=action;if(!W.talking&&!p.sitting&&!p.go&&!p.auto)p.want='stand';W.run=!!a.boost;
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy||!!W.choose})}
 // what E does where Eli stands now
 function offer(){
  const e=W.eli,b=W.beat;W.prompt='';W.act=null;if(W.talking||W.busy||e.once||e.hide)return;
@@ -125,10 +128,10 @@ async function beat(id){
  if(id==='door-talk'){W.busy=true;e.aim=o;e.a=atan2(o.x-e.x,o.s-e.s);
   await talk('sun-garage-door',{with:['ELI','ODELL','PRU']});
   // Odell lifts the door: it rolls up into its drum, the white floor inside
-  walkTo(o,[[GA.door-2.8,GA.x[0]+1.3]],PI*1.5);await until(()=>!o.go,6000);W.doorGo=1;await until(()=>DOOR.up>.95,9000);
+  walkTo(o,[[GA.door-2.8,GA.x[0]+1.3]],PI*1.5);await until(()=>!o.go,11000);W.doorGo=1;   // motion-npc: 8.8 m at his own pace is about 9 s (at 1.2 m/s it was 7.3 s and the 6 s wait cut it short)await until(()=>DOOR.up>.95,9000);
   walkTo(o,[[-73.6,-12.6]],e);walkTo(p,[[-75.6,-13.2]],e);W.busy=false;objective('Naomi \u00b7 by the lift');beat('naomi')}
  if(id==='naomi-talk'){W.busy=true;n.aim=e;e.a=atan2(n.x-e.x,n.s-e.s);walkTo(t,[[n.s+1.6,n.x+1.2]],e);
-  await talk('sun-naomi',{with:['ELI','NAOMI','THEO'],cue(k){if(k==='naomi-writes'||k==='naomi-writes-again'){n.faceTo=[0,.45];setTimeout(()=>{n.faceTo=null},800)}}});
+  PAD.on=1;await talk('sun-naomi',{with:['ELI','NAOMI','THEO'],cue(k){if(k==='naomi-writes'||k==='naomi-writes-again'){n.faceTo=[0,.45];PAD.write=1;setTimeout(()=>{n.faceTo=null;PAD.write=0},1400)}}});PAD.on=0;
   // she goes out to the car and gets in at the driver's door
   objective('The 911 \u00b7 Naomi is in it');walkTo(n,[[GA.door,GA.x[0]-1.2],[GA.door-1.5,GA.x[0]+2.2],[CAR.s+.3,CAR.x-1.3]],0);walkTo(t,[[GA.door+1,GA.x[0]-1],[GA.door-4,GA.x[0]+2.5],[CAR.s-2.6,CAR.x-2.2]],{s:CAR.s,x:CAR.x});
   W.busy=false;W.beat='tape';await until(()=>!n.go,20000);n.hide=1;CARS.red.who='na_naomi';blocks()}
@@ -180,11 +183,16 @@ function conesStep(h){
  const g=GATES[c.gate%6];if(g){const ms=(g[0].s+g[1].s)/2,mx=(g[0].x+g[1].x)/2;if(hypot(CAR.s-ms,CAR.x-mx)<3.4)c.gate++}
  c.lap=floor(c.gate/6);if(c.lap>=2&&!c.end){c.end=W.t;endCones()}}
 async function endCones(){const S=STORY&&STORY.S,e=W.eli,n=W.naomi;await until(()=>abs(CAR.v)<.2&&!W.talking,8000);
- W.cn.done=1;CARS.red.who=null;e.hide=0;Object.assign(e,{s:CAR.s-.4*cos(CAR.a)+1.3*sin(CAR.a),x:CAR.x-1.3*cos(CAR.a),a:CAR.a+PI/2,go:null});W.ph='walk';W.camFrom={...W.lastCam};W.blend=0;
+ W.cn.done=1;CARS.red.who=null;e.hide=0;Object.assign(e,{s:CAR.s-.4*cos(CAR.a)+1.3*sin(CAR.a),x:CAR.x-1.3*cos(CAR.a),a:CAR.a+PI/2,go:null});W.ph='walk';W.camFrom={...W.lastCam};W.blend=0;blocks();
  walkTo(n,[[CAR.s-2.2,CAR.x-2.6]],e);await until(()=>!n.go,8000);n.aim=e;e.aim=n;W.busy=true;
  await part('sun-cones',3,undefined,{with:['ELI','NAOMI']});if(S)S.flag('dlg.sun-cones',1);
  // she takes it in and up onto the lift herself
- objective('');n.hide=1;await carPath([[CAR.s,CAR.x],[CAR.s+8*cos(CAR.a),CAR.x+2],[GA.door-.5,GA.x[0]+4.5],[GA.door,GA.x[0]-1],[...GA.lift]],3.2,-PI/2,'na_naomi');
+ // motion-cars: she drives it round as a car goes, not swung through 135 degrees at the door: a little way back on the left lock to point it
+ // out of the yard, then past the end of the garage, a right-hand curve out in front of it, a left on a steady lock that lines it up with the
+ // door, and straight in onto the lift (routes/shared/carpath.js; checked clear of the yard's things from where the cones leave it)
+ objective('');n.hide=1;{const phi=clamp(.8-CAR.a,.3,1.2),arc=CARPATH.arc(CAR.s,CAR.x,CAR.a+PI,5.6,phi,1),e=arc[arc.length-1];
+  await carPath(null,0,0,'na_naomi',[{pts:[[CAR.s,CAR.x],...arc],back:true,end:CAR.a+phi,top:1.3,brake:1,acc:.9,pause:.7},
+   {pts:[e,[-82,-16],[-81.2,-8],[-78,-1],[-72,2.2],[-67,2],[-63.5,-1],[GA.door-.1,-5],[GA.door,GA.x[0]+5],[GA.door,GA.x[0]-1],[...GA.lift]],top:4.5,end:-PI/2,brake:2.2,lat:2.0,from:false}])}
  Object.assign(CAR,{a:-PI/2});CARS.red.who=null;Object.assign(n,{hide:0,s:GA.lift[0]-1.4,x:GA.lift[1]+1.2,a:PI*.5});blocks();W.liftGo=1;
  clockTo(12*60+40);W.busy=false;beat('free')}
 
@@ -192,16 +200,18 @@ async function endCones(){const S=STORY&&STORY.S,e=W.eli,n=W.naomi;await until((
 function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
 function begin(id){
  const S=STORY&&STORY.S;W.t=0;cast();bikesStand();
- if(id==='garage'){W.ph='drive';W.hideMe=1;bikeMine(1);Object.assign(CAR,{s:-640,x:2.2,a:0,v:11,steer:0,roll:0});CARS.red.who='eliday';showCar(CAR);objective('Naomi\u2019s garage \u00b7 a steel door on the left, past the cones');return}
+ if(id==='garage'){W.ph='drive';W.hideMe=1;bikeMine(1);Object.assign(CAR,{s:-1262,x:2.2,a:0,v:12,steer:0,roll:0});CARS.red.who='eliday';showCar(CAR);objective('Naomi\u2019s garage \u00b7 the Boatyards, along the shore road');return}
  if(id==='aquarius'){bikeMine(1);W.hideMe=1;W.liftGo=1;LIFT.up=1;DOOR.up=1;W.doorGo=1;Object.assign(CAR,{s:GA.lift[0],x:GA.lift[1],a:-PI/2});CARS.red.z=1.75;showCar(CAR);
-  Object.assign(W.eli,{hide:0,s:-72,x:-18.5,a:PI/2});W.ph='walk';W.camA=PI/2;keepR(-72,-18.5);setTimeout(toRace,600);return}
+  Object.assign(W.eli,{hide:0,s:-66.4,x:-21.8,a:PI/2});W.ph='walk';W.camA=PI/2;keepR(-66.4,-21.8);setTimeout(toRace,600);return}
  if(id==='aquarius-after'){W.liftGo=1;LIFT.up=1;DOOR.up=1;CARS.red.show=0;W.eli.hide=1;for(const k in BIKES)BIKES[k].show=0;W.hideMe=0;
   Object.assign(r,{s:A.stop-4,x:4.2,v:0});if(r.p)Object.assign(r.p,{s:A.stop-4,x:4.2,v:0,e:0});startDown(true)}}
 // in from the corner: past the sheds, the cones on the left, to the front of the garage. Close to it the car parks itself
 function driveStep(h){
- if(!W.parking){carStep(CAR,h,CAR.s<-580?{...action,gas:action.gas||CAR.v<9?1:0}:action,streetOK);showCar(CAR);
-  if(CAR.s>-104&&CAR.s<-60&&CAR.x<-2.5||CAR.s>-82&&CAR.s<-55){W.parking=1;carPath([[CAR.s,CAR.x],[CAR.s+5*cos(CAR.a),CAR.x+5*sin(CAR.a)*.5],[GA.park[0]-6,GA.park[1]+.5],GA.park],6,0,'eliday').then(parked)}
-  if(CAR.s>-62&&!W.parking){W.parking=1;carPath([[CAR.s,CAR.x],[CAR.s+8,CAR.x-1],[CAR.s+14,CAR.x-4],[CAR.s+10,-9.5],[GA.park[0],GA.park[1]]],5,0,'eliday').then(parked)}
+ if(!W.parking){carStep(CAR,h,CAR.s<-1200?{...action,gas:action.gas||CAR.v<9?1:0}:action,streetOK);showCar(CAR);
+  if(CAR.s>-104&&CAR.s<-60&&CAR.x<-2.5||CAR.s>-82&&CAR.s<-55){W.parking=1;carPath([[CAR.s,CAR.x],[GA.park[0]-6,GA.park[1]+.5],GA.park],6,0,'eliday').then(parked)}
+  // motion-cars: past the place: he stops, and backs into it (it used to loop round ahead and spin the last of the way on the spot)
+  if(CAR.s>-62&&!W.parking){W.parking=1;const d=max(1.5,CAR.v*CAR.v/5+.8),e=[CAR.s+cos(CAR.a)*d,CAR.x+sin(CAR.a)*d];
+   carPath(null,0,0,'eliday',[{pts:[[CAR.s,CAR.x],e],top:max(1,CAR.v),brake:2.5,pause:.8},{pts:[e,[GA.park[0],GA.park[1]]],back:true,end:0,top:1.6,brake:1,acc:.9,from:false}]).then(parked)}
   return}
  carPathStep(h)}
 function parked(){if(W.ph!=='drive')return;const e=W.eli;CARS.red.who=null;Object.assign(e,{hide:0,s:CAR.s+.5,x:CAR.x-1.35});e.a=W.camA=atan2(W.odell.x-e.x,W.odell.s-e.s);W.ph='walk';W.camFrom={...W.lastCam};W.blend=0;blocks();
@@ -240,29 +250,36 @@ function downStep(h){
   const gap=r.s-E.s,want=gap>lag+12?r.v+9:gap<lag-6?max(0,r.v-4):r.v+(gap-lag)*.35;E.v=ease(E.v,clamp(want,0,40),1.2,h);E.s+=E.v*h;E.x=ease(E.x,dx,.6,h);
   const c=(heading(E.s+10)-heading(E.s-6))/16;E.lean=ease(E.lean,clamp(atan(E.v*E.v*c/9.8)*1.1,-.8,.8),4,h)}
  if(r.s>A.park-120&&!W.parkIn){W.parkIn=1;coveIn()}}
-function escorts(){const out=[];for(const k in ESC){const E=ESC[k];if(!E.on||E.s<roadStart+5)continue;const M=E.back?mm(surface(E.s,E.x,PI),I):surface(E.s,E.x,0),e=sub([M[12],M[13],M[14]],eye),d=hypot(...e);if(d>260||dot(e,fwd)<-4)continue;
- out.push({m:CARMESH['996'],k:'bike',s:E.s,M,d,vis:1,paint:E.paint,brake:E.stop?1:.1,steer:0,lean:E.lean,rider:E.rider,P:BIKE.rival(W.t,E.s,E.v,E.lean,E.stop?1:0)})}
+function escorts(){const out=[];for(const k in ESC){const E=ESC[k];if(!E.on||E.s<roadStart+5)continue;const M=surface(E.s,E.x,E.a??(E.back?PI:0)),e=sub([M[12],M[13],M[14]],eye),d=hypot(...e);if(d>260||dot(e,fwd)<-4)continue;
+ out.push({m:CARMESH['996'],k:'bike',s:E.s,M,d,vis:1,paint:E.paint,brake:E.stop?1:.1,steer:0,lean:E.lean,rider:E.rider,P:barsOf(BIKE.rival(W.t,E.odo??E.s,E.v,E.lean,E.stop?1:0),E.bars)})}
+const barsOf=(P,b)=>{if(b)P[23]=mm(P[23],rz(-b));return P};   // motion-cars: the front wheel steered
  return out}
 // into the Cove: the bike along the parking strip on the harbour side to behind the Porsche, where Odell is waiting by it in his socks
 const PORS={s:7586,x:-6.6,a:PI};   // where Odell left it: ../rivalry/story.js PORSCHE (its s -14, x 6.6) in these metres
 async function coveIn(){
- const S=STORY&&STORY.S;W.ph='cove';W.ci={d:0,v:r.v,P:trail([[r.s,r.x],[r.s+40,mix(r.x,-3.5,.5)],[PORS.s-24,-5.6],[PORS.s-9.6,-6.5]])};objective('');
+ const S=STORY&&STORY.S;W.ph='cove';W.ci={M:CARPATH.manoeuvre([{pts:[[r.s,r.x],[r.s+40,mix(r.x,-3.5,.5)],[PORS.s-24,-5.6],[PORS.s-9.6,-6.5]],top:9,end:0,brake:2.2}],{s:r.s,x:r.x,a:r.p?r.p.e||0:r.yaw||0,v:r.v,odo:r.s},{wb:1.43})};   // motion-cars: routes/shared/carpath.jsobjective('');
  Object.assign(CARS.red,{show:1,s:PORS.s,x:PORS.x,a:PORS.a,z:0,who:null,lot:0,roll:0,steer:0,brake:0});W.odell.hide=0;Object.assign(W.odell,{s:PORS.s+1.2,x:PORS.x+1.6,a:PI,go:null,aim:null});
  await until(()=>W.ci.done,40000);W.hideMe=1;BIKES.mine={s:r.s,x:r.x,a:0,paint:RT.paint,show:1,z:0};
  const e=W.eli;Object.assign(e,{hide:0,s:r.s+.2,x:r.x+.9,a:PI*.85,ghost:1});W.camFrom={...W.lastCam};W.blend=0;W.shot='cove';
  walkTo(e,[[PORS.s-1.6,-5.0],[PORS.s+.4,-5.15]],PI*.5);W.odell.aim=e;W.odell.look=e;await until(()=>!e.go,12000);e.look=W.odell;
  // the keys, from his hand to Eli's; he gets on the borrowed bike, and the three ride away up the hill
- await wait(900);walkTo(W.odell,[[r.s-.8,-5.4],[r.s,r.x+.7]],0);W.odell.ghost=1;await until(()=>!W.odell.go,10000);W.odell.hide=1;BIKES.mine.rider='odell';
+ await wait(500);KEY.on=1;KEY.t=W.t;KEY.a=W.odell;KEY.b=e;await wait(2200);KEY.on=0;walkTo(W.odell,[[r.s-.8,-5.4],[r.s,r.x+.7]],0);W.odell.ghost=1;await until(()=>!W.odell.go,10000);W.odell.hide=1;BIKES.mine.rider='odell';
  for(const k in ESC){const E=ESC[k];E.stop=0}await wait(800);
  W.leaving=1;await wait(4200);
  if(S){clockTo(16*60);S.phone.enabled=false;W.shot='join';await wait(1800);S.goal()}}
 function coveStep(h){
- const q=W.ci;if(q&&!q.done){const [s,x,a,done]=follow(q,q.P,h,9,0);Object.assign(r,{s,x,v:q.v,yaw:a,vel:0});if(r.p)Object.assign(r.p,{s,x,v:q.v,e:a,lean:ease(r.p.lean||0,0,3,h)});if(done){q.done=1;r.v=0;if(r.p)r.p.v=0}}
+ const q=W.ci;if(q&&!q.done){const M=CARPATH.step(q.M,h),s=M.s,x=M.x,a=M.a;Object.assign(r,{s,x,v:M.v,yaw:a,vel:0});if(r.p)Object.assign(r.p,{s,x,v:M.v,e:a,lean:ease(r.p.lean||0,0,3,h)});if(M.done){q.done=1;r.v=0;if(r.p)r.p.v=0}}
  // the two pull in behind and stop; when Odell is on, all three go back up the road
  for(const [k,stopS,dx] of [['theo',PORS.s-18,-5.2],['naomi',PORS.s-25,-5.0]]){const E=ESC[k];if(!E.on)continue;
   if(!W.leaving){const left=stopS-E.s;E.v=left<.3?0:min(E.v,sqrt(4*max(0,left))+.5);E.s+=E.v*h;E.x=ease(E.x,dx,.8,h);E.lean=ease(E.lean,0,3,h);E.stop=E.v<.2?1:0}
-  else{E.back=1;E.v=min(14,E.v+3*h);E.s-=E.v*h;E.x=ease(E.x,2.2,.7,h)}}
- if(W.leaving&&BIKES.mine&&BIKES.mine.rider){const B=BIKES.mine;B.v=min(13,(B.v||0)+3*h);B.lean=0;B.ride=1;B.s-=B.v*h;B.x=ease(B.x,2.0,.6,h);B.a=PI}}
+  else turnBack(E,h,k==='naomi'?0:.6,2.2)}
+ if(W.leaving&&BIKES.mine&&BIKES.mine.rider){const B=BIKES.mine;B.ride=1;turnBack(B,h,1.6,2.0)}}
+// motion-cars: going back up the road, each rider turns round as a motorcycle does, never flipped on the spot: away from the kerb on a U of
+// (half the road) a few metres across, leaning into it at walking pace, then up the far side. Naomi (the last in) first, then Theo, then Odell on
+// the borrowed bike, so nobody meets anybody. The bars turn with it and the wheels roll the way it goes (routes/shared/carpath.js)
+function turnBack(E,h,delay,xTo){E.wt=(E.wt||0)+h;if(E.wt<delay){E.stop=1;return}
+ if(!E.M){const R=max(2.6,(xTo-E.x)/2),a0=E.a??0;E.M=CARPATH.manoeuvre([{pts:[[E.s,E.x],...CARPATH.arc(E.s,E.x,a0,R,PI-a0,1),[E.s-240,xTo]],top:13,lat:2.2,acc:3,brake:3}],{s:E.s,x:E.x,a:a0,v:0,odo:E.s},{wb:1.43,maxSteer:2.2})}
+ const M=CARPATH.step(E.M,h);Object.assign(E,{s:M.s,x:M.x,a:M.a,v:M.v,odo:M.odo,bars:M.steer*.23,stop:M.v<.2?1:0,lean:ease(E.lean||0,clamp(atan(M.lat/9.8),-.45,.45),6,h)})}
 
 // ----- the race: Naomi rides to her number; Theo goes into a bush at .44 -----
 function drive(r,h){
@@ -341,7 +358,12 @@ function hooks(){
 }
 // the door rolls up when Odell lifts it, the lift goes up with the car
 function doorsLift(h){if(W.doorGo&&DOOR.up<1){DOOR.up=min(1,DOOR.up+h/4.2);if(DOOR.up>.75&&!W.doorB){W.doorB=1;blocks()}}if(W.liftGo&&LIFT.up<1){LIFT.up=min(1,LIFT.up+h/7);CARS.red.z=LIFT.up*1.75}
- if(TAPE.on){PIECES.tape.on=1;PIECES.tape.M=mm(carM(),tr(tapeAt()))}else PIECES.tape.on=0}
+ if(TAPE.on){PIECES.tape.on=1;PIECES.tape.M=mm(carM(),tr(tapeAt()))}else PIECES.tape.on=0;
+ // the key from Odell's hand to Eli's; Naomi's pad in her hand while she talks to him
+ PIECES.key.on=KEY.on;if(KEY.on){const q=sm(.3,1.3,W.t-KEY.t),A_=hand(KEY.a,.32),B=hand(KEY.b,.22),p=lerp(A_,B,q);p[2]+=.08*sin(q*PI);PIECES.key.M=mm(tr(p),rz(-(heading(KEY.b.s)+KEY.b.a)))}
+ PIECES.pad.on=PAD.on;if(PAD.on){const n=W.naomi,w=PAD.write?1:0;PIECES.pad.M=mm(mm(tr(hand(n,.26,w?.98:.9)),rz(-(heading(n.s)+n.a))),rx(-(w?.5:1.2)))}}
+// a point at hand height in front of someone, out from them by o
+function hand(p,o,z=.98){const P=posOf(p),h=heading(p.s)+p.a;return [P[0]+sin(h)*o+cos(h)*.1,P[1]+cos(h)*o-sin(h)*.1,P[2]+z]}
 // the car's own frame (x across, y along, z up) and a point in it; which side of it Eli stands
 function carM(){const M=surface(CAR.s,CAR.x,CAR.a);return mm(tr([M[12],M[13],YZ+(CARS.red.z||0)]),rz(-(heading(CAR.s)+CAR.a)))}
 function carP(l){const m=mm(carM(),tr(l));return [m[12],m[13],m[14]]}
@@ -349,7 +371,7 @@ function eliSide(){const E=posOf(W.eli),d=l=>{const p=carP(l);return hypot(p[0]-
 // the cassette: out of the slot in the middle of the dash, then Naomi holds it up at the open window on his side
 function tapeAt(){const t=W.t-TAPE.t,q=min(1,t/.5),r=sm(.6,1.9,t),sd=eliSide();return [mix(.30,sd*.80,r),mix(.48-.06*q,.30,r),mix(.74,1.04,r)]}
 function peopleStep(h){for(const p of PEOPLE_ON){if(p.hide)continue;if(p===W.eli){eliStep(p,h);continue}stepPerson(p,h,W.t)}}
-function eliStep(p,h){const I=RIDER.who[p.model].I;if(p.go){stepPerson(p,h,W.t);return}if(p.aim&&W.talking&&!p.sitting){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tg-p.a)*min(1,h*4)}clips(p,h,I);faceStep(p,h,W.t)}
+function eliStep(p,h){const I=RIDER.who[p.model].I;if(p.go){stepPerson(p,h,W.t);return}if(p.aim&&W.talking&&!p.sitting){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}else npcCoast(p,h);clips(p,h,I);faceStep(p,h,W.t)}   // motion-npc: an eased, stepped turn (../shared/npcwalk.js)
 
 // ----- the cameras -----
 function open(s,x){if(!inRect(s,x,[-162,22],[6,-45]))return false;for(const [s0,s1,x0,x1] of BLOCK)if((s1-s0)*(x0-x1)>.5&&s>s0-.35&&s<s1+.35&&x<x0+.35&&x>x1-.35)return false;return true}
@@ -362,7 +384,7 @@ function walkCam(){
   const a={pos:carP([sd*1.3,.1,1.25]),look:carP([sd*.12,.5,.82])},b={pos:carP([T[0]+sd*.40,T[1]-.24,T[2]+.32]),look:carP(T)};
   return {pos:lerp(a.pos,b.pos,out),look:lerp(a.look,b.look,out),f:34}}
  if(W.ph==='wait'){const [s,x]=GA.seat;return {pos:cw(s+.6,x-5.6,2.3),look:cw(GA.lift[0],GA.lift[1]+.6,1.9),f:46}}
- if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*min(1,.016*(1+e.v*.6));
+ if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*camK(.97*(1+e.v*.6));   // motion-player: per second, not per frame (camK)
  if(talking){const p=W.speaker===e?(e.look&&e.look.s!==undefined?e.look:W.talkWith&&W.talkWith.find(q=>q!==e&&!q.hide)):W.speaker;
   if(p&&p.s!==undefined&&p!==e&&!p.hide){const m=[(e.s+p.s)/2,(e.x+p.x)/2],dir=atan2(p.x-e.x,p.s-e.s),R=4.0,z=1.72,sg=wrap(W.camA-dir)>0?1:-1;let ang=dir+PI+.85*sg;
    for(const k of [dir+PI/2*sg+.45*sg,dir-PI/2*sg-.45*sg,dir+PI/2*sg,dir-PI/2*sg,dir+PI+.85*sg,dir+PI-.85*sg]){const cs=m[0]-cos(k)*R,cx=m[1]-sin(k)*R;if(open(cs,cx)&&clearLine([cs,cx],m)){ang=k;break}}
@@ -370,7 +392,7 @@ function walkCam(){
   if(e.look&&e.look.pos){const L=e.look.pos,a=W.camA,cs=e.s-cos(a+.7)*3.0,cx=e.x-sin(a+.7)*3.0;return {pos:cw(cs,cx,1.75),look:[mix(posOf(e)[0],L[0],.6),mix(posOf(e)[1],L[1],.6),YZ+1.2],f:42}}}
  W.tA=undefined;
  const A_=W.camA,d=[cos(A_),sin(A_)];let D=(run?4.6:3.9)-(e.sitting?.6:0);
- for(;D>1.1;D-=.25){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}
+ for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;return {pos:cw(cs,cx,1.85-low),look:cw(e.x===e.x?e.s+d[0]*2.2:0,e.x+d[1]*2.2,1.15-low*.8),f:44}}
 // behind the 911, low; it turns after the car's heading
 function carCam(){const c=CAR,H=heading(c.s)+c.a,P=at(c.s,c.x,0);W.cH=W.cH===undefined?H:W.cH+wrap(H-W.cH)*min(1,.06+abs(c.v)*.004);const f=[sin(W.cH),cos(W.cH)],D=W.ph==='cones'?8.2:7.0;

@@ -1,0 +1,150 @@
+[
+{
+"name": "e-stair-outer",
+"pre": "(window.T&&(T.on=false),typeof RIDES!=='undefined'&&(RIDES.length=0),'ok')",
+"xyExpr": "(()=>{for(let a=0;a<360;a+=2){const A=a*Math.PI/180;for(const r of [9.32,9.28,9.24,9.2]){const x=RC[0]+Math.sin(A)*r,y=RC[1]+Math.cos(A)*r;if(inA(x,y)&&floorZ(x,y)>2.2&&floorZ(x,y)<3.2)return [x,y,a,r,floorZ(x,y)]}}return null})()",
+"h": 0,
+"steps": 40,
+"camAuto": [
+-1.5,
+-1.5
+]
+},
+{
+"name": "e-stair-outer-play",
+"pre": "(window.T&&(T.on=false),typeof RIDES!=='undefined'&&(RIDES.length=0),'ok')",
+"xyExpr": "(()=>{for(let a=0;a<360;a+=2){const A=a*Math.PI/180;for(const r of [9.32,9.28,9.24,9.2]){const x=RC[0]+Math.sin(A)*r,y=RC[1]+Math.cos(A)*r;if(inA(x,y)&&floorZ(x,y)>2.2&&floorZ(x,y)<3.2)return [x,y,a,r,floorZ(x,y)]}}return null})()",
+"h": 1.0,
+"yaw": 1.0,
+"pitch": 0.1,
+"steps": 90
+},
+{
+"name": "e-cam0",
+"x": -8.75,
+"y": 9.25,
+"h": 0.7853981633974483,
+"yaw": 0.7853981633974483,
+"pitch": 0.1,
+"steps": 90,
+"info": {
+"x": -8.75,
+"y": 9.25,
+"z": 0,
+"yaw": 45,
+"pit": 0.1,
+"eye": [
+-9.17,
+8.83,
+1.7
+],
+"dist": 0.6,
+"hit": {
+"s": 0.84,
+"m": 64
+},
+"near": {
+"m": 64,
+"a": 1,
+"b": -1
+}
+},
+"pre": "(window.T&&(T.on=false),typeof RIDES!=='undefined'&&(RIDES.length=0),'ok')"
+},
+{
+"name": "e-cam1",
+"x": -8.75,
+"y": 14.75,
+"h": 1.5707963267948966,
+"yaw": 1.5707963267948966,
+"pitch": 0.1,
+"steps": 90,
+"info": {
+"x": -8.75,
+"y": 14.75,
+"z": 0,
+"yaw": 90,
+"pit": 0.1,
+"eye": [
+-9.35,
+14.75,
+1.7
+],
+"dist": 0.6,
+"hit": {
+"s": 0.78,
+"m": 64
+},
+"near": {
+"m": 64,
+"a": 1,
+"b": -1
+}
+},
+"pre": "(window.T&&(T.on=false),typeof RIDES!=='undefined'&&(RIDES.length=0),'ok')"
+},
+{
+"name": "e-cam2",
+"x": -8.25,
+"y": 8.25,
+"h": 0.7853981633974483,
+"yaw": 0.7853981633974483,
+"pitch": 0.1,
+"steps": 90,
+"info": {
+"x": -8.25,
+"y": 8.25,
+"z": 0,
+"yaw": 45,
+"pit": 0.1,
+"eye": [
+-8.67,
+7.83,
+1.7
+],
+"dist": 0.6,
+"hit": {
+"s": 0.99,
+"m": 64
+},
+"near": {
+"m": 64,
+"a": -1,
+"b": -1
+}
+},
+"pre": "(window.T&&(T.on=false),typeof RIDES!=='undefined'&&(RIDES.length=0),'ok')"
+},
+{
+"name": "e-cam3",
+"x": -8.25,
+"y": 15.75,
+"h": 1.5707963267948966,
+"yaw": 1.5707963267948966,
+"pitch": 0.1,
+"steps": 90,
+"info": {
+"x": -8.25,
+"y": 15.75,
+"z": 0,
+"yaw": 90,
+"pit": 0.1,
+"eye": [
+-8.85,
+15.75,
+1.7
+],
+"dist": 0.6,
+"hit": {
+"s": 0.98,
+"m": 62
+},
+"near": {
+"m": 62,
+"a": 1,
+"b": -1
+}
+},
+"pre": "(window.T&&(T.on=false),typeof RIDES!=='undefined'&&(RIDES.length=0),'ok')"
+}
+]

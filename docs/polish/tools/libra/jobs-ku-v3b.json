@@ -1,0 +1,6 @@
+[{"page":"routes/keep-up/The-13th-Sign-Keep-Up.html","hash":"alone&m=friday&s=keep-up","pre":"new Promise(r=>setTimeout(r,9000))",
+ "shots":[
+ {"name":"q3b-corso-high","S":6950,"cam":"{eye:WAYS.at('hill',760,0,40),at:WAYS.at('hill',900,0,0),f:60}","wait":3000},
+ {"name":"q3c-corso-foot","S":6950,"cam":"{eye:WAYS.at('hill',560,0,1.6),at:WAYS.at('hill',700,0,-1),f:60}","wait":3000},
+ {"name":"q3d-corso-mid","S":6950,"cam":"{eye:WAYS.at('hill',1100,1.5,1.4),at:WAYS.at('hill',1250,0,3),f:60}","wait":3000,"info":"({p:WAYS.at('hill',1100)})"}
+ ]}]

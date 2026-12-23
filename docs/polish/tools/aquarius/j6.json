@@ -1,0 +1,4 @@
+[{"name":"r","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=aquarius","settle":5000,"actions":[
+["shot","00-start"],["sleep",5000],["shot","01"],["keys",["KeyW"],8000],["shot","02-racing"],["keys",["KeyW"],8000],["shot","03-racing"],
+["hidehud"],["rcam",3160,[3150,4,3],[3160,200,-60],60],["shot","44-vista"],["rcam",4040,[4000,0,3],[4060,0,3],60],["shot","45-summit"]]},
+{"name":"a","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=aquarius-after","settle":5000,"actions":[["shot","00-start"],["sleep",8000],["shot","01"]]}]

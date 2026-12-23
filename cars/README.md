@@ -9,6 +9,13 @@ Articulated car models for the race engine, in the same units, axes, vertex form
 | `v10` | silver V10 coupe, black roof, four exhausts | 46,000 | fixed silver |
 | `coupe` | Charlie's strong blue compact sports coupe: flared arches, two grille openings, slim slanted lamps, plate recess, four exhausts | 49,900 | paint (recolourable) |
 | `tourer` | racing green grand tourer, chrome, tan hide | 46,400 | paint (recolourable) |
+| `murci` | Leo's yellow V12 wedge (Lamborghini-like): flat nose, cab forward, flank intakes, haunch scoops, louvred deck, tall square tail, scissor doors in the race pages (`up` in `routes/leo/doors.js`). Hollis drives it in orange | 38,000 | paint |
+| `fordgt` | Alexander's white mid-engined endurance GT: oval mouth, round lamps, bonnet vent, flank scoops, two blue stripes (material 1, fixed blue), cut-off tail with twin round lamps and two big pipes | 38,000 | paint + fixed stripes |
+| `carreragt` | Marina's silver V10 roadster: stacked corner lamps, twin bonnet vents, black roof panels, two engine fairings over a mesh deck, standing wing, high centre pipes | 37,100 | paint |
+| `slr` | Conrad's long-nose gullwing-era GT: cabin far back, bonnet ridges, arrow mouth, slanted twin lamps, side gills, chrome side pipes along the sills, air-brake lip | 44,900 | paint |
+| `vanquish` | Grant's British GT: chrome-barred grille, teardrop lamps, side strake, four-core tail lamps, twin oval pipes each side. Fitz drives it in silver | 48,300 | paint |
+| `gransport` | Bianca's Italian GT: oval chrome mouth with vertical bars, cat-eye lamps, three-slot wing vent, boomerang tail lamps, split five-spoke wheels | 48,300 | paint |
+| `cbr`, `r1`, `f4` | motorcycles (kind `bike`): parts 24-27 of the 996 rig swapped (Theo's and Naomi's Honda, Gemma's Yamaha, Scarlett's MV) | | paint |
 | `saloon` | executive saloon, traffic | 26,600 | paint |
 | `offroad` | upright 4x4, traffic | 24,700 | paint |
 | `taxi` | yellow cab with lit roof sign, traffic | 25,400 | fixed yellow |
@@ -55,12 +62,26 @@ Material 6 parts brighten with the `brake` uniform, 7 are lamps, 5 is glass, 4 i
 
 ## Rebuild
 
+Without Blender: `cars/tools/nobpy.py` stands in for the part of `bpy`/`mathutils` these scripts use (pure Python + numpy) and writes the same files;
+checked against the Blender exports of `v10`, `tourer`, `coupe` and the 911/996 rig (same triangles, positions, colours and materials; a few normals differ by one step).
+
+```
+bash cars/tools/mk.sh murci fordgt carreragt slr vanquish gransport     # build with nobpy, lift detail off the shell (zfix), preview sheet to docs/polish/shots/cars-models/pv-<name>.png
+python3 cars/tools/nobpy.py cars/src/build.py -- <name> [outdir]        # just the build
+python3 cars/tools/rig3d.py check|write car|bike [--src file]            # the 911 / 996 in game/media/3d.dat (part order kept)
+python3 cars/tools/preview.py media/<name>.json out.png [--views side,front34,rear34]
+python3 cars/tools/datio.py compare a.json a.dat b.json b.dat
+python3 cars/tools/lod.py --cell .075 <name>                          # the far version (json `lod`), drawn past 38 m, cross-faded by 50 m (racekit/engine.js LOD); mk.sh runs it
+```
+
+With Blender 3.6:
+
 ```
 blender --background --factory-startup --disable-autoexec --python src/build.py -- aria      (or v10, tourer, coupe)
 blender --background --factory-startup --disable-autoexec --python src/traffic.py -- saloon offroad taxi
 ```
 
-`core.py` is the race's own helper file, `kit.py` the lofted body and glasshouse, `gt.py` the shared front-engined coupe driven by the tables in `v10.py`, `tourer.py` and `coupe.py`. A table may also set a bonnet bulge (`DOME`), blistered arches (`DENT`), where the points of the bonnet lie (`TOPX`), the steering wheel (`STW`) and the front seats (`SY`); `seat` follows from them, so a driver from the people kit sits in the seat. Also: extra corners low on the side for the sill line (`SKIRT`), an opening in the shell for the plate recess (`HOLE`), the bottom of the door line (`DBOT`), no black sill strip (`SILL=None`), and a third `WHEEL` value for the wheel's material number.
+`core.py` is the race's own helper file, `kit.py` the lofted body and glasshouse, `gt.py` the shared front-engined coupe driven by the tables in `v10.py`, `tourer.py`, `coupe.py`, `slr.py`, `vanquish.py` and `gransport.py`; `murci.py`, `fordgt.py` and `carreragt.py` are built like `aria.py` (Hull and Cabin from `kit.py`). A table may also set a bonnet bulge (`DOME`), blistered arches (`DENT`), where the points of the bonnet lie (`TOPX`), the steering wheel (`STW`) and the front seats (`SY`); `seat` follows from them, so a driver from the people kit sits in the seat. Also: extra corners low on the side for the sill line (`SKIRT`), an opening in the shell for the plate recess (`HOLE`), the bottom of the door line (`DBOT`), no black sill strip (`SILL=None`), and a third `WHEEL` value for the wheel's material number.
 
 The drivers, from the folder that holds `wt-game/` and `character-work/` (three steps, any scratch folder for `<work>`):
 

@@ -38,7 +38,7 @@ if {'hall','yard'} <= set(only):
 import importlib.util
 def _load(path):
     spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py') if p.exists()]
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py') if p.exists()]   # chapel, athletic: fix-school-2
 def make_scene(name):
     scene = src[name][0](read)
     for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene
@@ -63,6 +63,9 @@ for _k,(_i,_b) in quad_props().items():yard['cars'][_k]={'info':_i,'bin':base64.
 sys.path.insert(0,str(r/'monday'));from gateprops import monday_props   # Monday at the gates (monday.js): Pembroke's chair and blanket, the service gate's leaves
 for _k,(_i,_b) in monday_props().items():yard['cars'][_k]={'info':_i,'bin':base64.b64encode(gzip.compress(_b,9,mtime=0)).decode()}
 yard['cars']['aria']={'info':json.loads(read('elysium/media/aria.json')),'bin':gz('elysium/media/aria.bin')}   # Marina's car at the gates: Aria's model in silver, as on the Elysium and observatory pages (elysium/src/bake_car.py)
+_things=_load(root/'props'/'things.py')        # the things the dialogue talks about (../props/things.py): in the yard as parked 'cars', and window.THINGS for ../props/hold.js
+for _k,(_i,_b) in _things.build().items():yard['cars'][_k]={'info':_i,'bin':base64.b64encode(gzip.compress(_b,9,mtime=0)).decode()}
+libs+=[_things.js(),read('props/hold.js')]
 if (r/'sunday'/'props.py').exists():          # Sunday morning: Vera's helmet (sunday/props.py)
     for _k,(_i,_b) in _load(r/'sunday'/'props.py').props().items():yard['cars'][_k]={'info':_i,'bin':base64.b64encode(gzip.compress(_b,9,mtime=0)).decode()}
 yard.update(day_assets(root))
@@ -91,7 +94,7 @@ if cast:
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js') if (r/p).exists())   # they hook into main.js (HOOKS)
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
 # Elliot is in the corridor at night too (people.py): who he is first, then the rest

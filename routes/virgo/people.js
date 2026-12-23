@@ -8,8 +8,11 @@ function zAt(s,x){const W=roadWide(s);return abs(x)<W-.02?0:abs(x)<W+.02?KZ*sm(W
 const BLOCK=[];                                     // [s0,s1,x0,x1] (x0 > x1): things that stand in the way
 function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]);
- for(const [s,x,m] of KERB)if(abs(s)<60){if(m==='996')b(s,x,1.05,.4);else b(s,x,2.4,.98)}
- if(VB.parked)b(VB.s,VB.x,1.05,.4);
+ for(const [s,x,m,c,t] of KERB)if(abs(s)<60){const a=(x<0?PI:0)+(t||0);if(m==='996')carBlock(b,s,x,a,1.05,.4);else carBlock(b,s,x,a,2.4,.98)}   // fix-clipping: the 996s stand turned on the pavement
+ if(VB.parked)carBlock(b,VB.s,VB.x,VB.a||0,1.05,.4);
+ // the kerb clutter (street.js): the hydrant, the two newspaper boxes, the bins; Altair's rope line (posts at .45 and 2 m off the face, 1.25 m either side of the door, the queue's rope to 3.4)
+ b(-16,8.1,.22,.22);b(-23.7,8.3,.55,.25);b(40,-8.3,.25,.22);b(-30,-8.4,.38,.38);
+ b(ALT.door+1.25,ALT.face-1.225,.06,.82);b(ALT.door-1.25,ALT.face-1.225,.06,.82);b(ALT.door+2.325,ALT.face-2,1.1,.06);
  for(let s=-144;s<60;s+=36)for(const e of [-1,1])b(s,e*8.15,.2,.2);        // the street lamps
  for(const v of [-2.35,2.35])b(ALT.door+v,ALT.face-.42,.34,.34);           // the cone trees at Altair's door
  if(typeof r!=='undefined'&&r)b(r.s,r.x,2.3,.95)}
@@ -21,25 +24,24 @@ function free(s,x,who){
  for(const p of PEOPLE_ON)if(p!==who&&!p.hide&&!p.ghost&&!(who&&who.ghost)&&hypot(p.s-s,p.x-x)<(who&&who.player?.48:.62)&&hypot(p.s-s,p.x-x)<hypot(p.s-who.s,p.x-who.x))return false;
  return true}
 const PEOPLE_ON=[];
-function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:1.3,hide:false,lift:0},o);
+function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:0,hide:false,lift:0},o);   // motion-npc: speed 0 = their own pace (npcPace)
  for(const k in RIDER.who[model]?RIDER.who[model].I.clips:{stand:1})p.ph[k]=hsh(s+k.length,x);PEOPLE_ON.push(p);return p}
 const posOf=p=>at(p.s,p.x,zAt(p.s,p.x)+p.lift);
 const headPos=p=>add(posOf(p),[0,0,p.sitting?1.25:1.6]);
 function walkTo(p,pts,face,run=false){p.go={pts:pts.map(q=>q.slice()),face,run}}
 const wrap=a=>atan2(sin(a),cos(a));
+// motion-npc: the legs (walk and run weights, phase by distance, stepping turns, the stop) are npcLegs in ../shared/npcwalk.js
 function clips(p,h,I){
- const clip=p.v>.25?(p.go&&p.go.run?'run':'walk'):p.talk&&I.clips.talk&&p.want==='stand'?'talk':p.want;
- for(const k in I.clips){const on=k===clip?1:0;p.w[k]=ease(p.w[k]||0,on,p.slow?2.2:7,h)}
- for(const k of ['walk','run'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h*(p.v>.25?p.v/(k==='run'?I.runstride||1.8:I.stride||1.05):0);
+ npcLegs(p,h,I,p.talk&&I.clips.talk&&p.want==='stand'?'talk':p.want,p.slow?2.2:7);
  for(const k of ['stand','talk','sit','hug'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2]*(k==='hug'?p.hugRate??1:1)}
 function stepPerson(p,h,t){
  const I=RIDER.who[p.model]?RIDER.who[p.model].I:null;if(!I)return;
  let move=0;
- if(p.go&&p.go.pts.length){const [ts,tx]=p.go.pts[0],ds=ts-p.s,dx=tx-p.x,d=hypot(ds,dx),sp=p.go.run?3.4:p.speed;
-  if(d<.1){p.go.pts.shift();if(!p.go.pts.length){const f=p.go.face;p.go=null;if(f!=null)p.aim=f}}
-  else{const want=atan2(dx,ds);p.a+=wrap(want-p.a)*min(1,h*7);const k=clamp(cos(wrap(want-p.a))*1.2,0,1),st=min(d,sp*h*k);if(p.ghost||free(p.s+ds/d*st,p.x+dx/d*st,p)){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}else{p.wait=(p.wait||0)+h;if(p.wait>1.2){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}}}}
- else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tg-p.a)*min(1,h*4)}
- p.v=ease(p.v,move,10,h);clips(p,h,I);faceStep(p,h,t)}
+ // motion-npc: a real speed (it speeds up, brakes, stops on the mark), eased and capped turns, a side step when blocked (../shared/npcwalk.js)
+ if(p.go&&p.go.pts.length)move=npcGo(p,h,I);
+ else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}
+ else npcCoast(p,h);
+ p.v=move;clips(p,h,I);faceStep(p,h,t)}
 // the head: to whoever speaks, else to whoever they talk to, else a little about
 function faceStep(p,h,t){
  let f=[.06*sin(t*.4+p.s),.04+.03*sin(t*.31+p.x)];const L=p.look||(W.talking&&W.speaker!==p?W.speaker:null);

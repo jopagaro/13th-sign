@@ -28,3 +28,8 @@ The cast: `castkit/cast.py <models> observatory` (Marina, Eli: `cast/`); Marina 
 - Eli has no coat to hang: `makeCoat` works only on the women's skeleton; his dark jacket stays on.
 - On the road Marina, as the kit's guide, pulls up on the road past the bay rather than beside his car; the on-foot page opens with the two cars side by side.
 - The dome on the road page is simple (drum, rings, slit, red window); the woods are cards, dark beyond the head lamps.
+
+## Polish, 23 Dec 2026 (fix-sunday helper)
+- The summit: a Lick-style hall (stucco on a stone base, arched windows, pedimented entrance, lit end window) and a great dome (ribbed, with a shutter slit), north-east of the small dome. The lot is asphalt with bay lines, coping and lamps. Rocks, chaparral, oaks, grey pines and firs grow off the plateau. The terrain falls about 400 m into haze, and the road switchbacks down the south-east face. Walkable area (`inA`) is unchanged.
+- The view follows docs/polish/WORLD-ATLAS.md §3. Port Aurelia is south-east across the strait, a lit street grid laid out two ways with a downtown core. Ascension Bridge stands to the south-south-east (orange towers, lamp catenary). The bay is east, the Pacific and its fog bank west, and the school's redwood ridge north-east. `paintLand()` in sky.js ray-marches a heightfield into an 8192×1024 panorama, about 0.9 s at load.
+- The map camera at two (`mapLine` in story.js) now looks south over the rail into the fog, toward the bridge and the city's glow. It used to look north-east.

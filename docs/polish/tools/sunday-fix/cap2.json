@@ -1,0 +1,8 @@
+[{"name":"cap-after","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-after","settle":5000,"actions":[
+ ["shot","00"],["hidehud"],["eval","W.ph='drive';1"],
+ ["rcam",5600,[5560,0,3],[5640,0,1],60],["shot","30-descent"],
+ ["rcam",6300,[6285,0,11],[6900,0,-20],42],["shot","31-handover"],
+ ["rcam",6900,[6860,0,4],[6960,0,2],60],["shot","32-end"],
+ ["rcam",7150,[7100,-6,8],[7400,0,60],55],["shot","33-bridge"],
+ ["rcam",6300,[6250,0,40],[7600,0,0],50],["shot","34-high"]
+]}]

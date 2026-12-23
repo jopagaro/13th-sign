@@ -27,6 +27,20 @@ bx(-60,-.06,0,60,0,.12,FAC,0);
 // white fins up the front, close together near the door and further apart away from it
 for(let i=1;i<14;i++)for(const s of [-1,1]){const x=s*(2.3+i*1.25+i*i*.04);bx(x-.07,-.22,.12,x+.07,0,9.6,WLQ,0)}                             // a plinth
 bx(-2.05,-4.05,3.05,2.05,0,3.18,WLQ,0);                    // the canopy
+// (polish 23 Dec) the canopy made a marquee: a deep black fascia round its front and sides, brass edges, the name lit on the front, a row of bulbs under it
+{const FZ0=2.98,FZ1=3.66,Y0=-4.12;bx(-2.12,Y0,FZ0,2.12,Y0+.08,FZ1,CER,1,.5);for(const s_ of [-1,1])bx(s_*2.04,Y0,FZ0,s_*2.12,-.05,FZ1,CER,1,.5);
+ for(const z of [FZ0,FZ1]){tube([[-2.14,Y0-.015,z],[2.14,Y0-.015,z]],.022,BRS,{sides:6});for(const s_ of [-1,1])tube([[s_*2.14,Y0-.015,z],[s_*2.14,-.05,z]],.022,BRS,{sides:6})}
+ quad([-1.92,Y0-.006,FZ0+.09],[1.92,Y0-.006,FZ0+.09],[1.92,Y0-.006,FZ1-.08],[-1.92,Y0-.006,FZ1-.08],SIGN,[0,0,1,.25]);
+ for(const s_ of [-1,1])quad(...(s_<0?[[-2.13,-.3,FZ0+.09],[-2.13,Y0+.25,FZ0+.09],[-2.13,Y0+.25,FZ1-.08],[-2.13,-.3,FZ1-.08]]:[[2.13,Y0+.25,FZ0+.09],[2.13,-.3,FZ0+.09],[2.13,-.3,FZ1-.08],[2.13,Y0+.25,FZ1-.08]]),SIGN,[0,.25,1,.5]);
+ for(let i=0;i<=14;i++){const x=-1.96+i*.28;lathe(x,Y0+.03,[[0,FZ0-.06],[.028,FZ0-.05],[.03,FZ0-.02],[0,FZ0]],LIT,{seg:8});glow([x,Y0+.03,FZ0-.04],.16,[1,.72,.40])}
+ for(const s_ of [-1,1])for(let i=0;i<=12;i++){const y=Y0+.25+i*.3;lathe(s_*2.08,y,[[0,FZ0-.06],[.028,FZ0-.05],[.03,FZ0-.02],[0,FZ0]],LIT,{seg:8});glow([s_*2.08,y,FZ0-.04],.14,[1,.72,.40])}}
+// a red rope on brass posts either side of the way in, short of where the Regents wait; the door's two bay trees in black pots
+const ROPEX=1.58;for(const s_ of [-1,1]){const x=s_*ROPEX,P_=[-.42,-1.42];
+ for(const y of P_){lathe(x,y,[[0,0],[.13,0],[.13,.03],[.06,.06],[.026,.09],[.022,.9],[.04,.93],[.045,.97],[.03,1.0],[0,1.01]],BRS,{seg:14,smooth:1});blob(x,y,1.02,.035,.035,.035,BRS,{nu:8,nv:6})}
+ const R_=[];for(let i=0;i<=12;i++){const t=i/12;R_.push([x,mix(P_[0],P_[1],t),.9-.2*Math.sin(t*PI)])}tube(R_,.022,CER,{sides:7,u:6,v:.18});
+ for(const y of P_)tube([[x,y,.9],[x,y+(y>-1?-.05:.05),.88]],.026,BRS,{sides:6});solid(x-.06,-1.47,x+.06,-.37)}
+for(const s_ of [-1,1]){const x=s_*2.75,y=-.55;lathe(x,y,[[0,0],[.26,0],[.33,.62],[.36,.64],[.36,.68],[0,.68]],CER,{seg:18,u:1,v:.55});
+ tube([[x,y,.66],[x,y,1.05]],.025,CER,{sides:5,u:9,v:.1});blob(x,y,1.38,.36,.36,.4,PAINT,{u:8,v:.08,nu:14,nv:10});solid(x-.36,y-.36,x+.36,y+.36)}
 for(const s of [-1,1]){tube([[s*1.95,-3.92,0],[s*1.95,-3.92,3.05]],.035,SILV,{sides:8});lathe(s*1.95,-3.92,[[0,0],[.08,0],[.08,.02],[0,.02]],SILV,{seg:10})}
 // under the canopy: a row of small lights, and a pale runner from the kerb to the curtain
 for(const y of [-.8,-2.0,-3.2])for(const s of [-1,1]){const x=s*1.1;lathe(x,y,[[0,3.045],[.05,3.045]],LIT,{seg:8});glow([x,y,3.03],.14,WARM)}
@@ -47,7 +61,7 @@ for(const x of [-13,4.5,11.5,-34])standard(x,K0+.35);for(const x of [-24,2,26])s
  const W=(a,b,z0,z1,t,k=1)=>quad([b,y,z0],[a,y,z0],[a,y,z1],[b,y,z1],FST,[k,t,k,t]),Bx=(x0,y0,z0,x1,y1,z1,t,k=1)=>box(x0,y0,z0,x1,y1,z1,FST,[k,t,k,t]);
  const front=(u0,u1,seed,tint)=>{sd_=seed;const n=max(3,Math.round((u1-u0)/3.2)),bw=(u1-u0)/n,g=4.4+rn()*.5,fh=[3.6+rn()*.3,3.3,3.0],zf=[0,g];for(const h of fh)zf.push(zf[zf.length-1]+h);const zc=zf[zf.length-1];
   for(let f=0;f<zf.length-1;f++){const z0=zf[f],z1=zf[f+1],gr=f===0,kk=gr?.86:1;
-   for(let i=0;i<n;i++){const m=u0+bw*(i+.5),w=gr?1.4:1.2,door=gr&&i===(seed%n),a=m-w/2,b=m+w/2,wz0=door?z0:z0+(gr?1.0:.55),wz1=z1-(gr?.9:.7),lit=rn()<(gr?.55:.45),warm=rn()<.75,br=.45+.4*rn();
+   for(let i=0;i<n;i++){const m=u0+bw*(i+.5),w=gr?1.4:1.2,door=gr&&i===(seed%n),a=m-w/2,b=m+w/2,wz0=door?z0:z0+(gr?1.0:.55),wz1=z1-(gr?.9:.7),lit=rn()<(gr?.8:.68),warm=rn()<.9,br=.45+.4*rn();
     W(u0+bw*i,a,z0,z1,tint,kk);W(b,u0+bw*(i+1),z0,z1,tint,kk);W(a,b,wz1,z1,tint,kk);if(wz0>z0)W(a,b,z0,wz0,tint,kk);
     quad([b,y-.2,wz0],[a,y-.2,wz0],[a,y-.2,wz1],[b,y-.2,wz1],door?FST:WIN,door?[.12,6,.12,6]:lit?[br,warm?1:.5,br,warm?1:.5]:[0,0,0,0]);
     for(const s_ of [a,b])quad([s_,y,wz0],[s_,y-.2,wz0],[s_,y-.2,wz1],[s_,y,wz1],FST,[.6,tint,.6,tint]);quad([a,y,wz1],[b,y,wz1],[b,y-.2,wz1],[a,y-.2,wz1],FST,[.5,tint,.5,tint]);quad([a,y-.2,wz0],[b,y-.2,wz0],[b,y,wz0],[a,y,wz0],FST,[.8,tint,.8,tint]);
@@ -56,7 +70,7 @@ for(const x of [-13,4.5,11.5,-34])standard(x,K0+.35);for(const x of [-24,2,26])s
     if(f===1||f===2&&i%2===0){const bz=z0+.02;Bx(a-.15,y+.6,bz,b+.15,y,bz+.12,tint,.9);Bx(a-.15,y+.6,bz+.95,b+.15,y+.56,bz+1.0,6,1);for(let u=a-.15;u<=b+.16;u+=.13)Bx(u-.01,y+.59,bz+.12,u+.01,y+.57,bz+.95,6,1)}}
    Bx(u0,y+.14,z1-.2,u1,y,z1,tint,1.08)}
   Bx(u0,y+.55,zc-.1,u1,y,zc+.15,tint,1.12);quad([u1,y+.1,zc+.15],[u0,y+.1,zc+.15],[u0,y-1.6,zc+3.2],[u1,y-1.6,zc+3.2],FST,[1,7,1,7]);
-  for(let i=0;i<n;i++){const m=u0+bw*(i+.5),lit=rn()<.35;quad([m+.45,y-.55,zc+1.2],[m-.45,y-.55,zc+1.2],[m-.45,y-.55,zc+2.3],[m+.45,y-.55,zc+2.3],WIN,lit?[.8,1,.8,1]:[0,0,0,0])}};
+  for(let i=0;i<n;i++){const m=u0+bw*(i+.5),lit=rn()<.55;quad([m+.45,y-.55,zc+1.2],[m-.45,y-.55,zc+1.2],[m-.45,y-.55,zc+2.3],[m+.45,y-.55,zc+2.3],WIN,lit?[.8,1,.8,1]:[0,0,0,0])}};
  let u=-62,i=0;for(const w of [22,20,21,24,19,23])front(u,u+w,31+i*7,i++%STONES),u+=w;
  for(const x of [-40,-20,1,25,44])quad([x,F1,0],[x,F1-.12,0],[x,F1-.12,15],[x,F1,15],FST,[.7,2,.7,2]);
  for(const x of [-15,-3,13])lamp([x,F1+1.4,2.6],1.7,[1,.66,.34],null,0,11)}
@@ -65,7 +79,7 @@ const TALKKEY=lamps.length;lamp([2,-3,2.2],10,[1,.93,.84],null,0,3.2,{tk:1});   
 quad([-80,-70,-1],[80,-70,-1],[80,-70,70],[-80,-70,70],SKYN);for(const s of [-1,1])quad([s*42,-70,-1],[s*42,0,-1],[s*42,0,40],[s*42,-70,40],SKYN);
 quad([-40,F1,24],[40,F1,24],[40,-70,60],[-40,-70,60],SKYN);
 lamp([0,-1.0,2.4],1.3,WARM,null,0,6);lamp([0,-3.3,3.0],2.0,WARM,null,0,10);   // the canopy's front edge, out across the kerb
-for(const s of [-1,1])lamp([s*4.2,-1.6,5.4],2.0,[1,.9,.78],null,0,10);   // the front washed with light from the canopy's sides
+for(const s of [-1,1])lamp([s*4.2,-1.6,5.4],2.0,[1,.78,.52],null,0,10);   // the front washed with light from the canopy's sides
 lamp([0,-.3,1.4],.9,[1,.92,.84],null,0,4.5);   // under the canopy; the light through the curtain
 
 // ================= THE CLUB (zone 1) =================
@@ -98,23 +112,32 @@ for(let i=0;i<=8;i++){const a=mix(AQ0,AQ1,i/8);place(...pol(RR-.03,a).slice(0,2)
 annul(RR-.25,RR,AQ0,AQ1,.55,WLQ,30);
 // a cove of light where the wall meets the dome: a white lip, and the hidden strip under it that lights the dome
 annul(RR-.35,RR,0,2*PI,WALLH,WLQ,96);cyl(RR-.35,0,2*PI,WALLH-.12,WALLH,WLQ,-1,96);cyl(RR-.02,0,2*PI,WALLH+.02,WALLH+.12,COVE,1,96);
+// (polish 23 Dec) gold uplights: a small brass can at the foot of the cloth every 18 degrees (the shader washes the folds above each), not in the openings
+for(let i=0;i<20;i++){const a=(i+.5)*18*D2R,dg=(i+.5)*18;if(dg>150&&dg<222||dg>255&&dg<285||dg>335||dg<68)continue;const p=pol(RR-.16,a);lathe(p[0],p[1],[[0,0],[.07,0],[.075,.06],[.06,.085],[0,.085]],BRS,{seg:10});glow(pol(RR-.17,a,.11),.2,[1,.62,.28])}
 // ----- the dome, and the stars projected on it -----
 grid(96,16,(u,v)=>{const a=u*2*PI,r=RR*(1-v*v*.999),z=domeZ(r),n=norm([-(r)*cos(a),-(r)*sin(a),-(z-DCZ)]);return [...pol(r,a,z),...n]},DOME);
 // ----- the stairs: twenty white treads out of the wall with nothing under them but the channel; a landing; a door -----
 const stepA=i=>mix(ST0,ST1+2*PI,i/STN),stepZ=i=>STZ*(i+1)/STN;
 for(let i=0;i<STN;i++){const a0=stepA(i),a1=stepA(i+1)+.004,z=stepZ(i);
  annul(STR0,STR1,a0,a1,z,WLQ,3);annul(STR0,STR1,a0,a1,z-.075,WLQ,3);
- cyl(STR0,a0,a1,z-.075,z,WLQ,-1,3);grid(1,1,(u,v)=>[...pol(mix(STR0,STR1,u),a0,mix(z-.075,z,v)),-sin(a0),cos(a0),0],WLQ);grid(1,1,(u,v)=>[...pol(mix(STR0,STR1,u),a1,mix(z,z-.075,v)),sin(a1),-cos(a1),0],WLQ)}
+ cyl(STR0,a0,a1,z-.075,z,WLQ,-1,3);tube([pol(STR0-.004,a0,z-.006),pol(STR0-.004,(a0+a1)/2,z-.006),pol(STR0-.004,a1,z-.006)],.011,BRS,{sides:5});annul(STR0+.02,STR0+.07,a0,a1,z-.079,COVE,2);grid(1,1,(u,v)=>[...pol(mix(STR0,STR1,u),a0,mix(z-.075,z,v)),-sin(a0),cos(a0),0],WLQ);grid(1,1,(u,v)=>[...pol(mix(STR0,STR1,u),a1,mix(z,z-.075,v)),sin(a1),-cos(a1),0],WLQ)}
 annul(STR0,RR,ST1,LND1,STZ,WLQ,8);annul(STR0,RR,ST1,LND1,STZ-.16,WLQ,8);cyl(STR0,ST1,LND1,STZ-.16,STZ,WLQ,-1,8);
 // a thin glass rail along the landing's edge
-for(let i=0;i<=6;i++)tube([pol(STR0+.04,mix(ST1+.03,LND1-.01,i/6),STZ),pol(STR0+.04,mix(ST1+.03,LND1-.01,i/6),STZ+1.0)],.012,SILV,{sides:6});for(const a of [])tube([pol(STR0+.02,a,STZ),pol(STR0+.02,a,STZ+1.0)],.012,SILV,{sides:6});
-grid(8,1,(u,v)=>{const a=mix(ST1+.02,LND1,u);return [...pol(STR0+.02,a,STZ+1.0+.012*v),0,0,1]},SILV);
+for(let i=0;i<=6;i++)tube([pol(STR0+.04,mix(ST1+.03,LND1-.01,i/6),STZ),pol(STR0+.04,mix(ST1+.03,LND1-.01,i/6),STZ+1.0)],.012,BRS,{sides:6});for(const a of [])tube([pol(STR0+.02,a,STZ),pol(STR0+.02,a,STZ+1.0)],.012,SILV,{sides:6});
+grid(8,1,(u,v)=>{const a=mix(ST1+.02,LND1,u);return [...pol(STR0+.02,a,STZ+1.0+.012*v),0,0,1]},BRS);
 cyl(RR-.02,DOOR0,DOOR1,STZ,STZ+2.3,DOOR,1,6);
 // ----- the bar, south-east: a curved white counter lit from underneath, a back bar of glowing shelves -----
 const BAR0=289*D2R,BAR1=326*D2R,BARR=8.0;
 cyl(BARR,BAR0,BAR1,.08,1.08,WLQ,1,20);cyl(BARR-.02,BAR0,BAR1,0,.08,COVE,1,20);annul(BARR-.1,BARR+.55,BAR0,BAR1,1.08,WLQ,20);annul(BARR-.1,BARR+.55,BAR0,BAR1,1.12,WLQ,20);cyl(BARR-.1,BAR0,BAR1,1.08,1.12,WLQ,1,20);
 for(const z of [1.35,1.8,2.25]){annul(RR-.32,RR-.02,BAR0+.02,BAR1-.02,z,WLQ,20);annul(RR-.32,RR-.02,BAR0+.02,BAR1-.02,z-.03,COVE,20)}
-for(let i=0;i<26;i++){const a=mix(BAR0+.04,BAR1-.04,rnd()),z=[1.35,1.8,2.25][i%3],p=pol(RR-.18,a,z);lathe(p[0],p[1],[[0,z],[.035,z],[.035,z+.18],[.012,z+.24],[.012,z+.3],[0,z+.3]],CRY,{seg:8,u:rnd()})}
+for(let i=0;i<52;i++)rnd();   // (the old white bottles' draws, so everything placed by rnd() after them stays where it was)
+// (polish 23 Dec) the back bar: rows of bottles in coloured glass (u: amber, green, clear, red, blue, gold), wine, spirits and squat liqueurs, lit from the shelf under them
+{let bs=7717;const br=()=>(bs=bs*16807%2147483647)/2147483647;const SH=[[[0,0],[.034,0],[.036,.2],[.03,.235],[.012,.27],[.012,.33],[.015,.335],[0,.335]],[[0,0],[.042,0],[.043,.17],[.03,.2],[.014,.215],[.014,.26],[0,.26]],[[0,0],[.05,0],[.052,.11],[.04,.14],[.013,.16],[.013,.21],[0,.21]]];
+ for(const z of [1.35,1.8,2.25]){let a=BAR0+.035;while(a<BAR1-.03){const sh=SH[br()*3|0],p=pol(RR-.17+(br()-.5)*.08,a,z);lathe(p[0],p[1],sh.map(q=>[q[0],q[1]+z]),BOTTLE,{seg:8,u:br()*6|0,v:.5});a+=(.09+.05*br())/(RR-.17)}}}
+tube(Array.from({length:21},(_,i)=>pol(BARR-.1,mix(BAR0,BAR1,i/20),1.115)),.024,BRS,{sides:6});
+tube(Array.from({length:21},(_,i)=>pol(BARR-.24,mix(BAR0+.01,BAR1-.01,i/20),.2)),.024,BRS,{sides:6});
+for(let i=0;i<=5;i++){const a=mix(BAR0+.01,BAR1-.01,i/5);tube([pol(BARR-.24,a,.2),pol(BARR-.01,a,.2)],.014,BRS,{sides:5})}
+for(const z of [1.35,1.8,2.25])tube(Array.from({length:13},(_,i)=>pol(RR-.33,mix(BAR0+.02,BAR1-.02,i/12),z+.004)),.009,BRS,{sides:5});
 for(let i=0;i<4;i++){const a=mix(BAR0,BAR1,(i+.5)/4);downs.push([...pol(BARR+.2,a,WALLH-.1),1.5,CLUB])}
 // ----- the ring of thirteen white chairs round the pool, facing the water -----
 // The order round is the order of the twelve's birthdays from the spring (Aria) to the end of winter (Marina): nobody tells them where to sit.
@@ -139,16 +162,40 @@ let COATSOFF=false;const COATS=xr(CLUB,()=>!COATSOFF,()=>{const p=pol(RING,ringA
 // Bianca's low white table in front of her chair, a vase of white flowers on it; the cake comes to it
 const BTAB=(()=>{const p=pol(RING-.6,ringA(6));return {x:p[0],y:p[1]}})();
 place(BTAB.x,BTAB.y,0,()=>{lathe(0,0,[[0,0],[.12,0],[.06,.04],[.05,.34],[.2,.36],[.22,.4],[0,.4]],WLQ,{seg:20})});
-const CAKEX=xr(CLUB,()=>CAKE>=1,()=>place(BTAB.x,BTAB.y,0,()=>{lathe(0,0,[[0,.4],[.17,.4],[.17,.52],[.11,.52],[.11,.61],[0,.61]],CER,{seg:24,u:3,v:.3});
- for(let i=0;i<9;i++){const a=i/9*2*PI;lathe(cos(a)*.13,sin(a)*.13,[[.004,.52],[.004,.58],[0,.58]],CER,{seg:4,u:0,v:.2});blob(cos(a)*.13,sin(a)*.13,.595,.005,.005,.013,FLAME,{nu:5,nv:3})}}));
-const CAKEGLOW=()=>CAKE===1;glow([BTAB.x,BTAB.y,.62],.32,CANDLE,CAKEGLOW);
+const CAKETOP=.79,CAKEX=xr(CLUB,()=>CAKE>=1,()=>place(BTAB.x,BTAB.y,0,()=>{lathe(0,0,[[0,.4],[.21,.4],[.215,.41],[.2,.415],[0,.415]],SILV,{seg:28});
+ const T_=[[.19,.415,.54],[.135,.54,.65],[.085,.65,.75]];
+ for(const [r,z0,z1] of T_){lathe(0,0,[[0,z0],[r,z0],[r+.004,z0+.01],[r+.004,z1-.014],[r-.006,z1],[0,z1]],PAINT,{seg:28,u:0,v:.3});lathe(0,0,[[r+.006,z0+.012],[r+.006,z0+.04],[r+.002,z0+.042]],PAINT,{seg:28,u:1,v:.55});
+  const nb=Math.round(r*90);for(let i=0;i<nb;i++){const a=i/nb*2*PI;blob(cos(a)*(r-.002),sin(a)*(r-.002),z1-.002,.009,.009,.008,PAINT,{u:2,v:.9,nu:6,nv:4});blob(cos(a)*(r+.006),sin(a)*(r+.006),z0+.006,.008,.008,.007,PAINT,{u:0,v:.5,nu:5,nv:3})}}
+ for(const [x,y,c] of [[.03,-.02,9],[-.025,.03,1],[-.02,-.035,0],[.02,.035,9]])blob(x,y,.765,.022,.022,.016,PAINT,{u:c,v:.4,nu:8,nv:5});
+ for(const [x,y] of [[.15,.06],[-.06,.15],[-.12,-.08],[.05,-.12]])blob(x,y,.552,.016,.016,.012,PAINT,{u:1,v:.4,nu:7,nv:4});
+ for(let i=0;i<9;i++){const a=i/9*2*PI+.2,cx=cos(a)*.062,cy=sin(a)*.062;lathe(cx,cy,[[0,.75],[.0045,.75],[.0045,.79],[.0012,.795],[0,.795]],PAINT,{seg:6,u:i%2?9:6,v:.3});blob(cx,cy,CAKETOP+.017,.0055,.0055,.014,FLAME,{nu:5,nv:3})}}));
+const CAKEGLOW=()=>CAKE===1;glow([BTAB.x,BTAB.y,CAKETOP+.02],.34,CANDLE,CAKEGLOW);glow([BTAB.x,BTAB.y,CAKETOP+.02],.09,[1,.85,.55],CAKEGLOW);
+// (polish 23 Dec) Bianca's birthday table, behind her chair (north-west of it): a cloth to the floor, white roses and blush peonies in a china vase, a heap of
+// presents in paper and ribbon, a bunch of balloons tied to it (gold, white, blush)
+const GIFT=(()=>{const p=pol(5.1,102*D2R);return {x:p[0],y:p[1]}})();
+place(GIFT.x,GIFT.y,0,()=>{lathe(0,0,[[0,0],[.58,0],[.585,.02],[.565,.74],[.6,.755],[.6,.77],[0,.775]],PAINT,{seg:32,u:6,v:.4});solid(-.6,-.6,.6,.6);
+ lathe(0,0,[[.6,.70],[.61,.71],[.61,.73],[.6,.74]],PAINT,{seg:32,u:2,v:1});
+ let gs=4242;const gr=()=>(gs=gs*16807%2147483647)/2147483647;
+ const gift=(x,y,z,w,d,h,rz,c,rc)=>place(x,y,rz,()=>{box(-w,-d,z,w,d,z+h,PAINT,[c,.25,c,.25]);box(-w-.003,-.018,z-.002,w+.003,.018,z+h+.003,PAINT,[rc,.7,rc,.7]);box(-.018,-d-.003,z-.002,.018,d+.003,z+h+.003,PAINT,[rc,.7,rc,.7]);
+  for(const s_ of [-1,1])blob(s_*.03,0,z+h+.018,.032,.014,.018,PAINT,{u:rc,v:.7,rz:s_*.4,nu:8,nv:5})});
+ gift(.28,-.18,.775,.11,.09,.13,.3,0,2);gift(.3,-.17,.905,.07,.06,.08,.6,1,0);gift(-.3,-.2,.775,.13,.13,.1,-.2,7,2);gift(-.12,-.38,.775,.08,.08,.16,.1,4,0);gift(.12,.3,.775,.1,.07,.09,.9,5,0);gift(-.32,.18,.775,.07,.07,.07,.4,9,2);
+ // the flowers: a dome of roses and peonies over the vase's mouth, leaves under them
+ for(let i=0;i<26;i++){const a=gr()*2*PI,r=.17*Math.sqrt(gr()),z=1.3+.12*(1-r/.17)+.04*gr();blob(cos(a)*r,sin(a)*r,z,.038+.012*gr(),.038+.012*gr(),.03,PAINT,{u:[0,0,9,1,0][gr()*5|0],v:.15,nu:9,nv:6})}
+ for(let i=0;i<14;i++){const a=gr()*2*PI,r=.17+.04*gr();blob(cos(a)*r,sin(a)*r,1.24+.06*gr(),.05,.025,.01,PAINT,{u:8,v:.3,rz:a,rx:.5,nu:6,nv:4})}
+ // the balloons: a weight on the cloth, strings up to them
+ const W_=[.42,.25,.775];blob(W_[0],W_[1],W_[2]+.03,.04,.04,.035,PAINT,{u:2,v:1,nu:8,nv:5});
+ for(let i=0;i<7;i++){const a=i/7*2*PI+gr(),r=.12+.18*gr(),z=2.35+.55*gr(),b=[W_[0]+cos(a)*r,W_[1]+sin(a)*r,z],c=[0,1,2,9,2,0,1][i];
+  blob(b[0],b[1],b[2],.165,.165,.2,PAINT,{u:c,v:1.3,nu:16,nv:12});blob(b[0],b[1],b[2]-.21,.016,.016,.02,PAINT,{u:c,v:1,nu:6,nv:4});
+  tube([[W_[0],W_[1],W_[2]+.06],[mix(W_[0],b[0],.5)+.03,mix(W_[1],b[1],.5),mix(W_[2],b[2],.5)],[b[0],b[1],b[2]-.22]],.0025,SILV,{sides:3})}});
+props.put('china_vase',GIFT.x,GIFT.y,.775,.4,{s:1.15,solid:false});
+lamp(pol(4.7,102*D2R,1.7),.7,WARM,null,0,3.2);
 // candles floating in the pool, lit when the lights go down
 const FLOATS=[];for(let i=0;i<22;i++){const a=rnd()*2*PI,r=.4+sqrt(rnd())*(PR-.6);FLOATS.push(pol(r,a,0))}
 const CANDLES=xr(CLUB,()=>CAKE>=1,()=>{for(const p of FLOATS){lathe(p[0],p[1],[[0,.005],[.035,.005],[.035,.04],[0,.04]],CER,{seg:8,u:10,v:.2});blob(p[0],p[1],.062,.006,.006,.016,FLAME,{nu:5,nv:3})}});
 for(const p of FLOATS){const out=.3+.7*rnd();glows.push({p:[p[0],p[1],.07],get r(){return .12*(1-.5*LIGHT.burn)},c:CANDLE,on:()=>CAKE>=1&&LIGHT.burn<out})}   // they burn down through the hour after the cake, and go out one by one
 // ----- the furniture round the wall: Sebastian and Grant's sofa (south-west), two more sofas, low white tables, high tables -----
 const SOFAS=[];
-function sofaAt(deg,r=8.6,s=1.05){const a=deg*D2R,p=pol(r,a),h=atan2(RC[0]-p[0],RC[1]-p[1]),it=props.put('sofa',p[0],p[1],0,h,{s,tint:[.95,.94,.92,3]});BOXES.push(...[]);const q=[0,1,2].map(i=>props.seat(it,i,3));SOFAS.push({deg,h,q});return q}
+function sofaAt(deg,r=8.6,s=1.05){const a=deg*D2R,p=pol(r,a),h=atan2(RC[0]-p[0],RC[1]-p[1]),it=props.put('sofa',p[0],p[1],0,h,{s,tint:[.95,.86,.70,3]});BOXES.push(...[]);const q=[0,1,2].map(i=>props.seat(it,i,3));SOFAS.push({deg,h,q});return q}
 const SOFA_SG=sofaAt(236),SOFA_N=sofaAt(100),SOFA_NW=sofaAt(132);
 function lowTable(deg,r){const p=pol(r,deg*D2R);place(p[0],p[1],0,()=>{lathe(0,0,[[0,0],[.36,0],[.36,.36],[.3,.38],[0,.38]],WLQ,{seg:24});solid(-.36,-.36,.36,.36)});return p}
 lowTable(236,7.35);lowTable(100,7.35);lowTable(132,7.35);
@@ -168,7 +215,7 @@ lamp([RC[0],RC[1]+.4,1.2],.0,CANDLE,null,0,4,{key:1,cake:1});           // the k
 
 // ---------- where the player may go ----------
 const inStairA=a=>inArc(a,ST0-.02,LND1-.02);
-function onStair(x,y,m=0){const r=radOf(x,y);return r>STR0+.2-m&&r<RR-.25+m&&inStairA(angOf(x,y))}
+function onStair(x,y,m=0){const r=radOf(x,y);return r>STR0+.2-m&&r<RR-.45+m&&inStairA(angOf(x,y))&&domeZ(r+.12-m)>stairZ(x,y)+1.8}   // (fix-clipping) .45 off the curtain: his shoulder stays out of the folds; up top, his head stays under the dome
 function stairZ(x,y){const a=angOf(x,y);if(!inArc(a,ST0,LND1))return 0;if(inArc(a,ST1,LND1))return STZ;const t=arcT(a,ST0,ST1+2*PI);return STZ*min(STN,floor(t*STN)+1)/STN}
 function inA(x,y){if(y<0)return y>-12.2&&x>-26&&x<26&&!(abs(x)>DW&&y>-.35);if(y<2.6)return abs(x)<(y>.12&&y<.55?.3:DW-.25);const r=radOf(x,y),a=angOf(x,y);
  if(r<PR+.35)return false;if(r>RR-.4&&!(abs(x)<DW-.25&&y<3.4))return false;
@@ -180,7 +227,7 @@ function floorZ(x,y){if(y<0)return y<K0?ZR_:0;const r=radOf(x,y);if(r>STR0-.05)r
 function inC(x,y,z){if(z<2.3&&(props.blocks(x,y,z,.12)||z<1.05&&BOXES.some(b=>x>b[0]+.2&&x<b[2]-.2&&y>b[1]+.2&&y<b[3]-.2)))return false;
  if(y<0)return y>-13.5&&abs(x)<28&&z>ZR_+.2&&z<7&&!(y>-.25&&abs(x)>DW-.1);
  if(y<2.5)return abs(x)<(y>.18&&y<.48?.38:DW-.12)&&z>.2&&z<DH-.15;
- const r=radOf(x,y);if(r>RR-.2)return false;if(z<.15||z>domeZ(r)-.35)return false;
+ const r=radOf(x,y);if(r>RR-.45)return false;if(z<.15||z>domeZ(r)-.35)return false;
  if(r>STR0-.05&&inStairA(angOf(x,y))){const f=stairZ(x,y);if(z<f+.25&&z>f-.15)return false}
  return true}
 const zoneOf=(x,y,z=0)=>y<-.02?OUT:CLUB;

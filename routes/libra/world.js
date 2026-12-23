@@ -3,8 +3,8 @@
 // metres would see (downtown, which this road never reaches) are not uploaded; the tower clock says twenty-five past seven; Beaumont Street's
 // asphalt (co.r 2) has no lines and no bridge seams; three more materials (35 black lacquer, 36 a lit room, 37 painted canvas); a last band of
 // blue low in the west; and folkInView() draws this page's own people (people.js) as well.
-// For the race to Orpheus at 10 PM (lines.js, hill.js, steps.js): all of downtown is kept (DROP), but not what stands where Signal Hill and
-// Orpheus's street are (KEEP, hill.js, asked of every triangle, lamp and halo while Keep Up's pieces are built); on the race's line the head
+// For the race to Orpheus at 10 PM (lines.js, steps.js, ../shared/quarters.js): all of downtown is kept (DROP), but not what stands where
+// Orpheus's street is (KEEP, lines.js, asked of every triangle, lamp and halo while Keep Up's pieces are built); on the race's line the head
 // lamps' pool is put in the road's own metres and the pieces in view go by Keep Up's (drawEnvironment); Orpheus's street (ocity.js) is drawn last.
 const DROP=9400;
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
@@ -45,7 +45,7 @@ const K=(()=>{
  function pack(a,n){
   let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<n;i+=9)for(let j=0;j<3;j++){lo[j]=min(lo[j],a[i+j]);hi[j]=max(hi[j],a[i+j])}
   return {a:a.slice(0,n),c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5}}
- // KEEP (hill.js): while Keep Up's pieces are built (KU 1), only the triangles whose middle it keeps
+ // KEEP (lines.js): while Keep Up's pieces are built (KU 1), only the triangles whose middle it keeps
  function keep(a,k){if(!(KU&&typeof KEEP==='function'))return k;let o=0;for(let t=0;t<k;t+=27){if(!KEEP((a[t]+a[t+9]+a[t+18])/3,(a[t+1]+a[t+10]+a[t+19])/3))continue;if(o!==t)a.copyWithin(o,t,t+27);o+=27}return o}
  function put(){n=keep(buf,n);m=keep(addb,m);if(n)raw.push({...opt,...pack(buf,n)});if(m)raw.push({...opt,blend:1,...pack(addb,m)});n=m=0}
  // everything written inside fn shares these options: from/to = the stretch of road (player s) in which it can be drawn,
@@ -86,8 +86,8 @@ const ORANGE=[1,.62,.25],WARM=[1,.8,.52],ICE=[.68,.83,1],STEEL=[.43,.47,.515],AS
 // Each branch sets col (what it shows by itself: moon ambience, emission) and alb (what lamps and head lamps light up).
 // Own ranges: 40-49 tunnels.js, 50-59 bridge.js, 60-89 city.js; blended (added light): 100-109 here, 110-119 tunnels, 120-129 bridge, 130-149 city.
 const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec3 c;layout(location=3) in vec4 e;
-uniform mat4 vp;out vec2 v;out vec3 w,co,lt;flat out int k;
-void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);gl_Position=vp*vec4(a,1.);}`,`
+uniform mat4 vp;uniform float time;out vec2 v;out vec3 w,co,lt;flat out int k;
+void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);vec3 p=a;if(k==2||k==22){float t=1.-clamp(b.y,0.,1.),f=dot(p.xy,vec2(.071,.093)),g=.55+.45*sin(time*.21+p.x*.004+p.y*.003);p.xy+=vec2(sin(time*1.27+f)+.4*sin(time*2.9+f*1.7),cos(time*1.05+f*.8))*.12*t*g;}gl_Position=vp*vec4(p,1.);}`,`
 in vec2 v;in vec3 w,co,lt;flat in int k;
 uniform sampler2D road,forest,bark,academy,signs,hall,city,refl,wref;
 uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass,cdir;uniform vec2 res;
@@ -366,12 +366,13 @@ function envPass(air,S,pass,plane){
 }
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  // on a race line (lines.js): Keep Up's metre for what is in view, and the road's own metres for the head lamps' pool
- let kS=s,cs=s,cx=x,cd=1;const V=LINE&&LINE.sv;
+ // on the Heights (past A.turn on this road's line) Keep Up's pieces are drawn as from Bridge Plaza
+ let kS=!LINE&&s>A.turn?A.turn+25:s,cs=s,cx=x,cd=1;const V=LINE&&LINE.sv;
  if(V){const i=clamp(round(s)-roadStart,0,V.kind.length-1),kd=V.kind[i],f=s-round(s);kS=V.k[i];
-  if(kd===0){cs=RACE.G0-s;cx=-x;cd=-1}else if(kd===1)cs=V.u[i]+f;else if(kd===2)cs=V.u[i]+f*.94;else cs=-1e5}
+  if(kd===0)cs=RACE.G0+s;else if(kd===1)cs=V.u[i]+f;else cs=-1e5}
  curS=kS;envT=t;drawnQuads=0;if(!mRoad){mRoad=mirrorTarget('refl',640,360);mBay=mirrorTarget('wref',640,360)}
  const air=airAt(curS),S={s,x,yaw,b,bx,by,t,brake,cs,cx,cd};
- const into=(M,pass,plane)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.viewport(0,0,M.w,M.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);nightSky(air,plane.slice(0,3));envPass(air,S,pass,plane);
+ const into=(M,pass,plane)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.viewport(0,0,M.w,M.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);nightSky(air,plane.slice(0,3));envPass(air,S,pass,plane);if(pass===1&&typeof mirrorFleet==='function')mirrorFleet(plane);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,M.t);gl.generateMipmap(gl.TEXTURE_2D)};
  // the road plane a little ahead of the car
  const p=at(s+10),g=(height(s+18)-height(s+2))/16,hh=heading(s+10),n=unit([-sin(hh)*g,-cos(hh)*g,1]);
@@ -384,13 +385,31 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
 }
 // People on the pavements: {who, p, h: compass heading they face, clip, ph} in FOLK; the cast's own people, drawn by RIDER.stand() in rider.js
 const FOLK=[];
+// motion-player: where a stroller is along its walk at time t, and how far into its stride (no state: the time alone says it). Each leg of the
+// walk is L metres, a whole number of half strides, from one stop to the next; a stop of T seconds between legs. Starts at 1.1 m/s², stops at 1.6.
+function folkGo(W_,t,str){const key=round(W_.v*1e4),v=.9+.8*(W_.v-1.05),L=13+7*hsh(key,3),T=2.5+4*hsh(key,7),a1=1.1,a2=1.6,da=v*v/2/a1,db=v*v/2/a2,
+  ta=v/a1,tb=v/a2,tc=(L-da-db)/v,Tw=ta+tc+tb,C=Tw+T,x=t+hsh(key,9)*C,c=floor(x/C),s=x-c*C,n=max(2,round(2*L/str));
+ let u,vv;if(s<ta){u=a1*s*s/2;vv=a1*s}else if(s<ta+tc){u=da+(s-ta)*v;vv=v}else if(s<Tw){const q=Tw-s;u=L-a2*q*q/2;vv=a2*q}else{u=L;vv=0}
+ return {u:W_.u0+c*L+u,ph:.3+(c*n+u/L*n)/2,w:sm(.02,.45,vv)}}
+function folkAt(W_,dd){dd=((dd%W_.len)+W_.len)%W_.len;const C_=W_.cum;let k=W_.k||0;if(C_[k]>dd||C_[k+1]<dd){k=0;while(k<C_.length-2&&C_[k+1]<dd)k++;W_.k=k}
+ const A_=W_.pts[k],B_=W_.pts[k+1],q=(dd-C_[k])/max(1e-6,C_[k+1]-C_[k]);return [mix(A_[0],B_[0],q),mix(A_[1],B_[1],q),mix(A_[2],B_[2],q)]}
+// motion-player: everybody not walking looks about now and then, each at their own time (rider.js finds the folk's neck joints); a talker keeps to
+// the one they talk to, a little; a stroller looks about while stopped. [turn, nod] in radians
+function folkLook(f,t){const k=f.ph*37.1,w=f.walk?1-f.ww:1;if(w<.01)return null;const amp=f.clip==='talk'?.14:f.clip==='sit'?.42:.32;
+ const y=amp*(.7*sin(t*.19+k)+.3*sin(t*.47+k*1.7))*(.6+.4*sm(.2,.8,abs(sin(t*.07+k*.3)))),x=.05*sin(t*.31+k*2.3)+(f.clip==='sit'?.06:0);return [y*w,x*w]}
 function folkInView(t){
  const a=airAt(curS),air=[a[1],a[2],a[3],a[4]],R=min(a[1],170);
  for(const f of FOLK){
+  // a stroller (the Piazza's, ../shared/quarters.js): along its closed walk, the walk clip's phase from the distance
+  // motion-player: at about the clip's own pace (0.9-1.1 m/s, was 1.05-1.3), stopping every so often to stand a few seconds and look about, then
+  // setting off again: it speeds up from a standstill and slows into the stop, and the stop lands on a passing step; it turns with the path's
+  // curve instead of 13 degrees at a time. A pair keeps step (they share a pace and so the same stops). The paths themselves are as they were.
+  if(f.walk){const W_=f.walk,I0=RIDER.who['f_'+f.who];if(!I0)continue;const g=folkGo(W_,t,I0.I.stride||1.05),dd=((g.u%W_.len)+W_.len)%W_.len,P0=folkAt(W_,dd-.45),P1=folkAt(W_,dd+.45),np=folkAt(W_,dd);
+   if(!f.lp||hypot(np[0]-f.lp[0],np[1]-f.lp[1])>2){f.L=null;f.lp=np}f.p=np;f.h=atan2(P0[0]-P1[0],P0[1]-P1[1]);f.clip='walk';f.wph=g.ph;f.ww=g.w}
   const e=sub(f.p,eye),z=dot(e,fwd),d=hypot(...e);if(d>R||z<-1||abs(dot(e,right))>z*1.8/focus+2)continue;
   const I=RIDER.who['f_'+f.who];if(!I)continue;f.L??=sceneInfo.lightAt(add(f.p,[0,0,1.1]));
   const H=at(r.s+1.9,r.x,.7),q=sub(f.p,H),hh=heading(r.s)+r.yaw,go=q[0]*sin(hh)+q[1]*cos(hh),off=q[0]*cos(hh)-q[1]*sin(hh),cone=go>1?sm(1,5,go)*(1-sm(18,46,go))*exp(-((off/(2.3+.2*go))**2)):0;
-  RIDER.stand('f_'+f.who,mm(tr(f.p),rz(-f.h)),air,{d,near:7,six:f.L,beam:[...H,.85*cone],moves:[[f.clip,t/I.I.clips[f.clip][2]+f.ph,1]]})}
+  RIDER.stand('f_'+f.who,mm(tr(f.p),rz(-f.h)),air,{d,near:7,six:f.L,beam:[...H,.85*cone],moves:f.walk?[['walk',f.wph,f.ww],['stand',t/I.I.clips.stand[2]+f.ph,1-f.ww]]:[[f.clip,t/I.I.clips[f.clip][2]+f.ph,1]],head:folkLook(f,t)})}
  if(typeof drawPeople==='function')drawPeople(t,air);
  gl.bindVertexArray(null)}
 // Parked cars: lists {mesh,paint,s,x,turn} or {mesh,paint,p:[x,y,z],h} in PARKED; drawn with the street-car meshes when near

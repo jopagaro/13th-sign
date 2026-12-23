@@ -23,11 +23,24 @@ To open one step: `The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb` (or `
 | `story.js` | The four steps, cameras, the dance, the radio, Vera's pace, the car park |
 | `pilot.js` | A scripted driver for tests. It is not packed |
 
+## The road (polish round, 23 December)
+
+From the foot of the bridge's city ramp (s 520) to the Lodge Gate the road is Keep Up's, driven backwards and drawn by Keep Up's own code: `../going-home/kroad.js` (see `../going-home/README.md`, One road home). Before s 520 it is Marlowe Street (`street.js`). The flag is at 7270 m (was 5882). `VK` (below) was moved to the same places on the new road and, from the headland on, made 6.8% quicker so that the race comes out as before (`story.js`). Marlowe Street's blocks now have a shop in most bays: lit displays, awnings and a neon blade per block (`block()` in `street.js`; the lit glass used to sit behind the dark shopfront and never showed).
+
+Pilot runs on the new road (`node docs/polish/tools/night/virgo-pilot.cjs`, the same reckoning as the table below, without a browser):
+
+| Driver | Result | Margin | Vera ahead | Within 15 to 85 m |
+|---|---|---|---|---|
+| `pilot(r,1.05)` bold | wins (by her at 6358, past Lantern Point, before Summit Gas) | 4.1 m | 85% | 53% |
+| `pilot(r,1.12)` clean | wins (by her at 6438, she comes back at 6726 by Summit Gas, by again at 6827) | 1.6 m | 87% | 57% |
+| `pilot(r,1.2)` careful | loses | 0.4 m | 99% | 55% |
+| `pilot(r,1.2,{nob:1})` no boost | loses | 36 m | 99% | 4% |
+
 ## Vera's pace
 
 `VK` in `story.js` sets it: her share, stretch by stretch, of what a 996 can take on a clean line there (the same reckoning as the test pilot). Her pace depends only on where she is on the road, never on where Eli is: no rubber band. The kit's `duelPace` is replaced for her alone. She launches harder than the kit's opponents (`launch`), is strong downtown and on the bridge (up to the 996's 62 m/s after she has sat up), and careful in the tunnels, down the pass and in the redwood lane. On the bridge she sits up for three seconds (the radio cue `sits-up`), and she brakes for the Lodge Gate as he does (`GATE`). The radio's pass, back and near lines are not used in the first 300 m.
 
-On a clean drive her tail lamp is ahead all the way to Summit Gas, mostly 20 to 80 m off; he closes through the pass and gets by her between Summit Gas and the Academy gates or in the lane. Pilot runs (`pilot.js`; `o.nob` means no boost), simulated in the page at 120 steps a second:
+On a clean drive her tail lamp is ahead all the way to Summit Gas, mostly 20 to 80 m off; he closes through the pass and gets by her between Summit Gas and the Academy gates or in the lane. Pilot runs on the old road (`pilot.js`; `o.nob` means no boost), simulated in the page at 120 steps a second:
 
 | Driver | Result | Margin at the flag | Vera ahead | Within 15 to 85 m |
 |---|---|---|---|---|

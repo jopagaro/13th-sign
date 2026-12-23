@@ -29,7 +29,7 @@ One line of metres, from Taurus's yard straight (0). 9.8 km in all; the finish l
 | 0 to 170 | the yard straight, beside the table (Taurus's track) |
 | 170 to 480 | north across the estate, dirt, to the north gate |
 | 480 to 2390 | Arroyo Grade: a dry canyon down to the sea, oaks and scrub, chevrons and drop rails; 230 m down |
-| 2390 | the T junction with Highway 1 (south to Monterey, north to the bay bridge); the race turns right |
+| 2390 | the T junction with Highway 1 (south to Ascension Bridge and Port Aurelia, north to the North Bay); the race turns right |
 | 2460 to 7250 | Highway 1 north: 12 m of asphalt, long sweepers along the cliff top, the rail on the sea side, telephone poles inland, sea stacks, Salmon Creek bridge (5846), Gull Rock gas station (6650), sparse oncoming traffic |
 | 7250 to 8000 | round the headland into the bay, along the shore; the shore road goes straight on east at the fork |
 | 8000 to 9440 | School Hill: two hairpins up through redwoods, about 140 m of climb |

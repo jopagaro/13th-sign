@@ -1,0 +1,1 @@
+{"atfn":"CF","views":[["gates-in",[445,-5.8,3],[380,-5.8,10],60],["front-high",[220,-170,90],[0,0,10],55],["avenue-mid",[250,-5.8,2.5],[60,-5.8,14],55],["east-high",[800,-260,160],[300,0,0],55],["north-high",[0,320,110],[0,0,0],55],["climb-side",[480,40,6],[420,-80,20],60]],"post":"[typeof TREES!==\"undefined\"?TREES.stats.trees:0,sceneInfo.quads]"}

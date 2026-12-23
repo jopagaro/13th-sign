@@ -1,0 +1,126 @@
+[
+ {
+  "page": "routes/libra/The-13th-Sign-Libra.html",
+  "hash": "alone&m=saturday&s=libra-door",
+  "shots": [
+   {
+    "name": "01-door-step-default",
+    "wait": 7000,
+    "info": "({kerb:atL(ML,4976.5),house:atL(ML,4978,9.6),fork:atK(6200),turn:atK(4796),KU})"
+   },
+   {
+    "name": "02-drive-in-turn-before-bridge",
+    "S": 4780,
+    "cam": "{eye:atK(4735,1.5,2.6),at:atK(4830,-6,3),f:55}"
+   },
+   {
+    "name": "03-aerial-quarter-and-bridge",
+    "S": 4900,
+    "cam": "{eye:atK(4560,-160,170),at:atK(4950,-90,0),f:55}",
+    "wait": 3500
+   },
+   {
+    "name": "04-street-from-mouth",
+    "S": 4900,
+    "cam": "{eye:atL(ML,4866,-1.5,1.8),at:atL(ML,4990,2.5,4),f:55}"
+   },
+   {
+    "name": "05-house-front",
+    "S": 4978,
+    "cam": "{eye:atL(ML,4978,-3.5,1.6),at:atL(ML,4978,9.6,6),f:62}"
+   },
+   {
+    "name": "06-house-front-wide",
+    "S": 4978,
+    "cam": "{eye:atL(ML,4955,-4,2.2),at:atL(ML,4985,9.6,6),f:55}"
+   },
+   {
+    "name": "07-street-looking-east",
+    "S": 4978,
+    "cam": "{eye:atL(ML,5060,-1,2.0),at:atL(ML,4900,0,4),f:55}"
+   },
+   {
+    "name": "08-above-house-to-bay",
+    "S": 4978,
+    "cam": "{eye:atL(ML,4978,30,28),at:atK(5600,40,-20),f:55}",
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "page": "routes/libra/The-13th-Sign-Libra.html",
+  "hash": "alone&m=saturday&s=libra-steps",
+  "shots": [
+   {
+    "name": "09-steps-10pm-default",
+    "wait": 9000
+   },
+   {
+    "name": "10-steps-10pm-later",
+    "wait": 9000
+   }
+  ]
+ },
+ {
+  "page": "routes/libra/The-13th-Sign-Libra.html",
+  "hash": "alone&m=saturday&s=libra-race",
+  "shots": [
+   {
+    "name": "11-race-start-default",
+    "wait": 6000,
+    "info": "({fork:RACE.M.fork,jH:RACE.M.jH,jB:RACE.M.jB,LB:RACE.LB.T.length,LH:RACE.LH.T.length,o:RACE.LB.sv.o,hillL:RACE.hillXY.L})"
+   },
+   {
+    "name": "12-race-later",
+    "wait": 8000
+   },
+   {
+    "name": "13-signal-hill-houses",
+    "S": 1800,
+    "cam": "(()=>{const P=RACE.hillPts,a=P[260],b=P[360];return {eye:[a[0],a[1],a[2]+2.2],at:[b[0],b[1],b[2]+3],f:55}})()"
+   },
+   {
+    "name": "14-signal-hill-aerial",
+    "S": 1800,
+    "cam": "(()=>{const P=RACE.hillPts,a=P[100],b=P[400];return {eye:[a[0]-120,a[1]-140,a[2]+120],at:[b[0],b[1],b[2]],f:55}})()",
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "page": "routes/keep-up/The-13th-Sign-Keep-Up.html",
+  "hash": "alone&m=friday&s=keep-up",
+  "shots": [
+   {
+    "name": "20-friday-bridge-end-aerial",
+    "S": 6300,
+    "cam": "{eye:at(6100,-60,60),at:at(6900,60,0),f:55}",
+    "wait": 4000
+   },
+   {
+    "name": "21-friday-meridian",
+    "S": 7300,
+    "cam": "{eye:at(7250,-2,2.2),at:at(7450,0,6),f:55}",
+    "wait": 3500
+   },
+   {
+    "name": "22-friday-union",
+    "S": 8300,
+    "cam": "{eye:at(8250,-2,2.2),at:at(8450,0,7),f:55}",
+    "wait": 3500
+   },
+   {
+    "name": "24-friday-west-of-bridge-end",
+    "S": 6250,
+    "cam": "{eye:at(6150,10,70),at:at(6300,-400,0),f:60}",
+    "wait": 4000
+   },
+   {
+    "name": "25-friday-city-high",
+    "S": 6900,
+    "cam": "{eye:at(6000,-300,420),at:at(7600,0,0),f:60}",
+    "wait": 4000
+   }
+  ]
+ }
+]

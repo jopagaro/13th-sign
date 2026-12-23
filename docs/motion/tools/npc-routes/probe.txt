@@ -1,0 +1,1 @@
+(()=>{const p=WHO;const mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,+(p.ph[k]||0).toFixed(4),+p.w[k].toFixed(4)]);return JSON.stringify({m:p.model,o:posOf(p).map(v=>+v.toFixed(4)),y:+(YAW).toFixed(4),mv,v:+p.v.toFixed(3),a:+p.a.toFixed(3),s:+p.s.toFixed(3),x:+p.x.toFixed(3),go:p.go?p.go.pts.length:0})})()

@@ -1,0 +1,22 @@
+[
+{
+"name": "leo-home",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo",
+"wait": 6000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();JSON.stringify({ph:W.ph,fin:finish})",
+"steps": [
+{
+"at": 7000,
+"js": "(()=>{if(W.ph!=='race')return 'not yet '+W.ph;if(typeof depart==='function')depart=()=>{};if(typeof leave==='function')leave=()=>{};if(typeof STORY==='object'&&STORY&&STORY.S)STORY.S.goal=()=>{};Object.assign(r,{s:finish-55,v:30,x:-1.4,yaw:0});r.o.forEach((o,i)=>Object.assign(o,{s:finish-30-i*9,v:30,x:[2,-2,1.5,-1.5,0,2.5,-2.5][i%7]}));action={gas:1};return [W.ph,finish]})()"
+},
+{
+"at": 8200,
+"js": "action={};(()=>{window.__cam={P:[sBack(8888),-.5,4.6],L:[sBack(8905),7.4,.5],f:62};return 1})()"
+}
+],
+"frames": 90,
+"every": 300,
+"probe": "[W.ph,+r.s.toFixed(1),+r.x.toFixed(2),+r.v.toFixed(1),+r.yaw.toFixed(3),...r.o.map(o=>[o.d.name[0],+o.s.toFixed(1),+o.x.toFixed(2),+(o.y||0).toFixed(2),+o.v.toFixed(1)].join(' '))]",
+"probeEvery": 5
+}
+]

@@ -53,15 +53,18 @@ add('elliot','m','elliot',...P(7.5,262).slice(0,2),0,'idle',{say:'ELLIOT',off:1}
 const player=makeChar(START[0],START[1],0,dress('e','eli')),npcs=CAST;
 const ELI=EliActor(Motion.load(DATA.motion.info,b64(DATA.motion.bin).buffer),Motion.body(DATA.motion.body),CROWD.e.info,(x,y)=>floorZ(x,y));player.actor=ELI.actor;SAY.ELI=player;
 // ---------- what people do ----------
-function party(dt){for(const n of npcs){if(n.off)continue;n.v=0;if(n.route)router(n,dt);else if(n.path)walker(n,dt);else if(n.back!==undefined){const a=angd(n.back,n.h);n.h+=a*ease(3,dt);if(abs(a)<.01)n.back=undefined}}}
+function party(dt){for(const n of npcs){if(n.off)continue;n.v=0;if(n.route)router(n,dt);else if(n.path)walker(n,dt);else if(n.back!==undefined){if(abs(NPC.turn(n,n.back,dt,{cap:1.8}))<.01)n.back=undefined}}}   // motion-player: capped, stepped turn (npcstep.js)
 // someone walking a round: steady pace, turning as they go, waiting for whoever stands in the way
-function walker(n,dt){n.pi??=0;n.wait??=2+random()*3;n.sp??=0;const q=n.path[n.pi];let go=0;
+// motion-player (as Beaumont): the tray walk is their walk clip (n.walkClip), so its steps follow the distance they cover; they brake into each stop and for Eli
+function walker(n,dt){n.pi??=0;n.wait??=2+random()*3;n.sp??=0;n.walkClip='traywalk';const q=n.path[n.pi],ox=n.x,oy=n.y;
  if(n.wait>0){n.wait-=dt;if(n.wait<=0)n.pi=(n.pi+1)%n.path.length}
- else{const dx=q[0]-n.x,dy=q[1]-n.y,d=hypot(dx,dy),h=atan2(dx,dy);const near=hypot(player.x-n.x,player.y-n.y),ah=abs(angd(atan2(player.x-n.x,player.y-n.y),n.h))<1;n.h+=angd(h,n.h)*ease(4,dt);
-  if(d<.12){if(q[2])n.wait=q[2];else n.pi=(n.pi+1)%n.path.length}else{go=near<1&&ah?0:min(1,d/.5+.25);n.blk=go?0:(n.blk||0)+dt;if(n.blk>2.5){n.blk=0;n.pi=(n.pi+n.path.length-1)%n.path.length}}}   // somebody in his way for a while: he goes back the way he came
- n.sp+=((go?.85*go:0)-n.sp)*ease(5,dt);n.x+=sin(n.h)*n.sp*dt;n.y+=cos(n.h)*n.sp*dt;n.z=floorZ(n.x,n.y);n.v=0;play(n,n.sp>.12?'traywalk':'tray')}
+ else{const near=hypot(player.x-n.x,player.y-n.y),ah=abs(angd(atan2(player.x-n.x,player.y-n.y),n.h))<1,held=near<1&&ah,stop=!!q[2];
+  const left=NPC.walkTo(n,q[0],q[1],dt,{pace:held?1e-4:n.tp??=NPC.pace(n,.9),last:stop||held});
+  if(left<(stop?.03:.12)){if(q[2])n.wait=q[2];else n.pi=(n.pi+1)%n.path.length}else{n.blk=held?(n.blk||0)+dt:0;if(n.blk>2.5){n.blk=0;n.pi=(n.pi+n.path.length-1)%n.path.length}}}   // somebody in his way for a while: he goes back the way he came
+ n.z=floorZ(n.x,n.y);n.v=hypot(n.x-ox,n.y-oy)/max(dt,1e-4);if(n.wait>0){n.sp=0;n.v=0}play(n,'tray')}
 // someone going somewhere once: n.route, points one after the other, then n.then(n). Walks at n.pace (m/s), up and down stairs
-function go(n,pts,then,o={}){if(n.seated){n.seated=null}n.route=pts.map(p=>p.slice());n.then=then;n.pace=o.pace||1.15;n.ghost=1;n.wait=o.wait||0;n.face=o.face;n.endClip=o.clip;if(n.clip!=='walk'&&!/tray/.test(n.clip))n.keep=n.clip}
-function router(n,dt){if(n.wait>0){n.wait-=dt;return}const q=n.route[0],dx=q[0]-n.x,dy=q[1]-n.y,d=hypot(dx,dy);
- if(d<.06){n.route.shift();if(!n.route.length){n.route=null;n.v=0;n.sp=0;if(n.face!==undefined)n.back=n.face;play(n,n.endClip||(n.keep&&!/sit/.test(n.keep)?n.keep:'idle'));const f=n.then;n.then=null;f&&f(n)}return}
- n.sp=(n.sp||0)+(min(n.pace,d*2.2+.25)-(n.sp||0))*ease(5,dt);n.h+=angd(atan2(dx,dy),n.h)*ease(7,dt);const s=min(d,n.sp*dt);n.x+=dx/d*s;n.y+=dy/d*s;n.z+=(floorZ(n.x,n.y)-n.z)*ease(16,dt);n.v=n.sp;if(n.clip!=='idle'&&n.clip!=='stand')play(n,'idle')}
+function go(n,pts,then,o={}){if(n.seated){n.seated=null}n.route=pts.map(p=>p.slice());n.then=then;n.pace=o.pace||NPC.pace(n);n.ghost=1;n.wait=o.wait||0;n.face=o.face;n.endClip=o.clip;if(n.clip!=='walk'&&!/tray/.test(n.clip))n.keep=n.clip}
+// motion-player (as Beaumont): along the heading at their own pace (NPC.pace), braking into the last point, turning at a capped rate; the points are the same
+function router(n,dt){if(n.wait>0){n.wait-=dt;return}const q=n.route[0],last=n.route.length===1,ox=n.x,oy=n.y,left=NPC.walkTo(n,q[0],q[1],dt,{pace:n.pace,last});
+ n.z+=(floorZ(n.x,n.y)-n.z)*ease(16,dt);n.v=hypot(n.x-ox,n.y-oy)/max(dt,1e-4);if(n.clip!=='idle'&&n.clip!=='stand')play(n,'idle');
+ if(left<(last?.015:.12)){n.route.shift();if(!n.route.length){n.route=null;n.v=0;n.sp=0;if(n.face!==undefined)n.back=n.face;play(n,n.endClip||(n.keep&&!/sit/.test(n.keep)?n.keep:'idle'));const f=n.then;n.then=null;f&&f(n)}}}

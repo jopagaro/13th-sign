@@ -15,7 +15,7 @@ function nearest(x,y,wide=false){let dn=1e9,best=null;
 // ----- the mountain's own shape, away from the road: a ridge from the foot by the sea (the gatehouse) up to the top and down to the city's hill, falling away
 // on both flanks to a plain; south-west of the foot the plain goes down to the sea. Spurs and gullies down the flanks
 const SW=[sin(PI*1.222),cos(PI*1.222)];                                   // the way down the face, towards the sea
-const RIDGE=(()=>{const g=at(0),t=MTN.top,e=at(M.end),f=[e[0]+sin(.78)*2600,e[1]+cos(.78)*2600];return [[g[0]-SW[0]*-500,g[1]-SW[1]*-500,8],[g[0],g[1],40],[t[0],t[1],MTN.top[2]+18],[e[0],e[1],140],[f[0],f[1],12]]})();
+const RIDGE=(()=>{const g=at(0),t=MTN.top,e=at(M.end),f=[e[0]+sin(.78)*2600,e[1]+cos(.78)*2600];return [[g[0]-SW[0]*-500,g[1]-SW[1]*-500,8],[g[0],g[1],40],[t[0],t[1],MTN.top[2]+18],[e[0],e[1],110],[f[0],f[1],12]]})();
 function ridgeAt(x,y){let best=1e9,z=0,tt=0;for(let i=0;i<RIDGE.length-1;i++){const a=RIDGE[i],b=RIDGE[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=clamp(((x-a[0])*dx+(y-a[1])*dy)/l2),d=hypot(x-a[0]-dx*t,y-a[1]-dy*t);
  if(d<best){best=d;z=mix(a[2],b[2],i===2?1-(1-t)**1.4:t);tt=i+t}}return [best,z,tt]}
 // the sea: past this distance south-west of the gatehouse (wavering), the land is under water
@@ -28,7 +28,18 @@ function baseRaw(x,y){const [d,zr,t]=ridgeAt(x,y),W=(420+260*sm(1,2,t)+300*sm(3,
  const g=1-abs(2*vn(x*.006+y*.004,y*.006-x*.004)-1);
  let h=plain+(zr-plain)*fall+(n1*70+g*38-14)*sm(60,400,d)*fall*1.2+n3*60*sm(1500,4000,d)+n2*6;
  const c=coastD(x,y);if(c>-200)h=mix(h,-4-min(40,c*.03),sm(-200,60,c));
+ // fix-sunday (the atlas): the school's mountain the road comes down from (route.js SCHOOLHILL), and past Ascension Head the strait, Ascension Bridge
+ // over it, and Port Aurelia on the far shore: Harbour Heights over the Marina, downtown on the left, the Presidio's woods and the ocean on the right
+ h+=SCHOOLHILL(x,y);
+ const [u,v]=strait(x,y);if(u>-200){const n=vn(x*.003+5,y*.003)-.5,s1=250+90*n,s2=1880+110*n;
+  if(u<s2-200)h=mix(h,-16,sm(s1-90,s1+120,u));                                       // the headland falls to the water
+  else{const city=10+16*sm(s2-60,s2+500,u)+92*exp(-(((u-s2-650)/430)**2+((v+250)/620)**2))+40*exp(-(((u-s2-1500)/700)**2+((v+1500)/900)**2))+24*(vn(x*.002,y*.002)-.5);
+   h=mix(-16,city,sm(s2-180,s2+40,u))*(1-sm(1900,2400,v+180*n))+(-16)*sm(1900,2400,v+180*n)}}
  return h}
+// where a point is from the road's end at Ascension Head: u ahead across the strait, v to the right
+const STRAIT=(()=>{const e=at(M.end-20),h=heading(M.end-60);return {e,A:[sin(h),cos(h)],B:[cos(h),-sin(h)]}})();
+function strait(x,y){const {e,A,B}=STRAIT,dx=x-e[0],dy=y-e[1];return [dx*A[0]+dy*A[1],dx*B[0]+dy*B[1]]}
+const inStrait=(x,y)=>{const [u,v]=strait(x,y);return u>420&&(u<1700||v>2500)}
 function base(x,y){const i=floor(x/20),j=floor(y/20),u=x/20-i,v=y/20-j,g=(a,b)=>{const k=a*65536+b;let z=BC.get(k);if(z===undefined){z=baseRaw(a*20,b*20);BC.set(k,z)}return z};
  return mix(mix(g(i,j),g(i+1,j),u),mix(g(i,j+1),g(i+1,j+1),u),v)}
 // the places that stand level: [x, y, radius, height] (filled in by places.js: the forecourt, the top, the dome's rise, the street)
@@ -104,6 +115,7 @@ function leafCard(o,az,w,h,tilt,cell,col,N){const U=[cos(az)*w/2,sin(az)*w/2,0],
 // a valley oak: a short thick trunk forking low into three to five heavy limbs that climb and then reach out level; a broad dome of clumps of small leaves on them.
 // r: how far the crown reaches; hero: more of everything (the two over the table)
 function oak(x,y,z,r,hero=false){
+ if(typeof TREES!=='undefined'&&!hero&&r>2){const n=ground(x,y-8)-ground(x,y+8);return (n>.6||hsh(x*.31,y*.17)<.45?TREES.liveOak:TREES.valleyOak)(x,y,z,r*1.05)}   // fix-trees: shared oaks (limbs, attached clumps)
  const {post}=K,h1=hero?2.9:max(1.8,r*.24),lean=[(hsh(x,y)-.5)*.7,(hsh(y,x)-.5)*.7],fork=[x+lean[0]*.4,y+lean[1]*.4,z+h1],tr=r*.05+.24;
  // the trunk, wider at the foot, and the roots spreading into the ground
  post([x,y,z-.5],[x,y,z+.5],tr*1.35,BARK,10,tr*1.05,3);post([x,y,z+.5],fork,tr*1.05,BARK,10,tr*.9,3);
@@ -128,7 +140,7 @@ function standIn(x,y,z,w,h,kind=0,t=1){const cell=kind===2?BUSH:kind?CYPW:OAKW[f
 // an Italian cypress close by: four cards of the picture round a dark core, so it is round from every side
 // a redwood or a fir in a gully, close by: the cypress's sprays, broader, darker, on a tall straight trunk
 // a redwood or a fir in a gully, close by: a straight red-brown trunk and tiers of dark boughs, each a cone, smaller up to the point
-function fir(x,y,z,h){const w=h*.30;K.post([x,y,z-.3],[x,y,z+h*.95],w*.08,[.30,.17,.11],7,w*.02,6);
+function fir(x,y,z,h){if(typeof TREES!=='undefined')return TREES.fir(x,y,z,h,{lod:1});const w=h*.30;K.post([x,y,z-.3],[x,y,z+h*.95],w*.08,[.30,.17,.11],7,w*.02,6);
  for(let i=0;i<6;i++){const t=i/6,z0=z+h*(.16+.80*t),r0=w*(1-t*.82)*(.9+.2*hsh(x+i,y));K.post([x,y,z0],[x,y,z0+h*.22],r0,mul([.075,.10,.06],.85+.3*hsh(i,x)),7,r0*.12,7)}}
 function cypress(x,y,z,h){const w=h*.27,a=hsh(x,y)*PI;K.post([x,y,z-.2],[x,y,z+h*.78],w*.19,[.10,.12,.08],7,w*.025,5);K.post([x,y,z+h*.1],[x,y,z+h*.62],w*.27,[.12,.15,.09],7,w*.11,5);
  for(let i=0;i<6;i++){const b=a+i*PI/6,U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z-h*.02];const tint=[.95,1.0,.88,.7];
@@ -143,7 +155,7 @@ function terrain(){
  const T=5,tiles=new Map(),V=new Map(),R=130;
  ROADPTS.forEach((p,i)=>{if(i%2)return;for(let i=floor((p[0]-R)/T);i<=(p[0]+R)/T;i++)for(let j=floor((p[1]-R)/T);j<=(p[1]+R)/T;j++)if(hypot(i*T-p[0],j*T-p[1])<R)tiles.set(i*65536+j,[i,j])});
  const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*1.6,y=j*T+(hsh(j,i)-.5)*1.6;let z=ground(x,y);const dn=gNear;if(dn<11)z=min(z,zNear-.22*sm(11,6,dn)-.05);else z-=.6*sm(R-12,R+4,dn);v=[x,y,z];
-   const dry=.62+.38*vn(x*.03,y*.03),L=lawnAt(x,y);v.c=[sqrt(dry*(1-L)),sqrt(mix(.12+.32*vn(x*.05+3,y*.05),.95,L)),sqrt(.92+.1*vn(x*.07,y*.07)),0];V.set(k,v)}return v};   // L: the school's lawns (gates.js)
+   const dry=.62+.38*vn(x*.03,y*.03),L=lawnAt(x,y),Wd=woodsAt(x,y)*(1-L);v.c=[sqrt(dry*(1-L)*(1-Wd)),sqrt(mix(mix(.12+.32*vn(x*.05+3,y*.05),.95,L),.5,Wd)),sqrt((.92+.1*vn(x*.07,y*.07))*(1-.3*Wd)),Wd*.85];/* Wd: the redwoods' floor (fix-sunday) */V.set(k,v)}return v};   // L: the school's lawns (gates.js)
  const N=(i,j)=>{const v=vtx(i,j);if(!v.N){const a=vtx(i-1,j),b=vtx(i+1,j),c=vtx(i,j-1),d=vtx(i,j+1);v.N=unit(cross(sub(b,a),sub(d,c)))}return v.N};
  const gr=new Map();for(const [i,j] of tiles.values()){const k=floor(i/12)*4096+floor(j/12);gr.has(k)||gr.set(k,[]);gr.get(k).push([i,j])}
  K.group({far:6000},()=>{for(const L of gr.values()){for(const [i,j] of L){const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1);if(max(a[2],b[2],c[2],d[2])<-2)continue;
@@ -152,13 +164,14 @@ function terrain(){
  const MM=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*MM+(hsh(i,j+50)-.5)*14,y=j*MM+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,z-.6-.9*(1-sm(R-50,R-10,gNear))];v.c=[.55+.4*vn(x*.01,y*.01),1,1,1];v.dn=gNear;C.set(k,v)}return v};
  const cn=(i,j)=>{const v=cv(i,j);return v.N=v.N||unit(cross(sub(cv(i+1,j),cv(i-1,j)),sub(cv(i,j+1),cv(i,j-1))))};
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
+ {const {e,A,B}=STRAIT;for(const [a,b] of [[3600,-2600],[3600,2600]]){const q=[e[0]+A[0]*a+B[0]*b,e[1]+A[1]*a+B[1]*b];lo[0]=min(lo[0],q[0]+2200);lo[1]=min(lo[1],q[1]+2200);hi[0]=max(hi[0],q[0]-2200);hi[1]=max(hi[1],q[1]-2200)}}   // the far shore (fix-sunday)
  const I0=floor((lo[0]-2200)/MM),I1=Math.ceil((hi[0]+2200)/MM),J0=floor((lo[1]-2200)/MM),J1=Math.ceil((hi[1]+2200)/MM);
  K.group({far:6500,flat:1},()=>{for(let a=I0;a<I1;a+=8)for(let b=J0;b<J1;b+=8){for(let i=a;i<a+8;i++)for(let j=b;j<b+8;j++){const p=[cv(i,j),cv(i+1,j),cv(i+1,j+1),cv(i,j+1)];if(max(...p.map(v=>v.dn))<R-30||max(...p.map(v=>v[2]))<-2)continue;
    K.q4(...p,[0,0],[0,0],[0,0],[0,0],p.map(v=>v.c),15,[cn(i,j),cn(i+1,j),cn(i+1,j+1),cn(i,j+1)])}K.put()}});
  // the sea, and the bay beyond the city: one sheet where the land is under water, in squares of 250 m, larger out to the horizon
  K.group({far:5e4,flat:1},()=>{const E=[];let v=-30000;while(v<30000){E.push(v);const a=abs(v);v+=a<6000?250:a<12000?600:2000}E.push(30000);
   for(let i=0;i<E.length-1;i++){for(let j=0;j<E.length-1;j++){const xs=[E[i],E[i+1]],ys=[E[j],E[j+1]],far=hypot((xs[0]+xs[1])/2-1000,(ys[0]+ys[1])/2-1500)>7000;
-   const dry=far?((E[i]+E[i+1])/2*SW[0]+(E[j]+E[j+1])/2*SW[1]<300&&!inBay((E[i]+E[i+1])/2,(E[j]+E[j+1])/2)):[[0,0],[1,0],[1,1],[0,1]].every(([a,b])=>base(xs[a],ys[b])>1.5);if(dry)continue;
+   const dry=far?((E[i]+E[i+1])/2*SW[0]+(E[j]+E[j+1])/2*SW[1]<300&&!inBay((E[i]+E[i+1])/2,(E[j]+E[j+1])/2)&&!inStrait((E[i]+E[i+1])/2,(E[j]+E[j+1])/2)):[[0,0],[1,0],[1,1],[0,1]].every(([a,b])=>base(xs[a],ys[b])>1.5);if(dry)continue;
    K.q4([xs[0],ys[1],0],[xs[1],ys[1],0],[xs[1],ys[0],0],[xs[0],ys[0],0],[0,0],[0,0],[0,0],[0,0],[.15,1,1,1],14,[0,0,1])}if(i%6===0)K.put()}});
 }
 // the bay, north-east past the city: far off it is water too
@@ -182,8 +195,9 @@ function country(){
    const fir=dd>.78&&rnd()<.07;spots.push([u,v,z,gNear,fir?5+rnd()*3:4.5+rnd()*5,fir])}}
  let built=0;K.group({far:1500},()=>{for(const t of spots)if(t[3]<120&&built<60){built++;t.b=1;if(t[5])fir(t[0],t[1],t[2],t[4]*4.2);else oak(t[0],t[1],t[2],t[4]);if(built%6===0)K.put()}});
  const cells=new Map();for(const t of spots)if(!t.b){const c=floor(t[0]/320)*4096+floor(t[1]/320);cells.has(c)||cells.set(c,[]);cells.get(c).push(t)}
- K.group({far:4200},()=>{for(const L of cells.values()){for(const [x,y,z,dn,r,f] of L){if(f){const h=r*(4+hsh(x,y)*1.6);standIn(x,y,z,h*.46,h,1,.85+.3*hsh(y,x));continue}
-   const w=r*(1.7+.4*hsh(y,x));standIn(x,y,z,w,w*(.86+.14*hsh(x,y)),0,.8+.35*hsh(x,y))}K.put()}});
+ K.group({far:4200},()=>{let nfo=0;for(const L of cells.values()){for(const [x,y,z,dn,r,f] of L){if(!f&&typeof TREES!=='undefined'&&dn<650&&nfo<1200){nfo++;TREES.farOak(x,y,z,r*1.1,hsh(x*.31,y*.17)<.5?1:0);continue}   // fix-trees: solid low far oaks near the roads
+  if(f){const h=r*(4+hsh(x,y)*1.6);standIn(x,y,z,h*.46,h,1,.85+.3*hsh(y,x));continue}
+   const w=r*(1.7+.4*hsh(y,x));standIn(x,y,z,w*.88,w*(.92+.16*hsh(x,y)),0,.8+.35*hsh(x,y))}K.put()}});
  // chaparral: dark low scrub in patches where the face is steep and takes the afternoon sun
  K.group({far:3600},()=>{let n=0;for(let i=0;i<26000;i++){const a=rnd()*TAU,R=60+rnd()**.7*3200,x=C0[0]+cos(a)*R,y=C0[1]+sin(a)*R;if(keepOff(x,y))continue;
   const gx=base(x+12,y)-base(x-12,y),gy=base(x,y+12)-base(x,y-12),st=hypot(gx,gy)/24,sun=-(gx*SW[0]+gy*SW[1])/24;if(st<.22||vn(x*.006+7,y*.006+2)<.5+(sun>0?0:.12)||rnd()>.8)continue;
@@ -221,13 +235,24 @@ function far(){
    const dir=atan2(SW[0],SW[1])+.35,A=[sin(dir),cos(dir)],B=[cos(dir),-sin(dir)];
    farRange(t=>[o[0]+A[0]*len*t,o[1]+A[1]*len*t],()=>[-B[0],-B[1]],80,t=>h*(.35+.6*sm(1,.4,t)+.15*vn(t*9+id,id))*(.15+.85*sm(1,.9,t))+2,h*2.6,c,hz,id,-30,t=>.2+.8*sm(1,.9,t));K.put()}
  });
- // the city: from the foot of the mountain down to the bay, north-east, the road going on into it as an avenue of lamps. Low blocks near, towers by the water
- K.group({far:3e4,flat:1},()=>{const e=RIDGE[3],dir=.78,A=[sin(dir),cos(dir)],B=[cos(dir),-sin(dir)];
-  for(let i=0;i<760;i++){const along=60+rnd()**.8*5400,across=(rnd()-.5)*(1500+along*.7),x=e[0]+A[0]*along+B[0]*across,y=e[1]+A[1]*along+B[1]*across,z=base(x,y);if(z<1||abs(across)<34&&along<3600)continue;
-   const core=sm(1800,0,hypot(along-4300,across*1.2)),h=6+rnd()**2*(14+150*core),w=14+rnd()*30;cityBlock(x,y,w,w*(.6+.5*hsh(i,3)),h+z,mul([.62,.58,.56],.75+.35*rnd()),i,.30+.2*sm(4000,800,along));if(i%40===39)K.put()}
-  // street lamps in rows down the hill: points of light (k 32)
-  for(let s_=0;s_<3600;s_+=40)for(const k of [-1,1]){const x=e[0]+A[0]*s_+B[0]*k*14,y=e[1]+A[1]*s_+B[1]*k*14,z=base(x,y);if(z<1)continue;
-   K.q([x-1.4,y,z+7],[x+1.4,y,z+7],[x+1.4,y,z+5],[x-1.4,y,z+5],[1.9,1.4,.75,.45],32,[0,0,0,0],[-A[0],-A[1],0]);K.q([x,y-1.4,z+7],[x,y+1.4,z+7],[x,y+1.4,z+5],[x,y-1.4,z+5],[1.9,1.4,.75,.45],32,[0,0,0,0],[-A[0],-A[1],0])}
-  for(let i=0;i<2400;i++){const along=100+rnd()*5200,across=(rnd()-.5)*(1600+along*.6),x=e[0]+A[0]*along+B[0]*across,y=e[1]+A[1]*along+B[1]*across,z=base(x,y);if(z<1)continue;const s_=3+along*.0018;
-   const t_=z+4+s_*1.3;K.q([x-s_,y,t_],[x+s_,y,t_],[x+s_,y,z+4],[x-s_,y,z+4],[1.9,1.15,.5,.45],32,[0,0,0,0],[-A[0],-A[1],0]);K.q([x,y-s_,t_],[x,y+s_,t_],[x,y+s_,z+4],[x,y-s_,z+4],[1.9,1.15,.5,.45],32,[0,0,0,0],[-A[0],-A[1],0])}
- })}
+ // fix-sunday (the atlas): Port Aurelia, across the strait from Ascension Head. The Marina at the water's edge (Elysium is there, by the bridge's
+ // foot), Harbour Heights straight up from it, downtown's towers to the left, the Presidio's dark woods to the right and the ocean past them.
+ // Every street has its lamps (a grid in two orientations), the waterfront a brighter string, the freeway a ribbon of sodium from the bridge to downtown
+ K.group({far:3e4,flat:1},()=>{const {e,A,B}=STRAIT,W=(u,v)=>[e[0]+A[0]*u+B[0]*v,e[1]+A[1]*u+B[1]*v],S2=1900;
+  const lamp=(p,z,c,sz)=>{K.q([p[0]-sz,p[1],z+sz],[p[0]+sz,p[1],z+sz],[p[0]+sz,p[1],z-sz],[p[0]-sz,p[1],z-sz],[...c,.45],32,[0,0,0,0],[-A[0],-A[1],0]);K.q([p[0],p[1]-sz,z+sz],[p[0],p[1]+sz,z+sz],[p[0],p[1]+sz,z-sz],[p[0],p[1]-sz,z-sz],[...c,.45],32,[0,0,0,0],[-A[0],-A[1],0])};
+  const presidio=(u,v)=>v>500&&u<S2+1500;
+  for(let i=0;i<950;i++){const u=S2+90+rnd()**.85*4300,v=-4300+rnd()*6200;if(presidio(u,v))continue;const p=W(u,v),z=base(p[0],p[1]);if(z<2)continue;
+   const dt=hypot((u-S2-1900)/900,(v+1900)/750),core=exp(-dt*dt),hts=exp(-(((u-S2-650)/420)**2+((v+250)/600)**2));
+   const h=hts>.35?7+rnd()*7:6+rnd()**2*(10+175*core),w=hts>.35?10+rnd()*8:14+rnd()*26;
+   cityBlock(p[0],p[1],w,w*(.6+.5*hsh(i,3)),h+z,mul(hts>.35?[.80,.74,.66]:[.62,.58,.56],.75+.35*rnd()),i,.30);if(i%40===39)K.put()}
+  // the street lamps: Harbour Heights and the Marina on the bridge's grid, downtown turned twenty degrees
+  for(let u=S2+70;u<S2+4300;u+=85)for(let v=-4300;v<1900;v+=105){if(presidio(u,v))continue;const dn=v<-1000&&u>S2+800,uu=dn?u+.34*(v+1000):u,p=W(uu,v),z=base(p[0],p[1]);if(z<2||rnd()<.18)continue;
+   lamp(p,z+6,[1.9,1.2,.55],2.2+(u-S2)*.0011)}
+  K.put();
+  // the waterfront: a string of lamps along the shore and the Marina's piers; the freeway from the bridge's end to downtown
+  for(let v=-4300;v<1600;v+=26){const p=W(S2+45+18*sin(v*.004),v),z=max(3,base(p[0],p[1]));lamp(p,z+5,[2.,1.5,.9],2.4)}
+  for(let t=0;t<1;t+=.004){const u=S2+380+t*1700,v=-t*t*2100-t*300,p=W(u,v),z=base(p[0],p[1])+14;for(const o of [-12,12]){const q=W(u,v+o);lamp(q,z+3,[2.,1.1,.45],2.0)}}
+  K.put();
+  // the Presidio: a dark wood of cypress and eucalyptus, and a few lamps on its roads
+  for(let i=0;i<500;i++){const u=S2+60+rnd()*1400,v=500+rnd()*1500,p=W(u,v),z=base(p[0],p[1]);if(z<3)continue;standIn(p[0],p[1],z,14+rnd()*10,12+rnd()*10,1,.5+.3*rnd())}
+  K.put()})}

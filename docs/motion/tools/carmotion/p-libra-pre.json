@@ -1,0 +1,18 @@
+[
+{
+"name": "libra-pre",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-race",
+"wait": 1500,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{window.__cam={P:[A.kerb+3,-5.5,2.4],L:[A.kerb+5,3.4,.6],f:58};return 1})();JSON.stringify({house:A.house,kerb:A.kerb,b:[CARS.bianca.s,CARS.bianca.x],ph:LIBRA10.D10.ph})",
+"steps": [
+{
+"at": 9000,
+"js": "(()=>{window.__cam={P:[A.house+97,-1,13],L:[A.house+109,1,0],f:62};return 1})()"
+}
+],
+"frames": 110,
+"every": 300,
+"probe": "[LIBRA10.D10.ph,+r.s.toFixed(1),+r.x.toFixed(2),+r.v.toFixed(1),+r.yaw.toFixed(2),+CARS.bianca.s.toFixed(1),+CARS.bianca.x.toFixed(2),+CARS.bianca.a.toFixed(2)]",
+"probeEvery": 5
+}
+]

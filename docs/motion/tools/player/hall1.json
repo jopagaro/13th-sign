@@ -1,0 +1,115 @@
+{
+"setup": "(()=>{try{const s=active.scene,g=[];for(let x=-1.6;x>-7;x-=.13)g.push(x.toFixed(2)+':'+s.gz(x,1.1).toFixed(2));return [active.name,s.player.x,s.player.y,s.state,g.join(' ')]}catch(e){return 'setupERR '+e.message+' '+active.name}})()",
+"segs": [
+{
+"name": "place",
+"n": 10,
+"js": "p.x=-1.6;p.y=1.1;p.h=-Math.PI/2;p.vx=p.vy=0;p.v=0",
+"sim": null,
+"cam": "back",
+"h0": -1.5708,
+"d": 2.8,
+"ez": 1.5,
+"shoot": 0
+},
+{
+"name": "down",
+"n": 75,
+"sim": {
+"dir": [
+-1,
+0
+]
+},
+"cam": "back",
+"d": 2.8,
+"ez": 1.5,
+"shoot": 3
+},
+{
+"name": "place2",
+"n": 10,
+"js": "p.x=-1.6;p.y=1.1;p.h=-Math.PI/2;p.vx=p.vy=0;p.v=0",
+"sim": null,
+"cam": "q34",
+"d": 3.0,
+"ez": 1.4,
+"shoot": 0
+},
+{
+"name": "rundown",
+"n": 45,
+"sim": {
+"dir": [
+-1,
+0
+],
+"run": 1
+},
+"cam": "q34",
+"d": 3.0,
+"ez": 1.4,
+"shoot": 2
+},
+{
+"name": "hold",
+"n": 15,
+"sim": null,
+"cam": "q34",
+"d": 3.0,
+"ez": 1.4,
+"shoot": 0
+},
+{
+"name": "up",
+"n": 75,
+"sim": {
+"dir": [
+1,
+0
+]
+},
+"cam": "q34",
+"h0": 1.5708,
+"d": 3.0,
+"ez": 1.2,
+"shoot": 3
+},
+{
+"name": "crouch0",
+"n": 15,
+"js": "p.x=-1.0;p.y=4.0;p.h=Math.PI;p.vx=p.vy=0;p.v=0",
+"crouch": true,
+"sim": null,
+"cam": "side",
+"h0": 3.1416,
+"d": 2.6,
+"shoot": 0
+},
+{
+"name": "crouchw",
+"n": 50,
+"sim": {
+"dir": [
+0,
+-1
+]
+},
+"crouch": true,
+"cam": "side",
+"h0": 3.1416,
+"d": 2.6,
+"ez": 0.9,
+"shoot": 2
+},
+{
+"name": "crouchst",
+"n": 20,
+"sim": null,
+"cam": "side",
+"d": 2.6,
+"ez": 0.9,
+"shoot": 2
+}
+]
+}

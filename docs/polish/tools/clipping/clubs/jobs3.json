@@ -1,0 +1,7 @@
+[{"name":"siberia","page":"siberia/The-13th-Sign-Siberia.html","opts":{"levelsExpr":"[0,MZ]"},"cam":1},
+ {"name":"sh-siberia","page":"siberia/The-13th-Sign-Siberia.html","shots":"shots-siberia.json"},
+ {"name":"sh-beaumont","page":"beaumont/The-13th-Sign-Beaumont.html","shots":"shots-beaumont.json"},
+ {"name":"sh-elysium","page":"elysium/The-13th-Sign-Elysium.html","shots":"shots-elysium.json"},
+ {"name":"sh-altair","page":"altair/The-13th-Sign-Altair.html","shots":"shots-altair.json"},
+ {"name":"sh-observatory","page":"observatory/The-13th-Sign-Observatory.html","shots":"shots-observatory.json"},
+ {"name":"sh-altair-street","page":"altair-street/The-13th-Sign-Altair-Street.html","shots":"shots-altair-street.json"}]

@@ -4,7 +4,7 @@ from pathlib import Path
 r=Path(__file__).resolve().parent;b=lambda f:base64.b64encode((r/'media'/f).read_bytes()).decode()
 # Eli on the men's body with his own walk, as in the opening (../opening/people/night.py): the crowd engine that knows him, his data, motion.js
 sys.path.insert(0,str(r.parent/'opening/people'));sys.dont_write_bytecode=True;import night
-own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'frame.js':(r.parent/'altair-one/frame.js').read_text()}
+own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'frame.js':(r.parent/'altair-one/frame.js').read_text(),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step
 # glasses are drawn by the scene itself, blended, after everybody (glassPass in siberia.js)
 def one(t,a,b):
     assert t.count(a)==1,(t.count(a),a[:90]);return t.replace(a,b)
@@ -28,7 +28,11 @@ def eli(code):
 # the shared sound layer, if it is there (the scene runs silent without it)
 snd=r.parent/'audio'/'sound13.js'
 # the mission, dialogue and phone layer with both parts of Friday (../systems)
+# the school's look (../opening/look.js) with the clubs' preset (docs/polish/audit-art-onfoot.md finding 7): the painted flattening and warm grade, neon
+# that blooms, a soft diffusion, a breath of smoky haze and the people on the soft light ramp. It must run before any shader is compiled. #look=off shows the old picture
+LOOK='<script>window.LOOK_SET=window.LOOK_SET||{shader:{HAZE:.12,HD:.07,HZF:.3,HAZEG:2.2,CHAR:.5},post:{paint:.45,glow:.45,thr:.75,sat:1.15,orton:.12}};</script><script>'+(r.parent/'opening'/'look.js').read_text().replace('</script','<\\/script')+'</script><script>'+(r.parent/'altair'/'lookctx.js').read_text()+'</script>\n'
 libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())
+libs=LOOK+libs
 out=(r/'siberia.html').read_text().replace('/*libs*/',libs).replace('/*sound*/',snd.read_text() if snd.exists() else '').replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*code*/',eli(inc((r/'siberia.js').read_text())))
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page

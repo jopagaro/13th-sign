@@ -69,6 +69,15 @@ function EnterCar(o){
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,bytes.subarray(P.verts*16,P.verts*16+P.indices*4),gl.STATIC_DRAW);gl.bindVertexArray(null);C.vao=v};
  // part: 'opaque' first, 'glass' after everything solid. model: the car shader's mat4 uniform
  C.draw=(gl,model,part)=>{gl.bindVertexArray(C.vao);for(const n of ['body','door']){const [f,c]=P[n][part];gl.uniformMatrix4fv(model,false,C.model[n]);gl.drawElements(gl.TRIANGLES,c,gl.UNSIGNED_INT,f*4)}};
+ // motion-entry: while the engine runs the body shakes a little on its springs, as a flat-six idles (CARPATH.body's idle option,
+ // ../routes/shared/carpath.js: tenths of a millimetre to a millimetre, 7-11 Hz), easing in after the ignition and out after it is switched off.
+ // The door rides on the body. o.shake: that function (by default CARPATH.body when the page packs it, else no shake)
+ const shake=o.shake!==undefined?o.shake:(typeof CARPATH==='object'&&CARPATH&&CARPATH.body)||null,bst={py:-.3,pz:.32},base=body.slice();let idleK=0,shaken=0;
+ const m4=(a,b)=>{const t=new Array(16);for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)t[j+i]=a[i]*b[j]+a[i+4]*b[j+1]+a[i+8]*b[j+2]+a[i+12]*b[j+3];return t};
+ const inv=m=>{const r=[m[0],m[4],m[8],0,m[1],m[5],m[9],0,m[2],m[6],m[10],0,0,0,0,1];for(let i=0;i<3;i++)r[12+i]=-(r[i]*m[12]+r[4+i]*m[13]+r[8+i]*m[14]);return r},baseI=inv(base);
+ function shakeStep(dt){if(!shake)return;idleK+=((on?1:0)-idleK)*(1-exp(-(on?3:5)*dt));if(idleK<.002&&!on){if(shaken){shaken=0;body.set(base);place()}return}
+  const M=shake(bst,dt,{idle:idleK}),B=m4(base,M);body.set(B);place();doorM.set(m4(m4(B,baseI),doorM));shaken=1}
+ {const up=C.update;C.update=(dt,p,use)=>{up(dt,p,use);shakeStep(dt)}}
  // for tests: freeze a clip at a time
  C.freeze=(p,s,t)=>{lock(p);const c=s==='out'?D.out:D.in;go(s,c);C.t=t;C.w=1;put(p,c.mark);C.door=s==='seated'?0:table(c.door,t);on=s==='seated'?1:0;C.lit.head=C.lit.tail=on;C.lit.dome=C.door>.015?1:0;for(const l of C.lights)l.i=l.full*C.lit[l.k];onT=9;lamps(0);place()};
  place();lamps(0);return C}

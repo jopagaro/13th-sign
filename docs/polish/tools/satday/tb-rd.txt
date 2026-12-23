@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard-road|taurus-road|{"times":[3,12,25,40,60],"pilot":"routes/taurus/pilot.js"}

@@ -1,0 +1,17 @@
+[{"name":"cap-gate","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate","settle":5000,"actions":[
+ ["shot","00"],["hidehud"],
+ ["rcam",-4250,[-4300,0,3],[-4200,0,3],60],["shot","10-gates-out"],
+ ["rcam",-3900,[-3940,0,3],[-3860,0,1],60],["shot","11-schoolhill"],
+ ["rcam",-3000,[-3040,0,3],[-2960,0,1],60],["shot","12-hill-mid"],
+ ["rcam",-1800,[-1840,0,3],[-1760,0,1],60],["shot","13-hills"],
+ ["rcam",-700,[-740,0,3],[-660,0,1],60],["shot","14-lane"],
+ ["rcam",-40,[-110,2,3],[-20,-4,3],60],["shot","20-forecourt-approach"],
+ ["rcam",-40,[-30,4,2],[-45,-20,3],65],["shot","21-garages"],
+ ["rcam",-40,[-50,-2,2],[-30,18,3],65],["shot","22-gatehouse"],
+ ["rcam",-40,[-100,-30,30],[-30,0,0],55],["shot","23-forecourt-high"],
+ ["rcam",2000,[1960,0,3],[2040,0,3],60],["shot","24-climb"],
+ ["rcam",4500,[4440,0,3],[4520,-10,6],60],["shot","25-top-dome"],
+ ["rcam",5600,[5560,0,3],[5640,0,1],60],["shot","30-descent"],
+ ["rcam",6300,[6285,0,11],[6900,0,-20],42],["shot","31-handover"],
+ ["rcam",6900,[6860,0,4],[6960,0,2],60],["shot","32-end"]
+]}]

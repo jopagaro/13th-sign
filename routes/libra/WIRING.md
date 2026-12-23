@@ -3,7 +3,7 @@
 This page (`The-13th-Sign-Libra.html`) now plays two more steps after the dinner. There is no cut between them; they follow each other on the page with `S.goal()`.
 
 1. **`libra-steps`**, 21:55, on foot: out through the front door of number 13, Pembroke on the steps (`sat-steps-pembroke`), Bianca's Maserati starting at the kerb, Tripp at the kerb (`sat-steps-tripp`), Eli gets into the Porsche through its door.
-2. **`libra-race`**, 22:05, race: out of the kerb, round in the cross street, side by side in Beaumont Street; Porsche against Bianca's Maserati GranSport to the Orpheus kerb downtown. The road divides at the end of Ascension Bridge: over Signal Hill or round the harbor. After the line both cars park at Orpheus's kerb, Bianca goes in, Eli walks toward the door.
+2. **`libra-race`**, 22:05, race: out of the kerb and up Beaumont Street, side by side facing east; Porsche against Bianca's Maserati GranSport to the Orpheus kerb downtown, nowhere near the bridge. Down Lantern Street from the Belvedere; the road divides at Lantern Foot: straight on for the hill (Little Italy), right for the harbor (the Embarcadero). After the line both cars park at Orpheus's kerb, Bianca goes in, Eli walks toward the door.
 
 Until the steps are in `systems/saturday.js`, `steplist.js` inserts them into `Sign13Data.missions.saturday` after `libra-leaving` (or after `libra-door` if that is missing). So `#alone&m=saturday&s=libra-steps` and `s=libra-race` work now. Once the objects below are pasted, `steplist.js` sees `libra-steps` and does nothing.
 
@@ -64,9 +64,11 @@ What is in it, matching `../scorpio/WIRING.md`'s first picture:
 
 ## The race
 
-- About 4.0 km over the hill, 4.3 km round the harbor. **The road divides at 1.6 km, not 1 km:** it is the end of Ascension Bridge, the first place the two ways part on Keep Up's map. Beaumont Street to the bridge is about 1.6 km.
-- **The choice:** a gantry over the road at the end of the bridge (`↑ HARBOR` / `SIGNAL HILL ↗`), a banner from about 560 m before it ("THE ROAD DIVIDES AT THE END OF THE BRIDGE", `◀ KEEP LEFT · THE HARBOR · wide, longer` / `KEEP RIGHT ▶ · SIGNAL HILL · short, steep, tram rails`, the side he is on lit), and the minimap zooms out near the fork and draws both ways with HILL and HARBOR labels. Keep right for the hill, left for the harbor.
-- **Bianca** drops in behind Eli as the bridge ends and takes the other side; she is drawn on her own line while they are apart (out of sight, but on the minimap), and they meet again where the two ways join, about 1.2 km before Orpheus.
+- About 3.5 km by the hill, 3.8 km by the harbor (`../shared/ways-line.js`, `lines.js`). The race never goes near Ascension Bridge. Beaumont Street east to the Belvedere, left down Lantern Street (15 %, the cable car's rails, stepped pavements, painted houses stepping down with it) to Lantern Foot, about 0.5 km from the grid, where the two ways part:
+  - **the hill**, straight on: Corso Avenue through Little Italy (warm-white lamps, festoons of bulbs across the street, cafe tables under umbrellas; the Piazza and the church of San Lorenzo on the left), right into Broadway along the top of downtown, which runs into Keep Up's side street at 8745 and straight over Union Street into Orpheus's street.
+  - **the harbor**, right: Vallejo Street, across Keep Up's road at 6880, Front Street's brick lofts and warehouses, right down Pier Street to the water, left along the Embarcadero (sodium-orange lamps, freight rails, the pier sheds' arched fronts) past the Market Hall and its clock tower, left up Market Street, left into Keep Up's side street at 7890, right onto Union Street to the crossing, right into Orpheus's street.
+- **The choice:** a gantry over Lantern Street 70 m above the foot (`↑ THE HILL · LITTLE ITALY · BROADWAY` / `HARBOR ↗ · EMBARCADERO · MARKET ST`), a banner from the top of Lantern Street ("THE ROAD DIVIDES AT LANTERN FOOT", `◀ KEEP LEFT · THE HILL · straight on, Little Italy` / `KEEP RIGHT ▶ · THE HARBOR · the Embarcadero`, the side he is on lit), and the minimap zooms out near the fork and draws both ways with HILL and HARBOR labels. Keep left for the hill, right for the harbor; the way is decided 20 m past the foot, by whichever line the car is nearer.
+- **Bianca** drops in behind Eli on Lantern Street and takes the other side; she is drawn on her own line while they are apart (out of sight, but on the minimap), and they meet again in Orpheus's street, just before the finish.
 - **No traffic** in this race (`RT.traffic=null`): it is 10 PM downtown, and the fork reads better on an empty road.
 - **Radio** (`road: libra`): grid, at .1, hill or harbor at the fork, near, pass, back, at .72, won, lost.
 

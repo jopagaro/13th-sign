@@ -28,7 +28,7 @@ function world(people){
  const sa=aabb(solidOf(sofaA)),sb=aabb(solidOf(sofaB));
  return {areas:AREAS.slice(0,4),
   // what she walks round: every floor piece, post and person, with room for her shoulders
-  boxes:[...props.solids.filter(o=>o.walk).map(o=>aabb(o,.2)),...POSTS.map(p=>[p.x-.36,p.y-.36,p.x+.36,p.y+.36]),...BOXES,...people.map(n=>[n.x-.28,n.y-.28,n.x+.28,n.y+.28])],
+  boxes:[...props.solids.filter(o=>o.walk).map(o=>aabb(o,.2)),...POSTS.map(p=>[p.x-.36,p.y-.36,p.x+.36,p.y+.36]),...BOXES,...NH_BOX,...people.map(n=>[n.x-.28,n.y-.28,n.x+.28,n.y+.28])],
   // the rooms wall to wall, and what stands in the way of a look: furniture at its true size and height, the posts, the chimney breast, the bookcase, the rail round the stair well
   sight:[[-HW,0,HW,LEN],[HW,LY0,LX,LY1],[SX,0,-HW,SY],...BAYS.map(y=>[-HW-BAY,y-.9,-HW,y+.9])],
   sightBoxes:[...props.solids.filter(o=>o.walk&&o.z1>.35).map(o=>[...aabb(o),o.z1]),...POSTS.map(p=>[p.x-.14,p.y-.14,p.x+.14,p.y+.14]),[6.62,24,LX,26],[2.5,LY0,6.3,LY0+.4],[SX,WELL+.03,TOP,WELL+.13,.96]],

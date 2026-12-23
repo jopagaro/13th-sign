@@ -50,6 +50,59 @@ function connectSchoolCampus(leaf) {
     {half:1.18,top:4.2}),proxy,proxy,{time:.9});
   D.west.d.reach=1.7;
   D.west.d.lean=.34;                                    // the tower wall is thick: while the camera stands in it the picture is still the stair hall's
+  connectGreatHall(leaf);
+  connectClockRoom(leaf);          // ---- clock room (fix-school-2) ----
+}
+
+// ---- great hall (fix-school-2) ----
+// The Great Hall's doors in the stair hall's north wall (wing/greathall.js): two oak leaves that swing into the hall as he comes to them on the
+// ground floor, and shut when he has gone (not while the camera still stands on the other side). The library's do the same (afternoon.js).
+let greatHall = null;
+function connectGreatHall(leaf) {
+  const G = scenes.wing.scene.GH;
+  if (!G) return;
+  const a = leaf(scenes.wing, G.leafA, G.hingeA, G.openA), b = leaf(scenes.wing, G.leafB, G.hingeB, G.openB);
+  greatHall = {env:scenes.wing, G, a:0, to:0, walk:false, set(v) { const k = v * v * (3 - 2 * v); a.a = b.a = k; }};
+  G.ghDoor(false);
+  if (!connectGreatHall.hooked) { connectGreatHall.hooked = true; HOOKS.step.push(greatHallStep); }
+}
+function greatHallStep(dt, env, p) {
+  const d = greatHall;
+  if (!d || env !== d.env || scenes.wing !== d.env) return;
+  const G = d.G, r = Math.hypot(p.x - G.door.x, p.y - G.door.y), low = Math.abs(p.z - G.Z0) < .6;
+  const cam = env.scene.free ? null : env.scene.camera().eye, side = v => v[1] < G.door.y ? -1 : 1;
+  let to = d.to;
+  if (low && r < 2.3) to = 1;
+  else if (r > 3.0 && (!cam || side(cam) === side([p.x, p.y]) || r > 4.5)) to = 0;
+  if (to !== d.to) { d.to = to; doorSound(to ? 'open' : 'close', {heavy:true, gain:to ? .4 : .32}); }
+  if (d.a !== d.to) { d.a = Math.max(0, Math.min(1, d.a + Math.sign(d.to - d.a) * dt / .8)); d.set(d.a); }
+  const w = d.a > .55;
+  if (w !== d.walk) { d.walk = w; if (w || active !== env) G.ghDoor(w); else glide(() => G.ghDoor(false)); }
+}
+
+// ---- clock room (fix-school-2) ----
+// The clock stair's gate on the third-floor landing (wing/clockroom.js): a narrow iron leaf that swings in over the stair's foot as he comes to it on the landing
+// or on the stair, and shuts behind him when he has gone on along the landing, or is up in the clock room.
+let clockGate = null;
+function connectClockRoom(leaf) {
+  const C = scenes.wing.scene.CK;
+  if (!C) return;
+  const l = leaf(scenes.wing, C.leaf, C.hinge, C.openA);
+  clockGate = {env:scenes.wing, C, a:0, to:0, walk:false, set(v) { l.a = v * v * (3 - 2 * v); }};
+  C.ckGate(false);
+  if (!connectClockRoom.hooked) { connectClockRoom.hooked = true; HOOKS.step.push(clockGateStep); }
+}
+function clockGateStep(dt, env, p) {
+  const d = clockGate;
+  if (!d || env !== d.env || scenes.wing !== d.env) return;
+  const C = d.C, r = Math.hypot(p.x - C.gate.x, p.y - C.gate.y), stair = C.onStair(p.x, p.y, p.z);
+  let to = d.to;
+  if (p.z > C.Z3 - .4 && p.z < C.Z3 + 1.6 && (r < 2.0 || stair)) to = 1;
+  else if (!stair && (r > 2.6 || p.z > C.Z3 + 2.2) && !C.inRoom(p.x, p.y, p.z) || p.z > C.CKZ - .2) to = 0;
+  if (to !== d.to) { d.to = to; doorSound(to ? 'open' : 'close', {gain:.22}); }
+  if (d.a !== d.to) { d.a = Math.max(0, Math.min(1, d.a + Math.sign(d.to - d.a) * dt / .6)); d.set(d.a); }
+  const w = d.a > .5;
+  if (w !== d.walk) { d.walk = w; C.ckGate(w); }
 }
 
 function schoolwalkCrossed(doorway, from, to) {
@@ -95,10 +148,14 @@ function schoolwalkStep(env, player) {
       freeScene(scenes.classroom);
       delete D.en;
     }
-    const floor = player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
-    const words = window.Afternoon && Afternoon.wing(player);          // the library and the errand have their own
+    const lroom = player.y > 20.0 && player.x < 8.9 && player.x > -22.5, chapel = !lroom && player.y > 23.3 && player.x < 22.2;                 // ---- chapel (fix-school-2) ---- the chapel (wing/chapel.js), off the quad's cloister; the Long Room over the cloister (wing/longroom.js)
+    const floor = lroom ? (player.x > -17.2 ? 'The Long Room' : player.z > 4.6 ? 'The Long Room \u00b7 screens passage' : 'The Long Room \u00b7 west stair') : chapel ? (player.z > 2.5 ? 'The chapel \u00b7 organ loft' : 'The chapel') : player.z > 7.9 ? 'Third floor' : player.z < .55 ? 'Ground floor' : 'Tower stairs';
+    const words = !chapel && !lroom && window.Afternoon && Afternoon.wing(player);          // the library and the errand have their own
     if (!director.sat && !director.mon) env.scene.$('floor').textContent = words?.[0] ?? floor;
-    if (!director.sat && !director.mon) env.scene.$('goal').textContent = words?.[1] ?? (player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
+    if (!director.sat && !director.mon) env.scene.$('goal').textContent = words?.[1] ?? (lroom ? 'Back to the quad: the west stair, or the chapel\u2019s loft' : chapel ? 'Back out to the quad by the cloister door' : player.z < .55 ? 'Exit through the west doors' : 'Head downstairs');
+    {const CK = env.scene.CK, w = CK && CK.where(player);          // ---- clock room (fix-school-2) ---- (wing/clockroom.js)
+     if (w && !director.sat && !director.mon) { env.scene.$('floor').textContent = CK.inRoom(player.x, player.y, player.z) ? 'Behind the dials' : 'The clock stair'; env.scene.$('goal').textContent = 'Back down the clock stair'; }}
+    if (player.x < -39.9 && !director.sat && !director.mon) { env.scene.$('floor').textContent = player.z > 2.5 ? 'The Athletic Building \u00b7 gallery' : 'The Athletic Building'; env.scene.$('goal').textContent = 'Back out to the car park by the front door'; }          // ---- athletic (fix-school-2) ---- (wing/athletic.js)
   }
   if (!scenes.yard?.schoolDay || !D.west || !D.out) return env.name === 'wing';
 

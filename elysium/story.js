@@ -30,7 +30,7 @@ function converse(id,{to={},cue,letterbox,keep}={}){
   for(const n of ring.who)if(n.seated&&n.clip!=='sitdown'&&n.clip!=='standup'&&n.clip!=='sitx')n.clip=n===s?'sittalk':/sitglass/.test(rest(n))?'sitglass':'sit';
   if(hold>0){hold--;ring.say=s;ring.hear=h}else if(!keep)turnTo(s,h)}}).then(()=>{for(const n of ring?ring.who:[]){if(n===player)continue;n.says=undefined;if(!n.path&&!n.route&&n.clip!=='sitdown'&&n.clip!=='standup'&&n.clip!=='sitx')n.clip=n.seated?/glass/.test(rest(n))?'sitglass':'sit':rest(n)}});
 }
-function disperse(toward,yaw){hold=0;if(!ring)return;for(const [n,[clip,h]] of ring.was)if(n!==player&&!n.path&&!n.route&&!n.seated&&!n.stays)n.back=h;ring=null;
+function disperse(toward,yaw){hold=0;if(!ring)return;for(const [n,[clip,h]] of ring.was){n.heed=null;if(n!==player&&!n.path&&!n.route&&!n.seated&&!n.stays)n.back=h}ring=null;   // motion-player: heads come back (heed)
  if(yaw!==undefined)camYaw=yaw;else if(toward){const want=atan2(toward[0]-player.x,toward[1]-player.y);let best=null;for(let a=-1.5;a<=1.51;a+=.15){camYaw=want+a;const c=camTarget(),cost=abs(a)*.5+(3-c.dist);if(!best||cost<best[0])best=[cost,camYaw]}camYaw=best[1]}else camYaw=player.h;
  camPitch=.12;camD=camTarget().dist;lastLook=clock+1;T.end(follow)}
 async function talk(id,list,o={}){gather(list,o.shot);await converse(id,o);if(!o.stay)disperse(o.toward);S.mission.objective(null)}
@@ -258,22 +258,51 @@ function veraDown(){const v=who.vera,P=[];const a0=angOf(v.x,v.y);v.seated=null;
 // k 0: standing behind the open door, 1: in the seat. The door opens, they turn their back to the seat and sit down into it and swing round to face
 // ahead (or the other way, getting out), and the door shuts. Inside, behind the dark glass, they are not drawn.
 const RIDES=[];
-function ride(n,c,out,then){const R_={n,c,out,t:0,dur:1.9,wait:.6,then,I:CARS.INOUT[c.name]};c.doorTo=1;RIDES.push(R_);n.off=0;n.route=null;n.ghost=1;
- if(n===player){player.sitting=true;sim=null;if(out)ELI.actor.stand('sit',.01)}else n.clip=out?'sit':'idle';rideAt(R_,out?1:0)}
+// motion-entry: one thing after another, as people do it, and no spin into the seat (was: slid from the door to the seat on a straight line while
+// turned through a quarter turn and back, the door opening round them where they stood). In (R_.ph): to the spot behind the door's sweep
+// (doorWaitPt), a turn to the handle, the door opens; once it is well open a step into the gap, the back turned to the seat on the feet (motion.js
+// steps the turn), back and down into it (sitdown), the legs swung in to face ahead, and only then does the door shut. Out: the door opens and they
+// wait in the seat; legs out, up out of it (standup), facing out; a step out past the door's swing, and it shuts. Door speed and size are the car's.
+const doorWaitPt=c=>{const I=CARS.INOUT[c.name];return CARS.pt(c,I.stand[0]-.05,I.stand[1]-.8)};
+const seatK=(k,out)=>{const turn=out?1:sm_(0,.28,k),swing=sm_(.7,1,k);return {m:sm_(.25,.72,k),sit:sm_(.22,.62,k),lift:sm_(.32,.78,k),turn:turn-swing}};
+function ride(n,c,out,then){const R_={n,c,out,t:0,dur:2.1,then,I:CARS.INOUT[c.name],ph:out?'open':'to'};RIDES.push(R_);n.off=0;n.route=null;n.ghost=1;
+ if(out){c.doorTo=1;if(n===player){player.sitting=true;sim=null;ELI.actor.stand('sit',.01)}else n.clip='sit';rideAt(R_,1);return}
+ if(n===player){sim=null;player.sitting=true;player.sitZ=undefined}else n.clip='idle';R_.walk=0}
 const sm_=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-function rideAt(R_,k){const c=R_.c,I=R_.I,[x0,y0]=CARS.pt(c,...I.stand),[x1,y1]=CARS.pt(c,I.seat[0],I.seat[1]),m=sm_(.08,.8,k),x=mix(x0,x1,m),y=mix(y0,y1,m),h=c.h-PI/2*sin(PI*clamp(k/.9,0,1)),z=ZR_+I.seat[2]*sm_(.25,.85,k);
+const angW=a=>atan2(sin(a),cos(a));
+function rideAt(R_,k){const c=R_.c,I=R_.I,[x0,y0]=R_.p0||CARS.pt(c,...I.stand),[x1,y1]=CARS.pt(c,I.seat[0],I.seat[1]),[sx,sy]=CARS.pt(c,...I.stand),g=seatK(k,R_.out);
+ // the last few centimetres from where the step ended to the spot are taken up during the turn
+ const b=R_.out?1:sm_(0,.2,k),bx=mix(x0,sx,b),by=mix(y0,sy,b),x=mix(bx,x1,g.m),y=mix(by,y1,g.m),h=c.h-PI/2*g.turn+(R_.out?0:angW((R_.h0??c.h)-c.h)*(1-sm_(0,.2,k))),z=ZR_+I.seat[2]*g.lift;
  const n=R_.n;if(n===player){Object.assign(player,{x,y,h,vx:0,vy:0,sitZ:z})}else Object.assign(n,{x,y,z,h})}
-function rideStep(dt){for(let i=RIDES.length-1;i>=0;i--){const R_=RIDES[i],n=R_.n,c=R_.c;
- if(R_.wait>0){R_.wait-=dt;if(R_.wait<=0){if(n===player)ELI.actor.play(R_.out?'standup':'sitdown',{in:.2,then:R_.out?'idle':'sit'});else{n.clip=R_.out?'standup':'sitdown';n.idle=0}}rideAt(R_,R_.out?1:0);continue}
- if(R_.t<R_.dur){R_.t+=dt;const q=sm_(0,1,R_.t/R_.dur);rideAt(R_,R_.out?1-q:q);if(R_.t>=R_.dur){c.doorTo=0;try{window.Sound13&&Sound13.door&&Sound13.door('close',{})}catch(e){}
-   if(n===player){if(R_.out){player.sitting=false;player.sitZ=undefined}}else n.clip=R_.out?'idle':'sit';R_.close=.7}continue}
- if((R_.close-=dt)<=0){RIDES.splice(i,1);if(!R_.out)n.off=1;R_.then&&R_.then()}}}
+// a few steps to a spot: the player by hand here (he is 'sitting' for the scene all through, so no keys and no push out of the car's box),
+// at a walk that speeds up and brakes onto the spot, facing where he goes (motion.js puts the steps under him); anyone else by their own go()
+function rideWalk(R_,to,next,dt){const n=R_.n;
+ if(n!==player){if(R_.walk===to)return;R_.walk=to;if(hypot(n.x-to[0],n.y-to[1])<.08){R_.ph=next;return}go(n,[to],()=>{if(R_.walk===to)R_.ph=next},{pace:1});return}
+ if(R_.walk!==to){R_.walk=to;R_.v=0}const dx=to[0]-n.x,dy=to[1]-n.y,d=hypot(dx,dy);
+ if(d<.02){R_.ph=next;R_.v=0;return}
+ R_.v=min(1.1,R_.v+1.6*dt,sqrt(2*1.4*d));const st=min(d,R_.v*dt);n.x+=dx/d*st;n.y+=dy/d*st;if(d>.15)n.h+=clamp(angW(atan2(dx,dy)-n.h),-5*dt,5*dt);player.vx=player.vy=0}
+function rideStep(dt){for(let i=RIDES.length-1;i>=0;i--){const R_=RIDES[i],n=R_.n,c=R_.c,I=R_.I,me=n===player,pos=()=>[n.x,n.y];
+ if(R_.ph==='to'){if(!R_.to)R_.to=doorWaitPt(c);rideWalk(R_,R_.to,'face',dt);continue}
+ if(R_.ph==='face'){if(!R_.faceT){R_.faceT=1e-6;c.doorTo=1}R_.faceT+=dt;const [hx,hy]=CARS.pt(c,-.92,-.42),want=atan2(hx-n.x,hy-n.y),d=angW(want-n.h);n.h+=clamp(d,-5*dt,5*dt);if(me){player.vx=player.vy=0}
+  if(c.door>.75&&R_.faceT>.35){R_.ph='step';R_.walk=0}continue}
+ if(R_.ph==='step'){if(!R_.st)R_.st=CARS.pt(c,...I.stand);rideWalk(R_,R_.st,'seat',dt);if(R_.ph==='seat'){R_.p0=pos();R_.h0=n.h;R_.t=0}continue}
+ if(R_.ph==='open'){rideAt(R_,1);if(c.door>.75){R_.ph='seat';R_.t=0}continue}
+ if(R_.ph==='seat'){R_.t+=dt;const q=sm_(0,1,R_.t/R_.dur),k=R_.out?1-.75*q:q;
+  // the clip that bends him into the seat (or up out of it) starts as the body goes down (or up)
+  if(!R_.clip&&(R_.out?k<.66:k>.2)){R_.clip=1;if(me)ELI.actor.play(R_.out?'standup':'sitdown',{in:.2,then:R_.out?'idle':'sit'});else{n.clip=R_.out?'standup':'sitdown';n.idle=0}}
+  rideAt(R_,k);
+  if(R_.t>=R_.dur){if(R_.out){if(me){player.sitZ=undefined}else n.clip='idle';R_.ph='clear';R_.walk=0}
+   else{if(!me)n.clip='sit';R_.ph='shut'}}continue}
+ if(R_.ph==='clear'){if(!R_.cl)R_.cl=CARS.pt(c,I.stand[0]-.65,I.stand[1]);rideWalk(R_,R_.cl,'shut',dt);continue}
+ if(R_.ph==='shut'){R_.ph='closing';c.doorTo=0;try{window.Sound13&&Sound13.door&&Sound13.door('close',{})}catch(e){}R_.close=R_.out?.5:.7;continue}
+ if((R_.close-=dt)<=0){RIDES.splice(i,1);if(!R_.out)n.off=1;else if(me){player.sitting=false;player.sitZ=undefined;player.z=floorZ(player.x,player.y)}R_.then&&R_.then()}}}
 // outside: Marina by the silver car
 async function marina(){cine=true;const m=who.marina;m.h=atan2(player.x-m.x,player.y-m.y);cine=false;
  if(!said('sun-marina'))await talk('sun-marina',[m],{stay:1,shot:(a,b)=>overShoulder(a,b)});
  disperse([CARS.by.eli.x,CARS.by.eli.y]);
  // she gets in her car; her lamps come on
- const c=CARS.by.marina,sp=CARS.pt(c,...CARS.INOUT.aria.stand);// the picture watches her go round to the road side and in through her door, then gives him back his feet
+ const c=CARS.by.marina,sp=doorWaitPt(c);   // motion-entry: to behind her door's sweep (ride opens it, then she steps in)
+// the picture watches her go round to the road side and in through her door, then gives him back his feet
  cine=true;T.begin(follow());T.look({eye:[c.x+3.6,c.y-3.3,1.55],at:[c.x+.2,c.y-.8,.85],fov:.95},2.0);
  go(m,[[c.x+2.9,K0+.2],[c.x+2.9,c.y-1.5],sp],n=>{ride(n,c,false,()=>{c.tail=1;T.end(follow);cine=false})},{pace:1.1});
  S.mission.objective('Follow Marina \u00b7 your car, the driver\u2019s door')}
@@ -284,8 +313,14 @@ function leave(){cine=true;const c=CARS.by.marina,e=CARS.by.eli;c.tail=1;
  T.begin(follow());T.look({eye:[e.x+3.4,e.y-2.6,1.5],at:[e.x-.3,e.y-.9,.9],fov:.85},1.6);
  ride(player,e,false,()=>{DRIVE={t:0,x0:c.x,y0:c.y};T.look({eye:[e.x+2.3,K0+.5,1.3],at:[e.x-14,e.y-1.9,.75],fov:.72},2.2);
   S.after(5200,()=>{Object.assign(S.join,{focus:[.5,.56],push:1.25,secs:3});S.goal()})})}
-function driveStep(dt){if(!DRIVE)return;const c=CARS.by.marina;DRIVE.t+=dt;const t=DRIVE.t,u=min(1,t/5.5),k=u*u*(3-2*u);
- c.x=DRIVE.x0-k*26;c.y=DRIVE.y0-1.9*min(1,t/2.2)**2*(3-2*min(1,t/2.2));c.h=-PI/2-.22*sin(min(1,t/2.2)*PI)}
+// motion-cars: she drives it out as a car (../routes/shared/carpath.js, in a frame of y along and x across, so its heading is the street's h):
+// the same way (out 1.9 m from the kerb, 26 m west, stopping there), but its heading only ever from where it rolls (it was eased in time and
+// slid), unhurried off the kerb, no more than 7 m/s, braking gently to the stop; the body on its springs (squats pulling away, leans out of
+// the pull-out, dips braking, settles). One baked mesh, so no wheels turned or rolled
+function driveStep(dt){if(!DRIVE)return;const c=CARS.by.marina;DRIVE.t+=dt;
+ if(!DRIVE.M){const x0=DRIVE.x0,y0=DRIVE.y0;DRIVE.M=CARPATH.manoeuvre([{pts:[[y0,x0],[y0-.25,x0-3.5],[y0-1.45,x0-8],[y0-1.9,x0-12.5],[y0-1.9,x0-26]],top:7,acc:2.8,hard:3.2,lat:2.6,end:-PI/2}],{s:y0,x:x0,a:c.h,v:0,odo:0},{wb:2.5});
+  DRIVE.B={py:-.2,pz:.32};const g0=Object.getOwnPropertyDescriptor(c,'M').get;Object.defineProperty(c,'M',{configurable:true,get(){const m=g0.call(this);return this.body?mmul(m,this.body):m}})}
+ const Q=CARPATH.step(DRIVE.M,dt);c.x=Q.x;c.y=Q.s;c.h=Q.a;c.v=Q.v;c.body=CARPATH.body(DRIVE.B,dt,{acc:Q.acc,lat:Q.lat,idle:Q.done?1:0})}
 // ---------- each frame ----------
 let DOOR_ON=false,LEFT=false;
 const HIDE=new Set();
@@ -301,8 +336,10 @@ function talkKey(){const L=lamps[TALKKEY],s=ring&&ring.say;let on=0;if(T.on&&s&&
 function story(dt){lights(dt);rideStep(dt);eliStep(dt);T.step(dt);driveStep(dt);hourStep(dt);CARS.step(dt);occluders();talkKey();
  if(!S||!S.mission||!S.mission.here)return;
  const st=S.mission.step();if(st&&st.id!==step)enter(st.id);
- if(ring&&ring.say&&!sim){const face=(c,q,k)=>{if(c!==player&&!c.path&&!c.route&&!c.seated)c.h+=angd(atan2(q.x-c.x,q.y-c.y),c.h)*ease(k,dt)};for(const c of ring.who)face(c,c===ring.say?ring.hear:ring.say,c===ring.say?6:3.5);
-  if(!player.sitting&&!player.route&&!CAKE_ON){const q=ring.say===player?ring.hear:ring.say;if(q&&q!==player)player.h+=angd(atan2(q.x-player.x,q.y-player.y),player.h)*ease(5,dt)}}
+ // motion-player (as Beaumont): everyone in the talk looks at the speaker (the speaker at whom they speak to) with the head and a little of the chest (c.heed);
+ // the body turns only past that, at a capped rate and stepping; seated people turn only their heads. Eli turns at his standing rate (STEER.face), stepping
+ if(ring&&ring.say&&!sim){const face=(c,q,k)=>{if(c===player||!q||q===c)return;c.heed=q;if(!c.path&&!c.route&&!c.seated)NPC.face(c,q,dt,{dead:k>5?.25:.45})};for(const c of ring.who)face(c,c===ring.say?ring.hear:ring.say,c===ring.say?6:3.5);
+  if(!player.sitting&&!player.route&&!CAKE_ON){const q=ring.say===player?ring.hear:ring.say;if(q&&q!==player)STEER.face(player,atan2(q.x-player.x,q.y-player.y),dt,5)}}
  if(busy()){showTip('');return}
  if(step==='elysium'){
   if(!said('sun-door')&&!DOOR_ON&&(near(who.imogen,player,3.4)||player.y>-2.4)){DOOR_ON=true;door();return}

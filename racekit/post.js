@@ -3,8 +3,10 @@
 // same way stay sharp. #post=off draws straight to the screen, as before.
 const POST=(()=>{
  const off=/[#&]post=off\b/.test(location.hash),SHUTTER=1/60,none={begin(){},end(){}};
+ // ground contact: R metres of reach, strength by night and by day (the day roads also have sun shadows), out to far metres; #ao=off turns it off, ROUTE.ao overrides
+ const AO=/[#&]ao=off\b/.test(location.hash)||typeof ROUTE==='object'&&ROUTE.ao===false?null:Object.assign({R:1.3,night:1.,day:.7,far:80},typeof ROUTE==='object'&&ROUTE.ao||{});
  if(off)return none;
- let W=0,H=0,ms,col,dep,msF,F0,mask,maskF,bl=[],last=null,ok=true;
+ let W=0,H=0,ms,col,dep,msF,F0,mask,maskF,bl=[],ao=[],last=null,ok=true,sk=null;
  const tex=(w,h,i,f,t,filter)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);
   for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,filter);for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);return x};
  const target=(...t)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);t.forEach(([a,x])=>gl.framebufferTexture2D(gl.FRAMEBUFFER,a,gl.TEXTURE_2D,x,0));return f};
@@ -18,6 +20,9 @@ const POST=(()=>{
   col=rgba(w,h);dep=tex(w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.NEAREST);F0=target([gl.COLOR_ATTACHMENT0,col],[gl.DEPTH_ATTACHMENT,dep]);
   mask=rgba(w,h);maskF=target([gl.COLOR_ATTACHMENT0,mask]);
   bl=[4,4,12,12].map(d=>{const x=rgba(max(1,w/d|0),max(1,h/d|0));return{x,f:target([gl.COLOR_ATTACHMENT0,x]),w:max(1,w/d|0),h:max(1,h/d|0)}});
+  if(sk){gl.deleteTexture(sk.x);gl.deleteFramebuffer(sk.f)}{const sw=max(1,w/4|0),sh=max(1,h/4|0),x=rgba(sw,sh);sk={x,f:target([gl.COLOR_ATTACHMENT0,x]),w:sw,h:sh}}   // cars-shade: the lamps' streak
+  for(const a of ao)if(a){gl.deleteTexture(a.x);gl.deleteFramebuffer(a.f)}
+  ao=[0,1].map(()=>{const aw=max(1,w/2|0),ah=max(1,h/2|0),x=rgba(aw,ah);return{x,f:target([gl.COLOR_ATTACHMENT0,x]),w:aw,h:ah}});
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);last=null
  }
  const V=`out vec2 q;void main(){q=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(q*2.-1.,0.,1.);}`;
@@ -34,7 +39,36 @@ void main(){
 void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 s=texture(src,q+px*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).rgb;float l=max(s.r,max(s.g,s.b));c+=s*smoothstep(.80,1.05,l);}frag=vec4(c*.25,1.);}`);
  const soft=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
 void main(){vec3 c=texture(src,q).rgb*.227;c+=(texture(src,q+px*1.385).rgb+texture(src,q-px*1.385).rgb)*.316;c+=(texture(src,q+px*3.231).rgb+texture(src,q-px*3.231).rgb)*.0703;frag=vec4(c,1.);}`);
- const last2=program(V,`in vec2 q;uniform sampler2D src,mov,b0,b1;uniform float time,blur,edge;out vec4 frag;
+ // cars-shade (polish, 23 Dec): by night a head lamp seen through a lens leaves a thin horizontal streak, as on film. Only the brightest of the
+ // bloom picture (lamps, not lit shirts) is drawn out sideways, at a quarter size: 25 taps, a few tenths of a millisecond.
+ const streak=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
+void main(){vec3 c=vec3(0.);for(int i=-12;i<=12;i++){vec3 s=texture(src,q+vec2(px.x*float(i)*4.,0.)).rgb;float l=max(s.r,max(s.g,s.b));c+=s*smoothstep(.3,.8,l)*exp(-abs(float(i))*.27);}frag=vec4(c*.1,1.);}`);
+ // Ground contact (render polish, 23 Dec): ambient occlusion from the depth buffer, at half size, within about 70 m. Trunks, rails, posts, kerbs, ferns and
+// people get a soft darkening where they meet the ground and each other, so they stand on it instead of floating; the night roads had none at all.
+// 12 samples in the hemisphere over the surface (radius R metres), a 4x4 rotation pattern, then a blur that keeps depth edges; lamps and lit windows are spared.
+const DEPTH=`uniform sampler2D dep;uniform vec2 foc;uniform float near;
+float Z(vec2 u){return 2.*near/max(1.00002-(texture(dep,u).r*2.-1.),1e-6);}
+vec3 P(vec2 u){float z=Z(u);return vec3((u*2.-1.)*foc*z,z);}`;
+const occl=program(V,`in vec2 q;${DEPTH}uniform vec2 px;uniform float R,amt,far;out vec4 frag;
+void main(){
+ vec3 c=P(q);if(c.z>far){frag=vec4(1.,1.,1.,1.);return;}
+ vec3 l=P(q-vec2(px.x,0.)*2.),r=P(q+vec2(px.x,0.)*2.),d=P(q-vec2(0.,px.y)*2.),t=P(q+vec2(0.,px.y)*2.);
+ vec3 dx=abs(r.z-c.z)<abs(c.z-l.z)?r-c:c-l,dy=abs(t.z-c.z)<abs(c.z-d.z)?t-c:c-d,n=normalize(cross(dx,dy));if(dot(n,c)>0.)n=-n;
+ ivec2 g=ivec2(gl_FragCoord.xy)&3;float rot=float(g.x*4+g.y)*.3927+float(g.y&1)*.19,o=0.,rr=min(R,c.z*.35);
+ // normal-oriented: a sample counts only where the surface seen there rises above this point's own plane, so flat ground never darkens itself
+ float bias=.03+.003*c.z;
+ for(int i=0;i<8;i++){
+  float f=(float(i)+.5)/8.,a=float(i)*2.39996+rot,zc=1.-2.*f,sr=sqrt(1.-zc*zc);vec3 s=vec3(cos(a)*sr,sin(a)*sr,zc);s*=sign(dot(s,n));
+  vec3 p=c+s*rr*mix(.2,1.,f*f);vec2 u=p.xy/(p.z*foc)*.5+.5;
+  if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)continue;vec3 v=P(u)-c;float L=length(v);
+  o+=clamp((dot(v,n)-bias)/max(L,1e-3),0.,1.)*(1.-smoothstep(rr,rr*2.,L));}
+ float k=1.-smoothstep(far*.55,far,c.z),zf=clamp(c.z/far,0.,1.)*255.;
+ frag=vec4(1.-min(.8,o/8.*amt*1.6)*k,floor(zf)/255.,fract(zf),1.);}`);   // g,b: the distance, for the blur
+const occlBlur=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;uniform float far;out vec4 frag;
+void main(){vec4 m=texture(src,q);float z0=m.g+m.b/255.,s=0.,n=0.;
+ for(int i=-2;i<=2;i++){vec4 a=texture(src,q+px*float(i));float w=exp(-abs(a.g+a.b/255.-z0)*far/(.04*z0*far+.08))*(1.-abs(float(i))*.15);s+=a.r*w;n+=w;}
+ frag=vec4(s/max(n,1e-4),m.g,m.b,1.);}`);
+const last2=program(V,`in vec2 q;uniform sampler2D src,mov,b0,b1,occ,sk;uniform float time,blur,edge,day,occOn;out vec4 frag;
 float rnd(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){
  vec4 m=texture(mov,q);vec3 c=texture(src,q).rgb;vec2 v=(m.xy-.5)/6.;
@@ -43,10 +77,14 @@ void main(){
   for(int i=0;i<12;i++){vec2 p=q+v*((float(i)+.5+j)/12.-.5);float w=1.-step(.5,texture(mov,p).b);c+=texture(src,p).rgb*w;n+=w;}
   c/=n;
  }
- c+=texture(b0,q).rgb*.20+texture(b1,q).rgb*.17;
- // film: shadows keep a little light, highlights roll off instead of clipping
- c=c*1.02+.004;vec3 hi=max(c-.72,0.);c=min(c,.72)+.28*(1.-exp(-hi/.28));
- float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.05);
+ if(occOn>1.5){frag=vec4(texture(occ,q).rrr,1.);return;}
+ if(occOn>0.){float a=texture(occ,q).r,hi=max(c.r,max(c.g,c.b));c*=mix(1.,a,1.-smoothstep(.5,.95,hi));}
+ c+=texture(b0,q).rgb*.20+texture(b1,q).rgb*.17+texture(sk,q).rgb*vec3(.75,.85,1.)*.34*(1.-day);   // cars-shade: + the lamps' streak by night
+ // film: shadows keep a little light, highlights roll off instead of clipping. A road by day (DAYLIGHT) has already been through its own filmic curve
+ // (dyTone, an ACES fit): it gets only a soft knee over the bloom, so its blacks stay black and its whites white (the curve used to run twice: milky days)
+ if(day<.5){c=c*1.02+.004;vec3 hi=max(c-.72,0.);c=min(c,.72)+.28*(1.-exp(-hi/.28));
+ float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.05);}
+ else{c*=1.02;vec3 hi=max(c-.9,0.);c=min(c,.9)+.1*(1.-exp(-hi/.1));}
  c+=(rnd(gl_FragCoord.xy+floor(mod(time*24.,64.))*vec2(5.588,3.17))-.5)*.014;
  frag=vec4(c,1.);}`);
  const vao=gl.createVertexArray();
@@ -75,8 +113,16 @@ void main(){
     const A=bl[i],B=bl[i+1];let u=go(A.f,A.w,A.h,i?soft:bright,{src:i?bl[0].x:col});gl.uniform2f(u.px,i?1/bl[0].w:1/W,i?1/bl[0].h:1/H);tri();
     u=go(B.f,A.w,A.h,soft,{src:A.x});gl.uniform2f(u.px,1/A.w,0);tri();u=go(A.f,A.w,A.h,soft,{src:B.x});gl.uniform2f(u.px,0,1/A.h);tri()
    }
-   const u=go(null,W,H,last2,{src:col,mov:mask,b0:bl[0].x,b1:bl[2].x});gl.uniform1f(u.time,t);gl.uniform1f(u.blur,run?1:0);tri();
-   for(let i=3;i>=0;i--){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,null)}
+   if(!DAY&&sk){const u=go(sk.f,sk.w,sk.h,streak,{src:bl[0].x});gl.uniform2f(u.px,1/sk.w,1/sk.h);tri()}   // cars-shade: the lamps' streak
+   const aoOn=!!AO;
+   if(aoOn){
+    const A=ao[0],B=ao[1],sh=(pr,f,w,h,tx)=>{const u=go(f,w,h,pr,tx);gl.uniform2f(u.foc,1/(focus*.5625),1/focus);gl.uniform1f(u.near,nearZ);return u};
+    let u=sh(occl,A.f,A.w,A.h,{dep});gl.uniform2f(u.px,1/W,1/H);gl.uniform1f(u.R,AO.R);gl.uniform1f(u.amt,DAY?AO.day:AO.night);gl.uniform1f(u.far,AO.far);tri();
+    u=go(B.f,B.w,B.h,occlBlur,{src:A.x});gl.uniform2f(u.px,1/A.w,0);gl.uniform1f(u.far,AO.far);tri();
+    u=go(A.f,A.w,A.h,occlBlur,{src:B.x});gl.uniform2f(u.px,0,1/A.h);gl.uniform1f(u.far,AO.far);tri();
+   }
+   const u=go(null,W,H,last2,{src:col,mov:mask,b0:bl[0].x,b1:bl[2].x,occ:ao[0].x,sk:sk.x});gl.uniform1f(u.occOn,aoOn?/[#&]ao=show\b/.test(location.hash)?2:1:0);gl.uniform1f(u.time,t);gl.uniform1f(u.blur,run?1:0);gl.uniform1f(u.day,DAY?1:0);tri();
+   for(let i=5;i>=0;i--){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,null)}
    gl.bindVertexArray(null);gl.depthMask(true);gl.enable(gl.DEPTH_TEST)
   }
  }

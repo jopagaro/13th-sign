@@ -1,0 +1,8 @@
+[{"name":"libra-park","url":"routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-road","wait":8000,
+"setup":"JSON.stringify({ph:W.ph,phase,clock,s:r.s,kerb:A.kerb})",
+"steps":[{"at":0,"js":"(()=>{Object.assign(r,{s:A.kerb-95,v:12,yaw:0});action={gas:1};W.t=5;return [W.ph,r.x]})()"},{"at":3000,"js":"action={};1"}],
+"frames":56,"every":250,"probe":"[W.ph,+r.s.toFixed(1),+r.x.toFixed(2),+r.v.toFixed(1),+r.yaw.toFixed(3),W.parked||0]","probeEvery":4},
+{"name":"keepup-finish","url":"routes/keep-up/The-13th-Sign-Keep-Up.html#alone&m=friday&s=keep-up","wait":8000,
+"setup":"JSON.stringify({phase,clock,s:r.s,fin:finish,stop:RT.stop})",
+"steps":[{"at":0,"js":"(()=>{if(clock<21)clock=21.5;Object.assign(r,{s:finish-140,v:36,x:-1.4,yaw:0,time:200});const o=r.o[0];Object.assign(o,{s:finish-120,v:34,x:1.6});action={gas:1};return [phase,clock]})()"},{"at":4500,"js":"action={};1"}],
+"frames":72,"every":250,"probe":"[+r.s.toFixed(1),+r.x.toFixed(2),+r.v.toFixed(1),+r.yaw.toFixed(3),+r.end.toFixed(2),+r.o[0].s.toFixed(1),+r.o[0].x.toFixed(2),+r.o[0].v.toFixed(1),+r.o[0].y.toFixed(2)]","probeEvery":4}]

@@ -59,7 +59,12 @@ const VIEW={
  two:{eye:[5.95,2.92,1.55],at:[3.75,3.02,1.30],fov:.98},      // across the room: she has turned round, he is by the door
  pillow:{eye:[2.62,.62,.98],at:[4.02,5.2,1.12],fov:.62},
  pal:{eye:[2.62,.66,.90],at:[5.35,1.62,.95],fov:.80},
- dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86}};
+ dark:{eye:[2.62,.66,.88],at:[4.6,2.6,1.45],fov:.86},
+ feet:{eye:[2.64,.58,1.05],at:[2.62,3.5,.62],fov:.92},        // down the bed from his pillow: four feet at the end of it, and the door
+ count:{eye:[3.85,3.55,1.42],at:[2.55,1.75,.66],fov:.78}};     // from where she stands: the end of his bed, the loafers and his own shoes side by side
+// Charlie's bed fake (bed-made, bed-late: "a pillow and a pair of loafers in the bed, the loafers sticking out at the foot"), his own shoes beside them when
+// he is in it too, and Mrs. Caldwell's flashlight: ../props/things.py, ../props/hold.js. Eli's bed is x 2.04 to 3.04, its foot at y 2.2, the mattress ~0.6 up
+const FAKE={lump:[2.32,1.3,.55],loafers:[2.3,2.14,.55],his:[2.74,2.14,.55],in_:[2.74,1.7,.45]};
 const bedtime={on:false,cam:null,walks:[],
  room(){return scenes.room&&scenes.room.scene},
  get charlie(){return this.room().npcs[0]},get she(){return this.room().npcs[1]},
@@ -68,7 +73,7 @@ const bedtime={on:false,cam:null,walks:[],
  look(v,dur=1.5){const s=this.room(),c=s.free||s.camera();this.cam={a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:VIEW[v]||v,t:0,dur}},
  back(dur=1.1){this.cam={a:this.room().free,b:null,t:0,dur}},
  go(who,pts,v=1.05){return new Promise(done=>{this.walks=this.walks.filter(w=>w.who!==who);this.walks.push({who,pts:pts.slice(),v,done})})},
- step(dt){const s=this.room();if(!s||!this.set)return;
+ step(dt){const s=this.room();if(!s||!this.set)return;if(globalThis.Hold)Hold.step(dt);
   for(const k of s.npcs)if(k.mixT<1)k.mixT=Math.min(1,k.mixT+dt/.5);
   if(this.cam){const c=this.cam,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);c.t+=dt;const k=smooth(0,1,c.t/c.dur);
    let b=c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
@@ -79,6 +84,12 @@ const bedtime={on:false,cam:null,walks:[],
    p.h+=Math.max(-3.4*dt,Math.min(3.4*dt,t));const v=w.v*Math.max(0,Math.cos(t))**2*(w.pts.length<2?Math.min(1,d*2.2+.15):1);w.s=(w.s||0)+(v-(w.s||0))*(1-Math.exp(-7*dt));p.v=w.s;const m=Math.min(d,w.s*dt);p.x+=Math.sin(p.h)*m;p.y+=Math.cos(p.h)*m;
    if(d<(w.pts.length<2?.06:.2)){w.pts.shift();if(!w.pts.length){p.v=0;this.walks=this.walks.filter(q=>q!==w);w.done()}}}},
  face(who,h){this.turn={who,h}},
+ // the things on the bed, made once when they are first wanted; his own shoes only if he is in it
+ fake(him){if(!globalThis.Hold||!globalThis.THINGS||!scenes.room)return null;if(!this.F){const env=scenes.room,d=Hold.leafDrawer(env,(e,v,h,o)=>{const l=new Leaf(GL,v,h,o);e.leaves.push(l);return l});
+   this.F={lump:Hold.thing('pillow_lump',d).put({x:FAKE.lump[0],y:FAKE.lump[1],z:FAKE.lump[2],h:0}),loafers:Hold.thing('loafers',d).put({x:FAKE.loafers[0],y:FAKE.loafers[1],z:FAKE.loafers[2],h:0}),
+    his:Hold.thing('eli_shoes',d).put({x:FAKE.his[0],y:FAKE.his[1],z:FAKE.his[2],h:0}).hide(),torch:Hold.thing('flashlight',d).hide()}}
+  if(him)this.F.his.show();return this.F},
+ torch(on){const F=this.fake();if(!F)return;if(on)F.torch.hold(this.she,{grip:'chest',yaw:PI,pitch:-.35});else F.torch.hide()},
  wait:ms=>new Promise(r=>$S.after(ms,r)),
  talk(id,on={}){const who={'MRS. CALDWELL':this.she,CHARLIE:this.charlie},rest={'MRS. CALDWELL':'idle',CHARLIE:'sit'};
   return $S.dialogue.play(id,{onLine:(name,line)=>{for(const n in who)this.do(who[n],n===name?(n==='CHARLIE'?'sittalk':'talk'):rest[n]);const cue=line&&line.cue;if(on[name])on[name]();if(cue&&on[cue])on[cue]()}})
@@ -87,19 +98,22 @@ const bedtime={on:false,cam:null,walks:[],
  // Charlie is in bed, or was
  enter(){const s=this.room(),c=this.charlie;if(this.set)return;this.set=1;const H=at('hall');if(H)H.NIGHT.she.gone=1;Object.assign(c,{x:5.34,y:1.5,h:-PI/2,clip:'sit',idle:0});if(late207()&&!$S.flag('dlg.bed-late'))this.late()},
  async late(){const s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
-  Object.assign(she,{gone:0,x:3.42,y:1.18,h:-PI/2,v:0,clip:'idle',idle:0});
+  Object.assign(she,{gone:0,x:3.42,y:1.18,h:-PI/2,v:0,clip:'idle',idle:0});this.fake(false);this.torch(true);
   const inside=this.go(p,[[4.12,4.25]],.9);await this.wait(800);this.look('in',1.3);await this.wait(500);
-  await this.talk('bed-late',{'caldwell-turns':()=>{this.go(she,[[3.62,1.95]],.8).then(()=>this.face(she,.25));this.look('two',1.8);p.h=PI+.2},CHARLIE:()=>{if(!this.near){this.near=1;this.look('bed',2.6)}}});await inside;
+  await this.talk('bed-late',{'caldwell-at-the-bed':()=>this.look('count',1.6),'caldwell-turns':()=>{this.go(she,[[3.62,1.95]],.8).then(()=>this.face(she,.25));this.look('two',1.8);p.h=PI+.2},CHARLIE:()=>{if(!this.near){this.near=1;this.look('bed',2.6)}}});await inside;
   $S.flag('home.demerit',1);$S.save();
-  this.go(p,[[3.55,3.55]],.9);await this.wait(500);this.back(1.8);await this.go(she,[[4.35,2.6],[4.2,4.3],[4.1,5.3],[4.1,6.2]],1.15);Object.assign(she,{gone:1,x:-50,y:-50});this.shut();
+  this.go(p,[[3.55,3.55]],.9);await this.wait(500);this.back(1.8);await this.go(she,[[4.35,2.6],[4.2,4.3],[4.1,5.3],[4.1,6.2]],1.15);Object.assign(she,{gone:1,x:-50,y:-50});this.torch(false);this.shut();
   this.on=false;$S.mission.objective('Get into bed')},
  async lightsOut(){const s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
   this.look('pillow',2.2);await this.wait(1100);p.gone=1;await this.wait(1200);
   if(!$S.flag('dlg.bed-late')){
    // the door opens: she stands in it with the light of the hall behind her
    if(D.r7&&scenes.hall){const n=at('hall').NIGHT;if(n&&n.she)n.she.gone=1;D.r7.d.shut=false;D.r7.swing(1);doorSound('open',{gain:.5})}
-   Object.assign(she,{gone:0,x:4.1,y:5.55,h:PI,v:0,clip:'idle',idle:0});await this.go(she,[[4.1,5.12]],.7);
-   await this.talk('bed-made');this.face(she,0);await this.wait(700);await this.go(she,[[4.1,6.2]],1);Object.assign(she,{gone:1,x:-50,y:-50});this.shut();await this.wait(900)}
+   const F=this.fake(true);Object.assign(she,{gone:0,x:4.1,y:5.55,h:PI,v:0,clip:'idle',idle:0});this.torch(true);this.look('feet',1.6);await this.go(she,[[4.1,5.12]],.7);
+   await this.talk('bed-made',{'light-under-door':()=>this.look('feet',1.2),'MRS. CALDWELL':()=>{if(this.counted===1){this.counted=2;this.look('count',1.4)}},
+    CHARLIE:()=>{if(!this.counted)this.counted=1},                                   // "I count six feet." is her line after his first: from her side, the end of the bed
+    'feet-go-in':()=>{if(F)F.his.move({x:FAKE.in_[0],y:FAKE.in_[1],z:FAKE.in_[2],h:0},{secs:.9}).then(()=>F.his.hide())},'door-shuts':()=>this.look('feet',1.2)});
+   this.face(she,0);await this.wait(700);await this.go(she,[[4.1,6.2]],1);Object.assign(she,{gone:1,x:-50,y:-50});this.torch(false);this.shut();await this.wait(900)}
   this.look('pal',2.4);await this.wait(1500);
   const spokeToVera=$S.flag('dlg.altair-vera-won')||$S.flag('dlg.altair-vera-lost');
   await this.talk(spokeToVera?'bed-stand':'bed-dark',{'phone-lights-up':()=>this.look('dark',2.6)});

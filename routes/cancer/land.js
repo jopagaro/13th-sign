@@ -2,7 +2,9 @@
 // Sea level is z = 0. The sea lies to the left of the way out (west); inland the dry hills of October climb away to the right.
 const table=(T,s)=>{let i=0;while(i<T.length-2&&s>T[i+1][0])i++;const a=T[i],b=T[i+1],q=clamp((s-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>mix(v,b[j+1],q))};
 // [s, metres from the road to the water on the sea side, how steeply the land climbs on the other]
-const SHORE=[[-1080,38,.30],[-900,30,.34],[-600,44,.28],[-300,52,.22],[-140,96,.12],[30,96,.12],[160,46,.26],[400,26,.40],[700,22,.52],[900,34,.44],[1100,24,.58],[1350,28,.46],[1600,30,.36],[1800,34,.28],[A.k,34,.2]];
+// (polish v2: from Ellery Cove along the bay's shore; at the bridge the land climbs steeply into Ascension Head; the Big Sur cliffs, the water close below and
+// rock walls on the land side; then the gold hills from -1040 as before)
+const SHORE=[[-3380,40,.28],[-2900,34,.30],[-2560,40,.36],[-2330,30,.9],[-2160,26,1.25],[-1900,22,1.4],[-1600,24,1.35],[-1300,26,1.2],[-1100,32,.5],[-1040,38,.30],[-900,30,.34],[-600,44,.28],[-300,52,.22],[-140,96,.12],[30,96,.12],[160,46,.26],[400,26,.40],[700,22,.52],[900,34,.44],[1100,24,.58],[1350,28,.46],[1600,30,.36],[1800,34,.28],[A.k,34,.2]];
 const shoreAt=s=>table(SHORE,s);
 // the light stands in the middle of the loop
 const LIGHT=(()=>{let c=[0,0,0];for(let s=A.j;s<A.k;s++)c=add(c,at(s));c=mul(c,1/A.lp);return c})();
@@ -41,10 +43,12 @@ function ground(x,y){
  if(dn>130){const far=u<0?-8:z0+70*(1-exp(-(dn-8)*.28/70))+(vn(x*.004,y*.004)-.5)*120*sm(150,400,dn);h=mix(h,far,sm(130,260,dn))}
  // the Solarium: deck and parking level with the road, the beach under the deck, then the water
  const so=SOLAREA(x,y);if(so)h=mix(h,so[0],so[1]);
+ if(typeof headCut==='function')h=headCut(x,y,h,dn);   // Ascension Head and the bridge's approach in its cutting (bridge.js)
  return h}
 // how wooded it is (here: not at all), haze, light
 function woodOf(s){return [0,.95,1,0]}
-const airOf=s=>[.00028,1,.92,1];
+const airOf=s=>{const f=sm(A.bs0-150,A.bs0+120,s)*(1-sm(A.bs1-220,A.bs1+40,s));return [.00042+.0004*f,1,.92-.05*f,1]};   // (polish: a little sea fog along the Big Sur cliffs)
+//   // the coast in October: a thin marine haze that takes the far headlands (and the edge of the roadside detail) into the air
 const leavesAt=()=>0,litter=()=>0,drift=()=>0;
 
 // ----- what grows by the sea: cards from the game's own forest picture -----
@@ -63,7 +67,8 @@ function boulder(x,y,z,r,id,c=[.80,.78,.72],k=8){const n=9,m=4,sq=.55+.4*hsh(id,
 // a Monterey cypress: a short trunk that forks into limbs, all leaning inland away from the wind off the sea, and the foliage in flat dark pads,
 // shorn on the side to the sea. lean: the way it leans (a unit vector on the ground); cards from the conifer sprays of the flora picture
 const CYP=[.50,.60,.44];
-function cypress(x,y,z,h,lean=[1,0]){const L=[lean[0],lean[1]],side=[-L[1],L[0]],B=[.30,.33,.36],c=mul(CYP,.8+.35*hsh(x,y)),pads=[];
+function cypress(x,y,z,h,lean=[1,0]){if(typeof TREES!=='undefined')return TREES.cypress(x,y,z,h,lean);   // fix-trees: the shared cypress (solid wind-shorn pads)
+ const L=[lean[0],lean[1]],side=[-L[1],L[0]],B=[.30,.33,.36],c=mul(CYP,.8+.35*hsh(x,y)),pads=[];
  const tip=(f,u,v,zz)=>[x+L[0]*f+side[0]*u,y+L[1]*f+side[1]*u,z+zz];
  K.post([x,y,z-.6],tip(h*.12,0,0,h*.28),.16+h*.022,B,7,.13+h*.016,3);
  const nl=2+floor(hsh(x,y+1)*3);for(let i=0;i<nl;i++){const q=nl>1?i/(nl-1)-.5:0,o=tip(h*.12,0,0,h*.28),e=tip(h*(.30+.35*hsh(i,x)),q*h*.55,0,h*(.55+.30*hsh(y,i)));K.post(o,e,.10+h*.012,B,6,.05+h*.006,3);
@@ -73,7 +78,8 @@ function cypress(x,y,z,h,lean=[1,0]){const L=[lean[0],lean[1]],side=[-L[1],L[0]]
    bough([o[0],o[1],o[2]+(rnd()-.4)*R*.25],a,len,.02+.14*rnd(),(rnd()<.5?1:-1)*(1.0+.5*rnd()),FL(floor(rnd()*4),0),mul(c,.75+.4*rnd()))}
   for(let j=0;j<5;j++){const a=rnd()*TAU;bough([o[0],o[1],o[2]+R*.2],a,R*(.5+.4*rnd()),.0,(rnd()-.5)*.8,FL(floor(rnd()*4),0),mul(c,.85+.3*rnd()))}}}
 // a coast live oak: a dark rounded crown low over a short twisted trunk, in the hollows of the hills
-function oak(x,y,z,h){const c=mul([.30,.36,.22],.8+.3*hsh(x,y)),B=[.36,.32,.28];K.post([x,y,z-.4],[x+.3,y-.2,z+h*.35],.16+h*.03,B,6,.12+h*.02,3);
+function oak(x,y,z,h){if(typeof TREES!=='undefined')return TREES.liveOak(x,y,z,h*1.05);   // fix-trees: the shared coast live oak (limbs, a dark round crown)
+ const c=mul([.30,.36,.22],.8+.3*hsh(x,y)),B=[.36,.32,.28];K.post([x,y,z-.4],[x+.3,y-.2,z+h*.35],.16+h*.03,B,6,.12+h*.02,3);
  for(let i=0;i<4;i++){const cz=z+h*(.45+.15*i),R=h*(.62-.12*i);for(let j=0;j<10;j++){const a=j*TAU/10+rnd()*.5;bough([x+(rnd()-.5)*h*.3,y+(rnd()-.5)*h*.3,cz],a,R*(.7+.4*rnd()),.10+.25*rnd(),(rnd()-.5)*1.4,FL(2,1),mul(c,.75+.35*rnd()))}}}
 const GOLD=[[1.02,.86,.62],[.92,.80,.58],[.80,.78,.55],[1.10,.95,.70]];
 // dry grass, bushes and rock on both sides of the road, thinning out with distance
@@ -83,7 +89,7 @@ function slopes(){
    if(q<.55){const n=3+floor(rnd()*6),c=GOLD[floor(rnd()*4)];for(let j=0;j<n;j++){const u=p[0]+(rnd()-.5)*2.6,v=p[1]+(rnd()-.5)*2.6;tuft(u,v,ground(u,v),.45+rnd()*.7,mul(c,.8+.4*rnd()))}}
    else if(q<.84)shrub(p[0],p[1],z-.1,.5+rnd()**2*1.4,rnd()<.3?[.78,.72,.50]:[.40+.12*rnd(),.50,.32]);
    else if(q<.96)boulder(p[0],p[1],z-.25,.3+rnd()**2*1.1,floor(rnd()*9999),[.5,0,1,1],26);
-   else if(e>0&&abs(x)>14){const h=heading(s);if(rnd()<.6)oak(p[0],p[1],z,4+rnd()*3.5);else cypress(p[0],p[1],z,6+rnd()*6,[cos(h),-sin(h)])}}}});
+   else if(e>0&&abs(x)>14){const h=heading(s);if(typeof TREES!=='undefined'){if(hsh(p[0]*.13,p[1]*.17)<.15)TREES.pine(p[0],p[1],z,12+rnd()*8);else{const n=2+floor(rnd()*3);for(let j=0;j<n;j++){const u=p[0]+(rnd()-.5)*9,v=p[1]+(rnd()-.5)*9;if(!keepOff(u,v))oak(u,v,ground(u,v),3.8+rnd()*3.2)}}}else if(rnd()<.6)oak(p[0],p[1],z,4+rnd()*3.5);else cypress(p[0],p[1],z,6+rnd()*6,[cos(h),-sin(h)])}}}});   // fix-trees: Monterey pines among the cypress
  groves();
  // rocks at the foot of the cliffs, fallen from them, in and out of the water; the shore's own material (26): wet and dark low down
  K.group({far:1100},()=>{for(let s=roadStart+20;s<A.k;s+=5){if(s%45===0)K.put();if(s>-150&&s<40)continue;const p0=at(s,-20);ground(p0[0],p0[1]);if(!gCo)continue;const [C,ce,bw,,,b]=gCo;
@@ -105,7 +111,7 @@ function groves(){
   for(let i=0;i<9;i++){const a=2.2+i*.33+rnd()*.2;let r=LR0-14+rnd()*5,p=[LIGHT[0]+cos(a)*r,LIGHT[1]+sin(a)*r];while(r>12&&nearest(...p)[0]<10.5){r-=.5;p=[LIGHT[0]+cos(a)*r,LIGHT[1]+sin(a)*r]}const z=ground(...p);cypress(p[0],p[1],z,6+rnd()*5,unit([cos(a+1.6),sin(a+1.6)]))}K.put();
   // oaks in the folds of the hills inland
   for(let s=roadStart+60;s<A.j-60;s+=22){for(let i=0;i<2;i++){const x=40+rnd()*65,p=at(s+rnd()*20,x);if(keepOff(p[0],p[1]))continue;const z=ground(p[0],p[1]);if(gNear<x*.7)continue;
-   if(vn(p[0]*.02,p[1]*.02)<.45)continue;const n=1+floor(rnd()*4);for(let j=0;j<n;j++){const u=p[0]+(rnd()-.5)*12,v=p[1]+(rnd()-.5)*12;oak(u,v,ground(u,v),4+rnd()*4)}}if(s%110<22)K.put()}});
+   if(vn(p[0]*.02,p[1]*.02)<.45)continue;const n=typeof TREES!=='undefined'?3+floor(rnd()*5):1+floor(rnd()*4);for(let j=0;j<n;j++){const u=p[0]+(rnd()-.5)*14,v=p[1]+(rnd()-.5)*14;oak(u,v,ground(u,v),4+rnd()*4)}}if(s%110<22)K.put()}});
  // the poles of the telephone and power line along the inland side, and their wires
  K.group({far:700},()=>{let last=null,np=0;for(let s=roadStart+30;s<A.j-30;s+=44){np++;const F=K.frame(s,8.6),b=F(0,0,0);b[2]=min(ground(b[0],b[1]),height(s)+.3);const top=add(b,[0,0,10.5]);
    if(keepOff(b[0],b[1])){last=null;continue}
@@ -152,7 +158,7 @@ function terrain(){
    const NN=[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)];K.q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],[a.c,b.c,c.c,d.c],26,NN)}K.put()}});
  if(testing)console.log('fine tiles',nf);
  // inland, in larger pieces: the hills, grass and scrub, far into the haze
- const M=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,gNear<100?z-4*sm(70,100,gNear):z];v.c=[.55+.4*vn(x*.01,y*.01),1,1,1];v.dn=gNear;v.sea=gE<0&&gNear<400;C.set(k,v)}return v};
+ const M=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,gNear<100?z-4*sm(70,100,gNear):z];v.c=[.55+.4*vn(x*.01,y*.01),1,1,1];if(typeof headH==='function'){const [hu,hv]=brUV(x,y),hh=headH(hu,hv);if(hh>25)v.c[0]=mix(v.c[0],.15+.55*vn(x*.03+2,y*.03),sm(25,70,hh))}/* (polish) coyote brush and cypress on Ascension Head */v.dn=gNear;v.sea=gE<0&&gNear<400;C.set(k,v)}return v};
  const cn=(i,j)=>{const v=cv(i,j);return v.N=v.N||unit(cross(sub(cv(i+1,j),cv(i-1,j)),sub(cv(i,j+1),cv(i,j-1))))};
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
  const I0=floor((lo[0]-1200)/M),I1=Math.ceil((hi[0]+1600)/M),J0=floor((lo[1]-1400)/M),J1=Math.ceil((hi[1]+1400)/M);
@@ -185,7 +191,7 @@ function stack(x,y,r,h,id){const n=11,R=[],rings=7;for(let j=0;j<=rings;j++){con
  for(let j=0;j<rings;j++)for(let i=0;i<n;i++){const a=R[j][i],b=R[j][(i+1)%n],c=R[j+1][(i+1)%n],d=R[j+1][i];K.q4(d,c,b,a,[0,0],[0,0],[0,0],[0,0],[.5,0,1,1],26)}
  const top=R[rings],m=mul(top.reduce((s,p)=>add(s,p),[0,0,0]),1/n);m[2]+=r*.25;for(let i=0;i<n;i++)K.tri(top[i],top[(i+1)%n],m,[0,0],[0,0],[0,0],[.75,.25,1,.2],26,[0,0,1]);
  K.group({blend:1,flat:1,far:3200},()=>{const X=[0,2,5,9,14];for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,o=(t,x)=>[x0+cos(t)*(r*1.2+x),y0+sin(t)*(r*.96+x),.05],x0=x,y0=y;for(let k=0;k<X.length-1;k++)K.q4(o(a,X[k]),o(b,X[k]),o(b,X[k+1]),o(a,X[k+1]),[X[k],a*r],[X[k],b*r],[X[k+1],b*r],[X[k+1],a*r],[1.2,1,1,.55],3,[0,0,1])}})}
-function stacks(){K.group({far:5000},()=>{for(const [s,e,r,h] of [[262,14,4.5,13],[300,30,2.6,8],[640,10,3.4,11],[1010,18,5,16],[1062,36,2.2,6],[1420,16,3.8,10],[1960,22,4.2,12],[2040,40,2.5,7],[-420,26,3.5,9],[-880,18,2.8,8]]){
+function stacks(){K.group({far:5000},()=>{for(const [s,e,r,h] of [[262,14,4.5,13],[300,30,2.6,8],[640,10,3.4,11],[1010,18,5,16],[1062,36,2.2,6],[1420,16,3.8,10],[1960,22,4.2,12],[2040,40,2.5,7],[-420,26,3.5,9],[-880,18,2.8,8],[-2050,55,5,18],[-1940,82,3.5,12],[-1720,48,6,22],[-1650,96,3,9],[-1480,62,4.5,15],[-1300,44,3.2,10],[-1180,70,5,17],[-2860,30,2.6,7]]){
   let w=8;while(w<300&&ground(...at(s,-w).slice(0,2))>-1.2)w+=2;const p=at(s,-w-e);stack(p[0],p[1],r,h,s);K.put()}})}
 function far(){
  // across the water to the north: the coast going on, headland behind headland, each paler and bluer in the haze; the near ones keep a little of the hills' gold.
@@ -196,7 +202,7 @@ function far(){
    K.q4(P(t,h0*.12),P(t2,h0*.12),P(t2,-30),P(t,-30),[0,0],[0,0],[0,0],[0,0],[mul(c,1.04),mul(c,1.04),mix3(c,ha,.6),mix3(c,ha,.6)],19,[0,0,1])}K.put()}})}
 const mix3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 // grass along the road: tufts close on both sides so the verge reads at speed (drawn only near)
-function verge(){K.group({far:140},()=>{let n=0;for(let s=roadStart+6;s<A.k-2;s+=1.1){if(++n%20===0)K.put();
+function verge(){K.group({far:240},()=>{let n=0;for(let s=roadStart+6;s<A.k-2;s+=1.1){if(++n%20===0)K.put();
  for(const e of [-1,1]){const w=paved(s);for(let i=0;i<(e>0?4:3);i++){const d=w+1.05+rnd()**1.6*(e>0?10:6),p=at(s+rnd()*1.1,e*d);if(keepOff(p[0],p[1])||SOLAREA(p[0],p[1]))continue;const z=ground(p[0],p[1]);
   if(gCo&&gCo[3]>gCo[0]-gCo[1]-1.2)continue;if(z<1.0||abs(z-height(s))>2.5)continue;const c=mul(GOLD[floor(rnd()*4)],.50+.35*rnd()),m=2+floor(rnd()*3);
   // the verge strip drawn by edges() lies over the ground near the road: stand the grass on whichever is higher
@@ -233,7 +239,7 @@ function rail(s0,s1,x){const {q,post}=K,e=sign(x),a=abs(x);for(let s=s0;s<s1;s+=
   q(at(s,e*(a+.1),.72),at(t,e*(a+.1),.72),at(t,e*(a+.1),.40),at(s,e*(a+.1),.40),ASH,16)}}
 const tileUV=(i,j)=>[j*.125+.004,i*.0625+.002,(j+1)*.125-.004,(i+1)*.0625-.002],rowUV=i=>[.002,i*.0625+.002,.998,(i+1)*.0625-.002];
 // [from, to, side]: stretches with a wall on the sea side instead of the rail; where the parking is there is neither
-const WALLS=[[420,600,-1],[1080,1300,-1],[-760,-560,-1]],OPEN=[[-150,42,-1],[A.j-40,A.k+40,1]];
+const WALLS=[[A.bs0,A.bs1,-1],[420,600,-1],[1080,1300,-1],[-760,-560,-1]],OPEN=[[-150,42,-1],[A.j-40,A.k+40,1]];
 function edges(){
  const walled=(s,e)=>WALLS.some(([a,b,x])=>s+4>a&&s<b&&x*e>0),open=(s,e)=>OPEN.some(([a,b,x])=>s+4>a&&s<b&&x*e>0)||s>A.j+30&&s<A.k-30&&e>0;
  for(let s=roadStart+4;s<A.k-2;s+=4){if(s%48===0)K.put();const b=s+4,inLoop=s>A.j-4&&s<A.k;

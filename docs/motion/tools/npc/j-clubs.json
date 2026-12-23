@@ -1,0 +1,7 @@
+[{"name":"beaumont-party","url":"beaumont/The-13th-Sign-Beaumont.html?test#alone&m=saturday&s=libra","wait":2500,
+ "setup":"demo.shot({steps:30});JSON.stringify(npcs.filter(n=>n.path||/^[dp]\\d/.test(n.id||'')).map(n=>[n.id,n.x.toFixed(2),n.y.toFixed(2),n.z.toFixed(2),n.clip,n.off?1:0]))",
+ "demo":"demo.shot({steps:4,cam:{eye:[6.2,8.2,2.0],at:[2.2,13,1.0],fov:.85}})","n":60,
+ "probe":"JSON.stringify(npcs.filter(n=>n.path).map(n=>[n.id,+n.x.toFixed(2),+n.y.toFixed(2),+n.sp.toFixed(2),n.clip,+(n.idle%1).toFixed(2)]))","pevery":2},
+ {"name":"siberia-floor","url":"siberia/The-13th-Sign-Siberia.html?test","wait":2500,
+ "setup":"demo.shot({steps:30});JSON.stringify(npcs.filter(n=>n.dance!==undefined).map(n=>[n.model,n.clip,n.x.toFixed(2),n.y.toFixed(2),n.z.toFixed(2),n.dance]))",
+ "demo":"demo.shot({steps:4,cam:{eye:[4.8,4.6,2.6],at:[0.8,9.8,1.0],fov:.8}})","n":45}]

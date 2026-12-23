@@ -1,0 +1,2 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard-road|taurus-road|{"times":[3,12,25,40,60],"pilot":"routes/taurus/pilot.js"}
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard|taurus-dress|{"times":[4],"pre":"const wc=walkCam;walkCam=function(){const k=window.__cam;return k?{pos:k[0],look:k[1],f:k[2]}:wc()};1","views":[["barn-clear",[38,-14,2.2],[48,-38,2.5],55],["tractor",[27.5,-38.5,1.8],[32.5,-44,0.4],55],["trough",[58,-24,1.9],[65,-31,0.8],55],["mountain",[-10,20,3],[-900,-1300,150],50],["sign",[-12,-2,1.7],[-7,-7.5,0.9],50]]}

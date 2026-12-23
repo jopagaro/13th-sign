@@ -21,7 +21,7 @@ function schoolByDay(place={}){
  // Keep Up's world (where schoolGrounds draws) to campus, campus to this road
  const T=schoolAt=p=>{const X=SCHOOL.gx-p[0]-X0,Y=SCHOOL.gy+SCHOOL.GY-p[1]-Y0;return [o[0]+X*E[0]+Y*N[0],o[1]+X*E[1]+Y*N[1],p[2]+o[2]]},turn=hE+PI/2,own={...K},cars=typeof PARKED!=='undefined'?PARKED.length:0;
  // place.tone(colour, kind): a road's own light may ask for the school's colours another way (Sagittarius: the front in the last sun); without it they go as they are
- const tone=place.tone,Q=tone?(A,B,C,D,c,k,uv,Nn)=>own.q(A,B,C,D,tone(c,k),k,uv,Nn):own.q;
+ const tone=place.tone,Q=tone?(A,B,C,D,c,k,uv,Nn)=>own.q(A,B,C,D,tone(c,place.stone&&k===place.stone[0]?18:k),k,uv,Nn):own.q;
  // the school stands on one level, and so does the lane below the Lodge Gate as far as it is drawn: the land is laid flat there before the terrain is made
  if(!place.o){const g0=ground,z0=o[2]-.04,box=(v,a,b,f)=>sm(a-f,a,v)*sm(b+f,b,v);
   ground=(x,y)=>{const z=g0(x,y),X=CAMPUS0[0]+y,Y=CAMPUS0[1]-x,w=max(box(X,-85,105,25)*box(Y,-78,58,25),box(X,-14,14,18)*box(Y,-60-(place.lane??90),-60,12));return w>0?mix(z,z0,w):z}}
@@ -48,7 +48,14 @@ function schoolByDay(place={}){
  K.q=(A,B,C,D,c,k=0,uv=[0,0,1,1])=>{
   if(k>=100)return;                                                 // light in the air and mist: not in the morning
   if(k===5&&c[0]<.04&&A[2]<0)return;                                // the forest floor: this road has its own ground
+  // set down on another road (place.o) the land is not laid flat: a wall or pier standing on the campus floor goes down to the road's own ground
+  // wherever that is lower (Sagittarius: the estate wall at the Front Gates stood in the air over the falling hillside)
+  const foot=place.o&&max(A[2],B[2],C[2],D[2])>.25?[A,B,C,D].map(p=>p[2]<.02):null;
   A=T(A);B=T(B);C=T(C);D=T(D);
+  if(foot&&foot.some(f=>f))[A,B,C,D].forEach((p,i)=>{if(foot[i])p[2]=min(p[2],ground(p[0],p[1])-.25)});
+  // place.stone: [k, metres per tile] for the stone of the piers, walls and trim where this road's light has a cut-stone material (they were flat untextured slabs)
+  if(k===6)return own.q(A,B,C,D,c,6,uv);   // fix-approaches: the Front Gates' name boards (../shared/gates.js) in the page's own sign picture (place.sign)
+  if(k===18&&place.stone)return Q(A,B,C,D,c[2]>c[0]?mul(STONEDAY,.94):STONEDAY,place.stone[0],K3(uv,1/place.stone[1]));
   if(k===32)return glass(A,B,C,D,c);if(k===33)return dial(A,B,C,D);
   if(k===30)return Q(A,B,C,D,BRICKS,20,K3(uv,.42));if(k===31)return Q(A,B,C,D,SL,12,K3(uv,.42));
   if(k===18)return Q(A,B,C,D,c[2]>c[0]?mul(STONEDAY,.94):STONEDAY,5,K3(uv,.13));if(k===34)return Q(A,B,C,D,GILT,16);
@@ -57,14 +64,16 @@ function schoolByDay(place={}){
  K.q4=(A,B,C,D,a,b,c,d,col,k)=>{const f=.10+.12*hsh(round(A[0]),round(A[1]));own.q4(T(A),T(B),T(C),T(D),a,b,c,d,[0,f*.5,.1,1],1,[0,0,1])};
  K.post=(P,R,r,c,n=6,r2=r,k=0)=>{const col=k===34?GILT:day(c);own.post(T(P),T(R),r,tone?tone(col,5):col,n,r2,5)};
  K.lamp=K.glow=()=>{};
+ const TR=typeof TREES!=='undefined';if(TR){TREES.place=T;TREES.defer=true}   // fix-trees: the school's redwoods wait until K is this road's own again (else T is applied twice)
  try{schoolGrounds(place.o?{front:true,...place}:{front:true,split:-118,lane:90,...place})}finally{Object.assign(K,own);delete K.lamp;delete K.glow}
+ if(TR)TREES.flush();
  // the cars Keep Up parks there: its street cars are the night's; the same places, this road's meshes. The first two bays are Charlie's and Sebastian's,
  // and their cars are on the road this morning
  if(typeof PARKED!=='undefined')PARKED.splice(cars).forEach((c,i)=>{if(i<2&&!place.o)return;const q=T(c.p);PARKED.push({mesh:['saloon','offroad','saloon','saloon','offroad'][i%5],paint:PAINTS[['silver','green','grey','black','navy'][i%5]],q,M:mm(tr(q),rz(-c.h-turn)),s:-40})});
  // the drive itself, from the Lodge Gate to the start, as the road is drawn
  if(!place.o){carriageway(-128,-14);
   // the avenue goes on to the Front Gates (A.gate): its maples and lamp standards past the ones at the start (places.js, academy), the field behind them
-  for(const e of [-1,1]){for(let s=65;s<A.gate-12;s+=21){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],ground(p[0],p[1]),13+hsh(s,e+4)*4,hsh(s,e+8)<.7?0:1,{n:64,wide:.40})}
+  for(const e of [-1,1]){for(let s=65+(e>0?0:21);s<A.gate-12;s+=42){const p=at(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],ground(p[0],p[1]),13+hsh(s,e+4)*4,hsh(s,e+8)<.35?1:2,{n:64,wide:.40})}
    for(let s=72;s<A.gate-10;s+=28){const F=K.frame(s,e*8);K.post(F(0,0,-.2),F(0,0,.4),.2,IRON,8,.14);K.post(F(0,0,.4),F(0,0,3.5),.06,IRON,6,.05);K.post(F(0,0,3.5),F(0,0,4.0),.14,[.8,.8,.75],6,.22,7);K.post(F(0,0,4),F(0,0,4.3),.27,IRON,6,.03)}
    K.put()}}
 }

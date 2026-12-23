@@ -20,6 +20,7 @@ out vec4 frag;
 float sq(float a){return a*a;}
 float spot(vec2 k,float r){return exp(-dot(k,k)*r);}
 float cone(vec2 d){float y=d.y;return smoothstep(1.6,3.3,y)*(1.-smoothstep(9.,37.,y))*exp(-sq(d.x/(1.95+.17*y)));}
+${COVER}float cv=1.; // alpha to coverage for the leaf cards (render polish): their edge is a coverage, not a cut
 void main(){
 float d=length(w-eye);
 vec3 col=co;
@@ -66,7 +67,7 @@ if(k==1){
  if(y<24.)col+=vec3(.96,.47,.156)*reflectance*.28*exp(-sq(sin(x*1.3)*3.));
  if(abs(x)>5.47&&y>15.)col*=.66;
 }else if(k==2){
- vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.009,.015);
+ vec4 q=texture(forest,v);cv=cover(q.a,.33);if(cv<.02)discard;col=q.rgb*co+vec3(.004,.009,.015);
 }else if(k==3){col=co*texture(bark,v).r;}
 else if(k==4){col=texture(academy,v).rgb*co;}
 else if(k==5){col=co*(.47+.6*texture(road,v).r);}
@@ -115,7 +116,7 @@ else if(k==11){
  vec3 lampl=max(co-1.,0.);
  col=min(co,1.)*alb*(vec3(.3,.36,.5)+moon*vec3(.62,.72,.95))+alb*lampl+vec3(.008,.012,.022);
 }else if(k==15){
- vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.008,.014);
+ vec4 q=texture(forest,v);cv=cover(q.a,.33);if(cv<.02)discard;col=q.rgb*co+vec3(.004,.008,.014);
 }else if(k==16){
  // Board-formed concrete with rain streaks
  vec2 p=vec2(w.x+w.y,w.z);float a=texture(road,p*.27).r,st=texture(road,vec2(p.x*.8,p.y*.045)).r;
@@ -136,7 +137,7 @@ if(k==7)fog*=.66;
 if(k==2&&d>far-10.){if(d>far+6.)discard;fog=mix(fog,1.,smoothstep(far-10.,far+6.,d));}
 vec3 fogc=mix(vec3(.083,.108,.176),vec3(.087,.101,.17),smoothstep(1820.,1900.,car.y));
 if(k!=1&&k!=4&&k!=7)col+=vec3(.15,.11,.065)*exp(-sq((w.z-car.w*0.)*.01))*exp(-sq((d-10.)/10.))*max(.0,1.-abs(w.z-eye.z)*.45)*.24;
-frag=vec4(mix(col,fogc,fog*.92),1.);}`);
+frag=vec4(mix(col,fogc,fog*mix(.92,1.,k==2?smoothstep(far-10.,far+6.,d):0.)),cv);}`);   // a leaf card goes fully into the fog before its cut
 const chunks=[],beacons=[];
 function buildRoad(){
  let a=[],lo=-48;
@@ -322,9 +323,9 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
  nightSky(s);let u=use(envPr,['road','forest','bark','academy','signs','hall']);
  if(bike){b=s;bx=x;by=yaw}
  gl.uniform4f(u.car,bike?1e4:x,s,yaw,sm(10.6,11.04,t));gl.uniform4f(u.bike,bx,b,by,bike||sm(12,13,t));gl.uniform1f(u.brake,brake);
- for(let chunk of chunks)if(chunk.lo===9999?s>1596:chunk.lo===9998?s>1040&&s<1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
+ A2C(1);for(let chunk of chunks)if(chunk.lo===9999?s>1596:chunk.lo===9998?s>1040&&s<1720:chunk.lo>=s-(s<60?110:69)&&chunk.lo<s+(s<1510?160:425)){
  gl.bindVertexArray(chunk.vao);gl.drawArrays(gl.TRIANGLES,0,chunk.n)}
- gl.bindVertexArray(null)
+ A2C(0);gl.bindVertexArray(null)
 }
 
 // Backdrop: the painted bay sheet, folded so its own bridge never stands beside the modelled one.

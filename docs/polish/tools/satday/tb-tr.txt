@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard|taurus-dress|{"times":[3],"pre":"const wc=walkCam;walkCam=function(){const k=window.__cam;return k?{pos:k[0],look:k[1],f:k[2]}:wc()};1","views":[["trough",[58,-24,1.9],[65,-31,0.8],55],["trough-close",[61,-26.5,1.6],[64,-30,0.5],55]]}

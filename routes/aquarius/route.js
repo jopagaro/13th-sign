@@ -1,8 +1,9 @@
 // ---------- AQUARIUS: the road itself. Everything else reads its shape from here ----------
-// Sunday 15 October 2006. From Naomi's garage in the light-industrial strip at the foot of the mountain, up the inland face through the redwoods,
-// over the open ridge (the view: the whole bay and the bridge), and down the bay side to join the bay road at Hale Farm, then Ellery Cove.
+// Sunday 15 October 2006. From Naomi's garage in the Boatyards (an old boatyard on the bay shore, below Blackwood Pass, near the tunnels), up the
+// mountain through the redwoods, over the open ridge (the view: the whole bay and the bridge), and down the far side to join the bay road at Hale Farm, then Ellery Cove.
 // One line of metres, s:
-//   roadStart to A.yard0   the industrial street, the drive in (not raced); it turns west at A.corner
+//   roadStart to A.yard0   the drive in (not raced): the shore road along the bay from the foot of the pass, the water on the right, past the boatyard's
+//                          sheds and slipways; at A.corner it turns left up the boatyard lane, the boat basin on the right
 //   A.yard0 to A.yard1     the garage straight: Naomi's yard and garage on the left (x < 0), the cones in the yard
 //   0 to A.fin             the race, uphill: Lower Grade, the redwoods and their switchbacks, the Shoulder, the open Ridge, the summit
 //   A.fin to A.J           down the bay side (the drive after): switchbacks among oaks and dry grass
@@ -11,7 +12,7 @@
 // World axes: x east, y north, z up, metres; the sea is z = 0. The world is the Regents page's: its far shore, city and bridge stand where they stood.
 const OFF=2800;
 const A={corner:-300,yard0:-150,yard1:40,door:-62,lean:720,theo:1760,view:3160,fin:4000,stop:4058,J:5800,hale:6600,coast:6700,village:7220,park:7572,end:7800};
-const roadStart=-700,roadEnd=A.end;let finish=A.fin;   // finish: the line of the race; the ride down after it lets it go (story.js)
+const roadStart=-1300,roadEnd=A.end;let finish=A.fin;   // finish: the line of the race; the ride down after it lets it go (story.js)
 // ----- Saturday's bay road, as ../regents/route.js lays it (the same numbers), for the part from Hale Farm on -----
 const REG=(()=>{
  const RA={h1a:1190,h1b:1305,h2a:1480,h2b:1595,h3a:2450,h3b:2565,h4a:2830,h4b:2945,end:5000},rs=-156;
@@ -27,9 +28,9 @@ const REG=(()=>{
  const o=P[-rs],z1=P[P.length-1][2];for(const p of P)T.push([p[0]-o[0],p[1]-o[1],p[2]-z1+4.4]);
  return {T,HD,rs}})();
 // ----- this road up to the join: bends [from, to, degrees] (positive turns right) and grades [s, percent], built backwards from the join -----
-const BENDS=[[A.corner-30,A.corner+20,-90],[250,380,35],[500,640,-60],[760,880,50],[1000,1110,160],[1300,1410,-170],[1550,1680,40],[1800,1950,-70],[2100,2210,150],[2380,2490,-160],[2650,2780,20],[2900,3050,-65],
+const BENDS=[[-1180,-1080,-14],[-960,-860,22],[-720,-640,-8],[A.corner-30,A.corner+20,-90],[250,380,35],[500,640,-60],[760,880,50],[1000,1110,160],[1300,1410,-170],[1550,1680,40],[1800,1950,-70],[2100,2210,150],[2380,2490,-160],[2650,2780,20],[2900,3050,-65],
  [3300,3420,25],[3550,3700,-30],[4080,4200,170],[4400,4510,-160],[4700,4810,155],[5000,5120,-40],[5300,5420,40],[5600,5700,-4]];
-const GRADES=[[roadStart,6],[-350,6],[-280,0],[-150,0],[60,0],[200,3],[400,7],[1000,6],[1110,4],[1300,7],[2400,7],[2900,6],[3050,3],[3200,1],[3500,1.5],[3800,1],[3950,0],[4100,-4],[4300,-9],[5500,-9],[A.J,-8.3]];
+const GRADES=[[roadStart,.3],[-1000,-.5],[-760,.6],[-560,.2],[-350,.3],[-280,0],[-150,0],[60,0],[200,3],[400,7],[1000,6],[1110,4],[1300,7],[2400,7],[2900,6],[3050,3],[3200,1],[3500,1.5],[3800,1],[3950,0],[4100,-4],[4300,-9],[5500,-9],[A.J,-8.3]];
 const track=[],HD=new Float64Array(roadEnd-roadStart+4);
 {
  const n=A.J-roadStart,H0=REG.HD[3000-REG.rs]*180/PI;let sum=0;for(const b of BENDS)sum+=b[2];

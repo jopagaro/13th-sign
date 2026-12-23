@@ -1,0 +1,17 @@
+evalmachine.<anonymous>:274
+${GLSL_LIGHT}${COVER}float cv=1.;${DAYCUT}${VINE}
+               ^
+
+ReferenceError: COVER is not defined
+    at evalmachine.<anonymous>:274:16
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at run (/Users/johnpaulroche/coding projects/Racing/wt-master/docs/polish/tools/night/virgo-pilot.cjs:12:18)
+    at Object.<anonymous> (/Users/johnpaulroche/coding projects/Racing/wt-master/docs/polish/tools/night/virgo-pilot.cjs:15:2)
+    at Module._compile (node:internal/modules/cjs/loader:1829:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1969:10)
+    at Module.load (node:internal/modules/cjs/loader:1552:32)
+    at Module._load (node:internal/modules/cjs/loader:1354:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+
+Node.js v25.8.1

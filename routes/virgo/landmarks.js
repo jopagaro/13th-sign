@@ -377,4 +377,6 @@ function academy(K){homeAcademy(K)}
 // Briggs's torch, going along the top floor of North Hall (set by school.js)
 let torchPath=null;
 function torch(t){if(!torchPath)return;const f=(t*.021)%1,q=lerp(torchPath[0],torchPath[1],f),on=.65+.35*sin(t*3.1);dots[0]=[...q,.95*on,1*on,.85*on,1.7,0];if(dotVao){gl.bindBuffer(gl.ARRAY_BUFFER,dotVao.buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(dots[0]))}}
-function landmarksAlong(K){dots.unshift([0,0,-99,0,0,0,1,0]);street(K);K.put(420);ramp(K);K.put(520);toll(K);K.put(500);for(const [a,b] of [M.tun1,M.tun2]){portal(K,a,-1);portal(K,b,1)}K.put(420);pass(K);K.put(900);academy(K);K.put(620)}
+// Marlowe Street is this road's own (street.js); from the foot of the ramp on, the road home is Keep Up's (../going-home/kroad.js): its ramp, bridge,
+// headland, tunnels, pass, Summit Gas, lane and Academy. ramp(), bridge(), toll(), portal(), mountain() and pass() here are the old road's, no longer built.
+function landmarksAlong(K){dots.unshift([0,0,-99,0,0,0,1,0]);street(K);K.put(420)}

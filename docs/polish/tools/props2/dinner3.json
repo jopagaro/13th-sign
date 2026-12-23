@@ -1,0 +1,49 @@
+[
+{
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 3000,
+"setup": "(()=>{window.ADV=()=>{for(const t of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'Enter',key:'Enter',bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state==='typing'||v.state==='wait'))ADV();await new Promise(r=>setTimeout(r,300))}return 'timeout'};return [typeof Sign13, location.hash]})()",
+"shots": [
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='scarf-back')",
+"wait": 300
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='list')",
+"wait": 200
+},
+{
+"name": "d5-list-a",
+"js": "1",
+"wait": 500
+},
+{
+"name": "d5-list-b",
+"js": "1",
+"wait": 500
+},
+{
+"name": "d5-list-c",
+"js": "1",
+"wait": 500
+},
+{
+"name": "d5-list-d",
+"js": "1",
+"wait": 600
+},
+{
+"name": "d5-list-e",
+"js": "1",
+"wait": 700
+},
+{
+"name": "d5-list-f",
+"js": "1",
+"wait": 10
+}
+]
+}
+]

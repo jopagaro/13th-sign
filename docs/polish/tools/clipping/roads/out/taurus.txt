@@ -1,0 +1,117 @@
+== taurus (race) S -1500..3118 finish 3002  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s -144..-104 side + clear -4.25 z 0.18..0.75 half 4.25 kinds -1 n 1451
+  s -134..-104 side - clear -4.25 z 0.18..0.54 half 4.25 kinds -1 n 2229
+  s -318..-314 side + clear -4.23 z 0.20..0.77 half 4.25 kinds -1 n 303
+  s -324..-316 side - clear -4.20 z 0.22..0.79 half 4.4 kinds -1 n 368
+  s 2862..2866 side - clear -4.02 z 0.32..1.28 half 4.25 kinds -1 n 1229
+  s 2874..2876 side + clear -2.88 z 0.35..1.29 half 4.25 kinds -1 n 1176
+  s 2886..2888 side + clear 0.30 z 0.36..1.20 half 4.25 kinds -1 n 77
+  s 1986..1988 side - clear 0.38 z 0.35..1.06 half 4.25 kinds -1 n 84
+  s 2028..2038 side - clear 0.39 z 0.36..1.07 half 4.25 kinds -1 n 187
+  s 588..590 side + clear 0.41 z 0.36..1.09 half 4.25 kinds -1 n 84
+  s 2574..2584 side - clear 0.42 z 0.35..1.09 half 4.25 kinds -1 n 183
+  s 2620..2630 side - clear 0.47 z 0.35..0.73 half 4.25 kinds -1 n 168
+  s 2002..2008 side - clear 0.49 z 0.36..0.73 half 4.25 kinds -1 n 105
+  s 2120..2120 side - clear 0.52 z 0.41..0.77 half 4.25 kinds -1 n 42
+  s 2160..2160 side - clear 0.53 z 0.33..0.69 half 4.25 kinds -1 n 42
+  s 2548..2550 side - clear 0.54 z 0.37..0.73 half 4.25 kinds -1 n 63
+  s 578..578 side + clear 0.55 z 0.37..0.73 half 4.25 kinds -1 n 42
+  s 2174..2176 side - clear 0.55 z 0.33..0.73 half 4.25 kinds -1 n 63
+  s 1930..1934 side - clear 0.56 z 0.35..0.71 half 4.25 kinds -1 n 63
+  s 2714..2714 side - clear 0.56 z 0.36..0.72 half 4.25 kinds -1 n 42
+  s 2498..2498 side - clear 0.57 z 0.37..0.73 half 4.25 kinds -1 n 42
+  s 546..546 side + clear 0.57 z 0.37..0.72 half 4.25 kinds -1 n 42
+  s 2728..2728 side - clear 0.58 z 0.36..0.72 half 4.25 kinds -1 n 42
+  s 966..968 side + clear 0.58 z 0.37..0.73 half 4.25 kinds -1 n 63
+  s 1974..1974 side - clear 0.58 z 0.36..0.72 half 4.25 kinds -1 n 42
+  s 2674..2676 side - clear 0.58 z 0.36..0.73 half 4.25 kinds -1 n 63
+  s 2520..2520 side - clear 0.61 z 0.38..0.74 half 4.25 kinds -1 n 42
+  s 950..950 side + clear 0.62 z 0.38..0.74 half 4.25 kinds -1 n 42
+  s 506..506 side + clear 0.62 z 0.37..0.73 half 4.25 kinds -1 n 42
+  s 2690..2690 side - clear 0.63 z 0.37..0.72 half 4.25 kinds -1 n 42
+  s 2702..2704 side - clear 0.64 z 0.37..0.73 half 4.25 kinds -1 n 42
+  s 2532..2532 side - clear 0.65 z 0.35..0.70 half 4.25 kinds -1 n 42
+  s 666..666 side + clear 0.66 z 0.38..0.74 half 4.25 kinds -1 n 42
+  s 568..568 side + clear 0.66 z 0.36..0.72 half 4.25 kinds -1 n 42
+  s 630..630 side + clear 0.67 z 0.36..0.72 half 4.25 kinds -1 n 42
+  s 938..938 side + clear 0.69 z 0.35..0.71 half 4.25 kinds -1 n 32
+  s 556..556 side + clear 0.69 z 0.37..0.73 half 4.25 kinds -1 n 28
+  s 2656..2658 side - clear 0.69 z 0.35..0.38 half 4.25 kinds -1 n 42
+  s 2080..2080 side - clear 0.70 z 0.40..0.41 half 4.25 kinds -1 n 21
+  s 1000..1002 side + clear 0.71 z 0.35..0.40 half 4.25 kinds -1 n 42
+  s 2212..2212 side - clear 0.71 z 0.32..0.33 half 4.25 kinds -1 n 21
+  s 646..646 side + clear 0.71 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 2128..2128 side - clear 0.72 z 0.42..0.42 half 4.25 kinds -1 n 21
+  s 1952..1952 side - clear 0.74 z 0.35..0.35 half 4.25 kinds -1 n 21
+  s 1098..1098 side + clear 0.74 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 2220..2220 side - clear 0.75 z 0.33..0.34 half 4.25 kinds -1 n 21
+  s 612..612 side + clear 0.75 z 0.35..0.36 half 4.25 kinds -1 n 21
+  s 2070..2070 side - clear 0.75 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 602..602 side + clear 0.76 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 908..908 side + clear 0.77 z 0.41..0.42 half 4.25 kinds -1 n 21
+  s 1020..1020 side + clear 0.77 z 0.35..0.36 half 4.25 kinds -1 n 21
+  s 892..892 side + clear 0.77 z 0.33..0.34 half 4.25 kinds -1 n 21
+  s 2056..2056 side - clear 0.79 z 0.35..0.36 half 4.25 kinds -1 n 21
+  s 660..660 side + clear 0.79 z 0.34..0.35 half 4.25 kinds -1 n 21
+  s 876..876 side + clear 0.79 z 0.40..0.41 half 4.25 kinds -1 n 21
+  s 1030..1030 side + clear 0.80 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 2198..2198 side - clear 0.81 z 0.39..0.40 half 4.25 kinds -1 n 21
+  s 1046..1046 side + clear 0.81 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 676..676 side + clear 0.82 z 0.33..0.34 half 4.25 kinds -1 n 21
+  s 2458..2458 side - clear 0.84 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 922..922 side + clear 0.84 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 538..538 side + clear 0.85 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s -702..-702 side + clear 0.85 z 0.27..0.27 half 4.4 kinds -1 n 3
+  s -600..-600 side + clear 0.85 z 0.43..0.43 half 4.4 kinds -1 n 1
+  s 466..466 side + clear 0.86 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 2098..2098 side - clear 0.86 z 0.38..0.38 half 4.25 kinds -1 n 21
+  s 2152..2152 side - clear 0.86 z 0.32..0.33 half 4.25 kinds -1 n 21
+  s 690..690 side + clear 0.87 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 2480..2480 side - clear 0.88 z 0.34..0.34 half 4.25 kinds -1 n 21
+  s 2136..2136 side - clear 0.89 z 0.42..0.43 half 4.25 kinds -1 n 21
+  s 1080..1080 side + clear 0.89 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s -500..-500 side - clear 0.89 z 0.20..1.33 half 4.4 kinds -1 n 6
+  s 726..726 side + clear 0.89 z 0.38..0.38 half 4.25 kinds -1 n 21
+  s 898..902 side + clear 0.90 z 0.35..0.40 half 4.25 kinds -1 n 42
+  s 622..622 side + clear 0.90 z 0.36..0.37 half 4.25 kinds -1 n 21
+  s 2106..2106 side - clear 0.90 z 0.38..0.38 half 4.25 kinds -1 n 21
+  s 2308..2308 side - clear 0.90 z 0.39..0.40 half 4.25 kinds -1 n 21
+  s 930..930 side + clear 0.90 z 0.35..0.36 half 4.25 kinds -1 n 21
+  s 514..514 side + clear 0.91 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 2374..2374 side - clear 0.92 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 2488..2488 side - clear 0.93 z 0.34..0.34 half 4.25 kinds -1 n 21
+  s 698..698 side + clear 0.93 z 0.35..0.36 half 4.25 kinds -1 n 21
+  s 754..754 side + clear 0.93 z 0.37..0.38 half 4.25 kinds -1 n 21
+  s 856..856 side + clear 0.94 z 0.32..0.32 half 4.25 kinds -1 n 9
+  s 2250..2250 side - clear 0.95 z 0.36..0.36 half 4.25 kinds -1 n 7
+  s 2434..2434 side - clear 0.95 z 0.37..0.38 half 4.25 kinds -1 n 6
+  s 1964..1964 side - clear 0.95 z 0.39..0.39 half 4.25 kinds -1 n 2
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s 2862..2866 side - clear -4.02 zmin 1.67 kinds -1 n 1614
+  s 2874..2876 side + clear -2.88 zmin 1.62 kinds -1 n 1708
+  s 2886..2888 side + clear 0.30 zmin 1.60 kinds -1 n 329
+  s -500..-500 side - clear 0.89 zmin 1.78 kinds -1 n 12
+  s 1988..1988 side - clear 1.10 zmin 1.65 kinds -1 n 35
+  s 2028..2032 side - clear 1.12 zmin 1.66 kinds -1 n 70
+  s 588..588 side + clear 1.12 zmin 1.68 kinds -1 n 35
+  s 2582..2584 side - clear 1.14 zmin 1.66 kinds -1 n 59
+  s 2620..2622 side - clear 1.20 zmin 1.65 kinds -1 n 40
+  s 2008..2008 side - clear 1.22 zmin 1.67 kinds -1 n 35
+  s 2120..2120 side - clear 1.22 zmin 1.71 kinds -1 n 30
+  s 1936..1936 side - clear 1.23 zmin 1.65 kinds -1 n 28
+  s 2160..2160 side - clear 1.24 zmin 1.63 kinds -1 n 22
+  s 2550..2550 side - clear 1.26 zmin 1.67 kinds -1 n 17
+  s 578..578 side + clear 1.27 zmin 1.67 kinds -1 n 14
+  s 2728..2728 side - clear 1.27 zmin 1.66 kinds -1 n 14
+  s 2714..2714 side - clear 1.27 zmin 1.66 kinds -1 n 13
+  s 2174..2174 side - clear 1.28 zmin 1.67 kinds -1 n 10
+  s 2498..2498 side - clear 1.28 zmin 1.67 kinds -1 n 12
+  s 546..546 side + clear 1.28 zmin 1.67 kinds -1 n 9
+  s 1974..1974 side - clear 1.29 zmin 1.66 kinds -1 n 4
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m
+  side - s 2868..2910 half 4.25
+  side - s 2922..3114 half 4.25
+  side + s -134..-92 half 4.25
+  side + s 2922..3114 half 4.25

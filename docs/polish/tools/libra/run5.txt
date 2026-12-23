@@ -1,0 +1,10 @@
+DRIVE {"s":6924.7,"x":0,"kerb":6974.5,"t":293.6,"walls":0,"wl":[],"dmg":0}
+
+RACE hill 1.06 {} {"wl":[3085],"fk":{"s":798.1,"x":5.28,"d":2.89,"qs":800,"qx":-2.89},"way":"hill","her":"harbor","won":true,"t":79.33,"gap":57.1,"delta":1.57,"walls":1}
+RACE harbor 1.06 {} {"wl":[3297],"fk":{"s":798.1,"x":-2.51,"d":8.87,"qs":795,"qx":-8.87},"way":"harbor","her":"hill","won":true,"t":81.67,"gap":17.1,"delta":0.44,"walls":1}
+RACE hill 1.2 {"nob":1,"lift":1} {"wl":[1920],"fk":{"s":798,"x":5.28,"d":2.84,"qs":799.9,"qx":-2.84},"way":"hill","her":"harbor","won":false,"t":84.88,"gap":-185.9,"delta":4.48,"walls":1}
+RACE harbor 1.2 {"nob":1,"lift":1} {"wl":[],"fk":{"s":798.1,"x":-2.52,"d":8.85,"qs":795,"qx":-8.85},"way":"harbor","her":"hill","won":false,"t":85.23,"gap":-335.9,"delta":7.71,"walls":0}
+RACE hill 1 {} {"wl":[3086],"fk":{"s":798,"x":5.26,"d":2.85,"qs":799.9,"qx":-2.84},"way":"hill","her":"harbor","won":true,"t":78.73,"gap":65.4,"delta":1.79,"walls":1}
+RACE harbor 1 {} {"wl":[3298],"fk":{"s":798,"x":-2.5,"d":8.8,"qs":794.9,"qx":-8.8},"way":"harbor","her":"hill","won":true,"t":81.02,"gap":26.5,"delta":0.71,"walls":1}
+MARKS {"fork":770,"jB":2139,"jH":1926,"LB":3582,"LH":3370,"finB":0}
+

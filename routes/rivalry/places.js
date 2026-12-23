@@ -50,19 +50,12 @@ function academy(){
   for(const e of [-1,1]){for(let s=2;s<64;s+=21){const p=at0(s+hsh(s,e)*3,e*(13.5+hsh(e,s)*1.5));broadleaf(p[0],p[1],p[2],13+hsh(s,e+4)*4,hsh(s,e+8)<.7?0:1,{n:64,wide:.40})}
    for(let s=16;s<64;s+=28){const F=frame(s,e*8);post(F(0,0,-.2),F(0,0,.4),.2,IRON,8,.14);post(F(0,0,.4),F(0,0,3.5),.06,IRON,6,.05);post(F(0,0,3.5),F(0,0,4.0),.14,[.8,.8,.75],6,.22,7);post(F(0,0,4),F(0,0,4.3),.27,IRON,6,.03)}
    K.put()}
-  // the gates
-  const g=A.gate;
-  for(const e of [-1,1]){
-   const F=frame(g,e*8.1);box(F,-1.1,-1.1,-.4,1.1,1.1,4.3,WALL,8,1.5);box(F,-1.35,-1.35,4.3,1.35,1.35,4.62,CAP,8,1.5);box(F,-.9,-.9,4.62,.9,.9,4.95,WALL,8,1.5);
-   post(F(0,0,4.95),F(0,0,5.42),.5,IRON,8,.4);post(F(0,0,5.42),F(0,0,6.35),.34,[.9,.86,.7],8,.46,7);post(F(0,0,6.35),F(0,0,6.95),.62,IRON,8,.03);
-   q(F(-.98,-1.13,3.0),F(.98,-1.13,3.0),F(.98,-1.13,2.55),F(-.98,-1.13,2.55),[1,1,1],6,rowUV(0));q(F(.98,1.13,3.0),F(-.98,1.13,3.0),F(-.98,1.13,2.55),F(.98,1.13,2.55),[1,1,1],6,rowUV(0));
-   for(let i=0;i<9;i++){const u=j=>9.2+j*2.6,v=j=>-.045*j*j,a=at0(g+v(i),e*u(i)),b=at0(g+v(i+1),e*u(i+1)),z=.95,n=[0,e>0?1:1,0];
-    for(const off of [-.22,.22])q(add(a,[0,off,z]),add(b,[0,off,z]),add(b,[0,off,-.8]),add(a,[0,off,-.8]),WALL,8,[i*1.75,-.63,i*1.75+1.75,.5]);q(add(a,[0,-.3,z+.1]),add(b,[0,-.3,z+.1]),add(b,[0,.3,z+.1]),add(a,[0,.3,z+.1]),CAP,8,[i*1.75,0,i*1.75+1.75,.4]);for(const off of [-.3,.3])q(add(a,[0,off,z+.1]),add(b,[0,off,z+.1]),add(b,[0,off,z-.03]),add(a,[0,off,z-.03]),CAP,8,[i*1.75,0,i*1.75+1.75,.1]);
-    for(let j=0;j<9;j++){const p=lerp(a,b,j/9);post(add(p,[0,0,z]),add(p,[0,0,2.35]),.022,IRON,4);post(add(p,[0,0,2.35]),add(p,[0,0,2.6]),.05,[.75,.58,.28],4,.005)}for(const h of [1.2,2.2])post(add(a,[0,0,h]),add(b,[0,0,h]),.025,IRON,4)}
-   const L=j=>at0(g-1.2-j,e*(6.7+j*.16));for(let j=0;j<=4.2;j+=.3){const h=3.0+.9*sin(j/4.2*PI*.5);post(add(L(j),[0,0,.15]),add(L(j),[0,0,h]),.025,IRON,4);post(add(L(j),[0,0,h]),add(L(j),[0,0,h+.25]),.055,[.75,.58,.28],4,.005);if(j)for(const z of [.3,1.5,2.7])post(add(L(j-.3),[0,0,z]),add(L(j),[0,0,z]),.028,IRON,4)}
-  }
-  // the school's field: goal posts, a pavilion, the white rail along the road
-  railFence(112,A.gate-12,9.2,2,WHITE);railFence(112,300,-9.2,2,WHITE);
+  // the gates: the shared Front Gates (../shared/gates.js; fix-approaches), the same piers, lanterns, boards, walls and leaves on every page that shows them
+  GATES.front(K.frameAt(at0(A.gate),heading0(A.gate)),{stone:[WALL,8,1.5],cap:CAP,iron:[IRON,5],gilt:[[.75,.58,.28],5],glass:[[.9,.86,.7],7],sign:[6,rowUV(0)]});K.put();
+  // the fork (land.js FORK): a stub of School Hill and a fingerpost in the gore, its arms to the gates, the Cove and the North Bay (GATES.paint, sign rows 16 and 17)
+  K.group({from:200,to:1100,far:900},()=>{GATES.pave(FORK,height0(FORK0),3.6,ground,paved(FORK0)+.6);const g=GATES.gore(FORK,d=>at0(FORK0+d)),p=[g[0],g[1],ground(g[0],g[1])];
+   GATES.sign(p,heading0(FORK0)+PI,heading0(FORK0+g[2]*2),FORK[g[2]][2],rowUV(16),rowUV(17),{wood:[[.92,.90,.84],5]});K.put()});   // its own stretch: the academy's group ends at 700
+  // the school's field: goal posts, a pavilion (fix-approaches: no white rail along the avenue, as on every other page: lawns, maples, redwoods behind)
   {const o=at0(200,66),F0=K.frameAt(o,heading0(200)+.25),F=(u,v,z=0)=>{const p=F0(u,v,0);p[2]=ground(p[0],p[1])+z;return p};
    for(const v of [-46,46]){for(const u of [-2.8,2.8])post(F(u,v,0),F(u,v,9),.07,WHITE,6,.05);post(F(-2.8,v,3),F(2.8,v,3),.05,WHITE,6)}
    const line=(a,b,c,d)=>{const n=12;for(let i=0;i<n;i++){const p=F(mix(a,c,i/n),mix(b,d,i/n),.05),r=F(mix(a,c,(i+1)/n),mix(b,d,(i+1)/n),.05),s=a===c?[.07,0,0]:[0,.07,0];q(sub(p,s),sub(r,s),add(r,s),add(p,s),WHITE,5)}};
@@ -250,7 +243,8 @@ function far(){
   {const O=at0(2690),a0=-1.30,R=4700,F=K.frameAt([O[0]+sin(a0)*R,O[1]+cos(a0)*R,0],a0);for(let i=0;i<46;i++)for(let j=0;j<3;j++){const u=(i-23)*44+(hsh(i,j)-.5)*20,core=exp(-(((u-40)/330)**2)),h=26+hsh(i,j+4)*40+core*(60+230*hsh(j+3,i)**1.4),w=14+hsh(i,j+8)*10,c=mulc([.56,.64,.70],.90+.14*hsh(i,j+2)+.05*j),v=j*60;tower(F,u,v,w,h,c,i*7+j)}
    post(F(60,-4,200),F(60,-4,345),22,[.58,.66,.72],4,1,19);
    // Ascension Bridge, leaving the city to the right
-   const bx=u=>F(640+u,-700+u*.10),T=[300,1250],pale=[.64,.66,.66];for(const t of T){for(const e of [-8,8]){const p=F(640+t+e*.3,-700+t*.1+e);post([p[0],p[1],0],[p[0],p[1],228],7,pale,4,5,19)}for(const h of [70,130,180,222]){const p=bx(t);post([p[0]-9,p[1],h],[p[0]+9,p[1],h],5,pale,4,5,19)}}
+   const bx=u=>F(640+u,-700+u*.10),T=[300,1250],pale=[.74,.36,.26];   // international orange, as on the night pages, a little hazed by the four kilometres of air (was grey)
+   for(const t of T){for(const e of [-8,8]){const p=F(640+t+e*.3,-700+t*.1+e);post([p[0],p[1],0],[p[0],p[1],228],7,pale,4,5,19)}for(const h of [70,130,180,222]){const p=bx(t);post([p[0]-9,p[1],h],[p[0]+9,p[1],h],5,pale,4,5,19)}}
    for(let u=-250;u<1800;u+=50){const p=bx(u),r=bx(u+50);q([p[0],p[1],70],[r[0],r[1],70],[r[0],r[1],60],[p[0],p[1],60],pale,19);const cab=x=>x<T[0]?mix(60,226,max(0,(x+250)/(T[0]+250))**1.3):x>T[1]?mix(226,60,min(1,(x-T[1])/550)**.8):76+150*((x-(T[0]+T[1])/2)/((T[1]-T[0])/2))**2;q([p[0],p[1],cab(u)+4],[r[0],r[1],cab(u+50)+4],[r[0],r[1],cab(u+50)],[p[0],p[1],cab(u)],pale,19)}}
  })
 }

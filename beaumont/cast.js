@@ -44,16 +44,21 @@ const HELMET={off:1,prop:'helmet_rest',model:'f',x:-2.6,y:6.55,z:UZ+.93,h:-PI/2+
 const player=makeChar(START[0],START[1],0,dress('e','eli')),npcs=CAST;
 const ELI=EliActor(Motion.load(DATA.motion.info,b64(DATA.motion.bin).buffer),Motion.body(DATA.motion.body),CROWD.e.info,(x,y)=>floorZ(x,y));player.actor=ELI.actor;SAY.ELI=player;
 // ---------- what people do ----------
-function party(dt){for(const c of COUPLES){if(c.off)continue;const u=clock*c.w,m=c.a;c.h+=c.w*dt;m.h=c.h+.25*sin(clock*.5+c.x);m.x=c.x+.35*sin(u*1.7+c.x)-sin(m.h)*CGAP/2;m.y=c.y+.28*cos(u*1.3+c.y)-cos(m.h)*CGAP/2;together(m,c.b)}
- for(const n of npcs){if(n.off)continue;n.v=0;if(n.route)router(n,dt);else if(n.path)walker(n,dt);else if(n.back!==undefined){const a=angd(n.back,n.h);n.h+=a*ease(3,dt);if(abs(a)<.01)n.back=undefined}}}
+// motion-npc-clubs: the couples move about their own middle (same middle, a third of the old drift) and turn only while the slow dance is stepping (SLOWSTEP), so they do not glide;
+// standing turns (n.back) and walking go through NPC.turn and NPC.walkTo (../people/npcstep.js): a capped, eased turn with steps, along the heading, braking into the point
+const SLOWSTEP=(()=>{const S=CROWD.m,I=S.info,[s,N]=I.clips.slow,FS=S.FS,A=S.ANIM,ft=['Foot.L','Foot.R'].map(n=>I.bone_names.indexOf(n)),at=(f,b)=>{const o=(s+f)*FS+b*12,j=I.bind[b];return [0,4,8].map(r=>A[o+r]*j[0]+A[o+r+1]*j[1]+A[o+r+2]*j[2]+A[o+r+3])};
+ const g=[];for(let f=0;f<N;f++){const q=(f+1)%N;g.push(max(...ft.map(b=>{const a=at(f,b),c=at(q,b);return hypot(a[0]-c[0],a[1]-c[1])})))}const m=g.reduce((a,b)=>a+b,0)/N||1;return u=>min(2.5,g[floor(((u%1)+1)%1*N)%N]/m)})();
+function party(dt){for(const c of COUPLES){if(c.off)continue;const m=c.a,k=SLOWSTEP(m.idle);c.s=(c.s||0)+dt*k;const u=c.s*c.w;c.h+=c.w*dt*k;m.h=c.h+.2*sin(c.s*.5+c.x);m.x=c.x+.12*sin(u*1.7+c.x)-sin(m.h)*CGAP/2;m.y=c.y+.1*cos(u*1.3+c.y)-cos(m.h)*CGAP/2;together(m,c.b)}
+ for(const n of npcs){if(n.off)continue;n.v=0;if(n.route)router(n,dt);else if(n.path)walker(n,dt);else if(n.back!==undefined){if(abs(NPC.turn(n,n.back,dt,{cap:1.8}))<.01)n.back=undefined}}}
 // someone walking a round: steady pace, turning as they go, waiting for whoever stands in the way
-function walker(n,dt){n.pi??=0;n.wait??=2+random()*3;n.sp??=0;const q=n.path[n.pi];let go=0;
+// motion-npc-clubs: the tray walk is their walk clip (n.walkClip), so its steps follow the distance they cover; they brake into each stop and for Eli
+function walker(n,dt){n.pi??=0;n.wait??=2+random()*3;n.sp??=0;n.walkClip='traywalk';const q=n.path[n.pi],ox=n.x,oy=n.y;
  if(n.wait>0){n.wait-=dt;if(n.wait<=0)n.pi=(n.pi+1)%n.path.length}
- else{const dx=q[0]-n.x,dy=q[1]-n.y,d=hypot(dx,dy),h=atan2(dx,dy);const near=hypot(player.x-n.x,player.y-n.y),ah=abs(angd(atan2(player.x-n.x,player.y-n.y),n.h))<1;n.h+=angd(h,n.h)*ease(4,dt);
-  if(d<.12){if(q[2])n.wait=q[2];else n.pi=(n.pi+1)%n.path.length}else go=near<1&&ah?0:min(1,d/.5+.25)}
- n.sp+=((go?.85*go:0)-n.sp)*ease(5,dt);n.x+=sin(n.h)*n.sp*dt;n.y+=cos(n.h)*n.sp*dt;n.z=floorZ(n.x,n.y);n.v=0;play(n,n.sp>.12?'traywalk':'tray')}
+ else{const near=hypot(player.x-n.x,player.y-n.y),ah=abs(angd(atan2(player.x-n.x,player.y-n.y),n.h))<1,held=near<1&&ah,stop=!!q[2];
+  const left=NPC.walkTo(n,q[0],q[1],dt,{pace:held?1e-4:n.tp??=NPC.pace(n,.95),last:stop||held});if(left<(stop?.03:.25)){if(q[2])n.wait=q[2];else n.pi=(n.pi+1)%n.path.length}}
+ n.z=floorZ(n.x,n.y);n.v=hypot(n.x-ox,n.y-oy)/max(dt,1e-4);if(n.wait>0){n.sp=0;n.v=0}play(n,'tray')}
 // someone going somewhere once: n.route, points one after the other, then n.then(n). Walks at n.pace (m/s), up and down stairs
-function go(n,pts,then,o={}){if(n.seated){n.seated=null}n.route=pts.map(p=>p.slice());n.then=then;n.pace=o.pace||1.15;n.ghost=1;n.wait=o.wait||0;n.face=o.face;n.endClip=o.clip;if(n.clip!=='walk'&&!/tray/.test(n.clip))n.keep=n.clip}
-function router(n,dt){if(n.wait>0){n.wait-=dt;return}const q=n.route[0],dx=q[0]-n.x,dy=q[1]-n.y,d=hypot(dx,dy);
- if(d<.06){n.route.shift();if(!n.route.length){n.route=null;n.v=0;n.sp=0;if(n.face!==undefined)n.back=n.face;play(n,n.endClip||(n.keep&&!/sit/.test(n.keep)?n.keep:'idle'));const f=n.then;n.then=null;f&&f(n)}return}
- n.sp=(n.sp||0)+(min(n.pace,d*2.2+.25)-(n.sp||0))*ease(5,dt);n.h+=angd(atan2(dx,dy),n.h)*ease(7,dt);const s=min(d,n.sp*dt);n.x+=dx/d*s;n.y+=dy/d*s;n.z+=(floorZ(n.x,n.y)-n.z)*ease(16,dt);n.v=n.sp;if(n.clip!=='idle'&&n.clip!=='stand')play(n,'idle')}
+function go(n,pts,then,o={}){if(n.seated){n.seated=null}n.route=pts.map(p=>p.slice());n.then=then;n.pace=o.pace||NPC.pace(n);n.ghost=1;n.wait=o.wait||0;n.face=o.face;n.endClip=o.clip;if(n.clip!=='walk'&&!/tray/.test(n.clip))n.keep=n.clip}   // motion-npc-clubs: their own pace unless the beat sets one
+function router(n,dt){if(n.wait>0){n.wait-=dt;return}const q=n.route[0],last=n.route.length===1,ox=n.x,oy=n.y,left=NPC.walkTo(n,q[0],q[1],dt,{pace:n.pace,last});   // motion-npc-clubs: along the heading, braking into the last point
+ n.z+=(floorZ(n.x,n.y)-n.z)*ease(16,dt);n.v=hypot(n.x-ox,n.y-oy)/max(dt,1e-4);if(n.clip!=='idle'&&n.clip!=='stand')play(n,'idle');
+ if(left<(last?.015:.12)){n.route.shift();if(!n.route.length){n.route=null;n.v=0;n.sp=0;if(n.face!==undefined)n.back=n.face;play(n,n.endClip||(n.keep&&!/sit/.test(n.keep)?n.keep:'idle'));const f=n.then;n.then=null;f&&f(n)}}}

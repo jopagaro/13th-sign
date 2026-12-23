@@ -57,7 +57,9 @@ function schoolByDay(place={}){
  K.q4=(A,B,C,D,a,b,c,d,col,k)=>{const f=.10+.12*hsh(round(A[0]),round(A[1]));own.q4(T(A),T(B),T(C),T(D),a,b,c,d,[0,f*.5,.1,1],1,[0,0,1])};
  K.post=(P,R,r,c,n=6,r2=r,k=0)=>{const col=k===34?GILT:day(c);own.post(T(P),T(R),r,tone?tone(col,5):col,n,r2,5)};
  K.lamp=K.glow=()=>{};
+ const TR=typeof TREES!=='undefined';if(TR){TREES.place=T;TREES.defer=true}   // fix-trees: the school's redwoods wait until K is this road's own again (else T is applied twice)
  try{schoolGrounds(place.o?{front:true,...place}:{front:true,split:-118,lane:90,...place})}finally{Object.assign(K,own);delete K.lamp;delete K.glow}
+ if(TR)TREES.flush();
  // the cars Keep Up parks there: its street cars are the night's; the same places, this road's meshes. The first two bays are Charlie's and Sebastian's,
  // and their cars are on the road this morning
  if(typeof PARKED!=='undefined')PARKED.splice(cars).forEach((c,i)=>{if(i<2&&!place.o)return;const q=T(c.p);PARKED.push({mesh:['saloon','offroad','saloon','saloon','offroad'][i%5],paint:PAINTS[['silver','green','grey','black','navy'][i%5]],q,M:mm(tr(q),rz(-c.h-turn)),s:-40})});

@@ -63,13 +63,13 @@ function talkLines(lines,opts){return talk(lines.filter(l=>l.text||l.cue).map(l=
 // other way, and drives Eli and Charlie out of Ellery Cove: it ends with the two cars rolling on at 11 m/s, Charlie 18 m behind, the camera turned to the
 // water on the left of Eli's car. This page begins there (ROLL): the same look over the water (seaView), the cars rolling on, and the camera comes down behind him.
 // (KERB, PULLOUT and the walk up to the cars below are the old start at a kerb; the step no longer begins there.)
-const ROLL={s:-1022,v:11,gap:18,eliX:1.6,charlieX:1.9,secs:4.6};
+const ROLL={s:-3322,v:11,gap:18,eliX:1.6,charlieX:1.9,secs:4.6};
 // the first picture, as the Regents page's last (SEA there): out over the shore, down on open water to the left of the car, no land and no far shore in it.
 // [back, side (left negative), eye over the sea, yaw from the road (left negative), pitch, lens]; the eye's height is over the sea, not the road
 const SEA={back:3,side:-40,z:20,yaw:-1.45,pitch:-.5,f:34};
 const seaView=()=>{const S=SEA,s=r.s-S.back,x=r.x+S.side,d=40,pos=at(s,x,0),look=at(s+d*cos(S.yaw)*cos(S.pitch),x+d*sin(S.yaw)*cos(S.pitch),0);pos[2]=S.z;look[2]=S.z+d*sin(S.pitch);return {pos,look,f:S.f}};
-const KERB={eli:[-1024,3.5],charlie:[-1012,3.5]},KERBVIEW={pos:at(-1037,-1.2,2.3),look:at(-1010,2.6,1.0),f:42};
-const PULLOUT=[[-1024,3.5],[-1022,3.3],[-1019.5,2.4],[-1017,1.4],[-1013,1.0],[-1006,1.1],[-996,1.6]];
+const KERB={eli:[-3324,3.5],charlie:[-3312,3.5]},KERBVIEW={pos:at(-3337,-1.2,2.3),look:at(-3310,2.6,1.0),f:42};   // (polish v2: Ellery Cove is 2300 m further back)
+const PULLOUT=[[-3324,3.5],[-3322,3.3],[-3319.5,2.4],[-3317,1.4],[-3313,1.0],[-3306,1.1],[-3296,1.6]];
 const chaseView=()=>({pos:at(r.s-6.6,r.x*.8,2.2),look:at(r.s+12,r.x*.9,1.0),f:45.4});     // where the kit's own camera settles behind the car
 const ARRIVE={red:[[-62,1.0],[-50,-5.6],[-40,-12.8],[-30,-16.4],[-17,-16.6],[-11.6,-17.6],[-8.6,-20.4],[-8.2,-22.9]],charlie:[[-62,1.0],[-50,-5.6],[-40,-12.8],[-30,-16.4],[-20,-16.6],[-14.8,-17.6],[-11.8,-20.4],[-11.4,-22.9]]};
 // a path of [s, x] points, sampled every 10 cm: s, x and heading at each, and its length
@@ -465,6 +465,13 @@ function walkCam(){
    for(const k of [dir+PI+.85*sg,dir+PI-.85*sg,dir+PI/2*sg,dir-PI/2*sg,dir+PI]){const cs=m[0]-cos(k)*R,cx=m[1]-sin(k)*R;if(open(cs,cx)){ang=k;break}}
    W.tA=W.tA===undefined?ang:W.tA+wrap(ang-W.tA)*.03;const pos=at(m[0]-cos(W.tA)*R,m[1]-sin(W.tA)*R,zAt(e.s,e.x)+(low?2.45:1.75)),look=at(m[0],m[1],zAt(e.s,e.x)+(low?.85:1.35));return {pos,look,f:low?44:40}}}
  W.tA=undefined;
+ // fix-clipping: in along the line from him to where the camera would be when it meets an umbrella's pole (the deck's other things are lower than
+ // the eye; the pool house is kept off below); in at once, back out slowly. Under an umbrella (its valance hangs from 1.86 m over the deck, a table's
+ // from 2.0) the eye goes down to 1.55 m instead of through the canvas
+ {const d=[cos(A),sin(A)],Dm=D,poles=[...SOL.brellas,...SOL.tables];for(let t=.3;t<=Dm+.31;t+=.15){const qs=e.s-d[0]*t,qx=e.x-d[1]*t;if(poles.some(([s,x])=>hypot(qs-s,qx-x)<.3)){D=max(.7,t-.35);break}}
+  W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*.035;D=W.camD;const cs=e.s-d[0]*D,cx=e.x-d[1]*D;
+  for(const [s,x,R] of [...SOL.brellas.map(([s,x])=>[s,x,1.6]),...SOL.tables.map(([s,x])=>[s,x,2.0])])if(hypot(cs-s,cx-x)<R+.35)Hc=min(Hc,1.55)}
+ W.camH=W.camH===undefined?Hc:W.camH+(Hc-W.camH)*.08;Hc=W.camH;
  // never inside the pool house: by its wall (the cabins) the camera stays on the deck side
  const d=[cos(A),sin(A)],cx=e.x-d[1]*D,cs=cx<-28.4&&cx>-58.6?max(e.s-d[0]*D,-39.5):e.s-d[0]*D,pos=at(cs,cx,zAt(e.s,e.x)+Hc),look=at(e.s+d[0]*2.2,e.x+d[1]*2.2,zAt(e.s,e.x)+1.15);
  // over the deck's edge the camera rises instead of sinking into the parking

@@ -5,10 +5,11 @@ const POLEWOOD=[.60,.52,.44],WIRE=[.09,.09,.09],GULLW=[1.22,1.22,1.18],GULLG=[.7
 function scenery(){poles();farm();oldGrowth();verges();bayBoats();quayLife();crabPotDress();signsAlong();streetLife()}
 
 // ----- telephone and power poles: landward side from the farm down; through the village on the kerb, the wires over the pavement -----
+const POLES_AT=[];   // [s,x] of the village poles in the kit's old metres: people.js blocks() makes them solid
 function poles(){
  const {post,box,group}=K,P=[];
  for(let s=3030;s<4985;){const vil=s>A.village-30,x=vil?8.45:11.4+hsh(s,4)*1.2;
-  if(!(abs(s-A.fin)<6||abs(s-CRABPOT.table[0])<10)){const p=at0(s,x);p[2]=vil?height0(s)+.14:ground(p[0],p[1])-.2;const ok=vil||gNear>6.5;if(ok)P.push([s,p])}
+  if(!(abs(s-A.fin)<6||abs(s-CRABPOT.table[0])<10)){const p=at0(s,x);p[2]=vil?height0(s)+.14:ground(p[0],p[1])-.2;const ok=vil||gNear>6.5;if(ok){P.push([s,p]);if(vil)POLES_AT.push([s,x])}}
   s+=vil?38+hsh(s,5)*6:46+hsh(s,5)*10}
  group({from:2480,far:650},()=>{
   const top=[];P.forEach(([s,p],i)=>{const F=K.frameAt(p,heading0(s)+(hsh(i,8)-.5)*.06),lean=(hsh(i,9)-.5)*.12;

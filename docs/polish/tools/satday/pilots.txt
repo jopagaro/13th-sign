@@ -1,0 +1,4 @@
+routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=cancer|p-cancer|{"times":[3],"pilot":"routes/cancer/pilot.js","drive":[0.5,1.0]}
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard-road|p-taurus|{"times":[3],"pilot":"routes/taurus/pilot.js","drive":[0.5,1.0]}
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|p-sag|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[0.5,1.0]}
+routes/keep-up/The-13th-Sign-Keep-Up.html#alone&m=friday&s=keep-up|p-ku|{"times":[12],"pilot":"routes/keep-up/pilot.js","drive":[0.5,1.0]}

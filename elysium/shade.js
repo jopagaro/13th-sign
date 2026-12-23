@@ -8,7 +8,7 @@ uniform vec4 L[NL];uniform vec4 LC[NL];uniform vec4 DL[ND];uniform ivec2 cnt;uni
 float flz(vec3 w){return w.y<-4.3?-.15:0.;}
 float hmz(vec2 p){return 2.3-2.4*textureLod(hm,(p-vec2(${HM[0].toFixed(2)},${HM[1].toFixed(2)}))/vec2(${HM[2].toFixed(2)},${HM[3].toFixed(2)}),0.).r;}
 // the light that is everywhere: in the club white cloth throws it back from all sides, out in the street it is the sky's and the lamps'
-vec3 amb(vec3 N){return mix(vec3(.80,.86,.92)*AMBI.x,vec3(.84,.86,.96)*AMBI.y,.5+.5*N.z)*.62;}
+vec3 amb(vec3 N){return mix(vec3(.92,.82,.68)*AMBI.x,vec3(.86,.82,.80)*AMBI.y,.5+.5*N.z)*.62;}   // (polish 23 Dec) warm: the white cloth throws back 2700 K light
 float occ(vec3 w,vec3 N){if(w.z>2.2)return 1.;vec2 p=w.xy+N.xy*.07;float a=0.;for(int i=0;i<8;i++){float t=float(i)*2.399,q=i<4?.09:.26;a+=smoothstep(.03,.30,hmz(p+vec2(cos(t),sin(t))*q)-w.z)*(i<4?.15:.10);}return 1.-a*mix(.55,.95,max(N.z,0.));}
 float keysh(vec3 w,vec3 N){if(KEY.w<.5||w.z>2.1)return 1.;vec3 p=w+N*.06,d=KEY.xyz-p;p+=d*SELF/length(d);float top=min(1.,(2.25-p.z)/max(d.z,.05)),s=0.,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
  for(int i=0;i<14;i++){float t=(float(i)+j)/14.;t=t*t*(top-.004)+.004;vec3 q=p+d*t;s=max(s,smoothstep(0.,.03+.35*t,hmz(q.xy)-q.z));}return 1.-.88*s;}
@@ -18,11 +18,11 @@ vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0
  float ds=-1.;
  for(int i=0;i<cnt.y;i++){vec3 l=DL[i].xyz-w;if(l.z<=0.)continue;float r2=dot(l,l);l*=inversesqrt(r2);float a=DL[i].w*smoothstep(.70,.94,l.z)/(1.+r2*.16);if(a<.004)continue;
   if(ds<0.){ds=1.;if(w.z<2.){vec2 p=w.xy+N.xy*(.08+SELF*.6);ds-=.22*(smoothstep(.04,.2,hmz(p)-w.z)+smoothstep(.04,.2,hmz(p+vec2(.06,.02))-w.z)+smoothstep(.04,.2,hmz(p-vec2(.06,.02))-w.z)+smoothstep(.04,.2,hmz(p+vec2(-.02,.06))-w.z));}}a*=ds;
-  vec3 c=vec3(1.,.90,.80);d+=c*a*max(dot(N,l)*.8+.2,0.);sp+=c*a*pow(max(dot(N,normalize(l+V)),0.),sh);}
+  vec3 c=vec3(1.,.76,.50);d+=c*a*max(dot(N,l)*.8+.2,0.);sp+=c*a*pow(max(dot(N,normalize(l+V)),0.),sh);}
  return d;}
 // the picture's own colour: a pale haze in the club (the fog off the water), the night's blue out in the street; then the tone curve
 uniform float HAZE;
-vec3 grade(vec3 c,vec3 w,vec3 eye){float dd=length(eye-w);bool o=w.y<-.05&&eye.y<.5;float f=1.-exp(-dd*(o?.028:.016));c=mix(c,o?vec3(.030,.038,.070):vec3(.34,.37,.43)*HAZE,f);
+vec3 grade(vec3 c,vec3 w,vec3 eye){float dd=length(eye-w);bool o=w.y<-.05&&eye.y<.5;float f=1.-exp(-dd*(o?.028:.016));c=mix(c,o?vec3(.030,.036,.062):vec3(.40,.34,.27)*HAZE,f);
  c=1.-exp(-c*1.42);c=pow(c,vec3(1.04,1.0,.96));c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.9);return mix(c,c*c*(3.-2.*c),.30);}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
 uniform mat4 vp;uniform vec4 hg;out vec3 w,n;out vec2 uv;flat out int k;invariant gl_Position;
@@ -34,7 +34,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),
 float fbm(vec2 p){return .5*vn(p)+.25*vn(p*2.1)+.125*vn(p*4.3)+.0625*vn(p*8.7);}
 // what a polished surface sees: in the club pale floor, the band of white cloth and the cove's light, the dark dome; outside the wet night
 vec3 env(vec3 R){float u=R.z;if(w.y<-.05){vec3 c=mix(vec3(.01,.012,.02),vec3(.05,.06,.10),smoothstep(-.4,.1,u));c+=vec3(1.,.62,.3)*.35*pow(max(0.,1.-abs(u-.12)*5.),6.);return c;}
- vec3 c=mix(vec3(.16,.17,.18),vec3(.62,.64,.66),smoothstep(-.6,.05,u));c=mix(c,vec3(.02,.03,.07),smoothstep(.30,.62,u));c+=vec3(.75,.85,1.)*.55*pow(max(0.,1.-abs(u-.30)*7.),4.);return c*dimK;}
+ vec3 c=mix(vec3(.18,.15,.12),vec3(.68,.60,.50),smoothstep(-.6,.05,u));c=mix(c,vec3(.02,.03,.07),smoothstep(.30,.62,u));c+=vec3(1.,.80,.52)*.55*pow(max(0.,1.-abs(u-.30)*7.),4.);return c*dimK;}
 const vec3 CP[11]=vec3[11](vec3(.86,.83,.77),vec3(.02,.018,.018),vec3(.13,.08,.05),vec3(.93,.91,.86),vec3(.45,.55,.48),vec3(.5,.24,.12),vec3(.42,.07,.06),vec3(.05,.07,.16),vec3(.8,.74,.6),vec3(.52,.36,.20),vec3(.95,.92,.84));
 const vec2 RC=vec2(${RC[0].toFixed(2)},${RC[1].toFixed(2)});
 // the stars on the dome: the projector stands over the middle of the pool; its picture (paintSky) is looked up by direction from there, turned with the night
@@ -51,30 +51,42 @@ void main(){
  if(dot(vec4(w,1.),clip)<0.)discard;if(mode==3){frag=vec4(0.,0.,0.,1.);return;}
  vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;
  float al=abs(N.x)>.5?w.y:w.x,nv=max(dot(V,N),0.),fr=pow(1.-nv,4.);vec2 q=vec2(al,w.z);vec3 base=vec3(.5),emit=vec3(0.),refl=vec3(0.),sc=vec3(1.);float gloss=0.,sh=24.,sheen=0.,alpha=1.;
- if(k==60){vec2 p=w.xy;float s=fbm(p*3.1),sp=step(.82,h(floor(p*90.)));base=vec3(.80,.80,.785)*(.93+.08*s)-sp*.12;vec2 c=fract(p/1.2);float j=min(min(c.x,1.-c.x),min(c.y,1.-c.y));base*=1.-.10*smoothstep(.006,.0,j*1.2);   // white terrazzo in big squares
+ if(k==60){vec2 p=w.xy;float s=fbm(p*3.1),sp=step(.82,h(floor(p*90.)));base=vec3(.82,.785,.72)*(.93+.08*s)-sp*.12;vec2 c=fract(p/1.2);float j=min(min(c.x,1.-c.x),min(c.y,1.-c.y));base*=1.-.10*smoothstep(.006,.0,j*1.2);   // white terrazzo in big squares
   gloss=.55;sh=90.;if(mode==2)alpha=.10+.38*pow(1.-nv,3.);else refl=env(reflect(-V,N))*(.02+.25*fr);}
  else if(k==61){vec2 p=w.xy;vec2 g=vec2(fbm(p*1.7+tm*.07),fbm(p*1.7-tm*.06+3.1))-.5;N=normalize(vec3(g*.10,1.));nv=max(dot(V,N),0.);fr=pow(1.-nv,5.);   // the water: still, a little stirred
   float r=length(p-RC),cs=pow(abs(sin(fbm(p*2.6+tm*.12)*9.)),6.);base=mix(vec3(.010,.05,.06),vec3(.03,.14,.17),smoothstep(3.,.0,r))*.8;emit=vec3(.06,.26,.32)*(.40+.55*cs)*(r<3.2?1.:.55);
   gloss=1.6;sh=400.;if(mode==2)alpha=.38+.5*fr;else refl=env(reflect(-V,N))*(.05+.6*fr);}
  else if(k==62){float ang=atan(w.y-RC.y,w.x-RC.x);bool wl=abs(N.z)<.5&&w.y>2.4;float x=wl?ang*${RR.toFixed(2)}:al;vec3 t=wl?vec3(-sin(ang),cos(ang),0.):vec3(1.,0.,0.);   // white cloth hung in folds
-  float ph=x*11.+1.7*sin(x*2.3)+.6*sin(w.z*.7),f=sin(ph),f2=sin(x*27.+2.*sin(x*5.1));base=vec3(.90,.89,.875)*(.80+.13*f+.05*f2);if(abs(N.z)<.5)N=normalize(N+t*.35*cos(ph));
-  emit=vec3(.92,.95,1.)*.075*dimK*(1.-.4*f)*smoothstep(4.3,.5,w.z);sheen=.35;gloss=.06;sh=8.;}
+  float ph=x*11.+1.7*sin(x*2.3)+.6*sin(w.z*.7),f=sin(ph),f2=sin(x*27.+2.*sin(x*5.1));base=vec3(.93,.86,.76)*(.80+.13*f+.05*f2);if(abs(N.z)<.5)N=normalize(N+t*.35*cos(ph));
+  // (polish 23 Dec) gold uplights at the foot of the cloth every 18 degrees (hall.js puts the brass cans there): a pool of light opening up the folds
+  float up=0.;if(wl){float t2=(ang<0.?ang+6.2831853:ang)/6.2831853*20.,dx=(fract(t2)-.5)*3.016,wd=.2+.24*w.z;up=exp(-dx*dx/(wd*wd))*(1.3/(1.+w.z*.5))*smoothstep(4.25,2.6,w.z)*smoothstep(0.,.12,w.z);}
+  emit=(vec3(1.,.60,.24)*.62*up*(.72+.28*f)+vec3(1.,.80,.58)*.05*(1.-.4*f)*smoothstep(4.3,.5,w.z))*dimK;sheen=.5;gloss=.08;sh=8.;}
  else if(k==63){base=vec3(.010,.012,.028);emit=stars(w);gloss=.05;}
  else if(k==64){emit=tank(w,V);base=vec3(0.);refl=env(reflect(-V,N))*(.03+.4*fr);gloss=1.;sh=300.;}
- else if(k==65){base=vec3(.86,.855,.84);gloss=1.;sh=110.;refl=env(reflect(-V,N))*(.03+.45*fr);}
- else if(k==66){vec2 p=w.xy;float pud=smoothstep(.45,.75,fbm(p*.35+2.)),g=vn(p*40.);base=vec3(.045,.045,.05)*(.8+.4*g)*(1.-.5*pud);gloss=mix(.5,1.6,pud);sh=mix(60.,500.,pud);
-  if(mode==2)alpha=.18+.5*pud*(.3+.7*pow(1.-nv,2.));else refl=env(reflect(-V,N))*(.05+.6*fr)*(.3+pud);}
+ else if(k==65){base=vec3(.89,.85,.79);gloss=1.;sh=110.;refl=env(reflect(-V,N))*(.03+.45*fr);}
+ else if(k==66){vec2 p=w.xy;float pud=smoothstep(.45,.75,fbm(p*.35+2.)),g=vn(p*40.);base=vec3(.065,.062,.065)*(.8+.4*g)*(1.-.45*pud);gloss=mix(.5,1.6,pud);sh=mix(60.,500.,pud);
+  if(mode==2)alpha=.08+.48*pud*(.3+.7*pow(1.-nv,2.));else refl=env(reflect(-V,N))*(.05+.6*fr)*(.3+pud);}
  else if(k==67){vec2 p=w.xy/.6;vec2 c=fract(p);float j=min(min(c.x,1.-c.x),min(c.y,1.-c.y));base=vec3(.34,.33,.31)*(.85+.25*h(floor(p)))*(1.-.4*smoothstep(.03,.0,j));gloss=.35;sh=40.;if(mode==2)alpha=.06+.2*pow(1.-nv,3.);}
  else if(k==68){float r=step(.97,fract(w.z/.62));base=vec3(.62,.60,.56)*(.9+.12*fbm(w.xz*1.3))*(1.-.3*r);gloss=.15;sh=20.;emit=vec3(1.,.88,.72)*.05*smoothstep(7.,0.,w.z)*(.7+.3*sin(w.x*.8));}
- else if(k==69){emit=vec3(.80,.90,1.)*2.4;base=vec3(0.);}
+ else if(k==69){emit=vec3(1.,.78,.52)*2.3;base=vec3(0.);}
  else if(k==71){vec2 c=vec2(w.x/1.7,w.z/2.6),f=fract(c),i=floor(c);float lit=step(.55,h(i+vec2(floor(w.x/24.),3.))),win=step(.18,f.x)*step(f.x,.78)*step(.22,f.y)*step(f.y,.7);base=vec3(.06,.06,.07)*(.8+.3*h(vec2(floor(w.x/18.),1.)));
   emit=win*lit*mix(vec3(1.,.62,.28),vec3(.95,.8,.6),h(i))*(.22+.3*h(i+7.));if(win>.5&&lit<.5)base=vec3(.02,.025,.035);}
  else if(k==75){int t=int(uv.y+.5);vec3 ST[8]=vec3[8](vec3(.66,.63,.57),vec3(.62,.58,.5),vec3(.6,.57,.53),vec3(.64,.6,.55),vec3(.56,.53,.48),vec3(.66,.61,.52),vec3(.03,.032,.035),vec3(.12,.13,.16));base=ST[t]*uv.x;
   if(t<6&&abs(N.z)<.3){float cz=w.z/.42,j=step(fract(cz),.07),hh=abs(N.x)>.5?w.y:w.x,jv=step(fract(hh/.95+.5*floor(cz)),.035);base*=(1.-.45*max(j,jv))*(.93+.14*h(vec2(floor(cz),floor(hh/.95+.5*floor(cz)))));}gloss=t==6?.6:.08;sh=t==6?40.:16.;}
- else if(k==76){if(uv.x<.01){base=vec3(.04,.05,.07);gloss=1.;sh=200.;refl=env(reflect(-V,N))*(.05+.5*fr);}else{base=vec3(0.);emit=mix(vec3(1.05,.7,.36),vec3(1.15,.5,.15),uv.y>.75?1.:0.)*uv.x*1.6*(1.+.25*h(floor(w.xz*1.3)));}}
- else if(k==72){vec3 D=normalize(w-eye);float e=max(D.z,0.);emit=mix(vec3(.05,.04,.06),vec3(.004,.006,.016),smoothstep(0.,.5,e))+vec3(.06,.035,.02)*exp(-e*9.);base=vec3(0.);}
+ else if(k==76){if(uv.x<.01){base=vec3(.04,.05,.07);gloss=1.;sh=200.;refl=env(reflect(-V,N))*(.05+.5*fr);}else{base=vec3(0.);emit=mix(vec3(1.05,.7,.36),vec3(1.15,.5,.15),uv.y>.75?1.:0.)*uv.x*2.0*(1.+.25*h(floor(w.xz*1.3)));}}
+ else if(k==72){vec3 D=normalize(w-eye);float e=max(D.z,0.);emit=mix(vec3(.05,.04,.06),vec3(.004,.006,.016),smoothstep(0.,.5,e))+vec3(.06,.035,.02)*exp(-e*9.);base=vec3(0.);
+  // (polish 23 Dec) west down the street: the approach to Ascension Bridge, its lamps climbing north out of sight, the floodlit orange tower's glow behind the club
+  float az=atan(D.y,D.x);if(az<0.)az+=6.2831853;if(az>2.9&&az<3.5){float t=clamp((3.36-az)/.3,0.,1.),le=.012+.07*t*t;
+   emit+=vec3(1.,.62,.28)*pow(max(0.,1.-abs(D.z-le)/.0028),2.)*pow(.5+.5*cos(az*700.),10.)*2.2*step(3.08,az)*step(az,3.36);
+   emit+=vec3(.42,.14,.04)*exp(-pow((az-3.04)/.07,2.))*exp(-e*5.)*.5;}}
  else if(k==73){base=vec3(.44,.43,.41);gloss=.3;sh=30.;}
  else if(k==74){float a_=atan(w.y-RC.y,w.x-RC.x)*${RR.toFixed(2)};base=vec3(.84,.83,.81)*(1.-.6*smoothstep(.012,.0,abs(fract(a_/.62)-.5)-.0));gloss=.4;sh=60.;}
+ else if(k==77){int i=int(uv.x+.5);vec3 BC[6]=vec3[6](vec3(.62,.30,.06),vec3(.12,.36,.12),vec3(.70,.74,.70),vec3(.50,.05,.06),vec3(.08,.18,.45),vec3(.78,.56,.16));vec3 c=BC[i];   // coloured glass, lit from the shelf under it
+  base=c*.2;emit=c*(.22+.6*pow(1.-abs(N.z),2.)*smoothstep(.2,.9,fract(w.z/.45+.2)))*dimK;gloss=2.;sh=220.;refl=env(reflect(-V,N))*(.06+.6*fr);}
+ else if(k==78){int i=int(uv.x+.5);vec3 PC[10]=vec3[10](vec3(.98,.93,.84),vec3(.93,.58,.64),vec3(.85,.62,.22),vec3(.62,.08,.10),vec3(.10,.40,.42),vec3(.58,.45,.72),vec3(.97,.86,.66),vec3(.06,.06,.08),vec3(.16,.30,.12),vec3(.98,.80,.80));base=PC[i];   // party colours: icing, blush, gold, red, teal, lilac, cream, black, leaf, pale pink
+  gloss=uv.y;sh=mix(16.,220.,min(uv.y,1.));refl=env(reflect(-V,N))*uv.y*(.03+.45*fr);if(i==2){base=vec3(.30,.19,.05);refl=env(reflect(-V,N))*vec3(1.,.70,.28)*.9*uv.y;sc=vec3(1.,.82,.5);}
+  if(i==8){float lf=vn(w.xy*38.+w.z*29.);base*=.6+.7*lf;gloss=.15;}if(uv.y>1.1)emit=base*.05*dimK;}
+ else if(k==79){vec3 t=texture(decor,uv).rgb;emit=t*2.4;base=vec3(.02,.018,.015);gloss=.5;sh=60.;}
  else if(k==41){float s=uv.x*61.7,tw=pow(.5+.5*sin(s+dot(V,vec3(31.,47.,23.))+tm*.6),10.),t2=pow(.5+.5*sin(s*1.7+dot(N,V)*9.),3.);emit=vec3(1.,.95,.9)*(.06+1.6*tw+.3*t2);base=vec3(.4,.4,.42);gloss=2.;sh=60.;}
  else if(k==45){base=CP[int(uv.x+.5)];gloss=uv.y*1.1;sh=mix(16.,160.,uv.y);refl=env(reflect(-V,N))*uv.y*(.025+.35*fr);}
  else if(k==38){base=vec3(.30,.19,.05);refl=env(reflect(-V,N))*vec3(1.,.70,.28)*1.3;gloss=2.6;sh=140.;sc=vec3(1.,.82,.5);}
@@ -83,7 +95,7 @@ void main(){
  else if(k==56){base=vec3(.30,.30,.31);refl=env(reflect(-V,N))*vec3(1.35,1.4,1.5)*1.2;gloss=2.4;sh=120.;}
  else if(k==6){emit=vec3(1.,.86,.66)*2.2;base=vec3(0.);}
  float fz=flz(w),ao=1.;bool flr=k==60||k==67||k==66;
- if(k!=63&&k!=69&&k!=72&&k!=6&&k!=52){if(abs(N.z)<.5)ao=.74+.26*smoothstep(0.,.5,w.z-fz);ao*=occ(w,N);}
+ if(k!=63&&k!=69&&k!=72&&k!=6&&k!=52&&k!=79){if(abs(N.z)<.5)ao=.74+.26*smoothstep(0.,.5,w.z-fz);ao*=occ(w,N);}
  vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 col=base*(amb(N)+d)*ao+sp*sc*gloss*ao+emit+refl*ao+base*d*sheen*pow(1.-nv,2.)*ao;
  frag=vec4(grade(col,w,eye),alpha);}`);
 // depth only: the rooms and the furniture first, so that the shaders above run once for each pixel; and the same into the height picture

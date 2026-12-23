@@ -1,6 +1,6 @@
 // ---------- Pembroke's office (Sunday 10:00, ../sunday.js): one panelled room off the cloister, made of the pieces Room 207 is made of ----------
 // opening/sunday/patch.py puts this in place of Room 207's furniture in a second copy of the room's code. Room coordinates from the south-west corner, as 207's:
-// 5.4 m across (x), 6.4 m deep (y), the window in the south wall (it looks out on the Headmaster's own court), two doors in the north wall onto the cloister:
+// 5.4 m across (x), 6.4 m deep (y), the window in the south wall (it looks north over the Kitchen Court, where the service lane brings cars round behind the north range: docs/CAMPUS.md), two doors in the north wall onto the cloister:
 // his door in the middle (x 2.7) and the side door (x 4.05). Seen mostly from under the desk: the shoes, the rug and its border, the fringe, the feet of things.
 const SXD=4.05,SHW=.40,STOP=1.95,MHW=.46,MTOP=2.1,ORB=(x0,y0,x1,y1)=>[x0+OX,y0,x1+OX,y1];
 // a wall in the room's own way (wallrun), with any number of openings: [from, to, sill, head]

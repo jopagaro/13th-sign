@@ -1,0 +1,23 @@
+[
+ {
+  "page": "routes/libra/The-13th-Sign-Libra.html",
+  "hash": "alone&m=saturday&s=libra-race",
+  "pre": "new Promise(r=>setTimeout(r,4000))",
+  "shots": [
+   {
+    "name": "13-signal-hill-houses",
+    "S": 6500,
+    "cam": "(()=>{const P=RACE.hillPts,a=P[250],b=P[330];return {eye:[a[0],a[1],a[2]+2.2],at:[b[0],b[1],b[2]+4],f:55}})()",
+    "wait": 3500,
+    "info": "({p:RACE.hillPts[250],L:RACE.hillPts.length,cur:curS,eye,LINE:LINE===RACE.LB?'LB':LINE===RACE.LH?'LH':String(LINE)})"
+   },
+   {
+    "name": "14-signal-hill-aerial",
+    "S": 6500,
+    "cam": "(()=>{const P=RACE.hillPts,a=P[150],b=P[450];return {eye:[a[0]-150,a[1]-60,a[2]+110],at:[b[0],b[1],b[2]],f:55}})()",
+    "wait": 3500,
+    "info": "({cur:curS,eye})"
+   }
+  ]
+ }
+]

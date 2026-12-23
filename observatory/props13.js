@@ -42,7 +42,8 @@ function Props13(gl,D,o={}){
   const VV=VZ[q.zone??o.zone()]??=[],ti=q.tint||[0,0,0,0];
   for(const i of m.i){const a=rot([p[i*3]*s,p[i*3+1]*s,p[i*3+2]*s]),b=rot([n[i*3],n[i*3+1],n[i*3+2]]),w=[a[0]+x,a[1]+y,a[2]+z];for(let k=0;k<3;k++){lo[k]=min(lo[k],w[k]);hi[k]=max(hi[k],w[k])}VV.push(w[0],w[1],w[2],b[0],b[1],b[2],t[i*3],t[i*3+1],t[i*3+2],...ti)}
   const it={name,x,y,z,h,s,e,lo,hi,tris:m.i.length/3};placed.push(it);
-  const floor=e.anchor==='floor',solid=q.solid??(floor&&z<.05&&hi[2]-lo[2]>.25);
+  let fz0=0;try{fz0=FLOORZ}catch(_){}   // (fix-clipping) a floor piece on the floor being built (the page's FLOORZ, e.g. Beaumont's dining room at 0.3) is solid too, not only at z 0
+  const floor=e.anchor==='floor',solid=q.solid??(floor&&abs(z-fz0)<.05&&hi[2]-lo[2]>.25);
   // the piece's own turned footprint and height: people are pushed out of it (push) and the camera keeps clear of it (blocks)
   if(q.solid!==false&&hi[2]-lo[2]>.12&&e.anchor!=='wall'){const cx=(e.min[0]+e.max[0])/2*s,cy=(e.min[1]+e.max[1])/2*s,k=q.foot??1;
    solids.push({x:x+c*cx+sn*cy,y:y-sn*cx+c*cy,c,s:sn,hx:(e.max[0]-e.min[0])/2*s*k,hy:(e.max[1]-e.min[1])/2*s*k,z0:lo[2],z1:hi[2],walk:solid,round:!!q.round,name})}

@@ -1,0 +1,4 @@
+[{"name":"drive","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage","settle":3000,"actions":[
+["eval","new Promise(res=>{const t0=performance.now();let log=[];const iv=setInterval(()=>{try{const v=CAR.v,dx=2.2-CAR.x;action={gas:v<15?1:0,brake:0,left:max(0,-dx*.4+CAR.a*2)+1e-4,right:max(0,dx*.4-CAR.a*2)+1e-4};if(((performance.now()-t0)/1000|0)%10===0&&log.length<(performance.now()-t0)/10000)log.push([CAR.s|0,CAR.x.toFixed(1),v.toFixed(1),W.ph]);if(W.ph!=='drive'||W.parking||performance.now()-t0>150000){clearInterval(iv);action={};res({s:CAR.s,x:CAR.x,ph:W.ph,parking:W.parking,t:(performance.now()-t0)/1000,log})}}catch(e){clearInterval(iv);res(String(e))}},30)})"],
+["shot","60-arrive"],["sleep",9000],["eval","[W.ph,W.beat,CAR.s,CAR.x,STORY?STORY.S.time.get():0]"],["shot","61-parked"],
+["eval","(async()=>{beat('door-talk');return 1})()"],["sleep",4000],["shot","62-door"]]}]

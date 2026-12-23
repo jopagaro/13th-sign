@@ -1,0 +1,18 @@
+[
+{
+"name": "vi-push",
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-gates",
+"wait": 6000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{window.__cam={P:[M.lodge+57-41,9,5.5],L:[M.lodge+57-55,1.5,.4],f:62};return 1})();JSON.stringify({ph:W.ph})",
+"steps": [
+{
+"at": 3000,
+"js": "(()=>{const C=(X,Y)=>[M.lodge+57+Y,X],[bs,bx]=C(4.2,-46.6);Object.assign(VB,{s:bs,x:bx,a:0,parked:1,up:1});HELMET.on=0;W.vera.hide=0;W.push=typeof CARPATH==='object'?{M:CARPATH.manoeuvre([{pts:[[bs,bx],...CARPATH.arc(bs,bx,0,2.0,PI,-1),C(1.5,-56.5),C(1.2,-61),C(3.4,-66.5),C(5.6,-71)],top:1.05,acc:.6,brake:.8}],{s:bs,x:bx,a:0,v:0,odo:0},{wb:1.43,maxSteer:2.8,rate:9})}:{d:0,P:pushTrail([[bs,bx],C(3.2,-51),C(1.5,-56.5),C(1.2,-61),C(3.4,-66.5),C(5.6,-71)])};return 1})()"
+}
+],
+"frames": 110,
+"every": 250,
+"probe": "[W.ph,+VB.s.toFixed(2),+VB.x.toFixed(2),+(VB.a||0).toFixed(3),W.push&&W.push.done?1:0]",
+"probeEvery": 2
+}
+]

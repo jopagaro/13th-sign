@@ -1,0 +1,26 @@
+== cancer (race) S -1080..4142 finish 4040  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s 1896..1914 side - clear -4.90 z 0.20..0.60 half 4.9 kinds -1 n 164
+  s 1982..2030 side - clear -4.89 z 0.40..1.26 half 4.9 kinds -1 n 505
+  s 2126..2148 side - clear -4.89 z 0.18..0.56 half 4.9 kinds -1 n 279
+  s 1970..2024 side + clear -4.89 z 0.40..1.26 half 4.9 kinds -1 n 283
+  s 2122..2134 side + clear -4.85 z 0.20..1.35 half 4.9 kinds -1 n 461
+  s 1904..1918 side + clear -4.83 z 0.19..1.35 half 4.9 kinds -1 n 372
+  s 1960..1968 side - clear -3.92 z 0.40..1.21 half 4.9 kinds -1 n 16
+  s 1924..1926 side + clear 0.59 z 0.18..0.69 half 4.9 kinds -1 n 5
+  s 300..300 side - clear 0.68 z 0.40..0.75 half 4.55 kinds -1 n 7
+  s -858..-858 side - clear 0.69 z 0.54..0.89 half 4.55 kinds -1 n 4
+  s 1574..1574 side + clear 0.88 z 0.20..0.45 half 4.55 kinds -1 n 3
+  s 2118..2118 side - clear 0.92 z 0.44..0.44 half 4.9 kinds -1 n 2
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s 1936..2018 side - clear -4.90 zmin 1.74 kinds -1 n 674
+  s 1942..2016 side + clear -4.90 zmin 1.74 kinds -1 n 644
+  s 2070..2084 side + clear -4.89 zmin 2.54 kinds -1 n 207
+  s 2074..2086 side - clear -4.89 zmin 2.54 kinds -1 n 207
+  s 2130..2130 side + clear 0.41 zmin 1.65 kinds -1 n 215
+  s 1910..1910 side + clear 0.45 zmin 1.65 kinds -1 n 215
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m
+  side - s 2156..4138 half 4.9
+  side + s 1888..1906 half 4.9
+  side + s 2136..4138 half 4.9

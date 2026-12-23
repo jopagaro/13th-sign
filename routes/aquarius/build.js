@@ -33,7 +33,7 @@ function signs(){
  bd(2,'#7d2a20','#f6ead2');fit('THE  CRAB  POT   \u00b7   CHOWDER',512,2*H+64,'bold 56px Georgia',940);
  bd(3,'#4a3322','#f1e2bd');fit('VISTA  POINT',512,3*H+48,'bold 62px Georgia',940);fit('TURNOUT  300  FT     \u00b7     SLOW  VEHICLES',512,3*H+98,'bold 28px Arial',940);
  bd(4,'#4a3322','#f1e2bd');fit('BLACKWOOD  SUMMIT',512,4*H+48,'bold 62px Georgia',940);fit('ELEV  814  FT     \u00b7     ELLERY  COVE  6  MI',512,4*H+98,'bold 28px Arial',940);
- bd(5,'#e9e6df','#26364a');fit('PIER  NINE  \u00b7  MARINE  &  MACHINE',512,5*H+48,'bold 56px Arial',960);fit('DELIVERIES  AT  THE  REAR     \u00b7     NO  PARKING',512,5*H+98,'bold 26px Arial',940);
+ bd(5,'#23463c','#f1e9d2');fit('THE  BOATYARDS',512,5*H+50,'bold 60px Georgia',960);fit('HAUL-OUT   \u00b7   CHANDLERY   \u00b7   AKIYAMA  MOTO   \u2190',512,5*H+100,'bold 26px Arial',940);
  for(const [i,t,bg,fg] of [[8,'OYSTERS  \u00b7  ONE DOLLAR','#f4ead0','#7a2a20'],[9,'HOT  CHOWDER','#24506b','#f6ead2'],[10,'APPLE  CIDER','#7a2f1e','#f6e2b0'],[11,'THE  HARBOR  INN','#1d3140','#e9d6a4'],[12,'SMOKED  SALMON','#f0e6cc','#23463c'],[13,'BAIT  &  TACKLE','#e9dfc8','#1f3a5a'],[14,'KETTLE  CORN','#c9952c','#2a1a10'],[15,'ELLERY  COVE  \u00b7  POP. 640','#2c5a44','#f2ecd8']]){bd(i,bg,fg);fit(t,512,i*H+64,'bold 58px Georgia',940)}
  bd(7,'#f1e9d4','#1f4a63');fit('ELLERY COVE OYSTER FAIR',512,7*H+46,'bold 62px Georgia',960);fit('SATURDAY  &  SUNDAY     \u00b7     OCTOBER  14  \u2013  15',512,7*H+98,'bold 30px Arial',940);
  const tile=(j,f)=>{g.save();g.translate(j*H,6*H);g.beginPath();g.rect(0,0,H,H);g.clip();f();g.restore()},Y='#ffb41e',Bk='#16181b';
@@ -43,7 +43,7 @@ function signs(){
  tile(5,()=>{g.fillStyle='#4a3322';g.fillRect(0,0,H,H)});
  tile(6,()=>{g.fillStyle='#f4f2ea';g.fillRect(0,0,H,H);g.strokeStyle=Bk;g.lineWidth=5;g.strokeRect(10,6,H-20,H-12);g.fillStyle=Bk;fit('SPEED',64,26,'bold 19px Arial');fit('LIMIT',64,47,'bold 19px Arial');fit('25',64,92,'bold 50px Arial')});
  tile(7,()=>{g.fillStyle=Y;g.fillRect(0,0,H,H);g.fillStyle=Bk;fit('NARROW',64,52,'bold 21px Arial');fit('BRIDGE',64,78,'bold 21px Arial')});
- texture('signs',img,false);shopArt();
+ texture('signs',img,false);shopArt();texture('oak',oakArt(),false);
 }
 // the shop's own pictures (garage.js, SHOP: [x0, y0, x1, y1] in pixels of this 1024 square): the painted sign, the pegboard, posters, the cassette, the gauge,
 // the socks sign, the calendar, the whiteboard. All invented: no real makers, no star-sign names
@@ -92,12 +92,27 @@ function shopArt(){
   hand('1220 kg  \u00b7  41 / 59',x0+30,y0+184,'#b02a1c',22);hand('by 2!',x1-110,y0+40,'#b02a1c',30);g.strokeStyle='#1d3f8a';g.lineWidth=2;g.beginPath();g.moveTo(x0+24,y0+56);g.lineTo(x0+190,y0+54);g.stroke();g.textAlign='center'}
  // the van's side: the same green as the sign, cream letters
  {const r=R.van,[x0,y0,x1,y1]=r,cx=(x0+x1)/2;rect(r,'#e7e4dc');g.fillStyle='#1f3b31';g.fillRect(x0,y0+70,x1-x0,46);fit('AKIYAMA  MOTO',cx,y0+40,'bold 44px Georgia','#1f3b31',460);fit('PORT  AURELIA',cx,y0+93,'bold 22px Arial','#efe5c8',460);grain(r,1200,.12,'#6a6050')}
+ // the old yard's name, painted big on the shed's end in the forties and fading since: cream letters on the boards, half gone
+ {const r=SHOP.ghost,[x0,y0,x1,y1]=r,cx=(x0+x1)/2;g.clearRect(x0,y0,x1-x0,y1-y0);rect(r,'#8f3a2c');grain(r,5000,.22,'#3a1a12');
+  g.save();g.globalAlpha=.82;fit('PIER  NINE',cx,y0+44,'bold 64px Georgia','#efe2c4',980);fit('MARINE   &   MACHINE   WORKS',cx,y0+98,'bold 40px Georgia','#efe2c4',980);g.restore();
+  g.save();g.globalCompositeOperation='source-atop';g.fillStyle='#8f3a2c';for(let i=0;i<900;i++){const x=x0+Math.random()*(x1-x0),y=y0+Math.random()*(y1-y0);g.globalAlpha=.25+.5*Math.random();g.fillRect(x,y,2+Math.random()*14,1+Math.random()*3)}g.restore();
+  g.save();g.globalAlpha=.3;g.fillStyle='#2a120c';for(let i=0;i<40;i++){g.fillRect(x0+Math.random()*(x1-x0),y0,1.5,y1-y0)}g.restore()}
+ // the chandlery's board, and a second for the haul-out
+ {const r=SHOP.chand,[x0,y0,x1,y1]=r,cx=(x0+x1)/2;rect(r,'#f1ead6');g.strokeStyle='#1f3a5a';g.lineWidth=4;g.strokeRect(x0+5,y0+5,x1-x0-10,y1-y0-10);fit('SHIP  CHANDLERY  \u00b7  ROPE  &  PAINT',cx,(y0+y1)/2+2,'bold 30px Georgia','#1f3a5a',480)}
+ {const r=SHOP.p5,[x0,y0,x1,y1]=r,cx=(x0+x1)/2;rect(r,'#1f3b31');fit('HAUL-OUT  \u00b7  STORAGE  \u00b7  REPAIRS',cx,(y0+y1)/2+2,'bold 30px Arial','#efe5c8',480)}
+ // the neon in the window: MOTO in red tube on its black back, and a poster of the road races at Sea Rock (invented)
+ {const r=SHOP.neon,[x0,y0,x1,y1]=r,cx=(x0+x1)/2;rect(r,'#0c0b0d');g.save();const gr=g.createRadialGradient(cx,(y0+y1)/2,10,cx,(y0+y1)/2,130);gr.addColorStop(0,'rgba(255,70,40,.45)');gr.addColorStop(1,'rgba(255,70,40,0)');g.fillStyle=gr;g.fillRect(x0,y0,x1-x0,y1-y0);g.restore();g.strokeStyle='#777';g.lineWidth=4;g.strokeRect(x0+3,y0+3,x1-x0-6,y1-y0-6);
+  g.save();g.shadowColor='#58c8ff';g.shadowBlur=12;g.strokeStyle='#cdefff';g.lineWidth=3;g.beginPath();g.moveTo(x0+30,y0+108);g.lineTo(x1-30,y0+108);g.stroke();g.restore()}
+ {const r=SHOP.p4,[x0,y0,x1,y1]=r,cx=(x0+x1)/2;rect(r,'#f0e4c2');g.fillStyle='#1d5a7a';g.fillRect(x0,y0,x1-x0,44);fit('SEA  ROCK  200',cx,y0+24,'bold 30px Georgia','#f6ecd2',240);
+  g.fillStyle='#c8321e';g.beginPath();g.moveTo(x0+20,y1-20);g.quadraticCurveTo(cx,y0+40,x1-20,y1-34);g.lineWidth=10;g.strokeStyle='#2a2420';g.stroke();fit('MOTORCYCLE  ROAD  RACES  \u00b7  1986',cx,y1-10,'bold 13px Arial','#2a2420',240)}
  texture('shop',img,false)}
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  // the yard and the garage stand level with the street
  flatRect(-162,22,-7.2,-46);
- forest();farWood();step('forest');garage();industry();heights();step('garage');coveBuild();slopes();step('places');
+ // the Boatyards: the hardstand on the shore road, the hard beside the yard, the quay along the basin, the basin's far bank (mountain.js)
+ flatRect(-720,-640,7.2,24.4);flatRect(-640,-334,7.2,24.4);flatRect(-278,-160,-7.2,-46);flatRect(-278,16,7.2,13.9);flatRect(-278,-96,74,112);
+ forest();shoreWoods();farWood();step('forest');garage();boatyards();heights();step('garage');coveBuild();slopes();step('places');
  carriageway(roadStart+4,A.end-8);edges();step('road');terrain();step('terrain');COVE.far();piecesBuild();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  // the friends' cars at the Cove's kerb, where ../rivalry/story.js has them (KERB, MESH, PAINT; their metres s are 7572 - these, x is -KX)

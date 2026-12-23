@@ -37,6 +37,18 @@ const BlackTie=(()=>{
 #bt-card u{display:block;text-decoration:none;font:italic 1.6em "Snell Roundhand","Bradley Hand","Segoe Script",cursive;color:#2e3a63;margin-top:.9em;transform:rotate(-4deg)}</style>
 <div><em>MR. AND MRS. PHILIPPE BEAUMONT</em><strong>request the pleasure of your company at dinner</strong>Saturday, the fourteenth of October<br>at eight o'clock<br><br><em>BLACK TIE</em><u>Bianca</u></div>`;
  const showCard=v=>{card.style.opacity=v?1:0};
+ // Fitz's note, pinned to the empty hanger (sat-hanger, cue note), as he sees it: a card in a fast hand
+ const noteEl=document.createElement('div');noteEl.id='bt-note';document.body.append(noteEl);
+ noteEl.innerHTML=`<style>#bt-note{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;transition:opacity .5s}#bt-note>div{position:absolute;left:50%;top:14%;width:15em;margin-left:-7.5em;padding:1.4em 1.5em 1.6em;box-sizing:border-box;
+ background:linear-gradient(170deg,#f3ead4,#e5d9bc);color:#1d2545;box-shadow:0 .5em 1.4em rgba(0,0,0,.6);transform:rotate(2.2deg);font:italic min(2.1vw,3.6vh)/1.35 "Bradley Hand","Segoe Script","Snell Roundhand",cursive}
+#bt-note i{position:absolute;left:50%;top:-.35em;width:.7em;height:.7em;margin-left:-.35em;border-radius:50%;background:#b9bcc4;box-shadow:0 .1em .2em #0008}#bt-note b{display:block;text-align:right;margin-top:.5em;font-weight:normal}</style>
+<div><i></i>Borrowed this.<br>Knew you'd be cool.<b>Fitz.</b></div>`;
+ const showNote=v=>{noteEl.style.opacity=v?1:0};
+ // the empty hanger in the wardrobe, in front of his shirts, with the note on it; the scarf Darius finds in the jacket's pocket (../props/things.py, ../props/hold.js)
+ // the hanger is hooked over the top of the wardrobe's left door (the wardrobe is the room's, room/dorm.js, at x 2.03 to 3.18 here), facing into the room
+ const HANG={x:2.33,y:4.872,z:1.995,h:PI};
+ let HB=null;function bits(){if(HB||!R||!globalThis.Hold||!globalThis.THINGS||!scenes.room)return HB;const d=Hold.leafDrawer(scenes.room,(e,v,h,o)=>{const l=new Leaf(GL,v,h,o);e.leaves.push(l);return l});
+  HB={hanger:Hold.thing('hanger',d).put(HANG).hide(),scarf:Hold.thing('scarf',d).hide(),corner:Hold.thing('scarf_corner',d).hide()};return HB}
 
  // ================= the quad: Mrs. Caldwell at North Hall's front doors =================
  let mrsC=null;
@@ -58,8 +70,10 @@ const BlackTie=(()=>{
  let CDAY=null;function charlieDay(){if(!B||!R)return;if(!CDAY){const {outfit,face,hairdo,tall}=R.castLook('charlie');CDAY={outfit,face,hairdo,tall}}if(B.CHARLIE.outfit!==CDAY.outfit)Object.assign(B.CHARLIE,CDAY)}
  const roomTalk=(id,cue={})=>{const quiet=()=>{for(const k in B)pose(B[k],/^sit/.test(B[k].clip)?'sit':'idle')};return $S.dialogue.play(id,{onLine(who,l){if(l&&l.cue&&cue[l.cue]){cue[l.cue]();return}quiet();const n=B[who];if(n)pose(n,/^sit/.test(n.clip)?'sittalk':'talk')}}).then(()=>{quiet();$S.save()})};
  async function hanger(){busy=true;$S.mission.objective(null);const p=R.player;go(p,[[3.95,4.05]],-1.69,1.1);cam(RV.all,1.8);await wait(1300);
-  await roomTalk('sat-hanger',{closet(){cam(RV.closet,1.4);doorSound('open',{gain:.25})},note(){},quiet(){cam(RV.boys,2.2)}});
-  camBack(1.5);busy=false}
+  const H_=bits();
+  await roomTalk('sat-hanger',{closet(){cam(RV.closet,1.4);doorSound('open',{gain:.25});if(H_){H_.hanger.put(HANG);HB.out=1}},
+   note(){cam({eye:[2.62,4.05,1.86],at:[2.33,4.87,1.82],fov:.6},1.3);$S.after(900,()=>showNote(1))},quiet(){showNote(0);cam(RV.boys,2.2)}});
+  showNote(0);camBack(1.5);busy=false}
  function room(dt,p){let t=null;if(!B||busy)return null;
   const near=(k,r)=>!k.gone&&far2(p,k.x,k.y)<r;
   if(stp()==='bt-hanger'&&said('sat-hanger')){
@@ -100,7 +114,12 @@ const BlackTie=(()=>{
   // the sweater comes off over the top of the screen; the tux goes on
   draped=true;s&&s.rustle&&s.rustle(.7);await wait(900);director.tux=true;$S.save();if(hangL)show(scenes.room,hangL);await wait(1400);s&&s.rustle&&s.rustle(.4);await wait(900);
   await go(p,[[3.62,4.92],[4.14,4.92],[4.1,4.3],[4.05,3.2]],0,.9);Object.assign(B.DARIUS,{x:4.05,y:3.92,h:PI,home:PI});cam(RV.tie,1.8);await wait(1500);
-  K.clock(19,15);await roomTalk('sat-dressed',{scarf(){}});
+  K.clock(19,15);const H_=bits();
+  // the scarf: out of the jacket's breast pocket in Darius's hand, held up, folded, back in with a corner showing (it is still there at dinner)
+  await roomTalk('sat-dressed',{scarf(){if(!H_)return;const D_=B.DARIUS;H_.scarf.put(Hold.handOf(p,'pocket','L'));H_.scarf.pick(D_,{grip:'show',secs:.6});
+    cam(Hold.beat({x:D_.x+(p.x-D_.x)*.4,y:D_.y+(p.y-D_.y)*.4,z:1.32},{eye:RV.tie.eye,dist:1.3,up:.12,fov:.62}),1.1);
+    $S.after(3200,()=>{H_.scarf.move(Hold.handOf(p,'pocket','L'),{secs:.6}).then(()=>{H_.scarf.hide();H_.corner.hold(p,{grip:'pocket',side:'L',off:[0,.01,.0],yaw:PI});cam(RV.tie,1.2)})})}});
+  if(H_)H_.scarf.hide();
   // back to him from the room's side, looking at the door (the screen, his sweater over it, beyond)
   R.cam={camYaw:.3,camPitch:.14,since:0};camBack(1.6);busy=false;$S.mission.objective('Dinner at the Beaumonts\u2019 \u00b7 eight o\u2019clock');K.clock(19,20);await wait(2600);$S.goal()}
 
@@ -348,7 +367,7 @@ const BlackTie=(()=>{
   dark=now||dark<0?k:dark+(k-dark)*Math.min(1,dt*.1);
   if(Y&&Y.HOURS){const D=Y.HOURS.dusk,N=Y.HOURS.night;if(!DUSK)DUSK=JSON.parse(JSON.stringify(D));for(const key of ['sunC','amb0','amb1','fog','glow','fogD','hill','zen','hor'])for(let i=0;i<3;i++)D[key][i]=mix(DUSK[key][i],N[key][i],dark);D.lamp=mix(DUSK.lamp,N.lamp,dark)}
   if(R)scenes.room.hour=mix(18.5,20.4,dark)}
- HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);light(dt);charlieDay();if(!outOn&&stp()==='bt-out')outStart();
+ HOOKS.step.push((dt,a,p)=>{if(!on())return;const s=a.scene,n=a.name;K.pads();K.stepBark(dt);if(HB){if(HB.corner.held)(n==='room'?HB.corner.show():HB.corner.hide());const st_=stp();(HB.out||said('sat-hanger')&&(st_==='bt-hanger'||st_==='bt-carrow')?HB.hanger.show():HB.hanger.hide());if(st_==='bt-dressed'||st_==='bt-out')HB.out=0;Hold.step(dt)}light(dt);charlieDay();if(!outOn&&stp()==='bt-out')outStart();
   if(B&&stp()==='bt-card')B.DARIUS.gone=said('sat-card')?0:1;   // Darius comes up to 207 once Mrs. Caldwell has told him ("Caldwell says you've got a black-tie thing"): not there before the card
   stepWalks(dt);stepCam(dt);if(C)stepWork(dt);
   if(screenL){const st=stp(),up=st==='bt-dressed'||st==='bt-out'||st==='bt-carrow'&&!!flag('bt.tux');(up?show:hide)(scenes.room,screenL);(up&&(draped||director.tux)?show:hide)(scenes.room,drapeL);(up&&director.tux?show:hide)(scenes.room,hangL);

@@ -11,8 +11,8 @@ const slopeZ=(x,y)=>y<.35&&x<EX?max(FL,min(-NSTEP*RISE,-NSTEP*RISE+(y-.1)*RISE/S
  fixZ=(x,y,z)=>min(lidZ(x,y)-.3,max(z,slopeZ(x,y)+(y<.4||x<TOP&&y<WELL?.62:0)));
 const CAM=[[SX2+.34,.34,SX+.6,WELL-.36],[SX2+.32,YS-.4,EX-.32,.5],[CX0+.34,YE+.34,CX1-.34,YS-.34],[""")
     s.sub("y>=a[1]&&y<=a[3])&&!props.blocks(x,y,z)","y>=a[1]&&y<=a[3])&&fixZ(x,y,z)-z<1.25&&!props.blocks(x,y,z=fixZ(x,y,z))")
-    s.sub("if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);","if(d[2]<-1e-4&&camZ>-.1)dist=min(dist,(HT-.3-t[2])/-d[2]);")
-    s.sub("return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,min(HT-.45,t[2]-d[2]*dist+.12+up)],","const ex=t[0]-d[0]*dist+sx,ey=t[1]-d[1]*dist+sy,lift=fixZ(ex,ey,t[2]-d[2]*dist+.12+up);return {eye:[ex,ey,min(HT-.45,lift)],")
+    s.sub("if(d[2]<-1e-4)dist=min(dist,(HT-.3-t[2])/-d[2]);","if(d[2]<-1e-4&&camZ>-.1)dist=min(dist,(HT-.55-t[2])/-d[2]);")
+    s.sub("return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,min(HT-.45,t[2]-d[2]*dist+.12+up)],","const ex=t[0]-d[0]*dist+sx,ey=t[1]-d[1]*dist+sy,lift=fixZ(ex,ey,t[2]-d[2]*dist+.12+up);return {eye:[ex,ey,min(HT-.55,lift)],")
     # --- what he does here, and when it starts, is told by the director (main.js)
     s.sub("const step=S&&!testing&&S.mission.here?S.mission.step():null;","const step=null;");s.sub("if(!testing&&(step||/[#&]next=/.test(location.hash)))reset();","")
     s.sub("if(state==='play'&&p.x<TOP-1.2&&p.y<WELL&&!p.job&&MODE.stairs)leaveFloor()}","if(state==='play'&&p.x<TOP-1.2&&p.y<WELL&&!p.job&&MODE.stairs)ENV.stairs()}")
@@ -31,9 +31,9 @@ def room2(s):
     s.sub("const LIGHTS=`uniform vec4 L[NL];","const LIGHTS=`uniform vec3 amb;uniform vec4 L[NL];")
     s.sub("vec3(.17,.15,.15)*AMB","vec3(.17,.15,.15)*amb");s.sub("vec3(.16,.15,.18)*AMB","vec3(.16,.15,.18)*amb")
     s.sub("uniform vec3 chars[7];uniform sampler2D decor;uniform float tm;","uniform vec3 chars[7];uniform sampler2D decor;uniform float tm;uniform vec3 sky0,sky1,hillc;uniform float nightk,cloud;")
-    s.sub("vec3 sky=mix(vec3(.05,.09,.20),vec3(.015,.03,.09),p.y);float mo=length((p-vec2(.68,.74))*vec2(1.7,2.1)/2.1);sky+=vec3(.9,.95,1.)*smoothstep(.07,.062,mo)+vec3(.25,.33,.5)*exp(-mo*9.);",
-     "vec3 sky=mix(sky0,sky1,p.y);sky+=sky0*cloud*smoothstep(.42,.75,fbm(vec2(p.x*3.+tm*.02,p.y*5.)));float mo=length((p-vec2(.68,.74-.5*(1.-nightk)))*vec2(1.7,2.1)/2.1);sky+=nightk*(vec3(.9,.95,1.)*smoothstep(.07,.062,mo)+vec3(.25,.33,.5)*exp(-mo*9.));")
-    s.sub("sky=mix(sky,vec3(.01,.02,.03),smoothstep(","sky=mix(sky,hillc*(.7+.6*fbm(p*22.)),smoothstep(")
+    s.sub("vec3 sky=mix(vec3(.05,.09,.20),vec3(.015,.03,.09),p.y);float mo=length((p-vec2(.68,.74))*vec2(1.7,2.1)/2.1);sky+=vec3(.9,.95,1.)*smoothstep(.035,.031,mo)+vec3(.25,.33,.5)*exp(-mo*16.);",
+     "vec3 sky=mix(sky0,sky1,p.y);sky+=sky0*cloud*smoothstep(.42,.75,fbm(vec2(p.x*3.+tm*.02,p.y*5.)));float mo=length((p-vec2(.68,.74-.5*(1.-nightk)))*vec2(1.7,2.1)/2.1);sky+=nightk*(vec3(.9,.95,1.)*smoothstep(.035,.031,mo)+vec3(.25,.33,.5)*exp(-mo*16.));")
+    s.sub("vec3 HC=vec3(.01,.02,.03);","vec3 HC=hillc;")      # the window's view (room/dorm.js westView) lit for the hour
     s.sub("const common=pr=>{gl.useProgram(pr.p);","const common=pr=>{gl.useProgram(pr.p);gl.uniform3fv(pr.u.amb,D.amb);")
     s.sub("gl.uniform1f(hallPr.u.tm,clock);","gl.uniform1f(hallPr.u.tm,clock);gl.uniform3fv(hallPr.u.sky0,D.sky0);gl.uniform3fv(hallPr.u.sky1,D.sky1);gl.uniform3fv(hallPr.u.hillc,D.hill);gl.uniform1f(hallPr.u.nightk,D.moon);gl.uniform1f(hallPr.u.cloud,D.cloud);")
     s.sub("lamps.forEach((l,i)=>{L.set([...l.p,l.i*(1+l.fl","const D=dayAt(ENV.hour);lamps.forEach((l0,i)=>{const l=D.lamp(l0);L.set([...l.p,l.i*(1+l.fl")
@@ -103,12 +103,14 @@ function scenePass(""")
     s.cut("if(window.Sign13&&Sign13.boot&&!testing){","\n // test hook: place the player","")
     s.sub("(async()=>{const im=","function tick(dt){clock+=dt}\nENV.booting=(async()=>{const im=")
     # Turn one west-wing ground-floor bay into the arched service entrance.
-    s.sub("gaps:[[-2.25,2.25]]", "gaps:ENV.home?[[-14.15,-12.45],[-2.25,2.25]]:[[-2.25,2.25]]")
-    s.sub("{mwin(ax,pos,dir,c,f.z,", "{if(ENV.home&&ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;mwin(ax,pos,dir,c,f.z,")
+    # fix-school-2: the service door is in the wall on every day (shut and locked unless Eli is coming home at night), not a window by day and a door at night
+    s.sub("gaps:[[-2.25,2.25]]", "gaps:[[-14.15,-12.45],[-2.25,2.25]]")
+    s.sub("{mwin(ax,pos,dir,c,f.z,", "{if(ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;mwin(ax,pos,dir,c,f.z,")
     s.sub("mwin(...W,0,5.5,", """if(ENV.schoolDay){
       $('goal').textContent='Cross to North Hall · '+hypot(p.x+22,p.y).toFixed(0)+' m';
       $('tip').style.opacity=0;
-    }else if(ENV.home){
+    }
+    {
       mdoor(...W,-13.3,1.26,2.03);
       wallLantern(...W,-14.45,2.1);
       const B=onWall(...W,-13.3);
@@ -131,4 +133,4 @@ function scenePass(""")
       $('goal').textContent=CAR&&CAR.busy?'':gate?'Through the arch · '+hypot(p.x,p.y+21).toFixed(0)+' m':front?'Main doors · '+hypot(p.x+22,p.y).toFixed(0)+' m':'Service door · west wall · '+hypot(p.x+22,p.y+13.3).toFixed(0)+' m';
     }else if(state==='play'){const near=far<1.35""")
     s.t+='\nconst npcs=[];'
-    return handle(s,"tick,reset,targets,RT,setHour,setWet,setHands,swing,seeThrough,floorAt,get CAMOCC(){return CAMOCC},CARS,carModel,staticShadows,get CAR(){return CAR},HOURS",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))
+    return handle(s,"tick,reset,targets,RT,setHour,setWet,setHands,swing,seeThrough,floorAt,get CAMOCC(){return CAMOCC},CARS,carModel,staticShadows,get CAR(){return CAR},HOURS,get NOW(){return NOW}",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))

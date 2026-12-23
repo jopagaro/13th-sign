@@ -14,7 +14,7 @@ const ROUTE={id:'aries',title:'ARIES',place:'Marlowe Street, Port Aurelia',when:
 air:s=>[560,.050,.046,.074],
  // on the way to another scene both cars roll on to the pier end and stop there; on its own the race ends on its result card with the retry
  stop:typeof location==='object'&&/[#&](next|m)=/.test(location.hash)?4140:0,
- sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Ascension Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
+ sections:[[0,'Altair'],[335,'Under the Freeway'],[690,'The Embarcadero'],[1190,'Pier Row'],[1650,'Ferry Terminal'],[2190,'Corinthian Basin'],[2640,'Under the Bridge'],[2990,'Cannery Market'],[3330,'Seawall Straight']],
  checkpoints:[660,1640,2640,3330],tunnels:[[300,700]]
 };
 // Aria's car keeps its own red. So that a red car ahead is always hers, the kit's burgundy traffic is slate blue on this road.
@@ -29,8 +29,8 @@ function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=trac
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
 // Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round to the left, he follows her
 // back into the long freight shed beside the pier (landmarks.js freightShed), and they stop inside it, she SHED.lead metres ahead in his lane.
-// The drive to Siberia (../altair-to-siberia) starts in the same shed with the cars just so: its shed runs from -290 to -9, the player at
-// -250, Aria at -237, which is SHED.from, SHED.stop and SHED.stop+SHED.lead here less 4485. TURN [start, end, yaw] joins the road only once the
+// (Until the polish round the drive to Siberia started in a copy of this shed on Marlowe Street; it now starts at Altair's block, WORLD-ATLAS row 11.)
+// TURN [start, end, yaw] joins the road only once the
 // scenery stands (turnRound, from buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
 const STORY=typeof location==='object'&&/[#&]m=/.test(location.hash);
 const TURN=[4141,4191,-PI],SHED={from:4195,to:4476,stop:4235,lead:13,x:2.3,ax:1.9};
@@ -79,7 +79,11 @@ const KNOCK={keep:.8,push:12,time:2.2};
   for(const q of [r,o])if(q.s<TURN[1]+8)q.v=min(q.v,8);
   if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand in the shed, then the result caption
   o.x=ease(ox,SHED.ax,1.2,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h);
-  r.x=o.s-r.s>6?ease(px,SHED.x,1,h):px;r.turn=r.vel=0;r.yaw=ease(r.yaw,atan2((r.x-px)/h,max(6,r.v)),6,h)}
+  // motion-cars: his car only moves across while it rolls (at most 0.35 m across for each metre forward, about 19 degrees), its nose on the
+  // way it goes (it was eased sideways with the nose held near straight at walking pace), vel its real
+  // sideways speed (fx.js reads vel against yaw as a slide); still to the same place in the shed
+  {const ds=max(0,r.s-ps),want=o.s-r.s>6?ease(px,SHED.x,1,h)-px:0;r.x=px+clamp(want,-.35*ds,.35*ds);r.vel=(r.x-px)/max(h,1e-4);
+   r.yaw=ds>.002?ease(r.yaw,atan2(r.x-px,ds),9,h):r.yaw;r.turn=0}}
  if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
  const k=r.knock;if(!k)return;
  k.t-=h;if(k.t<=0||r.end||a.brake||!a.gas||r.v>=k.v){r.knock=null;return}
@@ -387,8 +391,15 @@ function buildRoad(){
  let n=0;
  for(const c of [...chunks,...farChunks])for(const k of ['g','o','d','h']){n+=c[k].n;c[k]=c[k].up()}
  window.sceneSize=n;
- turnRound()
+ turnRound();
+ // (polish, 23 Dec: one world) the Ascension Bridge is Keep Up's own (../going-home/kroad.js, built by ../keep-up/bridge.js), not a bridge of this road's.
+ // This road runs along the city's shore under its south end: Keep Up's metre KU_UNDER on the bridge's axis (50 m out from the sea face of the south
+ // anchorage, 190 m short of the south tower) stands over this road's centre at BRIDGE_S, the bridge going inland on the left and out over the bay
+ // on the right, Keep Up's sea level on this road's (SEA). Its off-ramp viaduct goes on into the city on the left, as it does on Keep Up.
+ KROAD.placePart(KROAD.kAt(KU_UNDER),KROAD.kHeading(KU_UNDER),[...at(BRIDGE_S).slice(0,2),KROAD.kAt(KU_UNDER)[2]+SEA-KROAD.seaZ],heading(BRIDGE_S)-PI/2);
+ const info=KROAD.buildPart();if(testing)console.log('bridge',JSON.stringify(info))
 }
+const BRIDGE_S=2790,KU_UNDER=6092;
 // ---------- drawing ----------
 let mirrorFB=null,mirrorTex=null;const MW=800,MH=450;
 function mirrorTarget(){
@@ -411,13 +422,14 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
   gl.disable(gl.DEPTH_TEST);let u=use(domePr,['bay']);
   gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);
+  {const a=ROUTE.air(s);KROAD.drawPart(vp,ey,[0,2300,a[1],a[2],a[3]],t,flip,flip?[MW,MH]:[W,H])}   // Keep Up's Ascension Bridge (buildRoad)
   u=use(envPr,['road','forest','bark','bay','signs']);
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D_ARRAY,textures.fac);gl.uniform1i(u.fac,5);
   gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,flip?null:mirrorTex);gl.uniform1i(u.mirror,6);
   gl.uniformMatrix4fv(u.vp,false,vp);gl.uniform3fv(u.eye,ey);gl.uniform4f(u.plane,...pn,pw);gl.uniform1f(u.flip,+flip);
   gl.uniform4f(u.res,1/(flip?MW:W),1/(flip?MH:H),0,0);gl.uniform4f(u.car,x,s,yaw,t<0?.8:sm(10.6,11.04,t));gl.uniform1f(u.brake,brake);gl.uniform1f(u.time,t);
   const near=chunks.filter(c=>seen(c,flip?40:200,reach)),far=farChunks.filter(c=>es>=c.lo&&es<=c.hi&&(!flip||c.mir!==0)),draw=k=>{for(const [a,list] of [[640,near],[2300,k==='o'||k==='g'?far:[]]]){if(k!=='d')gl.uniform1f(u.air,a);for(const c of list)if(c[k]){gl.bindVertexArray(c[k].vao);gl.drawArrays(gl.TRIANGLES,0,c[k].n)}}};
-  draw('o');if(flip)mirrorCars(s,t,vp,ey);
+  draw('o');if(flip){if(typeof mirrorFleet==='function')mirrorFleet(null,vp,ey);else mirrorCars(s,t,vp,ey)}
   if(!flip){
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);draw('g');gl.disable(gl.POLYGON_OFFSET_FILL);
    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.SRC_COLOR);u=use(decalPr);draw('d');gl.disable(gl.BLEND);gl.depthMask(true);
@@ -442,7 +454,7 @@ function parkedInView(){
  const lamp=.9*pulse((abs(e.s+18)%36-18)/6);
  gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,max(e.brake,HERS.tail));
  e.m.parts.forEach((o,i)=>{
-  let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-e.s/e.m.wheelR));
+  let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-(e.rs||1)*(e.fxRoll??e.s)/e.m.wheelR));if(o.body&&e.fxB)a=mm(a,e.fxB);   // motion-cars: as the kit's fleetDraw (wheels rolled by fx.js, body on its springs), so the two pictures of her car agree
   const M=X[i]=o.p<0?a:mm(X[o.p],a);if(!o.s)return;
   gl.uniform1f(u.lamp,lamp+(o.spin?HERS.wheels:HERS.body));gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(o.s.vao);gl.drawElements(gl.TRIANGLES,o.s.t,gl.UNSIGNED_SHORT,0)});
  if(dot(sub(eye,e.M.slice(12,15)),e.M.slice(4,7))<0)for(const l of e.m.tail)beacons.push({s:e.s,p:mv(e.M,l).slice(0,3),c:[1,.12,.04],r:.34});

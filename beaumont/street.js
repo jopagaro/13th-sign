@@ -1,9 +1,10 @@
 // ---------- outside the front doors: the porch, the steps, the awning and Beaumont Street at night ----------
 // What the open doors show, so that going out is going somewhere: the porch with its hanging lantern, the landing and the four steps, the columns and the
 // two lanterns on their standards, the awning out to the kerb with its red runner, the Porsche and the guests' cars at the kerb, the wet street, the
-// lamps, the houses opposite with their lit windows, and the bay's fog. It is ../routes/libra/street.js's number 13 and its street, in this page's frame
-// (x east, y into the house, z up from the hall floor; the front wall is y = 0, the street is south of it). The race page's metres turn into these as
-// x = 4978 - s, y = x_road - 9.6, z = z_road - 0.82: the pavement is 0.68 below the hall floor, the road 0.82, the near kerb at y = -4.6, the far one
+// lamps, the painted row houses opposite (Harbour Heights, ../routes/shared/heights.js) with their bay windows and lit rooms, and the fog. It is
+// ../routes/libra/street.js's number 13 and its street, in this page's frame (x west, y into the house, which is south, z up from the hall floor; the
+// front wall is y = 0, the street is north of it). The race page's metres turn into these as x = A.house - s (A.house = 6976), y = x_road - 9.6,
+// z = z_road - 0.82: the pavement is 0.68 below the hall floor, the road 0.82, the near kerb at y = -4.6, the far one
 // at -14.6, the fronts opposite at -18.2. The cars stand where that page parks them (people.js CARS, steps.js parkMe): the 911 under the awning, Tripp's
 // M6 and Bianca's Maserati west of it, the headmaster's Jaguar east. Drawn only while a front door is open, and only from rooms that see the hall.
 // Its own small shader: lamps of the street (no shadows), wet stone and asphalt that shine where a lamp is behind them, fog, and its own grade.
@@ -77,7 +78,7 @@ const OUT=(()=>{
  const standard=(x,y)=>{const dk=[.07,.085,.08],h=ZR+3.9;C(x,y,ZR,ZR+.35+.14,.2,.15,dk,3,8);C(x,y,ZR+.49,h,.07,.05,dk,3,7);C(x,y,h,h+.1,.2,.2,dk,3,6);C(x,y,h+.1,h+.55,.13,.2,[1.35,1.02,.6],2,6);C(x,y,h+.55,h+.85,.28,.02,dk,3,6);
   lampAt([x,y,h+.2],[1,.66,.32].map(v=>v*1.6),15);halo([x,y,h+.34],1.5,[1,.72,.42])};
  for(const [x,y] of [[10,K1-.55],[-24,K1-.55],[44,K1-.55],[27,K0+.55],[-41,K0+.55]])standard(x,y);
- // ----- the houses opposite: pale stone, tall floors, iron balconies, lit windows, slate mansards -----
+ // ----- the houses opposite: Harbour Heights' painted wooden fronts, a bay window on each, bracketed cornices, lit windows -----
    // (their inside is toward -y: everything let into a front goes that way, everything standing out of it comes +y, into the street)
  {const front=(u0,u1,seed,tint)=>{sd=seed;const n=max(3,Math.round((u1-u0)/3.2)),bw=(u1-u0)/n,g=4.4+rnd()*.5,fh=[3.6+rnd()*.3,3.3,3.0],zf=[ZP,ZP+g];for(const h of fh)zf.push(zf[zf.length-1]+h);const zc=zf[zf.length-1],y=F1;
    const W=(a,b,z0,z1,col=tint)=>Q([b,y,z0],[a,y,z0],[a,y,z1],[b,y,z1],col);
@@ -90,9 +91,12 @@ const OUT=(()=>{
      B(a-.1,y+.1,wz1,b+.1,y,wz1+.16,mul(tint,1.08));
      if(f===1||f===2&&i%2===0){const bz=z0+.02;B(a-.15,y+.6,bz,b+.15,y,bz+.12,mul(tint,.9));B(a-.15,y+.6,bz+.95,b+.15,y+.56,bz+1.0,IRON,3);for(let u=a-.15;u<=b+.16;u+=.13)B(u-.01,y+.59,bz+.12,u+.01,y+.57,bz+.95,IRON,3)}}
     B(u0,y+.14,z1-.2,u1,y,z1,mul(tint,1.08))}
-   B(u0,y+.55,zc-.1,u1,y,zc+.15,mul(tint,1.12));Q([u1,y+.1,zc+.15],[u0,y+.1,zc+.15],[u0,y-1.6,zc+3.2],[u1,y-1.6,zc+3.2],[.12,.13,.16],0);
-   for(let i=0;i<n;i++){const m=u0+bw*(i+.5),lit=rnd()<.35;Q([m+.45,y-.55,zc+1.2],[m-.45,y-.55,zc+1.2],[m-.45,y-.55,zc+2.3],[m+.45,y-.55,zc+2.3],lit?[1.0,.5,.17]:[.04,.05,.07],lit?2:6)}};
-  let u=-62,i=0;for(const w of [22,20,21,24,19,23])front(u,u+w,31+i*7,STONE[i++%6]),u+=w;
+   const TR=[.88,.85,.76];B(u0,y+.5,zc-.45,u1,y,zc,TR);for(let u=u0+.3;u<u1-.2;u+=.78)B(u-.07,y+.45,zc-1.0,u+.07,y,zc-.45,TR);B(u0,y+.06,zc,u1,y,zc+1.1,tint);B(u0-.05,y+.28,zc+1.1,u1+.05,y-.1,zc+1.3,TR);
+   // the bay: three sides out over the pavement, a lit window in each storey of its front
+   {const m=seed%2?u0+bw*.5:u1-bw*.5,z0=zf[1],z1=zc-.2;B(m-1.45,y+.95,z0,m+1.45,y,z1,tint,0,0);B(m-1.55,y+1.05,z1,m+1.55,y,z1+.12,TR);B(m-1.5,y+1.0,z0-.15,m+1.5,y,z0,TR);
+    for(let f=1;f<zf.length-1;f++){const a=zf[f]+.55,b2=zf[f+1]-.7,lit=rnd()<.6;Q([m+.85,y+.97,a],[m-.85,y+.97,a],[m-.85,y+.97,b2],[m+.85,y+.97,b2],lit?[1.1,.62,.26].map(v=>v*(.55+.35*rnd())):[.04,.05,.07],lit?2:6);B(m-.95,y+1.02,a-.1,m+.95,y+.95,a,TR)}}};
+  const PAINT=[[.5,.57,.47],[.72,.64,.48],[.42,.51,.62],[.55,.27,.24],[.62,.62,.64],[.68,.54,.28],[.52,.45,.6],[.78,.75,.68],[.3,.42,.36],[.64,.42,.34]];
+  let u=-62,i=0;while(u<62){const w=7.2+rnd()*1.6;front(u,u+w,31+i*7,PAINT[(i*7)%PAINT.length]);i++;u+=w}
   for(const x of [-33,-15,-3,13,30])lampAt([x,F1+1.4,ZP+2.6],[1,.66,.34].map(v=>v*.9),9);
   // the side wall between two houses: a little set back, so the line of fronts is not one flat wall
   for(const x of [-40,-20,1,25,44])Q([x,F1,ZP],[x,F1-.12,ZP],[x,F1-.12,ZP+15],[x,F1,ZP+15],mul(STONE[2],.7))}
@@ -130,15 +134,15 @@ void main(){if(dot(vec4(w,1.),clip)<0.)discard;vec3 V=normalize(eye-w),N=normali
 void main(){o=a*(32767./9000.);vec4 W=model*vec4(o,1.);w=W.xyz;n=mat3(model)*b;cl=c.rgb;k=int(c.a*255.+.5);gl_Position=vp*W;}`,`in vec3 w,n,cl,o;flat in int k;uniform vec3 eye,paint;uniform float own;uniform vec4 clip,LP[${NLT}],LC[${NLT}];uniform int nl;uniform float door;out vec4 frag;
 const vec3 FOG=vec3(.040,.052,.090),SKYH=vec3(.075,.07,.085),SKYZ=vec3(.008,.011,.024);
 vec3 env(vec3 r){float t=clamp(r.z*2.2,0.,1.);vec3 s=mix(SKYH,SKYZ,sqrt(t))+vec3(.05,.03,.02)*exp(-abs(r.z)*14.);return r.z<0.?mix(s,vec3(.02,.02,.024),smoothstep(0.,-.2,r.z)):s;}
-void main(){if(dot(vec4(w,1.),clip)<0.)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);float F0=0.,gl=.06,sh=20.;
- if(k==4){base=own>.5?cl*vec3(.95,.85,.8):paint;F0=.05;gl=.9;sh=110.;}else if(k==5){base=vec3(.015,.02,.03);F0=.08;gl=1.;sh=200.;}
- else if(k==2){base=vec3(.5,.51,.55);F0=.5;gl=1.;sh=80.;}else if(k==3){base*=.6;F0=.25;gl=.6;sh=30.;}else if(k==6){base*=.6;F0=.06;gl=.6;sh=80.;}
- else if(k==7){F0=.12;gl=.9;sh=90.;}else if(k==1){if(dot(cl,vec3(.33))>.35){base=cl*.85;F0=.05;gl=.9;sh=100.;}else{base*=.8;gl=.12;}}
- vec3 dif=vec3(.028,.034,.05)*(.6+.4*N.z)+vec3(.01),sp=vec3(0.);
- for(int i=0;i<${NLT};i++){if(i>=nl)break;vec3 l=LP[i].xyz-w;float r2=dot(l,l),R=LP[i].w;if(r2>R*R)continue;float x=clamp(1.-r2/(R*R),0.,1.),a=x*x/(1.+r2*.35);vec3 Ld=l*inversesqrt(r2),H=normalize(Ld+V);vec3 lc=LC[i].rgb*(LC[i].w>.5?door:1.);
-  dif+=lc*a*max(dot(N,Ld),0.)*2.2;sp+=lc*a*pow(max(dot(N,H),0.),sh)*gl*2.;}
- float fr=F0+(1.-F0)*pow(1.-max(dot(N,V),0.),5.)*(F0>0.?.85:.1);float ao=smoothstep(-.05,.45,o.z)*.75+.25;
- vec3 col=base*dif*ao+env(reflect(-V,N))*fr*ao*1.6+sp+emit;
+// cars-shade: the one car material (racekit/carmat.js), lit by this street's own lamps, sky and ambient
+#define CMG 2.6
+#define CM_NL ${NLT}
+vec3 cEnv(vec3 R,float r){return env(R)*1.6;}
+vec3 cIrr(vec3 N){return (vec3(.028,.034,.05)*(.6+.4*N.z)+vec3(.01))*CMG;}
+vec3 cKey(int i,vec3 w,vec3 N,out vec3 L){vec3 l=LP[i].xyz-w;float r2=max(dot(l,l),1e-6),R=LP[i].w;L=l*inversesqrt(r2);if(i>=nl||r2>R*R)return vec3(0.);float x=clamp(1.-r2/(R*R),0.,1.);return LC[i].rgb*(LC[i].w>.5?door:1.)*x*x/(1.+r2*.35)*2.2*CMG;}
+${CARMAT_CORE}
+void main(){if(dot(vec4(w,1.),clip)<0.)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);
+ int m=k==1&&dot(cl,vec3(.33))>.35?4:k;float al=1.;vec3 col=cmSurface(m,m==4&&own<.5?paint:cl,N,V,w,o,own>.5&&k==4?1.:0.,0.,0.,m==5?1.:cmAO(o,N.z,own>.5?vec4(1.106,-1.165,.318,.7):vec4(1.2,-1.28,.33,.76),m),al);   // cars-shade
  col=mix(col,FOG,1.-exp(-length(eye-w)*.030));col=1.-exp(-col*1.5);col=pow(col,vec3(1.03,1.,.97));frag=vec4(col,1.);}`);
  const mesh={},S=DATA.street||{},I=DATA.streetInfo||{};
  for(const name in I){const d=S[name],m=I[name];if(!d||!d.length)continue;const n=m.verts,v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,n*14),gl.STATIC_DRAW);

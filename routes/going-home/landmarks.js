@@ -28,7 +28,9 @@ function kit(q){
  K.lantern=(o,s,h=3.2,l=16)=>{const P=z=>add(o,[0,0,z]),ash=DARK;for(const [z,H,r,rr,C] of [[0,.2,.3,.3,ash],[.2,.4,.26,.16,ash],[.4,h-.4,.075,.06,ash],[h-.4,h-.3,.1,.22,ash]])post(P(z),P(H),r,C,8,rr);
   post(P(h-.3),P(h+.12),.15,[1.1,.82,.42],6,.22,7);post(P(h+.12),P(h+.36),.29,ash,6,.03);glow(s,P(h-.05),WARM,1.35,l);dot(P(h),WARM,.6)};
  // W-beam guard rail with timber-block posts, and the concrete barrier
- K.rail=(s,e,x)=>{if(walled(s,e))return;const E=(t,z,o=0)=>at(t,e*(roadWide(t)-.57+o),z),n=s+4;post(E(s,-.6,.14),E(s,.8,.14),.09,[.2,.16,.13],4);
+ // fix-clipping: the rail stands at least 0.95 m outside the band the car's centre may use (roadLimit), so a car scraping it touches it rather than sinking into it
+ // (unchanged on this road and Virgo's, where roadWide-.57 is already further out; moves out on the Long Way Home's coast and mountain legs)
+ K.rail=(s,e,x)=>{if(walled(s,e))return;const E=(t,z,o=0)=>at(t,e*(max(roadWide(t)-.57,typeof roadLimit==='function'?roadLimit(t)+.95:0)+o),z),n=s+4;post(E(s,-.6,.14),E(s,.8,.14),.09,[.2,.16,.13],4);
   for(const [z,z2,o,o2] of [[.42,.52,0,-.07],[.52,.6,-.07,0],[.6,.68,0,-.07],[.68,.76,-.07,0]])q(E(s,z,o),E(n,z,o),E(n,z2,o2),E(s,z2,o2),[.34,.36,.4],8);
   if(s%12===0){const p=E(s,.86);q(add(p,[0,0,.09]),add(p,[.09,0,.09]),add(p,[.09,0,0]),p,e>0?[.95,.95,1]:[1,.6,.1],7)}};
  K.barrier=(s,e,W)=>{for(const [x,z,x2,z2] of [[0,0,.12,.22],[.12,.22,.24,.82],[.24,.82,.42,.82],[.42,.82,.62,0]])q(at(s,e*(roadWide(s)-.2+x),z),at(s+4,e*(roadWide(s+4)-.2+x),z),at(s+4,e*(roadWide(s+4)-.2+x2),z2),at(s,e*(roadWide(s)-.2+x2),z2),[.46,.45,.43],16)};
@@ -403,7 +405,7 @@ function mountain(K){
      trunk(p,r,H,bc);
      for(let i=0;i<3;i++){const h=13+rnd()*8,a=rnd()*3,w=h*.5,u=[cos(a)*w,sin(a)*w,0],o=add(p,[0,0,9+i*7]);q(add(sub(o,u),[0,0,h]),add(add(o,u),[0,0,h]),add(o,u),sub(o,u),[.46,.58,.6],2,[.57,0,.92,.609])}}}
    if(rnd()<.62*dense&&!open){const x=W+7.5+rnd()*15,p=put1(x);if(nearRoad(p[0],p[1])[0]>W+6.5){const t=rnd()<.45,h=t?22+rnd()*18:8+rnd()*11;if(hides(p[0],p[1],p[2]+h,s,e,x))continue;tree(add(p,[0,0,-.8]),h,t,2,.75+.45*rnd())}}
-   for(let i=0;i<2;i++)if(rnd()<.6){const x=W+.95+rnd()**1.6*6,p=put1(x);if(nearRoad(p[0],p[1])[0]<W+.6)continue;const h=(.5+rnd()*1.25)*(open?.45:1),w=h*1.05,a=rnd()*3,c=mul([.6,.74,.68],.65+.5*rnd());for(const b of [0,1.6]){const u=[cos(a+b)*w,sin(a+b)*w,0];q(add(sub(p,u),[0,0,h-.15]),add(add(p,u),[0,0,h-.15]),add(p,add(u,[0,0,-.15])),add(sub(p,u),[0,0,-.15]),c,2,[.48,.61,.99,1])}}
+   for(let i=0;i<2;i++)if(rnd()<.6){const x=W+.95+rnd()**1.6*6;let p=put1(x);if(nearRoad(p[0],p[1])[0]<W+.6)continue;const h=(.5+rnd()*1.25)*(open?.45:1),w=h*1.05;if(x-w<W+.1)p=put1(W+.1+w);const a=rnd()*3,c=mul([.6,.74,.68],.65+.5*rnd());for(const b of [0,1.6]){const u=[cos(a+b)*w,sin(a+b)*w,0];q(add(sub(p,u),[0,0,h-.15]),add(add(p,u),[0,0,h-.15]),add(p,add(u,[0,0,-.15])),add(sub(p,u),[0,0,-.15]),c,2,[.48,.61,.99,1])}}
   }}put(430)}
 }
 // ---------- things met along the pass ----------
@@ -451,4 +453,6 @@ function academy(K){homeAcademy(K)}
 // Briggs's torch, going along the top floor of North Hall (set by school.js)
 let torchPath=null;
 function torch(t){if(!torchPath)return;const f=(t*.021)%1,q=lerp(torchPath[0],torchPath[1],f),on=.65+.35*sin(t*3.1);dots[0]=[...q,.95*on,1*on,.85*on,1.7,0];if(dotVao){gl.bindBuffer(gl.ARRAY_BUFFER,dotVao.buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(dots[0]))}}
-function landmarksAlong(K){dots.unshift([0,0,-99,0,0,0,1,0]);street(K);K.put(420);ramp(K);K.put(520);toll(K);K.put(500);for(const [a,b] of [M.tun1,M.tun2]){portal(K,a,-1);portal(K,b,1)}K.put(420);pass(K);K.put(900);academy(K);K.put(620)}
+// Kessler Street is this road's own; from the foot of the ramp on, the road home is Keep Up's (kroad.js): its ramp, bridge, headland, tunnels, pass,
+// Summit Gas, lane and Academy. ramp(), bridge(), toll(), portal(), mountain() and pass() here are the old road's, no longer built.
+function landmarksAlong(K){dots.unshift([0,0,-99,0,0,0,1,0]);street(K);K.put(420)}

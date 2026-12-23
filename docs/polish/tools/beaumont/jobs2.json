@@ -1,0 +1,10 @@
+[
+ {"page":"routes/libra/The-13th-Sign-Libra.html","hash":"alone&m=saturday&s=libra-race","pre":"new Promise(r=>setTimeout(r,4000))","shots":[
+  {"name":"13-signal-hill-houses","S":1900,"cam":"(()=>{const P=RACE.hillPts,a=P[250],b=P[330];return {eye:[a[0],a[1],a[2]+2.2],at:[b[0],b[1],b[2]+4],f:55}})()","wait":3500,"info":"({p:RACE.hillPts[250],L:RACE.hillPts.length,cur:curS,eye,LINE:LINE===RACE.LB?'LB':LINE===RACE.LH?'LH':String(LINE)})"},
+  {"name":"14-signal-hill-aerial","S":1900,"cam":"(()=>{const P=RACE.hillPts,a=P[150],b=P[450];return {eye:[a[0]-150,a[1]-60,a[2]+110],at:[b[0],b[1],b[2]],f:55}})()","wait":3500,"info":"({cur:curS,eye})"}
+ ]},
+ {"page":"routes/keep-up/The-13th-Sign-Keep-Up.html","hash":"alone&m=friday&s=keep-up","pre":"new Promise(r=>setTimeout(r,9000))","shots":[
+  {"name":"21-friday-meridian","S":7300,"cam":"{eye:at(7250,-2,2.2),at:at(7450,0,6),f:55}","wait":3500},
+  {"name":"26-friday-ferry-building-west","S":6250,"cam":"{eye:at(6230,-30,25),at:at(6240,-300,10),f:55}","wait":3500}
+ ]}
+]

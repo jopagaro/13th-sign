@@ -32,8 +32,9 @@ W_MAT=`vec3 spt=vec3(1.);if(fem>3.5){vec3 q=texture(atlas,uv).rgb;N=normalize(n)
   else if(k==9){base=shoe*sd;gloss=.55;sh=34.;}
   else if(k==11){base=metal*.55;gloss=1.3;sh=44.;spt=metal*1.3;}
   else if(k==12){base=vk.w*255.>.5?vec3(.62,.42,.16):vec3(.16,.17,.19);gloss=1.5;sh=70.;}}
- // exactly half of his face red, a straight line down the middle (Charlie, Saturday evening: k.halfRed): the face's skin on one side of the head's middle (rest x 1.25), from the jaw up
- if(halfRed>.5&&k==5&&rest.z>1.17&&abs(rest.x-1.25)<.2){float r=smoothstep(-.0015,.0015,rest.x-1.25);base=mix(base,vec3(dot(base,vec3(.35,.45,.2)))*vec3(2.5,.30,.24)+vec3(.03,0.,0.),r*.92);}`,
+ // exactly half of his face red, a straight line down the middle (Charlie, Saturday evening: k.halfRed): the face's skin on one side of the head's middle (rest x 1.25), from the jaw up,
+ // the face only: the head's skin mesh goes on round the back of the neck under the hair (+y), and that half-collar of red showed from behind as a bright patch
+ if(halfRed>.5&&k==5&&rest.z>1.17&&abs(rest.x-1.25)<.2){float r=smoothstep(-.0015,.0015,rest.x-1.25)*smoothstep(.028,.004,rest.y);base=mix(base,vec3(dot(base,vec3(.35,.45,.2)))*vec3(2.5,.30,.24)+vec3(.03,0.,0.),r*.92);}`,
 W_SPEC='sp*=spt;';
 
 // vertex shader: W_VDECL with the other inputs, W_VPOS at the start of main (a is the position attribute; use ap in its place)

@@ -59,3 +59,10 @@ Every model and texture in `pack/` is derived from a Poly Haven asset (https://p
 The pictures, carpets, wallpaper, clocks, busts, globes and cups in `hall/media/art` come from CC0 images of The Metropolitan Museum of Art and The Cleveland Museum of Art; each is credited in `../art/CREDITS.md`. The names on the portrait plates are invented and are not the sitters'.
 
 Licence text: https://creativecommons.org/publicdomain/zero/1.0/
+
+## Story props built in code (`things.py`, polish round, Dec 2026)
+
+The things the dialogue talks about and hands over — the walkie-talkies and Charlie's canvas bag, Theo's pond keys, the five key sets and Pembroke's tray,
+the tagged keys (crab, bull, arrow, M), Mrs. Thayer's pages, the essay, Fitz's note, envelopes, the scarf, the flashlight, the cassette, the drainpipe,
+Darius's shoe, the loafers and pillow, the empty hanger and the rest — are modelled in code in `things.py` (no outside files). A search of Poly Haven,
+Kenney and Quaternius found no CC0 walkie-talkie, key ring or hanger at this scale and in this chunky look, so nothing here needs a credit.

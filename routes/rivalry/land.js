@@ -78,9 +78,13 @@ function slopes(){
 
 // ----- what may stand where -----
 // view: [from, to, side, highest top above the road] keeps a sightline open; keep: [s, side, reach, half length] is ground a landmark needs
+// fix-approaches: the fork outside the Front Gates (docs/CAMPUS.md, "The two ways out"): 380 m out, where this road, the bay road, turns right down to
+// the Cove, School Hill goes straight on, on the left, down through the redwoods to the North Bay (Capricorn's road on Sunday, Sagittarius' on Saturday
+// evening). Its first 64 m (then it drops away down the hill), kept clear of trees and rails (kept(), BARE below); paved, with a fingerpost in the gore, in places.js academy()
+const FORK0=735,FORK=GATES.line(at0(FORK0),heading0(FORK0),[10,60,-10*PI/180],64);
 const VIEW=[[1172,1295,-1,1.5],[2469,2586,1,2],[2565,2978,1,-3],[2849,2978,-1,2],[3000,A.end,-1,-4],[1780,1890,-1,-5],[1780,1890,1,-5]],KEEP=[[CRK,-1,200,26],[CRK,1,200,26]];
 const viewTop=(s,e)=>{let t=99;for(const [a,b,d,h] of VIEW)if(s>a&&s<b&&d*e>0)t=min(t,h);return t};
-const kept=(s,x)=>KEEP.some(([c,e,w,l])=>abs(s-c)<l&&x*e>0&&abs(x)<w);
+const kept=(s,x)=>KEEP.some(([c,e,w,l])=>abs(s-c)<l&&x*e>0&&abs(x)<w)||s>FORK0-20&&s<FORK0+200&&x<0&&(p=>GATES.near(p[0],p[1],7+abs(x)*.05))(at0(s,x));   // fix-approaches: School Hill's stub (FORK above)
 const glade=(x,y)=>vn(x*.021+5,y*.021);
 function forest(){
  const free=(p,pad=0)=>{const z=ground(p[0],p[1]);return gNear>7.4+pad&&z>.5?z:null};
@@ -105,6 +109,25 @@ function forest(){
  for(const s of [10,90,170,2620,2680,2735,2790,3030,3100])for(let i=0;i<900;i++){const o=at0(s),a=heading0(s)+(rnd()-.5)*1.15,d=130+820*rnd()**.8,x=o[0]+sin(a)*d,y=o[1]+cos(a)*d,z=ground(x,y);if(gNear<52||z<4||gS>3010&&gE<260&&gE>-400||gS<400&&gNear<(gE>0&&(gS<120||gS>290)?70:110))continue;const h=15+rnd()*17;if(gNear<140&&z+h>height0(gS)+viewTop(gS,gE))continue;FARS.push([x,y,z,h,false])}
 }
 const FARS=[];
+// ----- the school stands in the redwoods (Sunday polish: the user's "stuck up in the redwoods"): the gold maples keep the avenue, its lawns and the
+// field stay open, and from about 25 m behind the white rails, round the campus and over the hill behind Main it is redwood and Douglas fir -----
+// The campus's flat ground (academy.js): campus X = 74.5 + y, Y = -5.8 - x, X -85 to 105, Y -78 to 58. The field: centred on at0(200, 66)
+const campusOut=(x,y)=>{const X=74.5+y,Y=-5.8-x;return max(-85-X,X-105,-78-Y,Y-58)};   // metres outside the campus box (negative inside)
+// how much of a wood stands at (x, y), 0 to 1: call it straight after ground(x, y) (it reads gS, gE, gNear)
+function schoolWoodAt(x,y){if(gS>440)return 0;const fd=max(140-gS,gS-262,18-gE,gE-128);
+ return sm(30,40,gNear)*sm(4,14,campusOut(x,y))*sm(4,14,fd)*sm(440,400,gS)}
+function schoolWoods(){const seed0=seed;seed=5151;let n=0;
+ K.group({to:900,far:1600},()=>{
+  for(let x=-340;x<340;x+=7.5)for(let y=-340;y<580;y+=7.5){const px=x+(rnd()-.5)*5.5,py=y+(rnd()-.5)*5.5,z=ground(px,py),w=schoolWoodAt(px,py),r1=rnd(),r2=rnd(),r3=rnd();
+   if(w<.6||z<.8||gNear<7.4)continue;
+   const edge=min(gNear-32,campusOut(px,py)-8,max(140-gS,gS-262,18-gE,gE-128)-8);   // metres in from the open ground
+   if(edge<30){   // the wall itself: whole redwoods, young firs between them
+    if(r1<.72){redwood(px,py,z,32+r2*24,.5+r3**2*1.1,{lean:(rnd()-.5)*.6});if(++n%24===0)K.put()}
+    else card(px,py,z-.5,7+r2*9,'fir',mul(NEEDLE,.75+.35*r3));
+    if(edge<8&&r3<.5){const a=rnd()*TAU,q=[px+cos(a)*3.5,py+sin(a)*3.5];card(q[0],q[1],ground(q[0],q[1])-.5,5+rnd()*6,'fir',mul(NEEDLE,.75+.35*rnd()))}}
+   else if(r1<.85)FARS.push([px,py,z,24+r2*26,false])}
+  K.put()});
+ seed=seed0}
 function farWood(){const cells=new Map();for(const f of FARS){const k=floor(f[0]/120)*999+floor(f[1]/120);cells.has(k)||cells.set(k,[]);cells.get(k).push(f)}
  K.group({far:1500},()=>{for(const L of cells.values()){for(const [x,y,z,h,open] of L)card(x,y,z-1.4,h,rnd()<.6?'red':'fir',mul(open?[.95,1,.75]:NEEDLE,.72+.4*rnd()),true);K.put()}})}
 
@@ -112,13 +135,13 @@ function farWood(){const cells=new Map();for(const f of FARS){const k=floor(f[0]
 function terrain(){
  const T=6,tiles=new Map(),V=new Map(),R=104;
  for(let s=-232;s<A.end-6;s+=4){const p=at0(s);for(let i=floor((p[0]-R)/T);i<=(p[0]+R)/T;i++)for(let j=floor((p[1]-R)/T);j<=(p[1]+R)/T;j++)if(hypot(i*T-p[0],j*T-p[1])<R)tiles.set(i*65536+j,[i,j])}
- const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*2.4,y=j*T+(hsh(j,i)-.5)*2.4,z=ground(x,y);v=[x,y,z];if(gNear<30)v[2]=min(z,carve(gS,gE,z));else v[2]-=3*sm(94,104,gNear);
-   const w=woodAt(gS)*(viewTop(gS,gE)<30&&gNear<60?.25:1),op=1-w,g=glade(x,y);v.c=[sqrt(clamp(op*(gS>2555?1.1:.1)))*.9,sqrt(clamp(gS<440?1.1:mix(.35+.5*vn(x*.05,y*.05),.01+.14*vn(x*.07,y*.07)**2,w))),sqrt(mix(1.0,.74,w)),drift(x,y)*.95];if(gS>A.village-30)v.c=gNear<34?[.18,1.1,1,0]:[.62,.95,1,0];V.set(k,v)}return v};
+ const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*2.4,y=j*T+(hsh(j,i)-.5)*2.4,z=ground(x,y);v=[x,y,z];const sw=schoolWoodAt(x,y);if(gNear<30)v[2]=min(z,carve(gS,gE,z));else v[2]-=3*sm(94,104,gNear);
+   const w=max(sw,woodAt(gS)*(viewTop(gS,gE)<30&&gNear<60?.25:1)),op=1-w,g=glade(x,y);v.c=[sqrt(clamp(op*(gS>2555?1.1:.1)))*.9,sqrt(clamp(gS<440?mix(1.1,.01+.14*vn(x*.07,y*.07)**2,sw):mix(.35+.5*vn(x*.05,y*.05),.01+.14*vn(x*.07,y*.07)**2,w))),sqrt(mix(1.0,.74,w)),drift(x,y)*.95];if(gS>A.village-30)v.c=gNear<34?[.18,1.1,1,0]:[.62,.95,1,0];V.set(k,v)}return v};
  const N=(i,j)=>{const v=vtx(i,j);if(!v.N){const a=vtx(i-1,j),b=vtx(i+1,j),c=vtx(i,j-1),d=vtx(i,j+1);v.N=unit(cross(sub(b,a),sub(d,c)))}return v.N};
  const gr=new Map();for(const [i,j] of tiles.values()){const k=floor(i/10)*4096+floor(j/10);gr.has(k)||gr.set(k,[]);gr.get(k).push([i,j])}
  K.group({far:1200},()=>{for(const L of gr.values()){for(const [i,j] of L){const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1);if(max(a[2],b[2],c[2],d[2])<-3)continue;K.q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],[a.c,b.c,c.c,d.c],10,[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)])}K.put()}});
  // beyond it: the mountain in larger pieces, tree tops and grass, down to the water
- const M=34,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;let z=ground(x,y);const dn=gNear,op=gS>3010&&gE<420?1:0;z+=dn<150?-5*sm(98,78,dn):op||z<2?0:13*sm(170,300,dn)*sm(2,14,z)*(1+.5*vn(x*.03,y*.03));v=[x,y,z];v.c=[op,1,1,1];v.dn=dn;C.set(k,v)}return v};
+ const M=34,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*M+(hsh(i,j+50)-.5)*14,y=j*M+(hsh(j,i+50)-.5)*14;let z=ground(x,y);const dn=gNear,op=gS>3010&&gE<420?1:0,sw=schoolWoodAt(x,y);z+=dn<150?-5*sm(98,78,dn):op||z<2?0:13*sm(170,300,dn)*sm(2,14,z)*(1+.5*vn(x*.03,y*.03));v=[x,y,z];v.c=[op,1-.9*sw,1,1];v.dn=dn;C.set(k,v)}return v};
  const cn=(i,j)=>{const v=cv(i,j);return v.N=v.N||unit(cross(sub(cv(i+1,j),cv(i-1,j)),sub(cv(i,j+1),cv(i,j-1))))};
  K.group({far:4000,flat:1},()=>{for(let a=-56;a<30;a+=8)for(let b=-24;b<120;b+=8){for(let i=a;i<a+8;i++)for(let j=b;j<b+8;j++){const p=[cv(i,j),cv(i+1,j),cv(i+1,j+1),cv(i,j+1)];if(max(...p.map(v=>v.dn))<78||max(...p.map(v=>v[2]))<-1.5)continue;K.q4(...p,[0,0],[0,0],[0,0],[0,0],p.map(v=>v.c),15,[cn(i,j),cn(i+1,j),cn(i+1,j+1),cn(i,j+1)])}K.put()}});
 }
@@ -126,7 +149,7 @@ function terrain(){
 const CARVE=[];const carve=(s,x,z)=>{for(const f of CARVE)z=min(z,f(s,x,z));return z};
 
 // ----- the road and its edges -----
-const paved=s=>mix(6.2,7.9,sm(4362,4488,s)),lanes=s=>s<88?0:mix(4.76,5.5,sm(4362,4488,s)),halfW=s=>s<40?5.2:mix(4.61,4.75,sm(4391,4497,s));
+const paved=s=>mix(6.2,7.9,sm(4362,4488,s)),lanes=s=>s<A.gate+4?0:mix(4.76,5.5,sm(4362,4488,s)),halfW=s=>s<40?5.2:mix(4.61,4.75,sm(4391,4497,s));
 // damp where the trees keep the sun off
 const damp=s=>table([[-340,0],[1660,0],[1738,.9],[1792,.3],[1873,.3],[1928,.9],[2020,.3],[2180,.15],[2270,.8],[2400,.5],[2450,0],[A.end,0]],s)[0];
 const litter=s=>table([[-340,.16],[420,.14],[520,.05],[1700,.05],[1780,.22],[2080,.22],[2200,.05],[2600,.04],[2950,.03],[3050,0],[A.end,0]],s)[0];
@@ -149,7 +172,7 @@ const STEEL=[.64,.66,.67],ASH=[.42,.43,.45];
 function rail(s0,s1,x){const {q,post}=K,e=sign(x),a=abs(x);for(let s=s0;s<s1;s+=4){const t=min(s+4,s1);post(at0(s,e*(a+.22),-.5),at0(s,e*(a+.22),.78),.11,[.66,.55,.43],6,.105);
   for(const [z0,z1,d] of [[.40,.50,0],[.50,.62,.05],[.62,.72,0]]){q(at0(s,e*(a+(z0===.5?.05:0)),z1),at0(t,e*(a+(z0===.5?.05:0)),z1),at0(t,e*(a+(z0===.5?.05:0)),z0),at0(s,e*(a+(z0===.5?.05:0)),z0),STEEL,16)}
   q(at0(s,e*(a+.1),.72),at0(t,e*(a+.1),.72),at0(t,e*(a+.1),.40),at0(s,e*(a+.1),.40),ASH,16)}}
-const tileUV=(i,j)=>[j*.125+.004,i*.0625+.002,(j+1)*.125-.004,(i+1)*.0625-.002],rowUV=i=>[.002,i*.0625+.002,.998,(i+1)*.0625-.002];
+const tileUV=(i,j)=>[j*.125+.004,i/18+.002,(j+1)*.125-.004,(i+1)/18-.002],rowUV=i=>[.002,i/18+.002,.998,(i+1)/18-.002];   // 18 rows (fix-approaches: 16 and 17 the fingerpost at the fork, build.js)
 function edges(){
  const walled=(s,e)=>WALLS.some(([a,b,x])=>s+4>a&&s<b&&x*e>0),bare=(s,e)=>s<A.gate+40||BARE.some(([a,b,d])=>s+4>a&&s<b&&(!d||d*e>0));
  for(let s=-228;s<A.end-8;s+=4){if(s%48===0)K.put();const b=s+4;
@@ -158,8 +181,8 @@ function edges(){
    K.q4(at0(s,e*(w-.05),-.015),at0(b,e*(w2-.05),-.015),at0(b,e*(w2+1.2),-.07),at0(s,e*(w+1.2),-.07),[0,0],[0,0],[0,0],[0,0],[c0,c0,c,c],10,[0,0,1]);
    const m=O(s,11.5,.02),n=O(b,11.5,.02);K.q4(at0(s,e*(w+1.2),-.07),at0(b,e*(w2+1.2),-.07),n,m,[0,0],[0,0],[0,0],[0,0],c,10,unit(add([0,0,1.4],mul(cross(sub(n,m),sub(m,at0(s,e*(w+1.2)))),-.02*e))));
    if(!walled(s,e)&&!bare(s,e)&&(s>3000?e<0:1))rail(s,b,e*5.63);
-   const turn=heading0(s+12)-heading0(s);if(s%12===0&&e*turn<-.11&&s>430&&s<A.village-60){const z=walled(s,e)?1.05:.85,F=K.frame(s,e*(walled(s,e)?6.5:6.05));K.q(F(-.5,0,z+1),F(.5,0,z+1),F(.5,0,z),F(-.5,0,z),[1,1,1],6,tileUV(6,e>0?0:1));K.q(F(-.5,.03,z+1),F(.5,.03,z+1),F(.5,.03,z),F(-.5,.03,z),ASH,16);K.post(F(0,.07,-.5),F(0,.07,z+.95),.04,ASH,5)}
+   const turn=heading0(s+12)-heading0(s);if(s%12===0&&e*turn<-.11&&s>430&&s<A.village-60&&!(p=>GATES.near(p[0],p[1],9))(at0(s,e*6.3))){const z=walled(s,e)?1.05:.85,F=K.frame(s,e*(walled(s,e)?6.5:6.05));K.q(F(-.5,0,z+1),F(.5,0,z+1),F(.5,0,z),F(-.5,0,z),[1,1,1],6,tileUV(6,e>0?0:1));K.q(F(-.5,.03,z+1),F(.5,.03,z+1),F(.5,.03,z),F(-.5,.03,z),ASH,16);K.post(F(0,.07,-.5),F(0,.07,z+.95),.04,ASH,5)}
   }}
  K.put();for(const [a,b,x,h] of WALLS){parapet(a,b,x,h||.8);K.put()}
 }
-const WALLS=[[1172,1313,-5.75],[1197,1295,5.9,.62],[1464,1612,5.75],[1493,1582,-5.9,.62],[2433,2580,5.75],[2463,2552,-5.9,.62],[2586,2830,5.75],[2830,2963,-5.75],[2843,2932,5.9,.62],[3900,4333,-5.75]],BARE=[[4362,A.end,0],[A.br0-14,A.br1+14,0]];
+const WALLS=[[1172,1313,-5.75],[1197,1295,5.9,.62],[1464,1612,5.75],[1493,1582,-5.9,.62],[2433,2580,5.75],[2463,2552,-5.9,.62],[2586,2830,5.75],[2830,2963,-5.75],[2843,2932,5.9,.62],[3900,4333,-5.75]],BARE=[[4362,A.end,0],[A.br0-14,A.br1+14,0],[FORK0-10,FORK0+90,-1]];   // fix-approaches: [FORK0..]: no rail across School Hill's mouth

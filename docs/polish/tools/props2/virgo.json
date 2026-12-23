@@ -1,0 +1,88 @@
+[
+{
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-gates",
+"wait": 2000,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 3000
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='vera-tag')",
+"wait": 900
+},
+{
+"name": "virgo-lost-tag",
+"js": "W.key",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>/not an M/.test(v.text))",
+"wait": 1500
+},
+{
+"name": "virgo-lost-notm",
+"js": "W.key",
+"wait": 10
+}
+]
+},
+{
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-gates&sv=eyJ2IjoxLCJyZXYiOjEsInQiOjE3OTgwNDMzMTY4NzQsIm1pc3Npb24iOiJzYXR1cmRheSIsInN0ZXAiOiJ2aXJnby1nYXRlcyIsImVudGVyZWQiOiJ2aXJnby1nYXRlcyIsImRvbmUiOltdLCJza2lwcGVkIjpbXSwiZmluaXNoZWQiOmZhbHNlLCJjbG9jayI6MCwibG9jIjoiYWNhZGVteSIsImZsYWdzIjp7InZpcmdvLndvbiI6MX0sInRhc2tzIjp7fSwib3V0Zml0IjoidW5pZm9ybSIsInZlaGljbGUiOiJwb3JzY2hlLTkxMSIsInNtcyI6W119",
+"wait": 2000,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 3000
+},
+{
+"name": "",
+"js": "TO(v=>/not an M/.test(v.text))",
+"wait": 1500
+},
+{
+"name": "virgo-won-notm",
+"js": "[W.won,W.key]",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>/^Me\\.$/.test(v.text))",
+"wait": 1200
+},
+{
+"name": "virgo-won-me",
+"js": "W.key",
+"wait": 10
+}
+]
+},
+{
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb",
+"wait": 2000,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 3000
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='quiet',150000)",
+"wait": 900
+},
+{
+"name": "virgo-why-quiet",
+"js": "W.key",
+"wait": 10
+}
+]
+}
+]

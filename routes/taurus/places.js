@@ -28,10 +28,12 @@ function yard(){
  const {q,q4,post,box,tri,group}=K;
  group({far:900},()=>{
   // the parking: gravel, level with the road, railway sleepers along its front
-  for(let s=YD.lot.s[0];s<YD.lot.s[1];s+=4){const t=min(s+4,YD.lot.s[1]);q4(P(s,-5.6,.012),P(s,YD.lot.x[1],.012),P(t,YD.lot.x[1],.012),P(t,-5.6,.012),[-5.6,s],[YD.lot.x[1],s],[YD.lot.x[1],t],[-5.6,t],[0,0,1.2,1],26,[0,0,1])}
+  // (k 26 with co.r = 1: the yard's crushed stone, ruts and weeds; co.g weeds at the edges, co.b oil where cars stand; see day.js)
+  const YC=(s,x,oil)=>[1,min(1,max(sm(-50,-57.5,x),sm(61,69.5,s),sm(-46,-50,s)*.8,sm(-22,-26.5,x)*(s<-3?.7:0))),oil,1];
+  for(let s=YD.lot.s[0];s<YD.lot.s[1];s+=4){const t=min(s+4,YD.lot.s[1]);q4(P(s,-5.6,.025),P(s,YD.lot.x[1],.025),P(t,YD.lot.x[1],.025),P(t,-5.6,.025),[-5.6,s],[YD.lot.x[1],s],[YD.lot.x[1],t],[-5.6,t],[YC(s,-5.6,1),YC(s,YD.lot.x[1],1),YC(t,YD.lot.x[1],1),YC(t,-5.6,1)],26,[0,0,1])}
   for(let s=YD.lot.s[0];s<YD.lot.s[1];s+=2.4){const F=G(s+1.2,YD.lot.x[1]-.2);box(F,-.12,-1.15,-.05,.12,1.15,.16,[.42,.34,.26],11,.8)}
   // the yard between the parking, the table and the barn: dry earth worn into the grass
-  for(let s=-3;s<70;s+=4)for(let x=-5.6;x>-58;x-=4){const t=s+4,y=x-4;q4(P(s,x,.01),P(s,y,.01),P(t,y,.01),P(t,x,.01),[x,s],[y,s],[y,t],[x,t],[0,0,1.6,1],26,[0,0,1])}
+  for(let s=-3;s<70;s+=4)for(let x=-5.6;x>-58;x-=4){const t=s+4,y=x-4;q4(P(s,x,.025),P(s,y,.025),P(t,y,.025),P(t,x,.025),[x,s],[y,s],[y,t],[x,t],[YC(s,x,.15),YC(s,y,.15),YC(t,y,.15),YC(t,x,.15)],26,[0,0,1])}
   K.put();
   // the table: boards on trestles, a white cloth down the middle
   const T=YD.table,F=G((T.s[0]+T.s[1])/2,(T.x[0]+T.x[1])/2),L=(T.s[1]-T.s[0])/2,W=(T.x[0]-T.x[1])/2;
@@ -90,6 +92,7 @@ function yard(){
   q4(P(s0+.25,x0-.25,.015),P(s0+.25,x1+.25,.015),P(s1-.25,x1+.25,.015),P(s1-.25,x0-.25,.015),[0,0],[1,0],[1,1],[0,1],[.36,.35,.33],5,[0,0,1]);
   box(G(s1-.7,(x0+x1)/2),-5,-.35,0,5,.35,.92,DARKWOOD,11,.8);for(let i=0;i<7;i++){const p=P(s1-.6,x0-2-i*1.3,.93);post(p,add(p,[0,0,.06+.1*hsh(i,2)]),.05+.04*hsh(i,3),[.3,.3,.32],6)}
   K.put()});
+ yardDress();
  // the oaks over the table (their fallen leaves: litterUnder(), called by the page's own buildRoad())
  K.group({far:1500},()=>{for(const [s,x,r] of YD.oaks){const p=P(s,x,0);oak(p[0],p[1],p[2],r,true)}});
  // dust sheets over two of the old cars inside, the shape of a car under each
@@ -98,6 +101,41 @@ function yard(){
  tractor(G(YD.tractor[0],YD.tractor[1],0,-PI/2),[.36,.37,.35],[.62,.15,.10]);
  for(const [s,x,a] of Object.values(YD.seat))CLEAR.push([x,s,1.5]);
  CLEAR.push([-38,52,16],[-30,20,10],[-16,-26,14],[-41.5,33.6,4])}
+// ----- the yard's clutter (polish, 23 Dec): a working farmyard, not a swept plane. A toolbox by the tractor (the boots' wrench comes out of it), hay, a bench against the barn,
+// lug boxes stacked by the door, a galvanised trough with the hose coiled on the wall over it, a wheelbarrow and pallets by the bins, weeds at the feet of the walls,
+// and on Taurus' own page a hand-painted board at the yard's mouth. Solid ones are in YCLUT (people.js keeps the walkers out of them)
+const YCLUT=[[31.9,-43.5,.32,.22],[39.25,-35.8,.25,1.05],[44.0,-29.5,.42,.32],[63.6,-29.65,1.05,.36],[66.6,-29.6,.75,.45],[69.6,-35.6,.65,.65],[31.0,-46.4,.6,1.2]];
+function yardDress(){const {box,post,q,tri}=K,RED=[.64,.12,.08],GALV=[.40,.42,.41],HAY=[.80,.64,.36],LUG=[.86,.70,.48];
+ K.group({far:420},()=>{
+  // the toolbox: red steel, the lid up, a tray of spanners
+  {const F=G(31.9,-43.5,0,.35);box(F,-.27,-.13,0,.27,.13,.27,RED,16);box(F,-.27,-.13,.27,.27,-.115,.52,RED,16);post(F(-.12,0,.30),F(.12,0,.30),.012,[.15,.15,.15],5);
+   box(F,-.24,-.10,.24,.24,.10,.255,[.22,.22,.23],16);for(let i=0;i<4;i++)post(F(-.18+i*.11,-.04,.262),F(-.16+i*.11,.08,.262),.01,[.74,.75,.77],4);
+   const w=G(32.15,-42.75,0,1.1);post(w(0,-.15,.012),w(0,.15,.012),.011,[.72,.73,.75],4);post(w(0,.15,.012),w(0,.19,.012),.024,[.72,.73,.75],6)}
+  // hay: three bales beside the tractor, one fallen open
+  for(const [ss,xx,z,a] of [[31.0,-45.8,0,.05],[31.0,-46.95,0,-.04],[31.05,-46.4,.42,.6]]){const F=G(ss,xx,0,a);box(F,-.5,-.24,z,.5,.24,z+.42,mulc(HAY,.9+.15*hsh(ss,xx)),5,.5);for(const u of [-.25,.25])box(F,u-.012,-.245,z+.02,u+.012,.245,z+.425,[.55,.42,.22],5)}
+  // a bench against the barn's south end, looking at the table
+  {const F=G(39.25,-35.8,0,PI);box(F,-1.0,-.2,.43,1.0,.2,.48,TIMBER,11,.6);box(F,-1.0,.16,.48,1.0,.22,.92,TIMBER,11,.6);for(const u of [-.85,.85])for(const v of [-.16,.16])post(F(u,v,0),F(u,v,.43),.035,DARKWOOD,5)}
+  // lug boxes by the barn door, two stacks, a few empty, one with a bunch of grapes left in it
+  for(let i=0;i<7;i++){const ss=43.6+(i%2)*.58,z=floor(i/2)*.27,F=G(ss,-29.5+(i>5?.05:0),0,(hsh(i,5)-.5)*.12);box(F,-.21,-.29,z,.21,.29,z+.26,mulc(LUG,.85+.2*hsh(i,2)),11,.4);box(F,-.18,-.26,z+.03,.18,.26,z+.261,mulc(LUG,.55),11,.4)}
+  {const p=P(43.6,-29.5,.95);for(let i=0;i<9;i++){const o=add(p,[(hsh(i,1)-.5)*.16,(hsh(i,2)-.5)*.2,.02+hsh(i,3)*.06]);post(o,add(o,[0,0,.04]),.025,[.24,.10,.20],6,.02,5)}}
+  // the trough, the tap on the wall over it and the hose coiled on its hook
+  {const F=G(63.6,-29.65),T=[.33,.35,.34];box(F,-.34,-1.0,0,.34,1.0,.06,T,16);for(const e of [-1,1]){box(F,e*.34-.025,-1.0,0,e*.34+.025,1.0,.55,T,16);box(F,-.34,e*1.0-.025,0,.34,e*1.0+.025,.55,T,16)}
+   box(F,-.32,-.98,.40,.32,.98,.41,[.05,.06,.055],16);for(const v of [-.5,.5])box(F,-.36,v-.03,.52,.36,v+.03,.56,mulc(T,.8),16);
+   const W=G(63.6,-30.93);post(W(0,.6,1.05),W(.18,.6,1.05),.025,[.55,.50,.40],5);post(W(.18,.6,1.05),W(.18,.6,.92),.02,[.55,.50,.40],5);
+   const n=18;for(let r=0;r<3;r++)for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,R=.30-r*.03;post(W(.10+r*.03,-.1+cos(a)*R,1.3+sin(a)*R),W(.10+r*.03,-.1+cos(b)*R,1.3+sin(b)*R),.018,[.16,.36,.14],4)}
+   post(W(.10,-.1,1.0),W(.6,.3,.02),.018,[.16,.36,.14],4);post(W(.6,.3,.02),W(1.2,1.6,.02),.018,[.16,.36,.14],4)}
+  // a wheelbarrow by the bins, a stack of pallets behind them
+  {const F=G(66.6,-29.6,0,.25);q(F(-.3,-.45,.62),F(.3,-.45,.62),F(.22,.25,.30),F(-.22,.25,.30),[.30,.45,.38],16);for(const e of [-1,1])q(F(e*.3,-.45,.62),F(e*.3,.45,.62),F(e*.22,.25,.30),F(e*.22,-.25,.30),[.28,.42,.36],16);
+   q(F(-.3,.45,.62),F(.3,.45,.62),F(.22,.25,.30),F(-.22,.25,.30),[.26,.40,.34],16);for(const e of [-1,1]){post(F(e*.25,-.6,.28),F(e*.27,.95,.62),.022,DARKWOOD,5);post(F(e*.2,.4,.28),F(e*.2,.45,0),.02,IRON,4)}
+   post(F(-.04,-.62,.18),F(.04,-.62,.18),.18,[.08,.08,.08],10)}
+  for(let i=0;i<5;i++){const F=G(69.6,-35.6,0,.1),z=i*.145;for(const v of [-.5,0,.5])box(F,-.6,v-.05,z,.6,v+.05,z+.08,[.62,.52,.40],11,.6);for(let j=0;j<6;j++)box(F,-.6+j*.22,-.55,z+.08,-.5+j*.22,.55,z+.14,mulc([.66,.56,.44],.9+.2*hsh(i,j)),11,.6)}
+  // weeds and dry grass along the foot of the barn, the winery and the walls
+  for(let i=0;i<150;i++){let ss,xx;const k=i%5;if(k<2){ss=40+rnd()*24;xx=k?-45.4-rnd()*.8:-30.6+rnd()*.7;if(!k&&ss>42&&ss<62)continue}else if(k<4){ss=22+rnd()*28;xx=k===2?-60.8+rnd()*.8:-78.2-rnd()*.8}else{ss=-3+rnd()*72;xx=-56.5-rnd()*2.5}
+   const p=P(ss,xx,0);tuft(p[0],p[1],p[2],.25+rnd()*.45,mul(GOLD[floor(rnd()*4)],.75+.35*rnd()))}
+  // the farm stand board at the yard's mouth (Taurus' own sign picture: not on the pages that borrow this yard)
+  if(typeof SG==='undefined'){const F=G(-5.5,-7.4,0,.12),uv=[.25,3*.0625+.004,.75,4*.0625-.004];for(const v of [-.85,.85])post(F(0,v,-.3),F(0,v,1.2),.045,DARKWOOD,5);
+   q(F(.05,-1,1.12),F(.05,1,1.12),F(.05,1,.62),F(.05,-1,.62),[1,1,1],6,uv);q(F(-.02,1,1.12),F(-.02,-1,1.12),F(-.02,-1,.62),F(-.02,1,.62),[.5,.42,.34],5);box(F,-.02,-1.02,1.12,.06,1.02,1.16,DARKWOOD,11)}
+  K.put()})}
 // a sheet over a car: a frame with the car along +v
 function sheet(F,c){const W=1.02,Lh=2.3,R=(v,u)=>{const t=abs(u)/W,f=abs(v)/Lh;return .32+.86*(1-t*t)**.5*(1-.55*f**3)+(v<-.3&&v>-1.6?.35*sm(-1.6,-.9,v)*(1-sm(-.6,-.3,v))*(1-t*t)**.5:0)+.04*sin(u*9+v*5)};
  const {q}=K;for(let i=0;i<10;i++)for(let j=0;j<16;j++){const u0=-W+2*W*i/10,u1=u0+2*W/10,v0=-Lh+2*Lh*j/16,v1=v0+2*Lh/16,cc=mulc(c,.86+.08*hsh(i,j));q(F(u0,v0,R(v0,u0)),F(u1,v0,R(v0,u1)),F(u1,v1,R(v1,u1)),F(u0,v1,R(v1,u0)),cc,23)}
@@ -202,7 +240,7 @@ function grounds(){
   for(const e of [-1,1]){for(let i=0;i<3;i++)barrel(G(cs+e*(3.4+i*.98),x0+1.0),0,0,.33,.31,.92);for(let i=0;i<2;i++)barrel(G(cs+e*(3.9+i*.98),x0+1.0),0,0,.93,.31,.92)}
   for(const e of [-1,1]){const p=P(cs+e*7.6,x0+1.0,0);post(p,add(p,[0,0,.55]),.36,OAKWOOD,12,.40,11);post(add(p,[0,0,.5]),add(p,[0,0,.56]),.39,[.25,.18,.12],12,.39,5);oak(p[0],p[1],p[2]+.5,1.1)}
   // the gravel in front of it
-  q4(P(s0-3,-58,.013),P(s0-3,x0,.013),P(s1+3,x0,.013),P(s1+3,-58,.013),[-58,s0],[x0,s0],[x0,s1],[-58,s1],[0,0,1.15,1],26,[0,0,1]);
+  {const c=e=>[1,e,.2,1];q4(P(s0-3,-58,.028),P(s0-3,x0,.028),P(s1+3,x0,.028),P(s1+3,-58,.028),[-58,s0],[x0,s0],[x0,s1],[-58,s1],[c(.8),c(.1),c(.1),c(.8)],26,[0,0,1])}
   K.put();
   // ---- the windmill north-west of the barn: a galvanised tower, the wheel facing the wind from the sea, the tail behind
   {const M=G(MILL[0],MILL[1]),H=11.5,lg=(e,f)=>[e*1.7,f*1.7,0],tp=(e,f)=>[e*.3,f*.3,H];
@@ -229,7 +267,9 @@ function grounds(){
   // a hitching rail of grey posts along the front of the lot, the cars nose up to it
   K.put()});
  // ---- the cypresses up the drive, both sides, from the gate to the yard
- K.group({far:1600},()=>{for(let s=A.gate+40;s<-100;s+=11)for(const e of [-1,1]){const p=at(s,e*7.6);const z=ground(p[0],p[1]);cypress(p[0],p[1],z,9.5+2.5*hsh(s,e));if(s%44===2)K.put()}
+ // fix-clipping: the race lap crosses the drive near its end (lap s 2860-2890); a cypress closer to any part of the lap than its half + 2 m is left out
+ const offLap=p=>{for(let s=0;s<finish;s+=2){const q=at(s);if(hypot(q[0]-p[0],q[1]-p[1])<halfW(s)+2)return false}return true};
+ K.group({far:1600},()=>{for(let s=A.gate+40;s<-100;s+=11)for(const e of [-1,1]){const p=at(s,e*7.6);const z=ground(p[0],p[1]);if(offLap(p))cypress(p[0],p[1],z,9.5+2.5*hsh(s,e));if(s%44===2)K.put()}
   // and either side of the winery's door
   for(const e of [-1,1]){const p=P(36+e*9.2,-59.4,0);cypress(p[0],p[1],p[2],11.5+hsh(e,3))}});
  // ---- dry-stone walls: along the county road either side of the gate, and along the west of the yard between it and the vines
@@ -242,6 +282,6 @@ function grounds(){
   const st=[];for(let i=0;i<STUB.length&&i<40;i+=3){const [x,y,z,h]=STUB[i];if(i<6)continue;st.push([x-cos(h)*8.6,y+sin(h)*8.6])}wall(st)});
  CLEAR.push([-69,36,15],[-50,86,7],[-36,67,5])}
 // fallen leaves round an oak: a disc of the litter picture just over the ground, thick at the trunk and thinning out to nothing at the crown's edge (k 31; a page whose shader has no k 31 must not call it)
-function litterUnder(p,R){const n=28,c=add(p,[0,0,.022]);for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;for(const [r0,r1,f0,f1] of [[0,R*.55,1,.8],[R*.55,R,.8,0]]){
+function litterUnder(p,R){const n=28,c=add(p,[0,0,.045]);for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;for(const [r0,r1,f0,f1] of [[0,R*.55,1,.8],[R*.55,R,.8,0]]){
  const A=add(c,[cos(a)*r0,sin(a)*r0,0]),B=add(c,[cos(b)*r0,sin(b)*r0,0]),C=add(c,[cos(b)*r1,sin(b)*r1,0]),D=add(c,[cos(a)*r1,sin(a)*r1,0]),k0=[.95,.9,.85,f0],k1=[.95,.9,.85,f1];
  K.q4(A,B,C,D,[0,0],[0,0],[0,0],[0,0],[k0,k0,k1,k1],31,[0,0,1])}}}

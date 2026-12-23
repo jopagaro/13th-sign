@@ -12,19 +12,52 @@ function cyl(r,a0,a1,z0,z1,m,inward=1,seg){const n=seg||max(4,Math.ceil(abs(a1-a
 
 // ================= OUTSIDE (zone 0) =================
 zone(OUT);
-// ----- the ground: the summit, the parking on it, and everywhere else falling away into the dark -----
+// ----- the ground: the summit (the parking, the terrace, the hall on it), and Blackwell's Mountain falling away all round, 300 m and more -----
 const inLot=(x,y,m=0)=>x>LOT[0]-m&&x<LOT[2]+m&&y>LOT[1]-m&&y<LOT[3]+m;
-const outside=(x,y)=>{const dx=max(LOT[0]-x,0,x-LOT[2]),dy=max(LOT[1]-y,0,y-LOT[3]);return min(hypot(dx,dy),max(0,hypot(x,y)-RT))};
-const groundZ=(x,y)=>{const d=outside(x,y);return LOTZ-.06-.35*d-.035*d*d};
-grid(90,90,(u,v)=>{const x=mix(-70,70,u),y=mix(-70,70,v),z=groundZ(x,y),e=.5,gx=(groundZ(x+e,y)-groundZ(x-e,y))/(2*e),gy=(groundZ(x,y+e)-groundZ(x,y-e))/(2*e);return [x,y,z,...norm([-gx,-gy,1]),x,y]},GROUND);
-// the parking: gravel, a kerb of stone round it, a low wall on the far sides looking out
+// the hall (Lick's way: a long stucco hall north-east of the dome, the great dome at its far end): x along it, y across, from where it starts
+const HALL={a:50*D2R,r0:11.2,L:24,W:9.4,H:7.4,DR:7.6,DH:6.6};HALL.c=[cos(HALL.a),sin(HALL.a)];
+const hallUV=(x,y)=>{const dx=x-HALL.c[0]*HALL.r0,dy=y-HALL.c[1]*HALL.r0;return [dx*HALL.c[0]+dy*HALL.c[1],-dx*HALL.c[1]+dy*HALL.c[0]]};
+const GREAT=[HALL.c[0]*(HALL.r0+HALL.L+HALL.DR-1.2),HALL.c[1]*(HALL.r0+HALL.L+HALL.DR-1.2)];
+const rectD=(x,y,x0,y0,x1,y1)=>hypot(max(x0-x,0,x-x1),max(y0-y,0,y-y1));
+// how far a point is outside the level top (0 on it)
+function outside(x,y){const [u,v]=hallUV(x,y);return max(0,min(rectD(x,y,LOT[0],LOT[1],LOT[2],LOT[3]),rectD(x,y,LOT[0],LOT[3],LOT[2],-2.5),hypot(x,y)-RT,rectD(u,v,-1.5,-HALL.W/2-2,HALL.L+2,HALL.W/2+2),hypot(x-GREAT[0],y-GREAT[1])-HALL.DR-2.5))}
+// the fall of the mountain with the distance from the top: a gentle brow, then steep chaparral slopes, easing toward the foot
+const FALL=(()=>{const T=[0];let z=0;for(let d=0;d<900;d++){const s=.07+.66*smoothstep(1,26,d)-.18*smoothstep(110,520,d);z+=s;T.push(z)}return T})();
+const fall=d=>{const i=min(898,floor(d)),f=d-i;return mix(FALL[i],FALL[i+1],f)};
+function smoothstep(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+// the summit's own lumps: spurs and gullies down its sides, the ridge east toward the pass (the mountain holds up higher that way)
+function lumps(x,y,d){const a=atan2(y,x),ridge=exp(-((angd0(a,8*D2R)/(28*D2R))**2)),spur=.5+.5*sin(a*5+1.3)*cos(a*3-.4),gul=sin(a*11+d*.012)*.5+sin(a*17-d*.02)*.3;
+ return {k:(1-.42*ridge)*(.88+.22*spur),g:gul*min(1,d/40)*(2+.035*d)}}
+function hillZ(x,y){const d=outside(x,y);if(d<=0)return LOTZ-.06;const L=lumps(x,y,d);return LOTZ-.06-fall(d)*L.k-L.g*smoothstep(0,30,d)}
+// ----- the road down: out of the gate, south, then switchbacks down the south-east face toward Ascension Head -----
+const ROAD=(()=>{const P=[];let x=GATE[0],y=LOT[1]-.4,h=-PI/2;const push=()=>P.push([x,y]);push();
+ const go=(len,turn)=>{const n=max(2,Math.ceil(len/2)),dh=turn*D2R/n,st=len/n;for(let i=0;i<n;i++){h+=dh/2;x+=cos(h)*st;y+=sin(h)*st;h+=dh/2;push()}};
+ go(9,0);go(26,70);go(58,0);go(30,-180);go(78,0);go(30,180);go(86,0);go(32,-180);go(120,0);
+ // its height: the mountain's, smoothed, no steeper than one in nine, and level out of the gate
+ const Z=P.map(([x,y],i)=>i<4?LOTZ-.02:hillZ(x,y));for(let k=0;k<6;k++)for(let i=1;i<Z.length-1;i++)Z[i]=i<4?LOTZ-.02:(Z[i-1]+Z[i]+Z[i+1])/3;
+ for(let i=1;i<Z.length;i++)Z[i]=max(Z[i],Z[i-1]-.11*hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));for(let i=1;i<Z.length;i++)Z[i]=min(Z[i],Z[i-1]);
+ return P.map((p,i)=>[p[0],p[1],Z[i]])})();
+// the nearest point of the road: [distance, its height]
+function nearRoad(x,y){let best=1e9,bz=0;for(let i=0;i<ROAD.length-1;i++){const A=ROAD[i],B=ROAD[i+1],dx=B[0]-A[0],dy=B[1]-A[1],t=clamp(((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy),0,1),d=hypot(x-A[0]-dx*t,y-A[1]-dy*t);if(d<best){best=d;bz=mix(A[2],B[2],t)}}return [best,bz]}
+function groundZ(x,y){const z=hillZ(x,y);if(outside(x,y)<=0)return z;const [d,rz]=nearRoad(x,y);return mix(rz-.06,z,smoothstep(4.2,8.5,d))}
+// the mesh: rings round the top, close together near it and wider far down, out to 640 m (the shader takes the far part into the haze)
+{const C0=[9,-11],N=96,NA=256,RM=640,ring=i=>RM*(i/N)**2.1+.0;const P=[];
+ for(let i=0;i<=N;i++){const r=ring(i),row=[];for(let j=0;j<=NA;j++){const a=j/NA*2*PI,x=C0[0]+r*cos(a),y=C0[1]+r*sin(a);row.push([x,y,groundZ(x,y)])}P.push(row)}
+ const nrm=(i,j)=>{const a=P[min(N,i+1)][j],b=P[max(0,i-1)][j],c=P[i][(j+1)%NA],d=P[i][(j+NA-1)%NA];return norm(cross(sub(a,b),sub(c,d)))};
+ for(let i=0;i<N;i++)for(let j=0;j<NA;j++){const v=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>{const q=P[a][b],n=nrm(a,b%NA);const nn=n[2]<0?n.map(t=>-t):n;return [...q,...nn,q[0],q[1],GROUND]});
+  for(const k of [0,1,2,0,2,3])G.push(...v[k])}}
+// the road's surface: asphalt, white edge lines and a double yellow down the middle (the shader paints them from u across, v along)
+{let s0=0;for(let i=3;i<ROAD.length-1;i++){const A=ROAD[i],B=ROAD[i+1],l=hypot(B[0]-A[0],B[1]-A[1]);const dA=norm([ROAD[i+1][0]-ROAD[i-1][0],ROAD[i+1][1]-ROAD[i-1][1],0]),dB=norm([ROAD[min(ROAD.length-1,i+2)][0]-A[0],ROAD[min(ROAD.length-1,i+2)][1]-A[1],0]),w=3.4;
+  quad([A[0]+dA[1]*w,A[1]-dA[0]*w,A[2]+.02],[A[0]-dA[1]*w,A[1]+dA[0]*w,A[2]+.02],[B[0]-dB[1]*w,B[1]+dB[0]*w,B[2]+.02],[B[0]+dB[1]*w,B[1]-dB[0]*w,B[2]+.02],ASPH,[0,s0,6.8,s0+l]);s0+=l;
+  // a white post with a reflector every twenty metres on the outside of the road
+  if(i%10===5){const o=[A[0]+dA[1]*(w+.5),A[1]-dA[0]*(w+.5)];bx(o[0]-.05,o[1]-.05,A[2]-.1,o[0]+.05,o[1]+.05,A[2]+.95,WHITEW,0)}}}
+// the parking: old asphalt with its bays lined (the shader); stone walls round it that hold it up where the mountain falls away
 pz(LOTZ,LOT[0],LOT[1],LOT[2],LOT[3],GRAVEL,[LOT[0],LOT[1],LOT[2],LOT[3]]);
-for(const [x0,y0,x1,y1] of [[LOT[0]-.3,LOT[1],LOT[0],LOT[3]],[LOT[2],LOT[1],LOT[2]+.3,LOT[3]]])box(x0,y0,LOTZ-.3,x1,y1,LOTZ+.12,STONE,[x0,y0,x1,y1]);
-for(const [x0,x1] of [[LOT[0]-.3,GATE[0]-4.6],[GATE[0]+4.6,LOT[2]+.3]])box(x0,LOT[1]-.35,LOTZ-.3,x1,LOT[1],LOTZ+.55,STONE,[x0,LOTZ,x1,LOTZ+.6]);
+for(const [x0,y0,x1,y1] of [[LOT[0]-.3,LOT[1],LOT[0],LOT[3]],[LOT[2],LOT[1],LOT[2]+.3,LOT[3]]])box(x0,y0,LOTZ-2.6,x1,y1,LOTZ+.12,STONE,[x0,y0,x1,y1]);
+for(const [x0,x1] of [[LOT[0]-.3,GATE[0]-4.6],[GATE[0]+4.6,LOT[2]+.3]])box(x0,LOT[1]-.35,LOTZ-2.6,x1,LOT[1],LOTZ+.55,STONE,[x0,LOTZ,x1,LOTZ+.6]);
 box(LOT[2],LOT[1],LOTZ-.3,LOT[2]+.35,LOT[3]-4,LOTZ+.55,STONE,[LOT[1],LOTZ,LOT[3],LOTZ+.6]);
-// the road from the gate, down to the city: asphalt, a white edge line, gone into the dark round the first bend
-{const P=[];for(let i=0;i<=24;i++){const t=i*2.6;P.push([GATE[0]+.45*t+.012*t*t,GATE[1]-.4-t,LOTZ-.02-.08*t-.003*t*t])}
- for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1],d=norm(sub(B,A)),s=[-d[1],d[0],0],w=3.4;quad([A[0]-s[0]*w,A[1]-s[1]*w,A[2]],[A[0]+s[0]*w,A[1]+s[1]*w,A[2]],[B[0]+s[0]*w,B[1]+s[1]*w,B[2]],[B[0]-s[0]*w,B[1]-s[1]*w,B[2]],ASPH,[0,i*2.6,6.8,(i+1)*2.6])}}
+// a coping on the walls: a darker capstone, a little proud
+for(const [x0,y0,x1,y1,z] of [[LOT[0]-.36,LOT[1]-.4,GATE[0]-4.55,LOT[1]+.05,LOTZ+.55],[GATE[0]+4.55,LOT[1]-.4,LOT[2]+.4,LOT[1]+.05,LOTZ+.55],[LOT[2]-.04,LOT[1],LOT[2]+.4,LOT[3]-4,LOTZ+.55]])bx(x0,y0,z,x1,y1,z+.07,STONE,0);
 pz(LOTZ+.004,GATE[0]-3.4,LOT[1]-.4,GATE[0]+3.4,LOT[1]+2.5,ASPH,[0,0,6.8,2.9]);
 // two lamps on posts in the parking, low and warm, for the cars and the walk to the steps
 for(const [x,y] of [[3.4,-14.2],[18.5,-21.5]]){tube([[x,y,LOTZ],[x,y,LOTZ+3.1]],.05,IRON,{sides:6});tube([[x,y,LOTZ+3.1],[x+.35,y,LOTZ+3.25]],.03,IRON,{sides:5});lathe(x+.42,y,[[0,LOTZ+3.3],[.16,LOTZ+3.12],[.17,LOTZ+3.1],[0,LOTZ+3.1]],IRON,{seg:10});
@@ -67,8 +100,81 @@ for(const s of [-1,1]){const pts=[];for(let i=0;i<=30;i++){const q=mix(SLB,sqrt(
  lamp(pol(RD+WT+.6,a,1.6),.55,REDL,{p:pol(RD+WT+.05,a,1.6),r:.7,c:[.6,.08,.04]},0,4.5)}
 // a bulkhead lamp on the drum over the south-west of the terrace, low and warm, for whoever stands at the rail there
 {const a=232*D2R,p=pol(RD+WT+.08,a,2.35);bx(p[0]-.09,p[1]-.09,p[2]-.1,p[0]+.09,p[1]+.09,p[2]+.1,IRON,0);const q=pol(RD+WT+.16,a,2.35);blob(q[0],q[1],q[2],.07,.07,.07,LIT,{nu:8,nv:6});lamp(pol(RD+WT+.5,a,2.3),.9,[1,.72,.48],{p:q,r:.3},0,7)}
+// ----- the hall: Lick's way, a long stucco hall running north-east from the dome, pilasters and tall arched windows, its name on the frieze,
+// and the great dome at its far end (shut tonight; the work is done in the small one) -----
+const HZ0=LOTZ-.1;
+place(HALL.c[0]*HALL.r0,HALL.c[1]*HALL.r0,HALL.a,()=>{const {L,W,H}=HALL,w=W/2;
+ box(-.12,-w-.14,HZ0-1.2,L+.12,w+.14,HZ0+.95,STONE,[0,0,1,1]);                                   // the stone base
+ box(0,-w,HZ0+.95,L,w,H-.5,STUCCO,[0,0,1,1]);                                                    // the walls
+ box(-.3,-w-.32,H-.62,L+.3,w+.32,H-.36,STONE,[0,0,1,1]);bx(-.22,-w-.24,H-.75,L+.22,w+.24,H-.62,STONE,0);   // the cornice
+ box(-.26,-w-.26,H-.36,L+.26,w+.26,H+.42,STUCCO,[0,0,1,1]);pz(H+.2,-.1,-w-.1,L+.1,w+.1,ROOFM);    // the parapet, the roof behind it
+ // the frieze on the side toward the parking: its name in raised letters
+ py(-w-.33,-1,1.2,L-1.2,H-1.45,H-.78,DECOR,decUV(DEC.name));
+ // pilasters, and between them the windows: two tiers, the upper ones arched, a stone sill and surround
+ const win=(x,y,s,z0,z1,arch)=>{const g=y+s*.02,hw=.62,o=s>0?[y,y+.16]:[y-.16,y];
+  quad([x-hw,g,z0],[x+hw,g,z0],[x+hw,g,z1],[x-hw,g,z1],GLASSW,[x,z0,x+1,z1]);
+  bx(x-hw-.12,o[0],z0-.16,x+hw+.12,o[1],z0,STONE,0);                                               // the sill
+  for(const q of [-1,1])bx(x+q*(hw+.06)-.06,s>0?y:y-.07,z0,x+q*(hw+.06)+.06,s>0?y+.07:y,z1,STONE,0);
+  if(arch){const pts=[];for(let i=0;i<=12;i++){const t=i/12*PI;pts.push([x+cos(t)*(hw+.06),y+s*.05,z1+sin(t)*(hw+.06)])}tube(pts,.07,STONE,{sides:5});
+   grid(12,1,(u,v)=>{const t=u*PI,r=v*hw;return [x+cos(t)*r,g,z1+sin(t)*r,0,s,0,x,z1]},GLASSW)}
+  else bx(x-hw-.12,o[0]*.0+(s>0?y:y-.12),z1,x+hw+.12,s>0?y+.12:y,z1+.14,STONE,0)};
+ for(let i=0;i<=8;i++){const x=i*L/8;for(const s of [-1,1])bx(x-.28,s*w,HZ0+.95,x+.28,s*(w+.16),H-.75,STUCCO,0)}
+ for(let i=0;i<8;i++){const x=(i+.5)*L/8;for(const s of [-1,1]){win(x,s*w,s,HZ0+1.55,HZ0+3.2,0);win(x,s*w,s,HZ0+4.0,HZ0+5.55,1)}}
+ // the end toward the terrace: a doorway under a pediment, two columns, steps, a lamp over the door
+ bx(-.06,-1.0,HZ0+.95,0,1.0,HZ0+3.6,DOORM,0);quad([-.07,1.0,HZ0+.95],[-.07,-1.0,HZ0+.95],[-.07,-1.0,HZ0+3.6],[-.07,1.0,HZ0+3.6],DOORM,[0,0,1,1]);
+ for(const q of [-1,1]){lathe(-1.3,q*1.55,[[.26,HZ0+.95],[.22,HZ0+1.1],[.19,HZ0+4.2],[.26,HZ0+4.35],[.26,HZ0+4.45],[0,HZ0+4.45]],STONE,{seg:12});}
+ box(-1.7,-2.0,HZ0+4.45,0,2.0,HZ0+4.75,STONE,[0,0,1,1]);
+ {const z=HZ0+4.75;quad([-1.72,2.1,z],[-1.72,-2.1,z],[-1.72,0,z+1],[-1.72,0,z+1],STONE);for(const q of [-1,1])quad([0,q*2.2,z],[-1.8,q*2.2,z],[-1.8,0,z+1.05],[0,0,z+1.05],STONE)}
+ for(let i=0;i<3;i++)box(-1.9-i*.35,-2.2,HZ0-.4,0,2.2,HZ0+.95-i*.32,STONE,[0,0,1,1]);
+ bx(-.24,-.12,HZ0+3.75,-.06,.12,HZ0+4.05,IRON,0);bx(-.3,-.1,HZ0+3.78,-.22,.1,HZ0+4.0,LIT,0)});
+{const q=[HALL.c[0]*(HALL.r0-.4),HALL.c[1]*(HALL.r0-.4),HZ0+3.85];lamp(q,1.0,[1,.74,.46],{p:q,r:.35},0,7)}
+// the great dome on its drum at the hall's far end
+{const [cx,cy]=GREAT,{DR,DH}=HALL,z1=HZ0+DH;
+ lathe(cx,cy,[[DR+.25,HZ0-1.2],[DR+.25,HZ0+.95],[DR,HZ0+.95]],STONE,{seg:72});
+ cyl2(cx,cy,DR,HZ0+.95,z1,STUCCO);
+ lathe(cx,cy,[[DR,z1],[DR+.35,z1+.05],[DR+.35,z1+.3],[DR+.1,z1+.35]],STONE,{seg:72});
+ const pr=[];for(let i=0;i<=16;i++){const t=i/16*PI/2;pr.push([(DR+.05)*cos(t)+(i===16?0:0),z1+.35+(DR+.05)*sin(t)*.98])}lathe(cx,cy,pr,WHITEW,{seg:96,smooth:1});
+ // its shutter, shut: two raised rails over the top
+ {const d=HALL.c,n=[-d[1],d[0]];for(const q of [-.7,.7]){const pts=[];for(let i=0;i<=24;i++){const t=.04*PI+i/24*.92*PI,R=DR+.2;pts.push([cx+d[0]*R*cos(t)+n[0]*q,cy+d[1]*R*cos(t)+n[1]*q,z1+.35+R*sin(t)*.98])}tube(pts,.1,WHITEW,{sides:5})}}
+ // a few windows round the drum, dark; the door to the hall side
+ for(let i=0;i<10;i++){const a=HALL.a+PI+.55+i*(2*PI-1.1)/9,p=[cx+cos(a)*(DR+.02),cy+sin(a)*(DR+.02)],t=[-sin(a),cos(a)];
+  quad([p[0]-t[0]*.45,p[1]-t[1]*.45,HZ0+2.2],[p[0]+t[0]*.45,p[1]+t[1]*.45,HZ0+2.2],[p[0]+t[0]*.45,p[1]+t[1]*.45,HZ0+3.9],[p[0]-t[0]*.45,p[1]-t[1]*.45,HZ0+3.9],GLASSW,[i,0,i+1,1]);
+  bx(p[0]-.5,p[1]-.5,HZ0+2.04,p[0]+.5,p[1]+.5,HZ0+2.2,STONE,0)}}
+function cyl2(cx,cy,r,z0,z1,m){grid(96,1,(u,v)=>{const a=u*2*PI;return [cx+r*cos(a),cy+r*sin(a),mix(z0,z1,v),cos(a),sin(a),0,a*r,mix(z0,z1,v)]},m)}
+const inHall=(x,y,z,m=.3)=>{const [u,v]=hallUV(x,y);return z<HALL.H+1&&u>-2.2-m&&u<HALL.L&&abs(v)<HALL.W/2+.4+m||hypot(x-GREAT[0],y-GREAT[1])<HALL.DR+.5+m&&z<HALL.DH+HALL.DR+1};
+// ----- the mountain's cover: coast live oaks and grey pines on the summit's shoulders, chaparral (chamise, manzanita) between, Douglas firs
+// down the north-east side toward the redwoods, outcrops of grey rock. FOLI u: how light, v: which plant (0 oak, 1 pine, 2 chaparral, 3 fir) -----
+{let sd2=4401;const r2=()=>(sd2=sd2*16807%2147483647)/2147483647,rr2=(a,b)=>a+(b-a)*r2();
+ let tall=1;const free=(x,y,dmin)=>{const d=outside(x,y);if(d<dmin)return false;if(nearRoad(x,y)[0]<5.5)return false;if(inHall(x,y,0,1.5))return false;
+  const a=atan2(y,x)/D2R;if(d<(tall?34:3)&&(a>-180&&a<-105||a>-90&&a<-30))return false;return true};          // keep the near views out over the rail (south-west) and from the parking (south-east) open
+ const at=(n,dmin,dmax,f)=>{let k=0;for(let t=0;t<n*30&&k<n;t++){const a=r2()*2*PI,d=dmin+(dmax-dmin)*r2()**1.6,r=d+18,x=9+r*cos(a),y=-11+r*sin(a);if(!free(x,y,dmin))continue;f(x,y,groundZ(x,y),r2());k++}};
+ const oak=(x,y,z,t)=>{const s=.8+.6*t,nt=1+(t*2.99|0),hz=rr2(1.6,2.4)*s;
+  for(let k=0;k<nt;k++){const a=k*2.1+t*5,lx=cos(a)*rr2(.6,1.6)*s,ly=sin(a)*rr2(.6,1.6)*s;tube([[x,y,z-.4],[x+lx*.4,y+ly*.4,z+hz*.6],[x+lx,y+ly,z+hz*1.2]],q=>(.24-.1*q)*s,BARK,{sides:6})}
+  const R=rr2(3,4.2)*s,n=7+(t*5|0);blob(x,y,z+hz+1.1*s,R*.8,R*.8,1.5*s,FOLI,{e1:.9,e2:.9,nu:10,nv:6,jit:.22,js:r2()*9,u:r2()*.5,v:0});
+  for(let i=0;i<n;i++){const a=i/n*2*PI+t*3,rr=R*rr2(.45,.8);blob(x+cos(a)*rr,y+sin(a)*rr,z+hz+rr2(.2,1.4)*s,rr2(1.1,1.8)*s,rr2(1.1,1.8)*s,rr2(.8,1.2)*s,FOLI,{e1:1,e2:1,nu:9,nv:6,jit:.22,js:r2()*9,u:r2(),v:0})}};
+ // a grey pine: a thin trunk forking into two leaders, short branches up them, sparse drooping tufts of long grey needles at their ends
+ const pine=(x,y,z,t)=>{const s=.9+.4*t,lx=rr2(-1,1),ly=rr2(-1,1),H=rr2(10,14)*s,fk=[x+lx*.35,y+ly*.35,z+H*.42];
+  tube([[x,y,z-.4],fk],q=>(.32-.12*q)*s,BARK,{sides:6});
+  for(const L of [[lx*.9+rr2(.6,1.4),ly*.9+rr2(-.6,.6)],[lx*.9-rr2(.6,1.4),ly*.9+rr2(-.6,.6)]]){const top=[x+L[0],y+L[1],z+H*rr2(.85,1)];tube([fk,top],q=>(.18-.1*q)*s,BARK,{sides:5});
+   for(let i=0;i<7;i++){const u=.25+.75*i/6,b=[mix(fk[0],top[0],u),mix(fk[1],top[1],u),mix(fk[2],top[2],u)],a=i*2.3+t*7,l=rr2(1,2.4)*s*(1.1-u*.5),e=[b[0]+cos(a)*l,b[1]+sin(a)*l,b[2]+rr2(-.3,.5)];
+    tube([b,e],.05*s,BARK,{sides:3});for(let k=0;k<2;k++)blob(e[0]+rr2(-.3,.3),e[1]+rr2(-.3,.3),e[2]-.25-k*.3,rr2(.35,.55)*s,rr2(.35,.55)*s,rr2(.55,.85)*s,FOLI,{e1:1,e2:1,nu:7,nv:5,jit:.22,js:r2()*9,u:r2(),v:1/3})}
+   blob(top[0],top[1],top[2],.5*s,.5*s,.8*s,FOLI,{e1:1,e2:1,nu:7,nv:5,jit:.22,js:r2()*9,u:r2(),v:1/3})}};
+ const shrub=(x,y,z,t)=>{const s=.6+.8*t;for(let i=0;i<2+(t*3|0);i++)blob(x+rr2(-.9,.9)*s,y+rr2(-.9,.9)*s,z+rr2(.1,.4)*s,rr2(.45,.85)*s,rr2(.45,.85)*s,rr2(.35,.7)*s,FOLI,{e1:1,e2:1,nu:8,nv:5,jit:.22,js:r2()*9,u:r2()*.6,v:2/3})};
+ const fir=(x,y,z,t)=>{const s=.9+.5*t,H=rr2(16,24)*s,pr=[[0,z-.5]];for(let i=0;i<=7;i++){const u=i/7,R=(1-u)*H*.21+.3;pr.push([R,z+2+u*(H-2)-.6],[R*.55,z+2+u*(H-2)+.5])}pr.push([0,z+H+1]);
+  lathe(x,y,pr,FOLI,{seg:9,u:r2()*.6,v:1})};
+ // (fix-clipping) a boulder whose own reach comes onto the terrace or the parking is left out (the same random numbers are drawn, so nothing else moves)
+ const rock=(x,y,z,t)=>{const n=2+(t*4|0),s=.8+1.6*t;for(let i=0;i<n;i++){const X=x+rr2(-1.6,1.6)*s,Y=y+rr2(-1.6,1.6)*s,Z=z+rr2(-.3,.3)*s,a=rr2(.7,1.5)*s,b=rr2(.6,1.3)*s,c=rr2(.4,1.0)*s,o={e1:.45,e2:.55,nu:8,nv:6,rz:r2()*3,rx:rr2(-.3,.3),ry:rr2(-.3,.3),u:r2(),v:0};if(outside(X,Y)>max(a,b)+.4)blob(X,Y,Z,a,b,c,ROCK,o)}};
+ {const rk=(x,y,z,t)=>rock(x,y,z,t*.55);at(16,4,26,rk)}at(22,14,160,rock);
+ tall=0;at(300,1.2,150,shrub);at(140,60,330,shrub);tall=1;
+ // low brush just over the brow round the terrace and the parking, so the edge is ragged, not a line
+ {const sh=(x,y,z,t)=>shrub(x,y,z-.15,t*.45);tall=0;at(70,2,16,sh);tall=1}
+ at(60,3,180,oak);at(26,10,240,pine);
+ // the firs: the north-east side, below, where the mountain runs toward the redwoods
+ for(let k=0,t=0;k<60&&t<3000;t++){const a=rr2(-30,100)*D2R,r=rr2(90,420),x=9+r*cos(a),y=-11+r*sin(a);if(!free(x,y,40))continue;fir(x,y,groundZ(x,y),r2());k++}}
+// the lighthouse on the far shore of the strait (south-west, 3.8 km), its light going round: a flash every few seconds (story's clock)
+{const a=233*D2R,el=-6.6*D2R,R=1500,p=[R*cos(el)*cos(a),R*cos(el)*sin(a),1.6+R*sin(el)];glows.push({p,get r(){const t=(typeof clock==='number'?clock:0)%7.5;return 9+70*exp(-(((t-.6)/.18)**2))},c:[.9,.92,1]})}
 // the sky: one great sphere round everything, painted by direction in the shader (the stars, the land below the horizon, the fog)
-grid(48,24,(u,v)=>{const a=u*2*PI,b=(v-.5)*PI,R=300;return [R*cos(b)*cos(a),R*cos(b)*sin(a),R*sin(b),-cos(b)*cos(a),-cos(b)*sin(a),-sin(b),0,0]},SKY);
+grid(48,24,(u,v)=>{const a=u*2*PI,b=(v-.5)*PI,R=1800;return [R*cos(b)*cos(a),R*cos(b)*sin(a),R*sin(b),-cos(b)*cos(a),-cos(b)*sin(a),-sin(b),0,0]},SKY);
 
 // ================= THE ROOM (zone 1) =================
 zone(ROOM);
@@ -123,6 +229,7 @@ atWall(AKET,.32,()=>{bx(-.35,-.25,.64,.35,.25,.68,CER,9,.3);for(const x of [-.31
 // her chair, by the kettle, turned into the room
 const MCHAIR=(()=>{const a=AKET+.22,p=pol(RD-1.15,a),h=atan2(-p[0],-p[1])+.5,it=props.put('hall_chair',p[0],p[1],0,h,{s:1});return props.seat(it,0,1)})();
 const ECHAIR=(()=>{const p=wallPt(ADESK,.42,-.25,-.8),h=wallH(ADESK),it=props.put('dining_chair',p[0],p[1],0,h,{s:1,solid:false});return {...props.seat(it,0,1),it}})();
+BOXES.push(ECHAIR.box=[ECHAIR.it.x-.4,ECHAIR.it.y-.4,ECHAIR.it.x+.4,ECHAIR.it.y+.4]);   // (fix-clipping) solid until he sits in it (story.js startLapse takes it out)
 const SW_CHAIR=xr(ROOM,()=>SWEATER===1,()=>{const q=MCHAIR;place(q.x,q.y,-q.h,()=>{blob(0,-.24,.93,.24,.05,.07,KNIT,{e1:.6,e2:.6});blob(0,-.27,.78,.2,.04,.16,KNIT,{e1:.6,e2:.6,rx:-.15})})});
 // ----- the coat hooks by the door: a board, seven hooks with a little enamel plate over each, a day of the week; hers says Sunday -----
 const AHOOK=280*D2R,HOOKS=[];
@@ -166,23 +273,24 @@ const ESSAYX=xr(ROOM,()=>ESSAY_P===1,()=>atWall(ADESK,.42,()=>{box(.12,-.36,.8,.
 
 // ---------- where people may go ----------
 const stepFrame=(x,y)=>{const p=pol(STEPR,AD),dx=x-p[0],dy=y-p[1],o=[cos(AD),sin(AD)],t=[-sin(AD),cos(AD)];return [dx*o[0]+dy*o[1],dx*t[0]+dy*t[1]]};
-function onSteps(x,y,m=0){const [u,v]=stepFrame(x,y);return u>-.6-m&&u<STEPN*STEPL+.5+m&&abs(v)<STEPW-.3+m}
+function onSteps(x,y,m=0){const [u,v]=stepFrame(x,y);return u>-.6-m&&u<STEPN*STEPL+.5+m&&abs(v)<STEPW-.45+m}   // (fix-clipping) .45: his outer leg stays off the cheek walls
 function inA(x,y){const r=hypot(x,y),a=angOf(x,y);
- if(r<RD-.32)return r>.82;                                                        // the room, round the telescope's pier
+ if(r<RD-.32)return r>1.05;                                                       // the room, round the telescope's pier
  if(r<RD+WT+.3)return inDoor(a,-.18/RD);                                          // through the wall only by the door
+ {const [u,v]=stepFrame(x,y);if(abs(v)>STEPW-.27&&abs(v)<STEPW+.57&&u>-.37&&u<STEPN*STEPL+.32)return false}   // (fix-clipping) the steps' cheek walls, grown by his radius
  if(r<RT-.35)return true;                                                         // the terrace
  if(onSteps(x,y))return true;
  return inLot(x,y,-.35)&&!(r<RT+.5)}
 function floorZ(x,y){const r=hypot(x,y);if(r<RT)return 0;
- if(onSteps(x,y,.4)){const u=stepFrame(x,y)[0];if(u<0)return 0;return -min(STEPN,floor(u/STEPL)+1)*(-LOTZ/STEPN)}return inLot(x,y,.5)?LOTZ:groundZ(x,y)}
+ if(onSteps(x,y,.55)){const u=stepFrame(x,y)[0];if(u<0)return 0;return -min(STEPN,floor(u/STEPL)+1)*(-LOTZ/STEPN)}return inLot(x,y,.5)?LOTZ:groundZ(x,y)}
 // where the camera may be
 // the door leaf, where it stands as it swings: the camera keeps out of it
 function nearLeaf(x,y,m){const t=[-sin(AD),cos(AD)],a=DOOR.open*1.45,c=cos(a),s=sin(a),d=[t[0]*c-t[1]*s,t[0]*s+t[1]*c],px=x-DOORP[0],py=y-DOORP[1],u=clamp(px*d[0]+py*d[1],0,DOORW),qx=px-d[0]*u,qy=py-d[1]*u;return hypot(qx,qy)<m}
 function inC(x,y,z){if(z<DOORH+.1&&nearLeaf(x,y,.22))return false;if(z<2.3&&(props.blocks(x,y,z,.12)||z<1.05&&BOXES.some(b=>x>b[0]+.2&&x<b[2]-.2&&y>b[1]+.2&&y<b[3]-.2)))return false;
  const r=hypot(x,y),a=angOf(x,y);
- if(r<RD-.12)return z>.15&&z<domeZ(r)-.25&&!(r<.6&&z<1.9);
+ if(r<RD-.35)return z>.15&&z<domeZ(r)-.25&&!(r<.6&&z<1.9);
  if(r<RD+WT+.15)return inDoor(a,-.1/RD)&&z>.1&&z<DOORH-.1;
- return z>floorZ(x,y)+.25&&z<14&&r<45&&!(r<RD+WT+.6&&z>WALLH-.3)}
+ return z>floorZ(x,y)+.25&&z<14&&r<45&&!(r<RD+WT+.6&&z>WALLH-.3)&&!inHall(x,y,z)}
 const zoneOf=(x,y,z=0)=>hypot(x,y)<RD+.08?ROOM:OUT;
 // the shaders' own copy of the floor's height (for the soft shadows under things)
 const FLZ_GLSL=`float flz(vec3 w){float r=length(w.xy);return r<${(RT-.1).toFixed(2)}?0.:${LOTZ.toFixed(2)};}`;

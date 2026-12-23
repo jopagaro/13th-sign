@@ -18,7 +18,7 @@ const byName=n=>({ELI:W.eli,LEONARDO:W.leo,BIANCA:W.bianca,SCARLETT:W.scarlett})
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
 const until=(f,ms=6e4)=>new Promise(res=>{const t0=performance.now();W.waiting=(W.waiting||0)+1;const k=setInterval(()=>{if(f()||performance.now()-t0>ms){clearInterval(k);W.waiting--;res()}},30)});
 function objective(t){if(STORY)STORY.S.mission.objective(t||null)}
-const wrapA=a=>atan2(sin(a),cos(a));
+const wrapA=a=>atan2(sin(a),cos(a)),wrap=wrapA;   // motion-player: wrap for ../shared/npcwalk.js and walker.js
 const near=(p,s,x,d)=>hypot(p.s-s,p.x-x)<d;
 const U=(u,w)=>[ORPH.s+u,ORPHE()+w];                 // room metres to street metres
 // a conversation: whoever speaks is looked at; cues go to opts.cue. id: a dialogue's name, or an array of lines (then flag: its dlg. flag)
@@ -31,27 +31,25 @@ function talk(id,opts={}){
 
 // ----- the people on foot (as ../virgo/people.js and ../leo/people.js have them, on this street and in Orpheus) -----
 const PEOPLE_ON=[];
-function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hh(s,x)*3,look:null,talk:0,go:null,speed:1.35,hide:false,lift:0},o);
+function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hh(s,x)*3,look:null,talk:0,go:null,speed:0,hide:false,lift:0},o);   // motion-player: speed 0 = their own pace (npcPace, ../shared/npcwalk.js; was 1.35)
  const I=RIDER.who[model];for(const k in I?I.I.clips:{stand:1})p.ph[k]=hh(s+k.length,x);PEOPLE_ON.push(p);return p}
 // how high the ground is: the road, the pavement (15 cm), Orpheus's floor
 function zAt(s,x){const E=ORPHE(),k=kerbAt(s);if(x>E-.35)return RF.o[2]+ORPH.floor;const b=height(s);return x<k-.02?b:x<k+.02?b+.15*sm(k-.02,k+.02,x):b+.15}
 const inside=p=>p.x>ORPHE()+ORPH.v0-.1;
 function posOf(p){if(p.seat){const C=p.seat,M=mm(C.M,tr(C.at));return [M[12],M[13],M[14]+p.lift]}const q=at(p.s,p.x);q[2]=zAt(p.s,p.x)+p.lift;return q}
 const headPos=p=>add(posOf(p),[0,0,p.w.sit>.5?1.2:1.6]);
+// motion-player: the legs are npcLegs (../shared/npcwalk.js: phase by distance, the walk into the run on one phase, the stop on to the passing
+// pose, stepped standing turns)
 function clips(p,h,I){
- const clip=p.v>.25?(p.go&&p.go.run?'run':'walk'):p.talk&&I.clips.talk&&p.want==='stand'?'talk':p.want;
- for(const k in I.clips){const on=k===clip?1:0;p.w[k]=ease(p.w[k]||0,on,7,h)}
- for(const k of ['walk','run'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h*(p.v>.25?p.v/(k==='run'?I.runstride||1.8:I.stride||1.05):0);
+ npcLegs(p,h,I,p.talk&&I.clips.talk&&p.want==='stand'?'talk':p.want,7);
  for(const k of ['stand','talk','sit'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2]}
 function walkTo(p,pts,face,o={}){p.go={pts:pts.map(q=>q.slice()),face,run:!!o.run};p.aim=null;if(o.ghost)p.ghost=1}
-function stepPerson(p,h,t){
+function stepPerson(p,h,t){   // motion-player: a real speed, eased and capped turns, a side step when blocked (../shared/npcwalk.js)
  const I=RIDER.who[p.model]?RIDER.who[p.model].I:null;if(!I)return;let move=0;
- if(p.go&&p.go.pts.length){const [ts,tx]=p.go.pts[0],ds=ts-p.s,dx=tx-p.x,d=hypot(ds,dx),sp=p.go.run?3.2:p.speed;
-  if(d<.08){p.go.pts.shift();if(!p.go.pts.length){const f=p.go.face;p.go=null;p.wait=0;if(p.auto!==2)p.ghost=0;if(f!=null)p.aim=f}}
-  else{const want=atan2(dx,ds);p.a+=wrapA(want-p.a)*min(1,h*7);const k=clamp(cos(wrapA(want-p.a))*1.2,0,1),st=min(d,sp*h*k);
-   if(p.ghost||free(p.s+ds/d*st,p.x+dx/d*st,p)){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h;p.wait=0}else{p.wait=(p.wait||0)+h;if(p.wait>1){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}}}}
- else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrapA(tg-p.a)*min(1,h*4)}
- p.v=ease(p.v,move,10,h);clips(p,h,I);faceStep(p,h,t)}
+ if(p.go&&p.go.pts.length){move=npcGo(p,h,I);if(!p.go){p.wait=0;if(p.auto!==2)p.ghost=0}}
+ else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}
+ else npcCoast(p,h);
+ p.v=move;clips(p,h,I);faceStep(p,h,t)}
 // the head: to whoever speaks, else to whoever they look at, else a little about
 function faceStep(p,h,t){
  let f=[.06*sin(t*.4+p.s),.04+.03*sin(t*.31+p.x)];const L=p.look;
@@ -102,37 +100,49 @@ const KERB={porsche:[-11,5.3],maserati:[-17.5,5.3],black:[-4.6,5.75],red:[-2.0,5
 const CAR={s:KERB.porsche[0],x:KERB.porsche[1],a:0,show:1,D:{L:0,R:0,toL:0,toR:0,max:.95},run:null,M:null};
 const BIKES={black:{s:KERB.black[0],x:KERB.black[1],a:0,lean:.13,who:null,paint:[.0010,.0010,.0013],path:null},red:{s:KERB.red[0],x:KERB.red[1],a:0,lean:.13,who:null,paint:[.348,.0011,.0037],path:null}};
 // Bianca's 2006 Maserati GranSport: the kit's front-engined tourer in Blu Mediterraneo, the same car and paint as ../libra/people.js (MASPAINT)
-const MAS={mesh:'tourer',s:KERB.maserati[0],x:KERB.maserati[1],paint:typeof paintFinish==='function'?paintFinish([.022,.042,.135],{flake:.55,size:1.6,pearl:[.07,.13,.34,.3],rims:'silver',chrome:true}):[.022,.042,.135]};
+const MAS={mesh:'gransport',s:KERB.maserati[0],x:KERB.maserati[1],paint:typeof paintFinish==='function'?paintFinish([.022,.042,.135],{flake:.55,size:1.6,pearl:[.07,.13,.34,.3],rims:'silver',chrome:true}):[.022,.042,.135]};
 // the way the Porsche goes: out from the kerb, down the street to the crossing, right into Union Street towards the plaza (world points)
-let CARPATH=null;
-function carPath(){if(CARPATH)return CARPATH;let sc=150,best=1e9;for(let s=100;s<200;s+=.5){const d=hypot(at(s)[0]-KUX.p[0],at(s)[1]-KUX.p[1]);if(d<best){best=d;sc=s}}
+let CARWAY=null;   // motion-cars: was CARPATH, the name of routes/shared/carpath.js now loaded on this page
+function carPath(){if(CARWAY)return CARWAY;let sc=150,best=1e9;for(let s=100;s<200;s+=.5){const d=hypot(at(s)[0]-KUX.p[0],at(s)[1]-KUX.p[1]);if(d<best){best=d;sc=s}}
  const P=[at(CAR.s,CAR.x),at(CAR.s+6,4.4),at(CAR.s+14,2.8),at(60,2.7),at(sc-14,2.7)];
  const d=[sin(KUX.h),cos(KUX.h)],rt=[cos(KUX.h),-sin(KUX.h)],c=KUX.p,o=k=>[c[0]+d[0]*k+rt[0]*2.7,c[1]+d[1]*k+rt[1]*2.7,c[2]];
  P.push(o(-3),o(14),o(60),o(400));
  const cr=(a,b,c,d_,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d_)*t*t+(-a+3*b-3*c+d_)*t*t*t),out=[];
  for(let i=0;i<P.length-1;i++)for(let k=0;k<12;k++){const t=k/12,A=P[max(0,i-1)],B=P[i],C=P[i+1],D=P[min(P.length-1,i+2)];out.push([0,1,2].map(j=>cr(A[j],B[j],C[j],D[j],t)))}
  out.push(P[P.length-1]);const L=[0];for(let i=1;i<out.length;i++)L.push(L[i-1]+hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));
- return CARPATH={pts:out,L,len:L[L.length-1],at(d){let i=1;while(i<L.length-1&&L[i]<d)i++;const q=clamp((d-L[i-1])/max(1e-6,L[i]-L[i-1])),a=out[i-1],b=out[i];return {p:lerp(a,b,q),h:atan2(b[0]-a[0],b[1]-a[1])}}}}
-function carMatrix(){if(CAR.run){const R=CAR.run,{p,h}=carPath().at(R.d);CAR.h=h;return mm(tr(p),rz(-h))}CAR.h=heading(CAR.s)+CAR.a;return mm(tr(at(CAR.s,CAR.x)),rz(-CAR.h))}
+ return CARWAY={pts:out,P,L,len:L[L.length-1],at(d){let i=1;while(i<L.length-1&&L[i]<d)i++;const q=clamp((d-L[i-1])/max(1e-6,L[i]-L[i-1])),a=out[i-1],b=out[i];return {p:lerp(a,b,q),h:atan2(b[0]-a[0],b[1]-a[1])}}}}
+// motion-cars: the pull-out driven as a car (routes/shared/carpath.js) on the same way (carPath's points, in a frame of world y along and
+// world x across, so its heading is the world heading): off the kerb from its own heading, unhurried at first, no faster round the corner into
+// Union Street than the grip there, then on up to 13 m/s; the heading only from where it rolls, the front wheels steered for the bend, the
+// wheels rolled by the distance, brake lamps when it brakes, the body on its springs (squat, lean, dive) and pitched with the street's slope
+function carGo(){const R=CAR.run,W_=carPath(),pts=W_.P.map(p=>[p[1],p[0]]);   // its own points: their uneven spacing threw the old spline's line sideways by a metre at 7 m
+ R.M=CARPATH.manoeuvre([{pts,top:d=>d<10?mix(3.5,13,d/10):13,acc:2.2,lat:2.6}],{s:CAR.M?CAR.M[13]:at(CAR.s,CAR.x)[1],x:CAR.M?CAR.M[12]:at(CAR.s,CAR.x)[0],a:CAR.h??heading(CAR.s)+CAR.a,v:0,odo:CAR.s},{wb:2.35});R.B={py:-.2,pz:.3}}
+function carMatrix(){if(CAR.run&&CAR.run.M){const R=CAR.run,Q=R.M,W_=carPath(),z=W_.at(R.d).p[2],dz=W_.at(R.d+1.3).p[2]-W_.at(max(0,R.d-1.3)).p[2];CAR.h=Q.a;
+  return mm(mm(mm(tr([Q.x,Q.s,z]),rz(-Q.a)),rx(atan(dz/2.6))),R.body||I)}
+ if(CAR.run){const R=CAR.run,{p,h}=carPath().at(R.d);CAR.h=h;return mm(tr(p),rz(-h))}CAR.h=heading(CAR.s)+CAR.a;return mm(tr(at(CAR.s,CAR.x)),rz(-CAR.h))}
 function carStep(h){const D=CAR.D;for(const k of ['L','R'])D[k]=clamp(D[k]+clamp(D['to'+k]-D[k],-h/.55,h/.55));
- const R=CAR.run;if(R){R.t+=h;const corner=abs(R.d-carPath().L[5*12])<26;R.v=ease(R.v,R.t<1.2?2:corner?6:13,R.t<4?.9:.6,h);R.d=min(carPath().len,R.d+R.v*h);if(R.d>=carPath().len-2||R.d>260){CAR.show=0;CAR.run=null;if(W.bianca)W.bianca.hide=1}}
+ const R=CAR.run;if(R){R.t+=h;if(!R.M)carGo();const Q=CARPATH.step(R.M,h);R.v=Q.v;R.d=Q.c.d;R.body=CARPATH.body(R.B,h,{acc:Q.acc,lat:Q.lat});   // motion-cars: was R.v eased in time
+  if(Q.done||R.d>=carPath().len-2||R.d>260){CAR.show=0;CAR.run=null;if(W.bianca)W.bianca.hide=1}}
  CAR.M=carMatrix();const b=W.bianca;if(b&&b.seat){b.seat.M=CAR.M;b.seat.h=CAR.h}}
 // the bikes: standing on their stands, or ridden slowly to the line (path: from where they stand to their places on the grid)
 function bikeMatrix(b){const p=at(b.s,b.x,0);return mm(tr(p),mm(rz(-heading(b.s)-b.a),ry(b.lean)))}
-function bikeStep(b,h){const P=b.path;if(!P)return;P.t+=h;const q=sm(0,1,P.t/P.dur),k=P.ease?q:q,pts=P.pts,n=pts.length-1,f=k*n,i=min(n-1,floor(f)),g=f-i;
- const cr=(a,b_,c,d,t)=>.5*(2*b_+(-a+c)*t+(2*a-5*b_+4*c-d)*t*t+(-a+3*b_-3*c+d)*t*t*t),A=pts[max(0,i-1)],B=pts[i],C=pts[i+1],D=pts[min(n,i+2)];
- const s=cr(A[0],B[0],C[0],D[0],g),x=cr(A[1],B[1],C[1],D[1],g),ds=s-b.s,dx=x-b.x,v=hypot(ds,dx)/max(h,1e-4);
- if(v>.05){const a=atan2(dx,ds),da=wrapA(a-b.a);b.lean=clamp(-da/max(h,1e-3)*v*.012,-.3,.3)*.6+b.lean*.4;b.a=a}else b.lean=ease(b.lean,0,4,h);
- b.s=s;b.x=x;b.v=v;b.odo=(b.odo||0)+v*h;if(P.t>=P.dur){b.a=ease(b.a,0,6,h);b.lean=0;b.v=0;b.path=null;b.done=1}}
+// motion-cars: ridden as motorcycles (routes/shared/carpath.js, wheelbase 1.43): off the stand from where each stands on the same points to
+// its place on the grid, rolling away gently and stopping there facing up the street; the heading only from where it rolls (it used to snap to
+// the line's direction on the first frame), the bars turned for the bend, the lean from the bend at that speed and off the stand eased, the
+// wheels rolled by the distance. The red one still goes 0.6 s after the black one
+function bikeStep(b,h){const P=b.path;if(!P)return;P.t+=h;if(P.t<0)return;
+ if(!P.M)P.M=CARPATH.manoeuvre([{pts:P.pts,top:P.top||2.6,acc:1.3,brake:1.1,lat:1.8,end:0}],{s:b.s,x:b.x,a:b.a||0,v:0,odo:b.odo||0},{wb:1.43,maxSteer:2.6,rate:5,holdBrake:.4});
+ const Q=CARPATH.step(P.M,h);b.s=Q.s;b.x=Q.x;b.a=Q.a;b.v=Q.v;b.odo=Q.odo;b.steer=Q.done?0:Q.steer;b.lean=ease(b.lean,Q.done?0:clamp(-atan(Q.lat/9.81),-.3,.3),5,h);
+ if(Q.done){b.path=null;b.done=1;b.lean=0;b.v=0;b.steer=0}}
 // what parkedInView draws besides: the two cars at the kerb (the Porsche without its door while it is open), the two bikes
 let park0,fleet0,AIRF=null;
 function kerbInView(out){
  const vis=(p,r=4)=>{const e=sub(p,eye);return hypot(...e)<260&&dot(e,fwd)>-r};
- if(CARMESH.tourer){const p=at(MAS.s,MAS.x);if(vis(p))out.push({m:CARMESH.tourer,k:'car',s:MAS.s,M:mm(tr(p),rz(-heading(MAS.s))),d:hypot(...sub(p,eye)),vis:1,paint:MAS.paint,brake:0,steer:0,lean:0})}
+ if(CARMESH[MAS.mesh]){const p=at(MAS.s,MAS.x);if(vis(p))out.push({m:CARMESH[MAS.mesh],k:'car',s:MAS.s,M:mm(tr(p),rz(-heading(MAS.s))),d:hypot(...sub(p,eye)),vis:1,paint:MAS.paint,brake:0,steer:0,lean:0})}
  if(CAR.show&&!CAR.run&&CARMESH.red){const open=anyOpen(CAR.D),M=CAR.M||carMatrix(),p=[M[12],M[13],M[14]];if(vis(p)){const m=open?CARMESH.red_open:CARMESH.red;out.push({m,k:'car',s:CAR.s,M,d:hypot(...sub(p,eye)),vis:1,paint:null,brake:0,steer:0,lean:0});
   if(open)doorsOf(out,CAR.D,mm(mm(mm(M,m.parts[0].m),m.parts[1].m),m.parts[10].m),3)}}
  for(const k of ['black','red']){const b=BIKES[k];if(b.hide)continue;const M=bikeMatrix(b),p=[M[12],M[13],M[14]];if(!vis(p))continue;
-  out.push({m:CARMESH['996'],k:'bike',s:b.odo||b.s,M,d:max(1,hypot(...sub(p,eye))),vis:1,paint:b.paint,brake:0,steer:0,lean:b.lean,rider:b.who||'none',P:b.who?BIKE.rival(W.t,b.odo||b.s,b.v||0,b.lean,(b.v||0)>.3?0:1):null,cool:1})}}
+  out.push({m:CARMESH['996'],k:'bike',s:b.odo||b.s,M,d:max(1,hypot(...sub(p,eye))),vis:1,paint:b.paint,brake:0,steer:b.steer||0,lean:b.lean,rider:b.who||'none',P:b.who?BIKE.rival(W.t,b.odo||b.s,b.v||0,b.lean,(b.v||0)>.3?0:1):null,cool:1})}}
 
 // ----- what is in the way on foot, street metres; inside, room.js's own list -----
 function free(s,x,who){
@@ -153,11 +163,11 @@ function free(s,x,who){
 function cast(){
  PEOPLE_ON.length=0;const E=ORPHE(),bt=ORPH.booth;
  W.eli=person('x_eli',KERB.eli[0],KERB.eli[1],KERB.eli[2],{player:1});
- W.leo=person('l_leonardo',...U(bt[0],bt[1]+1.12),-PI/2,{speed:1.3});W.leo.look=null;
+ W.leo=person('l_leonardo',...U(bt[0],bt[1]+1.12),-PI/2);W.leo.look=null;
  // Bianca on the banquette at Leo's left, her back to it (the sit clip's root is .42 in front of the back-rest)
- {const th=-1.25,rr=1.53,u=bt[0]+rr*sin(th),w=bt[1]+rr*cos(th);W.bianca=person('l_bianca',...U(u,w),atan2(bt[1]-w,bt[0]-u),{want:'sit',speed:1.45});W.bianca.w={sit:1};W.bianca.seated=1}
+ {const th=-1.25,rr=1.53,u=bt[0]+rr*sin(th),w=bt[1]+rr*cos(th);W.bianca=person('l_bianca',...U(u,w),atan2(bt[1]-w,bt[0]-u),{want:'sit',speed:1.05});W.bianca.w={sit:1};W.bianca.seated=1}
  // Scarlett at the end of the piano, by the window
- W.scarlett=person('l_scarlett',...U(-6.75,1.75),.46,{speed:1.45});
+ W.scarlett=person('l_scarlett',...U(-6.75,1.75),.46,{speed:1.05});   // motion-player: Bianca and Scarlett brisk, 1.05 (were 1.45: the walk clip at 1.5x); Leo his own pace (was 1.3)
  // the barman behind the bar
  W.barman=person('valet',...U(10.75,5.6),PI);
  // the diners: two at a table on the floor, two in the booth at the back on the right
@@ -275,7 +285,7 @@ function peopleStep(h){
   if(p.seat){p.w={sit:1};p.ph.sit=(p.ph.sit||0)+h/I.clips.sit[2];faceStep(p,h,W.t);continue}
   if(p.seated){p.w={sit:1};p.ph.sit=(p.ph.sit||0)+h/I.clips.sit[2];
    if(p.diner){p.dn=(p.dn||hh(p.s,p.x)*6)-h;if(p.dn<0){p.dn=2+hh(W.t,p.x)*5;p.talk=p.talk?0:1}}faceStep(p,h,W.t);continue}
-  if(p===W.eli&&W.ph==='walk'&&!W.busy&&!p.go){clips(p,h,I);faceStep(p,h,W.t);continue}
+  if(p===W.eli&&W.ph==='walk'&&!W.busy&&!p.go){npcCoast(p,h);clips(p,h,I);faceStep(p,h,W.t);continue}   // motion-player: the walker's turn, else it dies away
   stepPerson(p,h,W.t)}
  // somebody near the door opens it; it swings back when they have gone through
  const dS=ORPH.s,dX=ORPHE()+.1;ROOM.door.to=PEOPLE_ON.some(p=>!p.hide&&!p.seat&&hypot(p.s-dS,p.x-dX)<2.4)?1:0;ROOM.door.q=clamp(ROOM.door.q+clamp(ROOM.door.to-ROOM.door.q,-h/.7,h/.7))}
@@ -296,12 +306,10 @@ function handsStep(h){
   else if(who){const tgt=handOf(who,.3,.16,1.02);H.p=H.p&&H.p[0]?lerp(H.p,tgt,min(1,h*4)):tgt;H.a=heading(who.s)+who.a+(who===W.eli?PI:0)}}
  const G=ROOM.gloves;if(G&&G.on&&W.holder){const who=W.holder.gloves;if(who){G.p=lerp(G.p,handOf(who,.28,-.14,1.0),min(1,h*4));G.a=heading(who.s)+who.a}}}
 // on foot, keys move Eli about the camera's view; Shift runs. Where he stands where he may not (by a door, say) any step is allowed until he is out
+// motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
- const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
- if(W.talking||W.busy||p.go||p.once||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.4:1.5;p.a+=wrapA(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrapA(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
- let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
- p.v=ease(p.v,m/h,12,h);W.run=run;return m}
+ const p=W.eli,a=action;if(!W.talking&&!p.go)p.want='stand';W.run=!!a.boost;
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy})}
 // a safety net: held (busy, or walked by the story) for four seconds while nothing goes on, he is given back to the player
 function unstick(h){const e=W.eli,idle=!W.waiting&&!W.talking&&!W.shot&&!(STORY&&STORY.S.dialogue.active)&&!e.go&&!e.ride&&!e.mount&&!e.once&&!e.hide;
  if((W.busy||e.auto)&&idle){W.stuckT=(W.stuckT||0)+h;if(W.stuckT>4){W.stuckT=0;W.busy=false;e.auto=0;e.ghost=0;e.aim=null;console.warn('scorpio: gave Eli back after a stall',W.ph,W.beat)}}else W.stuckT=0}
@@ -336,7 +344,7 @@ function camOk(cs,cx,e){const E=ORPHE(),cw=cx-E,ew=e.x-E,cu=cs-ORPH.s,eu=e.s-ORP
  if(cin){if(cu<ORPH.u0+.3||cu>ORPH.u1-.3||cw>ORPH.v1-.3)return false}else if(cw>-.95||cs<-40||cs>40||cx<-6)return false;
  if(cin===ein)return true;const t=(ORPH.v0-cw)/(ew-cw),u=cu+(eu-cu)*t;return abs(u)<ORPH.door-.4}
 function walkCam(){
- const e=W.eli,run=W.run&&e.v>2,ins=inside(e);if(e.v>.3)W.camA+=wrapA(e.a-W.camA)*min(1,.016*(1+e.v*.6));
+ const e=W.eli,run=W.run&&e.v>2,ins=inside(e);if(e.v>.3)W.camA+=wrapA(e.a-W.camA)*camK(.97*(1+e.v*.6));   // motion-player: per second, not per frame (camK)
  const A=W.camA,d=[cos(A),sin(A)];let D=ins?3.3:(run?4.6:3.9);for(;D>.9;D-=.2){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOk(cs,cx,e))break}
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D,z=ins?1.95:1.85;return {pos:at(cs,cx,(ins?RF.o[2]-height(cs):0)+z+(ins?ORPH.floor:0)),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,(ins?RF.o[2]-height(e.s)+ORPH.floor:0)+1.2),f:ins?48:44}}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));
@@ -353,7 +361,7 @@ function storyHooks(){
  // on foot the player's bike is not there (it is the black one at the kerb); the Porsche driving away has its lamps on
  fleet=(t,S_,F,racing,yaw)=>{fleet0(t,S_,F,racing,yaw);
   if(W.ph!=='race'){for(let i=fleetList.length-1;i>=0;i--)if(fleetList[i].me)fleetList.splice(i,1);F.glow.length=0}
-  if(CAR.show&&CAR.run&&CARMESH.red){const M=CAR.M||carMatrix(),p=[M[12],M[13],M[14]],e={m:CARMESH.red,k:'car',s:CAR.run.d,x:0,yaw:0,dir:1,M,d:hypot(...sub(p,eye)),vis:1,paint:null,brake:CAR.run.v<3?.6:0,steer:0,lean:0,lit:1};fleetList.push(e);
+  if(CAR.show&&CAR.run&&CARMESH.red){const M=CAR.M||carMatrix(),p=[M[12],M[13],M[14]],e={m:CARMESH.red,k:'car',s:CAR.run.d,x:0,yaw:0,dir:1,M,d:hypot(...sub(p,eye)),vis:1,paint:null,brake:CAR.run.M?CAR.run.M.brake:CAR.run.v<3?.6:0,steer:0,lean:0,lit:1};if(CAR.run.M)CARPATH.dress(e,{steer:CAR.run.M.steer,odo:CAR.run.M.odo});fleetList.push(e);   // motion-cars: steered, wheels rolled, brake lamps
    const nose=[M[4],M[5],M[6]];for(const [list,head] of [[CARMESH.e911.head,1],[CARMESH.e911.tail,0]])for(const q of list)for(const sx of [-1,1]){const w=mv(M,[q[0]*sx,q[1],q[2]]).slice(0,3),to=sub(eye,w),dd=hypot(...to),f=dot(nose,to)/dd*(head?1:-1);if(f<.03)continue;const a=sm(.03,.3,f);
     if(head)F.glow.push({p:w,c:[1,.86,.6],r:1.75,a:.42*a,min:9,far:400},{p:w,c:[1,.97,.88],r:.62,a,min:4,far:400});else F.glow.push({p:w,c:[1,.096,.027],r:.7,a:(.32+.42*e.brake)*a,min:2.2,far:300})}}};
  // the road's light under the player's bike only while he rides it
@@ -400,5 +408,5 @@ function hud2(t){
 // ----- set up: the pictures and the Porsche's door before the kit makes its buffers, the hooks after this road's own -----
 {const s0=setupRoute;setupRoute=async function(){await artReady;doorsRaw();s0();KUX.s0=KUX.s;if(STORY)storyHooks();else{const d0=RIDER.draw;RIDER.draw=(root,M,air,o)=>o&&o.who==='none'?null:d0(root,M,air,o);
  // with no story the kerb still has the two cars and the bikes, which are the race's own two: only the cars stand there
- const p0=parkedInView;parkedInView=()=>{const out=typeof p0==='function'?p0():[];if(CARMESH.tourer){const p=at(MAS.s,MAS.x);out.push({m:CARMESH.tourer,k:'car',s:MAS.s,M:mm(tr(p),rz(-heading(MAS.s))),d:hypot(...sub(p,eye)),vis:1,paint:MAS.paint,brake:0,steer:0,lean:0})}
+ const p0=parkedInView;parkedInView=()=>{const out=typeof p0==='function'?p0():[];if(CARMESH[MAS.mesh]){const p=at(MAS.s,MAS.x);out.push({m:CARMESH[MAS.mesh],k:'car',s:MAS.s,M:mm(tr(p),rz(-heading(MAS.s))),d:hypot(...sub(p,eye)),vis:1,paint:MAS.paint,brake:0,steer:0,lean:0})}
   if(CARMESH.e911){const p=at(CAR.s,CAR.x);out.push({m:CARMESH.e911,k:'car',s:CAR.s,M:mm(tr(p),rz(-heading(CAR.s))),d:hypot(...sub(p,eye)),vis:1,paint:null,brake:0,steer:0,lean:0})}return out}}}}

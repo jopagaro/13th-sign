@@ -1,0 +1,351 @@
+== rivalry (race) S -228..4568 finish 4386  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s 3384..3392 side + clear -4.61 z 0.18..1.35 half 4.61 kinds 1 n 303
+  s 3682..3682 side + clear -4.61 z 1.25..1.33 half 4.61 kinds 1 n 2
+  s 2708..2712 side + clear -4.61 z 0.22..1.33 half 4.61 kinds 6,16,1 n 44
+  s 2404..2406 side - clear -4.61 z 0.18..1.35 half 4.61 kinds 1,2 n 171
+  s 3646..3646 side - clear -4.61 z 0.20..1.35 half 4.61 kinds 1 n 147
+  s 3986..3996 side - clear -4.61 z 0.19..1.34 half 4.61 kinds 1 n 251
+  s 2998..3002 side - clear -4.61 z 0.19..1.35 half 4.61 kinds 1,2 n 143
+  s 3696..3708 side - clear -4.61 z 0.18..1.35 half 4.61 kinds 1 n 502
+  s 3794..3794 side - clear -4.61 z 0.18..1.13 half 4.61 kinds 1 n 107
+  s 2442..2448 side + clear -4.61 z 0.22..1.31 half 4.61 kinds 1,2 n 88
+  s 3940..3944 side + clear -4.61 z 0.18..1.35 half 4.61 kinds 1,6,16 n 160
+  s 2840..2852 side - clear -4.61 z 0.18..1.34 half 4.61 kinds 6,16,1,2 n 233
+  s 3792..3794 side + clear -4.61 z 0.18..1.35 half 4.61 kinds 1 n 305
+  s 2476..2480 side - clear -4.61 z 0.18..1.35 half 4.61 kinds 2,1 n 476
+  s 2476..2480 side + clear -4.61 z 0.18..1.35 half 4.61 kinds 2,1 n 153
+  s 3940..3940 side - clear -4.61 z 0.19..1.34 half 4.61 kinds 1 n 190
+  s 2678..2686 side + clear -4.60 z 0.18..1.35 half 4.61 kinds 1,6,16 n 428
+  s 4270..4270 side - clear -4.60 z 0.20..1.35 half 4.61 kinds 1 n 122
+  s 2518..2518 side + clear -4.60 z 0.19..1.31 half 4.61 kinds 1,2 n 154
+  s 3388..3394 side - clear -4.60 z 0.18..1.35 half 4.61 kinds 1 n 464
+  s 3422..3426 side + clear -4.60 z 0.18..1.35 half 4.61 kinds 1 n 106
+  s 2748..2748 side - clear -4.60 z 0.19..0.67 half 4.61 kinds 1 n 20
+  s 3000..3002 side + clear -4.60 z 0.18..1.34 half 4.61 kinds 1,2 n 265
+  s 2710..2716 side - clear -4.60 z 0.18..1.35 half 4.61 kinds 1 n 180
+  s 3142..3144 side + clear -4.60 z 0.21..1.35 half 4.61 kinds 1 n 76
+  s 3424..3430 side - clear -4.60 z 0.18..1.35 half 4.61 kinds 1 n 318
+  s 3336..3340 side - clear -4.60 z 0.23..1.35 half 4.61 kinds 1 n 95
+  s 3990..3994 side + clear -4.60 z 0.18..1.35 half 4.61 kinds 1,6,16 n 247
+  s 2404..2406 side + clear -4.60 z 0.19..1.34 half 4.61 kinds 1,2 n 256
+  s 3144..3146 side - clear -4.60 z 0.18..1.35 half 4.61 kinds 1 n 278
+  s 3356..3360 side + clear -4.60 z 0.19..1.35 half 4.61 kinds 1 n 300
+  s 3360..3364 side - clear -4.60 z 0.18..1.34 half 4.61 kinds 1 n 250
+  s 2740..2748 side + clear -4.59 z 0.18..1.35 half 4.61 kinds 1 n 322
+  s 2842..2848 side + clear -4.59 z 0.18..1.35 half 4.61 kinds 1,2 n 220
+  s 3644..3646 side + clear -4.59 z 0.19..1.33 half 4.61 kinds 1 n 121
+  s 2460..2462 side + clear -4.59 z 0.22..1.30 half 4.61 kinds 1,2 n 91
+  s 2686..2694 side - clear -4.59 z 0.18..1.35 half 4.61 kinds 1 n 240
+  s 3332..3336 side + clear -4.59 z 0.18..1.35 half 4.61 kinds 1 n 214
+  s 3106..3108 side + clear -4.59 z 0.25..1.35 half 4.61 kinds 1 n 38
+  s 4270..4270 side + clear -4.58 z 0.35..1.33 half 4.61 kinds 1 n 36
+  s 3704..3704 side + clear -4.58 z 0.31..1.35 half 4.61 kinds 1 n 38
+  s 2444..2448 side - clear -4.57 z 0.19..1.35 half 4.61 kinds 1,2 n 195
+  s 2420..2420 side - clear -4.57 z 0.20..1.31 half 4.61 kinds 2 n 72
+  s 3620..3620 side - clear -4.57 z 0.19..1.34 half 4.61 kinds 1 n 164
+  s 3898..3898 side - clear -4.57 z 0.18..1.35 half 4.61 kinds 1 n 113
+  s 4240..4240 side + clear -4.57 z 0.18..1.33 half 4.61 kinds 1 n 218
+  s 2532..2532 side + clear -4.56 z 0.25..1.26 half 4.61 kinds 2 n 72
+  s 2620..2622 side + clear -4.55 z 0.18..1.33 half 4.61 kinds 1 n 108
+  s 3838..3840 side - clear -4.55 z 0.18..1.35 half 4.61 kinds 1 n 142
+  s 3916..3918 side + clear -4.55 z 0.18..1.35 half 4.61 kinds 1 n 381
+  s 3872..3874 side + clear -4.55 z 0.18..1.34 half 4.61 kinds 1 n 118
+  s 2634..2638 side + clear -4.53 z 0.18..1.35 half 4.61 kinds 1,6,16 n 482
+  s 2386..2386 side - clear -4.52 z 0.19..1.35 half 4.61 kinds 1 n 165
+  s 2786..2792 side + clear -4.51 z 0.21..1.31 half 4.61 kinds 1,2 n 122
+  s 2862..2864 side + clear -4.49 z 0.19..1.35 half 4.61 kinds 2,1 n 379
+  s 3108..3110 side - clear -4.48 z 0.18..1.33 half 4.61 kinds 1 n 117
+  s 3964..3968 side + clear -4.47 z 0.18..1.35 half 4.61 kinds 1,6,16 n 357
+  s 2434..2434 side + clear -4.47 z 0.25..1.32 half 4.61 kinds 2 n 84
+  s 4228..4228 side - clear -4.46 z 0.18..1.23 half 4.61 kinds 1 n 57
+  s 2910..2974 side + clear -4.46 z 0.18..1.33 half 4.61 kinds 11,2 n 5102
+  s 2632..2636 side - clear -4.46 z 0.18..1.32 half 4.61 kinds 1 n 229
+  s 2890..2890 side + clear -4.44 z 0.22..1.31 half 4.61 kinds 2 n 90
+  s 4228..4230 side + clear -4.43 z 0.20..1.35 half 4.61 kinds 1 n 182
+  s 2862..2864 side - clear -4.42 z 0.21..1.29 half 4.61 kinds 2,6,16 n 94
+  s 2384..2386 side + clear -4.41 z 0.18..1.35 half 4.61 kinds 1 n 122
+  s 4240..4240 side - clear -4.41 z 0.20..1.35 half 4.61 kinds 1 n 195
+  s 2876..2876 side - clear -4.40 z 0.24..1.34 half 4.61 kinds 2 n 78
+  s 2816..2820 side - clear -4.39 z 0.18..1.34 half 4.61 kinds 6,16,2 n 94
+  s 2988..2988 side + clear -4.38 z 0.23..1.28 half 4.61 kinds 2 n 66
+  s 3620..3620 side + clear -4.37 z 0.20..1.34 half 4.61 kinds 1 n 128
+  s 2362..2364 side + clear -4.36 z 0.18..1.30 half 4.61 kinds 1,2 n 97
+  s 3870..3872 side - clear -4.35 z 0.18..1.35 half 4.61 kinds 1 n 135
+  s 2618..2620 side - clear -4.35 z 0.18..1.34 half 4.61 kinds 1 n 141
+  s 3900..3900 side + clear -4.34 z 0.19..1.34 half 4.61 kinds 1 n 203
+  s 3916..3916 side - clear -4.32 z 0.19..0.49 half 4.61 kinds 1 n 17
+  s 2904..2904 side + clear -4.31 z 0.20..1.32 half 4.61 kinds 2 n 96
+  s 2392..2392 side - clear -4.31 z 0.25..1.28 half 4.61 kinds 2 n 72
+  s 2504..2504 side - clear -4.28 z 0.23..1.32 half 4.61 kinds 2 n 78
+  s 3840..3840 side + clear -4.27 z 0.55..1.35 half 4.61 kinds 1 n 25
+  s 2378..2378 side + clear -4.22 z 0.19..1.35 half 4.61 kinds 1,2 n 201
+  s 2778..2778 side - clear -4.20 z 0.27..1.33 half 4.61 kinds 2 n 72
+  s 2834..2834 side - clear -4.17 z 0.25..1.31 half 4.61 kinds 2 n 84
+  s 2768..2778 side + clear -4.17 z 0.18..1.34 half 4.61 kinds 1,2 n 456
+  s 2490..2494 side + clear -4.14 z 0.19..1.33 half 4.61 kinds 2,1 n 110
+  s 2804..2806 side - clear -4.14 z 0.20..1.31 half 4.61 kinds 6,16,2 n 88
+  s 2806..2812 side + clear -4.11 z 0.20..1.33 half 4.61 kinds 2,1 n 191
+  s 4010..4034 side + clear -4.11 z 0.18..1.35 half 4.61 kinds 1,6,16 n 801
+  s 2490..2490 side - clear -4.10 z 0.21..1.33 half 4.61 kinds 2 n 84
+  s 3682..3684 side - clear -4.08 z 0.19..1.34 half 4.61 kinds 1 n 124
+  s 2834..2834 side + clear -4.08 z 0.25..1.31 half 4.61 kinds 2 n 84
+  s 2460..2464 side - clear -4.07 z 0.20..1.35 half 4.61 kinds 1,3,2 n 209
+  s 2378..2378 side - clear -4.02 z 0.22..1.35 half 4.61 kinds 2 n 72
+  s 2910..2974 side - clear -3.97 z 0.18..1.33 half 4.61 kinds 11,2 n 5106
+  s 2504..2504 side + clear -3.97 z 0.23..1.32 half 4.61 kinds 2 n 78
+  s 2392..2392 side + clear -3.94 z 0.25..1.28 half 4.61 kinds 2 n 72
+  s 2904..2904 side - clear -3.93 z 0.20..1.32 half 4.61 kinds 2 n 96
+  s 2364..2364 side - clear -3.89 z 0.23..1.30 half 4.61 kinds 2 n 65
+  s 2988..2988 side - clear -3.87 z 0.23..1.28 half 4.61 kinds 2 n 55
+  s 2820..2820 side + clear -3.86 z 0.18..1.34 half 4.61 kinds 2 n 75
+  s 2876..2876 side + clear -3.85 z 0.24..1.34 half 4.61 kinds 2 n 65
+  s 2890..2890 side - clear -3.80 z 0.22..1.31 half 4.61 kinds 2 n 75
+  s 2434..2434 side - clear -3.78 z 0.25..1.32 half 4.61 kinds 2 n 70
+  s 2792..2792 side - clear -3.74 z 0.22..1.30 half 4.61 kinds 2 n 75
+  s 3670..3670 side + clear -3.74 z 0.18..1.35 half 4.61 kinds 1 n 214
+  s 1830..1830 side - clear -3.70 z 0.19..1.34 half 4.61 kinds 1 n 165
+  s 2418..2420 side + clear -3.70 z 0.18..1.34 half 4.61 kinds 1,2 n 182
+  s 2528..2532 side - clear -3.69 z 0.25..1.26 half 4.61 kinds 6,16,2 n 64
+  s 2518..2518 side - clear -3.64 z 0.23..1.31 half 4.61 kinds 2 n 65
+  s 4172..4172 side - clear -3.61 z 0.19..1.35 half 4.61 kinds 6,16,1 n 257
+  s 4082..4088 side + clear -3.02 z 0.18..1.35 half 4.61 kinds 1 n 269
+  s 1870..1876 side + clear -3.01 z 0.18..1.35 half 4.61 kinds 1 n 182
+  s 2570..2572 side + clear -2.98 z 0.18..1.34 half 4.61 kinds 1 n 170
+  s 1842..1842 side + clear -2.80 z 0.18..1.35 half 4.61 kinds 1 n 219
+  s 4252..4254 side + clear -2.79 z 0.18..1.35 half 4.61 kinds 1 n 185
+  s 3846..3848 side - clear -2.76 z 0.24..1.34 half 4.61 kinds 1 n 64
+  s 3078..3080 side - clear -2.56 z 0.21..1.35 half 4.61 kinds 1 n 64
+  s 4200..4200 side + clear -2.14 z 0.18..1.35 half 4.61 kinds 1 n 103
+  s 1914..1916 side - clear -1.89 z 0.19..1.33 half 4.61 kinds 1 n 133
+  s 3038..3038 side + clear -1.50 z 0.18..1.08 half 4.61 kinds 1 n 69
+  s 4160..4162 side - clear -1.44 z 0.48..1.34 half 4.61 kinds 6,16,1 n 35
+  s 4136..4138 side - clear -1.36 z 0.27..1.34 half 4.61 kinds 6,16,1 n 52
+  s 3342..3344 side + clear -1.26 z 0.45..1.35 half 4.61 kinds 1 n 85
+  s 4192..4192 side + clear -1.19 z 0.21..1.33 half 4.61 kinds 1 n 68
+  s 3728..3730 side - clear -0.74 z 0.68..1.35 half 4.61 kinds 1 n 25
+  s 3886..3888 side + clear -0.55 z 0.21..1.30 half 4.61 kinds 1 n 48
+  s 3860..3862 side - clear -0.52 z 0.88..1.32 half 4.61 kinds 1 n 18
+  s 2648..2650 side + clear -0.51 z 0.18..1.10 half 4.61 kinds 6,16,1 n 49
+  s 3718..3720 side - clear -0.00 z 0.84..1.34 half 4.61 kinds 1 n 9
+  s 3450..3450 side - clear 0.45 z 0.24..1.31 half 4.61 kinds 1 n 15
+  s 3976..3980 side + clear 0.47 z 0.20..1.10 half 4.61 kinds 1,6,16 n 11
+  s 1322..1322 side - clear 0.51 z 0.37..1.21 half 4.61 kinds 5 n 326
+  s 1810..1810 side + clear 0.55 z 0.20..0.40 half 4.61 kinds 1 n 6
+  s 3634..3634 side + clear 0.57 z 0.18..0.84 half 4.61 kinds 1 n 13
+  s 1172..1172 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1568..1568 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1556..1556 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1724..1724 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1136..1136 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1340..1340 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1700..1700 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1148..1148 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 3068..3068 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 4148..4148 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1376..1376 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1736..1736 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 4184..4184 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 3824..3824 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1352..1352 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 2672..2672 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1328..1328 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 3056..3056 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 2828..2828 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 3812..3812 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 3800..3800 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1364..1364 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1712..1712 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 3788..3788 side - clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 4
+  s 1508..1508 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 3956..3956 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 2660..2660 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 4004..4004 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1532..1532 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1520..1520 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 2696..2696 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1544..1544 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+  s 1160..1160 side + clear 0.94 z 0.85..1.10 half 4.61 kinds 6,16 n 6
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s 3840..3842 side + clear -4.61 zmin 1.61 kinds 1 n 156
+  s 2476..2480 side + clear -4.61 zmin 1.60 kinds 2,1 n 597
+  s 3860..3862 side - clear -4.61 zmin 1.61 kinds 1 n 296
+  s 3696..3696 side + clear -4.61 zmin 1.64 kinds 1 n 233
+  s 3106..3108 side + clear -4.61 zmin 1.61 kinds 1 n 130
+  s 3356..3360 side + clear -4.61 zmin 1.60 kinds 1 n 352
+  s 4170..4172 side + clear -4.61 zmin 1.67 kinds 1 n 170
+  s 3388..3394 side - clear -4.61 zmin 1.60 kinds 1 n 473
+  s 3620..3620 side + clear -4.61 zmin 1.61 kinds 1 n 212
+  s 2686..2694 side - clear -4.61 zmin 1.61 kinds 1 n 226
+  s 3726..3730 side - clear -4.61 zmin 1.60 kinds 1 n 385
+  s 1830..1830 side + clear -4.61 zmin 1.62 kinds 1 n 136
+  s 3980..3994 side + clear -4.61 zmin 1.60 kinds 6,16,1 n 480
+  s 3846..3848 side - clear -4.60 zmin 1.60 kinds 1 n 249
+  s 2634..2638 side + clear -4.60 zmin 1.60 kinds 1,6,16 n 420
+  s 3360..3364 side - clear -4.60 zmin 1.60 kinds 1 n 394
+  s 3704..3708 side - clear -4.60 zmin 1.62 kinds 1 n 247
+  s 1830..1830 side - clear -4.60 zmin 1.60 kinds 1 n 312
+  s 2518..2518 side + clear -4.60 zmin 1.67 kinds 2 n 116
+  s 3696..3698 side - clear -4.60 zmin 1.60 kinds 1 n 376
+  s 2840..2852 side - clear -4.60 zmin 1.60 kinds 6,16,1,2 n 196
+  s 3140..3144 side + clear -4.60 zmin 1.61 kinds 1 n 303
+  s 2384..2386 side + clear -4.60 zmin 1.61 kinds 1 n 211
+  s 3680..3682 side + clear -4.60 zmin 1.61 kinds 1 n 102
+  s 3000..3002 side + clear -4.60 zmin 1.60 kinds 1,2 n 296
+  s 4172..4172 side - clear -4.60 zmin 1.60 kinds 6,16,1 n 346
+  s 4270..4270 side - clear -4.60 zmin 1.60 kinds 1 n 200
+  s 3144..3146 side - clear -4.60 zmin 1.60 kinds 1 n 218
+  s 4158..4160 side + clear -4.60 zmin 2.46 kinds 1 n 14
+  s 3726..3726 side + clear -4.60 zmin 2.91 kinds 1 n 4
+  s 2632..2634 side - clear -4.60 zmin 1.61 kinds 1 n 193
+  s 3336..3342 side - clear -4.60 zmin 1.61 kinds 1 n 287
+  s 3716..3716 side + clear -4.60 zmin 2.97 kinds 1 n 2
+  s 2678..2686 side + clear -4.60 zmin 1.60 kinds 1,6,16 n 408
+  s 3384..3388 side + clear -4.60 zmin 1.60 kinds 1 n 278
+  s 2842..2848 side + clear -4.60 zmin 1.61 kinds 1,2 n 323
+  s 2386..2386 side - clear -4.60 zmin 1.61 kinds 1 n 171
+  s 2442..2448 side + clear -4.59 zmin 1.62 kinds 1,2 n 244
+  s 3862..3864 side + clear -4.59 zmin 2.62 kinds 1 n 12
+  s 3424..3430 side - clear -4.59 zmin 1.60 kinds 1 n 256
+  s 3848..3850 side + clear -4.59 zmin 1.92 kinds 1 n 51
+  s 2710..2716 side - clear -4.59 zmin 1.61 kinds 1 n 258
+  s 3620..3620 side - clear -4.59 zmin 1.61 kinds 1 n 142
+  s 4160..4162 side - clear -4.59 zmin 1.60 kinds 6,16,1 n 221
+  s 3838..3840 side - clear -4.59 zmin 1.60 kinds 1 n 207
+  s 3332..3336 side + clear -4.59 zmin 1.60 kinds 1 n 292
+  s 2444..2448 side - clear -4.59 zmin 1.60 kinds 1,2 n 310
+  s 2458..2462 side + clear -4.59 zmin 1.61 kinds 1,2 n 230
+  s 3986..3988 side - clear -4.59 zmin 1.62 kinds 1 n 264
+  s 3426..3426 side + clear -4.58 zmin 1.69 kinds 1 n 3
+  s 4270..4270 side + clear -4.58 zmin 1.63 kinds 1 n 136
+  s 3702..3704 side + clear -4.58 zmin 1.61 kinds 1 n 157
+  s 2420..2420 side - clear -4.57 zmin 1.61 kinds 2 n 107
+  s 3108..3110 side - clear -4.57 zmin 1.61 kinds 1 n 191
+  s 2704..2710 side + clear -4.56 zmin 1.60 kinds 1,6,16 n 131
+  s 3870..3872 side - clear -4.56 zmin 1.60 kinds 1 n 144
+  s 2532..2532 side + clear -4.56 zmin 1.63 kinds 2 n 118
+  s 2618..2620 side - clear -4.55 zmin 1.61 kinds 1 n 174
+  s 4240..4240 side - clear -4.55 zmin 1.62 kinds 1 n 27
+  s 4132..4132 side + clear -4.54 zmin 2.94 kinds 1 n 3
+  s 3078..3080 side - clear -4.54 zmin 1.60 kinds 1 n 269
+  s 2404..2406 side - clear -4.53 zmin 1.61 kinds 1,2 n 107
+  s 2460..2462 side - clear -4.52 zmin 1.61 kinds 1,2 n 372
+  s 3900..3900 side + clear -4.51 zmin 1.60 kinds 1 n 217
+  s 2792..2792 side + clear -4.51 zmin 1.61 kinds 2 n 126
+  s 3682..3684 side - clear -4.50 zmin 1.60 kinds 1 n 254
+  s 3000..3002 side - clear -4.49 zmin 1.61 kinds 1,2 n 101
+  s 3644..3646 side + clear -4.49 zmin 1.61 kinds 1 n 201
+  s 3348..3350 side - clear -4.48 zmin 2.65 kinds 1 n 35
+  s 2620..2622 side + clear -4.48 zmin 1.61 kinds 1 n 179
+  s 2434..2434 side + clear -4.47 zmin 1.65 kinds 2 n 114
+  s 2918..2918 side + clear -4.46 zmin 1.67 kinds 2 n 102
+  s 3646..3646 side - clear -4.45 zmin 1.60 kinds 1 n 117
+  s 2890..2890 side + clear -4.44 zmin 1.63 kinds 2 n 120
+  s 3872..3874 side + clear -4.44 zmin 1.62 kinds 1 n 182
+  s 2476..2480 side - clear -4.43 zmin 1.60 kinds 2,1 n 219
+  s 2862..2864 side - clear -4.42 zmin 1.60 kinds 2,6,16 n 132
+  s 3344..3348 side + clear -4.42 zmin 1.61 kinds 1 n 465
+  s 3994..3994 side - clear -4.40 zmin 1.62 kinds 1 n 2
+  s 2876..2876 side - clear -4.40 zmin 1.62 kinds 2 n 108
+  s 2812..2820 side - clear -4.39 zmin 1.60 kinds 1,6,16,2 n 155
+  s 2932..2932 side + clear -4.39 zmin 1.65 kinds 2 n 102
+  s 2988..2988 side + clear -4.38 zmin 1.70 kinds 2 n 86
+  s 2364..2364 side + clear -4.36 zmin 1.66 kinds 2 n 107
+  s 2960..2960 side + clear -4.35 zmin 1.64 kinds 2 n 112
+  s 3940..3944 side + clear -4.33 zmin 1.60 kinds 1,6,16 n 336
+  s 4132..4136 side - clear -4.32 zmin 1.60 kinds 1,6,16 n 301
+  s 2904..2904 side + clear -4.31 zmin 1.62 kinds 2 n 126
+  s 2392..2392 side - clear -4.31 zmin 1.65 kinds 2 n 102
+  s 3076..3078 side + clear -4.30 zmin 2.30 kinds 1 n 32
+  s 4240..4240 side + clear -4.30 zmin 1.60 kinds 1 n 321
+  s 2504..2504 side - clear -4.28 zmin 1.68 kinds 2 n 102
+  s 2974..2974 side + clear -4.28 zmin 1.69 kinds 2 n 90
+  s 2946..2946 side + clear -4.28 zmin 1.61 kinds 2 n 98
+  s 2378..2378 side + clear -4.22 zmin 1.65 kinds 2 n 90
+  s 2778..2782 side - clear -4.20 zmin 1.62 kinds 2,1 n 105
+  s 3940..3940 side - clear -4.20 zmin 1.62 kinds 1 n 4
+  s 3716..3720 side - clear -4.18 zmin 1.62 kinds 1 n 188
+  s 2834..2834 side - clear -4.17 zmin 1.64 kinds 2 n 114
+  s 2490..2490 side + clear -4.14 zmin 1.68 kinds 2 n 108
+  s 2804..2806 side - clear -4.14 zmin 1.60 kinds 6,16,2 n 120
+  s 2806..2810 side + clear -4.11 zmin 1.61 kinds 2,1 n 183
+  s 2490..2490 side - clear -4.10 zmin 1.68 kinds 2 n 108
+  s 2404..2406 side + clear -4.08 zmin 1.60 kinds 1,2 n 301
+  s 2834..2834 side + clear -4.08 zmin 1.64 kinds 2 n 114
+  s 2778..2778 side + clear -4.05 zmin 1.62 kinds 2 n 98
+  s 2378..2378 side - clear -4.02 zmin 1.65 kinds 2 n 94
+  s 2946..2946 side - clear -3.97 zmin 1.61 kinds 2 n 102
+  s 2974..2974 side - clear -3.97 zmin 1.69 kinds 2 n 93
+  s 2504..2504 side + clear -3.97 zmin 1.68 kinds 2 n 102
+  s 2392..2392 side + clear -3.94 zmin 1.65 kinds 2 n 98
+  s 2904..2904 side - clear -3.93 zmin 1.62 kinds 2 n 126
+  s 2960..2960 side - clear -3.89 zmin 1.64 kinds 2 n 114
+  s 2364..2364 side - clear -3.89 zmin 1.66 kinds 2 n 108
+  s 2988..2988 side - clear -3.87 zmin 1.70 kinds 2 n 90
+  s 2932..2932 side - clear -3.86 zmin 1.65 kinds 2 n 102
+  s 2820..2820 side + clear -3.86 zmin 1.67 kinds 2 n 114
+  s 2876..2876 side + clear -3.85 zmin 1.62 kinds 2 n 108
+  s 4228..4230 side + clear -3.85 zmin 1.60 kinds 1 n 140
+  s 2862..2864 side + clear -3.83 zmin 1.60 kinds 2,1 n 156
+  s 2890..2890 side - clear -3.80 zmin 1.63 kinds 2 n 120
+  s 2918..2918 side - clear -3.79 zmin 1.67 kinds 2 n 102
+  s 2434..2434 side - clear -3.78 zmin 1.65 kinds 2 n 114
+  s 2792..2792 side - clear -3.74 zmin 1.61 kinds 2 n 126
+  s 2528..2532 side - clear -3.69 zmin 1.60 kinds 6,16,2 n 114
+  s 2418..2420 side + clear -3.67 zmin 1.61 kinds 1,2 n 126
+  s 2740..2746 side + clear -3.65 zmin 1.60 kinds 1 n 367
+  s 2518..2518 side - clear -3.64 zmin 1.67 kinds 2 n 102
+  s 3792..3794 side + clear -3.18 zmin 1.60 kinds 1 n 292
+  s 4016..4032 side + clear -2.24 zmin 1.60 kinds 6,16,1 n 546
+  s 2766..2770 side + clear -2.23 zmin 1.60 kinds 1 n 383
+  s 3918..3918 side + clear -1.77 zmin 1.60 kinds 1 n 129
+  s 1870..1872 side + clear -1.60 zmin 1.61 kinds 1 n 138
+  s 4004..4010 side + clear -1.42 zmin 1.60 kinds 6,16,1 n 68
+  s 4080..4084 side + clear -1.35 zmin 1.60 kinds 1 n 186
+  s 4118..4122 side - clear -1.00 zmin 1.77 kinds 1 n 169
+  s 3964..3968 side + clear -0.59 zmin 1.60 kinds 1,6,16 n 89
+  s 4144..4148 side - clear -0.56 zmin 1.60 kinds 1,6,16 n 77
+  s 4192..4192 side + clear -0.26 zmin 1.61 kinds 1 n 18
+  s 1912..1914 side - clear 0.32 zmin 1.63 kinds 1 n 15
+  s 4200..4200 side + clear 0.37 zmin 1.61 kinds 1 n 6
+  s 3670..3670 side + clear 0.43 zmin 1.60 kinds 1 n 19
+  s 2784..2786 side + clear 0.56 zmin 1.65 kinds 1 n 12
+  s 1842..1842 side + clear 0.85 zmin 1.62 kinds 1 n 8
+  s 1172..1172 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1568..1568 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1556..1556 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1724..1724 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1136..1136 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1340..1340 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1700..1700 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1148..1148 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 3068..3068 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1376..1376 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1736..1736 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 4184..4184 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 3824..3824 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1352..1352 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 2672..2672 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1328..1328 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 3056..3056 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 2828..2828 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 3812..3812 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 3800..3800 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1364..1364 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1712..1712 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 3788..3788 side - clear 0.94 zmin 1.60 kinds 6,16 n 12
+  s 1508..1508 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 3956..3956 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 2648..2648 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 2660..2660 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1532..1532 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1520..1520 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 2696..2696 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1544..1544 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 1160..1160 side + clear 0.94 zmin 1.60 kinds 6,16 n 8
+  s 3450..3450 side - clear 0.99 zmin 1.61 kinds 1 n 1
+  s 4254..4254 side + clear 1.10 zmin 1.60 kinds 1 n 5
+  s 2572..2572 side + clear 1.12 zmin 1.62 kinds 1 n 7
+  s 4038..4038 side - clear 1.22 zmin 3.00 kinds 1 n 4
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m

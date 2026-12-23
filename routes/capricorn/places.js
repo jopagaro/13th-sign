@@ -70,10 +70,16 @@ function forecourt(){
   for(const e of [-1,1]){const F=G(BARRIER.s+.8,e*5.0);box(F,-.45,-.45,0,.45,.45,2.3,[.88,.82,.72],8,.9);box(F,-.55,-.55,2.3,.55,.55,2.45,[.80,.75,.66],8,.9)}
   {const F=G(BARRIER.s,BARRIER.x);box(F,-.16,-.16,0,.16,.16,.95,[.86,.84,.80],16);box(F,-.2,-.2,.95,.2,.2,1.1,[.25,.25,.26],16)}
   // the row of garages: brick, thirteen doors under one long roof, numbers painted over each; thirteen is open, a bathroom: white tiles, a basin, a mirror, a light
-  const N=13,S0=GAR.s0,S1=GAR.s0+N*GAR.w,X0=GAR.x,X1=GAR.x-GAR.deep,EE=GAR.eave,BR=[.82,.50,.40];
-  const bw=(p0,p1,z0,z1,c=BR,k=20)=>{const A=P(p0[0],p0[1],z1),B=P(p1[0],p1[1],z1),C=P(p1[0],p1[1],z0),D=P(p0[0],p0[1],z0),l=hypot(p1[0]-p0[0],p1[1]-p0[1]);q(A,B,C,D,c,k,[0,z1/1.2,l/1.2,z0/1.2])};
+  const N=13,S0=GAR.s0,S1=GAR.s0+N*GAR.w,X0=GAR.x,X1=GAR.x-GAR.deep,EE=GAR.eave,BR=[.90,.85,.76];   // fix-sunday: the estate's carriage house in the lodge's dressed stone (was a saturated orange brick strip)
+  const bw=(p0,p1,z0,z1,c=BR,k=8)=>{const A=P(p0[0],p0[1],z1),B=P(p1[0],p1[1],z1),C=P(p1[0],p1[1],z0),D=P(p0[0],p0[1],z0),l=hypot(p1[0]-p0[0],p1[1]-p0[1]);q(A,B,C,D,c,k,[0,z1/1.2,l/1.2,z0/1.2])};
   for(let i=1;i<=N;i++){const a=S0+(i-1)*GAR.w,b=a+GAR.w;bw([a,X0],[a+.15,X0],0,EE);bw([b-.15,X0],[b,X0],0,EE);bw([a+.15,X0],[b-.15,X0],2.25,EE);
-   if(i!==13){box(G((a+b)/2,X0-.05,0,0),-.05,-GAR.w/2+.15,0,.05,GAR.w/2-.15,2.25,i%3===1?[.30,.36,.34]:[.30,.36,.34],11,.6);for(let z=.3;z<2.2;z+=.42)box(G((a+b)/2,X0+.0,0,0),-.02,-GAR.w/2+.18,z,.0,GAR.w/2-.18,z+.05,[.26,.31,.29],11)}
+   if(i!==13){const DG=[.16,.34,.24],DT=[.94,.92,.86];box(G((a+b)/2,X0-.05,0,0),-.05,-GAR.w/2+.15,0,.05,GAR.w/2-.15,2.25,DG,11,.6);
+    // carriage doors: racing green boards in two leaves, cream frames and a cross-brace, a band of glass across the top
+    for(const v of [-GAR.w/2+.17,-.04,GAR.w/2-.25])box(G((a+b)/2,X0+.02,0,0),-.03,v,0,.03,v+.08,2.25,DT,5);box(G((a+b)/2,X0+.02,0,0),-.03,-GAR.w/2+.15,2.17,.03,GAR.w/2-.15,2.25,DT,5);box(G((a+b)/2,X0+.02,0,0),-.03,-GAR.w/2+.15,1.62,.03,GAR.w/2-.15,1.68,DT,5);
+    for(const v of [-GAR.w/2+.3,.1])for(let j=0;j<3;j++){const v0=v+j*.47,v1=v0+.4;q(P(a+GAR.w/2+v0,X0+.06,2.1),P(a+GAR.w/2+v1,X0+.06,2.1),P(a+GAR.w/2+v1,X0+.06,1.72),P(a+GAR.w/2+v0,X0+.06,1.72),[.30,.34,.36],7)}
+    for(const sg of [-1,1])post(P(a+GAR.w/2+sg*.7,X0+.05,.15),P(a+GAR.w/2-sg*.7,X0+.05,1.55),.03,DT,4,.03,5)}
+   // a coach lamp on the stone between each pair of doors (lit as the evening comes)
+   {const lp=P(a,X0+.25,2.05);box(K.frameAt(lp,heading(a)),-.11,-.11,0,.11,.11,.32,[.10,.10,.10],16);q(add(lp,[-.08,0,.05]),add(lp,[.08,0,.05]),add(lp,[.08,0,.27]),add(lp,[-.08,0,.27]),[1.8,1.3,.7,1],32,[0,0,0,0]);q(add(lp,[0,-.08,.05]),add(lp,[0,.08,.05]),add(lp,[0,.08,.27]),add(lp,[0,-.08,.27]),[1.8,1.3,.7,1],32,[0,0,0,0])}
    // the number, white on a dark plate over the door
    q(P(a+GAR.w/2-.24,X0+.02,2.75),P(a+GAR.w/2+.24,X0+.02,2.75),P(a+GAR.w/2+.24,X0+.02,2.31),P(a+GAR.w/2-.24,X0+.02,2.31),[1,1,1],6,numUV(i))}
   bw([S1,X0],[S1,X1],0,EE);bw([S0,X1],[S0,X0],0,EE);bw([S1,X1],[S0,X1],0,EE);
@@ -82,6 +88,10 @@ function forecourt(){
   q4(P(S0,X0,.01),P(S1,X0,.01),P(S1,X1,.01),P(S0,X1,.01),[0,0],[1,0],[1,1],[0,1],[.24,.23,.22],5,[0,0,1]);
   {const o=.35;q(P(S0-o,X0+o+.3,EE+.35),P(S1+o,X0+o+.3,EE+.35),P(S1+o,X1-o,EE+.05),P(S0-o,X1-o,EE+.05),[.40,.42,.45],12,[0,0,(S1-S0)/1.2,4]);q(P(S1+o,X0+o+.3,EE+.25),P(S0-o,X0+o+.3,EE+.25),P(S0-o,X1-o,EE-.05),P(S1+o,X1-o,EE-.05),[.30,.27,.24],11);
    box(G((S0+S1)/2,X0+o+.3),-.04,-(S1-S0)/2-o,EE+.2,.08,(S1-S0)/2+o,EE+.4,[.92,.90,.86],5)}
+   // fix-sunday: a cupola on the ridge with a clock to the forecourt and a weathervane, as an estate's carriage house has
+   {const sm_=(S0+S1)/2,xm=(X0+X1)/2+.6,Fc=G(sm_,xm),zb=EE+.25;box(Fc,-.85,-.85,zb,.85,.85,zb+1.5,[.94,.92,.86],5);for(const u of [-.45,0,.45])box(Fc,-.87,u-.12,zb+.35,.87,u+.12,zb+1.2,[.30,.32,.30],11);
+    post(P(sm_,xm,zb+1.5),P(sm_,xm,zb+2.6),1.25,[.36,.38,.42],4,.06,12);post(P(sm_,xm,zb+2.6),P(sm_,xm,zb+3.5),.025,[.12,.12,.12],4);
+    post(P(sm_,xm+.86,zb+.78),P(sm_,xm+.95,zb+.78),.38,[1.0,.98,.92],14,.38,5);post(P(sm_,xm+.95,zb+.78),P(sm_,xm+.97,zb+.78),.31,[.12,.12,.12],14,.31,16)}
   // thirteen: tiled, a basin on a pedestal, a mirror, a towel ring, a toilet at the back, a bulb
   {const a=S0+12*GAR.w,b=a+GAR.w,c=(a+b)/2,TL=[1.05,1.05,1.02];
    bw([a+.1,X0-.12],[a+.1,X1+.12],0,EE-.06,TL,5);bw([b-.1,X1+.12],[b-.1,X0-.12],0,EE-.06,TL,5);bw([a+.1,X1+.12],[b-.1,X1+.12],0,EE-.06,TL,5);
@@ -184,25 +194,61 @@ function summit(){
  })}
 const wrap0=a=>atan2(sin(a),cos(a));
 
-// ----- the first street of the city: kerbs and pavements, lamps both sides, houses with their windows lit, cars along the kerb -----
+// ----- fix-sunday (the atlas): Ascension Head and Ascension Bridge. The old state road comes down the headland to the bridge's north end: kerbs,
+// a stone parapet on the strait side, sodium lamps, the green board over the road; then the bridge itself across the strait to Port Aurelia
+// (international orange, two Art Deco towers, the main cables and their lamps), the city lit on the far shore (land.js far) -----
 const LAMPS=[];
 function street(){
- // the last straight down, where the view opens over the city: no trees close in front of it
+ // the last straight down, where the view opens over the strait: no trees close in front of it
  for(let s=HAND_S-120;s<HAND_S+300;s+=15)CLEAR.push([...at(s,0).slice(0,2),30]);
- const {q,q4,post,box,group}=K;
+ const {q,q4,post,box,group}=K,STONE=[.80,.76,.68];
  group({far:1400},()=>{
-  for(let s=M.city-20;s<M.end+60;s+=4){const t=s+4,w=pavedAt(s),w2=pavedAt(t);for(const e of [-1,1]){
-   K.q4(at(s,e*w,.14),at(t,e*w2,.14),at(t,e*(w2+2.6),.14),at(s,e*(w+2.6),.14),[0,0],[1,0],[1,1],[0,1],[.82,.80,.76],5,[0,0,1]);
-   K.q(at(s,e*w,.14),at(t,e*w2,.14),at(t,e*w2,-.02),at(s,e*w,-.02),[.75,.74,.72],5)}if(s%48===0)K.put()}
-  // lamps every thirty metres, both sides, staggered
-  for(let s=M.city;s<M.end+60;s+=30)for(const e of [-1,1]){const ss=s+(e>0?15:0),F=K.frame(ss,e*(pavedAt(ss)+.5)),top=F(0,0,6.2);post(F(0,0,0),top,.07,[.16,.17,.18],6,.05);post(top,F(-e*1.1,0,6.4),.04,[.16,.17,.18],5);
-   const L=F(-e*1.1,0,6.3);q(add(L,[-.25,0,-.12]),add(L,[.25,0,-.12]),add(L,[.25,0,-.35]),add(L,[-.25,0,-.35]),[1.9,1.45,.85,1],32,[0,0,0,0],[0,0,-1]);
-   q(add(L,[0,-.25,-.12]),add(L,[0,.25,-.12]),add(L,[0,.25,-.35]),add(L,[0,-.25,-.35]),[1.9,1.45,.85,1],32,[0,0,0,0],[0,0,-1]);LAMPS.push({s:ss,p:add(L,[0,0,-.25])})}
+  for(let s=M.city-20;s<roadEnd-1;s+=4){const t=s+4,w=pavedAt(s),w2=pavedAt(t);for(const e of [-1,1]){
+   K.q4(at(s,e*w,.14),at(t,e*w2,.14),at(t,e*(w2+1.8),.14),at(s,e*(w+1.8),.14),[0,0],[1,0],[1,1],[0,1],[.72,.70,.66],5,[0,0,1]);
+   K.q(at(s,e*w,.14),at(t,e*w2,.14),at(t,e*w2,-.02),at(s,e*w,-.02),[.75,.74,.72],5);
+   // the parapet: dressed stone, waist high, with a coping
+   K.q(at(s,e*(w+1.8),.9),at(t,e*(w2+1.8),.9),at(t,e*(w2+1.8),-.4),at(s,e*(w+1.8),-.4),STONE,8,[s/1.6,.9/1.6,t/1.6,-.4/1.6]);
+   K.q(at(s,e*(w+2.25),.9),at(t,e*(w2+2.25),.9),at(t,e*(w2+2.25),-1.2),at(s,e*(w+2.25),-1.2),STONE,8,[s/1.6,.9/1.6,t/1.6,-1.2/1.6]);
+   K.q(at(s,e*(w+1.7),1.0),at(t,e*(w2+1.7),1.0),at(t,e*(w2+2.35),1.0),at(s,e*(w+2.35),1.0),mul(STONE,1.08),8)}if(s%48===0)K.put()}
+  // lamps every thirty metres, both sides, staggered: cobra heads, sodium
+  for(let s=M.city;s<roadEnd-10;s+=30)for(const e of [-1,1]){const ss=s+(e>0?15:0),F=K.frame(ss,e*(pavedAt(ss)+.6)),top=F(0,0,7.2);post(F(0,0,0),top,.08,[.30,.31,.32],6,.06);post(top,F(-e*1.6,0,7.5),.05,[.30,.31,.32],5);
+   const L=F(-e*1.6,0,7.4);box(K.frameAt(L,heading(ss)),-.22,-.38,-.12,.22,.38,.06,[.28,.29,.30],16);q(add(L,[-.2,0,-.14]),add(L,[.2,0,-.14]),add(L,[.2,0,-.30]),add(L,[-.2,0,-.30]),[1.9,1.25,.6,1],32,[0,0,0,0],[0,0,-1]);
+   q(add(L,[0,-.2,-.14]),add(L,[0,.2,-.14]),add(L,[0,.2,-.30]),add(L,[0,-.2,-.30]),[1.9,1.25,.6,1],32,[0,0,0,0],[0,0,-1]);LAMPS.push({s:ss,p:add(L,[0,0,-.25])})}
   K.put();
-  // houses behind the pavements: stucco, tile roofs, windows lit warm, a few dark
-  for(let s=M.city+10;s<M.end+50;s+=14+rnd()*8)for(const e of [-1,1]){if(rnd()<.18)continue;const ss=s+rnd()*6,d=pavedAt(ss)+2.6+3+rnd()*4,w=8+rnd()*5,dp=8+rnd()*4,h=5.5+rnd()*3.5,F=K.frameAt([...at(ss,e*(d+dp/2)).slice(0,2),height(ss)],heading(ss)),c=mulc([[.98,.92,.80],[.92,.86,.80],[.86,.88,.84],[1.0,.88,.72]][floor(rnd()*4)],.62);
-   box(F,-dp/2,-w/2,-.5,dp/2,w/2,h,c,5);const R=[.55,.30,.22];K.q(F(-dp/2-.4,-w/2-.3,h),F(-dp/2-.4,w/2+.3,h),F(0,w/2+.3,h+1.8),F(0,-w/2-.3,h+1.8),R,12,[0,0,w/1.2,2]);K.q(F(dp/2+.4,w/2+.3,h),F(dp/2+.4,-w/2-.3,h),F(0,-w/2-.3,h+1.8),F(0,w/2+.3,h+1.8),R,12,[0,0,w/1.2,2]);
-   const fx=-e*dp/2-e*.03;for(const z of [1.0,h>7?3.9:null])if(z!==null)for(let u=-w/2+1.2;u<w/2-1;u+=2.4){const lit=rnd()<.72,c2=lit?[1.8,1.25,.70,1]:[.12,.14,.18,1];q(F(fx,u,z+1.4),F(fx,u+1.2,z+1.4),F(fx,u+1.2,z),F(fx,u,z),c2,lit?32:7,[0,0,0,0])}
-   CLEAR.push([...at(ss,e*(d+dp/2)).slice(0,2),max(w,dp)])}
- });
- const c=at((M.city+M.end)/2,0);for(let s=M.city;s<M.end+60;s+=40){const p=at(s,0);LEVEL.push([p[0],p[1],22,p[2]-.3,10])}}
+  // the green board over the road: ASCENSION BRIDGE, PORT AURELIA (signs picture row 1, redrawn in build.js)
+  {const s=M.end-140,w=pavedAt(s)+1.2;for(const e of [-1,1])post(at(s,e*w,0),at(s,e*w,6.6),.14,[.34,.35,.36],8,.12);post(at(s,-w,6.3),at(s,w,6.3),.09,[.34,.35,.36],6);
+   const F=K.frame(s,0);q(F(-4.2,-.1,7.9),F(4.2,-.1,7.9),F(4.2,-.1,6.5),F(-4.2,-.1,6.5),[1,1,1],6,rowUV(1));q(F(4.2,.0,7.9),F(-4.2,.0,7.9),F(-4.2,.0,6.5),F(4.2,.0,6.5),[.30,.31,.32],16)}
+  K.put()});
+ const c=at((M.city+M.end)/2,0);for(let s=M.city;s<roadEnd;s+=40){const p=at(s,0);LEVEL.push([p[0],p[1],18,p[2]-.3,8])}
+ bridge()}
+// Ascension Bridge, in this page's frame: the road's line goes on straight from the head (STRAIT, land.js) across the water
+function bridge(){
+ const {e,A,B}=STRAIT,{q,post,box}=K,OR=[.62,.20,.09],ORD=[.36,.12,.06],CON=[.55,.54,.52];
+ const z0=height(roadEnd-2),deckZ=u=>u<2150?z0+4*sin(PI*clamp((u-420)/1300)):mix(z0,28,sm(2150,2550,u)),W=(u,v,z)=>[e[0]+A[0]*u+B[0]*v,e[1]+A[1]*u+B[1]*v,z];
+ const F=(u,v,z)=>W(u,v,deckZ(u)+z),FR=(u)=>K.frameAt(W(u,0,deckZ(u)),atan2(A[0],A[1]));
+ const U0=(roadEnd-2)-(M.end-20),T1=420,T2=1720,TOP=z0+150,CV=13.2;
+ K.group({far:3e4,flat:1},()=>{
+  // the deck: six lanes, its edges, the walkways, the railing; the truss under the main span
+  for(let u=U0;u<2550;u+=10){const b=u+10;q(F(u,-13.5,0),F(b,-13.5,0),F(b,13.5,0),F(u,13.5,0),[.30,.30,.31],5,[0,0,1,1],[0,0,1]);
+   for(const s_ of [-1,1]){q(F(u,s_*13.6,1.1),F(b,s_*13.6,1.1),F(b,s_*13.6,-8),F(u,s_*13.6,-8),u>T1-360&&u<T2+360?ORD:CON,19)}
+   q(F(u,-13.6,-8),F(b,-13.6,-8),F(b,13.6,-8),F(u,13.6,-8),ORD,19);if(u%200===0)K.put()}
+  for(let u=U0;u<2540;u+=9)for(const v of [-7,-3.5,3.5,7])q(F(u,v-.08,.02),F(u+4.5,v-.08,.02),F(u+4.5,v+.08,.02),F(u,v+.08,.02),[1.3,1.3,1.25],5);
+  K.put();
+  // the towers: two legs each, stepped in as they rise, portals between them, the Art Deco ribs on their faces
+  for(const T of [T1,T2]){const zd=deckZ(T),Fr=FR(T);
+   for(const s_ of [-1,1]){const L=(a,b,za,zb)=>box(Fr,s_*15-b,-a,za-zd,s_*15+b,a,zb-zd,OR,19);   // frameAt: across, along, upL(5.5,3.6,-12,zd+40);L(4.6,3.1,zd+40,zd+92);L(3.8,2.6,zd+92,zd+128);L(3.1,2.2,zd+128,TOP);
+    for(const f of [-1,1])box(Fr,s_*15-s_*3.7,f*3.9-.35,0,s_*15-s_*3.4,f*3.9+.35,40,ORD,19);
+    const tp=W(T,s_*15,TOP+1.5);q(add(tp,[-1,0,-1]),add(tp,[1,0,-1]),add(tp,[1,0,1]),add(tp,[-1,0,1]),[2.2,.12,.05,1],32,[0,0,0,0]);q(add(tp,[0,-1,-1]),add(tp,[0,1,-1]),add(tp,[0,1,1]),add(tp,[0,-1,1]),[2.2,.12,.05,1],32,[0,0,0,0])}
+   for(const [za,zb] of [[-8,-2],[zd+38-zd,zd+46-zd],[90,98],[126,132],[TOP-zd-7,TOP-zd]])box(Fr,-15,-2.4,za,15,2.4,zb,OR,19);
+   box(Fr,-24,-14,-zd-14,24,14,-zd+4,CON,16);K.put()}
+  // the main cables, over the towers, down to the deck at mid-span; the suspenders; a lamp on the cable every forty metres
+  const A0=-40,A1=2150,cz=u=>{if(u<=T1){const t=(u-A0)/(T1-A0);return mix(deckZ(A0)+4,TOP,t*t*.55+t*.45)}if(u>=T2){const t=(A1-u)/(A1-T2);return mix(deckZ(A1)+4,TOP,t*t*.55+t*.45)}const t=(u-(T1+T2)/2)/((T2-T1)/2);return deckZ(u)+7+(TOP-deckZ(u)-7)*t*t};
+  for(const s_ of [-1,1]){for(let u=A0;u<A1;u+=20){const b=min(u+20,A1);post(W(u,s_*CV,cz(u)),W(b,s_*CV,cz(b)),.55,OR,6,.55,19)}
+   for(let u=A0+15;u<A1-10;u+=15){if(abs(u-T1)<8||abs(u-T2)<8)continue;const h=cz(u)-deckZ(u);if(h>2)post(F(u,s_*CV,0),F(u,s_*CV,h),.07,OR,3,.07,19)}
+   for(let u=A0+20;u<A1;u+=40){const p=W(u,s_*CV,cz(u)+.6);q(add(p,[-.5,0,-.5]),add(p,[.5,0,-.5]),add(p,[.5,0,.5]),add(p,[-.5,0,.5]),[1.9,1.5,1.0,1],32,[0,0,0,0])}
+   for(const a of [A0,A1])box(FR(a),s_*CV-5,-10,-6,s_*CV+5,10,6,CON,16)}
+  K.put();
+  // the deck's lamps, every fifty metres both sides
+  for(let u=U0+10;u<2540;u+=50)for(const s_ of [-1,1]){const uu=u+(s_>0?25:0),p=F(uu,s_*12.6,0),tp=add(p,[0,0,7.5]);post(p,tp,.09,OR,5,.07,19);
+   const L=F(uu,s_*11.2,7.4);q(add(L,[-.3,0,-.15]),add(L,[.3,0,-.15]),add(L,[.3,0,-.35]),add(L,[-.3,0,-.35]),[1.9,1.3,.65,1],32,[0,0,0,0]);q(add(L,[0,-.3,-.15]),add(L,[0,.3,-.15]),add(L,[0,.3,-.35]),add(L,[0,-.3,-.35]),[1.9,1.3,.65,1],32,[0,0,0,0])}
+  K.put()})}

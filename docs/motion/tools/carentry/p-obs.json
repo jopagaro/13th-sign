@@ -1,0 +1,49 @@
+[
+ {
+  "name": "obs-out",
+  "url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+  "wait": 0,
+  "steps": [],
+  "frames": 70,
+  "every": 120,
+  "tel": false,
+  "probe": "[+clock.toFixed(2),+CARS.by.eli.door.toFixed(3),+player.x.toFixed(3),+player.y.toFixed(3),+player.h.toFixed(3),player.sitZ==null?null:+player.sitZ.toFixed(3),player.sitting?1:0,RIDES.map(r=>(r.n===player?'P':'N')+r.ph+(r.t!=null?':'+r.t.toFixed(2):'')).join(' ')]",
+  "probeEvery": 1
+ },
+ {
+  "name": "obs-in",
+  "url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=essay",
+  "wait": 6000,
+  "steps": [
+   {
+    "at": 300,
+    "js": "(()=>{M_.off=1;return 1})()"
+   },
+   {
+    "at": 400,
+    "js": "(()=>{const e=CARS.by.eli,q=CARS.pt(e,-1.35,.7);place_(q[0],q[1],e.h+3.1);cine=false;LEFT=true;leave();return [q,e.h]})()"
+   }
+  ],
+  "frames": 70,
+  "every": 120,
+  "tel": false,
+  "probe": "[+clock.toFixed(2),+CARS.by.eli.door.toFixed(3),+player.x.toFixed(3),+player.y.toFixed(3),+player.h.toFixed(3),player.sitZ==null?null:+player.sitZ.toFixed(3),player.sitting?1:0,RIDES.map(r=>(r.n===player?'P':'N')+r.ph+(r.t!=null?':'+r.t.toFixed(2):'')).join(' ')]",
+  "probeEvery": 1
+ },
+ {
+  "name": "obs-npc-in",
+  "url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=essay",
+  "wait": 6000,
+  "steps": [
+   {
+    "at": 300,
+    "js": "(()=>{const c=CARS.by.marina,q=CARS.pt(c,-2.6,-1.6);Object.assign(M_,{x:q[0],y:q[1],z:floorZ(q[0],q[1]),h:c.h,off:0,route:null,clip:'idle'});const k=CARS.pt(c,-1.2,-.5);T.begin({eye:[k[0]+3.2,k[1]-2.6,1.6],at:[k[0],k[1],.9],fov:.85});T.look({eye:[k[0]-3.0,k[1]+.2,1.5],at:[k[0],k[1],.9],fov:.85},.01);cine=true;ride(M_,c,false,()=>{});return q})()"
+   }
+  ],
+  "frames": 70,
+  "every": 120,
+  "tel": false,
+  "probe": "[+clock.toFixed(2),+CARS.by.eli.door.toFixed(3),+player.x.toFixed(3),+player.y.toFixed(3),+player.h.toFixed(3),player.sitZ==null?null:+player.sitZ.toFixed(3),player.sitting?1:0,RIDES.map(r=>(r.n===player?'P':'N')+r.ph+(r.t!=null?':'+r.t.toFixed(2):'')).join(' ')]",
+  "probeEvery": 1
+ }
+]

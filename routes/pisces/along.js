@@ -25,7 +25,7 @@ function moreSigns(img){
  const T=(s,x,y,f,c,w)=>{g.font=f;g.fillStyle=c;g.fillText(s,x,y,w)};
  cell('pier',800,430,(w,h)=>{g.fillStyle='#1b2226';g.fillRect(0,0,w,h);g.fillStyle='#d8d2c0';g.fillRect(24,24,w-48,h-48);g.fillStyle='#1b2226';g.fillRect(36,36,w-72,h-72);T('PIER 9',w/2,h*.42,'bold 190px Arial','#e8dfc8',w-80);T('PORT AURELIA HARBOR COMMISSION',w/2,h*.8,'bold 34px Arial','#bdb5a0',w-100)});
  cell('altair',900,1200,(w,h)=>{g.fillStyle='#05060a';g.fillRect(0,0,w,h);g.shadowColor='#6fb4ff';g.shadowBlur=40;g.save();g.translate(w/2,h/2);g.rotate(-PI/2);T('ALTAIR',0,0,'bold 300px Georgia','#d6ecff',h-80);g.restore();g.shadowBlur=0});
- cell('grant',500,380,(w,h)=>{g.fillStyle='#3a2a1a';g.fillRect(0,0,w,h);g.strokeStyle='#d9c9a0';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);T('GRANT',w/2,h*.4,'bold 120px Georgia','#efe2bf',w-60);T('PLEASE DRIVE SLOWLY',w/2,h*.72,'bold 36px Arial','#d9c9a0',w-60);T('DOGS',w/2,h*.86,'bold 36px Arial','#d9c9a0',w-60)});
+ cell('grant',500,380,(w,h)=>{g.fillStyle='#3a2a1a';g.fillRect(0,0,w,h);g.strokeStyle='#d9c9a0';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);T('OCEAN BEACH',w/2,h*.3,'bold 74px Georgia','#efe2bf',w-60);T('DOGS OFF LEASH BELOW THE GATE',w/2,h*.55,'bold 30px Arial','#d9c9a0',w-60);T('PLEASE DRIVE SLOWLY',w/2,h*.75,'bold 36px Arial','#d9c9a0',w-60)});
  // the tower clock: ten past seven (the sheet's own cell, painted over)
  const r=sgMap.clock;if(r){g.save();g.translate(r[0]+256,r[1]+256);const G=g.createRadialGradient(0,0,20,0,0,250);G.addColorStop(0,'#fff0c0');G.addColorStop(.7,'#f2c878');G.addColorStop(1,'#b98339');g.fillStyle='#17110b';g.fillRect(-256,-256,512,512);g.fillStyle='#8a6a36';g.beginPath();g.arc(0,0,254,0,7);g.fill();g.fillStyle=G;g.beginPath();g.arc(0,0,236,0,7);g.fill();
   g.fillStyle=g.strokeStyle='#1c130b';for(let i=0;i<60;i++){g.save();g.rotate(i*PI/30);g.fillRect(-(i%5?2:4),-230,i%5?4:8,i%5?12:20);g.restore()}
@@ -53,7 +53,12 @@ const ESC={list:[],t:0};
 function escort(who,paint,s,x){const e={who,paint:paintOf(paint),s,x,v:0,d:0,lean:0,brake:0,on:1};ESC.list.push(e);return e}
 const GEM={from:()=>KESS()+422,go:()=>LEGS.docks.a+(LEGS.docks.b-LEGS.docks.a)*.8};
 // a rider's place: off metres ahead of the car (or behind), at road x; moves there smoothly, as fast as the car and a little more
-function hold(e,r,h,off,x,k=1.2){const want=r.s+off,gap=want-e.s;e.v=max(0,r.v+clamp(gap*k,-9,12));const s0=e.s;e.s+=e.v*h;e.d+=e.s-s0;const x0=e.x;e.x+=(x-e.x)*min(1,h*1.4);e.lean=clamp(-(e.x-x0)/max(.01,h)*.08+(heading(e.s+8)-heading(e.s-2))/10*e.v*.5,-.6,.6)}
+// motion-cars: ridden, not slid: the speed changes no faster than a bike pulls (7 m/s^2) or brakes (9) (they used to be at his speed from a
+// standstill in one frame), it moves across only while it rolls (at most 0.3 m for each metre on), its nose on the way it goes (e.y; it was
+// drawn straight down the road while it moved across), the lean from that turn, the wheels rolled by the distance it really goes
+function hold(e,r,h,off,x,k=1.2){const want=r.s+off,gap=want-e.s,v1=max(0,r.v+clamp(gap*k,-9,12));e.v=clamp(v1,e.v-9*h,e.v+7*h);const s0=e.s;e.s+=e.v*h;const ds=e.s-s0;
+ const x0=e.x,dx=clamp((x-e.x)*min(1,h*1.4),-.3*ds,.3*ds);e.x+=dx;e.d+=hypot(ds,dx);const y0=e.y||0;e.y=ds>.002?ease(y0,atan2(dx,ds),10,h):y0;
+ e.lean=clamp(-(e.y-y0)/max(.01,h)*e.v*.1+(heading(e.s+8)-heading(e.s-2))/10*e.v*.5,-.6,.6)}
 function escortStep(r,h){
  ESC.t+=h;const L=LEGS;
  // Gemma and two: out of the cross street by Siberia, half a mile on the passenger side, then off to the right
@@ -74,9 +79,10 @@ function VERA_OFF(){const V=ESC.vera,r_=r;return V&&V.s<r_.s-8?.2:.2}
 // in the picture: each rider with the kit's bike and its own rider, head and tail lamps as halos; Scarlett's lamp in the mirror; Alexander's hazards
 let LAMP_AT=null;
 function escortFleet(t,F){
- const m=CARMESH['996'];
- for(const e of ESC.list){if(!e.on||!m)continue;const M=surface(e.s,e.x,0),w=[M[12],M[13],M[14]],q=sub(w,eye),D=hypot(...q);if(D>300)continue;
-  fleetList.push({m,k:'bike',s:e.s,x:e.x,yaw:0,dir:1,M,d:D,vis:dot(q,fwd)>-4,lit:0,rider:e.who,paint:e.paint,lean:e.lean,brake:e.brake,steer:0,cool:1,P:BIKE.rival(t,e.d,e.v,e.lean,e.brake)});
+ const m0=CARMESH['996'];
+ for(const e of ESC.list){const m=CARMESH[{gemma:'r1',theo:'cbr'}[e.who]]||m0;if(!e.on||!m)continue;   // cars-models: Gemma's and Theo's own bikes
+  const M=surface(e.s,e.x,e.y||0),w=[M[12],M[13],M[14]],q=sub(w,eye),D=hypot(...q);if(D>300)continue;   // motion-cars: its own heading (e.y, hold)
+  fleetList.push({m,k:'bike',s:e.s,x:e.x,yaw:e.y||0,fxRoll:e.d,dir:1,M,d:D,vis:dot(q,fwd)>-4,lit:0,rider:e.who,paint:e.paint,lean:e.lean,brake:e.brake,steer:0,cool:1,P:BIKE.rival(t,e.d,e.v,e.lean,e.brake)});
   const nose=[M[4],M[5],M[6]];
   for(const [p,head] of [[m.head[0],1],[m.tail[0],0]]){if(!p)continue;const w2=mv(M,p).slice(0,3),to=sub(eye,w2),d=hypot(...to),k=dot(nose,to)/d*(head?1:-1);if(k<.03||d>330)continue;const a=sm(.03,.3,k);
    if(head)F.glow.push({p:w2,c:[.8,.9,1],r:1.5,a:.42*a,min:9,far:330},{p:w2,c:[1,.97,.88],r:.62,a,min:4,far:330});else F.glow.push({p:w2,c:[1,.096,.027],r:.85,a:.8*a,min:2.6,far:320})}}

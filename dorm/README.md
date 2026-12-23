@@ -17,6 +17,7 @@ Open `The-13th-Sign-North-Hall.html` in Chrome or Safari. It is one file and run
 - `dorm.js`: the engine and the floor. Shell, furniture (`../props`), light, camera, walking, crouching, the stairs.
 - `night.js`: the evening. Who is where, what Mrs. Caldwell can see past, her route, the hiding places, checkpoints, being caught, talking; and the afternoon. The data is at the top of the file.
 - `dorm.html` the page and its HUD. `build.py` packs them with `../props`, `../systems`, `../stealth`, `../audio/sound13.js`, the lines from `../writing`, and Mrs. Caldwell's model: `python3 build.py` (needs numpy).
+- North Hall's own look (`dorm.js`, "North Hall's own"): navy doors and curtains, plaster walls, an old-gold common room with a television, dartboard, posters and throws, kit, boots, socks, name cards and team photos; the boot room by the front doors is in `../opening/lobby.js`. All of it is made in `nh()` and its colours are behind the shader's `NH`, so on the school page Carrow House (the same rooms) shows none of it.
 - `check.mjs`: twenty simulated minutes of a wandering player and the guards after him. Fails if anyone is ever inside furniture, a post, a person or a wall, or if a hiding place does not hide him.
 - `src/` made the hero's clips.
 

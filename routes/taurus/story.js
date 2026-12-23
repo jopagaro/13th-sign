@@ -325,10 +325,10 @@ function walkCam(){
   // talking to somebody who is not a person standing there (the boots): from beside, low
   if(e.look&&e.look.pos){const L=e.look.pos,d=[L[1]-e.s,L[0]-e.x],a=atan2(d[1],d[0]),k=a+PI*.72,cs=e.s-cos(k)*3.2,cx=e.x-sin(k)*3.2;return {pos:[cx,cs,YZ+1.6],look:[mix(e.x,L[0],.5),mix(e.s,L[1],.5),YZ+.6],f:42}}}
  W.tA=undefined;
- const A=W.camA,d=[cos(A),sin(A)];let D=(run?4.6:3.9)-(e.sitting?.6:0),pos,look;
- for(;D>1.1;D-=.25){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}
- const cs=e.s-d[0]*D,cx=e.x-d[1]*D;pos=[cx,cs,YZ+1.85-low];look=[e.x+d[1]*2.2,e.s+d[0]*2.2,YZ+1.15-low*.8];
- return {pos,look,f:44}}
+ const A=W.camA,d=[cos(A),sin(A)];let D=(run?5.2:4.5)-(e.sitting?.6:0),pos,look; // back and up from Eli, looking on past him: the yard and where he is going, not his shoulders
+ for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*.035;D=W.camD;
+ const cs=e.s-d[0]*D,cx=e.x-d[1]*D;pos=[cx,cs,YZ+2.05-low];look=[e.x+d[1]*3.4,e.s+d[0]*3.4,YZ+1.2-low*.8];
+ return {pos,look,f:46}}
 function parkCam(args){const a=W.camFrom||{pos:args[0],look:args[1],f:args[2]},me=at(r.s,r.x,.7),q=sm(0,1,W.blend);
  // the car drives on under the camera's straight way to its place, so the camera swings out to the right and up round it (a curve through ctl), never over its roof
  const end=[6.5,-46,YZ+4.2],ctl=[a.pos[0]+16,a.pos[1]+12,YZ+8.5],pos=add(add(mul(a.pos,(1-q)*(1-q)),mul(ctl,2*q*(1-q))),mul(end,q*q));

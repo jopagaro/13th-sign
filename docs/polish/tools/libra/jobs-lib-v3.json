@@ -1,0 +1,121 @@
+[
+ {
+  "page": "routes/libra/The-13th-Sign-Libra.html",
+  "hash": "alone&m=saturday&s=libra-race",
+  "pre": "new Promise(r=>setTimeout(r,12000))",
+  "shots": [
+   {
+    "name": "L01-grid",
+    "S": "-14",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,-14,0.5,2.6),at:atL(RACE.LB,30,0,1.2),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L02-belvedere",
+    "S": "RACE.M.bel-30",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.bel-30,0,1.7),at:atL(RACE.LB,RACE.M.bel+25,0,-3),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L03-lantern-top",
+    "S": "RACE.M.top+6",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.top+6,-1,1.6),at:atL(RACE.LB,RACE.M.top+120,0,-8),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L04-gantry",
+    "S": "RACE.M.fork-130",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.fork-130,-1,1.6),at:atL(RACE.LB,RACE.M.fork-60,0,4),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L05-fork",
+    "S": "RACE.M.fork-25",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.fork-25,0,1.6),at:atL(RACE.LB,RACE.M.fork+40,-4,0),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L06-hill-corso",
+    "S": "RACE.M.hill.corso+60",
+    "js": "LIBRA10.setRace(RACE.LH)",
+    "cam": "{eye:atL(RACE.LH,RACE.M.hill.corso+60,-1.5,1.5),at:atL(RACE.LH,RACE.M.hill.corso+180,0,3),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L07-hill-piazza",
+    "S": "RACE.M.hill.pz0+30",
+    "js": "LIBRA10.setRace(RACE.LH)",
+    "cam": "{eye:atL(RACE.LH,RACE.M.hill.pz0+30,-1,1.6),at:atL(RACE.LH,RACE.M.hill.piazza+10,8,6),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L08-hill-sanlorenzo",
+    "S": "RACE.M.hill.piazza-30",
+    "js": "LIBRA10.setRace(RACE.LH)",
+    "cam": "{eye:atL(RACE.LH,RACE.M.hill.piazza-30,1,1.6),at:atL(RACE.LH,RACE.M.hill.piazza,-30,10),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L09-hill-broadway",
+    "S": "RACE.M.hill.bway+300",
+    "js": "LIBRA10.setRace(RACE.LH)",
+    "cam": "{eye:atL(RACE.LH,RACE.M.hill.bway+300,-1.5,1.5),at:atL(RACE.LH,RACE.M.hill.bway+420,0,3),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L10-hill-crossing",
+    "S": "RACE.M.crossH-90",
+    "js": "LIBRA10.setRace(RACE.LH)",
+    "cam": "{eye:atL(RACE.LH,RACE.M.crossH-90,-1.5,1.5),at:atL(RACE.LH,RACE.M.crossH+20,0,2),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L11-harbor-vallejo",
+    "S": "RACE.M.fork+60",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.fork+60,1.5,1.5),at:atL(RACE.LB,RACE.M.fork+180,0,3),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L12-harbor-6880",
+    "S": "RACE.M.harbor.kl6880-40",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.harbor.kl6880-40,1.5,1.5),at:atL(RACE.LB,RACE.M.harbor.kl6880+60,0,3),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L13-harbor-pier",
+    "S": "RACE.M.harbor.pier+60",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.harbor.pier+60,1.5,1.5),at:atL(RACE.LB,RACE.M.harbor.emb+30,0,2),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L14-harbor-embarcadero",
+    "S": "RACE.M.harbor.emb+120",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.harbor.emb+120,1.5,1.5),at:atL(RACE.LB,RACE.M.harbor.market,0,14),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L15-harbor-market",
+    "S": "RACE.M.harbor.market+60",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.harbor.market+60,1.5,1.5),at:atL(RACE.LB,RACE.M.harbor.market+200,0,3),f:58}",
+    "wait": 3200
+   },
+   {
+    "name": "L16-harbor-union",
+    "S": "RACE.M.harbor.union+30",
+    "js": "LIBRA10.setRace(RACE.LB)",
+    "cam": "{eye:atL(RACE.LB,RACE.M.harbor.union+30,1.5,1.5),at:atL(RACE.LB,RACE.M.harbor.union+160,0,3),f:58}",
+    "wait": 3200
+   }
+  ]
+ }
+]

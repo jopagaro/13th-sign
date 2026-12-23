@@ -1,0 +1,36 @@
+[
+ {
+  "name": "vi-in-side",
+  "url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,-4.6,-0.4),l=carPt(c,-1.0,-.1);window.__cam={P:[p[0],p[1],1.4],L:[l[0],l[1],.85],f:44};return 1})()",
+  "steps": [
+   {
+    "at": 300,
+    "js": "(()=>{const e=W.eli,c=carOf(),[s,x]=carPt(c,-1.25,-1.6);W.ph='walk';W.busy=false;W.talking=false;W.beat='tocar';W.dance=null;Object.assign(e,{s,x,a:c.a,hide:0,sitting:0,once:null,go:null,aim:null,lift:0,w:{stand:1},want:'stand',ghost:1});W.vera.hide=1;beat('getin');return [e.s,e.x,c.s,c.x,c.a]})()"
+   }
+  ],
+  "frames": 40,
+  "every": 120,
+  "tel": false,
+  "probe": "[+W.t.toFixed(2),+RDOOR.L.toFixed(3),+W.eli.s.toFixed(3),+W.eli.x.toFixed(3),+W.eli.a.toFixed(3),+(W.eli.lift||0).toFixed(3),JSON.stringify(W.eli.w),W.eli.hide?1:0,!!W.eli.ride]",
+  "probeEvery": 1
+ },
+ {
+  "name": "vi-in-q3",
+  "url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,-3.0,-2.9),l=carPt(c,-1.0,-.1);window.__cam={P:[p[0],p[1],1.6],L:[l[0],l[1],.85],f:44};return 1})()",
+  "steps": [
+   {
+    "at": 300,
+    "js": "(()=>{const e=W.eli,c=carOf(),[s,x]=carPt(c,-1.25,-1.6);W.ph='walk';W.busy=false;W.talking=false;W.beat='tocar';W.dance=null;Object.assign(e,{s,x,a:c.a,hide:0,sitting:0,once:null,go:null,aim:null,lift:0,w:{stand:1},want:'stand',ghost:1});W.vera.hide=1;beat('getin');return [e.s,e.x,c.s,c.x,c.a]})()"
+   }
+  ],
+  "frames": 40,
+  "every": 120,
+  "tel": false,
+  "probe": "[+W.t.toFixed(2),+RDOOR.L.toFixed(3),+W.eli.s.toFixed(3),+W.eli.x.toFixed(3),+W.eli.a.toFixed(3),+(W.eli.lift||0).toFixed(3),JSON.stringify(W.eli.w),W.eli.hide?1:0,!!W.eli.ride]",
+  "probeEvery": 1
+ }
+]

@@ -1,0 +1,106 @@
+[
+{
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 300
+},
+{
+"name": "",
+"js": "1",
+"wait": 3500
+},
+{
+"name": "leo-0-start",
+"js": "1",
+"wait": 500
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='two-keys')",
+"wait": 250
+},
+{
+"name": "leo-1-keys-a",
+"js": "JSON.stringify(LKEY.map(k=>k.p))",
+"wait": 500
+},
+{
+"name": "leo-1-keys-b",
+"js": "1",
+"wait": 500
+},
+{
+"name": "leo-1-keys-c",
+"js": "1",
+"wait": 500
+},
+{
+"name": "leo-1-keys-d",
+"js": "1",
+"wait": 600
+},
+{
+"name": "leo-1-keys-e",
+"js": "1",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>false,4000)",
+"wait": 10
+},
+{
+"name": "",
+"js": "(()=>{beat('getin');return 1})()",
+"wait": 9000
+},
+{
+"name": "leo-2-walk-a",
+"js": "JSON.stringify([SCARF.on,!!SCARF.held])",
+"wait": 3000
+},
+{
+"name": "leo-2-walk-b",
+"js": "1",
+"wait": 10
+}
+]
+},
+{
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo",
+"wait": 200,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 300
+},
+{
+"name": "leo-3-held",
+"js": "JSON.stringify([SCARF.on,!!SCARF.held])",
+"wait": 900
+},
+{
+"name": "leo-3-drop-a",
+"js": "1",
+"wait": 500
+},
+{
+"name": "leo-3-drop-b",
+"js": "1",
+"wait": 600
+},
+{
+"name": "leo-3-drop-c",
+"js": "1",
+"wait": 10
+}
+]
+}
+]

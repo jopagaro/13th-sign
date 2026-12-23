@@ -1,0 +1,66 @@
+[
+{
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps",
+"wait": 2000,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return 1};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};window.AU=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){if(f())return 1;const v=V();if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 3000
+},
+{
+"name": "",
+"js": "AU(()=>D10.ph==='free')",
+"wait": 500
+},
+{
+"name": "",
+"js": "(()=>{tripp();return 1})()",
+"wait": 200
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='tripp-goes')",
+"wait": 900
+},
+{
+"name": "libra-steps-pages-a",
+"js": "D10.pagesT",
+"wait": 1600
+},
+{
+"name": "libra-steps-pages-b",
+"js": "1",
+"wait": 10
+}
+]
+},
+{
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-race",
+"wait": 2000,
+"setup": "(()=>{window.ADV=()=>{for(const t of [\"keydown\",\"keyup\"])document.dispatchEvent(new KeyboardEvent(t,{code:\"Enter\",key:\"Enter\",bubbles:true}));return 1};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};window.AU=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){if(f())return 1;const v=V();if(v&&(v.state===\"typing\"||v.state===\"wait\"))ADV();await new Promise(r=>setTimeout(r,300))}return \"timeout\"};return location.hash})()",
+"shots": [
+{
+"name": "",
+"js": "(async()=>{for(let i=0;i<600&&window.ready!==true;i++)await new Promise(r=>setTimeout(r,300));ADV();return window.ready})()",
+"wait": 3000
+},
+{
+"name": "",
+"js": "AU(()=>D10.ph==='race'&&r.clock>3,120000).then(v=>[v,D10.ph])",
+"wait": 200
+},
+{
+"name": "",
+"js": "(()=>{window._rung=0;const o=ring10;ring10=()=>{_rung++;o()};r.until=0;speak10(r,lines10(RADIO10.at[1].lines),1);return JSON.stringify(r.cues)})()",
+"wait": 2600
+},
+{
+"name": "libra-race-phone",
+"js": "JSON.stringify([_rung,r.cues])",
+"wait": 10
+}
+]
+}
+]

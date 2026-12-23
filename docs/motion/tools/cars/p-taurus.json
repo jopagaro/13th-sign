@@ -1,0 +1,4 @@
+[{"name":"taurus-park","url":"routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard-road","wait":6000,
+"setup":"JSON.stringify({ph:W.ph,phase,clock,s:r.s,v:r.v,cs:CARS.turbo.s})",
+"steps":[{"at":0,"js":"(()=>{Object.assign(r,{s:-175,x:1.8,v:9,yaw:0});Object.assign(CARS.turbo,{s:-140,v:9,x:1.8});action={gas:1};return [W.ph,phase,clock]})()"}],
+"frames":70,"every":250,"probe":"[W.ph,+r.s.toFixed(1),+r.x.toFixed(1),+r.v.toFixed(1),+CARS.turbo.s.toFixed(1),+CARS.turbo.x.toFixed(1),W.parked||0]","probeEvery":5}]

@@ -1,0 +1,1 @@
+routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=regents|reg-av|{"atfn": "campusPt", "views": [["aerial", [40, -34, 38], [95, -6, 0], 55], ["avenue-back", [200, -5.8, 3], [60, -5.8, 14], 55], ["lodge-lane", [0, -130, 3], [0, -57, 9], 55]], "times": [2]}

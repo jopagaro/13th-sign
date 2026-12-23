@@ -80,7 +80,7 @@ function buildPass(){
    const r=12+1.74*sin(j*e)+max(0,-j-8)*1.34,fol=[.43,.52,.53];
    q(at(j,11*e,-.12),at(j+4,11*e,-.12),at(j+4,11*e,.62),at(j,11*e,.62),[.18,.18,.19],8);post(at(j,11*e,.64),at(j+4,11*e,.64),.13,STEEL,5);
    post(at(j,11*e),at(j,11*e,.83),.3,ASH,5);post(at(j,11*e,.83),at(j,11*e,.94),.36,STEEL,5);
-   post(at(j,r*e,-.2),at(j,r*e,23),.8,[.31,.24,.22],11,.47,3);
+   {const p=at(j,r*e,-.2);trunk(p[0],p[1],p[2],34+6*hsh(j,e),.8);crown(p[0],p[1],p[2],38+6*hsh(j,e),[.36,.47,.5],.46)}   // fix-school: a redwood, not a bare pole
    for(const i of [0,1,2]){const x=e*([10,16,24][i]+max(0,-j-4)*1.83),w=[2.2,9,15][i],z=[2.35,23,35][i],y=j+i*.83;q(at(y-w,x,z),at(y+w,x,z),at(y+w,x,-.16),at(y-w,x,-.16),fol,2,i===0?CARD.fern:CARD.red)}}
   // the Academy's own lamps along the lane: black iron posts with four-sided lanterns, as in the car park
   for(const e of [-1,1])for(const s of [2,16]){const x=e*7.2,o=at(s,x),I=[.03,.032,.037],G=[1.35,1.02,.6];
@@ -90,52 +90,30 @@ function buildPass(){
  });
  // ----- the drive: lawns, lanterns, hedges, dormitories across the grass -----
  group({to:620},()=>{
-  const lawn=[.07,.115,.062],wall=[.5,.47,.42];
+  const lawn=[.5,.36,.27],wall=[.5,.47,.42];   // fix-school: the verges are redwood duff (mat 14), not lawn
   for(const e of [-1,1]){
    for(let s=-8;s<A.gate+44;s+=4){
     const X=x=>at(s,e*x),Y=x=>at(s+4,e*x),a0=s<20?11.3:paved(s),a1=s<16?11.3:paved(s+4),z=d=>1.4*sm(20,70,d)+(vn(s*.03+e*7,d*.05)-.5)*1.6*sm(14,40,d);
     let prev=[a0,a1];for(const d of [7.4,14,24,38,58,90]){if(d<prev[0])continue;const n=prev[0]<7.4?0:z(prev[0]),m=z(d);
-     q(add(X(prev[0]),[0,0,n-.02]),add(Y(prev[1]),[0,0,n-.02]),add(Y(d),[0,0,m-.02]),add(X(d),[0,0,m-.02]),prev[0]<7.4?[.2,.19,.175]:lawn,prev[0]<7.4?5:19,[prev[0],s,d,s+4]);prev=[d,d]}
+     q(add(X(prev[0]),[0,0,n-.02]),add(Y(prev[1]),[0,0,n-.02]),add(Y(d),[0,0,m-.02]),add(X(d),[0,0,m-.02]),prev[0]<7.4?[.2,.19,.175]:lawn,prev[0]<7.4?5:14,[prev[0],s,d,s+4]);prev=[d,d]}
     if(s>=16){// pale kerb setts
      q(at(s,e*6.05,.1),at(s+4,e*6.05,.1),at(s+4,e*6.35,.1),at(s,e*6.35,.1),wall,18,[s,0,s+4,.3]);q(at(s,e*6.05,.1),at(s+4,e*6.05,.1),at(s+4,e*6.05,-.02),at(s,e*6.05,-.02),wall,18,[s,.1,s+4,0])}
    }
-   // clipped hedge, then lanterns along it
-   for(let s=20;s<A.gate-12;s+=6){const F=frame(s,e*8.7);if(s%30!==26&&s%30!==2){const pr=[[-.5,-.1],[-.6,.5],[-.52,.94],[-.27,1.12],[.27,1.12],[.52,.94],[.6,.5],[.5,-.1]],c=[.062,.105,.058],H=(v,i)=>F(pr[i][0]*(1+.14*(hsh(s+v*3,i)-.5)),v,pr[i][1]*(1+.07*(hsh(i,s+v*5)-.5)));
-    for(let v=0;v<5.6;v+=1.14)for(let i=0;i<7;i++)K.q(H(v,i),H(v+1.14,i),H(v+1.14,i+1),H(v,i+1),c,26);for(const v of [0,5.7])K.q(F(-.5,v,1),F(.5,v,1),F(.55,v,-.1),F(-.55,v,-.1),c,26)}}
-   for(let i=0;i<120;i++){const s=-6+i*3.3+hsh(i,e+70)*3,x=e*(62+hsh(i,e+71)*34);if(e>0&&s>90&&s<190&&abs(x)<72)continue;const p=at(s,x),h=12+hsh(i,e+72)*20;if(abs(s-318)<14&&abs(x)<66)continue;treeCard(p[0],p[1],p[2]-.4,h,hsh(i,e+73)<.5?'red':'fir',mul([.4,.52,.56],.6+.4*hsh(i,e+74)))}
+   // (fix-school: the clipped hedge is gone: the lane runs through the redwoods)
+   for(let i=0;i<120;i++){const s=-6+i*3.3+hsh(i,e+70)*3,x=e*(62+hsh(i,e+71)*34);if(e>0&&s>90&&s<190&&abs(x)<72)continue;const p=at(s,x),h=12+hsh(i,e+72)*20;if(abs(s-318)<14&&abs(x)<66)continue;treeCard(p[0],p[1],p[2]-.4,h*1.6,'red',mul([.4,.52,.56],.6+.4*hsh(i,e+74)))}
    for(let s=e>0?38:26;s<A.gate-8;s+=24)lantern(frame(s,e*7.15),0,0,3.5,1.15,15);
    // specimen trees on the grass
-   for(let i=0;i<26;i++){const s=26+hsh(i,e*3+9)*(A.gate-30),x=e*(17+hsh(i,21+e)*62),p=at(s,x),big=hsh(i,33+e)<.55,h=big?24+hsh(i,4)*17:10+hsh(i,5)*8;
+   for(let i=0;i<26;i++){const s=26+hsh(i,e*3+9)*(A.gate-30),x=e*(17+hsh(i,21+e)*62),p=at(s,x),big=true,h=36+hsh(i,4)*24;
     if(e>0&&s>70&&s<215&&abs(x)>26)continue;if(e<0&&s>170&&s<300&&abs(x)>28)continue;
-    const tc=mul([.42,.54,.56],.75+.4*hsh(i,8));if(big){trunk(p[0],p[1],p[2],h*.86,.55+hsh(i,6)*.5);crown(p[0],p[1],p[2],h*.9,tc,.2)}else treeCard(p[0],p[1],p[2]-.6,h,'fir',tc)}
+    const tc=mul([.42,.54,.56],.75+.4*hsh(i,8));if(big){trunk(p[0],p[1],p[2],h*.86,.55+hsh(i,6)*.5);crown(p[0],p[1],p[2],h*.9,tc,.42)}else treeCard(p[0],p[1],p[2]-.6,h,'fir',tc)}
   }
-  // two dormitories and a chapel, windows lit
-  const stone=[.545,.47,.383],slate=[.094,.121,.173],t3=tile(3);
-  // two houses of the Academy across the grass, in the brick, stone and slate of the quad: mullioned windows, a battlemented parapet, a pointed door
-  const hallBlock=(s,x,n,floors,turn)=>{const o=at(s,x),F=frameAt([o[0],o[1],o[2]+1.1],heading(s)+turn),W=5.4,M=[.5,.56,.78],ST=[.36,.33,.27],a=-n/2*W,b=n/2*W,h=floors*3.82;
-   const wall=(u0,v0,u1,v1,z0,z1)=>{const L=hypot(u1-u0,v1-v0),m=max(1,round(L/W));for(let i=0;i<m;i++){const f=i/m,g=(i+1)/m;q(F(mix(u0,u1,f),mix(v0,v1,f),z1),F(mix(u0,u1,g),mix(v0,v1,g),z1),F(mix(u0,u1,g),mix(v0,v1,g),z0),F(mix(u0,u1,f),mix(v0,v1,f),z0),M,30,[f*L,z1,g*L,z0])}};
-   wall(a,0,b,0,-1.6,h);wall(b,11,a,11,-1.6,h);wall(a,11,a,0,-1.6,h);wall(b,0,b,11,-1.6,h);
-   for(const [z,d,t] of [[-1.6,.12,1.7],[3.72,.07,.16],[7.54,.07,.16]])box(F,a-d,-d,z,b+d,11+d,z+t,ST,18,[0,t,1,0]);
-   for(let i=0;i<n;i++)for(let j=0;j<floors;j++)for(const v of [0,11]){const u=(i+.5-n/2)*W,z=j*3.82+.95,w=2.2,hh=2.05,lit=hsh(i*3+s+v,j*7)<.58,y=v?11.02:-.02;
-    q(F(u-w/2,y,z+hh),F(u+w/2,y,z+hh),F(u+w/2,y,z),F(u-w/2,y,z),[w,hh,(lit?1:0)+(j?2:0)],32,[0,hh,w,0]);box(F,u-w/2-.15,v?11:-.18,z-.16,u+w/2+.15,v?11.18:0,z,ST,18,[0,.16,1,0]);box(F,u-w/2-.25,v?11:-.16,z+hh+.12,u+w/2+.25,v?11.16:0,z+hh+.22,ST,18,[0,.1,1,0])
-    if(lit&&!v&&j===0)lamp(F(u,-1.6,z+1),[1,.7,.42],.25,6)}
-   // the parapet: a coping and merlons all round
-   box(F,a-.2,-.2,h,b+.2,11.2,h+.45,ST,18,[0,.45,1,0]);for(let u=a;u<b-.5;u+=1.4)for(const v of [-.2,10.8])box(F,u,v,h+.45,u+.8,v+.4,h+1.05,ST,18,[0,.6,1,0]);
-   for(const [e0,e1] of [[-.1,5.5],[11.1,5.5]])q(F(a+.3,e0,h+.3),F(b-.3,e0,h+.3),F(b-.3,e1,h+4.2),F(a+.3,e1,h+4.2),M,31,[a,0,b,6.9]);
-   for(const u of [a+.3,b-.3])q(F(u,-.1,h+.3),F(u,11.1,h+.3),F(u,5.5,h+4.2),F(u,5.5,h+4.2),M,30,[0,h+4.2,11,h]);
-   for(let i=1;i<n;i+=3){const u=(i-n/2)*W;box(F,u-.5,4.6,h+2,u+.5,6,h+6.2,M,30,[0,4,1,0])}
-   for(let i=0;i<n;i+=2){const u=(i+.5-n/2)*W;lamp(F(u,-2.5,2.6),[1,.66,.36],.7,11);}
-   // the door: a pointed stone arch over dark oak, lanterns either side
-   const u0=(floor(n/2)+.5-n/2)*W;box(F,u0-1.25,-.25,-.2,u0+1.25,0,3.1,ST,18,[0,3.3,2.5,0]);q(F(u0-.8,-.27,2.5),F(u0+.8,-.27,2.5),F(u0+.8,-.27,-.2),F(u0-.8,-.27,-.2),[.1,.055,.03],0);
-   tri(F(u0-.8,-.27,2.5),F(u0+.8,-.27,2.5),F(u0,-.27,3.0),[0,0],[1,0],[.5,1],[.1,.055,.03],0);glow(F(u0-1.5,-.5,2.1),WARM,1.1,260);glow(F(u0+1.5,-.5,2.1),WARM,1.1,260);lamp(F(u0,-2,2.2),[1,.7,.42],.8,10)};
-  hallBlock(140,44,11,3,-PI/2);hallBlock(235,-50,8,3,PI/2);
-  {// chapel: nave, steep roof, small spire, tall lit window toward the road
-   const o=at(318,40),F=frameAt([o[0],o[1],o[2]+.8],heading(318)+PI/2);
-   box(F,-5,0,-1,5,22,7,[.5,.46,.4],18,[0,8,10,0]);for(const e of [-1,1])q(F(e*5.5,-.5,6.8),F(e*5.5,22.5,6.8),F(0,22.5,14),F(0,-.5,14),slate,5,[0,0,6,3]);
-   tri(F(-5,0,7),F(5,0,7),F(0,0,13.6),[0,7],[10,7],[5,13.6],[.5,.46,.4],18);
-   for(let i=0;i<7;i++){const a=-1.5+i*.5,h=i===3?9.6:9.6-abs(i-3)*.75;q(F(a-.2,-.1,h-1),F(a+.2,-.1,h-1),F(a+.2,-.1,3.2),F(a-.2,-.1,3.2),mul([1,.62,.28],.8+.35*hsh(i,2)),7,[.3,.2,.7,.8])}
-   lamp(F(0,-5,3),[1,.62,.28],1.4,15);glow(F(0,-1,5.6),[1,.6,.26],4.6,320);
-   box(F,-8.6,1,-1,-5,4.6,13,[.5,.46,.4],18,[0,14,3.6,0]);for(const [a,b] of [[0,1],[1,2],[2,3],[3,0]]){const c=[[-8.8,.8],[-4.8,.8],[-4.8,4.8],[-8.8,4.8]];tri(F(...c[a],13),F(...c[b],13),F(-6.8,2.8,23),[0,0],[1,0],[.5,2],slate,5)}}
+  // fix-school: the lane is a private drive through redwoods (CAMPUS.md): no houses or chapel on it. Ridge Gate's density: a trunk every 2 m or so
+  // each side 8.4 to 14 m out, a crown card on one in three, tall redwood cards behind, sword ferns at their feet (fix-trees may swap these for routes/shared/trees.js)
+  for(const e of [-1,1])for(let s=-2,i=0;s<A.gate-10;s+=2.1,i++){const H=(k)=>hsh(i*7+k,e*13+5);if(abs(s-(e>0?38:26))%24<2.2)continue;
+   if(H(1)<.62){const u=8.4+H(2)*5.6,p=at(s+H(3)*1.6,e*u,-.4),r=.45+H(4)*.95,h=30+H(5)*22;bole(p[0],p[1],p[2],h,r,[.25,.18,.165]);if(H(6)<.36)crown(p[0],p[1],p[2],h*1.08,mul([.36,.47,.5],.8+.3*H(7)),.5)}
+   const f=at(s+H(8)*2,e*(7.6+H(9)*4.5));treeCard(f[0],f[1],f[2]-.1,.7+1.1*H(10),'fern',mul([.5,.64,.52],.7+.4*H(11)));
+   if(i%2){const c=at(s+H(12)*2,e*(15+H(13)*22),-1.5);treeCard(c[0],c[1],c[2],34+H(14)*26,'red',mul([.38,.5,.55],.65+.4*H(15)))}
+   if(i%24===23)put()}
   // ----- the gates -----
   const g=A.gate;
   for(const e of [-1,1]){
@@ -147,8 +125,8 @@ function buildPass(){
    for(let i=0;i<9;i++){const u=j=>8.7+j*2.6,v=j=>-.045*j*j,a=at(g+v(i),e*u(i)),b=at(g+v(i+1),e*u(i+1)),z=.95;
     q(add(a,[0,0,z]),add(b,[0,0,z]),add(b,[0,0,-.6]),add(a,[0,0,-.6]),wall,18,[i*2.6,z,i*2.6+2.6,-.6]);post(add(a,[0,0,z+.06]),add(b,[0,0,z+.06]),.16,mul(wall,1.2),5);
     for(let j=0;j<9;j++){const p=lerp(a,b,j/9);post(add(p,[0,0,z]),add(p,[0,0,2.35]),.022,[.05,.055,.055],4);post(add(p,[0,0,2.35]),add(p,[0,0,2.6]),.05,[.45,.33,.14],4,.005)}for(const h of [1.2,2.2])post(add(a,[0,0,h]),add(b,[0,0,h]),.025,[.05,.055,.055],4)}
-   // open iron leaf, folded back along the drive
-   const L=j=>at(g+1.2+j,e*(6.15+j*.14)),iron=[.055,.06,.06];for(let j=0;j<=4.2;j+=.3){const h=3.0+.9*sin(j/4.2*PI*.5);post(add(L(j),[0,0,.15]),add(L(j),[0,0,h]),.025,iron,4);post(add(L(j),[0,0,h]),add(L(j),[0,0,h+.25]),.055,[.5,.36,.15],4,.005);if(j)for(const z of [.3,1.5,2.7])post(add(L(j-.3),[0,0,z]),add(L(j),[0,0,z]),.028,iron,4)}
+   // open iron leaf, folded back along the drive, into the grounds as every gate of the school opens (fix-approaches; was out onto the public road)
+   const L=j=>at(g-1.2-j,e*(6.15+j*.14)),iron=[.055,.06,.06];for(let j=0;j<=4.2;j+=.3){const h=3.0+.9*sin(j/4.2*PI*.5);post(add(L(j),[0,0,.15]),add(L(j),[0,0,h]),.025,iron,4);post(add(L(j),[0,0,h]),add(L(j),[0,0,h+.25]),.055,[.5,.36,.15],4,.005);if(j)for(const z of [.3,1.5,2.7])post(add(L(j-.3),[0,0,z]),add(L(j),[0,0,z]),.028,iron,4)}
   }
  });
  // rough grass, brush and young firs where the lawns give out
@@ -159,7 +137,7 @@ function buildPass(){
  const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*2.6,y=j*T+(hsh(j,i)-.5)*2.6;v=[x,y,ground(x,y),0];v[3]=gS;if(gS<A.pass+6&&gNear<30)v[2]-=3;if(gS>A.cutA-12&&gS<A.cutB+12&&gNear<31)v[2]=min(v[2],zNear-1)-5;if(gS>492&&gS<598&&gNear<49){const p=at(gS),hd=heading(gS);if((x-p[0])*cos(hd)<(y-p[1])*sin(hd))v[2]=min(v[2],min(zNear,height(545))-1.2)}V.set(k,v)}return v};
  const gr=new Map();for(const [i,j] of tiles.values()){const k=floor(i/16)*4096+floor(j/16);gr.has(k)||gr.set(k,[]);gr.get(k).push([i,j])}
  const FARS=2640,late=(i,j)=>vtx(i,j)[3]>FARS;
- for(const late1 of [false,true])group({from:late1?2360:250,to:3700},()=>{for(const L of gr.values()){for(const [i,j] of L){if(late(i,j)!==late1)continue;const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1);if(min(a[2],b[2],c[2],d[2])<-900)continue;q(a,b,c,d,mul([1,1,1],.82+.3*hsh(i*3,j)),14)}put()}});
+ for(const late1 of [false,true])group({from:late1?2360:-60,to:3700},()=>{for(const L of gr.values()){for(const [i,j] of L){if(late(i,j)!==late1)continue;const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1);if(min(a[2],b[2],c[2],d[2])<-900)continue;q(a,b,c,d,mul([1,1,1],.82+.3*hsh(i*3,j)),14)}put()}});
  // ----- road edges, rails, reflectors, forest -----
  const gas=(s,e)=>e<0&&s>=500&&s<590,layby=(s,e)=>e<0&&s>=2142&&s<2270,cut=s=>s>=A.cutA&&s<A.cutB,crk=s=>s>=A.crkA&&s<A.crkB,
   hairOut=(s,e)=>e>0&&(s>=1180&&s<1316||s>=2430&&s<2566)||e<0&&s>=1810&&s<1946;

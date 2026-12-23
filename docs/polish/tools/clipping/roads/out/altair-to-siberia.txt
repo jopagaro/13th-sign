@@ -1,0 +1,16 @@
+== cruise-altair-siberia (cruise) S -330..3110 finish 2960  tunnels []
+-- solid in car envelope (clear = |x|-half; <0 inside the drivable band; <0.92 touches body at the rail)
+  s -290..-290 side + clear -4.61 z 0.25..1.27 half 4.61 kinds -1 n 161
+  s -290..-290 side - clear -4.24 z 0.25..1.27 half 4.61 kinds -1 n 151
+-- low overhead / beside at camera height (z 1.6..3.1, |x|<half+1.3)
+  s -290..-290 side + clear -4.61 zmin 1.78 kinds -1 n 198
+  s -290..-290 side - clear -4.24 zmin 1.78 kinds -1 n 186
+  s 2868..2868 side - clear 1.19 zmin 1.70 kinds -1 n 14
+  s 2506..2506 side + clear 1.29 zmin 1.65 kinds -1 n 7
+  s 2562..2562 side + clear 1.29 zmin 1.65 kinds -1 n 7
+  s 148..148 side + clear 1.29 zmin 2.30 kinds -1 n 12
+  s 2520..2520 side + clear 1.29 zmin 1.65 kinds -1 n 7
+  s 2548..2548 side + clear 1.29 zmin 1.65 kinds -1 n 7
+  s 2534..2534 side + clear 1.29 zmin 1.65 kinds -1 n 7
+-- road surface vs height(s) (bins where no sample within 6 cm of height(s); near = closest offset)
+-- no ground beside the kerb (|x| half+.1..half+.95, z -.45..+.18), runs >= 10 m

@@ -2,7 +2,7 @@
 // world.js: the line of the road, the surface and building shaders, lamps, wet reflections, haze, and the drawing of all of it.
 // landmarks.js: everything that stands beside the road, district by district, and the painted sign sheet.
 const ROUTE={id:'gemini',title:'GEMINI',place:'Kessler Street',when:'Saturday 2:00 AM',length:4032,mode:'race',sky:'night',player:'bike',color:'red',
- opponents:[{name:'Gemma',kind:'bike',color:'#2f5fd0',grid:[3.5,-1.5]},{name:'Aria',kind:'car',mesh:'aria',driver:'aria',grid:[8.6,1.6]},{name:'Theo',kind:'bike',color:'#c9ccd2',grid:[0,1.4]}],
+ opponents:[{name:'Gemma',kind:'bike',mesh:'r1',color:'#2f5fd0',grid:[3.5,-1.5]},{name:'Aria',kind:'car',mesh:'aria',driver:'aria',grid:[8.6,1.6]},{name:'Theo',kind:'bike',mesh:'cbr',color:'#c9ccd2',grid:[0,1.4]}],
  // the few who are still about at two in the morning: met at chosen places on the straights, never in a bend
  traffic:{density:1,lanes:[],speed:[17,20],from:150,to:4032,kinds:['offroad','taxi','saloon'],meet:[[800,3.9,1],[1010,-3.6,-1],[2110,2.7,1],[2960,-2.8,-1],[3080,2.7,1],[3610,-2.8,-1]]},
  // on the way to another scene everybody rolls on past the line to Siberia's bike door (../kessler-street.js, the door is at the line, 1 to 6 m past it on the right)
@@ -279,11 +279,18 @@ void main(){
   a=f;c=mix(vec3(1.,.28,.04),vec3(1.,.8,.4),clamp(f*1.1,0.,1.));}
  a*=co.a;frag=vec4(c*a,cover*co.a);}`);
 const skyPr=program(full,`in vec2 uv;uniform sampler2D road;uniform vec3 f,r,t;uniform float time;out vec4 frag;${glAir}
+float skH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.55);}
+float skN(vec2 p){vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);return mix(mix(skH(i),skH(i+vec2(1.,0.)),q.x),mix(skH(i+vec2(0.,1.)),skH(i+1.),q.x),q.y);}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);
  vec3 c=haze(vec3(d.xy,max(0.,d.z)));
- // low cloud, lit from below by the city
- if(d.z>.015){vec2 p=d.xy/(d.z+.12);float n=textureLod(road,p*.021+time*.0003,3.5).r*.62+textureLod(road,p*.055+.4,3.).r*.38;float m=smoothstep(.40,.60,n);
-  vec3 cl=mix(vec3(.016,.021,.044),vec3(.050,.042,.048)+haze(vec3(d.xy,.05))*.62,m);c=mix(c,cl,smoothstep(.02,.30,d.z));}
+ // (fix-night, polish 23 Dec) the sodium haze stays at the horizon; above it the night is Friday's deep blue (../keep-up's sky), not a flat brown
+ // overcast: the clouds were the road texture at a blurred mip (all but even); now broken low cloud, its bellies lit by the city, stars in the gaps
+ vec3 hi=vec3(.034,.05,.118)*(1.+.25*air.y);
+ if(d.z>.0){vec2 p=d.xy/(d.z+.12)*.55+vec2(time*.004,0.);float n=.5*skN(p)+.25*skN(p*2.03+3.1)+.125*skN(p*4.1+7.7)+.0625*skN(p*8.3+1.3);
+  float m=smoothstep(.40,.62,n),e=smoothstep(.34,.46,n)*(1.-smoothstep(.5,.64,n));vec3 lo=haze(vec3(d.xy,.05));
+  vec3 cl=mix(hi,vec3(.05,.048,.066)+lo*.8,m)+lo*.3*e;
+  vec2 g=floor(d.xy/(d.z+.35)*420.);float st=step(.9965,skH(g))*(1.-m)*smoothstep(.12,.4,d.z)*(1.-.6*air.x);
+  c=mix(c,cl,smoothstep(.02,.32,d.z))+vec3(.55,.6,.75)*st;}
  frag=vec4(c,1.);}`);
 
 // ---------- geometry store ----------
@@ -382,7 +389,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake,bike){
  };
  if(deep){
   gl.bindFramebuffer(gl.FRAMEBUFFER,mirrorFb);gl.viewport(0,0,640,360);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  pass(mm(VP,[1,0,0,0,0,1,0,0,0,0,-1,0,0,0,2*plane,1]),plane,300);
+  pass(mm(VP,[1,0,0,0,0,1,0,0,0,0,-1,0,0,0,2*plane,1]),plane,300);if(typeof mirrorFleet==='function')mirrorFleet([0,0,1,plane]);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height);
   gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,textures.mirror);gl.generateMipmap(gl.TEXTURE_2D)
  }

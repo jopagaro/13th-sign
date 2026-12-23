@@ -1,0 +1,29 @@
+[
+{
+"name": "b-walk",
+"url": "beaumont/The-13th-Sign-Beaumont.html?test#alone&m=saturday&s=libra",
+"wait": 2500,
+"setup": "demo.size=[640,360];demo.shot({steps:30,x:-2.5,y:13.5});const n=who.lyle;go(n,[[2.6,6.2],[3.2,8.2],[5.0,11.0]],null,{face:-1.2});JSON.stringify([n.x,n.y,n.h,n.pace])",
+"demo": "demo.shot({steps:2,x:-2.5,y:13.5,cam:{eye:[0.4,5.2,1.7],at:[3.0,7.6,0.5],fov:1.05}})",
+"n": 210,
+"probe": "({lyle:__row(who.lyle)})"
+},
+{
+"name": "b-party",
+"url": "beaumont/The-13th-Sign-Beaumont.html?test#alone&m=saturday&s=libra",
+"wait": 2500,
+"setup": "demo.size=[640,360];demo.shot({steps:30,x:-2.5,y:13.5});1",
+"demo": "demo.shot({steps:2,x:-2.5,y:13.5,cam:{eye:[0.2,9.6,1.6],at:[4.5,10.6,0.7],fov:1.0}})",
+"n": 150,
+"probe": "({w1:__row(who.w1),w2:__row(who.w2),d0:__row(who.d0),p0:__row(who.p0)})"
+},
+{
+"name": "b-ring",
+"url": "beaumont/The-13th-Sign-Beaumont.html?test#alone&m=saturday&s=libra",
+"wait": 2500,
+"setup": "demo.size=[640,360];demo.shot({steps:30,x:-2.5,y:13.5});window.__RW=[who.grant,who.coralie,who.alexander];1",
+"demo": "(()=>{const k=$k,[g,c,a]=__RW;if(k===0){ring={who:__RW,say:c,hear:g,was:new Map(__RW.map(n=>[n,[n.clip,n.h]]))};c.clip='talk'}if(k===30){ring.say=a;ring.hear=g;c.clip='talk'===c.clip?'stand':c.clip;a.clip='talk'}if(k===60){ring.say=g;ring.hear=a;a.clip='glass';g.clip='talk'}const r=demo.shot({steps:2,x:-2.5,y:13.5,cam:{eye:[4.2,11.6,2.3],at:[5.1,14.4,1.1],fov:.75}});sim=null;for(let i=0;i<2;i++)story(1/60);return r})()",
+"n": 90,
+"probe": "({grant:__row(who.grant),coralie:__row(who.coralie),alexander:__row(who.alexander)})"
+}
+]

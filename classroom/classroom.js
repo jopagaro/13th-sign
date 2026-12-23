@@ -291,13 +291,66 @@ const vec3 PAL[16]=vec3[16](vec3(.04,.06,.14),vec3(.33,.05,.07),vec3(.05,.17,.11
 // one rank of redwoods seen in silhouette: p is along the rank and up, sp the spacing, H and Hv the height of the tops
 float trees(vec2 p,float sp,float H,float Hv,float sd){float m=0.,i0=floor(p.x/sp);for(float j=-1.;j<=1.;j++){float i=i0+j,top=H+Hv*h(vec2(i,sd)),xc=(i+.25+.5*h(vec2(i,sd+3.)))*sp,dz=top-p.y;
   if(dz>0.){float tier=fract(dz*.62+h(vec2(i,sd+5.))),wd=(dz*.17+.1)*(.6+.4*tier)+.3*vn(vec2(p.y*3.1+i*7.,sd))-.15;m=max(m,1.-smoothstep(wd-.16,wd,abs(p.x-xc)));}}return m;}
-// what is outside the glass, by the direction of the ray: hazy afternoon sky, the sun's glare, a far ridge, two ranks of redwoods, the lawn
-vec3 outside(vec3 o,vec3 r){float ox=max(-r.x,.03),ty=r.y/ox,tz=r.z/ox,dg=o.x-SW.x;
- vec3 c=mix(vec3(1.55,1.4,1.12),vec3(.6,.8,1.2),smoothstep(-.05,.62,tz));float sd=max(dot(r,sunD),0.);c+=vec3(1.9,1.4,.8)*pow(sd,14.)+vec3(5.)*pow(sd,500.);
- vec2 p=vec2(o.y+ty*(500.+dg),o.z+tz*(500.+dg));float rid=14.+34.*fbm(vec2(p.x*.0035,3.));c=mix(c,vec3(.74,.8,.82),.9*(1.-smoothstep(rid-3.,rid+3.,p.y)));
- p=vec2(o.y+ty*(95.+dg),o.z+tz*(95.+dg));c=mix(c,vec3(.56,.65,.62)*(.9+.2*vn(p*.6)),.88*trees(p,4.2,5.,15.,1.));
- p=vec2(o.y+ty*(44.+dg),o.z+tz*(44.+dg));c=mix(c,vec3(.17,.25,.16)*(.7+.6*vn(p*1.9))+vec3(.3,.24,.08)*pow(sd,5.),.94*trees(p,3.3,.5,11.,2.));
- c=mix(c,vec3(.33,.46,.17),smoothstep(-.085,-.11,tz));return c;}
+// what is outside the glass, by the direction of the ray. Room 12 is on Main's third floor (../docs/CAMPUS.md "The teaching floor"), so it looks down over the
+// quad at North Hall's front: the lawns and the armillary below, the quad's redwoods, the chapel gable and the north range to the right, the south range to the
+// left, and the redwood forest standing over the roofs, ranks fading into the haze, a far ridge. Worked in campus metres: campus = classroom + (26.26, 7, 8.1)
+const vec3 QTREE[3]=vec3[3](vec3(-11.,10.6,23.),vec3(11.6,-9.8,20.),vec3(11.2,10.8,15.));
+// a rank of redwoods side on: p is along the rank and up from the ground; trunk to the top, a narrow ragged crown from about half way. tr is how much is trunk
+float rwRank(vec2 p,float sp,float H,float Hv,float sd,out float tr){float m=0.;tr=0.;float i0=floor(p.x/sp);
+ for(float j=-1.;j<=1.;j++){float i=i0+j,a=h(vec2(i,sd)),top=H+Hv*a,xc=(i+.2+.6*h(vec2(i,sd+3.)))*sp,dx=abs(p.x-xc),u=p.y/top;if(u>1.||p.y<0.)continue;
+  float tw=(.55+.45*a)*(1.-.8*u)+.12,cb=.40+.14*h(vec2(i,sd+7.)),v=(u-cb)/(1.-cb),cw=-1.;
+  if(v>0.){float tier=.5+.5*sin(p.y*.42+h(vec2(i,sd+5.))*6.3);cw=(3.6*pow(1.-v,.75)+.35)*(.85+.25*tier)*(.8+.4*a)+1.3*(vn(vec2(p.y*.9+i*7.,sd))-.5)+.6*(vn(vec2(p.y*3.1+i*3.,sd+2.))-.5);}
+  float f=1.-smoothstep(cw-.35,cw,dx),t_=1.-smoothstep(tw-.06,tw,dx);m=max(m,max(f,t_));tr=max(tr,t_*(1.-.85*f));}return m;}
+// a stone-framed window of lights: q along the wall and up; 0 wall, 1 glass, 2 stone
+float swin(vec2 q,float c,float z0,float w,float hh){vec2 d=vec2(abs(q.x-c)-w*.5,max(z0-q.y,q.y-z0-hh));float e=max(d.x,d.y);if(e>.15)return 0.;if(e>0.)return 2.;
+ float n=max(1.,floor(w/.6+.5)),f=fract((q.x-c+w*.5)/w*n);return min(f,1.-f)*w/n<.045||abs(q.y-z0-hh*.62)<.04?2.:1.;}
+vec3 brickC(vec2 q){return vec3(.15,.062,.046)*(.78+.42*fbm(q*vec2(.9,1.7)))*(1.-.25*smoothstep(1.2,0.,q.y));}
+vec3 outside(vec3 o,vec3 r){vec3 O=o+vec3(26.26,7.,8.1);float rx=min(r.x,-1e-3),sd=max(dot(r,sunD),0.);bool morn=sunD.x>0.;
+ // daylight: blue sky over the haze; in the afternoon the sun is low ahead (glare), in the morning it is behind the building and the quad is lit
+ vec3 c=mix(morn?vec3(1.15,1.18,1.2):vec3(1.55,1.42,1.14),morn?vec3(.42,.62,1.05):vec3(.6,.78,1.15),smoothstep(-.05,.55,r.z));c+=vec3(1.9,1.4,.8)*pow(sd,14.)+vec3(5.)*pow(sd,500.);
+ vec3 hz=morn?vec3(.86,.92,1.0):vec3(1.25,1.15,.95),AMB=morn?vec3(1.05,1.12,1.25):vec3(1.15,1.08,.98),SUNC=morn?vec3(2.9,2.45,1.85):vec3(2.6,2.0,1.3);
+ {float t=(-560.-O.x)/rx;vec2 p=O.yz+r.yz*t;float rid=28.+55.*fbm(vec2(p.x*.003,3.));c=mix(c,hz*vec3(.62,.70,.76),.85*(1.-smoothstep(rid-4.,rid+4.,p.y)));}
+ for(int i=0;i<3;i++){float X=i==0?-135.:i==1?-80.:-46.,t=(X-O.x)/rx,tr;vec2 p=O.yz+r.yz*t;float m=rwRank(p,i==0?5.5:i==1?7.:9.,i==2?44.:50.,i==0?24.:20.,float(i)*3.+1.,tr);
+  vec3 fol=vec3(.055,.10,.075)*(.7+.6*vn(p*vec2(.7,1.2)+float(i)*9.)),bark=vec3(.30,.13,.08)*(.8+.4*vn(vec2(p.x*3.,p.y*.2)));
+  vec3 col=mix(fol,bark,tr)*(AMB+SUNC*(morn?.35:.06))+vec3(.4,.28,.1)*pow(sd,5.)*(1.-tr);col=mix(col,hz*vec3(.66,.74,.78),1.-exp(-t*.0062));c=mix(c,col,m);}
+ // the ranges: nearest hit wins. alb is the colour by daylight, nf the face's normal, gl 1 where it is glass
+ float tb=1e9,gl=0.;vec3 alb=vec3(0.),nf=vec3(0.,0.,1.);
+ {float t=(-22.-O.x)/rx;vec3 p=O+r*t;float Y=p.y,z=p.z,top=11.4+(fract(Y/1.4)<.5?.75:.3);top=max(top,11.4+5.6*(1.-abs(Y)/2.8));top=max(top,11.4+4.6*(1.-abs(abs(Y)-13.3)/2.3));
+  if(t>0.&&abs(Y)<20.&&z>0.&&z<top){tb=t;nf=vec3(1.,0.,0.);vec2 q=vec2(Y,z);alb=brickC(q);float w=0.;
+   for(int b=0;b<4;b++){float c0=b==0?4.7:b==1?9.:b==2?13.3:17.6;for(int f=0;f<3;f++){float z0=f==0?1.05:f==1?4.5:8.,hh=f==2?1.9:1.95;w=max(w,swin(vec2(abs(Y),z),c0,z0,1.9,hh));}}
+   w=max(w,swin(q,0.,5.5,2.5,2.1));w=max(w,swin(q,0.,8.9,1.9,1.9));
+   float bu=min(min(abs(abs(Y)-19.5),abs(abs(Y)-15.45)),min(abs(abs(Y)-11.15),abs(abs(Y)-6.85)));if(bu<.31&&z<9.9)w=2.;
+   if(abs(z-3.83)<.08||abs(z-7.38)<.08||z<.62||z>11.4&&z<11.6)w=max(w,2.);
+   if(abs(Y)<2.25&&z<4.5){w=2.;if(abs(Y)<1.1&&z<2.+1.1*sqrt(max(0.,1.-Y*Y/1.21))+1.)w=3.;}
+   if(w>2.5)alb=vec3(.035,.025,.02);else if(w>1.5)alb=vec3(.34,.31,.25)*(.8+.3*fbm(q*3.));else if(w>.5)gl=1.;}}
+ if(tb>1e8){for(int i=0;i<2;i++){float t=(-28.-O.x)/rx;vec3 p=O+r*t;float cy=i==0?-8.7:7.6;if(t>0.&&abs(p.y-cy)<1.05&&p.z>16.4&&p.z<19.2){tb=t;nf=vec3(1.,0.,0.);alb=p.z>18.9?vec3(.45,.39,.28):brickC(p.yz*2.);}}}
+ if(tb>1e8){float dn=r.z+.832*rx,t=(11.9+(-22.-O.x)*.832-O.z)/dn;vec3 p=O+r*t;if(t>0.&&p.x<-22.&&p.x>-28.25&&abs(p.y)<20.){tb=t;nf=normalize(vec3(.832,0.,1.));alb=vec3(.115,.133,.162)*(.8+.35*vn(vec2(p.y*4.,p.x*5.)));}}
+ if(r.y>0.){float t=(20.-O.y)/r.y;vec3 p=O+r*t;float X=p.x,z=p.z,ch=X>8.8?1.:0.,top=ch>.5?11.6+8.2*max(0.,1.-abs(X-15.4)/6.6):11.+(fract(X/1.4)<.5?.7:.3);
+  if(t>0.&&t<tb&&X>-22.&&X<22.&&z>0.&&z<top){tb=t;nf=vec3(0.,-1.,0.);vec2 q=vec2(X,z);alb=brickC(q);float w=0.;
+   if(ch<.5){float a=mod(X+22.,4.4)-2.2;if(z<4.4&&abs(a)<1.6&&z<3.+sqrt(max(0.,2.56-a*a))*.9)w=3.;else if(abs(a)<.35&&z<5.)w=2.;w=max(w,swin(vec2(a,z),0.,6.3,2.2,3.));}
+   else{float rr=length(q-vec2(15.4,10.9));if(rr<2.1)w=rr>1.95?2.:4.;else if(rr<2.4)w=2.;if(abs(abs(X-15.4)-6.)<.6)w=2.;}
+   if(w>3.5){gl=1.;alb=vec3(0.);}else if(w>2.5)alb=vec3(.03,.025,.02);else if(w>1.5)alb=vec3(.34,.31,.25)*(.8+.3*fbm(q*3.));else if(w>.5)gl=1.;}
+  if(tb>1e8||t>tb){float dn=r.z-.74*r.y,t2=(11.4-.74*20.-O.z+.74*O.y)/dn;vec3 p2=O+r*t2;if(t2>0.&&t2<tb&&p2.y>20.&&p2.y<26.5&&p2.x>-22.&&p2.x<8.8){tb=t2;nf=normalize(vec3(0.,-.74,1.));alb=vec3(.115,.133,.162)*(.8+.35*vn(p2.xy*4.));}}}
+ if(r.y<0.){float t=(-20.-O.y)/r.y;vec3 p=O+r*t;float X=p.x,z=p.z,top=abs(X)<5.2?12.2+(abs(abs(X)-4.6)<.7?4.6:0.):7.9+(fract(X/1.4)<.5?.6:.25);
+  if(t>0.&&t<tb&&abs(X)<22.&&z>0.&&z<top){tb=t;nf=vec3(0.,1.,0.);vec2 q=vec2(X,z);alb=brickC(q);float w=0.;
+   if(abs(X)<2.&&z<2.5+2.*sqrt(max(0.,1.-X*X/4.)))w=3.;else if(abs(X)>5.2){float a=mod(abs(X)-5.2,4.2)-2.1;w=max(swin(vec2(a,z),0.,1.1,1.6,1.8),swin(vec2(a,z),0.,4.6,1.6,1.8));}else w=swin(q,0.,7.,2.,2.2);
+   if(w>2.5)alb=vec3(.03,.025,.02);else if(w>1.5)alb=vec3(.34,.31,.25)*(.8+.3*fbm(q*3.));else if(w>.5)gl=1.;}}
+ // the quad's own redwoods, in front of everything
+ float tt=1e9,ttr=0.;vec3 tn=vec3(0.);
+ for(int i=0;i<3;i++){vec3 T=QTREE[i];vec2 rxy=r.xy;float L=dot(rxy,rxy),t=dot(T.xy-O.xy,rxy)/L;if(t<0.||t>tb)continue;vec2 d=O.xy+rxy*t-T.xy;float dp=length(d),z=O.z+r.z*t,u=z/T.z;if(u<0.||u>1.)continue;
+  float cw=u>.28?(.15*T.z+.8)*pow(1.-(u-.28)/.72,.75)*(.75+.45*smoothstep(.2,.8,fract(z*.35+float(i))))+.9*(vn(vec2(z*1.3,float(i)*5.+atan(d.y,d.x)))-.5):-1.,tw=.12+T.z*.022*(1.-.7*u);
+  if(dp<max(cw,tw)&&t<tt){tt=t;ttr=dp<tw&&dp>cw*.85?1.:0.;tn=normalize(vec3(d,.4));}}
+ vec3 I;
+ if(tt<1e8){vec3 fol=vec3(.05,.085,.062)*(.7+.6*vn(vec2(tt,r.z*40.))),bark=vec3(.30,.13,.08);float l=max(dot(tn,sunD),0.);vec3 col=mix(fol,bark,ttr)*(AMB*.8+SUNC*l*(morn?1.:.5));c=mix(col,hz,1.-exp(-tt*.004));}
+ else if(tb<1e8){float l=max(dot(nf,sunD),0.);vec3 col=gl>.5?mix(vec3(.05,.055,.07),c,.18)+vec3(.04)*l:alb*(AMB*.75+SUNC*l);c=mix(col,hz,1.-exp(-tb*.004));}
+ else if(r.z<0.){float t=-O.z/r.z;vec2 g=O.xy+r.xy*t;vec2 q=abs(g);float rr=length(q),lw=min(min(q.x-2.4,18.2-q.x),min(q.y-2.4,16.4-q.y));lw=min(lw,rr-5.5);
+  vec3 a;if(lw>.16){a=vec3(.085,.13,.045)*(.75+.5*fbm(g*1.3))*(.92+.16*step(.5,fract(g.x/2.2)));}else a=vec3(.36,.34,.30)*(.75+.4*fbm(g*2.));
+  bool hd=(q.y>2.75&&q.y<3.4&&(q.x>6.9&&q.x<11.8||q.x>14.2&&q.x<17.4))||(q.x>2.75&&q.x<3.4&&(q.y>6.9&&q.y<10.6||q.y>13.&&q.y<15.4));if(hd)a=vec3(.05,.10,.04);
+  if(rr<.6)a=vec3(.12,.09,.05);else if(rr<2.1&&rr>.6)a=vec3(.42,.39,.33);if(q.y>20.||q.x>22.)a=vec3(.30,.28,.25);
+  float sh=1.;if(!morn){float zw=(g.x+22.)*sunD.z/max(-sunD.x,.05);if(zw<11.4)sh=0.;}else{float zw=(22.-g.x)*sunD.z/max(sunD.x,.05);if(zw<13.)sh=0.;}
+  for(int i=0;i<3;i++){vec2 sp=QTREE[i].xy+sunD.xy/max(sunD.z,.2)*QTREE[i].z*.55;sh*=1.-.75*smoothstep(QTREE[i].z*.2,QTREE[i].z*.1,length(g-sp));}
+  c=mix(a*(AMB*.8+SUNC*sunD.z*sh),hz,1.-exp(-t*.004));}
+ return c;}
 void main(){
  vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;
  float al=abs(N.x)>.5?w.y:w.x;vec3 base=vec3(.5);float gloss=0.,sh=24.,rf=0.,rr=.03;vec3 emit=vec3(0.);
@@ -341,7 +394,7 @@ void main(){
  // 37 the view through old glass
  else if(k==37){vec3 r=normalize(w-eye);r.yz+=(vec2(vn(w.yz*8.),vn(w.yz*8.+7.))-.5)*.02;emit=outside(eye,normalize(r))*(.96+.04*vn(w.yz*3.))+vec3(.05,.045,.03)*smoothstep(.5,.0,uv.y)*fbm(w.yz*4.);base=vec3(0.);}
  // 38 a holland blind with the sun behind it: the bars show through as shadows
- else if(k==38){float i=floor((w.y-SW.y)/SW.z+.5);vec2 q=vec2(w.y-SW.y-i*SW.z+SW.w,w.z-SZ.x);emit=vec3(1.25,1.,.62)*(.5+.5*bars(q,.02))*(.92+.1*sin(w.z*130.))*(.9+.1*vn(w.yz*5.));base=vec3(.2,.17,.12);}
+ else if(k==38){float i=floor((w.y-SW.y)/SW.z+.5);vec2 q=vec2(w.y-SW.y-i*SW.z+SW.w,w.z-SZ.x);emit=mix(vec3(.72,.78,.86),vec3(1.25,1.,.62),clamp(sunC.r/3.,0.,1.))*(.5+.5*bars(q,.02)*step(.5,sunC.r))*(.92+.1*sin(w.z*130.))*(.9+.1*vn(w.yz*5.));base=vec3(.2,.17,.12);}
  // 39 opal glass
  else if(k==39){base=vec3(.82,.81,.76);gloss=.7;sh=40.;rf=.5;rr=.05;emit=vec3(.1,.095,.08);}
  // 40 slate, with the lesson chalked on it

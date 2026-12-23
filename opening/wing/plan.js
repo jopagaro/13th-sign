@@ -87,7 +87,7 @@ for(const c of [1.5,3.5])radi(c);function radi(c){const x0=CX1-.045,U=C(9);for(l
 
 // ---------- the stair tower ----------
 const ST=50;
-down(ZT,TX0,-TY,TX1,TY,7);for(const y of [-2.4,0,2.4])box(TX0,y-.14,ZT-.34,TX1,y+.14,ZT,13);for(const x of [22.8,24.65,26.5])box(x-.09,-TY,ZT-.2,x+.09,TY,ZT,13);
+/* the ceiling, with the clock stair's hole: clockroom.js (fix-school-2) */for(const y of [-2.4,0,2.4])box(y>2?22.89:TX0,y-.14,ZT-.34,TX1,y+.14,ZT,13);for(const x of [22.8,24.65,26.5])box(x-.09,-TY,ZT-.2,x+.09,TY,ZT,13);
 // west wall, with the door below and the great window above it
 {const x=TX0,th=.5;px(x,1,-TY,-1.7,Z0,ZT,ST);px(x,1,1.7,TY,Z0,ZT,ST);for(const s of [-1,1]){px(x,1,s*1.2,s*1.7,Z0,2.8,ST);py(s*1.2,-s,x-th,x,Z0,2.8,57);py(s*1.7,-s,x-th,x,6.9,10.2,57)}
  px(x,1,1.2,1.7,2.8,6.9,ST);px(x,1,-1.7,-1.2,2.8,6.9,ST);archWall('x',x,1,0,2.4,2.8,6.9,th,ST,57);archWall('x',x,1,0,3.4,10.2,ZT,th,ST,57);quad([x-th,1.7,6.9],[x-th,-1.7,6.9],[x+.06,-1.7,6.9],[x+.06,1.7,6.9],57);box(x-.02,-1.9,6.72,x+.14,1.9,6.9,57);
@@ -97,8 +97,9 @@ down(ZT,TX0,-TY,TX1,TY,7);for(const y of [-2.4,0,2.4])box(TX0,y-.14,ZT-.34,TX1,y
  for(const c of [-L,0,L])archRing('x',X-.07,1,c,L-.15,9.8,9.8,.075,.14,57,.25);ringFrame('x',X-.07,1,0,11.36,.66,.09,.14,57,28);for(let i=0;i<4;i++){const a=PI/4+i*PI/2;ringFrame('x',X-.07,1,.3*cos(a),11.36+.3*sin(a),.28,.045,.12,57,14)}for(const s of [-1,1])ringFrame('x',X-.07,1,s*.93,10.78,.27,.07,.14,57,16);
  panel('x',X,1,0,-1.72,1.72,6.9,12.62,37,[0,5.72,3.44,0]);WINDOWS.push({ax:'x',pos:x-th,dir:1,c:0,w:3.4,z0:6.9,z1:12.6,zs:10.2})}
 // the other walls; north one with the arch to the corridor and the doors of the Great Hall
-px(TX1,-1,-TY,TY,Z0,ZT,ST);py(-TY,1,TX0,LDX0,Z0,ZT,ST);py(-TY,1,LDX1,TX1,Z0,ZT,ST);py(-TY,1,LDX0,LDX1,Z0+LDH,ZT,ST);
-{const c=(ARC[0]+ARC[1])/2,W=ARC[1]-ARC[0],zs=Z3+1.75;py(TY,-1,TX0,ARC[0],Z0,ZT,ST);py(TY,-1,ARC[1],TX1,Z0,ZT,ST);py(TY,-1,ARC[0],ARC[1],Z0,Z3,ST);py(TY,-1,ARC[0],ARC[1],zs+rise(W),ZT,ST);}
+px(TX1,-1,-TY,-1.2,Z0,ZT,ST);px(TX1,-1,1.2,TY,Z0,ZT,ST);px(TX1,-1,-1.2,1.2,Z0+1.65+rise(2.4)+.02,ZT,ST);py(-TY,1,TX0,LDX0,Z0,ZT,ST);   // (the arch to the entrance hall: greathall.js)
+py(-TY,1,LDX1,TX1,Z0,ZT,ST);py(-TY,1,LDX0,LDX1,Z0+LDH,ZT,ST);
+{const c=(ARC[0]+ARC[1])/2,W=ARC[1]-ARC[0],zs=Z3+1.75;py(TY,-1,TX0,ARC[0],Z0,ZT,ST);py(TY,-1,ARC[1],TX1,Z0+2.1,ZT,ST);py(TY,-1,25.65,TX1,Z0,Z0+2.1,ST);py(TY,-1,ARC[0],23.75,Z0,Z3,ST);py(TY,-1,23.75,ARC[1],Z0+2.1,Z3,ST);py(TY,-1,ARC[0],ARC[1],zs+rise(W),ZT,ST);}
 for(const z of [4.95,Z3-.12])for(const [a,p,d,u,v] of [['x',TX0,1,-TY,TY],['x',TX1,-1,-TY,TY],['y',-TY,1,TX0,TX1],['y',TY,-1,TX0,TX1]])if(z<5||a==='y'||p===TX1){const B=onWall(a,p,d,0);B(0,.09,u,v,z,z+.12,57);B(0,.05,u,v,z-.07,z,57)}
 for(const [a,p,d,u,v] of [['x',TX0,1,-TY,-1.45],['x',TX0,1,1.45,TY],['x',TX1,-1,-TY,-1.2],['x',TX1,-1,1.2,TY],['y',TY,-1,TX0,23.6],['y',TY,-1,25.8,TX1],['y',-TY,1,TX0,FOOT]]){const B=onWall(a,p,d,0);B(0,.08,u,v,Z0,Z0+.34,57);B(0,.045,u,v,Z0+.34,Z0+.4,57)}
 // the hall's floor: flags with a tiled border, a star of thirteen points let into the middle
@@ -118,14 +119,13 @@ const RAIL=[];function newel(x,y,z,h=1.12){lathe(x,y,[[z-.3,.0],[z-.3,.05],[z,.0
 function railing(x0,y0,z0,x1,y1,z1,n){const u=abs(x1-x0)>abs(y1-y0);for(let i=0;i<n;i++){const t=(i+.5)/n,x=mix(x0,x1,t),y=mix(y0,y1,t),z=mix(z0,z1,t);rod([x,y,z-.02],[x,y,z+.9],.0085,44,null,5);if(i%4===2){hoopY(x,y,z+.48)}else lathe(x,y,[[z+.40,.009],[z+.43,.019],[z+.46,.009]],44,null,6)}
  const s=(d,k)=>[mix(x0,x1,k)+(u?0:d),mix(y0,y1,k)+(u?d:0)];for(const [w,a,b,m] of [[.034,.90,.955,13],[.026,.955,.975,13],[.012,.10,.115,44]]){const q=(d,k,h)=>[...s(d,k),mix(z0,z1,k)+h];quad(q(-w,0,b),q(w,0,b),q(w,1,b),q(-w,1,b),m);quad(q(-w,0,a),q(-w,0,b),q(-w,1,b),q(-w,1,a),m);quad(q(w,0,a),q(w,0,b),q(w,1,b),q(w,1,a),m);quad(q(-w,0,a),q(w,0,a),q(w,1,a),q(-w,1,a),m)}
  function hoopY(x,y,z){const n=12,r=.075;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,p=a=>u?[x+r*cos(a),y,z+r*1.5*sin(a)]:[x,y+r*cos(a),z+r*1.5*sin(a)];rod(p(a),p(b),.0065,44,null,4)}}}
-{const o=.07,hf=RISE*.5;railing(TX0+.02,WELL+o,Z3,SX0,WELL+o,Z3,22);railing(SX0+.05,WELL+o,Z3-hf,SX1+o,WELL+o,Zne+hf,20);railing(SX1+o,WELL-.02,Zne-hf,SX1+o,-WELL+.14,Zse+hf,32);railing(SX1-.02,-WELL-o,Zse-hf,FOOT+.05,-WELL-o,Z0+hf,32);
+{const o=.07,hf=RISE*.5;railing(22.95,WELL+o,Z3,SX0,WELL+o,Z3,8);/* west of 22.95: the clock stair (clockroom.js, fix-school-2) */railing(SX0+.05,WELL+o,Z3-hf,SX1+o,WELL+o,Zne+hf,20);railing(SX1+o,WELL-.02,Zne-hf,SX1+o,-WELL+.14,Zse+hf,32);railing(SX1-.02,-WELL-o,Zse-hf,FOOT+.05,-WELL-o,Z0+hf,32);
  newel(SX0,WELL+o,Z3);newel(SX1+o,WELL+o,Zne);newel(SX1+o,-WELL-o+.12,Zse);newel(FOOT-.02,-WELL-o,Z0,1.1)}
 // a handrail on the wall side
 for(const [a,b] of [[[SX0,TY-.07,Z3+.9],[SX1,TY-.07,Zne+.9]],[[TX1-.07,WELL,Zne+.9],[TX1-.07,-WELL+.12,Zse+.9]],[[SX1,-TY+.07,Zse+.9],[FOOT,-TY+.07,Z0+.9]]]){rod(a,b,.024,13,null,8);for(let i=0;i<=4;i++){const p=a.map((v,k)=>mix(v,b[k],(i+.15)/4.3)),w=[p[0]>TX1-.1?TX1:p[0],p[1]>TY-.1?TY:p[1]<-TY+.1?-TY:p[1],p[2]-.06];rod(p,w,.008,5,null,5)}}
-// the shut doors of the ground floor: the Great Hall's under its arch, and the way through to the forecourt
+// the Great Hall's doorway under its arch: the oak over it and the moulding round it (its leaves and the way through: greathall.js)
 {const c=24.7;archRing('y',TY,-1,c,1.9,Z0,Z0+2.1,.2,.1,57);const P=P3('y',TY,-1),a=archPts(1.9);for(const s of [-1,1]){for(let i=0;i<a.length-1;i++)quad(P(c+s*a[i][0],.02,Z0+2.1+a[i][1]),P(c+s*a[i+1][0],.02,Z0+2.1+a[i+1][1]),P(c+s*a[i+1][0],.02,Z0+2.1),P(c+s*a[i][0],.02,Z0+2.1),13);
-  py(TY-.02,-1,c,c+s*.95,Z0+.01,Z0+2.1,44,[0,0,1,1]);const B=onWall('y',TY,-1,c);for(const z of [.45,1.7])B(.02,.032,s*.06,s*.9,Z0+z,Z0+z+.07,44);ball(P(c+s*.1,.06,Z0+1.05),.032,5)}onWall('y',TY,-1,c)(0,.05,-.95,.95,Z0+2.06,Z0+2.14,13)}
-for(const s of [-1,1])shutDoor('x',TX1,-1,s*.45,Z0,null,.88,2.2,1);
+  }onWall('y',TY,-1,c)(0,.05,-.95,.95,Z0+2.06,Z0+2.14,13)}
 pic('y',TY,-1,22.2,Z0+1.75,1.5,1.0,T(A.cork),13,.05);pic('y',TY,-1,26.75,Z0+1.75,.5,.7,T(A.menu),5,.03);pic('y',TY,-1,27.55,Z0+1.75,.62,.46,T(A.list),13,.03);pic('x',TX1,-1,2.3,Z0+1.8,1.5,.99,T(A.honour2),13,.05);
 // a cloth banner over the Great Hall's doors, on a brass pole
 {const y=TY-.1,x=24.7,w=.62,z1=7.3,z0=5.35,n=12;rod([x-w-.12,y,z1+.03],[x+w+.12,y,z1+.03],.018,5,null,8);for(const s of [-1,1]){ball([x+s*(w+.13),y,z1+.03],.032,5);rod([x+s*w,y,z1+.03],[x+s*w,TY,z1+.03],.01,5,null,5)}const uv=T(A.banner),f=i=>y-.02+.022*sin(i/n*9+.6);for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n;quad([x-w+2*w*b,f(i+1),z0-.0],[x-w+2*w*a,f(i),z0],[x-w+2*w*a,f(i)+.01,z1],[x-w+2*w*b,f(i+1)+.01,z1],8,[uv[2]-(uv[2]-uv[0])*b,uv[1],uv[2]-(uv[2]-uv[0])*a,uv[3]])}}
@@ -133,4 +133,9 @@ pic('y',TY,-1,22.2,Z0+1.75,1.5,1.0,T(A.cork),13,.05);pic('y',TY,-1,26.75,Z0+1.75
 box(21.0,-.8,Z0,22.1,.8,Z0+.012,10);
 // the pictures cut out of ../../art by parts.py, side by side in one image: name, width, height
 /*#library.js*/
+/*#greathall.js*/
+/*#clockroom.js*/
+/*#chapel.js*/
+/*#longroom.js*/
+/*#athletic.js*/
 const PICS=[['sculls',920,608],['scull2',700,549],['weed',381,471],['hawks',570,402],['hunt',758,287],['plums',387,453]];

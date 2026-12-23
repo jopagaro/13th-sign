@@ -1,0 +1,13 @@
+{"setup":"(()=>{try{Sign13.phone&&Sign13.phone.close&&Sign13.phone.close()}catch(e){}return [Sign13.busy,active.scene.state]})()",
+ "segs":[
+ {"name":"idle","n":8,"sim":null,"cam":"side","shoot":4},
+ {"name":"start","n":36,"sim":{"dir":[1,0]},"cam":"side","shoot":2},
+ {"name":"stop","n":30,"sim":null,"cam":"side","shoot":2},
+ {"name":"runstart","n":40,"sim":{"dir":[1,0],"run":1},"cam":"side","shoot":2},
+ {"name":"runstop","n":30,"sim":null,"cam":"side","shoot":2},
+ {"name":"turn180","n":40,"sim":{"dir":[-1,0]},"cam":"q34","shoot":2},
+ {"name":"settle","n":20,"sim":null,"cam":"q34","shoot":0},
+ {"name":"walkfront","n":40,"sim":{"dir":[1,0]},"cam":"front","h0":1.5708,"d":3.6,"shoot":2},
+ {"name":"turn90","n":40,"sim":{"dir":[0,1]},"cam":"side","h0":1.5708,"shoot":2},
+ {"name":"end","n":20,"sim":null,"cam":"side","shoot":0}
+]}

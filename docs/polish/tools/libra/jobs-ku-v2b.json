@@ -1,0 +1,1 @@
+[{"page": "routes/keep-up/The-13th-Sign-Keep-Up.html", "hash": "alone&m=friday&s=keep-up", "pre": "new Promise(r=>setTimeout(r,9000))", "shots": [{"name": "k2-ramp-plaza-v2", "S": 6215, "cam": "{eye:at(6190,2,2.4),at:HL.at(150,0,6),f:55}", "wait": 3000}, {"name": "k6-from-city-v2", "S": 6600, "cam": "{eye:at(6650,3,2)  ,at:[300,5050,-185],f:55}", "wait": 3000}]}]

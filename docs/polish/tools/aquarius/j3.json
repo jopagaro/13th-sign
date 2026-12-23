@@ -1,0 +1,6 @@
+[{"name":"g","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage","settle":4000,"actions":[
+["hidehud"],
+["rcam",-60,[-60,-36,3],[-60,-50.5,5],60],["shot","50-oak-close"],
+["rcam",3160,[3150,4,3],[3160,200,-60],60],["shot","44-vista"],
+["rcam",4040,[4000,0,3],[4060,0,3],60],["shot","45-summit"],
+["rcam",-62,[-58,-19,1.6],[-54,-16,1.0],60],["shot","34-sofa"]]}]

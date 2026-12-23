@@ -1,0 +1,8 @@
+{"setup":"(()=>{const e=W.eli;e.s=21.0;e.x=-28.5;e.a=-Math.PI/2;window.__a0=0;return [e.s,e.x,typeof sitDown,typeof standUp]})()",
+ "segs":[
+ {"name":"stand","n":6,"cam":"0","shoot":3},
+ {"name":"sitdown","n":60,"js":"(sitDown(W.eli,'eli',()=>console.log('sat')),[W.eli.s,W.eli.x,W.eli.a])","cam":"0","shoot":3},
+ {"name":"seated","n":10,"cam":"0","shoot":5},
+ {"name":"standup","n":60,"js":"(standUp(W.eli,()=>console.log('stood')),1)","cam":"0","shoot":3},
+ {"name":"after","n":10,"cam":"0","shoot":2}
+]}

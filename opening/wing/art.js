@@ -33,4 +33,8 @@ function art(heroImg,pics){const c=document.createElement('canvas');c.width=AW;c
  // the library: the plate over its doors, the range plates on the ends of the stacks, the board that asks for silence
  on(A.libplate,(w,h)=>{brass(w,h);serif(46);x.fillText('LIBRARY',w/2,h/2+3)});
  for(const [q,s] of [[A.r100,'100 \u2013 199'],[A.r200,'200 \u2013 399'],[A.r300,'400 \u2013 599'],[A.r400,'600 \u2013 799'],[A.r800,'800 \u2013 809'],[A.r810,'810 \u2013 819'],[A.r820,'820 \u2013 829'],[A.r830,'830 \u2013 899']])on(q,(w,h)=>{brass(w,h);serif(31);x.fillText(s,w/2,h/2+2)});
- on(A.silence,(w,h)=>{wood(w,h);x.strokeStyle=gold;x.lineWidth=2;x.strokeRect(6,6,w-12,h-12);x.fillStyle=gold;serif(40);x.fillText('SILENCE',w/2,h/2-8);serif(15,'italic');x.fillText('in the reading room, please',w/2,h/2+28)});return c}
+ on(A.silence,(w,h)=>{wood(w,h);x.strokeStyle=gold;x.lineWidth=2;x.strokeRect(6,6,w-12,h-12);x.fillStyle=gold;serif(40);x.fillText('SILENCE',w/2,h/2-8);serif(15,'italic');x.fillText('in the reading room, please',w/2,h/2+28)});
+/*#greathall_art.js*/
+/*#clockroom_art.js*/
+/*#athletic_art.js*/
+ return c}

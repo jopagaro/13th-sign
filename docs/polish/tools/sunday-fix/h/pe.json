@@ -1,0 +1,1 @@
+[{"name": "pe", "url": "routes/pisces/The-13th-Sign-Pisces.html#alone&m=sunday&s=long-way-home", "settle": 5000, "actions": [["eval", "JSON.stringify([45,150,300,500].map(s=>[s,height(s),at(s)[2],roadWide(s),coastZ(s,-10),coastZ(s,-30),coastZ(s,10),seaZ,legOf(s)]))"]]}]

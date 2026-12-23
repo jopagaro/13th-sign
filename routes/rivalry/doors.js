@@ -16,15 +16,24 @@ const DOORCUT={
  v10:{seam:[[-.521,.22],[-.538,.5],[-.56,.7],[-.58,.9]],front:.84,lo:.226,top:1.1,card:.6,hx:.94},
  tourer:{seam:[[-.5625,.25],[-.578,.5],[-.608,.7],[-.62,.78]],front:.70,lo:.224,top:1.0,card:.6,hx:.92},
  aria:{seam:[[-.405,.2],[-.405,.84]],front:.615,lo:.205,top:1.04,card:.6,hx:.95},
- coupe:{seam:[[-.8,.31],[-.8,1.0]],front:.54,lo:.31,top:1.06,card:.62,hx:.93}};
+ coupe:{seam:[[-.8,.31],[-.8,1.0]],front:.54,lo:.31,top:1.06,card:.62,hx:.93},
+ // cars-models (23 Dec): the rivals' own bodies (cars/src/murci, fordgt, carreragt, slr, vanquish .py), seams read off their shut lines as above.
+ // up: a door that lifts instead (the wedge's scissor doors, the SLR's wings): it turns up by up radians about a line across the car at its
+ // front edge, hz high, and out by out
+ murci:{seam:[[-.40,.215],[-.405,.78],[-.44,1.2]],front:.79,lo:.215,top:1.0,card:.6,hx:.97,up:1.25,hz:.62,out:.10},
+ fordgt:{seam:[[-.40,.215],[-.40,.80],[-.43,1.2]],front:.81,lo:.215,top:1.0,card:.6,hx:.94},
+ carreragt:{seam:[[-.40,.215],[-.40,.80],[-.43,1.2]],front:.81,lo:.215,top:1.0,card:.6,hx:.94},
+ slr:{seam:[[-1.081,.22],[-1.098,.5],[-1.125,.7],[-1.14,.9]],front:.05,lo:.226,top:1.1,card:.6,hx:.93,up:1.05,hz:.95,out:.20},
+ vanquish:{seam:[[-.761,.22],[-.778,.5],[-.805,.7],[-.82,.9]],front:.44,lo:.222,top:1.0,card:.6,hx:.93}};
 // the door's back edge at a height z: along the seam, and past its ends on the way its end stretch goes
 function seamY(S,z){let i=0;while(i<S.length-2&&z>S[i+1][1])i++;const [y0,z0]=S[i],[y1,z1]=S[i+1];return y0+(y1-y0)*(z-z0)/(z1-z0)}
 for(const k in DOORCUT){const D=DOORCUT[k];if(D.seam)D.rear=z=>seamY(D.seam,z)}
 // which cut each car's mesh takes ('red' is the 911 made from the rig's own parts below: the player's Porsche and Coralie's)
-const KIND={red:'e911',e911:'e911',v10:'v10',tourer:'tourer',aria:'aria',coupe:'coupe'};
+const KIND={red:'e911',e911:'e911',v10:'v10',tourer:'tourer',aria:'aria',coupe:'coupe',murci:'murci',fordgt:'fordgt',carreragt:'carreragt',slr:'slr',vanquish:'vanquish'};
 // where somebody stands to get in (behind the open door, by the gap), and where the walker's sit puts them in the driver's seat: x, y, how high.
 // The 911's is cancer's; the others are the 911's seat moved by each model's own `seat` (where the kit puts its driver)
 const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]},v10:{stand:[-1.32,-.3],seat:[-.39,.15,-.19]},tourer:{stand:[-1.3,-.3],seat:[-.39,.04,-.29]},aria:{stand:[-1.3,-.22],seat:[-.39,.13,-.3]},coupe:{stand:[-1.3,-.5],seat:[-.39,-.12,-.21]},
+ murci:{stand:[-1.25,-.2],seat:[-.403,-.101,-.307]},fordgt:{stand:[-1.28,-.2],seat:[-.403,-.081,-.317]},carreragt:{stand:[-1.28,-.2],seat:[-.403,-.081,-.317]},slr:{stand:[-1.3,-.88],seat:[-.393,-.571,-.252]},vanquish:{stand:[-1.3,-.56],seat:[-.393,-.291,-.261]},
  // a motorcycle: from beside it on the left, a leg over, and sitting on its seat
  bike:{stand:[-.72,-.12],seat:[0,-.22,.36]}};
 // the packed parts, kept before the kit turns them into buffers (setupRoute in build.js calls doorsRaw()): the 911's bodywork (10), interior (12),
@@ -32,7 +41,7 @@ const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]},v10:{stand:[-1.32,-.3],
 let RAWRIG=null,RAWP=null,RAWM={};
 function doorsRaw(){
  if(Array.isArray(pts[10].s)&&Array.isArray(pts[12].s)&&pts[11].s){RAWRIG=decode(data.bin);RAWP={p10:pts[10].s.slice(),p12:pts[12].s.slice(),p11:{s:pts[11].s.slice(),g:pts[11].g.slice()}}}
- for(const k of ['v10','tourer','aria','coupe']){const m=data.models&&data.models[k];if(m&&m.bin)RAWM[k]=decode(m.bin)}}
+ for(const k of ['v10','tourer','aria','coupe','murci','fordgt','carreragt','slr','vanquish']){const m=data.models&&data.models[k];if(m&&m.bin)RAWM[k]=decode(m.bin)}}
 // a part's triangles sorted by which(t): 0 the body, -1 the left door, 1 the right door (t: the middle x, y, z of the triangle, its lowest and highest y, highest and lowest z,
 // the mean of its normals' x; 2: neither, it is left out while a door is open). keep(t) false leaves a triangle out altogether. Returns the whole, the body and each door as buffers
 function split(b,[v,n,t],which,keep){const V=new DataView(b.buffer,b.byteOffset+v,18*n),ix=new Uint16Array(b.buffer.slice(b.byteOffset+v+18*n,b.byteOffset+v+18*n+2*t)),L=[[],[],[],[]];
@@ -118,7 +127,7 @@ const RDOOR=doorState(.9);
 const anyOpen=D=>D&&(D.L>.002||D.R>.002);
 function doorsStep(h){for(const D of [RDOOR,...Object.values(CARS).map(c=>c.doors)])if(D)for(const k of ['L','R'])D[k]=clamp(D[k]+clamp(D['to'+k]-D[k],-h/.55,h/.55))}
 // the hinge: about the door's front edge, the back of the door out from the car
-function hinge(kind,sd,q,max){const D=DOORCUT[kind],x=(sd==='L'?-1:1)*D.hx;return mm(tr([x,D.front,0]),mm(rz((sd==='L'?-1:1)*max*sm(0,1,q)),tr([-x,-D.front,0])))}
+function hinge(kind,sd,q,max){const D=DOORCUT[kind],x=(sd==='L'?-1:1)*D.hx;if(D.up){const k=sm(0,1,q);return mm(tr([x,D.front,D.hz]),mm(rz((sd==='L'?-1:1)*D.out*k),mm(rx(-D.up*k),tr([-x,-D.front,-D.hz]))))}return mm(tr([x,D.front,0]),mm(rz((sd==='L'?-1:1)*max*sm(0,1,q)),tr([-x,-D.front,0])))}
 // both doors of a car with one of them open (its body is drawn without either), as more cars for the kit to draw. B: the matrix of its bodywork
 function doorsOf(out,mesh,D,B,paint,s,d){const kind=KIND[mesh],M3=DOOR3D[mesh];if(!M3||!kind)return;
  for(const sd of ['L','R'])out.push({m:M3[sd],k:'car',s,M:mm(B,hinge(kind,sd,D[sd],D.max)),d,vis:1,paint,brake:0,steer:0,lean:0})}
@@ -131,12 +140,20 @@ function carOf(k){if(k==='me')return {s:r.s,x:r.x,a:r.yaw,ah:r.yaw,D:RDOOR,kind:
 // a point of the car in its own metres (x to its right, y ahead) as Leo's s and x
 const carPt=(c,lx,ly)=>[c.s+ly*cos(c.a)-lx*sin(c.a),c.x+ly*sin(c.a)+lx*cos(c.a)];
 // p.ride: {c: the car, t, dur, out}. k: 0 standing by the door, 1 in the seat. Into a car: turn the back to the seat, sit down into it, swing round to face ahead
-function rideStep(p,h){const R=p.ride;R.t+=h;const q=sm(0,1,R.t/R.dur),k=R.out?1-q:q,c=R.c;if(c.bike)return mountStep(p,k,c);
+// motion-entry: one thing after another instead of a spin while sliding (as ../leo/doors.js): in, the back turned to the seat on the feet (the
+// turn steps: npcLegs, where the page has it), back and down into it, the legs swung in; out (k 1 to .25): legs out, up, left in the gap facing
+// out. R.until holds the ride at its start until the door is far enough open. doorWait/doorHandle: where to wait clear of a swinging door's sweep
+const seatK=(k,out)=>{const turn=out?1:sm(0,.28,k),swing=sm(.7,1,k);return {m:sm(.25,.72,k),sit:sm(.22,.62,k),lift:sm(.32,.78,k),turn:turn-swing,feet:!out&&k<.3}};
+const doorWait=(c,e=1)=>{const D=DOORCUT[c.kind],S=INOUT[c.kind];return c.bike||!D||D.up?carPt(c,e*S.stand[0],S.stand[1]):carPt(c,e*(S.stand[0]-.05),D.rear(.6)-.58)};
+const doorHandle=(c,e=1)=>{const D=DOORCUT[c.kind];return carPt(c,e*(-(D?D.hx:.9)-.05),(D?D.rear(.6):-.45)+.07)};
+const doorOpen=(c,k='L')=>!c.D||c.D[k]>.75;
+function rideStep(p,h){const R=p.ride;if(R.until&&!R.until())h=0;R.t+=h;const q=sm(0,1,R.t/R.dur),c=R.c,k=R.out&&!c.bike?1-.75*q:R.out?1-q:q;if(c.bike)return mountStep(p,k,c);
  // R.side 'R': the passenger's side, the same mirrored (Brooks beside Tripp, Charlie beside Sebastian)
  const S=INOUT[c.kind],e=R.side==='R'?-1:1,[s0,x0]=carPt(c,e*S.stand[0],S.stand[1]),[s1,x1]=carPt(c,e*S.seat[0],S.seat[1]);
- const m=sm(.08,.8,k),sit=sm(.05,.5,k);
- p.s=mix(s0,s1,m);p.x=mix(x0,x1,m);p.a=c.ah-e*PI*.5*sin(PI*clamp(k/.9));p.lift=S.seat[2]*sm(.25,.85,k);
- p.w={stand:1-sit,sit};p.v=0;p.go=null;p.jaw=0;p.blink=0;p.face=p.face.map(v=>v*.9)}
+ const g=seatK(k,R.out),a=c.ah-e*PI*.5*g.turn,I=RIDER.who[p.model]&&RIDER.who[p.model].I;
+ p.s=mix(s0,s1,g.m);p.x=mix(x0,x1,g.m);p.lift=S.seat[2]*g.lift;p.v=0;p.go=null;p.jaw=0;p.blink=0;p.face=p.face.map(v=>v*.9);
+ if(g.feet&&I&&h>0&&typeof npcLegs==='function'&&typeof clips==='function'){p.om=wrap(a-p.a)/h;p.da=0;p.a=a;p.want='stand';clips(p,h,I)}
+ else{p.a=a;p.om=0;p.w={stand:1-g.sit,sit:g.sit}}}
 // onto a motorcycle: standing at its left, facing ahead as it does, a leg over (a half turn in towards it and back as the weight goes across),
 // and sitting on the seat. They stay sat on it, bareheaded, until the camera is off them (unseen); only then does the kit's rider, helmet on,
 // take their place (getIn in story.js). At Altair the other way round: helmet off while the camera is elsewhere (bareOnBike), then off the bike

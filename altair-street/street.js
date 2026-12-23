@@ -59,7 +59,7 @@ const E=(i,k)=>[i,k,i,k];   // material 37: a colour from the light palette (0 c
 const F=(seed,style)=>[seed,style,seed,style];   // material 38: windowed upper wall, style 0 brick, 1 curtain wall, 2 concrete, 3 limestone
 
 // ---------- ground ----------
-pz(0,-RW,-70,RW,64,31);pz(0,-240,64,240,76,31);pz(0,-RW,76,RW,470,31);pz(-.02,-1900,-1900,1900,1900,29);
+pz(0,-RW,-70,RW,64,31);pz(0,-240,64,240,76,31);pz(0,-RW,76,RW,262,31);pz(-.02,-1900,-1900,1900,1900,29);
 // pavements with a granite kerb, both sides, each side of the cross street
 for(const [y0,y1] of [[-70,64],[76,470]])for(const s of [1,-1]){const f=s>0?FA:FB;pz(KH,s*(RW+.3),y0,f,y1,32);pz(KH,s*RW,y0,s*(RW+.3),y1,33);px(s*RW,-s,y0,y1,0,KH,33);
  py(y0>0?y0:y1,y0>0?-1:1,s*RW,f,0,KH,33);
@@ -69,16 +69,17 @@ for(const [y0,y1] of [[-70,64],[76,470]])for(const s of [1,-1]){const f=s>0?FA:F
 {const R=1800;px(R,-1,-R,R,-60,R,39);px(-R,1,-R,R,-60,R,39);py(R,-1,-R,R,-60,R,39);py(-R,1,-R,R,-60,R,39);pz(R,-R,-R,R,R,39)}
 
 // ---------- street furniture ----------
+// (fix-clipping) every furniture block is the piece's footprint grown by .15 m (they were flush, so his shoulder went into posts and boxes)
 function streetLamp(x,y,side,lit=1,I=34){const z=KH;cyl(x,y,z,z+.9,.13,.11,42,8);cyl(x,y,z+.9,z+.97,.15,.14,42,8);cyl(x,y,z+.97,7.3,.085,.06,42,8);
  let p0=[x,y,7.3];for(let i=1;i<=5;i++){const t=i/5,p1=[x-side*1.85*t,y,7.3+.5*sin(t*PI/2)];tube(p0,p1,.045,42,6);p0=p1}
  const hx=x-side*2.0;box(hx-.4,y-.16,7.76,hx+.4,y+.16,7.9,42);box(hx-.3,y-.12,7.72,hx+.3,y+.12,7.76,43);
- if(lit)lamp([hx,y,7.55],I,SOD,{p:[hx,y,7.7],r:1.6,k:1.25},1);else glow([hx,y,7.7],1.6,SOD,1.25);if(y>0&&y<64)block(x-.2,y-.2,x+.2,y+.2)}
-function meter(x,y){cyl(x,y,KH,KH+1.04,.028,.028,42,6);box(x-.06,y-.2,KH+1.04,x+.06,y+.2,KH+1.1,42);for(const s of [-1,1]){box(x-.055,y+s*.115-.07,KH+1.1,x+.055,y+s*.115+.07,KH+1.36,54);cyl(x,y+s*.115,KH+1.36,KH+1.41,.07,.03,54,8)}block(x-.12,y-.25,x+.12,y+.25)}
-function stanchion(x,y){cyl(x,y,KH,KH+.025,.17,.17,54,12);cyl(x,y,KH+.025,KH+.07,.16,.04,54,12);cyl(x,y,KH+.07,KH+.93,.024,.024,54,8);cyl(x,y,KH+.93,KH+.95,.045,.045,54,8);ball([x,y,KH+.99],.05,54,8);block(x-.14,y-.14,x+.14,y+.14)}
+ if(lit)lamp([hx,y,7.55],I,SOD,{p:[hx,y,7.7],r:1.6,k:1.25},1);else glow([hx,y,7.7],1.6,SOD,1.25);if(y>0&&y<64)block(x-.35,y-.35,x+.35,y+.35)}
+function meter(x,y){cyl(x,y,KH,KH+1.04,.028,.028,42,6);box(x-.06,y-.2,KH+1.04,x+.06,y+.2,KH+1.1,42);for(const s of [-1,1]){box(x-.055,y+s*.115-.07,KH+1.1,x+.055,y+s*.115+.07,KH+1.36,54);cyl(x,y+s*.115,KH+1.36,KH+1.41,.07,.03,54,8)}block(x-.27,y-.4,x+.27,y+.4)}
+function stanchion(x,y){cyl(x,y,KH,KH+.025,.17,.17,54,12);cyl(x,y,KH+.025,KH+.07,.16,.04,54,12);cyl(x,y,KH+.07,KH+.93,.024,.024,54,8);cyl(x,y,KH+.93,KH+.95,.045,.045,54,8);ball([x,y,KH+.99],.05,54,8);block(x-.29,y-.29,x+.29,y+.29)}
 function rope(a,b,sag=.17){let p0=null;for(let i=0;i<=8;i++){const t=i/8,p=[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)-sag*4*t*(1-t)];if(p0)tube(p0,p,.022,48,6);p0=p}}
-function planter(x,y){box(x-.32,y-.32,KH,x+.32,y+.32,KH+.72,34);box(x-.35,y-.35,KH+.72,x+.35,y+.35,KH+.76,42);cyl(x,y,KH+.76,KH+.95,.03,.03,13,6);cyl(x,y,KH+.9,KH+2.25,.34,.02,52,12);cyl(x,y,KH+.82,KH+.9,.2,.34,52,12);block(x-.4,y-.4,x+.4,y+.4)}
-function hydrant(x,y){cyl(x,y,KH,KH+.06,.14,.14,55,10);cyl(x,y,KH+.06,KH+.55,.095,.095,55,10);cyl(x,y,KH+.55,KH+.6,.12,.12,55,10);cyl(x,y,KH+.6,KH+.7,.1,.03,55,10);box(x-.17,y-.05,KH+.36,x+.17,y+.05,KH+.46,55);box(x-.05,y-.15,KH+.33,x+.05,y,KH+.47,55);block(x-.2,y-.2,x+.2,y+.2)}
-function litter(x,y){cyl(x,y,KH,KH+.86,.25,.28,42,12);cyl(x,y,KH+.86,KH+.9,.3,.3,54,12);cyl(x,y,KH+.9,KH+.92,.2,.2,29,12);block(x-.34,y-.34,x+.34,y+.34)}
+function planter(x,y){box(x-.32,y-.32,KH,x+.32,y+.32,KH+.72,34);box(x-.35,y-.35,KH+.72,x+.35,y+.35,KH+.76,42);cyl(x,y,KH+.76,KH+.95,.03,.03,13,6);cyl(x,y,KH+.9,KH+2.25,.34,.02,52,12);cyl(x,y,KH+.82,KH+.9,.2,.34,52,12);block(x-.55,y-.55,x+.55,y+.55)}
+function hydrant(x,y){cyl(x,y,KH,KH+.06,.14,.14,55,10);cyl(x,y,KH+.06,KH+.55,.095,.095,55,10);cyl(x,y,KH+.55,KH+.6,.12,.12,55,10);cyl(x,y,KH+.6,KH+.7,.1,.03,55,10);box(x-.17,y-.05,KH+.36,x+.17,y+.05,KH+.46,55);box(x-.05,y-.15,KH+.33,x+.05,y,KH+.47,55);block(x-.35,y-.35,x+.35,y+.35)}
+function litter(x,y){cyl(x,y,KH,KH+.86,.25,.28,42,12);cyl(x,y,KH+.86,KH+.9,.3,.3,54,12);cyl(x,y,KH+.9,KH+.92,.2,.2,29,12);block(x-.49,y-.49,x+.49,y+.49)}
 // a signal head: three lenses in a black housing with visors, facing dir along y (axis 0, the main street) or along x (axis 1, the cross street)
 function signal(x,y,z,dir,axis){const w=.19,d=.2;if(!axis){box(x-w,y-d*.5,z,x+w,y+d*.5,z+1.08,42);for(let i=0;i<3;i++){const zc=z+.9-i*.36;py(y+dir*(d*.5+.004),dir,x-.115,x+.115,zc-.115,zc+.115,50,[i,0,i,0]);box(x-.14,y+dir*d*.5,zc+.12,x+.14,y+dir*(d*.5+.16),zc+.14,42)}}
  else{box(x-d*.5,y-w,z,x+d*.5,y+w,z+1.08,42);for(let i=0;i<3;i++){const zc=z+.9-i*.36;px(x+dir*(d*.5+.004),dir,y-.115,y+.115,zc-.115,zc+.115,50,[i,1,i,1]);box(x+dir*d*.5,y-.14,zc+.12,x+dir*(d*.5+.16),y+.14,zc+.14,42)}}}
@@ -120,7 +121,7 @@ function signal(x,y,z,dir,axis){const w=.19,d=.2;if(!axis){box(x-w,y-d*.5,z,x+w,
  // the rope that closes the way is unhooked and hangs from its post
  {const a=top(ps[3]);let p0=a;for(const p of [[8.47,DY+1.22,KH+.5],[8.46,DY+1.18,KH+.1],[8.56,DY+1.02,KH+.03],[8.8,DY+.92,KH+.025]]){tube(p0,p,.022,48,6);p0=p}ball([8.82,DY+.91,KH+.03],.03,54,6)}
  planter(10.08,DY-2.35);planter(10.08,DY+2.35);
- box(6.25,28.0,KH,6.75,28.5,KH+1.1,42);box(6.2,27.95,KH+1.1,6.8,28.55,KH+1.14,54);px(6.24,-1,28.03,28.47,KH+.35,KH+.9,8,TX.valet);py(28.51,1,6.28,6.72,KH+.35,KH+.9,8,TX.valet);block(6.1,27.85,6.9,28.65);
+ box(6.25,28.0,KH,6.75,28.5,KH+1.1,42);box(6.2,27.95,KH+1.1,6.8,28.55,KH+1.14,54);px(6.24,-1,28.03,28.47,KH+.35,KH+.9,8,TX.valet);py(28.51,1,6.28,6.72,KH+.35,KH+.9,8,TX.valet);block(5.95,27.7,7.05,28.8);
  block(FA-.05,A0,FA+3,y0);block(FA-.05,y1,FA+3,A1)}
 
 // ---------- the boutique and the alley ----------
@@ -214,7 +215,7 @@ px(FA,-1,-70,2,0,26,38,F(8,0));px(FA,-1,-70,2,0,4.2,46);pz(26,FA,-70,FA+20,2,29)
 // the street closes behind with a T-junction: a long building with lit windows and one green sign
 box(-60,-92,0,60,-74,30,38,F(21,0));py(-73.9,1,-60,60,0,4.5,46);py(-73.85,1,-3,3,5,6.2,37,E(6,.8));pz(0,-240,-74,240,-70,31);
 
-// ---------- beyond the cross street: two more blocks, then the bridge ----------
+// ---------- beyond the cross street: two more blocks, then the waterfront ----------
 {const blocks=[[1,76,104,44,22,0],[1,104,132,30,23,3],[1,132,156,58,24,1],[-1,76,98,34,25,2],[-1,98,128,66,26,1],[-1,128,156,26,27,0]];
  for(const [s,a,b,hh,seed,sty] of blocks){const f=s>0?FA:FB;box(f,a,5,f+s*34,b,hh,38,F(seed,sty));box(f,a,0,f+s*34,b,5,46);box(f-s*.2*-1*0,a,4.8,f+s*34,b,5.1,21);box(f+s*4,a+4,hh,f+s*12,b-4,hh+3,42)}
  // lit signs far down the street, so the wet road has colour all the way
@@ -222,17 +223,23 @@ box(-60,-92,0,60,-74,30,38,F(21,0));py(-73.9,1,-60,60,0,4.5,46);py(-73.85,1,-3,3
  // cross street: buildings down both arms
  for(const s of [1,-1]){const f=s>0?FA:FB;box(f+s*34,80.5,0,f+s*230,110,36,38,F(30+s,2));box(f+s*30,40,0,f+s*230,59.5,48,38,F(33+s,1));
   for(let i=0;i<4;i++){const x=f+s*(46+i*44);streetLamp(x,62.9,0,0);glow([x,70,3+i],1.2,i%2?NEON:COOL,.3)}}
- // the bridge: the street runs out onto it. Two portal towers, floodlit, with strings of lights on the main cables
- const tower=(y,h)=>{for(const s of [-1,1]){box(s*13-3,y-3.5,0,s*13+3,y+3.5,h*.45,59,[0,h,0,h]);box(s*13-2.5,y-3,h*.45,s*13+2.5,y+3,h*.8,59,[0,h,0,h]);box(s*13-2,y-2.5,h*.8,s*13+2,y+2.5,h,59,[0,h,0,h]);glow([s*13,y,h+3],9,[1,.08,.04],1.2)}
-  for(const z of [.3,.55,.8,.97])box(-13,y-2.5,h*z-4,13,y+2.5,h*z+(z>.9?3:2),59,[0,h,0,h])};
- tower(520,150);tower(880,150);
- const cable=(y0,z0,y1,z1,sag)=>{for(const s of [-1,1]){let p=null;for(let i=0;i<=24;i++){const t=i/24,q=[s*13,mix(y0,y1,t),mix(z0,z1,t)-sag*4*t*(1-t)];if(p){quad([p[0],p[1],p[2]-.7],[q[0],q[1],q[2]-.7],[q[0],q[1],q[2]+.7],[p[0],p[1],p[2]+.7],60,[i-1,0,i,1]);
-    if(i%2===0)quad([q[0]-.12,q[1],4],[q[0]+.12,q[1],4],[q[0]+.12,q[1],q[2]],[q[0]-.12,q[1],q[2]],42)}p=q}}};
- cable(250,6,520,150,-18*0+22);cable(520,150,880,150,118);cable(880,150,1150,6,22);
- // the deck's lamps as a string of points, and the road lamps between here and there
- for(let y=300;y<1150;y+=34)for(const s of [-1,1])glow([s*11,y,9],1.6+y*.0035,SOD,.9);
- for(let y=88,i=0;y<280;y+=24,i++){if(i!==0)streetLamp(5.95,y,1,0);if(i!==1)streetLamp(-5.95,y+12,-1,0)}
- box(-16,250,-.5,-11.5,1150,1.2,42);box(11.5,250,-.5,16,1150,1.2,42)}
+ // the waterfront (docs/polish/WORLD-ATLAS.md row 11): two blocks on, the street meets the Embarcadero and the bay. Across it a stone promenade, a
+ // railing and the black water; the Ascension Bridge stands off to the west, its south foot on the shore where Aries passes under it, running north
+ pz(0,-240,262,240,290,31);pz(.15,-240,290,240,302,21);box(-240,301.6,-2.2,240,302.4,.15,21);pz(-2.2,-1900,302.4,1900,2900,46);
+ for(let x=-238;x<=238;x+=3){cyl(x,301.2,.15,1.15,.05,.05,42,5)}box(-240,301.1,1.1,240,301.3,1.2,42);
+ for(let x=-228;x<=228;x+=26){streetLamp(x,298,1,0,20);glow([x,296.5,6.6],.9,SOD,.5)}
+ for(let y=88,i=0;y<250;y+=24,i++){if(i!==0)streetLamp(5.95,y,1,0);if(i!==1)streetLamp(-5.95,y+12,-1,0)}
+ const BX=-620,DZ=34;
+ const tower=(y,h)=>{for(const s of [-1,1]){const x=BX+s*13;box(x-3,y-3.5,-2,x+3,y+3.5,h*.45,59,[0,h,0,h]);box(x-2.5,y-3,h*.45,x+2.5,y+3,h*.8,59,[0,h,0,h]);box(x-2,y-2.5,h*.8,x+2,y+2.5,h,59,[0,h,0,h]);glow([x,y,h+3],9,[1,.08,.04],1.2)}
+  for(const z of [.3,.55,.8,.97])box(BX-13,y-2.5,h*z-4,BX+13,y+2.5,h*z+(z>.9?3:2),59,[0,h,0,h])};
+ tower(700,150);tower(1450,150);
+ const cable=(y0,z0,y1,z1,sag)=>{for(const s of [-1,1]){let p=null;for(let i=0;i<=24;i++){const t=i/24,q=[BX+s*13,mix(y0,y1,t),mix(z0,z1,t)-sag*4*t*(1-t)];if(p){quad([p[0],p[1],p[2]-.7],[q[0],q[1],q[2]-.7],[q[0],q[1],q[2]+.7],[p[0],p[1],p[2]+.7],60,[i-1,0,i,1]);
+    if(i%2===0)quad([q[0]-.12,q[1],DZ],[q[0]+.12,q[1],DZ],[q[0]+.12,q[1],q[2]],[q[0]-.12,q[1],q[2]],42)}p=q}}};
+ cable(330,DZ+2,700,150,22);cable(700,150,1450,150,118);cable(1450,150,1820,DZ+2,22);
+ // the deck, the lamps along it as a string of points, and the approach coming down to the shore
+ box(BX-12,330,DZ-2.5,BX+12,2400,DZ,42);for(let y=340;y<2400;y+=34)for(const s of [-1,1])glow([BX+s*11,y,DZ+3],1.6+(y-200)*.0035,SOD,.9);
+ for(let y=0;y<330;y+=40){const z=DZ*y/330;box(BX-12,y,z-2.5,BX+12,y+40,z+DZ/330*40,42);glow([BX-11,y,z+3],1.6,SOD,.8);glow([BX+11,y,z+3],1.6,SOD,.8)}
+ for(const y of [380,470,560])box(BX-8,y-3,-2,BX+8,y+3,DZ-2.5,42)}
 
 // ---------- lamps, signals, meters and the rest of the kerbside ----------
 streetLamp(-5.95,4,-1);streetLamp(-5.95,28,-1);streetLamp(-5.95,52,-1);streetLamp(5.95,15.6,1);streetLamp(5.95,40,1);streetLamp(5.95,60.6,1);
@@ -241,14 +248,14 @@ streetLamp(5.95,88,1,1,30);streetLamp(-5.95,100,-1,1,30);streetLamp(5.95,-10,1,1
 {const x=6.3,y=76.9;cyl(x,y,KH,KH+1.0,.16,.13,42,8);cyl(x,y,KH+1.0,6.6,.1,.08,42,8);tube([x,y,6.3],[x-5.6,y,6.75],.06,42,6);signal(x-5.2,y-.05,5.55,-1,0);signal(x-2.6,y-.05,5.4,-1,0);signal(x+.0,y-.2,2.6,-1,0);
  lamp([2.6,74.5,5.4],9,[.1,1,.45],{p:[x-5.2,y-.2,6.1],r:1.5,c:[.1,1,.45],k:.8});glows[glows.length-1].sig=1;glow([x-2.6,y-.2,5.95],1.5,[.1,1,.45],.8);glows[glows.length-1].sig=1;
  const x2=6.25,y2=63.4;cyl(x2,y2,KH,KH+1.0,.15,.12,42,8);cyl(x2,y2,KH+1.0,5.2,.09,.075,42,8);signal(x2-.32,y2,3.6,-1,1);
- py(y2-.03,-1,x2-.75,x2+.75,4.55,4.83,11,TX.marlowe);py(y2+.03,1,x2-.75,x2+.75,4.55,4.83,11,TX.marlowe);px(x2-.03,-1,y2-.7,y2+.7,4.86,5.14,11,TX.front);px(x2+.03,1,y2-.7,y2+.7,4.86,5.14,11,TX.front);block(x2-.25,y2-.25,x2+.25,y2+.25);
+ py(y2-.03,-1,x2-.75,x2+.75,4.55,4.83,11,TX.marlowe);py(y2+.03,1,x2-.75,x2+.75,4.55,4.83,11,TX.marlowe);px(x2-.03,-1,y2-.7,y2+.7,4.86,5.14,11,TX.front);px(x2+.03,1,y2-.7,y2+.7,4.86,5.14,11,TX.front);block(x2-.4,y2-.4,x2+.4,y2+.4);
  const x3=-6.25,y3=63.4;cyl(x3,y3,KH,KH+1.0,.15,.12,42,8);cyl(x3,y3,KH+1.0,6.6,.1,.08,42,8);tube([x3,y3,6.3],[x3+5.4,y3,6.7],.06,42,6);signal(x3+5.0,y3+.05,5.5,1,0);signal(x3+2.4,y3+.05,5.35,1,0);signal(x3+.32,y3,2.6,1,1)}
 for(const y of [8.6,14.2,20.1,29.6,35.2,43.8,49.4,55.0])meter(6.02,y);for(const y of [10.5,21,34,46,57])meter(-6.02,y);
 hydrant(6.25,51.6);litter(6.45,12.6);litter(-6.45,24.6);litter(6.5,58.2);
 // a kerbside sign for the valet bay
-cyl(6.02,29.0,KH,KH+2.5,.025,.025,54,6);px(5.99,-1,28.78,29.22,KH+1.9,KH+2.5,8,TX.nopark);px(6.05,1,28.78,29.22,KH+1.9,KH+2.5,54);block(5.9,28.9,6.15,29.1);
+cyl(6.02,29.0,KH,KH+2.5,.025,.025,54,6);px(5.99,-1,28.78,29.22,KH+1.9,KH+2.5,8,TX.nopark);px(6.05,1,28.78,29.22,KH+1.9,KH+2.5,54);block(5.8,28.8,6.25,29.2);
 // newspaper boxes by the lobby
-[[36.6,55],[37.2,58],[37.8,61]].forEach(([y,m])=>{box(6.15,y-.24,KH+.1,6.65,y+.24,KH+1.05,m);box(6.13,y-.2,KH+.6,6.15,y+.2,KH+.98,46);for(const dx of [.04,.4])for(const dy of [-.2,.16])box(6.15+dx,y+dy,KH,6.21+dx,y+dy+.05,KH+.1,42)});block(6.0,36.3,6.75,38.1);
+[[36.6,55],[37.2,58],[37.8,61]].forEach(([y,m])=>{box(6.15,y-.24,KH+.1,6.65,y+.24,KH+1.05,m);box(6.13,y-.2,KH+.6,6.15,y+.2,KH+.98,46);for(const dx of [.04,.4])for(const dy of [-.2,.16])box(6.15+dx,y+dy,KH,6.21+dx,y+dy+.05,KH+.1,42)});block(5.85,36.15,6.9,38.25);
 // a grate in the pavement by the alley mouth, steam rising from it
 const STEAM=[7.6,16.2];pz(KH+.003,STEAM[0]-.45,STEAM[1]-.3,STEAM[0]+.45,STEAM[1]+.3,61);for(let i=0;i<7;i++)glows.push({p:[STEAM[0],STEAM[1],1],r:.5,c:[0,0,0],steam:i/7,soft:1});
 
@@ -416,20 +423,23 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base
  ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
  vec3 col=base*(vec3(.075,.085,.125)+d*.95)+sp*gloss+base*rim*(.25*d+vec3(.03,.04,.07));frag=vec4(grade(col,w,eye),1.);}`);
 // parked vehicles: the race demo's vertex layout (position in 1/9000 m, colour and a material kind per vertex), lit by the street
-const carPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=3) in vec4 mat;uniform mat4 vp,model;out vec3 w,n,c;flat out int k;
-void main(){vec4 p=model*vec4(a/9000.,1.);w=p.xyz;n=mat3(model)*b;c=mat.rgb/255.;k=int(mat.a+.5);gl_Position=vp*p;}`,`
-in vec3 w,n,c;flat in int k;uniform vec3 eye,tint;uniform float mir;uniform vec2 lit;out vec4 frag;
+const carPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=3) in vec4 mat;uniform mat4 vp,model;out vec3 w,n,c,o;flat out int k;
+void main(){o=a/9000.;vec4 p=model*vec4(o,1.);w=p.xyz;n=mat3(model)*b;c=mat.rgb/255.;k=int(mat.a+.5);gl_Position=vp*p;}`,`
+in vec3 w,n,c,o;flat in int k;uniform vec3 eye,tint;uniform float mir;uniform vec2 lit;out vec4 frag;
 ${LIGHTS}
+// cars-shade: what the one car material (racekit/carmat.js) needs from Marlowe Street: its lamps, its street in the polish, its night air
+#define CMG 2.6
+#define CM_NL NL
+vec3 cEnv(vec3 R,float r){return envc(R,1.)*1.6;}
+vec3 cIrr(vec3 N){return mix(vec3(.028,.026,.03),vec3(.04,.05,.085),N.z*.5+.5)*CMG;}
+vec3 cKey(int i,vec3 w,vec3 N,out vec3 Ld){vec3 l=L[i].xyz-w;float r2=max(dot(l,l),1e-6);Ld=l*inversesqrt(r2);return LC[i].rgb*L[i].w/(1.+r2*.5)*mix(1.,smoothstep(.2,.8,Ld.z),LC[i].w)*CMG;}
+${CARMAT_CORE}
 void main(){if(mir>.5&&w.z<.004)discard;vec3 V=normalize(eye-w),N=normalize(n+vec3(1e-6));if(dot(V,N)<0.)N=-N;vec3 R=reflect(-V,N);float fres=pow(1.-max(dot(N,V),0.),4.);
- vec3 base=c,emit=vec3(0.);float gloss=.05,sh=30.,env=0.,alpha=1.;
- if(k==1){gloss=.3;env=.08;}else if(k==2){gloss=1.2;sh=60.;env=.55;}else if(k==3){gloss=.5;sh=40.;env=.2;}
- else if(k==4){base=c*tint;gloss=1.5;sh=110.;env=.5;}
- else if(k==5){base=vec3(.006,.009,.014);gloss=1.8;sh=160.;env=1.;alpha=.62+.36*fres;}
- else if(k==6){base=c*.5;gloss=1.2;sh=70.;env=.5;emit=vec3(1.,.06,.03)*lit.y*1.5;}else if(k==7){base=c*.16;gloss=1.5;sh=90.;env=.7;emit=c.b>.5?vec3(1.,.93,.78)*(lit.x*3.2):vec3(1.,.42,.06)*lit.x*.35;}
- else if(k==8||k==9||k==15){gloss=.12;base=c*.8;}else if(k>9)base=c*.4;
- vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 amb=mix(vec3(.028,.026,.03),vec3(.04,.05,.085),N.z*.5+.5);
- float under=.35+.65*smoothstep(.02,.4,w.z);
- vec3 col=base*(amb+d)*under+sp*gloss+envc(R,1.)*env*(.10+.9*fres)*under+emit;
+ vec3 col;float alpha=1.;
+ if(k<=7){if(k==5)alpha=.62+.36*fres;bool me=k==4&&c.r>2.5*c.g&&c.b>1.6*c.g&&c.r<.6;   // cars-shade: the one car material
+  col=cmSurface(k,k==4&&!me?c*tint:c,N,V,w,o,me?1.:0.,k==7?lit.x:lit.y,0.,k==5?1.:cmAO(o,N.z,vec4(1.106,-1.165,.318,.7),k),alpha);}
+ else{vec3 base=c;float gloss=.05,sh=30.;if(k==8||k==9||k==15){gloss=.12;base=c*.8;}else if(k>9)base=c*.4;
+  vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 amb=mix(vec3(.028,.026,.03),vec3(.04,.05,.085),N.z*.5+.5);float under=.35+.65*smoothstep(.02,.4,w.z);col=base*(amb+d)*under+sp*gloss;}
  frag=vec4(grade(col,w,eye),alpha);}`);
 const glowPr=program(`layout(location=0) in vec2 a;uniform mat4 vp;uniform vec3 pos,rt,upv;uniform float size;out vec2 q;void main(){q=a;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*size,1.);}`,
 `in vec2 q;uniform vec3 colr;uniform float soft;out vec4 frag;void main(){float d=length(q),s=smoothstep(1.,0.,d);frag=vec4(colr*mix((.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),s*s,soft),1.);}`);
@@ -453,9 +463,12 @@ const pose=new Float32Array(FS);
 function sample(name,ph,wt){if(wt<=0)return;const [s,N]=info.clips[name],f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(ANIM[a+k]*(1-t)+ANIM[b+k]*t)}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
 /*#crowd.js*/
+/*#npcstep.js*/
+/*#steer.js*/
 function makeChar(x,y,h,look_){return {x,y,z:floorZ(x,y),h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_)}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
-function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
+// motion-npc-clubs: the crowd (not Eli) steps with NPC.step (../people/npcstep.js): phase by distance only, fades on every clip change, own rates, heads to c.heed
+function animate(c,dt){if(isW(c)&&c!==player)return NPC.step(c,dt);const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
  c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
 // The library's idle is a fighter's crouch. Someone waiting on a pavement stands up straight: trunk and legs as the model was built, arms hanging as they do
 // in the middle of the walk cycle (taken relative to the chest, bone 2; the arms are bones 5 to 12). A little of the idle is mixed in so he breathes.
@@ -463,7 +476,7 @@ const STAND=(()=>{const [s,N]=info.clips.walk,m=new Float32Array(FS),o=new Float
  for(let b=0;b<NB;b++){if(b<5||b>12){o[b*12]=o[b*12+5]=o[b*12+10]=1;continue}
   const C=m.subarray(24,36),A=m.subarray(b*12,b*12+12);for(let r=0;r<3;r++){const q=[C[r],C[4+r],C[8+r]];for(let c=0;c<4;c++)o[b*12+r*4+c]=q[0]*(A[c]-(c===3?C[3]:0))+q[1]*(A[4+c]-(c===3?C[7]:0))+q[2]*(A[8+c]-(c===3?C[11]:0))}}
  return o})();
-function setPose(c){if(isW(c))return setPoseW(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s);if(CAR&&c===player)CAR.pose(pose,ANIM)}
+function setPose(c){if(isW(c))return c===player?setPoseW(c):NPC.pose(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s);if(CAR&&c===player)CAR.pose(pose,ANIM)}
 // Eli as he left the dorm; the other men are the same model in a dark coat, the women are the second model (women.js, media/f.*)
 const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86]},
  {sweater:[.012,.012,.015],hair:[.35,.33,.36],skin:[.72,.66,.62],trousers:[.014,.014,.017],shirt:[.9,.9,.92]},
@@ -600,26 +613,27 @@ function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='ope
  if(!outbound&&state==='play'&&inRun()&&!texted&&clock>1){texted=true;S13().phone.receiveScript('vera-altair')}
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=state!=='play'?0:to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
- p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;if(state!=='opening'&&state!=='boarding'){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
- const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
+ STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;if(state!=='opening'&&state!=='boarding'){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
+ const h0=p.h;STEER.turn(p,dt);   /* motion-player: capped, eased turn rate (was: heading chased the velocity at 11/s with no limit, 20 rad/s reversals) */
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
  for(const n of npcs){if(n.still){n.v=0;continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
-  if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
-  else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,n.lo,n.hi)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
+  // motion-npc-clubs: a walker keeps their own pace (NPC.pace), brakes to the end, turns round there by steps, and changes lane for Eli by steering along the heading, not sliding sideways
+  if(n.wait>0){n.wait-=dt;n.v=0;if(n.wait<1.7)NPC.turn(n,th,dt,{cap:2.2})}
+  else{const left=n.dir*(goal-n.y);n.v=max(0,n.v+clamp(min(n.sp||NPC.pace(n),sqrt(2*1.4*max(0,left)))-n.v,-2.2*dt,1.2*dt));let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;NPC.turn(n,atan2(clamp(lane,n.lo,n.hi)-n.x,n.dir*1.6),dt,{cap:1.4,k:3});n.x+=sin(n.h)*n.v*dt;n.y+=cos(n.h)*n.v*dt;if(left<.02){n.dir*=-1;n.wait=2.5;n.v=0}}}
  for(const c of chars)animate(c,dt);
  if(outbound&&state==='play'){
   const S=S13(),d=hypot(p.x-CAR.spot.x,p.y-CAR.spot.y);
-  aria.h+=angd(atan2(p.x-aria.x,p.y-aria.y),aria.h)*ease(4,dt);
+  aria.heed=p;NPC.face(aria,p,dt,{dead:.3});   // motion-npc-clubs: she looks at him, and turns to him by steps
   if(!S.busy&&!S.flag('dlg.leaving')&&(hypot(p.x-aria.x,p.y-aria.y)<3.7||d<1.65)){
    S.dialogue.play('leaving',{onLine:who=>aria.clip=who==='ARIA'?'talk':'stand'}).then(()=>aria.clip='stand');
   }
   // Ease away from Eli's center line so both speakers stay visible.
   if(S.dialogue.active){
    const toward=atan2(aria.x-p.x,aria.y-p.y);
-   p.h+=angd(toward,p.h)*ease(5,dt);
+   STEER.face(p,toward,dt,5);   // motion-player: at his standing rate, stepping (was eased with no cap)
    camYaw+=angd(toward-.48,camYaw)*ease(3,dt);
   }
   const near=!S.busy&&d<1.45&&p.x<PX;

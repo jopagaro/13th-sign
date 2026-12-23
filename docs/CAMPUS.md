@@ -19,10 +19,10 @@ One school, seen from nine places. Anything that shows the Academy, inside or ou
 ```
                                      N
       service lane  <──────────────────────────────────────────  from the drive (north fork)
-      y 47.5        arch x -10      kitchens x -26..9, y 37..44
+      y 47.5        arch x -10      kitchens x -26..-6, y 37..44
    ┌────────┐
    │ yard   │   ┌──────────┬───────────────────────┬──────────┐ y 42
-   │x-60..-34   │ Studies  │  Dining Hall (above)  │  Chapel  ├──────┐ y 35
+   │x-60..-34   │ Studies  │  Long Room (above)    │  Chapel  ├──────┐ y 35
    └────────┘   │ NW block │  north range          │ x 9..22  │      │
                 ├──────────┼───────────────────────┴──────────┤      │ y 23.6
                 │          │  C L O I S T E R                 │ Main │
@@ -49,10 +49,31 @@ The Academy has two gates to the outside world and two roads down the mountain. 
 
 | Gate | Where | The road beyond it | Who uses it |
 |---|---|---|---|
-| **Lodge Gate** | (0, -57), the foot of the student car park | The redwood lane south, the Academy gates on the lane (Keep Up's s 392), Summit Gas (s 545), Blackwood Pass and the city, Port Aurelia | Keep Up leaves by it on Friday at 11 PM; Going Home comes back by it at 3:30 AM and parks in the Porsche's bay |
-| **Front Gates** | 392 m east of Main's steps, at the end of the maple avenue (y = -5.8) | The bay road: Chapel Grade, the Elbows, down to Ellery Cove | The Regents leave by it on Saturday at 11 AM; Sagittarius comes back up it to the forecourt |
+| **Lodge Gate** | (0, -57), the foot of the student car park | The redwood lane south (390 m, falling 5 m), the Academy gates on the lane (Keep Up's s 392), Summit Gas (s 545), Blackwood Pass, Ascension Bridge and Port Aurelia | Keep Up (Friday 11 PM) and Libra leave by it; Going Home (3:30 AM), Virgo and Pisces' Long Way Home come back up it; the Sunday opening leaves by it for the Boatyards; Monday's gates are here |
+| **Front Gates** | The gate line at campus x 430.5: 392 m east of the foot of Main's steps (x 38.5), at the end of the maple avenue (y = -5.8) | About 250 to 400 m of road under the redwoods to **the fork**: the bay road (Chapel Grade, the Elbows, Hale Farm, down to Ellery Cove) and School Hill (down to the North Bay and Highway 1) | The Regents leave by it on Saturday at 11 AM (bay road); Sagittarius comes up School Hill to it at 7 PM; the Rivalry comes up the bay road and finishes 30 m outside it on Sunday; Capricorn goes out of it and down School Hill a minute later |
 
 The Porsche lives in the student car park, so a car going out the front first takes **the drive**: out of the Lodge Gate, left at once off the lane (the lane goes on south to the city), east along the outside of the car park wall (y -64.9), north up x 52.8 through faculty parking, along the east front and round on to the avenue. `DRIVE` in `../routes/regents/route.js` is that shape; the Regents' opening drives it. The fork outside the Lodge Gate is where the two roads part.
+
+**Both gates look the same on every page** (fix-approaches, 23 Dec 2026):
+
+- **The Front Gates** are one builder, `../routes/shared/gates.js` `GATES.front()`, called by the Regents, the Rivalry, Sagittarius and Capricorn (the last two through `../routes/keep-up/academy.js` `avenue()`). Two dressed-stone piers 2.2 m square, 16.2 m apart centre to centre, 4.3 m to the moulded cap, an iron lantern on each to 7 m; the board REDWOOD ACADEMY on both faces of each pier; a stone wing wall with iron railings and gilt tips curving back from each pier; the iron leaves standing **open into the grounds**, folded back along the avenue. No lines are painted inside the gates; the double yellow starts at the gate line. No white rail along the avenue.
+- **The Academy gates on the lane** (Keep Up's s 392, the estate's south gate; `../routes/keep-up/pass.js`, copied in `going-home/school.js` and `virgo/school.js`, and in KROAD) are the same design, 15.2 m apart, and their leaves also open **inward**, up the lane towards the school (they used to open out onto the public road).
+- **The Lodge Gate** is one builder (`schoolGrounds()`), used by every page that shows it, and the walked school draws the same piers (±3.3 m) and leaves.
+
+**Where the pages put the Front Gates.** The avenue is 392 m on every page. Sagittarius and Capricorn lay it straight east on y = -5.8, so their gate line stands at (430.5, -5.8) (Sagittarius anchors at 427.2; the 3.3 m difference is inside its finish). The Regents and the Rivalry drive it as their race line: their road leaves the forecourt east, eases 34° left after 130 m and back 42° right through the gates, so set down by their own school their piers stand at (402, 92) and (410, 77). Nobody sees both at once; on the world map draw the avenue with the Regents' curve. Just outside the gates the road bends right (Regents' s 330..450); Capricorn's road out now makes the same bend (`route.js` LANE, `[-4250, -4130, 42]`), so the Rivalry's way in and Capricorn's way out are one road.
+
+**The fork.** Going out, the road forks under the redwoods: **School Hill on the left** (north, down to the North Bay), **the bay road on the right** (east and down to Ellery Cove). In the gore stands a white fingerpost with three dark green arms, gilt letters: REDWOOD ACADEMY (back to the gates), ELLERY COVE · THE BAY ROAD, NORTH BAY · SCHOOL HILL · HIGHWAY 1 (`GATES.line`, `GATES.pave`, `GATES.sign`, words by `GATES.paint`). Each page paves the road it does not take for 60 to 70 m, and keeps trees and rails off it (`GATES.near`). The one exception is Sagittarius: its race line comes up School Hill from the south-east and turns *left* for the gates, so there School Hill joins from the right going out; the bay road goes on east from the gates' line.
+
+| Page | Its road | The fork | The stub drawn |
+|---|---|---|---|
+| The Regents (Sat 11 AM) | the bay road, out | s 735, 379 m out, where the road turns right down to the Elbows (`land.js` FORK) | School Hill, straight on, on the left; sign rows 16, 17 (the sign picture is 18 rows now) |
+| The Rivalry (Sun 4:30 PM) | the bay road, in | Saturday's s 735, the same place | School Hill, as on the Regents |
+| Capricorn (Sun 5:05 PM) | School Hill, out | `M.fork`, 265 m out: it turns left | the bay road, straight on, on the right; sign rows 14, 15 |
+| Sagittarius (Sat 7 PM) | School Hill, in | s 9200, 240 m out: a T; School Hill comes up and turns left for the gates | the bay road, on from the gates' line and bearing away east; sign rows 11, 12 |
+
+**Heights.** The Front Gates stand about 260 to 270 m up: 259.7 m on the Regents and the Rivalry (255 m above the Cove), 270 m on Capricorn (`SCHOOLHILL`). Sagittarius is the exception, at 161 m (136 m above its North Bay road): its race line climbs School Hill in 1.3 km, and 270 m would need 19% grades, so it is left as it is. The Lodge Gate and the lane are level with the car park; Keep Up's lane drops 4.9 m to its gates.
+
+**Still different, on purpose.** Capricorn's avenue inside the gates is straight (the Rivalry's eases 34°); from Capricorn's start the school stands straight up the avenue, from the Rivalry's finish about 14° to the right. Sagittarius' School Hill, by its race line, arrives from the south-east of the gates in its own frame, so its fork is the mirror of the others (above). The overlay of every page's road on this plan is `polish/shots/approaches/approaches.png` (before and after).
 
 ## Buildings
 
@@ -60,18 +81,18 @@ Floor numbers are American: the first floor is the ground floor.
 
 | Building | Footprint (x, y) | Floors | Wall top / ridge | Windows and character |
 |---|---|---|---|---|
-| **North Hall** (boys) | -34.5..-22, -20..20 | 3: z 0, 4.3, 7.7 | 11.4 / 17.1 | Quad face: 8 bays at y ±4.7, ±9, ±13.3, ±17.6, stone-mullioned, with a porch in the middle (4.5 m deep arch, oak doors at x -22, y 0). Three gables. Three brick chimney stacks |
+| **North Hall** (boys) | -38..-22, -20..20 (16 m deep: the rooms on its west side need it; the road models still draw 12.5 m, which no road can see) | 3: z 0, 4.3, 7.7 | 11.4 / 17.1 | Quad face: 8 bays at y ±4.7, ±9, ±13.3, ±17.6, stone-mullioned, with a porch in the middle (4.5 m deep arch, oak doors at x -22, y 0). Three gables. Three brick chimney stacks |
 | **Main**, quad side | 22..34.5, -20..20 | hall height (to z 7.8), teaching floor over it at z 8.1 | 12.2 / 15.3 | Three tall pointed windows each side of the tower; above them five classroom windows each side, 1.4 x 2.25 m, sill z 9.15; buttresses with pinnacles |
 | **Main**, east front | 22..34.5, -35.1..35.1 | 3: z 0.4, 4.3, 8.1, and dormers | 12.1 / 15.2 | 13 bays of 5.4 m, the tower is the middle one. Two sashes a floor in each bay: 78 windows. The 4th bay each side of the tower stands 1.65 m forward. A dormer in every bay, a chimney in every second one |
 | **Clock tower** | quad face x 20.4, 8.4 wide below z 13; east face x 35.2 | - | see below | West door to the quad, east door to the forecourt, a passage between them |
-| **North range** | -22..8.8, 20..33 | cloister, hall above | 11.0 / 16.0 | Ten cloister arches 4.4 m apart; seven big mullioned windows above at z 6.3 |
-| **Chapel** | 8.8..22, 20..42 | one tall space | 11.6 / 19.8 | Gable to the quad with the rose window (2.1 m radius, centre z 10.9); turrets either side |
+| **North range** | -22..8.8, 20..30.5 | cloister and the Dean's row (offices) on the ground floor; the Long Room above | 11.0 / 16.0 | Ten cloister arches 4.4 m apart; seven big mullioned windows above at z 6.3. Pembroke's office is in it (x -9.3..-3.9, y 23.8..30.2) |
+| **Chapel** | 8.8..22, 20..42 | one tall space, organ loft over its south end | 11.6 / 19.8 | Gable to the quad with the rose window (2.1 m radius, centre z 10.9); turrets either side. **Walkable** (`../opening/wing/chapel.js`): door at the cloister's east end (11, 23.6) |
 | **North-west block** (study hall, languages) | -34.5..-22, 20..33 | 2 | 8.0 / 12.0 | Joins North Hall to the north range. Tall white sashes on its west side |
 | **Gatehouse** | -5.2..5.2, -28.7..-19.3 | arch, two floors over it | 12.2, corner turrets to 16.8 | Arch 4 m wide, 2.5 m to the springing, 5.2 m to the top. Setts underfoot. School arms over both faces |
-| **Masters' wing** | -22..-4.4, -28..-20 | 2 | 7.9 / 12.4 | 4 bays each face |
-| **Carrow House** (the Regents) | 4.4..22, -28..-20 | 2 | 7.9 / 12.4 | 4 bays each face, single rooms |
+| **Masters' wing** | -22..-5.2, -28..-20 | 2 | 7.9 / 12.4 | 4 bays each face. Ground floor: the masters' common room and studies. Upper floor: Carrow House's west rooms |
+| **Carrow House** (the Regents) | ground floor 5.2..22, -28..-20; upper floor the whole south range, x -20..20 | 2 | 7.9 / 12.4 | 4 bays each face, single rooms. Its door is at (11, -20). Its upper corridor runs over the gatehouse arch (the common room) and the Masters' wing |
 | **Lodge** | 9.2..14.9, -56.9..-51.6 | 1 | 3.2 / 5.9 | The porter's cottage by the Lodge Gate; lit all night |
-| **Kitchens** | -26..9, 37..43.8 | 1 | 4.6 / 7.4 | Lean-to slate roof, two louvred vents, one tall flue |
+| **Kitchens** | -26..-6, 37..43.8 (the Kitchen Court x -26..9, y 30.5..37 in front of them; a carriageway x -6..8 north to the service lane) | 1 | 4.6 / 7.4 | Lean-to slate roof, two louvred vents, one tall flue |
 | **Whitcombe House** (girls) | -76.5..-60.5, -12..14 | 2 | 7.3 / 11 | Across the west lawn, 26 m from North Hall. Seen only from North Hall's west side |
 | **Athletic Building** | -70..-40, -66..-40 | 2 | 8.0 / 11 | 1960s wing on a brick base. Not in any scene yet |
 
@@ -87,7 +108,7 @@ Floor numbers are American: the first floor is the ground floor.
 | Lantern: brick, stone corner posts, a lit window each side | 20.7 to 22.8 | 2.7 m square |
 | Pyramid cap, gilt finial | 23.0 to 27.5 | 3.7 m |
 
-It stands **27.5 m** to the finial. The redwoods (30 to 45 m) are taller. It has no spire, no battlements and no pinnacles above the roof line.
+It stands **27.5 m** to the finial. The redwoods round the school (old coast redwoods, 55 to 90 m, bare for half their height) are far taller. It has no spire, no battlements and no pinnacles above the roof line.
 
 **What the clock says.** It is never wrong.
 
@@ -127,8 +148,10 @@ Founded **1887** everywhere: gate plates, classroom portrait, boards. Arms: gold
 - **Forecourt:** in front of the east steps, x 36 to 62, low balustrades either side.
 - **Lodge Gate** (0, -57): the iron pair at the bottom of the car park, 5.8 m wide, under an arch of iron with the crest. The leaves **stand open**, swung into the car park a little past square, on every page (the quad, Keep Up, Going Home, the Regents). Outside it the redwood lane runs south to the city: Keep Up starts on it 8 m outside the gate, and Going Home comes back up it. It is not the way to the Front Gates; the drive leaves the lane at once to the east (see "The two ways out").
 - **Car park walls:** brick, 2.5 m, stone cap. There is a plank door in each side wall at y -42.1, where the hedge is broken: the west one to the Athletic Building, the east one to the forecourt and faculty parking.
+- **Service gate** (Monday, `../opening/monday/patch.py`): the west wall's opening at y -42.5 has a pair of plain iron leaves, 2.4 m between the piers, where the plank door is on other days. Mr. Briggs unlocks it on Monday morning; a car reaches it from the Lodge Gate fork round the outside of the car park. It is not the service lane behind the kitchens (that one runs from the drive's north fork).
 - **Lamps:** one pattern. Black iron post 3.9 m high with a four-sided lantern. On walls, the same lantern on a bracket. Positions in the quad are in `layout.js` and `scene.js`.
-- **Quad trees:** three redwoods, at (-11, 10.6), (11.6, -9.8) and (11.2, 10.8), 23, 20 and 15 m.
+- **Quad trees:** three redwoods, at (-11, 10.6), (11.6, -9.8) and (11.2, 10.8), 28, 25 and 19 m, bare to about a third of their height.
+- **The forest:** the school stands in old coast redwoods, 55 to 90 m, three or four deep out to about 110 m, on redwood duff with sword ferns and sorrel. Outside the Lodge Gate the lane runs south between them (6.6 m, pale kerbs, no centre line), the drive goes east along the car park wall (y -59.3 to -66.2) and north at x 49.6..56.2, and a gravel track runs round the west wall to the service gate (`courtyard/scene.js`).
 - **Service lane:** leaves the drive at the north fork, 7 m wide between brick walls, runs west behind the chapel and the kitchens, through the arch (sign: KITCHENS), to the yard.
 
 ## What is behind which windows
@@ -139,15 +162,92 @@ Founded **1887** everywhere: gate plates, classroom portrait, boards. Arms: gold
 | Room 207 (`../room`) | Second floor, west side, about (-35, -14.5). Its window wall is the west wall | **The west lawn and the redwoods.** No tower, no quad. Moonlight comes over the roof late at night, so light on the floor but no moon's disc |
 | Lobby and stairs (`../opening/lobby.js`) | First floor, behind the porch | Front doors open on (-22, 0) |
 | English, Room 12 (`../classroom`) | **Main, third floor**, north of the tower, over the Great Hall. See "The teaching floor" | **West over the quad:** lawns below, the front of North Hall opposite, redwoods and the ridge above its roof |
-| Library | Main, first floor, south of the tower: x 22.4..34.1, y -19.6..-4.4, floor z 0.3, 7.5 m high, gallery at z 3.9. Door from the entrance hall at (31.5, -4.2) | West through three tall pointed windows at y -17.37, -12.10, -6.83 (2.7 m wide, z 2.2..7.9) to the quad; east through the front's sashes to the forecourt |
-| Great Hall | Main, quad side, north of the tower | The quad |
+| Library | Main, first floor, south of the tower: x 22.4..34.1, y -19.6..-4.4, floor z 0.3, 7.5 m high, gallery at z 3.9. Doors from the stair hall, under the stair's corner landing, at (27.65, -4.36) | West through three tall pointed windows at y -17.37, -12.10, -6.83 (2.7 m wide, z 2.2..7.9) to the quad; east through the front's sashes to the forecourt |
+| Great Hall | Main, north of the tower: x 22.4..34.1, y 4.4..19.6, floor z 0.3, ceiling 7.8. Double doors from the stair hall at (24.7, 4.36). The school's dining and assembly hall: dais and high table at the north end, minstrels' gallery over the south end | West through three tall pointed windows (y 6.83, 12.1, 17.37) to the quad; east through the front's sashes to the forecourt |
 | Main stair | Inside the tower; the great window over the west door (z 6.9) lights it | The quad, from the top landing |
-| Headmaster's study | Main, second floor, behind the tower, over the entrance hall | The forecourt and the avenue |
+| Entrance hall | Main, x 28.8..34.3, y -4.2..4.2, through the arch under the stair's east flight. Porter's desk, founder's portrait, war memorial, School Office hatch, the HEADMASTER door; the front doors to the forecourt are locked | The forecourt, through the fanlight and side lights |
+| Headmaster's study | Main, second floor, over the entrance hall; its stair is behind the HEADMASTER door (not walked yet) | The forecourt and the avenue |
 | Other classrooms | Main, third floor both sides of the tower, and the rooms of the east front | Quad or forecourt |
-| Dining Hall | Over the cloister, the seven big windows | The quad |
-| Chapel | Behind the rose window; door at the east end of the cloister (11, 23.6) | - |
+| Long Room | Over the cloister, the seven big windows (it was the dining hall; meals are now in the Great Hall). Exams and prep | The quad |
+| Chapel | x 8.8..22, y 23.6..42; door at the east end of the cloister (11, 23.6); organ loft over the antechapel, stair on its south side | Rose window over the loft (south, the quad's side); a great five-light window over the altar (north); stained lancets in the sanctuary |
+| Pembroke's office | North range, ground floor: x -9.3..-3.9, y 23.8..30.2; his door (-6.6, 23.6) and a side door (-7.95, 23.6) in the cloister | **North over the Kitchen Court**, where a car can come round by the service lane (the Porsche "under the window" on Sunday) |
+| Carrow House | Ground floor (lobby, stairs) behind its door at (11, -20); upper corridor along y -24 from x 20 to -20 | North side over the quad (the common room, over the arch, sees the cloister and chapel); south side over the car park |
 | Clock room | Behind the dials, up the tower stair | - |
 | Service corridor | Under the kitchens, the north-west block and North Hall: from the yard's back door (about -34, 45) to the foot of North Hall's stairs | - |
+
+## Inside, floor by floor (the plan, 23 December 2026)
+
+The drawing is `polish/shots/school-2/school-layout.png` (made by `polish/tools/school2/plan.py`; git-ignored, re-run it after a change here). Each walked interior is its own scene joined to the quad at a real door (`../opening/shell.js` `doorway()`), so this table is the rule: **every door leads where it says, from every day's scene.**
+
+### The doors of the quad, and what is behind them
+
+| Door (campus) | In the wall of | Leads to | Walked on |
+|---|---|---|---|
+| Porch, oak pair (-22, 0) | North Hall | The lobby: boot room, coats and kit, the house phone; the main stairs up to the second floor | Every day |
+| Service door (-22, -13.3), wall lantern | North Hall | Boot passage to the foot of the main stairs | Friday 3:30 AM, Saturday night (`service-entrance`, `sat-home`); shut otherwise |
+| Green door (-22, -17.6) | North Hall | The back stair, up to the south end of the second-floor corridor, a few steps from Room 207 | By day once Theo has shown it (Friday 3:45 PM on), Saturday, Sunday morning |
+| Tower west door (20.4, 0) | Main | The stair hall in the tower's foot (pigeonholes, the clock, Tucker's corner); from it: the **library** (27.65, -4.36), the **Great Hall** (24.7, 4.36), the **entrance hall** through the arch under the east flight (28.4, 0), and the stair up to the third floor | By day (Friday afternoon, Saturday morning, Monday) |
+| Chapel door (11, 23.6) | Cloister, east end | The **chapel**: antechapel under the organ loft, screen, stalls, sanctuary; the loft by its stair | By day, as the tower door |
+| Pembroke's door (-6.6, 23.6) and side door (-7.95, 23.6) | Cloister | Pembroke's office (Dean of Students), the Dean's row of the north range | Sunday morning |
+| Carrow door (11, -20) | South range | Carrow House: lobby and stairs, then the upper corridor | Saturday Black Tie |
+| Gatehouse arch (0, -24) | South range | The student car park, the Lodge Gate (0, -57) and the lane | Always open |
+| Lodge door (9.2, -53.1), car park side doors (±15, -42.1) | Lodge, car park walls | The porter's cottage; the Athletic Building path (west, Monday's service gate) and faculty parking (east) | Shut |
+| Front doors (34.5, 0) | Main's east front | The forecourt | Locked (a card says to use the quad door) |
+
+### Main (the clock tower's building)
+
+```
+ y 35 ┌──────────────────────────┐
+      │ Main north: staff room,  │   (shut)
+      │ Bursar                   │
+ y 20 ├──────────────────────────┤   kitchens' door (shut) in the north wall
+      │ dais · high table        │
+      │ GREAT HALL               │   z .3 .. 7.8, three pointed windows west, sashes east
+      │ (dining + assembly)      │   Room 12 and the corridor are above it, z 8.1
+      │ minstrels' gallery over  │
+ y 4.4├──[doors 24.7]────────────┤
+quad  │ TOWER     │ ENTRANCE     │   front doors x 34.5 (locked)
+door ►│ STAIR     ◄arch  HALL    │   porter, founder, war memorial,
+x20.4 │ 45 steps  │ HEADMASTER ▪ │   School Office hatch (shut)
+ y-4.4├──[doors 27.65]───────────┤
+      │ LIBRARY, two storeys,    │   gallery z 3.9 on the east side, stair along the south wall
+      │ gallery east             │
+ y-20 ├──────────────────────────┤
+      │ Main south: classrooms   │   (shut)
+ y-35 └──────────────────────────┘
+       x 22                x 34.5
+```
+
+- **Second floor (z 4.3):** the library's gallery (z 3.9), the Great Hall's minstrels' gallery, the Headmaster's study over the entrance hall (behind the HEADMASTER door; not walked yet).
+- **Third floor (z 8.1):** the corridor (x 22.45..33.8, y 4.6..6.8) with its bay, Room 12 (English) north of it, Rooms 9–11 east of it (shut), glazed doors to the east front (shut); the classrooms over the library (shut). The stair's top landing is at its west end.
+- **The clock room** (z 13..18.3, behind the dials) and the lantern are up a ladder from the third floor: not walked yet.
+
+### North Hall (boys)
+
+- **Ground floor:** the porch and the lobby behind it (boot room, pegs, the house phone, a bike); the main stairs at its back; the boot passage from the service door to the stairs' foot; the back stair at the south end behind the green door. The day room (the old door to English in the lobby) is shut.
+- **Second floor** (`../dorm`): one corridor north to south, x -32.3..-28.7. West side: 201, 202, 203, the common room (y -3..-11, looks west to Whitcombe House), 207 (Eli and Theo), 209. East side: 204, 205, 206, 208, 210. The main stair comes up at the north-east, the back stair at the south end.
+- **Third floor:** rooms 301–310 (Gus in 302). Not walked.
+- **Its look:** worn honey oak, off-white plaster, navy doors and curtains with old gold, team photos, posters, sticks, balls, boots and kit bags, socks on the radiators; a boys' common room (sagging sofa, television, dartboard, pizza box).
+
+### The south range: the Masters' wing, the gatehouse and Carrow House
+
+- **Ground floor**, west to east: the Masters' wing (common room and studies), the gatehouse arch, Carrow House's lobby and stairs (door at (11, -20)).
+- **Upper floor: Carrow House**, the whole length of the range. The corridor runs east to west along y -24 from the stair landing (x 20) to x -20: rooms 1–3 and 7, 9 on the quad side, 4 (Fitz), 5, 6, 8, 10 on the car park side; the **common room over the gatehouse arch**, its windows north over the quad to the cloister and the chapel. (In the walked scene the hall scene stands in for it, so this is the frame its windows are drawn in: hall (x, y) is campus (20 - y, -24 + x).)
+- **Its look:** dark mahogany panelling to the picture rail, a dark green frieze, a dark coffered ceiling, an oxblood runner, mahogany doors with brass numbers, deep green leather, oil portraits of old Carrow men under brass picture lights, low lamps and pools of light.
+
+### The north range and the chapel
+
+- **North range, ground floor:** the cloister (y 20..23.6), then the **Dean's row** behind it: the Dean's offices with **Pembroke's office** (x -9.3..-3.9, y 23.8..30.2) and the Bursar to the east. Their windows look north over the **Kitchen Court** (x -26..9, y 30.5..37), which the service lane reaches by a carriageway beside the kitchens.
+- **North range, upper floor:** the **Long Room** (the old dining hall), seven big windows to the quad. Not walked.
+- **Chapel** (`../opening/wing/chapel.js`, in the wing scene): antechapel and organ loft (z ≈ 4.8) over its south end, under the rose window; an oak screen; collegiate stalls facing across the aisle; brass eagle lectern, font, house banners (North Hall, Carrow, Whitcombe), memorials; the sanctuary and a great window at the north end.
+
+### Outside the ring
+
+- **Whitcombe House** (girls; sage and cream; x -76.5..-60.5) across the west lawn: seen from North Hall's west windows only.
+- **Kitchens** (x -26..-6, y 37..43.8), the Kitchen Court, the service yard (x -60..-34) and the service lane: not walked.
+- **Athletic Building** (x -70..-40, y -66..-40) and the playing fields beyond it: not built. Its path leaves the car park by the west side door.
+
+These are the next places for missions: the clock room, the Long Room, the Masters' common room, the Headmaster's study, the kitchens and the Athletic Building.
 
 ## The teaching floor, and Friday afternoon's walk
 
@@ -212,13 +312,13 @@ Open ground the player can already walk on (from `scene.js`; do not change it):
 | Gatehouse passage | -1.75, -29.5, 1.75, -18 |
 | Car park | -14.6, -56.55, 14.6, -28.35 |
 
-Doors that exist in the walls and could be opened later: the porch (-22, 0); the tower's west door (20.4, 0); the cloister doors at (-6.6, 23.6) into the north range and (11, 23.6) into the chapel; the car park's side doors at (±15, -42.1); the Lodge door (9.2, -53.1).
+Doors in the quad's walls (all are listed with what they lead to in "Inside, floor by floor"): the porch (-22, 0); the service door (-22, -13.3); the green door (-22, -17.6); the tower's west door (20.4, 0); the chapel door (11, 23.6); Pembroke's two doors (-6.6 and -7.95, 23.6); Carrow's door (11, -20). Still shut on every day: the car park's side doors at (±15, -42.1) (the west one is Monday's service gate), the Lodge door (9.2, -53.1).
 
 Places with room for something to happen: the four lawns (about 13 x 11 m each); the paving round the armillary; the tower steps; the seven benches (four on the cross paths, three in the cloister); the notice board in the cloister; the Lodge's lit window; the turning circle; Eli's parking space.
 
 **Three ways back in at night**, all of which fit the plan:
 
-1. **Service lane:** arch, yard, back door, service corridor, North Hall's cellar stairs. This is how Friday ends: Going Home parks the Porsche in its bay and Eli walks from the car park to the service door. No windows look at it but the kitchen's.
+1. **The service door** (-22, -13.3), in North Hall's quad face, three bays south of the porch, under its own wall lantern. Behind it a short boot passage runs to the foot of the main stairs. This is how Friday ends: Going Home parks the Porsche in its bay, Eli walks through the gatehouse arch, turns left and goes in by it (Darius's shoe holds it open). It is drawn on every day, shut and locked except that night. (The green door at (-22, -17.6), the back stair's, is a different door: by day it is the shortcut up to the corridor by Room 207.)
 2. **Car park wall and cloister:** west door of the car park (-15, -42.1), round the outside of North Hall to the north-west block, in by a study hall window (first floor, west side), through the cloister's west end. Passes under Room 207.
 3. **Through the quad:** gatehouse, then the hedges. The dark line is along the foot of the Masters' wing and North Hall. The stair window in the tower and the landing window in North Hall both look at it.
 

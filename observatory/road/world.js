@@ -3,21 +3,28 @@
 // the right, the stone houses across the road, Tripp's car still at the kerb ahead) west along the street, right at its end onto the old state road,
 // up through the last houses and the woods in four long legs and three hairpins, fog coming in off the sea below, through the upper gate to the
 // summit, where the white dome is. Marina's silver car (Aria's model painted silver, as on the Elysium page) leads; Eli's red 911 follows.
+// fix-sunday (the atlas): Elysium is at the Marina in the city, so the street's end turns onto the approach to Ascension Bridge, across the
+// strait in the fog, off at Ascension Head at its north end, then up the old state road (the road Capricorn comes down at 6:20).
 // The line: s in metres, 0 at Eli's car at the kerb. Heading is 0 north, + to the right; x across the road, + to the right.
 const {ceil}=Math;
 const MARINA_SILVER=paintFinish([.55,.56,.58],{flake:.5,rims:'silver',chrome:true});
-const PLAN=[['s',290],['c',34,0],['s',200],['c',50,70],['s',260],['c',55,-70],['s',300],['c',55,70],['s',280],['c',55,-70],['s',240],['c',50,0],['s',450]];
+const LB=2200;                                          // fix-sunday: the bridge and its approaches, put in before the climb
+const PLAN=[['s',290],['c',34,0],['s',200+LB],['c',50,70],['s',260],['c',55,-70],['s',300],['c',55,70],['s',280],['c',55,-70],['s',240],['c',50,0],['s',450]];
 const roadStart=-60,track=[],HD=[];
-const STREET_END=230,CLIMB=262,G=1909;                 // the street ends where the road turns right; the climb begins; the upper gate
+const STREET_END=230,CLIMB=262+LB,G=1909+LB;
+// the bridge (fix-sunday): the ramp up from the Marina (r0 to d0), the deck at DZ, the towers t1, t2 (a 1300 m main span), the deck's end at the
+// headland (d1); the shores of the strait under it, sh0 (the city's) and sh1 (Ascension Head's)
+const BR={r0:300,d0:900,t1:1000,t2:2300,d1:2420,sh0:860,sh1:2380},DZ=44;
+const bridgeZ=s=>s<BR.r0?0:s<BR.d0?DZ*sm(BR.r0,BR.d0,s):DZ+3*sin(PI*clamp((s-BR.t1)/(BR.t2-BR.t1)));                 // the street ends where the road turns right; the climb begins; the upper gate
 const finish=G+18;
 {let h=-PI/2,was=-90,p=[60,-9.15];const turn=[];
  for(const it of PLAN){if(it[0]==='s'){for(let i=0;i<it[1];i++)turn.push(0);continue}const [,L,to]=it,d=(to-was)*PI/180;was=to;for(let i=0;i<L;i++){const t=(i+.5)/L;turn.push(d/L*2*sin(PI*t)**2)}}
  // heights: the street is level; then up about a tenth, gentler round the hairpins, level again at the gate and the top
- const hp=[];let z=0;for(let i=0;i<turn.length;i++){const s=roadStart+i,bend=abs(turn[i])>.004?1:0;
+ const hp=[];let z=DZ;for(let i=0;i<turn.length;i++){const s=roadStart+i,bend=abs(turn[i])>.004?1:0;
   const g=sm(CLIMB-20,CLIMB+40,s)*(1-sm(G-70,G-20,s))*(bend?.055:.105)*(.9+.12*sin(s*.011));hp.push(z);z+=g}
  // a little smoothing so the grade changes softly in and out of the hairpins
  const hz=hp.map((_,i)=>{let a=0,n=0;for(let j=-14;j<=14;j++){const k=clamp(i+j,0,hp.length-1);a+=hp[k];n++}return a/n});
- for(let i=0;i<turn.length;i++){h+=turn[i];track.push([p[0],p[1],roadStart+i<CLIMB-40?0:hz[i]]);p=[p[0]+sin(h),p[1]+cos(h)]}
+ for(let i=0;i<turn.length;i++){h+=turn[i];track.push([p[0],p[1],roadStart+i<CLIMB-40?bridgeZ(roadStart+i):hz[i]]);p=[p[0]+sin(h),p[1]+cos(h)]}
  for(let i=0;i<track.length;i++){const a=track[max(0,i-1)],b=track[min(track.length-1,i+1)];HD.push(atan2(b[0]-a[0],b[1]-a[1]))}
  for(let i=1;i<HD.length;i++){while(HD[i]-HD[i-1]>PI)HD[i]-=TAU;while(HD[i]-HD[i-1]<-PI)HD[i]+=TAU}}
 const roadEnd=roadStart+track.length-1,TOPZ=track[G-roadStart][2];
@@ -32,15 +39,15 @@ const HALF=s=>s>G+2&&s<G+26?11.3:paved(s)-.75;
 // the obs page's frame: (x,y) there is (s,x) here, the gate at (20,-31): at(G+y+31, x-20)
 const OBS=(x,y,z=0)=>at(G+y+31,x-20,z);
 // fog: clear in the city, thickening up the hill, thick at the top
-const fogAt=s=>sm(CLIMB+200,G-260,s)*(1-.8*sm(G-150,G-10,s));     // into the fog in the upper woods, and out above it at the gate: by two it fills everything below
-const AIR=s=>{const f=fogAt(s)**.6;return [mix(760,120,f),mix(.062,.15,f),mix(.066,.155,f),mix(.094,.18,f)]};
+const fogAt=s=>max(sm(CLIMB+200,G-260,s)*(1-.8*sm(G-150,G-10,s)),.78*sm(BR.r0,BR.d0-200,s)*(1-sm(BR.d1-80,BR.d1+160,s)));   // fix-sunday: and on the bridge, the fog through the Gate     // into the fog in the upper woods, and out above it at the gate: by two it fills everything below
+const AIR=s=>{const f=fogAt(s)**.6;return [mix(760,130,f),mix(.085,.19,f),mix(.092,.20,f),mix(.13,.24,f)]};   // fix-sunday: a moonlit grey-blue, so trunks and towers stand dark against it (was near black)
 const ROUTE={id:'pisces-road',title:'PISCES',place:'The Observatory Road',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'S U N D A Y   1 0 : 5 0   P M',length:finish,
  mode:'cruise',dest:'The Observatory',people:true,
  // Eli at the wheel in the clothes he wears at Elysium and the observatory (the kit's eli, Eli_Night); Marina at hers (castkit/race.py rd_marina); Tripp's car at the kerb (v10, as on the Elysium page)
  parked:[{mesh:'v10'}],
  opponents:[{name:'Marina',kind:'car',mesh:'aria',driver:'rd_marina',color:MARINA_SILVER,pace:.66,lane:1.75,amp:.15,grid:[21,1.95]}],
  startX:3.7,flyby:0,music:.3,corner:640,half:s=>HALF(s),park:{from:G+7,to:G+19,x:[-8.9,-4.6]},air:s=>AIR(s),sight:60,
- sections:[[0,'Elysium'],[STREET_END,'The Old State Road'],[CLIMB+380,'The Woods'],[G-90,'The Upper Gate']]};
+ sections:[[0,'Elysium'],[STREET_END,'Ascension Bridge'],[BR.d1,'Ascension Head'],[CLIMB+60,'The Old State Road'],[CLIMB+380,'The Woods'],[G-90,'The Upper Gate']]};
 // the run's talk (../../routes/road-story.js reads it): Charlie's texts on the way up, behind her tail lights. Only ids: the lines are in ../../writing/sunday
 if(window.Sign13Data){Sign13Data.road=Sign13Data.road||{};Sign13Data.road['pisces-road']=Sign13Data.road['pisces-road']||{title:'Pisces',note:'Behind Marina, up to the observatory.',at:[{s:CLIMB+330,texts:'sun-chair'}]}}
 
@@ -54,16 +61,18 @@ const NEAR=(()=>{const B=new Map(),C=24,key=(x,y)=>floor(x/C)+','+floor(y/C);
 const SAMP=[];for(let s=CLIMB-60;s<=ROADVIS;s+=8)SAMP.push(at(s));
 const hash2=(x,y)=>{const h=sin(x*127.1+y*311.7)*43758.5453;return h-floor(h)};
 const vnoise=(x,y)=>{const i=floor(x),j=floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return mix(mix(hash2(i,j),hash2(i+1,j),u),mix(hash2(i,j+1),hash2(i+1,j+1),u),v)};
-const CITYZ=-6;
+const CITYZ=-6,SEAZ=-9,SHY=[at(BR.sh0)[1],at(BR.sh1)[1]];
 function groundZ(x,y){
  const [d0,z0,s0]=NEAR(x,y,96);
- if(s0<CLIMB-40&&d0<70)return -.3;                             // the city: under the street and its houses
+ if(y>SHY[0]+30*sin(x*.013)&&y<SHY[1]+40*sin(x*.009+1))return SEAZ;  // fix-sunday: the strait under the bridge
+ if(s0<BR.sh0&&d0<70)return -.3;                             // the city: under the street and its houses
+ if(s0<BR.sh0)return -.3+(14+10*vnoise(x*.012,y*.012))*sm(90,420,d0);   /* fix-sunday: the Marina's flat land, the city's hills rising gently behind (the climb's heights stood here as black walls along the ramp) */
  let a=0,w=0;for(const p of SAMP){const d=hypot(p[0]-x,p[1]-y),k=1/(d*d+60)**2;a+=p[2]*k;w+=k}
  let z=a/w;const far=s0>G-30?sm(14,150,d0):sm(40,240,d0);z=mix(z,CITYZ,far)+(vnoise(x*.03,y*.03)-.5)*7*sm(8,40,d0)*(1-far);
  if(d0<6.8)return z0-.32;                                      // the shoulder
  const bank=sm(6.8,13,d0);return mix(z0-.32,z,bank)}
 const TER={x0:-560,y0:-300,n:8,W:0,H:0,z:null};
-{TER.W=ceil((360-TER.x0)/TER.n);TER.H=ceil((1520-TER.y0)/TER.n);TER.z=new Float32Array((TER.W+1)*(TER.H+1));
+{TER.W=ceil((360-TER.x0)/TER.n);TER.H=ceil((1520+LB-TER.y0)/TER.n);TER.z=new Float32Array((TER.W+1)*(TER.H+1));
  for(let j=0;j<=TER.H;j++)for(let i=0;i<=TER.W;i++)TER.z[j*(TER.W+1)+i]=groundZ(TER.x0+i*TER.n,TER.y0+j*TER.n)}
 const terZ=(x,y)=>{const u=clamp((x-TER.x0)/TER.n,0,TER.W-.001),v=clamp((y-TER.y0)/TER.n,0,TER.H-.001),i=floor(u),j=floor(v),f=u-i,g=v-j,W=TER.W+1,Z=TER.z;
  return mix(mix(Z[j*W+i],Z[j*W+i+1],f),mix(Z[(j+1)*W+i],Z[(j+1)*W+i+1],f),g)};
@@ -116,8 +125,10 @@ void main(){
  else if(k==22){emit=co;alb=vec3(0.);}
  else if(k==23){alb=vec3(0.);}
  // the light: a little from the city's glow under the fog and the stars; the lamps; the two cars' head lamps
- vec3 amb=vec3(.07,.085,.125)*(.55+.45*N.z)+vec3(.04,.028,.016)*(1.-abs(N.z))*(.6+.4*max(0.,-N.z+.3));
- if(flat_>.5)amb=vec3(.07,.085,.11);
+ vec3 amb=vec3(.095,.11,.16)*(.55+.45*N.z)+vec3(.04,.028,.016)*(1.-abs(N.z))*(.6+.4*max(0.,-N.z+.3));
+ if(flat_>.5)amb=vec3(.09,.105,.14);
+ /* fix-sunday: moonlight from high in the south-west, cool, so trunks, banks and rails read in the woods */
+ amb+=vec3(.13,.15,.21)*(flat_>.5?.45:max(dot(N,normalize(vec3(-.35,-.45,.82))),0.));
  vec3 L=amb;vec3 V=normalize(eye-w);
  for(int i=0;i<${NL};i++){if(i>=nl)break;vec3 l=LP[i].xyz-w;float r2=dot(l,l),R=LP[i].w;if(r2>R*R)continue;float a=1.-r2/(R*R);a=a*a/(1.+r2*.06);vec3 ld=l*inversesqrt(r2);
   float nd=flat_>.5?.6:max(dot(N,ld),0.);L+=LC[i].rgb*a*nd*2.4;
@@ -157,9 +168,10 @@ void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);vec3 col;
   float el=max(d.z,0.);col=mix(vec3(.06,.07,.1),vec3(.012,.017,.034),sqrt(clamp(el*2.,0.,1.)));
   // the Milky Way: a soft band across the sky
   vec3 gp=normalize(vec3(.42,-.62,.66));float b=exp(-sq(dot(d,gp)*5.5))*(.5+.8*n2(vec2(atan(d.y,d.x)*6.,d.z*9.)));col+=vec3(.05,.052,.06)*b*smoothstep(.0,.25,el);
-  float s=stars(d,260.,.965)*1.3+stars(d,110.,.985)*2.4+stars(d,520.,.95)*.6;col+=vec3(.9,.92,1.)*s*smoothstep(.0,.12,el)*(1.-.7*fogin);
+  float s=stars(d,260.,.965)*1.3+stars(d,110.,.985)*2.4+stars(d,520.,.95)*.6;col+=vec3(.9,.92,1.)*s*smoothstep(.0,.12,el)*(1.-smoothstep(.5,.8,fogin));
   // the glow of the city and the fog over it, low down
   col+=vec3(.16,.105,.06)*exp(-el*9.)*.55+fogc.rgb*exp(-el*14.)*1.1;
+  col=mix(col,fogc.rgb*(1.05+.25*exp(-el*6.)),smoothstep(.72,.97,fogin)*.9);   // fix-sunday: inside the fog (the bridge, the upper woods) the sky is the fog
  }else{
   // the city: a lit carpet on the plane below, seen through the fog; the sea to the west, dark
   float tt=(${CITYZ}.-eye.z)/d.z;vec3 P=eye+d*tt;vec2 g=P.xy;
@@ -168,9 +180,10 @@ void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);vec3 col;
   float lit=step(.45,h)*exp(-dot(q-o,q-o)/(rr*rr))*min(1.,sq(2.6/rr))*(.6+.8*h2(id+.9));
   float street=max(1.-smoothstep(0.,max(2.,fw),abs(mod(g.x,140.)-70.)),1.-smoothstep(0.,max(2.,fw),abs(mod(g.y,170.)-85.)));
   // the bay: south of the city's hill, its far shore lit two miles off; the open sea to the west
-  float shore=-1500.+260.*sin(g.x*.0011)+120.*n2(g*.003),far2=-3600.+300.*sin(g.x*.0009+1.);
-  float water=smoothstep(shore+40.,shore-40.,g.y)*smoothstep(far2-40.,far2+40.,g.y);
-  float land=smoothstep(-2600.,-2200.,g.x)*(1.-water);float dist=length(g-vec2(-80.,-900.));land*=1.-smoothstep(6000.,8000.,dist);
+  // fix-sunday (the atlas): the city is south of the strait, which runs east-west under the bridge; the headland and the mountain north of it are dark
+  float shore=${SHY[0].toFixed(0)}.+60.*sin(g.x*.0011)+50.*n2(g*.003),far2=${SHY[1].toFixed(0)}.+80.*sin(g.x*.0009+1.);
+  float water=smoothstep(shore-40.,shore+40.,g.y)*smoothstep(far2+40.,far2-40.,g.y);
+  float land=smoothstep(-2600.,-2200.,g.x)*(1.-water)*smoothstep(shore+60.,shore-60.,g.y);float dist=length(g-vec2(-80.,-900.));land*=1.-smoothstep(6000.,8000.,dist);
   col=vec3(.012,.014,.02)+land*(vec3(1.,.62,.3)*lit*2.6+vec3(.6,.38,.16)*street*.35*min(1.,3./fw)+vec3(.06,.042,.026));
   // on the water: the dark, the shore lights drawn down it in long broken streaks
   float az=atan(d.y,d.x);float col_=h2(vec2(floor(az*420.),3.)),wav=n2(vec2(g.x*.02,g.y*.25));
@@ -181,6 +194,7 @@ void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);vec3 col;
   float bank=smoothstep(-200.,-1800.,g.x+400.*n2(g*.002))*fogin;bank=clamp(bank+.25*(n2(g*.004)-.5)*fogin,0.,1.);
   col=mix(col,fogc.rgb*1.5+vec3(.06,.04,.022)*land,bank*.9);
   float far=1.-exp(-tt/5000.);col=mix(col,fogc.rgb,far*.6);
+  col=mix(col,fogc.rgb,smoothstep(.72,.97,fogin)*.85);                       // fix-sunday: and so is the ground below, as the near fog bank has it
  }
  frag=vec4(col,1.);}`);
 function drawSky(s){gl.disable(gl.DEPTH_TEST);const u=use(skyPr,[]);gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform3fv(u.eye,eye);
@@ -237,7 +251,9 @@ function street(){
  // the lamps, where the Elysium page has them, then on along the street, and up the first of the hill
  for(const [s,e] of [[14.75,1],[-2.75,1],[-9.75,1],[35.75,1],[25.75,-1],[-.25,-1],[-24.25,-1]])streetLamp(s,e);
  for(let s=60;s<STREET_END-10;s+=24)streetLamp(s,s%48<24?1:-1);
- for(let s=STREET_END+40;s<CLIMB+330;s+=42)streetLamp(s,1,.8,6.2);
+ for(let s=STREET_END+40;s<BR.r0+20;s+=42)streetLamp(s,1,.8,6.2);
+ for(let s=BR.r0+60;s<BR.d0-170;s+=46)streetLamp(s,s%92<46?1:-1,.8,6.2);   /* fix-sunday: the ramp up from the Marina lit too (was dark until the deck) */
+ for(let s=CLIMB-30;s<CLIMB+330;s+=42)streetLamp(s,1,.8,6.2);
 }
 // the last houses on the hill: small, set back, a few windows lit
 function houses(){let n=0;for(let s=CLIMB-10;s<CLIMB+300;s+=31){for(const e of [-1,1]){if(hash2(s,e)<.3)continue;const off=e*(13+hash2(s,e*3)*6),p=at(s,off),z=terZ(p[0],p[1]);
@@ -253,12 +269,13 @@ const refl_=(p,c,A)=>{const w=.045,h=.09;for(const f of [-1,1])q([p[0]-A[1]*w*f,
 function roadway(){
  for(let s=STREET_END-2;s<ROADVIS;s+=2){const b=s+2,w=paved(s),w2=paved(b);
   // the old road's shoulders, gravel and needles, down to where the ground takes over
+  if(s>BR.r0+40&&s<BR.d1-10)continue;   // the bridge has its walkways instead (bridge())
   for(const e of [-1,1]){const g=[.16,.15,.13];q(at(s,e*w,-.02),at(b,e*w2,-.02),at(b,e*(w2+2.6),-.34),at(s,e*(w+2.6),-.34),g,5)}}
  for(let s=roadStart;s<ROADVIS;s+=2){const b=s+2,w=paved(s),w2=paved(b);q(at(s,-w),at(s,w),at(b,w2),at(b,-w2),[1,1,1],1,[-w,s,w,b])}
  // where the lot ends: a low stone wall and the drop beyond it
  box(at(ROADVIS),...frame(ROADVIS).slice(1),-.3,.3,-18,5,-1.2,.75,[.48,.46,.42],16);
  // rails where the ground falls away, white posts with their reflectors where it does not
- for(let s=STREET_END+62;s<G-6;s+=4){for(const e of [-1,1]){const p=at(s,e*5.1),z=terZ(...at(s,e*9.5).slice(0,2)),fall=height(s)-z;
+ for(let s=STREET_END+62;s<G-6;s+=4){if(s>BR.r0+40&&s<BR.d1-10)continue;for(const e of [-1,1]){const p=at(s,e*5.1),z=terZ(...at(s,e*9.5).slice(0,2)),fall=height(s)-z;
    const refl=e<0?[1,.5,.12]:[.9,.9,.95];
    if(fall>2.2){q(at(s,e*4.25,.42),at(s+4,e*4.25,.42),at(s+4,e*4.25,.74),at(s,e*4.25,.74),[.55,.57,.6],8);post(at(s,e*4.3,-.3),at(s,e*4.3,.72),.06,[.35,.36,.38],5,.06,8);
     if(s%12===0)refl_(at(s,e*4.18,.6),refl,frame(s)[1])}
@@ -270,18 +287,59 @@ function forest(){
   q(sub(p,u),add(p,u),add(add(p,u),up),add(sub(p,u),up),col,2,[t[0],t[3],t[2],t[1]]);q(sub(p,u2),add(p,u2),add(add(p,u2),up),add(sub(p,u2),up),col,2,[t[0],t[3],t[2],t[1]])};
  const TALL=[.01,0,.46,1],BUSH=[.48,.61,.99,1],MID=[.57,0,.92,.609];
  const z0_=(x,y)=>NEAR(x,y,64)[1];
- for(let y=TER.y0;y<1500;y+=4.5)for(let x=TER.x0;x<350;x+=4.5){const px=x+rnd()*4.5,py=y+rnd()*4.5,[d0,,s0]=NEAR(px,py,64);
-  if(d0<6.2)continue;if(s0<CLIMB+60&&d0<60)continue;
+ for(let y=TER.y0;y<1500+LB;y+=4.5)for(let x=TER.x0;x<350;x+=4.5){const px=x+rnd()*4.5,py=y+rnd()*4.5,[d0,,s0]=NEAR(px,py,64);
+  if(d0<6.2)continue;if(s0<CLIMB+60&&d0<60)continue;if(s0<BR.d1-40)continue;   /* fix-sunday: no woods at the Marina, the ramp or the bridge (they stood as black walls along the ramp) */
   // the summit is open: the lot, the dome and its terrace
   const ob=[px-OBS(0,0)[0],py-OBS(0,0)[1]];if(hypot(...ob)<34)continue;if(s0>G-10&&d0<26)continue;
   const near=d0<70,pr=near?.34:d0<150?.08:.02;if(rnd()>pr)continue;
-  const z=terZ(px,py);if(z<4)continue;if(z<z0_(px,py)-4&&d0>10&&rnd()<.9)continue;if(s0>G-20&&d0>12)continue;if([774,1129,1464].some(h=>s0>h-25&&s0<h+80)&&d0>9&&rnd()<.85)continue;   // round the hairpins the hill is open: the city shows below          // below the road: mostly open, so the city shows
+  const z=terZ(px,py);if(z<4)continue;if(z<z0_(px,py)-4&&d0>10&&rnd()<.9)continue;if(s0>G-20&&d0>12)continue;if([774+LB,1129+LB,1464+LB].some(h=>s0>h-25&&s0<h+80)&&d0>9&&rnd()<.85)continue;   // round the hairpins the hill is open: the city shows below          // below the road: mostly open, so the city shows
   const big=rnd()<.6,h=big?14+rnd()*14:3+rnd()*4,w=min(h*(big?.36:.6),d0-4.4),col=mul(big?[.30,.38,.40]:[.36,.44,.42],.6+rnd()*.4);
   card([px,py,z-.4],h,w,col,big?(rnd()<.5?TALL:MID):BUSH,rnd()*PI);
   if(big&&near&&rnd()<.4)post([px,py,z-.5],[px+.3,py,z+h*.6],.25+rnd()*.25,[.3,.24,.2],6,.14,3)}
 }
 function terrain(){const W=TER.W+1;for(let j=0;j<TER.H;j++)for(let i=0;i<TER.W;i++){const x=TER.x0+i*TER.n,y=TER.y0+j*TER.n,P=(a,b)=>[x+a*TER.n,y+b*TER.n,TER.z[(j+b)*W+i+a]];
+  const zs=[P(0,0),P(1,0),P(1,1),P(0,1)];if(max(...zs.map(p=>p[2]))<SEAZ+1){q(...zs,[.022,.03,.045],8);continue}   // the strait: dark water that takes the lamps' light (fix-sunday)
   const c=[.11,.12,.1];q(P(0,0),P(1,0),P(1,1),P(0,1),c,5)}}
+
+// ===================== Ascension Bridge (fix-sunday) =====================
+// The bridge out of the city, as Keep Up and the night pages have it: international orange, two Art Deco towers with stepped legs and portals,
+// the main cables over them, suspenders, a lamp every fifty metres each side. At ten to eleven it is in the fog: the towers go up into it,
+// the lamps make soft pools along the deck, the water is somewhere below. The ramp up from the Marina stands on concrete piers.
+function bridge(){
+ const OR=[.70,.22,.10],ORD=[.46,.15,.08],CON=[.36,.35,.33],WALK=[.30,.30,.30],P=(s,x,z)=>at(s,x,z);
+ const top=DZ+150,W=7.6;                                         // tower top above the water; cable plane x
+ // the walkways and the orange railing each side; the deck's side, the stiffening truss under the main span
+ for(let s=BR.r0+40;s<BR.d1;s+=4){const b=s+4;for(const e of [-1,1]){
+  q(P(s,e*3.5,.0),P(b,e*3.5,.0),P(b,e*6.0,.12),P(s,e*6.0,.12),WALK,5);q(P(s,e*3.5,.14),P(b,e*3.5,.14),P(b,e*3.5,-.02),P(s,e*3.5,-.02),[.5,.5,.48],16);
+  q(P(s,e*6.0,1.2),P(b,e*6.0,1.2),P(b,e*6.0,1.12),P(s,e*6.0,1.12),OR,19);post(P(s,e*6.0,.1),P(s,e*6.0,1.2),.035,OR,4,.035,19);
+  if(s>BR.sh0-80&&s<BR.sh1+40)q(P(s,e*6.3,.15),P(b,e*6.3,.15),P(b,e*6.3,-7.5),P(s,e*6.3,-7.5),ORD,19);
+  else q(P(s,e*6.1,.15),P(b,e*6.1,.15),P(b,e*6.1,-1.6),P(s,e*6.1,-1.6),CON,16)}
+  if(s>BR.sh0-80&&s<BR.sh1+40)q(P(s,-6.3,-7.5),P(b,-6.3,-7.5),P(b,6.3,-7.5),P(s,6.3,-7.5),ORD,19)}
+ // the ramp's piers over the Marina, and the north viaduct's onto the headland
+ for(let s=BR.r0+60;s<BR.d1;s+=48){if(s>BR.sh0-40&&s<BR.sh1)continue;const z=height(s),g=terZ(...at(s).slice(0,2));if(z-g<3)continue;for(const e of [-1,1])box(at(s,e*4.2,-z+g-1),...frame(s).slice(1),-1.1,1.1,-1.1,1.1,0,z-g-1.6+1,CON,16)}
+ // the towers: two legs each side, stepped in as they rise, joined by portals; the lamps at their feet light them up into the fog
+ for(const t of [BR.t1,BR.t2]){const [o,A,X]=frame(t),z0=SEAZ-1,zd=height(t);
+  for(const e of [-1,1]){const L=(a,b,za,zb)=>{const c=at(t,e*8.4,0);c[2]=zd;box([c[0],c[1],zd],A,X,-a,a,-b,b,za-zd,zb-zd,OR,19)};
+   L(3.2,2.2,z0,zd+40);L(2.7,1.9,zd+40,zd+90);L(2.2,1.6,zd+90,zd+125);L(1.8,1.3,zd+125,top);
+   const c=at(t,e*8.4,0);c[2]=zd;lampAt([c[0],c[1],zd+3],[1,.55,.28],26);lampAt([c[0],c[1],zd+60],[1,.5,.25],40);
+   glowAt([c[0],c[1],top+1.2],[1,.12,.05],.7);beacons.push({s:t,p:[c[0],c[1],top+1.2],c:[1,.15,.06],r:3})}
+  // the pier round both legs at the water, and the portals
+  box([o[0],o[1],zd],A,X,-9,9,-15,15,z0-zd-2,z0-zd+6,CON,16);
+  for(const [za,zb] of [[-7,-2.5],[38,44],[86,92],[121,126],[top-6-zd,top-zd]])box([o[0],o[1],zd],A,X,-1.4,1.4,-8.4,8.4,za,zb,OR,19);
+  // the portal's Art Deco fins: vertical ribs on each leg's face toward the road
+  for(const e of [-1,1])for(const zz of [[0,38],[44,86]])for(const f of [-1,1])box([o[0],o[1],zd],A,X,f*2.4-.3,f*2.4+.3,e*8.4-e*1.7,e*8.4-e*2.1,zz[0],zz[1],ORD,19)}
+ // the main cables: from the anchorages, over the towers, down to the deck at mid-span; the suspenders down to the deck
+ const anc=[BR.t1-330,BR.t2+300],cz=s=>{const zd=height(s);if(s<=BR.t1){const u=(s-anc[0])/(BR.t1-anc[0]);return mix(height(anc[0])+3,top,u*u*.6+u*.4)}
+  if(s>=BR.t2){const u=(anc[1]-s)/(anc[1]-BR.t2);return mix(height(anc[1])+3,top,u*u*.6+u*.4)}const u=(s-(BR.t1+BR.t2)/2)/((BR.t2-BR.t1)/2);return DZ+6+(top-DZ-6)*u*u};
+ for(const e of [-1,1]){for(let s=anc[0];s<anc[1];s+=12){const b=min(s+12,anc[1]);post(P(s,e*W,cz(s)-height(s)),P(b,e*W,cz(b)-height(b)),.42,OR,6,.42,19)}
+  for(let s=anc[0]+15;s<anc[1]-10;s+=15){if(abs(s-BR.t1)<6||abs(s-BR.t2)<6)continue;const h=cz(s)-height(s);if(h<2)continue;post(P(s,e*W,.1),P(s,e*W,h),.05,OR,4,.05,19)}
+  for(const a of anc)box(at(a,e*W,-2),...frame(a).slice(1),-6,6,-2.5,2.5,0,6,CON,16)}
+ // the lamps along the deck, both sides, every fifty metres: soft sodium pools in the fog
+ for(let s=BR.d0-150;s<BR.d1+10;s+=50)for(const e of [-1,1]){const ss=s+(e>0?25:0),p=at(ss,e*5.6),hp=at(ss,e*4.6,7.2);post(p,add(p,[0,0,7.2]),.07,OR,6,.05,19);post(add(p,[0,0,7.2]),hp,.05,OR,4,.05,19);
+  const lp=add(hp,[0,0,-.15]);glowAt(lp,[1,.72,.42],.14);lampAt(add(lp,[0,0,-.3]),mul(SODIUM,1.3),22);beacons.push({s:ss,p:lp,c:SODIUM,r:1.8})}
+ // at the north end, Ascension Head: the green board over the road where the old state road leaves the bridge's approach
+ {const s=BR.d1+30;for(const e of [-1,1])post(P(s,e*6.6,-.2),P(s,e*6.6,6.4),.12,[.32,.33,.35],6,.1,8);q(P(s,-6.6,6.6),P(s,6.6,6.6),P(s,6.6,6.4),P(s,-6.6,6.4),[.32,.33,.35],8)}
+}
 // the summit: the upper gate, the wall, the lot, the dome on its terrace (as the observatory page has them)
 function summit(){
  const stone=[.5,.48,.44],[o,A,X]=frame(G);
@@ -318,11 +376,11 @@ function summit(){
 }
 function signs(){
  const img=document.createElement('canvas');img.width=1024;img.height=256;const g=img.getContext('2d');g.fillStyle='#1d2b24';g.fillRect(0,0,1024,256);g.strokeStyle='#e8e4da';g.lineWidth=8;g.strokeRect(10,10,1004,236);
- g.fillStyle='#f2efe6';g.textAlign='center';g.font='bold 76px Georgia';g.fillText('OBSERVATORY',512,112,940);g.font='bold 40px Arial';g.fillText('2\u00bd MI  \u00b7  ROAD CLOSED AT THE GATE 1 AM \u2013 5 AM',512,190,940);
+ g.fillStyle='#f2efe6';g.textAlign='center';g.font='bold 76px Georgia';g.fillText('OBSERVATORY',512,112,940);g.font='bold 38px Arial';g.fillText('4 MI  \u00b7  VIA ASCENSION BRIDGE  \u00b7  GATE CLOSED 1\u20135 AM',512,190,940);
  texture('signs',img,false)}
 let VAO=null,NV=0;
 function buildRoad(){
- street();houses();roadway();terrain();forest();summit();
+ street();houses();roadway();terrain();forest();summit();bridge();
  // the sign at the corner where the street ends
  {const [o,A,X]=frame(STREET_END+44);const p=at(STREET_END+44,5.6);post(add(p,[0,0,-.2]),add(p,[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);post(add(at(STREET_END+44,7.6),[0,0,-.2]),add(at(STREET_END+44,7.6),[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);
   const P=(a,b,z)=>[p[0]+X[0]*b+A[0]*a,p[1]+X[1]*b+A[1]*a,p[2]+z];q(P(-.08,2.5,1.6),P(-.08,-.5,1.6),P(-.08,-.5,2.35),P(-.08,2.5,2.35),[1,1,1],6,[0,1,1,0])}

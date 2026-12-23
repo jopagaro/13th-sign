@@ -5,7 +5,7 @@ import {writeFileSync,readFileSync} from 'node:fs';import {fileURLToPath} from '
 const here=dirname(fileURLToPath(import.meta.url)),src=isMainThread?readFileSync(0,'utf8'):workerData.src;
 const head=`const {sin,cos,min,max,abs,PI,hypot,atan2,exp,floor,sqrt,random}=Math;const clamp=(x,a,b)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]};const occ=[];`;
 const {G,SUN,lamps}=new Function(head+src+';return {G,SUN,lamps}')();
-const N=G.length/27,ALB={5:[.45,.33,.15],7:[.78,.75,.68],8:[.35,.3,.22],10:[.15,.13,.11],13:[.25,.13,.065],16:[.8,.77,.7],17:[.06,.06,.06],18:[.3,.3,.26],29:[.03,.02,.02],31:[.23,.115,.055],32:[.77,.72,.6],34:[.15,.12,.1],35:[.4,.38,.34],36:[.4,.4,.36],45:[.12,.12,.14],44:[.27,.145,.07],50:[.57,.51,.4],51:[.56,.52,.44],55:[.52,.47,.4],56:[.52,.48,.42],57:[.66,.6,.49],58:[.05,.12,.085],59:[.5,.5,.5],61:[.30,.18,.09],62:[.22,.12,.08],63:[.5,.4,.26],64:[.5,.45,.36],65:[.27,.16,.08],66:[.18,.10,.07]};
+const N=G.length/27,ALB={5:[.45,.33,.15],7:[.78,.75,.68],8:[.35,.3,.22],10:[.15,.13,.11],13:[.25,.13,.065],16:[.8,.77,.7],17:[.06,.06,.06],18:[.3,.3,.26],29:[.03,.02,.02],31:[.23,.115,.055],32:[.77,.72,.6],34:[.15,.12,.1],35:[.4,.38,.34],36:[.4,.4,.36],45:[.12,.12,.14],44:[.27,.145,.07],50:[.57,.51,.4],51:[.56,.52,.44],55:[.52,.47,.4],56:[.52,.48,.42],57:[.66,.6,.49],58:[.05,.12,.085],59:[.5,.5,.5],61:[.30,.18,.09],62:[.22,.12,.08],63:[.5,.4,.26],64:[.5,.45,.36],65:[.27,.16,.08],66:[.18,.10,.07],67:[.2,.1,.05],68:[.3,.18,.09],69:[.45,.44,.42]};
 if(isMainThread)console.log('triangles',N,'lamps',lamps.length);
 // triangles and a tree of boxes over them
 const P=new Float32Array(N*9),NR=new Float32Array(N*3),K=new Uint8Array(N),cen=new Float32Array(N*3);for(let i=0;i<N;i++){for(let v=0;v<3;v++)for(let k=0;k<3;k++)P[i*9+v*3+k]=G[i*27+v*9+k];for(let k=0;k<3;k++){NR[i*3+k]=G[i*27+3+k];cen[i*3+k]=(P[i*9+k]+P[i*9+3+k]+P[i*9+6+k])/3}K[i]=G[i*27+8]}
@@ -18,8 +18,10 @@ function trace(ox,oy,oz,dx,dy,dz,tm,any){const ix=1/dx,iy=1/dy,iz=1/dz;let sp=0,
     const f=1/D,sx=ox-ax,sy=oy-ay,sz=oz-az,u=f*(sx*hx+sy*hy+sz*hz);if(u<0||u>1)continue;const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,v=f*(dx*qx+dy*qy+dz*qz);if(v<0||u+v>1)continue;const t=f*(e2x*qx+e2y*qy+e2z*qz);if(t>1e-4&&t<hitT){hitT=t;hitI=T;if(any)return true}}}
   if(!sp)return hitI>=0;n=st[--sp]}}
 const sky=d=>{const z=d[2],s=Math.max(0,d[0]*SUN[0]+d[1]*SUN[1]+d[2]*SUN[2]);if(d[0]<0)return z>0?[.95+.9*s**6,.98+.65*s**6,1.1+.35*s**6]:z>-.06?[.5,.45,.36]:[.42,.40,.27];return z>.04?[.62,.78,1.05]:z>-.05?[.35,.36,.3]:[.40,.39,.30]};
-const SC=[3.6,2.75,1.65],step=.3,O=[20.3,-19.8,0],n=[47,91,45],M=n[0]*n[1]*n[2],id=(i,j,k)=>i+n[0]*(j+n[1]*k);
-const inside=(x,y,z)=>x>22.45&&x<34.05&&y>-19.55&&y<-4.45&&z>.3&&z<7.95||x>27.05&&x<28.25&&y>=-4.5&&y<-3.8&&z>.3&&z<2.6||x>20.45&&x<28.4&&Math.abs(y)<3.8&&z>.3&&z<12.9||y>3.8&&y<6.8&&x>22.45&&x<33.8&&z>8.1&&z<12||x>29.2&&x<33.8&&y>.4&&y<6.8&&z>8.1&&z<12||y>=3.7&&y<4.7&&x>22.75&&x<24.05&&z>8.1&&z<10.2;
+const SC=[3.6,2.75,1.65],step=.3,O=[20.3,-19.8,0],n=[47,133,45],M=n[0]*n[1]*n[2],id=(i,j,k)=>i+n[0]*(j+n[1]*k);
+const inside=(x,y,z)=>x>22.45&&x<34.05&&y>-19.55&&y<-4.45&&z>.3&&z<7.95||x>27.05&&x<28.25&&y>=-4.5&&y<-3.8&&z>.3&&z<2.6||x>20.45&&x<28.4&&Math.abs(y)<3.8&&z>.3&&z<12.9||y>3.8&&y<6.8&&x>22.45&&x<33.8&&z>8.1&&z<12||x>29.2&&x<33.8&&y>.4&&y<6.8&&z>8.1&&z<12||y>=3.7&&y<4.7&&x>22.75&&x<24.05&&z>8.1&&z<10.2
+ // the Great Hall, its doorway, the arch and the entrance hall (greathall.js, fix-school-2: the grid grew north to y 20.1 for them)
+ ||x>22.45&&x<34.05&&y>4.45&&y<19.55&&z>.3&&z<7.95||x>23.75&&x<25.65&&y>=3.7&&y<=4.5&&z>.3&&z<2.4||x>=28.3&&x<34.25&&Math.abs(y)<(x<28.8?1.2:4.15)&&z>.3&&z<(x<28.8?3.6:4.0);
 // light per point: colour, and colour-weighted direction
 const share=isMainThread?{f:Array.from({length:4},()=>new SharedArrayBuffer(M*12)),b:[new SharedArrayBuffer(M),new SharedArrayBuffer(M)]}:workerData.share,FE=share.f.map(b=>new Float32Array(b)),FB=share.b.map(b=>new Uint8Array(b));
 let E=FE[0],D=FE[1],ok=FB[0];

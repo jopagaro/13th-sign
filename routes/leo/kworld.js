@@ -77,8 +77,8 @@ const ORANGE=[1,.62,.25],WARM=[1,.8,.52],ICE=[.68,.83,1],STEEL=[.43,.47,.515],AS
 // Each branch sets col (what it shows by itself: moon ambience, emission) and alb (what lamps and head lamps light up).
 // Own ranges: 40-49 tunnels.js, 50-59 bridge.js, 60-89 city.js; blended (added light): 100-109 here, 110-119 tunnels, 120-129 bridge, 130-149 city.
 const envPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec2 b;layout(location=2) in vec3 c;layout(location=3) in vec4 e;
-uniform mat4 vp;out vec2 v;out vec3 w,co,lt;flat out int k;
-void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);gl_Position=vp*vec4(a,1.);}`,`
+uniform mat4 vp;uniform float time;out vec2 v;out vec3 w,co,lt;flat out int k;
+void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);vec3 p=a;if(k==2||k==22){float t=1.-clamp(b.y,0.,1.),f=dot(p.xy,vec2(.071,.093)),g=.55+.45*sin(time*.21+p.x*.004+p.y*.003);p.xy+=vec2(sin(time*1.27+f)+.4*sin(time*2.9+f*1.7),cos(time*1.05+f*.8))*.12*t*g;}gl_Position=vp*vec4(p,1.);}`,`
 in vec2 v;in vec3 w,co,lt;flat in int k;
 uniform sampler2D road,forest,bark,academy,signs,hall,city,refl,wref;
 uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;
@@ -348,7 +348,7 @@ function envPass(air,S,pass,plane){
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  curS=s;envT=t;drawnQuads=0;if(!mRoad){mRoad=mirrorTarget('refl',640,360);mBay=mirrorTarget('wref',640,360)}
  const air=airAt(s),S={s,x,yaw,b,bx,by,t,brake};
- const into=(M,pass,plane)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.viewport(0,0,M.w,M.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);nightSky(air,plane.slice(0,3));envPass(air,S,pass,plane);
+ const into=(M,pass,plane)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.viewport(0,0,M.w,M.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);nightSky(air,plane.slice(0,3));envPass(air,S,pass,plane);if(pass===1&&typeof mirrorFleet==='function')mirrorFleet(plane);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,M.t);gl.generateMipmap(gl.TEXTURE_2D)};
  // the road plane a little ahead of the car
  const p=at(s+10*KDIR),g=(height(s+18)-height(s+2))/16,hh=heading(s+10),n=unit([-sin(hh)*g,-cos(hh)*g,1]);

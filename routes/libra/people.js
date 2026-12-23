@@ -1,8 +1,8 @@
 // ---------- LIBRA: the people on foot, the cars at the kerb, and the Porsche's door ----------
 // From the game's cast (racekit/media/cast, made by castkit/race.py): Eli in black tie at the wheel (elitux) and on foot (x_eli), and the
 // valet (valet: the Siberia's doorman's dark coat with Marcus's head, white gloves). RIDER.stand() in racekit/rider.js draws them.
-// Positions are this road's metres (s along Beaumont Street, westward; x to the right of it, north, towards the house). a: the way somebody
-// faces, 0 along the street (west), π/2 into the house.
+// Positions are this road's metres (s along Beaumont Street, eastward; x to the right of it, south, towards the house and the bay). a: the way
+// somebody faces, 0 along the street (east), π/2 into the house.
 const H0=headingL(ML,A.kerb);
 const inRect=(s,x,[s0,s1],[x0,x1],m=0)=>s>s0-m&&s<s1+m&&x<x0+m&&x>x1-m;
 // how high the ground is over the road: the pavement, the four steps up to the porch, the landing, the hall floor
@@ -13,14 +13,15 @@ const BLOCK=[];                                        // [s0,s1,x0,x1] (x0 > x1
 function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]),m=A.house;
  for(const e of [-1,1]){b(m+e*1.98,8.3,.34,.34);b(m+e*1.98,6.65,.27,.27);b(m+e*3.1,8.18,.33,.33);b(m+e*1.38,5.35,.08,.08)}
- // the street lamps at the kerbs (streetLamps() in street.js)
- for(let s=4866,i=0;s<ST.end-4;s+=17,i++){const e=i%2?1:-1;if(e>0&&abs(s-A.house)<9)continue;b(s,e*(ST.kerb+.55),.2,.2)}
+ // the street lanterns and the plane trees at the kerbs (../shared/heights.js)
+ for(let s=A.street+6,i=0;s<A.turn+HTS.BEL.m-HTS.BEL.R;s+=17,i++){const e=i%2?1:-1;if(e>0&&abs(s-A.house)<9)continue;b(s,e*5.55,.2,.2)}
+ for(let s=A.street+8;s<A.turn+HTS.BEL.m-HTS.BEL.R-3;s+=15.2)for(const e of [-1,1]){if(abs(s-A.house)<10)continue;b(s+(e>0?7.6:0),e*6.05,.55,.55)}
  for(const k in CARS){const c=CARS[k];if(c.show)b(c.s,c.x,2.45,.98)}
- for(const c of PARKED)if(c.s>4900&&c.s<5080)b(c.s,c.x,2.45,.98);
- if(typeof r!=='undefined'&&r&&r.v<.5&&r.s>4900)b(r.s,r.x,2.3,.95)}
+ for(const c of PARKED)if(c.s>A.house-78&&c.s<A.house+102)b(c.s,c.x,2.45,.98);
+ if(typeof r!=='undefined'&&r&&r.v<.5&&r.s>A.house-78)b(r.s,r.x,2.3,.95)}
 // where one can walk: the street between the cross street and the corner, the pavements, the steps; past the house fronts only in at number 13's door
 function free(s,x,who){
- if(s<4940||s>5030||x<-8.6)return false;
+ if(s<A.house-38||s>A.house+52||x<-8.6)return false;
  const m=A.house;
  if(x>8.55){if(abs(s-m)>1.3)return false;if(x>9.45&&(abs(s-m)>.8||DOOR.q<.85))return false;if(x>12.2)return false}
  else if(x>8.0&&abs(s-m)>1.55&&abs(s-m)<1.62)return false;
@@ -28,25 +29,24 @@ function free(s,x,who){
  for(const p of PEOPLE_ON)if(p!==who&&!p.hide&&!p.ghost&&hypot(p.s-s,p.x-x)<(who&&who.player?.48:.62)&&hypot(p.s-s,p.x-x)<hypot(p.s-who.s,p.x-who.x))return false;
  return true}
 const PEOPLE_ON=[];
-function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:1.35,hide:false,lift:0},o);
+function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:0,hide:false,lift:0},o);   // motion-npc: speed 0 = their own pace (npcPace)
  for(const k in RIDER.who[model]?RIDER.who[model].I.clips:{stand:1})p.ph[k]=hsh(s+k.length,x);PEOPLE_ON.push(p);return p}
 const posOf=p=>at(p.s,p.x,zAt(p.s,p.x)+p.lift);
 const headPos=p=>add(posOf(p),[0,0,1.6]);
 function walkTo(p,pts,face,run=false){p.go={pts:pts.map(q=>q.slice()),face,run}}
 const wrap=a=>atan2(sin(a),cos(a));
+// motion-npc: the legs (walk and run weights, phase by distance, stepping turns, the stop) are npcLegs in ../shared/npcwalk.js
 function clips(p,h,I){
- const clip=p.v>.25?(p.go&&p.go.run?'run':'walk'):p.talk&&I.clips.talk?'talk':p.want;
- for(const k in I.clips){const on=k===clip?1:0;p.w[k]=ease(p.w[k]||0,on,7,h)}
- for(const k of ['walk','run'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h*(p.v>.25?p.v/(k==='run'?I.runstride||1.8:I.stride||1.05):0);
+ npcLegs(p,h,I,p.talk&&I.clips.talk?'talk':p.want,7);
  for(const k of ['stand','talk','sit'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2]}
 function stepPerson(p,h,t){
  const I=RIDER.who[p.model]?RIDER.who[p.model].I:null;if(!I)return;
  let move=0;
- if(p.go&&p.go.pts.length){const [ts,tx]=p.go.pts[0],ds=ts-p.s,dx=tx-p.x,d=hypot(ds,dx),sp=p.go.run?3.4:p.speed;
-  if(d<.12){p.go.pts.shift();if(!p.go.pts.length){const f=p.go.face;p.go=null;if(f!=null)p.aim=f}}
-  else{const want=atan2(dx,ds);p.a+=wrap(want-p.a)*min(1,h*7);const k=clamp(cos(wrap(want-p.a))*1.2,0,1),st=min(d,sp*h*k);if(p.ghost||free(p.s+ds/d*st,p.x+dx/d*st,p)){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}else{p.wait=(p.wait||0)+h;if(p.wait>1.2){p.s+=ds/d*st;p.x+=dx/d*st;move=st/h}}}}
- else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;p.a+=wrap(tg-p.a)*min(1,h*4)}
- p.v=ease(p.v,move,10,h);clips(p,h,I);faceStep(p,h,t)}
+ // motion-npc: a real speed (it speeds up, brakes, stops on the mark), eased and capped turns, a side step when blocked (../shared/npcwalk.js)
+ if(p.go&&p.go.pts.length)move=npcGo(p,h,I);
+ else if(p.aim!=null){const tg=typeof p.aim==='object'?atan2(p.aim.x-p.x,p.aim.s-p.s):p.aim;npcTurn(p,tg,h,NPCW.turn)}
+ else npcCoast(p,h);
+ p.v=move;clips(p,h,I);faceStep(p,h,t)}
 // the head: to whoever speaks, else to whoever they talk to, else a little about
 function faceStep(p,h,t){
  let f=[.06*sin(t*.4+p.s),.04+.03*sin(t*.31+p.x)];const L=p.look||(W.talking&&W.speaker!==p?W.speaker:null);
@@ -98,10 +98,18 @@ function rigDoors(){if(!ROOFED||!DOOR3D.red)return;const o=pts[11],C=anyOpen(RDO
 function carOf(){return {s:r.s,x:r.x,a:r.yaw,ah:r.yaw+heading(r.s)-H0,D:RDOOR,kind:'e911'}}
 const carPt=(c,lx,ly)=>[c.s+ly*cos(c.a)-lx*sin(c.a),c.x+ly*sin(c.a)+lx*cos(c.a)];
 const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]}};
-function rideStep(p,h){const R=p.ride;R.t+=h;const q=sm(0,1,R.t/R.dur),k=R.out?1-q:q,c=R.c,S=INOUT[c.kind],[s0,x0]=carPt(c,...S.stand),[s1,x1]=carPt(c,S.seat[0],S.seat[1]);
- const m=sm(.08,.8,k),sit=sm(.05,.5,k);
- p.s=mix(s0,s1,m);p.x=mix(x0,x1,m);p.a=c.ah-PI*.5*sin(PI*clamp(k/.9));p.lift=S.seat[2]*sm(.25,.85,k);
- p.w={stand:1-sit,sit};p.v=0;p.go=null;p.jaw=0;p.blink=0;p.face=p.face.map(v=>v*.9)}
+// motion-entry: one thing after another instead of a spin while sliding (as ../leo/doors.js): in, the back turned to the seat on the feet (the
+// turn steps: npcLegs), back and down into it, the legs swung in; out (k 1 to .25): legs out, up, left in the gap facing out. R.until holds the
+// ride at its start until the door is far enough open. doorWait: where to stand while a door swings (behind its sweep), doorHandle: its handle
+const seatK=(k,out)=>{const turn=out?1:sm(0,.28,k),swing=sm(.7,1,k);return {m:sm(.25,.72,k),sit:sm(.22,.62,k),lift:sm(.32,.78,k),turn:turn-swing,feet:!out&&k<.3}};
+const doorRear=D=>D.rear?D.rear(.6):D.seam?D.seam[Math.min(1,D.seam.length-1)][0]:-.475;
+const doorWait=c=>{const D=DOORCUT[c.kind],S=INOUT[c.kind]||INOUT.e911;return carPt(c,S.stand[0]-.05,(D?doorRear(D):-.475)-.58)};
+const doorHandle=c=>{const D=DOORCUT[c.kind];return carPt(c,-(D?D.hx:.9)-.05,(D?doorRear(D):-.475)+.07)};
+const doorOpen=c=>!c.D||c.D.L>.75;
+function rideStep(p,h){const R=p.ride;if(R.until&&!R.until())h=0;R.t+=h;const q=sm(0,1,R.t/R.dur),k=R.out?1-.75*q:q,c=R.c,S=INOUT[c.kind],[s0,x0]=carPt(c,...S.stand),[s1,x1]=carPt(c,S.seat[0],S.seat[1]);
+ const g=seatK(k,R.out),a=c.ah-PI*.5*g.turn,I=RIDER.who[p.model]&&RIDER.who[p.model].I;
+ p.s=mix(s0,s1,g.m);p.x=mix(x0,x1,g.m);p.lift=S.seat[2]*g.lift;p.v=0;p.go=null;p.jaw=0;p.blink=0;p.face=p.face.map(v=>v*.9);
+ if(g.feet&&I&&h>0){p.om=wrap(a-p.a)/h;p.da=0;p.a=a;p.want='stand';clips(p,h,I)}else{p.a=a;p.om=0;p.w={stand:1-g.sit,sit:g.sit}}}
 
 // ----- the cars at the kerb: the other guests' -----
 // Tripp's car (the Regents' M6, the kit's silver V10 coupe as it is on the school page), Bianca's 2006 Maserati GranSport (the kit's front-engined
@@ -110,7 +118,7 @@ function rideStep(p,h){const R=p.ride;R.t+=h;const q=sm(0,1,R.t/R.dur),k=R.out?1
 const MASPAINT=typeof paintFinish==='function'?paintFinish([.022,.042,.135],{flake:.55,size:1.6,pearl:[.07,.13,.34,.3],rims:'silver',chrome:true}):[.022,.042,.135];
 const CARS={
  tripp:{mesh:'v10',s:A.kerb+7.4,x:3.95,a:0,show:1},
- bianca:{mesh:'tourer',paint:MASPAINT,s:A.kerb+13.9,x:3.95,a:0,show:1},
+ bianca:{mesh:'gransport',paint:MASPAINT,s:A.kerb+13.9,x:3.95,a:0,show:1},
  pembroke:{mesh:'jaguar',paint:[.03,.11,.06],s:A.kerb-7.3,x:3.95,a:0,show:1}};
 // Bianca's car carries a badge and the other tourer does not (badge.js): the headmaster's Jaguar is CARMESH.jaguar, the same kit car without it.
 function parkedInView(){const out=[],R=min(airAt(curS)[1],260);

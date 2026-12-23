@@ -434,9 +434,9 @@ function update(dt){if(clock<clockWas)clearMoves();clock+=dt;clockWas=clock;cons
  const to=p.go||(!p.lock&&sim&&sim.to),m=p.lock&&!p.go?0:to?1:inp,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  // from a standstill he turns on the spot before stepping off; on stairs and crouched he is slower
  const diff=m?abs(angd(want,p.h)):0,piv=v0<.7&&diff>.8?clamp(1-(diff-.8)/.8,0,1):1,top=(p.go?min(WALK,.25+3*hypot(to[0]-p.x,to[1]-p.y)):p.crouch?CROUCH:run?mix(RUN,2.3,p.st):mix(WALK,.95,p.st))*m*piv;
- if(!p.ghost){p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}
+ if(!p.ghost){STEER.move(p,{m,top:top/max(piv,.05),want,k,dt,to,ground:(x,y)=>ground(x,y)[0]});/* motion-player: ../people/steer.js (its own pivot gate replaces piv; capped turn, stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy)}
  p.v=hypot(p.vx,p.vy);const [gz,gs]=ground(p.x,p.y);p.st+=(gs-p.st)*ease(8,dt);p.z+=(gz-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
- const h0=p.h;if(!p.lock||p.go){if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=clamp(angd(want,p.h)*ease(8,dt),-5.5*dt,5.5*dt)}
+ const h0=p.h;if(!p.lock||p.go)STEER.turn(p,dt);else STEER.reset(p);   // motion-player: capped, eased turn (was: chased the velocity at 11/s, 5.5 rad/s on the spot)
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);camDrop+=(p.cr*.5+(p.sitting?.36:0)-camDrop)*ease(5,dt);
  if(m&&!p.ghost&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));

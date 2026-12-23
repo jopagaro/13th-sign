@@ -1,0 +1,15 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=cake|sag-cake|{"times":[3,15,30]}
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|sag-race|{"times":[3,18],"pilot":"routes/sagittarius/pilot.js","drive":[0.08,0.2,0.32,0.45,0.58,0.7,0.82,0.92,0.99]}
+routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-road|libra-road|{"times":[3,15,30],"pilot":"routes/libra/pilot.js","drive":[1200,2600,3800,4600,4820,4900,4960],"views":[["street-low",[4888,-1.5,1.7],[4975,6,4.5],55],["facade13",[4972,-4.2,1.7],[4979,10,5.5],62],["street-high",[4850,0,16],[4990,0,3],50],["southside",[4990,2,1.7],[4930,-9,5],55],["from-bay",[4700,-60,40],[4960,0,8],45]]}
+routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps|libra-steps|{"times":[3,12,25]}
+routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-race|libra-race|{"times":[3,15]}
+beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra|beaumont|{"times":[3,12,25,45]}
+beaumont-street/The-13th-Sign-Beaumont-Street.html|beaumont-street|{"times":[3,10,25]}
+routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio-orpheus|scorpio-orpheus|{"times":[3,12,25]}
+routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio|scorpio-race|{"times":[3,15],"pilot":"routes/scorpio/pilot.js","drive":[0.15,0.35,0.5,0.7,0.9]}
+routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza|leo-plaza|{"times":[3,12,25]}
+routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo|leo-race|{"times":[3,15],"pilot":"routes/leo/pilot.js","drive":[0.15,0.3,0.45,0.6,0.75,0.9]}
+routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb|virgo-kerb|{"times":[3,12,25]}
+routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo|virgo-race|{"times":[3,15],"pilot":"routes/virgo/pilot.js","drive":[0.15,0.3,0.5,0.7,0.85,0.97]}
+routes/keep-up/The-13th-Sign-Keep-Up.html#alone&m=friday&s=keep-up|FRIDAY-keepup|{"times":[3,15],"pilot":"routes/keep-up/pilot.js","drive":[0.1,0.3,0.5,0.65,0.8,0.95]}
+routes/aries/The-13th-Sign-Aries.html#alone&m=friday&s=aries|FRIDAY-aries|{"times":[3,15],"pilot":"routes/aries/pilot.js","drive":[0.2,0.5,0.8]}

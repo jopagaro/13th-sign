@@ -1,0 +1,21 @@
+[{"url":"opening/The-13th-Sign-Opening.html#alone&m=friday&s=bed","wait":5000,
+ "setup":"(()=>{window.ADV=()=>{for(const t of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'Enter',key:'Enter',bubbles:true}));return Sign13.busy};window.UNTIL=async(f,ms=40000)=>{const t=performance.now();while(!f()&&performance.now()-t<ms)await new Promise(r=>setTimeout(r,200));return f()};bedtime.lightsOut();return [active.name,!!window.Hold]})()",
+ "shots":[
+  {"name":"","js":"UNTIL(()=>Sign13.busy,20000)","wait":1800},
+  {"name":"bed-1-light","js":"1","wait":300},
+  {"name":"","js":"ADV()","wait":1200},
+  {"name":"","js":"ADV()","wait":1500},
+  {"name":"bed-2-six-feet","js":"ADV()","wait":1800},
+  {"name":"","js":"ADV()","wait":1200},
+  {"name":"","js":"ADV()","wait":1200},
+  {"name":"bed-3-feet-in","js":"ADV()","wait":1700},
+  {"name":"bed-4-four","js":"ADV()","wait":1500}
+ ]},
+ {"url":"opening/The-13th-Sign-Opening.html#alone&m=friday&s=bed","wait":5000,
+ "setup":"(()=>{window.ADV=()=>{for(const t of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'Enter',key:'Enter',bubbles:true}));return Sign13.busy};window.UNTIL=async(f,ms=40000)=>{const t=performance.now();while(!f()&&performance.now()-t<ms)await new Promise(r=>setTimeout(r,200));return f()};Sign13.flag('home.won',0);bedtime.late();return 1})()",
+ "shots":[
+  {"name":"","js":"UNTIL(()=>Sign13.busy,20000)","wait":2200},
+  {"name":"bed-5-late-flat","js":"ADV()","wait":1500},
+  {"name":"","js":"ADV()","wait":1200},
+  {"name":"bed-6-late-flat2","js":"ADV()","wait":1200}
+ ]}]

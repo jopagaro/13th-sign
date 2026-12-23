@@ -18,9 +18,19 @@ function block(K,s,e,len,fl,o={}){
  // the ground floor: dark plate glass, a few windows lit low, the name over it
  const shops=o.shops||[[-hl+.6,hl-.6]];
  for(const [a,b] of shops){fbox(p,-.08,.25,a,b,.1,base-.5,[.012,.014,.018],5);
-  if(hsh(a,s)<(o.lit??.4)){q(p(-.06,a+.3,base-.9),p(-.06,b-.3,base-.9),p(-.06,b-.3,.6),p(-.06,a+.3,.6),o.glass||[.5,.34,.18],7);glow(s+(a+b)/2,p(-1.2,(a+b)/2,2.2),[1,.72,.42],1.2,10)}}
+  if(hsh(a,s)<(o.lit??.4)){q(p(-.1,a+.3,base-.9),p(-.1,b-.3,base-.9),p(-.1,b-.3,.6),p(-.1,a+.3,.6),o.glass||[.5,.34,.18],7);glow(s+(a+b)/2,p(-1.2,(a+b)/2,2.2),[1,.72,.42],1.2,10)}}
  for(const [a,b] of shops)if(o.sign){const w=min(b-a-.6,6.2);q(p(-.1,(a+b)/2-w/2,base-.05),p(-.1,(a+b)/2+w/2,base-.05),p(-.1,(a+b)/2+w/2,base-.95),p(-.1,(a+b)/2-w/2,base-.95),o.signLit||[.8,.8,.8],o.signLit?9:6,e<0?SG(o.sign):((r)=>[r[2],r[1],r[0],r[3]])(SG(o.sign)))}
  fbox(p,-.14,.25,-hl,hl,-.2,.1,[.18,.18,.19],16);
+ // Friday's downtown has a shop in every bay (../keep-up/city.js); here too (docs/polish/audit-art-saturday.md finding 7): the bays not lit above
+ // get a display lit low or a shutter, every other one an awning over its window, and each block a neon blade sign out over the pavement
+ if(!o.plain){const AWN=[[.42,.06,.05],[.07,.22,.16],[.1,.12,.3],[.36,.25,.08],[.22,.06,.18]],NEO=[[2.2,.35,.7],[.4,1.6,2.2],[2.1,1.1,.3],[.6,2.2,.8],[2.2,.5,.3]],SHOP=[[.62,.42,.22],[.55,.58,.6],[.7,.3,.35],[.4,.5,.62],[.66,.5,.3]];
+  for(const [a,b] of shops){const k=hsh(a*1.7,s+e*9),m=(a+b)/2;
+   if(!(hsh(a,s)<(o.lit??.4))&&k<.72){const g=SHOP[floor(k*97)%5];q(p(-.1,a+.4,base-1.1),p(-.1,b-.4,base-1.1),p(-.1,b-.4,.7),p(-.1,a+.4,.7),g,7);glow(s+m,p(-1.1,m,2),[(g[0]+1)/2,(g[1]+.8)/2,(g[2]+.5)/2],1,8)}
+   if(k>.35&&b-a>3){const c=AWN[floor(k*53)%5],z=base-.35,L=b-a-.3;for(let i=0;i<max(2,round(L/.7));i++){const n=max(2,round(L/.7)),u0=a+.15+L*i/n,u1=a+.15+L*(i+1)/n;q(p(-.12,u0,z),p(-.12,u1,z),p(-1.7,u1,z-.75),p(-1.7,u0,z-.75),i%2?mul(c,.35):c,5)}
+    q(p(-1.7,a+.15,z-.75),p(-1.7,b-.15,z-.75),p(-1.7,b-.15,z-1.05),p(-1.7,a+.15,z-1.05),c,5)}}
+  if(len>12){const v=(hsh(s,e)-.5)*(len-6),c=NEO[floor(hsh(s+3,e)*31)%5],z0=base+.6,z1=base+.6+min(5.5,h-base-1.5);
+   if(z1>z0+1.5){post(p(-.1,v,z0+.2),p(-1.1,v,z0+.2),.04,GUN,4);post(p(-.1,v,z1-.2),p(-1.1,v,z1-.2),.04,GUN,4);fbox(p,-1.3,-.2,v-.12,v+.12,z0,z1,[.04,.04,.05],5);
+    for(const d of [-.13,.13])q(p(-1.25,v+d,z1-.15),p(-.25,v+d,z1-.15),p(-.25,v+d,z0+.15),p(-1.25,v+d,z0+.15),c,7);glow(s+v,p(-.75,v,(z0+z1)/2),mul(c,.45),2.2,9)}}}
  return p}
 // Altair: a low black house, one line of cobalt. Fins and dark windows above, the recess with the two heavy black leaves (drawn by altairDoor()
 // so they can open), the name over a slim canopy, blue rope posts where the queue was. Nobody is at the door at one.
@@ -116,12 +126,12 @@ function street(K){
 // Where Leo left them (../leo/places.js SLOT, Keep Up's metres less 8900; its kerb x 8.06 is 5.9 here): the Porsche at 0, Aria's 9.2 behind it, Grant's 10.6,
 // Coralie's 17.6 and Alexander's 25 ahead. Leo leaves his double-parked 15.5 behind; here it is at the kerb there, because the
 // kit's v10 model draws white and saloon-like on this page (Leo's world.js prepares it itself), which in the lane reads as a stranger's car. The motorcycles stand on the pavement, out of the way of the talk.
-const KERB=[[-9.2,5.9,'aria',0],[25,5.9,'aria','gt'],[10.6,5.9,'tourer',[.07,.08,.075]],[17.6,5.9,'e911',[.62,.55,.42]],[-15.6,5.9,'v10','murci'],
+const KERB=[[-9.2,5.9,'aria',0],[25,5.9,'fordgt','gt'],[10.6,5.9,'vanquish',[.07,.08,.075]],[17.6,5.9,'e911',[.62,.55,.42]],[-15.6,5.9,'murci','murci'],
  [-12.4,8.45,'996',[.42,.012,.018],-1.1],[-11.5,8.45,'996',[.035,.12,.5],-1.1],[33.5,5.9,'saloon',[.05,.05,.06]],
  [-30,-5.9,'saloon',[.3,.3,.32]],[-4,-5.9,'offroad',[.03,.04,.05]],[8.4,-5.9,'saloon',[.018,.018,.022]],[15,-5.9,'offroad',[.3,.3,.32]],[40.6,-5.9,'saloon',[.16,.02,.03]],[70,-5.9,'taxi',0],
  [96,5.9,'saloon',[.2,.2,.22]],[140,-5.9,'offroad',[.06,.1,.07]],[176,5.9,'saloon',[.25,.25,.27]],[206,-5.9,'saloon',[.3,.3,.32]],[318,5.9,'taxi',0]];
 function kerbCars(){
- const GT=typeof paintFinish==='function'?paintFinish([.50,.505,.50],{flake:.6,rims:'silver'}):[.5,.505,.5];
+ const GT=typeof paintFinish==='function'?paintFinish([.86,.86,.84],{flake:.25,rims:'silver'}):[.86,.86,.84];   // Alexander's white GT (cars-models)
  const MURCI=typeof paintFinish==='function'?paintFinish([1.0,.74,.04],{flake:.35,rims:'silver'}):[1,.74,.04];   // as ../leo/world.js
  for(const [s,x,m,c,t] of KERB){const bike=m==='996',h=(x<0?PI:0)+(t||0),P=at(s,x,bike?.15:0);
   HOME_CARS.push({mesh:m,paint:c==='gt'?GT:c==='murci'?MURCI:c||null,p:P,M:mm(tr(P),mm(rz(-heading(s)-h),bike?ry(x<0?-.17:.17):I)),s})}}

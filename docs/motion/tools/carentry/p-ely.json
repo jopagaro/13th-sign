@@ -1,0 +1,29 @@
+[
+ {
+  "name": "ely-out",
+  "url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+  "wait": 0,
+  "steps": [],
+  "frames": 60,
+  "every": 120,
+  "tel": false,
+  "probe": "[+clock.toFixed(2),+CARS.by.eli.door.toFixed(3),+player.x.toFixed(3),+player.y.toFixed(3),+player.h.toFixed(3),player.sitZ==null?null:+player.sitZ.toFixed(3),player.sitting?1:0,RIDES.map(r=>(r.n===player?'P':'N')+r.ph+(r.t!=null?':'+r.t.toFixed(2):'')).join(' ')]",
+  "probeEvery": 1
+ },
+ {
+  "name": "ely-in",
+  "url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+  "wait": 6000,
+  "steps": [
+   {
+    "at": 300,
+    "js": "(()=>{const e=CARS.by.eli,q=CARS.pt(e,-1.35,.7);place_(q[0],q[1],e.h+3.1);cine=false;LEFT=true;leave();return [q,e.h]})()"
+   }
+  ],
+  "frames": 70,
+  "every": 120,
+  "tel": false,
+  "probe": "[+clock.toFixed(2),+CARS.by.eli.door.toFixed(3),+player.x.toFixed(3),+player.y.toFixed(3),+player.h.toFixed(3),player.sitZ==null?null:+player.sitZ.toFixed(3),player.sitting?1:0,RIDES.map(r=>(r.n===player?'P':'N')+r.ph+(r.t!=null?':'+r.t.toFixed(2):'')).join(' ')]",
+  "probeEvery": 1
+ }
+]

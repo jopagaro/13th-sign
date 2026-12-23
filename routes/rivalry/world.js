@@ -5,7 +5,7 @@
 // and Sebastian (his green DB7) follow and do not race (writing/sunday-CLARITY.md, Continuity decisions).
 const ROUTE={id:'rivalry',title:'THE RIVALRY',place:'Ellery Cove',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'S U N D A Y   4 : 3 0   P M',length:M.fin,mode:'race',sky:'day',people:true,traffic:{lanes:[],kinds:['saloon','offroad']},
  opponents:[{name:'Tripp',kind:'car',mesh:'v10',driver:'rv_tripp',pace:1,lane:.7,grid:[16,1.5]},{name:'Julian',kind:'car',mesh:'coupe',color:'white',driver:'rv_julian',pace:1,lane:-.8,grid:[16,-1.5]},
-  {name:'Hollis',kind:'car',mesh:'aria',color:'orange',driver:'rv_hollis',pace:1,lane:.4,grid:[8,1.5]},{name:'Fitz',kind:'car',mesh:'tourer',color:'silver',driver:'rv_fitz',pace:1,lane:-.5,grid:[8,-1.5]},
+  {name:'Hollis',kind:'car',mesh:'murci',color:'orange',driver:'rv_hollis',pace:1,lane:.4,grid:[8,1.5]},{name:'Fitz',kind:'car',mesh:'vanquish',color:'silver',driver:'rv_fitz',pace:1,lane:-.5,grid:[8,-1.5]},
   {name:'Darius',kind:'car',mesh:'tourer',color:'black',driver:'rv_darius',pace:1,lane:-1,grid:[0,-1.5]}],
  // the people on foot and Eli and Sebastian at the wheel (racekit/pack.py packs whoever is called a driver); the strangers at the fair
  walkers:[{driver:'w_eli'},{driver:'w_charlie'},{driver:'w_vera'},{driver:'wv_tripp'},{driver:'wv_brooks'},{driver:'wv_darius'},{driver:'wv_julian'},{driver:'wv_hollis'},{driver:'wv_fitz'},{driver:'wv_ashby'},{driver:'wv_sebastian'},{driver:'eliday'},{driver:'rv_sebastian'}],

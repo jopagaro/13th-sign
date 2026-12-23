@@ -8,9 +8,13 @@ r=Path(__file__).resolve().parent;R=r.parent;pk=R/'props'/'pack';ar=R/'props'/'h
 b64=lambda b:base64.b64encode(b).decode();MIME={'.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'}
 img=lambda p:'data:'+MIME[p.suffix]+';base64,'+b64(p.read_bytes());gz=lambda b:b64(gzip.compress(b,9,mtime=0))
 # /*#name*/ is replaced by that file: the crowd engine and its materials are the opening's (they know the new cast and Eli), the talking camera the clubs'
-own={'crowd.js':(ppl/'crowd'/'crowd.js').read_text(),'crowd.glsl.js':(ppl/'crowd'/'crowd.glsl.js').read_text(),'frame.js':(R/'altair-one'/'frame.js').read_text()}
+own={'crowd.js':(ppl/'crowd'/'crowd.js').read_text(),'crowd.glsl.js':(ppl/'crowd'/'crowd.glsl.js').read_text(),'frame.js':(R/'altair-one'/'frame.js').read_text(),'npcstep.js':(R/'people'/'npcstep.js').read_text(),'steer.js':(R/'people'/'steer.js').read_text()}   # motion-player: the shared NPC step and Eli's steering (../people)
+own['carpath.js']=("// motion-cars: ../routes/shared/carpath.js (CARPATH), with the few helpers of the racekit's engine.js it uses, kept inside it (this page's own ease differs)\n"
+  "const CARPATH=(()=>{const TAU=2*PI,atan=Math.atan,tan=Math.tan,ease=(x,t,k,d)=>mix(x,t,1-exp(-d*k)),mm=(a,b)=>{let t=[];for(let j=0;j<16;j+=4)for(let i=0;i<4;i++)t.push(a[i]*b[j]+a[i+4]*b[j+1]+a[i+8]*b[j+2]+a[i+12]*b[j+3]);return t},"
+  "tr=([x,y,z])=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],rx=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],ry=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1];\n"
+  +(R/'routes'/'shared'/'carpath.js').read_text()+"\nreturn CARPATH})();\n")
 inc=lambda s:re.sub(r'/\*#([\w.]+)\*/',lambda m:inc(own.get(m.group(1)) or (r/m.group(1)).read_text()),s)
-code=inc((r/'elysium.js').read_text())
+code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+inc((r/'elysium.js').read_text())   # cars-shade: the one car material first
 # only the furniture and pictures this house really uses are sent
 def trim(ix,raw,vb,names):
     blob=bytearray();keep={}
@@ -40,6 +44,9 @@ libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dial
 snd=R/'audio'/'sound13.js'
 if snd.exists():libs.append(snd)
 lib=''.join('<script>'+esc(p.read_text())+'</script>\n' for p in libs)
+# fix-sunday: the school's look (../opening/look.js, fix-school's) with the clubs' preset, as altair/ and siberia/ have it (docs/polish/audit-art-onfoot.md
+# finding 7), and ../altair/lookctx.js so the scene's own context gets the knob buffer and the last pass. It runs before any shader is compiled. #look=off shows the old picture
+lib='<script>window.LOOK_SET=window.LOOK_SET||{shader:{HAZE:.12,HD:.07,HZF:.3,HAZEG:2.2,CHAR:.5},post:{paint:.45,glow:.45,thr:.75,sat:1.15,orton:.12}};</script><script>'+esc((R/'opening'/'look.js').read_text())+'</script><script>'+esc((R/'altair'/'lookctx.js').read_text())+'</script>\n'+lib
 out=(r/'elysium.html').read_text().replace('/*libs*/',lib).replace('/*data*/','window.DATA='+dump(data)+';window.ZIP='+dump(zip_)+';').replace('/*code*/',esc(code)).replace('/*boot*/',boot)
 out=out.replace('/*licences*/',esc((R/'beaumont'/'media'/'LICENSES-men.txt').read_text()+'\n'+(ppl/'LICENSES-night.txt').read_text()))
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page

@@ -158,7 +158,7 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(H&&(!C||at('wing')))leaf(scenes.hall,H.LEAFE,[H.CX1+.2,H.ENG-.46],-PI/2);
  if(H&&R)D.r7=door(doorway('207',{env:scenes.hall,x:H.DW+.16,y:32.5,h:PI/2},{env:scenes.room,x:4.1,y:5.5,h:PI}),leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75),leaf(scenes.room,R.LEAF,[4.555,5.5],1.75));
  else if(H)leaf(scenes.hall,H.LEAF,[H.DW+.155,32.955],1.75);
- if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1})}
+ if(H&&Y){const x0=H.OUTX-H.OUTW,x1=H.OUTX+H.OUTW,la=leaf(scenes.hall,H.LEAFL,[x0,H.YE-.15],PI/2*.97),lb=leaf(scenes.hall,H.LEAFR,[x1,H.YE-.15],-PI/2*.97);D.out=door(doorway('out',{env:scenes.hall,x:H.OUTX,y:H.YE,z:H.FL,h:PI},{env:scenes.yard,x:-22,y:0,z:0,h:PI/2},{half:H.OUTW,top:H.OUTH}),la,lb,{time:1.1,walk:.65})}
  if(at('wing'))connectSchoolCampus(leaf);
  for(const f of HOOKS.connect)f(leaf,id);
  if(id==='service-entrance'||id==='sat-home'){
@@ -186,7 +186,8 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  else if(id==='bed'){active=scenes.room;R.reset();bedtime.enter();scene13('dorm-night',{fade:2})}
  else if(id==='classroom'){active=scenes.classroom;D.en.a=D.en.la.a=D.en.lb.a=1;D.en.to=1;D.en.d.set(true);C.ENV.story()}
  else if(in207){active=scenes.room;Object.assign(R.player,{x:4.1,y:4.5,h:PI});R.cam={camX:4.1,camY:4.5,camZ:0,camYaw:PI,camPitch:.1};$S.mission.objective('Get some rest');scene13('dorm-night',{fade:2})}
- else if(id==='hall'&&at('wing')){active=scenes.wing;active.scene.place(active.scene.DOOR12,5.9,active.scene.Z3,PI);$S.mission.objective('Head downstairs to the quad')}
+ else if(id==='hall'&&at('wing')){active=scenes.wing;active.scene.place(active.scene.DOOR12-.4,5.75,active.scene.Z3,-PI/2);   // out of Room 12 and turned right, west along the corridor to the stair: facing the corridor's south wall put the camera in the doorway behind him
+  $S.mission.objective('Head downstairs to the quad')}
  else if(id==='hall'){active=scenes.hall;H.place(H.CX1-.75,H.ENG,-PI/2,-PI/2);scene13('dorm-hall',{fade:2})}
  else if(id==='room'){active=scenes.room;R.reset()}
  else if(id==='sneak'){active=scenes.hall;H.MODE.start()}

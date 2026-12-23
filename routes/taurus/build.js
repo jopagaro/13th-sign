@@ -13,6 +13,8 @@ function signs(){
  fit('STERLING',64,H+92,'bold 15px Georgia',118);g.font='9px Arial';g.fillText('NINETY-NINE',64,H+110,118);
  bd(2,'#d9c19a','#4a2f1c');fit('STERLING  \u00b7  99',512,2*H+64,'bold 70px Georgia',940);
  for(let i=3;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
+ // 3: the farm stand's board at the yard's mouth, hand-painted, in the middle half of the row (yardDress() in places.js)
+ g.fillStyle='#2e2a22';g.fillRect(0,3*H,1024,H);g.fillStyle='#ead9b0';g.fillRect(262,3*H+8,500,H-16);g.strokeStyle='#7a2a1c';g.lineWidth=4;g.strokeRect(270,3*H+14,484,H-28);g.fillStyle='#7a2a1c';fit('FARM  STAND',512,3*H+52,'italic bold 50px Georgia',460);g.fillStyle='#2e3a22';fit('GRAPE JUICE  ·  EGGS  ·  HONEY',512,3*H+96,'bold 24px Georgia',460);
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }

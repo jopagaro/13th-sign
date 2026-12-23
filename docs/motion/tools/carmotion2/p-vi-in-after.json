@@ -1,0 +1,22 @@
+[
+{
+"name": "vi-in",
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo",
+"wait": 6000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();JSON.stringify({ph:W.ph,fin:finish,lodge:M.lodge})",
+"steps": [
+{
+"at": 5000,
+"js": "(()=>{clock=Math.max(clock,22);Object.assign(r,{s:finish-35,v:9,x:0,yaw:0});const o=r.o[0];Object.assign(o,{s:finish-22,v:7,x:.6,y:0});action={gas:1};return [W.ph,r.s]})()"
+},
+{
+"at": 6500,
+"js": "action={};(()=>{window.__cam={P:[M.lodge+57-33,-7.5,7.5],L:[M.lodge+57-46,-1.5,0],f:64};return 1})()"
+}
+],
+"frames": 80,
+"every": 250,
+"probe": "[W.ph,+r.s.toFixed(2),+r.x.toFixed(2),+r.yaw.toFixed(3),+r.v.toFixed(2),+(r.turn||0).toFixed(2),r.arr?r.arr.ph:-1,+r.o[0].s.toFixed(2),+r.o[0].x.toFixed(2),+(r.o[0].y||0).toFixed(3),+r.o[0].v.toFixed(2)]",
+"probeEvery": 2
+}
+]

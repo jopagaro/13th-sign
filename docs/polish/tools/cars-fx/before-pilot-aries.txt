@@ -1,0 +1,2 @@
+pilot 1.05  WINS time 77.38 gap m -40.5 ahead 43% 15-85 6% back 58,by 643,back 1893,by 2543,back 2558,by 3031
+pilot 1.2  WINS time 77.38 gap m -40.5 ahead 43% 15-85 6% back 58,by 643,back 1893,by 2543,back 2558,by 3031

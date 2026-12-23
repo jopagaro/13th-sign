@@ -1,0 +1,1 @@
+routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=cancer|cq|{"times":[1],"post":"[-2250,-2000,-1800,-1600,-1450,-1300,-1100].map(s=>[s,height(s).toFixed(1),ground(...at(s,-15).slice(0,2)).toFixed(1),ground(...at(s,-40).slice(0,2)).toFixed(1),ground(...at(s,-80).slice(0,2)).toFixed(1),ground(...at(s,30).slice(0,2)).toFixed(1)].join(\" \")).join(\" | \")"}

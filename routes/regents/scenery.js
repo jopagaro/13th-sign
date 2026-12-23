@@ -138,6 +138,22 @@ function crabPotDress(){
   // a slate on an easel: today's chowder
   {const F=K.frameAt(at(ts-5,10.9,.15),heading(ts)+PI/2+.3);for(const e of [-1,1]){post(F(e*.32,-.25,0),F(e*.3,0,1.05),.025,DARKWOOD,4);post(F(e*.32,.25,0),F(e*.3,0,1.05),.025,DARKWOOD,4)}
    q(F(-.32,-.13,1.0),F(.32,-.13,1.0),F(.32,-.24,.3),F(-.32,-.24,.3),[.16,.18,.17],5);for(let j=0;j<5;j++){const z=.88-j*.11,w=.22-.04*(j%3);q(F(-w,-.142-.0157*j,z),F(w,-.142-.0157*j,z),F(w,-.144-.0157*j,z-.025),F(-w,-.144-.0157*j,z-.025),[1.3,1.28,1.2],5)}}
+  // a rope on short posts along the pavement either side of the deck, the way in left open where the four walk to the cars
+  for(const [a,b] of [[cs-15,cs-7.4],[cs+9.4,cs+15]]){let o=null;for(let s=a;s<=b+.01;s+=(b-a)/3){const p=at(s,10.72,.15);post(add(p,[0,0,-.2]),add(p,[0,0,.78]),.075,DARKWOOD,6,.07,11);post(add(p,[0,0,.78]),add(p,[0,0,.84]),.08,[.55,.50,.44],6,.03,11);
+   const r=add(p,[0,0,.68]);if(o){let pr=o;for(let k=1;k<=8;k++){const t=k/8,m=lerp(o,r,t);m[2]-=.16*4*t*(1-t);post(pr,m,.022,[.86,.74,.52],4,.022,11);pr=m}}o=r}}
+  // against the near gable end: crab pots stacked three and two, a fish-crate bench with a coil of rope, buoys in a heap
+  {const e=-1,B=(u,v,z,a=0)=>K.frameAt(W(u,v,z),heading(cs)+PI/2+a);
+   for(const [u,v,z,a] of [[-6.85,1.1,-.45,.05],[-6.85,2.0,-.45,-.04],[-6.9,2.9,-.45,.02],[-6.85,1.55,-.07,.08],[-6.88,2.45,-.07,-.06],[-6.86,2.0,.31,.1]])crabPot(B(u,v,0,a),z);
+   const cr=(u,v,z,a,c)=>{const F=B(u,v,z,a);box(F,-.32,-.22,0,.32,.22,.03,c,11,.6);for(const [x0,y0,x1,y1] of [[-.32,-.22,.32,-.2],[-.32,.2,.32,.22],[-.32,-.22,-.3,.22],[.3,-.22,.32,.22]])for(const zz of [.03,.15])box(F,x0,y0,zz,x1,y1,zz+.09,c,11,.6)};
+   for(const [v,c] of [[4.3,[.42,.55,.62]],[5.0,[.78,.40,.28]]])cr(-6.95,v,-.45,0,c);cr(-6.95,4.65,-.21,.04,[.70,.66,.58]);
+   const rc=W(-6.95,4.65,.07);for(let k=0;k<3;k++)for(let i=0;i<12;i++){const a=i/12*TAU,b2=(i+1)/12*TAU,r=.17-.03*k;post(add(rc,[cos(a)*r,sin(a)*r,k*.035]),add(rc,[cos(b2)*r,sin(b2)*r,k*.035]),.02,[.86,.74,.52],4,.02,11)}
+   for(let i=0;i<7;i++){const o=W(-7.0-.3*hsh(i,1),6.2+.5*hsh(i,2),-.32+.16*floor(i/3)),c=[[1.3,.42,.15],[1.25,1.22,1.12],[1.2,.95,.18],[.35,.6,.95]][i&3];post(o,add(o,[0,0,.26]),.12,c,8,.1,16)}
+   // a net hung on the gable wall between its windows, floats along its foot
+   const N=(u,v,z)=>W(-6.3+u,v,z),n0=[2.25,3.4],n1=[2.7,4.4];for(let i=0;i<=9;i++){const v=mix(n0[0],n0[1],i/9);post(N(0,v,n1[0]),N(0,v+.35,n1[1]),.006,[.30,.32,.28],3);post(N(0,v+.35,n1[0]),N(0,v,n1[1]),.006,[.30,.32,.28],3)}
+   for(let j=0;j<=5;j++){const z=mix(n1[0],n1[1],j/5)-.12*sin(j/5*PI);post(N(0,n0[0],z),N(0,n0[1]+.35,z),.006,[.30,.32,.28],3)}
+   for(let i=0;i<5;i++){const v=mix(n0[0],n0[1]+.35,i/4);post(N(-.06,v,n1[0]-.18),N(-.06,v,n1[0]+.02),.06,i%2?[1.3,.42,.15]:[1.2,.95,.18],8,.06,16)}
+   // the net hangs from two pegs
+   for(const v of [n0[0],n0[1]+.35])post(N(0,v,n1[1]),N(-.1,v,n1[1]),.02,DARKWOOD,4)}
   // lights on a wire, from the eaves out to two poles at the kerb side of the terrace
   const poleAt=[[cs-8.8,10.75],[cs+8.8,10.75]];for(const [s,x] of poleAt)post(at(s,x,.15),at(s,x,3.2),.055,DARKWOOD,6,.045,11);
   const runs=[[at(cs-8.8,10.75,3.15),W(-5.9,-.05,2.95)],[W(-5.9,-.05,2.95),at(cs-2.5,11.0,2.75)],[at(cs-2.5,11.0,2.75),W(0,-.05,2.95)],[W(0,-.05,2.95),at(cs+3,11.0,2.75)],[at(cs+3,11.0,2.75),W(5.9,-.05,2.95)],[W(5.9,-.05,2.95),at(cs+8.8,10.75,3.15)]];

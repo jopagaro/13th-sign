@@ -229,7 +229,8 @@ const WINE=[[.031,0],[.031,.003],[.0035,.009],[.0035,.085],[.014,.093],[.036,.12
 // body: a black glass shell, hollow under the mirror base so that copies of the stacks can stand upside down below it
 box(BF,B0,.1,BF+.03,B1,ZB,33);box(BK-.03,B0,.1,BK,B1,ZB,33);box(BF,B0,.1,BK,B0+.03,ZB,33);box(BF,B1-.03,.1,BK,B1,ZB,33);box(BF+.07,B0+.07,0,BK-.07,B1-.07,.1,29);
 pz(ZB-.3,BF,B0,BK,B1,29);for(const [a,b,c,d] of [[BF+.03,B0,BF+.031,B1],[BK-.031,B0,BK-.03,B1]])box(a,b,ZB-.3,c,d,ZB,29);
-box(BF-.15,B0+.4,.2,BF-.11,B1-.4,.24,64);for(let y=B0+.6;y<B1-.4;y+=1.4)box(BF-.13,y-.015,.205,BF,y+.015,.235,64);   // foot rail
+px(BF+.068,-1,B0+.1,B1-.1,.035,.055,39);   // (fix-clubs) a cobalt line along the dark plinth under the counter's overhang; the floor's mirror shows it
+box(BF-.15,B0+.4,.2,BF-.11,B1-.4,.24,73);for(let y=B0+.6;y<B1-.4;y+=1.4)box(BF-.13,y-.015,.205,BF,y+.015,.235,64);   // foot rail (fix-clubs: brushed brass, on dark brackets)
 // the edge of the glass top glows the pale green of float glass seen edge on
 px(BF-.02,-1,B0-.02,B1+.02,ZT-.016,ZT,62);px(BK+.02,1,B0-.02,B1+.02,ZT-.016,ZT,62);py(B0-.02,-1,BF-.02,BK+.02,ZT-.016,ZT,62);py(B1+.02,1,BF-.02,BK+.02,ZT-.016,ZT,62);
 for(const y of [B0,B1])for(const x of [BF,BK])box(x-.008,y-.008,ZB,x+.008,y+.008,ZT-.016,29);
@@ -238,6 +239,11 @@ const TH=.011;
 function stack(cx,cy,sx,sy,n,ang,br,z0=ZB){const s=Math.round(clamp(br,0,1)*15);for(let i=0;i<n;i++){const a=ang+rr(-.1,.1),ox=rr(-.005,.005),oy=rr(-.005,.005),top=i===n-1?1:0,za=z0+i*TH,zb=za+TH-.0007;
  obox(cx+ox,cy+oy,za,zb,sx,sy,a,34,s,top,1);obox(cx+ox,cy+oy,2*ZB-zb,2*ZB-za,sx,sy,a,34,s,2+top,1)}
  if(br>.8&&n>2&&sx>.02)glows.push({p:[cx,cy,z0+n*TH],r:max(sx,sy)*2.2+.04,c:[.13,.17,.125]});return z0+n*TH}
+// (fix-clubs) one building of the model city where a stack of plates stood: a block of smoked glass as tall as the stack, its floors lit, its edges and roof
+// line catching the light, and its copy below the mirror. It draws from rnd() exactly as stack() did, so everything placed after the city stays where it was.
+function tower(cx,cy,sx,sy,n,ang,br,z0=ZB){for(let i=0;i<3*n;i++)rnd();const s=Math.round(clamp(br,0,1)*15),z1=z0+n*TH;ang*=.3;
+ obox(cx,cy,z0,z1,sx,sy,ang,72,s,0,0);obox(cx,cy,2*ZB-z1,2*ZB-z0,sx,sy,ang,72,s,2,1);
+ if(br>.8&&n>2&&sx>.02)glows.push({p:[cx,cy,z1],r:max(sx,sy)*1.5+.03,c:[.08,.1,.15]});return z1}
 // the little suspension bridge of Port Aurelia, in the same glass: two towers of tiny plates, a deck of strips, hair-thin cables
 const BRX=2.26,BRA=10.95,BRB=11.85,BR0=10.45,BR1=12.35,BRD=ZB+.066,BRT=ZB+.2;
 {for(const ty of [BRA,BRB]){for(const dx of [-.03,.03])stack(BRX+dx,ty,.008,.011,18,0,1);for(const z of [BRD-.022,ZB+.14,BRT-.012]){obox(BRX,ty,z,z+.01,.04,.007,0,34,15,1);obox(BRX,ty,2*ZB-z-.01,2*ZB-z,.04,.007,0,34,15,3)}}
@@ -252,7 +258,7 @@ const BRX=2.26,BRA=10.95,BRB=11.85,BR0=10.45,BR1=12.35,BRD=ZB+.066,BRT=ZB+.2;
   const kind=rnd(),sx=kind<.14?rr(.075,.115):kind<.42?rr(.022,.034):rr(.036,.064),sy=sx*rr(.7,1.35),r=hypot(sx,sy)+.02;if(x-r<BF+.03||x+r>BK-.03)continue;
   if(put.some(p=>hypot(p[0]-x,p[1]-y)<p[2]+r))continue;put.push([x,y,r]);
   let n=kind<.14?floor(rr(2,7)):kind<.42?(rnd()<.3?floor(rr(10,20)):floor(rr(2,7))):floor(rr(3,12));if(bridge)n=min(n,6);const b=rnd(),br=b<.34?rr(.85,1):b<.66?rr(.5,.75):rr(.16,.36),ang=rr(-.7,.7);
-  const zt=stack(x,y,sx,sy,n,ang,br);if(kind>.42&&rnd()<.25&&n<9)stack(x+rr(-.012,.012),y+rr(-.012,.012),sx*.55,sy*.55,floor(rr(2,6)),ang+rr(-.5,.5),br,zt)}}
+  const zt=tower(x,y,sx,sy,n,ang,br);if(kind>.42&&rnd()<.25&&n<9)tower(x+rr(-.012,.012),y+rr(-.012,.012),sx*.55,sy*.55,floor(rr(2,6)),(rr(-.5,.5),ang),br,zt)}}
 seg([2.22,B0+.3,.98],[2.22,B1-.3,.98],.3,[.62,1,.8],1.3);
 // glass: the mirror base first, then the sides of the case, then the top
 into(GG,()=>{fpz(ZB,BF+.03,B0+.03,BK-.03,B1-.03,32,0,1);fpx(BF,B1,B0,ZB,ZT-.016,32,0,2);fpx(BK,B0,B1,ZB,ZT-.016,32,0,2);fpy(B0,BF,BK,ZB,ZT-.016,32,0,2);fpy(B1,BK,BF,ZB,ZT-.016,32,0,2);fpz(ZT,BF-.02,B0-.02,BK+.02,B1+.02,32,0,0);
@@ -540,7 +546,7 @@ function hurry(){if(talk&&talk.t>.35)nextLine()}
 addEventListener('keydown',e=>{if(['Space','KeyE','Enter'].includes(e.code)&&!e.repeat)hurry()});addEventListener('pointerdown',hurry);
 let padA=false;
 function talkTick(dt){const g=!testing&&navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected),a=!!(g&&g.buttons[0]&&g.buttons[0].pressed);if(a&&!padA)hurry();padA=a;
- if(state==='meet'){const p=player,ar=who('Aria'),d=hypot(p.x-.66,p.y-11.12);if(sim&&sim.to&&(d<.12||(meetT+=dt)>3))sim=null;if(!sim){p.h+=angd(atan2(ar.x-p.x,ar.y-p.y),p.h)*ease(6,dt);if(!talk&&!met){met=true;say(ARIA,{cams:true,done:()=>{if(!inRun())return finish();S13().mission.task('aria');walkOut()}})}}
+ if(state==='meet'){const p=player,ar=who('Aria'),d=hypot(p.x-.66,p.y-11.12);if(sim&&sim.to&&(d<.12||(meetT+=dt)>3))sim=null;if(!sim){STEER.face(p,atan2(ar.x-p.x,ar.y-p.y),dt,6);/* motion-player: turns to her at his standing rate, stepping */if(!talk&&!met){met=true;say(ARIA,{cams:true,done:()=>{if(!inRun())return finish();S13().mission.task('aria');walkOut()}})}}
   ar.h+=angd(atan2(p.x-ar.x,p.y-ar.y)+.12,ar.h)*ease(2.2,dt)}
  else if(state==='play'&&stage===1){const ar=who('Aria'),p=player;if(hypot(p.x-ar.x,p.y-ar.y)<2.6)ar.h+=angd(atan2(p.x-ar.x,p.y-ar.y)+.5,ar.h)*ease(1.2,dt)}   // she has seen him coming
  if(stage>0&&state==='play'&&talk)for(const i of [2,3]){const n=npcs[i];n.h+=angd(atan2(player.x-n.x,player.y-n.y)+(i===2?.35:-.35),n.h)*ease(2,dt)}
@@ -590,7 +596,8 @@ function sceneArt(x){x.save();x.translate(1024,1024);x.fillStyle='#000';x.fillRe
  x.save();x.translate(1536,1536);x.fillStyle='#000';x.fillRect(0,0,512,512);x.fillStyle='#8f97ac';x.font='330px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('13',256,262);x.restore()}
 // the view from the lounge windows, painted once: 240 degrees round, 60 up and down, 17 pixels to the degree. Night sky lit from below,
 // the far shore's towers in four ranks, the suspension bridge, the water with the city in it, the quay, and a few towers close by
-function paintCity(){const W=4096,H=1024,P=W/240,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),X=az=>(az+75)*P,Y=el=>(34-el)*P,HZ=Y(-1);
+// (fix-clubs) painted at 1.5 times the size (SS) in the same units, so the bay is sharp at a normal field of view
+function paintCity(){const W=4096,H=1024,P=W/240,SS=1.5,c=document.createElement('canvas');c.width=W*SS;c.height=H*SS;const x=c.getContext('2d');x.scale(SS,SS);const X=az=>(az+75)*P,Y=el=>(34-el)*P,HZ=Y(-1);
  let sd=77;const r=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},R=(a,b)=>a+(b-a)*r(),pick=a=>a[floor(r()*a.length)];
  const LIT=['255,206,138','255,224,176','255,188,110','214,228,255','176,204,255'],blob=(px,py,rx,ry,col,a)=>{x.save();x.translate(px,py);x.scale(1,ry/rx);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.45})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(-rx,-rx,2*rx,2*rx);x.restore()};
  let g=x.createLinearGradient(0,0,0,HZ);for(const [o,k] of [[0,'#070a1c'],[.45,'#0c1230'],[.78,'#1a1d46'],[.94,'#33294f'],[1,'#4d3a52']])g.addColorStop(o,k);x.fillStyle=g;x.fillRect(0,0,W,HZ+2);
@@ -604,8 +611,8 @@ function paintCity(){const W=4096,H=1024,P=W/240,c=document.createElement('canva
    tower(px,HZ,w*P,hh*P,['#10132c','#0d1026','#0a0d1f','#070a18'][k],3.1,3.6,[.34,.34,.32,.3][k],[.5,.65,.85,.9][k],['#2a2038','#231b33','#1a162a','#14111f'][k]);
    if(hh>4.4&&r()<.5){x.fillStyle='#0b0e20';x.fillRect(px+w*P*.45,HZ-hh*P-R(8,22),1.6,22);if(r()<.6){x.fillStyle=pick(['rgba(120,170,255,.8)','rgba(255,214,150,.85)','rgba(190,120,255,.6)']);x.fillRect(px,HZ-hh*P,w*P,2.4)}}az+=w*R(.75,1.5)}}
  // water: the skyline turned over, pulled long and broken by ripples
- const copy=document.createElement('canvas');copy.width=W;copy.height=H;copy.getContext('2d').drawImage(c,0,0);x.fillStyle='#04071a';x.fillRect(0,HZ,W,H-HZ);x.save();x.translate(0,HZ);x.scale(1,-1.5);for(const [dx,a] of [[0,.34],[-2,.2],[2,.2],[5,.12],[-5,.12]]){x.globalAlpha=a;x.drawImage(copy,0,HZ-150,W,150,dx,-150,W,150)}x.restore();x.globalAlpha=1;
- for(let i=0;i<5200;i++){const t=r()**1.5,py=HZ+1+t*150,l=R(6,40)*(.4+t);x.fillStyle=r()<.72?`rgba(3,6,20,${R(.15,.6)})`:`rgba(120,130,190,${R(.02,.1)})`;x.fillRect(R(0,W),py,l,1+1.6*t)}
+ const copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;copy.getContext('2d').drawImage(c,0,0);x.fillStyle='#04071a';x.fillRect(0,HZ,W,H-HZ);x.save();x.translate(0,HZ);x.scale(1,-1.5);for(const [dx,a] of [[0,.34],[-2,.2],[2,.2],[5,.12],[-5,.12]]){x.globalAlpha=a;x.drawImage(copy,0,(HZ-150)*SS,W*SS,150*SS,dx,-150,W,150)}x.restore();x.globalAlpha=1;
+ for(let i=0;i<5200;i++){const t=r()**1.5,py=HZ+1+t*150,l=R(6,40)*(.4+t);x.fillStyle=r()<.72?`rgba(3,6,20,${R(.11,.45)})`:`rgba(120,130,190,${R(.02,.1)})`;x.fillRect(R(0,W),py,l,1+1.6*t)}
  for(let i=0;i<90;i++){const px=X(R(-75,165)),col=pick(LIT),n=R(40,130);for(let j=0;j<n;j+=3){x.fillStyle=`rgba(${col},${.34*(1-j/n)*R(.2,1)})`;x.fillRect(px-R(1,4)-j*.02,HZ+j,R(3,9),1.8)}}
  // the bridge: two towers, main cable, hangers, the deck with its traffic
  {const a=79,b=101,dk=1.15,tp=8.2,E=14,cab=az=>az<a?mix(dk+.1,tp,((az-a+E)/E)**1.25):az>b?mix(dk+.1,tp,((b+E-az)/E)**1.25):dk+.7+(tp-dk-.7)*((az-90)/11)**2;
@@ -632,11 +639,12 @@ function sceneInit(){try{window.Sound13&&!testing&&Sound13.preload(['club'])}cat
   for(const [X,Y,I] of pins){const u=(X-PO[0])/PS[0]*w,v=(Y-PO[1])/PS[1]*hh,R=r*w/PS[0],g=x.createRadialGradient(u,v,0,u,v,R);for(const [o,a] of stops)g.addColorStop(o,`rgba(255,${o<.2?236:214},${o<.2?205:160},${a*min(1,I)})`);x.fillStyle=g;x.fillRect(u-R,v-R,2*R,2*R)}return tex(c)};
  poolTex=mk(128,384,1.3,[[0,.8],[.35,.36],[.7,.08],[1,0]]);dotsTex=mk(512,1536,.075,[[0,1],[.3,1],[.5,.22],[1,0]])}
 // where the player's centre may be, what blocks him, where the camera may be, and the height of the floor
-const AREAS=[[-1.02,-4.1,1.02,-.25],[-.66,-.6,.66,.6],[ML+.36,.36,BF-.34,LY+.4],[BF-.34,.36,MR-.36,B0-.36],[BF-.34,B1+.36,MR-.36,LY+.4],[-RX+.4,LY+.25,RX-.4,RY-.4],...BOOTHS.map(yc=>[-2.88,yc-.42,ML+.4,yc+.42])];
+const AREAS=[[-1.02,-4.1,1.02,-.25],[-.66,-.6,.66,.6],[ML+.36,.36,BF-.34,LY+.4],[BF-.34,.36,MR-.36,B0-.36],[BF-.34,B1+.36,MR-.36,LY+.4],[-RX+.4,LY+.25,RX-.4,RY-.4],...BOOTHS.map(yc=>[-2.72,yc-.42,ML+.4,yc+.42])];   // (fix-clipping) -2.72: his thighs stay out of the drum table
 const BOXES=[...STOOLS.map(y=>[SX-.42,y-.4,BF,y+.4]),[-4.1,RY-1.2,-.6,RY],[.6,RY-1.2,4.1,RY],[-1.0,20.7,1.0,RY],[-3.15,19.7,-1.55,20.92],[1.55,19.7,3.15,20.92],
  ...CHAIRS.map(x=>[x-.62,18.66,x+.62,19.82])];
 const floorZ=(x,y)=>y>LY+.3?PZ:y>LY?.15:0;
-const CAM=[[-1.06,VY+.34,1.06,.6],[ML+.32,.3,BF-.14,LY],[BF-.14,.3,MR-.34,B0-.3],[-RX+.34,LY,RX-.34,RY-.3]];
+const CAM=[[-1.06,VY+.34,1.06,-.6],[-.65,-.6,.65,.6],   // (fix-clipping) the vestibule to .35 short of the door's wall stubs (y -.25), then only the doorway's own width less .35 (the eye was inside the stubs)
+ [ML+.32,.3,BF-.14,LY],[BF-.14,.3,MR-.34,B0-.3],[-RX+.34,LY,RX-.34,RY-.3]];
 // who is here: her names one of the women's looks (../altair-one/cast/f.*), man one of the men's (m.*); castkit/cast.py says who they are. LOOKS: the player, and
 // the old hero in two tints for a page without them (then clip is what he does and z lifts him onto a seat). wc is what she or he does, wz (wx, wy) where
 const LOOKS=[{sweater:[.035,.05,.115],hair:[1,1,1],skin:[1,1,1],trousers:[.60,.52,.37],shirt:[.50,.62,.86],model:'eli'},
@@ -748,11 +756,21 @@ void main(){
   if(k==59){vec2 g=abs(vec2(abs(w.x)-.54,w.z-1.28))-vec2(.44,.94);base*=.35+.65*smoothstep(.002,.008,abs(max(g.x,g.y)));}
   if(k==61){float g=min(min(abs(w.z-.33),abs(w.z-.64)),abs(fract(al/.62)-.5)*.62);base*=.2+.8*smoothstep(.002,.006,g);emit=COB*.05*smoothstep(.5,RZ0,w.z)*step(abs(N.z),.5);}}
  else if(k==33){base=vec3(.006,.007,.01);gloss=2.2;sh=320.;rf=1.7;bl=.03;}                 // black glass
- else if(k==34){float lv=us/15.,br=(.07+1.2*lv*lv+.2*lv)*1.75;bool mir=ut>1.5,top=mod(ut,2.)>.5;vec3 tn=mix(vec3(.3,.62,.47),vec3(.97,1.,.85),smoothstep(.15,.9,lv));   // a plate of glass in a stack
+ else if(k==34){float lv=us/15.,br=(.07+1.2*lv*lv+.2*lv)*1.75;bool mir=ut>1.5,top=mod(ut,2.)>.5;vec3 tn=mix(vec3(.36,.5,.72),vec3(.68,.82,1.),smoothstep(.15,.9,lv));   // (fix-clubs) ice, as the city's buildings
+    // a plate of glass in a stack (polish: green glass, not white)
   if(abs(n.z)>.5){float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),rim=smoothstep(.12,0.,e),in2=.22*smoothstep(.035,0.,abs(e-.17)),sheen=pow(1.-abs(dot(V,N)),2.);
-   emit=top?mix(tn,vec3(1.,.97,.84),.6)*br*(.62+.5*rim+in2+.5*sheen+.14*smoothstep(.3,.9,f.x+f.y-.4)):tn*br*(.1+.45*rim);}
+   emit=top?mix(tn,vec3(.9,1.,.92),.25)*br*(.16+.95*rim+in2*.8+.3*sheen+.06*smoothstep(.3,.9,f.x+f.y-.4)):tn*br*(.1+.45*rim);}   // edge-lit glass: bright rim, dark tinted face
   else{float bnd=sin(f.y*3.14159);bnd*=bnd;emit=mix(tn*vec3(.3,.66,.5),mix(tn,vec3(1.),.12),bnd)*br*(.16+.8*bnd)*(.75+.25*sin(f.x*3.14159));}
   if(mir)emit*=.55;base=vec3(0.);}
+ else if(k==72){float lv=us/15.,br=.35+.85*lv,nv=abs(dot(V,N));bool mir=ut>1.5;vec3 ice=vec3(.66,.8,1.);   // (fix-clubs) a building of the model city: smoked glass, lit floors, bright edges and roof line
+  if(abs(n.z)>.5){float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y));emit=mir?vec3(0.):ice*br*(.05+.85*smoothstep(.16,0.,e))+vec3(.015,.022,.04);}
+  else{vec2 nh=normalize(n.xy+1e-5);float u=dot(w.xy,vec2(-nh.y,nh.x)),z=abs(w.z-${fx(ZB)}),top=mir?f.y:1.-f.y;
+   vec2 g=vec2(u/.0052,z/.0072),c=floor(g),q=fract(g);float fw=fwidth(g.x)+fwidth(g.y),win=step(.22,q.x)*step(q.x,.78)*step(.28,q.y)*step(q.y,.78),on=step(.62-.3*lv,h(c+floor(w.xy*9.)*7.31));
+   vec3 wc=h(c+vec2(3.,9.))<.72?vec3(.78,.88,1.):vec3(1.,.74,.42);float wl=mix(win*on,.3*(.38+.3*lv),smoothstep(.8,1.6,fw));
+   float ed=smoothstep(.07,0.,min(f.x,1.-f.x)),te=smoothstep(.05,0.,top);
+   emit=vec3(.006,.012,.035)*(.4+.6*top)+wc*wl*br*.85+ice*br*(1.05*ed+1.25*te)+vec3(.25,.45,1.)*br*.22*exp(-z/.018)+ice*.09*pow(1.-nv,2.);}
+  if(mir)emit*=.5;base=vec3(0.);}
+ else if(k==73){base=vec3(.5,.36,.15)*(.8+.35*vn(vec2(al*300.,w.z*4.)));gloss=1.3;sh=70.;}   // (fix-clubs) brushed brass: the foot rail
  else if(k==35){emit=vec3(1.,.66,.3)*(.7+1.4*f.y);base=vec3(0.);}                           // candle glass
  else if(k==36){float vz=(w.z-RZ0)/(ZS-RZ0),glow=0.;for(int i=-1;i<2;i++){float c=floor(al/.43)+float(i),o=h(vec2(c,3.));vec2 q=vec2(al-(c+.5+(o-.5)*.7)*.43,(vz-.24-.1*h(vec2(c,8.)))*.34);float s=h(vec2(c,5.));glow+=(.1+s*s)*(.8*exp(-dot(q,q)*230.)+.75*exp(-dot(q,q)*38.));}   // frosted glass over a row of lamps: bright pools low down, grey-violet haze above
   float body=mix(1.05,.22,smoothstep(.25,.95,vz))*(.55+.6*vn(vec2(al*1.4,2.)))+.5*smoothstep(.12,.0,vz);vec3 bl_=mix(vec3(.06,.17,1.)+MD.x*vec3(.04,-.07,0.),vec3(.34,.37,.6),smoothstep(.3,.9,vz)*.9);emit=bl_*body+vec3(.7,.8,1.)*glow;
@@ -770,12 +788,13 @@ void main(){
  else if(k==47){vec2 g=vec2(al*11.,w.z*11.),gc=floor(g);float on=step(.74,h(gc))*smoothstep(.34,.1,length(fract(g)-.5-.3*(vec2(h(gc+3.),h(gc+7.))-.5)));   // street window: lamps and lit windows across the road, out of focus
   emit=vec3(.012,.018,.035)+mix(vec3(1.,.7,.36),vec3(.6,.76,1.),step(.6,h(gc+11.)))*on*.3+vec3(.8,.87,1.)*1.2*HL.y*exp(-pow((w.x-HL.x)/1.1,2.));base=vec3(0.);}
  else if(k==48){base=vec3(0.);gloss=1.;sh=300.;emit=harbour(normalize(w-eye));}                                             // the window wall at the far end (and the room reflected in it)
- else if(k==51){emit=vec3(.8,1.,.9)*(.25+.9*us/15.)*(ut>1.5?.45:1.);base=vec3(0.);}           // bridge cable
+ else if(k==51){emit=vec3(.85,.93,1.)*(.25+.9*us/15.)*(ut>1.5?.45:1.);base=vec3(0.);}           // bridge cable
  else if(k==52){if(n.z>.5)emit=(vec3(.3,.46,1.)*.5*(.4+.8*vn(w.xy*vec2(9.,1.3)))+vec3(.7,.85,1.)*.55*pow(vn(w.xy*vec2(16.,5.)+3.),4.))*smoothstep(4.25,3.72,w.x);else emit=vec3(.72,1.,.9)*.95;base=vec3(0.);gloss=2.;sh=200.;}   // glass shelf over its light box
  else if(k==54){float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),rim=smoothstep(.2,.03,e),br=.25+.75*us/15.;bool face=abs(n.x)>.5&&abs(w.x)>2.||abs(n.y)>.5&&w.y>17.;      // glass block on a wall
   vec3 tint=ut<.5?vec3(.66,.8,1.):mix(vec3(.2,.4,1.),vec3(.7,.85,1.),fract(br*7.3));
-  float g=face?.07+.6*rim+.8*smoothstep(.78,.97,f.y)+.12*f.y:.8+.3*rim;if(ut<.5)g*=(n.z>.5?2.4:1.)*(.45+.55*smoothstep(1.4,2.3,w.z));
-  emit=tint*br*g*(ut<.5?1.05:1.25);base=vec3(.01);gloss=1.;sh=120.;}
+  vec2 cq=(f-.5)*vec2(1.,1.4);float core=face?exp(-dot(cq,cq)*7.):0.,g=face?.06+.42*rim+.5*smoothstep(.8,.98,f.y)+.06*f.y:.65+.25*rim;   // (fix-clubs) a softer rim and a blue core: frosted, lit from inside
+ if(ut<.5)g*=(n.z>.5?2.4:1.)*(.45+.55*smoothstep(1.4,2.3,w.z));
+  emit=tint*br*g*(ut<.5?1.05:1.25)+vec3(.22,.42,1.)*br*.3*core;base=vec3(.01);gloss=1.;sh=120.;}
  else if(k==56){int pt=int(ut+.5),ty=int(us+.5);float nv=abs(dot(V,N)),sd=dot(normalize(vec3(N.xy,0.)+1e-5),normalize(vec3(V.y,-V.x,0.)+1e-5));   // bottles and the small solid things of the bar; ut is the part
   vec3 T=ty==0?vec3(.98,.47,.06):ty==1?vec3(1.,.66,.2):ty==2?vec3(.47,.03,.025):ty==3?vec3(.78,.26,.035):ty==4?vec3(.8,.88,.95):ty==5?vec3(.97,.31,.04):vec3(.16,.26,.05);
   float ver=smoothstep(.75,.35,abs(N.z)),s1=smoothstep(.075,.03,abs(sd+.56))*ver,s2=smoothstep(.04,.012,abs(sd-.7))*ver;
@@ -825,8 +844,8 @@ void main(){
   vec2 g=vec2(q.x/.11,q.y/.07),c=floor(g);g=fract(g);emit+=vec3(.14,.36,1.)*.5*step(.87,h(c+7.))*step(.2,g.x)*step(g.x,.75)*step(.3,g.y)*step(g.y,.7)*smoothstep(1.76,1.8,q.y);}
  else if(k==71){float v=(w.x-WF)/(4.4-WF),cl=.55+.75*vn(vec2(w.y*1.5,v*2.2))*(.6+.6*vn(vec2(w.y*6.,v*3.+4.)));base=vec3(0.);emit=COB*(.75+.4*cl)*smoothstep(-.1,.25,v)+vec3(.62,.75,1.)*1.5*exp(-pow((v-.5)/.2,2.))*cl;}   // soffit of a recess, washed by the hidden strip
  // ---- blended glass ----
- else if(k==68){float t=uv.y-1.,nv=abs(dot(normalize(V.xy+1e-4),normalize(n.xy)));base=vec3(0.);emit=vec3(1.,.8,.55)*.05*smoothstep(.3,1.6,length(eye-w))*(uv.x-1.)*pow(nv,2.5)*pow(1.-t,1.7)*smoothstep(0.,.04,t)*(.7+.5*vn(w.xz*3.+tm*.12));}   // a pinlight's cone in the haze
- else if(k==69){int i=int(uv.x/4.);float t=uv.y-1.;vec3 D=SPd[i].xyz,Vp=normalize(V-D*dot(V,D)+1e-4);float nv=abs(dot(Vp,normalize(n)));base=vec3(0.);emit=SPc[i]*.34*smoothstep(.4,2.6,length(eye-w))*pow(nv,2.2)*pow(1.-t,1.5)*smoothstep(0.,.03,t)*(.45+.9*fbm(w.xy*2.2+vec2(w.z*1.7-tm*.14,tm*.09)));}   // a moving beam in the haze
+ else if(k==68){float t=uv.y-1.,nv=abs(dot(normalize(V.xy+1e-4),normalize(n.xy)));base=vec3(0.);emit=vec3(1.,.8,.55)*.06*smoothstep(.3,1.6,length(eye-w))*(uv.x-1.)*pow(nv,2.5)*pow(1.-t,1.7)*smoothstep(0.,.04,t)*(.7+.5*vn(w.xz*3.+tm*.12));}   // a pinlight's cone in the haze
+ else if(k==69){int i=int(uv.x/4.);float t=uv.y-1.;vec3 D=SPd[i].xyz,Vp=normalize(V-D*dot(V,D)+1e-4);float nv=abs(dot(Vp,normalize(n)));base=vec3(0.);emit=SPc[i]*.41*smoothstep(.4,2.6,length(eye-w))*pow(nv,2.2)*pow(1.-t,1.5)*smoothstep(0.,.03,t)*(.45+.9*fbm(w.xy*2.2+vec2(w.z*1.7-tm*.14,tm*.09)));}   // a moving beam in the haze
  else if(k==32){float nv=max(dot(V,N),0.),F=.03+.97*pow(1.-nv,5.);base=vec3(0.);sh=500.;                                              // top of the case, its mirror base, its sides
   if(ut<.5){gloss=.05;emit=env(w,reflect(-V,N),.05)*F*.45;alpha=.96-.4*F;}else if(ut<1.5){gloss=0.;emit=env(w,reflect(-V,N),.03)*(.012+F*.5)*.5;alpha=.72;}else{gloss=.5;alpha=.95;}}
  else if(k==49){float r=length(f-.5)*2.;emit=vec3(.7,1.,.86)*(.5*smoothstep(.07,0.,abs(r-.82))+.1*smoothstep(1.,.2,r))*(.6+.4*sin(tm*2.6));base=vec3(0.);if(abs(us-MD.z)>.5||r>1.)emit=vec3(0.);}   // where to stand: only the current goal's ring shows
@@ -849,9 +868,10 @@ void main(){
  vec3 sp=vec3(0.),d=vec3(0.);if(gloss+base.x+base.y+base.z>.004)d=lights(w,N,V,sh,sp);
  if(rf>0.){float nv=max(dot(V,N),0.);emit+=env(w,reflect(-V,Nr),bl)*(.04+.96*pow(1.-nv,5.))*rf;}
  float lift=1.+2.6*max(smoothstep(1.2,-1.6,w.x),smoothstep(15.,18.,w.y));   // a touch more light away from the bar, so booths and lounge read
+ if(k==73){sp*=vec3(1.,.7,.36)*1.5;emit+=vec3(1.,.72,.38)*.35*env(w,reflect(-V,N),.05)*(.3+.7*pow(1.-max(dot(V,N),0.),2.));}   // (fix-clubs) brass tints what it reflects
  vec3 col=base*(AMB*lift+d)*ao+sp*gloss*ao+emit;vec3 o=grade(col,w,eye);
  if(k==41){float nv=max(dot(V,N),0.),F=.3+.7*pow(1.-nv,2.6);vec3 r;                          // the floor shows the room upside down, a little smeared
-  if(pass_<.5){vec2 sc=gl_FragCoord.xy/res+(vec2(vn(w.xy*19.),vn(w.xy*19.+9.))-.5)*.0035;float bz=.0055;
+  if(pass_<.5){vec2 sc=gl_FragCoord.xy/res+(vec2(vn(w.xy*19.),vn(w.xy*19.+9.))-.5)*.0028;float bz=.004;
    r=texture(refl,sc).rgb*.36+(texture(refl,sc+vec2(0.,bz)).rgb+texture(refl,sc-vec2(0.,bz)).rgb+texture(refl,sc+vec2(bz*.6,0.)).rgb+texture(refl,sc-vec2(bz*.6,0.)).rgb)*.16;}
   else r=env(w,reflect(-V,N),.2)*.4;
   o+=r*F*ao*(1.-.4*smoothstep(.4975,.4995,max(abs(fract(w.x/1.2)-.5),abs(fract(w.y/1.2)-.5))));}
@@ -914,12 +934,15 @@ function sample(M,name,ph,wt){if(wt<=0)return;const [s,N]=M.info.clips[name]||M.
 function still(M,clip,ph,wt){if(wt<=0)return;const st=M.stand?clip==='idle'?.86:clip==='talk'?.6:0:0;sample(M,clip,ph,wt*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wt*st*M.stand[k]}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
 /*#crowd.js*/
+/*#npcstep.js*/
+/*#steer.js*/
 Object.assign(MODELS,CROWD);   // f the women, m the men; eli is the hero
 function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_),M:MODELS[look_.model]||MODELS.eli}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
-function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
+// motion-npc-clubs: the crowd (not Eli) steps with NPC.step (../people/npcstep.js): phase by distance only, fades on every clip change, own rates, heads to c.heed
+function animate(c,dt){if(isW(c)&&c!==player)return NPC.step(c,dt);const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
  c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/(c.M.info.dur[c.clip]||2.5);c.mixT=min(1,(c.mixT??1)+dt*4);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
-function setPose(c){if(isW(c))return setPoseW(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;still(c.M,c.clip,c.idle,c.w[0]/s*m);if(m<1)still(c.M,c.clip0,c.idle0,c.w[0]/s*(1-m));sample(c.M,'walk',c.ph,c.w[1]/s);sample(c.M,'run',c.ph,c.w[2]/s)}
+function setPose(c){if(isW(c))return c===player?setPoseW(c):NPC.pose(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2],m=c.mixT??1;still(c.M,c.clip,c.idle,c.w[0]/s*m);if(m<1)still(c.M,c.clip0,c.idle0,c.w[0]/s*(1-m));sample(c.M,'walk',c.ph,c.w[1]/s);sample(c.M,'run',c.ph,c.w[2]/s)}
 // change what someone is doing without a jump
 function play(c,clip){if(c.clip===clip)return;c.clip0=c.clip;c.idle0=c.idle;c.clip=clip;c.idle=0;c.mixT=0}
 const player=makeChar(START.x,START.y,START.h,LOOKS[0]),lookOf=c=>M_M&&c.man?M_INFO.looks[c.man]:W_M&&c.her?W_INFO.looks[c.her]:LOOKS[c.man?2:1],npcs=CAST.map(c=>[c,lookOf(c)]).map(([c,l])=>({...makeChar(c.x,c.y,c.h,l),...c,...(c.wc&&CROWD[l.model]?{clip:c.wc,z:c.wz??c.z,x:c.wx??c.x,y:c.wy??c.y}:{}),h0:c.h,still:1})).map(n=>({...n,clip:n.clip||'idle',z:n.z||0,z0:n.z||0}));
@@ -985,7 +1008,7 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}
  if(!inA(c.x,c.y)&&inA(ox,oy)){c.x=ox;c.y=oy}}
 // whoever is dancing gives way to him: up to half a metre, and back to the old place when he has gone by
-function aside(n,dt){n.x0??=n.x;n.y0??=n.y;const p=player,dx=n.x0-p.x,dy=n.y0-p.y,d=hypot(dx,dy)||1,k=.55*clamp((1.15-d)/.45,0,1);let x=n.x0+dx/d*k,y=n.y0+dy/d*k;if(!inA(x,y)||BOXES.some(b=>x>b[0]-.1&&x<b[2]+.1&&y>b[1]-.1&&y<b[3]+.1)){x=n.x0;y=n.y0}n.x+=(x-n.x)*ease(2.6,dt);n.y+=(y-n.y)*ease(2.6,dt)}
+function aside(n,dt){n.x0??=n.x;n.y0??=n.y;const p=player,dx=n.x0-p.x,dy=n.y0-p.y,d=hypot(dx,dy)||1,k=.55*clamp((1.15-d)/.45,0,1);let x=n.x0+dx/d*k,y=n.y0+dy/d*k;if(!inA(x,y)||BOXES.some(b=>x>b[0]-.1&&x<b[2]+.1&&y>b[1]-.1&&y<b[3]+.1)){x=n.x0;y=n.y0}const ex=x-n.x,ey=y-n.y,ed=hypot(ex,ey),sp=n.asp=min(min(.3,ed*2.2),(n.asp||0)+dt*.9);if(ed>1e-4){n.x+=ex/ed*min(ed,sp*dt);n.y+=ey/ed*min(ed,sp*dt)}}   // motion-npc-clubs: a dancer makes room at a stroll (0.3 m/s at most, eased), not in a glide
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;sceneTick(dt);const p=player;
@@ -995,15 +1018,16 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
- p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
- const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
+ STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
+ const h0=p.h;STEER.turn(p,dt);   /* motion-player: capped, eased turn rate (was: heading chased the velocity at 11/s with no limit, 20 rad/s reversals) */
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.dance!==undefined)aside(n,dt);if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/8+n.dance;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
-  if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
-  else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;n.x+=(clamp(lane,-1.35,1.35)-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
+ for(const n of npcs){if(n.leaving||stage===2&&n.who==='Aria'){aisle(n,dt,n.who==='Aria'?.48:-.8);continue}if(n.still){n.v=0;if(n.dance!==undefined)aside(n,dt);if(n.clip==='dj')n.idle=BEAT/8;if(n.dance!==undefined&&isW(n)){n.idle=BEAT/NPC.beats(BPM,durOf(n),n.clip==='sway')+Math.round(n.dance*4)/4;n.z=n.z0+floorZ(n.x,n.y)}else if(n.dance!==undefined){const b=BEAT*PI/2+n.dance*2;n.z=n.z0+floorZ(n.x,n.y)+.014*abs(sin(b));n.h=n.h0+.2*sin(b*.25+n.dance*3);n.roll=.045*sin(b);n.pit=.018*sin(b*2)}else if(!n.z0)n.z=floorZ(n.x,n.y);continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;   // motion-npc-clubs: dancers keep to the music by the loop length nearest their clip's own (NPC.beats), starting on a beat
+  // motion-npc-clubs: a walker brakes to the end, turns round there by steps, and changes lane by steering along the heading (NPC.turn), not by sliding sideways
+  if(n.wait>0){n.wait-=dt;n.v=0;if(n.wait<1.7)NPC.turn(n,th,dt,{cap:2.2})}
+  else{const left=n.dir*(goal-n.y);n.v=max(0,n.v+clamp(min(n.sp||NPC.pace(n),sqrt(2*1.4*max(0,left)))-n.v,-2.2*dt,1.2*dt));let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7)lane+=lane>player.x?.35:-.35;NPC.turn(n,atan2(clamp(lane,-1.35,1.35)-n.x,n.dir*1.6),dt,{cap:1.4,k:3});n.x+=sin(n.h)*n.v*dt;n.y+=cos(n.h)*n.v*dt;if(left<.02){n.dir*=-1;n.wait=2.5;n.v=0}}}
  for(const c of chars)animate(c,dt);
  if(state==='play'){const d=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.text+' · '+d.toFixed(0)+' m';
   if(inRun()&&stage===1&&!talk&&hypot(p.x-who('Vera').x,p.y-who('Vera').y)<=1.5)$('goal').textContent='E · Talk to Vera';

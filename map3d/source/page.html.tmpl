@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- SOURCE TEMPLATE, not the map. Open map3d/The-13th-Sign-World-Map.html (python3 -B map3d/build.py writes it). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The 13th Sign · The World</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+<div id="vignette"></div>
+
+<div id="title"><small><i></i>The 13th Sign</small><b>The World</b><span>one weekend · Friday night to Monday morning</span></div>
+
+<nav id="tools">
+  <button id="bTour" class="wide" title="Fly through the weekend in story order (T)"><i>&#9654;</i><span>Tour the weekend</span></button>
+  <button id="bWeek" title="The weekend, in order"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h12"/></svg></button>
+  <button id="bViews" title="Views"><svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
+  <button id="bNight" title="Night (N)"><svg viewBox="0 0 20 20"><path id="nightIcon" d="M14.5 13.5A6 6 0 0 1 7 4.6a6 6 0 1 0 7.5 8.9z"/></svg></button>
+  <button id="bLabels" class="on" title="Names"><svg viewBox="0 0 20 20"><path d="M3 4h14v9H9l-4 3v-3H3z"/></svg></button>
+  <button id="bFog" class="on" title="The sea fog"><svg viewBox="0 0 20 20"><path d="M3 8h11M6 11h11M3 14h10"/></svg></button>
+</nav>
+<div id="viewMenu" class="menu hidden">
+  <small><i></i>Views</small>
+  <a data-v="sw">The whole world</a>
+  <a data-v="top">From above</a>
+  <a data-v="school">Redwood Academy</a>
+  <a data-v="bridge">Ascension Bridge</a>
+  <a data-v="city">Port Aurelia</a>
+  <a data-v="cove">Ellery Cove</a>
+  <a data-v="coast">The north coast</a>
+  <a data-v="valley">The interior valley</a>
+</div>
+
+<aside id="side" class="hide">
+  <div class="sideHead"><small><i></i>The weekend, in order</small><a id="bSide" title="Close">&times;</a></div>
+  <div id="days"></div>
+  <div id="routeList"></div>
+  <div class="key">
+    <div><i class="sw" style="background:#22402f"></i>the redwoods: the Academy’s mountain</div>
+    <div><i class="sw" style="background:#cdb77a"></i>gold grass and live oaks</div>
+    <div><i class="sw" style="background:#7d8a4a"></i>vineyards, the interior valley</div>
+    <div><i class="sw" style="background:#cfc8bb"></i>Port Aurelia</div>
+    <div><i class="ln"></i>through a tunnel, or a dream join</div>
+  </div>
+</aside>
+
+<div id="info" class="hidden"><a class="x" id="infoX">&times;</a><div id="infoBody"></div></div>
+<div id="caption" class="hidden"><div class="edge"></div><div class="panel"></div><div id="capBody"></div></div>
+<div id="tourBar" class="hidden"><a id="tPrev" title="Back">&#8249;</a><a id="tPlay" title="Pause">&#10074;&#10074;</a><a id="tNext" title="On">&#8250;</a><span id="tStep"></span><a id="tStop">End the tour</a></div>
+
+<div id="compass" title="North up"><svg viewBox="-50 -50 100 100"><circle r="44" class="ring"/><circle r="38" class="ring2"/><g id="needle"><path d="M0,-34 L7,0 L0,5 L-7,0 Z" class="n"/><path d="M0,34 L7,0 L0,-5 L-7,0 Z" class="s"/><text y="-22.5" class="N">N</text></g></svg></div>
+<div id="scale"><div id="scaleBar"></div><span id="scaleText">1 km</span></div>
+<div id="hint">drag to move · right-drag to turn · scroll to zoom · click a road or a name</div>
+<div id="loading"><small>The 13th Sign</small><b>The World</b><div class="bar"><i></i></div></div>
+
+<script>/*WORLD*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

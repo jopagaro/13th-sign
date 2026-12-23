@@ -1,1 +1,1 @@
-../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday route academy tunnels bridge city world pass build story
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday route ../shared/carpath ../shared/trees academy tunnels bridge city ../shared/heights-line ../shared/heights ../shared/ways-line ../shared/quarters world pass build story

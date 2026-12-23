@@ -1,64 +1,41 @@
-// ---------- LIBRA: Beaumont Street, Harbour Heights. The old quarter above the bay, a little after half past seven on a wet October night ----------
-// The street runs due west from the turn off the shelf (A.street) to a cross street (ST.end), 10 m between the kerbs, pavements of 3.6 m, house
-// fronts on both sides in pale stone: tall floors, iron balconies, slate mansards. Number 13, the Beaumonts', stands on the north side with its back
-// to the bay: seven bays, every window of the piano nobile lit, stone steps up to black double doors with brass, deep in a porch between columns,
-// lanterns either side, and an awning over the pavement from the kerb to the steps (as ../../beaumont-street/street.js designed it).
-// Road metres here (built with this road's line: s along the street, x to the right of the way the car drives, which is north).
-// The house's own frame, the one ../../beaumont/beaumont.js is built in: x east, y into the house (north), z up from the hall floor, origin at the middle
-// of the front door's threshold. HF() turns it into the world. The door: two leaves, 1.8 m wide (x -0.9 to 0.9), 2.5 m high.
+// ---------- LIBRA: Beaumont Street, Harbour Heights. Port Aurelia's hill of painted houses over the bay, a little after half past seven on a wet October night ----------
+// The street runs due east along the brow of the Heights from the top of the sweep (A.street) to the Belvedere at its end (ST.end), 10 m between the
+// kerbs, pavements of 3.6 m; the row houses either side, the lanterns, the plane trees, the street's own cars and the hill round it are the Heights'
+// (../shared/heights.js, the same on Friday night from the bridge). Number 13, the Beaumonts', stands on the south side, its back to the bay and the
+// bridge: an Italianate mansion of three floors in cream painted stone among the painted wooden fronts, a rusticated ground floor, two bays
+// carried up the front, pediments over the piano nobile's windows, a bracketed cornice and a balustrade, every window of the piano nobile lit, stone steps up to black double doors with
+// brass, deep in a porch between columns, lanterns either side, and an awning over the pavement from the kerb to the steps (as ../../beaumont-street/
+// street.js designed it). Road metres here (built with this road's line: s along the street, x to the right of the way the car drives, which is south).
+// The house's own frame, the one ../../beaumont/beaumont.js is built in: x along the front (to the west), y into the house (south), z up from the hall
+// floor, origin at the middle of the front door's threshold. HF() turns it into the world. The door: two leaves, 1.8 m wide (x -0.9 to 0.9), 2.5 m high.
 const U11=(a,b)=>[a/1024,11/14+.002,b/1024,12/14-.002];
-const ST={end:5084,kerb:5.0,line:8.6,kz:.14,door:9.6,floor:.82};
+const ST={end:A.house+106,kerb:5.0,line:8.6,kz:.14,door:9.6,floor:.82};
+// what of the street's own is drawn: Keep Up's metres (world.js: on the Heights curS is Keep Up's at the plaza; from the bridge too)
+const SG={from:4600,to:7400};
 const HF=(ix,iy,z=0)=>at(A.house-ix,ST.door+iy,ST.floor+z);
 // the front doors: how far open (0 shut, 1 open, about 100 degrees), eased toward DOOR.to; the leaves are drawn one group to each of DOOR.n angles
 const DOOR={q:0,to:0,n:12,max:1.75};
 const doorStep=h=>{DOOR.q=clamp(DOOR.q+clamp(DOOR.to-DOOR.q,-h/1.5,h/1.5))};
 const doorShown=i=>min(DOOR.n-1,round(sm(0,1,DOOR.q)*(DOOR.n-1)))!==i;
 // stone tints of the fronts
-const STONE=[[.66,.63,.57],[.62,.58,.5],[.6,.57,.53],[.64,.6,.55],[.56,.53,.48],[.66,.61,.52]],PALE=[.74,.71,.64];
-// lamps of the quarter: the old iron standard with a four-sided lantern (pass.js lantern), warm
-function streetLamps(){
- K.group({from:4700,to:5400,far:600},()=>{
-  for(let s=4866,i=0;s<ST.end-4;s+=17,i++){const e=i%2?1:-1;if(e>0&&abs(s-A.house)<9)continue;lantern(K.frame(s,e*(ST.kerb+.55)),0,0,3.9,.5,10)}
-  // the cross street at the end
-  for(const x of [-14,14])lantern(K.frame(ST.end+8,x),0,0,3.9,.5,10)})}
-// pavements, kerbs, the corner garden, the cross street at the west end
-function pavements(){
- const {q,box,group}=K,PV=[.30,.295,.28],KB=[.42,.41,.39];
- group({from:4700,to:5400,far:700},()=>{
-  for(const e of [-1,1]){
-   const s0=e>0?4858:4862,ln=s=>e>0?ST.line:ST.line;
-   for(let s=s0;s<ST.end;s+=4){const t=min(s+4,ST.end);
-    q(at(s,e*ST.kerb,ST.kz),at(t,e*ST.kerb,ST.kz),at(t,e*ln(t),ST.kz),at(s,e*ln(s),ST.kz),PV,18,[s*.5,ST.kerb*.5,t*.5,ST.line*.5]);
-    // the kerb: granite, its face down to the road
-    q(at(s,e*ST.kerb,ST.kz),at(t,e*ST.kerb,ST.kz),at(t,e*(ST.kerb-.02),-.02),at(s,e*(ST.kerb-.02),-.02),KB,18,[s,.15,t,0]);
-    q(at(s,e*(ST.kerb+.3),ST.kz+.003),at(t,e*(ST.kerb+.3),ST.kz+.003),at(t,e*ST.kerb,ST.kz+.003),at(s,e*ST.kerb,ST.kz+.003),mul(KB,1.05),18,[s*.7,0,t*.7,.3])}
-   // round the corner at the east end, into the shelf
-   const c=s0;q(at(c,e*ST.kerb,ST.kz),at(c,e*ST.line,ST.kz),at(c-.01,e*ST.line,-.3),at(c-.01,e*ST.kerb,-.3),KB,18)}
-  // the cross street at the west end: its far pavement and its kerbs
-  q(at(ST.end,-26,.01),at(ST.end+16,-26,.01),at(ST.end+16,26,.01),at(ST.end,26,.01),[.13,.135,.15],25);
-  q(at(ST.end+12.4,-26,ST.kz),at(ST.end+16,-26,ST.kz),at(ST.end+16,26,ST.kz),at(ST.end+12.4,26,ST.kz),PV,18,[0,0,10,2]);
-  for(const e of [-1,1])q(at(ST.end,e*ST.kerb,ST.kz),at(ST.end+2,e*ST.kerb,ST.kz),at(ST.end+2,e*26,ST.kz),at(ST.end,e*26,ST.kz),PV,18,[0,0,10,1]);
-  // the corner garden on the north side by the shelf: railings on a low wall, a lamp, two clipped bays and a plane tree
-  const G=[[4830,7],[4858,7],[4858,26],[4834,26]];for(let i=0;i<3;i++){const [s,x]=G[i],[t,y]=G[i+1],a=at(s,x,0),b=at(t,y,0);
-   q(add(a,[0,0,.62]),add(b,[0,0,.62]),add(b,[0,0,-.3]),add(a,[0,0,-.3]),[.55,.52,.47],18,[0,.9,hypot(t-s,y-x),0]);for(let k=0;k<=hypot(t-s,y-x)/.16;k++){const p=lerp(a,b,k*.16/hypot(t-s,y-x));K.post(add(p,[0,0,.6]),add(p,[0,0,1.55]),.012,[.02,.022,.025],4,.012,35)}
-   K.post(add(a,[0,0,1.5]),add(b,[0,0,1.5]),.02,[.02,.022,.025],4,.02,35)}
-  q(at(4832,8,.05),at(4857,8,.05),at(4857,25,.05),at(4836,25,.05),[.05,.075,.045],19);
-  trunk(...at(4846,16,0),11,.32);crown(...at(4846,16,0),13,[.36,.48,.44],.3);
- })}
+const STONE=[[.66,.63,.57],[.62,.58,.5],[.6,.57,.53],[.64,.6,.55],[.56,.53,.48],[.66,.61,.52]],PALE=[.74,.71,.64],CREAM=[.98,.91,.76];
 // ---------- a house front ----------
 // F(u, v, z): u along the street (s), v out of the wall towards the street, z up from the road. o: bays, g (ground floor), fh (floors above),
 // tint, lit(i, f), door(i) on the ground floor, balc ('c' continuous on the first floor, 'i' one to each window), seed
 function front(e,u0,u1,o){
- const {q,box,post,tri,lamp,glow}=K,F=(u,v,z)=>at(u,e*(ST.line-v),z),W=u1-u0,n=o.bays,edge=.55,bw=(W-2*edge)/n,uc=i=>u0+edge+bw*(i+.5);
+ const KM=o.k||18,M=k=>k===18?KM:k,q=(A,B,C,D,col,k,uv)=>K.q(A,B,C,D,col,M(k),uv),box=(F,a,b,c_,d,e_,f,col,k,...r)=>K.box(F,a,b,c_,d,e_,f,col,M(k),...r),
+  tri=(A,B,C,ua,ub,uc_,col,k)=>K.tri(A,B,C,ua,ub,uc_,col,M(k)),{post,lamp,glow}=K,F=(u,v,z)=>at(u,e*(ST.line-v),z),W=u1-u0,n=o.bays,edge=.55,bw=(W-2*edge)/n,uc=i=>u0+edge+bw*(i+.5);
  const g=o.g||4.6,fh=o.fh||[3.8,3.4,3.1],ww=o.ww||1.28,c=o.tint||STONE[0],rz=ST.kz,zf=[rz,rz+g];for(const h of fh)zf.push(zf[zf.length-1]+h);const zc=zf[zf.length-1];
  const R=(()=>{let k=o.seed||7;return ()=>((k=Math.imul(k,1103515245)+12345&0x7fffffff)/0x7fffffff)})();
- const lit=o.lit||((i,f)=>R()<.42),wall=(a,b,z0,z1,col=c,kk=18,sc=1)=>q(F(a,0,z1),F(b,0,z1),F(b,0,z0),F(a,0,z0),col,kk,[a*sc,z1*sc,b*sc,z0*sc]);
+ const lit=o.lit||((i,f)=>R()<.42);let wall=(a,b,z0,z1,col=c,kk=18,sc=1)=>q(F(a,0,z1),F(b,0,z1),F(b,0,z0),F(a,0,z0),col,kk,[a*sc,z1*sc,b*sc,z0*sc]);
  const opening=(a,b,z0,z1,flags,d=.22,fc=c)=>{const w=b-a,h=z1-z0;
   q(F(a,0,z1),F(a,-d,z1),F(a,-d,z0),F(a,0,z0),mul(fc,.62),18,[0,z1,d,z0]);q(F(b,-d,z1),F(b,0,z1),F(b,0,z0),F(b,-d,z0),mul(fc,.72),18,[0,z1,d,z0]);
   q(F(a,0,z1),F(b,0,z1),F(b,-d,z1),F(a,-d,z1),mul(fc,.5),18);q(F(a,-d,z0),F(b,-d,z0),F(b,0,z0),F(a,0,z0),mul(fc,.85),18);
   q(F(a,-d,z1),F(b,-d,z1),F(b,-d,z0),F(a,-d,z0),[w,h,flags],32,[0,h,w,0])};
  const rail=(a,b,v,z,h=.95)=>{post(F(a,v,z+h),F(b,v,z+h),.025,[.03,.032,.035],4,.025,35);post(F(a,v,z+.08),F(b,v,z+.08),.018,[.03,.032,.035],4,.018,35);for(let u=a;u<=b+.01;u+=.13)post(F(u,v,z),F(u,v,z+h),.009,[.03,.032,.035],4,.009,35)};
- // ground floor: rusticated, a plinth, tall windows or a door in each bay
+ // ground floor: rusticated, a plinth, tall windows or a door in each bay (o.rust: smooth stone in raised courses with shadowed joints)
+ if(o.rust){const w0=wall;wall=(a,b,z0,z1,col=c,kk=18,sc=1)=>{if(z0>=zf[1]-.01||b-a<.05)return w0(a,b,z0,z1,col,kk,sc);w0(a,b,z0,z1,mul(c,.5),kk,sc);
+  for(let z=rz+.5;z<z1-.05;z+=.56){const za=max(z,z0),zb=min(z+.48,z1);if(zb>za+.04)box(F,a,0,za,b,.05,zb,mul(c,.9+.06*((z*7.3)%1)),18)}}}
  wall(u0,u0+edge,rz,zf[1],mul(c,.86),18,.55);wall(u1-edge,u1,rz,zf[1],mul(c,.86),18,.55);
  for(let i=0;i<n;i++){const m=uc(i),a=m-bw/2,b=m+bw/2,dr=o.door&&o.door(i);
   if(o.skip&&o.skip(i)){continue}
@@ -76,6 +53,7 @@ function front(e,u0,u1,o){
  for(let f=1;f<zf.length-1;f++){const z0=zf[f],z1=zf[f+1],top=f===zf.length-2,zs=z0+(f===1?.12:.55),zh=z1-(top?.55:.75);
   wall(u0,u0+edge,z0,z1);wall(u1-edge,u1,z0,z1);if(o.quoin)for(const [a,b] of [[u0,u0+edge-.1],[u1-edge+.1,u1]])for(let z=z0;z<z1-.2;z+=.62)box(F,a,0,z,b,.05,z+.31,mul(c,1.06),18);
   for(let i=0;i<n;i++){const m=uc(i),a=m-bw/2,b=m+bw/2,hw=ww/2,L=lit(i,f);
+   if(o.bayAt&&o.bayAt(i)){wall(a,b,z0,z1);if(f===1)bay(a+.12,b-.12,i);continue}
    wall(a,m-hw,z0,z1);wall(m+hw,b,z0,z1);wall(m-hw,m+hw,zh,z1);wall(m-hw,m+hw,z0,zs);
    opening(m-hw,m+hw,zs,zh,(L?1:0)+4);
    // surround, a hood on the first floor, a pediment over the middle windows there
@@ -84,9 +62,34 @@ function front(e,u0,u1,o){
    if(f===1&&o.balc==='i'){box(F,m-hw-.3,0,z0-.12,m+hw+.3,.5,z0+.02,mul(c,1.05),18);rail(m-hw-.26,m+hw+.26,.45,z0+.02,1.0)}
    else if(f>1||o.balc!=='c')box(F,m-hw-.2,0,zs-.08,m+hw+.2,.12,zs,mul(c,1.05),18);
    if(f>1&&o.iron&&!top)rail(m-hw,m+hw,.1,zs,.9)}
-  if(f===1&&o.balc==='c'){box(F,u0+.2,0,z0-.14,u1-.2,.85,z0+.02,mul(c,1.05),18);rail(u0+.25,u1-.25,.8,z0+.02,1.02);for(let i=0;i<=n;i++){const u=clamp(u0+edge+bw*i,u0+.4,u1-.4);box(F,u-.1,0,z0-.55,u+.1,.7,z0-.14,mul(c,1.1),18)}}
+  if(f===1&&o.balc==='c'){const ba=o.bayAt?uc(1)-bw/2+.1:u0+.2,bb=o.bayAt?uc(n-2)+bw/2-.1:u1-.2;box(F,ba,0,z0-.14,bb,.85,z0+.02,mul(c,1.05),18);rail(ba+.05,bb-.05,.8,z0+.02,1.02);for(let i=o.bayAt?1:0;i<=(o.bayAt?n-1:n);i++){const u=clamp(u0+edge+bw*i,ba+.2,bb-.2);box(F,u-.1,0,z0-.55,u+.1,.7,z0-.14,mul(c,1.1),18)}}
   if(f>1)box(F,u0,0,z0-.12,u1,.07,z0,mul(c,1.05),18,[0,0,W,.12])}
  // cornice, mansard with a dormer to each bay, chimney stacks at the party walls
+ if(o.flat){// a deep bracketed cornice: frieze, paired scrolled consoles, dentils, the corona; a stone balustrade over it with a pier to each bay
+  box(F,u0,0,zc-1.05,u1,.1,zc-.85,mul(c,1.08),18);box(F,u0,0,zc-.85,u1,.05,zc-.3,mul(c,.97),18);
+  for(let u=u0+.25;u<u1-.3;u+=1.05)for(const d of [0,.3]){box(F,u+d,0,zc-.82,u+d+.16,.24,zc-.3,mul(c,1.12),18);box(F,u+d,0,zc-.42,u+d+.16,.62,zc-.24,mul(c,1.16),18)}
+  for(let u=u0+.1;u<u1-.12;u+=.22)box(F,u,0,zc-.3,u+.11,.2,zc-.2,mul(c,1.1),18);
+  box(F,u0-.12,0,zc-.24,u1+.12,.82,zc+.02,mul(c,1.2),18,[0,0,W,.26]);box(F,u0-.14,0,zc+.02,u1+.14,.86,zc+.1,mul(c,1.0),18);
+  box(F,u0,-.1,zc+.1,u1,.45,zc+.32,mul(c,1.05),18);for(let u=u0+.25;u<u1-.2;u+=.27){if(((u-u0-edge)%bw+bw)%bw<.3)continue;post(F(u,.18,zc+.32),F(u,.18,zc+.92),.075,mul(c,1.12),6,.055,KM)}
+  for(let i=0;i<=n;i++){const u=clamp(u0+edge+bw*i,u0+.3,u1-.3);box(F,u-.22,-.1,zc+.1,u+.22,.5,zc+1.05,mul(c,1.08),18);if(i===0||i===n||i===(n>>1)||i===(n>>1)+1)post(F(u,.2,zc+1.17),F(u,.2,zc+1.62),.17,mul(c,1.15),8,.07,KM)}
+  box(F,u0,-.1,zc+.92,u1,.5,zc+1.05,mul(c,1.15),18,[0,0,W,.13]);box(F,u0,-12,zc+.08,u1,-.1,zc+.12,[.16,.15,.15],78);
+  for(const u of o.chim||[u0+.6,u1-.6]){const zt=zc+2.4+R()*.5;box(F,u-.45,-6,zc,u+.45,-3.6,zt,mul(c,.85),18);box(F,u-.5,-6.05,zt,u+.5,-3.55,zt+.12,mul(c,1.05),18);for(let k=0;k<4;k++){const P=F(u-.3+k*.2,-4.8,zt+.12);post(P,add(P,[0,0,.45]),.08,[.32,.2,.15],6,.07,5)}}
+  return {F,uc,zf,zc,g,bw}}
+ // the bay: three sides out from the wall over the floors above the ground, a window in each side on each floor, a corbel under it, a cornice on top
+ function bay(a,b,i){const bd=.95,ch=.55,P1=[a,0],P2=[a+ch,bd],P3=[b-ch,bd],P4=[b,0],z0=zf[1]-.05,z1=zc-1.1;
+  const face=(A_,B_,za,zb,col)=>q(F(A_[0],A_[1],zb),F(B_[0],B_[1],zb),F(B_[0],B_[1],za),F(A_[0],A_[1],za),col,18);
+  for(const [A_,B_,k] of [[P1,P2,.8],[P2,P3,1],[P3,P4,.9]]){face(A_,B_,z0,z1,mul(c,k));const du=B_[0]-A_[0],dv=B_[1]-A_[1],L=hypot(du,dv),nu=-dv/L*.03,nv=du/L*.03;
+   for(let f=1;f<zf.length-1;f++){const za=zf[f]+.6,zb=zf[f+1]-.65,t0=L>1.2?.14:.2,t1=1-t0,w=L*(t1-t0),h=zb-za,Lt=lit(i,f);
+    const A2=[A_[0]+du*t0+nu,A_[1]+dv*t0+nv],B2=[A_[0]+du*t1+nu,A_[1]+dv*t1+nv];
+    q(F(A2[0],A2[1],zb),F(B2[0],B2[1],zb),F(B2[0],B2[1],za),F(A2[0],A2[1],za),[w,h,(Lt?1:0)+4],32,[0,h,w,0]);
+    const S=(za_,zb_,k2)=>q(F(A2[0]+nu,A2[1]+nv,zb_),F(B2[0]+nu,B2[1]+nv,zb_),F(B2[0]+nu,B2[1]+nv,za_),F(A2[0]+nu,A2[1]+nv,za_),mul(c,k2),18);S(za-.14,za,1.12);S(zb,zb+.16,1.15);
+    if(f<zf.length-2)S(zf[f+1]-.12,zf[f+1]+.1,1.08)}}
+  // corbel and the bay's own cornice and lid
+  const lid=(z,d,col)=>{const p=[[a-d,0],[a+ch-d*.4,bd+d],[b-ch+d*.4,bd+d],[b+d,0]].map(([u,v])=>F(u,v,z));q(p[0],p[1],p[2],p[3],col,18)};
+  for(let k=0;k<4;k++){const t=k/3,d=-.25+.25*t;lid(z0-.45*(1-t),d,mul(c,1.0+.05*k))}
+  const pr=[[P1,P2],[P2,P3],[P3,P4]];for(const [A_,B_] of pr){const d=.14;q(F(A_[0],A_[1],z1+.55),F(B_[0],B_[1],z1+.55),F(B_[0],B_[1],z1),F(A_[0],A_[1],z1),mul(c,1.05),18)}
+  lid(z1+.55,.16,mul(c,1.18));lid(z1+.7,.16,mul(c,1.18));for(const [A_,B_] of pr){q(F(A_[0],A_[1],z1+.7),F(B_[0],B_[1],z1+.7),F(B_[0],B_[1],z1+.55),F(A_[0],A_[1],z1+.55),mul(c,1.2),18)}
+  for(let t=0;t<=1.001;t+=1/6){const u=mix(a+ch,b-ch,t);box(F,u-.07,bd-.02,z1+.2,u+.07,bd+.14,z1+.55,mul(c,1.15),18)}}
  box(F,u0,0,zc-.5,u1,.14,zc-.3,mul(c,1.05),18,[0,0,W,.2]);for(let u=u0+.15;u<u1-.2;u+=.42)box(F,u,0,zc-.3,u+.18,.32,zc-.16,mul(c,1.1),18);box(F,u0-.05,0,zc-.16,u1+.05,.6,zc+.08,mul(c,1.15),18,[0,0,W,.24]);
  const mh=3.1,md=1.5,SL=[.62,.64,.7];q(F(u0,-.1,zc+.08),F(u1,-.1,zc+.08),F(u1,-.1-md,zc+.08+mh),F(u0,-.1-md,zc+.08+mh),SL,31,[u0,0,u1,hypot(md,mh)]);
  q(F(u0,-.1-md,zc+.08+mh),F(u1,-.1-md,zc+.08+mh),F(u1,-9,zc+mh+.9),F(u0,-9,zc+mh+.9),mul(SL,.6),31,[u0,0,u1,8]);
@@ -96,13 +99,13 @@ function front(e,u0,u1,o){
  return {F,uc,zf,zc,g,bw}}
 // ---------- number 13 ----------
 function beaumont(){
- const {q,box,post,tri,lamp,glow,group}=K,u0=A.house-12.1,u1=A.house+12.1,c=PALE;
- let H;group({from:4700,to:5400,far:700},()=>{
-  H=front(1,u0,u1,{bays:7,g:5.0,fh:[4.3,3.5,3.1],ww:1.36,tint:c,seed:13,quoin:1,balc:'c',ped:i=>i>=2&&i<=4,lit:(i,f)=>f<=1||f===2&&i%3!==1||f===3&&i%2===0,skip:i=>i===3,iron:1});
+ const {post,tri,lamp,glow,group}=K,u0=A.house-12.1,u1=A.house+12.1,c=CREAM,q=(A_,B,C,D,col,k,uv)=>K.q(A_,B,C,D,col,k===18?70:k,uv),box=(F,a,b,c_,d,e_,f,col,k,...r)=>K.box(F,a,b,c_,d,e_,f,col,k===18?70:k,...r);
+ let H;group({...SG,far:900},()=>{
+  H=front(1,u0,u1,{bays:7,g:5.0,fh:[4.3,3.6],ww:1.36,tint:c,seed:13,k:70,rust:1,flat:1,quoin:1,balc:'c',bayAt:i=>i===0||i===6,ped:i=>i>=1&&i<=5,lit:(i,f)=>f<=1||i%3!==1,skip:i=>i===3,iron:1});
  });
  const F=H.F,m=A.house,rz=ST.kz,zl=ST.floor,bw=H.bw,zg=H.zf[1],D=1.0,hw=1.45;
  // the middle bay of the ground floor: the porch, D deep into the house, its mouth hw either side of the door
- group({from:4700,to:5400,far:700},()=>{
+ group({...SG,far:700},()=>{
   const wall=(a,b,z0,z1,col=mul(c,.86),sc=.55)=>q(F(a,0,z1),F(b,0,z1),F(b,0,z0),F(a,0,z0),col,18,[a*sc,z1*sc,b*sc,z0*sc]);
   wall(m-bw/2,m-hw,rz,zg);wall(m+hw,m+bw/2,rz,zg);wall(m-hw,m+hw,zl+4.1,zg);
   // its sides, its ceiling (coffered), its back wall round the door frame
@@ -132,6 +135,8 @@ function beaumont(){
   box(F,m-2.45,0,zg+.77,m+2.45,.72,zg+1.25,mul(c,1.1),18,[0,0,4.9,.5]);box(F,m-2.55,0,zg+1.25,m+2.55,.86,zg+1.42,mul(c,1.2),18,[0,0,5,.2]);
   // uplights at the foot of the front, so the stone shows by night
   for(const u of [-9.9,-6.6,6.6,9.9]){const P=F(m+u,.25,rz+.1);glow(P,[1,.75,.45],.3);lamp(add(P,[0,0,2.2]),[1,.72,.42],.16,4.5)}
+  // and floodlights in the kerb's lanterns washing the front up to the cornice, warm, so the house reads as the street's grandest by night
+  for(const u of [-10.5,-5.2,0,5.2,10.5])for(const z of [6.2,10.4])lamp(F(m+u,2.6,z),[1,.8,.56],.42,7.5)
   // the house number again, on a brass plate on the wall right of the porch
   q(F(m+2.62,.015,zl+1.32),F(m+2.38,.015,zl+1.32),F(m+2.38,.015,zl+.9),F(m+2.62,.015,zl+.9),[1.25,.92,.45],6,U11(640,832));box(F,m+2.34,0,zl+.86,m+2.66,.012,zl+1.36,[.62,.44,.16],34);
  });
@@ -140,7 +145,7 @@ function beaumont(){
 function awning(){
  const {q,post,lamp,glow,group}=K,m=A.house,hw=1.38,x0=ST.kerb+.25,x1=ST.line-.05,z0=ST.kz+2.62,z1=ST.kz+3.55,CV=[.05,.16,.1],BR=[.62,.44,.16];
  const P=(u,x)=>{const t=(x-x0)/(x1-x0),z=mix(z0,z1,t),a=u/hw;return at(m+u,x,z+.22*(1-a*a))};
- group({from:4700,to:5400,far:500},()=>{
+ group({...SG,far:500},()=>{
   // the canvas: a shallow barrel over the walk
   for(let i=0;i<8;i++){const a=-hw+2*hw*i/8,b=-hw+2*hw*(i+1)/8;for(let j=0;j<6;j++){const xa=mix(x0,x1,j/6),xb=mix(x0,x1,(j+1)/6);q(P(a,xa),P(b,xa),P(b,xb),P(a,xb),CV,37,[a,xa,b,xb])}}
   // the valance round its kerb end and its sides: a hanging flap with a scalloped hem, and 13 in cream on the front
@@ -160,7 +165,7 @@ function awning(){
 // the front doors: black lacquer leaves with brass plates and pulls, hinged at x ±0.9 of the house frame, swinging into the hall
 function doors(){
  const {q,box,group}=K,LQ=[.05,.046,.042],BR=[.34,.24,.09];
- for(let i=0;i<DOOR.n;i++)group({from:4700,to:5400,far:200,hide:()=>doorShown(i)},()=>{
+ for(let i=0;i<DOOR.n;i++)group({...SG,far:200,hide:()=>doorShown(i)},()=>{
   const a=i/(DOOR.n-1)*DOOR.max;
   for(const sd of [-1,1]){const s=-sd,hx=sd*.9,G=(x,y,z)=>{const dx=x-hx,c=cos(a*sd),sn=sin(a*sd);return HF(hx+dx*c-y*sn*(-1),dx*sn*(-1)*-1+y*c,z)};
    // (the leaf turns about its hinge into the house: the right leaf, sd 1, turns one way, the left the other)
@@ -176,7 +181,7 @@ function doors(){
 // the round table with Mrs. Beaumont's scales on it, the console and the mirror on the east wall, candles; brightly lit
 function hall(){
  const {q,box,post,lamp,glow,group}=K,P=(x,y,z)=>HF(x,y,z),HC=3.0,PAR=[.74,.58,.38],MAR=[.11,.065,.045],GLD=[1.05,.68,.24],LQ=[.06,.05,.045],BR=[.9,.62,.24];
- group({from:4700,to:5400,far:160},()=>{
+ group({...SG,far:160},()=>{
   const Q=(a,b,c,d,col,k=36,uv=[0,0,1,1])=>q(P(...a),P(...b),P(...c),P(...d),col,k,uv);
   Q([-2.1,0,0],[4.5,0,0],[4.5,8,0],[-2.1,8,0],MAR,36,[0,0,6.6,8]);Q([-2.1,8,HC],[4.5,8,HC],[4.5,0,HC],[-2.1,0,HC],GLD,36,[0,0,4,5]);
   // the walls: west, east, north, and the inside of the front either side of the door
@@ -207,31 +212,29 @@ function hall(){
   // the chandelier light; lamps so the inside of the open doors, the threshold and the porch floor are lit from within
   glow(P(.8,3.2,2.55),[1,.78,.45],2.2);lamp(P(0,1.2,1.9),[1,.74,.42],.55,3.6)
  })}
-// ---------- the street's houses ----------
-function terraces(){
- const N=[[4862,4884,6],[4884,4905,6],[4905,4926,5],[4926,4946,5],[4946,A.house-12.1,6],[A.house+12.1,5010,5],[5010,5032,6],[5032,5056,6],[5056,ST.end,8]];
- const S=[[4866,4888,6],[4888,4910,6],[4910,4934,7],[4934,4956,6],[4956,4978,6],[4978,5000,6],[5000,5020,5],[5020,5042,6],[5042,5062,5],[5062,ST.end,6]];
- K.group({from:4700,to:5400,far:900},()=>{
-  N.forEach(([a,b,n],i)=>{front(1,a,b,{bays:n,seed:31+i*7,tint:STONE[i%6],g:4.3+(i%3)*.3,fh:[[3.7,3.3,3.0],[3.6,3.3,3.1],[3.8,3.4,3.0]][i%3],balc:i%2?'c':'i',iron:i%3===0,quoin:i%2,ped:j=>j%2===1&&i%2===0,door:j=>j===(i%2?1:n-2)});K.put()});
-  S.forEach(([a,b,n],i)=>{front(-1,a,b,{bays:n,seed:101+i*5,tint:STONE[(i+3)%6],g:4.4+(i%2)*.3,fh:[[3.6,3.3,3.0],[3.8,3.3,3.0],[3.5,3.2,3.0]][i%3],balc:i%3===1?'c':'i',iron:i%2,quoin:i%3===0,ped:j=>j===Math.floor(n/2),door:j=>j===(i%3===2?0:n-2)});K.put()});
-  // the ends of the rows: side walls by the shelf, and the end of the street across the cross street
-  for(const [e,u] of [[1,4862],[-1,4866]]){const F=(v,d,z)=>at(u,e*(ST.line+d),z);K.q(F(0,0,17.5),F(0,14,19),F(0,14,ST.kz),F(0,0,ST.kz),mul(STONE[2],.8),18,[0,17.5,14,0]);
-   const P=(d,z)=>at(u-.02,e*(ST.line+d),z),a=e>0?.5:1.9,b=e>0?1.9:.5;K.q(P(a,3.55),P(b,3.55),P(b,3.05),P(a,3.05),[1,1,1],6,U11(0,640))}
-  front(1,ST.end+12.4,ST.end+12.5,{bays:1,seed:3});
- });
- // the house closing the street's end: a front across it, facing east, the cross street in front of it
- K.group({from:4700,to:5400,far:1100},()=>{const F0=K.frameAt(at(ST.end+16,0),heading(ST.end)+PI);front2(F0,-24,24,{bays:13,seed:77,tint:STONE[1]})});
- // houses up the hill behind the south side: two more rows of roofs and lit windows climbing towards the mountain
- K.group({from:4700,to:5400,far:1400,bay:1},()=>{for(let i=0;i<26;i++){const s=4880+hsh(i,301)*190,x=-26-hsh(i,302)*48,p=at(s,x,0),z=QL(p[0],p[1]);if(z-QZ>40)continue;
-  const F=K.frameAt([p[0],p[1],z],heading(4900)+PI+(hsh(i,303)-.5)*.3),w=5+hsh(i,304)*4,d=6,h=7+floor(hsh(i,305)*3)*3,c=mul(STONE[i%6],.75);
-  K.box(F,-w,-d,-4,w,d,h,c,18,[0,0,2*w,h]);for(const e of [-1,1])K.q(F(-w-.4,e*(d+.5),h-.2),F(w+.4,e*(d+.5),h-.2),F(w+.4,0,h+2.6),F(-w-.4,0,h+2.6),[.12,.13,.16],31,[0,0,2*w,3]);
-  for(let f=0;f*3+2.2<h;f++)for(let k=-1;k<=1;k++)if(hsh(i*7+k,f+306)<.5){const u=k*w*.6;K.q(F(u-.6,-d-.03,f*3+2.6),F(u+.6,-d-.03,f*3+2.6),F(u+.6,-d-.03,f*3+1.0),F(u-.6,-d-.03,f*3+1.0),[1.2,1.6,5],32,[0,1.6,1.2,0])}}});
- // the guests' cars and some of the quarter's own at the kerbs (people.js CARS draws the guests'; these are street cars)
- PARKED.push({mesh:'sedan',paint:[.02,.02,.026],s:4946,x:-3.95,turn:0},{mesh:'suv',paint:[.2,.21,.23],s:4931,x:-3.95,turn:0},{mesh:'towncar',paint:[.03,.035,.06],s:5003,x:-3.95,turn:0},{mesh:'sedan',paint:[.43,.42,.4],s:5040,x:3.95,turn:0},{mesh:'sedan',paint:[.12,.01,.02],s:4912,x:3.95,turn:0})}
-// a plain front on any frame (u along, v out of the wall, z up): for the house that closes the street
-function front2(F0,u0,u1,o){const sv=at;const F=F0;const W=u1-u0,n=o.bays,bw=W/n,c=o.tint,{q,box}=K,zs=[ST.kz,ST.kz+4.4,ST.kz+8,ST.kz+11.3,ST.kz+14.4];
- for(let f=0;f<4;f++){q(F(u0,0,zs[f+1]),F(u1,0,zs[f+1]),F(u1,0,zs[f]),F(u0,0,zs[f]),f?c:mul(c,.85),18,[u0,zs[f+1],u1,zs[f]]);
-  for(let i=0;i<n;i++){const m=u0+bw*(i+.5),w=f?1.2:1.4,z0=zs[f]+(f?.6:1.0),z1=zs[f+1]-.75;q(F(m-w/2,.02,z1),F(m+w/2,.02,z1),F(m+w/2,.02,z0),F(m-w/2,.02,z0),[w,z1-z0,(hsh(i,f+o.seed)<.45?1:0)+4],32,[0,z1-z0,w,0]);box(F,m-w/2-.12,0,z1,m+w/2+.12,.1,z1+.16,mul(c,1.1),18)}}
- box(F,u0,0,zs[4]-.1,u1,.55,zs[4]+.15,mul(c,1.12),18);q(F(u0,-.1,zs[4]+.15),F(u1,-.1,zs[4]+.15),F(u1,-1.6,zs[4]+3.2),F(u0,-1.6,zs[4]+3.2),[.62,.64,.7],31,[u0,0,u1,3.4])}
-// every lamp, lantern and lit window of the street, built (build.js calls this once Keep Up's pieces are up and the line is this road's)
-function buildBeaumont(){pavements();streetLamps();terraces();beaumont()}
+function buildBeaumont(){beaumont();back13()}
+// the rest of number 13: the body of the house behind the front, its back to the bay (seen from Cliff Avenue, from the bridge and from the ferry hall's
+// quay): cream painted stone, seven bays, a garden floor under the terrace, the piano nobile's tall windows lit and opening onto a long iron balcony, a balustrade on the roof
+function back13(){
+ const {post,lamp,glow,group}=K,q=(A_,B,C,D,col,k,uv)=>K.q(A_,B,C,D,col,k===18?70:k,uv),box=(F,a,b,c_,d,e_,f,col,k,...r)=>K.box(F,a,b,c_,d,e_,f,col,k===18?70:k,...r),u0=A.house-12.1,u1=A.house+12.1,c=CREAM,x0=ST.line,x1=ST.line+18,zc=13.04,mh=3.1,W=u1-u0,n=7,bw=(W-1.1)/n,uc=i=>u0+.55+bw*(i+.5);
+ const P=(s,x,z)=>at(s,x,z);
+ group({...SG,far:2600,bay:1},()=>{
+  // the walls: the two ends and the back, down into the garden
+  for(const [s,k] of [[u0,.84],[u1,.78]])q(P(s,x0,zc),P(s,x1,zc),P(s,x1,-4),P(s,x0,-4),mul(c,k),18,[x0,zc,x1,-4]);
+  q(P(u1,x1,zc),P(u0,x1,zc),P(u0,x1,-4),P(u1,x1,-4),mul(c,.9),18,[u0,zc,u1,-4]);
+  // the cornice and the mansard on the back, the roof's flat between the two slopes
+  box((u,v,z)=>P(u,x1+v,z),u0-.05,-.2,zc-.45,u1+.05,.55,zc+.08,mul(c,1.12),18,[0,0,W,.5]);
+  q(P(u0,x0,zc+.1),P(u1,x0,zc+.1),P(u1,x1,zc+.1),P(u0,x1,zc+.1),[.16,.15,.15],78);
+  box((u,v,z)=>P(u,x1+v,z),u0,-.3,zc+.08,u1,.3,zc+.3,mul(c,1.05),18);for(let u=u0+.3;u<u1-.2;u+=.3)post(P(u,x1,zc+.3),P(u,x1,zc+.9),.07,mul(c,1.12),6,.05,70);box((u,v,z)=>P(u,x1+v,z),u0,-.3,zc+.9,u1,.32,zc+1.02,mul(c,1.15),18);
+  for(const s of [u0,u1])box((u,v,z)=>P(s,x0+v,z),-.01,0,zc+.08,.01,18,zc+1.02,mul(c,1.0),18);
+  // windows: three floors and the dormers; the piano nobile all lit
+  for(let i=0;i<n;i++){const m=uc(i);
+   for(const [z0,h,L,w] of [[1.3,2.6,i%3===1?1:0,1.3],[5.6,3.6,1,1.5],[9.85,2.3,i%2,1.3],[-2.3,1.9,i%2?0:1,1.1]]){q(P(m+w/2,x1+.03,z0+h),P(m-w/2,x1+.03,z0+h),P(m-w/2,x1+.03,z0),P(m+w/2,x1+.03,z0),[w,h,L+4],32,[0,h,w,0]);
+    box((u,v,z)=>P(u,x1+v,z),m-w/2-.15,0,z0+h,m+w/2+.15,.16,z0+h+.2,mul(c,1.1),18);box((u,v,z)=>P(u,x1+v,z),m-w/2-.1,0,z0-.12,m+w/2+.1,.14,z0,mul(c,1.08),18)}
+   }
+  // the balcony along the piano nobile: a stone shelf on brackets, iron railing, lamps
+  box((u,v,z)=>P(u,x1+v,z),u0+.6,0,5.2,u1-.6,1.4,5.45,mul(c,1.05),18,[0,0,W,.25]);for(let u=u0+1;u<u1-.6;u+=1.6)box((u,v,z)=>P(u,x1+v,z),-.12,0,4.6,.12,1.2,5.2,mul(c,1.1),18);
+  q(P(u0+.6,x1+1.35,6.45),P(u1-.6,x1+1.35,6.45),P(u1-.6,x1+1.35,5.45),P(u0+.6,x1+1.35,5.45),[.03,.032,.035],80,[0,1,W-1.2,0]);
+  for(const k of [-1,0,1]){const p=P(A.house+k*8,x1+.6,7.4);glow(p,[1,.72,.4],.5,1800);lamp(P(A.house+k*8,x1+2.5,6.6),[1,.7,.4],.7,9)}
+  // the garden: a terrace of stone at the foot of the back, at the garden floor's level, two lanterns
+  box((u,v,z)=>P(u,x1+v,z),u0+1,0,-5,u1-1,4.5,-2.55,mul(c,.85),18,[0,0,W,2]);for(const k of [-1,1])lantern(K.frameAt(P(A.house+k*6,x1+4.2,-2.55),0),0,0,2.4,.6,9)})}

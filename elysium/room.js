@@ -15,11 +15,11 @@ const ZONES=[{n:'street',b:[-30,-16,30,0],from:[0,1],see:[0,1],amb:[.30,.36]},{n
 const OUT=0,CLUB=1;
 const lamps=[],glows=[],moons=[],downs=[],BOXES=[],mirrors=[],DOORS=[];
 let CAKE=0;const XR=[];const xr=(z,on,f,hg)=>{const g=[];into(g,f);XR.push({g,z,on,hg});return XR[XR.length-1]};
-const WARM=[1,.84,.66],AMBER=[1,.62,.30],CANDLE=[1,.76,.49],COOL=[.70,.86,1],WATERL=[.45,.80,1],SODIUM=[1,.62,.30];
+const WARM=[1,.74,.46],AMBER=[1,.62,.30],CANDLE=[1,.76,.49],COOL=[.70,.86,1],WATERL=[.45,.80,1],SODIUM=[1,.62,.30];
 const lamp=(p,i,c,g,fl=0,r=8,o={})=>{lamps.push({p,i,c,fl,r,z:ZONE,...o});if(g)glows.push({p:g.p,r:g.r,c:g.c||c,on:o.on})};
 const glow=(p,r,c=WARM,on)=>glows.push({p,r,c,on});
 function moon(x,y,ux,uy,vx,vy){const d=ux*vy-vx*uy;moons.push({o:[x,y,0,0],a:[vy/d,-vx/d,-uy/d,ux/d]})}
 let sd=20061;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
-const LIT=6,CRY=41,CER=45,BRS=38,GLS=47,FLAME=52,SILV=56,WFL=60,WAT=61,CLOTH=62,DOME=63,AQ=64,WLQ=65,ASP=66,PAVE=67,FAC=68,COVE=69,BLD=71,SKYN=72,KERB=73,DOOR=74,FST=75,WIN=76;
+const LIT=6,CRY=41,CER=45,BRS=38,GLS=47,FLAME=52,SILV=56,WFL=60,WAT=61,CLOTH=62,DOME=63,AQ=64,WLQ=65,ASP=66,PAVE=67,FAC=68,COVE=69,BLD=71,SKYN=72,KERB=73,DOOR=74,FST=75,WIN=76,BOTTLE=77,PAINT=78,SIGN=79;   // (polish 23 Dec) coloured glass on the back bar; party colours (u: which, v: gloss); the lit name over the door (decor sheet)
 // how the club is lit: dim (the ordinary lamps; down for the cake), key (the cake's candles), amb (the soft light), haze, the sky's turn, the fog on the water
 const LIGHT={dim:1,key:0,amb:1,haze:1,sky:0,mist:1,tk:0,burn:0};

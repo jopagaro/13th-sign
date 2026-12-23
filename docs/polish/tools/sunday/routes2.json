@@ -1,0 +1,3 @@
+[{"name":"pisroad","url":"observatory/road/The-13th-Sign-Pisces-Road.html#alone&m=sunday&s=observatory-road","settle":5000,"actions":[["shot","00"],["sleep",6000],["shot","01"],["key","KeyW",5000],["shot","02"],["key","KeyW",6000],["shot","03"],["hidehud"],["tour",8]]},
+ {"name":"pis","url":"routes/pisces/The-13th-Sign-Pisces.html#alone&m=sunday&s=long-way-home","settle":5000,"actions":[["shot","00"],["sleep",6000],["shot","01"],["key","KeyW",8000],["shot","02"],["hidehud"],["tour",24]]}
+]

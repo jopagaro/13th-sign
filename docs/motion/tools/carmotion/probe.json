@@ -1,0 +1,8 @@
+[{"name":"probe-libra","url":"routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-race","wait":3000,"tel":false,
+"setup":"JSON.stringify({house:A.house,kerb:A.kerb,bianca:[CARS.bianca.s,CARS.bianca.x,CARS.bianca.mesh],tripp:[CARS.tripp.s,CARS.tripp.x],pem:[CARS.pembroke.s,CARS.pembroke.x],parked:PARKED.filter(c=>Math.abs((c.s||0)-A.kerb)<40).map(c=>[c.s,c.x,c.mesh]),tour:CARMESH.tourer&&CARMESH.tourer.parts.map(o=>[o.p,o.spin?1:0,o.steer?1:0]),e911:CARMESH.e911&&(CARMESH.e911.rig),red:CARMESH.red&&(CARMESH.red.rig??'parts'),cam0:typeof cam0,ph:D10.ph})","frames":0},
+{"name":"probe-aq","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage","wait":3000,"tel":false,
+"setup":"JSON.stringify({GA:{park:GA.park,lift:GA.lift,door:GA.door,x:GA.x,s:GA.s},CAR,red:CARMESH.red?CARMESH.red.rig??'parts':null,ph:W.ph})","frames":0},
+{"name":"probe-leo","url":"routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo","wait":3000,"tel":false,
+"setup":"JSON.stringify({cars:Object.fromEntries(Object.entries(CARS).map(([k,c])=>[k,[c.s,c.x,c.a,c.mesh,c.k]])),FAN:FAN.leo,steps:Sign13.mission.step().id})","frames":0},
+{"name":"probe-virgo","url":"routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance","wait":3000,"tel":false,
+"setup":"JSON.stringify({VB,g:RT.opponents[0].g,ph:W.ph,step:Sign13.mission.step().id})","frames":0}]

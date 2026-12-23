@@ -1,1 +1,1 @@
-../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two ../keep-up/academy school ../kessler-street landmarks world music ../road-story
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two kroad school ../kessler-street landmarks world music ../road-story

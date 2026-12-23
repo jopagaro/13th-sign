@@ -1,0 +1,8 @@
+{"segs":[
+ {"name":"idle","n":4,"act":{},"shoot":2},
+ {"name":"walk","n":30,"act":{"left":1},"shoot":1},
+ {"name":"stop","n":14,"act":{},"shoot":1},
+ {"name":"run","n":30,"act":{"left":1,"boost":1},"shoot":1},
+ {"name":"runstop","n":14,"act":{},"shoot":1},
+ {"name":"turn","n":20,"act":{"right":1},"shoot":1}
+]}

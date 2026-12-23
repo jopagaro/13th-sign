@@ -1,0 +1,4 @@
+[{"name":"altair-dance","url":"altair/The-13th-Sign-Altair.html?test","wait":1500,
+ "setup":"demo.shot({steps:1});1","demo":"demo.shot({steps:2,cam:{eye:[0.3,15.6,1.7],at:[0,19.6,1.0],fov:.8}})","n":36},
+ {"name":"altair-dance-long","url":"altair/The-13th-Sign-Altair.html?test","wait":1500,
+ "demo":"demo.shot({steps:10,cam:{eye:[-3.0,15.5,1.75],at:[0,19.6,1.0],fov:.9}})","n":24}]

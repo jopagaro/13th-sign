@@ -212,7 +212,8 @@ void matCity(inout vec3 col,inout vec3 alb,inout float soft){
  else if(k==73){vec4 t=texture(city,v,-.5);if(t.a<.4)discard;col=t.rgb*co*(cAmb(z+2.,vec3(0.,0.,1.))*1.6);alb=t.rgb*co*.75;soft=.6;}
  else if(k==75){float f=fwidth(v.x),id=floor(v.x);vec2 q=vec2(fract(v.x)-.5,v.y-.5);float on=.22+1.5*step(fract((id-floor(time*9.))/3.),.4),m=smoothstep(.2,.05,dot(q,q));col=co*.1+mix(vec3(1.5,.92,.4)*on*m,vec3(1.,.6,.26)*.42,smoothstep(.3,.8,f));soft=.3;}
  else if(k==77){float t=texture(road,vec2(w.x+w.y,w.z)*.08).r;vec3 n=facet();col=co*(.6+.6*t)*mix(1.7,.35,clamp(v.y,0.,1.))*(1.+.35*smoothstep(400.,1600.,length(w-eye)))*(.6+.4*abs(dot(n,vec3(.5,-.86,0.))))*(.85+.25*step(.12,abs(fract(v.x)-.5)))+co*cAmb(z,n)*.5;soft=.6;}
- else if(k==78){float t=texture(road,w.xy*.08).r;col=co*(.5+.6*t)*(vec3(.09,.11,.17)+SOD*.05);alb=co*t*1.6;soft=.8;}
+ // (fix-night, polish: roofs read as black voids from the ramp and the aerials) tar in patches, the city's ambient like the walls, wet sheen of the sky
+ else if(k==78){vec3 n=vec3(0,0,1),V=normalize(eye-w),R=reflect(-V,n);float t=texture(road,w.xy*.08).r,p=h2(floor(w.xy/5.3)+vec2(3.1,7.7)),wet=smoothstep(.45,.72,texture(road,w.xy*.021+.31).r);vec3 b=co*(.72+.56*p)*(.62+.5*t);col=b*cAmb(z,n)*1.15+b*SOD*.06+cEnv(R)*(.03+.2*wet)*(.35+.65*pow(1.-abs(V.z),3.));alb=b*1.6;soft=.8;}
  else if(k==80){vec2 q=vec2(v.x/.14,v.y);float f=fwidth(q.x),on=f>.7?step(h2(floor(gl_FragCoord.xy)),.28):step(abs(fract(q.x)-.5),.13+f*.3);if(on<.5&&v.y>.07&&v.y<.93)discard;col=co*cAmb(z,vec3(0.,0.,0.));alb=co;soft=.6;}
  else if(k==81){vec3 n=facet(),V=normalize(w-eye);float F=.2+.75*pow(1.-abs(dot(n,V)),3.);col=co+cEnv(reflect(V,n))*F;soft=.5;}
  else if(k==84){vec2 p=vec2(v.x,v.y);float t=texture(road,p*.09).r,m=texture(road,p*.21+t*.4).r,ve=smoothstep(.03,.0,abs(m-.5))*.5;vec2 f=fract(p/vec2(2.2,1.1));float j=cB(f.x,.006,.994,.006)*cB(f.y,.01,.99,.01);vec3 n=facet(),V=normalize(w-eye);vec3 a=(vec3(.02,.022,.03)+ve*vec3(.06,.07,.1))*(.4+.6*j);col=a*1.2+cEnv(reflect(V,n))*(.035+.4*pow(1.-abs(dot(n,V)),4.))*vec3(.62,.72,1.);alb=a*1.1+vec3(.008);soft=.5;}
@@ -486,7 +487,8 @@ function ctySignals(c,name){
 function ctyTree(p,h=8,r=3.2,o={}){
  const {post,q}=K,z=h*.42,t=[.2,.165,.13],U=ctyUV('leaf'),a0=hsh(p[0],p[1])*3;post(p,add(p,[0,0,z]),.17,t,6,.13,3);
  for(let i=0;i<4;i++){const a=a0+i*1.7;post(add(p,[0,0,z]),add(p,[cos(a)*r*.5,sin(a)*r*.5,h*.7]),.1,t,3,.04,3)}
- for(let i=0;i<7;i++){const a=a0+i*TAU/7*2.3,R=i?r*.42*(.6+.5*hsh(i,p[0])):0,c=add(p,[cos(a)*R,sin(a)*R,h*(.62+.24*hsh(p[1],i))]),w=r*(.62+.25*hsh(i,p[1])),g=mul([1,1,1],.75+.5*hsh(i,h)),d=[cos(a+1.2)*w,sin(a+1.2)*w,0];q(add(sub(c,d),[0,0,w*.85]),add(add(c,d),[0,0,w*.85]),add(add(c,d),[0,0,-w*.85]),add(sub(c,d),[0,0,-w*.85]),g,73,i%2?U:[U[2],U[1],U[0],U[3]])}
+ // fix-trees: a London plane's crown, not a lollipop: eighteen smaller clumps over an upright oval, darker inside and below, lighter on top
+ for(let i=0;i<18;i++){const a=a0+i*2.39996,f=sqrt((i+.5)/18),R=r*.78*f*(.75+.4*hsh(i,p[0])),up=hsh(p[1],i),c=add(p,[cos(a)*R,sin(a)*R,h*(.56+.34*up*(1-.45*f))]),w=r*(.34+.14*hsh(i,p[1])),g=mul([.92,1,.9],(.58+.3*up+.18*f)*(.85+.3*hsh(i,h))),b=a+.6+hsh(i,7)*1.5,d=[cos(b)*w,sin(b)*w,0];q(add(sub(c,d),[0,0,w*.85]),add(add(c,d),[0,0,w*.85]),add(add(c,d),[0,0,-w*.85]),add(sub(c,d),[0,0,-w*.85]),g,73,i%2?U:[U[2],U[1],U[0],U[3]])}
  if(o.grate!==false){const F=K.frameAt(p,o.h||0);K.box(F,-.8,-.8,-.02,.8,.8,.04,[.06,.065,.07],71)}
  if(o.lights){const n=10;for(let i=0;i<n;i++){const a=i*2.4,y=.3+i/n*z;K.q(add(p,[cos(a)*.2-.18,sin(a)*.2,y+.18]),add(p,[cos(a)*.2+.18,sin(a)*.2,y+.18]),add(p,[cos(a)*.2+.18,sin(a)*.2,y-.18]),add(p,[cos(a)*.2-.18,sin(a)*.2,y-.18]),[.9,.65,.35],100)}for(let i=0;i<9;i++){const a=a0+i*.7,R=r*.75;K.glow(add(p,[cos(a)*R*hsh(i,3),sin(a)*R*hsh(3,i),h*(.5+.4*hsh(i,9))]),[1,.72,.38],.34,200)}}
 }

@@ -28,16 +28,79 @@ const textures={},aniso=gl.getExtension('EXT_texture_filter_anisotropic');
 function texture(name,im,repeat=true){const t=textures[name]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  if(!repeat)for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
- if(aniso&&name==='road')gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);gl.generateMipmap(gl.TEXTURE_2D)}
+ // anisotropic filtering on every picture, so facades along a street, tunnel walls and signs seen at a glance stay sharp (8x tiling, 4x the clamped atlases)
+ if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,min(repeat?8:4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));gl.generateMipmap(gl.TEXTURE_2D)}
+// Alpha to coverage for cut-out leaves (render polish, 23 Dec). In a kit's colour pass, in place of `if(q.a<T)discard;`:
+//   ${COVER}  ...  float cv=cover(q.a,T);if(cv<.02)discard;  ...  frag=vec4(colour,cv);   (every other material in that pass writes alpha 1)
+// and draw the opaque chunks between A2C(1) and A2C(0). The 4x MSAA buffer (post.js) then turns the edge into up to 4 coverage samples:
+// smooth leaf edges that do not crawl. Shadow and depth-only passes keep their plain discard.
+const COVER=`float cover(float a,float t){return clamp((a-t)/max(fwidth(a),1e-4)+.5,0.,1.);}`;
+const A2C=on=>on?gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE):gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
 function use(pr,names=[]){gl.useProgram(pr.p);let u=pr.u;
- names.forEach((n,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[n]);gl.uniform1i(u[n],i)});
+ // fix-cars: on the vehicle program 'bay' and 'academy' stand for the cars' own surroundings (carEnv below), not the bay and Academy pictures
+ names.forEach((n,i)=>{if(pr===vehicle&&CARENV_ALIAS[n])n=CARENV_ALIAS[n];gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[n]);gl.uniform1i(u[n],i)});
  if(u.vp)gl.uniformMatrix4fv(u.vp,false,VP);if(u.eye)gl.uniform3fv(u.eye,eye);return u}
 const buff=(b,kind=gl.ARRAY_BUFFER)=>{const o=gl.createBuffer();gl.bindBuffer(kind,o);gl.bufferData(kind,b,gl.STATIC_DRAW);return o};
 function attr(i,n,t,d,offset,normalized=false){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,normalized,d,offset)}
 function decode(s){let b=atob(s),a=new Uint8Array(b.length);for(let j=0;j<a.length;j++)a[j]=b.charCodeAt(j);return a}
 const pts=data.parts;
+// ---------- fix-cars (polish 23 Dec): what the cars' paint, glass and chrome reflect at night ----------
+// Two small panoramas drawn at load (equirectangular, 512x256: azimuth across, straight up at the top, the horizon at the middle): 'wenv', the
+// country (redwood and hill tops black against a blue night, a few far lamps, a dark wet road below) and 'cenv', the city (a skyline of lit windows
+// under a sodium glow, street lamps, their streaks in the wet road). A road mixes them by CARENV below (or ROUTE.carEnv: 0 country .. 1 city, or a
+// function of s). They replace the painted Academy and bay pictures every car used to reflect on every road.
+const CARENV_ALIAS={bay:'cenv',academy:'wenv'};
+const CARENV={leo:1,aries:1,scorpio:1,'cruise-altair-siberia':1,gemini:.75,virgo:.65,home:.45,libra:.5,pisces:.15,
+ keepup:s=>typeof A==='object'&&A.ramp?sm(A.t2b-150,A.ramp+100,s):0};
+function carEnvAt(s){const v=typeof RT==='object'&&RT.carEnv!==undefined?RT.carEnv:CARENV[typeof RT==='object'?RT.id:''];return clamp(typeof v==='function'?v(s):v||0)}
+function carEnvTextures(){
+ const W=512,H=256,Y=H/2;let q=11;const rn=()=>((q=Math.imul(1103515245,q)+12345|0)>>>0)/4294967296;
+ const make=(name,city)=>{
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,Y);   // the sky: dark overhead, a glow along the horizon (sodium over a city, moonlit blue over the hills)
+  gr.addColorStop(0,city?'#0b0b12':'#05080f');gr.addColorStop(.55,city?'#1a1720':'#0d1424');gr.addColorStop(.85,city?'#302828':'#22304a');gr.addColorStop(1,city?'#56402e':'#3a4660');g.fillStyle=gr;g.fillRect(0,0,W,Y);   // cars-shade: the city's sodium-lit cloud a little brighter. (This fill had been commented out by mistake: with no sky drawn, the faint
+  // edges of the horizon glows un-premultiplied to full gold on upload, so roofs and bonnets mirrored gold-brown instead of the dark sky.)
+  if(!city)for(let i=0;i<90;i++){g.fillStyle=`rgba(230,235,255,${.25+.5*rn()})`;g.fillRect(rn()*W,rn()*Y*.7,1,1)}
+  const moon=(x,y,r)=>{const m=g.createRadialGradient(x,y,0,x,y,r*6);m.addColorStop(0,'rgba(235,240,255,1)');m.addColorStop(.16,'rgba(200,215,255,.5)');m.addColorStop(1,'rgba(120,140,200,0)');g.fillStyle=m;g.fillRect(x-r*6,y-r*6,r*12,r*12)};
+  moon(W*.62,Y*.42,3);
+  const glow=(x,y,r,col,a)=>{const m=g.createRadialGradient(x,y,0,x,y,r);m.addColorStop(0,`rgba(${col},${a})`);m.addColorStop(1,`rgba(${col},0)`);g.fillStyle=m;g.fillRect(x-r,y-r,2*r,2*r)};
+  const lamps=[];
+  if(city){
+   // the skyline: blocks of different heights, windows lit warm or cold, now and then a neon band
+   for(let x=0;x<W;){const w=5+rn()*22,h=10+rn()*rn()*84,top=Y-h;   // cars-shade: taller, so bonnets and roofs mirror facades, not only sky
+   g.fillStyle=`rgb(${8+rn()*8|0},${9+rn()*8|0},${14+rn()*10|0})`;g.fillRect(x,top,w+1,h);
+    for(let yy=top+2;yy<Y-2;yy+=3)for(let xx=x+1;xx<x+w-1;xx+=2)if(rn()<.3){const warm=rn()<.75;g.fillStyle=warm?`rgba(255,${190+rn()*40|0},${110+rn()*40|0},${.55+.45*rn()})`:`rgba(170,205,255,${.5+.4*rn()})`;g.fillRect(xx,yy,1,1)}
+    if(rn()<.12){g.fillStyle=rn()<.5?'rgba(255,60,120,.9)':'rgba(60,200,255,.9)';g.fillRect(x+1,top+3+rn()*h*.5,w-2,1)}
+    x+=w}
+   glow(W*.25,Y,90,'255,150,70',.22);glow(W*.75,Y,110,'255,140,60',.2);
+   for(let x=6;x<W;x+=26+rn()*20)lamps.push([x,Y-3-rn()*9,1]);
+   for(let x=0;x<W;x+=40+rn()*30){g.fillStyle=`rgba(255,${170+rn()*50|0},${90+rn()*50|0},.55)`;g.fillRect(x,Y-4,10+rn()*16,3)}   // cars-shade: lit shop fronts at street level
+   for(let x=10;x<W;x+=48+rn()*40)lamps.push([x,Y-22-rn()*44,1.3])   // and street lamps overhead, for the bonnet and roof
+  }else{
+   // the woods and the ridges: redwood spires and round hill tops in black, a few far lamps on the slopes
+   g.fillStyle='#05080a';g.beginPath();g.moveTo(0,Y);for(let x=0;x<=W;x+=2){const ridge=10+8*Math.sin(x*.021)+6*Math.sin(x*.057+1)+(rn()<.35?rn()*16:0);g.lineTo(x,Y-ridge)}g.lineTo(W,Y);g.closePath();g.fill();
+   for(let i=0;i<60;i++){const x=rn()*W,h=14+rn()*34,w=3+rn()*4;g.beginPath();g.moveTo(x-w,Y);g.lineTo(x,Y-h);g.lineTo(x+w,Y);g.fill()}
+   for(let i=0;i<14;i++)lamps.push([rn()*W,Y-2-rn()*6,.55])
+  }
+  for(const [x,y,a] of lamps){glow(x,y,7,'255,190,110',.55*a);g.fillStyle=`rgba(255,235,200,${a})`;g.fillRect(x-.5,y-.5,1.5,1.5)}
+  // below the horizon: the wet road, dark, with each light drawn down it in a streak
+  gr=g.createLinearGradient(0,Y,0,H);gr.addColorStop(0,city?'#1c1612':'#10141c');gr.addColorStop(.25,'#08090c');gr.addColorStop(1,'#030305');g.fillStyle=gr;g.fillRect(0,Y,W,Y);
+  for(const [x,y,a] of lamps){const s=g.createLinearGradient(0,Y,0,Y+50);s.addColorStop(0,`rgba(255,180,100,${.4*a})`);s.addColorStop(1,'rgba(255,180,100,0)');g.fillStyle=s;g.fillRect(x-1.5,Y,3,50)}
+  texture(name,c,true)};
+ make('wenv',0);make('cenv',1)
+}
+// the street lamp a vehicle at s passes under: the same 36 m beat as the old whole-body `lamp` pulse, now a place the paint can mirror
+function lampNear(s){const n=Math.round(s/36),sl=n*36;return [...at(sl,n%2?5.6:-5.6,7.2),DAY?0:.3+.6*pulse((Math.abs(s+18)%36-18)/6)]}
+// cars-shade: the next lamp along (ahead or behind, whichever is nearer after the one being passed), a little dimmer out in the country
+function lampNext(s){const r=Math.round(s/36),n=r+(s>=r*36?1:-1),sl=n*36;return [...at(sl,n%2?5.6:-5.6,7.2),DAY?0:.55*(.35+.65*carEnvAt(s))]}
+// cars-shade: a vehicle's own frame and wheels for carAO (front axle y, rear axle y, wheel radius, half track)
+const A911=[1.106,-1.165,.318,.7],ABIKE=[.72,-.704,.304,.08],ANONE=[0,0,0,0];
+function carAxles(m){if(m.ax)return m.ax;if(m.rig===0)return m.ax=A911;if(m.rig===20)return m.ax=ABIKE;
+ if(m.parts){let f=-9,r=9,t=0;for(const o of m.parts)if(o.spin){const h=m.parts[o.p].m;f=max(f,h[13]);r=min(r,h[13]);t=max(t,abs(h[12]))}if(t>0)return m.ax=[f,r,m.wheelR||.33,t]}
+ return m.ax=[1.3+(m.len||0)*.45,-1.3-(m.len||0)*.45,.33,.75]}
+function carFrame(u,M,A){gl.uniformMatrix4fv(u.carM,false,M||I);gl.uniform4fv(u.carA,M?A:ANONE)}
 function meshes(){
- DAY=typeof DAYLIGHT==='object'?DAYLIGHT:null;vehicle=vehicleProgram();
+ DAY=typeof DAYLIGHT==='object'?DAYLIGHT:null;vehicle=vehicleProgram();carEnvTextures();
  let b=decode(data.bin);data.bin=null;
  for(let [i,o] of pts.entries()){
  o.base=o.p<0?i:pts[o.p].base;o.rest=mat12(o.k?o.k[o.k.length-1]:o.m);
@@ -46,9 +109,52 @@ function meshes(){
  buff(b.subarray(start,start+18*n));attr(0,3,gl.SHORT,18,0);attr(1,3,gl.BYTE,18,6,true);attr(2,2,gl.UNSIGNED_SHORT,18,10,true);attr(3,4,gl.UNSIGNED_BYTE,18,14);
  buff(b.subarray(start+18*n,start+18*n+2*t),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null)}
  }}
-// Daylight: a road by day defines DAYLIGHT={glsl,bind(u),vignette,top}. `glsl` is added to the vehicle shader and holds dayCar(), which lights every pixel of
+// Daylight: a road by day defines DAYLIGHT={glsl,bind(u),vignette,top}. `glsl` is added to the vehicle shader and declares the sun, sky and air (dySun, dyEnv, dyAmb, dyHaze, dyTone) the cars are lit by (CARMAT: cars-shade; it used to hold a dayCar() of its own), lighting every pixel of
 // every vehicle in place of the night's lamps (and dayPerson() for the people, see rider.js); bind(u) hands over its uniforms. Head lamps, lamp halos and lamp
 // pools are then off and only brake lights glow. Without it DAY is null, every shader is the same text as before and nothing below changes.
+// ---------- cars-shade (polish, 23 Dec 2026): ONE car material ----------
+// Every vehicle surface (k 0..7) is shaded by cmSurface() in racekit/carmat.js (CARMAT_CORE, the same text the walked pages use), in linear light,
+// the same by day and by night. This sets only the light it is shaded in:
+//  cEnv(R,rough)  what a surface mirrors: by day the road's own sky and tree line (dyEnv), by night its country or city panorama (wenv/cenv)
+//  cIrr(N)        the light from all round: by day dyAmb (sky above, sunlit ground below), by night the panorama blurred right down
+//  cKey(i,...)    by day the sun with the road's own shadow maps (dySun); by night the street lamp being passed, the next one, and the moon
+// and carAO from where a point lies on the car (carM, carA: the underside and sills, the wheels tucked under the arches).
+const CARPAINT=CARMAT_PAINT;
+function CARMAT(){const day=!!DAY,dn=day&&/\bdyNight\b/.test(DAY.glsl);return `
+#define CM_NL 3
+#define CM_KS ${day?'1.':'3.'}
+#define CM_FLAKE
+vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}
+${day?`
+vec3 cEnv(vec3 R,float r){return mix(dyEnv(R)*1.5,dyAmb(R)*1.15,smoothstep(.03,.45,r));}   // the sky seen in a lacquer reads brighter than the scene's own sky picture
+vec3 cIrr(vec3 N){return dyAmb(N);}
+vec3 cKey(int i,vec3 w,vec3 N,out vec3 L){L=dySunD;if(i>0)return vec3(0.);return dySunC*dySun(w,N,max(dot(N,L),0.));}
+float cLit(){return ${dn?'dyNight.z':'0.'};}`:`
+vec3 cPan(vec3 R,float lod){vec2 st=vec2(atan(R.x,R.y)*.15915+.5,clamp(.5-asin(clamp(R.z,-1.,1.))*.3183,.01,.99));
+ return mix(lin(textureLod(wenv,st,lod).rgb),lin(textureLod(cenv,st,lod).rgb),envk.x)*envk.y*(.7+2.*haze.rgb);}
+vec3 cEnv(vec3 R,float r){return cPan(R,mix(.2,6.,sqrt(r)))*mix(2.8,2.5,envk.x);}   // the lights mirrored are much brighter than the paint they show in
+vec3 cIrr(vec3 N){float warm=clamp(dot(N,normalize(vec3(.57,.55,.7))),0.,1.),moon=max(0.,dot(N,normalize(vec3(-.44,-.52,.74))));
+ return lin(vec3(.40,.40,.50)+vec3(.50,.38,.25)*warm+vec3(.30,.37,.53)*moon)*mix(.66,.82,envk.x)+cPan(N,6.5)*1.6;}   // out in the woods a little less fill: the lamps and the sky's line read on the lacquer
+vec3 cKey(int i,vec3 w,vec3 N,out vec3 L){
+ if(i==2){L=normalize(vec3(-.44,-.52,.74));return vec3(.16,.2,.3);}
+ vec4 q=i==0?lampP:lampQ;L=q.xyz-w;float d=length(L);L/=max(d,.01);return vec3(1.,.74,.45)*q.w*(150./(d*d+6.));}
+float cLit(){return 1.-dark;}`}
+${CARMAT_CORE}
+vec3 carSurface(int k,int kd,vec3 base,vec3 N,vec3 V,vec3 w,inout float alpha){
+ mat3 B=transpose(mat3(carM));vec3 cq=B*(w-carM[3].xyz),cn=B*N;
+ float me=k==4&&paint.w<.5&&base.r>2.5*base.g&&base.b>1.6*base.g&&base.r<.6?1.:0.;   // the 911's own 118,20,41 (not Aria's 194,18,26, nor a cream or teal 911)
+ vec3 o=cmSurface(kd,base,N,V,w,lp,me,cLit()*(k==7&&paint.w>1.5&&ly<-1.?.12:1.),brake,k==5?1.:cmAO(cq,cn.z,carA,k),alpha);
+ ${/[#&]cs=env\b/.test(location.hash)?'o=cEnv(reflect(-V,N),.02);':''}   // #cs=env: what the paint mirrors, alone (a check)
+ return o;}
+${day?`
+// everything else in a vehicle (seats, people of the old rig, screens) by day: the road's sun, sky and air, as each road's dayCar did
+vec3 dayRest(vec3 base,vec3 col,vec3 N,vec3 V,float gloss,int k,vec3 w){
+ if(k==13||k==14||k==16)return col;
+ float fr=pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 R=reflect(-V,N),b=lin(base);float nl=max(dot(N,dySunD),0.),vis=dySun(w,N,nl);
+ vec3 o=b*(dySunC*nl*vis+dyAmb(N));float f0=gloss*.12,H=max(dot(R,dySunD),0.);
+ if(f0>0.){o+=dyEnv(R)*(f0+(1.-f0)*fr*.35);o+=dySunC*vis*pow(H,60.)*gloss*1.5;}
+ return dyTone(dyHaze(o,w,eye));}`:''}
+`}
 let DAY=null,vehicle;const vehicleProgram=()=>program(`
 layout(location=0) in vec3 a;
 layout(location=1) in vec3 b;
@@ -66,9 +172,17 @@ void main(){vec3 l=a/9000.;ly=l.y;lp=l;
 in vec3 w,n,c,lp;in vec2 v;in float ly;flat in int k;
 uniform vec3 eye;
 uniform vec4 mode,wardrobe,paint,suit;
-uniform float brake,lamp,dark;uniform vec4 haze;
-uniform sampler2D actors,leather,sms,sleep,bay,academy,dial,hero;
+uniform float brake,lamp,dark,vfade;uniform vec4 haze;
+uniform sampler2D actors,leather,sms,sleep,cenv,wenv,dial,hero;
+// fix-cars: envk x how much city (0 country .. 1 city), y brightness; lampP the street lamp being passed (xyz) and how lit it is (w)
+uniform vec4 envk,lampP;
+// cars-shade: the vehicle's own frame (carM: its line and heading, z 0 on the road) and wheels (carA: front axle y, rear axle y, wheel radius, half track;
+// z 0 = not known), and the next street lamp along (lampQ), so two highlights slide over the body
+uniform mat4 carM;uniform vec4 carA,lampQ;
 out vec4 frag;
+vec3 carEnv(vec3 R,float lod){
+ vec2 st=vec2(atan(R.x,R.y)*.15915+.5,clamp(.5-asin(clamp(R.z,-1.,1.))*.3183,.01,.99));
+ return mix(textureLod(wenv,st,lod).rgb,textureLod(cenv,st,lod).rgb,envk.x)*envk.y*(.7+2.*haze.rgb);}
 // racekit paint finish, set by fleetDraw for a car whose paint carries .finish (paintFinish below), else all 0: finish x flake 0..1, y flake size in mm,
 // z chrome trim, w on; pearl rgb seen at grazing angles, w amount; rim rgb, w gloss of painted wheels (0 to 1) or 2 bare metal, only while that car's wheels are drawn
 uniform vec4 finish,pearl,rim;
@@ -77,8 +191,7 @@ vec3 fkQ;float fkW;
 uint fkH(uvec3 u){uint h=u.x*0x8da6b343u^u.y*0xd8163841u^u.z*0xcb1ab31fu;h^=h>>16;h*=0x7feb352du;h^=h>>15;h*=0x846ca68bu;h^=h>>16;return h;}
 // One light (from L, colour C with its shadow) on metallic paint of linear colour b: a sheen of the paint's own colour round the mirror direction, and the
 // flakes in it. One flake per cell of the car's own space, tilted at random; it glints when the half vector lies along it, so glints show only in a highlight.
-// When a cell is smaller than a pixel the glints give way to their average. A road's dayCar adds it for k 4: o+=paintFlake(b,N,V,sunDir,sunColour*shadow),
-// inside #ifdef PAINT_FINISH, as rider.js compiles dayCar too.
+// When a cell is smaller than a pixel the glints give way to their average. carSurface (CARMAT) adds it for k 4 for each light.
 vec3 paintFlake(vec3 b,vec3 N,vec3 V,vec3 L,vec3 C){
  float nl=dot(N,L);if(finish.x<=0.||nl<=0.)return vec3(0.);
  vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
@@ -88,7 +201,9 @@ vec3 paintFlake(vec3 b,vec3 N,vec3 V,vec3 L,vec3 C){
  g=mix(g,.007*pow(nh,60.),smoothstep(.7,2.2,fkW));
  return C*finish.x*(b*(.55*pow(nh,14.)+.9*pow(nh,90.))*nl*5.+g*.75*vec3(1.,.97,.92));
 }
-${DAY?DAY.glsl:''}void main(){
+${DAY?DAY.glsl:''}${CARMAT()}void main(){
+// racekit render: a vehicle near the end of its draw distance fades out by a dither (vfade 0 whole, 1 gone) instead of vanishing in one frame
+if(vfade!=0.){float vh=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(vfade>0.?vh<vfade:vh>=-vfade)discard;}   // cars-models: below 0, the other half of the same dither (a kit car's far version fading in, LOD)
 vec3 V=normalize(eye-w),N=normalize(n+vec3(.000001));if(dot(V,N)<0.)N=-N;
 fkQ=lp*(1000./max(finish.y,.2));fkW=length(fwidth(fkQ));
 vec3 R=reflect(-V,N);
@@ -96,12 +211,14 @@ float edge=pow(1.-clamp(dot(N,V),0.,1.),3.);
 float warm=clamp(dot(N,normalize(vec3(.57,.55,.7))),0.,1.);
 float moon=max(0.,dot(N,normalize(vec3(-.44,-.52,.74))));
 vec3 base=c;float alpha=1.;
-vec3 light=vec3(.44,.44,.55)+vec3(.57,.44,.29)*warm+vec3(.34,.41,.59)*moon+.15*lamp;
+vec3 light=vec3(.44,.44,.55)+vec3(.57,.44,.29)*warm+vec3(.34,.41,.59)*moon+(k<=7?.07:.15)*lamp;
 float gloss=0.;
 if(k==1)gloss=.24;if(k==2)gloss=.78;if(k==3)gloss=.34;
-if(k==4){gloss=.287;light*=.93;if(paint.w>0.){base=paint.rgb;gloss=.34;}else base*=vec3(.90,.84,.71);}
-if(k==5){gloss=.6;alpha=mode.z>1.5?.93:mode.z>.5?.52:.30+edge*.41;base=vec3(.02,.04,.06);}
-int kd=k; // the material dayCar is told: bare metal wheels are lit as brightwork (2)
+// fix-cars: the player's 911 keeps its own burgundy (vertex colour 118,20,41, the approved Ridge Gate car) with no warm cast, as in the courtyard
+if(k==4){gloss=.287;light*=.93;if(paint.w>0.){base=paint.rgb;gloss=.34;}}
+// fix-cars: tinted glass that reflects (Schlick, F0 .06): a hard top reads as a hard top, the cabin is seen dimly through it
+if(k==5){gloss=.6;alpha=mode.z>1.5?.93:mode.z>.5?.52:clamp(.68+.30*pow(1.-clamp(dot(N,V),0.,1.),5.),0.,.95);base=vec3(.012,.018,.024);}   // cars-shade: a little darker (.46 was)
+int kd=k; // the material carSurface is told: bare metal wheels are lit as brightwork (2)
 if(finish.w>0.){ // the paint finish: pearl towards the edges and metallic flop (darker at grazing angles); chrome brightwork; the body's own dark tones (shut lines, vents) in the new paint
  if(k==4){float e=1.-clamp(dot(N,V),0.,1.);base=mix(base,pearl.rgb,pearl.w*smoothstep(.2,.9,e));base*=(1.-.32*finish.x*e*e)*(1.-.2*finish.x);}
  if(k==2&&finish.z>0.){base*=.42;gloss=1.;}
@@ -158,34 +275,32 @@ if(suit.w>2.5){ // the player's rider: leathers of one colour and a pale lid
 else if(suit.w>0.&&(k==17||k==18||k==9||k==0))base*=suit.rgb;
 if(k==15)base*=texture(leather,v*2.).rgb;
 vec3 col=base*light;
-if(gloss>0.){
- vec2 st=vec2(atan(R.x,R.y)*.3183+.5,clamp(.477-R.z*.48,.01,.98));
- vec3 sky=textureLod(bay,st,1.9).rgb;
- vec3 school=textureLod(academy,st,2.).rgb;
- vec3 env=mix(school,sky,mode.z<0.?0.:smoothstep(0.,80.,w.y));
+vec3 hi=vec3(1.,.68,.34)*pow(max(0.,dot(R,normalize(vec3(.58,.53,.56)))),35.)+vec3(.65,.79,1.)*pow(max(0.,dot(R,normalize(vec3(-.52,-.63,.58)))),58.);
+// cars-shade: every vehicle surface (k 0..7) goes through the one car material, carSurface() (CARMAT below), by day and by night alike
+if(k<=7){vec3 o=carSurface(k,kd,base,N,V,w,alpha);
+${DAY?' frag=vec4(dyTone(dyHaze(o,w,eye)),alpha);return;\n':''} col=pow(max(o,0.),vec3(1./2.2));
+}else if(gloss>0.){
+ vec3 env=carEnv(R,2.);
  float line=smoothstep(.0,.03,R.z-.1)*(1.-smoothstep(.15,.3,R.z));
- vec3 hi=vec3(1.,.68,.34)*pow(max(0.,dot(R,normalize(vec3(.58,.53,.56)))),35.)+vec3(.65,.79,1.)*pow(max(0.,dot(R,normalize(vec3(-.52,-.63,.58)))),58.);
  col+=gloss*(env*(.44+edge)+line*vec3(.3,.41,.58)+hi*(1.+lamp)+vec3(.24,.29,.4)*edge);
 }
-if(k==4&&finish.x>0.)col+=paintFlake(base,N,V,normalize(vec3(.58,.53,.56)),vec3(1.,.68,.34)*(.5+lamp))+paintFlake(base,N,V,normalize(vec3(-.52,-.63,.58)),vec3(.65,.79,1.)*.4);
-if(k==4)col=paint.w>0.?col+.08*edge*vec3(.85,.93,1.):col*vec3(.94,.91,.73)+.11*edge*vec3(1.,.94,.81);if(k==6)col=c*(1.+.8*brake)+vec3(.13,.015,.02)+brake*vec3(.3,.26,.15);
-if(k==7)col=mix(paint.w>1.5&&ly<-1.?c*.22:c*1.24,vec3(.02,.022,.026)+col*.12,dark);   // dark: the lamps are off (a road's headLamps(s))
 if(paint.w>1.5&&k!=6&&k!=7)col*=.5;
 if(k==13)col=texture(sms,v).rgb;
 if(k==14)col=texture(sleep,v).rgb*.63;
 if(k==16)col=texture(dial,v).rgb;
-${DAY?'float fr;vec3 lit=dayCar(base,col,N,V,gloss,kd,w,c,paint.w,brake,fr);frag=vec4(lit,alpha);return;\n':''}float fog=smoothstep(26.,haze.w,length(eye-w));
+${DAY?'frag=vec4(dayRest(base,col,N,V,gloss,k,w),alpha);return;\n':''}float fog=smoothstep(26.,haze.w,length(eye-w));
 frag=vec4(mix(col,haze.rgb,fog),alpha);
 }`);
 function mat12(a){return [a[0],a[1],a[2],0,a[3],a[4],a[5],0,a[6],a[7],a[8],0,a[9],a[10],a[11],1]}
 function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  let z=clamp((t-4)*8,0,147.999),j=floor(z),showBike=slot&&bdist-dist<160&&bdist-dist> -45&&t>11;
- const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
+ const u=use(vehicle,VT);
  gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
+ gl.uniform4f(u.envk,carEnvAt(dist),1.9,0,0);gl.uniform4fv(u.lampP,lampNear(dist));gl.uniform4fv(u.lampQ,lampNext(dist));   // fix-cars: the road's own surroundings in the paint, the lamp overhead (cars-shade: and the next)
  gl.uniform4f(u.mode,pulse((t-10.04)/.063)+pulse((t-17.74)/.054),pulse((t-17.18)/.058),0,sm(15.72,16.3,t)-sm(18,18.65,t));
  const air=RT.airAt(dist)||[178,.105,.137,.21];gl.uniform4f(u.haze,air[1],air[2],air[3],max(120,air[0]));
  if(DAY)DAY.bind(u);
- const glass=[],hers=[];let veil=null;
+ const glass=[],hers=[];let veil=null,cfb=-1;const fxMe=typeof FX==='object'&&!phone&&ME==='car'&&!!FX.me.M;   // cars-fx: the player's car is moving under FX
  function draw(o,q){gl.uniformMatrix4fv(u.m,false,o.model);gl.bindVertexArray(q.vao);gl.drawElements(gl.TRIANGLES,q.t,gl.UNSIGNED_SHORT,0)}
  for(let [i,o] of pts.entries()){
  if(phone?o.base<72:o.base>=72||o.base==20&&!showBike||o.base==0&&ME==='bike')continue;
@@ -194,25 +309,28 @@ function pose(t,mCar,mBike,phone,dist,bdist,steer,lean,brake,slot=true){
  if(i===0)m=mCar;if(i===20)m=mBike;
  if(i===72)m[13]+=840,m[14]-=20;
  if(i===21)m=ry(lean);
- if(i===1)m=ry(-steer*.022);
+ if(i===1)m=fxMe&&FX.me.Bm?FX.me.Bm:ry(-steer*.022);   // cars-fx: the sprung body on its springs (fx.js)
  if(i===13)m=mm(m,ry(steer*.77));
  if(i===4||i===8)m=mm(m,rz(-steer*.23));
- if([3,5,7,9,24,25].includes(i))m=mm(m,rx(i<20?-dist/.318:-bdist/.304));
+ if([3,5,7,9,24,25].includes(i))m=mm(m,rx(i<20?-(fxMe?FX.me.roll:dist)/.318:-bdist/.304));   // cars-fx: rolled as far as shows without strobing
  if(i===32&&t>20)m=mm(m,rz(-steer*.26));
  if(i===33&&t>20)m=mm(m,ry(-lean*.52));
  o.local=m;o.model=o.p<0?m:mm(pts[o.p].model,m);
  if(RIDER.part(i)){hers[i]=m;continue}
  if(i===51)gl.uniform1f(u.fingers,sm(16.16,16.69,t)-sm(18.94,19.57,t));
+ if(o.base!==cfb){cfb=o.base;carFrame(u,cfb===0?mCar:cfb===20?mBike:null,cfb===0?A911:ABIKE)}   // cars-shade: whose frame (carAO)
  if(o.s)draw(o,o.s);
+ if(fxMe&&o.s&&(i===3||i===5||i===7||i===9))FX.copy(o.model,o.s,FX.me.span);
  if(i===51)gl.uniform1f(u.fingers,0);if(o.g)glass.push(o)
  }
- if(PEOPLE&&!phone&&ME!=='bike')seatPerson(air,'eli',pts[1].model,{steer:t<21?0:steer,head:headTurn(pts[32].local,'eli'),blink:t<21?pulse((t-10.04)/.063)+pulse((t-17.74)/.054):0,cabin:t<21?[1.02,1.1,1.22]:[1.12,1.17,1.28],lamp:.9*pulse((Math.abs(dist+18)%36-18)/6)});
- if(RIDER.on&&!phone&&showBike){
+ if(PEOPLE&&!phone&&ME!=='bike'&&!MIRRORING)seatPerson(air,'eli',pts[1].model,{steer:t<21?0:steer,head:headTurn(pts[32].local,'eli'),blink:t<21?pulse((t-10.04)/.063)+pulse((t-17.74)/.054):0,cabin:t<21?[1.02,1.1,1.22]:[1.12,1.17,1.28],lamp:.9*pulse((Math.abs(dist+18)%36-18)/6)});
+ if(RIDER.on&&!phone&&showBike&&!(MIRRORING&&bdist-dist>40)){
   const at=pts[22].model; // hers: the same part matrices the jointed rider was drawn with
   veil=RIDER.draw(at,hers,air,{who:'vera',d:hypot(at[12]-eye[0],at[13]-eye[1],at[14]-eye[2]),lamp:.9*pulse((Math.abs(bdist+18)%36-18)/6),blink:pulse((t-17.18)/.058),open:hers[36]?max(0,atan2(hers[36][6],hers[36][5]))/1.05:0});
-  use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])
+  use(vehicle,VT)
  }
- const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(veil)more.push(()=>{veil();use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero'])});
+ const more=phone?[]:fleetDraw(u,t,brake,dist,air);if(veil&&!MIRRORING)more.push(()=>{veil();use(vehicle,VT)});
+ if(typeof FX==='object')FX.copies(u);   // cars-fx: fast wheels smeared round their axles
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  for(let o of glass){gl.uniform4f(u.mode,0,0,o===pts[37]?1:0,0);draw(o,o.g)}
  for(let g of more)g();
@@ -252,6 +370,8 @@ function meshVao(b,v,n,ix){
  buff(ix,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);return vao}
 // a street car by name; when a page was packed without that one, any other street car it does have
 const streetMesh=k=>{const has=k=>CARMESH[k]&&(CARMESH[k].parts||CARMESH[k].stat);return CARMESH[has(k)?k:['saloon','offroad','taxi','sedan','suv','towncar'].find(has)]};
+// cars-models: where a kit car (cars/media) changes to its far version: from LOD[0] to LOD[1] metres, the two cross-faded
+const LOD=[38,50];
 function kitCars(){
  if(data.cars){
   const b=decode(data.cars.bin);
@@ -262,10 +382,13 @@ function kitCars(){
   const b=decode(o.bin),m=CARMESH[name]=Object.assign({len:max(0,(o.size?o.size[1]:4.3)-4.3),head:(o.lamps||{}).head||[],tail:(o.lamps||{}).tail||[],both:1},CARMESH[name]);
   const hide=o.optional?(data.people||data.cast?['driver','blinds']:o.hide||[]).map(k=>o.optional[k]):[];m.seat=o.seat;m.who=o.who;
   m.parts=o.parts.map((q,i)=>{
-   const hub=/^Hub/.test(q.n),e={p:q.p,m:mat12(q.m),steer:hub&&/front/.test(q.n),spin:q.p>=0&&/^Hub/.test(o.parts[q.p].n)};
+   const hub=/^Hub/.test(q.n),e={p:q.p,m:mat12(q.m),steer:hub&&/front/.test(q.n),spin:q.p>=0&&/^Hub/.test(o.parts[q.p].n),body:q.p===0&&/sprung chassis|• body$/.test(q.n)};   // body: cars-fx springs
    if(!hide.includes(i))for(const k of ['s','g'])if(q[k]){const [v,n,t]=q[k];e[k]={vao:meshVao(b,v,n,b.subarray(v+18*n,v+18*n+2*t)),t}}
+   if(o.lod){const l=o.lod[i];e.lod={};if(l&&!hide.includes(i))for(const k of ['s','g'])if(l[k]){const [v,n,t]=l[k];e.lod[k]={vao:meshVao(b,v,n,b.subarray(v+18*n,v+18*n+2*t)),t}}}   // cars-models: the far version (cars/tools/lod.py)
    return e});
-  m.wheelR=o.wheelR||.318;o.bin=null}
+  m.wheelR=o.wheelR||.318;m.lod=!!o.lod;o.bin=null;
+  // cars-models: a motorcycle of cars/media (kind 'bike') is the rig of the 996 (root 20: its poses, lean, rider) with the meshes of parts 24-27 swapped (part.r)
+  if(o.kind==='bike'){m.rig=20;m.swap={};o.parts.forEach((q,i)=>{if(q.r!==undefined)m.swap[q.r]=m.parts[i]});delete m.parts}}
  kitPeople()
 }
 // ---------- optional: people in the cars (ROUTE people:true; see rider.js, which draws them) ----------
@@ -293,7 +416,7 @@ function fleet(t,S,F,racing,yaw=0){
   if(!m||m.rig===undefined&&!m.stat&&!m.parts)m=CARMESH.e911;
   if(s<F.s-70||s>F.s+reachS||s>far||s<roadStart+3)return;
   const pitch=atan((height(s+1)-height(s-1))*.5),M=dir>0?surface(s,x,yaw):mm(tr(at(s,x)),mm(rz(PI-heading(s)-yaw),rx(-pitch)));
-  const e=Object.assign({m,k,s,x,yaw,dir,M,d:hypot(M[12]-eye[0],M[13]-eye[1],M[14]-eye[2]),vis:dot(sub([M[12],M[13],M[14]],eye),fwd)>-4&&s<F.s+290},o);fleetList.push(e);
+  const e=Object.assign({m,k,s,x,yaw,dir,M,d:hypot(M[12]-eye[0],M[13]-eye[1],M[14]-eye[2]),vis:dot(sub([M[12],M[13],M[14]],eye),fwd)>-4,fade:sm(reachS*.82,reachS,s-F.s)},o);fleetList.push(e);   // drawn out to the air's own reach (was cut at 290 m), the last 18 % faded
   // lamp halos: head lamps when the camera is ahead of the car, tail lamps when it is behind
   const nose=[M[4],M[5],M[6]];
   for(const [list,head] of [[m.head,1],[m.tail,0]])for(const p of list)for(const sx of p[0]&&!m.both?[-1,1]:[1]){
@@ -308,7 +431,7 @@ function fleet(t,S,F,racing,yaw=0){
  };
  if(F.me){
   // the player's own bike, with its tail lamp (and head lamp when seen from the front) as halos
-  const {fig,M}=F.me,e={m:CARMESH['996'],k:'bike',s:F.s,x:F.x,yaw,dir:1,M,d:hypot(M[12]-eye[0],M[13]-eye[1],M[14]-eye[2]),vis:1,me:1,lit:F.me.lit,P:fig.M,paint:RT.paint,suit:BIKE.GEAR,hide:F.helmet?BIKE.HEAD:null,brake:F.brake>.1?1:0,lean:fig.P.lean,steer:0,cool:1};
+  const {fig,M}=F.me,e={m:CARMESH[RT.ride]||CARMESH['996'],k:'bike',s:F.s,x:F.x,yaw,dir:1,M,d:hypot(M[12]-eye[0],M[13]-eye[1],M[14]-eye[2]),vis:1,me:1,lit:F.me.lit,P:fig.M,paint:RT.paint,suit:BIKE.GEAR,hide:F.helmet?BIKE.HEAD:null,brake:F.brake>.1?1:0,lean:fig.P.lean,steer:0,cool:1};
   fleetList.push(e);
   if(!F.helmet){const B=mm(M,fig.M[21]);for(const [p,head] of [[[0,.876,.785],1],[[0,-.91,.845],0]]){
    const w=mv(B,p).slice(0,3);if(dot(sub(eye,w),[M[4],M[5],M[6]])*(head?1:-1)>.2)F.glow.push(head?{p:w,c:[.8,.9,1],r:.8,a:.5,min:3,far:330}:{p:w,c:[1,.096,.027],r:.6,a:.4+.4*e.brake,min:2.2,far:260})}}
@@ -316,10 +439,35 @@ function fleet(t,S,F,racing,yaw=0){
  if(t<0)return;
  S.o.forEach((o,i)=>{
   if(!i&&o.d.slot)return;
-  put(CARMESH[o.d.mesh]||CARMESH[o.k==='car'?'e911':'996'],o.k,racing?o.s:gridS(o,i,t),racing?o.x:o.d.g[1],racing?o.y:0,1,{rider:o.d.name,paint:o.d.paint,who:o.d.driver,ph:i,lean:racing?o.lean:0,brake:racing?o.br:1-sm(18.8,20.7,t),steer:racing?clamp(o.y*5,-1,1):0,cool:o.k==='bike',P:o.k==='bike'&&!o.d.mesh.parts?BIKE.rival(t,racing?o.s:0,racing?o.v:0,racing?o.lean:0,racing?o.br:0):null})
+  // motion-cars: shown where the race has it, its nose the way it really goes and its front wheels steered for it (shownOf below)
+  const D=shownOf(o,t,racing?o.s:gridS(o,i,t),racing?o.x:o.d.g[1],racing?o.y:0,o.k,racing);
+  put(CARMESH[o.d.mesh]||CARMESH[o.k==='car'?'e911':'996'],o.k,racing?o.s:gridS(o,i,t),D.x,D.y,1,{rider:o.d.name,paint:o.d.paint,who:o.d.driver,ph:i,lean:racing?o.lean:0,brake:racing?o.br:1-sm(18.8,20.7,t),steer:racing?D.steer:0,cool:o.k==='bike',P:o.k==='bike'&&!o.d.mesh.parts?BIKE.rival(t,racing?o.s:0,racing?o.v:0,racing?o.lean:0,racing?o.br:0):null})
  });
- for(const e of S.tr)put(streetMesh(e.mesh),'car',e.s,e.x,e.y,e.dir,{dim:1,ph:e.ph,paint:e.paint,lean:0,brake:max(e.br,.12),steer:0,blink:e.hit>0,cool:e.ph>7});
+ // motion-cars: traffic's front wheels follow the road's bends (each the right way for the way it drives) and its lane changes; rs: an oncoming
+ // car's wheels roll forwards for it (its s falls as it drives: they used to spin backwards)
+ for(const e of S.tr)put(streetMesh(e.mesh),'car',e.s,e.x,e.y,e.dir,{dim:1,ph:e.ph,paint:e.paint,lean:0,brake:max(e.br,.12),steer:clamp(e.dir*atan(2.5*roadK(e.s))/.23+clamp(e.y*4,-.6,.6),-1.6,1.6),blink:e.hit>0,cool:e.ph>7,rs:e.dir<0?-1:1});
 }
+// motion-cars: the road's own bend here (radians a metre, + to the right), from heading() either side
+const roadK=s=>(heading(s+2)-heading(s-2))/4;
+// motion-cars: what is shown of an opponent, never written back to it (raceStep, the pilots and the results read only o). The race eases an
+// opponent across the road on its own (o.x) and turns its nose after it (o.y), late and at no speed at all: Vera slid 11-14 degrees across in the
+// Virgo gate's squeeze, Bianca 84 degrees for a frame as she left the Libra grid, and every car slid sideways to the kerb after the flag. Shown,
+// a car goes where its nose points (bicycle geometry: its heading turns only while it rolls, at most a full lock a metre), its nose the way it
+// really goes, and the little it cannot follow at walking pace is made up as it gets going (never more than half a metre behind standing still).
+// Its front wheels are steered for the bend it drives (the road's own and its own across it), a motorcycle's bars likewise.
+const SHOWN=new WeakMap();
+function shownOf(o,t,s,x,y,k,racing){
+ let D=SHOWN.get(o);
+ if(!D||!racing||t<D.t-1e-6||t-D.t>.5||abs(s-D.s)>15||abs(x-D.x)>4){D={t,s,x,px:x,y,vx:0,steer:D&&racing?D.steer:0};SHOWN.set(o,D);return D}
+ const dt=t-D.t;if(dt<1e-5)return D;
+ const ds=s-D.s,v=ds/dt,err=x-D.x,kmax=k==='bike'?1.0:.6,ymax=k==='bike'?2.0:1.2;D.vx=ease(D.vx||0,(x-D.px)/dt,10 12,dt);const vx=D.vx;
+ D.t=t;D.s=s;D.px=x;
+ // the way it goes (its sideways speed smoothed: the race starts a move across at full rate in one frame), and a little more to make up what
+ // the picture is behind; standing, its nose stays where it is; no faster round than a driver (1.2 rad/s) or a rider (2) swings it
+ const want=abs(v)>.3?clamp(atan((vx+err/.35)/v),-1.2,1.2):D.y,lim=min(kmax*abs(ds),ymax*dt),turn=clamp(ease(D.y,want,,dt)-D.y,-lim,lim);D.y+=turn;
+ const go=ds*Math.tan(D.y),left=x-(D.x+go),give=.03*abs(ds)+max(0,abs(left)-.5)*min(1,3*dt);D.x+=go+clamp(left,-give,give);
+ if(abs(ds)>.004){const kap=roadK(s)+turn/ds;D.steer=ease(D.steer,clamp(atan(2.4*kap)/.23,-1.8,1.8),8,dt)}
+ return D}
 // A lamp halo is drawn over the picture, so ask whether the road itself hides it: a crest between, a tunnel wall, or a bend deep in the trees.
 function sightline(p,s,s0){ // s0: how far along the road the camera stands
  for(let k=1;k<8;k++){
@@ -330,15 +478,20 @@ function sightline(p,s,s0){ // s0: how far along the road the camera stands
 }
 function fleetDraw(u,t,brake,dist,air){
  const glass=[],scr=[],z4=[0,0,0,0];let fon=null; // fon: the paint finish now in the shader (paintFinish)
+ // render: each vehicle's fade (fleet(): its last stretch of draw distance) is set for its body here and carried into its glass, drawn later
+ let fd=0;{const push=glass.push.bind(glass);glass.push=fn=>{const f=fd;return push(f?()=>{gl.uniform1f(u.vfade,f);fn();gl.uniform1f(u.vfade,0)}:fn)}}
  // and its own people on the pavements: folkInView(t) draws them
- if(typeof folkInView==='function'){folkInView(t);use(vehicle,VT)}
+ if(typeof folkInView==='function'&&!MIRRORING){folkInView(t);use(vehicle,VT)}
  // a road may add its own parked cars: parkedInView() returns [{m:CARMESH[name],M,paint,d:distance,vis:1,s,k:'car',brake:0,steer:0,lean:0}]
- const all=typeof parkedInView==='function'?fleetList.concat(parkedInView()):fleetList;if(!all.length)return glass;
+ let all=typeof parkedInView==='function'?fleetList.concat(parkedInView()):fleetList;if(!all.length)return glass;
+ if(MIRRORING)all=all.filter(e=>e.d<MIRROR_REACH);   // fix-cars: in the wet road only what is near enough to be made out
  const draw=(M,vao,n,type,off=0)=>{gl.uniformMatrix4fv(u.m,false,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,n,type,off)};
  for(const e of all){
-  const m=e.m,P=e.paint||[0,0,0];if(!e.vis)continue;
+  const m=e.m,P=e.paint||[0,0,0];if(!e.vis||e.fade>=1)continue;
+  if((e.fade||0)!==fd){fd=e.fade||0;gl.uniform1f(u.vfade,fd)}
   const fin=P.finish||null,rimU=fin&&fin.rim;if(fin!==fon){fon=fin;gl.uniform4fv(u.finish,fin?fin.u:z4);gl.uniform4fv(u.pearl,fin?fin.pearl:z4)}
   gl.uniform1f(u.brake,e.brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(e.s+18)%36-18)/6));gl.uniform1f(u.dark,e.dark||0);   // e.dark: a road may put a rider's lamps out (Scorpio)
+  gl.uniform4fv(u.lampP,lampNear(e.s||0));gl.uniform4fv(u.lampQ,lampNext(e.s||0));carFrame(u,e.M,carAxles(m));   // fix-cars: the lamp this one is passing; cars-shade: the next, and its frame
   if(m.stat){
    const q=m.stat;
    gl.uniform4f(u.paint,P[0],P[1],P[2],2);draw(e.M,q.vao,q.n,gl.UNSIGNED_INT);
@@ -346,28 +499,32 @@ function fleetDraw(u,t,brake,dist,air){
   }
   if(m.parts){
    const X=[];gl.uniform4f(u.paint,P[0],P[1],P[2],e.paint?e.dim?2:1:0);
-   m.parts.forEach((o,i)=>{
-    let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-e.s/m.wheelR));
-    const M=X[i]=o.p<0?a:mm(X[o.p],a);
-    if(o.s){if(rimU&&o.spin)gl.uniform4fv(u.rim,rimU);draw(M,o.s.vao,o.s.t,gl.UNSIGNED_SHORT);if(rimU&&o.spin)gl.uniform4fv(u.rim,z4)}
-    if(o.g)glass.push(()=>{gl.uniform4f(u.mode,0,0,0,0);draw(M,o.g.vao,o.g.t,gl.UNSIGNED_SHORT)})
+   const pass=far=>m.parts.forEach((o,i)=>{
+    let a=o.p<0?mm(e.M,o.m):o.m;if(o.steer)a=mm(a,rz(-e.steer*.23));if(o.spin)a=mm(a,rx(-(e.rs||1)*(e.fxRoll??e.s)/m.wheelR));if(o.body&&e.fxB)a=mm(a,e.fxB);   // cars-fx: rolled, sprung (motion-cars: rs, an oncoming car's forwards)
+    const M=X[i]=o.p<0?a:mm(X[o.p],a),q=far?o.lod||o:o;
+    if(q.s){if(rimU&&o.spin)gl.uniform4fv(u.rim,rimU);draw(M,q.s.vao,q.s.t,gl.UNSIGNED_SHORT);if(rimU&&o.spin)gl.uniform4fv(u.rim,z4);if(o.spin&&e.fxSpan)FX.copy(M,q.s,e.fxSpan,rimU)}
+    if(q.g)glass.push(()=>{gl.uniform4f(u.mode,0,0,0,0);draw(M,q.g.vao,q.g.t,gl.UNSIGNED_SHORT)})
    });
-   if(PEOPLE&&m.seat&&e.d<130&&e.ph!==undefined){gl.uniform4f(u.paint,0,0,0,0);seatPerson(air,driverOf(e,m),mm(X[1],tr(m.seat)))}
+   // cars-models: past LOD[0] metres the far version (cars/tools/lod.py), cross-faded by the same dither as the fade at the end of the draw distance
+   const lk=m.lod?sm(LOD[0],LOD[1],e.d):0,f0=e.fade||0;
+   if(lk<=0)pass(0);else if(lk>=1)pass(1);else if(f0>0)pass(lk>.5);
+   else{fd=lk;gl.uniform1f(u.vfade,fd);pass(0);fd=-lk;gl.uniform1f(u.vfade,fd);pass(1);fd=f0;gl.uniform1f(u.vfade,fd)}
+   if(PEOPLE&&m.seat&&e.d<130&&e.ph!==undefined&&!MIRRORING){gl.uniform4f(u.paint,0,0,0,0);seatPerson(air,driverOf(e,m),mm(X[1],tr(m.seat)))}
    continue
   }
   const car=m.rig===0;let dyed=-1;
   gl.uniform4f(u.paint,P[0],P[1],P[2],e.paint?1:0);
   for(const i of RIGS[m.rig]){
    // far away the cabin, the script and the driver's face are a pixel or two
-   if(car&&(e.d>75&&(i===12||i>=14)||PEOPLE&&i>=32))continue;
+   if(car&&(e.d>150&&(i===12||i>=14)||PEOPLE&&i>=32))continue;   // render: the cabin stays to 150 m (was 75: it vanished in plain sight)
    const o=pts[i];let a=o.rest;
    if(i===m.rig)a=e.M;
-   else if(e.P)a=e.P[i]||a;
+   else if(e.P){a=e.P[i]||a;if((i===24||i===25)&&e.fxRoll!==undefined)a=mm(a,rx((e.fxOdo-e.fxRoll)/.304))}   // cars-fx: a bike's wheels as far as shows
    else if(i===21)a=ry(e.lean);
-   else if(i===1)a=ry(-e.steer*.022-e.lean*.07);
+   else if(i===1)a=e.fxB||ry(-e.steer*.022-e.lean*.07);   // cars-fx: on springs
    else if(i===4||i===8)a=mm(a,rz(-e.steer*.23));
-   else if(i===3||i===5||i===7||i===9)a=mm(a,rx(-e.s/.318));
-   else if(i===24||i===25)a=mm(a,rx(-e.s/.304));
+   else if(i===3||i===5||i===7||i===9)a=mm(a,rx(-(e.rs||1)*(e.fxRoll??e.s)/.318));   // motion-cars: rs (fleet()), oncoming wheels roll forwards
+   else if(i===24||i===25)a=mm(a,rx(-(e.fxRoll??e.s)/.304));
    else if(i===33)a=mm(a,ry(-e.lean*.52));
    const M=scr[i]=o.p<0?a:mm(scr[o.p],a);
    // drivers of other cars are dark figures; other riders wear the bike's colour
@@ -375,43 +532,74 @@ function fleetDraw(u,t,brake,dist,air){
    if(dye!==dyed){dyed=dye;const c=dye===3?e.suit:dye===2?P.map(v=>.25+v*.9):[.34,.34,.4];gl.uniform4f(u.suit,c[0],c[1],c[2],dye)}
    if(e.hide&&e.hide.includes(i)||RIDER.part(i)&&(!e.me||RIDER.player))continue;
    const wheel=rimU&&car&&(i===3||i===5||i===7||i===9);
-   if(o.s){if(wheel)gl.uniform4fv(u.rim,rimU);draw(M,o.s.vao,o.s.t,gl.UNSIGNED_SHORT);if(wheel)gl.uniform4fv(u.rim,z4)}
-   if(o.g)glass.push(()=>{gl.uniform4f(u.mode,0,0,i===37?e.suit?2:1:0,0);draw(M,o.g.vao,o.g.t,gl.UNSIGNED_SHORT)})
+   const sw=m.swap&&m.swap[i],os=sw?sw.s:o.s,og=sw?sw.g:o.g;   // cars-models: another bike's own mesh for this part
+   if(os){if(wheel)gl.uniform4fv(u.rim,rimU);draw(M,os.vao,os.t,gl.UNSIGNED_SHORT);if(wheel)gl.uniform4fv(u.rim,z4);if(e.fxSpan&&(i===3||i===5||i===7||i===9||i===24||i===25))FX.copy(M,os,e.fxSpan,wheel?rimU:null)}
+   if(og)glass.push(()=>{gl.uniform4f(u.mode,0,0,i===37?e.suit?2:1:0,0);draw(M,og.vao,og.t,gl.UNSIGNED_SHORT)})
   }
-  if(car&&PEOPLE&&e.d<130&&e.ph!==undefined)seatPerson(air,driverOf(e,m),scr[1]);
-  if(!car&&RIDER.on&&(!e.me||RIDER.player)){
+  if(car&&PEOPLE&&e.d<130&&e.ph!==undefined&&!MIRRORING)seatPerson(air,driverOf(e,m),scr[1]);
+  if(!car&&RIDER.on&&(!e.me||RIDER.player)&&!(e.fade>.5)&&!(MIRRORING&&e.d>40)){   // a fading bike's rider goes at half fade (a pixel or two by then)
    const veil=RIDER.draw(scr[22],e.P||{},air,{who:riderOf(e),d:e.me?0:e.d,lamp:.9*pulse((Math.abs(e.s+18)%36-18)/6),head:!e.hide});
-   use(vehicle,VT);if(veil)glass.push(()=>{veil();use(vehicle,VT)})
+   use(vehicle,VT);if(veil&&!MIRRORING)glass.push(()=>{veil();use(vehicle,VT)})
   }
   gl.uniform4f(u.suit,0,0,0,0)
  }
  if(fon){gl.uniform4fv(u.finish,z4);gl.uniform4fv(u.pearl,z4)}
+ if(fd){fd=0;gl.uniform1f(u.vfade,0)}
  gl.uniform4f(u.paint,0,0,0,0);gl.uniform1f(u.brake,brake);gl.uniform1f(u.lamp,.9*pulse((Math.abs(dist+18)%36-18)/6));gl.uniform1f(u.dark,typeof headLamps==='function'?1-headLamps(dist):0);
+ gl.uniform4fv(u.lampP,lampNear(dist));gl.uniform4fv(u.lampQ,lampNext(dist));carFrame(u,null);
  return glass
+}
+// ---------- fix-cars: the vehicles in the wet road ----------
+// A road's mirror pass calls mirrorFleet(plane) (plane [a,b,c,d]: a x + b y + c z = d, the road surface) with its mirror target bound, after it has drawn
+// its own scenery there; or mirrorFleet(null,vp,eye) with its own mirrored matrix and eye. The player's car or bike and everyone within MIRROR_REACH are
+// drawn again upside down, as take() is about to pose them (race.js keeps that frame's state in MIRROR_NOW and lists the fleet before the road is drawn).
+// No people on the pavements, no drivers, no riders beyond 40 m, no halos: at 640x360 under the road's ripples they would not be made out.
+let MIRRORING=false,MIRROR_NOW=null,MIRROR_TO=null,MIRROR_DONE=-1;const MIRROR_REACH=90;
+// cars-shade: MIRROR_TO, set by a road drawn inside another road's world (KROAD: Keep Up's road on Going Home and Virgo), maps that world's points
+// into this one: the plane and the camera are taken across, so the cars stand where they are. MIRROR_DONE: the frame a road's mirror last drew them.
+function mirrorFleet(plane,vp,ey){
+ const N=MIRROR_NOW;if(!N||N.phone||MIRRORING)return;MIRROR_DONE=N.t;
+ const VP0=VP,eye0=eye;
+ let VPh=VP0,eyeh=eye0;
+ if(plane&&MIRROR_TO){const T=MIRROR_TO,o=T([0,0,0]),X=sub(T([1,0,0]),o),Y=sub(T([0,1,0]),o),Z=sub(T([0,0,1]),o),n=[plane[0],plane[1],plane[2]],nh=sub(T(n),o),p=T(mul(n,plane[3]));
+  plane=[...nh,dot(nh,p)];VPh=mm(VP0,[X[0],Y[0],Z[0],0,X[1],Y[1],Z[1],0,X[2],Y[2],Z[2],0,-dot(X,o),-dot(Y,o),-dot(Z,o),1]);eyeh=T(eye0)}
+ if(plane){const [a,b,c,d]=plane;VP=mm(VPh,[1-2*a*a,-2*a*b,-2*a*c,0,-2*a*b,1-2*b*b,-2*b*c,0,-2*a*c,-2*b*c,1-2*c*c,0,2*a*d,2*b*d,2*c*d,1]);eye=sub(eyeh,mul([a,b,c],2*(dot(eyeh,[a,b,c])-d)))}
+ else{VP=vp;eye=ey}
+ MIRRORING=true;
+ try{pose(N.t,N.mc,N.mb,false,N.s,N.b,N.turn,N.lean,N.brake,N.slot)}finally{MIRRORING=false;VP=VP0;eye=eye0}
 }
 // Light on the road for the vehicles in fleetList: head lamp pool, tail lamp glow and the shadow under the body, drawn as a strip
 // of road-following quads over the finished road (the road shader itself only knows the player and the original bike).
 const fxPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec4 c;
 uniform mat4 vp;out vec3 w;out vec4 d,e;
 void main(){w=a;d=b;e=c;gl_Position=vp*vec4(a,1.);}`,`
-in vec3 w;in vec4 d,e;uniform sampler2D road;uniform vec3 eye;uniform vec2 fogd;uniform float time;out vec4 frag;
+in vec3 w;in vec4 d,e;uniform sampler2D road,mir;uniform vec3 eye;uniform vec2 fogd,scr;uniform float time,mon;out vec4 frag;
 float sq(float a){return a*a;}
 float cone(vec2 d){float y=d.y;return smoothstep(1.6,3.3,y)*(1.-smoothstep(9.,37.,y))*exp(-sq(d.x/(1.95+.17*y)));}
 void main(){
  float vis=1.-.92*smoothstep(fogd.x,fogd.y,length(w-eye)),sh=0.;
  vec2 D=d.xy;vec3 col=vec3(0.);
- if(e.a<2.){
+ // fix-cars: contact shadows. A core under the sills and a soft spread a little past the body, so a car sits on the wet road instead of floating
+ // over it; e.a below 0 is the player's car (the shadow alone: its lamps are the road's own business)
+ #define CONTACT(ext) max(.9*exp(-pow(abs(D.x)/1.12,4.)-pow(abs(D.y)/(2.45+ext),4.)),.62*exp(-sq(D.x/1.75)-sq(D.y/(3.4+ext))))
+ // cars-shade: on a road with no mirror of its own drawn with the cars (mon 1), the cars' own mirror picture (carMirror) laid on the wet road round them
+ if(mon>0.&&e.a<2.){vec2 q=d.zw*.134;q=1.-abs(mod(q,2.)-1.);float u=texture(road,q).r,g=texture(road,d.zw*.79).r,wt=max(0.,(u*.78+g*.22-.53)*3.);
+  vec2 sp=gl_FragCoord.xy*scr+vec2((g-.5)*.004,0.);vec4 m=texture(mir,sp)*.5+texture(mir,sp+vec2(0.,.006))*.3+texture(mir,sp-vec2(0.,.006))*.2;
+  float L=e.a<0.?2.6:e.a>=1.?1.:2.6+e.a*2.,ed=exp(-pow(abs(D.x)/2.6,4.))*smoothstep(-L-5.5,-L-2.5,D.y)*(1.-smoothstep(L+1.5,L+4.,D.y));
+  col+=m.rgb*(.22+.55*wt)*ed;}
+ if(e.a<0.){float ext=(-e.a-1.)*2.;sh=CONTACT(ext);}
+ else if(e.a<2.){
   vec2 q=d.zw*.134;q=1.-abs(mod(q,2.)-1.); // folded: the picture does not tile and its edge would show down the middle of the road
   float u=texture(road,q).r,grain=texture(road,d.zw*.79).r,wtr=max(0.,(u*.78+grain*.22-.53)*3.),refl=.31+wtr*.79;
   if(e.a<1.){
    float ext=e.a*2.;
    col=mix(vec3(1.,.929,.736),vec3(.82,.9,1.),e.b)*cone(D-vec2(0.,ext))*e.r*(.13+.31*u+.19*wtr);
    col+=vec3(.93,.034,.009)*exp(-sq((abs(D.x)-.6)*2.7)-sq((D.y+3.+ext)/3.7))*(.31+e.g*.56)*refl;
-   sh=.91*exp(-pow(abs(D.x)/1.08,4.)-pow(abs(D.y)/(2.39+ext),4.));
+   sh=CONTACT(ext);
   }else{
-   col=vec3(.82,.9,1.)*cone(D)*e.r*(.19+.24*u);
+   col=vec3(.86,.9,1.)*cone(D)*e.r*(.09+.12*u);   // fix-cars: a motorcycle's single lamp lights a narrow strip, a pack of them no longer burns the wet road white (was .19+.24u)
    col+=vec3(1.,.055,.03)*exp(-sq(D.x*3.)-sq((D.y+1.5)/2.3))*refl*.75;
-   sh=.90*exp(-sq(D.x/.49)-sq(D.y/1.43));
+   sh=max(.90*exp(-sq(D.x/.49)-sq(D.y/1.43)),.42*exp(-sq(D.x/.8)-sq(D.y/2.)));
   }
  }else if(e.a<3.){
   // parking bay for cruise routes: a lit outline, corner brackets and slow chevrons running into the bay
@@ -426,7 +614,26 @@ void main(){
  frag=vec4(col*vis*(1.-sh),sh*vis);}`);
 const fxBuf=gl.createBuffer(),fxVao=gl.createVertexArray();
 const dirPool=(e,s,dir)=>clamp(1-abs(e.s+e.dir*17-s-dir*17)/30);
+// cars-shade: the cars in a wet road that has no mirror drawn with them (Pisces, Altair to Siberia; and any road whose mirror did not call mirrorFleet
+// this frame): mirrored about the road under the player into a half-size picture of their own, which the light pass below lays on the road round
+// each car, broken by the road's own wet patches. ROUTE.carMirror=false turns it off.
+let CARMIR=null,MIRON=false;
+function carMirror(F){
+ const w=max(1,scene.width>>1),h=max(1,scene.height>>1);
+ if(!CARMIR||CARMIR.w!==w||CARMIR.h!==h){
+  if(CARMIR){gl.deleteTexture(CARMIR.t);gl.deleteRenderbuffer(CARMIR.d);gl.deleteFramebuffer(CARMIR.f)}
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);
+  const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
+  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
+  CARMIR={t,d,f,w,h}}
+ const cc=gl.getParameter(gl.COLOR_CLEAR_VALUE),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
+ gl.bindFramebuffer(gl.FRAMEBUFFER,CARMIR.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ mirrorFleet([...n,dot(n,p)]);
+ gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height)}
 function roadFX(t,F){
+ MIRON=!DAY&&!F.phone&&MIRROR_NOW&&MIRROR_DONE!==MIRROR_NOW.t&&RT.carMirror!==false&&!(typeof ROUTE==='object'&&ROUTE.carMirror===false);
+ if(MIRON)carMirror(F);
  const a=[],P=RT.park;
  const quad=(A,B,C,D,b,c)=>{for(const i of [0,1,2,0,2,3])a.push(...[A,B,C,D][i],...b[i],...c)};
  for(const e of fleetList){if(e.lit||DAY)continue;
@@ -440,6 +647,9 @@ function roadFX(t,F){
    quad(...p.map(v=>v[0]),p.map(v=>v[1]),c)
   }
  }
+ // fix-cars: the player's car gets the same contact shadow at night
+ if(!DAY&&ME==='car'&&F.h!==undefined){const e={s:F.s,x:F.x,yaw:F.h},c=[0,0,0,-1-.5*CARMESH.e911.len];
+  for(let j=MIRON?-10:-4;j<(MIRON?8:4);j+=2){const pt=(s,x,y)=>[at(s,x,.028),[(x-e.x)-e.yaw*y,y,x,s]],X=3.2,p=[pt(e.s+j,e.x-X,j),pt(e.s+j,e.x+X,j),pt(e.s+j+2,e.x+X,j+2),pt(e.s+j+2,e.x-X,j+2)];quad(...p.map(v=>v[0]),p.map(v=>v[1]),c)}}
  if(P&&F.s>P.from-420){
   const mid=(P.x[0]+P.x[1])*.5,hx=(P.x[1]-P.x[0])*.5,L=P.to-P.from;
   for(let j=-2;j<L+2;j+=2){
@@ -450,7 +660,7 @@ function roadFX(t,F){
   quad(add(c,mul(right,-1.6)),add(c,mul(right,1.6)),add(add(c,mul(right,1.6)),[0,0,H]),add(add(c,mul(right,-1.6)),[0,0,H]),[[-1,0,0,0],[1,0,0,0],[1,1,0,0],[-1,1,0,0]],[0,0,0,3])
  }
  if(!a.length)return;
- const u=use(fxPr,['road']),air=RT.airAt(F.s);gl.uniform2f(u.fogd,7,RT.fog||(air?max(110,air[0]*.85):135));gl.uniform1f(u.time,t);
+ const u=use(fxPr,['road']),air=RT.airAt(F.s);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,MIRON?CARMIR.t:null);gl.uniform1i(u.mir,1);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.mon,MIRON?1:0);gl.uniform2f(u.scr,1/scene.width,1/scene.height);gl.uniform2f(u.fogd,7,RT.fog||(air?max(110,air[0]*.85):135));gl.uniform1f(u.time,t);
  gl.bindVertexArray(fxVao);gl.bindBuffer(gl.ARRAY_BUFFER,fxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);
  attr(0,3,gl.FLOAT,44,0);attr(1,4,gl.FLOAT,44,12);attr(2,4,gl.FLOAT,44,28);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-3);

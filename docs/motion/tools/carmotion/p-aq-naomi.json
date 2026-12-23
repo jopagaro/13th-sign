@@ -1,0 +1,18 @@
+[
+{
+"name": "aq-naomi",
+"url": "routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage",
+"wait": 5000,
+"setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;\nconst f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};\nif(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{window.__cam={P:[-58,16,16],L:[-74,-12,0],f:68};return 1})();JSON.stringify({ph:W.ph})",
+"steps": [
+{
+"at": 0,
+"js": "(()=>{Object.assign(CAR,{s:-87,x:-28,a:0,v:0,steer:0});W.ph='cones';W.cn=null;W.parking=1;const L=[[-82,-16],[-81.2,-8],[-78,-1],[-72,2.2],[-67,2],[-63.5,-1],[GA.door-.1,-5],[GA.door,GA.x[0]+5],[GA.door,GA.x[0]-1],[...GA.lift]];if(typeof CARPATH==='object'){const phi=clamp(.8-CAR.a,.3,1.2),arc=CARPATH.arc(CAR.s,CAR.x,CAR.a+PI,5.6,phi,1),e=arc[arc.length-1];carPath(null,0,0,'na_naomi',[{pts:[[CAR.s,CAR.x],...arc],back:true,end:CAR.a+phi,top:1.3,brake:1,acc:.9,pause:.7},{pts:[e,...L],top:4.5,end:-PI/2,brake:2.2,lat:2.0,from:false}])}else carPath([[CAR.s,CAR.x],[CAR.s+8*cos(CAR.a),CAR.x+2],[GA.door-.5,GA.x[0]+4.5],[GA.door,GA.x[0]-1],[...GA.lift]],3.2,-PI/2,'na_naomi');return typeof CARPATH})()"
+}
+],
+"frames": 90,
+"every": 300,
+"probe": "[W.ph,!!W.cp,+CAR.s.toFixed(2),+CAR.x.toFixed(2),+CAR.a.toFixed(2),+CAR.v.toFixed(2),+(CARS.red.steer||0).toFixed(2)]",
+"probeEvery": 3
+}
+]

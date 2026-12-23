@@ -29,7 +29,8 @@ function rwBole(x,y,z,h,r,c,n=12,lobes=3,sink=3.4){
  const ph=hsh(x,y)*6,rep=max(1,round(r*2.2)),R=[[-sink,2.0],[.05,1.62],[1.3,1.28],[4.2,1.06],[h*.5,.8],[h,.30]].map(([q,f])=>{const o=[];for(let i=0;i<=n;i++){const a=TAU*i/n,g=r*f*(1+(lobes>4?.16:.11)*sin(a*lobes+ph)*sm(5,0,q));o.push({p:[x+cos(a)*g,y+sin(a)*g,z+q],N:[cos(a),sin(a),.06]})}o.q=q;return o});
  const bk=[...mul(c,.55+.5*hsh(y,x)),.99];
  for(let j=0;j<5;j++)for(let i=0;i<n;i++){const a=R[j+1][i],b=R[j+1][i+1],d=R[j][i+1],e=R[j][i];K.q4(a.p,b.p,d.p,e.p,[rep*i/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j+1].q/3.4],[rep*(i+1)/n,-R[j].q/3.4],[rep*i/n,-R[j].q/3.4],bk,3,[a.N,b.N,d.N,e.N])}}
-function redwood(x,y,z,h,o={}){let sd=(hsh(x*.37,y*.53)*2147483647)|0;const rr=()=>((sd=Math.imul(1664525,sd)+1013904223|0)>>>0)/4294967296;
+function redwood(x,y,z,h,o={}){if(typeof TREES!=='undefined')return TREES.redwood(x,y,z,h*1.2,o);   // fix-trees: the shared redwood (fuller crown)
+ let sd=(hsh(x*.37,y*.53)*2147483647)|0;const rr=()=>((sd=Math.imul(1664525,sd)+1013904223|0)>>>0)/4294967296;
  const lod=o.lod||0,r=o.r||(.55+h*.021)*(.85+.3*rr()),c=mul(RWNEEDLE,.82+.32*rr()),from=.42+.16*rr(),top=z+h*.97;
  rwBole(x,y,z,h*.97,r,RWBARK,lod?8:12,3);
  // dead stubs on the bare trunk
@@ -53,15 +54,21 @@ function mapleW(x,y,z,r){
   leafCard(o,rnd()*PI,sz,sz*.86,(rnd()-.5)*.6,OAKC[i&1],tint,unit([u,v,w*1.2+.3]))}
  // fallen leaves under it
  for(let i=0;i<10;i++){const a=rnd()*TAU,d=rnd()**.5*r,p=[x+cos(a)*d,y+sin(a)*d];const g=ground(p[0],p[1])+.02,s=.5+rnd()*.7;K.q4([p[0]-s,p[1]-s,g],[p[0]+s,p[1]-s,g],[p[0]+s,p[1]+s,g],[p[0]-s,p[1]+s,g],[OAKC[0][0],OAKC[0][1]],[OAKC[0][2],OAKC[0][1]],[OAKC[0][2],OAKC[0][3]],[OAKC[0][0],OAKC[0][3]],[1.8,1.0,.38,.9],28,[0,0,1])}}
+// fix-approaches: the fork outside the Front Gates (docs/CAMPUS.md, "The two ways out"). School Hill (this road) comes up to a T 250 m out and turns left
+// for the gates; the bay road goes straight on, east, down to Ellery Cove. Its first 70 m, a fingerpost in the gore (../shared/gates.js; sign rows 11
+// and 12); the climb's trees, rails and chevrons keep off it (GATES.near)
+const SGFORK=GATES.line(at(9200),heading(9200)+PI,[4,44,-35*PI/180],70);   // bearing away left (north-east) from the bend, as the bay road goes east
+function forkSign(){K.group({far:900},()=>{GATES.pave(SGFORK,height(9200),3.6,ground,pavedAt(9200)+.6);const g=GATES.gore(SGFORK,d=>at(9200-d)),p=[g[0],g[1],ground(g[0],g[1])];
+  GATES.sign(p,heading(9200),SGFORK[g[2]][2],heading(9200-g[2]*2)+PI,rowUV(11),rowUV(12),{wood:[[.92,.90,.84],5]});K.put()})}
 // the climb: redwoods close on both sides, thicker on the uphill side, a few big ones; ferns at their feet are the ground's colour
 function climbWoods(){
- K.group({far:1500},()=>{for(let s=SG.fork+70;s<SG.gates-12;s+=4){if(s%60===0)K.put();for(const e of [-1,1,-1,1]){if(rnd()<.3)continue;const x=e*(pavedAt(s)+3.5+rnd()**1.4*55),p=at(s+rnd()*6,x);const [d]=nearC(p[0],p[1]);if(d<pavedAt(s)+2.5)continue;
+ K.group({far:1500},()=>{for(let s=SG.fork+70;s<SG.gates-12;s+=4){if(s%60===0)K.put();for(const e of [-1,1,-1,1]){if(rnd()<.3)continue;const x=e*(pavedAt(s)+3.5+rnd()**1.4*55),p=at(s+rnd()*6,x);const [d]=nearC(p[0],p[1]);if(d<pavedAt(s)+2.5||GATES.near(p[0],p[1],8))continue;
    const z=ground(p[0],p[1]),h=30+rnd()*26,ax=abs(x)-pavedAt(s),rmax=(ax-1.2)/1.75;redwood(p[0],p[1],z,h,{lod:ax>26?1:0,r:min(.55+h*.021,max(.5,rmax))})}}});
  // further up the hill and down it, cards only
  K.group({far:4000},()=>{for(let i=0;i<900;i++){const a=rnd()*TAU,R=rnd()**.6*900,x=HILLTOP[0]+cos(a)*R,y=HILLTOP[1]+sin(a)*R;const [d]=nearC(x,y);if(d<14)continue;const [X,Y]=toCampus(x,y);if(X>-140&&X<75&&Y>-100&&Y<80)continue;if(X>60&&X<440&&abs(Y+5.8)<24)continue;
   const z=ground(x,y);if(z<6)continue;const h=32+rnd()*24;rnd();farRedwood(x,y,z,h);if(i%60===0)K.put()}})}
 // far off on the hill: the bole as a tapering post and a ragged column of sprays, enough at three hundred metres and more
-function farRedwood(x,y,z,h){const k=hsh(x,y),c=mul(RWNEEDLE,.8+.3*k),r=.6+h*.02;const bk=[...mul(RWBARK,.72),.99];K.post([x,y,z-1],[x,y,z+h*.55],r,bk,6,r*.6,3);K.post([x,y,z+h*.55],[x,y,z+h*.95],r*.6,bk,5,.05,3);
+function farRedwood(x,y,z,h){if(typeof TREES!=='undefined')return TREES.farRedwood(x,y,z,h*1.2);const k=hsh(x,y),c=mul(RWNEEDLE,.8+.3*k),r=.6+h*.02;const bk=[...mul(RWBARK,.72),.99];K.post([x,y,z-1],[x,y,z+h*.55],r,bk,6,r*.6,3);K.post([x,y,z+h*.55],[x,y,z+h*.95],r*.6,bk,5,.05,3);
  for(let i=0;i<15;i++){const q=.40+.56*i/15,a=k*20+i*2.4,L=(2+h*.1)*(.3+.9*(1-q)**.8)*(.75+.5*hsh(i,k));for(const rl of [0,1.2])bough([x,y,z+h*q],a,L,-.2,rl+.3*hsh(k,i),FL([0,1,3][i%3]),mul(c,.8+.3*q))}}
 
 // ----- the school itself: the shared builder, with campus (427.2, -5.8), the Front Gates, standing at the gates on this road and campus east back down
@@ -106,9 +113,10 @@ function drivePave(){
  const cell=(x0,y0,x1,y1)=>{const n=max(1,Math.ceil((x1-x0)/2)),m=max(1,Math.ceil((y1-y0)/2));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=mix(x0,x1,i/n),b=mix(x0,x1,(i+1)/n),e=mix(y0,y1,j/m),f=mix(y0,y1,(j+1)/m),k=.10+.12*hsh(round(a),round(e));
   K.q4(CF(a,f,.005),CF(b,f,.005),CF(b,e,.005),CF(a,e,.005),[a,f],[b,f],[b,e],[a,e],[0,k*.5,.1,1],1,[0,0,1])}};
  K.group({far:700},()=>{cell(49.8,-61.9,55.8,-16);cell(55.8,-44,59,-20);cell(-3.3,-68.9,55.8,-61.9);cell(-2.9,-61.9,2.9,-57.7)})}
-function school(){climbWoods();
+function school(){climbWoods();forkSign();
  // the whole school (not only the front), for the drive round to the student car park at the end (story.js); the lane a little way past the Lodge Gate
- const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,avenue:392,gates:392,lane:40,hands:DIALS,tone:eveningTone});handsBuild();drivePave();
+ const g=at(SG.gates);schoolByDay({o:[g[0],g[1],CAMPUS.z],X0:427.2,Y0:-5.8,h:heading(SG.gates)+PI,avenue:392,gates:392,lane:40,hands:DIALS,tone:eveningTone,stone:[8,1.2],sign:[6,rowUV(4)]});handsBuild();   // sign: the Front Gates' boards (fix-approaches)
+ drivePave();
  K.group({far:1300},()=>{SCHOOLTREES.forEach((f,i)=>{f();if(i%12===11)K.put()})});SCHOOLTREES.length=0;
  // faculty parking's cars as the shared builder parks them; the student car park's as the school page has them
  PARKED.forEach((c,i)=>{const [X,Y]=toCampus(c.q[0],c.q[1]);if(abs(X)<16&&Y<-27&&Y>-58)return;CARS['fac'+i]={mesh:c.mesh,paint:c.paint,world:c.q,h:-atan2(c.M[1],c.M[0]),show:1}});

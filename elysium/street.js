@@ -7,17 +7,15 @@ const CARS=(()=>{
 void main(){o=a*(32767./9000.);vec4 W=model*vec4(o,1.);w=W.xyz;n=mat3(model)*b;cl=c.rgb;k=int(c.a*255.+.5);gl_Position=vp*W;}`,`in vec3 w,n,cl,o;flat in int k;uniform vec3 eye,paint;uniform float own,tail;uniform vec4 clip,LP[${NLT}],LC[${NLT}];uniform int nl;out vec4 frag;
 const vec3 FOG=vec3(.030,.038,.070);
 vec3 env(vec3 r){float t=clamp(r.z*2.2,0.,1.);vec3 s=mix(vec3(.14,.14,.17),vec3(.03,.04,.07),sqrt(t))+vec3(.9,.55,.25)*.10*exp(-abs(r.z-.05)*12.);return r.z<0.?mix(s,vec3(.02,.02,.024),smoothstep(0.,-.2,r.z)):s;}
-void main(){if(dot(vec4(w,1.),clip)<0.)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);float F0=0.,gl=.06,sh=20.;
- if(k==4){base=own>.5?cl*vec3(.95,.85,.8):paint;F0=.05;gl=.9;sh=110.;}else if(k==5){base=vec3(.015,.02,.03);F0=.08;gl=1.;sh=200.;}
- else if(k==2){base=vec3(.5,.51,.55);F0=.5;gl=1.;sh=80.;}else if(k==3){base*=.6;F0=.25;gl=.6;sh=30.;}else if(k==6){base*=.6;F0=.06;gl=.6;sh=80.;}
- else if(k==7){F0=.12;gl=.9;sh=90.;}else if(k==1){if(dot(cl,vec3(.33))>.35){base=cl*.85;F0=.05;gl=.9;sh=100.;}else{base*=.8;gl=.12;}}
- if(tail>0.&&k!=4&&k!=5&&cl.r>.4&&cl.g<.25&&o.y<-1.4)emit=vec3(1.,.06,.03)*2.6*tail;     // the tail lamps, lit
- if(tail>0.&&k!=4&&k!=5&&dot(cl,vec3(.33))>.6&&o.y>1.5&&o.z<.95)emit=vec3(1.,.95,.85)*1.6*tail;
- vec3 dif=vec3(.10,.115,.15)*(.55+.45*N.z)+vec3(.03),sp=vec3(0.);
- for(int i=0;i<${NLT};i++){if(i>=nl)break;vec3 l=LP[i].xyz-w;float r2=dot(l,l),R=LP[i].w;if(r2>R*R)continue;float x=clamp(1.-r2/(R*R),0.,1.),a=x*x/(1.+r2*.35);vec3 Ld=l*inversesqrt(r2),H=normalize(Ld+V);vec3 lc=LC[i].rgb;
-  dif+=lc*a*max(dot(N,Ld),0.)*2.2;sp+=lc*a*pow(max(dot(N,H),0.),sh)*gl*2.;}
- float fr=F0+(1.-F0)*pow(1.-max(dot(N,V),0.),5.)*(F0>0.?.85:.1);float ao=smoothstep(-.05,.45,o.z)*.75+.25;
- vec3 col=base*dif*ao+env(reflect(-V,N))*fr*ao*1.6+sp+emit;
+// cars-shade: the one car material (racekit/carmat.js), lit by this street's own lamps, sky and ambient
+#define CMG 2.6
+#define CM_NL ${NLT}
+vec3 cEnv(vec3 R,float r){return env(R)*1.6;}
+vec3 cIrr(vec3 N){return (vec3(.10,.115,.15)*(.55+.45*N.z)+vec3(.03))*CMG;}
+vec3 cKey(int i,vec3 w,vec3 N,out vec3 L){vec3 l=LP[i].xyz-w;float r2=max(dot(l,l),1e-6),R=LP[i].w;L=l*inversesqrt(r2);if(i>=nl||r2>R*R)return vec3(0.);float x=clamp(1.-r2/(R*R),0.,1.);return LC[i].rgb*x*x/(1.+r2*.35)*2.2*CMG;}
+${CARMAT_CORE}
+void main(){if(dot(vec4(w,1.),clip)<0.)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base=cl,emit=vec3(0.);
+ int m=k==1&&dot(cl,vec3(.33))>.35?4:k;float al=1.;vec3 col=cmSurface(m,m==4&&own<.5?paint:cl,N,V,w,o,own>.5&&k==4?1.:0.,tail,0.,m==5?1.:cmAO(o,N.z,own>.5?vec4(1.106,-1.165,.318,.7):vec4(1.2,-1.28,.33,.76),m),al);   // cars-shade
  col=mix(col,FOG,1.-exp(-length(eye-w)*.028));col=1.-exp(-col*1.42);col=pow(col,vec3(1.04,1.,.96));frag=vec4(col,1.);}`);
  // ----- the driver's door, cut out of the bodywork along its shut lines (as ../routes/leo/doors.js cuts the race cars: DOORCUT, clipPart) -----
  // In the car's own metres: x to the right, y ahead, z up; the driver sits on the left (x < 0). rear, front: the door's back and front edges (it hinges

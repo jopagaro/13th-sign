@@ -1,0 +1,1 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|sag-dbg|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[7400],"views":[["bay-hi",[7500,0,400],[8200,-900,0],60],["bay-hi2",[7500,0,900],[8800,-2500,0],60],["bay",[7500,0,3],[7800,-60,3],50]],"post":"[at(7500,0,0),at(7800,-60,0),heading(7500)]"}

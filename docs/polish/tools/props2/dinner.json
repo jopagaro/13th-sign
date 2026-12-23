@@ -1,0 +1,156 @@
+[
+{
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 3000,
+"setup": "(()=>{window.ADV=()=>{for(const t of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'Enter',key:'Enter',bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state==='typing'||v.state==='wait'))ADV();await new Promise(r=>setTimeout(r,300))}return 'timeout'};return [typeof Sign13, location.hash]})()",
+"shots": [
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='scarf-back')",
+"wait": 300
+},
+{
+"name": "d1-scarf-a",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-b",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-c",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-d",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-e",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-f",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-g",
+"js": "1",
+"wait": 900
+},
+{
+"name": "d1-scarf-h",
+"js": "1",
+"wait": 900
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='forks')",
+"wait": 1300
+},
+{
+"name": "d2-forks",
+"js": "1",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>/lovely red/.test(v.text))",
+"wait": 1400
+},
+{
+"name": "d3-glass-held",
+"js": "1",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='pembroke-glass')",
+"wait": 1300
+},
+{
+"name": "d3-glass",
+"js": "1",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>/have them with me/.test(v.text))",
+"wait": 1800
+},
+{
+"name": "d4-clutch",
+"js": "1",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>v.line&&v.line.cue==='list')",
+"wait": 200
+},
+{
+"name": "d5-list-a",
+"js": "1",
+"wait": 500
+},
+{
+"name": "d5-list-b",
+"js": "1",
+"wait": 500
+},
+{
+"name": "d5-list-c",
+"js": "1",
+"wait": 500
+},
+{
+"name": "d5-list-d",
+"js": "1",
+"wait": 600
+},
+{
+"name": "d5-list-e",
+"js": "1",
+"wait": 700
+},
+{
+"name": "d5-list-f",
+"js": "1",
+"wait": 10
+},
+{
+"name": "",
+"js": "TO(v=>/coming to these/.test(v.text))",
+"wait": 800
+},
+{
+"name": "d6-bear",
+"js": "1",
+"wait": 10
+}
+]
+},
+{
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 3000,
+"setup": "(()=>{window.ADV=()=>{for(const t of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(t,{code:'Enter',key:'Enter',bubbles:true}));return Sign13.busy};window.V=()=>{const r=Sign13.dialogue.runner;return r?r.view():null};window.TO=async(f,ms=90000)=>{const t=performance.now();while(performance.now()-t<ms){const v=V();if(v&&f(v))return [v.index,v.text||v.line.note];if(v&&(v.state==='typing'||v.state==='wait'))ADV();await new Promise(r=>setTimeout(r,300))}return 'timeout'};return [typeof Sign13, location.hash]})()",
+"shots": [
+{
+"name": "",
+"js": "(()=>{tableLook(LISTCAM(),.4);return [!!PAGES,PAGES&&PAGES.k.id,!!BAG]})()",
+"wait": 1800
+},
+{
+"name": "d7-landing-pembroke-pages",
+"js": "1",
+"wait": 10
+}
+]
+}
+]

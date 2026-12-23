@@ -54,3 +54,13 @@ function paintSky(){const W=8192,H=2048,c=document.createElement('canvas');c.wid
  // the bottom of the picture, where the dome meets the light of the cove, goes pale
  g=x.createLinearGradient(0,Y(16),0,H);g.addColorStop(0,'rgba(60,80,120,0)');g.addColorStop(1,'rgba(90,110,150,.35)');x.fillStyle=g;x.fillRect(0,Y(16),W,H-Y(16));
  return c}
+// (polish 23 Dec) the decor sheet: the club's name for the canopy's lit fascia. Rows (v): 0-.25 the front (ELYSIUM, spaced wide, warm white, a fine gold rule
+// over and under it), .25-.5 the sides (the name small with the house's star). Black where nothing is lit
+function paintDecor(){const W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);
+ const name=(y0,h,txt,size,sp)=>{x.save();x.textAlign='center';x.textBaseline='middle';x.font=`${size}px Didot, 'Bodoni 72', 'Playfair Display', Georgia, serif`;
+  const L=[...txt],wd=L.map(ch=>x.measureText(ch).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(L.length-1);let px=(W-tot)/2;
+  for(const pass of [0,1]){x.shadowColor=pass?'rgba(255,200,120,.9)':'rgba(255,150,60,.8)';x.shadowBlur=pass?6:26;x.fillStyle=pass?'#fff6e2':'#ffcf8a';px=(W-tot)/2;L.forEach((ch,i)=>{x.fillText(ch,px+wd[i]/2,y0+h/2+2);px+=wd[i]+sp})}
+  x.shadowBlur=8;x.shadowColor='rgba(255,170,80,.8)';x.fillStyle='#d9a456';x.fillRect(W*.1,y0+h*.1,W*.8,3);x.fillRect(W*.1,y0+h*.9-3,W*.8,3);x.restore()};
+ name(0,128,'ELYSIUM',92,34);
+ name(128,128,'\u2726  ELYSIUM  \u2726',60,12);
+ return c}

@@ -54,7 +54,9 @@ function doorway(name,a,b,{half=.46,top=2.1}={}){const sides=new Map([[a.env,a],
   turn:env=>env===a.env?b.h-a.h:a.h-b.h,                // what to add to a heading when it is carried across
   map(env,p){const q=sides.get(env),o=sides.get(d.other(env)),k=d.turn(env),c=Math.cos(k),s=Math.sin(k),dx=p[0]-q.x,dy=p[1]-q.y;return [o.x+dx*c+dy*s,o.y-dx*s+dy*c,p[2]-(q.z||0)+(o.z||0)]},
   strip(env){const q=sides.get(env),r=half-.24,h=env===a.env?q.h:q.h+Math.PI,P=(s,t)=>[q.x+s*Math.sin(h)+t*Math.cos(h),q.y+s*Math.cos(h)-t*Math.sin(h)],A=P(-(d.reach||.8),-r),B=P(.5,r);return [Math.min(A[0],B[0]),Math.min(A[1],B[1]),Math.max(A[0],B[0]),Math.max(A[1],B[1])]},
-  set(on){if(on===d.isOpen)return;d.isOpen=on;d.shut=false;for(const e of [a.env,b.env]){if(on){d['r'+e.name]=d.strip(e);e.scene.AREAS.push(d['r'+e.name]);e.open.push(d)}else{const A=e.scene.AREAS,i=A.indexOf(d['r'+e.name]);if(i>=0)A.splice(i,1);e.open.splice(e.open.indexOf(d),1)}}}};
+  // open: drawn through (e.open) at once; walkable (the strip in AREAS) only once a swinging leaf is far enough open, so he never walks into a leaf still on its way (fix-clipping)
+  set(on){if(on===d.isOpen)return;d.isOpen=on;d.shut=false;for(const e of [a.env,b.env]){if(on)e.open.push(d);else e.open.splice(e.open.indexOf(d),1)}d.walk(on&&(!d.door||d.door.a>=d.door.walk))},
+  walk(on){if(on===!!d.walking)return;d.walking=on;for(const e of [a.env,b.env]){if(!e.scene)continue;if(on){d['r'+e.name]=d.strip(e);e.scene.AREAS.push(d['r'+e.name])}else{const A=e.scene.AREAS,i=A.indexOf(d['r'+e.name]);if(i>=0)A.splice(i,1)}}}};
  doorways.push(d);return d}
 // hand him over: same place, speed, turn, step of the walk, camera
 const CARRY=['z','v','roll','pit','ph','idle','ci','crouch','cr','tr','st'];
@@ -73,7 +75,18 @@ class Leaf{constructor(gl,verts,hinge,open){Object.assign(this,{gl,hinge,open,a:
  draw(){const gl=this.gl;if(this.turned!==this.a){this.turned=this.a;const c=Math.cos(this.a*this.open),s=Math.sin(this.a*this.open),[hx,hy]=this.hinge,v=this.v,o=this.o;for(let i=0;i<v.length;i+=9){const x=v[i]-hx,y=v[i+1]-hy;o[i]=hx+x*c-y*s;o[i+1]=hy+x*s+y*c;o[i+3]=v[i+3]*c-v[i+4]*s;o[i+4]=v[i+3]*s+v[i+4]*c}gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,o)}
   gl.bindVertexArray(this.vao);gl.drawArrays(gl.TRIANGLES,0,this.n)}}
 // one door, two leaves (one drawn by each scene), one angle
-function door(d,la,lb,{time=.75}={}){const D={d,la,lb,a:0,to:0,t:0,swing(to){if(D.to===to)return;D.to=to;if(to)d.set(true)},step(dt){if(D.a!==D.to){const dir=Math.sign(D.to-D.a);D.a=Math.max(0,Math.min(1,D.a+dir*dt/time));const k=D.a*D.a*(3-2*D.a);la.a=lb.a=k;if(D.a===0&&D.to===0)d.set(false)}}};d.door=D;return D}
+// walk: how far open (0..1 of the swing's time) before the doorway may be walked through. Each leaf, once it stands open (past .6), is solid where it stands: its open
+// footprint, grown by a shoulder, goes into its own scene's BOXES (fix-clipping: the leaf of Room 207 and the front doors swung through Eli).
+const envOfLeaf=l=>Object.values(scenes).find(e=>e&&e.leaves&&e.leaves.includes(l));
+function leafBox(l,grow=.2){const c=Math.cos(l.open),s=Math.sin(l.open),[hx,hy]=l.hinge,v=l.v;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,z0=1e9;
+ for(let i=0;i<v.length;i+=9){const x=v[i]-hx,y=v[i+1]-hy,X=hx+x*c-y*s,Y=hy+x*s+y*c;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);z0=Math.min(z0,v[i+2])}
+ return [x0-grow,y0-grow,x1+grow,y1+grow,z0]}
+function door(d,la,lb,{time=.75,walk=.5}={}){const D={d,la,lb,a:0,to:0,t:0,walk,boxes:null,
+  swing(to){if(D.to===to)return;D.to=to;if(to)d.set(true)},
+  step(dt){if(D.a!==D.to){const dir=Math.sign(D.to-D.a);D.a=Math.max(0,Math.min(1,D.a+dir*dt/time));const k=D.a*D.a*(3-2*D.a);la.a=lb.a=k;if(D.a===0&&D.to===0)d.set(false)}
+   if(d.isOpen&&D.to&&D.a>=D.walk)d.walk(true);D.solid(D.a>.6)},
+  solid(on){if(on===!!D.boxes)return;if(on){D.boxes=[];for(const l of new Set([la,lb])){const e=envOfLeaf(l),B=e&&e.scene&&e.scene.BOXES;if(!B||!l.v||!l.v.length)continue;const b=leafBox(l);B.push(b);D.boxes.push([B,b])}}
+   else{for(const [B,b] of D.boxes){const i=B.indexOf(b);if(i>=0)B.splice(i,1)}D.boxes=null}}};d.door=D;return D}
 
 // ---------- the picture ----------
 // When a doorway is open and the camera can see it, the scene beyond is drawn first, only inside the opening's rectangle; then the scene the camera is in is drawn over it,

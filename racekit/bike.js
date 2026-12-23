@@ -62,6 +62,8 @@ const BIKE=(()=>{
    q.rpm=ease(q.rpm,B.idle,4,h);q.slideF=q.slideR=1;q.ax=-B.crashDecel;q.ay=0;
    const sd=q.v*cos(q.e)/max(.5,1-q.x*kr);q.e-=h*kr*sd;q.x+=h*q.v*sin(q.e);q.s+=h*sd;q.odo+=h*q.v;
    if(abs(q.x)>rail){q.x=rail*sign(q.x);q.e*=.5;q.v*=.97}
+   // fix-clipping: as the slide dies the bike is drawn in off the rail, so the restart below no longer snaps it up to 1 m sideways
+   if(q.crash>.8&&abs(q.x)>rail-1)q.x+=(sign(q.x)*(rail-1)-q.x)*min(1,h*2.2);
    if(q.v<.6&&q.crash>1.3||q.crash>4.5){
     q.x=clamp(q.x,1-rail,rail-1);q.e=0;q.v=0;q.lean=0;q.gear=1;q.crash=0;q.slideF=q.slideR=0;q.drift=0;q.safe=1.6;q.steer=0}
    return
@@ -236,7 +238,9 @@ const BIKE=(()=>{
   }
   if(mode===1)return camera(at(s-3.5-.006*v,x-1.05*e+.5*sl-.55*hd,1.12-.22*abs(sl)+shake),at(s+9,x+e*1.3+.9*sl+.4*hd,.42),54+v*.12+3*p.tuck,-.5*lean,.12);
   const back=5.5+.02*v-.5*p.tuck+S.fire*.5;
-  camera(at(s-back,x-1.25*e+.55*sl-.9*hd-2.6*extra,1.95+.004*v-.3*abs(sl)-.7*extra+shake),at(s+7,x*.86+e*1.1+.55*sl,.42+.4*extra),46+v*.12+3*p.tuck+4*S.fire,-.34*lean,.24)
+  // fix-clipping: the chase camera's swing is held to 0.6 m past the rail (soft), as for the cars in race.js take()
+  let cx=x-1.25*e+.55*sl-.9*hd;if(go){const k=RT.halfAt?RT.halfAt(s-back):4.61,a=abs(cx);if(a>k)cx=sign(cx)*(k+.6*Math.tanh((a-k)/.6))}
+  camera(at(s-back,cx-2.6*extra,1.95+.004*v-.3*abs(sl)-.7*extra+shake),at(s+7,x*.86+e*1.1+.55*sl,.42+.4*extra),46+v*.12+3*p.tuck+4*S.fire,-.34*lean,.24)
  }
  const euler=(x,y,z)=>mm(rz(z),mm(ry(y),rx(x)));   // Blender XYZ order, as the stage used
  // ---------- rider rig: the two-bone solve of the Blender stage, run live ----------

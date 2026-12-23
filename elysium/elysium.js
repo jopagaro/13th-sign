@@ -75,11 +75,14 @@ ZONES.forEach((Z,zi)=>{const [x0,y0,x1,y1]=Z.b,sc=(p,i,rr_,z)=>{if(!Z.from.inclu
 const b64=s=>{if(typeof s!=='string')return s;const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a},info={dur:{}};
 const WALK=1.35,RUN=4.0,ease=(k,dt)=>1-exp(-k*dt);let clock=0;
 /*#crowd.js*/
+/*#npcstep.js*/
+/*#steer.js*/
 const dress=(m,n)=>womanLook({model:m,...CROWD[m].info.looks[n]});
 function makeChar(x,y,h,l){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...l}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
-function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
- c.ph+=dt*max(v,.35)/strideW(wr,c);c.idle+=dt/durOf(c);c.mixT=min(1,(c.mixT??1)+dt*3);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
+// motion-player (as Beaumont, docs/motion/done-npc-clubs.md): everyone's step is NPC.step (../people/npcstep.js): phase by distance only, shorter steps when slow,
+// clip fades on any clip change, own idle rates, heads turned to c.heed (Eli's own pose still comes from his Motion actor)
+function animate(c,dt){NPC.step(c,dt)}
 // change what someone is doing without a jump
 function play(c,clip){if(c.clip===clip)return;c.clip0=c.clip;c.idle0=c.idle;c.clip=clip;c.idle=0;c.mixT=0}
 /*#cast.js*/
@@ -105,7 +108,7 @@ function makeCoat(set,outfit,col,o={}){const S=CROWD[set],I=S.info,D=set==='f'?D
 function drawCoat(k,u){const C=k.coat,S=CROWD[k.model];gl.bindVertexArray(C.vao);gl.uniform1f(u.fem,S.fem);if(u.trousers)gl.uniform3fv(u.trousers,C.col);gl.drawElements(gl.TRIANGLES,C.count,gl.UNSIGNED_INT,0);gl.uniform1f(u.fem,0)}
 // the pose someone is drawn in: their clip, and on top of it an arm put somewhere: for someone eating (k.eat), the fork from the plate to the mouth and
 // back; for someone reaching (k.reach), a hand to a point in the room (a pan of the scales, somebody's hand) and back
-function poseOf(k){setPoseW(k);if(k.eat)eatArm(k);if(k.reach&&k.reach.length)reachArms(k)}
+function poseOf(k){NPC.pose(k);if(k.eat)eatArm(k);if(k.reach&&k.reach.length)reachArms(k)}   // motion-player: clips blended as rotations, head turned to k.heed (npcstep.js)
 // An arm is reached, not aimed: the wrist is put where the hand's working point must be (two bones, shoulder to elbow to wrist, the elbow kept out and
 // down where it hangs), then the hand is turned so that point is on the goal. The working point is the middle of the grip, or the tines of a fork held
 // the way heldBuild() draws FORKG (turn .3: out of the fist, .105 beyond the grip). Everything is in the model's own space (it faces -y, its right is -x).
@@ -176,6 +179,7 @@ function heldDraw(vp,eye,clip,see){if(!heldN)return;common(hallPr,vp,eye,clip);g
 const TAPEG=holdable(()=>{box(-.032,-.05,-.008,.032,.05,.008,CER,[1,.3,1,.3]);box(-.022,-.03,.0081,.022,.03,.0086,CER,[10,.2,10,.2]);for(const s of [-1,1])lathe(s*.0,s*.018,[[0,.0087],[.008,.0087]],CER,{seg:8,u:1})});
 const PENG=holdable(()=>{tube([[-.07,0,0],[.07,0,0]],.0045,CER,{sides:6,u:1,v:.8});tube([[.07,0,0],[.085,0,0]],t=>.0045*(1-t)+.0005,SILV,{sides:6})});
 /*#frame.js*/
+/*#carpath.js*/
 /*#street.js*/
 /*#story.js*/
 
@@ -197,7 +201,8 @@ const angd=(a,b)=>{let d=(a-b)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d}
 function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else if(inA(ox,c.y)){c.x=ox;c.vx=0}else{c.x=ox;c.y=oy;c.vx=c.vy=0}}
  if(c.z<1)for(const [x0,y0,x1,y1] of BOXES)if(c.x>x0&&c.x<x1&&c.y>y0&&c.y<y1){const e=[c.x-x0,x1-c.x,c.y-y0,y1-c.y],i=e.indexOf(min(...e));if(i===0){c.x=x0;c.vx=min(c.vx,0)}else if(i===1){c.x=x1;c.vx=max(c.vx,0)}else if(i===2){c.y=y0;c.vy=min(c.vy,0)}else{c.y=y1;c.vy=max(c.vy,0)}}
 if(c.z<1||c.z>2.5)props.push(c,.26);
- for(const n of npcs){if(n.off||n.ghost)continue;const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4&&abs(n.z-c.z)<1){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
+ // (fix-clipping) seated people block at the knees; a ghost (walking, riding, dancing) turns solid again once it has stopped and he has stepped clear
+ for(const n of npcs){if(n.off)continue;let nx=n.x,ny=n.y,R=.5;if(n.seated){nx+=.28*sin(n.h);ny+=.28*cos(n.h);R=.42}else if(n.ghost){if(!n.route&&n.clip!=='slow'&&!(typeof RIDES!=='undefined'&&RIDES.some(q=>q.n===n))&&hypot(c.x-n.x,c.y-n.y)>.7)n.ghost=0;continue}const dx=c.x-nx,dy=c.y-ny,d=hypot(dx,dy);if(d<R&&d>1e-4&&abs(n.z-c.z)<1){const k=(R-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 function update(dt){clock+=dt;const p=player;
@@ -207,10 +212,10 @@ function update(dt){clock+=dt;const p=player;
  if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||busy()||player.sitting)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
- p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;if(player.sitting){p.x=ox;p.y=oy;p.vx=p.vy=0}else collide(p,ox,oy);p.v=hypot(p.vx,p.vy);
+ STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;if(player.sitting){p.x=ox;p.y=oy;p.vx=p.vy=0}else collide(p,ox,oy);p.v=hypot(p.vx,p.vy);
  if(sim&&sim.done&&(hypot(sim.to[0]-p.x,sim.to[1]-p.y)<.12||(sim.left-=dt)<0)){const f_=sim.done;sim=null;p.vx*=.3;p.vy*=.3;f_()}
 p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
- const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
+ const h0=p.h;STEER.turn(p,dt);   /* motion-player: capped, eased turn rate (was: heading chased the velocity at 11/s with no limit, 20 rad/s reversals) */
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
@@ -218,11 +223,13 @@ p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
  party(dt);for(const c of chars)animate(c,dt);
  story(dt)}
 function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),cos(camYaw)*cos(camPitch),-sin(camPitch)],ok=s=>inC(t[0]-d[0]*s,t[1]-d[1]*s,t[2]-d[2]*s+.12);let dist=3.0;
+ // (fix-clipping, from Altair) if the point over his head is itself in a wall, move it a little into the room; the camera may then come all the way in (he fades), never through the wall
+ if(!ok(0)){near:for(let r=.04;r<1;r+=.04)for(let i=0;i<24;i++){const x=t[0]+r*cos(i*PI/12),y=t[1]+r*sin(i*PI/12);if(inC(x,y,t[2]+.12)){t[0]=x;t[1]=y;break near}}}
  for(let s=.15;s<=3.01;s+=.15)if(!ok(s)){let a=s-.15,b=s;for(let i=0;i<5;i++){const m=(a+b)/2;ok(m)?a=m:b=m}dist=a;break}
- return {t,d,dist:max(dist,.6)}}
+ return {t,d,dist:max(dist,0)}}
 function camera(){if(T.on&&T.cam)return T.cam;return walkCam()}
 function walkCam(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(camD,far);let o=.32*min(1,dist/2);if(!inC(t[0]-d[0]*dist+d[1]*o,t[1]-d[1]*dist-d[0]*o,t[2]-d[2]*dist+.12))o=0;const sx=d[1]*o,sy=-d[0]*o;
- return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+sx,t[1]+sy,t[2]+.1],fov:.95+.07*fovK}}
+ return {eye:[t[0]-d[0]*dist+sx,t[1]-d[1]*dist+sy,t[2]-d[2]*dist+.12],at:[t[0]+d[0]+sx,t[1]+d[1]+sy,t[2]+d[2]+.1],fov:.95+.07*fovK+.12*(1-clamp(dist/1.2,0,1))}}
 // how solid someone is drawn: they fade out as the play camera gets within arm's length
 // (a talking camera is placed clear of everyone's head, so there only someone the camera is actually inside fades)
 const solidity=(k,r)=>HIDE.has(k)?0:free?+(r>=.5):T.on&&T.cam?clamp((r-.28)/.17,0,1):clamp((r-.38)/.5,0,1);
@@ -299,7 +306,7 @@ function draw(){const q=min(devicePixelRatio||1,2)*quality,w=cv.clientWidth*q|0,
 function mist(vp,eye){if(zoneOf(...eye)!==CLUB&&eye[1]<-3)return;gl.useProgram(mistPr.p);gl.uniformMatrix4fv(mistPr.u.vp,false,vp);gl.uniform3fv(mistPr.u.eye,eye);gl.uniform1f(mistPr.u.tm,clock);gl.uniform1f(mistPr.u.amt,LIGHT.mist);gl.uniform4fv(mistPr.u.clip,NOCLIP);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindVertexArray(mistVao);gl.drawArrays(gl.TRIANGLES,0,24);gl.disable(gl.BLEND);gl.depthMask(true)}
 let last=0;function loop(t){const dt=min(.05,(t-last)/1000||0);last=t;pace(dt*1000);update(dt);draw();requestAnimationFrame(loop)}
-(async()=>{{const c=document.createElement('canvas');c.width=c.height=4;decorTex=tex(c)}cityTex=tex(paintSky());gl.bindTexture(gl.TEXTURE_2D,cityTex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);props.build(program,LIGHTS);await props.load();await loadCrowd(tex);heightInit();
+(async()=>{decorTex=tex(paintDecor());/* the lit name on the canopy (sky.js) */cityTex=tex(paintSky());gl.bindTexture(gl.TEXTURE_2D,cityTex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);props.build(program,LIGHTS);await props.load();await loadCrowd(tex);heightInit();
  $('start').onclick=()=>{$('title').style.display='none';reset()};addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')$('start').onclick()});
  // test hook: place the player, run the clock, optionally use a free camera, and return a picture
  window.demo={pos:()=>[player.x,player.y,state,player.z],info:()=>({verts:hallCount,lamps:lamps.length,downs:downs.length,people:chars.length,quality,stat,glows:glows.length,mirrors:mirrors.length,boxes:BOXES.length}),

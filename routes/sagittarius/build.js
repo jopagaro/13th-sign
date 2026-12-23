@@ -18,21 +18,22 @@ function signs(){
  fit('STERLING',64,H+92,'bold 15px Georgia',118);g.font='9px Arial';g.fillText('NINETY-NINE',64,H+110,118);
  bd(2,'#d9c19a','#4a2f1c');fit('STERLING  \u00b7  99',512,2*H+64,'bold 70px Georgia',940);
  // 3: green highway board, white letters
- bd(3,'#1f5a3a','#f2f2ea');fit('1   NORTH   \u00b7   BAY BRIDGE   \u00b7   CITY',512,3*H+66,'bold 58px Arial',940);
+ bd(3,'#1f5a3a','#f2f2ea');fit('1   NORTH   \u00b7   NORTH BAY   \u00b7   MENDOCINO',512,3*H+66,'bold 58px Arial',940);
  // 4: the school's board at the Front Gates: gilt letters on dark green
  bd(4,'#17261f','#c9a25a');fit('REDWOOD  ACADEMY',512,4*H+54,'bold 64px Georgia',930);fit('F O U N D E D   1 8 8 7',512,4*H+102,'bold 24px Georgia',930);
- // 5: the junction's sign: route 1 left and right
- bd(5,'#1f5a3a','#f2f2ea');fit('\u2190 1 SOUTH  Monterey      1 NORTH  Bay Bridge \u2192',512,5*H+66,'bold 44px Arial',960);
+ // 5: the junction's sign: route 1 left (south, to Ascension Bridge and the city) and right (north, round to the North Bay and the school)
+ bd(5,'#1f5a3a','#f2f2ea');fit('\u2190 1 SOUTH  Port Aurelia      1 NORTH  North Bay \u2192',512,5*H+66,'bold 44px Arial',960);
  // 6: chevrons, black on yellow, in tiles of 128 (8 to the row): the left half points left, the right half right
  for(let j=0;j<8;j++){const x=j*128,y=6*H;g.fillStyle='#f2c40c';g.fillRect(x,y,128,H);g.fillStyle='#111';g.beginPath();const d=j<4?-1:1,cx=x+64;g.moveTo(cx-d*26,y+14);g.lineTo(cx+d*22,y+64);g.lineTo(cx-d*26,y+114);g.lineTo(cx-d*4,y+114);g.lineTo(cx+d*44,y+64);g.lineTo(cx-d*4,y+14);g.fill()}
  // 7: the gas station's board, prices of October 2006
  g.fillStyle='#f4f1ea';g.fillRect(0,7*H,256,H);g.fillStyle='#b01a14';g.fillRect(0,7*H,256,38);g.fillStyle='#fff';fit('GULL ROCK GAS',128,7*H+20,'bold 24px Arial',240);g.fillStyle='#111';
  fit('REG  2.79\u2079',128,7*H+60,'bold 26px Arial',240);fit('PREM  2.99\u2079',128,7*H+96,'bold 26px Arial',240);
  for(let i=8;i<16;i++)bd(i,'#2e2a22','#e9dcb8');
- // 8: the vista point's brown board; 9: the cattle guard's warning, black on yellow; 10: Highway 1's own 'slower traffic' board, black on white
- bd(8,'#5a3a1e','#efe6cf');fit('VISTA  POINT',512,8*H+66,'bold 64px Arial',930);
+ // 8: the turnout's brown board (the Vista Point is Aquarius', over the bridge); 9: the cattle guard's warning, black on yellow; 10: Highway 1's own 'slower traffic' board, black on white
+ bd(8,'#5a3a1e','#efe6cf');fit('GULL  ROCK  TURNOUT',512,8*H+66,'bold 64px Arial',930);
  bd(9,'#f2c40c','#111111');fit('CATTLE  GUARD',512,9*H+66,'bold 66px Arial',930);
  bd(10,'#f2f2ea','#111111');fit('SLOWER  TRAFFIC  USE  TURNOUTS',512,10*H+66,'bold 54px Arial',950);
+ if(typeof GATES!=='undefined')GATES.paint(g,11*H,H);   // fix-approaches: rows 11 and 12 the fingerpost at the fork (school.js forkSign)
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }

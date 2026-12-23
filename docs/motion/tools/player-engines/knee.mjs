@@ -1,0 +1,10 @@
+// motion-player: knee angles frame by frame in pop_probe's stairs/kerb/stop scenarios (node docs/motion/tools/player-engines/knee.mjs stairs 2.2 2.4 [motion.js])
+import fs from 'fs';import {createRequire} from 'module';const require=createRequire(import.meta.url);
+const [W,F0,F1,MJ]=process.argv.slice(2);const Motion=require(fs.realpathSync(MJ||'opening/people/motion/motion.js'));const D='opening/people/motion/',info=JSON.parse(fs.readFileSync(D+'motion.json')),bin=fs.readFileSync(D+'motion.bin'),sk=JSON.parse(fs.readFileSync(D+'skeleton.json'));
+const LIB=Motion.load(info,bin.buffer.slice(bin.byteOffset,bin.byteOffset+bin.byteLength)),BODY=Motion.body(sk);const {PI,abs,acos,min,hypot}=Math;
+const stairs=(x,y)=>y<2?0:y>2+10*.26?10*.17:Math.floor((y-2)/.26+1)*.17;const sp=t=>t<1?0:t<1.4?1.35*(t-1)/.4:t<2.6?1.35:t<2.9?1.35*(2.9-t)/.3:0;let d=0;
+const S={stop:{g:()=>0,p:(t,dt)=>{d+=sp(t)*dt;return [0,d,0,0]}},stairs:{g:stairs,p:t=>[0,t,stairs(0,t),0]},kerb:{g:(x,y)=>y>2.5?.15:0,p:t=>[0,1.3*t,t*1.3>2.5?.15:0,0]},page:{g:stairs,p:(t,dt)=>{pz+=(stairs(0,1.35*t)-pz)*(1-Math.exp(-14*dt));return [0,1.35*t,pz,0]}},pagedown:{g:(x,y)=>1.7-stairs(x,y),p:(t,dt)=>{pz+=(1.7-stairs(0,1.1*t)-pz)*(1-Math.exp(-14*dt));return [0,1.1*t,pz,0]}}}[W];let pz=W==='pagedown'?1.7:0;
+const a=Motion.actor(LIB,BODY,{seed:3,tall:1.016,ground:S.g});let t=0;const dt=1/60,pg=i=>[a.P[i*3],a.P[i*3+1],a.P[i*3+2]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],ln=v=>hypot(...v);
+let prev=null;while(t<+F1){t+=dt;const [x,y,z,h]=S.p(t,dt);a.update(dt,x,y,z,h);
+ const kn=[34,38].map(i=>{const A=pg(i),K=pg(i+1),E=pg(i+2),u=sub(K,A),v=sub(E,K),c=(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/ln(u)/ln(v),r=ln(sub(E,A))/(ln(u)+ln(v));return [acos(Math.max(-1,Math.min(1,c)))*180/PI,r]});
+ if(t>+F0)console.log(t.toFixed(3),'z',z.toFixed(2),'dz',(a.dz||0).toFixed(3),'drop',a.drop.toFixed(3),'st',(a.st||[0,0]).map(v=>v.toFixed(2)).join('/'),'ph',a.ph.toFixed(2),kn.map((k,i)=>`${i?'R':'L'} knee ${k[0].toFixed(1).padStart(5)} reach ${k[1].toFixed(4)} on${a.F[i].on?1:0} r${(a.F[i].r||0).toFixed(2)} g${a.F[i].g.toFixed(3)} v${(a.F[i].v||0).toFixed(3)}`).join(' | '))}

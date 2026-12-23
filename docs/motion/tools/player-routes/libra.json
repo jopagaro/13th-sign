@@ -1,0 +1,80 @@
+{
+"setup": "(()=>{const e=W.eli;W.busy=false;W.shot=null;if(typeof LIBRA10!=='undefined')LIBRA10.D10.ph='steps';e.go=null;e.auto=0;e.ghost=0;e.s=A.house+22;e.x=0.5;e.a=0;e.v=0;W.camA=Math.PI/2;W.blend=1;return [e.s,e.x,W.ph,LIBRA10.D10.ph]})()",
+"segs": [
+{
+"name": "idle",
+"n": 6,
+"shoot": 3
+},
+{
+"name": "walk",
+"n": 42,
+"act": {
+"left": 1
+},
+"shoot": 1
+},
+{
+"name": "stop",
+"n": 21,
+"shoot": 1
+},
+{
+"name": "run",
+"n": 45,
+"act": {
+"left": 1,
+"boost": 1
+},
+"shoot": 1
+},
+{
+"name": "runstop",
+"n": 24,
+"shoot": 1
+},
+{
+"name": "reverse",
+"n": 48,
+"act": {
+"right": 1
+},
+"shoot": 1
+},
+{
+"name": "stop2",
+"n": 21,
+"shoot": 1
+},
+{
+"name": "turn90",
+"n": 36,
+"act": {
+"gas": 1
+},
+"cam": "Math.PI/2",
+"shoot": 1
+},
+{
+"name": "stop3",
+"n": 15,
+"shoot": 3
+},
+{
+"name": "front",
+"n": 45,
+"act": {
+"brake": 1
+},
+"cam": "Math.PI*0.5+Math.PI*0.5",
+"shoot": 1
+},
+{
+"name": "frontstop",
+"n": 24,
+"shoot": 1
+}
+],
+"wait": 6000,
+"each": "(()=>{const e=W.eli;W.busy=false;W.talking=false;W.shot=null;if(typeof LIBRA10!=='undefined')LIBRA10.D10.ph='steps';W.blend=1;e.auto=0;e.go=null;e.ghost=0})()"
+}

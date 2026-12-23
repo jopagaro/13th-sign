@@ -38,8 +38,8 @@ const BACKBOX=[[BXS-.1,BY+.13,BXS+1.12,BY1],[BXT-.05,BY0,-HW-.2,BY-.2],[-9.2,BY0
 def yard(s):
     # --- a real opening in the wall where the last ground-floor window of North Hall was, and the green door in it; the ivy is cut back
     s.sub("wp(a0,q.c-q.W/2);","if(o.hole){const [p,r,t]=o.hole;wp(a0,p);wp(r,q.c-q.W/2);panel(ax,pos,dir,0,p,r,t,H,o.mat||BR,[0,H,r-p,t])}else wp(a0,q.c-q.W/2);")
-    s.sub("gaps:ENV.home?[[-14.15,-12.45],[-2.25,2.25]]:[[-2.25,2.25]]","hole:[-18.06,-17.14,2.1],gaps:ENV.home?[[-18.24,-16.96],[-14.15,-12.45],[-2.25,2.25]]:[[-18.24,-16.96],[-2.25,2.25]]")
-    s.sub("{if(ENV.home&&ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;","{if(ax==='x'&&pos===-QX&&c===-17.6&&j===0)return;if(ENV.home&&ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;")
+    s.sub("gaps:[[-14.15,-12.45],[-2.25,2.25]]","hole:[-18.06,-17.14,2.1],gaps:[[-18.24,-16.96],[-14.15,-12.45],[-2.25,2.25]]")   # fix-school-2: the service door is there every day (../adapt2.py)
+    s.sub("{if(ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;","{if(ax==='x'&&pos===-QX&&c===-17.6&&j===0)return;if(ax==='x'&&pos===-QX&&c===-13.3&&j===0)return;")
     s.sub("ivy(...W,-19.2,-15.8,.1,8.4);","ivy(...W,-19.2,-15.8,2.9,8.4);ivy(...W,-16.55,-15.8,.1,4.2);\n"+read('yard.js'))
     s.sub("const swing={tower:0,porch:0}","const swing={tower:0,porch:0,back:0}")
     s.sub("if(l.name==='porch'){","if(l.name==='porch'||l.name==='back'){")

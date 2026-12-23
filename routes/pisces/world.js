@@ -63,7 +63,9 @@ const LEGS={},FH=[],FZ=[];
   if(i<L.coast.a){const t=(i-L.tunnel.a)/(L.coast.a-L.tunnel.a);return mix(2.5,6.5,t*t*(3-2*t))}
   // the coast road: along the top of the beach first (Coralie's fire), then up on to the cliffs and along them, then down to the bridge approach
   const c=i-L.coast.a,cl=L.coast.b-L.coast.a;let zz=6.5+32*sm(420,1000,c)+12*sin(c*.0042+.4)*sm(900,1300,c)-7*sin(c*.0091)*sm(1000,1400,c);
-  zz=mix(zz,zj+gj*(i-n+1),sm(cl-640,cl+40,c));return zz};
+  // down to the bridge approach: kept a few metres over the water until the sea fog, where it settles on the approach's own height (the grade carried
+  // back from JB fell below the sea here, and the cliff side stood up out of the water as a wall)
+  zz=mix(zz,zj+3.5*(1-sm(n-200,n-20,i)),sm(cl-640,cl+40,c));return zz};
  const ZZ=[];for(let i=0;i<n;i++)ZZ.push(zat(i));
  // a little smoothing where the pieces meet (not on Conrad's road, which has its own)
  for(let i=0;i<n;i++)FZ[i]=i<L.mtn.b?ZZ[i]:(()=>{let a=0,w=0;for(let d=-30;d<=30;d+=3){const k=1-abs(d)/33;a+=ZZ[clamp(i+d,0,n-1)]*k;w+=k}return a/w})();
@@ -107,14 +109,14 @@ const DUEL={free:2850,pace:.85,mercy:.15,chase:.3,memory:10,script:[[S0,9],[S0+7
  [LEGS.water.a+300,6],[LEGS.water.b,12],[LEGS.coast.a+600,16],[LEGS.coast.b-400,9],[JB+400,4],[1700,-5],[2400,6],[2850,5],[1e5,5]]};
 const ROUTE={id:'pisces',title:'THE LONG WAY HOME',place:'Conrad\u2019s Mountain',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'2 : 0 0   A M',length:FINISH,mode:'race',music:.62,people:true,flyby:5.5,
  half:s=>roadLimit(s),startX:-1.5,stop:STOPS,corner:560,fog:130,
- opponents:[{name:'Marina',kind:'car',mesh:'aria',driver:'rd_marina',color:MARINA_SILVER,lane:1.4,amp:.25,grid:[9,1.55],duel:DUEL}],   // grid: metres from the start line, in the kit's own count (story.js puts the start at S0)
+ opponents:[{name:'Marina',kind:'car',mesh:'carreragt',driver:'rd_marina',color:MARINA_SILVER,lane:1.4,amp:.25,grid:[9,1.55],duel:DUEL}],   // grid: metres from the start line, in the kit's own count (story.js puts the start at S0)
  // Eli at the wheel in his own clothes (eliday, as on Capricorn and the observatory road); Vera, Gemma and her two on motorcycles (rider: true packs them);
  // the people on Altair's pavement; Alexander on his car, Coralie on the beach, Grant at his gate and Pembroke in his chair at the Lodge Gate
  cars:[{driver:'eliday'}],walkers:[{driver:'v_alexander'},{driver:'w_coralie'},{driver:'v_grant'},{driver:'w_pemtux'},{driver:'f_m1'},{driver:'f_m2'},{driver:'f_m3'},{driver:'f_w1'},{driver:'f_w2'},{driver:'f_w3'},{driver:'f_altairdoor'}],
  props:[{mesh:'tourer'}],   // the Jaguar at the Lodge Gate (../../opening/monday.js JAG)
- rider:true,escorts:[{name:'Vera',kind:'bike'},{name:'Gemma',kind:'bike'},{name:'Theo',kind:'bike'}],
+ rider:true,escorts:[{name:'Vera',kind:'bike'},{name:'Gemma',kind:'bike',mesh:'r1'},{name:'Theo',kind:'bike',mesh:'cbr'}],
  checkpoints:[M.j1,M.j2,M.j3,JB,M.j5],tunnels:[[LEGS.tunnel.a+20,LEGS.tunnel.b-30],[2480,2760],[2850,3050]],
- sections:[[S0,'Conrad\u2019s Mountain'],[M.j1,'The Docks'],[M.j2,'The Waterfront'],[M.j3,'The Coast Road'],[JB,'Ascension Bridge'],[M.j5,'Blackwood Pass'],[FINISH-560,'Redwood Academy']],
+ sections:[[S0,'Conrad\u2019s Mountain'],[M.j1,'The Docks'],[M.j2,'The Waterfront'],[M.j3,'Ocean Beach'],[JB,'Ascension Bridge'],[M.j5,'Blackwood Pass'],[FINISH-560,'Redwood Academy']],
  air:s=>airAt(s),sky:'night'};
 // The campus (../../docs/CAMPUS.md: x east, y north, z up, metres from the armillary sphere in the quad) on this road: the Lodge Gate (0, -57) at M.lodge,
 // campus north along the road. From 78 m short of the gate the road is straight, so there campus (X, Y) is road (s = M.lodge + 57 + Y, x = X).
@@ -293,6 +295,24 @@ else if(k==11){
  col=mix(rock,duff,smoothstep(.56,.74,N.z+(a-.5)*.34))*co;
 }else if(k==15){
  vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co;
+}else if(k==52){
+ // open ground by moonlight (Conrad's mountain, the headland, the coast): dry gold-grey grass in tufts and streaks, dark patches of coyote brush
+ // and duff, rock where it is steep. co.r brightness, co.g how much scrub, co.b sand (the beach)
+ vec2 p=N.z>.8?w.xy:abs(N.x)>abs(N.y)?w.yz:w.xz;
+ float a=texture(road,w.xy*.045).r,b=texture(road,w.xy*.0107+.3).r,t3=texture(road,w.xy*.23).r,t5=texture(road,w.xy*.83).r,st=texture(bark,vec2(w.x*.9+w.y*.4,w.y*.11-w.x*.05)).r;
+ float f1=texture(road,w.xy*vec2(.9,.35)+vec2(w.y*.05,0.)).r,f2=texture(road,w.yx*vec2(1.7,.6)).r;      // blades and tufts, close to
+ vec3 grass=mix(vec3(.25,.215,.15),vec3(.37,.32,.22),smoothstep(.25,.75,a*.55+t3*.45))*(.72+.36*t5)*(.85+.3*st);
+ grass*=mix(1.,.62+.7*f1*f2,1.-smoothstep(25.,90.,d));
+ // the road picture is bright on average, so patches are cut from the difference of two lookups (about zero on average)
+ float nz=b*.5+a*.3+t3*.3-(texture(road,w.yx*.0093+.47).r*.5+texture(road,w.yx*.041+.2).r*.3+texture(road,w.yx*.19+.6).r*.3);
+ grass=mix(grass,vec3(.17,.17,.12)*(.75+.5*t3),smoothstep(-.08,-.22,nz)*.4);           // a little greener in the hollows
+ float sc=smoothstep(.10-.3*co.g,.24-.3*co.g,nz);
+ vec3 scrub=mix(vec3(.08,.095,.07),vec3(.15,.165,.11),t3)*(.6+.8*t5);
+ vec3 sand=mix(vec3(.25,.235,.21),vec3(.32,.30,.26),a)*(.8+.3*t5);
+ float s2=texture(bark,vec2(p.y,p.x)*.09).r,t4=texture(road,p*.047).r,t6=texture(road,p*.013).r;
+ vec3 rock=mix(vec3(.2,.205,.22),vec3(.40,.37,.33),s2)*(.4+.8*texture(road,p*.23).r)*(.55+.8*t4)*(.7+.5*t6)*(1.-.18*smoothstep(.8,1.,sin(w.z*1.7+t4*11.+a*6.)));
+ vec3 g=mix(mix(grass,scrub,sc),sand,clamp(co.b,0.,1.));
+ col=mix(rock,g,smoothstep(.55,.74,N.z+(a-.5)*.3))*co.r;
 }else if(k==16){
  vec2 p=vec2(w.x+w.y,w.z);float a=texture(road,p*.27).r,s3=texture(road,vec2(p.x*.8,p.y*.045)).r;
  col=co*(.5+.52*a)*(.9+.1*step(.07,fract(w.z*.8)))*(.66+.5*s3);
@@ -354,6 +374,7 @@ float fog=smoothstep(fogd.x,fogd.y,d)*.94;fog=max(fog,mist.x*smoothstep(.5,mist.
 if(k==7||k==9)fog*=.6;
 if(k>=11&&k<=13||k==17||k==30)fog=smoothstep(120.,fogd.w,d)*.86;
 if(k==14)fog=mix(fog,smoothstep(30.,fogd.w*.42,d)*.95,.72);
+if(k==52)fog=mix(fog,smoothstep(40.,fogd.w*.55,d)*.9,.6);
 if(k==15)fog=mix(fog,smoothstep(24.,fogd.w*.4,d)*.95,.72);
 if(k==17)fog*=.45;
 // ground mist pools below the eye on the pass

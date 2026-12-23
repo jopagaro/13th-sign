@@ -23,6 +23,7 @@ const hallCount=G.length/9,hallVao=gl.createVertexArray();gl.bindVertexArray(hal
 // ---------- shaders ----------
 const F3=v=>Number(v).toFixed(3);
 // Lamps do not shine through the mezzanine deck or through the wall between the corridor and the hall (except at its doorway).
+// (fix-clubs) grade(): the air over the lit dance floor glows a little (m_)
 const LIGHTS=`uniform vec4 L[NL];uniform vec3 LC[NL];
 const float MZS=${F3(MZ-.12)};const vec4 MZA=vec4(${F3(-HX-1)},-1.,${F3(HX+1)},${F3(MW)}),MZB=vec4(${F3(-HX-1)},-1.,${F3(-HX+MW)},${F3(MY)}),DOOR=vec4(${F3(-CX)},-1.,${F3(CX)},2.5);
 float inr(vec2 q,vec4 r){vec2 d=min(q-r.xy,r.zw-q);return smoothstep(-.1,.14,min(d.x,d.y));}
@@ -31,7 +32,7 @@ float occ(vec3 a,vec3 b){float s=1.,da=a.z-MZS,db=b.z-MZS;
  da=a.y;db=b.y;if(da*db<0.){float t=da/(da-db);s*=inr(vec2(mix(a.x,b.x,t),mix(a.z,b.z,t)),DOOR);}return s;}
 vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0.);vec3 o=w+N*.05;
  for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);if(i==NL-1&&r2>30.)continue;l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);if(i==NL-1)a*=smoothstep(30.,14.,r2);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
-vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
+vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);vec3 m_=mix(eye,w,.5);c+=vec3(.06,.16,.5)*.06*(1.-exp(-length(eye-w)*.12))*inr(m_.xy,vec4(${F3(-DX)},${F3(DY0)},${F3(DX)},${F3(DY1)}))*smoothstep(3.2,.6,m_.z);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
 uniform mat4 vp;uniform float tm;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
 void main(){w=a;n=b;uv=c;k=int(d+.5);
@@ -109,7 +110,8 @@ void main(){
   if(pat<.5)on=mod(id.x+id.y+floor(bt),2.);else if(pat<1.5)on=step(.5,fract((max(abs(cc.x),abs(cc.y))-floor(bt))/3.+.01));else if(pat<2.5)on=step(abs(id.y-mod(floor(bt*2.),8.)),.5)+step(abs(id.x-mod(floor(bt),6.)),.5);else on=step(.55,h(id+floor(bt*2.)));
   on=min(on,1.);float hq=h(id+bar*3.);vec3 colr=hq<.45?vec3(.08,.30,1.):hq<.75?vec3(.25,.75,1.):hq<.9?vec3(.80,.92,1.):vec3(.42,.22,1.);
   float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),fm=smoothstep(.03,.045,e),tb=.6+.4*(exp(-pow((f.x-.28)*6.,2.))+exp(-pow((f.x-.72)*6.,2.)));
-  float lv=mix(.07,1.,on)*(.5+.5*pow(1.-fr,2.));emit=colr*lv*tb*(.6+.4*smoothstep(0.,.2,e))*fm*1.7*(.9+.1*vn(uv*30.));base=mix(vec3(.11,.12,.13),vec3(.03),fm);gloss=1.;sh=90.;refl=.12;}
+  float lv=mix(.07,1.,on)*(.5+.5*pow(1.-fr,2.));emit=colr*lv*tb*(.6+.4*smoothstep(0.,.2,e))*fm*1.7*(.9+.1*vn(uv*30.));vec2 cl=abs(fract(f*6.)-.5);emit*=1.-.16*smoothstep(.46,.5,max(cl.x,cl.y));emit+=colr*lv*.45*smoothstep(.012,0.,abs(e-.075))*fm;   // (fix-clubs) the diffuser's cells and a lit inner edge: glass with depth
+  base=mix(vec3(.11,.12,.13),vec3(.03),fm);gloss=1.;sh=90.;refl=.2;}
  else if(k==39){base=concrete(q,1.);vec2 p=uv*2.-1.;p.x*=1.9;float t=tm*.35,r=length(p),a=atan(p.y,p.x),rr=r*2.6-t*.9;
   float ring=smoothstep(.2,.0,abs(fract(rr)-.5)-.16)*step(.42,fract(a/6.2832*3.+floor(rr)*.37+t*.15*(mod(floor(rr),2.)*2.-1.)));
   vec2 g=p*3.+vec2(t*.6,sin(t)*.4);float gr=smoothstep(.06,.0,min(abs(fract(g.x)-.5),abs(fract(g.y)-.5)))*.35*step(1.1,r+.4*sin(t*.7));
@@ -117,7 +119,8 @@ void main(){
   float mk=smoothstep(0.,.02,uv.x)*smoothstep(1.,.98,uv.x)*smoothstep(0.,.03,uv.y)*smoothstep(1.,.97,uv.y);
   emit=(vec3(.2,.5,1.)*ring+vec3(.6,.8,1.)*(gr+sw)+vec3(.45,.3,1.)*bx+vec3(.015,.03,.08))*mk*(base*3.+.04)*1.5;gloss=.06;}
  else if(k==40){int i=int(uv.x+.5);emit=EM[i]*uv.y;base=vec3(0.);}
- else if(k==41){float f=pow(abs(dot(N,V)),1.6);emit=EM[int(uv.x+.5)]*f*uv.y*.16*(.7+.3*vn(w.xy*3.+tm*.3));alpha=0.;base=vec3(0.);}
+ else if(k==41){float f=pow(abs(dot(N,V)),1.6);emit=EM[int(uv.x+.5)]*f*uv.y*.28*(.5+.5*fbm(w.xy*1.7+vec2(w.z*1.3-tm*.13,tm*.08)));alpha=0.;   // (fix-clubs) a little more haze in the beams, drifting
+ base=vec3(0.);}
  else if(k==42){base=vec3(.028,.028,.03)*(.7+.6*vn(q*160.));gloss=.25;sh=20.;}
  else if(k==43){vec2 g=fract(q/.014)-.5;float hole=smoothstep(.34,.22,length(g)),lod=smoothstep(.4,1.2,fwidth(q.x)/.014);vec2 c=fract(uv)-.5;float cone=smoothstep(.42,.4,length(c))*(.5+.5*smoothstep(.1,.12,length(c)));
   float rim=smoothstep(.03,.0,abs(length(c)-.4))+.6*smoothstep(.02,.0,abs(length(c)-.11));base=mix(vec3(.05,.052,.056)*(1.-.75*hole),vec3(.032),lod)+vec3(.05,.055,.065)*(cone+rim)*mix(hole,.35,lod);gloss=.5;sh=30.;}
@@ -157,7 +160,8 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;vec3 base
  else if(k==5)base=vec3(.62,.385,.25)*skin;
  else if(k==6){base=sweater*(.86+.14*sin(rest.x*820.)*(1.-sheen));gloss=.04+sheen;sh=20.+30.*sheen;}
  else if(k==7)base=shirt;else if(k==8){base=trousers;gloss=.04+sheen*.5;}else if(k==9){base=vec3(.27,.14,.07);gloss=.35;sh=30.;}else if(k==10)base=vec3(.04,.035,.03);else {base=vec3(.6,.6,.62);gloss=.8;}
- ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
+ ${W_MAT}vec3 sp;vec3 d=lights(w,N,V,sh,sp);d+=vec3(.14,.38,1.)*.8*inr(w.xy,vec4(${F3(-DX-.5)},${F3(DY0-.5)},${F3(DX+.5)},${F3(DY1+.5)}))*smoothstep(1.9,.15,w.z-${F3(DZ)})*max(.45-.55*N.z,0.);   // (fix-clubs) the lit floor's colour from below
+ ${W_SPEC}float rim=pow(1.-max(dot(N,V),0.),3.);
  vec3 col=base*(vec3(.014,.02,.036)+d*.95)+sp*gloss+base*rim*.3*d;float A=min(1.,see+dot(sp,vec3(gloss*.33)));frag=vec4(grade(col,w,eye)*A,A);}`);
 const glowPr=program(`layout(location=0) in vec2 a;uniform mat4 vp;uniform vec3 pos,rt,upv;uniform float size;out vec2 q;void main(){q=a;gl_Position=vp*vec4(pos+(rt*a.x+upv*a.y)*size,1.);}`,
 `in vec2 q;uniform vec3 colr;out vec4 frag;void main(){float d=length(q);frag=vec4(colr*(.5*exp(-d*d*5.)+.16*exp(-d*2.2))*smoothstep(1.,.6,d),1.);}`);
@@ -175,9 +179,12 @@ const pose=new Float32Array(FS);
 function sample(name,ph,wt){if(wt<=0)return;const [s,N]=info.clips[name],f=(ph%1+1)%1*N,i=floor(f)%N,j=(i+1)%N,t=f-floor(f),a=(s+i)*FS,b=(s+j)*FS;for(let k=0;k<FS;k++)pose[k]+=wt*(ANIM[a+k]*(1-t)+ANIM[b+k]*t)}
 const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-exp(-k*dt);
 /*#crowd.js*/
+/*#npcstep.js*/
+/*#steer.js*/
 function makeChar(x,y,h,look_){return {x,y,z:0,h,v:0,vx:0,vy:0,roll:0,pit:0,w:[1,0,0],ph:random(),idle:random(),clip:'idle',...womanLook(look_)}}
 // idle, walk and jog are mixed by speed; the stride is tied to the distance covered, so feet do not slide
-function animate(c,dt){const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
+// motion-npc-clubs: the crowd (not Eli) steps with NPC.step (../people/npcstep.js): phase by distance only, shorter steps when slow, fades on every clip change, own rates, heads to c.heed
+function animate(c,dt){if(isW(c)&&c!==player)return NPC.step(c,dt);const v=c.v,wr=clamp((v-WALK)/(RUN-WALK),0,1),ww=v<WALK?clamp(v/(WALK*.55),0,1):1-wr,T=[1-ww-wr,ww,wr],e=ease(10,dt);
  // a new clip fades in over the old one
  if(c.clip!==c.was){if(c.was){c.clip0=c.was;c.idle0=c.idle;c.mixT=0;c.idle=.15}c.was=c.clip}if(c.mixT<1){c.mixT=min(1,c.mixT+dt*3);c.idle0+=dt/durOf({model:c.model,clip:c.clip0})}
  c.ph+=dt*max(v,.35)/(isW(c)?strideW(wr,c):mix(DW,DR,wr));c.idle+=dt/durOf(c);for(let i=0;i<3;i++)c.w[i]+=(T[i]-c.w[i])*e}
@@ -200,7 +207,7 @@ function groove(c){const t=BEAT/2+c.dance,dn=.5+.5*cos(t*2*PI),s=sin(t*PI),big=.
  for(const [b,H,K,A] of [[13,[1.1699,-.0263,.6],[1.1321,.0174,.2],[1.0971,.0578,-.17]],[16,[1.3301,-.0263,.6],[1.3679,.0174,.2],[1.4029,.0578,-.17]]]){
   const h=M34.at(U,H),v=sub(A,h),L=hypot(...v),l1=hypot(...sub(K,H)),l2=hypot(...sub(A,K)),n=norm(v),D=min(L,l1+l2-1e-4),a=(D*D+l1*l1-l2*l2)/(2*D),r=sqrt(max(0,l1*l1-a*a)),pole=norm([n[0]*n[1],n[1]*n[1]-1,n[2]*n[1]]),k=add(h,add(mul(n,a),mul(pole,r)));
   put(b,M34.swing(sub(K,H),sub(k,h),H,h));put(b+1,M34.swing(sub(A,K),sub(A,k),K,k));put(b+2,[1,0,0,0,0,1,0,0,0,0,1,0])}}
-function setPose(c){if(isW(c))return setPoseW(c);if(c.dance!==undefined)return groove(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2];const st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s)}
+function setPose(c){if(isW(c))return c===player?setPoseW(c):NPC.pose(c);if(c.dance!==undefined)return groove(c);pose.fill(0);const s=c.w[0]+c.w[1]+c.w[2];const st=c.clip==='idle'?.86:c.clip==='talk'?.6:0,wi=c.w[0]/s;sample(c.clip,c.idle,wi*(1-st));if(st)for(let k=0;k<FS;k++)pose[k]+=wi*st*STAND[k];sample('walk',c.ph,c.w[1]/s);sample('run',c.ph,c.w[2]/s)}
 /*#people.js*/
 /*#frame.js*/
 const cast=n=>npcs.find(c=>c.who===n);
@@ -232,8 +239,8 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
 // the beat: the music's own clock when the club cue is playing, otherwise 140 a minute
-let BEAT=0,beatN=0,lastPh=0;
-function beat(dt){const S=window.Sound13,st=S&&S.music&&S.music.state();if(st&&st.bpm>0&&st.section!=='stopped'&&st.section!=='ended'){if(st.phase<lastPh-.5)beatN++;lastPh=st.phase;BEAT=beatN+st.phase}else{BEAT+=dt*BPS;beatN=floor(BEAT)}}
+let BEAT=0,beatN=0,lastPh=0,BPM_=BPS*60;   // motion-npc-clubs: BPM_, the tempo the dancers are fitted to
+function beat(dt){const S=window.Sound13,st=S&&S.music&&S.music.state();if(st&&st.bpm>0&&st.section!=='stopped'&&st.section!=='ended'){BPM_=st.bpm;if(st.phase<lastPh-.5)beatN++;lastPh=st.phase;BEAT=beatN+st.phase}else{BPM_=BPS*60;BEAT+=dt*BPS;beatN=floor(BEAT)}}
 // sound, if ../audio/sound13.js was packed in: the club's cue heard through the wall in the corridor, opening up past the curtain
 function sound(p){const S=window.Sound13;if(!S||testing||state!=='play'&&state!=='talk')return;if(!sound.on){sound.on=1;S.scene('siberia-door',{fade:1});S.door&&S.door('close',{heavy:true})}
  const o=clamp(.1+.22*(p.y+11)/10,.1,.32)+.68*clamp((p.y+1.6)/5,0,1);if(abs(o-(sound.o??-1))>.01){sound.o=o;S.music.openness(o)}
@@ -280,7 +287,7 @@ function converse(id,{to={},cue,letterbox}={}){
 }
 // the walking camera again. toward: a place he goes to next; it settles as near to that direction as there is room for it
 function disperse(toward){
- for(const [n,[clip,h]] of ring.was)if(!n.path&&!n.stays)n.back=h;
+ for(const [n,[clip,h]] of ring.was){n.heed=null;if(!n.path&&!n.stays)n.back=h}   // motion-npc-clubs: heads come back
  ring=null;
  if(toward){
   const want=atan2(toward.x-player.x,toward.y-player.y);let best=null;
@@ -437,11 +444,12 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||campaign?.busy)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
- p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
- const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
+ STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
+ const h0=p.h;STEER.turn(p,dt);   /* motion-player: capped, eased turn rate (was: heading chased the velocity at 11/s with no limit, 20 rad/s reversals) */
  if(sim&&sim.done&&(hypot(sim.to[0]-p.x,sim.to[1]-p.y)<.1||(sim.left-=dt)<0)){const f=sim.done;sim=null;f()}
  if(ring&&ring.say&&!sim){
-  const face=(c,q,k)=>{if(!c.path)c.h+=angd(atan2(q.x-c.x,q.y-c.y),c.h)*ease(k,dt)};
+  // motion-npc-clubs: the others look with the head and a little of the chest (c.heed); the body turns past that only, at a capped rate and stepping (../people/npcstep.js)
+  const face=(c,q,k)=>{if(c!==player&&isW(c)){if(q&&q!==c){c.heed=q;if(!c.path&&!/^(sit|stool)/.test(c.clip||''))NPC.face(c,q,dt,{dead:k>5?.25:.45})}return}if(!c.path){const a=atan2(q.x-c.x,q.y-c.y);if(c===player)STEER.face(c,a,dt,k);else c.h+=angd(a,c.h)*ease(k,dt)}};   /* motion-player: Eli turns to the speaker at his standing rate, stepping (was eased with no cap, 7-9 rad/s) */
   for(const c of [player,...ring.who])face(c,c===ring.say?ring.hear:ring.say,c===ring.say?6:3.5);
  }
  T.step(dt);
@@ -451,17 +459,20 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.path){stroll(n,dt);continue}if(n.still){n.v=0;if(n.back!==undefined){const a=angd(n.back,n.h);n.h+=a*ease(3,dt);if(abs(a)<.01)n.back=undefined}if(n.dance!==undefined){if(isW(n))n.idle=BEAT/(n.clip==='sway'||n.model==='m'?8:4)+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
-  if(n.wait>0){n.wait-=dt;n.v+=(0-n.v)*min(1,dt*6);if(n.wait<1.2)n.h+=angd(th,n.h)*min(1,dt*4)}
-  else{n.h+=angd(th,n.h)*min(1,dt*5);n.v+=(1.15-n.v)*min(1,dt*3);let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;n.x+=(lane-n.x)*min(1,dt*2);n.y+=cos(n.h)*n.v*dt;if((n.dir>0&&n.y>goal)||(n.dir<0&&n.y<goal)){n.dir*=-1;n.wait=2.5}}}
+ for(const n of npcs){if(n.path){stroll(n,dt);continue}if(n.still){n.v=0;if(n.back!==undefined){if(abs(NPC.turn(n,n.back,dt,{cap:1.8}))<.01)n.back=undefined}if(n.dance!==undefined){if(isW(n))n.idle=BEAT/NPC.beats(BPM_,durOf(n),n.clip==='sway')+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+  // motion-npc-clubs: dancers keep to the music by the loop length nearest their clip's own (NPC.beats), men and women alike; the two walkers brake to their ends, turn round
+  // there by steps (NPC.turn), and change lane for Eli by steering, moving along their heading, not by sliding sideways
+  if(n.wait>0){n.wait-=dt;n.v=0;if(n.wait<1.7)NPC.turn(n,th,dt,{cap:2.2})}
+  else{const ahead=n.dir*(player.y-n.y),near=ahead>0&&ahead<2.6&&abs(n.x-player.x)<1.4&&abs(n.z-player.z)<1,pc=n.sp||NPC.pace(n),left=n.dir*(goal-n.y),want=min(near?min(.55,pc):pc,sqrt(2*1.4*max(0,left)));n.v=max(0,n.v+clamp(want-n.v,-2.2*dt,1.2*dt));
+   let lane=n.lane;if(abs(n.y-player.y)<2.2&&abs(lane-player.x)<.7&&abs(n.z-player.z)<1)lane+=lane>player.x?.35:-.35;NPC.turn(n,atan2(lane-n.x,n.dir*1.6),dt,{cap:1.4,k:3});n.x+=sin(n.h)*n.v*dt;n.y+=cos(n.h)*n.v*dt;if(left<.02){n.dir*=-1;n.wait=2.5;n.v=0}}}
  for(const c of chars)animate(c,dt);
  if(state==='play'){if(campaign?.mission.here)return campaignTick(p);const gd=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.label+' · '+gd.toFixed(0)+' m';if(gd<GOAL.r&&p.z<1){state='done';finish()}}}
 // somebody walks a few steps of their own: n.path, places one after the other; n.back is where they look afterwards
+// motion-npc-clubs: along the heading (no crabbing round a corner), a little over their own walk's pace, braking into the last place (NPC.walkTo)
 function stroll(n,dt){
- const [x,y]=n.path[0],dx=x-n.x,dy=y-n.y,d=hypot(dx,dy),last=n.path.length===1;
- if(d<.05){n.path.shift();if(!n.path.length){n.path=null;n.v=0}return}
- n.clip='stand';n.v+=((last?min(WALK,max(.35,d*2.6)):WALK)-n.v)*ease(5,dt);
- n.h+=angd(atan2(dx,dy),n.h)*ease(8,dt);const s=min(d,n.v*dt);n.x+=dx/d*s;n.y+=dy/d*s;
+ const [x,y]=n.path[0],last=n.path.length===1,ox=n.x,oy=n.y;n.clip='stand';
+ const left=NPC.walkTo(n,x,y,dt,{pace:NPC.pace(n,1.1),last});n.v=hypot(n.x-ox,n.y-oy)/max(dt,1e-4);
+ if(left<(last?.015:.12)){n.path.shift();if(!n.path.length){n.path=null;n.v=0;n.sp=0}}
 }
 // scene hand-off: with #next=<relative url> fade out and go there, otherwise show this scene's end card
 function finish(){const nx=(location.hash.match(/next=([^&]+)/)||[])[1];if(nx){$('fade').style.opacity=1;setTimeout(()=>{location.href=decodeURIComponent(nx)},1700)}else $('end').style.opacity=1}

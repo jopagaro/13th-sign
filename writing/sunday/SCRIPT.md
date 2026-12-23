@@ -220,7 +220,7 @@ Vera is sitting on the wall by student parking with her helmet beside her. Her r
 - *(dust) She looks at his knees. They are gray.* {900}
 - **ELI:** I was under a desk.
 - **VERA:** Okay.
-- **VERA:** Naomi wants to see your car. Noon, at her garage. By the docks.
+- **VERA:** Naomi wants to see your car. Noon, at her garage. The Boatyards, at the bottom of the pass.
 - **ELI:** Who's Naomi?
 - **VERA:** The boots under Grant's tractor. She fixes things.
 - **ELI:** It isn't broken.
@@ -233,7 +233,7 @@ Everyone here is nicer than they look, and Naomi looks fine.
 
 ### sun-garage-door
 Shoes.
-A steel door in the industrial district. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.
+A steel door in an old boatyard on the bay. Two V-Rods, and the two largest jackets in Port Aurelia. Odell is in his socks. So is Pru.
 - **ODELL:** Shoes.
 - **ELI:** What?
 - **ODELL:** Shoes off. Naomi did the floor.
@@ -1132,7 +1132,7 @@ A turnout on the redwood lane, two hundred yards short of the Lodge Gate. Both e
 
 ### sun-briggs
 The service gate.
-While the Jaguar is away, the back way in: along the drive and into the service lane behind the kitchens. Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.
+While the Jaguar is away, the back way in: round the outside of the car park by the lane, to the service gate in its west wall (the path to the Athletic Building). Lamps off, coasting. The gate is shut. Mr. Briggs, the groundskeeper, is standing on the other side of it with his dog.
 - **MR. BRIGGS:** Nope.
 - **ELI:** I was just—
 - **MR. BRIGGS:** Nope.

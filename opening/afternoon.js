@@ -162,7 +162,10 @@ const Afternoon=(()=>{
   const walk=(n,x,y,dt,top=1.2)=>{const dx=x-n.x,dy=y-n.y,d=Math.hypot(dx,dy);n.v+=(Math.min(top,d*2.2)-n.v)*ease(6,dt);if(d<.06){n.v=0;return true}const m=Math.min(d,n.v*dt);n.x+=dx/d*m;n.y+=dy/d*m;n.h+=wrap(Math.atan2(dx,dy)-n.h)*ease(8,dt);return false};
   if(Q.THEO.gone){if(h.gone){h.gone=0;h.x=-8.4;h.y=38.2;h.h=-PI/2}if(open_<.75){h.v=0;return}walk(h,-10.2,38.2,dt,1.15);if(D_.local(scenes.hall,h.x,h.y)[0]*(D_.a.env===scenes.hall?1:-1)>0||h.x<-9.42){const [x,y]=D_.map(scenes.hall,[h.x,h.y,h.z]),t=Q.THEO;Object.assign(t,{x,y,z:0,h:h.h+D_.turn(scenes.hall),v:h.v,ph:h.ph,idle:h.idle,gone:0,w:[...h.w],way:[[-21.15,-17.75],[THEO[0],THEO[1]]]});delete t.home;h.gone=1;h.x=h.y=-50}}
   else{const t=Q.THEO,g=t.way&&t.way[0];if(g){if(walk(t,g[0],g[1],dt)||t.way.length>1&&far2(t,...g)<.35){t.way.shift();if(!t.way.length){t.home=THEO[2];t.v=0;t.way=null;open_=0}}}}}
- function holdShoe(){if(!shoe)return;const t=Q.THEO;shoe.gone=t.gone||Q.DARIUS.sock!==1?1:0;const c=Math.cos(t.h),s=Math.sin(t.h),x=.31,y=.10;shoe.h=t.h;shoe.x=t.x+x*c+y*s;shoe.y=t.y-x*s+y*c;shoe.z=t.z+.86;shoe.v=0}
+ // once Theo is through and the talk is over, Darius's shoe goes in the green door's jamb ("Any door stays open if you've got a shoe") and stays (../props/hold.js)
+ let jamb=null;function shoeInDoor(){if(jamb||!said('shortcut')||Q.THEO.gone||Q.THEO.way||Q.DARIUS.sock!==1||!globalThis.Hold||!globalThis.THINGS)return!!jamb;
+  jamb=Hold.thing('shoe_white',Hold.carDrawer(Y)).put({x:-21.84,y:-17.6+.38,z:0,h:-PI/2+.5,roll:.12});return true}
+ function holdShoe(){if(!shoe)return;const t=Q.THEO;if(shoeInDoor()){shoe.gone=1;return}shoe.gone=t.gone||Q.DARIUS.sock!==1?1:0;const c=Math.cos(t.h),s=Math.sin(t.h),x=.31,y=.10;shoe.h=t.h;shoe.x=t.x+x*c+y*s;shoe.y=t.y-x*s+y*c;shoe.z=t.z+.86;shoe.v=0}
  function shortcut(){const D=Q.DARIUS;clock(15,45);return talk('shortcut',two(),{main:'DARIUS',cue:{'theo-knocks'(){for(let i=0;i<3;i++)$S.after(150+i*190,()=>{const s=sound();s&&s.step&&s.step('wood',1,0)})},'theo-opens'(){BACKSTAIR.unlock();open_=.001}},
    then:async()=>{if(has()&&!said('shortcut-book'))await talk('shortcut-book',{THEO:Q.THEO})}})}
  function quad(dt,p){clock(15,40);let t=null;const tr=Q.TRIPP,r=far2(p,tr.x,tr.y);
@@ -197,23 +200,36 @@ const Afternoon=(()=>{
   if(p.y<-2.4&&p.z<.6&&p.x>25.5)return ['Outside the library',said('lib-errand')&&!has()?'':null];return [null,said('lib-errand')&&!has()&&p.z<.55?'Library \u00b7 west doors to the quad':has()&&p.z<.55?'Exit through the west doors':null]}
 
  HOOKS.step.push((dt,a,p)=>{if(director.sat)return;const s=a.scene;
-  if(!on()){if(tip||tipEl.style.opacity!=='0')showTip(null);mark(mk0);mark(mk1);if(bark.t>0||bark.q.length)hush();
+  if(!on()){if(tip||tipEl.style.opacity!=='0')showTip(null);mark(mk0);mark(mk1);if((bark.t>0||bark.q.length)&&!(home3&&home3.barked&&a.name==='yard'))hush();
    if(!director.day&&Q)clear_();if(!director.day){if($S.flag('lib.met'))sayElliot();if(!night_)evening()}return}
   Y=scenes.yard.scene;H=at('hall');if(H&&H.gone)H=null;people();pads();
   if(a.name!=='yard'&&scenes.yard.open.length)for(const n of Y.chars)if(n!==Y.player)Y.animate(n,dt);
-  for(const k in Q){const n=Q[k];if(n.home!==undefined)n.h+=wrap(n.home-n.h)*ease(3,dt)}theo(dt);holdShoe();stroll(dt,p);
+  for(const k in Q){const n=Q[k];if(n.home!==undefined)n.h+=wrap(n.home-n.h)*ease(3,dt)}theo(dt);holdShoe();if(jamb)Hold.step(dt);stroll(dt,p);
   const cam=s.free?null:s.camera().eye;
   if(L){if(a.name==='wing')libDoors(dt,p,cam);walkersDone()}
   facing(dt,p,s);giveWay(p,s);stepBark(dt);passing(a,p);
   let t=null;if(!cardOpen){if(a.name==='wing')t=library(dt,p)||tucker(p);else if(a.name==='yard')t=quad(dt,p)}
   showTip(cardOpen?null:t);
-  if(a.name==='wing'&&L){const w=L.inLib(p.x,p.y,p.z)&&p.y<DY()?'The library':'Main \u00b7 the tower stair',k=w+$S.time.label(),el=s.$('place');if(el.dataset.w!==k){el.dataset.w=k;el.innerHTML='<b>'+w+'</b><span id="floor"></span> \u00b7 Friday '+$S.time.label()}}
+  if(a.name==='wing'&&L){const w=L.inLib(p.x,p.y,p.z)&&p.y<DY()?'The library':W.GH&&W.GH.where(p)||W.CK&&W.CK.where(p)||'Main \u00b7 the tower stair',k=w+$S.time.label(),el=s.$('place');if(el.dataset.w!==k){el.dataset.w=k;el.innerHTML='<b>'+w+'</b><span id="floor"></span> \u00b7 Friday '+$S.time.label()}}
   const g=aim(a,p);if(g){if(g[0]!==shown||$S.mission._obj!==g[0]){shown=g[0];$S.mission.objective(g[0])}mark(mk0,a===active?g[1]:null,g[2])}else mark(mk0);
   if(a.name==='yard'){const D=Q.DARIUS,nh=far2(p,-22,0);if(!said('shortcut'))mark(mk1,[D.x,D.y,2.15],'Darius');else mark(mk1,[-22,0,3.1],'Main doors');
    s.$('goal').textContent='North Hall \u00b7 '+nh.toFixed(0)+' m';const w='<b>Redwood Academy</b>Main quad \u00b7 Friday '+$S.time.label();if(s.$('place').dataset.w!==w){s.$('place').dataset.w=w;s.$('place').innerHTML=w}}else mark(mk1)});
  // the evening: if he never ran the errand, the book has been brought to his room, and Charlie has texted about it. They came at 10:31, while the evening went by
  function evening(){night_=true;if(!DT||has()||stp()!=='room'&&stp()!=='hall')return;const id='elliot-left-a-book',L=DT.texts[id];if($S.phone.delivered(id))return;$S.after(900,()=>{L.forEach((m,i)=>{$S.phone.receive(m.from,m.text,{nosave:true,silent:i<L.length-1}).at=22*60+31});$S.flag('sms.'+id,L.length);$S.save()})}
  HOOKS.start.push(()=>{if($S.flag('lib.met'))sayElliot()});
+ // ---------- 3:30 AM, back from Siberia (step service-entrance): what the afternoon and the night left in the quad (../props/things.py, ../props/hold.js) ----------
+ // Darius's white shoe still in the service door, where Theo wedged it ("Service door. Darius's shoe's still in it."); the drainpipe off North Hall's wall,
+ // on Mr. Briggs's shoulder in the quad (BRIGGS FOUND A DRAINPIPE ON THE LAWN; his barks, writing/friday-part-two "In passing", which until now never played)
+ let home3=null;
+ HOOKS.start.push(id=>{const Y=at('yard');if(id!=='service-entrance'||!Y||!globalThis.Hold||!globalThis.THINGS)return;const d=Hold.carDrawer(Y);if(jamb)jamb.hide();   // Theo has moved it from the green door to the service door
+  home3={shoe:Hold.thing('shoe_white',d).put({x:-21.84,y:-13.3+.36,z:0,h:-PI/2+.5,roll:.12}),barked:0};
+  if(Y.castLook){let l=null;try{l=Y.castLook('briggs')}catch(x){}if(l){const B=home3.briggs=Object.assign(Y.makeChar(-18.6,-9.4,-1.2,{...l,as:'briggs'}),{home:-1.2,clip:'idle',who:'BRIGGS'});Y.chars.push(B);
+    home3.pipe=Hold.thing('drainpipe',d).hold(B,{grip:'shoulder',off:[.02,-.35,0],pitch:.12})}}
+  Y.staticShadows()});
+ HOOKS.step.push((dt,a,p)=>{if(!home3||a.name!=='yard')return;if(globalThis.Hold)Hold.step(dt);stepBark(dt);const B=home3.briggs;if(!B)return;
+  // he looks up at the wall the pipe came off, and says so to nobody when Eli is near
+  B.h+=wrap((far2(p,B.x,B.y)<6?Math.atan2(p.x-B.x,p.y-B.y):-1.2)-B.h)*ease(3,dt);
+  if(!home3.barked&&!$S.busy&&far2(p,B.x,B.y)<6.5){home3.barked=1;const L=(globalThis.Sign13Data&&Sign13Data.barks.briggs_outside||{}).barks||[];L.forEach((l,i)=>say(l.who,l.text,i?1400:0))}});
  // saturday.js uses the same words on the screen, the same talks and the same manners
  const kit={host,said,again,talk,say,hush,showTip,mark,far2,ease,pads,stepBark,facing,giveWay,clock,get marks(){return [mk0,mk1]},get held(){return eDown},get talking(){return !!talking},get barking(){return bark.t>0||bark.q.length>0}};
  return {kit,wing,said,get people(){return Q},stroll,get npcs(){return N},get out(){return out},get outs(){return outs},get noise(){return noise},get door(){return doorL},get brought(){return brought},get tip(){return tip&&tip[0]},get card(){return !!cardOpen},get bark(){return sayEl.style.opacity==='1'?sayEl.textContent:''}}})();

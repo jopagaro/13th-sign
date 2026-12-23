@@ -1,0 +1,1 @@
+routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=regents|regents-gates|{"times":[30],"pilot":"routes/regents/pilot.js","drive":[300],"views":[["gates-out",[400,0,1.8],[356,0,3],55],["school-from-avenue",[120,2,6],[-40,0,10],50],["school-high",[200,-60,60],[-60,0,5],45]]}

@@ -1,0 +1,11 @@
+[{"name":"p","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage","settle":4000,"actions":[
+["eval","Object.assign(CAR,{s:-71,x:-10.2,a:0,v:0});W.parking=1;showCar(CAR);W.eli.hide=0;Object.assign(W.eli,{s:-63.5,x:-17.2,a:-PI/2});Object.assign(W.naomi,{s:-63.5,x:-18.6,a:PI/2});PAD.on=1;PAD.write=1;DOOR.up=1;W.doorGo=1;1"],
+["hidehud"],["sleep",1500],
+["rcam",-62,[-61.6,-16.4,1.6],[-63.5,-18.5,1.1],45],["shot","70-pad"],
+["eval","PAD.on=0;KEY.on=1;KEY.a=W.naomi;KEY.b=W.eli;KEY.t=W.t+0.2;1"],["sleep",500],["shot","71-key"],
+["rcam",-60,[-60,-36,3],[-60,-52,5],60],["shot","50-oak-close"],
+["rcam",-72.8,[-72.8,-8,1.8],[-72.8,-14,1.8],50],["shot","72-neon"],
+["rcam",-66,[-64,-9.5,1.6],[-66.8,-12.9,0.7],50],["shot","73-trolley"],
+["rcam",-62,[-70.5,-19.5,1.7],[-74,-21,1.4],60],["shot","33-bench"],
+["rcam",-62,[-74,-11,1.7],[-60,-22,2.5],60],["shot","35-yard-side"],
+["rcam",-30,[-50,-24,3],[-10,-34,1.5],60],["shot","36-hulls"]]}]

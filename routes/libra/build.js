@@ -1,7 +1,7 @@
 // ---------- LIBRA: puts the road together ----------
-// Keep Up's pieces are built first, along Keep Up's own line (KU = 1, see route.js): the Academy and the pass, the tunnels, Harbour Heights
-// (headland.js), the bridge and the city (only what can be seen from the heights is kept, see DROP in world.js). Then this road's line takes
-// over for Beaumont Street (street.js) and for everything that moves.
+// Keep Up's pieces are built first, along Keep Up's own line (KU = 1, see route.js): the Academy and the pass, the tunnels, Ascension Head,
+// the bridge and the city (only what can be seen from the heights is kept, see DROP in world.js). Then this road's line takes over: Harbour
+// Heights (../shared/heights.js, as Keep Up's Friday has it), number 13 (street.js) and everything that moves.
 // The rig's door is cut before the kit turns the packed meshes into buffers (meshes() lets go of them), see cabParts() in people.js
 const setupRoute=()=>{PARTS11={s:pts[11].s.slice(),g:pts[11].g.slice()};RAW=decode(data.bin);if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}hooks()};
 // The first picture is Keep Up's: from over the car park wall, the clock tower above the lit quad (../keep-up/build.js). Road coordinates, which are the world's here
@@ -11,10 +11,10 @@ function signs(){
  const img=document.createElement('canvas');img.width=1024;img.height=3192;const g=img.getContext('2d'),H=228;
  const panel=(j,a,b,c='#0e5349')=>{const y=j*H;g.fillStyle=c;g.fillRect(0,y,1024,H);g.strokeStyle='#e7ecdf';g.lineWidth=6;g.strokeRect(9,y+9,1006,H-18);g.fillStyle='#fffceb';g.textAlign='center';g.font='bold 84px Arial';g.fillText(a,512,y+104,950);g.font='bold 52px Arial';g.fillText(b,512,y+188,950)};
  panel(0,'Port Aurelia   9','SOUTH   ↓');panel(1,'Blackwood Pass','SUMMIT TO BAY   ·   STEEP GRADE');panel(2,'Lantern Point','VISTA   ↖');panel(3,'Mountain Tunnels','TURN ON HEADLIGHTS');panel(4,'Ascension Bridge','↓          DOWNTOWN          ↓');
- // row 5, the gantries at the bridge's end, where the road divides (hill.js): Keep Up's Meridian Street exit, here the tram route over Signal Hill
+ // row 5, the gantry over Lantern Street above Lantern Foot, where the road divides (forkSign below): straight on for the hill, right for the harbor
  {const y=5*H;g.fillStyle='#0e5349';g.fillRect(0,y,1024,H);g.strokeStyle='#e7ecdf';g.lineWidth=6;g.strokeRect(9,y+9,1006,H-18);g.beginPath();g.moveTo(512,y+22);g.lineTo(512,y+H-22);g.stroke();
-  g.fillStyle='#fffceb';g.textAlign='center';g.font='bold 70px Arial';g.fillText('↑  HARBOR',256,y+100,470);g.fillText('SIGNAL HILL  ↗',768,y+100,470);
-  g.font='bold 34px Arial';g.fillText('MERIDIAN ST  ·  DOWNTOWN',256,y+176,470);g.fillText('TRAM ROUTE  ·  12% GRADE',768,y+176,470)}
+  g.fillStyle='#fffceb';g.textAlign='center';g.font='bold 70px Arial';g.fillText('↑  THE HILL',256,y+100,470);g.fillText('HARBOR  ↗',768,y+100,470);
+  g.font='bold 34px Arial';g.fillText('LITTLE ITALY  ·  BROADWAY',256,y+176,470);g.fillText('EMBARCADERO  ·  MARKET ST',768,y+176,470)}
  const tile=(i,j,f)=>{g.save();g.translate(j*H,i*H);f();g.restore()};
  // row 6: chevron, hairpin, 20 mph, grade, deer, blank
  for(const j of [0,1])tile(6,j,()=>{g.fillStyle='#ffad17';g.fillRect(0,0,H,H);g.strokeStyle='#171819';g.lineWidth=43;g.beginPath();const m=j?x=>H-x:x=>x;g.moveTo(m(150),14);g.lineTo(m(62),114);g.lineTo(m(150),214);g.stroke()});
@@ -46,26 +46,31 @@ function buildRoad(){
  // and on downtown, for the race to Orpheus at 10 PM (lines.js): as Keep Up lays it, crosswalks and open junctions marked, to Orpheus's corner
  {const s0=A.ramp+220;for(let s=s0;s<RACE.CR+12;s+=2){if(s%64===0)put();const b=s+2,w0=paved(s),w1=paved(b),flag=[1,walkAt(s+1)?1:0,crossAt(s+1)?1:0];
   for(let i=0;i<8;i++){const f=-1+2*i/8,g=-1+2*(i+1)/8;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],flag,1)}}put()}
- // a second gantry 150 m before the road divides, the same panel as Keep Up's own at its end
- forkGantry(RACE.FK-150);
  buildTunnels();step('tunnels');buildBridge();step('bridge');buildCity();step('city');
  // Keep Up's cars parked downtown are placed by its road metres: not wanted on this road; nor its people on the pavements there
  // except downtown, where the race to Orpheus goes: those are put in place now, by Keep Up's line, and kept where KEEP keeps them (hill.js)
  for(let i=PARKED.length-1;i>=0;i--){const c=PARKED[i];if(!c.p&&c.s>A.ramp+200&&c.s<RACE.CR+20){c.p=at(c.s,c.x);c.h=heading(c.s)+(c.turn||0)}if(!c.p||!KEEP(c.p[0],c.p[1]))PARKED.splice(i,1)}FOLK.length=0;
+ // the Piazza in Little Italy (../shared/quarters.js): its people (five of the pavement folk, packed by route.js) and its scooters
+ if(typeof QTR!=='undefined'){FOLK.push(...QTR.folk);if(typeof CARMESH!=='undefined'&&CARMESH.vespa)PARKED.push(...QTR.vespas)}
  KU=0;
- // this road from the turn: across the shelf (a few centimetres over Keep Up's, which goes on to the bridge under it) and along Beaumont Street.
- // co.r 2: the street's own old asphalt, no lines (world.js)
- for(let s=A.turn;s<ST.end+16;s+=2){if(s%64===0)put();
-  const b=s+2,w0=pavedM(s),w1=pavedM(b),lift=s=>.04*(1-sm(4834,4842,s)),N=8;
-  for(let i=0;i<N;i++){const f=-1+2*i/N,g=-1+2*(i+1)/N;K.q4(at(s,f*w0,lift(s)),at(s,g*w0,lift(s)),at(b,g*w1,lift(b)),at(b,f*w1,lift(b)),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],[2,0,0],1)}}
- put();
- buildBeaumont();step('street');
- // Signal Hill, along its own line (hill.js); then Orpheus's street, Scorpio's, with its own kit (ocity.js)
- LINE=RACE.LH;buildHill();LINE=null;step('hill');
+ // Harbour Heights, as Keep Up's Friday has it; this road from the turn at Bridge Plaza (its metres are the Heights', from A.turn), co.r 2: the
+ // Heights' own old asphalt, no lines (world.js). The two ways down from the Heights for 10 PM went up with Keep Up's city (../shared/quarters.js);
+ // the gantry over Lantern Street before the fork
+ HTS.build({libra:1});HTS.roads({v0:A.turn,col:[2,0,0]});
+ forkSign();buildBeaumont();step('street');
+ // Orpheus's street, Scorpio's, with its own kit (ocity.js)
  {const i=OCITY.build();step('orpheus '+JSON.stringify(i))}
  cabParts();
  sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);warmUp();step('warm')
 }
+// the gantry over Lantern Street 70 m above Lantern Foot, facing the cars coming down: the hill straight on, the harbor right (signs row 5)
+function forkSign(){
+ const {q,post,box,lamp,put}=K,wi=RACE.M.fork-70+RACE.OFF,st=[.46,.46,.46],X=(x,z,v=0)=>WAYS.at('hill',wi+v,x,z),w=5.6,h=WAYS.heading('hill',wi);
+ for(const e of [-1,1])post(X(e*w,-.6),X(e*w,7.9),.17,st,8,.15,51);for(const z of [6.1,7.7])for(const v of [-.4,.4])post(X(-w,z,v),X(w,z,v),.08,st,5,.08,51);
+ for(let x=-w;x<w-.5;x+=1.3)post(X(x,6.1,-.4),X(x+1.3,7.7,-.4),.04,st,3,.04,51);
+ q(X(-5.2,8.35,-.6),X(5.2,8.35,-.6),X(5.2,6.0,-.6),X(-5.2,6.0,-.6),[.95,.98,1],6,rowUV(5));
+ for(const x of [-3.4,0,3.4]){post(X(x,8.5,-.5),X(x,8.7,-1.9),.04,st,4,.04,51);const F=K.frameAt(X(x,0,-1.9),h);box(F,-.35,-.1,8.62,.35,.1,8.76,[.2,.2,.2],51);lamp(X(x,8.3,-2),[1,.95,.82],1.5,5)}
+ put()}
 // Draws hidden frames along the whole road while the page loads, so no shader is compiled and no mesh uploaded on the way
 function warmUp(){
  const px=new Uint8Array(4);

@@ -17,14 +17,14 @@ function clockAt(s){for(let i=1;i<CLOCK.length;i++)if(s<=CLOCK[i][0]){const [a,p
 // fogc: colour of the haze; fd: where it begins and where it is whole; amb: moon and sky; far: how far the big things are drawn; mist: [how thick, metres]
 // for the joins; ground: mist lying in the hollows
 const AIR={
- top:  {fogc:[.035,.045,.075],fd:[60,1500],amb:[.62,.68,.9],far:4200},
- mtn:  {fogc:[.05,.06,.09],fd:[30,700],amb:[.55,.6,.82],far:3000},
+ top:  {fogc:[.06,.075,.12],fd:[60,1600],amb:[.76,.83,1.06],far:4200},     // moonlight: blue-grey, so the forms read (Friday's night is the measure)
+ mtn:  {fogc:[.075,.09,.135],fd:[40,900],amb:[.72,.8,1.02],far:3000},
  fog:  {fogc:[.13,.14,.17],fd:[4,60],amb:[.7,.72,.8],far:300},
  docks:{fogc:[.1,.08,.07],fd:[12,330],amb:[.55,.52,.58],far:1600},
  shed: {fogc:[.04,.035,.03],fd:[8,160],amb:[.25,.22,.2],far:300},
  water:{fogc:[.075,.08,.115],fd:[18,560],amb:[.62,.64,.8],far:2400},
  tunnel:{fogc:[.09,.06,.032],fd:[10,230],amb:[.42,.34,.24],far:2600},
- coast:{fogc:[.05,.06,.09],fd:[30,1100],amb:[.5,.55,.72],far:4200},
+ coast:{fogc:[.075,.09,.14],fd:[40,1300],amb:[.72,.78,.98],far:4200},
  sea:  {fogc:[.15,.16,.18],fd:[4,70],amb:[.8,.82,.9],far:400}};
 function legAir(s){
  const L=LEGS,ease=(A,B,t)=>({fogc:lerp(A.fogc,B.fogc,t),fd:lerp(A.fd,B.fd,t),amb:lerp(A.amb,B.amb,t),far:mix(A.far,B.far,t)});
@@ -95,7 +95,7 @@ function mtnSide(K,s){
   const E=(t,x,z=0)=>at(t,e*x,z);
   // verge: gravel shoulder, then the ground
   const D=[0,.7,2.2,5,9,15];const ring=t=>{const w=roadWide(t);return D.map((d,i)=>{const p=at(t,e*(w-.05+d));if(i===0)p[2]-=.02;else if(i===1)p[2]-=.1;else p[2]=mtnGround(p[0],p[1]);return p})};
-  const A=ring(s),B=ring(b);for(let i=0;i<D.length-1;i++)q(A[i],B[i],B[i+1],A[i+1],i===0?[.33,.32,.3]:[.95,.97,1],i===0?16:14);
+  const A=ring(s),B=ring(b);for(let i=0;i<D.length-1;i++)q(A[i],B[i],B[i+1],A[i+1],i===0?[.33,.32,.3]:[.9+.1*i/D.length,.55,0],i===0?16:52);   // gravel, then grass (world.js k 52)
   // the drop side has a rail, except at the corner he waived; his mother's wall round the outside of twelve
   const drop=mtnGround(...E(s,W+9).slice(0,2))<height(s)-1.5,kind=cn?cn.kind:'';
   if(s>=LEGS.mtn.a&&s%4===0&&drop&&kind!=='drop'&&kind!=='wall')K.rail(s,e,W-.57);
@@ -114,7 +114,7 @@ function mountainLeg(K){
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=x0+i*g,y=y0+j*g,[d,s]=MTNG.near(x,y),I=j*(nx+1)+i;N[I]=d;let z=MTNG.z(x,y)+(vn(x*.012,y*.012)-.5)*22*sm(40,160,d)+(vn(x*.05,y*.05)-.5)*5*sm(16,50,d);if(d<roadWide(s)+12)z=min(z,height(s))-3;Z[I]=z}
  for(let J=0;J<ny;J+=16)for(let I=0;I<nx;I+=16){
   for(let j=J;j<min(J+16,ny);j++)for(let i=I;i<min(I+16,nx);i++){const k=j*(nx+1)+i,ks=[k,k+1,k+nx+2,k+nx+1];if(ks.every(k=>N[k]>360))continue;
-   const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b],n)=>[x0+a*g,y0+b*g,Z[ks[n]]]);q(...P,mul([.95,.97,1],.85+.3*hsh(i,j)),14)}
+   const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b],n)=>[x0+a*g,y0+b*g,Z[ks[n]]]);q(...P,[1,.55,0],52)}
   K.put(1600)}
  // the forest: pines on the face, thinner toward the top; none on the road or the verge
  for(let J=0;J<ny*g;J+=192)for(let I=0;I<nx*g;I+=192){
@@ -166,7 +166,8 @@ function docksLeg(K){
  // beyond it: the container yards on the left to the quay, cranes over them, sheds and works on the right
  const u0=KESS()+690;
  for(let s=u0+30;s<b-40;s+=90){works(K,s,1,60+hsh(s,1)*30,24,2+floor(hsh(s,2)*3),{c:[.24+hsh(s,3)*.12,.17,.14],docks:[-12,8]});if(hsh(s,4)<.5)shed(K,s+45,1,40,28,8,[.18,.22,.24],{doors:[-6,8]})}
- for(let s=u0;s<b;s+=46){const p=K.on(s,-(roadWide(s)+12));containers(K,p,0,0,3+floor(hsh(s,5)*4),s);fence(K,s,s+46,-(roadWide(s)+7),2.4)}
+ // fix-clipping: the row is laid outward from 12 m off the kerb (containers() stacks toward +u, which is toward the road on the left)
+ for(let s=u0;s<b;s+=46){const p=K.on(s,-(roadWide(s)+12)),n=3+floor(hsh(s,5)*4);containers(K,p,-n*2.7,0,n,s);fence(K,s,s+46,-(roadWide(s)+7),2.4)}
  // the quay and the harbour water on the left; cranes standing over the yards, a red light on each
  for(let s=a-200;s<b+200;s+=40){const A=at(s,-60,-.2),B=at(s+40,-60,-.2),C=at(s+40,-480,seaZ),D=at(s,-480,seaZ);q(at(s,-7,-.18),at(s+40,-7,-.18),B,A,[.15,.15,.16],28,[0,0,1,1]);q(A,B,add(B,[0,0,-4]),add(A,[0,0,-4]),[.3,.3,.31],16);q(add(A,[0,0,-4.6]),add(B,[0,0,-4.6]),C,D,[.11,.165,.25],12)}
  for(const f of [.28,.46,.63,.8]){const s=a+(b-a)*f,p=K.on(s,-52),c=[.55,.22,.1];for(const [u,v] of [[-6,-6],[6,-6],[-6,6],[6,6]])post(p(u,v,0),p(u,v,34),.5,c,6);fbox(p,-7,7,-7,7,34,37,c,5);fbox(p,-3,3,-40,26,37,40,c,5);fbox(p,-4,4,-12,-4,40,44,mul(c,.8),5);dot(p(0,-40,41),[1,.12,.06],1.6,.4);dot(p(0,26,41),[1,.12,.06],1.6,.7)}
@@ -227,53 +228,103 @@ function waterLeg(K){
  for(let s=a+40;s<b;s+=11){if(hsh(s,7)<.55)continue;const p=at(s,SEA_D*(roadWide(s)+20+hsh(s,8)*40),-3);post(p,add(p,[0,0,9+hsh(s,9)*8]),.06,[.6,.6,.62],4);dot(add(p,[0,0,10+hsh(s,9)*8]),[1,.95,.85],.6)}
 }
 // ---------- the tunnel through the headland: the waterfront goes in, the coast road comes out ----------
-function tunnelSide(K,s){const L=LEGS,a=L.tunnel.a+20,b=L.tunnel.b-30;if(s>=a&&s<b)boreRing(K,s);else{const {q}=K;for(const e of [-1,1]){const W=roadWide(s);q(at(s,e*W),at(s+2,e*W),at(s+2,e*(W+4),.1),at(s,e*(W+4),.1),[.28,.27,.26],16)}}}
+function tunnelSide(K,s){const L=LEGS,a=L.tunnel.a+20,b=L.tunnel.b-30;if(s>=a&&s<b)boreRing(K,s);else{const {q}=K;for(const e of [-1,1]){const W=roadWide(s);q(at(s,e*W),at(s+2,e*W),at(s+2,e*(W+3),.1),at(s,e*(W+3),.1),[.28,.27,.26],16)}}}
+// The headland: one height field in road metres (s along, x across, z over the road) with the bore through its foot. Over the bore it climbs to a
+// rounded crest some fifty metres up; outside each portal the road runs in a cut between rock walls standing just behind the portal's stepped wing
+// walls; toward the sea it falls in cliffs to the water, inland it runs down into the hills. Where the field stops (the waterfront side and the coast
+// side) a skirt drops it to the ground, so it reads as a rock face with the portal set into it. Ground kind 52 (world.js): grass on top, rock where steep.
+function headlandZ(s,x){const L=LEGS,a=L.tunnel.a+20,b=L.tunnel.b-30,into=min(s-a,b-s),ax=abs(x),sea=x*SEA>0,d=max(0,-into);
+ const crest=into>0?13+38*sm(0,110,into)+(vn(s*.013,4)-.5)*14*sm(20,90,into):15*(1-sm(0,80,d))+4*(1-sm(30,140,d))+(vn(x*.05,s*.05+2)-.5)*7*sm(12,30,abs(x));
+ const wide=((sea?66:100)+(vn(s*.011,sea?1:2)-.5)*30)*(1-.45*sm(0,26,d));
+ let h=crest*(1-sm(14,wide,ax)**1.3);
+ if(sea)h=mix(h,seaZ-height(s)-1.5,sm(wide*.8,wide+30,ax));else h=max(h,(ax-wide)*.12);
+ h+=((vn(s*.07,x*.07)-.5)*5+(vn(s*.21+3,x*.21)-.5)*1.6)*sm(9.5,16,ax);
+ if(into<=.5){const cx=9+d*.46;h*=sm(cx,cx+3+d*.05,ax)}
+ return h}
 function tunnelLeg(K){
  const {q}=K,L=LEGS,a=L.tunnel.a+20,b=L.tunnel.b-30;
  portal(K,a,-1);portal(K,b,1);
- // the headland over it: rock faces from the portals up and away
- for(let s=a-30;s<b+30;s+=6){const into=min(s-a,b-s);for(const e of [-1,1]){let A=null;for(const x of [8.6,12,18,28,44,70]){const top=into>0?14+into*.4+x*.5:max(0,14+into*.9+x*.4);
-   const p=at(s,e*x,top),n=at(s+6,e*x,top+(into>0?.4*sign(b-s-into):0));if(A){q(A[0],A[1],n,p,[.95,.97,1],14)}A=[p,n]}}
-  if(s>a+2&&s<b-2){const t=at(s,0,14+min(s-a,b-s)*.4);q(at(s,-8.6,14+min(s-a,b-s)*.4),at(s+6,-8.6,14+min(s+6-a,b-s-6)*.4),at(s+6,8.6,14+min(s+6-a,b-s-6)*.4),at(s,8.6,14+min(s-a,b-s)*.4),[.95,.97,1],14)}}
+ const S=[a-24,a-20,a-15,a-11,a-7,a-4,a-2,a-.6,a+.45,a+3,a+7,a+12,a+18];for(let s=a+26;s<b-20;s+=8)S.push(s);S.push(b-18,b-12,b-7,b-3,b-.45,b+.6,b+2,b+4,b+7,b+11,b+15,b+20,b+25,b+30);
+ const OFF=[0,1.5,3.5,6,9.5,14,20,28,38,50,64,80,98,120,145,175];
+ const cols=s=>{const W=roadWide(s)+3,X=[];for(let i=OFF.length-1;i>=0;i--)X.push(-(W+OFF[i]));X.push(-W/2,0,W/2);for(const o of OFF)X.push(W+o);return X};
+ const roof=s=>s>a&&s<b,C=OFF.length;    // columns C-1 .. C+3 are the middle (over the road): only over the bore
+ const col=(s,h)=>[.95,.45,0];
+ let prev=null;
+ for(const s of S){const X=cols(s),P=X.map(x=>{const h=headlandZ(s,x);return at(s,x,h)});P.s=s;P.h=X.map(x=>headlandZ(s,x));
+  if(prev){for(let i=0;i<X.length-1;i++){const mid=i>=C-1&&i<C+3;if(mid&&!(roof(s)&&roof(prev.s)))continue;if(max(P.h[i],P.h[i+1],prev.h[i],prev.h[i+1])<.2)continue;
+    q(prev[i],P[i],P[i+1],prev[i+1],col(s,i),52)}}
+  // the face over each portal, from the top of its stonework up to the rock
+  if(s===a+.45||s===b-.45)for(let i=C-1;i<C+3;i++)q(at(s,X[i],10.2),at(s,X[i+1],10.2),P[i+1],P[i],col(s,i),52);
+  prev=P}
+ // the skirts where the field stops: a rock face down to the ground
+ for(const s of [S[0],S[S.length-1]]){const X=cols(s);for(let i=0;i<X.length-1;i++){if(i>=C-1&&i<C+3)continue;const h0=headlandZ(s,X[i]),h1=headlandZ(s,X[i+1]);if(max(h0,h1)<.2)continue;
+   const z0=X[i]*SEA>0?seaZ-height(s)-2:-1.5;q(at(s,X[i],h0),at(s,X[i+1],h1),at(s,X[i+1],z0),at(s,X[i],z0),col(s,i),52)}}
+ // a few dark cypress and scrub on the top, leaning away from the sea
+ for(let s=a+10;s<b-10;s+=9)for(let i=0;i<2;i++){if(hsh(s,i+40)<.5)continue;const x=(hsh(s,i+41)-.5)*150;if(abs(x)<14)continue;const z=headlandZ(s,x);if(z<4)continue;bush(K,at(s,x,z-.3),2+hsh(s,i+42)*3,1.6+hsh(s,i+43)*2.4)}
 }
+// a low bush or a wind-cut cypress: three crossed cards of the fir picture, squashed wide (coyote brush, a cypress clump)
+function bush(K,p,w,h,c=[.42,.52,.45]){const {q}=K,a0=hsh(p[0],p[1])*3,t=[.57,.12,.92,.609];for(let i=0;i<3;i++){const a=a0+i*1.05,u=[cos(a)*w,sin(a)*w,0];q(add(sub(p,u),[0,0,h]),add(add(p,u),[0,0,h]),add(p,u),sub(p,u),mul(c,.8+.4*hsh(i,p[0])),2,t)}}
 // ---------- 4. the coast road ----------
 // No town, no lamps. The sea on one side under the cliffs, the hills on the other, toward the light coming up behind them.
 // The coast's own ground across the road: x metres off the road (+ toward the hills), z metres above or below it
 function coastZ(s,x){const L=LEGS,c=s-L.coast.a,beach=1-sm(380,700,c),cliff=sm(380,800,c);
  const side=x*SEA>0?-1:1,d=abs(x)-roadWide(s);if(d<=0)return 0;   // SEA is the sea's side of the road (x * SEA > 0)
- if(side>0)return d<1?-.05:min(40,(d-1)*(.32+.2*vn(s*.01,3))+(vn(s*.02,d*.04)-.5)*6*sm(4,30,d));     // up into the hills
- const zr=height(s);return max(seaZ+.3-zr,-d*(beach*.08+cliff*(1.6+.8*vn(s*.013,1)))*sm(0,3,d))}
+ if(side>0)return d<1?-.05:mix((d-1)*(.32+.2*vn(s*.01,3))+(vn(s*.02,d*.04)-.5)*6*sm(4,30,d),hillZ(s,x),sm(10,24,d));     // up into the hills
+ // the beach: a short bluff under the road, then a flat of sand out to the water; the cliffs: straight down
+ const zr=height(s),fl=min(9.5,zr-seaZ-1.6),gt=sm(30,20,abs(s-GRANT()))*sm(11,8.5,d);return mix(max(seaZ+.3-zr-1.1*sm(24,44,d),-(beach*(.08*min(d,4)+(fl-.32)*sm(4,14,d)+(d-14)*.03*sm(14,20,d))+cliff*d*(1.6+.8*vn(s*.013,1)))*sm(0,3,d)),-.04,gt)}   // gt: Grant's turnout, a shelf on the cliff top
+// the hills across the road from the sea, as far as they are drawn (coastLeg); coastZ meets them 24 m out
+function hillZ(t,x){const d=abs(x)-roadWide(t);return min(40,max(0,d-1)*(.32+.2*vn(t*.01,3)))+(vn(t*.006,d*.01)-.5)*30*sm(40,150,d)+(d>150?(d-150)*.35:0)+(vn(t*.011,7.3)-.5)*46*sm(160,310,d)}   // the far crest broken, not a ruled edge
+const beachAt=s=>1-sm(380,700,s-LEGS.coast.a);
+// the coast road's points, for the nearest metre to a world point: [distance, s, side (+1 right)]
+const CST=(()=>{const L=LEGS,P=[];for(let s=L.coast.a-40;s<=L.coast.b+190;s+=4){const p=at(s);P.push([p[0],p[1],s])}
+ let lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of P){lo=[min(lo[0],p[0]),min(lo[1],p[1])];hi=[max(hi[0],p[0]),max(hi[1],p[1])]}
+ const near=(x,y)=>{let b=1e9,k=0;for(let i=0;i<P.length;i++){const d=(P[i][0]-x)**2+(P[i][1]-y)**2;if(d<b)b=d,k=i}const s=P[k][2],h=heading(s),dx=x-P[k][0],dy=y-P[k][1];return [sqrt(b),s,dx*cos(h)-dy*sin(h)<0?-1:1]};
+ return {P,lo,hi,near}})();
+// the ground of the hills at a world point: [height, 1 if it is land to draw]. Under the verge near the road, under the water on the sea's side
+function coastG(x,y){const [d,s,e]=CST.near(x,y),zr=height(s),L=LEGS;
+ if(e*SEA>0||d>335||s<L.coast.a+2&&d>20)return [seaZ-3,0];
+ const t=sm(L.coast.b+190,L.coast.b+40,s),z=d<30?coastZ(s,e*d)-mix(1.5,.15,sm(18,28,d)):hillZ(s,e*d);return [zr+z*t-(1-t)*2,1]}
 function coastSide(K,s){
  const {q,post}=K,b=s+2,W=roadWide(s),W2=roadWide(b),L=LEGS;
- for(const e of [-1,1]){const D=e*SEA>0?[0,.6,3,8,16,30]:[0,.6,2,5,9,14];
-  const ring=t=>{const w=roadWide(t);return D.map(d=>{const x=e*(w+d),z=coastZ(t,x);return at(t,x,d<.1?-.02:z)})};
-  const A=ring(s),B=ring(b);for(let i=0;i<D.length-1;i++)q(A[i],B[i],B[i+1],A[i+1],i===0?[.3,.29,.27]:[.95,.97,1],i===0?16:14);
+ for(const e of [-1,1]){const sea=e*SEA>0,D=sea?[0,.6,3,8,16,30,48]:[0,.6,2,5,9,14,30];
+  const ring=t=>{const w=roadWide(t);return D.map((d,i)=>{const x=e*(i===D.length-1&&!sea?30:w+d),z=coastZ(t,x);return at(t,x,d<.1?-.02:z)})};
+  // gravel, then grass and coyote brush; on the sea's side sand where the road runs along the top of the beach, rock down the cliffs
+  const A=ring(s),B=ring(b),sd=sea?beachAt(s):0;for(let i=0;i<D.length-1;i++)q(A[i],B[i],B[i+1],A[i+1],i===0?[.3,.29,.27]:[.92,.5+.25*(1-sd),sd*sm(1,3,i)],i===0?16:52);
   // a rail on the cliff side, posts on the hill side
-  if(e*SEA>0&&s%4===0&&s>L.coast.a+600)K.rail(s,e,W-.57);
+  if(sea&&s%4===0&&s>L.coast.a+600&&abs(s-GRANT())>28)K.rail(s,e,W-.57);
   if(s%24===0){const p=at(s,e*(W+.55));post(p,add(p,[0,0,1.05]),.05,[.85,.85,.8],4);const r=add(p,[0,0,.92]);q(r,add(r,[.07,0,0]),add(r,[.07,0,.1]),add(r,[0,0,.1]),e>0?[.95,.95,1]:[1,.6,.1],7)}}
 }
 const GRANT=()=>LEGS.coast.a+(LEGS.coast.b-LEGS.coast.a)*.355,ALEX=()=>LEGS.coast.a+(LEGS.coast.b-LEGS.coast.a)*.64,BEACH=()=>LEGS.coast.a+(LEGS.coast.b-LEGS.coast.a)*.12;
 function coastLeg(K){
  const {q,post,fbox,glow,dot,board}=K,L=LEGS,a=L.coast.a,b=L.coast.b;
- // the hills: rows of ground rising away from the road, in tiles
- for(let s0=a-200;s0<b+200;s0+=120){for(let s=s0;s<s0+120;s+=10){for(const [x0,x1] of [[30,60],[60,110],[110,190],[190,320]]){const X0=SEA*-1*x0,X1=SEA*-1*x1;
-   const h=(t,x)=>{const d=abs(x)-roadWide(t);return min(40,max(0,d-1)*(.32+.2*vn(t*.01,3)))+(vn(t*.006,d*.01)-.5)*30*sm(40,150,d)+(d>150?(d-150)*.35:0)};
-   q(at(s,X0,h(s,X0)),at(s+10,X0,h(s+10,X0)),at(s+10,X1,h(s+10,X1)),at(s,X1,h(s,X1)),[.95,.97,1],14)}}K.put(2400)}
+ // the hills: one height field on a square grid in the world (rows laid along the road folded over themselves inside the tight bends and stood up
+ // as dark slabs on the skyline). Near the road it lies just under the verge (coastSide), from 30 m out it is the hills themselves
+ {const g=8,[x0,y0]=[CST.lo[0]-340,CST.lo[1]-340],nx=ceil((CST.hi[0]-CST.lo[0]+680)/g),ny=ceil((CST.hi[1]-CST.lo[1]+680)/g),Z=new Float32Array((nx+1)*(ny+1)),U=new Uint8Array((nx+1)*(ny+1));
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const I=j*(nx+1)+i,x=x0+i*g,y=y0+j*g,c=coastG(x,y);Z[I]=c[0];U[I]=c[1]}
+  for(let J=0;J<ny;J+=16)for(let I=0;I<nx;I+=16){
+   for(let j=J;j<min(J+16,ny);j++)for(let i=I;i<min(I+16,nx);i++){const k=j*(nx+1)+i,ks=[k,k+1,k+nx+2,k+nx+1];if(!ks.some(k=>U[k]))continue;
+    q(...[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b],n)=>[x0+a*g,y0+b*g,Z[ks[n]]]),[1,.35+.3*vn(x0*.002+i*.016,y0*.002+j*.016),0],52)}
+   K.put(2400)}}
  // the sea: from the foot of the cliffs to the horizon, and the surf along the foot
  for(let s=a-400;s<b+400;s+=80){const A=at(s,SEA*20,0),B=at(s+80,SEA*20,0);A[2]=B[2]=seaZ;q(A,B,[...at(s+80,SEA*2600).slice(0,2),seaZ],[...at(s,SEA*2600).slice(0,2),seaZ],[.1,.14,.2],19)}
  K.put(4000);
  for(let s=a;s<b;s+=6){const d=(()=>{for(let d=3;d<80;d+=1)if(coastZ(s,SEA*(roadWide(s)+d))+height(s)<=seaZ+.5)return roadWide(s)+d;return 80})();
   // the surf: the line breaking at the foot, and two more coming in behind it
   for(const [o,k,hh] of [[1,.5,.9],[7+3*vn(s*.02,1),.42,.7],[17+6*vn(s*.013,2),.3,.6]]){const p=at(s,SEA*(d+o)),n=at(s+6,SEA*(d+o));p[2]=n[2]=seaZ+.08;banks.push([[p,n,add(n,[0,0,hh]),add(p,[0,0,hh])],[[0,0],[1,0],[1,1],[0,1]],k,1])}}
- // the far shore across the bay: a town's lights low on the water, and a few strung along the shore road
- for(const [f,nn] of [[.25,60],[.7,45],[1.05,30]]){const s0=a+(b-a)*f;for(let i=0;i<nn;i++){const t=s0+(hsh(i,f*7)-.5)*260,p=at(t,SEA*(2150+hsh(i,f*3)*250),0);p[2]=seaZ+1+hsh(i,f*5)**2*28;dot(p,mul([1,.72,.4],.45+.55*hsh(i,f*9)),1.4+1.6*hsh(i,f*11),hsh(i,f*13)<.04?hsh(i,1):0)}}
- for(let t=a-300;t<b+300;t+=55){const p=at(t,SEA*(2280+60*vn(t*.003,4)),0);p[2]=seaZ+2;dot(p,[1,.7,.38],1.2)}
- // cypresses and scrub on the hills, fewer near the road
- for(let s=a;s<b;s+=7)for(let i=0;i<2;i++){if(hsh(s,i)<.45)continue;const x=-SEA*(roadWide(s)+6+hsh(s,i+3)**1.5*120),z=coastZ(s,x);if(abs(x)>30&&abs(x)<320){const d=abs(x)-roadWide(s),t=at(s,x,min(40,max(0,d-1)*(.32+.2*vn(s*.01,3)))+(vn(s*.006,d*.01)-.5)*30*sm(40,150,d)+(d>150?(d-150)*.35:0)-1);card(K,t,6+hsh(s,i+7)*12,hsh(s,i+9)<.5,abs(x)<80?2:15,.55+.4*hsh(s,i))}
-  else card(K,at(s,x,z-.6),3+hsh(s,i+7)*5,false,2,.5+.4*hsh(s,i))}
+ // the open Pacific: no shore across it, only a few boats' lights far out, and to the north, across the strait, the lighthouse on the far point
+ for(let i=0;i<9;i++){const t=a+(b-a)*hsh(i,71),p=at(t,SEA*(1800+hsh(i,72)*1600),0);p[2]=seaZ+1.5;dot(p,hsh(i,73)<.3?[.5,1,.6]:[1,.85,.6],1.1+hsh(i,74),hsh(i,75)<.3?hsh(i,76):0)}
+ {const p=at(b,SEA*2600-400);p[2]=seaZ+60;dot(p,[1,.95,.8],5,.37)}
+ // coyote brush, cypress clumps and a Monterey pine now and then on the hills, fewer near the road; ice plant along the top of the beach
+ for(let s=a;s<b;s+=7)for(let i=0;i<2;i++){if(hsh(s,i)<.45)continue;const x=-SEA*(roadWide(s)+6+hsh(s,i+3)**1.5*120),r=hsh(s,i+9);if(abs(x)>320)continue;
+  const t=at(s,x,0);if(abs(x)>=30){const c=coastG(t[0],t[1]);if(!c[1])continue;t[2]=c[0]-.4}else t[2]+=coastZ(s,x)-.3;
+  if(abs(x)<30)bush(K,t,.9+hsh(s,i+7)*1.2,.8+hsh(s,i+8)*.9);
+  else if(r<.5)bush(K,t,2.5+hsh(s,i+7)*3.5,3+hsh(s,i+8)*4,[.36,.46,.42]);
+  else if(r<.9)bush(K,t,1.2+hsh(s,i+7)*1.5,1+hsh(s,i+8));
+  else card(K,add(t,[0,0,-.6]),8+hsh(s,i+7)*10,true,abs(x)<80?2:15,.5+.35*hsh(s,i))}
+ // ice plant mats along the top of the beach: low dark clumps on the sand
+ for(let s=a+6;s<a+640;s+=4){if(hsh(s,61)<.35)continue;const x=SEA*(roadWide(s)+1.5+hsh(s,62)*7);bush(K,at(s,x,coastZ(s,x)-.05),.5+hsh(s,63)*.9,.3+hsh(s,64)*.25,hsh(s,65)<.3?[.5,.34,.34]:[.3,.42,.26])}
  // the beach: Coralie by a driftwood fire, her soup pot on it
  {const s=BEACH(),x=SEA*(roadWide(s)+24),z=max(seaZ+1.2,height(s)+coastZ(s,x)),p=[...at(s,x).slice(0,2),z],f=add(p,[SEA*1.5,1.2,0]);
-  q(add(p,[-30,-30,-.05]),add(p,[30,-30,-.05]),add(p,[30,30,-.05]),add(p,[-30,30,-.05]),[.42,.38,.32],28,[0,0,4,4]);
   for(let i=0;i<5;i++){const a=i*1.3;post(add(f,[cos(a)*.5,sin(a)*.5,0]),add(f,[-cos(a)*.5,-sin(a)*.5,.25]),.06,[.25,.18,.12],4)}
   post(add(f,[0,0,.35]),add(f,[0,0,.6]),.22,[.2,.2,.22],8);
   // a proper bonfire: a stack of driftwood and the flames on it, its light on the sand and on them, seen from the road above
@@ -283,15 +334,23 @@ function coastLeg(K){
   // the others round it: two standing, one sitting with her
   person('f_m2',s,0,0,'talk',{p:add(f,[1.9*SEA,-1.1,0]),H:atan2(-1.9*SEA,1.1)});person('f_w2',s,0,0,'stand',{p:add(f,[-.6*SEA,2.1,0]),H:atan2(.6*SEA,-2.1)});person('f_m1',s,0,0,'stand',{p:add(f,[2.4*SEA,1.3,0]),H:atan2(-2.4*SEA,-1.3)});
   person('w_coralie',s,0,0,'sit',{p:add(p,[0,0,0]),H:atan2(f[0]-p[0],f[1]-p[1]),wave:1})}
- // Grant's gate: two stone posts and a five-bar gate on the hill side, a mailbox, the drive going up; nine dogs sitting in a row by the road
- {const s=GRANT(),e=-SEA,W=roadWide(s),p=K.on(s,e*(W+4));
-  for(const v of [-3.2,3.2]){fbox(p,-.4,.4,v-.4,v+.4,0,1.6,[.45,.42,.38],27);fbox(p,-.5,.5,v-.5,v+.5,1.6,1.75,[.5,.47,.42],16)}
-  for(const z of [.3,.6,.9,1.2])post(p(0,-2.8,z),p(0,2.8,z),.05,[.55,.5,.42],4);post(p(0,-2.8,.3),p(0,2.8,1.2),.05,[.55,.5,.42],4);
-  fbox(p,-1.5,-1.3,4.4,4.6,0,1.1,[.3,.3,.3],5);fbox(p,-1.7,-1.1,4.2,4.8,1.1,1.45,[.15,.2,.4],5);
-  q(at(s-3,e*W),at(s+3,e*W),at(s+3,e*(W+40),8),at(s-3,e*(W+40),8),[.33,.3,.26],28,[0,0,1,4]);
-  board(K.on(s+5,e*(W+1.4)),0,0,1.6,1.2,.5,'grant',6);
+ // Grant's gate (the city's ocean beach, west of the Presidio; ../../docs/polish/WORLD-ATLAS.md, page 10): a gravel turnout on the cliff top on the sea's
+ // side, a post-and-rail fence along the edge, the dog walkers' timber gate onto the path down to the sand, the beach board; nine dogs sitting in a row
+ // along the turnout's edge by the road, and Grant at the gate. Not a farm: nothing on the hill side
+ {const s=GRANT(),e=SEA,W=roadWide(s),wood=[.42,.34,.25],TW=7.5;
+  for(let t=s-26;t<s+26;t+=2){const w=t<s-18?TW*sm(s-26,s-18,t):t>s+18?TW*(1-sm(s+18,s+26,t)):TW,w2=t+2<s-18?TW*sm(s-26,s-18,t+2):t+2>s+18?TW*(1-sm(s+18,s+26,t+2)):TW;
+   q(at(t,e*(W+.6),.07),at(t+2,e*(roadWide(t+2)+.6),.07),at(t+2,e*(roadWide(t+2)+.6+w2),.07),at(t,e*(W+.6+w),.07),[.36,.34,.31],16)}
+  const rail=(t0,t1)=>{for(let t=t0;t<t1;t+=2.4){const a=at(t,e*(W+.6+TW-.3)),b=at(t+2.4,e*(W+.6+TW-.3));post(a,add(a,[0,0,1.1]),.07,wood,5);for(const z of [.45,.95])post(add(a,[0,0,z]),add(b,[0,0,z]),.045,wood,4)}};
+  rail(s-18,s-1.8);rail(s+1.8,s+18);
+  // the gate in the gap: two taller posts and a swing bar, half open, and the path going over the edge
+  const g0=at(s-1.8,e*(W+.6+TW-.3)),g1=at(s+1.8,e*(W+.6+TW-.3));post(g0,add(g0,[0,0,1.4]),.1,wood,6);post(g1,add(g1,[0,0,1.4]),.1,wood,6);
+  {const h=at(s+1.2,e*(W+.6+TW+1.2));post(add(g0,[0,0,.9]),add(h,[0,0,.9]),.05,wood,4);post(add(g0,[0,0,.5]),add(h,[0,0,.5]),.05,wood,4);post(h,add(h,[0,0,1]),.06,wood,4)}
+  q(at(s-1.2,e*(W+.6+TW-.3),.04),at(s+1.2,e*(W+.6+TW-.3),.04),at(s+1.6,e*(W+.6+TW+3.2),-3.9),at(s-1.6,e*(W+.6+TW+3.2),-3.9),[.95,.2,.9],52);
+  // the beach board beside the gate, a bin, and a light-coloured bag dispenser post
+  {const B=K.on(s-3.6,e*(W+.6+TW-.9));board(B,0,0,1.7,2.2,1.5,'grant',6);for(const u of [-.95,.95])post(B(u,.1,0),B(u,.1,2.45),.06,wood,4)}
+  fbox(K.on(s+3.4,e*(W+.6+TW-.9)),-.3,.3,-.3,.3,0,.95,[.16,.24,.2],5);post(at(s+4.6,e*(W+.6+TW-.9)),at(s+4.6,e*(W+.6+TW-.9),1.3),.05,[.7,.7,.66],4);
   for(let i=0;i<9;i++)dog(K,s-10+i*1.35+hsh(i,1)*.3,e*(W+1.1+hsh(i,2)*.4),i);
-  person('v_grant',s+.5,e*(W+3.2),-e*PI/2,'stand')}
+  person('v_grant',s+.5,e*(W+.6+TW-1.6),-e*PI/2,'stand')}
  // Alexander's Ford GT on the shoulder, hazards on, and Alexander on its roof
  {const s=ALEX(),x=SEA*(roadWide(s)+2.3);standCar('aria',s,x,.05,GTSILVER_P);ALEX_AT={s,x};
   person('v_alexander',s,x,PI/2*SEA*-1,'talk',{z:1.2,wave:1})}

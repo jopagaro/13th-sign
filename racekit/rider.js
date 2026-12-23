@@ -78,8 +78,24 @@ const RIDER=(()=>{
   gl.bindVertexArray(vao);buff(b.subarray(0,I.v*24));
   attr(0,3,gl.SHORT,24,0);attr(1,2,gl.UNSIGNED_BYTE,24,6);attr(2,4,gl.BYTE,24,8,true);attr(3,2,gl.UNSIGNED_SHORT,24,12,true);attr(4,4,gl.UNSIGNED_BYTE,24,16);attr(5,4,gl.UNSIGNED_BYTE,24,20,true);
   buff(b.subarray(I.v*24,I.at||b.length),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
-  who[n]={vao,I,moves,tex:'c_'+n,head:['head','lid'].map(b=>I.bones.indexOf(b))}
+  who[n]={vao,I,moves,tex:'c_'+n,head:['head','lid'].map(b=>I.bones.indexOf(b))};
+  if(moves&&!I.nape)joints(I,moves)
  }
+ // motion-player: somebody packed without the neck's joints (the f_* pavement folk) gets them from their own moves, so they can turn their heads
+ // like the cast (face, below): each joint is the one point that the two bones either side of it carry to the same place in every frame
+ function joints(I,m){const B=I.bones,W=8*B.length,F=floor(m.length/W),ix=k=>B.indexOf(k),[c,n,h]=['chest','neck','head'].map(ix);if(c<0||n<0||h<0||F<8)return;
+  const rt=o=>{let [x,y,z,w]=[m[o],m[o+1],m[o+2],m[o+3]],[dx,dy,dz,dw]=[m[o+4],m[o+5],m[o+6],m[o+7]];const l=hypot(x,y,z,w)||1;x/=l;y/=l;z/=l;w/=l;dx/=l;dy/=l;dz/=l;dw/=l;
+   return [[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)],
+    [2*(w*dx-dw*x+y*dz-z*dy),2*(w*dy-dw*y+z*dx-x*dz),2*(w*dz-dw*z+x*dy-y*dx)]]};
+  const at=(a,b)=>{const M=new Float64Array(9),r=[0,0,0];
+   for(let f=0;f<F;f++){const [Ra,ta]=rt(f*W+a*8),[Rb,tb]=rt(f*W+b*8);
+    const A=[0,1,2].map(i=>[0,1,2].map(j=>Ra[i*3+j]-Rb[i*3+j])),d=[ta[0]-tb[0],ta[1]-tb[1],ta[2]-tb[2]];
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){let s=0;for(let k=0;k<3;k++)s+=A[k][i]*A[k][j];M[i*3+j]+=s}
+    for(let i=0;i<3;i++)for(let k=0;k<3;k++)r[i]-=A[k][i]*d[k]}
+   const [a0,a1,a2,b0,b1,b2,c0,c1,c2]=M,det=a0*(b1*c2-b2*c1)-a1*(b0*c2-b2*c0)+a2*(b0*c1-b1*c0),tr=a0+b1+c2;if(!(det>1e-4*tr*tr*tr))return null;
+   const inv=[(b1*c2-b2*c1),-(a1*c2-a2*c1),(a1*b2-a2*b1),-(b0*c2-b2*c0),(a0*c2-a2*c0),-(a0*b2-a2*b0),(b0*c1-b1*c0),-(a0*c1-a1*c0),(a0*b1-a1*b0)];
+   return [0,1,2].map(i=>(inv[i*3]*r[0]+inv[i*3+1]*r[1]+inv[i*3+2]*r[2])/det)};
+  const nape=at(n,c),neck=at(h,n);if(nape&&neck&&neck[2]>nape[2]){I.nape=nape;I.neck=neck}}
  const SUN=typeof DAYLIGHT==='object'&&DAYLIGHT.person?DAYLIGHT:null;   // a road by day: its own light on everybody, and their shadows (o.shade, a shadow map's matrix)
  const pr=program(`
 layout(location=0) in vec3 a;layout(location=1) in vec2 ak;layout(location=2) in vec4 b;layout(location=3) in vec2 uv;layout(location=4) in vec4 jt;layout(location=5) in vec4 wt;

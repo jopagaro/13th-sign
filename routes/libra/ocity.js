@@ -817,7 +817,7 @@ const ROUTE={id:'scorpio',title:'SCORPIO',place:'Orpheus',when:'S A T U R D A Y 
  // on foot in and outside Orpheus before the race (story.js): Eli in black tie (the tie on, x_eli; at the kerb the tie off and Scarlett's gloves on,
  // l_eli), Leonardo, Bianca and Scarlett as Leo's page has them (../leo/cast.py), the maitre d' (valet), four diners; Bianca's Maserati at the kerb
  walkers:[{driver:'x_eli'},{driver:'l_eli'},{driver:'l_leonardo'},{driver:'l_bianca'},{driver:'l_scarlett'},{driver:'valet'},{driver:'f_m3'},{driver:'f_m7'},{driver:'f_w3'},{driver:'f_w5'}],
- kerb:[{mesh:'tourer'}],
+ kerb:[{mesh:'gransport'}],
  stop:RS.stop,
  corner:800,half:s=>halfR(s),startX:1.5,fog:170,sight:17,checkpoints:[700,RS.t0,RS.t1,3360],
  sections:[[0,'Orpheus'],[200,'Canal Street'],[670,'Carrier Way'],[1100,'Refinery Road'],[RS.t0,'The Coal Road Tunnel'],[RS.t1,'North Yard'],[2700,'Container Terminal 5'],[3430,'Slip Road'],[3640,'Kessler Street'],[4205,'Union Street'],[4340,'City Hall']],

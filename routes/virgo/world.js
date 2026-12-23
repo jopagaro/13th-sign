@@ -4,94 +4,66 @@
 // downtown (street.js) instead of Kessler Street; the school end is Going Home's, metre for metre. The talk before it and the gates after it are story.js.
 // She does not wait (DUEL): the better driver gets home first.
 const DUEL={free:-1e4,pace:.925,mercy:0,chase:.25,memory:10,script:[[0,0],[1e5,0]]};
-const ROUTE={id:'virgo',title:'VIRGO',place:'Marlowe Street',when:'S U N D A Y    1 : 3 5   A M',length:5882,mode:'race',music:.85,people:true,rider:true,sky:'night',
+const ROUTE={id:'virgo',title:'VIRGO',place:'Marlowe Street',when:'S U N D A Y    1 : 3 5   A M',length:7270,mode:'race',music:.85,people:true,rider:true,sky:'night',
  half:s=>roadLimit(s),startX:5.6,corner:640,fog:130,flyby:4.2,
  opponents:[{name:'Vera',kind:'bike',mesh:'996',duel:DUEL,grid:[-3.2,2.3],lane:.6}],
  // the cars at Altair's kerb (street.js KERB) and who is in them; on foot (castkit/race.py): Eli with the tie off, Vera in her riding jacket, Alexander at the door
- cars:[{driver:'eliopen'},{mesh:'aria'},{mesh:'tourer'},{mesh:'v10'}],walkers:[{driver:'w_eliopen'},{driver:'w_vera'},{driver:'w_alexnight'}],
- checkpoints:[1090,2480,3050,4146,5480],tunnels:[[2480,2760],[2850,3050]],
- sections:[[-200,'Marlowe Street'],[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2170,'Headland Road'],[2480,'Blackwood Tunnels'],[3050,'Blackwood Pass'],[5480,'Redwood Academy']],
- traffic:{density:.08,lanes:[[-2.4,-1],[2.4,1]],speed:[15,19],from:700,to:5000,kinds:['saloon','offroad','taxi']},
+ cars:[{driver:'eliopen'},{mesh:'aria'},{mesh:'tourer'},{mesh:'v10'},{mesh:'murci'},{mesh:'fordgt'},{mesh:'vanquish'}],walkers:[{driver:'w_eliopen'},{driver:'w_vera'},{driver:'w_alexnight'}],
+ checkpoints:[1090,2540,3640,5150,6868],tunnels:[[2540,2980],[3110,3640]],   // the road home is Keep Up's, backwards (../going-home/kroad.js)
+ sections:[[-200,'Marlowe Street'],[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2380,'Ascension Head'],[2540,'Mountain Tunnel No. 2'],[2980,'Widow Gorge'],[3110,'Mountain Tunnel No. 1'],[3640,'Blackwood Pass'],[3930,'The Giants'],[4620,'Lantern Point'],[5150,'Widow Creek'],[5598,'Raven Cut'],[5855,'Blackwood Pass'],[6820,'Redwood Academy']],
+ traffic:{density:.08,lanes:[[-2.4,-1],[2.4,1]],speed:[15,19],from:700,to:6400,kinds:['saloon','offroad','taxi']},
  failText:'SHE GOT HOME FIRST',winText:'Home first'
 };
-const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=6020,seaZ=-5;   // the flag in the Lodge Gate (M.lodge + 2: the car is through the piers); the road runs on into the car park
+// The road home is Keep Up's road driven backwards (../going-home/kroad.js: Keep Up's own code and drawing), from the foot of the bridge's city ramp, where Marlowe
+// Street runs into it, to the Lodge Gate: the ramp, the Ascension Bridge, Ascension Head, the two tunnels, the pass, Summit Gas, the lane. J is this
+// road's metre at the join, KJ Keep Up's; Keep Up's metre ku is this road's s = J + KJ - ku. Before J the road is this road's own (Marlowe Street, street.js).
+const J=520,KJ=KROAD.KX.j,kuOf=s=>J+KJ-s,sOfKu=ku=>J+KJ-ku;
+const finish=ROUTE.length,track=[],roadStart=-160,trackEnd=sOfKu(-148),seaZ=-5;   // the flag in the Lodge Gate (M.lodge + 2: the car is through the piers); the road runs on into the car park
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 // Fixed lattice noise. Nothing here uses the shared random stream.
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
-// Section marks, metres along the road
-// gate: the Academy gates (Keep Up's s 392); lodge: the Lodge Gate, campus (0, -57), 400 m on up the lane (Keep Up's start line is 8 m short of it)
-const M={ramp:520,deck:1090,towerA:1250,towerB:2010,land:2170,toll:2226,tun1:[2480,2760],tun2:[2850,3050],pass:3050,gate:5480,lodge:5880};
+// Section marks, metres along the road (Keep Up's: ramp 6200, deck 6170 to 4880, towers 5900 and 5150, tunnel No. 2 4720 to 4280, No. 1 4150 to 3620,
+// the Academy gates 392, the Lodge Gate -8). gate: the Academy gates; lodge: the Lodge Gate, campus (0, -57)
+const M={ramp:J,deck:sOfKu(6170),towerA:sOfKu(5900),towerB:sOfKu(5150),land:sOfKu(4880),tun1:[sOfKu(4720),sOfKu(4280)],tun2:[sOfKu(4150),sOfKu(3620)],pass:sOfKu(3620),gate:sOfKu(392),lodge:sOfKu(-8)};
 const inTunnel=s=>s>=M.tun1[0]&&s<M.tun1[1]||s>=M.tun2[0]&&s<M.tun2[1];
-// Bends: [start, end, change of heading]. Positive turns right.
-const turns=[[110,250,.2],[290,430,-.2],[600,930,-1.5708],
- [2200,2430,.8],[2520,2740,-.55],[2860,3040,.5],
- [3090,3230,-.62],[3250,3410,.78],[3470,3572,2.72],[3640,3780,-.52],[3810,3950,.46],[4040,4146,-2.84],
- [4220,4360,.56],[4385,4520,-.62],[4640,4742,2.62],[4820,4980,-.72],[5020,5200,.52],[5230,5400,-.46],
- [5522,5662,.5934],[5682,5802,-.384]];   // the lane: Keep Up's first two bends the other way round (22 and -34 degrees), then straight into the car park
-const hairpins=[[3470,3572,1],[4040,4146,-1],[4640,4742,1]];
+// Kessler Street's two slight bends: [start, end, change of heading]. Positive turns right.
+const turns=[[110,250,.2],[290,430,-.2]];
+const hairpins=[];
 const table=T=>s=>{for(let i=1;i<T.length;i++)if(s<=T[i][0]){let [a,p]=T[i-1],[b,q]=T[i];return s<=a?p:mix(p,q,sm(a,b,s))}return T[T.length-1][1]};
+// Keep Up's line runs 1 m off the Lodge Gate's axis (../keep-up/academy.js: the gate axis is Keep Up's road x = -1); this road's line eases over to it
+// through the lane's bends, so that from 78 m short of the gate campus (X, Y) is road (s = M.lodge + 57 + Y, x = X), as the arrival wants
+const XS=ku=>1-sm(70,200,ku);
+// Keep Up's line, run on straight past its own end into the car park
+const kLine=(ku,x)=>ku>=-60?KROAD.kAt(ku,x):add(KROAD.kAt(-60,x),[0,ku+60,0]);
 const hd=[],hz=[];
 {const bend=t=>{t=clamp(t);const f=.28;return t<f?t*t/(2*f*(1-f)):t<1-f?(t-f/2)/(1-f):1-(1-t)*(1-t)/(2*f*(1-f))};
- const pts=[[-400,0],[520,0],[1090,38],[1630,50],[2170,42],[2480,53],[3050,71],[3500,108],[3950,145],[4110,144.5],[4700,206],[5200,246],[5480,258],[5812,264],[6300,264]];   // the lane climbs as Keep Up's falls, level for the last 70 m and the car park
- const raw=s=>{for(let i=1;i<pts.length;i++)if(s<=pts[i][0]){let [a,p]=pts[i-1],[b,q]=pts[i];return mix(p,q,clamp((s-a)/(b-a)))}return pts[pts.length-1][1]};
- for(let j=roadStart-4;j<=trackEnd+4;j++){
-  let h=0;for(let [a,b,y] of turns)h+=y*bend((j-a)/(b-a));hd.push(h);
-  let z=0,w=0;for(let d=-60;d<=60;d+=4){let k=1-abs(d)/64;z+=raw(j+d)*k;w+=k}hz.push(z/w)
- }}
+ for(let j=roadStart-4;j<=J+4;j++){let h=0;for(let [a,b,y] of turns)h+=y*bend((j-a)/(b-a));hd.push(h);hz.push(0)}}
 const tab=(T,s)=>{let u=clamp(s-roadStart+4,0,T.length-1.001),i=floor(u);return mix(T[i],T[i+1],u-i)};
 const heading=s=>tab(hd,s),height=s=>tab(hz,s);
 // Slope of the road, rise over run. The car feels it (uphill() below).
 const grade=s=>(height(s+1)-height(s-1))*.5;
-{let tx=0,ty=roadStart;for(let j=roadStart;j<=trackEnd;j++){track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
- let o=track[-roadStart].slice();for(let p of track){p[0]-=o[0];p[1]-=o[1]}}
+{let tx=0,ty=roadStart;for(let j=roadStart;j<=J;j++){track.push([tx,ty,0]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
+ let o=track[-roadStart].slice();for(let p of track){p[0]-=o[0];p[1]-=o[1]}
+ // Keep Up's road from the join on, in this road's world
+ KROAD.place(track[J-roadStart],heading(J));
+ const P=[];for(let j=J+1;j<=trackEnd+5;j++){const ku=kuOf(j);P.push(KROAD.toS(kLine(ku,-XS(ku))))}
+ for(let i=0;i<P.length&&J+1+i<=trackEnd;i++)track.push(P[i]);
+ hd.length=hz.length=J+1-(roadStart-4);let last=hd[hd.length-1];
+ for(let i=0;i<P.length-1;i++){const a=i?P[i-1]:track[J-roadStart],b=P[i+1];let h=atan2(b[0]-a[0],b[1]-a[1]);while(h-last>PI)h-=TAU;while(h-last<-PI)h+=TAU;hd.push(h);hz.push(P[i][2]);last=h}}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan(grade(s)))));
-// How far the car's centre may go, and where the paved surface ends: street, approach, four-lane deck, two-lane pass, drive, lane.
-const roadLimit=table([[-400,6],[500,6],[590,4.1],[980,4.1],[1085,7.4],[2180,7.4],[2330,4.61],[5881,4.61],[5884,14],[6300,14]]);
-const roadWide=table([[-400,7.4],[500,7.4],[590,5.35],[980,5.35],[1085,8.65],[2180,8.65],[2330,6.2],[5852,6.2],[5870,11.2],[6300,11.2]]);   // the lane widens to the Lodge Gate apron, as Keep Up's does
-// The campus (../../docs/CAMPUS.md: x east, y north, z up, metres from the armillary sphere in the quad) on this road: the Lodge Gate (0, -57) at M.lodge,
-// campus north along the road. From 78 m short of the gate the road is straight, so there campus (X, Y) is road (s = M.lodge + 57 + Y, x = X).
-const CAMPUS=(()=>{const o=at(M.lodge),h=heading(M.lodge);return {o,h,f:[sin(h),cos(h)],r:[cos(h),-sin(h)]}})();
-const campusAt=(X,Y,Z=0)=>{const {o,f,r}=CAMPUS,a=Y+57;return [o[0]+f[0]*a+r[0]*X,o[1]+f[1]*a+r[1]*X,o[2]+Z]};
-const toCampus=(x,y)=>{const {o,f,r}=CAMPUS,dx=x-o[0],dy=y-o[1];return [dx*r[0]+dy*r[1],dx*f[0]+dy*f[1]-57]};
+// How far the car's centre may go, and where the paved surface ends: Kessler Street, then Keep Up's own widths (ramp, four-lane deck, two-lane
+// pass, lane), the lane widening to the Lodge Gate apron
+const ownLimit=table([[-400,6],[J-90,6],[J,KROAD.half(KJ)]]),ownWide=table([[-400,7.4],[J-90,7.4],[J,KROAD.paved(KJ)]]);
+const roadLimit=s=>s<=J?ownLimit(s):mix(KROAD.half(max(0,kuOf(s))),14,sm(M.lodge-1,M.lodge+2,s));
+const roadWide=s=>s<=J?ownWide(s):KROAD.paved(max(-8,kuOf(s)));
+// The campus (../../docs/CAMPUS.md: x east, y north, z up, metres from the armillary sphere in the quad), where Keep Up has it: Keep Up's road
+// (x, y) = (-1 - X, -65 - Y) (../keep-up/academy.js), taken into this road's world.
+const campusAt=(X,Y,Z=0)=>KROAD.toS([-1-X,-65-Y,Z]);
+const toCampus=(x,y)=>{const p=KROAD.toK([x,y,0]);return [-1-p[0],-65-p[1]]};
+const CAMPUS=(()=>{const o=campusAt(0,-57),h=heading(M.lodge);return {o,h,f:[sin(h),cos(h)],r:[cos(h),-sin(h)]}})();
 const campus=campusAt(0,0);
-// ---------- the mountain ----------
-// A tilted plane fitted to the road, bent so that the road always lies on it, with the ridge over the tunnels and a shore on the bay side.
-const spine=[];for(let s=M.land+6;s<=trackEnd;s+=6)spine.push([...at(s),s]);
-const plane=(()=>{let n=0,c=[0,0,0],xx=0,xy=0,yy=0,xz=0,yz=0;for(const p of spine){if(p[3]<3050)continue;n++;for(let i=0;i<3;i++)c[i]+=p[i]}c=c.map(v=>v/n);
- for(const p of spine){if(p[3]<3050)continue;const [x,y,z]=sub(p.slice(0,3),c);xx+=x*x;xy+=x*y;yy+=y*y;xz+=x*z;yz+=y*z}
- const D=xx*yy-xy*xy,a=(xz*yy-yz*xy)/D,b=(yz*xx-xz*xy)/D;return (x,y)=>c[2]+a*(x-c[0])+b*(y-c[1])})();
-const shoreX=y=>-1398+560*sm(1000,1900,y)-260*sm(760,300,y)+46*(vn(y*.011,3)-.5);
-// Nearest point of the road: [distance, s, side]
-function nearRoad(x,y){let b=1e9,k=0;for(let i=0;i<spine.length;i++){const p=spine[i],d=(p[0]-x)**2+(p[1]-y)**2;if(d<b)b=d,k=i}
- const p=spine[k],s0=p[3],h=heading(s0),dx=x-p[0],dy=y-p[1],along=dx*sin(h)+dy*cos(h),s=clamp(s0+clamp(along,-4,4),M.land,trackEnd),c=at(s),e=dx*cos(h)-dy*sin(h);
- return [hypot(x-c[0],y-c[1]),s,e<0?-1:1]}
-const cutReach=x=>4+clamp((abs(x)-8)*2.6,0,62);
-// The ridge the two bores go through: metres above the road, with a V-shaped cutting at every portal and a ravine between them
-function ridge(s,x){const a=abs(x),[A,B]=M.tun1,[C,D]=M.tun2;let d=max(min(s-A,B-s),min(s-C,D-s))+cutReach(x);
- if(d<=0)return 0;
- let n=(vn(s*.045+7,x*.045)-.5)*20+(vn(s*.16,x*.16+3)-.5)*6,crag=(vn(s*.43+1,x*.43)-.5)*3.4;
- return max(0,(10*(1-exp(-d/3.5))+50*sin(min(d,105)/105*PI/2))*(1-.8*sm(110,230,a))+n*sm(5,28,d)+crag*sm(1,6,d)*sm(8.5,11,a+max(0,d-9)))}
-function ground(x,y,rough=1){
- const [d,s,e]=nearRoad(x,y);let r=0,w=0;
- for(let i=0;i<spine.length;i+=2){const p=spine[i],q=1/((p[0]-x)**2+(p[1]-y)**2+30)**1.6;if(p.r===undefined)p.r=p[2]-plane(p[0],p[1]);r+=p.r*q;w+=q}
- const c=at(s),zr=c[2],W=roadWide(s),base=plane(x,y);
- let h=base+r/w,up=h-zr,n=(vn(x*.012,y*.012)-.5)*34*sm(40,190,d)+(vn(x*.045+9,y*.045)-.5)*9*sm(12,50,d)+(vn(x*.19,y*.19+4)-.5)*2.6*sm(W+1,W+9,d)*rough;
- // beside the road the natural slope is cut into a bank on the high side and drops off on the low side
- const cut=up>0?2.6*sm(W+.8,W+4.5,d)*clamp(up*.8):-2.4*sm(W+1.6,W+7,d)*clamp(-up*.8);
- h=mix(zr-.06,h+cut+n,sm(W+.4,W+14,d));
- const R=s>M.tun1[0]-70&&s<M.tun2[1]+70?ridge(s,e*d):0;if(R>0)h=max(h,zr-1.2+R);
- // the outer slope falls clear of the sight line at the open views
- if(s<5100&&(e>0||d>60)&&d>W+3)for(const [p,hi,lo,sl] of openViews()){if(!sl)break;const dx=x-p[0],dy=y-p[1],q=hypot(dx,dy),a=atan2(dx,dy);if(q<1400&&a<hi+1&&a>lo-1)h=mix(h,min(h,p[2]-3-.125*q+q*1.1*max(0,a-hi,lo-a)),sm(W+3,W+12,d)*sm(1400,1000,q))}
- // the Academy (school.js): a little under the lawns either side of the lane, laid as Keep Up lays them; level under the campus and its forest floor;
- // and Summit Gas's yard cut into the slope
- {const sK=M.lodge-8-s,lz=zr+1.4*sm(20,70,d)+(vn(sK*.03-e*7,d*.05)-.5)*1.6*sm(14,40,d)-.4;h=mix(h,lz,sm(M.lodge-444,M.lodge-428,s)*sm(112,88,d)*sm(W-1,W+4,d));
-  const c=toCampus(x,y),out=hypot(max(0,abs(c[0])-64),max(0,-62-c[1],c[1]-64));h=mix(h,CAMPUS.o[2]-.3,sm(44,0,out));
-  if(gasSide(s,e))h=mix(h,min(h,min(zr,height(M.lodge-553))-1.2),sm(56,46,d))}
- const sh=shoreX(y)-x,near=sm(60,16,d);
- return max(seaZ-7,min(h,mix(seaZ+1+sh*.62+(vn(x*.05,y*.05)-.5)*12,h,max(near*sm(-14,-2,sh),sm(90,220,sh)))))
-}
 const skyline=[330,1180];// middle of downtown Port Aurelia, seen from the street, the approach and the pass
 // ---------- surfaces ----------
 const NL=12,N1=v=>Number(v).toFixed(3);
@@ -283,7 +255,12 @@ const chunks=[],beacons=[],dots=[],banks=[],parked=[];
 // ---------- build ----------
 function buildRoad(){
  let a=[];
+ // This road's own pieces stop at the join: past it (YJ on, this road's y there) the world is Keep Up's (kroad.js). A big quad over the line
+ // (the water, the ground of the town) is cut back to it; anything smaller whose middle is past it is left out.
+ const YJ=at(J)[1]-KROAD.KX.cut,mine=p=>p[1]<YJ,cut=p=>p[1]<YJ?p:[p[0],YJ,p[2]];
  const q=(A,B,C,D,col,k=0,uv=[0,0,1,1])=>{const [x,y,r,b]=uv;
+  if(!mine([(A[0]+B[0]+C[0]+D[0])/4,(A[1]+B[1]+C[1]+D[1])/4])){if(max(A[1],B[1],C[1],D[1])-min(A[1],B[1],C[1],D[1])<60||min(A[1],B[1],C[1],D[1])>=YJ)return}
+  A=cut(A);B=cut(B);C=cut(C);D=cut(D);
   for(const [w,u,v] of [[A,x,y],[B,r,y],[C,r,b],[A,x,y],[C,r,b],[D,x,b]])a.push(w[0],w[1],w[2],u,v,col[0],col[1],col[2],k)};
  // closes the geometry so far into one draw; `view` is how far away it is still worth drawing
  function put(view=300){if(!a.length)return;let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=9)for(let j=0;j<3;j++){let v=a[i+j];if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v}
@@ -291,12 +268,17 @@ function buildRoad(){
   chunks.push({vao,n:a.length/9,c:mul(add(lo,hi),.5),r:hypot(...sub(hi,lo))*.5,view});gl.bindVertexArray(null);a=[]}
  const K=kit(q);K.put=put;K.raw=(w,u,v,c,k)=>a.push(w[0],w[1],w[2],u,v,c[0],c[1],c[2],k);
  city(K);
- for(let s0=roadStart+4;s0<trackEnd-2;s0+=60){
-  for(let s=s0;s<min(s0+60,trackEnd-2);s+=2)roadside(K,s);
-  put(s0<1000?420:s0<2300?1500:420)}
- bridge(K);put(5000);
- mountain(K);
+ for(let s0=roadStart+4;s0<J;s0+=60){
+  for(let s=s0;s<min(s0+60,J);s+=2)roadside(K,s);
+  put(420)}
  landmarksAlong(K);
+ // what the town and Kessler Street left past the join: its lights, its fog sheets and its lamps
+ for(const L of [dots,banks,beacons]){const keep=L.filter((d,i)=>L===dots&&i===0||mine(L===dots?d:L===banks?d[0][0]:d.p));L.length=0;L.push(...keep)}
+ // Keep Up's road, Keep Up's own: from the ramp to the Lodge Gate (kroad.js); the cars it parks (Summit Gas, the car park) stand on this road
+ const info=KROAD.build();if(testing)console.log('kroad',JSON.stringify(info));
+ for(const c of KROAD.cars){let s=0,b=1e18;for(let i=0;i<track.length;i+=3){const d=(track[i][0]-c.p[0])**2+(track[i][1]-c.p[1])**2;if(d<b){b=d;s=i+roadStart}}HOME_CARS.push({...c,s})}
+ // Briggs's torch along the top floor of North Hall, the boys' house: the windows at its south end, over the car park's west wall
+ torchPath=[campusAt(-31.8,-20.06,8.95),campusAt(-24.6,-20.06,8.95)];
  hooks()
 }
 // The paved surface and whatever runs along its edge.
@@ -340,7 +322,7 @@ function roadside(K,s){
   }}
 }
 // ---------- every frame ----------
-const secFog=table([[-400,0],[520,0],[900,1],[1120,2],[2130,2],[2300,3],[2470,3],[2492,4],[3036,4],[3056,5],[5400,5],[5520,6],[9999,6]]);
+const secFog=table([[-400,0],[J-60,0],[J+200,1],[J+600,2],[9999,2]]);   // this road's own pieces: Marlowe Street's air, then the town seen from the ramp and the bridge
 //              street               approach            bridge              headland           tunnel             pass               Academy
 const FOGC=[[.075,.07,.1],[.07,.078,.118],[.083,.1,.152],[.066,.083,.125],[.09,.06,.032],[.05,.068,.098],[.058,.07,.108]];
 const FOGD=[[10,230],[14,420],[30,1100],[12,300],[10,230],[9,185],[16,560]];
@@ -349,11 +331,13 @@ const FARD=[2600,3000,3400,3000,2600,4600,4600];
 const mixSec=(T,u)=>{const i=min(floor(u),T.length-2),f=u-i;return Array.isArray(T[0])?lerp(T[i],T[i+1],f):mix(T[i],T[i+1],f)};
 function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const u0=secFog(s),fogc=mixSec(FOGC,u0),fd=mixSec(FOGD,u0),amb=mixSec(AMBC,u0),far=mixSec(FARD,u0),tnl=tunnelAt(s,(a,b)=>sm(a-10,a+14,s)*(1-sm(b-30,b+2,s)));
- torch(t);nightSky(s,fogc,tnl);
+ // Keep Up's sky, its wet-road mirror and all of its road (kroad.js), the car on it backwards; then this road's own pieces over it
+ {const ku=kuOf(s),on=lampsOn(s)*CARLAMP.on;KROAD.frame(ku,-(x+(s>J?XS(ku):0)),yaw,-1e4,0,0,on>.999?max(t,11.1):10.6+.44*on,brake);if(!warmed&&KROAD.ready){warmed=true;KROAD.warm()}}
+ torch(t);
  const u=use(envPr,['road','forest','bark','signs','hall']);
  const on=lampsOn(s)*CARLAMP.on;
  gl.uniform4f(u.car,x,s,yaw,on);gl.uniform1f(u.brake,brake);gl.uniform1f(u.time,t);
- gl.uniform3fv(u.amb,amb);gl.uniform3fv(u.fogc,fogc);gl.uniform4f(u.fogd,fd[0],fd[1],.75*sm(3040,3120,s)*(1-sm(5440,5520,s))+.5*sm(1080,1140,s)*(1-sm(2150,2250,s)),far);
+ gl.uniform3fv(u.amb,amb);gl.uniform3fv(u.fogc,fogc);gl.uniform4f(u.fogd,fd[0],fd[1],0,far);
  const H=heading(s)+yaw,p=at(s+1.9,x,.72),dir=unit([sin(H),cos(H),grade(s)-.015]);gl.uniform3fv(u.hp,p);gl.uniform3fv(u.hdir,dir);
  // the lamps that matter here: nearest first, fading in and out at the edge of their reach
  const mid=parkingHome()?campusAt(-6,-44,4):at(s+22,0,4),near=[];for(const l of beacons)if(l.l&&abs(l.s-s)<150){const d=hypot(...sub(l.p,mid));if(d<84)near.push([d,l])}
@@ -366,7 +350,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  gl.bindVertexArray(null);drawAltairDoor();
  drawParked(s,t);if(typeof drawPeople==='function')drawPeople(t,[fd[1],...fogc],amb);drawDots(tnl);drawBanks(s,t,fogc,tnl)
 }
-let testFree=false;
+let testFree=false,warmed=false;
 // Eli kills the head lamps before the Lodge, where the porter sits up all night
 const lampsOn=s=>1-sm(M.lodge-112,M.lodge-98,s);   // Virgo: "Lights off. Briggs walks the gate." The last hundred yards with the lamps out
 // the same for the glass of the Porsche's head lamps. racekit's car shader lights that glass whatever happens (engine.js, k==7); a kit that reads
@@ -403,7 +387,7 @@ let dotVao,dotN=0;
 function drawDots(tn){
  if(!dotVao){dotVao=gl.createVertexArray();gl.bindVertexArray(dotVao);dotVao.buf=buff(new Float32Array(dots.flat()));attr(0,3,gl.FLOAT,32,0);attr(1,3,gl.FLOAT,32,12);attr(2,2,gl.FLOAT,32,24);dotN=dots.length}
  if(tn>.98)return;
- const u=use(dotPr);gl.uniform1f(u.px,scene.height*.5*focus);gl.uniform1f(u.a,1-tn);gl.uniform1f(u.gain,1+1.5*sm(3080,3600,r.s));gl.uniform1f(u.time,clock||0);
+ const u=use(dotPr);gl.uniform1f(u.px,scene.height*.5*focus);gl.uniform1f(u.a,1-tn);gl.uniform1f(u.gain,1+1.5*sm(M.pass,M.pass+500,r.s));gl.uniform1f(u.time,clock||0);
  gl.bindVertexArray(dotVao);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,dotN);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)
 }
 // Fog you can see: sheets lying on the bay and slow veils across the pass. [corner points, uv, strength, kind]
@@ -438,13 +422,13 @@ function drawParked(s,t){
 }
 // ---------- what this road adds to the kit while it runs ----------
 // Wrapped from outside so that racekit stays untouched: the climb, the few other cars, Vera at the gate, the roll-in at the end. story.js wraps these again.
-const meet=[['taxi',60,70,1,14],['offroad',1180,330,-1,21],['saloon',1480,150,1,19],['saloon',2380,300,-1,18],['offroad',3600,230,-1,15],['saloon',4190,250,-1,15]];// mesh, when Eli passes, metres ahead, direction, speed
+const meet=[['taxi',60,70,1,14],['offroad',1180,330,-1,21],['saloon',1480,150,1,19],['saloon',2120,300,-1,18],['offroad',3700,230,-1,15],['saloon',4460,250,-1,15]];// mesh, when Eli passes, metres ahead, direction, speed
 function hooks(){
  const step=raceStep,view=camera;
  raceStep=(r,h,a)=>{
   if(!r.due){r.due=0;for(const e of r.tr){e.s=1e5;e.u=0;e.v=0}}
   while(r.due<min(meet.length,r.tr.length)&&r.s>=meet[r.due][1]){const [m,,d,dir,v]=meet[r.due],e=r.tr[r.due++];Object.assign(e,{mesh:m,paint:m==='taxi'?null:PAINTS[r.due%2?'silver':'navy'],dir,u:v,v:dir*v,s:r.s+d,hit:0,y:0,lane:dir*roadLimit(r.s+d)*.52});e.x=e.lane}
-  for(const e of r.tr)if(e.s<9e4){e.lane=e.dir*min(5.4,roadLimit(e.s)*(e.s<520?.45:.54));if(e.s<r.s-250||e.s>5330||e.s<40){e.s=1e5;e.u=e.v=0}}else{e.s=1e5;e.v=0}
+  for(const e of r.tr)if(e.s<9e4){e.lane=e.dir*min(5.4,roadLimit(e.s)*(e.s<520?.45:.54));if(e.s<r.s-250||e.s>M.gate-150||e.s<40){e.s=1e5;e.u=e.v=0}}else{e.s=1e5;e.v=0}
   if(!r.end)a=gateBrake(r,a);step(r,h,a);veraGate(r,h);
   if(!r.arr)gateLine(r,h);
   if(r.end>0&&(!r.fail||inRun()))arrive(r,h);   // in the story he drives home whoever won
@@ -466,11 +450,22 @@ const VSTOP=[4.2,-46.6];
 function veraGate(r,h){
  const o=r.o&&r.o[0];if(!o)return;
  if(!r.end){const cap=sqrt(GATE.v**2+2*GATE.b*max(0,finish-o.s));if(o.s>M.lodge-260&&o.v>cap){o.v=max(cap,o.v-h*12);o.br=1}
-  const w=mix(4.6,GATE.x,sm(M.lodge-75,M.lodge-12,o.s));if(abs(o.x)>w)o.x=sign(o.x)*max(w,abs(o.x)-h*max(1.2,(abs(o.x)-w)*6));return}
- // past the flag (whoever crossed first): she rolls in at walking pace to her stop
- const stopS=M.lodge+57+VSTOP[1],left=stopS-o.s,vt=min(o.s<M.lodge?6:5,sqrt(max(0,2*2.2*max(0,left-.05))));
- o.v=o.v>vt?max(vt,o.v-h*8):min(vt,o.v+h*2);if(left<.04||o.parked){o.v=0;o.parked=1}
- o.s=min(stopS,o.s);o.x=ease(o.x,o.s<M.lodge+1?0:VSTOP[0],o.s<M.lodge+1?3:1.4,h);o.y=ease(o.y,o.v>.3?0:-.35,3,h);o.lean=ease(o.lean,0,4,h);o.br=o.v<vt+.2?+(left<6):1}
+  const w=mix(4.6,GATE.x,sm(M.lodge-75,M.lodge-12,o.s));if(abs(o.x)>w)o.x=sign(o.x)*max(w,abs(o.x)-h*max(1.2,(abs(o.x)-w)*6));
+  // motion-cars: squeezed in to the gate's line, she steers there: the bike pointed the way it actually goes (it slid across 20 degrees off its nose)
+  if(o.s>M.lodge-90&&o.gx!==undefined&&h>0)o.y=ease(o.y,atan2((o.x-o.gx)/h,max(3,o.v)),9,h);o.gx=o.x;return}
+ // past the flag (whoever crossed first): she rolls in at walking pace to her stop.
+ // motion-cars: on one line through the gate and across to the right of the turning circle, the bike turned back a little to the left over the
+ // last metres so it stops at the angle it stands at (it used to stop, then turn 20 degrees on the spot), her bars turned for it, the wheels
+ // rolled by the distance (routes/shared/carpath.js; the kit draws the bars and wheels: storyHooks' fleet below)
+ const stopS=M.lodge+57+VSTOP[1];
+ if(!o.vin){const P=[[o.s,o.x],...[[M.lodge+1,0],[M.lodge+5,1.9],[stopS-3.4,VSTOP[0]+.35]].filter(p=>p[0]>o.s+1.5),[stopS,VSTOP[0]]];
+  o.vin=CARPATH.manoeuvre([{pts:P,top:d=>o.s+d<M.lodge?6:5,brake:2.2,lat:1.8,end:-.35}],{s:o.s,x:o.x,a:o.y||0,v:o.v,odo:o.s},{wb:1.43,maxSteer:2.8,rate:9,holdBrake:2})}
+ const Q=CARPATH.step(o.vin,h);Object.assign(o,{s:Q.s,x:Q.x,y:Q.a,v:Q.v,cpSteer:Q.steer,odo:Q.odo,br:Q.brake||+(stopS-Q.s<6)});if(Q.done){o.v=0;o.parked=1}
+ o.lean=ease(o.lean,Q.v>1.5?clamp(Q.lat*.1,-.3,.3):0,4,h)}
+// motion-cars: Vera's Ducati as the story moves it (out to the grid, in at the end): the bars turned as she steers, the wheels rolled by the distance
+// it goes, backwards too (o.cpSteer, o.odo)
+{const fl=fleet;fleet=(t,S_,F,racing,yaw)=>{fl(t,S_,F,racing,yaw);const o=S_&&S_.o&&S_.o[0];if(!o||o.odo===undefined||typeof BIKE!=='object')return;
+ for(const e of fleetList)if(e.k==='bike'&&e.rider===o.d.name&&e.P){e.P=BIKE.rival(t,o.odo,o.v,o.lean||0,o.br||0);if(o.cpSteer)e.P[23]=mm(e.P[23],rz(-o.cpSteer*.23));e.s=o.odo;e.steer=o.cpSteer||0}}}
 // ---------- the arrival ----------
 // The flag is in the Lodge Gate. On the straight before it Eli brakes for the gate whatever the player does (gateBrake), and lines up between the piers
 // (gateLine); his lamps go off 30 m short of it. Past the flag he rolls on at walking pace, pulls up past
@@ -499,8 +494,8 @@ function arrive(r,h){
   // forward: brake to walking pace for the gate, through it on the lane's line, then across to the right of the turning circle and stop
   const left=sStop-A.s,vt=min(sqrt(1.4**2+2*2.4*max(0,left-.15)),sqrt(5.5**2+2*6.2*max(0,M.lodge-2-A.s)));
   A.v=A.v>vt?max(vt,A.v-h*9.5):A.v<9?min(vt,A.v+h*2.5):A.v;   // coasts (a crawl picks up to a steady 9 m/s), brakes as late as is comfortable
-  const ds=A.v*h,x0=A.x;A.s+=ds;A.e*=exp(-ds/7);A.x=(A.s<M.lodge+1?0:ARRIVE.stop[0]*sm(M.lodge+1,M.lodge+10,A.s))+A.e;if(ds>1e-4)A.yaw=ease(A.yaw,atan2(A.x-x0,ds),12,h);
-  r.brake=A.v>vt+.3||left<5?1:0;r.turn=0;
+  const ds=A.v*h,x0=A.x;A.s+=ds;A.odo=(A.odo??A.s)+ds;A.e*=exp(-ds/7);A.x=(A.s<M.lodge+1?0:ARRIVE.stop[0]*sm(M.lodge+1,M.lodge+10,A.s))+A.e;const y0=A.yaw;if(ds>1e-4)A.yaw=ease(A.yaw,atan2(A.x-x0,ds),12,h);
+  r.brake=A.v>vt+.3||left<5?1:0;r.turn=ds>1e-3?clamp(atan(2.35*(A.yaw-y0)/ds)/.23,-1.8,1.8):r.turn||0;   // motion-cars: the wheels steered for the line it takes
   if(left<.12||left<.6&&A.v<.3){A.ph=1;A.t=0;A.s=sStop;A.v=0}
   X=A.x;Y=A.s-M.lodge-57;H=A.yaw;v=A.v;
  }
@@ -510,11 +505,16 @@ function arrive(r,h){
   if(A.ph===1&&u>0)A.ph=2;if(A.ph===2&&u>=1)A.ph=3;
   if(d<arc){const th=-d/R;X=ARRIVE.turn[0]+R*cos(th);Y=ARRIVE.turn[1]+R*sin(th);H=-th}else{X=ARRIVE.turn[0]-(d-arc);Y=ARRIVE.turn[1]-R;H=PI/2}
   if(A.ph===1){const q=sm(0,ARRIVE.wait,A.t);X=mix(A.x,X,q);H=mix(A.yaw,H,q)}
-  v=L*6*u*(1-u)/T;r.turn=A.ph===2&&d<arc?-.85:0;
+  v=L*6*u*(1-u)/T;
+  // motion-cars: the wheels on the lock the quarter circle takes (5.3 m: 1.8 of the kit's steer, it showed 0.85), wound on while he stands at
+  // the stop, off as the arc runs out into the straight; the wheels rolled backwards by the distance (they stood still while the car went
+  // across the road's line into the row)
+  {const lock=-atan(2.35/R)/.23,want=A.ph===1?lock*sm(.1,ARRIVE.wait,A.t):d<arc-.5?lock:d<arc+.3?lock*(1-sm(arc-.5,arc+.3,d)):0;A.turn=ease(A.turn??0,want,9,h);r.turn=A.turn;
+   if(A.ph>=2)A.odo=(A.odo??A.s)-max(0,d-(A.dl??0));A.dl=d}
   r.brake=A.ph===2?.3:A.t-ARRIVE.wait-T<1.2?1:0;
   arriveCam=A;A.w=sm(0,1,clamp(A.t/(ARRIVE.wait+T*.96)));
  }
- A.X=X;A.Y=Y;r.s=M.lodge+57+Y;r.x=X;r.yaw=H;r.v=v;r.vel=0;r.damage=0;r.skid=0;
+ A.X=X;A.Y=Y;r.s=M.lodge+57+Y;r.x=X;r.yaw=H;r.v=v;r.vel=0;r.damage=0;r.skid=0;if(A.odo!==undefined)CARPATH.wheels(A.ph===3&&A.t-ARRIVE.wait-ARRIVE.back>1.5?null:A.odo);
  r.still=A.ph===3?(r.still||0)+h:0;
  if(!(r.still>.9))r.end=min(r.end,ARRIVE.hold)
 }

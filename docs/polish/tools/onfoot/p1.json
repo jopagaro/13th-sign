@@ -1,0 +1,3 @@
+[{"url":"opening/The-13th-Sign-Opening.html#alone&m=friday&s=classroom","wait":6000,
+ "setup":"(()=>{const s=active.scene,p=s.player;return {act:active.name,scenes:Object.keys(scenes),p:[p.x,p.y,p.z,p.h],cam:s.camera(),look:LOOK&&LOOK.id}})()",
+ "shots":[{"name":"probe-classroom-default"}]}]

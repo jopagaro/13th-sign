@@ -40,7 +40,11 @@ function lanternBig(x,y,z){box(x-.16,y-.16,z,x+.16,y+.16,z+.08,44);const q=(r,zz
  prism(x,y,.34,.34,z+.56,z+.6,4,44,PI/4);prism(x,y,.34,.06,z+.6,z+.86,4,44,PI/4);prism(x,y,.04,0,z+.86,z+1.1,4,44);lamp([x,y+.45,z+.3],2.0,WARM,{p:[x,y,z+.32],r:1.6},[-60,-110,60,SB])}
 
 // ---------- the ground ----------
-pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-CX,GY-.5,CX,SB,34);pz(0,-2.9,GY-14,2.9,GY-.5,34);pz(-.03,-70,-120,70,70,51);
+pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-CX,GY-.5,CX,SB,34);pz(-.03,-300,-340,300,280,51);
+// outside the Lodge Gate (CAMPUS "The two ways out"): the redwood lane south to the city, 6.6 m with pale kerbs; the drive east along the car park wall to faculty
+// parking and the front (Marina and the Jaguar leave by it on Monday, monday.js); and the gravel track round the west wall to the service gate (the 911's way in)
+pz(0,-3.3,-250,3.3,GY-.5,34);pz(0,3.3,-66.2,66,-59.3,34);pz(0,49.6,-66.2,56.2,-16,34);pz(0,-29.2,-64.4,-3.3,-59.6,34);pz(0,-29.2,-64.4,-24.8,-40.4,34);pz(0,-29.2,-44.6,-15.2,-40.4,34);
+for(const s of [-1,1]){for(const [a,b] of s<0?[[-250,-64.4],[-59.6,GY-.6]]:[[-250,-66.2],[-59.3,GY-.6]])box(s*3.3,a,0,s*3.56,b,.13,32);}box(3.3,-59.3,0,66,-59.05,.13,32);box(3.56,-66.45,0,49.6,-66.2,.13,32);
 
 // ---------- west: North Hall ----------
 {const bays=[-17.6,-13.3,-9,-4.7,4.7,9,13.3,17.6],W=['x',-QX,1];
@@ -184,15 +188,38 @@ pz(0,-QX,-QY,QX,QY,31);pz(0,-QX,QY,QX,QY+3.6,54);pz(0,-2,SB-.8,2,-QY,35);pz(0,-C
 
 // ---------- trees and small planting ----------
 let BACK0,BACK1;        // the woods behind the buildings, as a range of both lists: the low sun shines past them
-function redwood(x,y,h,r,n=60,solid=0){const r0=.16+h*.0155,lean=(rnd()-.5)*.02*h,seg=7;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,solid?18:9,41)}
+// o (the forest round the school, 23 Dec polish): from, where the crown starts as a share of the height (old coast redwoods are bare for half their height);
+// seg/sides, how fine the trunk is; flare, root buttresses at the foot; stubs, dead limbs on the bare bole. With o.from the crown is a narrow column that tapers
+// to a leader, its sprays short and drooping, as a redwood's are, instead of a fir's cone from the ground
+function redwood(x,y,h,r,n=60,solid=0,o={}){const r0=o.r0||.16+h*.0155,lean=(rnd()-.5)*.02*h,seg=o.seg||7,sides=solid?18:o.sides||9;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,sides,41)}
+ if(o.flare)for(let i=0;i<5;i++){const a=i*1.257+rnd()*.6,c=cos(a),s=sin(a);prism(x+c*r0*.95,y+s*r0*.95,r0*.62,r0*.1,0,r0*2.4+rnd()*1.4,5,41,a)}
+ if(o.stubs)for(let i=0;i<o.stubs;i++){const z=h*(.1+rnd()*((o.from||.3)-.1)),a=rnd()*6.3,R=r0*(1-z/h*.92)*.9,L=.7+rnd()*1.8,bx=x+lean*z/h;rod([bx+cos(a)*R,y+sin(a)*R,z],[bx+cos(a)*(R+L),y+sin(a)*(R+L),z-L*(.3+.4*rnd())],.045+.04*rnd(),41)}
  if(solid)block(x-r0*1.25,y-r0*1.25,x+r0*1.25,y+r0*1.25,.2,5);
- late(()=>{let a=rnd()*6;const z0=h*(solid?.2:.22);for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;const len=r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12,d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
+ late(()=>{let a=rnd()*6,tier=1;const z0=h*(o.from||(solid?.2:.22));for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;if(i%4===0)tier=.5+.85*rnd();   // limbs in clumps, long and short, so the crown is ragged
+  const len=o.from?r*(.42+.58*pow(1-f,1.3))*min(1,(1-f)*3.4+.14)*(.72+.5*rnd())*tier:r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12-(o.from?.16:0),d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
   for(const k of [-1,1]){const tilt=.55*k,o=[s[0]*wd*cos(tilt),s[1]*wd*cos(tilt),wd*sin(tilt)],A=[bx,y,z],B=[bx+d[0]*len,y+d[1]*len,z+dr*len],q=(p,e)=>[p[0]+o[0]*e,p[1]+o[1]*e,p[2]+o[2]*e-abs(e)*wd*.12];AO=.45+.55*f;quad(q(A,-1),q(B,-1),q(B,1),q(A,1),42,L,norm([d[0]*.8,d[1]*.8,.75]))}}AO=1})}
-redwood(-11,10.6,23,3.7,90,1);redwood(11.6,-9.8,20,3.4,80,1);redwood(11.2,10.8,15,2.9,64,1);
-{const put=(x,y,h)=>{const n=[G.length,GC.length];redwood(x,y,h,h*.085+1.2,h>30?42:34);if(x>20&&y>-38&&y<-18&&x<37){G.length=n[0];GC.length=n[1]}};     // none inside the main building
- BACK0=[G.length,GC.length];for(let i=0;i<13;i++)put(-17.8-rnd()*2-(i%3)*6,-30-i*2.9+rnd()*2,27+rnd()*16);for(let i=0;i<13;i++)put(18+rnd()*2+(i%3)*6,-30-i*2.9+rnd()*2,i>4?15+rnd()*6:24+rnd()*12);
- for(let i=0;i<22;i++){const x=-34+i*3.2;put(x+rnd()*2+(abs(x)<6?sign(x+.1)*4:0),-63-(i%3)*6-rnd()*3,x>8?15+rnd()*7:26+rnd()*16)}
- for(let i=0;i<9;i++)put(-34+i*5+rnd()*2,41+(i%2)*6+rnd()*4,30+rnd()*14);for(let i=0;i<9;i++)put(41+(i%2)*7+rnd()*4,-30+i*8+rnd()*3,32+rnd()*14);for(let i=0;i<7;i++)put(-44-(i%2)*6-rnd()*4,-22+i*9+rnd()*3,30+rnd()*14);BACK1=[G.length,GC.length]}
+redwood(-11,10.6,28,3.5,96,1,{from:.3,stubs:5,flare:1});redwood(11.6,-9.8,25,3.3,86,1,{from:.3,stubs:4,flare:1});redwood(11.2,10.8,19,2.8,70,1,{from:.28,stubs:3,flare:1});
+// The forest the school stands in (23 Dec polish; the user: "stuck up in the redwoods"). Old coast redwoods, 55 to 90 m, bare for half their height,
+// three or four deep out to about 110 m, then the painted tree line in the sky (shaders.js). Kept off the buildings, the car park, the lane south, the drive east
+// and north to the front, the track round the west wall to the service gate (Monday), the service lane and the yard. Ferns and fallen limbs on the duff near the walls.
+{const keep=(x,y)=>!(x>-38&&x<38&&y>-31&&y<47.5||x>-17.5&&x<17.5&&y>-59&&y<-26||abs(x)<6.4&&y<-56||x>1&&x<68&&y>-69&&y<-56.5||x>46.5&&x<59.5&&y>-69&&y<-14||
+   x>36&&x<76&&y>-47&&y<24||x>58&&abs(y+5.8)<10||x>-66&&x<68&&y>43&&y<53.5||x>-66&&x<-36&&y>29&&y<53.5||x>-33&&x<1&&y>-67&&y<-57||x>-32.5&&x<-21.5&&y>-67&&y<-37||x>-33&&x<-15&&y>-47.5&&y<-37.5),
+  out=(x,y)=>hypot(max(-38-x,x-38,0),max(-60-y,y-47,0));
+ const giant=(x,y,h,band)=>band===0?redwood(x,y,h,h*.072+1.3,round(40+h*.22),0,{from:.46+rnd()*.1,seg:6,sides:8,flare:1,stubs:3}):band===1?redwood(x,y,h,h*.085+1.6,30,0,{from:.5,seg:4,sides:7,stubs:1}):redwood(x,y,h,h*.1+2.2,16,0,{from:.52,seg:3,sides:6});
+ BACK0=[G.length,GC.length];
+ // the lane: a redwood each side every 5 to 8 m, 7.5 to 12 m off its middle, a pale bole between them, so it is a corridor into the trees as Ridge Gate's is
+ for(const s of [-1,1]){for(let y=GY-7-rnd()*3;y>-245;y-=5+rnd()*3){if(s<0&&y>-66&&y<-58||s>0&&y>-68&&y<-57)continue;giant(s*(7.6+rnd()*4.2),y,52+rnd()*30,0);if(rnd()<.6){const yy=y-2.5,xx=s*(6.6+rnd()*1.4);prism(xx,yy,.42+rnd()*.3,.16,0,24+rnd()*14,7,41)}}}
+ // three bands round the school, nearest first (they are drawn in that order, so the near trees hide the far ones)
+ for(const [band,cell,d0,d1] of [[0,7.4,0,34],[1,11,34,70],[2,16,70,118]])for(let gx=-175;gx<175;gx+=cell)for(let gy=-215;gy<175;gy+=cell){const x=gx+rnd()*cell*.85,y=gy+rnd()*cell*.85,d=out(x,y);
+   if(d<d0||d>=d1||!keep(x,y)||abs(x)<14&&y<-58)continue;giant(x,y,band===0?55+rnd()*30:65+rnd()*28,band)}
+ // the forest floor near the walls and along the lane: sword ferns (redwood-branch cards, arched, a fresher green: par.x) and a few fallen limbs
+ late(()=>{PAR=[1,0,0];let made=0;for(let t=0;t<9000&&made<760;t++){const x=-70+rnd()*140,y=-150+rnd()*230,d=out(x,y);if(d>26||!keep(x,y)||abs(x)<4.4&&y<-57)continue;made++;
+   const n=5+(rnd()*3|0),L=.7+rnd()*.55,a0=rnd()*6.3;AO=.75;for(let i=0;i<n;i++){const a=a0+i/n*6.283+rnd()*.4,d2=[cos(a),sin(a)],sd=[-d2[1],d2[0]],w=L*.2,up=.35+rnd()*.25,
+     A=[x,y,.04],B=[x+d2[0]*L,y+d2[1]*L,up*L*.6],q=(p,e)=>[p[0]+sd[0]*w*e,p[1]+sd[1]*w*e,p[2]];quad(q(A,-.35),q(B,-1),q(B,1),q(A,.35),42,rnd()<.5?LEAF.branch:LEAF.branch2,norm([d2[0]*.3,d2[1]*.3,1]))}}AO=1;PAR=[0,0,0]});
+ for(let i=0;i<46;i++){const x=-80+rnd()*160,y=-160+rnd()*240;if(out(x,y)>40||!keep(x,y)||!keep(x+3,y+3)||abs(x)<5&&y<-57)continue;const a=rnd()*6.3,L=4+rnd()*9,r=.12+rnd()*.25;rod([x,y,r*.7],[x+cos(a)*L,y+sin(a)*L,r*.5],r,41)}
+ BACK1=[G.length,GC.length]}
+// two of the lane's iron lamps just outside the gate (pass.js draws them on the race's lane): lanterns only, their light is the lane's own glow
+{const n=lamps.length;for(const [x,y] of [[-4.1,-66],[4.1,-79],[-4.1,-93]])lampPost(x,y,1);lamps.length=n}
 // grass along the kerbs and at the foot of walls
 late(()=>{const L=LEAF.grass,tuft=(x,y,s=1)=>{const a=rnd()*PI,w=(.12+.10*rnd())*s,h=(.05+.055*rnd())*s,c=cos(a)*w,d=sin(a)*w;quad([x-c,y-d,0],[x+c,y+d,0],[x+c,y+d,h*1.4],[x-c,y-d,h*1.4],48,L,[0,0,1])};
  for(const sx of [-1,1])for(const sy of [-1,1]){for(let i=0;i<260;i++){tuft(sx*(5.6+rnd()*12.4),sy*(2.58+rnd()*.14));tuft(sx*(2.58+rnd()*.14),sy*(5.6+rnd()*10.4));tuft(sx*(2.5+rnd()*15.4),sy*(16.22-rnd()*.14));tuft(sx*(18.02-rnd()*.14),sy*(2.5+rnd()*13.8))}

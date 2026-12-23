@@ -125,10 +125,11 @@ function scenery(K){
  function roadbed(){
   for(let s=roadStart;s<roadEnd-6;s+=3){
    setS(s);const b=s+3,l0=-kerbL(s),l1=-kerbL(b),r0=kerbR(s),r1=kerbR(b),cr=crossing(s+1.5),pier=s>=3780;
-   const strip=(xa,xb,ya,yb,n,k,o=0)=>{for(let i=0;i<n;i++){const p=mix(xa,xb,i/n),r=mix(xa,xb,(i+1)/n),p2=mix(ya,yb,i/n),r2=mix(ya,yb,(i+1)/n),z=k===1&&!o?0:.15;
+   const strip=(xa,xb,ya,yb,n,k,o=0,zz)=>{for(let i=0;i<n;i++){const p=mix(xa,xb,i/n),r=mix(xa,xb,(i+1)/n),p2=mix(ya,yb,i/n),r2=mix(ya,yb,(i+1)/n),z=zz??(k===1&&!o?0:.15);
      ground(at(b,p2,z),at(b,r2,z),at(s,r,z),at(s,p,z),k,[[p2-o,b],[r2-o,b],[r-o,s],[p-o,s]])}};
    if(s<4028)strip(l0,r0,l1,r1,9,1);
-   else if(s<4134)strip(-7,7,-7,7,4,10);
+   // fix-clipping: the causeway's carriageway and the round are paved at the road's own level (were 15 cm above it: the cars rolled out sunk into them); the walks either side keep their kerb
+   else if(s<4134){strip(-7,7,-7,7,4,10,0,0);for(const e of [-1,1]){const x=e*7;q(at(s,x,.15),at(b,x,.15),at(b,x,-.01),at(s,x,-.01),[.30,.30,.29],5,[0,s*.4,.1,b*.4],mul(unit(sub(at(s,1),at(s,0))),-e))}}
    const face=(x0,x1,e)=>{q(at(s,x0,.15),at(b,x1,.15),at(b,x1,-.01),at(s,x0,-.01),[.30,.30,.29],5,[0,s*.4,.1,b*.4],mul(unit(sub(at(s,1),at(s,0))),-e))};
    // right walk
    const wr=walkR(s),wr2=walkR(b);
@@ -581,32 +582,12 @@ function scenery(K){
  }
  // ---------- 7. the Ascension Bridge passes overhead ----------
  const BX=2790;
+ // (polish, 23 Dec: one world) the bridge itself is Keep Up's, placed by world.js (buildRoad, KROAD.placePart) with its south anchorage 50 to 92 m
+ // inland on the left at BX and its off-ramp going on into the city. Until then this road had a twin-deck truss bridge of its own, 3.7 km from
+ // Keep Up's. Here only the ground it stands on is kept free of this road's scenery, and the lamps under it light the road.
  function bridge(){
-  const c={lo:640,hi:3420,g:new Bag,o:new Bag,d:new Bag,h:new Bag,far:1};farChunks.push(c);setFar(c);
-  const L=frame(BX,0,1),V1=205,V2=760,V0=-165,DZ=47,T=158,ox=oxide,hot=mul(ox,2.2),W=11;
-  const cab=v=>v<V0?DZ+6:v<V1?mix(DZ+7,T,sm2((v-V0)/(V1-V0)))-18*sin(PI*(v-V0)/(V1-V0)):v<V2?DZ+9+(T-DZ-9)*((v-(V1+V2)/2)/((V2-V1)/2))**2:mix(T,DZ+6,clamp((v-V2)/370))-18*sin(PI*clamp((v-V2)/370));
-  function sm2(t){return clamp(t)}
-  for(let v=-520;v<1130;v+=15){
-   const b=v+15;
-   // twin-deck truss: chords, verticals, diagonals, soffit, parapet lights
-   for(const a of [-W,W]){for(const z of [DZ-7,DZ])box(L,a-.5,a+.5,v,b,z-.5,z+.5,ox);post(L(a,v,DZ-7),L(a,v,DZ),.34,ox,4);post(L(a,v,(v/15)%2?DZ-7:DZ),L(a,b,(v/15)%2?DZ:DZ-7),.3,ox,4);q(L(a*1.02,a<0?b:v,DZ+1.2),L(a*1.02,a<0?v:b,DZ+1.2),L(a*1.02,a<0?v:b,DZ+.4),L(a*1.02,a<0?b:v,DZ+.4),hot);halo(L(a,v+7,DZ+3.6),[1.7,1.08,.5],4);post(L(a,v+7,DZ),L(a,v+7,DZ+3.4),.09,steel,4);if(round(v/15)%2===0)halo(L(a,v,DZ-3),[.45,.26,.11],3)}
-   for(const z of [DZ-7.3,DZ-.2])q(L(-W,v,z),L(W,v,z),L(W,b,z),L(-W,b,z),[.2,.1,.08],22,[0,0,1,1],[0,0,-1]);for(let i=0;i<2;i++)post(L(-W,v+i*7.5,DZ-7.4),L(W,v+i*7.5,DZ-7.4),.35,ox,4);
-   if(v>=V0){for(const a of [-W,W]){const n=3;for(let i=0;i<n;i++)post(L(a,v+i*5,cab(v+i*5)),L(a,v+(i+1)*5,cab(v+(i+1)*5)),.62,hot,6);if(cab(v)>DZ+4)post(L(a,v,DZ),L(a,v,cab(v)),.11,[.42,.2,.15],4);if(v%30===0)halo(L(a,v,cab(v)+1),[1.9,1.5,1.0],3);else halo(L(a,v,cab(v)+.7),[1.2,.95,.6],2.2)}}
-  }
-  // towers: stepped legs, deep portals with stepped corners, floodlit from the piers
-  for(const v of [V1,V2]){
-   const lg=(z0,z1,r,k)=>{for(const a of [-W-1,W+1]){const n=6;for(let i=0;i<n;i++){const y0=mix(z0,z1,i/n),y1=mix(z0,z1,(i+1)/n),t=1.25-.75*clamp((y0-z0)/110)+.0;const cc=mul([1.05,.30,.14],t*k);for(const A of [[a-r,v-r,a+r,v-r],[a+r,v+r,a-r,v+r],[a-r,v+r,a-r,v-r],[a+r,v-r,a+r,v+r]])raw(c.o,L(A[0],A[1],y1),L(A[2],A[3],y1),L(A[2],A[3],y0),L(A[0],A[1],y0),mul(cc,.96),8,UV4);const g=r+.18;for(const s of [-.5,.5])for(const f of [-1,1])raw(c.o,L(a+s*r-.25,v+f*g,y1),L(a+s*r+.25,v+f*g,y1),L(a+s*r+.25,v+f*g,y0),L(a+s*r-.25,v+f*g,y0),mul(cc,1.35),8,UV4)}}};
-   if(K.pass){lg(6,DZ-8,4.6,.9);lg(DZ-8,98,4.0,1.15);lg(98,132,3.4,1.0);lg(132,T+3,2.9,.95);
-    for(const [z,h] of [[DZ-9,8],[78,9],[110,8],[138,7],[T-4,6]]){const k=1.1-.5*clamp((z-50)/110),cc=mul([1.05,.30,.14],k);for(const f of [-1,1]){raw(c.o,L(-W,v+f*2.6,z+h),L(W,v+f*2.6,z+h),L(W,v+f*2.6,z),L(-W,v+f*2.6,z),cc,8,UV4);for(let i=-3;i<=3;i++)raw(c.o,L(i*2.7-.3,v+f*2.9,z+h),L(i*2.7+.3,v+f*2.9,z+h),L(i*2.7+.3,v+f*2.9,z),L(i*2.7-.3,v+f*2.9,z),mul(cc,1.5),8,UV4);for(const e of [-1,1])raw(c.o,L(e*(W-3.4),v+f*2.6,z),L(e*(W-2),v+f*2.6,z),L(e*(W-2),v+f*2.6,z-3.4),L(e*(W-2.1),v+f*2.6,z-3.4),cc,8,UV4)}raw(c.o,L(-W,v-2.6,z),L(W,v-2.6,z),L(W,v+2.6,z),L(-W,v+2.6,z),mul(cc,1.5),8,UV4)}}
-   box(L,-24,24,v-12,v+12,SEA-2-L.o[2],5,[.40,.38,.35],14,{cut:8});box(L,-22,22,v-10,v+10,5,7,[.5,.47,.43],14,{cut:8});
-   for(const a of [-W-1,W+1]){halo(L(a,v,T+5),[1.2,.10,.05],4.5);halo(L(a,v-8,8),[1.0,.66,.32],6);post(L(a,v,T+3),L(a,v,T+5),.3,steel,4);light(L(a,v-9,9),mul(WARM,2),16,{size:0})}
-  }
-  // land piers of the approach, and the anchorage block
-  for(const v of [-45,-108,-230,-295,-360,-430,-500])for(const a of [-8.5,8.5]){box(L,a-2,a+2,v-2.2,v+2.2,0,DZ-8,[.46,.43,.38],14,{cut:9});box(L,a-3,a+3,v-3.2,v+3.2,0,2.4,conc,14);if(a<0)box(L,-12,12,v-2,v+2,DZ-11,DZ-7.6,[.46,.43,.38],14,{cut:8});reserve(L,a-4,a+4,v-4,v+4)}
-  for(const a of [-8.5,8.5]){box(L,a-2.4,a+2.4,30,35,SEA-2,DZ-8,[.5,.46,.40],14,{cut:8});box(L,a-2.4,a+2.4,100,105,SEA-2,DZ-8,[.5,.46,.40],14,{cut:8})}for(const v of [32.5,102.5])box(L,-12,12,v-2.5,v+2.5,DZ-12,DZ-7.6,[.5,.46,.4],14,{cut:8});
-  box(L,-19,19,V0-26,V0+14,0,DZ-6,[.46,.43,.37],14,{cut:9});box(L,-20,20,V0-27,V0+15,DZ-7.5,DZ-5.4,[.55,.51,.44],14,{cut:9});reserve(L,-20,20,V0-27,V0+15);
-  for(const a of [-10,0,10]){for(const v of [V0+16.4])light(L(a,v+2,1.5),mul(WARM,1.6),13,{size:1.5,hc:[.6,.42,.2]})}
-  setS(BX);for(const v of [-45,30,-108])for(const a of [-13,13])light(L(a,v+3,1),mul(SOD,1.4),13,{size:1.2,hc:[.5,.3,.12]});
+  const L=frame(BX,0,1);reserve(L,-26,26,-112,-46);
+  setS(BX);for(const v of [-44,40])for(const a of [-13,13])light(L(a,v,1),mul(SOD,1.4),13,{size:1.2,hc:[.5,.3,.12]});
  }
  // ---------- 8. cannery market ----------
  function market(){
@@ -697,10 +678,10 @@ function scenery(K){
  }
  // ---------- 10. the plaza at the end of the Long Pier ----------
  function plaza(){
-  const c0=4190,R=62;setS(c0);const C=at(c0);const P=(t,r,z=.15)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
+  const c0=4190,R=62;setS(c0);const C=at(c0);const P=(t,r,z=0)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
   const h=heading(c0),N=48;
   for(let i=0;i<N;i++){const a=h+i/N*TAU,b=h+(i+1)/N*TAU;for(let j=0;j<9;j++){const r0=R*j/9,r1=R*(j+1)/9,X=[P(a,r1),P(b,r1),P(b,r0),P(a,r0)];setS(c0-140+((i+N/2)%N)*0);ground(...X,10,X.map(p=>[p[0]-C[0],p[1]-C[1]]))}
-   q(P(b,R,.15),P(a,R,.15),P(a,R,SEA-1),P(b,R,SEA-1),conc,14);
+   q(P(b,R,0),P(a,R,0),P(a,R,SEA-1),P(b,R,SEA-1),conc,14);
    // the railing stops at the causeway and at the mouth of the freight shed (freightShed), on the left as you drive out
    const open=k=>{const rel=(k+.5)/N*TAU-PI;return abs(rel)<.2||rel>.24&&rel<.57};if(!open(i)){post(P(a,R-.5),P(a,R-.5,1.3),.06,green,5);if(open(i+1))post(P(b,R-.5),P(b,R-.5,1.3),.06,green,5);for(const z of [1.25,.85,.5])post(P(a,R-.5,z),P(b,R-.5,z),z>1?.04:.02,green,4)}}
   // the causeway widens into the round, lit by the same old standards as the boulevard
