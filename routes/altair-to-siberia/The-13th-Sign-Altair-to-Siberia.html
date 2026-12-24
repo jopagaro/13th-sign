@@ -8744,7 +8744,7 @@ function siberiaDoor(){
  fbox(F,c-1.15,c-1.05,-2.95,-.65,0,2.9,[.2,.22,.25],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.05,c-.99,-2.9,-.7,z-.05,z+.05,[.3,.32,.35]);
  fbox(F,c-1.25,c-1.15,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c+1.15,c+1.25,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c-1.25,c+1.25,-.05,.05,2.95,3.05,[.18,.19,.2]);
  if(PASS)q(F.P(c-.5,-1.2,2.93),F.P(c+.5,-1.2,2.93),F.P(c+.5,-2,2.93),F.P(c-.5,-2,2.93),[1.5,1.8,2.1],7);
- light(F.P(c,-1.6,2.5),[.72,.86,1],2,{i:3.4,reach:6,noGlow:1});light(F.P(c-.6,-.6,2.3),[.72,.86,1],1.6,{i:1.6,reach:4,noGlow:1});
+ light(F.P(c-.6,-1.6,2.3),[1,.6,.3],2,{i:3.0,reach:5.5,noGlow:1});fbox(F,c-1.05,c-.96,-1.85,-1.35,2.05,2.4,DARK);if(PASS)q(F.P(c-.95,-1.8,2.36),F.P(c-.95,-1.4,2.36),F.P(c-.95,-1.4,2.09),F.P(c-.95,-1.8,2.09),[2.6,1.5,.55],7);   // siberia-walkin (23 Dec): the lamp over the landing is the sodium bulkhead on the left-hand wall that siberia/ opens on (scene.js, 1.6 m in; here on the open leaf, which stands against that wall), so the step through the door is one picture; it was a cold lamp in the middle of the ceilinglight(F.P(c-.6,-.6,2.3),[1,.66,.36],1.6,{i:1.2,reach:4,noGlow:1});
  fbox(F,c+.98,c+1.2,-1.25,-.85,1,1.65,[.5,.04,.03]);fline(F,[[c+1.12,-.4,2.75],[c+1.12,-6.5,2.75]],.03,DARK,4);if(PASS)q(F.P(c+1.19,-.5,2.66),F.P(c+1.19,-1.05,2.66),F.P(c+1.19,-1.05,2.44),F.P(c+1.19,-.5,2.44),[.3,1.5,.6],7);light(F.P(c,.4,1.2),[.55,.75,1],1.6,{i:1.1,reach:5,noGlow:1});
  // its canopy and its one lamp
  fbox(F,c-.55,c+.55,0,1,3.25,3.5,DARK);fbox(F,c-.35,c+.35,0,.9,3.5,3.68,DARK);fbox(F,c-.06,c+.06,0,.3,3.68,3.9,[.16,.17,.18]);if(PASS)q(F.P(c-.45,.15,3.24),F.P(c+.45,.15,3.24),F.P(c+.45,.95,3.24),F.P(c-.45,.95,3.24),[1.7,2,2.4],7);fglow(F,c-.5,c+.5,3.22,3.3,1.01,[1.5,1.8,2.2]);
@@ -9163,7 +9163,7 @@ function nsSiberiaLife(){const D=DOOR,X=s=>lineX(s,-1),Y=s=>lineX(s,1);
 //  - SC_GLOSS: how much of the rain's sheen covers the whole road (world.js k 1); the rest of the water lies in dips, gutters and ruts
 // None of it stands on the carriageway or the walks' kerb side: signs hang from the house fronts above the awnings, posts stand at the backs of
 // the walks, everything else is beyond the houses, on roofs or out on the water. docs/polish/done-siberia-city.md lists it all.
-let SC_GLOSS=.3;
+let SC_GLOSS=.2;   // siberia-walkin (23 Dec): was .3; the user asked twice for a less polished road
 const SC_ROWS=new Array(8).fill(null),SC_ROWBUF=new Float32Array(8*8);
 const SC_CJK='"PingFang SC","Hiragino Sans GB","Heiti SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
 const SCN={};let SC_LOTS=[];
@@ -10058,7 +10058,7 @@ if(k==1){
  col+=vec3(1.,.55,.18)*zIn*(.27*spot(vec2((x-kw+2.6)*.36,s72*.27),.12)+.62*reflectance*exp(-sq((x-kw+1.7)*1.1)-sq(s72/13.)));
  /* continuity-joins (23 Dec, night): no lamps over the quay road any more, so no pools down its middle */   // siberia-city: the span lamps bake their own light now (../shared/longpier.js); this only lifts the pools
  // light baked from signs, windows and lanterns
- col+=co*(albedo*rou*1.7+reflectance*.07);
+ col+=co*(albedo*rou*mix(1.1,1.7,smoothstep(41.,140.,y))+reflectance*.07);   // siberia-walkin (23 Dec, for the lead): on the causeway (s < 41) the lamps lift the asphalt less, so it reads dark and worn like Aries' causeway, not frosted; the city beyond s 140 as it was
  col+=wash*reflectance*.085*inX;
  if(refl<=0.)col=col*(1.-.28*wx*mix(.45,1.,rg))+wetLook(wtr,grain,d)*(1.-.5*zBr)*(1.+.9*wx*rg)*mix(.48+.6*smoothstep(.2,.7,wtr),1.,rg)+wx*wtr*vec3(.018,.022,.034)*(1.-zFw);   // w3-links: soaked asphalt is darker and gives back more
  vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
@@ -11733,6 +11733,7 @@ function free(s,x,who){
  return true}
 // ----- the people (../virgo/people.js) -----
 const PEOPLE_ON=[];
+const hsh=(i,j=0)=>{const v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};   // ../shared/npcwalk.js asks for the page's hsh
 function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:{},w:{stand:1},want:'stand',face:[0,0],faceTo:[0,0],jaw:0,blink:0,next:2+hsh(s,x)*3,look:null,talk:0,go:null,speed:0,hide:false,lift:0},o);
  for(const k in RIDER.who[model]?RIDER.who[model].I.clips:{stand:1})p.ph[k]=hsh(s+k.length,x);PEOPLE_ON.push(p);return p}
 const posOf=p=>at(p.s,p.x,zAt(p.s,p.x)+(p.lift||0));
@@ -11805,7 +11806,7 @@ function wkBegin(){
  const f=folk.find(q=>q.who==='door');W.dm=person('f_door',wkD(WK.dm0[0]),WK.dm0[1],f?f.yaw:PI/2-.25,{speed:0});
  if(f){const I_=RIDER.who.f_door&&RIDER.who.f_door.I;if(I_)W.dm.ph.stand=clockNow/I_.clips.stand[2]+f.ph;f.s=-1e6}
  blocks();
- if(S.mission&&S.mission.objective)S.mission.objective('Go into Siberia \u00b7 the door across the street');
+ if(S.mission&&S.mission.objective)S.mission.objective('Go into Siberia');
  wkOut()}
 async function wkOut(){
  const e=W.eli,c=carOf();W.busy=true;
@@ -11826,9 +11827,9 @@ function walkIn(h){
  const p=W.eli,a=action;if(!p.go&&!p.auto)p.want='stand';
  return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.busy,sp:WK.walkSp})}
 // at the door: over the threshold he is walked the last steps in, to where siberia/ has him, and the camera comes to its first picture
-function doorWatch(){const e=W.eli;if(W.ph!=='walk'||W.busy)return;if(e.x<WK.front+1.1&&abs(e.s-DOOR)<1.25)goIn()}
+function doorWatch(){const e=W.eli;if(W.ph!=='walk'||W.busy)return;if(e.x<WK.front+.6&&abs(e.s-DOOR)<1.1)goIn()}
 async function goIn(){
- const e=W.eli,S=Sign13;W.ph='in';W.busy=true;W.camFrom={...W.lastCam};W.blend=0;
+ const e=W.eli,S=Sign13;W.ph='in';W.busy=true;W.blend=0;W.inA=W.camA;W.inD=W.lastCam?hypot(W.lastCam.pos[0]-posOf(e)[0],W.lastCam.pos[1]-posOf(e)[1]):3.9;W.inF=W.lastCam?W.lastCam.f:44;
  const s=wkD(WK.eli[0]),x=WK.eli[1];e.speed=0;e.ghost=1;e.look=W.dm;W.dm.look=e;W.dm.aim=e;
  walkTo(e,[[mix(e.s,s,.6),WK.front-.2],[s,x]],-PI/2);
  await until(()=>!e.go,7000);e.s=s;e.x=x;e.aim=-PI/2;await until(()=>abs(wrap(e.a+PI/2))<.04&&W.blend>=1&&e.v<.05,4000);e.a=-PI/2;
@@ -11852,6 +11853,11 @@ function walkCam(){
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;return {pos:at(cs,cx,gz+1.85),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,gz+1.2),f:44}}
 // siberia/'s first picture: over his right shoulder, the doorman beyond him (his metres: facing -x, his right is +s)
 function lastCam(){const s=wkD(WK.eli[0]),x=WK.eli[1],z=zAt(s,x),C=WK.cam,P=v=>at(s+v[0],x-v[1],z+v[2]);return {pos:P(C.eye),look:P(C.at),f:C.f}}
+// over the threshold: the camera stays at his back and closes in to siberia/'s offset as he goes, so it comes through the doorway behind him, never through the wall
+function inCam(h){const e=W.eli,k=sm(0,1,W.blend),C=WK.cam;W.inA+=wrap(-PI/2-W.inA)*min(1,h*2.6);
+ const f=[cos(W.inA),sin(W.inA)],rt=[-f[1],f[0]],z=zAt(e.s,e.x),P=v=>at(e.s+f[0]*v[1]+rt[0]*v[0],e.x+f[1]*v[1]+rt[1]*v[0],z+v[2]);
+ return {pos:P(lerp([0,-W.inD,1.85],C.eye,k)),look:P(lerp([0,2.2,1.2],C.at,k)),f:mix(W.inF,C.f,k)}}
+const posMix=(a,b,q)=>({pos:lerp(a.pos,b.pos,q),look:lerp(a.look,b.look,q),f:mix(a.f,b.f,q)});
 const arcMix=(a,b,q)=>{const A_=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A_[2],l(A_)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A_);d=atan2(sin(d),cos(d));
  const y=ang(A_)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};
 
@@ -11883,7 +11889,7 @@ const setupRoute=()=>{
   doorsStep(h);
   W.outT+=h;
   if(W.ph==='out'){peopleStep(h);return}
-  if(W.blend<1)W.blend=min(1,W.blend+h/(W.ph==='in'?2.2:1.8));
+  if(W.blend<1)W.blend=min(1,W.blend+h/(W.ph==='in'?2.0:2.2));
   if(W.ph==='walk')walkIn(h);
   peopleStep(h);doorWatch()};
  camera=(...args)=>{
@@ -11891,8 +11897,9 @@ const setupRoute=()=>{
   if(ph==='drive'){W.args=[args[0].slice(),args[1].slice(),args[2]];W.lastCam={pos:args[0],look:args[1],f:args[2]};return cam0(...args)}
   if(ph==='out')v=outCam();
   else if(ph==='walk')v=walkCam();
+  else if(ph==='in')v=inCam(1/60);
   else v=lastCam();
-  if(W.blend<1&&W.camFrom)v=arcMix(W.camFrom,v,sm(0,1,W.blend));
+  if(ph==='walk'&&W.blend<1&&W.camFrom){const q=sm(0,1,W.blend);v=posMix(W.camFrom,v,q*q*(3-2*q))}
   W.lastCam=v;return cam0(v.pos,v.look,v.f,0,.05)};
  paint=(t,S=r,view=cam,mode='play',video=false)=>{
   if(W.ph==='drive'||mode!=='play')return paint0(t,S,view,mode,video);
@@ -11935,6 +11942,10 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
  const style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
  S.phone.enabled=false;S.boot({manual:true,fadeIn:false});
  if(!S.mission.here){S.ui.fade(false,1);return}
+ // siberia-exits (23 Dec): reached by a join, the intro (fly-by, the talk on the line, the countdown) starts when the held picture of the page before
+ // has gone. In the Mac app a slow page (Going Home: 10 to 20 s) was ready, and its intro running, under the held picture, so the first lines on the
+ // grid played unseen. main.js calls start() at ready; the menu it draws until then is under the held picture. Released at most 2 s after ready.
+ if(S.join.arriving&&typeof start==='function'){const start0=start;start=d=>{if(S.join.released)return start0(d);S.join.whenShown(()=>{if(phase==='menu')start0(d)})}}
  // on a page that plays the next step as well there is no black at the end: the result is kept, the step ends with the cars still rolling or
  // standing in the picture, and the page takes it from there (it hears Sign13's 'step'; whatever drew the arrival keeps drawing it)
  const joined=()=>{const n=S.mission.next();return !!n&&n.scene===step.scene};

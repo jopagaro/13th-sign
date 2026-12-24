@@ -5214,7 +5214,8 @@ const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;
 uniform mat4 vp;uniform float tm,door;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
 void main(){w=a;n=b;uv=c;k=int(d+.5);
  // siberia-exits: the street door's leaf (everything on it, between its frame posts) swings out on its hinge at x -.52 by door radians (DOOR, below)
- if(door>0.&&a.y>${F3(CY+.03)}&&a.y<${F3(CY+.16)}&&abs(a.x)<.515&&a.z>${F3(LZ-.01)}&&a.z<${F3(LZ+2.065)}){float cs=cos(door),sn=sin(door);vec2 hg=vec2(-.52,${F3(CY)}),dd=w.xy-hg;w.xy=hg+vec2(dd.x*cs+dd.y*sn,dd.y*cs-dd.x*sn);n.xy=vec2(n.x*cs+n.y*sn,n.y*cs-n.x*sn);}
+ // siberia-walkin (24 Dec): the leaf's own panel (k 67) runs to x ±.52, the posts' faces, so it was left standing shut while its window and bar swung: it is taken by its material
+ if(door>0.&&a.y>${F3(CY+.03)}&&a.y<${F3(CY+.16)}&&(abs(a.x)<.515||k==67&&abs(a.x)<.53)&&a.z>${F3(LZ-.01)}&&a.z<${F3(LZ+2.065)}){float cs=cos(door),sn=sin(door);vec2 hg=vec2(-.52,${F3(CY)}),dd=w.xy-hg;w.xy=hg+vec2(dd.x*cs+dd.y*sn,dd.y*cs-dd.x*sn);n.xy=vec2(n.x*cs+n.y*sn,n.y*cs-n.x*sn);}
  // the plastic strips sway a little and part round the player
  if(k==36){float t=c.y*c.y,ph=floor(a.x*5.+.5)*1.7;vec2 e=a.xy-chars[0].xy;float nr=smoothstep(1.,.2,abs(e.x))*smoothstep(1.2,.1,abs(e.y))*step(chars[0].z,1.5);
   w.y+=t*(.03*sin(tm*1.3+ph)+.015*sin(tm*2.9+ph*1.3))+t*nr*.5*e.y/(abs(e.y)+.2);w.x+=t*nr*.3*e.x/(abs(e.x)+.12);w.z+=t*nr*.1;}
@@ -6179,8 +6180,10 @@ async function returnVisit(){
 }
 // the man on the door stands across the top of the steps, and lets him by when he has said so
 function doorTalk(){
- state='talk';gather([doorman]);T.frame(doorman,player);T.snap();
- campaign.after(1500,()=>converse('siberia-door',{cue(){turnTo(doorman,player)}}).then(()=>{disperse({x:0,y:0});doormanAside();state='play'}));
+ // siberia-walkin (24 Dec): he has just walked in off Kessler Street through the open steel door (the drive's last steps), so it stands open behind him
+ // and swings shut once the doorman has let him by
+ state='talk';DOOR.a=1.75;DOOR.to=1;gather([doorman]);T.frame(doorman,player);T.snap();
+ campaign.after(1500,()=>converse('siberia-door',{cue(){turnTo(doorman,player)}}).then(()=>{DOOR.to=0;disperse({x:0,y:0});doormanAside();state='play';const S=window.Sound13;if(S&&S.door&&!testing)S.door('close',{heavy:true})}));
 }
 const ASIDE=[.93,-9.72];
 function doormanAside(){doorman.path=[ASIDE];doorman.back=-1.9}

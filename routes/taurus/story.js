@@ -257,8 +257,9 @@ function hooks(){
    if(STORY&&W.ph==='none')return;
    r.clock=(r.clock||0)+h;if(!r.end){drive(r,h);if(r.clock>.3)radio(r)}step0(r,h,a);
    if(r.clock>.2){if(estate(r.s))dustFrom('me',at(r.s,r.x),heading(r.s)+r.yaw,r.v,envT);const G=r.o[0];if(G&&G.s>-50)dustFrom('him',at(G.s,G.x),heading(G.s)+G.y,G.v,envT)}
-   if(r.end&&STORY&&!W.ended){W.ended=1;W.gapEnd=r.o[0].s-r.s;S.flag('taurus.won',r.won?1:0);S.flag('taurus.time',+r.finishTime.toFixed(2));W.won=r.won}
-   if(r.end&&STORY&&r.still>.4&&(r.o[0].still>.2||r.end>9)&&!W.homeT){W.homeT=1;goHome(false)}
+   if(r.end&&STORY&&r.end>2.5)r.end=2.5;   // chain-check: held under the kit's 5.3 s depart(), which left the story (a big win, or Space/Enter after the line)
+   if(r.end&&STORY&&!W.ended){W.ended=1;W.endT=W.t;W.gapEnd=r.o[0].s-r.s;S.flag('taurus.won',r.won?1:0);S.flag('taurus.time',+r.finishTime.toFixed(2));W.won=r.won}
+   if(r.end&&STORY&&r.still>.4&&(r.o[0].still>.2||W.t-W.endT>9)&&!W.homeT){W.homeT=1;goHome(false)}
    if(W.ph==='race'&&STORY)peopleStep(h);
    return}
   r.end=0;

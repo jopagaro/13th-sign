@@ -359,6 +359,7 @@ function hooks(){
   if(W.ph==='race'||W.ph==='none'){
    if(STORY&&W.ph==='none')return;
    r.clock=(r.clock||0)+h;if(!r.end){drive(r,h);if(r.clock>.3)radio(r)}step0(r,h,a);
+   if(r.end&&STORY&&r.end>2.5)r.end=2.5;   // chain-check: held under the kit's 5.3 s depart(), which left the story (Space/Enter after the line)
    if(r.end&&STORY&&!W.ended){W.ended=1;W.gapEnd=r.o[0].s-r.s;S.flag('cancer.won',r.won?1:0);S.flag('cancer.time',+r.finishTime.toFixed(2));W.won=r.won}
    if(r.end&&STORY&&r.still>.4&&!W.homeT){W.homeT=1;goHome(false)}
    if(r.honk!==undefined&&r.clock>=r.honk){r.honk=undefined;horns()}
