@@ -122,7 +122,8 @@ function gullPoint(){// the terrace above the bay
 }
 function meadow(){
  const {q,post,box,group}=K;group({from:2488,far:900},()=>{
-  railFence(3015,3444,8.9,3);railFence(3453,3600,8.9,3);railFence(3700,3888,8.9,3);railFence(3275,3600,-9.3,3);
+  railFence(3453,3600,8.9,3);   // w4-boatyards: 3015-3444 is the rock wall now (farmland.js)
+  railFence(3700,3888,8.9,3);railFence(3275,3600,-9.3,3);
   // oaks on the grass
   for(const [s,x,h] of [[3038,30,12],[3110,58,14],[3156,-46,12],[3185,22,11],[3228,-32,11],[3278,66,15],[3331,28,12],[3390,-58,13],[3420,44,12],[3488,-38,10],[3531,24,13],[3575,70,14],[3638,-46,12],[3690,30,11],[3735,62,13],[3802,24,12],[3848,56,14]]){const p=at0(s,x),z=ground(p[0],p[1]);broadleaf(p[0],p[1],z,h,2,{wide:.62,n:70})}
   // a red barn and its hay

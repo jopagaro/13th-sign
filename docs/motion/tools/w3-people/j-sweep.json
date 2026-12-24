@@ -1,0 +1,100 @@
+[
+{
+"name": "sw-bea-libra",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-dinner",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-after",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-landing",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-leaving",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-stairs",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-cake",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-obs",
+"url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-alt",
+"url": "altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ast",
+"url": "altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib",
+"url": "siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-home",
+"url": "siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=going-home",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bst",
+"url": "beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"wait": 2500,
+"T": 90,
+"sweep": true
+}
+]

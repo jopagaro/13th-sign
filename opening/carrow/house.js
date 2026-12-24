@@ -102,8 +102,8 @@ into(CARROW_G,()=>{
  {const con=props.placed.find(q=>q.name==='console'&&q.z<50),zt=con?con.hi[2]:.95,x=-HW+.38,y=24.42;
   box(x-.13,y-.2,zt,x+.13,y+.2,zt+.008,64);for(const [a,b,c_,d] of [[-.13,-.2,.13,-.19],[-.13,.19,.13,.2],[-.13,-.2,-.12,.2],[.12,-.2,.13,.2]])box(x+a,y+b,zt+.008,x+c_,y+d,zt+.024,64);
   // the spirit shows through the cut body (drawn as the body), the glass above it
-  lathe([[.001,0],[.046,0],[.052,.01],[.054,.05],[.0535,.105],[.001,.105]],up(x-.03,y-.07,zt+.008),63,14);
-  lathe([[.0535,.105],[.052,.12],[.044,.15],[.02,.17],[.016,.2],[.019,.215],[.016,.22],[.001,.22]],up(x-.03,y-.07,zt+.008),62,14);
+  lathe([[.001,0],[.046,0],[.052,.01],[.054,.05],[.0535,.105],[.001,.105]],up(x-.03,y-.07,zt+.008),63,8);
+  lathe([[.0535,.105],[.052,.12],[.044,.15],[.02,.17],[.016,.2],[.019,.215],[.016,.22],[.001,.22]],up(x-.03,y-.07,zt+.008),62,8);
   lathe([[.001,0],[.016,0],[.024,.015],[.026,.03],[.02,.045],[.001,.05]],up(x-.03,y-.07,zt+.226),62,10);          // its stopper
   for(const [dx,dy,f] of [[.06,.06,.4],[.05,.14,.15]]){const hl=.012+.07*f;lathe([[.001,0],[.031,0],[.033,.012]],up(x+dx,y+dy,zt+.008),62,8);lathe([[.033,.012],[.0335,hl],[.001,hl]],up(x+dx,y+dy,zt+.008),63,12);
    lathe([[.0335,hl],[.036,.088],[.033,.09],[.031,.075]],up(x+dx,y+dy,zt+.008),62,8)}}
@@ -221,9 +221,9 @@ const CARROW_GLSL=`
   // the window seats: buttoned green leather
   else if(k==14||k==67){base=vec3(.032,.088,.052)*(.85+.3*vn(w.xy*40.+w.z*30.))+vec3(.03,.06,.04)*pow(1.-abs(dot(N,V)),2.);gloss=.6;sh=30.;}
   // the decanter's cut glass, the spirit in it and in the tumblers, the tray's silver, the racquet's ash and gut, the taken chessmen
-  else if(k==62){float f=pow(1.-abs(dot(N,V)),2.5);base=vec3(.012,.013,.014);gloss=1.6;sh=140.;emit=vec3(.12,.11,.095)*f+vec3(.016,.015,.013)+vec3(.018,.016,.014)*smoothstep(.3,.7,fract(atan(N.y,N.x)*1.27+w.z*14.));}
-  else if(k==63){float f=pow(1.-abs(dot(N,V)),2.);base=vec3(.15,.055,.012);gloss=1.4;sh=120.;emit=vec3(.06,.022,.004)*(.4+.9*f)+vec3(.05,.045,.04)*f;}
-  else if(k==64){base=vec3(.42,.42,.44)*(.8+.2*fbm(w.xy*40.));gloss=1.3;sh=60.;emit=vec3(.04,.04,.045)*(.5+.5*N.z);}
+  else if(k==62){float f=pow(1.-abs(dot(N,V)),2.5),cut=smoothstep(.82,.98,fract(atan(N.y,N.x)*1.273+w.z*9.));/* school-rooms: clear cut glass, the red room seen through it, bright edges and facets */base=vec3(.03,.028,.026);gloss=2.2;sh=160.;emit=vec3(.075,.032,.02)+vec3(.42,.39,.34)*f+vec3(.26,.24,.2)*cut;}
+  else if(k==63){float f=pow(1.-abs(dot(N,V)),2.);/* school-rooms: the whisky lit through the glass, honey at the middle, darker at the edges */base=vec3(.22,.09,.016);gloss=1.6;sh=120.;emit=vec3(.34,.15,.03)*(1.-.55*f)+vec3(.16,.14,.12)*f;}
+  else if(k==64){base=vec3(.66,.66,.68)*(.85+.15*fbm(w.xy*40.));gloss=1.8;sh=90.;/* school-rooms: polished silver */emit=vec3(.07,.06,.055)*(.5+.5*N.z)+vec3(.12,.1,.08)*pow(1.-abs(dot(N,V)),3.);}
   else if(k==65){base=wood(vec2(w.z*3.,al*2.),vec3(.5,.34,.19));gloss=.4;sh=40.;}
   else if(k==66){base=vec3(.62,.58,.45);}
   else if(k==68){base=vec3(.72,.66,.52)*(.9+.1*fbm(w.xy*60.));gloss=.6;sh=60.;}

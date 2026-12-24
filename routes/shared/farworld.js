@@ -35,6 +35,8 @@ uniform vec3 eyeC;uniform vec4 fineG;uniform vec4 fineN;uniform vec4 covG;  // f
 uniform mat4 c2p;
 uniform float kb,ztop;uniform vec2 nr;   // ztop: the far world's deepest depth (just short of 1, or of a page's sky sphere)
 
+uniform vec4 cone;uniform vec2 coneR;   // a page standing on a summit: far land within coneR stays under ztop - slope*d (cone: x, y, ztop, slope; 0 slope = off)
+float fwCone(vec2 xy,float z){if(cone.w<=0.)return z;float d=length(xy-cone.xy);return mix(min(z,cone.z-cone.w*d),z,smoothstep(coneR.x,coneR.y,d));}
 float fwSink(vec2 xy){return smoothstep(nr.x*.55,nr.x+nr.y,length(xy-eyeC.xy));}   // 0 near: the far world goes down into the ground, 1 beyond the hand-over
    // nr: nothing of the far world nearer than nr.x m (the page's own world is there), dithered in over nr.y
    // kb: depth as if this far a little further (1.03): where the page has its own land or water at the same place, the page's wins
@@ -87,7 +89,7 @@ void main(){
  vec2 cu=(xy-covG.xy)/(covG.z*covG.w);cv=outer>.5?vec4(0.,.12,0.,0.):textureLod(cov,cu,0.);
  hr=h;float z=max(h,0.);
  if(h>1.)z+=cv.r*14.+cv.g*5.;                 // the canopy stands on the land
- z=mix(-45.,z,fwSink(xy));                   // near the eye it goes down under the page's own land, smoothly: no cut edge
+ z=fwCone(xy,z);z=mix(-45.,z,fwSink(xy));                   // near the eye it goes down under the page's own land, smoothly: no cut edge
  nrm=normalize(vec3(-dx,-dy,2.*g.z));wc=vec3(xy,z);gl_Position=project(wc);}`;
 const LANDF=()=>`${COMMON}${BACK}${SHARED}
 uniform sampler2D msk;uniform float water,town;uniform vec3 gA,gB,gC;
@@ -160,7 +162,7 @@ void main(){
  vec2 o=red?RED[gl_VertexID]:OAK[gl_VertexID];
  vec2 tw=normalize(vec2(-(xy.y-eyeC.y),xy.x-eyeC.x));
  float base=h+(red?30.*c.r-H*.5:7.*c.g-H*.45);
- base=mix(-60.,base,fwSink(xy));
+ base=fwCone(xy,base);base=mix(-60.,base,fwSink(xy));
  wc=vec3(xy+tw*o.x*Wd,base+o.y*H);side=o.x;sh=mix(.45,1.15,clamp(o.y*1.15,0.,1.));   // dark under the crown, light at the top
  co=red?vec3(.05,.075,.045)*(.8+.4*hsh(cell+2.)):vec3(.19,.20,.10)*(.8+.4*hsh(cell+3.));
  gl_Position=project(wc);}`;
@@ -182,7 +184,7 @@ void main(){
  if(keep<.5){gl_Position=vec4(0.,0.,2.,1.);return;}
  int f=gl_VertexID/6;vec3 c=CN[IX[gl_VertexID]];
  float cr=cos(a.w),sr=sin(a.w);vec2 l=vec2(c.x*b.x,c.y*b.y)*.5;vec2 p=a.xy+vec2(l.x*cr-l.y*sr,l.x*sr+l.y*cr);
- wc=vec3(p,mix(-80.,a.z,fwSink(a.xy))+c.z*b.z);vec3 fn=FN[f];n=vec3(fn.x*cr-fn.y*sr,fn.x*sr+fn.y*cr,fn.z);
+ wc=vec3(p,mix(-80.,fwCone(a.xy,a.z),fwSink(a.xy))+c.z*b.z);vec3 fn=FN[f];n=vec3(fn.x*cr-fn.y*sr,fn.x*sr+fn.y*cr,fn.z);
  float along=f==0||f==2?c.x*b.x*.5:c.y*b.y*.5;uvh=vec3(along,c.z*b.z,float(f));sd=b.w;ht=b.z;
  gl_Position=project(wc);}`;
 const BLDF=()=>`${COMMON}${BACK}${SHARED}
@@ -190,12 +192,13 @@ in vec3 wc;in vec3 n;in vec3 uvh;in float sd;in float ht;out vec4 frag;
 void main(){if(fwCut(wc))discard;
  float d=length(wc-eyeC);if(fwNear(d))discard;
  vec3 base=mix(vec3(.82,.77,.68),vec3(.74,.74,.73),step(.5,sd));base=mix(base,vec3(.72,.58,.47),step(.8,sd));base=mix(base,vec3(.54,.62,.60),step(.93,sd));
- base=mix(base,mix(vec3(.46,.52,.58),vec3(.74,.69,.60),step(.4,fract(sd*7.))),smoothstep(26.,44.,ht));   // towers: glass or stone   // stucco: cream, grey, peach, a little green
+ base=mix(base,mix(vec3(.50,.55,.58),vec3(.80,.74,.64),step(.3,fract(sd*7.))),smoothstep(26.,44.,ht));   // towers: glass or stone   // stucco: cream, grey, peach, a little green
  float roof=step(3.5,uvh.z);
  vec2 w=vec2(uvh.x/3.6,uvh.y/3.4);vec2 cw=floor(w);vec2 fw=fract(w);float fwd=fwidth(w.x)+fwidth(w.y);
  float win=step(.22,fw.x)*step(fw.x,.78)*step(.28,fw.y)*step(fw.y,.82)*(1.-roof)*step(4.,uvh.y);
  win=mix(win,.3*(1.-roof),smoothstep(.3,1.2,fwd));
- vec3 alb=mix(base,vec3(.20,.23,.27),win*mix(.10,.32,smoothstep(14.,30.,ht)));   // houses: mostly paint; towers: bands of glassif(roof>.5)alb=base*.82;
+ vec3 alb=mix(base,vec3(.20,.23,.27),win*mix(.10,.26,smoothstep(14.,30.,ht)));   // houses: mostly paint; towers: bands of glass
+ if(roof>.5)alb=base*.82;
  vec3 col=fwLit(alb,n);
  float night=air.z,lit=step(.55-.25*sd,hsh(cw+sd*31.));
  vec3 wl=mix(vec3(1.,.72,.42),vec3(.75,.85,1.),step(.7,hsh(cw.yx+sd)));
@@ -369,7 +372,7 @@ function init(key,o={},gl0){
 // page vectors (directions) -> campus
 const dirC=v=>{const p=P2C;return [p[0]*v[0]+p[4]*v[1],p[1]*v[0]+p[5]*v[1],v[2]]};
 function setCommon(pr,o,L){const g=G,u=pr.u;
- if(u.vp)g.uniformMatrix4fv(u.vp,false,tmpVP);if(u.pj)g.uniform4fv(u.pj,FW._pj);if(u.kb)g.uniform1f(u.kb,o.kb??opt.kb??1.03);if(u.ztop)g.uniform1f(u.ztop,FW._zt);if(u.nr)g.uniform2fv(u.nr,o.nr||opt.nr||[1400,500]);if(u.fa)g.uniform4fv(u.fa,o.fa||opt.fa||[1/16000,.8,900,30000]);
+ if(u.vp)g.uniformMatrix4fv(u.vp,false,tmpVP);if(u.pj)g.uniform4fv(u.pj,FW._pj);if(u.kb)g.uniform1f(u.kb,o.kb??opt.kb??1.03);if(u.ztop)g.uniform1f(u.ztop,FW._zt);if(u.cone){const k=o.cone||opt.cone;g.uniform4fv(u.cone,k?k.slice(0,4):[0,0,0,0]);g.uniform2fv(u.coneR,k?k.slice(4,6):[1,2])}if(u.nr)g.uniform2fv(u.nr,o.nr||opt.nr||[1400,500]);if(u.fa)g.uniform4fv(u.fa,o.fa||opt.fa||[1/16000,.8,900,30000]);
  const gr=o.grass||opt.grass||[[.31,.235,.10],[.40,.30,.13],[.15,.18,.08]];if(u.gA){g.uniform3fv(u.gA,gr[0]);g.uniform3fv(u.gB,gr[1]);g.uniform3fv(u.gC,gr[2])}if(u.eyeC)g.uniform3fv(u.eyeC,FW._eye);
  if(u.fineG)g.uniform4f(u.fineG,F.x0,F.y0,F.r,0);if(u.fineN)g.uniform4f(u.fineN,F.nx,F.ny,0,0);if(u.covG)g.uniform4f(u.covG,FWD.cover.x0,FWD.cover.y0,FWD.cover.r,FWD.cover.nx);
  if(u.c2p)g.uniformMatrix4fv(u.c2p,false,C2P);

@@ -143,7 +143,14 @@ const lerpA=(a,b,t)=>a+wrapA(b-a)*t;
 // ahead; given points nearer than that along its heading are dropped). o.a0: the heading to start on (no lead-in). o.end: the heading to arrive
 // at (the line's last tangent is laid along it; o.run metres of straight before the end if asked, none by default). o.back: the car goes backwards along this line (its nose against the way).
 function path(pts,o={}){
- let P=pts.map(p=>[p[0],p[1]]);const dirOf=a=>[cos(a),sin(a)];let t0=null,t1=null;
+ // motion-cars (wave 3, the polish lead's bug report): no NaN from a degenerate line. Points on top of the one before (under 1 cm) go;
+ // a line with no length left (one point, all its points the same, a car already where it is told to go) is a stub: it stands there, done
+ let raw=(pts||[]).filter(p=>p&&Number.isFinite(p[0])&&Number.isFinite(p[1]));if(o.from)raw=[[o.from.s,o.from.x],...raw.slice(raw.length>1?1:0)];   // (from: the car's own place is the line's first point, as below)
+ let P=[];for(const p of raw)if(!P.length||hypot(p[0]-P[P.length-1][0],p[1]-P[P.length-1][1])>.01)P.push([p[0],p[1]]);
+ if(P.length>=2&&raw.length&&hypot(P[P.length-1][0]-raw[raw.length-1][0],P[P.length-1][1]-raw[raw.length-1][1])>1e-9)P[P.length-1]=raw[raw.length-1].slice(0,2);   // it still ends exactly on the last point
+ if(P.length<2){const q=P[0]||(o.from?[o.from.s,o.from.x]:[0,0]),th0=o.end??(o.from?o.from.a:o.a0)??0,th=o.back?th0+PI:th0;
+  return {S:[q[0]],X:[q[1]],TH:[th],K:[0],n:1,len:0,kmax:0,back:!!o.back,stub:1,at(){return [q[0],q[1],th]},kappa(){return 0},yaw(){return wrapA(th0)}}}
+ const dirOf=a=>[cos(a),sin(a)];let t0=null,t1=null;
  if(o.from){const f=o.from,fa=o.back?f.a+PI:f.a,v=abs(f.v||0),c=cos(fa),sn=sin(fa);P[0]=[f.s,f.x];t0=dirOf(fa);
   // moving: a straight lead-in along its heading, v*0.7 m, before it turns off it; given points nearer than that along its heading go
   const L=v>1.5?max(o.lead??3,v*.7):0,keep=[P[0]];if(L)keep.push([f.s+c*L,f.x+sn*L]);
@@ -199,39 +206,108 @@ function speeds(P,o={}){
 // c.lat (to its right), c.brake, c.done.
 function drive(c,P,vf,h,o={}){
  const hard=o.hard??6,pull=o.acc??2.6,left=P.len-c.d;
- let want=vf(max(c.d,min(.5,P.len*.35)));want=min(want,sqrt(2*hard*max(0,left-.01)));if(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front   // from half a metre in at the start, so it gets off the mark
- const v0=c.v;c.v=c.v>want?max(want,c.v-hard*h):min(want,c.v+pull*h);
+ let want=vf(max(c.d,min(.5,P.len*.35)));if(want<.15&&left>.005)want=max(want,min(.35,sqrt(.8*left)));want=min(want,sqrt(2*hard*max(0,left-.01)));   // motion-cars (wave 3): a leg too short for its speed line (a 20 cm shuffle) is creptif(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front   // from half a metre in at the start, so it gets off the mark
+ // motion-cars (wave 3): the speed follows the line's through an acceleration that changes at a driver's rate (jerk-limited: no step from
+ // pulling to braking, no lurch as it eases off), and always at least the braking that stops it at the end of the leg (or short of what is in its way)
+ const v0=c.v,J=o.jerk??9,d1=max(c.d,min(.5,P.len*.35)),vp=vf(d1),vq=vf(min(P.len,d1+.3)),aP=want<vp-.01?0:(vq*vq-vp*vp)/.6;   // aP: the line's own acceleration here
+ let aW=clamp(aP+(want-c.v)/.5,-hard,pull),jk=J;
+ // the stop at the end of the leg: the line brakes at o.brk; behind that (the acceleration still building), at least what stops it there.
+ // Short of something in its way (o.room): at least what stops it there once that asks for more than a gentle 0.8 m/s^2
+ if(c.v>.05){const nE=left>.005?c.v*c.v/(2*left):99,nR=o.room!=null&&o.room>.005?c.v*c.v/(2*o.room):o.room!=null?99:0,bk=o.brk??2,need=max(nE>bk*.9?nE:0,nR>.8?nR:0);
+  if(need>0){aW=min(aW,-min(need,max(o.hard||0,9.5)));if(need>(-c.ac||0)+.5&&(nR>.8||nE>bk*1.4))jk=J*(need>3?4:2)}}
+ if(aW>(c.ac||0)&&(c.ac||0)<-(o.brk??2)-.3)jk=max(jk,J*4);   // motion-cars: off a hard stop as quickly as onto it (it went on braking to a standstill once the way was clear); never harder than tyres brake
+ c.ac=(c.ac||0)+clamp(aW-(c.ac||0),-jk*h,jk*h);c.v=c.v+c.ac*h;
+ if(c.v<=0){c.v=0;if(c.ac<0)c.ac=0}
  if(left<.06&&c.v<(o.minV??.12))c.v=min(left/max(h,1e-3),o.minV??.12);   // the last few centimetres at a creep, not stopped short
  const dd=min(left,max(0,c.v*h));c.d+=dd;if(P.len-c.d<.005){c.d=P.len;c.done=1}
  const [s,x]=P.at(c.d),a=P.yaw(c.d),dir=P.back?-1:1,kap=P.kappa(min(P.len,c.d+.4));
- const wb=o.wb??WB,lim=o.maxSteer??1.85,target=clamp(dir*atan(wb*kap)/SU,-lim,lim);c.steer=stepTo(c.steer||0,target,h,o.rate??3.5);
+ const wb=o.wb||WB,lim=o.maxSteer??1.85,target=clamp(dir*atan(wb*kap)/SU,-lim,lim);c.steer=stepTo(c.steer||0,target,h,o.rate??3.5);
  Object.assign(c,{s,x,a});c.odo=(c.odo||0)+dir*dd;
  const vs=dir*c.v,vs0=dir*v0;c.acc=(vs-vs0)/max(h,1e-4);c.lat=c.v*c.v*tan((c.steer||0)*SU)/wb;
  c.brake=c.v<v0-.15*h||c.done||c.v<.05?1:0;return c}
 // the front wheels follow the wanted lock smoothly: eased, and no faster than a driver turns the wheel (about 3.5 units a second)
 function stepTo(s,t,h,rate=3.5){const e=ease(s,t,7,h);return s+clamp(e-s,-rate*h,rate*h)}
+// ----- keeping clear (motion-cars, wave 3) -----
+// CARPATH.scene: set by a page to a function returning everything a moving car must not run into, in road metres:
+//   [{ref (the car object, or a person), s, x, a, L (length), W (width), M (its manoeuvre, when CARPATH moves it)}]
+// A manoeuvre made with o.self (the same ref) and o.size [L, W] looks ahead along its line each step, as far as it needs to stop and a little more,
+// and holds back for anything that would be inside its box there (a car in front, one crossing, one parked across its line, someone walking):
+// it brakes comfortably to stand short of it and goes on when the way is clear. Its box has a margin ahead of it (0.45 m, 0.07 m at the sides),
+// narrowing to nothing at the end of its last leg (a car parking close behind another still reaches its place). Two that hold each other up:
+// the one that started first goes, with no margin against the other. Deterministic: it depends only on where everything is.
+let SEQ=0;
+// each model's own length and width (cars/media/*.json size; the 911 and the kit's Ducati measured from their lamps); others 4.4 x 1.9
+const SIZE={e911:[4.25,1.78],red:[4.25,1.78],'996':[2.05,.78],r1:[2,.76],f4:[2,.76],cbr:[2,.76],vespa:[1.86,.82],murci:[4.58,2.05],taxi:[5.18,2.17],v10:[4.87,1.86],fordgt:[4.64,1.95],
+ offroad:[4.81,2.19],saloon:[4.86,2.09],coupe:[4.46,1.82],vanquish:[4.67,1.92],aria:[4.25,1.9],carreragt:[4.64,1.95],tourer:[4.76,1.83],slr:[4.66,1.92],gransport:[4.52,1.82]};
+const size=m=>SIZE[m]||SIZE[(m||'').replace(/_open$/,'')]||[4.4,1.9];
+function corners(s,x,a,L,W,f=0,b=0,w=0){const c=cos(a),n=sin(a),hl=L/2,hw=W/2+w,F=hl+f,B=-hl-b;
+ return [[s+c*F-n*hw,x+n*F+c*hw],[s+c*F+n*hw,x+n*F-c*hw],[s+c*B+n*hw,x+n*B-c*hw],[s+c*B-n*hw,x+n*B+c*hw]]}
+// overlap of two convex quads by separating axes: > 0 inside each other by that much, <= 0 apart (by at least that much)
+function sat(A,B){let best=1e9;for(const Q of [A,B])for(let i=0;i<2;i++){const p=Q[i],q=Q[i+1],l=hypot(q[0]-p[0],q[1]-p[1])||1,ax=(q[1]-p[1])/l,ay=-(q[0]-p[0])/l;
+  let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A){const d=v[0]*ax+v[1]*ay;a0=min(a0,d);a1=max(a1,d)}for(const v of B){const d=v[0]*ax+v[1]*ay;b0=min(b0,d);b1=max(b1,d)}
+  best=min(best,min(a1,b1)-max(a0,b0));if(best<=0)return best}return best}
+function boxOf(o){return o.q||(o.q=corners(o.s,o.x,o.a||0,o.L||4.4,o.W||1.9))}
+// how far M's car can go along its leg before its box (with the margin) would touch something; and what
+function room(M,c,P,look){
+ const sc=CARPATH.scene;if(!sc||!M.o.self||!M.o.size)return {d:1e9};const [L,Wd]=M.o.size,all=sc()||[],me=M.o.self,dir=P.back?-1:1,last=M.i>=M.legs.length-1;
+ const [s0,x0]=P.at(c.d),a0=P.yaw(c.d),mine=corners(s0,x0,a0,L,Wd),T=[];
+ for(const o of all){if(!o||o.ref===me||o.M===M||o.hide)continue;if(hypot(o.s-s0,o.x-x0)>look+(L+(o.L||4.4))/2+1.5)continue;
+  const q=boxOf(o);if(!M.seen)M.seen=new Map();let sep0=M.seen.get(o.ref);if(sep0===undefined){sep0=-sat(mine,q);M.seen.set(o.ref,sep0)}
+  if(sep0<-.02&&!o.M)continue;   // overlapping something standing when it first saw it (where it starts): no way to keep clear of it by waiting
+  if(o.M&&o.M.by===me&&((o.s-s0)*cos(a0)+(o.x-x0)*sin(a0))*dir<-.5)continue;   // motion-cars: two that hold each other up, side by side into one lane: the one in front goes on, the one behind waits
+  // its margin: never more than the room there was when it first saw it (it can always move away from what it stood close to)
+  let g=clamp(sep0-.03,.02,.45),gw=clamp(sep0-.03,.02,.07);
+  // two that wait for each other: the one that started first keeps no margin against the other, and after a while drives on (never a deadlock)
+  if(M.ign&&M.ign.has(o.ref))continue;   // motion-cars: once it has given up waiting for something, it keeps going (the wait clock starts again as soon as it moves)
+  if(o.M&&o.M.by===me&&M.seq<o.M.seq){g=gw=.02;if((M.wait||0)>6){(M.ign||(M.ign=new Set())).add(o.ref);continue}}
+  // someone on foot is given up on only once they have stood still in its way (2 s without moving 0.3 m): one walking slowly along its line ahead of it is followed
+  let still=true;if(o.person){const pp=M.pp||(M.pp=new Map()),q0=pp.get(o.ref),w=M.wait||0;if(!q0||hypot(o.s-q0.s,o.x-q0.x)>.3)pp.set(o.ref,{s:o.s,x:o.x,t:w});else still=w-q0.t>2;if(!q0)still=false}
+  if(o.person&&still&&(M.wait||0)>8){(M.ign||(M.ign=new Set())).add(o.ref);continue}
+  if((M.wait||0)>12&&still){(M.ign||(M.ign=new Set())).add(o.ref);continue}   // held up 12 s by something that never moves out of its line (a place problem the overlap sweep reports): the story must go on
+  T.push({o,q,g,gw});
+  // one that is moving: where it will be by the time this car gets there (straight on at its speed, up to 1.5 s ahead): it does not move
+  // across in front of one coming up beside it, nor into the place one is about to drive through
+  if(o.M&&!o.M.done&&o.M.v>1){const k=(o.M.dir||1)*o.M.v,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,2));return corners(o.s+cos(o.a||0)*k*t,o.x+sin(o.a||0)*k*t,o.a||0,oL,oW)}})}
+  // and where an older manoeuvre is about to go (its next 10 m, every 0.5 m: a car about to reverse into a place, one crossing ahead): a car that
+  // started later keeps out of it, never one standing in it already (that one is waited for instead)
+  if(o.M&&o.M.seq<M.seq&&!o.M.done){let left=10;for(let i=o.M.i;i<o.M.legs.length&&left>0;i++){const G=o.M.legs[i].P,d0=i===o.M.i?o.M.c.d:0,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];
+   for(let d=d0+.5;d<=G.len&&left>0;d+=.5,left-=.5){const [cs,cx]=G.at(d),cq=corners(cs,cx,G.yaw(d),oL,oW);if(sat(mine,cq)>-.05)continue;T.push({o,q:cq,g:.25,gw:.05,claim:1})}}}}
+ if(!T.length)return {d:1e9};
+ const end=min(P.len,c.d+look),hit=d=>{const [s,x]=P.at(d),a=P.yaw(d),k=last?clamp((P.len-d)*.45+.03,.03,1):1;
+  for(const t of T){const f=t.g*k,w=t.gw*k,B=dir>0?corners(s,x,a,L,Wd,f,0,w):corners(s,x,a,L,Wd,0,f,w);if(sat(B,t.pred?t.pred(d):t.q)>0)return t.o}return null};
+ let prev=c.d;for(let d=c.d+.2;;d=min(end,d+.25)){const o=hit(d);if(o){let lo=prev,hi=d;for(let i=0;i<4;i++){const m=(lo+hi)/2;if(hit(m))hi=m;else lo=m}return {d:max(0,lo-c.d),by:o.ref,ob:o}}
+  prev=d;if(d>=end)break}
+ return {d:1e9}}
 // several legs one after another. legs: [{pts|P, back, top, lat, brake, acc, end, from:true (from the car as it stands), pause}]
 // from: {s,x,a,v,steer,odo} the car at the start. o: {wb (wheelbase, 2.35; a motorcycle 1.43), maxSteer (kit units of 0.23 rad, 1.85; a bike
 // walked or paddled 2.8), rate (how fast the wheels or bars turn, units/s; 3.5, a bike's bars 9), holdBrake (s), keepLock}; M.cap (m/s) holds
 // the first leg behind a car in front. Returns M; step(M,h) moves it; M.done when the last leg has stopped
 function manoeuvre(legs,from,o={}){
- const M={legs:[],i:0,t:0,state:'go',s:from.s,x:from.x,a:from.a,v:abs(from.v||0),steer:from.steer||0,odo:from.odo||0,acc:0,lat:0,brake:0,done:0,o};
+ const M={legs:[],i:0,t:0,state:'go',s:from.s,x:from.x,a:from.a,v:abs(from.v||0),steer:from.steer||0,odo:from.odo||0,acc:0,lat:0,brake:0,done:0,o,seq:++SEQ,wait:0,by:null};   // motion-cars: seq (who started first), wait/by (held up, by what)
  let cur={s:from.s,x:from.x,a:from.a,v:abs(from.v||0)};
- for(const L of legs){const P=L.P||path(L.pts,{from:L.from===false?null:cur,a0:cur.a,back:L.back,end:L.end,lead:L.lead,run:L.run}),
+ for(const L of legs){const P=L.P||path(L.pts,{from:L.from===false?null:cur,a0:cur.a,back:L.back,end:L.end,lead:L.lead,run:L.run});
+  if(!P||P.stub||!(P.len>.02)){continue}   // motion-cars (wave 3): a leg with nowhere to go (already there) is no leg
+  const
   vf=speeds(P,{top:L.top??(L.back?1.4:6),lat:L.lat,brake:L.brake??(L.back?1.0:2.4),acc:L.acc??(L.back?.9:2),v0:cur.v,vend:L.vend??0});
-  M.legs.push({P,vf,pause:L.pause??.8,hard:L.hard,pull:L.pull});const e=P.at(P.len);cur={s:e[0],x:e[1],a:P.yaw(P.len),v:L.vend??0}}
+  M.legs.push({P,vf,pause:L.pause??.8,hard:L.hard,pull:L.pull,brk:L.brake??(L.back?1.0:2.4)});const e=P.at(P.len);cur={s:e[0],x:e[1],a:P.yaw(P.len),v:L.vend??0}}
  M.c={d:0,v:M.v,steer:M.steer,odo:M.odo};
+ if(!M.legs.length){Object.assign(M,{done:1,v:0,dir:1});return M}   // motion-cars (wave 3): nothing to drive: done where it stands, no NaN
  // motion-cars: from a standstill the driver puts the lock on before moving off (o.prelock false: not), as between legs
- if(M.v<.1&&o.prelock!==false){const N=M.legs[0],lim=o.maxSteer??1.85,tgt=clamp((N.P.back?-1:1)*atan((o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);if(abs(tgt-M.steer)>.4){M.state='pause';M.pause=0;M.brake=1}}
+ if(M.v<.1&&o.prelock!==false){const N=M.legs[0],lim=o.maxSteer??1.85,tgt=clamp((N.P.back?-1:1)*atan((o.wb||WB)*N.P.kappa(.6))/SU,-lim,lim);if(abs(tgt-M.steer)>.4){M.state='pause';M.pause=0;M.brake=1}}
  return M}
 function step(M,h){
  if(M.done){M.v=0;M.acc=0;M.lat=0;M.t+=h;M.brake=M.t<(M.o.holdBrake??1.0)?1:0;M.steer=M.o.keepLock?M.steer:stepTo(M.steer,0,h,1.2);return M}
  const L=M.legs[M.i],c=M.c;
  if(M.state==='pause'){M.t+=h;M.v=0;M.acc=0;M.lat=0;M.brake=1;
   // standing on the brakes, the wheels go over to the next leg's lock
-  const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
-  if(M.t>=M.pause&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
- drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,cap:M.cap,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
+  const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb||WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
+  // motion-cars (wave 3): and only once the way ahead is clear (keeping clear, above)
+  let clear=true;if(M.t>=M.pause&&M.o.self&&CARPATH.scene){const R=room(M,c,N.P,1.6);clear=R.d>.6;M.by=clear?null:R.by;M.wait=clear?0:M.wait+h}
+  if(M.t>=M.pause&&clear&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
+ // motion-cars (wave 3): keeping clear: the room ahead before anything in its way, as far as it needs to stop (and a margin)
+ let rm=1e9;if(M.o.self&&CARPATH.scene){const v=c.v,R=room(M,c,L.P,v*v/5+v*.35+1.6);rm=R.d;M.rm=rm;M.by=R.by||null;const B=R.ob&&R.ob.M,free=B&&!B.done&&!(B.wait>0)&&B.v>.3;M.wait=R.d<1.2&&v<1&&!free?M.wait+h:0}   // motion-cars: held up: standing, or creeping behind one that is itself held up (a chain of them never stood quite still); not following one that drives on freely
+ const cap=rm<1e8?min(M.cap??1e9,sqrt(2*2.6*max(0,rm-.05))):M.cap;
+ drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,brk:L.brk,cap,room:rm<1e8?max(.005,rm-.02):undefined,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
  Object.assign(M,{s:c.s,x:c.x,a:c.a,v:c.v,steer:c.steer,odo:c.odo,acc:c.acc,lat:c.lat,brake:c.brake});M.dir=L.P.back?-1:1;
  if(c.done){M.i++;if(M.i>=M.legs.length){M.done=1;M.t=0}else{M.state='pause';M.t=0;M.pause=L.pause;Object.assign(c,{d:0,v:0,done:0})}}
  return M}
@@ -282,7 +358,7 @@ function dress(e,m){e.steer=m.steer||0;if(m.odo!=null)e.fxRoll=m.odo;if(m.body)e
 const ME={odo:null};let hooked=0;
 function wheels(odo){ME.odo=odo;if(hooked||typeof FX!=='object'||!FX||!FX.pre)return;hooked=1;const p0=FX.pre;
  FX.pre=(...a)=>{const o=p0(...a),M=FX.me;if(ME.odo!=null&&M){M.roll=ME.odo;if(M.W&&M.W[0])M.W[0].d=ME.odo;M.span=0}return o}}
-return {WB,SU,WR,wrapA,lerpA,path,speeds,drive,stepTo,manoeuvre,step,arc,threePoint,body,slam,ground,dress,wheels,ME}})();
+return {WB,SU,WR,wrapA,lerpA,path,speeds,drive,stepTo,manoeuvre,step,arc,threePoint,body,slam,ground,dress,wheels,ME,corners,sat,room,size,SIZE,scene:null}})();
 
 // ========== ../keep-up/../shared/trees.js ==========
 // ---------- SHARED TREES: one Northern California tree set for every road page (polish round, 23 Dec) ----------
@@ -1385,11 +1461,12 @@ function tunHeadland(){
  const HL_=(x,s)=>{const a=-x,b=sea(s),n=(vn(s*.05+7,x*.03)-.5)*20+(vn(s*.13,x*.06+2)-.5)*7;
   // cut wall by the portal, dying away into the top of the headland
   const up=(1-sm(4738,4800,s)),t=a-edge(s)-1.2-10*sm(4745,4790,s)+((vn(s*.11,a*.08+6)-.5)*9+(vn(s*.31,a*.2)-.5)*4)*sm(1,6,a-edge(s));let z=-.35+up*sh([[0,0],[2,7],[6,20],[9,23],[16,40],[30,58],[60,84],[120,92]],t+n*.3*sm(3,12,t))+(1-up)*(sm(2,16,t)*2.6+(vn(s*.06,x*.06)-.5)*3*sm(4,14,t));
-  const far=mix(120,66,sm(4730,4860,s)),c=sm(far-30+n,far+14+n,a);z=mix(z,b-6,c);const end=sm(4874,4904,s+(vn(x*.1,5)-.5)*18*sm(10,20,a));return mix(z,min(z,b-6),end)};
+  const far=mix(120,66,sm(4730,4860,s)),c=sm(far-30+n,far+14+n+HSOFT,a);z=mix(z,b-6,c);const end=sm(4874,4904,s+(vn(x*.1,5)-.5)*18*sm(10,20,a));return mix(z,min(z,b-6),end)};
  const HL=(x,s)=>headCut(x,s,HL_(x,s));   // w3-head: the old state road's cutting
  // the hill over the tunnel
  const HT=(x,s)=>{const t=s0+3-s+((vn(x*.06,3)-.5)*14*sm(8,24,abs(x))+(vn(x*.17,s*.09)-.5)*9)*sm(s0+1,s0-9,s);if(s>s0+.2)return abs(x)<9.4?13.2:mix(-3,sea(s)-8,sm(50,110,abs(x)));let z=13.2+sh(tunCliff,max(0,t))*(.86-.4*sm(0,120,x)+(vn(x*.02,8)-.5)*.3)+(vn(x*.06,s*.05)-.5)*8*sm(4,20,t);
-  const e=sm(4600,4628,s);if(x>0)z=mix(z,min(z,9.4+max(0,8.6-x)*5.5+(1-sm(4700,4722,s))*0),e);return mix(z,sea(s)-6,sm(130,186,-x))};
+  const e=sm(4600,4628,s);if(x>0)z=mix(z,min(z,9.4+max(0,8.6-x)*5.5+(1-sm(4700,4722,s))*0),e);return mix(z,sea(s)-6,sm(130,186+HSOFT,-x))};
+ HEADLAND={HR,HL,HT};   // w3-head: the land, for the hosts' ground (glue.js headLandZ)
  const xs=[7.7,9,10.8,13,15.6,18.4,21.4,24.6,28,31.5,35.2,39,43,48,55,66,85,120];
  const opt={lit:1,rough:.9,tint:[1.75,1.75,1.75],gain:z=>1.25};
  group({from:4540,to:5500,far:1300,bay:1},()=>{
@@ -3958,7 +4035,7 @@ uniform mat4 vp;uniform float time;out vec2 v;out vec3 w,co,lt;flat out int k;
 void main(){w=a;v=b;co=c;lt=e.rgb*e.rgb*3.;k=int(e.a*255.+.5);vec3 p=a;if(k==2||k==22){float t=1.-clamp(b.y,0.,1.),f=dot(p.xy,vec2(.071,.093)),g=.55+.45*sin(time*.21+p.x*.004+p.y*.003);p.xy+=vec2(sin(time*1.27+f)+.4*sin(time*2.9+f*1.7),cos(time*1.05+f*.8))*.12*t*g;}gl_Position=vp*vec4(p,1.);}`,`
 in vec2 v;in vec3 w,co,lt;flat in int k;
 uniform sampler2D road,forest,bark,academy,signs,hall,city,refl,wref;
-uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;uniform vec4 hday;uniform vec3 hsun,hamb;
+uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;uniform vec4 hday;uniform vec3 hsun,hamb;uniform float hnite;
 out vec4 frag;
 const float CITYZ=${cityZ.toFixed(2)},SEAZ=${seaZ.toFixed(2)};
 float sq(float a){return a*a;}
@@ -4138,6 +4215,7 @@ if(k<100&&k!=7&&k!=17){
   col+=alb*vec3(1.,.93,.76)*abs(car.w)*nd*(smoothstep(.80,.985,ca)+.16*smoothstep(.45,.9,ca))*(lf||k==3?2.3:1.6)/(1.+hl*hl*.0016)*smoothstep(1.5,4.,hl);}
 }
 if(hday.w>0.){float dl=hday.w;bool lf=k==2||k==15||k==22||k==41;if(k<100&&k!=7&&k!=17){vec3 nn=lf?vec3(0.,0.,1.):facet();float lam=lf?.45+.35*max(0.,hsun.z):max(0.,dot(nn,hsun));vec3 base=dot(alb,vec3(1.))>.001?alb*.5:col*2.2;col=mix(col,base*(hamb*(.55+.45*max(nn.z,0.))+hday.rgb*lam),dl);}else if(k!=7&&k!=17)col*=1.-.85*dl;}
+if(hnite>0.&&(k==42||k==14||k==10||k==16||k==18)){vec3 bb=dot(alb,vec3(1.))>.001?alb*.5:col*2.2;col=mix(col,min(col,bb*hamb*1.3+col*.07),hnite);}
 float far=air.a,near=smoothstep(7.,far,d),deep=1.-exp(-d/(far*1.25));
 float fog=mix(deep*.35,max(near,0.),soft);
 if(k==1)fog=near;if(k==20||k==21||k==23||k==24)fog=0.;
@@ -4810,10 +4888,10 @@ function drawPart(vp,ey,air,t,flip,res){
 // overlook's side just north of the island, up a short cutting between stone wing walls to a 1911 portal in the rock, so the road to the
 // observatory goes into the hill here and its junction is seen from the bridge. Drawn with drawHead() in the host's picture, with the host's air
 // and (light) the host's sun: golden hour, night, fog, dawn. Hosts set HEAD.* before buildHead(); nothing here runs for Going Home or Virgo.
-const HEAD={from:4560,to:6200,bore:0,island:true,arm:true,armBore:46,armOpen:false,board:true,
+const HEAD={from:4560,to:6172,bore:0,cap:true,coast:false,shore:true,island:true,arm:true,armBore:46,armOpen:false,board:true,
  isl:{c:[526.0167,3504.1705],r:3.852,out:11.409,z:-209.5775},       // Leo's island (../../leo/places.js islandShape(), measured on Leo's page)
- A:{s:4770,turn:.9,app:20,w:3.6,rise:.05,grade:.06}};               // the old state road: where it leaves, how far it turns off, the cutting, the half width
-let HEADON=false,HEADREADY=false,AF=null;
+ A:{s:4770,turn:.35,app:20,w:3.6,rise:.05,grade:.06}};               // the old state road: where it leaves, how far it turns off, the cutting, the half width
+let HEADON=false,HEADREADY=false,AF=null,HEADLAND=null,HSOFT=0;   // HSOFT: how far a host's headland face lies back (0 on Keep Up's own road)   // HEADLAND: tunHeadland's land (HR, HL, HT), kept by gen.py's patch
 // the old state road in Keep Up's world: a frame at the road's edge, u across (right as you go in), v in, z up from the main road there
 function headArm(){if(AF)return AF;const a=HEAD.A,s=a.s,o=at(s,-(paved(s)+.15)),h=heading(s)+PI+a.turn,F=K.frameAt(o,h);
  const zv=v=>v<=0?0:v<a.app?a.rise*v*v/(2*a.app):a.rise*a.app/2+(v-a.app)*a.grade;
@@ -4880,15 +4958,16 @@ function headArmBuild(){const {q,q4,post,lamp,glow,group,box}=K,a=HEAD.A,A=headA
   for(const u of [-1.7,1.7])post(F(u,0,-.3),F(u,0,3.6),.08,STEEL,6);box(F,-2.3,-.05,1.55,2.3,.05,3.85,[.62,.64,.62],9,[0,0,1,.5]);lamp(F(0,-1.3,4.2),[.8,.85,.9],.45,6)}});
 }
 // builds it all once (the host calls placePart first); KEEP is not used, nothing is cut away
-function buildHead(){const T=performance.now();HEADON=true;
+function buildHead(){const T=performance.now();HEADON=true;if(HEAD.shore)HSOFT=46;
  signs();headSigns();
  const {put,group}=K;
  const strip=(from,to)=>{for(let s=from;s<to;s+=2){if(s%64===0)put();const b=s+2,w0=paved(s),w1=paved(b),N=s<A.t2b+20?6:8;
   for(let i=0;i<N;i++){const f=-1+2*i/N,g=-1+2*(i+1)/N;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],[1,0,0],1)}}put()};
- group({from:4300,to:6800},()=>strip(HEAD.bore?A.t2a:HEAD.from,HEAD.to));
- // tunnel 2 as Keep Up builds it: the whole bore for a road that drives into it, else its last 70 m behind the portal
- tunBore(HEAD.bore?A.t2a:A.t2b-70,A.t2b);if(!HEAD.bore)group({from:4480,to:5300},()=>{const F=K.frameAt(at(A.t2b-70),heading(A.t2b-70)+PI);K.q(F(-8,0,9),F(8,0,9),F(8,0,-.5),F(-8,0,-.5),[0,0,0],5)});
- tunHeadland();tunCoastRoad();
+ group({from:4300,to:6800},()=>strip(HEAD.bore?A.t2b-HEAD.bore:HEAD.from,HEAD.to));
+ // tunnel 2 as Keep Up builds it: HEAD.bore metres of it for a road that drives on into it (the host's own bore goes on from there), else its
+ // last 70 m behind the portal, shut by the dark
+ tunBore(A.t2b-(HEAD.bore||70),A.t2b);if(!HEAD.bore&&HEAD.cap)group({from:4480,to:5300},()=>{const F=K.frameAt(at(A.t2b-70),heading(A.t2b-70)+PI);K.q(F(-8,0,9),F(8,0,9),F(8,0,-.5),F(-8,0,-.5),[0,0,0],5)});
+ tunHeadland();if(HEAD.coast)tunCoastRoad();if(HEAD.shore)headShore();   // coast: Saturday's coast road under the side span, off by default (it lies on Keep Up's shore, which a host's sea has not got)
  briAnchor(A.br0,1);briAnchor(A.br1,-1);briTower(A.tw1);briTower(A.tw2);briCables();briDeck();briFurniture();
  if(HEAD.island)headIsland();if(HEAD.arm)headArmBuild();
  HEADON=false;
@@ -4903,7 +4982,9 @@ function drawHead(vp,ey,air,t,flip,res,o={}){
  VP=mm(vp,MK);eye=toK(ey);fwd=turnK(f0);right=turnK(r0);topV=turnK(u0);curS=clamp(kProj(eye).s,4480,6400);envT=t;
  const tx0=TX.hall;TX.hall='kheadsigns';
  try{
-  const list=visibleChunks(air,chunks,flip?1:0),u=kuse(envPr,['road','forest','bark','academy','signs','hall','city','refl','wref']);
+  // every chunk of the piece is in range wherever the host's eye is (Keep Up's ranges hide its pieces from its own road; a host looks from off it, from up
+  // the old state road too): only distance and the view cull here
+  const cS0=curS;curS=clamp(curS,4560,4720);const list=visibleChunks(air,chunks,flip?1:0);curS=cS0;const u=kuse(envPr,['road','forest','bark','academy','signs','hall','city','refl','wref']);
   let cw=0,cx=0,cs=-1e4,cy=0,hp=[0,0,-1e4],hd=[0,1,0];
   if(o.car&&o.car.on>0){const p=toK(o.car.p),hK=o.car.h-PHI,k=kProj(p,curS),d=hK-heading(k.s),dir=cos(d)<0?-1:1;
    const A2=HEAD.arm?headArm():null,[au,av]=A2?A2.uv(p):[0,-1e3];
@@ -4912,6 +4993,7 @@ function drawHead(vp,ey,air,t,flip,res,o={}){
    hp=add(p,[sin(hK)*1.9,cos(hK)*1.9,.7]);hd=[sin(hK),cos(hK),0]}
   gl.uniform4f(u.car,cx,cs,cy,cw);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,0);gl.uniform1f(u.time,t);gl.uniform1f(u.pass,0);
   gl.uniform4f(u.air,air[2],air[3],air[4],air[1]);gl.uniform4fv(u.mir,[0,0,1,-1e9]);gl.uniform2f(u.res,res[0],res[1]);gl.uniform3fv(u.hp,hp);gl.uniform3fv(u.hd,hd);
+  if(u.hnite)gl.uniform1f(u.hnite,o.light?(L.nite??clamp(1-L.day*1.6,0,1)):0);
   if(u.hday){gl.uniform4f(u.hday,...L.sunc,L.day);gl.uniform3fv(u.hsun,turnK(L.sun));gl.uniform3fv(u.hamb,L.amb)}
   for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
@@ -4919,9 +5001,69 @@ function drawHead(vp,ey,air,t,flip,res,o={}){
   const v=kuse(haloPr);gl.uniform4fv(v.mir,[0,0,1,-1e9]);gl.uniform1f(v.focus,focus);gl.uniform1f(v.s,curS);gl.uniform1f(v.far,air[1]);gl.uniform1f(v.pass,0);if(v.hdim)gl.uniform1f(v.hdim,.85*L.day);gl.bindVertexArray(halo);gl.drawArrays(gl.TRIANGLES,0,haloN);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)
  }finally{TX.hall=tx0;VP=V0;eye=e0;fwd=f0;right=r0;topV=u0;curS=s0}}
+// the far end of the piece's bore up the old state road, in Keep Up's world (before placePart): p [x, y, z], h the way in. A host that comes down the
+// old state road places the piece with placePart(headEnd().p, headEnd().h - PI, its own road there, its heading)
+function headEnd(){const a=HEAD.A,A=headArm(),v=a.app+HEAD.armBore,f=A.F(0,v,0);return {p:[f[0],f[1],height(a.s)+A.zv(v)],h:A.h,v}}
+// a point of the old state road in Keep Up's world (u across, v in from the main road's edge, on its floor), and Keep Up's point as (u, v), for a
+// host that drives it (the Pisces road)
+function headArmK(u,v){const A=headArm(),f=A.F(u,v,0);return [f[0],f[1],height(HEAD.A.s)+A.zv(max(0,v))]}
+const headArmUV=pK=>headArm().uv(pK);
+// the way through the head for a road off the bridge and up the old state road (the Pisces road, the Long Way Home), in Keep Up's world, a metre
+// at a time from Keep Up 4872 (the deck's north end): the crown line off the deck, out to the ring round Leo's island (kerb 3.85, out 11.4: about
+// 7.6 from its middle, on its west side), then the old state road's middle line to the end of the piece's bore. P [x, y], h the traveller's heading,
+// z Keep Up's height
+let HEADWAY=null;
+function headWay(){if(HEADWAY)return HEADWAY;const E=headEnd(),kA=(s,x)=>at(s,x),arm=headArmK;
+ const C=[kA(4884,0),kA(4872,0),kA(4860,0),kA(4846,-.6),kA(4832,-2.4),kA(4818,-5.2),kA(4804,-8.2),kA(4791,-9.5),kA(4779,-9.6),arm(0,7),arm(0,13),arm(0,20)];
+ for(let v=28;v<=E.v+8;v+=8)C.push(arm(0,min(v,E.v)));
+ const cr=(a,b,c,d,t)=>[0,1].map(k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t));
+ const fine=[];for(let i=1;i<C.length-2;i++)for(let j=0;j<40;j++)fine.push(cr(C[i-1],C[i],C[i+1],C[i+2],j/40));fine.push(C[C.length-2].slice(0,2));
+ const P=[fine[0]];let acc=0;for(let i=1;i<fine.length;i++){const a=fine[i-1],b=fine[i],d=hypot(b[0]-a[0],b[1]-a[1]);acc+=d;
+  while(acc>=1){const t=1-(acc-1)/d;P.push([mix(a[0],b[0],t),mix(a[1],b[1],t)]);acc-=1}}
+ const h=[],z=[];for(let i=0;i<P.length;i++){const a=P[max(0,i-1)],b=P[min(P.length-1,i+1)];h.push(atan2(b[0]-a[0],b[1]-a[1]))}
+ for(let i=1;i<h.length;i++){while(h[i]-h[i-1]>PI)h[i]-=TAU;while(h[i]-h[i-1]<-PI)h[i]+=TAU}
+ for(const p of P){const k=kProj([p[0],p[1],0],4800),[u,v]=headArmUV(p),zr=height(k.s),za=arm(0,v)[2];z.push(v>0?mix(zr,za,sm(0,7,v)):zr)}
+ return HEADWAY={P,h,z,len:P.length-1,k0:4872}}
+// w3-head (round 2): THE HEAD'S SHORE, for a host. Keep Up's headland ends at its own land's edges (on Keep Up the mountain and the bay floor go on
+// from there); standing in a host's sea it showed as a block with sheer sides. Round its edges: a skirt that falls steeply from the edge and lies back
+// into a talus apron under the water, with benches in it and a ragged line; boulders at the waterline, surf where it meets the sea, firs along the
+// top so the forest runs over the edge. Not where a host's road leaves the piece along the old state road (the arm's line, beyond its bore).
+const HBOX=[[4560,4720.4,-190,9.2],[4596,4916,7.7,120],[4718.6,4916,-160,-7.7],[4716,4884,-7.7,7.7]];
+function headNear(x,s){let b=null;for(const [a,c,l,r] of HBOX){const sc=clamp(s,a,c),xc=clamp(x,l,r),d=hypot(s-sc,x-xc);if(!b||d<b.d)b={d,s:sc,x:xc}}return b}
+function headZ(x,s){const {HR,HL,HT}=HEADLAND;return s<4720.4&&x<=9.2?HT(x,s):abs(x)<7.7?-.4:(x>0?HR:HL)(x,s)}
+// the shore's height (over Keep Up's road at s) at a point off the land; under the land, just below it
+function headShoreZ(x,s){const n=headNear(x,s);if(n.d<=0)return headZ(x,s)-1.2;
+ const zA=height(n.s)+headZ(n.x,n.s),bot=seaZ-16,dn=n.d+(vn(x*.021+s*.013,x*.017-s*.023)-.5)*30+(vn(x*.07+5,s*.07)-.5)*9;
+ const D=max(26,(zA-bot)*1.05),t=clamp(dn/D,0,1);let z=bot+(zA-bot)*(1-t)**1.8;
+ z+=sin(t*PI*6+vn(x*.03,s*.03)*5)*2.4*sm(0,.12,t)*(1-sm(.6,.95,t));
+ return min(z,zA)-height(s)}
+function headLane(p){if(!HEAD.arm)return false;const [u,v]=headArm().uv(p);return v>HEAD.A.app+HEAD.armBore-4&&abs(u)<HEAD.A.w+12}
+function headShore(){const {q,box,group,put}=K,R=(u,v,z)=>at(v,u,z),sea=s=>seaZ-height(s),H=headShoreZ;
+ const xs=[],ss=[];for(let x=-330;x<=310;x+=7)xs.push(x);for(let s=4380;s<=5010;s+=7)ss.push(s);
+ const inner=(x,s)=>[[-6,-6],[6,-6],[6,6],[-6,6]].every(([a,b])=>headNear(x+a,s+b).d<=0);
+ const skip=(x,s)=>inner(x,s)||headLane(at(s,x))||H(x,s)<sea(s)-7&&H(x+7,s)<sea(s)-7&&H(x,s+7)<sea(s)-7;
+ group({from:4300,to:6800,far:2600,bay:1},()=>{tunLand(R,xs,ss,H,{lit:1,rough:.9,tint:[1.75,1.75,1.75],gain:z=>1.25,chunk:16,skip})});
+ // surf: where each cell of the shore crosses the sea
+ group({from:4300,to:6800,far:900,flat:1},()=>{for(let j=0;j<ss.length-1;j++){if(j%12===0)put();for(let i=0;i<xs.length-1;i++){const x0=xs[i],x1=xs[i+1],s0=ss[j],s1=ss[j+1],xm=(x0+x1)/2,sm_=(s0+s1)/2;
+  if(inner(xm,sm_)||headNear(xm,sm_).d<=0||headLane(at(sm_,xm)))continue;const C=[[x0,s0],[x1,s0],[x1,s1],[x0,s1]],Z=C.map(([x,s])=>H(x,s)-sea(s)),P=[];
+  for(let k=0;k<4;k++){const a=Z[k],b=Z[(k+1)%4];if(a>0!==b>0){const f=a/(a-b),[xa,sa]=C[k],[xb,sb]=C[(k+1)%4];P.push([mix(xa,xb,f),mix(sa,sb,f)])}}
+  if(P.length<2)continue;let gx=(Z[1]+Z[2]-Z[0]-Z[3])/2,gs=(Z[2]+Z[3]-Z[0]-Z[1])/2;const gl_=hypot(gx,gs)||1;gx/=-gl_;gs/=-gl_;   // downhill, out to sea
+  const [a,b]=P;q(R(a[0]-gx*1.5,a[1]-gs*1.5,sea(a[1])+.35),R(b[0]-gx*1.5,b[1]-gs*1.5,sea(b[1])+.35),R(b[0]+gx*3.5,b[1]+gs*3.5,sea(b[1])+.15),R(a[0]+gx*3.5,a[1]+gs*3.5,sea(a[1])+.15),[.07,.085,.11],114)}}put()});
+ // boulders at the waterline and talus on the benches; firs along the top
+ group({from:4300,to:6800,far:900,bay:1},()=>{let n=0;for(let i=0;i<5200&&n<520;i++){const x=-330+tunSeed(i,71)*640,s=4380+tunSeed(i,72)*630,N=headNear(x,s);if(N.d<=2||headLane(at(s,x)))continue;
+  const z=H(x,s),w=z-sea(s);if(w<-1.5||w>9)continue;const r=.6+tunSeed(i,73)**2*3.2,F=K.frameAt(R(x,s,z-r*.35),tunSeed(i,74)*6.3),c=mul([.42,.4,.37],.7+.5*tunSeed(i,75));
+  box(F,-r,-r*.8,0,r,r*.8,r*(.7+.5*tunSeed(i,76)),c,14);n++;if(n%90===0)put()}put();
+  for(let i=0;i<2600;i++){const x=-330+tunSeed(i,81)*640,s=4380+tunSeed(i,82)*630,N=headNear(x,s);if(N.d<=1||N.d>70||headLane(at(s,x)))continue;
+   const z=H(x,s),g=hypot(H(x+2,s)-z,H(x,s+2)-z)/2;if(g>1.15||z<sea(s)+6||tunSeed(i,83)<.35)continue;tunTree(R(x,s,z),8+tunSeed(i,84)*12,heading(4780)+(tunSeed(i,85)-.5)*.6,'fir',.55+.45*tunSeed(i,86));if(i%160===0)put()}put()})}
+// the head's land under a point of the host's world: its height there in the host's world, or null outside the piece's land (hosts sink their own
+// ground there and meet it at the edges). Needs buildHead() first
+function headLandZ(pS){const r=headLand(pS);return r&&r.d===0?r.z:null}
+// the same with the distance d (Keep Up's metres) to the piece's land; outside it z is the land's height at its nearest edge, for a host to blend to
+function headLand(pS){if(!HEADLAND)return null;const p=toK(pS),k=kProj(p,4740),s=clamp(k.s,4560,4916),x=clamp(k.x,-190,120),d=hypot(k.s-s,k.x-x);
+ const {HR,HL,HT}=HEADLAND,z=s<4720.4?HT(x,s):abs(x)<7.7?-.4:(x>0?HR:HL)(x,s);return {z:height(s)+z+DZ,d,s:k.s,x:k.x}}
 // where the old state road goes in, in the host's world: the frame at its mouth (u across, v in), the portal, the end of the piece's bore, heading
 function headPlaces(){const a=HEAD.A,A=headArm(),z0=height(a.s);const W=(u,v)=>toS([...A.F(u,v,0).slice(0,2),z0+A.zv(v)]);
  return {mouth:W(0,0),portal:W(0,a.app),end:W(0,a.app+HEAD.armBore),h:A.h+PHI,at:W,zv:A.zv}}
-return {HEAD,buildHead,drawHead,headPlaces,kProj,placePart,buildPart,drawPart,PART,seaZ,KX,A,kAt:at,kHeading:heading,kHeight:height,paved,half:KROUTE.half,airAt,place,toS,toK,turnK,kept,keepPt,build,frame,warm,cars,
+return {HEAD,buildHead,drawHead,headPlaces,headLandZ,headLand,headEnd,headArmK,headArmUV,headWay,kProj,placePart,buildPart,drawPart,PART,seaZ,KX,A,kAt:at,kHeading:heading,kHeight:height,paved,half:KROUTE.half,airAt,place,toS,toK,turnK,kept,keepPt,build,frame,warm,cars,
  get PHI(){return PHI},get DZ(){return DZ},get ready(){return ready},get chunks(){return chunks},get info(){return sceneInfo&&{quads:sceneInfo.quads,chunks:chunks.length}}};
 })();

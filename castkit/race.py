@@ -490,7 +490,7 @@ def d_w4():folk('d_w4','17_BiancaBeaumont_Day',cloth=(1.6,3.6,20.),hair=(.5,.4,.
 def d_w5():folk('d_w5','67_Imogen_Signature',cloth=(1.,.50,.42),hair=(1.8,1.2,1))
 # Cancer, Saturday 12:30 (routes/cancer): the Solarium on foot. Somebody who walks with the player, talks with a face that moves (head, jaw, lids, as table() above),
 # and may also carry a box of ice in front of them (carry), lie back on a lounger (lie) or hug somebody (hug). Clips: stand, talk, walk, run (Jog), sit, and those.
-def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),extra=(),cap=512,dn=None):
+def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicle','Chest','Neck','Shin','Foot','Toe'),extra=(),cap=512,dn=None,hood=None):
     s=body(f)
     for q in s.pieces:
         h=re.match('Hair|Espresso',q['name']);d=np.array(hair if h else cloth)
@@ -527,6 +527,9 @@ def walker(name,f,cloth=(1,1,1),hair=(1,1,1),bare=('Forearm','UpperArm','Clavicl
             for d,g in(('L',-1),('R',1)):arm(G,T,d,g,[c[0]+g*.13,c[1]+.33,c[2]-.06],(g*1.,-.1,-.4))
             L.append(one(G,T))
         C['hug']=(L,4.)
+    # motion-hood: perched on a car (hood: the loop, hoodon: getting up onto it; castkit/perch.py), from this model's own Idle and Seated
+    if 'hood' in extra:
+        import perch;C.update(perch.moves(s,globals(),frames,one,**(hood or {})))
     # Taurus (routes/taurus): more moves for the people at the long table, see vineyard() below
     if set(extra)&{'dine','sitdown','standup','tuck','hold'}:out.update(vineyard(s,C,extra,frames,one,arm,**(dn or {})))
     P=wear(s,bare=bare)
@@ -849,10 +852,10 @@ def eliopen():
 def w_eliopen():
     global body
     b0=body;body=lambda n:untie(b0(n)) if n=='Eli_BlackTie' else b0(n)
-    try:walker('w_eliopen','Eli_BlackTie',bare=('Neck',),extra=('hug',))
+    try:walker('w_eliopen','Eli_BlackTie',bare=('Neck',),extra=('hug','hood'),hood={'seat':.65,'legs':'apart','lean':16.})   # motion-hood: on the 911's bonnet at Virgo
     finally:body=b0
 @person
-def w_vera():walker('w_vera','01_VeraMoretti_Night',bare=('Neck',),extra=('hug',))
+def w_vera():walker('w_vera','01_VeraMoretti_Night',bare=('Neck',),extra=('hug','hood'),hood={'seat':.65})   # motion-hood: on the 911's bonnet at Virgo (routes/virgo/story.js HOOD)
 @person
 def w_alexnight():walker('w_alexnight','19_AlexanderHaddad_Night')
 # ---------- Taurus, Saturday 4 PM (routes/taurus): Hank, the vineyard's old hand, on his tractor in the vines ----------

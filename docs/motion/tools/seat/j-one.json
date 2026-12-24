@@ -1,0 +1,1 @@
+[{"name": "one-club", "when": "after", "url": "docs/motion/shots/build/seat-altair-one.html#alone&m=friday&s=altair", "wait": 3000, "warm": 30, "setup": "(()=>{for(const a of window.SEAT13||[]){a.CFG.minPause=1;a.CFG.maxPause=2}return (window.SEAT13||[]).length})()", "n": 540, "probe": "(window.SEAT13||[]).map(a=>a.CFG.seen||'-').join(' || ')"}]

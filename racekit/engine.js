@@ -240,6 +240,7 @@ if(rim.w>0.&&(k==3||k==2)){ // the wheel: alloy is material 3, the 911's polishe
 if(k==8||k==9){
  float rough=texture(leather,vec2(w.x+w.y,w.z)*3.).r;
  base*=.68+.55*rough;
+ if(k==8&&paint.w>.5&&paint.w<1.5&&c.r>.25&&c.r>c.b*1.4)gloss=.035+.05*rough;   // motion-interior: tan and cognac hide in a rigged car keeps a soft, uneven sheen (carpet and headliner stay matt)
  if(k==9){
   light=vec3(.61,.61,.68)+warm*vec3(.48,.37,.28)+moon*vec3(.21,.24,.34);
   if(c.r>.6){gloss=.047;base*=vec3(1.,.963,.97);}

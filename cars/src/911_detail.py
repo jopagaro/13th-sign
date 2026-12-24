@@ -301,77 +301,33 @@ for t in [1,1.995]:
 for xx in [-.57,0]:
  tube((xx,.717,.846),(xx+.464,.70,.84),.011,blk)
 done('911 • arc roof, glass, seals and wipers',body)
-box((0,.646,.76),(1.32,.27,.149),blk);box((0,-1.006,.69),(1.33,.52,.09),blk)
-for s in [-1,1]:
- ball((.348*s,-.464,.682),(.234,.096,.376),leather,18,12,R(x=.14),.52)
- ball((.348*s,-.478,1.011),(.144,.071,.129),leather,18,10,k=.54)
- ball((.347*s,-.12,.411),(.247,.353,.081),leather,k=.56)
-box((.0,.071,.487),(.191,.59,.15),leather)
-tube((0,.163,.527),(0,.135,.69),.015,iron);ball((0,.135,.69),(.034,.035,.041),carbon)
-for j in range(5):
- x=-.34+(j-2)*.113;box((x,.52,.814),(.111,.084,.11),blk)
- panel((x,.474,.813),X*.105,Z*.105,material('VDO %d'%j,'ffffff',tex='dial',glow=.72))
-for s in [-1,1]:
- box((s*.66,-.336,.582),(.095,1.97,.386),blk)
- box((s*.641,.0,.752),(.056,1.44,.04),leather)
- box((s*.641,-.117,.683),(.083,.45,.042),leather)
-# detail: the cabin. A hooded binnacle over the five gauges with chrome bezels, a padded dash roll, the radio and vents,
-# a booted gear lever, the handbrake, door cards with armrests, pulls and pockets, the two small rear seats, pleats on the cushions
-bez=lambda t:V((0,.60,.835))*(1-t)**3+V((0,.585,.925))*3*t*(1-t)**2+V((0,.47,.94))*3*t*t*(1-t)+V((0,.452,.882))*t**3
-hood=[[V((x,bez(t).y,bez(t).z)) for t in [i/8 for i in range(9)]] for x in [-.64+.6*j/14 for j in range(15)]]
-grid(hood,dashv)
-for e in (hood[0],hood[-1]):grid([e,[V((p.x,.60,.80)) for p in e]],dashv,smooth=False)
-for j in range(5):
- x=-.34+(j-2)*.113;ring((x,.4705,.813),Y,.051,.0035,polish,28,4)
-tube((-.66,.49,.84),(.66,.49,.84),.028,dashv,14)
-box((0,.585,.60),(.20,.10,.18),dashv);box((0,.532,.645),(.178,.006,.048),'2a2a30')
-for x in (-.07,.07):tube((x,.531,.645),(x,.518,.645),.009,metal,10)
-for z in (.585,.600,.615):box((0,.531,z),(.15,.005,.004),'0a0a0c')
-for x in (-.16,.16):
- for z in (.80,.815,.83):box((x,.505,z),(.10,.006,.004),'0a0a0c')
-ball((0,.163,.522),(.05,.05,.028),leather,14,8,k=.6)
-ball((0,.135,.69),(.036,.037,.043),carbon,14,10)
-tube((-.075,-.16,.47),(-.075,.06,.55),.012,blk,8);ball((-.075,.06,.55),(.016,.04,.016),leather,10,6)
-for s in [-1,1]:
- box((s*.598,-.08,.635),(.04,.42,.045),leather)
- tube((s*.585,-.27,.70),(s*.585,-.12,.70),.008,polish,8)
- for y in (-.27,-.12):tube((s*.585,y,.70),(s*.605,y,.70),.007,polish,6)
- box((s*.606,.20,.44),(.022,.52,.11),'1a1820');box((s*.596,.20,.50),(.006,.52,.008),polish)
- box((s*.600,.16,.705),(.012,.05,.022),polish)
- for t in range(-2,3):
-  x=s*.347+t*.07
-  pipe([(x,-.44,.494),(x,-.12,.494),(x,.20,.49)],.0022,'3b2c2a',4)
+# motion-interior (w3, 23 Dec): the whole cabin is cars/src/cabin911.py's, the one cabin for this rig and for the on-foot 911 (entercar/src/porsche_door.py):
+# shaped cognac buckets with bolsters, pleats and headrests on posts (the two old seat sets and the black slabs are gone), a padded dash with the hooded
+# binnacle over five VDO gauges (the dial picture, drawn unlit, so the cluster glows at night) and amber needles, a three-spoke wheel on the same rim,
+# the gear lever where the drivers' hands find it (racekit/feel.js LEVER), console, handbrake, door cards inside the door cut, kick panels, quarter trims,
+# a carpeted floor and an oatmeal headliner. Part names and order unchanged (12 tub, 13/14 the wheel, 15 the seats).
+import importlib.util as _ilu,os as _os
+_sp=_ilu.spec_from_file_location('cabin911',_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))),'cars','src','cabin911.py'))
+_cab=_ilu.module_from_spec(_sp);_sp.loader.exec_module(_cab);_G,_DIALS=_cab.build()
+_cm={}
+def _mat(col):
+ if col not in _cm:
+  r_,g_,b_,k_=col;m_=material('Cabin %d %d %d k%d'%col,'%02x%02x%02x'%(r_,g_,b_));_cm[col]=m_
+  if k_:EXTRA_SPECS[m_]=k_
+ return _cm[col]
+def _emit(groups):
+ for g_ in groups:
+  for q_ in _G[g_]:grid([[V(tuple(float(t) for t in p_)) for p_ in row] for row in q_['rows']],_mat(tuple(q_['col'])),smooth=q_['smooth'])
+_emit(('tub','floor','roof','cardL','cardR'))
+for j,d_ in enumerate(_DIALS):   # the faces: a disc with the dial picture on it, just behind the needle
+ c_=d_['c'];r_=d_['r'];n_=28
+ pts_=[V((c_[0],c_[1],c_[2]))]+[V((c_[0]+cos(i*T/n_)*r_,c_[1],c_[2]+sin(i*T/n_)*r_)) for i in range(n_)]
+ uv_=[(.5,.5)]+[(.5+.5*cos(i*T/n_),.5+.5*sin(i*T/n_)) for i in range(n_)]
+ B.patch(pts_,[(0,1+(i+1)%n_,1+i) for i in range(n_)],material('VDO %d'%j,'ffffff',tex='dial',glow=.72),False,uv_)
 done('911 • leather interior and transmission',body)
 steering=pivot('Steering column',body,(-.337,.331,.817))
 steering.rotation_euler.x=-.39
-ring(O,Y,.172,.016,leather,42,8)   # detail: a leather rim, horizontal spokes and a padded boss
-box(O,(.231,.035,.093),leather)
-for s in (-1,1):tube((s*.11,0,.012),(s*.168,0,.02),.011,blk,7)
-ball((0,-.022,0),(.085,.02,.06),blk,16,6,k=.6)
-for s in (-1,1):tube((s*.04,0,-.025),(s*.087,0,-.142),.023,blk,7)
-tube(O,Y*.24,.032,blk,12)
+_emit(('wheel',))
 done('911 • steering wheel',steering)
-saddle=material('Caramel hide','98664a',.04)
-for s in [-1,1]:
- x=s*.346
- ball((x,-.468,1.036),(.164,.085,.133),saddle,28,18,k=.48)
- ball((x,-.424,.696),(.253,.105,.345),saddle,24,16,R(x=.14),.46)
- for i in range(-3,4):
-  pipe([(x+i*.046,-.297,.541),(x+i*.046,-.334,.76),(x+i*.046,-.359,.953)],.0022,'462b22',6)
- for k in [-1,1]:
-  ball((x+k*.192,-.35,.743),(.051,.08,.288),saddle,16,12,R(x=.14),.68)
-
- box((s*.64,-.13,.707),(.061,1.29,.059),'582c1d')
- box((s*.666,-.07,.788),(.04,1.34,.008),metal)
- box((s*.651,-.136,.527),(.065,1.30,.229),saddle)
- for yy in [-.598,-.55,.362]:
-  box((s*.631,yy,.931),(.018,.015,.28),blk,R(y=-.151*s))
- for side in [-1,1]:
-  path3([(x+side*u,v,z) for u,v,z in [(.12,-.403,.931),(.149,-.415,.952),(.16,-.43,1.059),(.137,-.422,1.132),(.105,-.415,1.155),(0,-.412,1.164)]],.003,'603f35',6)
-  tube((x+side*.077,-.46,.862),(x+side*.077,-.46,.957),.009,metal)
-# detail: the two small rear seats and the parcel shelf behind them, in the same hide with pleats
-for s in [-1,1]:
- ball((s*.33,-1.02,.745),(.23,.20,.045),saddle,18,8,k=.55)
- ball((s*.33,-1.19,.82),(.22,.055,.11),saddle,18,10,R(x=-.30),.55)
- for t in range(-2,3):pipe([(s*.33+t*.075,-1.155,.77),(s*.33+t*.075,-1.21,.90)],.002,thread,4)
+_emit(('seats',))
 done('Club leather',body)

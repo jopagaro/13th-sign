@@ -204,6 +204,8 @@ function summit(){
    post([O[0]+cos(a)*(R+3),O[1]+sin(a)*(R+3),O[2]-1.5],[O[0]+cos(a)*(R+3),O[1]+sin(a)*(R+3),O[2]-.5],.03,IRON,4);post([O[0]+cos(a)*(R+3),O[1]+sin(a)*(R+3),O[2]-.5],[O[0]+cos(b)*(R+3),O[1]+sin(b)*(R+3),O[2]-.5],.025,IRON,4)}
   LEVEL.push([O[0],O[1],R+4,O[2]-1.5,18]);CLEAR.push([O[0],O[1],R+12]);
   const lc=Pt((TOP.lot[0]+TOP.lot[1])/2,(TOP.x[0]+TOP.x[1])/2,0);LEVEL.push([lc[0],lc[1],22,TZ-.02,14]);CLEAR.push([lc[0],lc[1],34]);
+  for(let s=TOP.lot[0]-2;s<=TOP.lot[1]+2;s+=5){const c=Pt(s,(TOP.x[0]+TOP.x[1])/2,0);LEVEL.push([c[0],c[1],13.5,TZ-.06,7])}   // w3-mountain: the whole rectangle level just under the asphalt (the one circle left its ends and corners standing through it, a sawtooth edge)
+  for(const s of [TOP.lot[0]+.15,TOP.lot[1]-.15])for(let x=-4.2;x>TOP.x[1]-.4;x-=2.2){const F=Gt(s,x-1.1);box(F,-1.1,-.15,-.25,1.1,.15,.14,[.80,.78,.72],8,.9)}   // kerbs across both ends
   // the upper gate: stone piers, the iron gate standing open against the hedge, a lamp on each pier
   for(const e of [-1,1]){const F=K.frame(TOP.gate,e*4.6);box(F,-.4,-.4,0,.4,.4,2.4,[.88,.82,.72],8,.9);box(F,-.5,-.5,2.4,.5,.5,2.55,[.80,.75,.66],8,.9);
    box(F,-.12,-.12,2.55,.12,.12,2.95,[.12,.12,.12],16);q(...[[-.09,2.92],[.09,2.92],[.09,2.62],[-.09,2.62]].map(([u,z])=>F(u,-.13,z)),[1.9,1.5,.9,1],32,[0,0,0,0]);
@@ -220,7 +222,8 @@ function street(){
  for(let s=HAND_S-120;s<HAND_S+300;s+=15)CLEAR.push([...at(s,0).slice(0,2),30]);
  const {q,q4,post,box,group}=K,STONE=[.80,.76,.68];
  group({far:1400},()=>{
-  for(let s=M.city-20;s<roadEnd-1;s+=4){const t=s+4,w=pavedAt(s),w2=pavedAt(t);for(const e of [-1,1]){
+  for(let s=M.city-20;s<CAPHEAD.p-4;s+=4){   // w3-head: to the old bore's portal (was roadEnd)
+   const t=s+4,w=pavedAt(s),w2=pavedAt(t);for(const e of [-1,1]){
    K.q4(at(s,e*w,.14),at(t,e*w2,.14),at(t,e*(w2+1.8),.14),at(s,e*(w+1.8),.14),[0,0],[1,0],[1,1],[0,1],[.72,.70,.66],5,[0,0,1]);
    K.q(at(s,e*w,.14),at(t,e*w2,.14),at(t,e*w2,-.02),at(s,e*w,-.02),[.75,.74,.72],5);
    // the parapet: dressed stone, waist high, with a coping
@@ -228,16 +231,17 @@ function street(){
    K.q(at(s,e*(w+2.25),.9),at(t,e*(w2+2.25),.9),at(t,e*(w2+2.25),-1.2),at(s,e*(w+2.25),-1.2),STONE,8,[s/1.6,.9/1.6,t/1.6,-1.2/1.6]);
    K.q(at(s,e*(w+1.7),1.0),at(t,e*(w2+1.7),1.0),at(t,e*(w2+2.35),1.0),at(s,e*(w+2.35),1.0),mul(STONE,1.08),8)}if(s%48===0)K.put()}
   // lamps every thirty metres, both sides, staggered: cobra heads, sodium
-  for(let s=M.city;s<roadEnd-10;s+=30)for(const e of [-1,1]){const ss=s+(e>0?15:0),F=K.frame(ss,e*(pavedAt(ss)+.6)),top=F(0,0,7.2);post(F(0,0,0),top,.08,[.30,.31,.32],6,.06);post(top,F(-e*1.6,0,7.5),.05,[.30,.31,.32],5);
+  for(let s=M.city;s<CAPHEAD.p-24;s+=30)for(const e of [-1,1]){const ss=s+(e>0?15:0),F=K.frame(ss,e*(pavedAt(ss)+.6)),top=F(0,0,7.2);post(F(0,0,0),top,.08,[.30,.31,.32],6,.06);post(top,F(-e*1.6,0,7.5),.05,[.30,.31,.32],5);
    const L=F(-e*1.6,0,7.4);box(K.frameAt(L,heading(ss)),-.22,-.38,-.12,.22,.38,.06,[.28,.29,.30],16);q(add(L,[-.2,0,-.14]),add(L,[.2,0,-.14]),add(L,[.2,0,-.30]),add(L,[-.2,0,-.30]),[1.9,1.25,.6,1],32,[0,0,0,0],[0,0,-1]);
    q(add(L,[0,-.2,-.14]),add(L,[0,.2,-.14]),add(L,[0,.2,-.30]),add(L,[0,-.2,-.30]),[1.9,1.25,.6,1],32,[0,0,0,0],[0,0,-1]);LAMPS.push({s:ss,p:add(L,[0,0,-.25])})}
   K.put();
   // the green board over the road: ASCENSION BRIDGE, PORT AURELIA (signs picture row 1, redrawn in build.js)
-  {const s=M.end-140,w=pavedAt(s)+1.2;for(const e of [-1,1])post(at(s,e*w,0),at(s,e*w,6.6),.14,[.34,.35,.36],8,.12);post(at(s,-w,6.3),at(s,w,6.3),.09,[.34,.35,.36],6);
+  {const s=CAPHEAD.p-70,w=pavedAt(s)+1.2;   // w3-head: before the portal (was M.end-140)
+   for(const e of [-1,1])post(at(s,e*w,0),at(s,e*w,6.6),.14,[.34,.35,.36],8,.12);post(at(s,-w,6.3),at(s,w,6.3),.09,[.34,.35,.36],6);
    const F=K.frame(s,0);q(F(-4.2,-.1,7.9),F(4.2,-.1,7.9),F(4.2,-.1,6.5),F(-4.2,-.1,6.5),[1,1,1],6,rowUV(1));q(F(4.2,.0,7.9),F(-4.2,.0,7.9),F(-4.2,.0,6.5),F(4.2,.0,6.5),[.30,.31,.32],16)}
   K.put()});
- const c=at((M.city+M.end)/2,0);for(let s=M.city;s<roadEnd;s+=40){const p=at(s,0);LEVEL.push([p[0],p[1],18,p[2]-.3,8])}
- bridge()}
+ const c=at((M.city+M.end)/2,0);for(let s=M.city;s<CAPHEAD.p;s+=40){const p=at(s,0);LEVEL.push([p[0],p[1],18,p[2]-.3,8])}
+ headBuild()}   // w3-head: the shared Ascension Head and bridge (head.js), in place of this page's own bridge()
 // Ascension Bridge, in this page's frame: the road's line goes on straight from the head (STRAIT, land.js) across the water
 function bridge(){
  const {e,A,B}=STRAIT,{q,post,box}=K,OR=[.62,.20,.09],ORD=[.36,.12,.06],CON=[.55,.54,.52];

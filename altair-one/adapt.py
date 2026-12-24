@@ -52,7 +52,7 @@ def street(read):
     s.sub("if(!outbound&&state==='play'","if(state==='play'")
     s.sub("state!=='opening'&&state!=='boarding'","state!=='opening'")
     s.cut(" if(outbound&&state==='play'){"," if(state==='play'){const d=hypot(p.x-DOOR")
-    s.sub('/*#crowd.js*/',read('altair/crowd.js'));s.sub('/*#crowd.glsl.js*/',read('altair/crowd.glsl.js'));s.sub('/*#npcstep.js*/',read('people/npcstep.js'));s.sub('/*#steer.js*/',read('people/steer.js'));common(s)   # motion-npc-clubs: the shared NPC step; motion-player: Eli's steering
+    s.sub('/*#crowd.js*/',read('altair/crowd.js'));s.sub('/*#crowd.glsl.js*/',read('altair/crowd.glsl.js'));s.sub('/*#npcstep.js*/',read('people/npcstep.js')+'\n'+read('people/acting.js')+'\n'+read('people/seat.js'));s.sub('/*#steer.js*/',read('people/steer.js'));common(s)   # motion-npc-clubs: the shared NPC step; motion-player: Eli's steering   # motion-acting: people/acting.js after npcstep.js   # motion-seat: people/seat.js after acting.js
     s.sub('+base*rim*(.25*d+vec3(.03,.04,.07));frag=','+base*rim*(.25*d+vec3(.03,.04,.07));col=doorlight(col,base,w,N,V);frag=')
     # ---- the doors: the right leaf is a thing of its own and opens; what stood across the opening is cut away
     s.sub('const G=[];\n','let G=[];const LEAF=[],GLOW=[];\n')
@@ -124,7 +124,7 @@ const HELMET=[],VGLASS=[],VDRINK=[];into(HELMET,()=>{lathe(VLX,VLY+.22,1.066,[[.
 into(VGLASS,()=>lathe(VLX+.02,VLY-.22,1.068,TUMB,12,55));into(VDRINK,()=>lathe(VLX+.02,VLY-.22,1.072,[[0,0],[.030,.002],[.033,.042],[0,.0425]],12,5));'''.replace('HELM)','21)')
 def club(read):
     s=Src('club',read('altair/altair.js'))
-    s.sub('/*#crowd.js*/',read('altair/crowd.js'));s.sub('/*#crowd.glsl.js*/',read('altair/crowd.glsl.js'));s.sub('/*#npcstep.js*/',read('people/npcstep.js'));s.sub('/*#steer.js*/',read('people/steer.js'));common(s)   # motion-npc-clubs: the shared NPC step; motion-player: Eli's steering
+    s.sub('/*#crowd.js*/',read('altair/crowd.js'));s.sub('/*#crowd.glsl.js*/',read('altair/crowd.glsl.js'));s.sub('/*#npcstep.js*/',read('people/npcstep.js')+'\n'+read('people/acting.js')+'\n'+read('people/seat.js'));s.sub('/*#steer.js*/',read('people/steer.js'));common(s)   # motion-npc-clubs: the shared NPC step; motion-player: Eli's steering   # motion-acting: people/acting.js after npcstep.js   # motion-seat: people/seat.js after acting.js
     s.sub("if((k.glass||/glass/.test(k.clip))&&I.glass&&I.glass[1])rs.push(I.glass);",'')          # the club draws the glasses itself, after everybody
     s.sub('*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));frag=','*(.35+.65*smoothstep(-.4,.7,N.z+N.x*.6));col=doorlight(col,base,w,N,V);frag=')
     # ---- the doors, seen from inside. The leaves now hang in the wall (they stood proud of it), as tall as they are outside, and the vestibule's ceiling goes up with them

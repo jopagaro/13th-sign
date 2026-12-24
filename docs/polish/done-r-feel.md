@@ -40,6 +40,29 @@ Races now have a start, a finish and drivers worth watching. Most of the work is
 - Callouts, the SLIPSTREAM meter, WRONG WAY, the photo-finish bars and the finish banner, all gold on dark in Georgia and Arial like the rest.
 - The minimap and the progress line were already there and are unchanged. Checkpoint splits are r-drive's (`splitHUD`) and are unchanged.
 
+## Follow-ups (second round)
+- **Leo, and other pages that set the end clock themselves:**
+  - The finish banner and the finish camera now run on FEEL's own finish clock (time since the line), not on `S.end`. They play on pages that jump or hold the end clock too.
+  - On Leo, the kit camera that its `homeCam` blends from is now the finish-line camera and then the orbit, so the shot arcs from the line to Leo's kerb shot.
+  - The result card's timing on those pages is the page's own curve (`S.end` is untouched). It is only held back by the banner's 2 s, so the banner is seen first.
+  - The standings on the card are frozen at the moment of the line, so cars still rolling to their places no longer reshuffle it.
+  - **Leo's countdown ring is missing on purpose.** Leo's story.js replaces `countdown` because Bianca's scarf starts that race. For the same reason Leo now has no kit starter (feel.js NOSTARTER and pack.py).
+- **Seat hand-over (fix-carentry's request):** `docs/polish/tools/r-feel/seatfit.cjs` measures both poses from the cast files.
+  - The walker's 'sit' left Eli's hips 7.5 cm low, 6.7 cm back and 2 cm outboard of the seated driver's. `INOUT.e911.seat` in the six route files is now [-.338,.167,-.125], so the hips land on the seated hips.
+  - In the walker's sit, the torso leans about 15° further forward. rider.js seat() starts at that lean and settles back over 0.5 s.
+  - The legs are not matched (a chair sit against feet on the pedals). They change behind the door. This is noted for the movement session's wave 3.
+- **Broadcast replay:**
+  - While a car race runs, FEEL records every number on the player's car, the rivals and the traffic, 30 times a second (about 5–10 MB for a long race; capped at 8 minutes). Recording stops 3.2 s after the line.
+  - On the result card, "R   Replay" plays the race back from GO through the finish. It draws a copy of the race state through the same take(), with television cameras cycling every 4–6.5 s: TRACKSIDE (a post ahead at the roadside with a long lens that zooms as the car comes past), HELICOPTER (behind and high, drifting), LOW (at the wheels) and CHASE.
+  - The screen has a REPLAY tag with a blinking red dot, the shot's name, the race time and "ESC Back to the results". ESC, ENTER or R stops it and returns to the card.
+  - It is offered only on plain race pages: car races (not cruises, not bikes) whose card is the kit's own and whose end clock runs normally. Story pages that park or jump the clock never show it, so their hand-offs are unchanged.
+  - R during a race, and R on the title screen, still restart as before.
+
+- **Sheets for this round** (in `docs/polish/shots/r-feel/sheets/`):
+  - `replay-taurus.jpg`: the replay's TRACKSIDE, HELICOPTER, LOW and CHASE shots, with the REPLAY bar. The frames are `after/taurus-replayed-*`.
+  - `leo-finish.jpg`: Leo's line camera, the 8TH banner, then the card with standings that no longer reorder. The frames are `after2/leo-finish-*`.
+  - The banner leaves out the gap line on pages that keep no gap (Leo).
+
 ## Answered for others
 - **r-cars (pink streaks under the sills at night):** these were fx.js's spray droplets lit by the tail-lamp point lights. A drop now takes lamp light as a pale glint (lamp light capped and mostly desaturated), and the drops are a little fainter. fx.js draws no tail-lamp streaks or beams, so nothing doubles with engine.js's.
 - **Lead (rider.js `joints()` for Libra's Piazza heads):** untouched. My additions (`armJoints`, `reachTo`, and the `o.arms` line in `stand()`) only run when a caller passes arms (the starter) or FEEL is on in a seat. Libra repacked.
@@ -48,7 +71,8 @@ Races now have a start, a finish and drivers worth watching. Most of the work is
 - `racekit/check.cjs`: identical to cars-fx's `after-check.txt` (`0 true 51.2499…`, `1 true 46.99…`, `2 false 59.67…`).
 - `systems/test.mjs`: all 36 passed.
 - Virgo pilot: identical to cars-fx's after-run (144.82 WINS gap −4.0; 145.33 loses 0.4) while Virgo's road was unchanged. After a wave-3 agent edited routes/virgo (16:15–16:19) it reads 181.01 / 181.75. That comes from the road, since the pilot loads neither feel.js nor fx.js.
-- **Not runnable now, because of other agents' work in progress, not mine:** `road-story.test.cjs --drive` stops at Aries (`ACITY is not defined`, routes/aries/world.js line 30). The Taurus, Aquarius, Leo and Libra pilots fail in the node VM on `COVER`, `paintFinish` and `texture`. Neither the pilots nor the drive test load feel.js, and raceStep is not touched, so the results cannot depend on this work.
+- `road-story.test.cjs --drive` now runs through. It is identical to cars-fx's after-run except Aries (4235 → 4726 m) and the Altair–Siberia cruise (2938 → 4484 m), whose roads were lengthened by the wave-3 road agents.
+- The Taurus, Aquarius, Leo and Libra pilots fail in the node VM on `COVER`, `paintFinish` and `texture` (other agents' road work). Neither the pilots nor the drive test load feel.js, and raceStep is not touched, so the results cannot depend on this work.
 - feel.js never assigns to `S`, to opponents or to traffic. fx.js only writes its own `e.fx*` drawing fields.
 
 ## Shots (`docs/polish/shots/r-feel/`)
@@ -63,10 +87,8 @@ Races now have a start, a finish and drivers worth watching. Most of the work is
   - `aries-start-*`: Port Aurelia at night, with the starter at the kerb and the over-the-shoulder push-in. `aries-pass/draft-*`: wet night racing.
 
 ## Left
-- **Replay / highlight cam:** not done. Keeping a frame history of all cars is cheap, but a broadcast replay needs a UI and its own flow into the story's hand-over. It is left for a later pass.
-- **fix-carentry's hand-over** (the seat pose against the walker's 'sit' at the car door) is not addressed.
+- Replay on bike races: not offered (BIKE.view and the rider's own state weren't checked against a copied state).
 - The shifter lever position (`LEVER` in feel.js) is set by eye for the 911. The rivals' drivers use the same spot in their own frame (every cast driver shares the seat pose), which reads fine at chase-camera distance.
-- Leo's countdown ring doesn't show in my headless shots (the page draws its own start). I didn't look further.
 
 ## Files
 - New: `racekit/feel.js`, and `docs/polish/tools/r-feel/seq.mjs` (the frame-sequence harness: `node seq.mjs <page> "" <label> start,launch,pass,draft,fast,finish,hood,bumper,cockpit,driver,shift,bump`, with env `SUB`, `EVERY`, `FROM`, `LOGEND`; run it through slot.sh).

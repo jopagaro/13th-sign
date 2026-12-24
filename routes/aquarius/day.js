@@ -177,7 +177,13 @@ void main(){
   float lane=vn2(p*vec2(.0016,.006)),paw=smoothstep(.45,.8,vn2(p*.011+vec2(t*.01,0.))*.7+vn2(p*.037)*.3),rgh=.25+.75*max(lane,paw);
   N=normalize(vec3(n.xy*(.26+.22*rgh),1.));float F=.02+.98*pow(1.-max(dot(E,N),0.),5.);vec3 R=reflect(-E,N);R.z=abs(R.z)+.008+.03*rgh;
   vec3 deep=mix(vec3(.010,.048,.070),vec3(.045,.125,.105),co.r)*(.85+.4*lane);   // w3-coast: the bay grey-green and murky in the shallows (was .04,.19,.20)
-  vec3 hills=mix(vec3(.13,.19,.24),vec3(.30,.40,.50),smoothstep(-.2,.6,dot(R.xy,dySunD.xy)));vec3 c=deep+mix(hills,dySkyCol(R),smoothstep(.012,.045,R.z))*F*(.82-.22*rgh);float sg=max(dot(R,dySunD),0.);c+=vec3(3.4,2.6,1.7)*(pow(sg,160.)*(.5+1.8*step(.55,vn2(p*.23+t*1.3)))+pow(sg,14.)*.10*rgh);
+  // w4-boatyards: co.g < 2 is the boat basin's murk (silt, diesel, weed: green-grey, little sky in it, fine ripples from the wakes and the wind off the yard);
+  // co.b < 2 the dark of the bank's sheds, boats and trees mirrored in the water beside them (more of the reflection comes from them, less from the sky)
+  float mk=clamp(1.-co.g*.5,0.,1.),rb=clamp(1.-co.b*.5,0.,1.);
+  if(mk>0.){vec2 q=p*.9+t*vec2(.21,.13);N=normalize(vec3(N.xy*(1.-.45*mk)+(vec2(vn2(q),vn2(q*1.3+17.))-.5)*.10*mk,1.));F=.02+.98*pow(1.-max(dot(E,N),0.),5.);R=reflect(-E,N);R.z=abs(R.z)+.008+.03*rgh;
+   deep=mix(deep,vec3(.034,.046,.036)*(.85+.35*lane)*(.9+.2*vn2(p*.05)),mk);}
+  vec3 hills=mix(vec3(.13,.19,.24),vec3(.30,.40,.50),smoothstep(-.2,.6,dot(R.xy,dySunD.xy)));hills=mix(hills,vec3(.055,.062,.05),max(rb,mk*.55));
+  vec3 c=deep+mix(hills,dySkyCol(R)*mix(1.,.62,mk),smoothstep(.012+.16*rb+.04*mk,.045+.30*rb+.10*mk,R.z))*F*(.82-.22*rgh)*(1.-.28*mk);float sg=max(dot(R,dySunD),0.);c+=vec3(3.4,2.6,1.7)*(pow(sg,160.)*(.5+1.8*step(.55,vn2(p*.23+t*1.3)))+pow(sg,14.)*.10*rgh)*(1.-.88*mk);   // w4-boatyards: the basin's murk takes little glitter
   float fo=smoothstep(.82,.99,co.r)*smoothstep(.50,.70,vn2(p*.16+vec2(t*.2,0.))*.6+vn2(p*.55)*.4);c=mix(c,vec3(.85,.9,.9)*1.3,fo*.6);
   c=dyHaze(c,eye+(w-eye)*.62,eye);
   // leaving the Cove: the water of the next page's open sea (../cancer/day.js, k 14, without the kelp), its colour and its sun (dySea.yzw), for the picture the two pages share
@@ -208,7 +214,7 @@ void main(){
  else if(k==21){al*=.4+.9*texture(road,v).r;vec3 l=M(3,v*.6);al*=(.5+l*2.4)*.78;} // earth and gravel
  // Naomi's garage (garage.js). 22 painted block and board indoors, 23 the polished floor, 24 / 25 the shop's pictures in and out of doors, 26 corrugated sheet outside, 27 steel indoors
  else if(k==22){al*=.82+.36*texture(road,v*.5).r;}
- else if(k==23){float m=texture(road,w.xy*.09).r,n2=texture(road,w.yx*.021+.3).r;al*=(.80+.32*m)*(.84+.32*n2);}
+ else if(k==23){float m=texture(road,w.xy*.09).r,n2=texture(road,w.yx*.021+.3).r,sp=texture(road,w.xy*1.7).r;al*=(.84+.24*m)*(.88+.24*n2)*(.93+.14*sp);}   // garage-interior: sealed concrete, fine aggregate
  else if(k==24||k==25){al=texture(shop,v).rgb;al*=al*co.rgb;}
  else if(k==26){vec3 a=dFdx(w),b=dFdy(w);vec2 px=dFdx(v),py=dFdy(v);float dd=px.x*py.y-px.y*py.x;vec3 T=abs(dd)<1e-12?vec3(0.):normalize((a*py.y-b*px.y)/dd);
   float r=sin(v.x*82.67);N=normalize(N+T*r*.45*smoothstep(90.,12.,d));
@@ -220,9 +226,9 @@ void main(){
  vec3 c;
  if(thin>.5){float bk=max(-dot(N,dySunD),0.),look=pow(max(dot(-E,dySunD),0.),3.);
   c=al*(dySunC*vis*(.26+.42*nl+.36*bk)+dyAmb(vec3(N.xy*.6,.55))*ao*.9)+al*vec3(1.15,1.1,.45)*dySunC*vis*look*(k==2?.22:.62);}
- else if(k==22||k==23||k==24||k==27){float u_=N.z*.5+.5;c=al*(vec3(1.,.89,.75)*(.42+.50*u_)*ao+dySunC*nl*vis*.85+dyAmb(N)*.08);   // under the shop lights: warm, the sun only where it comes in
+ else if(k==22||k==23||k==24||k==27){float u_=N.z*.5+.5;c=al*(vec3(1.,.95,.88)*(.36+.56*u_)*ao+dySunC*nl*vis*.85+dyAmb(N)*.08);   // under the shop lights: warm, the sun only where it comes in
   vec3 R=reflect(-E,N);float F=.04+.96*pow(1.-max(dot(E,N),0.),5.);
-  if(k==23){float m=texture(road,w.xy*.05).r,m2=texture(road,w.yx*.31).r;c+=(F*.9+.07)*vec3(1.,.92,.82)*(.30+1.3*smoothstep(.25,.95,R.z)*(.4+.9*m))*(.7+.6*m2);}
+  if(k==23){float m=texture(road,w.xy*.05).r,m2=texture(road,w.yx*.31).r;c+=(F*.55+.025)*vec3(.96,.97,1.)*ao*ao*(.2+1.4*smoothstep(.35,.97,R.z)*(.35+.9*m))*(.7+.6*m2);}   // garage-interior: the sheen gives back the light where there is light (ao = the shop's light here), not a white glare everywhere
   if(k==27)c+=F*vec3(1.,.84,.62)*.55+vec3(1.,.88,.7)*pow(max(R.z,0.),24.)*.35*co.a;}
  else if(k==28){float wr=max((dot(N,dySunD)+.55)/1.55,0.),lk=max(dot(-E,dySunD),0.),rim=pow(1.-abs(dot(N,E)),2.),sa=co.a*smoothstep(.04,.2,co.a);vis=.30+.70*vis;ao=.42+.58*ao;c=al*(dySunC*wr*vis*(.55+.45*ao)+dyAmb(N)*ao*1.2)+al*dySunC*vis*vec3(1.2,1.,.68)*(pow(lk,3.)*(.25+.45*sa)+pow(lk,1.5)*rim*.5*sa);}   // w3-coast: against a low sun the leaves let it through, warm, brightest round the crown's edge; undersides lit by the sky, never black
  else c=al*(dySunC*nl*vis+dyAmb(N)*ao);

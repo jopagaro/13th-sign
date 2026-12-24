@@ -33,7 +33,8 @@ function onStands(s,x,rot,L,B,D,o){const g=onG(s,x,rot),lift=o.kind==='sail'?D*.
 // a boat afloat at (world point p), facing h
 function afloat(p,h,L,B,D,o){const g=K.frameAt([p[0],p[1],WZ-D*(o.kind==='sail'?.72:.48)],h);hull(g,L,B,D,o)}
 // a timber boat shed: gable end to the water, ridge across the road. u0..u1 across (x), v0..v1 along (s), from a frame on the road's s at x=0
-function boatShed(s0,s1,x0,x1,H,c,o={}){const {q,post,box}=K,sm_=(s0+s1)/2,F=onG(sm_,0,0,o.z??height(sm_)-.02),w=(s1-s0)/2,R=o.rise??(x1-x0)*0+w*.55,roof=o.roof||RUST,wall=(P,L,h,dark)=>q(P(0,h),P(L,h),P(L,0),P(0,0),dark?mulc(c,.9):c,13,[0,h,L,0]);
+function boatShed(s0,s1,x0,x1,H,c,o={}){if(typeof bldShed==='function')return bldShed(s0,s1,x0,x1,H,c,o);   // boatyard-buildings: buildings.js
+ const {q,post,box}=K,sm_=(s0+s1)/2,F=onG(sm_,0,0,o.z??height(sm_)-.02),w=(s1-s0)/2,R=o.rise??(x1-x0)*0+w*.55,roof=o.roof||RUST,wall=(P,L,h,dark)=>q(P(0,h),P(L,h),P(L,0),P(0,0),dark?mulc(c,.9):c,13,[0,h,L,0]);
  // the long sides (along x), the gable ends (along s), the roof; the water end open when o.open
  const Q=(e,A_,B_,C_,D_,...r)=>e>0?q(A_,B_,C_,D_,...r):q(B_,A_,D_,C_,...r);
  for(const e of [-1,1]){const v=e*w;Q(e,F(x0,v,H),F(x1,v,H),F(x1,v,o.z0??-3),F(x0,v,o.z0??-3),mulc(c,e>0?1:.92),13,[x0,H,x1,o.z0??-3]);
@@ -47,8 +48,18 @@ function boatShed(s0,s1,x0,x1,H,c,o={}){const {q,post,box}=K,sm_=(s0+s1)/2,F=onG
 // timber piles: a post driven into the bay with a dark tide line
 function pile(p,h=2.2,r=.18){K.post([p[0],p[1],WZ-3],[p[0],p[1],WZ+.4],r,[.20,.22,.18],6,r,5);K.post([p[0],p[1],WZ+.4],[p[0],p[1],WZ+h],r,PILE,6,r*.92,11)}
 // the bay's water, as far as it reaches round the Boatyards: big quads over everything within reach of it; the land stands above it
-function bayWater(){K.group({far:4000,flat:1},()=>{const G=40;for(let x=2200;x<4600;x+=G)for(let y=-1000;y<3200;y+=G){const c=[[x,y],[x+G,y],[x+G,y+G],[x,y+G]],d=c.map(([a,b])=>waterD(a,b));if(min(...d)>18)continue;
-  const sh=d.map(v=>[clamp(.75-max(0,-v)/90),1,1,1]);K.q4(...c.map(([a,b])=>[a,b,WZ]),[0,0],[0,0],[0,0],[0,0],sh,14,[0,0,1])}K.put()})}
+// w4-boatyards: the foam is no longer laid on 20 m of water off every shore (co.r over .41 foamed, so the basin was white-blotched); it lines the quays and
+// the piles as strips of their own (boatyard.js). Near the yard the water is drawn in 5 m cells, so the basin can be murky (co.g) and dark where the sheds,
+// the boats and the trees stand over it (co.b): basinTone()
+function basinTone(x,y){const dx=x-BASF.o[0],dy=y-BASF.o[1],a=A.door+dx*BASF.u[0]+dy*BASF.u[1],b=dx*BASF.r[0]+dy*BASF.r[1],[s0,s1]=BASIN.s,[x0,x1]=BASIN.x;
+ const inB=sm(s1+140,s1+20,a)*sm(s0-30,s0+4,a)*sm(x1+40,x1+6,b)*sm(x0-30,x0+2,b),shore=sm(140,30,x-bayX(y))*sm(-900,-760,a)*.55;
+ const mk=max(inB,shore),wd=waterD(x,y);let rb=sm(-14,-1,wd)*.9;if(inB>.5)rb=max(rb,sm(x1-16,x1-1,b)*.95,sm(s0+12,s0,a)*.8);return [mk,rb]}
+function bayWater(){K.group({far:4000,flat:1},()=>{const G=40,S=5;for(let x=2200;x<4600;x+=G)for(let y=-1000;y<3200;y+=G){const c=[[x,y],[x+G,y],[x+G,y+G],[x,y+G]],d=c.map(([a,b])=>waterD(a,b));if(min(...d)>18)continue;
+  const near=c.some(([a,b])=>basinTone(a,b)[0]>.02)||hypot(x+G/2-BASF.o[0],y+G/2-BASF.o[1])<260;
+  if(!near){const sh=d.map(v=>[.45*clamp(1-max(0,-v)/60),1,1,1]);K.q4(...c.map(([a,b])=>[a,b,WZ]),[0,0],[0,0],[0,0],[0,0],sh,14,[0,0,1]);continue}
+  const T=(a,b)=>{const v=waterD(a,b),[mk,rb]=basinTone(a,b);return [.45*clamp(1-max(0,-v)/60),1-mk,1-rb,1]};
+  for(let i=0;i<G;i+=S)for(let j=0;j<G;j+=S){const cc=[[x+i,y+j],[x+i+S,y+j],[x+i+S,y+j+S],[x+i,y+j+S]];if(min(...cc.map(([a,b])=>waterD(a,b)))>6)continue;
+   K.q4(...cc.map(([a,b])=>[a,b,WZ]),[0,0],[0,0],[0,0],[0,0],cc.map(([a,b])=>T(a,b)),14,[0,0,1])}}K.put()})}
 function boatyards(){
  bayWater();
  const {q,post,box}=K,E=BAYEDGE;
@@ -72,8 +83,9 @@ function boatyards(){
   K.put();
   // ---- the hill side of the shore road: cottages on the slope, a chandlery at the yard
   for(const [s,x,w,d,c,o] of [[-1210,-15,7,8,[.86,.80,.62],{}],[-1030,-17,8,9,[.62,.70,.66],{porch:1}],[-880,-16,7,8,[.95,.93,.88],{}],[-560,-12.5,11,8,[.80,.42,.34],{trade:1,floors:2}]]){
+   if(s===-560&&typeof bldChandlery==='function')continue;   // boatyard-buildings: buildings.js builds the chandlery
    const F=onG(s,x,-PI/2);house(F,w,d,{floors:o.floors||2,col:c,roof:[.46,.44,.42],trimc:WHITE,...o});K.put()}
-  {const F=onG(-560,-12.5,-PI/2),[a,b,c,d]=shopUV('chand'),N=unit(sub(F(0,-1,0),F(0,0,0)));q(F(-4.6,-.25,4.35),F(4.6,-.25,4.35),F(4.6,-.25,3.5),F(-4.6,-.25,3.5),[1,1,1],25,[a,b,c,d],N)}
+  if(typeof bldChandlery!=='function'){const F=onG(-560,-12.5,-PI/2),[a,b,c,d]=shopUV('chand'),N=unit(sub(F(0,-1,0),F(0,0,0)));q(F(-4.6,-.25,4.35),F(4.6,-.25,4.35),F(4.6,-.25,3.5),F(-4.6,-.25,3.5),[1,1,1],25,[a,b,c,d],N)}
   // ---- the boatyard on the shore road: the hardstand (concrete, stained), the bulkhead along its edge, the big shed, the small shed, the travel-lift
   for(let s=-720;s<-336;s+=6)for(let x=7.4;x<E;x+=6){const a=min(s+6,-336),b=min(x+6,E),g=.44+.06*hsh(s,x);q(at(s,b,.03),at(a,b,.03),at(a,x,.03),at(s,x,.03),[g*1.1,g*1.04,g*.92],5,[0,0,1,1],[0,0,1])}
   for(let s=-720;s<-336;s+=2.5){const t=min(s+2.5,-336);q(at(s,E,.05),at(t,E,.05),at(t,E,WZ-height(s)-1.5),at(s,E,WZ-height(s)-1.5),mulc([.50,.42,.34],.85+.3*hsh(s,2)),11,[s,0,t,2]);post(at(s,E+.2,-4.5),at(s,E+.2,.35),.17,PILE,6,.17,11);post(at(s,E-.1,.12),at(t,E-.1,.12),.13,[.48,.40,.32],4,.13,11)}
@@ -101,7 +113,7 @@ function boatyards(){
   for(const [s,x,c] of [[-404,9.4,[.18,.30,.52]],[-403,10.3,[.70,.20,.14]],[-402.2,9.6,[.20,.22,.24]]]){const p=at(s,x);p[2]=height(s);post(p,add(p,[0,0,.9]),.29,c,12,.29,16)}
   K.put();
   // ---- up the lane: the quay along the boat basin on the right, a float with boats on it, the basin's far bank with its sheds; hulls on the hard on the left
-  for(let s=-296;s<16;s+=2.5){const t=min(s+2.5,16);q(at(s,13.6,.04),at(t,13.6,.04),at(t,13.6,WZ-height(s)-1.4),at(s,13.6,WZ-height(s)-1.4),mulc([.50,.42,.34],.85+.3*hsh(s,4)),11,[s,0,t,2]);post(at(s,13.8,-4.4),at(s,13.8,.32),.17,PILE,6,.17,11);post(at(s,13.5,.1),at(t,13.5,.1),.13,[.48,.40,.32],4,.13,11)}
+  for(let s=-296;s<16;s+=2.5){const t=min(s+2.5,16);if(s>-275&&s<-266){q(at(s,13.6,.04),at(t,13.6,.04),at(t,13.6,-1.2),at(s,13.6,-1.2),[.40,.36,.30],11,[s,0,t,1]);continue}q(at(s,13.6,.04),at(t,13.6,.04),at(t,13.6,WZ-height(s)-1.4),at(s,13.6,WZ-height(s)-1.4),mulc([.50,.42,.34],.85+.3*hsh(s,4)),11,[s,0,t,2]);post(at(s,13.8,-4.4),at(s,13.8,.32),.17,PILE,6,.17,11);post(at(s,13.5,.1),at(t,13.5,.1),.13,[.48,.40,.32],4,.13,11)}
   for(let s=-296;s<16;s+=6)for(let x=7.3;x<13.6;x+=6.3){const a=min(s+6,16),g=.46+.05*hsh(s,x+3);q(at(s,13.6,.03),at(a,13.6,.03),at(a,x,.03),at(s,x,.03),[g*1.08,g*1.03,g*.93],5,[0,0,1,1],[0,0,1])}
   for(let s=-286;s<10;s+=11){const F=K.frame(s,12.6);post(F(0,0,0),F(0,0,.55),.16,[.12,.13,.14],8,.13,16);post(F(0,0,.55),F(0,0,.62),.2,[.12,.13,.14],8,.2,16)}
   K.put();
@@ -109,7 +121,7 @@ function boatyards(){
    for(const s of [-240,-200,-160,-120,-80]){const F=onG(s,0,0,z);box(F,23,-.6,-.5,36,.6,0,[.64,.56,.46],11,.5);for(const x of [23,29.5,36])post(F(x,-.7,-3),F(x,-.7,1.1),.13,PILE,6,.12,11)}
    {const F=onG(-150,0,0,0);const a=F(13.4,0,height(-150)+.05),b=F(20,0,z);for(const e of [-.6,.6]){const A_=add(a,[0,e,0]),B_=add(b,[0,e,0]);post(A_,B_,.05,[.6,.6,.6],4);post(add(A_,[0,0,.9]),add(B_,[0,0,.9]),.03,[.6,.6,.6],4)}K.q(add(a,[0,-.6,0]),add(a,[0,.6,0]),add(b,[0,.6,0]),add(b,[0,-.6,0]),[.5,.5,.5],16)}
    for(const [s,side,L,o] of [[-250,1,8.5,{kind:'sail',mast:1,top:BOATC[0],anti:ANTI[1],sail:[.16,.26,.42]}],[-212,-1,9.5,{kind:'work',top:BOATC[4],anti:ANTI[0]}],[-188,1,7.5,{kind:'launch',top:BOATC[2],anti:ANTI[1]}],[-140,-1,10,{kind:'sail',mast:1,top:BOATC[5],anti:ANTI[0],sail:[.62,.14,.11]}],[-100,1,8,{kind:'sail',mast:1,top:BOATC[1],anti:ANTI[2],sail:[.30,.44,.38]}],[-60,-1,8.5,{kind:'launch',top:BOATC[6],anti:ANTI[0]}]]){
-    const p=at(s+side*6,29.5+side*3.4);afloat(p,heading(s)+(side>0?0:PI),L,L*.34,1.6,o)}}
+    if(0){const p=at(s+side*6,29.5+side*3.4);afloat(p,heading(s)+(side>0?0:PI),L,L*.34,1.6,o)}}}   // w4-boatyards: these six bob now (boatyard.js FLOATS, pieces)
   K.put();
   {let i=0;for(const s of [-272,-246,-220,-194,-168,-142,-116]){const c=SHEDC[i++%5];boatShed(s-11,s+11,78,96,5.2+hsh(s,2)*1.4,c,{openRoad:i%3===0,z:height(s)-.02,rise:2.6});K.put()}
    for(let s=-280;s<-100;s+=2.5){const t=s+2.5;q(at(s,74,.05),at(t,74,.05),at(t,74,WZ-height(s)-1.2),at(s,74,WZ-height(s)-1.2),mulc([.50,.42,.34],.85+.3*hsh(s,9)),11,[s,0,t,2])}}

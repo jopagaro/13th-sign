@@ -2,7 +2,9 @@
 // Going Home's scenery (../going-home/landmarks.js) from the bridge approach on, without Kessler Street (this page's docks have it, legs.js); the
 // Lodge Gate shut, as Pembroke shut it at ten (../../writing/sunday-CLARITY.md), with his chair and the Jaguar in front of it, as ../../opening/monday.js
 // has them at 7:20; the tower clock at ten past seven (Theo moved it back ten minutes, long-5-bridge).
-function landmarksAlong(K){ramp(K);K.put(520);toll(K);K.put(500);for(const [a,b] of [M.tun1,M.tun2]){portal(K,a,-1);portal(K,b,1)}K.put(420);pass(K);K.put(900);academy(K);K.put(620);atTheGate(K);K.put(300)}
+// w3-head: no toll plaza and no portal into the first tunnel (the shared head's 1911 portal is its way in)
+function landmarksAlong(K){ramp(K);K.put(520);{const {board,post}=K,p=K.on(2790,7.6);board(p,0,0,2.6,5,1.22,'g-pass');for(const u of [-1.9,1.9])post(p(u,.08,-.5),p(u,.08,3.2),.06,STEELC,5)}   // the toll plaza's Blackwood Pass sign, now out of the first tunnel
+ portal(K,M.tun1[1],1);portal(K,M.tun2[0],-1);portal(K,M.tun2[1],1);K.put(420);pass(K);K.put(900);academy(K);K.put(620);atTheGate(K);K.put(300)}
 // the Lodge Gate's iron leaves, which Keep Up's schoolGrounds() hangs open into the car park, swung shut: every post of a leaf is turned about its hinge
 {const SG0=schoolGrounds;schoolGrounds=function(o){const P0=K.post,T=.17,shut=A=>{const X=-1-A[0],Y=-65-A[1],s=sign(X)||1,rx=X-s*2.9,ry=Y+57.2;
   if(ry<-.01||ry>2.95||abs(X)<2.88||abs(X)>3.42||abs(rx-s*tan(T)*ry)>.012)return A;const L=hypot(rx,ry),nx=s*(2.9-L);return [-1-nx,-65+57.2,A[2]]};
@@ -98,3 +100,6 @@ function escortFleet(t,F){
 
 // halos in daylight: street lamps, lamps and glows show less once the sun is up (the kit draws them all through mist(), ui.js)
 {const m0=mist;mist=(p,c,size,a,...o)=>m0(p,c,size,a*(1-.7*sm(.72,1,LIT?LIT.day:0)),...o)}
+// w3-head: the ridge over the first tunnel (mountain(), ../going-home/landmarks.js) begins where the line leaves the shared head's land, inside the
+// bore (the head's own hill is over it before that), with no cutting there: ridge() below leaves the first tunnel's mouth out while it builds
+{const MT0=mountain;mountain=function(K){const a=M.tun1[0];M.tun1[0]=LWH.out;LWH.ridge=1;try{return MT0(K)}finally{M.tun1[0]=a;LWH.ridge=0}}}

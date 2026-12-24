@@ -68,11 +68,22 @@ function lights(dt){for(const k in LT)LIGHT[k]+=(LT[k]-LIGHT[k])*ease(.9,dt);
 // ---------- who sits where at the cake ----------
 const TWELVE=RINGWHO.filter(Boolean);
 const behindChair=(i,o=.75,da=0)=>pol(RING+o,ringA(i)+da);
+// motion-seat: into and out of a ring chair by the gap beside it (s: which side, -1 or 1), so nobody walks through their own chair: people/seat.js walks on
+// to the point in front of the seat, turns them round on their feet and sits them down (hands back to the seat), or gets them up onto that point.
+// Inert where the page has no people/seat.js (SEATOK false): then the old way. No chair or seat moved.
+const SEATOK=()=>typeof SEAT==='object'&&SEAT.CFG.on;
+const gapPts=(i,s)=>[pol(RING+.2,ringA(i)+s*.26).slice(0,2),pol(RING-.42,ringA(i)+s*.14).slice(0,2)];   // outside the ring to just in front of the chair, beside it
+const gapSide=(i,toward)=>angd(toward,ringA(i))>=0?1:-1;
+function upAndOut(n,toward,then,o={}){const q=n.seated;if(!SEATOK()||!q||q.ring===undefined)return false;const P=gapPts(q.ring,gapSide(q.ring,toward)).reverse();
+ return SEAT.stand(n,{then:m=>then(m,P),wait:o.wait})}
 function toChair(k,now){const n=who[k],q=seatOf[k];if(!n||n.seated===q)return;n.extras=k==='marina'?['knee']:k==='vera'?['water']:[];
  if(now){sitAt(n,q,'sit');return}
  const r=hypot(n.x-RC[0],n.y-RC[1]),a=atan2(n.y-RC[1],n.x-RC[0]),pts=[];const ar=ringA(RINGWHO.indexOf(k));
  // round outside the ring to behind the chair, then in to the seat
  let d=angd(ar,a);const N=max(1,Math.ceil(abs(d)/.35));for(let j=1;j<=N;j++){const p=pol(max(RING+.95,min(r,6.2)),a+d*j/N);pts.push([p[0],p[1]])}
+ // motion-seat: the last of the way round stops at the gap on the near side, then in through it to the front of the seat, round on the feet, and down
+ if(SEATOK()){const i=RINGWHO.indexOf(k),s=d>=0?-1:1,P=pts.slice(0,-1);P.push(pol(max(RING+.95,min(r,6.2)),ar+s*.26).slice(0,2),...gapPts(i,s));
+  if(SEAT.sit(n,q,{pts:P,wait:.3+random()*1.5,pace:1.0,clip:'sit',direct:2}))return}
  pts.push(behindChair(RINGWHO.indexOf(k),.55).slice(0,2),[q.x,q.y]);
  go(n,pts,m=>{sitAt(m,q,'sitdown');m.idle=0;setTimeout(()=>{if(m.seated===q&&m.clip==='sitdown')m.clip='sit'},1700)},{wait:.3+random()*1.5,face:q.h,pace:1.0})}
 // the friends at the cake: each behind the one they spent the evening with
@@ -174,9 +185,11 @@ async function cakeTalk(){if(CAKE_ON)return;CAKE_ON=true;cine=true;
  // the lights come part of the way back; the friends have twenty minutes to make the gate
  LT.dim=.62;LT.key=.7;LT.amb=.8;LT.mist=1.2;S.time.advanceTo('21:40');friendsGather();roamAgain(false,['gemma'])}
 // Aria takes the coats off the thirteenth chair and puts them on Leonardo; he goes to sit down; "Not yet."
-function coats(){const A=who.aria,ia=0,ic=8,il=4;A.clip='standup';A.idle=0;A.seated=null;
+function coats(){const A=who.aria,ia=0,ic=8,il=4;
  const arc=(a0,a1,r=3.28)=>{const P=[],N=10;for(let j=1;j<=N;j++){const p=pol(r,a0+angd(a1,a0)*j/N);P.push([p[0],p[1]])}return P};
- setTimeout(()=>{const p0=pol(3.28,ringA(ia));go(A,[[p0[0],p0[1]],...arc(ringA(ia),ringA(ic)-.12,3.28),behindChair(ic,-.25).slice(0,2)],n=>{COATSOFF=true;n.extras=[];
+ // motion-seat: she gets up onto the front of her chair (people/seat.js) and goes round inside the ring from there; else as before
+ const goA=(f,ms)=>{if(SEATOK()&&A.seated&&SEAT.stand(A,{then:f}))return;A.clip='standup';A.idle=0;A.seated=null;setTimeout(f,ms)};
+ goA(()=>{const p0=pol(3.28,ringA(ia));go(A,[[p0[0],p0[1]],...arc(ringA(ia),ringA(ic)-.12,3.28),behindChair(ic,-.25).slice(0,2)],n=>{COATSOFF=true;n.extras=[];
   go(n,[...arc(ringA(ic),ringA(il)+.12,3.28),pol(3.3,ringA(il)).slice(0,2)],m=>{const L=who.leonardo;L.coat=makeCoat('m','leonardo',[.07,.07,.09]);m.back=atan2(L.x-m.x,L.y-m.y)},{pace:1.7})},{pace:1.7})},700);
  const T_=T.cam;T.look({eye:[...pol(1.2,ringA(13)+.3,1.8)],at:[...pol(RING,ringA(ic),.8)],fov:1.25},2.5);
  // he takes a step toward the empty chair
@@ -187,6 +200,7 @@ function friendsGather(){const spots={darius:[6.0,258],charlie:[6.4,250],julian:
  const s=who.sebastian;s.clip='standup';s.idle=0;s.seated=null;
  for(const k in spots){const n=who[k],[r,a]=spots[k],p=pol(r,a*D2R),h=atan2(pol(6.1,262*D2R)[0]-p[0],pol(6.1,262*D2R)[1]-p[1]);
   if(k==='elliot'){Object.assign(n,{off:0,x:p[0],y:p[1],z:0,h,clip:'stand'});continue}
+  if(k==='gemma'&&upAndOut(n,a*D2R,(m,P)=>go(m,[...P,[p[0],p[1]]],null,{face:h}),{wait:.8}))continue;   // motion-seat: up and out by the gap
   if(k==='gemma'){setTimeout(()=>{n.seated=null;n.clip='standup';n.idle=0;setTimeout(()=>go(n,[behindChair(2,.6).slice(0,2),[p[0],p[1]]],null,{face:h}),1500)},800);continue}
   setTimeout(()=>go(n,[[p[0],p[1]]],null,{face:h}),k==='sebastian'?1800:0)}
  S.mission.objective('Your friends \u00b7 by the way out, before they go for the gate')}
@@ -202,7 +216,10 @@ function friendsGone(now){const out=[[0,4.0],[0,2.7],[0,1.2],[0,.35],[0,-.8],[-2
 const ROAM={};
 function roamAgain(now,skip=[]){for(const n of TWELVE.map(k=>who[k])){if(!ROAM[n.id]||n.off||skip.includes(n.id))continue;const r=ROAM[n.id];if(n.id==='vera'||n.id==='marina')continue;
  if(now||!n.seated){Object.assign(n,{x:r.x,y:r.y,z:r.z,h:r.h,seated:r.seated,clip:r.clip,route:null,extras:r.extras});continue}
- const q=n.seated;n.clip='standup';n.idle=0;setTimeout(()=>{n.seated=null;if(r.seated){sitAt(n,r.seated,r.clip);return}go(n,[behindChair(q.ring,.6).slice(0,2),[r.x,r.y]],m=>{m.clip=r.clip},{face:r.h,pace:.9})},1600+random()*2500)}
+ const q=n.seated;
+ // motion-seat: up onto the front of the chair, out by the gap on the side they go, and back to where they were (sitting down there properly if it is a seat)
+ if(upAndOut(n,r.seated?angOf(r.seated.x,r.seated.y):angOf(r.x,r.y),(m,P)=>{if(r.seated&&r.seated.h!==undefined&&SEAT.sit(m,r.seated,{pts:P,clip:r.clip,pace:.9}))return;go(m,[...P,[r.x,r.y]],k=>{k.clip=r.clip},{face:r.h,pace:.9})},{wait:1.6+random()*2.5}))continue;
+ n.clip='standup';n.idle=0;setTimeout(()=>{n.seated=null;if(r.seated){sitAt(n,r.seated,r.clip);return}go(n,[behindChair(q.ring,.6).slice(0,2),[r.x,r.y]],m=>{m.clip=r.clip},{face:r.h,pace:.9})},1600+random()*2500)}
  who.leonardo.coat=null}
 // ---------- the hour, twenty to ten to twenty to eleven, played through in the room ----------
 // The clock runs on a minute at a time; the stars go round the dome; the candles in the water burn down and go out one by one; the guests thin out
@@ -223,11 +240,13 @@ function leaveRoom(n,now){if(!n||n.off)return;const her=n===who.marina,spot=[6.3
  if(now){if(her){Object.assign(n,{x:spot[0],y:spot[1],z:0,seated:null,route:null,extras:[]});done(n)}else n.off=1;return}
  const walk=()=>{const r=hypot(n.x-RC[0],n.y-RC[1]),a=atan2(n.y-RC[1],n.x-RC[0]),P=[];let d=angd(270*D2R,a);const N=max(1,Math.ceil(abs(d)/.4)),rr=max(RING+.9,min(r,6.5));
   for(let j=1;j<=N;j++)P.push(pol(rr,a+d*j/N).slice(0,2));go(n,[...P,...OUTWAY,...end],done,{pace:1.05,wait:.2})};
+ if(n.seated&&upAndOut(n,270*D2R,(m,P)=>go(m,P,walk,{pace:1.0})))return;   // motion-seat: up onto the front of the chair, out by the gap beside it, then on
  if(n.seated){n.clip='standup';n.idle=0;setTimeout(()=>{n.seated=null;walk()},1500)}else walk()}
 // Vera from her chair to the foot of the stairs, up them, and down onto a step over the water
 function veraUp(now){const v=who.vera,t=treadAt(VSTAIR,STR0+.62),h=atan2(RC[0]-t.x,RC[1]-t.y)-.55,sit=()=>{v.extras=[];Object.assign(v,{x:t.x,y:t.y,z:t.z-.45,h,h0:h,ghost:1,seated:{x:t.x,y:t.y,z:t.z-.45,h},route:null});v.clip=now?'sit':'sitdown';v.idle=0;if(!now)setTimeout(()=>{if(v.clip==='sitdown')v.clip='sit'},1700)};
  if(now)return sit();
  const P=[];const a1=t.a;for(let i=0;i<=8;i++){const a=ST0-.05+(a1-ST0+.05)*i/8;P.push(pol(i?STR0+.62:7.3,a).slice(0,2))}
+ if(upAndOut(v,20*D2R,(m,Q)=>go(m,[...Q,pol(6.4,20*D2R).slice(0,2),pol(6.9,345*D2R).slice(0,2),...P],sit,{pace:.8})))return;   // motion-seat: up and out by the gap
  v.clip='standup';v.idle=0;setTimeout(()=>{v.seated=null;go(v,[behindChair(5,.6).slice(0,2),pol(6.4,20*D2R).slice(0,2),pol(6.9,345*D2R).slice(0,2),...P],sit,{pace:.8})},1500)}
 // 10:40. Vera on the stairs, over the water; he sits down one step below her
 const VSTAIR=11,ESTAIR=9;

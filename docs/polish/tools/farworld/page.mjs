@@ -12,13 +12,14 @@ proc.stdio[4].on('data',b=>{buf+=b;let i;while((i=buf.indexOf('\0'))>=0){const m
  else if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error')errs.push('console: '+m.params.args.map(a=>a.value??a.description).join(' ').slice(0,500));
  else if(m.method==='Runtime.exceptionThrown')errs.push('exception: '+(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text).slice(0,800))}});
 const c=(method,params={})=>new Promise(r=>{wait.set(++n,r);proc.stdio[3].write(JSON.stringify({id:n,sessionId:sid,method,params})+'\0')});
-const e=async x=>{const r=await c('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value};
+const e=async x=>{const r=await c('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true,userGesture:true,timeout:20000});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const e0=e;const eT=(x,ms=30000)=>Promise.race([e0(x),new Promise((_,j)=>setTimeout(()=>j(Error('page busy > '+ms/1000+' s')),ms))]);
 try{
  const {targetId}=await c('Target.createTarget',{url:'about:blank'});sid=(await c('Target.attachToTarget',{targetId,flatten:true})).sessionId;
  await c('Page.enable');await c('Runtime.enable');await c('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
  const [file,hash]=page.split('#');await c('Page.navigate',{url:encodeURI('file://'+path.join(ROOT,file))+(hash?'#'+hash:'')});
- let t0=Date.now();for(let i=0;i<400&&!await e('window.ready===true').catch(()=>0);i++)await sleep(300);
+ let t0=Date.now();let busy=0;for(let i=0;i<300&&!await eT('window.ready===true').catch(x=>{busy++;return 0});i++){if(busy>3){console.log('page never answers (busy)');break}await sleep(300)}
  console.log('ready after',(Date.now()-t0)/1000,'s');
  if(pre)console.log('pre',await e(pre).catch(x=>String(x).slice(0,300)));
  await e(`(()=>{

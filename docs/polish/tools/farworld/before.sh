@@ -2,12 +2,12 @@
 # w3-farworld: far views of the road pages. bash docs/polish/tools/farworld/before.sh <before|after> [page ...]
 cd "$(dirname "$0")/../../../.."
 W=${1:-before};shift
-S="docs/polish/tools/slot.sh"
+S="docs/polish/tools/slot.sh"; [ -n "$FW_INSLOT" ] && S=/dev/null
 J="node docs/polish/tools/farworld/page.mjs"
 O=docs/polish/shots/farworld/$W
 want(){ [ $# -eq 0 ] && return 0; for p in $PAGES; do [ "$p" = "$1" ] && return 0; done; return 1; }
 PAGES="$*"
-run(){ want "$1" || return 0; bash $S $J "$2" "$O/$1" "$3" "$4"; }
+run(){ want "$1" || return 0; if [ -n "$FW_INSLOT" ]; then $J "$2" "$O/$1" "$3" "$4"; return; fi; bash $S $J "$2" "$O/$1" "$3" "$4"; }
 run regents 'routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=regents' '[["r1250-ese",1250,118,3,0,55],["r2700-ese",2700,120,3,1,55],["r2700-sse",2700,150,3,0,55],["r4400-ese",4400,128,3,1,55],["r4400-sw",4400,200,3,0,55]]'
 run rivalry 'routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry' '[["v700-ese",700,123,3,1,55],["v700-wnw",700,290,3,1,55],["v2000-ese",2000,118,3,1,55],["v2000-wnw",2000,290,3,1,55]]'
 run aquarius 'routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=aquarius' '[["a3160-bridge",3160,119,3,-1,55],["a3160-sse",3160,150,3,-1,55],["a4000-ese",4000,110,3,0,55]]'

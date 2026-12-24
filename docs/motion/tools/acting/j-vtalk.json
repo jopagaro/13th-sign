@@ -1,0 +1,2 @@
+[{"name":"virgo-talk","url":"routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb","wait":3000,"until":"W.talking===true","maxWarm":3000,"n":240,"keyEvery":70,
+ "probe":"JSON.stringify([W.shot,W.speaker&&W.speaker.model,W.vera.act&&W.vera.act.O.R.e.toFixed(2),W.eli.act&&W.eli.act.O.hd.map(v=>v.toFixed(2))])"}]

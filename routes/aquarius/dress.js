@@ -13,6 +13,6 @@ function aqDress(){const R={at,heading,ground};
  // the ranch on the Ridge and down the far side: its fence along the road, a little back from the rail, and its cattle
  const skip=s=>abs(s-A.view)<90||s>A.fin-40&&s<A.fin+110;
  K.group({far:700},()=>{const ok=(s,p)=>!skip(s)&&abs(ground(p[0],p[1])-height(s))<7;
-  for(const [a,b,x] of [[3180,3980,11.5],[3180,3980,-11.5],[4140,5640,11.5],[4140,5700,-11.5]])CK.ranchFence(R,a,b,x,ok);K.put()});
+  for(const [a,b,x] of [[3180,3980,11.5],[4140,5700,-11.5]])CK.ranchFence(R,a,b,x,ok);K.put()});   // w4-boatyards: the other two sides are the ranch's rock walls now (ridge.js)
  K.group({far:1500},()=>{for(const [s,x,n] of [[3420,95,6],[3760,-110,7],[4450,120,5],[5100,-130,8],[5500,110,4]]){const p=at(s,x),z=ground(p[0],p[1]);if(abs(z-height(s))<40&&z>WZ+4)CK.herd(R,p[0],p[1],n,24);K.put()}});
 }

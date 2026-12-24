@@ -2,7 +2,7 @@
 // for the overlap sweep (ana.py) and for continuous films. Always through the limiter:
 //   bash docs/polish/tools/slot.sh node docs/motion/tools/overlap/rec.mjs plan.json [outdir]
 // plan: [{name, url (repo-relative, or absolute for a verification copy), wait (ms after ready), setup (js), steps:[{f, js}],
-//         frames, ms (frame step, default 1000/30), talk (advance the dialogue every n frames, a reader), jitter:[{f, ms}] (a long frame here), shoot (every k frames, 0 none), w, h}]
+//         frames, ms (frame step, default 1000/30), talk (advance the dialogue every n frames, a reader), jitter:[{f, ms}] (a long frame here), shoot (every k frames, 0 none), shootFrom/shootTo (frames), w, h}]
 // Writes <outdir>/<name>/tel.json ({meta:{blocks}, frames:[{t, ph, me, cars:[{k,mesh,L,W,who,p}], people:[{n,p}]}]}) and f0000.jpg...
 import {spawn} from 'node:child_process';import {writeFileSync,readFileSync,mkdirSync,rmSync} from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.resolve(HERE,'../../../..');
@@ -56,9 +56,9 @@ try{
   console.log('tel',await D.e(TEL));
   const steps=(p.steps||[]).slice().sort((a,b)=>a.f-b.f),jit=new Map((p.jitter||[]).map(j=>[j.f,j.ms]));let chunks=[];
   for(let i=0;i<(p.frames||300);i++){
-   while(steps.length&&steps[0].f<=i){const s=steps.shift();console.log('step',i,JSON.stringify(await D.e(s.js)).slice(0,400))}
+   while(steps.length&&steps[0].f<=i){const s=steps.shift();console.log('step',i,JSON.stringify(await D.e(s.js)).slice(0,+process.env.STEPMAX||400))}
    await D.e(`__adv(1,${jit.get(i)||p.ms||1000/30})`+(p.talk&&i%p.talk===0?';try{STORY&&STORY.S.dialogue.advance()}catch(e){}':''));
-   if(p.shoot&&i%p.shoot===0){const r=await D.c('Page.captureScreenshot',{format:'jpeg',quality:82});if(r&&r.data)writeFileSync(path.join(OUT,'f'+String(i).padStart(4,'0')+'.jpg'),Buffer.from(r.data,'base64'))}
+   if(p.shoot&&i%p.shoot===0&&i>=(p.shootFrom||0)&&i<(p.shootTo||1e9)){const r=await D.c('Page.captureScreenshot',{format:'jpeg',quality:82});if(r&&r.data)writeFileSync(path.join(OUT,'f'+String(i).padStart(4,'0')+'.jpg'),Buffer.from(r.data,'base64'))}
    if(i%150===149){const v=await D.e('JSON.stringify(__OV.splice(0))');if(typeof v==='string'&&v[0]==='[')chunks.push(...JSON.parse(v))}
    if(p.probe&&i%(p.probeEvery||30)===0)console.log('probe',i,JSON.stringify(await D.e(p.probe)).slice(0,400));
   }

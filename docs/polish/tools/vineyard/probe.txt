@@ -1,0 +1,1 @@
+routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus|probe|{"times":[3],"post":"JSON.stringify({ph:W.ph,s:r.s|0,x:r.x,cam:W.lastCam&&W.lastCam.pos.map(v=>+v.toFixed(1)),clock:+clock.toFixed(2),fly:RT.fly,look:W.lastCam&&W.lastCam.look.map(v=>+v.toFixed(1))})"}

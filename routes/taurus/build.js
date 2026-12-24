@@ -18,6 +18,10 @@ function signs(){
  // 4-9 (w3-valley): the block boards at the lanes round the lap, painted white, the block's number and its grape (estate.js blockBoard)
  ['BLOCK 3  \u00b7  CABERNET SAUVIGNON','BLOCK 7  \u00b7  MERLOT','BLOCK 9  \u00b7  CHARDONNAY','BLOCK 12  \u00b7  PINOT NOIR','BLOCK 14  \u00b7  ZINFANDEL','BLOCK 2  \u00b7  SAUVIGNON BLANC'].forEach((t,i)=>{const y=(4+i)*H;
   g.fillStyle='#efeadc';g.fillRect(0,y,1024,H);g.strokeStyle='#2c4a30';g.lineWidth=8;g.strokeRect(10,y+10,1004,H-20);g.fillStyle='#2c4a30';fit(t,512,y+66,'bold 60px Georgia',940)});
+ // 10 (w4-vineyard): Grant's board at the line, hand-painted in the middle half of the row (sterling.js stStart)
+ g.fillStyle='#ead9b0';g.fillRect(262,10*H+8,500,H-16);g.strokeStyle='#5a1c14';g.lineWidth=5;g.strokeRect(272,10*H+16,480,H-32);g.fillStyle='#5a1c14';fit('ONE  LAP',512,10*H+50,'italic bold 44px Georgia',440);g.fillStyle='#2e3a22';fit('START  \u00b7  FINISH',512,10*H+94,'bold 26px Georgia',440);
+ if(typeof prSigns==='function')prSigns(g,H,fit);   // vineyard-table: rows 11 and 12 (props.js)
+ if(typeof bdSigns==='function')bdSigns(g,fit,H);   // vineyard-buildings: rows 13-15 (buildings.js)
  texture('signs',img,false);
  texture('oak',oakArt(),false);
 }

@@ -58,7 +58,10 @@ const DRIVER={leo:'man1',aria:'aria',grant:'man2',coralie:'woman',alexander:'man
 function cast(){
  if(W.eli)return;
  for(const k in WALKER){const [s,x,a]=SPOT[k];W[k]=person(WALKER[k],s,x,a,{key:k,player:k==='eli'})}
- W.leo.z0=.62;W.aria.want='sit';W.aria.w={sit:1};W.aria.lift=.47;W.aria.z0=0;W.aria.x=-3.3}
+ W.leo.z0=.62;W.aria.want='sit';W.aria.w={sit:1};W.aria.lift=.47;W.aria.z0=0;W.aria.x=-3.3;W.aria.plant={to:1,w:1}
+ // motion-hood: perched on the top of the door, her own 'hood' clip (routes/leo/cast.py ARIADOOR: hips on the door's top at its real height, hands flat
+ // on it, the legs over its outside, the left knee crossed over the right, breathing and a shift of weight); was the chair pose lifted 0.47: thighs straight out, feet in the air
+ if(RIDER.who.l_aria&&RIDER.who.l_aria.I.clips.hood){Object.assign(W.aria,{want:'hood',w:{hood:1},lift:0,plant:null,perch:1})}}   // motion-acting: hands on the car's door she sits on (people/acting.js)
 
 // ----- the walk: keys move Eli about the camera's view; Shift runs -----
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
@@ -80,7 +83,7 @@ async function getIn(p,k,seat,run=false){
  // (was: stood in its sweep as it opened through them, and sat in 0.38 s after it started, the door half open)
  const wt=doorWait(c),hd=doorHandle(c),hf=c.bike||DOORCUT[c.kind]&&DOORCUT[c.kind].up?face:atan2(hd[1]-wt[1],hd[0]-wt[0]);
  walkTo(p,route(p,wt),hf,run);await until(()=>!p.go||gone(),25000);if(gone())return;p.go=null;p.aim=hf;await until(()=>abs(wrap(p.a-hf))<.08||gone(),1500);if(gone())return;
- c=carOf(k);if(!c.bike){c.D.toL=1;await until(()=>doorOpen(carOf(k))||gone(),1500);if(gone())return;p.aim=null;if(hypot(wt[0]-st[0],wt[1]-st[1])>.05){walkTo(p,[st],face);await until(()=>!p.go||gone(),3500);if(gone())return;p.go=null}p.aim=null}
+ c=carOf(k);if(!c.bike){p.reach={s:hd[0],x:hd[1],z:.9,to:1};await wait(420);c.D.toL=1;await until(()=>!carOf(k).D||carOf(k).D.L>.3||gone(),900);if(p.reach)p.reach.to=0;/* motion-acting: the hand to the handle, then the door */await until(()=>doorOpen(carOf(k))||gone(),1500);if(gone())return;p.aim=null;if(hypot(wt[0]-st[0],wt[1]-st[1])>.05){walkTo(p,[st],face);await until(()=>!p.go||gone(),3500);if(gone())return;p.go=null}p.aim=null}
  p.ride={c,t:0,dur:c.bike?1.4:1.9,out:0};await until(()=>!p.ride||p.ride.t>=p.ride.dur,4000);if(gone())return;
  // on a motorcycle they sit on, bareheaded, until the camera is off them: then the kit's rider, helmet on and a boot down, is there instead
  if(c.bike){await until(()=>gone()||unseen(c.s,c.x),6e5);if(gone())return}
@@ -124,7 +127,11 @@ async function beat(id){
   W.busy=true;W.cine={t:0};W.leo.torch=0;for(const p of PEOPLE_ON)if(p!==W.leo){p.look=W.leo;if(p!==W.aria)p.aim=W.leo}
   const T=setInterval(()=>{W.leo.torch=min(2.6,W.leo.torch+.25);if(W.leo.torch>=2.6)clearInterval(T)},60);await wait(900);
   // Aria gets down off her door for it
-  Object.assign(W.aria,{want:'stand',lift:0});W.aria.x-=.25;
+  // motion-acting: down off the door over 0.9 s (hips down, the step out to the same place, the hand off the door); was one frame: lift .47 to 0 and 25 cm sideways
+  // motion-hood: off the door the way people do: forward onto her feet and up, a step out (her perch clip backwards, 1.65 s), then she stands there
+  if(W.aria.perch){const A=W.aria,x0=A.x,c=RIDER.who[A.model].I.clips.hoodon,t0=W.t;A.want='hoodon';while(W.t-t0<c[2]&&W.t>=t0){A.ph.hoodon=(1-(W.t-t0)/c[2])*(c[1]-1)/c[1];await wait(16)}
+   A.perch=0;A.x=x0-.32;A.want='stand';A.ph.stand=0;A.w={stand:1}}else
+  {const A=W.aria,x0=A.x,l0=A.lift,t0=W.t;A.want='stand';if(A.plant)A.plant.to=0;while(W.t-t0<.9&&W.t>=t0){const k=(W.t-t0)/.9;A.lift=l0*(1-sm(.05,.75,k));A.x=x0-.25*sm(.1,.9,k);await wait(16)}A.lift=0;A.x=x0-.25}
   const all=Sign13Data.dialogue['sat-speech'],cut=all.findIndex(l=>l.cue==='bianca-scarf');
   await talk(lines(all.slice(0,cut)),{with:['ELI','LEONARDO','ARIA','GEMMA','CORALIE','GRANT','ALEXANDER','SCARLETT','BIANCA']});
   beat('getin');
@@ -218,36 +225,60 @@ const slotOf=k=>{const q=SLOT[k];return {s:sBack(q[0]),x:q[1],y:q[2]}};
 // gently at the end), in to the kerb over the last ten metres with the front wheels steered for it, and stopped lined up (it used to stop,
 // then slide the last of the way sideways and turn on the spot). A motorcycle turned out toward the road (gemma, scarlett) is ridden on past
 // its gap beside the car after it, stopped with a foot down and paddled back into it, the back wheel swinging to the kerb (as Vera at Keep Up)
-function parkLegs(q,T){const lane=T.x>6?2.4:T.x,X=(s,tx)=>mix(mix(q.x0,lane,sm(T.s-90,T.s-25,s)),tx,sm(T.s-12,T.s-1.5,s)),line=(to,tx)=>{const p=[[q.s,q.x]];
+// motion-cars (wave 3): the lane past the kerb 0.3 m further out (2.1, was 2.4): it passed Leo's car, which stops out in the road, 2 cm into its
+// corner. A place at the kerb with another place less than 9 m behind it (all but Eli's) is reversed into: on past it, stop, back in (forwards,
+// its tail went through the car behind: places 5 to 7 m apart). The overlap sweep's Leo finish: up to 1.9 m before; none now (leo-park.mjs)
+function parkLegs(q,T){const v0=max(16,q.v||0),T16=d=>max(16,sqrt(max(0,v0*v0-6*d))),BK=clamp(v0*v0/(2*max(20,T.s-q.s-8)),3.2,8),lane=T.x>6?2.1:T.x,   // motion-cars (wave 3): T16, from the speed it crosses the line at down to 16 m/s at 3 m/s² (top 16 had it brake at 10 m/s² on the line, the one behind into it); BK, one steady brake from the line to its place (its 3.2 could not stop it in time from race speed, so it braked at 10 m/s² on the line)
+ // motion-cars (wave 3): the move over to its lane begins after the straight run CARPATH gives a car moving at speed (0.7 s), eased in and out
+ // (smootherstep): begun inside that run it put a kink in the line that made it brake at 11 m/s² just past the line, and the ones behind into it
+ // round 2: and as late as it can (30 m before it is done, at a speed the curve allows), each keeping to its own line while it brakes, BKx
+ // the steady brake to that speed from the line: cars that cross close together are not on one line while they all brake
+ ss=(a,b,s)=>{const t=clamp((s-a)/(b-a),0,1);return t*t*t*(t*(t*6-15)+10)},lb=T.x>6?T.s-25:T.s-8,la=max(lb-30,q.s+v0*.98),
+ vlc=sqrt(3.5/(5.77*abs(lane-q.x0)/((lb-la)**2)+1e-4)),BKx=clamp((v0*v0-vlc*vlc)/(2*max(10,la-q.s)),BK,9),
+ X=(s,tx)=>mix(mix(q.x0,lane,ss(la,lb,s)),tx,sm(T.s-12,T.s-1.5,s)),line=(to,tx)=>{const p=[[q.s,q.x]];
   for(let s=q.s+6;s<to-1.5;s+=6)p.push([s,X(s,tx)]);p.push([to,tx]);return p};
- if(T.y>-.3)return [{pts:line(T.s,T.x),top:16,brake:3.2,hard:11,end:T.y}];
+ const behind=Object.values(SLOT).map(p=>T.s-sBack(p[0])).filter(d=>d>.5).reduce((a,d)=>min(a,d),99);
+ if(T.y>-.3&&T.x>6&&behind<9){const P=T.s+7;return [{pts:[...line(T.s-14,lane),[T.s-3.5,lane],[T.s+2.5,4.3],[P,5.6]],top:T16,brake:BKx,hard:11,lat:3.5,end:0,pause:.8},
+  {pts:[[P,5.6],[T.s+3.4,7.2],[T.s,T.x]],back:true,end:T.y,top:2.2,brake:1.2,acc:1,from:false}]}   // motion-cars (wave 3)
+ if(T.y>-.3)return [{pts:line(T.s,T.x),top:T16,brake:BKx,hard:11,lat:3.5,end:T.y}];
  const R=2.5,b=-T.y,x1=T.x-1.86,L=(T.x-x1-R*(1-cos(b)))/sin(b),s1=T.s+R*sin(b)+L*cos(b),arc=CARPATH.arc(s1,x1,PI,R,b,-1);
- return [{pts:line(s1,x1).map(([s,x])=>[s,s>s1-14?min(x,x1):x]),top:16,brake:3.2,hard:11,end:0,pause:.9},{pts:[[s1,x1],...arc,[T.s,T.x]],back:true,end:T.y,top:.55,brake:.5,acc:.45,from:false}]}
+ return [{pts:line(s1,x1).map(([s,x])=>[s,s>s1-14?min(x,x1):x]),top:T16,brake:BKx,hard:11,lat:3.5,end:0,pause:.9},{pts:[[s1,x1],...arc,[T.s,T.x]],back:true,end:T.y,top:1,brake:.6,acc:.6,from:false}]}   // motion-cars (wave 3): paddled back a little quicker (1 m/s, was .55): the last of them still parks before the beat moves on
 function parkStep(q,h,k){const T=q.slot||(q.slot=slotOf(k));if(q.x0===undefined)q.x0=q.x;
  // w3-links: already in its place (leo-after opened from the list or a save: begin() puts everyone there): nothing to drive. A manoeuvre from a
  // point to the same point has no length, and CARPATH's step returned NaN for s and x, which stopped the page in fx.js (surface of NaN)
  if(!q.M&&hypot(q.s-T.s,q.x-T.x)<.05){Object.assign(q,{s:T.s,x:T.x,yy:T.y,v:0,odo:q.odo??T.s,cpSteer:0,cpBrake:1,cpAcc:0,cpLat:0});q.parked=1;return}
- if(!q.M){const bike=T.y<-.3;q.M=CARPATH.manoeuvre(parkLegs(q,T),{s:q.s,x:q.x,a:q.yy??q.y??0,v:max(0,q.v),odo:q.odo??q.s},bike?{wb:1.43,maxSteer:2.4,holdBrake:1.5}:{holdBrake:1})}
+ if(!q.M){const bike=T.y<-.3;q.M=CARPATH.manoeuvre(parkLegs(q,T),{s:q.s,x:q.x,a:q.yy??q.y??0,v:max(0,q.v),odo:q.odo??q.s},Object.assign({self:q.self||q,size:q.self?[4.25,1.78]:CARPATH.size(q.d&&q.d.mesh),claimT:1.5,follow:.6},bike?{wb:1.43,maxSteer:2.4,holdBrake:1.5}:{holdBrake:1}))}   // motion-cars (wave 3): self/size: it keeps clear (CARPATH.scene below)
+ // motion-cars (wave 3): the two motorcycle places 1.6 m apart: the one that gets there second waits 6 m short of them until the other is in
+ // (each rides on past its gap and paddles back, and the second one, come up alongside, stood in the other's way back: they waited for each other)
+ if(T.y<-.3&&q.M.i===0&&pkR){const B=pkR.o.find(o=>o!==q&&o.slot&&o.slot.y<-.3&&abs(o.slot.s-T.s)<3),hp=B?min(T.s,B.slot.s)-6:0;
+  if(B&&q.hold===undefined&&q.s>=hp-30)q.hold=B.home&&B.s>q.s&&!B.parked?1:0;if(q.hold===1&&B&&B.parked)q.hold=0;q.M.hold=q.hold===1;q.M.cap=q.hold===1?sqrt(2*2.5*max(0,hp-q.s)):undefined}
  const M=CARPATH.step(q.M,h);Object.assign(q,{s:M.s,x:M.x,yy:M.a,v:M.v,odo:M.odo,cpSteer:M.steer,cpBrake:M.brake,cpAcc:M.acc,cpLat:M.lat});if(M.done)q.parked=1}
+// motion-cars (wave 3): what the ones parking keep clear of (routes/shared/carpath.js, keeping clear): everyone past the line (parking or parked),
+// those still coming at it, and Eli's Porsche. They came over the line side by side and all ran into the one lane by the kerb at the same
+// place, through each other (the overlap sweep: up to 1.9 m for 2 s); now each one that is behind waits its turn, a car's length back
+let pkR=null;CARPATH.scene=()=>{const r=pkR,out=[];if(!r)return out;
+ for(const o of r.o){if(o.off||o.s<-1e3||o.away&&!(o.alex&&o.alex.back))continue;const [L,Wd]=CARPATH.size(o.d&&o.d.mesh);out.push({ref:o,s:o.s,x:o.x,a:o.yy??o.y??0,L,W:Wd,M:o.M&&!o.M.done?o.M:null,vs:o.M?0:o.v||0})}   // motion-cars: vs, a racer still coming at its pace
+ out.push({ref:r,s:r.s,x:r.x,a:r.yaw||0,L:4.25,W:1.78,M:r.pkM&&!r.pkM.done?r.pkM:null});return out};
 // motion-cars: what the kit draws for the ones parking: the front wheels (and a motorcycle's bars) as they are steered, the wheels rolled by
 // the distance driven, both ways (the kit's own steer is only the yaw times five)
 if(typeof fleet==='function'){const fl=fleet;fleet=(t,S,F,racing,yaw)=>{fl(t,S,F,racing,yaw);if(!S||!S.o)return;
  for(const e of fleetList){if(!e.rider)continue;const o=S.o.find(o=>o.M&&o.d.name===e.rider);if(!o)continue;e.steer=o.cpSteer||0;e.s=o.odo;e.brake=max(e.brake||0,o.cpBrake||0);
   if(e.k==='bike'&&e.P&&typeof BIKE==='object'){e.P=BIKE.rival(t,o.odo,o.v,o.lean||0,o.cpBrake||0);e.P[23]=mm(e.P[23],rz(-(o.cpSteer||0)*.23))}}}}
 function homeStep(r,h){
- W.hm+=h;
+ W.hm+=h;pkR=r;   // motion-cars (wave 3): for CARPATH.scene
  for(const o of r.o){if(o.off||o.away&&!o.alex.back){o.s=-1e4;continue}
-  if(o.s<finish-1&&!o.home){o.v=ease(o.v,30,1,h);o.s+=o.v*h;continue}o.home=1;parkStep(o,h,o.d.name.toLowerCase());o.y=o.yy||0;o.lean=o.k==='bike'&&o.parked?ease(o.lean,.2,3,h):ease(o.lean,0,4,h);o.br=o.v<4?1:0}
+  if(o.s<finish-1&&!o.home){let w=30;for(const q of [r,...r.o]){if(q===o||q.s<-1e3)continue;const g=q.s-o.s;if(g>0&&g<60&&abs(q.x-o.x)<2.3)w=min(w,max(0,q.v+(g-6-.8*o.v)*1.2))}   // motion-cars (wave 3): still coming to the line once Eli is over it: never closer than 0.8 s behind the one in front in its lane (it raced on into the back of a car braking to park)
+   o.v=max(0,min(ease(o.v,30,1,h),o.v+clamp(w-o.v,-9*h,3*h)));o.s+=o.v*h;continue}o.home=1;parkStep(o,h,o.d.name.toLowerCase());o.y=o.yy||0;o.lean=o.k==='bike'&&o.parked?ease(o.lean,.2,3,h):ease(o.lean,0,4,h);o.br=o.v<4?1:0}
  // a rider stopped at the kerb takes the helmet off while the camera is elsewhere: the kit's racer goes, and they sit on the motorcycle as themselves
  for(const o of r.o)if(o.k==='bike'&&o.parked&&!o.off&&unseen(o.s,o.x))bareOnBike(o.d.name.toLowerCase(),o);
  // and one still on the motorcycle at the kerb with the helmet on (outAtKerb), once the camera looks away; the look back ends when both are off
  if(W.outing)for(const k of ['gemma','scarlett'])if(CARS[k].who&&!W[k].bare&&unseen(CARS[k].s,CARS[k].x))bareOnBike(k);
  if(W.lookBack&&W.t-W.lookBack>1.8&&['gemma','scarlett'].every(k=>!CARS[k].who||W[k].bare)||W.lookBack&&W.t-W.lookBack>7)W.lookBack=0;
- const me={s:r.s,x:r.x,v:r.v,yy:r.yaw,slot:r.slot,x0:r.x0,M:r.pkM,odo:r.pkOdo};parkStep(me,h,'eli');Object.assign(r,{s:me.s,x:me.x,v:me.v,yaw:me.yy,slot:me.slot,x0:me.x0,pkM:me.M,pkOdo:me.odo,vel:0,turn:me.cpSteer||0,skid:0,fire:0,boost:0,rpm:900+me.v*110,brake:me.cpBrake||(me.v<3?1:0)});
+ const me={s:r.s,x:r.x,v:r.v,yy:r.yaw,slot:r.slot,x0:r.x0,M:r.pkM,odo:r.pkOdo,self:r};parkStep(me,h,'eli');Object.assign(r,{s:me.s,x:me.x,v:me.v,yaw:me.yy,slot:me.slot,x0:me.x0,pkM:me.M,pkOdo:me.odo,vel:0,turn:me.cpSteer||0,skid:0,fire:0,boost:0,rpm:900+me.v*110,brake:me.cpBrake||(me.v<3?1:0)});
  if(r.pkM){if(r.pkM.done&&r.pkM.t>1.2)CARPATH.wheels(null);else CARPATH.wheels(me.odo)}   // motion-cars: his wheels rolled by the distance, steered for the kerb
  r.time+=0;if(me.parked)r.parkedAt=r.parkedAt??W.hm}
 function raceStep_(r,h,a){
- r.clock=(r.clock||0)+h;
+ r.clock=(r.clock||0)+h;pkR=r;   // motion-cars (wave 3): for CARPATH.scene
  if(!r.end){pacing(r,h);alexander(r,h);if(r.clock>.3)radio(r);for(const c of r.cues||[])if(r.clock>=c[0]&&!c.done)c.done=1;
   // who is past the line before Eli is taken out of the kit's race, and parks
   const all=r.o,live=all.filter(o=>!o.home&&!o.away);for(const o of all)if(!o.home&&!o.away&&o.s>=finish)o.home=1;
@@ -345,7 +376,7 @@ function hooks(){
   if(W.ph==='none')return;
   r.end=0;
   if(W.ph==='home'){r.end=2.5;homeStep(r,h);peopleStep(h);
-   if(!W.out&&(r.parkedAt!==undefined&&W.hm>r.parkedAt+1.2&&r.o.every(o=>o.parked||o.s<-1e3||o.s<finish-400)||W.hm>26)){W.out=1;for(const q of [r,...r.o]){if(q.parked&&q!==r)continue;const T=slotOf(q===r?'eli':q.d.name.toLowerCase());Object.assign(q,{s:T.s,x:T.x,v:0,parked:1,slot:T,away:0,home:1});if(q===r)r.yaw=T.y;else{q.y=T.y;q.yy=T.y}}toKerb();outAtKerb()}
+   if(!W.out&&(r.parkedAt!==undefined&&W.hm>r.parkedAt+1.2&&r.o.every(o=>o.parked||o.s<-1e3||o.s<finish-400)||W.hm>46)){W.out=1;for(const q of [r,...r.o]){if(q.parked&&q!==r)continue;const T=slotOf(q===r?'eli':q.d.name.toLowerCase());Object.assign(q,{s:T.s,x:T.x,v:0,parked:1,slot:T,away:0,home:1});if(q===r)r.yaw=T.y;else{q.y=T.y;q.yy=T.y}}toKerb();outAtKerb()}   // motion-cars (wave 3): waits up to 40 s (was 26) for the last to park: in a close finish they now queue and back in rather than drive through each other
    return}
   if(W.ph==='after'){r.end=2.5;homeStep(r,h)}
   // on foot (the square, or outside Altair)
@@ -451,7 +482,7 @@ function walkCam(){
  // a car) or, outside Altair, the wall; in at once, back out slowly (it had no test at all: the camera stood in trunks, posts, the pedestal and the club)
  const A=W.camA,d=[cos(A),sin(A)],z=groundZ(e.s,e.x),Dmax=run?4.6:3.9;let D=Dmax;
  for(let t=.3;t<=Dmax+.31;t+=.15)if(!camOpen(e.s-d[0]*t,e.x-d[1]*t)){D=max(.6,t-.35);break}
- W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);const Dn=W.camD;void o;
+ const Dn=camEase(e,d,D,camOpen,{min:.6,v:e.v});void o;   // motion-eli: eased in, not snapped (walker.js camEase)
  return {pos:at(e.s-d[0]*Dn,e.x-d[1]*Dn,z+1.85+.25*(1-Dn/Dmax)),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,z+1.15),f:44+8*(1-Dn/Dmax)}}
 function camOpen(s,x){if(s>sBack(8850)-4&&s<sBack(8950)+4&&x>ALT.wall-.3)return false;
  for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.22&&s<s1+.22&&x>x0-.22&&x<x1+.22)return false;return true}

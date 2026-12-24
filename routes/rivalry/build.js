@@ -34,7 +34,7 @@ function signs(){
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cutDoors();
- forest();schoolWoods();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();step('places');
+ forest();schoolWoods();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();farmland();step('places');
  carriageway(-14,A.end-8);edges();step('road');terrain();step('terrain');far();airLight();bayDress({at:at0,heading:heading0,ground,kept});   // w3-coast: ../regents/bayroad.js, in Saturday's metres
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length)
 }

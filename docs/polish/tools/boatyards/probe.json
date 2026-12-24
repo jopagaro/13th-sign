@@ -1,0 +1,8 @@
+[{"name":"p","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage","settle":3000,"actions":[
+["hidehud"],
+["eval","[at(-62,0).map(v=>+v.toFixed(1)),heading(-62),heading(-400),heading(100),at(-300,0).map(v=>+v.toFixed(1)),at(0,0).map(v=>+v.toFixed(1)),at(500,0).map(v=>+v.toFixed(1)),WZ,height(-62),SUND]"],
+["rcam",-100,[-100,-1,260],[-99,-1,0],70],["shot","top"],
+["rcam",-100,[-100,90,40],[-100,-80,10],70],["shot","west"],
+["rcam",-100,[-20,40,30],[-160,-40,5],70],["shot","south"],
+["rcam",-100,[-40,8,3],[-140,-30,4],60],["shot","lane-look-back"]
+]}]

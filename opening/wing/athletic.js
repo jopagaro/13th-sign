@@ -247,7 +247,7 @@ const ATMOTES=[];
  {const y0=-63.8,y1=-52.6;for(let i=0;i<3;i++){const x0=-42.75+i*.8,x1=x0+.8,z=.42+.4*i;box(x0,y0,z-.05,x0+.36,y1,z,13);box(x0+.36,y0,z-.03,x0+.42,y1,z+.38*(i<2),36,C(12));panel('x',x0,-1,0,y0,y1,0,z-.05,13)}
   for(let y=y0+.2;y<y1;y+=1.85){box(-42.75,y,0,-40.35,y+.06,.05,36,C(3));for(let i=0;i<3;i++)box(-42.7+i*.8,y,0,-42.64+i*.8,y+.06,.42+.4*i,36,C(3))}atBox(-42.95,y0-.1,ATX1,y1+.1)}
  // the vaulting horse: a leather body with rounded ends and a darker saddle, two pommels, four splayed steel legs on telescoping stems with rubber feet, a stretcher
- {const x0=-63.4,x1=-61.4,y=-63.2,z=1.2,cx=(x0+x1)/2;ball([cx,y,z],[1.0,.19,.2],36,C(10),0,8,18);ball([cx,y,z+.035],[.55,.175,.175],36,C(15),0,6,14);
+ {const x0=-63.4,x1=-61.4,y=-63.2,z=1.2,cx=(x0+x1)/2;rod([x0+.2,y,z],[x1-.2,y,z],.18,36,C(10),14);for(const x of [x0+.2,x1-.2])ball([x,y,z],[.2,.18,.18],36,C(10),0,6,14);rod([cx-.45,y,z+.012],[cx+.45,y,z+.012],.175,36,C(15),14);
   for(const d of [-.22,.22]){const P=(u,h)=>[cx+d+u,y,z+.17+h];rod(P(-.1,0),P(-.1,.12),.018,36,C(4),5);rod(P(-.1,.12),P(.1,.12),.018,36,C(4),5);rod(P(.1,.12),P(.1,0),.018,36,C(4),5)}
   for(const [x,s] of [[x0+.32,-1],[x1-.32,1]]){box(x-.09,y-.09,z-.24,x+.09,y+.09,z-.14,36,C(3));for(const d of [-1,1]){const top=[x,y+d*.06,z-.2],mid=[x+s*.1,y+d*.22,.55],bot=[x+s*.17,y+d*.36,.04];
    rod(top,mid,.032,36,C(12),6);rod(mid,bot,.022,59,null,6);lathe(bot[0],bot[1],[[0,.05],[.045,.05],[.05,0]],29,null,8)}rod([x+s*.08,y-.2,.62],[x+s*.08,y+.2,.62],.016,36,C(12),5)}

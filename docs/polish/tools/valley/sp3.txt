@@ -1,0 +1,1 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|sp3|{"times":[],"post":"JSON.stringify({g:[30,38,42,46,50,56].map(d=>{const p=at(7600,-d);return +ground(p[0],p[1]).toFixed(1)}),road:height(7600)})","views":[["landing",[7600,-34,2],[7600,-120,0],60],["mid",[7600,-10,12],[7600,-120,0],60],["side",[7520,-60,8],[7610,-100,2],60]]}

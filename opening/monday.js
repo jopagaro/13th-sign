@@ -135,7 +135,7 @@ const Monday=(()=>{
   const t0=performance.now();while(C_&&C_.state!=='idle'&&performance.now()-t0<9000)await wait(100);
   Y.cam={camX:p.x,camY:p.y,camYaw:p.h+.25,camPitch:.08};phase='walk';$S.time.set(hm(7,50));walkT=0}
  function marinaGoes(){const M=G.marina,J=G.jag,Pm=G.pem;
-  drive(M,[[1.9,-66.5],[3.6,-63.1],[9,-61.8],[22,-61.6],[60,-62]],{top:13,acc:6.5,brake:20}).then(()=>unprop(M));
+  drive(M,[[1.9,-66.5],[3.6,-63.6],[9,-62.4],[22,-61.9],[60,-62]],{top:13,acc:6.5,brake:20}).then(()=>unprop(M));   // motion-cars (wave 3): half a metre further south past the Jaguar's nose (its old line ran 12 cm into it); same start, same way out
   engine('v12',M,6.5);
   cam(SHOT.drive,2.6);
   go(Pm,[[JAG[0]-.9,JAG[1]+1.05]],PI,1.1).then(()=>{Pm.x=-60;Pm.y=-90;Pm.gone=1;const S=window.Sound13;S&&S.door&&S.door('close',{gain:.5});

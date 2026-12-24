@@ -1,0 +1,48 @@
+[
+{
+"name": "beau-dinner",
+"when": "before",
+"url": "docs/motion/shots/build/seatbefore-beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 3000,
+"setup": "(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();window.__f=0;return typeof SEAT})()",
+"warm": 10,
+"n": 600,
+"cam": "window.__cam={eye:[5.2,9.3,2.7],at:[8.4,12.2,.7],fov:1.15}",
+"probe": "['thayer','kingsley','philippe','helene'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' '+n.clip+(n.seatS&&n.seatS.job?' '+n.seatS.job.ph:'')+(n.route?' r'+n.route.length:'')+(n.seated?' S':'')}).join(' | ')"
+},
+{
+"name": "beau-salon",
+"when": "before",
+"url": "docs/motion/shots/build/seatbefore-beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 3000,
+"setup": "(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();window.__f=0;return typeof SEAT})()",
+"warm": 10,
+"n": 780,
+"cam": "window.__cam={eye:[9.6,2.6,1.95],at:[9.6,6.4,.75],fov:1.15}",
+"each": "(()=>{if(++window.__f===150){Object.assign(who.kingsley,{x:6.05,y:5.45,z:floorZ(6.05,5.45),seated:null,route:null,clip:'idle'});go(who.kingsley,[[7.8,5.3],[10.6,4.6]],n=>sitAt(n,SEATS[4],'sittalk'),{wait:.8})}})()",
+"probe": "['thayer','kingsley','philippe','helene'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' '+n.clip+(n.seatS&&n.seatS.job?' '+n.seatS.job.ph:'')+(n.route?' r'+n.route.length:'')+(n.seated?' S':'')}).join(' | ')"
+},
+{
+"name": "beau-dinner",
+"when": "after",
+"url": "docs/motion/shots/build/seat-beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 3000,
+"setup": "(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();window.__f=0;return typeof SEAT})()",
+"warm": 10,
+"n": 600,
+"cam": "window.__cam={eye:[5.2,9.3,2.7],at:[8.4,12.2,.7],fov:1.15}",
+"probe": "['thayer','kingsley','philippe','helene'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' '+n.clip+(n.seatS&&n.seatS.job?' '+n.seatS.job.ph:'')+(n.route?' r'+n.route.length:'')+(n.seated?' S':'')}).join(' | ')"
+},
+{
+"name": "beau-salon",
+"when": "after",
+"url": "docs/motion/shots/build/seat-beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 3000,
+"setup": "(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();window.__f=0;return typeof SEAT})()",
+"warm": 10,
+"n": 780,
+"cam": "window.__cam={eye:[9.6,2.6,1.95],at:[9.6,6.4,.75],fov:1.15}",
+"each": "(()=>{if(++window.__f===150){Object.assign(who.kingsley,{x:6.05,y:5.45,z:floorZ(6.05,5.45),seated:null,route:null,clip:'idle'});go(who.kingsley,[[7.8,5.3]],n=>{if(!intoArmchair(n,4))sitAt(n,SEATS[4],'sittalk')},{wait:.8})}})()",
+"probe": "['thayer','kingsley','philippe','helene'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' '+n.clip+(n.seatS&&n.seatS.job?' '+n.seatS.job.ph:'')+(n.route?' r'+n.route.length:'')+(n.seated?' S':'')}).join(' | ')"
+}
+]

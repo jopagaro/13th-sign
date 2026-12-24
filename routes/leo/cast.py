@@ -46,7 +46,10 @@ def l_eli():
     try:walker('l_eli','Eli_BlackTie',bare=SUIT)
     finally:R.body,R.wear=b0,w0
 @leo
-def l_aria():walker('l_aria','12_AriaBellini_Night',bare=DRESS)
+def l_aria():walker('l_aria','12_AriaBellini_Night',bare=DRESS,extra=('hood',),hood=ARIADOOR)   # motion-hood: perched on her berlinetta's door
+# motion-hood: Aria sitting on the top of her open berlinetta's driver's door (cars/media/aria: its top 0.83 m up), her back to the cabin: the hips on
+# the door's top, her hands flat on it beside them, the thighs sloping down over its outside, the left knee crossed over the right (castkit/perch.py)
+ARIADOOR={'seat':.85,'top':.84,'hip':.03,'lean':10.,'slope':0.,'legs':'knee','ankle':(.30,-.66),'hands':((-.30,-.07),(.30,-.07)),'stand':.32,'edge':(.07,-.03)}
 @leo
 def l_leonardo():walker('l_leonardo','16_LeonardoDeLuca_Night',bare=SUIT)
 @leo

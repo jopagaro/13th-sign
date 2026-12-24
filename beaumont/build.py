@@ -8,7 +8,7 @@ r=Path(__file__).resolve().parent;R=r.parent;pk=R/'props'/'pack';ar=R/'props'/'h
 b64=lambda b:base64.b64encode(b).decode();MIME={'.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'}
 img=lambda p:'data:'+MIME[p.suffix]+';base64,'+b64(p.read_bytes());gz=lambda b:b64(gzip.compress(b,9,mtime=0))
 # /*#name*/ is replaced by that file: the crowd engine and its materials are the opening's (they know the new cast and Eli), the talking camera the clubs'
-own={'crowd.js':(ppl/'crowd'/'crowd.js').read_text(),'crowd.glsl.js':(ppl/'crowd'/'crowd.glsl.js').read_text(),'frame.js':(R/'altair-one'/'frame.js').read_text(),'npcstep.js':(R/'people'/'npcstep.js').read_text(),'steer.js':(R/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step
+own={'crowd.js':(ppl/'crowd'/'crowd.js').read_text(),'crowd.glsl.js':(ppl/'crowd'/'crowd.glsl.js').read_text(),'frame.js':(R/'altair-one'/'frame.js').read_text(),'npcstep.js':(R/'people'/'npcstep.js').read_text()+'\n'+(R/'people'/'acting.js').read_text()+'\n'+(R/'people'/'seat.js').read_text(),'steer.js':(R/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step   # motion-acting: people/acting.js after npcstep.js   # motion-seat: people/seat.js (sitting down, getting up, seated idles) after acting.js
 inc=lambda s:re.sub(r'/\*#([\w.]+)\*/',lambda m:inc(own.get(m.group(1)) or (r/m.group(1)).read_text()),s)
 code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+inc((r/'beaumont.js').read_text())   # cars-shade: the one car material first
 # only the furniture and pictures this house really uses are sent

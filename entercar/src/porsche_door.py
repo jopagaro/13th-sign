@@ -11,6 +11,14 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from carlib import *
 np.seterr(all='ignore')
 PAINT=(118,20,41,4);BLK=(17,15,26,0);DARK=(13,12,17,0);METAL=(129,125,131,2);IRON=(68,67,78,3);SADDLE=(152,101,73,8);HIDE=(36,31,42,8);BROWN=(87,43,28,0);CARPET=(31,26,28,0);SEAM=(128,84,60,8);MAT=(46,40,40,0);STITCH=(95,63,52,0);LINING=(62,54,50,0);RUBBER=(14,13,18,1)
+# motion-interior (w3, 23 Dec): the cabin is ../../cars/src/cabin911.py's (the race rig's too): seats, dash, binnacle and gauges, wheel, console, trims.
+# This file keeps its own door card (in the cabin's colours, and mirrored onto the right door), sill, floor, pedals and headliner. EC_OLDCABIN=1: the old one.
+import os,importlib.util
+CAB=not os.environ.get('EC_OLDCABIN')
+if CAB:
+    _sp=importlib.util.spec_from_file_location('cabin911',Path(__file__).resolve().parents[2]/'cars'/'src'/'cabin911.py');cabin911=importlib.util.module_from_spec(_sp);_sp.loader.exec_module(cabin911)
+    SADDLE=cabin911.HIDE;BROWN=cabin911.PIPE[:3]+(0,);CARPET=cabin911.CARPET[:3]+(0,);MAT=cabin911.MAT[:3]+(0,);LINING=cabin911.LINER[:3]+(0,);STITCH=(74,40,26,0);HIDE=(30,26,28,8)
+    MATT={cabin911.CARPET,cabin911.MAT,cabin911.LINER}   # here the street lights kind 8 as it is (no gamma): carpet and headliner go through the car material (kind 0), as they did
 # the opening, in car space
 Y0,Y1,Z0=-.6255,.6265,.283          # edges of the door's skin
 B0,B1,BZ=-.6345,.6355,.2765         # edges left on the body (the race car's dark seam lines fill the gap)
@@ -103,6 +111,7 @@ for i,key,P,N,C in load():
         fn=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);fn/=np.maximum(np.linalg.norm(fn,axis=1,keepdims=True),1e-12);cen=P.mean(1)
         m=(abs(fn[:,0])>.8)&(cen[:,0]<-.5)&(cen[:,1]>-.41);bodyg.add(*pick(tri,~m));g=pick(tri,m)
         doorg.add(*window(g,-.376,.604,0)[0]);continue
+    if CAB and i in (12,13,14,15):continue                                            # motion-interior: the rig's old cabin goes; ../../cars/src/cabin911.py's comes in below
     if i<10 or i>15:body.add(*tri);continue
     if i==14:body.add(*tri);continue
     l=comps(P,C)
@@ -150,6 +159,7 @@ returned(door,outline(1,Y0),INNER,(0,-1,0),PAINT);returned(door,outline(1,Y1),IN
 ZT=.792
 door.quad((INNER,Y0,Z0),(INNER,Y1,Z0),(INNER,Y1,ZT),(INNER,Y0,ZT),PAINT,(1,0,0))
 # door card: vinyl panel, padded roll, leather band, pocket, armrest, pull, lever and window winder. Nothing of it reaches behind y = -0.40, where the B post stands
+_n0=len(door.t)
 door.ball((INNER+.004,.095,.535),(.014,.485,.215),HIDE,28,10,k=.22)
 door.ball((-.645,.095,.752),(.027,.490,.024),HIDE,24,10,k=.4)
 door.ball((-.648,.055,.706),(.020,.445,.024),BROWN,24,8,k=.35)
@@ -163,6 +173,9 @@ for y in (-.035,.205):door.ball((-.642,y,.652),(.010,.017,.019),METAL,14,8)
 door.ball((-.646,.300,.690),(.010,.034,.016),METAL,14,8,k=.6);door.path([(-.640,.300,.692),(-.628,.272,.692),(-.626,.245,.690)],.005,METAL,8)
 door.ball((-.638,.330,.545),(.012,.024,.024),METAL,16,8);door.path([(-.627,.330,.545),(-.620,.300,.500),(-.618,.286,.478)],.0055,METAL,8);door.ball((-.604,.284,.474),(.016,.012,.012),BLK,12,8)
 door.path([(INNER+.006,y,.784) for y in np.linspace(-.385,.590,9)],(.004,.010),METAL,6)
+if CAB:   # motion-interior: the same card, mirrored, on the passenger's door (the rig's card that stood there has gone with its old cabin)
+    for P_,N_,C_ in door.t[_n0:]:body.add(P_[:,::-1]*[-1,1,1],N_[:,::-1]*[-1,1,1],C_)
+    body.quad((-INNER,Y0,Z0),(-INNER,Y1,Z0),(-INNER,Y1,ZT),(-INNER,Y0,ZT),PAINT,(-1,0,0))
 # perimeter seal, latch and hinge leaves
 door.path([(INNER-.006,-.600,.772),(INNER-.004,-.606,.5),(INNER-.004,-.596,.325),(INNER-.004,-.560,.303),(INNER-.004,.565,.303),(INNER-.004,.604,.335),(INNER-.004,.606,.772)],.0065,RUBBER,6)
 door.box(-.742,-.690,Y0-.004,Y0+.03,.585,.665,IRON);door.ball((-.716,Y0-.006,.625),(.016,.007,.022),METAL,12,8)
@@ -200,10 +213,11 @@ body.box(-.600,.600,-.72,.92,.165,.235,BLK,'+z');body.quad((-.60,-.72,.236),(.60
 body.quad((-.60,.78,.236),(.60,.78,.236),(.60,.90,.46),(-.60,.90,.46),CARPET,(0,-1,1));body.quad((-.60,.90,.46),(.60,.90,.46),(.60,.88,.84),(-.60,.88,.84),DARK,(0,-1,0))
 body.box(-.655,-.585,.65,.92,.235,.79,CARPET);body.box(.585,.655,-.72,.92,.235,.392,CARPET);body.box(.585,.655,.65,.92,.39,.79,CARPET)
 body.quad((-.60,-.721,.23),(.60,-.721,.23),(.60,-.721,.53),(-.60,-.721,.53),CARPET,(0,1,0))
-body.ball((0,.10,.33),(.105,.83,.115),CARPET,24,10,k=.35)                                             # tunnel under the race car's leather one
+if not CAB:body.ball((0,.10,.33),(.105,.83,.115),CARPET,24,10,k=.35)                                  # tunnel under the race car's leather one
 for s in (-1,1):
     x=.346*s
     body.ball((x,.42,.243),(.205,.28,.007),MAT,24,6,k=.25)                                            # floor mat
+    if CAB:continue                                                                                   # motion-interior: the cabin's own seats below
     # cushion: low and raked, side bolsters, piping, runners
     body.ball((x,-.125,.268),(.170,.315,.048),SADDLE,30,14,k=.5,rot=rotx(.13))
     for k in (-1,1):
@@ -218,7 +232,7 @@ body.ball((-.337,.50,.745),(.052,.13,.050),BLK,18,10,k=.6,rot=rotx(-.39))
 body.path([(-.385,.400,.800),(-.470,.385,.812)],.006,BLK,8);body.path([(-.290,.400,.800),(-.205,.385,.812)],.006,BLK,8)
 for x,w in ((-.455,.030),(-.345,.030),(-.235,.024)):
     body.path([(x,.80,.60),(x,.745,.45),(x,.725,.385)],.007,IRON,8);body.ball((x,.718,.378),(w,.010,.040),RUBBER,14,8,k=.4,rot=rotx(-.5))
-body.path([(.045,-.28,.45),(.045,-.12,.50),(.045,-.03,.520)],.011,IRON,10);body.ball((.045,.015,.529),(.015,.06,.015),BLK,14,8,rot=rotx(.2))
+if not CAB:body.path([(.045,-.28,.45),(.045,-.12,.50),(.045,-.03,.520)],.011,IRON,10);body.ball((.045,.015,.529),(.015,.06,.015),BLK,14,8,rot=rotx(.2))
 # headlining under the race car's roof skin, and the lamp in it
 for i,key,P,N,C in load():
     if i==11 and key=='s':
@@ -229,6 +243,19 @@ for i,key,P,N,C in load():
                 n=N[l==c];u=np.sign(n[...,2:3]);Q=t-n*u*.02;Q[...,0]*=.985;body.add(Q[:,::-1],-(n*u)[:,::-1],LINING)
 body.ball((-.10,-.27,1.308),(.045,.028,.009),METAL,18,8,k=.6);DOME=(-.10,-.27,1.297)
 body.ball((-.10,-.27,1.303),(.036,.020,.010),(252,236,200,7),18,8,k=.6)
+# motion-interior: the cabin (cars/src/cabin911.py) without the floor, the pedals and the headliner this file makes for its own body; the gauges' ticks
+# are drawn here (the race paints them on with its dial picture) and glow with the lamps, as the needles do (kind 7)
+if CAB:
+    G_,DIALS_=cabin911.build(floor=False,cards=False,liner=False,under=False)
+    def cab_(P_,N_,C_):
+        C_=C_.copy();m_=np.array([tuple(c) in MATT for c in C_.tolist()],bool);C_[m_,3]=0;return P_,N_,C_
+    for g_ in ('tub','seats','roof'):body.add(*cab_(*cabin911.tris(G_[g_])))
+    (pv_,ang_)=cabin911.PIVOT;body.add(*cab_(*cabin911.tris(G_['wheel'],rotx(ang_),pv_)))
+    for d_ in DIALS_:
+        m=np.array(d_['c']);r_=d_['r']
+        for j_,g in enumerate(np.linspace(-.7,np.pi+.7,11)):
+            q0,q1=r_*(.62 if j_%2==0 else .68),r_*.80;e=.045 if j_%2==0 else .03
+            body.quad(*[(m[0]+q*np.cos(h),m[1]-.0012,m[2]+q*np.sin(h)) for q,h in ((q0,g-e),(q1,g-e),(q1,g+e),(q0,g+e))],(58,54,44,7),(0,-1,0))
 
 # ---------- write ----------
 blob=[];idx=[];out={};nv=ni=0

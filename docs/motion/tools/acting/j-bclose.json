@@ -1,0 +1,64 @@
+[
+{
+"name": "beaumont-close",
+"url": "docs/motion/shots/build/before-beaumont.html#alone&m=saturday&s=libra-dinner",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{window.__real=camera;camera=function(){return window.__cam||__real()};return typeof camera})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"cam": "(()=>{const c=ring&&ring.say;if(!c||c===player){window.__cam=null;return 0}const s=/sit/.test(c.clip||'')||c.seated,z=(c.z||0),a=c.h+.55,d=s?1.45:1.7;window.__cam={eye:[c.x+Math.sin(a)*d,c.y+Math.cos(a)*d,z+(s?1.15:1.45)],at:[c.x,c.y,z+(s?.85:1.15)],fov:.8};return 1})()",
+"probe": "JSON.stringify([ring&&ring.say&&ring.say.name,ring&&ring.say&&ring.say.clip])"
+},
+{
+"name": "beaumont-close",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{window.__real=camera;camera=function(){return window.__cam||__real()};return typeof camera})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"cam": "(()=>{const c=ring&&ring.say;if(!c||c===player){window.__cam=null;return 0}const s=/sit/.test(c.clip||'')||c.seated,z=(c.z||0),a=c.h+.55,d=s?1.45:1.7;window.__cam={eye:[c.x+Math.sin(a)*d,c.y+Math.cos(a)*d,z+(s?1.15:1.45)],at:[c.x,c.y,z+(s?.85:1.15)],fov:.8};return 1})()",
+"probe": "JSON.stringify([ring&&ring.say&&ring.say.name,ring&&ring.say&&ring.say.clip])"
+},
+{
+"name": "siberia-chk",
+"url": "siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 300,
+"n": 60
+},
+{
+"name": "elysium-chk",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 300,
+"n": 60
+},
+{
+"name": "observatory-chk",
+"url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 300,
+"n": 60
+},
+{
+"name": "altair-one-chk",
+"url": "altair-one/The-13th-Sign-Altair-One.html#alone&m=friday&s=altair",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 300,
+"n": 60
+}
+]

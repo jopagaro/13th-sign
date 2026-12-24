@@ -13,6 +13,7 @@ Eli walks up to the race's own red 911, gets in, the lamps come on and the scene
 | `shots/` | `enter-car.mp4`, `frames.jpg` (every stage, three angles), `contact-sheet.jpg` |
 
 Rebuild: `python3 src/porsche_door.py; python3 src/clips.py; python3 build.py`. **Then rebuild every scene that uses it**: they copy `media/` in at build time.
+motion-interior (23 Dec): the cabin (seats, dash and gauges, wheel, console, trims) is `../cars/src/cabin911.py`'s, the same one the race rig has; the exterior and door cut are still made from the rig of git `d5fd848`: `mkdir -p /tmp/rig0; for f in 3d.dat parts.json; do git show d5fd848:game/media/$f > /tmp/rig0/$f; done; EC_RIG=/tmp/rig0 python3 src/porsche_door.py` (the later rig would move the cut). `EC_OLDCABIN=1` with that rig gives back the old `porsche.bin` byte for byte.
 
 ## Merging into an on-foot scene
 

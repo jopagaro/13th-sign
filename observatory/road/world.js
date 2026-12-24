@@ -9,24 +9,30 @@
 const {ceil}=Math;
 const MARINA_SILVER=paintFinish([.55,.56,.58],{flake:.5,rims:'silver',chrome:true});
 const LB=2200;                                          // fix-sunday: the bridge and its approaches, put in before the climb
-const PLAN=[['s',290],['c',34,0],['s',200+LB],['c',50,70],['s',260],['c',55,-70],['s',300],['c',55,70],['s',280],['c',55,-70],['s',240],['c',50,0],['s',450]];
+// w3-head: from 2428 (Keep Up 4872, the deck's north end) the line is the shared head's way through (head.js PRH: off the deck, round Leo's island,
+// up the old state road into its bore); the corner after it ends at 2714 as before, so every mark from there on is where it was
+const PRH_S0=2428,PRH_END=PRH_S0+PRH.len,PRH_SEA=-9;   // PRH_SEA: SEAZ (below), wanted before it is set
+const PLAN=[['s',290],['c',34,0],['s',PRH_S0-264],['k'],['c',2714-PRH_END,70],['s',260],['c',55,-70],['s',300],['c',55,70],['s',280],['c',55,-70],['s',240],['c',50,0],['s',450]];
 const roadStart=-60,track=[],HD=[];
 const STREET_END=230,CLIMB=262+LB,G=1909+LB;
 // the bridge (fix-sunday): the ramp up from the Marina (r0 to d0), the deck at DZ, the towers t1, t2 (a 1300 m main span), the deck's end at the
 // headland (d1); the shores of the strait under it, sh0 (the city's) and sh1 (Ascension Head's)
-const BR={r0:300,d0:900,t1:1000,t2:2300,d1:2420,sh0:860,sh1:2380},DZ=44;
+const BR={r0:300,d0:1130,t1:1400,t2:2150,d1:2420,sh0:1150,sh1:2405},DZ=44;   // w3-head: the deck from d0 to d1 is Keep Up's (6170 to 4880), its towers at t1, t2 (was d0 900, towers 1000 and 2300, shores 860 and 2380)
 const bridgeZ=s=>s<BR.r0?0:s<BR.d0?DZ*sm(BR.r0,BR.d0,s):DZ+3*sin(PI*clamp((s-BR.t1)/(BR.t2-BR.t1)));                 // the street ends where the road turns right; the climb begins; the upper gate
 const finish=G+18;
 {let h=-PI/2,was=-90,p=[60,-9.15];const turn=[];
- for(const it of PLAN){if(it[0]==='s'){for(let i=0;i<it[1];i++)turn.push(0);continue}const [,L,to]=it,d=(to-was)*PI/180;was=to;for(let i=0;i<L;i++){const t=(i+.5)/L;turn.push(d/L*2*sin(PI*t)**2)}}
+ for(const it of PLAN){if(it[0]==='s'){for(let i=0;i<it[1];i++)turn.push(0);continue}
+  if(it[0]==='k'){for(let i=0;i<PRH.len;i++)turn.push(PRH.h[i+1]-PRH.h[i]);was=(PRH.h[PRH.len]-PI)*180/PI;continue}const [,L,to]=it,d=(to-was)*PI/180;was=to;for(let i=0;i<L;i++){const t=(i+.5)/L;turn.push(d/L*2*sin(PI*t)**2)}}
  // heights: the street is level; then up about a tenth, gentler round the hairpins, level again at the gate and the top
- const hp=[];let z=DZ;for(let i=0;i<turn.length;i++){const s=roadStart+i,bend=abs(turn[i])>.004?1:0;
-  const g=sm(CLIMB-20,CLIMB+40,s)*(1-sm(G-70,G-20,s))*(bend?.055:.105)*(.9+.12*sin(s*.011));hp.push(z);z+=g}
+ const hp=[];let z=PRH.z[PRH.len]+PRH_SEA-KROAD.seaZ;   // w3-head: the climb starts where the old bore leaves the piece (was DZ, at CLIMB)
+ for(let i=0;i<turn.length;i++){const s=roadStart+i,bend=abs(turn[i])>.004?1:0;
+  const g=sm(PRH_END-20,PRH_END+40,s)*(1-sm(G-70,G-20,s))*(bend?.055:.105)*(.9+.12*sin(s*.011));hp.push(z);z+=g}
  // a little smoothing so the grade changes softly in and out of the hairpins
  const hz=hp.map((_,i)=>{let a=0,n=0;for(let j=-14;j<=14;j++){const k=clamp(i+j,0,hp.length-1);a+=hp[k];n++}return a/n});
- for(let i=0;i<turn.length;i++){h+=turn[i];track.push([p[0],p[1],roadStart+i<CLIMB-40?bridgeZ(roadStart+i):hz[i]]);p=[p[0]+sin(h),p[1]+cos(h)]}
+ for(let i=0;i<turn.length;i++){h+=turn[i];track.push([p[0],p[1],roadStart+i<=PRH_END?prhZ(roadStart+i,PRH_S0):hz[i]]);p=[p[0]+sin(h),p[1]+cos(h)]}
  for(let i=0;i<track.length;i++){const a=track[max(0,i-1)],b=track[min(track.length-1,i+1)];HD.push(atan2(b[0]-a[0],b[1]-a[1]))}
  for(let i=1;i<HD.length;i++){while(HD[i]-HD[i-1]>PI)HD[i]-=TAU;while(HD[i]-HD[i-1]<-PI)HD[i]+=TAU}}
+prhPlace(PRH_S0);   // w3-head: the shared head placed on the line's deck end
 const roadEnd=roadStart+track.length-1,TOPZ=track[G-roadStart][2];
 function heading(s){s=clamp(s-roadStart,0,HD.length-2);const i=floor(s);return mix(HD[i],HD[i+1],s-i)}
 function height(s){s=clamp(s-roadStart,0,track.length-2);const i=floor(s);return mix(track[i][2],track[i+1][2],s-i)}
@@ -39,7 +45,7 @@ const HALF=s=>s>G+2&&s<G+26?11.3:paved(s)-.75;
 // the obs page's frame: (x,y) there is (s,x) here, the gate at (20,-31): at(G+y+31, x-20)
 const OBS=(x,y,z=0)=>at(G+y+31,x-20,z);
 // fog: clear in the city, thickening up the hill, thick at the top
-const fogAt=s=>max(sm(CLIMB+200,G-260,s)*(1-.8*sm(G-150,G-10,s)),.78*sm(BR.r0,BR.d0-200,s)*(1-sm(BR.d1-80,BR.d1+160,s)));   // fix-sunday: and on the bridge, the fog through the Gate     // into the fog in the upper woods, and out above it at the gate: by two it fills everything below
+const fogAt=s=>max(sm(CLIMB+200,G-260,s)*(1-.8*sm(G-150,G-10,s)),.78*sm(BR.r0,700,s)*(1-sm(BR.d1-80,BR.d1+160,s)));   // fix-sunday: and on the bridge, the fog through the Gate     // into the fog in the upper woods, and out above it at the gate: by two it fills everything below
 const AIR=s=>{const f=fogAt(s)**.6;return [mix(760,130,f),mix(.085,.19,f),mix(.092,.20,f),mix(.13,.24,f)]};   // fix-sunday: a moonlit grey-blue, so trunks and towers stand dark against it (was near black)
 const ROUTE={id:'pisces-road',title:'PISCES',place:'The Observatory Road',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'S U N D A Y   1 0 : 5 0   P M',length:finish,
  mode:'cruise',dest:'The Observatory',people:true,
@@ -62,7 +68,8 @@ const SAMP=[];for(let s=CLIMB-60;s<=ROADVIS;s+=8)SAMP.push(at(s));
 const hash2=(x,y)=>{const h=sin(x*127.1+y*311.7)*43758.5453;return h-floor(h)};
 const vnoise=(x,y)=>{const i=floor(x),j=floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return mix(mix(hash2(i,j),hash2(i+1,j),u),mix(hash2(i,j+1),hash2(i+1,j+1),u),v)};
 const CITYZ=-6,SEAZ=-9,SHY=[at(BR.sh0)[1],at(BR.sh1)[1]];
-function groundZ(x,y){
+const groundZ=(x,y)=>prhGround(x,y,groundZ0(x,y));   // w3-head: under the shared head's land, up to it at its edges
+function groundZ0(x,y){
  const [d0,z0,s0]=NEAR(x,y,96);
  if(y>SHY[0]+30*sin(x*.013)&&y<SHY[1]+40*sin(x*.009+1))return SEAZ;  // fix-sunday: the strait under the bridge
  if(s0<BR.sh0&&d0<70)return -.3;                             // the city: under the street and its houses
@@ -72,7 +79,8 @@ function groundZ(x,y){
  if(d0<6.8)return z0-.32;                                      // the shoulder
  const bank=sm(6.8,13,d0);return mix(z0-.32,z,bank)}
 const TER={x0:-560,y0:-300,n:8,W:0,H:0,z:null};
-{TER.W=ceil((360-TER.x0)/TER.n);TER.H=ceil((1520+LB-TER.y0)/TER.n);TER.z=new Float32Array((TER.W+1)*(TER.H+1));
+function terInit(){TER.W=ceil((360-TER.x0)/TER.n);   // w3-head: when the piece is built (buildRoad), its land known
+TER.H=ceil((1520+LB-TER.y0)/TER.n);TER.z=new Float32Array((TER.W+1)*(TER.H+1));
  for(let j=0;j<=TER.H;j++)for(let i=0;i<=TER.W;i++)TER.z[j*(TER.W+1)+i]=groundZ(TER.x0+i*TER.n,TER.y0+j*TER.n)}
 const terZ=(x,y)=>{const u=clamp((x-TER.x0)/TER.n,0,TER.W-.001),v=clamp((y-TER.y0)/TER.n,0,TER.H-.001),i=floor(u),j=floor(v),f=u-i,g=v-j,W=TER.W+1,Z=TER.z;
  return mix(mix(Z[j*W+i],Z[j*W+i+1],f),mix(Z[(j+1)*W+i],Z[(j+1)*W+i+1],f),g)};
@@ -259,10 +267,10 @@ function street(){
  for(let s=60;s<STREET_END-10;s+=24)streetLamp(s,s%48<24?1:-1);
  for(let s=STREET_END+40;s<BR.r0+20;s+=42)streetLamp(s,1,.8,6.2);
  for(let s=BR.r0+60;s<BR.d0-170;s+=46)streetLamp(s,s%92<46?1:-1,.8,6.2);   /* fix-sunday: the ramp up from the Marina lit too (was dark until the deck) */
- for(let s=CLIMB-30;s<CLIMB+330;s+=42)streetLamp(s,1,.8,6.2);
+ for(let s=PRH.out+12;s<CLIMB+330;s+=42)streetLamp(s,1,.8,6.2);   // w3-head: from the old bore's portal (was CLIMB-30)
 }
 // the last houses on the hill: small, set back, a few windows lit
-function houses(){let n=0;for(let s=CLIMB-10;s<CLIMB+300;s+=31){for(const e of [-1,1]){if(hash2(s,e)<.3)continue;const off=e*(13+hash2(s,e*3)*6),p=at(s,off),z=terZ(p[0],p[1]);
+function houses(){let n=0;for(let s=CLIMB-10;s<CLIMB+300;s+=31){for(const e of [-1,1]){if(hash2(s,e)<.3||s<PRH.out+8)continue;const off=e*(13+hash2(s,e*3)*6),p=at(s,off),z=terZ(p[0],p[1]);
   const [o,A,X]=frame(s);const oo=[p[0],p[1],z-.4];const w=8+hash2(s,e*5)*4,dpt=7+hash2(e,s)*3,c=[.45+.1*hash2(s,9),.42,.38];
   box(oo,A,X,-w/2,w/2,-dpt/2,dpt/2,0,5.2,c,16,false);
   const r=[.13,.12,.13];const P=(a,b,zz)=>[oo[0]+A[0]*a+X[0]*b,oo[1]+A[1]*a+X[1]*b,oo[2]+zz];
@@ -275,13 +283,13 @@ const refl_=(p,c,A)=>{const w=.045,h=.09;for(const f of [-1,1])q([p[0]-A[1]*w*f,
 function roadway(){
  for(let s=STREET_END-2;s<ROADVIS;s+=2){const b=s+2,w=paved(s),w2=paved(b);
   // the old road's shoulders, gravel and needles, down to where the ground takes over
-  if(s>BR.r0+40&&s<BR.d1-10)continue;   // the bridge has its walkways instead (bridge())
+  if(s>BR.r0+40&&s<PRH.out+2)continue;   // the bridge has its walkways instead (bridge()); w3-head: the piece and the old bore to its portal
   for(const e of [-1,1]){const g=[.16,.15,.13];q(at(s,e*w,-.02),at(b,e*w2,-.02),at(b,e*(w2+2.6),-.34),at(s,e*(w+2.6),-.34),g,5)}}
- for(let s=roadStart;s<ROADVIS;s+=2){const b=s+2,w=paved(s),w2=paved(b);q(at(s,-w),at(s,w),at(b,w2),at(b,-w2),[1,1,1],1,[-w,s,w,b])}
+ for(let s=roadStart;s<ROADVIS;s+=2){if(s>=BR.d0-1&&s<PRH_END-1)continue;const b=s+2,w=paved(s),w2=paved(b);q(at(s,-w),at(s,w),at(b,w2),at(b,-w2),[1,1,1],1,[-w,s,w,b])}
  // where the lot ends: a low stone wall and the drop beyond it
  box(at(ROADVIS),...frame(ROADVIS).slice(1),-.3,.3,-18,5,-1.2,.75,[.48,.46,.42],16);
  // rails where the ground falls away, white posts with their reflectors where it does not
- for(let s=STREET_END+62;s<G-6;s+=4){if(s>BR.r0+40&&s<BR.d1-10)continue;for(const e of [-1,1]){const p=at(s,e*5.1),z=terZ(...at(s,e*9.5).slice(0,2)),fall=height(s)-z;
+ for(let s=STREET_END+62;s<G-6;s+=4){if(s>BR.r0+40&&s<PRH.out+6)continue;for(const e of [-1,1]){const p=at(s,e*5.1),z=terZ(...at(s,e*9.5).slice(0,2)),fall=height(s)-z;
    const refl=e<0?[1,.5,.12]:[.9,.9,.95];
    if(PINS.some(([c,pe])=>pe===e&&s>c-12&&s<c+64)){}else if(fall>2.2){for(const [z0,z1,x0,x1] of [[.42,.50,4.31,4.25],[.50,.58,4.25,4.31],[.58,.66,4.31,4.25],[.66,.74,4.25,4.31]])q(at(s,e*x0,z0),at(s+4,e*x0,z0),at(s+4,e*x1,z1),at(s,e*x1,z1),[.50,.52,.55],8);   // w3-mountain: a W-beam on timber posts (was one flat strip)
     for(const ds of [0,2]){post(at(s+ds,e*4.45,-.4),at(s+ds,e*4.45,.74),.08,[.27,.22,.17],4,.08,16);post(at(s+ds,e*4.36,.42),at(s+ds,e*4.36,.70),.06,[.25,.2,.16],4,.06,16)}
@@ -295,7 +303,7 @@ function forest(){
  const TALL=[.01,0,.46,1],BUSH=[.48,.61,.99,1],MID=[.57,0,.92,.609];
  const z0_=(x,y)=>NEAR(x,y,64)[1];
  for(let y=TER.y0;y<1500+LB;y+=4.5)for(let x=TER.x0;x<350;x+=4.5){const px=x+rnd()*4.5,py=y+rnd()*4.5,[d0,,s0]=NEAR(px,py,64);
-  if(d0<6.2)continue;if(s0<CLIMB+60&&d0<60)continue;if(s0<BR.d1-40)continue;   /* fix-sunday: no woods at the Marina, the ramp or the bridge (they stood as black walls along the ramp) */
+  if(d0<6.2||prhLand(px,py))continue;if(s0<CLIMB+60&&d0<60)continue;if(s0<BR.d1-40)continue;   /* fix-sunday: no woods at the Marina, the ramp or the bridge (they stood as black walls along the ramp) */
   // the summit is open: the lot, the dome and its terrace
   const ob=[px-OBS(0,0)[0],py-OBS(0,0)[1]];if(hypot(...ob)<34)continue;if(s0>G-10&&d0<26)continue;
   const near=d0<70,pr=near?.34:d0<150?.08:.02;if(rnd()>pr)continue;
@@ -315,7 +323,7 @@ const K={q:(A,B,C,D,c,k=20,uv=[0,0,1,1])=>q(A,B,C,D,c,k,uv),
 const PINS=[[2664,-1],[774+LB,1],[1129+LB,-1],[1464+LB,1],[3959,-1]];                 // the climb's corners and their outsides (+1 right)
 function woodsNear(){
  if(typeof TREES==='undefined')return;TREES.ground=(x,y)=>terZ(x,y);let n=0,f=0;
- for(let s=CLIMB+40;s<G-14;s+=2.6)for(const e of [-1,1]){const h=hash2(s*.37,e*5.1);if(h>.6)continue;
+ for(let s=max(CLIMB+40,PRH.out+6);s<G-14;s+=2.6)for(const e of [-1,1]){const h=hash2(s*.37,e*5.1);if(h>.6)continue;
   const d=paved(s)+4.6+hash2(e*3.3,s*.71)**1.3*34,p=at(s+hash2(s,e*9)*3,e*d),[d0,z0,s0]=NEAR(p[0],p[1],64);if(d0<paved(s)+3.8)continue;
   const z=terZ(p[0],p[1]);if(z<4)continue;const open=PINS.some(([c])=>s0>c-25&&s0<c+80)&&d0>9;if((open||z<z0-4&&d0>10)&&hash2(p[0],p[1]*.3)<.85)continue;
   const kind=hash2(p[1],p[0]);if(kind<.5)TREES.redwood(p[0],p[1],z-.4,28+kind*40,{lod:1});else if(kind<.8)TREES.fir(p[0],p[1],z-.3,14+kind*16,{lod:1});else TREES.bay(p[0],p[1],z-.2,5+kind*5);n++;
@@ -326,7 +334,7 @@ function woodsNear(){
 // W-beam where the hill falls away, on timber posts, its reflectors lit only by head lamps (k 23)
 function roadSides(){
  const ROCK=[.40,.38,.35],GALV=[.46,.48,.50],WOOD=[.25,.21,.17],STONE=[.47,.45,.41];
- for(let s=CLIMB+40;s<G-10;s+=2.5){const t=s+2.5,w0=paved(s),w1=paved(t);
+ for(let s=max(CLIMB+40,PRH.out+4);s<G-10;s+=2.5){const t=s+2.5,w0=paved(s),w1=paved(t);
   for(const e of [-1,1]){const pa=at(s,e*(w0+8)),pb=at(t,e*(w1+8)),ra=terZ(pa[0],pa[1])-height(s),rb=terZ(pb[0],pb[1])-height(t);if(ra<1.6||rb<1.6)continue;
    if(NEAR(pa[0],pa[1],48)[2]<s-60||NEAR(pa[0],pa[1],48)[2]>s+60)continue;
    const J=i=>hash2(floor(s/2.5)+i*7.1,e*3+i),prof=(m,w,r)=>[[w+.9,-.34],[w+1.3+.3*J(1),r*.35],[w+1.8+.4*J(2),r*.7],[w+2.6,r*.92],[w+8,r]].map(([x,z])=>at(m,e*x,z));
@@ -424,7 +432,8 @@ function signs(){
  texture('signs',img,false)}
 let VAO=null,NV=0;
 function buildRoad(){
- street();houses();roadway();terrain();forest();woodsNear();roadSides();summit();bridge();
+ prhBuild();terInit();   // w3-head: the shared head and its land first, then this page's ground round it
+ street();houses();roadway();terrain();forest();woodsNear();roadSides();summit();prhRamp();   // w3-head: the ramp to the piece's deck (was bridge())
  // the sign at the corner where the street ends
  {const [o,A,X]=frame(STREET_END+44);const p=at(STREET_END+44,5.6);post(add(p,[0,0,-.2]),add(p,[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);post(add(at(STREET_END+44,7.6),[0,0,-.2]),add(at(STREET_END+44,7.6),[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);
   const P=(a,b,z)=>[p[0]+X[0]*b+A[0]*a,p[1]+X[1]*b+A[1]*a,p[2]+z];q(P(-.08,2.5,1.6),P(-.08,-.5,1.6),P(-.08,-.5,2.35),P(-.08,2.5,2.35),[1,1,1],6,[0,1,1,0])}
@@ -448,4 +457,5 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  gl.uniform4f(u.mar,bx,b,by||0,on);gl.uniform1f(u.mbrake,typeof r==='object'&&r&&r.o&&r.o[0]?+(r.o[0].v<(r.o[0].pv??r.o[0].v)-.02):0);if(typeof r==='object'&&r&&r.o&&r.o[0])r.o[0].pv=r.o[0].v;
  const a=AIR(s);gl.uniform4f(u.fogc,a[1],a[2],a[3],a[0]);gl.uniform1f(u.fogz,mix(-12,TOPZ-70,fogAt(s)));gl.uniform1f(u.tm,(t||0)%4000);
  gl.bindVertexArray(VAO);gl.drawArrays(gl.TRIANGLES,0,NV);gl.bindVertexArray(null);
- if(typeof FARWORLD==='object')FARWORLD.page('observatory-road',{s,skip:{bridge:1},light:{preset:'night',hazeA:[a[1],a[2],a[3]],hazeS:[a[1],a[2],a[3]],vis:9000-6500*fogAt(s)}})}   // w3-farworld: the one far world (routes/shared/farworld.js) past the page's own bridge, woods and city carpet
+ prhDraw(s,x,yaw,t,a);   // w3-head: the shared Ascension Head and bridge
+ if(typeof FARWORLD==='object')FARWORLD.page('observatory-road',{s,skip:{bridge:1},frame:PRH.frame,light:{preset:'night',hazeA:[a[1],a[2],a[3]],hazeS:[a[1],a[2],a[3]],vis:9000-6500*fogAt(s)}})}   // w3-farworld: the one far world (routes/shared/farworld.js) past the page's own bridge, woods and city carpet

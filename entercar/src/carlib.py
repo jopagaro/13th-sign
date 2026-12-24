@@ -1,8 +1,9 @@
 """Reads the race demo's 911 (../game/media) and offers the small mesh tools porsche_door.py is built from."""
-import json,math
+import json,math,os
 from pathlib import Path
 import numpy as np
-here=Path(__file__).resolve().parent.parent;game=here.parent/'game'/'media'
+# motion-interior: EC_RIG=<folder with 3d.dat + parts.json> reads another rig (the media/porsche.* of 23 Dec are cut from git d5fd848's, see ../README.md)
+here=Path(__file__).resolve().parent.parent;game=Path(os.environ['EC_RIG']) if os.environ.get('EC_RIG') else here.parent/'game'/'media'
 VT=np.dtype([('p','<i2',3),('n','i1',3),('pad','u1'),('uv','<u2',2),('c','u1',4)])
 LETTERS=(16,19)      # the maker's script on the rear panel and deck lid
 def load():

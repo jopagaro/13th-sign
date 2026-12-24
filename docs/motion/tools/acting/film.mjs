@@ -27,8 +27,8 @@ try{
  await c('Page.enable');await c('Runtime.enable');await c('Emulation.setDeviceMetricsOverride',{width:960,height:540,deviceScaleFactor:1,mobile:false});
  await c('Page.addScriptToEvaluateOnNewDocument',{source:CLOCK});
  for(const J of JOBS){
-  const OUT=path.join(ROOT,'docs/motion/shots/acting',when,J.name);rmSync(OUT,{recursive:true,force:true});mkdirSync(OUT,{recursive:true});
-  const url=override||J.url;const [file,hash]=url.split('#');
+  const WH=J.when||when,OUT=path.join(ROOT,'docs/motion/shots/acting',WH,J.name);rmSync(OUT,{recursive:true,force:true});mkdirSync(OUT,{recursive:true});
+  const url=J.when?J.url:(override||J.url);const [file,hash]=url.split('#');
   await c('Page.navigate',{url:'about:blank'});await sleep(600);
   await c('Page.navigate',{url:encodeURI('file://'+(path.isAbsolute(file)?file:path.join(ROOT,file)))+(hash?'#'+hash:'')});
   let ok;for(let i=0;i<400;i++){ok=await e(J.ready||'window.ready');if(ok===true)break;await sleep(300)}
@@ -45,6 +45,6 @@ try{
    const r=await c('Page.captureScreenshot',{format:'jpeg',quality:82});if(r&&r.data)writeFileSync(path.join(OUT,String(k).padStart(4,'0')+'.jpg'),Buffer.from(r.data,'base64'));
    if(J.probe&&k%15===0)console.log('f'+k,JSON.stringify(await e(J.probe)).slice(0,500))}
   console.log('done',J.name,N);if(logs.length)console.log(logs.splice(0).slice(0,8).join('\n'));
-  try{execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','30','-i',path.join(OUT,'%04d.jpg'),'-vf','scale=640:360','-c:v','libx264','-pix_fmt','yuv420p','-crf','22',path.join(ROOT,'docs/motion/shots/acting',when,J.name+'.mp4')])}catch(x){console.log('ffmpeg',String(x).slice(0,200))}
+  try{execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','30','-i',path.join(OUT,'%04d.jpg'),'-vf','scale=640:360','-c:v','libx264','-pix_fmt','yuv420p','-crf','22',path.join(ROOT,'docs/motion/shots/acting',WH,J.name+'.mp4')])}catch(x){console.log('ffmpeg',String(x).slice(0,200))}
  }
 }catch(x){console.log('ERR',x)}finally{clearTimeout(timer);proc.kill();await sleep(400);rmSync(prof,{recursive:true,force:true})}

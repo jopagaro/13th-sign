@@ -33,6 +33,7 @@ const FEEL=(()=>{
   st.cam=mode;
   if(S!==S0||lastT===null||t<lastT-.001||t-lastT>1){reset();S0=S;lastT=t}
   dt=clamp(t-lastT,0,.2);lastT=t;T=t;
+  if(!RP.on&&t>=21)record(t,S);
   const racing=t>=21;
   if(S.gear!==st.gear){if(racing&&!S.end)st.shiftT=t,st.shiftUp=S.gear>st.gear?1:-1;st.gear=S.gear}
   if(!racing||dt<=0)return;
@@ -111,6 +112,7 @@ const FEEL=(()=>{
  const shiftCurve=u=>u<0?0:sm(0,.085,u)*(1-sm(.26,.42,u));
  // chase-camera feel and the extra cameras. Returns [pos,look,fov,roll,near] or null to keep take()'s own.
  function cam(t,S,mode,pos,look,f,roll,s,x,h){
+  if(RP.on&&S===RP.R)return tvCam(t,S);
   if(S.end>0&&st.fin&&RT.mode!=='cruise')return finishCam(t,S);
   if(t<21||S.end)return null;
   const v=S.v||0,M=surface(s,x,h),loc=p=>{const w=mv(M,p).slice(0,3);return typeof FX==='object'&&FX.on?FX.attach(w):w};
@@ -175,7 +177,7 @@ const FEEL=(()=>{
  const proj=p=>{const c=mv(VP,p);return c[3]>.3?[c[0]/c[3]*.5+.5,c[1]/c[3]*.5+.5,c[3]]:null};
  function post(t){
   const S=S0;if(!S)return null;const racing=t>=21,v=S.v||0,fin=S.end>0;
-  const edge=(racing&&!fin?sm(46,66,v)*.6+.35*(S.fire||0)+.25*st.draft:0)*(st.cam>=3?.55:1);   // the low cameras already rush: less at the edges
+  const edge=(racing&&!fin?sm(46,66,v)*.6+.35*(S.fire||0)+.25*st.draft:0)*(st.cam>=3?.55:1)*(RP.on&&RP.name!=='CHASE'?.2:1);   // the low cameras already rush: less at the edges
   const dirt=DAY?.55:1;
   // shimmer over a hot engine: on the grid and as it stands after the finish (the 911's engine is at the back)
   let hz=[0,0,0,0];
@@ -237,11 +239,65 @@ const FEEL=(()=>{
    txt(head,0,0,'italic 700 '+(head.length>4?64:96)+'px Georgia,serif',S.won||S.place===1?paper:'#e9dfd3','center',2);ctx.restore();ctx.shadowBlur=0;
    fill(470,316,340,1.5,grad(470,0,810,0,'#eec57800',gold,'#eec57800'));
    txt((RT.mode==='timetrial'?'':'FINISH     ')+scoreTime(S.finishTime),640,342,'italic bold 24px Arial',pearl,'center',2);
-   if(race&&S.o.length){const m=round(S.delta*max(1,S.finalV||1));txt(S.delta<.05?'BY A NOSE':(S.won?'AHEAD BY  ':'BEHIND BY  ')+S.delta.toFixed(2)+' S   /   '+m+' M',640,374,small,S.won?ice:'#ffb39f','center',2.4)}
+   if(race&&S.o.length&&(S.delta>0||st.photo)){const m=round(S.delta*max(1,S.finalV||1));   // a page that keeps no gap (Leo) shows none
+   txt(S.delta<.05?'BY A NOSE':(S.won?'AHEAD BY  ':'BEHIND BY  ')+S.delta.toFixed(2)+' S   /   '+m+' M',640,374,small,S.won?ice:'#ffb39f','center',2.4)}
    ctx.globalAlpha=1}}
   ctx.restore()
  }
  // when the result card comes up: later than before, after the finish has been seen (the live loop stops drawing at 2.9 s)
  const resultAt=x=>RT.mode==='cruise'||!st.fin?sm(.21,1.25,x):st.fin.jump?sm(.21,1.25,x)*sm(1.95,2.8,fu()):st.fin.stall?sm(.21,1.25,x):sm(1.95,2.8,x);
- return {on:true,tick,cam,stage,bike,scene,hud,post,scale,driver,rev,resultAt,st,get starter(){return starterInfo()}}
+
+ // ---- the replay: every car's numbers recorded through the race (30 a second), played back after it with television cameras ----
+ // Nothing of the race is touched: the recording reads S; the playback draws a copy of it (RP.R) through the same take().
+ const REC={S:null,objs:null,keys:null,n:0,frames:[],last:-1};
+ function record(t,S){
+  if(RT.mode==='cruise'||ME!=='car')return;
+  if(REC.S!==S){if(!S.o||!S.tr)return;REC.S=S;REC.frames=[];REC.last=-1;REC.objs=[S,...S.o,...S.tr];
+   REC.keys=REC.objs.map(o=>Object.keys(o).filter(k=>typeof o[k]==='number'));REC.n=REC.keys.reduce((a,k)=>a+k.length,0)}
+  if(t-REC.last<1/30-1e-4||S.end>0&&fu()>3.2||REC.frames.length>30*60*8)return;REC.last=t;
+  const a=new Float32Array(1+REC.n);a[0]=t;let j=1;REC.objs.forEach((o,i)=>{for(const k of REC.keys[i])a[j++]=o[k]});REC.frames.push(a)
+ }
+ const RP={on:false,R:null,t:0,t0:0,t1:0,shot:-1,shotT:0,post:null,saved:null};
+ const SHOTS=['TRACKSIDE','HELICOPTER','TRACKSIDE','LOW','CHASE','TRACKSIDE','HELICOPTER','LOW'];
+ function canReplay(S){return ME==='car'&&RT.mode!=='cruise'&&!S.park&&S.end>2.5&&REC.S===S&&REC.frames.length>90&&!!st.fin&&!st.fin.jump&&!st.fin.stall}
+ function startReplay(S){
+  if(!canReplay(S))return false;
+  const R={...S,o:S.o.map(o=>({...o})),tr:S.tr.map(e=>({...e}))};if(S.ents)R.ents=[...R.o,...R.tr];R.end=0;R.park=0;
+  RP.saved={st:{...st},S0,lastT,T};RP.src=S;RP.R=R;RP.objs=[R,...R.o,...R.tr];RP.t0=REC.frames[0][0];RP.t1=REC.frames[REC.frames.length-1][0];RP.t=RP.t0;RP.shot=-1;RP.shotT=RP.t0;RP.on=true;
+  apply(RP.t);return true
+ }
+ function stopReplay(){if(!RP.on)return;RP.on=false;const v=RP.saved;Object.assign(st,v.st);S0=v.S0;lastT=v.lastT;T=v.T;RP.R=null;RP.objs=null;if(typeof changed!=='undefined')changed=true}
+ function apply(t){
+  const F=REC.frames;let lo=0,hi=F.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(F[m][0]<=t)lo=m;else hi=m}
+  const A=F[lo],B=F[hi],u=B[0]>A[0]?clamp((t-A[0])/(B[0]-A[0])):0;let j=1;
+  RP.objs.forEach((o,i)=>{for(const k of REC.keys[i]){const a=A[j],b=B[j];o[k]=Number.isInteger(a)&&Number.isInteger(b)?a:a+(b-a)*u;j++}});
+  RP.R.end=0
+ }
+ // the cameras: a post at the roadside ahead that the car comes past (a long lens), a helicopter behind and above, a chase, low at the wheels
+ function tvCam(t,S){
+  if(t-RP.shotT>(RP.shot<0?0:[5.5,6.5,4.5,4,5,5.5,6,4.5][RP.shot%8])||RP.shot<0){RP.shot++;RP.shotT=t;RP.post=null}
+  const name=SHOTS[RP.shot%SHOTS.length],M=surface(S.s,S.x,S.yaw||0),car=add([M[12],M[13],M[14]],[0,0,.6]),k=t-RP.shotT,half=halfAt(S.s),side=RP.shot%2?1:-1;
+  RP.name=name;
+  if(name==='TRACKSIDE'){
+   if(!RP.post||S.s>RP.post.s+14){const ps=S.s+max(35,min(70,S.v*2.2));RP.post={s:ps,x:side*(halfAt(ps)+1.3)}}
+   const P=at(RP.post.s,RP.post.x,1.45),d=hypot(car[0]-P[0],car[1]-P[1],car[2]-P[2]);
+   return [P,car,clamp(2*atan(4.2/max(1,d))*180/PI,7,48),0,.24]}
+  if(name==='HELICOPTER'){const b=26-k*1.2,P=at(S.s-b,clamp(S.x+side*(9+k*.6),-40,40),19-k*.4);return [P,at(S.s+6,S.x,.4),34,0,.5]}
+  if(name==='LOW'){const P=at(S.s+2.6-k*.25,clamp(S.x+side*1.9,-(half+.3),half+.3),.32);return [P,at(S.s-1.2,S.x,.45),52,side*.02,.05]}
+  return [at(S.s-7.5,S.x*.9,2.3),at(S.s+8,S.x,.7),52,0,.24]
+ }
+ function replayFrame(dt){
+  if(!RP.on)return;if(typeof r!=='undefined'&&r!==RP.src){stopReplay();return}RP.t+=dt;if(RP.t>=RP.t1){stopReplay();return}
+  apply(RP.t);const F=take(RP.t,RP.R,0);ctx.clearRect(0,0,1280,720);if(typeof lightFX==='function')lightFX(RP.t,F);replayHUD()
+ }
+ function replayHUD(){
+  const b=34;ctx.save();fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204');
+  if(RP.t%1.2<.75){ctx.fillStyle='#d8322b';ctx.beginPath();ctx.arc(52,17,6,0,PI*2);ctx.fill()}
+  txt('REPLAY',66,23,'bold 14px Arial',pearl,'left',4);txt(RP.name||'',178,23,'bold 12px Arial',gold,'left',3);
+  txt(scoreTime(max(0,RP.R.time||0)),1232,23,'italic bold 16px Arial',pearl,'right',1);
+  const k=sm(0,.5,RP.t-RP.shotT)*(1-sm(2.4,3,RP.t-RP.shotT));if(k>0){ctx.globalAlpha=k;txt(RP.name,66,690,'bold 12px Arial',gold,'left',4);ctx.globalAlpha=1}
+  txt('ESC   Back to the results',1232,707,'bold 12px Arial','#e6dacbb8','right',1);ctx.restore()
+ }
+ const replay={get on(){return RP.on},can:canReplay,start:startReplay,stop:stopReplay,frame:replayFrame};
+ return {on:true,replay,tick,cam,stage,bike,scene,hud,post,scale,driver,rev,resultAt,st,get starter(){return starterInfo()}}
 })();

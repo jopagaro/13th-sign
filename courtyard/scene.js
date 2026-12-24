@@ -52,7 +52,8 @@ for(const s of [-1,1]){for(const [a,b] of s<0?[[-250,-64.4],[-59.6,GY-.6]]:[[-25
  mwin(...W,0,5.5,2.5,2.1,1,3.3,1);mwin(...W,0,8.9,1.9,1.9,0,5.2);
  for(const y of [-19.5,-15.45,-11.15,-6.85,6.85,11.15,15.45,19.5]){buttress(...W,y,.62,[[.85,3.4],[.6,7.0],[.36,9.9]]);block(-22,y-.31,-21.15,y+.31,.2,3.4)}
  gable(...W,0,5.6,11.4,4.6);gable(...W,-13.3,4.6,11.4,3.8);gable(...W,13.3,4.6,11.4,3.8);for(const y of [-13.3,13.3])awin('x',-QX+.14,1,y,.9,12.0,13.2,y<0?38:39,y);awin('x',-QX+.14,1,0,1.1,12.1,13.5,38,2);
- roof(...W,-QY,QY,11.9,12.5,5.2);chimney(-28,-8.7,15.6,3.4,4);chimney(-28,7.6,15.6,3.4,4);chimney(-26,17,14.2,3.2,2);
+ roof(...W,-QY,QY,11.9,16,5.7);   // 16 m deep, as CAMPUS.md and the dorm's west rooms have it; its back wall is in ../opening/outbuildings/yard.js
+ chimney(-28,-8.7,15.6,3.4,4);chimney(-28,7.6,15.6,3.4,4);chimney(-26,17,14.2,3.2,2);
  for(const y of [-10.45,-7.4,10.45])pipe(...W,y,0,10.5);
  ivy(...W,-19.2,-15.8,.1,8.4);ivy(...W,15.8,19.2,.1,6.6);ivy(...W,6.9,8.1,.1,4.4);
  // the porch: an arch at the front, the oak doors at the back, a lantern under the ceiling
@@ -117,7 +118,10 @@ for(const s of [-1,1]){for(const [a,b] of s<0?[[-250,-64.4],[-59.6,GY-.6]]:[[-25
    // a pointed rib across the walk at every pier
    const R=archPts(D-.7,CR),yc=QY+.55+(D-.7)/2,zz=2.05;for(const s of [-1,1])for(let k=0;k<R.length-1;k++){const q=(m,dx,r)=>[c+dx,yc+s*(R[m][0]-r),zz+R[m][1]-r*.6];quad(q(k,-.11,.13),q(k+1,-.11,.13),q(k+1,.11,.13),q(k,.11,.13),32);for(const e of [-.11,.11])quad(q(k,e,-.5),q(k+1,e,-.5),q(k+1,e,.13),q(k,e,.13),32)}}}
  pz(4.4,-QX,QY+.5,QX,QY+D,52);panel('y',QY+D,-1,0,-QX,QX,0,4.6,55,[0,4.6,44,0]);panel('x',-QX,1,0,QY,QY+D,0,4.6,55,[0,4.6,D,0]);panel('x',QX,-1,0,QY,QY+D,0,4.6,55,[0,4.6,D,0]);onWall('y',QY+D,-1,0)(0,.1,-QX,QX,0,.4,32);
- range(...A,-QX,QX,11,{z0:4.75,strings:[4.75],bays:Array.from({length:7},(_,i)=>-QX+st*(i+.5)),floors:[{z:6.3,w:2.1,h:2.4,tr:1,lit:[1,2,5]}]});roof(...A,-QX,8.8,11.5,13,5);
+ range(...A,-QX,QX,11,{z0:4.75,strings:[4.75],bays:Array.from({length:7},(_,i)=>-QX+st*(i+.5)),floors:[{z:6.3,w:2.1,h:2.4,tr:1,lit:[1,2,5]}]});roof(...A,-QX,8.8,11.5,10.9,5);
+ // its back over the Kitchen Court (y 30.5, docs/CAMPUS.md): the Dean's row's windows below, Pembroke's at x -6.6 lit, the Long Room's above, a parapet, a staff door
+ {const BK=['y',30.5,1];range(...BK,-QX,8.8,11,{strings:[4.2,10.3],bays:[-19.8,-15.4,-11,-6.6,-2.2,2.2,6.6],floors:[{z:1.15,w:1.6,h:2.1,tr:1,lit:[3,5]},{z:6.0,w:1.9,h:2.6,tr:1,lit:[0,4]}]});
+  for(const x of [-17.6,-13.2,-8.8,-4.4,4.4])buttress(...BK,x,.5,[[.45,3.6],[.28,9.6]]);mdoor(...BK,0,1.25,1.95);onWall(...BK,0)(0,.6,-.95,.95,0,.14,32);onWall(...BK,0)(0,.24,-1.2,1.2,3.0,3.16,32);wallLantern(...BK,-1.2,2.9);pipe(...BK,-21.4,0,10.4);pipe(...BK,8.2,0,10.4)}
  for(let i=1;i<7;i++)buttress(...A,-QX+st*i,.5,[[.3,9.6]]);for(const i of [2,5])pipe(...A,-QX+st*i+.5,4.95,10.1);chimney(-9,26.4,14.4,3,3);
  // chapel gable with the rose window
  const cc=15.4,CB=onWall('y',QY,-1,cc);box(cc-6.6,QY-.1,4.9,cc+6.6,QY+.3,11.6,BR);for(const s of [-1,1])turret(cc+s*6.0,QY,.72,4.7,14.5,3);gable('y',QY,-1,cc,12,11.6,8.2,.12);
@@ -132,7 +136,8 @@ for(const s of [-1,1]){for(const [a,b] of s<0?[[-250,-64.4],[-59.6,GY-.6]]:[[-25
   range('y',-QY,1,a0,a1,7.9,{strings:[3.9],bays,floors:[{z:1.1,w:1.9,h:1.9,lit:k?[2]:[1]},{z:4.75,w:1.9,h:1.9,lit:k?[0,3]:[0,2]}]});
   range('y',SB,-1,a0,a1,7.9,{strings:[3.9],bays,floors:[{z:1.1,w:1.9,h:1.9,lit:k?[]:[2]},{z:4.75,w:1.9,h:1.9,lit:k?[1,2]:[0,3]}]});
   for(let i=1;i<n;i++)for(const [p,d] of [[-QY,1],[SB,-1]]){buttress('y',p,d,a0+st*i,.6,[[.75,3.4],[.45,6.6]]);block(a0+st*i-.3,p,a0+st*i+.3,p+d*.75,.18,3.4);if(i===2)pipe('y',p,d,a0+st*i+(k?.52:-.52),0,7.0)}
-  roof('y',-QY,1,a0,a1,8.4,8,4);chimney(k?13:-13,-24,11.4,2.6,2);}
+  roof('y',-QY,1,a0,a1,8.4,8,4);chimney(k?13:-13,-24,11.4,2.6,2);
+  if(!k){range('x',-QX,-1,SB,-QY,7.9,{strings:[3.9],bays:[-24],floors:[{z:1.1,w:1.6,h:1.9},{z:4.75,w:1.6,h:1.9,tr:1,lit:[0]}]});pipe('x',-QX,-1,-27.4,0,7.6)}}   // the Masters' wing's west end, seen from the west walk (fix-school-2)
  ivy('y',-QY,1,17.9,21.6,.1,6.4);ivy('y',SB,-1,6.2,8.4,.1,5);ivy('y',SB,-1,-12.9,-9.2,.1,3.8);
  const F0=-19.3,F1=-28.7,W=4,zs=2.5,H=12.2,R=archPts(W);
  for(const s of [-1,1]){box(s*2,F0,0,s*4.4,F1,H,BR);block(s*2,F0,s*4.4,F1,.22,8);for(const y of [F0,F1]){turret(s*4.4,y,.82,0,H+2.0,2.6);block(s*4.4-.75,y-.75,s*4.4+.75,y+.75,.14,8)}box(s*2,F0-.06,0,s*1.94,F1+.06,.5,32)}
@@ -198,7 +203,12 @@ function redwood(x,y,h,r,n=60,solid=0,o={}){const r0=o.r0||.16+h*.0155,lean=(rnd
  late(()=>{let a=rnd()*6,tier=1;const z0=h*(o.from||(solid?.2:.22));for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;if(i%4===0)tier=.5+.85*rnd();   // limbs in clumps, long and short, so the crown is ragged
   const len=o.from?r*(.42+.58*pow(1-f,1.3))*min(1,(1-f)*3.4+.14)*(.72+.5*rnd())*tier:r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12-(o.from?.16:0),d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
   for(const k of [-1,1]){const tilt=.55*k,o=[s[0]*wd*cos(tilt),s[1]*wd*cos(tilt),wd*sin(tilt)],A=[bx,y,z],B=[bx+d[0]*len,y+d[1]*len,z+dr*len],q=(p,e)=>[p[0]+o[0]*e,p[1]+o[1]*e,p[2]+o[2]*e-abs(e)*wd*.12];AO=.45+.55*f;quad(q(A,-1),q(B,-1),q(B,1),q(A,1),42,L,norm([d[0]*.8,d[1]*.8,.75]))}}AO=1})}
-redwood(-11,10.6,28,3.5,96,1,{from:.3,stubs:5,flare:1});redwood(11.6,-9.8,25,3.3,86,1,{from:.3,stubs:4,flare:1});redwood(11.2,10.8,19,2.8,70,1,{from:.28,stubs:3,flare:1});
+// the quad's three trees: the avenue's redwood (bare bole, narrow drooping crown), not the old fir-like cones. The old three are still run and thrown away so the
+// shared rnd() ends where it did and the forest keeps its places; the new ones grow from a seed of their own (fix-school-2, 23 Dec)
+{const L=[G.length,GC.length,GD.length,BOXES.length,OCC.length,TALL.length];
+ redwood(-11,10.6,28,3.5,96,1,{from:.3,stubs:5,flare:1});redwood(11.6,-9.8,25,3.3,86,1,{from:.3,stubs:4,flare:1});redwood(11.2,10.8,19,2.8,70,1,{from:.28,stubs:3,flare:1});
+ G.length=L[0];GC.length=L[1];GD.length=L[2];BOXES.length=L[3];OCC.length=L[4];TALL.length=L[5];
+ const sv=seed;seed=7717;for(const [x,y,h] of [[-11,10.6,30],[11.6,-9.8,27],[11.2,10.8,22]])redwood(x,y,h,h*.08+1.2,round(44+h*.5),1,{from:.4,seg:6,flare:1,stubs:3});seed=sv}
 // The forest the school stands in (23 Dec polish; the user: "stuck up in the redwoods"). Old coast redwoods, 55 to 90 m, bare for half their height,
 // three or four deep out to about 110 m, then the painted tree line in the sky (shaders.js). Kept off the buildings, the car park, the lane south, the drive east
 // and north to the front, the track round the west wall to the service gate (Monday), the service lane and the yard. Ferns and fallen limbs on the duff near the walls.

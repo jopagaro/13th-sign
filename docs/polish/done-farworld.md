@@ -58,47 +58,69 @@
 
 ## What changed, page by page
 
-Each page gets one draw line after its opaque chunk loop, the far-world files in files.txt, and a guard so its own painted far hills, city or bridge stop drawing when the far world is there. Every edit is logged in CROSS-EDITS.md (and in docs/motion/CROSS-EDITS.md for the movement session's pages). All the pages were repacked.
+Each page gets one draw line after its opaque chunk loop, the far-world files in files.txt, and a guard so its own painted far hills, city or bridge stop drawing when the far world is there. Every edit is logged in CROSS-EDITS.md (and in docs/motion/CROSS-EDITS.md for the movement session's pages). All the pages below were repacked after the last farworld.js change (round 2).
 
 | Page | Change | Result |
 |---|---|---|
-| Regents | `FARWORLD.page('regents',{})`; places.js far() ridge rows off | At road height the page's own hills fill most views, so little changes there. From above and along the bay, the real far shore and land show behind. |
-| Rivalry | `FARWORLD.page('rivalry',{})`; places.js far() ridge rows **and the WNW city + orange bridge** off | The wrong-side city and bridge are gone. The real city and bridge are where the map puts them (SSW). **Not checked in a picture:** Rivalry as packed stops in setup on another session's doors.js error ("undefined is not iterable", noted in docs/motion/CROSS-EDITS.md by fix-carmotion-2). It does the same without the far world. |
-| Aquarius | `FARWORLD.page('aquarius',{})`; cove.js far() ridge rows and city + bridge off | The pale-blue box of a "city" at Vista Point is gone. The real forested ridge stands there now, and the bridge's tower shows on the left, far off. |
-| Cancer | `FARWORLD.page('cancer',{skip:{bridge:1}})`; land.js far() off | Cancer's own strait, bridge and Port Aurelia stay near. Beyond them, the real north shore, and the city's towers on the far shore where the map has them. The far world's own bridge is skipped, because Cancer's fit is ~250 m off and the two bridges doubled. |
-| Gemini | `FARWORLD.page('gemini',{vp:M,eye:E})` in the main pass (not the mirror); skyline()'s round hills ring and its glows off | Across the harbour: the real shore, a dark hill with house lights, city blocks with lit windows. Downtown and the far-shore towers of skyline() stay. |
-| Scorpio | the same line before KCITY.draw | As Gemini (it shares gemini/landmarks.js). |
-| Taurus, Sagittarius | wired, shot, then **taken back** | The valley roads sit ~1.2 km off the map (Taurus s 0 lands on the sea in map3d). The real land came out wrong behind them, and Taurus lost its painted ranges for nothing. Their own far views stay. |
-| Keep Up, Libra, Leo, Going Home, Virgo | not touched | The reference. From the bridge, the city, lighthouse and bay read the right way round (checked against the map). Only pass.js vista()'s painted city and bridge, seen from the pass, are 1–1.3 km off. |
-| Capricorn, Pisces, Aries, Altair-Siberia, Observatory, Elysium | not wired | See below. |
+| Regents | `FARWORLD.page('regents',{})`; places.js far() ridge rows off | At road height the page's own hills fill most views. From above and along the bay, the real far shore and land show behind. |
+| Rivalry | `FARWORLD.page('rivalry',{})`; places.js far() ridge rows **and the WNW city + orange bridge** off | The wrong-side city and bridge are gone; the real city and bridge are where the map puts them (SSW). Loads now that r-cars fixed doors.js. |
+| Aquarius | `FARWORLD.page('aquarius',{})`; cove.js far() ridge rows and city + bridge off | The pale-blue box of a "city" at Vista Point is gone; the real forested ridge stands there, the bridge's tower far off on the left. |
+| Cancer | `FARWORLD.page('cancer',{skip:{bridge:1}})`; land.js far() off; **round 2:** bridge.js `portAurelia(F)` off when the far world is there | The "white ribbed shape" over the water (rows 3–4 of the old sheet) was Cancer's own Port Aurelia: Harbour Heights' terraces drawn as big pale ribs (it is in the before shots too). The far world's city now stands across the Strait: Port Aurelia's low land, the Presidio's green, the Heights' houses as pale specks, downtown's towers with sunlit and shadowed faces, the haze growing with distance. Cancer's own strait, bridge, Big Sur and Ascension Head stay. |
+| Gemini | `FARWORLD.page('gemini',{vp:M,eye:E})` in the main pass (not the mirror); skyline()'s round hills ring and its glows off | Across the harbour: the real shore, a dark hill with house lights, city blocks with lit windows. |
+| Scorpio | the same line before KCITY.draw | As Gemini. |
+| Taurus | **round 2:** `FARWORLD.page('taurus',{s})`; land.js far() off | Wired again on the Arroyo Grade's own frame: the vineyard sits where the map has it (page z and map height agree within ~10 m). |
+| Sagittarius | **round 2:** `FARWORLD.page('sagittarius',{s})`; coast.js horizon() off | Three frames by s (vineyard and Arroyo Grade; Highway 1; School Hill), eased at the T junction (2140–2710) and in the redwoods on the climb (7650–8250). |
+| Capricorn | **round 2:** `FARWORLD.page('capricorn',{s,skip:{bridge:1}})`; land.js far() off | From the dome: the Pacific, the strait, Ascension Head and the city in the evening haze; on the old state road, the city's lights beyond the page's own bridge. |
+| Pisces (the Long Way Home) | **round 2:** `FARWORLD.page('pisces',{skip:{bridge:1},light:night…})` after the chunk loop (not in tunnels); the sky's two painted hill bands off | The real north shore, mountain and dome behind the docks and the bridge approach at dawn. |
+| The Pisces road (observatory/road) | **round 2:** `FARWORLD.page('observatory-road',{s,skip:{bridge:1},…})` after the road's draw | Frame by s: the bridge span fitted span to span (the page's 1300 m main span is the map's 750), the climb held to the dome, eased in the upper woods' fog (2420–3800). |
+| Observatory | **round 2:** build.py includes the far world, and draw() has the call after the first `scene()` (page `vp`, `eye`, `proj:[A,B]` for n .12 / f 2600, squeezed in front of the painted sky sphere at R 1800). **Gated off (`FW_ON=false`).** | From the terrace at 441 m the far world's land near the summit stood above the eye: a flat-topped rim with the near hand-over on, a dark wall with it off. Its heights and the page's disagree up there. The painted panorama stays, unchanged. Shots: `sheet-observatory.jpg` (the last pass, still on). |
+| Aries, Altair to Siberia | **round 2:** after `ACITY.draw` (main view only): `FARWORLD.page(…,{skip:{bridge:1,bld:1},light:night…})` | Keep Up's own city, bay and bridge stay near (acity.js); beyond them the far world adds the north shore, the mountain with the dome and the school's lights, the lighthouse, the Pacific. Frame: Keep Up's (x, y), z + 4.2. |
+| Keep Up, Libra, Leo, Going Home, Virgo | not touched | The reference. Keep Up's vista left alone, as asked. |
+| Elysium | not wired | Walked, indoors and the street; nothing far to show. |
 
-The far world adds about 600 KB of data and 60 KB of code to a page. Init takes 50 to 550 ms, once. No page grew past its neighbours: the big size jumps since this morning are other agents' scenery.
+### Round 2: quality
 
-Tests: `node systems/test.mjs`: all 37 passed. `node routes/road-story.test.cjs --drive`: every route drove to the end, with no failures or errors.
+- **Near edge.** The far world no longer cuts off at 1.4 km. Land, trees and buildings sink below the ground between 0.55 × and 1 × the page's near radius (`nr`, default 1400 + 500 m), so a ridge that crosses the edge goes down into the page's own ground instead of ending in a speckled fringe. Trees fade with a dithered (interleaved-gradient) alpha over 1 km.
+- **Day colour.** On day pages the far world has its own haze (`fa`: visibility 16 km, the sky's own colour low in that direction, thickening with distance and height), lit with the page's sun and sky (`dySunC`, `dyAmb`). The grass takes three colours (`grass`, default dry gold, deeper gold, north-face green) so the far hills match the pages' own. No flat white wash.
+- **Trees.** 4 triangles each: redwoods in tiers, oaks as clumped crowns with dark undersides, heights varied, shade by height.
+- **Buildings.** Stucco (cream, grey, peach, a little green) for houses; towers of stone or glass, windows in bands, roofs darker. A bug that had commented out the roofs' colour is fixed.
+
+### Round 2: the frames (Taurus, Sagittarius, Capricorn, the Pisces road)
+
+The lead asked to fix the map's frames in frames.py, and reshape the map's land if needed. I didn't move any road, and I didn't edit frames.py or map3d's land. These pages' roads are shorter than the map's lines (Sagittarius' Highway 1 is 5.5 km on the page and 9.4 km on the map), so no single rotation fits the whole road. Instead `map3d/tools/farworld.py` fits each stretch to the map's own line (ICP, ends held where the map's stretches meet) and writes `framesS`: [s, rotation, translation, dz] keys that the page eases between by s, at a junction or in the forest, where a slow turn of the far world goes unseen. Fit rms: Sagittarius 68 / 222 / 69 m, Capricorn 307 / 24 / 159 m, the Pisces road's bridge 162 m. The map3d stills didn't need rebuilding for this, since the map is unchanged. frames.py still has the old single anchors; it should take `framesS` from farworld.py if the map's own page overlays are to follow.
+
+### Round 2: the map's land skirt (map3d)
+
+The lead's map stills (top, sw) showed long streaks on the east shore strip, the north block's edges and the outer ring. The land grid's skirt (`terrVS`) pushed the edge row out 2.5 km, so the edge's land classes were stretched across it. The skirt now runs 6 km on a ragged line down under the sea, is lit by its own slope, and gets oak patches from world noise instead of the edge texels. map3d rebuilt; all seven stills re-shot in `docs/polish/map/now/`.
 
 ## Before / after
 
 Side by side, before on the left. The single frames are in `docs/polish/shots/farworld/{before,after}/<page>/`.
 
-- `docs/polish/shots/farworld/sheet-cancer.jpg`
-- `docs/polish/shots/farworld/sheet-aquarius.jpg`
-- `docs/polish/shots/farworld/sheet-gemini.jpg`
-- `docs/polish/shots/farworld/sheet-regents.jpg`
-- Scorpio after: `docs/polish/shots/farworld/after/scorpio/`. Gemini's views toward the bridge and the lighthouse: `after/gemini/m900-bridge.jpg`, `m900-light.jpg`, `m3900-bridge.jpg`.
+- `docs/polish/shots/farworld/sheet-cancer.jpg` (round 2: the far shore across the Strait, the white ribs gone)
+- `docs/polish/shots/farworld/sheet-capricorn.jpg` (round 2)
+- `docs/polish/shots/farworld/sheet-taurus.jpg` (round 2: Blackwell's Mountain and the dome over the vineyard)
+- `docs/polish/shots/farworld/sheet-sagittarius.jpg` (round 2)
+- `docs/polish/shots/farworld/sheet-rivalry.jpg` (round 2: the wrong-side city and bridge gone)
+- `docs/polish/shots/farworld/sheet-aquarius.jpg` (round 2: no near-edge fringe)
+- `docs/polish/shots/farworld/sheet-gemini.jpg`, `sheet-regents.jpg` (round 1)
+- **Round 2 at a glance: `docs/polish/shots/farworld/sheet-round2.jpg`** (Cancer ×2, Rivalry, Taurus, Capricorn, Aquarius; before | now).
+- New pages, after only: `after/pisces/sheet.jpg`, `after/obsroad/sheet.jpg`, `after/aries/sheet.jpg`, `after/siberia/sheet.jpg`. Their befores (commit 81bb25f) are in `before/<page>/`. Aries' and Siberia's views mostly face street buildings; Aries' s 2500 shows the mountain across the bay.
+- The map stills after the skirt fix: `docs/polish/map/now/*.png`.
 
-Re-shoot with `bash docs/polish/tools/farworld/before.sh after <page>...`, then `python3 docs/polish/tools/farworld/sheet.py <page>...`.
+Re-shoot with `bash docs/polish/tools/slot.sh bash docs/polish/tools/farworld/all.sh` (one slot, every page in turn), or `bash docs/polish/tools/farworld/before.sh after <page>...`, then `python3 docs/polish/tools/farworld/sheet.py <page>...`. Repack every far-world page with `bash docs/polish/tools/farworld/repack.sh <page>...` (it keeps each page's tracked file name: `--out` for Rivalry, Pisces and the Pisces road).
+
+Tests (round 2, after the last repack): `node systems/test.mjs`: all 37 passed. `node routes/road-story.test.cjs --drive`: every route drove to the end, with no failures or errors.
 
 ## What's left
 
-- **Valley (Taurus, Sagittarius) and Capricorn.** Their roads do not sit on the map: rms 1.2 km for the valley pages, ~700 m for Capricorn. Fit each road to the map3d route first (or move the route in map3d to the page), regenerate with `map3d/tools/farworld.py`, then add the same one line each. For Capricorn add `skip:{bridge:1}`, since its own bridge set piece stays near.
-- **Keep Up's pass vista** (pass.js 337–406). Its painted city and bridge, 1–1.3 km off, could give way to the far world's night city and bridge. Keep the land-under-the-road part (360–364). Then regenerate kroad with gen.py and repack Going Home, Virgo and Aries. I left it, because the hand-painted night vista is the reference look.
-- **Aries / Altair to Siberia.** Wire them once w3-city has them on the map, with frames from frames.py and `skip:{bld:1}` near the page's own towers.
-- **Pisces.** It has no mirror and its own sky bands: one line after world.js:529, and remove its painted hill bands.
-- **Observatory.** It has its own engine. It needs `proj:[A,B]` from its perspective (A=(f+n)/(f−n), B=2fn/(f−n)) and its own eye and VP. Its painted panorama would go.
-- **Quality.**
-  - The far world's near edge (1.4 km, dithered over 700 m) shows as a speckled fringe where a big ridge crosses it (Aquarius).
-  - Day land is still a little pale against the pages' own grass.
-  - Trees are flat cards.
-  
-  A soft alpha edge, or a page-specific `nr`, would help.
-- **Rivalry needs a picture** once the doors.js error is fixed.
+- **The Observatory, the showpiece, is not done; its far world is gated off (`FW_ON=false`).** Round 3 fixed the summit. In map3d the land east of the dome stands 10–17 m above the terrace out to 1 km, while the page's mountain falls away. A new `cone` option keeps far land within 1.4 km under the terrace, and the page's mountain owns the first 600 m. The wall and rim are gone. What's left is the city. Across the strait the far world's night city is a dark block with a few lamps, and the painted panorama's lit street grid reads better. To turn it on, the far world needs a lit street grid on its city land at night (the land shader, like map3d's terrFS city glow), then `FW_ON=true`. WebKit: loads, ready, no errors. Diagnostic shots: `docs/polish/shots/farworld/try/observatory/sheet.jpg`.
+
+- **frames.py** still has the old single anchors for Sagittarius, Taurus, Capricorn and the Pisces road. The far world uses `framesS` from farworld.py. If the map's own page overlays should follow, frames.py could read them.
+- **The Pisces road's climb** is shorter on the page than on the map (1.2 km straight-line from the bridge's end to the lot, against 2.5 km). The frame eases between the bridge's and the dome's fits over 2420–3800, in the upper woods' fog, so the far world turns slowly there.
+- **Far ridges by day** (Aquarius' Vista Point, Taurus' mountain) read as smooth green-teal faces: right in colour and place, but with no canopy texture past the trees' 1.8 km reach. Some noise in LANDF's canopy colour would help.
+- **Cancer's own Port Aurelia** (bridge.js portAurelia) is off when the far world is there. If w3-coast wants it back near, see CROSS-EDITS (pass `skip:{bld:1}` instead).
+- **The city pages (Aries, the drive to Siberia)** see the far world only where the street opens to the water (the north shore and the mountain across the bay at Aries' s 2500). From the street canyons nothing far shows, as it should.
+- **w3-head's shared Ascension Head and bridge**: every bridge page passes `skip:{bridge:1}`. Nothing from w3-head was in CROSS-EDITS when I finished.
+- **Keep Up's vista** left alone, as asked.
+- **Browser slots.** The shared 3 slots were held by other agents' long batches for most of an hour at a time this round. All my shots ran in one slot, one page after another (`all.sh`).

@@ -56,7 +56,7 @@ function faceStep(p,h,t){
 function ourPeople(t,S,see){
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),d=see(o,S?70:140);if(!d)continue;
   const M=mm(tr(o),rz(-(heading(p.s)+p.a))),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push(['stand',0,1]);
-  RIDER.stand(p.model,M,NOAIR,{d:S?20:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}
+  ACT.stand(p,M,NOAIR,{d:S?20:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  // in the race: Brooks beside Tripp (the kit draws only the drivers)
  if(W.ph==='race'&&!S){const e=fleetList.find(e=>e.who==='rv_tripp');if(e&&e.vis&&e.d<60&&RIDER.who.wv_brooks)RIDER.stand("wv_brooks",mm(e.M,tr([.38,-.12,-.2])),NOAIR,{d:e.d,moves:[['sit',0,1]],head:[.15,.05]})}}
 
@@ -98,7 +98,13 @@ function carStep(c,h,vmax=4,acc=2){const P=c.path;if(!P)return;c.v=min(c.v+acc*h
 // the race, away up the avenue, and the Regents' three turned round on the bay road by a real three-point turn. carGo(c, legs, o) starts a car on its
 // legs from where it stands, at its own heading and speed; carMove(c, h) moves it (c.s, c.x, c.a, c.v, c.steer, c.odo, c.brake, c.acc, c.lat);
 // it returns the manoeuvre (M.done once it has stopped at the end of its last leg). carsBody(h): every car's springs, each frame
-function carGo(c,legs,o={}){c.mv=CARPATH.manoeuvre(legs,{s:c.s,x:c.x,a:c.a||0,v:c.v||0,odo:c.odo??c.s,steer:c.steer||0},o);return c.mv}
+function carGo(c,legs,o={}){c.mv=CARPATH.manoeuvre(legs,{s:c.s,x:c.x,a:c.a||0,v:c.v||0,odo:c.odo??c.s,steer:c.steer||0},Object.assign({self:c,size:CARPATH.size(c.mesh)},o));return c.mv}   // motion-cars (wave 3): self/size, it keeps clear
+// motion-cars (wave 3): what the story's cars keep clear of (routes/shared/carpath.js, keeping clear): the seven's cars that are shown, the Porsche
+// (its own manoeuvre W.me when the story drives it), Vera's Ducati on its stand, and everyone on foot who is not in a car
+CARPATH.scene=()=>{const out=[];for(const c of Object.values(CARS))if(c.show){const [L,Wd]=CARPATH.size(c.mesh);out.push({ref:c,s:c.s,x:c.x,a:c.a||0,L,W:Wd,M:c.mv&&!c.mv.done?c.mv:null})}
+ if(W.ph!=='race'){const m=W.me&&W.me.M;out.push({ref:r,s:r.s,x:r.x,a:r.yaw||0,L:4.25,W:1.78,M:m&&!m.done?m:null})}
+ if(VB.parked)out.push({ref:VB,s:VB.s,x:VB.x,a:VB.a||0,L:2.05,W:.78,M:W.ride&&W.ride.M&&!W.ride.M.done?W.ride.M:null});
+ for(const p of PEOPLE_ON)if(!p.hide&&!p.car&&!p.sitting)out.push({ref:p,s:p.s,x:p.x,a:p.a||0,L:.5,W:.5,person:1});return out};
 function carMove(c,h){const M=CARPATH.step(c.mv,h);Object.assign(c,{s:M.s,x:M.x,a:M.a,v:M.v,steer:M.steer,odo:M.odo,brake:M.brake,acc:M.acc,lat:M.lat});c.moving=!M.done;return M}
 function carsBody(h){for(const c of Object.values(CARS)){if(!c.show)continue;const B=c.bst||(c.bst={py:-.2,pz:.3}),run=!!(c.mv&&!(c.mv.done&&c.mv.t>2));
  const shut=c.doors&&(c.doors.L<.02&&(c.dl_||0)>=.02||c.doors.R<.02&&(c.dr_||0)>=.02);if(shut)CARPATH.slam(B,c.doors.L<.02&&(c.dl_||0)>=.02?-1:1,.8);if(c.doors){c.dl_=c.doors.L;c.dr_=c.doors.R}

@@ -30,7 +30,7 @@ const shopUV=n=>{const r=SHOP[n];return [(r[0]+1)/1024,(r[1]+1)/1024,(r[2]-1)/10
 const CONES=[[-96,-14],[-96,-18],[-118,-22],[-118,-26.5],[-140,-14],[-140,-18],[-131,-34],[-131,-37.5],[-106,-36],[-106,-32],[-92,-30],[-92,-26.5]].map(([s,x],i)=>({s,x,i,hit:0,t:0,dir:0}));
 const DOOR={up:0},LIFT={up:0},TAPE={on:0,M:I},KEY={on:0},PAD={on:0};
 const SHEET=[.80,.77,.70],ROOF_=[.56,.42,.34],TRIM=[.30,.32,.34],RED_=[.74,.13,.10],GREY_=[.55,.57,.59],DARK_=[.20,.21,.23],CHROME=[.95,.95,.97],
- FLOOR=[.86,.86,.84],BLOCKW=[.26,.36,.32],UPPER=[.70,.58,.44],CEIL=[.56,.46,.36],LAMP=[1.62,1.56,1.42],RUBBER=[.10,.10,.11],WOOD_=[.64,.53,.40],TRUSS=[.52,.40,.30];
+ FLOOR=[.66,.66,.64],BLOCKW=[.26,.36,.32],UPPER=[.70,.58,.44],CEIL=[.56,.46,.36],LAMP=[1.62,1.56,1.42],RUBBER=[.10,.10,.11],WOOD_=[.64,.53,.40],TRUSS=[.52,.40,.30];
 // frames on the straight: rot 0 gives u = +x (toward the street), v = +s; boxes square to the straight in (s, x)
 const Fr=(s,x,rot=0,z=0)=>K.frameAt(wp(s,x,z),heading(s)+rot);
 function bx(s0,s1,x0,x1,z0,z1,c,k=22){const sc=(s0+s1)/2,xc=(x0+x1)/2,F=Fr(sc,xc);K.box(F,min(x0,x1)-xc,min(s0,s1)-sc,z0,max(x0,x1)-xc,max(s0,s1)-sc,z1,c,k)}
@@ -38,7 +38,7 @@ function bx(s0,s1,x0,x1,z0,z1,c,k=22){const sc=(s0+s1)/2,xc=(x0+x1)/2,F=Fr(sc,xc
 function stain(s,x,r,c,k=5,z=.016){const n=14,o=wp(s,x,z),P=i=>{const a=TAU*i/n,q=r*(.6+.55*hsh(s*7+i,x*3));return wp(s+cos(a)*q,x+sin(a)*q*.8,z)};for(let i=0;i<n;i++)K.tri(o,P(i),P(i+1),[0,0],[1,0],[1,1],c,k,[0,0,1])}
 // the light indoors, from where a point is: three hanging lamps make pools, the door lets the day in, the corners and the roof are darker. Read by day.js's kit (LIT)
 const SHOPLAMPS=[[A.door,-19.8,4.1,1.15,5.2],[-70.6,-20.0,3.2,1.0,4.2],[-56.8,-20.6,4.1,.8,4.6]];
-function shopLight(w,c){const o=wp(A.door,0,0),h=heading(A.door),dx=w[0]-o[0],dy=w[1]-o[1],s=A.door+dx*sin(h)+dy*cos(h),x=dx*cos(h)-dy*sin(h),z=w[2]-YZ;
+function shopLight(w,c){if(typeof gdLight==='function')return gdLight(w,c);const o=wp(A.door,0,0),h=heading(A.door),dx=w[0]-o[0],dy=w[1]-o[1],s=A.door+dx*sin(h)+dy*cos(h),x=dx*cos(h)-dy*sin(h),z=w[2]-YZ;
  let L=.34;for(const [ls,lx,lz,pw,r] of SHOPLAMPS){const d2=(s-ls)**2+(x-lx)**2+((z-lz)*1.6)**2;L+=pw*exp(-d2/(r*r))}
  const [s0,s1]=GA.s,[x0,x1]=GA.x,door=DOORL(s,x,z);L+=door;
  const wall=min(s-s0,s1-s,x0-x,x-x1),corner=sm(0,1.4,wall);L*=.72+.28*corner;L*=1-.32*sm(GA.H-.6,GA.H+GA.rise,z);
@@ -54,7 +54,10 @@ function garage(){
    if(a<=S0||s>=S1||b<=X0||x>=X1){cells.push([s,a,x,b]);continue}   // round the shop: the cell less the shop's footprint
    if(s<S0)cells.push([s,S0,x,b]);if(a>S1)cells.push([S1,a,x,b]);const m0=max(s,S0),m1=min(a,S1);if(x<X0)cells.push([m0,m1,x,X0]);if(b>X1)cells.push([m0,m1,X1,b])}
   for(const [s,a,x,b] of cells){const z=max(.012,gz(s,x),gz(a,x),gz(s,b),gz(a,b),gz((s+a)/2,(x+b)/2)+.01)+.012;
-   const g=.36+.05*hsh(s,x);q(Y(s,b,z),Y(a,b,z),Y(a,x,z),Y(s,x,z),[g*1.02,g*1.0,g*.93],5,[0,0,1,1],[0,0,1]);q(Y(s,b,z+.004),Y(s+.08,b,z+.004),Y(s+.08,x,z+.004),Y(s,x,z+.004),[.40,.40,.39],5,[0,0,1,1],[0,0,1]);q(Y(s,x+.08,z+.004),Y(a,x+.08,z+.004),Y(a,x,z+.004),Y(s,x,z+.004),[.40,.40,.39],5,[0,0,1,1],[0,0,1]);
+   // w4-boatyards: not one pale lot. Old blue-black tarmac where the cones are and along the lane, worn paler in the wheel lines; the shop's apron and the
+   // boatyard end in concrete, sun-bleached and stained (it read as one grey concrete field from every camera)
+   const sc=(s+a)/2,xc=(x+b)/2,apron=sc>-84&&sc<-44&&xc>-31,tarmac=!apron&&(sc<-84||xc>-22),wear=tarmac?sm(3,0,abs(xc+26))*.05+sm(3,0,abs(xc+14))*.04:0,
+    g=tarmac?.25+.035*hsh(s,x)+wear:.37+.05*hsh(s,x);q(Y(s,b,z),Y(a,b,z),Y(a,x,z),Y(s,x,z),tarmac?[g*.97,g*.99,g*1.04]:[g*1.02,g*1.0,g*.93],5,[0,0,1,1],[0,0,1]);if(!tarmac)q(Y(s,b,z+.004),Y(s+.08,b,z+.004),Y(s+.08,x,z+.004),Y(s,x,z+.004),[.40,.40,.39],5,[0,0,1,1],[0,0,1]);if(!tarmac)q(Y(s,x+.08,z+.004),Y(a,x+.08,z+.004),Y(a,x,z+.004),Y(s,x,z+.004),[.40,.40,.39],5,[0,0,1,1],[0,0,1]);
    if(z>.05)for(const [p0,p1] of [[[s,x],[a,x]],[[a,b],[s,b]]])q(Y(...p0,z),Y(...p1,z),Y(...p1,-.4),Y(...p0,-.4),[.38,.37,.35],5)}
   // the apron before the doors: smoother, paler concrete, oil where the bikes stand and where cars have dripped
   q(Y(s0-6,-7.4,.016),Y(s1+3,-7.4,.016),Y(s1+3,x0+.05,.016),Y(s0-6,x0+.05,.016),[.50,.49,.46],5,[0,0,1,1],[0,0,1]);
@@ -69,6 +72,7 @@ function garage(){
     if(inW){q(Fs(sa,xa,H),Fs(sb,xb,H),Fs(sb,xb,2.6),Fs(sa,xa,2.6),col,13,[ua,H,ub,2.6],nrm);q(Fs(sa,xa,1.1),Fs(sb,xb,1.1),Fs(sb,xb,.35),Fs(sa,xa,.35),col,13,[ua,1.1,ub,.35],nrm);continue}
     q(Fs(sa,xa,H),Fs(sb,xb,H),Fs(sb,xb,z0),Fs(sa,xa,z0),col,13,[ua,H,ub,z0],nrm)}};
   const oN=(ds,dx)=>{const o=Fs(-60,0,0),p=Fs(-60+ds,dx,0);return unit([p[0]-o[0],p[1]-o[1],0])};
+  if(typeof bldNaomi!=='function'){   // boatyard-buildings: buildings.js bldNaomi() draws the shell outside when it is packed
   wallOut(s0,x0,s1,x0,oN(0,1));wallOut(s1,x1,s0,x1,oN(0,-1));wallOut(s0,x1,s0,x0,oN(-1,0));wallOut(s1,x0,s1,x1,oN(1,0));
   // the gable ends (s0 and s1): boards up to the ridge
   for(const [s,e] of [[s0,-1],[s1,1]]){const m=(x0+x1)/2,a=Fs(s,x0,H),b=Fs(s,x1,H),c=Fs(s,m,H+R);e<0?K.tri(b,a,c,[0,H],[13,H],[6.5,H+R],BARNRED,13):K.tri(a,b,c,[0,H],[13,H],[6.5,H+R],BARNRED,13);
@@ -87,7 +91,7 @@ function garage(){
   const winOut=(s,x,w,z0,z1,nrm,alongS)=>{const P=(u,z)=>alongS?Fs(s+u,x,z):Fs(s,x+u,z);q(P(-w/2-.1,z1+.1),P(w/2+.1,z1+.1),P(w/2+.1,z0-.1),P(-w/2-.1,z0-.1),TRIMW,16,[0,0,1,1],nrm);
    q(P(-w/2,z1),P(w/2,z1),P(w/2,z0),P(-w/2,z0),[.16,.19,.22],7,[0,0,1,1],nrm);for(let i=1;i<3;i++)post(P(-w/2+w*i/3,z1),P(-w/2+w*i/3,z0),.025,TRIMW,4)};
   winOut(-72.8,x0+.08,1.4,1.1,2.6,oN(0,1),1);
-  for(const x of [-17.5,-23.5]){winOut(s0-.08,x,2.2,1.5,3.1,oN(-1,0),0);winOut(s1+.08,x,2.2,1.5,3.1,oN(1,0),0)}
+  for(const x of [-17.5,-23.5]){winOut(s0-.08,x,2.2,1.5,3.1,oN(-1,0),0);winOut(s1+.08,x,2.2,1.5,3.1,oN(1,0),0)}}
   K.put();
   // ---- round the roller door: a steel frame with hazard stripes, the drum in its hood, a lamp over it, the sign above
   const D=K.frameAt(Fs(d,x0,0),heading(d)+PI/2);   // u along the wall (+u is +s), v out toward the street
@@ -145,25 +149,27 @@ function garage(){
   for(let s=s0+2.5;s<s1-1;s+=2.5){bx(s-.09,s+.09,x0-.12,x1+.12,H-.32,H-.08,TRUSS,22);post(Fs(s,m,H-.1),Fs(s,m,H+R-.15),.1,TRUSS,4,.1,22);
    for(const e of [-1,1]){post(Fs(s,m+e*6.4,H-.1),Fs(s,m,H+R-.15),.09,TRUSS,4,.09,22);post(Fs(s,m,H+.4),Fs(s,m+e*3.2,H+R*.5-.12),.06,TRUSS,4,.06,22)}}
   // the hanging lamps: an enamel shade on a flex, a bright bulb under it; a fluorescent tube over the bench
-  for(const [ls,lx,lz] of SHOPLAMPS){const T=Fr(ls,lx,0,lz);post(T(0,0,.2),T(0,0,H+R*.6-lz),.01,[.1,.1,.1],3);for(let i=0;i<10;i++){const a0=TAU*i/10,a1=TAU*(i+1)/10;K.q(T(cos(a0)*.08,sin(a0)*.08,.2),T(cos(a1)*.08,sin(a1)*.08,.2),T(cos(a1)*.32,sin(a1)*.32,0),T(cos(a0)*.32,sin(a0)*.32,0),[.18,.32,.26],27)}
+  for(const [ls,lx,lz,,,tube] of SHOPLAMPS){if(tube)continue;const T=Fr(ls,lx,0,lz);   // garage-interior: tube = a fluorescent fitting's light (garage-dress.js draws the fitting)
+post(T(0,0,.2),T(0,0,H+R*.6-lz),.01,[.1,.1,.1],3);for(let i=0;i<10;i++){const a0=TAU*i/10,a1=TAU*(i+1)/10;K.q(T(cos(a0)*.08,sin(a0)*.08,.2),T(cos(a1)*.08,sin(a1)*.08,.2),T(cos(a1)*.32,sin(a1)*.32,0),T(cos(a0)*.32,sin(a0)*.32,0),[.18,.32,.26],27)}
    post(T(0,0,.02),T(0,0,-.1),.08,[2.4,2.2,1.9],8,.06,19)}
   {const T=Fr(-72.4,-20,PI/2,2.95);box(T,-1.1,-.1,0,1.1,.1,.08,[.42,.43,.45],27);q(T(-1.05,-.07,-.002),T(1.05,-.07,-.002),T(1.05,.07,-.002),T(-1.05,.07,-.002),LAMP,19,[0,0,1,1],[0,0,-1]);for(const e of [-.9,.9])post(T(e,0,.08),T(e,0,H+.6-2.95),.01,[.3,.3,.3],3)}
   K.put();
-  // ---- the lift: two steel posts with red carriages, base plates, the beam over with its stop bar, the power pack and its hose; an oil drain under it, a creeper
-  const L_=K.frameAt(Fs(...GA.lift,0),heading(GA.lift[0])+PI/2);   // the car stands across the shop, nose to the back wall: u across it (-s), v along it (toward the street)
-  for(const e of [-1,1]){const u=e*1.6;box(L_,u-.22,-.3,0,u+.22,.3,.04,[.28,.29,.31],27);box(L_,u-.18*e-.03,-.24,0,u-.18*e+.03,.24,3.9,[.26,.36,.62],27);for(const v of [-.24,.24])box(L_,u-.18,v-.03,0,u+.18,v+.03,3.9,[.26,.36,.62],27);
+  // ---- the lift (w4-boatyards: a used lift's dull blue, not a toy's; LIFTC): two steel posts with red carriages, base plates, the beam over with its stop bar, the power pack and its hose; an oil drain under it, a creeper
+  if(typeof gdLift==='function')gdLift();else{   // garage-interior: a real two-post lift, garage-dress.js
+  const LIFTC=[.20,.25,.34],L_=K.frameAt(Fs(...GA.lift,0),heading(GA.lift[0])+PI/2);   // the car stands across the shop, nose to the back wall: u across it (-s), v along it (toward the street)
+  for(const e of [-1,1]){const u=e*1.6;box(L_,u-.22,-.3,0,u+.22,.3,.04,[.28,.29,.31],27);box(L_,u-.18*e-.03,-.24,0,u-.18*e+.03,.24,3.9,LIFTC,27);for(const v of [-.24,.24])box(L_,u-.18,v-.03,0,u+.18,v+.03,3.9,LIFTC,27);
    box(L_,u-.04,-.06,.3,u+.04,.06,3.7,[.70,.72,.74],27);for(let z=.4;z<3.7;z+=.1)box(L_,u-.05,-.065,z,u+.05,.065,z+.02,[.25,.26,.28],27)}
-  box(L_,-1.85,-.16,3.9,1.85,.16,4.12,[.26,.36,.62],27);post(L_(-1.3,0,3.82),L_(1.3,0,3.82),.03,[1.2,.2,.1],6);
+  box(L_,-1.85,-.16,3.9,1.85,.16,4.12,LIFTC,27);post(L_(-1.3,0,3.82),L_(1.3,0,3.82),.03,[1.2,.2,.1],6);
   box(L_,1.88,-.3,.6,2.24,.05,1.3,[.30,.31,.33],27);post(L_(2.06,-.12,1.3),L_(2.06,-.12,1.75),.12,[.20,.21,.23],10,.12,27);post(L_(2.0,.05,.8),L_(2.3,.05,.8),.06,[.14,.14,.15],8);
   post(L_(1.9,-.2,1.2),L_(1.75,-.2,3.85),.02,RUBBER,4);post(L_(1.75,-.2,3.85),L_(-1.75,-.2,3.9),.02,RUBBER,4);post(L_(-1.75,-.2,3.9),L_(-1.7,-.2,.6),.02,RUBBER,4);
   box(L_,1.86,.30,1.5,2.0,.32,1.8,[1.2,1.0,.18],27);box(L_,1.861,.321,1.62,2.0,.322,1.68,[.1,.1,.1],27);
   {const o=L_(-.4,-1.6,0);post(o,add(o,[0,0,.75]),.05,[.85,.70,.10],6,.05,27);post(add(o,[0,0,.75]),add(o,[0,0,.9]),.32,[.85,.70,.10],12,.12,27);post(add(o,[0,0,.2]),add(o,[0,0,.42]),.26,[.85,.70,.10],12,.26,27)}
-  {const T=Fr(GA.lift[0]+2.6,-16.4,.5);box(T,-.25,-.55,.1,.25,.55,.16,[.30,.32,.36],27);for(const u of [-.2,.2])for(const v of [-.45,.45])post(T(u,v,.03),T(u,v,.1),.04,RUBBER,6);box(T,-.22,.2,.16,.22,.5,.2,[.62,.14,.10],22)}
+  {const T=Fr(GA.lift[0]+2.6,-16.4,.5);box(T,-.25,-.55,.1,.25,.55,.16,[.30,.32,.36],27);for(const u of [-.2,.2])for(const v of [-.45,.45])post(T(u,v,.03),T(u,v,.1),.04,RUBBER,6);box(T,-.22,.2,.16,.22,.5,.2,[.62,.14,.10],22)}}
   // ---- the bench along the s0 wall: steel frame, a thick wood top, a shelf, a vice, a lamp, a grinder, the tape deck; the pegboard over it at eye level
   const B=Fr(-73.45,-20.0);  // u along the bench (+x), v out from the wall (+s)
   box(B,-4.3,-.45,.9,4.3,.45,.96,WOOD_,22);box(B,-4.3,-.45,.25,4.3,.4,.29,[.36,.38,.40],27);
   for(const u of [-4.2,-1.4,1.4,4.2])for(const v of [-.4,.36])box(B,u-.03,v-.03,0,u+.03,v+.03,.9,[.36,.38,.40],27);
-  for(let i=0;i<6;i++){const u=-3.9+i*1.35;box(B,u,-.3,.29,u+.6,.15,.29+.18+.12*hsh(i,5),[[.62,.16,.12],[.16,.30,.52],[.24,.24,.26]][i%3],22)}
+  for(let i=0;i<6;i++){const u=-3.9+i*1.35;box(B,u,-.3,.29,u+.6,.15,.29+.18+.12*hsh(i,5),[[.56,.44,.30],[.30,.34,.38],[.24,.24,.26]][i%3],22)}
   {const u=3.5;box(B,u-.12,.3,.96,u+.12,.45,1.08,[.20,.30,.48],27);box(B,u-.1,.45,1.0,u+.1,.6,1.14,[.20,.30,.48],27);post(B(u-.2,.52,1.07),B(u+.2,.52,1.07),.012,CHROME,6)}
   {post(B(-3.6,-.3,.96),B(-3.6,-.3,1.5),.015,DARK_,5);post(B(-3.6,-.3,1.5),B(-3.6,.1,1.62),.015,DARK_,5);box(B,-3.72,.05,1.5,-3.48,.2,1.62,[.70,.12,.08],27)}
   {const u=2.2;box(B,u-.18,-.1,.96,u+.18,.15,1.1,[.20,.34,.24],27);for(const e of [-1,1])post(B(u+e*.18,.02,1.18),B(u+e*.3,.02,1.18),.1,[.55,.56,.58],10,.1,27)}   // the grinder
@@ -187,10 +193,10 @@ function garage(){
    box(T,-.56,-.31,1.02,.56,.31,1.06,[.14,.14,.15],22);box(T,-.5,-.26,1.06,.5,.24,1.42,RED_,27);for(let j=0;j<2;j++){const z=1.1+j*.12;box(T,-.47,.24,z,.47,.26,z+.1,mulc(RED_,1.06),27);post(T(-.3,.28,z+.07),T(.3,.28,z+.07),.008,CHROME,5)}
    box(T,-.51,-.27,1.42,.51,.25,1.48,mulc(RED_,.9),27);for(const u of [-.45,.45])for(const v of [-.22,.22])post(T(u,v,0),T(u,v,.12),.05,RUBBER,8);
    post(T(-.62,-.2,.9),T(-.62,.2,.9),.014,CHROME,5);for(let k=0;k<5;k++)box(T,-.5+k*.2,.321,.2+.17*k,-.38+k*.2,.33,.28+.17*k,[[1.1,.9,.2],[.2,.5,.9],[.95,.95,.9],[.2,.2,.2],[.9,.3,.1]][k],22)};   // stickers
-  chest(-72.8,-15.45,0);chest(-58.8,-22.55,PI);
+  if(typeof gdChest==='function'){gdChest(-72.8,-15.45,0);gdChest(-58.8,-22.55,PI)}else{chest(-72.8,-15.45,0);chest(-58.8,-22.55,PI)}   // garage-interior: garage-dress.js
   // ---- the steel shelving in the back corner: boxes of parts, oil cans, a fairing
   {const T=Fr(-73.45,-25.6,0);for(const u of [-1.2,1.2])for(const v of [-.42,.42])box(T,u-.02,v-.02,0,u+.02,v+.02,2.6,[.30,.36,.44],27);
-   for(const z of [.15,.75,1.35,1.95,2.55]){box(T,-1.2,-.44,z,1.2,.44,z+.03,[.40,.44,.48],27);for(let i=0;i<4;i++){const u=-1.05+i*.62,c=[[.72,.60,.42],[.62,.16,.12],[.25,.42,.55],[.72,.60,.42]][(i+floor(z*3))%4];box(T,u,-.35,z+.03,u+.5,.3,z+.03+.22+.2*hsh(i,z*7),c,22)}}}
+   for(const z of [.15,.75,1.35,1.95,2.55]){box(T,-1.2,-.44,z,1.2,.44,z+.03,[.40,.44,.48],27);for(let i=0;i<4;i++){const u=-1.05+i*.62,c=[[.72,.60,.42],[.46,.22,.16],[.32,.38,.42],[.62,.52,.38]][(i+floor(z*3))%4];box(T,u,-.35,z+.03,u+.5,.3,z+.03+.22+.2*hsh(i,z*7),c,22)}}}
   // ---- the high shelf over the machines on the back wall: fairings in their paint, helmets; posters under it
   {for(let s=s0+.6;s<s1-3.2;s+=1.8)bx(s-.04,s+.04,x1+.12,x1+.6,3.4,3.46,[.30,.36,.44],27);bx(s0+.4,s1-3,x1+.12,x1+.62,3.46,3.5,WOOD_,22);
    for(let i=0;i<8;i++){const s=s0+1.2+i*1.9,c=[[.88,.86,.82],[.62,.14,.11],[.16,.26,.42],[.95,.62,.12],[.12,.12,.14],[.30,.44,.38],[.88,.86,.82],[.62,.14,.11]][i];const T=Fr(s,x1+.38,PI/2,3.5);
@@ -207,7 +213,7 @@ function garage(){
    bx(-55.3,-54.7,-25.6,-26.2,.82,1.2,[.22,.23,.25],27);const T=Fr(-55.5,-25.9,PI/2,.62);{const [u0,v0,u1,v1]=shopUV('gauge');q(T(-.07,-.1,.07),T(.07,-.1,.07),T(.07,-.1,-.07),T(-.07,-.1,-.07),[1,1,1],24,[u0,v0,u1,v1])}
    let p=Fs(-55.4,-25.4,.5);for(const [s,x,zz] of [[-56.0,-25.0,.03],[-57.6,-24.0,.03],[-58.4,-22.0,.03],[-59.0,-21.0,.03]]){const c=Fs(s,x,zz);post(p,c,.013,[1.25,.95,.1],4);p=c}}
   // ---- the fridge with stickers, the sofa and the crates by the small door: where you wait
-  {const T=Fr(-54.75,-18.9,PI);box(T,-.33,-.33,0,.33,.33,1.45,[.94,.93,.90],27);box(T,-.31,.33,.9,.31,.34,1.4,[.9,.89,.86],27);post(T(.24,.35,1.0),T(.24,.35,1.3),.012,CHROME,4);for(let k=0;k<7;k++){const u=-.25+.07*k+.04*hsh(k,1),z=.3+hsh(k,2)*1.0;box(T,u,.341,z,u+.08+.05*hsh(k,3),.345,z+.07+.05*hsh(k,4),[[1.1,.2,.1],[.1,.4,.9],[1.1,.9,.1],[.1,.7,.3],[.9,.9,.9],[.2,.2,.2],[.9,.4,.6]][k],22)}}
+  if(typeof gdFridge==='function')gdFridge();else{const T=Fr(-54.75,-18.9,PI);box(T,-.33,-.33,0,.33,.33,1.45,[.94,.93,.90],27);box(T,-.31,.33,.9,.31,.34,1.4,[.9,.89,.86],27);post(T(.24,.35,1.0),T(.24,.35,1.3),.012,CHROME,4);for(let k=0;k<7;k++){const u=-.25+.07*k+.04*hsh(k,1),z=.3+hsh(k,2)*1.0;box(T,u,.341,z,u+.08+.05*hsh(k,3),.345,z+.07+.05*hsh(k,4),[[1.1,.2,.1],[.1,.4,.9],[1.1,.9,.1],[.1,.7,.3],[.9,.9,.9],[.2,.2,.2],[.9,.4,.6]][k],22)}}
   furn('sofa',-55.42,-17.2,PI,1,[1,1,1]);
   for(const [i,[s,x]] of GA.crates.entries())furn('trunk',s,x,PI/2+(i-1)*.12,1,[.95,.92,.86],i===2?.465:0);
   // ---- posters on the back wall under the shelf, the whiteboard over the sofa, Odell's sign by the door
@@ -217,8 +223,9 @@ function garage(){
   onWall('socks',d+3.1,x0-.14,1.45,1.95,.5,PI/2);
   K.put();
   // ---- the bike table with a machine stripped on it, the engine on its stand, the dust sheet over the twelfth; the mat by the door with the shoes on it
+  if(typeof gdTable==='function'){gdTable();gdEngine()}else{   // garage-interior: the bike lift and the engine on its stand, garage-dress.js
   {const T=Fr(-69.2,-21.5,PI/2);box(T,-.45,-1.25,0,.45,1.25,.7,[.25,.26,.28],27);box(T,-.5,-1.3,.7,.5,1.3,.76,[.55,.57,.59],27)}
-  {const T=Fr(-69.2,-16.85,0);post(T(0,0,0),T(0,0,.7),.04,[.22,.38,.62],6,.04,27);for(const a of [0,2.1,4.2])post(T(0,0,.05),T(cos(a)*.45,sin(a)*.45,.03),.03,[.22,.38,.62],5,.03,27);box(T,-.25,-.3,.7,.25,.3,1.15,[.30,.31,.33],27);for(let k=0;k<4;k++)box(T,-.27,-.28+k*.16,.85,.27,-.2+k*.16,1.1,[.42,.43,.45],27);post(T(0,.3,1.0),T(0,.55,1.05),.05,CHROME,8,.04,27)}
+  {const T=Fr(-69.2,-16.85,0);post(T(0,0,0),T(0,0,.7),.04,[.22,.38,.62],6,.04,27);for(const a of [0,2.1,4.2])post(T(0,0,.05),T(cos(a)*.45,sin(a)*.45,.03),.03,[.22,.38,.62],5,.03,27);box(T,-.25,-.3,.7,.25,.3,1.15,[.30,.31,.33],27);for(let k=0;k<4;k++)box(T,-.27,-.28+k*.16,.85,.27,-.2+k*.16,1.1,[.42,.43,.45],27);post(T(0,.3,1.0),T(0,.55,1.05),.05,CHROME,8,.04,27)}}
   {const T=Fr(GA.machines[11][0],GA.machines[11][1],PI/2),sh=[.80,.78,.70];const P_=(u,v,z)=>T(u,v,z);
    for(let i=0;i<8;i++){const v0=-1.05+i*.3,v1=v0+.3,hz=v=>.15+.85*sin(PI*clamp((v+1.05)/2.1))**.5+.12*sin(v*7);K.q4(P_(-.42,v0,.05),P_(-.42,v1,.05),P_(-.2,v1,hz(v1)),P_(-.2,v0,hz(v0)),[0,0],[0,0],[0,0],[0,0],mulc(sh,.9),22);
     K.q4(P_(-.2,v0,hz(v0)),P_(-.2,v1,hz(v1)),P_(.2,v1,hz(v1)),P_(.2,v0,hz(v0)),[0,0],[0,0],[0,0],[0,0],sh,22);K.q4(P_(.2,v0,hz(v0)),P_(.2,v1,hz(v1)),P_(.42,v1,.05),P_(.42,v0,.05),[0,0],[0,0],[0,0],[0,0],mulc(sh,.9),22)}}
@@ -279,7 +286,7 @@ function piecesBuild(){const {box,post,q}=K,g=(name,fn)=>K.group({hide:()=>true,
    box(F,-dw+.02,-.05,z,dw-.02,0,z+.15,cc,16);box(F,-dw+.02,-.065,z+.14,dw-.02,-.04,z+.18,mulc(cc,.75),16);for(let k=0;k<3;k++)if(hsh(j,k+7)<.25*dirt+.04){const u=-dw+.3+4.4*hsh(j,k);box(F,u,-.052,z+.02,u+.2+.3*hsh(k,j),-.051,z+.12,[.30,.27,.22],16)}}
   box(F,-dw+.02,-.07,0,dw-.02,.02,.06,RUBBER,16);box(F,-.3,-.12,.55,.3,-.05,.6,DARK_,16);box(F,-dw+.02,-.07,.06,dw-.02,-.05,.12,[.36,.36,.36],16)});
  // the lift's carriages and four arms with their rubber pads, which rise with the car
- g('arms',()=>{for(const e of [-1,1]){box(F,e*1.6-.24,-.36,-.1,e*1.6+.24,.36,.5,[.74,.13,.10],16);for(const v of [-1.25,1.25]){box(F,e*1.6-.1,v-.08,0,e*.45,v+.08,.1,[.40,.42,.45],16);box(F,e*1.0-.1,(v>0?1:-1)*.2,0,e*1.0+.1,v,.1,[.40,.42,.45],16);post(F(e*.6,v,.1),F(e*.6,v,.18),.09,RUBBER,10)}}});
+ g('arms',()=>{if(typeof gdArms==='function')return gdArms(F);for(const e of [-1,1]){box(F,e*1.6-.24,-.36,-.1,e*1.6+.24,.36,.5,[.74,.13,.10],16);for(const v of [-1.25,1.25]){box(F,e*1.6-.1,v-.08,0,e*.45,v+.08,.1,[.40,.42,.45],16);box(F,e*1.0-.1,(v>0?1:-1)*.2,0,e*1.0+.1,v,.1,[.40,.42,.45],16);post(F(e*.6,v,.1),F(e*.6,v,.18),.09,RUBBER,10)}}});
  // a cone: orange, a white band, a black foot
  for(const c of CONES)g('cone'+c.i,()=>{box(F,-.2,-.2,0,.2,.2,.03,[.15,.15,.15],5);post(F(0,0,.03),F(0,0,.32),.15,[1.45,.42,.05],10,.08,5);post(F(0,0,.32),F(0,0,.42),.08,[1.3,1.3,1.3],10,.06,5);post(F(0,0,.42),F(0,0,.58),.06,[1.45,.42,.05],10,.02,5)});
  // the cassette: a dark shell 10 x 6.4 cm, the label and the window on top
@@ -293,7 +300,7 @@ function pieces(S,u){const cs=chunks.filter(c=>c.piece&&PIECES[c.piece]&&PIECES[
  for(const c of cs){gl.uniformMatrix4fv(u.mdl,false,PIECES[c.piece].M);gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
  gl.uniformMatrix4fv(u.mdl,false,I)}
 // where the pieces are now
-function piecesPlace(t){
+function piecesPlace(t){if(typeof floatsPlace==='function')floatsPlace(t);   // w4-boatyards: the moored boats bob, the gulls circle (boatyard.js)
  const d=GA.door,h=heading(d)+PI/2;PIECES.door.M=mm(tr(wp(d,GA.x[0]-.18,DOOR.up*GA.doorH*.97)),rz(-h));
  PIECES.arms.M=mm(tr(wp(...GA.lift,LIFT.up*1.75+.05)),rz(-heading(GA.lift[0])-PI/2));
  for(const c of CONES){const P=PIECES['cone'+c.i];if(!c.hit){P.M=tr(wp(c.s,c.x,0));continue}

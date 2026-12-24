@@ -36,7 +36,7 @@ function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cutDoors();
  forecourt();summit();summitHall();street();gates();forkStub();turnouts();farmSites();piecesBuild();gullBuild();step('places');
- K.group({far:1500},()=>{pave(roadStart+2,roadEnd-2);verges(roadStart+2,roadEnd-2)});furniture();step('road');
+ K.group({far:1500},()=>{pave(roadStart+2,min(roadEnd-2,CAPHEAD.p+3));verges(roadStart+2,min(roadEnd-2,CAPHEAD.p+3))});furniture();step('road');
  // w3-mountain: the road's own sides (slopes.js): rock cuts, walls under the hairpins, turnouts, chaparral and oaks, redwood pockets, the telephone line, School Hill's floor
  cutFaces();outWalls();turnoutsBuild();summitHallBuild();chaparral();poles();understory();roadDress();outcrops();farmBuild();farWalls();summitGrounds();summitGarden();step('slopes, pockets '+chaparral.pockets);
  terrain();step('terrain');country();step('country '+country.trees);far();step('far');

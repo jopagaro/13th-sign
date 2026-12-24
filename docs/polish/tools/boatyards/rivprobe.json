@@ -1,0 +1,9 @@
+[{"name":"rp","url":"routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry","settle":3000,"actions":[
+["hidehud"],
+["rcam",1990,[1975,0,3],[2010,0,1.5],62],["shot","2000-road"],
+["rcam",1990,[1990,-30,25],[2005,0,0],62],["shot","2000-high"],
+["rcam",1300,[1290,-3,2.4],[1320,12,2],62],["shot","farm-wall"],
+["rcam",1300,[1260,-40,30],[1310,40,0],62],["shot","farm-high"],
+["rcam",700,[690,-3,2.4],[720,12,1.5],62],["shot","shore-wall"],
+["rcam",1500,[1400,-80,60],[1480,80,0],62],["shot","hale-overview"]
+]}]

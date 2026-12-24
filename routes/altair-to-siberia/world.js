@@ -53,7 +53,7 @@ void main(){int q=int(c.a);lf=q/64;k=q-lf*64;vec3 p=lf>0?(mv[lf]*vec4(a,1.)).xyz
 in vec2 v;in vec3 w,co,rel;flat in int k,lf;in float hz;
 precision highp sampler2DArray;
 uniform sampler2D road,forest,sig,mirA,mirB;uniform float sph[5],bell;uniform vec2 res;uniform sampler2DArray walls;
-uniform vec3 eye,fogc;uniform vec4 car,bike;uniform float brake,time,refl,far;
+uniform vec3 eye,fogc;uniform vec4 car,bike;uniform float brake,time,refl,far,wx;
 out vec4 frag;
 const float IX[5]=float[5](${crossings.map(c=>c.toFixed(1)).join(',')});
 float sq(float a){return a*a;}
@@ -134,6 +134,8 @@ if(k==1){
  float gut=smoothstep(kw-1.15,kw-.1,abs(x))*(1.-inter);
  float wtr=max(max(0.,(u*.78+grain*.22-.53)*3.)*(1.-.85*zFw),gut*(.25+.7*u));
  float drip=zFw*smoothstep(.71,.8,texture(road,w.xy*.05).r);wtr=max(wtr,drip);
+ // w3-links: the rain Aries ended in. The road leaves the pier soaked, puddles in every dip (Aries' own measure), and dries by the docks (WX)
+ wtr=max(wtr,wx*(1.-.85*zFw)*mix(.36,1.,smoothstep(.5,.66,u*.85+grain*.25)));
  float rou=.40+.61*u+.22*grain+.18*b;
  float reflectance=.31+wtr*.79;
  vec3 albedo=mix(vec3(.128,.15,.192),vec3(.152,.147,.15),max(zOld*.7,zIn));
@@ -142,6 +144,12 @@ if(k==1){
  float patchn=texture(road,vec2(x*.07+3.,y*.021)).r;albedo*=1.-.22*(zOld+zIn)*smoothstep(.55,.6,patchn);
  albedo*=1.-.3*gut;
  float wd=max(.012,fwidth(x)),wy=max(.012,fwidth(y));
+ // night-streets: on every street, utility cuts patched darker, crack-sealing, the lane joint's tar seam, drain grates along the gutters
+ {float ax=abs(x),hy=fract(sin(floor(y/97.)*7.31)*91.7);
+  vec2 cut=vec2(x-1.8+3.6*step(.5,hy),mod(y,97.)-40.);albedo*=1.-.2*step(abs(cut.x),1.05)*step(abs(cut.y),3.6+2.*hy)*step(.3,hy)*(1.-zBr);
+  float seam=abs(x+.2+.1*sin(y*.23)+.04*sin(y*1.7));albedo*=1.-.36*(1.-smoothstep(.012,.03+wd,seam))*step(.35,fract(hy*13.7))*(1.-zBr);
+  float crk=abs(fract(y*.11+.35*sin(x*.9+y*.05))-.5);albedo*=1.-.28*(1.-smoothstep(.008,.026+wy,crk))*step(.6,texture(road,vec2(x*.05,y*.02)).r)*step(ax,kw-.6)*(1.-zBr);
+  vec2 dr=vec2(ax-(kw-.32),mod(y+7.,38.)-19.);float dg=step(abs(dr.x),.17)*step(abs(dr.y),.46)*(1.-inter)*(1.-zBr);albedo*=1.-dg*(.4+.5*step(.5,fract(dr.y*9.)));}
  float paint=1.-smoothstep(.052-wd*.4,.061+wd,abs(abs(x)-.123));
  float shed=${STORY?'1.-step(-9.5,y)':'0.'};paint*=1.-shed;wtr*=1.-shed;reflectance=mix(reflectance,.25,shed);albedo=mix(albedo,vec3(.16,.15,.14),shed);   // the pier shed's floor: no paint, dry
  float dash=step(mod(y,9.),3.2)*(1.-smoothstep(.05,.07+wd,abs(abs(x)-2.95)))*zDt*(1.-shed);
@@ -186,7 +194,7 @@ if(k==1){
  // light baked from signs, windows and lanterns
  col+=co*(albedo*rou*1.7+reflectance*.07);
  col+=wash*reflectance*.085*inX;
- if(refl<=0.)col+=wetLook(wtr,grain,d)*(1.-.5*zBr);
+ if(refl<=0.)col=col*(1.-.28*wx)+wetLook(wtr,grain,d)*(1.-.5*zBr)*(1.+.9*wx)+wx*wtr*vec3(.018,.022,.034)*(1.-zFw);   // w3-links: soaked asphalt is darker and gives back more
  vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
  D.x-=car.z*D.y;E.x-=bike.z*E.y;
  col+=vec3(1.,.929,.736)*cone(D)*car.w*(.13+.31*u+.19*wtr);
@@ -523,6 +531,7 @@ const CITYMASK=(()=>{
  const own=s=>s>800&&s<930||s>1000&&s<1325||s>1360&&s<2270||s>3540;   // stretches with houses of this road's own (not under Keep Up's ramp, nor on Vallejo)
  const boxes=[[-100,-48,4690,4886],[-140,-4,4880,4950],[-62,-20,4850,4886]];   // the last: Keep Up's sea wall and promenade where the shed's quay meets the shore
  const keep=(x,y)=>{
+  if(NSD_SHORE.cut(x,y))return false;   // night-streets (../aries/nightdress.js): the bluff's first face where the shore road's pieces stand
   for(const [x0,x1,y0,y1] of boxes)if(x>x0&&x<x1&&y>y0&&y<y1)return false;
   const [u,v]=lap(x,y);
   if(u>-175&&u<175&&v>-281&&v<430)return false;
@@ -568,6 +577,9 @@ function signs(){
 }
 let wallTex=null;
 // The air: clear along the shore and up Ramp Street (the bridge and the city stand round it), thicker in the Old Quarter, fog at the canal and the docks
+// w3-links (23 Dec): the weather. Aries, at 12:10, is wet under heavy cloud; Siberia's door at about 1:00 is dry under the moon. WX is 1 out of the
+// pier shed (Aries' wet road and Aries' sky), the cloud breaking over the Old Quarter, the roads dry and the sky clear by Warehouse Row.
+const WX=s=>1-sm(1300,3950,s);
 const fogOf=s=>{
  const d=sm(3400,3640,s),e=sm(3880,4200,s),f=sm(4200,4400,s);
  return {far:mix(mix(420,300,sm(2200,2400,s)),mix(190,130,f*.6+e*.4),max(d*.5,e)),c:lerp(lerp([.078,.097,.16],[.1,.095,.105],d),[.135,.108,.088],e)}
@@ -584,7 +596,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const ready_=refl=>{const u=use(envPr,['road','forest','sig']);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.uniform1i(u.walls,3);
   [mirrorA,mirrorB].forEach((m,i)=>{gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(gl.TEXTURE_2D,refl?textures.road:m.t)});gl.uniform1i(u.mirA,4);gl.uniform1i(u.mirB,5);gl.activeTexture(gl.TEXTURE0);
   gl.uniform4f(u.car,x,s,yaw,1);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,brake);gl.uniform2f(u.res,scene.width,scene.height);gl.uniformMatrix4fv(u['mv[0]'],false,moveBuf);gl.uniform1fv(u['sph[0]'],lifeOf(r).sig);
-  gl.uniform1f(u.bell,lifeOf(r).bell);gl.uniform1f(u.time,clockNow);gl.uniform1f(u.far,fogNow.far);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.refl,refl)};
+  gl.uniform1f(u.bell,lifeOf(r).bell);gl.uniform1f(u.wx,WX(eyeRoad));gl.uniform1f(u.time,clockNow);gl.uniform1f(u.far,fogNow.far);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.refl,refl)};
  mirrorStreet(()=>{ready_(1);run(vis.filter(c=>!c.far&&c.lo<s+230&&c.lo+CHUNK>s-12),'o')});
  ACITY.draw(VP,eye,[0,max(380,fogNow.far*1.7),...fogNow.c],t,0,[scene.width,scene.height],mirrorA.t);   // Keep Up's city (buildRoad)
  if(typeof FARWORLD==='object')FARWORLD.page('altair-to-siberia',{skip:{bridge:1,bld:1},light:{preset:'night',hazeA:fogNow.c,hazeS:fogNow.c}});   // w3-farworld: the far world beyond Keep Up's city
@@ -614,14 +626,29 @@ function mirrorStreet(draw){
 }
 let clockNow=0,viewBack=90;
 // Sky: the painted cloud sheet above, the glow of the city along the horizon.
-const skyFold=program(full,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t,fogc;out vec4 frag;
+const skyFold=program(full,`in vec2 uv;uniform sampler2D bay;uniform vec3 f,r,t,fogc;uniform float wx;out vec4 frag;
+// w3-links: Aries' sky (../aries/world.js SKYFN, the same function), the heavy cloud the race ended under, the moon dimmed behind it
+vec3 night(vec3 d,sampler2D bay,float lod){
+ float z=max(d.z,0.),az=atan(d.x,d.y)/6.28318+.53;
+ float u=abs(fract(az)*2.-1.)*.8+.02;
+ vec3 c=textureLod(bay,vec2(u,max(.015,.275-.36*z)),lod).rgb;
+ c=mix(c*c*1.15,c*.5,.45);
+ float city=.35+.65*clamp(-d.x*.8+.35,0.,1.);
+ vec3 low=vec3(.050,.062,.112)+vec3(.200,.112,.060)*city;
+ c=mix(c*1.05,low,exp(-z*(5.2)));
+ float m=dot(d,vec3(.760,.556,.337)),cl=clamp(1.25-c.b*2.4,.35,1.);
+ return c+vec3(.80,.86,1.)*(smoothstep(.99987,.99994,m)*1.25+pow(max(m,0.),2600.)*.40+pow(max(m,0.),220.)*.16+pow(max(m,0.),24.)*.05)*cl;
+}
 void main(){vec2 k=uv*2.-1.;vec3 d=normalize(f+r*k.x+t*k.y);float x=fract(.3+atan(d.x,d.y)/6.28318);
  vec3 c=textureLod(bay,vec2(x*.9+.05,clamp(.33-d.z*.52,.01,.33)),1.).rgb*vec3(.62,.6,.7);
  float low=1.-smoothstep(.02,.5,d.z);
- c=mix(c,fogc*1.25+vec3(.03,.014,.0),low*low);frag=vec4(c,1.);}`);
+ c=mix(c,fogc*1.25+vec3(.03,.014,.0),low*low);
+ // the cloud breaks from the west first (a ragged edge in the cloud's own brightness), then goes
+ vec3 a=night(d,bay,1.);float n=dot(a,vec3(.3,.5,.2)),br=smoothstep(.15,.85,wx+(n-.1)*1.5*(1.-abs(wx*2.-1.)));
+ frag=vec4(mix(c,a,br),1.);}`);
 function nightSky(s){
  gl.disable(gl.DEPTH_TEST);let u=use(skyFold,['bay']);
- gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform3fv(u.fogc,fogNow.c);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)
+ gl.uniform3fv(u.f,mul(fwd,focus));gl.uniform3fv(u.r,mul(right,16/9));gl.uniform3fv(u.t,topV);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.wx,WX(s));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)
 }
 // ---------- parked cars and people ----------
 // Everything that stands still is handed to the kit's own vehicle drawing: articulated cars from wt-game/cars, the town car and

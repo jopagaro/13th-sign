@@ -67,7 +67,7 @@ function drawPeople(t,S){
  const see=(p,far)=>{const e=sub(p,eye),d=hypot(...e);if(d>far||!S&&(dot(e,fwd)<-2||abs(dot(e,right))>dot(e,fwd)*16/9/focus+2))return 0;return d||.01};
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),d=see(o,S?min(70,S.half+14):170);if(!d)continue;
   const M=mm(tr(o),rz(-yawOf(p))),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push(['stand',0,1]);
-  RIDER.stand(p.model,M,NOAIR,{d:S?99:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});p.M=M}
+  ACT.stand(p,M,NOAIR,{d:S?99:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});p.M=M}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  // the clipboard: in Conrad's hand while he has it (in front of him at the height of a hand held out), in Eli's while he initials it
  const c=W.conrad,e=W.eli;PIECES.clip.on=0;PIECES.pen.on=0;
  const holder=FORM.with==='eli'?e:FORM.with==='conrad'?c:null;

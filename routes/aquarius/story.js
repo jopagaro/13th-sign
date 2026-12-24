@@ -64,7 +64,7 @@ function carStep(c,h,a,ok){
 // the car's four corners and middle, in (s, x)
 const corners=(s,x,a)=>[[0,0],[1.0,2.2],[-1.0,2.2],[1.0,-2.2],[-1.0,-2.2]].map(([u,v])=>[s+v*cos(a)-u*sin(a),x+v*sin(a)+u*cos(a)]);
 const inGarage=(s,x,m=0)=>s>GA.s[0]-m&&s<GA.s[1]+m&&x<GA.x[0]+m&&x>GA.x[1]-m;
-const yardBad=(cs,cx)=>cx<-43.2||cx<-7.4&&inGarage(cs,cx,.2)||cs>-80&&cs<-74.6&&cx<-9.6&&cx>-12.4||cs>-77.4&&cs<-74.6&&cx<-14.2&&cx>-15.6||cs>-53.4&&cs<-47.4&&cx<-18.6&&cx>-21.4||cs>-53.5&&cs<-51.8&&cx<-12.4&&cx>-13.6||cs>-41&&cs<14&&cx<-22.4||cs>-67.6&&cs<-66&&cx<-12.3&&cx>-13.6;
+const yardBad=(cs,cx)=>cx<-43.2||cx<-7.4&&inGarage(cs,cx,.2)||cs>-80&&cs<-74.6&&cx<-9.6&&cx>-13.8||cs>-77.4&&cs<-74.6&&cx<-14.2&&cx>-15.6||cs>-53.4&&cs<-47.4&&cx<-18.6&&cx>-21.4||cs>-53.5&&cs<-51.8&&cx<-12.4&&cx>-13.6||cs>-41&&cs<14&&cx<-22.4||cs>-67.6&&cs<-66&&cx<-12.3&&cx>-13.6||typeof bldBad==='function'&&bldBad(cs,cx);   // boatyard-buildings: buildings.js
 function yardOK(s,x,a){for(const [cs,cx] of corners(s,x,a))if(cx>7.4||cs<-158||cs>18||yardBad(cs,cx))return false;return true}
 function streetOK(s,x,a){for(const [cs,cx] of corners(s,x,a)){const yard=cs>-158&&cs<18;if(cx>7.4||!yard&&cx<-7.4||yard&&yardBad(cs,cx))return false}return true}
 // motion-cars: the front wheels show the lock that turns the car (c.steer is in radians; the kit's unit is 0.23 rad: it showed 37 % of it),
@@ -208,7 +208,7 @@ function begin(id){
 // in from the corner: past the sheds, the cones on the left, to the front of the garage. Close to it the car parks itself
 function driveStep(h){
  if(!W.parking){carStep(CAR,h,CAR.s<-1200?{...action,gas:action.gas||CAR.v<9?1:0}:action,streetOK);showCar(CAR);
-  if(CAR.s>-104&&CAR.s<-60&&CAR.x<-2.5||CAR.s>-82&&CAR.s<-55){W.parking=1;carPath([[CAR.s,CAR.x],[GA.park[0]-6,GA.park[1]+.5],GA.park],6,0,'eliday').then(parked)}
+  if(CAR.s>-104&&CAR.s<-60&&CAR.x<-2.5||CAR.s>-82&&CAR.s<-55){W.parking=1;carPath([[CAR.s,CAR.x],[GA.park[0]-6,GA.park[1]+1.5],GA.park],6,0,'eliday').then(parked)}   // motion-cars (wave 3): in by a metre wider of the two V-Rods behind the place (x +1.5, was +.5): from close in, the old line's side crossed them by up to 0.8 m
   // motion-cars: past the place: he stops, and backs into it (it used to loop round ahead and spin the last of the way on the spot)
   if(CAR.s>-62&&!W.parking){W.parking=1;const d=max(1.5,CAR.v*CAR.v/5+.8),e=[CAR.s+cos(CAR.a)*d,CAR.x+sin(CAR.a)*d];
    carPath(null,0,0,'eliday',[{pts:[[CAR.s,CAR.x],e],top:max(1,CAR.v),brake:2.5,pause:.8},{pts:[e,[GA.park[0],GA.park[1]]],back:true,end:0,top:1.6,brake:1,acc:.9,from:false}]).then(parked)}
@@ -392,7 +392,7 @@ function walkCam(){
   if(e.look&&e.look.pos){const L=e.look.pos,a=W.camA,cs=e.s-cos(a+.7)*3.0,cx=e.x-sin(a+.7)*3.0;return {pos:cw(cs,cx,1.75),look:[mix(posOf(e)[0],L[0],.6),mix(posOf(e)[1],L[1],.6),YZ+1.2],f:42}}}
  W.tA=undefined;
  const A_=W.camA,d=[cos(A_),sin(A_)];let D=(run?4.6:3.9)-(e.sitting?.6:0);
- for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
+ for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}D=camEase(e,d,D,open,{v:e.v,eye:(s,x)=>open(s,x)&&clearLine([s,x],[e.s,e.x])});   // motion-eli: eased in, not snapped (walker.js camEase)
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;return {pos:cw(cs,cx,1.85-low),look:cw(e.x===e.x?e.s+d[0]*2.2:0,e.x+d[1]*2.2,1.15-low*.8),f:44}}
 // behind the 911, low; it turns after the car's heading
 function carCam(){const c=CAR,H=heading(c.s)+c.a,P=at(c.s,c.x,0);W.cH=W.cH===undefined?H:W.cH+wrap(H-W.cH)*min(1,.06+abs(c.v)*.004);const f=[sin(W.cH),cos(W.cH)],D=W.ph==='cones'?8.2:7.0;

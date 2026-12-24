@@ -18,7 +18,13 @@ const STORY=(()=>{
 const W={ph:STORY?'none':'race',t:0,eli:null,valet:null,talking:false,busy:false,camA:PI/2,cam:null,camFrom:null,blend:1,lastCam:null,prompt:'',act:null,said:{}};
 const byName=n=>({ELI:W.eli,VALET:W.valet})[n];
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
-const until=(f,ms)=>new Promise(res=>{const t0=W.t,k=setInterval(()=>{if(f()||W.t-t0>ms/1000){clearInterval(k);res()}},30)});
+// motion-npc (wave 3): until() polls once per game step (untilTick, from raceStep, on the game clock W.t), no longer on a 30 ms real-time timer
+// (that made the story's beats, and with them Eli's camera turn and everyone's walks, land on a different frame from run to run). A stand-in
+// timer still polls if the game's step has stopped for 2 s (a menu, a hidden tab). Was: setInterval(() => { if (f() || W.t - t0 > ms/1000) ... }, 30)
+const UNTILQ=[];let UNTILW=0;
+function untilTick(step){if(step)UNTILW=performance.now();for(let i=0;i<UNTILQ.length;i++){const q=UNTILQ[i];let ok=false;try{ok=q.f()||W.t-q.t0>q.ms}catch(e){}if(ok){UNTILQ.splice(i--,1);q.res()}}}
+setInterval(()=>{if(UNTILQ.length&&performance.now()-UNTILW>2000)untilTick(0)},250);
+const until=(f,ms)=>new Promise(res=>UNTILQ.push({f,ms:ms/1000,t0:W.t,res}));
 function objective(t){if(STORY)STORY.S.mission.objective(t||null)}
 // a conversation: everybody in it looks at whoever speaks
 function talk(id,opts={}){
@@ -130,7 +136,7 @@ function hooks(){
  // while the Porsche's door is open the rig is drawn without it (rigDoors() in people.js)
  pose=(...a)=>{rigDoors();pose0(...a)};
  raceStep=(r,h,a)=>{
-  W.t+=h;
+  W.t+=h;untilTick(1);   // motion-npc (wave 3): the story's until() on the game clock
   if(W.ph==='race'){step0(r,h,a);return}
   if(W.ph==='none')return;
   r.end=0;doorStep(h);doorsStep(h);
@@ -184,7 +190,7 @@ function walkCam(){
   return {pos:at(cs,cx,zAt(cs,cx)+1.72),look:at(m[0],m[1],gz+1.42),f:40}}
  W.tA=undefined;
  const A_=W.camA,d=[cos(A_),sin(A_)];let D=3.9;
- for(;D>1.2;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
+ for(;D>1.2;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx))break}D=camEase(e,d,D,open,{min:1.2,v:e.v});   // motion-eli: eased in, not snapped (walker.js camEase)
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;
  return {pos:at(cs,cx,gz+1.85),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,gz+1.2),f:44}}
 // in at the door: from behind him to the house page's own first picture

@@ -55,6 +55,15 @@ bx(-DW-.06,-.12,3.5,DW+.06,0,3.68,FST,.92,0);bx(-DW-.06,-.12,7.1,DW+.06,0,7.26,F
 for(let x=-59.8;x<60;x+=.42)bx(x,-.44,10.62,x+.2,-.3,10.75,FST,1,0);
 // the valet's stand, at the kerb east of the canopy
 bx(3.15,-3.7,0,3.65,-3.35,1.05,WLQ,0);bx(3.1,-3.75,1.05,3.7,-3.3,1.1,SILV,0);solid(3.15,-3.7,3.65,-3.35);
+// (w3-mountain, polish) the valet's stand dressed: a black lacquer podium face with a brass rail, the key box on a post behind it with its tags,
+// a small brass reading lamp on the top; the house's planters along the front either side of the bay trees, long black boxes of clipped box
+// hedge with white flowers at their feet; a brass plate with the number by the door, lit
+bx(3.12,-3.73,.08,3.68,-3.70,1.0,CER,1,.5);tube([[3.12,-3.75,.95],[3.68,-3.75,.95]],.014,BRS,{sides:6});tube([[3.12,-3.75,.15],[3.68,-3.75,.15]],.014,BRS,{sides:6});
+{const x=3.95,y=-3.2;tube([[x,y,0],[x,y,1.25]],.03,SILV,{sides:6});bx(x-.22,y-.06,1.25,x+.22,y+.06,1.75,CER,1,.5);for(let i=0;i<10;i++){const u=x-.17+(i%5)*.085,z=1.62-floor(i/5)*.22;bx(u-.012,y-.075,z-.06,u+.012,y-.065,z,BRS,0)}}
+{const x=3.55,y=-3.42;tube([[x,y,1.1],[x,y,1.32],[x,y-.12,1.4]],.008,BRS,{sides:5});lathe(x,y-.14,[[0,1.36],[.05,1.38],[.03,1.44],[0,1.45]],BRS,{seg:8});glow([x,y-.14,1.36],.12,[1,.80,.55])}
+for(const s_ of [-1,1])for(const [u0,u1] of [[3.4,7.6],[8.4,12.6]]){const a=s_*u0,b=s_*u1,x0=min(a,b),x1=max(a,b);bx(x0,-.95,0,x1,-.2,.55,CER,1,.5);bx(x0-.03,-.98,.55,x1+.03,-.17,.6,SILV,0);
+ for(let x=x0+.35;x<x1-.2;x+=.62)blob(x,-.58,.86,.38,.34,.32,PAINT,{u:8,v:.08,nu:10,nv:8});for(let x=x0+.2;x<x1;x+=.31)blob(x,-.86,.64,.07,.05,.05,WLQ,{nu:5,nv:4});solid(x0,-.95,x1,-.2)}
+{const x=-1.95;bx(x-.16,-.03,1.55,x+.16,0,1.85,BRS,0);glow([x,-.12,1.95],.18,[1,.85,.6])}
 // street lamps on both pavements, sodium-warm, and the city across the road: dark fronts with lit windows, the sky above them
 function standard(x,y){C_(x,y,0,4.6,.06,.045,SILV);tube([[x,y,4.6],[x,y+(y<-10?.9:-.9),4.85]],.04,SILV,{sides:6});const hy=y+(y<-10?.9:-.9);bx(x-.18,hy-.12,4.72,x+.18,hy+.12,4.82,SILV,0);bx(x-.15,hy-.09,4.69,x+.15,hy+.09,4.72,LIT,0);
  lamp([x,hy,4.55],4.2,SODIUM,{p:[x,hy,4.62],r:.9},0,20)}

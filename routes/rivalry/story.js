@@ -126,14 +126,19 @@ async function beat(id){
 
 // ----- out to the line: front first, each into its place on the grid (ROUTE grid), the Porsche last; Charlie and Sebastian wait at the kerb -----
 function toGrid(){
- const order=['fitz','hollis','tripp','darius','julian'];W.ph='grid';W.gt=0;W.camFrom={...W.lastCam};W.blend=0;W.shot=null;
+ // motion-cars (wave 3): the front row first (Julian, Tripp: their slots are beyond Fitz's and Hollis's in the same lanes, and they used to drive
+ // through those cars parked on them), each backing 1.2 m off the car ahead at the kerb before it pulls out on a fuller lock; the second row
+ // from 7.5 s, then Darius, then the Porsche. The overlap sweep: up to 1.8 m before, none now (docs/motion/tools/overlap/riv-grid.mjs)
+ const order=['julian','tripp','hollis','fitz','darius'],GO=i=>i<2?.6+i*1.3:7.5+(i-2)*1.3;W.ph='grid';W.gt=0;W.camFrom={...W.lastCam};W.blend=0;W.shot=null;
  // motion-cars: the same lines, each car driven along its own as a car (people.js carGo/carMove, routes/shared/carpath.js): out of the kerb with
  // its front wheels on the lock the line needs, its heading only from where it rolls, the wheels rolled by the distance, brake lamps as it stops
  // on its grid slot facing up the road; the Porsche likewise (its wheels: the kit's, by the distance it really goes)
  // (Fitz, nearest the grid, has no room for the long line: its fourth point went back down the road and the car looped on the spot; his is a
  // plain S out of the kerb onto his slot)
- order.forEach((k,i)=>{const c=CARS[k],g=RT.opponents[OPP[k]].g,s0=c.s,x0=c.x;c.v=0;carGo(c,[{pts:g[0]-8>s0+7?[[s0,x0],[s0+2.5,x0+.5],[s0+6,x0+2.2],[min(g[0]-8,s0+12),mix(x0,g[1],.8)],[g[0]-3,g[1]],[g[0],g[1]]]:[[s0,x0],[s0+3,x0+.6],[s0+6.5,x0+3.2],[g[0],g[1]]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{holdBrake:.8});c.path=c.mv;c.d=0;c.go=.6+i*1.3});
- const p0=[r.s,r.x];W.me={M:CARPATH.manoeuvre([{pts:[p0,[p0[0]+2.5,p0[1]-.5],[p0[0]+7,p0[1]-2.6],[-3,RT.startX+.1],[0,RT.startX]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{s:r.s,x:r.x,a:r.yaw||0,v:0}),go:.6+order.length*1.3+.4}}
+ order.forEach((k,i)=>{const c=CARS[k],g=RT.opponents[OPP[k]].g,s0=c.s,x0=c.x;c.v=0;
+  if(i<2){const b=s0-1.2;carGo(c,[{pts:[[s0,x0],[b,x0]],back:true,end:0,top:.8,brake:.8,acc:.8,pause:.4},{pts:[[b,x0],[b+2.2,x0+.7],[b+5,x0+2.4],[b+9,x0+4.3],[g[0]-8,g[1]],[g[0]-3,g[1]],[g[0],g[1]]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0,from:false}],{holdBrake:.8});c.path=c.mv;c.d=0;c.go=GO(i);return}   // motion-cars (wave 3)
+  carGo(c,[{pts:g[0]-8>s0+7?[[s0,x0],[s0+2.5,x0+.5],[s0+6,x0+2.2],[min(g[0]-8,s0+12),mix(x0,g[1],.8)],[g[0]-3,g[1]],[g[0],g[1]]]:[[s0,x0],[s0+3,x0+.6],[s0+6.5,x0+3.2],[g[0],g[1]]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{holdBrake:.8});c.path=c.mv;c.d=0;c.go=GO(i)});
+ const p0=[r.s,r.x];W.me={M:CARPATH.manoeuvre([{pts:[p0,[p0[0]+2.5,p0[1]-.5],[p0[0]+7,p0[1]-2.6],[-3,RT.startX+.1],[0,RT.startX]],top:6,acc:2.2,brake:2.2,lat:2.4,end:0}],{s:r.s,x:r.x,a:r.yaw||0,v:0},{self:r,size:[4.25,1.78]}),go:GO(order.length)+.4}}
 function gridStep(h){
  W.gt+=h;let all=true;
  for(const k in OPP){const c=CARS[k];if(!c.path)continue;if(W.gt<c.go){all=false;continue}const M=carMove(c,h);if(M.done&&M.t>.4)c.path=null;else all=false}
@@ -198,6 +203,10 @@ function arrive(){
  // a car a long way back (Fitz, out of his hedge) comes on from just out of sight below the line: the camera is behind the Porsche, looking up the avenue
  for(const q of list)if(q.k!=='me'&&q.s<M.fin-150){q.s=M.fin-150;q.x=1.5;q.v=max(q.v,20)}
  list.sort((a,b)=>b.s-a.s);let L=1,R=0;
+ // motion-cars (wave 3): which of ours parks where is as before (the Porsche the first place, the others in the order they come); a place whose
+ // neighbour behind is already taken when it gets there (that car came first) is reversed into, as a driver parks between two cars: on past it
+ // a car's length, stop, and back in. Forwards on an S its tail swept across the parked car's nose (the overlap sweep: 0.5-1.8 m)
+ {let l=1;for(const q of list)q.slot=q.ours?(q.k==='me'?0:l++):-1;for(const q of list)if(q.slot>0){const b=list.find(o=>o.ours&&o.slot===q.slot-1);q.rev=!!b&&list.indexOf(b)<list.indexOf(q)}}
  for(const q of list){const spot=q.ours?[TOP.left[q.k==='me'?0:L++],TOP.lx]:[TOP.out[R++],TOP.ox];
   const pts=[[q.s,q.x]],run=spot[0]-q.s;
   if(q.ours){if(run>40)pts.push([q.s+run*.45,q.x*.4]);pts.push([spot[0]-9,-.3]);pts.push([spot[0]-3,spot[1]*.85])}
@@ -209,9 +218,11 @@ function arrive(){
   const v=max(q.v,6),rn=max(8,spot[0]-q.s),leg={pts,top:24,brake:4.5,hard:clamp(v*v/(2*max(6,rn-6))*1.1,6,13),lat:3.2,end:0};
   // motion-cars: a place too near to stop for at this speed (the Regents' places outside the gates are 5-20 m past the line, the cars come over
   // it at 20 m/s): it brakes hard (8 m/s^2) on past it along its own side of the road, stops, and backs straight into it (it used to stop dead)
-  const D=v*v/16+v*.35+2,legs=v*v/(2*max(6,rn-6))*1.1>9?[{pts:[[q.s,q.x],[q.s+D*.55,mix(q.x,spot[1],.7)],[q.s+D,spot[1]]],top:24,brake:8,hard:9,lat:3.2,end:0,pause:.7},
+  const D=v*v/16+v*.35+2,legs=q.rev?(()=>{const P=spot[0]+6.8,pr=[[q.s,q.x]];if(run>40)pr.push([q.s+run*.45,q.x*.4]);pr.push([spot[0]-6,-.5],[P,-.9]);const rP=max(8,P-q.s);
+    return [{pts:pr,top:24,brake:4.5,hard:clamp(v*v/(2*max(6,rP-6))*1.1,6,13),lat:3.2,end:0,pause:.7},{pts:[[P,-.9],[spot[0]+3.4,-2.1],spot],back:true,end:0,top:2.2,brake:1.2,acc:1,from:false}]})()   // motion-cars (wave 3): reversed in
+   :v*v/(2*max(6,rn-6))*1.1>9?[{pts:[[q.s,q.x],[q.s+D*.55,mix(q.x,spot[1],.7)],[q.s+D,spot[1]]],top:24,brake:8,hard:9,lat:3.2,end:0,pause:.7},
    {pts:[[q.s+D,spot[1]],[spot[0]+2,spot[1]],spot],back:true,end:0,top:3,brake:1.2,acc:1,from:false}]:[leg];
-  if(q.k==='me')W.me={M:CARPATH.manoeuvre(legs,{s:q.s,x:q.x,a:r.yaw||0,v})};
+  if(q.k==='me')W.me={M:CARPATH.manoeuvre(legs,{s:q.s,x:q.x,a:r.yaw||0,v},{self:r,size:[4.25,1.78]})};   // motion-cars (wave 3): self/size, it keeps clear
   else{const c=CARS[q.k],o=r.o[OPP[q.k]];Object.assign(c,{s:q.s,x:q.x,a:o.y||0,v,d:0,show:true,roll:1});carGo(c,legs);c.path=c.mv;o.s=-1e4;o.v=0}}
  // the drivers in their seats (the kit's are hidden with their cars), Brooks beside Tripp
  hideField();const P=W.P;for(const k in OPP){P[DRIVER[k]].hide=0;P[DRIVER[k]].car={c:CARS[k],side:'L'}}P.BROOKS.hide=0;P.BROOKS.car={c:CARS.tripp,side:'R'};
@@ -254,6 +265,10 @@ async function goIn(keys,extra={}){const P=W.P,lost=!W.won;keys=keys.slice().sor
  for(const k of keys)(async()=>{await wait(900*keys.indexOf(k));const c=CARS[k];
   if(k==='sebastian'&&lost){await getIn(P.SEBASTIAN,c,'B');await getIn(P.ASHBY,c,'L')}
   else{await getIn(P[DRIVER[k]],c);if(k==='tripp')await getIn(P.BROOKS,c,'R');if(extra[k])await getIn(P[extra[k][0]],c,extra[k][1])}
+  // motion-cars (wave 3): one with a car still standing ahead of it in the list (Hollis waiting for Ashby) goes once that one is on its way:
+  // Fitz's Aston drove out through Hollis's car standing in its line (the overlap sweep: 63 cm for 2.7 s)
+  const ahead=keys.slice(0,keys.indexOf(k)).map(q=>CARS[q]).filter(q=>q.s>c.s&&q.s-c.s<30&&abs(q.x-c.x)<4);
+  if(ahead.length)await until(()=>ahead.every(q=>q.show===false||q.leave&&(!q.path||q.mv&&q.mv.c&&q.mv.c.d>9)),20000);
   await wait(500);const s=c.s,x=c.x;c.v=0;carGo(c,[{pts:s<M.gate?[[s,x],[s+6,x*.6],[M.gate-3,.3],[M.gate+12,0],[M.gate+300,0]]:[[s,x],[s+7,x*.25],[s+20,0],[M.gate+300,0]],top:d=>d<16?4:14,acc:2.2,lat:2.6}]);c.path=c.mv;c.d=0;c.leave=1})()}   // motion-cars: driven away (carGo)
 // back down the hill to dinner, the Regents' three: each round on the bay road outside the gates; Ashby stays
 async function goOut(){const P=W.P;
@@ -261,8 +276,13 @@ async function goOut(){const P=W.P;
   // motion-cars: turned round as a driver turns a car in a road this wide (routes/shared/carpath.js threePoint): forward on full left lock
   // across the bay road, stop, a short shunt back on the right lock, then forward round on the left lock and away down the hill. It used to drive
   // a loop no car could steer (4 m across) with the wheels straight. In the room the old loop took, a little less of it (tools/carmotion2/tp.mjs)
-  await wait(400);c.v=0;const legs=CARPATH.threePoint({s:c.s,x:c.x,a:c.a||0},{side:-1,R:5.6,p1:1.1,p2:.3,out:4,top:6});legs[2].pts.push([c.s-20,-1.8],[M.gate-200,-1.8]);
-  legs[2].top=d=>d<14?5:14;carGo(c,legs,{holdBrake:.5});c.path=c.mv;c.d=0;c.leave=1})()}
+  // motion-cars (wave 3): one turns round at a time: the next waits (in the car) until the one before is round and 12 m on down the hill (their
+  // three-point turns, 2.2 s apart, crossed the road together and held each other up until one drove through the other)
+  const prev={hollis:'fitz',tripp:'hollis'}[k];if(prev)await until(()=>{const p=CARS[prev];return p.show===false||p.leave&&(!p.path||p.mv&&p.mv.i>=p.mv.legs.length-1&&p.mv.c&&p.mv.c.d>12)},25000);
+  // motion-cars (wave 3): first back straight along the kerb 4.5 m (the road behind is clear: the one before has gone), then the turn: from the
+  // place itself its first swing forward on full lock ran into the tail of the car parked ahead (the overlap sweep: 37 cm and 26 cm)
+  await wait(400);c.v=0;const bk=4.5,legs=CARPATH.threePoint({s:c.s-bk,x:c.x,a:c.a||0},{side:-1,R:5.6,p1:1.1,p2:.3,out:4,top:6});legs[2].pts.push([c.s-20,-1.8],[M.gate-200,-1.8]);
+  legs[2].top=d=>d<14?5:14;legs.unshift({pts:[[c.s,c.x],[c.s-bk,c.x]],back:true,end:c.a||0,top:.9,brake:.8,acc:.8,from:false});carGo(c,legs,{holdBrake:.5});c.path=c.mv;c.d=0;c.leave=1})()}
 function leaveStep(h){for(const c of Object.values(CARS)){if(!c.leave||!c.path)continue;const Mv=carMove(c,h);if(Mv.done||c.s<M.gate-160||c.s>M.gate+240){c.show=false;c.leave=0;c.path=null;for(const p of PEOPLE_ON)if(p.car&&p.car.c===c)p.hide=1}}}   // motion-cars: carMove
 async function veraGate(){const S=STORY&&STORY.S,P=W.P,e=P.ELI,v=P.VERA;W.busy=true;W.prompt='';objective('');e.aim=v;W.shot='vera';W.shotT=0;
  // the helmet goes on and the engine starts on the cue; after Eli's last question she rides off up the avenue, and the picture stays with him
@@ -300,6 +320,9 @@ function hooks(){
   else if(ph==='roll')v=rollCam();
   // the kit's fly-round before the start is not shown (it would cut): the camera stays behind the car until the lights, then eases into the chase view
   else if(ph==='race'&&STORY&&clock<22.4&&W.camFrom)v=clock<21?{...W.camFrom}:arcMix({...W.camFrom},{pos:args[0],look:args[1],f:args[2]},sm(21,22.4,clock));
+  // w4-boatyards: a blend never travels through the mountain. If the last picture was a long way off (the race stepped on without drawing, a skipped
+  // frame run), the camera starts where it is going; the arc between two cameras 300 m apart went under the land and showed it upside down from below
+  if(v&&W.blend<1&&W.camFrom&&hypot(W.camFrom.pos[0]-v.pos[0],W.camFrom.pos[1]-v.pos[1],W.camFrom.pos[2]-v.pos[2])>60)W.blend=1;
   if(v){if(W.blend<1&&W.camFrom)v=arcMix(W.camFrom,v,sm(0,1,W.blend));W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
  // on the grid, before the lights: the radio (road: rivalry, grid), over the held picture
@@ -379,7 +402,7 @@ function shotCam(){
 function open(s,x){return free(s,x,{ghost:1,s:1e9,x:1e9})}
 function walkCam(){
  const e=W.P.ELI,run=W.run&&e.v>2;if(e.v>.3)W.camA+=wrap(e.a-W.camA)*camK(.97*(1+e.v*.6));   // motion-player: per second, not per frame (camK)
- const A=W.camA,d=[cos(A),sin(A)];let D=run?4.6:3.9;for(;D>1.2;D-=.1){if(open(e.s-d[0]*D,e.x-d[1]*D))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
+ const A=W.camA,d=[cos(A),sin(A)];let D=run?4.6:3.9;for(;D>1.2;D-=.1){if(open(e.s-d[0]*D,e.x-d[1]*D))break}D=camEase(e,d,D,open,{min:1.2,v:e.v});   // motion-eli: eased in, not snapped (walker.js camEase)
  return {pos:at(e.s-d[0]*D,e.x-d[1]*D,1.85),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,1.15),f:44}}
 // in at the gates: behind the Porsche, as the chase camera was, as it slows and turns in
 function rollCam(){const c={pos:at(r.s-7.2,r.x*.85,2.2+.4*sm(20,4,r.v)),look:at(r.s+9,r.x*.5,1.0),f:46},L=W.rc||(W.rc={...c});L.pos=lerp(L.pos,c.pos,.12);L.look=lerp(L.look,c.look,.12);L.f=c.f;return {pos:L.pos.slice(),look:L.look.slice(),f:L.f}}

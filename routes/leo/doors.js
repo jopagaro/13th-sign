@@ -31,7 +31,7 @@ for(const k in DOORCUT){const D=DOORCUT[k];if(D.seam)D.rear=z=>seamY(D.seam,z)}
 const KIND={red:'e911',e911:'e911',v10:'v10',tourer:'tourer',aria:'aria',murci:'murci',fordgt:'fordgt',carreragt:'carreragt',slr:'slr',vanquish:'vanquish'};
 // where somebody stands to get in (behind the open door, by the gap), and where the walker's sit puts them in the driver's seat: x, y, how high.
 // The 911's is cancer's; the others are the 911's seat moved by each model's own `seat` (where the kit puts its driver)
-const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]},v10:{stand:[-1.32,-.3],seat:[-.39,.15,-.19]},tourer:{stand:[-1.3,-.3],seat:[-.39,.04,-.29]},aria:{stand:[-1.3,-.22],seat:[-.39,.13,-.3]},
+const INOUT={e911:{stand:[-1.2,-.25],seat:[-.338,.167,-.125]},v10:{stand:[-1.32,-.3],seat:[-.39,.15,-.19]},tourer:{stand:[-1.3,-.3],seat:[-.39,.04,-.29]},aria:{stand:[-1.3,-.22],seat:[-.39,.13,-.3]},
  murci:{stand:[-1.25,-.2],seat:[-.403,-.101,-.307]},fordgt:{stand:[-1.28,-.2],seat:[-.403,-.081,-.317]},carreragt:{stand:[-1.28,-.2],seat:[-.403,-.081,-.317]},slr:{stand:[-1.3,-.88],seat:[-.393,-.571,-.252]},vanquish:{stand:[-1.3,-.56],seat:[-.393,-.291,-.261]},
  // a motorcycle: from beside it on the left, a leg over, and sitting on its seat
  bike:{stand:[-.72,-.12],seat:[0,-.22,.36]}};

@@ -1,0 +1,10 @@
+[{"name":"ely-cake","url":"docs/motion/shots/build/seatbefore-elysium.html#alone&m=sunday&s=elysium-cake","wait":3000,
+ "setup":"(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();return [typeof SEAT, TWELVE.map(k=>k+':'+who[k].seated+':'+!!who[k].route).join(' ')]})()",
+ "warm":20,"n":540,
+ "cam":"window.__cam={eye:pol(.9,ringA(10.3)+Math.PI,1.75),at:pol(RING,ringA(10.3),.65),fov:1.2}",
+ "probe":"['alexander','conrad','naomi','marina','scarlett'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' h'+n.h.toFixed(2)+' '+n.clip+' '+(n.seated?'S':'')+(n.route?'r'+n.route.length:'')+(n.seatS&&n.seatS.job?n.seatS.job.ph:'')}).join(' | ')"},
+ {"name":"ely-cake","when":"after","url":"docs/motion/shots/build/seat-elysium.html#alone&m=sunday&s=elysium-cake","wait":3000,
+ "setup":"(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();return [typeof SEAT, TWELVE.map(k=>k+':'+who[k].seated+':'+!!who[k].route).join(' ')]})()",
+ "warm":20,"n":540,
+ "cam":"window.__cam={eye:pol(.9,ringA(10.3)+Math.PI,1.75),at:pol(RING,ringA(10.3),.65),fov:1.2}",
+ "probe":"['alexander','conrad','naomi','marina','scarlett'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' h'+n.h.toFixed(2)+' '+n.clip+' '+(n.seated?'S':'')+(n.route?'r'+n.route.length:'')+(n.seatS&&n.seatS.job?n.seatS.job.ph:'')}).join(' | ')"}]

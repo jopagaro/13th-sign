@@ -143,7 +143,14 @@ const lerpA=(a,b,t)=>a+wrapA(b-a)*t;
 // ahead; given points nearer than that along its heading are dropped). o.a0: the heading to start on (no lead-in). o.end: the heading to arrive
 // at (the line's last tangent is laid along it; o.run metres of straight before the end if asked, none by default). o.back: the car goes backwards along this line (its nose against the way).
 function path(pts,o={}){
- let P=pts.map(p=>[p[0],p[1]]);const dirOf=a=>[cos(a),sin(a)];let t0=null,t1=null;
+ // motion-cars (wave 3, the polish lead's bug report): no NaN from a degenerate line. Points on top of the one before (under 1 cm) go;
+ // a line with no length left (one point, all its points the same, a car already where it is told to go) is a stub: it stands there, done
+ let raw=(pts||[]).filter(p=>p&&Number.isFinite(p[0])&&Number.isFinite(p[1]));if(o.from)raw=[[o.from.s,o.from.x],...raw.slice(raw.length>1?1:0)];   // (from: the car's own place is the line's first point, as below)
+ let P=[];for(const p of raw)if(!P.length||hypot(p[0]-P[P.length-1][0],p[1]-P[P.length-1][1])>.01)P.push([p[0],p[1]]);
+ if(P.length>=2&&raw.length&&hypot(P[P.length-1][0]-raw[raw.length-1][0],P[P.length-1][1]-raw[raw.length-1][1])>1e-9)P[P.length-1]=raw[raw.length-1].slice(0,2);   // it still ends exactly on the last point
+ if(P.length<2){const q=P[0]||(o.from?[o.from.s,o.from.x]:[0,0]),th0=o.end??(o.from?o.from.a:o.a0)??0,th=o.back?th0+PI:th0;
+  return {S:[q[0]],X:[q[1]],TH:[th],K:[0],n:1,len:0,kmax:0,back:!!o.back,stub:1,at(){return [q[0],q[1],th]},kappa(){return 0},yaw(){return wrapA(th0)}}}
+ const dirOf=a=>[cos(a),sin(a)];let t0=null,t1=null;
  if(o.from){const f=o.from,fa=o.back?f.a+PI:f.a,v=abs(f.v||0),c=cos(fa),sn=sin(fa);P[0]=[f.s,f.x];t0=dirOf(fa);
   // moving: a straight lead-in along its heading, v*0.7 m, before it turns off it; given points nearer than that along its heading go
   const L=v>1.5?max(o.lead??3,v*.7):0,keep=[P[0]];if(L)keep.push([f.s+c*L,f.x+sn*L]);
@@ -199,39 +206,108 @@ function speeds(P,o={}){
 // c.lat (to its right), c.brake, c.done.
 function drive(c,P,vf,h,o={}){
  const hard=o.hard??6,pull=o.acc??2.6,left=P.len-c.d;
- let want=vf(max(c.d,min(.5,P.len*.35)));want=min(want,sqrt(2*hard*max(0,left-.01)));if(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front   // from half a metre in at the start, so it gets off the mark
- const v0=c.v;c.v=c.v>want?max(want,c.v-hard*h):min(want,c.v+pull*h);
+ let want=vf(max(c.d,min(.5,P.len*.35)));if(want<.15&&left>.005)want=max(want,min(.35,sqrt(.8*left)));want=min(want,sqrt(2*hard*max(0,left-.01)));   // motion-cars (wave 3): a leg too short for its speed line (a 20 cm shuffle) is creptif(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front   // from half a metre in at the start, so it gets off the mark
+ // motion-cars (wave 3): the speed follows the line's through an acceleration that changes at a driver's rate (jerk-limited: no step from
+ // pulling to braking, no lurch as it eases off), and always at least the braking that stops it at the end of the leg (or short of what is in its way)
+ const v0=c.v,J=o.jerk??9,d1=max(c.d,min(.5,P.len*.35)),vp=vf(d1),vq=vf(min(P.len,d1+.3)),aP=want<vp-.01?0:(vq*vq-vp*vp)/.6;   // aP: the line's own acceleration here
+ let aW=clamp(aP+(want-c.v)/.5,-hard,pull),jk=J;
+ // the stop at the end of the leg: the line brakes at o.brk; behind that (the acceleration still building), at least what stops it there.
+ // Short of something in its way (o.room): at least what stops it there once that asks for more than a gentle 0.8 m/s^2
+ if(c.v>.05){const nE=left>.005?c.v*c.v/(2*left):99,nR=o.room!=null&&o.room>.005?c.v*c.v/(2*o.room):o.room!=null?99:0,bk=o.brk??2,need=max(nE>bk*.9?nE:0,nR>.8?nR:0);
+  if(need>0){aW=min(aW,-min(need,max(o.hard||0,9.5)));if(need>(-c.ac||0)+.5&&(nR>.8||nE>bk*1.4))jk=J*(need>3?4:2)}}
+ if(aW>(c.ac||0)&&(c.ac||0)<-(o.brk??2)-.3)jk=max(jk,J*4);   // motion-cars: off a hard stop as quickly as onto it (it went on braking to a standstill once the way was clear); never harder than tyres brake
+ c.ac=(c.ac||0)+clamp(aW-(c.ac||0),-jk*h,jk*h);c.v=c.v+c.ac*h;
+ if(c.v<=0){c.v=0;if(c.ac<0)c.ac=0}
  if(left<.06&&c.v<(o.minV??.12))c.v=min(left/max(h,1e-3),o.minV??.12);   // the last few centimetres at a creep, not stopped short
  const dd=min(left,max(0,c.v*h));c.d+=dd;if(P.len-c.d<.005){c.d=P.len;c.done=1}
  const [s,x]=P.at(c.d),a=P.yaw(c.d),dir=P.back?-1:1,kap=P.kappa(min(P.len,c.d+.4));
- const wb=o.wb??WB,lim=o.maxSteer??1.85,target=clamp(dir*atan(wb*kap)/SU,-lim,lim);c.steer=stepTo(c.steer||0,target,h,o.rate??3.5);
+ const wb=o.wb||WB,lim=o.maxSteer??1.85,target=clamp(dir*atan(wb*kap)/SU,-lim,lim);c.steer=stepTo(c.steer||0,target,h,o.rate??3.5);
  Object.assign(c,{s,x,a});c.odo=(c.odo||0)+dir*dd;
  const vs=dir*c.v,vs0=dir*v0;c.acc=(vs-vs0)/max(h,1e-4);c.lat=c.v*c.v*tan((c.steer||0)*SU)/wb;
  c.brake=c.v<v0-.15*h||c.done||c.v<.05?1:0;return c}
 // the front wheels follow the wanted lock smoothly: eased, and no faster than a driver turns the wheel (about 3.5 units a second)
 function stepTo(s,t,h,rate=3.5){const e=ease(s,t,7,h);return s+clamp(e-s,-rate*h,rate*h)}
+// ----- keeping clear (motion-cars, wave 3) -----
+// CARPATH.scene: set by a page to a function returning everything a moving car must not run into, in road metres:
+//   [{ref (the car object, or a person), s, x, a, L (length), W (width), M (its manoeuvre, when CARPATH moves it)}]
+// A manoeuvre made with o.self (the same ref) and o.size [L, W] looks ahead along its line each step, as far as it needs to stop and a little more,
+// and holds back for anything that would be inside its box there (a car in front, one crossing, one parked across its line, someone walking):
+// it brakes comfortably to stand short of it and goes on when the way is clear. Its box has a margin ahead of it (0.45 m, 0.07 m at the sides),
+// narrowing to nothing at the end of its last leg (a car parking close behind another still reaches its place). Two that hold each other up:
+// the one that started first goes, with no margin against the other. Deterministic: it depends only on where everything is.
+let SEQ=0;
+// each model's own length and width (cars/media/*.json size; the 911 and the kit's Ducati measured from their lamps); others 4.4 x 1.9
+const SIZE={e911:[4.25,1.78],red:[4.25,1.78],'996':[2.05,.78],r1:[2,.76],f4:[2,.76],cbr:[2,.76],vespa:[1.86,.82],murci:[4.58,2.05],taxi:[5.18,2.17],v10:[4.87,1.86],fordgt:[4.64,1.95],
+ offroad:[4.81,2.19],saloon:[4.86,2.09],coupe:[4.46,1.82],vanquish:[4.67,1.92],aria:[4.25,1.9],carreragt:[4.64,1.95],tourer:[4.76,1.83],slr:[4.66,1.92],gransport:[4.52,1.82]};
+const size=m=>SIZE[m]||SIZE[(m||'').replace(/_open$/,'')]||[4.4,1.9];
+function corners(s,x,a,L,W,f=0,b=0,w=0){const c=cos(a),n=sin(a),hl=L/2,hw=W/2+w,F=hl+f,B=-hl-b;
+ return [[s+c*F-n*hw,x+n*F+c*hw],[s+c*F+n*hw,x+n*F-c*hw],[s+c*B+n*hw,x+n*B-c*hw],[s+c*B-n*hw,x+n*B+c*hw]]}
+// overlap of two convex quads by separating axes: > 0 inside each other by that much, <= 0 apart (by at least that much)
+function sat(A,B){let best=1e9;for(const Q of [A,B])for(let i=0;i<2;i++){const p=Q[i],q=Q[i+1],l=hypot(q[0]-p[0],q[1]-p[1])||1,ax=(q[1]-p[1])/l,ay=-(q[0]-p[0])/l;
+  let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A){const d=v[0]*ax+v[1]*ay;a0=min(a0,d);a1=max(a1,d)}for(const v of B){const d=v[0]*ax+v[1]*ay;b0=min(b0,d);b1=max(b1,d)}
+  best=min(best,min(a1,b1)-max(a0,b0));if(best<=0)return best}return best}
+function boxOf(o){return o.q||(o.q=corners(o.s,o.x,o.a||0,o.L||4.4,o.W||1.9))}
+// how far M's car can go along its leg before its box (with the margin) would touch something; and what
+function room(M,c,P,look){
+ const sc=CARPATH.scene;if(!sc||!M.o.self||!M.o.size)return {d:1e9};const [L,Wd]=M.o.size,all=sc()||[],me=M.o.self,dir=P.back?-1:1,last=M.i>=M.legs.length-1;
+ const [s0,x0]=P.at(c.d),a0=P.yaw(c.d),mine=corners(s0,x0,a0,L,Wd),T=[];
+ for(const o of all){if(!o||o.ref===me||o.M===M||o.hide)continue;if(hypot(o.s-s0,o.x-x0)>look+(L+(o.L||4.4))/2+1.5)continue;
+  const q=boxOf(o);if(!M.seen)M.seen=new Map();let sep0=M.seen.get(o.ref);if(sep0===undefined){sep0=-sat(mine,q);M.seen.set(o.ref,sep0)}
+  if(sep0<-.02&&!o.M)continue;   // overlapping something standing when it first saw it (where it starts): no way to keep clear of it by waiting
+  if(o.M&&o.M.by===me&&((o.s-s0)*cos(a0)+(o.x-x0)*sin(a0))*dir<-.5)continue;   // motion-cars: two that hold each other up, side by side into one lane: the one in front goes on, the one behind waits
+  // its margin: never more than the room there was when it first saw it (it can always move away from what it stood close to)
+  let g=clamp(sep0-.03,.02,.45),gw=clamp(sep0-.03,.02,.07);
+  // two that wait for each other: the one that started first keeps no margin against the other, and after a while drives on (never a deadlock)
+  if(M.ign&&M.ign.has(o.ref))continue;   // motion-cars: once it has given up waiting for something, it keeps going (the wait clock starts again as soon as it moves)
+  if(o.M&&o.M.by===me&&M.seq<o.M.seq){g=gw=.02;if((M.wait||0)>6){(M.ign||(M.ign=new Set())).add(o.ref);continue}}
+  // someone on foot is given up on only once they have stood still in its way (2 s without moving 0.3 m): one walking slowly along its line ahead of it is followed
+  let still=true;if(o.person){const pp=M.pp||(M.pp=new Map()),q0=pp.get(o.ref),w=M.wait||0;if(!q0||hypot(o.s-q0.s,o.x-q0.x)>.3)pp.set(o.ref,{s:o.s,x:o.x,t:w});else still=w-q0.t>2;if(!q0)still=false}
+  if(o.person&&still&&(M.wait||0)>8){(M.ign||(M.ign=new Set())).add(o.ref);continue}
+  if((M.wait||0)>12&&still){(M.ign||(M.ign=new Set())).add(o.ref);continue}   // held up 12 s by something that never moves out of its line (a place problem the overlap sweep reports): the story must go on
+  T.push({o,q,g,gw});
+  // one that is moving: where it will be by the time this car gets there (straight on at its speed, up to 1.5 s ahead): it does not move
+  // across in front of one coming up beside it, nor into the place one is about to drive through
+  if(o.M&&!o.M.done&&o.M.v>1){const k=(o.M.dir||1)*o.M.v,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,2));return corners(o.s+cos(o.a||0)*k*t,o.x+sin(o.a||0)*k*t,o.a||0,oL,oW)}})}
+  // and where an older manoeuvre is about to go (its next 10 m, every 0.5 m: a car about to reverse into a place, one crossing ahead): a car that
+  // started later keeps out of it, never one standing in it already (that one is waited for instead)
+  if(o.M&&o.M.seq<M.seq&&!o.M.done){let left=10;for(let i=o.M.i;i<o.M.legs.length&&left>0;i++){const G=o.M.legs[i].P,d0=i===o.M.i?o.M.c.d:0,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];
+   for(let d=d0+.5;d<=G.len&&left>0;d+=.5,left-=.5){const [cs,cx]=G.at(d),cq=corners(cs,cx,G.yaw(d),oL,oW);if(sat(mine,cq)>-.05)continue;T.push({o,q:cq,g:.25,gw:.05,claim:1})}}}}
+ if(!T.length)return {d:1e9};
+ const end=min(P.len,c.d+look),hit=d=>{const [s,x]=P.at(d),a=P.yaw(d),k=last?clamp((P.len-d)*.45+.03,.03,1):1;
+  for(const t of T){const f=t.g*k,w=t.gw*k,B=dir>0?corners(s,x,a,L,Wd,f,0,w):corners(s,x,a,L,Wd,0,f,w);if(sat(B,t.pred?t.pred(d):t.q)>0)return t.o}return null};
+ let prev=c.d;for(let d=c.d+.2;;d=min(end,d+.25)){const o=hit(d);if(o){let lo=prev,hi=d;for(let i=0;i<4;i++){const m=(lo+hi)/2;if(hit(m))hi=m;else lo=m}return {d:max(0,lo-c.d),by:o.ref,ob:o}}
+  prev=d;if(d>=end)break}
+ return {d:1e9}}
 // several legs one after another. legs: [{pts|P, back, top, lat, brake, acc, end, from:true (from the car as it stands), pause}]
 // from: {s,x,a,v,steer,odo} the car at the start. o: {wb (wheelbase, 2.35; a motorcycle 1.43), maxSteer (kit units of 0.23 rad, 1.85; a bike
 // walked or paddled 2.8), rate (how fast the wheels or bars turn, units/s; 3.5, a bike's bars 9), holdBrake (s), keepLock}; M.cap (m/s) holds
 // the first leg behind a car in front. Returns M; step(M,h) moves it; M.done when the last leg has stopped
 function manoeuvre(legs,from,o={}){
- const M={legs:[],i:0,t:0,state:'go',s:from.s,x:from.x,a:from.a,v:abs(from.v||0),steer:from.steer||0,odo:from.odo||0,acc:0,lat:0,brake:0,done:0,o};
+ const M={legs:[],i:0,t:0,state:'go',s:from.s,x:from.x,a:from.a,v:abs(from.v||0),steer:from.steer||0,odo:from.odo||0,acc:0,lat:0,brake:0,done:0,o,seq:++SEQ,wait:0,by:null};   // motion-cars: seq (who started first), wait/by (held up, by what)
  let cur={s:from.s,x:from.x,a:from.a,v:abs(from.v||0)};
- for(const L of legs){const P=L.P||path(L.pts,{from:L.from===false?null:cur,a0:cur.a,back:L.back,end:L.end,lead:L.lead,run:L.run}),
+ for(const L of legs){const P=L.P||path(L.pts,{from:L.from===false?null:cur,a0:cur.a,back:L.back,end:L.end,lead:L.lead,run:L.run});
+  if(!P||P.stub||!(P.len>.02)){continue}   // motion-cars (wave 3): a leg with nowhere to go (already there) is no leg
+  const
   vf=speeds(P,{top:L.top??(L.back?1.4:6),lat:L.lat,brake:L.brake??(L.back?1.0:2.4),acc:L.acc??(L.back?.9:2),v0:cur.v,vend:L.vend??0});
-  M.legs.push({P,vf,pause:L.pause??.8,hard:L.hard,pull:L.pull});const e=P.at(P.len);cur={s:e[0],x:e[1],a:P.yaw(P.len),v:L.vend??0}}
+  M.legs.push({P,vf,pause:L.pause??.8,hard:L.hard,pull:L.pull,brk:L.brake??(L.back?1.0:2.4)});const e=P.at(P.len);cur={s:e[0],x:e[1],a:P.yaw(P.len),v:L.vend??0}}
  M.c={d:0,v:M.v,steer:M.steer,odo:M.odo};
+ if(!M.legs.length){Object.assign(M,{done:1,v:0,dir:1});return M}   // motion-cars (wave 3): nothing to drive: done where it stands, no NaN
  // motion-cars: from a standstill the driver puts the lock on before moving off (o.prelock false: not), as between legs
- if(M.v<.1&&o.prelock!==false){const N=M.legs[0],lim=o.maxSteer??1.85,tgt=clamp((N.P.back?-1:1)*atan((o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);if(abs(tgt-M.steer)>.4){M.state='pause';M.pause=0;M.brake=1}}
+ if(M.v<.1&&o.prelock!==false){const N=M.legs[0],lim=o.maxSteer??1.85,tgt=clamp((N.P.back?-1:1)*atan((o.wb||WB)*N.P.kappa(.6))/SU,-lim,lim);if(abs(tgt-M.steer)>.4){M.state='pause';M.pause=0;M.brake=1}}
  return M}
 function step(M,h){
  if(M.done){M.v=0;M.acc=0;M.lat=0;M.t+=h;M.brake=M.t<(M.o.holdBrake??1.0)?1:0;M.steer=M.o.keepLock?M.steer:stepTo(M.steer,0,h,1.2);return M}
  const L=M.legs[M.i],c=M.c;
  if(M.state==='pause'){M.t+=h;M.v=0;M.acc=0;M.lat=0;M.brake=1;
   // standing on the brakes, the wheels go over to the next leg's lock
-  const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb??WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
-  if(M.t>=M.pause&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
- drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,cap:M.cap,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
+  const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb||WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
+  // motion-cars (wave 3): and only once the way ahead is clear (keeping clear, above)
+  let clear=true;if(M.t>=M.pause&&M.o.self&&CARPATH.scene){const R=room(M,c,N.P,1.6);clear=R.d>.6;M.by=clear?null:R.by;M.wait=clear?0:M.wait+h}
+  if(M.t>=M.pause&&clear&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
+ // motion-cars (wave 3): keeping clear: the room ahead before anything in its way, as far as it needs to stop (and a margin)
+ let rm=1e9;if(M.o.self&&CARPATH.scene){const v=c.v,R=room(M,c,L.P,v*v/5+v*.35+1.6);rm=R.d;M.rm=rm;M.by=R.by||null;const B=R.ob&&R.ob.M,free=B&&!B.done&&!(B.wait>0)&&B.v>.3;M.wait=R.d<1.2&&v<1&&!free?M.wait+h:0}   // motion-cars: held up: standing, or creeping behind one that is itself held up (a chain of them never stood quite still); not following one that drives on freely
+ const cap=rm<1e8?min(M.cap??1e9,sqrt(2*2.6*max(0,rm-.05))):M.cap;
+ drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,brk:L.brk,cap,room:rm<1e8?max(.005,rm-.02):undefined,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
  Object.assign(M,{s:c.s,x:c.x,a:c.a,v:c.v,steer:c.steer,odo:c.odo,acc:c.acc,lat:c.lat,brake:c.brake});M.dir=L.P.back?-1:1;
  if(c.done){M.i++;if(M.i>=M.legs.length){M.done=1;M.t=0}else{M.state='pause';M.t=0;M.pause=L.pause;Object.assign(c,{d:0,v:0,done:0})}}
  return M}
@@ -282,7 +358,7 @@ function dress(e,m){e.steer=m.steer||0;if(m.odo!=null)e.fxRoll=m.odo;if(m.body)e
 const ME={odo:null};let hooked=0;
 function wheels(odo){ME.odo=odo;if(hooked||typeof FX!=='object'||!FX||!FX.pre)return;hooked=1;const p0=FX.pre;
  FX.pre=(...a)=>{const o=p0(...a),M=FX.me;if(ME.odo!=null&&M){M.roll=ME.odo;if(M.W&&M.W[0])M.W[0].d=ME.odo;M.span=0}return o}}
-return {WB,SU,WR,wrapA,lerpA,path,speeds,drive,stepTo,manoeuvre,step,arc,threePoint,body,slam,ground,dress,wheels,ME}})();
+return {WB,SU,WR,wrapA,lerpA,path,speeds,drive,stepTo,manoeuvre,step,arc,threePoint,body,slam,ground,dress,wheels,ME,corners,sat,room,size,SIZE,scene:null}})();
 
 // ========== ../keep-up/../shared/trees.js ==========
 // ---------- SHARED TREES: one Northern California tree set for every road page (polish round, 23 Dec) ----------

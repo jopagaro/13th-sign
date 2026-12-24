@@ -31,13 +31,13 @@ function baseRaw(x,y){const [d,zr,t]=ridgeAt(x,y),W=(420+260*sm(1,2,t)+300*sm(3,
  // fix-sunday (the atlas): the school's mountain the road comes down from (route.js SCHOOLHILL), and past Ascension Head the strait, Ascension Bridge
  // over it, and Port Aurelia on the far shore: Harbour Heights over the Marina, downtown on the left, the Presidio's woods and the ocean on the right
  h+=SCHOOLHILL(x,y);
- const [u,v]=strait(x,y);if(u>-200){const n=vn(x*.003+5,y*.003)-.5,s1=250+90*n,s2=1880+110*n;
+ const [u,v]=strait(x,y);if(u>-300){const n=vn(x*.003+5,y*.003)-.5,s1=-60+60*n,s2=1560+60*n;   // w3-head: the piece is the headland (was s1 250, s2 1880): the far shore where its bridge lands
   if(u<s2-200)h=mix(h,-16,sm(s1-90,s1+120,u));                                       // the headland falls to the water
   else{const city=10+16*sm(s2-60,s2+500,u)+92*exp(-(((u-s2-650)/430)**2+((v+250)/620)**2))+40*exp(-(((u-s2-1500)/700)**2+((v+1500)/900)**2))+24*(vn(x*.002,y*.002)-.5);
    h=mix(-16,city,sm(s2-180,s2+40,u))*(1-sm(1900,2400,v+180*n))+(-16)*sm(1900,2400,v+180*n)}}
  return h}
 // where a point is from the road's end at Ascension Head: u ahead across the strait, v to the right
-const STRAIT=(()=>{const e=at(M.end-20),h=heading(M.end-60);return {e,A:[sin(h),cos(h)],B:[cos(h),-sin(h)]}})();
+const STRAIT=(()=>{const {e,A}=CAPHEAD;return {e,A,B:[A[1],-A[0]]}})();   // w3-head: along the shared piece's bridge, from the head (head.js; was the last straight's line)
 function strait(x,y){const {e,A,B}=STRAIT,dx=x-e[0],dy=y-e[1];return [dx*A[0]+dy*A[1],dx*B[0]+dy*B[1]]}
 const inStrait=(x,y)=>{const [u,v]=strait(x,y);return u>420&&(u<1700||v>2500)}
 function base(x,y){const i=floor(x/20),j=floor(y/20),u=x/20-i,v=y/20-j,g=(a,b)=>{const k=a*65536+b;let z=BC.get(k);if(z===undefined){z=baseRaw(a*20,b*20);BC.set(k,z)}return z};
@@ -60,7 +60,7 @@ function ground(x,y){
  h=mix(p[2]-.28,h,mix(sm(5.5,19,dn),sm(5,9.5,dn),fac));
  if(fac>0){const wi=sm(5,9.5,dn)*(1-sm(20,34,dn));gBank=wi*fac;h+=(dz*.9+1.3*sm(0,1.5,dz))*gBank}
  const pl=placeLevel(x,y);if(pl)h=mix(h,pl[0],pl[1]);
- return h}
+ return headGround(x,y,h)}   // w3-head: under the shared head's land, and up to it at its edges
 // how wooded it is (open country), the air, no leaves falling
 function woodOf(s){const f=1-sm(WOODS_END-150,WOODS_END+120,s);return [.30*f,.95-.32*f,1-.16*f,0]}   // w3-mountain: under the redwoods of School Hill the shade is deeper and the sky's light less
 const leavesAt=()=>0,litter=()=>0,drift=()=>0;
@@ -140,7 +140,7 @@ function oak(x,y,z,r,hero=false){
  for(const t of tips){for(let k=0;k<3;k++){const o=add(t,[(rnd()-.5)*r*.3,(rnd()-.5)*r*.3,.2+rnd()*.6]),sz=r*(.18+.08*rnd()),Nn=unit([o[0]-C[0],o[1]-C[1],(o[2]-C[2])*.6]);const tint=[.86,.88,.8,.36];leafCard(o,rnd()*PI,sz,sz*.86,0,OAKC[k&1],tint,Nn)}}}
 // trees on the hills, too far to need building: two cards of the picture across each other. kind 0 a valley oak, 1 a cypress; w wide and h high
 function standIn(x,y,z,w,h,kind=0,t=1){const cell=kind===2?BUSH:kind?CYPW:OAKW[floor(hsh(x+3,y)*3)],base=kind===2?.12:kind?.06:.03,a=hsh(x,y)*PI;
- for(const b of [a,a+PI/2]){const U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z-h*base];const tint=kind===2?[.40*t,.46*t,.31*t,.7]:kind?[.62*t,.72*t,.60*t,.75]:[.80*t,.86*t,.72*t,.8],fl=hsh(y,x)<.5;
+ for(const b of [a,a+PI/2]){const U=[cos(b)*w/2,sin(b)*w/2,0],o=[x,y,z-h*base];const tint=kind===2?[.27*t,.33*t,.20*t,.7]:kind?[.62*t,.72*t,.60*t,.75]:[.80*t,.86*t,.72*t,.8],fl=hsh(y,x)<.5;
   const c0=fl?cell[2]:cell[0],c2=fl?cell[0]:cell[2];K.q4(add(sub(o,U),[0,0,h]),add(add(o,U),[0,0,h]),add(o,U),sub(o,U),[c0,cell[1]],[c2,cell[1]],[c2,cell[3]],[c0,cell[3]],tint,28,[[-U[0]/w*1.2,-U[1]/w*1.2,.8],[U[0]/w*1.2,U[1]/w*1.2,.8],[U[0]/w*1.6,U[1]/w*1.6,-.2],[-U[0]/w*1.6,-U[1]/w*1.6,-.2]].map(unit))}}
 // an Italian cypress close by: four cards of the picture round a dark core, so it is round from every side
 // a redwood or a fir in a gully, close by: the cypress's sprays, broader, darker, on a tall straight trunk
@@ -160,13 +160,13 @@ function terrain(){
  const T=5,tiles=new Map(),V=new Map(),R=130;
  ROADPTS.forEach((p,i)=>{if(i%2)return;for(let i=floor((p[0]-R)/T);i<=(p[0]+R)/T;i++)for(let j=floor((p[1]-R)/T);j<=(p[1]+R)/T;j++)if(hypot(i*T-p[0],j*T-p[1])<R)tiles.set(i*65536+j,[i,j])});
  const vtx=(i,j)=>{const k=i*65536+j;let v=V.get(k);if(!v){const x=i*T+(hsh(i,j)-.5)*1.6,y=j*T+(hsh(j,i)-.5)*1.6;let z=ground(x,y);const dn=gNear,cr=gBank>.02?7.5:11;if(dn<cr)z=min(z,zNear-.22*sm(cr,6,dn)-.05);   /* w3-mountain: a cut bank's land comes up to 7.5 m (slopes.js faces the step) */else z-=.6*sm(R-12,R+4,dn);v=[x,y,z];
-   const dry=.62+.38*vn(x*.03,y*.03),L=max(lawnAt(x,y),typeof summitAt==='function'?summitAt(x,y)*.62:0),Wd=woodsAt(x,y)*(1-L),cu=(base(x+14,y)+base(x-14,y)+base(x,y+14)+base(x,y-14))/4-base(x,y),hol=sm(.12,1.1,cu)*(1-L)*(1-Wd),rdg=sm(.1,.9,-cu)*(1-L)*(1-Wd);   /* w3-mountain: the hollows stay greener and darker into summer, the spurs burn paler */v.c=[sqrt(dry*(1-L)*(1-Wd)*(1-.5*hol)),sqrt(mix(mix(.12+.32*vn(x*.05+3,y*.05),.95,L),.5,Wd)+.42*hol),sqrt((.92+.1*vn(x*.07,y*.07))*(1-.3*Wd)*(1-.22*hol+.07*rdg)),Wd*.85];/* Wd: the redwoods' floor (fix-sunday) */V.set(k,v)}return v};   // L: the school's lawns (gates.js)
+   const dry=.62+.38*vn(x*.03,y*.03),L=max(lawnAt(x,y),typeof summitAt==='function'?summitAt(x,y)*.85:0),Wd=woodsAt(x,y)*(1-L),cu=(base(x+14,y)+base(x-14,y)+base(x,y+14)+base(x,y-14))/4-base(x,y),hol=sm(.12,1.1,cu)*(1-L)*(1-Wd),rdg=sm(.1,.9,-cu)*(1-L)*(1-Wd);   /* w3-mountain: the hollows stay greener and darker into summer, the spurs burn paler */v.c=[sqrt(dry*(1-L)*(1-Wd)*(1-.5*hol)),sqrt(mix(mix(.12+.32*vn(x*.05+3,y*.05),.95,L),.5,Wd)+.42*hol),sqrt((.92+.1*vn(x*.07,y*.07))*(1-.3*Wd)*(1-.22*hol+.07*rdg)),Wd*.85];/* Wd: the redwoods' floor (fix-sunday) */V.set(k,v)}return v};   // L: the school's lawns (gates.js)
  const N=(i,j)=>{const v=vtx(i,j);if(!v.N){const a=vtx(i-1,j),b=vtx(i+1,j),c=vtx(i,j-1),d=vtx(i,j+1);v.N=unit(cross(sub(b,a),sub(d,c)))}return v.N};
  const gr=new Map();for(const [i,j] of tiles.values()){const k=floor(i/12)*4096+floor(j/12);gr.has(k)||gr.set(k,[]);gr.get(k).push([i,j])}
  K.group({far:6000},()=>{for(const L of gr.values()){for(const [i,j] of L){const a=vtx(i,j),b=vtx(i+1,j),c=vtx(i+1,j+1),d=vtx(i,j+1);if(max(a[2],b[2],c[2],d[2])<-2)continue;
    K.q4(a,b,c,d,[0,0],[0,0],[0,0],[0,0],[a.c,b.c,c.c,d.c],10,[N(i,j),N(i+1,j),N(i+1,j+1),N(i,j+1)])}K.put()}});
  // beyond, in larger pieces, far into the haze
- const MM=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*MM+(hsh(i,j+50)-.5)*14,y=j*MM+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,z-.6-.9*(1-sm(R-50,R-10,gNear))-7*(1-sm(R-75,R-28,gNear))];   /* w3-mountain (land pass): deeper under the near ground */{const cu=(base(x+30,y)+base(x-30,y)+base(x,y+30)+base(x,y-30))/4-base(x,y);v.c=[.55+.4*vn(x*.01,y*.01),1-.75*sm(.2,2.2,cu),1,1]}   /* w3-mountain: co.g, how much of a hollow (k 15) */v.dn=gNear;C.set(k,v)}return v};
+ const MM=40,C=new Map(),cv=(i,j)=>{const k=i*4096+j;let v=C.get(k);if(!v){const x=i*MM+(hsh(i,j+50)-.5)*14,y=j*MM+(hsh(j,i+50)-.5)*14;const z=ground(x,y);v=[x,y,z-.6-.9*(1-sm(R-50,R-10,gNear))-7*(1-sm(R-75,R-28,gNear))];   /* w3-mountain (land pass): deeper under the near ground */v.c=typeof HILLS==='object'?HILLS.cover(base,x,y):[0,0,0,.5];   /* w3-mountain (land pass): the shared hills' cover (oak wood, chaparral, rock, tone) for k 15 */v.dn=gNear;C.set(k,v)}return v};
  const cn=(i,j)=>{const v=cv(i,j);return v.N=v.N||unit(cross(sub(cv(i+1,j),cv(i-1,j)),sub(cv(i,j+1),cv(i,j-1))))};
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}
  {const {e,A,B}=STRAIT;for(const [a,b] of [[3600,-2600],[3600,2600]]){const q=[e[0]+A[0]*a+B[0]*b,e[1]+A[1]*a+B[1]*b];lo[0]=min(lo[0],q[0]+2200);lo[1]=min(lo[1],q[1]+2200);hi[0]=max(hi[0],q[0]-2200);hi[1]=max(hi[1],q[1]-2200)}}   // the far shore (fix-sunday)
@@ -192,15 +192,15 @@ function country(){
    else if(!seen.has(cell)&&d>12){seen.add(cell);oak(x,y,z,4+rnd()*4.5)}}
   if(floor(p[5])%40===2)K.put()}});
  // oaks on the flanks beyond: in the gullies and on the slopes that face north, open grass on the spurs; built near the road, two cards of the picture further off
- const dens=(x,y)=>{const n=base(x,y-15)-base(x,y+15),cu=(base(x+24,y)+base(x-24,y)+base(x,y+24)+base(x,y-24))/4-base(x,y);return clamp(sm(.36,.80,vn(x*.0048+4,y*.0048+9))*.7+clamp(n*.06,-.35,.5)+.55*sm(.15,1.6,cu)-.12*sm(.2,1.5,-cu)+.06*vn(x*.03,y*.03))};   // w3-mountain (land pass): woods down the folds, open on the spurs
+ const dens=(x,y)=>{const n=base(x,y-15)-base(x,y+15),cu=(base(x+24,y)+base(x-24,y)+base(x,y+24)+base(x,y-24))/4-base(x,y);return clamp(sm(.36,.80,vn(x*.0048+4,y*.0048+9))*.7+clamp(n*.06,-.35,.5)+.6*sm(.04,.7,cu)-.15*sm(.05,.7,-cu)+.06*vn(x*.03,y*.03))};   // w3-mountain (land pass): woods down the folds, open on the spurs
  // Northern California in October: the grass gold, the oaks dark and round (coast live oaks, in woods down the gullies and on the slopes that face north,
  // alone or in twos and threes out on the grass), a few redwoods and firs deep in the gullies, chaparral in dark patches on the steep sunny faces
  const C0=MTN.top,spots=[];for(let i=0;i<40000;i++){const a=rnd()*TAU,R=150+rnd()**.8*3600,x=C0[0]+cos(a)*R,y=C0[1]+sin(a)*R,dd=dens(x,y);if(rnd()>dd**1.5||keepOff(x,y))continue;
-  const k=rnd()<.55?2+floor(rnd()*(2+dd*6)):0,sp=10+8*(1-dd);for(let j=0;j<=k;j++){const u=x+(rnd()-.5)*sp*sign(j)*2,v=y+(rnd()-.5)*sp*sign(j)*2;const z=ground(u,v);if(gNear<14||z<3)continue;
+  const k=rnd()<.55?2+floor(rnd()*(2+dd*6)):0,sp=10+8*(1-dd);for(let j=0;j<=k;j++){const u=x+(rnd()-.5)*sp*sign(j)*2,v=y+(rnd()-.5)*sp*sign(j)*2;const z=ground(u,v);if(gNear<14||z<3)continue;if(gNear<24&&z>zNear+3.5)continue;   // w3-mountain: none up on a bank over the road (their crowns hung over it with the trunk out of sight)
    const fir=dd>.78&&rnd()<.07;spots.push([u,v,z,gNear,fir?5+rnd()*3:4.5+rnd()*5,fir])}}
- let built=0;K.group({far:1500},()=>{for(const t of spots)if(t[3]<120&&built<60){built++;t.b=1;if(t[5])fir(t[0],t[1],t[2],t[4]*4.2);else oak(t[0],t[1],t[2],t[4]);if(built%6===0)K.put()}});
+ let built=0;K.group({far:1500},()=>{for(const t of spots)if(t[3]<120&&built<130){built++;t.b=1;if(t[5])fir(t[0],t[1],t[2],t[4]*4.2);else oak(t[0],t[1],t[2],t[4]);if(built%6===0)K.put()}});
  const cells=new Map();for(const t of spots)if(!t.b){const c=floor(t[0]/320)*4096+floor(t[1]/320);cells.has(c)||cells.set(c,[]);cells.get(c).push(t)}
- K.group({far:4200},()=>{let nfo=0;for(const L of cells.values()){for(const [x,y,z,dn,r,f] of L){if(!f&&typeof TREES!=='undefined'&&dn<650&&nfo<1700){nfo++;TREES.farOak(x,y,z,r*1.1,hsh(x*.31,y*.17)<.5?1:0);continue}   // fix-trees: solid low far oaks near the roads
+ K.group({far:4200},()=>{let nfo=0;for(const L of cells.values()){for(const [x,y,z,dn,r,f] of L){if(!f&&typeof TREES!=='undefined'&&dn<650&&nfo<2400){nfo++;TREES.farOak(x,y,z,r*1.1,hsh(x*.31,y*.17)<.5?1:0);continue}   // fix-trees: solid low far oaks near the roads
   if(f){const h=r*(4+hsh(x,y)*1.6);standIn(x,y,z,h*.46,h,1,.85+.3*hsh(y,x));continue}
    const w=r*(1.7+.4*hsh(y,x));standIn(x,y,z,w*.88,w*(.92+.16*hsh(x,y)),0,.8+.35*hsh(x,y))}K.put()}});
  // chaparral: dark low scrub in patches where the face is steep and takes the afternoon sun

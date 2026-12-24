@@ -6,7 +6,7 @@ r=Path(__file__).resolve().parent;b=lambda f:base64.b64encode((r/'media'/f).read
 sys.path.insert(0,str(r.parent/'opening/people'));sys.dont_write_bytecode=True;import night
 GLASS="if((k.glass||/glass/.test(k.clip))&&I.glass&&I.glass[1])rs.push(I.glass);"
 crowd=(r.parent/'opening/people/crowd/crowd.js').read_text();assert crowd.count(GLASS)==1   # altair.js draws the glasses itself, after everybody
-own={'crowd.js':crowd.replace(GLASS,''),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step
+own={'crowd.js':crowd.replace(GLASS,''),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text()+'\n'+(r.parent/'people'/'acting.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step   # motion-acting: people/acting.js after npcstep.js
 # the old Eli (media/hero.*) is no longer drawn; the club paints its crests from his picture and the engine still counts in his clips
 data={'info':json.loads((r/'media'/'hero.json').read_text()),'bin':b('hero.bin'),'anim':b('hero.anim'),'atlas':'data:image/png;base64,'+b('hero.png')}
 # everybody else: the women and the men of ../altair-one/cast (../castkit/cast.py)

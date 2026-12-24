@@ -80,7 +80,7 @@ async function getIn10(p,cf,seat,via=[]){
  // (seatK). Was: stood where the door swings through, and sat in 0.38 s after it started opening
  const wt=doorWait(c),hd=doorHandle(c),hf=atan2(hd[1]-wt[1],hd[0]-wt[0]);
  walkTo(p,[...via,wt],hf);await until(()=>!p.go,14000);p.go=null;p.aim=hf;await until(()=>abs(wrap(p.a-hf))<.08,2000);   // motion-npc: the turn steps now (up to 1.5 s)
- c=cf();c.D.toL=1;await until(()=>doorOpen(cf()),1500);p.aim=null;walkTo(p,[st],c.ah);await until(()=>!p.go,3500);p.go=null;p.aim=null;
+ c=cf();p.reach={s:hd[0],x:hd[1],z:.9,to:1};await wait(420);c.D.toL=1;await until(()=>!cf().D||cf().D.L>.3,900);if(p.reach)p.reach.to=0;/* motion-acting: the hand to the handle, then the door */await until(()=>doorOpen(cf()),1500);p.aim=null;walkTo(p,[st],c.ah);await until(()=>!p.go,3500);p.go=null;p.aim=null;
  p.ride={c,t:0,dur:1.9,out:0};await until(()=>!p.ride||p.ride.t>=p.ride.dur,4000);
  p.hide=1;p.ride=null;p.lift=0;p.w={stand:1};if(seat)seat();await wait(120);c.D.toL=0;await wait(600);p.auto=0;p.ghost=0}
 // out: the door opens, the walker stands up out of the seat, it shuts behind them
@@ -199,7 +199,7 @@ function tabOf(L){let T=TAB.get(L);if(T)return T;T=[];const n=L.T.length;
  for(let i=T.length-2;i>=0;i--)T[i]=min(T[i],sqrt(T[i+1]**2+2*2*(13+9.8*(heightL(L,roadStart+2*i+2)-heightL(L,roadStart+2*i))/2)));TAB.set(L,T);return T}
 const refAt=(L,s)=>{const T=tabOf(L);return T[clamp(floor((s-roadStart)/2),0,T.length-1)]};
 // how hard she drives each part (tuned with pilot.js: a clean drive beats her by a little on either way, a sloppy one does not)
-const K10={hill:.70,harbor:.95,tail:.82,band:.035};
+const K10={hill:.70,harbor:.91,tail:.82,band:.035};   // w3-links 23 Dec (the lead): harbor .95 -> .91, her pace when you take the hill; checked in the browser, a 1.12 drive wins the hill by 1.8 s, sloppy still loses both ways
 function herK(L,s){const j=jOf(L);return s<FORK?1:s<j?(L===RACE.LH?K10.hill:K10.harbor):K10.tail}
 function herPace(o,r){const L=LINE,ref=refAt(L,o.s),gap=o.s-r.s;
  // to the fork she keeps with him, a few metres ahead, never much slower than the road allows
@@ -397,7 +397,8 @@ function hooks10(){
  mapHUD=S=>D10.on&&D10.ph==='race'?map10(S):map0(S);
  raceStep=(r,h,a)=>{
   if(!D10.on)return rs1(r,h,a);
-  W.t+=h;doorStep(h);doorsStep(h);doorTick(MASD,h);masBody(h);if(W.blend<1)W.blend=min(1,W.blend+h/(D10.ph==='after'?3.2:2.0));
+  W.t+=h;if(typeof untilTick==='function')untilTick(1);   // motion-npc (wave 3): the story's until() polls once per game step (story.js)
+  doorStep(h);doorsStep(h);doorTick(MASD,h);masBody(h);if(W.blend<1)W.blend=min(1,W.blend+h/(D10.ph==='after'?3.2:2.0));
   if(W.shot)W.shotT=(W.shotT||0)+h;
   if(D10.ph==='race'){raceTick(r,h,a);if(D10.ph!=='after')return}
   if(D10.ph==='pre'){preStep(h);peopleStep(h);return}

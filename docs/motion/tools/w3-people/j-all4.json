@@ -1,0 +1,103 @@
+[
+{
+"name": "sw-bea-libra-A4",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-dinner-A4",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-bea-after-A4",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-bea-landing-A4",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-leaving-A4",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-A4",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-stairs-A4",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-cake-A4",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-obs-A4",
+"url": "docs/motion/shots/build/observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-alt-A4",
+"url": "docs/motion/shots/build/altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ast-A4",
+"url": "docs/motion/shots/build/altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-A4",
+"url": "docs/motion/shots/build/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-home-A4",
+"url": "docs/motion/shots/build/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=going-home",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bst-A4",
+"url": "docs/motion/shots/build/beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"wait": 2500,
+"T": 90,
+"sweep": true
+}
+]

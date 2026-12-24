@@ -299,6 +299,14 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
     a.slice().forEach(fn => { try { fn.apply(S, args); } catch (err) { report(err); } });
   }
   function report(err) { if (root.console) root.console.error(err); }
+  // r-drive: the race kit's gearbox (automatic or manual), one choice for every page, kept in step with G in a race: the phone menu's
+  // Gears row reads and sets the kit's GEARBOX when the page has one, else the same stored key ('xiii.gearbox').
+  function gears(m) {
+    const G = typeof GEARBOX !== 'undefined' ? GEARBOX : null;
+    if (m === undefined) { if (G) return G.manual; try { const ls = env.storage(); return !!ls && ls.getItem('xiii.gearbox') === 'manual'; } catch (err) { return false; } }
+    if (G) G.set(m); else try { const ls = env.storage(); if (ls) ls.setItem('xiii.gearbox', m ? 'manual' : 'auto'); } catch (err) { /* blocked */ }
+    return !!m;
+  }
 
   // Everything that touches the browser goes through env, so node tests can replace it.
   const env = S._env = {
@@ -1027,7 +1035,7 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
     },
     items() {
       const sc = P.screen();
-      if (sc.name === 'menu') return [{ id: 'threads', label: 'Messages', icon: 'mail', count: P.unread() }, { id: 'contacts', label: 'Contacts', icon: 'person' }, { id: 'dest', label: 'Go to', icon: 'pin' }, { id: 'save', label: 'Save game', icon: 'disk' }];
+      if (sc.name === 'menu') return [{ id: 'threads', label: 'Messages', icon: 'mail', count: P.unread() }, { id: 'contacts', label: 'Contacts', icon: 'person' }, { id: 'dest', label: 'Go to', icon: 'pin' }, { id: 'save', label: 'Save game', icon: 'disk' }, { id: 'gears', label: 'Gears: ' + (gears() ? 'Manual' : 'Automatic'), icon: 'gear' }];
       if (sc.name === 'threads') return P.threads();
       if (sc.name === 'contacts') return P.contacts();
       if (sc.name === 'dest') return P.destList();
@@ -1046,7 +1054,7 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
       if (a !== 'ok') return;
       sfx('ok');
       if (sc.name === 'home') P.push('menu');
-      else if (sc.name === 'menu') { const it = items[sc.sel]; if (it.id === 'save') { S.save(); sc.note = 'Saved ' + T.label(); sc.noteT = 1800; ui.dirty(); } else P.push(it.id); }
+      else if (sc.name === 'menu') { const it = items[sc.sel]; if (it.id === 'save') { S.save(); sc.note = 'Saved ' + T.label(); sc.noteT = 1800; ui.dirty(); } else if (it.id === 'gears') { gears(!gears()); sc.note = gears() ? 'Manual: Q and E' : 'Automatic'; sc.noteT = 1800; ui.dirty(); } else P.push(it.id); }
       else if (sc.name === 'threads') { if (items[sc.sel]) P.push('thread', items[sc.sel].id); }
       else if (sc.name === 'contacts') { if (items[sc.sel]) P.push('contact', items[sc.sel].id); }
       else if (sc.name === 'contact') { if (st.sms.some(m => m.th === sc.arg)) P.push('thread', sc.arg); }
@@ -1187,6 +1195,7 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
     pin: ['..#####..', '.##...##.', '.#..#..#.', '.##...##.', '..#####..', '...###...', '....#....'],
     disk: ['########.', '#.####.##', '#.####..#', '#.......#', '#.#####.#', '#.#...#.#', '#########'],
     here: ['.........', '...###...', '..#####..', '..#####..', '..#####..', '...###...', '.........'],
+    gear: ['...#.#...', '.#######.', '.##...##.', '###.#.###', '.##...##.', '.#######.', '...#.#...'],
     lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
     up: ['..#..', '.###.', '#####'], down: ['#####', '.###.', '..#..'], right: ['#..', '##.', '###', '##.', '#..']
   };
@@ -1405,7 +1414,8 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
       glyphs(ICONS[it.icon], 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
       if (it.count) { const cw = textW(String(it.count)) + 6; rect(LW - 8 - cw, y + 3, cw, 10, COL.red); text(String(it.count), LW - 5 - cw, y + 4, '#fff'); }
     });
-    if (sc.note) { rect(10, 104, LW - 20, 15, COL.bar); rect(10, 104, LW - 20, 1, COL.gold); rect(10, 118, LW - 20, 1, COL.gold); text(sc.note, LW / 2, 108, COL.goldHi, { align: 'center' }); }
+    const ny = Math.max(104, 31 + items.length * 17);
+    if (sc.note) { rect(10, ny, LW - 20, 15, COL.bar); rect(10, ny, LW - 20, 1, COL.gold); rect(10, ny + 14, LW - 20, 1, COL.gold); text(sc.note, LW / 2, ny + 4, COL.goldHi, { align: 'center' }); }
     softKeys('Select', 'Back');
   }
   function drawThreads(sc) {
@@ -2200,8 +2210,8 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
     {"from": "vera", "text": "december", "delay": 6500}
   ];
 
-  D.road["aries"] = {"title": "ARIES, 12:10 AM", "flag": "aries.won", "grid": [{"who": "ARIA", "text": "Stay off the streetcar tracks."}, {"who": "ELI", "text": "Why?"}, {"who": "ARIA", "text": "They're slippery."}, {"who": "ARIA", "text": "That's me being nice."}], "grid_cold": [{"who": "ELI", "text": "Do you know where Vera went?"}, {"who": "ARIA", "text": "Beat me to the Long Pier and I'll tell you."}, {"who": "ELI", "text": "Where's that?"}, {"who": "ARIA", "text": "The end of the waterfront."}], "at": [{"s": 700, "texts": "charlie-friend"}, {"s": 2450, "texts": "charlie-seb"}], "won": [{"who": "ARIA", "text": "Siberia."}, {"who": "ELI", "text": "What?"}, {"who": "ARIA", "text": "That's where she went."}, {"who": "ELI", "text": "What's Siberia?"}, {"who": "ARIA", "text": "A basement. By the docks. Don't order the water."}], "lost": [{"who": "ARIA", "text": "You lifted."}, {"who": "ELI", "text": "There was a car."}, {"who": "ARIA", "text": "Yeah. I went around it."}, {"who": "ELI", "text": "So you're not telling me."}, {"who": "ARIA", "text": "Siberia. A basement by the docks. I'm going anyway."}], "after": [{"who": "ARIA", "text": "When's your birthday?"}, {"who": "ELI", "text": "December. Why?"}, {"who": "ARIA", "text": "No reason."}, {"who": "ARIA", "text": "Follow me. And answer your phone."}]};
-  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 110, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "Vera gave it to me."}]}, {"s": 300, "lines": [{"who": "ELI", "text": "I should be in bed. They check rooms."}, {"who": "ARIA", "text": "Then stop braking."}]}, {"s": 430, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 780, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "Vera's friend. She has the bikes."}, {"who": "ARIA", "text": "Don't let her lend you anything."}]}, {"s": 1040, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 1580, "texts": "julian-in-the-city"}, {"s": 1900, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that bike?"}, {"who": "ELI", "text": "What bike?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
+  D.road["aries"] = {"title": "ARIES, 12:10 AM", "flag": "aries.won", "grid": [{"who": "ARIA", "text": "Stay off the streetcar tracks."}, {"who": "ELI", "text": "Why?"}, {"who": "ARIA", "text": "They're slippery."}, {"who": "ARIA", "text": "That's me being nice."}], "grid_cold": [{"who": "ELI", "text": "Do you know where Vera went?"}, {"who": "ARIA", "text": "Beat me to the Long Pier and I'll tell you."}, {"who": "ELI", "text": "Where's that?"}, {"who": "ARIA", "text": "The end of the waterfront."}], "at": [{"s": 800, "texts": "charlie-friend"}, {"s": 2750, "texts": "charlie-seb"}], "won": [{"who": "ARIA", "text": "Siberia."}, {"who": "ELI", "text": "What?"}, {"who": "ARIA", "text": "That's where she went."}, {"who": "ELI", "text": "What's Siberia?"}, {"who": "ARIA", "text": "A basement. By the docks. Don't order the water."}], "lost": [{"who": "ARIA", "text": "You lifted."}, {"who": "ELI", "text": "There was a car."}, {"who": "ARIA", "text": "Yeah. I went around it."}, {"who": "ELI", "text": "So you're not telling me."}, {"who": "ARIA", "text": "Siberia. A basement by the docks. I'm going anyway."}], "after": [{"who": "ARIA", "text": "When's your birthday?"}, {"who": "ELI", "text": "December. Why?"}, {"who": "ARIA", "text": "No reason."}, {"who": "ARIA", "text": "Follow me. And answer your phone."}]};
+  D.road["cruise-altair-siberia"] = {"title": "The drive to Siberia, 12:40 AM. Aria is on the phone, her car ahead.", "at": [{"s": 150, "lines": [{"who": "ELI", "text": "Hello?"}, {"who": "ARIA", "text": "You drive like somebody's dad."}, {"who": "ELI", "text": "How'd you get my number?"}, {"who": "ARIA", "text": "Vera gave it to me."}]}, {"s": 420, "lines": [{"who": "ELI", "text": "I should be in bed. They check rooms."}, {"who": "ARIA", "text": "Then stop braking."}]}, {"s": 640, "lines": [{"who": "ELI", "text": "Does everybody have it?"}, {"who": "ARIA", "text": "No."}, {"who": "ARIA", "text": "Gemma does."}]}, {"s": 1000, "lines": [{"who": "ELI", "text": "Who's Gemma?"}, {"who": "ARIA", "text": "Vera's friend. She has the bikes."}, {"who": "ARIA", "text": "Don't let her lend you anything."}]}, {"s": 1450, "lines": [{"who": "ARIA", "text": "What is that?"}, {"who": "ELI", "text": "The tape."}, {"who": "ARIA", "text": "Change it."}, {"who": "ELI", "text": "It doesn't come out."}]}, {"s": 2400, "texts": "julian-in-the-city"}, {"s": 3735, "cue": "vera-passes", "note": "On the drawbridge. One motorcycle has been waiting on the far side: light jacket, dark helmet. It leaves as the arms go up, comes the other way, and is gone.", "lines": [{"who": "ARIA", "text": "Did you see that bike?"}, {"who": "ELI", "text": "What bike?"}, {"who": "ARIA", "text": "Nothing."}], "after": "life.vera.passed"}], "when": "Saturday 12:40 AM"};
   D.road["gemini"] = {"title": "GEMINI, 2:00 AM", "flag": "gemini.won", "grid": [{"who": "GEMMA", "text": "One right. Then it's all left."}, {"who": "ELI", "text": "That's it?"}, {"who": "GEMMA", "text": "And the water."}, {"who": "THEO", "text": "Which water?"}], "at": [{"s": 2420, "near": "Theo", "lines": [{"who": "THEO", "text": "I'm fine!"}]}], "won": [{"who": "GEMMA", "text": "Aria. You lost to a dirt bike."}, {"who": "ARIA", "text": "There was a truck."}, {"who": "GEMMA", "text": "There's always a truck."}], "lost": [{"who": "GEMMA", "text": "You brake like you're sorry."}, {"who": "ELI", "text": "I was sorry."}, {"who": "THEO", "text": "Did anybody see that?"}, {"who": "GEMMA", "text": "Everybody saw that."}]};
   D.road["home"] = {"title": "GOING HOME, 3:15 AM", "flag": "home.won", "grid": [{"who": "THEO", "text": "I know a shortcut."}, {"who": "ELI", "text": "Is it a road?"}, {"who": "THEO", "text": "Part of it."}, {"who": "THEO", "text": "See you at your car."}], "at": [{"s": 1180, "texts": "charlie-pipe"}, {"s": 2900, "texts": "charlie-feet"}, {"s": 3650, "texts": "theo-pond"}, {"s": 4250, "texts": "charlie-your-feet"}, {"s": 5200, "texts": "charlie-shoe"}], "won": [], "lost": []};
 
@@ -2317,7 +2327,10 @@ class Actor{
   // ---- fingers
   for(const i of [0,1]){let w=this.gw[i];if(!w)continue;w=w>0?min(1,w+dt*7):min(0,w+dt*6);this.gw[i]=w;const H=lib.info.hands[this.grips[i]][i],o=(ARM[i]+4)*4;for(let k=0;k<40;k+=4){const u=abs(w),a_=o+k;let d=0;for(let m=0;m<4;m++)d+=pose[a_+m]*H[k+m];const q=d<0?-u:u;let l=0;for(let m=0;m<4;m++){const r=pose[a_+m]*(1-u)+H[k+m]*q;pose[a_+m]=r;l+=r*r}l=1/sqrt(l);for(let m=0;m<4;m++)pose[a_+m]*=l}}
   // ---- leaning: into a turn as a runner must, forward when he picks up speed, back when he brakes
-  const R=clamp(atan2(this.v*om,9.8)*.75,-.24,.24)*(1-full),N=clamp(this.acc*.030,-.12,.15)*(1-full)*(1-stairs);this.roll+=(R-this.roll)*ease(6,dt);this.pitch+=(N-this.pitch)*ease(6,dt);
+  // motion-lean (23 Dec, the user: "fix it everywhere"): the old R=clamp(atan2(v*om,9.8)*.75,±.24) tilted him OUT of the turn (model +x is his left, +om a
+  // right turn), up to 14 degrees, so the feet were bent back under a tilted body and he seemed to pivot on one splayed leg. Now: into the turn, none
+  // at a walk, at most .10 rad (6 degrees) running fast round a bend; the same rule routes/shared/elimotion.js used on the road pages.
+  const R=-clamp(atan2(this.v*om,9.8)*.35,-.10,.10)*sm(1.8,4.0,abs(this.v))*(1-full),N=clamp(this.acc*.030,-.12,.15)*(1-full)*(1-stairs);this.roll+=(R-this.roll)*ease(6,dt);this.pitch+=(N-this.pitch)*ease(6,dt);
   const lean=qmul(qax(0,1,0,this.roll),qax(1,0,0,this.pitch));if(abs(this.roll)+abs(this.pitch)>1e-4){const p=qrot(lean,[pose[QN]+B.bind[0]-B.cx,pose[QN+1]+B.bind[1],pose[QN+2]+B.bind[2]-B.floor]);pose[QN]=p[0]+B.cx-B.bind[0];pose[QN+1]=p[1]-B.bind[1];pose[QN+2]=p[2]+B.floor-B.bind[2];qset(pose,0,qmul(lean,qget(pose,0)))}
   // ---- head and eyes: the chest helps a little, then the neck, then the head; limits keep the collar closed
   this.lw+=((this.target?this.want:0)-this.lw)*ease(6,dt);this.lead+=(clamp(om*.22,-.5,.5)*(1-full)-this.lead)*ease(7,dt);
@@ -2373,7 +2386,7 @@ class Actor{
 }
 // fastest a caller should move him on stairs of about .26 by .17 m, m/s: quicker than this going down, a heel can miss its tread
 const STAIRS={up:1.35,down:1.1};
-return {STAIRS,load,body,actor:(l,b,o)=>new Actor(l,b,o),fk,matrices,mix,MASK,NB,QN,qrot,qmul};
+return {STAIRS,LEAN_IN:1,load,body,actor:(l,b,o)=>new Actor(l,b,o),fk,matrices,mix,MASK,NB,QN,qrot,qmul};
 })();
 if(typeof module!=='undefined')module.exports=Motion;
 </script>
@@ -5745,7 +5758,10 @@ const NPC=(()=>{const M=Math,PI=M.PI,TAU=2*PI,wrap=a=>a-TAU*M.floor((a+PI)/TAU),
    const k=(f*B+b)*4,j=bd[b],p=(f*B+b)*3,pa=I.parents[b],r=pa<0?null:(f*B+pa)*12;Q[k]=x;Q[k+1]=y;Q[k+2]=z;Q[k+3]=w;
    for(let i=0;i<3;i++){const a=o+i*4;P[p+i]=A[a]*j[0]+A[a+1]*j[1]+A[a+2]*j[2]+A[a+3]-(r===null?0:A[r+i*4]*j[0]+A[r+i*4+1]*j[1]+A[r+i*4+2]*j[2]+A[r+i*4+3])}}
   const N=I.bone_names,par=I.parents,ix=n=>N.indexOf(n),kids=b=>{const o=[];if(b<0)return o;for(let j=0;j<B;j++){let p=j;while(p>=0&&p!==b)p=par[p];if(p===b)o.push(j)}return o};
-  return S.npq={Q,P,B,acc:new Float64Array(B*4),pacc:new Float64Array(B*3),W:0,chest:ix('Chest'),neck:ix('Neck'),head:ix('Head'),kc:kids(ix('Chest')),kn:kids(ix('Neck')),kh:kids(ix('Head'))}}
+  // motion-people: the legs for the foot lock, and how low each ankle gets in the walk and the idle (its height on the floor)
+  const leg=['L','R'].map(k=>['Thigh.','Shin.','Foot.','Toe.'].map(n=>ix(n+k))),ank=leg.map(([,,f])=>{if(f<0)return 0;let lo=9;for(const nm of ['walk','idle']){const c=I.clips[nm];if(!c)continue;for(let fr=c[0];fr<c[0]+c[1];fr++){const o=(fr*B+f)*12,j=bd[f];lo=M.min(lo,A[o+8]*j[0]+A[o+9]*j[1]+A[o+10]*j[2]+A[o+11])}}return lo});
+  return S.npq={Q,P,B,acc:new Float64Array(B*4),pacc:new Float64Array(B*3),W:0,chest:ix('Chest'),neck:ix('Neck'),head:ix('Head'),kc:kids(ix('Chest')),kn:kids(ix('Neck')),kh:kids(ix('Head')),sp:ix('Spine'),ksp:kids(ix('Spine')),arm:['L','R'].map(k=>[ix('UpperArm.'+k),ix('Hand.'+k),kids(ix('UpperArm.'+k))]),
+   leg:leg.every(l=>l.every(b=>b>=0))?leg:null,lk:leg.map(l=>[kids(l[0]),kids(l[1])]),ank}}
  function put(q,fr,w){if(!(w>1e-5))return;const {Q,P,B,acc,pacc}=q,o=fr*B;q.W+=w;for(let b=0;b<B;b++){const k=(o+b)*4,a=b*4;let x=Q[k],y=Q[k+1],z=Q[k+2],u=Q[k+3];
    if(acc[a]*x+acc[a+1]*y+acc[a+2]*z+acc[a+3]*u<0){x=-x;y=-y;z=-z;u=-u}acc[a]+=w*x;acc[a+1]+=w*y;acc[a+2]+=w*z;acc[a+3]+=w*u;const p=(o+b)*3,c3=b*3;pacc[c3]+=w*P[p];pacc[c3+1]+=w*P[p+1];pacc[c3+2]+=w*P[p+2]}}
  function add(S,q,name,ph,wt){if(!(wt>1e-5))return;const [s,N]=S.info.clips[name]||S.info.clips.idle,f=(ph%1+1)%1*N,i=M.floor(f)%N,j=(i+1)%N,t=f-M.floor(f);put(q,s+i,wt*(1-t));put(q,s+j,wt*t)}
@@ -5761,22 +5777,240 @@ const NPC=(()=>{const M=Math,PI=M.PI,TAU=2*PI,wrap=a=>a-TAU*M.floor((a+PI)/TAU),
  // chest .2, neck .3, head .5 of the turn; neck .4 and head .6 of the nod (a turn of the head to its right is a turn about +z by minus the angle: the model faces -y)
  function look(S,q,n){const e=n.lk,p=n.lp;if(M.abs(e)<.003&&M.abs(p)<.003)return;const P=S.pose,bd=S.info.bind,Z=[0,0,1];let done=0;
   for(const [b,ks,ky,kp] of [[q.chest,q.kc,.2,0],[q.neck,q.kn,.3,.4],[q.head,q.kh,.5,.6]]){if(b<0)continue;const pv=at(P,bd[b],b);spin(P,ks,pv,Z,-e*ky);done+=e*ky;if(kp)spin(P,ks,pv,[M.cos(-done),M.sin(-done),0],-p*kp)}}
+ // ---- motion-people: the foot lock. A shoe that is down in the clip (its ankle within 3 cm of the floor) stays where it came down in the room while it is down:
+ // the leg reaches it with a two-bone turn (thigh about the hip, shin about the knee) and the foot keeps the clip's own turn. It lets go when the clip lifts it,
+ // a shoe more than 10 cm from where the clip has it is drawn along after the body (a slow shuffle or a turn on the spot: it slides then, as before, but
+ // never jumps); past 40 cm (somebody put somewhere) it lets go. The correction fades out in the air. Not for anyone sitting or dancing.
+ // Once a frame (keyed on the person's clock), so a page posing someone twice in a frame (shadows, the head for a camera) gets the same pose.
+ const LK={up:.03,far:.14,drop:.4,fade:22};
+ function sub3(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}function crs(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function nrm(a){const l=M.hypot(a[0],a[1],a[2]);return l>1e-9?[a[0]/l,a[1]/l,a[2]/l]:null}
+ function reachLeg(S,q,i,T){const P=S.pose,bd=S.info.bind,[th,sh,ft,to]=q.leg[i],[kt,ks]=q.lk[i],H=at(P,bd[th],th),K=at(P,bd[sh],sh),A0=at(P,bd[ft],ft),J0=at(P,bd[to],to),Rf=[...P.slice(ft*12,ft*12+12)],Rt=[...P.slice(to*12,to*12+12)];
+  const u=sub3(H,K),v=sub3(A0,K),l1=M.hypot(...u),l2=M.hypot(...v),d=cl(M.hypot(...sub3(T,H)),M.abs(l1-l2)+.002,(l1+l2)*.998),th0=M.acos(cl((u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/(l1*l2),-1,1)),th1=M.acos(cl((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1));
+  const cv=crs(u,v),sv=M.hypot(...cv)/(l1*l2),cn=nrm(cv)||[-1,0,0],wv=cn[0]<0?sst(.04,.2,sv):0,n=nrm([cn[0]*wv-(1-wv),cn[1]*wv,cn[2]*wv])||[-1,0,0];spin(P,ks,K,n,th1-th0);   /* a straight leg has no bend plane of its own: the knee goes forward (the model faces -y) */
+  const A1=at(P,bd[ft],ft),a=nrm(sub3(A1,H)),b=nrm(sub3(T,H));if(a&&b){const x=crs(a,b),sn=M.hypot(...x),cs=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];if(sn>1e-7)spin(P,kt,H,[x[0]/sn,x[1]/sn,x[2]/sn],M.atan2(sn,cs))}
+  // the foot and toe keep the clip's turn, moved with the ankle
+  const A2=at(P,bd[ft],ft),dA=sub3(A2,A0),put_=(b,R,J)=>{const o=b*12,j=bd[b];for(let r=0;r<3;r++){for(let k=0;k<3;k++)P[o+r*4+k]=R[r*4+k];P[o+r*4+3]=J[r]-(R[r*4]*j[0]+R[r*4+1]*j[1]+R[r*4+2]*j[2])}};
+  put_(ft,Rf,A2);put_(to,Rt,[J0[0]+dA[0],J0[1]+dA[1],J0[2]+dA[2]])}
+ // ---- motion-people: each person's own way of walking, on top of the cast's one shared walk (the men's and the women's walk are the same recording):
+ // how far the arms swing (0.8-1.25 of the clip), arms a little out from the body for the men, and a lean of their own, a little more forward the faster they go.
+ // Only while walking (by the walk's weight); standing, sitting and dancing keep the clip and acting.js's layer.
+ function style(c,S,q,n){if(!q.arm||q.sp<0)return;const s=c.w[0]+c.w[1]+c.w[2]||1,aw=(c.w[1]+c.w[2])/s;if(aw<.02)return;const P=S.pose,bd=S.info.bind,man=!/^f/.test(c.model||'');
+  const y=n.sty||(n.sty={arm:.8+.45*((n.seed*7.31)%1),lean:(((n.seed*3.17)%1)-.4)*.04,out:man?.03+.05*((n.seed*5.13)%1):.01*((n.seed*5.13)%1)}),v=M.max(0,c.v||0);
+  spin(P,q.ksp,at(P,bd[q.sp],q.sp),[1,0,0],(y.lean+.02*M.min(1,v/1.6))*aw);
+  for(const [i,[ua,hd,ks]] of q.arm.entries()){if(ua<0||hd<0)continue;const Sh=at(P,bd[ua],ua),W=at(P,bd[hd],hd),f=M.atan2(-(W[1]-Sh[1]),Sh[2]-W[2]);spin(P,ks,Sh,[1,0,0],-(y.arm-1)*f*aw);spin(P,ks,Sh,[0,1,0],(i?1:-1)*y.out*aw)}}
+ function lockFeet(c,S,q,n){if(!q.leg)return;const off=c.noLock||c.seated||/sit|stool|dine|lie|bed|dance|sway/.test(c.clip||'')||(c.z||0)>.05&&c.onStairs;const L=n.fl||(n.fl=[{lk:null,o:[0,0]},{lk:null,o:[0,0]}]);
+  const P=S.pose,bd=S.info.bind,sc=SC_()*(c.tall||1),a=PI-(c.h||0),ca=M.cos(a),sa=M.sin(a),fresh=n.flT!==n.t,dt=fresh?M.min(.1,n.t-(n.flT??n.t)):0;if(fresh)n.flT=n.t;
+  const toW=p=>[c.x+sc*(ca*(p[0]-S.cx)-sa*p[1]),c.y+sc*(sa*(p[0]-S.cx)+ca*p[1])],toM=w=>{const dx=(w[0]-c.x)/sc,dy=(w[1]-c.y)/sc;return [ca*dx+sa*dy+S.cx,-sa*dx+ca*dy]};
+  for(const i of [0,1]){const f=L[i],ft=q.leg[i][2],A=at(P,bd[ft],ft);
+   if(fresh){const down=!off&&A[2]-q.ank[i]<LK.up;if(!down)f.lk=null;else if(!f.lk)f.lk=toW([A[0]+f.o[0],A[1]+f.o[1]]);
+    if(f.lk){const m=toM(f.lk);let o=[m[0]-A[0],m[1]-A[1]];const l=M.hypot(o[0],o[1])*sc;if(l>LK.drop)f.lk=null;else{if(l>LK.far){o=[o[0]*LK.far/l,o[1]*LK.far/l];f.lk=toW([A[0]+o[0],A[1]+o[1]])}f.o=o}}
+    if(!f.lk){const k=1-ez(LK.fade,dt);f.o=[f.o[0]*k,f.o[1]*k]}}
+   if(M.hypot(f.o[0],f.o[1])>1e-4)reachLeg(S,q,i,[A[0]+f.o[0],A[1]+f.o[1],A[2]])}}
  function pose(c){const S=setOf(c);if(!S)return;const q=c.actor?null:prep(S);if(!q){setPoseW(c);return}const n=me(c),s=c.w[0]+c.w[1]+c.w[2]||1,m0=c.mixT??1,m=m0*m0*(3-2*m0),w0=c.w[0]/s,calm=c.calm||0;
   add(S,q,c.clip,c.idle,w0*m*(1-calm));if(calm)add(S,q,'stand',n.t/4+n.seed,w0*m*calm);if(m<1)add(S,q,c.clip0,c.idle0,w0*(1-m));
-  const wk=c.walkClip&&S.info.clips[c.walkClip]?c.walkClip:'walk';add(S,q,wk,c.ph,c.w[1]/s);add(S,q,'run',c.ph,c.w[2]/s);out(S,q);
-  if(c.build&&typeof buildW==='function')buildW(S,c.build);look(S,q,n)}
+  const wk=c.walkClip&&S.info.clips[c.walkClip]?c.walkClip:'walk';add(S,q,wk,c.ph,c.w[1]/s);add(S,q,'run',c.ph,c.w[2]/s);out(S,q);lockFeet(c,S,q,n);style(c,S,q,n);   /* motion-people: the foot lock, then each person's own walk */
+  if(c.build&&typeof buildW==='function')buildW(S,c.build);look(S,q,n);if(typeof ACT==='object')ACT.crowd(c,S)}   // motion-acting: gestures, nods, breathing, hands on top (people/acting.js)
  // ---- moving people: turn at a capped, eased rate; walk along the heading; slow into a turn; brake to the point
  function turn(n,to,dt,o={}){const m=me(n),e=wrap(to-n.h),cap=o.cap||2.4,want=cl(e*(o.k||4.5),-cap,cap);m.tv+=(want-m.tv)*ez(o.acc||8,dt);let d=m.tv*dt;if(d*e>0&&M.abs(d)>M.abs(e)){d=e;m.tv=0}n.h+=d;return wrap(to-n.h)}
  // n.sp is the speed it has. o: pace (m/s), last (brake into this point, default true), brake (m/s²), cap (turn rate). Returns the distance left
- function walkTo(n,x,y,dt,o={}){const dx=x-n.x,dy=y-n.y,d=M.hypot(dx,dy);n.sp=n.sp||0;if(d<1e-4){n.sp=0;return 0}const ht=M.atan2(dx,dy),br=o.brake||1.4;
-  const e=turn(n,ht,dt,{cap:o.cap||(n.sp>.35?3.2:2.4)}),k=M.cos(M.min(M.abs(e),PI/2));let vt=(o.pace||pace(n))*k*k;if(o.last!==false)vt=M.min(vt,M.sqrt(2*br*M.max(0,d-.004)));
+ // motion-people (w3): keeping clear of everyone else while walking. Looks 2.4 m round; for each person (and Eli) works out, from both velocities, how close
+ // they would pass and when; if that is under 0.62 m it bends the way round to the side the other is not on (more the nearer and sooner), and it slows,
+ // or waits, for someone who is moving across or toward the way (Eli always goes first; of two walkers the one with the lower seed gives way).
+ // Fades out over the last 0.8 m of a walk, so everyone still arrives on their own mark (no place is changed). o.avoid===false turns it off.
+ const AV={look:2.4,need:.62,tmax:2.2};
+ // motion-people: furniture helpers. hitT: where a segment first enters a box (-1 if it does not). plan: the shortest way from a person to a point round the
+ // boxes between them (BOXES as the page has them, the real box grown by up to 0.3 m), over the boxes' corners; [] when the straight way is clear, null when none is found.
+ function hitT(ax,ay,bx,by,b){let t0=0,t1=1;const dx=bx-ax,dy=by-ay;for(const [p,dp,lo,hi] of [[ax,dx,b[0],b[2]],[ay,dy,b[1],b[3]]]){if(M.abs(dp)<1e-9){if(p<=lo||p>=hi)return -1}else{let u=(lo-p)/dp,v=(hi-p)/dp;if(u>v)[u,v]=[v,u];t0=M.max(t0,u);t1=M.min(t1,v);if(t0>=t1)return -1}}return t0}
+ function plan(n,tx,ty){const dB=(x,y,r)=>M.hypot(M.max(r[0]-x,0,x-r[2]),M.max(r[1]-y,0,y-r[3])),x0=M.min(n.x,tx)-3,x1=M.max(n.x,tx)+3,y0=M.min(n.y,ty)-3,y1=M.max(n.y,ty)+3,L=[];
+  for(const b of BOXES){const r=[b[0]+.2,b[1]+.2,b[2]-.2,b[3]-.2];if(r[2]<x0||r[0]>x1||r[3]<y0||r[1]>y1)continue;const g=M.min(.3,dB(tx,ty,r)-.08,dB(n.x,n.y,r)-.02);if(g>0)L.push([r[0]-g,r[1]-g,r[2]+g,r[3]+g])}
+  const see=(ax,ay,bx,by)=>L.every(b=>hitT(ax,ay,bx,by,b)<0);if(see(n.x,n.y,tx,ty))return [[],L];
+  const V=[[n.x,n.y],[tx,ty]],g=.18;for(const b of L)for(const c of [[b[0]-g,b[1]-g],[b[2]+g,b[1]-g],[b[2]+g,b[3]+g],[b[0]-g,b[3]+g]])if(!L.some(q=>c[0]>q[0]&&c[0]<q[2]&&c[1]>q[1]&&c[1]<q[3]))V.push(c);
+  const D=V.map(()=>1e9),F=V.map(()=>-1),done=V.map(()=>0);D[0]=0;
+  for(;;){let u=-1;for(let i=0;i<V.length;i++)if(!done[i]&&D[i]<1e9&&(u<0||D[i]<D[u]))u=i;if(u<0||u===1)break;done[u]=1;
+   for(let v=0;v<V.length;v++){if(done[v])continue;const l=D[u]+M.hypot(V[v][0]-V[u][0],V[v][1]-V[u][1]);if(l<D[v]&&see(V[u][0],V[u][1],V[v][0],V[v][1])){D[v]=l;F[v]=u}}}
+  if(F[1]<0)return [null,L];const P=[];for(let v=1;v>0;v=F[v])P.unshift(V[v]);return [P,L]}
+ function avoid(n,ht,d,o,dt){const L=typeof chars!=='undefined'?chars:null,m=me(n);if(!L||o.avoid===false){m.av=0;return [0,1]}const sp=M.max(n.sp||0,.45),
+   fade=o.last===false?1:sst(.35,.8,d),pl=typeof player!=='undefined'?player:null,Q=[];
+  for(const q of L){if(q===n||q.off||q.hidden||q.x===undefined)continue;const dx=q.x-n.x,dy=q.y-n.y,dd=M.hypot(dx,dy);if(dd>AV.look||dd<1e-4||M.abs((q.z||0)-(n.z||0))>.8)continue;
+   let qx=0,qy=0;if(q===pl){qx=q.vx||0;qy=q.vy||0}else{const s=q.sp??q.v??0;qx=M.sin(q.h||0)*s;qy=M.cos(q.h||0)*s}const sit=!!(q.seated||/sit|stool|dine/.test(q.clip||''));
+   Q.push({dx,dy,dd,qx,qy,qs:M.hypot(qx,qy),need:AV.need+(sit?.12:0),q})}
+  // motion-people: and the furniture (the page's BOXES, grown for Eli by 0.2 m: here the real box grown by 0.3, a body and a little air), so guests and waiters go
+  // round tables and between them, not through. Boxes they stand in, or whose inside holds the point they walk to (a chair, a place at the bar), are left out.
+  const BX=[];if(typeof BOXES!=='undefined'&&BOXES.length&&(n.z||0)<1.2){const lk=AV.look+.5,dB=(x,y,r)=>M.hypot(M.max(r[0]-x,0,x-r[2]),M.max(r[1]-y,0,y-r[3]));for(const b of BOXES){const r=[b[0]+.2,b[1]+.2,b[2]-.2,b[3]-.2];
+   if(n.x<r[0]-lk||n.x>r[2]+lk||n.y<r[1]-lk||n.y>r[3]+lk)continue;const g=M.min(.26,dB(o.tx,o.ty,r)-.08,dB(n.x,n.y,r)-.02);if(g<=0)continue;   // the air shrinks for a chair or a place right at the table
+   BX.push([r[0]-g,r[1]-g,r[2]+g,r[3]+g])}}
+  if((!Q.length&&!BX.length)||fade<=0){m.av=(m.av||0)*(1-ez(5,dt));return [m.av*fade,1]}
+  // a box across the straight way to the point: aim past its nearer corner (keeping last frame's corner while it is about as short), then the sampling below
+  // furniture across the straight way to the point: a short way round it, planned once for this point over the nearby boxes' corners (a table with chairs
+  // round it is one block), then followed corner by corner, cutting to the furthest corner in sight; planned again if they are pushed out of sight of it
+  m.clk=(m.clk||0)+dt;let ad=0;if(BX.length&&BX.some(b=>hitT(n.x,n.y,o.tx,o.ty,b)>=0)){const key=o.tx.toFixed(2)+','+o.ty.toFixed(2),see=(ax,ay,bx,by,L)=>L.every(b=>hitT(ax,ay,bx,by,b)<0);
+   if(m.pk!==key||!m.path||(m.path.length&&!see(n.x,n.y,m.path[0][0],m.path[0][1],m.pb)&&m.clk-(m.pt||0)>.3)){m.pk=key;m.pt=m.clk;[m.path,m.pb]=plan(n,o.tx,o.ty)}
+   const P=m.path;if(P&&P.length){while(P.length>1&&(M.hypot(P[0][0]-n.x,P[0][1]-n.y)<.3||see(n.x,n.y,P[1][0],P[1][1],m.pb)))P.shift();ad=wrap(M.atan2(P[0][0]-n.x,P[0][1]-n.y)-ht)}}
+  else m.path=null;  // try headings either side of the way to the point; keep the one that passes everybody by the most, turning least and keeping last frame's choice
+  const WA=typeof inA==='function'&&!o.noWalls&&inA(n.x,n.y)&&inA(o.tx,o.ty),
+   offF=(hh,v)=>{const sx=M.sin(hh),sy=M.cos(hh);let w=0;for(const u of [.15,.35,.6,.9]){const X=n.x+sx*v*u,Y=n.y+sy*v*u;if(!inA(X,Y))w+=1;if(!inA(X+sy*.22,Y-sx*.22))w+=.4;if(!inA(X-sy*.22,Y+sx*.22))w+=.4}return w},WA0=WA?offF(ht+ad,sp):0;
+  // patience: held up (slowed under half pace) for 2.5-4.5 s with no way round, they stop giving way and go on slowly (nobody waits for ever behind someone standing in a passage)
+  m.held=(m.af??1)<.5?(m.held||0)+dt:M.max(0,(m.held||0)-2*dt);const pat=1-sst(2.5,4.5,m.held);
+  const T=M.min(AV.tmax,d/sp+.4),pen=(a,f)=>{const hh=ht+a,vx=M.sin(hh)*sp*f,vy=M.cos(hh)*sp*f;let p=0;for(const b of Q){const ux=vx-b.qx,uy=vy-b.qy,uu=ux*ux+uy*uy;const tc=uu>1e-4?cl((b.dx*ux+b.dy*uy)/uu,0,T):0,miss=M.hypot(b.dx-ux*tc,b.dy-uy*tc);if(miss<b.need)p+=(b.need-miss)*(1-.5*tc/AV.tmax)*pat}
+   if(BX.length){const H=M.min(T,(d-.05)/M.max(sp*f,.05)),D=sp*f*H;for(const b of BX){let w=0;for(let i=1;i<=6;i++){const u=i/6,X=n.x+vx*H*u,Y=n.y+vy*H*u,e=M.min(X-b[0],b[2]-X,Y-b[1],b[3]-Y);if(e>0)w=M.max(w,(.15+M.min(e,.4))*(1.6-.8*u))}p+=w*(D>.3?1:D/.3)}}
+   if(WA)p+=M.max(0,offF(hh,sp*f)-WA0)*2;   // motion-people: and not off the floor (through a wall) where the way itself is on it
+   return p};
+  // a heading either side of the way to the point, and a speed (on, slower, waiting): the one that passes everybody by the most, turning and slowing least, nearest last frame's
+  let best=0,bf=1,bc=1e9;const a0=m.av||0,f0=m.af??1;for(let k=-8;k<=8;k++)for(const f of [1,.55,.12]){const a=ad+k*.15,p=pen(a,f),c=p*12+M.abs(a-ad)*.5+M.abs(a-a0)*.35+(1-f)*.9+M.abs(f-f0)*.3;if(c<bc){bc=c;best=a;bf=f}}
+  m.av=a0+(best-a0)*ez(7,dt);m.af=f0+(bf-f0)*ez(6,dt);const slow=m.af;
+  return [m.av*fade,1-(1-slow)*fade]}
+ function walkTo(n,x,y,dt,o={}){const dx=x-n.x,dy=y-n.y,d=M.hypot(dx,dy);n.sp=n.sp||0;if(d<1e-4){n.sp=0;return 0}const ht=M.atan2(dx,dy),br=o.brake||1.4;o.tx=x;o.ty=y;const [av,sl]=avoid(n,ht,d,o,dt);   // motion-people: av, sl
+  const e=turn(n,ht+av,dt,{cap:o.cap||(n.sp>.35?3.2:2.4)}),k=M.cos(M.min(M.abs(e),PI/2));let vt=(o.pace||pace(n))*k*k*sl;if(o.last!==false)vt=M.min(vt,M.sqrt(2*br*M.max(0,d-.004)));
   n.sp=M.max(0,n.sp+cl(vt-n.sp,-br*1.8*dt,1.5*dt));const st=M.min(d,n.sp*dt),u=d<.3?(.3-d)/.3:0;let fx=M.sin(n.h)*(1-u)+dx/d*u,fy=M.cos(n.h)*(1-u)+dy/d*u;const fl=M.hypot(fx,fy)||1;
-  n.x+=fx/fl*st;n.y+=fy/fl*st;return d-st}
+  n.x+=fx/fl*st;n.y+=fy/fl*st;
+  // motion-people: a point on the way (not the end, o.last===false) that someone else is standing on counts as reached once they are within 0.7 m of it,
+  // so they go on to the next point round them instead of circling a doorway or a corner someone is in
+  // (and one they have been within a metre of for 3 s without getting onto it: someone is in the way of it)
+  if(o.last===false&&o.avoid!==false){const m=me(n),k=x.toFixed(2)+','+y.toFixed(2);if(m.wk!==k){m.wk=k;m.wn=0}if(d<1)m.wn+=dt;if(m.wn>3)return 0;
+   if(d<.75&&typeof chars!=='undefined')for(const q of chars)if(q!==n&&!q.off&&!q.hidden&&q.x!==undefined&&M.abs((q.z||0)-(n.z||0))<.8&&M.hypot(q.x-x,q.y-y)<AV.need)return 0}
+  return d-st}
  // someone in a talk: c.heed is whom they look at; the body turns only when the head would go past dead (radians), and then by steps
  function face(c,q,dt,o={}){if(!q||q===c)return;c.heed=q;const ht=M.atan2(q.x-c.x,q.y-c.y),e=wrap(ht-c.h),dz=o.dead??.42;if(M.abs(e)>dz)turn(c,ht-M.sign(e)*dz*.4,dt,{cap:o.cap||1.9,k:3.2});else me(c).tv*=1-ez(6,dt)}
  // the dance tempo: of 2, 4 or 8 beats, the loop length nearest the clip's own, leaning to the slower choice (a clip played fast looks frantic: at drum and bass tempo people dance half-time) and more so for a slow clip (sway)
  function beats(bpm,dur,slow){let best=4,bc=1e9;for(const k of [2,4,8]){const r=k*60/bpm/dur,c=M.abs(M.log(r))+(r<1?.25+(slow?.35:0):0);if(c<bc){bc=c;best=k}}return best}
  return {step,pose,turn,walkTo,face,pace,beats,me,wrap,CFG}})();
+
+// ---------- motion-acting: what people do besides getting from A to B (talking, listening, idling, hands, reaching) ----------
+// One small "brain" per person (talk gestures in time with their lines, listeners' nods and glances, breathing, weight shifts, fidgets, a relaxed hand),
+// laid on top of whatever clip and locomotion plays, through one adapter per animation system:
+//   ACT.crowd(c,S)            the clubs, Beaumont, Elysium, Observatory (people/npcstep.js NPC.pose calls it last): bones turned in the model's own space
+//   ACT.stand(p,M,air,o)      the route pages (Virgo, Libra, Leo ...): in place of RIDER.stand(p.model,M,air,o); racekit/rider.js has no bone hook, so the
+//                             head takes the nods and glances (o.head), the hands the gestures (o.arms, rider.js's own reach), the root a weight shift
+// Everything is additive and small, eased in and out, seeded per person (nobody in step with anybody), and frame-rate independent (it keeps its own
+// clock from performance.now, so a page that draws somebody twice a frame, shadow pass and all, moves them once). Nobody is moved: no x, y or heading is written.
+// What a page may set on a person (all optional): c.talk/p.talk (speaking now), c.heed/p.look (whom they listen to), c.grip={L:0..1,R:0..1} (holding
+// something: the hand closes), c.reach={x,y,z,w,k:'L'|'R'} (a hand to a point, world metres; w 0..1), c.still (no acting at all), c.male (else guessed).
+// Notes and films: docs/motion/done-acting.md.
+const ACT=(()=>{const M=Math,PI=M.PI,TAU=2*PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ez=(k,dt)=>1-M.exp(-k*dt),sst=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+ const CFG={on:1,gest:1,nod:1,idle:1,hands:1,lead:1,breath:1,sway:1};
+ const MEN=/(^|[_\W])(m\d?|eli\w*|alex\w*|charlie\w*|leo|grant|hank|theo|marcus|julian|sebastian|odell|tripp|pembroke|lyle|valet|lucien|darius|nate|benedict|doorman|dj|d_m\d|f_m\d|w_m\d|bouncer|waiter|man|guy|boy)($|[_\W\d])/i;
+ const now=()=>performance.now()/1000;
+ // a person's own: seed, rates and the little schedulers
+ function me(c,name){if(c.act)return c.act;let h=2166136261;for(const ch of String(name||c.model||'')+(c.id||c.name||'')+M.random())h=M.imul(h^ch.charCodeAt(0),16777619);
+  let s=h>>>0;const r=()=>{s=M.imul(s^s>>>15,1|s)+0x6D2B79F5>>>0;let t=s;t=M.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const male=c.male!=null?!!c.male:MEN.test(String(name||c.model||''));
+  return c.act={r,male,last:-1,t:r()*50,bp:r()*TAU,br:.21+.07*r(),en:(male?.55:.7)+.3*r(),side:r()<.72?'R':'L',sw:[r()*TAU,r()*TAU,.07+.05*r(),.11+.06*r()],
+   tk:0,ls:0,mv:0,g:null,gn:.3+r()*.6,nod:null,nn:1.5+r()*3,gl:null,gln:5+r()*8,fd:null,fdn:4+r()*9,hl:0,hc:0,ly:null,
+   O:{sp:[0,0,0],ch:[0,0,0],hd:[0,0,0],L:{e:0,o:0,f:0},R:{e:0,o:0,f:0},cl:{L:0,R:0},curl:{L:.42,R:.42}}}}
+ // a bump 0 -> 1 -> 0 over u in 0..1 (quick rise, held, slower fall)
+ const env=(u,a=.28,b=.5)=>u<=0||u>=1?0:u<a?sst(0,a,u):u<b?1:1-sst(b,1,u);
+ // ---- the brain, one frame. x: {talk 0/1, listen 0/1, sit 0/1, move 0..1, clip: the talk clip already plays (gestures halved)}
+ function think(a,dt,x){a.t+=dt;const r=a.r,t=a.t,O=a.O;
+  a.tk+=((x.talk?1:0)-a.tk)*ez(x.talk?5:2.5,dt);a.ls+=((x.listen?1:0)-a.ls)*ez(3,dt);a.mv+=((x.move||0)-a.mv)*ez(6,dt);
+  const still=1-a.mv,M_=a.male?.8:1;
+  // breathing: the chest lifts, the shoulders a little; quicker while talking
+  const bs=M.sin(t*TAU*(a.br+.06*a.tk)+a.bp)*CFG.breath;
+  // a weight shift: two slow waves of their own; a listener shifts a bit more, a speaker leans in
+  const ws=(M.sin(t*TAU*a.sw[2]+a.sw[0])*.6+M.sin(t*TAU*a.sw[3]+a.sw[1])*.4)*CFG.sway*still*(x.sit?.35:1);
+  O.sp=[.022*a.tk*still,ws*(.018+.012*a.ls),0];
+  O.ch=[-.011*bs,-ws*.011,0];O.cl.L=O.cl.R=.012*bs;
+  O.hd=[0,ws*.012,0];
+  // ---- talking: strokes in time with the line, one after another, a beat of the head on each
+  for(const k of 'LR'){O[k].e=0;O[k].o=0;O[k].f=0}
+  if(a.tk>.04&&CFG.gest&&still>.2){
+   if(!a.g||t>=a.gn){const u=r(),one=u<.62,shape=u<.34?'beat':u<.62?'present':u<.8&&!a.male?'open':u<.9?'open':'small';
+    const dur=shape==='beat'?.42+.18*r():shape==='small'?.5+.3*r():.8+.5*r(),amp=(shape==='small'?.35:shape==='beat'?.6:.85)*(.75+.35*r())*a.en*M_;
+    const k=one?(r()<.75?a.side:a.side==='R'?'L':'R'):'B';a.g={t0:t,dur,amp,k,shape,o:shape==='open'?.7:shape==='present'?.35:.1,f:shape==='beat'&&!a.male?1:shape==='open'?.6:.25};
+    a.gn=t+dur*(shape==='beat'?.7:.9)+(r()<.25?.9+r()*1.4:.12+r()*.45)}           // now and then a pause between strokes
+   const g=a.g,u=(t-g.t0)/g.dur,e=env(u,g.shape==='beat'?.22:.3,g.shape==='beat'?.38:.55)*g.amp*a.tk*(x.clip?.8:1);
+   for(const k of 'LR')if(g.k==='B'||g.k===k){O[k].e=e;O[k].o=g.o;O[k].f=g.f*e}
+   const bump=u>0&&u<.5?M.sin(u/.5*PI):0;O.hd[0]+=.055*bump*g.amp*a.tk;O.hd[1]+=(g.k==='L'?-1:1)*.035*e;O.ch[2]+=(g.k==='L'?1:g.k==='R'?-1:0)*.05*e;O.sp[0]+=.012*e}
+  // ---- listening: nods (sometimes two), a tilt of the head, now and then a glance away and back
+  if(a.ls>.04&&CFG.nod&&!a.nod&&t>=a.nn){a.nod={t0:t,dur:.55+.25*r(),amp:(.07+.07*r())*(a.male?.8:1),two:r()<.3};a.nn=t+2.2+r()*4.2}
+  if(a.nod){const u=(t-a.nod.t0)/a.nod.dur,n=a.nod.two?M.max(env(u*1.9,.35,.45),env(u*1.9-.9,.35,.45)):env(u,.35,.45);O.hd[0]+=n*a.nod.amp*M.max(a.ls,.3);if(u>=1)a.nod=null}
+  O.hd[1]+=a.ls*(a.male?.02:.045)*M.sin(t*.13+a.bp);
+  // ---- idle (and listening, less often): glances, a hand that moves, a bigger shift
+  if(CFG.idle&&still>.5&&a.tk<.3){
+   if(!a.gl&&t>=a.gln){a.gl={t0:t,dur:.9+r()*1.3,y:(r()<.5?-1:1)*(.18+.3*r())*(a.ls>.5?.6:1),p:.04+.08*r()};a.gln=t+(a.ls>.5?9:5)+r()*9}
+   if(!a.fd&&t>=a.fdn){const u=r();a.fd={t0:t,dur:1.2+r()*1.4,kind:u<.45?'hand':u<.75?'shift':'roll',k:r()<.5?'L':'R'};a.fdn=t+6+r()*10}}
+  if(a.gl){const u=(t-a.gl.t0)/a.gl.dur,e=env(u,.25,.7);O.hd[2]+=a.gl.y*e;O.hd[0]+=a.gl.p*e;O.ch[2]+=a.gl.y*.15*e;if(u>=1)a.gl=null}
+  if(a.fd){const u=(t-a.fd.t0)/a.fd.dur,e=env(u,.3,.6);if(a.fd.kind==='hand'){O[a.fd.k].e=M.max(O[a.fd.k].e,.22*e*M_);O[a.fd.k].o=.05}else if(a.fd.kind==='shift')O.sp[1]+=.03*e*(a.fd.k==='L'?-1:1);else{O.hd[1]+=.07*e*(a.fd.k==='L'?-1:1);O.cl[a.fd.k]+=.05*e}if(u>=1)a.fd=null}
+  // ---- hands: relaxed curl at rest, more on the gesture's way in, closed on what they hold
+  for(const k of 'LR'){const g=x.grip&&x.grip[k]||0;O.curl[k]=cl(.42+.06*M.sin(t*.37+a.bp+(k==='L'?1:0))-.22*O[k].e+.6*g,0,1.1)}
+  return O}
+ // ---------------------------------------------------------------------------------------------------------------------------------------------
+ // ---- crowd adapter (pose matrices 3x4 per bone, model faces -y, z up, the right side at -x): S.pose after NPC.pose
+ function rig(S){if(S.act!==undefined)return S.act;const I=S.info,N=I.bone_names,par=I.parents,B=N.length,ix=n=>N.indexOf(n);
+  if(!N||!I.bind||ix('Chest')<0){S.act=null;return null}
+  const kids=b=>{const o=[];if(b<0)return o;for(let j=0;j<B;j++){let p=j;while(p>=0&&p!==b)p=par[p];if(p===b)o.push(j)}return o},K={};
+  for(const n of ['Spine','Chest','Neck','Head'])K[n]=[ix(n),kids(ix(n))];
+  for(const s of ['L','R']){for(const n of ['Clavicle','UpperArm','Forearm','Hand'])K[n+s]=[ix(n+'.'+s),kids(ix(n+'.'+s))];
+   K['fing'+s]=['Index','Middle','Ring','Little'].map(n=>ix(n+'.'+s)).filter(b=>b>=0);K['thumb'+s]=ix('Thumb.'+s)}
+  return S.act=K}
+ const at=(P,j,b)=>{const o=b*12;return [P[o]*j[0]+P[o+1]*j[1]+P[o+2]*j[2]+P[o+3],P[o+4]*j[0]+P[o+5]*j[1]+P[o+6]*j[2]+P[o+7],P[o+8]*j[0]+P[o+9]*j[1]+P[o+10]*j[2]+P[o+11]]};
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  nrm=a=>{const l=M.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]},sc=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],ad=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+ // turn bones about a point (model space) by an angle about a unit axis
+ const R9=new Float64Array(9),T12=new Float64Array(12);
+ function spin(P,bones,pv,ax,an){if(!(M.abs(an)>1e-5))return;const c=M.cos(an),s=M.sin(an),C=1-c,[x,y,z]=ax,R=R9;R[0]=c+x*x*C;R[1]=x*y*C-z*s;R[2]=x*z*C+y*s;R[3]=y*x*C+z*s;R[4]=c+y*y*C;R[5]=y*z*C-x*s;R[6]=z*x*C-y*s;R[7]=z*y*C+x*s;R[8]=c+z*z*C;
+  for(const b of bones){const o=b*12;for(let i=0;i<12;i++)T12[i]=P[o+i];const t0=T12[3]-pv[0],t1=T12[7]-pv[1],t2=T12[11]-pv[2];
+   for(let r=0;r<3;r++){for(let k=0;k<3;k++)P[o+r*4+k]=R[r*3]*T12[k]+R[r*3+1]*T12[4+k]+R[r*3+2]*T12[8+k];P[o+r*4+3]=R[r*3]*t0+R[r*3+1]*t1+R[r*3+2]*t2+pv[r]}}}
+ // swing bone chain about its joint so that direction v goes toward d by an angle
+ function swing(P,K,bd,v,d,an){if(!(M.abs(an)>1e-5)||K[0]<0)return;const ax=crs(v,d),l=M.hypot(ax[0],ax[1],ax[2]);if(l<1e-6)return;spin(P,K[1],at(P,bd[K[0]],K[0]),sc(ax,1/l),an)}
+ const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+ let ERR=0;const oops=e=>{if(ERR++<3)console.warn('ACT',e)};
+ function crowd(c,S){try{crowd_(c,S)}catch(e){oops(e)}}
+ function crowd_(c,S){if(!CFG.on||c.still||!S||!S.pose)return;const K=rig(S);if(!K)return;const a=me(c),T=now();let dt=a.last<0?0:cl(T-a.last,0,.1);a.last=T;
+  const v=M.max(0,c.v||0),sit=/sit|stool/.test(c.clip||''),talk=c.talk!=null?!!c.talk:/talk/.test(c.clip||''),listen=!talk&&!!c.heed;
+  if(dt>0)think(a,dt,{talk,listen,sit,move:cl(v/.5,0,1)+(c.path||c.route?.0:0),clip:/talk/.test(c.clip||''),grip:c.grip});
+  const O=a.O,P=S.pose,bd=S.info.bind,F=[0,-1,0];   // forward is -y
+  // pitch forward is a turn about +x here (a point above the joint goes to -y); roll to the right about -y; yaw to the right about +z by minus
+  const tor=(k,[p,r,y])=>{const b=K[k][0];if(b<0)return;const pv=at(P,bd[b],b);if(p)spin(P,K[k][1],pv,X,p);if(r)spin(P,K[k][1],pv,Y,-r);if(y)spin(P,K[k][1],pv,Z,-y)};
+  tor('Spine',O.sp);tor('Chest',O.ch);
+  // the look's lead: npcstep turns chest, neck and head together toward c.heed; here the head gets there first and the chest follows late
+  if(CFG.lead&&c.np){const e=c.np.lk||0;if(a.ly===null)a.ly=[e,e];a.ly[0]+=(e-a.ly[0])*ez(11,dt);a.ly[1]+=(e-a.ly[1])*ez(2.2,dt);
+   const dc=.2*(a.ly[1]-e),dh=.5*(a.ly[0]-e);if(K.Chest[0]>=0){const pv=at(P,bd[K.Chest[0]],K.Chest[0]);spin(P,K.Chest[1],pv,Z,-dc)}if(K.Head[0]>=0){const pv=at(P,bd[K.Head[0]],K.Head[0]);spin(P,K.Head[1],pv,Z,dc-dh)}}
+  tor('Neck',[O.hd[0]*.4,O.hd[1]*.4,O.hd[2]*.4]);tor('Head',[O.hd[0]*.6,O.hd[1]*.6,O.hd[2]*.6]);
+  for(const k of 'LR'){const out_=k==='R'?[-1,0,0]:[1,0,0],g=O[k];
+   // a shrug: the clavicle's outer end up
+   const cK=K['Clavicle'+k],uK=K['UpperArm'+k],fK=K['Forearm'+k],hK=K['Hand'+k];if(uK[0]<0||fK[0]<0||hK[0]<0)continue;
+   if(cK[0]>=0&&O.cl[k]){const C=at(P,bd[cK[0]],cK[0]),U=at(P,bd[uK[0]],uK[0]);swing(P,cK,bd,sub(U,C),Z,O.cl[k])}
+   if(g.e>.002){
+    const U=at(P,bd[uK[0]],uK[0]),E=at(P,bd[fK[0]],fK[0]),up=nrm(sub(E,U));
+    // the upper arm forward (and a little out); then the elbow bends, the forearm coming up and forward; the wrist opens (palm up) on a flick
+    swing(P,uK,bd,up,nrm(ad(F,sc(out_,.35+g.o*.6))),g.e*(sit?.22:.42));
+    const U2=at(P,bd[uK[0]],uK[0]),E2=at(P,bd[fK[0]],fK[0]),W2=at(P,bd[hK[0]],hK[0]),ua=nrm(sub(E2,U2)),fa=nrm(sub(W2,E2));
+    let hg=crs(ua,fa);if(M.hypot(...hg)<.15)hg=crs(ua,F);hg=nrm(hg);spin(P,fK[1],E2,hg,g.e*(sit?.75:.95));
+    if(g.o>.3){const W3=at(P,bd[hK[0]],hK[0]),fa2=nrm(sub(W3,E2));spin(P,fK[1],E2,fa2,(k==='R'?-1:1)*g.o*g.e*.5)}     // the forearm turns the palm up and out for an open hand
+    if(g.f>.01){const W3=at(P,bd[hK[0]],hK[0]),Ix=K['fing'+k][0];if(Ix>=0){const fd=nrm(sub(at(P,bd[Ix],Ix),W3));swing(P,hK,bd,fd,Z,-.25*g.f)}}}
+   // fingers: a relaxed curl (each one a little more than the last toward the little finger), the thumb in a little
+   if(CFG.hands&&K['fing'+k].length===4){const W=at(P,bd[hK[0]],hK[0]),fs=K['fing'+k],I0=at(P,bd[fs[0]],fs[0]),L0=at(P,bd[fs[3]],fs[3]),mid=sc(ad(I0,L0),.5),fd=nrm(sub(mid,W)),kn=nrm(sub(L0,I0));
+    let pn=nrm(crs(kn,fd));const th=K['thumb'+k];if(th>=0){const Tp=sub(at(P,bd[th],th),mid),tp=sub(Tp,sc(fd,dot(Tp,fd)));if(dot(tp,pn)<0)pn=sc(pn,-1)}
+    const cu=O.curl[k],E=at(P,bd[fK[0]],fK[0]),fa=nrm(sub(W,E)),hb=bd[hK[0]];fs.forEach((b,i)=>{const d=nrm(sub(at(P,bd[b],b),W)),j=bd[b],o=b*12,v0=[j[0]-hb[0],j[1]-hb[1],j[2]-hb[2]],ax=nrm([0,1,2].map(r=>P[o+r*4]*v0[0]+P[o+r*4+1]*v0[1]+P[o+r*4+2]*v0[2])),now_=M.acos(cl(dot(ax,fa),-1,1)),want=cu*(1.2+.17*i);if(want>now_+.01)swing(P,[b,[b]],bd,d,pn,want-now_)});   // to a curl, not by one: a clip that already curls its fingers (sitting) is not clenched
+    if(th>=0){const tp=at(P,bd[th],th),td=nrm(sub(tp,W));swing(P,[th,[th]],bd,td,pn,cu*.3)}}}}
+ // ---------------------------------------------------------------------------------------------------------------------------------------------
+ // ---- route adapter (racekit/rider.js RIDER.stand: the model faces +y, z up, its right at +x). Only the head, the hands' reach and the root are open to it
+ let ROUTE_W=null;
+ function stand(p,Mx,air,o){if(typeof RIDER==='undefined')return false;let r;try{r=stand_(p,Mx,air,o)}catch(e){oops(e);return RIDER.stand(p.model,Mx,air,o)}return r}
+ function stand_(p,Mx,air,o){if(!CFG.on||p.still)return RIDER.stand(p.model,Mx,air,o);const a=me(p,p.model),T=now();let dt=a.last<0?0:cl(T-a.last,0,.1);a.last=T;
+  const Wd=typeof W!=='undefined'?W:{},w=p.w||{},sit=!!p.sitting||(w.sit||0)>.5,talk=!!p.talk,listen=!talk&&!!(Wd.talking&&p.look)&&!p.hide;
+  if(dt>0)think(a,dt,{talk,listen,sit,move:cl((p.v||0)/.4,0,1)+(p.ride||p.once&&!sit?1:0),clip:(w.talk||0)>.4,grip:p.grip});
+  const O=a.O,hd=o.head||[0,0];o={...o,head:[hd[0]+O.hd[2],hd[1]+O.hd[0]]};
+  // the hands: rider.js reaches the wrist to a point in the model's own frame; a gesture is the wrist carried forward, up and out from where the clip has it
+  // a reach: p.reach={x,y,z} (world) or {s,x,z} (a route's road metres, z above the ground there), to: 1 reach / 0 let go (eased here), k: 'L'|'R' (else the nearer hand)
+  const rc=p.reach;if(rc){rc.w=rc.w??0;rc.age=(rc.age||0)+dt;if(rc.age>(rc.max||3.5))rc.to=0;if(rc.to!=null)rc.w+=(rc.to-rc.w)*ez(rc.to?5:4,dt);if(rc.to===0&&rc.w<.01){p.reach=null}
+   if(rc.s!=null&&typeof posOf==='function'){const g=posOf({s:rc.s,x:rc.x});rc.P=[g[0],g[1],g[2]+(rc.z??.9)]}else rc.P=[rc.x,rc.y,rc.z]}
+  const gL=O.L.e,gR=O.R.e;
+  // hands planted on what they sit on, behind the hips (p.plant={to:1|0, k:'B'|'L'|'R', back, down, out}): sitting on a car's hood, a wall, a bench
+  // motion-hood: or fix(k, wrist, shoulder) -> where that wrist goes (the model's frame; null: where the clip has it), for clips that plant the hands themselves
+  const pl=p.plant;if(pl){pl.w=pl.w??0;pl.w+=((pl.to??1)-pl.w)*ez(3,dt);if(pl.to===0&&pl.w<.01)p.plant=null}
+  if(!o.arms&&(gL>.003||gR>.003||rc&&rc.w>.003||pl&&pl.w>.003)){const inv=rc&&rc.w>.003?invRT(Mx):null;
+   const rk=rc&&rc.w>.003&&inv?(rc.k||(xf(inv,rc.P)[0]>0?'R':'L')):null,act=k=>O[k].e>.003||pl&&pl.w>.003&&(pl.k==null||pl.k==='B'||pl.k===k)||rk===k;o.arms={w:1,pole:k=>act(k)?[k==='R'?.22:-.22,-.3,-1]:null,T:(S,Wr,k)=>{if(rk===k){const q=xf(inv,rc.P);return [Wr[0]+(q[0]-Wr[0])*rc.w,Wr[1]+(q[1]-Wr[1])*rc.w,Wr[2]+(q[2]-Wr[2])*rc.w]}
+    const g=O[k],s=k==='R'?1:-1;let B=Wr;
+    if(pl&&pl.w>.003&&(pl.k==null||pl.k==='B'||pl.k===k)){const T_=pl.fix?pl.fix(k,Wr,S)||Wr:[S[0]+s*(pl.out??.12),S[1]-(pl.back??.12),S[2]-(pl.down??.56)],u=sst(0,1,pl.w)*(1-cl(g.e*2.5,0,1));B=[Wr[0]+(T_[0]-Wr[0])*u,Wr[1]+(T_[1]-Wr[1])*u,Wr[2]+(T_[2]-Wr[2])*u]}
+    const e=g.e;if(e<.003)return B;return [B[0]+s*(.015+.08*g.o)*e,B[1]+(sit?.15:.22)*e,B[2]+(sit?.18:.28)*e]}}}
+  // the weight shift and the speaker's lean: the whole body about the feet, by a degree or so
+  let R=Mx;if(typeof mm==='function'&&typeof rx==='function'&&!p.ride){const lp=-O.sp[0]*.5,rl=O.sp[1]*.55;if(M.abs(lp)+M.abs(rl)>1e-5)R=mm(Mx,mm(rx(lp),ry(rl)))}
+  return RIDER.stand(p.model,R,air,o)}
+ // inverse of a rigid 4x4 (column-major) and a point through it
+ function invRT(m){return [m[0],m[4],m[8],0,m[1],m[5],m[9],0,m[2],m[6],m[10],0,-(m[0]*m[12]+m[1]*m[13]+m[2]*m[14]),-(m[4]*m[12]+m[5]*m[13]+m[6]*m[14]),-(m[8]*m[12]+m[9]*m[13]+m[10]*m[14]),1]}
+ const xf=(m,[x,y,z])=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
+ return {CFG,me,think,crowd,stand,MEN}})();
 
 // ---------- motion-player: how Eli turns and sets off on the Motion pages (one copy for all of them) ----------
 // The pages whose Eli is a Motion actor (altair, altair-street and so altair-one, siberia, beaumont, beaumont-street, elysium, observatory) each had the same two
@@ -5787,17 +6021,8 @@ const NPC=(()=>{const M=Math,PI=M.PI,TAU=2*PI,wrap=a=>a-TAU*M.floor((a+PI)/TAU),
 //   STEER.face(p,h,dt,k)                         in place of  p.h+=angd(h,p.h)*ease(k,dt)  (a scene turning him to somebody)
 //   STEER.turn(p,dt)                             in place of  if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
 //                                                (after collide and after the page has taken h0, so its lean still sees the turn)
-// What it does:
-//  - the heading has its own turn rate, which speeds up and brakes (no snap): from standing at most 3.0 rad/s (4.5 at the peak of the eased pivot), so a reversal
-//    from standing is a pivot of about 1.05 s, walking up to 5 rad/s; running, the rate falls with speed so that he never pulls more than about 1 g sideways;
-//  - he goes where he faces (within 26 degrees), so his feet never carry him sideways or backwards. From standing he turns first and steps off once he faces
-//    within about 90 degrees of the way he wants to go; moving, a sharp change of direction brakes him, he turns over his feet and goes;
-//  - a scripted walk (sim.to: the story's walkTo, a scene's mark) keeps the story's own path and time exactly (the scenes cut and place him on it), and only
-//    his heading is capped: 7 rad/s, so a point behind him is faced in about half a second as he sets off; within 0.3 m of it he stops turning (no spin on arrival);
-//  - stairs (ground(x,y) jumps more than 6 cm twice within 0.6 m, ahead or just behind him): walking he climbs at 0.75 m/s and comes down at 0.7 (about 2.7 steps
-//    a second); running, at most what the stair clips can match (Motion.STAIRS, 1.35 up, 1.1 down). He brakes in from up to 1.4 m away, so each foot lands on its
-//    tread. A lone kerb does not slow him;
-//  - every rate is per second, so it is the same at 30, 60 or 144 Hz.
+// What it does (motion-people, w3): the school's own steering (see move() below; wave 2's turn-first pivots and heading caps are gone, the user preferred the school),
+// plus a stairs cap: two risers within 0.6 m make a flight; walking he climbs at 0.75 m/s and comes down at 0.7, running at most Motion.STAIRS; a lone kerb does not slow him.
 const STEER=(()=>{const {abs,sin,cos,atan2,hypot,min,max,sqrt,PI}=Math,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)},
  wrap=a=>a-2*PI*Math.floor((a+PI)/(2*PI)),mix=(a,b,t)=>a+(b-a)*t;
  // still: top turn rate standing (rad/s); walk: top turn rate walking; acc0/acc1: how fast the turn rate builds standing / moving (rad/s^2); g: sideways pull allowed (m/s^2);
@@ -5811,33 +6036,23 @@ const STEER=(()=>{const {abs,sin,cos,atan2,hypot,min,max,sqrt,PI}=Math,cl=(v,a,b
   // risers from 0.6 m behind him to 1.6 m ahead: two of them no more than 0.6 m apart make a flight (a lone kerb does not)
   for(let q=-.54;q<1.6;q+=.06){const h=g(p.x+x*q,p.y+y*q);if(abs(h-z0)>.06){if(q-last<.6)n=1;if(q>0&&d===9){d=q;up=h>z0}last=q;z0=h;if(n&&d<9)break}}
   s.stair=n;if(!s.stair||d>1.4)return Infinity;
-  const M=typeof Motion!=='undefined'&&Motion.STAIRS,cap=run?(up?(M?M.up:T.up):(M?M.down:T.down)):(up?T.wup:T.wdown);return sqrt(cap*cap+2*T.brake*max(0,d-.3))}
+  const M=typeof Motion!=='undefined'&&Motion.STAIRS,cap=up?(M?M.up:T.up):(M?M.down:T.down);return sqrt(cap*cap+2*T.brake*max(0,d-.3))}   // motion-people: walking or running, the school's caps (Motion.STAIRS); the walking caps (0.75 up, 0.7 down) slowed him on every flight at night only
  // o.m: how hard the stick is pushed (0..1), o.top: the speed it asks for, o.want: the way it points (the game's heading: 0 = +y), o.k: the page's velocity ease for this
  // frame, o.to: a scripted point he is walking to, o.ground(x,y): the floor height, for stairs
- function move(p,o){const s=st(p),dt=max(o.dt,1e-4),m=o.m||0,v0=hypot(p.vx,p.vy),near=o.to?hypot(o.to[0]-p.x,o.to[1]-p.y):9;
-  const d=m?wrap(o.want-p.h):0,ad=abs(d),close=near<T.near;
-  s.want=m&&near>T.hold?o.want:null;s.arrive=!!(m&&near<=T.hold);s.script=!!o.to;
-  // a scripted walk (the story's walkTo, a scene's mark): the path is the story's own, eased straight at the point as before, so he gets where and when the scene
-  // expects him (its waits and cuts are timed on it); only the heading is his, turned at a capped rate (turn), so he steps round as he sets off instead of spinning
-  if(o.to){const tv=m?(o.top||0):0;p.vx+=(sin(o.want)*tv-p.vx)*o.k;p.vy+=(cos(o.want)*tv-p.vy)*o.k;s.vx=p.vx;s.vy=p.vy;s.stair=0;return}
-  // standing he turns before stepping off (no speed while facing more than ~90 degrees away); moving, a reversal brakes him to a stop over his feet
-  const u=sm(.3,1,v0),g=close?1:mix(1-sm(.75,1.6,ad),1-sm(1.2,2.6,ad),u),c=close?PI:T.crab,dir=p.h+cl(d,-c,c);let tv=m?(o.top||0)*g:0;
-  s.dir=dir;let vx=p.vx+(sin(dir)*tv-p.vx)*o.k,vy=p.vy+(cos(dir)*tv-p.vy)*o.k;
-  if(o.ground){const top=stairTop(p,o.ground,vx,vy,s,(o.top||0)>2),v=hypot(vx,vy);if(v>top){const k=top/v;vx*=k;vy*=k}}
+ // motion-people (w3, 23 Dec): the user found Eli on these pages glitchy and "mellow" and the school "pretty much perfect". The school moves him with the two
+ // plain lines below (velocity eased straight toward the stick, heading chasing the velocity at 11/s), and wave 2's version here (turn first and step off
+ // within 90 degrees, a 3-5 rad/s heading cap, braking into reversals) took 0.7-1.0 s to get going after every change of direction against 0.33 s at the
+ // school (docs/motion/done-w3-people.md). So free roam and scripted walks are the school's own again, here as there; only the stairs cap stays (the school's
+ // North Hall has its own, People.stairCap), so a foot still lands on each tread. move/turn/face/reset keep their names and arguments.
+ function move(p,o){const s=st(p),m=o.m||0,top=m?(o.top||0):0;let vx=p.vx+((m?sin(o.want)*top:0)-p.vx)*o.k,vy=p.vy+((m?cos(o.want)*top:0)-p.vy)*o.k;
+  s.want=m?o.want:null;s.script=!!o.to;
+  if(o.ground&&!o.to){const t=stairTop(p,o.ground,vx,vy,s,(o.top||0)>2),v=hypot(vx,vy);if(v>t){const k=t/v;vx*=k;vy*=k}}else s.stair=0;
   p.vx=vx;p.vy=vy;s.vx=vx;s.vy=vy}
- // after the step and collide: the heading turns toward where the stick points, at a rate that builds and brakes. With no stick he faces the way he is still moving;
- // pushed sideways by a wall he faces along it
- function turn(p,dt){const s=st(p);dt=max(dt,1e-4);const v=hypot(p.vx,p.vy),vd=atan2(p.vx,p.vy),sv=hypot(s.vx,s.vy);let target=s.want;
-  if(target===null&&v>.25&&!s.arrive&&!p.sitting)target=vd;
-  else if(target!==null&&v>.4&&sv>.4&&hypot(p.vx-s.vx,p.vy-s.vy)>.25*sv)target=vd;
-  const top=s.script?T.script:min(mix(T.still,T.walk,sm(.3,1.4,v)),T.g/max(v,.01)),acc=s.script?T.sacc:mix(T.acc0,T.acc1,sm(0,1,v));
-  let wt=0;const e=target===null?0:wrap(target-p.h);if(target!==null)wt=Math.sign(e)*min(top,sqrt(2*acc*abs(e)),abs(e)/dt);
-  if(target===null)s.om*=Math.exp(-25*dt);else{const dw=wt-s.om,a=(abs(wt)<abs(s.om)&&wt*s.om>=0?2:1)*acc*dt;s.om+=cl(dw,-a,a)}
-  let step=s.om*dt;if(target!==null&&step*e>0&&abs(step)>abs(e)){step=e;s.om=e/dt}p.h+=step;return step}
- // a scene turning him to someone (a talk, a meeting): eased as before (k per second) but never faster than his standing turn rate, so his feet step round
- // under him instead of the whole body spinning on the spot. In place of  p.h+=angd(h,p.h)*ease(k,dt)
- function face(p,h,dt,k=5){const e=wrap(h-p.h),d=cl(e*(1-Math.exp(-k*max(dt,0))),-T.still*dt,T.still*dt);p.h+=d;return e-d}
- // a page that places him (a cut, a seat, a door) clears the turn so he does not carry it on
+ // after the step and collide (the school's line): moving, he faces the way he goes; standing, he turns to the stick
+ function turn(p,dt){const s=st(p),v=hypot(p.vx,p.vy),h0=p.h;if(v>.25)p.h+=wrap(atan2(p.vx,p.vy)-p.h)*(1-Math.exp(-11*dt));else if(s.want!==null)p.h+=wrap(s.want-p.h)*(1-Math.exp(-8*dt));s.om=(p.h-h0)/max(dt,1e-4);return p.h-h0}
+ // a scene turning him to someone (a talk, a meeting), as the school does it: p.h+=angd(h,p.h)*ease(k,dt)
+ function face(p,h,dt,k=5){const e=wrap(h-p.h),d=e*(1-Math.exp(-k*max(dt,0)));p.h+=d;return e-d}
+ // a page that places him (a cut, a seat, a door) clears what was carried over
  function reset(p){const s=st(p);s.om=0;s.want=null;s.vx=p.vx||0;s.vy=p.vy||0;s.stair=0}
  return {move,turn,face,reset,T}})();
 if(typeof module!=='undefined')module.exports=STEER;

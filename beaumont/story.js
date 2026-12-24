@@ -110,6 +110,10 @@ const aroundTable=i=>{const q=PLACES[i],b=behind(i);if(i===13)return [[10.78,10.
 // from the salon to the dining room: up the two steps through the wide opening
 const toDining=(i,from)=>[[5.7,from[1]<11?11.4:13.0],[6.9,from[1]<11?11.6:12.8],[7.3,10.1],...aroundTable(i)];
 // he slides in from behind his chair as he sits, and out again as he stands
+// motion-seat: sitting down in a bergère in the sitting room through people/seat.js (walk on to just in front of it, round on the feet, hands back to the seat,
+// down, settle), then the talking loop with the engine's own fade. armchair() is false where people/seat.js isn't packed in: then the old way.
+const armchair=()=>typeof SEAT==='object'&&SEAT.CFG.on;
+function intoArmchair(n,i){return armchair()&&SEAT.sit(n,SEATS[i],{clip:'sit',then:m=>{m.clip='sittalk'}})}
 function seatEli(){const q=PLACES[SEATING.eli];player.slide={x0:player.x,y0:player.y,x1:q.x,y1:q.y,k:0};Object.assign(player,{h:q.h,vx:0,vy:0,v:0});player.sitting=true;ELI.actor.play('sitdown',{in:.25,then:'sit'})}
 function standEli(){const b=behind(SEATING.eli);player.slide={x0:player.x,y0:player.y,x1:b[0],y1:b[1],k:0,up:1};ELI.actor.play('standup',{in:.2,then:'idle'})}
 // ---------- courses: soup, fish, the main course; drawn on the plates of the thirteen (beaumont.js, COURSES) ----------
@@ -208,7 +212,14 @@ async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));
  if(!T.on)T.begin(follow());T.look(WIDE,2.2);
  for(const [x,y] of [[7.3,10.1],[10.78,10.1],b])await new Promise(r=>walkTo(x,y,r,6));player.h=PLACES[SEATING.eli].h;
  await wait(.5);
- const sitAll=()=>{if(player.sitting)return;for(const k of DINERS){const n=who[k],q=PLACES[SEATING[k]];if(n.route){const b=behind(SEATING[k]);Object.assign(n,{x:b[0],y:b[1],z:.3})}n.extras=[];go(n,[[q.x,q.y]],n=>{sitAt(n,q);n.clip='sitdown';n.idle=0;setTimeout(()=>{if(n.clip==='sitdown')n.clip='sit'},1600+random()*400)},{pace:.9,wait:random()*.5,face:q.h})}seatEli()};
+ // motion-seat: a guest still on the way in walks the rest of the way (a little brisker) instead of appearing behind the chair; one who is held up
+ // (hemmed in by a group for 3 s, or still not there after 14 s) is put behind it as before. (The step in through the chair stays: the chairs are pushed right in under the cloth and fixed.)
+ const sitDown=(n,q)=>{sitAt(n,q);n.clip='sitdown';n.idle=0;setTimeout(()=>{if(n.clip==='sitdown')n.clip='sit'},1600+random()*400)};
+ const sitAll=()=>{if(player.sitting)return;for(const k of DINERS){const n=who[k],i=SEATING[k],q=PLACES[i];n.extras=[];
+  if(n.route){const rest=n.route.map(p=>p.slice());n.wait=0;go(n,[...rest,[q.x,q.y]],m=>sitDown(m,q),{pace:NPC.pace(n,1.2),face:q.h});
+   let px=n.x,py=n.y,still=0,T0=clock;const chk=setInterval(()=>{if(!n.route||n.seated||n.route.length<2){clearInterval(chk);return}const mv=hypot(n.x-px,n.y-py);px=n.x;py=n.y;still=mv<.12?still+1:0;
+    if(still>=3||clock-T0>14){clearInterval(chk);const b=behind(i);Object.assign(n,{x:b[0],y:b[1],z:.3});go(n,[[q.x,q.y]],m=>sitDown(m,q),{pace:.9,face:q.h})}},1000);continue}
+  go(n,[[q.x,q.y]],m=>sitDown(m,q),{pace:.9,wait:random()*.5,face:q.h})}seatEli()};
  gather([who.helene,who.grant,who.pembroke,who.odette,who.tripp,who.bianca,who.coralie,who.alexander,who.fitz,who.thayer,who.philippe,who.kingsley]);
  S.time.advanceTo('20:30');
  await converse('sat-dinner-scarf',{line(i){if(i===0)setTimeout(sitAll,900)},cue(c,l,sk){if(c==='scarf-back'){if(l)l.pause=max(l.pause||0,7400);scarfBack(sk)}}});if(!player.sitting)sitAll();
@@ -242,7 +253,7 @@ function after(){cine=false;course(-1);if(player.sitting&&!(player.slide&&player
  later('bianca',[...out,[.4,12.6]],{face:PI,d:1.0});
  const W5=[['aria',-1.2,17.5],['gemma',-.4,17.75],['coralie',.4,17.6],['grant',1.2,17.8],['alexander',2.0,17.45]];
  W5.forEach(([k,x,y],i)=>{if(['grant','coralie','alexander'].includes(k))later(k,[...out,[3,14.5],[x,y]],{face:PI,d:1.5+i*.5});else go(who[k],[[x,y]],null,{face:PI})});
- later('philippe',[...out,[3.3,8.0],[3.8,5.5],[6.8,5.5],[8.25,6.4]],{d:2.2,then:n=>sitAt(n,SEATS[3],'sittalk')});
+ later('philippe',[...out,[3.3,8.0],[3.8,5.5],[6.8,5.5],...(armchair()?[]:[[8.25,6.4]])],{d:2.2,then:n=>{if(!intoArmchair(n,3))sitAt(n,SEATS[3],'sittalk')}});   // motion-seat: into the bergère properly
  later('helene',[...out,[2.6,14.6]],{face:-1.6,d:2.4});
  // Odette has moved to the chair beside the headmaster; they stay at the table
  who.pembroke.clip='sittalk';setTimeout(()=>{const o=who.odette;o.clip='standup';o.idle=0;setTimeout(()=>{o.seated=null;go(o,[behind(3),behind(4),[PLACES[4].x,PLACES[4].y]],n=>{sitAt(n,PLACES[4],'sitdown');setTimeout(()=>n.clip='sittalk',1600)},{pace:.6})},1500)},6000);
@@ -255,7 +266,8 @@ function after(){cine=false;course(-1);if(player.sitting&&!(player.slide&&player
 // the passage: father and son, in the mirrors first
 function passage(){if(said('sat-kingsley-passage')||busy())return;const t=who.tripp,k=who.kingsley;if(t.route||k.route)return;if(!(player.x>2.6&&player.y>4.2&&player.y<7.2&&player.x<7))return;
  talk('sat-kingsley-passage',[k,t],{to:{0:'TRIPP',1:'MR. KINGSLEY',2:'TRIPP',3:'MR. KINGSLEY',4:'TRIPP',6:'TRIPP'},cue(c){if(c==='tripp-collar')T.look(faceShot(t),1.2)},toward:[0,9]}).then(()=>{
-  go(t,[[7.6,5.5],[9.2,6.3]],n=>{n.back=-PI/2});go(k,[[7.8,5.3],[10.6,4.6]],n=>sitAt(n,SEATS[4],'sittalk'),{wait:.8})})}
+  go(t,[[7.6,5.5],[9.2,6.3]],n=>{n.back=-PI/2});if(armchair()){go(k,[[7.8,5.3]],n=>{if(!intoArmchair(n,4))sitAt(n,SEATS[4],'sittalk')},{wait:.8});return}   // motion-seat: on round the low table and down into the bergère, no jump into it
+  go(k,[[7.8,5.3],[10.6,4.6]],n=>sitAt(n,SEATS[4],'sittalk'),{wait:.8})})}
 const faceShot=(p,d=1.3)=>{const h=p.h,H=headOf(p);return {eye:[H[0]+sin(h)*d,H[1]+cos(h)*d,H[2]+.03],at:[H[0],H[1],H[2]-.07],fov:2*Math.atan(.42/d)}};
 // Fitz by the drinks: Mrs. Thayer takes him for staff
 function fitzTray(){if(said('sat-fitz-tray')||busy()||!said('sat-kingsley-passage'))return;const f=who.fitz,t=who.thayer;if(f.route||t.route||!near(f,player,2.8))return;

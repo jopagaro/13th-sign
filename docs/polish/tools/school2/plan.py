@@ -58,7 +58,7 @@ for i in range(0, 340):                       # redwood dots
     if 36 < x < 72 and -45 < y < 1: continue
     X, Y = G.p(x, y); d.ellipse([X - 4, Y - 4, X + 4, Y + 4], fill=(44, 68, 46))
 # grounds
-G.rect(-60, -20, -38, 20, fill=C['lawn']); G.text(-49, 17, 'west lawn', 13, C['white'])
+G.rect(-60.5, -15, -38.5, 29, fill=C['lawn'], outline=C['new'], w=3); G.text(-50, 20, 'west lawn (NEW)', 13, C['white'], True); G.rect(-43, -40.4, -38.6, 29, fill=(150, 140, 118)); G.rect(-60.5, .1, -43, 1.9, fill=(150, 140, 118))
 G.rect(-22, -20, 22, 23.6, fill=C['pave'])
 for (a, b, c, e) in ((-20, 2, -2, 18), (2, 2, 20, 18), (-20, -18, -2, -2), (2, -18, 20, -2)): G.rect(a, b, c, e, fill=C['lawn'])
 G.text(0, 0, 'THE QUAD\n44 × 40 m', 18, C['white'], True)
@@ -67,12 +67,13 @@ G.rect(-15, -57, 15, -28.7, fill=C['asph']); G.text(0, -40, 'STUDENT CAR PARK', 
 G.rect(-3.3, -70, 3.3, -57, fill=C['asph']); G.text(0, -67, 'lane to the city', 12, C['white'], anchor='mm')
 G.rect(3.3, -66.2, 56.2, -59.3, fill=C['asph']); G.rect(49.6, -59.3, 56.2, -18, fill=C['asph']); G.text(30, -62.7, 'the drive > Front Gates', 12)
 G.rect(44, -44, 70, -18, fill=C['asph']); G.text(57, -31, 'faculty\nparking', 13)
-G.rect(35, -12, 62, 0.5, fill=C['pave']); G.text(48, -5.8, 'forecourt', 13, (40, 40, 40)); G.rect(62, -10.7, 72, -0.9, fill=C['asph']); G.text(67, -14, 'avenue >\nFront Gates\n392 m', 11)
-G.rect(-60, 37, -34, 50, fill=C['pave']); G.text(-47, 47.5, 'service yard', 12, (40, 40, 40))
-G.rect(-34, 44, 72, 50, fill=C['asph']); G.text(40, 47, 'service lane (from the drive’s north fork)', 12)
-G.rect(-26, 30.5, 9, 37, fill=C['pave']); G.rect(-6, 37, 8, 44, fill=C['pave']); G.text(-14, 33.7, 'Kitchen Court', 12, (40, 40, 40))
+G.rect(38.5, -20, 60, 8, fill=(150, 140, 118), outline=C['new'], w=3); G.rect(49.6, 8, 56.2, 46.5, fill=C['asph']); G.text(44, 4, 'forecourt (NEW)', 12, (40, 40, 40), True); X0, Y0 = G.p(49, -5.8); d.ellipse([X0 - 62, Y0 - 62, X0 + 62, Y0 + 62], fill=C['lawn'], outline=(220, 214, 196), width=3); G.text(49, -5.8, 'founder', 10, C['white'], True)
+G.rect(60, -9.3, 72, -2.3, fill=C['asph']); G.text(66, -14.5, 'redwood\navenue >\nFront Gates', 11)
+G.rect(-66, 29, -34.5, 50, fill=C['asph'], outline=C['new'], w=3); G.text(-47, 40, 'service yard (NEW)', 12, C['white'], True)
+G.rect(-38, 46.5, 56.2, 50, fill=C['asph']); G.text(25, 48.3, 'service lane (NEW) > drive’s north fork', 12, C['white']); G.rect(-38.6, 46.5, -37.4, 50, fill=C['serv']); G.text(-38, 44.8, 'arch', 10, C['white'])
+G.rect(-26, 30.5, 8.8, 37, fill=C['pave'], outline=C['new'], w=3); G.rect(-6, 37, 8.8, 46.5, fill=C['pave']); G.text(-12, 33.7, 'Kitchen Court (NEW)', 12, (40, 40, 40), True)
 # buildings
-B = [(-38, -20, -22, 20, 'nh', 'NORTH HALL\n(boys)'), (-38, 20, -22, 33, 'main', 'study hall\nlanguages'),
+B = [(-38, -20, -22, 20, 'nh', 'NORTH HALL\n(boys)'), (-34.5, 20, -22, 33, 'main', 'NW block:\nstudy hall'), (-34.5, 33, -26, 43.8, 'serv', 'laundry\nboot rm'), (-64.5, 30.5, -56, 37.5, 'serv', 'workshop'),
      (-22, 23.6, 8.8, 30.5, 'admin', ''), (22, 20, 34.5, 35, 'main', 'Main north:\nstaff room'), (22, -35, 34.5, -20, 'main', 'Main south:\nclassrooms'),
      (-22, -28, -5.2, -20, 'admin', 'Masters’ wing'), (5.2, -28, 22, -20, 'carrow', 'CARROW HOUSE'), (-5.2, -28.7, 5.2, -19.3, None, ''),
      (9.2, -56.9, 14.9, -51.6, 'serv', 'Lodge'), (-26, 37, -6, 43.8, 'serv', 'Kitchens'), (-76.5, -12, -60.5, 14, 'whit', 'WHITCOMBE\nHOUSE\n(girls)'),
@@ -104,6 +105,7 @@ G.text(15.4, 21.8, 'rose window above', 11, (60, 40, 90), True)
 G.text(23, 39.5, 'clock tower on Main (27.5 m)', 11, C['dim'], anchor='lm')
 # doors
 G.door(-22, 0, 'open', 'Porch > North Hall lobby', -130, -40)
+G.door(-38, 1, 'open', 'West door > lawn walk', -150, 30)
 G.door(-22, -13.3, 'open', 'Service door (night return)\n> boot passage > stair foot', -150, 10)
 G.door(-22, -17.6, 'open', 'Green door > back stair\n> 2nd floor by Room 207', -150, 52)
 G.door(20.4, 0, 'open')
@@ -119,7 +121,7 @@ G.text(-2, 60 - 13, '', 10)
 def call(x, y, txt, tx, ty, col):
     X, Y = G.p(x, y); d.line([(X, Y), (tx, ty)], fill=col, width=1); d.multiline_text((tx, ty), txt, font=font(13, True), fill=col, anchor='lm', spacing=1)
 call(11, 23.6, 'Chapel door (NEW)', 1040, 120 + 0 + 180, C['new'])
-call(-7, 23.6, 'Pembroke’s office doors\n(Sunday)', 215, 330, C['open'])
+call(-7, 23.6, 'Pembroke’s office doors (Sunday)', 1075, 272, C['open'])
 call(20.4, 0, 'Tower west door > stair, library,\nGreat Hall + entrance hall (NEW)', 1195, 768, C['open'])
 # routes
 G.route([(-11, -48.6), (0, -40), (0, -24), (-10, -15), (-21.5, -13.3)], (255, 255, 255))
@@ -230,8 +232,10 @@ for i, t in enumerate(['Chapel: walk north across the quad to the cloister’s e
  'Long Room: up the stair behind the cloister’s west door (−20.6, 23.6), or through the chapel’s organ loft.',
  'Clock room: third-floor landing, the iron gate in the corner by the great window, then the spiral stair.',
  'Athletic Building: the car park’s west side door (−15, −42.1), the gravel track, the front door (−40, −45).',
- 'East side door (15, −42.1): a hedged path to the faculty drive’s gates (shut).']):
+ 'East side door (15, −42.1): a hedged path to the faculty drive’s gates (shut).',
+ 'Grounds (NEW): car park west door > west walk > lawn, Whitcombe > hedge gate > service yard > arch > lane >',
+ '      carriageway > Kitchen Court; or lane east > drive > forecourt > redwood avenue to the Front Gates.']):
     d.text((HX, 1434 + i * 26), '• ' + t, font=font(15), fill=C['white'])
-d.text((HX, 1720), 'Still outside only (next candidates for missions): Whitcombe House, the playing field, the kitchens and service lane,', font=font(15), fill=C['dim'])
-d.text((HX, 1744), 'the Masters’ common room, the Headmaster’s study (2nd floor over the entrance hall), the tower’s lantern.', font=font(15), fill=C['dim'])
+d.text((HX, 1752), 'Walkable outside, no interior yet (next for missions): Whitcombe House, the kitchens, the laundry, the playing field,', font=font(15), fill=C['dim'])
+d.text((HX, 1776), 'the Masters’ common room, the Headmaster’s study (2nd floor over the entrance hall), the tower’s lantern.', font=font(15), fill=C['dim'])
 im.save(OUT); print(OUT, im.size)

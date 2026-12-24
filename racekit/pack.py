@@ -40,6 +40,7 @@ def pic(p):
     b=io.BytesIO();Image.open(p).save(b,'WEBP',quality=92,alpha_quality=100,method=6);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
   return 'data:image/'+('jpeg' if p.suffix=='.jpg' else 'png')+';base64,'+b64(p)
 skip=opt.get('skip','').split(',')
+if any(f.endswith('going-home/kroad') for f in mine):skip=[k for k in skip if k not in ('road','forest','bark')]   # w3-head: Keep Up's road and head (kroad.js) sample these
 imgs={f.split('.')[0]:pic(find(f)) for f in 'actors.png hero.png hall.png sms.png sleep.png road.jpg bark.jpg leather.jpg forest.jpg bay.jpg academy.jpg dial.png'.split() if f.split('.')[0] not in skip}
 if here!=kit and own.is_dir():
  for p in sorted(own.glob('*')):
@@ -87,7 +88,7 @@ title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))
 out=opt.get('out') or (('test-'+names[0]+'.html') if names else 'The-13th-Sign-'+title.replace(' ','-')+'.html')
 s=s.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
-(here/out).write_text(s)
+_t=(here/out).with_name('.'+Path(out).name+'.%d.tmp'%__import__('os').getpid());_t.write_text(s);__import__('os').replace(_t,here/out)   # written whole, then renamed into place: a page opened mid-pack never reads half a file (lead, 23 Dec)
 for f in('engine','race','main','ui','sound'):
  if here!=kit and (here/(f+'.js')).exists() and (here/(f+'.js')).read_bytes()!=(kit/(f+'.js')).read_bytes():print('note:',f+'.js in this folder is not used; the kit version is packed')
 print(out,len(s)//1024,'kB','+ cars' if 'cars' in data else '',*data.get('models',{}),'+ '+' '.join(cast) if cast else '')

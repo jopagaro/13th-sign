@@ -174,6 +174,10 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
   const P=p.I.poses,x=clamp(o.steer||0,-1,1)*2+2,i=min(3,floor(x)),t=x-i,A=P[i],C=P[i+1];
   for(let j=0;j<A.length;j+=8){const s=A[j]*C[j]+A[j+1]*C[j+1]+A[j+2]*C[j+2]+A[j+3]*C[j+3]<0?-1:1;let l=0;for(let k=0;k<8;k++){BM[j+k]=A[j+k]*(1-t)+C[j+k]*t*s;if(k<4)l+=BM[j+k]**2}l=1/sqrt(l);for(let k=0;k<8;k++)BM[j+k]*=l}
   if(o.blink&&p.I.blink)BM.set(qblink(p,o.blink),p.head[1]*8);
+  // r-feel: just in from the door (somebody was in the walker's 'sit' a moment ago), the body still leans forward as the walker's sit had it
+  // (its head 0.19 m ahead of the seated one, about 15 degrees from the hips) and settles back into the seat over half a second
+  {const now=performance.now()/1000,last=p.seatAt||-9;p.seatAt=now;if(now-last>.4)p.settle=now-SITAT<.35?now:-9;const k=1-sm(0,.5,now-(p.settle||-9));
+   if(k>0){const L=rotAt([-.338,-.121,.422],[1,0,0],-.255*k);const q=quat(L),B=p.I.bones;for(let i=0;i<B.length;i++)if(!/^(pelvis|thigh|shin|foot|toe)/.test(B[i]))after(i,q)}}
   // r-feel: the inside hand to the gear lever on a change of gear; the head into the bend ahead or across at a car alongside
   if(X&&X.reach>0)reachTo(p,'R',X.lever,X.reach,[.5,-.35,-.8]);
   if(X&&abs(X.yaw)>.002){const Y=rotAt(p.I.neck||[-.337,-.266,1.075],[0,0,1],X.yaw);o={...o,head:o.head?mm(Y,o.head):Y}}
@@ -188,6 +192,7 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
   for(const [clip,ph,share] of o.moves){if(share<=0)continue;const [at0,k]=p.I.clips[clip]||p.I.clips.stand,x=((ph%1)+1)%1*k,i=floor(x)%k,f=x-floor(x);
    for(const [a,w] of [[(at0+i)*W,share*(1-f)],[(at0+(i+1)%k)*W,share*f]])if(w>0)for(let j=0;j<W;j+=8){const A=p.moves,s=(A[a+j]*B[j]+A[a+j+1]*B[j+1]+A[a+j+2]*B[j+2]+A[a+j+3]*B[j+3]<0?-w:w)/8192;for(let c=0;c<8;c++)B[j+c]+=A[a+j+c]*s}}
   if(p.I.nape)face(p,o);
+  if(o.moves.some(([c,,w])=>c==='sit'&&w>.6))SITAT=performance.now()/1000;   // r-feel: for seat()'s settle
   if(o.arms)for(const k of 'LR')reachTo(p,k,o.arms.T,o.arms.w,o.arms.pole&&o.arms.pole(k));   // r-feel: a starter's arms
   const u=set(p,root,air,o),lod=level((o.d||0)*.7);gl.uniform4fv(u['B[0]'],B);run(p,lod,0);run(p,lod,1);return true
  }
@@ -204,6 +209,7 @@ void main(){vec4 q=vec4(0.),d=vec4(0.),q0=B[2*int(jt.x)];for(int i=0;i<4;i++){in
  // r-feel: an arm reaching for a point (a driver's hand to the gear lever, a starter's arms up and down). The shoulder, elbow and wrist are
  // found from the person's own poses (drivers) or moves (people on foot): each is the point the bones either side of it carry to the same
  // place in every frame. Then a two-bone reach in the person's own frame, the hand going with the forearm.
+ let SITAT=-9;
  function armJoints(p){
   if(p.arms!==undefined)return p.arms;p.arms=null;
   const B=p.I.bones,W=8*B.length,fr=[];

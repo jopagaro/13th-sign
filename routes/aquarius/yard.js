@@ -14,7 +14,7 @@ function yardDress(){
   // ---- the yard's surface: patches of tarmac, then cracks, then oil; the cone course (s -150..-86, x -10..-40) gets only the oil and a few cracks
   for(let i=0;i<64;i++){const s=-158+h(i,1)*176,x=-42+h(i,2)*33,w=1.4+h(i,3)*4.4,l=2+h(i,4)*7,a=(h(i,5)-.5)*.5,z=slab(s,x)+.008;
    if(s>GA.s[0]-1&&s<GA.s[1]+1&&x<GA.x[0]+1&&x>GA.x[1]-1)continue;
-   const P=(u,v)=>Y(s+u*cos(a)-v*sin(a),x+u*sin(a)+v*cos(a),z),g=.29+.06*h(i,7);q(P(-l/2,w/2),P(l/2,w/2),P(l/2,-w/2),P(-l/2,-w/2),[g*1.02,g,g*.95],5,[0,0,1,1],[0,0,1]);
+   const P=(u,v)=>Y(s+u*cos(a)-v*sin(a),x+u*sin(a)+v*cos(a),z),g=.165+.04*h(i,7);q(P(-l/2,w/2),P(l/2,w/2),P(l/2,-w/2),P(-l/2,-w/2),[g*.98,g,g*1.03],5,[0,0,1,1],[0,0,1]);
    // its edge: a seam of black sealant
    for(const [u0,v0,u1,v1] of [[-l/2,w/2,l/2,w/2],[-l/2,-w/2,l/2,-w/2]])q(P(u0,v0+.04),P(u1,v1+.04),P(u1,v1-.04),P(u0,v0-.04),[.16,.16,.16],5,[0,0,1,1],[0,0,1])}
   K.put();
@@ -53,10 +53,20 @@ function yardDress(){
   const wall=(A,B,C,D_,c,uv)=>q(A,B,C,D_,c,26,uv);
   for(const e of [-1,1]){const u=e*W/2;   // the gable ends
    e>0?wall(F(u,-D/2,z0+H),F(u,D/2,z0+H),F(u,D/2,zb),F(u,-D/2,zb),GALV,[0,H,D,zb-z0]):wall(F(u,D/2,z0+H),F(u,-D/2,z0+H),F(u,-D/2,zb),F(u,D/2,zb),mulc(GALV,.9),[0,H,D,zb-z0])}
-  for(const e of [-1,1]){const v=e*D/2;   // the long sides, the roof's two slopes, the gables' triangles
-   e>0?wall(F(W/2,v,z0+H),F(-W/2,v,z0+H),F(-W/2,v,zb),F(W/2,v,zb),mulc(GALV,.94),[0,H,W,zb-z0]):wall(F(-W/2,v,z0+H),F(W/2,v,z0+H),F(W/2,v,zb),F(-W/2,v,zb),mulc(GALV,.86),[0,H,W,zb-z0]);
-   e>0?K.tri(F(W/2+.3,v,z0+H),F(-W/2-.3,v,z0+H),F(0,v,z0+H+R),[0,0],[0,0],[0,0],mulc(GALV,.9),26):K.tri(F(-W/2-.3,v,z0+H),F(W/2+.3,v,z0+H),F(0,v,z0+H+R),[0,0],[0,0],[0,0],mulc(GALV,.84),26)}
-  for(const e of [-1,1]){const A=F(e*(W/2+.5),-D/2-.4,z0+H-.2),B=F(e*(W/2+.5),D/2+.4,z0+H-.2),C=F(0,D/2+.4,z0+H+R),D_=F(0,-D/2-.4,z0+H+R);e>0?q(D_,C,B,A,GRUST,26,[0,0,D,12]):q(A,B,C,D_,mulc(GRUST,.9),26,[0,0,D,12])}
+  // w4-boatyards: a monitor roof, as the old shipyard sheds have: low slopes from the eaves, then a clerestory of steel windows the length of the shed, then the
+  // upper roof to the ridge; the gables follow the stepped profile; rows of multi-pane windows along the long walls (a few panes out)
+  const two=(A,B,C,D_,c,k,uv)=>{q(A,B,C,D_,c,k,uv);q(B,A,D_,C,c,k,uv)},u1=W*.22,zA=z0+H-.2,zB=z0+H+R*.62,zC=zB+1.7,zD=zC+R*.45;
+  for(const e of [-1,1]){const v=e*D/2,c=mulc(GALV,e>0?.9:.84);   // the gables' stepped tops
+   two(F(W/2+.3,v,z0+H),F(u1,v,zB),F(-u1,v,zB),F(-W/2-.3,v,z0+H),c,26,[0,0,W,R]);two(F(u1,v,zB),F(u1,v,zC),F(-u1,v,zC),F(-u1,v,zB),c,26,[0,0,2*u1,1.7]);K.tri(F(u1,v,zC),F(0,v,zD),F(-u1,v,zC),[0,0],[0,0],[0,0],c,26);K.tri(F(-u1,v,zC),F(0,v,zD),F(u1,v,zC),[0,0],[0,0],[0,0],c,26)}
+  for(const e of [-1,1]){
+   two(F(e*(W/2+.5),-D/2-.4,zA),F(e*(W/2+.5),D/2+.4,zA),F(e*u1,D/2+.4,zB),F(e*u1,-D/2-.4,zB),mulc(GRUST,e>0?1:.9),26,[0,0,D,8]);   // the low roofs
+   two(F(e*(u1+.45),-D/2-.5,zC-.12),F(e*(u1+.45),D/2+.5,zC-.12),F(0,D/2+.5,zD),F(0,-D/2-.5,zD),mulc(GRUST,e>0?.96:.86),26,[0,0,D,5]);   // the upper roof
+   two(F(e*u1,-D/2,zC),F(e*u1,D/2,zC),F(e*u1,D/2,zB),F(e*u1,-D/2,zB),mulc(GALV,.9),26,[0,1.7,D,0]);   // the clerestory's wall, and its windows
+   for(let v=-D/2+1.2;v<D/2-1.4;v+=2.25){const dark=h(v,e*3)<.1?[.30,.30,.28]:[.10,.12,.13];box(F,e*u1-.06,v,zB+.3,e*u1+.06,v+1.8,zC-.25,dark,7);
+    for(const vv of [v,v+.9,v+1.8])box(F,e*u1-.08,vv-.04,zB+.28,e*u1+.08,vv+.04,zC-.23,[.24,.26,.27],16);box(F,e*u1-.08,v,(zB+zC)/2-.03,e*u1+.08,v+1.8,(zB+zC)/2+.03,[.24,.26,.27],16)}}
+  for(const e of [-1,1]){const v=e*D/2;e>0?wall(F(W/2,v,z0+H),F(-W/2,v,z0+H),F(-W/2,v,zb),F(W/2,v,zb),mulc(GALV,.94),[0,H,W,zb-z0]):wall(F(-W/2,v,z0+H),F(W/2,v,z0+H),F(W/2,v,zb),F(-W/2,v,zb),mulc(GALV,.86),[0,H,W,zb-z0])}
+  for(const e of [-1,1])for(let v=-D/2+2;v<D/2-3;v+=4.2){if(e>0&&v>-11&&v<14)continue;const u=e*(W/2+.03),bad=h(v,e+5);box(F,u-.05,v,z0+3.4,u+.05,v+3,z0+5.6,bad<.12?[.26,.25,.22]:[.12,.14,.15],7);
+   for(let k=0;k<=4;k++)box(F,u-.07,v+k*.75-.03,z0+3.36,u+.07,v+k*.75+.03,z0+5.64,[.30,.31,.31],16);for(const z of [3.36,4.5,5.6])box(F,u-.07,v,z0+z-.03,u+.07,v+3,z0+z+.03,[.30,.31,.31],16)}
   // rust along the foot and in streaks down from the eaves on the lane end
   q(F(W/2+.02,-D/2,z0+.9),F(W/2+.02,D/2,z0+.9),F(W/2+.02,D/2,z0-.1),F(W/2+.02,-D/2,z0-.1),[.44,.28,.18],26,[0,1,D,0]);
   for(let i=0;i<9;i++){const v=-D/2+2+i*4.6+h(i,61)*2,l=1.5+h(i,62)*3.5;q(F(W/2+.03,v,z0+H),F(W/2+.03,v+.35,z0+H),F(W/2+.03,v+.25,z0+H-l),F(W/2+.03,v+.05,z0+H-l),[.46,.30,.20],26,[0,0,1,1])}
@@ -81,8 +91,8 @@ function yardDress(){
   const z=WZ+.45;
   {const F=Fr(-22,24,0,z-height(-22));box(F,-4,-7,-.5,4,7,0,[.60,.53,.44],11,.5);for(const [u,v] of [[-4,-7],[4,-7],[-4,7],[4,7],[4,0]])pile(add(F(u,v,0),[0,0,0]),2.4,.17);
    for(const v of [-2,2]){box(F,2.6,v-.35,0,3.2,v+.35,1.45,[.86,.16,.12],16);box(F,2.55,v-.3,.6,2.58,v+.3,1.2,[.95,.95,.92],5);post(F(2.9,v+.36,1.1),F(3.6,v+.5,.05),.03,[.08,.08,.08],4)}
-   box(F,-3.6,-6,0,-1.2,-3.4,2.4,[.86,.84,.78],13,1);box(F,-3.8,-6.2,2.4,-1.0,-3.2,2.55,[.42,.30,.22],16);
-   q(F(-1.18,-6.1,2.34),F(-1.18,-3.3,2.34),F(-1.18,-3.3,1.99),F(-1.18,-6.1,1.99),[1,1,1],6,rowUV(13))
+   if(typeof bldHuts!=='function'){box(F,-3.6,-6,0,-1.2,-3.4,2.4,[.86,.84,.78],13,1);box(F,-3.8,-6.2,2.4,-1.0,-3.2,2.55,[.42,.30,.22],16);   // boatyard-buildings: buildings.js builds the hut
+   q(F(-1.18,-6.1,2.34),F(-1.18,-3.3,2.34),F(-1.18,-3.3,1.99),F(-1.18,-6.1,1.99),[1,1,1],6,rowUV(13))}
    for(const v of [-6.8,6.8])for(const u of [-3.5,3.5])post(F(u,v,0),F(u,v,.35),.1,[.12,.12,.13],6,.1,16)}
   {const F=Fr(-10,12.4,0),z0=.05;box(F,-.6,-.6,z0,.6,.6,z0+.12,[.30,.30,.31],16);post(F(0,0,z0),F(0,0,z0+6.2),.18,[.86,.66,.12],8,.15,16);post(F(0,0,z0+5.8),F(6.5,0,z0+5.8),.12,[.86,.66,.12],6,.09,16);post(F(0,0,z0+3.6),F(4.2,0,z0+5.7),.06,[.86,.66,.12],5,.05,16);
    for(let k=0;k<14;k++)post(F(5.8,0,z0+5.7-k*.24),F(5.8,0,z0+5.7-(k+1)*.24),.025,[.36,.22,.14],4,.025,16);box(F,5.6,-.15,z0+2.1,6.0,.15,z0+2.45,[.86,.66,.12],16);post(F(5.8,0,z0+2.1),F(5.8,0,z0+1.7),.03,[.25,.25,.25],4)}

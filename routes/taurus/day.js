@@ -89,7 +89,7 @@ const VINE=`float vh(vec2 p){return fract(sin(dot(p,vec2(41.63,12.93)))*3864.71)
 // w4-vineyard: a block's rows (land.js VBLK): x across the row in metres from the nearest row's middle, its own row number, and how far inside the block (headland)
 vec4 vblk(vec2 p){vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float bh=fract(pc.x*.7548776+pc.y*.5698403+.31),t=fract(bh*13.73),a=t<.38?0.:t<.62?1.5707963:t<.75?.38:t<.88?-.30:.79;
  vec2 c=vec2(1.3+62.4*(pc.x+.5),90.*(pc.y+.5)),n=vec2(cos(a),-sin(a)),q=p-c;float ac=dot(q,n)/2.6;vec2 e=vec2(31.2,45.)-abs(q);return vec4(fract(ac+.5)-.5,a,min(e.x,e.y),floor(ac+.5));}
-vec4 vineLeaf(vec2 v,vec3 w){float i=floor(v.x/.9),j=floor(v.y*2.2+vh(vec2(i,3.))*.7);vec2 f=vec2(fract(v.x/.9),fract(v.y*2.2+vh(vec2(i,3.))*.7));vec2 pb=floor(vec2((w.x-1.3)/62.4,w.y/90.));float bh=fract(pb.x*.7548776+pb.y*.5698403+.31),r0=vh(vec2(i,j));float c=bh<.3?(r0<.72?0.:1.):bh>.75?(r0<.30?1.:2.):(r0<.45?0.:r0<.92?1.:2.);   /* w4-vineyard: each block its own leaves: red grapes turning rust, the gold, the late green-gold */
+vec4 vineLeaf(vec2 v,vec3 w){float i=floor(v.x/.9),j=floor(v.y*2.2+vh(vec2(i,3.))*.7);vec2 f=vec2(fract(v.x/.9),fract(v.y*2.2+vh(vec2(i,3.))*.7));vec2 pb=floor(vec2((w.x-1.3)/62.4,w.y/90.));float bh=fract(pb.x*.7548776+pb.y*.5698403+.31),r0=vh(vec2(i,j));float c=bh<.3?(r0<.72?0.:1.):bh>.75?(r0<.30?1.:2.):(r0<.24?0.:r0<.86?1.:2.);   /* w4-vineyard: each block its own leaves: red grapes turning rust, the gold, the late green-gold */
  vec2 cell=vec2(c*.25+.004,.504),uv=cell+vec2(.242,.488)*(f*.86+.07);vec2 S=vec2(.208,.42);vec4 q=textureGrad(flora,uv,vec2(dFdx(v.x/.9),dFdx(v.y*2.2))*S,vec2(dFdy(v.x/.9),dFdy(v.y*2.2))*S);
  q.a*=smoothstep(1.02,.80,v.y+.12*vh(vec2(i,7.)))*smoothstep(-.05,.10,v.y);return q;}
 // bunches of grapes hanging in the fruiting zone, in the blocks not yet picked: dark for the red grapes, green-gold for the white
@@ -185,8 +185,11 @@ void main(){
   vec3 leaf=mix(vec3(.31,.215,.07),vec3(.26,.20,.075),q1)*(.8+.5*g),avg=mix(row,leaf,.62)*.9;
   // seen from further off it is blocks: each a little different (older vines, another grape, turning earlier), with dirt lanes between them every 90 m and every 24 rows
   {vec2 pc=floor(vec2((p.x-1.3)/62.4,p.y/90.));float ph=vn2(pc*1.37+.5),bh=fract(pc.x*.7548776+pc.y*.5698403+.31);vec3 bt=bh<.3?vec3(1.06,.80,.80):bh>.75?vec3(.90,1.02,.94):vec3(1.02,.97,.90);bt=mix(vec3(1.),bt,smoothstep(.9,.2,fw)*.6+.25);   /* w3-valley: the blocks differ, but not as a quilt */
-   avg*=mix(vec3(.90,.91,.92),vec3(1.06,1.03,.95),ph)*(.88+.24*vn2(p*.004))*bt;leaf*=bt;
-   float ln=1.-smoothstep(2.4,3.4,VB4.z);avg=mix(avg,earth*.78,ln*.9);}float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
+   // w4-vineyard: from further off a block is its canopy, its grape's colour, and the shade between its rows: darker and richer than the straw round it, not a pale tile
+   vec3 lb=bh<.3?vec3(.30,.125,.07):bh>.75?vec3(.205,.21,.075):vec3(.33,.235,.065);float fd=smoothstep(.3,1.4,fw);lb=mix(vec3(.29,.20,.07),lb,.38-.2*fd);leaf=mix(leaf,lb*(.8+.5*g),fd*.75);   /* far off the blocks differ a little in hue, not a quilt */
+   avg=mix(mix(row,leaf,.62)*.9,mix(earth*.45,leaf,.72)*.86,fd);
+   avg*=mix(vec3(.90,.91,.92),vec3(1.06,1.03,.95),ph)*(.88+.24*vn2(p*.004))*mix(bt,vec3(1.),fd*.85);leaf*=mix(bt,vec3(1.),fd*.7);
+   float ln=(1.-smoothstep(2.4,3.4,VB4.z))*(1.-.65*fd);avg=mix(avg,mix(earth*.62,grass*.8,.5),ln*.9);}float fr=smoothstep(.12,.32,fw),m=co.r*(1.-smoothstep(.0,.08,abs(r)+.0))*(1.-fr);
   al=mix(mix(row,leaf,(1.-smoothstep(.16,.24,abs(r)))*smoothstep(.04,.10,fw)*(1.-fr)*.9),avg,fr);{float hd=1.-smoothstep(2.6,3.3,VB4.z);al=mix(al,mix(earth*.7,grass,.55+.3*q1),hd*(1.-fr*.1));}al=mix(grass*mix(1.,.9,q1),al,co.r);
   float sh=smoothstep(-.06,.30,r*sign(dot(dySunD.xy,rn)+1e-4))*(1.-smoothstep(.30,.45,abs(r)));al*=1.-.35*co.r*sh*smoothstep(.02,.08,fw)*(1.-fr);
   al*=co.b*(.72+.5*g);N=normalize(N+vec3(g-.5,texture(road,p.yx*.27).r-.5,0.)*.45);
@@ -210,20 +213,21 @@ void main(){
   // between the middle pair, loose gravel and stones towards the sides, then the verge: dry grass, weeds and wild fennel growing in over the edge. v = metres across and along
   float x=v.x,y=v.y,u=texture(road,v*.061).r,g=texture(road,v*.79).r,g2=texture(road,v*2.3).r,g3=texture(road,v*5.1).r;ao=1.;
   float wob=(vn2(vec2(y*.031,1.7))-.5)*.9+(vn2(vec2(y*.11,4.2))-.5)*.25,xr=x-wob,ar=abs(xr);
-  vec3 dirt=M(3,v*.23)*vec3(1.12,.86,.60)*(.80+.40*u)*(.88+.24*g2)*.60;
-  float pack=exp(-pow((ar-.86)/.40,2.))+.6*exp(-pow((ar-2.75)/.45,2.));           // where the wheels go: two tracks each way, bare and dusty
-  vec3 rut=dirt*vec3(1.22,1.14,1.04)*(.92+.16*g);al=mix(dirt*vec3(.86,.84,.80),rut,clamp(pack,0.,1.)*.8);
+  vec3 dirt=M(3,v*.23)*vec3(1.10,.86,.62)*(.80+.40*u)*(.88+.24*g2)*.56;
+  float pack=exp(-pow((ar-.86)/.40,2.))+.32*exp(-pow((ar-2.75)/.45,2.));           // where the wheels go: two tracks each way, bare and dusty
+  vec3 rut=dirt*vec3(1.12,1.06,.98)*(.92+.16*g);al=mix(dirt*vec3(.86,.84,.80),rut,clamp(pack,0.,1.)*.8);
   al*=1.+.10*exp(-pow((ar-.86)/.12,2.))*(g2-.3);                                  // polished bottoms of the ruts catch the light a little
   float crown=smoothstep(.52,.30,ar)*smoothstep(.25,.62,vn2(v*vec2(1.6,.38))*.6+g*.45+.1);
   vec3 weed=mix(vec3(.20,.145,.06),vec3(.12,.12,.05),smoothstep(.45,.8,vn2(v*.9+3.)))*(.62+.55*g2);
   al=mix(al,weed,crown*.9);
   float gv=smoothstep(2.9,3.6,ar+(u-.5)*.8);vec3 grav=mix(vec3(.25,.22,.18),vec3(.40,.36,.30),g3)*(.75+.4*g);
-  al=mix(al,mix(dirt*1.05,grav,step(.55,g3*.7+g*.4)),gv*.75);
+  al=mix(al,mix(dirt*.92,grav*.85,step(.55,g3*.7+g*.4)),gv*.75);
   float stn=step(.78,texture(road,v*1.7+.3).r)*smoothstep(2.4,3.4,ar);al=mix(al,vec3(.42,.39,.34)*(.7+.5*g3),stn*.6);
   float vg=smoothstep(3.7,4.9,ar+(u-.5)*1.1+(g2-.5)*.5);
   vec3 grass=mix(vec3(.24,.16,.058),vec3(.17,.14,.06),smoothstep(.4,.75,vn2(v*vec2(.4,.15))))*(.55+.6*g3)*(.85+.3*u);
   grass=mix(grass,vec3(.13,.15,.06)*(.7+.6*g3),smoothstep(.62,.85,vn2(v*vec2(.7,.25)+9.))*.55);   // green fennel and weeds in the dry grass
   al=mix(al,grass,vg);
+  {float ly=min(abs(y),abs(y-${finish}.)),lm=(1.-smoothstep(.16,.24,ly))*smoothstep(4.6,3.9,ar)*(.55+.45*smoothstep(.25,.6,g*.7+u*.5));al=mix(al,vec3(.80,.78,.72),lm*.85);}   // the start and finish: a line of lime raked across the dirt
   for(int i=0;i<carN;i++){vec2 q=w.xy-cars[i].xy;vec2 c=vec2(q.x*cars[i].w-q.y*cars[i].z,q.x*cars[i].z+q.y*cars[i].w);ao*=1.-.72*exp(-pow(abs(c.x)/.95,4.)-pow(abs(c.y)/2.15,6.));}
   N=normalize(N+vec3((g-.5)*.22,(u-.5)*.12,0.)+vec3((g3-.5)*.25,(g2-.5)*.25,0.)*gv);
  }else if(k==27){ // a row of vines: the strip of leaves; co tints it (gold, rust, a little green)

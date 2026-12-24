@@ -64,12 +64,12 @@ function drawPeople(t){
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),e=sub(o,eye),d=hypot(...e);if(d>90||dot(e,fwd)<-2)continue;
   const ins=!p.seat&&inside(p),k=floor(p.s*2)+','+floor(p.x*2)+(p.seat?'c':'');if(p.lk!==k||W.t-(p.lt||0)>.25){p.lk=k;p.lt=W.t;p.L=sixAt(add(o,[0,0,1.1]),ins)}
   const yaw=p.seat?p.seat.h:heading(p.s)+p.a,M=mm(tr(o),rz(-yaw)),mv=[];for(const c in p.w)if(p.w[c]>.01)mv.push([c,p.ph[c]||0,p.w[c]]);if(!mv.length)mv.push(['stand',0,1]);
-  RIDER.stand(p.model,M,AIRV,{d:max(d,2),near:7,six:p.L,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}
+  ACT.stand(p,M,AIRV,{d:max(d,2),near:7,six:p.L,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  gl.bindVertexArray(null)}
 
 // ----- the Porsche's driver's door (../leo/doors.js, the 911's cut only) -----
 const DOORCUT={e911:{rear:z=>-.475,front:.605,lo:.27,card:.64,panel:t=>t.y>-.475&&t.y<.605&&t.My-t.my<.6&&t.z>.27&&t.z<1.0,pane:t=>abs(t.nx)>.5&&t.y>-.42&&t.y<.62,seal:[-.38,.56,.86],hx:.87}};
-const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]},bike:{stand:[-.72,-.12],seat:[0,-.22,.36]}};
+const INOUT={e911:{stand:[-1.2,-.25],seat:[-.338,.167,-.125]},bike:{stand:[-.72,-.12],seat:[0,-.22,.36]}};
 let RAWRIG=null,RAWP=null;
 function doorsRaw(){if(Array.isArray(pts[10].s)&&Array.isArray(pts[12].s)&&pts[11].s){RAWRIG=decode(data.bin);RAWP={p10:pts[10].s.slice(),p12:pts[12].s.slice(),p11:{s:pts[11].s.slice(),g:pts[11].g.slice()}}}}
 function split(b,[v,n,t],which,keep){const V=new DataView(b.buffer,b.byteOffset+v,18*n),ix=new Uint16Array(b.buffer.slice(b.byteOffset+v+18*n,b.byteOffset+v+18*n+2*t)),L=[[],[],[],[]];
@@ -104,7 +104,7 @@ const MAS={mesh:'gransport',s:KERB.maserati[0],x:KERB.maserati[1],paint:typeof p
 // the way the Porsche goes: out from the kerb, down the street to the crossing, right into Union Street towards the plaza (world points)
 let CARWAY=null;   // motion-cars: was CARPATH, the name of routes/shared/carpath.js now loaded on this page
 function carPath(){if(CARWAY)return CARWAY;let sc=150,best=1e9;for(let s=100;s<200;s+=.5){const d=hypot(at(s)[0]-KUX.p[0],at(s)[1]-KUX.p[1]);if(d<best){best=d;sc=s}}
- const P=[at(CAR.s,CAR.x),at(CAR.s+6,4.4),at(CAR.s+14,2.8),at(60,2.7),at(sc-14,2.7)];
+ const P=[at(CAR.s,CAR.x),at(CAR.s+6,3.9),at(CAR.s+14,2.8),at(60,2.7),at(sc-14,2.7)];   // motion-cars (wave 3): out to 3.9 (was 4.4) by 6 m: the old line's kerb side ran 21 cm into the two parked bikes ahead
  const d=[sin(KUX.h),cos(KUX.h)],rt=[cos(KUX.h),-sin(KUX.h)],c=KUX.p,o=k=>[c[0]+d[0]*k+rt[0]*2.7,c[1]+d[1]*k+rt[1]*2.7,c[2]];
  P.push(o(-3),o(14),o(60),o(400));
  const cr=(a,b,c,d_,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d_)*t*t+(-a+3*b-3*c+d_)*t*t*t),out=[];
@@ -258,7 +258,7 @@ async function kerb(){
  await wait(900);
  // off the kerb and to the line, slowly
  W.outFrom={...W.lastCam};W.ph='out';W.shot='out';W.shotT=0;W.out=0;
- BIKES.black.path={t:0,dur:4.2,pts:[[BIKES.black.s,BIKES.black.x],[BIKES.black.s+1.2,BIKES.black.x-.5],[-2.2,2.4],[-.6,1.6],[0,RT.startX]]};
+ BIKES.black.path={t:0,dur:4.2,pts:[[BIKES.black.s,BIKES.black.x],[BIKES.black.s+.8,BIKES.black.x-1.0],[-2.2,2.4],[-.6,1.6],[0,RT.startX]]};   // motion-cars (wave 3): his first turn off the stand tighter (0.8 m on, 1.0 m out; was 1.2, 0.5): his front wheel ran 16 cm into her back wheel
  BIKES.red.path={t:-.6,dur:5.0,pts:[[BIKES.red.s,BIKES.red.x],[BIKES.red.s+1.6,BIKES.red.x-.7],[2.2,1.2],[4.6,-1.4],[6,RT.opponents[0].g[1]]]};
  await until(()=>BIKES.black.done&&BIKES.red.done,9000);await wait(300);startRace()}
 // whether the camera shows nothing of somebody sat on a motorcycle (r: how much of them, metres); the kit's camera, as ../leo/doors.js unseen
@@ -345,7 +345,7 @@ function camOk(cs,cx,e){const E=ORPHE(),cw=cx-E,ew=e.x-E,cu=cs-ORPH.s,eu=e.s-ORP
  if(cin===ein)return true;const t=(ORPH.v0-cw)/(ew-cw),u=cu+(eu-cu)*t;return abs(u)<ORPH.door-.4}
 function walkCam(){
  const e=W.eli,run=W.run&&e.v>2,ins=inside(e);if(e.v>.3)W.camA+=wrapA(e.a-W.camA)*camK(.97*(1+e.v*.6));   // motion-player: per second, not per frame (camK)
- const A=W.camA,d=[cos(A),sin(A)];let D=ins?3.3:(run?4.6:3.9);for(;D>.9;D-=.2){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOk(cs,cx,e))break}
+ const A=W.camA,d=[cos(A),sin(A)];let D=ins?3.3:(run?4.6:3.9);for(;D>.9;D-=.2){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOk(cs,cx,e))break}D=camEase(e,d,D,(s,x)=>camOk(s,x,e),{min:.9,v:e.v});   // motion-eli: eased in and out (it was set afresh each frame; walker.js camEase)
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D,z=ins?1.95:1.85;return {pos:at(cs,cx,(ins?RF.o[2]-height(cs):0)+z+(ins?ORPH.floor:0)),look:at(e.s+d[0]*2.2,e.x+d[1]*2.2,(ins?RF.o[2]-height(e.s)+ORPH.floor:0)+1.2),f:ins?48:44}}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));
  const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};

@@ -1,0 +1,74 @@
+[
+{
+"name": "leo-side",
+"url": "docs/motion/shots/build/before-leo.html#alone&m=saturday&s=leo-plaza",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"cam": "__track(W.eli,1.35,2.6,1.15,42,1.05)"
+},
+{
+"name": "leo-aria",
+"url": "docs/motion/shots/build/before-leo.html#alone&m=saturday&s=leo-plaza",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 180,
+"keyEvery": 60,
+"cam": "__track(W.aria,.45,2.6,1.2,42,1.1)"
+},
+{
+"name": "leo-side",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"cam": "__track(W.eli,1.35,2.6,1.15,42,1.05)"
+},
+{
+"name": "leo-aria",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 180,
+"keyEvery": 60,
+"cam": "__track(W.aria,.45,2.6,1.2,42,1.1)"
+},
+{
+"name": "libra-pem",
+"url": "docs/motion/shots/build/before-libra.html#alone&m=saturday&s=libra-steps",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"cam": "__track(W.pem,.5,2.6,1.2,42,1.15)"
+},
+{
+"name": "libra-pem",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"cam": "__track(W.pem,.5,2.6,1.2,42,1.15)"
+}
+]

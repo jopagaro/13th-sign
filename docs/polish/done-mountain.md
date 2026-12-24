@@ -207,3 +207,97 @@ The lead's notes on `cap-pass3.jpg`: the observatory read as flat white boxes, w
 - The golden-hill terrain and the oaks are waiting on w3-valley and w3-coast. The lead will bring their solution here.
 - The interior through the lit windows is only a glow, not a modelled room.
 - Ascension Head and KROAD now belong to w3-head.
+
+## 10. Fourth pass (23 Dec, evening): the land round the summit and the climb, then the domes, the car park, the windows, the night observatory, Elysium's front
+
+The lead passed on the user's words, "observatory looks great but the outside world around it needs a ton of work", and made the land the first job.
+
+**The hills (Capricorn).**
+- **The near ground and the far hills are one look now.** Capricorn uses w4-vineyard's `routes/shared/hills.js`, as Taurus does, so the interior's hills match across pages. Details are in CROSS-EDITS.md.
+  - k 15 (the 40 m far mesh) is `hlSurf`, with `HILLS.cover(base,x,y)` in its vertex colour (oak wood, chaparral, rock, tone).
+  - k 10 (the 5 m near mesh) takes its dry grass from the same straw.
+  - `hlLight` turns the shaded side of a hill olive and blue-grey.
+- **Fixes to the ground.**
+  - The old near-ground mottle and bare-dirt blotches are gone, and the contour trails are faint.
+  - The far mesh's 40 m chords used to stand through the near ground in the hollows as flat pale polygons (`land0/cap-x-climb-air.jpg`). The far mesh is now sunk up to 7 m below the near ground, deeper the further inside it is.
+- **Woods, scrub and rock.**
+  - The oaks (3D trees near the road, the solid far oaks out to 650 m) are thicker down the folds and on north faces and thinner on the spurs. The caps went from 60 to 130 and from 1700 to 2400.
+  - The chaparral's colour is darker.
+  - About 170 granite tors break through the ridges round the top. They use a new k 37 (weathered grey granite: speckle, streaks, lichen), with manzanita and coyote brush round them.
+  - The cut rock's pale lichen blotches and the bright talus wedges are toned down.
+- **The air.** The haze is blue-violet (.31,.33,.58), not lavender-white. It is softer toward the sun and builds more gradually (exponent 1.25 → 1.12).
+
+**The summit.**
+- **The car park** is asphalt (new k 36): sun-greyed and worn, with two rows of painted bays and oil in the middle of each. It replaces the estate road's dirt and the dashes that floated on it. The kerb and the low stone wall stay. The third parked saloon moved into a bay (logged in docs/motion/CROSS-EDITS.md).
+- **Tended terraces.** Round the buildings the terraces' ground is a kept, greener grass (`summitAt()` feeds land.js's lawn factor).
+  - Gravel walks run along the hall's front and out to the great dome.
+  - Bunchgrass grows in clumps, with manzanita and coyote brush round the rim.
+  - Coast live oaks frame the hall, the great dome and the small dome.
+- **A viewpoint across the road** from the parking (`summitGarden()`, `VIEWPT`): a gravel path out to a paved half-round with a stone parapet and an iron rail, a coin telescope on a post, a bench and the VISTA POINT board.
+- **The domes** are painted steel now, not a white glass grid.
+  - New k 35: off-white and matte, with faint plate seams (the joins across fainter than those up), weather streaks and a slight sheen.
+  - The 24 and 20 ribs are thin (2 cm).
+  - The slit and its rails are dark.
+- **The windows.** The hall's lit windows show a room behind the glass (new k 38): a lamplit wall, bookcases with rows of coloured books, and over them a framed painting (a landscape, or a portrait in about half the windows), with the sky faintly in the glass. The lamps are on inside by the time the race arrives.
+
+**The observatory page (night, `observatory/place.js`).**
+- The small dome has 24 ribs stopped either side of the open slit, and a catwalk ring with an iron rail round the drum's head.
+- The red window has a stone surround with an arched head.
+- Two lamp standards stand on the terrace's edge, with warm lights and glows (the lamp count went from 16 to 18; NL is 20).
+- The great dome has 24 ribs.
+- Not done: the story has **no moon** that night (README, `sun-terrace`), so I did not add moonlight. The far view (the city and the bridge across the strait) is w3-farworld's FARWORLD, already wired in.
+- Shots: `shots/mountain/obs5a.jpg` (before), `obs5b.jpg` (after).
+
+**Elysium's front (`elysium/hall.js`).** It already had the canopy marquee with the lit name, the rope, the bay trees, the sodium standards and the fronts across the road. I added:
+- the valet stand dressed: a lacquer face with brass rails, a key box with tags on a post, and a small brass reading lamp
+- four long black planters of clipped box hedge with white flowers along the front
+- a lit brass number plate by the door
+
+Elysium's Marina setting by the bridge's south foot is the far world's (w3-farworld) and is not touched here. Elysium rebuilt cleanly (24.1 MB), but I did not re-shoot it: the machine's three browser slots stayed full for over 30 minutes, so I stopped my queued job.
+
+**Before and after sheets** (`docs/polish/shots/mountain/`):
+- `land0-sum.jpg` and `land0-climb.jpg` are before; `land6-sum.jpg` and `land6-climb.jpg` are after (final).
+- `land5` is the same build with the near ground's cattle trails still on, and the room windows brighter.
+- `land1`–`land3` are the steps between.
+- `land4` is all black. It was packed while w3-head's in-progress head.js/kroad.js threw in `drawHead`, so it is not a picture of this work.
+
+**Checks (fourth pass):**
+- `systems/test.mjs`: all 37 passed.
+- `road-story --drive`: 0 fail or error lines.
+- Capricorn pilot: won in 155.26 s, gap 14, 0 hits, 0 drops (unchanged).
+- Capricorn page: 31.2 MB, 1.52 M quads. About 2.2 MB of the growth since §9 is w3-head's kroad/head work, packed in with it. Observatory: 8.5 MB. Elysium: 24.1 MB.
+- npcwalk, walker and every `motion-` line are kept. The Pisces road and the Long Way Home were not touched (w3-head's).
+
+**Left:**
+- From the air, the shared hills' cattle trails on the far mesh read strongly (noted to w4-vineyard).
+- The k 38 rooms are a painted picture: no parallax, no modelled furniture.
+- The viewpoint's path reads as a plain gravel strip.
+- Elysium's Marina setting and the city and bridge from the observatory are the far world's (w3-farworld).
+- In the story there is no moon over the observatory that night.
+
+## 11. Fifth pass (23 Dec, late): the stripes, the car park's edge, a hanging oak, the summit grounds
+
+- **The contour stripes** had two causes, and both are fixed.
+  - `routes/shared/hills.js` (w4-vineyard's; edited with the lead's leave, logged in CROSS-EDITS): the cattle trails are sparse, broken into lengths, patchy, faint (×.30) and gone by 40 m from the eye.
+  - Capricorn's own k 10 "terracettes" (`sin(w.z*3.1…)`, a 30% darkening every 2 m of height within 110 m) were the strong stripes in `cap-x-climb-air` and `cap-x-sum-below`. They are now 10%, broken, and within 45 m only.
+  - Taurus was checked from a scratch pack (deleted afterwards) and looks the same. Sheet: `shots/mountain/taurus-hills.jpg`, top row before, bottom row now. The real Taurus page was not repacked.
+- **The car park's edge.** One levelling circle had left the lot's ends and corners standing through the asphalt as a sawtooth. Now a row of levelling circles holds the whole rectangle just under it, and stone kerbs run across both ends. The road-side kerb and the wall were already there.
+- **The hanging oak.** No near oak now stands on a bank over the road (within 24 m and more than 3.5 m above it). In `cap-x-top-approach` the tree there now stands on its trunk.
+- **The summit grounds.**
+  - The kept grass factor went from .62 to .85.
+  - The planting is about 2.5× denser: bunchgrass clumps, manzanita and coyote brush.
+  - Dry-stone walls hold the terraces: behind the hall, beyond the front walk, and in an arc round the far side of the great dome.
+  - New walks run from the porch to the front walk and from the small dome's terrace to it, and stepping stones lead out to the oaks behind the hall.
+- **Elysium's front, re-shot.** Before and now: `shots/mountain/ely-front-before-now.jpg`.
+
+**Checks:**
+- `systems/test.mjs`: all 37 passed.
+- `road-story --drive`: 0 fail or error lines.
+- Capricorn pilot: won in 153.98 s, gap 14, 0 hits, 0 drops.
+- Capricorn page: 31.2 MB.
+
+**Sheets:** the final Capricorn sheets are `land8-sum.jpg` and `land8-climb.jpg`. Compare with `land0-*` (before) and `land6-*` (the last pass).
+
+**Left:**
+- The steep sides of the levelled pads under the buildings still read as sandy dirt (`cap-x-sum-back`). Retaining walls along those faces, or planting on them, would finish it.
+- The near ground from the air is smooth straw, with no tussock texture.

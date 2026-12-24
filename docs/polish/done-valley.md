@@ -1,7 +1,7 @@
 # w3-valley: done (23 Dec, wave 3)
 
 Pages: **Taurus** (`routes/taurus/`, Saturday 4 PM, one lap of Sterling Vineyard) and **Sagittarius** (`routes/sagittarius/`, Saturday 5:10 PM: vineyard → Arroyo Grade → Highway 1 → North Bay → School Hill → Front Gates).
-I own `routes/shared/day.js` but did not need to change it, so Going Home, Virgo and Aries need no repack for me. No cross-edits to anyone else's files.
+Taurus passed to w4-vineyard during this wave (see CROSS-EDITS). I own `routes/shared/day.js` but did not need to change it, so Going Home, Virgo and Aries need no repack for me. No cross-edits to anyone else's files.
 No horizon code was touched (`far()` in taurus/land.js and `horizon()` in sagittarius/coast.js are w3-farworld's).
 
 ## 1. What makes the reference strong
@@ -100,12 +100,55 @@ Before and after use the same chase-camera points (pilot-driven):
   - Each pack also picks up another agent's castkit walker (f_w5 / f_w3).
   - Both are well inside the Mac app's limit.
 
-## 6. What's left
+## 6. Follow-up (lead's request): Sagittarius load time, Highway 1 set pieces, the pier
+
+### Load time: 24–85 s → about 8–10 s
+I profiled the load with a CPU sampling profile (`tools/valley/prof.mjs`; it loads the page with `?test` so buildRoad's step times are logged too).
+- **Before:** 58 s to ready, 54 s of it in `buildRoad`. The biggest cost (30 s self) was Taurus's `nearest()`.
+  - Every `ground()` call on this page asks for the nearest point of three road sets: Taurus's, the track and coast, and the climb.
+  - Almost all of Sagittarius's land is more than 150 m from Taurus's roads, so each call fell through to a loop over every Taurus road point.
+  - `nearIn()` did the same for its own far searches (8 s). `shoreDist()` looped over every shoreline segment (2–3 s).
+- **Fixes**, all giving exactly the same answers:
+  - `farNear(P,x,y)` (taurus/land.js): the list in runs of 8 points, each in a circle. It scans the nearest run first, then only the runs whose circle could still be nearer.
+  - `shoreDist()` uses the same idea on runs of 8 segments.
+  - `keepOff()` looks its circles up through 64 m cells.
+- **Same answers:** I checked with checksums of `ground()`, `gNear` and `gS` over a 120 × 120 grid on each page, plus `keepOff()` over 40,000 points. They were identical before and after on both pages, and the quad counts were unchanged.
+- **After:** 16 s with the profiler on, while 11–16 other headless browsers were running (load average 30–60). With the profiler off, 7.7–10 s to ready; `buildRoad` takes ~9.3 s with the profiler on. Taurus is ~3 s.
+- **The machine was never quiet.** I could not get a one-browser-only run: other agents held all three browser slots the whole time, so both before and after were measured under load. Under the same load the old page took 58 s and the new one 16 s, both with the profiler on.
+- **Still the cost, if it needs to go lower:** `terrain()` ~5 s (100k ground tiles, 26k fine ones, the 40 m far grid) and `vines()` ~1.5 s. The next steps would be caching the terrain heights in the pack step, or building the far grid lazily.
+
+### Highway 1 set pieces (`valley.js`; level pads in `road.js PADS`)
+`ground()` levels three pads cut into the hill side; the terrain is built from `ground()`, so the land meets each pad with a bank.
+- **Farm stand** (s 4712–4744, on a gravel lay-by): a timber stand under a tin roof, its painted fascia and a roadside board, both row 13 of the signs ("PUMPKINS · APPLES · HONEY"). Crates of apples on the counter, heaps of pumpkins on straw, hay bales, the farmer's old pickup.
+- **Willet Creek Ranch** (s 3852–3926, a terrace 31–62 m up the slope at the gated drive):
+  - a two-storey white farmhouse with a porch, grey roof and brick chimney
+  - a red barn end-on to the road, with a hay door and white-trimmed doors, and bales stacked by it
+  - a wooden water tank on its stand, a windmill, a red pickup
+  - over the drive, the ranch's name on a beam between two tall posts (row 14)
+- **The State's road-crew yard** (s 6080–6164, cut into the hill):
+  - a gravel yard behind a wire fence with its gate and board (row 15, "STATE HIGHWAY MAINTENANCE · YARD 14")
+  - an open three-bay shed with an orange dump truck and drums, the office trailer
+  - two more trucks (orange, white), the sand pile and gravel heap, stacked K-rail, cones, a yard lamp
+- Sheets: `shots/valley/after/sp.jpg`.
+- **Checks after the follow-up:**
+  - `systems/test.mjs`: all 37 passed.
+  - The Sagittarius pilot reaches the finish (s 9440/9440); quads 2.38 M (was 2.36 M).
+  - The page parses (`check.sh` now exits 1 on any error) and loads to ready with no page errors.
+  - Sagittarius is 40.15 MB; part of the growth is w3-farworld's far-world data, now in its files.txt.
+  - **Load-time caveat:** the last load took 28 s, while all three browser slots and the CPU were busy with other agents. The 7.7–10 s figures came from less loaded moments.
+- **Fixed along the way:** motion-acting's `ACT.stand` in `taurus/people.js` had blacked out Sagittarius ("ACT is not defined" every frame). Sagittarius's files.txt now loads `../../people/acting`. Logged in CROSS-EDITS. The ranch reads best from the road when you come up to it, the yard from 300 m off.
+
+### The pier
+- It is moved to the Gull Rock turnout (s 7600), so the turnout is the way down.
+- It is longer (about 100 m) and paler (weathered grey deck, white rails), with a T at its head, lamp posts every 18 m (lit globes), and a bigger shed with a red roof, a bait shop and a flag. Three boats are tied up.
+- A timber stair comes down the bluff from a white-railed landing at the turnout. A brown board there reads "PUBLIC FISHING PIER · STAIRS TO THE WATER ↓" (row 7's free three quarters).
+- From the chase camera, the landing, the board and the shed and flag at its head show. The deck itself sits 15 m down and is hidden by the bluff edge until you are near (`shots/valley/after/sp.jpg`, `sp3.jpg`).
+
+## 7. What's left
 - **One Sagittarius finish frame looked wrong** (`after/fsag2-d0001.jpg`): the camera seemed to be under the terrain in the after-finish roll (`story.js rollCam`, arcMix from `W.rollFrom`). The same run on the pre-wave page (`after/bsag2-d0001.jpg`), my earlier after run (`after/sag2-d0001.jpg`) and a static view at the gates (`after/g4.jpg`) all look right. The stored camera at that moment was 2.9 m above the ground. It looks like a timing-dependent pass of the camera's arc on a loaded machine, not geometry. I changed no camera or terrain code. Worth one look by whoever owns the Sagittarius story.
 - **Taurus at speed** still reads as dirt road + vine smear: the kit's motion blur at 56 m/s takes the near rows. The new verticals (poles, fence, fans, oaks) help, but the lap is open country by nature; it will never be as enclosed as Keep Up's forest.
 - **Blackwell's Mountain** still goes pale when you look into the sun: backlit haze. Its far range is w3-farworld's.
 - **The 911 leans raspberry** in Taurus's sun. That is the car material (cars-shade's note); not changed.
-- **Highway 1** could still use a few hand-made set pieces like Keep Up's (a farm stand, a ranch house with a barn on the hill, a Caltrans yard). The fence, herds, groves and rocks break the monotony but are spread thin.
-- **North Bay pier** stands below the bluff (the shore is 38 m from the road and 15 m down), so from the chase camera only its outer end and shed show; it reads from the high views and the Gull Rock pull-off.
+- **The pier's deck** is still hidden by the bluff from the road for most of the approach. Only the landing, the board, the lamps and the shed at its head read at speed.
 - **Cattle** were first placed too far up the hill to read; they now graze at 44–64 m, in the camera's view of the slope.
 - **Taurus' camp and pond** are off the race line's main view (16 m and 46 m out); they read best on the drive past, less at full speed.

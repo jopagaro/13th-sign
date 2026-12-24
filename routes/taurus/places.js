@@ -35,8 +35,8 @@ function yard(){
   // the yard between the parking, the table and the barn: dry earth worn into the grass
   for(let s=-3;s<70;s+=4)for(let x=-5.6;x>-58;x-=4){const t=s+4,y=x-4;q4(P(s,x,.025),P(s,y,.025),P(t,y,.025),P(t,x,.025),[x,s],[y,s],[y,t],[x,t],[YC(s,x,.15),YC(s,y,.15),YC(t,y,.15),YC(t,x,.15)],26,[0,0,1])}
   K.put();
-  // the table: boards on trestles, a white cloth down the middle
-  const T=YD.table,F=G((T.s[0]+T.s[1])/2,(T.x[0]+T.x[1])/2),L=(T.s[1]-T.s[0])/2,W=(T.x[0]-T.x[1])/2;
+  // the table: boards on trestles, a white cloth down the middle (vineyard-table: when props.js is loaded, prTable() there draws the table and chairs, stParty() the rest)
+  if(typeof prTable==='function')prTable();else{const T=YD.table,F=G((T.s[0]+T.s[1])/2,(T.x[0]+T.x[1])/2),L=(T.s[1]-T.s[0])/2,W=(T.x[0]-T.x[1])/2;
   box(F,-W,-L,T.top-.05,W,L,T.top,TIMBER,11,1.2);for(const v of [-L+.5,L-.5])for(const u of [-W+.12,W-.12])post(F(u,v,0),F(u,v,T.top-.05),.045,DARKWOOD,5);
   box(F,-.32,-L+.05,T.top,.32,L-.05,T.top+.004,LINEN,23);
   for(const k in YD.seat){const [s,x,a]=YD.seat[k];chair(s,x,a)}
@@ -54,7 +54,7 @@ function yard(){
    for(let i=0;i<8;i++){const a=i/7*TAU,r=i<7?.085:0,q=add(b,[cos(a)*r,sin(a)*r,.075+(i<7?0:.04)]);post(q,add(q,[0,0,.055]),.038,[1.0,.56+.08*hsh(i,3),.30],8,.022,5)}
    box(G(21.75,-29.86),-.07,-.09,T.top+.004,.07,.09,T.top+.07,[.98,.86,.50],5);const j=P(17.4,-30.08,T.top);post(j,add(j,[0,0,.2]),.06,[.82,.86,.90],10,.05,7)}
   for(const [s,x] of [[22.9,-29.72],[19.0,-30.2],[17.2,-29.8]]){const p=P(s,x,T.top);post(p,add(p,[0,0,.22]),.038,[.10,.06,.08],8);post(add(p,[0,0,.22]),add(p,[0,0,.31]),.014,[.10,.06,.08],6,.012)}
-  for(const k of ['coralie','alex','s1','s3']){const [s,x,a]=YD.seat[k],p=P(s+.22,x+sin(a)*.42,T.top);post(p,add(p,[0,0,.13]),.035,[.6,.7,.72],8,.04,7)}
+  for(const k of ['coralie','alex','s1','s3']){const [s,x,a]=YD.seat[k],p=P(s+.22,x+sin(a)*.42,T.top);post(p,add(p,[0,0,.13]),.035,[.6,.7,.72],8,.04,7)}}
   K.put();
   // the barn: red boards, a white trim, a roof of grey tin; open in the east wall, dark inside
   const B=YD.barn,[s0,s1]=B.s,[x0,x1]=B.x,E=B.eave,RZ=B.ridge,D=B.door,BF=G(s0,0),IN=[.36,.30,.26];
@@ -163,6 +163,7 @@ function tractor(F,body,wheel){const {box,post,q}=K;
  return c}
 // the gate: stone pillars either side of the drive where it leaves the county road, two iron gates swung open against the vines, the name on a board
 function gate(){
+ if(typeof bdGate==='function')return bdGate();   // vineyard-buildings: the gate leaves are in buildings.js (the piers, arch and walls in its stEntrance()); this one is the fallback
  const {box,post,q}=K;K.group({far:1200},()=>{const s=A.gate+22;
   for(const e of [-1,1]){const F=K.frame(s,e*6.4),z=0;box(F,-.55,-.55,-.4,.55,.55,2.5,STONE,8,1.2);box(F,-.65,-.65,2.5,.65,.65,2.7,mulc(STONE,1.05),8,1.2);
    // the gate leaf, open back along the drive
@@ -175,8 +176,8 @@ function gate(){
 // Hank's tractor in an alley of the vines near the road a third of the way round: where it stands, and its frame
 const HANK=(()=>{const p=at(A.hank,13);const k=round(p[0]/ROW);const x=k*ROW,y=p[1];return {x,y,a:0}})();
 function hankTractor(){K.group({far:900},()=>{const z=ground(HANK.x,HANK.y);HANK.z=z;HANK.F=K.frameAt([HANK.x,HANK.y,z],HANK.a);tractor(HANK.F,[.70,.22,.14],[.80,.76,.70]);
- // a trailer of empty grape bins behind it
- const T=K.frameAt([HANK.x,HANK.y-3.6,z],0);K.box(T,-.62,-1.3,.45,.62,1.3,.55,[.4,.4,.42],16);for(const v of [-.65,.65])K.box(T,-.55,v-.55,.55,.55,v+.55,1.12,[.20,.42,.62],16);for(const e of [-1,1])K.post(T(e*.66,0,.3),T(e*.74,0,.3),.3,[.08,.08,.08],10)})}
+ // a trailer of empty grape bins behind it (vineyard-table: prTrailer() in props.js, bins heaped with fruit, when it is loaded)
+ if(typeof prTrailer==='function'){prTrailer();return}const T=K.frameAt([HANK.x,HANK.y-3.6,z],0);K.box(T,-.62,-1.3,.45,.62,1.3,.55,[.4,.4,.42],16);for(const v of [-.65,.65])K.box(T,-.55,v-.55,.55,.55,v+.55,1.12,[.20,.42,.62],16);for(const e of [-1,1])K.post(T(e*.66,0,.3),T(e*.74,0,.3),.3,[.08,.08,.08],10)})}
 // the painted boards: row 0 the gate's name, row 1 the label on the back of Grant's bottles (with the bull), 2 the case's stencil
 const tileUV=(i,j)=>[j*.125+.004,i*.0625+.002,(j+1)*.125-.004,(i+1)*.0625-.002],rowUV=i=>[.002,i*.0625+.002,.998,(i+1)*.0625-.002];
 // things that move: drawn with a matrix of their own, not with the land. PIECES[name] = {on, M}
@@ -207,6 +208,7 @@ function barrel(F,u,v,z,r=.31,l=.92,c=OAKWOOD){const {post}=K,b=r*1.12;post(F(u-
 function grounds(){
  const {q,q4,post,box,tri}=K;
  K.group({far:1400},()=>{
+  if(typeof bdWinery==='function')bdWinery();else{   // vineyard-buildings: the winery, its crush pad and the tasting room are in buildings.js; this one is the fallback
   // ---- the winery: two storeys of sandstone, a roof of old terracotta tiles; arched cellar doors in the middle of the front, shuttered windows, the name over the door
   const [s0,s1]=WIN.s,[x0,x1]=WIN.x,cs=(s0+s1)/2,cx=(x0+x1)/2,F=G(cs,cx),HU=(x0-x1)/2,HV=(s1-s0)/2,E=7.2,RZ=11.0,o=.7;
   box(F,-HU,-HV,-.4,HU,HV,E,SANDST,29,2.2);box(F,-HU-.12,-HV-.12,-.4,HU+.12,HV+.12,.55,mulc(SANDST,.82),29,2.2);
@@ -241,6 +243,7 @@ function grounds(){
   for(const e of [-1,1]){const p=P(cs+e*7.6,x0+1.0,0);post(p,add(p,[0,0,.55]),.36,OAKWOOD,12,.40,11);post(add(p,[0,0,.5]),add(p,[0,0,.56]),.39,[.25,.18,.12],12,.39,5);oak(p[0],p[1],p[2]+.5,1.1)}
   // the gravel in front of it
   {const c=e=>[1,e,.2,1];q4(P(s0-3,-58,.028),P(s0-3,x0,.028),P(s1+3,x0,.028),P(s1+3,-58,.028),[-58,s0],[x0,s0],[x0,s1],[-58,s1],[c(.8),c(.1),c(.1),c(.8)],26,[0,0,1])}
+  }
   K.put();
   // ---- the windmill north-west of the barn: a galvanised tower, the wheel facing the wind from the sea, the tail behind
   {const M=G(MILL[0],MILL[1]),H=11.5,lg=(e,f)=>[e*1.7,f*1.7,0],tp=(e,f)=>[e*.3,f*.3,H];
@@ -269,15 +272,16 @@ function grounds(){
  // ---- the cypresses up the drive, both sides, from the gate to the yard
  // fix-clipping: the race lap crosses the drive near its end (lap s 2860-2890); a cypress closer to any part of the lap than its half + 2 m is left out
  const offLap=p=>{for(let s=0;s<finish;s+=2){const q=at(s);if(hypot(q[0]-p[0],q[1]-p[1])<halfW(s)+2)return false}return true};
- K.group({far:1600},()=>{for(let s=A.gate+40;s<-100;s+=11)for(const e of [-1,1]){const p=at(s,e*7.6);const z=ground(p[0],p[1]);if(offLap(p))cypress(p[0],p[1],z,9.5+2.5*hsh(s,e));if(s%44===2)K.put()}
+ K.group({far:1600},()=>{for(let s=A.gate+40;s<-100;s+=11)for(const e of [-1,1]){const p=at(s,e*7.6);const z=ground(p[0],p[1]);if(offLap(p))(typeof stCypress==='function'?stCypress:cypress)(p[0],p[1],z,9.5+2.5*hsh(s,e));/* w4-vineyard: Taurus's own cypress (sterling.js) where loaded */if(s%44===2)K.put()}
   // and either side of the winery's door
-  for(const e of [-1,1]){const p=P(36+e*9.2,-59.4,0);cypress(p[0],p[1],p[2],11.5+hsh(e,3))}});
+  for(const e of [-1,1]){const p=P(36+e*9.2,-59.4,0);(typeof stCypress==='function'?stCypress:cypress)(p[0],p[1],p[2],11.5+hsh(e,3))}});
  // ---- dry-stone walls: along the county road either side of the gate, and along the west of the yard between it and the vines
  K.group({far:900},()=>{const wall=(pts,h=.95)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],l=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,round(l/1.1));for(let j=0;j<n;j++){const t0=j/n,t1=(j+1)/n,p=[mix(a[0],b[0],t0),mix(a[1],b[1],t0)],q_=[mix(a[0],b[0],t1),mix(a[1],b[1],t1)],z0=ground(p[0],p[1]),z1=ground(q_[0],q_[1]),hh=h*(.88+.24*hsh(p[0],p[1])),nx=-(b[1]-a[1])/l*.32,ny=(b[0]-a[0])/l*.32;
     K.q4([p[0]+nx,p[1]+ny,z0+hh],[q_[0]+nx,q_[1]+ny,z1+hh],[q_[0]+nx*1.2,q_[1]+ny*1.2,z1-.3],[p[0]+nx*1.2,p[1]+ny*1.2,z0-.3],[0,hh/1.1],[l/n/1.1,hh/1.1],[l/n/1.1,0],[0,0],mulc(SANDST,.78),29);
     K.q4([q_[0]-nx,q_[1]-ny,z1+hh],[p[0]-nx,p[1]-ny,z0+hh],[p[0]-nx*1.2,p[1]-ny*1.2,z0-.3],[q_[0]-nx*1.2,q_[1]-ny*1.2,z1-.3],[0,hh/1.1],[l/n/1.1,hh/1.1],[l/n/1.1,0],[0,0],mulc(SANDST,.78),29);
     K.q4([p[0]-nx,p[1]-ny,z0+hh],[q_[0]-nx,q_[1]-ny,z1+hh],[q_[0]+nx,q_[1]+ny,z1+hh],[p[0]+nx,p[1]+ny,z0+hh],[0,0],[l/n/1.1,0],[l/n/1.1,.6],[0,.6],mulc(SANDST,.86),29)}}};
-  wall([[-60,-58],[-60,-23.8]]);wall([[-60,-18.2],[-60,20]]);   // w4-vineyard: a gap at y -21 where the path comes through from the house (sterling.js)wall([[-60,58],[-60,80],[-28,80]]);
+  wall([[-60,-58],[-60,-23.8]]);wall([[-60,-18.2],[-60,20]]);   // w4-vineyard: a gap at y -21 where the path comes through from the house (sterling.js)
+  wall([[-60,58],[-60,80],[-28,80]]);
   for(const e of [-1,1]){const pts=[];for(let s=A.gate+18;s>A.gate-60;s-=4){const p=at(s,e*8.6);pts.push([p[0],p[1]])}if(e<0)wall(pts)}
   const st=[];for(let i=0;i<STUB.length&&i<40;i+=3){const [x,y,z,h]=STUB[i];if(i<6)continue;st.push([x-cos(h)*8.6,y+sin(h)*8.6])}wall(st)});
  CLEAR.push([-69,36,15],[-50,86,7],[-36,67,5])}

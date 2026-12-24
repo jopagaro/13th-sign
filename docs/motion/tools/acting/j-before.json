@@ -1,0 +1,56 @@
+[
+{
+"name": "libra-steps",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "leo-plaza",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "beaumont-dinner",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "elysium",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "observatory",
+"url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "siberia",
+"url": "siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 1800,
+"n": 240,
+"keyEvery": 80
+}
+]

@@ -106,7 +106,10 @@ class Actor{
   // ---- fingers
   for(const i of [0,1]){let w=this.gw[i];if(!w)continue;w=w>0?min(1,w+dt*7):min(0,w+dt*6);this.gw[i]=w;const H=lib.info.hands[this.grips[i]][i],o=(ARM[i]+4)*4;for(let k=0;k<40;k+=4){const u=abs(w),a_=o+k;let d=0;for(let m=0;m<4;m++)d+=pose[a_+m]*H[k+m];const q=d<0?-u:u;let l=0;for(let m=0;m<4;m++){const r=pose[a_+m]*(1-u)+H[k+m]*q;pose[a_+m]=r;l+=r*r}l=1/sqrt(l);for(let m=0;m<4;m++)pose[a_+m]*=l}}
   // ---- leaning: into a turn as a runner must, forward when he picks up speed, back when he brakes
-  const R=clamp(atan2(this.v*om,9.8)*.75,-.24,.24)*(1-full),N=clamp(this.acc*.030,-.12,.15)*(1-full)*(1-stairs);this.roll+=(R-this.roll)*ease(6,dt);this.pitch+=(N-this.pitch)*ease(6,dt);
+  // motion-lean (23 Dec, the user: "fix it everywhere"): the old R=clamp(atan2(v*om,9.8)*.75,±.24) tilted him OUT of the turn (model +x is his left, +om a
+  // right turn), up to 14 degrees, so the feet were bent back under a tilted body and he seemed to pivot on one splayed leg. Now: into the turn, none
+  // at a walk, at most .10 rad (6 degrees) running fast round a bend; the same rule routes/shared/elimotion.js used on the road pages.
+  const R=-clamp(atan2(this.v*om,9.8)*.35,-.10,.10)*sm(1.8,4.0,abs(this.v))*(1-full),N=clamp(this.acc*.030,-.12,.15)*(1-full)*(1-stairs);this.roll+=(R-this.roll)*ease(6,dt);this.pitch+=(N-this.pitch)*ease(6,dt);
   const lean=qmul(qax(0,1,0,this.roll),qax(1,0,0,this.pitch));if(abs(this.roll)+abs(this.pitch)>1e-4){const p=qrot(lean,[pose[QN]+B.bind[0]-B.cx,pose[QN+1]+B.bind[1],pose[QN+2]+B.bind[2]-B.floor]);pose[QN]=p[0]+B.cx-B.bind[0];pose[QN+1]=p[1]-B.bind[1];pose[QN+2]=p[2]+B.floor-B.bind[2];qset(pose,0,qmul(lean,qget(pose,0)))}
   // ---- head and eyes: the chest helps a little, then the neck, then the head; limits keep the collar closed
   this.lw+=((this.target?this.want:0)-this.lw)*ease(6,dt);this.lead+=(clamp(om*.22,-.5,.5)*(1-full)-this.lead)*ease(7,dt);
@@ -162,6 +165,6 @@ class Actor{
 }
 // fastest a caller should move him on stairs of about .26 by .17 m, m/s: quicker than this going down, a heel can miss its tread
 const STAIRS={up:1.35,down:1.1};
-return {STAIRS,load,body,actor:(l,b,o)=>new Actor(l,b,o),fk,matrices,mix,MASK,NB,QN,qrot,qmul};
+return {STAIRS,LEAN_IN:1,load,body,actor:(l,b,o)=>new Actor(l,b,o),fk,matrices,mix,MASK,NB,QN,qrot,qmul};
 })();
 if(typeof module!=='undefined')module.exports=Motion;

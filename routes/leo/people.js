@@ -41,7 +41,7 @@ function stepPerson(p,h,t){
  p.v=move;
  // motion-npc: the legs from npcLegs; whoever speaks plays their talk clip (it was never chosen here: they stood still with moving jaws)
  npcLegs(p,h,I,p.talk&&I.clips.talk&&p.want==='stand'?'talk':p.want,6);
- for(const k of ['stand','talk'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2];
+ for(const k of ['stand','talk','hood'])if(I.clips[k])p.ph[k]=(p.ph[k]||0)+h/I.clips[k][2];   // motion-hood: Aria's perch loop
  faceStep(p,h,t)}
 // the head: to whoever speaks, else to whoever they talk to, else a little about; the jaw while they speak; blinking
 function faceStep(p,h,t){
@@ -60,7 +60,7 @@ function drawPeople(t){
    // on the column's steps Leo stands in the floodlights on its stone, which would burn him white: there he takes about a third of it, no more than the stone shows
    const steps=p.key==='leo'&&p.z0!==undefined;p.L=p.L.map(v=>steps?min(.72,v*.4)+.04:v*1.25+.05)}
   const beam=p.torch?[0,0,0,0]:W.torch&&W.torch[3]>0?W.torch:[0,0,0,0];
-  RIDER.stand(p.model,M,air,{d:max(d,3),near:7,six:p.L,beam,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}
+  ACT.stand(p,M,air,{d:max(d,3),near:7,six:p.L,beam,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  gl.bindVertexArray(null)}
 // ----- the cars standing about: the racers' own cars and motorcycles while they are not racing (in the fan before the scarf, at Altair's kerb after it),
 // and Eli's black F4, the motorcycle he rode in on from Orpheus (Scorpio ends here), parked on its stand at the end of the fan with nobody on it -----

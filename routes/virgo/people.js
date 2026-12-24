@@ -60,7 +60,7 @@ function drawPeople(t,air,amb){
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),e=sub(o,eye),d=hypot(...e);if(d>120||dot(e,fwd)<-2)continue;
   const k=floor(p.s*2)+','+floor(p.x*2);if(p.lk!==k){p.lk=k;p.L=sixAt({s:p.s,p:add(o,[0,0,1.1])},amb)}
   const M=mm(tr(o),rz(-(heading(p.s)+p.a))),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push(['stand',0,1]);
-  RIDER.stand(p.model,M,air,{d,near:7,six:p.L,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}
+  ACT.stand(p,M,air,{d,near:7,six:p.L,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  gl.bindVertexArray(null)}
 
 // ----- the Porsche's driver's door (../libra/people.js) -----
@@ -90,7 +90,7 @@ function doorsOf(out,D,B,s,d){const M3=DOOR3D.red;if(!M3)return;for(const sd of 
 function rigDoors(){if(!ROOFED||!DOOR3D.red)return;const o=pts[11],C=anyOpen(RDOOR)?DOOR3D.red.C:null;o.s=C?C.s11.body:ROOFED.s;o.g=C?C.g11.body:ROOFED.g;pts[10].s=C?C.b10.body:DOOR3D.red.C.b10.all;pts[12].s=C?C.b12.body:DOOR3D.red.C.b12.all}
 function carOf(){return {s:r.s,x:r.x,a:r.yaw,D:RDOOR,kind:'e911'}}
 const carPt=(c,lx,ly)=>[c.s+ly*cos(c.a)-lx*sin(c.a),c.x+ly*sin(c.a)+lx*cos(c.a)];
-const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]}};
+const INOUT={e911:{stand:[-1.2,-.25],seat:[-.338,.167,-.125]}};
 
 // ----- Vera's Ducati at the kerb, and her helmet -----
 // VB: the bike standing on its side stand behind the Porsche (her rider is then on foot). While she rides it the kit's opponent draws bike and rider.

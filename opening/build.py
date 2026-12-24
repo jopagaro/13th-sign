@@ -38,7 +38,7 @@ if {'hall','yard'} <= set(only):
 import importlib.util
 def _load(path):
     spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'room207'/'patch.py') if p.exists()]   # chapel, athletic, room207: fix-school-2
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'outbuildings'/'patch.py',r/'grounds'/'patch.py',r/'room207'/'patch.py',r/'furnish'/'patch.py',r/'materials'/'patch.py') if p.exists()]   # chapel, athletic, outbuildings, room207: fix-school-2; grounds (school-grounds) right after outbuildings; furnish (school-rooms) then materials (school-materials: shader strings only) LAST
 def make_scene(name):
     scene = src[name][0](read)
     for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene
@@ -109,5 +109,5 @@ assert '/Users/' not in out
 import os
 output = Path(os.environ['OPENING_OUT']) if os.environ.get('OPENING_OUT') else r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')   # OPENING_OUT: write the page elsewhere (it opens from any folder beside the game's)
 out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
-output.write_text(out)
+tmp=output.with_name('.'+output.name+'.%d.tmp'%os.getpid());tmp.write_text(out);os.replace(tmp,output)   # written whole, then renamed into place: a page opened mid-build never reads half a file (fix-school-2, 23 Dec)
 print('wrote', len(out)//1024, 'kB')

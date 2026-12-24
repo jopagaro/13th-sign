@@ -81,9 +81,9 @@ Floor numbers are American: the first floor is the ground floor.
 
 | Building | Footprint (x, y) | Floors | Wall top / ridge | Windows and character |
 |---|---|---|---|---|
-| **North Hall** (boys) | -38..-22, -20..20 (16 m deep: the rooms on its west side need it; the road models still draw 12.5 m, which no road can see) | 3: z 0, 4.3, 7.7 | 11.4 / 17.1 | Quad face: 8 bays at y ±4.7, ±9, ±13.3, ±17.6, stone-mullioned, with a porch in the middle (4.5 m deep arch, oak doors at x -22, y 0). Three gables. Three brick chimney stacks |
+| **North Hall** (boys) | -38..-22, -20..20 (16 m deep: the rooms on its west side need it. The yard now builds it 16 m deep too, with its back wall on the west walk: three floors, buttresses, a gabled centre and a west door at (-38, 1) onto the walk. The north-west block steps back to x -34.5. The road models still draw 12.5 m, which no road can see) | 3: z 0, 4.3, 7.7 | 11.4 / 17.1 | Quad face: 8 bays at y ±4.7, ±9, ±13.3, ±17.6, stone-mullioned, with a porch in the middle (4.5 m deep arch, oak doors at x -22, y 0). Three gables. Three brick chimney stacks |
 | **Main**, quad side | 22..34.5, -20..20 | hall height (to z 7.8), teaching floor over it at z 8.1 | 12.2 / 15.3 | Three tall pointed windows each side of the tower; above them five classroom windows each side, 1.4 x 2.25 m, sill z 9.15; buttresses with pinnacles |
-| **Main**, east front | 22..34.5, -35.1..35.1 | 3: z 0.4, 4.3, 8.1, and dormers | 12.1 / 15.2 | 13 bays of 5.4 m, the tower is the middle one. Two sashes a floor in each bay: 78 windows. The 4th bay each side of the tower stands 1.65 m forward. A dormer in every bay, a chimney in every second one |
+| **Main**, east front (built in the yard: `../opening/outbuildings/yard.js`) | 22..34.5, -35.1..35.1 | 3: z 0.4, 4.3, 8.1, and dormers | 12.1 / 15.2 | 13 bays of 5.4 m, the tower is the middle one. Two sashes a floor in each bay: 78 windows. The 4th bay each side of the tower stands 1.65 m forward. A dormer in every bay, a chimney in every second one |
 | **Clock tower** | quad face x 20.4, 8.4 wide below z 13; east face x 35.2 | - | see below | West door to the quad, east door to the forecourt, a passage between them |
 | **North range** | -22..8.8, 20..30.5 | cloister and the Dean's row (offices) on the ground floor; the Long Room above | 11.0 / 16.0 | Ten cloister arches 4.4 m apart; seven big mullioned windows above at z 6.3. Pembroke's office is in it (x -9.3..-3.9, y 23.8..30.2) |
 | **Chapel** | 8.8..22, 20..42 | one tall space, organ loft over its south end | 11.6 / 19.8 | Gable to the quad with the rose window (2.1 m radius, centre z 10.9); turrets either side. **Walkable** (`../opening/wing/chapel.js`): door at the cloister's east end (11, 23.6) |
@@ -173,7 +173,7 @@ Founded **1887** everywhere: gate plates, classroom portrait, boards. Arms: gold
 | Pembroke's office | North range, ground floor: x -9.3..-3.9, y 23.8..30.2; his door (-6.6, 23.6) and a side door (-7.95, 23.6) in the cloister | **North over the Kitchen Court**, where a car can come round by the service lane (the Porsche "under the window" on Sunday) |
 | Carrow House | Ground floor (lobby, stairs) behind its door at (11, -20); upper corridor along y -24 from x 20 to -20 | North side over the quad (the common room, over the arch, sees the cloister and chapel); south side over the car park |
 | Clock room | The tower's clock stage, x 20.85..26.25, y -2.7..2.7, floor z 13.3. **Walkable** (`../opening/wing/clockroom.js`): an iron gate in the corner of the third-floor landing (22.5, 2.7), then an iron spiral stair (22 risers) up through the floor | The backs of the four dials, lit by the day; the west dial's VII pane opens on the quad and North Hall below |
-| Service corridor | Under the kitchens, the north-west block and North Hall: from the yard's back door (about -34, 45) to the foot of North Hall's stairs | - |
+| Service corridor | Under the kitchens, the north-west block and North Hall: from the laundry's back door on the service yard (-34.5, 40.3) to the foot of North Hall's stairs | - |
 
 ## Inside, floor by floor (the plan, 23 December 2026)
 
@@ -246,11 +246,31 @@ x20.4 │ 45 steps  │ HEADMASTER ▪ │   School Office hatch (shut)
 
 ### Outside the ring
 
-- **Whitcombe House** (girls; sage and cream; x -76.5..-60.5) across the west lawn: seen from North Hall's west windows only.
-- **Kitchens** (x -26..-6, y 37..43.8), the Kitchen Court, the service yard (x -60..-34) and the service lane: not walked.
+The grounds round the ring are built and walked (fix-school-2, 23 Dec: `../opening/grounds/yard.js`). One loop joins them: out of the car park's west side door, past the Athletic Building, up the west walk to the lawn and Whitcombe House, through the hedge gate into the service yard, through the arch into the service lane, down the carriageway into the Kitchen Court; or east along the lane, down the drive to the forecourt and the avenue.
+
+- **The west walk and the west lawn** (x -60.5..-38.5, y -15..29): a gravel walk from the Athletic Building's forecourt north along North Hall's west side (x -43..-38.6), five clipped yews, two benches, three lamps. A yew hedge closes the north side, with a gate between brick piers and lanterns at x -41.3 into the service yard.
+- **Whitcombe House** (girls; x -76.5..-60.5, y -12..14): two storeys and attics, brick with stone quoins and dressings. Two square bays face the lawn. A coped gable rises over the stone porch, which faces North Hall across the lawn up two steps between iron railings (door at (-60.5, 1); shut, not walked inside). Dormers, four stacks, ivy, lit windows.
+- **The service yard** (x -66..-34.5, y 29..53.5): Mr. Briggs's workshop (timber on a brick plinth, slate roof, x -64.5..-56, y 30.5..37.5), the woodshed on the north wall, three coal bunkers, the log pile, cold frames, a wheelbarrow, and the laundry's back door (-34.5, 40.3) into the service corridor.
+- **The north-west block** (study hall below, languages above; x -34.5..-22, y 20..33, eaves 8, ridge 12) joins North Hall to the north range. Tall sashes and a two-storey bay on its west side over the yard, two dormers, a chimney on its north gable over the Kitchen Court.
+- **The laundry and boot room** (one storey, x -34.5..-26, y 33..43.8) run north from it to the kitchens. The back door on the yard is at (-34.5, 40.3); the kitchen-passage door on the court is at (-26, 35). Both are shut.
+- **The service lane** (y 46.5..53.5) runs from the drive's north fork (x 49.6..56.2) west, between brick walls, behind the chapel and the kitchens, to the arch at x -38 (4.5 m, battlemented) into the service yard.
+- **The kitchens** (x -26..-6, y 37..43.8): one storey of brick, five lit windows on the court, the kitchen door (-8.3, 37) and the scullery door on the carriageway (-6, 40.4), both shut; a lean-to slate roof from 4.6 m up to 7.4 m at the back, two louvred vents, the tall flue (-17, 42.6).
+- **The Kitchen Court** (x -26..8.8, y 30.5..37, setts): bins, churns and crates by the kitchen door, a bench for the kitchen staff on the north-west block's wall, a drain, bay trees in tubs, a lamp. Pembroke's office and the Dean's row look down on it. The carriageway (x -6..8.8) runs north from it to the lane.
+- **The forecourt** (x 38.5..60, y -20..8, gravel) before Main's east front: the founder in bronze on his plinth in the turning circle (49, -5.8), benches, two lamps, a stone pier with a lantern each side where the avenue begins (x 60). The drive runs through it, south to faculty parking and north to the lane.
+- **The avenue** (y -9.3..-2.3, asphalt, kerbed) east toward the Front Gates: old redwoods close each side of the road (7.4 to 9 m off its middle, every 8 to 12 m), as the lane's are, with sword ferns under them and unlit iron lamps. Walked to x 200; the gates are at x 430.5.
 - **Athletic Building** (x -70..-40, y -66..-40): built (fix-school-2, 23 Dec). Ground floor: the lobby (x -46.9..-40.35, y -49.9..-40.35) with a terrazzo floor, a trophy case with the Regents Cup, the honours board and notices, and an open stair to a landing and the gym's viewing balcony (z 3.4, x -56..-41.5, y -51.9..-50.1). The gym (y -65.65..-50.1) has a sprung maple court with painted lines, two baskets, climbing ropes, wall bars and trusses. The boys' changing room (x -57.9..-47.1) has 20 named lockers, pegs and benches, showers with steam, and a lost sock. The boat and kit store (x -69.65..-58.1) has racing shells on racks and trestles, oars, lacrosse sticks, nets and a rowing machine. The upper floor of the north range is not built. The playing field (a cinder track round a rugby pitch, centred at (-105, -100)) is seen from the air and through the trees. It cannot be walked yet.
 
-Still not walked, the next places for missions: the Masters' common room, the Headmaster's study, the kitchens and service lane, Whitcombe House inside, the playing field, the tower's lantern.
+**The landscape** (school-grounds, 23 Dec: `../opening/grounds/land.js`, `air.js`). No broadleaf trees anywhere round the school: redwoods only.
+
+- **The forest floor:** sword ferns thick at the edge of the woods and thinning into them; redwood sorrel in mats; salal and huckleberry; fallen redwoods with moss on their backs and their root plates up; fairy rings of young redwoods round old stumps; ferns along the lane's and the avenue's verges.
+- **The quad:** beds of roses, lavender and white flowers at the foot of the south range and North Hall, between the buttresses, with the doors left clear; climbing roses on the piers; box balls in stone urns either side of the porch and the tower door, roses in urns at Carrow's door; a fingerpost at the south-east lawn corner (3.05, -17.1): NORTH HALL, CARROW HOUSE, CHAPEL · LIBRARY; Mr. Briggs's barrow, rake and raked needles on the south-west lawn (-15.6, -13.8). The lawns are mown in stripes.
+- **The west lawn:** beds either side of Whitcombe's porch, a border along the yew hedge, a bronze sundial in a ring of lavender at (-51.5, 15).
+- **The forecourt:** roses round the founder; the school flag (navy, XIII) on a white pole at (56.8, 5.6).
+- **The service yard:** the laundry van (cream over green) by the north wall, two raised herb beds by the workshop, compost bays, pallets, gas bottles, a hose reel, a washing line of kitchen cloths, a bay in a pot; steam from the kitchens' vents and door.
+- **Signs** (painted boards): REDWOOD ACADEMY on the lane outside the Lodge Gate, STUDENT PARKING, ATHLETICS · FIELDS, SERVICE LANE, the avenue's 10 MPH board, MAIN BUILDING, WHITCOMBE HOUSE, SERVICE YARD, PLAYING FIELDS.
+- **The air:** shafts of sun through the canopy by day, mist low in the trees at the edges, rooks wheeling over the canopy.
+
+Still not walked, the next places for missions: the Masters' common room, the Headmaster's study, the kitchens inside, Whitcombe House inside, the playing field, the tower's lantern, the avenue beyond x 200.
 
 ## The teaching floor, and Friday afternoon's walk
 

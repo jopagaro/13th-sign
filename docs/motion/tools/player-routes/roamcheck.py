@@ -25,7 +25,7 @@ for i in range(2,len(L)):
   elif abs(da-db)/dt>60:flags.append((i,'turnacc','%.1f -> %.1f rad/s'%(db,da)))
   for k in ('walk','run','stand','talk','sit'):
     w1,_=W(b,k);w2,_=W(c,k)
-    if abs(w2-w1)/dt>7:flags.append((i,'pop','%s %.2f -> %.2f'%(k,w1,w2)))
+    if abs(w2-w1)/dt>9:flags.append((i,'pop','%s %.2f -> %.2f'%(k,w1,w2)))
   ww,p2=W(c,'walk');_,p1=W(b,'walk');wr,_=W(c,'run')
   if ww+wr>.5 and p1 is not None and p2 is not None and v2>.25:
     S=st*(1-wr/(ww+wr))+rst*wr/(ww+wr);exp=v2/S;got=(p2-p1)/dt

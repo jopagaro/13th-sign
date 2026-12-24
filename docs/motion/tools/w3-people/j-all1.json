@@ -1,0 +1,1516 @@
+[
+{
+"name": "roam-ely",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 4000,
+"T": 32,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+]
+},
+{
+"name": "roam-bea",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 3000,
+"T": 32,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+]
+},
+{
+"name": "roam-alt",
+"url": "altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2000,
+"T": 32,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+]
+},
+{
+"name": "roam-ast",
+"url": "altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 3000,
+"T": 32,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+]
+},
+{
+"name": "roam-obs",
+"url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 3000,
+"T": 32,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+]
+},
+{
+"name": "film-ely",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 4000,
+"T": 14,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+],
+"film": true
+},
+{
+"name": "film-ast",
+"url": "altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 3000,
+"T": 14,
+"keys": [
+[
+0.5,
+"KeyW",
+1
+],
+[
+6.5,
+"KeyW",
+0
+],
+[
+3,
+"ShiftLeft",
+1
+],
+[
+5,
+"ShiftLeft",
+0
+],
+[
+7.5,
+"KeyD",
+1
+],
+[
+9,
+"KeyD",
+0
+],
+[
+9.3,
+"KeyS",
+1
+],
+[
+11,
+"KeyS",
+0
+],
+[
+11.5,
+"KeyW",
+1
+],
+[
+14.8,
+"KeyW",
+0
+],
+[
+11.5,
+"KeyA",
+1
+],
+[
+13,
+"KeyA",
+0
+],
+[
+13.6,
+"ShiftLeft",
+1
+],
+[
+15.4,
+"ShiftLeft",
+0
+],
+[
+16,
+"KeyW",
+1
+],
+[
+16.3,
+"KeyW",
+0
+],
+[
+16.6,
+"KeyW",
+1
+],
+[
+16.9,
+"KeyW",
+0
+],
+[
+17.2,
+"KeyA",
+1
+],
+[
+18.7,
+"KeyA",
+0
+],
+[
+18.7,
+"KeyW",
+1
+],
+[
+24,
+"KeyW",
+0
+],
+[
+19,
+"KeyD",
+1
+],
+[
+21,
+"KeyD",
+0
+],
+[
+22,
+"KeyS",
+1
+],
+[
+22.15,
+"KeyS",
+0
+],
+[
+24.3,
+"KeyS",
+1
+],
+[
+27,
+"KeyS",
+0
+],
+[
+25,
+"ShiftLeft",
+1
+],
+[
+26,
+"ShiftLeft",
+0
+],
+[
+27.5,
+"KeyW",
+1
+],
+[
+31,
+"KeyW",
+0
+],
+[
+28.5,
+"KeyA",
+1
+],
+[
+28.8,
+"KeyA",
+0
+],
+[
+29.5,
+"KeyD",
+1
+],
+[
+29.8,
+"KeyD",
+0
+]
+],
+"film": true
+},
+{
+"name": "sw-bea-libra-B",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-dinner-B",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-after-B",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-landing-B",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-leaving-B",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-B",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-stairs-B",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-cake-B",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-obs-B",
+"url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-alt-B",
+"url": "altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ast-B",
+"url": "altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-B",
+"url": "siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-home-B",
+"url": "siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=going-home",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bst-B",
+"url": "beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-libra-A",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-dinner-A",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-after-A",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-landing-A",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-leaving-A",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-A",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-stairs-A",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-cake-A",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-obs-A",
+"url": "docs/motion/shots/build/observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-alt-A",
+"url": "docs/motion/shots/build/altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ast-A",
+"url": "docs/motion/shots/build/altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-A",
+"url": "docs/motion/shots/build/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-home-A",
+"url": "docs/motion/shots/build/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=going-home",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bst-A",
+"url": "docs/motion/shots/build/beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"wait": 2500,
+"T": 90,
+"sweep": true
+}
+]

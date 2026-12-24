@@ -89,7 +89,8 @@ All of these are walked with no fades, and each was proved by a key-driven walk 
     - the gym/court, with a sprung maple floor, lines, baskets, ropes and wall bars;
     - the changing room, with named lockers, showers and steam;
     - the boat and kit store, with shells, oars, sticks and a rowing machine.
-  - **Second dressing pass** (asked for by the lead) adds the oar racks, rigger parts, crew photos and pennants, team boards, wet floor marks, the workbench, the coach's office window, and pooled light. Status: SEE_ATHLETIC.
+  - **Second dressing pass** (asked for by the lead) adds the oar racks, rigger parts, crew photos and pennants, team boards, wet floor marks, the workbench, the coach's office window, and pooled light. Status: done.
+  - **Third pass:** the changing room is cooler. It has a mosaic floor, white enamel pendants, seven more lockers (one open with kit inside), a central bench under a hook rail, a tiled shower arch and the First XV team list. The gym gets framed backboards on steel trusses, knotted nets, a leather horse and box, house banners, bolder lines, and wear marks. Pictures: Max Schmitt over the gym doors, and C-11 and C-14 on the balcony. Sheet: `athletic/after3-sheet.jpg`.
 - **Pembroke's office window** (mine; `opening/sunday/patch.py` `courtView`, office scene only): the window now looks north over the **Kitchen Court**. The view shows:
   - setts with a gutter;
   - the kitchens' brick front with lit windows and a door, their slate roof, the tall flue and steam from the vents;
@@ -109,14 +110,68 @@ All of these are walked with no fades, and each was proved by a key-driven walk 
 | Long Room | 0.53 MB |
 | Athletic | 0.32 MB |
 
-MEMORY2
+**Memory after round two and the grounds** (Mac app `--check`; the camera goes through the chapel, the Long Room, the clock room, the Athletic Building and the Great Hall, then the yard):
+
+| Step | Peak |
+|---|---|
+| classroom, real build | 3,133 MB |
+| classroom, grounds patch left out (A/B) | 3,095 MB |
+
+The grounds cost about 38 MB. The rise from 2,596 MB comes from the afternoon's interior dressing: the Athletic third pass, the Great Hall and Long Room art, North Hall and Carrow. The limit is 8 GB.
+
+## 5. The grounds round the ring (the lead's priority; `opening/outbuildings/`)
+
+Before this, the yard had bare ground under the redwoods wherever CAMPUS.md put the kitchens, the lane, the west lawn, Whitcombe House and the forecourt. Each one is now built and walkable, and the walks join up into one loop. Sheet: `shots/school-2/grounds/sheet.jpg`. The two best, from the Mac app's WebKit: `grounds/wk-kitchen-court-chapel.jpg` and `grounds/wk-avenue.jpg`.
+
+- **Kitchen Court** (x −26..8.8, y 30.5..37, setts). It now reads as a closed court:
+  - The north range has its back wall (y 30.5, as in CAMPUS). Before, its roof was 13 m deep with no back wall, so it hung over the court. The wall has the Dean's row windows (Pembroke's lit, at x −6.6, where her office window is), the Long Room's windows above, buttresses and a staff door.
+  - The chapel has its west and north walls, with stained-glass windows and the great north window. Before, its roof floated.
+  - The north-west block (study hall; x −34.5..−22, y 20..33) has tall sashes, a two-storey bay, dormers, a gable stack and quoins.
+  - The laundry and boot-room wing runs north to the kitchens.
+  - The kitchens have five tall windows, a door hood on iron brackets, a louvred roof lantern and the flue.
+  - Bins, churns, crates, bay tubs, a bench, a drain and a lamp.
+- **Service lane** (y 46.5..53.5) from the drive's north fork, between walls with stone plinths and pier caps, to the battlemented arch at x −38.
+- **Service yard** (x −66..−34.5): Briggs's workshop on a brick plinth with barge boards and a stovepipe; a woodshed; coal bunkers; cold frames; the laundry's back door. The dressing is handed to school-grounds.
+- **West lawn** (striped lawn material, k 100) with the gravel walk (k 101) from the Athletic Building north along North Hall, yews, benches, and a yew hedge with a lanterned gate into the service yard.
+- **Whitcombe House**: two square bays, dormers on both slopes, four stacks, quoins, and a coped stone porch up two steps between area railings. The door stays shut; there is no interior yet.
+- **Forecourt** before Main's east front: the founder in bronze on a plinth inside a kerbed turning circle with a gravel band, a ring of clipped box and standard bays. Stone gate piers with lanterns stand where the avenue starts.
+- **The avenue** to the Front Gates: old redwoods close each side of the road, sword ferns and iron lamps, walkable to x 200. The redwoods are grown from their own seed, so the forest keeps its places.
+- **North Hall's back** (the user flagged it in g-yard-nwblock): only North Hall's quad front had ever been built, so from the service yard its roof hung out over nothing. The yard now builds it 16 m deep, as CAMPUS and the dorm have it. Its west face on the lawn walk has three floors of stone-framed windows, seven buttresses, a gabled centre, a west door at (−38, 1) with a gravel path, ivy and pipes. Its north and south ends are built too, and so is the Masters' wing's west end, which had the same fault. The ring was checked from four sides in WebKit and no other bare roofs remain. Before/after: `grounds/before-yard-nwblock.jpg`, `grounds/after-yard-nwblock.jpg`, `grounds/after-nh-back-air.jpg`, `grounds/check4.jpg`.
+- **Builds are written atomically** (temp file, then rename). A Safari tab opened mid-rebuild had read half a 50 MB file and stuck on the title card.
+- **Fixes along the way:**
+  - "too many lamps" (40 maximum): only one new real light; the other lamps glow without lighting.
+  - "too many occluders" (160 maximum): the Opening hung on the title card until fixed; only buildings keep occluders now. Logged in CROSS-EDITS with rules for the other agents.
+  - A NaN gable normal drew black triangles by the court's lamp.
+  - The first maple avenue broke the redwood rule and was replaced.
+- **Plan:** `school-layout.png` is redrawn with the north-west block, laundry, workshop, Kitchen Court, lane, arch, yard, west lawn, forecourt circle and avenue, plus the grounds walk in the how-to list. North Hall is redrawn at its real 12.5 m depth.
+- **Checks:** every real build is smoke-tested in the Mac app's WebKit (`ready:true`) as well as Chrome; `node systems/test.mjs` passes 37/37.
+
+## 6. The final combined build (23 Dec, evening)
+
+- **PATCHES order** in `opening/build.py`: … chapel, athletic, outbuildings (mine), grounds (school-grounds), room207 (North Hall helper), furnish (school-rooms), then materials (school-materials, shader strings only) last. Every patch applied; `sub` asserts on missing anchors, so nothing was skipped. The test pages (.grounds, .rooms, .rooms0, .materials) are deleted.
+- **New in this build, all mine:**
+  - **Main's east front.** Nothing had ever stood on the face the forecourt looks at. It now has 13 Georgian bays: 74 white sashes with dark shutters and keystones, string courses, a cornice and balustrade, stone pilasters and dormers. A columned porch with a pediment stands over three steps at y 0, under the tower.
+  - **Quad trees.** The three now use the avenue's redwood instead of the fir-like cones. The old trees are still run and thrown away so the shared rnd() keeps the forest where it was.
+  - **Founder's circle.** The topiary now has round clipped heads: 18 box cushions and 8 standard bays.
+- **Helpers who landed:**
+  - **North Hall, pass 2:** stick stand, notice board, lost property, kettle corner, boots on the hearth, Eli's desk. Sheet: `northhall2/sheet-before-after.jpg`.
+  - **Great Hall, entrance hall, Long Room, clock room:** paintings on hanging lists with brass picture lights, the Kashan rug, figured oak, velvet curtains, clocks and globes. Sheet: `wingrooms/after-sheet.jpg`.
+- **Checks on the combined build:**
+  - `node systems/test.mjs`: 37/37.
+  - Desk-to-207 walk (`opening/wing/check.js`): classroom → wing → quad → North Hall → Room 207, error 0.
+  - Mac app WebKit: ready:true, no console errors; windows clear; no black patches in the eight yard views.
+  - **Classroom memory peak: 2,733 MB.** Today's runs ranged from 2,733 to 3,133 MB, and runs vary by a few hundred MB. The limit is 8 GB.
+  - Chrome: grounds re-shot (`grounds/sheet.jpg`).
+- **Final sheet** (WebKit, combined build): `shots/school-2/final/sheet.jpg`. Layout diagram: `shots/school-2/school-layout.png` (also in `shots/school-plan/`).
+- **The red face on the damage-control bench is intended.** It belongs to Charlie, who is "exactly half red, a straight line down the middle of his face" after Black Tie (`halfRed`, crowd.glsl.js; SCRIPT sat-hanger). In profile you see only the red half.
 
 ## Left
 
-- Not walked yet. The next places for missions are the Headmaster's study, the Masters' common room, the kitchens and service lane, Whitcombe House inside, the playing field, and the tower's lantern.
+- Not walked yet. The next places for missions are the Headmaster's study, the Masters' common room, the kitchens inside, the laundry, Whitcombe House inside, the playing field, and the tower's lantern.
 - The Long Room's minstrels' gallery can't be walked onto.
 - The store's west doors stay shut.
 - In the clock room's view out, the redwoods read as flat stripes.
 - Carrow's far-end window looks west where North Hall stands.
 - The chapel's side windows can't be seen from the quad.
+- The entrance hall leg and the clock-room tour in the wing helper's walk did not run (the slot queue); the Great Hall and clock-room stair legs passed.
 - The road models still draw North Hall 12.5 m deep and the kitchens at their old size. No road shows either.

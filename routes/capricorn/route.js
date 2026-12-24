@@ -39,7 +39,8 @@ const DOWN=[['s',70],['c',50,30],['s',130],['c',70,104],['s',150],['c',78,-66],[
  for(const it of DOWN){if(it[0]==='s'){for(let i=0;i<it[1];i++)turn.push(0);continue}const [,L,to]=it,d=(to-was)*PI/180;was=to;for(let i=0;i<L;i++){const t=(i+.5)/L;turn.push(d/L*2*sin(PI*t)**2)}}
  const n=turn.length;M.lot=MTN.len+70;M.city=MTN.len+n-560;M.end=MTN.len+n-40;M.upper=M.lot+40;
  // heights: level at the top, then down about ten per cent, gentler round the hairpins, on down the headland to Ascension Head at 96 m, the bridge's deck (fix-sunday)
- const Z1=96,dn=[];for(let i=0;i<n;i++){const ss=MTN.len+i;let g=sm(M.lot,M.lot+60,ss)*(1-sm(M.end-160,M.end-40,ss))*(1-.55*sm(M.city-80,M.city,ss));dn.push(g*(.85+.3*sin(i*.007+2)*sin(i*.0031)))}
+ const Z1=KROAD.headEnd().p[2]-KROAD.seaZ,dn=[];   // w3-head: down to the shared Ascension Head: the old state road's bore comes out at the roundabout's height (head.js; was 96)
+ for(let i=0;i<n;i++){const ss=MTN.len+i;let g=sm(M.lot,M.lot+60,ss)*(1-sm(M.end-160,M.end-40,ss))*(1-.55*sm(M.city-80,M.city,ss));dn.push(g*(.85+.3*sin(i*.007+2)*sin(i*.0031)))}
  let tot=0;for(const g of dn)tot+=g;const k=(q[2]-Z1)/tot;
  for(let i=0;i<n;i++){h+=turn[i];q=[q[0]+sin(h),q[1]+cos(h),q[2]-dn[i]*k];track.push(q.slice())}
  roadEnd=MTN.len+n-1;

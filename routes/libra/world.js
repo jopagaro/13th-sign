@@ -390,13 +390,95 @@ const FOLK=[];
 function folkGo(W_,t,str){const key=round(W_.v*1e4),v=.9+.8*(W_.v-1.05),L=13+7*hsh(key,3),T=2.5+4*hsh(key,7),a1=1.1,a2=1.6,da=v*v/2/a1,db=v*v/2/a2,
   ta=v/a1,tb=v/a2,tc=(L-da-db)/v,Tw=ta+tc+tb,C=Tw+T,x=t+hsh(key,9)*C,c=floor(x/C),s=x-c*C,n=max(2,round(2*L/str));
  let u,vv;if(s<ta){u=a1*s*s/2;vv=a1*s}else if(s<ta+tc){u=da+(s-ta)*v;vv=v}else if(s<Tw){const q=Tw-s;u=L-a2*q*q/2;vv=a2*q}else{u=L;vv=0}
- return {u:W_.u0+c*L+u,ph:.3+(c*n+u/L*n)/2,w:sm(.02,.45,vv)}}
+ return {u:W_.u0+c*L+u,ph:.3+(c*n+u/L*n)/2,w:sm(.02,.45,vv),v:vv}}   // motion-npc: v, the speed (folkStrollAll)
 function folkAt(W_,dd){dd=((dd%W_.len)+W_.len)%W_.len;const C_=W_.cum;let k=W_.k||0;if(C_[k]>dd||C_[k+1]<dd){k=0;while(k<C_.length-2&&C_[k+1]<dd)k++;W_.k=k}
  const A_=W_.pts[k],B_=W_.pts[k+1],q=(dd-C_[k])/max(1e-6,C_[k+1]-C_[k]);return [mix(A_[0],B_[0],q),mix(A_[1],B_[1],q),mix(A_[2],B_[2],q)]}
 // motion-player: everybody not walking looks about now and then, each at their own time (rider.js finds the folk's neck joints); a talker keeps to
 // the one they talk to, a little; a stroller looks about while stopped. [turn, nod] in radians
 function folkLook(f,t){const k=f.ph*37.1,w=f.walk?1-f.ww:1;if(w<.01)return null;const amp=f.clip==='talk'?.14:f.clip==='sit'?.42:.32;
  const y=amp*(.7*sin(t*.19+k)+.3*sin(t*.47+k*1.7))*(.6+.4*sm(.2,.8,abs(sin(t*.07+k*.3)))),x=.05*sin(t*.31+k*2.3)+(f.clip==='sit'?.06:0);return [y*w,x*w]}
+// ---------- motion-npc (wave 3): the strollers go round what stands in their way and give way to each other ----------
+// Their loops (../shared/quarters.js) ran straight through the east and west planters, clipped the side benches, and two loops cross with
+// walkers going opposite ways (docs/motion/done-routes-npc.md). The loops are not moved. Each one gets, once, a sideways line that goes round
+// the square's things and the folk who stay put (folkDetour: of all the sideways lines that clear them by FOLKW.clear and change by at most
+// one 5 cm step a point, the one least off the loop and least wavy, found by a pass over the loop's points). And as they walk (folkStrollAll,
+// once a frame) each keeps their own clock: it runs slower, down to a stop, while somebody is in the way ahead (crossing or overtaking:
+// whoever has the other ahead gives way, a tie goes to the lower speed key), they keep right when they meet head on and go round somebody
+// standing (holding the veer until they are past), and two held up by each other for 2.5 s: the lower key goes. The legs keep their phase from the distance walked, so slowing never
+// skates; the walk fades to standing as they slow, and a stop runs the stride on to a passing step.
+const FOLKW={r:.25,clear:.16,slope:.25,ds:.2,veer:.42,lim:1.9};   // (slope: G .05 a point every ds .2)
+let FOLKT=null;
+function folkThings(){if(FOLKT)return FOLKT;const C=[],Pl=[];FOLKT={C,Pl};if(typeof QTR!=='object'||!QTR.PIAZZA)return FOLKT;
+ // the square's things where piazzaLife() and piazza() in ../shared/quarters.js put them (read from there; nothing here places anything):
+ // the fountain's basin, café tables and chairs, menu boards, plane trees and their benches, corner lamps, planters and ring benches, the
+ // lamp standards, the parked scooters, and the folk who stay where they are
+ const {Fp,hu,hv}=QTR.PIAZZA(),P=(u,v)=>Fp(u,v,0),G=(u,v,a)=>K.frameAt(P(u,v),a),bx=(F,x0,y0,x1,y1)=>Pl.push([F(x0,y0,0),F(x1,y0,0),F(x1,y1,0),F(x0,y1,0)].map(p=>[p[0],p[1]])),ci=(p,r)=>C.push([p[0],p[1],r]);
+ ci(P(0,0),4.2);
+ for(const sv of [-1,1]){const v=sv*(hv-6.5);for(let u=-hu+9;u<hu-8;u+=4.4){const T=G(u,v,0);ci(T(0,0,0),.42);for(let j=0;j<3;j++){const a=j/3*TAU+hsh(u,v)*2;bx(K.frameAt(T(sin(a)*.82,cos(a)*.82,0),a+PI),-.2,-.2,.2,.2)}}
+  bx(G(hu-7.5,v-sv*1.6,sv<0?PI:0),-.3,-.04,.3,.04)}
+ for(const u of [-hu+4,hu-4])for(let v=-hv+5;v<hv-3;v+=13){ci(P(u,v),.35);if(v<hv-12)bx(K.frameAt(P(u*.85,v+6),0),-1,-.25,1,.25)}
+ for(const [u,v] of [[-hu+1,-hv+1],[hu-1,-hv+1],[-hu+1,hv-1],[hu-1,hv-1]])ci(P(u,v),.1);
+ for(let i=0;i<8;i++){const a=i/8*TAU,c=[sin(a)*19,cos(a)*19];if(abs(c[0])>hu-6)continue;const p=P(c[0],c[1]);if(i%2===0)ci(p,1.05);else bx(K.frameAt(p,a+PI/2),-1.1,-.25,1.1,.26)}
+ for(let i=0;i<4;i++){const a=i/4*TAU+PI/4;ci(P(sin(a)*11,cos(a)*11),.32)}
+ for(const q of QTR.vespas||[])bx(K.frameAt(q.p,q.h),-.41,-.93,.41,.93);
+ for(const f of FOLK)if(!f.walk&&f.p)ci(f.p,FOLKW.r);
+ return FOLKT}
+// how far (x, y) is from the nearest of them (negative: inside)
+function folkGap(x,y,T){const {C,Pl}=T||folkThings();let g=9;for(const [cx,cy,r] of C){const d=hypot(x-cx,y-cy)-r;if(d<g)g=d}
+ for(const q of Pl){if(abs(x-q[0][0])>4||abs(y-q[0][1])>4)continue;let ins=true,dm=9;
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4],ex=b[0]-a[0],ey=b[1]-a[1],k=clamp(((x-a[0])*ex+(y-a[1])*ey)/(ex*ex+ey*ey||1),0,1);
+   dm=min(dm,hypot(x-a[0]-ex*k,y-a[1]-ey*k));if((ex*(y-a[1])-ey*(x-a[0]))*(ex*(c[1]-a[1])-ey*(c[0]-a[0]))<0)ins=false}
+  const d=ins?-dm:dm;if(d<g)g=d}
+ return g}
+// the loop's sideways line round them: o[k] metres to the right of the loop at k/n of its length
+function folkDetour(W_){if(W_.off)return W_.off;const n=max(8,Math.ceil(W_.len/FOLKW.ds)),need=FOLKW.r+FOLKW.clear,G=.05,J=round(FOLKW.lim/G),M=2*J+1,A=folkThings();
+ // which offsets are clear at each point along the loop (only what is near is tested)
+ const ok=new Uint8Array(n*M);let any=0;
+ for(let k=0;k<n;k++){const d=k*W_.len/n,p=folkAt(W_,d),[rx,ry]=folkSide(W_,d),T={C:A.C.filter(c=>hypot(c[0]-p[0],c[1]-p[1])<c[2]+FOLKW.lim+.6),Pl:A.Pl.filter(q=>hypot(q[0][0]-p[0],q[0][1]-p[1])<FOLKW.lim+2.8)};
+  if(folkGap(p[0],p[1],T)>=need+FOLKW.lim){ok.fill(1,k*M,k*M+M);continue}any=1;
+  for(let j=0;j<M;j++){const o=(j-J)*G;ok[k*M+j]=folkGap(p[0]+rx*o,p[1]+ry*o,T)>=need?1:0}}
+ const o=new Float32Array(n);if(!any)return W_.off=o;
+ // the cheapest line through the clear offsets (three times round the loop, the middle lap kept): as near the loop as it can, one step of G at
+ // most per point (FOLKW.slope across per metre), sticking to one side of each thing rather than swapping sides
+ const L=3*n,C=new Float32Array(M),C2=new Float32Array(M),B=new Uint8Array(L*M);
+ for(let k=0;k<L;k++){const kk=k%n;for(let j=0;j<M;j++){let b=1,c=k?C[j]:0;if(k){if(j>0&&C[j-1]+.004<c){c=C[j-1]+.004;b=0}if(j<M-1&&C[j+1]+.004<c){c=C[j+1]+.004;b=2}}
+   C2[j]=c+abs(j-J)*G*FOLKW.ds+(ok[kk*M+j]?0:50);B[k*M+j]=b}C.set(C2)}
+ let j=0;for(let q=1;q<M;q++)if(C[q]<C[j])j=q;
+ for(let k=L-1;k>=0;k--){if(k>=n&&k<2*n)o[k-n]=(j-J)*G;j+=B[k*M+j]-1}
+ return W_.off=o}
+// the loop's right at dd: from a 2 m chord, so it turns smoothly past the loop's corners (a 1.5 m offset on the corner's own normal jumped 0.3 m)
+function folkSide(W_,dd){const a=folkAt(W_,dd-1),b=folkAt(W_,dd+1),fx=b[0]-a[0],fy=b[1]-a[1],l=hypot(fx,fy)||1;return [fy/l,-fx/l]}
+function folkAtO(W_,dd,lat){const o=folkDetour(W_),n=o.length,x=((dd/W_.len*n)%n+n)%n,i=floor(x),f=x-i,off=mix(o[i],o[(i+1)%n],f)+lat,
+  p=folkAt(W_,dd),[rx,ry]=folkSide(W_,dd);return [p[0]+rx*off,p[1]+ry*off,p[2]]}
+const FOLKG=new Map();let FOLKt=-1;
+function folkStrollAll(t){if(t===FOLKt)return;if(t<FOLKt)FOLKG.clear();const h=FOLKt<0||t<FOLKt?0:min(t-FOLKt,.1);FOLKt=t;
+ const S=FOLK.filter(f=>f.walk&&RIDER.who['f_'+f.who]);
+ for(const f of S){let g=FOLKG.get(f);if(!g){g={tau:t,k:1,lat:0,m:[f],key:f.walk.v+FOLK.indexOf(f)*1e-4};FOLKG.set(f,g)}}   // one clock each (a pair's two loops differ in length, so they drift apart anyway)
+ for(const g of FOLKG.values()){let kt=1,lt=0;
+  for(const f of g.m){if(f.dx==null)continue;const rgx=f.dy,rgy=-f.dx;
+   for(const o of S){if(g.m.includes(o)||o.dx==null)continue;const rx=o.p[0]-f.p[0],ry=o.p[1]-f.p[1],d=hypot(rx,ry);if(d>3.4||d<1e-4)continue;
+    const ah=(rx*f.dx+ry*f.dy)/d;if(ah<-.25)continue;const by=ah<.3;                  // behind them: nothing; beside them (passing): keep the veer
+    const ls=rx*rgx+ry*rgy,head=f.dx*o.dx+f.dy*o.dy,og=FOLKG.get(o),vm=min(.7,max(FOLKW.veer,.72-abs(ls)));
+    if(head<-.5&&o.vv>.1){if(abs(ls)<1.0)lt=FOLKW.veer;if(!by&&d<1.1&&abs(ls)<.55)kt=min(kt,clamp((d-.6)/.5,0,1));continue}   // head on: keep right
+    if(o.vv<=.1){if(abs(ls)<.8&&d<2.6)lt=ls>0?-vm:vm;if(!by&&d<1.0&&abs(ls)<.55)kt=min(kt,clamp((d-.6)/.4,0,1));continue}   // stood still in the way: round them
+    if(by)continue;
+    // crossing or overtaking: where the two will be closest in the next 2.5 s
+    const wx=o.dx*o.vv-f.dx*(f.vv||0),wy=o.dy*o.vv-f.dy*(f.vv||0),w2=wx*wx+wy*wy,tc=w2<1e-6?0:clamp(-(rx*wx+ry*wy)/w2,0,2.5),dm=hypot(rx+wx*tc,ry+wy*tc);
+    if(dm>.75&&abs(ls)>.6)continue;
+    const oh=(-rx*o.dx-ry*o.dy)/d;if(oh>.3&&og&&og.key<g.key)continue;                 // both have the other ahead: the lower key goes first
+    kt=min(kt,clamp((d-.8)/1.3,0,1))}}
+  // a veer only to where there is room: the way 0.4 and 1.4 m ahead must be clear of the square's things on that side, else the other side, else none
+  if(lt){const ok=L=>g.m.every(f=>f.dd==null||[.4,1.4].every(a=>{const P_=folkAtO(f.walk,f.dd+a,L);return folkGap(P_[0],P_[1])>FOLKW.r+.08}));if(!ok(lt))lt=ok(-lt)?-lt:0}
+  const q=clamp(g.vv??1,.2,1),dl=clamp(lt-g.lat,-.45*h*q,.45*h*q);g.k+=clamp(kt-g.k,-1.8*h,1.1*h);g.lat+=dl;g.tau+=h*g.k;g.vv=0;   // (sideways only as quick as they walk: nobody crabs on the spot)
+  for(const f of g.m){const W_=f.walk,I0=RIDER.who['f_'+f.who],go=folkGo(W_,g.tau,I0.I.stride||1.05),dd=((go.u%W_.len)+W_.len)%W_.len,
+    np=folkAtO(W_,dd,g.lat),P0=folkAtO(W_,dd-.45,g.lat),P1=folkAtO(W_,dd+.45,g.lat);
+   let fx=P1[0]-P0[0],fy=P1[1]-P0[1],l=hypot(fx,fy)||1;fx/=l;fy/=l;const vv=go.v*g.k,lr=h>0?dl/h:0;
+   const hx=fx*max(vv,.3)+fy*lr,hy=fy*max(vv,.3)-fx*lr;                                // the body faces the way it really goes (the veer turns it)
+   const th=atan2(-hx,-hy),e=atan2(sin(th-(f.h??th)),cos(th-(f.h??th)));g.vv=max(g.vv,vv);
+   if(!f.lp||hypot(np[0]-f.lp[0],np[1]-f.lp[1])>2){f.L=null;f.lp=np}f.p=np;f.h=f.dx==null?th:f.h+clamp(e,-3*h,3*h);f.dx=fx;f.dy=fy;f.vv=vv;f.dd=dd;f.clip='walk';   // (the body turns at 3 rad/s at most)
+   let ph=go.ph+(f.phO||0);f.ww=sm(.02,.45,vv);
+   if(vv<.12&&f.ww>.03){const r=(((.3-ph)*2)%1+1)%1/2;if(r>.01&&r<.44){const s=min(r,h*1.3);f.phO=(f.phO||0)+s;ph+=s}}   // held up mid-stride: on to a passing step
+   f.wph=ph}}}
 function folkInView(t){
  const a=airAt(curS),air=[a[1],a[2],a[3],a[4]],R=min(a[1],170);
  for(const f of FOLK){
@@ -404,12 +486,13 @@ function folkInView(t){
   // motion-player: at about the clip's own pace (0.9-1.1 m/s, was 1.05-1.3), stopping every so often to stand a few seconds and look about, then
   // setting off again: it speeds up from a standstill and slows into the stop, and the stop lands on a passing step; it turns with the path's
   // curve instead of 13 degrees at a time. A pair keeps step (they share a pace and so the same stops). The paths themselves are as they were.
-  if(f.walk){const W_=f.walk,I0=RIDER.who['f_'+f.who];if(!I0)continue;const g=folkGo(W_,t,I0.I.stride||1.05),dd=((g.u%W_.len)+W_.len)%W_.len,P0=folkAt(W_,dd-.45),P1=folkAt(W_,dd+.45),np=folkAt(W_,dd);
-   if(!f.lp||hypot(np[0]-f.lp[0],np[1]-f.lp[1])>2){f.L=null;f.lp=np}f.p=np;f.h=atan2(P0[0]-P1[0],P0[1]-P1[1]);f.clip='walk';f.wph=g.ph;f.ww=g.w}
+  // motion-npc (wave 3): where they are, their heading, phase and walk weight now come from folkStrollAll (round things, giving way)
+  if(f.walk){if(!RIDER.who['f_'+f.who])continue;folkStrollAll(t)}
   const e=sub(f.p,eye),z=dot(e,fwd),d=hypot(...e);if(d>R||z<-1||abs(dot(e,right))>z*1.8/focus+2)continue;
   const I=RIDER.who['f_'+f.who];if(!I)continue;f.L??=sceneInfo.lightAt(add(f.p,[0,0,1.1]));
   const H=at(r.s+1.9,r.x,.7),q=sub(f.p,H),hh=heading(r.s)+r.yaw,go=q[0]*sin(hh)+q[1]*cos(hh),off=q[0]*cos(hh)-q[1]*sin(hh),cone=go>1?sm(1,5,go)*(1-sm(18,46,go))*exp(-((off/(2.3+.2*go))**2)):0;
-  RIDER.stand('f_'+f.who,mm(tr(f.p),rz(-f.h)),air,{d,near:7,six:f.L,beam:[...H,.85*cone],moves:f.walk?[['walk',f.wph,f.ww],['stand',t/I.I.clips.stand[2]+f.ph,1-f.ww]]:[[f.clip,t/I.I.clips[f.clip][2]+f.ph,1]],head:folkLook(f,t)})}
+  f.model??='f_'+f.who;f.talk=f.clip==='talk';f.sitting=f.clip==='sit';f.v=f.walk?f.ww:0;   // motion-acting: the Piazza's talkers gesture now and then, everyone breathes and shifts (people/acting.js)
+  ACT.stand(f,mm(tr(f.p),rz(-f.h)),air,{d,near:7,six:f.L,beam:[...H,.85*cone],moves:f.walk?[['walk',f.wph,f.ww],['stand',t/I.I.clips.stand[2]+f.ph,1-f.ww]]:[[f.clip,t/I.I.clips[f.clip][2]+f.ph,1]],head:folkLook(f,t)})}
  if(typeof drawPeople==='function')drawPeople(t,air);
  gl.bindVertexArray(null)}
 // Parked cars: lists {mesh,paint,s,x,turn} or {mesh,paint,p:[x,y,z],h} in PARKED; drawn with the street-car meshes when near

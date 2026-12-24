@@ -66,6 +66,8 @@ function keypress(e){
 function command(k){
  changed=true;
  if(k==='KeyM'){muted=!muted;volume();return}
+ // r-feel: the replay from the result card (R); ESC, ENTER or R again goes back to the card
+ if(typeof FEEL==='object'&&FEEL.replay){if(FEEL.replay.on){if(['Escape','Enter','NumpadEnter','Space','KeyR'].includes(k))FEEL.replay.stop();return}if(k==='KeyR'&&phase==='play'&&!paused&&FEEL.replay.can(r)){clearKeys();FEEL.replay.start(r);return}}
  // r-drive: G changes the gearbox anywhere (title, pause, racing); remembered for every race page
  if(k==='KeyG'){const m=GEARBOX.toggle();gearNote={at:performance.now()/1000,text:m?'MANUAL    Q  ▼     E  ▲':'AUTOMATIC'};applyKeys();return}
  // while the race is running the recovery key puts the car back on the road; anywhere else R restarts as before
@@ -214,6 +216,7 @@ function loop(ms){
  pollPad();
  if(phase==='menu'){
  if(changed||ms-menuFrame>55){menuFrame=ms;paint(-8-6*sin(ms*.00022),r,0,'menu');changed=false}
+ }else if(typeof FEEL==='object'&&FEEL.replay&&FEEL.replay.on){FEEL.replay.frame(dt);   // r-feel: the replay draws itself; the race stands still behind it
  }else if(paused||r.end>2.9&&(!nextUrl||stay())){
  if(changed){paint(clock);changed=false}
  }else{
@@ -228,6 +231,9 @@ function loop(ms){
  if((nextUrl||RT.stop)&&!stay())r.park=1;
  if(recT>0){let was=recT;recT=max(0,recT-dt);if(was>.48&&recT<=.48)putBack()}
  const input=recT>0?{}:action;
+ // motion-player: a frame's time within 1.2 ms of a whole number of steps is taken as that number: rAF timestamps jitter by a millisecond or so and
+ // the leftover drifts, so at 60 Hz frames got 1, 2 or 3 steps of 1/120 s in turn instead of 2 every time, and everything moved in jerks for spells
+ {const q=round(elapsed*120)/120;if(q>0&&abs(elapsed-q)<.0012)elapsed=q+1e-9}
  while(elapsed>=1/120){raceStep(r,1/120,input);elapsed-=1/120}
  if(!r.end){
  // split times at the section marks of the progress bar

@@ -28,8 +28,22 @@ SC='routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio-kerb'
 P['sc-car']=dict(url=SC,wait=3000,setup=FIX+"(()=>{CAR.run={t:0,d:0,v:0};window.__cam={P:[-16,-5,9],L:[8,3,0],f:74};return [CAR.s,CAR.x,CAR.h]})()",frames=480)
 P['sc-bikes']=dict(url=SC,wait=3000,
  setup=FIX+"(()=>{BIKES.black.who='elibt';BIKES.red.who='scarlett';BIKES.black.path={t:0,dur:4.2,pts:[[BIKES.black.s,BIKES.black.x],[BIKES.black.s+1.2,BIKES.black.x-.5],[-2.2,2.4],[-.6,1.6],[0,RT.startX]]};BIKES.red.path={t:-.6,dur:5.0,pts:[[BIKES.red.s,BIKES.red.x],[BIKES.red.s+1.6,BIKES.red.x-.7],[2.2,1.2],[4.6,-1.4],[6,RT.opponents[0].g[1]]]};window.__cam={P:[-1,-7,10],L:[0,2.5,0],f:62};return [RT.startX,RT.opponents[0].g]})()",frames=360)
+# after the fix in routes/scorpio/story.js (his first turn off the stand: 0.8 m on, 1.0 m out)
+P['sc-bikes-after']=dict(P['sc-bikes'],setup=P['sc-bikes']['setup'].replace("[BIKES.black.s+1.2,BIKES.black.x-.5]","[BIKES.black.s+.8,BIKES.black.x-1.0]"))
 P['riv-after-lost']=dict(url=RIV+'rivalry-after',wait=200,setup=FIX+"(()=>{window.__cam={P:()=>at(M.gate+2,-16,17),L:()=>at(M.gate+8,0,0),f:74};return [M.gate,M.fin,W.won]})()",frames=2700,talk=40,shoot=3)
 P['riv-after-won']=dict(url=RIV+'rivalry-after',wait=200,setup=FIX+"(()=>{STORY.S.flag('rivalry.won',1);begin('rivalry-after');window.__cam={P:()=>at(M.gate+2,-16,17),L:()=>at(M.gate+8,0,0),f:74};return [M.gate,M.fin,W.won]})()",frames=2700,talk=40,shoot=3)
+RCAM="window.__cam={P:()=>at(M.gate+2,-16,17),L:()=>at(M.gate+8,0,0),f:74};"
+P['riv-lost-out']=dict(url=RIV+'rivalry-after',wait=200,setup=FIX+"(()=>{"+RCAM+"return [M.gate,M.fin,W.won]})()",
+ steps=[dict(f=900,js="(()=>{W.won=false;goOut();return 1})()"),dict(f=1500,js="(()=>{goIn(['julian','darius','charlie','sebastian']);return 1})()")],frames=2700,shoot=3)
+P['riv-won-in']=dict(url=RIV+'rivalry-after',wait=200,setup=FIX+"(()=>{STORY.S.flag('rivalry.won',1);begin('rivalry-after');"+RCAM+"return [M.gate,M.fin,W.won]})()",
+ steps=[dict(f=900,js="(()=>{goIn(['tripp','hollis','fitz','julian','darius','charlie','sebastian'],{hollis:['ASHBY','R']});return 1})()")],frames=2100,shoot=3)
+# wave 1 moments (../carmotion/p-*.json), their steps moved from ms to 1/30 s frames
+import os
+W1=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../carmotion')
+for n in ['libra-pre','libra-after','libra-park','keepup-finish','aq-park','aq-naomi','leo-goes','leo-home','vi-out','vi-in','vi-push']:
+    q=json.load(open(os.path.join(W1,'p-'+n+'.json')))[0];q=dict(q);url=q['url']
+    P['w1-'+n]=dict(url=url,wait=q.get('wait',4000),setup=q.get('setup'),steps=[dict(f=int(st['at']/33.33),js=st['js']) for st in q.get('steps',[])],
+      frames=int(q.get('frames',60)*q.get('every',250)/33.33))
 names=sys.argv[2:];w=sys.argv[1];out=[]
 for n in names:
     p=dict(P[n]);p['name']=n;p.setdefault('w',640);p.setdefault('h',360);p.setdefault('shoot',1)

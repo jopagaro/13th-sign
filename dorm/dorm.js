@@ -283,7 +283,7 @@ function hookUp(b,t,e){const d=norm(sub(t,b)),L=hypot(...sub(t,b)),P=k=>b.map((v
 // a ball on the floor: a football painted with its patches, or a plain one
 function ball(x,y,r=.11,pic='ball',z=0){const P=[];for(let i=0;i<=8;i++){const a=-PI/2+PI*i/8;P.push([max(.001,r*cos(a)),r*sin(a)])}
  lathe(P,(a,b,h)=>[x+a,y+b,z+r+h],8,14,pic?onPic(NHP(pic)):flat('white'))}
-function rugby(x,y,a,z=0){const ex=cos(a),ey=sin(a);nlt([[.001,-.145],[.05,-.12],[.08,-.07],[.092,0],[.08,.07],[.05,.12],[.001,.145]],(p,q,h)=>[x+h*ex-p*ey,y+h*ey+p*ex,z+.09+q],'kit',12);
+function rugby(x,y,a,z=0,col='kit'){const ex=cos(a),ey=sin(a);nlt([[.001,-.145],[.05,-.12],[.08,-.07],[.092,0],[.08,.07],[.05,.12],[.001,.145]],(p,q,h)=>[x+h*ex-p*ey,y+h*ey+p*ex,z+.09+q],col,12);
  ntb([[x-.06*ex,y-.06*ey,z+.183],[x,y,z+.186],[x+.06*ex,y+.06*ey,z+.183]],.006,'navy',4)}
 // a kit bag lying on the floor along a: navy canvas with the school's gold band, sagging flat underneath, two handles over the top
 function kitbag(x,y,a,len=.64,r=.15,z=0){const ex=cos(a),ey=sin(a),R=NHP('bag');
@@ -389,13 +389,13 @@ nh(()=>{
  {const x0=1.36,x1=1.78,y0=30.1,y1=30.7,H=.36;
   for(const [a,b] of [[0,.1],[.13,.23],[.26,H]]){box(x0,y0,a,x0+.02,y1,b,13);box(x1-.02,y0,a,x1,y1,b,13);box(x0,y0,a,x1,y0+.02,b,13);box(x0,y1-.02,a,x1,y1,b,13)}
   for(const [x,y] of [[x0,y0],[x0,y1-.04],[x1-.04,y0],[x1-.04,y1-.04]])box(x,y,0,x+.04,y+.04,H,13);nbx(x0+.02,y0+.02,.01,x1-.02,y1-.02,.02,'card');
-  px(x0-.003,-1,y0+.13,y1-.13,.135,.255,8,NHP('lostbox'));for(const y of [y0+.15,y1-.15])nbx(x0-.006,y-.004,.25,x0-.002,y+.004,.27,'white');
+  px(x0-.003,-1,y0+.24,y1-.03,.135,.255,8,NHP('lostbox'));for(const y of [y0+.26,y1-.05])nbx(x0-.006,y-.004,.25,x0-.002,y+.004,.27,'white');
   nlt([[.001,.02],[.15,.02],[.17,.16],[.14,.3],[.08,.36],[.001,.37]],(a,b,h)=>[1.57+a*1.1,30.4+b*1.6,h+.012*sin(a*30+b*20)],'heather',14);
   puff((a,b,h)=>[1.52+a,30.25+b,.36+h],.15,.12,.06,14,.8,.4);ball(1.6,30.56,.11,'ball',.27);boot(1.64,30.3,2.3,'white',0,.36);
-  {const b=[1.7,30.62,.18],d=norm([.04,.02,.62]),e=[0,1,0],c=b.map((v,i)=>v+d[i]*.56),L=[];ntb([b,c.map((v,i)=>v-d[i]*.13)],.012,'black',5);
-   for(let i=0;i<=20;i++){const g=i/20*2*PI;L.push(c.map((v,j)=>v+d[j]*.13*cos(g)+e[j]*.1*sin(g)))}ntb(L,.008,'red',4);
-   sheet(10,3,(u,v)=>c.map((w,j)=>w+d[j]*.122*v*cos(u*2*PI)+e[j]*.092*v*sin(u*2*PI)),8,flat('kit'))}
-  sheet(2,9,(u,v)=>[x0-.012-.02*sin(v*PI*.5),30.52+(u-.5)*.14+.01*sin(v*5),H+.02-v*.34],8,onPic(NHP('scarf'),u=>u,v=>v*.45))}
+  {const b=[1.55,30.58,.14],d=norm([.2,.03,.62]),e=[0,1,0],c=b.map((v,i)=>v+d[i]*.56),L=[];ntb([b,c.map((v,i)=>v-d[i]*.13)],.012,'black',5);
+   for(let i=0;i<=20;i++){const g=i/20*2*PI;L.push(c.map((v,j)=>v+d[j]*.13*cos(g)+e[j]*.1*sin(g)))}ntb(L,.011,'black',5);
+   sheet(10,3,(u,v)=>c.map((w,j)=>w+d[j]*.122*v*cos(u*2*PI)+e[j]*.092*v*sin(u*2*PI)),8,flat('ash'))}
+  sheet(2,9,(u,v)=>[x0-.012-.02*sin(v*PI*.5),30.2+(u-.5)*.14+.01*sin(v*5),H+.02-v*.34],8,onPic(NHP('scarf'),u=>u,v=>v*.45))}
  // the kettle corner, out of the way by the bookcase: a jug kettle, mugs and a radio on a small table, the coffee and the biscuits under it
  {const x0=2.01,x1=2.46,y0=21.03,y1=21.5,z=.72;box(x0,y0,z-.03,x1,y1,z,13);box(x0+.03,y0+.03,.2,x1-.03,y1-.03,.22,13);
   for(const [x,y] of [[x0+.02,y0+.02],[x1-.05,y0+.02],[x0+.02,y1-.05],[x1-.05,y1-.05]])box(x,y,0,x+.03,y+.03,z-.03,13);
@@ -409,7 +409,7 @@ nh(()=>{
   obox(2.32,21.27,.22,.29,.11,.035,.15,'navy');obox(2.3,21.16,.22,.25,.11,.04,-.1,'paper')}
  // boots drying on newspaper on the hearth, a rugby ball on a sofa
  nbx(6.12,24.14,.037,6.46,24.53,.04,'paper');boot(6.3,24.27,.15,'black',1,.04);boot(6.27,24.42,-.1,'black',1,.04);
- rugby(3.78,26.74,.35,.43);
+ rugby(3.78,26.74,.35,.43,'leather');
 });
 NH_BOX.push([1.3,30.0,1.8,30.8]);
 // ---------- North Hall's pictures, painted into the decor sheet with the rest (art) ----------

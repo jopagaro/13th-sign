@@ -4,7 +4,7 @@ from pathlib import Path
 r=Path(__file__).resolve().parent;b=lambda f:base64.b64encode((r/'media'/f).read_bytes()).decode()
 # Eli on the men's body with his own walk, as in the opening (../opening/people/night.py): the crowd engine that knows him, his data, motion.js
 sys.path.insert(0,str(r.parent/'opening/people'));sys.dont_write_bytecode=True;import night
-own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'frame.js':(r.parent/'altair-one/frame.js').read_text(),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step
+own={'crowd.js':(r.parent/'opening/people/crowd/crowd.js').read_text(),'crowd.glsl.js':night.glsl((r/'crowd.glsl.js').read_text()),'frame.js':(r.parent/'altair-one/frame.js').read_text(),'npcstep.js':(r.parent/'people'/'npcstep.js').read_text()+'\n'+(r.parent/'people'/'acting.js').read_text()+'\n'+(r.parent/'people'/'seat.js').read_text(),'steer.js':(r.parent/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step   # motion-acting: people/acting.js after npcstep.js   # motion-seat: people/seat.js after acting.js
 # glasses are drawn by the scene itself, blended, after everybody (glassPass in siberia.js)
 def one(t,a,b):
     assert t.count(a)==1,(t.count(a),a[:90]);return t.replace(a,b)

@@ -275,7 +275,7 @@ function result(S,video){
  const [head,line]=verdict(S);txt(head,640,381,'italic '+(head.length>20?50:head.length>13?62:82)+'px Georgia,serif',pearl,'center');
  txt(line,640,475,'bold 17px Arial',gold,'center',1.5);standings(S,530);gearCard(S,570);
  if(video){txt((RT.store==='xiii.ridge.gate'?'N O V E M B E R':'O C T O B E R')+'    /    2 0 0 6',640,612,'14px Georgia',pearl,'center',2)}
- else txt(mobile?RT.mode==='race'?'TAP TO RACE AGAIN':'TAP TO DRIVE AGAIN':RT.mode!=='race'?'ENTER   '+(S.fail?'Try again':'Drive again')+'                 ESC   Title screen':'ENTER   Race again                 ESC   Title screen',640,611,'bold 17px Arial',pearl,'center',1.5);
+ else txt(mobile?RT.mode==='race'?'TAP TO RACE AGAIN':'TAP TO DRIVE AGAIN':RT.mode!=='race'?'ENTER   '+(S.fail?'Try again':'Drive again')+'                 ESC   Title screen':typeof FEEL==='object'&&FEEL.replay&&FEEL.replay.can(S)?'ENTER   Race again            R   Replay            ESC   Title screen':'ENTER   Race again                 ESC   Title screen',640,611,'bold 17px Arial',pearl,'center',1.5);
  credit();ctx.restore()
 }
 // Split readout: fades in under the progress bar for a moment at each section mark. Only drawn when the live loop has recorded splits.

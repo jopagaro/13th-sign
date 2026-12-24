@@ -56,6 +56,8 @@ for fi,f in enumerate(T):
     if f.get('me') and f['me'].get('p'):
         L,W=dims(f['me'],True);vs.append(dict(id='me',lab='Eli 911',b=box(f['me']['p'],L,W),p=f['me']['p']))
     for c in f.get('cars',[]):
+        if c.get('mesh')=='?':continue   # a door or a part drawn by itself (its car is drawn too)
+        if c.get('mesh','').endswith('_open'):c=dict(c,mesh=c['mesh'][:-5])
         L,W=dims(c);vs.append(dict(lab=(c.get('who') or c.get('mesh') or c['k']),k=c['k'],b=box(c['p'],L,W,c.get('off',0)),p=c['p']))
     # drop duplicates (a car drawn twice at one place)
     keep=[]
@@ -77,6 +79,21 @@ for t,vs,pp,ph in frames:
         if best:v['id']=best['id'];used.add(best['id'])
         else:nid+=1;v['id']='v%d'%nid
     prev=vs
+# blocks a car stands in (the page's own walking block round a parked car) are not things in its way
+def inside(poly,x,y):
+    sg=0
+    for i in range(len(poly)):
+        x0,y0=poly[i];x1,y1=poly[(i+1)%len(poly)];c=(x1-x0)*(y-y0)-(y1-y0)*(x-x0)
+        if c!=0:
+            if sg==0:sg=1 if c>0 else -1
+            elif (c>0)!=(sg>0):return False
+    return True
+carblk=set()
+for t,vs,pp,ph in frames[::10]:
+    for v in vs:
+        for bi,bl in enumerate(BLOCKS):
+            if 'c' in bl and inside(bl['c'],v['p'][0],v['p'][1]):carblk.add(bi)
+BLOCKS=[b for i,b in enumerate(BLOCKS) if i not in carblk and 'c' in b]
 # which ids ever move
 pos={}
 for t,vs,pp,ph in frames:
@@ -85,6 +102,7 @@ moved={k:max(math.hypot(a[0]-l[0][0],a[1]-l[0][1]) for a in l)>.05 for k,l in po
 labs={}
 for t,vs,pp,ph in frames:
     for v in vs:labs.setdefault(v['id'],v['lab'])
+PREV={}
 ep={}  # key -> list of (t,depth,ph,where)
 for t,vs,pp,ph in frames:
     for i in range(len(vs)):
@@ -103,8 +121,14 @@ for t,vs,pp,ph in frames:
                 seen.append(q)
                 d=penCircle(A['b'],q['p'])
                 if d>MIN:
-                    cx,cy,fx,fy,rx,ry,hl,hw=A['b'];dx,dy=q['p'][0]-cx,q['p'][1]-cy
-                    ep.setdefault(('ppl',A['id'],q.get('n','person')),[]).append((t,d,ph,(round(A['p'][0],1),round(A['p'][1],1)),(dx*fx+dy*fy,dx*rx+dy*ry),(A['p'][0],A['p'][1])))
+                    cx,cy,fx,fy,rx,ry,hl,hw=A['b'];dx,dy=q['p'][0]-cx,q['p'][1]-cy;rel=(dx*fx+dy*fy,dx*rx+dy*ry);key=(A['id'],q['n'])
+                    pv=PREV.get(key);PREV[key]=(rel,A['p'][0],A['p'][1],t)
+                    carMoved=pv and math.hypot(A['p'][0]-pv[1],A['p'][1]-pv[2])>.001
+                    carried=pv and math.hypot(rel[0]-pv[0][0],rel[1]-pv[0][1])<.02
+                    if carMoved and carried:continue          # riding in it
+                    if d>.55:continue                         # deep inside: sitting in it (a car driven through someone shows on the way in and out)
+                    kind='ppl-car' if carMoved else 'ppl-walker'
+                    ep.setdefault((kind,A['id'],q.get('n','person')),[]).append((t,d,ph,(round(A['p'][0],1),round(A['p'][1],1))))
 rows=[]
 for k,l in ep.items():
     # split into episodes (gap > 0.5 s)
@@ -117,21 +141,13 @@ R=[]
 for k,l in rows:
     kind=k[0];a=k[1];b=k[2]
     st=kind=='veh' and not moved.get(a) and not moved.get(b)
-    if kind=='blk' or kind=='ppl':st=not moved.get(a)
-    if kind=='ppl':
-        # in the car (a driver or passenger: deep inside, carried with it) or at it (getting in or out by a standing car) is meant contact;
-        # a person inside the box of a car that is moving is the car's fault, of a car that stands still the walker's
-        us=[e[4][0] for e in l];vs_=[e[4][1] for e in l];drift=max(max(us)-min(us),max(vs_)-min(vs_))
-        cm=max(math.hypot(e[5][0]-l[0][5][0],e[5][1]-l[0][5][1]) for e in l)
-        if drift<.3 and max(e[1] for e in l)>.55:kind='ppl-rider'
-        elif cm<.05:kind='ppl-walker'
-        else:kind='ppl-car'
-        st=False
+    if kind=='blk':st=not moved.get(a)
+    if kind.startswith('ppl'):st=False
     w=max(l,key=lambda e:e[1])
     R.append(dict(moment=name,kind=kind+('-static' if st else ''),a=labs.get(a,a)+'#'+a,b=(labs.get(b,b)+'#'+b) if kind=='veh' else b,
                   depth=round(w[1],3),dur=round((l[-1][0]-l[0][0])/1000+(1/30),2),t0=round((l[0][0]-frames[0][0])/1000,2),ph=w[2],at=w[3],n=len(l)))
-R.sort(key=lambda r:(r['kind'].endswith('static') or r['kind'] in ('ppl-rider','ppl-walker'),-r['depth']))
-if '--all' not in args:R=[r for r in R if r['kind']!='ppl-rider']
+R.sort(key=lambda r:(r['kind'].endswith('static') or r['kind']=='ppl-walker',-r['depth']))
+
 nf=len(frames);dt=(frames[-1][0]-frames[0][0])/1000 if nf>1 else 0
 print(f'== {name}: {nf} frames over {dt:.1f} s, {len(pos)} vehicles ({sum(moved.values())} moving), {len(BLOCKS)} blocks')
 for r in R:print(f"  {r['kind']:<11} {r['depth']*100:6.1f} cm  {r['dur']:5.2f} s  t0 {r['t0']:6.2f}  {r['a']:<22} x {r['b']:<22} ph {r['ph']} at {r['at']}")

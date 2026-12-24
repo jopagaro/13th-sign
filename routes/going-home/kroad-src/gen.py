@@ -26,11 +26,12 @@ new=" function put(){if(n){const a=KEEP(buf,n);if(a.length)raw.push({...opt,...p
 assert world.count(old)==1;world=world.replace(old,new)
 # w3-head: the host's sun for the Ascension Head piece (glue.js drawHead). hday.w 0 (every road home, every frame of frame()) draws exactly as before
 for a,b in [
- ("uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;","uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;uniform vec4 hday;uniform vec3 hsun,hamb;"),
+ ("uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;","uniform vec3 eye,hp,hd;uniform vec4 car,bike,air,mir;uniform float brake,time,pass;uniform vec2 res;uniform vec4 hday;uniform vec3 hsun,hamb;uniform float hnite;"),
  ("float far=air.a,near=smoothstep(7.,far,d),deep=1.-exp(-d/(far*1.25));",
   "if(hday.w>0.){float dl=hday.w;bool lf=k==2||k==15||k==22||k==41;"
   "if(k<100&&k!=7&&k!=17){vec3 nn=lf?vec3(0.,0.,1.):facet();float lam=lf?.45+.35*max(0.,hsun.z):max(0.,dot(nn,hsun));"
   "vec3 base=dot(alb,vec3(1.))>.001?alb*.5:col*2.2;col=mix(col,base*(hamb*(.55+.45*max(nn.z,0.))+hday.rgb*lam),dl);}else if(k!=7&&k!=17)col*=1.-.85*dl;}\n"
+  "if(hnite>0.&&(k==42||k==14||k==10||k==16||k==18)){vec3 bb=dot(alb,vec3(1.))>.001?alb*.5:col*2.2;col=mix(col,min(col,bb*hamb*1.3+col*.07),hnite);}\n"
   "float far=air.a,near=smoothstep(7.,far,d),deep=1.-exp(-d/(far*1.25));"),
  ("uniform mat4 vp;uniform vec3 eye;uniform vec4 mir;uniform float focus,s,far,pass;out vec2 v;out vec3 co;\nvoid main(){v=b;co=c;",
   "uniform mat4 vp;uniform vec3 eye;uniform vec4 mir;uniform float focus,s,far,pass,hdim;out vec2 v;out vec3 co;\nvoid main(){v=b;co=c*(1.-hdim);"),
@@ -58,7 +59,10 @@ assert names[0]=='route' and 'world' in names and 'pass' in names,names
 tun=rd('tunnels')
 for a,b in [
  ("const HL=(x,s)=>{const a=-x,b=sea(s)","const HL_=(x,s)=>{const a=-x,b=sea(s)"),
+ ("const far=mix(120,66,sm(4730,4860,s)),c=sm(far-30+n,far+14+n,a);","const far=mix(120,66,sm(4730,4860,s)),c=sm(far-30+n,far+14+n+HSOFT,a);"),   # w3-head: a host's headland face lies back (HSOFT, glue.js)
+ ("return mix(z,sea(s)-6,sm(130,186,-x))};","return mix(z,sea(s)-6,sm(130,186+HSOFT,-x))};"),
  (" // the hill over the tunnel\n"," const HL=(x,s)=>headCut(x,s,HL_(x,s));   // w3-head: the old state road's cutting\n // the hill over the tunnel\n"),
+ (" const xs=[7.7,9,10.8,13,"," HEADLAND={HR,HL,HT};   // w3-head: the land, for the hosts' ground (glue.js headLandZ)\n const xs=[7.7,9,10.8,13,"),
  ("if(e<0&&s>=4780&&s<4804)continue;","if(e<0&&(s>=4780&&s<4804||headGap(s)))continue;"),
  ("const s=i===2?4777:4738+i*26","const s=i===2?(HEADON&&HEAD.arm?4755:4777):4738+i*26"),
  ("const cypress=(s,x,h,k)=>{const b=R(","const cypress=(s,x,h,k)=>{if(headIn(s,x))return;const b=R("),

@@ -1,0 +1,26 @@
+[
+{
+"name": "libra-getin",
+"url": "docs/motion/shots/build/before-libra.html#alone&m=saturday&s=libra-steps",
+"when": "before",
+"wait": 3000,
+"until": "W.shot==='in'",
+"uEvery": 5,
+"maxWarm": 6000,
+"keysWarm": 45,
+"n": 200,
+"probe": "JSON.stringify([W.eli.reach&&W.eli.reach.w.toFixed(2),typeof carOf2==='function'&&carOf2().D&&carOf2().D.L.toFixed(2)])"
+},
+{
+"name": "libra-getin",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps",
+"when": "after",
+"wait": 3000,
+"until": "W.shot==='in'",
+"uEvery": 5,
+"maxWarm": 6000,
+"keysWarm": 45,
+"n": 200,
+"probe": "JSON.stringify([W.eli.reach&&W.eli.reach.w.toFixed(2),typeof carOf2==='function'&&carOf2().D&&carOf2().D.L.toFixed(2)])"
+}
+]

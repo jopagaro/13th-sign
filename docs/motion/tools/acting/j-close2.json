@@ -1,0 +1,54 @@
+[
+{
+"name": "libra-pem2",
+"url": "docs/motion/shots/build/before-libra.html#alone&m=saturday&s=libra-steps",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst2)return 1;window.__inst2=1;const real=cam0;\ncam0=(p,l,f,b,n)=>{const g=window.__tgt;if(!g)return real(p,l,f,b,n);const T=posOf(g.p);T[2]+=g.z??1.0;let dx=p[0]-T[0],dy=p[1]-T[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;\n const c=Math.cos(g.th||0),s=Math.sin(g.th||0),ex=dx*c-dy*s,ey=dx*s+dy*c,D=g.d||2.4;return real([T[0]+ex*D,T[1]+ey*D,T[2]+(g.h??.2)],[T[0],T[1],T[2]-.1],g.f||40,0,.1)};return 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"each": "window.__tgt={p:W.pem,th:.55,d:2.3,z:1.15,h:.1}",
+"probe": "JSON.stringify([W.speaker&&W.speaker.model,W.pem.act?[W.pem.act.O.L.e.toFixed(2),W.pem.act.O.R.e.toFixed(2),W.pem.act.O.hd.map(v=>v.toFixed(2))]:null])"
+},
+{
+"name": "libra-pem2",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst2)return 1;window.__inst2=1;const real=cam0;\ncam0=(p,l,f,b,n)=>{const g=window.__tgt;if(!g)return real(p,l,f,b,n);const T=posOf(g.p);T[2]+=g.z??1.0;let dx=p[0]-T[0],dy=p[1]-T[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;\n const c=Math.cos(g.th||0),s=Math.sin(g.th||0),ex=dx*c-dy*s,ey=dx*s+dy*c,D=g.d||2.4;return real([T[0]+ex*D,T[1]+ey*D,T[2]+(g.h??.2)],[T[0],T[1],T[2]-.1],g.f||40,0,.1)};return 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"each": "window.__tgt={p:W.pem,th:.55,d:2.3,z:1.15,h:.1}",
+"probe": "JSON.stringify([W.speaker&&W.speaker.model,W.pem.act?[W.pem.act.O.L.e.toFixed(2),W.pem.act.O.R.e.toFixed(2),W.pem.act.O.hd.map(v=>v.toFixed(2))]:null])"
+},
+{
+"name": "leo-eli",
+"url": "docs/motion/shots/build/before-leo.html#alone&m=saturday&s=leo-plaza",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst2)return 1;window.__inst2=1;const real=cam0;\ncam0=(p,l,f,b,n)=>{const g=window.__tgt;if(!g)return real(p,l,f,b,n);const T=posOf(g.p);T[2]+=g.z??1.0;let dx=p[0]-T[0],dy=p[1]-T[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;\n const c=Math.cos(g.th||0),s=Math.sin(g.th||0),ex=dx*c-dy*s,ey=dx*s+dy*c,D=g.d||2.4;return real([T[0]+ex*D,T[1]+ey*D,T[2]+(g.h??.2)],[T[0],T[1],T[2]-.1],g.f||40,0,.1)};return 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"each": "window.__tgt={p:W.eli,th:-.6,d:2.4,z:1.1,h:.1}",
+"probe": "JSON.stringify([W.speaker&&W.speaker.model,W.eli.act?[W.eli.act.O.L.e.toFixed(2),W.eli.act.O.R.e.toFixed(2),W.eli.act.O.hd.map(v=>v.toFixed(2))]:null])"
+},
+{
+"name": "leo-eli",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst2)return 1;window.__inst2=1;const real=cam0;\ncam0=(p,l,f,b,n)=>{const g=window.__tgt;if(!g)return real(p,l,f,b,n);const T=posOf(g.p);T[2]+=g.z??1.0;let dx=p[0]-T[0],dy=p[1]-T[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;\n const c=Math.cos(g.th||0),s=Math.sin(g.th||0),ex=dx*c-dy*s,ey=dx*s+dy*c,D=g.d||2.4;return real([T[0]+ex*D,T[1]+ey*D,T[2]+(g.h??.2)],[T[0],T[1],T[2]-.1],g.f||40,0,.1)};return 1})()",
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80,
+"each": "window.__tgt={p:W.eli,th:-.6,d:2.4,z:1.1,h:.1}",
+"probe": "JSON.stringify([W.speaker&&W.speaker.model,W.eli.act?[W.eli.act.O.L.e.toFixed(2),W.eli.act.O.R.e.toFixed(2),W.eli.act.O.hd.map(v=>v.toFixed(2))]:null])"
+}
+]

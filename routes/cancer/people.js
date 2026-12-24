@@ -68,7 +68,7 @@ function carOf(k){if(k==='me')return {s:r.s,x:r.x,a:r.yaw,ah:r.yaw+heading(r.s)-
 // a point of the car in its own metres (x to its right, y ahead) as the road's s and x
 const carPt=(c,lx,ly)=>[c.s+ly*cos(c.a)-lx*sin(c.a),c.x+ly*sin(c.a)+lx*cos(c.a)];
 // where somebody stands to get in (behind the open door, by the gap), and where the walker's sit (castkit's Seated) puts them in the driver's seat: x, y, how high
-const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]},coupe:{stand:[-1.3,-.5],seat:[-.39,-.12,-.21]}};
+const INOUT={e911:{stand:[-1.2,-.25],seat:[-.338,.167,-.125]},coupe:{stand:[-1.3,-.5],seat:[-.39,-.12,-.21]}};
 // p.ride: {c: the car, t, dur, out}. k: 0 standing by the door, 1 in the seat
 function rideStep(p,h){const R=p.ride;R.t+=h;const q=sm(0,1,R.t/R.dur),k=R.out?1-q:q,c=R.c,S=INOUT[c.kind],[s0,x0]=carPt(c,...S.stand),[s1,x1]=carPt(c,S.seat[0],S.seat[1]);
  const m=sm(.08,.8,k),sit=sm(.05,.5,k);
@@ -82,7 +82,7 @@ function drawPeople(t,S){
  const see=(p,far)=>{const e=sub(p,eye),d=hypot(...e);if(d>far||!S&&(dot(e,fwd)<-2||abs(dot(e,right))>dot(e,fwd)*16/9/focus+2))return 0;return d||.01};
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),d=see(o,S?min(70,S.half+14):170);if(!d)continue;
   const M=mm(tr(o),mm(rz(-(H0+p.a)),p.tilt?ry(p.tilt):I)),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push(['stand',0,1]);
-  RIDER.stand(p.model,M,NOAIR,{d:S?99:max(d,p.guest?13:0),shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}
+  ACT.stand(p,M,NOAIR,{d:S?99:max(d,p.guest?13:0),shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  gl.bindVertexArray(null)}
 
 // ----- the cars -----

@@ -1,0 +1,67 @@
+[
+{
+"name": "aria-q3",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);window.__C=(s,x,z,ls,lx,lz,f)=>{window.__cam={pos:at(s,x,z),look:at(ls,lx,lz),f:f||38};return 1};return 1})()",
+"until": "!!(W.aria&&W.t>1)",
+"maxWarm": 900,
+"uEvery": 5,
+"n": 90,
+"cam": "__C(8.1+1.7,-3.3-2.3,1.25,8.1,-3.0,.9,34)",
+"probe": "JSON.stringify([W.beat,+W.aria.s.toFixed(2),+W.aria.x.toFixed(2),+(W.aria.lift||0).toFixed(2),W.aria.want,Object.entries(W.aria.w).filter(([k,v])=>v>.01).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')])",
+"when": "after"
+},
+{
+"name": "aria-side",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);window.__C=(s,x,z,ls,lx,lz,f)=>{window.__cam={pos:at(s,x,z),look:at(ls,lx,lz),f:f||38};return 1};return 1})()",
+"until": "!!(W.aria&&W.t>1)",
+"maxWarm": 900,
+"uEvery": 5,
+"n": 60,
+"cam": "__C(8.1+3.0,-3.35,1.0,8.1,-3.0,.85,30)",
+"probe": "JSON.stringify([W.beat,+W.aria.s.toFixed(2),+W.aria.x.toFixed(2),+(W.aria.lift||0).toFixed(2),W.aria.want,Object.entries(W.aria.w).filter(([k,v])=>v>.01).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')])",
+"when": "after"
+},
+{
+"name": "aria-front",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);window.__C=(s,x,z,ls,lx,lz,f)=>{window.__cam={pos:at(s,x,z),look:at(ls,lx,lz),f:f||38};return 1};return 1})()",
+"until": "!!(W.aria&&W.t>1)",
+"maxWarm": 900,
+"uEvery": 5,
+"n": 60,
+"cam": "__C(8.1+.1,-3.3-2.8,1.05,8.1,-3.0,.85,30)",
+"probe": "JSON.stringify([W.beat,+W.aria.s.toFixed(2),+W.aria.x.toFixed(2),+(W.aria.lift||0).toFixed(2),W.aria.want,Object.entries(W.aria.w).filter(([k,v])=>v>.01).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')])",
+"when": "after"
+},
+{
+"name": "aria-close",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);window.__C=(s,x,z,ls,lx,lz,f)=>{window.__cam={pos:at(s,x,z),look:at(ls,lx,lz),f:f||38};return 1};return 1})()",
+"until": "!!(W.aria&&W.t>1)",
+"maxWarm": 900,
+"uEvery": 5,
+"n": 60,
+"cam": "__C(8.1+1.1,-3.3-1.5,1.05,8.1,-3.05,.8,30)",
+"probe": "JSON.stringify([W.beat,+W.aria.s.toFixed(2),+W.aria.x.toFixed(2),+(W.aria.lift||0).toFixed(2),W.aria.want,Object.entries(W.aria.w).filter(([k,v])=>v>.01).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')])",
+"when": "after"
+},
+{
+"name": "aria-down",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);window.__C=(s,x,z,ls,lx,lz,f)=>{window.__cam={pos:at(s,x,z),look:at(ls,lx,lz),f:f||38};return 1};return 1})()",
+"until": "(!window.__q&&W.aria&&W.t>1&&(window.__q=1,beat('speech')),W.beat==='speech')",
+"maxWarm": 900,
+"uEvery": 5,
+"n": 120,
+"cam": "__C(8.1+1.7,-3.3-2.3,1.25,8.1,-3.0,.9,34)",
+"probe": "JSON.stringify([W.beat,+W.aria.s.toFixed(2),+W.aria.x.toFixed(2),+(W.aria.lift||0).toFixed(2),W.aria.want,Object.entries(W.aria.w).filter(([k,v])=>v>.01).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')])",
+"when": "after"
+}
+]

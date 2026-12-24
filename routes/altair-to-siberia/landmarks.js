@@ -614,7 +614,8 @@ function siberiaDoor(){
   if(m==='996')parked('996',s,side*(kerb(s)+1.2),side*(PI/2+.5),p,{z:.16,lean:.17});else parked(m,s,side*(kerb(s)-1.25),e>0?PI:0,p)}
  // before and after on Siberia's side, and across the way: KESSLER.next, the same buildings Gemini and Going Home draw; the last on each side runs on 26 m to the backdrop
  for(const [u0,u1,e,kind,o] of K.next){const a=S_(u0),b=S_(u1+(u1===150?26:0)),side=-e;
-  if(kind==='shed')shed(side,a,b,{h:o.h,lay:o.lay,tint:o.tint,plan:o.plan,n:o.n,lit:o.lit,high:o.high});
+  if(kind==='dress'){nsKesslerDress([u0,u1,e,kind,o]);continue}   // night-streets (dress.js): the street's life, as on Gemini and Going Home
+  if(kind==='shed')shed(side,a,b,{h:o.h,lay:o.lay,tint:o.tint,plan:side>0?nsPlanFrom(u0,u1,u1+(u1===150?26:0),o):o.plan,n:o.n,lit:o.lit,high:o.high});
   else{fence(side,a,b,.2);apron(side,a,b,44,.6);stacks(side,a+2,b-2,6,o.rows,o.seed);if(o.mast!==undefined)mast(S_(o.mast),kerb(S_(o.mast))+walk(S_(o.mast))+1.2,15)}}
  {const x=-(kerb(D-76)+.75);board(D-76,x,1.7,-1.7,.8,SG.arrow,{k:22,c:[.45,.55,.68],back:1});lpost(at(D-75.9,x,.1),at(D-75.9,x,2.4),.04,[.2,.2,.21],4)}
 }
@@ -628,6 +629,7 @@ function oneCity(){
  pierShed();
  crossings.forEach((c,i)=>{signalSet(c,i);if(c!==1339&&c!==4030)sideStreet(c,i)});streetcar();
  rampStreet();oldQuarter();drawbridge();canalStreet();warehouseRow();siberiaDoor();sideGround();
+ nsDress();   // night-streets: dress.js
 }
 // the quay between the shed's mouth and the shore: plank deck either side of the road, a timber edge, piles, two lamps and bollards
 function quay(){

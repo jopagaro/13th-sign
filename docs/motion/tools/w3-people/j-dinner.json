@@ -1,0 +1,2 @@
+[{"name":"dump-dinner","url":"beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner","wait":2500,
+"evalJs":"(()=>{const out=[];const nm=c=>c===player?'Eli':Object.keys(who).find(k=>who[k]===c)||'?';for(const T of [5,12,20,30,45]){__ovRun(T-(out.length?[5,12,20,30,45][out.length-1]:0));out.push({T,step,all:chars.filter(c=>!c.off).map(c=>[nm(c),+c.x.toFixed(2),+c.y.toFixed(2),+(c.z||0).toFixed(2),c.clip,c.seated?1:0,c.sitting?1:0,c.route?c.route.length:0,c.hidden?1:0,HIDE&&HIDE.has&&HIDE.has(c)?1:0])})}return JSON.stringify(out)})()"}]

@@ -89,10 +89,10 @@ function drawPart(vp,ey,air,t,flip,res){
 // overlook's side just north of the island, up a short cutting between stone wing walls to a 1911 portal in the rock, so the road to the
 // observatory goes into the hill here and its junction is seen from the bridge. Drawn with drawHead() in the host's picture, with the host's air
 // and (light) the host's sun: golden hour, night, fog, dawn. Hosts set HEAD.* before buildHead(); nothing here runs for Going Home or Virgo.
-const HEAD={from:4560,to:6200,bore:0,island:true,arm:true,armBore:46,armOpen:false,board:true,
+const HEAD={from:4560,to:6172,bore:0,cap:true,coast:false,shore:true,island:true,arm:true,armBore:46,armOpen:false,board:true,
  isl:{c:[526.0167,3504.1705],r:3.852,out:11.409,z:-209.5775},       // Leo's island (../../leo/places.js islandShape(), measured on Leo's page)
- A:{s:4770,turn:.9,app:20,w:3.6,rise:.05,grade:.06}};               // the old state road: where it leaves, how far it turns off, the cutting, the half width
-let HEADON=false,HEADREADY=false,AF=null;
+ A:{s:4770,turn:.35,app:20,w:3.6,rise:.05,grade:.06}};               // the old state road: where it leaves, how far it turns off, the cutting, the half width
+let HEADON=false,HEADREADY=false,AF=null,HEADLAND=null,HSOFT=0;   // HSOFT: how far a host's headland face lies back (0 on Keep Up's own road)   // HEADLAND: tunHeadland's land (HR, HL, HT), kept by gen.py's patch
 // the old state road in Keep Up's world: a frame at the road's edge, u across (right as you go in), v in, z up from the main road there
 function headArm(){if(AF)return AF;const a=HEAD.A,s=a.s,o=at(s,-(paved(s)+.15)),h=heading(s)+PI+a.turn,F=K.frameAt(o,h);
  const zv=v=>v<=0?0:v<a.app?a.rise*v*v/(2*a.app):a.rise*a.app/2+(v-a.app)*a.grade;
@@ -159,15 +159,16 @@ function headArmBuild(){const {q,q4,post,lamp,glow,group,box}=K,a=HEAD.A,A=headA
   for(const u of [-1.7,1.7])post(F(u,0,-.3),F(u,0,3.6),.08,STEEL,6);box(F,-2.3,-.05,1.55,2.3,.05,3.85,[.62,.64,.62],9,[0,0,1,.5]);lamp(F(0,-1.3,4.2),[.8,.85,.9],.45,6)}});
 }
 // builds it all once (the host calls placePart first); KEEP is not used, nothing is cut away
-function buildHead(){const T=performance.now();HEADON=true;
+function buildHead(){const T=performance.now();HEADON=true;if(HEAD.shore)HSOFT=46;
  signs();headSigns();
  const {put,group}=K;
  const strip=(from,to)=>{for(let s=from;s<to;s+=2){if(s%64===0)put();const b=s+2,w0=paved(s),w1=paved(b),N=s<A.t2b+20?6:8;
   for(let i=0;i<N;i++){const f=-1+2*i/N,g=-1+2*(i+1)/N;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],[1,0,0],1)}}put()};
- group({from:4300,to:6800},()=>strip(HEAD.bore?A.t2a:HEAD.from,HEAD.to));
- // tunnel 2 as Keep Up builds it: the whole bore for a road that drives into it, else its last 70 m behind the portal
- tunBore(HEAD.bore?A.t2a:A.t2b-70,A.t2b);if(!HEAD.bore)group({from:4480,to:5300},()=>{const F=K.frameAt(at(A.t2b-70),heading(A.t2b-70)+PI);K.q(F(-8,0,9),F(8,0,9),F(8,0,-.5),F(-8,0,-.5),[0,0,0],5)});
- tunHeadland();tunCoastRoad();
+ group({from:4300,to:6800},()=>strip(HEAD.bore?A.t2b-HEAD.bore:HEAD.from,HEAD.to));
+ // tunnel 2 as Keep Up builds it: HEAD.bore metres of it for a road that drives on into it (the host's own bore goes on from there), else its
+ // last 70 m behind the portal, shut by the dark
+ tunBore(A.t2b-(HEAD.bore||70),A.t2b);if(!HEAD.bore&&HEAD.cap)group({from:4480,to:5300},()=>{const F=K.frameAt(at(A.t2b-70),heading(A.t2b-70)+PI);K.q(F(-8,0,9),F(8,0,9),F(8,0,-.5),F(-8,0,-.5),[0,0,0],5)});
+ tunHeadland();if(HEAD.coast)tunCoastRoad();if(HEAD.shore)headShore();   // coast: Saturday's coast road under the side span, off by default (it lies on Keep Up's shore, which a host's sea has not got)
  briAnchor(A.br0,1);briAnchor(A.br1,-1);briTower(A.tw1);briTower(A.tw2);briCables();briDeck();briFurniture();
  if(HEAD.island)headIsland();if(HEAD.arm)headArmBuild();
  HEADON=false;
@@ -182,7 +183,9 @@ function drawHead(vp,ey,air,t,flip,res,o={}){
  VP=mm(vp,MK);eye=toK(ey);fwd=turnK(f0);right=turnK(r0);topV=turnK(u0);curS=clamp(kProj(eye).s,4480,6400);envT=t;
  const tx0=TX.hall;TX.hall='kheadsigns';
  try{
-  const list=visibleChunks(air,chunks,flip?1:0),u=kuse(envPr,['road','forest','bark','academy','signs','hall','city','refl','wref']);
+  // every chunk of the piece is in range wherever the host's eye is (Keep Up's ranges hide its pieces from its own road; a host looks from off it, from up
+  // the old state road too): only distance and the view cull here
+  const cS0=curS;curS=clamp(curS,4560,4720);const list=visibleChunks(air,chunks,flip?1:0);curS=cS0;const u=kuse(envPr,['road','forest','bark','academy','signs','hall','city','refl','wref']);
   let cw=0,cx=0,cs=-1e4,cy=0,hp=[0,0,-1e4],hd=[0,1,0];
   if(o.car&&o.car.on>0){const p=toK(o.car.p),hK=o.car.h-PHI,k=kProj(p,curS),d=hK-heading(k.s),dir=cos(d)<0?-1:1;
    const A2=HEAD.arm?headArm():null,[au,av]=A2?A2.uv(p):[0,-1e3];
@@ -191,6 +194,7 @@ function drawHead(vp,ey,air,t,flip,res,o={}){
    hp=add(p,[sin(hK)*1.9,cos(hK)*1.9,.7]);hd=[sin(hK),cos(hK),0]}
   gl.uniform4f(u.car,cx,cs,cy,cw);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,0);gl.uniform1f(u.time,t);gl.uniform1f(u.pass,0);
   gl.uniform4f(u.air,air[2],air[3],air[4],air[1]);gl.uniform4fv(u.mir,[0,0,1,-1e9]);gl.uniform2f(u.res,res[0],res[1]);gl.uniform3fv(u.hp,hp);gl.uniform3fv(u.hd,hd);
+  if(u.hnite)gl.uniform1f(u.hnite,o.light?(L.nite??clamp(1-L.day*1.6,0,1)):0);
   if(u.hday){gl.uniform4f(u.hday,...L.sunc,L.day);gl.uniform3fv(u.hsun,turnK(L.sun));gl.uniform3fv(u.hamb,L.amb)}
   for(const c of list)if(!c.blend){gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
@@ -198,8 +202,68 @@ function drawHead(vp,ey,air,t,flip,res,o={}){
   const v=kuse(haloPr);gl.uniform4fv(v.mir,[0,0,1,-1e9]);gl.uniform1f(v.focus,focus);gl.uniform1f(v.s,curS);gl.uniform1f(v.far,air[1]);gl.uniform1f(v.pass,0);if(v.hdim)gl.uniform1f(v.hdim,.85*L.day);gl.bindVertexArray(halo);gl.drawArrays(gl.TRIANGLES,0,haloN);
   gl.disable(gl.BLEND);gl.depthMask(true);gl.bindVertexArray(null)
  }finally{TX.hall=tx0;VP=V0;eye=e0;fwd=f0;right=r0;topV=u0;curS=s0}}
+// the far end of the piece's bore up the old state road, in Keep Up's world (before placePart): p [x, y, z], h the way in. A host that comes down the
+// old state road places the piece with placePart(headEnd().p, headEnd().h - PI, its own road there, its heading)
+function headEnd(){const a=HEAD.A,A=headArm(),v=a.app+HEAD.armBore,f=A.F(0,v,0);return {p:[f[0],f[1],height(a.s)+A.zv(v)],h:A.h,v}}
+// a point of the old state road in Keep Up's world (u across, v in from the main road's edge, on its floor), and Keep Up's point as (u, v), for a
+// host that drives it (the Pisces road)
+function headArmK(u,v){const A=headArm(),f=A.F(u,v,0);return [f[0],f[1],height(HEAD.A.s)+A.zv(max(0,v))]}
+const headArmUV=pK=>headArm().uv(pK);
+// the way through the head for a road off the bridge and up the old state road (the Pisces road, the Long Way Home), in Keep Up's world, a metre
+// at a time from Keep Up 4872 (the deck's north end): the crown line off the deck, out to the ring round Leo's island (kerb 3.85, out 11.4: about
+// 7.6 from its middle, on its west side), then the old state road's middle line to the end of the piece's bore. P [x, y], h the traveller's heading,
+// z Keep Up's height
+let HEADWAY=null;
+function headWay(){if(HEADWAY)return HEADWAY;const E=headEnd(),kA=(s,x)=>at(s,x),arm=headArmK;
+ const C=[kA(4884,0),kA(4872,0),kA(4860,0),kA(4846,-.6),kA(4832,-2.4),kA(4818,-5.2),kA(4804,-8.2),kA(4791,-9.5),kA(4779,-9.6),arm(0,7),arm(0,13),arm(0,20)];
+ for(let v=28;v<=E.v+8;v+=8)C.push(arm(0,min(v,E.v)));
+ const cr=(a,b,c,d,t)=>[0,1].map(k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t));
+ const fine=[];for(let i=1;i<C.length-2;i++)for(let j=0;j<40;j++)fine.push(cr(C[i-1],C[i],C[i+1],C[i+2],j/40));fine.push(C[C.length-2].slice(0,2));
+ const P=[fine[0]];let acc=0;for(let i=1;i<fine.length;i++){const a=fine[i-1],b=fine[i],d=hypot(b[0]-a[0],b[1]-a[1]);acc+=d;
+  while(acc>=1){const t=1-(acc-1)/d;P.push([mix(a[0],b[0],t),mix(a[1],b[1],t)]);acc-=1}}
+ const h=[],z=[];for(let i=0;i<P.length;i++){const a=P[max(0,i-1)],b=P[min(P.length-1,i+1)];h.push(atan2(b[0]-a[0],b[1]-a[1]))}
+ for(let i=1;i<h.length;i++){while(h[i]-h[i-1]>PI)h[i]-=TAU;while(h[i]-h[i-1]<-PI)h[i]+=TAU}
+ for(const p of P){const k=kProj([p[0],p[1],0],4800),[u,v]=headArmUV(p),zr=height(k.s),za=arm(0,v)[2];z.push(v>0?mix(zr,za,sm(0,7,v)):zr)}
+ return HEADWAY={P,h,z,len:P.length-1,k0:4872}}
+// w3-head (round 2): THE HEAD'S SHORE, for a host. Keep Up's headland ends at its own land's edges (on Keep Up the mountain and the bay floor go on
+// from there); standing in a host's sea it showed as a block with sheer sides. Round its edges: a skirt that falls steeply from the edge and lies back
+// into a talus apron under the water, with benches in it and a ragged line; boulders at the waterline, surf where it meets the sea, firs along the
+// top so the forest runs over the edge. Not where a host's road leaves the piece along the old state road (the arm's line, beyond its bore).
+const HBOX=[[4560,4720.4,-190,9.2],[4596,4916,7.7,120],[4718.6,4916,-160,-7.7],[4716,4884,-7.7,7.7]];
+function headNear(x,s){let b=null;for(const [a,c,l,r] of HBOX){const sc=clamp(s,a,c),xc=clamp(x,l,r),d=hypot(s-sc,x-xc);if(!b||d<b.d)b={d,s:sc,x:xc}}return b}
+function headZ(x,s){const {HR,HL,HT}=HEADLAND;return s<4720.4&&x<=9.2?HT(x,s):abs(x)<7.7?-.4:(x>0?HR:HL)(x,s)}
+// the shore's height (over Keep Up's road at s) at a point off the land; under the land, just below it
+function headShoreZ(x,s){const n=headNear(x,s);if(n.d<=0)return headZ(x,s)-1.2;
+ const zA=height(n.s)+headZ(n.x,n.s),bot=seaZ-16,dn=n.d+(vn(x*.021+s*.013,x*.017-s*.023)-.5)*30+(vn(x*.07+5,s*.07)-.5)*9;
+ const D=max(26,(zA-bot)*1.05),t=clamp(dn/D,0,1);let z=bot+(zA-bot)*(1-t)**1.8;
+ z+=sin(t*PI*6+vn(x*.03,s*.03)*5)*2.4*sm(0,.12,t)*(1-sm(.6,.95,t));
+ return min(z,zA)-height(s)}
+function headLane(p){if(!HEAD.arm)return false;const [u,v]=headArm().uv(p);return v>HEAD.A.app+HEAD.armBore-4&&abs(u)<HEAD.A.w+12}
+function headShore(){const {q,box,group,put}=K,R=(u,v,z)=>at(v,u,z),sea=s=>seaZ-height(s),H=headShoreZ;
+ const xs=[],ss=[];for(let x=-330;x<=310;x+=7)xs.push(x);for(let s=4380;s<=5010;s+=7)ss.push(s);
+ const inner=(x,s)=>[[-6,-6],[6,-6],[6,6],[-6,6]].every(([a,b])=>headNear(x+a,s+b).d<=0);
+ const skip=(x,s)=>inner(x,s)||headLane(at(s,x))||H(x,s)<sea(s)-7&&H(x+7,s)<sea(s)-7&&H(x,s+7)<sea(s)-7;
+ group({from:4300,to:6800,far:2600,bay:1},()=>{tunLand(R,xs,ss,H,{lit:1,rough:.9,tint:[1.75,1.75,1.75],gain:z=>1.25,chunk:16,skip})});
+ // surf: where each cell of the shore crosses the sea
+ group({from:4300,to:6800,far:900,flat:1},()=>{for(let j=0;j<ss.length-1;j++){if(j%12===0)put();for(let i=0;i<xs.length-1;i++){const x0=xs[i],x1=xs[i+1],s0=ss[j],s1=ss[j+1],xm=(x0+x1)/2,sm_=(s0+s1)/2;
+  if(inner(xm,sm_)||headNear(xm,sm_).d<=0||headLane(at(sm_,xm)))continue;const C=[[x0,s0],[x1,s0],[x1,s1],[x0,s1]],Z=C.map(([x,s])=>H(x,s)-sea(s)),P=[];
+  for(let k=0;k<4;k++){const a=Z[k],b=Z[(k+1)%4];if(a>0!==b>0){const f=a/(a-b),[xa,sa]=C[k],[xb,sb]=C[(k+1)%4];P.push([mix(xa,xb,f),mix(sa,sb,f)])}}
+  if(P.length<2)continue;let gx=(Z[1]+Z[2]-Z[0]-Z[3])/2,gs=(Z[2]+Z[3]-Z[0]-Z[1])/2;const gl_=hypot(gx,gs)||1;gx/=-gl_;gs/=-gl_;   // downhill, out to sea
+  const [a,b]=P;q(R(a[0]-gx*1.5,a[1]-gs*1.5,sea(a[1])+.35),R(b[0]-gx*1.5,b[1]-gs*1.5,sea(b[1])+.35),R(b[0]+gx*3.5,b[1]+gs*3.5,sea(b[1])+.15),R(a[0]+gx*3.5,a[1]+gs*3.5,sea(a[1])+.15),[.07,.085,.11],114)}}put()});
+ // boulders at the waterline and talus on the benches; firs along the top
+ group({from:4300,to:6800,far:900,bay:1},()=>{let n=0;for(let i=0;i<5200&&n<520;i++){const x=-330+tunSeed(i,71)*640,s=4380+tunSeed(i,72)*630,N=headNear(x,s);if(N.d<=2||headLane(at(s,x)))continue;
+  const z=H(x,s),w=z-sea(s);if(w<-1.5||w>9)continue;const r=.6+tunSeed(i,73)**2*3.2,F=K.frameAt(R(x,s,z-r*.35),tunSeed(i,74)*6.3),c=mul([.42,.4,.37],.7+.5*tunSeed(i,75));
+  box(F,-r,-r*.8,0,r,r*.8,r*(.7+.5*tunSeed(i,76)),c,14);n++;if(n%90===0)put()}put();
+  for(let i=0;i<2600;i++){const x=-330+tunSeed(i,81)*640,s=4380+tunSeed(i,82)*630,N=headNear(x,s);if(N.d<=1||N.d>70||headLane(at(s,x)))continue;
+   const z=H(x,s),g=hypot(H(x+2,s)-z,H(x,s+2)-z)/2;if(g>1.15||z<sea(s)+6||tunSeed(i,83)<.35)continue;tunTree(R(x,s,z),8+tunSeed(i,84)*12,heading(4780)+(tunSeed(i,85)-.5)*.6,'fir',.55+.45*tunSeed(i,86));if(i%160===0)put()}put()})}
+// the head's land under a point of the host's world: its height there in the host's world, or null outside the piece's land (hosts sink their own
+// ground there and meet it at the edges). Needs buildHead() first
+function headLandZ(pS){const r=headLand(pS);return r&&r.d===0?r.z:null}
+// the same with the distance d (Keep Up's metres) to the piece's land; outside it z is the land's height at its nearest edge, for a host to blend to
+function headLand(pS){if(!HEADLAND)return null;const p=toK(pS),k=kProj(p,4740),s=clamp(k.s,4560,4916),x=clamp(k.x,-190,120),d=hypot(k.s-s,k.x-x);
+ const {HR,HL,HT}=HEADLAND,z=s<4720.4?HT(x,s):abs(x)<7.7?-.4:(x>0?HR:HL)(x,s);return {z:height(s)+z+DZ,d,s:k.s,x:k.x}}
 // where the old state road goes in, in the host's world: the frame at its mouth (u across, v in), the portal, the end of the piece's bore, heading
 function headPlaces(){const a=HEAD.A,A=headArm(),z0=height(a.s);const W=(u,v)=>toS([...A.F(u,v,0).slice(0,2),z0+A.zv(v)]);
  return {mouth:W(0,0),portal:W(0,a.app),end:W(0,a.app+HEAD.armBore),h:A.h+PHI,at:W,zv:A.zv}}
-return {HEAD,buildHead,drawHead,headPlaces,kProj,placePart,buildPart,drawPart,PART,seaZ,KX,A,kAt:at,kHeading:heading,kHeight:height,paved,half:KROUTE.half,airAt,place,toS,toK,turnK,kept,keepPt,build,frame,warm,cars,
+return {HEAD,buildHead,drawHead,headPlaces,headLandZ,headLand,headEnd,headArmK,headArmUV,headWay,kProj,placePart,buildPart,drawPart,PART,seaZ,KX,A,kAt:at,kHeading:heading,kHeight:height,paved,half:KROUTE.half,airAt,place,toS,toK,turnK,kept,keepPt,build,frame,warm,cars,
  get PHI(){return PHI},get DZ(){return DZ},get ready(){return ready},get chunks(){return chunks},get info(){return sceneInfo&&{quads:sceneInfo.quads,chunks:chunks.length}}};

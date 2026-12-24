@@ -107,6 +107,14 @@ Rules for wave 3:
 - When you touch `opening/` or `courtyard/`, add one line for fix-school-2 to `docs/polish/CROSS-EDITS.md` naming the files.
 - `racekit/fx.js`, `rider.js` and the camera code: propose changes in CROSS-EDITS.md first; r-feel decides.
 
+### Repacks, updated by the polish lead (wave 3)
+
+- **Don't wait on owners.** The lead will do a full rebuild of every page at the end (gen.py, all routes, the Opening and the rest), which carries all our edits.
+- **To test sooner, you may repack a page yourself** with `--out` set to its tracked name (`git ls-files <dir> | grep html`).
+- **Never repack:** the Opening, Taurus (w4-vineyard), Aquarius or Rivalry (w4-boatyards). Test those on copies outside the game folders.
+- The walk-camera eased pull-in (proposal at docs/polish/CROSS-EDITS.md line 274) is ours to apply on the seven route pages, done by w3m-elimotion.
+- The `racekit/main.js` frame snap is approved once the pilots match.
+
 ## Working alongside the other session
 
 All work happens in the same checkout, `wt-master` (disk is 95 % full: no new worktrees). Their fix agents may still be editing files.

@@ -281,7 +281,7 @@ const STEEL=[.64,.66,.67],ASH=[.42,.43,.45];
 function rail(s0,s1,x){const {q,post}=K,e=sign(x),a=abs(x);for(let s=s0;s<s1;s+=4){const t=min(s+4,s1);post(at(s,e*(a+.22),-.5),at(s,e*(a+.22),.78),.11,[.66,.55,.43],6,.105);
   for(const [z0,z1,d] of [[.40,.50,0],[.50,.62,.05],[.62,.72,0]]){q(at(s,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z1),at(t,e*(a+(z0===.5?.05:0)),z0),at(s,e*(a+(z0===.5?.05:0)),z0),STEEL,16)}
   q(at(s,e*(a+.1),.72),at(t,e*(a+.1),.72),at(t,e*(a+.1),.40),at(s,e*(a+.1),.40),ASH,16)}}
-const tileUV=(i,j)=>[j*.125+.004,i/18+.002,(j+1)*.125-.004,(i+1)/18-.002],rowUV=i=>[.002,i/18+.002,.998,(i+1)/18-.002];   // 18 rows (w3-coast: 16 and 17 Hale Farm's fingerpost, build.js)
+const tileUV=(i,j)=>[j*.125+.004,i/20+.002,(j+1)*.125-.004,(i+1)/20-.002],rowUV=i=>[.002,i/20+.002,.998,(i+1)/20-.002];   // w4-boatyards: 20 rows (18 and 19 the Boatyards' boards, build.js)   // 18 rows (w3-coast: 16 and 17 Hale Farm's fingerpost, build.js)
 function edges(){
  const walled=(s,e)=>WALLS.some(([a,b,x])=>s+4>a&&s<b&&x*e>0),bare=(s,e)=>BARE.some(([a,b,d])=>s+4>a&&s<b&&(!d||d*e>0));
  for(let s=roadStart+4;s<A.end-8;s+=4){if(s%48===0)K.put();const b=s+4;

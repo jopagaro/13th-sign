@@ -23,6 +23,11 @@ street
 badge
 ../shared/npcwalk
 ../shared/walker
+../../opening/people/motion/motion
+../shared/elimotion-data
+../shared/elimotion
+../../people/acting
+../shared/npcbody
 people
 lines
 story

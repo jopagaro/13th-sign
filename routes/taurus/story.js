@@ -336,7 +336,8 @@ function parkCam(args){const a=W.camFrom||{pos:args[0],look:args[1],f:args[2]},m
 // up over the vines and down again behind the two cars on the line
 function toRaceCam(){const q=W.tr/3.6,up={pos:[-14,4,YZ+16],look:[60,90,YZ+2],f:46},a=W.camFrom,v=arcMix(a,{...up,turn:1},sm(0,1,q));
  // the table is under the oaks: first out from under them, low, towards the road, and only then up (a straight line from the table to the sky goes through their crowns)
- const out=[-12.5,min(a.pos[1],18),max(a.pos[2],YZ+1.9)];v.pos=lerp(lerp(a.pos,out,sm(0,.5,q)),up.pos,sm(.38,1,q));return v}
+ // (w4-vineyard) out to x -9.5 and only then up: from -12.5 the climb began inside the crown of the yard oak at s 28, x -22.6 (crown 9.5 m)
+ const out=[-9.5,min(a.pos[1],16),max(a.pos[2],YZ+1.9)];v.pos=lerp(lerp(a.pos,out,sm(0,.5,q)),up.pos,sm(.44,1,q));return v}
 function homeCam(args){const me=at(r.s,r.x,.7),b={pos:[-17.5,31,YZ+3.4],look:me,f:44};if(!W.homeFrom)W.homeFrom={pos:args[0],look:args[1],f:args[2]};return arcMix(W.homeFrom,b,sm(0,1,W.hm/3.2))}
 const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan2(v[1],v[0]),l=v=>hypot(v[0],v[1]),p=mix(atan2(A[2],l(A)),atan2(B[2],l(B)),q);let d=ang(B)-ang(A);d=atan2(sin(d),cos(d));if(b.turn&&d*b.turn<0)d+=b.turn*TAU;
  const y=ang(A)+d*q,pos=lerp(a.pos,b.pos,q);return {pos,look:add(pos,[20*cos(y)*cos(p),20*sin(y)*cos(p),20*sin(p)]),f:mix(a.f,b.f,q)}};

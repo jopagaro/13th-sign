@@ -1,0 +1,1 @@
+routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius|fsag|{"times":[3],"pilot":"routes/sagittarius/pilot.js","drive":[0.5,1.0],"post":"JSON.stringify({end:r.end,pos:r.pos,s:r.s|0,q:sceneInfo.quads|0})"}

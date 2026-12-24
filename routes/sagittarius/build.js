@@ -46,7 +46,7 @@ function signs(){
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cabParts();
- yard();grounds();gate();hankTractor();piecesBuild();cakeBuild();PIECES.cake.M=tr([-30.0,19.2,YZ+YD.table.top]);step('places');
+ yard();grounds();gate();hankTractor();piecesBuild();cakeBuild();PIECES.cake.M=tr([-30.0,19.2,YZ+YD.table.top]);if(typeof stShared==='function')stShared();else if(typeof stParty==='function')stParty();step('places');   // vineyard-table: the house, the entrance, the dressed table and the party, as Taurus (../taurus/sterling, buildings, props)
  // Taurus's roads on Taurus's own line: the county road, the drive, the lap round the vines
  asTaurus(()=>{carriageway(roadStart+2,finish+300);stubRoad();edges();fences()});step('taurus roads');
  // this road

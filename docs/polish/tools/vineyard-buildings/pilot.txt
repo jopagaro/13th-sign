@@ -1,0 +1,1 @@
+/private/tmp/claude-501/s/722965113166/scratchpad/tb/tb2.html#alone&m=saturday&s=taurus|p|{"times":[3],"pilot":"routes/taurus/pilot.js","drive":[0.1,0.25,0.4,0.55,0.7,0.85,1.0],"post":"JSON.stringify({end:r.end,pos:r.pos,s:r.s|0,t:r.t,q:sceneInfo.quads|0})"}

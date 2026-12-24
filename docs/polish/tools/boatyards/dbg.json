@@ -1,0 +1,5 @@
+[{"name":"dbg","url":"routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry","settle":1500,"actions":[
+["eval","[typeof RURAL, typeof farmland, [3100,3300,4000,4100,4300].map(s=>{const p=at0(s,9.6);return [+(ground(p[0],p[1])-height0(s)).toFixed(2),kept(s,9.6)]})]"]
+]},{"name":"dbg2","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=aquarius","settle":1500,"actions":[
+["eval","[typeof RURAL, [3000,3300,3600,3900,4300,5000].map(s=>{const p=at(s,-10.4);return +(ground(p[0],p[1])-height(s)).toFixed(2)})]"]
+]}]

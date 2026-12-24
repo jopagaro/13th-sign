@@ -418,6 +418,7 @@ const CITYMASK=(()=>{
  const near=(x,y)=>{let d=1e9,b=0;const i=floor(x/C),j=floor(y/C);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const l=G.get((i+a)*8192+j+c);if(l)for(const s of l){const p=at(s),e=hypot(p[0]-x,p[1]-y);if(e<d){d=e;b=s}}}return [d,b]};
  const boxes=[[-100,-48,4690,4886],[-140,-4,4880,4950]];
  const keep=(x,y)=>{
+  if(NSD_SHORE.cut(x,y))return false;   // night-streets (../aries/nightdress.js): the bluff's first face where the shore road's pieces stand
   for(const [x0,x1,y0,y1] of boxes)if(x>x0&&x<x1&&y>y0&&y<y1)return false;
   const [u,v]=lap(x,y);
   if(u>-175&&u<175&&v>-281&&v<430)return false;          // Kessler Street past Keep Up's 8736 (Altair's block, Siberia, the corner)

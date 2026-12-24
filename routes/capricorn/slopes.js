@@ -47,7 +47,7 @@ function cutFaces(){
      if(rock){const zt=row.zt,hd=heading(s);
       // talus: a wedge of broken stone against the foot of the face
       const tz=.25+.35*R(s,e*13),T=[g(ps,w0+.62,-.33),g(s,w1+.62,-.33),g(s,row.X[1]+.05,row.Z[1]*tz),g(ps,prev.X[1]+.05,prev.Z[1]*tz)];
-      if(e>0)K.q4(T[0],T[1],T[2],T[3],[ps*.7,0],[s*.7,0],[s*.7,.6],[ps*.7,.6],[.50,.46,.40],21);else K.q4(T[1],T[0],T[3],T[2],[s*.7,0],[ps*.7,0],[ps*.7,.6],[s*.7,.6],[.50,.46,.40],21);
+      if(e>0)K.q4(T[0],T[1],T[2],T[3],[ps*.7,0],[s*.7,0],[s*.7,.6],[ps*.7,.6],[.30,.28,.25],21);else K.q4(T[1],T[0],T[3],T[2],[s*.7,0],[ps*.7,0],[ps*.7,.6],[s*.7,.6],[.30,.28,.25],21);
       // fractured blocks standing out of the face, sandstone beds broken along their joints
       if(R(s*1.3,e*5)<.42){const zz=zt*(.15+.6*R(s,e*17)),xb=mix(row.X[1],row.X[4],zz/zt)-.1,p=at(s+R(e,s*3)*2,e*xb,zz);block(p,hd+(R(s,e*19)-.5)*.5,.35+.5*R(s,21),.5+.9*R(s,23),.25+.35*R(s,25),floor(s*7+e*3),z0,tint)}
       // stones fallen out of it, and the rubble at its foot
@@ -202,8 +202,8 @@ function summitHallBuild(){
   for(const e of [-1,1])for(let u=0;u<=L+.01;u+=3){box(F,u-.3,e*(w-.12),1.32,u+.3,e*(w+.15),H-.95,TRIM,34);box(F,u-.38,e*(w-.12),1.32,u+.38,e*(w+.22),1.62,TRIM,34);box(F,u-.4,e*(w-.12),H-1.2,u+.4,e*(w+.24),H-.95,TRIM,34)}
   // the windows: glass a hand in front of the wall's face, the surround standing out a hand and a half, so they read deep; the arch's head in
   // seven voussoirs and a keystone; a sill; glazing bars. Most are lit, a few dark
-  const arch=(u,e,z0,z1,hw,lit,col)=>{const v=e*(w-.115),vo=e*(w+.10),k=lit?32:7,gc=lit?col:[.14,.16,.19];
-   q(F(u-hw,v,z1),F(u+hw,v,z1),F(u+hw,v,z0),F(u-hw,v,z0),gc,k);for(let j=0;j<8;j++){const t0=j/8*PI,t1=(j+1)/8*PI;tri(F(u,v,z1),F(u+cos(t0)*hw,v,z1+sin(t0)*hw),F(u+cos(t1)*hw,v,z1+sin(t1)*hw),[0,0],[1,0],[1,1],gc,k)}
+  const arch=(u,e,z0,z1,hw,lit,col)=>{const v=e*(w-.115),vo=e*(w+.10),k=lit?38:7,gc=lit?col:[.14,.16,.19],hr=hw/(z1-z0);   // lit: the room behind the glass (k 38)
+   q(F(u-hw,v,z1),F(u+hw,v,z1),F(u+hw,v,z0),F(u-hw,v,z0),gc,k,[0,0,1,1]);for(let j=0;j<8;j++){const t0=j/8*PI,t1=(j+1)/8*PI;tri(F(u,v,z1),F(u+cos(t0)*hw,v,z1+sin(t0)*hw),F(u+cos(t1)*hw,v,z1+sin(t1)*hw),[.5,0],[.5+.5*cos(t0),-sin(t0)*hr],[.5+.5*cos(t1),-sin(t1)*hr],gc,k)}
    for(const d of [-1,1])box(F,u+d*hw-.14,Math.min(v,vo),z0,u+d*hw+.14,Math.max(v,vo),z1,TRIM,34);
    {let pv=null;for(let j=0;j<=8;j++){const t=j/8*PI,P=F(u+cos(t)*(hw+.07),e*(w-.02),z1+sin(t)*(hw+.07));if(pv)post(pv,P,.13,TRIM,4,.13,34);pv=P}}   // the arch's moulding round the head
    box(F,u-.18,Math.min(v,vo+e*.04),z1+hw-.05,u+.18,Math.max(v,vo+e*.04),z1+hw+.32,mul(TRIM,1.04),34);
@@ -366,10 +366,10 @@ function summitGrounds(){
 function summitAt(x,y){if(!OBSV.F)return 0;const o=at(TOP.dome[0],TOP.dome[1]),G=OBSV.G,H=OBSV.F(OBSV.HL.L/2,0,0);return 1-sm(24,44,min(hypot(x-o[0],y-o[1]),hypot(x-G[0],y-G[1]),hypot(x-H[0],y-H[1])))}
 const VIEWPT={};
 function summitGarden(){
- if(!OBSV.F)return;const {q,q4,box,post}=K,{F,G,HL,side}=OBSV,{L,W}=HL,w=W/2,STONE=[.86,.80,.70],GRAV=[.80,.74,.64],IR=[.12,.12,.13];
+ if(!OBSV.F)return;const {q,q4,box,post}=K,{F,G,HL,side}=OBSV,{L,W}=HL,w=W/2,STONE=[.86,.80,.70],GRAV=[.52,.48,.42],IR=[.12,.12,.13];
  // a strip of gravel draped on the ground from P to Q, wide b
  const walk=(P,Q,b)=>{const d=hypot(Q[0]-P[0],Q[1]-P[1]),t=[(Q[0]-P[0])/d,(Q[1]-P[1])/d],n=[-t[1]*b/2,t[0]*b/2],m=max(1,Math.ceil(d/1.5));let pa=null,pb=null;
-  for(let i=0;i<=m;i++){const c=[P[0]+(Q[0]-P[0])*i/m,P[1]+(Q[1]-P[1])*i/m],A=[c[0]-n[0],c[1]-n[1]],B=[c[0]+n[0],c[1]+n[1]];A[2]=ground(A[0],A[1])+.05;B[2]=ground(B[0],B[1])+.05;
+  for(let i=0;i<=m;i++){const c=[P[0]+(Q[0]-P[0])*i/m,P[1]+(Q[1]-P[1])*i/m],A=[c[0]-n[0],c[1]-n[1]],B=[c[0]+n[0],c[1]+n[1]];A[2]=ground(A[0],A[1])+.14;B[2]=ground(B[0],B[1])+.14;
    if(pa)q4(pa,pb,B,A,[0,i*1.5-1.5],[b,i*1.5-1.5],[b,i*1.5],[0,i*1.5],GRAV,21,[0,0,1]);pa=A;pb=B}};
  const O0=at(TOP.dome[0],TOP.dome[1]),F0=F(0,0,0),hc=unit([F(1,0,0)[0]-F0[0],F(1,0,0)[1]-F0[1],0]),hn=[-hc[1],hc[0]];
  const clearOf=(x,y,m)=>{const dx=x-F0[0],dy=y-F0[1],u=dx*hc[0]+dy*hc[1],v=dx*hn[0]+dy*hn[1];if(u>-2-m&&u<L+2+m&&abs(v)<w+(v*side>0?5.5:1)+m)return 0;return hypot(x-O0[0],y-O0[1])>6.2+3.5+m&&hypot(x-G[0],y-G[1])>HL.DR+1.4+m};
@@ -380,11 +380,21 @@ function summitGarden(){
   const fv=side*(w+6.2),A0=F(L+3,fv,0);walk(F(-5,fv,0),F(L+4,fv,0),2.2);walk(A0,[G[0]+(A0[0]-G[0])*.45,G[1]+(A0[1]-G[1])*.45],2.0);
   {const a=at(vp.s,4.6),b=[vp.c[0]-vp.r[0]*5.6,vp.c[1]-vp.r[1]*5.6];walk(a,b,1.8)}
   // bunchgrass in clumps over the terraces, thicker toward their edges; manzanita and coyote brush round the rim
-  for(let i=0;i<520;i++){const a=rnd()*TAU,R=8+rnd()*34,o=i%3===0?G:i%3===1?F(L/2,0,0):at(TOP.dome[0],TOP.dome[1]),x=o[0]+cos(a)*R,y=o[1]+sin(a)*R,sa=summitAt(x,y);
-   if(sa<.05||rnd()>.35+.65*(1-sa)||!clearOf(x,y,1.5))continue;const [dn]=nearest(x,y);if(dn<6)continue;
+  for(let i=0;i<1300;i++){const a=rnd()*TAU,R=7+rnd()*38,o=i%3===0?G:i%3===1?F(L/2,0,0):at(TOP.dome[0],TOP.dome[1]),x=o[0]+cos(a)*R,y=o[1]+sin(a)*R,sa=summitAt(x,y);
+   if(sa<.05||rnd()>.55+.45*(1-sa)||!clearOf(x,y,1.2))continue;const [dn]=nearest(x,y);if(dn<6)continue;
    const inLot=(()=>{for(let s=TOP.lot[0]-2;s<TOP.lot[1]+2;s+=4){const p=at(s,(TOP.x[0]+TOP.x[1])/2);if(hypot(x-p[0],y-p[1])<12)return 1}return 0})();if(inLot)continue;
    const z=ground(x,y);if(sa>.6&&rnd()<.5){const n=4+floor(rnd()*5),c=mul([.86,.82,.56],.85+.3*rnd());for(let j=0;j<n;j++){const u=x+(rnd()-.5)*1.4,v=y+(rnd()-.5)*1.4;tuft(u,v,ground(u,v),.35+rnd()*.35,c)}}
    else if(typeof TREES!=='undefined')TREES.shrub(x,y,z-.08,.55+rnd()*.8,rnd()<.6?'manzanita':'coyote')}
+  K.put();
+  // (land pass 2) dry-stone walls holding the terraces: behind the hall, beyond the front walk, and round the far side of the great dome;
+  // walks from the porch to the front walk and from the small dome's terrace to it; stepping stones out to the oaks behind
+  {const wall=(P,Q)=>{const d=hypot(Q[0]-P[0],Q[1]-P[1]),m=max(1,Math.ceil(d/1.8));for(let i=0;i<m;i++){const a=[P[0]+(Q[0]-P[0])*i/m,P[1]+(Q[1]-P[1])*i/m],b=[P[0]+(Q[0]-P[0])*(i+1)/m,P[1]+(Q[1]-P[1])*(i+1)/m],c=[(a[0]+b[0])/2,(a[1]+b[1])/2],z=ground(c[0],c[1]),h=atan2(b[0]-a[0],b[1]-a[1]),Fw=K.frameAt([c[0],c[1],z],h),l=d/m/2+.03;
+     box(Fw,-.32,-l,-.5,.32,l,.55+.08*hsh(c[0],c[1]),mul([.70,.66,.58],.9+.2*hsh(c[1],c[0])),8,.9);box(Fw,-.36,-l,.55,.36,l,.66,[.62,.60,.54],8,.9)}};
+   wall(F(-3,-side*(w+5.5),0),F(L+2,-side*(w+5.5),0));wall(F(-4,side*(w+8.4),0),F(L+3,side*(w+8.4),0));
+   {let pv=null;for(let i=0;i<=10;i++){const t=OBSV.a-PI*.45+i/10*PI*.9,p=[G[0]+cos(t)*(HL.DR+5),G[1]+sin(t)*(HL.DR+5)];if(pv&&clearOf((pv[0]+p[0])/2,(pv[1]+p[1])/2,.3))wall(pv,p);pv=p}}
+   walk(F(L/2,side*(w+4.8),0),F(L/2,fv,0),2.6);
+   {const T0=[O0[0]+(F0[0]-O0[0])*.62,O0[1]+(F0[1]-O0[1])*.62];walk(T0,F(-5,fv,0),1.8)}
+   for(let i=0;i<7;i++){const p=F(L*.25+i*1.1,-side*(w+1.6+i*.75),0);const z=ground(p[0],p[1]);box(K.frameAt([p[0],p[1],z],hsh(i,3)*3),-.32,-.26,-.2,.32,.26,.07,[.66,.64,.58],8,.9)}}
   K.put();
   // coast live oaks framing the buildings: behind the hall, past the great dome, and two by the small dome away from the parking
   if(typeof TREES!=='undefined'){const spots=[F(1,-side*(w+11),0),F(L*.55,-side*(w+13),0),F(L+2,-side*(w+10),0),F(L+2*HL.DR+8,-side*4,0),F(L+2*HL.DR+6,side*8,0)];

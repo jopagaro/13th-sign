@@ -180,7 +180,7 @@ function country(){
  K.group({far:3600},()=>{for(const L of cells.values()){for(const [x,y,z,dn,r,,m] of L.map(t=>[...t,t.m]))if(!m)standIn(x,y,z,r*(1.55+.4*hsh(y,x)),r*(1.35+.45*hsh(x,y)),0,.8+.35*hsh(x,y));K.put()}});
  // fix-trees: blue-gum windbreaks along the farm road, a row of them on one side for a few hundred metres at a time, as on any Napa or Sonoma ranch
  if(typeof TREES!=='undefined')K.group({far:1600},()=>{let n=0;for(const p of ROADPTS){const s=p[5],seg=floor(s/360);if(p[6]===2||hsh(seg,7.7)>.34||round(s/4)%2)continue;const e=hsh(seg,3.1)<.5?-1:1,d=15+4*hsh(s,2.2),x=p[0]+p[3]*e*d,y=p[1]+p[4]*e*d;
-  if(keepOff(x,y)||vin(x,y)>.3)continue;ground(x,y);if(gNear<12)continue;TREES.eucalyptus(x,y,ground(x,y),26+14*hsh(s,5.5));if(++n%8===0)K.put()}});
+  if(keepOff(x,y)||vin(x,y)>.3)continue;ground(x,y);if(gNear<12)continue;(typeof stGum==='function'?stGum:TREES.eucalyptus)(x,y,ground(x,y),26+14*hsh(s,5.5));if(++n%8===0)K.put()}});
  country.trees=spots.length}
 // ----- the vines -----
 // leaves of late October: mostly gold, some rust, a little green left; a row's colour drifts slowly along it
@@ -189,7 +189,7 @@ const blockOf=(x,y)=>{const h=((floor((x-1.3)/62.4)*.7548776+floor(y/90)*.569840
 // w4-vineyard: less orange. The tint now only nudges the leaf picture (day.js picks the block's own leaf cells): crimson and rust for the red grapes,
 // warm gold for the white, a cooler green-gold for the late ones; older rows a little darker, the colour drifting along each row
 function leafCol(x,y){const n=vn(x*.021+1,y*.009),m=vn(x*.13,y*.05+3),b=blockOf(x,y),age=.86+.2*vn(floor((x-1.3)/62.4)*3.1,floor(y/90)*1.7);
- const o=b===0?[1.10,.60,.58]:b===2?[.84,.98,.80]:[1.00,.86,.66];const k=(.84+.24*n)*(.9+.18*m)*age;return [o[0]*k,o[1]*k,o[2]*k]}
+ const o=b===0?[1.10,.60,.58]:b===2?[.84,.98,.80]:[.96,.90,.64];const k=(.84+.24*n)*(.9+.18*m)*age;return [o[0]*k,o[1]*k,o[2]*k]}
 function vines(){if(typeof TAURUS_LAND!=='undefined')return vinesB();   // w4-vineyard: Taurus plants its blocks each its own way (vinesB); Sagittarius still the old north-south rows
  // which parts of each row lie near a road (built in full), further (one card), or far (the ground's pattern): [k, y0, y1, near]
  const lo=[1e9,1e9],hi=[-1e9,-1e9];for(const p of ROADPTS)if(p[6]===1){lo[0]=min(lo[0],p[0]);lo[1]=min(lo[1],p[1]);hi[0]=max(hi[0],p[0]);hi[1]=max(hi[1],p[1])}

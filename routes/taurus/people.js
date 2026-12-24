@@ -85,7 +85,7 @@ function drawPeople(t,S){
  const see=(p,far)=>{const e=sub(p,eye),d=hypot(...e);if(d>far||!S&&(dot(e,fwd)<-2||abs(dot(e,right))>dot(e,fwd)*16/9/focus+2))return 0;return d||.01};
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),d=see(o,S?min(70,S.half+14):170);if(!d)continue;
   const M=mm(tr(o),rz(-(H0+p.a))),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push([p.sitting?'dsit':'stand',0,1]);
-  RIDER.stand(p.model,M,NOAIR,{d:S?99:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});p.M=M}
+  ACT.stand(p,M,NOAIR,{d:S?99:d,shade:S&&S.p,moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});p.M=M}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  // Hank on his tractor in the vines, his head after the cars going by. As Eli comes up the road (Grant: "Wave.") he lifts his right hand off his knee and waves (castkit/race.py
  // t_hank: steer 0 is both hands on the wheel, -.5 and -1 the wave's two ends), and puts it back once the car has gone
  if(HANK.F&&RIDER.who.t_hank){const o=HANK.F(.337,-.505,.795),d=see(o,S?min(90,S.half+14):260);if(d){const M=mm(tr(o),rz(-HANK.a));let hd=null;

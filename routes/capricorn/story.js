@@ -282,7 +282,7 @@ function driveStep(r,h,a){
 function viewStep(r,h){W.vt+=h;const want={gas:r.v<W.vv-.5?1:0,brake:r.v>W.vv+1.5?1:0,left:0,right:0,boost:0};step0(r,h,want);r.end=0;hideRivals();
  r.x=ease(r.x,1.7,1.2,h);r.yaw=ease(r.yaw,0,2.5,h);clockRun(r.s);
  if(W.vt>5.2&&!W.gone){W.gone=1;if(STORY){Object.assign(STORY.S.join,{focus:[.5,.42],push:1.12,secs:3.5});STORY.S.goal()}}}
-const CITY=()=>{const e=at(M.end,0);return [e[0]+sin(.78)*3400,e[1]+cos(.78)*3400,40]};
+const CITY=()=>{const e=CAPHEAD.e,A=CAPHEAD.A;return [e[0]+A[0]*1500,e[1]+A[1]*1500,40]};   // w3-head: out along the shared head's bridge to the far shore (was ahead on the last straight's line)
 function viewCam(a){const q=sm(0,4.6,W.vt),p=at(r.s-mix(7,15,q),r.x*.5,0);p[2]=height(r.s)+mix(2.6,8.5,q);
  return {pos:lerp(a.pos,p,q),look:lerp(a.look,CITY(),sm(0,1,q*1.15)),f:mix(a.f,42,q)}}
 
@@ -389,7 +389,7 @@ function walkCam(){
    return {pos:W3(cs,cx,z),look:W3(m[0],m[1],1.38),f:40}}}
  W.tA=undefined;
  const A=W.camA,d=[cos(A),sin(A)];let D=run?4.6:3.9;
- for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOK(cs,cx))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*camK(2.14,1);D=W.camD;
+ for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(camOK(cs,cx))break}D=camEase(e,d,D,camOK,{v:e.v});   // motion-eli: eased in, not snapped (walker.js camEase)
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;
  return {pos:W3(cs,cx,1.85),look:W3(e.s+d[0]*2.2,e.x+d[1]*2.2,1.15),f:44}}
 // out of the car at the barrier: from the forecourt's side, the car and the gatehouse and Conrad by the post

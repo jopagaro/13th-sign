@@ -23,7 +23,7 @@ const PROBE=readFileSync(path.join(HERE,'probe.js'),'utf8');
 try{
  const {targetId}=await c('Target.createTarget',{url:'about:blank'});sid=(await c('Target.attachToTarget',{targetId,flatten:true})).sessionId;
  await c('Page.enable');await c('Runtime.enable');
- await c('Page.addScriptToEvaluateOnNewDocument',{source:CLOCK});
+ await c('Page.addScriptToEvaluateOnNewDocument',{source:CLOCK});if(process.env.SEED)await c('Page.addScriptToEvaluateOnNewDocument',{source:'{let s='+(+process.env.SEED)+';Math.random=()=>(s=(s*16807)%2147483647)/2147483647}'});
  for(const J of JOBS){const sz=J.size||[960,540];await c('Emulation.setDeviceMetricsOverride',{width:sz[0],height:sz[1],deviceScaleFactor:1,mobile:false});
   const OUT=path.join(OUTROOT,J.name);mkdirSync(OUT,{recursive:true});
   const [file,hash]=J.url.split('#');const [f2,qs]=file.split('?');
@@ -34,6 +34,8 @@ try{
   if(J.setup)console.log('setup',JSON.stringify(await e(J.setup)).slice(0,600));
   if(J.runFirst)await sleep(J.runFirst);
   if(J.setup2)console.log('setup2',JSON.stringify(await e(J.setup2)).slice(0,600));
+  if(J.evalJs){await e(readFileSync(path.join(HERE,'ov.js'),'utf8'));await e('__manual()');const r=await e(J.evalJs);writeFileSync(path.join(OUT,'eval.json'),typeof r==='string'?r:JSON.stringify(r));await e('__auto()');console.log('eval',J.name,String(r).slice(0,300));continue}
+  if(J.sweep){await e(readFileSync(path.join(HERE,'ov.js'),'utf8'));await e('__manual()');if(J.track)await e('window.__ovTrackOn=1;window.__BOX=typeof BOXES!=="undefined"?BOXES:[]');const r=await e(`JSON.stringify(__ovRun(${J.T},${J.sdt||1/30},${J.space??1.1}))`);writeFileSync(path.join(OUT,'ov.json'),typeof r==='string'?r:JSON.stringify(r));if(J.track)writeFileSync(path.join(OUT,'track.json'),await e('JSON.stringify({box:__BOX,f:window.__ovTrack||[]})'));await e('__auto()');console.log('swept',J.name,String(r).slice(0,200));if(logs.length)console.log(logs.splice(0).slice(0,6).join('\n'));continue}
   await e('__manual()');
   const dts=J.dts||[J.dt||1000/30],T=J.T*1000,keys=(J.keys||[]).slice().sort((a,b)=>a[0]-b[0]);let t=0,k=0,f=0,ki=0;const rows=[];let filmT=0;
   while(t<T){const dt=dts[f%dts.length];

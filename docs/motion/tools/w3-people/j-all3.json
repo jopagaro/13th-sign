@@ -1,0 +1,204 @@
+[
+{
+"name": "sw-bea-libra-B3",
+"url": "docs/motion/shots/build-orig/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-dinner-B3",
+"url": "docs/motion/shots/build-orig/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-bea-after-B3",
+"url": "docs/motion/shots/build-orig/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-bea-landing-B3",
+"url": "docs/motion/shots/build-orig/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-leaving-B3",
+"url": "docs/motion/shots/build-orig/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-B3",
+"url": "docs/motion/shots/build-orig/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-stairs-B3",
+"url": "docs/motion/shots/build-orig/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-cake-B3",
+"url": "docs/motion/shots/build-orig/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-obs-B3",
+"url": "docs/motion/shots/build-orig/observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-alt-B3",
+"url": "docs/motion/shots/build-orig/altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ast-B3",
+"url": "docs/motion/shots/build-orig/altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-B3",
+"url": "docs/motion/shots/build-orig/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-home-B3",
+"url": "docs/motion/shots/build-orig/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=going-home",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bst-B3",
+"url": "docs/motion/shots/build-orig/beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-libra-A3",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-dinner-A3",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-bea-after-A3",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-after",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-bea-landing-A3",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-landing",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bea-leaving-A3",
+"url": "docs/motion/shots/build/beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-A3",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-stairs-A3",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ely-cake-A3",
+"url": "docs/motion/shots/build/elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-cake",
+"wait": 2500,
+"T": 90,
+"sweep": true,
+"track": true
+},
+{
+"name": "sw-obs-A3",
+"url": "docs/motion/shots/build/observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=observatory",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-alt-A3",
+"url": "docs/motion/shots/build/altair/The-13th-Sign-Altair.html#alone&m=friday&s=altair",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-ast-A3",
+"url": "docs/motion/shots/build/altair-street/The-13th-Sign-Altair-Street.html#alone&m=friday&s=altair-street",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-A3",
+"url": "docs/motion/shots/build/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=siberia",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-sib-home-A3",
+"url": "docs/motion/shots/build/siberia/The-13th-Sign-Siberia.html#alone&m=friday&s=going-home",
+"wait": 2500,
+"T": 90,
+"sweep": true
+},
+{
+"name": "sw-bst-A3",
+"url": "docs/motion/shots/build/beaumont-street/The-13th-Sign-Beaumont-Street.html",
+"wait": 2500,
+"T": 90,
+"sweep": true
+}
+]

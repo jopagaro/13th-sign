@@ -28,6 +28,7 @@ const SC={
  cockpit:{T:'40',F:'150',cam:3,setup:'S.s=900;S.v=30;S.time=30;S.o.forEach((o,i)=>{o.s=S.s-200;o.v=30});',inp:'({gas:1})'},
  driver:{T:'40',F:'150',setup:'S.s=900;S.v=6;S.time=30;S.o.forEach((o,i)=>{o.s=S.s+5;o.x=S.x+3.2;o.v=6});FEEL.cam=(t,S)=>{const k=min(1,f0()/75);return [at(S.s+2.6-1.2*k,S.x+(k<.5?-.25:1.9),1.3-.2*k),at(S.s-.1,S.x-.2,.95),40,0,.02]};',inp:'({gas:1,left:f>60&&f<100?1:0})'},
  shift:{T:'40',F:'100',setup:'S.s=900;S.v=6;S.time=30;S.o.forEach((o,i)=>{o.s=S.s+5;o.x=S.x+3.2;o.v=6});FEEL.cam=(t,S)=>[at(S.s+1.45,S.x-.05,1.72),at(S.s-.35,S.x-.25,.72),46,0,.02];',inp:'({gas:1})'},
+ replay:{T:'60',F:'1500',setup:'S.s=finish-760;S.v=44;S.time=60;S.o.forEach((o,i)=>{o.s=S.s+10+i*6;o.x=-S.x*.8;o.v=43.5});',inp:'({gas:1,left:f%400>200&&f%400<230?.5:0})',replay:1},
  bump:{T:'40',F:'160',setup:'S.s=600;S.v=40;S.time=20;S.o.forEach((o,i)=>{o.s=S.s+1+i*30;o.x=S.x+2.4;o.v=40});',inp:'({gas:1,right:f>10&&f<50?1:0})'},
 };
 try{
@@ -50,6 +51,11 @@ try{
    paint(clock,S,${sc.cam??CAM});if(${shoot}&&window.LOGEND)console.log('END',f,S.end.toFixed(2),FEEL.resultAt(S.end).toFixed(2),RT.mode,!!S.park);return ${shoot}?__shot():null})()`);
   if(url)writeFileSync(path.join(OUT,`${label}-${scen}-${String(f+1).padStart(3,'0')}.jpg`),Buffer.from(url.split(',')[1],'base64'));
  }
+ if(sc.replay){const ok=await e('FEEL.replay.start(r)');console.log('replay start',ok,await e('JSON.stringify(FEEL.replay.on)'));
+  for(let f=0;f<(+process.env.RPF||2400)&&await e('FEEL.replay.on');f++){const shoot=f%EVERY===EVERY-1;
+   const url=await e(`(()=>{FEEL.replay.frame(1/60);return ${shoot}&&FEEL.replay.on?__shot():null})()`);
+   if(url)writeFileSync(path.join(OUT,`${label}-replayed-${String(f+1).padStart(4,'0')}.jpg`),Buffer.from(url.split(',')[1],'base64'))}
+  console.log('replay over',await e('JSON.stringify({on:FEEL.replay.on,can:FEEL.replay.can(r),end:r.end})'))}
  console.log(label,scen,'done',F,'frames',((Date.now()-t0)/F|0)+' ms/frame',await e('JSON.stringify({s:r.s|0,x:+r.x.toFixed(2),v:+r.v.toFixed(1),end:+r.end.toFixed(2),won:r.won,place:r.place})'));
  }
 }catch(x){console.log('ERR',x.message)}finally{clearTimeout(kill);proc.kill();await sleep(400);rmSync(prof,{recursive:true,force:true})}

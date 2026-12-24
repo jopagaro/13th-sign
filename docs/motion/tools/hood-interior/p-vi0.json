@@ -1,0 +1,77 @@
+[
+ {
+  "name": "vi0-door",
+  "url": "docs/motion/shots/build/vi0/routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,-2.3,-0.7),l=carPt(c,-0.2,0.15);window.__cam={P:[p[0],p[1],1.35],L:[l[0],l[1],0.62],f:50};return 1})()",
+  "steps": [
+   {
+    "at": 200,
+    "js": "(()=>{W.ph='walk';W.busy=true;W.dance=null;W.eli.hide=1;W.vera.hide=1;RDOOR.toL=1;return 1})()"
+   }
+  ],
+  "frames": 6,
+  "every": 400,
+  "tel": false
+ },
+ {
+  "name": "vi0-dash",
+  "url": "docs/motion/shots/build/vi0/routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,0.3,-0.5),l=carPt(c,-0.38,0.55);window.__cam={P:[p[0],p[1],1.1],L:[l[0],l[1],0.8],f:62};return 1})()",
+  "steps": [
+   {
+    "at": 200,
+    "js": "(()=>{W.ph='walk';W.busy=true;W.dance=null;W.eli.hide=1;W.vera.hide=1;RDOOR.toL=1;return 1})()"
+   }
+  ],
+  "frames": 6,
+  "every": 400,
+  "tel": false
+ },
+ {
+  "name": "vi0-seats",
+  "url": "docs/motion/shots/build/vi0/routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,-1.05,0.55),l=carPt(c,0.25,-0.65);window.__cam={P:[p[0],p[1],1.18],L:[l[0],l[1],0.62],f:58};return 1})()",
+  "steps": [
+   {
+    "at": 200,
+    "js": "(()=>{W.ph='walk';W.busy=true;W.dance=null;W.eli.hide=1;W.vera.hide=1;RDOOR.toL=1;return 1})()"
+   }
+  ],
+  "frames": 6,
+  "every": 400,
+  "tel": false
+ },
+ {
+  "name": "vi0-rear34",
+  "url": "docs/motion/shots/build/vi0/routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,-2.0,-2.3),l=carPt(c,-0.2,-0.2);window.__cam={P:[p[0],p[1],1.6],L:[l[0],l[1],0.75],f:44};return 1})()",
+  "steps": [
+   {
+    "at": 200,
+    "js": "(()=>{W.ph='walk';W.busy=true;W.dance=null;W.eli.hide=1;W.vera.hide=1;RDOOR.toL=1;return 1})()"
+   }
+  ],
+  "frames": 6,
+  "every": 400,
+  "tel": false
+ },
+ {
+  "name": "vi0-wheel",
+  "url": "docs/motion/shots/build/vi0/routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-dance",
+  "wait": 6000,
+  "setup": "(()=>{if(window.__fixed)return 'fixed';window.__fixed=1;const g=typeof cam0!=='undefined'&&typeof cam0==='function';const k=g?cam0:camera;const f=(p,l,fv,...r)=>{const C=window.__cam;if(!C)return k(p,l,fv,...r);const P=typeof C.P==='function'?C.P():at(...C.P),L=typeof C.L==='function'?C.L():at(...C.L);return k(P,L,C.f,0,.05)};if(g)cam0=f;else camera=f;return g?'cam0':'camera'})();(()=>{const c=carOf(),p=carPt(c,-0.62,-0.15),l=carPt(c,-0.33,0.45);window.__cam={P:[p[0],p[1],1.08],L:[l[0],l[1],0.82],f:55};return 1})()",
+  "steps": [
+   {
+    "at": 200,
+    "js": "(()=>{W.ph='walk';W.busy=true;W.dance=null;W.eli.hide=1;W.vera.hide=1;RDOOR.toL=1;return 1})()"
+   }
+  ],
+  "frames": 6,
+  "every": 400,
+  "tel": false
+ }
+]

@@ -436,20 +436,31 @@
   //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
   //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
   //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
-  //                                 window.ready is true and two frames have been drawn
+  //                                 window.ready is true, the frames come at an even pace (the first ones compile and upload) and the
+  //                                 scene's canvas shows a real picture (lit, not one flat colour); at the latest 5 s after ready
+  //   The held picture is the full-size canvas (JPEG .92), and it moves at most 2% (J.MAXPUSH): a bigger push enlarged it into a blur.
   //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false,
+    /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
+    canvases() {
+      if (!doc) return [];
+      const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+      // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+      const area = c => { const b = c.getBoundingClientRect(); return b.width * b.height; };
+      return cs.sort((a, c) => area(c) - area(a));   // sort is stable: of two as big, the first stays first
+    },
     app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
     /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
-    still() {
+    still(maxW, q) {
       if (!doc) return null;
       try {
-        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        const cs = J.canvases();
         if (!cs.length) return null;
-        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
-        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
-        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const main = cs[0], box = main.getBoundingClientRect();
+        // the canvas at its own size (it is drawn that big on screen), so the held picture is as sharp as the scene was
+        const w = Math.min(maxW || 2560, Math.max(main.width, Math.round(box.width)), Math.round(box.width * Math.max(1, Math.min(2, root.devicePixelRatio || 1)))), h = Math.round(w * box.height / box.width);
         const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
         g.drawImage(main, 0, 0, w, h);
         // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
@@ -457,17 +468,17 @@
         if (lit < 3) return null;
         for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
         g.globalAlpha = 1;
-        return o.toDataURL('image/jpeg', 0.86);
+        return o.toDataURL('image/jpeg', q || 0.92);
       } catch (err) { report(err); return null; }
     },
     /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
-    grab() {
+    grab(maxW, q) {
       return new Promise(res => {
         const raf = root.requestAnimationFrame; let n = 0, done = false;
         const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
-        if (!raf) { fin(J.still()); return; }
-        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
-        root.setTimeout(() => fin(J.still()), 500);
+        if (!raf) { fin(J.still(maxW, q)); return; }
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(maxW, q); if (v || ++n > 12) fin(v); } }); };
+        root.setTimeout(() => fin(J.still(maxW, q)), 500);
       });
     },
     /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
@@ -495,13 +506,14 @@
           app.postMessage({ go: new root.URL(url, root.location.href).href });
           // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
           const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
-          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
+          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + Math.min(J.push || 1.015, J.MAXPUSH) + ')'; });
           return Promise.resolve();
         } catch (err) { report(err); }
       }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
       return J.grab().then(img => {
-        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
-        env.go(url);
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
       });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
@@ -509,10 +521,37 @@
       const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
       const app = J.app();
       if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
-      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      ms = ms == null ? 300 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
       root.setTimeout(() => H.el.remove(), ms + 120);
     },
-    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+    /** Each tick on a page reached by a join: once ready, wait for an even pace (three frames under 60 ms), then for a real picture (watch). */
+    frame() {
+      if (!J.arriving || J.released || J.wait || root.ready !== true) return;
+      const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
+      if (!J.readyAt) J.readyAt = now;
+      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      if (now - J.readyAt > 5000) { J.release(); return; }
+      if (J.calm >= 3 && !J.watching) J.watch();
+    },
+    /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
+    lit() {
+      const main = J.canvases()[0]; if (!main) return true;
+      const c = J.lc || (J.lc = doc.createElement('canvas')); c.width = 24; c.height = 14;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 24, 14); g.drawImage(main, 0, 0, 24, 14);
+      const d = g.getImageData(0, 0, 24, 14).data; let on = 0, lo = 765, hi = 0;
+      for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; if (v > 30) on++; if (v < lo) lo = v; if (v > hi) hi = v; }
+      return on > 24 * 14 * 0.3 && hi - lo > 45;
+    },
+    /** Look at the scene after each frame callback until it shows a real picture, then let the held one go (at most 1.5 s of looking). */
+    watch() {
+      J.watching = true;
+      const raf = root.requestAnimationFrame, t0 = root.performance.now(); let done = false;
+      const fin = () => { if (done) return; done = true; if (root.requestAnimationFrame !== wrap) { /* someone wrapped it after us: leave theirs */ } else root.requestAnimationFrame = raf; J.release(); };
+      const wrap = function (cb) { return raf.call(root, t => { cb(t); if (done || J.released) return; let ok = false; try { ok = J.lit(); } catch (err) { ok = true; } if (ok || root.performance.now() - t0 > 1500) fin(); }); };
+      if (!raf) { J.release(); return; }
+      root.requestAnimationFrame = wrap;
+      root.setTimeout(fin, 2500);
+    }
   };
 
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */

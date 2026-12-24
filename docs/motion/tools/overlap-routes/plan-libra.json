@@ -1,0 +1,2 @@
+[{"name":"libra-steps","url":"/private/tmp/claude-501/s/562095880547/scratchpad/npc-before/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps","wait":2500,"frames":3600,"talk":45,"enter":90,"shoot":0,
+ "probe":"(()=>({ph:W.ph,t:+W.t.toFixed(1),talking:W.talking,go:PEOPLE_ON.filter(p=>p.go).map(p=>p.model)}))()","probeEvery":150}]

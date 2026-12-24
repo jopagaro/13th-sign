@@ -63,7 +63,7 @@ function drawPeople(t,air){
   const k=floor(o[0]*2)+','+floor(o[1]*2);if(p.lk!==k){p.lk=k;p.L=sceneInfo.lightAt(add(o,[0,0,1.1])).map(v=>min(2.6,v*1.5+.04))}   // (a little more than the stone gets: faces read at night)
   const q=sub(o,H),go=q[0]*sin(hh)+q[1]*cos(hh),off=q[0]*cos(hh)-q[1]*sin(hh),cone=lamps&&go>1?sm(1,5,go)*(1-sm(18,46,go))*exp(-((off/(2.3+.2*go))**2)):0;
   const M=mm(tr(o),rz(-(H0+p.a))),mv=[];for(const k in p.w)if(p.w[k]>.01)mv.push([k,p.ph[k]||0,p.w[k]]);if(!mv.length)mv.push(['stand',0,1]);
-  RIDER.stand(p.model,M,air,{d,near:7,six:p.L,beam:[...H,.85*cone],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}
+  ACT.stand(p,M,air,{d,near:7,six:p.L,beam:[...H,.85*cone],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink})}   // motion-acting: gestures, nods, glances, weight shift, reach (people/acting.js)
  gl.bindVertexArray(null)}
 
 // ----- the Porsche's driver's door -----
@@ -97,7 +97,7 @@ function rigDoors(){if(!ROOFED||!DOOR3D.red)return;const o=pts[11],C=anyOpen(RDO
 // in and out: the player's car as the walkers reckon it
 function carOf(){return {s:r.s,x:r.x,a:r.yaw,ah:r.yaw+heading(r.s)-H0,D:RDOOR,kind:'e911'}}
 const carPt=(c,lx,ly)=>[c.s+ly*cos(c.a)-lx*sin(c.a),c.x+ly*sin(c.a)+lx*cos(c.a)];
-const INOUT={e911:{stand:[-1.2,-.25],seat:[-.36,.1,-.2]}};
+const INOUT={e911:{stand:[-1.2,-.25],seat:[-.338,.167,-.125]}};
 // motion-entry: one thing after another instead of a spin while sliding (as ../leo/doors.js): in, the back turned to the seat on the feet (the
 // turn steps: npcLegs), back and down into it, the legs swung in; out (k 1 to .25): legs out, up, left in the gap facing out. R.until holds the
 // ride at its start until the door is far enough open. doorWait: where to stand while a door swings (behind its sweep), doorHandle: its handle

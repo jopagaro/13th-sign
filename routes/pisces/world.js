@@ -33,7 +33,7 @@ let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/42
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
 // Going Home's line (its world.js, word for word): bends, heights, and the place of every metre. Only s >= JB is used.
-const GH=(()=>{
+const GH_=(()=>{
  const rs=-160,turns=[[110,250,.2],[290,430,-.2],[600,930,-1.5708],[2200,2430,.8],[2520,2740,-.55],[2860,3040,.5],
   [3090,3230,-.62],[3250,3410,.78],[3470,3572,2.72],[3640,3780,-.52],[3810,3950,.46],[4040,4146,-2.84],
   [4220,4360,.56],[4385,4520,-.62],[4640,4742,2.62],[4820,4980,-.72],[5020,5200,.52],[5230,5400,-.46],[5522,5662,.5934],[5682,5802,-.384]];
@@ -44,6 +44,7 @@ const GH=(()=>{
  const tb=(T,s)=>{let u=clamp(s-rs+4,0,T.length-1.001),i=floor(u);return mix(T[i],T[i+1],u-i)},H=s=>tb(hd,s),Z=s=>tb(hz,s);
  const P=[];{let tx=0,ty=rs;for(let j=rs;j<=trackEnd;j++){P.push([tx,ty,Z(j)]);let h=H(j+.5);tx+=sin(h);ty+=cos(h)}let o=P[-rs].slice();for(let p of P){p[0]-=o[0];p[1]-=o[1]}}
  return {H,Z,P:s=>P[clamp(round(s)-rs,0,P.length-1)]}})();
+const GH=lwhRelay(GH_);   // w3-head: with the shared Ascension Head's way through in it, from 2200 to 2760 (head.js)
 // the new legs: headings and heights a metre at a time, forward from the summit
 const LEGS={},FH=[],FZ=[];
 {const R=PI/180,MZ=MTN.at(MTN.len-MTNDOWN)[2]-7.5;   // Conrad's road is let down so that the fog bank runs out at the docks' height
@@ -75,7 +76,9 @@ const FL=FH.length,roadStart=JB-FL;              // FH[i] is s = roadStart + i; 
 for(const k in LEGS){LEGS[k].a+=roadStart;LEGS[k].b+=roadStart}
 const S0=LEGS.top.a;                              // the start line: the observatory's gate
 // Section marks, metres along the road. Going Home's own (gate: the Academy gates; lodge: the Lodge Gate, campus (0, -57)) and this page's
-const M={ramp:520,deck:1090,towerA:1250,towerB:2010,land:2170,toll:2226,tun1:[2480,2760],tun2:[2850,3050],pass:3050,gate:5480,lodge:5880,
+// w3-head: the deck is Keep Up's from 930 (its 6170) to 2220 (its 4880), its towers at 1200 and 1950; land: where this page's own road begins again,
+// at the end of the piece's old bore (LWH.A); no toll plaza; the first tunnel from the 1911 portal (was deck 1090, towers 1250, 2010, land 2170, toll 2226, tunnel 2480)
+const M={ramp:520,deck:LWH.deck,towerA:LWH.s0-(5900-4872),towerB:LWH.s0-(5150-4872),land:LWH.A,toll:-1e4,tun1:[LWH.A-46,2760],tun2:[2850,3050],pass:3050,gate:5480,lodge:5880,
  top:LEGS.mtn.a,fog:LEGS.fog.a,j1:(LEGS.fog.a+LEGS.fog.b)/2,docks:LEGS.docks.a,shed:LEGS.shed.a,j2:(LEGS.shed.a+LEGS.shed.b)/2,water:LEGS.water.a,
  tunnel:LEGS.tunnel.a,j3:(LEGS.tunnel.a+LEGS.tunnel.b)/2,coast:LEGS.coast.a,sea:LEGS.sea.a,j5:2620};
 const inTunnel=s=>s>=M.tun1[0]&&s<M.tun1[1]||s>=M.tun2[0]&&s<M.tun2[1]||s>=LEGS.tunnel.a+20&&s<LEGS.tunnel.b-30;
@@ -89,11 +92,13 @@ const heading=s=>tab(hd,s),height=s=>tab(hz,s);
 const grade=s=>(height(s+1)-height(s-1))*.5;
 {const back=[];let p=GH.P(JB);for(let j=JB;j>roadStart;j--){back.push([p[0],p[1],height(j)]);const h=heading(j-.5);p=[p[0]-sin(h),p[1]-cos(h)]}back.push([p[0],p[1],height(roadStart)]);
  for(let i=back.length-1;i>0;i--)track.push(back[i]);for(let j=JB;j<=trackEnd;j++){const q=GH.P(j);track.push([q[0],q[1],height(j)])}}
+lwhPlace();LWH.out=lwhOut();   // w3-head: the shared head on the line's deck end; where the line leaves its land
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan(grade(s)))));
 // How far the car's centre may go, and where the paved surface ends: street, approach, four-lane deck, two-lane pass, drive, lane.
-const ghLimit=table([[-400,6],[500,6],[590,4.1],[980,4.1],[1085,7.4],[2180,7.4],[2330,4.61],[5881,4.61],[5884,14],[6300,14]]);
-const ghWide=table([[-400,7.4],[500,7.4],[590,5.35],[980,5.35],[1085,8.65],[2180,8.65],[2330,6.2],[5852,6.2],[5870,11.2],[6300,11.2]]);   // the lane widens to the Lodge Gate apron, as Keep Up's does
+const ghLimit=table([[-400,6],[500,6],[590,4.1],[900,4.1],[960,6.6],[LWH.s0,6.6],[LWH.s0+34,2.8],[LWH.A,2.7],[LWH.A+40,4.61],   // w3-head: the shared head (round the island, the old road's cutting and bore)
+ [5881,4.61],[5884,14],[6300,14]]);
+const ghWide=table([[-400,7.4],[500,7.4],[590,5.35],[900,5.35],[960,7.6],[LWH.s0,7.6],[LWH.s0+34,4.15],[LWH.A,4.15],[LWH.A+40,6.2],[5852,6.2],[5870,11.2],[6300,11.2]]);   // the lane widens to the Lodge Gate apron, as Keep Up's does
 // the new legs: the paved half width and the half the car may use, by leg, eased over 40 m where one becomes the next
 const upMtn=s=>MTN.len-(s-LEGS.mtn.a);          // a metre of the descent as a metre of Conrad's climb (../capricorn/mountain.js counts up from his barrier)
 const LEGW={pre:[4.2,3.4],top:[4.2,3.4],fog:[5.2,4.3],docks:[7.4,6],shed:[5.6,4.7],water:[7.4,6],tunnel:[6.2,4.61],coast:[5.4,4.5],sea:[6.0,4.8]};
@@ -115,7 +120,7 @@ const ROUTE={id:'pisces',title:'THE LONG WAY HOME',place:'Conrad\u2019s Mountain
  cars:[{driver:'eliday'}],walkers:[{driver:'v_alexander'},{driver:'w_coralie'},{driver:'v_grant'},{driver:'w_pemtux'},{driver:'f_m1'},{driver:'f_m2'},{driver:'f_m3'},{driver:'f_w1'},{driver:'f_w2'},{driver:'f_w3'},{driver:'f_altairdoor'}],
  props:[{mesh:'tourer'}],   // the Jaguar at the Lodge Gate (../../opening/monday.js JAG)
  rider:true,escorts:[{name:'Vera',kind:'bike'},{name:'Gemma',kind:'bike',mesh:'r1'},{name:'Theo',kind:'bike',mesh:'cbr'}],
- checkpoints:[M.j1,M.j2,M.j3,JB,M.j5],tunnels:[[LEGS.tunnel.a+20,LEGS.tunnel.b-30],[2480,2760],[2850,3050]],
+ checkpoints:[M.j1,M.j2,M.j3,JB,M.j5],tunnels:[[LEGS.tunnel.a+20,LEGS.tunnel.b-30],[LWH.A-46,2760],[2850,3050]],
  sections:[[S0,'Conrad\u2019s Mountain'],[M.j1,'The Docks'],[M.j2,'The Waterfront'],[M.j3,'Ocean Beach'],[JB,'Ascension Bridge'],[M.j5,'Blackwood Pass'],[FINISH-560,'Redwood Academy']],
  air:s=>airAt(s),sky:'night'};
 // The campus (../../docs/CAMPUS.md: x east, y north, z up, metres from the armillary sphere in the quad) on this road: the Lodge Gate (0, -57) at M.lodge,
@@ -137,11 +142,12 @@ function nearRoad(x,y){let b=1e9,k=0;for(let i=0;i<spine.length;i++){const p=spi
  return [hypot(x-c[0],y-c[1]),s,e<0?-1:1]}
 const cutReach=x=>4+clamp((abs(x)-8)*2.6,0,62);
 // The ridge the two bores go through: metres above the road, with a V-shaped cutting at every portal and a ravine between them
-function ridge(s,x){const a=abs(x),[A,B]=M.tun1,[C,D]=M.tun2;let d=max(min(s-A,B-s),min(s-C,D-s))+cutReach(x);
+function ridge(s,x){const a=abs(x),[A,B]=M.tun1,[C,D]=M.tun2;let d=max(min(LWH.ridge?B-s:s-A,B-s),min(s-C,D-s))+cutReach(x);   // w3-head: no mouth at the head's end (LWH.ridge)
  if(d<=0)return 0;
  let n=(vn(s*.045+7,x*.045)-.5)*20+(vn(s*.16,x*.16+3)-.5)*6,crag=(vn(s*.43+1,x*.43)-.5)*3.4;
  return max(0,(10*(1-exp(-d/3.5))+50*sin(min(d,105)/105*PI/2))*(1-.8*sm(110,230,a))+n*sm(5,28,d)+crag*sm(1,6,d)*sm(8.5,11,a+max(0,d-9)))}
-function ground(x,y,rough=1){
+function ground(x,y,rough=1){return lwhGround(x,y,ground0(x,y,rough))}   // w3-head: none under the shared head's land, up to it at its edges
+function ground0(x,y,rough=1){
  const [d,s,e]=nearRoad(x,y);let r=0,w=0;
  for(let i=0;i<spine.length;i+=2){const p=spine[i],q=1/((p[0]-x)**2+(p[1]-y)**2+30)**1.6;if(p.r===undefined)p.r=p[2]-plane(p[0],p[1]);r+=p.r*q;w+=q}
  const c=at(s),zr=c[2],W=roadWide(s),base=plane(x,y);
@@ -411,7 +417,7 @@ function buildRoad(){
   put(s0<JB?(legOf(s0)==='water'||legOf(s0)==='coast'?900:420):s0<1000?420:s0<2300?1500:420)}
  ZONE=ZN.back;const b0=beacons.length,k0=banks.length,dd=dots.length;
  {const own=track.splice(0,track.length);for(let j=-160;j<1300-160;j++)track.push(GH.P(j));try{city(K)}finally{track.splice(0,track.length,...own)}}
- bridge(K);put(5000);step('bridge');
+ lwhBuild(K);put(400);step('head');   // w3-head: the shared Ascension Head and bridge (was Going Home's old bridge(K))
  mountain(K);step('mountain');
  landmarksAlong(K);step('pass and school');
  for(let i=b0;i<beacons.length;i++)beacons[i].zone=beacons[i].zone||ZN.back;for(let i=k0;i<banks.length;i++)banks[i].zone=banks[i].zone||ZN.back;
@@ -425,9 +431,9 @@ function roadside(K,s){
  const steel=[.43,.47,.515],ash=[.135,.14,.16];
  // co carries the limit and the paved half width to the shader
  const R=(x0,x1)=>{const P=[[s,x0*W,L,W],[s,x1*W,L,W],[b,x1*W2,L2,W2],[b,x0*W2,L2,W2]];for(const i of [0,1,2,0,2,3]){const [t,x,l,w]=P[i];K.raw(at(t,x),x,t,[l,0,w],1)}};
- if(s<M.lodge){R(-1,0);R(0,1)}   // past the Lodge Gate the car park is school.js's
+ if(s<M.lodge&&!lwhOn(s)){R(-1,0);R(0,1)}   // w3-head: not on the shared head's deck and way through   // past the Lodge Gate the car park is school.js's
  if(s<JB){legSide(K,s);return}                        // the new legs: legs.js
- const sec=s<M.ramp?'street':s<M.deck?'ramp':s<M.land?'deck':s<2330?'toll':inTunnel(s)?'bore':s<M.tun2[1]?'cut':s<5440?'pass':'drive';
+ const sec=lwhOn(s)?'head':s<M.ramp?'street':s<M.deck?'ramp':s<M.land?'deck':s<2330?'toll':inTunnel(s)?'bore':s<M.tun2[1]?'cut':s<5440?'pass':'drive';
  for(const e of [-1,1]){
   const E=(t,x,z=0)=>at(t,e*x,z);
   if(sec==='street'){
@@ -446,7 +452,7 @@ function roadside(K,s){
    if(s%4===0&&!gasSide(s,e))K.rail(s,e,W-.57)
   }
   // cat's eyes and reflector posts
-  if(s>540&&s<5470&&s%8===0){if(e>0)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
+  if(s>540&&s<5470&&s%8===0&&sec!=='head'){if(e>0)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
    const p=E(s,L+.15,.02);q(p,add(p,[.075,0,0]),add(p,[.075,.08,.023]),add(p,[0,.08,.023]),[.78,.78,.71],7)}
  }
  if(sec==='bore')boreRing(K,s);
@@ -457,7 +463,7 @@ function roadside(K,s){
    if(sec==='street')K.lamp(s,e*(W+.75),7.6,-1.9*e,S,42);
    else if(sec==='ramp'&&e===(s%72?1:-1))K.lamp(s,e*(W+.05),8.2,-1.5*e,S,44,.9);
    else if(sec==='deck')K.lamp(s,e*(W+.35),8.4,-2*e,ice,38);
-   else if((sec==='toll'||s<2470&&s>2170)&&e>0)K.lamp(s,e*(W+.1),7.8,-1.6*e,S,40);
+   else if((sec==='toll'||s<2470&&s>2170&&sec!=='head')&&e>0)K.lamp(s,e*(W+.1),7.8,-1.6*e,S,40);
   }}
 }
 // ---------- every frame ----------
@@ -526,8 +532,9 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const inside=inTunnel(s)&&!testFree;
  for(const c of chunks){if(!shown(c,s))continue;const to=sub(c.c,eye),d=hypot(...to);if(d-c.r>c.view||d>c.r&&dot(to,fwd)<-c.r)continue;if(inside&&c.view>2000)continue;
   gl.bindVertexArray(c.vao);gl.drawArrays(gl.TRIANGLES,0,c.n)}
- if(!inside&&typeof FARWORLD==='object')FARWORLD.page('pisces',{skip:{bridge:1},light:{preset:'night',hazeA:fogc,hazeS:fogc,night:1-sm(.35,.9,L.day)}});   // w3-farworld: the one far world (routes/shared/farworld.js); the bridge near is the page's own
+ if(!inside&&typeof FARWORLD==='object')FARWORLD.page('pisces',{skip:{bridge:1},frame:LWH.frame,light:{preset:'night',hazeA:fogc,hazeS:fogc,night:1-sm(.35,.9,L.day)}});   // w3-farworld: the one far world (routes/shared/farworld.js); the bridge near is the page's own
  gl.bindVertexArray(null);
+ lwhDraw(s,x,yaw,t,L,on*(1-.82*sm(423,437,L.t)));   // w3-head: the shared Ascension Head and bridge, in the dawn
  drawParked(s,t);drawDots(s,tnl,L);drawBanks(s,t,fogc,tnl)
 }
 let testFree=false;

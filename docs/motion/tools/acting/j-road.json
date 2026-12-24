@@ -1,0 +1,106 @@
+[
+{
+"name": "virgo-close2",
+"url": "docs/motion/shots/build/before-virgo.html#alone&m=saturday&s=virgo-kerb",
+"when": "before",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "W.talking===true",
+"maxWarm": 3000,
+"n": 210,
+"keyEvery": 70,
+"cam": "__track(W.vera,-.55,2.5,1.15,40,1.0)"
+},
+{
+"name": "virgo-close2",
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-kerb",
+"when": "after",
+"wait": 3000,
+"setup": "(()=>{if(window.__inst)return 1;window.__inst=1;const real=cam0;cam0=(p,l,f,b,n)=>window.__cam?real(__cam.pos,__cam.look,__cam.f,0,.1):real(p,l,f,b,n);\nwindow.__track=(p,th,d,h,f,lz)=>{if(!p)return 0;const P=q=>posOf(Object.assign({},p,q)),o=P({}),a=p.a,F=P({s:p.s+Math.cos(a)*.1,x:p.x+Math.sin(a)*.1}).map((v,i)=>(v-o[i])*10),R=P({s:p.s-Math.sin(a)*.1,x:p.x+Math.cos(a)*.1}).map((v,i)=>(v-o[i])*10);\n const e=[0,1,2].map(i=>o[i]+F[i]*d*Math.cos(th)+R[i]*d*Math.sin(th)+(i==2?h:0));window.__cam={pos:e,look:[o[0],o[1],o[2]+(lz??.9)],f:f||40};return 1};\nwindow.__fix=(p,th,d,h,f,lz)=>{__track(p,th,d,h,f,lz);const c=window.__cam;window.__cam={pos:c.pos.slice(),look:c.look.slice(),f:c.f};window.__hold=window.__cam;return 1};\nwindow.__ps=()=>PEOPLE_ON.filter(p=>!p.hide).map(p=>[p.model,+p.s.toFixed(2),+p.x.toFixed(2),+p.a.toFixed(2),+p.v.toFixed(2),p.go?p.go.pts.length:0,p.want,p.talk?1:0]);\nreturn 1})()",
+"until": "W.talking===true",
+"maxWarm": 3000,
+"n": 210,
+"keyEvery": 70,
+"cam": "__track(W.vera,-.55,2.5,1.15,40,1.0)"
+},
+{
+"name": "libra-steps",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-steps",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "leo-plaza",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-plaza",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "scorpio",
+"url": "docs/motion/shots/build/before-scorpio.html#alone&m=saturday&s=scorpio-orpheus",
+"when": "before",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 1500,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "scorpio",
+"url": "routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio-orpheus",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 1500,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "capricorn",
+"url": "docs/motion/shots/build/before-capricorn.html#alone&m=sunday&s=capricorn-gate",
+"when": "before",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 1500,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "capricorn",
+"url": "routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 1500,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "rivalry",
+"url": "routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-terms",
+"when": "before",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+},
+{
+"name": "rivalry",
+"url": "docs/motion/shots/build/after-rivalry.html#alone&m=sunday&s=rivalry-terms",
+"when": "after",
+"wait": 3000,
+"until": "(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+"maxWarm": 2400,
+"n": 240,
+"keyEvery": 80
+}
+]

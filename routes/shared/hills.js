@@ -49,7 +49,8 @@ vec3 hlSurf(vec3 w,inout vec3 N,vec4 co,float d,vec3 sd){
  straw=mix(straw,vec3(.17,.13,.065),smoothstep(.62,.88,hln(p*.0075+5.))*.30);
  straw*=mix(1.,.82+.36*n3,fn);
  // cattle trails: thin lines along the contours of the slopes, close by only
- float trl=smoothstep(.90,.985,sin(w.z*2.4+n2*7.+n3*1.5))*smoothstep(.05,.25,slope)*smoothstep(1.4,.35,px);straw=mix(straw,vec3(.30,.22,.13),trl*.55);
+ // (w3-mountain: sparse, broken into lengths, faint, and gone by ~40 m from the eye; they read as contour stripes over every hill)
+ float trl=smoothstep(.93,.99,sin(w.z*2.4+n2*7.+n3*1.5))*smoothstep(.05,.25,slope)*smoothstep(1.4,.35,px)*smoothstep(.58,.74,hln(p*.045+vec2(w.z*.11,3.)))*smoothstep(.45,.65,hln(p*.006+11.))*smoothstep(40.,14.,d);straw=mix(straw,vec3(.30,.22,.13),trl*.30);
  // chaparral: dusky olive and grey-brown, mottled with the bare ground between the bushes
  float cm=smoothstep(.36,.60,co.g+(hlf(p*.028+9.)-.5)*.75);
  vec3 chp=mix(vec3(.050,.055,.032),vec3(.120,.108,.066),mix(.5,n3,fm))*mix(1.,.75+.5*n4,fn);chp=mix(chp,straw*.8,smoothstep(.55,.85,n4)*.35*fn);

@@ -1,0 +1,39 @@
+sw-alt             moving contacts   0 ->   0 | worst   0.0 ->   0.0 cm | depth x time   0.00 ->   0.00 m.s | standing-only 1
+sw-ast             moving contacts   0 ->   0 | worst   0.0 ->   0.0 cm | depth x time   0.00 ->   0.00 m.s | standing-only 2
+sw-bea-after       moving contacts  58 ->  22 | worst  82.7 ->  82.9 cm | depth x time  25.43 ->  11.62 m.s | standing-only 17
+sw-bea-dinner      moving contacts  89 ->  25 | worst  54.9 ->  48.8 cm | depth x time  51.53 ->  18.08 m.s | standing-only 5
+sw-bea-landing     moving contacts   6 ->   4 | worst  45.6 ->  36.5 cm | depth x time   4.91 ->   3.00 m.s | standing-only 15
+sw-bea-leaving     moving contacts   7 ->   5 | worst  45.6 ->  38.3 cm | depth x time   6.19 ->   3.47 m.s | standing-only 13
+sw-bea-libra       moving contacts   8 ->   6 | worst  37.1 ->  30.5 cm | depth x time  10.31 ->   4.04 m.s | standing-only 7
+sw-bst             moving contacts   0 ->   0 | worst   0.0 ->   0.0 cm | depth x time   0.00 ->   0.00 m.s | standing-only 0
+sw-ely             moving contacts   2 ->   0 | worst  39.4 ->   0.0 cm | depth x time   1.59 ->   0.00 m.s | standing-only 2
+sw-ely-cake        moving contacts  44 ->  15 | worst  66.6 ->  66.3 cm | depth x time  16.20 ->   7.43 m.s | standing-only 1
+sw-ely-stairs      moving contacts   1 ->   0 | worst  39.4 ->   0.0 cm | depth x time   1.56 ->   0.00 m.s | standing-only 1
+sw-obs             moving contacts   2 ->   2 | worst  88.0 ->  88.0 cm | depth x time   3.46 ->   3.58 m.s | standing-only 1
+sw-sib             moving contacts   1 ->   1 | worst  10.0 ->  10.0 cm | depth x time   0.70 ->   0.70 m.s | standing-only 1
+sw-sib-home        moving contacts   1 ->   1 | worst  10.0 ->  10.0 cm | depth x time   0.70 ->   0.70 m.s | standing-only 1
+TOTAL moving contacts 219 -> 81 | depth x time 122.6 -> 52.6 m.s | worst 88 -> 88 cm | standing-only overlaps (marks) 66 -> 67
+
+RANKED (before; after)
+| obs | observatory | marina / box9 [10.75,-18.05,15.05,-16.35] | furniture |   88 cm   2.8 s |   88 cm   2.9 s | at 0.57 pos [11.4, -16.98, None, None]
+| bea-after | libra-after | thayer / box34 [8.47,10.40,9.63,14.00] | furniture |   83 cm   1.9 s |   83 cm   6.8 s | at 0.93 pos [9.05, 12.9, None, None]
+| bea-dinner | libra-dinner | alexander / bianca | person |   49 cm   4.7 s |   30 cm   4.3 s | at 7.53 pos [7.33, 11.91, 7.32, 11.9]
+| bea-dinner | libra-dinner | tripp / odette | person |   49 cm   8.0 s |   18 cm   1.4 s | at 11.07 pos [8.58, 10.02, 8.58, 10.03]
+| bea-dinner | libra-dinner | coralie / philippe | person |   49 cm   5.9 s | none | at 2.9 pos [6.89, 12.78, 6.89, 12.79]
+| bea-dinner | libra-dinner | kingsley / ellery | person | none |   49 cm  20.8 s | at 78.8 pos [-0.21, 18, -0.2, 18]
+| bea-dinner | libra-dinner | grant / bianca | person |   48 cm   6.6 s |   32 cm   1.5 s | at 4.87 pos [7.35, 10.06, 7.34, 10.06]
+| bea-after | libra-after | thayer / w1 | person |   47 cm   4.5 s | none | at 71.47 pos [-1.49, 9.95, -1.46, 9.97]
+| bea-dinner | libra-dinner | pembroke / thayer | person |   47 cm   7.4 s | none | at 3.03 pos [-0.36, 15.41, -0.37, 15.38]
+| bea-landing | libra-landing | thayer / w1 | person |   46 cm   5.6 s | none | at 71.97 pos [-1.5, 9.95, -1.46, 9.97]
+| bea-leaving | libra-leaving | thayer / w1 | person |   46 cm   5.6 s | none | at 71.9 pos [-1.5, 9.95, -1.46, 9.97]
+| bea-dinner | libra-dinner | grant / alexander | person |   45 cm   5.9 s |   20 cm   1.6 s | at 4.57 pos [7.35, 10.06, 7.37, 10.02]
+| ely | elysium | w1 / box26 [-6.13,9.58,-5.53,10.18] | furniture |   39 cm   4.0 s | none | at 54.17 pos [-5.98, 9.72, None, None]
+| ely-stairs | elysium-stairs | w1 / box26 [-6.13,9.58,-5.53,10.18] | furniture |   39 cm   4.0 s | none | at 54.3 pos [-5.98, 9.72, None, None]
+| bea-after | libra-after | tripp / kingsley | person |   38 cm  10.2 s | none | at 9.07 pos [3.58, 6.76, 3.61, 6.65]
+| bea-after | libra-after | gemma / box18 [-0.08,16.01,0.74,16.89] | furniture |   63 cm   1.8 s | none | at 4 pos [0.35, 16.51, None, None]
+| bea-libra | libra | bianca / w2 | person |   37 cm   8.5 s |   29 cm   4.7 s | at 12.97 pos [5, 12.3, 4.87, 12.32]
+| bea-after | libra-after | fitz / bianca | person |   36 cm   3.0 s | none | at 2.3 pos [6.83, 12.38, 6.97, 12.4]
+| bea-leaving | libra-leaving | grant / w1 | person |   34 cm   3.8 s |   28 cm   1.4 s | at 41.7 pos [0.9, 9.35, 0.92, 9.51]
+| bea-libra | libra | grant / w2 | person |   34 cm   7.9 s | none | at 78.03 pos [5.35, 14.7, 5.19, 14.72]
+| obs | observatory | marina / box10 [7.45,-18.05,11.75,-16.35] | furniture |   88 cm   1.1 s |   88 cm   1.2 s | at 0 pos [10.95, -16.98, None, None]
+| ely-cake | elysium-cake | w1 / box26 [-6.13,9.58,-5.53,10.18] | furniture |   39 cm   2.5 s | none | at 59.13 pos [-5.98, 9.75, None, None]

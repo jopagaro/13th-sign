@@ -91,6 +91,19 @@ function domeSheet(rad,out,m){const R0=RD+(out?WT+.05:0),zc=DCZ,DSx=DS+(out?WT*.
 domeSheet(0,1,WHITEW);
 // the slit's two sides, and the shutter's edge standing proud of the dome outside
 for(const s of [-1,1]){const pts=[];for(let i=0;i<=30;i++){const q=mix(SLB,sqrt(RD*RD-SLW*SLW),i/30),x=SL[0]*s*SLW+SD[0]*q,y=SL[1]*s*SLW+SD[1]*q;pts.push([x,y,DCZ+sqrt(max(0,DS*DS-SLW*SLW-q*q))+.34])}tube(pts,.11,WHITEW,{sides:6})}
+// w3-mountain (polish): the dome's plates are ribbed: twenty-four meridians in relief, stopped either side of the open slit
+{const R0=RD+WT+.05,DSx=DS+WT*.9;for(let i=0;i<24;i++){const a=i/24*2*PI,c=[cos(a),sin(a)];let pts=[];
+  const flush=()=>{if(pts.length>1)tube(pts,.035,WHITEW,{sides:4});pts=[]};
+  for(let j=0;j<=18;j++){const r=R0*(1-j/18*.985),x=c[0]*r,y=c[1]*r,l=x*SL[0]+y*SL[1],q=x*SD[0]+y*SD[1];if(abs(l)<SLW+.18&&q>SLB-.2){flush();continue}
+   pts.push([x*1.004,y*1.004,DCZ+sqrt(max(0,DSx*DSx-r*r))+.03])}flush()}
+ // a catwalk ring round the drum's head with an iron rail, as the hall's great dome has
+ annul(R0,R0+.75,0,2*PI,WALLH+.08,IRON,96);{const N=72,pts=[],pts2=[];for(let i=0;i<=N;i++){const a=i/N*2*PI;pts.push(pol(R0+.7,a,WALLH+1.0));pts2.push(pol(R0+.7,a,WALLH+.55));if(i%3===0&&i<N)tube([pol(R0+.7,a,WALLH+.08),pol(R0+.7,a,WALLH+1.0)],.016,IRON,{sides:4})}tube(pts,.024,IRON,{sides:5});tube(pts2,.014,IRON,{sides:4})}}
+// the red window framed in stone, an arched head over it
+{const a=AWIN,r=RD+WT+.06,hw=WINW/2/r,pts=[];for(let i=0;i<=10;i++){const t=i/10*PI,b=a+cos(t)*(hw+.06/r);pts.push(pol(r,b,2.0+sin(t)*.32))}tube(pts,.06,STONE,{sides:5});
+ for(const s of [-1,1])tube([pol(r,a+s*(hw+.06/r),1.08),pol(r,a+s*(hw+.06/r),2.0)],.06,STONE,{sides:5});tube([pol(r+.04,a-hw-.1/r,1.1),pol(r+.04,a+hw+.1/r,1.1)],.08,STONE,{sides:4})}
+// three lamp standards round the terrace's edge, low and warm, for the walk round to the rail (the kit's lamp: a light, a glow)
+for(const deg of [150,300,20]){const a=deg*D2R;if(abs(angd0(a,AD))<.4)continue;const b=pol(RT-.45,a,0),t=pol(RT-.45,a,2.6);tube([b,t],.045,IRON,{sides:6});
+ lathe(t[0],t[1],[[.0,2.62],[.13,2.66],[.11,2.95],[.0,3.05]],LIT,{seg:8});lathe(t[0],t[1],[[.0,3.0],[.17,3.04],[.0,3.18]],IRON,{seg:8});lamp([t[0],t[1],2.8],1.1,WARM,{p:[t[0],t[1],2.82],r:.36},0,8)}
 // the door: a steel frame; the leaf is drawn with the room (it opens inward); over it a lamp in a cage
 {const p=pol(RD+WT+.02,AD),t=[-sin(AD),cos(AD)];for(const s of [-1,1]){const q=[p[0]+t[0]*s*(DOORW/2+.06),p[1]+t[1]*s*(DOORW/2+.06)];bx(q[0]-.06,q[1]-.06,0,q[0]+.06,q[1]+.06,DOORH+.08,IRON,0)}
  const q=pol(RD+WT+.18,AD,DOORH+.38);bx(q[0]-.1,q[1]-.1,q[2]-.12,q[0]+.1,q[1]+.1,q[2]+.08,IRON,0);lathe(q[0],q[1],[[0,q[2]-.13],[.07,q[2]-.11],[.07,q[2]-.03],[0,q[2]]],LIT,{seg:10});
@@ -134,6 +147,8 @@ place(HALL.c[0]*HALL.r0,HALL.c[1]*HALL.r0,HALL.a,()=>{const {L,W,H}=HALL,w=W/2;
  cyl2(cx,cy,DR,HZ0+.95,z1,STUCCO);
  lathe(cx,cy,[[DR,z1],[DR+.35,z1+.05],[DR+.35,z1+.3],[DR+.1,z1+.35]],STONE,{seg:72});
  const pr=[];for(let i=0;i<=16;i++){const t=i/16*PI/2;pr.push([(DR+.05)*cos(t)+(i===16?0:0),z1+.35+(DR+.05)*sin(t)*.98])}lathe(cx,cy,pr,WHITEW,{seg:96,smooth:1});
+ // w3-mountain (polish): its plates ribbed, twenty-four meridians
+ for(let i=0;i<24;i++){const a=i/24*2*PI,pts=[];for(let j=0;j<=14;j++){const t=j/14*PI/2*.97,R=DR+.09;pts.push([cx+cos(a)*R*cos(t),cy+sin(a)*R*cos(t),z1+.35+R*sin(t)*.98])}tube(pts,.035,WHITEW,{sides:4})}
  // its shutter, shut: two raised rails over the top
  {const d=HALL.c,n=[-d[1],d[0]];for(const q of [-.7,.7]){const pts=[];for(let i=0;i<=24;i++){const t=.04*PI+i/24*.92*PI,R=DR+.2;pts.push([cx+d[0]*R*cos(t)+n[0]*q,cy+d[1]*R*cos(t)+n[1]*q,z1+.35+R*sin(t)*.98])}tube(pts,.1,WHITEW,{sides:5})}}
  // a few windows round the drum, dark; the door to the hall side

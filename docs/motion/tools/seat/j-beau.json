@@ -1,0 +1,6 @@
+[{"name":"beau-dinner","url":"docs/motion/shots/build/seatbefore-beaumont.html#alone&m=saturday&s=libra-dinner","wait":3000,
+ "setup":"(()=>{window.__cam=null;const r=camera;camera=()=>window.__cam||r();return typeof camera})()",
+ "until":"(()=>{const d=document.querySelector('.s13-dlg');return !!d&&+getComputedStyle(d).opacity>.5&&!!(d.querySelector('.s13-dlg-shown')||{}).textContent?.trim()})()",
+ "maxWarm":2400,"n":300,"keyEvery":90,
+ "cam":"window.__cam={eye:[11.0,9.9,2.05],at:[8.6,12.6,.75],fov:1.05}",
+ "probe":"['thayer','kingsley','fitz','helene','tripp'].map(k=>{const n=who[k];return k+' '+n.x.toFixed(2)+','+n.y.toFixed(2)+' '+n.clip+' r'+(n.route?n.route.length:0)}).join(' | ')"}]
