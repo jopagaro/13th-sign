@@ -33,7 +33,7 @@ try{
  await e('__fk.length=0;__fkOn=true;0');
  const sects=await e(`JSON.stringify((typeof ROUTE==='object'&&ROUTE.sections)||[])`).then(JSON.parse).catch(()=>[]);
  const fin=await e('typeof finish!=="undefined"?finish:0');
- const shots=[...O.shots].sort((a,b)=>a-b);let wall=0,lastS=0;
+ const shots=O.shots.map(m=>m<=1?Math.round(m*fin):m).sort((a,b)=>a-b);let wall=0,lastS=0;   // a number up to 1 in shots is a fraction of the road
  while(wall<O.secs*1000){
   await sleep(100);wall+=100;
   const st=await e(`JSON.stringify([typeof r!=='undefined'?r.s:0,typeof r!=='undefined'?r.end:0,typeof clock!=='undefined'?clock:0])`).then(JSON.parse).catch(()=>[0,0,0]);

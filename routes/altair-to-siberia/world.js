@@ -13,25 +13,44 @@ const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,.
  park:{from:DOOR-13,to:DOOR+7,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:150,to:DOOR-104},
  parkedCars:[{mesh:'v10'},{mesh:'tourer'}],
+ walkers:[{driver:'w_elinight'}],   // siberia-walkin: Eli on foot (Eli_Night) for the walk in at Siberia's door (walkin.js); pack.py packs the model
  sections:[[-9,'The Long Pier'],[115,'The Waterfront'],[620,'Under the Bridge'],[789,'Ramp Street'],[1339,'Vallejo Street'],[1390,'Lantern Row'],[1700,'The Old Quarter'],[2300,'Broadway'],[3100,'Canal Street'],[3640,'Canal Drawbridge'],[3900,'Warehouse Row'],[4187,'The Docks'],[4360,'Kessler Street']],
  checkpoints:[700,1400,2300,3640]
 };
-// In the Friday run the road reaches back 290 m into the Long Pier's freight shed (landmarks.js pierShed), where Aries left both cars:
-// him at PIER.s, Aria at PIER.a, she in his lane 13 m ahead (../aries/world.js SHED: those places there, less 4976).
-const finish=DOOR+16,track=[],roadStart=STORY?-330:-96,roadEnd=DOOR+206,PIER={s:-250.4,a:-237.4,ax:1.9};
-if(STORY){const f=fresh;fresh=()=>{const r=f();r.s=PIER.s;const o=r.o[0];if(o){o.s=PIER.a;o.x=PIER.ax}return r}}
+// (continuity-joins, 23 Dec, night, on the user's word: "it just goes to the long pier thingy with the lights and you turn around and race to
+// the next place") The road starts on the Long Pier's causeway, where Aries left both cars after turning round on the plaza, and leaves along
+// that causeway, Aries' road the other way: this road's s is 4312 less Aries' (its turned road: ../aries/world.js TURNS, SHED). From the shore
+// road on (s 101) it is the road it was. In the Friday run it reaches back to the plaza's edge (PIER_END); him at PIER.s, Aria 13 m ahead.
+const finish=DOOR+16,track=[],roadStart=STORY?-346:-96,roadEnd=DOOR+206,PIER={s:-336.78,a:-323.78,x:2.3,ax:1.9},PIER_END=-207;
+if(STORY){const f=fresh;fresh=()=>{const r=f();r.s=PIER.s;r.x=PIER.x;const o=r.o[0];if(o){o.s=PIER.a;o.x=PIER.ax}return r}}
+// continuity-joins: the first picture is Aries' last. Aries ends on the kit's finish camera at rest (racekit/feel.js finishCam: low at the 911's front
+// quarter, 5.4 m out, on the side Aries noted in the flag aries.side), and so does this: it holds that framing while the held picture goes, then
+// swings round the car to the chase camera behind it as Aria moves off. Only in the Friday run, only from where Aries left him.
+if(STORY){const cam0=camera,HOLD=1.1,SWING=2.6;let k0=null;
+ camera=function(pos,look,fov,bank,near){
+  if(typeof r!=='object'||!r||phase!=='play'||typeof clock!=='number'||clock>=21+HOLD+SWING||r.s>PIER.s+40||!pos)return cam0(pos,look,fov,bank,near);
+  const side=+(window.Sign13&&Sign13.flag('aries.side'))||1,M=surface(r.s,r.x,r.yaw||0),car=[M[12],M[13],M[14]+.62],
+   ang=.8,R=5.4,P=at(r.s+R*cos(ang),clamp(r.x+side*R*sin(ang),-6.45,6.45),.8),L=add(car,[0,0,-.12]);
+  const k=sm(21+HOLD,21+HOLD+SWING,clock);if(k<=0)return cam0(P,L,31,0,.24);
+  // round the car, not through it: the bearing and distance from the car ease from the finish camera's to the chase camera's
+  const pol=p=>{const d=sub(p,car);return [atan2(d[0],d[1]),hypot(d[0],d[1]),d[2]]},a=pol(P),b=pol(pos);let da=b[0]-a[0];da-=TAU*Math.round(da/TAU);
+  // and on the side with room: in the shed the short way round can pass through its wall, so take the way that stays nearer the road's middle
+  const c0=at(r.s,0),rt=sub(at(r.s,1),c0),lat=p=>dot(sub(p,c0),rt),way=(d,g)=>{const A=a[0]+d*g,D=mix(a[1],b[1],g);return add(car,[sin(A)*D,cos(A)*D,mix(a[2],b[2],g)])},
+   worst=d=>{let m=0;for(let i=1;i<8;i++)m=max(m,abs(lat(way(d,i/8))));return m},db=da-Math.sign(da)*TAU;if(worst(db)<worst(da)-.5)da=db;
+  const g=k*k*(3-2*k);let E=way(da,g);const l=lat(E);if(abs(l)>6.3)E=add(E,mul(rt,Math.sign(l)*6.3-l));
+  return cam0(E,lerp(L,look,g*g),mix(31,fov,g),(bank||0)*g,mix(.24,near??.045,g))}}
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 const pick=a=>a[floor(rnd()*a.length)%a.length];
 // Net changes of direction (city corners), not wiggles: [start, end, yaw gained]
 // (drive_design.py) right onto the shore road, left up Ramp Street, right onto Broadway, into Canal Street, left at the canal, right over the
 // drawbridge, left up Warehouse Row, right to Kessler Street, right toward the door. Heading 0 is north (+y) in Keep Up's world.
-const bends=[[85,115,1.5708],[759,789,-1.5708],[2279,2319,1.5708],[3075,3125,.5236],[3520,3550,-1.5708],[3636,3666,1.5708],[3870,3900,-1.5708],[4157,4187,1.5708],[4330,4360,1.5708]];
+const bends=[[41,101,1.5708],[759,789,-1.5708],[2279,2319,1.5708],[3075,3125,.5236],[3520,3550,-1.5708],[3636,3666,1.5708],[3870,3900,-1.5708],[4157,4187,1.5708],[4330,4360,1.5708]];
 function heading(s){let h=0;for(const [a,b,y] of bends)h+=y*sm(a,b,s);return h}
 function height(s){return 0}   // the city's street level (Keep Up's cityZ) all the way
 // Kerb face, metres from the centre line. The old quarter and the bridge are narrower.
 // Outside Siberia both kerbs stand back two metres, which makes room for the line of cars at the door.
 // Broadway is Libra's 13 m between the kerbs, Canal Street 12; the drawbridge is narrower.
-const KB=[[2290,2320,3075,3125,.6],[3100,3125,3510,3530,.1],[DBM-46,DBM-38,DBM+38,DBM+46,-.7],[DOOR-72,DOOR-48,DOOR+52,DOOR+76,2]];
+const KB=[[-1e4,-1e4+1,41,101,1.1],[2290,2320,3075,3125,.6],[3100,3125,3510,3530,.1],[DBM-46,DBM-38,DBM+38,DBM+46,-.7],[DOOR-72,DOOR-48,DOOR+52,DOOR+76,2]];
 const kerb=s=>{let k=5.9;for(const [a,b,c,d,w] of KB)k+=w*sm(a,b,s)*(1-sm(c,d,s));return k};
 const roadHalf=s=>min(4.61,kerb(s)-1.29)+2*(sm(DOOR-22,DOOR-16,s)-sm(DOOR+22,DOOR+28,s));
 // Parking bays cut into the sidewalk: [from, to, side]
@@ -39,10 +58,11 @@ const BAYS=[[1020,1080,1],[1120,1200,-1],[1240,1310,1],[2010,2100,-1],[2150,2240
 const kerbE=(s,e)=>{let w=0;for(const [a,b,f] of BAYS)if(f===e&&s>a-3&&s<b+3)w=max(w,2.3*sm(a-3,a+1,s)*(1-sm(b-1,b+3,s)));return kerb(s)+w};
 const zone=s=>s<930?0:s<1000?2:s<1370?0:s<1975?1:s<2300?0:s<3560?1:s<3880?3:4;
 const crossings=[1100,1339,1990,2130,4030];   // Ramp Street's (1339 is Vallejo, Libra's; the streetcar crosses at 2130), and one on Warehouse Row
-// KU: s 0 stands on the shed's quay, 32 m east of the Long Pier's line (Aries' turned road at 4338: this road's s is Aries' less 4976)
-const KU={p:[-40.71,4814.64]};
-let tx=KU.p[0],ty=KU.p[1]+roadStart;   // heading 0 until the first corner
-for(let j=roadStart;j<roadEnd+80;j++){track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
+// KU: where s 200 stands on the shore road, as it always has (the road was laid from the old quay at [-40.71, 4814.64] with its corner at 85..115);
+// the track is laid from roadStart and then moved so that it passes there, so nothing past the corner has moved.
+const KU={p:[-40.71,4814.64],s200:[62.44433109819628,4917.793952191854]};
+{let tx=0,ty=0;for(let j=roadStart;j<roadEnd+80;j++){track.push([tx,ty,height(j)]);let h=heading(j+.5);tx+=sin(h);ty+=cos(h)}
+ const a=track[200-roadStart],dx=KU.s200[0]-a[0],dy=KU.s200[1]-a[1];for(const p of track){p[0]+=dx;p[1]+=dy}}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
 // Traffic signals: red, amber, green. Where each stands in its cycle is kept in life.js.
@@ -52,8 +72,9 @@ uniform mat4 vp,mv[8];uniform float refl;uniform vec3 eye;out vec2 v;flat out in
 void main(){int q=int(c.a);lf=q/64;k=q-lf*64;vec3 p=lf>0?(mv[lf]*vec4(a,1.)).xyz:a;rel=p-eye;w=p;if(refl>0.)w.z=p.z-hh*2.;v=b;co=c.rgb;hz=lf==1||lf==2?-1.:hh;gl_Position=vp*vec4(w,1.);}`,`
 in vec2 v;in vec3 w,co,rel;flat in int k,lf;in float hz;
 precision highp sampler2DArray;
-uniform sampler2D road,forest,sig,mirA,mirB;uniform float sph[5],bell;uniform vec2 res;uniform sampler2DArray walls;
-uniform vec3 eye,fogc;uniform vec4 car,bike;uniform float brake,time,refl,far,wx;
+uniform sampler2D road,forest,sig,mirA,mirB,scn;uniform float sph[5],bell;uniform vec2 res;uniform sampler2DArray walls;
+uniform vec3 eye,fogc;uniform vec4 car,bike;uniform float brake,time,refl,far,wx,rg;
+uniform vec4 scRow[${(typeof SC_ROWS==='object'?SC_ROWS.length:1)*2}];
 out vec4 frag;
 const float IX[5]=float[5](${crossings.map(c=>c.toFixed(1)).join(',')});
 float sq(float a){return a*a;}
@@ -135,8 +156,14 @@ if(k==1){
  float wtr=max(max(0.,(u*.78+grain*.22-.53)*3.)*(1.-.85*zFw),gut*(.25+.7*u));
  float drip=zFw*smoothstep(.71,.8,texture(road,w.xy*.05).r);wtr=max(wtr,drip);
  // w3-links: the rain Aries ended in. The road leaves the pier soaked, puddles in every dip (Aries' own measure), and dries by the docks (WX)
- wtr=max(wtr,wx*(1.-.85*zFw)*mix(.36,1.,smoothstep(.5,.66,u*.85+grain*.25)));
+ // siberia-city: rg (SC_GLOSS, neon.js) sets how much of that soak covers the whole road; the rest of the water lies in the dips, the gutters and
+ // the wheel ruts, broken by the grain, so the road reads as worn asphalt with rain on it rather than a mirror (the user, 23 Dec: "in the middle")
+ float lane_=abs(abs(x)-2.3),rut=smoothstep(.55,.85,lane_)*(1.-smoothstep(1.,1.25,lane_))*(1.-inter);
+ float spk=texture(road,w.xy*3.7).r,ag=texture(road,w.xy*1.9+.31).r;
+ wtr=max(wtr,rut*wx*smoothstep(.55,.8,u*.7+ag*.45)*.5);
+ wtr=max(wtr,wx*rg*(1.-.85*zFw)*mix(.36,1.,smoothstep(.5,.66,u*.85+grain*.25)));
  float rou=.40+.61*u+.22*grain+.18*b;
+ rou*=mix(1.,(.78+.44*spk)*(1.-.12*rut),1.-rg*.6);
  float reflectance=.31+wtr*.79;
  vec3 albedo=mix(vec3(.128,.15,.192),vec3(.152,.147,.15),max(zOld*.7,zIn));
  albedo=mix(albedo,vec3(.2,.19,.18),zFw*.6);
@@ -151,7 +178,13 @@ if(k==1){
   float crk=abs(fract(y*.11+.35*sin(x*.9+y*.05))-.5);albedo*=1.-.28*(1.-smoothstep(.008,.026+wy,crk))*step(.6,texture(road,vec2(x*.05,y*.02)).r)*step(ax,kw-.6)*(1.-zBr);
   vec2 dr=vec2(ax-(kw-.32),mod(y+7.,38.)-19.);float dg=step(abs(dr.x),.17)*step(abs(dr.y),.46)*(1.-inter)*(1.-zBr);albedo*=1.-dg*(.4+.5*step(.5,fract(dr.y*9.)));}
  float paint=1.-smoothstep(.052-wd*.4,.061+wd,abs(abs(x)-.123));
- float shed=${STORY?'1.-step(-9.5,y)':'0.'};paint*=1.-shed;wtr*=1.-shed;reflectance=mix(reflectance,.25,shed);albedo=mix(albedo,vec3(.16,.15,.14),shed);   // the pier shed's floor: no paint, dry
+ float pier=step(y,41.),shed=pier;   // (continuity-joins) on the Long Pier's causeway (s < 41) Aries' paint, not this road's (below)
+ {float ay=4312.-y,ln=abs(fract(x/3.5+.5)-.5)*3.5;   // Aries' s and lane lines, seen the other way: Aries' yellow edge is on this road's right
+  float pd=step(mod(ay,12.),3.6)*(1.-smoothstep(.05,.065+wd,ln))*step(abs(x),5.),pw=1.-smoothstep(.06,.075+wd,abs(x+6.55)),py=1.-smoothstep(.06,.075+wd,abs(x-6.55));
+  float pf=step(4489.8,ay)*step(ay,4492.2)*step(abs(x),7.),pwear=.5+.5*smoothstep(.2,.62,grain*.7+u*.4);paint*=1.-pier;
+  albedo=mix(albedo,vec3(.72,.46,.10)*.8,py*pier*pwear*.95);albedo=mix(albedo,vec3(.56,.57,.56),max(pd,pw)*pier*pwear);
+  albedo=mix(albedo,vec3(.62)*step(1.,mod(floor(-x/.6)+floor(ay/.6),2.))+.02,pf*pier);}
+ // siberia-city: the asphalt's own grain and patches kept (a flat colour here read as a polished floor), a little darker than the street
  float dash=step(mod(y,9.),3.2)*(1.-smoothstep(.05,.07+wd,abs(abs(x)-2.95)))*zDt*(1.-shed);
  float edge=(1.-smoothstep(.05,.07+wd,abs(abs(x)-(kw-1.05))))*zIn*step(.52,patchn*.6+grain*.5);
  float zebra=cw*step(.46,fract(x/1.3+.27))*step(abs(x),kw-.3);
@@ -183,18 +216,17 @@ if(k==1){
  // street lamps
  float st=mod(y+18.,36.)-18.,ax=abs(x)-kw;
  vec3 lc=mix(mix(vec3(1.,.8,.52),vec3(1.,.64,.3),zOld),vec3(.72,.86,1.),smoothstep(1840.,1880.,y));
- float on36=(1.-smoothstep(1530.,1560.,y)+smoothstep(1800.,1830.,y))*(1.-zIn)*(.75+.25*zDt)*(1.-shed);
+ float on36=(1.-smoothstep(1530.,1560.,y)+smoothstep(1800.,1830.,y))*(1.-zIn)*(.75+.25*zDt)*(1.-pier);
  col+=lc*on36*(.15*spot(vec2((ax+1.9)*.72,st*.47),.108)+.5*reflectance*exp(-sq((ax+1.45)*1.47)-sq(st/10.)));
  float s24=mod(y+12.,24.)-12.;
  col+=vec3(1.,.58,.22)*zFw*(.22*spot(vec2((abs(x)-3.)*.5,s24*.4),.2)+.22*reflectance*exp(-sq((abs(x)-3.)*.8)-sq(s24/7.)));
  float s72=mod(y+36.,72.)-36.;
  col+=vec3(1.,.55,.18)*zIn*(.27*spot(vec2((x-kw+2.6)*.36,s72*.27),.12)+.62*reflectance*exp(-sq((x-kw+1.7)*1.1)-sq(s72/13.)));
- // the pier shed's lamps, every 18 m down the middle at 6.8 m (the same pools as in ../aries, freight shed)
- float ls=mod(y+31.,18.)-9.;col+=vec3(1.,.64,.32)*exp(-sq(x/3.4)-sq(ls/5.5))*(.05+.6*albedo.r)*shed*step(y,-12.);
+ /* continuity-joins (23 Dec, night): no lamps over the quay road any more, so no pools down its middle */   // siberia-city: the span lamps bake their own light now (../shared/longpier.js); this only lifts the pools
  // light baked from signs, windows and lanterns
- col+=co*(albedo*rou*1.7+reflectance*.07);
+ col+=co*(albedo*rou*mix(1.1,1.7,smoothstep(41.,140.,y))+reflectance*.07);   // siberia-walkin (23 Dec, for the lead): on the causeway (s < 41) the lamps lift the asphalt less, so it reads dark and worn like Aries' causeway, not frosted; the city beyond s 140 as it was
  col+=wash*reflectance*.085*inX;
- if(refl<=0.)col=col*(1.-.28*wx)+wetLook(wtr,grain,d)*(1.-.5*zBr)*(1.+.9*wx)+wx*wtr*vec3(.018,.022,.034)*(1.-zFw);   // w3-links: soaked asphalt is darker and gives back more
+ if(refl<=0.)col=col*(1.-.28*wx*mix(.45,1.,rg))+wetLook(wtr,grain,d)*(1.-.5*zBr)*(1.+.9*wx*rg)*mix(.48+.6*smoothstep(.2,.7,wtr),1.,rg)+wx*wtr*vec3(.018,.022,.034)*(1.-zFw);   // w3-links: soaked asphalt is darker and gives back more
  vec2 D=vec2(x-car.x,y-car.y),E=vec2(x-bike.x,y-bike.y);
  D.x-=car.z*D.y;E.x-=bike.z*E.y;
  col+=vec3(1.,.929,.736)*cone(D)*car.w*(.13+.31*u+.19*wtr);
@@ -203,7 +235,7 @@ if(k==1){
  col+=vec3(.93,.034,.009)*exp(-sq((abs(E.x)-.6)*2.7)-sq((E.y+3.)/3.7))*.4*bike.w*reflectance;
  col*=1.-.91*exp(-pow(abs(D.x)/1.08,4.)-pow(abs(D.y)/2.39,4.));
  col*=1.-.90*exp(-pow(abs(E.x)/1.08,4.)-pow(abs(E.y)/2.39,4.))*bike.w;
- col*=1.-.35*shed;
+ 
 }else if(k==2){
  vec4 q=texture(forest,v);if(q.a<.33)discard;col=q.rgb*co+vec3(.004,.009,.015);
 }else if(k==5){col=co*(.47+.6*texture(road,v).r);}
@@ -231,6 +263,18 @@ else if(k==11){
  col=co*(.2+n*.4+.25*m);
  col+=lampc*colm*brk*reach*.55;
  col+=vec3(.2,.12,.05)*smoothstep(60.,300.,d)*(.3+.7*m);
+ // siberia-city: the lamp rows round the water (neon.js SC_ROWS) mirrored in it. Each row's lamps mirror to points on a line on the water, so the
+ // nearest one is found by projection; its streak runs toward the eye, longer the further it is, broken by the ripples
+ if(refl<=0.)for(int i=0;i<${typeof SC_ROWS==='object'?SC_ROWS.length:1};i++){vec4 A=scRow[2*i],B=scRow[2*i+1];if(A.w<.5)continue;
+  float ez=max(eye.z-w.z,.3),t=ez/(ez+max(A.z-w.z,.2));vec2 P0=eye.xy+(A.xy-eye.xy)*t,D=B.xy*t;
+  float j0=floor(dot(w.xy-P0,D)/max(dot(D,D),1e-4)+.5);
+  // a row running away from the eye lays its streaks over each other: take the lamps either side too
+  for(int jj=-1;jj<=2;jj++){float j=j0+float(jj);if(j<0.||j>A.w-1.)continue;
+  vec2 P=P0+D*j,rr=w.xy-P,tw=eye.xy-P;float ds=max(length(tw),.01);tw/=ds;
+  float lon=dot(rr,tw),lat=dot(rr,vec2(-tw.y,tw.x)),wd=B.w*(.5+ds*.006),st=exp(-lat*lat/(wd*wd))*smoothstep(-wd*2.5,0.,lon)*(1.-smoothstep(0.,4.+ds*.45,lon));
+  if(st>.004){float br=texture(road,vec2(lat*.12/wd+float(i)*.37,lon*.31+time*.07)).r*.7+texture(road,vec2(lat*.4/wd,lon*1.3-time*.11)).r*.3,hu=floor(B.z);
+   vec3 pc=hu<.5?vec3(1.,.56,.2):hu<1.5?vec3(.8,.87,1.):hu<2.5?vec3(1.,.14,.08):hu<3.5?vec3(.2,.9,1.):vec3(1.,.25,.75);
+   col+=pc*st*fract(B.z)*4.*smoothstep(.44,.72,br);}}}
 }else if(k==16){
  // Board-formed concrete with rain streaks
  vec2 p=vec2(w.x+w.y,w.z);float a=texture(road,p*.27).r,s2=texture(road,vec2(p.x*.8,p.y*.045)).r;
@@ -278,6 +322,11 @@ else if(k==11){
  t*=.62+.75*big;t*=.8+.35*run;
  col=t*t*1.35*co+t*co*.18;
 }else if(k==22){vec4 q=texture(sig,v);if(q.a<.5)discard;col=q.rgb*co;em=col;}
+else if(k==32){vec4 q=texture(scn,v);if(q.a<.5)discard;col=q.rgb*co;em=col;}   // siberia-city: the neon sheet (neon.js scPaint)
+else if(k==31){
+ // siberia-city: a string of bulbs, uv.x counts them along it (cranes, the drawbridge, festoons, ships dressed overall)
+ vec2 f=vec2(fract(v.x)-.5,v.y);float fw=fwidth(v.x),b=exp(-dot(f,f)*55.),fa=clamp(fw*1.4-.4,0.,1.);
+ if(fa<.5&&b<.2)discard;col=co*mix(.3+b*1.4,.5,fa);em=col;}
 else if(k==23){
  // Signal lens: co.r lens (0 red 1 amber 2 green, +3 for the cross street), co.g crossing / 1000
  float id=floor(co.r+.5),p=sph[int(co.b*8.+.5)];
@@ -301,7 +350,7 @@ else if(k==23){
 float fog=smoothstep(7.,far,d);if((lf==1||lf==2)&&bell>0.)fog=mix(fog,smoothstep(50.,far*2.6,d)*.8,bell);
 if(k==11||k==13||k==27)fog=smoothstep(60.,far*4.2,d)*.86;
 if(k==12)fog=smoothstep(30.,far*2.4,d)*.8;
-if(k==17||k==7||k==22||k==23||k==28)fog*=.5;if(k==26)fog*=.8;
+if(k==17||k==7||k==22||k==23||k==28||k==32)fog*=.5;if(k==31)fog*=.32;if(k==26)fog*=.8;
 if(k==2&&d>far-10.){if(d>far+6.)discard;fog=mix(fog,1.,smoothstep(far-10.,far+6.,d));}
 if(k!=1&&k!=7&&k!=17&&k!=22&&k!=23&&k<11||k==18||k==24||k==25||k==29||k>=40)col+=vec3(.15,.11,.065)*exp(-sq((d-10.)/10.))*max(.0,1.-abs(w.z-eye.z)*.45)*.2*car.w;
 frag=vec4(mix(col,fogc,fog*.94),1.);}`);
@@ -396,10 +445,11 @@ function board(s,x,z,w,h,rect,o={}){
 }
 // ---------- street ----------
 // Sidewalk width by district, and the set-back of the building line from the kerb
-const walk=s=>4.6-2.3*sm(1350,1372,s)*(1-sm(1975,1995,s));   // the old quarter's narrow walks (landmarks.js oldQuarter)
+const walk=s=>s<41?3.4:4.6-2.3*sm(1350,1372,s)*(1-sm(1975,1995,s));   // (continuity-joins) on the Long Pier's causeway the walk ends at its edge, 10.4 m out, as on Aries (../shared/longpier.js)   // the old quarter's narrow walks (landmarks.js oldQuarter)
 function street(){
  const steel=[.43,.47,.515],ash=[.135,.14,.16],iron=[.09,.1,.105],globe=[1,.9,.66];
  for(let s=roadStart;s<roadEnd;s+=2){
+  if(s<PIER_END)continue;   // (continuity-joins) from the finish line back to the round the ground is the Long Pier's own pavers (../shared/longpier.js approach, plaza)
   setS(s);LEAF=s>=SPAN[0]&&s<SPAN[2]?s<SPAN[1]?1:2:0;const b=s+2,kw=kerb(s),kw2=kerb(b),z=zone(s),cross=crossings.some(c=>abs(s+1-c)<7.5),onBridge=s>=SPAN[0]-10&&s<SPAN[2]+10,deck=s>=SPAN[0]&&s<SPAN[2];
   // road surface in four strips so the baked sign light has somewhere to live
   const X=[-1,-.5,0,.5,1];
@@ -426,14 +476,14 @@ function street(){
     q(m0,w0,w1,m1,null,18,[e*(kb+sw*.5),s,e*(kb+sw),b],[m0,w0,w1,m1].map(p=>shade(p,up)))}
   }
   // cat's eyes on the centre line outside the crossings
-  if(s%12===0&&!cross&&!deck&&!(STORY&&s<-9))for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
+  if(s%12===0&&!cross&&!deck&&s>=41)for(const x of [-.11,.11]){const a=at(s,x,.015);q(a,add(a,[.075,0,0]),add(a,[.075,.08,.023]),add(a,[0,.08,.023]),[1,.72,.17],7)}
   streetLamps(s,z,kw,cross)
  }
  LEAF=0
 }
 function streetLamps(s,z,kw,cross){
  const steel=[.3,.32,.35],iron=[.07,.075,.08],wood=[.2,.15,.11];
- if(s<-84||s>DOOR+180||STORY&&s<-9)return;                 // in the Friday run the first metres are inside the pier shed (landmarks.js)
+ if(s<41||s>DOOR+180)return;                 // (continuity-joins) on the Long Pier's causeway the globe standards are the pier's own (../shared/longpier.js)
  if(z===0&&s%36===0&&!cross)for(const e of [-1,1]){
   // downtown: fluted iron standard, scroll arm, twin acorn globes
   const x=e*(kerbE(s,e)+.55),h=6.9,ox=x-1.5*e-e*(kerbE(s,e)-kw)*.35;
@@ -529,7 +579,7 @@ const CITYMASK=(()=>{
  for(let s=roadStart;s<roadEnd;s+=2){const p=at(s),k=floor(p[0]/C)*8192+floor(p[1]/C);(G.get(k)||G.set(k,[]).get(k)).push(s)}
  const near=(x,y,R)=>{let d=1e9,b=0;const n=Math.ceil(R/C),i=floor(x/C),j=floor(y/C);for(let a=-n;a<=n;a++)for(let c=-n;c<=n;c++){const l=G.get((i+a)*8192+j+c);if(l)for(const s of l){const p=at(s),e=hypot(p[0]-x,p[1]-y);if(e<d){d=e;b=s}}}return [d,b]};
  const own=s=>s>800&&s<930||s>1000&&s<1325||s>1360&&s<2270||s>3540;   // stretches with houses of this road's own (not under Keep Up's ramp, nor on Vallejo)
- const boxes=[[-100,-48,4690,4886],[-140,-4,4880,4950],[-62,-20,4850,4886]];   // the last: Keep Up's sea wall and promenade where the shed's quay meets the shore
+ const boxes=[[-100,-48,4690,4886],[-140,-4,4880,4950]];   // as Aries has them (../aries/world.js): there is no quay off the pier any more
  const keep=(x,y)=>{
   if(NSD_SHORE.cut(x,y))return false;   // night-streets (../aries/nightdress.js): the bluff's first face where the shore road's pieces stand
   for(const [x0,x1,y0,y1] of boxes)if(x>x0&&x<x1&&y>y0&&y<y1)return false;
@@ -567,6 +617,7 @@ function glowList(s,t){
 }
 function signs(){
  texture('sig',paintSheets(),false);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);
+ if(typeof scPaint==='function')texture('scn',scPaint(),false);   // siberia-city: the neon sheet (neon.js)
  // media/walls.jpg is a column of eight surfaces; copy each into a layer of its own so it can repeat
  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,textures.walls,0);
  wallTex=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,512,512,8);
@@ -596,6 +647,7 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  const ready_=refl=>{const u=use(envPr,['road','forest','sig']);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,wallTex);gl.uniform1i(u.walls,3);
   [mirrorA,mirrorB].forEach((m,i)=>{gl.activeTexture(gl.TEXTURE4+i);gl.bindTexture(gl.TEXTURE_2D,refl?textures.road:m.t)});gl.uniform1i(u.mirA,4);gl.uniform1i(u.mirB,5);gl.activeTexture(gl.TEXTURE0);
   gl.uniform4f(u.car,x,s,yaw,1);gl.uniform4f(u.bike,0,-1e4,0,0);gl.uniform1f(u.brake,brake);gl.uniform2f(u.res,scene.width,scene.height);gl.uniformMatrix4fv(u['mv[0]'],false,moveBuf);gl.uniform1fv(u['sph[0]'],lifeOf(r).sig);
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,textures.scn);gl.uniform1i(u.scn,6);gl.activeTexture(gl.TEXTURE0);if(typeof SC_ROWBUF==='object'){gl.uniform1f(u.rg,SC_GLOSS);gl.uniform4fv(u['scRow[0]'],SC_ROWBUF)}   // siberia-city (neon.js)
   gl.uniform1f(u.bell,lifeOf(r).bell);gl.uniform1f(u.wx,WX(eyeRoad));gl.uniform1f(u.time,clockNow);gl.uniform1f(u.far,fogNow.far);gl.uniform3fv(u.fogc,fogNow.c);gl.uniform1f(u.refl,refl)};
  mirrorStreet(()=>{ready_(1);run(vis.filter(c=>!c.far&&c.lo<s+230&&c.lo+CHUNK>s-12),'o')});
  ACITY.draw(VP,eye,[0,max(380,fogNow.far*1.7),...fogNow.c],t,0,[scene.width,scene.height],mirrorA.t);   // Keep Up's city (buildRoad)

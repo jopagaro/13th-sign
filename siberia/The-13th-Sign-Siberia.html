@@ -2,8 +2,10 @@
  * The builders put this file at the very top of every packed page, before the megabytes of data, so it runs at once.
  *
  * The page we came from left its last picture in sessionStorage (Sign13.join, ../systems/sign13.js). It is shown here over everything,
- * in the same 16:9 box the scenes draw in, moving forward a little on its own (a CSS animation, so it keeps moving even while this page
- * is busy loading). When this page draws its own first pictures, Sign13 lets them come up through it: no black between the two places.
+ * in the same 16:9 box the scenes draw in, sharp (the canvas at full size), drifting at most 2% toward where the eye is going (a CSS
+ * animation, so it keeps moving even while this page is busy loading); a bigger push enlarged it into a blur. If the wait is long, the
+ * picture settles a little darker, a deliberate held frame. When this page draws its own real pictures, Sign13 lets them come up through
+ * it in 0.3 s: no black between the two places.
  * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades. */
 (function () {
   'use strict';
@@ -15,15 +17,16 @@
   var css = document.createElement('style');
   css.textContent = '#s13-held{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;opacity:1}' +
     '#s13-held i{position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:center/100% 100% no-repeat;' +
-    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.3,.45,.45,1) forwards}' +
-    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.07))}}';
+    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.2,.6,.35,1) forwards}' +
+    '#s13-held i:after{content:"";position:absolute;inset:0;background:#000;opacity:0;animation:s13dim 1.4s ease 2.5s forwards}' +
+    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.015))}}@keyframes s13dim{to{opacity:.2}}';
   var el = document.createElement('div'); el.id = 's13-held';
   var pic = document.createElement('i'); el.appendChild(pic);
   if (d && d.img) {
     pic.style.backgroundImage = 'url(' + d.img + ')';
     // the page we left says where the eye is going (a door, the car ahead): the picture moves toward that point
     if (d.focus) { pic.style.setProperty('--ox', (d.focus[0] * 100) + '%'); pic.style.setProperty('--oy', (d.focus[1] * 100) + '%'); }
-    if (d.push) pic.style.setProperty('--to', String(d.push));
+    if (d.push) pic.style.setProperty('--to', String(Math.min(+d.push || 1.015, 1.02)));   // Sign13.join.MAXPUSH
     if (d.secs) pic.style.setProperty('--hold', d.secs + 's');
   }
   (document.head || document.documentElement).appendChild(css);
@@ -213,9 +216,28 @@ function init(G,canvas){gl=G;cv=canvas;fmt=gl.getExtension('EXT_color_buffer_flo
  ok=true;B.call(gl,gl.FRAMEBUFFER,null)}
 function pass(pr,dst,set){gl.useProgram(pr.p);B.call(gl,gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:W,dst?dst.h:H);set(pr.u);gl.drawArrays(gl.TRIANGLES,0,3)}
 const tex=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
-function end(){ease();if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PROGRAM),v:gl.getParameter(gl.VERTEX_ARRAY_BINDING),at:gl.getParameter(gl.ACTIVE_TEXTURE),vp:gl.getParameter(gl.VIEWPORT),
-  e:[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST].map(k=>[k,gl.isEnabled(k)]),bs:gl.getParameter(gl.BLEND_SRC_RGB),bd:gl.getParameter(gl.BLEND_DST_RGB),bsa:gl.getParameter(gl.BLEND_SRC_ALPHA),bda:gl.getParameter(gl.BLEND_DST_ALPHA),dm:gl.getParameter(gl.DEPTH_WRITEMASK),cm:gl.getParameter(gl.COLOR_WRITEMASK)};
- gl.activeTexture(gl.TEXTURE0);const t0=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE1);const t1=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE2);const t2=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE3);const t3=gl.getParameter(gl.TEXTURE_BINDING_2D);
+// perf-joins (23 Dec): the state end() puts back is kept in a copy (SH) by thin wrappers on the context, not read back each frame.
+// About 20 getParameter/isEnabled calls a frame made the page wait for the graphics process: Chrome 15-29 ms a frame in end(), now 0.1 ms.
+// The copy is read for real once, and again after anything that could change state behind the wrappers' backs (a delete of
+// something bound, a lost context). LOOK.audit() compares it with the real state (for checks; nothing calls it in play).
+const CAPS=()=>[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST];let SH=null,wrapped=null;
+function readAll(){const g=gl,at=g.getParameter(g.ACTIVE_TEXTURE),tex={};for(let i=0;i<4;i++){P.activeTexture.call(g,g.TEXTURE0+i);tex[i]=g.getParameter(g.TEXTURE_BINDING_2D)}P.activeTexture.call(g,at);   // (past the wrappers: reading changes nothing)
+ const on={};for(const k of CAPS())on[k]=g.isEnabled(k);
+ return {p:g.getParameter(g.CURRENT_PROGRAM),v:g.getParameter(g.VERTEX_ARRAY_BINDING),at,vp:Array.from(g.getParameter(g.VIEWPORT)),on,tex,
+  bs:g.getParameter(g.BLEND_SRC_RGB),bd:g.getParameter(g.BLEND_DST_RGB),bsa:g.getParameter(g.BLEND_SRC_ALPHA),bda:g.getParameter(g.BLEND_DST_ALPHA),dm:g.getParameter(g.DEPTH_WRITEMASK),cm:Array.from(g.getParameter(g.COLOR_WRITEMASK))}}
+function shadow(){
+ if(wrapped!==gl){wrapped=gl;const g=gl,w=(n,f)=>{const o=g[n];g[n]=function(...a){const r=o.apply(g,a);if(SH)f(...a);return r}};
+  w('useProgram',p=>SH.p=p);w('bindVertexArray',v=>SH.v=v);w('activeTexture',u=>SH.at=u);
+  w('bindTexture',(t,x)=>{if(t===g.TEXTURE_2D){const i=SH.at-g.TEXTURE0;if(i>=0&&i<4)SH.tex[i]=x}});
+  w('viewport',(x,y,a,b)=>SH.vp=[x|0,y|0,a|0,b|0]);w('enable',k=>{if(k in SH.on)SH.on[k]=true});w('disable',k=>{if(k in SH.on)SH.on[k]=false});
+  w('blendFunc',(a,b)=>{SH.bs=SH.bsa=a;SH.bd=SH.bda=b});w('blendFuncSeparate',(a,b,c,d)=>{SH.bs=a;SH.bd=b;SH.bsa=c;SH.bda=d});
+  w('depthMask',f=>SH.dm=!!f);w('colorMask',(r,gg,b,a)=>SH.cm=[!!r,!!gg,!!b,!!a]);
+  // anything deleted while bound changes a binding behind the copy's back: read it all again at the next end()
+  for(const n of ['deleteTexture','deleteVertexArray','deleteProgram'])w(n,()=>SH=null);
+  if(cv)for(const e of ['webglcontextlost','webglcontextrestored'])cv.addEventListener(e,()=>SH=null)}
+ return SH||(SH=readAll())}
+function end(){ease();if(!ok||!W)return;const s=shadow(),S={p:s.p,v:s.v,at:s.at,vp:s.vp.slice(),e:CAPS().map(k=>[k,s.on[k]]),bs:s.bs,bd:s.bd,bsa:s.bsa,bda:s.bda,dm:s.dm,cm:s.cm.slice()};
+ const t0=s.tex[0],t1=s.tex[1],t2=s.tex[2],t3=s.tex[3];
  for(const k of [gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST])gl.disable(k);gl.depthMask(false);gl.colorMask(true,true,true,true);
  B.call(gl,gl.READ_FRAMEBUFFER,ms);B.call(gl,gl.DRAW_FRAMEBUFFER,F0);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  gl.bindVertexArray(vao);
@@ -232,6 +254,9 @@ function end(){ease();if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PR
  for(const [i,t] of [[0,t0],[1,t1],[2,t2],[3,t3]]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)}gl.activeTexture(S.at);gl.viewport(...S.vp);
  for(const [k,on] of S.e)on?gl.enable(k):gl.disable(k);gl.blendFuncSeparate(S.bs,S.bd,S.bsa,S.bda);gl.depthMask(S.dm);gl.colorMask(...S.cm)}
 window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x){console.error(x);ok=false}},end,stats,SHADER,POST,K,ROWS,snap,
+ // for checks only: where the kept copy of the state differs from the real state ([] when they agree)
+ audit(){if(!SH)return [];const r=readAll(),bad=[],same=(x,y)=>Array.isArray(x)?x.length===y.length&&x.every((v,i)=>v===y[i]):x===y;
+  for(const k in r){if(k==='on'||k==='tex'){for(const j in r[k])if(r[k][j]!==SH[k][j])bad.push(k+':'+j)}else if(!same(r[k],SH[k]))bad.push(k)}return bad},
  // for timing only: the last pass off (the shader changes stay)
  enable(on){if(!progs.fin)return;ok=!!on;if(!ok)B.call(gl,gl.FRAMEBUFFER,null)}}})();
 </script><script>// (fix-night, polish round 23 Dec; packed by altair/build.py and ../siberia/build.py right after ../opening/look.js, which is fix-school's and unchanged)
@@ -243,7 +268,9 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
 //    picture is read back with toDataURL (the test shots). #look=off in the address leaves all of it out (look.js returns before defining LOOK).
 (()=>{if(!window.LOOK)return;const P=WebGL2RenderingContext.prototype,link=P.linkProgram,KEYS=['SH','AMB','SP','HF','BUMP','YBLM','YS','HAZE','HD','HZF','HAZEG','CHAR','CBUMP','CTEX'],L=[];
  let scene=null,drew=0,ended=0;
- const fill=(g,b)=>{const d=new Float32Array(16);KEYS.forEach((n,i)=>d[i]=LOOK.K.shader[n]);const was=g.getParameter(g.UNIFORM_BUFFER_BINDING);g.bindBuffer(g.UNIFORM_BUFFER,b);g.bufferSubData(g.UNIFORM_BUFFER,0,d);g.bindBuffer(g.UNIFORM_BUFFER,was)};
+ // perf-joins (23 Dec): a buffer is only written when its knobs changed (the read-back of the binding made every frame wait)
+ const filled=new WeakMap();
+ const fill=(g,b)=>{const d=new Float32Array(16);KEYS.forEach((n,i)=>d[i]=LOOK.K.shader[n]);const key=d.join();if(filled.get(b)===key)return;filled.set(b,key);const was=g.getParameter(g.UNIFORM_BUFFER_BINDING);g.bindBuffer(g.UNIFORM_BUFFER,b);g.bufferSubData(g.UNIFORM_BUFFER,0,d);g.bindBuffer(g.UNIFORM_BUFFER,was)};
  const finish=()=>{if(!scene||drew===ended)return;for(const [g,b] of L)if(!g.isContextLost())fill(g,b);LOOK.end();ended=drew};   // (the last pass's own draws count too)
  P.linkProgram=function(p){link.call(this,p);if(L.some(x=>x[0]===this))return;const i=this.getUniformBlockIndex(p,'LKU');if(i===this.INVALID_INDEX||i===4294967295)return;
   const b=this.createBuffer(),was=this.getParameter(this.UNIFORM_BUFFER_BINDING);this.bindBuffer(this.UNIFORM_BUFFER,b);this.bufferData(this.UNIFORM_BUFFER,64,this.DYNAMIC_DRAW);this.bindBuffer(this.UNIFORM_BUFFER,was);
@@ -692,20 +719,34 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
   //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
   //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
   //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
-  //                                 window.ready is true and two frames have been drawn
+  //                                 window.ready is true, the frames come at an even pace (the first ones compile and upload) and the
+  //                                 scene's canvas shows a real picture (lit, not one flat colour); at the latest 2 s after ready.
+  //                                 The arriving step's card waits until then (whenShown)
+  //   The held picture is the full-size canvas (JPEG .92), and it moves at most 2% (J.MAXPUSH): a bigger push enlarged it into a blur.
   //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
+    whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
+    /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
+    canvases() {
+      if (!doc) return [];
+      const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+      // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+      const area = c => { const b = c.getBoundingClientRect(); return b.width * b.height; };
+      return cs.sort((a, c) => area(c) - area(a));   // sort is stable: of two as big, the first stays first
+    },
     app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
     /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
-    still() {
+    still(maxW, q) {
       if (!doc) return null;
       try {
-        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        const cs = J.canvases();
         if (!cs.length) return null;
-        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
-        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
-        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const main = cs[0], box = main.getBoundingClientRect();
+        // the canvas at its own size (it is drawn that big on screen), so the held picture is as sharp as the scene was
+        const w = Math.min(maxW || 2560, Math.max(main.width, Math.round(box.width)), Math.round(box.width * Math.max(1, Math.min(2, root.devicePixelRatio || 1)))), h = Math.round(w * box.height / box.width);
         const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
         g.drawImage(main, 0, 0, w, h);
         // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
@@ -713,17 +754,19 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
         if (lit < 3) return null;
         for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
         g.globalAlpha = 1;
-        return o.toDataURL('image/jpeg', 0.86);
+        return o.toDataURL('image/jpeg', q || 0.92);
       } catch (err) { report(err); return null; }
     },
     /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
-    grab() {
+    grab(maxW, q) {
       return new Promise(res => {
         const raf = root.requestAnimationFrame; let n = 0, done = false;
         const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
-        if (!raf) { fin(J.still()); return; }
-        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
-        root.setTimeout(() => fin(J.still()), 500);
+        if (!raf) { fin(J.still(maxW, q)); return; }
+        // read in a microtask: it runs once the whole frame callback has returned, after a page's own wrapper has put its picture on the canvas
+        // (the look.js pages draw into their own buffer and copy it to the canvas after each callback), and before the frame goes to the screen
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) Promise.resolve().then(() => { if (done) return; const v = J.still(maxW, q); if (v || ++n > 12) fin(v); }); }); };
+        root.setTimeout(() => fin(J.still(maxW, q)), 500);
       });
     },
     /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
@@ -747,28 +790,75 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
-        try {
-          app.postMessage({ go: new root.URL(url, root.location.href).href });
-          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
-          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
-          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
-          return Promise.resolve();
-        } catch (err) { report(err); }
+        // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
+        // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
+        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return J.grab(2560, 0.95).then(img => {
+          try {
+            const main = J.canvases()[0];
+            if (img && main) {
+              const b = main.getBoundingClientRect(), el = doc.createElement('img');
+              el.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483000;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;' +
+                'transform-origin:' + (f[0] * 100) + '% ' + (f[1] * 100) + '%;transition:transform ' + secs + 's cubic-bezier(.2,.6,.35,1)';
+              el.src = img;
+              const shown = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+              return shown.then(() => {
+                doc.body.appendChild(el); void el.offsetWidth; el.style.transform = 'scale(' + push + ')';
+                root.requestAnimationFrame = () => 0;   // the scene's loops end here; Sign13's own timers go on (its interval)
+                go();
+              });
+            }
+            go();
+            const host = doc.getElementById('stage') || doc.querySelector('body > main');
+            if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
+          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
+        });
       }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
       return J.grab().then(img => {
-        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
-        env.go(url);
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
       });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
-      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const H = root.S13HELD; if (J.released) return; J.released = true;
+      J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
+      if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
       const app = J.app();
       if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
-      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      ms = ms == null ? 300 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
       root.setTimeout(() => H.el.remove(), ms + 120);
     },
-    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+    /** Each tick on a page reached by a join: once ready, wait for an even pace (three frames under 60 ms), then for a real picture (watch). */
+    frame() {
+      if (!J.arriving || J.released || J.wait || root.ready !== true) return;
+      const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
+      if (!J.readyAt) J.readyAt = now;
+      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
+      if (J.calm >= 3 && !J.watching) J.watch();
+    },
+    /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
+    lit() {
+      const main = J.canvases()[0]; if (!main) return true;
+      const c = J.lc || (J.lc = doc.createElement('canvas')); c.width = 24; c.height = 14;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 24, 14); g.drawImage(main, 0, 0, 24, 14);
+      const d = g.getImageData(0, 0, 24, 14).data; let on = 0, lo = 765, hi = 0;
+      for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; if (v > 30) on++; if (v < lo) lo = v; if (v > hi) hi = v; }
+      return on > 24 * 14 * 0.3 && hi - lo > 45;
+    },
+    /** Look at the scene after each frame callback until it shows a real picture, then let the held one go (at most 1.5 s of looking). */
+    watch() {
+      J.watching = true;
+      const raf = root.requestAnimationFrame, t0 = root.performance.now(); let done = false;
+      const fin = () => { if (done) return; done = true; if (root.requestAnimationFrame !== wrap) { /* someone wrapped it after us: leave theirs */ } else root.requestAnimationFrame = raf; J.release(); };
+      const look = () => { if (done || J.released) return; let ok = false; try { ok = J.lit(); } catch (err) { ok = true; } if (ok || root.performance.now() - t0 > 1000) fin(); };
+      const wrap = function (cb) { return raf.call(root, t => { cb(t); Promise.resolve().then(look); }); };   // after the frame callback, as grab() reads
+      if (!raf) { J.release(); return; }
+      root.requestAnimationFrame = wrap;
+      root.setTimeout(fin, 1500);
+    }
   };
 
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
@@ -833,7 +923,7 @@ window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x)
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (J.arriving) { if (card) ui.card(card, 2600); }
+      if (J.arriving) { if (card) J.whenShown(() => ui.card(card, 2600)); }   // the card comes with the first live picture, not under the held one
       else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
@@ -4878,13 +4968,18 @@ pz(0,-HX,0,HX,HY,32);pz(HH,-HX,0,HX,HY,31);px(-HX,1,0,HY,0,HH,31);px(HX,-1,0,HY,
 py(0,1,-HX,-CX,0,HH,31);py(0,1,CX,HX,0,HH,31);py(0,1,-CX,CX,2.5,HH,31);px(-CX,1,-.3,0,0,2.5,31);px(CX,-1,-.3,0,0,2.5,31);pz(2.5,-CX,-.3,CX,0,31);
 for(const y of [4.2,8.2,12.2,16.2])box(-HX,y-.2,HH-.5,HX,y+.2,HH,31);for(const x of [-3.5,3.5])box(x-.15,0,HH-.32,x+.15,HY,HH,31);
 // ----- the way in: door, landing, five steps down, corridor -----
-pz(0,-CX,-7.5,CX,0,32);pz(CH,-CX,-7.5,CX,-.3,31);pz(CH2,-CX,CY,CX,-7.5,31);py(-7.5,-1,-CX,CX,CH,CH2,31);px(-CX,1,CY,-.3,0,CH,31);px(CX,-1,CY,-.3,0,CH,31);px(-CX,1,CY,-7.5,CH,CH2,31);px(CX,-1,CY,-7.5,CH,CH2,31);py(CY,1,-CX,CX,0,CH2,31);py(-.3,-1,-CX,CX,2.5,CH,31);
+pz(0,-CX,-7.5,CX,0,32);pz(CH,-CX,-7.5,CX,-.3,31);pz(CH2,-CX,CY,CX,-7.5,31);py(-7.5,-1,-CX,CX,CH,CH2,31);px(-CX,1,CY,-.3,0,CH,31);px(CX,-1,CY,-.3,0,CH,31);px(-CX,1,CY,-7.5,CH,CH2,31);px(CX,-1,CY,-7.5,CH,CH2,31);py(CY,1,-CX,-.52,0,CH2,31);py(CY,1,.52,CX,0,CH2,31);py(CY,1,-.52,.52,LZ+2.06,CH2,31);py(CY,1,-.52,.52,0,LZ,31);py(-.3,-1,-CX,CX,2.5,CH,31);
 box(-CX,CY,0,CX,-9,LZ,32);for(let i=0;i<4;i++){const z=LZ-(i+1)*.17,y=-9+i*.3;box(-CX,y,0,CX,y+.3,z,32);box(-CX,y,z-.03,CX,y+.035,z+.002,47)}box(-CX,-9.035,LZ-.03,CX,-9,LZ+.002,47);
 {const y=CY,z=LZ; // steel door with a wired window, push bar and kick plate; way-out sign over it
  box(-.62,y,z,-.52,y+.1,z+2.16,61);box(.52,y,z,.62,y+.1,z+2.16,61);box(-.62,y,z+2.06,.62,y+.1,z+2.16,61);py(y+.045,1,-.52,.52,z,z+2.06,67);py(y+.05,1,-.5,.5,z,z+.28,46);
  py(y+.052,1,-.16,.16,z+1.42,z+1.76,40,em(8,.5));trans(()=>py(y+.058,1,-.17,.17,z+1.41,z+1.77,35));for(const s of [-1,1])box(s*.17-.012,y+.045,z+1.4,s*.17+.012,y+.066,z+1.78,61);box(-.18,y+.045,z+1.76,.18,y+.066,z+1.79,61);box(-.18,y+.045,z+1.39,.18,y+.066,z+1.42,61);
  tube([[-.44,y+.13,z+1.02],[.44,y+.13,z+1.02]],.018,34,7);for(const s of [-.42,.42])box(s-.02,y+.05,z+.99,s+.02,y+.13,z+1.05,61);
  box(-.3,y,z+2.22,.3,y+.07,z+2.42,60);py(y+.075,1,-.28,.28,z+2.24,z+2.4,11,[.75,.25,1,.375]);glow([0,y+.12,z+2.32],.5,GREEN,.35)}
+// siberia-exits: what the street door shows when it opens at 3:15 (DOOR in siberia.js swings the leaf out on its hinge at x -.52; the end wall above has a
+// doorway behind the leaf). A short porch, then the lamplit street: the wet kerb, the far side's lit shopfronts low down and the night over them, and the
+// street lamp's glow. Seen only through the open door; with the door shut none of it shows.
+{const y=CY,z=LZ,o=y-2.4;pz(z,-1.3,o,1.3,y,32);pz(z+2.7,-1.3,o,1.3,y,31);px(-1.3,1,o,y,z,z+2.7,31);px(1.3,-1,o,y,z,z+2.7,31);
+ py(o,1,-1.3,1.3,z,z+1.15,40,[8,.12,8,.26]);py(o,1,-1.3,1.3,z+1.15,z+2.7,40,[0,.02,0,.1]);pz(z+.004,-1.3,o,1.3,o+.5,40,[8,.16,8,.16]);glow([.42,o+.2,z+1.62],.75,SODIUM,.6);glow([-.3,o+.15,z+.55],1.0,SODIUM,.2)}
 // pipes along the left wall, with brackets, a hand wheel and a drop to the floor
 {const x=-CX;tube([[x+.09,-7.0,CH],[x+.09,-7.0,2.42],[x+.09,-6.88,2.3],[x+.09,-.3,2.3]],.05,61,8);tube([[x+.08,-7.2,CH],[x+.08,-7.2,2.24],[x+.08,-7.08,2.12],[x+.08,-3.1,2.12],[x+.08,-3.0,2.02],[x+.08,-3.0,0]],.034,70,7);tube([[x+.07,-7.36,CH],[x+.07,-7.36,2.1],[x+.07,-7.24,1.98],[x+.07,-.3,1.98]],.022,62,6);
  for(let y=-6.3;y<-.5;y+=1.45){box(x,y-.02,1.93,x+.16,y+.02,2.38,62);cyl([x+.09,y-.035,2.3],[x+.09,y+.035,2.3],.062,62,8)}
@@ -5116,8 +5211,10 @@ vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0
  for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);if(i==NL-1&&r2>30.)continue;l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);if(i==NL-1)a*=smoothstep(30.,14.,r2);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);vec3 m_=mix(eye,w,.5);c+=vec3(.06,.16,.5)*.06*(1.-exp(-length(eye-w)*.12))*inr(m_.xy,vec4(${F3(-DX)},${F3(DY0)},${F3(DX)},${F3(DY1)}))*smoothstep(3.2,.6,m_.z);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
-uniform mat4 vp;uniform float tm;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
+uniform mat4 vp;uniform float tm,door;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
 void main(){w=a;n=b;uv=c;k=int(d+.5);
+ // siberia-exits: the street door's leaf (everything on it, between its frame posts) swings out on its hinge at x -.52 by door radians (DOOR, below)
+ if(door>0.&&a.y>${F3(CY+.03)}&&a.y<${F3(CY+.16)}&&abs(a.x)<.515&&a.z>${F3(LZ-.01)}&&a.z<${F3(LZ+2.065)}){float cs=cos(door),sn=sin(door);vec2 hg=vec2(-.52,${F3(CY)}),dd=w.xy-hg;w.xy=hg+vec2(dd.x*cs+dd.y*sn,dd.y*cs-dd.x*sn);n.xy=vec2(n.x*cs+n.y*sn,n.y*cs-n.x*sn);}
  // the plastic strips sway a little and part round the player
  if(k==36){float t=c.y*c.y,ph=floor(a.x*5.+.5)*1.7;vec2 e=a.xy-chars[0].xy;float nr=smoothstep(1.,.2,abs(e.x))*smoothstep(1.2,.1,abs(e.y))*step(chars[0].z,1.5);
   w.y+=t*(.03*sin(tm*1.3+ph)+.015*sin(tm*2.9+ph*1.3))+t*nr*.5*e.y/(abs(e.y)+.2);w.x+=t*nr*.3*e.x/(abs(e.x)+.12);w.z+=t*nr*.1;}
@@ -5981,6 +6078,10 @@ function leaveClub(){
 // Marcus's motorcycle, the red one nearest the roller door (scene.js, the bike bay; bikes.glsl paints it): Gemini rides it out of that door,
 // up the ramp to Kessler Street (../routes/kessler-street.js, the roller door at u 26 to 31), and back in by it
 const BIKE={x:-4.3,y:17.9,label:'Marcus\u2019s bike'};
+// siberia-exits: the street door. Shut on the way in; at 3:15 (going-home) it swings out as he comes up the steps, and the step ends with him in the
+// doorway, the street's light round him, so the last picture (held while Going Home loads) is the way out, open. DOOR.a: radians open, eased to DOOR.to
+const DOOR={a:0,to:0};
+function openDoor(){if(DOOR.to)return;DOOR.to=1;AREAS.push([-.42,CY-1.2,.42,-11.4,0]);const S=window.Sound13;if(S&&S.door&&!testing)S.door('open',{heavy:true})}
 const way=()=>outbound&&campaign.mission.step().id!=='going-home'?BIKE:outbound?START:GOAL;
 function byBikes(){
  Object.assign(player,{x:MARK[0],y:MARK[1],h:atan2(gemma.x-MARK[0],gemma.y-MARK[1]),vx:0,vy:0});
@@ -6103,7 +6204,7 @@ function talkToGuest(){
  const {id,actor}=t;
  if(id==='siberia-gemma'){
   bikeTalk(id).then(()=>{
-   campaign.flag('contact.gemma',1);campaign.mission.task('gemma');disperse(START);leaveClub();
+   campaign.flag('contact.gemma',1);campaign.mission.task('gemma');disperse(BIKE);leaveClub();   // siberia-exits: the camera turns toward the bike he is sent to (it turned to the front door, the wrong way)
   });
   return;
  }
@@ -6118,6 +6219,7 @@ function talkToGuest(){
 // what E does here; or a quiet word about somebody he has not met yet
 function guestHint(p){
  const S=campaign;
+ if(p.y>1)guestHint.inside=1;   // siberia-exits: he has been into the hall (the hint at the street door is for coming back to it)
  if(S.busy||ring)return '';
  const t=nearbyTalk(p);
  if(t){
@@ -6125,6 +6227,8 @@ function guestHint(p){
   return '<b>'+(S.input.device==='pad'?'A':'E')+'</b>'+label;
  }
  if(!outbound&&p.z<.65&&p.x>3.4&&p.y>5&&p.y<8.6&&!S.flag('talk.siberia-line'))return 'Someone is waiting upstairs';
+ // siberia-exits: back up at the street door, which only lets him out at 3:15 (going-home): say where he is meant to go instead
+ if(guestHint.inside&&p.y<START.y+2.2&&way()!==START)return outbound?'Not this way \u00b7 Gemini starts from the roller door, at Marcus\u2019s red bike':'Not yet \u00b7 Aria and Gemma are inside, by the bikes';
  return '';
 }
 let tipped='';
@@ -6140,7 +6244,8 @@ function campaignTick(p){
  if($('keys').textContent!==keys)$('keys').textContent=keys;
  $('goal').textContent=S.busy?'':(target===BIKE?BIKE.label:outbound?'Way out':GOAL.label)+' \u00b7 '+d.toFixed(0)+' m';
  if(S.busy||p.z>=1)return;
- if(target===BIKE?d<.9:outbound&&p.y<START.y+1.2){state='done';S.goal()}
+ if(target===BIKE){if(d<.9){state='done';S.goal()}}
+ else if(outbound){if(p.y<-9.1)openDoor();if(p.y<CY+.12&&DOOR.a>1.2){state='done';S.goal()}}   // siberia-exits: was at the top of the steps, in front of the shut door
 }
 function startCampaign(){
  const S=campaign;if(!S)return;
@@ -6162,7 +6267,7 @@ function startCampaign(){
   S.after(60000,()=>{if(!outbound)S.phone.receiveScript('charlie-did-you-ask')});
  }
 }
-function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
+function update(dt){clock+=dt;beat(dt);const p=player;sound(p);DOOR.a+=(DOOR.to*1.75-DOOR.a)*ease(2.6,dt);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE&&!campaign?.mission.here?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
@@ -6222,7 +6327,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  const floorLight=1-.75*sin(PI*clamp((clock-lightsTouched)/2.5,0,1))**2;
  const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(l.bt?floorLight:1)*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-BEAT%1)**2-.35))],i*4);LC.set(l.c,i*3)});
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
- common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
+ common(hallPr);gl.uniform1f(hallPr.u.door,DOOR.a);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
  const put=k=>{setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);

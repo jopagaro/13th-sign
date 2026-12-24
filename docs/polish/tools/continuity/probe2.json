@@ -1,0 +1,1 @@
+[{"name":"pa2","url":"routes/aries/The-13th-Sign-Aries.html","settle":300,"actions":[["eval","JSON.stringify({a4271:at(4271,0),a4681:at(4681,0),a4681x:at(4681,1),h4271:heading(4271),h4681:heading(4681),h4500:heading(4500),TX:TURN_X,SEA:typeof SEA!=='undefined'?SEA:null,b4686:backAt(4686,0),b4686x:backAt(4686,1),half:RT.halfAt(4500)})"]]}]

@@ -40,8 +40,25 @@ const K=(()=>{
  // everything written inside fn shares these options: from/to = the stretch of road (player s) in which it can be drawn,
  // far = draw distance in metres (default: the fog), bay = also mirrored in the bay water, flat = not mirrored in the wet road
  function group(o,fn){put();const was=opt;opt={...was,...o};fn();put();opt=was}
- function done(){
-  put();
+ // friday-keepup (23 Dec): done({merge:M}) joins the small pieces that stand within the same M-metre square and share every option (stretch, far,
+ // bay, flat, blend) into one, before the light is baked. A third of Keep Up's 4,100 pieces held under 60 quads, each one a draw call in every pass
+ // (the main picture, the wet-road mirror, the bay's mirror); WebKit pays dearly per call. Nothing drawn changes, only how it is grouped.
+ // Only Keep Up's own build.js asks for it; the roads that borrow this kit (kroad.js, acity.js) call done() as before
+ function mergeRaw(M){
+  const box=ch=>{const a=ch.a,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=9)for(let j=0;j<3;j++){const v=a[i+j];if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v}return [lo,hi]};
+  const keep=[],bins=new Map();
+  for(const ch of raw){
+   if(ch.a.length/54>1500||ch.rad>M*.75){keep.push(ch);continue}
+   const k=Object.keys(ch).filter(x=>x!=='a'&&x!=='c'&&x!=='rad').sort().map(x=>x+'='+ch[x]).join('|')+'|'+floor(ch.c[0]/M)+'|'+floor(ch.c[1]/M);
+   bins.has(k)?bins.get(k).push(ch):bins.set(k,[ch])}
+  for(const L of bins.values()){
+   if(L.length===1){keep.push(L[0]);continue}
+   const n=L.reduce((s,ch)=>s+ch.a.length,0),a=new Float32Array(n);let o=0,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+   for(const ch of L){a.set(ch.a,o);o+=ch.a.length;const [l,h]=box(ch);for(let j=0;j<3;j++){lo[j]=min(lo[j],l[j]);hi[j]=max(hi[j],h[j])}}
+   const {a:_,c:__,rad:___,...opts}=L[0];keep.push({...opts,a,c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5})}
+  raw.length=0;for(const ch of keep)raw.push(ch)}
+ function done(o={}){
+  put();if(o.merge)mergeRaw(o.merge);
   const cell=32,H=new Map();
   for(const l of lamps)for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++){const k=i*65536+j;H.has(k)||H.set(k,[]);H.get(k).push(l)}
   const out=[];let quads=0;
@@ -122,7 +139,9 @@ if(k==1){
  float lanes=exp(-sq((abs(abs(x)-mix(2.34,1.72,wd))-.87)/.34))*.1;
  col=a*(rou-lanes)*(.73+.27*grain);
  alb=a*rou*1.25;
- float wet=(.5+wtr*1.1)*(1.-.62*under);
+ // friday-keepup (23 Dec, the user: 'not so reflective and polished, a real street mixed with some reflection of the rain'): on Keep Up's own page
+ // the soft sheen between the puddles is .38, not .5; the puddles are as they were. The roads that borrow this world (kroad.js, acity.js: KDIR) keep .5
+ float wet=(${typeof KDIR==='undefined'?'.38':'.5'}+wtr*1.1)*(1.-.62*under);
  vec3 n=vec3(0.,0.,1.);float F=.07+.9*fresnel(n);
  col+=wetMirror(clamp(1.-wtr*1.5-.25*under,0.,1.),(u-.5)*2.+(grain-.5))*F*wet*1.15;
  float reflectance=.31+wtr*.79;
@@ -311,15 +330,17 @@ function mirrorTarget(name,w,h,unitNo){
 }
 let mRoad,mBay,bayS=-1e9,bayT=-1e9,bayN=0;
 const visibleChunks=(air,list,mirror)=>{
- const out=[];
+ // (friday-keepup: the same tests without a new array or hypot(...) per piece: this ran over every piece three times a frame)
+ const out=[],E0=eye[0],E1=eye[1],E2=eye[2],F0=fwd[0],F1=fwd[1],F2=fwd[2],R0=right[0],R1=right[1],R2=right[2],T0=topV[0],T1=topV[1],T2=topV[2];
+ const tx=16/9/focus,ty=1/focus,kx=sqrt(1+tx*tx),ky=sqrt(1+ty*ty),fog=air[1]+25,m1=mirror===1;
  for(const c of list){
-  if(curS<c.from||curS>c.to||mirror===1&&c.flat)continue;
-  const e=sub(c.c,eye),z=dot(e,fwd),r=c.rad,far=(c.far||air[1]+25)*(mirror===1&&!c.far?.8:1);
-  if(hypot(...e)-r>far||z<-r)continue;
+  if(curS<c.from||curS>c.to||m1&&c.flat)continue;
+  const e0=c.c[0]-E0,e1=c.c[1]-E1,e2=c.c[2]-E2,z=e0*F0+e1*F1+e2*F2,r=c.rad,far=(c.far||fog)*(m1&&!c.far?.8:1),d=sqrt(e0*e0+e1*e1+e2*e2);
+  if(d-r>far||z<-r)continue;
   // side planes of the view
-  const x=abs(dot(e,right)),y=abs(dot(e,topV)),tx=16/9/focus,ty=1/focus;
-  if(x-z*tx>r*sqrt(1+tx*tx)||!mirror&&y-z*ty>r*sqrt(1+ty*ty))continue;
-  c.z=hypot(...e)-r;out.push(c)}
+  const x=abs(e0*R0+e1*R1+e2*R2),y=abs(e0*T0+e1*T1+e2*T2);
+  if(x-z*tx>r*kx||!mirror&&y-z*ty>r*ky)continue;
+  c.z=d-r;out.push(c)}
  // nearest first, so hidden surfaces cost nothing
  return out.sort((a,b)=>a.z-b.z)};
 let drawnQuads=0;

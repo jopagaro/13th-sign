@@ -63,7 +63,8 @@ const KERB={x:8.06,from:8889.5,to:8899.6,hold:8865,bike:{s:8895.55,x:8.26,yaw:-.
 // where the wheels roll (routes/shared/carpath.js, a 1.43 m wheelbase), the front wheel steered, the wheels rolled both ways. The kit's end
 // waits for her (up to 14 s). Only on Keep Up's own page (KROAD copies this file into the road home, where none of it runs)
 const VS={M:null,steer:0,odo:0,t:0};
-const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined';
+// friday-keepup: #carpath=off turns Vera's parking manoeuvre off (she eases into the kerb as before); measured at no cost, kept as a switch
+const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined'&&!/carpath=off/.test(location.hash);
 function veraLegs(o){const B=KERB.bike,R=2.5,b=-B.yaw,x1=6.4,L=(B.x-x1-R*(1-cos(b)))/sin(b),s1=B.s+R*sin(b)+L*cos(b),arc=CARPATH.arc(s1,x1,PI,R,b,-1);
  return [{pts:[[o.s,o.x],[s1-2.5,x1-.25],[s1,x1]],top:max(2.5,min(6,o.v)),end:0,brake:1.6,lat:1.5,pause:.9},{pts:[[s1,x1],...arc,[B.s,B.x]],back:true,end:B.yaw,top:.55,brake:.5,acc:.45,from:false}]}
 {const step=raceStep;raceStep=(r,h,a)=>{

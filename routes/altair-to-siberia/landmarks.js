@@ -70,7 +70,8 @@ function paintSheets(){
  for(const [k,[t,bg,fg,f,st]] of Object.entries(SHOPS))sg(k,336,64,(w,h)=>{const F_=[SERIF,SANS,NARROW,SCRIPT][f];if(st){rect(bg,0,0,w,h);neon(fg,()=>{font(f===3?44:40,F_,f===1?'bold':'');say(t,w/2,h/2+2,w-26)},'#fff6f0')}
   else{rect(bg,0,0,w,h);if(t.length%3===0){x.strokeStyle=fg;x.lineWidth=2;x.strokeRect(5,5,w-10,h-10)}x.fillStyle=fg;font(f===2?42:f===3?42:36,F_,f===0&&t.length%2?'italic':f===1?'bold':'');if(f===0&&t.length<13)gap(t,w/2,h/2+2,6);else say(t,w/2,h/2+2,w-26)}});
  sg('altair',640,120,(w,h)=>{neon('#2f6bff',()=>{font(84,SANS,'');gap('ALTAIR',w/2,h/2+4,30)},'#e9f1ff');for(const u of [46,w-46])neon('#2f6bff',()=>{x.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?5:19;x.lineTo(u+r*sin(a),h/2-r*cos(a))}x.fill()})});
- sg('longpier',700,110,(w,h)=>{rect('#0b0806',0,0,w,h);neon('#ff8a1a',()=>{font(70,SERIF,'bold');gap('LONG PIER',w/2,h/2+4,16)},'#fff0d6')});
+ LONGPIER.cells((n,w,h,f)=>sg(n,Math.ceil(w/2),Math.ceil(h/2),()=>{x.scale(.5,.5);f(x,w,h,rn)}));   // continuity-joins: the Long Pier's own pictures, as Aries paints them (../shared/longpier.js), at half size: the sheet is nearly full
+ // (continuity-joins: the dark LONG PIER board over the old quay road is gone with the road; its cell freed for the Long Pier's own, LONGPIER.cells)
  sg('exchange',768,84,(w,h)=>{font(56,SERIF);x.fillStyle='#d9e0ea';gap('MARLOWE  EXCHANGE',w/2,h/2,11)});
  sg('altairv',120,760,(w,h)=>{rect('#05070f',0,0,w,h);x.strokeStyle='#3c6cff';x.lineWidth=4;x.strokeRect(8,8,w-16,h-16);[...'ALTAIR'].forEach((t,i)=>neon('#2f6bff',()=>{font(86,SANS,'');say(t,w/2,70+i*106)},'#e9f1ff'));neon('#2f6bff',()=>{x.beginPath();for(let i=0;i<8;i++){const a=i*PI/4,q_=i%2?7:30;x.lineTo(w/2+q_*sin(a),700-q_*cos(a))}x.fill()})});
  sg('riders',760,92,(w,h)=>{for(let i=0;i<9;i++){const u=42+i*84;rect('#5a2f1c',u-30,52,44,40);if(i%4!==2)person(u-8,96,i%3===1?88:78,['#1d1a22','#2c2420','#1a2430','#30202a'][i%4],{bust:1})}rect('#c9b27a',0,14,w,4);for(let i=0;i<16;i++)rect('#8c6a3a',20+i*48,18,5,12)});
@@ -344,27 +345,44 @@ const B_=(e,list)=>list.forEach(([a,b,st,shops,o])=>block(e,a,b,typeof st==='num
 // Polish round, 23 Dec (docs/polish/WORLD-ATLAS.md row 11): the Long Pier is 4 km west along the waterfront, so a shed from it cannot open on Marlowe
 // Street. In the Friday run too the drive now starts at Altair's block, as on its own: Aria has led him back along the waterfront to the club (Marlowe
 // Street runs two blocks on to the waterfront), and from there to Siberia. pierShed() is kept, no longer built.
-const STORY=false;
+// continuity-joins (23 Dec, evening): since w3-city's re-route the drive's own road starts on the shed's quay at the Long Pier (world.js KU), so in the
+// Friday run (#m=) it starts inside the shed again, where Aries stopped the two cars (world.js PIER = ../aries/world.js SHED less 4976), with no crane
+// shot: Aries' last picture is the drive's first. On its own the drive starts on the quay as before. If the drive's route changes, check this join again.
+const STORY=typeof location==='object'&&/[#&]m=/.test(location.hash);
 function pierShed(){
- const s0=-9,G=13.6,W=7.4,Z=10.2,O=6.4,T=5.6,rust=[.3,.22,.17],dark=[.06,.062,.068];
- // the gable: two piers and a lintel round the opening, and a pitched top (in the chunk at the mouth, so it is drawn from inside too)
- setS(s0);rbox(s0-.7,s0,-G,-O,0,Z,rust);rbox(s0-.7,s0,O,G,0,Z,rust);rbox(s0-.7,s0,-O,O,T,Z,rust);
- if(PASS){setS(s0);for(let i=0;i<8;i++){const a=-G+i*G/4,b=a+G/4,h=x=>Z+3.4*(1-abs(x)/G);ql(at(s0,a,h(a)),at(s0,b,h(b)),at(s0,b,Z),at(s0,a,Z),rust,0,[0,0,1,1],unit(sub(at(s0+1,0),at(s0,0))))}}
- // a steel frame round the opening, and the rails of the old rolling door
- rbox(s0-.05,s0+.12,-O-.35,-O,0,T,[.12,.12,.13]);rbox(s0-.05,s0+.12,O,O+.35,0,T,[.12,.12,.13]);rbox(s0-.05,s0+.12,-O-.35,O+.35,T-.35,T,[.12,.12,.13]);
- // inside, the whole 281 m that Aries drove into from the pier end (../aries/landmarks.js freightShed, the same shed): a roof over the roadway,
- // corrugated walls to the walks, a lamp every 18 m down the middle in the same places, and the seaward end shut behind the cars
- const s1=-290,inner=[.27,.2,.15];
- for(let s=s1;s<s0-.7;s+=4){const b=min(s0-.7,s+4);setS(s);rbox(s,b,-W,W,Z,Z+.3,dark);
-  if(PASS)for(const e of [-1,1]){const c=e*W,A=at(e<0?s:b,c,Z),B=at(e<0?b:s,c,Z),C=at(e<0?b:s,c,.16),D=at(e<0?s:b,c,.16);ql(A,B,C,D,inner,25,[0,0,20,1],unit(sub(at(s,0),at(s,e))))}
-  rbox(s,b,-W-.3,-W,0,Z,dark);rbox(s,b,W,W+.3,0,Z,dark)}
- setS(s1);rbox(s1-.3,s1,-W,W,0,Z,[.015,.015,.02]);
- for(let s=-22;s>s1+4;s-=18){setS(s);const p=at(s,0,T+1.2);if(PASS)post(add(p,[0,0,.25]),at(s,0,Z),.012,[.07,.075,.08],3);post(p,add(p,[0,0,.25]),.22,[2.4,1.6,.85],6,.28,7);glow(add(p,[0,0,-.05]),.38,[.42,.3,.16]);light(p,[1,.6,.28],1.2,{i:.7,reach:7})}
- // the name over the opening, read from the street, and a lamp on it
- setS(s0);board(s0+.06,0,T+.9,-9.2,1.45,SG.longpier,{k:22});light(at(s0+1.2,0,T+1.6),[1,.58,.24],2.2,{i:1.4,reach:8});
- for(const x of [-O-1.4,O+1.4]){const p=at(s0+.3,x,T+.6);post(p,add(p,[0,0,.3]),.2,[1.3,.95,.55],6,.2,7);light(add(p,[0,0,-.2]),[1,.66,.32],1.6,{i:1.1,reach:6})}
- quay()
+ // continuity-joins (23 Dec, night): this road now leaves the Long Pier along Aries' causeway (world.js), so the plaza behind the start, the
+ // causeway's railing and standards and the finish's life on it are Aries' own, from ../shared/longpier.js (lpDrive below): Aries' last picture
+ // and this page's first are one place, and the way out is the way Aries came in. No shed and no quay (quay() is kept, no longer built).
+ const [K,P]=lpDrive();
+ K.seed(1892);LONGPIER.plaza(K,P);K.seed(2795);LONGPIER.life(K,P);LONGPIER.deck(K,P);LONGPIER.approach(K,P)
 }
+// The Long Pier's shared pieces (../shared/longpier.js) drawn with this road's kit. They are laid in Aries' world, moved by however far this road's
+// causeway stands from Aries' (about 15 cm west and 18 cm south: this road is pinned at the shore road, world.js KU), measured here. deck() is
+// the causeway's own furniture and the finish gantry, approach() the pavers from the finish to the round (this road is not laid there).
+// Aries' materials are given as this page's nearest (MAT); the chunk is picked from where each piece stands; Aries' palms get Aries' dice.
+function lpDrive(){
+ const A0=at(-200,0),R0=LONGPIER.frame(0).at(4512,0),DX=A0[0]-R0[0],DY=A0[1]-R0[1],Y0=at(0,0)[1],MAT={1:1,3:6,5:5,6:6,7:7,8:8,9:22,10:18,12:12,14:8,16:8,19:8,20:22,21:8,43:25},kk=k=>MAT[k]??8,UV=[0,0,1,1];
+ const P=LONGPIER.frame(DX,{dy:DY,floor:false,finish:4491,   // Aries' finish line and banner (../aries/world.js ROUTE.length)
+  finishSign:(s,x,z,w,h)=>{const A=[P.at(s,x-w/2,z+h),P.at(s,x+w/2,z+h),P.at(s,x+w/2,z),P.at(s,x-w/2,z)],B=A.map(p=>add(p,[0,-.05,0]));K.q(...A,[2.1,2.1,2.1],6,SG.lpFinish);K.q(B[1],B[0],B[3],B[2],[.1,.1,.1])},sg:n=>SG['lp'+n[0].toUpperCase()+n.slice(1)],
+  car:(s,p,h,kind,paint)=>{if(PASS===1)props.push({kind,s:p[1]-Y0,m:mm(tr(p),rz(-h)),paint})}});
+ let seed=1310;const here=p=>setS(p[1]-Y0);
+ const K={
+  get pass(){return PASS},seed(v){seed=v},
+  rnd:()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296,
+  setS(){},shade:(p,n)=>shade(p,n),shadow(){},
+  q(A,B,C,D,alb,k=8,uv=UV,n){if(!PASS)return;here(A);n=n||unit(cross(sub(D,A),sub(B,A)));ql(A,B,C,D,alb,kk(k),k===43?[uv[0]*20,uv[1],uv[2]*20,uv[3]]:uv,n)},
+  qs(A,B,C,D,alb,k,uv=UV,nu=1,nv=1,n){if(!PASS)return;n=n||unit(cross(sub(D,A),sub(B,A)));
+   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=lerp(A,D,j/nv),b=lerp(B,C,j/nv),c=lerp(A,D,(j+1)/nv),d=lerp(B,C,(j+1)/nv),f=(u,v)=>[mix(uv[0],uv[2],u),mix(uv[1],uv[3],v)];
+    const [x0,y0]=f(i/nu,j/nv),[x1,y1]=f((i+1)/nu,(j+1)/nv);K.q(lerp(a,b,i/nu),lerp(a,b,(i+1)/nu),lerp(c,d,(i+1)/nu),lerp(c,d,i/nu),alb,k,[x0,y0,x1,y1],n)}},
+  em(A,B,C,D,c,k=7,uv=UV){if(!PASS)return;here(A);const m=k===7?0:kk(k);q(A,B,C,D,c,m,m?uv:UV)},
+  post(A,B,r,c,n=6,r2=r,k=8,glow=false){if(!PASS)return;here(A);glow?post(A,B,r,c,n,r2,7):lpost(A,B,r,c,n,r2,kk(k))},
+  light(p,c,r=8,o={}){here(p);if(!o.halo)light(p,c,0,{reach:r,noGlow:1});if(PASS&&o.size!==0)K.halo(p,o.hc||c,o.size||1.5)},
+  halo(p,c,r=1.5){if(!PASS)return;here(p);glowX(p,min(.5,r*.16),mul(c,1.2))},
+  ground(A,B,C,D,k,uvs,alb=[1,1,1]){if(!PASS)return;here(A);const Q=[A,B,C,D],m=kk(k),arr=m===1||m===18?cur.g:cur.o;for(const i of [0,1,2,0,2,3])vtx(arr,Q[i],uvs[i][0]*.66,uvs[i][1]*.66,tint(alb,shade(Q[i],up)),m)},
+  leaf(A,B,C,D,k,uv,cs){if(!PASS)return;here(A);q(A,B,C,D,null,6,uv,cs)},
+  box:(...a)=>LONGPIER.box(K,...a),
+  deck(A,B,C,D,uvs){K.q(A,B,C,D,[.2,.2,.21],8,UV,up)}};
+ return [K,P]}
 // projecting sign, read from the road in both directions
 function bladeSign(s,e,r_,w,h,z,glowc,bulbs){
  const x=lineX(s,e)-e*(w/2+.35);setS(s);
@@ -577,7 +595,7 @@ function siberiaDoor(){
  fbox(F,c-1.15,c-1.05,-2.95,-.65,0,2.9,[.2,.22,.25],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.05,c-.99,-2.9,-.7,z-.05,z+.05,[.3,.32,.35]);
  fbox(F,c-1.25,c-1.15,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c+1.15,c+1.25,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c-1.25,c+1.25,-.05,.05,2.95,3.05,[.18,.19,.2]);
  if(PASS)q(F.P(c-.5,-1.2,2.93),F.P(c+.5,-1.2,2.93),F.P(c+.5,-2,2.93),F.P(c-.5,-2,2.93),[1.5,1.8,2.1],7);
- light(F.P(c,-1.6,2.5),[.72,.86,1],2,{i:3.4,reach:6,noGlow:1});light(F.P(c-.6,-.6,2.3),[.72,.86,1],1.6,{i:1.6,reach:4,noGlow:1});
+ light(F.P(c-.6,-1.6,2.3),[1,.6,.3],2,{i:3.0,reach:5.5,noGlow:1});fbox(F,c-1.05,c-.96,-1.85,-1.35,2.05,2.4,DARK);if(PASS)q(F.P(c-.95,-1.8,2.36),F.P(c-.95,-1.4,2.36),F.P(c-.95,-1.4,2.09),F.P(c-.95,-1.8,2.09),[2.6,1.5,.55],7);   // siberia-walkin (23 Dec): the lamp over the landing is the sodium bulkhead on the left-hand wall that siberia/ opens on (scene.js, 1.6 m in; here on the open leaf, which stands against that wall), so the step through the door is one picture; it was a cold lamp in the middle of the ceilinglight(F.P(c-.6,-.6,2.3),[.72,.86,1],1.6,{i:1.6,reach:4,noGlow:1});
  fbox(F,c+.98,c+1.2,-1.25,-.85,1,1.65,[.5,.04,.03]);fline(F,[[c+1.12,-.4,2.75],[c+1.12,-6.5,2.75]],.03,DARK,4);if(PASS)q(F.P(c+1.19,-.5,2.66),F.P(c+1.19,-1.05,2.66),F.P(c+1.19,-1.05,2.44),F.P(c+1.19,-.5,2.44),[.3,1.5,.6],7);light(F.P(c,.4,1.2),[.55,.75,1],1.6,{i:1.1,reach:5,noGlow:1});
  // its canopy and its one lamp
  fbox(F,c-.55,c+.55,0,1,3.25,3.5,DARK);fbox(F,c-.35,c+.35,0,.9,3.5,3.68,DARK);fbox(F,c-.06,c+.06,0,.3,3.68,3.9,[.16,.17,.18]);if(PASS)q(F.P(c-.45,.15,3.24),F.P(c+.45,.15,3.24),F.P(c+.45,.95,3.24),F.P(c-.45,.95,3.24),[1.7,2,2.4],7);fglow(F,c-.5,c+.5,3.22,3.3,1.01,[1.5,1.8,2.2]);

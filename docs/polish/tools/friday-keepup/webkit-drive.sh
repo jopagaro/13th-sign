@@ -12,7 +12,8 @@ SUM="(()=>{const F=__fk,sec=(typeof ROUTE==='object'&&ROUTE.sections)||[];const 
  const o=[JSON.stringify({reached:Math.round(r.s),end:r.end,all:st(F.filter(f=>f[1]>1)),err:(window.__errs||[]).slice(0,3)})];for(let i=0;i<sec.length;i++){const a=Math.max(1,sec[i][0]),b=i+1<sec.length?sec[i+1][0]:1e9,x=st(F.filter(f=>f[1]>=a&&f[1]<b));if(x)o.push(JSON.stringify({from:Math.round(sec[i][0]),name:sec[i][1],...x}))}return o.join('\n')})()"
 MEM="(()=>{return JSON.stringify({mem:performance.memory?performance.memory.usedJSHeapSize/1048576|0:null,canvas:scene.width+'x'+scene.height,dpr:devicePixelRatio})})()"
 ARGS=("$S/Contents/MacOS/ThirteenthSign" --check "$DIR/$NAME#$HASH" "until window.ready===true" "until window.ready===true" "until window.ready===true" "$REC" "$DRV" "$MEM")
-if [ -n "$SHOT" ]; then ARGS+=("wait 40" "shot ${SHOT}-40s.jpg" "wait 60" "shot ${SHOT}-100s.jpg" "wait 60" "shot ${SHOT}-160s.jpg" "wait $((SECS-160))"); else ARGS+=("wait $SECS"); fi
+# with a shot prefix: a picture every 16 s from 24 s (the race's own clock starts at the lights, 21 s in), with the road metre printed for each
+if [ -n "$SHOT" ]; then for t in $(seq 24 16 $((SECS-8))); do ARGS+=("wait 16" "'s'+(r.s|0)" "shot ${SHOT}-$(printf %03d $t)s.jpg"); done; ARGS+=("wait 8"); else ARGS+=("wait $SECS"); fi
 ARGS+=("$MEM" "$SUM")
 "${ARGS[@]}" 2>&1 | grep -v '^$'
 rm -f "$G/$NAME"

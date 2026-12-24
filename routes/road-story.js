@@ -8,6 +8,10 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
  const style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
  S.phone.enabled=false;S.boot({manual:true,fadeIn:false});
  if(!S.mission.here){S.ui.fade(false,1);return}
+ // siberia-exits (23 Dec): reached by a join, the intro (fly-by, the talk on the line, the countdown) starts when the held picture of the page before
+ // has gone. In the Mac app a slow page (Going Home: 10 to 20 s) was ready, and its intro running, under the held picture, so the first lines on the
+ // grid played unseen. main.js calls start() at ready; the menu it draws until then is under the held picture. Released at most 2 s after ready.
+ if(S.join.arriving&&typeof start==='function'){const start0=start;start=d=>{if(S.join.released)return start0(d);S.join.whenShown(()=>{if(phase==='menu')start0(d)})}}
  // on a page that plays the next step as well there is no black at the end: the result is kept, the step ends with the cars still rolling or
  // standing in the picture, and the page takes it from there (it hears Sign13's 'step'; whatever drew the arrival keeps drawing it)
  const joined=()=>{const n=S.mission.next();return !!n&&n.scene===step.scene};

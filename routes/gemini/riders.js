@@ -123,13 +123,20 @@ function wobble(r,o,h){
  if(o.d.name!=='Theo'||o.s<FINE[0]||o.s>FINE[1]||o.v<15)return;
  const t=(o.s-FINE[0])/o.v,a=sm(0,.12,t)*exp(-t*1.9);o.lean+=a*.62*sin(t*21)*min(1,h*14);o.y+=a*.5*sin(t*21+.9)*min(1,h*14);o.x+=a*2.4*cos(t*21)*h}
 // after the flag on the way to another scene: the player stops by the kerb and the others beyond, where they can be seen
+// siberia-exits (23 Dec): the kit's finish camera (../../racekit/feel.js finishCam) comes round the player to his front quarter on the side away from the
+// kerb, about 3.8 m ahead and 3.9 m out. The others now stop beyond it (marks from +9, were +5: Aria's car stopped across the lens, its tail lights
+// filling the last picture and the held one of the join into Siberia), and pass the player in a lane clear of the camera's line.
 function lineUp(r,h){
- if(!r.row)r.row=r.o.slice().sort((a,b)=>b.s-a.s);
- r.row.forEach((o,i)=>{o.mark=RT.stop+[13.5,9,5][i];const t=[1.6,-1.1,.7][i]-(o.k==='car'?.6:0);
+ if(!r.row){r.row=r.o.slice().sort((a,b)=>b.s-a.s);const hw=halfW(r.s)+.5;r.camSide=r.x>0?-1:1;r.camX=clamp(r.x+r.camSide*3.9,-hw,hw)}
+ r.row.forEach((o,i)=>{o.mark=RT.stop+[18,13.5,9][i];const t=[1.6,-1.1,.7][i]-(o.k==='car'?.6:0);
   const x0=o.was0===undefined?o.x:o.was0,car=o.k==='car',w=car?2.7:2;let to=t;   // in place of the kit's drift to the kerb
-  if(o.s<r.s+(car?4.4:2.6)){const side=abs(x0-r.x)>.4?sign(x0-r.x):r.x>0?-1:1;to=r.x+side*w;if(abs(to)>edge(o))to=r.x-side*w}   // round the player first
+  if(o.s<r.s+(car?6.2:5.2)){   // round the player first, and not through the camera: the side away from it, else close by him on the camera's side, else between the two, else beyond it
+   const e=edge(o),cp=car?1.7:1.3,cc=car?1.25:.9,ok=x=>abs(x)<=e&&abs(x-r.x)>=cp&&abs(x-r.camX)>=cc,mid=(r.x+r.camX)/2;
+   to=[r.x-r.camSide*w,r.x+r.camSide*(cp+.15),mid,r.camX+r.camSide*cc].find(ok);
+   if(to===undefined){const side=abs(x0-r.x)>.4?sign(x0-r.x):r.camSide;to=r.x+side*w;if(abs(to)>e)to=r.x-side*w}}
   o.x=x0+clamp((to-x0)*2.4,-3.2,3.2)*h*clamp(o.v/6);o.was0=o.x;
-  if(o.s<r.s&&r.s-o.s<8&&abs(o.x-r.x)<(car?2.2:1.5))o.v=min(o.v,max(3.5,r.v-1))})}
+  if(o.s<r.s&&r.s-o.s<8&&abs(o.x-r.x)<(car?2.2:1.5))o.v=min(o.v,max(3.5,r.v-1));
+  if(r.v<.5&&o.s>r.s-8&&o.s<r.s+6.2&&o.mark-o.s>1)o.v=max(o.v,2.5)})}   // siberia-exits: nobody comes to rest beside him, in the camera's picture
 function setupRoute(){
  // a lane change takes a tenth less time than on the other roads: here the gaps between the others are the point
  Object.assign(BIKE.BK,{leanRate:[2.6,1.7],leanAcc:20,keyRise:2.4,keyFlip:5.5});

@@ -381,6 +381,19 @@ function setCommon(pr,o,L){const g=G,u=pr.u;
  if(FW.day){if(typeof DAYLIGHT==='object'&&DAYLIGHT.bind)DAYLIGHT.bind(u);if(u.eyeP)g.uniform3fv(u.eyeP,FW._eyeP);
   const a=o.dyAir||(typeof dayAir!=='undefined'?[S.min(dayAir[0],o.thin??1.3e-4),dayAir[1],dayAir[2],dayAir[3]]:[1.3e-4,1,.92,1]);if(u.dyAir)g.uniform4fv(u.dyAir,a);if(u.dyWood)g.uniform4fv(u.dyWood,o.dyWood||[0,1,1,0])}if(u.air)g.uniform4f(u.air,L.vis,L.hh,L.night,L.exp);if(u.mir)g.uniform4fv(u.mir,o.plane||[0,0,1,-1e9]);if(u.time)g.uniform1f(u.time,o.t??performance.now()/1000)}
 function bindTex(pr,list){const g=G;list.forEach(([n,t],i)=>{if(pr.u[n]==null)return;g.activeTexture(g.TEXTURE0+12+i);g.bindTexture(g.TEXTURE_2D,t);g.uniform1i(pr.u[n],12+i)});g.activeTexture(g.TEXTURE0)}
+// The GL state draw() changes and puts back, kept in JS (perf-joins, 23 Dec): asking the context (isEnabled, getParameter DEPTH_FUNC,
+// DEPTH_WRITEMASK, ACTIVE_TEXTURE) makes the page wait each frame until the GPU process has caught up with everything queued so far
+// (WebKit: every one of them; Chrome: DEPTH_FUNC), which cost ~10 ms a frame. Asked once, then followed through the context's own calls.
+function shadow(g){
+ if(g.__fwShadow)return g.__fwShadow;
+ const s={dt:g.isEnabled(g.DEPTH_TEST),cull:g.isEnabled(g.CULL_FACE),blend:g.isEnabled(g.BLEND),mask:g.getParameter(g.DEPTH_WRITEMASK),df:g.getParameter(g.DEPTH_FUNC),tu:g.getParameter(g.ACTIVE_TEXTURE)};
+ const DT=g.DEPTH_TEST,CF=g.CULL_FACE,BL=g.BLEND,en=g.enable,dis=g.disable,dm=g.depthMask,dfn=g.depthFunc,at=g.activeTexture;
+ g.enable=function(c){if(c===DT)s.dt=true;else if(c===CF)s.cull=true;else if(c===BL)s.blend=true;return en.call(this,c)};
+ g.disable=function(c){if(c===DT)s.dt=false;else if(c===CF)s.cull=false;else if(c===BL)s.blend=false;return dis.call(this,c)};
+ g.depthMask=function(f){s.mask=!!f;return dm.call(this,f)};
+ g.depthFunc=function(f){s.df=f;return dfn.call(this,f)};
+ g.activeTexture=function(u){s.tu=u;return at.call(this,u)};
+ return g.__fwShadow=s}
 // o: {vp, eye (page), near | proj:[A,B], plane (page mirror plane), light:{...} or preset name, t, res:[w,h], focus, skip:{trees,bld,lamps,mesh,water}}
 function draw(o={}){
  if(!FW.on||!FW.ready)return;const g=G;
@@ -390,7 +403,7 @@ function draw(o={}){
  const base=PRESET[typeof o.light==='string'?o.light:(o.light&&o.light.preset)||'night'],l={...base,...(typeof o.light==='object'?o.light:{})};
  const sd=dirC(l.sun),sl=S.hypot(...sd);const L={sunD:sd.map(v=>v/sl),sunC:l.sunC,amb:l.amb,hazeA:l.hazeA,hazeS:l.hazeS,vis:l.vis,hh:l.hh,night:l.night,exp:l.exp,glow:l.glow};
  const sk=Object.assign({},opt.skip||{},o.skip||{});
- const was={dt:g.isEnabled(g.DEPTH_TEST),cull:g.isEnabled(g.CULL_FACE),blend:g.isEnabled(g.BLEND),mask:g.getParameter(g.DEPTH_WRITEMASK),prog:g.getParameter(g.CURRENT_PROGRAM),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),tu:g.getParameter(g.ACTIVE_TEXTURE),df:g.getParameter(g.DEPTH_FUNC)};
+ const sh=shadow(g),was={dt:sh.dt,cull:sh.cull,blend:sh.blend,mask:sh.mask,prog:g.getParameter(g.CURRENT_PROGRAM),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),tu:sh.tu,df:sh.df};
  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.disable(g.CULL_FACE);g.disable(g.BLEND);
  // the land
  let pr=P.land;g.useProgram(pr.p);setCommon(pr,o,L);g.uniform1f(pr.u.water,sk.water||opt.water===0?0:1);g.uniform1f(pr.u.town,1);

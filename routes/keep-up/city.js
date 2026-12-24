@@ -963,6 +963,12 @@ function ctyAltair(){
  // --- glass tower with the lights low, y 44 to 64 ---
  const gt=ctyMake({P:lot(-1,44,64,26),c:[.12,.14,.17],tr:[.06,.065,.075],st:62,fl:21,seed:36,zb:6.6,base:'bank',crown:'mech',tiers:[[20,0]]});
  gt.mid(()=>{const F=L;for(let i=0;i<2;i++){const a=44+i*10;ctyGlass(F(a,.4,6.2),F(a+10,.4,6.2),F(a+10,.4,.15),F(a,.4,.15),[10,6.05,11.4],[0,6.05,10,0])}for(let u=44;u<=64;u+=2.5)box(F,u-.06,-.06,.15,u+.06,.4,6.2,gt.tr,71);box(F,44,-.25,6.2,64,.4,6.6,gt.tr,71);ctyLit(F(54,-1.2,3.2),CO,1,7)});
+ // --- friday-keepup (23 Dec): the block the street comes down, as Altair One has it (altair-street/street.js: 'behind the start' and 'what stands
+ // before the boutique'): for 70 m short of Oriel & Vane on both sides, plain brick, rows of lit windows over one long dark glass front, no signs.
+ // Keep Up's finish looks back up this stretch, so it shows the street Altair One opens on, not the neon shop row that stood here ---
+ for(const [e,y0,y1,fl,zb,seed] of [[1,-70,2,7,4.2,8],[-1,-70,6,6,4,17]]){
+  const P=lot(e,y0,y1,22),b=ctyMake({P,c:[.25,.11,.085],tr:[.3,.16,.12],st:61,fl,seed,zb,crown:'flat',tiers:[[fl,0]],edges:[0]}),{F,L}=ctyEdge(P,0),n=max(1,round(L/6));
+  b.mid(()=>{ctyFace(F,.6,L-.6,.15,zb-.55,.25,[.012,.014,.02],81);for(let j=0;j<=n;j++){const u=clamp(L*j/n,.25,L-.25);ctyBx(F,u-.22,-.12,0,u+.22,.3,zb,[.05,.05,.055],70)}box(F,0,-.25,zb-.55,L,.3,zb,[.06,.06,.065],70)})}
  ctyFlush(8884.5,8942.5,{mass:{from:4640,far:2700},mid:{from:8180,to:9010,far:640},sign:{from:8380,to:9010,far:520},near:{from:8660,to:9000,far:260}});
  // --- lamps where that street has them, cobalt bulbs from house to house on the way in ---
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
@@ -1087,8 +1093,7 @@ function buildCity(){const n0=PARKED.length;
  for(const e of [-1,1]){ctyRow(e,8142.5,8174,'U',e<0?1:6,{c1:false});ctyRow(e,8206,8237.5,'U',e<0?3:2,{c0:false})}
  ctyRow(-1,8262.5,8384,'U',5);ctyRow(1,8262.5,8390,'U',3,{c1:false});
  ctyRow(1,8390,8732.5,'S',1,{c0:false});ctyRow(-1,8656,8732.5,'S',3);
- ctyRow(-1,8757.5,8884.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8862.5,'L',5,{c1:false});
- ctyLot(ctyLotP(1,8862.5,8880.5),{st:61,c:[.24,.1,.08],tr:ctyLIME,fl:7,crown:'tank',ex:['cornice','escape']},{edges:[0],dir:-1});ctyFlush(8862.5,8880.5);
+ ctyRow(-1,8757.5,8808.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8808.5,'L',5,{c1:false});   // friday-keepup: 8808.5 on is Marlowe Street's own block (ctyAltair)
  ctyRow(1,8942.5,9017.5,'L',1,{c0:false});
  for(const e of [-1,1]){ctyRow(e,9042.5,9147.5,'L',e<0?4:0);ctyRow(e,9172.5,9500,'L',e<0?6:3)}
  // side streets

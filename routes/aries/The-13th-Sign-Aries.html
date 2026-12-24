@@ -2,8 +2,10 @@
  * The builders put this file at the very top of every packed page, before the megabytes of data, so it runs at once.
  *
  * The page we came from left its last picture in sessionStorage (Sign13.join, ../systems/sign13.js). It is shown here over everything,
- * in the same 16:9 box the scenes draw in, moving forward a little on its own (a CSS animation, so it keeps moving even while this page
- * is busy loading). When this page draws its own first pictures, Sign13 lets them come up through it: no black between the two places.
+ * in the same 16:9 box the scenes draw in, sharp (the canvas at full size), drifting at most 2% toward where the eye is going (a CSS
+ * animation, so it keeps moving even while this page is busy loading); a bigger push enlarged it into a blur. If the wait is long, the
+ * picture settles a little darker, a deliberate held frame. When this page draws its own real pictures, Sign13 lets them come up through
+ * it in 0.3 s: no black between the two places.
  * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades. */
 (function () {
   'use strict';
@@ -15,15 +17,16 @@
   var css = document.createElement('style');
   css.textContent = '#s13-held{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;opacity:1}' +
     '#s13-held i{position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:center/100% 100% no-repeat;' +
-    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.3,.45,.45,1) forwards}' +
-    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.07))}}';
+    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.2,.6,.35,1) forwards}' +
+    '#s13-held i:after{content:"";position:absolute;inset:0;background:#000;opacity:0;animation:s13dim 1.4s ease 2.5s forwards}' +
+    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.015))}}@keyframes s13dim{to{opacity:.2}}';
   var el = document.createElement('div'); el.id = 's13-held';
   var pic = document.createElement('i'); el.appendChild(pic);
   if (d && d.img) {
     pic.style.backgroundImage = 'url(' + d.img + ')';
     // the page we left says where the eye is going (a door, the car ahead): the picture moves toward that point
     if (d.focus) { pic.style.setProperty('--ox', (d.focus[0] * 100) + '%'); pic.style.setProperty('--oy', (d.focus[1] * 100) + '%'); }
-    if (d.push) pic.style.setProperty('--to', String(d.push));
+    if (d.push) pic.style.setProperty('--to', String(Math.min(+d.push || 1.015, 1.02)));   // Sign13.join.MAXPUSH
     if (d.secs) pic.style.setProperty('--hold', d.secs + 's');
   }
   (document.head || document.documentElement).appendChild(css);
@@ -798,6 +801,12 @@ const dirPool=(e,s,dir)=>clamp(1-abs(e.s+e.dir*17-s-dir*17)/30);
 // this frame): mirrored about the road under the player into a half-size picture of their own, which the light pass below lays on the road round
 // each car, broken by the road's own wet patches. ROUTE.carMirror=false turns it off.
 let CARMIR=null,MIRON=false;
+// perf-joins (23 Dec): the clear colour is tracked, not read back. gl.getParameter(COLOR_CLEAR_VALUE) every frame made the
+// browser wait for the GPU to catch up (Chrome, Pisces: 6.4 s of every 8 s). Same colour restored, same picture.
+let CLEARC=null;
+function clearColorNow(){
+ if(!CLEARC){CLEARC=Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE));const cc=gl.clearColor.bind(gl);gl.clearColor=(r,g,b,a)=>{CLEARC[0]=r;CLEARC[1]=g;CLEARC[2]=b;CLEARC[3]=a;cc(r,g,b,a)}}
+ return CLEARC.slice()}
 function carMirror(F){
  const w=max(1,scene.width>>1),h=max(1,scene.height>>1);
  if(!CARMIR||CARMIR.w!==w||CARMIR.h!==h){
@@ -807,7 +816,7 @@ function carMirror(F){
   const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
   CARMIR={t,d,f,w,h}}
- const cc=gl.getParameter(gl.COLOR_CLEAR_VALUE),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
+ const cc=clearColorNow(),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
  gl.bindFramebuffer(gl.FRAMEBUFFER,CARMIR.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  mirrorFleet([...n,dot(n,p)]);
  gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height)}
@@ -1286,20 +1295,34 @@ function roadFX(t,F){
   //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
   //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
   //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
-  //                                 window.ready is true and two frames have been drawn
+  //                                 window.ready is true, the frames come at an even pace (the first ones compile and upload) and the
+  //                                 scene's canvas shows a real picture (lit, not one flat colour); at the latest 2 s after ready.
+  //                                 The arriving step's card waits until then (whenShown)
+  //   The held picture is the full-size canvas (JPEG .92), and it moves at most 2% (J.MAXPUSH): a bigger push enlarged it into a blur.
   //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
+    whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
+    /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
+    canvases() {
+      if (!doc) return [];
+      const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+      // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+      const area = c => { const b = c.getBoundingClientRect(); return b.width * b.height; };
+      return cs.sort((a, c) => area(c) - area(a));   // sort is stable: of two as big, the first stays first
+    },
     app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
     /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
-    still() {
+    still(maxW, q) {
       if (!doc) return null;
       try {
-        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        const cs = J.canvases();
         if (!cs.length) return null;
-        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
-        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
-        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const main = cs[0], box = main.getBoundingClientRect();
+        // the canvas at its own size (it is drawn that big on screen), so the held picture is as sharp as the scene was
+        const w = Math.min(maxW || 2560, Math.max(main.width, Math.round(box.width)), Math.round(box.width * Math.max(1, Math.min(2, root.devicePixelRatio || 1)))), h = Math.round(w * box.height / box.width);
         const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
         g.drawImage(main, 0, 0, w, h);
         // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
@@ -1307,17 +1330,19 @@ function roadFX(t,F){
         if (lit < 3) return null;
         for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
         g.globalAlpha = 1;
-        return o.toDataURL('image/jpeg', 0.86);
+        return o.toDataURL('image/jpeg', q || 0.92);
       } catch (err) { report(err); return null; }
     },
     /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
-    grab() {
+    grab(maxW, q) {
       return new Promise(res => {
         const raf = root.requestAnimationFrame; let n = 0, done = false;
         const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
-        if (!raf) { fin(J.still()); return; }
-        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
-        root.setTimeout(() => fin(J.still()), 500);
+        if (!raf) { fin(J.still(maxW, q)); return; }
+        // read in a microtask: it runs once the whole frame callback has returned, after a page's own wrapper has put its picture on the canvas
+        // (the look.js pages draw into their own buffer and copy it to the canvas after each callback), and before the frame goes to the screen
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) Promise.resolve().then(() => { if (done) return; const v = J.still(maxW, q); if (v || ++n > 12) fin(v); }); }); };
+        root.setTimeout(() => fin(J.still(maxW, q)), 500);
       });
     },
     /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
@@ -1341,28 +1366,75 @@ function roadFX(t,F){
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
-        try {
-          app.postMessage({ go: new root.URL(url, root.location.href).href });
-          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
-          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
-          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
-          return Promise.resolve();
-        } catch (err) { report(err); }
+        // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
+        // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
+        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return J.grab(2560, 0.95).then(img => {
+          try {
+            const main = J.canvases()[0];
+            if (img && main) {
+              const b = main.getBoundingClientRect(), el = doc.createElement('img');
+              el.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483000;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;' +
+                'transform-origin:' + (f[0] * 100) + '% ' + (f[1] * 100) + '%;transition:transform ' + secs + 's cubic-bezier(.2,.6,.35,1)';
+              el.src = img;
+              const shown = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+              return shown.then(() => {
+                doc.body.appendChild(el); void el.offsetWidth; el.style.transform = 'scale(' + push + ')';
+                root.requestAnimationFrame = () => 0;   // the scene's loops end here; Sign13's own timers go on (its interval)
+                go();
+              });
+            }
+            go();
+            const host = doc.getElementById('stage') || doc.querySelector('body > main');
+            if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
+          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
+        });
       }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
       return J.grab().then(img => {
-        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
-        env.go(url);
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
       });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
-      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const H = root.S13HELD; if (J.released) return; J.released = true;
+      J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
+      if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
       const app = J.app();
       if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
-      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      ms = ms == null ? 300 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
       root.setTimeout(() => H.el.remove(), ms + 120);
     },
-    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+    /** Each tick on a page reached by a join: once ready, wait for an even pace (three frames under 60 ms), then for a real picture (watch). */
+    frame() {
+      if (!J.arriving || J.released || J.wait || root.ready !== true) return;
+      const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
+      if (!J.readyAt) J.readyAt = now;
+      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
+      if (J.calm >= 3 && !J.watching) J.watch();
+    },
+    /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
+    lit() {
+      const main = J.canvases()[0]; if (!main) return true;
+      const c = J.lc || (J.lc = doc.createElement('canvas')); c.width = 24; c.height = 14;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 24, 14); g.drawImage(main, 0, 0, 24, 14);
+      const d = g.getImageData(0, 0, 24, 14).data; let on = 0, lo = 765, hi = 0;
+      for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; if (v > 30) on++; if (v < lo) lo = v; if (v > hi) hi = v; }
+      return on > 24 * 14 * 0.3 && hi - lo > 45;
+    },
+    /** Look at the scene after each frame callback until it shows a real picture, then let the held one go (at most 1.5 s of looking). */
+    watch() {
+      J.watching = true;
+      const raf = root.requestAnimationFrame, t0 = root.performance.now(); let done = false;
+      const fin = () => { if (done) return; done = true; if (root.requestAnimationFrame !== wrap) { /* someone wrapped it after us: leave theirs */ } else root.requestAnimationFrame = raf; J.release(); };
+      const look = () => { if (done || J.released) return; let ok = false; try { ok = J.lit(); } catch (err) { ok = true; } if (ok || root.performance.now() - t0 > 1000) fin(); };
+      const wrap = function (cb) { return raf.call(root, t => { cb(t); Promise.resolve().then(look); }); };   // after the frame callback, as grab() reads
+      if (!raf) { J.release(); return; }
+      root.requestAnimationFrame = wrap;
+      root.setTimeout(fin, 1500);
+    }
   };
 
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
@@ -1427,7 +1499,7 @@ function roadFX(t,F){
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (J.arriving) { if (card) ui.card(card, 2600); }
+      if (J.arriving) { if (card) J.whenShown(() => ui.card(card, 2600)); }   // the card comes with the first live picture, not under the held one
       else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
@@ -2921,7 +2993,8 @@ const KERB={x:8.06,from:8889.5,to:8899.6,hold:8865,bike:{s:8895.55,x:8.26,yaw:-.
 // where the wheels roll (routes/shared/carpath.js, a 1.43 m wheelbase), the front wheel steered, the wheels rolled both ways. The kit's end
 // waits for her (up to 14 s). Only on Keep Up's own page (KROAD copies this file into the road home, where none of it runs)
 const VS={M:null,steer:0,odo:0,t:0};
-const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined';
+// friday-keepup: #carpath=off turns Vera's parking manoeuvre off (she eases into the kerb as before); measured at no cost, kept as a switch
+const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined'&&!/carpath=off/.test(location.hash);
 function veraLegs(o){const B=KERB.bike,R=2.5,b=-B.yaw,x1=6.4,L=(B.x-x1-R*(1-cos(b)))/sin(b),s1=B.s+R*sin(b)+L*cos(b),arc=CARPATH.arc(s1,x1,PI,R,b,-1);
  return [{pts:[[o.s,o.x],[s1-2.5,x1-.25],[s1,x1]],top:max(2.5,min(6,o.v)),end:0,brake:1.6,lat:1.5,pause:.9},{pts:[[s1,x1],...arc,[B.s,B.x]],back:true,end:B.yaw,top:.55,brake:.5,acc:.45,from:false}]}
 {const step=raceStep;raceStep=(r,h,a)=>{
@@ -3052,7 +3125,8 @@ function speeds(P,o={}){
 // c.lat (to its right), c.brake, c.done.
 function drive(c,P,vf,h,o={}){
  const hard=o.hard??6,pull=o.acc??2.6,left=P.len-c.d;
- let want=vf(max(c.d,min(.5,P.len*.35)));if(want<.15&&left>.005)want=max(want,min(.35,sqrt(.8*left)));want=min(want,sqrt(2*hard*max(0,left-.01)));   // motion-cars (wave 3): a leg too short for its speed line (a 20 cm shuffle) is creptif(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front   // from half a metre in at the start, so it gets off the mark
+ let want=vf(max(c.d,min(.5,P.len*.35)));if(want<.15&&left>.005)want=max(want,min(.35,sqrt(.8*left)));want=min(want,sqrt(2*hard*max(0,left-.01)));   // motion-cars (wave 3): a leg too short for its speed line (a 20 cm shuffle) is crept; from half a metre in at the start, so it gets off the mark
+ if(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front (motion-cars, wave 3: this line had been swallowed by the comment above, so the cap did nothing)
  // motion-cars (wave 3): the speed follows the line's through an acceleration that changes at a driver's rate (jerk-limited: no step from
  // pulling to braking, no lurch as it eases off), and always at least the braking that stops it at the end of the leg (or short of what is in its way)
  const v0=c.v,J=o.jerk??9,d1=max(c.d,min(.5,P.len*.35)),vp=vf(d1),vq=vf(min(P.len,d1+.3)),aP=want<vp-.01?0:(vq*vq-vp*vp)/.6;   // aP: the line's own acceleration here
@@ -3091,7 +3165,7 @@ function corners(s,x,a,L,W,f=0,b=0,w=0){const c=cos(a),n=sin(a),hl=L/2,hw=W/2+w,
 // overlap of two convex quads by separating axes: > 0 inside each other by that much, <= 0 apart (by at least that much)
 function sat(A,B){let best=1e9;for(const Q of [A,B])for(let i=0;i<2;i++){const p=Q[i],q=Q[i+1],l=hypot(q[0]-p[0],q[1]-p[1])||1,ax=(q[1]-p[1])/l,ay=-(q[0]-p[0])/l;
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A){const d=v[0]*ax+v[1]*ay;a0=min(a0,d);a1=max(a1,d)}for(const v of B){const d=v[0]*ax+v[1]*ay;b0=min(b0,d);b1=max(b1,d)}
-  best=min(best,min(a1,b1)-max(a0,b0));if(best<=0)return best}return best}
+  best=min(best,min(a1,b1)-max(a0,b0))}return best}   // motion-cars (wave 3): every axis (it returned the first gap it found, not the widest, so a box well clear could read as 1 cm away: margins too small)
 function boxOf(o){return o.q||(o.q=corners(o.s,o.x,o.a||0,o.L||4.4,o.W||1.9))}
 // how far M's car can go along its leg before its box (with the margin) would touch something; and what
 function room(M,c,P,look){
@@ -3111,12 +3185,22 @@ function room(M,c,P,look){
   if(o.person&&still&&(M.wait||0)>8){(M.ign||(M.ign=new Set())).add(o.ref);continue}
   if((M.wait||0)>12&&still){(M.ign||(M.ign=new Set())).add(o.ref);continue}   // held up 12 s by something that never moves out of its line (a place problem the overlap sweep reports): the story must go on
   T.push({o,q,g,gw});
+  // motion-cars: one moving that has no manoeuvre (a racer still coming to the line) but gives its pace (vs, vx: m/s along and across): where it will be
+  if(!o.M&&!o.person&&(o.vs||o.vx)){const vs=o.vs||0,vx=o.vx||0,oL=o.L||4.4,oW=o.W||1.9;T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,2));return corners(o.s+vs*t,o.x+vx*t,o.a||0,oL,oW)}})}
+  // motion-cars: someone walking: where they will be by the time this car gets there (their pace over the last step, up to 1.5 s ahead), so it does not drive on into one about to walk into its side
+  if(o.person){const pv=M.pv||(M.pv=new Map()),p0=pv.get(o.ref),k=M.clk||0;pv.set(o.ref,{s:o.s,x:o.x,T:k});
+   if(p0&&k-p0.T>1e-3){let vs=(o.s-p0.s)/(k-p0.T),vx=(o.x-p0.x)/(k-p0.T);const sp=hypot(vs,vx);if(sp>3){vs*=3/sp;vx*=3/sp}
+    if(sp>.3){const oL=o.L||.5,oW=o.W||.5;T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,1));return corners(o.s+vs*t,o.x+vx*t,o.a||0,oL,oW)}})}}}
   // one that is moving: where it will be by the time this car gets there (straight on at its speed, up to 1.5 s ahead): it does not move
   // across in front of one coming up beside it, nor into the place one is about to drive through
   if(o.M&&!o.M.done&&o.M.v>1){const k=(o.M.dir||1)*o.M.v,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,2));return corners(o.s+cos(o.a||0)*k*t,o.x+sin(o.a||0)*k*t,o.a||0,oL,oW)}})}
   // and where an older manoeuvre is about to go (its next 10 m, every 0.5 m: a car about to reverse into a place, one crossing ahead): a car that
   // started later keeps out of it, never one standing in it already (that one is waited for instead)
-  if(o.M&&o.M.seq<M.seq&&!o.M.done){let left=10;for(let i=o.M.i;i<o.M.legs.length&&left>0;i++){const G=o.M.legs[i].P,d0=i===o.M.i?o.M.c.d:0,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];
+  // motion-cars: o.claimT (s), set by a page (Leo's finish): at speed, the claim is that many seconds of its line
+  // and one about to reverse into its place (stopped for it, or within 10 m of stopping) claims the way back whoever started first: one coming up stops short of it, not alongside it
+  const rev=o.M&&!o.M.done&&(o.M.state==='pause'?o.M.legs[o.M.i]&&o.M.legs[o.M.i].P.back:o.M.legs[o.M.i+1]&&o.M.legs[o.M.i+1].P.back&&o.M.legs[o.M.i].P.len-o.M.c.d<10);
+  // (M.hold: the page holds it back for another: it claims nothing)
+  if(o.M&&!o.M.done&&!o.M.hold&&(o.M.seq<M.seq||rev)){let left=max(10,(o.M.o.claimT||0)*o.M.v);for(let i=o.M.i;i<o.M.legs.length&&left>0;i++){const G=o.M.legs[i].P,d0=i===o.M.i?o.M.c.d:0,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];
    for(let d=d0+.5;d<=G.len&&left>0;d+=.5,left-=.5){const [cs,cx]=G.at(d),cq=corners(cs,cx,G.yaw(d),oL,oW);if(sat(mine,cq)>-.05)continue;T.push({o,q:cq,g:.25,gw:.05,claim:1})}}}}
  if(!T.length)return {d:1e9};
  const end=min(P.len,c.d+look),hit=d=>{const [s,x]=P.at(d),a=P.yaw(d),k=last?clamp((P.len-d)*.45+.03,.03,1):1;
@@ -3148,11 +3232,16 @@ function step(M,h){
   // standing on the brakes, the wheels go over to the next leg's lock
   const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb||WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
   // motion-cars (wave 3): and only once the way ahead is clear (keeping clear, above)
+  M.clk=(M.clk||0)+h;   // motion-cars: its own clock (people's pace)
   let clear=true;if(M.t>=M.pause&&M.o.self&&CARPATH.scene){const R=room(M,c,N.P,1.6);clear=R.d>.6;M.by=clear?null:R.by;M.wait=clear?0:M.wait+h}
   if(M.t>=M.pause&&clear&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
  // motion-cars (wave 3): keeping clear: the room ahead before anything in its way, as far as it needs to stop (and a margin)
- let rm=1e9;if(M.o.self&&CARPATH.scene){const v=c.v,R=room(M,c,L.P,v*v/5+v*.35+1.6);rm=R.d;M.rm=rm;M.by=R.by||null;const B=R.ob&&R.ob.M,free=B&&!B.done&&!(B.wait>0)&&B.v>.3;M.wait=R.d<1.2&&v<1&&!free?M.wait+h:0}   // motion-cars: held up: standing, or creeping behind one that is itself held up (a chain of them never stood quite still); not following one that drives on freely
- const cap=rm<1e8?min(M.cap??1e9,sqrt(2*2.6*max(0,rm-.05))):M.cap;
+ M.clk=(M.clk||0)+h;   // motion-cars: its own clock (people's pace)
+ let rm=1e9;if(M.o.self&&CARPATH.scene){const v=c.v,R=room(M,c,L.P,v*v/5+v*.35+1.6);rm=R.d;M.rm=rm;M.by=R.by||null;M.rob=R.ob||null;const B=R.ob&&R.ob.M,free=B&&!B.done&&!(B.wait>0)&&B.v>.3;M.wait=R.d<1.2&&v<1&&!free?M.wait+h:0}   // motion-cars: held up: standing, or creeping behind one that is itself held up (a chain of them never stood quite still); not following one that drives on freely
+ let cap=rm<1e8?min(M.cap??1e9,sqrt(2*2.6*max(0,rm-.05))):M.cap;
+ // motion-cars: o.follow (seconds, off by default; Leo's finish sets it): behind one moving the same way, no faster than keeps that headway
+ // and can still stop behind it at 6 m/s^2 if it stops at 6 too (it lifts early, so no one has to brake hard because the one ahead did)
+ if(M.o.follow&&rm<1e8&&M.rob&&M.rob.M&&!M.rob.M.done&&M.rob.M.v>.5&&cos(wrapA((M.rob.a||0)-c.a))>.7){const vL=M.rob.M.v;cap=min(cap??1e9,sqrt(max(0,vL*vL+12*(rm-M.o.follow*c.v))))}
  drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,brk:L.brk,cap,room:rm<1e8?max(.005,rm-.02):undefined,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
  Object.assign(M,{s:c.s,x:c.x,a:c.a,v:c.v,steer:c.steer,odo:c.odo,acc:c.acc,lat:c.lat,brake:c.brake});M.dir=L.P.back?-1:1;
  if(c.done){M.i++;if(M.i>=M.legs.length){M.done=1;M.t=0}else{M.state='pause';M.t=0;M.pause=L.pause;Object.assign(c,{d:0,v:0,done:0})}}
@@ -5963,6 +6052,12 @@ function ctyAltair(){
  // --- glass tower with the lights low, y 44 to 64 ---
  const gt=ctyMake({P:lot(-1,44,64,26),c:[.12,.14,.17],tr:[.06,.065,.075],st:62,fl:21,seed:36,zb:6.6,base:'bank',crown:'mech',tiers:[[20,0]]});
  gt.mid(()=>{const F=L;for(let i=0;i<2;i++){const a=44+i*10;ctyGlass(F(a,.4,6.2),F(a+10,.4,6.2),F(a+10,.4,.15),F(a,.4,.15),[10,6.05,11.4],[0,6.05,10,0])}for(let u=44;u<=64;u+=2.5)box(F,u-.06,-.06,.15,u+.06,.4,6.2,gt.tr,71);box(F,44,-.25,6.2,64,.4,6.6,gt.tr,71);ctyLit(F(54,-1.2,3.2),CO,1,7)});
+ // --- friday-keepup (23 Dec): the block the street comes down, as Altair One has it (altair-street/street.js: 'behind the start' and 'what stands
+ // before the boutique'): for 70 m short of Oriel & Vane on both sides, plain brick, rows of lit windows over one long dark glass front, no signs.
+ // Keep Up's finish looks back up this stretch, so it shows the street Altair One opens on, not the neon shop row that stood here ---
+ for(const [e,y0,y1,fl,zb,seed] of [[1,-70,2,7,4.2,8],[-1,-70,6,6,4,17]]){
+  const P=lot(e,y0,y1,22),b=ctyMake({P,c:[.25,.11,.085],tr:[.3,.16,.12],st:61,fl,seed,zb,crown:'flat',tiers:[[fl,0]],edges:[0]}),{F,L}=ctyEdge(P,0),n=max(1,round(L/6));
+  b.mid(()=>{ctyFace(F,.6,L-.6,.15,zb-.55,.25,[.012,.014,.02],81);for(let j=0;j<=n;j++){const u=clamp(L*j/n,.25,L-.25);ctyBx(F,u-.22,-.12,0,u+.22,.3,zb,[.05,.05,.055],70)}box(F,0,-.25,zb-.55,L,.3,zb,[.06,.06,.065],70)})}
  ctyFlush(8884.5,8942.5,{mass:{from:4640,far:2700},mid:{from:8180,to:9010,far:640},sign:{from:8380,to:9010,far:520},near:{from:8660,to:9000,far:260}});
  // --- lamps where that street has them, cobalt bulbs from house to house on the way in ---
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
@@ -6087,8 +6182,7 @@ function buildCity(){const n0=PARKED.length;
  for(const e of [-1,1]){ctyRow(e,8142.5,8174,'U',e<0?1:6,{c1:false});ctyRow(e,8206,8237.5,'U',e<0?3:2,{c0:false})}
  ctyRow(-1,8262.5,8384,'U',5);ctyRow(1,8262.5,8390,'U',3,{c1:false});
  ctyRow(1,8390,8732.5,'S',1,{c0:false});ctyRow(-1,8656,8732.5,'S',3);
- ctyRow(-1,8757.5,8884.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8862.5,'L',5,{c1:false});
- ctyLot(ctyLotP(1,8862.5,8880.5),{st:61,c:[.24,.1,.08],tr:ctyLIME,fl:7,crown:'tank',ex:['cornice','escape']},{edges:[0],dir:-1});ctyFlush(8862.5,8880.5);
+ ctyRow(-1,8757.5,8808.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8808.5,'L',5,{c1:false});   // friday-keepup: 8808.5 on is Marlowe Street's own block (ctyAltair)
  ctyRow(1,8942.5,9017.5,'L',1,{c0:false});
  for(const e of [-1,1]){ctyRow(e,9042.5,9147.5,'L',e<0?4:0);ctyRow(e,9172.5,9500,'L',e<0?6:3)}
  // side streets
@@ -6841,8 +6935,25 @@ const K=(()=>{
  // everything written inside fn shares these options: from/to = the stretch of road (player s) in which it can be drawn,
  // far = draw distance in metres (default: the fog), bay = also mirrored in the bay water, flat = not mirrored in the wet road
  function group(o,fn){put();const was=opt;opt={...was,...o};fn();put();opt=was}
- function done(){
-  put();
+ // friday-keepup (23 Dec): done({merge:M}) joins the small pieces that stand within the same M-metre square and share every option (stretch, far,
+ // bay, flat, blend) into one, before the light is baked. A third of Keep Up's 4,100 pieces held under 60 quads, each one a draw call in every pass
+ // (the main picture, the wet-road mirror, the bay's mirror); WebKit pays dearly per call. Nothing drawn changes, only how it is grouped.
+ // Only Keep Up's own build.js asks for it; the roads that borrow this kit (kroad.js, acity.js) call done() as before
+ function mergeRaw(M){
+  const box=ch=>{const a=ch.a,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=9)for(let j=0;j<3;j++){const v=a[i+j];if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v}return [lo,hi]};
+  const keep=[],bins=new Map();
+  for(const ch of raw){
+   if(ch.a.length/54>1500||ch.rad>M*.75){keep.push(ch);continue}
+   const k=Object.keys(ch).filter(x=>x!=='a'&&x!=='c'&&x!=='rad').sort().map(x=>x+'='+ch[x]).join('|')+'|'+floor(ch.c[0]/M)+'|'+floor(ch.c[1]/M);
+   bins.has(k)?bins.get(k).push(ch):bins.set(k,[ch])}
+  for(const L of bins.values()){
+   if(L.length===1){keep.push(L[0]);continue}
+   const n=L.reduce((s,ch)=>s+ch.a.length,0),a=new Float32Array(n);let o=0,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+   for(const ch of L){a.set(ch.a,o);o+=ch.a.length;const [l,h]=box(ch);for(let j=0;j<3;j++){lo[j]=min(lo[j],l[j]);hi[j]=max(hi[j],h[j])}}
+   const {a:_,c:__,rad:___,...opts}=L[0];keep.push({...opts,a,c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5})}
+  raw.length=0;for(const ch of keep)raw.push(ch)}
+ function done(o={}){
+  put();if(o.merge)mergeRaw(o.merge);
   const cell=32,H=new Map();
   for(const l of lamps)for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++){const k=i*65536+j;H.has(k)||H.set(k,[]);H.get(k).push(l)}
   const out=[];let quads=0;
@@ -6923,7 +7034,9 @@ if(k==1){
  float lanes=exp(-sq((abs(abs(x)-mix(2.34,1.72,wd))-.87)/.34))*.1;
  col=a*(rou-lanes)*(.73+.27*grain);
  alb=a*rou*1.25;
- float wet=(.5+wtr*1.1)*(1.-.62*under);
+ // friday-keepup (23 Dec, the user: 'not so reflective and polished, a real street mixed with some reflection of the rain'): on Keep Up's own page
+ // the soft sheen between the puddles is .38, not .5; the puddles are as they were. The roads that borrow this world (kroad.js, acity.js: KDIR) keep .5
+ float wet=(${typeof KDIR==='undefined'?'.38':'.5'}+wtr*1.1)*(1.-.62*under);
  vec3 n=vec3(0.,0.,1.);float F=.07+.9*fresnel(n);
  col+=wetMirror(clamp(1.-wtr*1.5-.25*under,0.,1.),(u-.5)*2.+(grain-.5))*F*wet*1.15;
  float reflectance=.31+wtr*.79;
@@ -7112,15 +7225,17 @@ function mirrorTarget(name,w,h,unitNo){
 }
 let mRoad,mBay,bayS=-1e9,bayT=-1e9,bayN=0;
 const visibleChunks=(air,list,mirror)=>{
- const out=[];
+ // (friday-keepup: the same tests without a new array or hypot(...) per piece: this ran over every piece three times a frame)
+ const out=[],E0=eye[0],E1=eye[1],E2=eye[2],F0=fwd[0],F1=fwd[1],F2=fwd[2],R0=right[0],R1=right[1],R2=right[2],T0=topV[0],T1=topV[1],T2=topV[2];
+ const tx=16/9/focus,ty=1/focus,kx=sqrt(1+tx*tx),ky=sqrt(1+ty*ty),fog=air[1]+25,m1=mirror===1;
  for(const c of list){
-  if(curS<c.from||curS>c.to||mirror===1&&c.flat)continue;
-  const e=sub(c.c,eye),z=dot(e,fwd),r=c.rad,far=(c.far||air[1]+25)*(mirror===1&&!c.far?.8:1);
-  if(hypot(...e)-r>far||z<-r)continue;
+  if(curS<c.from||curS>c.to||m1&&c.flat)continue;
+  const e0=c.c[0]-E0,e1=c.c[1]-E1,e2=c.c[2]-E2,z=e0*F0+e1*F1+e2*F2,r=c.rad,far=(c.far||fog)*(m1&&!c.far?.8:1),d=sqrt(e0*e0+e1*e1+e2*e2);
+  if(d-r>far||z<-r)continue;
   // side planes of the view
-  const x=abs(dot(e,right)),y=abs(dot(e,topV)),tx=16/9/focus,ty=1/focus;
-  if(x-z*tx>r*sqrt(1+tx*tx)||!mirror&&y-z*ty>r*sqrt(1+ty*ty))continue;
-  c.z=hypot(...e)-r;out.push(c)}
+  const x=abs(e0*R0+e1*R1+e2*R2),y=abs(e0*T0+e1*T1+e2*T2);
+  if(x-z*tx>r*kx||!mirror&&y-z*ty>r*ky)continue;
+  c.z=d-r;out.push(c)}
  // nearest first, so hidden surfaces cost nothing
  return out.sort((a,b)=>a.z-b.z)};
 let drawnQuads=0;
@@ -7865,9 +7980,181 @@ const KESSLER_DRESS=(()=>{
 KESSLER.next.push(...KESSLER_DRESS.items.map(([a,b,e,o])=>[a,b,e,'dress',o]));
 KESSLER.parked.push([56.5,-1,'taxi',null],[62.5,-1,'taxi',null]);
 
+// ---------- LONGPIER: the Long Pier's end, one piece for every page that shows it (continuity-joins, 23 Dec) ----------
+// Aries ends here and the drive to Siberia starts here, so both pages build the place from this file: the round plaza at the pier's end with its
+// ring of lamps and swagged bulbs, the copper-domed pavilion and THE LONG PIER over it, the palms, the old globe standards where the causeway
+// widens, the bulb strings over the causeway, the meet's cars and tent by the finish, the boats along the water side, and (for the drive, which
+// leaves along it) the causeway's railing, edge and standards. No shed or second road: both were taken out on the user's word, 23 Dec.
+// The code is Aries' own (../aries/landmarks.js plaza, freightShed; ../aries/dress.js nsLongPier), moved here unchanged, so Aries draws exactly
+// what it drew before. It draws through a kit K with Aries' primitives (../aries/world.js KIT13) and a page frame P:
+//   P.at(s,x,z), P.heading(s)  Aries' straight road out along the pier (before its story turn), its metres; x to the right going out
+//   P.SEA                      the sea's height
+//   P.sg(name)                 a rectangle on the page's sign sheet: 'longpier', 'fan', 'frond' (LONGPIER.cells paints them, and 'finish')
+//   P.Z(s,x,z), P.finish, P.finishSign(s,x,z,w,h)   for deck(): height above the sea-front datum, the finish line and its banner
+//   P.car(s,M,kind,paint)      a parked car
+// LONGPIER.frame(dx,{dy}) gives a page that is not Aries the same P in Keep Up's world coordinates, moved dx metres east and dy north.
+const LONGPIER=(()=>{
+ const {sin,cos,abs,sqrt,floor,max,min,hypot,PI}=Math,TAU=2*PI;
+ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,b)=>a.map(v=>v*b),mix=(a,b,t)=>a+(b-a)*t,lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t)),
+  cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=a=>mul(a,1/(hypot(...a)||1)),up=[0,0,1],UV4=[0,0,1,1];
+ const iron=[.055,.062,.06],steel=[.3,.32,.35],conc=[.36,.35,.33],pale=[.56,.52,.45],wood=[.25,.19,.14],green=[.05,.12,.095];
+ const SOD=[1.9,1.0,.38],WARM=[1.85,1.22,.68];
+ // Aries' numbers, measured on the page (23 Dec): its road from the last bend (4271) runs straight out along the pier, due south.
+ const PIER={x:-72.72326479894382,y:4881.664110276356,s:4271,h:3.1415987755982986};
+ function frame(dx=0,o={}){
+  const h=PIER.h,f=[sin(h),cos(h),0],r=[cos(h),-sin(h),0];
+  const dy=o.dy||0,at=(s,x=0,z=0)=>{const d=s-PIER.s;return [PIER.x+dx+f[0]*d+r[0]*x,PIER.y+dy+f[1]*d+r[1]*x,z]};
+  return Object.assign({at,heading:()=>h,SEA:-4.2,floor:false},o)}
+ // a local frame as KIT13's frame(): a runs left to right as seen from the road, v away from the road, w up
+ function lframe(P,s,x,e,yaw=0){const o=P.at(s,x),h=P.heading(s)+yaw,t=[sin(h),cos(h),0],out=mul([cos(h),-sin(h),0],e),a=mul(t,-e);
+  const L=(i,j,l)=>[o[0]+a[0]*i+out[0]*j,o[1]+a[1]*i+out[1]*j,o[2]+l];L.a=a;L.out=out;L.o=o;L.s=s;L.e=e;return L}
+ function kbox(K,L,a0,a1,v0,v1,w0,w1,alb,k=8,o={}){
+  if(!K.pass)return;const u=o.uv||UV4,f=o.no||'',cut=o.cut||1e9,ceil=Math.ceil,n=max(1,ceil((a1-a0)/cut)),m=max(1,ceil((v1-v0)/cut)),h=max(1,ceil((w1-w0)/cut));
+  const g=(A,B,C,D,nu,nv,c=alb,kk=k)=>nu*nv>1?K.qs(A,B,C,D,c,kk,u,nu,nv):K.q(A,B,C,D,c,kk,u);
+  if(!f.includes('f'))g(L(a0,v0,w1),L(a1,v0,w1),L(a1,v0,w0),L(a0,v0,w0),n,h);
+  if(!f.includes('b'))g(L(a1,v1,w1),L(a0,v1,w1),L(a0,v1,w0),L(a1,v1,w0),n,h);
+  if(!f.includes('l'))g(L(a0,v1,w1),L(a0,v0,w1),L(a0,v0,w0),L(a0,v1,w0),m,h);
+  if(!f.includes('r'))g(L(a1,v0,w1),L(a1,v1,w1),L(a1,v1,w0),L(a1,v0,w0),m,h);
+  if(!f.includes('t'))g(L(a0,v1,w1),L(a1,v1,w1),L(a1,v0,w1),L(a0,v0,w1),n,m,o.top||alb,o.tk??k);
+  if(!f.includes('u')&&w0>.6)g(L(a0,v0,w0),L(a1,v0,w0),L(a1,v1,w0),L(a0,v1,w0),n,m)}
+ // ---------- the old waterfront standard: one tall globe over two low ones ----------
+ function globes(K,P,s,x,h=6.2){const {post,light}=K,at=P.at;
+  K.shadow(lframe(P,s,x,1),-.4,.4,-.4,.4,.5,.165);
+  post(at(s,x,.15),at(s,x,.75),.34,iron,8,.24);post(at(s,x,.75),at(s,x,1.0),.28,iron,8,.15);post(at(s,x,1.0),at(s,x,h-.9),.12,iron,8,.075);
+  post(at(s,x,h-.9),at(s,x,h),.06,iron,6);
+  for(const [o,z] of [[-.7,h-.75],[.7,h-.75],[0,h]]){if(o){post(at(s,x,h-1.35),at(s,x+o,h-1.05),.035,iron,4);post(at(s,x+o,h-1.05),at(s,x+o,z),.05,iron,5,.1)}
+   post(at(s,x+o,z),at(s,x+o,z+.16),.12,[2,1.6,1.0],8,.23,7,true);post(at(s,x+o,z+.16),at(s,x+o,z+.34),.23,[2.1,1.7,1.1],8,.21,7,true);post(at(s,x+o,z+.34),at(s,x+o,z+.48),.21,[1.9,1.45,.9],8,.06,7,true);post(at(s,x+o,z+.48),at(s,x+o,z+.62),.05,iron,5,.01)}
+  light(at(s,x,h-.2),mul(WARM,1.5),8.5,{size:2.3,hc:[.95,.60,.29]})
+ }
+ function palm(K,P,s,x,h=8.5,lit=true){const {post,light,rnd,shade}=K,at=P.at;
+  const b=at(s,x,.14),lean=[(rnd()-.5)*.5,(rnd()-.5)*.5,0],top=add(b,[lean[0],lean[1],h]),ph=rnd()*TAU;
+  K.shadow(lframe(P,s,x,1),-.7,.7,-.7,.7,.75,.165);
+  const pts=[0,.3,.65,.88,1].map(t=>add(lerp(b,top,t),mul(lean,-.5*sin(t*PI)))),R=[.44,.33,.31,.36,.6];
+  for(let i=0;i<4;i++)post(pts[i],pts[i+1],R[i],[.42,.33,.25],8,R[i+1],16);
+  if(lit)light(at(s,x+(x>0?-.9:.9),.5),[.75,.52,.24],4.5,{size:0});
+  if(!K.pass){for(let i=0;i<38*2;i++)rnd();return}
+  const L0=shade(add(top,[0,0,-1.2]),null),uv=P.sg('frond'),um=(uv[0]+uv[2])/2;
+  for(let i=0;i<38;i++){
+   const ring=i/38,az=ph+i*2.39996+rnd()*.3,el=1.35-2.0*ring,len=3.1+rnd()*.7;let p=top.slice(),a=el;const dir=[sin(az),cos(az),0],side=[cos(az),-sin(az),0],seg=5;
+   const droop=.28+.26*(1-ring);let prev=null;
+   for(let j=0;j<=seg;j++){
+    const t=j/seg,w=.16+.52*sin(min(1,t*1.2+.1)*2.7),n=[-dir[0]*sin(a),-dir[1]*sin(a),cos(a)];
+    const l=add(add(p,mul(side,-w)),mul(n,-w*.45)),r=add(add(p,mul(side,w)),mul(n,-w*.45));
+    const g=(.75+.45*max(0,-n[2]*.2+.5))*(.8+.35*t);const c=[L0[0]*2.1*g+.018,L0[1]*2.2*g+.03,L0[2]*1.7*g+.03],cur={p:p.slice(),l,r,c,v:mix(uv[3],uv[1],t)};
+    if(prev){K.leaf(cur.l,cur.p,prev.p,prev.l,3,[uv[0],cur.v,um,prev.v],[cur.c,cur.c,prev.c,prev.c]);K.leaf(cur.p,cur.r,prev.r,prev.p,3,[um,cur.v,uv[2],prev.v],[cur.c,cur.c,prev.c,prev.c])}
+    prev=cur;const st=len/seg;p=add(p,[dir[0]*cos(a)*st,dir[1]*cos(a)*st,sin(a)*st]);a-=droop*(.6+t)
+   }}
+ }
+ // ---------- the plaza at the end of the Long Pier ----------
+ function plaza(K,P){
+  const {q,em,post,light,halo,ground,setS,rnd}=K,at=P.at,SEA=P.SEA;
+  const c0=4681,R=62;setS(c0);const C=at(c0);const Pp=(t,r,z=0)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
+  const h=P.heading(c0),N=48;
+  for(let i=0;i<N;i++){const a=h+i/N*TAU,b=h+(i+1)/N*TAU;for(let j=0;j<9;j++){const r0=R*j/9,r1=R*(j+1)/9,X=[Pp(a,r1),Pp(b,r1),Pp(b,r0),Pp(a,r0)];setS(c0-140+((i+N/2)%N)*0);ground(...X,10,X.map(p=>[p[0]-C[0],p[1]-C[1]]))}
+   q(Pp(b,R,0),Pp(a,R,0),Pp(a,R,SEA-1),Pp(b,R,SEA-1),conc,14);
+   // the railing stops at the causeway and at the mouth of the freight shed (shed), on the left as you drive out
+   const open=k=>{const rel=(k+.5)/N*TAU-PI;return abs(rel)<.2||rel>.24&&rel<.57};if(!open(i)){post(Pp(a,R-.5),Pp(a,R-.5,1.3),.06,green,5);if(open(i+1))post(Pp(b,R-.5),Pp(b,R-.5,1.3),.06,green,5);for(const z of [1.25,.85,.5])post(Pp(a,R-.5,z),Pp(b,R-.5,z),z>1?.04:.02,green,4)}}
+  // the causeway widens into the round, lit by the same old standards as the boulevard
+  for(const s of [4527,4553,4579,4605])for(const e of [-1,1]){setS(s);globes(K,P,s,e*9.1,5.6)}
+  for(let s=4519;s<4625;s+=3){setS(s);for(const e of [-1,1]){const r=x=>{const d=c0-x;return abs(d)<R?sqrt(R*R-d*d):10.4},a=max(10.4,r(s)),b=max(10.4,r(s+3));if(s<4621)ground(...(e>0?[at(s+3,7,.15),at(s+3,10.4,.15),at(s,10.4,.15),at(s,7,.15)]:[at(s+3,-10.4,.15),at(s+3,-7,.15),at(s,-7,.15),at(s,-10.4,.15)]),10,[[7,s],[10.4,s],[10.4,s],[7,s]]);}}
+  // ring of lamps with strings of bulbs swagged between them
+  // (the second on the left would stand in the way out to the shed: there is none, and no string to it)
+  const M=16;for(let i=0;i<M;i++){if(i===1)continue;const a=h+PI+(i+.5)/M*TAU,b=h+PI+(i+1.5)/M*TAU,r=46,p=Pp(a,r),t=Pp(a,r,7.4),u=Pp(b,r,7.4);post(p,Pp(a,r,1),.3,iron,8,.16);post(Pp(a,r,1),t,.1,iron,7,.07);post(t,add(t,[0,0,.5]),.2,[2.3,1.8,1.1],8,.28,7,true);post(add(t,[0,0,.5]),add(t,[0,0,.8]),.28,iron,8,.02);light(add(t,[0,0,.2]),mul(WARM,1.6),10,{size:2.6,hc:[1,.64,.3]});
+   if(i<M-1&&i!==0){let q0=add(t,[0,0,-.3]);for(let j=1;j<=12;j++){const f=j/12,m=add(lerp(t,u,f),[0,0,-.3-2*4*f*(1-f)*.8]);post(q0,m,.012,iron,3);if(j<12){post(m,add(m,[0,0,-.16]),.05,[2.6,1.9,1],5,.06,7,true);halo(add(m,[0,0,-.1]),[.45,.3,.13],.6)}q0=m}}}
+  // pavilion: glass drum, ribs, copper dome, gilded finial
+  const G=16,rr=15,V=at(c0+14),D=(i,r,z)=>[V[0]+r*sin(i/G*TAU),V[1]+r*cos(i/G*TAU),z];
+  for(let i=0;i<G;i++){
+   for(const [z,r] of [[.15,17.6],[.45,17],[.75,16.4]]){q(D(i+1,r,z+.3),D(i,r,z+.3),D(i,r,z),D(i+1,r,z),pale,5);q(D(i,r-.9,z+.3),D(i+1,r-.9,z+.3),D(i+1,r,z+.3),D(i,r,z+.3),pale,5,UV4,up)}
+   em(D(i+1,rr,7.2),D(i,rr,7.2),D(i,rr,1.05),D(i+1,rr,1.05),[1.25,1.2,1.1],20,P.sg('fan'));em(D(i+1,rr,9),D(i,rr,9),D(i,rr,7.5),D(i+1,rr,7.5),[1.5,1.0,.5]);
+   post(D(i,rr+.15,1.05),D(i,rr+.15,9.2),.26,pale,7);post(D(i,rr+1.8,1.05),D(i,rr+1.8,7.3),.2,pale,7,.17);light(D(i,rr+4,3.2),[1,.7,.36],7,{size:0});
+   q(D(i+1,rr+2.4,7.9),D(i,rr+2.4,7.9),D(i,rr+2.4,7.3),D(i+1,rr+2.4,7.3),pale,8);q(D(i,rr,7.9),D(i+1,rr,7.9),D(i+1,rr+2.4,7.9),D(i,rr+2.4,7.9),pale,8,UV4,up);q(D(i,rr,7.3),D(i+1,rr,7.3),D(i+1,rr+2.4,7.3),D(i,rr+2.4,7.3),pale,8,UV4,[0,0,-1]);
+   em(D(i+1,rr+2.45,7.25),D(i,rr+2.45,7.25),D(i,rr+2.45,7.12),D(i+1,rr+2.45,7.12),[2.4,1.6,.7]);halo(D(i+.5,rr+2.5,7.2),[.5,.32,.13],1.2);halo(D(i,rr+2.5,7.2),[.5,.32,.13],1.2);
+   const dome=t=>[rr*cos(t)*1.02,9+9.2*sin(t)];for(let j=0;j<6;j++){const [r0,z0]=dome(j/6*PI/2),[r1,z1]=dome((j+1)/6*PI/2);q(D(i+1,r1,z1),D(i,r1,z1),D(i,r0,z0),D(i+1,r0,z0),[.16,.40,.34],8);post(D(i,r0+.05,z0),D(i,r1+.05,z1),.13,[.62,.5,.26],4);if(j<5)halo(D(i,r0+.2,z0+.2),[.40,.27,.12],.7)}
+   if(i%4===0)for(let j=0;j<1;j++)light(D(i,rr+6,11),mul(WARM,1.1),11,{size:0})}
+  post(add(V,[0,0,18]),add(V,[0,0,20.4]),1.6,pale,8,1.4);post(add(V,[0,0,20.4]),add(V,[0,0,22]),1.5,[.7,.55,.25],8,.2);post(add(V,[0,0,22]),add(V,[0,0,27]),.1,[.8,.65,.3],5,.03);light(add(V,[0,0,21]),mul(WARM,1.6),6,{size:4,hc:[.8,.52,.24]});
+  const S=lframe(P,c0+14,0,1,-PI/2);{const name=P.sg('longpier'),a=0,v=-19.2,w=8.6,ww=17,hh=2.9;em(S(a-ww/2,v,w+hh),S(a+ww/2,v,w+hh),S(a+ww/2,v,w),S(a-ww/2,v,w),mul([1,1,1],1.35),9,name)}
+  halo(S(0,-19,10),[.24,.15,.06],9);for(const a of [-8,-2.7,2.7,8])post(S(a,-18.8,7.8),S(a,-18.8,8.8),.06,iron,4);
+  for(let i=0;i<10;i++){const a=h+PI+(i<5?-1:1)*(.55+.22*(i%5)),p=Pp(a,31);post(p,add(p,[0,0,.75]),1.5,conc,10,1.6);const sw=c0+31*cos(a-h),xw=31*sin(a-h);palm(K,P,sw,xw,8+rnd()*1.5)}
+ }
+ // ---------- (no quay road) ----------
+ // (continuity-joins, 23 Dec, night) There is no second road off the pier any more: after the talk the cars turn round on the plaza and leave
+ // along the causeway they came in on (../aries/world.js TURNS), so nothing is built beside it. shed() is kept so both pages' calls still stand.
+ function shed(){}
+ // ---------- the Long Pier, the finish: the shed's pier face lit, strings of lights over the deck, the meet's cars, the boats ----------
+ // (night-streets' nsLongPier, ../aries/dress.js)
+ function life(K,P){
+  const {q,em,post,light,halo,setS}=K,at=P.at,SEA=P.SEA,frame=(s,x,e,y)=>lframe(P,s,x,e,y);
+  // strings of warm bulbs zig-zagging over the deck from slim poles, from the corner to the finish
+  for(let s=4284,i=0;s<4486;s+=14,i++){setS(s);for(const e of [-1,1]){const x=e*9.7;post(at(s,x,.15),at(s,x,6.4),.07,iron,5,.05);post(at(s,x,6.4),at(s,x,6.7),.1,iron,5,.02)}
+   const A=at(s,i%2?9.7:-9.7,6.2),B=at(s+14,i%2?-9.7:9.7,6.2);let p=A;const N=16;
+   for(let k=1;k<=N;k++){const t=k/N,m=[mix(A[0],B[0],t),mix(A[1],B[1],t),A[2]-1.1*4*t*(1-t)];post(p,m,.012,iron,3);if(k<N){post(m,add(m,[0,0,-.15]),.05,[2.7,1.9,.9],5,.07,7,true);halo(add(m,[0,0,-.1]),[.42,.27,.11],.55)}p=m}
+   light(at(s+7,0,5),mul(WARM,.7),7,{size:0})}
+  // (the freight shed and its lit face to the pier are gone, 23 Dec: the causeway looks across open water at the quay road's lamps)
+  // the meet at the finish: barriers along both walks, cars nosed in with their lamps on, a lit tent and a speaker stack by the gantry
+  for(const e of [-1,1])for(let s=4410;s<4532;s+=2.5){setS(s);const x=e*7.3;post(at(s,x,.15),at(s,x,1.1),.025,steel,4);post(at(s,x,1.05),at(s+2.4,x,1.05),.03,steel,4);post(at(s,x,.4),at(s+2.4,x,.4),.02,steel,4);for(let k=1;k<6;k++)post(at(s+k*.4,x,.4),at(s+k*.4,x,1.05),.01,steel,3)}
+  const PC=[[.02,.02,.025],[.6,.6,.62],[.05,.08,.2],[.4,.03,.04],[.12,.12,.13],[.7,.55,.1]],KN=['saloon','offroad','tourer','saloon','v10','saloon'];
+  [[4420,-1],[4436,1],[4452,-1],[4470,1],[4500,-1],[4512,1]].forEach(([s,e],i)=>{setS(s);const x=e*9.2,h=P.heading(s)+e*(PI/2+.5),p=at(s,x,0);if(K.pass)P.car(s,p,h,KN[i],PC[i]);
+   const f=[sin(h),cos(h),0],r=[cos(h),-sin(h),0],c=add(at(s,x,.72),mul(f,2.2));for(const d of [-.62,.62]){const p=add(c,mul(r,d));em(add(p,[0,0,.08]),add(add(p,mul(r,.24)),[0,0,.08]),add(add(p,mul(r,.24)),[0,0,-.06]),add(p,[0,0,-.06]),[2.6,2.6,2.3])}
+   light(add(c,mul(f,4)),[1.3,1.3,1.2],7,{size:2,hc:[.35,.35,.33]})});
+  {const s=4520,L=frame(s,-9.2,-1);setS(s);for(const a of [-2,2])for(const v of [-.9,1.9])post(L(a,v,.15),L(a,v,2.6),.04,[.8,.8,.8],4);q(L(-2.3,-1.2,2.6),L(2.3,-1.2,2.6),L(2.3,.5,3.3),L(-2.3,.5,3.3),[.75,.75,.78],8);q(L(-2.3,.5,3.3),L(2.3,.5,3.3),L(2.3,2.2,2.6),L(-2.3,2.2,2.6),[.75,.75,.78],8);
+   em(L(-1.8,-1,2.4),L(1.8,-1,2.4),L(1.8,-1,1.1),L(-1.8,-1,1.1),[1.2,1.05,.8]);K.box(L,-1.6,-.6,1.4,2.2,.15,1.9,[.04,.04,.045],8);K.box(L,.6,1.6,1.4,2.2,.15,1.9,[.04,.04,.045],8);light(L(0,-2,2),[1.2,1,.7],6,{size:0})}
+  // boats along the pier's water side, wheelhouses lit, an anchor light at each masthead (z from the sea)
+  for(const [s,x] of [[4318,17],[4352,19.5],[4392,17.5],[4300,-18],[4375,-17]]){setS(s);const L=frame(s,x,1),hull=[.6,.6,.58],cab=[.75,.73,.68],Z=SEA;
+   K.box(L,-6,6,-1.8,1.8,Z-.4,Z+.5,[.1,.12,.16],8);K.box(L,-5.5,5.5,-1.7,1.7,Z+.5,Z+1.3,hull,8);K.box(L,-1,2.5,-1.1,1.1,Z+1.3,Z+3.1,cab,8);
+   em(L(-1,-1.12,Z+2.8),L(2.5,-1.12,Z+2.8),L(2.5,-1.12,Z+2.1),L(-1,-1.12,Z+2.1),[1.5,1.1,.6]);em(L(2.5,1.12,Z+2.8),L(-1,1.12,Z+2.8),L(-1,1.12,Z+2.1),L(2.5,1.12,Z+2.1),[1.5,1.1,.6]);
+   post(L(0,0,Z+3.1),L(0,0,Z+10),.06,[.8,.8,.8],4);post(L(0,0,Z+8.5),L(-4.8,0,Z+1.3),.012,[.5,.5,.5],3);post(L(0,0,Z+10),L(5,0,Z+1.3),.012,[.5,.5,.5],3);light(L(0,0,Z+10.1),[1.4,1.4,1.3],4,{size:.9,hc:[.5,.5,.48]});light(L(.7,-2.5,Z+2.2),[1.2,.85,.45],4.5,{size:0})}
+ }
+ // ---------- the causeway: Aries' seawall() and the paved approach, for both pages (the drive to Siberia leaves along it) ----------
+ // From the corner of the shore road at 4271 to the finish and the round: twin lamps, bollards and benches, the parapets with their reflectors,
+ // the edge falling to the water, the piles, the anglers' shelters, the finish gantry. Aries' code (../aries/landmarks.js seawall), moved here
+ // unchanged. approach(): the pavers from 4519 to 4625 between the walks (Aries' roadbed2 lays its own), for a page whose road is not Aries'.
+ const COOL=[1.15,1.42,1.72],UV=[0,0,1,1];
+ function deck(K,P){
+  const {q,em,post,light,setS}=K,at=P.at,Z=P.Z||P.at,SEA=P.SEA,finish=P.finish,frame=(s,x,e,y)=>lframe(P,s,x,e,y),box=(...a)=>K.box(...a);
+  const nrm=(s,e)=>mul(unit(sub(at(s,1),at(s,0))),e);
+  const twin=(s,x,h=8.2)=>{post(at(s,x,.1),at(s,x,h),.10,steel,6,.06);for(const d of [-1,1]){post(at(s,x,h-.3),at(s,x+d*1.7,h+.2),.035,steel,4);em(at(s+.16,x+d*1.2-.35,h+.12),at(s+.16,x+d*1.2+.5,h+.2),at(s-.16,x+d*1.2+.5,h+.2),at(s-.16,x+d*1.2-.35,h+.12),[2.2,2.4,2.6])}
+   light(at(s,x,h+.1),mul(COOL,2.5),13,{size:2.3,hc:[.62,.76,.92]})};
+  const parapet=(s,b,x,e)=>{const c=[.42,.40,.37],o=e*.38;
+   q(at(s,x,.95),at(b,x,.95),at(b,x,.15),at(s,x,.15),c,14,UV,nrm(s,-e));q(at(b,x,.95),at(b,x+o,.95),at(s,x+o,.95),at(s,x,.95),mul(c,1.2),5,UV,up);
+   q(at(s,x+o,.95),at(b,x+o,.95),at(b,x+o,.1),at(s,x+o,.1),c,14,UV,nrm(s,e));
+   if(Math.round(s)%9===0){const a=at(s,x-e*.04,.5);q(add(a,[0,0,.09]),add(at(s+.35,x-e*.04,.5),[0,0,.09]),at(s+.35,x-e*.04,.41),at(s,x-e*.04,.41),e<0?[2.2,1.4,.3]:[1.9,1.9,1.8],8)}};
+  const bench=(s,x,e)=>{const L=frame(s,x,e);K.shadow(L,-.9,.9,-.2,.4,.5,.165);for(const v of [0,.16,.32])box(L,-.9,.9,v,v+.12,.55,.6,wood,19);for(const z of [.75,.95])box(L,-.9,.9,.45,.5,z,z+.13,wood,19);for(const a of [-.75,.75]){box(L,a-.04,a+.04,0,.46,.15,.56,iron);box(L,a-.04,a+.04,.42,.5,.15,1.08,iron)}};
+  for(let s=4276,i=0;s<4511;s+=31,i++){setS(s);twin(s,i%2?-8.6:8.6);if(s>4251&&s<4481){post(at(s+15,-8.5,.15),at(s+15,-8.5,1),.2,iron,7,.16)}else if(i%3===1)bench(s+12,9.4,1)}
+  for(let s=4271;s<4519;s+=3){setS(s);const b=s+3;for(const e of [-1,1]){const x=e*10.1;parapet(s,b,x,e);const W=e*10.4;q(at(s,W,.15),at(b,W,.15),Z(b,W,SEA-.6),Z(s,W,SEA-.6),[.30,.29,.27],14,UV,nrm(s,e))}}
+  for(let s=4275;s<4519;s+=9){setS(s);for(const x of [-10.3,10.3])post(Z(s,x,SEA-1),Z(s,x,-.1),.32,wood,7,.3,16)}
+  for(const [s,e] of [[4321,1],[4396,-1]]){setS(s);const L=frame(s,e*8.4,e);for(const a of [-2.6,2.6])for(const v of [.1,1.5])post(L(a,v,.15),L(a,v,2.7),.06,green,5);q(L(-3,-.2,2.75),L(3,-.2,2.75),L(3,.8,3.3),L(-3,.8,3.3),[.12,.2,.17],21,[0,0,14,1],up);q(L(-3,.8,3.3),L(3,.8,3.3),L(3,1.8,2.75),L(-3,1.8,2.75),[.12,.2,.17],21,[0,0,14,1],up);box(L,-2.2,2.2,.9,1.35,.5,.6,wood,19);light(L(0,.6,2.5),mul(WARM,.8),4.5,{size:1,hc:[.5,.35,.18]})}
+  if(!finish)return;
+  const s=finish;setS(s-1);for(const e of [-1,1])for(const d of [-.75,.75])for(const x of [7.5,8.5]){post(at(s+d,e*x,.1),at(s+d,e*x,8.4),.07,steel,5);if(x<8)for(let z=.2;z<8;z+=1.6){post(at(s+d,e*7.5,z),at(s+d,e*8.5,z+1.6),.03,steel,3);post(at(s-.75,e*x,z+(d>0?1.6:0)),at(s+.75,e*x,z+(d>0?0:1.6)),.03,steel,3)}}
+  for(const d of [-.75,.75])for(const z of [6.2,8.4])post(at(s+d,-8.5,z),at(s+d,8.5,z),.07,steel,5);for(let i=0;i<12;i++){const a=-8.5+i*17/12,b=a+17/12;post(at(s+.75,i%2?b:a,6.2),at(s+.75,i%2?a:b,8.4),.03,steel,3);post(at(s-.75,a,8.4),at(s+.75,b,8.4),.03,steel,3)}
+  P.finishSign(s-.86,0,6.1,17,2.2);for(const x of [-6,-2,2,6]){post(at(s-.75,x,8.5),at(s-2,x,8.9),.04,iron,4);post(at(s-2,x,8.9),at(s-2.1,x,8.7),.1,[2.4,2.4,2.2],6,.22,7,true);light(at(s-2.3,x,8.4),[1.1,1.1,1],6.5,{size:1.5,hc:[.6,.62,.6]})}
+ }
+ function approach(K,P){
+  const {ground,q,setS}=K,at=P.at;
+  for(let s=4519;s<4625;s+=3){const b=s+3;setS(s);
+   for(let i=0;i<4;i++){const p=-7+i*3.5,r=p+3.5;ground(at(b,p,0),at(b,r,0),at(s,r,0),at(s,p,0),10,[[p,b],[r,b],[r,s],[p,s]])}
+   for(const e of [-1,1])q(at(s,e*7,.15),at(b,e*7,.15),at(b,e*7,-.01),at(s,e*7,-.01),[.30,.30,.29],5,[0,s*.4,.1,b*.4],mul(unit(sub(at(s,1),at(s,0))),-e))}
+ }
+ // ---------- the sign sheet's pictures, for a page whose sheet does not have Aries' (cell(name, w, h, draw(g, w, h, rnd))) ----------
+ function cells(cell){
+  const neon=(g,fn,col,core='#fff',w=7)=>{g.lineJoin=g.lineCap='round';g.strokeStyle=col;g.shadowColor=col;for(const b of [34,16,6]){g.shadowBlur=b;g.lineWidth=w;fn()}g.shadowBlur=0;g.strokeStyle=core;g.lineWidth=w*.38;fn()};
+  const T=(g,s,x,y,f,c,al='center',sp=0,mw)=>{g.font=f;g.fillStyle=c;g.textAlign=al;g.textBaseline='middle';g.letterSpacing=sp+'px';mw?g.fillText(s,x,y,mw):g.fillText(s,x,y);g.letterSpacing='0px'};
+  const nt=(g,s,x,y,f,col,w=6,sp=2,mw)=>{g.font=f;g.textAlign='center';g.textBaseline='middle';g.letterSpacing=sp+'px';neon(g,()=>g.strokeText(s,x,y,mw),col,'#fffdf4',w);g.letterSpacing='0px'};
+  cell('lpLongpier',700,120,(g,w,h)=>{nt(g,'THE LONG PIER',w/2,58,'bold 68px Georgia','#ff9a2a',5,8,630)});
+  cell('lpFan',256,256,(g,w,h,rn)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c98a3c');q.addColorStop(.5,'#f2bd62');q.addColorStop(1,'#8a5524');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#17191b';g.lineWidth=5;for(let i=1;i<8;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,h);g.stroke()}for(let i=1;i<9;i++){g.beginPath();g.moveTo(0,i*30);g.lineTo(w,i*30);g.stroke()}g.fillStyle='#1c1712cc';for(let i=0;i<9;i++)g.fillRect(rn()*230,150+rn()*60,20+rn()*40,120)});
+  cell('lpFinish',1020,120,(g,w,h)=>{g.fillStyle='#101114';g.fillRect(0,0,w,h);const c=15;for(let i=0;i<68;i++)for(let j=0;j<8;j++)if((i+j)%2){g.fillStyle='#eeeae0';g.fillRect(i*c,j*c,c,c)}g.fillStyle='#a51a22';g.fillRect(270,0,480,120);T(g,'FINISH',515,64,'italic bold 92px Arial','#fff7ea','center',10)});   // Aries' own finish banner (../aries/landmarks.js cell 'finish')
+  cell('lpFrond',160,500,(g,w,h,rn)=>{for(let i=0;i<120;i++){const f=i/120,y=h-8-f*(h-14),L=(26+50*sin(min(1,f*1.25)*2.5))*(1-.35*f);for(const e of [-1,1]){const j=rn()*8-4,v=52+rn()*52;g.strokeStyle='rgb('+(v*.82|0)+','+v+','+(v*.46|0)+')';g.lineWidth=4.1-f*1.2;g.beginPath();g.moveTo(80,y);g.quadraticCurveTo(80+e*L*.6,y-12,80+e*(L+j),y-30-rn()*16);g.stroke()}}g.strokeStyle='#8c8452';g.lineWidth=5;g.beginPath();g.moveTo(80,h);g.lineTo(80,10);g.stroke()});
+ }
+ return {plaza,shed,life,deck,approach,cells,frame,lframe,box:kbox,PIER}
+})();
+
 // ARIES scenery. Part 1 paints two sheets on canvases: signs (neon, boards, shop fronts, clock) and facades (a stack of wall styles).
 // Part 2, scenery(K), places the waterfront district by district. Every name and number on a sign is invented.
 const SG={};
+// The Long Pier's shared pieces (../shared/longpier.js) drawn with this page's kit, road and sign sheet
+function lpAries(K){
+ const LK=Object.assign(Object.create(K),{leaf:(A,B,C,D,k,uv,cs)=>K.raw(K.cur.o,A,B,C,D,null,k,uv,cs)});
+ return [LK,{at,heading,backAt,SHED,SEA,floor:true,sg:n=>n==='pier7'?(SG.nsPier7||SG.pier7):SG[n],
+  car:(s,p,h,kind,paint)=>parkedCars.push({s,M:mm(tr(p),rz(-h)),mesh:NS_MESH(kind),paint})}]}
 function signs(){
  const N=2048,NH=2880,cv=document.createElement('canvas');cv.width=N;cv.height=NH;const g=cv.getContext('2d');
  let X=0,Y=0,R=0,sd=77;const rn=()=>((sd=Math.imul(1103515245,sd)+12345|0)>>>0)/4294967296;
@@ -8352,85 +8639,17 @@ function scenery(K){
  const nr=(A,B,D)=>unit(cross(sub(D,A),sub(B,A)));
  // ---------- the Long Pier ----------
  function seawall(){
-  // (w3-city) the Long Pier, from the corner of the shore road at 4271 (was 3780 when the road came along its own sea wall)
-  for(let s=4276,i=0;s<4511;s+=31,i++){setS(s);twin(s,i%2?-8.6:8.6);if(s>4251&&s<4481){post(at(s+15,-8.5,.15),at(s+15,-8.5,1),.2,iron,7,.16)}else if(i%3===1)bench(s+12,9.4,1)}
-  for(let s=4271;s<4519;s+=3){setS(s);const b=s+3;for(const e of [-1,1]){const x=e*10.1;parapet(s,b,x,e);const W=e*10.4;q(at(s,W,.15),at(b,W,.15),Z(b,W,SEA-.6),Z(s,W,SEA-.6),[.30,.29,.27],14,UV4,mul(unit(sub(at(s,1),at(s,0))),e))}}
-  // piles under the Long Pier
-  for(let s=4275;s<4519;s+=9){setS(s);for(const x of [-10.3,10.3])post(Z(s,x,SEA-1),Z(s,x,-.1),.32,wood,7,.3,16)}
-  // anglers' shelters and a hoist along the pier
-  for(const [s,e] of [[4321,1],[4396,-1]]){setS(s);const L=frame(s,e*8.4,e);for(const a of [-2.6,2.6])for(const v of [.1,1.5])post(L(a,v,.15),L(a,v,2.7),.06,green,5);q(L(-3,-.2,2.75),L(3,-.2,2.75),L(3,.8,3.3),L(-3,.8,3.3),[.12,.2,.17],21,[0,0,14,1],up);q(L(-3,.8,3.3),L(3,.8,3.3),L(3,1.8,2.75),L(-3,1.8,2.75),[.12,.2,.17],21,[0,0,14,1],up);box(L,-2.2,2.2,.9,1.35,.5,.6,wood,19);light(L(0,.6,2.5),mul(WARM,.8),4.5,{size:1,hc:[.5,.35,.18]})}
-  // the finish: lattice gantry, banner, floods
-  const s=finish;setS(s-1);for(const e of [-1,1])for(const d of [-.75,.75])for(const x of [7.5,8.5]){post(at(s+d,e*x,.1),at(s+d,e*x,8.4),.07,steel,5);if(x<8)for(let z=.2;z<8;z+=1.6){post(at(s+d,e*7.5,z),at(s+d,e*8.5,z+1.6),.03,steel,3);post(at(s-.75,e*x,z+(d>0?1.6:0)),at(s+.75,e*x,z+(d>0?0:1.6)),.03,steel,3)}}
-  for(const d of [-.75,.75])for(const z of [6.2,8.4])post(at(s+d,-8.5,z),at(s+d,8.5,z),.07,steel,5);for(let i=0;i<12;i++){const a=-8.5+i*17/12,b=a+17/12;post(at(s+.75,i%2?b:a,6.2),at(s+.75,i%2?a:b,8.4),.03,steel,3);post(at(s-.75,a,8.4),at(s+.75,b,8.4),.03,steel,3)}
-  sign(s-.86,0,6.1,17,2.2,'finish',0,{c:[2.1,2.1,2.1]});for(const x of [-6,-2,2,6]){post(at(s-.75,x,8.5),at(s-2,x,8.9),.04,iron,4);post(at(s-2,x,8.9),at(s-2.1,x,8.7),.1,[2.4,2.4,2.2],6,.22,7,true);light(at(s-2.3,x,8.4),[1.1,1.1,1],6.5,{size:1.5,hc:[.6,.62,.6]})}
+  // (w3-city) the Long Pier, from the corner of the shore road at 4271 (was 3780 when the road came along its own sea wall): twin lamps,
+  // parapets, edge, piles, shelters, the finish gantry. (continuity-joins, 23 Dec, night) The code is in ../shared/longpier.js (deck), unchanged:
+  // the drive to Siberia leaves along this causeway and builds the same.
+  const [LK,LP]=lpAries(K);LONGPIER.deck(LK,Object.assign(LP,{Z,finish,finishSign:(s,x,z,w,h)=>sign(s,x,z,w,h,'finish',0,{c:[2.1,2.1,2.1]})}))
  }
  // ---------- 10. the plaza at the end of the Long Pier ----------
- function plaza(){
-  const c0=4681,R=62;setS(c0);const C=at(c0);const P=(t,r,z=0)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
-  const h=heading(c0),N=48;
-  for(let i=0;i<N;i++){const a=h+i/N*TAU,b=h+(i+1)/N*TAU;for(let j=0;j<9;j++){const r0=R*j/9,r1=R*(j+1)/9,X=[P(a,r1),P(b,r1),P(b,r0),P(a,r0)];setS(c0-140+((i+N/2)%N)*0);ground(...X,10,X.map(p=>[p[0]-C[0],p[1]-C[1]]))}
-   q(P(b,R,0),P(a,R,0),P(a,R,SEA-1),P(b,R,SEA-1),conc,14);
-   // the railing stops at the causeway and at the mouth of the freight shed (freightShed), on the left as you drive out
-   const open=k=>{const rel=(k+.5)/N*TAU-PI;return abs(rel)<.2||rel>.24&&rel<.57};if(!open(i)){post(P(a,R-.5),P(a,R-.5,1.3),.06,green,5);if(open(i+1))post(P(b,R-.5),P(b,R-.5,1.3),.06,green,5);for(const z of [1.25,.85,.5])post(P(a,R-.5,z),P(b,R-.5,z),z>1?.04:.02,green,4)}}
-  // the causeway widens into the round, lit by the same old standards as the boulevard
-  for(const s of [4527,4553,4579,4605])for(const e of [-1,1]){setS(s);globes(s,e*9.1,5.6)}
-  for(let s=4519;s<4625;s+=3){setS(s);for(const e of [-1,1]){const r=x=>{const d=c0-x;return abs(d)<R?sqrt(R*R-d*d):10.4},a=max(10.4,r(s)),b=max(10.4,r(s+3));if(s<4621)ground(...(e>0?[at(s+3,7,.15),at(s+3,10.4,.15),at(s,10.4,.15),at(s,7,.15)]:[at(s+3,-10.4,.15),at(s+3,-7,.15),at(s,-7,.15),at(s,-10.4,.15)]),10,[[7,s],[10.4,s],[10.4,s],[7,s]]);}}
-  // ring of lamps with strings of bulbs swagged between them
-  // (the second on the left would stand in the way out to the shed: there is none, and no string to it)
-  const M=16;for(let i=0;i<M;i++){if(i===1)continue;const a=h+PI+(i+.5)/M*TAU,b=h+PI+(i+1.5)/M*TAU,r=46,p=P(a,r),t=P(a,r,7.4),u=P(b,r,7.4);post(p,P(a,r,1),.3,iron,8,.16);post(P(a,r,1),t,.1,iron,7,.07);post(t,add(t,[0,0,.5]),.2,[2.3,1.8,1.1],8,.28,7,true);post(add(t,[0,0,.5]),add(t,[0,0,.8]),.28,iron,8,.02);light(add(t,[0,0,.2]),mul(WARM,1.6),10,{size:2.6,hc:[1,.64,.3]});
-   if(i<M-1&&i!==0){let q0=add(t,[0,0,-.3]);for(let j=1;j<=12;j++){const f=j/12,m=add(lerp(t,u,f),[0,0,-.3-2*4*f*(1-f)*.8]);post(q0,m,.012,iron,3);if(j<12){post(m,add(m,[0,0,-.16]),.05,[2.6,1.9,1],5,.06,7,true);halo(add(m,[0,0,-.1]),[.45,.3,.13],.6)}q0=m}}}
-  // pavilion: glass drum, ribs, copper dome, gilded finial
-  const G=16,rr=15,V=at(c0+14),D=(i,r,z)=>[V[0]+r*sin(i/G*TAU),V[1]+r*cos(i/G*TAU),z];
-  for(let i=0;i<G;i++){
-   for(const [z,r] of [[.15,17.6],[.45,17],[.75,16.4]]){q(D(i+1,r,z+.3),D(i,r,z+.3),D(i,r,z),D(i+1,r,z),pale,5);q(D(i,r-.9,z+.3),D(i+1,r-.9,z+.3),D(i+1,r,z+.3),D(i,r,z+.3),pale,5,UV4,up)}
-   em(D(i+1,rr,7.2),D(i,rr,7.2),D(i,rr,1.05),D(i+1,rr,1.05),[1.25,1.2,1.1],20,SG.fan);em(D(i+1,rr,9),D(i,rr,9),D(i,rr,7.5),D(i+1,rr,7.5),[1.5,1.0,.5]);
-   post(D(i,rr+.15,1.05),D(i,rr+.15,9.2),.26,pale,7);post(D(i,rr+1.8,1.05),D(i,rr+1.8,7.3),.2,pale,7,.17);light(D(i,rr+4,3.2),[1,.7,.36],7,{size:0});
-   q(D(i+1,rr+2.4,7.9),D(i,rr+2.4,7.9),D(i,rr+2.4,7.3),D(i+1,rr+2.4,7.3),pale,8);q(D(i,rr,7.9),D(i+1,rr,7.9),D(i+1,rr+2.4,7.9),D(i,rr+2.4,7.9),pale,8,UV4,up);q(D(i,rr,7.3),D(i+1,rr,7.3),D(i+1,rr+2.4,7.3),D(i,rr+2.4,7.3),pale,8,UV4,[0,0,-1]);
-   em(D(i+1,rr+2.45,7.25),D(i,rr+2.45,7.25),D(i,rr+2.45,7.12),D(i+1,rr+2.45,7.12),[2.4,1.6,.7]);halo(D(i+.5,rr+2.5,7.2),[.5,.32,.13],1.2);halo(D(i,rr+2.5,7.2),[.5,.32,.13],1.2);
-   const dome=t=>[rr*cos(t)*1.02,9+9.2*sin(t)];for(let j=0;j<6;j++){const [r0,z0]=dome(j/6*PI/2),[r1,z1]=dome((j+1)/6*PI/2);q(D(i+1,r1,z1),D(i,r1,z1),D(i,r0,z0),D(i+1,r0,z0),[.16,.40,.34],8);post(D(i,r0+.05,z0),D(i,r1+.05,z1),.13,[.62,.5,.26],4);if(j<5)halo(D(i,r0+.2,z0+.2),[.40,.27,.12],.7)}
-   if(i%4===0)for(let j=0;j<1;j++)light(D(i,rr+6,11),mul(WARM,1.1),11,{size:0})}
-  post(add(V,[0,0,18]),add(V,[0,0,20.4]),1.6,pale,8,1.4);post(add(V,[0,0,20.4]),add(V,[0,0,22]),1.5,[.7,.55,.25],8,.2);post(add(V,[0,0,22]),add(V,[0,0,27]),.1,[.8,.65,.3],5,.03);light(add(V,[0,0,21]),mul(WARM,1.6),6,{size:4,hc:[.8,.52,.24]});
-  const S=frame(c0+14,0,1,-PI/2);lsign(S,0,-19.2,8.6,17,2.9,'longpier',1.35);halo(S(0,-19,10),[.24,.15,.06],9);for(const a of [-8,-2.7,2.7,8])post(S(a,-18.8,7.8),S(a,-18.8,8.8),.06,iron,4);
-  for(let i=0;i<10;i++){const a=h+PI+(i<5?-1:1)*(.55+.22*(i%5)),p=P(a,31);post(p,add(p,[0,0,.75]),1.5,conc,10,1.6);const sw=c0+31*cos(a-h),xw=31*sin(a-h);palm(sw,xw,8+rnd()*1.5)}
- }
- // ---------- 11. the freight shed beside the pier ----------
- // A long dark shed on its own piles, open at both ends, from the plaza back toward the shore, and a lit quay on to the shore. In the Friday
- // run Aria leads him into it from the plaza after the race (world.js TURN, SHED). The drive to Siberia starts inside it
- // (../altair-to-siberia/landmarks.js pierShed): the same width and height, walks, floor and lamps, so the race's last picture is the drive's first.
- // B(s,x,z): s along the turned road (SHED.from at the plaza mouth, SHED.to at the shore end), x to the right of whoever drives in toward the shore.
- function freightShed(){
-  const B=backAt,t0=SHED.from,t1=SHED.to,t2=5065,W=7.4,K=5.9,Z=10.2,T=5.6,O=6.4,G=8.9,F=unit(sub(B(t0+1),B(t0))),R=unit(sub(B(t0,1),B(t0))),
-   dark=[.06,.062,.068],inner=[.2,.18,.16],rust=[.3,.22,.17],tin=[.40,.33,.29],warm=[1.3,.78,.36];
-  const slab=(ta,tb,y0,y1,z0,z1,alb,k=14)=>{const P=(i,j,l)=>B(i?tb:ta,j?y1:y0,l?z1:z0);
-   q(P(0,0,1),P(0,1,1),P(0,1,0),P(0,0,0),alb,k,UV4,mul(F,-1));q(P(1,1,1),P(1,0,1),P(1,0,0),P(1,1,0),alb,k,UV4,F);
-   q(P(1,0,1),P(0,0,1),P(0,0,0),P(1,0,0),alb,k,UV4,mul(R,-1));q(P(0,1,1),P(1,1,1),P(1,1,0),P(0,1,0),alb,k,UV4,R);q(P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1),alb,k,UV4,up)};
-  // floor: asphalt with no paint (his lamps and shadow fall on it: uv is metres across and s along), a raised walk to each wall
-  const floor=(t,b,w)=>{for(let i=0;i<4;i++){const a=-w+i*w/2,c=a+w/2;ground(B(b,a,.03),B(b,c,.03),B(t,c,.03),B(t,a,.03),1,[[a,b],[c,b],[c,t],[a,t]])}};
-  for(let t=t0;t<t1;t+=4){const b=min(t1,t+4);setS(t);floor(t,b,K);
-   for(const e of [-1,1]){const a=e*K,c=e*W,lo=min(a,c),hi=max(a,c),o=e*(W+.3);
-    ground(B(b,lo,.16),B(b,hi,.16),B(t,hi,.16),B(t,lo,.16),10,[[lo,b],[hi,b],[hi,t],[lo,t]]);
-    q(B(t,a,.16),B(b,a,.16),B(b,a,.03),B(t,a,.03),[.3,.3,.31],5,[0,t*.4,.1,b*.4],mul(R,-e));
-    qs(B(t,c,Z),B(b,c,Z),B(b,c,.16),B(t,c,.16),inner,43,[t/4,Z/3.7,b/4,.04],1,3,mul(R,-e));
-    // outside: corrugated iron down to a dark beam, piles below, a pitched roof
-    q(B(t,o,Z+.3),B(b,o,Z+.3),B(b,o,-.5),B(t,o,-.5),tin,43,[t/4,(Z+.3)/3.7,b/4,-.5/3.7],mul(R,e));q(B(t,o+e*.05,-.5),B(b,o+e*.05,-.5),B(b,o+e*.05,-1.2),B(t,o+e*.05,-1.2),[.12,.1,.09],19,[0,0,4,1],mul(R,e));
-    q(B(t,0,Z+3.4),B(b,0,Z+3.4),B(b,e*(W+.8),Z+.1),B(t,e*(W+.8),Z+.1),[.2,.19,.18],21,[t*2,0,b*2,1],unit(add(mul(R,e*.4),up)))}
-   qs(B(t,-W,Z),B(b,-W,Z),B(b,W,Z),B(t,W,Z),dark,8,UV4,2,1,[0,0,-1]);
-   if(t%8===3)for(const e of [-1,1])post(B(t,e*W,SEA-1),B(t,e*W,-1.1),.3,wood,7,.3,16)}
-  // lamps down the middle, as many metres apart as in the drive's shed and in the same places from the cars
-  for(let t=4954;t>t0+4;t-=18){setS(t);const p=B(t,0,T+1.2);post(add(p,[0,0,.25]),B(t,0,Z),.012,iron,3);post(p,add(p,[0,0,.25]),.22,[2.4,1.6,.85],6,.28,7,true);light(add(p,[0,0,-.3]),mul(warm,1.5),7.5,{size:1.1,hc:[.5,.3,.12]})}
-  // both gables: two piers and a lintel round the opening, a pitched top, a lamp either side of the opening
-  for(const [ta,tb,e] of [[t0,t0+.7,-1],[t1-.7,t1,1]]){const tf=e<0?ta:tb;setS(ta);
-   slab(ta,tb,-G,-O,0,Z+.3,rust);slab(ta,tb,O,G,0,Z+.3,rust);slab(ta,tb,-O,O,T,Z+.3,rust);
-   for(let i=0;i<8;i++){const a=-G+i*G/4,c=a+G/4,y=x=>Z+.3+3.4*(1-abs(x)/G);for(const u of [ta,tb])q(B(u,a,y(a)),B(u,c,y(c)),B(u,c,Z+.3),B(u,a,Z+.3),rust,14,UV4,mul(F,u===tf?e:-e))}
-   for(const y of [-O-1.4,O+1.4]){const p=add(B(tf,y,T+.6),mul(F,e*.3));post(p,add(p,[0,0,.3]),.2,[2.2,1.6,.9],6,.2,7,true);light(add(p,mul(F,e*.5)),[1,.66,.32],5,{size:1.2,hc:[.5,.33,.16]})}}
-  // lamps along the outside toward the pier, and a high row of dim windows, so the shed reads from the race
-  for(let t=t0+20;t<t1-10;t+=6){setS(t);const o=-(W+.36);if((t-t0)%36===20){const p=B(t,o-.2,5.2);post(p,add(p,[0,0,.35]),.14,[2.2,1.5,.8],6,.14,7,true);light(B(t,o-1,5),[1.1,.7,.35],5.5,{size:1,hc:[.4,.26,.12]})}
-   if((t*7)%5<3)em(B(t,o,8.6),B(t+2.4,o,8.6),B(t+2.4,o,7.7),B(t,o,7.7),[.42,.27,.12])}
-  // the quay on to the shore: the same floor in the open, a kerb, lamps
-  for(let t=t1;t<t2;t+=4){const b=min(t2,t+4);setS(t);floor(t,b,W);
-   for(const e of [-1,1]){const c=e*W;q(B(t,c,.35),B(b,c,.35),B(b,c,SEA-.6),B(t,c,SEA-.6),conc,14,UV4,mul(R,e));q(B(t,c,.35),B(b,c,.35),B(b,c-e*.4,.35),B(t,c-e*.4,.35),conc,5,UV4,up)}
-   if((t-t1)%32===16)for(const e of [-1,1]){const p=B(t,e*(W-.6),0);post(p,add(p,[0,0,6.4]),.1,iron,6,.07);post(add(p,[0,0,6.4]),add(p,[0,0,6.75]),.2,[2.3,1.7,1],6,.22,7,true);light(add(p,[0,0,6.2]),warm,9,{size:1.6,hc:[.6,.4,.18]})}}
- }
+ // ---------- 10, 11. the plaza at the end of the Long Pier and the freight shed beside it ----------
+ // The drive to Siberia starts here, so both pages build them from one file, ../shared/longpier.js (continuity-joins, 23 Dec). The code is the
+ // same as stood here; lpAries gives it this page's kit and road.
+ function plaza(){LONGPIER.plaza(...lpAries(K))}
+ function freightShed(){LONGPIER.shed(...lpAries(K))}
  // ---------- far city, far shore ----------
  return()=>{sd2=9;[roadbed2,downtown,kessler,docks,shore,seawall,plaza,freightShed,()=>nsAriesDress(K),()=>nsLongPier(K)].forEach((f,i)=>{K.seed(1310+i*97);f()})}   // night-streets: dress.js
 }
@@ -8619,8 +8838,9 @@ const NSD_SHORE=(()=>{
   // the drive's own: bars on piles where Aries has Cannery Market, and past where Aries comes in (x 575) a gas station on the bay side
   if(page==='drive'){api.at([100,Y-14]);for(const [x,w,c] of [[210,22,[2.2,.45,.4]],[186,20,[.4,1.6,2.2]],[164,18,[2.2,1.4,.3]],[140,22,[.5,2.2,.9]],[116,20,[2.2,.4,1.4]],[92,22,[2.2,.9,.3]],[68,20,[.5,.8,2.2]],[44,22,[2.2,.45,.4]]])NSD.bar(api,south(x),w,12,{neon:c});
    api.at([600,Y-14]);NSD.gas(api,south(636),36,20,{pylon:2});
-   // west of the quay where it meets the shore road (Aries' bend crosses there, so the drive's only): a diner facing the quay
-   api.at([-60,4886]);NSD.diner(api,NSD.frame([-51.8,4875,0],[0,1],-1),22,9,{v:5,pylon:25})}
+   // (continuity-joins, 23 Dec, night: the diner that stood west of the drive's old quay is gone: the drive now leaves along the Long Pier and
+   // takes Aries' bend, which crosses where it stood)
+  }
  }
  return {lay,cut,Y,BL,north,south}})();
 
@@ -8651,37 +8871,7 @@ function nsAriesDress(K){
 }
 // ---------- the Long Pier, the finish: the bay round it, the freight shed's pier face lit, strings of lights over the deck, the meet's cars ----------
 // The bay round the pier is NSD_SHORE's (nightdress.js), laid over Keep Up's, which showed flat and brown from the street.
-function nsLongPier(K){
- const {box,q,em,post,light,halo,ground,setS,setFar,frame,shadow}=K,iron=[.055,.062,.06],steel=[.3,.32,.35],wood=[.25,.19,.14];
- const WARM=[1.85,1.22,.68],SOD=[1.9,1.0,.38];
- // strings of warm bulbs zig-zagging over the deck from slim poles, from the corner to the finish
- for(let s=4284,i=0;s<4486;s+=14,i++){setS(s);for(const e of [-1,1]){const x=e*9.7;post(at(s,x,.15),at(s,x,6.4),.07,iron,5,.05);post(at(s,x,6.4),at(s,x,6.7),.1,iron,5,.02)}
-  const A=at(s,i%2?9.7:-9.7,6.2),B=at(s+14,i%2?-9.7:9.7,6.2);let p=A;const N=16;
-  for(let k=1;k<=N;k++){const t=k/N,m=[mix(A[0],B[0],t),mix(A[1],B[1],t),A[2]-1.1*4*t*(1-t)];post(p,m,.012,iron,3);if(k<N){post(m,add(m,[0,0,-.15]),.05,[2.7,1.9,.9],5,.07,7,true);halo(add(m,[0,0,-.1]),[.42,.27,.11],.55)}p=m}
-  light(at(s+7,0,5),mul(WARM,.7),7,{size:0})}
- // the freight shed's face to the pier (landmarks.js freightShed; its wall is at B(t, -(W+.36))): lit bays, roller doors open on a lit floor,
- // wall lamps with their pools, the pier's number painted large
- {const B=backAt,o=-7.76,t0=SHED.from,t1=SHED.to;
-  for(let t=t0+14,i=0;t<t1-10;t+=12,i++){setS(9314-t);const k=i%4,P=(a,z)=>B(a,o-.03,z);
-   if(k===1){em(P(t,4.2),P(t+4.4,4.2),P(t+4.4,.05),P(t,.05),[1.05,.75,.42]);for(const a of [t-.2,t+4.4])q(P(a,4.4),P(a+.2,4.4),P(a+.2,0),P(a,0),[.12,.12,.13],8);q(P(t-.3,4.75),P(t+4.7,4.75),P(t+4.7,4.2),P(t-.3,4.2),[.16,.16,.17],8);
-    for(const [a,h] of [[.4,1.3],[1.9,.8],[2.6,1.7]])q(P(t+a,h),P(t+a+1.1,h),P(t+a+1.1,.05),P(t+a,.05),[.03,.025,.02],8);light(B(t+2.2,o-3,1.4),[1.3,.85,.45],5,{size:0})}
-   else if(k!==3){for(const a of [0,2.6])em(P(t+a,3.3),P(t+a+1.8,3.3),P(t+a+1.8,1.7),P(t+a,1.7),[1.5,1.05,.55]);light(B(t+2.2,o-2,2.4),[1.1,.75,.4],4.5,{size:0})}
-   const wp=B(t+6,o-.35,5.3);em(add(wp,[0,0,.12]),add(wp,[.01,.01,.12]),add(wp,[.01,.01,-.05]),add(wp,[0,0,-.05]),[2,1.2,.5]);post(B(t+6,o,5.45),B(t+6,o-.4,5.45),.08,[.12,.12,.13],5);light(B(t+6,o-1.6,4.6),SOD,6.5,{size:1.1,hc:[.5,.27,.1]})}
-  for(const t of [t0+40,t0+150]){setS(9314-t);const P=(a,z)=>B(a,o-.06,z);em(P(t,9.9),P(t+16,9.9),P(t+16,6.2),P(t,6.2),[1.05,1.05,1.05],3,(u=>[u[2],u[1],u[0],u[3]])(SG.nsPier7||SG.pier7))}}
- // the meet at the finish: barriers along both walks, cars nosed in with their lamps on, a lit tent and a speaker stack by the gantry
- for(const e of [-1,1])for(let s=4410;s<4532;s+=2.5){setS(s);const x=e*7.3;post(at(s,x,.15),at(s,x,1.1),.025,steel,4);post(at(s,x,1.05),at(s+2.4,x,1.05),.03,steel,4);post(at(s,x,.4),at(s+2.4,x,.4),.02,steel,4);for(let k=1;k<6;k++)post(at(s+k*.4,x,.4),at(s+k*.4,x,1.05),.01,steel,3)}
- const PC=[[.02,.02,.025],[.6,.6,.62],[.05,.08,.2],[.4,.03,.04],[.12,.12,.13],[.7,.55,.1]],KN=['saloon','offroad','tourer','saloon','v10','saloon'];
- [[4420,-1],[4436,1],[4452,-1],[4470,1],[4500,-1],[4512,1]].forEach(([s,e],i)=>{setS(s);const x=e*9.2,h=heading(s)+e*(PI/2+.5),M=mm(tr(at(s,x,0)),rz(-h));if(K.pass)parkedCars.push({s,M,mesh:NS_MESH(KN[i]),paint:PC[i]});
-  const f=[sin(h),cos(h),0],r=[cos(h),-sin(h),0],c=add(at(s,x,.72),mul(f,2.2));for(const d of [-.62,.62]){const p=add(c,mul(r,d));em(add(p,[0,0,.08]),add(add(p,mul(r,.24)),[0,0,.08]),add(add(p,mul(r,.24)),[0,0,-.06]),add(p,[0,0,-.06]),[2.6,2.6,2.3])}
-  light(add(c,mul(f,4)),[1.3,1.3,1.2],7,{size:2,hc:[.35,.35,.33]})});
- {const s=4520,L=frame(s,-9.2,-1);setS(s);for(const a of [-2,2])for(const v of [-.9,1.9])post(L(a,v,.15),L(a,v,2.6),.04,[.8,.8,.8],4);q(L(-2.3,-1.2,2.6),L(2.3,-1.2,2.6),L(2.3,.5,3.3),L(-2.3,.5,3.3),[.75,.75,.78],8);q(L(-2.3,.5,3.3),L(2.3,.5,3.3),L(2.3,2.2,2.6),L(-2.3,2.2,2.6),[.75,.75,.78],8);
-  em(L(-1.8,-1,2.4),L(1.8,-1,2.4),L(1.8,-1,1.1),L(-1.8,-1,1.1),[1.2,1.05,.8]);box(L,-1.6,-.6,1.4,2.2,.15,1.9,[.04,.04,.045],8);box(L,.6,1.6,1.4,2.2,.15,1.9,[.04,.04,.045],8);light(L(0,-2,2),[1.2,1,.7],6,{size:0})}
- // boats along the pier's water side, wheelhouses lit, an anchor light at each masthead (z from the sea: SEA, world.js)
- for(const [s,x] of [[4318,17],[4352,19.5],[4392,17.5],[4300,-18],[4375,-17]]){setS(s);const L=frame(s,x,1),hull=[.6,.6,.58],cab=[.75,.73,.68],Z=SEA;
-  box(L,-6,6,-1.8,1.8,Z-.4,Z+.5,[.1,.12,.16],8);box(L,-5.5,5.5,-1.7,1.7,Z+.5,Z+1.3,hull,8);box(L,-1,2.5,-1.1,1.1,Z+1.3,Z+3.1,cab,8);
-  em(L(-1,-1.12,Z+2.8),L(2.5,-1.12,Z+2.8),L(2.5,-1.12,Z+2.1),L(-1,-1.12,Z+2.1),[1.5,1.1,.6]);em(L(2.5,1.12,Z+2.8),L(-1,1.12,Z+2.8),L(-1,1.12,Z+2.1),L(2.5,1.12,Z+2.1),[1.5,1.1,.6]);
-  post(L(0,0,Z+3.1),L(0,0,Z+10),.06,[.8,.8,.8],4);post(L(0,0,Z+8.5),L(-4.8,0,Z+1.3),.012,[.5,.5,.5],3);post(L(0,0,Z+10),L(5,0,Z+1.3),.012,[.5,.5,.5],3);light(L(0,0,Z+10.1),[1.4,1.4,1.3],4,{size:.9,hc:[.5,.5,.48]});light(L(.7,-2.5,Z+2.2),[1.2,.85,.45],4.5,{size:0})}
-}
+function nsLongPier(K){LONGPIER.life(...lpAries(K))}   // continuity-joins: the drive to Siberia draws the same (../shared/longpier.js)
 
 // GENERATED by map3d/tools/farworld.py from map3d/build.py's land: do not edit by hand. The far world's data (campus metres, sea level 0;
 // Keep Up z + 247.3). routes/shared/farworld.js draws it.
@@ -9070,6 +9260,19 @@ function setCommon(pr,o,L){const g=G,u=pr.u;
  if(FW.day){if(typeof DAYLIGHT==='object'&&DAYLIGHT.bind)DAYLIGHT.bind(u);if(u.eyeP)g.uniform3fv(u.eyeP,FW._eyeP);
   const a=o.dyAir||(typeof dayAir!=='undefined'?[S.min(dayAir[0],o.thin??1.3e-4),dayAir[1],dayAir[2],dayAir[3]]:[1.3e-4,1,.92,1]);if(u.dyAir)g.uniform4fv(u.dyAir,a);if(u.dyWood)g.uniform4fv(u.dyWood,o.dyWood||[0,1,1,0])}if(u.air)g.uniform4f(u.air,L.vis,L.hh,L.night,L.exp);if(u.mir)g.uniform4fv(u.mir,o.plane||[0,0,1,-1e9]);if(u.time)g.uniform1f(u.time,o.t??performance.now()/1000)}
 function bindTex(pr,list){const g=G;list.forEach(([n,t],i)=>{if(pr.u[n]==null)return;g.activeTexture(g.TEXTURE0+12+i);g.bindTexture(g.TEXTURE_2D,t);g.uniform1i(pr.u[n],12+i)});g.activeTexture(g.TEXTURE0)}
+// The GL state draw() changes and puts back, kept in JS (perf-joins, 23 Dec): asking the context (isEnabled, getParameter DEPTH_FUNC,
+// DEPTH_WRITEMASK, ACTIVE_TEXTURE) makes the page wait each frame until the GPU process has caught up with everything queued so far
+// (WebKit: every one of them; Chrome: DEPTH_FUNC), which cost ~10 ms a frame. Asked once, then followed through the context's own calls.
+function shadow(g){
+ if(g.__fwShadow)return g.__fwShadow;
+ const s={dt:g.isEnabled(g.DEPTH_TEST),cull:g.isEnabled(g.CULL_FACE),blend:g.isEnabled(g.BLEND),mask:g.getParameter(g.DEPTH_WRITEMASK),df:g.getParameter(g.DEPTH_FUNC),tu:g.getParameter(g.ACTIVE_TEXTURE)};
+ const DT=g.DEPTH_TEST,CF=g.CULL_FACE,BL=g.BLEND,en=g.enable,dis=g.disable,dm=g.depthMask,dfn=g.depthFunc,at=g.activeTexture;
+ g.enable=function(c){if(c===DT)s.dt=true;else if(c===CF)s.cull=true;else if(c===BL)s.blend=true;return en.call(this,c)};
+ g.disable=function(c){if(c===DT)s.dt=false;else if(c===CF)s.cull=false;else if(c===BL)s.blend=false;return dis.call(this,c)};
+ g.depthMask=function(f){s.mask=!!f;return dm.call(this,f)};
+ g.depthFunc=function(f){s.df=f;return dfn.call(this,f)};
+ g.activeTexture=function(u){s.tu=u;return at.call(this,u)};
+ return g.__fwShadow=s}
 // o: {vp, eye (page), near | proj:[A,B], plane (page mirror plane), light:{...} or preset name, t, res:[w,h], focus, skip:{trees,bld,lamps,mesh,water}}
 function draw(o={}){
  if(!FW.on||!FW.ready)return;const g=G;
@@ -9079,7 +9282,7 @@ function draw(o={}){
  const base=PRESET[typeof o.light==='string'?o.light:(o.light&&o.light.preset)||'night'],l={...base,...(typeof o.light==='object'?o.light:{})};
  const sd=dirC(l.sun),sl=S.hypot(...sd);const L={sunD:sd.map(v=>v/sl),sunC:l.sunC,amb:l.amb,hazeA:l.hazeA,hazeS:l.hazeS,vis:l.vis,hh:l.hh,night:l.night,exp:l.exp,glow:l.glow};
  const sk=Object.assign({},opt.skip||{},o.skip||{});
- const was={dt:g.isEnabled(g.DEPTH_TEST),cull:g.isEnabled(g.CULL_FACE),blend:g.isEnabled(g.BLEND),mask:g.getParameter(g.DEPTH_WRITEMASK),prog:g.getParameter(g.CURRENT_PROGRAM),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),tu:g.getParameter(g.ACTIVE_TEXTURE),df:g.getParameter(g.DEPTH_FUNC)};
+ const sh=shadow(g),was={dt:sh.dt,cull:sh.cull,blend:sh.blend,mask:sh.mask,prog:g.getParameter(g.CURRENT_PROGRAM),vao:g.getParameter(g.VERTEX_ARRAY_BINDING),tu:sh.tu,df:sh.df};
  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.depthMask(true);g.disable(g.CULL_FACE);g.disable(g.BLEND);
  // the land
  let pr=P.land;g.useProgram(pr.p);setCommon(pr,o,L);g.uniform1f(pr.u.water,sk.water||opt.water===0?0:1);g.uniform1f(pr.u.town,1);
@@ -9150,18 +9353,20 @@ function height(s){return 0}
 {let tx=KU.p[0]+roadStart*sin(KU.h),ty=KU.p[1]+roadStart*cos(KU.h);for(let j=roadStart;j<roadEnd;j++){track.push([tx,ty,height(j)]);const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
-// Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round to the left, he follows her
-// back into the long freight shed beside the pier (landmarks.js freightShed), and they stop inside it, she SHED.lead metres ahead in his lane.
-// (Until the polish round the drive to Siberia started in a copy of this shed on Marlowe Street; it now starts at Altair's block, WORLD-ATLAS row 11.)
-// TURN [start, end, yaw] joins the road only once the
-// scenery stands (turnRound, from buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
+// Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round on the plaza, he follows her,
+// and they stop on the causeway facing back the way they came, she SHED.lead metres ahead in his lane: the drive to Siberia starts there and
+// leaves along this causeway (../altair-to-siberia/world.js PIER). The turn (TURNS, continuity-joins 23 Dec, night) is a teardrop inside the
+// lamp ring: a little to the right, then round to the left past the palms, short of the pavilion, back on to the causeway's own line
+// (TURN_X ~ 0 m; it comes out TURN_Y metres further on than it went in). Until then the cars turned into a freight shed beside the pier;
+// the user asked for no shed. TURN [start, end] spans the turn. The turn joins the road only once the scenery stands (turnRound, from
+// buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
 const STORY=typeof location==='object'&&/[#&]m=/.test(location.hash);
-const TURN=[4632,4682,-PI],SHED={from:4686,to:4967,stop:4726,lead:13,x:2.3,ax:1.9};
-const TURN_X=(()=>{let x=0;for(let j=TURN[0];j<TURN[1];j++)x+=sin(TURN[2]*sm(TURN[0],TURN[1],j+.5));return x})();
+const TURNS=[[4632,4660,.6450424347963235],[4660,4690,-(PI+.6450424347963235)]],TURN=[4632,4690,-PI],SHED={from:4690,stop:4702,lead:13,x:2.3,ax:1.9};
+const [TURN_X,TURN_Y]=(()=>{let x=0,y=0;for(let j=TURN[0];j<TURN[1];j++){let h=0;for(const [a,b,w] of TURNS)h+=w*sm(a,b,j+.5);x+=sin(h);y+=cos(h)}return [x,y]})();
 // (w3-city) behind the pier's first metre (PIER0) the turned road goes on straight, along the pier's line, to the shore: the shed's quay
 const PIER0=4275,pierAt=(t,x=0,z=0)=>{if(t>=PIER0)return at(t,x,z);const p=at(PIER0,x,z),h=heading(PIER0),d=t-PIER0;return [p[0]+sin(h)*d,p[1]+cos(h)*d,p[2]]};
-const backAt=(s,x=0,z=0)=>pierAt(TURN[0]-(s-TURN[1]),TURN_X-x,z);
-function turnRound(){if(!STORY)return;bends.push(TURN);let [tx,ty]=track[TURN[0]-roadStart];for(let j=TURN[0];j<roadEnd;j++){track[j-roadStart]=[tx,ty,height(j)];const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
+const backAt=(s,x=0,z=0)=>pierAt(TURN[0]+TURN_Y-(s-TURN[1]),TURN_X-x,z);
+function turnRound(){if(!STORY)return;bends.push(...TURNS);let [tx,ty]=track[TURN[0]-roadStart];for(let j=TURN[0];j<roadEnd;j++){track[j-roadStart]=[tx,ty,height(j)];const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 // Kerb faces, metres either side of the centre. They step out to a parking bay downtown and in the market.
 const bay=(s,a,b)=>sm(a,a+7,s)*(1-sm(b-7,b,s));
 const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,170,212))+EMB(s)-.4*SHORE(s);
@@ -9203,10 +9408,12 @@ const KNOCK={keep:.8,push:12,time:2.2};
  // the turn; both stop in the shed (SHED), and only then does he stand still for the hand-over (holdEnd waits for r.still)
  if(lead&&r.lead===undefined){r.lead=0;RT.stop=SHED.stop;o.mark=SHED.stop+SHED.lead}
  step(r,h,a);
+ // continuity-joins: the side the finish camera stands on (racekit/feel.js finishCam), for the drive to Siberia's first picture (../altair-to-siberia/world.js)
+ if(STORY&&r.end>0&&r.endSide===undefined){r.endSide=r.x>0?-1:1;if(window.Sign13)Sign13.flag('aries.side',r.endSide)}
  if(side){o.x=ease(ox,clamp(r.x-2.5,-5,5),o.v>1?1.5:0,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h)}
  if(lead){r.lead+=h;if(r.lead<2){r.s=ps;r.v=0}
   for(const q of [r,o])if(q.s<TURN[1]+8)q.v=min(q.v,8);
-  if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand in the shed, then the result caption
+  if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand on the causeway, then the result caption
   o.x=ease(ox,SHED.ax,1.2,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h);
   r.x=o.s-r.s>6?ease(px,SHED.x,1,h):px;r.turn=r.vel=0;r.yaw=ease(r.yaw,atan2((r.x-px)/h,max(6,r.v)),6,h)}
  if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
@@ -9318,8 +9525,7 @@ if(k==1||k==10||k==13){
  }
  col=alb*co*(.8+.4*grain)*1.75;
  if(k==1){
-  // the freight shed's lamps, every 18 m down the middle at 6.8 m: a pool under each (the drive's shed has the same, ../altair-to-siberia)
-  float ls=mod(y-17.,18.)-9.;col+=vec3(1.,.64,.32)*exp(-sq(x/3.4)-sq(ls/5.5))*(.05+.6*alb.r)*step(${TURN[0]+4}.,y)*step(y,${SHED.to}.);
+  // (continuity-joins, 23 Dec: the quay road is open now, lit by its globe standards' baked light; no pools down the middle)
   vec2 D=vec2(x-car.x,y-car.y);D.x-=car.z*D.y;
   col+=vec3(1.,.929,.78)*cone(D)*car.w*(.06+.16*u+.05*wet+alb*1.1);
   col+=vec3(.93,.034,.009)*exp(-sq((abs(D.x)-.6)*2.7)-sq((D.y+3.)/3.7))*(.22+brake*.5)*(.35+.6*wet);
@@ -12033,7 +12239,11 @@ function paint(t,S=r,view=cam,mode='play',video=false){
 
 // a picture counts as loaded at its load event too: in a window macOS has slowed, decode() can wait for ever and the race stays on "Loading"
 async function setup(){
- await Promise.all(Object.entries(data.images).map(async([k,s])=>{let im=new Image;im.src=s;await Promise.race([im.decode().catch(()=>0),new Promise(r=>im.complete&&im.naturalWidth?r():im.addEventListener('load',r,{once:true}))]);
+ await Promise.all(Object.entries(data.images).map(async([k,s])=>{let im=new Image,dec=false;im.src=s;const d=im.decode().then(()=>dec=true,()=>0);await Promise.race([d,new Promise(r=>im.complete&&im.naturalWidth?r():im.addEventListener('load',r,{once:true}))]);
+ // friday-keepup (23 Dec): in WebKit (the Mac app) the load event comes before the picture is decoded, and a texture made from it then is empty
+ // (gl INVALID_VALUE): every road picture came out black there, so the redwoods' bark and leaves, the ferns and the road's grain and puddles were
+ // missing. Wait a little for the decode, else decode it as a bitmap (which does not wait on the window); Chrome decodes at once, unchanged
+ if(!dec){await Promise.race([d,new Promise(r=>setTimeout(r,1500))]);if(!dec&&typeof createImageBitmap==='function')im=await Promise.race([createImageBitmap(im).catch(()=>im),new Promise(r=>setTimeout(()=>r(im),4000))])}
  if(k==='forest'){
  let c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d');g.drawImage(im,0,0);let v=g.getImageData(0,0,c.width,c.height),b=v.data;
  for(let i=0;i<b.length;i+=4){let spill=min(b[i],b[i+2])-b[i+1];if(spill>53){b[i]=18;b[i+1]=28;b[i+2]=22;b[i+3]=0}else if(spill>13){b[i]-=spill;b[i+2]-=spill}}

@@ -155,9 +155,28 @@ function init(G,canvas){gl=G;cv=canvas;fmt=gl.getExtension('EXT_color_buffer_flo
  ok=true;B.call(gl,gl.FRAMEBUFFER,null)}
 function pass(pr,dst,set){gl.useProgram(pr.p);B.call(gl,gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:W,dst?dst.h:H);set(pr.u);gl.drawArrays(gl.TRIANGLES,0,3)}
 const tex=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
-function end(){ease();if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PROGRAM),v:gl.getParameter(gl.VERTEX_ARRAY_BINDING),at:gl.getParameter(gl.ACTIVE_TEXTURE),vp:gl.getParameter(gl.VIEWPORT),
-  e:[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST].map(k=>[k,gl.isEnabled(k)]),bs:gl.getParameter(gl.BLEND_SRC_RGB),bd:gl.getParameter(gl.BLEND_DST_RGB),bsa:gl.getParameter(gl.BLEND_SRC_ALPHA),bda:gl.getParameter(gl.BLEND_DST_ALPHA),dm:gl.getParameter(gl.DEPTH_WRITEMASK),cm:gl.getParameter(gl.COLOR_WRITEMASK)};
- gl.activeTexture(gl.TEXTURE0);const t0=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE1);const t1=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE2);const t2=gl.getParameter(gl.TEXTURE_BINDING_2D);gl.activeTexture(gl.TEXTURE3);const t3=gl.getParameter(gl.TEXTURE_BINDING_2D);
+// perf-joins (23 Dec): the state end() puts back is kept in a copy (SH) by thin wrappers on the context, not read back each frame.
+// About 20 getParameter/isEnabled calls a frame made the page wait for the graphics process: Chrome 15-29 ms a frame in end(), now 0.1 ms.
+// The copy is read for real once, and again after anything that could change state behind the wrappers' backs (a delete of
+// something bound, a lost context). LOOK.audit() compares it with the real state (for checks; nothing calls it in play).
+const CAPS=()=>[gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST];let SH=null,wrapped=null;
+function readAll(){const g=gl,at=g.getParameter(g.ACTIVE_TEXTURE),tex={};for(let i=0;i<4;i++){P.activeTexture.call(g,g.TEXTURE0+i);tex[i]=g.getParameter(g.TEXTURE_BINDING_2D)}P.activeTexture.call(g,at);   // (past the wrappers: reading changes nothing)
+ const on={};for(const k of CAPS())on[k]=g.isEnabled(k);
+ return {p:g.getParameter(g.CURRENT_PROGRAM),v:g.getParameter(g.VERTEX_ARRAY_BINDING),at,vp:Array.from(g.getParameter(g.VIEWPORT)),on,tex,
+  bs:g.getParameter(g.BLEND_SRC_RGB),bd:g.getParameter(g.BLEND_DST_RGB),bsa:g.getParameter(g.BLEND_SRC_ALPHA),bda:g.getParameter(g.BLEND_DST_ALPHA),dm:g.getParameter(g.DEPTH_WRITEMASK),cm:Array.from(g.getParameter(g.COLOR_WRITEMASK))}}
+function shadow(){
+ if(wrapped!==gl){wrapped=gl;const g=gl,w=(n,f)=>{const o=g[n];g[n]=function(...a){const r=o.apply(g,a);if(SH)f(...a);return r}};
+  w('useProgram',p=>SH.p=p);w('bindVertexArray',v=>SH.v=v);w('activeTexture',u=>SH.at=u);
+  w('bindTexture',(t,x)=>{if(t===g.TEXTURE_2D){const i=SH.at-g.TEXTURE0;if(i>=0&&i<4)SH.tex[i]=x}});
+  w('viewport',(x,y,a,b)=>SH.vp=[x|0,y|0,a|0,b|0]);w('enable',k=>{if(k in SH.on)SH.on[k]=true});w('disable',k=>{if(k in SH.on)SH.on[k]=false});
+  w('blendFunc',(a,b)=>{SH.bs=SH.bsa=a;SH.bd=SH.bda=b});w('blendFuncSeparate',(a,b,c,d)=>{SH.bs=a;SH.bd=b;SH.bsa=c;SH.bda=d});
+  w('depthMask',f=>SH.dm=!!f);w('colorMask',(r,gg,b,a)=>SH.cm=[!!r,!!gg,!!b,!!a]);
+  // anything deleted while bound changes a binding behind the copy's back: read it all again at the next end()
+  for(const n of ['deleteTexture','deleteVertexArray','deleteProgram'])w(n,()=>SH=null);
+  if(cv)for(const e of ['webglcontextlost','webglcontextrestored'])cv.addEventListener(e,()=>SH=null)}
+ return SH||(SH=readAll())}
+function end(){ease();if(!ok||!W)return;const s=shadow(),S={p:s.p,v:s.v,at:s.at,vp:s.vp.slice(),e:CAPS().map(k=>[k,s.on[k]]),bs:s.bs,bd:s.bd,bsa:s.bsa,bda:s.bda,dm:s.dm,cm:s.cm.slice()};
+ const t0=s.tex[0],t1=s.tex[1],t2=s.tex[2],t3=s.tex[3];
  for(const k of [gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.SCISSOR_TEST,gl.STENCIL_TEST])gl.disable(k);gl.depthMask(false);gl.colorMask(true,true,true,true);
  B.call(gl,gl.READ_FRAMEBUFFER,ms);B.call(gl,gl.DRAW_FRAMEBUFFER,F0);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  gl.bindVertexArray(vao);
@@ -174,5 +193,8 @@ function end(){ease();if(!ok||!W)return;const S={p:gl.getParameter(gl.CURRENT_PR
  for(const [i,t] of [[0,t0],[1,t1],[2,t2],[3,t3]]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)}gl.activeTexture(S.at);gl.viewport(...S.vp);
  for(const [k,on] of S.e)on?gl.enable(k):gl.disable(k);gl.blendFuncSeparate(S.bs,S.bd,S.bsa,S.bda);gl.depthMask(S.dm);gl.colorMask(...S.cm)}
 window.LOOK={id,init(G,canvas){gl=G;if(!ubo)knobs(G);try{init(G,canvas)}catch(x){console.error(x);ok=false}},end,stats,SHADER,POST,K,ROWS,snap,
+ // for checks only: where the kept copy of the state differs from the real state ([] when they agree)
+ audit(){if(!SH)return [];const r=readAll(),bad=[],same=(x,y)=>Array.isArray(x)?x.length===y.length&&x.every((v,i)=>v===y[i]):x===y;
+  for(const k in r){if(k==='on'||k==='tex'){for(const j in r[k])if(r[k][j]!==SH[k][j])bad.push(k+':'+j)}else if(!same(r[k],SH[k]))bad.push(k)}return bad},
  // for timing only: the last pass off (the shader changes stay)
  enable(on){if(!progs.fin)return;ok=!!on;if(!ok)B.call(gl,gl.FRAMEBUFFER,null)}}})();

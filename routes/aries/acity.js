@@ -75,7 +75,8 @@ const KERB={x:8.06,from:8889.5,to:8899.6,hold:8865,bike:{s:8895.55,x:8.26,yaw:-.
 // where the wheels roll (routes/shared/carpath.js, a 1.43 m wheelbase), the front wheel steered, the wheels rolled both ways. The kit's end
 // waits for her (up to 14 s). Only on Keep Up's own page (KROAD copies this file into the road home, where none of it runs)
 const VS={M:null,steer:0,odo:0,t:0};
-const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined';
+// friday-keepup: #carpath=off turns Vera's parking manoeuvre off (she eases into the kerb as before); measured at no cost, kept as a switch
+const onKU=()=>typeof CARPATH==='object'&&typeof KDIR==='undefined'&&!/carpath=off/.test(location.hash);
 function veraLegs(o){const B=KERB.bike,R=2.5,b=-B.yaw,x1=6.4,L=(B.x-x1-R*(1-cos(b)))/sin(b),s1=B.s+R*sin(b)+L*cos(b),arc=CARPATH.arc(s1,x1,PI,R,b,-1);
  return [{pts:[[o.s,o.x],[s1-2.5,x1-.25],[s1,x1]],top:max(2.5,min(6,o.v)),end:0,brake:1.6,lat:1.5,pause:.9},{pts:[[s1,x1],...arc,[B.s,B.x]],back:true,end:B.yaw,top:.55,brake:.5,acc:.45,from:false}]}
 {const step=raceStep;raceStep=(r,h,a)=>{
@@ -206,7 +207,8 @@ function speeds(P,o={}){
 // c.lat (to its right), c.brake, c.done.
 function drive(c,P,vf,h,o={}){
  const hard=o.hard??6,pull=o.acc??2.6,left=P.len-c.d;
- let want=vf(max(c.d,min(.5,P.len*.35)));if(want<.15&&left>.005)want=max(want,min(.35,sqrt(.8*left)));want=min(want,sqrt(2*hard*max(0,left-.01)));   // motion-cars (wave 3): a leg too short for its speed line (a 20 cm shuffle) is creptif(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front   // from half a metre in at the start, so it gets off the mark
+ let want=vf(max(c.d,min(.5,P.len*.35)));if(want<.15&&left>.005)want=max(want,min(.35,sqrt(.8*left)));want=min(want,sqrt(2*hard*max(0,left-.01)));   // motion-cars (wave 3): a leg too short for its speed line (a 20 cm shuffle) is crept; from half a metre in at the start, so it gets off the mark
+ if(o.cap!=null)want=min(want,max(0,o.cap));   // cap: kept behind a car in front (motion-cars, wave 3: this line had been swallowed by the comment above, so the cap did nothing)
  // motion-cars (wave 3): the speed follows the line's through an acceleration that changes at a driver's rate (jerk-limited: no step from
  // pulling to braking, no lurch as it eases off), and always at least the braking that stops it at the end of the leg (or short of what is in its way)
  const v0=c.v,J=o.jerk??9,d1=max(c.d,min(.5,P.len*.35)),vp=vf(d1),vq=vf(min(P.len,d1+.3)),aP=want<vp-.01?0:(vq*vq-vp*vp)/.6;   // aP: the line's own acceleration here
@@ -245,7 +247,7 @@ function corners(s,x,a,L,W,f=0,b=0,w=0){const c=cos(a),n=sin(a),hl=L/2,hw=W/2+w,
 // overlap of two convex quads by separating axes: > 0 inside each other by that much, <= 0 apart (by at least that much)
 function sat(A,B){let best=1e9;for(const Q of [A,B])for(let i=0;i<2;i++){const p=Q[i],q=Q[i+1],l=hypot(q[0]-p[0],q[1]-p[1])||1,ax=(q[1]-p[1])/l,ay=-(q[0]-p[0])/l;
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A){const d=v[0]*ax+v[1]*ay;a0=min(a0,d);a1=max(a1,d)}for(const v of B){const d=v[0]*ax+v[1]*ay;b0=min(b0,d);b1=max(b1,d)}
-  best=min(best,min(a1,b1)-max(a0,b0));if(best<=0)return best}return best}
+  best=min(best,min(a1,b1)-max(a0,b0))}return best}   // motion-cars (wave 3): every axis (it returned the first gap it found, not the widest, so a box well clear could read as 1 cm away: margins too small)
 function boxOf(o){return o.q||(o.q=corners(o.s,o.x,o.a||0,o.L||4.4,o.W||1.9))}
 // how far M's car can go along its leg before its box (with the margin) would touch something; and what
 function room(M,c,P,look){
@@ -265,12 +267,22 @@ function room(M,c,P,look){
   if(o.person&&still&&(M.wait||0)>8){(M.ign||(M.ign=new Set())).add(o.ref);continue}
   if((M.wait||0)>12&&still){(M.ign||(M.ign=new Set())).add(o.ref);continue}   // held up 12 s by something that never moves out of its line (a place problem the overlap sweep reports): the story must go on
   T.push({o,q,g,gw});
+  // motion-cars: one moving that has no manoeuvre (a racer still coming to the line) but gives its pace (vs, vx: m/s along and across): where it will be
+  if(!o.M&&!o.person&&(o.vs||o.vx)){const vs=o.vs||0,vx=o.vx||0,oL=o.L||4.4,oW=o.W||1.9;T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,2));return corners(o.s+vs*t,o.x+vx*t,o.a||0,oL,oW)}})}
+  // motion-cars: someone walking: where they will be by the time this car gets there (their pace over the last step, up to 1.5 s ahead), so it does not drive on into one about to walk into its side
+  if(o.person){const pv=M.pv||(M.pv=new Map()),p0=pv.get(o.ref),k=M.clk||0;pv.set(o.ref,{s:o.s,x:o.x,T:k});
+   if(p0&&k-p0.T>1e-3){let vs=(o.s-p0.s)/(k-p0.T),vx=(o.x-p0.x)/(k-p0.T);const sp=hypot(vs,vx);if(sp>3){vs*=3/sp;vx*=3/sp}
+    if(sp>.3){const oL=o.L||.5,oW=o.W||.5;T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,1));return corners(o.s+vs*t,o.x+vx*t,o.a||0,oL,oW)}})}}}
   // one that is moving: where it will be by the time this car gets there (straight on at its speed, up to 1.5 s ahead): it does not move
   // across in front of one coming up beside it, nor into the place one is about to drive through
   if(o.M&&!o.M.done&&o.M.v>1){const k=(o.M.dir||1)*o.M.v,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];T.push({o,g,gw,pred:(d)=>{const t=min(1.5,max(0,d-c.d)/max(c.v,2));return corners(o.s+cos(o.a||0)*k*t,o.x+sin(o.a||0)*k*t,o.a||0,oL,oW)}})}
   // and where an older manoeuvre is about to go (its next 10 m, every 0.5 m: a car about to reverse into a place, one crossing ahead): a car that
   // started later keeps out of it, never one standing in it already (that one is waited for instead)
-  if(o.M&&o.M.seq<M.seq&&!o.M.done){let left=10;for(let i=o.M.i;i<o.M.legs.length&&left>0;i++){const G=o.M.legs[i].P,d0=i===o.M.i?o.M.c.d:0,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];
+  // motion-cars: o.claimT (s), set by a page (Leo's finish): at speed, the claim is that many seconds of its line
+  // and one about to reverse into its place (stopped for it, or within 10 m of stopping) claims the way back whoever started first: one coming up stops short of it, not alongside it
+  const rev=o.M&&!o.M.done&&(o.M.state==='pause'?o.M.legs[o.M.i]&&o.M.legs[o.M.i].P.back:o.M.legs[o.M.i+1]&&o.M.legs[o.M.i+1].P.back&&o.M.legs[o.M.i].P.len-o.M.c.d<10);
+  // (M.hold: the page holds it back for another: it claims nothing)
+  if(o.M&&!o.M.done&&!o.M.hold&&(o.M.seq<M.seq||rev)){let left=max(10,(o.M.o.claimT||0)*o.M.v);for(let i=o.M.i;i<o.M.legs.length&&left>0;i++){const G=o.M.legs[i].P,d0=i===o.M.i?o.M.c.d:0,[oL,oW]=o.M.o.size||[o.L||4.4,o.W||1.9];
    for(let d=d0+.5;d<=G.len&&left>0;d+=.5,left-=.5){const [cs,cx]=G.at(d),cq=corners(cs,cx,G.yaw(d),oL,oW);if(sat(mine,cq)>-.05)continue;T.push({o,q:cq,g:.25,gw:.05,claim:1})}}}}
  if(!T.length)return {d:1e9};
  const end=min(P.len,c.d+look),hit=d=>{const [s,x]=P.at(d),a=P.yaw(d),k=last?clamp((P.len-d)*.45+.03,.03,1):1;
@@ -302,11 +314,16 @@ function step(M,h){
   // standing on the brakes, the wheels go over to the next leg's lock
   const N=M.legs[M.i],dir=N.P.back?-1:1,lim=M.o.maxSteer??1.85,tgt=clamp(dir*atan((M.o.wb||WB)*N.P.kappa(.6))/SU,-lim,lim);M.steer=c.steer=stepTo(c.steer,tgt,h,M.o.rate?M.o.rate*.7:2.2);
   // motion-cars (wave 3): and only once the way ahead is clear (keeping clear, above)
+  M.clk=(M.clk||0)+h;   // motion-cars: its own clock (people's pace)
   let clear=true;if(M.t>=M.pause&&M.o.self&&CARPATH.scene){const R=room(M,c,N.P,1.6);clear=R.d>.6;M.by=clear?null:R.by;M.wait=clear?0:M.wait+h}
   if(M.t>=M.pause&&clear&&(abs(c.steer-tgt)<.12||M.t>M.pause+2))M.state='go';return M}   // motion-cars: and the lock on (it used to move off with the wheels half over)
  // motion-cars (wave 3): keeping clear: the room ahead before anything in its way, as far as it needs to stop (and a margin)
- let rm=1e9;if(M.o.self&&CARPATH.scene){const v=c.v,R=room(M,c,L.P,v*v/5+v*.35+1.6);rm=R.d;M.rm=rm;M.by=R.by||null;const B=R.ob&&R.ob.M,free=B&&!B.done&&!(B.wait>0)&&B.v>.3;M.wait=R.d<1.2&&v<1&&!free?M.wait+h:0}   // motion-cars: held up: standing, or creeping behind one that is itself held up (a chain of them never stood quite still); not following one that drives on freely
- const cap=rm<1e8?min(M.cap??1e9,sqrt(2*2.6*max(0,rm-.05))):M.cap;
+ M.clk=(M.clk||0)+h;   // motion-cars: its own clock (people's pace)
+ let rm=1e9;if(M.o.self&&CARPATH.scene){const v=c.v,R=room(M,c,L.P,v*v/5+v*.35+1.6);rm=R.d;M.rm=rm;M.by=R.by||null;M.rob=R.ob||null;const B=R.ob&&R.ob.M,free=B&&!B.done&&!(B.wait>0)&&B.v>.3;M.wait=R.d<1.2&&v<1&&!free?M.wait+h:0}   // motion-cars: held up: standing, or creeping behind one that is itself held up (a chain of them never stood quite still); not following one that drives on freely
+ let cap=rm<1e8?min(M.cap??1e9,sqrt(2*2.6*max(0,rm-.05))):M.cap;
+ // motion-cars: o.follow (seconds, off by default; Leo's finish sets it): behind one moving the same way, no faster than keeps that headway
+ // and can still stop behind it at 6 m/s^2 if it stops at 6 too (it lifts early, so no one has to brake hard because the one ahead did)
+ if(M.o.follow&&rm<1e8&&M.rob&&M.rob.M&&!M.rob.M.done&&M.rob.M.v>.5&&cos(wrapA((M.rob.a||0)-c.a))>.7){const vL=M.rob.M.v;cap=min(cap??1e9,sqrt(max(0,vL*vL+12*(rm-M.o.follow*c.v))))}
  drive(c,L.P,L.vf,h,{hard:L.hard,acc:L.pull,brk:L.brk,cap,room:rm<1e8?max(.005,rm-.02):undefined,wb:M.o.wb,maxSteer:M.o.maxSteer,rate:M.o.rate});
  Object.assign(M,{s:c.s,x:c.x,a:c.a,v:c.v,steer:c.steer,odo:c.odo,acc:c.acc,lat:c.lat,brake:c.brake});M.dir=L.P.back?-1:1;
  if(c.done){M.i++;if(M.i>=M.legs.length){M.done=1;M.t=0}else{M.state='pause';M.t=0;M.pause=L.pause;Object.assign(c,{d:0,v:0,done:0})}}
@@ -3117,6 +3134,12 @@ function ctyAltair(){
  // --- glass tower with the lights low, y 44 to 64 ---
  const gt=ctyMake({P:lot(-1,44,64,26),c:[.12,.14,.17],tr:[.06,.065,.075],st:62,fl:21,seed:36,zb:6.6,base:'bank',crown:'mech',tiers:[[20,0]]});
  gt.mid(()=>{const F=L;for(let i=0;i<2;i++){const a=44+i*10;ctyGlass(F(a,.4,6.2),F(a+10,.4,6.2),F(a+10,.4,.15),F(a,.4,.15),[10,6.05,11.4],[0,6.05,10,0])}for(let u=44;u<=64;u+=2.5)box(F,u-.06,-.06,.15,u+.06,.4,6.2,gt.tr,71);box(F,44,-.25,6.2,64,.4,6.6,gt.tr,71);ctyLit(F(54,-1.2,3.2),CO,1,7)});
+ // --- friday-keepup (23 Dec): the block the street comes down, as Altair One has it (altair-street/street.js: 'behind the start' and 'what stands
+ // before the boutique'): for 70 m short of Oriel & Vane on both sides, plain brick, rows of lit windows over one long dark glass front, no signs.
+ // Keep Up's finish looks back up this stretch, so it shows the street Altair One opens on, not the neon shop row that stood here ---
+ for(const [e,y0,y1,fl,zb,seed] of [[1,-70,2,7,4.2,8],[-1,-70,6,6,4,17]]){
+  const P=lot(e,y0,y1,22),b=ctyMake({P,c:[.25,.11,.085],tr:[.3,.16,.12],st:61,fl,seed,zb,crown:'flat',tiers:[[fl,0]],edges:[0]}),{F,L}=ctyEdge(P,0),n=max(1,round(L/6));
+  b.mid(()=>{ctyFace(F,.6,L-.6,.15,zb-.55,.25,[.012,.014,.02],81);for(let j=0;j<=n;j++){const u=clamp(L*j/n,.25,L-.25);ctyBx(F,u-.22,-.12,0,u+.22,.3,zb,[.05,.05,.055],70)}box(F,0,-.25,zb-.55,L,.3,zb,[.06,.06,.065],70)})}
  ctyFlush(8884.5,8942.5,{mass:{from:4640,far:2700},mid:{from:8180,to:9010,far:640},sign:{from:8380,to:9010,far:520},near:{from:8660,to:9000,far:260}});
  // --- lamps where that street has them, cobalt bulbs from house to house on the way in ---
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
@@ -3241,8 +3264,7 @@ function buildCity(){const n0=PARKED.length;
  for(const e of [-1,1]){ctyRow(e,8142.5,8174,'U',e<0?1:6,{c1:false});ctyRow(e,8206,8237.5,'U',e<0?3:2,{c0:false})}
  ctyRow(-1,8262.5,8384,'U',5);ctyRow(1,8262.5,8390,'U',3,{c1:false});
  ctyRow(1,8390,8732.5,'S',1,{c0:false});ctyRow(-1,8656,8732.5,'S',3);
- ctyRow(-1,8757.5,8884.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8862.5,'L',5,{c1:false});
- ctyLot(ctyLotP(1,8862.5,8880.5),{st:61,c:[.24,.1,.08],tr:ctyLIME,fl:7,crown:'tank',ex:['cornice','escape']},{edges:[0],dir:-1});ctyFlush(8862.5,8880.5);
+ ctyRow(-1,8757.5,8808.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8808.5,'L',5,{c1:false});   // friday-keepup: 8808.5 on is Marlowe Street's own block (ctyAltair)
  ctyRow(1,8942.5,9017.5,'L',1,{c0:false});
  for(const e of [-1,1]){ctyRow(e,9042.5,9147.5,'L',e<0?4:0);ctyRow(e,9172.5,9500,'L',e<0?6:3)}
  // side streets
@@ -3995,8 +4017,25 @@ const K=(()=>{
  // everything written inside fn shares these options: from/to = the stretch of road (player s) in which it can be drawn,
  // far = draw distance in metres (default: the fog), bay = also mirrored in the bay water, flat = not mirrored in the wet road
  function group(o,fn){put();const was=opt;opt={...was,...o};fn();put();opt=was}
- function done(){
-  put();
+ // friday-keepup (23 Dec): done({merge:M}) joins the small pieces that stand within the same M-metre square and share every option (stretch, far,
+ // bay, flat, blend) into one, before the light is baked. A third of Keep Up's 4,100 pieces held under 60 quads, each one a draw call in every pass
+ // (the main picture, the wet-road mirror, the bay's mirror); WebKit pays dearly per call. Nothing drawn changes, only how it is grouped.
+ // Only Keep Up's own build.js asks for it; the roads that borrow this kit (kroad.js, acity.js) call done() as before
+ function mergeRaw(M){
+  const box=ch=>{const a=ch.a,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=9)for(let j=0;j<3;j++){const v=a[i+j];if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v}return [lo,hi]};
+  const keep=[],bins=new Map();
+  for(const ch of raw){
+   if(ch.a.length/54>1500||ch.rad>M*.75){keep.push(ch);continue}
+   const k=Object.keys(ch).filter(x=>x!=='a'&&x!=='c'&&x!=='rad').sort().map(x=>x+'='+ch[x]).join('|')+'|'+floor(ch.c[0]/M)+'|'+floor(ch.c[1]/M);
+   bins.has(k)?bins.get(k).push(ch):bins.set(k,[ch])}
+  for(const L of bins.values()){
+   if(L.length===1){keep.push(L[0]);continue}
+   const n=L.reduce((s,ch)=>s+ch.a.length,0),a=new Float32Array(n);let o=0,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+   for(const ch of L){a.set(ch.a,o);o+=ch.a.length;const [l,h]=box(ch);for(let j=0;j<3;j++){lo[j]=min(lo[j],l[j]);hi[j]=max(hi[j],h[j])}}
+   const {a:_,c:__,rad:___,...opts}=L[0];keep.push({...opts,a,c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5})}
+  raw.length=0;for(const ch of keep)raw.push(ch)}
+ function done(o={}){
+  put();if(o.merge)mergeRaw(o.merge);
   const cell=32,H=new Map();
   for(const l of lamps)for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++){const k=i*65536+j;H.has(k)||H.set(k,[]);H.get(k).push(l)}
   const out=[];let quads=0;
@@ -4077,7 +4116,9 @@ if(k==1){
  float lanes=exp(-sq((abs(abs(x)-mix(2.34,1.72,wd))-.87)/.34))*.1;
  col=a*(rou-lanes)*(.73+.27*grain);
  alb=a*rou*1.25;
- float wet=(.5+wtr*1.1)*(1.-.62*under);
+ // friday-keepup (23 Dec, the user: 'not so reflective and polished, a real street mixed with some reflection of the rain'): on Keep Up's own page
+ // the soft sheen between the puddles is .38, not .5; the puddles are as they were. The roads that borrow this world (kroad.js, acity.js: KDIR) keep .5
+ float wet=(${typeof KDIR==='undefined'?'.38':'.5'}+wtr*1.1)*(1.-.62*under);
  vec3 n=vec3(0.,0.,1.);float F=.07+.9*fresnel(n);
  col+=wetMirror(clamp(1.-wtr*1.5-.25*under,0.,1.),(u-.5)*2.+(grain-.5))*F*wet*1.15;
  float reflectance=.31+wtr*.79;
@@ -4266,15 +4307,17 @@ function mirrorTarget(name,w,h,unitNo){
 }
 let mRoad,mBay,bayS=-1e9,bayT=-1e9,bayN=0;
 const visibleChunks=(air,list,mirror)=>{
- const out=[];
+ // (friday-keepup: the same tests without a new array or hypot(...) per piece: this ran over every piece three times a frame)
+ const out=[],E0=eye[0],E1=eye[1],E2=eye[2],F0=fwd[0],F1=fwd[1],F2=fwd[2],R0=right[0],R1=right[1],R2=right[2],T0=topV[0],T1=topV[1],T2=topV[2];
+ const tx=16/9/focus,ty=1/focus,kx=sqrt(1+tx*tx),ky=sqrt(1+ty*ty),fog=air[1]+25,m1=mirror===1;
  for(const c of list){
-  if(curS<c.from||curS>c.to||mirror===1&&c.flat)continue;
-  const e=sub(c.c,eye),z=dot(e,fwd),r=c.rad,far=(c.far||air[1]+25)*(mirror===1&&!c.far?.8:1);
-  if(hypot(...e)-r>far||z<-r)continue;
+  if(curS<c.from||curS>c.to||m1&&c.flat)continue;
+  const e0=c.c[0]-E0,e1=c.c[1]-E1,e2=c.c[2]-E2,z=e0*F0+e1*F1+e2*F2,r=c.rad,far=(c.far||fog)*(m1&&!c.far?.8:1),d=sqrt(e0*e0+e1*e1+e2*e2);
+  if(d-r>far||z<-r)continue;
   // side planes of the view
-  const x=abs(dot(e,right)),y=abs(dot(e,topV)),tx=16/9/focus,ty=1/focus;
-  if(x-z*tx>r*sqrt(1+tx*tx)||!mirror&&y-z*ty>r*sqrt(1+ty*ty))continue;
-  c.z=hypot(...e)-r;out.push(c)}
+  const x=abs(e0*R0+e1*R1+e2*R2),y=abs(e0*T0+e1*T1+e2*T2);
+  if(x-z*tx>r*kx||!mirror&&y-z*ty>r*ky)continue;
+  c.z=d-r;out.push(c)}
  // nearest first, so hidden surfaces cost nothing
  return out.sort((a,b)=>a.z-b.z)};
 let drawnQuads=0;

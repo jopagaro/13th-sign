@@ -1,0 +1,160 @@
+[
+{
+"name": "s1-quad-regents",
+"url": "opening/The-13th-Sign-Opening.html#alone&m=saturday&s=sat-quad",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s2-crabpot-coast",
+"url": "routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=crab-pot",
+"end": {
+"kind": "none"
+},
+"wait": 90,
+"b": [
+1500,
+4000
+],
+"force": 60
+},
+{
+"name": "s3-cancerafter-vineyardroad",
+"url": "routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=cancer-after",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s4-taurusafter-cake",
+"url": "routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus-after",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s5-sagafter-btcard",
+"url": "routes/sagittarius/The-13th-Sign-Sagittarius.html#alone&m=saturday&s=sagittarius-after",
+"end": {
+"kind": "none"
+},
+"wait": 90,
+"b": [
+1500,
+4000
+],
+"force": 60
+},
+{
+"name": "s6-btout-libraroad",
+"url": "opening/The-13th-Sign-Opening.html#alone&m=saturday&s=bt-out",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s7-libradoor-beaumont",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-door",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s8-beaumont-steps",
+"url": "beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-leaving",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s9-librarace-scorpio",
+"url": "routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-race",
+"end": {
+"kind": "race",
+"jump": 90
+},
+"wait": 100,
+"b": [
+1500,
+4000
+],
+"force": 90
+},
+{
+"name": "s10-scorpio-leo",
+"url": "routes/scorpio/The-13th-Sign-Scorpio.html#alone&m=saturday&s=scorpio",
+"end": {
+"kind": "race",
+"jump": 90
+},
+"wait": 100,
+"b": [
+1500,
+4000
+],
+"force": 90
+},
+{
+"name": "s11-leoafter-virgo",
+"url": "routes/leo/The-13th-Sign-Leo.html#alone&m=saturday&s=leo-after",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "s12-virgogates-home",
+"url": "routes/virgo/The-13th-Sign-Virgo.html#alone&m=saturday&s=virgo-gates",
+"end": {
+"kind": "none"
+},
+"wait": 90,
+"b": [
+1500,
+4000
+],
+"force": 60
+}
+]

@@ -182,9 +182,10 @@ void main(){
 const worldPr=program(worldVS,worldFS),mirrorPr=program(worldVS,"#define MIRROR\n"+worldFS);
 const depthPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec2 c;layout(location=3) in vec2 d;invariant gl_Position;uniform mat4 vp;out vec2 uv;flat out int k;void main(){uv=c;k=int(d.x+.5);gl_Position=vp*vec4(a,1.);}`,
 `in vec2 uv;flat in int k;uniform sampler2D leaf;uniform float cut;out vec4 frag;void main(){if(cut>.5&&texture(leaf,uv).a<.4)discard;frag=vec4(1.);}`);
+// the painted tree line (two rows round the horizon): redwoods, not firs: narrow round-topped columns, a dead spike here and there (school-redwoods, 23 Dec)
 const skyPr=program(`layout(location=0) in vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,.99999,1.);}`,`in vec2 q;uniform vec3 fx,fy,fz,HILL;out vec4 frag;${NOISE}${SKY}
 void main(){vec3 rd=normalize(fz+fx*q.x+fy*q.y);vec3 c=sky(rd,1.);float az=atan(rd.y,rd.x);
- for(int l=0;l<2;l++){float fq=l==0?34.:52.,s=az*fq+float(l)*17.3,id=floor(s),fx=fract(s)-.5,ht=(l==0?.16:.24)+.07*h(vec2(id,float(l)))+.05*fbm(vec2(az*2.6,float(l)*3.)),tip=ht-abs(fx)*(.10+.07*h(vec2(id,4.)))-.02*abs(sin(fx*40.+id));
+ for(int l=0;l<2;l++){float fq=l==0?34.:52.,s=az*fq+float(l)*17.3,id=floor(s),fx=fract(s)-.5,ht=(l==0?.16:.24)+.07*h(vec2(id,float(l)))+.05*fbm(vec2(az*2.6,float(l)*3.)),ax=abs(fx+.09*(vn(vec2(id*7.1,rd.z*70.))-.5)),cw=.3+.14*h(vec2(id,4.)),tip=ht-.025*ax*ax/(cw*cw)-.04*smoothstep(cw-.04,cw+.06,ax)-.006*abs(sin(fx*40.+id));if(h(vec2(id,5.))>.72)tip=max(tip,ht+.016-ax);
   float base_=.05+.03*fbm(vec2(az*3.,7.)),top=max(tip,base_);vec3 hc=l==0?mix(HILL,c,.38):HILL*(.82+.18*vn(vec2(az*300.,rd.z*40.)));c=mix(hc,c,smoothstep(top-.003,top+.003,rd.z));}frag=vec4(c,1.);}`);
 const charVS=`layout(location=0) in vec3 a;layout(location=1) in vec4 b;layout(location=2) in vec2 c;layout(location=3) in uvec4 bi;layout(location=4) in vec4 bw;layout(location=5) in vec4 mt;
 uniform mat4 vp,model;uniform vec4 B[57];out vec3 w,n,rest;out vec2 uv;flat out int k;

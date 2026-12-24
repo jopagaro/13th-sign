@@ -182,7 +182,8 @@ const NSD_SHORE=(()=>{
   // the drive's own: bars on piles where Aries has Cannery Market, and past where Aries comes in (x 575) a gas station on the bay side
   if(page==='drive'){api.at([100,Y-14]);for(const [x,w,c] of [[210,22,[2.2,.45,.4]],[186,20,[.4,1.6,2.2]],[164,18,[2.2,1.4,.3]],[140,22,[.5,2.2,.9]],[116,20,[2.2,.4,1.4]],[92,22,[2.2,.9,.3]],[68,20,[.5,.8,2.2]],[44,22,[2.2,.45,.4]]])NSD.bar(api,south(x),w,12,{neon:c});
    api.at([600,Y-14]);NSD.gas(api,south(636),36,20,{pylon:2});
-   // west of the quay where it meets the shore road (Aries' bend crosses there, so the drive's only): a diner facing the quay
-   api.at([-60,4886]);NSD.diner(api,NSD.frame([-51.8,4875,0],[0,1],-1),22,9,{v:5,pylon:25})}
+   // (continuity-joins, 23 Dec, night: the diner that stood west of the drive's old quay is gone: the drive now leaves along the Long Pier and
+   // takes Aries' bend, which crosses where it stood)
+  }
  }
  return {lay,cut,Y,BL,north,south}})();

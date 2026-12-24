@@ -2,8 +2,10 @@
  * The builders put this file at the very top of every packed page, before the megabytes of data, so it runs at once.
  *
  * The page we came from left its last picture in sessionStorage (Sign13.join, ../systems/sign13.js). It is shown here over everything,
- * in the same 16:9 box the scenes draw in, moving forward a little on its own (a CSS animation, so it keeps moving even while this page
- * is busy loading). When this page draws its own first pictures, Sign13 lets them come up through it: no black between the two places.
+ * in the same 16:9 box the scenes draw in, sharp (the canvas at full size), drifting at most 2% toward where the eye is going (a CSS
+ * animation, so it keeps moving even while this page is busy loading); a bigger push enlarged it into a blur. If the wait is long, the
+ * picture settles a little darker, a deliberate held frame. When this page draws its own real pictures, Sign13 lets them come up through
+ * it in 0.3 s: no black between the two places.
  * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades. */
 (function () {
   'use strict';
@@ -15,15 +17,16 @@
   var css = document.createElement('style');
   css.textContent = '#s13-held{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;opacity:1}' +
     '#s13-held i{position:absolute;inset:0;margin:auto;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:center/100% 100% no-repeat;' +
-    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.3,.45,.45,1) forwards}' +
-    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.07))}}';
+    'will-change:transform;transform-origin:var(--ox,50%) var(--oy,52%);animation:s13held var(--hold,6s) cubic-bezier(.2,.6,.35,1) forwards}' +
+    '#s13-held i:after{content:"";position:absolute;inset:0;background:#000;opacity:0;animation:s13dim 1.4s ease 2.5s forwards}' +
+    '@keyframes s13held{from{transform:scale(1)}to{transform:scale(var(--to,1.015))}}@keyframes s13dim{to{opacity:.2}}';
   var el = document.createElement('div'); el.id = 's13-held';
   var pic = document.createElement('i'); el.appendChild(pic);
   if (d && d.img) {
     pic.style.backgroundImage = 'url(' + d.img + ')';
     // the page we left says where the eye is going (a door, the car ahead): the picture moves toward that point
     if (d.focus) { pic.style.setProperty('--ox', (d.focus[0] * 100) + '%'); pic.style.setProperty('--oy', (d.focus[1] * 100) + '%'); }
-    if (d.push) pic.style.setProperty('--to', String(d.push));
+    if (d.push) pic.style.setProperty('--to', String(Math.min(+d.push || 1.015, 1.02)));   // Sign13.join.MAXPUSH
     if (d.secs) pic.style.setProperty('--hold', d.secs + 's');
   }
   (document.head || document.documentElement).appendChild(css);
@@ -798,6 +801,12 @@ const dirPool=(e,s,dir)=>clamp(1-abs(e.s+e.dir*17-s-dir*17)/30);
 // this frame): mirrored about the road under the player into a half-size picture of their own, which the light pass below lays on the road round
 // each car, broken by the road's own wet patches. ROUTE.carMirror=false turns it off.
 let CARMIR=null,MIRON=false;
+// perf-joins (23 Dec): the clear colour is tracked, not read back. gl.getParameter(COLOR_CLEAR_VALUE) every frame made the
+// browser wait for the GPU to catch up (Chrome, Pisces: 6.4 s of every 8 s). Same colour restored, same picture.
+let CLEARC=null;
+function clearColorNow(){
+ if(!CLEARC){CLEARC=Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE));const cc=gl.clearColor.bind(gl);gl.clearColor=(r,g,b,a)=>{CLEARC[0]=r;CLEARC[1]=g;CLEARC[2]=b;CLEARC[3]=a;cc(r,g,b,a)}}
+ return CLEARC.slice()}
 function carMirror(F){
  const w=max(1,scene.width>>1),h=max(1,scene.height>>1);
  if(!CARMIR||CARMIR.w!==w||CARMIR.h!==h){
@@ -807,7 +816,7 @@ function carMirror(F){
   const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
   CARMIR={t,d,f,w,h}}
- const cc=gl.getParameter(gl.COLOR_CLEAR_VALUE),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
+ const cc=clearColorNow(),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
  gl.bindFramebuffer(gl.FRAMEBUFFER,CARMIR.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  mirrorFleet([...n,dot(n,p)]);
  gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height)}
@@ -1286,20 +1295,34 @@ function roadFX(t,F){
   //   Sign13.join.focus = [x, y]   where in the picture the eye is going (0..1 across, 0..1 down): the held picture moves toward it,
   //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
   //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
-  //                                 window.ready is true and two frames have been drawn
+  //                                 window.ready is true, the frames come at an even pace (the first ones compile and upload) and the
+  //                                 scene's canvas shows a real picture (lit, not one flat colour); at the latest 2 s after ready.
+  //                                 The arriving step's card waits until then (whenShown)
+  //   The held picture is the full-size canvas (JPEG .92), and it moves at most 2% (J.MAXPUSH): a bigger push enlarged it into a blur.
   //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
+    MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
+    whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
+    /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
+    canvases() {
+      if (!doc) return [];
+      const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+      // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
+      const area = c => { const b = c.getBoundingClientRect(); return b.width * b.height; };
+      return cs.sort((a, c) => area(c) - area(a));   // sort is stable: of two as big, the first stays first
+    },
     app() { try { return root.webkit && root.webkit.messageHandlers && root.webkit.messageHandlers.join || null; } catch (e) { return null; } },
     /** Copy what is on screen: every visible canvas of the scene (not the phone), one over the other, into a JPEG data url. Null if blank. */
-    still() {
+    still(maxW, q) {
       if (!doc) return null;
       try {
-        const cs = Array.prototype.filter.call(doc.querySelectorAll('canvas'), c => { if (c.width < 16 || (c.closest && c.closest('.s13,#s13-held'))) return false; const b = c.getBoundingClientRect(); return b.width > 16 && b.height > 16 && root.getComputedStyle(c).visibility !== 'hidden'; });
+        const cs = J.canvases();
         if (!cs.length) return null;
-        // the scene is the biggest canvas (the first, if two are as big: a picture under its HUD)
-        const main = cs.reduce((a, c) => { const p = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return q.width * q.height > p.width * p.height ? c : a; }), box = main.getBoundingClientRect();
-        const w = Math.min(1280, Math.round(box.width * Math.min(2, root.devicePixelRatio || 1))), h = Math.round(w * box.height / box.width);
+        const main = cs[0], box = main.getBoundingClientRect();
+        // the canvas at its own size (it is drawn that big on screen), so the held picture is as sharp as the scene was
+        const w = Math.min(maxW || 2560, Math.max(main.width, Math.round(box.width)), Math.round(box.width * Math.max(1, Math.min(2, root.devicePixelRatio || 1)))), h = Math.round(w * box.height / box.width);
         const o = doc.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
         g.drawImage(main, 0, 0, w, h);
         // a WebGL picture that has already gone to the screen reads back empty: then this was not the moment, try after the next callback
@@ -1307,17 +1330,19 @@ function roadFX(t,F){
         if (lit < 3) return null;
         for (const c of cs) { if (c === main) continue; const b = c.getBoundingClientRect(), k = w / box.width; const a = +root.getComputedStyle(c).opacity; if (!(a > 0)) continue; g.globalAlpha = a; g.drawImage(c, (b.left - box.left) * k, (b.top - box.top) * k, b.width * k, b.height * k); }
         g.globalAlpha = 1;
-        return o.toDataURL('image/jpeg', 0.86);
+        return o.toDataURL('image/jpeg', q || 0.92);
       } catch (err) { report(err); return null; }
     },
     /** The next frame the scene draws, copied as soon as it is drawn (a WebGL picture can only be read in the same task). */
-    grab() {
+    grab(maxW, q) {
       return new Promise(res => {
         const raf = root.requestAnimationFrame; let n = 0, done = false;
         const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
-        if (!raf) { fin(J.still()); return; }
-        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(); if (v || ++n > 12) fin(v); } }); };
-        root.setTimeout(() => fin(J.still()), 500);
+        if (!raf) { fin(J.still(maxW, q)); return; }
+        // read in a microtask: it runs once the whole frame callback has returned, after a page's own wrapper has put its picture on the canvas
+        // (the look.js pages draw into their own buffer and copy it to the canvas after each callback), and before the frame goes to the screen
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) Promise.resolve().then(() => { if (done) return; const v = J.still(maxW, q); if (v || ++n > 12) fin(v); }); }); };
+        root.setTimeout(() => fin(J.still(maxW, q)), 500);
       });
     },
     /** Move things inside one scene without black: the last picture is held, change() puts everyone where they belong, and the live picture comes up through it. */
@@ -1341,28 +1366,75 @@ function roadFX(t,F){
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
-        try {
-          app.postMessage({ go: new root.URL(url, root.location.href).href });
-          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
-          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
-          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.3,.45,.45,1)'; void c.offsetWidth; c.style.transform = 'scale(' + (J.push || 1.07) + ')'; });
-          return Promise.resolve();
-        } catch (err) { report(err); }
+        // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
+        // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
+        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return J.grab(2560, 0.95).then(img => {
+          try {
+            const main = J.canvases()[0];
+            if (img && main) {
+              const b = main.getBoundingClientRect(), el = doc.createElement('img');
+              el.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483000;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;' +
+                'transform-origin:' + (f[0] * 100) + '% ' + (f[1] * 100) + '%;transition:transform ' + secs + 's cubic-bezier(.2,.6,.35,1)';
+              el.src = img;
+              const shown = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+              return shown.then(() => {
+                doc.body.appendChild(el); void el.offsetWidth; el.style.transform = 'scale(' + push + ')';
+                root.requestAnimationFrame = () => 0;   // the scene's loops end here; Sign13's own timers go on (its interval)
+                go();
+              });
+            }
+            go();
+            const host = doc.getElementById('stage') || doc.querySelector('body > main');
+            if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
+          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
+        });
       }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
       return J.grab().then(img => {
-        try { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); } catch (err) { /* too big or blocked: the next page starts on black */ }
-        env.go(url);
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
       });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
-      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const H = root.S13HELD; if (J.released) return; J.released = true;
+      J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
+      if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
       const app = J.app();
       if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
-      ms = ms == null ? 900 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
+      ms = ms == null ? 300 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
       root.setTimeout(() => H.el.remove(), ms + 120);
     },
-    frame() { if (J.arriving && !J.released && !J.wait && root.ready === true && ++J.frames > 2) J.release(); }
+    /** Each tick on a page reached by a join: once ready, wait for an even pace (three frames under 60 ms), then for a real picture (watch). */
+    frame() {
+      if (!J.arriving || J.released || J.wait || root.ready !== true) return;
+      const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
+      if (!J.readyAt) J.readyAt = now;
+      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
+      if (J.calm >= 3 && !J.watching) J.watch();
+    },
+    /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
+    lit() {
+      const main = J.canvases()[0]; if (!main) return true;
+      const c = J.lc || (J.lc = doc.createElement('canvas')); c.width = 24; c.height = 14;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 24, 14); g.drawImage(main, 0, 0, 24, 14);
+      const d = g.getImageData(0, 0, 24, 14).data; let on = 0, lo = 765, hi = 0;
+      for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; if (v > 30) on++; if (v < lo) lo = v; if (v > hi) hi = v; }
+      return on > 24 * 14 * 0.3 && hi - lo > 45;
+    },
+    /** Look at the scene after each frame callback until it shows a real picture, then let the held one go (at most 1.5 s of looking). */
+    watch() {
+      J.watching = true;
+      const raf = root.requestAnimationFrame, t0 = root.performance.now(); let done = false;
+      const fin = () => { if (done) return; done = true; if (root.requestAnimationFrame !== wrap) { /* someone wrapped it after us: leave theirs */ } else root.requestAnimationFrame = raf; J.release(); };
+      const look = () => { if (done || J.released) return; let ok = false; try { ok = J.lit(); } catch (err) { ok = true; } if (ok || root.performance.now() - t0 > 1000) fin(); };
+      const wrap = function (cb) { return raf.call(root, t => { cb(t); Promise.resolve().then(look); }); };   // after the frame callback, as grab() reads
+      if (!raf) { J.release(); return; }
+      root.requestAnimationFrame = wrap;
+      root.setTimeout(fin, 1500);
+    }
   };
 
   /** Resolves when the transition started by the last complete()/goto()/travel() has finished. */
@@ -1427,7 +1499,7 @@ function roadFX(t,F){
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (J.arriving) { if (card) ui.card(card, 2600); }
+      if (J.arriving) { if (card) J.whenShown(() => ui.card(card, 2600)); }   // the card comes with the first live picture, not under the held one
       else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);
@@ -5051,7 +5123,7 @@ function corners(s,x,a,L,W,f=0,b=0,w=0){const c=cos(a),n=sin(a),hl=L/2,hw=W/2+w,
 // overlap of two convex quads by separating axes: > 0 inside each other by that much, <= 0 apart (by at least that much)
 function sat(A,B){let best=1e9;for(const Q of [A,B])for(let i=0;i<2;i++){const p=Q[i],q=Q[i+1],l=hypot(q[0]-p[0],q[1]-p[1])||1,ax=(q[1]-p[1])/l,ay=-(q[0]-p[0])/l;
   let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A){const d=v[0]*ax+v[1]*ay;a0=min(a0,d);a1=max(a1,d)}for(const v of B){const d=v[0]*ax+v[1]*ay;b0=min(b0,d);b1=max(b1,d)}
-  best=min(best,min(a1,b1)-max(a0,b0));if(best<=0)return best}return best}
+  best=min(best,min(a1,b1)-max(a0,b0))}return best}   // motion-cars (wave 3): every axis (it returned the first gap it found, not the widest, so a box well clear could read as 1 cm away: margins too small)
 function boxOf(o){return o.q||(o.q=corners(o.s,o.x,o.a||0,o.L||4.4,o.W||1.9))}
 // how far M's car can go along its leg before its box (with the margin) would touch something; and what
 function room(M,c,P,look){
@@ -9462,6 +9534,12 @@ function ctyAltair(){
  // --- glass tower with the lights low, y 44 to 64 ---
  const gt=ctyMake({P:lot(-1,44,64,26),c:[.12,.14,.17],tr:[.06,.065,.075],st:62,fl:21,seed:36,zb:6.6,base:'bank',crown:'mech',tiers:[[20,0]]});
  gt.mid(()=>{const F=L;for(let i=0;i<2;i++){const a=44+i*10;ctyGlass(F(a,.4,6.2),F(a+10,.4,6.2),F(a+10,.4,.15),F(a,.4,.15),[10,6.05,11.4],[0,6.05,10,0])}for(let u=44;u<=64;u+=2.5)box(F,u-.06,-.06,.15,u+.06,.4,6.2,gt.tr,71);box(F,44,-.25,6.2,64,.4,6.6,gt.tr,71);ctyLit(F(54,-1.2,3.2),CO,1,7)});
+ // --- friday-keepup (23 Dec): the block the street comes down, as Altair One has it (altair-street/street.js: 'behind the start' and 'what stands
+ // before the boutique'): for 70 m short of Oriel & Vane on both sides, plain brick, rows of lit windows over one long dark glass front, no signs.
+ // Keep Up's finish looks back up this stretch, so it shows the street Altair One opens on, not the neon shop row that stood here ---
+ for(const [e,y0,y1,fl,zb,seed] of [[1,-70,2,7,4.2,8],[-1,-70,6,6,4,17]]){
+  const P=lot(e,y0,y1,22),b=ctyMake({P,c:[.25,.11,.085],tr:[.3,.16,.12],st:61,fl,seed,zb,crown:'flat',tiers:[[fl,0]],edges:[0]}),{F,L}=ctyEdge(P,0),n=max(1,round(L/6));
+  b.mid(()=>{ctyFace(F,.6,L-.6,.15,zb-.55,.25,[.012,.014,.02],81);for(let j=0;j<=n;j++){const u=clamp(L*j/n,.25,L-.25);ctyBx(F,u-.22,-.12,0,u+.22,.3,zb,[.05,.05,.055],70)}box(F,0,-.25,zb-.55,L,.3,zb,[.06,.06,.065],70)})}
  ctyFlush(8884.5,8942.5,{mass:{from:4640,far:2700},mid:{from:8180,to:9010,far:640},sign:{from:8380,to:9010,far:520},near:{from:8660,to:9000,far:260}});
  // --- lamps where that street has them, cobalt bulbs from house to house on the way in ---
  K.group({from:8300,to:9010,far:560},()=>{for(const y of [4,28,52])ctyLamp(ctyS0+y,-1,{I:1.25});for(const y of [15.6,40,60.6])ctyLamp(ctyS0+y,1,{I:1.1})});
@@ -9586,8 +9664,7 @@ function buildCity(){const n0=PARKED.length;
  for(const e of [-1,1]){ctyRow(e,8142.5,8174,'U',e<0?1:6,{c1:false});ctyRow(e,8206,8237.5,'U',e<0?3:2,{c0:false})}
  ctyRow(-1,8262.5,8384,'U',5);ctyRow(1,8262.5,8390,'U',3,{c1:false});
  ctyRow(1,8390,8732.5,'S',1,{c0:false});ctyRow(-1,8656,8732.5,'S',3);
- ctyRow(-1,8757.5,8884.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8862.5,'L',5,{c1:false});
- ctyLot(ctyLotP(1,8862.5,8880.5),{st:61,c:[.24,.1,.08],tr:ctyLIME,fl:7,crown:'tank',ex:['cornice','escape']},{edges:[0],dir:-1});ctyFlush(8862.5,8880.5);
+ ctyRow(-1,8757.5,8808.5,'L',2,{c1:false});ctyRow(-1,8942.5,9017.5,'L',6,{c0:false});ctyRow(1,8757.5,8808.5,'L',5,{c1:false});   // friday-keepup: 8808.5 on is Marlowe Street's own block (ctyAltair)
  ctyRow(1,8942.5,9017.5,'L',1,{c0:false});
  for(const e of [-1,1]){ctyRow(e,9042.5,9147.5,'L',e<0?4:0);ctyRow(e,9172.5,9500,'L',e<0?6:3)}
  // side streets
@@ -10983,6 +11060,8 @@ function npcCars(){const t=npcNow();if(npcCars.t===t&&npcCars.L)return npcCars.L
   if(typeof r==='object'&&r&&!(typeof ME!=='undefined'&&ME==='bike'))add(r,'e911',r.yaw)}catch(e){}
  npcCars.t=t;return npcCars.L=L}
 // [a bend of the heading (radians), a share of the speed] for somebody walking toward dir with `rest` metres to go, to the point end
+// the bends tried: ±1.2 rad in steps of .15, and round a car or block also wider ones (to go round its end when the mark is straight across it)
+const NPCAV=[...Array(17)].map((_,k)=>(k-8)*.15),NPCAV2=NPCAV.concat([-1.6,1.6,-2.0,2.0,-2.4,2.4]);   // motion-npc (wave 3)
 function npcAvoid(p,dir,rest,h,end){const A=NPCW.av,sp=max(p.vs||0,.45),fade=sm(.35,.8,rest),Q=[],CB=[],BX=[],me=PEOPLE_ON.indexOf(p),R=.25;
  // somebody stands on, or is walking to, the mark I'm walking to (the same door out, the same spot): wait a step short of them, up to 3 s, then go on
  let qs=1;if(end&&rest<1.4){for(const q of PEOPLE_ON){if(q===p||q.hide||q.ride||(q.lift||0)>.15)continue;const qe=q.go&&q.go.pts.length?q.go.pts[q.go.pts.length-1]:[q.s,q.x];if(hypot(qe[0]-end[0],qe[1]-end[1])<.45&&hypot(q.s-end[0],q.x-end[1])<rest)qs=min(qs,clamp((hypot(q.s-p.s,q.x-p.x)-.62)/.35,0,1))}
@@ -10993,9 +11072,12 @@ function npcAvoid(p,dir,rest,h,end){const A=NPCW.av,sp=max(p.vs||0,.45),fade=sm(
   Q.push({ds,dx,qs:cos(q.a)*mv,qx:sin(q.a)*mv,need:A.need+(sit?.12:0),give:q.player||(typeof W==='object'&&q===W.eli)||(q.go&&mv>.1&&PEOPLE_ON.indexOf(q)<me)})}
  const inCar=(c,s,x,g)=>{const ds=s-c[0],dx=x-c[1],u=ds*cos(c[2])+dx*sin(c[2]),v=-ds*sin(c[2])+dx*cos(c[2]);return min(c[3]+g-abs(u),c[4]+g-abs(v))};
  for(const c of npcCars()){if(hypot(c[0]-p.s,c[1]-p.x)>A.look+c[3]+abs(c[5])*A.tmax+abs(c[6])*A.tmax)continue;
-  if(end&&inCar(c,end[0],end[1],A.car+.5)>0)continue;const e0=inCar(c,p.s,p.x,A.car);
-  if(e0>0){const g=A.car-e0-.03;if(g<.04)continue;CB.push([...c.slice(0,7),g]);continue}   // already within the margin (walking along its flank): keep at least the gap there is
-  CB.push([...c.slice(0,7),A.car])}
+  // motion-npc (wave 3): the margin round a car is as much as there is room for: no more than the end mark has (the car whose door they walk to, one
+  // parked beside the mark), no more than the gap they already have (out at a door, along a flank). Kept even when that is nothing or less (then they
+  // can't go any deeper), no longer dropped: Rivalry, Ashby out of Charlie's coupe and straight across its tail (72 cm); only a mark inside the car skips it
+  let g=A.car;if(end){const ce=-inCar(c,end[0],end[1],0);if(ce<.02)continue;g=min(g,ce-.02)}
+  const cn=-inCar(c,p.s,p.x,0);if(cn<g+.03)g=max(-.5,min(g,cn-.03));
+  CB.push([...c.slice(0,7),g])}
  if(typeof BLOCK!=='undefined')for(const b of BLOCK){const s0=b[0]-A.blk,s1=b[1]+A.blk,x0=min(b[2],b[3])-A.blk,x1=max(b[2],b[3])+A.blk,lk=A.look;
   if(p.s<s0-lk||p.s>s1+lk||p.x<x0-lk||p.x>x1+lk)continue;
   if(end&&end[0]>s0-.05&&end[0]<s1+.05&&end[1]>x0-.05&&end[1]<x1+.05)continue;
@@ -11012,7 +11094,7 @@ function npcAvoid(p,dir,rest,h,end){const A=NPCW.av,sp=max(p.vs||0,.45),fade=sm(
   for(const b of BX){let w=0;for(let i=1;i<=6;i++){const u=i/6,S=p.s+vs*H*u,X=p.x+vx*H*u,e=min(S-b[0],b[1]-S,X-b[2],b[3]-X);if(e>0)w=max(w,(.15+min(e,.4))*(1.6-.8*u))}P_+=w*(D>.3?1:D/.3)}
   return P_};
  let best=0,bf=1,bc=1e9;const a0=p.av||0,f0=p.af??1;
- for(let k=-8;k<=8;k++)for(const f of [1,.55,.12]){const a=k*.15,c=pen(dir+a,f)*12+abs(a)*.5+abs(a-a0)*.35+(1-f)*(giver?.45:.9)+abs(f-f0)*.3;if(c<bc){bc=c;best=a;bf=f}}
+ for(const a of (CB.length||BX.length?NPCAV2:NPCAV))for(const f of [1,.55,.12]){const c=pen(dir+a,f)*12+abs(a)*.5+abs(a-a0)*.35+(1-f)*(giver?.45:.9)+abs(f-f0)*.3;if(c<bc){bc=c;best=a;bf=f}}
  p.av=a0+(best-a0)*min(1,h*7);p.af=f0+(bf-f0)*min(1,h*6);
  return [p.av*fade,min(qs,1-(1-p.af)*fade)]}
 
@@ -15029,7 +15111,11 @@ function paint(t,S=r,view=cam,mode='play',video=false){
 
 // a picture counts as loaded at its load event too: in a window macOS has slowed, decode() can wait for ever and the race stays on "Loading"
 async function setup(){
- await Promise.all(Object.entries(data.images).map(async([k,s])=>{let im=new Image;im.src=s;await Promise.race([im.decode().catch(()=>0),new Promise(r=>im.complete&&im.naturalWidth?r():im.addEventListener('load',r,{once:true}))]);
+ await Promise.all(Object.entries(data.images).map(async([k,s])=>{let im=new Image,dec=false;im.src=s;const d=im.decode().then(()=>dec=true,()=>0);await Promise.race([d,new Promise(r=>im.complete&&im.naturalWidth?r():im.addEventListener('load',r,{once:true}))]);
+ // friday-keepup (23 Dec): in WebKit (the Mac app) the load event comes before the picture is decoded, and a texture made from it then is empty
+ // (gl INVALID_VALUE): every road picture came out black there, so the redwoods' bark and leaves, the ferns and the road's grain and puddles were
+ // missing. Wait a little for the decode, else decode it as a bitmap (which does not wait on the window); Chrome decodes at once, unchanged
+ if(!dec){await Promise.race([d,new Promise(r=>setTimeout(r,1500))]);if(!dec&&typeof createImageBitmap==='function')im=await Promise.race([createImageBitmap(im).catch(()=>im),new Promise(r=>setTimeout(()=>r(im),4000))])}
  if(k==='forest'){
  let c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d');g.drawImage(im,0,0);let v=g.getImageData(0,0,c.width,c.height),b=v.data;
  for(let i=0;i<b.length;i+=4){let spill=min(b[i],b[i+2])-b[i+1];if(spill>53){b[i]=18;b[i+1]=28;b[i+2]=22;b[i+3]=0}else if(spill>13){b[i]-=spill;b[i+2]-=spill}}

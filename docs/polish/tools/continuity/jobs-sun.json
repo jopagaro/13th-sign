@@ -1,0 +1,110 @@
+[
+{
+"name": "u1-carpark-garage",
+"url": "opening/The-13th-Sign-Opening.html#alone&m=sunday&s=sun-car-park",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "u2-aquariusafter-rivalry",
+"url": "routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=aquarius-after",
+"end": {
+"kind": "drive",
+"jump": 60
+},
+"wait": 100,
+"b": [
+1500,
+4000
+],
+"force": 90
+},
+{
+"name": "u3-rivalryafter-capricorn",
+"url": "routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-after",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "u4-capricornafter-elysium",
+"url": "routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-after",
+"end": {
+"kind": "drive",
+"jump": 60
+},
+"wait": 100,
+"b": [
+1500,
+4000
+],
+"force": 90
+},
+{
+"name": "u5-stairs-obsroad",
+"url": "elysium/The-13th-Sign-Elysium.html#alone&m=sunday&s=elysium-stairs",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "u6-obsroad-observatory",
+"url": "observatory/road/The-13th-Sign-Pisces-Road.html#alone&m=sunday&s=observatory-road",
+"end": {
+"kind": "drive",
+"jump": 60
+},
+"wait": 100,
+"b": [
+1500,
+4000
+],
+"force": 90
+},
+{
+"name": "u7-essay-longwayhome",
+"url": "observatory/The-13th-Sign-Observatory.html#alone&m=sunday&s=essay",
+"end": {
+"kind": "none"
+},
+"wait": 40,
+"b": [
+1500,
+4000
+],
+"force": 8
+},
+{
+"name": "u8-longwayhome-gates",
+"url": "routes/pisces/The-13th-Sign-Pisces.html#alone&m=sunday&s=long-way-home",
+"end": {
+"kind": "race",
+"jump": 90
+},
+"wait": 100,
+"b": [
+1500,
+4000
+],
+"force": 90
+}
+]

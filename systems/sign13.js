@@ -437,12 +437,15 @@
   //                 .push = 1.3    to this size, .secs = 3 over so many seconds. A step can say the same in its mission data: join: { focus, push, secs }
   //   Sign13.join.wait = true       this page lets the held picture go itself, with Sign13.join.release(); otherwise it goes once
   //                                 window.ready is true, the frames come at an even pace (the first ones compile and upload) and the
-  //                                 scene's canvas shows a real picture (lit, not one flat colour); at the latest 5 s after ready
+  //                                 scene's canvas shows a real picture (lit, not one flat colour); at the latest 2 s after ready.
+  //                                 The arriving step's card waits until then (whenShown)
   //   The held picture is the full-size canvas (JPEG .92), and it moves at most 2% (J.MAXPUSH): a bigger push enlarged it into a blur.
   //   Sign13.join.arriving          true on a page reached by a join; .from is the step that handed over, .look what it asked to be seen
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
-    MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false,
+    MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
+    whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
     /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
     canvases() {
       if (!doc) return [];
@@ -477,7 +480,9 @@
         const raf = root.requestAnimationFrame; let n = 0, done = false;
         const fin = v => { if (done) return; done = true; if (root.requestAnimationFrame !== raf) root.requestAnimationFrame = raf; res(v); };
         if (!raf) { fin(J.still(maxW, q)); return; }
-        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) { const v = J.still(maxW, q); if (v || ++n > 12) fin(v); } }); };
+        // read in a microtask: it runs once the whole frame callback has returned, after a page's own wrapper has put its picture on the canvas
+        // (the look.js pages draw into their own buffer and copy it to the canvas after each callback), and before the frame goes to the screen
+        root.requestAnimationFrame = function (cb) { return raf.call(root, t => { cb(t); if (!done) Promise.resolve().then(() => { if (done) return; const v = J.still(maxW, q); if (v || ++n > 12) fin(v); }); }); };
         root.setTimeout(() => fin(J.still(maxW, q)), 500);
       });
     },
@@ -502,13 +507,29 @@
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
-        try {
-          app.postMessage({ go: new root.URL(url, root.location.href).href });
-          // this page goes on drawing while the next loads beside it: the picture moves on toward where the eye is going, as the held one does in a browser
-          const host = doc.getElementById('stage') || doc.querySelector('body > main'), f = J.focus || [0.5, 0.52];
-          if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + (J.secs || 6) + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + Math.min(J.push || 1.015, J.MAXPUSH) + ')'; });
-          return Promise.resolve();
-        } catch (err) { report(err); }
+        // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
+        // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
+        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return J.grab(2560, 0.95).then(img => {
+          try {
+            const main = J.canvases()[0];
+            if (img && main) {
+              const b = main.getBoundingClientRect(), el = doc.createElement('img');
+              el.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483000;left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;' +
+                'transform-origin:' + (f[0] * 100) + '% ' + (f[1] * 100) + '%;transition:transform ' + secs + 's cubic-bezier(.2,.6,.35,1)';
+              el.src = img;
+              const shown = el.decode ? el.decode().catch(() => 0) : Promise.resolve();
+              return shown.then(() => {
+                doc.body.appendChild(el); void el.offsetWidth; el.style.transform = 'scale(' + push + ')';
+                root.requestAnimationFrame = () => 0;   // the scene's loops end here; Sign13's own timers go on (its interval)
+                go();
+              });
+            }
+            go();
+            const host = doc.getElementById('stage') || doc.querySelector('body > main');
+            if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
+          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
+        });
       }
       const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
       return J.grab().then(img => {
@@ -518,7 +539,9 @@
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
-      const H = root.S13HELD; if (J.released) return; J.released = true; if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
+      const H = root.S13HELD; if (J.released) return; J.released = true;
+      J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
+      if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
       const app = J.app();
       if (app) { H.el.remove(); root.requestAnimationFrame(() => root.requestAnimationFrame(() => { try { app.postMessage({ ready: 1 }); } catch (err) { report(err); } })); return; }
       ms = ms == null ? 300 : ms; H.el.style.transition = 'opacity ' + ms + 'ms ease'; void H.el.offsetWidth; H.el.style.opacity = '0';
@@ -530,7 +553,7 @@
       const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
       if (!J.readyAt) J.readyAt = now;
       J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
-      if (now - J.readyAt > 5000) { J.release(); return; }
+      if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
       if (J.calm >= 3 && !J.watching) J.watch();
     },
     /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
@@ -547,10 +570,11 @@
       J.watching = true;
       const raf = root.requestAnimationFrame, t0 = root.performance.now(); let done = false;
       const fin = () => { if (done) return; done = true; if (root.requestAnimationFrame !== wrap) { /* someone wrapped it after us: leave theirs */ } else root.requestAnimationFrame = raf; J.release(); };
-      const wrap = function (cb) { return raf.call(root, t => { cb(t); if (done || J.released) return; let ok = false; try { ok = J.lit(); } catch (err) { ok = true; } if (ok || root.performance.now() - t0 > 1500) fin(); }); };
+      const look = () => { if (done || J.released) return; let ok = false; try { ok = J.lit(); } catch (err) { ok = true; } if (ok || root.performance.now() - t0 > 1000) fin(); };
+      const wrap = function (cb) { return raf.call(root, t => { cb(t); Promise.resolve().then(look); }); };   // after the frame callback, as grab() reads
       if (!raf) { J.release(); return; }
       root.requestAnimationFrame = wrap;
-      root.setTimeout(fin, 2500);
+      root.setTimeout(fin, 1500);
     }
   };
 
@@ -616,7 +640,7 @@
       const first = st.entered !== cur.id;
       const card = first && cur.title && cfg.cards && !(cur.nocard && cur.nocard(S)) ? stepCard(cur) : null;
       enterStep();
-      if (J.arriving) { if (card) ui.card(card, 2600); }
+      if (J.arriving) { if (card) J.whenShown(() => ui.card(card, 2600)); }   // the card comes with the first live picture, not under the held one
       else if (opts.fadeIn !== false) {
         if (card) { const hold = cur.hold || 900; holding = true; ui.card(card, hold + 1400); root.setTimeout(() => { holding = false; ui.fade(false); }, hold); }
         else ui.fade(false);

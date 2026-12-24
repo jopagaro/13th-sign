@@ -1,6 +1,10 @@
 // a picture counts as loaded at its load event too: in a window macOS has slowed, decode() can wait for ever and the race stays on "Loading"
 async function setup(){
- await Promise.all(Object.entries(data.images).map(async([k,s])=>{let im=new Image;im.src=s;await Promise.race([im.decode().catch(()=>0),new Promise(r=>im.complete&&im.naturalWidth?r():im.addEventListener('load',r,{once:true}))]);
+ await Promise.all(Object.entries(data.images).map(async([k,s])=>{let im=new Image,dec=false;im.src=s;const d=im.decode().then(()=>dec=true,()=>0);await Promise.race([d,new Promise(r=>im.complete&&im.naturalWidth?r():im.addEventListener('load',r,{once:true}))]);
+ // friday-keepup (23 Dec): in WebKit (the Mac app) the load event comes before the picture is decoded, and a texture made from it then is empty
+ // (gl INVALID_VALUE): every road picture came out black there, so the redwoods' bark and leaves, the ferns and the road's grain and puddles were
+ // missing. Wait a little for the decode, else decode it as a bitmap (which does not wait on the window); Chrome decodes at once, unchanged
+ if(!dec){await Promise.race([d,new Promise(r=>setTimeout(r,1500))]);if(!dec&&typeof createImageBitmap==='function')im=await Promise.race([createImageBitmap(im).catch(()=>im),new Promise(r=>setTimeout(()=>r(im),4000))])}
  if(k==='forest'){
  let c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d');g.drawImage(im,0,0);let v=g.getImageData(0,0,c.width,c.height),b=v.data;
  for(let i=0;i<b.length;i+=4){let spill=min(b[i],b[i+2])-b[i+1];if(spill>53){b[i]=18;b[i+1]=28;b[i+2]=22;b[i+3]=0}else if(spill>13){b[i]-=spill;b[i+2]-=spill}}

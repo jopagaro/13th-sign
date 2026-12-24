@@ -12,7 +12,7 @@ function buildRoad(){
  if(typeof buildTunnels==='function')buildTunnels();
  if(typeof buildBridge==='function')buildBridge();
  if(typeof buildCity==='function')buildCity();
- sceneInfo=K.done();chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);warmUp()
+ sceneInfo=K.done({merge:128});chunks=sceneInfo.chunks;buildHalos(sceneInfo.glows);warmUp()   // friday-keepup: small pieces joined (world.js mergeRaw)
 }
 function setupRoute(){const lay=fresh;fresh=()=>thinTraffic(lay());if(typeof r==='object')r=fresh();openingShots();if(!textures.city)texture('city',cityArt());if(aniso){gl.bindTexture(gl.TEXTURE_2D,textures.city);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4)}}
 // The opening's own camera on this road (the kit's shots, ../../racekit/race.js, stay as they are for the rest).

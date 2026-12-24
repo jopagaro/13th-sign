@@ -7,7 +7,9 @@
 //    picture is read back with toDataURL (the test shots). #look=off in the address leaves all of it out (look.js returns before defining LOOK).
 (()=>{if(!window.LOOK)return;const P=WebGL2RenderingContext.prototype,link=P.linkProgram,KEYS=['SH','AMB','SP','HF','BUMP','YBLM','YS','HAZE','HD','HZF','HAZEG','CHAR','CBUMP','CTEX'],L=[];
  let scene=null,drew=0,ended=0;
- const fill=(g,b)=>{const d=new Float32Array(16);KEYS.forEach((n,i)=>d[i]=LOOK.K.shader[n]);const was=g.getParameter(g.UNIFORM_BUFFER_BINDING);g.bindBuffer(g.UNIFORM_BUFFER,b);g.bufferSubData(g.UNIFORM_BUFFER,0,d);g.bindBuffer(g.UNIFORM_BUFFER,was)};
+ // perf-joins (23 Dec): a buffer is only written when its knobs changed (the read-back of the binding made every frame wait)
+ const filled=new WeakMap();
+ const fill=(g,b)=>{const d=new Float32Array(16);KEYS.forEach((n,i)=>d[i]=LOOK.K.shader[n]);const key=d.join();if(filled.get(b)===key)return;filled.set(b,key);const was=g.getParameter(g.UNIFORM_BUFFER_BINDING);g.bindBuffer(g.UNIFORM_BUFFER,b);g.bufferSubData(g.UNIFORM_BUFFER,0,d);g.bindBuffer(g.UNIFORM_BUFFER,was)};
  const finish=()=>{if(!scene||drew===ended)return;for(const [g,b] of L)if(!g.isContextLost())fill(g,b);LOOK.end();ended=drew};   // (the last pass's own draws count too)
  P.linkProgram=function(p){link.call(this,p);if(L.some(x=>x[0]===this))return;const i=this.getUniformBlockIndex(p,'LKU');if(i===this.INVALID_INDEX||i===4294967295)return;
   const b=this.createBuffer(),was=this.getParameter(this.UNIFORM_BUFFER_BINDING);this.bindBuffer(this.UNIFORM_BUFFER,b);this.bufferData(this.UNIFORM_BUFFER,64,this.DYNAMIC_DRAW);this.bindBuffer(this.UNIFORM_BUFFER,was);

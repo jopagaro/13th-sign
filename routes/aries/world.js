@@ -36,18 +36,20 @@ function height(s){return 0}
 {let tx=KU.p[0]+roadStart*sin(KU.h),ty=KU.p[1]+roadStart*cos(KU.h);for(let j=roadStart;j<roadEnd;j++){track.push([tx,ty,height(j)]);const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
 const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
-// Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round to the left, he follows her
-// back into the long freight shed beside the pier (landmarks.js freightShed), and they stop inside it, she SHED.lead metres ahead in his lane.
-// (Until the polish round the drive to Siberia started in a copy of this shed on Marlowe Street; it now starts at Altair's block, WORLD-ATLAS row 11.)
-// TURN [start, end, yaw] joins the road only once the
-// scenery stands (turnRound, from buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
+// Friday run only (#m=): past the flag both cars stop on the plaza for the talk. When it is over Aria turns round on the plaza, he follows her,
+// and they stop on the causeway facing back the way they came, she SHED.lead metres ahead in his lane: the drive to Siberia starts there and
+// leaves along this causeway (../altair-to-siberia/world.js PIER). The turn (TURNS, continuity-joins 23 Dec, night) is a teardrop inside the
+// lamp ring: a little to the right, then round to the left past the palms, short of the pavilion, back on to the causeway's own line
+// (TURN_X ~ 0 m; it comes out TURN_Y metres further on than it went in). Until then the cars turned into a freight shed beside the pier;
+// the user asked for no shed. TURN [start, end] spans the turn. The turn joins the road only once the scenery stands (turnRound, from
+// buildRoad), so the plaza and the pavilion keep their places; backAt() finds the turned road on the straight one.
 const STORY=typeof location==='object'&&/[#&]m=/.test(location.hash);
-const TURN=[4632,4682,-PI],SHED={from:4686,to:4967,stop:4726,lead:13,x:2.3,ax:1.9};
-const TURN_X=(()=>{let x=0;for(let j=TURN[0];j<TURN[1];j++)x+=sin(TURN[2]*sm(TURN[0],TURN[1],j+.5));return x})();
+const TURNS=[[4632,4660,.6450424347963235],[4660,4690,-(PI+.6450424347963235)]],TURN=[4632,4690,-PI],SHED={from:4690,stop:4702,lead:13,x:2.3,ax:1.9};
+const [TURN_X,TURN_Y]=(()=>{let x=0,y=0;for(let j=TURN[0];j<TURN[1];j++){let h=0;for(const [a,b,w] of TURNS)h+=w*sm(a,b,j+.5);x+=sin(h);y+=cos(h)}return [x,y]})();
 // (w3-city) behind the pier's first metre (PIER0) the turned road goes on straight, along the pier's line, to the shore: the shed's quay
 const PIER0=4275,pierAt=(t,x=0,z=0)=>{if(t>=PIER0)return at(t,x,z);const p=at(PIER0,x,z),h=heading(PIER0),d=t-PIER0;return [p[0]+sin(h)*d,p[1]+cos(h)*d,p[2]]};
-const backAt=(s,x=0,z=0)=>pierAt(TURN[0]-(s-TURN[1]),TURN_X-x,z);
-function turnRound(){if(!STORY)return;bends.push(TURN);let [tx,ty]=track[TURN[0]-roadStart];for(let j=TURN[0];j<roadEnd;j++){track[j-roadStart]=[tx,ty,height(j)];const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
+const backAt=(s,x=0,z=0)=>pierAt(TURN[0]+TURN_Y-(s-TURN[1]),TURN_X-x,z);
+function turnRound(){if(!STORY)return;bends.push(...TURNS);let [tx,ty]=track[TURN[0]-roadStart];for(let j=TURN[0];j<roadEnd;j++){track[j-roadStart]=[tx,ty,height(j)];const h=heading(j+.5);tx+=sin(h);ty+=cos(h)}}
 // Kerb faces, metres either side of the centre. They step out to a parking bay downtown and in the market.
 const bay=(s,a,b)=>sm(a,a+7,s)*(1-sm(b-7,b,s));
 const kerbL=s=>7+2.5*max(bay(s,-150,96),bay(s,170,212))+EMB(s)-.4*SHORE(s);
@@ -89,10 +91,12 @@ const KNOCK={keep:.8,push:12,time:2.2};
  // the turn; both stop in the shed (SHED), and only then does he stand still for the hand-over (holdEnd waits for r.still)
  if(lead&&r.lead===undefined){r.lead=0;RT.stop=SHED.stop;o.mark=SHED.stop+SHED.lead}
  step(r,h,a);
+ // continuity-joins: the side the finish camera stands on (racekit/feel.js finishCam), for the drive to Siberia's first picture (../altair-to-siberia/world.js)
+ if(STORY&&r.end>0&&r.endSide===undefined){r.endSide=r.x>0?-1:1;if(window.Sign13)Sign13.flag('aries.side',r.endSide)}
  if(side){o.x=ease(ox,clamp(r.x-2.5,-5,5),o.v>1?1.5:0,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h)}
  if(lead){r.lead+=h;if(r.lead<2){r.s=ps;r.v=0}
   for(const q of [r,o])if(q.s<TURN[1]+8)q.v=min(q.v,8);
-  if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand in the shed, then the result caption
+  if(r.s<SHED.stop-.5||r.v>0){r.still=0;r.talk=r.after+.25}   // the letterboxed picture of the talk (road-story.js) until they stand on the causeway, then the result caption
   o.x=ease(ox,SHED.ax,1.2,h);o.y=ease(oy,atan2((o.x-ox)/h,max(6,o.v)),6,h);
   r.x=o.s-r.s>6?ease(px,SHED.x,1,h):px;r.turn=r.vel=0;r.yaw=ease(r.yaw,atan2((r.x-px)/h,max(6,r.v)),6,h)}
  if((r.hits||0)>n&&!r.end){let e=null;for(const c of r.tr)if(!e||abs(c.s-r.s)<abs(e.s-r.s))e=c;r.knock={v:v*KNOCK.keep,t:KNOCK.time,e,side:e&&(abs(e.x)>1?sign(e.x):e.x<r.x?-1:1)}}
@@ -204,8 +208,7 @@ if(k==1||k==10||k==13){
  }
  col=alb*co*(.8+.4*grain)*1.75;
  if(k==1){
-  // the freight shed's lamps, every 18 m down the middle at 6.8 m: a pool under each (the drive's shed has the same, ../altair-to-siberia)
-  float ls=mod(y-17.,18.)-9.;col+=vec3(1.,.64,.32)*exp(-sq(x/3.4)-sq(ls/5.5))*(.05+.6*alb.r)*step(${TURN[0]+4}.,y)*step(y,${SHED.to}.);
+  // (continuity-joins, 23 Dec: the quay road is open now, lit by its globe standards' baked light; no pools down the middle)
   vec2 D=vec2(x-car.x,y-car.y);D.x-=car.z*D.y;
   col+=vec3(1.,.929,.78)*cone(D)*car.w*(.06+.16*u+.05*wet+alb*1.1);
   col+=vec3(.93,.034,.009)*exp(-sq((abs(D.x)-.6)*2.7)-sq((D.y+3.)/3.7))*(.22+brake*.5)*(.35+.6*wet);

@@ -1,1 +1,1 @@
-../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two acity ../kessler-street landmarks nightdress dress ../shared/farworld-data ../shared/farworld world ../road-story
+../../systems/sign13 ../../systems/friday ../../systems/dialogue-friday ../../systems/dialogue-friday-two acity ../kessler-street ../shared/longpier landmarks nightdress dress ../shared/farworld-data ../shared/farworld world ../road-story

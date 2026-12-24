@@ -61,13 +61,18 @@ pz(0,-HX,0,HX,HY,32);pz(HH,-HX,0,HX,HY,31);px(-HX,1,0,HY,0,HH,31);px(HX,-1,0,HY,
 py(0,1,-HX,-CX,0,HH,31);py(0,1,CX,HX,0,HH,31);py(0,1,-CX,CX,2.5,HH,31);px(-CX,1,-.3,0,0,2.5,31);px(CX,-1,-.3,0,0,2.5,31);pz(2.5,-CX,-.3,CX,0,31);
 for(const y of [4.2,8.2,12.2,16.2])box(-HX,y-.2,HH-.5,HX,y+.2,HH,31);for(const x of [-3.5,3.5])box(x-.15,0,HH-.32,x+.15,HY,HH,31);
 // ----- the way in: door, landing, five steps down, corridor -----
-pz(0,-CX,-7.5,CX,0,32);pz(CH,-CX,-7.5,CX,-.3,31);pz(CH2,-CX,CY,CX,-7.5,31);py(-7.5,-1,-CX,CX,CH,CH2,31);px(-CX,1,CY,-.3,0,CH,31);px(CX,-1,CY,-.3,0,CH,31);px(-CX,1,CY,-7.5,CH,CH2,31);px(CX,-1,CY,-7.5,CH,CH2,31);py(CY,1,-CX,CX,0,CH2,31);py(-.3,-1,-CX,CX,2.5,CH,31);
+pz(0,-CX,-7.5,CX,0,32);pz(CH,-CX,-7.5,CX,-.3,31);pz(CH2,-CX,CY,CX,-7.5,31);py(-7.5,-1,-CX,CX,CH,CH2,31);px(-CX,1,CY,-.3,0,CH,31);px(CX,-1,CY,-.3,0,CH,31);px(-CX,1,CY,-7.5,CH,CH2,31);px(CX,-1,CY,-7.5,CH,CH2,31);py(CY,1,-CX,-.52,0,CH2,31);py(CY,1,.52,CX,0,CH2,31);py(CY,1,-.52,.52,LZ+2.06,CH2,31);py(CY,1,-.52,.52,0,LZ,31);py(-.3,-1,-CX,CX,2.5,CH,31);
 box(-CX,CY,0,CX,-9,LZ,32);for(let i=0;i<4;i++){const z=LZ-(i+1)*.17,y=-9+i*.3;box(-CX,y,0,CX,y+.3,z,32);box(-CX,y,z-.03,CX,y+.035,z+.002,47)}box(-CX,-9.035,LZ-.03,CX,-9,LZ+.002,47);
 {const y=CY,z=LZ; // steel door with a wired window, push bar and kick plate; way-out sign over it
  box(-.62,y,z,-.52,y+.1,z+2.16,61);box(.52,y,z,.62,y+.1,z+2.16,61);box(-.62,y,z+2.06,.62,y+.1,z+2.16,61);py(y+.045,1,-.52,.52,z,z+2.06,67);py(y+.05,1,-.5,.5,z,z+.28,46);
  py(y+.052,1,-.16,.16,z+1.42,z+1.76,40,em(8,.5));trans(()=>py(y+.058,1,-.17,.17,z+1.41,z+1.77,35));for(const s of [-1,1])box(s*.17-.012,y+.045,z+1.4,s*.17+.012,y+.066,z+1.78,61);box(-.18,y+.045,z+1.76,.18,y+.066,z+1.79,61);box(-.18,y+.045,z+1.39,.18,y+.066,z+1.42,61);
  tube([[-.44,y+.13,z+1.02],[.44,y+.13,z+1.02]],.018,34,7);for(const s of [-.42,.42])box(s-.02,y+.05,z+.99,s+.02,y+.13,z+1.05,61);
  box(-.3,y,z+2.22,.3,y+.07,z+2.42,60);py(y+.075,1,-.28,.28,z+2.24,z+2.4,11,[.75,.25,1,.375]);glow([0,y+.12,z+2.32],.5,GREEN,.35)}
+// siberia-exits: what the street door shows when it opens at 3:15 (DOOR in siberia.js swings the leaf out on its hinge at x -.52; the end wall above has a
+// doorway behind the leaf). A short porch, then the lamplit street: the wet kerb, the far side's lit shopfronts low down and the night over them, and the
+// street lamp's glow. Seen only through the open door; with the door shut none of it shows.
+{const y=CY,z=LZ,o=y-2.4;pz(z,-1.3,o,1.3,y,32);pz(z+2.7,-1.3,o,1.3,y,31);px(-1.3,1,o,y,z,z+2.7,31);px(1.3,-1,o,y,z,z+2.7,31);
+ py(o,1,-1.3,1.3,z,z+1.15,40,[8,.12,8,.26]);py(o,1,-1.3,1.3,z+1.15,z+2.7,40,[0,.02,0,.1]);pz(z+.004,-1.3,o,1.3,o+.5,40,[8,.16,8,.16]);glow([.42,o+.2,z+1.62],.75,SODIUM,.6);glow([-.3,o+.15,z+.55],1.0,SODIUM,.2)}
 // pipes along the left wall, with brackets, a hand wheel and a drop to the floor
 {const x=-CX;tube([[x+.09,-7.0,CH],[x+.09,-7.0,2.42],[x+.09,-6.88,2.3],[x+.09,-.3,2.3]],.05,61,8);tube([[x+.08,-7.2,CH],[x+.08,-7.2,2.24],[x+.08,-7.08,2.12],[x+.08,-3.1,2.12],[x+.08,-3.0,2.02],[x+.08,-3.0,0]],.034,70,7);tube([[x+.07,-7.36,CH],[x+.07,-7.36,2.1],[x+.07,-7.24,1.98],[x+.07,-.3,1.98]],.022,62,6);
  for(let y=-6.3;y<-.5;y+=1.45){box(x,y-.02,1.93,x+.16,y+.02,2.38,62);cyl([x+.09,y-.035,2.3],[x+.09,y+.035,2.3],.062,62,8)}

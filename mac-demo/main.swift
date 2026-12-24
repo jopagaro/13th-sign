@@ -184,7 +184,8 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
 
     private func fade(_ old: WKWebView, then finish: @escaping () -> Void) {
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.9
+            // short: two different live pictures blended for long read as a haze (perf-joins, 23 Dec: was 0.9 s)
+            context.duration = 0.3
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             context.allowsImplicitAnimation = true
             old.animator().alphaValue = 0

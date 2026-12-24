@@ -196,10 +196,23 @@ let BACK0,BACK1;        // the woods behind the buildings, as a range of both li
 // o (the forest round the school, 23 Dec polish): from, where the crown starts as a share of the height (old coast redwoods are bare for half their height);
 // seg/sides, how fine the trunk is; flare, root buttresses at the foot; stubs, dead limbs on the bare bole. With o.from the crown is a narrow column that tapers
 // to a leader, its sprays short and drooping, as a redwood's are, instead of a fir's cone from the ground
-function redwood(x,y,h,r,n=60,solid=0,o={}){const r0=o.r0||.16+h*.0155,lean=(rnd()-.5)*.02*h,seg=o.seg||7,sides=solid?18:o.sides||9;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,sides,41)}
+// 23 Dec, school-redwoods: with o.from the tree is drawn as a coast redwood, not a fir: a thicker column of a trunk that hardly tapers until the crown
+// (r0 x1.25), and a crown of about half as many limbs, each bent in two (out level, then the sprays hanging down), set in ragged clumps with gaps, a column
+// with a rounded top instead of a cone. The same number of quads, and the same number of rnd() calls as before (they are run and thrown away, the crown
+// draws from its own generator seeded from where rnd() stood), so everything drawn after a tree is where it was.
+function redwood(x,y,h,r,n=60,solid=0,o={}){const rw=!!o.from,r0=o.r0||(.16+h*.0155)*(rw?1.25:1),lean=(rnd()-.5)*.02*h,seg=o.seg||7,sides=solid?18:o.sides||9;for(let i=0;i<seg;i++){const f=i/seg,g=(i+1)/seg,R=t=>r0*(rw?1-.55*t-.37*t*t*t:1-t*.92)*(1+.9*exp(-t*h*1.1));prism(x+lean*f,y,R(f),R(g),h*f,h*g,sides,41)}
  if(o.flare)for(let i=0;i<5;i++){const a=i*1.257+rnd()*.6,c=cos(a),s=sin(a);prism(x+c*r0*.95,y+s*r0*.95,r0*.62,r0*.1,0,r0*2.4+rnd()*1.4,5,41,a)}
- if(o.stubs)for(let i=0;i<o.stubs;i++){const z=h*(.1+rnd()*((o.from||.3)-.1)),a=rnd()*6.3,R=r0*(1-z/h*.92)*.9,L=.7+rnd()*1.8,bx=x+lean*z/h;rod([bx+cos(a)*R,y+sin(a)*R,z],[bx+cos(a)*(R+L),y+sin(a)*(R+L),z-L*(.3+.4*rnd())],.045+.04*rnd(),41)}
+ if(o.stubs)for(let i=0;i<o.stubs;i++){const z=h*(.1+rnd()*((o.from||.3)-.1)),a=rnd()*6.3,R=r0*(rw?1-.55*z/h:1-z/h*.92)*.9,L=.7+rnd()*1.8,bx=x+lean*z/h;rod([bx+cos(a)*R,y+sin(a)*R,z],[bx+cos(a)*(R+L),y+sin(a)*(R+L),z-L*(.3+.4*rnd())],.045+.04*rnd(),41)}
  if(solid)block(x-r0*1.25,y-r0*1.25,x+r0*1.25,y+r0*1.25,.2,5);
+ if(rw){late(()=>{const s0=seed;for(let k=1+5*n+Math.ceil(n/4);k>0;k--)rnd();const s1=seed;let q=s0*48271%2147483647||1;const R=()=>{q=q*16807%2147483647;return q/2147483647};
+  const m=Math.ceil(n/2),z0=h*o.from,B=LEAF.branch,B2=LEAF.branch2;let a=R()*6.3,tier=1,gap=0;
+  for(let i=0;i<m;i++){const f=min(1,pow((i+R()*.9)/m,.85)),z=z0+(h-z0)*f;a+=2.2+R()*1.1;if(i%3===0){tier=.6+.65*R();gap=R()<.12}if(gap&&R()<.7)continue;   // clumps, some left out, so the trunk shows through
+   const env=(.7+.3*min(1,f*4))*(f>.72?.34+.66*sqrt(max(0,1-(f-.72)/.28)):1),len=r*env*(.58+.55*R())*tier,d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,uv=R()<.5?B:B2,um=(uv[0]+uv[2])/2,
+    wd=len*.36+.5,up=(f-.45)*.35+.06*(R()-.5),dn=(-.55-.35*R())*(f>.86?.35:1),A=[bx,y,z],M=[bx+d[0]*len*.5,y+d[1]*len*.5,z+up*len*.5],E=[M[0]+d[0]*len*.5,M[1]+d[1]*len*.5,M[2]+dn*len*.5];
+   AO=.45+.55*f;for(const k of [-1,1]){const t=.55*k,ov=[s[0]*cos(t),s[1]*cos(t),sin(t)],qq=(p,w,e)=>[p[0]+ov[0]*w*e,p[1]+ov[1]*w*e,p[2]+ov[2]*w*e-abs(e)*w*.12],w2=wd*1.15;
+    quad(qq(A,wd*.8,-1),qq(M,wd,-1),qq(M,wd,1),qq(A,wd*.8,1),42,[uv[0],uv[1],um,uv[3]],norm([d[0]*.8,d[1]*.8,.8]));
+    quad(qq(M,wd,-1),qq(E,w2,-1),qq(E,w2,1),qq(M,wd,1),42,[um,uv[1],uv[2],uv[3]],norm([d[0]*.8,d[1]*.8,.6]))}}
+  AO=1;seed=s1});return}
  late(()=>{let a=rnd()*6,tier=1;const z0=h*(o.from||(solid?.2:.22));for(let i=0;i<n;i++){const f=pow((i+rnd()*.8)/n,.9),z=z0+(h-z0)*f;a+=2.4+rnd()*.5;if(i%4===0)tier=.5+.85*rnd();   // limbs in clumps, long and short, so the crown is ragged
   const len=o.from?r*(.42+.58*pow(1-f,1.3))*min(1,(1-f)*3.4+.14)*(.72+.5*rnd())*tier:r*(pow(max(0,1-f),.75)*.95+.06)*(.72+.5*rnd())*(f<.12?.6+3*f:1),wd=len*.34+.3,dr=-.22-.34*rnd()-(1-f)*.12-(o.from?.16:0),d=[cos(a),sin(a)],s=[-d[1],d[0]],bx=x+lean*f,L=rnd()<.5?LEAF.branch:LEAF.branch2;
   for(const k of [-1,1]){const tilt=.55*k,o=[s[0]*wd*cos(tilt),s[1]*wd*cos(tilt),wd*sin(tilt)],A=[bx,y,z],B=[bx+d[0]*len,y+d[1]*len,z+dr*len],q=(p,e)=>[p[0]+o[0]*e,p[1]+o[1]*e,p[2]+o[2]*e-abs(e)*wd*.12];AO=.45+.55*f;quad(q(A,-1),q(B,-1),q(B,1),q(A,1),42,L,norm([d[0]*.8,d[1]*.8,.75]))}}AO=1})}
@@ -208,7 +221,7 @@ function redwood(x,y,h,r,n=60,solid=0,o={}){const r0=o.r0||.16+h*.0155,lean=(rnd
 {const L=[G.length,GC.length,GD.length,BOXES.length,OCC.length,TALL.length];
  redwood(-11,10.6,28,3.5,96,1,{from:.3,stubs:5,flare:1});redwood(11.6,-9.8,25,3.3,86,1,{from:.3,stubs:4,flare:1});redwood(11.2,10.8,19,2.8,70,1,{from:.28,stubs:3,flare:1});
  G.length=L[0];GC.length=L[1];GD.length=L[2];BOXES.length=L[3];OCC.length=L[4];TALL.length=L[5];
- const sv=seed;seed=7717;for(const [x,y,h] of [[-11,10.6,30],[11.6,-9.8,27],[11.2,10.8,22]])redwood(x,y,h,h*.08+1.2,round(44+h*.5),1,{from:.4,seg:6,flare:1,stubs:3});seed=sv}
+ const sv=seed;seed=7717;for(const [x,y,h] of [[-11,10.6,36],[11.6,-9.8,33],[11.2,10.8,27]])redwood(x,y,h,h*.075+1.4,round(70+h*.8),1,{from:.5,seg:6,flare:1,stubs:3});seed=sv}   // taller, the crown above the roofs (school-redwoods)
 // The forest the school stands in (23 Dec polish; the user: "stuck up in the redwoods"). Old coast redwoods, 55 to 90 m, bare for half their height,
 // three or four deep out to about 110 m, then the painted tree line in the sky (shaders.js). Kept off the buildings, the car park, the lane south, the drive east
 // and north to the front, the track round the west wall to the service gate (Monday), the service lane and the yard. Ferns and fallen limbs on the duff near the walls.

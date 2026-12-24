@@ -1,0 +1,4 @@
+[
+{"name":"f4-aries-cruise","url":"routes/aries/The-13th-Sign-Aries.html#alone&m=friday&s=aries","end":{"kind":"race","jump":90},"b":[1500,4000],"wait":90},
+{"name":"f2-keepup-altair","url":"routes/keep-up/The-13th-Sign-Keep-Up.html#alone&m=friday&s=keep-up","end":{"kind":"race","jump":90},"b":[1500,4000],"wait":90}
+]

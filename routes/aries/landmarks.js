@@ -1,6 +1,11 @@
 // ARIES scenery. Part 1 paints two sheets on canvases: signs (neon, boards, shop fronts, clock) and facades (a stack of wall styles).
 // Part 2, scenery(K), places the waterfront district by district. Every name and number on a sign is invented.
 const SG={};
+// The Long Pier's shared pieces (../shared/longpier.js) drawn with this page's kit, road and sign sheet
+function lpAries(K){
+ const LK=Object.assign(Object.create(K),{leaf:(A,B,C,D,k,uv,cs)=>K.raw(K.cur.o,A,B,C,D,null,k,uv,cs)});
+ return [LK,{at,heading,backAt,SHED,SEA,floor:true,sg:n=>n==='pier7'?(SG.nsPier7||SG.pier7):SG[n],
+  car:(s,p,h,kind,paint)=>parkedCars.push({s,M:mm(tr(p),rz(-h)),mesh:NS_MESH(kind),paint})}]}
 function signs(){
  const N=2048,NH=2880,cv=document.createElement('canvas');cv.width=N;cv.height=NH;const g=cv.getContext('2d');
  let X=0,Y=0,R=0,sd=77;const rn=()=>((sd=Math.imul(1103515245,sd)+12345|0)>>>0)/4294967296;
@@ -485,85 +490,17 @@ function scenery(K){
  const nr=(A,B,D)=>unit(cross(sub(D,A),sub(B,A)));
  // ---------- the Long Pier ----------
  function seawall(){
-  // (w3-city) the Long Pier, from the corner of the shore road at 4271 (was 3780 when the road came along its own sea wall)
-  for(let s=4276,i=0;s<4511;s+=31,i++){setS(s);twin(s,i%2?-8.6:8.6);if(s>4251&&s<4481){post(at(s+15,-8.5,.15),at(s+15,-8.5,1),.2,iron,7,.16)}else if(i%3===1)bench(s+12,9.4,1)}
-  for(let s=4271;s<4519;s+=3){setS(s);const b=s+3;for(const e of [-1,1]){const x=e*10.1;parapet(s,b,x,e);const W=e*10.4;q(at(s,W,.15),at(b,W,.15),Z(b,W,SEA-.6),Z(s,W,SEA-.6),[.30,.29,.27],14,UV4,mul(unit(sub(at(s,1),at(s,0))),e))}}
-  // piles under the Long Pier
-  for(let s=4275;s<4519;s+=9){setS(s);for(const x of [-10.3,10.3])post(Z(s,x,SEA-1),Z(s,x,-.1),.32,wood,7,.3,16)}
-  // anglers' shelters and a hoist along the pier
-  for(const [s,e] of [[4321,1],[4396,-1]]){setS(s);const L=frame(s,e*8.4,e);for(const a of [-2.6,2.6])for(const v of [.1,1.5])post(L(a,v,.15),L(a,v,2.7),.06,green,5);q(L(-3,-.2,2.75),L(3,-.2,2.75),L(3,.8,3.3),L(-3,.8,3.3),[.12,.2,.17],21,[0,0,14,1],up);q(L(-3,.8,3.3),L(3,.8,3.3),L(3,1.8,2.75),L(-3,1.8,2.75),[.12,.2,.17],21,[0,0,14,1],up);box(L,-2.2,2.2,.9,1.35,.5,.6,wood,19);light(L(0,.6,2.5),mul(WARM,.8),4.5,{size:1,hc:[.5,.35,.18]})}
-  // the finish: lattice gantry, banner, floods
-  const s=finish;setS(s-1);for(const e of [-1,1])for(const d of [-.75,.75])for(const x of [7.5,8.5]){post(at(s+d,e*x,.1),at(s+d,e*x,8.4),.07,steel,5);if(x<8)for(let z=.2;z<8;z+=1.6){post(at(s+d,e*7.5,z),at(s+d,e*8.5,z+1.6),.03,steel,3);post(at(s-.75,e*x,z+(d>0?1.6:0)),at(s+.75,e*x,z+(d>0?0:1.6)),.03,steel,3)}}
-  for(const d of [-.75,.75])for(const z of [6.2,8.4])post(at(s+d,-8.5,z),at(s+d,8.5,z),.07,steel,5);for(let i=0;i<12;i++){const a=-8.5+i*17/12,b=a+17/12;post(at(s+.75,i%2?b:a,6.2),at(s+.75,i%2?a:b,8.4),.03,steel,3);post(at(s-.75,a,8.4),at(s+.75,b,8.4),.03,steel,3)}
-  sign(s-.86,0,6.1,17,2.2,'finish',0,{c:[2.1,2.1,2.1]});for(const x of [-6,-2,2,6]){post(at(s-.75,x,8.5),at(s-2,x,8.9),.04,iron,4);post(at(s-2,x,8.9),at(s-2.1,x,8.7),.1,[2.4,2.4,2.2],6,.22,7,true);light(at(s-2.3,x,8.4),[1.1,1.1,1],6.5,{size:1.5,hc:[.6,.62,.6]})}
+  // (w3-city) the Long Pier, from the corner of the shore road at 4271 (was 3780 when the road came along its own sea wall): twin lamps,
+  // parapets, edge, piles, shelters, the finish gantry. (continuity-joins, 23 Dec, night) The code is in ../shared/longpier.js (deck), unchanged:
+  // the drive to Siberia leaves along this causeway and builds the same.
+  const [LK,LP]=lpAries(K);LONGPIER.deck(LK,Object.assign(LP,{Z,finish,finishSign:(s,x,z,w,h)=>sign(s,x,z,w,h,'finish',0,{c:[2.1,2.1,2.1]})}))
  }
  // ---------- 10. the plaza at the end of the Long Pier ----------
- function plaza(){
-  const c0=4681,R=62;setS(c0);const C=at(c0);const P=(t,r,z=0)=>[C[0]+r*sin(t),C[1]+r*cos(t),z];
-  const h=heading(c0),N=48;
-  for(let i=0;i<N;i++){const a=h+i/N*TAU,b=h+(i+1)/N*TAU;for(let j=0;j<9;j++){const r0=R*j/9,r1=R*(j+1)/9,X=[P(a,r1),P(b,r1),P(b,r0),P(a,r0)];setS(c0-140+((i+N/2)%N)*0);ground(...X,10,X.map(p=>[p[0]-C[0],p[1]-C[1]]))}
-   q(P(b,R,0),P(a,R,0),P(a,R,SEA-1),P(b,R,SEA-1),conc,14);
-   // the railing stops at the causeway and at the mouth of the freight shed (freightShed), on the left as you drive out
-   const open=k=>{const rel=(k+.5)/N*TAU-PI;return abs(rel)<.2||rel>.24&&rel<.57};if(!open(i)){post(P(a,R-.5),P(a,R-.5,1.3),.06,green,5);if(open(i+1))post(P(b,R-.5),P(b,R-.5,1.3),.06,green,5);for(const z of [1.25,.85,.5])post(P(a,R-.5,z),P(b,R-.5,z),z>1?.04:.02,green,4)}}
-  // the causeway widens into the round, lit by the same old standards as the boulevard
-  for(const s of [4527,4553,4579,4605])for(const e of [-1,1]){setS(s);globes(s,e*9.1,5.6)}
-  for(let s=4519;s<4625;s+=3){setS(s);for(const e of [-1,1]){const r=x=>{const d=c0-x;return abs(d)<R?sqrt(R*R-d*d):10.4},a=max(10.4,r(s)),b=max(10.4,r(s+3));if(s<4621)ground(...(e>0?[at(s+3,7,.15),at(s+3,10.4,.15),at(s,10.4,.15),at(s,7,.15)]:[at(s+3,-10.4,.15),at(s+3,-7,.15),at(s,-7,.15),at(s,-10.4,.15)]),10,[[7,s],[10.4,s],[10.4,s],[7,s]]);}}
-  // ring of lamps with strings of bulbs swagged between them
-  // (the second on the left would stand in the way out to the shed: there is none, and no string to it)
-  const M=16;for(let i=0;i<M;i++){if(i===1)continue;const a=h+PI+(i+.5)/M*TAU,b=h+PI+(i+1.5)/M*TAU,r=46,p=P(a,r),t=P(a,r,7.4),u=P(b,r,7.4);post(p,P(a,r,1),.3,iron,8,.16);post(P(a,r,1),t,.1,iron,7,.07);post(t,add(t,[0,0,.5]),.2,[2.3,1.8,1.1],8,.28,7,true);post(add(t,[0,0,.5]),add(t,[0,0,.8]),.28,iron,8,.02);light(add(t,[0,0,.2]),mul(WARM,1.6),10,{size:2.6,hc:[1,.64,.3]});
-   if(i<M-1&&i!==0){let q0=add(t,[0,0,-.3]);for(let j=1;j<=12;j++){const f=j/12,m=add(lerp(t,u,f),[0,0,-.3-2*4*f*(1-f)*.8]);post(q0,m,.012,iron,3);if(j<12){post(m,add(m,[0,0,-.16]),.05,[2.6,1.9,1],5,.06,7,true);halo(add(m,[0,0,-.1]),[.45,.3,.13],.6)}q0=m}}}
-  // pavilion: glass drum, ribs, copper dome, gilded finial
-  const G=16,rr=15,V=at(c0+14),D=(i,r,z)=>[V[0]+r*sin(i/G*TAU),V[1]+r*cos(i/G*TAU),z];
-  for(let i=0;i<G;i++){
-   for(const [z,r] of [[.15,17.6],[.45,17],[.75,16.4]]){q(D(i+1,r,z+.3),D(i,r,z+.3),D(i,r,z),D(i+1,r,z),pale,5);q(D(i,r-.9,z+.3),D(i+1,r-.9,z+.3),D(i+1,r,z+.3),D(i,r,z+.3),pale,5,UV4,up)}
-   em(D(i+1,rr,7.2),D(i,rr,7.2),D(i,rr,1.05),D(i+1,rr,1.05),[1.25,1.2,1.1],20,SG.fan);em(D(i+1,rr,9),D(i,rr,9),D(i,rr,7.5),D(i+1,rr,7.5),[1.5,1.0,.5]);
-   post(D(i,rr+.15,1.05),D(i,rr+.15,9.2),.26,pale,7);post(D(i,rr+1.8,1.05),D(i,rr+1.8,7.3),.2,pale,7,.17);light(D(i,rr+4,3.2),[1,.7,.36],7,{size:0});
-   q(D(i+1,rr+2.4,7.9),D(i,rr+2.4,7.9),D(i,rr+2.4,7.3),D(i+1,rr+2.4,7.3),pale,8);q(D(i,rr,7.9),D(i+1,rr,7.9),D(i+1,rr+2.4,7.9),D(i,rr+2.4,7.9),pale,8,UV4,up);q(D(i,rr,7.3),D(i+1,rr,7.3),D(i+1,rr+2.4,7.3),D(i,rr+2.4,7.3),pale,8,UV4,[0,0,-1]);
-   em(D(i+1,rr+2.45,7.25),D(i,rr+2.45,7.25),D(i,rr+2.45,7.12),D(i+1,rr+2.45,7.12),[2.4,1.6,.7]);halo(D(i+.5,rr+2.5,7.2),[.5,.32,.13],1.2);halo(D(i,rr+2.5,7.2),[.5,.32,.13],1.2);
-   const dome=t=>[rr*cos(t)*1.02,9+9.2*sin(t)];for(let j=0;j<6;j++){const [r0,z0]=dome(j/6*PI/2),[r1,z1]=dome((j+1)/6*PI/2);q(D(i+1,r1,z1),D(i,r1,z1),D(i,r0,z0),D(i+1,r0,z0),[.16,.40,.34],8);post(D(i,r0+.05,z0),D(i,r1+.05,z1),.13,[.62,.5,.26],4);if(j<5)halo(D(i,r0+.2,z0+.2),[.40,.27,.12],.7)}
-   if(i%4===0)for(let j=0;j<1;j++)light(D(i,rr+6,11),mul(WARM,1.1),11,{size:0})}
-  post(add(V,[0,0,18]),add(V,[0,0,20.4]),1.6,pale,8,1.4);post(add(V,[0,0,20.4]),add(V,[0,0,22]),1.5,[.7,.55,.25],8,.2);post(add(V,[0,0,22]),add(V,[0,0,27]),.1,[.8,.65,.3],5,.03);light(add(V,[0,0,21]),mul(WARM,1.6),6,{size:4,hc:[.8,.52,.24]});
-  const S=frame(c0+14,0,1,-PI/2);lsign(S,0,-19.2,8.6,17,2.9,'longpier',1.35);halo(S(0,-19,10),[.24,.15,.06],9);for(const a of [-8,-2.7,2.7,8])post(S(a,-18.8,7.8),S(a,-18.8,8.8),.06,iron,4);
-  for(let i=0;i<10;i++){const a=h+PI+(i<5?-1:1)*(.55+.22*(i%5)),p=P(a,31);post(p,add(p,[0,0,.75]),1.5,conc,10,1.6);const sw=c0+31*cos(a-h),xw=31*sin(a-h);palm(sw,xw,8+rnd()*1.5)}
- }
- // ---------- 11. the freight shed beside the pier ----------
- // A long dark shed on its own piles, open at both ends, from the plaza back toward the shore, and a lit quay on to the shore. In the Friday
- // run Aria leads him into it from the plaza after the race (world.js TURN, SHED). The drive to Siberia starts inside it
- // (../altair-to-siberia/landmarks.js pierShed): the same width and height, walks, floor and lamps, so the race's last picture is the drive's first.
- // B(s,x,z): s along the turned road (SHED.from at the plaza mouth, SHED.to at the shore end), x to the right of whoever drives in toward the shore.
- function freightShed(){
-  const B=backAt,t0=SHED.from,t1=SHED.to,t2=5065,W=7.4,K=5.9,Z=10.2,T=5.6,O=6.4,G=8.9,F=unit(sub(B(t0+1),B(t0))),R=unit(sub(B(t0,1),B(t0))),
-   dark=[.06,.062,.068],inner=[.2,.18,.16],rust=[.3,.22,.17],tin=[.40,.33,.29],warm=[1.3,.78,.36];
-  const slab=(ta,tb,y0,y1,z0,z1,alb,k=14)=>{const P=(i,j,l)=>B(i?tb:ta,j?y1:y0,l?z1:z0);
-   q(P(0,0,1),P(0,1,1),P(0,1,0),P(0,0,0),alb,k,UV4,mul(F,-1));q(P(1,1,1),P(1,0,1),P(1,0,0),P(1,1,0),alb,k,UV4,F);
-   q(P(1,0,1),P(0,0,1),P(0,0,0),P(1,0,0),alb,k,UV4,mul(R,-1));q(P(0,1,1),P(1,1,1),P(1,1,0),P(0,1,0),alb,k,UV4,R);q(P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1),alb,k,UV4,up)};
-  // floor: asphalt with no paint (his lamps and shadow fall on it: uv is metres across and s along), a raised walk to each wall
-  const floor=(t,b,w)=>{for(let i=0;i<4;i++){const a=-w+i*w/2,c=a+w/2;ground(B(b,a,.03),B(b,c,.03),B(t,c,.03),B(t,a,.03),1,[[a,b],[c,b],[c,t],[a,t]])}};
-  for(let t=t0;t<t1;t+=4){const b=min(t1,t+4);setS(t);floor(t,b,K);
-   for(const e of [-1,1]){const a=e*K,c=e*W,lo=min(a,c),hi=max(a,c),o=e*(W+.3);
-    ground(B(b,lo,.16),B(b,hi,.16),B(t,hi,.16),B(t,lo,.16),10,[[lo,b],[hi,b],[hi,t],[lo,t]]);
-    q(B(t,a,.16),B(b,a,.16),B(b,a,.03),B(t,a,.03),[.3,.3,.31],5,[0,t*.4,.1,b*.4],mul(R,-e));
-    qs(B(t,c,Z),B(b,c,Z),B(b,c,.16),B(t,c,.16),inner,43,[t/4,Z/3.7,b/4,.04],1,3,mul(R,-e));
-    // outside: corrugated iron down to a dark beam, piles below, a pitched roof
-    q(B(t,o,Z+.3),B(b,o,Z+.3),B(b,o,-.5),B(t,o,-.5),tin,43,[t/4,(Z+.3)/3.7,b/4,-.5/3.7],mul(R,e));q(B(t,o+e*.05,-.5),B(b,o+e*.05,-.5),B(b,o+e*.05,-1.2),B(t,o+e*.05,-1.2),[.12,.1,.09],19,[0,0,4,1],mul(R,e));
-    q(B(t,0,Z+3.4),B(b,0,Z+3.4),B(b,e*(W+.8),Z+.1),B(t,e*(W+.8),Z+.1),[.2,.19,.18],21,[t*2,0,b*2,1],unit(add(mul(R,e*.4),up)))}
-   qs(B(t,-W,Z),B(b,-W,Z),B(b,W,Z),B(t,W,Z),dark,8,UV4,2,1,[0,0,-1]);
-   if(t%8===3)for(const e of [-1,1])post(B(t,e*W,SEA-1),B(t,e*W,-1.1),.3,wood,7,.3,16)}
-  // lamps down the middle, as many metres apart as in the drive's shed and in the same places from the cars
-  for(let t=4954;t>t0+4;t-=18){setS(t);const p=B(t,0,T+1.2);post(add(p,[0,0,.25]),B(t,0,Z),.012,iron,3);post(p,add(p,[0,0,.25]),.22,[2.4,1.6,.85],6,.28,7,true);light(add(p,[0,0,-.3]),mul(warm,1.5),7.5,{size:1.1,hc:[.5,.3,.12]})}
-  // both gables: two piers and a lintel round the opening, a pitched top, a lamp either side of the opening
-  for(const [ta,tb,e] of [[t0,t0+.7,-1],[t1-.7,t1,1]]){const tf=e<0?ta:tb;setS(ta);
-   slab(ta,tb,-G,-O,0,Z+.3,rust);slab(ta,tb,O,G,0,Z+.3,rust);slab(ta,tb,-O,O,T,Z+.3,rust);
-   for(let i=0;i<8;i++){const a=-G+i*G/4,c=a+G/4,y=x=>Z+.3+3.4*(1-abs(x)/G);for(const u of [ta,tb])q(B(u,a,y(a)),B(u,c,y(c)),B(u,c,Z+.3),B(u,a,Z+.3),rust,14,UV4,mul(F,u===tf?e:-e))}
-   for(const y of [-O-1.4,O+1.4]){const p=add(B(tf,y,T+.6),mul(F,e*.3));post(p,add(p,[0,0,.3]),.2,[2.2,1.6,.9],6,.2,7,true);light(add(p,mul(F,e*.5)),[1,.66,.32],5,{size:1.2,hc:[.5,.33,.16]})}}
-  // lamps along the outside toward the pier, and a high row of dim windows, so the shed reads from the race
-  for(let t=t0+20;t<t1-10;t+=6){setS(t);const o=-(W+.36);if((t-t0)%36===20){const p=B(t,o-.2,5.2);post(p,add(p,[0,0,.35]),.14,[2.2,1.5,.8],6,.14,7,true);light(B(t,o-1,5),[1.1,.7,.35],5.5,{size:1,hc:[.4,.26,.12]})}
-   if((t*7)%5<3)em(B(t,o,8.6),B(t+2.4,o,8.6),B(t+2.4,o,7.7),B(t,o,7.7),[.42,.27,.12])}
-  // the quay on to the shore: the same floor in the open, a kerb, lamps
-  for(let t=t1;t<t2;t+=4){const b=min(t2,t+4);setS(t);floor(t,b,W);
-   for(const e of [-1,1]){const c=e*W;q(B(t,c,.35),B(b,c,.35),B(b,c,SEA-.6),B(t,c,SEA-.6),conc,14,UV4,mul(R,e));q(B(t,c,.35),B(b,c,.35),B(b,c-e*.4,.35),B(t,c-e*.4,.35),conc,5,UV4,up)}
-   if((t-t1)%32===16)for(const e of [-1,1]){const p=B(t,e*(W-.6),0);post(p,add(p,[0,0,6.4]),.1,iron,6,.07);post(add(p,[0,0,6.4]),add(p,[0,0,6.75]),.2,[2.3,1.7,1],6,.22,7,true);light(add(p,[0,0,6.2]),warm,9,{size:1.6,hc:[.6,.4,.18]})}}
- }
+ // ---------- 10, 11. the plaza at the end of the Long Pier and the freight shed beside it ----------
+ // The drive to Siberia starts here, so both pages build them from one file, ../shared/longpier.js (continuity-joins, 23 Dec). The code is the
+ // same as stood here; lpAries gives it this page's kit and road.
+ function plaza(){LONGPIER.plaza(...lpAries(K))}
+ function freightShed(){LONGPIER.shed(...lpAries(K))}
  // ---------- far city, far shore ----------
  return()=>{sd2=9;[roadbed2,downtown,kessler,docks,shore,seawall,plaza,freightShed,()=>nsAriesDress(K),()=>nsLongPier(K)].forEach((f,i)=>{K.seed(1310+i*97);f()})}   // night-streets: dress.js
 }

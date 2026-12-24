@@ -34,8 +34,10 @@ vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0
  for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);if(i==NL-1&&r2>30.)continue;l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);if(i==NL-1)a*=smoothstep(30.,14.,r2);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);vec3 m_=mix(eye,w,.5);c+=vec3(.06,.16,.5)*.06*(1.-exp(-length(eye-w)*.12))*inr(m_.xy,vec4(${F3(-DX)},${F3(DY0)},${F3(DX)},${F3(DY1)}))*smoothstep(3.2,.6,m_.z);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
-uniform mat4 vp;uniform float tm;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
+uniform mat4 vp;uniform float tm,door;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
 void main(){w=a;n=b;uv=c;k=int(d+.5);
+ // siberia-exits: the street door's leaf (everything on it, between its frame posts) swings out on its hinge at x -.52 by door radians (DOOR, below)
+ if(door>0.&&a.y>${F3(CY+.03)}&&a.y<${F3(CY+.16)}&&abs(a.x)<.515&&a.z>${F3(LZ-.01)}&&a.z<${F3(LZ+2.065)}){float cs=cos(door),sn=sin(door);vec2 hg=vec2(-.52,${F3(CY)}),dd=w.xy-hg;w.xy=hg+vec2(dd.x*cs+dd.y*sn,dd.y*cs-dd.x*sn);n.xy=vec2(n.x*cs+n.y*sn,n.y*cs-n.x*sn);}
  // the plastic strips sway a little and part round the player
  if(k==36){float t=c.y*c.y,ph=floor(a.x*5.+.5)*1.7;vec2 e=a.xy-chars[0].xy;float nr=smoothstep(1.,.2,abs(e.x))*smoothstep(1.2,.1,abs(e.y))*step(chars[0].z,1.5);
   w.y+=t*(.03*sin(tm*1.3+ph)+.015*sin(tm*2.9+ph*1.3))+t*nr*.5*e.y/(abs(e.y)+.2);w.x+=t*nr*.3*e.x/(abs(e.x)+.12);w.z+=t*nr*.1;}
@@ -256,6 +258,10 @@ function leaveClub(){
 // Marcus's motorcycle, the red one nearest the roller door (scene.js, the bike bay; bikes.glsl paints it): Gemini rides it out of that door,
 // up the ramp to Kessler Street (../routes/kessler-street.js, the roller door at u 26 to 31), and back in by it
 const BIKE={x:-4.3,y:17.9,label:'Marcus\u2019s bike'};
+// siberia-exits: the street door. Shut on the way in; at 3:15 (going-home) it swings out as he comes up the steps, and the step ends with him in the
+// doorway, the street's light round him, so the last picture (held while Going Home loads) is the way out, open. DOOR.a: radians open, eased to DOOR.to
+const DOOR={a:0,to:0};
+function openDoor(){if(DOOR.to)return;DOOR.to=1;AREAS.push([-.42,CY-1.2,.42,-11.4,0]);const S=window.Sound13;if(S&&S.door&&!testing)S.door('open',{heavy:true})}
 const way=()=>outbound&&campaign.mission.step().id!=='going-home'?BIKE:outbound?START:GOAL;
 function byBikes(){
  Object.assign(player,{x:MARK[0],y:MARK[1],h:atan2(gemma.x-MARK[0],gemma.y-MARK[1]),vx:0,vy:0});
@@ -378,7 +384,7 @@ function talkToGuest(){
  const {id,actor}=t;
  if(id==='siberia-gemma'){
   bikeTalk(id).then(()=>{
-   campaign.flag('contact.gemma',1);campaign.mission.task('gemma');disperse(START);leaveClub();
+   campaign.flag('contact.gemma',1);campaign.mission.task('gemma');disperse(BIKE);leaveClub();   // siberia-exits: the camera turns toward the bike he is sent to (it turned to the front door, the wrong way)
   });
   return;
  }
@@ -393,6 +399,7 @@ function talkToGuest(){
 // what E does here; or a quiet word about somebody he has not met yet
 function guestHint(p){
  const S=campaign;
+ if(p.y>1)guestHint.inside=1;   // siberia-exits: he has been into the hall (the hint at the street door is for coming back to it)
  if(S.busy||ring)return '';
  const t=nearbyTalk(p);
  if(t){
@@ -400,6 +407,8 @@ function guestHint(p){
   return '<b>'+(S.input.device==='pad'?'A':'E')+'</b>'+label;
  }
  if(!outbound&&p.z<.65&&p.x>3.4&&p.y>5&&p.y<8.6&&!S.flag('talk.siberia-line'))return 'Someone is waiting upstairs';
+ // siberia-exits: back up at the street door, which only lets him out at 3:15 (going-home): say where he is meant to go instead
+ if(guestHint.inside&&p.y<START.y+2.2&&way()!==START)return outbound?'Not this way \u00b7 Gemini starts from the roller door, at Marcus\u2019s red bike':'Not yet \u00b7 Aria and Gemma are inside, by the bikes';
  return '';
 }
 let tipped='';
@@ -415,7 +424,8 @@ function campaignTick(p){
  if($('keys').textContent!==keys)$('keys').textContent=keys;
  $('goal').textContent=S.busy?'':(target===BIKE?BIKE.label:outbound?'Way out':GOAL.label)+' \u00b7 '+d.toFixed(0)+' m';
  if(S.busy||p.z>=1)return;
- if(target===BIKE?d<.9:outbound&&p.y<START.y+1.2){state='done';S.goal()}
+ if(target===BIKE){if(d<.9){state='done';S.goal()}}
+ else if(outbound){if(p.y<-9.1)openDoor();if(p.y<CY+.12&&DOOR.a>1.2){state='done';S.goal()}}   // siberia-exits: was at the top of the steps, in front of the shut door
 }
 function startCampaign(){
  const S=campaign;if(!S)return;
@@ -437,7 +447,7 @@ function startCampaign(){
   S.after(60000,()=>{if(!outbound)S.phone.receiveScript('charlie-did-you-ask')});
  }
 }
-function update(dt){clock+=dt;beat(dt);const p=player;sound(p);
+function update(dt){clock+=dt;beat(dt);const p=player;sound(p);DOOR.a+=(DOOR.to*1.75-DOOR.a)*ease(2.6,dt);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE&&!campaign?.mission.here?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
@@ -497,7 +507,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  const floorLight=1-.75*sin(PI*clamp((clock-lightsTouched)/2.5,0,1))**2;
  const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(l.bt?floorLight:1)*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-BEAT%1)**2-.35))],i*4);LC.set(l.c,i*3)});
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
- common(hallPr);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
+ common(hallPr);gl.uniform1f(hallPr.u.door,DOOR.a);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
  const put=k=>{setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);

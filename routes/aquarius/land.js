@@ -1,5 +1,8 @@
 // ---------- AQUARIUS: how the land lies, the trees, the edges of the road (from ../regents/land.js, laid on this road) ----------
-const table=(T,s)=>{let i=0;while(i<T.length-2&&s>T[i+1][0])i++;const a=T[i],b=T[i+1],q=clamp((s-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>mix(v,b[j+1],q))};
+// perf-joins (23 Dec): a long table whose keys only go up is searched by halves; it finds the same row as the walk from the start
+// (the first i with s <= T[i+1][0], else the last), so the answer is the same. Load spent 0.6 s walking SHOREPTS (203 rows) for waterD.
+const UP=new WeakMap(),isUp=T=>{let c=UP.get(T);if(!c||c[0]!==T.length){let u=true;for(let k=2;k<T.length;k++)if(!(T[k][0]>=T[k-1][0])){u=false;break}c=[T.length,u];UP.set(T,c)}return c[1]};
+const table=(T,s)=>{let i=0;if(T.length>16&&isUp(T)){let lo=1,hi=T.length-1;while(lo<hi){const m=(lo+hi)>>1;if(s>T[m][0])lo=m+1;else hi=m}i=lo-1}else while(i<T.length-2&&s>T[i+1][0])i++;const a=T[i],b=T[i+1],q=clamp((s-a[0])/(b[0]-a[0]));return a.slice(1).map((v,j)=>mix(v,b[j+1],q))};
 // the top of the mountain: the open ridge the road runs along before the summit. Uphill is towards it
 const RIDGE=[340,1060];
 // [left, right]: slope of the ground beside the road. Positive climbs away from it, negative falls. On the climb and the descent the side towards the ridge
@@ -42,12 +45,13 @@ let gNear=0,gS=0,zNear=0,gE=0;
 function ground(x,y){
  const ci=floor(x/GC),cj=floor(y/GC);let W=0,H=0,dn=1e9,zn=0,ln=0,en=0;
  for(let i=ci-3;i<=ci+3;i++)for(let j=cj-3;j<=cj+3;j++){const L=GS.get(i*4096+j);if(L)for(const p of L){
-  const dx=x-p[0],dy=y-p[1],d=hypot(dx,dy);if(d>130)continue;
+  const dx=x-p[0],dy=y-p[1];if(dx*dx+dy*dy>16910)continue;const d=hypot(dx,dy);if(d>130)continue;   // perf-joins: points surely past 130 m are passed over before hypot (16910 > 130² with room for rounding)
   const u=dx*p[3]+dy*p[4],t=sm(-.6,.6,u/(d+1)),sl=mix(p[5],p[6],t),e=max(0,d-9),h=p[2]+(sl>0?58*(1-exp(-e*sl/58)):-78*(1-exp(e*sl/78)));
   const w=1/((d*d+30)**2)*(1-sm(90,130,d)+1e-4);W+=w;H+=w*h;if(d<dn){dn=d;zn=p[2];ln=p[7];en=u}}}
- gNear=dn;gS=ln;zNear=zn;gE=en;const far=hill(x,y);if(!W)return far;
+ gNear=dn;gS=ln;zNear=zn;gE=en;if(!W)return hill(x,y);
  const lawn=ln<80||ln>A.village-30?.15:1;
- let h=mix(H/W+((vn(x*.045,y*.045)-.5)*8*sm(14,45,dn)+(vn(x*.19+9,y*.19)-.5)*1.8*sm(10,22,dn))*lawn,far,sm(62,128,dn));const q=x-shoreX(y);if(q<60)h=min(h,max(q*.42-1,-6));
+ // perf-joins: within 62 m of the road the mountain (hill) has no weight (sm(62,128,dn) is 0), so it is only worked out beyond that
+ let h=H/W+((vn(x*.045,y*.045)-.5)*8*sm(14,45,dn)+(vn(x*.19+9,y*.19)-.5)*1.8*sm(10,22,dn))*lawn;if(dn>62)h=mix(h,hill(x,y),sm(62,128,dn));const q=x-shoreX(y);if(q<60)h=min(h,max(q*.42-1,-6));
  // the yard and the lots round it lie level with the street; at the water's edge the land goes down under it (the quays' timber faces hide the bank)
  const fl=flatAt(x,y);if(fl!==null)h=mix(h,fl,sm(0,1,1-gFlat/22));
  {const wd=waterD(x,y);if(wd<14)h=min(h,WZ+max(wd*.55-1.6,-4))}

@@ -42,6 +42,7 @@ function nsKesslerDress(nb){
 function nsDress(){
  NSD_SHORE.lay(nsDriveApi(),'drive');
  nsWarehouses();nsStreets();nsSiberiaLife();
+ if(typeof scCity==='function')scCity();   // siberia-city: neon.js
 }
 // boxes in KESSLER's form ([kind,u0,u1,v0,v1,z0,z1,colour], u along, v in from the front) on a lot frame F; A maps u to F's a
 function nsBoxesOn(F,A,B){for(const [k,a,b,v0,v1,z0,z1,c] of B){const a0=min(A(a),A(b)),a1=max(A(a),A(b));if(k==='g')fglow(F,a0,a1,z0,z1,-v0+.005,c,7);else fbox(F,a0,a1,-v1,-v0,z0,z1,c,0)}}

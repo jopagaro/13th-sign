@@ -681,6 +681,12 @@ const dirPool=(e,s,dir)=>clamp(1-abs(e.s+e.dir*17-s-dir*17)/30);
 // this frame): mirrored about the road under the player into a half-size picture of their own, which the light pass below lays on the road round
 // each car, broken by the road's own wet patches. ROUTE.carMirror=false turns it off.
 let CARMIR=null,MIRON=false;
+// perf-joins (23 Dec): the clear colour is tracked, not read back. gl.getParameter(COLOR_CLEAR_VALUE) every frame made the
+// browser wait for the GPU to catch up (Chrome, Pisces: 6.4 s of every 8 s). Same colour restored, same picture.
+let CLEARC=null;
+function clearColorNow(){
+ if(!CLEARC){CLEARC=Array.from(gl.getParameter(gl.COLOR_CLEAR_VALUE));const cc=gl.clearColor.bind(gl);gl.clearColor=(r,g,b,a)=>{CLEARC[0]=r;CLEARC[1]=g;CLEARC[2]=b;CLEARC[3]=a;cc(r,g,b,a)}}
+ return CLEARC.slice()}
 function carMirror(F){
  const w=max(1,scene.width>>1),h=max(1,scene.height>>1);
  if(!CARMIR||CARMIR.w!==w||CARMIR.h!==h){
@@ -690,7 +696,7 @@ function carMirror(F){
   const d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);
   CARMIR={t,d,f,w,h}}
- const cc=gl.getParameter(gl.COLOR_CLEAR_VALUE),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
+ const cc=clearColorNow(),M=surface(F.s,F.x,0),n=[M[8],M[9],M[10]],p=[M[12],M[13],M[14]];
  gl.bindFramebuffer(gl.FRAMEBUFFER,CARMIR.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  mirrorFleet([...n,dot(n,p)]);
  gl.clearColor(cc[0],cc[1],cc[2],cc[3]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,scene.width,scene.height)}
