@@ -91,7 +91,7 @@ function offer(){
 async function comeOver(){const c=W.conrad,e=W.eli,d=hypot(c.s-e.s,c.x-e.x);if(d<2.4)return;const k=(d-1.7)/d;walkTo(c,[[c.s+(e.s-c.s)*k,c.x+(e.x-c.x)*k]],e);for(let i=0;i<80&&c.go;i++)await wait(100);c.aim=e}
 async function beat(id){
  const S=STORY&&STORY.S,e=W.eli,c=W.conrad;W.beat=id;
- if(id==='meet'){objective('Conrad \u00b7 by the barrier, in front of the gatehouse');c.aim=e;return}
+ if(id==='meet'){W.busy=false;objective('Conrad \u00b7 by the barrier, in front of the gatehouse');c.aim=e;return}   // chain-check: 'gdrive' (the Porsche at the Front Gates) set W.busy and nothing cleared it, so offer() never asked about Conrad
  if(id==='sign'){W.busy=true;e.aim=c;c.aim=e;
   await talk('sun-conrad-sign',{with:['ELI','CONRAD']});FORM.with='conrad';
   W.busy=false;e.aim=null;objective('Initial every page \u00b7 Conrad has the form');W.beat='form';return}

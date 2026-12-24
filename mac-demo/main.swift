@@ -160,7 +160,20 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
         check?.joining(old: web, new: view)
         view.load(URLRequest(url: url))
         // a page that never says it is ready is shown anyway
-        joinTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: false) { [weak self] _ in self?.finishJoin(reason: "timeout") }
+        armJoinTimer(30)
+    }
+
+    /// chain-check (24 Dec): at 30 s a page still loading (window.ready not true: Sagittarius after Taurus took ~35 s with both scenes in memory)
+    /// was crossfaded in black for seconds. Now the held picture stays up while the page is still loading, up to 90 s in all.
+    private func armJoinTimer(_ secs: TimeInterval) {
+        joinTimer = Timer.scheduledTimer(withTimeInterval: secs, repeats: false) { [weak self] _ in
+            guard let self, let view = self.next else { return }
+            if Date().timeIntervalSince(self.joinStarted) > 88 { self.finishJoin(reason: "timeout"); return }
+            view.evaluateJavaScript("window.ready===true") { result, _ in
+                guard self.next === view else { return }
+                if (result as? Bool) == true { self.finishJoin(reason: "timeout") } else { self.armJoinTimer(3) }
+            }
+        }
     }
 
     private func finishJoin(reason: String) {
