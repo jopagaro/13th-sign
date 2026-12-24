@@ -81,9 +81,10 @@ const NONE={I:{neck:[0,0,0]}};
 function wkDraw(t){
  if(W.ph==='drive'||!PEOPLE_ON.length)return;const air=[fogNow.far,...fogNow.c],feet=[];
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),e=sub(o,eye),d=hypot(...e);if(d>120||dot(e,fwd)<-2)continue;
-  const k=floor(p.s*2)+','+floor(p.x*2);if(p.lk!==k){p.lk=k;p.L=sixSides(add(o,[0,0,1.1])).map(v=>min(2.6,v*1.25+.03))}
+  const k=floor(p.s*2)+','+floor(p.x*2);if(p.lk!==k){p.lk=k;p.L=sixSides(add(o,[0,0,1.1])).map(v=>.9*litKnee(v*1.1+.03))}   // walkin-cast: rolled off as the folk are (life.js litKnee), not clipped at 2.6; a shade under them, as his khaki is the palest thing on the street
+  const kin=sm(WK.front+.4,WK.front-1.1,p.x),six=p.L.map((v,i)=>v*mix(1,[.72,.64,.54][i%3],kin));   // walkin-cast: in at the door the light on them goes down and warm, to the dim of siberia/'s first picture
   const M=mm(tr(o),rz(-(heading(p.s)+p.a))),mv=[];for(const c in p.w)if(p.w[c]>.01)mv.push([c,p.ph[c]||0,p.w[c]]);if(!mv.length)mv.push(['stand',0,1]);
-  ACT.stand(p,M,air,{d,near:7,six:p.L,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});
+  ACT.stand(p,M,air,{d,near:7,six,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});
   if(d<70&&!(p.lift>.05))feet.push([[o[0],o[1],o[2]+.013,0],[.44,0,0,.44]])}
  gl.bindVertexArray(null);if(feet.length)footShade(feet)}
 

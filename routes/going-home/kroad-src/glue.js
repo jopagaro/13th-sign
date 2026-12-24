@@ -17,7 +17,7 @@ const keepPt=(x,y)=>!KO||past(x,y)<KX.cut;
 // a point of the host's world: is it Keep Up's (on the bridge side of the join)?
 const kept=(x,y)=>{const p=toK([x,y,0]);return keepPt(p[0],p[1])};
 function KEEP(b,n){const out=new Float32Array(n);let m=0;
- for(let t=0;t<n;t+=27)if(keepPt((b[t]+b[t+9]+b[t+18])/3,(b[t+1]+b[t+10]+b[t+19])/3)){out.set(b.subarray(t,t+27),m);m+=27}
+ for(let t=0;t<n;t+=27)if(keepPt((b[t]+b[t+9]+b[t+18])/3,(b[t+1]+b[t+10]+b[t+19])/3)){for(let j=0;j<27;j++)out[m+j]=b[t+j];m+=27}   // kroad-speed: copied in place (a view per triangle was slow in WebKit)
  return out.subarray(0,m)}
 // Builds Keep Up's road exactly as ../keep-up/build.js does, as far as the join; the cars it parks go to the host (cars, in the host's world).
 const cars=[];

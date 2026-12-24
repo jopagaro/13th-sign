@@ -373,7 +373,7 @@ function q(A,B,C,D,col,k=0,uv=[0,0,1,1],cols){
 // sidewalks and the road from that list at each vertex.
 function light(p,c,r=1,o={}){
  if(PASS===0){
-  if(!o.glowOnly){const L={p,c:mul(c,o.i??1),r:o.reach??(4+r*2.2),st:o.st?1:0},key=floor(p[0]/40)+','+floor(p[1]/40);
+  if(!o.glowOnly){const L={p,c:mul(c,o.i??1),r:o.reach??(4+r*2.2),st:o.st?1:0,h:o.half||null},key=floor(p[0]/40)+','+floor(p[1]/40);
    lights.push(L);(lightGrid.get(key)||lightGrid.set(key,[]).get(key)).push(L)}
  }else if(!o.noGlow)allBeacons.push({s:curS,p,c,r,dyn:o.dyn,mv:LEAF})
 }
@@ -388,6 +388,7 @@ function shade(p,n,road=false){
    const dx=l.p[0]-p[0],dy=l.p[1]-p[1],dz=l.p[2]-p[2],r2=dx*dx+dy*dy+dz*dz,rr=l.r*l.r;
    if(r2>rr*16)continue;
    let f=1/(1+r2/rr);f*=f;
+   if(l.h){const d=(p[0]-l.h[0])*l.h[2]+(p[1]-l.h[1])*l.h[3];if(d<-.55)continue;f*=sm(-.55,-.08,d)}   // walkin-cast: a lamp outside a wall lights nothing behind it (o.half: [x, y, nx, ny], the wall's outward normal)
    if(n){const nd=(dx*n[0]+dy*n[1]+dz*n[2])/sqrt(r2+.01);f*=max(0,nd*.8+.2)}
    L[0]+=l.c[0]*f;L[1]+=l.c[1]*f;L[2]+=l.c[2]*f
   }

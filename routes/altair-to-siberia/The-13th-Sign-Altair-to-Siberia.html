@@ -6952,24 +6952,39 @@ const K=(()=>{
    for(const ch of L){a.set(ch.a,o);o+=ch.a.length;const [l,h]=box(ch);for(let j=0;j<3;j++){lo[j]=min(lo[j],l[j]);hi[j]=max(hi[j],h[j])}}
    const {a:_,c:__,rad:___,...opts}=L[0];keep.push({...opts,a,c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5})}
   raw.length=0;for(const ch of keep)raw.push(ch)}
+ // kroad-speed (24 Dec): the light bake, one chunk at a time, in a small function of its own (WebKit compiles it well; inside done() it ran 4x
+ // slower). The same lamps in the same order, from flat arrays: LP = x,y,z,R²,r,g,b per lamp, and the 32 m cells as one grid over the lamps'
+ // extent (lamp indices LI[CS[c]..CS[c+1]]). Same sums, same bytes as the Map of lamp objects it replaces
+ function bake(a,b,N,lit,G){
+  const {cell,i0,GW,GH,CS,LI,LP}=G;
+  for(let t=0;t<N;t+=3){
+   const o=t*9;let nx=(a[o+10]-a[o+1])*(a[o+20]-a[o+2])-(a[o+11]-a[o+2])*(a[o+19]-a[o+1]),ny=(a[o+11]-a[o+2])*(a[o+18]-a[o])-(a[o+9]-a[o])*(a[o+20]-a[o+2]),nz=(a[o+9]-a[o])*(a[o+19]-a[o+1])-(a[o+10]-a[o+1])*(a[o+18]-a[o]);
+   let nl=-1;
+   for(let i=o;i<o+27;i+=9){
+    let r=0,g=0,bl=0;
+    if(lit){const x=a[i],y=a[i+1],ci=floor(x/cell)-i0,cj=floor(y/cell)-G.j0;
+     if(ci>=0&&ci<GW&&cj>=0&&cj<GH){const c=ci*GH+cj,qe=CS[c+1];let q=CS[c];
+      if(q<qe){if(nl<0){nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl}const z=a[i+2];
+       for(;q<qe;q++){const L=LI[q]*7,dx=LP[L]-x,dy=LP[L+1]-y,dz=LP[L+2]-z,d2=dx*dx+dy*dy+dz*dz,R2=LP[L+3];if(d2<R2){let w=1-d2/R2;w*=w*(.3+.7*abs(nx*dx+ny*dy+nz*dz)/(sqrt(d2)+.01));r+=LP[L+4]*w;g+=LP[L+5]*w;bl+=LP[L+6]*w}}}}}
+    const z=i*4+32;b[z]=min(255,sqrt(r/3)*255);b[z+1]=min(255,sqrt(g/3)*255);b[z+2]=min(255,sqrt(bl/3)*255);b[z+3]=a[i+8]}
+  }}
  function done(o={}){
   put();if(o.merge)mergeRaw(o.merge);
   const cell=32,H=new Map();
   for(const l of lamps)for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++){const k=i*65536+j;H.has(k)||H.set(k,[]);H.get(k).push(l)}
+  const NL=lamps.length,LP=new Float64Array(NL*7);let i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;
+  for(let q=0;q<NL;q++){const l=lamps[q],o7=q*7;LP[o7]=l.p[0];LP[o7+1]=l.p[1];LP[o7+2]=l.p[2];LP[o7+3]=l.R*l.R;LP[o7+4]=l.c[0];LP[o7+5]=l.c[1];LP[o7+6]=l.c[2];
+   i0=min(i0,floor((l.p[0]-l.R)/cell));i1=max(i1,floor((l.p[0]+l.R)/cell));j0=min(j0,floor((l.p[1]-l.R)/cell));j1=max(j1,floor((l.p[1]+l.R)/cell))}
+  const GW=NL?i1-i0+1:0,GH=NL?j1-j0+1:0,CS=new Int32Array(GW*GH+1),cover=(l,fn)=>{for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++)fn((i-i0)*GH+j-j0)};
+  for(const l of lamps)cover(l,c=>CS[c+1]++);
+  for(let c=0;c<GW*GH;c++)CS[c+1]+=CS[c];
+  const LI=new Int32Array(CS[GW*GH]),fill=CS.slice(0,GW*GH);
+  for(let q=0;q<NL;q++)cover(lamps[q],c=>LI[fill[c]++]=q);
+  const G={cell,i0,j0,GW,GH,CS,LI,LP};
   const out=[];let quads=0;
   for(const ch of raw){
    const a=ch.a,N=a.length/9;quads+=N/6;
-   const f=new Float32Array(N*9),b=new Uint8Array(f.buffer);
-   for(let t=0;t<N;t+=3){
-    const o=t*9;let nx=(a[o+10]-a[o+1])*(a[o+20]-a[o+2])-(a[o+11]-a[o+2])*(a[o+19]-a[o+1]),ny=(a[o+11]-a[o+2])*(a[o+18]-a[o])-(a[o+9]-a[o])*(a[o+20]-a[o+2]),nz=(a[o+9]-a[o])*(a[o+19]-a[o+1])-(a[o+10]-a[o+1])*(a[o+18]-a[o]);
-    const nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
-    for(let i=o;i<o+27;i+=9){
-     for(let j=0;j<8;j++)f[i+j]=a[i+j];
-     let r=0,g=0,bl=0;
-     if(!ch.blend){const L=H.get(floor(a[i]/cell)*65536+floor(a[i+1]/cell));
-      if(L)for(const l of L){const dx=l.p[0]-a[i],dy=l.p[1]-a[i+1],dz=l.p[2]-a[i+2],d2=dx*dx+dy*dy+dz*dz,R2=l.R*l.R;if(d2<R2){let w=1-d2/R2;w*=w*(.3+.7*abs(nx*dx+ny*dy+nz*dz)/(sqrt(d2)+.01));r+=l.c[0]*w;g+=l.c[1]*w;bl+=l.c[2]*w}}}
-     const z=i*4+32;b[z]=min(255,sqrt(r/3)*255);b[z+1]=min(255,sqrt(g/3)*255);b[z+2]=min(255,sqrt(bl/3)*255);b[z+3]=a[i+8]}
-   }
+   const f=new Float32Array(N*9),b=new Uint8Array(f.buffer);f.set(a);bake(a,b,N,!ch.blend&&NL>0,G);
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(f);attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,3,gl.FLOAT,36,20);attr(3,4,gl.UNSIGNED_BYTE,36,32,true);gl.bindVertexArray(null);
    out.push({vao,n:N,c:ch.c,rad:ch.rad,blend:ch.blend,from:ch.from??-1e9,to:ch.to??1e9,far:ch.far,bay:ch.bay,flat:ch.flat});ch.a=null
   }
@@ -8724,8 +8739,9 @@ function rig(F,a,o={}){const t=o.c||[.6,.6,.58];fbox(F,a-1.25,a+1.25,.8,o.l??9.4
 // the ground under the backdrop is left out behind Siberia's two open doors, so the steps and the ramp can be seen going down
 const groundHoles=[];
 function siberiaDoor(){
- const K=KESSLER,fr_=K.front,D=DOOR,S_=u=>D+u,blueW=[.62,.82,1],BD=K.brick,CONC=[.3,.3,.31],DARK=[.05,.05,.055],h=fr_.h;
+ const K=KESSLER,fr_=K.front,D=DOOR,S_=u=>D+u,blueW=[.62,.82,1],BD=K.brick,CONC=[.3,.3,.31],WARM=[.34,.3,.26],DARK=[.05,.05,.055],h=fr_.h;
  const F=lot(-1,S_(fr_.from),S_(fr_.to)),L=F.len,A=u=>L*(u-fr_.from)/(fr_.to-fr_.from),c=A(fr_.door),[[r0,r1],[b0,b1]]=fr_.rollers;
+ const O=F.P(c,0,0),half=[O[0],O[1],F.n[0],F.n[1]];   // walkin-cast: the street's lamps stop at the brick front (world.js shade), so inside the door is lit by its own warm lamps, as siberia/ is
  groundHoles.length=0;groundHoles.push([S_(fr_.door-1.3),S_(fr_.door+1.3)],[S_(b0),S_(b1)]);
  // one long brick front without a window: a plinth, eight bays of piers with blind panels, a cornice; openings for the door and the bike door
  wall(F,0,A(b0),F.lo-.6,h,0,BD,0,3);wall(F,A(b1),c-1.2,F.lo-.6,h,0,BD,0,3);wall(F,c+1.2,L,F.lo-.6,h,0,BD,0,3);wall(F,c-1.2,c+1.2,2.95,h,0,BD,0,3);wall(F,A(b0),A(b1),3.8,h,0,BD,0,3);
@@ -8737,22 +8753,23 @@ function siberiaDoor(){
  for(const [a,dir] of [[0,-1],[L,1]])if(PASS)wallS(F,a,-30,0,F.lo-.6,h,dir,mul(BD,.7),0);if(PASS){fflat(F,0,L,-30,0,h,1,[.08,.08,.09],5);occ.push({s:[S_(fr_.from),S_(fr_.to)],c:[F.P(0,-.4,0),F.P(L,-.4,0),F.P(L,-30,0),F.P(0,-30,0)],top:F.zf+h})}
  for(const u of [-31,-19,4])fbox(F,A(u),A(u+3),-10,-6,h,h+1.8,[.2,.21,.22]);{const p=F.P(A(-8),-3,h+3.4);lpost(F.P(A(-8),-3,h+.2),p,.05,DARK,4);glowX(p,.16,[1.6,.12,.06]);light(p,[1,.1,.05],1.4,{glowOnly:1})}
  // the steel door stands open: a short concrete landing with a cold lamp over it, the leaf back against the right-hand wall, the steps going down
- fside(F,c-1.2,-6.6,0,-3.2,2.95,1,CONC,44,[0,0,2,1.2]);fside(F,c+1.2,-6.6,0,-3.2,2.95,-1,CONC,44,[0,0,2,1.2]);fflat(F,c-1.2,c+1.2,-6.6,0,2.95,-1,[.16,.165,.17]);
- fflat(F,c-1.2,c+1.2,-2.6,0,.01,1,[.26,.27,.29],18);fflat(F,c-1.6,c+1.6,0,1.5,.02,1,[.3,.31,.33],18);
+ fside(F,c-1.2,-6.6,0,-3.2,2.95,1,WARM,44,[0,0,2,1.2]);fside(F,c+1.2,-6.6,0,-3.2,2.95,-1,WARM,44,[0,0,2,1.2]);fflat(F,c-1.2,c+1.2,-6.6,0,2.95,-1,[.16,.165,.17]);
+ fflat(F,c-1.2,c+1.2,-2.6,0,.01,1,[.27,.26,.25],18);fflat(F,c-1.6,c+1.6,0,1.5,.02,1,[.3,.31,.33],18);
  for(let i=0;i<8;i++){const d0=-2.6-i*.5,z=-(i+1)*.36;fq(F,c-1.2,c+1.2,z,z+.36,d0,[.24,.25,.27]);fflat(F,c-1.2,c+1.2,d0-.5,d0,z,1,[.22,.23,.25],18)}
  fq(F,c-1.2,c+1.2,-3.2,2.95,-6.6,[.1,.105,.11],44,[0,0,1.2,3]);fglow(F,c-1.1,c+1.1,-3.1,-1.5,-6.55,[.16,.26,.6]);
- fbox(F,c-1.15,c-1.05,-2.95,-.65,0,2.9,[.2,.22,.25],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.05,c-.99,-2.9,-.7,z-.05,z+.05,[.3,.32,.35]);
+ fbox(F,c-1.15,c-1.05,-2.95,-.65,0,2.9,[.23,.22,.215],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.05,c-.99,-2.9,-.7,z-.05,z+.05,[.32,.31,.3]);   // walkin-cast: the open leaf a warm grey, as the club's walls by its lamp
  fbox(F,c-1.25,c-1.15,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c+1.15,c+1.25,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c-1.25,c+1.25,-.05,.05,2.95,3.05,[.18,.19,.2]);
  if(PASS)q(F.P(c-.5,-1.2,2.93),F.P(c+.5,-1.2,2.93),F.P(c+.5,-2,2.93),F.P(c-.5,-2,2.93),[1.5,1.8,2.1],7);
- light(F.P(c-.6,-1.6,2.3),[1,.6,.3],2,{i:3.0,reach:5.5,noGlow:1});fbox(F,c-1.05,c-.96,-1.85,-1.35,2.05,2.4,DARK);if(PASS)q(F.P(c-.95,-1.8,2.36),F.P(c-.95,-1.4,2.36),F.P(c-.95,-1.4,2.09),F.P(c-.95,-1.8,2.09),[2.6,1.5,.55],7);   // siberia-walkin (23 Dec): the lamp over the landing is the sodium bulkhead on the left-hand wall that siberia/ opens on (scene.js, 1.6 m in; here on the open leaf, which stands against that wall), so the step through the door is one picture; it was a cold lamp in the middle of the ceilinglight(F.P(c-.6,-.6,2.3),[1,.66,.36],1.6,{i:1.2,reach:4,noGlow:1});
- fbox(F,c+.98,c+1.2,-1.25,-.85,1,1.65,[.5,.04,.03]);fline(F,[[c+1.12,-.4,2.75],[c+1.12,-6.5,2.75]],.03,DARK,4);if(PASS)q(F.P(c+1.19,-.5,2.66),F.P(c+1.19,-1.05,2.66),F.P(c+1.19,-1.05,2.44),F.P(c+1.19,-.5,2.44),[.3,1.5,.6],7);light(F.P(c,.4,1.2),[.55,.75,1],1.6,{i:1.1,reach:5,noGlow:1});
+ light(F.P(c-.6,-1.6,2.3),[1,.6,.3],2,{i:3.0,reach:5.5,noGlow:1});fbox(F,c-1.05,c-.96,-1.85,-1.35,2.05,2.4,DARK);if(PASS)q(F.P(c-.95,-1.8,2.36),F.P(c-.95,-1.4,2.36),F.P(c-.95,-1.4,2.09),F.P(c-.95,-1.8,2.09),[2.6,1.5,.55],7);   // siberia-walkin (23 Dec): the lamp over the landing is the sodium bulkhead on the left-hand wall that siberia/ opens on (scene.js, 1.6 m in; here on the open leaf, which stands against that wall), so the step through the door is one picture; it was a cold lamp in the middle of the ceiling
+ light(F.P(c-.6,-.6,2.3),[1,.66,.36],1.6,{i:1.2,reach:4,noGlow:1});   // walkin-cast: this one had gone into the comment above
+ fbox(F,c+.98,c+1.2,-1.25,-.85,1,1.65,[.5,.04,.03]);fline(F,[[c+1.12,-.4,2.75],[c+1.12,-6.5,2.75]],.03,DARK,4);if(PASS)q(F.P(c+1.19,-.5,2.66),F.P(c+1.19,-1.05,2.66),F.P(c+1.19,-1.05,2.44),F.P(c+1.19,-.5,2.44),[.3,1.5,.6],7);light(F.P(c,.4,1.2),[.55,.75,1],1.6,{i:1.1,reach:5,noGlow:1,half});
  // its canopy and its one lamp
  fbox(F,c-.55,c+.55,0,1,3.25,3.5,DARK);fbox(F,c-.35,c+.35,0,.9,3.5,3.68,DARK);fbox(F,c-.06,c+.06,0,.3,3.68,3.9,[.16,.17,.18]);if(PASS)q(F.P(c-.45,.15,3.24),F.P(c+.45,.15,3.24),F.P(c+.45,.95,3.24),F.P(c-.45,.95,3.24),[1.7,2,2.4],7);fglow(F,c-.5,c+.5,3.22,3.3,1.01,[1.5,1.8,2.2]);
- light(F.P(c,1.9,3.1),blueW,3.4,{i:3.1,reach:8.5});light(F.P(c,4,2.4),blueW,2.4,{i:.8,reach:7,noGlow:1});
+ light(F.P(c,1.9,3.1),blueW,3.4,{i:3.1,reach:8.5,half});light(F.P(c,4,2.4),blueW,2.4,{i:.8,reach:7,noGlow:1,half});
  // the stencil: beside the door and big up the wall (the frost star and the name, as on the water tower)
  {const r_=SG.siberia,k=(r_[3]-r_[1])/(r_[2]-r_[0])*2;for(const [u0,u1,zc,col] of [[-4.5,-2.2,3.45,[.95,1.05,1.15]],[-23.4,-19,8.2,[.5,.56,.64]]]){const w=A(u1)-A(u0),hh=w*k;fglow(F,A(u0),A(u1),zc-hh/2,zc+hh/2,.05,col,6,r_)}}
- light(F.P(A(-21.2),3,7),blueW,2.2,{i:1.2,reach:9,noGlow:1});
- for(const [u,z] of [[20,9],[6,8],[-14,8.6],[-34,8.4]])light(F.P(A(u),5,z),[.3,.42,.78],3,{i:1.1,reach:13,noGlow:1});
+ light(F.P(A(-21.2),3,7),blueW,2.2,{i:1.2,reach:9,noGlow:1,half});
+ for(const [u,z] of [[20,9],[6,8],[-14,8.6],[-34,8.4]])light(F.P(A(u),5,z),[.3,.42,.78],3,{i:1.1,reach:13,noGlow:1,half});
  // drainpipes, the long pipe under the cornice, a meter box by the door
  for(const u of [8.5,-11,-35]){const a=A(u);fline(F,[[a,.5,.2],[a,.5,h-1]],.13,[.07,.075,.085],8);for(let z=1.2;z<h-1;z+=2.4)fbox(F,a-.1,a+.1,0,.5,z,z+.08,DARK)}
  fline(F,[[A(-35),.55,11],[A(r1),.55,11]],.3,[.11,.12,.135],10);for(let u=-34;u<r1;u+=4)fbox(F,A(u)-.08,A(u)+.08,0,.9,10.65,11.35,DARK);
@@ -10207,7 +10224,7 @@ function q(A,B,C,D,col,k=0,uv=[0,0,1,1],cols){
 // sidewalks and the road from that list at each vertex.
 function light(p,c,r=1,o={}){
  if(PASS===0){
-  if(!o.glowOnly){const L={p,c:mul(c,o.i??1),r:o.reach??(4+r*2.2),st:o.st?1:0},key=floor(p[0]/40)+','+floor(p[1]/40);
+  if(!o.glowOnly){const L={p,c:mul(c,o.i??1),r:o.reach??(4+r*2.2),st:o.st?1:0,h:o.half||null},key=floor(p[0]/40)+','+floor(p[1]/40);
    lights.push(L);(lightGrid.get(key)||lightGrid.set(key,[]).get(key)).push(L)}
  }else if(!o.noGlow)allBeacons.push({s:curS,p,c,r,dyn:o.dyn,mv:LEAF})
 }
@@ -10222,6 +10239,7 @@ function shade(p,n,road=false){
    const dx=l.p[0]-p[0],dy=l.p[1]-p[1],dz=l.p[2]-p[2],r2=dx*dx+dy*dy+dz*dz,rr=l.r*l.r;
    if(r2>rr*16)continue;
    let f=1/(1+r2/rr);f*=f;
+   if(l.h){const d=(p[0]-l.h[0])*l.h[2]+(p[1]-l.h[1])*l.h[3];if(d<-.55)continue;f*=sm(-.55,-.08,d)}   // walkin-cast: a lamp outside a wall lights nothing behind it (o.half: [x, y, nx, ny], the wall's outward normal)
    if(n){const nd=(dx*n[0]+dy*n[1]+dz*n[2])/sqrt(r2+.01);f*=max(0,nd*.8+.2)}
    L[0]+=l.c[0]*f;L[1]+=l.c[1]*f;L[2]+=l.c[2]*f
   }
@@ -10684,11 +10702,16 @@ function veraLamps(){const V=r.life&&r.life.vera;if(!V||!V.on)return [];return [
 const folk=[];
 const CAST=['m1','w2','m3','m2','w1','m5','m7','w3','m4','w5','m6','w4'];let castAt=0;
 const sixSides=p=>[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].flatMap(n=>shade(p,n));
+// walkin-cast (24 Dec): at Siberia (the block he walks, 45 m either way of its door) what lights a person rolls off above LK_A towards LK_M, so the people
+// there are lit as siberia/ lights them a moment later. Under the canopy the walls' light came to 3.4 and the queue and the man on the door went white as
+// statues (dark skin pale, navy and khaki white). Below LK_A nothing changes, and the rest of the drive keeps its people as they were
+const LK_A=.7,LK_M=1.05,litKnee=v=>v<=LK_A?v:LK_A+(LK_M-LK_A)*(1-exp(-(v-LK_A)/(LK_M-LK_A)));
+const sixLit=(p,s)=>{const k=1-sm(32,45,abs(s-DOOR));return sixSides(p).map(v=>mix(v,litKnee(v),k))};
 // somebody who stays: clip idle, stand, talk, sit or lean. yaw 0 looks along the road.
 function man(clip,s,x,yaw,who,o={}){if(PASS!==1)return;const w=typeof who==='string'?who:CAST[castAt++%CAST.length],seat=clip==='sit';
- folk.push({who:w,clip:{tell:'talk',talk:'talk',walk:'walk',sit:'sit'}[clip]||'stand',s,x,yaw,z:o.z??.16,ph:(s*7.31+x*3.7)%1,L:sixSides(at(s,x,seat?.8:1.1))})}
+ folk.push({who:w,clip:{tell:'talk',talk:'talk',walk:'walk',sit:'sit'}[clip]||'stand',s,x,yaw,z:o.z??.16,ph:(s*7.31+x*3.7)%1,L:sixLit(at(s,x,seat?.8:1.1),s)})}
 // somebody who walks: to and fro between two places on one pavement, with a moment's pause at each end. x(s) is the line they keep.
-function stroll(who,s0,s1,x,o={}){if(PASS!==1)return;const X=typeof x==='function'?x:()=>x,n=max(1,round((s1-s0)/3)),L=[];for(let i=0;i<=n;i++)L.push(sixSides(at(mix(s0,s1,i/n),X(mix(s0,s1,i/n)),1.1)));
+function stroll(who,s0,s1,x,o={}){if(PASS!==1)return;const X=typeof x==='function'?x:()=>x,n=max(1,round((s1-s0)/3)),L=[];for(let i=0;i<=n;i++)L.push(sixLit(at(mix(s0,s1,i/n),X(mix(s0,s1,i/n)),1.1),mix(s0,s1,i/n)));
  folk.push({who,clip:'walk',s0,s1,X,v:o.v||1.18,t0:o.t0||0,z:.16,walk:L,s:(s0+s1)/2,ph:0})}
 // who is out at one in the morning
 function passersBy(){
@@ -11759,9 +11782,10 @@ const NONE={I:{neck:[0,0,0]}};
 function wkDraw(t){
  if(W.ph==='drive'||!PEOPLE_ON.length)return;const air=[fogNow.far,...fogNow.c],feet=[];
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),e=sub(o,eye),d=hypot(...e);if(d>120||dot(e,fwd)<-2)continue;
-  const k=floor(p.s*2)+','+floor(p.x*2);if(p.lk!==k){p.lk=k;p.L=sixSides(add(o,[0,0,1.1])).map(v=>min(2.6,v*1.25+.03))}
+  const k=floor(p.s*2)+','+floor(p.x*2);if(p.lk!==k){p.lk=k;p.L=sixSides(add(o,[0,0,1.1])).map(v=>.9*litKnee(v*1.1+.03))}   // walkin-cast: rolled off as the folk are (life.js litKnee), not clipped at 2.6; a shade under them, as his khaki is the palest thing on the street
+  const kin=sm(WK.front+.4,WK.front-1.1,p.x),six=p.L.map((v,i)=>v*mix(1,[.72,.64,.54][i%3],kin));   // walkin-cast: in at the door the light on them goes down and warm, to the dim of siberia/'s first picture
   const M=mm(tr(o),rz(-(heading(p.s)+p.a))),mv=[];for(const c in p.w)if(p.w[c]>.01)mv.push([c,p.ph[c]||0,p.w[c]]);if(!mv.length)mv.push(['stand',0,1]);
-  ACT.stand(p,M,air,{d,near:7,six:p.L,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});
+  ACT.stand(p,M,air,{d,near:7,six,beam:[0,0,0,0],moves:mv,head:p.face,jaw:p.jaw,blink:p.blink});
   if(d<70&&!(p.lift>.05))feet.push([[o[0],o[1],o[2]+.013,0],[.44,0,0,.44]])}
  gl.bindVertexArray(null);if(feet.length)footShade(feet)}
 

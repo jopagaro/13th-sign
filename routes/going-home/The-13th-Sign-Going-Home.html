@@ -6954,24 +6954,39 @@ const K=(()=>{
    for(const ch of L){a.set(ch.a,o);o+=ch.a.length;const [l,h]=box(ch);for(let j=0;j<3;j++){lo[j]=min(lo[j],l[j]);hi[j]=max(hi[j],h[j])}}
    const {a:_,c:__,rad:___,...opts}=L[0];keep.push({...opts,a,c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5})}
   raw.length=0;for(const ch of keep)raw.push(ch)}
+ // kroad-speed (24 Dec): the light bake, one chunk at a time, in a small function of its own (WebKit compiles it well; inside done() it ran 4x
+ // slower). The same lamps in the same order, from flat arrays: LP = x,y,z,R²,r,g,b per lamp, and the 32 m cells as one grid over the lamps'
+ // extent (lamp indices LI[CS[c]..CS[c+1]]). Same sums, same bytes as the Map of lamp objects it replaces
+ function bake(a,b,N,lit,G){
+  const {cell,i0,GW,GH,CS,LI,LP}=G;
+  for(let t=0;t<N;t+=3){
+   const o=t*9;let nx=(a[o+10]-a[o+1])*(a[o+20]-a[o+2])-(a[o+11]-a[o+2])*(a[o+19]-a[o+1]),ny=(a[o+11]-a[o+2])*(a[o+18]-a[o])-(a[o+9]-a[o])*(a[o+20]-a[o+2]),nz=(a[o+9]-a[o])*(a[o+19]-a[o+1])-(a[o+10]-a[o+1])*(a[o+18]-a[o]);
+   let nl=-1;
+   for(let i=o;i<o+27;i+=9){
+    let r=0,g=0,bl=0;
+    if(lit){const x=a[i],y=a[i+1],ci=floor(x/cell)-i0,cj=floor(y/cell)-G.j0;
+     if(ci>=0&&ci<GW&&cj>=0&&cj<GH){const c=ci*GH+cj,qe=CS[c+1];let q=CS[c];
+      if(q<qe){if(nl<0){nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl}const z=a[i+2];
+       for(;q<qe;q++){const L=LI[q]*7,dx=LP[L]-x,dy=LP[L+1]-y,dz=LP[L+2]-z,d2=dx*dx+dy*dy+dz*dz,R2=LP[L+3];if(d2<R2){let w=1-d2/R2;w*=w*(.3+.7*abs(nx*dx+ny*dy+nz*dz)/(sqrt(d2)+.01));r+=LP[L+4]*w;g+=LP[L+5]*w;bl+=LP[L+6]*w}}}}}
+    const z=i*4+32;b[z]=min(255,sqrt(r/3)*255);b[z+1]=min(255,sqrt(g/3)*255);b[z+2]=min(255,sqrt(bl/3)*255);b[z+3]=a[i+8]}
+  }}
  function done(o={}){
   put();if(o.merge)mergeRaw(o.merge);
   const cell=32,H=new Map();
   for(const l of lamps)for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++){const k=i*65536+j;H.has(k)||H.set(k,[]);H.get(k).push(l)}
+  const NL=lamps.length,LP=new Float64Array(NL*7);let i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;
+  for(let q=0;q<NL;q++){const l=lamps[q],o7=q*7;LP[o7]=l.p[0];LP[o7+1]=l.p[1];LP[o7+2]=l.p[2];LP[o7+3]=l.R*l.R;LP[o7+4]=l.c[0];LP[o7+5]=l.c[1];LP[o7+6]=l.c[2];
+   i0=min(i0,floor((l.p[0]-l.R)/cell));i1=max(i1,floor((l.p[0]+l.R)/cell));j0=min(j0,floor((l.p[1]-l.R)/cell));j1=max(j1,floor((l.p[1]+l.R)/cell))}
+  const GW=NL?i1-i0+1:0,GH=NL?j1-j0+1:0,CS=new Int32Array(GW*GH+1),cover=(l,fn)=>{for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++)fn((i-i0)*GH+j-j0)};
+  for(const l of lamps)cover(l,c=>CS[c+1]++);
+  for(let c=0;c<GW*GH;c++)CS[c+1]+=CS[c];
+  const LI=new Int32Array(CS[GW*GH]),fill=CS.slice(0,GW*GH);
+  for(let q=0;q<NL;q++)cover(lamps[q],c=>LI[fill[c]++]=q);
+  const G={cell,i0,j0,GW,GH,CS,LI,LP};
   const out=[];let quads=0;
   for(const ch of raw){
    const a=ch.a,N=a.length/9;quads+=N/6;
-   const f=new Float32Array(N*9),b=new Uint8Array(f.buffer);
-   for(let t=0;t<N;t+=3){
-    const o=t*9;let nx=(a[o+10]-a[o+1])*(a[o+20]-a[o+2])-(a[o+11]-a[o+2])*(a[o+19]-a[o+1]),ny=(a[o+11]-a[o+2])*(a[o+18]-a[o])-(a[o+9]-a[o])*(a[o+20]-a[o+2]),nz=(a[o+9]-a[o])*(a[o+19]-a[o+1])-(a[o+10]-a[o+1])*(a[o+18]-a[o]);
-    const nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
-    for(let i=o;i<o+27;i+=9){
-     for(let j=0;j<8;j++)f[i+j]=a[i+j];
-     let r=0,g=0,bl=0;
-     if(!ch.blend){const L=H.get(floor(a[i]/cell)*65536+floor(a[i+1]/cell));
-      if(L)for(const l of L){const dx=l.p[0]-a[i],dy=l.p[1]-a[i+1],dz=l.p[2]-a[i+2],d2=dx*dx+dy*dy+dz*dz,R2=l.R*l.R;if(d2<R2){let w=1-d2/R2;w*=w*(.3+.7*abs(nx*dx+ny*dy+nz*dz)/(sqrt(d2)+.01));r+=l.c[0]*w;g+=l.c[1]*w;bl+=l.c[2]*w}}}
-     const z=i*4+32;b[z]=min(255,sqrt(r/3)*255);b[z+1]=min(255,sqrt(g/3)*255);b[z+2]=min(255,sqrt(bl/3)*255);b[z+3]=a[i+8]}
-   }
+   const f=new Float32Array(N*9),b=new Uint8Array(f.buffer);f.set(a);bake(a,b,N,!ch.blend&&NL>0,G);
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(f);attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,3,gl.FLOAT,36,20);attr(3,4,gl.UNSIGNED_BYTE,36,32,true);gl.bindVertexArray(null);
    out.push({vao,n:N,c:ch.c,rad:ch.rad,blend:ch.blend,from:ch.from??-1e9,to:ch.to??1e9,far:ch.far,bay:ch.bay,flat:ch.flat});ch.a=null
   }
@@ -7777,7 +7792,7 @@ const keepPt=(x,y)=>!KO||past(x,y)<KX.cut;
 // a point of the host's world: is it Keep Up's (on the bridge side of the join)?
 const kept=(x,y)=>{const p=toK([x,y,0]);return keepPt(p[0],p[1])};
 function KEEP(b,n){const out=new Float32Array(n);let m=0;
- for(let t=0;t<n;t+=27)if(keepPt((b[t]+b[t+9]+b[t+18])/3,(b[t+1]+b[t+10]+b[t+19])/3)){out.set(b.subarray(t,t+27),m);m+=27}
+ for(let t=0;t<n;t+=27)if(keepPt((b[t]+b[t+9]+b[t+18])/3,(b[t+1]+b[t+10]+b[t+19])/3)){for(let j=0;j<27;j++)out[m+j]=b[t+j];m+=27}   // kroad-speed: copied in place (a view per triangle was slow in WebKit)
  return out.subarray(0,m)}
 // Builds Keep Up's road exactly as ../keep-up/build.js does, as far as the join; the cars it parks go to the host (cars, in the host's world).
 const cars=[];

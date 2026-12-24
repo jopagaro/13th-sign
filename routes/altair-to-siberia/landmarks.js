@@ -575,8 +575,9 @@ function rig(F,a,o={}){const t=o.c||[.6,.6,.58];fbox(F,a-1.25,a+1.25,.8,o.l??9.4
 // the ground under the backdrop is left out behind Siberia's two open doors, so the steps and the ramp can be seen going down
 const groundHoles=[];
 function siberiaDoor(){
- const K=KESSLER,fr_=K.front,D=DOOR,S_=u=>D+u,blueW=[.62,.82,1],BD=K.brick,CONC=[.3,.3,.31],DARK=[.05,.05,.055],h=fr_.h;
+ const K=KESSLER,fr_=K.front,D=DOOR,S_=u=>D+u,blueW=[.62,.82,1],BD=K.brick,CONC=[.3,.3,.31],WARM=[.34,.3,.26],DARK=[.05,.05,.055],h=fr_.h;
  const F=lot(-1,S_(fr_.from),S_(fr_.to)),L=F.len,A=u=>L*(u-fr_.from)/(fr_.to-fr_.from),c=A(fr_.door),[[r0,r1],[b0,b1]]=fr_.rollers;
+ const O=F.P(c,0,0),half=[O[0],O[1],F.n[0],F.n[1]];   // walkin-cast: the street's lamps stop at the brick front (world.js shade), so inside the door is lit by its own warm lamps, as siberia/ is
  groundHoles.length=0;groundHoles.push([S_(fr_.door-1.3),S_(fr_.door+1.3)],[S_(b0),S_(b1)]);
  // one long brick front without a window: a plinth, eight bays of piers with blind panels, a cornice; openings for the door and the bike door
  wall(F,0,A(b0),F.lo-.6,h,0,BD,0,3);wall(F,A(b1),c-1.2,F.lo-.6,h,0,BD,0,3);wall(F,c+1.2,L,F.lo-.6,h,0,BD,0,3);wall(F,c-1.2,c+1.2,2.95,h,0,BD,0,3);wall(F,A(b0),A(b1),3.8,h,0,BD,0,3);
@@ -588,22 +589,23 @@ function siberiaDoor(){
  for(const [a,dir] of [[0,-1],[L,1]])if(PASS)wallS(F,a,-30,0,F.lo-.6,h,dir,mul(BD,.7),0);if(PASS){fflat(F,0,L,-30,0,h,1,[.08,.08,.09],5);occ.push({s:[S_(fr_.from),S_(fr_.to)],c:[F.P(0,-.4,0),F.P(L,-.4,0),F.P(L,-30,0),F.P(0,-30,0)],top:F.zf+h})}
  for(const u of [-31,-19,4])fbox(F,A(u),A(u+3),-10,-6,h,h+1.8,[.2,.21,.22]);{const p=F.P(A(-8),-3,h+3.4);lpost(F.P(A(-8),-3,h+.2),p,.05,DARK,4);glowX(p,.16,[1.6,.12,.06]);light(p,[1,.1,.05],1.4,{glowOnly:1})}
  // the steel door stands open: a short concrete landing with a cold lamp over it, the leaf back against the right-hand wall, the steps going down
- fside(F,c-1.2,-6.6,0,-3.2,2.95,1,CONC,44,[0,0,2,1.2]);fside(F,c+1.2,-6.6,0,-3.2,2.95,-1,CONC,44,[0,0,2,1.2]);fflat(F,c-1.2,c+1.2,-6.6,0,2.95,-1,[.16,.165,.17]);
- fflat(F,c-1.2,c+1.2,-2.6,0,.01,1,[.26,.27,.29],18);fflat(F,c-1.6,c+1.6,0,1.5,.02,1,[.3,.31,.33],18);
+ fside(F,c-1.2,-6.6,0,-3.2,2.95,1,WARM,44,[0,0,2,1.2]);fside(F,c+1.2,-6.6,0,-3.2,2.95,-1,WARM,44,[0,0,2,1.2]);fflat(F,c-1.2,c+1.2,-6.6,0,2.95,-1,[.16,.165,.17]);
+ fflat(F,c-1.2,c+1.2,-2.6,0,.01,1,[.27,.26,.25],18);fflat(F,c-1.6,c+1.6,0,1.5,.02,1,[.3,.31,.33],18);
  for(let i=0;i<8;i++){const d0=-2.6-i*.5,z=-(i+1)*.36;fq(F,c-1.2,c+1.2,z,z+.36,d0,[.24,.25,.27]);fflat(F,c-1.2,c+1.2,d0-.5,d0,z,1,[.22,.23,.25],18)}
  fq(F,c-1.2,c+1.2,-3.2,2.95,-6.6,[.1,.105,.11],44,[0,0,1.2,3]);fglow(F,c-1.1,c+1.1,-3.1,-1.5,-6.55,[.16,.26,.6]);
- fbox(F,c-1.15,c-1.05,-2.95,-.65,0,2.9,[.2,.22,.25],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.05,c-.99,-2.9,-.7,z-.05,z+.05,[.3,.32,.35]);
+ fbox(F,c-1.15,c-1.05,-2.95,-.65,0,2.9,[.23,.22,.215],8);for(const z of [.35,1.45,2.55])fbox(F,c-1.05,c-.99,-2.9,-.7,z-.05,z+.05,[.32,.31,.3]);   // walkin-cast: the open leaf a warm grey, as the club's walls by its lamp
  fbox(F,c-1.25,c-1.15,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c+1.15,c+1.25,-.05,.05,0,2.95,[.18,.19,.2]);fbox(F,c-1.25,c+1.25,-.05,.05,2.95,3.05,[.18,.19,.2]);
  if(PASS)q(F.P(c-.5,-1.2,2.93),F.P(c+.5,-1.2,2.93),F.P(c+.5,-2,2.93),F.P(c-.5,-2,2.93),[1.5,1.8,2.1],7);
- light(F.P(c-.6,-1.6,2.3),[1,.6,.3],2,{i:3.0,reach:5.5,noGlow:1});fbox(F,c-1.05,c-.96,-1.85,-1.35,2.05,2.4,DARK);if(PASS)q(F.P(c-.95,-1.8,2.36),F.P(c-.95,-1.4,2.36),F.P(c-.95,-1.4,2.09),F.P(c-.95,-1.8,2.09),[2.6,1.5,.55],7);   // siberia-walkin (23 Dec): the lamp over the landing is the sodium bulkhead on the left-hand wall that siberia/ opens on (scene.js, 1.6 m in; here on the open leaf, which stands against that wall), so the step through the door is one picture; it was a cold lamp in the middle of the ceilinglight(F.P(c-.6,-.6,2.3),[1,.66,.36],1.6,{i:1.2,reach:4,noGlow:1});
- fbox(F,c+.98,c+1.2,-1.25,-.85,1,1.65,[.5,.04,.03]);fline(F,[[c+1.12,-.4,2.75],[c+1.12,-6.5,2.75]],.03,DARK,4);if(PASS)q(F.P(c+1.19,-.5,2.66),F.P(c+1.19,-1.05,2.66),F.P(c+1.19,-1.05,2.44),F.P(c+1.19,-.5,2.44),[.3,1.5,.6],7);light(F.P(c,.4,1.2),[.55,.75,1],1.6,{i:1.1,reach:5,noGlow:1});
+ light(F.P(c-.6,-1.6,2.3),[1,.6,.3],2,{i:3.0,reach:5.5,noGlow:1});fbox(F,c-1.05,c-.96,-1.85,-1.35,2.05,2.4,DARK);if(PASS)q(F.P(c-.95,-1.8,2.36),F.P(c-.95,-1.4,2.36),F.P(c-.95,-1.4,2.09),F.P(c-.95,-1.8,2.09),[2.6,1.5,.55],7);   // siberia-walkin (23 Dec): the lamp over the landing is the sodium bulkhead on the left-hand wall that siberia/ opens on (scene.js, 1.6 m in; here on the open leaf, which stands against that wall), so the step through the door is one picture; it was a cold lamp in the middle of the ceiling
+ light(F.P(c-.6,-.6,2.3),[1,.66,.36],1.6,{i:1.2,reach:4,noGlow:1});   // walkin-cast: this one had gone into the comment above
+ fbox(F,c+.98,c+1.2,-1.25,-.85,1,1.65,[.5,.04,.03]);fline(F,[[c+1.12,-.4,2.75],[c+1.12,-6.5,2.75]],.03,DARK,4);if(PASS)q(F.P(c+1.19,-.5,2.66),F.P(c+1.19,-1.05,2.66),F.P(c+1.19,-1.05,2.44),F.P(c+1.19,-.5,2.44),[.3,1.5,.6],7);light(F.P(c,.4,1.2),[.55,.75,1],1.6,{i:1.1,reach:5,noGlow:1,half});
  // its canopy and its one lamp
  fbox(F,c-.55,c+.55,0,1,3.25,3.5,DARK);fbox(F,c-.35,c+.35,0,.9,3.5,3.68,DARK);fbox(F,c-.06,c+.06,0,.3,3.68,3.9,[.16,.17,.18]);if(PASS)q(F.P(c-.45,.15,3.24),F.P(c+.45,.15,3.24),F.P(c+.45,.95,3.24),F.P(c-.45,.95,3.24),[1.7,2,2.4],7);fglow(F,c-.5,c+.5,3.22,3.3,1.01,[1.5,1.8,2.2]);
- light(F.P(c,1.9,3.1),blueW,3.4,{i:3.1,reach:8.5});light(F.P(c,4,2.4),blueW,2.4,{i:.8,reach:7,noGlow:1});
+ light(F.P(c,1.9,3.1),blueW,3.4,{i:3.1,reach:8.5,half});light(F.P(c,4,2.4),blueW,2.4,{i:.8,reach:7,noGlow:1,half});
  // the stencil: beside the door and big up the wall (the frost star and the name, as on the water tower)
  {const r_=SG.siberia,k=(r_[3]-r_[1])/(r_[2]-r_[0])*2;for(const [u0,u1,zc,col] of [[-4.5,-2.2,3.45,[.95,1.05,1.15]],[-23.4,-19,8.2,[.5,.56,.64]]]){const w=A(u1)-A(u0),hh=w*k;fglow(F,A(u0),A(u1),zc-hh/2,zc+hh/2,.05,col,6,r_)}}
- light(F.P(A(-21.2),3,7),blueW,2.2,{i:1.2,reach:9,noGlow:1});
- for(const [u,z] of [[20,9],[6,8],[-14,8.6],[-34,8.4]])light(F.P(A(u),5,z),[.3,.42,.78],3,{i:1.1,reach:13,noGlow:1});
+ light(F.P(A(-21.2),3,7),blueW,2.2,{i:1.2,reach:9,noGlow:1,half});
+ for(const [u,z] of [[20,9],[6,8],[-14,8.6],[-34,8.4]])light(F.P(A(u),5,z),[.3,.42,.78],3,{i:1.1,reach:13,noGlow:1,half});
  // drainpipes, the long pipe under the cornice, a meter box by the door
  for(const u of [8.5,-11,-35]){const a=A(u);fline(F,[[a,.5,.2],[a,.5,h-1]],.13,[.07,.075,.085],8);for(let z=1.2;z<h-1;z+=2.4)fbox(F,a-.1,a+.1,0,.5,z,z+.08,DARK)}
  fline(F,[[A(-35),.55,11],[A(r1),.55,11]],.3,[.11,.12,.135],10);for(let u=-34;u<r1;u+=4)fbox(F,A(u)-.08,A(u)+.08,0,.9,10.65,11.35,DARK);

@@ -100,11 +100,16 @@ function veraLamps(){const V=r.life&&r.life.vera;if(!V||!V.on)return [];return [
 const folk=[];
 const CAST=['m1','w2','m3','m2','w1','m5','m7','w3','m4','w5','m6','w4'];let castAt=0;
 const sixSides=p=>[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].flatMap(n=>shade(p,n));
+// walkin-cast (24 Dec): at Siberia (the block he walks, 45 m either way of its door) what lights a person rolls off above LK_A towards LK_M, so the people
+// there are lit as siberia/ lights them a moment later. Under the canopy the walls' light came to 3.4 and the queue and the man on the door went white as
+// statues (dark skin pale, navy and khaki white). Below LK_A nothing changes, and the rest of the drive keeps its people as they were
+const LK_A=.7,LK_M=1.05,litKnee=v=>v<=LK_A?v:LK_A+(LK_M-LK_A)*(1-exp(-(v-LK_A)/(LK_M-LK_A)));
+const sixLit=(p,s)=>{const k=1-sm(32,45,abs(s-DOOR));return sixSides(p).map(v=>mix(v,litKnee(v),k))};
 // somebody who stays: clip idle, stand, talk, sit or lean. yaw 0 looks along the road.
 function man(clip,s,x,yaw,who,o={}){if(PASS!==1)return;const w=typeof who==='string'?who:CAST[castAt++%CAST.length],seat=clip==='sit';
- folk.push({who:w,clip:{tell:'talk',talk:'talk',walk:'walk',sit:'sit'}[clip]||'stand',s,x,yaw,z:o.z??.16,ph:(s*7.31+x*3.7)%1,L:sixSides(at(s,x,seat?.8:1.1))})}
+ folk.push({who:w,clip:{tell:'talk',talk:'talk',walk:'walk',sit:'sit'}[clip]||'stand',s,x,yaw,z:o.z??.16,ph:(s*7.31+x*3.7)%1,L:sixLit(at(s,x,seat?.8:1.1),s)})}
 // somebody who walks: to and fro between two places on one pavement, with a moment's pause at each end. x(s) is the line they keep.
-function stroll(who,s0,s1,x,o={}){if(PASS!==1)return;const X=typeof x==='function'?x:()=>x,n=max(1,round((s1-s0)/3)),L=[];for(let i=0;i<=n;i++)L.push(sixSides(at(mix(s0,s1,i/n),X(mix(s0,s1,i/n)),1.1)));
+function stroll(who,s0,s1,x,o={}){if(PASS!==1)return;const X=typeof x==='function'?x:()=>x,n=max(1,round((s1-s0)/3)),L=[];for(let i=0;i<=n;i++)L.push(sixLit(at(mix(s0,s1,i/n),X(mix(s0,s1,i/n)),1.1),mix(s0,s1,i/n)));
  folk.push({who,clip:'walk',s0,s1,X,v:o.v||1.18,t0:o.t0||0,z:.16,walk:L,s:(s0+s1)/2,ph:0})}
 // who is out at one in the morning
 function passersBy(){
