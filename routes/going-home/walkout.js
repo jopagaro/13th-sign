@@ -48,11 +48,19 @@ function faceStep(p,h,t){
  p.jaw=ease(p.jaw,0,16,h)}
 // what lights somebody, from six sides: the street's air and the lamps near them, as this road's walls are lit (world.js envPr), rolled off at the top
 const woKnee=v=>v<=.7?v:.7+.35*(1-exp(-(v-.7)/.35));
-function woSix(P){const inside=woInside(P),amb=inside?WOAIR:AMBC[0],o=[];
+function woSix(P,inside=woInside(P)){const amb=inside?WOAIR:AMBC[0],o=[];
  for(const n of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const moon=inside?.8+.2*n[2]:.62+.3*n[2]+.3*max(0,-.44*n[0]+.35*n[1]+.82*n[2]);let L=[amb[0]*moon,amb[1]*moon,amb[2]*moon];
   for(const b of beacons){if(!b.l)continue;const D=sub(b.p,P),r2=dot(D,D);if(r2>3600)continue;const l=mul(D,1/sqrt(r2)),a=b.l/(r2+9)*max(.06,dot(n,l)*.9+.1)*(inside&&!woInside(b.p)?sm(.2,WOK.open,WO.open)*.2:1);L=add(L,mul(b.c,a))}
-  o.push(...L.map(v=>woKnee(v*(inside?1.8:.62))))}
+  L=L.map(v=>woKnee(v*(inside?1.8:.62)));if(!inside){const y=.3*L[0]+.55*L[1]+.15*L[2];L=L.map(v=>mix(y,v,WOOUT[1])*WOOUT[0])}
+  o.push(...L.map((v,i)=>v*(inside?WOPPL[i]:1)))}
  return o}
+// continuity (24 Dec): behind the door people are lit as siberia/ lights them at 3:15 (its last picture: Eli's sweater reads black, his chinos a dim warm
+// stone, the man on the door's face in shadow); this page had them about three times as bright, so the sweater read navy. Measured on the join's pair.
+// On the street a little less and less blue (WOOUT: strength, colour kept), so the sweater stays the near-black it was inside; and over the threshold
+// the two lights are blended across a metre (woSix2), not switched, so he doesn't brighten in one step as he goes out
+const WOPPL=[.42,.32,.27],WOOUT=[.62,.45];
+function woSix2(P){const F=woFront(),d=sub(P,F.o),dep=dot(d,F.n),k=abs(dot(d,F.u))<LAND.w+.1?sm(-.6,.5,dep):0;
+ if(k>=1)return woSix(P,true);if(k<=0)return woSix(P,false);const a=woSix(P,true),b=woSix(P,false);return a.map((v,i)=>mix(b[i],v,k))}
 const NONE={I:{neck:[0,0,0]}};
 // inside Siberia's front (behind the steel door): its plane and its opening, in the world's metres; a lamp's halo is seen through the opening only
 const WOF={};function woFront(){if(!WOF.o){const o=at(SIB_DOOR,-11.8,0),i=at(SIB_DOOR,-12.8,0);WOF.o=o;WOF.n=unit(sub(i,o));WOF.u=unit(sub(at(SIB_DOOR+1,-11.8,0),o))}return WOF}
@@ -63,7 +71,7 @@ function woSeen(p){if(!woLive())return true;const E=woEye(),a=woInside(E),b=woIn
 function woPeople(){
  if(!PEOPLE_ON.length)return;const air=[FOGD[0][1],...FOGC[0]];
  for(const p of PEOPLE_ON){if(p.hide||!RIDER.who[p.model])continue;const o=posOf(p),e=sub(o,eye),d=hypot(...e);if(d>120||dot(e,fwd)<-2)continue;
-  const k=floor(p.s*2)+','+floor(p.x*2)+','+floor((p.lift||0)*4);if(p.lk!==k){p.lk=k;p.L=woSix(add(o,[0,0,1.1]))}
+  const k=floor(p.s*4)+','+floor(p.x*4)+','+floor((p.lift||0)*4)+','+round(WO.open*4);if(p.lk!==k){p.lk=k;p.L0=woSix2(add(o,[0,0,1.1]))}p.L=p.L?p.L.map((v,i)=>mix(v,p.L0[i],.12)):p.L0.slice();   // continuity: eased, not stepped every half metre
   const M=mm(tr(o),rz(-(heading(p.s)+p.a))),mvs=[];for(const c in p.w)if(p.w[c]>.01)mvs.push([c,p.ph[c]||0,p.w[c]]);if(!mvs.length)mvs.push(['stand',0,1]);
   (typeof ACT==='object'&&ACT?ACT:RIDER).stand(p,M,air,{d,near:7,six:p.L,beam:[0,0,0,0],moves:mvs,head:p.face,jaw:p.jaw,blink:p.blink})}
  gl.bindVertexArray(null)}
@@ -103,15 +111,17 @@ function rideStepPerson(p,h){const R=p.ride;if(R.until&&!R.until())h=0;R.t+=h;co
 // ----- Siberia's street door: the leaf, drawn every frame with this road's own surfaces (world.js envPr) so it can swing -----
 // siberia/scene.js: 1.04 by 2.06, on its hinge at x -.52, painted steel, a wired window lit from inside, a kick plate, the push bar on the inside
 let woLeafVao=null,woLeafBuf=null,woLeafN=0;
+// continuity (24 Dec): its paint as siberia/'s last picture shows it, a dark grey-blue (LAND.leaf, [.08,.13,.42], was twice as bright and far bluer)
+const WOLEAF=[.055,.065,.14];
 function woLeaf(){
  const a=WO.open,P0=at(SIB_DOOR,-11.8,0),hd=heading(SIB_DOOR),D=LAND.door,z0=LAND.z0,f=[],ho=.045,hu=-D.w;
  const p=(o,u,z)=>{const du=u-hu,dO=o-ho,o2=ho+dO*cos(a)-du*sin(a),u2=hu+du*cos(a)+dO*sin(a),R=-o2;return [P0[0]+R*cos(hd)+u2*sin(hd),P0[1]-R*sin(hd)+u2*cos(hd),P0[2]+z]};
  const q=(A,B,C,E,c,k=5)=>{for(const [w,u,v] of [[A,0,0],[B,1,0],[C,1,1],[A,0,0],[C,1,1],[E,0,1]])f.push(w[0],w[1],w[2],u,v,c[0],c[1],c[2],k)};
  const box=(o0,o1,u0,u1,za,zb,c,k=5)=>{for(const o of [o0,o1])q(p(o,u0,zb),p(o,u1,zb),p(o,u1,za),p(o,u0,za),c,k);for(const u of [u0,u1])q(p(o0,u,zb),p(o1,u,zb),p(o1,u,za),p(o0,u,za),c,k);q(p(o0,u0,zb),p(o1,u0,zb),p(o1,u1,zb),p(o0,u1,zb),c,k);q(p(o0,u0,za),p(o1,u0,za),p(o1,u1,za),p(o0,u1,za),c,k)};
  // its inside face blue (siberia/'s), seen from the street darker (the street's lamps light it as they would never light it)
- const G_=[.17,.18,.19],F_=woFront(),oc=WO.last?dot(sub(WO.last.pos,F_.o),F_.n):1,BL=lerp(LAND.leaf,[.03,.04,.09],sm(.3,-.4,oc));
+ const G_=[.17,.18,.19],F_=woFront(),oc=WO.last?dot(sub(WO.last.pos,F_.o),F_.n):1,BL=lerp(WOLEAF,[.02,.023,.034],sm(.5,.03,oc));   // continuity: done by the time the street's lamps light it (woInside, .03 in); from the street a dark grey steel (was [.03,.04,.09], which the lamp beside it lit a bright blue)
  box(.02,.07,-D.w,D.w,z0,z0+D.h,G_);q(p(.0705,-D.w,z0+D.h),p(.0705,D.w,z0+D.h),p(.0705,D.w,z0),p(.0705,-D.w,z0),BL);
- for(const o of [.0195,.0705])q(p(o,-.16,z0+1.76),p(o,.16,z0+1.76),p(o,.16,z0+1.42),p(o,-.16,z0+1.42),[.95,.58,.26],7);
+ for(const o of [.0195,.0705])q(p(o,-.16,z0+1.76),p(o,.16,z0+1.76),p(o,.16,z0+1.42),p(o,-.16,z0+1.42),lerp([.95,.58,.26],[.035,.038,.045],sm(.1,.9,a)),7);   // continuity: the wired window's glow goes as the leaf swings out (it hung on the open leaf in the street as an orange block)
  for(const o of [.018,.072])q(p(o,-.5,z0+.28),p(o,.5,z0+.28),p(o,.5,z0),p(o,-.5,z0),[.2,.21,.23],5);
  box(.07,.13,-.44,.44,z0+1.0,z0+1.04,[.32,.33,.35]);box(-.06,.02,.34,.42,z0+.98,z0+1.06,[.3,.31,.33]);
  if(!woLeafVao){woLeafVao=gl.createVertexArray();gl.bindVertexArray(woLeafVao);woLeafBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,woLeafBuf);gl.bufferData(gl.ARRAY_BUFFER,f.length*4,gl.DYNAMIC_DRAW);
@@ -188,7 +198,9 @@ const WOAIR=[.3,.27,.27];
 function woIndoors(on){const k=sm(.2,WOK.open,WO.open)*.2;
  if(on){WO.amb=AMBC[0].slice();AMBC[0]=lerp(WOAIR,WO.amb,k);WO.dim=[];for(const b of beacons)if(b.l&&abs(b.s-SIB_DOOR)<90&&!woInside(b.p)){WO.dim.push([b,b.l]);b.l*=k}}
  else{AMBC[0]=WO.amb;for(const [b,l] of WO.dim)b.l=l;WO.dim=null}}
-if(WO_KIT)drawEnvironment=(...a)=>{const IN=woLive()&&woInside(woEye());if(IN)woIndoors(1);try{WO_env0(...a)}finally{if(IN)woIndoors(0)}try{woLeaf();if(woLive())woPeople()}catch(e){if(!WO.err){WO.err=1;console.error('walkout',e)}}};
+// continuity (24 Dec): the leaf is drawn while the landing is still shut off from the street (it was drawn after, under the street's lamps at full: its
+// inside face flashed bright blue as it swung open towards them, about half a second, while siberia/'s stays the dark painted steel of its last picture)
+if(WO_KIT)drawEnvironment=(...a)=>{const IN=woLive()&&woInside(woEye());if(IN)woIndoors(1);try{WO_env0(...a);try{woLeaf()}catch(e){if(!WO.err){WO.err=1;console.error('walkout',e)}}}finally{if(IN)woIndoors(0)}try{if(woLive())woPeople()}catch(e){if(!WO.err){WO.err=1;console.error('walkout',e)}}};
 if(WO_KIT)parkedInView=()=>{const out=WO_park0();if(woLive()&&anyOpen(RDOOR)&&pts[10].model)doorsOf(out,pts[10].model,r.s,3);return out};
 if(WO_KIT)pose=(...a)=>{if(woLive())rigDoors();return WO_pose0(...a)};
 if(WO_KIT)theoAt=t=>{const o=woTheo();return o===undefined?WO_theo0(t):o};

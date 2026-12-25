@@ -13,7 +13,8 @@
  *   Races13.canLaunch() / whyNot() where the phone may start one (config.phoneLaunch: in free time, outside); comeBack(step) puts him back
  *
  * Saved flags: rm.<id>.tries, rm.<id>.wins, best.<id> (best race time, story runs count), tt.<id> (best trial time), tt.<id>.medal
- * (1 bronze, 2 silver, 3 gold), tt.<id>.par (the gold time, from the road's length the first time it is driven).
+ * (1 bronze, 2 silver, 3 gold), tt.<id>.par (the gold time, from the road's length the first time it is driven), tt.<id>.pv (2: a car's par from
+ * the real cornering; race-difficulty 25 Dec). Medals: gold = par, silver and bronze x1.03, x1.08 for a car, x1.07, x1.15 for a bike.
  *
  * On a race page (last in files.txt, after the road's ROUTE and before race.js runs) with #play= in the address it sets the page up:
  * racing's window.RACE_MODES.rematch/trial(ROUTE) if racing defines it, otherwise a fallback (rematch: the story field a little quicker,
@@ -25,29 +26,32 @@
   if (root.Races13) return;
 
   // id: the story step; m: its day; rival: who is raced; with: their phone contact; ride: the player's car or bike; page: from the game's root;
-  // len: metres, roughly (the menus only); par: the gold time, s (the road at its opponents' clean pace plus a standing start, measured headless 24 Dec;
+  // len: metres, roughly (the menus only); par: the gold time, s (cars: race.js AIK.trialPar, the real cornering, as the packed page measures it, race-difficulty 25 Dec; bikes:
+  // the road at its opponents' clean pace plus a standing start, measured headless 24 Dec;
   // a race page measures it again and keeps it in tt.<id>.par), or vpar, a clean average in m/s, where not measured yet; purse: the rival's side bet (spec §9.1), paid once, on the first rematch won
   const LIST = [
-    { id: 'keep-up', m: 'friday', title: 'Keep Up', rival: 'Vera', with: 'vera', ride: 'car', where: 'The Lodge Gate to Altair', when: 'Friday night', page: 'routes/keep-up/The-13th-Sign-Keep-Up.html', len: 9530, par: 181.5, purse: 0 },
-    { id: 'aries', m: 'friday', title: 'Aries', rival: 'Aria', with: 'aria', ride: 'car', where: 'The waterfront', when: 'Friday night', page: 'routes/aries/The-13th-Sign-Aries.html', len: 5130, par: 92.1, purse: 100 },
+    { id: 'keep-up', m: 'friday', title: 'Keep Up', rival: 'Vera', with: 'vera', ride: 'car', where: 'The Lodge Gate to Altair', when: 'Friday night', page: 'routes/keep-up/The-13th-Sign-Keep-Up.html', len: 9530, par: 161.6, purse: 0 },
+    { id: 'aries', m: 'friday', title: 'Aries', rival: 'Aria', with: 'aria', ride: 'car', where: 'The waterfront', when: 'Friday night', page: 'routes/aries/The-13th-Sign-Aries.html', len: 5130, par: 87.2, purse: 100 },
     { id: 'gemini', m: 'friday', title: 'Gemini', rival: 'Gemma', with: 'gemma', ride: 'bike', where: 'The docks', when: 'Friday night', page: 'routes/gemini/The-13th-Sign-Gemini.html', len: 4030, par: 89.2, purse: 100 },
-    { id: 'race-home', m: 'friday', title: 'The Race Home', rival: 'Theo', with: 'theo', ride: 'car', where: 'Kessler Street to the Lodge Gate', when: 'Friday night', page: 'routes/going-home/The-13th-Sign-Going-Home.html', len: 7400, par: 148.5, purse: 20 },
-    { id: 'regents', m: 'saturday', title: 'The Regents', rival: 'Tripp', with: 'tripp', ride: 'car', where: 'The bay road to Ellery Cove', when: 'Saturday', page: 'routes/regents/The-13th-Sign-The-Regents.html', len: 4994, par: 108.3, purse: 200 },
-    { id: 'cancer', m: 'saturday', title: 'Cancer', rival: 'Coralie', with: 'coralie', ride: 'car', where: 'Round the lighthouse', when: 'Saturday', page: 'routes/cancer/The-13th-Sign-Cancer.html', len: 4340, par: 94, purse: 50 },
-    { id: 'taurus', m: 'saturday', title: 'Taurus', rival: 'Grant', with: 'grant', ride: 'car', where: 'One lap of the vines', when: 'Saturday', page: 'routes/taurus/The-13th-Sign-Taurus.html', len: 3300, par: 65.5, purse: 0 },
-    { id: 'sagittarius', m: 'saturday', title: 'Sagittarius', rival: 'Alexander', with: 'alexander', ride: 'car', where: 'The coast highway', when: 'Saturday', page: 'routes/sagittarius/The-13th-Sign-Sagittarius.html', len: 9960, par: 195.8, purse: 300 },
-    { id: 'libra-race', m: 'saturday', title: 'Libra', rival: 'Bianca', with: 'bianca', ride: 'car', where: 'Beaumont Street to Orpheus', when: 'Saturday night', page: 'routes/libra/The-13th-Sign-Libra.html', len: 7150, par: 146, purse: 250 },
+    { id: 'race-home', m: 'friday', title: 'The Race Home', rival: 'Theo', with: 'theo', ride: 'car', where: 'Kessler Street to the Lodge Gate', when: 'Friday night', page: 'routes/going-home/The-13th-Sign-Going-Home.html', len: 7400, par: 139.2, purse: 20 },
+    { id: 'regents', m: 'saturday', title: 'The Regents', rival: 'Tripp', with: 'tripp', ride: 'car', where: 'The bay road to Ellery Cove', when: 'Saturday', page: 'routes/regents/The-13th-Sign-The-Regents.html', len: 4994, par: 90.9, purse: 200 },
+    { id: 'cancer', m: 'saturday', title: 'Cancer', rival: 'Coralie', with: 'coralie', ride: 'car', where: 'Round the lighthouse', when: 'Saturday', page: 'routes/cancer/The-13th-Sign-Cancer.html', len: 4340, par: 79.1, purse: 50 },
+    { id: 'taurus', m: 'saturday', title: 'Taurus', rival: 'Grant', with: 'grant', ride: 'car', where: 'One lap of the vines', when: 'Saturday', page: 'routes/taurus/The-13th-Sign-Taurus.html', len: 3300, par: 55.4, purse: 0 },
+    { id: 'sagittarius', m: 'saturday', title: 'Sagittarius', rival: 'Alexander', with: 'alexander', ride: 'car', where: 'The coast highway', when: 'Saturday', page: 'routes/sagittarius/The-13th-Sign-Sagittarius.html', len: 9960, par: 176.0, purse: 300 },
+    { id: 'libra-race', m: 'saturday', title: 'Libra', rival: 'Bianca', with: 'bianca', ride: 'car', where: 'Beaumont Street to Orpheus', when: 'Saturday night', page: 'routes/libra/The-13th-Sign-Libra.html', len: 7150, par: 155.6, purse: 250 },
     { id: 'scorpio', m: 'saturday', title: 'Scorpio', rival: 'Scarlett', with: 'scarlett', ride: 'bike', where: 'The tunnel and the docks', when: 'Saturday night', page: 'routes/scorpio/The-13th-Sign-Scorpio.html', len: 5200, par: 95.7, purse: 0 },
-    { id: 'leo', m: 'saturday', title: 'Leo', rival: 'Leo', with: 'leo', ride: 'car', where: 'Over the bridge and back', when: 'Saturday night', page: 'routes/leo/The-13th-Sign-Leo.html', len: 7990, vpar: 46, purse: 500 },
-    { id: 'virgo', m: 'saturday', title: 'Virgo', rival: 'Vera', with: 'vera', ride: 'car', where: 'Marlowe Street to the Lodge Gate', when: 'Saturday night', page: 'routes/virgo/The-13th-Sign-Virgo.html', len: 9050, vpar: 46, purse: 0 },
+    { id: 'leo', m: 'saturday', title: 'Leo', rival: 'Leo', with: 'leo', ride: 'car', where: 'Over the bridge and back', when: 'Saturday night', page: 'routes/leo/The-13th-Sign-Leo.html', len: 7990, par: 148.7, purse: 500 },
+    { id: 'virgo', m: 'saturday', title: 'Virgo', rival: 'Vera', with: 'vera', ride: 'car', where: 'Marlowe Street to the Lodge Gate', when: 'Saturday night', page: 'routes/virgo/The-13th-Sign-Virgo.html', len: 9050, par: 169.4, purse: 0 },
     { id: 'aquarius', m: 'sunday', title: 'Aquarius', rival: 'Naomi', with: 'naomi', ride: 'bike', where: 'Up the mountain', when: 'Sunday', page: 'routes/aquarius/The-13th-Sign-Aquarius.html', len: 7800, par: 85.2, purse: 200 },
-    { id: 'rivalry', m: 'sunday', title: 'The Rivalry', rival: 'The Regents', with: 'tripp', ride: 'car', where: 'The bay road to the Front Gates', when: 'Sunday', page: 'routes/rivalry/The-13th-Sign-Rivalry.html', len: 4922, par: 101.9, purse: 300 },
-    { id: 'capricorn', m: 'sunday', title: 'Capricorn', rival: 'Conrad', with: 'conrad', ride: 'car', where: 'Thirty-one corners', when: 'Sunday', page: 'routes/capricorn/The-13th-Sign-Capricorn.html', len: 7240, par: 107.2, purse: 0 },
-    { id: 'long-way-home', m: 'sunday', title: 'The Long Way Home', rival: 'Marina', with: 'marina', ride: 'car', where: 'Night to sunrise', when: 'Monday, early', page: 'routes/pisces/The-13th-Sign-Pisces.html', len: 6018, par: 411.1, purse: 0, after: true }
+    { id: 'rivalry', m: 'sunday', title: 'The Rivalry', rival: 'The Regents', with: 'tripp', ride: 'car', where: 'The bay road to the Front Gates', when: 'Sunday', page: 'routes/rivalry/The-13th-Sign-Rivalry.html', len: 4922, par: 88.6, purse: 300 },
+    { id: 'capricorn', m: 'sunday', title: 'Capricorn', rival: 'Conrad', with: 'conrad', ride: 'car', where: 'Thirty-one corners', when: 'Sunday', page: 'routes/capricorn/The-13th-Sign-Capricorn.html', len: 7240, par: 112.7, purse: 0 },
+    { id: 'long-way-home', m: 'sunday', title: 'The Long Way Home', rival: 'Marina', with: 'marina', ride: 'car', where: 'Night to sunrise', when: 'Monday, early', page: 'routes/pisces/The-13th-Sign-Pisces.html', len: 6018, par: 366.3, purse: 0, after: true }
   ];
   const BY = {}; LIST.forEach(r => { BY[r.id] = r; });
   const MEDAL = [null, 'Bronze', 'Silver', 'Gold'];
-  const K = [1, 1.07, 1.15];          // gold, silver, bronze: the clean time, then 7% and 15% over it
+  const K = [1, 1.07, 1.15];          // gold, silver, bronze: the clean time, then 7% and 15% over it (bikes)
+  const KC = [1, 1.03, 1.08];         // race-difficulty: a car's: a clean drive of the real car is about silver, its cleanest about gold (race.js trialPar)
+  const PV = 2;                       // tt.<id>.pv: pars stored before the cars' real cornering (pv missing) are not read for a car
 
   // where the phone may start a rematch (the lead, 24 Dec): 'window' = only in a Play13 free-time window, outside on the quad, and he comes
   // back to the same place and clock (opening/economy.js) | 'menu' (PLAY.html only) | 'onfoot' (any on-foot step outside the reveal's rooms) | 'always'
@@ -65,8 +69,8 @@
     return f(id + '.won') !== undefined || num(f(id + '.time')) !== null;
   }
   const unlocked = () => LIST.filter(r => raced(r.id));
-  function par(id) { const r = BY[id]; const p = num(f('tt.' + id + '.par')); return p || (r ? r.par || Math.round(r.len / r.vpar) : 0); }
-  function medals(id) { const p = par(id); return K.map(k => Math.round(p * k * 10) / 10); }
+  function par(id) { const r = BY[id]; const old = r && r.ride === 'car' && num(f('tt.' + id + '.pv')) !== PV, p = old ? null : num(f('tt.' + id + '.par')); return p || (r ? r.par || Math.round(r.len / r.vpar) : 0); }
+  function medals(id) { const p = par(id), r = BY[id]; return (r && r.ride === 'car' ? KC : K).map(k => Math.round(p * k * 10) / 10); }
   function record(id) {
     const story = num(f(id + '.time')), best = num(f('best.' + id)), trial = num(f('tt.' + id));
     return { best: best !== null ? best : story, story, trial, medal: num(f('tt.' + id + '.medal')) || 0, par: par(id), medals: medals(id),
@@ -165,7 +169,7 @@
     const out = { purse: 0, medal: 0, best: false, play: res.play };
     const t = num(res.time);
     if (res.play === 'trial') {
-      if (res.par) f('tt.' + r.id + '.par', Math.round(res.par * 10) / 10);
+      if (res.par) { f('tt.' + r.id + '.par', Math.round(res.par * 10) / 10); f('tt.' + r.id + '.pv', PV); }
       if (res.won && t) {
         const [g, sv, b] = medals(r.id); out.medal = t <= g ? 3 : t <= sv ? 2 : t <= b ? 1 : 0;
         const old = num(f('tt.' + r.id)); if (old === null || t < old) { f('tt.' + r.id, Math.round(t * 100) / 100); out.best = true; }
@@ -239,15 +243,16 @@
   if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 
   // the gold time: the road driven at the opponents' own clean pace (race.js roadPace, pace 1, Vera's), plus a standing start
-  function cleanPar() { try { if (typeof roadPace !== 'function' || typeof finish !== 'number') return 0; let t = 2.5; for (let s = 0; s < finish; s += 5) t += 5 / Math.max(12, roadPace(s)); return Math.round(t * 10) / 10; } catch (e) { return 0; } }
+  // race-difficulty: a car's from race.js (AIK.trialPar, the real cornering) where the page has it, as its trial will measure it
+  function cleanPar() { try { if (race.ride === 'car' && typeof AIK === 'object' && AIK && typeof AIK.trialPar === 'function') return Math.round(AIK.trialPar() * 10) / 10; if (typeof roadPace !== 'function' || typeof finish !== 'number') return 0; let t = 2.5; for (let s = 0; s < finish; s += 5) t += 5 / Math.max(12, roadPace(s)); return Math.round(t * 10) / 10; } catch (e) { return 0; } }
   let parSet = false;
   let slipEl = null, shown = 0;
   const step0 = raceStep;
   raceStep = function (q, h, a) {
     step0.apply(this, arguments);
     if (!q) return;
-    if (typeof RT === 'object' && RT && +RT.par > 0) { if (f('tt.' + race.id + '.par') !== +RT.par) f('tt.' + race.id + '.par', +RT.par); parSet = true; }   // racing's par (a trial)
-    else if (!parSet) { parSet = true; if (!f('tt.' + race.id + '.par')) { const p = cleanPar(); if (p) f('tt.' + race.id + '.par', p); } }
+    if (typeof RT === 'object' && RT && +RT.par > 0) { if (f('tt.' + race.id + '.par') !== +RT.par) f('tt.' + race.id + '.par', +RT.par); if (f('tt.' + race.id + '.pv') !== PV) f('tt.' + race.id + '.pv', PV); parSet = true; }   // racing's par (a trial)
+    else if (!parSet) { parSet = true; if (!f('tt.' + race.id + '.par') || race.ride === 'car' && f('tt.' + race.id + '.pv') !== PV) { const p = cleanPar(); if (p) { f('tt.' + race.id + '.par', p); if (race.ride === 'car' && typeof AIK === 'object') f('tt.' + race.id + '.pv', PV); } } }
     if (!q.end) { q.rmDone = 0; return; }
     if (q.rmDone) return; q.rmDone = 1;
     let par_ = 0; try { par_ = typeof RT === 'object' && RT.par ? RT.par : cleanPar(); } catch (e) { par_ = 0; }

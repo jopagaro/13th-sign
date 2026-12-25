@@ -274,7 +274,7 @@ def beaumont(M,n,out=R/'beaumont/cast'):
         I=json.loads((out/(s+'.json')).read_text())
         if 'traywalk' in I['clips']:
             g=Glb(Path(M)/(n['GrantSterling_Night']+'.glb'));rig=Rig(g,float(g.rest[g.jn.index('Head')][1]/HEAD_AT));I['dist']['traywalk']=round(stride(rig,[np.fromfile(out/(s+'.anim'),'<f4').reshape(-1,I['bones'],3,4)],I['clips'],'traywalk'),3);(out/(s+'.json')).write_text(json.dumps(I,separators=(',',':')))
-# ---- Elysium (Sunday 8 PM, Bianca's birthday): everybody in their own evening clothes, the Night looks; f the women, m the men, e Eli in his own (Eli_Night)
+# ---- Elysium (Sunday 8 PM, Bianca's birthday): everybody in their own evening clothes, the Night looks; f the women, m the men, e Eli in his own: what he put on for Conrad (eli-look: Eli_Day, as all Sunday on the roads; writing/sunday/README.md)
 @place
 def elysium(M,n,out=R/'elysium/cast'):
     """../elysium: the friends, the twelve, the Regents, Imogen at the curtain, Nell, the valet and the staff. Extras: tumbler, flute, plate (standing), knee (a plate held on the knee, seated)"""
@@ -298,17 +298,17 @@ def elysium(M,n,out=R/'elysium/cast'):
                      _odell='OdellCrane_Signature:head hair',_louis='LouisCastellane_Signature:head hair',_nico='NicoAlbrecht_Signature:head hair',_park='ParkerYates_Signature:head hair',_max='MaxBrandt_Signature:head hair',_adrian='AdrianLeung_Signature:head hair'),
           mixed={'valet':mix('B','_louis','_nico',sweater=[.5,.05,.07]),'waiter1':mix('_leo','B',sweater=WHITE),'waiter2':mix('_leo','_odell',sweater=WHITE),
                  'm_navy':mix('T','_louis','_park',sweater=[.7,.85,1.7],trousers=[.12,.13,.18]),'m_white':mix('A','_adrian','_park',hair=[.45,.4,.4],trousers=BLK),'m_charcoal':mix('T','_max',trousers=[.12,.12,.14])})
-    forge(M,out/'e',{'eli':n['Eli_Night']},OLDM+[(BM/'m.json',BM/'m.anim')],only('idle','walk'),['sittalk'],key='e',
+    forge(M,out/'e',{'eli':n['Eli_Day']},OLDM+[(BM/'m.json',BM/'m.anim')],only('idle','walk'),['sittalk'],key='e',
           extras={'tumbler':glassy(tumbler,.033,.06,'idle',0),'plate':plated('idle',0)})
     I=json.loads((out/'m.json').read_text())          # how far one cycle of the waiters' walk with the tray carries
     if 'traywalk' in I['clips']:
         g=Glb(Path(M)/(n['GrantSterling_Night']+'.glb'));rig=Rig(g,float(g.rest[g.jn.index('Head')][1]/HEAD_AT));I['dist']['traywalk']=round(stride(rig,[np.fromfile(out/'m.anim','<f4').reshape(-1,I['bones'],3,4)],I['clips'],'traywalk'),3);(out/'m.json').write_text(json.dumps(I,separators=(',',':')))
-# ---- the observatory (Sunday 11 PM to 2 AM, Pisces): Marina in her own evening clothes (as at Elysium), and Eli in his own (Eli_Night); nobody else is there
+# ---- the observatory (Sunday 11 PM to 2 AM, Pisces): Marina in her own evening clothes (as at Elysium), and Eli in his own (Eli_Day, as at Elysium); nobody else is there
 @place
 def observatory(M,n,out=R/'observatory/cast'):
     """../observatory: f Marina alone, e Eli. Things in hands are made on the page (the sandwich, the chart)"""
     forge(M,out/'f',{'marina':n['MarinaDelphine_Night']},OLDW+[(BM/'f.json',BM/'f.anim')],BEAU_W,['sitx','sittalk'],key='f',made=beau_made(M,n,'MarinaDelphine_Night'))
-    forge(M,out/'e',{'eli':n['Eli_Night']},OLDM+[(BM/'m.json',BM/'m.anim')],only('idle','walk'),['sittalk'],key='e')
+    forge(M,out/'e',{'eli':n['Eli_Day']},OLDM+[(BM/'m.json',BM/'m.anim')],only('idle','walk'),['sittalk'],key='e')
 if __name__=='__main__':
     M=sys.argv[1];n=models(M)
     for p in sys.argv[2:] or PLACES:print(p);PLACES[p](M,n)

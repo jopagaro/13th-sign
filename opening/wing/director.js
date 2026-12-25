@@ -139,8 +139,10 @@ function schoolwalkStep(env, player) {
       yard.scene.seeThrough.porch = false;
       if (D.west) D.west.swing(0);
     }
+    scenes.yard?.scene?.holdPaths?.(false);
     return false;
   }
+  scenes.yard?.scene?.holdPaths?.(!!scenes.yard?.schoolDay);   // weekend-fixes: the tower doorway stays walkable while the door is in use, at any hour (courtyard.js)
   if (env.name === 'wing') {
     const entry = D.en;
     if (entry && entry.to && Math.hypot(player.x - entry.d.b.x, player.y - entry.d.b.y) > 2.1) entry.swing(0);

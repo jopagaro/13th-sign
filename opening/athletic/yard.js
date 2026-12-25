@@ -5,7 +5,7 @@
 // West of the car park the gravel track runs on to a forecourt and the front door of the Athletic Building (x -70..-40, y -66..-40); its inside is the wing's (../wing/athletic.js).
 // East, a short path between tall hedges to a pair of iron gates, shut, on the drive to the faculty car park.
 const ATH_AREAS=[[-29.0,-44.35,-15.65,-40.65],[-39.75,-49.6,-29.0,-40.65],[15.65,-43.45,27.0,-40.75]],ATH_CAM=[[-29.2,-44.4,-15.6,-40.6],[-39.85,-49.8,-29.0,-40.55],[15.6,-43.5,27.1,-40.7]];
-const PARKWAY={parkW:[[-15.9,-42.75,-14.3,-41.45],[-15.85,-42.7,-14.35,-41.5]],parkE:[[14.3,-42.75,15.9,-41.45],[14.35,-42.7,15.85,-41.5]]};
+const PARKWAY={parkW:[[-16.0,-42.85,-14.2,-41.35],[-15.85,-42.7,-14.35,-41.5]],parkE:[[14.2,-42.85,16.0,-41.35],[14.35,-42.7,15.85,-41.5]]};   // weekend-fixes: the walkable way through 1.5 m across (was 1.3; the piers stand at ±0.9, the wall's blocks at ±0.88) and 0.3 m further into the car park and the track
 function parkWay(k,on){const [a,c]=PARKWAY[k];for(const [L,r] of [[AREAS,a],[CAM,c]]){const i=L.indexOf(r);if(on&&i<0)L.push(r);if(!on&&i>=0)L.splice(i,1)}}
 // where the trees are not: round the building and its forecourt, along the east path, over the playing field (a running track round a pitch)
 const athOval=(x,y)=>{const qx=abs(x+105)-25,qy=y+100;return (qx>0?hypot(qx,qy):abs(qy))-31.3};

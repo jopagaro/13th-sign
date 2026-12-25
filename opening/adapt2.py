@@ -133,4 +133,4 @@ function scenePass(""")
       $('goal').textContent=CAR&&CAR.busy?'':gate?'Through the arch · '+hypot(p.x,p.y+21).toFixed(0)+' m':front?'Main doors · '+hypot(p.x+22,p.y).toFixed(0)+' m':'Service door · west wall · '+hypot(p.x+22,p.y+13.3).toFixed(0)+' m';
     }else if(state==='play'){const near=far<1.35""")
     s.t+='\nconst npcs=[];'
-    return handle(s,"tick,reset,targets,RT,setHour,setWet,setHands,swing,seeThrough,floorAt,get CAMOCC(){return CAMOCC},CARS,carModel,staticShadows,get CAR(){return CAR},HOURS,get NOW(){return NOW}",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))
+    return handle(s,"tick,reset,targets,RT,setHour,holdPaths,setWet,setHands,swing,seeThrough,floorAt,get CAMOCC(){return CAMOCC},CARS,carModel,staticShadows,get CAR(){return CAR},HOURS,get NOW(){return NOW}",('camYaw','camPitch','camD','camX','camY','camZ','fovK'))

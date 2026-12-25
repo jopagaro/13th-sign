@@ -49,8 +49,8 @@ const fogAt=s=>max(sm(CLIMB+200,G-260,s)*(1-.8*sm(G-150,G-10,s)),.78*sm(BR.r0,70
 const AIR=s=>{const f=fogAt(s)**.6;return [mix(760,130,f),mix(.085,.19,f),mix(.092,.20,f),mix(.13,.24,f)]};   // fix-sunday: a moonlit grey-blue, so trunks and towers stand dark against it (was near black)
 const ROUTE={id:'pisces-road',title:'PISCES',place:'The Observatory Road',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'S U N D A Y   1 0 : 5 0   P M',length:finish,
  mode:'cruise',dest:'The Observatory',people:true,
- // Eli at the wheel in the clothes he wears at Elysium and the observatory (the kit's eli, Eli_Night); Marina at hers (castkit/race.py rd_marina); Tripp's car at the kerb (v10, as on the Elysium page)
- parked:[{mesh:'v10'}],
+ // Eli at the wheel in the clothes he wears at Elysium and the observatory: what he put on for Conrad (eli-look, 24 Dec: eliday, Eli_Day, as on Capricorn and Pisces; buildRoad() puts him in the seat); Marina at hers (castkit/race.py rd_marina); Tripp's car at the kerb (v10, as on the Elysium page)
+ cars:[{driver:'eliday'}],parked:[{mesh:'v10'}],
  opponents:[{name:'Marina',kind:'car',mesh:'aria',driver:'rd_marina',color:MARINA_SILVER,pace:.66,lane:1.75,amp:.15,grid:[21,1.95]}],
  startX:3.7,flyby:0,music:.3,corner:640,half:s=>HALF(s),park:{from:G+7,to:G+19,x:[-8.9,-4.6]},air:s=>AIR(s),sight:60,
  sections:[[0,'Elysium'],[STREET_END,'Ascension Bridge'],[BR.d1,'Ascension Head'],[CLIMB+60,'The Old State Road'],[CLIMB+380,'The Woods'],[G-90,'The Upper Gate']]};
@@ -438,6 +438,7 @@ function buildRoad(){
  {const [o,A,X]=frame(STREET_END+44);const p=at(STREET_END+44,5.6);post(add(p,[0,0,-.2]),add(p,[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);post(add(at(STREET_END+44,7.6),[0,0,-.2]),add(at(STREET_END+44,7.6),[0,0,2.0]),.05,[.4,.4,.42],5,.05,8);
   const P=(a,b,z)=>[p[0]+X[0]*b+A[0]*a,p[1]+X[1]*b+A[1]*a,p[2]+z];q(P(-.08,2.5,1.6),P(-.08,-.5,1.6),P(-.08,-.5,2.35),P(-.08,2.5,2.35),[1,1,1],6,[0,1,1,0])}
  const a=new Float32Array(G_);NV=a.length/9;VAO=gl.createVertexArray();gl.bindVertexArray(VAO);buff(a);attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,4,gl.FLOAT,36,20);gl.bindVertexArray(null);G_.length=0;
+ if(RIDER.who&&RIDER.who.eliday)RIDER.who.eli=RIDER.who.eliday;   // eli-look: Sunday's clothes all day (ROUTE above)
  if(testing)console.log('pisces road',NV/6|0,'quads',LAMPS.length,'lamps','near woods',woodsNear.n)}
 // Tripp's car, still at the kerb ahead of Eli's where the Elysium page has it (x -15 there: 16.75 m on)
 const TRIPP={s:16.75,x:3.85};

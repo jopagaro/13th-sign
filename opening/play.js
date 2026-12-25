@@ -60,6 +60,7 @@
  // eight. Eased over a few seconds while he watches.
  const GOLD={sunC:[1.45,.82,.42],amb0:[.24,.19,.15],amb1:[.30,.30,.36],fog:[.58,.48,.38],glow:[.62,.30,.10],hill:[.24,.24,.26],zen:[.14,.24,.48],hor:[.80,.58,.38]};
  const KEYS=['sunC','amb0','amb1','fog','glow','fogD','hill','zen','hor'],mx=(a,b,k)=>a+(b-a)*k;
+ const SA5C={sunC:[1.30,1.12,.88],amb0:[.24,.235,.235],amb1:[.34,.40,.52],fog:[.55,.57,.60],glow:[.40,.30,.20],hor:[.64,.64,.64]};   // continuity: SA5, the bay's late light as the yard's set says it
  // the screen is covered: he is indoors, a cutscene (or its skip) is on, or a minigame fills the screen. Only then may the quad change at once.
  const covered=a=>a.name!=='yard'||!!($S.cutscene&&$S.cutscene.active)||!!(window.Mini13&&Mini13.state&&Mini13.state());
  const LF=['lamp','win','ex','day','wet'],ALL=KEYS.concat(LF),cp=v=>Array.isArray(v)?v.slice():v;
@@ -77,6 +78,9 @@
  function yardLight(dt,a,jump){const Y=at('yard');if(!Y||!Y.HOURS||!Y.setHour)return;const H=Y.HOURS,first=!yl;
   if(!yl)yl={O:JSON.parse(JSON.stringify(H)),mode:null,sw:null};
   const L=lookAt(clock(),yl.O),hide=first||covered(a),N=Y.NOW||H[yl.mode]||H.afternoon;
+  // continuity (24 Dec), SA5: sat-dusk opens four minutes after Sagittarius leaves Eli at the bay in its cooler light (racekit day light, warmed a
+  // little at the end there). The yard starts half way to that and comes to its own gold over the first ten seconds it is seen (then the usual easing)
+  if(stp()==='sat-dusk'){yl.sa5=(yl.sa5||0)+(window.S13HELD&&!S13HELD.gone?0:dt);const c=.5*(1-smooth(1.5,10,yl.sa5));if(c>0)for(const k in SA5C)if(L.v[k])L.v[k]=L.v[k].map((x,i)=>mx(x,SA5C[k][i],c))}
   if(hide){yl.sw=null;if(L.want!==yl.mode){yl.mode=L.want;Y.setHour(L.want==='night'?21:L.want==='dusk'?18.6:15.5)}put(H[L.want],L.v);return}
   if(jump||L.want!==yl.mode&&!yl.sw)yl.sw={t:0,from:snap(N),N};                 // a cut, or the preset fell behind its hour: sweep
   if(yl.sw){const w=yl.sw;w.t+=dt;const k0=Math.min(1,w.t/2.5),k=k0*k0*(3-2*k0);put(w.N,L.v,w.from,k);
@@ -142,7 +146,7 @@
  // the "or" line under the objective (WEEKEND-PLAY.md §1.1: "Free until dinner · or: Room 207, turn in"): Friday's window, while free time is left
  // and the objective is not Room 207 already; the period's note from the timetable, then the story's next beat (qa-fix)
  function orLine(w){const box=document.querySelector('.s13-obj');if(!box)return;let el=box.querySelector('.s13-or');const P=PL(),obj=String($S.mission.objective()||''),
-   n=w&&w.id==='fri-afternoon'&&stp()==='hall'&&!P.ending()&&!/Room 207/.test(obj)?String(P.note()||''):null,txt=n==null?'':/Room 207/.test(n)?n:(n?n+' \u00b7 ':'')+'or: Room 207, turn in';
+   n=w&&w.id==='fri-afternoon'&&stp()==='hall'&&!P.ending()&&!/Room 207/.test(obj)?(window.Wayfind13&&Wayfind13.on()&&Wayfind13.target().kind!=='story'?'':String(P.note()||'')):null,txt=n==null?'':/Room 207/.test(n)?n:(n?n+' \u00b7 ':'')+'or: Room 207, turn in';
   if(!el){if(!txt)return;el=document.createElement('span');el.className='s13-or';el.style.cssText='display:block;margin-top:calc(var(--s13u)*.45);font-size:calc(var(--s13u)*.86);letter-spacing:.14em;text-transform:uppercase;color:#d9b45c;line-height:1.35';box.appendChild(el)}
   if(el.textContent!==txt){el.textContent=txt;el.style.display=txt?'block':'none'}}
  HOOKS.step.push((dt,a,p)=>{const P=PL();if(P&&typeof document!=='undefined')orLine(a&&p&&!director.home?P.current():null);if(!P||!a||!p||director.home)return;
@@ -169,7 +173,7 @@
   if(st==='hall'||ob){oob(dt,a);if(st==='hall'){pizzaStep(dt,a,p);house(a);note(a)}}
   const w=P.current();if(!w)return;
   if(!shownOpen[w.id]&&!$S.busy&&a.name!=='classroom'){shownOpen[w.id]=1;const k='<kbd>'+($S.input.device==='pad'?'Y':'Tab')+'</kbd>';
-   say('<b>Free until '+$S.time.label(P.untilAt(w))+'</b>'+(w.id==='fri-afternoon'?'Chemistry at 3:45 \u00b7 Art at 4:30 \u00b7 the timetable is on the phone '+k:w.id==='sat-morning'?'Tripp can wait \u00b7 Free time is on the phone '+k:'The long light \u00b7 Mrs. Caldwell at North Hall when you\u2019re ready \u00b7 '+k),5600)}
+   say('<b>Free until '+$S.time.label(P.untilAt(w))+'</b>'+(w.id==='fri-afternoon'?'Chemistry at 3:45 \u00b7 '+((window.Wayfind13&&Wayfind13.firstHint())||'Room 10, Main, third floor')+' \u00b7 the timetable is on the phone '+k:w.id==='sat-morning'?'Tripp can wait \u00b7 Free time is on the phone '+k:'The long light \u00b7 Mrs. Caldwell at North Hall when you\u2019re ready \u00b7 '+k),5600)}
   // a clock jump (an activity or errand booked its minutes, the phone let time go, the clock set) changes the light and the people at once, in view
   // or not: the jump is the cut. Time passing by itself is eased (yardLight). Mischief's 9:35 PM shots found the quad still in daylight after one.
   {const m=clock();if(lastClock!==null&&Math.abs(m-lastClock)>3)P._jump=1;lastClock=m}

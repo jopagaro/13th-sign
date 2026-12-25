@@ -252,7 +252,8 @@ function openShot(t,args){const [e,l,f]=args,k=sm(.7,OPEN.till,t),d=sm(.3,3.7,t)
  return {pos:eye,look:add(eye,mul(unit(w),20)),f:mix(OPEN.fov,f,k)}}
 // at the kerb: from across the street, low, the Porsche in front of the awning, the steps and the lit door
 function kerbCam(){const e=W.eli,v=W.valet,q=sm(0,1,(W.outT||0)/6);
- const pos=at(A.house-7.6+1.2*q,-5.6,1.65),look=at(A.house+.4-1.4*q,5.4,1.5-.2*q);return {pos,look,f:44-4*q}}
+ const pos=at(A.house-4.4+1.0*q,-5.6,1.65),   // weekend-fixes: 3.2 m on from where it was, past the SUV parked across the street (its roof filled the frame)
+ look=at(A.house+.4-1.4*q,5.4,1.5-.2*q);return {pos,look,f:44-4*q}}
 // on foot: behind Eli and a little above, turning after him; in a conversation the two of them from the side
 function open(s,x){if(x<-8.4||x>8.45&&abs(s-A.house)>1.2||x>9.4)return false;for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x<x0+.3&&x>x1-.3&&!(s1-s0>3))return false;return true}
 function walkCam(){

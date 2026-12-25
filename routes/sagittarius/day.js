@@ -50,12 +50,21 @@ const K=(()=>{
 
 // ===== light shared by the road, the scenery and the cars =====
 // the light, the sky's colours and the grade are shared by the four day roads: ../shared/day.js. This page says only its hour
-const GLSL_LIGHT=dayLight({sunC:[3.6,1.95,.86],sky:[.30,.42,.66],gnd:[.44,.27,.14],glow:[1.,.48,.16],hazeA:[.70,.62,.56],hazeS:[1.45,.86,.45],sat:1.0,cool:.14,warm:.12,aerial:.55,mid:.42,
+// continuity (24 Dec), SA5: the bay at 5:16 is four minutes from the Opening's yard at 5:20, which is warm gold. dayWarm (0..1, story.js) takes the light in
+// the shade a little towards it as the Porsche goes back into its bay: the sky's share of the shade less blue, the ground's warm bounce a little stronger,
+// the grade's blue shadows eased and its gold highlights a little stronger, a touch more exposure. It isn't a relight. Programs that don't bind dyWarm (the sky)
+// keep the page's own light
+function dayWarmable(L){const o=L.replace(/,dySunC=(vec3\([^)]*\)),dySky=(vec3\([^)]*\)),dyGnd=(vec3\([^)]*\));/,(m,a,b,c)=>`,dySunC=${a},dySky0=${b},dyGnd0=${c};
+uniform vec4 dyWarm;
+#define dySky mix(dySky0,vec3(.50,.46,.42),dyWarm.x)
+#define dyGnd mix(dyGnd0,vec3(.62,.42,.24),dyWarm.x)
+`).replace('*0.140*5.','*mix(0.140,0.040,dyWarm.x)*5.').replace('*0.120*7.','*mix(0.120,0.170,dyWarm.x)*7.');if(o===L||!o.includes('uniform vec4 dyWarm'))console.warn('dayWarmable: light not found');return o}
+const GLSL_LIGHT=dayWarmable(dayLight({sunC:[3.6,1.95,.86],sky:[.30,.42,.66],gnd:[.44,.27,.14],glow:[1.,.48,.16],hazeA:[.70,.62,.56],hazeS:[1.45,.86,.45],sat:1.0,cool:.14,warm:.12,aerial:.55,mid:.42,
  skyCol:`float a=dot(normalize(d.xy+1e-5),normalize(dySunD.xy)),to=smoothstep(-.4,1.,a);
  // high up a deep evening blue; low down the band of the sunset, gold and orange towards the sun, peach and soft rose round the rest of the horizon
  vec3 c=mix(vec3(.42,.52,.70),vec3(.030,.090,.27),1.-exp(-z*3.4));
  c=mix(c,mix(vec3(.86,.66,.52),vec3(1.60,.84,.36),to*to),exp(-z*(5.5-2.*to))*(.55+.45*to));
- return c*1.02+vec3(1.,.50,.16)*(.85*pow(g,4.)+1.4*pow(g,30.)+2.2*pow(g,300.))*(1.-.4*z);`});
+ return c*1.02+vec3(1.,.50,.16)*(.85*pow(g,4.)+1.4*pow(g,30.)+2.2*pow(g,300.))*(1.-.4*z);`}));
 // The kit's vehicle shader lights the cars from the sun, sky and air declared here (see CARMAT in racekit/engine.js)
 const DAYLIGHT={top:'#0b2a5c60',vignette:'#04060a42',glsl:GLSL_LIGHT+`
 // cars-shade: the cars' own light (dayCar) is now the kit's one car material, carSurface() in racekit/engine.js, lit by this file's dySun/dyEnv/dyAmb
@@ -73,8 +82,8 @@ vec3 dayPerson(vec3 base,vec3 N,vec3 V,float g,int k,float occ,vec3 w,vec3 cabin
 `,bind(u){
  for(const [n,i,t] of [['dyNear',8,smNear],['dyFar',9,smFar]])if(u[n]&&t){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t.t);gl.uniform1i(u[n],i)}
  if(u.dyM1&&smNear)gl.uniformMatrix4fv(u.dyM1,false,smNear.m);if(u.dyM2&&smFar)gl.uniformMatrix4fv(u.dyM2,false,smFar.m);
- if(u.dyAir)gl.uniform4f(u.dyAir,...dayAir);if(u.dyWood)gl.uniform4f(u.dyWood,...dayWood);gl.activeTexture(gl.TEXTURE0)}};
-let dayAir=[.0016,1,.9,1],dayWood=[0,.8,1,0];
+ if(u.dyAir)gl.uniform4f(u.dyAir,dayAir[0],dayAir[1],dayAir[2],dayAir[3]*(1+.14*dayWarm));if(u.dyWood)gl.uniform4f(u.dyWood,...dayWood);if(u.dyWarm)gl.uniform4f(u.dyWarm,dayWarm,0,0,0);gl.activeTexture(gl.TEXTURE0)}};
+let dayAir=[.0016,1,.9,1],dayWood=[0,.8,1,0],dayWarm=0;   // continuity: dayWarm, SA5 (above)
 // the air: thin haze by the vineyard, more of it over the sea, gold towards the sun
 const airHere=s=>s<SG.lane?[.00044,1,.92,1]:[.00052,1,.96,1];
 

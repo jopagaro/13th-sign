@@ -85,8 +85,10 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N; // the a
   [[0,3,0],[1,3,12],[2,3,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});
   svao=gl.createVertexArray();gl.bindVertexArray(svao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(S),gl.STATIC_DRAW);
   [[0,3,0],[1,2,12],[2,4,20]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});gl.bindVertexArray(null);return count/3}
+ // hitch (24 Dec): a page opened ahead (../systems/preload13.js) shares the graphics process with the scene being played: there each layer goes up once the last is in
+ const ahead=()=>{const P=window.S13PRE;return !!(P&&P.on&&!P.woken&&P.soft)},gone=()=>window.S13PRE.idle(gl);
  async function load(){const mk=async(list,size)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(size)+1,gl.RGBA8,size,size,list.length);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-   for(let l=0;l<list.length;l++){const im=new Image;im.src=list[l];await im.decode();gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,size,size,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}
+   for(let l=0;l<list.length;l++){const im=new Image;im.src=list[l];await im.decode();if(ahead()){await gone();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t)}gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,size,size,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}
    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return t};
   tex=await mk([...D.atlas,...(D.more||[]).flatMap(k=>k.atlas)],D.index.atlas);aux=await mk([...D.aux,...(D.more||[]).flatMap(k=>k.aux)],D.index.atlas/2);nrm=await mk(D.nrm,D.index.atlas)}

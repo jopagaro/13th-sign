@@ -24,7 +24,8 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
    const q=L.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<=Math.hypot(b.x-p.x,b.y-p.y)?a:b),w=t/1000;q.mouth=[.14+.42*Math.max(0,Math.sin(w*16.3)*Math.sin(w*5.1+1)),.32*Math.max(0,Math.sin(w*8.7)),.32*Math.max(0,Math.sin(w*7.3+2))];P.talker=q},
   // the meshes and pictures of everybody are made once for all scenes, and given back with the last scene that shows them
   sets:{},
-  // his clothes: 0 the school's by day, 1 (or true) his own from the evening on, 2 black tie (director.tux), 3 black tie with the bow tie off and the collar open (director.tux===3, Saturday after midnight: satend.js). All bodies have one skeleton, so only what is drawn changes
+  // his clothes: 0 by day (Eli_Day: Friday at school, Saturday after he changes at the Solarium, all Sunday and Monday, as the roads have him), 1 (or true) Friday's night out,
+  // sleeves pushed up (Eli_Night, no watch: castkit/forge.py), from Friday evening to Saturday noon, slept in (eli-look, 24 Dec), 2 black tie (director.tux), 3 black tie with the bow tie off and the collar open (director.tux===3, Saturday after midnight: satend.js). All bodies have one skeleton, so only what is drawn changes
   dress(n){n=n===true?1:+n||0;P.wear=n;P.dark=n>=1;if(set&&set.wear)Object.assign(set,set.wear[Math.min(n,set.wear.length-1)]);
    // Charlie, in their room: out of his blazer by then
    const R=scenes.room,L=P.sets.s&&P.sets.s.info.looks,l=L&&L[n>=1?'charlie_night':'charlie'];if(R&&R.scene&&l)for(const q of R.scene.npcs||[])if(q.as==='charlie'){const {outfit,face,hairdo,tall}=l;Object.assign(q,{outfit,face,hairdo,tall})}},
@@ -40,7 +41,7 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
   cross(d,from){const k=F.k-d.turn(from),m=d.map(from,[0,0,0]),[a,b]=rot(k,m[0],m[1]);F={k,x:F.x-a,y:F.y-b,z:F.z-m[2]}},
   reset(){F={k:0,x:0,y:0,z:0};tag=''},
   // which standing clip, and where he stands for it. Seated clips are placed by the spot he stands up to: the seat is behind it
-  step(dt){const e=active,s=e.scene,p=s.player,n=e.name,dark=!director.day||director.lapse>.5||!!director.sat||!!director.sun,wear=director.tux===3?(P.open?3:2):director.tux?2:dark?1:0;if(wear!==P.wear||!P.worn){P.worn=true;P.dress(wear)}let x=p.x,y=p.y,z=p.z,h=p.h,want=p.crouch||p.job&&p.job.kind!=='car'?'crouch':'idle',fade=.35,car=null;p.roll=p.pit=0;
+  step(dt){const e=active,s=e.scene,p=s.player,n=e.name,dark=!director.day||director.lapse>.5&&!director.mon||!!director.sat&&!director.bt,wear=director.tux===3?(P.open?3:2):director.tux?2:dark?1:0;if(wear!==P.wear||!P.worn){P.worn=true;P.dress(wear)}let x=p.x,y=p.y,z=p.z,h=p.h,want=p.crouch||p.job&&p.job.kind!=='car'?'crouch':'idle',fade=.35,car=null;p.roll=p.pit=0;
    if(n==='classroom'&&p.seat>0){const k=sm(p.seat);x=p.x+Math.sin(p.h)*P.desk*k;y=p.y+Math.cos(p.h)*P.desk*k;if(!p.rise)want='sit';fade=.55}
    if(n==='room'){const down=e.sit&&director.seat>=1,k=down?director.seated:1-s.rise;if(k>0){x=s.STAND[0]+P.bed*(1);y=s.STAND[1];want=k>=(down?.999:.999)?'sitbed':'';
      if(down&&tag!=='down'&&k<1){tag='down';A.play('sitdown',{in:.12,rate:1.55,then:'sitbed'})}if(!down&&k<1&&tag!=='up'){tag='up';A.play('standup',{in:.12,out:.3,rate:1.75,then:'idle'})}}

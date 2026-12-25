@@ -225,10 +225,13 @@ function arrive(){
   const v=max(q.v,6),rn=max(8,spot[0]-q.s),leg={pts,top:24,brake:4.5,hard:clamp(v*v/(2*max(6,rn-6))*1.1,6,13),lat:3.2,end:0};
   // motion-cars: a place too near to stop for at this speed (the Regents' places outside the gates are 5-20 m past the line, the cars come over
   // it at 20 m/s): it brakes hard (8 m/s^2) on past it along its own side of the road, stops, and backs straight into it (it used to stop dead)
-  const D=v*v/16+v*.35+2,legs=q.rev?(()=>{const P=spot[0]+6.8,pr=[[q.s,q.x]];if(run>40)pr.push([q.s+run*.45,q.x*.4]);pr.push([spot[0]-6,-.5],[P,-.9]);const rP=max(8,P-q.s);
+  // weekend-fixes: a car over the line at 45-52 m/s braked at 8 m/s^2 after a 0.35 s pause, stopped ~170 m on and backed the whole way at 3 m/s
+  // (~45 s, the Porsche ~130-145 m). Now a hard ABS stop at once (10 m/s^2, as a 911 brakes; the leg's `hard`), and it backs down at a driver's
+  // brisk reverse on an empty drive (up to 6 m/s, eased on and off), so the back-up is about a third as long in time
+  const D=v*v/20+v*.12+2,bkTop=clamp((q.s+D-spot[0])/12,3,6),legs=q.rev?(()=>{const P=spot[0]+6.8,pr=[[q.s,q.x]];if(run>40)pr.push([q.s+run*.45,q.x*.4]);pr.push([spot[0]-6,-.5],[P,-.9]);const rP=max(8,P-q.s);
     return [{pts:pr,top:24,brake:4.5,hard:clamp(v*v/(2*max(6,rP-6))*1.1,6,13),lat:3.2,end:0,pause:.7},{pts:[[P,-.9],[spot[0]+3.4,-2.1],spot],back:true,end:0,top:2.2,brake:1.2,acc:1,from:false}]})()   // motion-cars (wave 3): reversed in
-   :v*v/(2*max(6,rn-6))*1.1>9?[{pts:[[q.s,q.x],[q.s+D*.55,mix(q.x,spot[1],.7)],[q.s+D,spot[1]]],top:24,brake:8,hard:9,lat:3.2,end:0,pause:.7},
-   {pts:[[q.s+D,spot[1]],[spot[0]+2,spot[1]],spot],back:true,end:0,top:3,brake:1.2,acc:1,from:false}]:[leg];
+   :v*v/(2*max(6,rn-6))*1.1>9?[{pts:[[q.s,q.x],[q.s+D*.55,mix(q.x,spot[1],.7)],[q.s+D,spot[1]]],top:24,brake:10,hard:10,lat:3.2,end:0,pause:.6},
+   {pts:[[q.s+D,spot[1]],[spot[0]+2,spot[1]],spot],back:true,end:0,top:bkTop,brake:1.5,acc:1.5,from:false}]:[leg];
   if(q.k==='me')W.me={M:CARPATH.manoeuvre(legs,{s:q.s,x:q.x,a:r.yaw||0,v},{self:r,size:[4.25,1.78]})};   // motion-cars (wave 3): self/size, it keeps clear
   else{const c=CARS[q.k],o=r.o[OPP[q.k]];Object.assign(c,{s:q.s,x:q.x,a:o.y||0,v,d:0,show:true,roll:1});carGo(c,legs);c.path=c.mv;o.s=-1e4;o.v=0}}
  // the drivers in their seats (the kit's are hidden with their cars), Brooks beside Tripp
@@ -315,7 +318,7 @@ function hooks(){
   if(W.ph==='race'||W.ph==='none'){
    if(STORY&&W.ph==='none')return;
    r.clock=(r.clock||0)+h;if(!r.end&&clock>=21){drive(r,h);radio(r)}step0(r,h,a);if(!r.end&&clock>=21){hedgeStep(r,h);r.v=max(0,r.v-slope(r.s)*9.81*h*clamp(r.v/4))}
-   if(r.end&&!W.ended){W.ended=1;W.won=r.s>r.o[0].s;W.gap=r.s-r.o[0].s;r.won=W.won;if(STORY){const S=STORY.S;S.flag('rivalry.won',W.won?1:0);S.flag('rivalry.time',+(r.finishTime||r.time).toFixed(2));S.flag('rivalry.place',r.place)}}
+   if(r.end&&!W.ended){W.ended=1;W.won=r.o[0]?r.s>r.o[0].s:!!r.won;W.gap=r.o[0]?r.s-r.o[0].s:0;r.won=W.won;if(STORY){const S=STORY.S;S.flag('rivalry.won',W.won?1:0);S.flag('rivalry.time',+(r.finishTime||r.time).toFixed(2));S.flag('rivalry.place',r.place)}}
    if(r.end&&STORY&&!W.rollOn){W.rollOn=1;arrive()}
    return}
   r.end=W.ph==='roll'||W.ph==='gates'?2.5:0;r.clock=(r.clock||0)+h;

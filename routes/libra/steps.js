@@ -213,7 +213,7 @@ function tabOf(L){let T=TAB.get(L);if(T)return T;T=[];const n=L.T.length;
  for(let i=T.length-2;i>=0;i--)T[i]=min(T[i],sqrt(T[i+1]**2+2*2*(13+9.8*(heightL(L,roadStart+2*i+2)-heightL(L,roadStart+2*i))/2)));TAB.set(L,T);return T}
 const refAt=(L,s)=>{const T=tabOf(L);return T[clamp(floor((s-roadStart)/2),0,T.length-1)]};
 // how hard she drives each part (tuned with pilot.js: a clean drive beats her by a little on either way, a sloppy one does not)
-const K10={hill:.70,harbor:.91,tail:.82,band:.035};   // w3-links 23 Dec (the lead): harbor .95 -> .91, her pace when you take the hill; checked in the browser, a 1.12 drive wins the hill by 1.8 s, sloppy still loses both ways
+const K10={hill:.91,harbor:1.3,tail:1.07,band:.035};   // race-difficulty 25 Dec: about x1.3 (refAt leaves out raceStep's steer-in hold; a driver who drives the car as it goes won by 12-13 s), and her top speed on her own road is the 911's 59.2 (was 62): that driver now wins either way by under a second Was {hill:.70,harbor:.91,tail:.82}: w3-links 23 Dec (the lead): harbor .95 -> .91, her pace when you take the hill; checked in the browser, a 1.12 drive wins the hill by 1.8 s, sloppy still loses both ways
 function herK(L,s){const j=jOf(L);return s<FORK?1:s<j?(L===RACE.LH?K10.hill:K10.harbor):K10.tail}
 function herPace(o,r){const L=LINE,ref=refAt(L,o.s),gap=o.s-r.s;
  // to the fork she keeps with him, a few metres ahead, never much slower than the road allows
@@ -221,7 +221,7 @@ function herPace(o,r){const L=LINE,ref=refAt(L,o.s),gap=o.s-r.s;
  if(o.s<FORK){const G=r.s>FORK-620&&!D10.pw?-9:3;return clamp(r.v+clamp((G-gap)*.7,-6,5),ref*.8,ref)}
  return ref*herK(L,o.s)*(1-K10.band*clamp(gap/120,-1,1))}
 function herSplit(o,h){const B=D10.B,ref=refAt(B.L,B.s),gap=mapTo(B.s,B.L,LINE)-r.s,pace=ref*herK(B.L,B.s)*(1-K10.band*clamp(gap/120,-1,1));
- B.v=clamp(B.v+h*clamp((pace-B.v)*1.95,-13,9.85-B.v*.082),0,62);B.s+=B.v*h;
+ B.v=clamp(B.v+h*clamp((pace-B.v)*1.95,-13,9.85-B.v*.082),0,59.2);B.s+=B.v*h;
  const bc=(headingL(B.L,B.s+16)-headingL(B.L,B.s-2))/18,lim=RACE.halfOf(B.L,B.s)-.89;B.x=ease(B.x,clamp(clamp(bc*116,-1.55,1.55),-lim,lim),2.63,h);B.br=pace<B.v-1.5?1:0}
 // the fork: whichever road the car is nearer when the two are 7 m apart is the one he has taken
 function forkMe(){

@@ -253,12 +253,12 @@ const Monday=(()=>{
  // the shots: from the window corner in front of him (nobody sits between), the room from the front, Vera from the front past Theo, his face
  const CV={eli:{eye:[-3.0,6.2,1.95],at:[-2.5,3.85,.95],fov:.55},board:{eye:[-3.2,2.2,1.9],at:[0,9.6,1.5],fov:.8},wide:{eye:[-3.4,9.2,2.3],at:[-.4,3.3,.9],fov:.9},vera:{eye:[.3,5.6,1.75],at:[.76,3.85,1.36],fov:.38},
   face:{eye:[-1.55,5.15,1.36],at:[-2.5,3.86,1.3],fov:.34},row:{eye:[-3.3,8.4,1.8],at:[-2.1,4.0,1.0],fov:.66},two:{eye:[-3.1,5.85,1.45],at:[-2.0,3.95,1.15],fov:.66}};
- let smile=0,headDown=0,lapse=null,gazeAt=null;
+ let smile=0,headDown=0,lapse=null,gazeAt=null,lapseT0=0;
  // somebody seated turns in their chair (the room's people have no head of their own to turn)
  const turn=(k,h,dur)=>{const h0=k.h,t0=performance.now(),f=()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);k.h=h0+(h-h0)*smooth(0,1,u);if(u<1)requestAnimationFrame(f)};f()};
  async function classPlay(){const cs=CUT('mon-class');phase='class';director.hushed=true;const s=C,p=s.player;s.sim={f:0,r:0,run:0};chalkEl.style.opacity=0;hushBarks();
-  // the essays have been on the desk since he sat; the clock goes back to the minute he sat and runs to 8:40 while the light goes by
-  const t0=hm(8,3),t1=hm(8,40);$S.time.set(t0);headDown=1;
+  // the essays have been on the desk since he sat; the clock only goes forward: from where it is (the step has already put it at 8:40) to 8:40 while the light goes by
+  lapseT0=Math.min($S.time.get(),hm(8,40));headDown=1;
   s.free={...CV.eli};await wait(1600);cam(CV.board,2.5);$S.after(5200,()=>{if(phase==='class'&&!cs.skipped)cam(CV.wide,3.5)});
   // the time going by: the sun slides along the wall, the board fills and is wiped, pages turn too fast
   lapse={k:0};await new Promise(r=>{lapse.done=r});
@@ -273,7 +273,7 @@ const Monday=(()=>{
    if(l.cue==='eli-smiles'){cam(CV.face,1.3);$S.after(500,()=>{smile=1})}
    if(l.cue==='credits')$S.after(cs.skipped?300:1700,roll)}});if(cs.skipped){headDown=0;smile=1}cs.end()}
  function stepLapse(dt){if(!lapse)return;const s=C,L=lapse;L.k=Math.min(1,L.k+dt/9.5);const k=L.k;setSun(k);
-  $S.time.set(Math.round(mix(hm(8,3),hm(8,40),k)));
+  {const m=Math.round(mix(lapseT0,hm(8,40),k));if(m>$S.time.get())$S.time.set(m)}
   // the board: written up, wiped, written again
   if(k<.38)board(k/.38,0,2);else if(k<.5)board(1,(k-.38)/.12,2);else board(Math.min(1,(k-.5)/.42),0,0);
   // everybody round him turns pages too fast: their idle runs six times over; Miss Sinclair is at the board, then at the window, then at the board

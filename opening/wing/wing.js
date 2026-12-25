@@ -127,6 +127,9 @@ function floors0(x,y){const o=[];
  if(y>TY-.02||x>TX1){o.push(Z3);return o}if(!(y<-WELL+.04&&x>FOOT&&x<SX1))o.push(Z0);
  if(x<SX0&&y>WELL-.05)o.push(Z3);else if(y>WELL-.05)o.push(x>=SX1?Zne:Z3-min(11,floor((x-SX0)/GOING)+1)*RISE);else if(x>SX1-.04)o.push(y<-WELL+.12?Zse:Zne-min(17,floor((WELL-y)/GOING)+1)*RISE);else if(y<-WELL+.04&&x>FOOT)o.push(max(Z0,Zse-min(17,floor((SX1-x)/GOING)+1)*RISE));return o}
 const floorZ=(x,y,z=player.z)=>{let b=Z0,l=99;for(const f of floors(x,y)){const d=abs(f-z);if(d<l){l=d;b=f}}return b};
+// ---- stairs (25 Dec) ---- his height on a flight: the floor averaged over a tread's going along the way he walks, a smooth ramp through the treads instead of a
+// jump at every riser (his feet still find the treads: motion.js asks floorZ). A floor more than a riser and a half from the one under him is left out (a well, a gallery)
+const stairZ=p=>{const z0=floorZ(p.x,p.y),v=hypot(p.vx,p.vy),ux=v>.05?p.vx/v:sin(p.h),uy=v>.05?p.vy/v:cos(p.h);let s=0,n=0;for(let i=-3;i<=3;i++){const u=i*.04,g=floorZ(p.x+ux*u,p.y+uy*u);if(abs(g-z0)<.3){s+=g;n++}}return s/n};
 // the bays between the stacks along the east wall, on the floor z
 const LBAYS=(y0,x0,z)=>{const o=[];let a=y0;for(const y of [...LSTK,LY1-.66+.58]){o.push([x0,a,33.44,y-.58,z,z]);a=y+.58}return o};
 // where the player's centre may be: x0, y0, x1, y1 and the heights between which that piece of floor lies
@@ -163,10 +166,12 @@ function update(dt){clock+=dt;const p=player;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
  if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy)f=r=0;
- const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(p.crouch?.85:run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
+ let to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(p.crouch?.85:run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
+ {const q=to?null:ckSteer(p,want,top,m,run);if(q){want=q[0];top=q[1]}}          // ---- stairs (25 Dec) ---- on the clock stair forward takes him round it, up or down (clockroom.js)
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);
  // down the stairs he comes to the next tread a little before he is over it, so he does not drop from one to the other
- const zf=floorZ(p.x,p.y);p.z+=(zf-p.z)*ease(13,dt);camZ+=(p.z-camZ)*ease(6,dt);
+ const zf=ckRampZ(p.x,p.y,p.z)??stairZ(p);p.z+=(zf-p.z)*ease(13,dt);          // ---- stairs (25 Dec) ---- a smooth ramp up a flight, a helix up the clock stair, not a jump at each riser
+camZ+=(p.z-camZ)*ease(6,dt);
  const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
@@ -203,6 +208,7 @@ function camTarget(){const t=[camX,camY,1.52+camZ],d=[sin(camYaw)*cos(camPitch),
  return {t,d,dist:max(dist,0)}}
 /*@classroom // how solid someone is drawn||let TW=1280@*/
 let TW=1280,TH=720;
+camera=(c0=>()=>ckCamera(c0()))(camera);          // ---- stairs (25 Dec) ---- on the clock stair the camera trails him round inside the well (clockroom.js)
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=TW;cv.height=TH}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.12,120),view),on=ENV.doorK||0;morning(ENV.morning);athSun(c.eye);ckFrame();WQv[9]=.010*on*(1-mornNow);WQv[10]=.8*on;

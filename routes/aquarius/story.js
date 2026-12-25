@@ -425,7 +425,8 @@ function toRaceCam(){const q=W.tr/3.6,up={pos:cw(-30,4,26),look:cw(60,0,0),f:46}
 // at the top: from the lay-by's far end, the three of them and the bay beyond; Theo coming up the road when he comes
 function summitCam(args){const me=at(r.s,r.x,1.0);let b={pos:at(A.stop+16,9.5,2.1),look:me,f:40};
  if(W.watchTheo){const T=r.o[1];if(T)b={pos:at(A.stop+10,8.5,2.0),look:at(T.s,T.x,1),f:42}}
- if(W.lapse){const B=BAYO;b={pos:at(A.stop+14,11,2.4),look:[mix(me[0],B[0],.06),mix(me[1],B[1],.06),me[2]-6],f:38}}
+ // weekend-fixes: the lapse camera stood at x 11, inside the roadside bushes, for all six seconds and as the ride down began; now over the road's far side, a little higher
+ if(W.lapse){const B=BAYO;b={pos:at(A.stop+14,1.5,3.4),look:[mix(me[0],B[0],.06),mix(me[1],B[1],.06),me[2]-6],f:38}}
  if(!W.smFrom)W.smFrom={pos:args[0],look:args[1],f:args[2]};W.sm+=1/60;W.smC=W.smC?{pos:lerp(W.smC.pos,b.pos,.02),look:lerp(W.smC.look,b.look,.04),f:mix(W.smC.f,b.f,.03)}:b;return arcMix(W.smFrom,W.smC,sm(0,1,W.sm/3))}
 // at the Cove: behind the bike to the harbour wall, then where the next page's first picture is (../rivalry/story.js: 'arrive')
 function coveCam(args){

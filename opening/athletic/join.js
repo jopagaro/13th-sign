@@ -18,7 +18,7 @@ HOOKS.step.push((dt,env,p)=>{try{if(!env||!p)return;
    else if(!D.to&&onFloor&&(r<1.3||r<2.4&&toward)&&!env.open.length&&!d.other(env).open.length){D.swing(1);doorSound('open',{gain:.5})}}}}
  // the car park's side doors
  const Y=at('yard');if(Y&&Y.swing&&env===scenes.yard)for(const k in PARK){if(!(k in Y.swing))continue;const P=PARK[k];if(k==='parkW'&&Y.ENV&&Y.ENV.monday)continue;
-  const r=Math.hypot(P.x-p.x,-42.1-p.y),inGap=Math.abs(p.y+42.1)<.7&&Math.abs(p.x-P.x)<.75,to=r<2.1?1:r>3.6&&!inGap?0:P.to;
+  const r=Math.hypot(P.x-p.x,-42.1-p.y),inGap=Math.abs(p.y+42.1)<.7&&Math.abs(p.x-P.x)<.75,to=r<3.0?1:r>3.8&&!inGap?0:P.to;   // weekend-fixes: opens from 3 m (was 2.1): at a run he reached the shut way before it had opened and caught on the gap
   if(to!==P.to){P.to=to;doorSound(to?'open':'close',{gain:to?.4:.3})}P.a+=Math.sign(P.to-P.a)*Math.min(Math.abs(P.to-P.a),dt/.9);const e=P.a*P.a*(3-2*P.a);Y.swing[k]=e;Y.parkWay(k,e>.55)}
  // the words in the corner: the building's name while he is in it
  if(env===scenes.wing){const b=env.scene.$('place')?.querySelector('b'),inA=p.x<-39.9,w='Redwood Academy \u00b7 Athletics';

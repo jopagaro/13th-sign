@@ -322,6 +322,13 @@ const CAMB=()=>BLOCK.filter(b=>!(b[1]-b[0]<.6&&b[2]-b[3]<.6)&&!(b===BLOCK[0]))
 // nothing solid between two points (for the camera: it never looks through a wall)
 function clearLine(a,b){for(let k=1;k<12;k++){const q=k/12,s=mix(a[0],b[0],q),x=mix(a[1],b[1],q);for(const [s0,s1,x0,x1] of WALLS())if(s>s0&&s<s1&&x<x0&&x>x1)return false}return true}
 const WALLS=()=>BLOCK.filter(b=>(b[1]-b[0])*(b[2]-b[3])>.4&&!(b[1]-b[0]<1.3&&b[2]-b[3]<1.3)).slice(0);
+// continuity (24 Dec): is a point in the leaves of a vine row (land.js vinesB: the rows of each block, ROW apart across it, inside its headland,
+// where vines grow and not within 9 m of a road; the canopy .5 m to 1.95 m up, a little wider than its .27 m each side)
+function inVines(x,y,z){if(typeof VBLK!=='function'||typeof vin!=='function'||typeof TAURUS_LAND==='undefined')return false;
+ const B=VBLK(floor((x-1.3)/VB.W),floor(y/VB.H)),h=VB.head;if(x<B.x0+h||x>B.x1-h||y<B.y0+h||y>B.y1-h)return false;
+ const o=(x-B.c[0])*B.n[0]+(y-B.c[1])*B.n[1];if(abs(o-round(o/ROW)*ROW)>.48)return false;
+ const g=ground(x,y);if(z<g+.45||z>g+1.95||vin(x,y)<=.5||nearest(x,y)[0]<9)return false;return !(typeof keepOff==='function'&&keepOff(x,y))}
+function clearVines(P,L){for(let k=2;k<=14;k++){const q=k/14;if(inVines(mix(L[0],P[0],q),mix(L[1],P[1],q),mix(L[2],P[2],q)))return false}return true}
 function walkCam(){
  const e=W.eli,o=posOf(e),run=W.run&&e.v>2,talking=W.talking&&W.speaker,low=e.sitting?.42:0;
  if(e.v>.3&&!W.talking)W.camA+=wrap(e.a-W.camA)*min(1,.016*(1+e.v*.6));
@@ -333,12 +340,16 @@ function walkCam(){
    return {pos:[cx,cs,YZ+(e.sitting?1.55:1.85)],look:[hp[0],hp[1],hp[2]-.25],f:34}}
   if(p&&p.s!==undefined&&p!==e){const m=[(e.s+p.s)/2,(e.x+p.x)/2],dir=atan2(p.x-e.x,p.s-e.s),R=e.sitting?3.3:4.0,z=e.sitting?1.45:1.72;
    const sg=wrap(W.camA-dir)>0?1:-1;let ang=dir+PI+.85*sg;
-   for(const k of [dir+PI/2*sg+.45*sg,dir-PI/2*sg-.45*sg,dir+PI/2*sg,dir-PI/2*sg,dir+PI+.85*sg,dir+PI-.85*sg]){const cs=m[0]-cos(k)*R,cx=m[1]-sin(k)*R;if(open(cs,cx)&&clearLine([cs,cx],m)){ang=k;break}}
-   W.tA=W.tA===undefined?ang:W.tA+wrap(ang-W.tA)*.03;const cs=m[0]-cos(W.tA)*R,cx=m[1]-sin(W.tA)*R;
+   // continuity (24 Dec): nor through the vine rows' leaves (Grant's crate, with the estate's own row: the camera sat in it); if no side is clear at
+   // this distance, nearer. Out of the yard (the estate's row across the road) open() has no say, the leaves do
+   const lz=YZ+(e.sitting||p.sitting?1.05:1.38),KS=[dir+PI/2*sg+.45*sg,dir-PI/2*sg-.45*sg,dir+PI/2*sg,dir-PI/2*sg,dir+PI+.85*sg,dir+PI-.85*sg];let RR=R,found=0;
+   for(const f of [1,.78,.6]){for(const k of KS){const cs=m[0]-cos(k)*R*f,cx=m[1]-sin(k)*R*f;if((open(cs,cx)||!inRect(cs,cx,[-60,80],[-3,-66]))&&clearLine([cs,cx],m)&&clearVines([cx,cs,YZ+z],[m[1],m[0],lz])){ang=k;RR=R*f;found=1;break}}if(found)break}
+   if(!found)for(const k of KS){const cs=m[0]-cos(k)*R,cx=m[1]-sin(k)*R;if(open(cs,cx)&&clearLine([cs,cx],m)){ang=k;break}}
+   W.tA=W.tA===undefined?ang:W.tA+wrap(ang-W.tA)*.03;W.tR=W.tR===undefined?RR:W.tR+(RR-W.tR)*.05;const cs=m[0]-cos(W.tA)*W.tR,cx=m[1]-sin(W.tA)*W.tR;
    return {pos:[cx,cs,YZ+z],look:[m[1],m[0],YZ+(e.sitting||p.sitting?1.05:1.38)],f:40}}
   // talking to somebody who is not a person standing there (the boots): from beside, low
   if(e.look&&e.look.pos){const L=e.look.pos,d=[L[1]-e.s,L[0]-e.x],a=atan2(d[1],d[0]),k=a+PI*.72,cs=e.s-cos(k)*3.2,cx=e.x-sin(k)*3.2;return {pos:[cx,cs,YZ+1.6],look:[mix(e.x,L[0],.5),mix(e.s,L[1],.5),YZ+.6],f:42}}}
- W.tA=undefined;
+ W.tA=undefined;W.tR=undefined;
  const A=W.camA,d=[cos(A),sin(A)];let D=(run?5.2:4.5)-(e.sitting?.6:0),pos,look; // back and up from Eli, looking on past him: the yard and where he is going, not his shoulders
  for(;D>1.1;D-=.1){const cs=e.s-d[0]*D,cx=e.x-d[1]*D;if(open(cs,cx)&&clearLine([cs,cx],[e.s,e.x]))break}W.camD=W.camD===undefined||D<W.camD?D:W.camD+(D-W.camD)*.035;D=W.camD;
  const cs=e.s-d[0]*D,cx=e.x-d[1]*D;pos=[cx,cs,YZ+2.05-low];look=[e.x+d[1]*3.4,e.s+d[0]*3.4,YZ+1.2-low*.8];

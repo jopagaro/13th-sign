@@ -112,7 +112,8 @@ async function beat(id){
   e.aim=null;W.lift=W.t;await wait(700);W.busy=false;beat('race');return}
  if(id==='race'){W.busy=true;objective('');toCars();return}
  if(id==='drive'){W.busy=true;objective('');W.prompt='';toDrive();return}
- if(id==='gdrive'){W.busy=true;objective('');W.prompt='';toGateCar();return}}
+ if(id==='gdrive'){W.busy=true;objective('Conrad\u2019s gatehouse \u00b7 over the hills, at the end of the lane');   // not '': that shows the step's 'by the barrier' words at the Front Gates
+ W.prompt='';toGateCar();return}}
 // E on the form: initials the page open and turns to the next; after the fourth it goes back to Conrad
 function initialPage(){if(!FORM.open||FORM.done[FORM.page]||W.t-FORM.t<.45)return;FORM.done[FORM.page]=1;FORM.t=W.t;FORM.at=W.t;
  if(FORM.page<3)setTimeout(()=>{FORM.page++;FORM.t=W.t},520);else setTimeout(()=>beat('signed'),900)}

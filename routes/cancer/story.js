@@ -126,7 +126,7 @@ async function beat(id){
  if(id==='arrive'){
   // still in last night's clothes: up the steps and along the deck to the changing cabins in the pool house. Charlie goes to the one next to Eli's
   nightClothes();objective('Change \u00b7 the cabins by the pool house');ch.look=null;ch.speed=1.5;
-  walkTo(ch,[[-13,-19.8],[-5,-19.8],[-1.8,-24.8],[0,-26.5],[0,-28.8],[-4,-34.4],[-34.6,-34.4],cab().charlie.stand],PI);
+  walkTo(ch,[[-13,-19.8],[-5,-19.8],[-1.8,-24.8],[0,-26.5],[0,-28.8],[-4,-34.4],[-34.6,-34.4],cab().charlie.stand],PI,true);   // at a jog (people.js run, 3.4 m/s): walking, the 66 m kept Eli waiting ~40 s at the cabins
   const go=setInterval(()=>{if(W.beat!=='arrive'){clearInterval(go);return}
    if(!ch.go&&!W.cab.charlie&&near(ch,...cab().charlie.stand,.6))cabin('charlie');
    if(W.changed.eli&&W.changed.charlie){clearInterval(go);ch.speed=1.35;c.speed=1.7;c.look=e;beat('hello-wait')}},150)}

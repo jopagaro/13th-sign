@@ -123,6 +123,29 @@ Those single long frames come in the opened page's build, between its first fram
 
 Opening ahead still waits for a quiet moment (a cutscene, a race's fly-by or a conversation; at most 15 s), so most of what is left falls where the player is watching rather than steering.
 
+### Round 3 (hitch agent, 24 Dec): the Opening builds gently when opened ahead
+
+What held the played page, measured with a probe of the hidden page's WebGL calls and its build phases (`docs/polish/tools/hitch/`):
+- **Shader compiles.** Each big shader (40 k characters) took 80–250 ms in the shared graphics process, and the played frame waited the same time. Fix in `systems/preload13.js`, for every page opened ahead: KHR_parallel_shader_compile (WebKit has it), and the page waits for each compile by polling COMPLETION_STATUS_KHR.
+- **The quad's lamp bake** (`courtyard/courtyard.js` bakeLamps: 80 strips of heavy GPU work, ~0.7 s, queued at once). Opened ahead, it draws one strip at a time, each after the last has finished (`S13PRE.idle`).
+- **The props texture-array layers** (`props/props13.js`). Opened ahead, each layer goes up only after the last is in.
+- **warm()/measure()** (`opening/shell.js` warmSoft/measureSoft): the same draws, one at a time with a fence wait between them.
+
+All of it runs only while the page is opened ahead (`S13PRE.on && !woken && soft`). Normal loads run the same code as before. `localStorage s13.presoft=0` turns it off for A/B tests. The build takes about 1–2 s longer (Chrome 4.0 s against 3.1 s).
+
+Played-page frames over 50 ms while the Opening builds ahead (soft on against off, same pack):
+
+| join | headless Chrome (two tabs, one GPU process) | WebKit (scratch bundle) |
+|---|---|---|
+| FR9 Going Home → Opening | 0 (worst 0) against 3 (215 ms) | quiet machine: 3, worst 169 ms, against 6, worst 560–578 ms. Load 10–17: 17–53, worst 392–463 ms, against 21–55, worst 490–800 ms |
+| SA5 Sagittarius → Opening | 0 against 3 (261 ms) | not run (the user was playing) |
+| SA12 Virgo → Opening | 0 against 3 (264 ms) | not run |
+| SU8 Pisces → Opening | 0 against 2 (301 ms) | not run |
+
+The preloaded first picture is pixel-identical with soft on and off for all four joins.
+
+What's left in WebKit (quiet run): one 100–170 ms frame while the hall's canvas textures and props layers go up. A single texImage2D of a drawn canvas, with its mipmaps, can't be split. The other story pages get the shader part as soon as they're repacked with this preload13.js. Their own bakes and uploads aren't paced yet.
+
 ## Waits the user named
 
 - **Waiting to get into the club (FR5, the Siberia walk-in; front door or bike door):** before 2.5 s on Siberia's door picture, now 0.4 s. The two pictures were already built to match (walkin.js / siberia.js doorTalk).

@@ -1,0 +1,60 @@
+== SA5 soft=1 2.28 3.18 4.29
+A ready 7.571
+B The-13th-Sign-Libra.html
+label=SA5-soft1 fps=8 B: start 2.55s frame 2.79s unpacked 3.43s s0_wing 3.54s s1_wing 5.06s s2_wing 5.07s s0_hall 5.07s s1_hall 5.98s s2_hall 6.07s s0_room 6.07s s1_room 6.20s s2_room 6.23s s0_yard 6.23s s1_yard 8.63s s2_yard 8.63s doors0 8.64s wh0 8.65s w10hall 8.66s w11hall 8.69s w12hall 8.70s wh1 8.72s warm0 8.83s w20wing 8.84s w21wing 8.86s w22wing 8.87s w23hall 8.88s w24hall 8.90s w25hall 8.91s w26room 8.92s w27room 8.93s w28room 8.95s w29yard 8.95s w30yard 8.98s w31yard 9.00s warm1 9.01s measured 9.20s ready 9.34s parked 9.38s ready=true
+  long frames (end s:ms): 
+  while loading: 0 over 50 ms, worst 0 ms; A 60 fps whole run
+  B times {"unpack":662.8000000715256,"wing":1520,"hall":911,"room":126,"yard":2394,"ms":10.8,"q":1,"all":6432.200000047684}
+== SA5 soft=0 1.68 2.52 3.78
+A ready 7.767
+B The-13th-Sign-Libra.html
+label=SA5-soft0 fps=8 B: start 2.54s frame 2.76s ready 7.14s parked 7.28s ready=true
+  long frames (end s:ms): 6.45:97 6.60:156 6.86:261
+  while loading: 3 over 50 ms, worst 261 ms; A 57 fps whole run
+  B times {"unpack":663.0999999046326,"wing":1363,"hall":797,"room":98,"yard":531,"ms":2.4,"q":1,"all":4384.5}
+SA5-pre-soft1.png vs SA5-pre-soft0.png mean 0.000 pixels >8: 0.000% max 0
+== FR9 soft=1 2.06 2.55 3.76
+A ready 1.619
+B .hitch-Opening.html#pre=1&alone&j=race-home&m=friday&s=service-entrance&sv=eyJ2IjoxLCJyZXY
+label=FR9-soft1 fps=8 B: start 15.17s frame 15.40s unpacked 16.06s s0_hall 16.11s s1_hall 17.35s s2_hall 17.46s s0_room 17.47s s1_room 17.54s s2_room 17.55s s0_yard 17.56s s1_yard 19.03s s2_yard 19.04s doors0 19.04s wh0 19.05s w10hall 19.06s w11hall 19.09s w12hall 19.09s wh1 19.10s warm0 19.22s w20hall 19.22s w21hall 19.23s w22hall 19.23s w23room 19.24s w24room 19.24s w25room 19.25s w26yard 19.25s w27yard 19.28s w28yard 19.29s warm1 19.30s measured 19.40s ready 19.57s parked 19.63s ready=true
+  long frames (end s:ms): 
+  while loading: 0 over 50 ms, worst 0 ms; A 60 fps whole run
+  B times {"unpack":675.5,"hall":1242,"room":71,"yard":1475,"ms":2.1,"q":1,"all":4018.2999999523163}
+== FR9 soft=0 1.80 2.47 3.70
+A ready 1.565
+B .hitch-Opening.html#pre=1&alone&j=race-home&m=friday&s=service-entrance&sv=eyJ2IjoxLCJyZXY
+label=FR9-soft0 fps=8 B: start 15.17s frame 15.39s ready 18.50s parked 18.63s ready=true
+  long frames (end s:ms): 17.90:137 18.10:189 18.32:215
+  while loading: 3 over 50 ms, worst 215 ms; A 59 fps whole run
+  B times {"unpack":669.2999999523163,"hall":1052,"room":131,"yard":460,"ms":1.9,"q":1,"all":3105.600000023842}
+FR9-pre-soft1.png vs FR9-pre-soft0.png mean 0.000 pixels >8: 0.000% max 0
+== SA12 soft=1 1.71 2.40 3.65
+A ready 1.733
+B .hitch-Opening.html#pre=1&alone&j=virgo-gates&m=saturday&s=sat-home&sv=eyJ2IjoxLCJyZXYiOjE
+label=SA12-soft1 fps=8 B: start 2.57s frame 2.80s unpacked 3.46s s0_hall 3.52s s1_hall 4.96s s2_hall 5.08s s0_room 5.08s s1_room 5.15s s2_room 5.17s s0_yard 5.18s s1_yard 6.69s s2_yard 6.70s doors0 6.71s wh0 6.72s w10hall 6.72s w11hall 6.76s w12hall 6.77s wh1 6.77s warm0 6.89s w20hall 6.89s w21hall 6.90s w22hall 6.91s w23room 6.92s w24room 6.92s w25room 6.93s w26yard 6.93s w27yard 6.96s w28yard 6.97s warm1 6.98s measured 7.08s ready 7.23s parked 7.30s ready=true
+  long frames (end s:ms): 
+  while loading: 0 over 50 ms, worst 0 ms; A 60 fps whole run
+  B times {"unpack":672.8999999761581,"hall":1442,"room":72,"yard":1512,"ms":2.1,"q":1,"all":4292.799999952316}
+== SA12 soft=0 2.14 2.47 3.66
+A ready 1.775
+B .hitch-Opening.html#pre=1&alone&j=virgo-gates&m=saturday&s=sat-home&sv=eyJ2IjoxLCJyZXYiOjE
+label=SA12-soft0 fps=8 B: start 2.56s frame 2.76s ready 5.96s parked 6.10s ready=true
+  long frames (end s:ms): 5.37:129 5.52:147 5.78:264
+  while loading: 3 over 50 ms, worst 264 ms; A 56 fps whole run
+  B times {"unpack":682,"hall":1134,"room":119,"yard":472,"ms":2,"q":1,"all":3202.3000000715256}
+SA12-pre-soft1.png vs SA12-pre-soft0.png mean 0.000 pixels >8: 0.000% max 0
+== SU8 soft=1 2.19 2.47 3.64
+A ready 2.655
+B .hitch-Opening.html#pre=1&alone&j=long-way-home&m=sunday&s=gates&sv=eyJ2IjoxLCJyZXYiOjEsIn
+label=SU8-soft1 fps=8 B: start 2.55s frame 2.77s unpacked 3.44s s0_classroom 3.53s s1_classroom 3.97s s2_classroom 3.99s s0_wing 3.99s s1_wing 5.09s s2_wing 5.10s s0_yard 5.10s s1_yard 6.69s s2_yard 6.70s doors0 6.70s warm0 6.74s w10classroom 6.75s w11classroom 6.76s w12classroom 6.77s w13wing 6.78s w14wing 6.79s w15wing 6.80s w16yard 6.80s w17yard 6.83s w18yard 6.84s warm1 6.86s measured 6.86s parked 7.06s ready=true
+  long frames (end s:ms): 
+  while loading: 0 over 50 ms, worst 0 ms; A 60 fps whole run
+  B times {"unpack":674.8999999761581,"classroom":440,"wing":1105,"yard":1590,"q":1,"all":4101.800000071526}
+== SU8 soft=0 2.15 2.46 3.62
+A ready 2.712
+B .hitch-Opening.html#pre=1&alone&j=long-way-home&m=sunday&s=gates&sv=eyJ2IjoxLCJyZXYiOjEsIn
+label=SU8-soft0 fps=8 B: start 2.56s frame 2.76s ready 6.14s parked 6.26s ready=true
+  long frames (end s:ms): 5.75:301 6.02:267
+  while loading: 2 over 50 ms, worst 301 ms; A 56 fps whole run
+  B times {"unpack":681.8999999761581,"classroom":441,"wing":962,"yard":460,"q":1,"all":3374}
+SU8-pre-soft1.png vs SU8-pre-soft0.png mean 0.000 pixels >8: 0.000% max 0

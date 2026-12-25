@@ -292,42 +292,61 @@ const AIK=(()=>{
   marina:{err:.024,def:.8,att:.85,boost:.6,line:1},
   naomi:{err:.03,def:.6,att:.6,line:1},
   bianca:{err:.06,def:.6,att:.6}};
- // skill by race (share of the pilot's limits), Friday easier, Sunday hardest; a name may differ from the race's own
- // skill by race: k is the share of the limits (calibrated with docs/polish/tools/racing/sweep.sh against the reference driver: k about .9 is
- // level with it), a name times its own factor. Friday easier, Sunday hardest; the bike races stay hard
+ // skill by race: k is the share of the limits (carHold, the 911 as it really drives), a name times its own factor. race-difficulty (25 Dec),
+ // calibrated with docs/polish/tools/race-difficulty/ (docs/polish/race-difficulty.md): Friday against each road's own pilot (routes/<road>/
+ // pilot.js, which the story tests need to win): it wins by 1-4 s. Saturday and Sunday against a driver who drives the car as it goes (goodpilot.js:
+ // the pilots' line and margin, with the steer-in help any player gets): Saturday it wins by up to a second, Sunday the rival is a second or so
+ // ahead, so a cleaner, later-braking drive that uses the slipstream and the slide's boost wins. Bikes as they were. `street`: see wideBend
  const TUNE={
-  'ridge-gate':{k:.88},
-  keepup:{k:.86},aries:{k:.9},gemini:{k:.85,Gemma:1,Aria:.99,Theo:.98},
-  regents:{k:.97,Tripp:1.01,Sebastian:.98,Charlie:.99},cancer:{k:.94},taurus:{k:.86},sagittarius:{k:.9},scorpio:{k:.9},
-  leo:{k:.85,Leo:1.01,Aria:1.01,Gemma:1,Grant:.99,Coralie:.99,Alexander:.99,Scarlett:1},
-  virgo:{k:.82},aquarius:{k:.86,Naomi:1.01,Theo:.98},rivalry:{k:.88,Tripp:1.01,Julian:1,Hollis:.99,Fitz:.97,Darius:1},capricorn:{k:.93},pisces:{k:.955}};
+  'ridge-gate':{k:.88},home:{tt:1.03},libra:{tt:.988},
+  keepup:{k:.759,tt:.982},aries:{k:.729,street:.6,tt:1.022},gemini:{k:.85,Gemma:1,Aria:.99,Theo:.98},
+  regents:{k:.925,tt:.951,Tripp:1.01,Sebastian:.98,Charlie:.99},cancer:{k:.875,tt:.987},taurus:{k:.842,tt:.937},sagittarius:{k:.89,tt:.966},scorpio:{k:.905},
+  leo:{k:.8,tt:.963,Leo:1.01,Aria:1.01,Gemma:1,Grant:.99,Coralie:.99,Alexander:.99,Scarlett:1},virgo:{k:.787,tt:1.013},
+  aquarius:{k:.851,Naomi:1.01,Theo:.98},rivalry:{k:.813,tt:.986,Tripp:1.01,Julian:1,Hollis:.99,Fitz:.97,Darius:1},capricorn:{k:1.011,tt:.957},pisces:{k:.923,tt:.967}};
  const on=()=>RT.mode==='race'&&(typeof RACE_FAIR==='boolean'?RACE_FAIR:typeof ROUTE==='object');
  const seedOf=t=>{let q=2166136261;for(const c of t)q=Math.imul(q^c.charCodeAt(0),16777619);return q>>>0};
  // ---- the player's vehicle, as the pilots read it ----
- let T=null;
+ let T=null,tries=-1;
  const s0=()=>roadStart,s1=()=>roadStart+track.length-4;
  // the 911: fastest speed a bend of curvature c (per metre, raceStep's own measure) holds with m of margin (pilot.js vtab, m 1.12 = the pilots)
  function carBend(c,m){if(c<1e-5)return 70;let lo=6,hi=70;for(let i=0;i<18;i++){const v=(lo+hi)/2;if(sin(max(.02,.245-c*v*.19))*min(34,v*.945)>.108*c*v*v*m)lo=v;else hi=v}return lo}
+ // race-difficulty (25 Dec): the rivals' bends are the 911 as raceStep really drives it. Steering into a bend takes up to 42% of its outward pull
+ // away (raceStep's hold: every player gets it by steering in), which the pilots' table leaves out, so a player who simply drives the car as it
+ // goes took the tight bends a quarter faster than any rival and won by 10-25 s. carHold(c,m): carBend with the hold, margin m (1.12, the pilots').
+ // The old table (car0) still gives the time trial's par (AIK.par), so the trial is as it was.
+ function carHold(c,m){if(c<1e-5)return 70;const H=1-.42*sm(.002,.012,c);let lo=6,hi=70;for(let i=0;i<18;i++){const v=(lo+hi)/2;if(sin(max(.02,.245-c*v*.19*H))*min(34,v*.945)>.108*c*v*v*m*H)lo=v;else hi=v}return lo}
+ // A race whose TUNE says `street` (Aries: Aria, "Then stop braking"; its pilot goes nearly flat) may also run the car out over the street's
+ // width on a short bend, as a driver straightens a kink: wideBend(s,w) is the fastest over spans of 8 to 140 m with the bend's lateral excess
+ // (at full lock, with the hold) times the time on it no more than w metres (that share of the width)
+ const outward=(c,v)=>{const q=1-.42*sm(.002,.012,c);return .108*c*v*v*q*1.12-sin(max(.02,.245-c*v*.19*q))*min(34,v*.945)};
+ function wideBend(s,w,v0){let best=70;
+  for(const Lw of [4,8,14,24,40,70]){const th=abs(heading(s+Lw)-heading(s-Lw));if(th<1e-4)continue;const c=th/(2*Lw),t=2*Lw,ok=v=>outward(c,v)*t/v<=w;
+   if(ok(best))continue;let lo=6,hi=best;for(let i=0;i<16;i++){const v=(lo+hi)/2;if(ok(v))lo=v;else hi=v}best=lo}
+  return max(v0,best)}
  function build(){
-  const n=floor((s1()-s0())/2),car=new Float32Array(n),bike=new Float32Array(n);
-  for(let i=0;i<n;i++){const s=s0()+2*i;car[i]=carBend(abs((heading(s+8)-heading(s-3))/11),1.12);bike[i]=min(80,sqrt(9.81*3/max(abs((heading(s+10)-heading(s-6))/16),1e-4)))}
-  T={car,bike,n}}
+  const n=floor((s1()-s0())/2),car=new Float32Array(n),car0=new Float32Array(n),bike=new Float32Array(n),st=(TUNE[RT.id]||{}).street||0;
+  for(let i=0;i<n;i++){const s=s0()+2*i,c=abs((heading(s+8)-heading(s-3))/11);car0[i]=carBend(c,1.12);car[i]=carHold(c,1.12);
+   if(st){const hw=RT.halfAt?RT.halfAt(s):4.61;car[i]=wideBend(s,st*max(0,2*(hw-.3)-1.2),car[i])}
+   bike[i]=min(80,sqrt(9.81*3/max(abs((heading(s+10)-heading(s-6))/16),1e-4)))}
+  T={car,car0,bike,n}}
  const at_=(A,s)=>A[clamp(floor((s-s0())/2),0,T.n-1)];
  // drive of the 911's automatic (raceStep: 10.4-4.1v/60 at full throttle, 2.2 during a shift), less rolling and air
  const BKX=()=>BIKE.BK;
  function bikeDrive(v){const B=BKX(),w=v/B.rw*60/TAU;let F=0;for(const g of B.ratios){const rpm=w*g;if(rpm>B.limit)continue;
    const Tq=GEARBOX.curve(B.torque,max(rpm,B.idle));F=max(F,Tq*B.eff*g/B.rw)}return min(F/B.mass,B.mu*9.81*.78)}
  // what one opponent may do: corner table, braking, drive (m/s² as a function of v and its slipstream), top speed
+ // (race-difficulty: in a bike race a car keeps the old table, car0, and the time trial's par too: those are as they were)
  function limits(o){
   const bikeRace=ME==='bike',k=o.ai.k;
   if(bikeRace&&o.k==='bike'){const B=BKX();return {tab:T.bike,ck:k,dec:9.5*k*k*o.ai.P.brake,acc:(v,sl)=>bikeDrive(v)-(.6*B.cdA[1]*(1-B.draftGain*sl)*v*v+B.crr*B.mass*9.81)/B.mass,top:80}}
   const b=o.k==='bike';
-  return {tab:T.car,ck:k,dec:13/1.12*k*k*o.ai.P.brake*(b?.92:1),acc:(v,sl,cut)=>(cut?2.2:10.4-4.1*v/60)*(b&&v<30?1.12:1)-1.3-v*v*.00168*(1-.36*sl),top:59.2}}
+  return {tab:o.par||bikeRace?T.car0:T.car,ck:k,dec:13/1.12*k*k*o.ai.P.brake*(b?.92:1),acc:(v,sl,cut)=>(cut?2.2:10.4-4.1*v/60)*(b&&v<30?1.12:1)-1.3-v*v*.00168*(1-.36*sl),top:59.2}}
  function init(r){
-  if(!T)build();
-  const tu=TUNE[RT.id]||{k:.9};
+  if(!T)build();tries++;
+  const tu=Object.assign({k:.9},TUNE[RT.id]);   // an entry with only a trial's `tt` keeps the .9
   for(const o of r.o){const nm=o.d.name,key=nm.toLowerCase().replace(/[^a-z]/g,''),P=Object.assign({},P0,PERS[key]||PERS[key.slice(0,4)]||{});
-   let q=seedOf(RT.id+':'+nm);const rng=()=>((q=Math.imul(1103515245,q)+12345|0)>>>0)/4294967296;
+   // race-difficulty: a retry on the same page is not the same race (the first one is as it was); RACE_AI_SEED picks one for tests
+   const salt=typeof RACE_AI_SEED==='number'?RACE_AI_SEED:tries;let q=seedOf(RT.id+':'+nm+(salt?':'+salt:''));const rng=()=>((q=Math.imul(1103515245,q)+12345|0)>>>0)/4294967296;
    const k=(typeof RACE_AI_K==='number'?RACE_AI_K:tu.k??.9)*(tu[nm]??1)*(typeof RACE_AI_SCALE==='number'?RACE_AI_SCALE:1);   // RACE_AI_K / RACE_AI_SCALE: for tests
    o.ai={k,P,rng,boost:1,gear:1,cut:0,slip:0,mv:0,def:0,err:null,ce:0,lt:0,down:0,ve:undefined,se:undefined};o.ai.L=limits(o)}}
  // how fast it may be going here: the bend table at its skill, and the braking for whatever comes within its stopping distance
@@ -349,10 +368,14 @@ const AIK=(()=>{
   const ds=o.s-F.se;if(abs(ds)<80&&abs(ds)>.01)o.s=F.se;
   if(F.xe!==undefined&&abs(o.x-F.xe)>9*h+.05&&abs(o.x-F.xe)<20)o.x=F.xe}
  // a clean run of the road at skill k (1: the full limits the rivals scale from; .9 is level with the reference driver) in the player's vehicle, start to finish, no traffic: seconds
- function par(k=1){if(!T)build();const o={k:ME,ai:{k,P:{brake:1}},s:0,v:0};const L=limits(o);let t=0,cut=0,g=1;const h=1/30,gl=[0,15.4,26,37,48,61.4];
+ function par(k=1,real=false){if(!T)build();const o={k:ME,ai:{k,P:{brake:1}},s:0,v:0,par:real?0:1};const L=limits(o);let t=0,cut=0,g=1;const h=1/30,gl=[0,15.4,26,37,48,61.4];
   while(o.s<finish&&t<3600){const p=look(o,L,k,L.dec);cut=max(0,cut-h);if(L.top<70&&!cut&&o.v>gl[g]&&g<5){g++;cut=.18}
    o.v=p>o.v?min(p,o.v+max(0,L.acc(o.v,0,cut>0))*h):max(p,o.v-20*h);o.s+=o.v*h;t+=h}return t}
- return {par,PERS,TUNE,on,init,look,here,around,referee,owned,limits,carBend,get T(){return T},build}
+ // race-difficulty: the time trial's gold time. A clean run at the real limits (carHold, as the races) times the road's TUNE `tt`, set so a clean
+ // run of goodpilot.js (trial, margin 1.12) is 2% over gold on Friday, 3% (silver, systems/races13.js: car medals x1, x1.03, x1.08) on Saturday,
+ // 4% on Sunday; its cleanest (margin .8) lands 1-3% over gold, and the slide's boost does the rest. A bike race keeps the bikes' own par
+ function trialPar(){const tu=TUNE[RT.id]||{};return ME==='bike'?par():par(1,true)*(tu.tt||1)}
+ return {par,trialPar,PERS,TUNE,on,init,look,here,around,referee,owned,limits,carBend,carHold,get T(){return T},build}
 })();
 // one step of an opponent in a race (AIK): pace from its limits and racecraft, its line, its mistakes. Returns [aim, pace, cap].
 function fairStep(o,r,O,h,lim,near){
@@ -361,8 +384,9 @@ function fairStep(o,r,O,h,lim,near){
  if(F.down>0){F.down+=h;o.v=max(0,o.v-6.5*h);o.lean=ease(o.lean,F.dside*1.3,7,h);o.x=clamp(o.x+F.dside*.6*o.v*h*.1,-lim-.3,lim+.3);o.br=1;
   if(F.down>2.2&&o.v<1.5){F.down=0;o.v=0;o.lean=0;o.wob=.4;o.x=clamp(o.x,-lim,lim)}return [o.x,0,99,1]}
  const [ah,da,be,db]=AIK.around(o,r,O),gap=o.s-r.s;
- // skill: a touch more when far behind the player, never in the last third; pressure and mistakes take some away
- let k=L.ck*(1+.03*sm(70,200,-gap)*(1-sm(third-200,third,max(o.s,r.s))))*(d.push||1);
+ // skill. race-difficulty: a band as mild one way as the other, and only out of reach: 80-220 m behind the player up to 3% more, as far ahead up
+ // to 3% less; nothing within 80 m (so never in sight of a car on their tail) and nothing in the last third
+ let k=L.ck*(1+.03*(sm(80,220,-gap)-sm(80,220,gap))*(1-sm(third-200,third,max(o.s,r.s))))*(d.push||1);
  let dec=L.dec;
  const bc=(heading(b+16)-heading(b-2))/18,cA=(heading(b+52)-heading(b+22))/30,bend=abs(cA)>.0035,R=lim-.55;
  const pressure=be&&db<14?1-db/14:0,attacking=ah&&da<26&&(ah.v>bv-6);
@@ -372,13 +396,13 @@ function fairStep(o,r,O,h,lim,near){
  const lk=look(o,L,k,dec),braking=lk<AIK.here(o,L,k)-3&&lk<bv+1.5;
  if(attacking&&da<14&&braking)dec*=1.08+.06*P.att;
  // ---- mistakes: at the entry of a bend, now and then, more often with someone on their tail ----
- if(braking&&!F.ce){F.ce=1;const p=P.err*(1+2.6*pressure+(attacking?.8:0))*(typeof RACE_AI_ERR==='number'?RACE_AI_ERR:1);
+ if(braking&&!F.ce){F.ce=1;const p=min(.3,P.err*(1+1.2*pressure+(attacking?.5:0))*(typeof RACE_AI_ERR==='number'?RACE_AI_ERR:1));   // race-difficulty: pressure x2.2 at most (was x3.6: a car on their tail saw them run wide at nearly every bend, which read as letting him by)
   if(F.rng()<p){const q=F.rng();F.err=q<.5?{t:0,len:1.5,kind:'wide',side:-sign(cA)||1}:q<.8?{t:0,len:.9,kind:'lock'}:{t:0,len:.8,kind:'shift'};F.errs=(F.errs||0)+1}}
  else if(!braking&&F.ce&&lk>bv+2)F.ce=0;
  let errV=1,errX=0,accK=1;F.accK=1;
  if(F.err){const E=F.err;E.t+=h;const q=sm(0,.3,E.t)*(1-sm(E.len*.6,E.len,E.t));
-  if(E.kind==='wide'){errV=1-.16*q;errX=E.side*1.8*q;if(o.k==='bike')o.wob=max(o.wob||0,.25*q)}
-  else if(E.kind==='lock'){errV=1-.2*q;o.br=1}
+  if(E.kind==='wide'){errV=1-.1*q;errX=E.side*1.1*q;if(o.k==='bike')o.wob=max(o.wob||0,.25*q)}
+  else if(E.kind==='lock'){errV=1-.13*q;o.br=1}
   else F.accK=.25;
   if(E.t>E.len)F.err=null}
  // ---- pace ----
@@ -397,13 +421,20 @@ function fairStep(o,r,O,h,lim,near){
  if(be&&db<20&&db>4.5&&F.rng()<P.def*h*6+(F.def?1:0)){
   if(!F.def&&F.mv<=0){F.def=bend?sign(cA)*R:clamp(be.x,-R,R);F.mv=3.2;F.defs=(F.defs||0)+1}}
  if(F.def&&(!be||db>26||db<3.5&&abs(be.x-o.x)>1.6))F.def=0;   // they dropped back, or they are alongside: no second move
+ else if(F.def&&F.mv<=0&&!bend){F.def=0;F.mv=1.2}   // race-difficulty: the move lasts its bend (or 3.2 s on a straight), not as long as somebody is behind
  if(F.def)aim=F.def;
  // attack: close behind: out of the slipstream to the side with room; into a bend the inside, or the outside for the switchback
  if(attacking&&!F.def){
   const inside=sign(cA)||sign(o.x-ah.x)||1,shut=bend&&abs(ah.x-inside*R)<1.4;
   let side=bend?(shut?-inside:inside):(abs(ah.x+2.4)<=R&&(abs(ah.x-2.4)>R||o.x<ah.x)?-1:1);
+  // race-difficulty: a side once taken (pulling out to pass, or alongside) is kept until the pass is done or given up, not swapped at every step
+  if(F.as&&da<9&&abs(ah.x+F.as*2.45)<=R+.3)side=F.as;
   if(P.feint&&da<16){F.ft=(F.ft||0)+h;if(F.ft<.6)side=-side}else F.ft=0;
-  if(da<22)aim=clamp(ah.x+side*2.45,-R,R)}
+  // race-difficulty: on a straight they tuck into the slipstream first (in line, the air easier) and pull out only when close, carrying the
+  // speed it gave them (the slingshot); into a bend, the side as before. (Out of the tow at 22 m they gained nothing and sat a length behind.)
+  const tow=!bend&&da>8&&abs(bc)<.004&&ah.v>bv-3;
+  if(da<22){aim=clamp(tow?ah.x:ah.x+side*2.45,-R,R);if(!tow&&da<9)F.as=side}}
+ if(!attacking||da>12)F.as=0;
  aim+=errX;
  // leaning on a door: alongside, those who do close in until they touch (touchPlayer and the rubs below judge who came across)
  F.lt=max(0,F.lt-h);if(P.lean&&be&&db<3&&abs(be.x-o.x)<2.6&&F.rng()<P.lean*h*.5)F.lt=1.1;
@@ -461,7 +492,7 @@ function vergeAt(s,edge,e){const V=RT.verge;let w=typeof V==='function'?max(0,+V
   for(const p of vergePark){if(p.s<s-4)continue;if(p.s>s+4)break;if(sign(p.x)===e)w=min(w,max(0,abs(p.x)-1.1-.95-edge))}}
  return w}
 function raceStep(r,h,a){
- if(RT.parLimit&&!RT.par){RT.par=+AIK.par().toFixed(2);RT.limit=round(RT.par*1.15);if(!r.time)r.left=RT.limit}   // racing: time trial from the menu (modes.js)
+ if(RT.parLimit&&!RT.par){RT.par=+AIK.trialPar().toFixed(2);RT.limit=round(RT.par*1.15);if(!r.time)r.left=RT.limit}   // racing: time trial from the menu (modes.js)
  let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
  // racing: off the line where the world is open. On a drive that is not a race (a cruise, free drive, or a story drive that sets RT.roam) the
  // edge is no longer a wall where the road says there is more ground (ROUTE.verge(s), metres; by default a paved shoulder, paved(s) past half):

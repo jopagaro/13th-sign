@@ -294,7 +294,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
-    J.frame();
+    J.frame(); J.aheadTick();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -419,6 +419,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       S.save();
     } else syncHash();
     ui.objective(true);
+    J.aheadFor = null; J.calmSince = 0;   // transitions: the preload of the next page is worked out again for this step (J.aheadTick)
     emit('step', s, { first });
     if (!S.manual && typeof s.onEnter === 'function') { try { s.onEnter(S, { first }); } catch (err) { report(err); } }
   }
@@ -429,7 +430,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
     if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
-      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs', 'blend'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
       emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
@@ -475,6 +476,72 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
     MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    // transitions (24 Dec): the next page is opened ahead of time under this one (../systems/preload13.js, ../mac-demo/main.swift)
+    //   Sign13.join.ahead()     ask the app for the next page now (it is asked by itself AHEAD_MS after this page's last step begins, or for a
+    //                           race step during its fly-by). A step may say preload: false (never) or 'end' (once its race is over:
+    //                           Sign13.join.raceOver(), called by the kit at the flag)
+    //   Sign13.join.blend       seconds the app blends the two pictures over at the swap (step data join.blend; 0.3 if absent)
+    //   Sign13.join.hold()      this page's last picture over it and its frame loop stopped (the app asks for it if the next page is not ready)
+    //   Sign13.join.woke(url)   on the page that was opened ahead: the save as the played page left it is merged in (its own changes kept)
+    blend: null, preloaded: null, aheadFor: null, calmSince: 0, raceDone: false, AHEAD_MS: 2500, AHEAD_MAX: 15000, preBase: null, parkAsked: false,
+    /** The step after this one, if it is played on another page and nothing is skipped between: the page to open ahead. */
+    after() {
+      const cur = M.step(); if (!cur || !M.here) return null;
+      const a = M.steps(); let i = a.indexOf(cur) + 1;
+      while (a[i] && skips(a[i])) { if (!a[i].off) return null; i++; }   // a todo step between: that goes by a fade, not a join
+      const nxt = a[i]; return nxt && !pageIs(nxt) ? { cur, nxt } : null;
+    },
+    ahead(url) {
+      if (J.preloaded || !J.on || !doc) return false;
+      const app = J.app(), w = url ? null : J.after(); if (!app || !(url || w) || root.sign13Preload !== true) return false;   // only an app that knows how (main.swift sets the flag)
+      J.preloaded = new root.URL(url ? J.marked(url) : travelUrl(w.nxt, w.cur.id), root.location.href).href;
+      try { app.postMessage({ preload: J.preloaded }); } catch (err) { report(err); }
+      emit('preload', w.nxt);
+      return true;
+    },
+    raceOver() { J.raceDone = true; },
+    /** An address with j= in its hash (held.js shows the held picture only on such a page). */
+    marked(url, from) { const i = url.indexOf('#'), tag = 'j=' + encodeURIComponent(from || 'menu'); return i < 0 ? url + '#' + tag : /[#&]j=/.test(url) ? url : url.slice(0, i + 1) + tag + '&' + url.slice(i + 1); },
+    /** On to any page without black, outside the mission's own steps (economy's rematches from the phone, a free-time trip): the same join as a
+     *  step's. Call Sign13.join.ahead(url) first, as early as the choice is known, and the app opens that page ahead. Returns the promise of J.go. */
+    travel(url, from) { if (transition) return pending; transition = true; pending = J.go(J.marked(url, from)).catch(report); return pending; },
+    aheadTick() {
+      if (J.preloaded || !J.on || !doc || transition || root.ready !== true) return;
+      const P = root.S13PRE; if (P && P.on && !P.woken) return;                  // opened ahead itself: it asks once it is the one played
+      if (J.arriving && !J.released) return;
+      const cur = M.step(); if (!cur || !M.here || cur.preload === false) return;
+      const now = root.performance.now(); if (!J.calmSince) { J.calmSince = now; return; }
+      if (now - J.calmSince < J.AHEAD_MS) return;
+      // the next page's load costs the played scene frames (WebKit, 24 Dec: up to ~250 ms, for the 7-12 s it takes), so it starts while the player
+      // only watches or listens (a cutscene, a race's fly-by, a conversation) if one comes within AHEAD_MAX; then anyway
+      if (!(Cut.active || Dlg.active) && now - J.calmSince < J.AHEAD_MAX) return;
+      if (cur.preload === 'end' && !J.raceDone) return;                          // a step that wants it only once its race is over
+      if (J.aheadFor === cur.id) return; J.aheadFor = cur.id;                    // worked out once a step
+      if (J.app()) J.ahead();
+    },
+    /** The save as the played page left it (the newer of localStorage and the address the app was asked to go to), merged into this page's own:
+     *  what this page changed since it loaded is kept, everything else comes from the played page. */
+    woke(url) {
+      try {
+        const base = J.preBase; let theirs = parseBlob(lsRead());
+        const sv = url && /[#&]sv=([^&]*)/.exec(url); if (sv) { try { const b = parseBlob(b64d(safeDecode(sv[1]))); if (b && (!theirs || b.t > theirs.t)) theirs = b; } catch (err) { /* keep localStorage */ } }
+        if (base && theirs) {
+          const mine = st, out = JSON.parse(JSON.stringify(theirs)), same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+          ['flags', 'tasks'].forEach(k => { const b = base[k] || {}, m = mine[k] || {}; out[k] = out[k] || {};
+            Object.keys(m).forEach(n => { if (!same(m[n], b[n])) out[k][n] = m[n]; });
+            Object.keys(b).forEach(n => { if (!(n in m) && same(out[k][n], b[n])) delete out[k][n]; }); });
+          out.sms = out.sms || []; (mine.sms || []).slice((base.sms || []).length).forEach(x => { if (!out.sms.some(y => same(y, x))) out.sms.push(x); });
+          ['mission', 'step', 'entered', 'finished', 'loc'].forEach(k => { out[k] = mine[k]; });
+          ['outfit', 'vehicle'].forEach(k => { if (mine[k] !== base[k]) out[k] = mine[k]; });
+          out.clock = Math.max(theirs.clock || 0, mine.clock || 0);
+          ['done', 'skipped'].forEach(k => { out[k] = (theirs[k] || []).concat((mine[k] || []).filter(x => (theirs[k] || []).indexOf(x) < 0)); });
+          out.rev = Math.max(theirs.rev || 0, mine.rev || 0);
+          st = Object.assign(fresh(), out); M._obj = null; S.save(); emit('load'); ui.refresh();
+        }
+      } catch (err) { report(err); }
+      J.preBase = null; emit('wake');
+      if (J.parkAsked) { J.parkAsked = false; J.release(); }
+    },
     /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
     whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
     /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
@@ -538,10 +605,26 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
+        const abs = new root.URL(url, root.location.href).href, msg = { go: abs, blend: J.blend == null ? 0.3 : +J.blend };
+        // transitions: the next page was opened ahead (J.ahead): the app is told at once and wakes it, and this page holds its last picture
+        // meanwhile (the swap is a few frames later). Left drawing, a race page paused itself as the other view woke (its blur), and that showed
+        if (J.preloaded && J.preloaded.split('#')[0] === abs.split('#')[0]) { try { app.postMessage(msg); } catch (err) { report(err); } return J.hold(); }
+        return J.hold().then(() => app.postMessage(msg));
+      }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
+      return J.grab().then(img => {
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
+      });
+    },
+    /** The app is about to show the next page: this page's last picture is held over it and the scene stops drawing. */
+    hold() {
+      if (J.holding) return J.holding;
+      {
         // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
         // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
-        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
-        return J.grab(2560, 0.95).then(img => {
+        const go = () => 0, f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return (J.holding = J.grab(2560, 0.95).then(img => {
           try {
             const main = J.canvases()[0];
             if (img && main) {
@@ -559,17 +642,13 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
             go();
             const host = doc.getElementById('stage') || doc.querySelector('body > main');
             if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
-          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
-        });
+          } catch (err) { report(err); }
+        }));
       }
-      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
-      return J.grab().then(img => {
-        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
-        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
-      });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
+      const PRE = root.S13PRE; if (PRE && PRE.on && !PRE.woken) { if (!J.parkAsked) { J.parkAsked = true; PRE.park('ready'); } return; }   // opened ahead: wait, drawn and still
       const H = root.S13HELD; if (J.released) return; J.released = true;
       J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
       if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
@@ -583,9 +662,10 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       if (!J.arriving || J.released || J.wait || root.ready !== true) return;
       const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
       if (!J.readyAt) J.readyAt = now;
-      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      const PRE = root.S13PRE, slow = PRE && PRE.on && !PRE.woken && PRE.fps > 0;   // transitions: opened ahead, its frames come a few a second (preload13 P.fps)
+      J.frames++; J.calm = dt < (slow ? 1000 / PRE.fps + 60 : 60) ? J.calm + 1 : 0;
       if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
-      if (J.calm >= 3 && !J.watching) J.watch();
+      if ((J.calm >= 3 || slow) && !J.watching) J.watch();   // opened ahead: its frames are few and slow on purpose, so look for its picture at once
     },
     /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
     lit() {
@@ -653,6 +733,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
     if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
+    if (root.S13PRE && root.S13PRE.on && !root.S13PRE.woken) J.preBase = JSON.parse(JSON.stringify(st));   // opened ahead: the save as it was then (J.woke)
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
     const ended = h.end && ((DATA.missionMeta || {})[h.end] || {}).end;
@@ -681,7 +762,10 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     return S;
   };
 
-  Object.defineProperty(S, 'busy', { get() { return Dlg.active && !Dlg.walking || P.isOpen || transition || holding; } });
+  // activities (24 Dec): S.hold(key, on) keeps busy true while a page overlay (a class, systems/minigames/kit.js) has the screen
+  const holds = new Set();
+  S.hold = (key, on) => { if (on === false) holds.delete(key); else holds.add(key); };
+  Object.defineProperty(S, 'busy', { get() { return Dlg.active && !Dlg.walking || P.isOpen || transition || holding || holds.size > 0; } });
   Object.defineProperty(S, 'transitioning', { get() { return transition; } });
 
   // ---------------------------------------------------------------- dialogue
@@ -1153,7 +1237,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
     up: ['..#..', '.###.', '#####'], down: ['#####', '.###.', '..#..'], right: ['#..', '##.', '###', '##.', '#..']
   };
-  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014]/g, '-'); }
+  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014\u2212]/g, '-'); }
   function textW(s, bold) { s = norm(s); let w = 0; for (const ch of s) w += (GLYPH[ch] || GLYPH['?']).w + 1 + (bold ? 1 : 0); return Math.max(0, w - 1); }
   function wrap(s, maxW, bold) {
     const out = []; let line = '';
@@ -1312,7 +1396,7 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
       if ((P.isOpen || P.peekUntil > 0) && ui.lcdDirty) { ui.lcdDirty = false; drawLCD(); }
     }
   };
-  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount() };
+  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount(), dirty: () => ui.dirty() };   // dirty: economy (24 Dec), a phone screen redraws when its picture has loaded
 
   // ------------------------------------------------ LCD drawing (LW x LH pixels, then blown up by whole pixels)
   const COL = { bg0: '#070d24', bg1: '#0e1b48', text: '#eee6d0', dim: '#7c8ab8', gold: '#d2ab52', goldHi: '#f3d98a', ink: '#0a0f24', bar: '#050918', line: '#27376f', bubble: '#1a2a63', mine: '#5a4a1e', red: '#d8443c', green: '#5ec26a' };
@@ -1371,12 +1455,17 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
     text(T.dayLabel(), LW / 2, 59, COL.dim, { align: 'center' });
     const n = P.unread();
     if (n) { rect(14, 72, LW - 28, 15, 'rgba(5,9,24,.82)'); rect(14, 72, LW - 28, 1, COL.gold); rect(14, 86, LW - 28, 1, COL.gold); glyphs(ICONS.mail, 20, 76, COL.goldHi); text(n + (n === 1 ? ' new message' : ' new messages'), 33, 76, COL.text); hit(14, 72, LW - 28, 15, () => { P.push('threads'); P.push('thread', P.newestUnread() || P.threads()[0].id); }); }
+    const hn = P.homeNote && P.homeNote(); if (hn) { const hy = n ? 92 : 74; rect(10, hy, LW - 20, 13, 'rgba(5,9,24,.7)'); text(clip(hn, LW - 24), LW / 2, hy + 3, COL.goldHi, { align: 'center' }); }   // activities: "Free until 6:00 PM" (systems/play13.js)
     softKeys('Menu', 'Close');
   }
   function drawMenu(sc) {
     titleBar('Menu'); const items = P.items(), pitch = items.length > 6 ? 15 : 17;   // seven rows (add-on screens: Signs, Favours) still clear the soft keys
+    // economy (24 Dec): more than seven rows scroll, seven at a time, the selected one kept in view
+    const per = 7, top = items.length > per ? Math.max(0, Math.min(sc.sel - 3, items.length - per)) : 0;
+    if (items.length > per) scrollMarks(27, 27 + per * pitch, top > 0, top + per < items.length);
     items.forEach((it, i) => {
-      const y = 27 + i * pitch; const sel = i === sc.sel; listRow(i, y, pitch - 1, sel, () => { sc.sel = i; P.nav('ok'); });
+      if (i < top || i >= top + per) return;
+      const y = 27 + (i - top) * pitch; const sel = i === sc.sel; listRow(i, y, pitch - 1, sel, () => { sc.sel = i; P.nav('ok'); });
       glyphs(ICONS[it.icon] || it.glyph || ICONS.here, 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
       if (it.count) { const cw = textW(String(it.count)) + 6; rect(LW - 8 - cw, y + 3, cw, 10, COL.red); text(String(it.count), LW - 5 - cw, y + 4, '#fff'); }
     });
@@ -1605,7 +1694,8 @@ button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;b
 
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
   root.Sign13 = S;
-  if (doc && doc.body && /[#&]m=/.test(env.hash())) { ui.mount(); ui.black(true); }
+  if (doc && root.addEventListener) root.addEventListener('s13:wake', e => J.woke(e.detail && e.detail.url));   // ../systems/preload13.js
+  if (doc && doc.body && /[#&]m=/.test(env.hash()) && !/[#&]j=/.test(env.hash())) { ui.mount(); ui.black(true); }   // transitions: not on a page reached by a join (the held picture covers it; black under it could show through as it lets go)
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* The 13th Sign · FRIDAY, October 13 2006 (docs/CAMPAIGN.md section 9) as mission data.
@@ -5302,8 +5392,16 @@ nh(()=>{
   // mugs, one of them the house's
   for(const [x,y,n] of [[4.72,24.66,'glazeN'],[4.8,25.36,'glaze']]){nlt([[.001,0],[.04,0],[.042,.1],[.036,.1],[.034,.012]],(a,b,h)=>[x+a,y+b,z+h],n,12);ntb([[x+.04,y,z+.08],[x+.065,y,z+.07],[x+.065,y,z+.035],[x+.04,y,z+.025]],.007,n,4)}
   // two pads and their leads, a magazine and a board game's box
-  for(const [x,y,a] of [[4.66,25.06,1.2],[3.98,25.32,-.4]]){obox(x,y,z,z+.025,.05,.03,a,'black');for(const s of [-1,1])obox(x+cos(a)*.05*s,y+sin(a)*.05*s,z,z+.03,.025,.03,a+s*.5,'black')}
-  {const x=4.05,y=25.42,a=.12,c=cos(a),s=sin(a),P=(i,j,k)=>[x+c*i-s*j,y+s*i+c*j,z+k];obox(x,y,z,z+.004,.1,.135,a,'paper');quad(P(-.1,-.135,.0045),P(.1,-.135,.0045),P(.1,.135,.0045),P(-.1,.135,.0045),8,NHP('mag'))}}
+  // (visual-places: one pad and the magazine are down on the rug by the sofa, so that the corner is clear for Adrian's pizza when it comes, opening/pizza.js)
+  for(const [x,y,a,z] of [[4.66,25.06,1.2,t.hi[2]],[3.84,25.78,-.4,.0095]]){obox(x,y,z,z+.025,.05,.03,a,'black');for(const s of [-1,1])obox(x+cos(a)*.05*s,y+sin(a)*.05*s,z,z+.03,.025,.03,a+s*.5,'black')}
+  {const x=3.66,y=25.42,a=.55,z=.0095,c=cos(a),s=sin(a),P=(i,j,k)=>[x+c*i-s*j,y+s*i+c*j,z+k];obox(x,y,z,z+.004,.1,.135,a,'paper');quad(P(-.1,-.135,.0045),P(.1,-.135,.0045),P(.1,.135,.0045),P(-.1,.135,.0045),8,NHP('mag'))}
+  // visual-places (24 Dec), 2006 on the table: a leaning stack of CDs in their cases, somebody's flip phone shut, a white iPod with its earphones in a tangle
+  {const L=t.lo,H=t.hi,X=f=>L[0]+(H[0]-L[0])*f,Y=f=>L[1]+(H[1]-L[1])*f;
+   for(let i=0;i<6;i++)obox(X(.6)+.006*sin(i*2.3),Y(.16)+.005*cos(i*1.9),z+i*.0105,z+i*.0105+.0098,.071,.0625,.35+.09*sin(i*3.1),['black','denim','maroon','paper','grey','orange'][i]);
+   {const x=X(.72),y=Y(.8),a=.55;obox(x,y,z,z+.021,.026,.049,a,'alu');obox(x+cos(a+PI/2)*.012,y+sin(a+PI/2)*.012,z+.021,z+.0215,.012,.014,a,'glass')}
+   {const x=X(.52),y=Y(.87),a=-.35,c=cos(a),s=sin(a);obox(x,y,z,z+.011,.031,.052,a,'white');obox(x-s*.022,y+c*.022,z+.011,z+.0115,.024,.018,a,'glass');
+    nlt([[.001,.011],[.018,.011],[.018,.0118],[.001,.0118]],(i,j,h)=>[x+s*.017+i,y-c*.017+j,z+h],'heather',12);
+    ntb([[x+s*.05,y-c*.05,z+.005],[x+s*.08+.03,y-c*.08,z+.003],[x+s*.06+.08,y-c*.03,z+.003],[x+.11,y+.03,z+.003],[x+.07,y+.06,z+.003]],.0018,'white',3)}}}
  // a tartan throw over the back of one sofa, its end on the seat; another folded on the other sofa's seat
  {const Y=[[22.70,.42],[22.71,.66],[22.75,.80],[22.86,.835],[22.98,.79],[23.03,.64],[23.07,.5],[23.2,.488],[23.36,.483],[23.42,.45]],R=NHP('tartan');
   sheet(8,Y.length-1,(u,v)=>{const s=v*(Y.length-1),i=min(Y.length-2,floor(s)),f=s-i,y=Y[i][0]+(Y[i+1][0]-Y[i][0])*f,z=Y[i][1]+(Y[i+1][1]-Y[i][1])*f,k=sin(v*PI*3+u*2)*.012;
@@ -5830,7 +5928,7 @@ function update(dt){clock+=dt;const p=player;
   // from a standstill he turns on the spot before stepping off; on stairs and crouched he is slower
   const diff=m?abs(angd(want,p.h)):0,piv=v0<.7&&diff>.8?clamp(1-(diff-.8)/.8,0,1):1,top=(p.crouch?CROUCH:run?mix(RUN,2.3,p.st):mix(WALK,.95,p.st))*m*piv;
   p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);
-  p.v=hypot(p.vx,p.vy);const [gz,gs]=ground(p.x,p.y);p.st+=(gs-p.st)*ease(8,dt);p.z+=(gz-p.z)*ease(14,dt);
+  p.v=hypot(p.vx,p.vy);const [gz,gs]=ground(p.x,p.y);p.st+=(gs-p.st)*ease(8,dt);p.z+=((()=>{const v=p.v,ux=v>.05?p.vx/v:sin(p.h),uy=v>.05?p.vy/v:cos(p.h);let s=0,n=0;for(let i=-3;i<=3;i++){const g=ground(p.x+ux*i*.04,p.y+uy*i*.04)[0];if(abs(g-gz)<.3){s+=g;n++}}return s/n})()-p.z)*ease(14,dt);          /* stairs (25 Dec): on a flight the floor averaged over a tread's going, a smooth ramp, not a jump at each riser */
   const h0=p.h;if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=clamp(angd(want,p.h)*ease(8,dt),-5.5*dt,5.5*dt);
   const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
   if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)))}
@@ -5859,7 +5957,7 @@ function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
- const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);const day=MODE&&MODE.day?1:0,dusk=MODE&&MODE.dusk?1:0;lamps.forEach((l,i)=>{const k=day?l.c===COOL?3:.6:1;L.set([...l.p,k*l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))],i*4);LC.set(day&&l.c===COOL?[1,.92,.78]:l.c,i*3)});
+ const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);const day=MODE&&MODE.day?(ONPAGE&&ENV.dayK!=null?ENV.dayK:1):0,dusk=MODE&&MODE.dusk?1:0;lamps.forEach((l,i)=>{const k=1+((l.c===COOL?3:.6)-1)*day;L.set([...l.p,k*l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))],i*4);LC.set(day>.5&&l.c===COOL?[1,.92,.78]:l.c,i*3)});   // visual-places (24 Dec): day 0..1 by the clock in the afternoon modes (ENV.dayK, ../opening/evening.js); 1 as before when nobody sets it
  const CHv=new Float32Array(NC*4);chars.forEach((k,i)=>{const s=k.clip==='sit',b=s?.3:0;CHv.set([k.x-sin(k.h)*b,k.y-cos(k.h)*b,k.z,s?1.36:1.84],i*4)});
  const common=(pr,me=-1)=>{gl.useProgram(pr.p);gl.uniform4fv(pr.u.CH,CHv);gl.uniform1i(pr.u.me,me);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D_ARRAY,shTex);gl.uniform1i(pr.u.shm,4);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
  // nearest surfaces first, without colour; then only those are shaded
@@ -6123,8 +6221,10 @@ void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N; // the a
   [[0,3,0],[1,3,12],[2,3,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});
   svao=gl.createVertexArray();gl.bindVertexArray(svao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(S),gl.STATIC_DRAW);
   [[0,3,0],[1,2,12],[2,4,20]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});gl.bindVertexArray(null);return count/3}
+ // hitch (24 Dec): a page opened ahead (../systems/preload13.js) shares the graphics process with the scene being played: there each layer goes up once the last is in
+ const ahead=()=>{const P=window.S13PRE;return !!(P&&P.on&&!P.woken&&P.soft)},gone=()=>window.S13PRE.idle(gl);
  async function load(){const mk=async(list,size)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(size)+1,gl.RGBA8,size,size,list.length);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-   for(let l=0;l<list.length;l++){const im=new Image;im.src=list[l];await im.decode();gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,size,size,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}
+   for(let l=0;l<list.length;l++){const im=new Image;im.src=list[l];await im.decode();if(ahead()){await gone();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t)}gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,size,size,1,gl.RGBA,gl.UNSIGNED_BYTE,im)}
    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return t};
   tex=await mk([...D.atlas,...(D.more||[]).flatMap(k=>k.atlas)],D.index.atlas);aux=await mk([...D.aux,...(D.more||[]).flatMap(k=>k.aux)],D.index.atlas/2);nrm=await mk(D.nrm,D.index.atlas)}

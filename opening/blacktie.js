@@ -329,6 +329,9 @@ const BlackTie=(()=>{
  // ================= what he is after =================
  let shown='';
  function aim(a,p){const n=a.name,st=stp();if(busy||director.hushed)return null;
+  // weekend-fixes: sat-dusk's last call (6:25, Play13's window ending) names Mrs. Caldwell; she is marked as bt-card marks her (the arch first from the car park)
+  if(st==='sat-dusk'){const P_=window.Play13;if(!P_||!P_.ending||!P_.ending()||said('sat-card')||n!=='yard'||!mrsC)return null;const O='Mrs. Caldwell has something for you \u00b7 North Hall\u2019s front doors';
+   return p.y<-22?[O,[0,-20,3.2],'The arch']:[O,[mrsC.x,mrsC.y,2.1],'Mrs. Caldwell']}
   if(st==='bt-card'){const O='Mrs. Caldwell has something for you \u00b7 North Hall\u2019s front doors';if(!said('sat-card'))return n==='yard'&&mrsC?p.y<-22?[O,[0,-20,3.2],'The arch']:[O,[mrsC.x,mrsC.y,2.1],'Mrs. Caldwell']:['Mrs. Caldwell has something for you',null];
    return ['Go up to Room 207 \u00b7 Darius is waiting to dress you',n==='yard'?[-21.4,0,2.6]:n==='hall'&&p.z>-.5?[H.DW,32.5,2.2]:null,n==='yard'?'North Hall':'207']}
   if(st==='bt-hanger'){if(!said('sat-hanger'))return null;if(n==='room'&&!said('sat-julian-calls'))return ['Julian has an idea \u00b7 talk to him',[B.JULIAN.x,B.JULIAN.y,2.0],'Julian'];

@@ -306,12 +306,18 @@ function cutSync(){
  if(on&&!cutH)cutH=C.begin({label:'race-scene',skip(){skipCut()}});
  else if(!on&&cutH){const h=cutH;cutH=null;h.end()}
 }
-function warpVeil(on){   // transitions (24 Dec): was veil(), which Pisces legs.js's fog veil(s,x,w,h,k) shares a name with: its build called this one and left the page black
+function warpVeil(on,held){   // transitions (24 Dec): was veil(), which Pisces legs.js's fog veil(s,x,w,h,k) shares a name with: its build called this one and left the page black
  if(!WARP.veil){const v=WARP.veil=document.createElement('div');v.style.cssText='position:absolute;inset:0;background:#020204;opacity:0;pointer-events:none;z-index:30;transition:opacity .14s ease';(hud.parentNode||document.body).appendChild(v)}
- WARP.veil.style.transition='opacity '+(on?.14:.4)+'s ease';WARP.veil.style.opacity=on?'1':'0'
+ const V=WARP.veil,n=WARP.vn=(WARP.vn||0)+1;V.style.backgroundImage='';
+ // weekend-fixes: a skip that ends in the next page (the last step here, the next on another page: Virgo's gates → the school) holds the picture
+ // the player skipped from instead of black, and the join carries on from it (Sign13.join's held picture); black ran ~2 s into the next page
+ if(on&&held)Sign13.join.grab(1600,.9).then(img=>{if(img&&WARP.vn===n&&WARP.on)V.style.background='#020204 center/100% 100% no-repeat url('+img+')'}).catch(()=>{});
+ V.style.transition='opacity '+(on?.14:.4)+'s ease';V.style.opacity=on?'1':'0'
 }
+// the scene being skipped is the last on this page and the next step is another page's: the skip ends in a join
+function warpHands(){try{const S=window.Sign13,M=S&&S.mission,c=story13()&&M.step(),n=c&&M.next();return !!(S.join&&S.join.grab&&c&&n&&n.scene&&c.scene&&n.scene!==c.scene)}catch(e){return false}}
 function warpGo(){
- if(WARP.on)return;WARP.on=true;WARP.t=0;clearKeys();warpVeil(true);
+ if(WARP.on)return;WARP.on=true;WARP.t=0;clearKeys();warpVeil(true,warpHands());
  if(audio&&audio.state==='running'){WARP.muted=true;audio.suspend().catch(()=>{})}
 }
 function warpStop(){

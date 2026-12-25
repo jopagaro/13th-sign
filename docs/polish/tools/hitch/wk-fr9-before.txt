@@ -1,0 +1,16 @@
+== FR9 rep 1 base load 3.89 4.23 8.14
+PRELOAD PARKED after 4.85 s, 2365 MB (played scene 1773 MB, free 3787 MB)
+JOIN DONE 0.40 s
+label=FR9-base fps=8 hidden page: start 14.9s frame 15.2s ready 19.6s parked 19.7s woken 20.9s
+  build (start to first frame): 0.2s, played-page frames over 50 ms 0, worst 0 ms
+  first frame to ready: 4.4s, played-page frames over 50 ms 6, worst 560 ms
+  ready to park: 0.1s, played-page frames over 50 ms 0, worst 0 ms
+  all while loading: 6 over 50 ms, worst 560 ms; played page 57 frames/s over its whole run
+== FR9 rep 2 base load 3.23 4.05 7.96
+PRELOAD PARKED after 4.36 s, 1855 MB (played scene 1269 MB, free 4953 MB)
+JOIN DONE 0.39 s
+label=FR9-base fps=8 hidden page: start 15.0s frame 15.2s ready 19.2s parked 19.3s woken 20.4s
+  build (start to first frame): 0.2s, played-page frames over 50 ms 0, worst 0 ms
+  first frame to ready: 4.0s, played-page frames over 50 ms 5, worst 578 ms
+  ready to park: 0.1s, played-page frames over 50 ms 1, worst 52 ms
+  all while loading: 6 over 50 ms, worst 578 ms; played page 57 frames/s over its whole run

@@ -19,9 +19,16 @@ const GS_SIGNS=[
  {p:[3.05,-17.1,1.9],h:-PI/2,w:1.15,ht:.25,t:['CARROW HOUSE'],s:0,post:1},
  {p:[3.05,-17.1,1.6],h:0,w:1.15,ht:.25,t:['CHAPEL \u00b7 LIBRARY'],s:0,post:1},
  {p:[-41.3,28.1,1.75],h:-PI/2,w:1.0,ht:.34,t:['SERVICE YARD'],s:1},
- {p:[-72.6,-66.4,1.65],h:-PI/2,w:1.7,ht:.6,t:['PLAYING FIELDS','No dogs \u00b7 Keep to the track'],s:1}];
+ {p:[-72.6,-66.4,1.65],h:-PI/2,w:1.7,ht:.6,t:['PLAYING FIELDS','No dogs \u00b7 Keep to the track'],s:1},
+ // wayfinding (24 Dec): boards flat on the walls by the quad's doors (wall: no legs, a plain back against the wall), so the way to the classes reads from the quad
+ {p:[20.384,-2.55,1.7],h:PI,w:1.0,ht:.6,t:['MAIN','Library \u00b7 Great Hall','Rooms 9\u201312 \u00b7 third floor'],s:0,wall:1},
+ {p:[12.52,23.539,1.65],h:-PI/2,w:.72,ht:.42,t:['CHAPEL','To the Long Room'],s:0,wall:1},
+ {p:[-18.75,23.539,1.65],h:-PI/2,w:.95,ht:.46,t:['THE LONG ROOM','Up the stair \u00b7 Art \u00b7 Prep'],s:0,wall:1},
+ {p:[-2.95,-19.30,2.0],h:PI/2,w:1.0,ht:.44,t:['CAR PARK \u00b7 LODGE GATE','Athletic Building beyond'],s:0,wall:1},
+ {p:[-14.984,-40.3,1.8],h:0,w:.9,ht:.4,t:['ATHLETIC BUILDING','The gym'],s:0,wall:1}];
 const GS_FLAG={p:[56.8,5.6],top:11.2,w:2.6,ht:1.6};
 function gsSignPosts(){for(const g of GS_SIGNS){const [x,y,z]=g.p,c=cos(g.h),s=sin(g.h),e=[-s,c];
+  if(g.wall)continue;                                                       // wayfinding: a board on a wall stands on nothing
   if(g.post){if(!gsSignPosts.done)gsSignPosts.done=new Set();const k=x.toFixed(1)+','+y.toFixed(1);if(gsSignPosts.done.has(k))continue;gsSignPosts.done.add(k);
    prism(x,y,.07,.06,0,2.45,8,92);prism(x,y,.09,.0,2.45,2.6,8,92);gsBlock(x-.1,y-.1,x+.1,y+.1,.12,2);continue}
   const b=z-g.ht/2;for(const k of [-1,1]){const px=x+e[0]*k*(g.w/2-.15)-c*.06,py=y+e[1]*k*(g.w/2-.15)-s*.06;box(px-.05,py-.05,0,px+.05,py+.05,b+g.ht+.06,13);gsBlock(px-.06,py-.06,px+.06,py+.06,.12,2)}

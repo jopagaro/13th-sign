@@ -104,9 +104,7 @@ const near=(p,s,x,r)=>hypot(p.s-s,p.x-x)<r;
 function offer(){
  const e=W.eli,b=W.beat;W.prompt='';W.act=null;if(W.talking||W.busy||e.once)return;
  const say=(txt,fn)=>{W.prompt=txt;W.act=fn};
- if(b==='tocar'&&(near(e,W.alex.s,W.alex.x,3.6)||near(e,GTBAY[0],GTBAY[1],4.6)))say('Alexander',()=>beat('arrow'));
- else if(b==='tocar'&&near(e,W.coralie.s,W.coralie.x,2.2))say('Coralie',()=>beat('bye-coralie'));
- else if(b==='tocar'&&near(e,W.grant.s,W.grant.x,2.2))say('Grant',()=>beat('bye-grant'))}
+ if(b==='tocar'&&(near(e,W.alex.s,W.alex.x,3.6)||near(e,GTBAY[0],GTBAY[1],4.6)))say('Alexander',()=>beat('arrow'))}   // (no Coralie/Grant prompts at 'tocar': no goodbye lines are written, they only turned him, forever)
 async function beat(id){
  const S=STORY&&STORY.S,e=W.eli,c=W.coralie,g=W.grant,al=W.alex;W.beat=id;
  if(id==='table'){W.busy=true;g.look=al;e.look=al;c.look=al;await wait(1200);
@@ -223,6 +221,7 @@ function cpath(pts){const T=trail(pts.map(p=>[p[1],p[0]])),P=d=>{const q=T.at(cl
 function speeds(P,top){const n=Math.ceil(P.len/.5)+1,st=P.len/(n-1),v=[];for(let i=0;i<n;i++){const d=i*st,[X,Y]=P.at(d),a=P.at(d-1.5)[2],b=P.at(d+1.5)[2],k=abs(wrap(b-a))/3;v.push(min(top(X,Y,d),sqrt(2.2/max(k,1e-4))))}
  v[n-1]=0;for(let i=n-2;i>=0;i--)v[i]=min(v[i],sqrt(v[i+1]**2+2*2.4*st));return d=>{const f=clamp(d/st,0,n-1),i=floor(f),j=min(n-1,i+1);return mix(v[i],v[j],f-i)}}
 // the eye the school page opens bt-card with: behind Eli by the Porsche, looking up the car park to the arch
+const SA5WARM=1;   // continuity: how far the car park's light goes towards the Opening's yard (day.js dayWarm)
 const FINAL={eli:[-9.4,-46.2],hc:.35,eye:[-10.2,-49.3,1.9],pitch:-.08,f:56};
 const WATCH={eye:[-7.6,-54.4,1.7],look:[-8.9,-46.6,.75],f:50};
 function toBay(){
@@ -291,7 +290,9 @@ function hooks(){
     if(r.still>.5&&(r.o[0].still>.3||W.t-W.endT>50)&&!W.homeT){W.homeT=1;arrive(false)}}
    return}
   if(W.ph==='after'){r.end=2.5;r.v=0;W.af+=h;if(W.blend<1)W.blend=min(1,W.blend+h/2.6);r.clock=(r.clock||0)+h;peopleStep(h);leaveStep(h);if(W.af>1.4&&!W.lines){W.lines=1;afterTalk()}return}
-  if(W.ph==='drive'){r.end=2.5;r.v=0;if(W.blend<1)W.blend=min(1,W.blend+h/3);r.clock=(r.clock||0)+h;leaveStep(h);driveStep(h);peopleStep(h);return}
+  if(W.ph==='drive'){r.end=2.5;r.v=0;if(W.blend<1)W.blend=min(1,W.blend+h/3);r.clock=(r.clock||0)+h;leaveStep(h);driveStep(h);peopleStep(h);
+   {const D=W.dr;if(D&&(D.st==='pause'||D.st==='back'||D.st==='parked')&&typeof dayWarm==='number')dayWarm=min(SA5WARM,dayWarm+h/8)}   // continuity (SA5): in the car park the shade's light warms a little over 8 s, towards the Opening's 5:20 (day.js dayWarm)
+   return}
   r.end=0;
   if(W.ph==='torace'){W.tr+=h;peopleStep(h);if(W.tr>3.3&&!W.gridded){W.gridded=1;CARS.gt.show=0;W.alex.hide=1;W.eli.hide=1}if(W.tr>3.6&&!W.raceOn){W.raceOn=1;startRace()}return}
   // on foot

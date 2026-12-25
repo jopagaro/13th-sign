@@ -38,7 +38,7 @@ if {'hall','yard'} <= set(only):
 import importlib.util
 def _load(path):
     spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'outbuildings'/'patch.py',r/'grounds'/'patch.py',r/'room207'/'patch.py',r/'furnish'/'patch.py',r/'lodgegate'/'patch.py',r/'materials'/'patch.py',r/'whitcombe'/'patch.py') if p.exists()]   # chapel, athletic, outbuildings, room207: fix-school-2; grounds (school-grounds) right after outbuildings; furnish (school-rooms) then materials (school-materials: shader strings only) LAST
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'outbuildings'/'patch.py',r/'grounds'/'patch.py',r/'campus'/'patch.py',r/'room207'/'patch.py',r/'furnish'/'patch.py',r/'lodgegate'/'patch.py',r/'materials'/'patch.py',r/'whitcombe'/'patch.py') if p.exists()]   # chapel, athletic, outbuildings, room207: fix-school-2; grounds (school-grounds) right after outbuildings, then campus (campus-look); furnish (school-rooms) then materials (school-materials: shader strings only) LAST
 def make_scene(name):
     scene = src[name][0](read)
     for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene
@@ -95,7 +95,7 @@ if cast:
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','sneak.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js','reactions.js','lodgegate/escape.js','play.js','mischief.js','whitcombe/join.js','evening.js','pizza.js','economy.js') if (r/p).exists())   # they hook into main.js (HOOKS)
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','sneak.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js','reactions.js','lodgegate/escape.js','play.js','mischief.js','whitcombe/join.js','evening.js','pizza.js','economy.js','wayfind.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
 # Elliot is in the corridor at night too (people.py): who he is first, then the rest

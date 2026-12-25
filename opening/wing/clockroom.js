@@ -192,6 +192,7 @@ const ckA=(x,y,z)=>{if(z<7.4||z>14.4)return null;const dx=x-SPX,dy=y-SPY,r=hypot
  return false};
 // the camera: in the room's air, in the hole's column, not in the clock, the stair, the ladder; null elsewhere (the stair hall's own test sees the treads through floors())
 const ckCam=(x,y,z)=>{const dx=x-SPX,dy=y-SPY,r=hypot(dx,dy),f=ckAng(dx,dy),col=ckInHole(f)&&r<ckRho(f)-.06&&r>.13;
+ if(r<.13&&z>Z3-.3&&z<CKZ+1.2)return false;                                                            // stairs (25 Dec): not in the newel
  if(x>CKX0-.05&&x<CKX1+.05&&abs(y)<CKY+.05&&z>12.95){
   if(x<CKX0+.2||x>CKX1-.2||abs(y)>CKY-.2||z>CKZC-.32)return false;
   if(z<CKZ+.3)return col&&abs(z-ckTreadZ(ckSw(f)))>.35;
@@ -224,7 +225,75 @@ function ckDraw(eye){if(!eye||eye[2]<10.2||abs(eye[1])>5||eye[0]>29.5)return;
  if(!ckDyn){ckDyn=[ckMesh(CKPEND),ckMesh(CKESC)];if(ENV.leaves)for(const M of ckDyn)ENV.leaves.push({buf:M.buf,vao:M.vao,draw(){}})}
  const tk=floor(clock),f=min(1,(clock-tk)/.07);ckTurn(ckDyn[0],.07*sin(PI*clock),[CKPX,0,CKPZ]);ckTurn(ckDyn[1],-(tk+f*f*(3-2*f))*2*PI/30,[CKPX,0,CKEZ]);
  for(const M of ckDyn){gl.bindVertexArray(M.vao);gl.drawArrays(gl.TRIANGLES,0,M.n)}}
-const CK={gate:{x:(CKGH[0]+CKGL[0])/2,y:(CKGH[1]+CKGL[1])/2},leaf:CKGATE,hinge:CKGH,openA:-PI/2*.96,ckGate,get isOpen(){return ckOpen},Z3,CKZ,
+
+// ---------- stairs (25 Dec): walking the spiral ----------
+// The stair is steep (22 risers of .236 m in one turn) and tight. Walking it was wonky: his height went up tread by tread in jerks (3 m/s, then nothing, seven times
+// a second), he walked in straight lines and caught the rail, and the camera, standing behind him on a straight line, ended up inside his head, the walls or the
+// clock room's floor. Now on the stair forward (or back) takes him round it on a line .6 from the newel, up or down as the stick points along the stair, a little
+// slower than on the flat; his height follows a helix through the middle of each tread; and the camera trails him round inside the well, above and behind, looking
+// along the curve, eased in at the gate and out at the top. Wing.js asks ckRampZ (his height), ckSteer (his way) and ckCamera (the picture).
+const CKWR=.6,ckU=sw=>sw<SPT*.5?2*sw/SPT:min(SPN,sw/SPT+.5),                  // risers up at sw: through the middle of each tread, from the landing to the room's floor
+ ckRiseZ=sw=>sw<=0?Z3:Z3+SPH*ckU(min(sw,SPT*(SPN-.5)));
+// on the stair (between the landing and the room's floor, at a tread's height): where, or null
+function ckStairAt(x,y,z){const dx=x-SPX,dy=y-SPY,r=hypot(dx,dy);if(r>1.0||z<Z3-.3||z>CKZ+.3)return null;const f=ckAng(dx,dy),sw=ckSw(f);if(sw>SPT*(SPN-.5))return null;
+ const zr=ckRiseZ(sw);return abs(z-zr)<.5?{f,sw,r,zr}:null}
+const ckRampZ=(x,y,z)=>{const s=ckStairAt(x,y,z);return s?s.zr:null};
+// his way on the stair: up (clockwise round the newel) or down as the stick points along it, seen from the camera; while the same key is held he keeps going the
+// way he chose, whatever the camera does as it comes round behind him (sideways keeps it too). He is drawn back to his line, and goes a little slower than on the
+// flat. In the gate on the landing he is led onto the stair's foot, or out through the gate on the way down. Off the stair, forward is the way he faces
+const ckGateAt=(x,y,z)=>{if(abs(z-Z3)>.3)return false;const dx=x-SPX,dy=y-SPY,r=hypot(dx,dy),f=ckAng(dx,dy);return ckOpen&&r>.3&&r<1.35&&f>38*PI/180&&f<80*PI/180};
+let ckView=null;
+function ckSteer(p,want,top,m,run){const s=ckStairAt(p.x,p.y,p.z),g=!s&&ckGateAt(p.x,p.y,p.z),was=p.ckMode;
+ if(!s&&!g){if(was){p.ckMode=null;camYaw=p.h}return null}
+ if(!m){p.ckKey=null;if(s)camYaw=p.h;return null}
+ const loc=angd(want,camYaw),w=(ckK>.5&&ckView!==null?ckView:camYaw)+loc,fresh=p.ckKey==null||abs(angd(loc,p.ckKey))>.6;p.ckKey=loc;
+ if(s){const hu=atan2(sin(s.f),-cos(s.f)),c=cos(angd(w,hu));
+  if(was==='gate'&&!fresh)p.ckDir=p.ckOut?-1:1;else if(was!=='stair'||fresh&&abs(c)>.3)p.ckDir=c>=0?1:-1;p.ckMode='stair';camYaw=p.h;
+  const ho=atan2(cos(s.f),sin(s.f)),e=clamp((CKWR-s.r)*4,-.7,.7),h=p.ckDir>0?hu:hu+PI,vx=sin(h)+sin(ho)*e,vy=cos(h)+cos(ho)*e;
+  return [atan2(vx,vy),min(top,(p.ckDir>0?(run?1.0:.74):(run?.92:.66))*m)]}
+ const n=[cos(CKGN),sin(CKGN)];if(was==='stair'&&!fresh)p.ckOut=p.ckDir<0;else if(was!=='gate'||fresh)p.ckOut=sin(w)*n[0]+cos(w)*n[1]>-.2;p.ckMode='gate';
+ const T=p.ckOut?[(CKGH[0]+CKGL[0])/2+n[0]*.8,(CKGH[1]+CKGL[1])/2+n[1]*.8]:[SPX+CKWR*cos(36*PI/180),SPY+CKWR*sin(36*PI/180)];
+ camYaw+=angd(p.h,camYaw)*ease(6,clamp(clock-(p.ckT||clock),0,.1));p.ckT=clock;
+ return [atan2(T[0]-p.x,T[1]-p.y),min(top,1.1*m)]}
+// the camera on the stair: a place relative to him, o round the newel from him (behind him the way he goes), rc from the newel, h above his feet. Of the places
+// that see him, the best by a fixed order (about 2.3 m off, a metre above his eyes, behind him); it stays with one while it sees him unless a much better one
+// does, and goes from one to the next round the newel, not through it. Inside the well when that is all there is; out over the stair hall, or up in the clock room
+// looking down through the hole, where there is room
+const ckEye=(s,ze,o,rc,h)=>{const fc=s.f+o,z=ze+h;return [SPX+rc*cos(fc),SPY+rc*sin(fc),rc<.98?max(z,ckRiseZ(s.sw-o)+1.05):z>CKZ+.3?clamp(z,CKZ+1.7,CKZC-.45):z]};   // out over the clock room's floor it keeps above head height
+function ckSees(e,t){if(hypot(e[0]-t[0],e[1]-t[1])<.95||!inC(...e)||hypot(e[0]-SPX,e[1]-SPY)<.16)return false;          // nearer than .9 m across, he is drawn faded (solid())
+ for(let i=1;i<9;i++){const u=i/10;if(!inC(e[0]+(t[0]-e[0])*u,e[1]+(t[1]-e[1])*u,e[2]+(t[2]-e[2])*u))return false}return true}
+const CKCAMS=(()=>{const L=[];for(let o=-.3;o<=2.71;o+=.3)for(const rc of [.46,.8,1.25,1.7,2.2,2.7])for(const h of [1.35,1.85,2.35,2.85,3.35]){
+  const ex=rc*cos(o)-CKWR,ey=rc*sin(o),dh=hypot(ex,ey),dv=h-1.45,dist=hypot(dh,dv),bk=dh>.05?ey/dh:0;               // seen from his place on the stair; going up, behind him is +o
+  L.push({o,rc,h,sc:(dist-2.3)**2+.5*(dv-1.0)**2+1.6*(1-bk)+(rc<.5?.6:0)})}return L.sort((a,b)=>a.sc-b.sc)})();
+let ckK=0,ckC=null,ckCP=null,ckT=0,ckS=0,ckLast=null,ckFrom=null,ckHold=0,ckOnS=false;
+function ckCamera(c){if(free||c===free)return c;const p=player,s=ckStairAt(p.x,p.y,p.z),dt=clamp(clock-ckT,0,.1);ckT=clock;
+ if(s&&ckK<.02||!ckFrom||!s&&ckOnS)ckFrom=c;ckOnS=!!s;if(s)c=ckFrom;          // stepping on, from the picture as it was (the ordinary camera can jump about in the well)
+ ckK+=((s?1:0)-ckK)*ease(s?3:2.4,dt);if(ckK<.002&&!s){ckK=0;ckC=ckCP=ckLast=ckView=ckFrom=null;return c}
+ let eye,at;
+ if(s){const dir=p.ckDir||1,ze=camZ,head=[p.x,p.y,ze+1.45],a=s.f-dir*.5,ahead=[SPX+CKWR*cos(a),SPY+CKWR*sin(a),ze+dir*.41+1.0],
+   E=q=>ckEye(s,ze,dir*q.o,q.rc,q.h),ok=q=>{const e=E(q);return ckSees(e,head)&&ckSees(e,[p.x,p.y,ze+.95])};          // his head and his middle
+  // the best place that sees him, looked for five times a second, or at once when the one it has no longer sees him
+  // the way there from where it is now (round the newel, in o, rc, h) must be air, or it would be a cut: one is made only when nothing else sees him
+  ckS-=dt;const way=q=>{if(!ckCP)return true;for(let i=1;i<6;i++){const u=i/6,e=ckEye(s,ze,mix(ckCP.o,dir*q.o,u),mix(ckCP.rc,q.rc,u),mix(ckCP.h,q.h,u));if(!inC(...e)||hypot(e[0]-SPX,e[1]-SPY)<.16)return false}return true},
+   now=ckLast?ckLast.eye:null,cost=q=>q.sc+(now?.5*hypot(...E(q).map((v,i)=>v-now[i])):0),keep=ckC&&ok(ckC);
+  let hold=false;
+  if(!keep||ckS<=0){ckS=keep?.2:0;let b=null,bc=1e9,cut=false;for(const q of CKCAMS){if(q.sc>bc)break;let c_=cost(q);if(c_>=bc||!ok(q))continue;const w_=way(q);if(!w_&&keep)continue;if(!w_)c_=q.sc+3;if(c_<bc){b=q;bc=c_;cut=!w_}}
+   // a cut only to a good place: rather than to a poor one for a moment, it holds where it is (up to .7 s) until a good one sees him (through the hole, say)
+   if(!keep&&cut&&b.sc>1.2&&ckLast&&ckHold<.7){hold=true;ckHold+=dt}else{ckHold=0;if(b&&(!keep||bc<cost(ckC)-.3))ckC=b}}else ckHold=0
+  if(!ckC)ckC=CKCAMS.find(q=>q.rc<.5&&q.o>0)||CKCAMS[0];
+  // eased to it round the newel (in o, rc, h), straight to it if the way between does not see him
+  const t=ckC;if(!ckCP)ckCP={o:dir*t.o,rc:t.rc,h:t.h};const k=ease(2.6,dt);ckCP.o+=(dir*t.o-ckCP.o)*k;ckCP.rc+=(t.rc-ckCP.rc)*k;ckCP.h+=(t.h-ckCP.h)*k;
+  const air=e=>inC(...e)&&hypot(e[0]-SPX,e[1]-SPY)>.16;
+  if(hold)eye=ckLast.eye;else{eye=ckEye(s,ze,ckCP.o,ckCP.rc,ckCP.h);if(!ckSees(eye,head)){                // lost sight of him on the way: hurry on if the way is air, else go straight there
+   if(air(eye)&&way(t)){const k2=ease(9,dt);ckCP.o+=(dir*t.o-ckCP.o)*k2;ckCP.rc+=(t.rc-ckCP.rc)*k2;ckCP.h+=(t.h-ckCP.h)*k2;eye=ckEye(s,ze,ckCP.o,ckCP.rc,ckCP.h)}else{ckCP={o:dir*t.o,rc:t.rc,h:t.h};eye=E(t)}}}
+  at=[mix(head[0],ahead[0],.35),mix(head[1],ahead[1],.35),mix(ze+1.15,ahead[2],.35)];// and smoothed: a hop of less than a metre from one place to the next is eased out (a cut, through a floor, is left a cut)
+  if(ckLast&&hypot(...eye.map((v,i)=>v-ckLast.eye[i]))<1.2){const k=ease(9,dt);eye=eye.map((v,i)=>mix(ckLast.eye[i],v,k));at=at.map((v,i)=>mix(ckLast.at[i],v,k))}
+  ckLast={eye,at};ckView=atan2(at[0]-eye[0],at[1]-eye[1])}
+ else{if(!ckLast)return c;eye=ckLast.eye;at=[p.x,p.y,camZ+1.2];                                   // off the stair: from where it was, back to the ordinary camera (smoothed: it hops about by the gate)
+  ckFrom={eye:ckFrom.eye.map((v,i)=>mix(v,c.eye[i],ease(5,dt))),at:ckFrom.at.map((v,i)=>mix(v,c.at[i],ease(5,dt))),fov:c.fov};c=ckFrom}
+ const k=ckK*ckK*(3-2*ckK);return {eye:c.eye.map((v,i)=>mix(v,eye[i],k)),at:c.at.map((v,i)=>mix(v,at[i],k)),fov:c.fov}}
+const CK={gate:{x:(CKGH[0]+CKGL[0])/2,y:(CKGH[1]+CKGL[1])/2},leaf:CKGATE,hinge:CKGH,openA:-PI/2*.96,ckGate,get isOpen(){return ckOpen},Z3,CKZ,get stairCam(){return {k:ckK,c:ckC,p:ckCP}},          /* stairs (25 Dec): for the checks */
+ 
  inRoom:(x,y,z)=>z>12.6&&x>CKX0-.1&&x<CKX1+.1&&abs(y)<CKY+.1,onStair:(x,y,z)=>hypot(x-SPX,y-SPY)<1.1&&z>Z3+.15&&z<=12.6,
  where(p){return this.inRoom(p.x,p.y,p.z)?'Main \u00b7 the clock room':this.onStair(p.x,p.y,p.z)?'Main \u00b7 the clock stair':null}};
 

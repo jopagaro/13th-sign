@@ -1,0 +1,26 @@
+== FR9 rep 1 soft=1 load 15.58 8.22 6.21
+label=FR9-soft1 fps=8 hidden page: start 15.40s frame 16.13s unpacked 17.24s s0_hall 17.45s s1_hall 24.58s s2_hall 24.71s s0_room 24.71s s1_room 24.92s s2_room 24.94s s0_yard 24.94s s1_yard 29.66s s2_yard 29.69s doors0 29.70s wh0 29.72s w10hall 29.73s w11hall 29.80s w12hall 29.82s wh1 29.88s warm0 30.20s w20hall 30.21s w21hall 30.23s w22hall 30.25s w23room 30.27s w24room 30.31s w25room 30.33s w26yard 30.36s w27yard 30.46s w28yard 30.49s warm1 30.56s measured 30.93s ready 31.26s parked 31.36s woken 32.52s
+  long frames (end s, ms): 19.30:60 20.22:209 21.40:89 22.44:463 23.25:84 23.88:135 23.98:88 24.39:131 24.61:74 24.68:70 26.78:57 27.11:56 28.59:53 28.97:51 29.80:59 31.18:132 31.27:99
+  all while loading: 17 over 50 ms, worst 463 ms; played page 50 frames/s over its whole run
+  B {"ready": true, "times": {"unpack": 1173, "hall": 7134, "room": 207, "yard": 4722, "ms": 15, "q": 0.88, "all": 14893}}
+== FR9 rep 1 soft=0 load 9.96 7.69 6.10
+label=FR9-soft0 fps=8 hidden page: start 15.44s frame 16.28s ready 33.06s parked 33.18s woken 34.36s
+  long frames (end s, ms): 15.83:90 15.89:51 16.14:66 17.31:68 17.36:54 18.13:77 18.56:87 19.15:336 19.32:128 19.62:216 19.71:52 19.91:58 20.02:108 20.09:73 20.20:111 20.32:119 20.54:221 20.65:109 20.74:71 20.81:78 20.89:73 21.02:128 21.07:55 21.32:66 21.38:55 21.60:61 21.95:87 22.05:57 22.27:52 23.21:75 23.53:285 23.60:71 24.64:611 26.67:408 26.78:57 27.02:243 27.28:111 27.52:241 27.58:59 27.70:103 27.75:54 28.20:56 28.25:51 28.59:66 29.09:92 29.45:139 29.89:53 30.04:60 30.30:229 30.42:125 31.91:800 32.43:76 32.84:66 32.95:116 33.07:121
+  all while loading: 55 over 50 ms, worst 800 ms; played page 38 frames/s over its whole run
+  B {"ready": true, "times": {"unpack": 1433, "hall": 9482, "room": 416, "yard": 3278, "ms": 8, "q": 1, "all": 16413}}
+== FR9 rep 2 soft=1 load 17.57 9.79 6.94
+label=FR9-soft1 fps=8 hidden page: start 15.12s frame 15.76s unpacked 16.61s s0_hall 16.73s s1_hall 23.42s s2_hall 23.59s s0_room 23.59s s1_room 24.14s s2_room 24.19s s0_yard 24.19s s1_yard 30.36s s2_yard 30.38s doors0 30.39s wh0 30.41s w10hall 30.42s w11hall 30.61s w12hall 30.63s wh1 30.65s warm0 31.10s w20hall 31.12s w21hall 31.14s w22hall 31.16s w23room 31.18s w24room 31.20s w25room 31.21s w26yard 31.22s w27yard 31.35s w28yard 31.37s warm1 31.40s measured 31.70s ready 32.12s parked 32.36s woken 33.59s
+  long frames (end s, ms): 18.66:69 18.73:61 18.85:126 19.81:51 20.67:392 22.33:165 22.45:102 23.11:162 23.43:91 23.56:132 23.68:52 24.07:73 24.39:114 25.69:99 27.10:104 27.23:99 27.54:109 27.82:96 28.06:52 28.68:103 30.64:208 31.31:82 32.03:184 32.13:104 32.28:143 32.36:80
+  all while loading: 26 over 50 ms, worst 392 ms; played page 47 frames/s over its whole run
+  B {"ready": true, "times": {"unpack": 904, "hall": 6691, "room": 548, "yard": 6169, "ms": 6, "q": 1, "all": 16041}}
+== FR9 rep 2 soft=0 load 12.34 9.37 6.91
+label=FR9-soft0 fps=8 hidden page: start 15.28s frame 15.86s ready 28.05s parked 28.15s woken 29.43s
+  long frames (end s, ms): 18.07:116 18.84:145 20.03:122 20.47:100 20.78:74 21.22:436 21.82:66 21.93:60 22.74:85 23.22:365 23.51:177 23.82:166 23.90:77 25.67:208 25.78:113 26.75:490 27.00:253 27.41:195 27.50:58 27.95:154 28.07:117
+  all while loading: 21 over 50 ms, worst 490 ms; played page 44 frames/s over its whole run
+  B {"ready": true, "times": {"unpack": 883, "hall": 6886, "room": 319, "yard": 2182, "ms": 6, "q": 1, "all": 11872}}
+== FR9 rep 3 soft=1 load 12.34 9.66 7.11
+label=FR9-soft1 fps=8 hidden page: start 15.55s frame 16.45s unpacked 17.60s s0_hall 17.75s s1_hall 27.57s s2_hall 27.70s s0_room 27.71s s1_room 28.34s s2_room 28.36s s0_yard 28.37s s1_yard 34.68s s2_yard 34.69s doors0 34.70s wh0 34.73s w10hall 34.73s w11hall 34.98s w12hall 34.99s wh1 35.01s warm0 35.56s w20hall 35.57s w21hall 35.58s w22hall 35.59s w23room 35.60s w24room 35.64s w25room 35.65s w26yard 35.66s w27yard 35.89s w28yard 35.91s warm1 35.94s measured 36.23s ready 36.72s parked 36.84s woken 38.10s
+  long frames (end s, ms): 18.54:153 18.73:71 18.86:102 18.94:80 19.13:190 19.34:165 20.05:139 20.83:87 20.96:125 21.27:132 21.38:117 22.17:207 22.30:105 22.79:111 22.94:71 23.19:120 23.25:62 23.41:63 23.60:86 24.16:444 25.55:58 25.89:176 26.00:89 26.27:62 26.64:214 27.07:99 27.17:101 27.38:214 27.49:111 27.60:61 27.68:83 27.74:57 27.80:68 28.67:74 29.31:69 30.09:80 30.17:77 30.87:79 31.36:69 31.46:100 31.54:79 31.71:61 32.11:81 32.38:53 32.74:93 33.86:76 34.10:79 34.99:244 35.10:56 35.73:70 35.82:93 36.61:232 36.73:117
+  all while loading: 53 over 50 ms, worst 444 ms; played page 40 frames/s over its whole run
+  B {"ready": true, "times": {"unpack": 1213, "hall": 9818, "room": 625, "yard": 6308, "ms": 8, "q": 1, "all": 19875}}
+Master app open: stop

@@ -1,7 +1,7 @@
 // ---------- the back stair (backstair/): the green door between the quad and North Hall, and the door at the top of the stair ----------
-// By day, once it is unlocked (BACKSTAIR.unlock(), kept in the save as shortcut.back), both swing open as he comes near and shut behind him. At night the stair is shut to everybody.
+// (sat-dusk and the bt-* steps, director.bt: shut, North Hall is the end door then, spec §1.4.) By day, once it is unlocked (BACKSTAIR.unlock(), kept in the save as shortcut.back), both swing open as he comes near and shut behind him. At night the stair is shut to everybody.
 const BACKSTAIR=(()=>{const FLAG='shortcut.back',top={a:0,to:0};let G=null,C=null,H=null,Y=null,using=false,way=false,hold=false;
- const alive=()=>!!(G&&scenes.hall&&scenes.yard&&!scenes.hall.gone&&!scenes.yard.gone),day=()=>director.day&&!director.home&&!director.carrow,          // in Carrow House (blacktie.js) the corridor is not North Hall's: no green door
+ const alive=()=>!!(G&&scenes.hall&&scenes.yard&&!scenes.hall.gone&&!scenes.yard.gone),day=()=>director.day&&!director.home&&!director.carrow&&!director.bt,          // in Carrow House (blacktie.js) the corridor is not North Hall's: no green door
  isOpen=()=>G&&G.d.whit?G.d.whit():!!$S.flag(FLAG);          // turned round to Whitcombe's back door (whitcombe/join.js): its own lock
  const inStair=p=>p.x<H.BXT+.95-.05&&p.y>37;                                  // he, or the camera: a point in the hall that is past the corridor's wall
  const free_=(a,o)=>!a.open.length&&!o.open.length;
@@ -45,7 +45,8 @@ const BACKSTAIR=(()=>{const FLAG='shortcut.back',top={a:0,to:0};let G=null,C=nul
   eliOff=false;if(a!==scenes.hall||a.scene.free||!G)return;const dx=p.x-(H.BXS-.22);if(dx<-.2||dx>2.6||Math.abs(p.y-H.BY)>.8||Math.abs(p.z-H.FL)>1)return;
   const e=a.scene.camera().eye;eliOff=Math.hypot(e[0]-p.x,e[1]-p.y)<.62&&e[2]>p.z+.9});
  HOOKS.crossed.push((d,from,to)=>{if(d.name!=='back')return false;hold=false;if(d.whit||!director.day)return true;
-  $S.mission.objective(to.name==='hall'?'Go upstairs to Room 207':'Cross the quad to North Hall');scene13('dorm-hall',{fade:2});return true});
+  const sp=$S.mission.step&&$S.mission.step();if(sp&&sp.id==='hall')$S.mission.objective(to.name==='hall'?'Go upstairs to Room 207':'Cross the quad to North Hall');          // Friday's words only in Friday's step
+  scene13('dorm-hall',{fade:2});return true});
  return {at:{yard:[-22,-17.6],hall:[-9.37,38.2,-3.06],top:[-1.8,38.2,0]},get open(){return isOpen()},get swung(){return G?G.a:0},get top(){return top.a},
   // Theo (or anybody) opens it from inside. If Eli is near, on either side, it swings open there and then
   unlock(){$S.flag(FLAG,1);$S.save();

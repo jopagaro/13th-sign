@@ -47,7 +47,7 @@ function update(dt){clock+=dt;const p=player;
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y,inCar=CAR&&CAR.busy;if(!inCar){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy)}
  const h0=p.h;if(inCar);else if(p.v>.25)p.h+=angd(atan2(p.vx,p.vy),p.h)*ease(11,dt);else if(m)p.h+=angd(want,p.h)*ease(8,dt);
  const om=angd(p.h,h0)/max(dt,1e-4),acc=(p.v-v0)/max(dt,1e-4);p.roll+=(clamp(-om*p.v*.028,-.16,.16)-p.roll)*ease(7,dt);p.pit+=(clamp(acc*.012,-.05,.07)+.006*p.v-p.pit)*ease(6,dt);
- p.z=floorAt(p.x,p.y);camZ+=(p.z-camZ)*ease(9,dt);camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
+ p.z=(()=>{const g0=floorAt(p.x,p.y),v=hypot(p.vx,p.vy),ux=v>.05?p.vx/v:sin(p.h),uy=v>.05?p.vy/v:cos(p.h);let s=0,n=0;for(let i=-3;i<=3;i++){const g=floorAt(p.x+ux*i*.043,p.y+uy*i*.043);if(abs(g-g0)<.3){s+=g;n++}}return s/n})();          /* stairs (25 Dec): up Whitcombe's stair a smooth ramp through the treads, not a jump at each riser */camZ+=(p.z-camZ)*ease(9,dt);camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  if(CAR){CAR.update(dt,p,false);lit=CAR.lit.head;if(state==='enter'&&CAR.state==='seated'&&CAR.t>1.5)state='leaving'}
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);for(const c of chars)animate(c,dt);
@@ -107,7 +107,7 @@ function draw(){const dpr=min(devicePixelRatio||1,2);let w=cv.clientWidth*dpr|0,
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,hh);gl.useProgram(postPr.p);bindTex(0,RT.main.t);bindTex(1,RT.down[0].t);gl.uniform1i(postPr.u.src,0);gl.uniform1i(postPr.u.blm,1);gl.uniform1f(postPr.u.tm,clock);gl.uniform1f(postPr.u.ex,NOW.ex);gl.uniform1f(postPr.u.fade,1-fadeOut);fill();gl.bindVertexArray(null)}
 // if the machine cannot keep up, the picture is drawn a little smaller
 let last=0,slow=0,fast=0;function loop(t){const raw=(t-last)/1000||0,dt=min(.05,raw);last=t;if(raw<.2){if(raw>1/38)slow++;else slow=max(0,slow-.5);if(slow>45&&quality>.55){quality*=.85;slow=0}}update(dt);draw();requestAnimationFrame(loop)}
-(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));leafTex=tex(leafArt());setHour(22+50/60);staticShadows();bakeLamps();
+(async()=>{const im=new Image;im.src=DATA.atlas;await im.decode();atlasTex=tex(im);decorTex=tex(art(im));leafTex=tex(leafArt());setHour(22+50/60);staticShadows();await bakeLamps();
  const begin=()=>{$('title').style.display='none';reset()};$('start').onclick=begin;addEventListener('keydown',e=>{if(e.code==='Enter'&&state==='intro')begin()});
  if(window.Sign13&&Sign13.boot&&!testing){Sign13.boot();if(Sign13.mission.here){begin();
    // his room-mate has had a visit from Mrs. Caldwell (words from ../writing)

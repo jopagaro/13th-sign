@@ -269,7 +269,13 @@ function lighthouse(){
   {const p0=add(b,[-20,3,0]),p1=add(b,[-20,11,0]);for(const p of [p0,p1]){p[2]=ground(p[0],p[1]);post(p,add(p,[0,0,2.1]),.05,[.6,.55,.5],6)}
    for(let i=0;i<5;i++){const t=.12+i*.18,p=add(lerp(p0,p1,t),[0,0,2.05]);const C=[[1.1,1.1,1.08],[.35,.5,.85],[1.1,1.1,1.08],[.95,.45,.25],[1.05,1.0,.85]][i];q(add(p,[0,-.35,0]),add(p,[0,.35,0]),add(p,[.02,.35,-.75]),add(p,[.02,-.35,-.75]),C,23)}}
   // gravel from the door out to the gate in the fence (the fence edges the road round the loop: pointFence()), and a flagpole
-  {const a0=heading(A.j)+PI*.5+1.4,t=[-sin(a0)*.8,cos(a0)*.8,0];for(let r=4;r<GATE.r;r+=2){const r2=min(r+2,GATE.r),p=at3(r,a0,0),p2=at3(r2,a0,0);p[2]=ground(p[0],p[1])+.03;p2[2]=ground(p2[0],p2[1])+.03;q(add(p,t),add(p2,t),sub(p2,t),sub(p,t),[.78,.74,.66],21,[0,r,1.6,r2],[0,0,1])}}
+  // continuity (24 Dec): the straight line from the door to the gate ran under the keeper's house (in at its back wall, out by the end of its fence); the
+  // path now bends round the house's west end, 1.4 m clear of the wall and the fence, and is straight again from 24 m out to the gate. Same door, same gate
+  {const a0=heading(A.j)+PI*.5+1.4,ra=r=>at3(r,a0,0);let P=[ra(4),Hf(-3,10.2,0),Hf(-6.1,8.6,0),Hf(-6.6,5,0),Hf(-6.6,-1,0),Hf(-6.8,-4.4,0),ra(24),ra(28),ra(32),ra(36),ra(40),ra(GATE.r)].map(p=>p.slice(0,2));
+   for(let k=0;k<3;k++){const o=[P[0]];for(let i=0;i<P.length-1;i++){const A_=P[i],B_=P[i+1];o.push([A_[0]*.75+B_[0]*.25,A_[1]*.75+B_[1]*.25],[A_[0]*.25+B_[0]*.75,A_[1]*.25+B_[1]*.75])}o.push(P[P.length-1]);P=o}   // corners rounded (Chaikin)
+   const tg=i=>{const A_=P[max(0,i-1)],B_=P[min(P.length-1,i+1)],l=hypot(B_[0]-A_[0],B_[1]-A_[1]);return [(B_[0]-A_[0])/l,(B_[1]-A_[1])/l]},Z=p=>[p[0],p[1],ground(p[0],p[1])+.03];
+   const side=P.map((p,i)=>{const d=tg(i);return [-d[1]*.8,d[0]*.8,0]});let dist=4;
+   for(let i=0;i<P.length-1;i++){const p=Z(P[i]),p2=Z(P[i+1]),L=hypot(p2[0]-p[0],p2[1]-p[1]);if(L<1e-3)continue;q(add(p,side[i]),add(p2,side[i+1]),sub(p2,side[i+1]),sub(p,side[i]),[.78,.74,.66],21,[0,dist,1.6,dist+L],[0,0,1]);dist+=L}}
   const fp=add(b,[7,-6,0]);post(fp,add(fp,[0,0,11]),.07,W2,6,.04);post(add(fp,[0,0,8.5]),add(fp,[1.8,0,8.5]),.03,W2,4);
   q(add(fp,[0,0,10.9]),add(fp,[1.9,.4,10.8]),add(fp,[1.9,.4,9.8]),add(fp,[0,0,9.9]),[.25,.32,.75],23);
   board(A.j-120,8.6,2)})}

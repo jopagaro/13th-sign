@@ -106,7 +106,10 @@ let NOW=HOURS.night,HANDS=[0,0];
 function setHands(h){h=(h%24+24)%24;HANDS=[(h%12)/12*2*PI,(h%1)*2*PI]}
 // rain: the car park is dry at eleven on Friday (as the race starts from it) and standing in puddles when he comes home at half past three
 function setWet(k){HOURS.night.wet=k}
-function setHour(h){setHands(h);const n=h>=18&&h<19?HOURS.dusk:h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(!!n.day);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
+// weekend-fixes: holdPaths(true) keeps the tower doorway walkable whatever the hour, while the Opening has the tower door in use (yard.schoolDay:
+// Friday's evening and house time, Saturday's dusk and Black Tie). The door opened at 9 PM and he came out into the night's solid block and stuck there
+let pathsHeld=false;function holdPaths(on){on=!!on;if(on===pathsHeld)return;pathsHeld=on;dayPaths(!!(NOW&&NOW.day)||on)}
+function setHour(h){setHands(h);const n=h>=18&&h<19?HOURS.dusk:h>=18||h<6?HOURS.night:h<11?HOURS.morning:HOURS.afternoon;if(n===NOW)return;NOW=n;MOON.splice(0,3,...n.dir);dayPaths(!!n.day||pathsHeld);SM=sunCam(0,-16,56,1,190);if(baked)staticShadows()}
 // the list of lamps that reach each 1.5 m square, strongest first; 255 ends it
 const zoneAt=(b,x,y)=>clamp(1-max(b[0]-x,x-b[2],b[1]-y,y-b[3])/1.6,0,1);
 const gridTex=(()=>{const d=new Uint8Array(GW*GH*12).fill(255);let most=0;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x0=-25.5+i*1.5,y0=-66+j*1.5,l=[];lamps.forEach((q,n)=>{const dx=max(x0-q.p[0],0,q.p[0]-x0-1.5),dy=max(y0-q.p[1],0,q.p[1]-y0-1.5),r2=dx*dx+dy*dy;if(r2>225)return;const z=max(...[0,.75,1.5].flatMap(a=>[0,.75,1.5].map(b=>zoneAt(q.zone,x0+a,y0+b))));if(z<=0)return;const f=max(0,1-r2*r2/50625),s=q.i*f*f/(1+r2*.42);if(s>.004)l.push([s,n])});l.sort((a,b)=>b[0]-a[0]);most=max(most,l.length);l.slice(0,12).forEach(([,n],k)=>d[(j*GW+i)*12+k]=n)}
@@ -115,6 +118,10 @@ const noiseTex=(()=>{const d=new Uint8Array(65536);let s=77;for(let i=0;i<65536;
 function bakeLamps(){const w=1024,hh=1840,o=target(w,hh);lmap=o.t;const d=new Float32Array(OCC.length*8);OCC.forEach((b,i)=>{d.set(b.slice(0,4),i*8);d[i*8+4]=b[4];d[i*8+5]=b[5]});const t=gl.createTexture();bindTex(0,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,OCC.length*2,1,0,gl.RGBA,gl.FLOAT,d);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
  gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.viewport(0,0,w,hh);gl.disable(gl.DEPTH_TEST);const p=bakePr;gl.useProgram(p.p);gl.uniform1i(p.u.occ,0);gl.uniform1i(p.u.nocc,OCC.length);gl.uniform4fv(p.u.L,Lu);gl.uniform4fv(p.u.LB,LBu);gl.uniform4fv(p.u.SP,new Float32Array(SPILL.flat()));gl.uniform3fv(p.u.LC,LCu);gl.bindVertexArray(quadVao);
  // in strips, so no single draw holds the graphics card for long
- gl.enable(gl.SCISSOR_TEST);for(let y=0;y<hh;y+=92)for(let x=0;x<w;x+=256){gl.scissor(x,y,256,92);gl.drawArrays(gl.TRIANGLES,0,6);gl.flush()}gl.disable(gl.SCISSOR_TEST);gl.deleteTexture(t);baked=1}
+ const P=globalThis.S13PRE;if(!(P&&P.on&&!P.woken&&P.soft)){gl.enable(gl.SCISSOR_TEST);for(let y=0;y<hh;y+=92)for(let x=0;x<w;x+=256){gl.scissor(x,y,256,92);gl.drawArrays(gl.TRIANGLES,0,6);gl.flush()}gl.disable(gl.SCISSOR_TEST);gl.deleteTexture(t);baked=1;return}
+ // hitch (24 Dec): opened ahead (../systems/preload13.js), the same strips with the graphics process let go between them (it is shared with the scene being played): each waits until the last is drawn
+ const done=()=>P.idle(gl);
+ return (async()=>{for(let y=0;y<hh;y+=92)for(let x=0;x<w;x+=256){await done();gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.viewport(0,0,w,hh);gl.disable(gl.DEPTH_TEST);gl.useProgram(p.p);gl.bindVertexArray(quadVao);bindTex(0,t);gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,256,92);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.SCISSOR_TEST)}
+  await done();gl.deleteTexture(t);baked=1})()}
 
 /*#game.js*/

@@ -275,6 +275,7 @@
     const cur = rows[sc.sel || 0]; softKeys(cur && cur.go ? 'Open' : '', 'Back');
   };
   SCR.p13map = (L, sc) => {
+    if (root.Wayfind13 && root.Wayfind13.phoneMap && root.Wayfind13.phoneMap(L)) return;   // wayfinding: at the school, the campus plan (opening/wayfind.js)
     const { text, titleBar, softKeys, rect, COL, LW } = L, MP = root.Map13Paper;
     titleBar('Map');
     const x = 10, y = 26, w = LW - 20, h = MP ? Math.round(w * MP.h / MP.w) : 90;
@@ -371,7 +372,7 @@
         if (it && it.id === 'gallery') P.push('p13gallery');
         else if (it) { snap(null); }
         break;
-      case 'p13map': openMap(); break;
+      case 'p13map': if (!(root.Wayfind13 && root.Wayfind13.openPlan && root.Wayfind13.openPlan())) openMap(); break;   // wayfinding: the campus plan at the school, R from it to the road map
       case 'p13stats': if (it && it.go) P.push(it.go); break;
     }
     if (s.ui && s.ui.dirty) s.ui.dirty();

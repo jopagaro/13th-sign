@@ -27,8 +27,42 @@ class Glb:
         s.over=np.eye(4);p=s.up.get(s.J[s.par.index(-1)])
         while p is not None:s.over=s.local(s.nodes[p])@s.over;p=s.up.get(p)
         s.ani={a['name']:a for a in s.g['animations']}
+        if re.search(r'(^|_)Eli_',Path(f).stem):s.nowatch()
+    def nowatch(s):
+        """eli-look (24 Dec): Eli wears no watch. Eli_Night has one on the left wrist (the Hardware piece, and the glass and dial marks in Gloss and Base that hang from
+        Forearm.L inside its box); Eli_Day and Eli_BlackTie have none, so it came and went between scenes. Those go here, for every page made from him. The tan strap
+        (Base, on the forearm and the hand) stays, in his skin's colour: the arm has no skin under it (Eli_Day has the same strap, under his cuff)"""
+        P=s.g['meshes'][0]['primitives'];mat=lambda p:s.g['materials'][p['material']]['name'];fl,hl=s.jn.index('Forearm.L'),s.jn.index('Hand.L');hw=[p for p in P if mat(p)=='Hardware']
+        if not hw:return
+        X=np.concatenate([s.acc(p['attributes']['POSITION']) for p in hw]).astype(float);lo,hi=X.min(0)-.002,X.max(0)+.002
+        def own(arr,k):s.g['accessors'].append({'count':len(arr),'type':k,'_arr':arr});return len(s.g['accessors'])-1
+        for p in P:
+            if mat(p) not in('Gloss','Base'):continue
+            X=s.acc(p['attributes']['POSITION']).astype(float);J=s.acc(p['attributes']['JOINTS_0']).astype(int);W=s.acc(p['attributes']['WEIGHTS_0']).astype(float);T=s.acc(p['indices'])[:,0].astype(int).reshape(-1,3)
+            r=np.arange(len(X))
+            def top(x):
+                while r[x]!=x:r[x]=r[r[x]];x=r[x]
+                return x
+            for a,b,c in T:
+                for u,v in((a,b),(b,c)):
+                    u,v=top(u),top(v)
+                    if u!=v:r[u]=v
+            r=np.array([top(x) for x in range(len(X))]);inbox=((X>=lo)&(X<=hi)).all(1)&((W<=.01)|(J==fl)|(J==hl)).all(1)
+            box=[c for c in np.unique(r) if inbox[r==c].all()];strap=np.isin(r,[c for c in box if ((J==hl)&(W>.01))[r==c].any()]);bad=np.isin(r,box)&~strap
+            if strap.any() and 'COLOR_0' in p['attributes']:
+                C=s.acc(p['attributes']['COLOR_0']).copy();hand=((J==hl)&(W>.5)).any(1)&~strap;q,k=np.unique(C[hand],axis=0,return_counts=True);C[strap]=q[k.argmax()]
+                p['attributes']['COLOR_0']=own(C,s.g['accessors'][p['attributes']['COLOR_0']]['type'])
+            if not bad.any():continue
+            keep=~bad;T=T[keep[T].all(1)];new=np.cumsum(keep)-1
+            for k,i in list(p['attributes'].items()):p['attributes'][k]=own(s.acc(i)[keep],s.g['accessors'][i]['type'])
+            for t in p.get('targets',[]):
+                for k,i in list(t.items()):t[k]=own(s.acc(i)[keep],s.g['accessors'][i]['type'])
+            p['indices']=own(new[T].reshape(-1,1),'SCALAR')
+        s.g['meshes'][0]['primitives']=[p for p in P if mat(p)!='Hardware']
     def acc(s,i):
-        a=s.g['accessors'][i];v=s.g['bufferViews'][a['bufferView']];o=s.o+v.get('byteOffset',0)+a.get('byteOffset',0);c=s.N[a['type']];t=np.dtype(s.TY[a['componentType']]);st=v.get('byteStride',0)
+        a=s.g['accessors'][i]
+        if '_arr' in a:return a['_arr']
+        v=s.g['bufferViews'][a['bufferView']];o=s.o+v.get('byteOffset',0)+a.get('byteOffset',0);c=s.N[a['type']];t=np.dtype(s.TY[a['componentType']]);st=v.get('byteStride',0)
         if st and st!=c*t.itemsize:q=np.stack([np.frombuffer(s.b,t,c,o+k*st) for k in range(a['count'])])
         else:q=np.frombuffer(s.b,t,a['count']*c,o).reshape(-1,c)
         return q.astype(float)/np.iinfo(t).max if a.get('normalized') else q

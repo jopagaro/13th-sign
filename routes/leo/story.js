@@ -288,6 +288,7 @@ function homeStep(r,h){
  if(r.pkM){if(r.pkM.done&&r.pkM.t>1.2)CARPATH.wheels(null);else CARPATH.wheels(me.odo)}   // motion-cars: his wheels rolled by the distance, steered for the kerb
  r.time+=0;if(me.parked)r.parkedAt=r.parkedAt??W.hm}
 function raceStep_(r,h,a){
+ if(!r.o.length){step0(r,h,a);return}   // race-difficulty: a time trial (no opponents) is the kit's own; the story's race read r.o[0] and threw every step
  r.clock=(r.clock||0)+h;pkR=r;   // motion-cars (wave 3): for CARPATH.scene
  if(!r.end){pacing(r,h);alexander(r,h);if(r.clock>.3)radio(r);for(const c of r.cues||[])if(r.clock>=c[0]&&!c.done)c.done=1;
   // who is past the line before Eli is taken out of the kit's race, and parks

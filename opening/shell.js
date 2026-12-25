@@ -142,4 +142,11 @@ function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;
  director.step(dt);if(window.People)People.step(dt)}
 // Draw every scene once in each of the ways it will be drawn (alone, behind, over another, Eli solid and part faded), so no program is first used in the middle of a step
 function warm(envs){const gl=GL,was=active;gl.bindFramebuffer(gl.FRAMEBUFFER,null);cv.width=256;cv.height=144;for(const e of envs){active=e;for(const [over,hero] of [[false,1],[true,.5],[true,1]]){e.over=over;e.hero=hero;e.scene.drawWith(null)}e.over=false;e.hero=1}active=was;const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
+// hitch (24 Dec): a page opened ahead (../systems/preload13.js) builds under the scene being played, which shares the graphics process with it. There warm() and
+// measure() do the same draws one at a time, each waiting until the graphics process has finished the last, so the played scene gets its frames in between
+const AHEAD=()=>!!(window.S13PRE&&S13PRE.on&&!S13PRE.woken&&S13PRE.soft);const preMark=n=>{if(AHEAD()&&S13PRE.marks)S13PRE.marks[n]=Date.now()};
+const settle=()=>S13PRE.idle(GL);   // ../systems/preload13.js
+async function warmSoft(envs){const gl=GL,was=active,p=new Uint8Array(4);let k_=warmSoft.n=(warmSoft.n||0)+10;for(const e of envs)for(const [over,hero] of [[false,1],[true,.5],[true,1]]){await settle();preMark('w'+(k_++)+e.name);gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(cv.width!==256||cv.height!==144){cv.width=256;cv.height=144}active=e;e.over=over;e.hero=hero;e.scene.drawWith(null);e.over=false;e.hero=1;active=was}
+ await settle();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p)}
+async function measureSoft(views){const was=active,p=new Uint8Array(4);let ms=0;for(const [n,c] of views){const e=scenes[n];if(!e)continue;let m=1e9;for(let i=0;i<6;i++){await settle();quality=1;size();active=e;const t=performance.now();e.scene.drawWith(c);if(window.LOOK)LOOK.end();GL.readPixels(0,0,1,1,GL.RGBA,GL.UNSIGNED_BYTE,p);if(i)m=Math.min(m,performance.now()-t);active=was}ms=Math.max(ms,m)}active=was;quality=best=Math.max(.6,Math.min(1,Math.sqrt(11.5/ms)));size();return ms}
 let last=0;function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;if(active){pace(raw);step(dt);picture(GL);if(window.LOOK)LOOK.end()}requestAnimationFrame(loop)}

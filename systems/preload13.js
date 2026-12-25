@@ -35,6 +35,51 @@
   // frames to build and show its first picture). P.fps 0: every frame, as a page that is not opened ahead
   P.fps = 8; try { var f_ = W.localStorage && W.localStorage.getItem('s13.prefps'); if (f_ != null && f_ !== '') P.fps = +f_; } catch (e) { /* default */ }
   P.marks = { start: Date.now() };
+  // ---- hitch (24 Dec): its shaders compile on the graphics process's worker threads (KHR_parallel_shader_compile), and it waits for each by asking
+  // whether it is done, a millisecond at a time. A compile asked for and waited on at once holds every page's drawing in WebKit's one graphics
+  // process (100-200 ms for each of the big shaders: the played scene's frame waits that long). Until it is woken only
+  // P.soft: the page's own build may go gently too (shell.js warmSoft, courtyard bakeLamps, props13 layers); localStorage s13.presoft=0 turns all of it off, for tests
+  P.soft = true; P.par = true;
+  try { var L_ = W.localStorage; if (L_ && L_.getItem('s13.presoft') === '0') P.soft = P.par = false; if (L_ && L_.getItem('s13.prepar') === '0') P.par = false; } catch (e) { /* default */ }
+  if (P.par) ['WebGL2RenderingContext', 'WebGLRenderingContext'].forEach(function (k) {
+    var pr = W[k] && W[k].prototype; if (!pr) return;
+    var cs = pr.compileShader, lp = pr.linkProgram, gs = pr.getShaderParameter, gp = pr.getProgramParameter, ge = pr.getExtension;
+    var done = function (gl, get, o) {
+      var x = gl.__s13par; if (x === undefined) { try { x = gl.__s13par = ge.call(gl, 'KHR_parallel_shader_compile') || null; } catch (e) { x = gl.__s13par = null; } }
+      if (!x) return;
+      for (var t0 = pnow(); !get.call(gl, o, 0x91B1) && !gl.isContextLost() && pnow() - t0 < 8000;) { for (var t = pnow(); pnow() - t < 1;) { /* a millisecond */ } }   // COMPLETION_STATUS_KHR
+    };
+    pr.compileShader = function (s) { cs.call(this, s); if (!P.woken) done(this, gs, s); };
+    pr.linkProgram = function (p) { lp.call(this, p); if (!P.woken) done(this, gp, p); };
+  });
+  /** hitch: a promise kept once the graphics process has finished everything this page has asked of it so far (a fence, polled every few
+   *  milliseconds), for a build that goes a piece at a time (shell.js warmSoft, courtyard bakeLamps, props13). A view the browser counts as hidden
+   *  may get its timers once a second (headless Chrome's second tab): then the polls go by a message port. */
+  var port = null, portQ = [];
+  var later = function (f) {
+    if (!P.slowTimers) { var t = pnow(); sto(function () { if (pnow() - t > 80) P.slowTimers = true; f(); }, 4); return; }
+    if (!port) { port = new W.MessageChannel(); port.port1.onmessage = function () { portQ.splice(0).forEach(function (g) { g(); }); }; }
+    var t1 = pnow(); portQ.push(function wait() { if (pnow() - t1 < 3) { portQ.push(wait); port.port2.postMessage(0); } else f(); }); port.port2.postMessage(0);
+  };
+  P.idle = function (gl) {
+    return new Promise(function (done) {
+      var s = null, t0 = pnow(); try { s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) { s = null; }
+      (function poll() {
+        var lost = gl.isContextLost();
+        if (!s || lost || gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED || pnow() - t0 > 4000) { if (s && !lost) gl.deleteSync(s); done(); return; }
+        later(poll);
+      })();
+    });
+  };
+  // hitch (tests only, localStorage s13.preprobe): times this page's WebGL calls while it builds; P.probe.t = [name, when, ms] over 8 ms, .sum = {name: [n, ms]}
+  try { if (W.localStorage && W.localStorage.getItem('s13.preprobe')) (function () {
+    var Q = P.probe = { t: [], sum: {} };
+    ['WebGL2RenderingContext', 'WebGLRenderingContext'].forEach(function (k) { var pr = W[k] && W[k].prototype; if (!pr) return;
+      ['compileShader', 'linkProgram', 'getShaderParameter', 'getProgramParameter', 'texImage2D', 'texImage3D', 'texSubImage2D', 'texSubImage3D', 'texStorage2D', 'texStorage3D', 'generateMipmap', 'bufferData', 'readPixels', 'drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'getParameter', 'getError', 'getUniformLocation', 'useProgram'].forEach(function (n) {
+        var f = pr[n]; if (typeof f !== 'function') return;
+        pr[n] = function () { var t = pnow(), r = f.apply(this, arguments), d = pnow() - t, s = Q.sum[n] || (Q.sum[n] = [0, 0]); s[0]++; s[1] += d; if (d > 8) Q.t.push([n, Date.now(), Math.round(d)].concat(d > 40 ? [String(new Error().stack).split('\n').slice(1, 5).map(function (x) { return x.replace(/@.*:(\d+):(\d+)$/, '@$1:$2'); }).join(' < ').slice(0, 240)] : [])); return r; };
+      }); });
+  })(); } catch (e) { /* no probe */ }
   var raf = W.requestAnimationFrame.bind(W), caf = W.cancelAnimationFrame.bind(W), frames = [], live = {}, fseq = 0, gate = [], gated = 0, lastT = -1e9;
   var slow = function () { return !P.woken && P.fps > 0; };
   function pump(t) {
