@@ -28,7 +28,7 @@ function signs(){
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
  cabParts();
- estatePre();sterlingPre();yard();K.group({far:600},()=>{for(const [s,x,r] of YD.oaks)litterUnder(P(s,x,0),r*1.05)});grounds();gate();hankTractor();piecesBuild();step('places');
+ estatePre();sterlingPre();yard();K.group({far:600},()=>{for(const [s,x,r] of YD.oaks)litterUnder(P(s,x,0),r*1.05)});grounds();gate();hankTractor();piecesBuild();if(typeof vssVin==='function'){vssVin();vssLot()}step('places');
  carriageway(roadStart+2,finish+300);stubRoad();edges();fences();step('road');
  terrain();step('terrain');const n=vines();step('vines '+n);country();step('country');estateDress();step('estate');sterling();step('sterling');far();
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);

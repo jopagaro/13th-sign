@@ -1,44 +1,29 @@
 # The Long Way Home (Pisces)
 
 `The-13th-Sign-Pisces.html`, step `long-way-home` of Sunday (`../../systems/sunday.js`). The last race of the game: 2:00 AM to 7:20 AM,
-Eli's red 911 against Marina's silver car (Aria's model in silver, as on the Elysium and observatory pages), from the observatory's gate on top
-of Conrad's mountain to Redwood Academy. Words: `../../writing/sunday` (road `long-1-mountain` to `long-6-pass`, text `long-texts`).
+Eli's red 911 against Marina's silver car, from the observatory's gate to the turnout short of the Lodge Gate. Words: `../../writing/sunday`
+(road `long-1-mountain` to `long-6-pass`, text `long-texts`).
 
-Build: `python3 ../../racekit/pack.py --out The-13th-Sign-Pisces.html` from this folder. `files.txt` lists the load order.
+Build: `python3 -B ../../racekit/pack.py --out The-13th-Sign-Pisces.html` from this folder. `files.txt` lists the load order. If
+`../going-home/kroad.js` changes, run `python3 -B pku-src/gen.py` first (it makes `pku.js` from it).
 
-## One road made of six
+## One drive on the world's own roads (24 Dec, pisces-build; route approved: ../../docs/polish/shots/pisces-map/proposed-route.png)
 
-| leg | metres (s) | what | joined to the next inside |
+No cuts: one road, about 20.7 km, each leg the real road another page drives, and the clock paced along it (legs.js CLOCK).
+
+| leg | metres | road (whose) | beats |
 | --- | --- | --- | --- |
-| 1 | S0 (about -10790) to the fog | Conrad's road the other way (`../capricorn/mountain.js`, MTN), from the observatory's gate down into the fog | a fog bank (2:20 to 2:25) |
-| 2 | docks | Kessler Street as Gemini drives it (`../going-home/landmarks.js` street(), built along this leg by `transplant` in legs.js), Siberia, then the yards and cranes | the pier shed (2:38 to 2:50) |
-| 3 | waterfront | the promenade, Altair and its crowd | a tunnel through the headland (3:05 to 4:40) |
-| 4 | coast | the beach (Coralie), Grant's gate and the dogs, Alexander's GT, the cliffs; no lamps; first light behind the hills | sea fog (4:56 to 6:05) |
-| 5 | 560 to 2850 | Going Home's road from its bridge approach on, unchanged: the bridge, the toll, the first tunnel | the last tunnel (7:02) |
-| 6 | 2850 to 5480 | Blackwood Pass up to the Academy gates (the flag); Vera from the last tunnel; the sun at 4822 | |
+| old | 0 to 2778 | the old state road down from the observatory (Capricorn's DOWN, `../capricorn/route.js`), into Ascension Head by its 1911 bore | Conrad, "Nineteen" at a hairpin, Scarlett |
+| bridge | to 4115 | Keep Up's Ascension Bridge southbound, a fog bank lying on the strait | |
+| town | to 6806 | Keep Up's downtown to the real Altair and its 3 AM crowd | Aria, Bianca, Leonardo at Altair's door |
+| kess | to 7863 | Aries' road: Kessler Street (Going Home's street(), transplanted), Siberia, the cranes, Slip Road to the quay | the docks talk, Gemma and the bikes |
+| harb | to 9902 | NEW: the harbour front under the Presidio woods (`../shared/harbourfront.js`), to the headland | |
+| tunnel, coast | to 12232 | the page's own bore and shore road (Presidio Beach), the Presidio's woods inland | Coralie, Grant and the dogs, Alexander, first light |
+| emb | to 13501 | Aries' Embarcadero in sea fog, then Harbour Heights' Pier and Front Streets up to Keep Up at 6880 (Bridge Plaza is 33 m over the Embarcadero) | Ashby |
+| back | to the end | Keep Up's road backwards: Bridge Plaza, the bridge at dawn, the head, the tunnels, Blackwood Pass, Summit Gas, the Academy | Owen's texts, Vera, the sun |
 
-From metre `JB` (560) on, the line is Going Home's own, the same shape in the same place, so its bridge, mountain, pass and school are
-built from it unchanged (`../going-home/landmarks.js`, `../going-home/school.js`, `../keep-up/academy.js`). Before JB the line is this page's
-(`LEGPLAN` in world.js), turned and placed so that it runs into JB. The legs overlap in space; each is drawn only while the car is on it
-(`ZN` zones in world.js, `zoneRun` in legs.js), which is what lets a join change the whole world.
-
-The kit counts the start as metre 0; this race starts at S0. `story.js` puts every fresh start there, and until the lights metres -60 to 320 of the
-line are a copy of the gate's (`introTrack` in world.js), so the kit's crane shot is over the gate.
-
-## Light and time
-
-`clockAt(s)` (legs.js) is the clock at every metre; the HUD clock and Sign13's time follow it. `dawnAt` (world.js) is how far the dawn has got:
-a glow behind the hills from 4:25, grey on the bridge, the sun up at 7:18 where the pass comes out of the trees. `lightAt` lays the dawn over each
-leg's own night air (`AIR` in legs.js) and Going Home's.
-
-## The end
-
-The flag is the Academy gates. Both cars roll on up the lane to the turnout short of the Lodge Gate, where `../../opening/monday.js` finds them
-(TURN: Eli at campus (-1.5, -70.6), Marina at (1.7, -71.1), a little over a metre between them). The Lodge Gate is shut (Keep Up's open leaves are swung shut as schoolGrounds builds
-them, along.js), Pembroke is in his chair in front of it, the Jaguar beside it; the tower clock says ten past seven. Marina's won or lost lines
-are said, then the camera goes up to SHOT.tower (campus eye [1.2, -79.5, 2.3], at [16, -8, 19], fov .62), the picture `gates` starts from.
-Flags: `pisces.won`, `long-way-home.won`, `long-way-home.time`.
-
-## Test
-
-`pilot.js` is the scripted driver (not packed); with `var halfW=s=>roadLimit(s),roadEnd=trackEnd` it drives this road.
+Files: `line.js` lays the line from those roads (Capricorn's DOWN, Keep Up's kroad via `pku.js`, Aries' bends, Harbour Heights' ways) and
+tags each metre with its leg and its metre on the road it came from; `pku.js` is Keep Up's world (going-home kroad.js with this page's
+host hooks), drawn in this page's light; `world.js` the marks, widths, light, sky and drawing; `legs.js` what this page builds itself;
+`along.js` the people; `story.js` the radio. Tools: `../../docs/polish/tools/pisces-build/` (line.cjs prints the line; look.mjs takes
+stills; pilot.mjs drives it headless).

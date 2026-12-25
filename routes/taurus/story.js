@@ -33,6 +33,15 @@ const STORY=(()=>{
 // what is happening: drive, park, walk, torace, race, home, after
 const W={ph:STORY?'none':'race',t:0,eli:null,coralie:null,grant:null,alex:null,sinclair:null,boots:null,talking:false,busy:false,said:{},prompt:'',label:null,camA:-PI/2,cam:null,camT:0,fromCam:null,blend:1,
  goal:'',beat:'',seq:0};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): in to the vineyard's parking, every scripted beat on foot (W.busy: the
+// chair and the talks at the table, Sinclair, the boots, into the cars, the case back to his place), the drive to the line, the finish and the way
+// back into the bays, and Grant's lines by the cars (until "Take the case"). The drive and walking about are the player's.
+// undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='walk')return !!W.busy;
+ if(p==='after')return !!W.busy||W.beat!=='case';
+ return p==='park'||p==='torace'||p==='home'};
 const byName=n=>({ELI:W.eli,CORALIE:W.coralie,GRANT:W.grant,ALEXANDER:W.alex,SINCLAIR:W.sinclair,BOOTS:W.boots})[n];
 const NONE={I:{neck:[0,0,0]}};let ELIDAY=null;
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
@@ -74,7 +83,7 @@ function cast(){
 function walk(h){
  const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
  if(W.talking||W.busy||p.sitting||p.once||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
+ const dir=W.camA+atan2(sd,f),run=!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
  // never boxed in: from a spot he may not be in, any step is allowed
  let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
  p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
@@ -158,7 +167,7 @@ function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
 function begin(id){
  const S=STORY&&STORY.S;W.t=0;
  if(id==='vineyard-road'){W.ph='drive';CARS.red.show=0;Object.assign(r,{s:-1440,x:1.8,v:14,yaw:0});cast();lot();CARS.red.show=0;
-  Object.assign(CARS.turbo,{show:1,s:-1405,x:1.8,a:0,v:14,who:'coralie',lot:0,road:1,roll:0});W.eli.hide=W.coralie.hide=1;RT.music=0;objective('Follow Coralie to the vineyard');blocks();return}
+  Object.assign(CARS.turbo,{show:1,s:-1405,x:1.8,a:0,v:14,who:'coralie',lot:0,road:1,roll:0});W.eli.hide=W.coralie.hide=1;RT.music=0;W.open=0;objective('Follow Coralie to the vineyard');blocks();return}
  cast();lot();
  if(id==='vineyard'){W.ph='walk';CARS.red.show=0;parkMe(YD.bay.red);W.camA=wrap(W.eli.a);objective('The table under the oaks');setTimeout(()=>beat('arrive'),400)}
  if(id==='taurus'){W.ph='walk';CARS.red.show=0;parkMe(YD.bay.red);seatAt(W.coralie,'coralie');seatAt(W.eli,'eli');W.alex.hide=0;Object.assign(W.alex,{s:24.6,x:-32.4,a:-PI/2});W.camA=-PI/2;setTimeout(()=>beat('race'),300)}
@@ -230,7 +239,7 @@ async function afterTalk(){
 function drive(r,h){
  const [G]=r.o;if(!G)return;const d=G.d,gap=G.s-r.s,cake=r.cakeAt!==undefined&&r.clock>r.cakeAt;
  let p=cake?1.04:.985;if(!cake&&gap<-6)p=mix(.99,1.03,sm(6,60,-gap));if(!cake&&gap>50)p=mix(p,.955,sm(50,140,gap));
- const tight=.05*sm(.02,.04,abs(heading(G.s+16)-heading(G.s-2))/18);d.pace=p-tight;
+ const tight=.05*sm(.02,.04,abs(heading(G.s+16)-heading(G.s-2))/18);d.pace=p-tight;d.push=cake?1:.97;   // racing: the fair AI reads only push (share of his own limits)
  // he keeps to the middle of the road when Eli is close behind
  r.block=r.block||{t:0,x:.4};const b=r.block;b.t-=h;
  if(gap>6&&gap<26&&b.t<=0&&abs(r.x-G.x)>.9){b.x=clamp(r.x*.75,-2.2,2.2);b.t=4.2}if(gap<=4||gap>45)b.x=.4;d.lane=ease(d.lane,b.x,1.1,h);d.amp=gap<45&&gap>4?.1:.3;d.near=gap>0?5.4:9}
@@ -278,6 +287,10 @@ function hooks(){
   else if(ph==='home')v=homeCam(args);
   else if(ph==='torace')v=toRaceCam();
   else if(ph==='race'&&clock<RT.fly+3.4&&W.camFrom)v=arcMix({...W.camFrom,turn:1},{pos:args[0],look:args[1],f:args[2]},sm(0,1,(clock-RT.fly)/3.4));
+  // transitions: the drive opens on the Cancer page's last picture (its awayCam 'up'), as this road takes it: 34 m behind his car and 10.8 m to its left, 24 m up,
+  // looking 150 m on down the road and 22 m to its right, Coralie's car ahead; then down to the car camera in 3.2 s from when the picture is shown
+  else if(ph==='drive'&&W.open!==undefined&&W.open<1){const J=STORY&&STORY.S.join;if(!(J&&J.arriving&&!J.released))W.open=min(1,W.open+1/60/3.2);
+   v=arcMix({pos:at(r.s-34,r.x-10.8,24),look:at(r.s+150,r.x+22.2,2),f:50},{pos:args[0],look:args[1],f:args[2]},sm(0,1,W.open))}
   if(v){if(W.blend<1&&W.camFrom&&(ph==='walk'||ph==='after')){v=arcMix(W.camFrom,v,sm(0,1,W.blend))}W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
  // in the countdown the kit fades in from black and shows the road's name: here the picture is already there, so neither; Grant's words on the grid instead
@@ -349,6 +362,6 @@ function hud2(t){
  const bars=W.talking||W.ph==='torace'||W.ph==='home'||W.ph==='park'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.ph==='drive'){ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=6;const left=max(0,-r.s-30);txt('STERLING VINEYARD',1230,52,'italic bold 20px Arial',pearl,'right',1);txt(left<30?'HERE':left>=1000?(left/1000).toFixed(1)+' km':round(left/10)*10+' m',1232,84,'italic bold 22px Arial',gold,'right');txt(round(r.v*2.23694)+' MPH',1232,110,'bold 14px Arial',pearl,'right',2);ctx.restore()}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if((W.ph==='walk'||W.ph==='after')&&W.t<8&&!W.talking&&W.beat==='arrive'){ctx.save();ctx.globalAlpha=sm(1,2,W.t)*(1-sm(6.5,8,W.t));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
+ if((W.ph==='walk'||W.ph==='after')&&W.t<8&&!W.talking&&W.beat==='arrive'){ctx.save();ctx.globalAlpha=sm(1,2,W.t)*(1-sm(6.5,8,W.t));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
  if(W.label){const q=W.t-W.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;if(W.label.text)txt(W.label.text,62,604,'italic 40px Georgia','#fffaf0');txt(W.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}
  if(W.ph==='race'||W.ph==='home')captions(r)}

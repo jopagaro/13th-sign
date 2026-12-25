@@ -262,13 +262,13 @@ const CARVE=[];const carve=(s,x,z)=>{for(const f of CARVE)z=min(z,f(s,x,z));retu
 
 // ----- the road and its edges -----
 // paved: half the asphalt; lanes: where the white edge lines are (0: none); halfW: how far a car may go from the middle
-const paved=s=>s<A.yard1+20?7.2:mix(6.2,7.9,sm(4362+OFF,4488+OFF,s)),lanes=s=>s>A.yard0-10&&s<A.yard1+12?0:s<A.yard1+60?4.76:mix(4.76,5.5,sm(4362+OFF,4488+OFF,s)),halfW=s=>s<A.yard1+20?6.2:mix(4.61,4.75,sm(4391+OFF,4497+OFF,s));
+const paved=s=>s<A.yard1+20?7.2:mix(6.2,7.9,sm(4362+OFF,4488+OFF,s)),lanes=s=>s>A.yard0-10&&s<A.yard1+12?(typeof vssRoadB==='function'?vssRoadB():0):s<A.yard1+60?4.76:mix(4.76,5.5,sm(4362+OFF,4488+OFF,s)),halfW=s=>s<A.yard1+20?6.2:mix(4.61,4.75,sm(4391+OFF,4497+OFF,s));
 // damp where the trees keep the sun off; leaves on the road
 const damp=s=>table([[roadStart,0],[700,0],[900,.5],[1200,.3],[1500,.7],[2000,.4],[2400,.6],[2700,0],[A.end,0]],s)[0];
 const litter=s=>table([[roadStart,.06],[500,.05],[700,.18],[2500,.16],[2900,.04],[3100,0],[4500,0],[4800,.12],[5300,.03],[5800,0],[A.end,0]],s)[0];
 function carriageway(from,to){
  for(let s=from;s<to;s+=2){if(s%48===0)K.put();
-  const b=s+2,w0=paved(s),w1=paved(b),n=6,C=(t,x)=>{const p=at(t,x);return [sqrt(damp(t)),clamp(litter(t)+drift(p[0],p[1])),lanes(t)/4,1]};
+  const b=s+2,w0=paved(s),w1=paved(b),n=6,C=(t,x)=>{const p=at(t,x);return [sqrt(max(damp(t),typeof vssRoadD==='function'?vssRoadD(t):0)),clamp(litter(t)+drift(p[0],p[1])),lanes(t)/4,1]};
   for(let i=0;i<n;i++){const f=-1+2*i/n,g=-1+2*(i+1)/n;K.q4(at(s,f*w0),at(s,g*w0),at(b,g*w1),at(b,f*w1),[f*w0,s],[g*w0,s],[g*w1,b],[f*w1,b],[C(s,f*w0),C(s,g*w0),C(b,g*w1),C(b,f*w1)],1,[0,0,1])}}
  K.put()}
 const WALL=[.98,.92,.80],CAP=[1.1,1.04,.92];

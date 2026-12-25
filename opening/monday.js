@@ -12,7 +12,9 @@
 //    the plan's last scene word for word (mon-class), Vera looks over, he smiles, and the credits roll. Then Sign13's last card (missionMeta.sunday.end).
 // Lines are played by id from Sign13Data; nothing anybody says is written here. Nothing goes to black but the credits.
 const Monday=(()=>{
- const K=Afternoon.kit,{far2,ease}=K,mix=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wait=ms=>new Promise(r=>$S.after(ms,r)),DT=window.Sign13Data;
+ const K=Afternoon.kit,{far2,ease}=K,mix=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wait=ms=>$S.cutscene.wait(ms),DT=window.Sign13Data;
+ // skip-onfoot: the gates and the class are cutscenes (Sign13.cutscene): a tap of Esc fast-forwards one (waits end at once, walks, drives and the camera arrive, lines skipped, cues still fire)
+ const CUT=label=>$S.cutscene.begin({label}),FF=()=>$S.cutscene.skipping;
  const on=()=>!!director.mon;
  let Y=null,W=null,C=null,phase='',lock=null;
  const st=()=>stp();
@@ -49,8 +51,8 @@ const Monday=(()=>{
 
  // ---------- a camera that travels (as in satend.js), here also over something: a third point it bends toward ----------
  let shot=null;
- const cam=(v,dur=1.6,via=null)=>{const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,via,t:0,dur}},camBack=(dur=1.2)=>{shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
- function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
+ const cam=(v,dur=1.6,via=null)=>{if(FF())dur=1e-3;const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,via,t:0,dur}},camBack=(dur=1.2)=>{if(FF())dur=1e-3;shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
+ function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;if(FF())c.t=Math.max(c.t,c.dur);const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
   let eye=m(c.a.eye,b.eye,k);if(c.via){const q=c.via,u=1-k;eye=c.a.eye.map((x,i)=>u*u*x+2*u*k*q[i]+k*k*b.eye[i])}
   s.free={eye,at:m(c.a.at,b.at,k),fov:mix(c.a.fov,b.fov||.95,k)};if(c.t>=c.dur&&typeof c.b!=='function'){shot=null;if(!c.b)s.free=null}}
  const follow=(f,dur=1.6)=>{const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:f,t:0,dur}};    // a camera that keeps moving: f() each frame
@@ -58,8 +60,8 @@ const Monday=(()=>{
  // ---------- people who walk somewhere (saturday.js's go) ----------
  const walks=[];
  const pose=(k,clip)=>{if(k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};
- function go(k,pts,h,v=1.2,heels=null){return new Promise(done=>{const i=walks.findIndex(w=>w.k===k);if(i>=0)walks.splice(i,1);if(/^sit/.test(k.clip))pose(k,'idle');walks.push({k,pts:pts.slice(),h,v,done,s:k.v||0,t:0,heels,ph:0})})}
- function stepWalks(dt){for(const w of [...walks]){const k=w.k,q=w.pts[0],dx=q[0]-k.x,dy=q[1]-k.y,d=Math.hypot(dx,dy),end=w.pts.length<2,t=wrap(Math.atan2(dx,dy)-k.h);
+ function go(k,pts,h,v=1.2,heels=null){return new Promise(done=>{const i=walks.findIndex(w=>w.k===k);if(i>=0)walks.splice(i,1);if(/^sit/.test(k.clip))pose(k,'idle');walks.push({k,pts:pts.slice(),h,v,done,s:k.v||0,t:0,heels,ph:0,snap:FF()})})}
+ function stepWalks(dt){for(const w of [...walks]){if(w.snap||FF()){const k=w.k,q=w.pts[w.pts.length-1];k.x=q[0];k.y=q[1];if(w.h!==undefined)k.h=k.home=w.h;k.v=0;walks.splice(walks.indexOf(w),1);w.done();continue}const k=w.k,q=w.pts[0],dx=q[0]-k.x,dy=q[1]-k.y,d=Math.hypot(dx,dy),end=w.pts.length<2,t=wrap(Math.atan2(dx,dy)-k.h);
    k.h+=Math.max(-4*dt,Math.min(4*dt,t));const top=typeof w.v==='function'?w.v():w.v;w.s+=((end?Math.min(top,d*2.4+.12):top)*Math.max(.05,Math.cos(t))-w.s)*ease(6,dt);k.v=w.s;const m=Math.min(d,Math.max(0,w.s)*dt);w.t+=dt;k.x+=Math.sin(k.h)*m;k.y+=Math.cos(k.h)*m;
    if(w.heels){w.ph+=m/.62;if(w.ph>=1){w.ph-=1;heel(w.heels(k))}}
    if(d<(end?.06:.3)||w.t>20){w.pts.shift();w.t=0;if(!w.pts.length){k.v=0;if(w.h!==undefined)k.home=w.h;walks.splice(walks.indexOf(w),1);w.done()}}}}
@@ -73,8 +75,8 @@ const Monday=(()=>{
   return {len:S[S.length-1],at(s){s=Math.max(0,Math.min(S[S.length-1]-1e-4,s));let i=S.findIndex(v=>v>s);if(i<1)i=1;const k=(s-S[i-1])/(S[i]-S[i-1]||1);return [mix(P[i-1][0],P[i][0],k),mix(P[i-1][1],P[i][1],k)]}}};
  const drives=[];let shadowsDirty=false,body0=null;
  function placeCar(k){k.model=Y.carModel(k);if(k===Y.CARS[0]&&Y.CAR){Y.CAR.model.body.set(k.model);Y.CAR.model.door.set(k.model)}shadowsDirty=true}
- function drive(k,pts,{top=5,acc=2.5,brake=3,rev=false,v0=0}={}){return new Promise(done=>{const i=drives.findIndex(d=>d.k===k);if(i>=0)drives.splice(i,1);drives.push({k,c:curveOf([[k.x,k.y],...pts]),s:0,v:v0,top,acc,brake,rev,done})})}
- function stepDrives(dt){for(const d of [...drives]){const left=d.c.len-d.s,top=Math.min(d.top,Math.sqrt(2*d.brake*Math.max(0,left))+.08);d.v+=clamp(top-d.v,-d.brake*1.6*dt,d.acc*dt);d.s+=d.v*dt;
+ function drive(k,pts,{top=5,acc=2.5,brake=3,rev=false,v0=0}={}){return new Promise(done=>{const i=drives.findIndex(d=>d.k===k);if(i>=0)drives.splice(i,1);drives.push({k,c:curveOf([[k.x,k.y],...pts]),s:0,v:v0,top,acc,brake,rev,done,snap:FF()})})}
+ function stepDrives(dt){for(const d of [...drives]){if(d.snap||FF()){d.s=d.c.len;const a=d.c.at(d.s-1.8),p=d.c.at(d.s);d.k.x=p[0];d.k.y=p[1];d.k.h=Math.atan2(p[0]-a[0],p[1]-a[1])+(d.rev?PI:0);placeCar(d.k);drives.splice(drives.indexOf(d),1);d.done();continue}const left=d.c.len-d.s,top=Math.min(d.top,Math.sqrt(2*d.brake*Math.max(0,left))+.08);d.v+=clamp(top-d.v,-d.brake*1.6*dt,d.acc*dt);d.s+=d.v*dt;
    const a=d.c.at(d.s-.9),b=d.c.at(d.s+.9),p=d.c.at(d.s);d.k.x=p[0];d.k.y=p[1];if(Math.hypot(b[0]-a[0],b[1]-a[1])>.25){const h=Math.atan2(b[0]-a[0],b[1]-a[1])+(d.rev?PI:0);d.k.h+=wrap(h-d.k.h)*ease(9,dt)}placeCar(d.k);
    if(left<.02){drives.splice(drives.indexOf(d),1);d.done()}}
   if(shadowsDirty&&Y&&!Y.gone){shadowsDirty=false;Y.staticShadows()}}
@@ -111,7 +113,7 @@ const Monday=(()=>{
  // (EnterCar puts him at its mark by the bay every frame; this moves him from there to where the car is now. mk: the mark in the car's own frame)
  function inCar(p){const C_=Y.CAR,P=Y.CARS[0];if(!C_||C_.state!=='seated')return;if(!C_.mk){const B=BAY,c=Math.cos(B[2]),s=Math.sin(B[2]),dx=p.x-B[0],dy=p.y-B[1];C_.mk=[dx*c-dy*s,dx*s+dy*c,wrap(p.h-B[2])]}const mk=C_.mk,c=Math.cos(P.h),s=Math.sin(P.h);
   p.x=P.x+mk[0]*c+mk[1]*s;p.y=P.y-mk[0]*s+mk[1]*c;p.h=P.h+mk[2];p.v=p.vx=p.vy=0}
- async function gatesPlay(){phase='cine';director.hushed=true;$S.mission.objective(null);const p=Y.player,C_=Y.CAR;
+ async function gatesPlay(){const cs=CUT('mon-gates');phase='cine';director.hushed=true;$S.mission.objective(null);const p=Y.player,C_=Y.CAR;
   // he is in the car: seated by the scene's own mark at the bay, carried from there (inCar)
   if(C_){C_.sit(p);C_.power(0);C_.lit.head=C_.lit.tail=0;for(const l of C_.lights)if(l.k!=='dome')l.i=0;for(const g of C_.glows)g.c.fill(0);C_.mk=null;inCar(p);placeCar(Y.CARS[0])}
   Y.free={...SHOT.tower};cam(SHOT.lane,5.2);await wait(2600);
@@ -129,11 +131,13 @@ const Monday=(()=>{
   await drive(P,IN_REV,{top:1.5,acc:1.1,brake:1.2,rev:true});Object.assign(P,{x:-11,y:-48.6,h:PI/2});placeCar(P);if(C_)C_.model.body.set(body0),C_.model.door.set(body0);
   cam(SHOT.wind,2.4);await wait(1200);$S.time.set(hm(7,47));
   await $S.dialogue.play('sun-quite-good',{letterbox:true});
-  await wait(900);$S.time.set(hm(7,49));await $S.phone.receiveScript('unknown-number');await wait(2600);
+  await wait(900);$S.time.set(hm(7,49));await cs.guard($S.phone.receiveScript('unknown-number'));await wait(2600);
   // out of the car, and on foot
-  shot=null;Y.free=null;if(C_){C_.mk=null;C_.getOut(p)}phase='out';director.hushed=false;
+  if(cs.skipped){const P_=Y.CARS[0];Object.assign(P_,{x:-11,y:-48.6,h:PI/2});placeCar(P_);if(C_&&body0)C_.model.body.set(body0),C_.model.door.set(body0);$S.time.set(hm(7,49))}   // in his bay, as after the drive in
+  shot=null;Y.free=null;cs.end();if(C_){C_.mk=null;C_.getOut(p)}phase='out';director.hushed=false;
   const t0=performance.now();while(C_&&C_.state!=='idle'&&performance.now()-t0<9000)await wait(100);
   Y.cam={camX:p.x,camY:p.y,camYaw:p.h+.25,camPitch:.08};phase='walk';$S.time.set(hm(7,50));walkT=0}
+ $S.on('cutscene:skip',()=>{if(!on())return;stepWalks(0);stepDrives(0);if(shot)shot.t=shot.dur;if(lapse)lapse.k=1});   // at the tap itself: walks and drives arrive, the camera move and the time-lapse end
  function marinaGoes(){const M=G.marina,J=G.jag,Pm=G.pem;
   drive(M,[[1.9,-66.5],[3.6,-63.6],[9,-62.4],[22,-61.9],[60,-62]],{top:13,acc:6.5,brake:20}).then(()=>unprop(M));   // motion-cars (wave 3): half a metre further south past the Jaguar's nose (its old line ran 12 cm into it); same start, same way out
   engine('v12',M,6.5);
@@ -252,10 +256,10 @@ const Monday=(()=>{
  let smile=0,headDown=0,lapse=null,gazeAt=null;
  // somebody seated turns in their chair (the room's people have no head of their own to turn)
  const turn=(k,h,dur)=>{const h0=k.h,t0=performance.now(),f=()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);k.h=h0+(h-h0)*smooth(0,1,u);if(u<1)requestAnimationFrame(f)};f()};
- async function classPlay(){phase='class';director.hushed=true;const s=C,p=s.player;s.sim={f:0,r:0,run:0};chalkEl.style.opacity=0;hushBarks();
+ async function classPlay(){const cs=CUT('mon-class');phase='class';director.hushed=true;const s=C,p=s.player;s.sim={f:0,r:0,run:0};chalkEl.style.opacity=0;hushBarks();
   // the essays have been on the desk since he sat; the clock goes back to the minute he sat and runs to 8:40 while the light goes by
   const t0=hm(8,3),t1=hm(8,40);$S.time.set(t0);headDown=1;
-  s.free={...CV.eli};await wait(1600);cam(CV.board,2.5);$S.after(5200,()=>{if(phase==='class')cam(CV.wide,3.5)});
+  s.free={...CV.eli};await wait(1600);cam(CV.board,2.5);$S.after(5200,()=>{if(phase==='class'&&!cs.skipped)cam(CV.wide,3.5)});
   // the time going by: the sun slides along the wall, the board fills and is wiped, pages turn too fast
   lapse={k:0};await new Promise(r=>{lapse.done=r});
   // then one pair of heels: Miss Sinclair down the row to his desk, collecting the essays
@@ -267,7 +271,7 @@ const Monday=(()=>{
    if(l.cue==='vera-looks'){cam(CV.vera,1.4);if(R.vera)turn(R.vera,-.72,.9);gazeAt=[COLX[2],ROWY[1]-.2,1.15];
     const S_=R.sinclair;if(S_)go(S_,[[-1.72,7.8],[.4,8.9]],0,.95,k=>.7)}   // she goes back up the row with the essays; he looks across at Vera
    if(l.cue==='eli-smiles'){cam(CV.face,1.3);$S.after(500,()=>{smile=1})}
-   if(l.cue==='credits')$S.after(1700,roll)}});}
+   if(l.cue==='credits')$S.after(cs.skipped?300:1700,roll)}});if(cs.skipped){headDown=0;smile=1}cs.end()}
  function stepLapse(dt){if(!lapse)return;const s=C,L=lapse;L.k=Math.min(1,L.k+dt/9.5);const k=L.k;setSun(k);
   $S.time.set(Math.round(mix(hm(8,3),hm(8,40),k)));
   // the board: written up, wiped, written again
@@ -290,7 +294,7 @@ const Monday=(()=>{
 <h2 style="margin-top:5em">&nbsp;</h2><p class="n" style="font-size:1.3em;letter-spacing:.12em">Thank you for playing.</p>`;
  let rolling=null;
  function roll(){if(rolling)return;rollIn.innerHTML=CREDITS;rollEl.style.opacity=1;smile=1;
-  rolling={y:0,t:0,end:false};const skip=e=>{if(['Enter','NumpadEnter','Space','KeyE'].includes(e.code)&&rolling&&rolling.t>2){e.preventDefault();e.stopImmediatePropagation();rolling.skip=true}};addEventListener('keydown',skip,true);rolling.off=()=>removeEventListener('keydown',skip,true);
+  rolling={y:0,t:0,end:false};const skip=e=>{if(['Enter','NumpadEnter','Space','KeyE','Escape'].includes(e.code)&&rolling&&rolling.t>2){e.preventDefault();e.stopImmediatePropagation();rolling.skip=true}};addEventListener('keydown',skip,true);rolling.off=()=>removeEventListener('keydown',skip,true);
   const t0=performance.now();let last=t0;
   const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const R_=rolling;R_.t+=dt;const h=rollIn.offsetHeight,H=rollEl.offsetHeight;if(R_.t>2.2){R_.y+=dt*(R_.skip?900:H*.068)}rollIn.style.transform='translateY('+(-R_.y)+'px)';
    if(R_.y>h+H*.5||R_.skip&&R_.y>h){R_.off();rollIn.innerHTML='';rolling.end=true;director.hushed=false;$S.goal();$S.after(1600,()=>{rollEl.style.transition='opacity .6s';rollEl.style.opacity=0});return}requestAnimationFrame(tick)};requestAnimationFrame(tick)}

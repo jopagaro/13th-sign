@@ -24,11 +24,22 @@ button b{display:block;font-weight:400;font-size:20px}button span{display:block;
 #clip{position:fixed;inset:0;background:#000;z-index:9}#clip[hidden]{display:none}#clip video{width:100%;height:100%;object-fit:contain;display:block}
 #clip i{position:absolute;right:3%;bottom:4%;font:13px Arial,sans-serif;letter-spacing:.14em;color:#cfc6ad;opacity:.7}
 footer{margin-top:40px;font:14px/1.6 Arial,sans-serif;color:#a9a899}
+/* economy (24 Dec): the race menu, for a player who only wants to race (systems/races13.js) */
+#races{flex:1 1 260px}#races b{font-size:24px}#races[hidden],#racemenu[hidden]{display:none}
+#racemenu{margin-top:28px;border:1px solid #c9a24a;background:#0b0f1a;padding:22px 24px 26px;border-radius:3px}
+#racemenu header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}#racemenu header b{font-weight:400;font-size:24px;letter-spacing:.08em}
+#racemenu header span{font:bold 14px Arial,sans-serif;letter-spacing:.18em;color:#f3d98a}
+.rm{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid #222a3a}
+.rm b{font-weight:400;font-size:19px}.rm small{display:block;font:13px Arial,sans-serif;color:#a9a899}.rm .t{font:13px Arial,sans-serif;color:#cfc6ad;text-align:right;min-width:130px}
+.rm .t i{font-style:normal;color:#f3d98a}.rm button{padding:8px 14px;font:14px Arial,sans-serif}.rm button[disabled]{opacity:.35;cursor:default}
+.md{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style>
 <main>
 <h1>THE 13TH SIGN</h1><p>October 13 and 14, 2006</p>
 <div id="run"><button id="start"><b>Play from the start</b><span>Friday, from English class, through Saturday and Sunday, to Monday morning.</span></button>
-<button id="continue" hidden><b>Continue</b><span></span></button></div>
+<button id="continue" hidden><b>Continue</b><span></span></button>
+<button id="races" hidden><b>Races</b><span>Rematches and time trials on the roads you have raced.</span></button></div>
+<section id="racemenu" hidden><header><b>Races</b><span id="wallet"></span></header><div id="racelist"></div></section>
 <p style="margin-top:40px">Or start from any part. It plays on from there and leaves your save alone.</p>
 <h2>THE ACADEMY</h2><div class="g">
 <a href="opening/The-13th-Sign-Opening.html#alone&amp;m=friday&amp;s=classroom"><b>The New Boy</b><span>3:15 PM · English class with Miss Sinclair, then out into the school.</span></a>
@@ -99,8 +110,8 @@ footer{margin-top:40px;font:14px/1.6 Arial,sans-serif;color:#a9a899}
 <footer>Walking: W A S D to move, Shift to run, click to look with the mouse (Esc frees it), E to use, Tab for your phone.<br>
 Driving: W A S D or arrows, Shift for boost, Space to drift (hold it through a bend, let go for a burst of speed), C for the camera.</footer>
 </main>
-<div id="clip" hidden><i>Enter to skip</i></div>
-<script src="systems/sign13.js"></script><script src="systems/friday.js"></script><script src="systems/saturday.js"></script><script src="systems/sunday.js"></script><script src="systems/dialogue-friday.js"></script><script src="systems/dialogue-friday-two.js"></script>
+<div id="clip" hidden><i>Esc to skip</i></div>
+<script src="systems/sign13.js"></script><script src="systems/friday.js"></script><script src="systems/saturday.js"></script><script src="systems/sunday.js"></script><script src="systems/dialogue-friday.js"></script><script src="systems/dialogue-friday-two.js"></script><script src="systems/money13.js"></script><script src="systems/races13.js"></script><script src="systems/garage13.js"></script>
 <script>
 // The run: systems/friday.js and saturday.js say which scenes there are and in what order; systems/README.md explains the opening clip.
 const S=Sign13,$=id=>document.getElementById(id),meta=Sign13Data.missionMeta.friday;S.config.depth=0;
@@ -121,6 +132,16 @@ function clip(){const box=$('clip'),v=document.createElement('video');let over=f
 $('start').onclick=()=>{if(busy)return;busy=true;clip()};
 $('continue').onclick=()=>{if(busy)return;busy=true;S.load();if(after){S.mission.start(after);S.save()}S.go()};
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});offer();
+// economy (24 Dec): Races, once the story has raced somewhere. Only the races already run are listed (systems/races13.js); each goes to its page
+// in rematch or time-trial mode and comes back here
+function races(){const R=window.Races13;if(!R)return;const list=R.unlocked(),b=$('races');b.hidden=!list.length;if(!list.length)return;
+ const M=window.Money13,MC=['','#c98a52','#c9ced6','#f3d98a'];$('wallet').textContent=M?'WALLET  '+M.fmt(M.balance()):'';
+ $('racelist').innerHTML=list.map(r=>{const c=R.record(r.id),m=c.medals;return '<div class="rm"><div><b>'+r.title+'</b><small>'+(r.rival?'vs '+r.rival+' \u00b7 ':'')+r.where+'</small></div>'+
+  '<div class="t">Best <i>'+R.clock(c.best)+'</i><br>'+(c.medal?'<span class="md" style="background:'+MC[c.medal]+'"></span>':'')+'G '+R.clock(m[0])+'</div>'+
+  '<button data-r="'+r.id+'" data-p="rematch"'+(r.rival?'':' disabled')+'>Rematch'+(r.purse&&!S.flag('rm.'+r.id+'.paid')&&M?' \u00b7 '+M.fmt(r.purse):'')+'</button><button data-r="'+r.id+'" data-p="trial">Time trial</button></div>'}).join('')}
+$('races').onclick=()=>{$('racemenu').hidden=!$('racemenu').hidden;if(!$('racemenu').hidden)$('racemenu').scrollIntoView({behavior:'smooth',block:'start'})};
+$('racelist').onclick=e=>{const t=e.target.closest('button[data-r]');if(!t||t.disabled||busy)return;busy=true;S.load();Races13.launch(t.dataset.r,t.dataset.p,{back:'PLAY.html#races'})};
+races();if(/races/.test(location.hash)&&!$('races').hidden)$('racemenu').hidden=false;
 // In the Mac app a scene link loads beside the menu, as one scene loads beside another (Sign13.join), so the menu stays on screen
 // until the scene has drawn, instead of the window going black while a big page is read. j=menu makes the scene say when it is
 // ready (Sign13.join.release), so the app crossfades as soon as it has drawn

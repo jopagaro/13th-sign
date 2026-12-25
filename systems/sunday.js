@@ -44,7 +44,9 @@
       join: { focus: [0.55, 0.56], push: 1.04, secs: 3 } },          // still on the bike; Odell has brought the Porsche down, it waits by the Crab Pot
 
     // 4:30, the Regents at Ellery Cove, three against three up to the Front Gates; Vera at the gate
-    { id: 'rivalry-terms', scene: RIVALRY, mode: 'onfoot', title: 'The Rivalry', time: '16:00', loc: 'coast', place: 'Ellery Cove',
+    // 3:25 (activities, round 3; was 16:00): the step starts with half an hour free at the Cove (play13's sun-cove, spec §1.5, to 3:55) and Tripp's
+    // talk after it, when he walks up to the long table or at last call. The sequence is as approved; the race stays at 4:30.
+    { id: 'rivalry-terms', scene: RIVALRY, mode: 'onfoot', title: 'The Rivalry', time: '15:25', loc: 'coast', place: 'Ellery Cove',
       objective: 'Tripp \u00b7 at the long table outside the Crab Pot' },
     { id: 'rivalry', scene: RIVALRY, mode: 'race', time: '16:30', loc: 'coast', place: 'The bay road',
       objective: 'Beat Tripp to the Front Gates \u00b7 three against three' },

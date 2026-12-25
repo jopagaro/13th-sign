@@ -14,6 +14,13 @@ const STORY=(()=>{
 const TINTS={LEONARDO:'#e2b23c',SCARLETT:'#c8394c',BIANCA:'#d8c7a6',ELI:'#ffb3a3'};
 // ph: none (loading), walk (on foot), kerb (at the kerb, the story moves everybody), out (the two bikes roll to the line), race
 const W={ph:STORY?'none':'race',t:0,beat:'',talking:false,busy:false,camA:PI/2,camFrom:null,blend:1,lastCam:null,prompt:'',act:null,shot:null,shotT:0,bars:0};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): every scripted beat inside Orpheus (W.busy: the room, the booth, Scarlett),
+// the kerb (the keys to Bianca, the Porsche going, the helmet, onto the bikes) and the ride out to the line. Walking about is the player's.
+// undefined: the kit decides (the fly-by, the race and its finish)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return undefined;
+ if(p==='walk')return !!W.busy;
+ return p==='kerb'||p==='out'};
 const byName=n=>({ELI:W.eli,LEONARDO:W.leo,BIANCA:W.bianca,SCARLETT:W.scarlett})[n];
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
 const until=(f,ms=6e4)=>new Promise(res=>{const t0=performance.now();W.waiting=(W.waiting||0)+1;const k=setInterval(()=>{if(f()||performance.now()-t0>ms){clearInterval(k);W.waiting--;res()}},30)});
@@ -36,7 +43,8 @@ function person(model,s,x,a,o={}){const p=Object.assign({model,s,x,a,z:0,v:0,ph:
 // how high the ground is: the road, the pavement (15 cm), Orpheus's floor
 function zAt(s,x){const E=ORPHE(),k=kerbAt(s);if(x>E-.35)return RF.o[2]+ORPH.floor;const b=height(s);return x<k-.02?b:x<k+.02?b+.15*sm(k-.02,k+.02,x):b+.15}
 const inside=p=>p.x>ORPHE()+ORPH.v0-.1;
-function posOf(p){if(p.seat){const C=p.seat,M=mm(C.M,tr(C.at));return [M[12],M[13],M[14]+p.lift]}const q=at(p.s,p.x);q[2]=zAt(p.s,p.x)+p.lift;return q}
+// qa-weekend: a seat's M is null until carStep runs; a skip (Esc at the kerb) drew Bianca in that gap and the throw stopped the page
+function posOf(p){if(p.seat){const C=p.seat,M=mm(C.M||CAR.M||carMatrix(),tr(C.at));return [M[12],M[13],M[14]+p.lift]}const q=at(p.s,p.x);q[2]=zAt(p.s,p.x)+p.lift;return q}
 const headPos=p=>add(posOf(p),[0,0,p.w.sit>.5?1.2:1.6]);
 // motion-player: the legs are npcLegs (../shared/npcwalk.js: phase by distance, the walk into the run on one phase, the stop on to the passing
 // pose, stepped standing turns)
@@ -309,7 +317,7 @@ function handsStep(h){
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
  const p=W.eli,a=action;if(!W.talking&&!p.go)p.want='stand';W.run=!!a.boost;
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.talking||W.busy})}
 // a safety net: held (busy, or walked by the story) for four seconds while nothing goes on, he is given back to the player
 function unstick(h){const e=W.eli,idle=!W.waiting&&!W.talking&&!W.shot&&!(STORY&&STORY.S.dialogue.active)&&!e.go&&!e.ride&&!e.mount&&!e.once&&!e.hide;
  if((W.busy||e.auto)&&idle){W.stuckT=(W.stuckT||0)+h;if(W.stuckT>4){W.stuckT=0;W.busy=false;e.auto=0;e.ghost=0;e.aim=null;console.warn('scorpio: gave Eli back after a stall',W.ph,W.beat)}}else W.stuckT=0}
@@ -382,6 +390,12 @@ function storyHooks(){
   else if(ph==='walk')v=walkCam();
   // the kit's crane shot before the start is not shown (it would cut): the camera stays where the kerb left it until the lights, then comes round behind him
   else if(ph==='race'&&clock<22.4&&W.camFrom)v=clock<21?{...W.camFrom}:arcMix({...W.camFrom},{pos:args[0],look:args[1],f:args[2]},sm(21,22.4,clock));
+  // transitions (SA10): over the line, as the bikes roll to their stop by the column, the camera leaves them and turns to the square (SQUARECAM):
+  // the column with the star, City Hall and its clock. Leo's page opens on that same picture an hour later (../leo/story.js) and comes round to Eli
+  else if(ph==='race'&&STORY&&r.end>0&&typeof SQUARECAM==='function'&&typeof KCITY==='object'){if(!W.j0&&(r.v<5||r.end>=2.8))W.j0=performance.now();
+   // from the moment they are nearly stopped, 2.4 s round; and on the square for certain by the last 0.7 s before the hand-off (a skip lands there)
+   const q=max(W.j0?sm(0,2.4,(performance.now()-W.j0)/1000):0,sm(3.4,4.6,r.end));
+   if(q>0){const c=SQUARECAM(),K=p=>KCITY.toS(KCITY.kAt(p[0],p[1],p[2]));v=arcMix({pos:args[0],look:args[1],f:args[2]},{pos:K(c.eye),look:K(c.look),f:c.f},q)}}
   if(v){if(W.blend<1&&W.camFrom&&ph!=='race')v=arcMix(W.camFrom,v,sm(0,1,W.blend));W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
  // no title and no black over the start: the letterbox only, as the kit draws it
@@ -399,7 +413,7 @@ function hud2(t){
  const box=document.querySelector('.s13');if(box){box.classList.toggle('walking',W.ph==='walk'&&!W.talking&&!W.busy);box.classList.toggle('racing',false)}
  const bars=W.talking||W.ph==='kerb'||W.ph==='out'||W.busy?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if(W.ph==='walk'&&!W.talking&&!W.busy&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
+ if(W.ph==='walk'&&!W.talking&&!W.busy&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
  // the silver tag on the key: an M with a tail
  W.keyF=ease(W.keyF||0,W.keyTag?1:0,3,1/60);
  if(W.keyF>.01){ctx.save();ctx.globalAlpha=W.keyF;const x=1120,y=150;ctx.fillStyle='#0a0d14c0';ctx.beginPath();ctx.arc(x,y,58,0,TAU);ctx.fill();ctx.strokeStyle='#d9dde6';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';

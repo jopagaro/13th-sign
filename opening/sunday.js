@@ -15,7 +15,9 @@
 //    road: the camera rises over the car park and the page hands over to the garage (routes/aquarius) with a join.
 // Nothing here goes to black. Flags: virgo.won (Saturday night: which text he wakes to), sun.keys (how many he has swapped), dlg.<id>.
 const Sunday=(()=>{
- const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sun,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
+ const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sun,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>$S.cutscene.wait(ms);
+ // skip-onfoot: the scripted beats are cutscenes (Sign13.cutscene): a tap of Esc fast-forwards one to where it ends (waits end at once, walks and the camera arrive, lines skipped, cues still fire)
+ const CUT=label=>$S.cutscene.begin({label}),FF=()=>$S.cutscene.skipping;
  let R=null,H=null,Y=null,O=null,DO=null,DS=null,leaf_=null,sid='';
  const look=(S,n,as)=>({...S.castLook(n),as:as||n.replace(/_(night|shirt)$/,''),gone:0}),put=(S,list,n,as,x,y,h,clip,o)=>{const k=Object.assign(S.makeChar(x,y,h,look(S,n,as)),{home:h,clip,still:1,led:1},o);for(const l of list)l.push(k);return k};
  const pose=(k,clip)=>{if(k&&k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};
@@ -23,18 +25,19 @@ const Sunday=(()=>{
 
  // ---------- people who walk somewhere (as in saturday.js) ----------
  const walks=[];
- function go(k,pts,h,v=1.25){return new Promise(done=>{const i=walks.findIndex(w=>w.k===k);if(i>=0){walks[i].done();walks.splice(i,1)}if(/^sit/.test(k.clip))pose(k,'idle');walks.push({k,pts:pts.slice(),h,v,done,s:k.v||0,t:0})})}
- function stepWalks(dt){for(const w of [...walks]){const k=w.k,q=w.pts[0],dx=q[0]-k.x,dy=q[1]-k.y,d=Math.hypot(dx,dy),end=w.pts.length<2,t=wrap(Math.atan2(dx,dy)-k.h);if(k.clip==='talk')pose(k,'idle');
+ function go(k,pts,h,v=1.25){return new Promise(done=>{const i=walks.findIndex(w=>w.k===k);if(i>=0){walks[i].done();walks.splice(i,1)}if(/^sit/.test(k.clip))pose(k,'idle');walks.push({k,pts:pts.slice(),h,v,done,s:k.v||0,t:0,snap:FF()})})}
+ function stepWalks(dt){for(const w of [...walks]){if(w.snap||FF()){const k=w.k,q=w.pts[w.pts.length-1];k.x=q[0];k.y=q[1];if(w.h!==undefined)k.h=k.home=w.h;k.v=0;walks.splice(walks.indexOf(w),1);w.done();continue}const k=w.k,q=w.pts[0],dx=q[0]-k.x,dy=q[1]-k.y,d=Math.hypot(dx,dy),end=w.pts.length<2,t=wrap(Math.atan2(dx,dy)-k.h);if(k.clip==='talk')pose(k,'idle');
    k.h+=Math.max(-4*dt,Math.min(4*dt,t));const top=typeof w.v==='function'?w.v():w.v;w.s+=((end?Math.min(top,d*2.4+.12):top)*Math.max(.05,Math.cos(t))-w.s)*ease(6,dt);k.v=w.s;const m=Math.min(d,Math.max(0,w.s)*dt);w.t+=dt;k.x+=Math.sin(k.h)*m;k.y+=Math.cos(k.h)*m;
    if(d<(end?.09:.38)||w.t>(w.pts.length>3?60:14)&&(w.t=0,true)){w.pts.shift();if(!w.pts.length){k.v=0;if(w.h!==undefined)k.home=w.h;walks.splice(walks.indexOf(w),1);w.done()}}}}
  const walking=k=>walks.some(w=>w.k===k),stop=k=>{const i=walks.findIndex(w=>w.k===k);if(i>=0){const w=walks[i];walks.splice(i,1);k.v=0;w.done()}};
 
  // ---------- a camera that travels (as in saturday.js); b may be a function, followed for as long as it is the shot ----------
  let shot=null,lock=null,estab=0;
- const cam=(v,dur=1.6)=>{const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
- function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
+ const cam=(v,dur=1.6)=>{if(FF())dur=1e-3;const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{if(FF())dur=1e-3;shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
+ function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;if(FF())c.t=Math.max(c.t,c.dur);const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
   s.free={eye:m(c.a.eye,b.eye,k),at:m(c.a.at,b.at,k),fov:mix(c.a.fov,b.fov||.95,k)};if(c.t>=c.dur&&typeof c.b!=='function'){shot=null;if(!c.b)s.free=null}}
 
+ $S.on('cutscene:skip',()=>{if(!on())return;stepWalks(0);if(shot)shot.t=shot.dur});   // at the tap itself: every walk arrives, the camera move ends
  // ---------- words of its own: his eyelids; under the desk, where Pembroke is looking, the five keys, the hand ----------
  K.host.insertAdjacentHTML('beforeend',`<style>#afternoon>.sunlids{position:absolute;inset:0;opacity:0}
 #afternoon>.desk{position:absolute;left:50%;top:13%;transform:translateX(-50%);opacity:0;transition:opacity .3s;text-align:center;font-size:clamp(10px,1.05vw,15px);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
@@ -56,15 +59,16 @@ const Sunday=(()=>{
  let waking=false,lid=1,lidTo=1,dawn=-1;
  function charlieAsleep(){const c=R.npcs[0];if(!c)return null;Object.assign(c,{x:5.66,y:1.08,z:-.24,h:0,home:0,clip:'idle',idle:.25,v:0,gone:0,led:1,halfRed:1,nod:0,loll:0,lie:{...ASLEEP}});
   Object.defineProperty(c,'bk',{configurable:true,get:()=>[.185-R.clock,1e6]});const she=R.npcs[1];if(she)she.gone=1;return c}
- async function wake(){const p=R.player,c=charlieAsleep();waking=true;director.hushed=true;$S.mission.objective(null);R.free=V7.charlie;p.gone=1;
+ async function wake(){const cs=CUT('sun-wake'),p=R.player,c=charlieAsleep();waking=true;director.hushed=true;$S.mission.objective(null);R.free=V7.charlie;p.gone=1;
   scenes.room.hour=22.6334;scenes.room.mate=1;scenes.room.dark=.62;lid=.02;lidTo=.72;
   await wait(3000);lidTo=0;await wait(900);
   // grey: he is sitting on the side of his bed, then he is not there
   scenes.room.dark=0;scenes.room.hour=6.3;if(c){delete c.lie;delete c.bk;Object.assign(c,{x:5.34,y:1.5,z:0,h:-PI/2,home:-PI/2,clip:'sit',nod:.3})}R.free=V7.sit;lidTo=.72;await wait(1700);lidTo=0;await wait(700);
   if(c)c.gone=1;scenes.room.hour=7.4;R.free=V7.ceiling;lidTo=.5;dawn=0;await wait(1800);lidTo=.12;await wait(500);lidTo=1;
-  K.clock(9,40);$S.phone.enabled=true;await $S.phone.receiveScript(flag('virgo.won')?'sun-vera-won':'sun-vera-lost');await wait(1600);
-  R.free=V7.pillow;K.clock(9,52);await $S.phone.receiveScript('sun-summons');await wait(900);
-  p.gone=0;R.reset();Object.assign(R.player,{mixk:1});camBack(1.8);director.hushed=false;waking=false;$S.save()}
+  K.clock(9,40);$S.phone.enabled=true;await cs.guard($S.phone.receiveScript(flag('virgo.won')?'sun-vera-won':'sun-vera-lost'));await wait(1600);
+  R.free=V7.pillow;K.clock(9,52);await cs.guard($S.phone.receiveScript('sun-summons'));await wait(900);
+  if(cs.skipped){if(c){c.gone=1;delete c.lie;delete c.bk}scenes.room.dark=0;scenes.room.hour=9.7;dawn=-1;lid=lidTo=1;lids(1)}   // morning, Charlie gone; the texts still come in by themselves
+  p.gone=0;R.reset();Object.assign(R.player,{mixk:1});camBack(1.8);director.hushed=false;waking=false;cs.end();$S.save()}
 
  // ================= North Hall at ten to ten on a Sunday: a few about, the lamps off =================
  const MODE={stairs:false,held:0,day:true,dusk:false,setup(){},start(){},hint:()=>'',update(){},
@@ -133,25 +137,26 @@ const Sunday=(()=>{
   if(B.SEBASTIAN.lie&&n!=='SEBASTIAN')delete B.SEBASTIAN.lie;
   talkOn=null;backToDesk(caught>=2)}
  function faint(){const s=B.SEBASTIAN;Object.assign(s,{lie:{turn:.4,lift:.02,feet:.3,splay:.1,tuck:.2,back:0,side:'R',legs:[0,.1]},z:0});$S.after(5200,()=>{if(s.lie){delete s.lie;s.z=0}})}
- async function carpet(){game='carpet';cam(VO.under,1.1);for(const k of [PEM_Y,BEN_Y,...Object.values(QY)])k.gone=1;
+ async function carpet(){const cs=CUT('sun-carpet');game='carpet';cam(VO.under,1.1);for(const k of [PEM_Y,BEN_Y,...Object.values(QY)])k.gone=1;
   // in through his own door: Pembroke first, then the seven, to their places on the carpet
   DO.swing(1);doorSound('open',{gain:.5});await wait(700);
   PEM.gone=0;Object.assign(PEM,{x:4.7,y:6.9,h:PI});go(PEM,[[4.7,5.6],[4.2,3.0]],0,1.0);
-  ORDER.forEach((n,i)=>$S.after(500+i*520,()=>{const k=B[n];Object.assign(k,{gone:0,x:4.7,y:6.9,h:PI,clip:'idle'});go(k,[[4.7,5.6],[CARPET[i][0],4.4],CARPET[i]],PI,1.05)}));
-  await wait(500+7*520+3200);DO.swing(0);doorSound('close',{gain:.4});await wait(600);
+  ORDER.forEach((n,i)=>$S.after(500+i*520,()=>{if(cs.skipped)return;const k=B[n];Object.assign(k,{gone:0,x:4.7,y:6.9,h:PI,clip:'idle'});go(k,[[4.7,5.6],[CARPET[i][0],4.4],CARPET[i]],PI,1.05)}));
+  await wait(500+7*520+3200);if(cs.skipped)ORDER.forEach((n,i)=>{const k=B[n];stop(k);Object.assign(k,{gone:0,x:CARPET[i][0],y:CARPET[i][1],h:PI,home:PI,clip:'idle'})});   // the seven on the carpet
+  DO.swing(0);doorSound('close',{gain:.4});await wait(600);
   keysIn();
   await K.talk('sun-carpet',ppl(),{main:'PEMBROKE',cue:{'keys-out'(){go(PEM,[[5.25,2.95]],PI,.8);if(KY&&KY.set){peek(3600);for(let i=0;i<5;i++)$S.after(500+i*380,()=>{KY.set[i].put(Hold.handOf(PEM,'show'));KY.set[i].move(OLDAT(i),{secs:.3,arc:.04})})}
     for(let i=0;i<5;i++)$S.after(500+i*380,()=>{const s=snd();s&&s.step&&s.step('wood',.35,0)})}}});
-  K.clock(10,8);game='turns';att={s:'desk',t:0,who:null};pace()}
+  K.clock(10,8);if(cs.skipped){stop(PEM);Object.assign(PEM,{x:5.25,y:2.95,h:PI,home:PI});cam(VO.under,.01)}cs.end();game='turns';att={s:'desk',t:0,who:null};pace()}
  // between turns he walks up and down in front of the desk, looking at it
  function pace(){if(game!=='turns'||talkOn||att.s!=='desk')return;const x=PEM.x<4.7?5.45:3.95;go(PEM,[[x,2.95]],PI,.55).then(()=>$S.after(900,pace))}
  // caught: he sees the hand (or the loafers). He walks Eli out of his door into the cloister himself and shuts it
- async function caughtNow(){if(game!=='turns')return;game='caught';caught++;flag('sun.caught',caught);hand=0;const p=O.player;stop(PEM);PEM.home=PI;
+ async function caughtNow(){if(game!=='turns')return;const cs=CUT('sun-caught');game='caught';caught++;flag('sun.caught',caught);hand=0;const p=O.player;stop(PEM);PEM.home=PI;
   if(talkOn){$S.dialogue.skip();await wait(200)}
   await K.talk('sun-caught-'+Math.min(2,caught),ppl(),{main:'PEMBROKE'});
   under=false;lock=null;p.gone=0;p.crouch=false;Object.assign(p,{x:5.97,y:1.58,h:0,v:0});cam(VO.door,1.3);
   go(PEM,[[5.9,3.0],[5.3,5.55]],0,1.1);await go(p,[[6.3,2.9],[6.65,4.4],[5.3,5.5],[4.7,5.75]],0,1.05);
-  DO.swing(1);doorSound('open',{gain:.5});await wait(650);outSide=true;go(p,[[4.7,6.6],[4.7,7.2]],0,1.0)}
+  DO.swing(1);doorSound('open',{gain:.5});await wait(650);cs.end();outSide=true;go(p,[[4.7,6.6],[4.7,7.2]],0,1.0)}   // the last steps out of the door are walked, so the doorway is crossed
  function outInCloister(){const p=Y.player;lock=null;go(p,[[-6.6,22.75]],PI,1.0).then(()=>{DO.swing(0);doorSound('close',{gain:.55});go(PEM,[[4.2,2.95]],PI,1.0)});Y.free=null;shot=null;
   for(const n of ORDER)B[n].home=PI}
  // back in: on hands and knees through the side door, round behind the carpet and under the desk, while the next boy talks
@@ -161,15 +166,16 @@ const Sunday=(()=>{
   await go(p,[[6.05,5.8],[6.7,4.5],[6.72,3.0],[5.97,1.62],[5.25,1.25],[KNEE[0],KNEE[1]]],0,.85);DS.swing(0);goUnder()}
  function goUnder(){const p=O.player;under=true;crawl=false;p.crouch=true;Object.assign(p,{x:KNEE[0],y:KNEE[1],h:0,v:0,vx:0,vy:0});lock=[p.x,p.y];p.gone=1;cam(VO.under,.9)}
  // the fifth key: the Porsche under the window, Pembroke to look at it, Eli at the door
- async function windowNow(){game='window';K.showTip(null);under=false;const p=O.player;director.hushed=true;
+ async function windowNow(){const cs=CUT('sun-window');game='window';K.showTip(null);under=false;const p=O.player;director.hushed=true;
   await K.talk('sun-window',ppl(),{main:'PEMBROKE',cue:{
    'porsche-starts'(){stop(PEM);startEngine(.55)},
    'eli-crawls-out'(){go(PEM,[[4.7,.6]],PI,1.0);cam(VO.window,1.6);lock=null;p.gone=0;Object.assign(p,{x:5.97,y:1.6,h:0,crouch:true});go(p,[[6.72,3.0],[6.6,4.6],[5.55,5.7]],PI,1.75).then(()=>{p.crouch=false;p.home=PI})},
-   'the-photograph'(){cam(VO.photo,1.3);$S.after(2600,()=>cam(VO.window,1.4))}}});
+   'the-photograph'(){cam(VO.photo,1.3);$S.after(2600,()=>cs.skipped||cam(VO.window,1.4))}}});
+  if(cs.skipped){lock=null;p.gone=0;p.crouch=false;p.home=PI;stop(PEM);Object.assign(PEM,{x:4.7,y:.6,h:PI,home:PI})}
   // the boys file out behind him into the cloister
   K.clock(10,40);engineGain(.3);flag('sun.keys',5);$S.goal();DO.swing(1);doorSound('open',{gain:.5});cam(VO.door,1.3);
   ORDER.forEach((n,i)=>$S.after(300+i*420,()=>go(B[n],[[4.7,5.6],[4.7,7.0]],0,1.25).then(()=>B[n].gone=1)));
-  await wait(900);outSide=true;go(p,[[4.7,6.0],[4.7,7.2]],0,1.2)}
+  await wait(900);cs.end();outSide=true;go(p,[[4.7,6.0],[4.7,7.2]],0,1.2)}
  // ---------- the car's engine: Emmett starts it, badly, then well ----------
  function startEngine(g){const S=snd();if(!S||!S.engine||engine)return;try{engine=S.engine('flat6');let t=0;engine.update({rpm:320,throttle:.6,gain:0,pan:.2});
   const seq=[[0,300,.6],[260,90,0],[600,380,.7],[900,140,0],[1250,2100,.85],[1700,1300,.2],[2300,950,0]];for(const [ms,rpm,th] of seq)$S.after(ms,()=>engine&&engine.update({rpm,throttle:th,gain:g}))}catch(e){engine=null}}
@@ -177,7 +183,7 @@ const Sunday=(()=>{
 
  // ================= the car park =================
  let walkBack=null,driving=null;
- async function keysBack(){const p=Y.player;director.hushed=true;K.hush();
+ async function keysBack(){const cs=CUT('sun-keys-back'),p=Y.player;director.hushed=true;K.hush();
   const F={};for(const n of ['CHARLIE','DARIUS','SEBASTIAN','THEO']){F[n]=QY[n]}
   const P=[[-5.2,22.25],[-2.2,21.8],[-1.25,19.4],[-1.25,8],[-3.7,3.2],[-3.7,-2.8],[-1.0,-5.6],[-1.0,-17.5]];   // round the armillary's stepsObject.assign(p,{x:-6.6,y:22.6,h:PI/2});
   const OFF={CHARLIE:[.75,.5],DARIUS:[-.7,.45],SEBASTIAN:[.65,1.35],THEO:[-.6,1.4]};
@@ -186,12 +192,12 @@ const Sunday=(()=>{
   go(p,P,PI,1.38);// along the cloister the camera waits at its east end and they walk toward it; once they are out in the quad it follows behind (kept off the cloister's back wall)
   cam(()=>{const h=p.h,k=smooth(20.8,18.6,p.y),F={eye:[.5,22.55,2.05],at:[p.x,p.y,1.25]},B={eye:[p.x-Math.sin(h)*2.9,Math.min(22.9,p.y-Math.cos(h)*2.9),2.5],at:[p.x+Math.sin(h)*2.6,p.y+Math.cos(h)*2.6,1.0]};
    return {eye:F.eye.map((v,i)=>mix(v,B.eye[i],k)),at:F.at.map((v,i)=>mix(v,B.at[i],k)),fov:.95}},estab?3.6:.6);estab=0;
-  keysIn();if(KY&&KY.back){const who=['CHARLIE','DARIUS','SEBASTIAN','THEO'];who.forEach((n,i)=>{KY.back[i].hold(p,{grip:'side',off:[.0,.02*i,-.01*i]});$S.after(1600+i*2300,()=>KY.back[i].pass(F[n],{grip:'show',secs:.7}).then(()=>{KY.back[i].hold(F[n],{grip:'side'});$S.after(2500,()=>KY.back[i].hide())}))})}
-  await K.talk('sun-keys-back',F,{main:'CHARLIE'});K.clock(10,45);
+  keysIn();if(KY&&KY.back){const who=['CHARLIE','DARIUS','SEBASTIAN','THEO'];who.forEach((n,i)=>{KY.back[i].hold(p,{grip:'side',off:[.0,.02*i,-.01*i]});$S.after(1600+i*2300,()=>cs.skipped?KY.back[i].hide():KY.back[i].pass(F[n],{grip:'show',secs:.7}).then(()=>{KY.back[i].hold(F[n],{grip:'side'});$S.after(2500,()=>KY.back[i].hide())}))})}
+  await K.talk('sun-keys-back',F,{main:'CHARLIE'});K.clock(10,45);if(cs.skipped&&KY&&KY.back)KY.back.forEach(k=>k.hide());   // the keys are back with their owners
   // they go back toward North Hall; he goes on through the arch
   for(const n in F)go(F[n],[[F[n].x-1.5,F[n].y+3],[-18.5,1.0]],-PI/2,1.3).then(()=>F[n].gone=1);
-  stop(p);camBack(1.4);director.hushed=false;if(!VERA)scenes.yard.byCar=true;$S.save()}
- async function veraTalk(){director.hushed=true;K.hush();const p=Y.player;stop(p);lock=null;
+  stop(p);camBack(1.4);director.hushed=false;if(!VERA)scenes.yard.byCar=true;cs.end();$S.save()}
+ async function veraTalk(){const cs=CUT('sun-vera-steps');director.hushed=true;K.hush();const p=Y.player;stop(p);lock=null;
   // a two-shot from the car park side: he stops a step in front of her, the camera beside them
   const f=[Math.sin(VSPOT[2]),Math.cos(VSPOT[2])],r=[f[1],-f[0]],E=[VSPOT[0]+f[0]*1.25,VSPOT[1]+f[1]*1.25],M=[(VSPOT[0]+E[0])/2,(VSPOT[1]+E[1])/2];
   go(p,[E],VSPOT[2]+PI,1.1);VERA.home=Math.atan2(E[0]-VERA.x,E[1]-VERA.y);
@@ -199,7 +205,7 @@ const Sunday=(()=>{
   await K.talk('sun-vera-steps',{VERA},{main:'VERA',side:.55,cue:{dust(){VERA.home=Math.atan2(p.x-VERA.x,p.y-VERA.y)},'vera-helmet-on'(){helmetOn=1;holdHelmet()}}});
   // she goes off toward the Lodge Gate and the redwoods, where the motorcycle is; Emmett leaves the Porsche running and walks back up to the school
   go(VERA,[[-2.4,-33],[2.2,-45],[1.6,-56.5],[2.4,-64]],PI,1.35).then(()=>{VERA.gone=1;helmet.x=-90;helmet.model=Y.carModel(helmet)});
-  camBack(1.4);director.hushed=false;scenes.yard.byCar=true;$S.save()}
+  camBack(1.4);director.hushed=false;scenes.yard.byCar=true;if(cs.skipped&&!helmetOn){helmetOn=1;holdHelmet()}cs.end();$S.save()}
  // the road out: from his bay, round the turning circle and out by the Lodge Gate (courtyard/layout.js: PORSCHE, GY)
  const ROAD=[[-11,-48.6],[-8.8,-48.6],[-6.3,-49.1],[-3.6,-50.5],[-1.5,-52.6],[-.4,-55.2],[0,-58],[0,-63],[0,-70]];
  const curve=(()=>{const P=[];for(let i=0;i<ROAD.length-1;i++){const a=ROAD[Math.max(0,i-1)],b=ROAD[i],c=ROAD[i+1],d=ROAD[Math.min(ROAD.length-1,i+2)];for(let k=0;k<20;k++){const t=k/20,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);P.push([f(0),f(1)])}}P.push(ROAD[ROAD.length-1]);
@@ -259,15 +265,15 @@ const Sunday=(()=>{
  function benedict(){const L=(DT.dialogue['sun-benedict']||[]).filter(l=>l.text);let t=600;for(const l of L){const w=({'FATHER BENEDICT':'FATHER BENEDICT',PEMBROKE:'PEMBROKE'})[l.who]||l.who;K.say(w,l.text,t);t=300}flag('dlg.sun-benedict',1);
   $S.after(1200,()=>{if(DO.to&&!under){DO.swing(0);doorSound('close',{gain:.3})}});for(const k of [PEM_Y,BEN_Y])k.gone=0}
  // the bench: the talk, Theo's plan, then Theo opens the door
- async function bench(){game='bench';director.hushed=true;const p=Y.player;go(p,[[-12.75,22.3]],1.16,1.2).then(()=>lock=[p.x,p.y]);cam({eye:[-8.75,20.75,1.62],at:[-11.5,23.0,.98],fov:.9},1.6);await wait(900);
+ async function bench(){const cs=CUT('sun-bench');game='bench';director.hushed=true;const p=Y.player;go(p,[[-12.75,22.3]],1.16,1.2).then(()=>lock=[p.x,p.y]);cam({eye:[-8.75,20.75,1.62],at:[-11.5,23.0,.98],fov:.9},1.6);await wait(900);
   if(stp()==='sun-wake')$S.goal();K.clock(10,0);
   await K.talk('sun-bench',QY,{main:'JULIAN',cue:{'elliot-waves'(){pose(QY.ELLIOT,'sittalk')}}});
   keysIn();
-  await K.talk('sun-plan',QY,{main:'THEO',cue:{'theo-keys'(){pose(QY.THEO,'sittalk');if(!KY||!KY.old)return;const T=QY.THEO;p.h=Math.atan2(T.x-p.x,T.y-p.y);KY.old.hold(T,{grip:'show'});KY.old.pass(p,{grip:'show',secs:.8}).then(()=>{$S.after(2600,()=>KY.old.hide())});
-    cam(Hold.beat({x:(T.x+p.x)/2,y:(T.y+p.y)/2,z:.98},{eye:[-8.75,20.75,1.62],dist:1.7,up:.35,fov:.6}),.9);$S.after(2600,()=>cam({eye:[-8.75,20.75,1.62],at:[-11.5,23.0,.98],fov:.9},1.2))}}});
+  await K.talk('sun-plan',QY,{main:'THEO',cue:{'theo-keys'(){pose(QY.THEO,'sittalk');if(!KY||!KY.old)return;const T=QY.THEO;p.h=Math.atan2(T.x-p.x,T.y-p.y);KY.old.hold(T,{grip:'show'});if(cs.skipped){KY.old.hide();return}KY.old.pass(p,{grip:'show',secs:.8}).then(()=>{$S.after(2600,()=>KY.old.hide())});
+    cam(Hold.beat({x:(T.x+p.x)/2,y:(T.y+p.y)/2,z:.98},{eye:[-8.75,20.75,1.62],dist:1.7,up:.35,fov:.6}),.9);$S.after(2600,()=>cs.skipped||cam({eye:[-8.75,20.75,1.62],at:[-11.5,23.0,.98],fov:.9},1.2))}}});
   // Theo gets up and opens it for him
   const T=QY.THEO;await go(T,[[-10.0,22.4],[-7.3,22.55]],0,1.3);DO.swing(1);doorSound('open',{gain:.45});go(T,[[-5.75,22.7]],-PI/2,.9);
-  lock=null;camBack(1.3);director.hushed=false;game='door';$S.save()}
+  lock=null;camBack(1.3);director.hushed=false;game='door';cs.end();$S.save()}
  function afterOffice(){const p=Y.player;go(p,[[-6.6,22.6]],PI,1.0);DO.swing(0);doorSound('close',{gain:.5});
   // the office gives its memory back once its door is shut
   $S.after(1500,()=>{if(scenes.office&&!DO.d.isOpen){freeScene(scenes.office);O=null}});$S.after(400,keysBack)}

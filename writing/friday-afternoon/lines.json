@@ -14,10 +14,6 @@
      "text": "You're Eli. The new one."
     },
     {
-     "who": "ELI",
-     "text": "Yeah."
-    },
-    {
      "who": "TUCKER",
      "text": "Tucker. From English. Miss Sinclair left you something in the library."
     },
@@ -112,10 +108,6 @@
      "text": "You collected it."
     },
     {
-     "who": "ELI",
-     "text": "I haven't."
-    },
-    {
      "who": "FINCH",
      "text": "An hour ago. You were very polite."
     },
@@ -161,10 +153,6 @@
      "text": "She said Ophiuchus. I said yes. She looked so relieved."
     },
     {
-     "who": "ELI",
-     "text": "Where is it?"
-    },
-    {
      "who": "ELLIOT",
      "text": "In the book. I put the book back."
     },
@@ -179,7 +167,7 @@
     {
      "cue": "elliot-points",
      "note": "He points up at the gallery.",
-     "pause": 1400
+     "pause": 900
     },
     {
      "who": "ELLIOT",
@@ -348,10 +336,6 @@
      "text": "Did Vera Moretti ask for your number?"
     },
     {
-     "who": "ELI",
-     "text": "Yeah."
-    },
-    {
      "who": "FITZ",
      "text": "She asked for mine last spring."
     },
@@ -374,7 +358,7 @@
     {
      "cue": "ashby-writes",
      "note": "Ashby writes that down.",
-     "pause": 1400
+     "pause": 900
     },
     {
      "who": "TRIPP",
@@ -417,10 +401,6 @@
      "text": "You're Charlie's roommate. 207."
     },
     {
-     "who": "ELI",
-     "text": "Yeah."
-    },
-    {
      "who": "DARIUS",
      "text": "Darius. 209, next door. Sorry about Charlie."
     },
@@ -443,7 +423,7 @@
     {
      "cue": "theo-knocks",
      "note": "A knock, from inside.",
-     "pause": 1400
+     "pause": 1000
     },
     {
      "who": "THEO",
@@ -464,7 +444,7 @@
     {
      "cue": "theo-opens",
      "note": "The door opens. Theo has the shoe.",
-     "pause": 1400
+     "pause": 1000
     },
     {
      "who": "THEO",
@@ -489,10 +469,6 @@
     {
      "who": "DARIUS",
      "text": "You met Kingsley? Silver M6, collar up."
-    },
-    {
-     "who": "ELI",
-     "text": "Sort of."
     },
     {
      "who": "THEO",
@@ -530,10 +506,6 @@
     {
      "who": "THEO",
      "text": "Yeah. Me."
-    },
-    {
-     "who": "THEO",
-     "text": "Sorry. It's a good one."
     }
    ]
   },

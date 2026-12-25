@@ -29,7 +29,7 @@ async function walk(x,y,r=.38,done=()=>false){
   if(d<r)return true;
   const a=Math.atan2(x-p.x,y-p.y)-p.yaw,b=Math.atan2(Math.sin(a),Math.cos(a)),keys=[];
   if(Math.abs(b)<.55)keys.push('KeyW');
-  if(d>2.6&&Math.abs(b)<.28)keys.push('ShiftLeft');
+  if(!(d>2.6&&Math.abs(b)<.28))keys.push('ShiftLeft');   // fun-walks: running is the default, Shift walks
   if(Math.abs(b)>.105)keys.push(b>0?'ArrowRight':'ArrowLeft');
   await press(...keys);return false;
  },'walk '+x+','+y);

@@ -145,7 +145,7 @@ const AREAS=[[CX0+.32,CY0+.3,CX1-.4,CY1-.3,Z3,Z3],[BX+.2,BY+.3,CX1-.34,CY0+.5,Z3
 AREAS.push(...ATH_AREAS);for(let i=0;i<110;i++){const c=i%2?-61.6:-54.2;motes.push({b:[ATX0+.1,c-2.8,c+2.8,4.3,7.0],u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}for(const b of ATMOTES)for(let i=0;i<45;i++)motes.push({b,u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()});          // ---- athletic (fix-school-2) ---- where he may stand in the Athletic Building; dust in its west windows' light
 AREAS.push(...CH_AREAS);for(let i=0;i<120;i++){const c=CHWW[i%3];motes.push({b:[CHX0+.1,c-.55,c+.55,CHLS+.2,CHLP+.6],u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}
 for(let i=0;i<150;i++){const X=LRX0+.1+6.4*(i%3),y=LRYM+.267*(X-LRX0),z=12.75-.574*(X-LRX0);motes.push({b:[X,y-.7,y+.7,z,z+1.2],u:random(),v:random(),t:random(),f:random(),s:.005+.007*random()})}   // the Long Room's west window (longroom.js)
-AREAS.push(...CKAREAS);BOXES.push(...CKBOXES);          // ---- clock room (fix-school-2) ---- the clock room's floor, the clock, the weights' trunks, the ladder (clockroom.js)
+AREAS.push(...CKAREAS,...R10AREAS);BOXES.push(...CKBOXES);          // ---- clock room (fix-school-2) ---- the clock room's floor, the clock, the weights' trunks, the ladder (clockroom.js)
 BOXES.push([TX1-.95,1.0,TX1,2.95,Z0],[25.35,TY-.75,27.75,TY,Z0],[20.9,2.75,21.95,TY,Z0],[30.35,BY,32.65,BY+1.05,Z3],[32.75,BY,CX1,1.6,Z3]);
 const hit=(x,y,z)=>BOXES.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]&&abs(z-b[4])<1),clear=(x,y,z=player.z)=>inA(x,y,z)&&!hit(x,y,z);
 // walls stop only the part of a step that goes into them, so he slides along; furniture and people push him out the nearest side
@@ -175,7 +175,7 @@ function update(dt){clock+=dt;const p=player;
  walkers(dt,WORLD);for(const c of chars)animate(c,dt)}
 // ---------- the camera: anywhere in the air of the corridor or of the stair tower, but not within a flight of stairs, a wall or the furniture ----------
 const inR3=(x,y,z,a)=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]&&z>=a[4]&&z<=a[5];
-const CAM=[[CX0+.3,CY0+.28,CX1-.36,CY1-.28,Z3+.25,ZC-.42],[BX+.5,BY+.3,CX1-.5,CY0+.4,Z3+.25,ZC-.5],[ARC[0]+.24,TY-.5,ARC[1]-.24,CY0+.5,Z3+.25,Z3+2.45]];
+const CAM=[[CX0+.3,CY0+.28,CX1-.36,CY1-.28,Z3+.25,ZC-.42],[BX+.5,BY+.3,CX1-.5,CY0+.4,Z3+.25,ZC-.5],[ARC[0]+.24,TY-.5,ARC[1]-.24,CY0+.5,Z3+.25,Z3+2.45]];CAM.push(...R10CAM);   // visual-places: Room 10 (room10.js)
 // the library's doors: libDoor(1) lets him walk (and the camera go) through the opening, libDoor(0) shuts it. The leaves themselves are swung by main.js
 let libOpen=false;const LDOORWAY=[LDX0+.33,LY1-.85,LDX1-.33,-TY+.5,Z0,Z0],libDoor=on=>{on=!!on;if(on===libOpen)return;libOpen=on;const i=AREAS.indexOf(LDOORWAY);if(on&&i<0)AREAS.push(LDOORWAY);if(!on&&i>=0)AREAS.splice(i,1)};
 // the camera in the library: in the air of the room, under the gallery, on it and over the stair; not in the cases, the furniture, the stair or the gallery's floor. null: not here

@@ -123,7 +123,7 @@ function buildRoad(){
  // the Boatyards: the hardstand on the shore road, the hard beside the yard, the quay along the basin, the basin's far bank (mountain.js)
  flatRect(-720,-640,7.2,24.4);flatRect(-640,-334,7.2,24.4);flatRect(-278,-160,-7.2,-46);flatRect(-278,16,7.2,13.9);flatRect(-278,-96,74,112);
  forest();shoreWoods();farWood();step('forest');garage();if(typeof gdDress==='function')gdDress();boatyards();heights();step('garage');coveBuild();slopes();step('places');
- carriageway(roadStart+4,A.end-8);edges();step('road');terrain();step('terrain');COVE.far();piecesBuild();aqDress();yardDress();boatyardLife();ridgeDress();if(typeof bldAll==='function')bldAll();   /* boatyard-buildings: buildings.js */   // w3-coast: dress.js, yard.js (last: its rnd() draws move nothing else)
+ carriageway(roadStart+4,A.end-8);edges();step('road');terrain();step('terrain');COVE.far();piecesBuild();aqDress();yardDress();boatyardLife();if(typeof vssYard==='function'){vssYard();vssCoast();vssApron()}ridgeDress();if(typeof bldAll==='function')bldAll();   /* boatyard-buildings: buildings.js */   // w3-coast: dress.js, yard.js (last: its rnd() draws move nothing else)
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length);
  // the friends' cars at the Cove's kerb, where ../rivalry/story.js has them (KERB, MESH, PAINT; their metres s are 7572 - these, x is -KX)
  const KERB={fitz:-3,hollis:-10,tripp:-17,darius:-24,julian:-31,charlie:-38,sebastian:-45},MESH={tripp:'v10',julian:'coupe',hollis:'aria',fitz:'tourer',darius:'tourer',charlie:'coupe',sebastian:'tourer'},PAINT={julian:'burgundy',hollis:'white',fitz:'silver',darius:'black',sebastian:'green',charlie:'blue'};

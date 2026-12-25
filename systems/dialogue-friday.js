@@ -14,7 +14,7 @@
 
   // 3:15 PM, English classroom. CAMPAIGN.md "Revised opening dialogue".
   D.dialogue['classroom'] = [
-    { cue: 'vera-approaches', note: 'Vera approaches Eli after English class.', pause: 1400 },
+    { cue: 'vera-approaches', note: 'Vera approaches Eli after English class.', pause: 1000 },
     { who: 'VERA', text: "Hey. You're Eli, right?" },
     { who: 'ELI', text: 'Yeah.' },
     { who: 'VERA', text: 'Is that your Porsche outside?' },
@@ -24,10 +24,10 @@
     { who: 'VERA', text: "It's really nice." },
     { who: 'ELI', text: 'Thanks.' },
     { who: 'VERA', text: 'Can I get your number?' },
-    { cue: 'eli-gives-number', note: 'Eli gives her his number.', pause: 2200 },
+    { cue: 'eli-gives-number', note: 'Eli gives her his number.', pause: 1500 },
     { who: 'VERA', text: "Okay. I'll text you later." },
-    { cue: 'vera-leaves', note: 'She leaves.', pause: 2000 },
-    { cue: 'charlie-leans', note: 'Charlie immediately leans across his desk.', pause: 600 },
+    { cue: 'vera-leaves', note: 'She leaves.', pause: 1500 },
+    { cue: 'charlie-leans', note: 'Charlie immediately leans across his desk.', pause: 400 },
     { who: 'CHARLIE', text: 'Bro.' },
     { who: 'ELI', text: 'What?' },
     { who: 'CHARLIE', text: "She's so fucking hot." },

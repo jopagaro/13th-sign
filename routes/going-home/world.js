@@ -4,6 +4,7 @@
 // the Front Gates (../../docs/CAMPUS.md).
 // Everything that belongs to this road is in this file, landmarks.js and school.js (the Academy, from Keep Up's own). The race code is racekit.
 const ROUTE={id:'home',title:'GOING HOME',place:'Kessler Street',when:'S A T U R D A Y    3 : 1 5   A M',length:7270,mode:'timetrial',music:.85,people:true,limit:169,warn:20,flyby:7,
+ walkers:[{driver:'w_elinight'},{driver:'f_door'}],   // transitions (24 Dec): Eli on foot and the man on the door, for the walk out of Siberia to his car (walkout.js); pack.py packs their models
  half:s=>roadLimit(s),startX:5.6,kerb:{mesh:'aria'},   // he pulls out from the kerb across from Siberia, Aria's car parked ahead of his (../kessler-street.js); kerb.mesh has pack.py put her car's model in
  checkpoints:[1090,2540,3640,5150,6868],tunnels:[[2540,2980],[3110,3640]],fog:130,
  sections:[[520,'Bridge Approach'],[1090,'Ascension Bridge'],[2380,'Ascension Head'],[2540,'Mountain Tunnel No. 2'],[2980,'Widow Gorge'],[3110,'Mountain Tunnel No. 1'],[3640,'Blackwood Pass'],[3930,'The Giants'],[4620,'Lantern Point'],[5150,'Widow Creek'],[5598,'Raven Cut'],[5855,'Blackwood Pass'],[6820,'Redwood Academy']],
@@ -339,7 +340,8 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  gl.uniform3fv(u.amb,amb);gl.uniform3fv(u.fogc,fogc);gl.uniform4f(u.fogd,fd[0],fd[1],0,far);
  const H=heading(s)+yaw,p=at(s+1.9,x,.72),dir=unit([sin(H),cos(H),grade(s)-.015]);gl.uniform3fv(u.hp,p);gl.uniform3fv(u.hdir,dir);
  // the lamps that matter here: nearest first, fading in and out at the edge of their reach
- const mid=parkingHome()?campusAt(-6,-44,4):at(s+22,0,4),near=[];for(const l of beacons)if(l.l&&abs(l.s-s)<150){const d=hypot(...sub(l.p,mid));if(d<84)near.push([d,l])}
+ const mid=typeof woMid==='function'&&woMid()||(parkingHome()?campusAt(-6,-44,4):at(s+22,0,4)),near=[];   // transitions (24 Dec): woMid (walkout.js): round the camera while Eli walks out of Siberia
+ for(const l of beacons)if(l.l&&abs(l.s-s)<150){const d=hypot(...sub(l.p,mid));if(d<84)near.push([d,l])}
  near.sort((a,b)=>a[0]-b[0]);const P=new Float32Array(NL*4),C=new Float32Array(NL*3),edge=near.length>NL?near[NL][0]:84;
  near.slice(0,NL).forEach(([d,l],i)=>{P.set([...l.p,l.l*(1-sm(edge*.72,edge,d))],i*4);C.set(l.c,i*3)});
  gl.uniform4fv(u['lp[0]'],P);gl.uniform3fv(u['lc[0]'],C);

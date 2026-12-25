@@ -3,23 +3,26 @@
 // other people, and nothing of Friday's afternoon runs. The words on the screen, the talks and the E key are afternoon.js's (Afternoon.kit).
 // Flags: sat.essay (he has it), sat.mailed (it is in the pile), dlg.<id>. Loaded again half way he stands where the last of these left him.
 const Saturday=(()=>{
- const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?!!$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sat&&!director.bt&&!director.satEnd,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
+ const K=Afternoon.kit,{far2,ease,said}=K,DT=window.Sign13Data,flag=(k,v)=>v===undefined?!!$S.flag(k):($S.flag(k,v),$S.save()),on=()=>!!director.sat&&!director.bt&&!director.satEnd,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>$S.cutscene.wait(ms);
+ // skip-onfoot: the scripted beats below are cutscenes (Sign13.cutscene). A tap of Esc fast-forwards one: its waits end at once, walks and the camera arrive, the lines are skipped (cues still fire)
+ const CUT=label=>$S.cutscene.begin({label}),FF=()=>$S.cutscene.skipping;
+ $S.on('cutscene:skip',()=>{if(!on())return;stepWalks(0);if(shot)shot.t=shot.dur});   // at the tap itself: every walk arrives, the camera move ends
  let R=null,H=null,W=null,Y=null,leaf_=null;
  const look=(S,n,as)=>({...S.castLook(n),as:as||n.replace('_night','')}),put=(S,list,n,as,x,y,h,clip,o)=>{const k=Object.assign(S.makeChar(x,y,h,look(S,n,as)),{home:h,clip,still:1,led:1},o);for(const l of list)l.push(k);return k};
  const pose=(k,clip)=>{if(k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})};
 
  // ---------- people who walk somewhere ----------
  const walks=[];
- function go(k,pts,h,v=1.25){return new Promise(done=>{const i=walks.findIndex(w=>w.k===k);if(i>=0)walks.splice(i,1);if(/^sit/.test(k.clip))pose(k,'idle');walks.push({k,pts:pts.slice(),h,v,done,s:k.v||0,t:0})})}
- function stepWalks(dt){for(const w of [...walks]){const k=w.k,q=w.pts[0],dx=q[0]-k.x,dy=q[1]-k.y,d=Math.hypot(dx,dy),end=w.pts.length<2,t=wrap(Math.atan2(dx,dy)-k.h);if(k.clip==='talk')pose(k,'idle');
+ function go(k,pts,h,v=1.25){return new Promise(done=>{const i=walks.findIndex(w=>w.k===k);if(i>=0)walks.splice(i,1);if(/^sit/.test(k.clip))pose(k,'idle');walks.push({k,pts:pts.slice(),h,v,done,s:k.v||0,t:0,snap:FF()})})}
+ function stepWalks(dt){for(const w of [...walks]){if(w.snap||FF()){const k=w.k,q=w.pts[w.pts.length-1];k.x=q[0];k.y=q[1];if(w.h!==undefined)k.h=k.home=w.h;k.v=0;walks.splice(walks.indexOf(w),1);w.done();continue}const k=w.k,q=w.pts[0],dx=q[0]-k.x,dy=q[1]-k.y,d=Math.hypot(dx,dy),end=w.pts.length<2,t=wrap(Math.atan2(dx,dy)-k.h);if(k.clip==='talk')pose(k,'idle');
    k.h+=Math.max(-4*dt,Math.min(4*dt,t));const top=typeof w.v==='function'?w.v():w.v;w.s+=((end?Math.min(top,d*2.4+.12):top)*Math.max(.05,Math.cos(t))-w.s)*ease(6,dt);k.v=w.s;const m=Math.min(d,Math.max(0,w.s)*dt);w.t+=dt;k.x+=Math.sin(k.h)*m;k.y+=Math.cos(k.h)*m;
    if(d<(end?.09:.38)||w.t>(w.pts.length>3?60:14)&&(w.t=0,true)){w.pts.shift();if(!w.pts.length){k.v=0;if(w.h!==undefined)k.home=w.h;walks.splice(walks.indexOf(w),1);w.done()}}}}
  const walking=k=>walks.some(w=>w.k===k);
 
  // ---------- a camera that travels: from where it is to a place, or back to him ----------
  let shot=null,lock=null;                 // lock: he stands where he is while the picture is elsewhere
- const cam=(v,dur=1.6)=>{const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
- function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a){shot=null;return}c.t+=dt;const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
+ const cam=(v,dur=1.6)=>{if(FF())dur=1e-3;const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{if(FF())dur=1e-3;shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
+ function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a){shot=null;return}c.t+=dt;if(FF())c.t=Math.max(c.t,c.dur);const k=smooth(0,1,c.t/c.dur);let b=typeof c.b==='function'?c.b():c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
   s.free={eye:m(c.a.eye,b.eye,k),at:m(c.a.at,b.at,k),fov:mix(c.a.fov,b.fov||.95,k)};if(c.t>=c.dur&&typeof c.b!=='function'){shot=null;if(!c.b)s.free=null}}
 
  // ---------- words of its own: his eyelids, and Gus's breath ----------
@@ -45,7 +48,7 @@ const Saturday=(()=>{
  function friends(){if(B)return;const L=[R.npcs,R.chars];B={CHARLIE:R.npcs[0]};B.CHARLIE.led=1;for(const [k,n] of [['THEO','theo_night'],['JULIAN','julian_night'],['SEBASTIAN','sebastian_night']])B[k]=put(R,L,n,k.toLowerCase(),4.1,6.6,PI,'idle',{gone:1})}
  const stand=S=>{for(const k in S){const [x,y,h]=S[k];Object.assign(B[k],{x,y,h,home:h,gone:0,v:0,clip:'idle'})}};
  const roomTalk=(id,cue={})=>{const quiet=()=>{for(const k in B)pose(B[k],/^sit/.test(B[k].clip)?'sit':'idle')};return $S.dialogue.play(id,{onLine(who,l){if(l&&l.cue&&cue[l.cue]){cue[l.cue]();return}quiet();const n=B[who];if(n)pose(n,/^sit/.test(n.clip)?'sittalk':'talk')}}).then(quiet)};
- async function wake(){const p=R.player;waking=true;director.hushed=true;$S.mission.objective(null);R.free=V.pillow;p.gone=1;scenes.room.hour=5.5;dawn=0;lid=.02;lidTo=.30;Object.assign(B.CHARLIE,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit'});
+ async function wake(){const cs=CUT('sat-wake'),p=R.player;waking=true;director.hushed=true;$S.mission.objective(null);R.free=V.pillow;p.gone=1;scenes.room.hour=5.5;dawn=0;lid=.02;lidTo=.30;Object.assign(B.CHARLIE,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit'});
   // the dark goes gray, then gold; the door; feet
   await wait(4300);D.r7.swing(1);doorSound('open',{gain:.3});
   const in_=k=>{Object.assign(B[k],{gone:0,x:4.1,y:6.3});return go(B[k],[[4.1,5.1],[4.12,3.4],SPOT[k]],SPOT[k][2],1.35)},A=[in_('THEO')];await wait(1150);A.push(in_('JULIAN'));A.push(go(B.CHARLIE,[[4.7,1.95],SPOT.CHARLIE],SPOT.CHARLIE[2],1.1));await wait(1150);A.push(in_('SEBASTIAN'));await Promise.all(A);
@@ -55,7 +58,7 @@ const Saturday=(()=>{
   await roomTalk('dorm-saturday');p.gone=0;R.reset();cam(V.all,2.2);
   await roomTalk('sat-essay');flagAll();
   for(const k in AFTER)go(B[k],k==='THEO'?[[4.1,3.3],AFTER[k]]:[AFTER[k]],AFTER[k][2],1.1);go(B.CHARLIE,[[4.75,1.7],[5.3,1.5]],-PI/2,1).then(()=>Object.assign(B.CHARLIE,{x:5.34,y:1.5,h:-PI/2,home:-PI/2,clip:'sit'}));
-  camBack(1.5);director.hushed=false;waking=false}
+  camBack(1.5);director.hushed=false;waking=false;if(cs.skipped){dawn=-1;scenes.room.hour=9.5;lid=lidTo=1;lids(1);hide(scenes.room,ruler)}cs.end()}
  const flagAll=()=>$S.save();
  function room(dt,p){let t=null;if(waking){R.rise=0;p.v=p.vx=p.vy=0}
   else if(!$S.busy&&far2(p,B.THEO.x,B.THEO.y)<1.45&&!walking(B.THEO))t=['Talk to Theo',()=>said('sat-essay-about')?K.again('sat-essay-about',{THEO:B.THEO}):K.talk('sat-essay-about',{THEO:B.THEO})];
@@ -74,8 +77,8 @@ const Saturday=(()=>{
  async function gus(){K.hush();cam(gusView(),1.4);MODE.held=1;const p=H.player;p.h=Math.atan2(G.x-p.x,G.y-p.y);await $S.dialogue.play('sat-gus',{onLine(w,l){if(l&&l.cue==='gus-rolls')roll()}});start_()}
  const roll=()=>{G.to=-(G.loll>0?.22:-.18)};
  function start_(){pull={p:0,stir:0};breath=0;MODE.held=1}
- async function pulled(){pull=null;brEl.style.opacity=0;hide(scenes.hall,paper);const s=sound();s&&s.rustle&&s.rustle(.6);roll();flag('sat.essay',1);K.clock(9,44);await wait(500);camBack(1.2);await wait(900);MODE.held=0;K.say('ELI',"Got it. 'The Pigeon in the Poem.'")}
- async function stirred(){pull=null;brEl.style.opacity=0;shift(paper,[0,0,0]);G.nodTo=.12;G.awake=1;await $S.dialogue.play('sat-gus-wakes');G.nodTo=.62;roll();await wait(700);start_()}
+ async function pulled(){const cs=CUT('sat-gus-pulled');pull=null;brEl.style.opacity=0;hide(scenes.hall,paper);const s=sound();s&&s.rustle&&s.rustle(.6);roll();flag('sat.essay',1);K.clock(9,44);await wait(500);camBack(1.2);await wait(900);MODE.held=0;cs.end();K.say('ELI',"Got it. 'The Pigeon in the Poem.'")}
+ async function stirred(){const cs=CUT('sat-gus-wakes');pull=null;brEl.style.opacity=0;shift(paper,[0,0,0]);G.nodTo=.12;G.awake=1;await $S.dialogue.play('sat-gus-wakes');G.nodTo=.62;roll();await wait(700);cs.end();start_()}
  function hall(dt,p){let t=null;
   // he breathes: the head goes up and down with it
   breath=(breath+dt)%(IN+OUT);const out=breath>IN,k=out?1-(breath-IN)/OUT:breath/IN,e=k*k*(3-2*k);if(G.to!==undefined)G.loll+=(G.to-G.loll)*ease(2.2,dt);G.base??=.62;G.base+=((G.nodTo??.62)-G.base)*ease(3,dt);G.nod=G.base-.075*e;
@@ -108,9 +111,9 @@ const Saturday=(()=>{
   else{slip=0;if(looking&&d<8)t=['He\u2019s looking \u00b7 keep still (C crouches)',null]}
   return t}
  async function caught(a){doing=true;slip=0;W.player.crouch=false;hg.home=a;K.hush();W.player.v=W.player.vx=W.player.vy=0;await K.talk('sat-mail-caught',{'MR. HARGREAVES':hg});doing=false;sent=true;W.player.v=0}
- async function mailed(){doing=true;slip=0;W.player.crouch=false;flag('sat.mailed',1);const s=sound();s&&s.rustle&&s.rustle(.5);hg.home=HG[2];
+ async function mailed(){const cs=CUT('sat-mail-done');doing=true;slip=0;W.player.crouch=false;flag('sat.mailed',1);const s=sound();s&&s.rustle&&s.rustle(.5);hg.home=HG[2];
   go(W.player,[[24.9,1.55]],PI*.75,1.2);K.clock(10,20);cam({eye:[25.0,1.2,1.95],at:[26.75,3.1,1.40],fov:.74},1.9);await wait(1700);
-  await $S.dialogue.play('sat-mail-done',{onLine(w,l){if(l&&l.cue==='under-the-pile')go(hg,[[26.45,2.42]],-.2,.8);if(l&&l.cue==='files-it')go(hg,[[27.15,2.42]],0,.8)}});camBack(1.3);await wait(900);doing=false}
+  await $S.dialogue.play('sat-mail-done',{onLine(w,l){if(l&&l.cue==='under-the-pile')go(hg,[[26.45,2.42]],-.2,.8);if(l&&l.cue==='files-it')go(hg,[[27.15,2.42]],0,.8)}});camBack(1.3);await wait(900);doing=false;if(cs.skipped)hg.home=HG[2];cs.end()}
 
  // ================= the quad: Tripp's car on the grass =================
  // over the lawn, between the last hedge and the wall, and out through the arch
@@ -167,23 +170,40 @@ const Saturday=(()=>{
   const block=[p,Q.CHARLIE,Q.SEBASTIAN].some(q=>{const u=q.x-m6.x,w=q.y-m6.y,a=u*f[0]+w*f[1],b=Math.abs(u*f[1]-w*f[0]);return a>0&&a<6.2&&b<1.5}),top=block?0:Math.min(4.6,.35+left*.8,1.2+drive.s*.55);
   drive.v+=Math.max(-7*dt,Math.min(1.7*dt,top-drive.v));drive.s+=drive.v*dt;const a=curve.at(drive.s-1.3),b=curve.at(drive.s+1.3),c=curve.at(drive.s);m6.x=c[0];m6.y=c[1];if(Math.hypot(b[0]-a[0],b[1]-a[1])>.5)m6.h+=wrap(Math.atan2(b[0]-a[0],b[1]-a[1])-m6.h)*ease(6,dt);place_();Y.staticShadows();
   if(left<.12&&drive.v<.6){drive=null;if(RAD)trippInM6()}}
- async function quadTalk(){phase='talk';K.hush();K.clock(10,40);director.hushed=true;const p=Y.player;go(p,[[8.72,-1.72]],PI,1.3).then(()=>lock=[p.x,p.y]);cam({eye:[10.15,.55,1.86],at:[8.55,-4.3,1.12],fov:.78},1.6);await wait(1100);await K.talk('sat-quad',{TRIPP:Q.TRIPP,BROOKS:Q.BROOKS,CHARLIE:Q.CHARLIE,SEBASTIAN:Q.SEBASTIAN},{main:'TRIPP',side:-.75});phase='leave';
+ // 10:40 (activities, round 3): when the free morning is over (play13's sat-morning window has ended) and Eli is out on the quad, Tripp gets off
+ // the M6 and comes across the grass for him (a wave, then the page's own walker, following him), says his piece, walks him back to the car and
+ // sits on it again; then the talk, as approved. Walking up to the car first still starts it at once, as before.
+ let come=null;
+ const comeNow=p=>{const P=window.Play13;return !!P&&!!flag('play.sat-morning.end')&&Math.abs(p.x)<20.5&&Math.abs(p.y)<19.5};
+ function trippComes(dt,p){const T=Q.TRIPP;
+  if(!come){come={t:9,home:{x:T.x,y:T.y,z:T.z,h:T.h,clip:T.clip}};phase='come';Object.assign(T,{z:0,clip:'idle'});
+   if(typeof MOVES13!=='undefined')try{if(MOVES13.has(T,'wave'))MOVES13.play(T,'wave')}catch(x){}}
+  if(phase!=='come')return;const d=far2(p,T.x,T.y);
+  if(d<1.9){phase='met';walks.splice(0,walks.length,...walks.filter(w=>w.k!==T));T.h=Math.atan2(p.x-T.x,p.y-T.y);T.home=T.h;met(p);return}
+  come.t+=dt;if(come.t>.5){come.t=0;const k=Math.max(0,(d-1.4)/d);go(T,[[T.x+(p.x-T.x)*k,T.y+(p.y-T.y)*k]],Math.atan2(p.x-T.x,p.y-T.y),1.35)}}
+ async function met(p){const T=Q.TRIPP,H=come.home,L=(Sign13Data.dialogue||{})['play-sat-tripp-comes']||(Sign13Data.playTodo||{})['play-sat-tripp-comes'];
+  const cs=CUT('sat-quad-come');director.hushed=true;if(L)await $S.dialogue.play(L);
+  const f=[Math.sin(H.h),Math.cos(H.h)];go(p,[[8.72,-1.72]],PI,1.3);await go(T,[[H.x+f[0]*.7,H.y+f[1]*.7]],H.h,1.3);
+  Object.assign(T,H,{home:H.h});cs.end();phase='';quadTalk()}
+ async function quadTalk(){const cs=CUT('sat-quad');phase='talk';K.hush();K.clock(10,40);director.hushed=true;const p=Y.player;go(p,[[8.72,-1.72]],PI,1.3).then(()=>lock=[p.x,p.y]);cam({eye:[10.15,.55,1.86],at:[8.55,-4.3,1.12],fov:.78},1.6);await wait(1100);await K.talk('sat-quad',{TRIPP:Q.TRIPP,BROOKS:Q.BROOKS,CHARLIE:Q.CHARLIE,SEBASTIAN:Q.SEBASTIAN},{main:'TRIPP',side:-.75});phase='leave';
   // the picture is on Eli and his two friends while the others get into the car
   cam({eye:[8.55,-5.0,1.62],at:[8.75,-1.5,1.46],fov:.92},1.5);await wait(700);Object.assign(Q.TRIPP,{z:0,clip:'idle'});go(Q.TRIPP,[[10.3,-5.0]],-2.6,1.2);await wait(800);
   const door=()=>doorSound('close',{heavy:true,gain:.35});Q.TRIPP.gone=1;door();$S.after(420,()=>{Q.BROOKS.gone=1;door()});go(Q.ASHBY,[[4.6,-1.2],[2.6,2.4],[-2.4,2.6],[-18.5,.6]],-PI/2,1.3).then(()=>Q.ASHBY.gone=1);
   await wait(900);drive={s:0,v:0};cam(()=>({eye:[7.9,-2.9,1.95],at:[m6.x,m6.y-.2,.72],fov:.86}),1.5);const far=w=>()=>{const g=PARK[w],k=Q[w],pd=far2(p,g[0],g[1]);return pd<far2(k,g[0],g[1])+4?3.3:1.65};
-  const WAY=[[6.2,-1.5],[3.2,-2.4],[2.1,-4.4],[1.35,-8],[1.3,-17],[1.3,-29.5],[-3.5,-35.5]];go(Q.CHARLIE,[...WAY,[-5.6,-42],PARK.CHARLIE],PARK.CHARLIE[2],far('CHARLIE'));$S.after(500,()=>go(Q.SEBASTIAN,[...WAY.map(([x,y])=>[x-.75*(y<-5?1:0),y+(y<-5?0:.7)]),[-5.8,-41],PARK.SEBASTIAN],PARK.SEBASTIAN[2],far('SEBASTIAN')));
-  await wait(4300);lock=null;camBack(1.4);director.hushed=false;phase='park';$S.save()}
+  const WAY=[[6.2,-1.5],[3.2,-2.4],[2.1,-4.4],[1.35,-8],[1.3,-17],[1.3,-29.5],[-3.5,-35.5]];go(Q.CHARLIE,[...WAY,[-5.6,-42],PARK.CHARLIE],PARK.CHARLIE[2],far('CHARLIE'));$S.after(500,()=>cs.skipped||go(Q.SEBASTIAN,[...WAY.map(([x,y])=>[x-.75*(y<-5?1:0),y+(y<-5?0:.7)]),[-5.8,-41],PARK.SEBASTIAN],PARK.SEBASTIAN[2],far('SEBASTIAN')));
+  await wait(4300);lock=null;camBack(1.4);director.hushed=false;phase='park';
+  if(cs.skipped){drive=null;for(const w of [...walks])if(w.k===Q.CHARLIE||w.k===Q.SEBASTIAN)walks.splice(walks.indexOf(w),1);settled();shot=null;Y.free=null}   // as it is once it has all played: the M6 at the turning circle with Tripp in it, Charlie and Sebastian by their cars
+  cs.end();$S.save()}
  const ready_=()=>{scenes.yard.byCar=true;phase='go'};
  // As he comes up, Charlie lobs one across the car park into the M6's open window (that is the line "I threw one in his window"); then one each, out of the bag,
  // hand to hand, with the picture on the hands (above the words at the bottom of the screen). Lines are matched by their words (writing/saturday/SCRIPT.md)
  let radioLine=null;if(globalThis.Sign13&&Sign13.on)Sign13.on('line',(who,l)=>{if(radioLine&&l&&l.text)radioLine(who,l.text)});
  async function radios(){phase='talk';const p=Y.player,C=Q.CHARLIE,S=Q.SEBASTIAN,T=Q.TRIPP;
   if(!RAD){await K.talk('sat-radios',{CHARLIE:C,SEBASTIAN:S},{main:'CHARLIE',side:.6});return radiosDone()}
-  K.hush();director.hushed=true;go(p,[[C.x+Math.sin(C.h)*1.25,C.y+Math.cos(C.h)*1.25]],C.h+PI,1.1).then(()=>{lock=[p.x,p.y];p.h=Math.atan2(C.x-p.x,C.y-p.y)});   // facing him: the talk's own turning stops while the camera is ours
+  const cs=CUT('sat-radios');K.hush();director.hushed=true;go(p,[[C.x+Math.sin(C.h)*1.25,C.y+Math.cos(C.h)*1.25]],C.h+PI,1.1).then(()=>{lock=[p.x,p.y];p.h=Math.atan2(C.x-p.x,C.y-p.y)});   // facing him: the talk's own turning stops while the camera is ours
   const knock=(g=.8)=>{const s=sound();s&&s.step&&s.step('wood',g,0)},eyeOf=()=>{const c=Y.free||Y.camera();return c.eye};
   // the throw: out of the bag, a look over Charlie's shoulder at the M6, a long lob, a thump on the seat, and Tripp's hand comes up with it
-  RAD.T.put(bagMouth());await RAD.T.pick(C,{grip:'show'});C.home=Math.atan2(m6.x-C.x,m6.y-C.y);
+  RAD.T.put(bagMouth());await cs.guard(RAD.T.pick(C,{grip:'show'}));C.home=Math.atan2(m6.x-C.x,m6.y-C.y);
   const f=[Math.sin(C.home),Math.cos(C.home)];cam({eye:[C.x-f[0]*2.6+f[1]*.9,C.y-f[1]*2.6-f[0]*.9,1.9],at:[m6.x,m6.y,.9],fov:.62},.9);await wait(800);
   const atM6=()=>cam({eye:[m6.x+2.5,m6.y-1.0,1.5],at:[m6.x+.55,m6.y+.1,1.12],fov:.55},1.1);   // from his side of the car: his window, his hand out of it
   RAD.T.toss(m6Seat(),{secs:1.25,arc:1.9,spin:9}).then(()=>knock(.9));await wait(700);atM6();await wait(1100);RAD.T.pick(T,{grip:'ear',side:'L',off:[-.3,.06,.1]});await wait(1500);C.home=Math.atan2(p.x-C.x,p.y-C.y);camBack(1.0);await wait(600);
@@ -198,12 +218,13 @@ const Saturday=(()=>{
    else if(/threw one in his window/.test(t)){atM6();RAD.T.pass(T,{grip:'ear',side:'L',off:[-.3,.06,.18],secs:.4})}
    else if(/coast guard/.test(t)){RAD.C.put(bagMouth());RAD.C.pick(C,{grip:'mouth',secs:.6});$S.after(500,()=>beat(RAD.C,{dist:1.5,up:.12,drop:.02,fov:.7}))}};
   await K.talk('sat-radios',{CHARLIE:C,SEBASTIAN:S},{main:'CHARLIE',side:.6});radioLine=null;lock=null;director.hushed=false;camBack(1.2);
-  RAD.E.pass(p,{grip:'side',secs:.5});RAD.C.pass(C,{grip:'side',secs:.5});RAD.S.pass(S,{grip:'side',secs:.5});RAD.T.pass(T,{grip:'chest',secs:.6});radiosDone()}
+  if(cs.skipped){shot=null;Y.free=null;RAD.bag.hold(C,{grip:'side',side:'L'});RAD.E.hold(p,{grip:'side'});RAD.C.hold(C,{grip:'side'});RAD.S.hold(S,{grip:'side'});RAD.T.hold(T,{grip:'chest'});C.home=Math.atan2(p.x-C.x,p.y-C.y)}   // one each, as after the talk
+  else{RAD.E.pass(p,{grip:'side',secs:.5});RAD.C.pass(C,{grip:'side',secs:.5});RAD.S.pass(S,{grip:'side',secs:.5});RAD.T.pass(T,{grip:'chest',secs:.6})}cs.end();radiosDone()}
  function radiosDone(){K.clock(10,52);ready_();const gone=k=>()=>{Q[k].gone=1;doorSound('close',{gain:.3});if(RAD){RAD[k[0]].hide();if(k==='CHARLIE')RAD.bag.hide()}};go(Q.SEBASTIAN,[[-7.8,-41.2],[-9.6,-40.3]],PI,1.4).then(gone('SEBASTIAN'));go(Q.CHARLIE,[[-7.4,-41.5],[-7.9,-37.4],[-9.8,-36.6]],PI,1.5).then(gone('CHARLIE'))}
  function yard(dt,p){let t=null;
   for(const n of Y.chars)if(n!==p&&!n.gone){const dx=p.x-n.x,dy=p.y-n.y,d=Math.hypot(dx,dy);if(d<.52&&d>1e-3){p.x+=dx/d*(.52-d);p.y+=dy/d*(.52-d)}}
   if(!Q||$S.busy)return null;
-  if(!said('sat-quad')){if(phase===''&&far2(p,8.75,-4.15)<3.3)quadTalk()}
+  if(!said('sat-quad')){if(phase===''&&far2(p,8.75,-4.15)<3.3)quadTalk();else if(phase==='come'||phase===''&&comeNow(p))trippComes(1/60,p)}
   else if(phase==='park'&&!walking(Q.CHARLIE)&&!walking(Q.SEBASTIAN)&&p.y<-28&&far2(p,Q.CHARLIE.x,Q.CHARLIE.y)<4.2)radios();
   return t}
 

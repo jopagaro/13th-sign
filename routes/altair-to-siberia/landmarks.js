@@ -620,7 +620,14 @@ function siberiaDoor(){
    for(let i=0;i<9;i++){const d=-.6-i;ql(F.P(a0+.4,d-.12,zd(d-.12)),F.P(a1-.4,d-.12,zd(d-.12)),F.P(a1-.4,d,zd(d)),F.P(a0+.4,d,zd(d)),[.5,.36,.05],5,[0,0,1,1],n)}}
   fflat(F,a0,a1,B_,-R,zR,1,[.22,.22,.24],44,[0,0,2,2]);
   fside(F,a0,B_,0,zR-.2,3.8,1,CONC,44,[0,0,5,2]);fside(F,a1,B_,0,zR-.2,3.8,-1,CONC,44,[0,0,5,2]);fflat(F,a0,a1,B_,-1,3.8,-1,[.12,.125,.13]);
-  fq(F,a0,a1,zR-.2,3.8,B_,[.08,.085,.09],44,[0,0,2,2]);fglow(F,a0+.6,a1-.6,zR,zR+2.2,B_+.05,[.3,.45,.95]);for(const [a,dir] of [[a0+.03,1],[a1-.03,-1]])if(PASS){const P=(d,z)=>F.P(a,d,z);q(P(-1.5,2.7),P(-12.5,2.7+zR*.95),P(-12.5,2.5+zR*.95),P(-1.5,2.5),[1.2,1.55,2],7)}
+  {const W2=1.2,dW=B_+.25,DH=3.3,dS=B_+.13,c0=am-W2,c1=am+W2,ST=[.5,.36,.05];   // fun-entry (24 Dec): the club's end wall with siberia/'s roller door in it, rolled up, a strip curtain across (../../siberia/sidedoor.js is its other side); it was a blue glow
+   fq(F,a0,c0,zR-.2,zR+6.5,dW,[.1,.105,.11],44,[0,0,1,2]);fq(F,c1,a1,zR-.2,zR+6.5,dW,[.1,.105,.11],44,[0,0,1,2]);fq(F,c0,c1,zR+DH,zR+6.5,dW,[.1,.105,.11],44,[0,0,1,1]);
+   fside(F,c0,B_,dW,zR,zR+DH,1,[.09,.095,.1]);fside(F,c1,B_,dW,zR,zR+DH,-1,[.09,.095,.1]);fflat(F,c0,c1,B_,dW,zR+DH,-1,[.09,.095,.1]);
+   fbox(F,c0-.12,c0,dW,dW+.1,zR,zR+DH+.12,[.16,.165,.17]);fbox(F,c1,c1+.12,dW,dW+.1,zR,zR+DH+.12,[.16,.165,.17]);fbox(F,c0-.12,c1+.12,dW,dW+.1,zR+DH,zR+DH+.32,[.16,.165,.17]);
+   for(const a of [c0-.38,c1+.38])lpost(F.P(a,dW+.3,zR),F.P(a,dW+.3,zR+.92),.07,ST,8);
+   fglow(F,c0,c1,zR,zR+DH,B_-1.2,[.16,.24,.46]);fside(F,c0,B_-1.2,B_,zR,zR+DH,1,[.03,.032,.04]);fside(F,c1,B_-1.2,B_,zR,zR+DH,-1,[.03,.032,.04]);fflat(F,c0,c1,B_-1.2,B_,zR,1,[.05,.05,.055]);   // the club beyond the strips, lit cold as siberia/'s bike bay is
+   if(PASS){fline(F,[[c0,dS,zR+DH-.06],[c1,dS,zR+DH-.06]],.03,[.3,.31,.33],6);const n=round((c1-c0)/.1)-1;for(let i=0;i<n;i++){const u0=c0+i*.1-.02,u1=u0+.2,v=.86+.18*hsh_(i,3),d=dS+(i%2?.014:-.014);fglow(F,u0+.012,u1-.012,zR+.04,zR+DH-.08,d,[.42*v,.56*v,.86*v])}}}
+  for(const [a,dir] of [[a0+.03,1],[a1-.03,-1]])if(PASS){const P=(d,z)=>F.P(a,d,z);q(P(-1.5,2.7),P(-12.5,2.7+zR*.95),P(-12.5,2.5+zR*.95),P(-1.5,2.5),[1.2,1.55,2],7)}
   for(const d of [-3,-8,-12.5])if(PASS)q(F.P(am-1.3,d+.15,3.78),F.P(am+1.3,d+.15,3.78),F.P(am+1.3,d-.15,3.78),F.P(am-1.3,d-.15,3.78),[1.4,1.75,2.1],7);
   light(F.P(am,-1.6,3.2),[.6,.8,1],2.6,{i:3,reach:7,noGlow:1});light(F.P(am,-6,1.6),[.55,.75,1],2.4,{i:2.6,reach:7,noGlow:1});light(F.P(am,-11,0),[.45,.65,1],2.4,{i:2.6,reach:7,noGlow:1});light(F.P(am,1.2,1.4),[.5,.7,1],1.8,{i:1.2,reach:5.5,noGlow:1});
   {const a=am+1.6;fline(F,[[a,.05,4.5],[a,.05,5.4],[a,.45,5.75],[a,.95,5.45]],.04,DARK,5);fbox(F,a-.22,a+.22,.75,1.15,5.3,5.5,DARK);if(PASS)q(F.P(a-.17,.8,5.29),F.P(a+.17,.8,5.29),F.P(a+.17,1.1,5.29),F.P(a-.17,1.1,5.29),[1.6,1.9,2.3],7);light(F.P(a,1.2,4.9),[.6,.8,1],2,{i:1.3,reach:7})}}
@@ -648,7 +655,7 @@ function siberiaDoor(){
 function oneCity(){
  pierShed();
  crossings.forEach((c,i)=>{signalSet(c,i);if(c!==1339&&c!==4030)sideStreet(c,i)});streetcar();
- rampStreet();oldQuarter();drawbridge();canalStreet();warehouseRow();siberiaDoor();sideGround();
+ rampStreet();oldQuarter();drawbridge();canalStreet();warehouseRow();dockCranes();siberiaDoor();sideGround();
  nsDress();   // night-streets: dress.js
 }
 // the quay between the shed's mouth and the shore: plank deck either side of the road, a timber edge, piles, two lamps and bollards
@@ -701,6 +708,26 @@ function warehouseRow(){
  {const F=lot(1,4044,4100,15),W=F.len/8;rig(F,W*1.5,{sign:1});rig(F,W*4.5,{c:[.5,.5,.5]});const G=lot(-1,3912,3964,15),V=G.len/8;rig(G,V*2.5,{sign:0});rig(G,V*6.5,{sign:5})}
  for(const s of [3930,4070,4230,4300])steamAt(s,1.35);
  for(const [s,e,k,c] of [[3940,1,'offroad',5],[4080,-1,'saloon',0],[4120,1,'saloon',4],[4220,-1,'offroad',2],[4280,1,'saloon',7]])parked(k,s,e*(kerb(s)-1.25),e>0?0:PI,PAINTJOBS[c])
+}
+// visual-places (24 Dec): the container terminal's ship-to-shore cranes over the stacks of Warehouse Row (the user: the docks looked weaker than
+// the city, and the fog hid the cranes). Five of them, 70-100 m back on both sides, booms out away from the road, two raised; drawn in a far
+// chunk with the low-fog material (k 13, as the old backdrop's cranes were) so they stand up through the docks' fog as dark steel with their
+// red lamps on the apex and the boom tip and the cold floods under the boom. No road, lot or building moves
+function dockCranes(){
+ const C=FAR(3860,4500),list=[[3992,1,74,0,0],[4072,1,96,1,1],[4290,1,82,0,2],[4086,-1,88,0,3],[4170,-1,104,1,4]];
+ for(const [s0,e,x0,up,i] of list){cur=C;curS=s0;ZR=height(s0);
+  const p=at(s0,e*x0,-2),q_=at(s0,e*(x0+10),-2),u=unit([q_[0]-p[0],q_[1]-p[1],0]),v=[-u[1],u[0],0],h=48,Q=(a,b,z)=>add(p,add(add(mul(u,a),mul(v,b)),[0,0,z]));
+  const k=i%2?[.07,.11,.2]:[.2,.12,.09],beam=(A,B,r_)=>post(A,B,r_,k,4,r_,13);
+  for(const a of [-9,9])for(const b of [-8,8])beam(Q(a,b,0),Q(a,b,h*.62),.8);
+  for(const b of [-8,8]){beam(Q(-9,b,h*.3),Q(9,b,h*.3),.7);beam(Q(-9,b,h*.62),Q(9,b,h*.62),.8);beam(Q(-9,b,h*.3),Q(9,b,h*.62),.4)}
+  for(const a of [-9,9])beam(Q(a,-8,h*.62),Q(a,8,h*.62),.7);
+  const tip=up?Q(18,0,h*1.62):Q(52,0,h*.66);
+  for(const b of [-3,3]){beam(Q(-22,b,h*.66),Q(0,b,h*.66),.9);beam(Q(0,b,h*.66),up?Q(18,b,h*1.62):Q(52,b,h*.66),.9);beam(Q(0,b,h*.66),Q(0,b,h),.7);beam(Q(0,b,h),up?Q(16,b,h*1.5):Q(40,b,h*.68),.25);beam(Q(0,b,h),Q(-20,b,h*.68),.25)}
+  if(PASS){const m=[.3,.31,.32];for(const [a0,a1] of [[-22,-12]]){const B=(a,b,z)=>Q(a,b,z);q(B(a0,-3.5,h*.66+4.5),B(a1,-3.5,h*.66+4.5),B(a1,-3.5,h*.66+.8),B(a0,-3.5,h*.66+.8),m,13);q(B(a1,3.5,h*.66+4.5),B(a0,3.5,h*.66+4.5),B(a0,3.5,h*.66+.8),B(a1,3.5,h*.66+.8),m,13);q(B(a0,-3.5,h*.66+4.5),B(a0,3.5,h*.66+4.5),B(a1,3.5,h*.66+4.5),B(a1,-3.5,h*.66+4.5),mul(m,.8),13)}}
+  for(const [g,c_,r_] of [[Q(0,0,h+1),[1,.12,.07],3.4],[tip,[1,.12,.07],3.4],[Q(-22,0,h*.66+5),[1,.12,.07],2.6]]){glowX(g,1,mul(c_,1.4));light(g,c_,r_,{glowOnly:1})}
+  if(!up)for(const a of [14,30,46]){const g=Q(a,0,h*.63);glowX(g,.9,[1.3,1.25,1.15]);light(g,[.8,.9,1],2.6,{glowOnly:1})}
+  for(const a of [-9,9]){const g=Q(a,0,h*.6);glowX(g,.8,[1.4,1.2,.8]);light(g,[1,.85,.55],2.2,{glowOnly:1})}}
+ setS(4300)
 }
 // the ground behind this road's own houses, so no gap shows below them (Keep Up's city has its own elsewhere)
 function sideGround(){

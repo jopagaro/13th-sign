@@ -73,18 +73,21 @@ function paintLand(){const W=LW,H=LH,EYE=441.6,c=document.createElement('canvas'
   kAt=(X,Y)=>{const i=((X+HALF)/CELL)|0,j=((HALF-Y)/CELL)|0;if(i<0||j<0||i>=N||j>=N)return X>6500||Y<-20000&&X>-2500?1:0;return KIND[j*N+i]};
  // ----- march out along every column: each step that rises above what is already drawn paints the rows between -----
  const img=x.createImageData(W,H),P=img.data,NS=560,R0=36,KR=Math.log(90000/R0)/NS,HOR=new Uint16Array(W*NS);
- const hz=[8,10,18],haze=(u,f)=>{const az=u/W*2*PI,cg=Math.exp(-((((az-5.23+3*PI)%(2*PI)-PI)/.45)**2));return [mix(hz[0],17+16*cg,f),mix(hz[1],21+9*cg,f),mix(hz[2],34+3*cg,f)]};
- const COL=[null,[7,9,9],[4,7,6],[9,9,12]];
+ const hz=[10,12,21],haze=(u,f)=>{const az=u/W*2*PI,cg=Math.exp(-((((az-5.23+3*PI)%(2*PI)-PI)/.45)**2));return [mix(hz[0],17+16*cg,f),mix(hz[1],21+9*cg,f),mix(hz[2],34+3*cg,f)]};
+ const COL=[null,[10,12,11],[5,8,7],[11,11,14]];   // visual-places: a little lighter (was 7,9,9 / 4,7,6 / 9,9,12), so the ridges read against each other
  // a little value noise for the land's patches (chaparral, oak, the redwoods' crowns), and the light on it: the sky from above, the city's glow from the south-east
  const hsh=(i,j)=>{const t=Math.sin(i*127.1+j*311.7)*43758.5453;return t-Math.floor(t)},vno=(X,Y)=>{const i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j,a=hsh(i,j),b=hsh(i+1,j),c_=hsh(i,j+1),d=hsh(i+1,j+1),uu=u*u*(3-2*u),vv=v*v*(3-2*v);return mix(mix(a,b,uu),mix(c_,d,uu),vv)};
  const CG=[cos(-1.05),sin(-1.05)];
  for(let u=0;u<W;u++){const a=(u+.5)/W*2*PI,ca=cos(a),sa=sin(a);let top=H,lastE=1;
   for(let k=0;k<NS;k++){const d=R0*Math.exp(KR*k),X=ca*d,Y=sa*d,h=max(hAt(X,Y),0),e=Math.atan2(EYE-(h-d*d/12742000),d),v=e<=0?0:min(H,Math.ceil(sqrt(e/LANDDOWN)*H));
-   if(v<top){const kind=h<=0?0:kAt(X,Y),f=(1-Math.exp(-d/4200))*.92;let cl;
+   if(v<top){const kind=h<=0?0:kAt(X,Y),f=(1-Math.exp(-d/3000))*.92;let cl;
     if(kind===0){const gl_=Math.exp(-e/.035);const hh=haze(u,1);cl=[mix(3,hh[0]*1.1,gl_),mix(5,hh[1]*1.1,gl_),mix(10,hh[2]*1.15,gl_)]}
     else{const b=COL[kind],st=max(60,d*.01),gx=(hAt(X+st,Y)-h)/st,gy=(hAt(X,Y+st)-h)/st,nz=1/Math.sqrt(1+gx*gx+gy*gy),cgl=max(0,(-gx*CG[0]-gy*CG[1])*nz),
       tx=mix(.62+.5*vno(X/90,Y/90)+.25*vno(X/23,Y/23)-(kind===2?.25*vno(X/14,Y/14):0),1,smoothstep(2500,7000,d)),lit=(.35+.95*nz**3+.6*cgl)*tx;
      cl=[b[0]*lit+cgl*4,b[1]*lit+cgl*2.5,b[2]*lit+cgl*1.5]}
+    // visual-places (24 Dec): the fog already lying in the low valleys, lit from under by the city where it faces it, ragged at its edge
+    if(kind!==0){const vf=clamp((95-h)/80,0,1)*clamp((d-800)/1500,0,1)*(.3+.7*vno(X/650+3,Y/650+1)),gc=Math.exp(-((((a-5.23+3*PI)%(2*PI)-PI)/.7)**2));
+     cl=[mix(cl[0],19+18*gc,vf*.85),mix(cl[1],21+10*gc,vf*.85),mix(cl[2],30+5*gc,vf*.85)]}
     const hh=haze(u,f);cl=[mix(cl[0],hh[0],f),mix(cl[1],hh[1],f),mix(cl[2],hh[2],f)];
     for(let y=v;y<top;y++){const o=(y*W+u)*4;P[o]=cl[0];P[o+1]=cl[1];P[o+2]=cl[2];P[o+3]=255}top=v}
    lastE=e;HOR[u*NS+k]=top}
@@ -138,6 +141,10 @@ function paintLand(){const W=LW,H=LH,EYE=441.6,c=document.createElement('canvas'
  for(let i=0;i<70;i++){const X=-3600+r()*3400,Y=-2600+r()*3600;if(hAt(X,Y)<5||hypot(X,Y)<900||kAt(X,Y)===2)continue;lamp(X,Y,4,r()<.8?WARMW:SOD,.8,.4+.4*r())}
  for(let i=0;i<12;i++){const Y=M(0,560+r()*680)[1],X=M(140,0)[0]+r()*300;put(see(X,Y,max(hAt(X,Y),0)+2),r()<.5?WHITE:RED,.7,.6)}
  for(let i=0;i<14;i++){const t=i/13,X=mix(400,1050,t)+180*sin(t*9),Y=mix(-900,-2250,t);lamp(X,Y,6,SOD,.8,.55)}
+ // visual-places (24 Dec): the hamlets this side, in the valleys and on the lower slopes (a few dozen windows each, a lamp on the lane), and the lanes between them a car at a time
+ {const hm=[];for(let i=0,t=0;i<30&&t<4000;t++){const X=-5200+r()*9400,Y=-3200+r()*8600,h=hAt(X,Y);if(h<4||h>140||hypot(X,Y)<1100||kAt(X,Y)!==1)continue;hm.push([X,Y]);i++;
+   const n=10+r()*34|0,R_=50+r()*170;for(let j=0;j<n;j++){const a_=r()*2*PI,dd=R_*Math.sqrt(r()),x_=X+cos(a_)*dd,y_=Y+sin(a_)*dd;if(hAt(x_,y_)<2)continue;lamp(x_,y_,3+r()*4,r()<.72?WARMW:r()<.5?SOD:'190,205,255',1.05,.55+.45*r())}}
+  for(let i=0;i+1<hm.length;i+=2){const [A,B]=[hm[i],hm[i+1]],l=hypot(B[0]-A[0],B[1]-A[1]);if(l>3500)continue;for(let t=0;t<l;t+=260)if(r()<.5){const X=mix(A[0],B[0],t/l)+90*sin(t*.004),Y=mix(A[1],B[1],t/l)+90*cos(t*.003);lamp(X,Y,2,r()<.6?WHITE:RED,.6,.5)}}}
  // across the bay: the East Bay towns along the shore and up the hills, small and many
  for(let i=0;i<5200;i++){const X=M(1335,0)[0]+60+Math.pow(r(),1.8)*3800,Y=M(0,-300)[1]-r()*(M(0,-300)[1]-M(0,2600)[1]);const up=X-M(1335,0)[0];if(up>2600&&r()<.7)continue;lamp(X,Y,6,r()<.75?SOD:'230,235,255',.8,.35+.4*r()*(up<1500?1:.5),up<120?1:0)}
  // boats on the bay and the strait: a white masthead light, red or green at the side

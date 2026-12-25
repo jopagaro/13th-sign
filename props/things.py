@@ -80,7 +80,7 @@ FONT = {'0': '111101101101111', '1': '010110010010111', '2': '111001111100111', 
         'S': '111100111001111', 'I': '111010010010111', 'N': '101111111111101', 'L': '100100100100111', 'A': '010101111101101', 'R': '110101110101101',
         'E': '111100110100111', 'F': '111100110100100', 'O': '111101101101111', 'T': '111010010010010', 'P': '111101111100100', 'Y': '101101010010010',
         'M': '101111111101101', 'W': '101101111111101', 'K': '101110100110101', 'U': '101101101101111', 'V': '101101101101010', ' ': '000000000000000',
-        '.': '000000000000010', '-': '000000111000000', '+': '000010111010000'}
+        '.': '000000000000010', '-': '000000111000000', '+': '000010111010000', "'": '010010000000000', 'Z': '111001010100111'}
 def _flat(m, a, b, z0, z1, y, col, face):
     """one face-on rectangle (no sides): x from a to b, z from z0 to z1, on the plane y, seen from +y (face 1) or -y"""
     if face > 0: m.quad((a, y, z0), (b, y, z0), (b, y, z1), (a, y, z1), (0, 1, 0), col)
@@ -397,6 +397,30 @@ def cereal():
     m = M(); m.box(-.1, -.035, 0, .1, .035, .29, (214, 60, 40, 0)); m.box(-.08, .035, .16, .08, .037, .26, (250, 210, 60, 0))
     text(m, 'OATS', -.07, .245, .009, .0375, (160, 30, 30, 0)); return m
 
+def pizza_box():
+    """Adrian's large pizza (Friday 9:30, the Lodge Gate to North Hall's common room; visual-places): Tony's kraft box, the one already open on the
+    common-room table (dorm.js's lid picture). Lies flat; origin under its middle, the flap side +y, the print read from the flap side."""
+    KR, KR2, RD = (170, 140, 100, 0), (126, 96, 62, 0), (146, 32, 34, 0)
+    m = M(); w, h = .18, .046; m.box(-w, -w, 0, w, w, h, KR)
+    m.box(-w - .002, -w - .002, .031, w + .002, w + .002, .034, KR2)            # where the lid closes over the base
+    m.box(-.1, w, .008, .1, w + .003, .03, KR2)                                   # the flap's thumb notch
+    top = h + .0012
+    def on_top(f):                                                                # drawn upright facing +y as the cereal's print is, then tipped back onto the lid
+        t = M(); f(t)                                                             # (mirrored in x, as the yard draws it, and so wound the other way)
+        for p, n, c in t.V: m.V.append(((-p[0], -p[2], top), (0, 0, 1), c))
+        o = len(m.V) - len(t.V)
+        for i in range(0, len(t.I), 3): m.I += [o + t.I[i], o + t.I[i + 2], o + t.I[i + 1]]
+    def ring(t, r0, r1, cx, cz, col, seg=28):
+        for i in range(seg):
+            a0, a1 = 2 * pi * i / seg, 2 * pi * (i + 1) / seg
+            P = lambda r, a: (cx + r * cos(a), 0, cz + r * sin(a))
+            t.quad(P(r0, a0), P(r1, a0), P(r1, a1), P(r0, a1), (0, 1, 0), col)
+    on_top(lambda t: ring(t, .118, .128, 0, 0, RD))
+    on_top(lambda t: text(t, "TONY'S", -.0975, .046, .0085, 0, RD))
+    on_top(lambda t: text(t, 'PIZZA', -.0475, -.018, .005, 0, RD))
+    on_top(lambda t: ring(t, 0, .026, .12, -.12, (150, 116, 76, 0), 10))           # a grease spot coming through, by the corner
+    return m
+
 def bell():
     m = M(); m.tube((0, 0, 0), (0, 0, .25), .14, BRASS, 12, .07); return m
 
@@ -404,7 +428,7 @@ THINGS = {
     'radio': radio, 'radio_bag': radio_bag, 'oldkeys': oldkeys, 'oldkey': oldkey, 'tray': tray, 'pages': pages, 'note': note, 'envelope': envelope, 'clutch': clutch,
     'scarf': scarf, 'scarf_corner': scarf_corner, 'flashlight': flashlight, 'cassette': cassette, 'drainpipe': drainpipe, 'shoe_white': lambda: shoe(WHITE, (210, 206, 196, 0)),
     'loafers': loafers, 'eli_shoes': eli_shoes, 'pillow_lump': pillow_lump, 'hanger': hanger, 'ledger': ledger, 'notebook': notebook,
-    'pass': laminated_pass, 'pocketwatch': pocketwatch, 'crate': crate, 'bottle': bottle, 'cereal': cereal,
+    'pass': laminated_pass, 'pocketwatch': pocketwatch, 'crate': crate, 'bottle': bottle, 'cereal': cereal, 'pizza_box': pizza_box,
     'essay': lambda: sheet(14, 'PIGEON', ear=False), 'essay_ear': lambda: sheet(14, 'PIGEON', ear=True), 'sheet': lambda: sheet(12), 'chart': lambda: sheet(0, None, .12, .16, col=(30, 34, 60, 0)),
     'key_crab': lambda: keyring('crab', 1), 'key_bull': lambda: keyring('bull', 2), 'key_arrow': lambda: keyring('arrow', 1), 'key_m': lambda: keyring('m', None, 1),
     'key_mtail': lambda: keyring('mtail', None, 1), 'key': lambda: keyring('none', 0, 1), 'key_bike': lambda: keyring('none', 2, 1),

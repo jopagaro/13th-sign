@@ -128,7 +128,7 @@ ${SUN?' if(k!=6){frag=vec4(dayPerson(base,N,V,g,k,occ,w,cabin),1.);return;}\n':'
  // a broad soft sheen on leather and skin, a tight one on wet, lacquered and metal things
  vec3 h1=normalize(vec3(.58,.53,.56)),h2=normalize(vec3(-.52,-.63,.58));float sh=mix(5.,30.,g);
  vec3 s=vec3(1.,.74,.46)*pow(max(0.,dot(R,h1)),sh)+vec3(.55,.70,1.)*pow(max(0.,dot(R,h2)),sh);
- if(k==2){float a=dot(N,V);s*=.6+.8*dot(base,vec3(1.));col+=base*s*.55*occ;}
+ if(k==2){vec3 hs=vec3(.95,.86,.74)*pow(max(0.,dot(R,h1)),18.)+vec3(.55,.66,.86)*pow(max(0.,dot(R,h2)),18.);col+=(base*.6+.02)*hs*.36*occ*min(six>.5?light:light*cabin,vec3(1.2));}   // visual-places (24 Dec): a tight sheen as bright as the light on it (was broad, warm and unlit: Eli's hair went lighter at the wheel than on foot)
  else if(k!=6)col+=s*(g*g*.42+g*.07)*occ*(k==1?vec3(.55):vec3(1.))*(six>.5?light:cabin)+edge*g*vec3(.20,.24,.34)*occ;
  if(k>=4){
   vec2 st=vec2(atan(R.x,R.y)*.3183+.5,clamp(.477-R.z*.48,.01,.98));

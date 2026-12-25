@@ -114,12 +114,13 @@ function rideStep(p,h){const R=p.ride;if(R.until&&!R.until())h=0;R.t+=h;const q=
 // ----- the cars at the kerb: the other guests' -----
 // Tripp's car (the Regents' M6, the kit's silver V10 coupe as it is on the school page), Bianca's 2006 Maserati GranSport (the kit's front-engined
 // grand tourer, oval mouth and tan hide, in Blu Mediterraneo: MASPAINT, the same on ../scorpio/story.js), the headmaster's Jaguar (the racing-green
-// tourer). All at the north kerb, nose west, as the Porsche will stand
+// tourer). All at the north kerb, nose west on the map (a = 0, along Beaumont Street's metres). libra-build: the Porsche now stands nose east among
+// them (it came up Lantern Street: drive.js), in the space between the M6 and the Jaguar
 const MASPAINT=typeof paintFinish==='function'?paintFinish([.022,.042,.135],{flake:.55,size:1.6,pearl:[.07,.13,.34,.3],rims:'silver',chrome:true}):[.022,.042,.135];
 const CARS={
  tripp:{mesh:'v10',s:A.kerb+7.4,x:3.95,a:0,show:1},
  bianca:{mesh:'gransport',paint:MASPAINT,s:A.kerb+13.9,x:3.95,a:0,show:1},
- pembroke:{mesh:'jaguar',paint:[.03,.11,.06],s:A.kerb-7.3,x:3.95,a:0,show:1}};
+ pembroke:{mesh:'jaguar',paint:[.03,.11,.06],s:A.kerb-11,x:3.95,a:0,show:1}};   // libra-build: 11 m on (was 7.3): a space he can drive into nose first, and room for the turn at ten
 // Bianca's car carries a badge and the other tourer does not (badge.js): the headmaster's Jaguar is CARMESH.jaguar, the same kit car without it.
 function parkedInView(){const out=[],R=min(airAt(curS)[1],260);
  for(const k in CARS){const c=CARS[k];if(!c.show)continue;const m=CARMESH[c.mesh]||streetMesh(c.mesh);if(!m)continue;

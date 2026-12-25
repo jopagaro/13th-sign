@@ -1,6 +1,6 @@
 // ---------- shaders: what the wing's walls, its furniture and its people share ----------
 // Daylight indoors is measured once, at build time (bake.mjs): for points 30 cm apart, how much light arrives and mostly from where (gA, gB). The sun itself is live, through a shadow map of the building.
-const LIGHTS=`uniform vec3 sunD,sunC,chars[NC],gO,gS;uniform vec4 fogC,WN[NW],WQ[NW],morn;uniform float expo,doorK,libK;uniform highp sampler3D gA,gB;uniform highp sampler2DShadow sm;uniform mat4 smM;
+const LIGHTS=`uniform vec3 sunD,sunC,chars[NC],gO,gS;uniform vec4 fogC,WN[NW],WQ[NW],morn,eveC;uniform float expo,doorK,libK;uniform highp sampler3D gA,gB;uniform highp sampler2DShadow sm;uniform mat4 smM;
 // daylight that has gone round the building more often than the measurement follows, and the lanterns: nowhere in a school at half past three is black. The library (y < -4.36) has its own measured light
 const vec3 FILL=vec3(.31,.275,.225);
 // the Great Hall and the entrance hall (greathall.js, fix-school-2) have their own measured light, as the library has
@@ -35,7 +35,7 @@ vec3 airIn(vec3 e,vec3 w,vec3 lo,vec3 hi){vec3 d=w-e,id=1./mix(d,vec3(1e-5),less
 // ---- great hall (fix-school-2) ---- the same dusty air in the Great Hall, the library's mirror north of the tower
 // ---- athletic (fix-school-2): the Athletic Building's warm air, and its sunlit dust in the gym ----${athGLSL(1)}
 vec3 libAir(vec3 e,vec3 w){vec3 c=vec3(0.);if(w.y<-4.3||e.y<-4.3)c+=airIn(e,w,vec3(22.35,-19.6,.3),vec3(34.1,-4.4,7.98));if((w.y>4.38||e.y>4.38)&&min(w.z,e.z)<7.98)c+=airIn(e,w,vec3(22.35,4.4,.3),vec3(34.1,19.6,7.98));if(max(w.z,e.z)>13.2&&min(w.x,e.x)<26.3)c+=airIn(e,w,vec3(20.85,-2.7,13.3),vec3(26.25,2.7,17.95))*.9;return c;}          // clock room (fix-school-2): its dusty air
-vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*fogC.w);c=mix(c,fogC.rgb,f)+libAir(eye,w)+chapelAir(eye,w)+athAir(eye,w);c=1.-exp(-c*expo);return pow(c,vec3(.95));}`;
+vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*fogC.w);c=mix(c,fogC.rgb,f)+(libAir(eye,w)+chapelAir(eye,w)+athAir(eye,w))*(1.-.9*eveC.w);c=1.-exp(-c*expo);return pow(c,vec3(.95));}`;
 // the furniture's own shader takes its light from one function: there the sun is added to the daylight
 const LIGHTSF=LIGHTS+`
 vec3 lightsF(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=lights(w,N,V,sh,sp);float s=max(dot(N,sunD),0.);if(s>0.)s*=sunAt(w+N*.035)*pshade(w);sp+=sunC*s*.5*pow(max(dot(N,normalize(sunD+V)),0.),sh);return d*.95-vec3(.14,.12,.12)+sunC*s;}
@@ -63,13 +63,13 @@ ${CK_FRAG}
 void main(){
  if(chCut(w,eye))discard;                                                     // chapel (fix-school-2)
  vec3 V=normalize(eye-w),N=normalize(n);if(dot(V,N)<0.)N=-N;
- if(k==37&&(inChapel(w)||inLR(w))){frag=vec4(grade(inLR(w)?lrGlass(w,eye):chGlass(w),w,eye),1.);return;}         // chapel (fix-school-2): its stained glass; the Long Room's leaded panes
+ if(k==37&&(inChapel(w)||inLR(w))){frag=vec4(grade(inLR(w)?lrGlass(w,eye):chGlass(w),w,eye)*mix(1.,.1,eveC.w),1.);return;}         // chapel (fix-school-2): its stained glass; the Long Room's leaded panes
  ${CK_EARLY}
  ${ATH_GLASS}                                                              // athletic (fix-school-2): its steel windows
  if(k==37){vec3 r=-V;vec2 g=w.yz;r=normalize(r+vec3(0.,(vec2(vn(g*7.),vn(g*7.+7.))-.5)*.012));vec3 c=w.x<27.?outW(eye,r):outE(eye,r);c=mix(c,vec3(.8,.78,.7),.10+.10*fbm(g*3.));
   // leaded lights in the great window, plain sashes elsewhere
   if(w.x<21.5||w.y<-4.4&&w.x<22.3||w.y>4.4&&w.x<22.3){vec2 q=mat2(.7071,.7071,-.7071,.7071)*g/.19;vec2 f=abs(fract(q)-.5);c*=1.-.72*smoothstep(.455,.485,max(f.x,f.y));}
-  c+=shaft(eye,w)*.4;frag=vec4(c,1.);return;}
+  c+=shaft(eye,w)*.4;c=mix(c,c*eveC.rgb+vec3(.004,.006,.014),eveC.w);frag=vec4(c,1.);return;}   // visual-places (24 Dec): eveC, the evening by Play13's clock (../evening.js): the glass goes dark blue, then black
  bool lib=w.y<-3.82;float fz=lib?(w.x>31.3&&w.z>3.85?3.9:.3):w.z>7.6?8.1:.3,hz=w.z-fz,al=abs(N.x)>.5?w.y:w.x;int room=lib?2:w.y>4.38&&w.z<7.99&&w.x>22.38?3:w.x>28.42&&w.z<4.1&&abs(w.y)<4.25?4:w.y>3.82||w.x>29.2?1:0;vec3 base=vec3(.5);float gloss=0.,sh=24.,rf=0.,rr=.03;vec3 emit=vec3(0.);
  if(k==5){base=vec3(.62,.44,.16);gloss=1.1;sh=30.;}
  else if(k==7){base=vec3(.80,.77,.70)*(.95+.07*fbm(w.xy*2.));}
@@ -134,5 +134,5 @@ void main(){
  vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 col=base*(d*ao+sunC*sn)+sp*gloss*ao+emit+sunC*sn*gloss*.5*pow(max(dot(N,normalize(sunD+V)),0.),sh);
  // polished stone and oak hold a dim picture of the windows
  if(rf>0.){vec3 R=reflect(-V,N);for(int i=0;i<NW;i++){float t=(WN[i].x-w.x)/R.x;if(t<.02||int(WQ[i].w+.5)!=room)continue;vec3 q=w+R*t;float b=.02+t*rr*2.;vec2 m=smoothstep(vec2(-b),vec2(b),vec2(WN[i].z-abs(q.y-WN[i].y),min(q.z-WN[i].w,WQ[i].x-q.z)));
-   col+=(WN[i].x<26.?mix(vec3(1.25,1.1,.85),vec3(.95,1.,1.05),morn.w):vec3(.75,.85,1.))*WQ[i].z*m.x*m.y*rf*(.045+.955*pow(1.-max(dot(N,V),0.),4.))*ao;}}
+   col+=(WN[i].x<26.?mix(vec3(1.25,1.1,.85),vec3(.95,1.,1.05),morn.w):vec3(.75,.85,1.))*WQ[i].z*(1.-.88*eveC.w)*m.x*m.y*rf*(.045+.955*pow(1.-max(dot(N,V),0.),4.))*ao;}}
  col+=inChapel(w)||inLR(w)||inAth(w)?vec3(0.):shaft(eye,w);frag=vec4(grade(col,w,eye),1.);}`);

@@ -20,7 +20,10 @@ function farmland(){const R={at:at0,heading:heading0,ground};if(typeof RURAL==='
    RURAL.outcrop(R,p[0],p[1],1.0+RURAL.h1(i,83)*2.2);if(i%4===3)K.put()}
   for(let i=0;i<10;i++){const s=2650+RURAL.h1(i,84)*330,x=-(14+RURAL.h1(i,85)*40),p=at0(s,x);if(kept(s,x))continue;const z=ground(p[0],p[1]);if(z<1||z>height0(s)-1)continue;RURAL.outcrop(R,p[0],p[1],.8+RURAL.h1(i,86)*1.6)}
   K.put();
-  RURAL.oaks(R,3000,4350,1,18,150,{step:10,lone:.03,fold:.85,ok:(s,x)=>!kept(s,x)&&!(s>3420&&s<3520&&x<80)});K.put();
+  // road-props 24 Dec: the scan is in Saturday's metres from its own line, but below Gull Point the road doubles back past these folds, and oaks stood
+  // with their crowns over it (race 2078-2096). Skip any oak within 15 m of the road's middle anywhere; done at the planting, so the scan's draws don't change
+  {const clr=TREES.roadClear(-20,4520,15),L=TREES.liveOak,V=TREES.valleyOak;TREES.liveOak=(x,y,z,r)=>{if(!clr(x,y))L(x,y,z,r)};TREES.valleyOak=(x,y,z,r)=>{if(!clr(x,y))V(x,y,z,r)};
+   RURAL.oaks(R,3000,4350,1,18,150,{step:10,lone:.03,fold:.85,ok:(s,x)=>!kept(s,x)&&!(s>3420&&s<3520&&x<80)});TREES.liveOak=L;TREES.valleyOak=V}K.put();
   {const a=at0(3300,26),b=at0(3326,160);RURAL.windbreak(R,[[a[0],a[1]],[b[0],b[1]]],{h:16,cypress:1,every:5.5});K.put()}
   {const a=at0(3640,44),b=at0(3720,52),c=at0(3800,47);RURAL.windbreak(R,[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],{h:25,every:7.5});K.put()}
  })}

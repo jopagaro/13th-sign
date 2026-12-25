@@ -55,7 +55,9 @@ const CROSS=[6880,7180,7310,7440,7570,7890,8010,8130,8250,8745,9030,9160],crossA
 const AIR=[[0,150,.083,.108,.176],[1130,160,.083,.108,.176],[1200,300,.083,.108,.18],[1330,300,.083,.108,.18],[1390,170,.075,.1,.165],[1780,170,.075,.1,.165],[1860,300,.083,.108,.18],[1960,220,.083,.108,.18],[2110,300,.083,.108,.18],[2300,300,.083,.108,.18],[2420,280,.083,.108,.18],[2600,200,.075,.1,.165],[2700,150,.07,.095,.155],[3200,170,.07,.095,.155],[3380,360,.078,.1,.17],[3600,400,.078,.1,.17],[3650,420,.12,.08,.05],[4130,420,.12,.08,.05],[4165,320,.078,.1,.17],[4260,320,.078,.1,.17],[4300,420,.085,.085,.085],[4600,460,.085,.085,.09],[4650,900,.085,.098,.16],[4735,1100,.087,.101,.17],[4900,1500,.087,.101,.17],[6000,1500,.09,.1,.168],[6300,900,.1,.1,.16],[6800,520,.112,.1,.145],[9999,520,.112,.1,.145]];
 function airAt(s){if(s>A.turn&&!LINE)s=A.turn+25;let i=0;while(i<AIR.length-2&&s>AIR[i+1][0])i++;const a=AIR[i],b=AIR[i+1],q=clamp((s-a[0])/(b[0]-a[0]));return a.map((v,j)=>mix(v,b[j],q))}
 const shoreY=x=>4868;
-// Keep Up's oncoming cars on the pass and in the tunnels, each met on an open stretch (../keep-up/route.js MEET); none in Beaumont Street
+// Keep Up's oncoming cars on the pass and in the tunnels, each met on an open stretch (../keep-up/route.js MEET); none in Beaumont Street.
+// libra-build: the traffic now runs on over the bridge and down into downtown (to 6820, short of the Vallejo crossroads); what goes his way and
+// reaches the crossroads goes straight on along Keep Up's road while he turns left (story.js offTraffic), never taken away in sight
 const MEET=[[1550,-3.5],[2225,-3.5],[3070,-3.5],[3470,-3.5],[3560,-3.5],[4080,-3.5]];
 const ROUTE={id:'libra',title:'LIBRA',place:'Redwood Academy',region:'NORTHERN CALIFORNIA    /    OCTOBER 2006',when:'S A T U R D A Y   7 : 2 5   P M',length:finish,mode:'race',sky:'night',
  opponents:[],people:true,rider:false,corner:640,stop:finish+6,air:s=>airAt(s),sight:60,startX:1.9,dest:'13 Beaumont Street',
@@ -65,5 +67,6 @@ const ROUTE={id:'libra',title:'LIBRA',place:'Redwood Academy',region:'NORTHERN C
  // The Piazza in Little Italy on the 10 PM race (../shared/quarters.js): five of the pavement folk at the cafe tables and strolling, and the kit scooter (cars/src/vespa.py).
  // For 10 PM (steps.js): Bianca at the wheel, the headmaster (w_pemtux) in black tie as at dinner and Tripp in it without his coat (w_trippshirt) (castkit/race.py), on the steps, Scarlett's two MV Agustas (996) at Orpheus
  cars:[{driver:'elitux'},{mesh:'v10'},{mesh:'tourer'},{mesh:'gransport'},{driver:'biancanight'},{mesh:'996'},{mesh:'vespa'}],walkers:[{driver:'x_eli'},{driver:'valet'},{driver:'l_bianca'},{driver:'w_pemtux'},{driver:'w_trippshirt'},{driver:'f_m3'},{driver:'f_w2'},{driver:'f_m6'},{driver:'f_w1'},{driver:'f_w3'}],
- half:s=>s<4740?4.61:s<A.turn?mix(4.61,6.35,sm(4760,4870,s)):s<A.turn+60?mix(6.35,3.7,sm(A.turn+28,A.turn+60,s)):s<A.street+10?3.7:mix(3.7,1.85,sm(A.street+10,A.street+60,s)),
- traffic:{density:.8,lanes:[[-2.38,-1],[2.38,1]],speed:[15,20],from:500,to:4700,kinds:['saloon','offroad','saloon','taxi','offroad'],meet:MEET}};
+ // libra-build (24 Dec): on the drive to dinner (story.js useDrive: LINE is drive.js's DRV.L) the drive line's own widths
+ half:s=>typeof DRV!=='undefined'&&LINE===DRV.L?DRV.half(s):s<4740?4.61:s<A.turn?mix(4.61,6.35,sm(4760,4870,s)):s<A.turn+60?mix(6.35,3.7,sm(A.turn+28,A.turn+60,s)):s<A.street+10?3.7:mix(3.7,1.85,sm(A.street+10,A.street+60,s)),
+ traffic:{density:.8,lanes:[[-2.38,-1],[2.38,1]],speed:[15,20],from:500,to:6820,kinds:['saloon','offroad','saloon','taxi','offroad'],meet:MEET}};

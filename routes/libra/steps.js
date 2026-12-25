@@ -103,7 +103,7 @@ function ring10(){try{if(!audio||muted)return;const t=audio.currentTime,f=audio.
 function hush(){const I=D10.idle;if(!I)return;D10.idle=null;try{const t=audio.currentTime;I.g.gain.setTargetAtTime(0,t,.3);I.o.stop(t+1.5);I.o2.stop(t+1.5)}catch(e){}}
 
 // ----- libra-steps -----
-// the first picture: from the street beside the Porsche's tail, the steps and the open front door
+// the first picture: from the street beside the Porsche's nose (he parked it facing east, libra-build 24 Dec), the steps and the open front door
 const DOORSHOT=()=>({pos:at(A.house-4.6,1.25,1.62),look:at(A.house+.15,ST.door,1.8),f:40});
 async function steps(){
  const S=STORY&&STORY.S,e=W.eli,pm=W.pem;D10.ph='steps';W.ph='walk';W.busy=true;
@@ -122,10 +122,10 @@ async function steps(){
 async function tripp(){
  const S=STORY&&STORY.S,e=W.eli,t=W.tripp,pm=W.pem,c=carOf2(),st=carPt(c,...INOUT.e911.stand);D10.ph='tripp';W.busy=true;objective(null);
  Object.assign(e,{auto:1,ghost:1,aim:null,look:null});
- // round the nearer end of the car to its driver's door, on the street side
- const end=e.s>c.s?c.s+3.0:c.s-3.0;walkTo(e,e.x>2.4?[[end,max(e.x,4.6)],[end,2.55],st]:[st],PI/2);
+ // libra-build: he parked it facing east, so its driver's door is on the kerb: from the steps straight to it; from the street, round the nearer end
+ const end=e.s>c.s?c.s+3.0:c.s-3.0,kerbSide=st[1]>c.x;walkTo(e,(e.x>2.4)===kerbSide?[st]:[[end,e.x],[end,kerbSide?5.6:2.55],st],kerbSide?-PI/2:PI/2);
  await wait(600);Object.assign(t,{s:A.house+.3,x:ST.door+1.0,a:-PI/2,hide:0,ghost:1,go:null,look:null,aim:null});t.w={stand:1};DOOR.to=1;
- await until(()=>DOOR.q>.6,3000);walkTo(t,[[A.house+.2,ST.door-.45],[A.house,8.45],[A.house-.5,6.7],[A.kerb-.35,5.45]],e);
+ await until(()=>DOOR.q>.6,3000);walkTo(t,[[A.house+.2,ST.door-.45],[A.house,8.45],[A.house-.5,6.7],...(kerbSide?[[A.kerb-3.2,5.75]]:[[A.kerb-.35,5.45]])],e);   // kerb side: by the Porsche's nose, on the pavement
  await until(()=>t.x<8.4,7000);DOOR.to=0;await until(()=>!t.go&&!e.go,14000);e.aim=t;e.look=t;t.aim=e;t.look=e;await wait(500);
  W.camFrom={...W.lastCam};W.blend=0;
  await talk10('sat-steps-tripp',{with:['ELI','TRIPP','PEMBROKE'],cue(k){
@@ -139,6 +139,9 @@ async function tripp(){
  await wait(500);if(S)S.goal();pre()}
 
 // ----- libra-race: out of the kerb and up the street, side by side facing east -----
+// libra-build (24 Dec): he parks the Porsche himself on the drive to dinner, facing the other way (story.js kerbPose: the flags libra.park.*); so at
+// ten it turns round in the street: out of the space and along to where both kerbs are clear, a three-point turn there on the 911's own lock
+// (CARPATH.threePoint: forward to the right across the street, back, forward away), and then up the street past the house to the line like before
 // motion-cars: road10()/drive10() (a trail's speeds, and a car moved along it) gave way to routes/shared/carpath.js
 const ARC=(cs,cx,R,a0,a1,n=9,dir=1)=>{const o=[];for(let i=1;i<n;i++){const t=mix(a0,a1,i/n);o.push([cs+dir*R*sin(t),cx+R*cos(t)])}return o};
 function pre(){
@@ -151,8 +154,19 @@ function pre(){
  // motion-cars: both cars driven as cars (routes/shared/carpath.js): he backs the 1.5 m, stops, and leaves the kerb on two arcs of the 911's own
  // lock (5.6 m: out 35 degrees, then straight beside the M6), not a line no car could steer; heading only from where it rolls, front wheels
  // steered from the bend, wheels rolled by the distance, the speed eased; up the street to the line facing east, where both stop
- const k0=A.kerb-1.5,R=5.6,ph=Math.acos(1-2.02/(2*R)),o1=CARPATH.arc(k0,3.92,0,R,ph,-1),m1=o1[o1.length-1],o2=CARPATH.arc(m1[0],m1[1],-ph,R,ph,1);
- D10.me={pts:[[k0,3.92],...o1,...o2,[A.kerb+12,1.85],[A.kerb+19,2.2],[A.house+30,2.3],[G-9,2.3],[G,2.3]],wait:2.4,M:null};
+ const [ks,kx,ka]=kerbPose(),from={s:ks,x:kx,a:ka};let legs;
+ if(abs(wrap(ka))>PI/2){
+  // out of the space to the right, round the Jaguar (A.kerb-11, on this kerb) and past the SUV on the far one (A.kerb-6.5), along to the stretch
+  // where both kerbs are clear (A.kerb-13.5 to -28), the three-point turn there across the whole street, then back past the house to the line.
+  // Planned against the parked cars with the 911's own lock (5.6 m); no corner comes within 15 cm of a car
+  const R=5.6,K=A.kerb,X1=1.6,ph=Math.acos(clamp(1-(kx-X1)/(2*R),-1,1)),o1=CARPATH.arc(ks,kx,ka,R,ph,1),m1=o1[o1.length-1],o2=CARPATH.arc(m1[0],m1[1],ka+ph,R,ph,-1);
+  const T0={s:K-18.5,x:3.0,a:PI};
+  legs=[{pts:[[ks,kx],...o1,...o2,[K-13.8,X1+.1],[K-16.3,2.5],[T0.s,T0.x]],from:false,top:4,lat:2.2,end:PI,pause:.45},...CARPATH.threePoint(T0,{side:1,R,p1:1.4,p2:.8,out:2})];
+  Object.assign(legs[1],{top:2.8,lat:2,pause:.45});Object.assign(legs[2],{top:1.9,pause:.45});
+  const L3=legs[3];L3.pts.push([K-8,1.5],[K,1.4],[K+10,1.45],[K+19,2.0],[A.house+30,2.3],[G-9,2.3],[G,2.3]);Object.assign(L3,{top:9,lat:3.0,brake:2.8,acc:2.4,end:0})}
+ else{const k0=ks-1.5,R=5.6,ph=Math.acos(1-2.02/(2*R)),o1=CARPATH.arc(k0,kx,0,R,ph,-1),m1=o1[o1.length-1],o2=CARPATH.arc(m1[0],m1[1],-ph,R,ph,1);   // the old way, nose east
+  legs=[{pts:[[ks,kx],[k0,kx]],back:true,end:0,top:.75,brake:.8,acc:.8,from:false,pause:.4},{pts:[[k0,kx],...o1,...o2,[A.kerb+12,1.85],[A.kerb+19,2.2],[A.house+30,2.3],[G-9,2.3],[G,2.3]],top:9,lat:3.0,brake:2.8,acc:2.4,end:0,from:false}]}
+ D10.me={legs,from,wait:2.4,M:null};
  const c=CARS.bianca;D10.her={M:CARPATH.manoeuvre([{pts:[[c.s,c.x],[c.s+4.5,3.3],[c.s+11,2.45],[A.house+30,.2],[G-8,-2.2],[G,-2.3]],top:9,lat:3.0,brake:2.8,acc:2.2,end:0}],{s:c.s,x:c.x,a:c.a||0,v:0,odo:c.s},{holdBrake:.8})};
  D10.preT=0;D10.ch=null}
 function preStep(h){
@@ -161,10 +175,10 @@ function preStep(h){
  // fix-clipping: round the U-turn he keeps a car's length and a half behind her (he caught her on the arc and drove into her)
  const M=me.M;
  if(M&&!H.done){const p=at(r.s,r.x),q=at(c.s,c.x),dx=q[0]-p[0],dy=q[1]-p[1],d=hypot(dx,dy),hh=heading(r.s)+(r.yaw||0);M.cap=d<12&&dx*sin(hh)+dy*cos(hh)>.3*d?max(0,(d-6.8)*1.6):null}else if(M)M.cap=null;
- // motion-cars: back 1.5 m off the M6's tail (from half a second in), a breath on the brakes, then out of the kerb and away
- if(!M&&D10.preT>.5){me.M=CARPATH.manoeuvre([{pts:[[A.kerb,3.92],[A.kerb-1.5,3.92]],back:true,end:0,top:.75,brake:.8,acc:.8,from:false,pause:max(.4,me.wait-2.3)},{pts:me.pts,top:9,lat:3.0,brake:2.8,acc:2.4,end:0,from:false}],{s:A.kerb,x:3.92,a:0,v:0,odo:r.s},{holdBrake:.8})}
+ // motion-cars / libra-build: from half a second in, the pull-out pre() planned (the three-point turn when he parked facing east), on the brakes between legs
+ if(!M&&D10.preT>.5){me.M=CARPATH.manoeuvre(me.legs,{...me.from,v:0,odo:r.s},{holdBrake:.8})}
  if(me.M){const N=me.M;CARPATH.step(N,h);Object.assign(r,{s:N.s,x:N.x,yaw:N.a,v:N.v,vel:N.v*sin(N.a),turn:N.steer,roll:0,skid:0,brake:N.brake,rpm:880+N.v*140,end:0});CARPATH.wheels(N.odo);me.done=N.done}   // motion-cars: vel, its sideways speed (fx.js reads vel against yaw as a slide and turned the wheels into it)
- else Object.assign(r,{s:A.kerb,x:3.92,yaw:0,v:0,rpm:880,end:0,brake:1});
+ else Object.assign(r,{s:me.from.s,x:me.from.x,yaw:me.from.a,v:0,rpm:880,end:0,brake:1});
  her.done=H.done;
  if(me.done&&her.done&&!D10.go){D10.go=W.t}
  if(D10.go&&W.t-D10.go>.6&&D10.ph==='pre'){CARPATH.wheels(null);startRace10()}}

@@ -18,6 +18,7 @@ function blocks(){
  for(const m of G.bench)BLOCK.push(m);
  for(const m of G.props||[])BLOCK.push(m);if(G.boats)BLOCK.push(G.boats);
  for(const [s,x] of G.machines)b(s,x,.45,1.05);
+ if(typeof VSSY==='object')for(const [s,x,ds,dx] of VSSY.box)b(s,x,ds,dx);   // visual-sat-sun: the quay's gear and the poles (vss-yard.js)
  for(const c of G.crates)b(c[0],c[1],.42,.42);
  b(G.lift[0]+1.6,G.lift[1],.25,.25);b(G.lift[0]-1.6,G.lift[1],.25,.25);   // the lift's posts, either side of the car
  for(const k in CARS){const c=CARS[k];if(c.show&&c.lot&&!c.z)carBlock(b,c.s,c.x,c.a||0,2.3,1.0)}         // fix-clipping: turned with the car (../shared/carblock.js)

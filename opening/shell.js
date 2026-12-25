@@ -24,7 +24,7 @@ function makeScene(name,data,extra={}){
   // Eli is drawn solid, or part way faded over the picture of him the scene behind has already drawn (as he passes through a doorway)
   drawHero(gl,count,a=env.hero,draw){const go=draw||(()=>gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0));if(a>=.999){go();return}
    gl.colorMask(false,false,false,false);go();gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendColor(0,0,0,a);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);const f=gl.getParameter(gl.DEPTH_FUNC);gl.depthFunc(gl.LEQUAL);go();gl.depthFunc(f);gl.disable(gl.BLEND)},
-  inC(x,y,z){for(const d of env.open){if(d.shut)continue;const [s,t]=d.local(env,x,y),r=d.half-.1;if(s>-1&&s<1&&Math.abs(t)>r-.12)continue;const q=env===d.a.env?d.a:d.b;if(Math.abs(t)<r&&z-(q.z||0)<d.top-.04&&s>-.8&&s<.8)return true;if(s>.3){const o=d.other(env),[X,Y,Z]=d.map(env,[x,y,z]);if(o.scene.inC0(X,Y,Z))return true}}return false},
+  inC(x,y,z){for(const d of env.open){if(d.shut)continue;const [s,t]=d.local(env,x,y),r=d.half-.1;if(s>-1&&s<1&&Math.abs(t)>r-.12)continue;const q=env===d.a.env?d.a:d.b,np=d.noPeek===env;if(Math.abs(t)<r&&z-(q.z||0)<d.top-.04&&s>-.8&&s<(np?-.05:.8))return true;if(s>.3&&!np){const o=d.other(env),[X,Y,Z]=d.map(env,[x,y,z]);if(o.scene.inC0(X,Y,Z))return true}}return false},
   // the swinging leaves this scene shows
   leaves:[],drawLeaves(){const e=env.eye;for(const l of env.leaves)if(!(e&&l.turned!==undefined&&l.a>.01&&l.a<.99&&Math.hypot(e[0]-l.hinge[0],e[1]-l.hinge[1])<1.15))l.draw()},
   behind:false,rect:null,
@@ -66,7 +66,7 @@ function shadowOf(d,from){const to=d.other(from),p=from.scene.player,q=to.scene.
 function hudTo(from,to){for(const n in scenes){const h=scenes[n].host.style;if(scenes[n]===to)continue;h.transition='opacity .16s';h.opacity=0}const h=to.host.style;h.transition='opacity .35s .16s';h.opacity=1}
 function cross(d,from){if(window.People)People.cross(d,from);const to=d.other(from),A=from.scene,B=to.scene;shadowOf(d,from);const was=eyeOf(from);const C=A.cam,[cx,cy,cz]=d.map(from,[C.camX,C.camY,C.camZ??A.player.z]);
  B.cam={camX:cx,camY:cy,camZ:cz,camYaw:C.camYaw+d.turn(from),camPitch:C.camPitch,camD:C.camD,fovK:C.fovK,camDrop:C.camDrop||0,since:C.since};
- for(const k in A.keys){B.keys[k]=A.keys[k]}for(const k in A.keys)A.keys[k]=0;B.dragging=A.dragging;A.dragging=false;active=to;{const E=d.map(from,was.eye),T=d.map(from,was.at),n=camOf(to);drift={k:1,e:E.map((v,i)=>v-n.eye[i]),a:T.map((v,i)=>v-n.at[i]),f:was.fov-n.fov}}hudTo(from,to);A.left&&A.left(d);B.arrived&&B.arrived(d);director.crossed(d,from,to)}
+ for(const k in A.keys){B.keys[k]=A.keys[k]}for(const k in A.keys)A.keys[k]=0;B.dragging=A.dragging;A.dragging=false;active=to;if(d.noPeek===to)drift=null;else{const E=d.map(from,was.eye),T=d.map(from,was.at),n=camOf(to);drift={k:1,e:E.map((v,i)=>v-n.eye[i]),a:T.map((v,i)=>v-n.at[i]),f:was.fov-n.fov}}hudTo(from,to);A.left&&A.left(d);B.arrived&&B.arrived(d);director.crossed(d,from,to)}
 
 // ---------- doors that swing ----------
 // verts: the leaf as the scene's own triangles (9 numbers each: place, normal, uv, material), drawn shut. hinge: x, y. open: the angle (radians, signed) it swings to.
@@ -113,6 +113,8 @@ let drift=null;const CUT=env=>env.name==='yard';
 const under=(env,c)=>{for(const d of env.open){const [s,t]=d.local(env,c.eye[0],c.eye[1]),q=env===d.a.env?d.a:d.b;if(Math.abs(t)<d.half+.5){const lid=(q.z||0)+d.top-.2+3*smooth(.55,1.5,Math.abs(s)),over=c.eye[2]-lid;if(over>0)return {eye:[c.eye[0],c.eye[1],lid],at:[c.at[0],c.at[1],c.at[2]-over*.5],fov:c.fov}}}return c};
 // where there is no room behind him the view widens instead, so he never fills the picture
 const camOf=env=>{const c=env.scene.camera();if(env.scene.free)return c;const n=under(env,c),p=env.scene.player,k=smooth(2.1,.9,Math.hypot(n.eye[0]-p.x,n.eye[1]-p.y));return k?{eye:n.eye,at:n.at,fov:n.fov+.3*k}:n};
+// a doorway with noPeek = a scene: from inside that scene the camera never looks back out through it (it stays this side of the door, and is not slid across it):
+// North Hall's green door and Whitcombe's back door (backstair/join.js), where the building outside is only a shell
 function eyeOf(env){const c=camOf(env);if(!drift||env.scene.free)return c;const k=drift.k*drift.k*(3-2*drift.k);return {eye:c.eye.map((v,i)=>v+drift.e[i]*k),at:c.at.map((v,i)=>v+drift.a[i]*k),fov:c.fov+drift.f*k}}
 // a scene he is about to see is drawn a few times beforehand into a corner that is painted over at once, so its first real picture is not a slow one
 function picture(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);size();active.eye=null;for(const n in scenes){const y=scenes[n];if(y.pre>0&&y!==active){y.pre--;y.over=false;y.hero=0;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,8,8);y.rect=[0,0,8,8];y.scene.drawWith(y.look||null);y.rect=null;gl.disable(gl.SCISSOR_TEST);y.hero=1;break}}
@@ -130,7 +132,7 @@ function glide(f){const env=active;if(env.scene.free){f();return}const a=eyeOf(e
 function step(dt){if(drift&&(drift.k-=dt/(drift.s||.55))<=0)drift=null;
  const A0=active,near=A0.open.length&&!A0.scene.free&&!$S.dialogue.active,e0=near&&eyeOf(A0);if(window.People&&People.tick)People.tick(dt);A0.scene.update(dt);
  // if the edge of a doorway makes the camera jump, it travels there in a third of a second instead
- if(near&&active===A0&&!A0.scene.free){const e1=eyeOf(A0),n=camOf(A0);if(Math.hypot(e1.eye[0]-e0.eye[0],e1.eye[1]-e0.eye[1],e1.eye[2]-e0.eye[2])>.35)drift={k:1,s:.36,e:e0.eye.map((v,i)=>v-n.eye[i]),a:e0.at.map((v,i)=>v-n.at[i]),f:e0.fov-n.fov}}
+ if(near&&active===A0&&!A0.scene.free&&!A0.open.some(d=>d.noPeek===A0)){const e1=eyeOf(A0),n=camOf(A0);if(Math.hypot(e1.eye[0]-e0.eye[0],e1.eye[1]-e0.eye[1],e1.eye[2]-e0.eye[2])>.35)drift={k:1,s:.36,e:e0.eye.map((v,i)=>v-n.eye[i]),a:e0.at.map((v,i)=>v-n.at[i]),f:e0.fov-n.fov}}
  for(const d of doorways)if(d.door)d.door.step(dt);
  for(const d of active.open){const o=d.other(active);o.scene.tick(dt);const p=active.scene.player,[s,t]=d.local(active,p.x,p.y);if(s>.12&&Math.abs(t)<d.half+.3){cross(d,active);break}
   // an open doorway is narrow: heading for it, he is eased to its middle instead of catching on the frame

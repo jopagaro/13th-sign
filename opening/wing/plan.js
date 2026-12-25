@@ -51,7 +51,7 @@ box(BX-.14,CY0-.13,ZC-.3,CX1,CY0+.13,ZC,13);box(BX-.02,CY0-.16,Z3,BX+.16,CY0+.02
 // the arch to the stairs: dressed stone, cut through a wall 0.8 m thick. The plaster over it is carried down to the curve
 {const c=(ARC[0]+ARC[1])/2,W=ARC[1]-ARC[0],zs=Z3+1.75;archWall('y',CY0,1,c,W,zs,zs+rise(W)+.001,CY0-TY,32,57);
  for(const s of [-1,1])px(c+s*W/2,-s,TY,CY0,Z3,zs,57);archRing('y',CY0,1,c,W,Z3,zs,.2,.07,57);archRing('y',CY0,1,c,W+.4,Z3,zs,.05,.11,57);archRing('y',TY,-1,c,W,Z3,zs,.2,.07,57)}
-shutDoor('y',CY1,-1,32.2,Z3,A.p11);shutDoor('y',BY,1,30.3,Z3,A.p10);shutDoor('y',BY,1,32.7,Z3,A.p9);
+shutDoor('y',CY1,-1,32.2,Z3,A.p11);shutDoor('y',BY,1,32.7,Z3,A.p9);   // visual-places: Room 10's door (30.3) is open now: room10.js
 // the way through to the next wing: a pair of glazed doors, shut
 for(const c of [5.325,6.075])shutDoor('x',CX1,-1,c,Z3,null,.75,2.3,1);
 // Room 12's frame and number; its leaf is a thing of its own (wing.js)
@@ -138,4 +138,5 @@ box(21.0,-.8,Z0,22.1,.8,Z0+.012,10);
 /*#chapel.js*/
 /*#longroom.js*/
 /*#athletic.js*/
+/*#room10.js*/
 const PICS=[['sculls',920,608],['scull2',700,549],['weed',381,471],['hawks',570,402],['hunt',758,287],['plums',387,453]];

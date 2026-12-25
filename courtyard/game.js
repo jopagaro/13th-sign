@@ -28,13 +28,20 @@ function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(
 function reachCar(){keys.use=0;$('tip').style.opacity=0;$('goal').textContent='';player.vx=player.vy=0;if(CAR){state='enter';free=null;CAR.getIn(player)}else state='leaving'}
 // scene hand-off: fade out, then Sign13's mission, or #next=<relative url>, or this scene's own end card
 function leave(){state='done';if(window.Sign13&&!testing&&Sign13.goal&&Sign13.goal())return;if(nextUrl&&!testing){location.href=nextUrl;return}$('end').style.opacity=1}
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
 function update(dt){clock+=dt;const p=player;
  // a text box, the phone or a fade is up: he stands still and the camera settles
  if(window.Sign13&&!testing&&Sign13.busy){p.vx=p.vy=p.v=0;keys.use=0;for(const c of chars)animate(c,dt);camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);return}
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=state==='play'&&sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  p.vx+=((m?sin(want)*top:0)-p.vx)*k;p.vy+=((m?cos(want)*top:0)-p.vy)*k;const ox=p.x,oy=p.y,inCar=CAR&&CAR.busy;if(!inCar){p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy)}

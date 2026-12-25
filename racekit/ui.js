@@ -305,7 +305,7 @@ function paint(t,S=r,view=cam,mode='play',video=false){
  let F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);
  if(t>=21&&!F.phone&&mode!=='menu')steamFX(F,S,t);   // r-drive: an engine that is too hot steams
  if(mode==='menu'){home();return}
- if(t<21){movie(t);if(!video&&t<RT.t0)txt(mobile?'TAP TO SKIP':'SPACE    Skip',1232,704,'bold 12px Arial','#e6dacbb8','right',1)}
+ if(t<21)movie(t);   // skip-race: the "ESC  Skip" corner is drawn by main.js skipHint(), for every scene that can be skipped
  if(t>=21&&!S.end){raceUI(S,t);if(S.splits&&!video)splitHUD(S,t)}
  countdown(t);
  if(typeof FEEL==='object')FEEL.hud(t,S,video);   // r-feel: callouts, slipstream, wrong way, photo finish, the finish banner

@@ -5,7 +5,7 @@
 // a: the way somebody faces against the road (0 up the hill, π/2 to the right). In the village the Crab Pot is on the left (x < 0), the harbour wall on the right.
 const NONE={I:{neck:[0,0,0]}};
 // how high the ground is over the road: the terrace and the pavements in the village, the lawns along the avenue level with it
-function zAt(s,x){if(s<80)return abs(x)<7.85?0:x<0?.15:.13;return 0}
+function zAt(s,x){if(s<80)return abs(x)<7.85?0:x<0?(typeof vssTerrace==='function'?vssTerrace(s,x):.15):.13;return 0}   // visual-sat-sun: on the Crab Pot's shell
 const BLOCK=[];                                     // [s0,s1,x0,x1] (x0 > x1): things that stand in the way of somebody walking
 function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]);

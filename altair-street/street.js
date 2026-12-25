@@ -19,6 +19,8 @@ function program(v,f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_
 // Road x -5.5 to 5.5 at z 0; pavements stand one kerb (0.15) higher; Altair's frontage is the plane x = FA, the far side x = FB.
 const RW=5.5,KH=.15,FA=10.5,FB=-9.5,DY=25.5,REC=1.6,DOOR=[FA+REC-.55,DY];
 const lamps=[],glows=[],VEH=[],BOXES=[];
+// the valets' ramp in the bank's side wall (activities-away, the valet run): new geography, off until the user says yes (Sign13Data.playFlags.valetRamp; #valetRamp=1 for pictures)
+const RAMP=(typeof Sign13Data==='object'&&!!Sign13Data&&!!Sign13Data.playFlags&&Sign13Data.playFlags.valetRamp===true)||/[#&?]valetRamp=1/.test(location.href);
 const SOD=[1,.6,.26],COOL=[.62,.76,1],BLUE=[.10,.28,1],WHITE=[1,.86,.66],NEON=[1,.13,.3],REDL=[1,.3,.12];
 const lamp=(p,i,c,g,sp=0,fl=0)=>{lamps.push({p,i,c:[...c],fl,sp});if(g)glows.push({p:g.p,r:g.r,c:(g.c||c).map(v=>v*(g.k||1))})};
 const glow=(p,r,c,k=1)=>glows.push({p,r,c:c.map(v=>v*k)});
@@ -175,7 +177,12 @@ function signal(x,y,z,dir,axis){const w=.19,d=.2;if(!axis){box(x-w,y-d*.5,z,x+w,
  const C0=50,C1=64,hs=[[51.3,53.3,1.1,4.3],[54.6,56.6,1.1,4.3],[57.9,59.9,1.1,4.3],[61.3,62.9,KH,3.4]];
  pierced('x',FA,-1,C0,C1,0,6.0,hs,40);for(const [a,b,z0,z1] of hs){const x=FA+.3;px(x,-1,a,b,z0,z1,46);py(a,1,FA,x,z0,z1,40);py(b,-1,FA,x,z0,z1,40);pz(z1,FA,a,x,b,40);if(z0>1)for(let y=a+.25;y<b;y+=.25)box(FA+.12,y-.012,z0,FA+.15,y+.012,z1,57);if(z0>1)B(0,.12,a-.1,b+.1,z0-.1,z0,21)}
  B(0,.1,C0,C1,KH,.8,21);B(0,.2,C0,C1,6.0,6.35,21);px(FA-.21,-1,52.6,61.4,6.02,6.33,8,TX.savings);px(FA,-1,C0,C1,6.35,24,38,F(3,3));B(0,.4,C0,C1+.4,24,24.7,21);
- pierced('y',C1,1,FA,FA+30,0,6.0,[[FA+2,FA+4,1.1,4.3],[FA+5.5,FA+7.5,1.1,4.3],[FA+9,FA+11,1.1,4.3]],40);for(const a of [FA+2,FA+5.5,FA+9])py(C1-.3,1,a,a+2,1.1,4.3,46);py(C1,1,FA,FA+30,6.0,24,38,F(4,3));pz(24.7,FA,C0,FA+30,C1,29);
+ pierced('y',C1,1,FA,FA+30,0,6.0,[[FA+2,FA+4,1.1,4.3],[FA+5.5,FA+7.5,1.1,4.3],[FA+9,FA+11,1.1,4.3],...(RAMP?[[FA+12.4,FA+17.2,0,3.2]]:[])],40);
+ // (activities-away, 24 Dec) the garage under the block, off the cross street: the valets' ramp (systems/minigames/away-altair.js, the valet run). A level apron, then down
+ if(RAMP){const g0=FA+12.4,g1=FA+17.2,yA=57,yB=50.4,zB=-1.5,top=3.2;quad([g0,C1,KH],[g0,yA,KH],[g1,yA,KH],[g1,C1,KH],21);quad([g0,yA,KH],[g0,yB,zB],[g1,yB,zB],[g1,yA,KH],21);
+  px(g0,1,yB,C1,zB,top,40);px(g1,-1,yB,C1,zB,top,40);py(yB,1,g0,g1,zB,top,42);pz(top,g0,C1,g1,yB,42);box(g0-.12,C1-.12,top,g1+.12,C1+.06,top+.34,21);
+  for(const y of [C1-1.6,C1-5.2,C1-8.8])box(g0+2.1,y-.35,top-.07,g0+2.7,y+.35,top-.01,37,E(4,.75));box(g0+1.5,C1,top+.46,g0+3.3,C1+.1,top+.78,37,E(0,.85));glow([g0+2.2,C1-2.5,top-.25],2.2,SOD,.5);glow([g0+2.2,C1+.2,top+.66],1.1,BLUE,.55);
+  for(const x of [g0,g1-.18])box(x,C1-.02,KH,x+.18,C1+.16,1.0,33)}for(const a of [FA+2,FA+5.5,FA+9])py(C1-.3,1,a,a+2,1.1,4.3,46);py(C1,1,FA,FA+30,6.0,24,38,F(4,3));pz(24.7,FA,C0,FA+30,C1,29);
  cyl(FA-.35,C1-.6,5.0,5.06,.42,.42,42,16);py(C1-.6-.001,-1,FA-.7,FA,4.7,5.4,42);box(FA-.6,C1-.66,4.9,FA,C1-.54,5.2,42);
  block(FA-.3,C0,FA+3,C1)}
 // what stands before the boutique: the block the street came down
@@ -577,8 +584,12 @@ function opening(){reset();
   $('prompt').lastChild.textContent='Get in the Porsche';
   return;
  }
- if(!CAR)return;CAR.sit(player);state='opening';openT=0;$('prompt').style.opacity=0;$('goal').textContent=''}
+ if(!CAR)return;CAR.sit(player);state='opening';openT=0;$('prompt').style.opacity=0;$('goal').textContent='';
+ const S=S13();if(S&&S.cutscene){csEnd('open');CS.open=S.cutscene.begin({label:'out of the 911',skip(){if(state==='opening')skipOpening()}})}}
 function skipOpening(){CAR.reset(player);reset()}
+// the car scenes are cutscenes (Sign13.cutscene): Esc, X or the pad's B skips getting out (he stands beside the car, free) and getting in (he sits, and the next step comes)
+const CS={open:null,board:null},csEnd=k=>{const c=CS[k];if(c){CS[k]=null;c.end()}};
+function csTick(){if(CS.open&&!(state==='opening'))csEnd('open');if(CS.board&&CAR&&CAR.prompt())csEnd('board')}
 // through the doors: fade, then on to the next scene if one was named, otherwise this scene's own end card
 function enter(){state='leaving';const S=snd();if(S){if(inRun()){const m=S.music.state();if(m.cue==='altair'&&m.section==='loop')S13().flag('music.bar',(m.bar+2)%64)}   // the club goes on from the same place in the tune
  S.door('open',{heavy:true});S.music.openness(.85,.5);S.vehicle.level(0,.2)}$('prompt').style.opacity=0;$('fade').style.opacity=1;if(document.exitPointerLock)document.exitPointerLock();setTimeout(()=>{if(inRun()&&S13().goal())return;if(nextUrl)location.href=nextUrl;else{state='done';$('end').style.opacity=1}},testing?0:inRun()?500:1300)}
@@ -602,11 +613,18 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  if(!clear(c.x,c.y)){if(clear(bx,by)&&near(bx,by)>near(ox,oy)){c.x=bx;c.y=by;return}if(clear(ox,oy)){c.x=ox;c.y=oy}else if(!inA(c.x,c.y)){let q=null,l=99;for(const a of AREAS){const x=clamp(c.x,a[0],a[2]),y=clamp(c.y,a[1],a[3]),e=hypot(x-c.x,y-c.y);if(e<l){l=e;q=[x,y]}}[c.x,c.y]=q}c.vx=c.vy=0}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(1)||b(7)||b(10)),use:!!b(0)}}
-function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='opening'){const a=openT;if(!(inRun()&&S13().busy))openT+=dt;if(a<1.9&&openT>=1.9)CAR.getOut(p)}CAR.update(dt,p,false)}sound(p,dt);
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
+function update(dt){clock+=dt;const p=player;tick(clock);csTick();if(CAR){if(state==='opening'){const a=openT;if(!(inRun()&&S13().busy))openT+=dt;if(a<1.9&&openT>=1.9)CAR.getOut(p)}CAR.update(dt,p,false)}sound(p,dt);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight,use=keys.KeyE||keys.KeyF;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;use=use||g.use;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run;use=sim.use}if(state!=='play')f=r=0;
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run;use=sim.use}if(state!=='play')f=r=0;
  if(S13()&&S13().busy){f=r=0;use=0;keys.KeyE=keys.KeyF=0}   // the phone or a fade is up
  // out of the car: Vera texts
  if(!outbound&&state==='play'&&inRun()&&!texted&&clock>1){texted=true;S13().phone.receiveScript('vera-altair')}
@@ -639,7 +657,8 @@ function update(dt){clock+=dt;const p=player;tick(clock);if(CAR){if(state==='ope
   $('goal').textContent='Driver’s door'+(d>1.45?' · '+Math.ceil(d)+' m':'');
   $('prompt').style.opacity=near?1:0;
   if(!use)used=0;
-  else if(near&&!used){used=1;state='boarding';$('prompt').style.opacity=0;$('goal').textContent='';CAR.getIn(p)}
+  else if(near&&!used){used=1;state='boarding';$('prompt').style.opacity=0;$('goal').textContent='';CAR.getIn(p);
+   if(S.cutscene)CS.board=S.cutscene.begin({label:'into the 911',skip(){for(let i=0;i<300&&CAR.state!=='seated';i++)CAR.update(1/20,player,false);for(let i=0;i<40&&!CAR.prompt();i++)CAR.update(1/20,player,false)}})}
   return;
  }
  if(state==='play'){const d=hypot(p.x-DOOR[0],p.y-DOOR[1]),near=d<1.25;$('goal').textContent='Go inside'+(d>3?' · '+d.toFixed(0)+' m':'');$('prompt').style.opacity=near?1:0;if(!use)used=0;else if(near&&!used){used=1;enter()}}}

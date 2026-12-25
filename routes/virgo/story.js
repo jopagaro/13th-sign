@@ -38,6 +38,13 @@ const STORY=(()=>{
  return {S,step:step.id}})();
 // what is happening: none (loading), kerb (on the hood, she rides up, they talk), walk (on foot), dance, mount (she gets on), torace (he gets in), race, after (the car park)
 const W={ph:STORY?'none':'race',t:0,eli:null,vera:null,alex:null,talking:false,busy:false,camA:-PI/2,camFrom:null,blend:1,lastCam:null,prompt:'',act:null,beat:'',shot:null,shotT:0};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): the ride in and the talks on the hood, every scripted beat on foot (W.busy:
+// the quartet and the dance, the challenge, getting in), Vera to her place on the line, the finish and the car park (the gates, the push, the phone,
+// home). Walking about is the player's. undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='walk')return !!W.busy;
+ return p==='kerb'||p==='torace'||p==='after'};
 const byName=n=>({ELI:W.eli,VERA:W.vera,ALEXANDER:W.alex})[n];
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
 const until=(f,ms=6e4)=>new Promise(res=>{const t0=performance.now(),k=setInterval(()=>{if(f()||performance.now()-t0>ms){clearInterval(k);res()}},30)});
@@ -342,7 +349,7 @@ function storyHooks(){
   W.t+=h;const S=STORY&&STORY.S;doorsStep(h);DOORS.q=ease(DOORS.q,DOORS.to,DOORS.to?2.6:3.4,h);
   if(W.ph==='race'||W.ph==='none'){
    if(STORY&&W.ph==='none')return;
-   r.clock=(r.clock||0)+h;if(r.sitUp)r.sitUp+=h;if(!r.end&&r.clock>.3)radio(r);step0(r,h,a);launch(r,h);
+   r.clock=(r.clock||0)+h;if(r.sitUp)r.sitUp+=h;if(!r.end&&r.clock>.3)radio(r);if(r.o[0])r.o[0].d.cap=sqrt(GATE.v**2+2*GATE.b*max(0,finish-r.o[0].s));step0(r,h,a);launch(r,h);   // racing: the gate is the fair AI's cap (launch() is undone by its referee)
    if(r.roll&&!r.end)r.rpm=min(r.rpm,2600);
    if(r.end&&STORY){if(r.end>2.5)r.end=2.5;   // the kit stops stepping past 2.9 (its result card); the car park goes on
     if(!W.ended){W.ended=1;W.endT=W.t;S.flag('virgo.won',r.won?1:0);S.flag('virgo.time',+(r.finishTime||r.time).toFixed(2));W.won=r.won;
@@ -403,7 +410,7 @@ const rideStep2=(p,h)=>{rideStepPerson(p,h);faceStep(p,h,W.t)};
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
  const p=W.eli,a=action;if(!W.talking&&!p.sitting&&!p.go&&!p.auto)p.want='stand';W.run=!!a.boost;
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.talking||W.busy})}
 // what E does where Eli stands now
 function offer(){
  const e=W.eli,v=W.vera,b=W.beat;W.prompt='';W.act=null;if(W.ph!=='walk'||W.talking||W.busy||e.once)return;
@@ -466,7 +473,7 @@ function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',W.ph==='walk'&&!W.talking&&!W.busy);
  const bars=W.talking||W.ph==='kerb'||W.ph==='torace'||W.ph==='after'||W.ph==='race'&&r.end?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if(W.ph==='walk'&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
+ if(W.ph==='walk'&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
  // the silver tag on her key: an M with a loop at the end (in sat-challenge), the same tag under the moon at the gates
  if(W.key){W.keyF=ease(W.keyF||0,1,3,1/60)}else W.keyF=ease(W.keyF||0,0,3,1/60);
  if(W.keyF>.01){ctx.save();ctx.globalAlpha=W.keyF;const x=1120,y=150;ctx.fillStyle='#0a0d14c0';ctx.beginPath();ctx.arc(x,y,58,0,TAU);ctx.fill();ctx.strokeStyle='#d9dde6';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';

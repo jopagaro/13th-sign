@@ -1,0 +1,60 @@
+== FR1 rep 1 now load 7.70 6.39 15.38
+label=FR1-now fps=8 hidden page: start 18.2s frame 40.8s woken 89.4s
+  all while loading: 3 over 50 ms, worst 185 ms; played page 56 frames/s over its whole run
+== FR1 rep 1 before load 18.83 10.51 15.98
+label=FR1-before fps=0 hidden page: start 15.0s ready 25.4s parked 25.6s woken 26.8s
+  all while loading: 13 over 50 ms, worst 166 ms; played page 49 frames/s over its whole run
+== FR1 rep 2 now load 21.69 11.95 16.27
+label=FR1-now fps=8 hidden page: start 19.0s frame 26.9s ready 73.4s parked 73.5s woken 74.6s
+  all while loading: 9 over 50 ms, worst 178 ms; played page 55 frames/s over its whole run
+== FR1 rep 2 before load 17.04 13.11 16.34
+label=FR1-before fps=0 hidden page: start 15.1s ready 23.6s parked 24.0s woken 25.2s
+  all while loading: 5 over 50 ms, worst 152 ms; played page 53 frames/s over its whole run
+== FR4 rep 1 now load 15.34 13.09 16.20
+label=FR4-now fps=8 hidden page: start 2.7s frame 3.9s ready 10.8s parked 10.9s woken 12.0s
+  all while loading: 4 over 50 ms, worst 130 ms; played page 52 frames/s over its whole run
+== FR4 rep 1 before load 12.45 12.56 15.96
+label=FR4-before fps=0 hidden page: start 2.9s ready 11.1s parked 11.6s woken 12.6s
+  all while loading: 10 over 50 ms, worst 136 ms; played page 47 frames/s over its whole run
+== FR4 rep 2 now load 10.73 12.17 15.76
+label=FR4-now fps=8 hidden page: start 4.1s frame 6.7s ready 38.7s parked 38.9s woken 40.0s
+  all while loading: 4 over 50 ms, worst 150 ms; played page 56 frames/s over its whole run
+== FR4 rep 2 before load 13.80 12.58 15.69
+label=FR4-before fps=0 hidden page: start 2.7s ready 10.0s parked 10.7s woken 11.8s
+  all while loading: 5 over 50 ms, worst 149 ms; played page 48 frames/s over its whole run
+== FR9 rep 1 now load 12.12 12.27 15.53
+label=FR9-now fps=8 hidden page: start 15.2s frame 16.0s ready 32.4s parked 32.7s woken 34.0s
+  all while loading: 15 over 50 ms, worst 4535 ms; played page 38 frames/s over its whole run
+== FR9 rep 1 before load 9.47 11.50 15.09
+label=FR9-before fps=0 hidden page: start 15.3s ready 26.2s parked 26.5s woken 27.6s
+  all while loading: 18 over 50 ms, worst 553 ms; played page 41 frames/s over its whole run
+== FR9 rep 2 now load 10.39 11.50 14.97
+label=FR9-now fps=8 hidden page: start 15.3s frame 15.8s ready 30.0s parked 30.1s woken 31.2s
+  all while loading: 19 over 50 ms, worst 568 ms; played page 44 frames/s over its whole run
+== FR9 rep 2 before load 7.40 10.61 14.50
+label=FR9-before fps=0 hidden page: start 15.1s ready 26.1s parked 26.4s woken 27.5s
+  all while loading: 16 over 50 ms, worst 486 ms; played page 43 frames/s over its whole run
+== SA2 rep 1 now load 6.35 9.99 14.12
+label=SA2-now fps=8 hidden page: start 2.6s frame 3.8s ready 13.0s parked 13.6s woken 14.8s
+  all while loading: 8 over 50 ms, worst 197 ms; played page 29 frames/s over its whole run
+== SA2 rep 1 before load 6.76 9.85 13.97
+label=SA2-before fps=0 hidden page: start 2.6s ready 10.3s parked 10.6s woken 11.8s
+  all while loading: 4 over 50 ms, worst 146 ms; played page 45 frames/s over its whole run
+== SA2 rep 2 now load 8.60 10.02 13.93
+label=SA2-now fps=8 hidden page: start 2.7s frame 3.8s ready 15.5s parked 16.1s woken 17.2s
+  all while loading: 11 over 50 ms, worst 217 ms; played page 36 frames/s over its whole run
+== SA2 rep 2 before load 7.39 9.64 13.70
+label=SA2-before fps=0 hidden page: start 2.7s ready 11.2s parked 12.9s woken 14.0s
+  all while loading: 18 over 50 ms, worst 202 ms; played page 26 frames/s over its whole run
+== SU3 rep 1 now load 7.22 9.47 13.55
+label=SU3-now fps=8 hidden page: start 2.8s frame 3.8s ready 20.6s parked 21.2s woken 22.3s
+  all while loading: 252 over 50 ms, worst 278 ms; played page 17 frames/s over its whole run
+== SU3 rep 1 before load 6.51 9.11 13.30
+label=SU3-before fps=0 hidden page: start 2.5s ready 17.6s parked 19.7s woken 20.8s
+  all while loading: 203 over 50 ms, worst 328 ms; played page 15 frames/s over its whole run
+== SU3 rep 2 now load 8.74 9.40 13.26
+label=SU3-now fps=8 hidden page: start 2.5s frame 3.5s ready 20.6s parked 21.4s woken 22.5s
+  all while loading: 257 over 50 ms, worst 194 ms; played page 16 frames/s over its whole run
+== SU3 rep 2 before load 7.70 9.12 13.02
+label=SU3-before fps=0 hidden page: start 2.8s ready 16.3s parked 17.0s woken 18.2s
+  all while loading: 199 over 50 ms, worst 246 ms; played page 16 frames/s over its whole run

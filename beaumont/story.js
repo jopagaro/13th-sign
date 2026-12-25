@@ -46,7 +46,7 @@ function seatShot(p,hear){const H=headOf(p),c0=TABLE[0],side=abs(p.x-c0)>.5,sx=M
  return {eye,at:[H[0],H[1],H[2]-F*.1],fov:2*Math.atan(F/2/d)}}
 // its own moves between pictures: eased, and arcing up over the cloth when it goes from one side of the table to the other, so it never passes through anyone
 const TC={on:0,a:null,b:null,k:1,s:1,lift:0,now:null};
-function tableLook(c,s=1.0){const q=T.on&&T.cam?T.cam:camera(),cur=TC.now&&hypot(...sub(TC.now.eye,q.eye))<.05?TC.now:{eye:q.eye.slice(),at:q.eye.map((v,i)=>v+(q.at[i]-v)*3),fov:q.fov};
+function tableLook(c,s=1.0){if(!ring||fast())return;const q=T.on&&T.cam?T.cam:camera(),cur=TC.now&&hypot(...sub(TC.now.eye,q.eye))<.05?TC.now:{eye:q.eye.slice(),at:q.eye.map((v,i)=>v+(q.at[i]-v)*3),fov:q.fov};
  const way=hypot(c.eye[0]-cur.eye[0],c.eye[1]-cur.eye[1]),cross=(cur.eye[0]-TABLE[0])*(c.eye[0]-TABLE[0])<0&&abs(cur.eye[0]-TABLE[0])>.45&&abs(c.eye[0]-TABLE[0])>.45;
  if(way<.03&&hypot(...sub(c.at,cur.at))<.03)return;
  Object.assign(TC,{on:1,a:cur,b:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov},k:0,s:s*clamp(.75+.18*way,.85,1.5)*(cross?1.25:1),lift:cross?.85:min(.25,.08*way),mx:cross?TABLE[0]:null});
@@ -75,7 +75,15 @@ async function talk(id,list,o={}){gather(list);await converse(id,o);if(!o.stay)d
 function showTip(t){if(t===tip)return;tip=t;const el=$('tip');el.textContent=t;el.style.opacity=t?1:0}
 const near=(a,b,r)=>a&&!a.off&&hypot(a.x-b.x,a.y-b.y)<r&&abs((a.z||0)-(b.z||0))<1.2;
 const said=id=>S.flag('dlg.'+id);
-function walkTo(x,y,done,left=8){sim={f:0,r:0,run:0,to:[x,y],done,left}}
+// skip-onfoot: the stretches he only watches are cutscenes (../systems/sign13.js): one tap of Esc / X goes to where they end. While one is
+// being skipped, walks arrive at once and waits are over at once, so each script runs straight to its own end
+const CUT=(label,skip)=>S.cutscene?S.cutscene.begin({label,skip}):{end(){},skipped:false,guard:p=>p};
+const skipping=()=>!!(S.cutscene&&S.cutscene.skipping);
+// the dinner, once skipped, stays skipped for the hands still passing things along the table (scarfBack, listOut)
+let DIN=null;const fast=()=>skipping()||!!(DIN&&DIN.skipped),dwait=s=>fast()?Promise.resolve(false):wait(s);
+function snapTo(x,y){Object.assign(player,{x,y,z:floorZ(x,y),vx:0,vy:0});camX=x;camY=y;camZ=player.z}
+function walkNow(){if(!sim||!sim.to)return;const s=sim;sim=null;snapTo(s.to[0],s.to[1]);if(s.done)s.done()}
+function walkTo(x,y,done,left=8){if(skipping()){sim=null;snapTo(x,y);if(done)done();return}sim={f:0,r:0,run:0,to:[x,y],done,left}}
 // ---------- the doors, the scales, the frame, the courses: things that move ----------
 let doorTo=0;
 const SCALE={k:0,to:0,mode:0},FRAME_={a:0,to:0};let COURSE=-1;
@@ -157,7 +165,8 @@ function where(id){const at=(x,y,h)=>{Object.assign(player,{x,y,z:floorZ(x,y),h,
 // 8:00. Just inside the front door, which is still open behind him and closes; the hall in front: Lyle at the scales, Tripp, Brooks and Fitz further in
 function arrive(){Object.assign(player,{x:START[0],y:START[1],h:0,vx:0,vy:0});camX=player.x;camY=player.y;camYaw=0;camPitch=.12;camD=2.9;for(const d of DOORS)d.a=1.45;doorTo=1.45;
  // he walks in out of the evening; the doors close behind him once he is through them
- walkTo(0,3.1,()=>{},3.5);const shut=setInterval(()=>{if(player.y>2.4){clearInterval(shut);doorTo=0;try{window.Sound13&&Sound13.door('close',{heavy:true})}catch(e){}}},100);
+ const cs=CUT('arrive',()=>{walkNow();doorTo=0;for(const d of DOORS)d.a=0});   // skip-onfoot: skipped, he is in the hall and the doors are shut
+ walkTo(0,3.1,()=>cs.end(),3.5);const shut=setInterval(()=>{if(player.y>2.4){clearInterval(shut);doorTo=0;try{window.Sound13&&Sound13.door('close',{heavy:true})}catch(e){}}},100);
  if(said('sat-bianca'))return toTable(true)}
 // after Bianca: the thirteen go in and stand behind their chairs; he follows
 function toTable(now){for(const k of DINERS){const n=who[k],i=SEATING[k];if(now){const b=behind(i);Object.assign(n,{x:b[0],y:b[1],z:.3,h:PLACES[i].h,route:null,seated:null});n.clip='idle';continue}
@@ -171,6 +180,7 @@ const sideOf=(k,p)=>((p[0]-k.x)*cos(k.h)-(p[1]-k.y)*sin(k.h))>0?'R':'L';
 // a thing handed from one seat to the next: the giver's hand goes out, the taker's comes to meet it, it changes hands, both come back (or the taker keeps it up: at)
 let PAGES=null,BAG=null,PCOUPE=null,SCARFH=null,DFORKS=[];
 function handOver(h,to,o={}){return new Promise(done=>{const a=h.k,m=o.meet||[(a.x+to.x)/2,(a.y+to.y)/2,o.z||1.2],sb=o.side||sideOf(to,m),up=o.up||.7;
+ if(fast()){ungrip(h);const n=grip(to,h.g,{hand:sb,...(o.grip||{})});handBack(a,h.hand,.3);if(o.keep)handGo(to,sb,o.keep,.3);else if(!o.hold)handBack(to,sb,.3);done(n);return}   // skipped: it has changed hands
  handGo(a,h.hand,m,up);S.after(up*450,()=>handGo(to,sb,[m[0],m[1],m[2]-.02],up*.75));
  S.after(up*1000+150,()=>{ungrip(h);const n=grip(to,h.g,{hand:sb,...(o.grip||{})});handBack(a,h.hand,.8);if(o.keep)handGo(to,sb,o.keep,.8);else if(!o.hold)handBack(to,sb,.8);done(n)})})}
 // Mrs. Thayer's list: out of the clutch, across to the headmaster, who keeps it up in front of him (and has it in his hand for the rest of the evening)
@@ -181,11 +191,11 @@ const LISTCAM=()=>{const [x,y]=PLATE(SEATING.thayer),[,y5]=PLATE(SEATING.pembrok
 function clutchUp(){const t=who.thayer;if(BAG||!t.seated)return;const [x,y]=PLATE(SEATING.thayer);handGo(t,'L',[x+.03,y-.29,PZT+.02],.7);
  S.after(750,()=>{CLUTCH=0;if(!BAG)BAG=grip(t,CLUTCHG,{hand:'L'});handGo(t,'L',[x+.14,y-.12,1.17],.6)})}
 async function listOut(skipped){const t=who.thayer,p=who.pembroke;if(skipped||!t.seated||!p.seated){pagesToPembroke();return}
- if(!BAG){clutchUp();await wait(1.3)}
+ if(!BAG){clutchUp();await dwait(1.3)}
  tableLook(LISTCAM(),1.1);const [x,y]=PLATE(SEATING.thayer);
  // her right hand to the bag's mouth; the pages come out in it
- handGo(t,'R',[x+.15,y-.08,1.2],.6);await wait(.65);if(PAGES)ungrip(PAGES);PAGES=grip(t,PAGESG,{hand:'R',turn:-.3});
- handGo(t,'R',[x+.16,y+.02,1.25],.4);await wait(.5);
+ handGo(t,'R',[x+.15,y-.08,1.2],.6);await dwait(.65);if(PAGES)ungrip(PAGES);PAGES=grip(t,PAGESG,{hand:'R',turn:-.3});
+ handGo(t,'R',[x+.16,y+.02,1.25],.4);await dwait(.5);
  PAGES=await handOver(PAGES,p,{meet:[x+.2,(y+PLATE(SEATING.pembroke)[1])/2,1.24],side:'L',grip:{turn:-.3},keep:readAt(),up:.8});
  handBack(t,'L',.9)}
 // the headmaster's coupe: in his hand through the talk of the road, put down on the cloth when the Porsche turns out to be red
@@ -199,14 +209,17 @@ function forksGo(){for(const k of [who.grant,who.coralie,who.alexander,player])h
 // the scarf: out of his jacket and down the table, hand to hand, to Mrs. Beaumont at the end; then Fitz, with a fork, studying it
 async function scarfBack(skipped){if(skipped)return;const [ex,ey]=PLATE(SEATING.eli);
  tableLook({eye:[TABLE[0]-.62,12.45,2.2],at:[TABLE[0]+.5,12.55,1.1],fov:.9},1.1);
- SCARFH=grip(player,SCARFG,{size:1.6});handGo(player,'R',[ex+.18,ey+.05,1.22],.6);await wait(.7);
+ SCARFH=grip(player,SCARFG,{size:1.6});handGo(player,'R',[ex+.18,ey+.05,1.22],.6);await dwait(.7);
  const chain=[who.odette,who.thayer,who.pembroke,who.helene];let h=SCARFH;
  for(let i=0;i<chain.length;i++){const a=h.k,b=chain[i],m=[(a.x+b.x)/2+(b===who.helene?0:-.32),(a.y+b.y)/2,1.2];if(i===2)tableLook({eye:[TABLE[0],12.9,2.1],at:[TABLE[0]+.4,13.95,1.3],fov:.95},1.3);h=await handOver(h,b,{meet:m,up:.75,hold:b===who.helene})}
  SCARFH=h;const hl=who.helene;handGo(hl,h.hand,[hl.x,hl.y-.3,1.3],.7);
  const f=who.fitz,[fx,fy]=PLATE(SEATING.fitz);const FF=grip(f,FORKG,{turn:.3});handGo(f,'R',[fx-.18,fy,1.42],.7);
- await wait(.6);tableLook({eye:[TABLE[0]+.35,fy-.35,1.75],at:[f.x+.1,f.y,1.42],fov:.62},1.1);await wait(2.2);handBack(f,'R',.9);handBack(hl,h.hand,1.0);S.after(1100,()=>{ungrip(FF);if(SCARFH)ungrip(SCARFH);SCARFH=null})}
+ await dwait(.6);tableLook({eye:[TABLE[0]+.35,fy-.35,1.75],at:[f.x+.1,f.y,1.42],fov:.62},1.1);await dwait(2.2);handBack(f,'R',.9);handBack(hl,h.hand,1.0);S.after(1100,()=>{ungrip(FF);if(SCARFH)ungrip(SCARFH);SCARFH=null})}
 // 8:30, thirteen at table. He goes to his chair (between the bear and Odette), everybody sits when Mrs. Beaumont says so; soup, fish, the main course
-async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));const b=behind(SEATING.eli);let LIST=null;CLUTCH=BAG?0:1;
+async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));
+ // skip-onfoot: the whole dinner is one cutscene; skipped, everyone is in their chair and every course talked through, and he stands up behind his
+ const seatNow=()=>{for(const k of DINERS){who[k].route=null;who[k].then=null}seatDiners()};
+ const cs=DIN=CUT('dinner',()=>{walkNow();if(player.sitting)seatNow()});const b=behind(SEATING.eli);let LIST=null;CLUTCH=BAG?0:1;
  for(const k of ['w1','w2'])Object.assign(who[k],{off:1});
  // a wide picture of the table from the end by the door while he goes round to his place
  if(!T.on)T.begin(follow());T.look(WIDE,2.2);
@@ -215,7 +228,7 @@ async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));
  // motion-seat: a guest still on the way in walks the rest of the way (a little brisker) instead of appearing behind the chair; one who is held up
  // (hemmed in by a group for 3 s, or still not there after 14 s) is put behind it as before. (The step in through the chair stays: the chairs are pushed right in under the cloth and fixed.)
  const sitDown=(n,q)=>{sitAt(n,q);n.clip='sitdown';n.idle=0;setTimeout(()=>{if(n.clip==='sitdown')n.clip='sit'},1600+random()*400)};
- const sitAll=()=>{if(player.sitting)return;for(const k of DINERS){const n=who[k],i=SEATING[k],q=PLACES[i];n.extras=[];
+ const sitAll=()=>{if(player.sitting||step!=='libra-dinner')return;if(skipping()){seatNow();return}for(const k of DINERS){const n=who[k],i=SEATING[k],q=PLACES[i];n.extras=[];
   if(n.route){const rest=n.route.map(p=>p.slice());n.wait=0;go(n,[...rest,[q.x,q.y]],m=>sitDown(m,q),{pace:NPC.pace(n,1.2),face:q.h});
    let px=n.x,py=n.y,still=0,T0=clock;const chk=setInterval(()=>{if(!n.route||n.seated||n.route.length<2){clearInterval(chk);return}const mv=hypot(n.x-px,n.y-py);px=n.x;py=n.y;still=mv<.12?still+1:0;
     if(still>=3||clock-T0>14){clearInterval(chk);const b=behind(i);Object.assign(n,{x:b[0],y:b[1],z:.3});go(n,[[q.x,q.y]],m=>sitDown(m,q),{pace:.9,face:q.h})}},1000);continue}
@@ -233,14 +246,14 @@ async function dinner(){cine=true;showTip('');toTable(said('sat-dinner-scarf'));
   if(c==='forks'&&!sk){if(l)l.pause=max(l.pause||0,1900);forksStop();const q=seatShot(who.coralie,player);tableLook({eye:q.eye,at:[q.at[0],q.at[1],q.at[2]-.32],fov:min(1.05,q.fov*2.3)},1.1)}
   if(c==='pembroke-glass'){if(l)l.pause=max(l.pause||0,2000);coupeDown();const q=seatShot(who.pembroke,player);tableLook({eye:q.eye,at:[q.at[0],q.at[1],q.at[2]-.25],fov:min(1.0,q.fov*2)},1.0)}
   if(c==='list'){if(l)l.pause=max(l.pause||0,4300);LIST=listOut(sk)}}});
- if(LIST)await LIST;if(DFORKS.length)forksGo();
+ if(LIST)await cs.guard(LIST);if(DFORKS.length)forksGo();
  await wait(.4);course(-1);S.time.advanceTo('21:00');
  await converse('sat-dinner-bear',{cue(c){if(c==='tripp-sees')tableLook(tableShot(who.tripp,1),1.4)}});
- cine=false;standEli();disperse([6.4,12.2]);S.goal()}
+ cine=false;standEli();disperse([6.4,12.2]);cs.end();S.goal()}
 // a picture of one person at the table from across it (or of the whole table)
 function tableShot(p,low){if(!p)return WIDE;if(p.seated)return seatShot(p,player);const c=[TABLE[0],TABLE[1]],dx=c[0]-p.x,dy=c[1]-p.y,l=hypot(dx,dy)||1;
  return {eye:[p.x+dx/l*1.7+dy/l*.25,p.y+dy/l*1.7-dx/l*.25,1.62],at:[p.x,p.y,p.z+(low?.55:.82)],fov:.62}}
-const wait=s=>new Promise(r=>S.after(s*1000,r));
+const wait=s=>S.cutscene?S.cutscene.wait(s*1000):new Promise(r=>S.after(s*1000,r));   // over at once while a cutscene is skipped
 // 9:05, after dinner. Everybody gets up; coffee is in the sitting room, through the hall and the mirrored passage, where Tripp and his father are talking
 function after(){cine=false;course(-1);if(player.sitting&&!(player.slide&&player.slide.up))standEli();if(T.on&&!ring)T.end(follow);player.extras=['tumbler'];
  for(const k of DINERS){if(k==='odette'||k==='pembroke')continue;const n=who[k];n.seated=null;n.ghost=1;n.clip='standup';n.idle=0}
@@ -278,12 +291,13 @@ async function dance(){if(said('sat-dance')||busy()||!said('sat-fitz-tray'))retu
  gather([b]);await converse('sat-dance',{cue(c){if(c==='choose'){}}});
  player.extras=[];b.extras=[];
  const side=await new Promise(res=>{choose=res;showTip('A / \u2190  left \u00b7 right  D / \u2192')});showTip('');S.flag('libra.dance',side);
- startDance();await converse('sat-dance-'+side,{keep:0});
+ // skip-onfoot: from the choice on it is a cutscene: skipped, the dance, the hem and the look up are over and he has the cake
+ const cs=CUT('dance');startDance();await converse('sat-dance-'+side,{keep:0});
  // the turn brings them to the edge of the floor, where a young woman in pale silk is standing
  const m=who.marina;Object.assign(m,{x:player.x+sin(player.h+1.9)*.75,y:player.y+cos(player.h+1.9)*.75,z:0,h:player.h+1.9+PI,clip:'stand'});ring.who.push(m);ring.was.set(m,['stand',m.h]);
  await converse('sat-dress',{cue(c){if(c==='hem'){DANCE.hold=1.2;T.look(hemShot(m),1.0)}}});
  await converse('sat-dance-up',{cue(c){if(c==='looks-up'){hold=2;T.look(upShot(),1.8)}if(c==='cake'){hold=0;stopDance();carryPlate(true)}}});
- disperse([-2,1.6]);S.mission.objective(null);S.flag('libra.up',0)}
+ if(DANCE){stopDance();carryPlate(true)}cs.end();disperse([-2,1.6]);S.mission.objective(null);S.flag('libra.up',0)}
 function startDance(){const b=who.bianca;DANCE={c:[player.x,player.y],h:player.h,hold:0};player.actor=null;player.clip='slow';player.idle=0;player.w=[1,0,0];b.clip='slow';b.ghost=1}
 function stopDance(){if(!DANCE)return;DANCE=null;player.actor=ELI.actor;player.clip='idle';who.bianca.clip='stand'}
 function danceStep(dt){if(!DANCE)return;const b=who.bianca;if(DANCE.hold>0)DANCE.hold-=dt;else{DANCE.h+=.13*dt}player.h=DANCE.h;player.x=DANCE.c[0]+.25*sin(clock*.4);player.y=DANCE.c[1]+.2*cos(clock*.33);player.vx=player.vy=0;together(player,b);b.z=player.z}
@@ -292,6 +306,8 @@ const hemShot=m=>({eye:[m.x+sin(m.h)*1.6+.4,m.y+cos(m.h)*1.6,.9],at:[m.x,m.y,.25
 const upShot=()=>{const H=headOf(who.vera),e=[3.75,14.5,1.9],d=hypot(H[0]-e[0],H[1]-e[1],H[2]-e[2]);return {eye:e,at:[H[0],H[1],H[2]-.4],fov:2*Math.atan(1.15/d)}};
 // 9:20, the landing: Vera, the cake, the photograph, the five below, and she goes
 async function landing(){cine=false;S.time.advanceTo('21:20');const v=who.vera;gather([v]);
+ // skip-onfoot: the landing is one cutscene; skipped, the cake is hers, the photograph looked at, she has waved and gone out of the front door
+ const gone=()=>{v.route=null;v.then=null;v.off=1;v.extras=[];HELMET.off=1;CAKE=2;doorTo=0};const cs=CUT('landing',()=>{if(!v.off)gone()});
  // a moment for him to be standing where he stands before the first picture is chosen (it is framed on where his head is)
  await wait(.5);
  await converse('sat-landing',{cue(c){if(c==='cake-down'){player.extras=[];carryPlate(false);CAKE=1}if(c==='vera-cake'){v.extras=['plate'];CAKE=0}if(c==='vera-nearly')T.look(faceShot(v,1.1),1.3)}});
@@ -299,15 +315,16 @@ async function landing(){cine=false;S.time.advanceTo('21:20');const v=who.vera;g
  v.extras=[];CAKE=2;
  const five=['aria','gemma','coralie','grant','alexander'].map(k=>who[k]);for(const n of five){n.route=null;n.back=atan2(-3.3-n.x,8.0-n.y)}
  await converse('sat-wave',{to:{},cue(c,l,sk){
-  if(c==='wave'){hold=2;T.look({eye:[-2.95,7.55,UZ+1.65],at:[0.4,17.4,1.4],fov:.8},1.4);for(const n of five){n.clip=n===who.alexander?'wave2':'wave';n.idle=0}setTimeout(()=>{for(const n of five)n.clip='idle'},3200)}
+  if(c==='wave'&&!sk){hold=2;T.look({eye:[-2.95,7.55,UZ+1.65],at:[0.4,17.4,1.4],fov:.8},1.4);for(const n of five){n.clip=n===who.alexander?'wave2':'wave';n.idle=0}setTimeout(()=>{for(const n of five)n.clip='idle'},3200)}
   if(c==='helmet'){HELMET.off=1;v.extras=['helmet']}
   // her going down is watched from out over the stairwell: him at the top of the picture, her on the curve below
   if(c==='vera-down'){hold=9;T.look({eye:[-4.7,3.3,4.55],at:[-3.2,5.6,3.4],fov:1.0},1.8);go(v,veraDown(0),null,{pace:.9})}
+  if(c==='vera-gone'&&sk){gone();VERA_GO.on=true;return}
   if(c==='vera-gone'){go(v,veraDown(1),n=>{n.off=1;doorTo=0;try{window.Sound13&&Sound13.door('close',{heavy:true})}catch(e){}setTimeout(()=>{VERA_GO.on=true},1200)},{pace:1.2});setTimeout(()=>{doorTo=1.2},2400);T.look({eye:[-4.6,3.4,4.5],at:[-1.2,1.6,1.3],fov:1.0},2.2)}}});
  if(!v.off){await new Promise(r=>{const t=setInterval(()=>{if(v.off){clearInterval(t);r()}},200)})}
  // then him, from over the top of the flight he will go down: the walking camera is turned so that it stands there, looking back up at him
  await wait(.2);player.h=atan2(-4.0-player.x,5.9-player.y);const fromStairs=atan2(player.x-(-4.35),player.y-5.15);T.look({eye:[-4.6,4.75,UZ+1.55],at:[player.x,player.y,UZ+1.2],fov:.9},1.6);await wait(1.7);
- disperse(null,fromStairs);S.goal()}
+ disperse(null,fromStairs);cs.end();S.goal()}
 // her way down: the landing to halfway, then the rest of the curve, the hall, the front door
 function veraDown(part){const P=[];if(!part){P.push([-3.5,6.9]);for(let i=0;i<=5;i++)P.push(pol(2.85,mix(F1+.02,(F0+F1)/2,i/5),0).slice(0,2))}else{for(let i=1;i<=6;i++)P.push(pol(2.85,mix((F0+F1)/2,F0+.04,i/6),0).slice(0,2));P.push([-.6,1.3],[0,.6],[0,-1.6])}return P}
 // 9:45, leaving: Tripp has found Grant; then the hall, nearly ten, Bianca with two keys
@@ -322,7 +339,10 @@ function grantTripp(){if(said('sat-grant-tripp')||busy())return;const g=who.gran
  talk('sat-grant-tripp',[t,g],{to:{0:'GRANT',1:'TRIPP',2:'GRANT',3:'TRIPP',4:'GRANT',5:'TRIPP',6:'GRANT',7:'TRIPP'},toward:[1.2,3.6]}).then(()=>{S.time.advanceTo('21:55');coatOn();
   const b=who.bianca;go(b,[[1.0,8.6],[1.0,5.0],[1.42,3.42]],n=>{n.back=atan2(player.x-n.x,player.y-n.y)},{wait:0})})}
 async function hillOrHarbor(){if(said('sat-hill-or-harbor')||busy()||!said('sat-grant-tripp'))return;const b=who.bianca;if(b.route||!near(b,player,1.9))return;
- await talk('sat-hill-or-harbor',[b],{stay:1,cue(c,l){
+ // skip-onfoot: from here to the open front door is one cutscene; skipped, the keys are dealt, Bianca has gone out to her car and he is at the doors as they open
+ const cs=CUT('keys',()=>{walkNow()});
+ await talk('sat-hill-or-harbor',[b],{stay:1,cue(c,l,sk){
+  if(sk){if(c==='lifts-keys')SCALE.mode=3;return}
   // (the beats are given time for the hands: the dialogue reads a beat's pause as it waits)
   if(l&&(c==='lifts-keys'||c==='his-key'))l.pause=max(l.pause||0,c==='lifts-keys'?2900:2700);
   // she turns to the scales and takes a key out of each pan, slowly, with both hands; the pans stay level. He comes a step nearer
@@ -341,13 +361,14 @@ async function hillOrHarbor(){if(said('sat-hill-or-harbor')||busy()||!said('sat-
  await wait(.8);KEYS.forEach(k=>k&&ungrip(k));KEYS=[];cine=true;
  // Bianca goes ahead, out of the front door to her car; the doors open for her and close behind her
  T.look({eye:[-.75,4.55,1.75],at:[.2,.7,1.25],fov:.85},1.8);b.clip='idle';
- frontDoor(b);await new Promise(r=>go(b,[[.55,2.3],[0,1.35],[0,-.4],[0,-2.2]],n=>{n.off=1;r()},{pace:1.15}));
+ if(!skipping()){frontDoor(b);await cs.guard(new Promise(r=>go(b,[[.55,2.3],[0,1.35],[0,-.4],[0,-2.2]],n=>{n.off=1;r()},{pace:1.15})))}
+ if(!b.off){Object.assign(b,{route:null,then:null,off:1});doorTo=0;for(const d of DOORS)d.a=0}
  // (the doors swing in as she reaches them, and shut once she is through: see frontDoor)
  await wait(.6);
  // then he goes to the doors himself, and they start to open: the next page (routes/libra, libra-steps) is outside, the same doors opening and him coming out
  T.look({eye:[.5,4.3,1.82],at:[0,.2,1.4],fov:.78},2.2);await new Promise(r=>walkTo(0,1.85,r,6));player.h=PI;player.vx=player.vy=0;await wait(.35);
  doorTo=1.2;try{window.Sound13&&Sound13.door('open',{heavy:true})}catch(e){}await wait(.9);
- Object.assign(S.join,{focus:[.5,.42],push:1.12,secs:3});S.goal()}
+ cs.end();Object.assign(S.join,{focus:[.5,.42],push:1.12,secs:3});S.goal()}
 // the front doors for whoever is going out: open as they come to them, shut once they are through
 function frontDoor(n){const t=setInterval(()=>{if(n.off||n.y<-1.4){clearInterval(t);doorTo=0;try{window.Sound13&&Sound13.door('close',{heavy:true})}catch(e){}return}if(n.y<2.2&&doorTo<1)doorTo=1.45},100)}
 // ---------- each frame ----------
@@ -363,7 +384,7 @@ function story(dt){things(dt);danceStep(dt);
   if(!player.sitting&&!DANCE&&!player.route){const q=ring.say===player?ring.hear:ring.say;if(q&&q!==player)STEER.face(player,atan2(q.x-player.x,q.y-player.y),dt,5)}}   // motion-player: Eli turns at his standing rate, stepping
  if(busy()){showTip(choose?tip:'');return}
  if(step==='libra'){
-  if(!said('sat-lyle')&&near(who.lyle,player,2.4))talk('sat-lyle',[who.lyle],{cue(c,l){if(c==='scales'){l.pause=max(l.pause||0,3400);hold=1;T.look(PANS,1.3);putKeyIn()}},toward:[3,6.4]}).then(()=>{S.after(500,parking)});
+  if(!said('sat-lyle')&&near(who.lyle,player,2.4))talk('sat-lyle',[who.lyle],{cue(c,l,sk){if(c==='scales'&&sk){SCALE.mode=1;SCALE.k=0;SCALE.to=1;return}if(c==='scales'){l.pause=max(l.pause||0,3400);hold=1;T.look(PANS,1.3);putKeyIn()}},toward:[3,6.4]}).then(()=>{S.after(500,parking)});
   else if(said('sat-are-you-parking')&&!said('sat-bianca')&&near(who.bianca,player,2.2))talk('sat-bianca',[who.bianca],{toward:[6.6,12.2]}).then(()=>{player.extras=[];toTable(false);setTimeout(()=>go(who.bianca,toDining(SEATING.bianca,[who.bianca.x,who.bianca.y]),null,{face:PLACES[SEATING.bianca].h}),900)});
   else if(said('sat-bianca')&&zoneOf(player.x,player.y,player.z)===DINE&&player.x>7.0){S.goal();return}}
  if(step==='libra-after'){passage();fitzTray();dance();

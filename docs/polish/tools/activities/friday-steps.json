@@ -1,0 +1,104 @@
+[
+{
+"js": "window.A={info:()=>({act:active&&active.name,p:active&&[active.scene.player.x,active.scene.player.y,active.scene.player.z||0].map(v=>+(+v).toFixed(2)),step:Sign13.mission.step().id,t:Sign13.time.label(),win:Play13.current()&&Play13.current().id,note:Play13.note(),ending:Play13.ending(),busy:Sign13.busy,obj:Sign13.mission.objective&&Sign13.mission.objective(),mini:window.Mini13&&Mini13.state()}),\n hide:()=>{for(const el of document.querySelectorAll('.s13-card,.s13-fade,#card,#loading'))el.style.display='none'},\n tp:(scene,x,y,z,h)=>{active=scenes[scene];const p=active.scene.player;p.x=x;p.y=y;if(z!==undefined)p.z=z;if(h!==undefined)p.h=h;p.vx=p.vy=p.v=0;active.scene.free=null;return A.info()},\n adv:(n)=>{let k=0;const go=()=>{if(Sign13.dialogue.active){Sign13.input.inject('advance');k++}};for(let i=0;i<(n||1);i++)go();return k},\n talkAll:async()=>{for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,450));if(Sign13.dialogue.active)Sign13.input.inject('advance');else if(i>4)break}return A.info()},\n menu:(name)=>{const P=Sign13.phone;P.open();Sign13.input.inject('advance');const it=P.items();const j=it.findIndex(x=>x.id===name);for(let i=0;i<20&&P.screen().sel!==j;i++)Sign13.input.inject('down');Sign13.input.inject('advance');return P.screen().name}};A.hide();A.info()",
+"wait": 6500,
+"n": "01-window-opens"
+},
+{
+"js": "Sign13.phone.open();A.info()",
+"wait": 1200,
+"n": "02-phone-home"
+},
+{
+"js": "Sign13.phone.close();A.menu('play')",
+"wait": 1200,
+"n": "03-phone-freetime"
+},
+{
+"js": "Sign13.phone.close();Sign13.time.set(15*60+46);A.tp('wing',30.3,1.35,8.1,Math.PI)",
+"wait": 2500,
+"n": "04-room10-door"
+},
+{
+"js": "Mini13.autoplay=.93;Play13.start('class-chemistry').then(r=>window.RES=r);setTimeout(()=>A.adv(1),300);0",
+"wait": 2500
+},
+{
+"js": "A.talkAll()",
+"wait": 200,
+"n": "05-chem-card"
+},
+{
+"js": "A.info()",
+"wait": 9000,
+"n": "06-chem-titrate"
+},
+{
+"js": "A.info()",
+"wait": 32000,
+"n": "07-chem-flame"
+},
+{
+"js": "A.info()",
+"wait": 12000,
+"n": "08-chem-theo"
+},
+{
+"js": "A.info()",
+"wait": 9000,
+"n": "09-chem-result"
+},
+{
+"js": "(async()=>{for(let i=0;i<40&&!window.RES;i++)await new Promise(r=>setTimeout(r,500));await A.talkAll();return {res:window.RES&&{medal:RES.medal,added:RES.added,reward:RES.reward},info:A.info(),flag:Sign13.flag('play.class.class-chemistry')}})()",
+"wait": 3500,
+"n": "10-after-class"
+},
+{
+"js": "Sign13.flag('lib.book',1);Sign13.time.set(16*60+40);A.tp('wing',27.6,-8.5,.3,Math.PI);Errands13.ask('library-phone').then(r=>window.ASKED=r);0",
+"wait": 2500,
+"n": "11-finch-asks"
+},
+{
+"js": "A.talkAll().then(()=>({asked:window.ASKED,st:Errands13.state('library-phone')}))",
+"wait": 500
+},
+{
+"js": "A.tp('wing',32.9,-9.6,3.9,Math.PI)",
+"wait": 2500,
+"n": "12-gallery-phone"
+},
+{
+"js": "(async()=>{const sp=Errands13.spots().find(s=>s.id==='err-library-phone-0');const ok=sp.when();const p=sp.use();await A.talkAll();await p;return {ok,st:Errands13.state('library-phone'),info:A.info(),unlock:Sign13.flag('unlock.library.after-nine')}})()",
+"wait": 1500,
+"n": "13-errand-done"
+},
+{
+"js": "A.menu('errands')",
+"wait": 1200,
+"n": "14-phone-errands"
+},
+{
+"js": "Sign13.phone.close();Sign13.time.set(17*60+35);active=scenes.yard;active.scene.free={eye:[16,3,1.7],at:[-30,0,12],fov:.95};A.info()",
+"wait": 7000,
+"n": "15-quad-golden"
+},
+{
+"js": "active.scene.free=null;A.tp('wing',29.06,5.5,8.1,0);Play13.passTime();A.info()",
+"wait": 3000,
+"n": "16-last-call"
+},
+{
+"js": "(()=>{const R=scenes.room;active=R;R.scene.player.x=R.scene.STAND[0]+.6;R.scene.player.y=R.scene.STAND[1];director.sit();return A.info()})()",
+"wait": 6000,
+"n": "17-evening-goes-by"
+},
+{
+"js": "A.info()",
+"wait": 8000,
+"n": "18-evening-1038"
+},
+{
+"js": "A.info()",
+"wait": 500
+}
+]

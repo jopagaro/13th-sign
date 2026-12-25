@@ -527,8 +527,8 @@ function sceneTick(dt){fill.p[0]=player.x;fill.p[1]=player.y;fill.p[2]=player.z+
 // camera cuts between them, and they leave together. Lines go by themselves; Space, E, Enter, a click or the pad's A button hurries them.
 const who=n=>npcs.find(c=>c.who===n);
 const FRIENDS=[['FRIEND','You\u2019re the Porsche.',1],['ELI','Eli.'],['FRIEND','We\u2019re Vera\u2019s friends. She said you kept up.',1],['HER FRIEND','She said almost.',2],['FRIEND','Aria\u2019s down the bar. She wants to see the car.',1]];
-const ARIA=[['ARIA','I\u2019m Aria. You\u2019re Vera\u2019s.','her'],['ELI','No.','him'],['ARIA','Does she know?','her'],['ELI','Ask her.','him'],['','','vera',1.9],['ARIA','She can come over here.','two'],['ARIA','What color\u2019s the Porsche?','her'],['ELI','Red.','him'],
- ['ARIA','Mine\u2019s red.','her'],['ELI','What is it?','him'],['ARIA','A Ferrari. Three-fifty-five.','her'],['ELI','Nice.','him'],['ARIA','\u201cNice.\u201d','her'],['ELI','Is it fast?','him'],['ARIA','Faster than yours.','her'],['ARIA','Bring your keys.','two']];
+const ARIA=[['ARIA','I\u2019m Aria. You\u2019re Vera\u2019s.','her'],['ELI','No.','him'],['ARIA','Does she know?','her'],['ELI','Ask her.','him'],['','','vera',1.4],['ARIA','She can come over here.','two'],['ARIA','What color\u2019s the Porsche?','her'],['ELI','Red.','him'],
+ ['ARIA','Mine\u2019s red.','her'],['ARIA','A Ferrari. Three-fifty-five.','her'],['ELI','Nice.','him'],['ARIA','\u201cNice.\u201d','her'],['ARIA','Faster than yours.','her'],['ARIA','Bring your keys.','two']];
 // where the camera stands for each of them: eye, what it looks at, how wide
 const SHOTS={her:{eye:[-.5,11.28,1.6],at:[1.22,11.5,1.47],fov:.5},him:{eye:[.74,12.42,1.62],at:[.78,11.14,1.5],fov:.48},two:{eye:[-.75,12.6,1.5],at:[1.15,11.25,1.28],fov:.74},vera:{eye:[-.35,11.75,1.5],at:[-2.16,12.35,1.42],fov:.6}};
 const KEYS=new Map([[SHOTS.her,[.55,12.5,1.95,1.5]],[SHOTS.two,[.3,12.5,2.0,1.5]],[SHOTS.him,[.15,12.2,1.95,1.0]],[SHOTS.vera,[-1.3,11.5,2.05,1.5]]]),FC=[.5,.6,.95];
@@ -568,10 +568,15 @@ function aisle(n,dt,side){
  n.h+=angd(atan2(dx,dy),n.h)*ease(8,dt);
  n.x+=dx*n.v*dt/d;n.y+=dy*n.v*dt/d;
 }
-function walkOut(){
+function walkOut(){meetEnd();
  stage=2;GOAL=GOALS[2];state='play';free=null;sim=null;
  camYaw=PI+.06;player.h=PI;play(player,'idle');
 }
+// the walk up to Aria and her lines are one cutscene: Esc, X or the pad's B skips to its end (Sign13.cutscene): he stands by her, the talk is over, Vera has gone, the next goal is up
+let meetCS=null;
+function meetEnd(){if(meetCS){const c=meetCS;meetCS=null;c.end()}}
+function meetBegin(){const S=S13();if(!S||!S.cutscene)return;meetEnd();meetCS=S.cutscene.begin({label:'Aria',skip(){if(state!=='meet')return;sim=null;Object.assign(player,{x:.66,y:11.12,vx:0,vy:0});camX=player.x;camY=player.y;
+  if(talk){talk=null;$('sub').style.opacity=0;const A=SND();if(A&&A.duck)A.duck(false)}for(const n of npcs)if(n.home)play(n,n.home);met=true;free=null;if(!inRun())return finish();who('Vera').leaving=true;S.mission.task('aria');walkOut()}})}
 function veraTalk(){
  if(state!=='play'||stage!==1||talk)return;
  const S=S13(),v=who('Vera');
@@ -587,7 +592,7 @@ function goalReached(){
   state='door';S13().dialogue.play('altair-out').then(finish);return;
  }
  if(stage===0){stage=1;GOAL=GOALS[1];say(friends(),{});if(inRun())S13().mission.task('friends');return}
- if(talk){talk=null;$('sub').style.opacity=0}state='meet';meetT=0;met=false;$('goal').textContent='';sim={f:0,r:0,run:0,to:[.66,11.12]};free=null}
+ if(talk){talk=null;$('sub').style.opacity=0}state='meet';meetT=0;met=false;$('goal').textContent='';sim={f:0,r:0,run:0,to:[.66,11.12]};free=null;meetBegin()}
 function sceneReset(){stage=inRun()?2-S13().mission.tasksLeft():0;GOAL=GOALS[stage];talk=null;met=false;sim=null;free=null;$('sub').style.opacity=0;for(const n of npcs){n.h=n.h0;if(n.home)play(n,n.home)}if(stage===2){who('Vera').y=-8;Object.assign(who('Aria'),{x:.5,y:-3.45});camYaw=PI}}
 // the name in the vestibule, drawn into two spare cells of the picture sheet
 function sceneArt(x){x.save();x.translate(1024,1024);x.fillStyle='#000';x.fillRect(0,0,1024,512);x.fillStyle='#98a4ba';x.font='200 150px "Helvetica Neue",Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
@@ -1011,11 +1016,18 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
 function aside(n,dt){n.x0??=n.x;n.y0??=n.y;const p=player,dx=n.x0-p.x,dy=n.y0-p.y,d=hypot(dx,dy)||1,k=.55*clamp((1.15-d)/.45,0,1);let x=n.x0+dx/d*k,y=n.y0+dy/d*k;if(!inA(x,y)||BOXES.some(b=>x>b[0]-.1&&x<b[2]+.1&&y>b[1]-.1&&y<b[3]+.1)){x=n.x0;y=n.y0}const ex=x-n.x,ey=y-n.y,ed=hypot(ex,ey),sp=n.asp=min(min(.3,ed*2.2),(n.asp||0)+dt*.9);if(ed>1e-4){n.x+=ex/ed*min(ed,sp*dt);n.y+=ey/ed*min(ed,sp*dt)}}   // motion-npc-clubs: a dancer makes room at a stroll (0.3 m/s at most, eased), not in a glide
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
 function update(dt){clock+=dt;sceneTick(dt);const p=player;
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy)f=r=0;
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
@@ -1032,7 +1044,7 @@ function update(dt){clock+=dt;sceneTick(dt);const p=player;
  if(state==='play'){const d=hypot(p.x-GOAL.x,p.y-GOAL.y);$('goal').textContent=GOAL.text+' · '+d.toFixed(0)+' m';
   if(inRun()&&stage===1&&!talk&&hypot(p.x-who('Vera').x,p.y-who('Vera').y)<=1.5)$('goal').textContent='E · Talk to Vera';
   if(d<GOAL.r&&!S13()?.busy)goalReached()}}
-function finish(){state='done';
+function finish(){state='done';meetEnd();
  // Return to the street for Aria’s challenge.
  if(inRun()){const S=SND();if(S){S.door('open',{heavy:true});S.music.openness(.16,.7);S.ambience({club:.15},.8);S13().on('closing',()=>{S.music.stop({fade:7});S.ambience({club:0},4)})}if(S13().goal())return}
  if(nextUrl){$('fade').style.opacity=1;setTimeout(()=>{location.href=nextUrl},1900)}else $('end').style.opacity=1}

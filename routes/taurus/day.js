@@ -212,18 +212,19 @@ void main(){
  }else if(k==26){ // the estate road (w4-vineyard): a farm road, not a strip. Two pairs of wheel ruts worn smooth and dark into packed earth, a crown of dry grass and weeds
   // between the middle pair, loose gravel and stones towards the sides, then the verge: dry grass, weeds and wild fennel growing in over the edge. v = metres across and along
   float x=v.x,y=v.y,u=texture(road,v*.061).r,g=texture(road,v*.79).r,g2=texture(road,v*2.3).r,g3=texture(road,v*5.1).r;ao=1.;
-  float wob=(vn2(vec2(y*.031,1.7))-.5)*.9+(vn2(vec2(y*.11,4.2))-.5)*.25,xr=x-wob,ar=abs(xr);
+  float wob=(vn2(vec2(y*.031,1.7))-.5)*.9+(vn2(vec2(y*.11,4.2))-.5)*.25,xr=x-wob,ar=abs(xr),drv=1.-smoothstep(-115.,-75.,y);   // drv: road-props, the drive from the gate to the yard (crushed stone all across)
   vec3 dirt=M(3,v*.23)*vec3(1.10,.86,.62)*(.80+.40*u)*(.88+.24*g2)*.56;
   float pack=exp(-pow((ar-.86)/.40,2.))+.32*exp(-pow((ar-2.75)/.45,2.));           // where the wheels go: two tracks each way, bare and dusty
   vec3 rut=dirt*vec3(1.12,1.06,.98)*(.92+.16*g);al=mix(dirt*vec3(.86,.84,.80),rut,clamp(pack,0.,1.)*.8);
   al*=1.+.10*exp(-pow((ar-.86)/.12,2.))*(g2-.3);                                  // polished bottoms of the ruts catch the light a little
   float crown=smoothstep(.52,.30,ar)*smoothstep(.25,.62,vn2(v*vec2(1.6,.38))*.6+g*.45+.1);
   vec3 weed=mix(vec3(.20,.145,.06),vec3(.12,.12,.05),smoothstep(.45,.8,vn2(v*.9+3.)))*(.62+.55*g2);
-  al=mix(al,weed,crown*.9);
+  crown*=1.-.9*drv;al=mix(al,weed,crown*.9);
   float gv=smoothstep(2.9,3.6,ar+(u-.5)*.8);vec3 grav=mix(vec3(.25,.22,.18),vec3(.40,.36,.30),g3)*(.75+.4*g);
   al=mix(al,mix(dirt*.92,grav*.85,step(.55,g3*.7+g*.4)),gv*.75);
+  if(drv>0.){vec3 gD=mix(vec3(.17,.155,.13),vec3(.26,.235,.195),g3)*(.80+.35*g)*(.9+.2*u);al=mix(al,gD,drv*(.84-.40*clamp(pack,0.,1.))*smoothstep(4.9,4.2,ar));}   // road-props: the drive reads as gravel to its edges, the wheel tracks darker through it
   float stn=step(.78,texture(road,v*1.7+.3).r)*smoothstep(2.4,3.4,ar);al=mix(al,vec3(.42,.39,.34)*(.7+.5*g3),stn*.6);
-  float vg=smoothstep(3.7,4.9,ar+(u-.5)*1.1+(g2-.5)*.5);
+  float vg=smoothstep(mix(3.7,4.4,drv),mix(4.9,5.2,drv),ar+(u-.5)*1.1*(1.-.6*drv)+(g2-.5)*.5*(1.-.6*drv));
   vec3 grass=mix(vec3(.24,.16,.058),vec3(.17,.14,.06),smoothstep(.4,.75,vn2(v*vec2(.4,.15))))*(.55+.6*g3)*(.85+.3*u);
   grass=mix(grass,vec3(.13,.15,.06)*(.7+.6*g3),smoothstep(.62,.85,vn2(v*vec2(.7,.25)+9.))*.55);   // green fennel and weeds in the dry grass
   al=mix(al,grass,vg);

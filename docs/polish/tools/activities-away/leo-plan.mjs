@@ -1,0 +1,6 @@
+// node leo-plan.mjs → plan JSON: Leo opened at leo-after with Friday's valet run done clean; talks advanced until the guest's line (play-err-valet-pay)
+const plan={w:1280,h:720,pre:`(async()=>{Sign13.flag('err.valet','done');Sign13.flag('valet.scratch',0);return 'flags'})()`,
+ steps:[["(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const seen=[];for(let i=0;i<360;i++){await w(250);const d=Sign13.dialogue;if(d&&d.active){const l=d.line&&d.line();const id=d.current&&d.current.id||'';if(window.__awayLeo.done&&!Sign13.flag('dlg.play-err-valet-pay'))return 'paying '+JSON.stringify({ph:W.ph,beat:W.beat,seen});Sign13.input.inject('advance');continue}if(Sign13.flag('dlg.play-err-valet-pay'))break;if(i%8==0)seen.push(W.ph+'/'+W.beat)}return JSON.stringify({done:__awayLeo.done,flag:Sign13.flag('dlg.play-err-valet-pay'),ph:W.ph,beat:W.beat,seen:seen.slice(-6)})})()",'1-pay',300],
+  ["(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<40;i++){await w(250);if(Sign13.dialogue&&Sign13.dialogue.active)Sign13.input.inject('advance');else if(Sign13.flag('dlg.play-err-valet-pay'))break}return JSON.stringify({flag:Sign13.flag('dlg.play-err-valet-pay'),beat:W.beat,prompt:W.prompt})})()",'2-after',1200]],
+ post:`JSON.stringify({pay:Sign13.flag('dlg.play-err-valet-pay'),beat:W.beat})`};
+console.log(JSON.stringify(plan));

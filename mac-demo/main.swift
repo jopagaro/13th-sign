@@ -57,11 +57,28 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
     // A join (../systems/sign13.js, Sign13.join): the next scene loads in a second view under the one being played, which keeps moving,
     // and the two are crossfaded when the next one has drawn its first pictures. Then the old one is closed and its memory given back.
     private(set) var next: WKWebView?
+    // transitions (24 Dec): the page after the one being played, opened ahead of time under it (Sign13.join.ahead, ../systems/preload13.js).
+    // It builds its world and draws its first frames unseen, then stands still ("parked") until the player reaches the join: then it is
+    // woken, takes the save as it is now, and is shown within a few frames instead of after a load.
+    private(set) var pre: WKWebView?
+    private var preKey = ""
+    private var preParked = false
+    private var preStarted = Date()
+    private var holdTimer: Timer?
+    // T13_PREBG=bg: the page opened ahead is built at background priority (its WebContent process in the Darwin background band: the scheduler
+    // and disk serve the scene being played first), for at most 15 s, and put back to normal when the player reaches it. Off by default
+    private var preBG: Timer?, prePid: Int32 = 0
+    private static let preBGMode = ProcessInfo.processInfo.environment["T13_PREBG"] ?? "0"   // off by default: measured, it helped light pages and not the heavy ones (docs/polish/transitions-inventory.md)
+    private static let preBGOn = preBGMode != "0"
+    /// put a WebContent process in the background band (true) or take it out (false). Not niceness: a process may raise its child's
+    /// niceness but not lower it again, so the page would stay slow once shown
+    private static func lower(_ pid: Int32, _ on: Bool) -> Int32 { setpriority(PRIO_DARWIN_PROCESS, id_t(pid), on ? PRIO_DARWIN_BG : 0) }
     var views: [WKWebView] { stage.subviews.compactMap { $0 as? WKWebView } }
     private var stage: NSView!
     private var settings: WKWebViewConfiguration!
     private var joinStarted = Date()
     private var joinTimer: Timer?
+    private var joinBlend = 0.3
     private let files = BundleFiles()
     private let check: Check?
 
@@ -100,7 +117,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
         settings.setURLSchemeHandler(files, forURLScheme: "sign13")
         settings.mediaTypesRequiringUserActionForPlayback = []
         settings.userContentController.addUserScript(WKUserScript(
-            source: "window.sign13App=true;document.documentElement.classList.add('app');",
+            source: "window.sign13App=true;window.sign13Preload=true;document.documentElement.classList.add('app');",   // sign13Preload: this app opens the next page ahead (Sign13.join.ahead)
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if let check {
             settings.websiteDataStore = check.store
@@ -144,13 +161,108 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
 
     private func open(_ page: String) {
         dropNext()
+        dropPre("menu")
         web.load(URLRequest(url: address(page)))
         window.makeFirstResponder(web)
     }
 
     // ---- joins
-    private func beginJoin(_ url: URL) {
+    /// the same join: the page and what its address asks for, without the save carried in it (sv, newer at the join), next= and pre=
+    static func joinKey(_ url: URL) -> String {
+        var frag = url.fragment ?? ""
+        if let r = frag.range(of: "next=") { frag = String(frag[..<r.lowerBound]) }   // next= is read greedily, always last
+        let keep = frag.split(separator: "&").filter { p in !["sv", "pre"].contains(where: { p == $0 || p.hasPrefix($0 + "=") }) }.sorted()
+        return url.path + "#" + keep.joined(separator: "&")
+    }
+
+    /// free memory, MB (free, inactive and purgeable pages): the next page is only opened ahead when both scenes fit
+    static func freeMB() -> Double {
+        var info = vm_statistics64(), count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.size / MemoryLayout<integer_t>.size)
+        let ok = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { host_statistics64(mach_host_self(), HOST_VM_INFO64, $0, &count) } }
+        guard ok == KERN_SUCCESS else { return 0 }
+        return Double(UInt64(info.free_count) + UInt64(info.inactive_count) + UInt64(info.purgeable_count)) * Double(vm_kernel_page_size) / 1_048_576
+    }
+
+    private func preload(_ url: URL) {
+        guard url.scheme == "sign13", next == nil else { return }
+        let key = Game.joinKey(url)
+        if pre != nil, key == preKey { return }
+        dropPre("replaced")
+        let used = Check.footprint(Check.pid(web)), free = Game.freeMB()
+        // the played scene and the next one together must stay well inside the machine (16 GB; WebKit stops a scene past 8 GB)
+        if used > 5600 || free < 2600 {
+            check?.note(String(format: "PRELOAD SKIPPED (scene %.0f MB, free %.0f MB)", used, free))
+            return
+        }
+        let view = makeView(stage.bounds)
+        stage.addSubview(view, positioned: .below, relativeTo: web)
+        Check.mute(view)
+        check?.prepare(view)
+        pre = view; preKey = key; preParked = false; preStarted = Date()
+        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        parts.fragment = "pre=1" + (parts.fragment.map { "&" + $0 } ?? "")   // first: next= is read greedily to the end
+        check?.note(String(format: "PRELOAD START %@ (scene %.0f MB, free %.0f MB)", url.lastPathComponent, used, free))
+        check?.watchMemory()
+        check?.frames(web)
+        view.load(URLRequest(url: parts.url!))
+        prePid = 0; preBG?.invalidate()
+        if Game.preBGOn {
+            // its process exists a moment after load(); set again each second, as WebKit may lift a process it thinks is in view
+            preBG = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self, weak view] t in
+                guard let self, let view, self.pre === view else { t.invalidate(); return }
+                let pid = Check.pid(view); guard pid > 0 else { return }
+                if pid != self.prePid { self.prePid = pid; t.invalidate(); self.preBG = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self, weak view] t in guard let self, let view, self.pre === view else { t.invalidate(); return }
+                        // a busy machine can starve it: after 15 s it is built at normal priority, so it is ready before the player gets there
+                        if Date().timeIntervalSince(self.preStarted) > 15 { self.check?.note("PRELOAD FOREGROUND (still building after 15 s)"); self.preForeground(); return }
+                        _ = Game.lower(self.prePid, true) }
+                    let r = Game.lower(pid, true)
+                    self.check?.note("PRELOAD BACKGROUND (\(Game.preBGMode)) pid \(pid) \(r == 0 ? "ok" : "refused (\(errno))")") }
+            }
+        }
+    }
+
+    /// the page opened ahead back to normal priority (it is about to be shown, or closed)
+    private func preForeground() {
+        preBG?.invalidate(); preBG = nil
+        if prePid > 0 { let r = Game.lower(prePid, false); check?.note("PRELOAD PRIORITY RESTORED pid \(prePid) \(r == 0 ? "ok" : "refused (\(errno))") nice \(getpriority(PRIO_PROCESS, id_t(prePid)))"); prePid = 0 }
+    }
+
+    private func dropPre(_ why: String) {
+        guard let view = pre else { return }
+        preForeground()
+        check?.note("PRELOAD DROPPED (\(why))")
+        pre = nil; preKey = ""; preParked = false
+        view.stopLoading()
+        view.removeFromSuperview()
+        view.navigationDelegate = nil
+        view.uiDelegate = nil
+    }
+
+    /// the player is at the join and the page was opened ahead: wake it. The played page holds its last picture (Sign13.join.hold) for the
+    /// few frames until the swap; asked again here in case it did not
+    private func adopt(_ url: URL, blend: Double) {
+        guard let view = pre else { return }
+        preForeground()
+        let parked = preParked
+        pre = nil; preKey = ""; preParked = false
+        joinStarted = Date()
+        joinBlend = blend
+        next = view
+        if check == nil { Check.unmute(view) }
+        check?.note(String(format: "JOIN ADOPT %@ parked %@ (opened %.1f s ahead)", url.lastPathComponent, parked ? "yes" : "no", Date().timeIntervalSince(preStarted)))
+        check?.joining(old: web, new: view)
+        let arg = (try? String(data: JSONSerialization.data(withJSONObject: [url.absoluteString]), encoding: .utf8)) ?? "[null]"
+        view.evaluateJavaScript("window.S13PRE&&S13PRE.wake(\(arg)[0]);1") { _, _ in }
+        let hold = { [weak self] in guard let self, self.next === view else { return }; self.web.evaluateJavaScript("window.Sign13&&Sign13.join.hold&&Sign13.join.hold();1") { _, _ in } }
+        if parked { holdTimer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: false) { _ in hold() } } else { hold() }
+        armJoinTimer(30)
+    }
+
+    private func beginJoin(_ url: URL, blend: Double = 0.3) {
         guard next == nil, url.scheme == "sign13" else { return }
+        if pre != nil, Game.joinKey(url) == preKey { adopt(url, blend: blend); return }
+        dropPre("another page")
+        joinBlend = blend
         joinStarted = Date()
         let view = makeView(stage.bounds)
         stage.addSubview(view, positioned: .below, relativeTo: web)
@@ -179,6 +291,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
     private func finishJoin(reason: String) {
         guard let view = next else { return }
         joinTimer?.invalidate(); joinTimer = nil
+        holdTimer?.invalidate(); holdTimer = nil
         let old = web!
         check?.note(String(format: "JOIN READY %@ after %.2f s", reason, Date().timeIntervalSince(joinStarted)))
         next = nil
@@ -198,7 +311,8 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
     private func fade(_ old: WKWebView, then finish: @escaping () -> Void) {
         NSAnimationContext.runAnimationGroup({ context in
             // short: two different live pictures blended for long read as a haze (perf-joins, 23 Dec: was 0.9 s)
-            context.duration = 0.3
+            // transitions (24 Dec): a join whose two pictures match says so (Sign13.join.blend, step data join.blend): a shorter blend, or a cut
+            context.duration = max(0, min(1, self.joinBlend))
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             context.allowsImplicitAnimation = true
             old.animator().alphaValue = 0
@@ -232,7 +346,7 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
     }
 
     @objc private func mainMenu() { open(home) }
-    @objc private func restart() { dropNext(); web.reload() }
+    @objc private func restart() { dropNext(); dropPre("restart"); web.reload() }
 
     // The game stays in this window; nothing it links to opens a browser.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -252,12 +366,18 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
         watchReady(webView)
     }
 
+    // the played page went somewhere by itself (the menu, a fade and a new page): the page opened ahead is not the next one any more
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if webView === web, pre != nil { dropPre("the played page navigated") }
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(error) }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(error) }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         if let check { check.note("CRASHED"); exit(2) }
         if webView === next { dropNext(); return }
+        if webView === pre { dropPre("crashed"); return }
         let alert = NSAlert()
         alert.messageText = "The scene stopped"
         alert.informativeText = "It may have run out of memory. Your last save is kept. Choose Continue on the main menu."
@@ -273,8 +393,15 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDel
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "join" {
             guard let body = message.body as? [String: Any] else { return }
-            if let go = body["go"] as? String, let url = URL(string: go), message.webView === web { beginJoin(url) }
+            if let go = body["go"] as? String, let url = URL(string: go), message.webView === web { beginJoin(url, blend: (body["blend"] as? Double) ?? 0.3) }
             else if body["ready"] != nil, let view = next, message.webView === view { finishJoin(reason: "ready") }
+            else if let ahead = body["preload"] as? String, let url = URL(string: ahead), message.webView === web { preload(url) }
+            else if body["parked"] != nil, let view = pre, message.webView === view {
+                preParked = true
+                web.evaluateJavaScript("window.Sign13&&(Sign13.join.nextParked=true);1") { _, _ in }
+                check?.framesDone(web, "PLAYED SCENE FRAMES while the next page loaded")
+                check?.note(String(format: "PRELOAD PARKED after %.2f s, %.0f MB (played scene %.0f MB, free %.0f MB)", Date().timeIntervalSince(preStarted), Check.footprint(Check.pid(view)), Check.footprint(Check.pid(web)), Game.freeMB()))
+            }
             return
         }
         check?.note("PAGE \(message.body)")
@@ -320,6 +447,12 @@ final class Check {
         typealias Mute = @convention(c) (AnyObject, Selector, UInt) -> Void
         unsafeBitCast(view.method(for: sel), to: Mute.self)(view, sel, 1)
     }
+    static func unmute(_ view: WKWebView) {
+        let sel = NSSelectorFromString("_setPageMuted:")
+        guard view.responds(to: sel) else { return }
+        typealias Mute = @convention(c) (AnyObject, Selector, UInt) -> Void
+        unsafeBitCast(view.method(for: sel), to: Mute.self)(view, sel, 0)
+    }
     static func pid(_ view: WKWebView) -> Int32 {
         let sel = NSSelectorFromString("_webProcessIdentifier")
         guard view.responds(to: sel) else { return 0 }
@@ -364,12 +497,26 @@ final class Check {
 
     // ---- joins: frame times of the scene being left while the next one loads, and the memory of both
     private let frameWatch = "window.__fw={max:0,n:0,long:0,t:performance.now()};(function f(){const t=performance.now(),d=t-__fw.t;__fw.t=t;__fw.n++;if(d>__fw.max)__fw.max=d;if(d>50)__fw.long++;requestAnimationFrame(f)})();1"
-    func joining(old: WKWebView, new: WKWebView) {
-        old.evaluateJavaScript(frameWatch) { _, _ in }
+    func watchMemory() {
+        guard memory == nil else { return }
         peak = 0
         memory = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let self, let game = self.game else { return }
-            let views = [game.web, game.next].compactMap { $0 }
+            let views = [game.web, game.next, game.pre].compactMap { $0 }
+            self.peak = max(self.peak, views.reduce(0) { $0 + Check.footprint(Check.pid($1)) })
+        }
+    }
+    func frames(_ view: WKWebView) { view.evaluateJavaScript(frameWatch) { _, _ in } }
+    func framesDone(_ view: WKWebView, _ label: String) {
+        view.evaluateJavaScript("JSON.stringify(window.__fw||null)") { result, _ in self.note("\(label) \(result ?? "nil") (ms)") }
+    }
+    func joining(old: WKWebView, new: WKWebView) {
+        old.evaluateJavaScript(frameWatch) { _, _ in }
+        if memory != nil { return }   // already counting since the preload began
+        peak = 0
+        memory = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            guard let self, let game = self.game else { return }
+            let views = [game.web, game.next, game.pre].compactMap { $0 }
             let total = views.reduce(0) { $0 + Check.footprint(Check.pid($1)) }
             self.peak = max(self.peak, total)
         }

@@ -33,7 +33,7 @@
       objective: S => S.flag('sat.mailed') ? 'Go outside' : S.flag('sat.essay') ? 'Put the essay under the others' : S.flag('dlg.sat-essay') ? 'Get the essay from Gus \u00b7 common room' : ''
     },
     {
-      id: 'sat-quad', scene: OPENING, mode: 'onfoot', time: '10:31', loc: 'academy', place: 'The quad',
+      id: 'sat-quad', scene: OPENING, mode: 'onfoot', time: '09:50', loc: 'academy', place: 'The quad',   // 9:50 (was 10:31): free time on the quad before Tripp (docs/design/WEEKEND-PLAY.md §1.3, systems/minigames/weekend.js); Tripp's talk still sets 10:40
       objective: S => S.flag('dlg.sat-quad') ? 'Get to the cars' : 'Cross the quad',
       join: { push: 1.05, secs: 6 }
     },
@@ -93,6 +93,14 @@
       id: 'sagittarius-after', scene: SAGITTARIUS, mode: 'cine', time: '17:16', loc: 'academy', place: 'Redwood Academy',
       objective: ''
     },
+    {
+      // 5:20 PM, home from the coast with an hour before Black Tie: free time on the school page, golden hour (activities; spec §1.4, the user's yes of
+      // 24 Dec). He starts by the Porsche as bt-card did; walking up to Mrs. Caldwell at North Hall's front doors begins bt-card in place (opening/play.js),
+      // and at 6:25 Darius texts. No title card: "Black Tie" stays at 6:30. Off with Sign13Data.playFlags.satDusk = false (the step is skipped).
+      id: 'sat-dusk', scene: OPENING, mode: 'onfoot', time: '17:20', loc: 'academy', place: 'Redwood Academy',
+      get off() { const F = root.Sign13Data && root.Sign13Data.playFlags; return !!F && F.satDusk === false; },
+      objective: () => (root.Play13 && root.Play13.ending && root.Play13.ending()) ? 'Mrs. Caldwell has something for you \u00b7 North Hall\u2019s front doors' : 'Free until 6:25 PM \u00b7 or: Mrs. Caldwell, North Hall\u2019s front doors'
+    },
     // ------------------------------------------------------------ 6:30 PM · Black Tie (../opening/blacktie.js): all on the school page, one walk.
     // The quad and Mrs. Caldwell at North Hall's front doors, Room 207 and the empty hanger, across the quad to Carrow House (North Hall's own corridor and stairs,
     // other people in them), past Ashby at the foot of the stairs, Fitz upstairs in the tux, back to 207 and the tie. Flags: bt.tux (he has it), bt.ashby ('talked' or 'sneaked'),
@@ -129,8 +137,9 @@
       objective: 'Dinner at the Beaumonts\u2019 \u00b7 13 Beaumont Street, Harbour Heights'
     },
     {
-      // the Porsche at the kerb under the awning: the valet, the steps, the front door
-      id: 'libra-door', scene: LIBRA_ROAD, mode: 'onfoot', title: 'Libra', time: '19:58', loc: 'city', place: 'Beaumont Street',
+      // the Porsche at the kerb under the awning: the valet, the steps, the front door. No title: he parks it himself and the clock has kept pace
+      // with the drive (routes/libra/drive.js, libra-build 24 Dec), so there is no card and no jump here
+      id: 'libra-door', scene: LIBRA_ROAD, mode: 'onfoot', time: '19:58', loc: 'city', place: 'Beaumont Street',
       objective: S => S.flag('dlg.sat-keys-inside') ? 'Go in \u00b7 the front door' : 'The valet \u00b7 under the awning'
     },
     {

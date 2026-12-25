@@ -11,6 +11,8 @@ function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]);
  const T=YD.table;BLOCK.push([T.s[0]-.05,T.s[1]+.05,T.x[0]+.05,T.x[1]-.05]);
  for(const k in YD.seat){if(SEATED[k])continue;const [s,x]=YD.seat[k];b(s,x,.24,.24)}
+ if(typeof VSSV==='object')for(const [s,x,ds,dx] of VSSV.box)b(s,x,ds,dx);   // visual-sat-sun: the farm stand (vss-vin.js)
+ if(typeof VSSL==='object')for(const [s,x,ds,dx] of VSSL.box)b(s,x,ds,dx);   // visual-sat-sun: the lot's fence, lamps and trees (vss-vin.js)
  for(const [s,x] of YD.oaks)b(s,x,.55,.55);
  // the winery, the harvest bins and the barrels by the barn (grounds() in places.js)
  BLOCK.push([WIN.s[0],WIN.s[1],WIN.x[0],WIN.x[1]],[65.7,68.5,-32.5,-41.7],[37.1,38.1,-40.9,-44.6]);

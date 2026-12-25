@@ -41,13 +41,13 @@ vec3 sky(vec3 D){vec3 col;float el=asin(clamp(D.z,-1.,1.));
   // the night itself: black overhead, a deep blue lower down
   float az=atan(D.y,D.x);col+=mix(vec3(.022,.032,.066),vec3(.003,.005,.013),smoothstep(0.,.55,D.z));
   // the city's glow: Port Aurelia to the south-east across the strait (about -60 degrees), a little over the bay to the east, the school's lights faint to the north-east
-  float ca_=(az+1.05)/.42,cb_=(az+.3)/.5,city=exp(-ca_*ca_)+.35*exp(-cb_*cb_);col+=vec3(.17,.10,.055)*city*exp(-D.z*14.)+vec3(.035,.045,.075)*exp(-D.z*7.);
+  float ca_=(az+1.05)/.42,cb_=(az+.3)/.5,city=exp(-ca_*ca_)+.35*exp(-cb_*cb_);col+=vec3(.17,.10,.055)*city*exp(-D.z*14.)+vec3(.035,.045,.075)*exp(-D.z*7.)+vec3(.04,.045,.06)*exp(-D.z*45.);   // visual-places: the last of the haze lies on the horizon, no line
   // the fog's top, at the horizon, lit from under by the city
   col=mix(col,fogCol(D,vec3(.06,.035,.02)*city*1.5),fogA*exp(-max(D.z,0.)*60.)*.85);
   col*=1.-.4*fogA*exp(-D.z*25.);
   // as the night goes the mist off the fog climbs the sky: by two it is a pale band a hand high over the horizon (and at the foot of the slit)
   float mh=.30*smoothstep(.35,1.,fogA);col=mix(col,fogCol(vec3(D.xy,-.03),vec3(.05,.03,.015)*city)*1.15,smoothstep(mh,mh-.16,D.z)*.8*smoothstep(.35,.8,fogA));}
- else{float e=-el;vec2 q=vec2(fract(atan(D.y,D.x)/6.2831853),sqrt(clamp(e/${LANDDOWN.toFixed(4)},0.,1.)));vec3 lnd=texture(land,q).rgb;float az=atan(D.y,D.x),ca_=(az+1.05)/.42,cb_=(az+.3)/.5,city=exp(-ca_*ca_)+.35*exp(-cb_*cb_);col=lnd*1.2+(vec3(.17,.10,.055)*city+vec3(.035,.045,.075))*exp(-e*45.);
+ else{float e=-el;vec2 q=vec2(fract(atan(D.y,D.x)/6.2831853),sqrt(clamp(e/${LANDDOWN.toFixed(4)},0.,1.)));vec3 lnd=texture(land,q).rgb;float az=atan(D.y,D.x),ca_=(az+1.05)/.42,cb_=(az+.3)/.5,city=exp(-ca_*ca_)+.35*exp(-cb_*cb_);col=lnd*1.2+(vec3(.17,.10,.055)*city+vec3(.035,.045,.075))*exp(-e*45.)+vec3(.04,.045,.06)*exp(-e*45.);
   vec3 glw=textureLod(land,q,6.).rgb;
   // fog: by eleven a little over the sea; by two everything below, the city a glow underneath it
   float sea=smoothstep(.4,.9,cos(atan(D.y,D.x)-3.4)),f=clamp((fogA-.14)*1.32+sea*.2*(1.-fogA)*exp(-e*20.),0.,1.)*smoothstep(-.002,.03,e);col=mix(col,fogCol(D,glw*2.4),f);}
@@ -73,6 +73,11 @@ void main(){
  else if(k==77){vec2 p=w.xy;float g=fbm(p*.12),g2=vn(p*5.),g3=fbm(p*.03+7.),steep=smoothstep(.85,.6,N.z);   // the mountain: dry grass on the top, chaparral down the sides, grey rock where it is steep
   vec3 grass=mix(vec3(.15,.14,.11),vec3(.11,.12,.09),g),brush=mix(vec3(.08,.10,.07),vec3(.12,.13,.09),g)*(.6+.7*smoothstep(.3,.7,fbm(p*.5))),rk=vec3(.24,.23,.21)*(.8+.4*fbm(p*.8));
   float top=smoothstep(-4.,-.5,w.z);base=mix(mix(brush,grass,top*.8+.2*g3),rk,steep*.6)*(.85+.25*g2);gloss=.02;
+  // visual-places (24 Dec): from the terrace the slopes read as California hills at night: pale dry grass in the hollows and on the shoulders, dark
+  // stands of chamise and manzanita in drifts across them, their edges ragged, a little shadow under each drift
+  {float dr=fbm(p*.055+vec2(5.,9.))+.18*vn(p*.6),stand=smoothstep(.50,.58,dr),edge=smoothstep(.47,.50,dr)*(1.-stand);
+   vec3 dry=mix(vec3(.27,.25,.19),vec3(.21,.2,.15),vn(p*.4))*(.85+.3*vn(p*2.3)),chap=vec3(.035,.05,.034)*(.7+.6*vn(p*1.7));
+   float far_=smoothstep(14.,40.,length(w-eye));base=mix(base,mix(mix(dry,chap,stand),rk,steep*.55)*(.9+.2*g2),far_*.85);base*=1.-.25*edge*far_;}
   // w3-mountain: close to, the summit's cover reads as itself: pale dry wild oats in combed tufts (lit straw in the lamps, silver in the starlight),
   // worn paths of bare decomposed granite, loose stones, a little green where the fog drips under the shrubs
   float dd=length(w-eye),near=smoothstep(45.,6.,dd);if(near>0.){
@@ -93,9 +98,11 @@ void main(){
  else if(k==85){vec2 q=uv;float pan=smoothstep(.0,.01,abs(q.x-.5)-.36)+smoothstep(.0,.01,abs(q.y-.5)-.43);base=vec3(.06,.10,.08)*(1.-.25*min(pan,1.))*(.85+.2*fbm(q*vec2(4.,9.)));gloss=.4;sh=50.;}   // the door: steel, old green paint
  else if(k==86){vec2 p=w.xy*40.+w.z*40.;float r=abs(sin(p.x+sin(p.y*.5)*1.5));base=vec3(.30,.30,.32)*(.75+.3*r)*(.85+.2*fbm(w.xz*9.));gloss=.02;sheen=.3;}   // wool
  else if(k==87){float t=uv.y*3.+.5;int ty=int(t);vec3 f=ty==0?vec3(.10,.15,.075):ty==1?vec3(.14,.165,.13):ty==2?vec3(.11,.14,.08):vec3(.06,.10,.08);   // leaves: oak, grey pine, chaparral, fir
-  float c=fbm(w.xy*1.7+w.z*1.3),c2=vn(w.xy*9.+w.z*7.),c3=vn(w.xy*23.+w.z*19.);base=f*(.7+.5*uv.x)*(.5+.65*c)*(.6+.55*c2)*(.65+.5*c3)*(.7+.3*N.z);gloss=.04;sh=10.;sheen=.2;}
+  {vec3 q=w*5.5;N=normalize(N+.85*(vec3(vn(q.xy),vn(q.yz+3.1),vn(q.zx+7.3))-.5));}   // visual-places: the leaves' own facets, not the blob's
+  float c=fbm(w.xy*1.7+w.z*1.3),c2=vn(w.xy*9.+w.z*7.),c3=vn(w.xy*23.+w.z*19.);base=f*(.7+.5*uv.x)*(.5+.65*c)*(.55+.6*c2)*(.5+.75*c3*c3+.25*c3)*(.55+.55*max(N.z,0.));gloss=.05;sh=10.;sheen=.35;}   // visual-places: tops lit by the sky, the clumps broken up
  else if(k==88){base=vec3(.13,.11,.095)*(.7+.5*fbm(vec2(w.z*3.,w.x+w.y)));gloss=.02;}                                               // bark
- else if(k==89){vec2 p=w.xy+w.z;float g=fbm(p*1.1),cr=smoothstep(.04,.0,abs(fbm(p*.6+uv.x*9.)-.5)),li=smoothstep(.2,.9,fbm(p*.25));base=vec3(.30,.29,.26)*(.7+.25*uv.x)*(.75+.4*g)*(1.-.5*cr)*mix(.8,1.1,li);base=mix(base,vec3(.06,.08,.05),smoothstep(.65,.8,N.z)*.5*fbm(p*3.));gloss=.06;sh=12.;}   // grey rock, lichen on top
+ else if(k==89){{vec3 q=w*1.4,q2=w*4.;N=normalize(N+.55*(vec3(vn(q.xy),vn(q.yz+3.1),vn(q.zx+7.3))-.5)+.3*(vec3(vn(q2.xy),vn(q2.yz+5.),vn(q2.zx+9.))-.5));}vec2 p=w.xy+w.z;   // visual-places: the granite's own planes and pits, not a smooth blob
+float g=fbm(p*1.1),cr=smoothstep(.04,.0,abs(fbm(p*.6+uv.x*9.)-.5)),li=smoothstep(.2,.9,fbm(p*.25));base=vec3(.30,.29,.26)*(.7+.25*uv.x)*(.75+.4*g)*(1.-.5*cr)*mix(.8,1.1,li);base=mix(base,vec3(.06,.08,.05),smoothstep(.65,.8,N.z)*.5*fbm(p*3.));gloss=.06;sh=12.;}   // grey rock, lichen on top
  else if(k==90){vec2 p=vec2(w.x+w.y,w.z);float s=fbm(p*1.6),st=smoothstep(.55,1.,fbm(vec2(p.x*2.,p.y*.35)));base=vec3(.66,.62,.54)*(.9+.12*s)*(1.-.2*st)*(1.-.2*smoothstep(1.2,-.4,w.z));gloss=.05;sh=12.;}   // old stucco, a warm cream
  else if(k==91){vec2 q=uv;float bar=step(abs(fract(q.x)-.5),.03)+step(abs(fract((w.z-q.y)*1.6)-.5),.04);base=vec3(.012,.014,.02)*(1.-.5*min(bar,1.));gloss=1.2;sh=90.;refl=env(reflect(-V,N))*(.25+.6*fr);
   if(q.x>${(HALL.L*.8).toFixed(1)}&&q.x<${(HALL.L*.95).toFixed(1)}&&w.z<2.4)emit=vec3(1.,.72,.42)*.55*(1.-.6*min(bar,1.))*(.8+.3*fbm(w.xy*3.));}   // the hall's windows: dark glass, glazing bars; one left lit at the far end
@@ -109,7 +116,8 @@ void main(){
  else if(k==6){emit=vec3(1.,.86,.66)*2.2;base=vec3(0.);}
  float fz=flz(w),ao=1.;
  if(k!=6&&k!=52&&k!=84&&k!=75){if(abs(N.z)<.5)ao=.74+.26*smoothstep(0.,.5,w.z-fz);ao*=occ(w,N);}
- vec3 sp;vec3 d=lights(w,N,V,sh,sp);vec3 col=base*(amb(N)+d)*ao+sp*sc*gloss*ao+emit+refl*ao+base*d*sheen*pow(1.-nv,2.)*ao;
+ vec3 sp;vec3 d=lights(w,N,V,sh,sp);if(k==77||k==87||k==88)d+=vec3(.26,.16,.085)*max(0.,dot(N,vec3(.45,-.78,.43)));   // visual-places: Port Aurelia's glow, south-east, on what faces it
+ vec3 col=base*(amb(N)+d)*ao+sp*sc*gloss*ao+emit+refl*ao+base*d*sheen*pow(1.-nv,2.)*ao;
  // far down the mountain everything goes into the sky's own picture of the land (no edge); the fog lies on the low ground, coming up toward the top as the night goes
  if(k==77||k==81||k>=87&&k<=89){vec3 D=normalize(w-eye);float dd=length(w-eye),far=smoothstep(170.,560.,dd),fz2=mix(-420.,-3.5,pow(fogA,1.3));
   float fg=max(far,clamp((fogA-.14)*1.32,0.,1.)*smoothstep(-3.,-110.,w.z)*.9+smoothstep(fz2+3.,fz2-8.,w.z)*.95);frag=vec4(mix(grade(col,w,eye),tone(sky(D)),clamp(fg,0.,1.)),alpha);return;}

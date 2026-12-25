@@ -203,8 +203,9 @@ function scenery(K){
   post(L(a,0,w+hh-.1),L(a,v0,w+hh-.1),.03,iron,4);post(L(a,0,w+.1),L(a,v0,w+.1),.03,iron,4);
   light(L(a,v0+ww/2,w+hh/2),mul(col,.8),5.5,{size:max(ww,hh)*.9,hc:mul(col,.28)})}
  function parked(s,x,mesh,dir=1,paint){const P=paint||pick([PAINTS.silver,PAINTS.black,[.5,.5,.48],[.02,.035,.09],PAINTS.grey,[.16,.02,.035],PAINTS.green,[.3,.29,.26]]);
-  if(K.pass){const yaw=(rnd()-.5)*.03,M=dir>0?surface(s,x,yaw):mm(tr(at(s,x)),rz(PI-heading(s)-yaw));parkedCars.push({s,M,mesh,paint:P})}else rnd();
-  const h=heading(s);shadow(sub2(frame(s,x,1),0,0),-2.3,2.3,-.85,.85,.86,.03)}
+  const off=abs(x)-1.0<ROUTE.half(s);   // road-props: none where the car would stand in the traffic lanes (Harbour Avenue's kerb is 1 m from them: the traffic drove through the parked cars)
+  if(K.pass){const yaw=(rnd()-.5)*.03;if(off)return;const M=dir>0?surface(s,x,yaw):mm(tr(at(s,x)),rz(PI-heading(s)-yaw));parkedCars.push({s,M,mesh,paint:P})}else rnd();
+  if(off)return;const h=heading(s);shadow(sub2(frame(s,x,1),0,0),-2.3,2.3,-.85,.85,.86,.03)}
  const bench=(s,x,e)=>{const L=frame(s,x,e);shadow(L,-.9,.9,-.2,.4,.5,.165);for(const v of [0,.16,.32])box(L,-.9,.9,v,v+.12,.55,.6,wood,19);for(const z of [.75,.95])box(L,-.9,.9,.45,.5,z,z+.13,wood,19);for(const a of [-.75,.75]){box(L,a-.04,a+.04,0,.46,.15,.56,iron);box(L,a-.04,a+.04,.42,.5,.15,1.08,iron)}};
  const bin=(s,x)=>{post(at(s,x,.15),at(s,x,1.05),.28,green,8,.3);post(at(s,x,1.05),at(s,x,1.2),.33,iron,8,.2);shadow(frame(s,x,1),-.3,.3,-.3,.3,.6,.165)};
  const hydrant=(s,x)=>{const c=[.55,.5,.42];post(at(s,x,.15),at(s,x,.7),.12,c,7,.1);post(at(s,x,.7),at(s,x,.88),.13,c,7,.03);post(at(s,x-.2,.55),at(s,x+.2,.55),.06,c,5)};

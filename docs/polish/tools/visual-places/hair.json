@@ -1,0 +1,8 @@
+[{"url":"routes/altair-to-siberia/.vp/a2s.html#m=friday&s=cruise","wait":3000,
+ "setup":"(()=>{if(phase!=='play')start(true);window.FREE=null;const c0=camera;camera=function(...a){return FREE?c0(FREE.pos(),FREE.look(),FREE.f,0,.05):c0(...a)};return [phase,clock]})()",
+ "shots":[
+  {"js":"(()=>{clock=Math.max(clock,40);r.s=2000;r.x=2;r.v=0;r.yaw=0;r.o[0].s=2040;return 1})()","wait":2500},
+  {"name":"hair-drive-side","js":"(FREE={pos:()=>at(r.s+.2,r.x-1.6,1.25),look:()=>at(r.s+.1,r.x-.35,1.05),f:32},0)","wait":2000},
+  {"name":"hair-drive-back","js":"(FREE={pos:()=>at(r.s-1.9,r.x-.5,1.5),look:()=>at(r.s+.1,r.x-.35,1.05),f:30},0)","wait":2000},
+  {"name":"hair-drive-front","js":"(FREE={pos:()=>at(r.s+2.4,r.x-.6,1.35),look:()=>at(r.s+.1,r.x-.35,1.1),f:28},0)","wait":2000}
+ ]}]

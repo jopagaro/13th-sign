@@ -33,6 +33,13 @@ const STORY=(()=>{
 // what is happening: walk (at the vineyard), torace, race, after (the forecourt)
 const W={ph:STORY?'none':'race',t:0,eli:null,coralie:null,grant:null,alex:null,sinclair:null,boots:null,talking:false,busy:false,said:{},prompt:'',label:null,camA:-PI/2,cam:null,camT:0,fromCam:null,blend:1,
  goal:'',beat:'',seq:0};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): every scripted beat at the table (W.busy: the cake, the goodbyes, the
+// arrow, into the cars), the drive to the line, the finish up to the gates, Alexander's lines and his GT going, and the Porsche driven into its bay
+// at Redwood (the hand-over). Walking about is the player's. undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='walk')return !!W.busy;
+ return p==='torace'||p==='after'||p==='drive'};
 const byName=n=>({ELI:W.eli,CORALIE:W.coralie,GRANT:W.grant,ALEXANDER:W.alex})[n];
 const NONE={I:{neck:[0,0,0]}};let ELIDAY=null;
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
@@ -88,7 +95,7 @@ function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
 function walk(h){
  const p=W.eli,a=action;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
  if(W.talking||W.busy||p.sitting||p.once||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
+ const dir=W.camA+atan2(sd,f),run=!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
  // never boxed in: from a spot he may not be in, any step is allowed
  let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
  p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
@@ -365,8 +372,9 @@ const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan
 // ----- what is drawn over the picture off the road: what E does, the bars while somebody speaks -----
 function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',W.ph==='walk');
- const bars=W.talking||W.ph==='torace'||W.ph==='after'||W.ph==='drive'||W.ph==='race'&&r.end?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ const bars=W.talking||W.ph==='torace'||W.ph==='after'||W.ph==='drive'&&!(W.dr&&W.dr.out===2)||W.ph==='race'&&r.end?1:0;W.bars=   // transitions: the bars go as he walks to his mark, so the last picture is the school page's first (no bars there)
+ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if(W.ph==='walk'&&W.beat==='tocar'&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
+ if(W.ph==='walk'&&W.beat==='tocar'&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
  if(W.label){const q=W.t-W.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;if(W.label.text)txt(W.label.text,62,604,'italic 40px Georgia','#fffaf0');txt(W.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}
  if(W.ph==='race')captions(r)}

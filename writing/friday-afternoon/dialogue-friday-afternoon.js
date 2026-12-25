@@ -7,7 +7,6 @@
   // The foot of the tower stair. Tucker stands by the doors to the library with a folder held in both hands.
   D.dialogue["lib-errand"] = [
     {"who": "TUCKER", "text": "You're Eli. The new one."},
-    {"who": "ELI", "text": "Yeah."},
     {"who": "TUCKER", "text": "Tucker. From English. Miss Sinclair left you something in the library."},
     {"who": "ELI", "text": "What?"},
     {"who": "TUCKER", "text": "An essay. A thousand words. By Monday."},
@@ -32,7 +31,6 @@
     {"who": "FINCH", "text": "Less."},
     {"who": "ELI", "text": "Miss Sinclair left something for me. Ophiuchus."},
     {"who": "FINCH", "text": "You collected it."},
-    {"who": "ELI", "text": "I haven't."},
     {"who": "FINCH", "text": "An hour ago. You were very polite."},
     {"who": "ELI", "text": "Where am I now?"},
     {"who": "FINCH", "text": "At the back. Reading."}
@@ -44,11 +42,10 @@
     {"who": "ELLIOT", "text": "Since lunch. Elliot Marsh. People keep thinking I'm you."},
     {"who": "ELI", "text": "You took my essay."},
     {"who": "ELLIOT", "text": "She said Ophiuchus. I said yes. She looked so relieved."},
-    {"who": "ELI", "text": "Where is it?"},
     {"who": "ELLIOT", "text": "In the book. I put the book back."},
     {"who": "ELI", "text": "Why?"},
     {"who": "ELLIOT", "text": "It's a library."},
-    {"cue": "elliot-points", "note": "He points up at the gallery.", "pause": 1400},
+    {"cue": "elliot-points", "note": "He points up at the gallery.", "pause": 900},
     {"who": "ELLIOT", "text": "Gallery. Shelf eight twenty-two. Watch the boards."}
   ];
   D.repeat["lib-elliot"] = [{"who": "ELLIOT", "text": "People hold doors for you. Did you know that?"}, {"who": "ELLIOT", "text": "Up there. The pale boards are the loud ones."}];
@@ -96,13 +93,12 @@
     {"who": "BROOKS", "text": "Good taste."},
     {"who": "TRIPP", "text": "Brooks."},
     {"who": "FITZ", "text": "Did Vera Moretti ask for your number?"},
-    {"who": "ELI", "text": "Yeah."},
     {"who": "FITZ", "text": "She asked for mine last spring."},
     {"who": "ELI", "text": "What happened?"},
     {"who": "FITZ", "text": "She wanted a ride in the Aston."},
     {"who": "ASHBY", "text": "Is the car registered?"},
     {"who": "ELI", "text": "With the DMV."},
-    {"cue": "ashby-writes", "note": "Ashby writes that down.", "pause": 1400},
+    {"cue": "ashby-writes", "note": "Ashby writes that down.", "pause": 900},
     {"who": "TRIPP", "text": "Welcome to Redwood, Elliot."}
   ];
   D.repeat["chirp"] = [{"who": "TRIPP", "text": "Elliot."}, {"who": "BROOKS", "text": "Elliot."}, {"who": "ASHBY", "text": "Three forty-four. Back again."}];
@@ -113,25 +109,23 @@
   // The west end of North Hall, by a plain green door with no handle to speak of. Darius stands in front of it in one shoe.
   D.dialogue["shortcut"] = [
     {"who": "DARIUS", "text": "You're Charlie's roommate. 207."},
-    {"who": "ELI", "text": "Yeah."},
     {"who": "DARIUS", "text": "Darius. 209, next door. Sorry about Charlie."},
     {"who": "ELI", "text": "Where's your shoe?"},
     {"who": "DARIUS", "text": "Holding the door."},
     {"who": "ELI", "text": "The door's shut."},
     {"who": "DARIUS", "text": "Yeah."},
-    {"cue": "theo-knocks", "note": "A knock, from inside.", "pause": 1400},
+    {"cue": "theo-knocks", "note": "A knock, from inside.", "pause": 1000},
     {"who": "THEO", "text": "Did it work?"},
     {"who": "DARIUS", "text": "No."},
     {"who": "THEO", "text": "Push it."},
     {"who": "DARIUS", "text": "It's a pull."},
-    {"cue": "theo-opens", "note": "The door opens. Theo has the shoe.", "pause": 1400},
+    {"cue": "theo-opens", "note": "The door opens. Theo has the shoe.", "pause": 1000},
     {"who": "THEO", "text": "Theo. 210. It only locks if it shuts."},
     {"who": "DARIUS", "text": "That was a clean shoe."},
     {"who": "ELI", "text": "Where does it go?"},
     {"who": "THEO", "text": "Up. It comes out by your room."},
     {"who": "THEO", "text": "Any door stays open if you've got a shoe."},
     {"who": "DARIUS", "text": "You met Kingsley? Silver M6, collar up."},
-    {"who": "ELI", "text": "Sort of."},
     {"who": "THEO", "text": "The Regents. Carrow House. They named themselves."},
     {"who": "DARIUS", "text": "Nobody else would."}
   ];
@@ -140,8 +134,7 @@
   D.dialogue["shortcut-book"] = [
     {"who": "THEO", "text": "Is that the Sinclair book?"},
     {"who": "ELI", "text": "Yeah. Somebody wrote \"he dies\" in it."},
-    {"who": "THEO", "text": "Yeah. Me."},
-    {"who": "THEO", "text": "Sorry. It's a good one."}
+    {"who": "THEO", "text": "Yeah. Me."}
   ];
   // Elliot in the corridor, in place of "Are you Eli? / I'm Elliot", when they have met in the library.
   D.dialogue["hall-elliot-after"] = [

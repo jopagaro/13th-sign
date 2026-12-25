@@ -84,7 +84,7 @@
       onEnter(S) {
         if (S.flag('dlg.classroom')) return;
         // Miss Sinclair's notice is read first
-        S.after(3200, () => S.dialogue.play('classroom').then(() => { S.flag('contact.vera', 1); S.save(); }));
+        S.after(2400, () => S.dialogue.play('classroom').then(() => { S.flag('contact.vera', 1); S.save(); }));
       },
       done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
     },
@@ -100,7 +100,7 @@
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
         const texts = () => S.phone.receiveScript('vera-gates');
-        if (S.flag('dlg.dorm-friday')) texts(); else S.after(1200, () => S.dialogue.play('dorm-friday').then(texts));
+        if (S.flag('dlg.dorm-friday')) texts(); else S.after(800, () => S.dialogue.play('dorm-friday').then(texts));
       },
       done: goalAnd('room', S => S.phone.delivered('vera-gates'))
     },

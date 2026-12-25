@@ -384,7 +384,8 @@ function drawEnvironment(s,x,yaw,b,bx,by,t,brake){
  // on the Heights (past A.turn on this road's line) Keep Up's pieces are drawn as from Bridge Plaza
  let kS=!LINE&&s>A.turn?A.turn+25:s,cs=s,cx=x,cd=1;const V=LINE&&LINE.sv;
  if(V){const i=clamp(round(s)-roadStart,0,V.kind.length-1),kd=V.kind[i],f=s-round(s);kS=V.k[i];
-  if(kd===0)cs=RACE.G0+s;else if(kd===1)cs=V.u[i]+f;else cs=-1e5}
+  // libra-build: on the drive to dinner (drive.js) Beaumont Street is driven against its own metres (V.ml): the pool goes the other way
+  if(kd===0){if(V.ml){cs=V.ml[i]-f;cx=-x;cd=-1}else cs=RACE.G0+s}else if(kd===1)cs=V.u[i]+f;else cs=-1e5}
  curS=kS;envT=t;drawnQuads=0;if(!mRoad){mRoad=mirrorTarget('refl',640,360);mBay=mirrorTarget('wref',640,360)}
  const air=airAt(curS),S={s,x,yaw,b,bx,by,t,brake,cs,cx,cd};
  const into=(M,pass,plane)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,M.fb);gl.viewport(0,0,M.w,M.h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);nightSky(air,plane.slice(0,3));envPass(air,S,pass,plane);if(pass===1&&typeof mirrorFleet==='function')mirrorFleet(plane);

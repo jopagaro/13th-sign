@@ -1,0 +1,4 @@
+[{"name":"nw","url":"routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-road","settle":3000,"actions":[["hidehud"],
+["eval","(()=>{const A=WAYS.lines.A,M=WAYS.lines.M;return {LX:A.LX,y0:WAYS.lan.y0,y1:WAYS.lan.y1,foot:M.foot,fork:M.fork,cityZ,corso:WAYS.lines.M.hill&&WAYS.lines.M.hill.corso,hillFoot:WAYS.lines.hill.T[M.foot],hill30:WAYS.lines.hill.T[M.foot+30],streets:(WAYS.lines.streets||[]).map(s=>s.slice(0,4).concat([s[5]]))}})()"],
+["jcam","RACE.M.foot","(()=>{const A=WAYS.lines.A;return [A.LX-10,WAYS.lan.y1+20,cityZ+90]})()","(()=>{const A=WAYS.lines.A;return [A.LX-10,WAYS.lan.y1+21,cityZ]})()",70],["shot","top"],
+["jcam","RACE.M.foot","(()=>{const A=WAYS.lines.A;return [A.LX+25,WAYS.lan.y1-10,cityZ+14]})()","(()=>{const A=WAYS.lines.A;return [A.LX-25,WAYS.lan.y1+30,cityZ+4]})()",64],["shot","oblique"]]}]

@@ -10,6 +10,14 @@ from moves import moves
 K=Path(__file__).parent;R=K.parent
 OLDM=[(K/'old/men.json',K/'old/men.anim')];OLDW=[(K/'old/women.json',K/'old/women.anim')]
 NATIVE={'idle':'Idle','stand':'Idle','talk':'Speak','walk':'Walk','walkf':'Walk','run':'Jog','sprint':'Jog','sit':'Seated'}
+# characters (24 Dec): the moves of systems/moves13.js for the people of the school. The models' own fight clips (and sitting down, standing up, a look at the watch),
+# then what they have nothing for, from castkit/ual.py (old/ual.*: a fall and getting up, a hit in the face or the gut, a shove, picking up, a reach, kneeling)
+UAL=[(K/'old/ual.json',K/'old/ual.anim')]
+FIGHT={'guard':'Guard','jab':'Jab','cross':'Cross','hook':'Hook','kick':'Kick','block':'Block','hit':'Hit','jump':'Jump','sitdown':'SitDown','standup':'StandUp','checktime':'CheckTime'}
+TUMBLE=['fall','getup','hithead','hitgut','shove','pickup','reach','kneel','kneelup','torch']
+# the clubs' people get the moves too (systems/moves13.js: fights, a shove into a hedge, a pickpocket's reach): the men the fight clips, the women the gestures and the tumble
+CLUBM=FIGHT;CLUBTM=['fall','getup','hithead','hitgut','shove','pickup','reach','kneel','kneelup']
+CLUBW={'checktime':'CheckTime','sitdown':'SitDown','standup':'StandUp','hit':'Hit','block':'Block'};CLUBTW=['fall','getup','hithead','hitgut','pickup','reach']
 def only(*n):return {k:NATIVE[k] for k in n}
 def models(d):return {re.sub(r'^\d+_','',p.stem):p.stem for p in Path(d).glob('*.glb')}
 PLACES={}
@@ -29,13 +37,19 @@ def eli(M,n,out=R/'opening/people'):
 # Saturday night, black tie: Fitz in the tuxedo he has borrowed from Eli (Eli's own), Brooks in the same; Tripp half dressed, and Fitz once the tux is off,
 # in Henry's white shirt: black trousers, and pale legs (shorts and long socks). Khaki is not pale cloth, so these tints are its own
 def students(M,n,out=R/'opening/people'):
-    forge(M,out/'cast/s',{k:n[v] for k,v in STUDENTS.items()},OLDM,NATIVE,['sitx','sittalk','lean'],spare=lent(n,TUX='Eli_BlackTie:body'),
+    forge(M,out/'cast/s',{k:n[v] for k,v in STUDENTS.items()},OLDM+UAL,{**NATIVE,**FIGHT},['sitx','sittalk','lean']+TUMBLE,spare=lent(n,TUX='Eli_BlackTie:body'),
           mixed={'fitz_tux':mix('TUX','s06'),'brooks_tux':mix('TUX','s14'),'tripp_shirt':mix('henry','s08',trousers=[.027,.037,.073],shoe=[.15,.35,.6]),'fitz_shirt':mix('henry','s06',trousers=[1.16,1.69,3.28])})
 @place
 def school(M,n,out=R/'opening/people'):
     forge(M,out/'vera/f',{'vera_uniform':n['VeraMoretti_Day']},native={**only('idle','stand','talk','walk','run','sit'),'desk':'Idle'})   # sit: at her desk on Monday (opening/monday.js)
     students(M,n,out)
-    forge(M,out/'cast/t',{'sinclair':n['VivienneSinclair_Signature'],'caldwell':n['MrsCaldwell_Signature'],'finch':n['MrsFinch_Signature']},OLDW,NATIVE,['sitx','sittalk'])
+    forge(M,out/'cast/t',{'sinclair':n['VivienneSinclair_Signature'],'caldwell':n['MrsCaldwell_Signature'],'finch':n['MrsFinch_Signature'],'rook':n['CeliaThayer_Signature']},OLDW+UAL,{**NATIVE,'checktime':'CheckTime','sitdown':'SitDown','standup':'StandUp'},['sitx','sittalk','torch','reach','pickup'],
+          # Whitcombe's girls (mischief, whitcombe/join.js) are nobody from the story: the clothes of the unused Day models (never seen in the game), the face of the girl on the walkway
+          # (the one unnamed young face in the cast, the clubs' crowd face), other hair and colours each
+          spare=lent(n,bB='BiancaBeaumont_Day:body',bC='CoralieHayes_Day:body',bN='NaomiAkiyama_Day:body',bA='AriaBellini_Day:body',W='GirlontheWalkway_Signature:head hair',
+                     tess='TessMarlowe_Signature:hair',nell='NellWhitaker_Signature:hair',imo='Imogen_Signature:hair',pru='PrudenceWhitlock_Signature:hair'),
+          mixed={'sloane':mix('bB','W','nell',hair=[.32,.26,.22],sweater=[.55,.6,.85]),'paige':mix('bC','W','tess',hair=[1.15,1.05,.9],skin=[.92,.86,.82]),
+           'clem':mix('bN','W','pru',hair=[.7,.32,.2],sweater=[.85,.5,.55]),'margot':mix('bA','W','imo',hair=[.22,.18,.16],skin=[.5,.42,.37],sweater=[.4,.55,.45])})     # torch: Mrs. Caldwell's and Mr. Briggs's flashlight held out
 # ---- the clubs. Named people as themselves, once in a place; everybody else is put together from one person's body, another's head and a third one's hair, in colours of their own
 GLASS={k:K/('old/%s.glass'%k) for k in ('men','women')}
 D=.16;BLK=[D,D,D*1.05]                        # what makes a pale cloth black
@@ -45,7 +59,7 @@ def mix(body,head,hairdo=None,**k):return {'body':body,'head':head,**({'hairdo':
 def altair(M,n,out=R/'altair-one/cast'):
     """Altair, inside and out: ../altair-one, and the two pages by themselves (../altair, ../altair-street) take the same files"""
     forge(M,out/'f',{'aria':n['AriaBellini_Night'],'vera':n['VeraMoretti_Night'],'bianca':n['BiancaBeaumont_Night'],'coralie':n['CoralieHayes_Night'],'marina':n['MarinaDelphine_Night']},
-          OLDW,only('idle','stand','talk','walk','run'),['glass','sway','dance','sitx','sittalk','sitglass','stool'],glass=GLASS['women'],
+          OLDW+UAL,{**only('idle','stand','talk','walk','run'),**CLUBW},CLUBTW+['glass','sway','dance','sitx','sittalk','sitglass','stool'],glass=GLASS['women'],
           spare=lent(n,W='GirlontheWalkway_Signature:body head hair',N='NaomiAkiyama_Night:body',nell='NellWhitaker_Signature:head hair',ald='MrsAldrich_Signature:head hair',hel='HeleneBeaumont_Signature:head hair',imo='Imogen_Signature:head hair',scar='ScarlettVoss_Night:hair',tess='TessMarlowe_Signature:hair'),
           mixed={'bartender':mix('W','nell','tess',sweater=BLK),
            # Vera's two friends at the bar
@@ -58,7 +72,7 @@ def altair(M,n,out=R/'altair-one/cast'):
            'midnight':mix('W','imo','hel',sweater=[.05,.08,.24]),'halter_charcoal':mix('W','ald','imo',hair=[1,1.05,1.2],sweater=[.3,.31,.36]),
            'umber':mix('W','nell','W',skin=[.42,.36,.32],sweater=[1,.95,.85]),'ink':mix('W','hel','nell',hair=[.35,.3,.3],skin=[.3,.26,.24],sweater=[.16,.17,.3])})
     forge(M,out/'m',{'grant':n['GrantSterling_Night'],'leonardo':n['LeonardoDeLuca_Night'],'conrad':n['ConradBlackwell_Signature']},
-          OLDM,only('idle','stand','talk','walk','run','sit'),['glass','sittalk','sitglass','stool','dj'],glass=GLASS['men'],
+          OLDM+UAL,{**only('idle','stand','talk','walk','run','sit'),**CLUBM},CLUBTM+['glass','sittalk','sitglass','stool','dj'],glass=GLASS['men'],
           spare=lent(n,A='AlexanderHaddad_Day:body',B='TheBarman_Signature:body',L='Lyle_Signature:body',C='CyrusFarahani_Signature:body head hair',T='LowellKingsleyJr_Signature:body',D='DariusBennett_Night:body',
                      max='MaxBrandt_Signature:head hair',louis='LouisCastellane_Signature:head hair',park='ParkerYates_Signature:head hair',nico='NicoAlbrecht_Signature:head hair',dash='DashOkafor_Signature:head hair'),
           mixed={'doorman':mix('L','nico','louis',tall=1.05),'barman':mix('C','max','park',hair=[.6,.6,.6]),'valet':mix('B','louis','C',sweater=[.5,.05,.07]),'dj':mix('D','dash','C'),
@@ -67,13 +81,13 @@ def altair(M,n,out=R/'altair-one/cast'):
 @place
 def siberia(M,n,out=R/'siberia/cast'):
     forge(M,out/'f',{'gemma':n['GemmaLaurent_Signature'],'aria':n['AriaBellini_Night'],'girl':n['GirlontheWalkway_Signature'],'prudence':n['PrudenceWhitlock_Signature'],'scarlett':n['ScarlettVoss_Night'],'naomi':n['NaomiAkiyama_Night']},
-          OLDW,only('idle','stand','talk','walk','run'),['glass','sway','dance','sitx','sitglass','stool'],glass=GLASS['women'],
+          OLDW+UAL,{**only('idle','stand','talk','walk','run'),**CLUBW},CLUBTW+['glass','sway','dance','sitx','sitglass','stool'],glass=GLASS['women'],
           spare=lent(n,nell='NellWhitaker_Signature:body head hair',M='MarinaDelphine_Night:body',ald='MrsAldrich_Signature:head hair',hel='HeleneBeaumont_Signature:head hair',imo='Imogen_Signature:head hair',tess='TessMarlowe_Signature:hair'),
           mixed={'club_jeans':mix('nell','imo','tess'),'club_cobalt':mix('girl','ald','hel',sweater=[.10,.18,.85]),'club_violet':mix('girl','hel','ald',hair=[.5,.2,.9],sweater=[.45,.2,.8]),
            'club_red':mix('girl','nell','tess',sweater=[.8,.05,.05]),'slip_black':mix('girl','ald','scarlett',hair=[.3,.4,.4],sweater=BLK),'emerald':mix('M','hel','nell',hair=[.5,.45,.45],sweater=[.05,.42,.25],trousers=[.03,.05,.05]),
            'halter_charcoal':mix('girl','imo',hair=[1,1.05,1.2],sweater=[.3,.31,.36]),'club_umber':mix('girl','nell','tess',skin=[.36,.3,.27],sweater=[1.2,.8,.3])})
     forge(M,out/'m',{'marcus':n['Marcus_Signature'],'doorman':n['SiberiaDoorman_Signature'],'barman2':n['TheBarman_Signature'],'odell':n['OdellCrane_Signature'],'alexander':n['AlexanderHaddad_Night'],'theo':n['TheoPark_Night']},
-          OLDM,only('idle','stand','talk','walk','run','sit'),['glass','sway','dance','dj'],glass=GLASS['men'],
+          OLDM+UAL,{**only('idle','stand','talk','walk','run','sit'),**CLUBM},CLUBTM+['glass','sway','dance','dj'],glass=GLASS['men'],
           spare=lent(n,A='AlexanderHaddad_Day:body',dash='DashOkafor_Signature:body head hair',C='CyrusFarahani_Signature:body head hair',max='MaxBrandt_Signature:body head hair',T='LowellKingsleyJr_Signature:body',louis='LouisCastellane_Signature:head hair',park='ParkerYates_Signature:head hair',nico='NicoAlbrecht_Signature:head hair'),
           mixed={'dj':mix('dash','dash','C',sweater=[1.6,1.6,1.8]),'white_shirt':mix('A','max','louis'),'black_shirt':mix('A','C','louis',sweater=[.05,.05,.06],trousers=BLK),'plum_shirt':mix('barman2','park','nico',hair=[1.6,1.6,1.7],sweater=[.7,.16,.5]),
            'charcoal_blazer':mix('T','louis','nico',hair=[.5,.45,.4],trousers=[.12,.12,.14]),'slate_knit':mix('dash','max','park'),'ink_shirt':mix('max','nico','C'),'olive_shirt':mix('C','park','max',sweater=[2,2.6,1.6],trousers=[.8,.7,.55])})
@@ -226,7 +240,7 @@ def beaumont(M,n,out=R/'beaumont/cast'):
     hr,hc=helmets(M);INK=[.045,.045,.05]
     forge(M,out/'f',{k:n[v] for k,v in {'bianca':'BiancaBeaumont_Night','vera':'VeraMoretti_Night','aria':'AriaBellini_Night','gemma':'GemmaLaurent_Signature','coralie':'CoralieHayes_Night','marina':'MarinaDelphine_Night',
               'helene':'HeleneBeaumont_Signature','odette':'GreatauntOdette_Signature','aldrich':'MrsAldrich_Signature','thayer':'CeliaThayer_Signature'}.items()},
-          OLDW+[(BM/'f.json',BM/'f.anim')],BEAU_W,['glass','sitx','sittalk','sitglass','slow','violin'],key='f',made=beau_made(M,n,'BiancaBeaumont_Night'),
+          OLDW+[(BM/'f.json',BM/'f.anim')]+UAL,{**BEAU_W,**CLUBW},CLUBTW+['glass','sitx','sittalk','sitglass','slow','violin'],key='f',made=beau_made(M,n,'BiancaBeaumont_Night'),
           extras={'flute':glassy(flute,.022,.05),'tumbler':glassy(tumbler,.033,.06),'plate':plated(),'violin':old_held(BM/'f.json','violin','Chest',fit='violin'),'vbow':old_held(BM/'f.json','violin','Hand.R'),'helmet':hc,'helmet_rest':hr},
           spare=lent(n,_W='GirlontheWalkway_Signature:head hair',_imo='Imogen_Signature:head hair',_nell='NellWhitaker_Signature:head hair',_prud='PrudenceWhitlock_Signature:head hair',_nao='NaomiAkiyama_Night:hair'),
           mixed={'vera_dress':mix('helene','vera',trousers=[.5,.5,.45]),     # Vera in a black dress (Mrs Beaumont's lace and long skirt, the skirt made black): her own head, ponytail and height
@@ -240,7 +254,7 @@ def beaumont(M,n,out=R/'beaumont/cast'):
            'quartet_f1':mix('gemma','_nell','_nao',sweater=INK),'quartet_f2':mix('gemma','_prud','_imo',hair=[.4,.33,.3],sweater=INK)})
     TUX=lambda head,hairdo=None,**k:mix('_tux',head,hairdo,**k);WHITE=[1.25,1.25,1.4]
     forge(M,out/'m',{'grant':n['GrantSterling_Night'],'lyle':n['Lyle_Signature']},
-          OLDM+[(BM/'m.json',BM/'m.anim')],BEAU_W,['glass','sitx','sittalk','sitglass','slow','tray','traywalk','violin','cello'],key='m',made=beau_made(M,n,'GrantSterling_Night'),
+          OLDM+[(BM/'m.json',BM/'m.anim')]+UAL,{**BEAU_W,**CLUBM},CLUBTM+['glass','sitx','sittalk','sitglass','slow','tray','traywalk','violin','cello'],key='m',made=beau_made(M,n,'GrantSterling_Night'),
           extras={'flute':glassy(flute,.022,.05),'tumbler':glassy(tumbler,.033,.06),'tray':old_held(BM/'m.json','tray',flutes=(0,2,4)),'violin':old_held(BM/'m.json','violin','Chest',fit='violin'),'vbow':old_held(BM/'m.json','violin','Hand.R'),
                   'cello':old_held(BM/'m.json','cello','Hips'),'cbow':old_held(BM/'m.json','cello','Hand.R')},
           spare=lent(n,_tux='Eli_BlackTie:body',_leo='LeonardoDeLuca_Night:body',_kj='LowellKingsleyJr_Signature:body head hair',_tripp='LowellThatcherKingsleyIII_Night:head hair',_brooks='BrooksAldrich_Night:head hair',
@@ -269,7 +283,7 @@ def elysium(M,n,out=R/'elysium/cast'):
         return [dict(d,C=(.70,.80,.84) if d['C']==ALE else d['C']) for d in tumbler()]
     forge(M,out/'f',{k:n[v] for k,v in {'vera':'VeraMoretti_Night','bianca':'BiancaBeaumont_Night','aria':'AriaBellini_Night','scarlett':'ScarlettVoss_Night','coralie':'CoralieHayes_Night','gemma':'GemmaLaurent_Signature',
               'naomi':'NaomiAkiyama_Night','marina':'MarinaDelphine_Night','nell':'NellWhitaker_Signature','imogen':'Imogen_Signature'}.items()},
-          W_['old'],BEAU_W,['glass','sitx','sittalk','sitglass','sway'],key='f',made=beau_made(M,n,'BiancaBeaumont_Night'),
+          W_['old']+UAL,{**BEAU_W,**CLUBW},CLUBTW+['glass','sitx','sittalk','sitglass','sway'],key='f',made=beau_made(M,n,'BiancaBeaumont_Night'),
           extras={'flute':glassy(flute,.022,.05),'tumbler':glassy(tumbler,.033,.06),'water':glassy(water,.033,.06),'plate':plated(),'knee':plated('sit',0)},
           spare=lent(n,W='GirlontheWalkway_Signature:body head hair',ald='MrsAldrich_Signature:head hair',hel='HeleneBeaumont_Signature:head hair',tess='TessMarlowe_Signature:hair',prud='PrudenceWhitlock_Signature:head hair'),
           mixed={'g_ivory':mix('W','hel','tess',sweater=[1.25,1.15,1]),'g_slate':mix('W','ald',hair=[.35,.28,.25],sweater=[.34,.38,.5]),'g_black':mix('W','prud','tess',sweater=BLK),
@@ -278,7 +292,7 @@ def elysium(M,n,out=R/'elysium/cast'):
     forge(M,out/'m',{k:n[v] for k,v in {'charlie':'CharlieWhitmore_Night','julian':'JulianReyes_Night','sebastian':'SebastianWalsh_Night','darius':'DariusBennett_Night','theo':'TheoPark_Night',
               'grant':'GrantSterling_Night','leonardo':'LeonardoDeLuca_Night','alexander':'AlexanderHaddad_Night','conrad':'ConradBlackwell_Signature','tripp':'LowellThatcherKingsleyIII_Night',
               'brooks':'BrooksAldrich_Night','hollis':'HollisVanDorn_Signature','fitz':'FitzgeraldCarrington_Signature','elliot':'ElliotMarsh_Signature'}.items()},
-          M_['old'],BEAU_W,['glass','sitx','sittalk','sitglass','sway','tray','traywalk'],key='m',made=beau_made(M,n,'GrantSterling_Night'),
+          M_['old']+UAL,{**BEAU_W,**CLUBM},CLUBTM+['glass','sitx','sittalk','sitglass','sway','tray','traywalk'],key='m',made=beau_made(M,n,'GrantSterling_Night'),
           extras={'flute':glassy(flute,.022,.05),'tumbler':glassy(tumbler,.033,.06),'plate':plated(),'knee':plated('sit',0),'tray':old_held(BM/'m.json','tray',flutes=(0,2,4))},
           spare=lent(n,_leo='LeonardoDeLuca_Day:body',B='TheBarman_Signature:body head hair',L='Lyle_Signature:body',T='LowellKingsleyJr_Signature:body',A='AlexanderHaddad_Day:body',
                      _odell='OdellCrane_Signature:head hair',_louis='LouisCastellane_Signature:head hair',_nico='NicoAlbrecht_Signature:head hair',_park='ParkerYates_Signature:head hair',_max='MaxBrandt_Signature:head hair',_adrian='AdrianLeung_Signature:head hair'),

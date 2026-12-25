@@ -204,17 +204,61 @@ function kesslerNext(K,nb){const {q,fbox}=K,[a0,a1,ke]=nb,e=-ke,p0=K.on(SIB_DOOR
  for(const [k,a,b,v0,v1,z0,z1,c] of KESSLER.nbBoxes(nb)){
   if(k==='g'){const A=e<0?a:b,B=e<0?b:a;q(p(v0,A,z1),p(v0,B,z1),p(v0,B,z0),p(v0,A,z0),c,7);continue}
   fbox(p,v0,v1,a,b,z0,z1,k==='b'||k==='m'?mul(c,GKH*(k==='m'?.7:1)):c,k==='b'?29:k==='t'?16:5)}}
+// transitions (24 Dec): Siberia's landing, inside the steel door, in siberia/scene.js's metres (its door at y CY -12, the landing to y -9, four steps down
+// to the corridor at y -7.8, 2.6 m wide, the ceiling 2.6 m over the landing): o = y + 12 metres in from the front, u = x along it, z = its z - .85 + .16
+// (the landing is level with the pavement). Siberia ends at 3:15 on Eli in front of the shut door; Going Home opens on the same picture (walkout.js).
+// Only seen through the open door.
+const LAND={w:1.3,z0:.16,top:2.76,deep:3,low:-.52,ceil2:2.11,end:9,door:{w:.52,h:2.06},
+ wall:[.42,.37,.35],front:[.28,.245,.23],floor:[.15,.11,.09],ceil:[.42,.37,.33],steel:[.07,.075,.085],leaf:[.08,.13,.42],lamp:[1,.78,.62],
+ // siberia/ lights it from the caged lamp, falling off fast (its wall bright round the lamp, the far wall dim); this road's lamps fall off slowly
+ // (l/(r2+9)), so the fall-off near the lamp is painted into the walls: their colour times 1 + G exp(-r2/S) about the lamp, the far wall darker
+ G:.5,S:1.6,right:1.65,left:1.15};
+function siberiaLanding(K,p){
+ const {q,fbox,glow}=K,L=LAND,z0=L.z0,T=L.top,W=L.w-.02,D=L.door,zt=z0+D.h,C=L.wall,F=L.floor;
+ const LP=p(1.6,-W+.08,z0+2),lit=(P,c)=>mul(c,1+L.G*exp(-dot(sub(P,LP),sub(P,LP))/L.S)),
+  tiles=(f,n,m,c,k)=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++)q(f(i/n,j/m),f((i+1)/n,j/m),f((i+1)/n,(j+1)/m),f(i/n,(j+1)/m),lit(f((i+.5)/n,(j+.5)/m),c),k)};
+ // the inside of the front wall, the frame round the door, the way-out sign over it
+ const front=(u0,u1,za,zb)=>tiles((a,b)=>p(.1,mix(u0,u1,a),mix(zb,za,b)),5,10,L.front,8);front(-W,-D.w-.1,z0,T);front(D.w+.1,W,z0,T);front(-D.w-.1,D.w+.1,zt+.1,T);
+ for(const [a,b] of [[-D.w-.1,-D.w],[D.w,D.w+.1]])fbox(p,0,.1,a,b,z0,zt+.1,L.steel,5);fbox(p,0,.1,-D.w-.1,D.w+.1,zt,zt+.1,L.steel,5);
+ fbox(p,.04,.11,-.3,.3,zt+.16,zt+.36,[.1,.1,.1],5);q(p(.111,-.28,zt+.34),p(.111,.28,zt+.34),p(.111,.28,zt+.18),p(.111,-.28,zt+.18),[.25,1.5,.5],7);
+ // its letters, EXIT and the arrow (seen from inside, so read right to left in u: siberia/'s x), as siberia/'s sign
+ {const z=zt+.21,h=.1,st=(u0,u1,a,b)=>q(p(.113,u0,z+b),p(.113,u1,z+b),p(.113,u1,z+a),p(.113,u0,z+a),[1.4,1.6,1.45],7),L=u=>-u;
+  const bar=(x0,x1,a,b)=>st(L(x0),L(x1),a,b);let x=-.23;
+  bar(x,x+.016,0,h);bar(x,x+.06,h-.016,h);bar(x,x+.05,h/2-.008,h/2+.008);bar(x,x+.06,0,.016);x+=.08;
+  for(let i=0;i<5;i++){const f=i/4,y=h*f;bar(x+.06*f-.008,x+.06*f+.008,y,y+h/5);bar(x+.06*(1-f)-.008,x+.06*(1-f)+.008,y,y+h/5)}x+=.08;
+  bar(x,x+.016,0,h);x+=.035;bar(x,x+.06,h-.016,h);bar(x+.022,x+.038,0,h);x+=.1;
+  for(let i=0;i<5;i++){const w=.05*(1-abs(i-2)/2.5);bar(x,x+w,h*.12+i*h*.15,h*.12+i*h*.15+h*.15)}}
+ // walls, floor and ceiling: the landing 3 m in, four steps down, the corridor on under a lower ceiling; near the lamp in tiles, each painted
+ // with the lamp's fall-off (LAND.G, S)
+ for(const u of [-W,W]){const c=mul(C,u<0?L.right:L.left);tiles((a,b)=>p(mix(.1,4.5,a),u,mix(T,L.low-.2,b)),44,32,c,8);q(p(4.5,u,T),p(L.end,u,T),p(L.end,u,L.low-.2),p(4.5,u,L.low-.2),c,8)}
+ q(p(.1,-W,z0),p(L.deep,-W,z0),p(L.deep,W,z0),p(.1,W,z0),F,8);
+ for(let i=0;i<4;i++){const a=L.deep+i*.3,z=z0-(i+1)*.17;q(p(a,-W,z+.17),p(a,W,z+.17),p(a,W,z),p(a,-W,z),F,8);q(p(a,-W,z),p(a+.3,-W,z),p(a+.3,W,z),p(a,W,z),F,8)}
+ q(p(L.deep+1.2,-W,L.low),p(L.end,-W,L.low),p(L.end,W,L.low),p(L.deep+1.2,W,L.low),F,8);
+ tiles((a,b)=>p(mix(.1,4.5,a),mix(-W,W,b),T),44,26,L.ceil,8);q(p(4.5,-W,T),p(4.5,W,T),p(4.5,W,L.ceil2),p(4.5,-W,L.ceil2),C,8);q(p(4.5,-W,L.ceil2),p(L.end,-W,L.ceil2),p(L.end,W,L.ceil2),p(4.5,W,L.ceil2),L.ceil,8);
+ q(p(L.end,-W,L.ceil2),p(L.end,W,L.ceil2),p(L.end,W,L.low),p(L.end,-W,L.low),[.03,.03,.035],5);
+ // the panel seams and their bolts, as siberia/'s walls
+ for(const u of [-W+.005,W-.005]){for(let o=.9;o<L.end;o+=1.25)q(p(o,u,T),p(o+.02,u,T),p(o+.02,u,L.low),p(o,u,L.low),[.06,.055,.05],5);for(const z of [z0+1.48,z0+.62])q(p(.1,u,z),p(L.end,u,z),p(L.end,u,z-.015),p(.1,u,z-.015),[.08,.075,.07],5)}
+ // the caged lamp on the wall at the right going out (siberia/ x -1.3, y -10.4), and its light; the conduit and the handrail opposite
+ fbox(p,1.45,1.75,-W,-W+.05,z0+1.84,z0+2.16,[.04,.04,.045],5);q(p(1.5,-W+.06,z0+2.1),p(1.7,-W+.06,z0+2.1),p(1.7,-W+.06,z0+1.9),p(1.5,-W+.06,z0+1.9),[1.7,1.15,.55],7);
+ glow(SIB_DOOR,p(1.6,-1.1,z0+2.3),L.lamp,0,16);
+ fbox(p,.2,3.1,W-.04,W,z0+.68,z0+.71,[.12,.12,.13],5);fbox(p,3,4.2,W-.1,W-.06,z0+.92,z0+.95,[.4,.41,.43],5)
+}
 function siberiaFront(K){
  const {q,post,fbox,glow,dot}=K,F=KESSLER.front,[[r0,r1],[b0,b1]]=F.rollers,H=F.h,BR=mul(KESSLER.brick,GKH),e=-1;
  const p0=K.on(SIB_DOOR,e*11.8),p=(o,u,z)=>p0(e*o,u,z),S=u=>SIB_DOOR+u;   // o: metres in from the front, u along it
  // the block, with a gap for the bike door
- fbox(p,0,30,F.from,b0,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,b1,F.to,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,b0,b1,3.8,H,BR,29,[.09,.09,.1],5);
- for(const [a,b] of [[F.from,b0],[b1,F.to]])fbox(p,-.12,0,a,b,-.2,1.2,[.2,.2,.2],16);
+ // transitions (24 Dec): the block is open behind the steel door: the landing inside it (siberiaLanding below), as wide as siberia/'s (2.6 m)
+ fbox(p,0,30,F.from,b0,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,b1,-LAND.w,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,LAND.w,F.to,-.2,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,-LAND.w,LAND.w,LAND.top,H,BR,29,[.09,.09,.1],5);fbox(p,0,30,b0,b1,3.8,H,BR,29,[.09,.09,.1],5);
+ for(const [a,b] of [[F.from,b0],[b1,-1.15],[1.15,F.to]])fbox(p,-.12,0,a,b,-.2,1.2,[.2,.2,.2],16);
  for(let i=0;i<=8;i++){const u=F.from+.5+(F.to-F.from-1)*i/8,z0=abs(u)<1.7||u>r0-.6&&u<r1+.6||u>b0-.6&&u<b1+.6?4.2:-.2;fbox(p,-.32,0,u-.45,u+.45,z0,H-1.1,mul(BR,.92),29);
   if(i<8){const a=u+1.2,b=F.from+.5+(F.to-F.from-1)*(i+1)/8-1.2;q(p(-.03,a,7.4),p(-.03,b,7.4),p(-.03,b,4.4),p(-.03,a,4.4),mul(BR,.6),29,[0,7.4,b-a,4.4]);fbox(p,-.13,0,a-.1,b+.1,4.2,4.4,[.3,.3,.31],16)}}
  for(const [z0,z1,d] of [[H-1.1,H-.8,.3],[H-.8,H-.5,.42]])fbox(p,-d,0,F.from-d,F.to+d,z0,z1,BR,29);fbox(p,-.2,.5,F.from-.2,F.to+.2,H,H+.18,[.3,.3,.31],16);
  // the steel door, shut, its canopy and its one cold lamp
- fbox(p,-.34,0,-1.15,1.15,0,3.05,[.17,.18,.19],5);fbox(p,-.4,-.34,-.75,.75,.12,2.55,[.12,.13,.15],5);for(const z of [.35,1.45,2.55])fbox(p,-.42,-.34,-1.1,1.1,z-.05,z+.05,[.3,.32,.35],5);
+ // transitions (24 Dec): the steel surround as before, open in the middle for the leaf (siberia/'s door, 1.04 by 2.06), which ../going-home/walkout.js draws
+ // (it swings out at 3:15, when Eli comes out); the landing behind it
+ {const D=LAND.door,zt=LAND.z0+D.h;fbox(p,-.34,0,-1.15,-D.w-.1,0,3.05,[.17,.18,.19],5);fbox(p,-.34,0,D.w+.1,1.15,0,3.05,[.17,.18,.19],5);fbox(p,-.34,0,-D.w-.1,D.w+.1,zt+.1,3.05,[.17,.18,.19],5);
+  for(const z of [.35,1.45,2.55])for(const [a,b] of [[-1.1,-D.w-.1],[D.w+.1,1.1]])fbox(p,-.42,-.34,a,b,z-.05,z+.05,[.3,.32,.35],5);fbox(p,-.42,-.34,-1.1,1.1,2.5,2.6,[.3,.32,.35],5);siberiaLanding(K,p);
+  for(const [a,b] of [[-LAND.w,-1.15],[1.15,LAND.w]])q(p(0,a,LAND.top),p(0,b,LAND.top),p(0,b,-.2),p(0,a,-.2),BR,29,[a,LAND.top,b,-.2])}
  fbox(p,-1.6,0,-1.6,1.6,-.1,.12,[.3,.31,.33],16);fbox(p,-1,0,-.55,.55,3.25,3.5,DARK,5);q(p(-.95,-.45,3.24),p(-.95,.45,3.24),p(-.15,.45,3.24),p(-.15,-.45,3.24),[1.7,2,2.4],7);
  glow(S(0),p(-1.4,0,3),[.62,.84,1],2.2,22);glow(S(0),p(-4,0,1.4),[.5,.72,1],1.4,0);dot(p(-.6,0,3.2),[.7,.88,1],1.4);
  // the stencil, by the door and big up the wall

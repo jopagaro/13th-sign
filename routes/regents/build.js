@@ -33,7 +33,7 @@ function signs(){
 }
 function buildRoad(){
  const T=performance.now(),step=n=>{if(testing)console.log(n,round(performance.now()-T))};
- forest();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();step('places');
+ forest();farWood();step('forest');academy();timberBridge();sawmill();giants();gullPoint();meadow();coast();village();fair();roadside();slopes();scenery();if(typeof vssCrab==='function')vssCrab();step('places');
  carriageway(-14,A.end-8);edges();step('road');terrain();step('terrain');far();airLight();bayDress({at,heading,ground,kept});   // w3-coast: ../regents/bayroad.js
  sceneInfo=K.done();chunks=sceneInfo.chunks;step('done '+round(sceneInfo.quads/1000)+'k quads '+chunks.length)
 }

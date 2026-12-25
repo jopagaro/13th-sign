@@ -1,0 +1,19 @@
+== FR9 rep 1 now load 3.47 6.72 11.29
+label=FR9-now fps=8 hidden page: start 15.2s frame 15.8s ready 28.7s parked 28.8s woken 29.9s
+  all while loading: 16 over 50 ms, worst 691 ms; played page 52 frames/s over its whole run
+== FR9 rep 1 before load 4.47 6.58 11.06
+label=FR9-before fps=0 hidden page: start 15.1s ready 25.0s parked 25.7s woken 26.9s
+  all while loading: 21 over 50 ms, worst 659 ms; played page 43 frames/s over its whole run
+== FR9 rep 1 caponly load 4.24 6.29 10.77
+label=FR9-caponly fps=8 hidden page: start 15.1s frame 15.6s ready 25.0s parked 25.1s woken 26.2s
+  all while loading: 18 over 50 ms, worst 635 ms; played page 41 frames/s over its whole run
+== FR9 rep 2 now load 4.72 6.20 10.58
+PRELOAD FOREGROUND (still building after 15 s)
+label=FR9-now fps=8 hidden page: start 15.1s frame 15.9s ready 30.7s parked 30.8s woken 31.9s
+  all while loading: 18 over 50 ms, worst 881 ms; played page 44 frames/s over its whole run
+== FR9 rep 2 before load 4.44 5.95 10.31
+label=FR9-before fps=0 hidden page: start 15.2s ready 24.0s parked 25.9s woken 27.2s
+  all while loading: 40 over 50 ms, worst 648 ms; played page 41 frames/s over its whole run
+== FR9 rep 2 caponly load 4.21 5.70 10.04
+label=FR9-caponly fps=8 hidden page: start 15.2s frame 15.8s ready 24.0s parked 24.3s woken 25.6s
+  all while loading: 17 over 50 ms, worst 583 ms; played page 43 frames/s over its whole run

@@ -30,6 +30,13 @@ const STORY=(()=>{
 const dialStart=()=>[17,0];
 // what is happening: none (loading), cove (on foot or in a talk outside the Crab Pot), grid (the cars out to the line), race, roll (in at the gates), gates (on foot there)
 const W={ph:STORY?'none':'race',t:0,talking:false,busy:false,camA:-PI/2,camFrom:null,blend:1,lastCam:null,prompt:'',act:null,beat:'',shot:null,shotT:0,P:{}};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): every scripted beat at the Crab Pot (W.busy: the arrival, Tripp's terms,
+// getting in), the cars out to the grid, the roll up to the gates after the line, everyone out and the talk there, and Vera at the gate. Walking
+// about is the player's. undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='cove'||p==='gates')return !!W.busy;
+ return p==='grid'||p==='roll'};
 const byName=n=>W.P[n];
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
 const until=(f,ms=6e4)=>new Promise(res=>{const t0=performance.now(),k=setInterval(()=>{if(f()||performance.now()-t0>ms){clearInterval(k);res()}},30)});
@@ -179,7 +186,7 @@ function drive(r,h){
  if(J){const g=T.s-J.s;J.d.pace=(g<14?p-.04:g>45?p+.03:p-.01)+bias(J.s)-band(J)}
  if(H)H.d.pace=PACE.hollis+bias(H.s);
  if(D&&H){const g=H.s-D.s;D.d.pace=(g>0&&g<16?min(PACE.darius,PACE.hollis):PACE.darius)+bias(D.s)}
- if(F){F.d.pace=PACE.fitz+bias(F.s);if(r.hedge)F.d.pace=r.hedge.t<9?0:.5}}
+ if(F){F.d.pace=PACE.fitz+bias(F.s);if(r.hedge)F.d.pace=r.hedge.t<9?0:.5;F.d.story=!!(r.hedge&&r.hedge.t<9);if(r.hedge)F.d.hold=r.hedge.t<9?0:r.hedge.t<13?25:undefined}}   // racing: the hedge is the story's; the fair AI (racekit AIK) drives him otherwise
 // Fitz in the hedge: off onto the verge on his side, stopped for nine seconds, then back on and slowly away
 const HEDGE=.70;
 function hedgeStep(r,h){const F=r.o[3];if(!F)return;if(!r.hedge&&F.s>HEDGE*finish){r.hedge={t:0,x:(F.x>=0?1:-1)*(halfW(OLD(F.s))+1.4)}}
@@ -236,7 +243,10 @@ function arrive(){
 function rollStep(h){
  W.rt=(W.rt||0)+h;let still=true;
  // motion-cars: each moved by its manoeuvre (arrive); its lamps stay on a moment after it stops
- for(const c of Object.values(CARS)){if(!c.roll||!c.path)continue;if(c.wait&&W.rt<c.wait){still=false;continue}c.show=true;const M=carMove(c,h);if(M.done&&M.t>.9){c.path=null;c.v=0;c.roll=0;c.moving=false;c.brake=0}else still=false}
+ for(const c of Object.values(CARS)){if(!c.roll||!c.path)continue;if(c.wait&&W.rt<c.wait){still=false;continue}c.show=true;const M=carMove(c,h);
+  // qa-weekend: one that has stood still (unheld) 2.5 s within a metre of its place is in it: CARPATH could leave a car 0.4 m short at v 0 for good, and the roll never ended (a softlock at the gates)
+  {const Lg=M.legs&&M.legs[M.legs.length-1],end=Lg&&Lg.P.at(Lg.P.len);c.stand=!M.done&&M.v<.05&&!(M.wait>0)&&end&&hypot(c.s-end[0],c.x-end[1])<1?(c.stand||0)+h:0;if(c.stand>2.5){Object.assign(c,{s:end[0],x:end[1],a:Lg.P.yaw(Lg.P.len)});M.done=1;M.t=1}}
+  if(M.done&&M.t>.9){c.path=null;c.v=0;c.roll=0;c.moving=false;c.brake=0}else still=false}
  const m=W.me;if(m&&m.M){const N=CARPATH.step(m.M,h);Object.assign(r,{s:N.s,x:N.x,yaw:N.a,v:N.v,vel:N.v*sin(N.a),turn:N.steer,skid:0,rpm:900+N.v*90,brake:N.brake});if(N.done&&N.t>.9){r.v=0;r.brake=0;W.me=null}else still=false}   // motion-cars: vel, its sideways speed (fx.js reads vel against yaw as a slide and turned the wheels into it)
  return still}
 // where they stand round Vera on her bike: [metres up the avenue, metres across] from the gathering place G (TOP.meet)
@@ -366,7 +376,7 @@ function veraStep(h){const v=W.P.VERA;const R=W.ride;if(R&&R.path){const Q=CARPA
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
  const p=W.P.ELI,a=action;if(!W.talking&&!p.go)p.want='stand';W.run=!!a.boost;
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.talking||W.busy})}
 // what E does where Eli stands now
 function offer(){
  const e=W.P.ELI,b=W.beat;W.prompt='';W.act=null;if(W.talking||W.busy||e.hide)return;
@@ -414,5 +424,5 @@ function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',(W.ph==='cove'||W.ph==='gates')&&!W.talking&&!W.busy);
  const bars=W.talking||W.busy||W.ph==='grid'||W.ph==='roll'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if((W.ph==='cove'||W.ph==='gates')&&!W.talking&&!W.busy&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
+ if((W.ph==='cove'||W.ph==='gates')&&!W.talking&&!W.busy&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
  if(W.ph==='race'||W.ph==='roll')captions(r)}

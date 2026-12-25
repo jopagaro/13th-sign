@@ -3,7 +3,7 @@
 # (the Mac has 16 GB; each game page can take 2-4 GB). Usage: bash docs/polish/tools/slot.sh node my-capture.mjs ...
 L=/private/tmp/claude-501/s/722965113166/scratchpad/slots; mkdir -p "$L"
 while true; do
-  for i in 1 2 3 4; do
+  for i in 1 2 3; do
     if mkdir "$L/slot$i" 2>/dev/null; then
       echo $$ > "$L/slot$i/pid"; trap 'rm -rf "$L/slot'$i'"' EXIT
       "$@"; exit $?

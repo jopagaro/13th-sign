@@ -1,0 +1,2896 @@
+{
+ "meta": {
+  "title": "The weekend game: the talks",
+  "how_to_play": [
+   "Each entry is one dialogue script for Sign13.dialogue.play(id), the same shape as writing/friday-part-two/scenes.json. `where` is the section of docs/design/WEEKEND-PLAY.md it belongs to.",
+   "`repeat`, where there is one, is what is said if Eli comes back.",
+   "Nothing here is needed to finish the weekend. Every id starts play-."
+  ]
+ },
+ "scenes": [
+  {
+   "id": "play-fri-turn-in",
+   "where": "1.2 Friday",
+   "title": "Turn in",
+   "when": "E on his bed in Room 207 once he has the book. Before the evening goes by.",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "Lights out's at ten."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "It's seven."
+    },
+    {
+     "who": "ELI",
+     "text": "I'm early."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "You're weird. Check your phone."
+    }
+   ]
+  },
+  {
+   "id": "play-fri-lastcall",
+   "where": "1.2 Friday",
+   "title": "Last call, 10:30",
+   "when": "Mrs. Caldwell's lights-out round reaches 207 with Eli anywhere in North Hall. She waits in the doorway until he is in.",
+   "lines": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Lights out was at ten, Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "It's ten thirty."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Then you're very late for it."
+    },
+    {
+     "cue": "caldwell-waits",
+     "note": "She holds the door. He goes in. She does not close it until he has sat down.",
+     "pause": 1400
+    }
+   ]
+  },
+  {
+   "id": "play-sat-lastcall",
+   "where": "1.3 Saturday",
+   "title": "Last call, 10:40",
+   "when": "Charlie on the radio, channel 13, from the car park. Tripp and Brooks walk over to wherever Eli is; the sat-quad talk starts there.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "Eli. Is this on?"
+    },
+    {
+     "who": "THEO",
+     "text": "It's on, Charlie."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Tripp's walking over to you."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "He's got Brooks. Look busy."
+    }
+   ]
+  },
+  {
+   "id": "play-satdusk-lastcall",
+   "where": "1.4 Saturday",
+   "title": "Last call, 6:25",
+   "when": "Darius has texted. Mrs. Caldwell calls across the quad from North Hall's porch, a card in her hand.",
+   "lines": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Mr. Ophiuchus. A moment, please."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "I'm not shouting it across the grass."
+    }
+   ]
+  },
+  {
+   "id": "play-eng-start",
+   "where": "3.1 English",
+   "title": "The Red Pen",
+   "when": "Friday prep, the Long Room. Miss Sinclair stops at his table with a red pen.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "Mr. Ophiuchus. Show me the essay."
+    },
+    {
+     "who": "ELI",
+     "text": "It's mostly in my head."
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "Then we'll start there."
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "Ten sentences. I'll underline. You'll improve."
+    }
+   ]
+  },
+  {
+   "id": "play-eng-extra",
+   "where": "3.1 English",
+   "title": "Extra credit",
+   "when": "Room 12, 3:30 to 5:15. She is marking at her desk.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "Extra credit doesn't exist, Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "Oh."
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "Sit down anyway."
+    }
+   ]
+  },
+  {
+   "id": "play-eng-bronze",
+   "where": "3.1 English",
+   "title": "A sentence",
+   "when": "Bronze.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "One sentence. Hold on to it."
+    },
+    {
+     "who": "ELI",
+     "text": "It's a good one?"
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "It's one."
+    }
+   ]
+  },
+  {
+   "id": "play-eng-silver",
+   "where": "3.1 English",
+   "title": "The excuse",
+   "when": "Silver.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "You've learned to choose a word."
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "You'll lie better now. Try not to."
+    },
+    {
+     "who": "ELI",
+     "text": "No promises."
+    }
+   ]
+  },
+  {
+   "id": "play-eng-gold",
+   "where": "3.1 English",
+   "title": "A paragraph",
+   "when": "Gold.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "That's a paragraph, Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "Is it good?"
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "It's a paragraph. On Monday, I'll want nine more."
+    }
+   ]
+  },
+  {
+   "id": "play-eng-none",
+   "where": "3.1 English",
+   "title": "Nothing",
+   "when": "Under bronze.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "We'll call that a draft."
+    },
+    {
+     "who": "ELI",
+     "text": "Of what?"
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "Exactly."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-start",
+   "where": "3.2 Chemistry",
+   "title": "The Titration",
+   "when": "Period 7, Room 10. Mr. Thackeray hands out goggles as if they were bad news.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Goggles, Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "They fog."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Eyebrows grow back slowly. Ask me how I know."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Palest pink. Not magenta. Magenta is a lifestyle."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-over",
+   "where": "3.2 Chemistry",
+   "title": "Magenta",
+   "when": "One drop past.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Magenta. Festive. Again."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-right",
+   "where": "3.2 Chemistry",
+   "title": "Palest pink",
+   "when": "Spot on.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Palest pink. That's the whole subject, really."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-theo-1",
+   "where": "3.2 Chemistry",
+   "title": "Don't, one",
+   "when": "Round 3, Theo at the next bench.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "If you put a little of that in this."
+    },
+    {
+     "who": "THEO",
+     "text": "It just foams. Educationally."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-theo-2",
+   "where": "3.2 Chemistry",
+   "title": "Don't, two",
+   "when": "",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Hypothetically. For science."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-theo-3",
+   "where": "3.2 Chemistry",
+   "title": "Don't, three",
+   "when": "He slides a film canister along the bench.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Fine. Take this. For later."
+    },
+    {
+     "who": "ELI",
+     "text": "What is it?"
+    },
+    {
+     "who": "THEO",
+     "text": "Later."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-foam",
+   "where": "3.2 Chemistry",
+   "title": "The foam",
+   "when": "He went along. Foam crawls off the bench toward Ashby.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Mr. Park. Mr. Ophiuchus. The foam is leaving."
+    },
+    {
+     "who": "THEO",
+     "text": "It does that."
+    },
+    {
+     "who": "ASHBY",
+     "text": "It's on my shoes."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Then it has taste."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-bronze",
+   "where": "3.2 Chemistry",
+   "title": "Adequate",
+   "when": "Bronze.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Adequate. Like most chemistry."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-silver",
+   "where": "3.2 Chemistry",
+   "title": "Two canisters",
+   "when": "Silver: the stink bomb recipe.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "You can make those at home, you know."
+    },
+    {
+     "who": "ELI",
+     "text": "I live in a school."
+    },
+    {
+     "who": "THEO",
+     "text": "So does the smell."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-gold",
+   "where": "3.2 Chemistry",
+   "title": "The key",
+   "when": "Gold: the prep-room key.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "The prep-room key. Return it."
+    },
+    {
+     "who": "ELI",
+     "text": "To you?"
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Not to me. Put it back. I'll know."
+    }
+   ]
+  },
+  {
+   "id": "play-art-start",
+   "where": "3.3 Art",
+   "title": "Still Life",
+   "when": "Period 8, the Long Room, easels under the oriel.",
+   "lines": [
+    {
+     "who": "MR. FENNIMORE",
+     "text": "The studio roof is being looked at."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "It has been looked at since March."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "Look at the pomegranate. Really look. It's been here since Tuesday."
+    },
+    {
+     "who": "ELI",
+     "text": "It looks it."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "That's seeing. Good."
+    }
+   ]
+  },
+  {
+   "id": "play-art-founder",
+   "where": "3.3 Art",
+   "title": "The founder",
+   "when": "Round 2. Mr. Briggs wheels in the bronze bust from the forecourt on a trolley.",
+   "lines": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Where d'you want him."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "In the light, Mr. Briggs."
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "He's bronze. He doesn't care."
+    }
+   ]
+  },
+  {
+   "id": "play-art-fitz",
+   "where": "3.3 Art",
+   "title": "Fitz",
+   "when": "Round 3. Fitz has volunteered to sit, in profile.",
+   "lines": [
+    {
+     "who": "FITZ",
+     "text": "Do my left. The left's the one."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "Hold still, please."
+    },
+    {
+     "who": "FITZ",
+     "text": "I am still. This is me still."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "He's moving his eyebrows."
+    },
+    {
+     "who": "FITZ",
+     "text": "They move on their own. It's a gift."
+    }
+   ]
+  },
+  {
+   "id": "play-art-bronze",
+   "where": "3.3 Art",
+   "title": "A start",
+   "when": "Bronze.",
+   "lines": [
+    {
+     "who": "MR. FENNIMORE",
+     "text": "It's a start. Mine was in 1979."
+    },
+    {
+     "who": "ELI",
+     "text": "How did it go?"
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "It sold."
+    }
+   ]
+  },
+  {
+   "id": "play-art-silver",
+   "where": "3.3 Art",
+   "title": "A steady hand",
+   "when": "Silver: he can forge one signature.",
+   "lines": [
+    {
+     "who": "MR. FENNIMORE",
+     "text": "A steady hand."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "Don't do anything with it."
+    }
+   ]
+  },
+  {
+   "id": "play-art-gold",
+   "where": "3.3 Art",
+   "title": "The portrait",
+   "when": "Gold: Fitz wants the portrait.",
+   "lines": [
+    {
+     "who": "FITZ",
+     "text": "I'll buy that."
+    },
+    {
+     "who": "ELI",
+     "text": "Forty."
+    },
+    {
+     "who": "FITZ",
+     "text": "It's flattering."
+    },
+    {
+     "who": "ELI",
+     "text": "It's accurate."
+    },
+    {
+     "who": "FITZ",
+     "text": "That's what I said."
+    }
+   ]
+  },
+  {
+   "id": "play-art-charlie",
+   "where": "3.3 Art",
+   "title": "Charlie's pomegranate",
+   "when": "E at Charlie's easel.",
+   "lines": [
+    {
+     "who": "MR. FENNIMORE",
+     "text": "Fruit doesn't smile, Mr. Whitmore."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "This one's happy."
+    },
+    {
+     "who": "MR. FENNIMORE",
+     "text": "It's the only one."
+    }
+   ]
+  },
+  {
+   "id": "play-dodge-start",
+   "where": "3.4 Games",
+   "title": "Dodgeball",
+   "when": "The gym. North Hall against Carrow. Tripp in the referee's chair.",
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "North Hall, Carrow. Below the shoulders."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "Mr. Kingsley is refereeing."
+    },
+    {
+     "who": "TRIPP",
+     "text": "For fairness."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Fairness."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "He's on their side."
+    },
+    {
+     "who": "TRIPP",
+     "text": "I'm on the side of fairness, Charlie."
+    }
+   ]
+  },
+  {
+   "id": "play-dodge-foul",
+   "where": "3.4 Games",
+   "title": "Head",
+   "when": "Brooks hits somebody in the head. The somebody falls over at length.",
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Head. Out, Brooks."
+    },
+    {
+     "who": "BROOKS",
+     "text": "It was a shoulder."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "It was a head. It's got a face on it."
+    }
+   ]
+  },
+  {
+   "id": "play-dodge-won",
+   "where": "3.4 Games",
+   "title": "You ran",
+   "when": "North Hall wins.",
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "You ran. I like a boy who runs."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Close one."
+    },
+    {
+     "who": "ELI",
+     "text": "It wasn't."
+    }
+   ]
+  },
+  {
+   "id": "play-dodge-gold",
+   "where": "3.4 Games",
+   "title": "The whistle",
+   "when": "Gold: he caught Brooks's throw.",
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Keep the whistle."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "Don't blow it at me."
+    }
+   ]
+  },
+  {
+   "id": "play-dodge-lost",
+   "where": "3.4 Games",
+   "title": "Laps",
+   "when": "Carrow wins.",
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Everybody does a lap. Winners too."
+    },
+    {
+     "who": "TRIPP",
+     "text": "We won."
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "So you'll be quick."
+    }
+   ]
+  },
+  {
+   "id": "play-dinner",
+   "where": "1.2 Friday",
+   "title": "Dinner",
+   "when": "Friday 6:00, the Great Hall, Eli's table. One talk; then the hall's barks.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "Is it fish?"
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "It's Friday."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "So it's fish."
+    },
+    {
+     "who": "JULIAN",
+     "text": "I had fish in Cabo once. A girl caught it for me."
+    },
+    {
+     "who": "DARIUS",
+     "text": "With what?"
+    },
+    {
+     "who": "JULIAN",
+     "text": "Her father's boat."
+    },
+    {
+     "who": "THEO",
+     "text": "Last week it was her boat."
+    },
+    {
+     "who": "JULIAN",
+     "text": "He gave it to her. People give boats, Theo."
+    }
+   ]
+  },
+  {
+   "id": "play-sat-tripp-comes",
+   "where": "1.3 Saturday",
+   "title": "Tripp walks over",
+   "when": "10:40. Tripp slides off the M6 and comes across the quad to wherever Eli is, then walks him back to the cars; the approved sat-quad talk follows there.",
+   "lines": [
+    {
+     "cue": "tripp-comes",
+     "note": "Tripp crosses the quad at the speed of a man who has never been late, because things wait.",
+     "pause": 900
+    },
+    {
+     "who": "TRIPP",
+     "text": "There he is. Walk with me."
+    },
+    {
+     "who": "ELI",
+     "text": "Where?"
+    },
+    {
+     "who": "TRIPP",
+     "text": "My car. I've been sitting on it for ten minutes and it wasn't built for that."
+    },
+    {
+     "who": "ELI",
+     "text": "It's a car."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Exactly. Come on. Brooks is guarding it."
+    }
+   ]
+  },
+  {
+   "id": "play-oob-briggs",
+   "where": "1.2 Friday",
+   "title": "Briggs's light",
+   "when": "After 9:30, outside North Hall: Eli sees Mr. Briggs's torch on the path. Said in passing, one line at a time, as the stealth starts.",
+   "lines": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Somebody's out. I can smell shampoo."
+    },
+    {
+     "who": "ELI",
+     "text": "Mr. Briggs. Torch. On his round."
+    },
+    {
+     "who": "ELI",
+     "text": "Nobody's supposed to be out here. So he's looking for nobody."
+    }
+   ]
+  },
+  {
+   "id": "play-cove-wall",
+   "where": "1.5 Sunday",
+   "title": "The sea wall",
+   "when": "Ellery Cove, 3:25 to 3:55. Eli sits on the harbor wall.",
+   "lines": [
+    {
+     "cue": "the-boats",
+     "note": "Boats called Second Wife, Tax Write-Off, and Daddy's Other Boat.",
+     "pause": 1400
+    },
+    {
+     "who": "ELI",
+     "text": "Tripp's pretending not to look over here."
+    },
+    {
+     "who": "ELI",
+     "text": "Brooks isn't pretending."
+    }
+   ]
+  },
+  {
+   "id": "play-cove-chowder",
+   "where": "1.5 Sunday",
+   "title": "Chowder",
+   "when": "The Crab Pot's window. Clam chowder in a bread bowl, four dollars.",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "Four dollars. You eat the bowl."
+    },
+    {
+     "who": "ELI",
+     "text": "Best thing anyone's sold me all weekend, and nobody told me what year it was."
+    }
+   ]
+  },
+  {
+   "id": "play-cove-porsche",
+   "where": "1.5 Sunday",
+   "title": "The Porsche",
+   "when": "By the harbor wall, where Odell left it.",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "Odell brought it down. Not a scratch. Mirrors where I left them."
+    },
+    {
+     "who": "ELI",
+     "text": "Seat's back two notches. And somebody turned the tape over."
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-ask",
+   "where": "4 errand 1",
+   "title": "Adrian's pizza",
+   "when": "Friday, after 9:30, North Hall lobby. Adrian, large, by the house phone.",
+   "lines": [
+    {
+     "who": "ADRIAN",
+     "text": "Eli. My pizza's at the Lodge Gate."
+    },
+    {
+     "who": "ELI",
+     "text": "It's after curfew."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "That's why it's at the gate."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "Briggs is out. I'm not built for crouching."
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-yes",
+   "where": "4 errand 1",
+   "title": "Yes",
+   "when": "",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "What kind?"
+    },
+    {
+     "who": "ADRIAN",
+     "text": "Large."
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-no",
+   "where": "4 errand 1",
+   "title": "No",
+   "when": "",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "No."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "Then I'll starve. Quietly. Next to you."
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-drop",
+   "where": "4 errand 1",
+   "title": "Dropped",
+   "when": "He dropped it in Briggs's light. Briggs sits on the bench with it.",
+   "lines": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Well."
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "Nobody's coming back for that."
+    },
+    {
+     "cue": "briggs-eats",
+     "note": "He takes a slice. He looks at the drainpipe's wall while he eats.",
+     "pause": 1600
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-slide",
+   "where": "4 errand 1",
+   "title": "It slides",
+   "when": "He ran with the box. It slid. It's on the path, lid shut, more or less.",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "It slid."
+    },
+    {
+     "who": "ELI",
+     "text": "Large pizzas don't run. Neither do I, apparently."
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-give",
+   "where": "4 errand 1",
+   "title": "The hand-over",
+   "when": "North Hall lobby.",
+   "lines": [
+    {
+     "who": "ADRIAN",
+     "text": "Is it warm?"
+    },
+    {
+     "who": "ELI",
+     "text": "It was."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "Fifteen. Keep the slice."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "I owe you. I'm big. Use it."
+    }
+   ]
+  },
+  {
+   "id": "play-err-pizza-pay",
+   "where": "4 errand 1",
+   "title": "Backup",
+   "when": "In a fight, once: Adrian walks up behind Eli and stands there.",
+   "lines": [
+    {
+     "who": "ADRIAN",
+     "text": "Hi."
+    },
+    {
+     "cue": "rethink",
+     "note": "The other boy looks up at Adrian for some time.",
+     "pause": 1200
+    },
+    {
+     "who": "BROOKS",
+     "text": "Another time."
+    },
+    {
+     "who": "ADRIAN",
+     "text": "Okay."
+    }
+   ]
+  },
+  {
+   "id": "play-err-library-phone-ask",
+   "where": "4 errand 2",
+   "title": "The phone in the library",
+   "when": "The library. Mrs. Finch at the desk. A polyphonic tune from the gallery stops.",
+   "lines": [
+    {
+     "who": "FINCH",
+     "text": "There is a telephone ringing in my library."
+    },
+    {
+     "who": "ELI",
+     "text": "I don't hear it."
+    },
+    {
+     "cue": "ring",
+     "note": "It rings. Eight bars of something cheerful.",
+     "pause": 1500
+    },
+    {
+     "who": "FINCH",
+     "text": "Find it. Quietly. You have forty seconds."
+    }
+   ]
+  },
+  {
+   "id": "play-err-library-phone-done",
+   "where": "4 errand 2",
+   "title": "Found",
+   "when": "He brings it to the desk, switched off.",
+   "lines": [
+    {
+     "who": "FINCH",
+     "text": "Whose?"
+    },
+    {
+     "who": "ELI",
+     "text": "Jasper's."
+    },
+    {
+     "who": "FINCH",
+     "text": "Of course it is."
+    },
+    {
+     "who": "FINCH",
+     "text": "You were quiet. Come in after nine if you need to be quiet again."
+    }
+   ]
+  },
+  {
+   "id": "play-err-library-phone-pay",
+   "where": "4 errand 2",
+   "title": "Saturday",
+   "when": "Saturday morning, the library. Ashby at the desk with his notebook.",
+   "lines": [
+    {
+     "who": "ASHBY",
+     "text": "Ophiuchus was in here last night."
+    },
+    {
+     "who": "FINCH",
+     "text": "He was quiet."
+    },
+    {
+     "who": "ASHBY",
+     "text": "Quiet how?"
+    },
+    {
+     "who": "FINCH",
+     "text": "Quieter than you."
+    }
+   ]
+  },
+  {
+   "id": "play-err-shirts-ask",
+   "where": "4 errand 3",
+   "title": "Darius's shirts",
+   "when": "Room 209. Darius is ironing a shirt that is not one of the six.",
+   "lines": [
+    {
+     "who": "DARIUS",
+     "text": "Brooks has my shirts."
+    },
+    {
+     "who": "ELI",
+     "text": "On him?"
+    },
+    {
+     "who": "DARIUS",
+     "text": "Not yet. Somebody swapped the name tapes at the laundry."
+    },
+    {
+     "who": "DARIUS",
+     "text": "They're on Carrow's rail. Six. White. Spread collars."
+    },
+    {
+     "who": "DARIUS",
+     "text": "He'll stretch them. He's shaped like a fridge."
+    }
+   ]
+  },
+  {
+   "id": "play-err-shirts-give",
+   "where": "4 errand 3",
+   "title": "Shirts back",
+   "when": "",
+   "lines": [
+    {
+     "who": "DARIUS",
+     "text": "Did he wear one?"
+    },
+    {
+     "who": "ELI",
+     "text": "No."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Good. Then I can look at them again."
+    },
+    {
+     "who": "DARIUS",
+     "text": "Looks are half price. For you. Don't tell Charlie."
+    }
+   ]
+  },
+  {
+   "id": "play-err-shirts-pay",
+   "where": "4 errand 3",
+   "title": "Black Tie",
+   "when": "Saturday, 7:05, Room 207, dressing.",
+   "lines": [
+    {
+     "who": "DARIUS",
+     "text": "You got my shirts back. I'll do your studs properly."
+    }
+   ]
+  },
+  {
+   "id": "play-err-radio-ask",
+   "where": "4 errand 4",
+   "title": "Channel 13",
+   "when": "Saturday morning, the quad. Charlie with two radios.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "The radios don't reach the bay road."
+    },
+    {
+     "who": "ELI",
+     "text": "So don't use them."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Put one up the clock tower. For height."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Theo says height."
+    },
+    {
+     "who": "THEO",
+     "text": "I said it might."
+    }
+   ]
+  },
+  {
+   "id": "play-err-radio-give",
+   "where": "4 errand 4",
+   "title": "In the dial",
+   "when": "He wedges the radio in the west dial's VII pane.",
+   "lines": [
+    {
+     "cue": "radio",
+     "note": "Through it, faintly: Charlie, from the quad below.",
+     "pause": 600
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Is this on?"
+    },
+    {
+     "who": "ELI",
+     "text": "It's on."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "You sound like God."
+    },
+    {
+     "who": "ELI",
+     "text": "I'm in a clock."
+    }
+   ]
+  },
+  {
+   "id": "play-err-radio-pay",
+   "where": "4 errand 4",
+   "title": "On the road",
+   "when": "The Regents race, Charlie's radio, clearer.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "Is this on?"
+    },
+    {
+     "who": "THEO",
+     "text": "It's on the clock, Charlie."
+    }
+   ]
+  },
+  {
+   "id": "play-err-candles-ask",
+   "where": "4 errand 5",
+   "title": "The candles",
+   "when": "Saturday dusk, the chapel. Evensong practice. Three choristers.",
+   "lines": [
+    {
+     "who": "FATHER BENEDICT",
+     "text": "Mr. Ophiuchus. The candles won't go out."
+    },
+    {
+     "who": "ELI",
+     "text": "Isn't that good?"
+    },
+    {
+     "who": "FATHER BENEDICT",
+     "text": "Not at evensong. There are spares in the vestry."
+    },
+    {
+     "who": "FATHER BENEDICT",
+     "text": "I'd do it myself, but they'd see me."
+    }
+   ]
+  },
+  {
+   "id": "play-err-candles-give",
+   "where": "4 errand 5",
+   "title": "Swapped",
+   "when": "",
+   "lines": [
+    {
+     "who": "FATHER BENEDICT",
+     "text": "Thank you. Somebody has a sense of humor."
+    },
+    {
+     "who": "ELI",
+     "text": "Theo."
+    },
+    {
+     "who": "FATHER BENEDICT",
+     "text": "I didn't ask."
+    },
+    {
+     "who": "FATHER BENEDICT",
+     "text": "The chapel's open, by the way. To anyone. Whoever's following them."
+    }
+   ]
+  },
+  {
+   "id": "play-err-candles-pay",
+   "where": "4 errand 5",
+   "title": "Sunday",
+   "when": "Sunday morning, the cloister, in passing.",
+   "lines": [
+    {
+     "who": "FATHER BENEDICT",
+     "text": "The candles behaved."
+    }
+   ]
+  },
+  {
+   "id": "play-err-valet-ask",
+   "where": "4 errand 6",
+   "title": "The valet run",
+   "when": "Friday, Marlowe Street, outside Altair. The doorman, Marco.",
+   "lines": [
+    {
+     "who": "DOORMAN",
+     "text": "You drive?"
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "DOORMAN",
+     "text": "Valet's gone for cigarettes."
+    },
+    {
+     "who": "DOORMAN",
+     "text": "Black one. Round the block, into the garage."
+    },
+    {
+     "who": "DOORMAN",
+     "text": "She's out in ten. Not a scratch."
+    }
+   ]
+  },
+  {
+   "id": "play-err-valet-tip",
+   "where": "4 errand 6",
+   "title": "The guest",
+   "when": "She comes out early. He is handing Marco the keys.",
+   "lines": [
+    {
+     "who": "THE GUEST",
+     "text": "You're the boy?"
+    },
+    {
+     "who": "ELI",
+     "text": "I'm a boy."
+    },
+    {
+     "who": "THE GUEST",
+     "text": "Twenty. Don't tell your manager."
+    },
+    {
+     "who": "ELI",
+     "text": "I won't."
+    }
+   ]
+  },
+  {
+   "id": "play-err-valet-pay",
+   "where": "4 errand 6",
+   "title": "Saturday",
+   "when": "Saturday, outside Altair after Leo's race. The same guest, going in.",
+   "lines": [
+    {
+     "who": "THE GUEST",
+     "text": "That's the boy who parks."
+    },
+    {
+     "who": "THE GUEST",
+     "text": "He's very good. Tip him."
+    }
+   ]
+  },
+  {
+   "id": "play-err-record-ask",
+   "where": "4 errand 7",
+   "title": "The last record",
+   "when": "Friday, Siberia. The DJ leans down off the platform.",
+   "lines": [
+    {
+     "who": "DJ",
+     "text": "You. My bag's in the bike bay. Black. Heavy."
+    },
+    {
+     "who": "ELI",
+     "text": "Why me?"
+    },
+    {
+     "who": "DJ",
+     "text": "You're standing still."
+    },
+    {
+     "who": "DJ",
+     "text": "Ninety seconds. Go."
+    }
+   ]
+  },
+  {
+   "id": "play-err-record-give",
+   "where": "4 errand 7",
+   "title": "In time",
+   "when": "",
+   "lines": [
+    {
+     "who": "DJ",
+     "text": "Lifesaver."
+    },
+    {
+     "who": "DJ",
+     "text": "Water's on me. All night."
+    }
+   ]
+  },
+  {
+   "id": "play-err-record-miss",
+   "where": "4 errand 7",
+   "title": "Silence",
+   "when": "The record ends. The room goes quiet and turns to look at Eli, holding a bag.",
+   "lines": [
+    {
+     "cue": "quiet",
+     "note": "Silence. Two hundred people and a bag.",
+     "pause": 1600
+    },
+    {
+     "who": "DJ",
+     "text": "Other side it is."
+    }
+   ]
+  },
+  {
+   "id": "play-err-naomi-ask",
+   "where": "4 errand 8",
+   "title": "Naomi's jobs",
+   "when": "Sunday, her garage, between her own work.",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "You can wait or you can work."
+    },
+    {
+     "who": "NAOMI",
+     "text": "Working's twenty-five a job."
+    },
+    {
+     "who": "ELI",
+     "text": "Doing what?"
+    },
+    {
+     "who": "NAOMI",
+     "text": "Things I'd do slower if I were talking to you."
+    }
+   ]
+  },
+  {
+   "id": "play-err-naomi-brake",
+   "where": "4 errand 8",
+   "title": "The brake",
+   "when": "",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "Pump. Hold. Release."
+    },
+    {
+     "who": "NAOMI",
+     "text": "In that order, which is the order."
+    }
+   ]
+  },
+  {
+   "id": "play-err-naomi-rattle",
+   "where": "4 errand 8",
+   "title": "The rattle",
+   "when": "He stops where it's loudest. It's in the door pocket.",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "It's a tape."
+    },
+    {
+     "who": "NAOMI",
+     "text": "It's always a tape."
+    }
+   ]
+  },
+  {
+   "id": "play-err-naomi-socket",
+   "where": "4 errand 8",
+   "title": "The socket",
+   "when": "",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "Ten millimeter. Nobody's seen it."
+    },
+    {
+     "who": "ODELL",
+     "text": "Oh."
+    },
+    {
+     "who": "ODELL",
+     "text": "I had it."
+    }
+   ]
+  },
+  {
+   "id": "play-err-naomi-pay",
+   "where": "4 errand 8",
+   "title": "Paid",
+   "when": "",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "Twenty-five. Or forty in parts."
+    },
+    {
+     "who": "NAOMI",
+     "text": "Parts is smarter."
+    },
+    {
+     "who": "NAOMI",
+     "text": "You're useful. Don't let it get round."
+    }
+   ]
+  },
+  {
+   "id": "play-err-light-ask",
+   "where": "4 errand 9",
+   "title": "The lighthouse",
+   "when": "Saturday, the Solarium, after the race. Coralie with a cooler.",
+   "lines": [
+    {
+     "who": "CORALIE",
+     "text": "Okay, so my mother needs the card photo."
+    },
+    {
+     "who": "ELI",
+     "text": "What card?"
+    },
+    {
+     "who": "CORALIE",
+     "text": "Christmas! From the top of the lighthouse, with the house in it."
+    },
+    {
+     "who": "CORALIE",
+     "text": "She does it every year. I'm scared of the stairs."
+    },
+    {
+     "who": "CORALIE",
+     "text": "I'll feed you!"
+    }
+   ]
+  },
+  {
+   "id": "play-err-light-give",
+   "where": "4 errand 9",
+   "title": "The photo",
+   "when": "",
+   "lines": [
+    {
+     "who": "CORALIE",
+     "text": "Is the house in it?"
+    },
+    {
+     "who": "ELI",
+     "text": "Mostly."
+    },
+    {
+     "who": "CORALIE",
+     "text": "She'll crop it! Here. Turkey and brie. I cut the crusts off, sorry."
+    }
+   ]
+  },
+  {
+   "id": "play-err-light-pay",
+   "where": "4 errand 9",
+   "title": "Elysium",
+   "when": "Sunday night, before the cake.",
+   "lines": [
+    {
+     "who": "CORALIE",
+     "text": "My mother framed your picture."
+    },
+    {
+     "who": "CORALIE",
+     "text": "She thinks it's mine. I didn't correct her!"
+    }
+   ]
+  },
+  {
+   "id": "play-err-grapes-ask",
+   "where": "4 errand 10",
+   "title": "The last Cabernet",
+   "when": "Saturday, Sterling Vineyard, the row by the barn.",
+   "lines": [
+    {
+     "who": "GRANT",
+     "text": "One crate before we race."
+    },
+    {
+     "who": "ELI",
+     "text": "Of what?"
+    },
+    {
+     "who": "GRANT",
+     "text": "Cabernet. The dark ones. Not the sour ones."
+    },
+    {
+     "who": "GRANT",
+     "text": "My father sells it at three hundred a bottle. Don't drop any."
+    }
+   ]
+  },
+  {
+   "id": "play-err-grapes-give",
+   "where": "4 errand 10",
+   "title": "One crate",
+   "when": "",
+   "lines": [
+    {
+     "who": "GRANT",
+     "text": "One crate."
+    },
+    {
+     "who": "ELI",
+     "text": "How many did you do?"
+    },
+    {
+     "who": "GRANT",
+     "text": "The row."
+    },
+    {
+     "who": "GRANT",
+     "text": "Take a bottle. The '03."
+    },
+    {
+     "who": "ELI",
+     "text": "I'm driving."
+    },
+    {
+     "who": "GRANT",
+     "text": "It's not for drinking. It's for giving."
+    }
+   ]
+  },
+  {
+   "id": "play-err-grapes-pay",
+   "where": "4 errand 10",
+   "title": "The Beaumonts'",
+   "when": "Saturday dinner, if Eli gives Mr. Beaumont the bottle.",
+   "lines": [
+    {
+     "who": "MR. BEAUMONT",
+     "text": "Sterling '03."
+    },
+    {
+     "who": "MR. BEAUMONT",
+     "text": "Grant's father won't sell me any."
+    },
+    {
+     "who": "MR. BEAUMONT",
+     "text": "I've asked. At funerals."
+    }
+   ]
+  },
+  {
+   "id": "play-fight-tripp-declines",
+   "where": "5.1",
+   "title": "Tripp won't",
+   "when": "Eli squares up to Tripp.",
+   "lines": [
+    {
+     "who": "TRIPP",
+     "text": "No, good."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Brooks would love to, though."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Love to."
+    }
+   ]
+  },
+  {
+   "id": "play-fight-ashby",
+   "where": "5.1",
+   "title": "Seen by Ashby",
+   "when": "",
+   "lines": [
+    {
+     "who": "ASHBY",
+     "text": "Ophiuchus."
+    },
+    {
+     "cue": "ashby-writes",
+     "note": "He writes it down. He says it as he writes it.",
+     "pause": 600
+    },
+    {
+     "who": "ASHBY",
+     "text": "Fisticuffs."
+    }
+   ]
+  },
+  {
+   "id": "play-fight-caldwell",
+   "where": "5.1",
+   "title": "Seen by Mrs. Caldwell",
+   "when": "",
+   "lines": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "That's a demerit, Mr. Ophiuchus."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "And tuck your shirt in. It's not a fight if you look like that."
+    }
+   ]
+  },
+  {
+   "id": "play-fight-hargreaves",
+   "where": "5.1",
+   "title": "Seen by Mr. Hargreaves",
+   "when": "",
+   "lines": [
+    {
+     "who": "MR. HARGREAVES",
+     "text": "I saw nothing."
+    },
+    {
+     "who": "MR. HARGREAVES",
+     "text": "I'd like to keep it that way. Demerit."
+    }
+   ]
+  },
+  {
+   "id": "play-fight-donnelly",
+   "where": "5.1",
+   "title": "Seen by Coach Donnelly",
+   "when": "",
+   "lines": [
+    {
+     "who": "COACH DONNELLY",
+     "text": "Laps."
+    },
+    {
+     "who": "ELI",
+     "text": "How many?"
+    },
+    {
+     "who": "COACH DONNELLY",
+     "text": "One. Make it a good one."
+    }
+   ]
+  },
+  {
+   "id": "play-fight-pembroke",
+   "where": "5.1",
+   "title": "Pembroke, told",
+   "when": "Sunday, damage control, optional, if there was a fight on Friday or Saturday.",
+   "lines": [
+    {
+     "who": "PEMBROKE",
+     "text": "I'm told there were fisticuffs on my quad."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "On the grass my benefactors paid for."
+    }
+   ]
+  },
+  {
+   "id": "play-detention-start",
+   "where": "5.1",
+   "title": "Saturday detention",
+   "when": "Saturday 9:50 if he has three demerits. The Long Room. Ashby at the high table.",
+   "lines": [
+    {
+     "who": "ASHBY",
+     "text": "Saturday detention. Sit anywhere."
+    },
+    {
+     "who": "ASHBY",
+     "text": "Not there. That's Pierce's."
+    },
+    {
+     "who": "ASHBY",
+     "text": "No talking, no leaving, no windows."
+    }
+   ]
+  },
+  {
+   "id": "play-detention-caught",
+   "where": "5.1",
+   "title": "Not the window",
+   "when": "Caught leaving.",
+   "lines": [
+    {
+     "who": "ASHBY",
+     "text": "That's a window, Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "I was looking at it."
+    },
+    {
+     "who": "ASHBY",
+     "text": "From outside."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-stink",
+   "where": "5.2 prank 2",
+   "title": "Who's dead",
+   "when": "Briggs at Carrow's door the morning after.",
+   "lines": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Who's dead in Carrow."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-itch",
+   "where": "5.2 prank 3",
+   "title": "The grid",
+   "when": "Saturday, the Regents' grid. Brooks scratching.",
+   "lines": [
+    {
+     "who": "TRIPP",
+     "text": "Stop that."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Stop that."
+    },
+    {
+     "who": "TRIPP",
+     "text": "I meant you."
+    },
+    {
+     "who": "BROOKS",
+     "text": "I know."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-cushion-pembroke",
+   "where": "5.2 prank 4",
+   "title": "Grace",
+   "when": "Friday dinner. Pembroke sits for grace.",
+   "lines": [
+    {
+     "cue": "noise",
+     "note": "He sits. The noise is long and comes from his chair. The hall is silent.",
+     "pause": 1500
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "For what we are about to receive."
+    },
+    {
+     "cue": "pause",
+     "note": "He does not look down.",
+     "pause": 1100
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "May we be truly thankful."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-cushion-sinclair",
+   "where": "5.2 prank 4",
+   "title": "Prep",
+   "when": "Friday prep. Miss Sinclair sits.",
+   "lines": [
+    {
+     "who": "SINCLAIR",
+     "text": "Thank you, Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "I didn't—"
+    },
+    {
+     "who": "SINCLAIR",
+     "text": "Thank you."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-cushion-pay",
+   "where": "5.2 prank 4",
+   "title": "Sunday",
+   "when": "Damage control, optional.",
+   "lines": [
+    {
+     "who": "PEMBROKE",
+     "text": "There was an incident at grace."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "I am not going to describe it."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-tapes",
+   "where": "5.2 prank 6",
+   "title": "Name tapes",
+   "when": "Saturday morning, the quad. Charlie in a very good shirt; Tripp in one that is not.",
+   "lines": [
+    {
+     "who": "DARIUS",
+     "text": "That collar's better than you."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "It fits."
+    },
+    {
+     "who": "DARIUS",
+     "text": "It doesn't. That's how you know it's good."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Mine's comfortable."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Comfortable."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-board",
+   "where": "5.2 prank 7",
+   "title": "The benefactors",
+   "when": "Sunday, damage control, optional.",
+   "lines": [
+    {
+     "who": "PEMBROKE",
+     "text": "Somebody has been at the benefactors."
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "In gold leaf. Correctly spelled. That's what worries me."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-board-tripp",
+   "where": "5.2 prank 7",
+   "title": "Tripp reads it",
+   "when": "Saturday, the Athletic Building lobby. Tripp in front of the board.",
+   "lines": [
+    {
+     "cue": "tripp-reads",
+     "note": "Tripp stands in front of the board for a while. He straightens his tie.",
+     "pause": 1800
+    },
+    {
+     "who": "TRIPP",
+     "text": "Good lettering."
+    }
+   ]
+  },
+  {
+   "id": "play-prank-barrow",
+   "where": "5.2 prank 9",
+   "title": "Carrow",
+   "when": "Briggs finds his barrow in Carrow's lobby.",
+   "lines": [
+    {
+     "who": "MR. BRIGGS",
+     "text": "Carrow."
+    },
+    {
+     "cue": "briggs-looks",
+     "note": "He looks up at Carrow's windows for some time.",
+     "pause": 1200
+    },
+    {
+     "who": "MR. BRIGGS",
+     "text": "Right."
+    }
+   ]
+  },
+  {
+   "id": "play-steal-cufflinks",
+   "where": "5.3",
+   "title": "The cufflinks back",
+   "when": "Eli gives Tripp his cufflinks. Decided 24 Dec: approved.",
+   "lines": [
+    {
+     "who": "TRIPP",
+     "text": "Those were my grandfather's."
+    },
+    {
+     "who": "ELI",
+     "text": "He had good taste."
+    },
+    {
+     "cue": "tripp-smiles",
+     "note": "Tripp smiles at him for slightly too long.",
+     "pause": 1200
+    },
+    {
+     "who": "TRIPP",
+     "text": "Thank you, Elliot."
+    }
+   ]
+  },
+  {
+   "id": "play-steal-leaper-sell",
+   "where": "5.3",
+   "title": "The cat",
+   "when": "Emmett, the car park, looking at the silver leaper in Eli's hand.",
+   "lines": [
+    {
+     "who": "EMMETT",
+     "text": "Late sixties."
+    },
+    {
+     "who": "EMMETT",
+     "text": "He's had it re-chromed."
+    },
+    {
+     "who": "EMMETT",
+     "text": "Eighty. Don't tell me where it's from."
+    }
+   ]
+  },
+  {
+   "id": "play-steal-leaper-pay",
+   "where": "5.3",
+   "title": "Sunday",
+   "when": "Damage control, optional.",
+   "lines": [
+    {
+     "who": "PEMBROKE",
+     "text": "And somebody has my cat."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "You have a cat?"
+    },
+    {
+     "who": "PEMBROKE",
+     "text": "Mr. Whitmore."
+    }
+   ]
+  },
+  {
+   "id": "play-steal-locker",
+   "where": "5.3",
+   "title": "The locker",
+   "when": "Fitz at his open locker in the changing room.",
+   "lines": [
+    {
+     "who": "FITZ",
+     "text": "Somebody's been in my locker."
+    },
+    {
+     "who": "FITZ",
+     "text": "It smells of me."
+    }
+   ]
+  },
+  {
+   "id": "play-steal-raj",
+   "where": "5.3",
+   "title": "The fence",
+   "when": "Raj, the common room, anything Eli brings him.",
+   "lines": [
+    {
+     "who": "RAJ",
+     "text": "A third. And I write it down."
+    },
+    {
+     "who": "ELI",
+     "text": "Why write it down?"
+    },
+    {
+     "who": "RAJ",
+     "text": "So it's fair."
+    }
+   ]
+  },
+  {
+   "id": "play-steal-cup",
+   "where": "5.3",
+   "title": "The Regents Cup",
+   "when": "The Regents Cup on the common room mantelpiece. Saturday dusk, Ashby finds it.",
+   "lines": [
+    {
+     "who": "ASHBY",
+     "text": "That's the Cup."
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "It's a lamp now."
+    },
+    {
+     "who": "ASHBY",
+     "text": "It's going back."
+    },
+    {
+     "who": "SEBASTIAN",
+     "text": "With the bulb?"
+    }
+   ]
+  },
+  {
+   "id": "play-note-ask",
+   "where": "6.2",
+   "title": "Charlie's note",
+   "when": "Friday 9:30, North Hall common room. Charlie has a folded note.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "I wrote her friend a note."
+    },
+    {
+     "who": "ELI",
+     "text": "Whose friend?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Vera's. Whichever one. Vera'll know."
+    },
+    {
+     "who": "ELI",
+     "text": "Give it to Vera, then."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "You give it to Vera. You've got an in."
+    },
+    {
+     "who": "ELI",
+     "text": "I've got her number."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "That's an in, bro."
+    }
+   ]
+  },
+  {
+   "id": "play-note-no",
+   "where": "6.2",
+   "title": "No",
+   "when": "",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "I'm not going in there."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Fine. I'll go."
+    },
+    {
+     "cue": "charlie-sits",
+     "note": "He sits down.",
+     "pause": 900
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Tomorrow."
+    }
+   ]
+  },
+  {
+   "id": "play-note-yes",
+   "where": "6.2",
+   "title": "Yes",
+   "when": "",
+   "lines": [
+    {
+     "who": "ELI",
+     "text": "Where?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Under her door. Upstairs. The end."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Don't read it."
+    },
+    {
+     "who": "ELI",
+     "text": "It's in capitals."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "So she knows it's important."
+    }
+   ]
+  },
+  {
+   "id": "play-rook-leaves",
+   "where": "6.3",
+   "title": "Bridge",
+   "when": "9:30. Miss Rook crosses the lawn to North Hall with a score pad. Seen from the common room window, or on the lawn.",
+   "lines": [
+    {
+     "who": "MISS ROOK",
+     "text": "Sloane. The house is yours."
+    },
+    {
+     "who": "SLOANE",
+     "text": "Yes, Miss Rook."
+    },
+    {
+     "who": "MISS ROOK",
+     "text": "Nobody in, nobody out, nobody singing."
+    }
+   ]
+  },
+  {
+   "id": "play-rook-back",
+   "where": "6.3",
+   "title": "Back early",
+   "when": "Once Eli is inside. The front door; Miss Rook in the hall, taking off her coat.",
+   "lines": [
+    {
+     "who": "SLOANE",
+     "text": "You're early, Miss Rook."
+    },
+    {
+     "who": "MISS ROOK",
+     "text": "Mrs. Caldwell cheats."
+    },
+    {
+     "who": "SLOANE",
+     "text": "At bridge?"
+    },
+    {
+     "who": "MISS ROOK",
+     "text": "At everything. Where's Bursar?"
+    }
+   ]
+  },
+  {
+   "id": "play-vera-door",
+   "where": "6.4",
+   "title": "Number 12",
+   "when": "The end of the corridor. He slips the note under the door.",
+   "lines": [
+    {
+     "cue": "the-door",
+     "note": "V. MORETTI on a card. No light under the door. The hook beside it, where a helmet would hang, is empty.",
+     "pause": 1800
+    },
+    {
+     "cue": "under",
+     "note": "The note goes under. It doesn't come back out.",
+     "pause": 900
+    }
+   ]
+  },
+  {
+   "id": "play-caught-paige",
+   "where": "6.5",
+   "title": "Paige",
+   "when": "Caught in the corridor by Paige, red pen in hand.",
+   "lines": [
+    {
+     "who": "PAIGE",
+     "text": "Is that a note?"
+    },
+    {
+     "cue": "hand",
+     "note": "She holds out her hand. He gives it to her.",
+     "pause": 800
+    },
+    {
+     "who": "PAIGE",
+     "text": "'To Vera's friend.'"
+    },
+    {
+     "who": "PAIGE",
+     "text": "'I'm Charlie. M3. The loud one.'"
+    },
+    {
+     "who": "PAIGE",
+     "text": "'Are you free Saturday. Or ever.'"
+    },
+    {
+     "cue": "pen",
+     "note": "She corrects something.",
+     "pause": 900
+    },
+    {
+     "who": "PAIGE",
+     "text": "Back stair. Rook's in."
+    }
+   ]
+  },
+  {
+   "id": "play-caught-clem",
+   "where": "6.5",
+   "title": "Clem",
+   "when": "Caught by Clem in a face mask, coming out of her room.",
+   "lines": [
+    {
+     "who": "CLEM",
+     "text": "Oh my God, there's a boy."
+    },
+    {
+     "who": "CLEM",
+     "text": "There's a boy, and he's holding a note."
+    },
+    {
+     "who": "CLEM",
+     "text": "He's very calm about it."
+    },
+    {
+     "who": "ELI",
+     "text": "I'm leaving."
+    },
+    {
+     "who": "CLEM",
+     "text": "He's leaving!"
+    }
+   ]
+  },
+  {
+   "id": "play-caught-margot",
+   "where": "6.5",
+   "title": "Margot",
+   "when": "Caught by Margot, a mug of tea, at the stair head.",
+   "lines": [
+    {
+     "who": "MARGOT",
+     "text": "North Hall?"
+    },
+    {
+     "who": "ELI",
+     "text": "Yeah."
+    },
+    {
+     "who": "MARGOT",
+     "text": "They always look like that."
+    },
+    {
+     "who": "MARGOT",
+     "text": "Go on. Mind the third stair, it talks."
+    }
+   ]
+  },
+  {
+   "id": "play-caught-sloane",
+   "where": "6.5",
+   "title": "Sloane",
+   "when": "Sloane at the hall desk or on the stairs.",
+   "lines": [
+    {
+     "who": "SLOANE",
+     "text": "North Hall."
+    },
+    {
+     "who": "ELI",
+     "text": "Just leaving."
+    },
+    {
+     "who": "SLOANE",
+     "text": "Ophiuchus. Nine fifty-two. Holding a note."
+    },
+    {
+     "who": "SLOANE",
+     "text": "I'll take that. I'll see it gets where it's going."
+    },
+    {
+     "who": "SLOANE",
+     "text": "Front door. Walk."
+    }
+   ]
+  },
+  {
+   "id": "play-caught-rook",
+   "where": "6.5",
+   "title": "Miss Rook",
+   "when": "Miss Rook, from her study door, or the corridor.",
+   "lines": [
+    {
+     "who": "MISS ROOK",
+     "text": "Mr. Ophiuchus."
+    },
+    {
+     "who": "ELI",
+     "text": "Miss Rook."
+    },
+    {
+     "who": "MISS ROOK",
+     "text": "North Hall is that way. It hasn't moved since 1912."
+    },
+    {
+     "who": "MISS ROOK",
+     "text": "I'll telephone ahead. So they can put the kettle on."
+    }
+   ]
+  },
+  {
+   "id": "play-caught-rook-caldwell",
+   "where": "6.5",
+   "title": "North Hall's door",
+   "when": "He crosses the lawn. Mrs. Caldwell at North Hall's west door, arms folded.",
+   "lines": [
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Whitcombe telephoned."
+    },
+    {
+     "who": "ELI",
+     "text": "I was returning something."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "You were delivering something. I know Mr. Whitmore's handwriting."
+    },
+    {
+     "who": "MRS. CALDWELL",
+     "text": "Bed, Mr. Ophiuchus."
+    }
+   ]
+  },
+  {
+   "id": "play-bursar",
+   "where": "6.5",
+   "title": "Bursar",
+   "when": "Bursar barks. Miss Rook from the study.",
+   "lines": [
+    {
+     "who": "MISS ROOK",
+     "text": "Bursar. What is it."
+    },
+    {
+     "who": "MISS ROOK",
+     "text": "Is it the Bursar? It's not the Bursar."
+    }
+   ]
+  },
+  {
+   "id": "play-bursar-tart",
+   "where": "6.5",
+   "title": "Treacle tart",
+   "when": "He gives Bursar the treacle tart.",
+   "lines": [
+    {
+     "cue": "bursar-eats",
+     "note": "Bursar eats it with his eyes closed. He has never been so loyal to anybody.",
+     "pause": 1600
+    }
+   ]
+  },
+  {
+   "id": "play-note-back",
+   "where": "6.6",
+   "title": "Which friend",
+   "when": "Saturday 9:50, the tower stair hall. Charlie at his pigeonhole with the note. Under his capitals, two words in lower case.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "She wrote back."
+    },
+    {
+     "who": "ELI",
+     "text": "She wants to know which friend."
+    },
+    {
+     "who": "CHARLIE",
+     "text": "That's a yes, bro."
+    },
+    {
+     "who": "THEO",
+     "text": "It's a no with handwriting."
+    }
+   ]
+  },
+  {
+   "id": "play-note-graded",
+   "where": "6.6",
+   "title": "C-plus",
+   "when": "The note back, corrected in red, with a grade.",
+   "lines": [
+    {
+     "who": "CHARLIE",
+     "text": "C-plus."
+    },
+    {
+     "who": "ELI",
+     "text": "From who?"
+    },
+    {
+     "who": "CHARLIE",
+     "text": "Doesn't matter. It's a pass."
+    }
+   ]
+  },
+  {
+   "id": "play-book-open",
+   "where": "9.1",
+   "title": "The Book",
+   "when": "Saturday, the first time Ansel shows it, in the common room.",
+   "lines": [
+    {
+     "who": "ANSEL",
+     "text": "You're in the book."
+    },
+    {
+     "who": "ELI",
+     "text": "What book?"
+    },
+    {
+     "who": "ANSEL",
+     "text": "Everybody you've raced. Odds. Results."
+    },
+    {
+     "who": "ANSEL",
+     "text": "I'm scrupulously fair."
+    },
+    {
+     "who": "THEO",
+     "text": "That's the worst thing about him."
+    }
+   ]
+  },
+  {
+   "id": "play-book-aria",
+   "where": "9.1",
+   "title": "Aria, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "ARIA",
+     "text": "'Again.' Fine."
+    },
+    {
+     "who": "ARIA",
+     "text": "A hundred. Don't spend it on tape."
+    }
+   ]
+  },
+  {
+   "id": "play-book-gemma",
+   "where": "9.1",
+   "title": "Gemma, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "GEMMA",
+     "text": "How many wheels this time?"
+    },
+    {
+     "who": "ELI",
+     "text": "Four."
+    },
+    {
+     "who": "GEMMA",
+     "text": "Then I owe you a hundred and a rematch on two."
+    }
+   ]
+  },
+  {
+   "id": "play-book-theo",
+   "where": "9.1",
+   "title": "Theo, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Twenty. And my lunch."
+    },
+    {
+     "who": "ELI",
+     "text": "What is it?"
+    },
+    {
+     "who": "THEO",
+     "text": "Soup. It's in a bag."
+    }
+   ]
+  },
+  {
+   "id": "play-book-tripp",
+   "where": "9.1",
+   "title": "Tripp, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "TRIPP",
+     "text": "Two hundred. It's nothing."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Nothing."
+    },
+    {
+     "who": "TRIPP",
+     "text": "Brooks will write you a check. Brooks?"
+    }
+   ]
+  },
+  {
+   "id": "play-book-coralie",
+   "where": "9.1",
+   "title": "Coralie, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "CORALIE",
+     "text": "Fifty! And a sandwich, you look hungry."
+    }
+   ]
+  },
+  {
+   "id": "play-book-grant",
+   "where": "9.1",
+   "title": "Grant, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "GRANT",
+     "text": "A case."
+    },
+    {
+     "who": "ELI",
+     "text": "Of what?"
+    },
+    {
+     "who": "GRANT",
+     "text": "The good one."
+    }
+   ]
+  },
+  {
+   "id": "play-book-alexander",
+   "where": "9.1",
+   "title": "Alexander, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "ALEXANDER",
+     "text": "Did I bet? I bet."
+    },
+    {
+     "who": "ALEXANDER",
+     "text": "Three hundred, I think. It's in my other jacket. In Verbier."
+    }
+   ]
+  },
+  {
+   "id": "play-book-bianca",
+   "where": "9.1",
+   "title": "Bianca, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "BIANCA",
+     "text": "Two fifty or five hundred."
+    },
+    {
+     "who": "BIANCA",
+     "text": "I'll send both. You send one back."
+    }
+   ]
+  },
+  {
+   "id": "play-book-scarlett",
+   "where": "9.1",
+   "title": "Scarlett, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "SCARLETT",
+     "text": "What would you have bet?"
+    },
+    {
+     "who": "ELI",
+     "text": "Nothing."
+    },
+    {
+     "who": "SCARLETT",
+     "text": "Good."
+    }
+   ]
+  },
+  {
+   "id": "play-book-leonardo",
+   "where": "9.1",
+   "title": "Leonardo, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "LEONARDO",
+     "text": "Magnificent. Take it. Take all of it."
+    },
+    {
+     "who": "LEONARDO",
+     "text": "Not the car."
+    }
+   ]
+  },
+  {
+   "id": "play-book-naomi",
+   "where": "9.1",
+   "title": "Naomi, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "Two hundred in parts."
+    },
+    {
+     "who": "NAOMI",
+     "text": "You'll want the parts."
+    }
+   ]
+  },
+  {
+   "id": "play-book-conrad",
+   "where": "9.1",
+   "title": "Conrad, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "CONRAD",
+     "text": "Better."
+    }
+   ]
+  },
+  {
+   "id": "play-book-rivalry",
+   "where": "9.1",
+   "title": "The Rivalry, gold",
+   "when": "",
+   "lines": [
+    {
+     "who": "TRIPP",
+     "text": "Three hundred. It's nothing."
+    },
+    {
+     "who": "BROOKS",
+     "text": "Nothing."
+    },
+    {
+     "who": "FITZ",
+     "text": "Mine's in the Aston. Somewhere."
+    }
+   ]
+  },
+  {
+   "id": "play-dobbs",
+   "where": "9.3",
+   "title": "The porter",
+   "when": "The porter's car chase, at the start: Mr. Dobbs in the school pickup at the Lodge Gate.",
+   "lines": [
+    {
+     "who": "MR. DOBBS",
+     "text": "Evening, Mr. Ophiuchus."
+    },
+    {
+     "who": "MR. DOBBS",
+     "text": "I'll be right behind you. At thirty-five."
+    }
+   ]
+  },
+  {
+   "id": "play-dobbs-lost",
+   "where": "9.3",
+   "title": "Lost him",
+   "when": "",
+   "lines": [
+    {
+     "who": "MR. DOBBS",
+     "text": "Good night, then."
+    },
+    {
+     "who": "MR. DOBBS",
+     "text": "I'll tell Mr. Briggs it was a deer."
+    }
+   ]
+  },
+  {
+   "id": "play-dobbs-caught",
+   "where": "9.3",
+   "title": "Caught",
+   "when": "",
+   "lines": [
+    {
+     "who": "MR. DOBBS",
+     "text": "Thirty-five, Mr. Ophiuchus."
+    },
+    {
+     "who": "MR. DOBBS",
+     "text": "It's enough, if you know the road."
+    }
+   ]
+  },
+  {
+   "id": "play-style-altair-good",
+   "where": "11.3",
+   "title": "Arrived in style · altair",
+   "when": "",
+   "lines": [
+    {
+     "who": "DOORMAN",
+     "text": "Evening."
+    }
+   ]
+  },
+  {
+   "id": "play-style-altair-bad",
+   "where": "11.3",
+   "title": "Arrived badly · altair",
+   "when": "",
+   "lines": [
+    {
+     "who": "DOORMAN",
+     "text": "You can leave it there. Or there."
+    }
+   ]
+  },
+  {
+   "id": "play-style-solarium-good",
+   "where": "11.3",
+   "title": "Arrived in style · solarium",
+   "when": "",
+   "lines": [
+    {
+     "who": "TESS",
+     "text": "Bay four. Perfect."
+    }
+   ]
+  },
+  {
+   "id": "play-style-solarium-bad",
+   "where": "11.3",
+   "title": "Arrived badly · solarium",
+   "when": "",
+   "lines": [
+    {
+     "who": "TESS",
+     "text": "That's two bays. It's fine. It's eight dollars a bay."
+    }
+   ]
+  },
+  {
+   "id": "play-style-vineyard-good",
+   "where": "11.3",
+   "title": "Arrived in style · vineyard",
+   "when": "",
+   "lines": [
+    {
+     "who": "GRANT",
+     "text": "Good."
+    }
+   ]
+  },
+  {
+   "id": "play-style-vineyard-bad",
+   "where": "11.3",
+   "title": "Arrived badly · vineyard",
+   "when": "",
+   "lines": [
+    {
+     "who": "GRANT",
+     "text": "Gravel's raked."
+    }
+   ]
+  },
+  {
+   "id": "play-style-beaumont-good",
+   "where": "11.3",
+   "title": "Arrived in style · beaumont",
+   "when": "",
+   "lines": [
+    {
+     "who": "VALET",
+     "text": "Very good, sir."
+    }
+   ]
+  },
+  {
+   "id": "play-style-beaumont-bad",
+   "where": "11.3",
+   "title": "Arrived badly · beaumont",
+   "when": "",
+   "lines": [
+    {
+     "who": "VALET",
+     "text": "I'll straighten it, sir."
+    }
+   ]
+  },
+  {
+   "id": "play-style-orpheus-good",
+   "where": "11.3",
+   "title": "Arrived in style · orpheus",
+   "when": "",
+   "lines": [
+    {
+     "who": "SCARLETT",
+     "text": "Quiet."
+    }
+   ]
+  },
+  {
+   "id": "play-style-orpheus-bad",
+   "where": "11.3",
+   "title": "Arrived badly · orpheus",
+   "when": "",
+   "lines": [
+    {
+     "who": "SCARLETT",
+     "text": "I heard you from Union Street."
+    }
+   ]
+  },
+  {
+   "id": "play-style-garage-good",
+   "where": "11.3",
+   "title": "Arrived in style · garage",
+   "when": "",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "Square. Thank you."
+    }
+   ]
+  },
+  {
+   "id": "play-style-garage-bad",
+   "where": "11.3",
+   "title": "Arrived badly · garage",
+   "when": "",
+   "lines": [
+    {
+     "who": "NAOMI",
+     "text": "You hit my cone. It was the only cone."
+    }
+   ]
+  },
+  {
+   "id": "play-style-elysium-good",
+   "where": "11.3",
+   "title": "Arrived in style · elysium",
+   "when": "",
+   "lines": [
+    {
+     "who": "IMOGEN",
+     "text": "You're on the list. Obviously."
+    }
+   ]
+  },
+  {
+   "id": "play-style-elysium-bad",
+   "where": "11.3",
+   "title": "Arrived badly · elysium",
+   "when": "",
+   "lines": [
+    {
+     "who": "IMOGEN",
+     "text": "You're on the list. Regrettably."
+    }
+   ]
+  }
+ ]
+}

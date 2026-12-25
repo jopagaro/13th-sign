@@ -69,3 +69,22 @@ The 911's colour stays as it is. The bar: a top-tier racing game of the 2006 era
 | Racing animations and presentation | r-feel | `racekit/fx.js`, `racekit/rider.js` (drivers and riders), race cameras, the starts and finishes, the rest of `racekit/ui.js` |
 
 Wave-3 agents own the road pages; racing-wave agents edit them only through shared racekit hooks (log any page edit in CROSS-EDITS.md). Repack all race pages when racekit changes (the order: `routes/going-home/kroad-src/gen.py` first, then every `routes/*` page with `python3 -B ../../racekit/pack.py`, plus `racekit/The-13th-Sign-Ridge-Gate.html`).
+
+## Weekend game wave (24 Dec 2026, from the lead): owners
+
+The brief is in `/private/tmp/claude-501/s/722965113166/scratchpad/play-common.md`, and the spec in `docs/design/WEEKEND-PLAY.md`.
+
+| Agent | Owns |
+|---|---|
+| play-design | `docs/design/**`, all new words: new `writing/play/**` and generated `systems/dialogue-play.js`; tone passes on the line text (strings only) in `systems/reactions-friday.js`, `choices-friday.js`, `favours.js` and `bets.js` |
+| characters | `routes/shared/{walker,npcwalk,motion,elimotion,acting,npcbody}.js`, `castkit/**`, cast media (`game/media/cast/**`, `racekit/media/cast/**`), new `systems/moves13.js` (move and interaction animation API used by the other agents) |
+| mischief | `stealth/**`, new `systems/fight13.js`, `systems/prank13.js`, `systems/steal13.js`, `systems/rep13.js`, and new content files for the girls' house sneak (location chosen with play-design) |
+| activities | new `systems/play13.js` (free-time windows, time-of-day, activity registry), `systems/minigames/**` (classes, errands), new step/window entries in `systems/friday.js`, `saturday.js` and `sunday.js` (add, never reorder approved steps), and play hooks in `opening/**` (log them) |
+| economy | new `systems/money13.js`, `systems/garage13.js`, the phone screens for the race menu, rematches, camera, map and stats (via `Sign13.phone.screens`), `PLAY.html` menu entries, and garage dressing hooks in `routes/aquarius/**` (log them) |
+| racing | `racekit/race.js`, AI and opponent physics in `racekit/main.js`, `racekit/feel.js`, `racekit/check.cjs`, `racekit/media`-free tuning params (+ the tuning API economy calls), free-drive/rematch/time-trial modes in racekit |
+| transitions | `systems/held.js`, `mac-demo/main.swift` (joins and preloading only), page-join code in every page's story/joins (log each), and a new `systems/preload13.js` |
+| visual-places | on-foot places and far landscapes: `siberia/scene.js`, `altair*/` dressing, `elysium/` and `observatory/` dressing, docks dressing in `routes/gemini/**` and `routes/altair-to-siberia/landmarks.js`, plus the open visual notes |
+| road-props (running) | race-road props and Taurus (`routes/taurus/**`, Aries and Going Home prop fixes) |
+| pisces-build (running) | `routes/pisces/**`, `observatory/road/**` |
+
+If two agents need the same file (e.g. `systems/sign13.js`, `opening/main.js`, a page's `build.py`), make small Edits only, re-read first, and log them.

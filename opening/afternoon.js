@@ -181,6 +181,7 @@ const Afternoon=(()=>{
 
  // ---------- what he is after ----------
  function aim(a,p){const n=a.name;
+  {const po=window.Play13&&Play13.objective&&Play13.objective(n);if(po&&!out)return po}   // activities: once free time is over (systems/play13.js), Room 207
   if(n==='wing'){const low=p.z<.7||W.LIB.inLib(p.x,p.y,p.z),lib=low&&inside(p);
    if(out&&!lib&&/barred|elliot|talk/.test(out.ph))return out.n>1&&!has()?['Wait at the library doors',null]:['Go back in, quietly',null];
    if(out)return ['Leave the library',lib?[DX(),DY(),2.6]:null,'Out'];
@@ -192,7 +193,7 @@ const Afternoon=(()=>{
    return ['Find shelf 822, up in the gallery',L.onGallery(p.x,p.y,p.z)?[L.book.at[0],L.book.at[1],L.book.at[2]+.45]:[25.2,-19.0,2.2],L.onGallery(p.x,p.y,p.z)?'822':'Up']}
   if(n==='yard'&&said('lib-errand')&&!has()&&!$S.flag('shortcut.back'))return ['Fetch Miss Sinclair\u2019s essay from the library',[20.2,0,3.4],'Library'];
   if(n==='yard')return $S.flag('shortcut.back')?['Get to Room 207',[-22,-17.6,2.7],'Back stair']:['Cross the quad to North Hall',null];
-  if(n==='hall')return ['Go upstairs to Room 207',null];
+  if(n==='hall')return window.WhitJoin&&WhitJoin.on?null:['Go upstairs to Room 207',null];          // the hall dressed as Whitcombe (mischief, whitcombe/join.js) has its own
   return null}
  let shown='',night_=false;
  // the words at the top of the wing's screen (wing/director.js asks): [where, what next]

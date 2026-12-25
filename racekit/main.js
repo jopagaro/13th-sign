@@ -61,7 +61,7 @@ function title(){
 }
 function keypress(e){
  let k=e.code;
- if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR','KeyG'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
+ if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR','KeyG','KeyX','KeyF'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
  e.preventDefault();
  if(e.repeat)return;
  wake();command(k)
@@ -82,9 +82,15 @@ function command(k){
  if(k==='Enter'||k==='NumpadEnter'||k==='Space')start(hover===1);
  return
  }
+ // skip-race: while a scene runs ESC or X skips it (no pause menu); during a skip only the driving keys are kept
+ if(WARP.on){if(bindings[k]){held.add(k);applyKeys()}return}
+ if((k==='Escape'||k==='KeyX')&&skipCut())return;
+ if(k==='KeyX')return;
  if(k==='Escape'){
  if(paused||r.end)title();else pause(true);return
  }
+ // racing: F on the result card of a race with nowhere to go next (a rematch, a time trial, the page on its own): free drive on this road
+ if(r.end&&k==='KeyF'&&!nextUrl&&!RT.free&&r.end>1){freeDrive();return}
  if(r.end){if(k==='Enter'||k==='Space'||k==='NumpadEnter'){if(nextUrl&&!leaving&&!stay())leave();else start(true)}return}
  if(k==='KeyP'||paused&&k==='Enter'){pause(!paused);return}
  if(paused)return;
@@ -117,6 +123,8 @@ function point(e,down){
  if(down){
  hud.setPointerCapture(e.pointerId);
  if(paused){pause(false);return}
+ if(WARP.on)return;
+ if(cutKind()&&!(r.end>1&&!(nextUrl&&!stay()))){skipCut();return}   // skip-race: a tap skips a scene (the fly-by as before)
  if(r.end){if(r.end>1){if(nextUrl&&!leaving&&!stay())leave();else start(true)}return}
  if(clock<RT.t0){start(true);return}
  }
@@ -139,6 +147,8 @@ function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fir
  // fix-clipping: not on top of an opponent alongside: take the clearest of the centre and the two lanes
  if(r.o&&r.o.length){const H=RT.halfAt?RT.halfAt(r.s)-1:3.6,gap=x=>min(...r.o.map(o=>abs(o.s-r.s)<6?abs(o.x-x):9));if(gap(r.x)<2.3){let bx=r.x,bg=gap(r.x);for(const c of [0,-2.6,2.6,-H,H]){const g=gap(clamp(c,-H,H));if(g>bg+.01){bg=g;bx=clamp(c,-H,H)}}r.x=bx}}
  if(r.p){r.p=BIKE.fresh(r.s,r.x);r.p.safe=1.6;r.po=null}}
+// racing: free drive on this page's road (modes.js RACE_MODES.free): the address keeps what it had (back=, sv= for the phone) and says play=free
+function freeDrive(){const q=location.hash.slice(1).split('&').filter(kv=>kv&&!/^(play|m|s|next|from|won|time|place)=/.test(kv));q.push('play=free');silence();location.hash=q.join('&');location.reload()}
 // ---------- scene hand-off ----------
 function leave(){r.end=max(r.end,PARK.fade);changed=true}
 function depart(){
@@ -166,7 +176,8 @@ function pollPad(){
  // r-drive: in manual RB / LB change gear and X alone is the boost
  padDev=g;padAct=GEARBOX.manual?{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+now[2],up:+now[5],down:+now[4]}:{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
  if(now.some((v,i)=>v&&!padWas[i]))wake();
- if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
+ if(!menu&&!paused&&(hit(9)||hit(1))&&(WARP.on||cutKind())){if(!cutH)skipCut()}   // skip-race: Start or B skips a scene (Sign13 pages: also through Sign13.cutscene)
+ else if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
  if(hit(0)&&(menu||paused||r.end>1||!over&&clock<RT.t0))command('Enter');
  if(hit(3))command(paused||menu?'KeyG':'KeyC');   // r-drive: Y on the title or pause screen changes the gearbox
  if(hit(2)&&paused)command('KeyR');
@@ -215,15 +226,23 @@ function adaptFrame(ms){
  else if(goodN>patienceN&&sceneQ<1){goodN=0;triedN=0;sceneQ=min(1,sceneQ/.87);fitScene()}
 }
 function loop(ms){
- if(prev>0)adaptFrame(ms-prev);
+ if(prev>0&&!WARP.on)adaptFrame(ms-prev);
  const dt=clamp((ms-prev)*.001,0,.136);prev=ms;
- pollPad();
+ pollPad();cutSync();
  if(phase==='menu'){
  if(changed||ms-menuFrame>55){menuFrame=ms;paint(-8-6*sin(ms*.00022),r,0,'menu');changed=false}
+ }else if(WARP.on){paint(clock);changed=false;warpRun();   // skip-race: the scene runs ahead unseen (under the veil); painted once a frame so its cameras keep up
  }else if(typeof FEEL==='object'&&FEEL.replay&&FEEL.replay.on){FEEL.replay.frame(dt);   // r-feel: the replay draws itself; the race stands still behind it
  }else if(paused||r.end>2.9&&(!nextUrl||stay())){
- if(changed){paint(clock);changed=false}
+ if(changed){paint(clock);skipHint();changed=false}
  }else{
+ advance(dt);soundTick();paint(clock);skipHint();changed=false
+ }
+ requestAnimationFrame(loop)
+}
+// one frame of the race's own time: the clock, the steps of 1/120 s, the splits, the hand-off. The live loop runs it once a frame; a skip
+// (skip-race, below) runs it many times a frame
+function advance(dt){
  let before=clock;
  clock+=dt*(typeof FEEL==='object'?FEEL.scale(r,clock):1);   // r-feel: a close finish in slow motion (the race is still stepped at 1/120 s of its own time)
  if(before<21&&audio&&audio.state==='running'&&refTime!==undefined)clock=max(before,audio.currentTime-refTime);
@@ -251,11 +270,76 @@ function loop(ms){
  if(r.damage>hurt+.3)rumble(r.damage>.8?.9:.5);hurt=r.damage;
  if(nextUrl&&!stay()&&r.end>=PARK.go)depart();
  if(!done&&r.end){
+ try{if(window.Sign13&&Sign13.join&&Sign13.join.raceOver)Sign13.join.raceOver()}catch(e){}   // transitions: over the line, the next page may be opened ahead (Sign13.join.ahead)
  if(r.won&&RT.mode!=='cruise'&&(!best||best>r.finishTime)){best=r.finishTime;try{localStorage.setItem(RT.store+'.1',String(best))}catch(e){}}
  clearKeys();
  }
  }
- soundTick();paint(clock);changed=false
- }
- requestAnimationFrame(loop)
+}
+// ---------- skip-race (24 Dec): one tap of ESC (or X, pad B / Start) skips a scene the player only watches ----------
+// The kit's own scenes: the fly-by before the start (straight to the countdown, as SPACE always did) and, after the line, the finish camera up to the
+// result card, or with #next= up to the hand-off. A story page says when one of its own scenes runs (walk-ups, cars arriving, finish talks, the hold
+// before the next page) with window.RACE_CUT=()=>true / false; undefined leaves it to the kit's rule. A skip runs the scene's own time ahead unseen,
+// under a black veil: the page's steps, its Sign13 timers (wait()) and lines (skipped as X skips them, cue lines still firing), so every flag, place,
+// car and camera ends exactly as if it had played. The race and anything the player walks or drives are never skipped; ESC in the race still pauses.
+// On a Sign13 page the skip goes through Sign13.cutscene (it takes the ESC tap even while a line is on screen, and skips the lines that start during
+// the skip); its own tag is hidden here, the kit draws "ESC  Skip" in the HUD's corner.
+const WARP={on:false,busy:false,t:0,muted:false,veil:null};let cutH=null;
+const story13=()=>{try{return !!(window.Sign13&&Sign13.cutscene&&Sign13.mission&&Sign13.mission.here)}catch(e){return false}};   // a step of the run on this page
+if(window.Sign13){const st=document.createElement('style');st.textContent='.s13-skip{display:none!important}';document.head.append(st)}
+function cutKind(){
+ if(phase!=='play'||paused||leaving||testing)return '';
+ if(typeof FEEL==='object'&&FEEL.replay&&FEEL.replay.on)return '';
+ try{if(window.Sign13&&Sign13.transitioning)return ''}catch(e){}
+ if(clock<RT.t0)return 'fly';
+ let pg;try{pg=typeof window.RACE_CUT==='function'?window.RACE_CUT():undefined}catch(e){pg=undefined}
+ if(pg===false)return '';
+ if(pg)return 'page';
+ if(clock>=21&&r.end>0)return nextUrl&&!stay()||r.end<2.9?'end':'';
+ return ''
+}
+function skipCut(){const k=cutKind();if(!k)return false;if(k==='fly')start(true);else warpGo();changed=true;return true}
+// a Sign13 cutscene stands open while a scene can be skipped, so its ESC tap comes here (also with a line on screen)
+function cutSync(){
+ if(!story13()&&!cutH)return;const C=Sign13.cutscene;
+ const on=WARP.on||!!cutKind();
+ if(on&&!cutH)cutH=C.begin({label:'race-scene',skip(){skipCut()}});
+ else if(!on&&cutH){const h=cutH;cutH=null;h.end()}
+}
+function warpVeil(on){   // transitions (24 Dec): was veil(), which Pisces legs.js's fog veil(s,x,w,h,k) shares a name with: its build called this one and left the page black
+ if(!WARP.veil){const v=WARP.veil=document.createElement('div');v.style.cssText='position:absolute;inset:0;background:#020204;opacity:0;pointer-events:none;z-index:30;transition:opacity .14s ease';(hud.parentNode||document.body).appendChild(v)}
+ WARP.veil.style.transition='opacity '+(on?.14:.4)+'s ease';WARP.veil.style.opacity=on?'1':'0'
+}
+function warpGo(){
+ if(WARP.on)return;WARP.on=true;WARP.t=0;clearKeys();warpVeil(true);
+ if(audio&&audio.state==='running'){WARP.muted=true;audio.suspend().catch(()=>{})}
+}
+function warpStop(){
+ if(!WARP.on)return;WARP.on=false;warpVeil(false);prev=performance.now();changed=true;   // the veil goes first: nothing below can leave it up
+ if(WARP.muted){WARP.muted=false;if(audio&&!paused&&!leaving)audio.resume().catch(()=>{})}
+ if(cutH){const h=cutH;cutH=null;try{h.end()}catch(e){console.error(e)}}
+}
+// up to a second of the scene a frame (about 20 ms of work at most), in steps of 0.1 s; between steps the page's own awaits (wait(), talk()) carry on.
+// Five minutes of the scene at most: a scene that never says it is over is handed back as it stands
+async function warpRun(){
+ if(WARP.busy)return;WARP.busy=true;
+ try{
+  const t0=performance.now(),S13=story13()?window.Sign13:null;
+  for(let n=0;WARP.on&&n<10&&performance.now()-t0<20;n++){
+   const k=cutKind();if(!k||WARP.t>300){handBack();warpStop();break}
+   if(k==='fly'){warpStop();start(true);break}   // a scene that ends on the grid: on through the fly-by to the countdown
+   advance(.1);WARP.t+=.1;
+   if(S13&&S13.tick){S13.tick(100);if(S13.dialogue&&S13.dialogue.active)S13.dialogue.skip()}
+   for(let i=0;i<12;i++)await null;
+  }
+  if(WARP.on&&(!cutKind()||leaving)){handBack();warpStop()}
+ }catch(e){console.error(e);warpStop()}finally{WARP.busy=false}
+}
+// the scene is over and the player has it again (a story page's walk or drive): its camera is the player's at once, not a blend from the scene's
+// last picture, which was drawn up to a second of the scene earlier
+function handBack(){try{if(typeof window.RACE_CUT==='function'&&window.RACE_CUT()===false&&typeof W==='object'&&W&&typeof W.blend==='number')W.blend=1}catch(e){}}
+function skipHint(){
+ if(WARP.on||phase!=='play'||paused||!cutKind())return;
+ try{if(window.Sign13&&Sign13.dialogue.active)return}catch(e){}   // the conversation's box has its own "Esc  Skip"
+ txt(mobile?'TAP TO SKIP':padSeen&&padDev?'B    Skip':'ESC    Skip',1232,704,'bold 12px Arial','#e6dacbb8','right',1)
 }

@@ -34,7 +34,8 @@ const wait=ms=>until(()=>false,ms);
 // ----- the ground and what stands on it -----
 const wrap=a=>atan2(sin(a),cos(a));
 // the pavement stands .16 over the road (world.js roadside: K); the landing inside the door is level with it
-function zAt(s,x){const k=kerbE(s,x<0?-1:1),d=abs(x);return d<k-.02?0:d<k+.02?.16*sm(k-.02,k+.02,d):.16}
+function zAt(s,x){if(x<WK.front&&s>BK.s0()&&s<BK.s1())return bikeZ(x);   // fun-entry: down the bikes' ramp
+ const k=kerbE(s,x<0?-1:1),d=abs(x);return d<k-.02?0:d<k+.02?.16*sm(k-.02,k+.02,d):.16}
 const BLOCK=[];                                       // [s0,s1,x0,x1] (x0 > x1): things that stand in the way
 const lateral=(s,p)=>{const o=at(s,0),q=at(s,1);return (p[0]-o[0])*(q[0]-o[0])+(p[1]-o[1])*(q[1]-o[1])};
 function blocks(){
@@ -49,7 +50,7 @@ function blocks(){
 // where one can walk: the street and both pavements outside Siberia, and in at its door
 function free(s,x,who){
  if(abs(s-DOOR)>40||x>kerbE(s,1)+walk(s)-.3)return false;
- if(x<WK.front+.3){if(abs(s-DOOR)>WK.hole||x<WK.steps+.05)return false}
+ if(x<WK.front+.3&&!inBike(s,x)){if(abs(s-DOOR)>WK.hole||x<WK.steps+.05)return false}   // fun-entry: or in at the bike door
  for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.28&&s<s1+.28&&x<x0+.28&&x>x1-.28&&!(who&&who.s>s0-.28&&who.s<s1+.28&&who.x<x0+.28&&who.x>x1-.28))return false;
  for(const p of PEOPLE_ON)if(p!==who&&!p.hide&&!p.ghost&&!(who&&who.ghost)&&hypot(p.s-s,p.x-x)<(who&&who.player?.48:.62)&&hypot(p.s-s,p.x-x)<hypot(p.s-who.s,p.x-who.x))return false;
  return true}
@@ -128,6 +129,7 @@ function wkBegin(){
  // the man on the door: the drive's own stands at dm0 (life.js folk, who 'door'); he is taken over where he stands, in the same stand
  const f=folk.find(q=>q.who==='door');W.dm=person('f_door',wkD(WK.dm0[0]),WK.dm0[1],f?f.yaw:PI/2-.25,{speed:0});
  if(f){const I_=RIDER.who.f_door&&RIDER.who.f_door.I;if(I_)W.dm.ph.stand=clockNow/I_.clips.stand[2]+f.ph;f.s=-1e6}
+ if(RIDER.who.valet)W.bk=person('valet',BK.c()+BK.bouncer[0],WK.front+BK.bouncer[1],BK.watch,{speed:0});   // fun-entry: the bouncer on his smoke break by the bike door
  blocks();
  if(S.mission&&S.mission.objective)S.mission.objective('Go into Siberia');
  wkOut()}
@@ -140,23 +142,25 @@ async function wkOut(){
  await until(()=>!e.ride||e.ride.t>=e.ride.dur,4500);e.ride=null;e.lift=0;e.w={stand:1};e.aim=null;
  walkTo(e,[carPt(c,INOUT.e911.stand[0]-.6,INOUT.e911.stand[1]-.2)],null);await until(()=>!e.go,2500);e.go=null;
  // the doorman steps back into the doorway, to the top of the steps, and faces the street
- walkTo(W.dm,[[wkD(WK.dm[0]+.15),WK.dm[1]+.6],[wkD(WK.dm[0]),WK.dm[1]]],PI/2);
+ (window.ARIAOUT?ARIAOUT.past():Promise.resolve()).then(()=>walkTo(W.dm,[[wkD(WK.dm[0]+.15),WK.dm[1]+.6],[wkD(WK.dm[0]),WK.dm[1]]],PI/2));   // visual-places: once Aria is by him (ariaout.js)
  await wait(250);RDOOR.toL=0;e.ghost=0;blocks();clear_(e);e.auto=0;
  await until(()=>W.E+W.outT>=4.85,3000);   // the park's caption has gone
  // the keys are his: the camera comes round behind him, looking across the street at the door
  W.camA=atan2(WK.eli[1]-e.x,wkD(WK.eli[0])-e.s);W.camFrom={...W.lastCam};W.blend=0;W.ph='walk';W.busy=false;W.hintT=W.t;
+ if(Sign13.mission&&Sign13.mission.objective)Sign13.mission.objective('Into Siberia \u00b7 the front door, or the bike door down the street');   // fun-entry
  await wait(700);RDOOR.toL=0}
 function walkIn(h){
  const p=W.eli,a=action;if(!p.go&&!p.auto)p.want='stand';
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.busy,sp:WK.walkSp})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.busy,sp:WK.walkSp})}
 // at the door: over the threshold he is walked the last steps in, to where siberia/ has him, and the camera comes to its first picture
-function doorWatch(){const e=W.eli;if(W.ph!=='walk'||W.busy)return;if(e.x<WK.front+.6&&abs(e.s-DOOR)<1.1)goIn()}
+function doorWatch(){const e=W.eli;if(W.ph!=='walk'||W.busy)return;if(e.x<WK.front+.6&&abs(e.s-DOOR)<1.1)goIn();else if(sees())caught();else if(e.x<WK.front+BK.safe&&inBike(e.s,e.x))goDown()}   // fun-entry: or the bike door
 async function goIn(){
  const e=W.eli,S=Sign13;W.ph='in';W.busy=true;W.blend=0;W.inA=W.camA;W.inD=W.lastCam?hypot(W.lastCam.pos[0]-posOf(e)[0],W.lastCam.pos[1]-posOf(e)[1]):3.9;W.inF=W.lastCam?W.lastCam.f:44;
  const s=wkD(WK.eli[0]),x=WK.eli[1];e.speed=0;e.ghost=1;e.look=W.dm;W.dm.look=e;W.dm.aim=e;
  walkTo(e,[[mix(e.s,s,.6),WK.front-.2],[s,x]],-PI/2);
  await until(()=>!e.go,7000);e.s=s;e.x=x;e.aim=-PI/2;await until(()=>abs(wrap(e.a+PI/2))<.04&&W.blend>=1&&e.v<.05,4000);e.a=-PI/2;
  W.ph='done';await wait(200);
+ if(window.Entry13)Entry13.setWay(S,'front');   // fun-entry: siberia/ opens on the doorman's check
  const J=S.join;J.focus=[.42,.46];J.push=1.012;J.secs=1.2;
  depart()}   // road-story.js: the step's flags, then Sign13.goal() and the join to siberia/ (its door check)
 function peopleStep(h){for(const p of PEOPLE_ON){if(p.hide)continue;if(p.ride){rideStepPerson(p,h);faceStep(p,h,W.t);continue}
@@ -168,7 +172,7 @@ function peopleStep(h){for(const p of PEOPLE_ON){if(p.hide)continue;if(p.ride){r
 function outCam(){const A=W.args||[at(DOOR-12,4,2),at(DOOR,0,1),46],e=W.E+W.outT,q=sm(.25,3.4,e),k=.4*sin(q*PI);
  return {pos:add(lerp(A[0],at(DOOR-25,4.2,2.3),q),mul(acrossOf(DOOR-14),k)),look:lerp(A[1],at(DOOR+8,-8,1.8),q),f:mix(A[2],46,q)}}
 // can the camera stand here
-function open(s,x){if(abs(s-DOOR)>45||x>kerbE(s,1)+walk(s)-.2)return false;if(x<WK.front+.25&&(abs(s-DOOR)>1.05||x<WK.steps+.3))return false;
+function open(s,x){if(abs(s-DOOR)>45||x>kerbE(s,1)+walk(s)-.2)return false;if(x<WK.front+.25&&!inBike(s,x,.35)&&(abs(s-DOOR)>1.05||x<WK.steps+.3))return false;
  for(const [s0,s1,x0,x1] of BLOCK)if(s>s0-.3&&s<s1+.3&&x<x0+.3&&x>x1-.3)return false;return true}
 function walkCam(){
  const e=W.eli,run=action.boost&&e.v>2,gz=zAt(e.s,e.x);if(e.v>.3)W.camA+=wrap(e.a-W.camA)*camK(.97*(1+e.v*.6));
@@ -189,16 +193,91 @@ function wkHud(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('racing',W.ph==='walk');
  const e=W.E+W.outT;
  if(W.ph==='out'&&e<4.85){parkCard(Object.assign({},r,{end:e}));return}   // the kit's own: its caption and the credit fade, its bars stay (no black: the join is on)
- const bars=W.ph==='out'||W.ph==='in'||W.ph==='done'?1:0;W.bars=W.bars===undefined?1:ease(W.bars,bars,4,1/60);const b=round(32*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ const bars=W.ph==='out'||W.ph==='in'||W.ph==='done'||W.ph==='ramp'||W.ph==='sidedone'?1:0;W.bars=W.bars===undefined?1:ease(W.bars,bars,4,1/60);const b=round(32*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.ph==='walk'){const q=sm(0,.8,W.t-(W.hintT||0));ctx.save();ctx.globalAlpha=q;ctx.shadowColor='#000a';ctx.shadowBlur=6;const left=hypot(W.eli.s-DOOR,W.eli.x-WK.front);
-  txt('SIBERIA',46,50,'italic bold 24px Arial',pearl,'left',1);txt(left<2?'THE DOOR':round(left)+' m',47,86,'italic bold 22px Arial',gold);ctx.restore();
-  const hq=W.t-(W.hintT||0);if(hq<8){ctx.save();ctx.globalAlpha=sm(.4,1.2,hq)*(1-sm(6.5,8,hq));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}}}
+  txt('SIBERIA',46,50,'italic bold 24px Arial',pearl,'left',1);txt(left<2?'THE DOOR':round(left)+' m',47,86,'italic bold 22px Arial',gold);bikeHud(q);ctx.restore();
+  if(W.bk)bouncerMark();const hq=W.t-(W.hintT||0);if(hq<8){ctx.save();ctx.globalAlpha=sm(.4,1.2,hq)*(1-sm(6.5,8,hq));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}}}
+
+// ---------- fun-entry (24 Dec): the other way in, by Siberia's bike door ----------
+// Siberia's own roller door (KESSLER.front.rollers[1], rolled up, 28.5 m back down Kessler St from the steel door) has a ramp down to the bike
+// bay and, at the bay's end, the club's end wall with a strip curtain across the roller door in it (landmarks.js siberiaDoor). A bouncer from the
+// club is on his smoke break by it, back to the wall. He watches the pavement up to the door, then turns away to light up; while he looks, a walk
+// into the door's mouth gets "Bikes only." and Eli is sent back out onto the pavement (a skip runs it on). Once Eli is 3.5 m down the ramp he is
+// out of sight: he goes on down at a run to 1.5 m short of the curtain and stops, the camera comes round behind him to siberia/'s walking camera,
+// and the join (0.3 s) goes to siberia/ on the same picture (../../siberia/entry.js SIDE: the curtain, the club through it, the roller door up).
+// The drive's metres here: d is in from Siberia's front (x = WK.front + d), u along the street from the door's middle (s = BK.c() + u).
+const BK={
+ run:9.5,drop:2.7,bay:14,                       // landmarks.js: the ramp R 9.5 m down zR 2.7, the flat bay to B_ -14 (the club's end wall)
+ mark:[-.9,-12.5],                              // [u, d] where he stops for the join (siberia/entry.js SIDE: .3 m in from the roller door's right post, 1.5 m short of it)
+ bouncer:[-3.4,.55],                            // [u, d] the bouncer, against the wall beyond the door (from the front door, past it)
+ watch:.12,away:-PI+.42,                        // which way he faces: up the pavement toward the door and the queue, or away down the street to light up
+ safe:-3.5,                                     // further down the ramp than this, nobody on the pavement can see him
+ // siberia/'s walking camera at its first picture (siberia.js follow(): camYaw PI, camPitch .1, camD 3; 1.52 m up, .32 m to his right), his metres: right, ahead, up
+ cam:{eye:[.318,-2.985,1.939],at:[.318,.995,1.520],f:.95*180/PI}};
+BK.s0=()=>DOOR+KESSLER.front.rollers[1][0];BK.s1=()=>DOOR+KESSLER.front.rollers[1][1];BK.c=()=>(BK.s0()+BK.s1())/2;
+function inBike(s,x,m=.42){return s>BK.s0()+m&&s<BK.s1()-m&&x<WK.front+.3&&x>WK.front-BK.bay+.6}
+const bikeZ=x=>.17-(BK.drop+.01)*clamp((WK.front-x)/BK.run);
+// the bouncer: watch, then turn away and light up; the times change a little each round. BX.seen: he is looking his way and Eli is in his ground
+const BX={st:'watch',t:0,next:3.6,n:0,caught:0};
+function bouncerStep(h){const b=W.bk;if(!b)return;BX.t+=h;
+ if(W.ph==='walk'&&!W.busy){
+  if(BX.t>BX.next){BX.st=BX.st==='watch'?'away':'watch';BX.t=0;BX.n++;BX.next=BX.st==='watch'?3.1+hsh(BX.n,1)*1.2:2.9+hsh(BX.n,2)*.9}
+  b.aim=BX.st==='watch'?BK.watch:BK.away;b.look=null}}
+// his ground: the pavement's wall side from just past the door to just short of it, and the top of the ramp; he sees what is within 60 degrees of where he faces
+function sees(){const b=W.bk,e=W.eli;if(!b||!RIDER.who.valet)return false;
+ if(!(e.s>BK.s0()-1.6&&e.s<BK.s1()+1.2&&e.x<WK.front+2.4&&e.x>WK.front+BK.safe))return false;
+ const ds=e.s-b.s,dx=e.x-b.x,d=hypot(ds,dx);if(d<.95)return true;
+ return d<10&&abs(wrap(atan2(dx,ds)-b.a))<1.05}
+function wkTalk(id,who){const S=Sign13;W.talking=true;
+ return S.dialogue.play(id,{onLine(name,l,i,info){for(const p of PEOPLE_ON)p.talk=0;if(!name||info&&info.skipped)return;const p=who[name];if(p)p.talk=1}})
+  .then(()=>{for(const p of PEOPLE_ON)p.talk=0;W.talking=false})}
+// seen: "Bikes only." (then "You're still not a bike.", then just the front door), and back out to the pavement, toward the front door
+async function caught(){
+ const e=W.eli,b=W.bk;W.ph='caught';W.busy=true;BX.caught++;W.blend=1;
+ e.go=null;e.aim={get s(){return b.s},get x(){return b.x}};e.look=b;b.aim=e;b.look=e;
+ await wait(350);
+ await wkTalk('siberia-bikedoor-'+min(3,BX.caught),{BOUNCER:b,ELI:e});
+ e.aim=null;e.look=null;e.ghost=1;walkTo(e,[[clamp(e.s,BK.s0()-1,BK.s1()+1)+1.4,WK.front+2.9]],0);await until(()=>!e.go,6000);e.go=null;e.ghost=0;clear_(e);
+ BX.st='watch';BX.t=0;BX.next=1.8;b.aim=BK.watch;b.look=null;
+ W.camA=wrap(e.a);W.camFrom={...W.lastCam};W.blend=0;W.ph='walk';W.busy=false;W.caughtT=W.t}
+// past him: down the ramp at a run to the mark, the camera round behind him to siberia/'s, a moment's stop, the join
+async function goDown(){
+ const e=W.eli,S=Sign13;W.ph='ramp';W.busy=true;W.blend=0;W.inA=W.camA;
+ W.inD=W.lastCam?hypot(W.lastCam.pos[0]-posOf(e)[0],W.lastCam.pos[1]-posOf(e)[1]):3.9;W.inF=W.lastCam?W.lastCam.f:44;
+ const s=BK.c()+BK.mark[0],x=WK.front+BK.mark[1];e.ghost=1;e.look=null;
+ walkTo(e,[[mix(e.s,s,.6),WK.front-7.5],[s,x]],-PI/2,true);
+ await until(()=>!e.go,9000);e.s=s;e.x=x;e.aim=-PI/2;await until(()=>abs(wrap(e.a+PI/2))<.04&&W.blend>=1&&e.v<.05,4000);e.a=-PI/2;
+ W.ph='sidedone';await wait(250);
+ if(window.Entry13)Entry13.setWay(S,'side');
+ const J=S.join;J.focus=[.5,.44];J.push=1.012;J.secs=1.2;
+ depart()}
+// the camera down the ramp: from where the walking camera was, at his back, to siberia/'s offset (as inCam does at the steel door)
+function sideCam(h){const e=W.eli,k=sm(0,1,W.blend),C=BK.cam;W.inA+=wrap(-PI/2-W.inA)*min(1,h*2.2);
+ const f=[cos(W.inA),sin(W.inA)],rt=[-f[1],f[0]],z=zAt(e.s,e.x),P=v=>at(e.s+f[0]*v[1]+rt[0]*v[0],e.x+f[1]*v[1]+rt[1]*v[0],z+v[2]);
+ return {pos:P(lerp([0,-W.inD,1.85],C.eye,k)),look:P(lerp([0,2.2,1.2],C.at,k)),f:mix(W.inF,C.f,k)}}
+function sideLast(){const s=BK.c()+BK.mark[0],x=WK.front+BK.mark[1],z=zAt(s,x),C=BK.cam,P=v=>at(s+v[0],x-v[1],z+v[2]);return {pos:P(C.eye),look:P(C.at),f:C.f}}
+// over the picture: how far the bike door is, the two ways in, and the bouncer's eye (open: he is watching; shut: he has looked away)
+function bikeHud(q){const e=W.eli,bd=hypot(e.s-BK.c(),e.x-WK.front);txt('BIKE DOOR  '+(bd<2?'HERE':round(bd)+' m'),47,114,'italic bold 15px Arial',pearl,'left',1);
+ const hq=W.t-(W.hintT||0),cq=W.t-(W.caughtT??-99),tip=cq<6?['FRONT DOOR, THEN. OR WAIT TILL HE LOOKS AWAY',cq]:hq<9?['TWO WAYS IN:  THE FRONT DOOR,  OR THE BIKE DOOR BACK DOWN THE STREET PAST THE MAN ON HIS BREAK',hq]:null;
+ if(tip){ctx.save();ctx.globalAlpha=sm(.4,1.2,tip[1])*(1-sm(tip===null?0:(cq<6?4.5:7.5),cq<6?6:9,tip[1]));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt(tip[0],640,664,'bold 13px Arial',gold,'center',2);ctx.restore()}}
+function bouncerMark(){const b=W.bk,e=W.eli;if(!b||!RIDER.who.valet||W.ph!=='walk')return;const d=hypot(e.s-b.s,e.x-b.x);if(d>24)return;
+ const p=mv(VP,at(b.s,b.x,zAt(b.s,b.x)+2.25));if(p[3]<.1)return;const X=(p[0]/p[3]*.5+.5)*1280,Y=(.5-p[1]/p[3]*.5)*720;if(X<-40||X>1320||Y<-40||Y>760)return;
+ const look=BX.st==='watch'||abs(wrap(b.a-BK.watch))<1.2,a=sm(24,16,d);ctx.save();ctx.globalAlpha=a;ctx.translate(X,Y);ctx.lineWidth=2.4;ctx.shadowColor='#000c';ctx.shadowBlur=6;
+ if(look){ctx.strokeStyle='#ffb347';ctx.fillStyle='#ffb347';ctx.beginPath();ctx.moveTo(-13,0);ctx.quadraticCurveTo(0,-11,13,0);ctx.quadraticCurveTo(0,11,-13,0);ctx.stroke();ctx.beginPath();ctx.arc(0,0,3.6,0,TAU);ctx.fill()}
+ else{ctx.strokeStyle='#9fe3b0';ctx.beginPath();ctx.moveTo(-13,-1);ctx.quadraticCurveTo(0,8,13,-1);ctx.stroke();for(const x of [-7,0,7]){ctx.beginPath();ctx.moveTo(x,3.2);ctx.lineTo(x*1.15,7.5);ctx.stroke()}}
+ txt(look?'WATCHING':'LOOKING AWAY',0,24,'bold 10px Arial',look?'#ffcf8a':'#bff0cb','center',1.5);ctx.restore();
+ // his cigarette: the lighter's flame as he lights up, then the ember
+ const lit=BX.st==='away'?sm(.7,.9,BX.t)*(1-sm(1.7,2.1,BX.t)):0,hd=heading(b.s)+b.a,c=mv(VP,at(b.s+cos(b.a)*.28,b.x+sin(b.a)*.28,zAt(b.s,b.x)+1.55));
+ if(c[3]>.1){const cx=(c[0]/c[3]*.5+.5)*1280,cy=(.5-c[1]/c[3]*.5)*720,r=lit?5+2*sin(W.t*40):1.6;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r*3);g.addColorStop(0,lit?'#fff2b0':'#ff8040');g.addColorStop(1,'#ff400000');ctx.fillStyle=g;ctx.fillRect(cx-r*3,cy-r*3,r*6,r*6);ctx.restore()}}
 
 // ----- the kit, told how the end of this page goes (setupRoute runs before the kit makes its buffers; road-story.js wraps over this at ready) -----
 const setupRoute=()=>{
  if(data.parts&&pts[11]&&pts[11].s&&STORY&&!testing){PARTS11={s:pts[11].s.slice(),g:pts[11].g.slice()};WKRAW=decode(data.bin)}
  if(!STORY||testing)return;
  const step0=raceStep,cam0=camera,paint0=paint,sound0=soundTick,park0=parkedInView,folk0=drawFolk,pose0=pose;
+ // skip-race (24 Dec): ESC skips getting out of the 911 at the kerb and the last steps in at the door (../../racekit/main.js cutKind); the walk along
+ // Kessler St is the player's. While he still drives, the kit decides (its park after the line)
+ window.RACE_CUT=()=>W.ph==='drive'?undefined:W.ph!=='walk';
  pose=(...a)=>{rigDoors();return pose0(...a)};
  parkedInView=()=>{const out=park0();if(W.ph!=='drive'&&anyOpen(RDOOR)&&pts[10].model)doorsOf(out,pts[10].model,r.s,3);return out};
  drawFolk=(s,t)=>{folk0(s,t);wkDraw(t)};
@@ -214,13 +293,15 @@ const setupRoute=()=>{
   if(W.ph==='out'){peopleStep(h);return}
   if(W.blend<1)W.blend=min(1,W.blend+h/(W.ph==='in'?2.0:2.2));
   if(W.ph==='walk')walkIn(h);
-  peopleStep(h);doorWatch()};
+  bouncerStep(h);peopleStep(h);doorWatch()};
  camera=(...args)=>{
   const ph=W.ph;let v=null;
   if(ph==='drive'){W.args=[args[0].slice(),args[1].slice(),args[2]];W.lastCam={pos:args[0],look:args[1],f:args[2]};return cam0(...args)}
   if(ph==='out')v=outCam();
-  else if(ph==='walk')v=walkCam();
+  else if(ph==='walk'||ph==='caught')v=walkCam();   // fun-entry: 'caught' (the bouncer's "Bikes only.") keeps the walking camera
   else if(ph==='in')v=inCam(1/60);
+  else if(ph==='ramp')v=sideCam(1/60);
+  else if(ph==='sidedone')v=sideLast();
   else v=lastCam();
   if(ph==='walk'&&W.blend<1&&W.camFrom){const q=sm(0,1,W.blend);v=posMix(W.camFrom,v,q*q*(3-2*q))}
   W.lastCam=v;return cam0(v.pos,v.look,v.f,0,.05)};

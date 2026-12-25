@@ -106,6 +106,15 @@ const KNOCK={keep:.8,push:12,time:2.2};
  if(near){e.v=max(e.v,r.v+1.5);e.x+=k.side*(abs(e.x)<RT.halfAt(e.s)-1?2.4:0)*h}
  if(!near||e.s-r.s>4.7)r.v=min(k.v,r.v+KNOCK.push*h)
 }}
+// (activities-away, 24 Dec, round 2) once the race is over, at the pier end: traffic, whatever lane it is in, waits 24 m short of the 911 and of
+// Aria (both stand still there for the talk and the turn), and one already at or beside either of them goes back round the bend out of view. The race
+// itself is untouched (only r.end > 0).
+{const step=raceStep;raceStep=(r,h,a)=>{step(r,h,a);if(!(r.end>0)||!r.tr)return;
+ const stand=[r,...(r.o||[])].filter(q=>q&&q.s!==undefined);
+ for(const e of r.tr){if(e.wait)continue;const d=e.dir||1;
+  for(const q of stand){const ds=(q.s-e.s)*d;   // > 0: it is still coming towards q
+   if(ds>-7&&ds<24){e.s=q.s-d*420;e.v=0;e.x=e.lane;e.hit=0;e.br=0;break}                // at or beside them, any lane: out of sight behind
+   if(ds>=24&&ds<70){const keep=q.s-d*24;if((e.s-keep)*d>0)e.s=keep;e.v=d*Math.min(Math.abs(e.v),Math.max(0,(ds-24)*.6));e.br=1}}}}}   // coming: it waits well short
 const SKYFN=`
 vec3 night(vec3 d,sampler2D bay,float lod){
  float z=max(d.z,0.),az=atan(d.x,d.y)/6.28318+.53;
@@ -509,10 +518,17 @@ function mirrorCars(s,t,vp,ey){
 }
 const decalPr=program(`layout(location=0) in vec3 a;layout(location=2) in vec4 c;uniform mat4 vp;out vec3 co;
 void main(){co=c.rgb*c.rgb*4.;vec4 p=vp*vec4(a,1.);p.z-=.004;gl_Position=p;}`,`in vec3 co;out vec4 frag;void main(){frag=vec4(co,1.);}`);
+// road-props (24 Dec): Keep Up's own parked cars stand at Keep Up's kerbs. Where this road runs down the same streets its kerbs are elsewhere, so some
+// stood on the pavement, in the road or across the Slip Road corner (one at 401 m, 1.5 m left of the middle: the user's "ghost cars" at the first turn;
+// nothing hits them), or on top of this page's own parked cars. Those are left out: only cars clear of this road's kerbs and of its own cars are drawn.
+function kuParkOk(c){if(c.__rp!==undefined)return c.__rp;let b=1e18,bi=0;for(let i=0;i<track.length;i+=2){const d=(c.p[0]-track[i][0])**2+(c.p[1]-track[i][1])**2;if(d<b){b=d;bi=i}}
+ for(let i=max(0,bi-3);i<=min(track.length-1,bi+3);i++){const d=(c.p[0]-track[i][0])**2+(c.p[1]-track[i][1])**2;if(d<b){b=d;bi=i}}
+ const s=bi+roadStart,h=heading(s),u=(c.p[0]-track[bi][0])*cos(h)-(c.p[1]-track[bi][1])*sin(h),k=u>0?kerbR(s):kerbL(s),a=abs(u),inRoad=s>roadStart+2&&s<roadEnd-3&&(a<ROUTE.half(s)+.9||a>k-.8&&a<k+1.1);   // in the lanes, or astride the kerb
+ const onOwn=parkedCars.some(o=>hypot(o.M[12]-c.p[0],o.M[13]-c.p[1])<5.2);return c.__rp=!inRoad&&!onOwn}
 // Parked cars use the kit's traffic models. Nothing here moves.
 function drawParked(s,t){
  const list=parkedCars.filter(c=>c.s>s-30&&c.s<s+330&&dot(sub(c.M.slice(12,15),eye),fwd)>-4);
- for(const c of ACITY.carsNear(eye,160,30))if(dot(sub(c.p,eye),fwd)>-4)list.push({M:c.M,mesh:c.mesh,paint:c.paint||[.3,.3,.32]});   // Keep Up's, on its streets
+ for(const c of ACITY.carsNear(eye,160,30))if(kuParkOk(c)&&dot(sub(c.p,eye),fwd)>-4)list.push({M:c.M,mesh:c.mesh,paint:c.paint||[.3,.3,.32]});   // Keep Up's, on its streets
  if(!list.length)return;
  const u=use(vehicle,['actors','leather','sms','sleep','bay','academy','dial','hero']);
  gl.uniform1f(u.brake,0);gl.uniform1f(u.lamp,.25);gl.uniform4f(u.mode,0,0,0,0);gl.uniform4f(u.wardrobe,0,0,0,0);gl.uniform4f(u.suit,0,0,0,0);

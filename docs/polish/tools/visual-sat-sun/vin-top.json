@@ -1,0 +1,5 @@
+[{"name":"vtop","url":"routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard","settle":3000,"actions":[["hidehud"],
+ ["jcam",0,"at(-45,-30,40)","at(15,-35,0)",60],["shot","a"],
+ ["jcam",0,"at(80,-30,40)","at(20,-35,0)",60],["shot","b"],
+ ["jcam",0,"at(-8,-6,2.0)","at(30,-26,1.2)",60],["shot","c"],
+ ["jcam",0,"at(40,-10,2.0)","at(0,-30,1.2)",60],["shot","d"]]}]

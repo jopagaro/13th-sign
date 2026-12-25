@@ -13,6 +13,7 @@ function blocks(){
  const [ps,px]=[SOL.pool.s,SOL.pool.x];BLOCK.push([ps[0]-.2,ps[1]+.2,px[0]+.2,px[1]-.2]);
  b(...SOL.grill,1.25,.75);b(...SOL.bucket,.3,.3);b(...SOL.cooler,1.0,.55);b(SOL.cooler[0]-1.8,SOL.cooler[1]+.6,.45,.35);
  for(const [s,x] of SOL.tables)b(s,x,1.25,1.25);
+ if(typeof VSSS==='object')for(const [s,x,ds,dx] of VSSS.box)b(s,x,ds,dx);   // visual-sat-sun: the car park's new things (vss-sol.js)
  for(const [s,x] of SOL.loungers)b(s,x,.42,.98);
  for(const [s,x] of SOL.brellas)b(s,x,.15,.15);
  // the planters along the wall to the parking, the pool house and its counter

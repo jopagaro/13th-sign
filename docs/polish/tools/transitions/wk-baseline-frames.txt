@@ -1,0 +1,4 @@
+# the played scene over the same window with nothing opened ahead (new binary, Sign13.join.preloaded='off'); compare wk-new.txt PLAYED SCENE FRAMES
+FR4 aries 11 s JS {"max":153,"n":563,"long":12}
+FR1 11 s JS {"max":91,"n":277,"long":34,"t0":9913,"t":21433} 
+FR9 9 s JS {"max":95,"n":444,"long":3,"t0":12845,"t":22304} 

@@ -5,7 +5,6 @@
 ### lib-errand
 The foot of the tower stair. Tucker stands by the doors to the library with a folder held in both hands.
 - **TUCKER:** You're Eli. The new one.
-- **ELI:** Yeah.
 - **TUCKER:** Tucker. From English. Miss Sinclair left you something in the library.
 - **ELI:** What?
 - **TUCKER:** An essay. A thousand words. By Monday.
@@ -33,7 +32,6 @@ Mrs. Finch at the front desk. She does not look up.
 - **FINCH:** Less.
 - **ELI:** Miss Sinclair left something for me. Ophiuchus.
 - **FINCH:** You collected it.
-- **ELI:** I haven't.
 - **FINCH:** An hour ago. You were very polite.
 - **ELI:** Where am I now?
 - **FINCH:** At the back. Reading.
@@ -46,11 +44,10 @@ The last table, under the south wall. A boy with dark hair in a navy sweater. Fr
 - **ELLIOT:** Since lunch. Elliot Marsh. People keep thinking I'm you.
 - **ELI:** You took my essay.
 - **ELLIOT:** She said Ophiuchus. I said yes. She looked so relieved.
-- **ELI:** Where is it?
 - **ELLIOT:** In the book. I put the book back.
 - **ELI:** Why?
 - **ELLIOT:** It's a library.
-- *(elliot-points) He points up at the gallery.*
+- *(elliot-points) He points up at the gallery.* {900}
 - **ELLIOT:** Gallery. Shelf eight twenty-two. Watch the boards.
 - `again` **ELLIOT:** People hold doors for you. Did you know that?
 - `again` **ELLIOT:** Up there. The pale boards are the loud ones.
@@ -164,13 +161,12 @@ Four of them by the path, up from the car park. The plan's exchange about the Po
 - **BROOKS:** Good taste.
 - **TRIPP:** Brooks.
 - **FITZ:** Did Vera Moretti ask for your number?
-- **ELI:** Yeah.
 - **FITZ:** She asked for mine last spring.
 - **ELI:** What happened?
 - **FITZ:** She wanted a ride in the Aston.
 - **ASHBY:** Is the car registered?
 - **ELI:** With the DMV.
-- *(ashby-writes) Ashby writes that down.*
+- *(ashby-writes) Ashby writes that down.* {900}
 - **TRIPP:** Welcome to Redwood, Elliot.
 - `again` **TRIPP:** Elliot.
 - `again` **BROOKS:** Elliot.
@@ -185,25 +181,23 @@ Said across the grass if he walks by without stopping.
 ### shortcut
 The west end of North Hall, by a plain green door with no handle to speak of. Darius stands in front of it in one shoe.
 - **DARIUS:** You're Charlie's roommate. 207.
-- **ELI:** Yeah.
 - **DARIUS:** Darius. 209, next door. Sorry about Charlie.
 - **ELI:** Where's your shoe?
 - **DARIUS:** Holding the door.
 - **ELI:** The door's shut.
 - **DARIUS:** Yeah.
-- *(theo-knocks) A knock, from inside.*
+- *(theo-knocks) A knock, from inside.* {1000}
 - **THEO:** Did it work?
 - **DARIUS:** No.
 - **THEO:** Push it.
 - **DARIUS:** It's a pull.
-- *(theo-opens) The door opens. Theo has the shoe.*
+- *(theo-opens) The door opens. Theo has the shoe.* {1000}
 - **THEO:** Theo. 210. It only locks if it shuts.
 - **DARIUS:** That was a clean shoe.
 - **ELI:** Where does it go?
 - **THEO:** Up. It comes out by your room.
 - **THEO:** Any door stays open if you've got a shoe.
 - **DARIUS:** You met Kingsley? Silver M6, collar up.
-- **ELI:** Sort of.
 - **THEO:** The Regents. Carrow House. They named themselves.
 - **DARIUS:** Nobody else would.
 - `again` **DARIUS:** Use your own shoe.
@@ -214,7 +208,6 @@ Only if he has the book with him.
 - **THEO:** Is that the Sinclair book?
 - **ELI:** Yeah. Somebody wrote "he dies" in it.
 - **THEO:** Yeah. Me.
-- **THEO:** Sorry. It's a good one.
 
 ## 10:38 PM · The errand he did not run · `hall`
 

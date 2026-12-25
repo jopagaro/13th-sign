@@ -57,7 +57,7 @@ function truss(a,b,s=.15){const [f]=frames([a,b]),o=(p,i)=>add(p,add(mul(f.u,[1,
  for(let i=0;i<4;i++)tube([o(a,i),o(b,i)],.022,75,6);for(let k=0;k<n;k++){const p=lerp3(a,b,k/n),q=lerp3(a,b,(k+1)/n);for(let i=0;i<4;i++)tube([o(p,k%2?i:(i+1)%4),o(q,k%2?(i+1)%4:i)],.011,75,4)}}
 
 // ----- shell: floor, walls, ceiling with downstand beams -----
-pz(0,-HX,0,HX,HY,32);pz(HH,-HX,0,HX,HY,31);px(-HX,1,0,HY,0,HH,31);px(HX,-1,0,HY,0,HH,31);py(HY,-1,-HX,HX,0,HH,31);
+pz(0,-HX,0,HX,HY,32);pz(HH,-HX,0,HX,HY,31);px(-HX,1,0,HY,0,HH,31);px(HX,-1,0,HY,0,HH,31);py(HY,-1,-HX,-6.55,0,HH,31);py(HY,-1,-4.15,HX,0,HH,31);py(HY,-1,-6.55,-4.15,3.3,HH,31);   // fun-entry: the end wall has a hole behind the roller panel (sidedoor.js, the bikes' ramp beyond it)
 py(0,1,-HX,-CX,0,HH,31);py(0,1,CX,HX,0,HH,31);py(0,1,-CX,CX,2.5,HH,31);px(-CX,1,-.3,0,0,2.5,31);px(CX,-1,-.3,0,0,2.5,31);pz(2.5,-CX,-.3,CX,0,31);
 for(const y of [4.2,8.2,12.2,16.2])box(-HX,y-.2,HH-.5,HX,y+.2,HH,31);for(const x of [-3.5,3.5])box(x-.15,0,HH-.32,x+.15,HY,HH,31);
 // ----- the way in: door, landing, five steps down, corridor -----
@@ -218,9 +218,9 @@ lamp([0,3.6,1.3],.7,CYAN);
  box(-6.92,13.55,.1,-6.4,14.25,.95,67);for(let i=0;i<5;i++){box(-6.4,13.57,.16+i*.16,-6.39,14.23,.29+i*.16,61);box(-6.39,13.75,.23+i*.16,-6.37,14.05,.25+i*.16,34)}for(const y of [13.62,14.18])for(const x of [-6.85,-6.47])cyl([x,y-.02,.05],[x,y+.02,.05],.05,68,8);
  for(let i=0;i<4;i++)torus([-6.45+.03*sin(i*2),19.35+.03*cos(i*3),.1+i*.2],[0,0,1],.22,.09,.1,51,18,8);
  lathe([-5.85,19.5,0],[0,0,1],[[0,0],[.28,0],[.29,.02],[.29,.3],[.3,.31],[.29,.32],[.29,.58],[.3,.59],[.29,.6],[.29,.86],[.3,.88],[.27,.88],[.27,.86],[0,.86]],67,14);
- box(-4.2,19.5,0,-3.95,19.85,.42,66);
- {const p=[-4.2,18.85,0];for(let i=0;i<3;i++){const a=i*2.094+.5;tube([[p[0]+cos(a)*.42,p[1]+sin(a)*.42,0],[p[0],p[1],.8]],.012,62,5)}cyl([p[0],p[1],.8],[p[0],p[1],1.9],.014,62,6);
-  group(()=>{box(-.17,-.05,-.11,.17,.05,.11,61);py(-.052,-1,-.15,.15,-.09,.09,40,em(3,2.6));for(const z of [-.05,0,.05])box(-.16,-.07,z-.004,.16,-.052,z+.004,60)},m3(rotZ(-1.15),rotX(.25)),[p[0],p[1],1.98]);glow([p[0]-.06,p[1]-.03,1.96],.8,WHITE,.6)}
+ box(-5.4,19.5,0,-5.15,19.85,.42,66);   // fun-entry: the crate and the work lamp were across the only way from the roller door to the bikes (was at x -4.2, and the lamp on a tripod at -4.2, 18.85)
+ {const p=[-3.93,19.78,0];box(p[0]-.05,p[1],2.24,p[0]+.05,HY,2.32,62);box(p[0]-.08,HY-.03,2.1,p[0]+.08,HY,2.46,62);   // the work lamp on a bracket off the wall by the door frame
+  group(()=>{box(-.17,-.05,-.11,.17,.05,.11,61);py(-.052,-1,-.15,.15,-.09,.09,40,em(3,2.6));for(const z of [-.05,0,.05])box(-.16,-.07,z-.004,.16,-.052,z+.004,60)},m3(rotZ(-1.15),rotX(.25)),[p[0],p[1],2.2]);glow([p[0]-.06,p[1]-.03,2.18],.8,WHITE,.6)}
  helmet(-6.66,13.9,.95,1.9,66);helmet(-5.85,19.5,.88,2.6,74);
  lamp([-4.5,17.5,2.2],3.0,[1,.96,.9]);lamp([-5.3,15.0,1.3],.9,[.5,.7,1]);
  // the bikes, nose out from the wall, leaning on their stands
@@ -250,11 +250,12 @@ glass(-5.78,4.68,.64,2);glass(-5.62,4.86,.64,1);bottle(-5.75,8.2,.64,5);glass(-5
 for(const [x,y] of [[HX-.04,7.95],[HX-.04,15.25]]){tube([[x,y,0],[x,y,HH-.5]],.018,33,6,{us:6});box(x-.08,y-.1,1.25,x+.04,y+.1,1.5,63)}
 for(const x of [-3.62,3.62]){tube([[x,HY-.04,0],[x,HY-.04,HH]],.022,33,6,{us:6});tube([[x+.07,HY-.04,1.2],[x+.07,HY-.04,HH]],.014,61,5);box(x-.1,HY-.1,1.3,x+.14,HY,1.62,62)}
 px(HX-.012,-1,.55,2.2,3.5,5.15,30,cell(1));
+/*#sidedoor.js*/
 // ----- where you can walk, what blocks you, how high the floor is, where the camera may go -----
 const LV=()=>player.z>MZ/2?1:0;
 // (fix-clipping) stair lane 6.62 (was 6.82: his shoulder in the rail); monitor stacks and the doorman's podium boxed to their feet
 const AREAS=[[-.9,-11.5,.9,.6,0],[-6.6,.42,5.3,19.6,0],[5.3,7.62,6.6,8.55,0],[5.78,2.05,6.62,7.75,2],[-6.6,.42,6.6,2.2,1],[-6.6,.42,-4.82,13.0,1]],inA=(x,y)=>AREAS.some(a=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3]&&(a[4]===2||a[4]===LV()));
-const BOXES=[[-PX-1.4,16.3,PX+1.4,HY,0],[4.5,8.55,HX,15.35,0],[3.6,16.0,HX,HY,0],[-HX,3.2,-5.3,12.9,0],[-HX,14.75,-4.75,19.1,0],[-HX,13.3,-6.1,14.75,0],[-HX,19.0,-5.4,HY,0],[-4.65,18.45,-3.7,HY,0],
+const BOXES=[[-PX-1.4,16.3,PX+1.4,HY,0],[4.5,8.55,HX,15.35,0],[3.6,16.0,HX,HY,0],[-HX,3.2,-5.3,12.9,0],[-HX,14.75,-4.75,19.1,0],[-HX,13.3,-6.1,14.75,0],[-HX,19.0,-5.1,HY,0],
  [-3.35,2.65,-2.05,4.36,0],[2.05,2.65,3.35,4.36,0],[-1.3,-2.9,-.22,-1.6,0],...COLS.map(([x,y])=>[x-.36,y-.36,x+.36,y+.36,0])];
 const floorZ=(x,y)=>{if(y<.3)return y<-9?LZ:y<-7.5?LZ-min(5,floor((y+9)/.3)+1)*.17:0;
  if(x>SXa-.1&&y>2&&y<YB)return y<=MW?MZ:MZ-min(17,floor((y-MW)/RUNS)+1)*RISE;

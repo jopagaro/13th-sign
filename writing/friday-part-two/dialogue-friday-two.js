@@ -9,7 +9,7 @@
     {"who": "ELI", "text": "Hey."},
     {"who": "VERA", "text": "You found parking."},
     {"who": "ELI", "text": "I came over to see you."},
-    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 800},
     {"who": "VERA", "text": "Aria's waiting for you."},
     {"who": "VERA", "text": "Are you just going to stand here?"}
   ];
@@ -20,7 +20,7 @@
     {"who": "ELI", "text": "Hey."},
     {"who": "VERA", "text": "I stopped for gas."},
     {"who": "ELI", "text": "I didn't say anything."},
-    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 800},
     {"who": "VERA", "text": "Aria's waiting for you."},
     {"who": "VERA", "text": "Are you just going to stand here?"}
   ];
@@ -37,19 +37,17 @@
     {"who": "ARIA", "text": "She left while you were talking to me."},
     {"who": "ELI", "text": "I didn't see her go."},
     {"who": "ARIA", "text": "No. You were talking to me."},
-    {"cue": "door-opens", "note": "The man on the door opens it. Cold air, a wet street.", "pause": 1200}
+    {"cue": "door-opens", "note": "The man on the door opens it. Cold air, a wet street.", "pause": 800}
   ];
   D.dialogue["leaving"] = [
-    {"cue": "the-dry-patch", "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.", "pause": 2200},
+    {"cue": "the-dry-patch", "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.", "pause": 1500},
     {"who": "ELI", "text": "Her bike's gone."},
-    {"who": "ARIA", "text": "Yeah."},
-    {"who": "ELI", "text": "She was just in there."},
     {"who": "ARIA", "text": "She does that."},
-    {"cue": "aria-looks-in", "note": "Aria bends down and looks into the Porsche.", "pause": 1400},
+    {"cue": "aria-looks-in", "note": "Aria bends down and looks into the Porsche.", "pause": 1000},
     {"who": "ARIA", "text": "Is that a tape deck?"},
     {"who": "ELI", "text": "Yeah."},
     {"who": "ARIA", "text": "Huh."},
-    {"cue": "aria-at-her-car", "note": "She walks to her own car and opens the door.", "pause": 1600},
+    {"cue": "aria-at-her-car", "note": "She walks to her own car and opens the door.", "pause": 1100},
     {"who": "ARIA", "text": "I know where she went."},
     {"who": "ELI", "text": "Where?"},
     {"who": "ARIA", "text": "Race me to the Long Pier. Other end of the waterfront."},
@@ -60,12 +58,11 @@
     {"who": "DOORMAN", "text": "Full."},
     {"who": "ELI", "text": "I'm with Aria."},
     {"who": "DOORMAN", "text": "Everybody's with Aria."},
-    {"cue": "doorman-looks-at-car", "note": "He looks past Eli, at the Porsche parked next to her car.", "pause": 1300},
+    {"cue": "doorman-looks-at-car", "note": "He looks past Eli, at the Porsche parked next to her car.", "pause": 900},
     {"who": "DOORMAN", "text": "Go on."}
   ];
   D.dialogue["siberia-theo"] = [
     {"who": "ELI", "text": "Theo?"},
-    {"who": "THEO", "text": "Oh, hey."},
     {"who": "ELI", "text": "What are you doing here?"},
     {"who": "THEO", "text": "I found my bike key."},
     {"who": "THEO", "text": "It was in the pond."},
@@ -86,7 +83,7 @@
     {"who": "BARMAN", "text": "Nine dollars."},
     {"who": "ELI", "text": "For water?"},
     {"who": "BARMAN", "text": "It's imported."},
-    {"cue": "barman-tap", "note": "He turns on the tap.", "pause": 1600}
+    {"cue": "barman-tap", "note": "He turns on the tap.", "pause": 900}
   ];
   D.dialogue["siberia-barman.repeat"] = [
     {"who": "BARMAN", "text": "Another?"}
@@ -108,8 +105,6 @@
     {"who": "GEMMA", "text": "You just missed her."},
     {"who": "ELI", "text": "Where'd she go?"},
     {"who": "GEMMA", "text": "Home. It's one in the morning."},
-    {"who": "ELI", "text": "Right."},
-    {"who": "GEMMA", "text": "Not yet. House rule. One lap of the docks."},
     {"who": "GEMMA", "text": "Do you ride?"},
     {"who": "ELI", "text": "A dirt bike."},
     {"who": "GEMMA", "text": "How many wheels?"},
@@ -119,35 +114,29 @@
     {"who": "GEMMA", "text": "You've had four beers."},
     {"who": "MARCUS", "text": "Three."},
     {"who": "GEMMA", "text": "Take Marcus's."},
-    {"cue": "theo-walks-up", "note": "Theo is standing there. Nobody saw him come over.", "pause": 1200},
+    {"cue": "theo-walks-up", "note": "Theo is standing there. Nobody saw him come over.", "pause": 800},
     {"who": "THEO", "text": "Is this a race?"},
-    {"who": "GEMMA", "text": "Who's that?"},
     {"who": "ELI", "text": "Theo."},
     {"who": "GEMMA", "text": "Can he ride?"},
     {"who": "THEO", "text": "I got here."},
     {"who": "GEMMA", "text": "Okay. Once around the docks, back to this door."},
     {"who": "ARIA", "text": "I'm bringing the car."},
-    {"who": "GEMMA", "text": "She always brings the car."},
-    {"cue": "marcus-gives-key", "note": "Marcus holds out a key and does not quite let go of it.", "pause": 1400},
+    {"cue": "marcus-gives-key", "note": "Marcus holds out a key and does not quite let go of it.", "pause": 1000},
     {"who": "MARCUS", "text": "Don't drop it."},
     {"who": "ELI", "text": "Does it drop?"},
     {"who": "MARCUS", "text": "It has."}
   ];
   D.dialogue["siberia-after"] = [
-    {"cue": "marcus-finds-something", "note": "Marcus is crouched by his motorcycle with a flashlight.", "pause": 1200},
+    {"cue": "marcus-finds-something", "note": "Marcus is crouched by his motorcycle with a flashlight.", "pause": 800},
     {"who": "MARCUS", "text": "What's that?"},
-    {"who": "ELI", "text": "What?"},
-    {"who": "MARCUS", "text": "That."},
     {"who": "ELI", "text": "That scratch was there."},
     {"who": "MARCUS", "text": "That wasn't there."},
     {"who": "GEMMA", "text": "Did you ask him his birthday?"},
     {"who": "ARIA", "text": "December."},
     {"who": "GEMMA", "text": "December what?"},
     {"who": "ELI", "text": "The second."},
-    {"cue": "gemma-looks-at-aria", "note": "Gemma looks at Aria. Aria looks at the floor.", "pause": 1600},
-    {"who": "GEMMA", "text": "Huh."},
-    {"who": "ELI", "text": "What?"},
-    {"who": "GEMMA", "text": "Nothing."}
+    {"cue": "gemma-looks-at-aria", "note": "Gemma looks at Aria. Aria looks at the floor.", "pause": 1100},
+    {"who": "GEMMA", "text": "Huh."}
   ];
   D.dialogue["siberia-briggs"] = [
     {"who": "GEMMA", "text": "What's a Briggs?"},
@@ -156,9 +145,8 @@
     {"who": "ELI", "text": "Yeah."},
     {"who": "ARIA", "text": "\"Yeah.\""},
     {"who": "THEO", "text": "That might be me."},
-    {"who": "ELI", "text": "Why?"},
     {"who": "THEO", "text": "The drainpipe came off the wall. It's on the lawn."},
-    {"cue": "everyone-looks-at-theo", "note": "Everyone looks at Theo.", "pause": 1300},
+    {"cue": "everyone-looks-at-theo", "note": "Everyone looks at Theo.", "pause": 900},
     {"who": "THEO", "text": "I wedged the service door open. Darius's shoe."},
     {"who": "ELI", "text": "Why didn't you go out that way?"},
     {"who": "THEO", "text": "That's for coming back."},
@@ -171,28 +159,25 @@
     {"who": "THEO", "text": "I squeak."}
   ];
   D.dialogue["bed-made"] = [
-    {"cue": "light-under-door", "note": "He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.", "pause": 1700},
+    {"cue": "light-under-door", "note": "He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.", "pause": 1200},
     {"who": "MRS. CALDWELL", "text": "Mr. Whitmore."},
     {"who": "CHARLIE", "text": "We're asleep."},
     {"who": "MRS. CALDWELL", "text": "I count six feet."},
-    {"who": "CHARLIE", "text": "What?"},
     {"who": "MRS. CALDWELL", "text": "In two beds."},
-    {"cue": "feet-go-in", "note": "Two of the feet go back under the duvet.", "pause": 1300},
+    {"cue": "feet-go-in", "note": "Two of the feet go back under the duvet.", "pause": 1000},
     {"who": "MRS. CALDWELL", "text": "Four. Thank you."},
     {"who": "MRS. CALDWELL", "text": "Does either of you know anything about a drainpipe?"},
     {"who": "CHARLIE", "text": "No."},
     {"who": "ELI", "text": "No."},
-    {"who": "MRS. CALDWELL", "text": "Goodnight, gentlemen."},
     {"who": "MRS. CALDWELL", "text": "Shoes, Mr. Ophiuchus."},
-    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1000}
   ];
   D.dialogue["bed-late"] = [
-    {"cue": "caldwell-at-the-bed", "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.", "pause": 1700},
+    {"cue": "caldwell-at-the-bed", "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.", "pause": 1200},
     {"who": "MRS. CALDWELL", "text": "And this is Mr. Ophiuchus."},
-    {"who": "CHARLIE", "text": "Yeah."},
     {"who": "MRS. CALDWELL", "text": "He's very flat."},
     {"who": "CHARLIE", "text": "He's tired."},
-    {"cue": "caldwell-turns", "note": "The flashlight comes round to the door.", "pause": 1200},
+    {"cue": "caldwell-turns", "note": "The flashlight comes round to the door.", "pause": 900},
     {"who": "MRS. CALDWELL", "text": "Where were you?"},
     {"who": "ELI", "text": "Bathroom."},
     {"who": "MRS. CALDWELL", "text": "Which one?"},
@@ -200,17 +185,15 @@
     {"who": "MRS. CALDWELL", "text": "With your car keys."},
     {"who": "ELI", "text": "It's a long way."},
     {"who": "MRS. CALDWELL", "text": "That's a demerit. Bed."},
-    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1000}
   ];
   D.dialogue["bed-dark"] = [
     {"who": "CHARLIE", "text": "So what'd she say?"},
     {"who": "ELI", "text": "Who?"},
     {"who": "CHARLIE", "text": "Vera!"},
     {"who": "ELI", "text": "I barely saw her."},
-    {"who": "CHARLIE", "text": "All night?"},
-    {"who": "ELI", "text": "Go to sleep."},
     {"who": "CHARLIE", "text": "Did you ask about the friend?"},
-    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1300}
   ];
   D.dialogue["bed-stand"] = [
     {"who": "CHARLIE", "text": "So what'd she say?"},
@@ -219,13 +202,11 @@
     {"who": "ELI", "text": "She asked if I was just gonna stand there."},
     {"who": "CHARLIE", "text": "And?"},
     {"who": "ELI", "text": "I walked off."},
-    {"who": "CHARLIE", "text": "Where?"},
     {"who": "ELI", "text": "Over to her friend Aria."},
-    {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 1150},
+    {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 800},
     {"who": "CHARLIE", "text": "Aria. Is she the friend?"},
-    {"who": "ELI", "text": "Go to sleep."},
     {"who": "CHARLIE", "text": "Does the friend have a friend?"},
-    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1300}
   ];
 
   D.texts["charlie-which-one"] = [

@@ -11,6 +11,7 @@ injected by the script. Works from `file://`.
 | `dialogue-friday.js` | The classroom dialogue, the dorm lines and the text threads, as data. |
 | `demo.html` | Test page: a placeholder scene that can stand in for every Friday step. |
 | `test.mjs` | `node test.mjs` runs the unit tests of the logic (mission, save, dialogue, phone, input). |
+| `bets.js` | Optional bets on the line before Friday's four races (Vera, Aria, Gemma, Theo): offered at the end of the fly-by, settled at the line, kept in flags `bet.<step>`, `bet.<step>.won`, `bets.net`. Last name in those races' `files.txt`. `node bets.test.mjs` checks the data. |
 
 ## Adding it to a scene
 
@@ -95,9 +96,21 @@ black and its card on black; once `window.ready` is true and two frames are draw
 (`Sign13.join.release()`; a page that wants to choose the moment sets `Sign13.join.wait = true`).
 
 In the Mac app the page being left posts `{go}` to the app instead. The app loads the next page in a second view under it. The old page keeps
-drawing and its canvases move toward `join.focus` until the new page posts `{ready}`. Then the app crossfades the two views over 0.9 s and closes the old one.
+drawing and its canvases move toward `join.focus` until the new page posts `{ready}`. Then the app crossfades the two views (0.3 s since perf-joins) and closes the old one.
 
-Per step, in the mission data: `join: { focus: [x, y], push, secs }` (see `friday.js`). Races do not fade at the kerb while a join is under way
+**Opened ahead (transitions, 24 Dec; the Mac app only).** Once a page's last step on that page has begun (2.5 s after it is calm; a race step
+during its fly-by), `Sign13.join.ahead()` posts `{preload: url}` (only when the app sets `window.sign13Preload`). The app opens that page in a
+hidden view under the played one with `pre=1` in its address. `systems/preload13.js` (inlined by the builders just before `held.js`) then:
+keeps its hands off the save (its localStorage writes go to a shadow copy), lets it load and draw its first frames, and when Sign13 would let its
+held picture go (`release()`), parks it: frame callbacks, timers, `performance.now()`, its sounds and videos stand still, and it posts `{parked}`.
+At the join the played page posts `{go, blend}` and holds its last picture (`J.hold()`) for the few frames the swap takes; the app wakes the parked page (`S13PRE.wake(url)`): `Sign13.join.woke()` merges
+the save as the played page left it into its own (its own changes since it loaded are kept), time runs on, it posts `{ready}`, and the app blends
+the two over `blend` seconds (0.3 if not given; a step can say `join.blend`). If the page opened ahead is not parked yet, it is woken anyway and
+shown as soon as it is ready (still faster than a load from nothing). A wrong or unwanted page opened ahead is closed. Steps may
+say `preload: false` or `preload: 'end'` (only once its race is over: the kit calls `Sign13.join.raceOver()` at the flag).
+`Sign13.join.travel(url, from)` joins to any page outside the steps (rematches, trips); `Sign13.join.ahead(url)` opens that page ahead first. Until it parks it draws at most 8 frames a second (`S13PRE.fps`; localStorage `s13.prefps` overrides it for tests, 0 = every frame), and `Sign13.join.frame()` looks for its picture at once rather than waiting for three quick frames, so it parks within about half a second of `window.ready`. `S13PRE.marks` keeps when it started, drew its first frame, was ready, parked and was woken (Date.now()).
+
+Per step, in the mission data: `join: { focus: [x, y], push, secs, blend }` (see `friday.js`). Races do not fade at the kerb while a join is under way
 (`racekit/ui.js`, `joinOut`). In the opening the camera rises over the Porsche before it hands over (`opening/main.js`, `crane`).
 
 ## What is played: the run, the opening clip and the last card
@@ -189,13 +202,41 @@ A script is an array of lines:
 | `{ text }` with no `who` | Narration: centred, italic, no name plate. |
 
 The player advances with **E**, **Space**, **Enter**, a click on the box or gamepad **A** (the first
-press completes the line, the second moves on) and skips the whole conversation by holding **X**,
-**Backspace**, **Esc** or gamepad **B**. When a conversation is skipped, the remaining beats still
+press completes the line, the second moves on) and skips the whole conversation with one tap of **Esc**,
+**X** or gamepad **B** / **Start** (24 Dec: no hold any more). When a conversation is skipped, the remaining beats still
 reach `onLine` with `info.skipped === true`, so the scene can snap everyone to where they end up.
 Named scripts set the flag `dlg.<id>` when they end. `letterbox: true` adds cinema bars (on by
 default during `cine` steps). Name-plate colours come from `Sign13Data.speakers[NAME].color`.
 
 `Sign13.DialogueRunner` is the sequencer with no UI, if a scene wants to draw its own subtitles.
+
+### Cutscenes (skippable scripted beats)
+
+Anything the player only watches (a camera move, a walk-on, a car pulling up, the beats between lines) is opened as a cutscene:
+
+```js
+const cs = Sign13.cutscene.begin({ label: 'walk-on', skip(cs) { /* optional: put things at the END state */ } });
+await cs.wait(1200);                  // game-loop time; resolves at once (false) once the cutscene is skipped
+await cs.guard(walkPromise);          // races any promise against the skip
+cs.end();                             // always, also after a skip
+// or: await Sign13.cutscene.run(async cs => { ... }, onSkip, { label })
+```
+
+While one is open, one tap of **Esc**, **X** or gamepad **B** / **Start** (or a click on the small "Esc Skip" tag, bottom right)
+skips it: the `cutscene:skip` event fires first (pages snap their walks and camera moves there), then the conversation on screen is
+skipped (cue lines still fire with `info.skipped`), every open wait resolves, `skip` runs, and every conversation played before
+`end()` is skipped at once. So a script whose waits are `Sign13.cutscene.wait` and whose walks/tweens arrive while
+`Sign13.cutscene.skipping` runs straight to its own end state. That tap never reaches the page (pause menus stay shut); an open phone
+keeps Esc for its own Back. `Sign13.cutscene.active`, `.skipping`, `.current`, `.skip()`, `.clear()`; events `cutscene:begin`,
+`cutscene:skip`, `cutscene:end`. With nothing open, Esc does what it did before.
+
+**Walk-and-talk** (fun-walktalk, 24 Dec): `Sign13.dialogue.play(id, { walk: true, hold: () => bool })` plays a conversation while the
+player walks. `Sign13.busy` stays false and the scene keeps every key but Esc/X (skip the talk) and Enter (hurry a line); lines go on by
+themselves; `hold()` true keeps it at the end of the line it is on (never mid-line); no letterbox; a smaller box in the lower left
+(`.s13-dlg.walk`). `Sign13.dialogue.walking` is true while one plays. `walktalk.js` (`window.WalkTalk.play(id, { near, gate, catchup,
+drop, gait, onLine })`) builds on it: the talk waits while the companion is out of earshot or until he reaches a place (`gate` by cue
+name), says a short catch-up line if he keeps them waiting, and sets `Sign13.gait = 'walk'` while it plays. Used by Altair One (Vera's
+friends, `leaving`) and Siberia 3:15 (`siberia-briggs`); the page moves the companions.
 
 ### Phone
 
@@ -250,6 +291,48 @@ Sign13.dialogue.play('classroom', { onLine }).then(() => Sign13.flag('contact.ve
 // ...when the player sits on the bed in Room 207:
 Sign13.dialogue.play('dorm-friday').then(() => Sign13.phone.receiveScript('vera-gates'));
 ```
+
+## Moves (`moves13.js`, characters)
+
+What people do with their bodies besides walking, on Eli and on anybody the crowd engine draws. Loaded on the Opening (the school) by
+`opening/people/people.py`; a page that wants it elsewhere adds `systems/moves13.js` to its build (the night pages pose crowd people through
+`people/npcstep.js`, which already calls `MOVES13.crowd` when the global exists).
+
+```js
+const m = MOVES13.play(who, 'jab', opts)   // who: Eli's Motion actor (People's actor, ELI.actor) or a crowd person; returns a run
+m.done.then(...); m.stop(); m.stop(true)   // fade out / cut now;   m.t seconds in, m.running
+MOVES13.stop(who); MOVES13.busy(who); MOVES13.list(); MOVES13.has(who, 'kick')
+MOVES13.player = p                          // Eli as the scene has him: idle people glance at him going by (CFG.notice)
+MOVES13.crowd(c, S)                         // once a frame after a crowd person is posed (npcstep and the school do this)
+```
+
+Common options: `secs` (how long, for moves that last), `target` (the other person in a two-person move), `side` ('L'/'R'), `at` (a point
+[x,y,z] or a person), `keep` (do not stop a move of the same layer). Moves in the same layer ('gesture', 'hands', 'head', 'seat', 'peek') replace each other.
+Nobody is carried anywhere by a move except: the crowd one of a two-person move is eased into place beside the other, and `slide:[dx,dy,secs]`
+on a crowd person's hit/pratfall (pushInto: `dist`). The page still moves Eli (and does the travel of a stagger or a slide into the hedge).
+
+| group | moves (options) |
+|---|---|
+| fights | `guard` (held till stopped) `jab` `cross` `hook` `kick` `block` `punch` (left, right, left...) `shove` `hit` `hitHead` `hitGut` `stagger` (slide) `knockdown` (stays down) `getup` `pratfall` (down: seconds on the floor, then up and a dust-off) |
+| two people | `headlock` (target, noogie) / `headlocked`, `grapple` / `grappled`, `wedgie` / `wedgied`, `pushInto` (target, down, dist, stay) / `pushedIn`; alias `noogie` |
+| pranks | `plant` (kneel, place, up) `throw` (at, release()) `setOff` (go()) `pickup` |
+| stealing | `pickpocket` (target or at, side, take()) `lockerOpen` (at, open()) `sneakTake` (at) |
+| sneaking | `peek` (side) `hide` (kind: 'wall' leans flat, 'hedge' crouches) `vault` (height, dist, player: moves him over) |
+| school | `sitDesk` (sits and stays) `write` `bench` (chemistry) `paint` (canvas height) `carry` (two hands, size) `carryOne` (one hand at the side) |
+| gestures | `shrug` `nod` (times) `shake` `point` (at) `wave` `checkTime` `phoneOpen` (ear) `dust` `crossArms` `scoff` |
+| sitting, leaning | `sit` (kind: 'bar' 'chair' 'bench' 'table' 'bed'; aliases `sitBar` `sitChair` `sitBench` `sitTable` `sitBed`; sits until stopped, then stands) `lean` (back on a wall or a car, until stopped) |
+| talking | `talkHands` (secs), `lookAway`: played by the talk hook below, or by a page |
+
+Without any call, MOVES13 also (each switchable in `MOVES13.CFG`):
+- `talk`: on every Sign13 dialogue line (cut-scenes and walk-and-talk) the speaker talks with the hands (or acting.js does, through `c.talk`), a question ends in a shrug, a "no" in a shake, a snob may scoff; people within 3.5 m heed the speaker and nod, glance away or fold their arms; Eli nods now and then. Speakers by name: 'ELI' is `MOVES13.eli`; others by People.AS (school), the look name (clubs), `c.as/c.id/c.name`, or a page's `MOVES13.who = name => person`.
+- `turn`: a school person whose heading the page sets in one go turns over a moment with a step (people/npcstep.js does this on the night pages, motion.js for Eli).
+- `lean`: idle crowd people standing 7 s with a BOXES box right behind them lean back on it (about half), until they walk or talk.
+- `notice`: idle people glance up at Eli going by (with a blink).
+
+Clips: the cast's own (Guard, Jab, Cross, Hook, Kick, Block, Hit, Jump, SitDown, StandUp, CheckTime) and ten carried from the Quaternius
+Universal Animation Library by `castkit/ual.py` (fall, getup, hithead, hitgut, shove, pickup, reach, kneel, kneelup, torch); they are in Eli's
+`motion.bin` and in the school's student and teacher sets. The rest is laid on in code: bones turned, a hand put on a point (two-bone reach), the head turned.
+The clubs' sets (Altair, Siberia, Beaumont, Elysium) have the clips too: the men the fight set and the tumble, the women the gestures, hit, block and the tumble (not `cross`: theirs is the leg cross). Route-page riders (racekit) do not. Tests: `node moves13.test.mjs` (every move on Eli and on a schoolboy). Pictures: `docs/polish/shots/characters/`.
 
 ## Testing
 

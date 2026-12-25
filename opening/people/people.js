@@ -60,6 +60,9 @@ window.People=(()=>{let LIB=null,BODY=null,A=null,info=null,set=null,F={k:0,x:0,
    // he moves his hands a little when he speaks, if he is on his feet
    const me=window.Sign13&&Sign13.dialogue.active&&said;if(me&&!talk&&want==='idle'&&!tel)talk=A.play('talk2',{part:'upper',in:.4,out:.5});else if(!me&&talk){A.stop(talk);talk=null}
    const w=said&&performance.now()-said<2600&&window.Sign13&&Sign13.dialogue.active?1:0,t=performance.now()/1000;p.mouth=w?[.18+.32*Math.max(0,Math.sin(t*17)*Math.sin(t*5.3+1)),.35*Math.max(0,Math.sin(t*9.1)),.35*Math.max(0,Math.sin(t*7.7+2))]:[0,0,0];
+   // he looks at whoever is speaking to him (a glance now and then otherwise, and no idle fidgets while a conversation is on); the moves (systems/moves13.js) know where he is
+   const sp=P.talker,on=!!(window.Sign13&&Sign13.dialogue.active);A.quiet=on;if(typeof MOVES13==='object'){MOVES13.player=p;MOVES13.eli=A}
+   if(sp&&!car&&Math.hypot(sp.x-p.x,sp.y-p.y)<6){A.look(to(sp.x,sp.y,(sp.z||0)+1.58*(sp.tall||1)),.9);P.eyes=1}else if(P.eyes&&!on){P.eyes=0;A.look(null)}
    const [X,Y,Z]=to(x,y,z);A.update(dt,X,Y,Z,h+F.k);P.lips(s);seen={x:X,y:Y,z:Z,h:h+F.k}},
   desk:.54,bed:.02,
   // ---------- a door with his hand: the clip is joined where he reaches out, so it takes no longer than the door itself does. Running, or too far away, he goes through as before

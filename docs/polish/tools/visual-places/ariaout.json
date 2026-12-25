@@ -1,0 +1,18 @@
+[{"url":"routes/altair-to-siberia/.vp/a2s.html#m=friday&s=cruise","wait":3000,
+ "setup":"(()=>{if(phase!=='play')start(true);return [phase,clock,typeof W,typeof AO]})()",
+ "shots":[
+  {"js":"(()=>{clock=Math.max(clock,40);const o=r.o[0];o.s=DOOR+10;o.x=6.2;o.v=0;r.s=DOOR-4;r.x=6.4;r.v=1;r.yaw=0;r.time=30;return [phase,r.s,o.s,RT.park]})()","wait":2500},
+  {"name":"ao-00","js":"[r.end,W.ph,AO.on,r.o[0].s,r.o[0].x,r.s,r.x]","wait":1500},
+  {"name":"ao-01","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L]","wait":1500},
+  {"name":"ao-02","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L]","wait":1500},
+  {"name":"ao-03","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L]","wait":1500},
+  {"name":"ao-04","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L]","wait":2000},
+  {"name":"ao-05","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L]","wait":2000},
+  {"name":"ao-06","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L,W.dm&&[W.dm.s-DOOR,W.dm.x]]","wait":2000},
+  {"name":"ao-07","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide],AO.D.L,W.dm&&[W.dm.s-DOOR,W.dm.x]]","wait":2000},
+  {"name":"ao-08","js":"[r.end,W.ph,AO.on,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide,AO.p.lift],W.dm&&[W.dm.s-DOOR,W.dm.x]]","wait":2000},
+  {"name":"ao-09","js":"(W.eli&&W.ph==='walk'&&(W.eli.s=DOOR-.3,W.eli.x=WK.front+2),[W.ph,AO.inside,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide,AO.p.lift]])","wait":2000},
+  {"name":"ao-10","js":"(W.eli&&W.ph==='walk'&&(W.eli.s=DOOR,W.eli.x=WK.front+.4),[W.ph,W.busy,AO.inside,AO.p&&[AO.p.s-DOOR,AO.p.x,AO.p.hide,AO.p.lift]])","wait":2500},
+  {"name":"ao-11","js":"[W.ph,W.busy,AO.inside,W.dm&&[W.dm.s-DOOR,W.dm.x]]","wait":2500},
+  {"name":"ao-12","js":"[W.ph,W.busy,AO.inside,W.dm&&[W.dm.s-DOOR,W.dm.x]]","wait":2500}
+ ]}]

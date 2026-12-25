@@ -9,6 +9,7 @@ const zAt=s=>s<M.fc-10?height(s):s<FC.s[1]+3?YZ:s>M.top-20&&s<M.lot+10?TZ:height
 function blocks(){
  BLOCK.length=0;const b=(s,x,ds,dx)=>BLOCK.push([s-ds,s+ds,x+dx,x-dx]);
  const L=LODGE;BLOCK.push([L.s[0],L.s[1],L.x[1],L.x[0]]);
+ if(typeof VSSG==='object')for(const [s,x,ds,dx] of VSSG.box)b(s,x,ds,dx);   // visual-sat-sun: the lodge's planters, bench, call post (vss-cap.js)
  for(const e of [-1,1]){b(GATE.s,e*8.1,1.15,1.15);b(GATE.s-3.3,e*7.05,2.25,.3)}   // the piers of the Front Gates and their open leaves (fix-approaches: ../shared/gates.js, on the gate line as the Rivalry's, ±8.1; leaves folded back inside)
  // the garages: their front wall, except into thirteen, a step
  const g13=GAR.s0+12*GAR.w;BLOCK.push([GAR.s0,g13+.15,GAR.x+.1,GAR.x-7],[g13+GAR.w-.15,GAR.s0+13*GAR.w+.3,GAR.x+.1,GAR.x-7]);

@@ -118,7 +118,8 @@ const QTR=(()=>{
     const st=[3,3,1,2,0,3][floor(hsh(mc+1.3,e+2)*6)],k=floor(hsh(mc,e)*PAL.length);
     side.push({F:K.frameAt(P,h),W:Wd-.06,o:{style:st,col:mul(PAL[k],.92+.16*hsh(mc,7)),trim:TRIM[floor(hsh(mc,8)*TRIM.length)],acc:ACC[floor(hsh(mc,9)*ACC.length)],door:mul(ACC[floor(hsh(mc,10)*ACC.length)],.8),
      bay:hsh(mc,11)<.5?-1:1,raise:.6+hsh(mc,12)*.7,garage:hsh(mc,13)<.55,floors:hsh(mc,14)<.35?3:2,turret:st===2&&hsh(mc,15)<.35,seed:floor(mc*13+e*7),d:13}});m+=Wd}
-   if(side.length){(side[0].o.ends=[]).push(-e);(side[side.length-1].o.ends=side[side.length-1].o.ends||[]).push(e)}
+   // the row's open ends show windows: vic's +x runs back up the street on the right (e>0) and on down it on the left, so the top house's open side is e, the foot's -e
+   if(side.length){(side[0].o.ends=[]).push(e);(side[side.length-1].o.ends=side[side.length-1].o.ends||[]).push(-e)}
    houses.push(...side)}
   for(let i=0;i<houses.length;i+=4){const H=houses.slice(i,i+4);
    group({far:2400,bay:1},()=>{for(const h of H){HTS.vic(h.F,h.W,h.o,'mid');box(h.F,-h.W/2,-.05,-7,h.W/2,13.2,.02,mul(STONE,.55),18,[0,0,h.W,7])}});
@@ -131,11 +132,24 @@ const QTR=(()=>{
  function lots(){const W=L(),I=info();Q.lots=0;let n=0;
   for(const [w,a,b,name,hw,d] of W.streets){const L_=TPLS()[d];if(!L_)continue;const o=I[w],X=hw+3.6+.4,D=d==='italy'?17:23;
    for(const e of [-1,1]){if(name==='The Embarcadero'&&e>0)continue;let m=a+6,k=floor(hsh(a,e)*L_.length);
+    const run=[];
     while(m<b-10){const T=L_[k%L_.length];k++;let wd=T.w*(.85+.3*hsh(m,e*3));const m1=min(b-4,m+wd);
      if(abs(WHD(w,m1)-WHD(w,m))>.2||!o.own[floor(m)]||!o.own[floor(m1)]){m+=6;continue}
      const P=lotP(w,m,m1,e,X,D);if(!ctyFree(ctyInset(P,-.2))){m+=5;continue}
-     ctyLot(P,T,{edges:[0],dir:1,lite:Q.libra?(hsh(m,e)<.5?0:1):1,noblade:!Q.libra});Q.lots++;m=m1+.2;if(++n%2===0)flush()}}}
+     run.push([P,T,m,m1]);m=m1+.2}
+    // a lot with no neighbour on a side is a corner: shopfronts round that side too (lotP's edge 3 is the a end on the left, 1 on the right), and
+    // the yard beside it paved, out to the pavement, so its side doesn't stand on nothing
+    run.forEach(([P,T,m0,m1],i)=>{const ed=[0],open0=!i||m0-run[i-1][3]>1.5,open1=i===run.length-1||run[i+1][2]-m1>1.5;
+     if(open0)ed.push(e<0?3:1);if(open1)ed.push(e<0?1:3);
+     ctyLot(P,T,{edges:ed,dir:1,lite:Q.libra?(hsh(m0,e)<.5?0:1):1,noblade:!Q.libra});Q.lots++;
+     for(const [g0,g1] of [open0&&[max(a,m0-5),m0],open1&&[m1,min(b,m1+5)]].filter(Boolean))if(g1-g0>.5)yard(w,g0,g1,e,hw+3.6,X+D);
+     if(++n%2===0)flush()})}}
   flush()}
+ // the paved yard beside a corner lot: setts from the pavement's back to the lot's back, a kerb along its back, laid on the way's own height
+ function yard(w,a,b,e,x0,x1){const {q}=K,n=max(1,Math.ceil((b-a)/2.5));
+  K.group({far:420},()=>{for(let i=0;i<n;i++){const m=a+(b-a)*i/n,m2=a+(b-a)*(i+1)/n,z=max(WAT(w,m,0)[2],WAT(w,m2,0)[2])+.14,P=(mm,x)=>{const p=WAT(w,mm,e*x);return [p[0],p[1],z]};
+    if([P(m,x0),P(m2,x0),P(m,x1),P(m2,x1)].some(p=>inRoad(p)||onKU(p[0],p[1],1)))continue;   // never on a carriageway
+    if(e<0)q(P(m,x1),P(m2,x1),P(m2,x0),P(m,x0),mul(SETT,.9+.1*hsh(m,e)),68,[m,x0,m2,x1]);else q(P(m,x0),P(m2,x0),P(m2,x1),P(m,x1),mul(SETT,.9+.1*hsh(m,e)),68,[m,x0,m2,x1])}})}
  // Little Italy: festoons of bulbs across the street, warm lamps, cafe tables under umbrellas
  function italy(){const W=L(),{group,post,lamp,glow,box,tri,q,put}=K,M=W.M.hill;
   const range=[[M.corso,M.side-10]];let k=0;

@@ -6,7 +6,9 @@
 // Opened alone, without #m=, or with ?test: the race, with the kit's own card at the end.
 const ROADS=(window.Sign13Data&&Sign13Data.road)||{};
 const LEGIDS=['long-1-mountain','long-2-docks','long-3-waterfront','long-4-coast','long-5-bridge','long-6-pass'];
-const LEGSPAN=()=>[[S0,LEGS.mtn.b],[LEGS.docks.a,LEGS.docks.b],[LEGS.water.a,LEGS.water.b],[LEGS.coast.a,LEGS.coast.b],[JB,M.tun2[0]],[M.tun2[0],FINISH]];
+// the stretch of road each conversation is spread over (by share): the old state road; the docks from Altair's door; downtown before Altair (and
+// Leonardo at Altair's door itself, below); the shore; from Bridge Plaza north to the last tunnel; the last tunnel to the flag
+const LEGSPAN=()=>[[S0,LEGS.old.b],[M.altair+60,LEGS.kess.b],[LEGS.town.a+200,M.altair-260],[LEGS.coast.a,LEGS.coast.b],[sOfKu(6300,-1),M.tun2[0]],[M.tun2[0],FINISH]];
 const STORY=(()=>{
  if(testing||!window.Sign13||!/[#&]m=/.test(location.hash))return null;
  if(!/[#&]from=/.test(location.hash))history.replaceState(null,'','#from=story&'+location.hash.slice(1));
@@ -29,10 +31,12 @@ const line=(who,text,q,y)=>{const n=long(text);if(q>0&&q<n)caption(who,text,sm(0
 function speak(R,list){let t=max(R.told||0,R.until||0);R.say=R.say||[];R.cues=R.cues||[];
  for(const l of list){if(l.cue){R.cues.push([t,l.cue]);t+=(l.pause||1400)/1000;continue}if(!l.text)continue;if(l.pause)t+=l.pause/1000;R.say.push([t,l.who,l.text]);t+=long(l.text)+.12}R.until=t+.4}
 const captions=R=>{for(const [t,w,x] of R.say||[])line(w,x,(R.told||0)-t);if(R.phone)texts(R.phone,(R.told||0)-R.phone.at)};
-// where each conversation starts, metres along the road: by share of its leg; Conrad's "Nineteen" as corner nineteen comes up
+// where each conversation starts, metres along the road: by share of its stretch; Conrad's "Nineteen" as the old state road's hairpin nearest .38 of
+// the way down comes up (his number for it); Leonardo's "We're all outside!" as the car comes up to Altair's door and the crowd on its pavement
 function radioPlan(){const out=[],sp=LEGSPAN();
  LEGIDS.forEach((id,i)=>{const T=ROADS[id];if(!T)return;const [a,b]=sp[i];(T.at||[]).forEach((e,j)=>{let s=a+(b-a)*e.share;
-  if(i===0&&j===0){const c=MTN.corners.find(c=>c.n===19);if(c)s=LEGS.mtn.a+MTN.len-c.to-70}
+  if(i===0&&j===0){const want=S0+(LEGS.old.b-S0)*.38,hp=OLDC.filter(c=>c.kind==='hairpin'&&c.to<HEADIN);if(hp.length){const c=hp.reduce((p,c)=>abs(c.apex-want)<abs(p.apex-want)?c:p);s=c.from-70}}
+  if(i===2&&j===0)s=M.altair-90;
   out.push({s,lines:e.lines})})});return out.sort((x,y)=>x.s-y.s)}
 let PLAN=null;
 // the phone on the passenger seat: Owen's texts at five past six, one at a time at the top of the screen
@@ -60,7 +64,7 @@ function storyHooks(){
  PLAN=radioPlan();
  const step0=raceStep,cam0=camera,movie0=movie,ui0=raceUI,card0=result,park0=parkCard,fleet0=fleet;
  if(RIDER.who.eliday)RIDER.who.eli=RIDER.who.eliday;                // Eli at the wheel in his own clothes
- // the race starts at the observatory's gate (S0), far before this road's metre 0 (Going Home's), and every fresh start is put there
+ // the race starts at the observatory's gate (S0, this road's metre 0), and every fresh start is put there
  {const f0=fresh;fresh=()=>{const q=f0();q.s=S0;W.mFirst=0;for(const o of q.o)o.s+=S0;return q};r.s=S0;for(const o of r.o)o.s+=S0}
  const grid=(ROADS['long-1-mountain']||{}).grid||[];if(grid.length)RT.fly=max(RT.fly||4.2,2.4+grid.reduce((a,l)=>a+long(l.text)+.12,0));
  raceStep=(R,h,a)=>{
@@ -75,8 +79,6 @@ function storyHooks(){
   else if(o0&&!R.end&&!W.mFirst&&o0.s>=FINISH-2.5&&R.s<FINISH-3){W.mFirst=1;W.ms=o0.s;W.mv=o0.v;W.mx=o0.x}
   if(clock>=21)escortStep(R,h);
   const o=R.o[0];
-  // the one place she lifts: Grant's dogs
-  if(o&&!R.end&&o.s>GRANT()-90&&o.s<GRANT()+25)o.v=min(o.v,19);
   if(!R.end){runClock(R);
    if(clock>21.3){for(let i=0;i<PLAN.length;i++){const e=PLAN[i];if(e.done||R.s<e.s)continue;e.done=1;if(R.s<e.s+500)speak(R,e.lines)}
     if(!R.texted&&clockAt(R.s)>=365){R.texted=1;owen(R)}}
@@ -92,7 +94,6 @@ function storyHooks(){
    if(R.last&&R.after>R.talk&&!W.final){W.final=1;W.ft=0;W.camFrom=W.lastCam}
    R.end=min(R.end,1.2)}};
  camera=(...args)=>{
-  introTrack(introNow());
   const here={pos:args[0],look:args[1],f:args[2]};
   if(W.final){const v=arcMix(W.camFrom||here,TOWER(),sm(0,3.2,W.ft));W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam=here;cam0(...args)};
@@ -105,8 +106,8 @@ function storyHooks(){
  fleet=(t,S2,F,racing,yaw)=>{fleet0(t,S2,F,racing,yaw);escortFleet(t,F)};
  if(STORY){const alone=depart;depart=()=>{if(leaving)return;leaving=true;keep(r);silence();if(!STORY.S.goal()){leaving=false;alone()}};title=()=>{if(!r.end){silence();location.href='../../PLAY.html'}}}
 }
-// the kit's progress bar counts from metre 0 to the flag; this race starts thousands of metres before 0. The kit draws everything else; its bar
-// is left out (its strokes are the only ones on those lines) and drawn here from the observatory's gate to the Academy gates
+// the kit's progress bar, drawn here from the observatory's gate to the Academy gates with this road's checkpoints (the kit draws everything else;
+// its bar is left out: its strokes are the only ones on those lines)
 const prog=s=>clamp((s-S0)/(FINISH-S0));
 function kitUI(ui0,R,t){const f0=fill,t0=txt,a0=arc;
  fill=(x,y,w,h,c)=>{if(y>=58&&y<=63&&x>=470&&x<=810)return;f0(x,y,w,h,c)};txt=(str,x,y,...a)=>{if(x===640&&y===39)return;t0(str,x,y,...a)};arc=(x,y,...a)=>{if(y===63&&x>=465&&x<=815)return;a0(x,y,...a)};

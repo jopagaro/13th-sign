@@ -66,7 +66,7 @@ def hall(s):
     s.sub("props.build(program,LIGHTS);","props.build((v,f)=>program(carrowVS(v),carrowFS(f)),LIGHTS);")
     # Carrow's lower fill light (house.js CAMB), so the lamps make pools; and Carrow's own lamps counted with the upstairs ones (lampK takes index 0 for them)
     s.sub("vec3 col=base*(vec3(.17,.15,.15)+vec3(.20,.20,.19)*day+d)","vec3 col=base*(vec3(.17,.15,.15)*(carrow>.5?${CAMB.toFixed(2)}:1.)+vec3(.20,.20,.19)*day+d)")
-    s.sub("const k=ENV.lampK(i,c.eye)*(day?","const k=ENV.lampK(l.up?0:i,c.eye)*(day?")
+    s.sub("const k=ENV.lampK(i,c.eye)*(1+","const k=ENV.lampK(l.up?0:i,c.eye)*(1+")   # visual-places: day 0..1 (evening.js)
     # room for them: eight more lamps (a picture light over each of the seven portraits and the reading lamp), dark in North Hall (../backstair/patch.py made it 33)
     s.sub("NL=33,","NL=41,")
     s.sub("const zPr=program(","const zP2=program(carrowVS('layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec3 c;uniform mat4 vp;out vec3 w,n,uv;invariant gl_Position;void main(){w=a;n=b;uv=c;gl_Position=vp*vec4(a,1.);}'),'in vec3 w,n,uv;out vec4 frag;void main(){frag=vec4(0.);}');\nconst zPr=program(")

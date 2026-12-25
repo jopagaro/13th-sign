@@ -60,21 +60,31 @@ class Actor{
   this.base=o.base||'idle';this.bt=this.rnd*7;this.old=null;this.om=1;this.ph=.64;this.w=[0,0,0,0,0];this.mv=0;this.v=0;this.om_=0;this.acc=0;this.roll=0;this.pitch=0;this.lay=[];this.ly=0;this.lp=0;this.lw=0;this.target=null;this.grips=[null,null];this.gw=[0,0];this.hold=[null,null];this.hw=[0,0];this.drop=0;this.slope=0;this.lead=0;
   // feet: c = where the shoe stands minus where the clip would put it (world, metres), y = the same for its turn, g = height of the ground under it, s = a step in progress
   this.F=[0,1].map(()=>({c:[0,0],y:0,g:0,k:-1,p:null,s:null,on:0}));this.knee=[[0,-1,0],[0,-1,0]];/* motion-player: which way each knee last bent (model space, forward) */this.ground=o.ground||null;this.x=null;
-  const s=B.shoe;this.shoe=[0,1].map(i=>s.map(p=>[i?2*B.cx-p[0]:p[0],p[1],p[2]]));this.want=null}
+  const s=B.shoe;this.shoe=[0,1].map(i=>s.map(p=>[i?2*B.cx-p[0]:p[0],p[1],p[2]]));this.want=null;
+  this.post=[];this.gla=0;this.glp=0;this.quiet=false;this.L={t:0,still:0,next:6+this.rnd*8,g:null,watch:20+this.rnd*14,ws:this.rnd*6.3}}
  // change the standing (or sitting, crouching...) clip
  stand(name,fade=.35){if(name===this.base)return this;this.old=this.base;this.ot=this.bt;this.om=0;this.of=fade;this.base=name;this.bt=0;return this}
  // play a clip over everything (part: 'upper','arms','left','right','head'); a one-shot fades by itself, unless it hands over to a new standing clip with 'then'
- play(name,o={}){const l={name,t:o.from||0,w:0,in:o.in??.2,out:o.out??.25,rate:o.rate||1,part:o.part||null,loop:this.lib.clips[name].loop,then:o.then,done:o.done,to:1};this.lay.push(l);return l}
+ // characters (24 Dec, systems/moves13.js): o.end, a time to stop at short of the clip's end; o.hold, stay on that last frame until stop(); o.raw, the clip's own feet and hips
+ // (a fall, getting up, kneeling: the shoes are not held where they stood nor the hips lowered to them)
+ play(name,o={}){const l={name,t:o.from||0,w:0,in:o.in??.2,out:o.out??.25,rate:o.rate||1,part:o.part||null,loop:this.lib.clips[name].loop,then:o.then,done:o.done,to:1,end:o.end,hold:!!o.hold,raw:!!o.raw};this.lay.push(l);return l}
  stop(l){if(l)l.to=0;else for(const q of this.lay)q.to=0}
  get busy(){return this.lay.some(l=>!l.part&&l.to)}
  look(p,w=1){this.target=p;this.want=p?w:0}                                        // a world point, or null
  grip(side,name){const s=side==='r'?1:0;if(name)this.grips[s]=name;this.gw[s]=name?max(this.gw[s],.001):-abs(this.gw[s])}   // finger pose 'wheel','phone','handle','fist','flat'...; null lets go
+ // characters: a wrist to a world point by exactly w (0..1) for this one update; moves13.js sets it every frame it wants it
+ reachW(side,p,w){const s=side==='r'||side==='R'?1:0;(this.hx||(this.hx=[null,null]))[s]=[p,w]}
  hand(side,p){const s=side==='r'?1:0;if(p)this.hold[s]=p;this.hw[s]=p?max(this.hw[s],.001):-abs(this.hw[s])}               // wrist to a world point (a handle, a rail); null lets go
  // world place of the body: (x,y,z) the point on the floor between his feet, h heading, 0 = +y, PI/2 = +x (the game's own)
  toWorld(p){const s=this.S,a=p[0]-this.B.cx,b=p[1],c=this.ca,d=this.sa;return [this.x+(c*a-d*b)*s,this.y+(d*a+c*b)*s,this.z+(p[2]-this.B.floor)*s]}
  toModel(p){const s=this.S,a=(p[0]-this.x)/s,b=(p[1]-this.y)/s,c=this.ca,d=this.sa;return [this.B.cx+c*a+d*b,-d*a+c*b,(p[2]-this.z)/s+this.B.floor]}
  update(dt,x,y,z,h){const {lib,B,pose,tmp,Q,P}=this,S=this.S=B.scale*this.tall;dt=max(dt,1e-4);
   if(this.x===null||hypot(x-this.x,y-this.y)>1.5){this.x=x;this.y=y;this.h=h;this.vr=0;for(const f of this.F){f.c=[0,0];f.y=0;f.k=-1;f.s=null;f.on=0;f.at=null;f.wasOn=0;f.g=0;f.v=0;f.r=0}this.dz=0;this.drop=0;this.slope=0;if(this.st)this.st=[0,0]}                // placed, not walked
+  // characters (24 Dec): a heading the page snaps (a walk-in, a story placement, a turn to whoever talks to him: more than 15 degrees in one frame) is turned to,
+  // quickly and then easing, instead of drawn at once; his feet step round with it (the planted feet let go as the body turns away from them). A heading that
+  // changes as he walks or steers (less than 15 degrees a frame) is his own, untouched: the walk is as it was
+  if(this.hv==null||this.h===h&&!this.snap)this.hv=h;else{const d=wrap(h-this.hv);if(this.snap||abs(d)>.26){const r=clamp(abs(d)*7,2.4,this.o.turnRate||8.5)*dt;if(abs(d)<=r){this.hv=h;this.snap=0}else{this.hv=wrap(this.hv+sign(d)*r);this.snap=1}}else this.hv=h}
+  this.hp=h;h=this.hv;
   const dx=x-this.x,dy=y-this.y,dh=wrap(h-this.h),fwd=dx*sin(h)+dy*cos(h),dist=hypot(dx,dy)*(fwd<-1e-5?-1:1),v=dist/dt,v0=this.v;this.v+=(v-this.v)*ease(14,dt);this.om_+=(dh/dt-this.om_)*ease(9,dt);this.acc+=((this.v-v0)/dt-this.acc)*ease(7,dt);
   this.x=x;this.y=y;this.z=z;this.h=h;const a=PI-h;this.ca=cos(a);this.sa=sin(a);const sp=abs(this.v)/this.tall,om=this.om_;
   // ---- which gait: weights by speed; below a stroll the stride shrinks into the standing pose
@@ -100,11 +110,14 @@ class Actor{
   if(this.o.style){const s=STYLE[this.o.style],k=(lib.clips[this.base].seat?.45:1)*(this.mv>0?1-.35*this.mv:1),sw=sin(2*PI*this.ph)*this.mv+sin(this.bt*.9+this.rnd*6)*.6*(1-this.mv);          // a person's own bearing, a few degrees
    const rx=(b,d,e=0)=>{if(d||e)qset(pose,b,qmul(qmul(qax(0,1,0,e*PI/180),qax(1,0,0,d*PI/180)),qget(pose,b)))};rx(S2,s.back*.5*k,s.roll*.5*sw);rx(S3,s.back*.5*k,s.roll*.5*sw);rx(NECK,s.neck*k,-s.roll*.4*sw);rx(HEAD,s.head*k,s.tilt*k-s.roll*.5*sw);rx(ARM[0],0,-s.shoulders*k);rx(ARM[1],0,s.shoulders*k);rx(ARM[0]+1,-s.back*.8*k,-s.arms*k);rx(ARM[1]+1,-s.back*.8*k,s.arms*k)}
   // ---- clips played over it
-  let full=0;for(const l of this.lay){l.t+=dt*l.rate;const D_=lib.dur(l.name);if(!l.loop&&l.to&&l.t>=D_-(l.then?0:l.out*l.rate)){l.to=0;if(l.then){this.base=l.then;this.bt=0;this.om=1;l.w=0}if(l.done)l.done()}
-   l.w=l.to?min(1,l.w+dt/max(l.in,1e-3)):max(0,l.w-dt/max(l.out,1e-3));if(l.w>0){const k=sm(0,1,l.w);lib.sample(l.name,l.t,tmp);mix(pose,tmp,k,l.part&&MASK[l.part]);if(!l.part){full=max(full,k);L0+=(lib.down(l.name,l.t,0)-L0)*k;L1+=(lib.down(l.name,l.t,1)-L1)*k}}}
+  let full=0,raw=0;for(const l of this.lay){l.t+=dt*l.rate;const D_=l.end??lib.dur(l.name);if(l.hold&&!l.loop&&l.t>=D_){l.t=D_;if(l.done&&!l.held){l.held=1;l.done()}}else if(!l.loop&&l.to&&l.t>=D_-(l.then?0:l.out*l.rate)){l.to=0;if(l.then){this.base=l.then;this.bt=0;this.om=1;l.w=0}if(l.done)l.done()}
+   l.w=l.to?min(1,l.w+dt/max(l.in,1e-3)):max(0,l.w-dt/max(l.out,1e-3));if(l.w>0){const k=sm(0,1,l.w);lib.sample(l.name,l.t,tmp);mix(pose,tmp,k,l.part&&MASK[l.part]);if(!l.part){full=max(full,k);if(l.raw)raw=max(raw,k);L0+=(lib.down(l.name,l.t,0)-L0)*k;L1+=(lib.down(l.name,l.t,1)-L1)*k}}}
   if(this.lay.length)this.lay=this.lay.filter(l=>l.to||l.w>0);
   // ---- fingers
   for(const i of [0,1]){let w=this.gw[i];if(!w)continue;w=w>0?min(1,w+dt*7):min(0,w+dt*6);this.gw[i]=w;const H=lib.info.hands[this.grips[i]][i],o=(ARM[i]+4)*4;for(let k=0;k<40;k+=4){const u=abs(w),a_=o+k;let d=0;for(let m=0;m<4;m++)d+=pose[a_+m]*H[k+m];const q=d<0?-u:u;let l=0;for(let m=0;m<4;m++){const r=pose[a_+m]*(1-u)+H[k+m]*q;pose[a_+m]=r;l+=r*r}l=1/sqrt(l);for(let m=0;m<4;m++)pose[a_+m]*=l}}
+  // ---- characters (24 Dec): standing still he is alive (breathing, a slow shift of the weight, a glance now and then, and after a while a look at his watch);
+  // then whatever systems/moves13.js lays on top (this.post: functions (actor, pose, dt) that turn bones with rot())
+  this.rawW=raw;if(this.o.life!==false)this._life(dt,pose,full);for(const f of this.post)f(this,pose,dt);
   // ---- leaning: into a turn as a runner must, forward when he picks up speed, back when he brakes
   // motion-lean (23 Dec, the user: "fix it everywhere"): the old R=clamp(atan2(v*om,9.8)*.75,±.24) tilted him OUT of the turn (model +x is his left, +om a
   // right turn), up to 14 degrees, so the feet were bent back under a tilted body and he seemed to pivot on one splayed leg. Now: into the turn, none
@@ -113,15 +126,15 @@ class Actor{
   const lean=qmul(qax(0,1,0,this.roll),qax(1,0,0,this.pitch));if(abs(this.roll)+abs(this.pitch)>1e-4){const p=qrot(lean,[pose[QN]+B.bind[0]-B.cx,pose[QN+1]+B.bind[1],pose[QN+2]+B.bind[2]-B.floor]);pose[QN]=p[0]+B.cx-B.bind[0];pose[QN+1]=p[1]-B.bind[1];pose[QN+2]=p[2]+B.floor-B.bind[2];qset(pose,0,qmul(lean,qget(pose,0)))}
   // ---- head and eyes: the chest helps a little, then the neck, then the head; limits keep the collar closed
   this.lw+=((this.target?this.want:0)-this.lw)*ease(6,dt);this.lead+=(clamp(om*.22,-.5,.5)*(1-full)-this.lead)*ease(7,dt);
-  if(this.lw>.004||abs(this.lead)>.004){fkFrom(B,pose,Q,P,0,HEAD+1);let yaw=0,pit=0;if(this.target){const m=this.toModel(this.target),hd=pget(P,HEAD),d=sub(m,[hd[0],hd[1],hd[2]+.06]);yaw=atan2(d[0],-d[1]);pit=-atan2(d[2],hypot(d[0],d[1]));if(abs(yaw)>2.1)yaw=0,pit=0;const f=qrot(qget(Q,HEAD),[0,-1,0]),y0=atan2(f[0],-f[1]),p0=-Math.asin(clamp(f[2],-1,1));yaw=clamp(wrap(yaw-y0),-1.15,1.15);pit=clamp(pit-p0,-.45,.45)}
-   const k=ease(7,dt);this.ly+=(yaw*this.lw-this.ly)*k;this.lp+=(pit*this.lw-this.lp)*k;const y_=clamp(this.ly-this.lead*.0+(-this.lead)*-1*(1-this.lw),-1.2,1.2),p_=this.lp;
+  if(this.lw>.004||abs(this.lead)>.004||abs(this.gla)>.004){fkFrom(B,pose,Q,P,0,HEAD+1);let yaw=0,pit=0;if(this.target){const m=this.toModel(this.target),hd=pget(P,HEAD),d=sub(m,[hd[0],hd[1],hd[2]+.06]);yaw=atan2(d[0],-d[1]);pit=-atan2(d[2],hypot(d[0],d[1]));if(abs(yaw)>2.1)yaw=0,pit=0;const f=qrot(qget(Q,HEAD),[0,-1,0]),y0=atan2(f[0],-f[1]),p0=-Math.asin(clamp(f[2],-1,1));yaw=clamp(wrap(yaw-y0),-1.15,1.15);pit=clamp(pit-p0,-.45,.45)}
+   const k=ease(7,dt);this.ly+=(yaw*this.lw-this.ly)*k;this.lp+=(pit*this.lw-this.lp)*k;const y_=clamp(this.ly+(this.lead+this.gla)*(1-this.lw),-1.2,1.2),p_=this.lp+this.glp*(1-this.lw);
    for(const [b,fy,fp] of [[S2,.10,.04],[S3,.14,.08],[NECK,.34,.38],[HEAD,.42,.50]]){const par=qget(Q,B.parents[b]),wld=qmul(qax(0,0,1,y_*fy),qax(cos(this.ly),sin(this.ly),0,p_*fp)),loc=qmul(qmul(qinv(par),wld),par);qset(pose,b,qmul(loc,qget(pose,b)));fkFrom(B,pose,Q,P,b,b+1)}}
   fk(B,pose,Q,P);
   this._feet(dt,[L0,L1],lean,full,stairs,sp);
-  for(const i of [0,1]){let w=this.hw[i];if(!w)continue;w=w>0?min(1,w+dt*4.5):min(0,w+dt*4);this.hw[i]=w;const b=ARM[i]+1,u=sm(0,1,abs(w)),T_=this.toModel(this.hold[i]),H=pget(P,b+2),hq=qget(Q,b+2);reach(Q,P,b,b+2,add(H,sub(T_,H),u),.995);qset(Q,b+2,hq);fkFrom(B,pose,Q,P,b+3,b+13)}
+  for(const i of [0,1]){let w=this.hw[i];if(this.hx&&this.hx[i]){const x=this.hx[i];this.hold[i]=x[0];w=x[1]>0?x[1]:0;this.hw[i]=-w;this.hx[i]=null;if(!w)continue}else if(!w)continue;else{w=w>0?min(1,w+dt*4.5):min(0,w+dt*4);this.hw[i]=w}const b=ARM[i]+1,u=sm(0,1,abs(w)),T_=this.toModel(this.hold[i]),H=pget(P,b+2),hq=qget(Q,b+2);reach(Q,P,b,b+2,add(H,sub(T_,H),u),.995);qset(Q,b+2,hq);fkFrom(B,pose,Q,P,b+3,b+13)}
   return this}
  // ---- feet.  While a shoe carries him it stays where it came down, in place and in turn; standing still he shifts his feet only when the body has turned or moved away
- _feet(dt,L,lean,full,stairs,sp){const {B,Q,P,F}=this,S=this.S,moving=this.mv>.25,pts=[],a=PI-this.h;let idle=!moving&&!full;
+ _feet(dt,L,lean,full,stairs,sp){const {B,Q,P,F}=this,S=this.S,moving=this.mv>.25,pts=[],a=PI-this.h,rw=this.rawW||0;let idle=!moving&&!full;if(rw>.01)for(const i of [0,1]){L[i]=0;F[i].s=null;F[i].r=0}   /* characters: under a raw clip no shoe is held */
   const foot=i=>{const f=LEG[i]+2,q=qget(Q,f),p=pget(P,f),b=B.bind,bl=pget(P,f+1),qb=qget(Q,f+1),s=this.shoe[i];return [add(p,qrot(q,sub(s[HEEL],[b[f*3],b[f*3+1],b[f*3+2]]))),add(bl,qrot(qb,sub(s[BALL],[b[f*3+3],b[f*3+4],b[f*3+5]]))),add(bl,qrot(qb,sub(s[TOE],[b[f*3+3],b[f*3+4],b[f*3+5]])))]};
   if(abs(this.roll)+abs(this.pitch)>1e-4){const un=qinv(lean);for(const i of [0,1]){const f=LEG[i]+2,o=pget(P,f),c=[B.cx,0,B.floor],t=add(qrot(un,sub(o,c)),c);qset(Q,f,qmul(un,qget(Q,f)));qset(Q,f+1,qmul(un,qget(Q,f+1)));const d=qrot(un,sub(pget(P,f+1),o));reach(Q,P,LEG[i],f,t,.9995,this.knee[i]);pset(P,f+1,add(pget(P,f),d))}}   // the lean is in the body, not in the shoes
   for(const i of [0,1]){const f=F[i],m=foot(i),w=m.map(p=>this.toWorld(p)),fq=qget(Q,LEG[i]+2),d=qrot(fq,[sin(B.splay)*(i?-1:1),-cos(B.splay),0]),yaw=a+atan2(d[0],-d[1]);let k=0;for(const j of [1,2])if(m[j][2]<m[k][2]-.0005)k=j;
@@ -147,7 +160,7 @@ class Actor{
   // hips: down as far as the lower foot needs
   const m=tg.map(q=>this.toModel(q[0])),qp=[null,null];
   for(const i of [0,1]){const th=F[i].pt||0;if(abs(th)<1e-3)continue;const f=LEG[i]+2,d=qrot(qax(0,0,1,tg[i][1]),sub(pget(P,f+1),pget(P,f))),l=hypot(d[0],d[1]);if(l<1e-4)continue;const q=qax(d[1]/l,-d[0]/l,0,th),b=add(m[i],d);m[i]=add(b,qrot(q,[-d[0],-d[1],-d[2]]));qp[i]=q}   // motion-player: the shoe pitched to the slope about its ballP[0]+=this.sway;for(const i of [0,1]){const A=pget(P,LEG[i]);A[0]+=this.sway;const l=(len(sub(pget(P,LEG[i]+1),pget(P,LEG[i])))+len(sub(pget(P,LEG[i]+2),pget(P,LEG[i]+1))))*.9985,d=sub(m[i],A),hz=hypot(d[0],d[1]);if(L[i]>.5||!moving)low=max(low,-d[2]-sqrt(max(.01,l*l-hz*hz)))}
-  low=min(low,.30);this.drop+=(low-this.drop)*ease(low>this.drop?30:9,dt);if(this.drop>1e-5||abs(this.sway)>1e-5)for(let i=0;i<NB;i++){P[i*3+2]-=this.drop;if(i)P[i*3]+=this.sway}
+  low=min(low,.30)*(1-rw);this.drop+=(low-this.drop)*ease(low>this.drop?30:9,dt);if(this.drop>1e-5||abs(this.sway)>1e-5)for(let i=0;i<NB;i++){P[i*3+2]-=this.drop;if(i)P[i*3]+=this.sway}
   for(const i of [0,1]){const f=LEG[i]+2,ry=qax(0,0,1,tg[i][1]),o=pget(P,f),d=qrot(ry,sub(pget(P,f+1),o));qset(Q,f,qmul(ry,qget(Q,f)));qset(Q,f+1,qmul(ry,qget(Q,f+1)));if(tg[i][1]){const kn=qax(0,0,1,tg[i][1]*.5),A=pget(P,LEG[i]);const K=add(A,qrot(kn,sub(pget(P,LEG[i]+1),A)));qset(Q,LEG[i],qmul(kn,qget(Q,LEG[i])));qset(Q,LEG[i]+1,qmul(kn,qget(Q,LEG[i]+1)));const E=add(A,qrot(kn,sub(o,A)));pset(P,LEG[i]+1,K);pset(P,f,E)}const sh_=reach(Q,P,LEG[i],f,m[i],.9995,this.knee[i]);if(sh_>.004&&moving&&F[i].on&&!F[i].r&&stairs<.5)F[i].r=.001;if(qp[i]){qset(Q,f,qmul(qp[i],qget(Q,f)));qset(Q,f+1,qmul(qp[i],qget(Q,f+1)));pset(P,f+1,add(pget(P,f),qrot(qp[i],d)))}else pset(P,f+1,add(pget(P,f),d))}                      // the leg is at its end: he lifts the shoe
   // slope ahead, for the stair clips
   if(this.ground){const r=.42,g=(this.ground(this.x+fx*r,this.y+fy*r)-this.ground(this.x-fx*r,this.y-fy*r))/(2*r);const A=LOOK*clamp(sp,.5,1.1)/.95,dn=this.ground(this.x+fx*A,this.y+fy*A)-this.ground(this.x,this.y),g2=dn<-.25&&this.v>0?min(g,dn/A):g;this.slope+=((abs(g2)>.15?g2:0)-this.slope)*ease(g2<g?16:9,dt)}}   // going down he sees the first edge well before he is on it, and shortens his step
@@ -157,7 +170,22 @@ class Actor{
  _tread(s,hb=.195){const fx=sin(this.h),fy=cos(this.h),at=d=>this.ground(this.x+fx*d,this.y+fy*d),g=at(s);let b=0,a=0,db=0,da=0;for(let d=.01;d<.21&&!b;d+=.01){const k=at(s-d);if(abs(k-g)>.06){b=d;db=k-g}}for(let d=.01;d<.21&&!a;d+=.01){const k=at(s+d);if(abs(k-g)>.06){a=d;da=k-g}}
   const back=b?(db>0?hb:.10):0,front=a?(da>0?.105:.04):0;                      // a riser behind the heel or before the toes needs room; over an open edge the heel or the toes may hang
   let m=0;if(b&&b<back)m=back-b;if(a&&a+.0-m<front)m=b?min(m,a-front):a-front;if(a&&!b&&a<front)m=a-front;return clamp(m,-.15,.21)}
- matrices(out){return matrices(this.B,this.Q,this.P,out)}
+ // ---- characters (24 Dec): alive while he stands. Breathing lifts the chest and the shoulders (quicker after running), the weight goes slowly from one foot to the other
+ // (the upper body over it, the hips by less than a centimetre: no sway, eli-masculine-gait), the head now and then glances aside and comes back; after 20-34 s
+ // standing (not while somebody talks to him: this.quiet) a look at his watch. Nothing of it while he walks, sits, drives or a clip plays over him.
+ _life(dt,pose,full){const L=this.L,c=this.lib.clips[this.base]||{},can=!c.seat&&!c.mark&&!c.walk&&this.base!=='crouch',st=(1-this.mv)*(1-full)*(can?1:0);L.t+=dt;L.still=st>.9?L.still+dt:0;
+  L.puff=max((L.puff||0)-dt/9,sm(1.8,4,abs(this.v)));const br=sin(L.t*2*PI*(.23+.12*L.puff)+this.rnd*9),k=st*(.6+.8*L.puff);
+  if(k>.002){const rx=(b,d,e=0)=>qset(pose,b,qmul(qmul(qax(0,1,0,e),qax(1,0,0,d)),qget(pose,b)));rx(S2,-.010*br*k);rx(S3,-.014*br*k);rx(NECK,.012*br*k);
+   rx(ARM[0],0,-.018*br*k);rx(ARM[1],0,.018*br*k);
+   const w=(sin(L.t*.71+L.ws)*.65+sin(L.t*.29+L.ws*2)*.35)*st;pose[QN]+=.006*w/(this.B.scale*this.tall);rx(S2,0,-.016*w);rx(S3,0,-.012*w)}
+  // glances: a quick look aside, held a moment, back (no glance while the page has him look at something: look())
+  if(st>.9&&!this.target&&!L.g&&L.t>L.next){const r=sin(L.t*12.9898+this.rnd*78.2)*43758.5453,u=r-floor(r);L.g={t:0,d:.9+1.2*u,y:(u<.5?-1:1)*(.25+.35*((u*7)%1)),p:-.05+.12*((u*13)%1)};L.next=L.t+5+9*((u*3.7)%1)}
+  if(L.g){const g=L.g;g.t+=dt;const u=g.t/g.d,e=u<=0||u>=1?0:u<.22?sm(0,.22,u):u<.7?1:1-sm(.7,1,u);this.gla=g.y*e*st;this.glp=g.p*e*st;if(u>=1||st<.5){L.g=null;this.gla=this.glp=0}}else{this.gla*=1-ease(6,dt);this.glp*=1-ease(6,dt)}
+  if(this.o.fidget!==false&&L.still>L.watch&&!this.quiet&&this.lib.clips.idle2&&!this.lay.length){L.still=0;L.watch=22+12*((this.rnd*91+L.t)%1);this.play('idle2',{in:.6,out:.7})}}
+ // turn bone b by an angle about an axis of the model's own space (x his left, y backwards, z up), its children with it: for moves13.js's post functions
+ rot(b,ax,an){if(abs(an)<1e-5)return;const B=this.B,pose=this.pose,p=B.parents[b],w=qax(ax[0],ax[1],ax[2],an);if(p<0){qset(pose,b,qmul(w,qget(pose,b)));return}fkFrom(B,pose,this.Q,this.P,0,b);const par=qget(this.Q,p);qset(pose,b,qmul(qmul(qmul(qinv(par),w),par),qget(pose,b)))}
+ matrices(out){const r=matrices(this.B,this.Q,this.P,out),t=this.hp==null?0:wrap(this.hp-this.h);if(abs(t)>1e-5){const c=cos(t),s=sin(t),px=this.B.cx;      // characters: drawn where the page has him (hp), turned as he is (h, the snap eased)
+   for(let o=0;o<out.length;o+=12){for(let k=0;k<4;k++){const x=out[o+k],y=out[o+4+k];out[o+k]=c*x-s*y;out[o+4+k]=s*x+c*y}out[o+3]+=px-c*px;out[o+7]-=s*px}}return r}
  // one of the 42 bones by itself, whatever body he has (for what he holds)
  bone(i){return matrices(this.B,this.Q,this.P,this.all||(this.all=new Float32Array(NB*12))).subarray(i*12,i*12+12)}
  // where a joint is now: {p:[x,y,z] world, q: world rotation from the bind pose, as a quaternion}. For props in the hand and for cameras

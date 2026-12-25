@@ -5,7 +5,7 @@ const cv=document.getElementById('scene'),gl=cv.getContext('webgl2',{antialias:t
 // "flat" values taken from a triangle's first corner: with the usual last corner WebKit on a Mac rewrites and keeps every index list it draws (the school took 8 GB instead of 2.4, and was shut down at 8)
 {const e=gl&&gl.getExtension('WEBGL_provoking_vertex');if(e)e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL)}
 const {sin,cos,min,max,abs,PI,hypot,atan2,exp,floor,sqrt,random}=Math;
-const W=3.6,HW=W/2,LEN=40,HT=3.3,SC=1.088,NL=21;
+const W=3.6,HW=W/2,LEN=40,HT=3.3,SC=1.088,NL=22;   // fun-entry: 22 (sidedoor.js adds the lamp behind the roller door)
 const clamp=(x,a,b)=>max(a,min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 function mmul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
 function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
@@ -29,16 +29,19 @@ const float MZS=${F3(MZ-.12)};const vec4 MZA=vec4(${F3(-HX-1)},-1.,${F3(HX+1)},$
 float inr(vec2 q,vec4 r){vec2 d=min(q-r.xy,r.zw-q);return smoothstep(-.1,.14,min(d.x,d.y));}
 float occ(vec3 a,vec3 b){float s=1.,da=a.z-MZS,db=b.z-MZS;
  if(da*db<0.){vec2 q=mix(a.xy,b.xy,da/(da-db));s*=1.-max(inr(q,MZA),inr(q,MZB));}
- da=a.y;db=b.y;if(da*db<0.){float t=da/(da-db);s*=inr(vec2(mix(a.x,b.x,t),mix(a.z,b.z,t)),DOOR);}return s;}
+ da=a.y;db=b.y;if(da*db<0.){float t=da/(da-db);s*=inr(vec2(mix(a.x,b.x,t),mix(a.z,b.z,t)),DOOR);}
+ da=a.y-${F3(HY)};db=b.y-${F3(HY)};if(da*db<0.){float t=da/(da-db);s*=inr(vec2(mix(a.x,b.x,t),mix(a.z,b.z,t)),vec4(${F3(RD0)},-1.,${F3(RD1)},${F3(RDH)}));}return s;}   // fun-entry: the end wall, open only at the roller door (sidedoor.js)
 vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0.);vec3 o=w+N*.05;
  for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);if(i==NL-1&&r2>30.)continue;l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5)*occ(o,L[i].xyz);if(i==NL-1)a*=smoothstep(30.,14.,r2);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
 vec3 grade(vec3 c,vec3 w,vec3 eye){float f=1.-exp(-length(eye-w)*.024);c=mix(c,vec3(.006,.016,.048),f);vec3 m_=mix(eye,w,.5);c+=vec3(.06,.16,.5)*.06*(1.-exp(-length(eye-w)*.12))*inr(m_.xy,vec4(${F3(-DX)},${F3(DY0)},${F3(DX)},${F3(DY1)}))*smoothstep(3.2,.6,m_.z);c=1.-exp(-c*1.55);c=mix(c,c*c*(3.-2.*c),.35);return pow(c,vec3(.95));}`;
 const hallPr=program(`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec2 c;layout(location=3) in float d;
-uniform mat4 vp;uniform float tm,door;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
+uniform mat4 vp;uniform float tm,door,roll;uniform vec3 chars[NC];out vec3 w,n;out vec2 uv;flat out int k;
 void main(){w=a;n=b;uv=c;k=int(d+.5);
  // siberia-exits: the street door's leaf (everything on it, between its frame posts) swings out on its hinge at x -.52 by door radians (DOOR, below)
  // siberia-walkin (24 Dec): the leaf's own panel (k 67) runs to x ±.52, the posts' faces, so it was left standing shut while its window and bar swung: it is taken by its material
  if(door>0.&&a.y>${F3(CY+.03)}&&a.y<${F3(CY+.16)}&&(abs(a.x)<.515||k==67&&abs(a.x)<.53)&&a.z>${F3(LZ-.01)}&&a.z<${F3(LZ+2.065)}){float cs=cos(door),sn=sin(door);vec2 hg=vec2(-.52,${F3(CY)}),dd=w.xy-hg;w.xy=hg+vec2(dd.x*cs+dd.y*sn,dd.y*cs-dd.x*sn);n.xy=vec2(n.x*cs+n.y*sn,n.y*cs-n.x*sn);}
+ // fun-entry: the roller door's panel (k 27, in its frame on the end wall) rolls up into its head box by roll (entry.js: the walk in by the bike door)
+ if(roll>0.&&k==27&&a.y>${F3(HY-.08)}&&a.x>${F3(RD0-.01)}&&a.x<${F3(RD1+.01)}){w.z=mix(a.z,${F3(RDH-.02)}+a.z*.03,roll);}
  // the plastic strips sway a little and part round the player
  if(k==36){float t=c.y*c.y,ph=floor(a.x*5.+.5)*1.7;vec2 e=a.xy-chars[0].xy;float nr=smoothstep(1.,.2,abs(e.x))*smoothstep(1.2,.1,abs(e.y))*step(chars[0].z,1.5);
   w.y+=t*(.03*sin(tm*1.3+ph)+.015*sin(tm*2.9+ph*1.3))+t*nr*.5*e.y/(abs(e.y)+.2);w.x+=t*nr*.3*e.x/(abs(e.x)+.12);w.z+=t*nr*.1;}
@@ -263,7 +266,48 @@ const BIKE={x:-4.3,y:17.9,label:'Marcus\u2019s bike'};
 // doorway, the street's light round him, so the last picture (held while Going Home loads) is the way out, open. DOOR.a: radians open, eased to DOOR.to
 const DOOR={a:0,to:0};
 function openDoor(){if(DOOR.to)return;DOOR.to=1;AREAS.push([-.42,CY-1.2,.42,-11.4,0]);const S=window.Sound13;if(S&&S.door&&!testing)S.door('open',{heavy:true})}
+// transitions (24 Dec, the user: no chop leaving Siberia at 3:15): the step now ends at the shut door, Eli on the landing facing it, the camera over his
+// right shoulder (OUT.cam), and Going Home opens on that same picture (../routes/going-home/walkout.js WO.cam: the landing built to these metres): it opens
+// the door there, onto the real street, and he walks across to the Porsche. Theo, Aria and Gemma stop at the foot of the steps, behind the camera.
+// OUT.cam is this page's walking camera with him at OUT.mark (follow(): camYaw PI, camPitch .1, camD 2.9, .32 to his right): his metres, x y z.
+const OUT={at:-9.3,mark:[0,-11.15],stay:[[.55,-7.15],[-.5,-6.7],[.1,-6.25]],cam:{eye:[-.318,-8.264,2.779],at:[-.318,-12.145,2.37],fov:.95},on:0,t0:0,from:null,there:0};
+function outDoor(p){
+ if(OUT.on){
+  // transitions (qa-friday): his walk to the mark ends here too, whatever became of sim (a skip or another driver may have replaced it), so the exit cannot stall
+  if(!OUT.there&&(hypot(OUT.mark[0]-p.x,OUT.mark[1]-p.y)<.12||sim!==OUT.sim||clock-OUT.t0>5.5)){if(sim===OUT.sim)sim=null;OUT.there=clock}
+  const k=clamp((clock-OUT.t0)/1.6,0,1),q=k*k*(3-2*k),F=OUT.from,C=OUT.cam;free={eye:F.eye.map((v,i)=>mix(v,C.eye[i],q)),at:F.at.map((v,i)=>mix(v,C.at[i],q)),fov:mix(F.fov,C.fov,q)};
+  if(OUT.there){p.h+=angd(PI,p.h)*.12;p.vx=p.vy=0;p.x+=(OUT.mark[0]-p.x)*.2;p.y+=(OUT.mark[1]-p.y)*.2;if(k>=1&&abs(angd(PI,p.h))<.03&&clock-OUT.there>.5){p.h=PI;state='done';campaign.goal()}}
+  return}
+ OUT.on=1;OUT.t0=clock;const c=camera();OUT.from={eye:c.eye.slice(),at:c.at.slice(),fov:c.fov};
+ [theo_,aria,gemma].forEach((n,k)=>{n.trail=null;n.path=[OUT.stay[k]];n.back=PI;n.heed=player});
+ sim=OUT.sim={f:1,r:0,run:false,to:OUT.mark,left:5,done:()=>{OUT.there=OUT.there||clock}}}
 const way=()=>outbound&&campaign.mission.step().id!=='going-home'?BIKE:outbound?START:GOAL;
+// transitions (24 Dec, FR6 and FR7): the bike door. Gemini (../routes/gemini/bikedoor.js) starts and ends in the bay behind the roller door
+// (sidedoor.js), and the two pages meet there on one picture with nobody in it. Bay metres, as Gemini has them: a along the street, w in from
+// Siberia's front, z up from the bay's floor; here x = RDX + a, y = HY + 14 - w.
+//  · out (2:00, step siberia): at Marcus's bike the panel rolls up and the camera goes from him out through the curtain to the foot of the ramp,
+//    looking up it (BAY.c6: a -.7, w 12, z 1.55); Gemini opens there, and the bike comes through the curtain past the camera and up to the street.
+//  · in (3:15, step going-home): this page opens on the ramp looking down at the curtain (BAY.c7: a .35, w 5.6, z 1.75 over the ramp), where
+//    Gemini ended with the bike through it, and the camera comes on through the curtain to them by the bikes; the panel rolls down behind it.
+const BAY={on:'',t0:0,from:null,cs:null,res:[],
+ c6:{eye:[RDX-.7,HY+2,1.55],at:[RDX-.2,HY+14,3.7],fov:50*PI/180},
+ c7:{eye:[RDX+.35,HY+8.4,2.7*(1-5.6/9.5)+1.75],at:[RDX,HY,1.25],fov:50*PI/180}};
+const baySm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+function bayWay(P,u){const n=P.length-1,k=min(n-1,Math.floor(u*n)),t=u*n-k,a=P[max(0,k-1)],b=P[k],c=P[k+1],d=P[min(n,k+2)];
+ return [0,1,2].map(i=>.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t*t*t))}
+function bayLamp(){if(typeof RDLAMP==='object')RDLAMP.i=2.2*min(1,ENTRY.roll*1.5)}
+function bayOut(){if(BAY.on)return;BAY.on='out';BAY.t0=clock;const c=camera();BAY.from={eye:c.eye.slice(),at:c.at.slice(),fov:c.fov};state='done';Object.assign(player,{v:0,vx:0,vy:0})}
+function bayIn(cs){BAY.on='in';BAY.t0=0;BAY.cs=cs;BAY.held=!!(campaign&&campaign.join);if(BAY.held)campaign.join.whenShown(()=>{BAY.held=false});ENTRY.roll=1;bayLamp();free={...BAY.c7}}
+const bayWait=()=>BAY.on==='in'?new Promise(r=>BAY.res.push(r)):Promise.resolve();
+function bayTick(){
+ if(BAY.on==='out'){const t=clock-BAY.t0,F=BAY.from,C=BAY.c6,k=baySm((t-.5)/2.8);ENTRY.roll=baySm((t-.15)/1.4);bayLamp();
+  free={eye:bayWay([F.eye,[RDX,HY-1.7,1.75],[RDX-.4,HY+.9,1.65],C.eye],k),at:bayWay([F.at,[RDX,HY+5,1.9],[RDX-.3,HY+11,3.1],C.at],k),fov:F.fov+(C.fov-F.fov)*k};
+  if(t>3.7&&BAY.on==='out'){BAY.on='gone';campaign.goal()}return}
+ if(BAY.on==='in'){if(!BAY.t0){if(BAY.held)return;BAY.t0=clock+.5}
+  const t=clock-BAY.t0,C=BAY.c7,To=T.on&&T.cam?T.cam:follow(),k=BAY.cs&&BAY.cs.skipped?1:baySm(t/2.6);
+  free={eye:bayWay([C.eye,[RDX+.1,HY+3.2,1.9],[RDX,HY-.9,1.8],To.eye],k),at:bayWay([C.at,[RDX,HY-3,1.4],[To.at[0],To.at[1]+1,To.at[2]],To.at],k),fov:C.fov+(To.fov-C.fov)*k};
+  if(k>=1){free=null;BAY.on='down';BAY.t0=clock;BAY.res.splice(0).forEach(r=>r())}return}
+ if(BAY.on==='down'){ENTRY.roll=1-baySm((clock-BAY.t0)/1.6);bayLamp();if(ENTRY.roll<=0){ENTRY.roll=0;BAY.on=''}}}
 function byBikes(){
  Object.assign(player,{x:MARK[0],y:MARK[1],h:atan2(gemma.x-MARK[0],gemma.y-MARK[1]),vx:0,vy:0});
  camX=player.x;camY=player.y;camYaw=player.h;player.z=camZ=floorZ(camX,camY);
@@ -311,11 +355,12 @@ const gemma=cast('GEMMA'),marcus=cast('MARCUS'),aria=cast('ARIA'),theo_=cast('TH
 // where Eli stands for the talk by the bikes, and where Theo is all of a sudden
 const MARK=[-3.2,14.19],THEO=[-2.1,13.95];
 const BIKES={
- 'siberia-gemma':{to:{0:'GEMMA',12:'GEMMA',13:'MARCUS',14:'GEMMA',21:'GEMMA'},cue(line){
+ 'siberia-gemma':{to:{0:'GEMMA',11:'GEMMA',12:'MARCUS',13:'GEMMA',19:'GEMMA'},   // fun-pace: the line numbers after the trim (Marcus/Gemma at each other, Theo's 'I got here.' to Gemma)
+ cue(line){
   if(line.cue==='theo-walks-up'){theoHere();ring.who.push(theo_);turnTo(theo_,player)}
   else if(line.cue==='marcus-gives-key')turnTo(marcus,player);
  }},
- 'siberia-after':{to:{6:'ARIA',7:'GEMMA'},cue(line){
+ 'siberia-after':{to:{4:'ARIA',5:'GEMMA'},cue(line){
   if(line.cue==='marcus-finds-something'){marcus.h=-1.9;ring.say=ring.hear=null;T.frame(marcus,player)}
   else if(line.cue==='gemma-looks-at-aria')turnTo(aria,gemma);
  }},
@@ -329,9 +374,11 @@ function theoHere(){
 function bikesReady(){
  theo_.x=THEO[0];theo_.y=THEO[1];theo_.h=-1.3;
 }
+// the talks by the bikes are cutscenes (Sign13.cutscene): Esc, X or the pad's B puts him on his mark at once and skips the lines (their cues still run, so Theo is there)
 async function bikeTalk(id){
  state='talk';
- const who=[gemma,marcus,aria];
+ const who=[gemma,marcus,aria],cs=campaign.cutscene.begin({label:id,skip(){if(sim&&sim.done){const f=sim.done;sim=null;byBikes();f()}}});
+ try{
  if(id==='siberia-gemma'){
   gather(who);
   for(const n of who)n.stays=1;
@@ -341,29 +388,62 @@ async function bikeTalk(id){
   await new Promise(done=>sim={f:0,r:0,run:0,to:MARK,left:2.6,done});
  }else gather([...who,theo_]);
  ring.say=null;
+ await ENTRY.beforeGemma(id,x=>converse(x,{letterbox:true}));   // fun-entry: "Gemma's expecting me." at the door
  await converse(id,{letterbox:true,...BIKES[id]});
+ }finally{cs.end()}
 }
-async function returnVisit(){
+// 3:15 (going-home): the whole return is one cutscene, from the first picture until he is sent to the door. A skip lands there: talks over (their flags set),
+// Charlie's texts go on arriving by themselves, the camera back behind him, 'Go out the way you came in'
+async function returnVisit(cs){
  const S=campaign;
  state='talk';
  if(!S.flag('dlg.siberia-after'))await bikeTalk('siberia-after');
  else{gather([gemma,marcus,aria,theo_]);T.frame(player,gemma)}
  // his phone: they wait for him to read it
  ring.say=null;T.frame(player,gemma);
- await S.phone.receiveScript('charlie-room-checks');
+ await cs.guard(S.phone.receiveScript('charlie-room-checks'));
+ // fun-walktalk: Briggs is talked about on the way out (seeOut, below), not standing by the bikes; a talk that cannot walk is played here as before
  if(!S.flag('dlg.siberia-briggs')){
-  await new Promise(resolve=>S.after(1900,resolve));
-  await bikeTalk('siberia-briggs');
+  await S.cutscene.wait(window.WalkTalk?700:1900);
+  if(!window.WalkTalk)await bikeTalk('siberia-briggs');
  }
  disperse(START);
  leaveClub();
 }
+// fun-walktalk (24 Dec): at 3:15 Theo, Aria and Gemma see him out. They fall in behind him one after the other on the way he walks (the corridor
+// is one person wide), and the talk about Briggs goes on as they go (../systems/walktalk.js): he keeps the keys, walking pace (Shift runs),
+// Enter hurries a line, Esc skips it. If he leaves Theo behind it waits, and Theo says so. The street door opens when the talk is over.
+// A skipped return (Esc in the cutscene above) skips this talk too, as before.
+const trail=[];let seeing=null;
+function seeOut(skipped){
+ const S=campaign;if(!window.WalkTalk||S.flag('dlg.siberia-briggs'))return;
+ if(skipped){S.flag('dlg.siberia-briggs',1);S.save();return}
+ const crew=[theo_,aria,gemma];trail.length=0;trail.push([player.x,player.y]);
+ crew.forEach((n,k)=>{n.path=null;n.stays=0;n.back=undefined;n.trail=trailer(1.2*(k+1),[n.x,n.y])});   // transitions (qa-friday): each waits on its own spot until he has walked its gap
+ seeing=WalkTalk.play('siberia-briggs',{near:()=>hypot(theo_.x-player.x,theo_.y-player.y)<4.5,catchup:[{who:'THEO',text:'Eli. Room checks.'},{who:'THEO',text:'The door\u2019s this way.'}],
+  onLine(name,line){for(const n of crew){n.says=0;n.heed=player}const c=name&&name!=='ELI'&&cast(name);if(c){c.says=performance.now();for(const n of crew)if(n!==c)n.heed=c}if(line.cue==='everyone-looks-at-theo')for(const n of crew)if(n!==theo_)n.heed=theo_}})
+  .then(()=>{seeing=null;for(const n of crew)n.says=undefined});
+}
+// a place on his way, gap metres behind him (where he has walked, so it is clear of walls and posts); they walk there, and run to catch up
+// home: where it stood when he set off; until he has walked further than gap it stays there (it was trail[0], his own spot: all three walked into him)
+function trailer(gap,home){return (n,dt)=>{
+ let s=0,q=home||trail[0];for(let i=trail.length-1;i>0;i--){const a=trail[i],b=trail[i-1],l=hypot(a[0]-b[0],a[1]-b[1]);if(s+l>=gap){const t=(gap-s)/l;q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];break}s+=l}
+ const d=hypot(q[0]-n.x,q[1]-n.y),ox=n.x,oy=n.y;n.clip='stand';
+ if(d>.08)NPC.walkTo(n,q[0],q[1],dt,{pace:min(RUN,max(NPC.pace(n,1.1),d*1.5)),last:true});else{n.sp=0;if(n.heed)NPC.face(n,n.heed,dt)}
+ n.v=hypot(n.x-ox,n.y-oy)/max(dt,1e-4);n.z+=(floorZ(n.x,n.y)-n.z)*ease(14,dt)}}
+function trailStep(){if(!trail.length)return;const l=trail[trail.length-1];if(hypot(player.x-l[0],player.y-l[1])>.1){trail.push([player.x,player.y]);if(trail.length>400)trail.shift()}}
+// visual-places (24 Dec): the SIBERIA step card is centred over the doorman's framed face; his first line waits until it has gone (at most 6 s)
+function afterCard(){return new Promise(r=>{const J=window.Sign13&&Sign13.join,t0=performance.now(),k=()=>{if(!document.querySelector('.s13-card.on')||performance.now()-t0>6000)setTimeout(r,250);else setTimeout(k,100)};J&&J.whenShown?J.whenShown(()=>setTimeout(k,60)):k()})}
 // the man on the door stands across the top of the steps, and lets him by when he has said so
 function doorTalk(){
  // siberia-walkin (24 Dec): he has just walked in off Kessler Street through the open steel door (the drive's last steps), so it stands open behind him
  // and swings shut once the doorman has let him by
- state='talk';DOOR.a=1.75;DOOR.to=1;gather([doorman]);T.frame(doorman,player);T.snap();
- campaign.after(1500,()=>converse('siberia-door',{cue(){turnTo(doorman,player)}}).then(()=>{DOOR.to=0;disperse({x:0,y:0});doormanAside();state='play';const S=window.Sound13;if(S&&S.door&&!testing)S.door('close',{heavy:true})}));
+ // a cutscene (Sign13.cutscene): a skip ends it as it ends anyway, the doorman already aside and the door already shut
+ state='talk';DOOR.a=1.75;DOOR.to=1;gather([doorman]);T.frame(doorman,player);T.snap();const cs=campaign.cutscene.begin({label:'siberia-door'});
+ cs.wait(1500).then(afterCard).then(()=>ENTRY.door(cs,id=>converse(id,{cue(){turnTo(doorman,player)}}))).then(   // fun-entry: his reply after "Full." (entry.js)
+()=>{DOOR.to=0;disperse({x:0,y:0});doormanAside();
+  if(cs.skipped){DOOR.a=0;doorman.path=null;doorman.back=undefined;[doorman.x,doorman.y]=ASIDE;doorman.h=-1.9}
+  state='play';const S=window.Sound13;if(S&&S.door&&!testing)S.door('close',{heavy:true})}).finally(()=>cs.end());
 }
 const ASIDE=[.93,-9.72];
 function doormanAside(){doorman.path=[ASIDE];doorman.back=-1.9}
@@ -381,10 +461,15 @@ function nearbyTalk(p){
  if(outbound||state!=='play'||ring)return;
  return sideTalks.find(({actor:q,radius})=>abs(p.z-q.z)<.65&&hypot(p.x-q.x,p.y-q.y)<radius);
 }
+// fun-favours (systems/favours.js): Marcus's water (ask him once Gemma has lent his bike, the barman, back to him)
+const favNear=p=>state==='play'&&!ring&&!campaign.busy&&globalThis.Sign13Favours?Sign13Favours.near('siberia',p,{MARCUS:marcus,BARMAN:(sideTalks.find(t=>t.id==='siberia-barman')||{}).actor},{outbound}):null;
 function talkToGuest(){
+ const fv=favNear(player);
+ if(fv){state='talk';gather([fv.actor]);converse(fv.lines,{cue(){turnTo(fv.actor,player)}}).then(()=>fv.done()).then(()=>{disperse();state='play'});return}
  const t=nearbyTalk(player);
  if(!t||campaign.busy)return;
  const {id,actor}=t;
+ if(id==='siberia-door-side'){state='talk';gather([actor]);ENTRY.sideDoorman(x=>converse(x,{cue(){turnTo(actor,player)}})).then(()=>{disperse();state='play'});return}   // fun-entry: the doorman, after the bike door (entry.js)
  if(id==='siberia-gemma'){
   bikeTalk(id).then(()=>{
    campaign.flag('contact.gemma',1);campaign.mission.task('gemma');disperse(BIKE);leaveClub();   // siberia-exits: the camera turns toward the bike he is sent to (it turned to the front door, the wrong way)
@@ -404,6 +489,8 @@ function guestHint(p){
  const S=campaign;
  if(p.y>1)guestHint.inside=1;   // siberia-exits: he has been into the hall (the hint at the street door is for coming back to it)
  if(S.busy||ring)return '';
+ const fv=favNear(p);if(fv)return '<b>'+(S.input.device==='pad'?'A':'E')+'</b>'+fv.label;   // fun-favours
+ const fh=!outbound||!globalThis.Sign13Favours?'':Sign13Favours.hint('siberia',p,{MARCUS:marcus},{outbound});if(fh)return fh;
  const t=nearbyTalk(p);
  if(t){
   const label=t.id==='siberia-theo'&&S.flag('talk.'+t.id)?'Talk to Theo':t.label;
@@ -427,9 +514,10 @@ function campaignTick(p){
  if($('keys').textContent!==keys)$('keys').textContent=keys;
  $('goal').textContent=S.busy?'':(target===BIKE?BIKE.label:outbound?'Way out':GOAL.label)+' \u00b7 '+d.toFixed(0)+' m';
  if(S.busy||p.z>=1)return;
- if(target===BIKE){if(d<.9){state='done';S.goal()}}
- else if(outbound){if(p.y<-9.1)openDoor();if(p.y<CY+.12&&DOOR.a>1.2){state='done';S.goal()}}   // siberia-exits: was at the top of the steps, in front of the shut door
+ if(target===BIKE){if(d<.9)bayOut()}   // transitions (24 Dec): out through the roller door to Gemini's first picture (BAY, above)
+ else if(outbound){if(p.y<OUT.at&&!seeing)outDoor(p)}   // siberia-exits: was the door opening at -9.1 and the step ending in the doorway; transitions (24 Dec): ends at the shut door (outDoor below)
 }
+/*#entry.js*/
 function startCampaign(){
  const S=campaign;if(!S)return;
  S.boot({manual:true,fadeIn:false});S.ui.fade(false,1);
@@ -440,21 +528,28 @@ function startCampaign(){
  if(S.flag('dlg.siberia-door')||S.mission.step().id==='going-home'){[doorman.x,doorman.y]=ASIDE;doorman.h=-1.9}
  if(S.mission.step().id==='going-home'){
   byBikes();bikesReady();state='talk';gather([gemma,marcus,aria,theo_]);
-  marcus.h=-1.9;T.frame(marcus,player);T.snap();S.after(1500,returnVisit);
+  marcus.h=-1.9;T.frame(marcus,player);T.snap();const cs=S.cutscene.begin({label:'going-home'});bayIn(cs);cs.wait(1500).then(bayWait).then(()=>returnVisit(cs)).finally(()=>{const k=cs.skipped;cs.end();seeOut(k)});   // fun-walktalk: then they see him out, talking
  }else if(S.mission.tasksLeft()===0){
   byBikes();bikesReady();leaveClub();
  }else{
   if(!S.flag('dlg.siberia-door')){
-   doorTalk();
+   if(ENTRY.isSide())ENTRY.arrive();else doorTalk();   // fun-entry: in by the bike door (entry.js), or the doorman's check
   }
   S.after(60000,()=>{if(!outbound)S.phone.receiveScript('charlie-did-you-ask')});
  }
 }
-function update(dt){clock+=dt;beat(dt);const p=player;sound(p);DOOR.a+=(DOOR.to*1.75-DOOR.a)*ease(2.6,dt);
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
+function update(dt){clock+=dt;beat(dt);const p=player;sound(p);if(BAY.on)bayTick();DOOR.a+=(DOOR.to*1.75-DOOR.a)*ease(2.6,dt);
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE&&!campaign?.mission.here?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||campaign?.busy)f=r=0;
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||campaign?.busy)f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);
@@ -472,7 +567,7 @@ function update(dt){clock+=dt;beat(dt);const p=player;sound(p);DOOR.a+=(DOOR.to*
  camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);fovK+=((p.v>WALK+.4?1:0)-fovK)*ease(3,dt);
  if(m&&clock-lastLook>1.1)camYaw+=angd(p.h,camYaw)*ease(1.6,dt)*(.5+.5*cos(angd(p.h,camYaw)));
  const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);
- for(const n of npcs){if(n.path){stroll(n,dt);continue}if(n.still){n.v=0;if(n.back!==undefined){if(abs(NPC.turn(n,n.back,dt,{cap:1.8}))<.01)n.back=undefined}if(n.dance!==undefined){if(isW(n))n.idle=BEAT/NPC.beats(BPM_,durOf(n),n.clip==='sway')+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
+ trailStep();for(const n of npcs){if(n.trail){n.trail(n,dt);continue}if(n.path){stroll(n,dt);continue}if(n.still){n.v=0;if(n.back!==undefined){if(abs(NPC.turn(n,n.back,dt,{cap:1.8}))<.01)n.back=undefined}if(n.dance!==undefined){if(isW(n))n.idle=BEAT/NPC.beats(BPM_,durOf(n),n.clip==='sway')+n.dance;n.h=n.h0+.18*sin(BEAT*PI/16+n.dance*3)}continue}const goal=n.dir>0?n.b:n.a,th=n.dir>0?0:PI;
   // motion-npc-clubs: dancers keep to the music by the loop length nearest their clip's own (NPC.beats), men and women alike; the two walkers brake to their ends, turn round
   // there by steps (NPC.turn), and change lane for Eli by steering, moving along their heading, not by sliding sideways
   if(n.wait>0){n.wait-=dt;n.v=0;if(n.wait<1.7)NPC.turn(n,th,dt,{cap:2.2})}
@@ -510,7 +605,7 @@ function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.client
  const floorLight=1-.75*sin(PI*clamp((clock-lightsTouched)/2.5,0,1))**2;
  const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);lamps.forEach((l,i)=>{L.set([...l.p,l.i*(l.bt?floorLight:1)*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))*(1+(l.bt||0)*((1-BEAT%1)**2-.35))],i*4);LC.set(l.c,i*3)});
  const common=pr=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
- common(hallPr);gl.uniform1f(hallPr.u.door,DOOR.a);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
+ common(hallPr);gl.uniform1f(hallPr.u.door,DOOR.a);gl.uniform1f(hallPr.u.roll,ENTRY.roll);const CP=new Float32Array(NC*3).fill(-99);chars.forEach((k,i)=>CP.set([k.x,k.y,k.z],i*3));gl.uniform3fv(hallPr.u.chars,CP);gl.uniform1f(hallPr.u.tm,clock);gl.uniform1f(hallPr.u.bt,BEAT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,decorTex);gl.uniform1i(hallPr.u.decor,0);
  gl.bindVertexArray(hallVao);gl.drawArrays(gl.TRIANGLES,0,opaqueN);const fw=norm(sub(c.at,c.eye));
  common(charPr);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(charPr.u.atlas,0);gl.bindVertexArray(heroVao);
  const put=k=>{setPose(k);const a=PI-k.h,ca=cos(a),sa=sin(a),cr=cos(k.roll),sr=sin(k.roll),cp=cos(k.pit),sp=sin(k.pit);

@@ -1,6 +1,7 @@
 // node routes/road-story.test.cjs
 // Add --drive for continuous runs from the grid through departure.
 // The default tests advance race physics at selected landmarks. No rendering, audio or browser.
+// Left out of the pages' files: music, and going-home's walkout (the walk out of Siberia: it wraps the drawing kit, which is not loaded here).
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(path.join(__dirname,f+'.js'),'utf8');
 const math=read('../racekit/engine').split('function program')[0].slice(read('../racekit/engine').indexOf('const {sin'));
@@ -41,7 +42,7 @@ for(const [folder,id,next] of [['keep-up','keep-up','altair-street'],['aries','a
    const textures={city:true},aniso=false;function standings(){} function soundTick(){} function movie(){} function raceUI(){} function result(){} function parkCard(){} function verdict(){} function silence(){}
    function title(){} function depart(){throw Error("unexpected standalone departure")}
    let leaving=false;
-  `+source.slice(n).filter((_,i)=>files[i+n]!=='music').join('\n')+'\n'+read('../racekit/bike')+'\n'+read('../racekit/race')+`
+  `+source.slice(n).filter((_,i)=>files[i+n]!=='music'&&files[i+n]!=='walkout').join('\n')+'\n'+read('../racekit/bike')+'\n'+read('../racekit/race')+`
    const hashArg={m:'friday'};
    if(typeof setupRoute==='function'&&RT.mode!=='cruise')setupRoute();
    if(typeof hooks==='function')hooks();

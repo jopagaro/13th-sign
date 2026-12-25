@@ -1,4 +1,133 @@
-<!doctype html><html lang="en"><head><script>/* The 13th Sign · the first thing a page does when another page has just handed over to it (#...j=<step>...).
+<!doctype html><html lang="en"><head><script>/* The 13th Sign · preload13: a page opened ahead of time, under the scene being played, so the next place is ready when the player gets there.
+ * The builders put this file at the very top of every packed page, with ../systems/held.js, before the megabytes of data.
+ *
+ * The page being played asks for it (Sign13.join.ahead, ../systems/sign13.js) once its last step on that page has begun; the Mac app
+ * (../mac-demo/main.swift) opens the next page in a second view under the first, with &pre=1 in its address. Here that page:
+ *   - loads, builds its world and draws its first frames as usual (the shaders compile, the textures go up), unseen;
+ *   - writes nothing to the save meanwhile (the scene being played owns it): its writes go to a shadow copy that is thrown away;
+ *   - then stops its own time ("parks"): frame callbacks, timers, performance.now(), its sounds and videos stand still, so its story waits
+ *     exactly where it was and the view costs no frames while the player plays on;
+ *   - when the player reaches the join, the app wakes it: S13PRE.wake(url). Sign13 merges the save as it now is (the race result, the
+ *     last choice) into the page's own (Sign13.join.woke), time runs on from where it stood, and the page's first picture is already drawn,
+ *     so the app swaps the two views at once.
+ * A page that is never woken is simply closed. Without &pre=1 nothing here runs. */
+(function () {
+  'use strict';
+  var mark = /([#&])pre=1(?=&|$)/, again = false;
+  // the same page reloading itself while still unwoken (within 2 minutes) stays opened ahead
+  try { var was = (sessionStorage.getItem('s13.pre') || '').split('|'); again = was[0] === location.pathname && Date.now() - (+was[1] || 0) < 120000; } catch (e) { again = false; }
+  if (!mark.test(location.hash) && !again) return;
+  try { sessionStorage.setItem('s13.pre', location.pathname + '|' + Date.now()); } catch (e) { /* blocked */ }
+  try { history.replaceState(history.state, '', location.hash.replace(/([#&])pre=1(&|$)/, function (x, a, b) { return b ? a : ''; }) || '#'); } catch (e) { /* keep it */ }
+
+  var W = window, perf = W.performance, pnow = perf.now.bind(perf);
+  var P = W.S13PRE = { on: true, parked: false, woken: false, parkedAt: 0, off: 0, readyAt: 0, t0: pnow(), url: null, why: '' };
+  var post = function (m) {
+    try { if (W.webkit && W.webkit.messageHandlers && W.webkit.messageHandlers.join) { W.webkit.messageHandlers.join.postMessage(m); return; } } catch (e) { /* no app */ }
+    try { if (W.parent && W.parent !== W) W.parent.postMessage({ s13: m }, '*'); } catch (e) { /* no frame host */ }
+  };
+
+  // ---- the page's own time: stands still while parked
+  var now = function () { return (P.parked ? P.parkedAt : pnow()) - P.off; };
+  try { perf.now = now; } catch (e) { /* read-only: frames still stand still */ }
+
+  // ---- its frames before it parks: at most P.fps a second (the scene being played keeps the graphics chip; this page only needs a few
+  // frames to build and show its first picture). P.fps 0: every frame, as a page that is not opened ahead
+  P.fps = 8; try { var f_ = W.localStorage && W.localStorage.getItem('s13.prefps'); if (f_ != null && f_ !== '') P.fps = +f_; } catch (e) { /* default */ }
+  P.marks = { start: Date.now() };
+  var raf = W.requestAnimationFrame.bind(W), caf = W.cancelAnimationFrame.bind(W), frames = [], live = {}, fseq = 0, gate = [], gated = 0, lastT = -1e9;
+  var slow = function () { return !P.woken && P.fps > 0; };
+  function pump(t) {
+    gated = 0;
+    if (P.parked) { Array.prototype.push.apply(frames, gate.splice(0)); return; }
+    if (slow() && pnow() - lastT < 1000 / P.fps - 4) { gated = raf(pump); return; }
+    lastT = pnow(); if (!P.marks.frame) P.marks.frame = Date.now();
+    gate.splice(0).forEach(function (f) { f[1](t - P.off); });
+  }
+  W.requestAnimationFrame = function (cb) {
+    var id = ++fseq;
+    if (P.parked) { frames.push([id, cb]); return id; }
+    if (slow()) { gate.push([id, cb]); if (!gated) gated = raf(pump); return id; }
+    live[id] = raf(function (t) { delete live[id]; if (P.parked) { frames.push([id, cb]); return; } cb(t - P.off); });
+    return id;
+  };
+  W.cancelAnimationFrame = function (id) {
+    if (live[id]) { caf(live[id]); delete live[id]; }
+    for (var i = 0; i < frames.length; i++) if (frames[i][0] === id) { frames.splice(i, 1); break; }
+    for (var j = 0; j < gate.length; j++) if (gate[j][0] === id) { gate.splice(j, 1); break; }
+  };
+
+  var sto = W.setTimeout.bind(W), cto = W.clearTimeout.bind(W), timers = {}, held = [], tseq = 0;
+  function arm(t) { t.h = sto(function () { fire(t); }, Math.max(0, t.due - now())); }
+  function fire(t) {
+    if (!timers[t.id]) return;
+    if (P.parked) { held.push(t); return; }
+    if (now() < t.due - 1) { arm(t); return; }
+    if (t.every) { t.due = Math.max(t.due + t.every, now() + 4); arm(t); } else delete timers[t.id];
+    t.fn.apply(W, t.args);
+  }
+  function timer(fn, ms, args, every) {
+    if (typeof fn !== 'function') { var code = String(fn); fn = function () { (0, eval)(code); }; }
+    ms = Math.max(0, +ms || 0);
+    var t = { id: ++tseq, fn: fn, args: args, due: now() + ms, every: every ? Math.max(4, ms) : 0, h: 0 };
+    timers[t.id] = t; arm(t); return t.id;
+  }
+  W.setTimeout = function (fn, ms) { return timer(fn, ms, Array.prototype.slice.call(arguments, 2), false); };
+  W.setInterval = function (fn, ms) { return timer(fn, ms, Array.prototype.slice.call(arguments, 2), true); };
+  W.clearTimeout = W.clearInterval = function (id) { var t = timers[id]; if (t) { cto(t.h); delete timers[id]; } };
+
+  // ---- sounds and videos
+  var contexts = [];
+  ['AudioContext', 'webkitAudioContext'].forEach(function (k) {
+    var A = W[k]; if (!A || typeof Proxy !== 'function') return;
+    try { W[k] = new Proxy(A, { construct: function (T, a, nt) { var c = Reflect.construct(T, a, nt); contexts.push(c); return c; } }); } catch (e) { /* leave it */ }
+  });
+  var stopped = [];
+
+  // ---- the save belongs to the scene being played until this page is woken
+  var LS = null, shadow = {}; try { LS = W.localStorage; } catch (e) { LS = null; }
+  if (LS && W.Storage) {
+    var sp = W.Storage.prototype, gi = sp.getItem, si = sp.setItem, ri = sp.removeItem;
+    sp.setItem = function (k, v) { if (this === LS && !P.woken) { shadow[k] = String(v); return; } return si.call(this, k, v); };
+    sp.getItem = function (k) { if (this === LS && !P.woken && Object.prototype.hasOwnProperty.call(shadow, k)) return shadow[k]; return gi.call(this, k); };
+    sp.removeItem = function (k) { if (this === LS && !P.woken) { shadow[k] = null; return; } return ri.call(this, k); };
+  }
+
+  /** Stop the page's time (Sign13.join calls this when the page would let its first picture go; a watchdog below otherwise). */
+  P.park = function (why) {
+    if (P.parked || P.woken) return;
+    P.parked = true; P.parkedAt = pnow(); P.why = why || ''; P.marks.parked = Date.now();
+    contexts.forEach(function (c) { try { if (c.state === 'running') { c.suspend(); c.__s13 = 1; } } catch (e) { /* closed */ } });
+    stopped = Array.prototype.filter.call(document.querySelectorAll('video,audio'), function (v) { return !v.paused; });
+    stopped.forEach(function (v) { try { v.pause(); } catch (e) { /* gone */ } });
+    post({ parked: 1, ms: Math.round(pnow() - P.t0) });
+  };
+  /** The player is at the join: the save as it is now comes in, and time runs on from where it stood. */
+  P.wake = function (url) {
+    if (P.woken) return; P.woken = true; P.url = url || null; shadow = {}; P.marks.woken = Date.now();
+    try { sessionStorage.removeItem('s13.pre'); } catch (e) { /* blocked */ }
+    var was = P.parked;
+    try { W.dispatchEvent(new CustomEvent('s13:wake', { detail: { url: url || null, parked: was } })); } catch (e) { /* old browser */ }
+    if (was) {
+      P.off += pnow() - P.parkedAt; P.parked = false;
+      frames.splice(0).forEach(function (f) { live[f[0]] = raf(function (t) { delete live[f[0]]; f[1](t - P.off); }); });
+      held.splice(0).forEach(function (t) { if (timers[t.id]) arm(t); });
+      contexts.forEach(function (c) { if (c.__s13) { c.__s13 = 0; try { c.resume(); } catch (e) { /* closed */ } } });
+      stopped.splice(0).forEach(function (v) { try { v.play(); } catch (e) { /* needs a gesture */ } });
+    }
+    post({ woke: 1 });
+    return was;
+  };
+  // the frame host (a browser shell) wakes it by message
+  W.addEventListener('message', function (e) { var d = e.data && e.data.s13wake; if (d) P.wake(typeof d === 'string' ? d : null); });
+  // a page whose join never lets go by itself still parks: 6 s after it says it is ready
+  var dog = sto(function watch() {
+    if (P.parked || P.woken) return;
+    if (W.ready === true) { if (!P.readyAt) { P.readyAt = pnow(); P.marks.ready = Date.now(); } else if (pnow() - P.readyAt > 6000) { P.park('watchdog'); return; } }
+    dog = sto(watch, 250);
+  }, 250);
+})();
+</script><script>/* The 13th Sign · the first thing a page does when another page has just handed over to it (#...j=<step>...).
  * The builders put this file at the very top of every packed page, before the megabytes of data, so it runs at once.
  *
  * The page we came from left its last picture in sessionStorage (Sign13.join, ../systems/sign13.js). It is shown here over everything,
@@ -6,13 +135,16 @@
  * animation, so it keeps moving even while this page is busy loading); a bigger push enlarged it into a blur. If the wait is long, the
  * picture settles a little darker, a deliberate held frame. When this page draws its own real pictures, Sign13 lets them come up through
  * it in 0.3 s: no black between the two places.
- * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades. */
+ * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades.
+ * transitions (24 Dec): in the app the next page is usually opened ahead of time and already drawn (../systems/preload13.js, inlined just
+ * before this file); then the swap is a few frames and nothing here is seen. */
 (function () {
   'use strict';
   var m = /[#&]j=([^&]*)/.exec(location.hash); if (!m) return;
   var d = null, page = '';
   try { page = decodeURIComponent(location.pathname.split('/').pop()); } catch (e) { /* keep '' */ }
-  try { d = JSON.parse(sessionStorage.getItem('s13.held') || 'null'); sessionStorage.removeItem('s13.held'); } catch (e) { d = null; }
+  // a page opened ahead (../systems/preload13.js) never takes a picture meant for another page load: the app swaps the live views
+  if (!window.S13PRE) try { d = JSON.parse(sessionStorage.getItem('s13.held') || 'null'); sessionStorage.removeItem('s13.held'); } catch (e) { d = null; }
   if (d && (d.to !== page || !(Date.now() - d.at < 60000))) d = null;
   var css = document.createElement('style');
   css.textContent = '#s13-held{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;opacity:1}' +
@@ -857,6 +989,22 @@ function roadFX(t,F){
  gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)
 }
 
+// ---------- racekit: free drive, rematch and time trial (racing, 24 Dec 2026) ----------
+// pack.py puts this right after engine.js, before the road's own files, so systems/races13.js (economy: the last of a road's files) can
+// call it. RACE_MODES.<mode>(ROUTE) changes a road's ROUTE in place for that mode and marks it (ROUTE.__mode). race.js does the same by
+// itself when the address says #play=free|rematch|trial and nothing has done it yet. On a story page these run without the story (no m=).
+//  free     the page's road with traffic, no clock, nobody to race and nowhere to be: it ends when the car stops at the end of the road
+//  rematch  the race as it was, the same rivals at their own skill and a touch sharper (they remember it), no story talk
+//  trial    the road alone against the clock: the limit is the par time (a clean run at the full limits, race.js AIK.par) x 1.15;
+//           RT.par is set for the medals (economy: par x1, x1.07, x1.15)
+var RACE_MODES={
+ free(R){if(!R||R.__mode)return R;R.__mode='free';
+  Object.assign(R,{mode:'cruise',free:true,opponents:[],flyby:0,intro:false,stop:undefined,dest:'The end of the road',winText:'End of the road',music:.42,
+   park:{x:[-30,30]},traffic:R.traffic||.45});return R},
+ rematch(R){if(!R||R.__mode)return R;R.__mode='rematch';R.rematch=true;if(typeof window==='object')window.RACE_AI_SCALE=1.02;return R},
+ trial(R){if(!R||R.__mode)return R;R.__mode='trial';Object.assign(R,{mode:'timetrial',opponents:[],bonus:0,parLimit:true,limit:R.limit||0,intro:false});return R}};
+if(typeof window==='object')window.RACE_MODES=RACE_MODES;
+
 /* The 13th Sign · game-systems layer
  * Mission manager, scene transitions, dialogue, phone/SMS, save/load and shared input.
  * Plain ES2020, no dependencies, no modules. Exposes window.Sign13. CSS is injected by this file.
@@ -1122,7 +1270,7 @@ function roadFX(t,F){
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
-    J.frame();
+    J.frame(); J.aheadTick();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -1247,6 +1395,7 @@ function roadFX(t,F){
       S.save();
     } else syncHash();
     ui.objective(true);
+    J.aheadFor = null; J.calmSince = 0;   // transitions: the preload of the next page is worked out again for this step (J.aheadTick)
     emit('step', s, { first });
     if (!S.manual && typeof s.onEnter === 'function') { try { s.onEnter(S, { first }); } catch (err) { report(err); } }
   }
@@ -1257,7 +1406,7 @@ function roadFX(t,F){
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
     if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
-      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs', 'blend'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
       emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
@@ -1303,6 +1452,72 @@ function roadFX(t,F){
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
     MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    // transitions (24 Dec): the next page is opened ahead of time under this one (../systems/preload13.js, ../mac-demo/main.swift)
+    //   Sign13.join.ahead()     ask the app for the next page now (it is asked by itself AHEAD_MS after this page's last step begins, or for a
+    //                           race step during its fly-by). A step may say preload: false (never) or 'end' (once its race is over:
+    //                           Sign13.join.raceOver(), called by the kit at the flag)
+    //   Sign13.join.blend       seconds the app blends the two pictures over at the swap (step data join.blend; 0.3 if absent)
+    //   Sign13.join.hold()      this page's last picture over it and its frame loop stopped (the app asks for it if the next page is not ready)
+    //   Sign13.join.woke(url)   on the page that was opened ahead: the save as the played page left it is merged in (its own changes kept)
+    blend: null, preloaded: null, aheadFor: null, calmSince: 0, raceDone: false, AHEAD_MS: 2500, AHEAD_MAX: 15000, preBase: null, parkAsked: false,
+    /** The step after this one, if it is played on another page and nothing is skipped between: the page to open ahead. */
+    after() {
+      const cur = M.step(); if (!cur || !M.here) return null;
+      const a = M.steps(); let i = a.indexOf(cur) + 1;
+      while (a[i] && skips(a[i])) { if (!a[i].off) return null; i++; }   // a todo step between: that goes by a fade, not a join
+      const nxt = a[i]; return nxt && !pageIs(nxt) ? { cur, nxt } : null;
+    },
+    ahead(url) {
+      if (J.preloaded || !J.on || !doc) return false;
+      const app = J.app(), w = url ? null : J.after(); if (!app || !(url || w) || root.sign13Preload !== true) return false;   // only an app that knows how (main.swift sets the flag)
+      J.preloaded = new root.URL(url ? J.marked(url) : travelUrl(w.nxt, w.cur.id), root.location.href).href;
+      try { app.postMessage({ preload: J.preloaded }); } catch (err) { report(err); }
+      emit('preload', w.nxt);
+      return true;
+    },
+    raceOver() { J.raceDone = true; },
+    /** An address with j= in its hash (held.js shows the held picture only on such a page). */
+    marked(url, from) { const i = url.indexOf('#'), tag = 'j=' + encodeURIComponent(from || 'menu'); return i < 0 ? url + '#' + tag : /[#&]j=/.test(url) ? url : url.slice(0, i + 1) + tag + '&' + url.slice(i + 1); },
+    /** On to any page without black, outside the mission's own steps (economy's rematches from the phone, a free-time trip): the same join as a
+     *  step's. Call Sign13.join.ahead(url) first, as early as the choice is known, and the app opens that page ahead. Returns the promise of J.go. */
+    travel(url, from) { if (transition) return pending; transition = true; pending = J.go(J.marked(url, from)).catch(report); return pending; },
+    aheadTick() {
+      if (J.preloaded || !J.on || !doc || transition || root.ready !== true) return;
+      const P = root.S13PRE; if (P && P.on && !P.woken) return;                  // opened ahead itself: it asks once it is the one played
+      if (J.arriving && !J.released) return;
+      const cur = M.step(); if (!cur || !M.here || cur.preload === false) return;
+      const now = root.performance.now(); if (!J.calmSince) { J.calmSince = now; return; }
+      if (now - J.calmSince < J.AHEAD_MS) return;
+      // the next page's load costs the played scene frames (WebKit, 24 Dec: up to ~250 ms, for the 7-12 s it takes), so it starts while the player
+      // only watches or listens (a cutscene, a race's fly-by, a conversation) if one comes within AHEAD_MAX; then anyway
+      if (!(Cut.active || Dlg.active) && now - J.calmSince < J.AHEAD_MAX) return;
+      if (cur.preload === 'end' && !J.raceDone) return;                          // a step that wants it only once its race is over
+      if (J.aheadFor === cur.id) return; J.aheadFor = cur.id;                    // worked out once a step
+      if (J.app()) J.ahead();
+    },
+    /** The save as the played page left it (the newer of localStorage and the address the app was asked to go to), merged into this page's own:
+     *  what this page changed since it loaded is kept, everything else comes from the played page. */
+    woke(url) {
+      try {
+        const base = J.preBase; let theirs = parseBlob(lsRead());
+        const sv = url && /[#&]sv=([^&]*)/.exec(url); if (sv) { try { const b = parseBlob(b64d(safeDecode(sv[1]))); if (b && (!theirs || b.t > theirs.t)) theirs = b; } catch (err) { /* keep localStorage */ } }
+        if (base && theirs) {
+          const mine = st, out = JSON.parse(JSON.stringify(theirs)), same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+          ['flags', 'tasks'].forEach(k => { const b = base[k] || {}, m = mine[k] || {}; out[k] = out[k] || {};
+            Object.keys(m).forEach(n => { if (!same(m[n], b[n])) out[k][n] = m[n]; });
+            Object.keys(b).forEach(n => { if (!(n in m) && same(out[k][n], b[n])) delete out[k][n]; }); });
+          out.sms = out.sms || []; (mine.sms || []).slice((base.sms || []).length).forEach(x => { if (!out.sms.some(y => same(y, x))) out.sms.push(x); });
+          ['mission', 'step', 'entered', 'finished', 'loc'].forEach(k => { out[k] = mine[k]; });
+          ['outfit', 'vehicle'].forEach(k => { if (mine[k] !== base[k]) out[k] = mine[k]; });
+          out.clock = Math.max(theirs.clock || 0, mine.clock || 0);
+          ['done', 'skipped'].forEach(k => { out[k] = (theirs[k] || []).concat((mine[k] || []).filter(x => (theirs[k] || []).indexOf(x) < 0)); });
+          out.rev = Math.max(theirs.rev || 0, mine.rev || 0);
+          st = Object.assign(fresh(), out); M._obj = null; S.save(); emit('load'); ui.refresh();
+        }
+      } catch (err) { report(err); }
+      J.preBase = null; emit('wake');
+      if (J.parkAsked) { J.parkAsked = false; J.release(); }
+    },
     /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
     whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
     /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
@@ -1366,10 +1581,26 @@ function roadFX(t,F){
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
+        const abs = new root.URL(url, root.location.href).href, msg = { go: abs, blend: J.blend == null ? 0.3 : +J.blend };
+        // transitions: the next page was opened ahead (J.ahead): the app is told at once and wakes it, and this page holds its last picture
+        // meanwhile (the swap is a few frames later). Left drawing, a race page paused itself as the other view woke (its blur), and that showed
+        if (J.preloaded && J.preloaded.split('#')[0] === abs.split('#')[0]) { try { app.postMessage(msg); } catch (err) { report(err); } return J.hold(); }
+        return J.hold().then(() => app.postMessage(msg));
+      }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
+      return J.grab().then(img => {
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
+      });
+    },
+    /** The app is about to show the next page: this page's last picture is held over it and the scene stops drawing. */
+    hold() {
+      if (J.holding) return J.holding;
+      {
         // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
         // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
-        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
-        return J.grab(2560, 0.95).then(img => {
+        const go = () => 0, f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return (J.holding = J.grab(2560, 0.95).then(img => {
           try {
             const main = J.canvases()[0];
             if (img && main) {
@@ -1387,17 +1618,13 @@ function roadFX(t,F){
             go();
             const host = doc.getElementById('stage') || doc.querySelector('body > main');
             if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
-          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
-        });
+          } catch (err) { report(err); }
+        }));
       }
-      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
-      return J.grab().then(img => {
-        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
-        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
-      });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
+      const PRE = root.S13PRE; if (PRE && PRE.on && !PRE.woken) { if (!J.parkAsked) { J.parkAsked = true; PRE.park('ready'); } return; }   // opened ahead: wait, drawn and still
       const H = root.S13HELD; if (J.released) return; J.released = true;
       J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
       if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
@@ -1411,9 +1638,10 @@ function roadFX(t,F){
       if (!J.arriving || J.released || J.wait || root.ready !== true) return;
       const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
       if (!J.readyAt) J.readyAt = now;
-      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      const PRE = root.S13PRE, slow = PRE && PRE.on && !PRE.woken && PRE.fps > 0;   // transitions: opened ahead, its frames come a few a second (preload13 P.fps)
+      J.frames++; J.calm = dt < (slow ? 1000 / PRE.fps + 60 : 60) ? J.calm + 1 : 0;
       if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
-      if (J.calm >= 3 && !J.watching) J.watch();
+      if ((J.calm >= 3 || slow) && !J.watching) J.watch();   // opened ahead: its frames are few and slow on purpose, so look for its picture at once
     },
     /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
     lit() {
@@ -1481,6 +1709,7 @@ function roadFX(t,F){
     if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
     if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
+    if (root.S13PRE && root.S13PRE.on && !root.S13PRE.woken) J.preBase = JSON.parse(JSON.stringify(st));   // opened ahead: the save as it was then (J.woke)
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
     const ended = h.end && ((DATA.missionMeta || {})[h.end] || {}).end;
@@ -1509,7 +1738,10 @@ function roadFX(t,F){
     return S;
   };
 
-  Object.defineProperty(S, 'busy', { get() { return Dlg.active || P.isOpen || transition || holding; } });
+  // activities (24 Dec): S.hold(key, on) keeps busy true while a page overlay (a class, systems/minigames/kit.js) has the screen
+  const holds = new Set();
+  S.hold = (key, on) => { if (on === false) holds.delete(key); else holds.add(key); };
+  Object.defineProperty(S, 'busy', { get() { return Dlg.active && !Dlg.walking || P.isOpen || transition || holding || holds.size > 0; } });
   Object.defineProperty(S, 'transitioning', { get() { return transition; } });
 
   // ---------------------------------------------------------------- dialogue
@@ -1550,7 +1782,7 @@ function roadFX(t,F){
       else if (this.state === 'typing') {
         let n = this.shown; while (n < this.cost.length && this.cost[n] <= this.t) n++;
         this.shown = n; if (n >= L.text.length) { this.state = 'wait'; this.t = 0; }
-      } else if (this.state === 'wait') { if (L.auto != null && this.t >= L.auto) this.next(); }
+      } else if (this.state === 'wait') { const auto = L.auto != null ? L.auto : this.opts.walk ? 700 + 32 * L.text.length : null; if (auto != null && this.t >= auto) this.next(); }   // fun-walktalk: a walked line goes on by itself
     },
     /** Player pressed the advance button. */
     advance() {
@@ -1575,17 +1807,19 @@ function roadFX(t,F){
   const Dlg = S.dialogue = {
     runner: null, current: null,
     get active() { return !!Dlg.runner; },
+    /** fun-walktalk: a walk-and-talk is playing (play(id, { walk: true, hold })): the player keeps control, Sign13.busy stays false. ../systems/walktalk.js */
+    get walking() { return !!(Dlg.runner && Dlg.current && Dlg.current.opts.walk); },
     /** Play a script (an id in Sign13Data.dialogue, or an array of lines). Returns a Promise resolved with
      *  { skipped } when it ends. opts: { onLine(who, line, index, info), onEnd(skipped), letterbox, cps } */
     play(src, opts) {
       const id = typeof src === 'string' ? src : null;
       const script = id ? DATA.dialogue[id] : src;
       if (!Array.isArray(script)) throw new Error('Sign13: unknown dialogue "' + src + '"');
-      return new Promise(resolve => { dlgQueue.push({ id, script, opts: opts || {}, resolve }); if (!Dlg.runner) nextDialogue(); });
+      return new Promise(resolve => { dlgQueue.push({ id, script: opts && opts.walk ? script.slice() : script, opts: opts || {}, resolve }); if (!Dlg.runner) nextDialogue(); });
     },
     advance() { if (Dlg.runner) { const was = Dlg.runner.state; Dlg.runner.advance(); if (was === 'wait') sfx('next'); } },
     skip() { if (Dlg.runner) Dlg.runner.skip(); },
-    update(dt) { if (Dlg.runner) { const before = Dlg.runner.shown; Dlg.runner.update(dt); if (Dlg.runner && Dlg.runner.shown > before && Dlg.runner.state !== 'wait' && (Dlg.runner.shown & 1)) sfx('type'); } },
+    update(dt) { if (Dlg.walking && Dlg.runner.state !== 'typing' && (P.isOpen || Dlg.current.opts.hold && Dlg.current.opts.hold())) return; if (Dlg.runner) { const before = Dlg.runner.shown; Dlg.runner.update(dt); if (Dlg.runner && Dlg.runner.shown > before && Dlg.runner.state !== 'wait' && (Dlg.runner.shown & 1)) sfx('type'); } },
     /** Colour used for a speaker's name plate. */
     color(who) { const sp = DATA.speakers[who]; return (sp && sp.color) || SPEAKER_DEFAULTS[who] || '#c9a24a'; }
   };
@@ -1594,9 +1828,9 @@ function roadFX(t,F){
     Dlg.current = job;
     const o = job.opts;
     const step = M.step();
-    job.letterbox = o.letterbox !== undefined ? !!o.letterbox : !!(step && M.here && step.mode === 'cine');
+    job.letterbox = o.walk ? false : o.letterbox !== undefined ? !!o.letterbox : !!(step && M.here && step.mode === 'cine');
     Dlg.runner = new DialogueRunner(job.script, {
-      cps: o.cps,
+      cps: o.cps, walk: !!o.walk,
       onLine(who, line, i, info) { emit('line', who, line, i, info); if (o.onLine) o.onLine(who, line, i, info); },
       onEnd(skipped) {
         if (job.id) { st.flags['dlg.' + job.id] = 1; S.save(); }
@@ -1610,13 +1844,87 @@ function roadFX(t,F){
     emit('dialogue:start', job.id);
     ui.mount(); startLoop();
     Dlg.runner.start();
+    if (Cut.skipping && Dlg.runner && Dlg.current === job) Dlg.runner.skip();   // a conversation that starts inside a skipped cutscene is skipped too
     ui.dialogue();
   }
+
+  // ---------------------------------------------------------------- cutscenes (skippable scripted beats)
+  /** A cutscene is any stretch the player only watches: a camera move, a walk-on, a car pulling up, a scripted
+   *  beat between lines. While one is open a single tap of Esc / X / pad Start or B skips it:
+   *    - its `skip` callback runs once (the page puts everything at its END state there: flags, step, people,
+   *      camera handed back, objective),
+   *    - the dialogue on screen ends through Dlg.skip() (cue lines still fire, flagged skipped), and every
+   *      dialogue that starts before end() is skipped too,
+   *    - handle.wait(ms) and handle.guard(promise) resolve at once, so an async script runs straight to its end.
+   *  Usage:
+   *    const cs = Sign13.cutscene.begin({ label: 'walk-on', skip() { snapToEnd(); } });
+   *    await cs.wait(1200); if (!cs.skipped) await walk(...); ...; cs.end();
+   *  or  await Sign13.cutscene.run(async cs => { ...; await cs.wait(800); ... }, () => snapToEnd(), { label });
+   *  Nested cutscenes are allowed; a skip skips them all. */
+  const cutStack = [];
+  const cutWaits = [];        // resolvers of open waits, flushed by any skip
+  function cutWait(ms) {
+    if (Cut.skipping) return Promise.resolve(false);
+    return new Promise(res => {
+      let done = false; const fin = full => { if (done) return; done = true; const i = cutWaits.indexOf(early); if (i >= 0) cutWaits.splice(i, 1); res(full); };
+      const early = () => fin(false); cutWaits.push(early); S.after(ms || 0, () => fin(true));
+    });
+  }
+  function cutEnd(h) { if (h.ended) return; h.ended = true; const i = cutStack.indexOf(h); if (i >= 0) cutStack.splice(i, 1); emit('cutscene:end', h.label, h.skipped); ui.skipHint(); ui.phone(); }
+  const Cut = S.cutscene = {
+    get active() { return cutStack.length > 0; },
+    /** True while a skipped cutscene is still winding down (before its end()). */
+    get skipping() { return cutStack.some(h => h.skipped); },
+    get current() { return cutStack[cutStack.length - 1] || null; },
+    /** Open a cutscene. opts: { skip: fn, label, skippable (default true) }. Returns its handle. */
+    begin(opts) {
+      opts = typeof opts === 'function' ? { skip: opts } : opts || {};
+      const waits = [];       // guard() races
+      const h = {
+        label: opts.label || 'cutscene', skipped: false, ended: false, skippable: opts.skippable !== false,
+        /** Skip this cutscene (and its dialogue). Returns true when it did something. */
+        skip() {
+          if (h.skipped || h.ended || !h.skippable) return false;
+          h.skipped = true; emit('cutscene:skip', h.label);              // pages snap their walks and camera moves here, before the script goes on
+          if (Dlg.runner) Dlg.skip();
+          waits.splice(0).forEach(r => r()); cutWaits.splice(0).forEach(r => r());
+          if (opts.skip) { try { opts.skip(h); } catch (err) { report(err); } }   // all of these run before the script's next line (that is a microtask later)
+          ui.skipHint();
+          return true;
+        },
+        /** A pause that ends early when the cutscene is skipped. Resolves true when it ran its full length. */
+        wait(ms) { return h.skipped ? Promise.resolve(false) : cutWait(ms); },
+        /** Race any promise (a walk, a camera tween) against the skip. Resolves with its value, or undefined on skip. */
+        guard(p) { if (h.skipped || h.ended) return Promise.resolve(undefined); return Promise.race([p, new Promise(res => waits.push(() => res(undefined)))]); },
+        end() { cutEnd(h); }
+      };
+      cutStack.push(h); emit('cutscene:begin', h.label); ui.mount(); ui.skipHint(); ui.phone(); startLoop();
+      return h;
+    },
+    /** Run an async script as a cutscene: fn(handle) is awaited, onSkip runs once on a skip, end() is automatic. */
+    async run(fn, onSkip, opts) {
+      const h = Cut.begin(Object.assign({}, opts || {}, { skip: onSkip }));
+      try { return await fn(h); } finally { h.end(); }
+    },
+    /** Skip whatever is skippable now: every open cutscene, else the conversation on screen. True when consumed. */
+    skip() {
+      let any = false;
+      for (let i = cutStack.length - 1; i >= 0; i--) if (cutStack[i] && cutStack[i].skip()) any = true;
+      if (!any && Dlg.runner) { Dlg.skip(); any = true; }
+      return any;
+    },
+    /** A pause in game-loop time (Sign13.after) that resolves at once while a cutscene is skipped, or when one is.
+     *  Resolves true when it ran its full length. Use it for the waits inside a scripted sequence. */
+    wait(ms) { return cutWait(ms); },
+    /** Close every open cutscene (a page reset). */
+    clear() { cutStack.slice().forEach(cutEnd); }
+  };
 
   // ---------------------------------------------------------------- phone model
   let running = {};
   const P = S.phone = {
     isOpen: false, enabled: true, stack: [], picker: null, peekUntil: 0, lastFrom: null,
+    screens: {},             // add-on screens (systems/signs.js): screens[name] = (lcd, sc) => draws it; lcd = { g, rect, text, glyphs, titleBar, softKeys, wrap, clip, textW, COL, LW, LH }. Extra menu rows: wrap P.items.
     contact(id) { return DATA.contacts.find(c => c.id === id) || { id, name: id.charAt(0).toUpperCase() + id.slice(1) }; },
     /** A text arrives. `from` is a contact id. opts: { thread, silent } */
     receive(from, text, opts) {
@@ -1766,7 +2074,9 @@ function roadFX(t,F){
     Backspace: 'back', Escape: 'back', KeyQ: 'back', KeyX: 'skip'
   };
   const PAD = { 0: 'advance', 1: 'back', 3: 'phone', 9: 'skip', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
-  const HOLD_MS = 550;
+  const HOLD_MS = 550;      // kept for pages that read it; a single tap of a skip key now skips (SKIP_KEYS / SKIP_PAD)
+  const SKIP_KEYS = { Escape: 1, KeyX: 1 };          // tap to skip a cutscene or the whole conversation
+  const SKIP_PAD = { 1: 1, 9: 1 };                   // pad B and Start
   const inputListeners = {};
   const input = S.input = {
     device: 'keys',          // 'keys' or 'pad': which one was used last (the hints follow it)
@@ -1777,28 +2087,31 @@ function roadFX(t,F){
     inject(action) { return route(action, 'inject'); },
     clearHold() { input.hold = 0; input.holding = false; },
     poll(dt) {
-      if (input.holding && Dlg.active) { input.hold += dt; if (input.hold >= HOLD_MS) { input.clearHold(); Dlg.skip(); } } else if (!input.holding) input.hold = 0;
+      input.hold = 0;
       const nav = root.navigator; if (!nav || !nav.getGamepads) return;
       let g = null; try { const pads = nav.getGamepads(); for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; break; } } catch (err) { return; }
       if (!g) return;
-      let padHold = false;
       for (const b in PAD) {
         const down = !!(g.buttons[b] && g.buttons[b].pressed); const was = !!input.padPrev[b]; input.padPrev[b] = down;
-        if (down && !was) { input.device = 'pad'; input.gestured = true; route(PAD[b], 'pad'); }
-        if (down && (PAD[b] === 'back' || PAD[b] === 'skip')) padHold = true;
+        if (down && !was) { input.device = 'pad'; input.gestured = true; if (!(SKIP_PAD[b] && !P.isOpen && (Cut.active || Dlg.active) && Cut.skip())) route(PAD[b], 'pad'); }
       }
       const sy = g.axes && Math.abs(g.axes[1]) > 0.6 ? Math.sign(g.axes[1]) : 0;
       if (sy !== input.stickPrev) { input.stickPrev = sy; if (sy && P.isOpen) route(sy < 0 ? 'up' : 'down', 'pad'); }
-      if (input.device === 'pad') input.holding = padHold && Dlg.active;
     }
   };
   // Returns true when Sign13 consumed the action (the scene must not also act on it).
   function route(action, src) {
     if (!action) return false;
     if (transition) return true;
-    if (Dlg.active) {
+    if (Cut.active && !P.isOpen && (action === 'skip' || action === 'back')) {   // an open phone keeps its own back key
+          // a cutscene takes the skip keys (keys: only Esc and X, see onKeyDown)
+      if (src !== 'keys') Cut.skip();
+      return true;
+    }
+    if (Dlg.walking && (action === 'skip' || action === 'back' && src !== 'keys')) { Dlg.skip(); return true; }   // fun-walktalk
+    if (Dlg.active && !Dlg.walking) {
       if (action === 'advance') Dlg.advance();
-      else if ((action === 'skip' || action === 'back') && src === 'inject') Dlg.skip();
+      else if (action === 'skip' || action === 'back' && src !== 'keys') Dlg.skip();    // keys: only Esc and X skip (see onKeyDown), not Q or Backspace
       return true;
     }
     if (P.isOpen) {
@@ -1818,13 +2131,17 @@ function roadFX(t,F){
     const action = KEYS[e.code]; if (!action) return;
     input.gestured = true; input.device = 'keys';
     const wasBusy = S.busy;
-    if (e.repeat) { if (wasBusy || e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); } return; }
-    if (Dlg.active && (action === 'skip' || action === 'back')) { input.holding = true; input.holdKey = e.code; }
+    if (e.repeat) { if (wasBusy || e.code === 'Tab' || input.skipKey === e.code) { e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    if (SKIP_KEYS[e.code] && !P.isOpen && (Cut.active || Dlg.active)) {   // one tap skips: the cutscene (and its lines), or the whole conversation
+      input.skipKey = e.code; Cut.skip(); e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    if (Dlg.walking && !Cut.active && (e.code === 'Enter' || e.code === 'NumpadEnter')) { Dlg.advance(); e.preventDefault(); e.stopImmediatePropagation(); return; }   // fun-walktalk: E, Space, WASD stay the scene's
     const used = route(action, 'keys');
     // While a dialogue or the phone is up the scene never sees these keys; otherwise only Tab is taken.
     if (used || wasBusy) { e.preventDefault(); e.stopImmediatePropagation(); }
   }
-  function onKeyUp(e) { if (input.holdKey === e.code) { input.clearHold(); input.holdKey = null; } }   // keyup is never swallowed, so scenes do not get stuck keys
+  function onKeyUp(e) { if (input.skipKey === e.code) input.skipKey = null; }   // keyup is never swallowed, so scenes do not get stuck keys
+  S._keys = { down: onKeyDown, up: onKeyUp };   // tests   // keyup is never swallowed, so scenes do not get stuck keys
 
   // ---------------------------------------------------------------- sound (tiny synth, no assets)
   let actx = null;
@@ -1896,7 +2213,7 @@ function roadFX(t,F){
     lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
     up: ['..#..', '.###.', '#####'], down: ['#####', '.###.', '..#..'], right: ['#..', '##.', '###', '##.', '#..']
   };
-  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014]/g, '-'); }
+  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014\u2212]/g, '-'); }
   function textW(s, bold) { s = norm(s); let w = 0; for (const ch of s) w += (GLYPH[ch] || GLYPH['?']).w + 1 + (bold ? 1 : 0); return Math.max(0, w - 1); }
   function wrap(s, maxW, bold) {
     const out = []; let line = '';
@@ -1924,7 +2241,7 @@ function roadFX(t,F){
       ['obj', 'dlg', 'bars', 'ph', 'hint', 'fade', 'card'].forEach(k => { el[k] = r.querySelector('.s13-' + k); });
       el.objText = el.obj.querySelector('b'); el.name = r.querySelector('.s13-dlg-name'); el.nameText = el.name.querySelector('span');
       el.shown = r.querySelector('.s13-dlg-shown'); el.rest = r.querySelector('.s13-dlg-rest'); el.keysHint = r.querySelector('.s13-dlg-keys');
-      el.skipBar = r.querySelector('.s13-dlg-skip i'); el.badge = el.hint.querySelector('.s13-badge'); el.hintKey = el.hint.querySelector('kbd');
+      el.skipBar = r.querySelector('.s13-dlg-skip i'); el.skip = r.querySelector('.s13-skip'); el.badge = el.hint.querySelector('.s13-badge'); el.hintKey = el.hint.querySelector('kbd');
       el.screen = r.querySelector('.s13-ph-lcd'); el.lcd = doc.createElement('canvas'); el.lcd.width = LW; el.lcd.height = LH;
       el.host = host;
       const size = () => {
@@ -1940,6 +2257,7 @@ function roadFX(t,F){
       root.addEventListener('pointerdown', () => { input.gestured = true; }, true);
       root.addEventListener('pageshow', e => { if (e.persisted) { transition = false; ui.fade(false); } });
       el.dlg.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); input.device = 'keys'; route('advance', 'pointer'); });
+      el.skip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Cut.skip(); });
       el.hint.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); route('phone', 'pointer'); });
       el.ph.addEventListener('pointerdown', e => { e.stopPropagation(); const k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) { e.preventDefault(); route(k === 'ok' ? 'advance' : k, 'pointer'); } });
       el.screen.addEventListener('pointerdown', e => {
@@ -1986,14 +2304,24 @@ function roadFX(t,F){
     },
     dialogue() {
       if (!uiReady) return;
+      ui.skipHint();
       const job = Dlg.current; const on = !!Dlg.runner;
-      el.bars.classList.toggle('on', on && !!job.letterbox);
+      el.bars.classList.toggle('on', on && !!job.letterbox); el.dlg.classList.toggle('walk', on && !!job.opts.walk);
       el.root.classList.toggle('s13-talking', on);
       if (!on) { el.dlg.classList.remove('on'); ui.dlgLine = -1; ui.dlgKey = ''; }
       ui.objective(); ui.phone();
     },
+    /** The small "Esc Skip" tag, shown while a cutscene runs or a conversation is up with its box hidden (the box has its own). */
+    skipHint() {
+      if (!uiReady) return;
+      const cut = Cut.active && !Cut.skipping && cutStack.some(h => h.skippable);
+      const on = cut && !ui.dlgOn || !Cut.active && Dlg.active && !ui.dlgOn && !!Dlg.runner && !Dlg.runner.skipped;
+      const pad = input.device === 'pad';
+      if (ui.skipDev !== pad) { ui.skipDev = pad; el.skip.innerHTML = pad ? '<kbd class="r">B</kbd> Skip' : '<kbd>Esc</kbd> Skip'; }
+      el.skip.classList.toggle('on', !!on);
+    },
     dlgFrame() {
-      const r = Dlg.runner; if (!r) return;
+      const r = Dlg.runner; if (!r) { if (ui.dlgOn) { ui.dlgOn = false; ui.skipHint(); } return; }
       const v = r.view();
       const visible = v.state === 'typing' || v.state === 'wait' || (v.state === 'pause' && v.line.pause < 350);
       el.dlg.classList.toggle('on', visible);
@@ -2009,14 +2337,15 @@ function roadFX(t,F){
       }
       el.dlg.classList.toggle('wait', v.state === 'wait');
       const pad = input.device === 'pad';
-      if (ui.hintDev !== pad) { ui.hintDev = pad; el.keysHint.innerHTML = pad ? '<kbd class="r">A</kbd> Next <kbd class="r">B</kbd> Hold to skip' : '<kbd>E</kbd> Next <kbd>X</kbd> Hold to skip'; }
-      el.skipBar.style.width = Math.min(100, input.hold / HOLD_MS * 100) + '%';
+      const hk = (pad ? 1 : 0) + (Dlg.walking ? 2 : 0);
+      if (ui.hintDev !== hk) { ui.hintDev = hk; el.keysHint.innerHTML = Dlg.walking ? (pad ? '<kbd class="r">B</kbd> Skip' : '<kbd>Enter</kbd> Next <kbd>Esc</kbd> Skip') : pad ? '<kbd class="r">A</kbd> Next <kbd class="r">B</kbd> Skip' : '<kbd>E</kbd> Next <kbd>Esc</kbd> Skip'; }
+      if (ui.dlgOn !== visible) { ui.dlgOn = visible; ui.skipHint(); }
     },
     phone() {
       if (!uiReady) return;
       const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0 && !Dlg.active;
       el.ph.classList.toggle('open', P.isOpen); el.ph.classList.toggle('peek', !!peek);
-      el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active);
+      el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active && !Cut.active);   // the Esc Skip tag takes its corner during a cutscene
       const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
       ui.dirty();
     },
@@ -2043,7 +2372,7 @@ function roadFX(t,F){
       if ((P.isOpen || P.peekUntil > 0) && ui.lcdDirty) { ui.lcdDirty = false; drawLCD(); }
     }
   };
-  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount() };
+  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount(), dirty: () => ui.dirty() };   // dirty: economy (24 Dec), a phone screen redraws when its picture has loaded
 
   // ------------------------------------------------ LCD drawing (LW x LH pixels, then blown up by whole pixels)
   const COL = { bg0: '#070d24', bg1: '#0e1b48', text: '#eee6d0', dim: '#7c8ab8', gold: '#d2ab52', goldHi: '#f3d98a', ink: '#0a0f24', bar: '#050918', line: '#27376f', bubble: '#1a2a63', mine: '#5a4a1e', red: '#d8443c', green: '#5ec26a' };
@@ -2102,16 +2431,21 @@ function roadFX(t,F){
     text(T.dayLabel(), LW / 2, 59, COL.dim, { align: 'center' });
     const n = P.unread();
     if (n) { rect(14, 72, LW - 28, 15, 'rgba(5,9,24,.82)'); rect(14, 72, LW - 28, 1, COL.gold); rect(14, 86, LW - 28, 1, COL.gold); glyphs(ICONS.mail, 20, 76, COL.goldHi); text(n + (n === 1 ? ' new message' : ' new messages'), 33, 76, COL.text); hit(14, 72, LW - 28, 15, () => { P.push('threads'); P.push('thread', P.newestUnread() || P.threads()[0].id); }); }
+    const hn = P.homeNote && P.homeNote(); if (hn) { const hy = n ? 92 : 74; rect(10, hy, LW - 20, 13, 'rgba(5,9,24,.7)'); text(clip(hn, LW - 24), LW / 2, hy + 3, COL.goldHi, { align: 'center' }); }   // activities: "Free until 6:00 PM" (systems/play13.js)
     softKeys('Menu', 'Close');
   }
   function drawMenu(sc) {
-    titleBar('Menu'); const items = P.items();
+    titleBar('Menu'); const items = P.items(), pitch = items.length > 6 ? 15 : 17;   // seven rows (add-on screens: Signs, Favours) still clear the soft keys
+    // economy (24 Dec): more than seven rows scroll, seven at a time, the selected one kept in view
+    const per = 7, top = items.length > per ? Math.max(0, Math.min(sc.sel - 3, items.length - per)) : 0;
+    if (items.length > per) scrollMarks(27, 27 + per * pitch, top > 0, top + per < items.length);
     items.forEach((it, i) => {
-      const y = 27 + i * 17; const sel = i === sc.sel; listRow(i, y, 16, sel, () => { sc.sel = i; P.nav('ok'); });
-      glyphs(ICONS[it.icon], 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
+      if (i < top || i >= top + per) return;
+      const y = 27 + (i - top) * pitch; const sel = i === sc.sel; listRow(i, y, pitch - 1, sel, () => { sc.sel = i; P.nav('ok'); });
+      glyphs(ICONS[it.icon] || it.glyph || ICONS.here, 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
       if (it.count) { const cw = textW(String(it.count)) + 6; rect(LW - 8 - cw, y + 3, cw, 10, COL.red); text(String(it.count), LW - 5 - cw, y + 4, '#fff'); }
     });
-    const ny = Math.max(104, 31 + items.length * 17);
+    const ny = Math.min(LH - 30, Math.max(104, 31 + items.length * pitch));
     if (sc.note) { rect(10, ny, LW - 20, 15, COL.bar); rect(10, ny, LW - 20, 1, COL.gold); rect(10, ny + 14, LW - 20, 1, COL.gold); text(sc.note, LW / 2, ny + 4, COL.goldHi, { align: 'center' }); }
     softKeys('Select', 'Back');
   }
@@ -2198,6 +2532,7 @@ function roadFX(t,F){
     glyphs(ICONS.mail, 6, 30, COL.goldHi); text(P.contact(m.th).name.toUpperCase(), 19, 30, COL.text, { bold: true });
     wrap(m.text, LW - 12).slice(0, 3).forEach((l, i) => text(l, 6, 42 + i * 9, COL.text));
   }
+  const LCD = { get g() { return g; }, rect, text, glyphs, titleBar, softKeys, wrap, clip, textW, COL, LW, LH };   // for P.screens
   function drawLCD() {
     g = el.lcd.getContext('2d'); ui.hits = [];
     hgrad(0, LH, COL.bg0, COL.bg1);
@@ -2205,7 +2540,7 @@ function roadFX(t,F){
     if (!P.isOpen) { if (ui.peekMsg) drawPeek(ui.peekMsg); }
     else {
       const sc = P.screen();
-      ({ home: drawHome, menu: drawMenu, threads: drawThreads, thread: drawThread, contacts: drawContacts, contact: drawContact, dest: drawDest }[sc.name] || drawHome)(sc);
+      ({ home: drawHome, menu: drawMenu, threads: drawThreads, thread: drawThread, contacts: drawContacts, contact: drawContact, dest: drawDest }[sc.name] || (P.screens[sc.name] && (q => P.screens[sc.name](LCD, q))) || drawHome)(sc);
       if (sc.name === 'thread') P.markRead(sc.arg);
       if (ui.banner && !(sc.name === 'thread' && sc.arg === ui.banner.th)) { rect(0, 11, LW, 22, COL.bar); rect(0, 11, LW, 1, COL.gold); rect(0, 32, LW, 1, COL.gold); glyphs(ICONS.mail, 4, 14, COL.goldHi); text(P.contact(ui.banner.th).name.toUpperCase(), 16, 14, COL.goldHi, { bold: true }); text(clip(ui.banner.text, LW - 8), 4, 23, COL.text); }
     }
@@ -2230,7 +2565,7 @@ function roadFX(t,F){
     '<div class="s13-dlg"><div class="s13-dlg-edge"></div><div class="s13-dlg-panel"></div><div class="s13-dlg-name"><span></span></div>' +
       '<p class="s13-dlg-text"><span class="s13-dlg-shown"></span><span class="s13-dlg-rest"></span></p><div class="s13-dlg-next"></div>' +
       '<div class="s13-dlg-foot"><span class="s13-dlg-keys"></span><span class="s13-dlg-skip"><i></i></span></div></div>' +
-    '<div class="s13-fade"></div><div class="s13-card"></div>';
+    '<div class="s13-skip"></div><div class="s13-fade"></div><div class="s13-card"></div>';
 
   const CSS = `
 .s13{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40;font-family:Georgia,"Times New Roman",serif;color:#eadfc4;--s13u:12.8px;--s13p:2px;-webkit-user-select:none;user-select:none}
@@ -2262,6 +2597,7 @@ function roadFX(t,F){
 
 .s13-dlg{--c:#c9a24a;position:absolute;left:50%;bottom:4.2U;width:68U;margin-left:-34U;min-height:10.6U;opacity:0;transform:translateY(1.2U);transition:opacity .18s ease,transform .18s ease;pointer-events:none;filter:drop-shadow(0 .8U 1.6U rgba(0,0,0,.75))}
 .s13-dlg.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.s13-dlg.walk{left:2U;margin-left:0;bottom:5U;transform-origin:0 100%}.s13-dlg.walk.on{transform:scale(.6);pointer-events:none}
 .s13-dlg-edge,.s13-dlg-panel{position:absolute;inset:0;clip-path:polygon(1.6U 0,100% 0,100% calc(100% - 1.6U),calc(100% - 1.6U) 100%,0 100%,0 1.6U)}
 .s13-dlg-edge{background:linear-gradient(135deg,#f3d98a,#c9a24a 18%,#7a5f24 50%,#c9a24a 82%,#f3d98a)}
 .s13-dlg-panel{inset:.16U;background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0,rgba(255,255,255,.028) 1px,transparent 1px,transparent 3px),linear-gradient(180deg,rgba(22,34,78,.94) 0%,rgba(9,14,36,.95) 45%,rgba(4,6,16,.97) 100%)}
@@ -2282,8 +2618,9 @@ function roadFX(t,F){
 .s13-dlg-foot{position:absolute;right:.4U;bottom:100%;margin-bottom:.7U;font-size:.86U;letter-spacing:.24em;text-transform:uppercase;color:#cfc6ad;text-shadow:0 1px 2px #000;white-space:nowrap}
 .s13 kbd{display:inline-block;font:bold .82U/1.5U Verdana,Arial,sans-serif;letter-spacing:0;min-width:1.7U;height:1.6U;padding:0 .4U;margin:0 .35U 0 1.2U;text-align:center;color:#0b1024;background:linear-gradient(180deg,#f6efda,#bfb597);border-radius:.3U;box-shadow:0 .14U 0 #5d563f,0 .2U .3U #000;text-shadow:none;vertical-align:.1U}
 .s13 kbd.r{border-radius:1U;background:linear-gradient(180deg,#f3d98a,#b18a35)}
-.s13-dlg-skip{display:block;height:.18U;margin:.4U 0 0 1.2U;background:rgba(234,223,196,.16)}
-.s13-dlg-skip i{display:block;height:100%;width:0;background:#f3d98a}
+.s13-dlg-skip{display:none}
+.s13-skip{position:absolute;right:3U;bottom:2.4U;font-size:.86U;letter-spacing:.24em;text-transform:uppercase;color:#cfc6ad;text-shadow:0 1px 2px #000;white-space:nowrap;opacity:0;transform:translateY(.6U);transition:opacity .3s ease,transform .3s ease}
+.s13-skip.on{opacity:.9;transform:none;pointer-events:auto;cursor:pointer}
 
 .s13-hint{position:absolute;right:3U;bottom:3U;display:flex;align-items:center;opacity:0;transform:translateY(1U);transition:opacity .35s ease,transform .35s ease;font-size:.86U}
 .s13-hint.on{opacity:.9;transform:none;pointer-events:auto;cursor:pointer}
@@ -2333,7 +2670,8 @@ function roadFX(t,F){
 
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
   root.Sign13 = S;
-  if (doc && doc.body && /[#&]m=/.test(env.hash())) { ui.mount(); ui.black(true); }
+  if (doc && root.addEventListener) root.addEventListener('s13:wake', e => J.woke(e.detail && e.detail.url));   // ../systems/preload13.js
+  if (doc && doc.body && /[#&]m=/.test(env.hash()) && !/[#&]j=/.test(env.hash())) { ui.mount(); ui.black(true); }   // transitions: not on a page reached by a join (the held picture covers it; black under it could show through as it lets go)
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* The 13th Sign · FRIDAY, October 13 2006 (docs/CAMPAIGN.md section 9) as mission data.
@@ -2422,7 +2760,7 @@ function roadFX(t,F){
       onEnter(S) {
         if (S.flag('dlg.classroom')) return;
         // Miss Sinclair's notice is read first
-        S.after(3200, () => S.dialogue.play('classroom').then(() => { S.flag('contact.vera', 1); S.save(); }));
+        S.after(2400, () => S.dialogue.play('classroom').then(() => { S.flag('contact.vera', 1); S.save(); }));
       },
       done: goalAnd('classroom', S => !!S.flag('dlg.classroom'))
     },
@@ -2438,7 +2776,7 @@ function roadFX(t,F){
       onEnter(S) {
         if (S.phone.delivered('vera-gates')) return;
         const texts = () => S.phone.receiveScript('vera-gates');
-        if (S.flag('dlg.dorm-friday')) texts(); else S.after(1200, () => S.dialogue.play('dorm-friday').then(texts));
+        if (S.flag('dlg.dorm-friday')) texts(); else S.after(800, () => S.dialogue.play('dorm-friday').then(texts));
       },
       done: goalAnd('room', S => S.phone.delivered('vera-gates'))
     },
@@ -2542,7 +2880,7 @@ function roadFX(t,F){
 
   // 3:15 PM, English classroom. CAMPAIGN.md "Revised opening dialogue".
   D.dialogue['classroom'] = [
-    { cue: 'vera-approaches', note: 'Vera approaches Eli after English class.', pause: 1400 },
+    { cue: 'vera-approaches', note: 'Vera approaches Eli after English class.', pause: 1000 },
     { who: 'VERA', text: "Hey. You're Eli, right?" },
     { who: 'ELI', text: 'Yeah.' },
     { who: 'VERA', text: 'Is that your Porsche outside?' },
@@ -2552,10 +2890,10 @@ function roadFX(t,F){
     { who: 'VERA', text: "It's really nice." },
     { who: 'ELI', text: 'Thanks.' },
     { who: 'VERA', text: 'Can I get your number?' },
-    { cue: 'eli-gives-number', note: 'Eli gives her his number.', pause: 2200 },
+    { cue: 'eli-gives-number', note: 'Eli gives her his number.', pause: 1500 },
     { who: 'VERA', text: "Okay. I'll text you later." },
-    { cue: 'vera-leaves', note: 'She leaves.', pause: 2000 },
-    { cue: 'charlie-leans', note: 'Charlie immediately leans across his desk.', pause: 600 },
+    { cue: 'vera-leaves', note: 'She leaves.', pause: 1500 },
+    { cue: 'charlie-leans', note: 'Charlie immediately leans across his desk.', pause: 400 },
     { who: 'CHARLIE', text: 'Bro.' },
     { who: 'ELI', text: 'What?' },
     { who: 'CHARLIE', text: "She's so fucking hot." },
@@ -2630,7 +2968,7 @@ function roadFX(t,F){
     {"who": "ELI", "text": "Hey."},
     {"who": "VERA", "text": "You found parking."},
     {"who": "ELI", "text": "I came over to see you."},
-    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 800},
     {"who": "VERA", "text": "Aria's waiting for you."},
     {"who": "VERA", "text": "Are you just going to stand here?"}
   ];
@@ -2641,7 +2979,7 @@ function roadFX(t,F){
     {"who": "ELI", "text": "Hey."},
     {"who": "VERA", "text": "I stopped for gas."},
     {"who": "ELI", "text": "I didn't say anything."},
-    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 1100},
+    {"cue": "vera-looks-past-him", "note": "She looks past him, at the bar.", "pause": 800},
     {"who": "VERA", "text": "Aria's waiting for you."},
     {"who": "VERA", "text": "Are you just going to stand here?"}
   ];
@@ -2658,19 +2996,17 @@ function roadFX(t,F){
     {"who": "ARIA", "text": "She left while you were talking to me."},
     {"who": "ELI", "text": "I didn't see her go."},
     {"who": "ARIA", "text": "No. You were talking to me."},
-    {"cue": "door-opens", "note": "The man on the door opens it. Cold air, a wet street.", "pause": 1200}
+    {"cue": "door-opens", "note": "The man on the door opens it. Cold air, a wet street.", "pause": 800}
   ];
   D.dialogue["leaving"] = [
-    {"cue": "the-dry-patch", "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.", "pause": 2200},
+    {"cue": "the-dry-patch", "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.", "pause": 1500},
     {"who": "ELI", "text": "Her bike's gone."},
-    {"who": "ARIA", "text": "Yeah."},
-    {"who": "ELI", "text": "She was just in there."},
     {"who": "ARIA", "text": "She does that."},
-    {"cue": "aria-looks-in", "note": "Aria bends down and looks into the Porsche.", "pause": 1400},
+    {"cue": "aria-looks-in", "note": "Aria bends down and looks into the Porsche.", "pause": 1000},
     {"who": "ARIA", "text": "Is that a tape deck?"},
     {"who": "ELI", "text": "Yeah."},
     {"who": "ARIA", "text": "Huh."},
-    {"cue": "aria-at-her-car", "note": "She walks to her own car and opens the door.", "pause": 1600},
+    {"cue": "aria-at-her-car", "note": "She walks to her own car and opens the door.", "pause": 1100},
     {"who": "ARIA", "text": "I know where she went."},
     {"who": "ELI", "text": "Where?"},
     {"who": "ARIA", "text": "Race me to the Long Pier. Other end of the waterfront."},
@@ -2681,12 +3017,11 @@ function roadFX(t,F){
     {"who": "DOORMAN", "text": "Full."},
     {"who": "ELI", "text": "I'm with Aria."},
     {"who": "DOORMAN", "text": "Everybody's with Aria."},
-    {"cue": "doorman-looks-at-car", "note": "He looks past Eli, at the Porsche parked next to her car.", "pause": 1300},
+    {"cue": "doorman-looks-at-car", "note": "He looks past Eli, at the Porsche parked next to her car.", "pause": 900},
     {"who": "DOORMAN", "text": "Go on."}
   ];
   D.dialogue["siberia-theo"] = [
     {"who": "ELI", "text": "Theo?"},
-    {"who": "THEO", "text": "Oh, hey."},
     {"who": "ELI", "text": "What are you doing here?"},
     {"who": "THEO", "text": "I found my bike key."},
     {"who": "THEO", "text": "It was in the pond."},
@@ -2707,7 +3042,7 @@ function roadFX(t,F){
     {"who": "BARMAN", "text": "Nine dollars."},
     {"who": "ELI", "text": "For water?"},
     {"who": "BARMAN", "text": "It's imported."},
-    {"cue": "barman-tap", "note": "He turns on the tap.", "pause": 1600}
+    {"cue": "barman-tap", "note": "He turns on the tap.", "pause": 900}
   ];
   D.dialogue["siberia-barman.repeat"] = [
     {"who": "BARMAN", "text": "Another?"}
@@ -2729,8 +3064,6 @@ function roadFX(t,F){
     {"who": "GEMMA", "text": "You just missed her."},
     {"who": "ELI", "text": "Where'd she go?"},
     {"who": "GEMMA", "text": "Home. It's one in the morning."},
-    {"who": "ELI", "text": "Right."},
-    {"who": "GEMMA", "text": "Not yet. House rule. One lap of the docks."},
     {"who": "GEMMA", "text": "Do you ride?"},
     {"who": "ELI", "text": "A dirt bike."},
     {"who": "GEMMA", "text": "How many wheels?"},
@@ -2740,35 +3073,29 @@ function roadFX(t,F){
     {"who": "GEMMA", "text": "You've had four beers."},
     {"who": "MARCUS", "text": "Three."},
     {"who": "GEMMA", "text": "Take Marcus's."},
-    {"cue": "theo-walks-up", "note": "Theo is standing there. Nobody saw him come over.", "pause": 1200},
+    {"cue": "theo-walks-up", "note": "Theo is standing there. Nobody saw him come over.", "pause": 800},
     {"who": "THEO", "text": "Is this a race?"},
-    {"who": "GEMMA", "text": "Who's that?"},
     {"who": "ELI", "text": "Theo."},
     {"who": "GEMMA", "text": "Can he ride?"},
     {"who": "THEO", "text": "I got here."},
     {"who": "GEMMA", "text": "Okay. Once around the docks, back to this door."},
     {"who": "ARIA", "text": "I'm bringing the car."},
-    {"who": "GEMMA", "text": "She always brings the car."},
-    {"cue": "marcus-gives-key", "note": "Marcus holds out a key and does not quite let go of it.", "pause": 1400},
+    {"cue": "marcus-gives-key", "note": "Marcus holds out a key and does not quite let go of it.", "pause": 1000},
     {"who": "MARCUS", "text": "Don't drop it."},
     {"who": "ELI", "text": "Does it drop?"},
     {"who": "MARCUS", "text": "It has."}
   ];
   D.dialogue["siberia-after"] = [
-    {"cue": "marcus-finds-something", "note": "Marcus is crouched by his motorcycle with a flashlight.", "pause": 1200},
+    {"cue": "marcus-finds-something", "note": "Marcus is crouched by his motorcycle with a flashlight.", "pause": 800},
     {"who": "MARCUS", "text": "What's that?"},
-    {"who": "ELI", "text": "What?"},
-    {"who": "MARCUS", "text": "That."},
     {"who": "ELI", "text": "That scratch was there."},
     {"who": "MARCUS", "text": "That wasn't there."},
     {"who": "GEMMA", "text": "Did you ask him his birthday?"},
     {"who": "ARIA", "text": "December."},
     {"who": "GEMMA", "text": "December what?"},
     {"who": "ELI", "text": "The second."},
-    {"cue": "gemma-looks-at-aria", "note": "Gemma looks at Aria. Aria looks at the floor.", "pause": 1600},
-    {"who": "GEMMA", "text": "Huh."},
-    {"who": "ELI", "text": "What?"},
-    {"who": "GEMMA", "text": "Nothing."}
+    {"cue": "gemma-looks-at-aria", "note": "Gemma looks at Aria. Aria looks at the floor.", "pause": 1100},
+    {"who": "GEMMA", "text": "Huh."}
   ];
   D.dialogue["siberia-briggs"] = [
     {"who": "GEMMA", "text": "What's a Briggs?"},
@@ -2777,9 +3104,8 @@ function roadFX(t,F){
     {"who": "ELI", "text": "Yeah."},
     {"who": "ARIA", "text": "\"Yeah.\""},
     {"who": "THEO", "text": "That might be me."},
-    {"who": "ELI", "text": "Why?"},
     {"who": "THEO", "text": "The drainpipe came off the wall. It's on the lawn."},
-    {"cue": "everyone-looks-at-theo", "note": "Everyone looks at Theo.", "pause": 1300},
+    {"cue": "everyone-looks-at-theo", "note": "Everyone looks at Theo.", "pause": 900},
     {"who": "THEO", "text": "I wedged the service door open. Darius's shoe."},
     {"who": "ELI", "text": "Why didn't you go out that way?"},
     {"who": "THEO", "text": "That's for coming back."},
@@ -2792,28 +3118,25 @@ function roadFX(t,F){
     {"who": "THEO", "text": "I squeak."}
   ];
   D.dialogue["bed-made"] = [
-    {"cue": "light-under-door", "note": "He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.", "pause": 1700},
+    {"cue": "light-under-door", "note": "He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.", "pause": 1200},
     {"who": "MRS. CALDWELL", "text": "Mr. Whitmore."},
     {"who": "CHARLIE", "text": "We're asleep."},
     {"who": "MRS. CALDWELL", "text": "I count six feet."},
-    {"who": "CHARLIE", "text": "What?"},
     {"who": "MRS. CALDWELL", "text": "In two beds."},
-    {"cue": "feet-go-in", "note": "Two of the feet go back under the duvet.", "pause": 1300},
+    {"cue": "feet-go-in", "note": "Two of the feet go back under the duvet.", "pause": 1000},
     {"who": "MRS. CALDWELL", "text": "Four. Thank you."},
     {"who": "MRS. CALDWELL", "text": "Does either of you know anything about a drainpipe?"},
     {"who": "CHARLIE", "text": "No."},
     {"who": "ELI", "text": "No."},
-    {"who": "MRS. CALDWELL", "text": "Goodnight, gentlemen."},
     {"who": "MRS. CALDWELL", "text": "Shoes, Mr. Ophiuchus."},
-    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1000}
   ];
   D.dialogue["bed-late"] = [
-    {"cue": "caldwell-at-the-bed", "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.", "pause": 1700},
+    {"cue": "caldwell-at-the-bed", "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.", "pause": 1200},
     {"who": "MRS. CALDWELL", "text": "And this is Mr. Ophiuchus."},
-    {"who": "CHARLIE", "text": "Yeah."},
     {"who": "MRS. CALDWELL", "text": "He's very flat."},
     {"who": "CHARLIE", "text": "He's tired."},
-    {"cue": "caldwell-turns", "note": "The flashlight comes round to the door.", "pause": 1200},
+    {"cue": "caldwell-turns", "note": "The flashlight comes round to the door.", "pause": 900},
     {"who": "MRS. CALDWELL", "text": "Where were you?"},
     {"who": "ELI", "text": "Bathroom."},
     {"who": "MRS. CALDWELL", "text": "Which one?"},
@@ -2821,17 +3144,15 @@ function roadFX(t,F){
     {"who": "MRS. CALDWELL", "text": "With your car keys."},
     {"who": "ELI", "text": "It's a long way."},
     {"who": "MRS. CALDWELL", "text": "That's a demerit. Bed."},
-    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1600}
+    {"cue": "door-shuts", "note": "The door shuts. Dark.", "pause": 1000}
   ];
   D.dialogue["bed-dark"] = [
     {"who": "CHARLIE", "text": "So what'd she say?"},
     {"who": "ELI", "text": "Who?"},
     {"who": "CHARLIE", "text": "Vera!"},
     {"who": "ELI", "text": "I barely saw her."},
-    {"who": "CHARLIE", "text": "All night?"},
-    {"who": "ELI", "text": "Go to sleep."},
     {"who": "CHARLIE", "text": "Did you ask about the friend?"},
-    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1300}
   ];
   D.dialogue["bed-stand"] = [
     {"who": "CHARLIE", "text": "So what'd she say?"},
@@ -2840,13 +3161,11 @@ function roadFX(t,F){
     {"who": "ELI", "text": "She asked if I was just gonna stand there."},
     {"who": "CHARLIE", "text": "And?"},
     {"who": "ELI", "text": "I walked off."},
-    {"who": "CHARLIE", "text": "Where?"},
     {"who": "ELI", "text": "Over to her friend Aria."},
-    {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 1150},
+    {"cue": "charlie-thinks", "note": "Charlie rolls over to face him.", "pause": 800},
     {"who": "CHARLIE", "text": "Aria. Is she the friend?"},
-    {"who": "ELI", "text": "Go to sleep."},
     {"who": "CHARLIE", "text": "Does the friend have a friend?"},
-    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1800}
+    {"cue": "phone-lights-up", "note": "He does not answer. After a while the phone lights up on the nightstand.", "pause": 1300}
   ];
 
   D.texts["charlie-which-one"] = [
@@ -2951,7 +3270,7 @@ function roadFX(t,F){
       objective: S => S.flag('sat.mailed') ? 'Go outside' : S.flag('sat.essay') ? 'Put the essay under the others' : S.flag('dlg.sat-essay') ? 'Get the essay from Gus \u00b7 common room' : ''
     },
     {
-      id: 'sat-quad', scene: OPENING, mode: 'onfoot', time: '10:31', loc: 'academy', place: 'The quad',
+      id: 'sat-quad', scene: OPENING, mode: 'onfoot', time: '09:50', loc: 'academy', place: 'The quad',   // 9:50 (was 10:31): free time on the quad before Tripp (docs/design/WEEKEND-PLAY.md §1.3, systems/minigames/weekend.js); Tripp's talk still sets 10:40
       objective: S => S.flag('dlg.sat-quad') ? 'Get to the cars' : 'Cross the quad',
       join: { push: 1.05, secs: 6 }
     },
@@ -3011,6 +3330,14 @@ function roadFX(t,F){
       id: 'sagittarius-after', scene: SAGITTARIUS, mode: 'cine', time: '17:16', loc: 'academy', place: 'Redwood Academy',
       objective: ''
     },
+    {
+      // 5:20 PM, home from the coast with an hour before Black Tie: free time on the school page, golden hour (activities; spec §1.4, the user's yes of
+      // 24 Dec). He starts by the Porsche as bt-card did; walking up to Mrs. Caldwell at North Hall's front doors begins bt-card in place (opening/play.js),
+      // and at 6:25 Darius texts. No title card: "Black Tie" stays at 6:30. Off with Sign13Data.playFlags.satDusk = false (the step is skipped).
+      id: 'sat-dusk', scene: OPENING, mode: 'onfoot', time: '17:20', loc: 'academy', place: 'Redwood Academy',
+      get off() { const F = root.Sign13Data && root.Sign13Data.playFlags; return !!F && F.satDusk === false; },
+      objective: () => (root.Play13 && root.Play13.ending && root.Play13.ending()) ? 'Mrs. Caldwell has something for you \u00b7 North Hall\u2019s front doors' : 'Free until 6:25 PM \u00b7 or: Mrs. Caldwell, North Hall\u2019s front doors'
+    },
     // ------------------------------------------------------------ 6:30 PM · Black Tie (../opening/blacktie.js): all on the school page, one walk.
     // The quad and Mrs. Caldwell at North Hall's front doors, Room 207 and the empty hanger, across the quad to Carrow House (North Hall's own corridor and stairs,
     // other people in them), past Ashby at the foot of the stairs, Fitz upstairs in the tux, back to 207 and the tie. Flags: bt.tux (he has it), bt.ashby ('talked' or 'sneaked'),
@@ -3047,8 +3374,9 @@ function roadFX(t,F){
       objective: 'Dinner at the Beaumonts\u2019 \u00b7 13 Beaumont Street, Harbour Heights'
     },
     {
-      // the Porsche at the kerb under the awning: the valet, the steps, the front door
-      id: 'libra-door', scene: LIBRA_ROAD, mode: 'onfoot', title: 'Libra', time: '19:58', loc: 'city', place: 'Beaumont Street',
+      // the Porsche at the kerb under the awning: the valet, the steps, the front door. No title: he parks it himself and the clock has kept pace
+      // with the drive (routes/libra/drive.js, libra-build 24 Dec), so there is no card and no jump here
+      id: 'libra-door', scene: LIBRA_ROAD, mode: 'onfoot', time: '19:58', loc: 'city', place: 'Beaumont Street',
       objective: S => S.flag('dlg.sat-keys-inside') ? 'Go in \u00b7 the front door' : 'The valet \u00b7 under the awning'
     },
     {
@@ -5330,7 +5658,9 @@ function roadFX(t,F){
       join: { focus: [0.55, 0.56], push: 1.04, secs: 3 } },          // still on the bike; Odell has brought the Porsche down, it waits by the Crab Pot
 
     // 4:30, the Regents at Ellery Cove, three against three up to the Front Gates; Vera at the gate
-    { id: 'rivalry-terms', scene: RIVALRY, mode: 'onfoot', title: 'The Rivalry', time: '16:00', loc: 'coast', place: 'Ellery Cove',
+    // 3:25 (activities, round 3; was 16:00): the step starts with half an hour free at the Cove (play13's sun-cove, spec §1.5, to 3:55) and Tripp's
+    // talk after it, when he walks up to the long table or at last call. The sequence is as approved; the race stays at 4:30.
+    { id: 'rivalry-terms', scene: RIVALRY, mode: 'onfoot', title: 'The Rivalry', time: '15:25', loc: 'coast', place: 'Ellery Cove',
       objective: 'Tripp \u00b7 at the long table outside the Crab Pot' },
     { id: 'rivalry', scene: RIVALRY, mode: 'race', time: '16:30', loc: 'coast', place: 'The bay road',
       objective: 'Beat Tripp to the Front Gates \u00b7 three against three' },
@@ -9394,7 +9724,7 @@ const HL={s0:6215,end:940,
 // What of Keep Up's city and bridge stood where the hill now is (the yards, a stretch of the ramp's west parapet at the plaza) is left out as they are built.
 const HTS=(()=>{
  const H={auto:true,libra:false};
- const KAT=()=>typeof kAt==='function'?kAt:typeof atK==='function'?atK:at;
+ const KAT=()=>at;   // KROAD: Keep Up's own road (gen.py)
  const L=()=>HL.line||HL.make(KAT());
  const hz=m=>HL.at(m)[2];
  // ---- the plan: [m] marks (heights-line.js HL.m), paved half widths, where the fronts stand
@@ -9732,7 +10062,7 @@ const WAYS={
 // streets carry on from is left out, and whatever small thing of Keep Up's stands in their carriageways is cut.
 const QTR=(()=>{
  const Q={built:false,auto:true};
- const KAT=()=>typeof kAt==='function'?kAt:typeof atK==='function'?atK:at;
+ const KAT=()=>at;   // KROAD: Keep Up's own road (gen.py)
  const L=()=>WAYS.lines||WAYS.make(KAT());
  const KS=(s,x=0)=>KAT()(s,x);
  const WAT=(w,m,x=0,z=0)=>WAYS.at(w,m,x,z),WHD=(w,m)=>WAYS.heading(w,m);
@@ -9838,7 +10168,8 @@ const QTR=(()=>{
     const st=[3,3,1,2,0,3][floor(hsh(mc+1.3,e+2)*6)],k=floor(hsh(mc,e)*PAL.length);
     side.push({F:K.frameAt(P,h),W:Wd-.06,o:{style:st,col:mul(PAL[k],.92+.16*hsh(mc,7)),trim:TRIM[floor(hsh(mc,8)*TRIM.length)],acc:ACC[floor(hsh(mc,9)*ACC.length)],door:mul(ACC[floor(hsh(mc,10)*ACC.length)],.8),
      bay:hsh(mc,11)<.5?-1:1,raise:.6+hsh(mc,12)*.7,garage:hsh(mc,13)<.55,floors:hsh(mc,14)<.35?3:2,turret:st===2&&hsh(mc,15)<.35,seed:floor(mc*13+e*7),d:13}});m+=Wd}
-   if(side.length){(side[0].o.ends=[]).push(-e);(side[side.length-1].o.ends=side[side.length-1].o.ends||[]).push(e)}
+   // the row's open ends show windows: vic's +x runs back up the street on the right (e>0) and on down it on the left, so the top house's open side is e, the foot's -e
+   if(side.length){(side[0].o.ends=[]).push(e);(side[side.length-1].o.ends=side[side.length-1].o.ends||[]).push(-e)}
    houses.push(...side)}
   for(let i=0;i<houses.length;i+=4){const H=houses.slice(i,i+4);
    group({far:2400,bay:1},()=>{for(const h of H){HTS.vic(h.F,h.W,h.o,'mid');box(h.F,-h.W/2,-.05,-7,h.W/2,13.2,.02,mul(STONE,.55),18,[0,0,h.W,7])}});
@@ -9851,11 +10182,24 @@ const QTR=(()=>{
  function lots(){const W=L(),I=info();Q.lots=0;let n=0;
   for(const [w,a,b,name,hw,d] of W.streets){const L_=TPLS()[d];if(!L_)continue;const o=I[w],X=hw+3.6+.4,D=d==='italy'?17:23;
    for(const e of [-1,1]){if(name==='The Embarcadero'&&e>0)continue;let m=a+6,k=floor(hsh(a,e)*L_.length);
+    const run=[];
     while(m<b-10){const T=L_[k%L_.length];k++;let wd=T.w*(.85+.3*hsh(m,e*3));const m1=min(b-4,m+wd);
      if(abs(WHD(w,m1)-WHD(w,m))>.2||!o.own[floor(m)]||!o.own[floor(m1)]){m+=6;continue}
      const P=lotP(w,m,m1,e,X,D);if(!ctyFree(ctyInset(P,-.2))){m+=5;continue}
-     ctyLot(P,T,{edges:[0],dir:1,lite:Q.libra?(hsh(m,e)<.5?0:1):1,noblade:!Q.libra});Q.lots++;m=m1+.2;if(++n%2===0)flush()}}}
+     run.push([P,T,m,m1]);m=m1+.2}
+    // a lot with no neighbour on a side is a corner: shopfronts round that side too (lotP's edge 3 is the a end on the left, 1 on the right), and
+    // the yard beside it paved, out to the pavement, so its side doesn't stand on nothing
+    run.forEach(([P,T,m0,m1],i)=>{const ed=[0],open0=!i||m0-run[i-1][3]>1.5,open1=i===run.length-1||run[i+1][2]-m1>1.5;
+     if(open0)ed.push(e<0?3:1);if(open1)ed.push(e<0?1:3);
+     ctyLot(P,T,{edges:ed,dir:1,lite:Q.libra?(hsh(m0,e)<.5?0:1):1,noblade:!Q.libra});Q.lots++;
+     for(const [g0,g1] of [open0&&[max(a,m0-5),m0],open1&&[m1,min(b,m1+5)]].filter(Boolean))if(g1-g0>.5)yard(w,g0,g1,e,hw+3.6,X+D);
+     if(++n%2===0)flush()})}}
   flush()}
+ // the paved yard beside a corner lot: setts from the pavement's back to the lot's back, a kerb along its back, laid on the way's own height
+ function yard(w,a,b,e,x0,x1){const {q}=K,n=max(1,Math.ceil((b-a)/2.5));
+  K.group({far:420},()=>{for(let i=0;i<n;i++){const m=a+(b-a)*i/n,m2=a+(b-a)*(i+1)/n,z=max(WAT(w,m,0)[2],WAT(w,m2,0)[2])+.14,P=(mm,x)=>{const p=WAT(w,mm,e*x);return [p[0],p[1],z]};
+    if([P(m,x0),P(m2,x0),P(m,x1),P(m2,x1)].some(p=>inRoad(p)||onKU(p[0],p[1],1)))continue;   // never on a carriageway
+    if(e<0)q(P(m,x1),P(m2,x1),P(m2,x0),P(m,x0),mul(SETT,.9+.1*hsh(m,e)),68,[m,x0,m2,x1]);else q(P(m,x0),P(m2,x0),P(m2,x1),P(m,x1),mul(SETT,.9+.1*hsh(m,e)),68,[m,x0,m2,x1])}})}
  // Little Italy: festoons of bulbs across the street, warm lamps, cafe tables under umbrellas
  function italy(){const W=L(),{group,post,lamp,glow,box,tri,q,put}=K,M=W.M.hill;
   const range=[[M.corso,M.side-10]];let k=0;
@@ -10109,24 +10453,39 @@ const K=(()=>{
    for(const ch of L){a.set(ch.a,o);o+=ch.a.length;const [l,h]=box(ch);for(let j=0;j<3;j++){lo[j]=min(lo[j],l[j]);hi[j]=max(hi[j],h[j])}}
    const {a:_,c:__,rad:___,...opts}=L[0];keep.push({...opts,a,c:mul(add(lo,hi),.5),rad:hypot(...sub(hi,lo))*.5})}
   raw.length=0;for(const ch of keep)raw.push(ch)}
+ // kroad-speed (24 Dec): the light bake, one chunk at a time, in a small function of its own (WebKit compiles it well; inside done() it ran 4x
+ // slower). The same lamps in the same order, from flat arrays: LP = x,y,z,R²,r,g,b per lamp, and the 32 m cells as one grid over the lamps'
+ // extent (lamp indices LI[CS[c]..CS[c+1]]). Same sums, same bytes as the Map of lamp objects it replaces
+ function bake(a,b,N,lit,G){
+  const {cell,i0,GW,GH,CS,LI,LP}=G;
+  for(let t=0;t<N;t+=3){
+   const o=t*9;let nx=(a[o+10]-a[o+1])*(a[o+20]-a[o+2])-(a[o+11]-a[o+2])*(a[o+19]-a[o+1]),ny=(a[o+11]-a[o+2])*(a[o+18]-a[o])-(a[o+9]-a[o])*(a[o+20]-a[o+2]),nz=(a[o+9]-a[o])*(a[o+19]-a[o+1])-(a[o+10]-a[o+1])*(a[o+18]-a[o]);
+   let nl=-1;
+   for(let i=o;i<o+27;i+=9){
+    let r=0,g=0,bl=0;
+    if(lit){const x=a[i],y=a[i+1],ci=floor(x/cell)-i0,cj=floor(y/cell)-G.j0;
+     if(ci>=0&&ci<GW&&cj>=0&&cj<GH){const c=ci*GH+cj,qe=CS[c+1];let q=CS[c];
+      if(q<qe){if(nl<0){nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl}const z=a[i+2];
+       for(;q<qe;q++){const L=LI[q]*7,dx=LP[L]-x,dy=LP[L+1]-y,dz=LP[L+2]-z,d2=dx*dx+dy*dy+dz*dz,R2=LP[L+3];if(d2<R2){let w=1-d2/R2;w*=w*(.3+.7*abs(nx*dx+ny*dy+nz*dz)/(sqrt(d2)+.01));r+=LP[L+4]*w;g+=LP[L+5]*w;bl+=LP[L+6]*w}}}}}
+    const z=i*4+32;b[z]=min(255,sqrt(r/3)*255);b[z+1]=min(255,sqrt(g/3)*255);b[z+2]=min(255,sqrt(bl/3)*255);b[z+3]=a[i+8]}
+  }}
  function done(o={}){
   put();if(o.merge)mergeRaw(o.merge);
   const cell=32,H=new Map();
   for(const l of lamps)for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++){const k=i*65536+j;H.has(k)||H.set(k,[]);H.get(k).push(l)}
+  const NL=lamps.length,LP=new Float64Array(NL*7);let i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;
+  for(let q=0;q<NL;q++){const l=lamps[q],o7=q*7;LP[o7]=l.p[0];LP[o7+1]=l.p[1];LP[o7+2]=l.p[2];LP[o7+3]=l.R*l.R;LP[o7+4]=l.c[0];LP[o7+5]=l.c[1];LP[o7+6]=l.c[2];
+   i0=min(i0,floor((l.p[0]-l.R)/cell));i1=max(i1,floor((l.p[0]+l.R)/cell));j0=min(j0,floor((l.p[1]-l.R)/cell));j1=max(j1,floor((l.p[1]+l.R)/cell))}
+  const GW=NL?i1-i0+1:0,GH=NL?j1-j0+1:0,CS=new Int32Array(GW*GH+1),cover=(l,fn)=>{for(let i=floor((l.p[0]-l.R)/cell);i<=floor((l.p[0]+l.R)/cell);i++)for(let j=floor((l.p[1]-l.R)/cell);j<=floor((l.p[1]+l.R)/cell);j++)fn((i-i0)*GH+j-j0)};
+  for(const l of lamps)cover(l,c=>CS[c+1]++);
+  for(let c=0;c<GW*GH;c++)CS[c+1]+=CS[c];
+  const LI=new Int32Array(CS[GW*GH]),fill=CS.slice(0,GW*GH);
+  for(let q=0;q<NL;q++)cover(lamps[q],c=>LI[fill[c]++]=q);
+  const G={cell,i0,j0,GW,GH,CS,LI,LP};
   const out=[];let quads=0;
   for(const ch of raw){
    const a=ch.a,N=a.length/9;quads+=N/6;
-   const f=new Float32Array(N*9),b=new Uint8Array(f.buffer);
-   for(let t=0;t<N;t+=3){
-    const o=t*9;let nx=(a[o+10]-a[o+1])*(a[o+20]-a[o+2])-(a[o+11]-a[o+2])*(a[o+19]-a[o+1]),ny=(a[o+11]-a[o+2])*(a[o+18]-a[o])-(a[o+9]-a[o])*(a[o+20]-a[o+2]),nz=(a[o+9]-a[o])*(a[o+19]-a[o+1])-(a[o+10]-a[o+1])*(a[o+18]-a[o]);
-    const nl=hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
-    for(let i=o;i<o+27;i+=9){
-     for(let j=0;j<8;j++)f[i+j]=a[i+j];
-     let r=0,g=0,bl=0;
-     if(!ch.blend){const L=H.get(floor(a[i]/cell)*65536+floor(a[i+1]/cell));
-      if(L)for(const l of L){const dx=l.p[0]-a[i],dy=l.p[1]-a[i+1],dz=l.p[2]-a[i+2],d2=dx*dx+dy*dy+dz*dz,R2=l.R*l.R;if(d2<R2){let w=1-d2/R2;w*=w*(.3+.7*abs(nx*dx+ny*dy+nz*dz)/(sqrt(d2)+.01));r+=l.c[0]*w;g+=l.c[1]*w;bl+=l.c[2]*w}}}
-     const z=i*4+32;b[z]=min(255,sqrt(r/3)*255);b[z+1]=min(255,sqrt(g/3)*255);b[z+2]=min(255,sqrt(bl/3)*255);b[z+3]=a[i+8]}
-   }
+   const f=new Float32Array(N*9),b=new Uint8Array(f.buffer);f.set(a);bake(a,b,N,!ch.blend&&NL>0,G);
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);buff(f);attr(0,3,gl.FLOAT,36,0);attr(1,2,gl.FLOAT,36,12);attr(2,3,gl.FLOAT,36,20);attr(3,4,gl.UNSIGNED_BYTE,36,32,true);gl.bindVertexArray(null);
    out.push({vao,n:N,c:ch.c,rad:ch.rad,blend:ch.blend,from:ch.from??-1e9,to:ch.to??1e9,far:ch.far,bay:ch.bay,flat:ch.flat});ch.a=null
   }
@@ -10750,13 +11109,37 @@ function giants(){
  const big=(s,x,r,h=46)=>{const p=at(s,x),z=ground(p[0],p[1]);
   bole(p[0],p[1],z,h,r,[.33,.235,.21],0,24,7,r*.62,4.5);crown(p[0],p[1],z,h,[.36,.47,.5],.42,1.1);crown(p[0]+1,p[1],z,h,[.33,.44,.48],.3,.8)};
  for(const [s,x,r] of [[2652,10.8,2.3],[2668,-11.6,2.8],[2702,-10.4,2.1],[2716,11.8,3.0],[2752,12.2,2.4],[2806,10.2,2.0],[2822,-11.2,2.9],[2862,11.9,3.1],[2884,-10.5,2.2],[2926,-12.6,2.7],[2932,11.2,2.4],[3000,-11.6,2.9],[3008,11.6,3.0],[3052,10.7,2.2],[3078,-11.9,2.8],[3124,-10.8,2.3],[3140,12.4,3.1],[3196,-12.2,2.7],[3204,11.0,2.3],[3262,-11,2.6],[3290,11.8,2.8]])big(s,x,r);
- {// the fallen one: root plate on the left bank, broken top on the right, sawn cradle of stone under it
+ {// the fallen one: root plate on the left bank, broken top on the right, lying across two old stumps
+  // road-props 24 Dec: it read as a beam on brick piers ("a brick over the road"): K.post stretched one bark repeat along 38 m and the cradle was two
+  // dressed stone blocks. Now fluted bark that tiles like the standing giants', a root plate of earth and roots on the bank, a splintered break,
+  // a skin of moss along the top, and two snapped stumps it came down across, where the blocks stood
   const s=A.fallen,L=at(s-5,-17),R=at(s+7,21);L[2]=at(s)[2]+8.1;R[2]=at(s)[2]+6.3;const d=unit(sub(R,L)),g0=ground(L[0],L[1]),gz=gNear;
-  K.post(sub(L,mul(d,3)),R,1.75,[.36,.25,.22],18,1.35,3);K.post(R,add(R,mul(d,14)),1.35,[.34,.24,.21],14,.9,3);
-  // moss along the top
+  const BK=[.24,.165,.14],WOOD=[.62,.45,.32],EARTH=[.16,.115,.085],MOSS=[.27,.41,.19],uu=unit(cross(d,up)),ww=cross(uu,d),C0=sub(L,mul(d,3)),E=add(R,mul(d,14));
+  // deep fluting, a sag in the middle and a wander sideways, shaded round like K.post so it reads round and rough, not a lit plank
+  const rim=(c,r,a,ph)=>{const g=r*(1+.14*sin(a*7+ph)+.05*sin(a*13+ph*2));return add(c,add(mul(uu,cos(a)*g),mul(ww,sin(a)*g)))};
+  const shade=a=>.55+.22*cos(a)+.3*sin(a);
+  const log=(A0,B0,r0,r1,n,ph,sag)=>{const Lg=hypot(...sub(B0,A0)),m=max(2,Math.ceil(Lg/2)),k=max(1,round(r0*1.6)),ring=j=>{const t=j/m,c=add(lerp(A0,B0,t),add(mul(ww,-sag*sin(PI*t)),mul(uu,.35*sin(t*7+ph)))),r=mix(r0,r1,t)*(1+.07*sin(t*19+ph)),o=[];for(let i=0;i<=n;i++)o.push(rim(c,r,TAU*i/n,ph));o.v=t*Lg;o.c=c;o.r=r;return o};
+   let P=ring(0);for(let j=1;j<=m;j++){const Q=ring(j);for(let i=0;i<n;i++){const a=TAU*(i+.5)/n,col=mul(BK,shade(a)*(.85+.3*hsh(i,j)));q(P[i],P[i+1],Q[i+1],Q[i],col,3,[k*i/n,-P.v/14,k*(i+1)/n,-Q.v/14])}
+    // moss: a green skin over the top, in patches, hanging a little down the sides
+    if(hsh(j,ph*7)>.15)for(let i=0;i<4;i++){const a0=PI/2-1+i*.5,a1=a0+.5;q(rim(P.c,P.r*1.04,a0,ph),rim(P.c,P.r*1.04,a1,ph),rim(Q.c,Q.r*1.04,a1,ph),rim(Q.c,Q.r*1.04,a0,ph),mul(MOSS,(.7+.5*hsh(i,j+3))*shade((a0+a1)/2)),3,[i*.4,-P.v/14,i*.4+.4,-Q.v/14])}
+    P=Q}};
+  log(C0,R,1.75,1.35,18,1.3,.5);log(R,E,1.35,.95,14,2.1,.25);
+  // limbs snapped off in the fall: stubs out of the sides and top, pale where they broke
+  for(let i=0;i<9;i++){const t=.18+i*.085,c=lerp(C0,E,t),a=(i%2?.35:2.8)+(hsh(i,31)-.5)*1.2,dir=add(mul(uu,cos(a)),add(mul(ww,sin(a)),mul(d,.35))),r0=mix(1.7,1.0,t),l=1.6+2.4*hsh(i,32),b=add(c,mul(dir,r0*.8)),tp=add(c,mul(dir,r0+l));
+   K.post(b,tp,.36-.1*t,mul(BK,.8),6,.2,3);K.post(tp,add(tp,mul(dir,.25)),.2,WOOD,5,.04,3)}
+  // the break: a pale torn face and splinters standing out of it
+  for(let i=0;i<14;i++){const a=TAU*i/14,b=TAU*(i+1)/14;K.tri(E,rim(E,.95,a,2.1),rim(E,.95,b,2.1),[.5,.5],[.5+.5*cos(a),.5+.5*sin(a)],[.5+.5*cos(b),.5+.5*sin(b)],mul(WOOD,.85+.3*hsh(i,7)),3)}
+  for(let i=0;i<11;i++){const a=TAU*i/11+hsh(i,8),r0=.3+.6*hsh(i,9),p=rim(E,r0,a,0),tip=add(add(p,mul(d,.8+2.6*hsh(i,10))),mul(sub(p,E),.25));K.post(sub(p,mul(d,.3)),tip,.16+.12*hsh(i,11),WOOD,4,.015,3)}
+  // ferns along the top
   for(let i=0;i<14;i++){const p=lerp(L,R,(i+.5)/14);treeCard(p[0],p[1],p[2]+1.1,1.1+hsh(i,5),'fern',[.42,.6,.46],true,hsh(i,2)*3)}
-  for(let i=0;i<15;i++){const a=i*TAU/15,r=3.1+1.6*hsh(i,9),u=unit(cross(d,up)),c=sub(L,mul(d,3)),e=add(add(c,mul(u,cos(a)*r)),[0,0,sin(a)*r]);K.post(add(c,mul(sub(e,c),.2)),sub(e,mul(d,1.2*hsh(i,4))),.5,[.25,.18,.15],6,.08,3)}
-  for(const [s1,x] of [[s-3.6,-8.6],[s+4,9.6]]){const F=frame(s1,x);box(F,-1.3,-1.4,-1.5,1.3,1.4,x<0?6.1:5.4,[.44,.41,.37],18,[0,7,2.6,0])}
+  // the root plate: a wall of earth torn up with it, roots standing out of it, standing on the bank
+  {const c=sub(C0,mul(d,.4)),n=18,P=[];for(let i=0;i<=n;i++){const a=TAU*i/n,r=3.6+1.1*hsh(i%n,21);P.push(add(c,add(mul(uu,cos(a)*r),mul(ww,sin(a)*r*.92))))}
+   for(let i=0;i<n;i++){K.tri(sub(c,mul(d,.9)),P[i],P[i+1],[.5,.5],[0,0],[1,0],mul(EARTH,.8+.4*hsh(i,22)),3);q(P[i],P[i+1],add(P[i+1],mul(d,1.1)),add(P[i],mul(d,1.1)),mul(EARTH,.9),3,[0,0,1,.3])}}
+  for(let i=0;i<15;i++){const a=i*TAU/15,r=3.1+1.6*hsh(i,9),e=add(add(C0,mul(uu,cos(a)*r)),[0,0,sin(a)*r]);K.post(add(C0,mul(sub(e,C0),.2)),sub(e,mul(d,1.2+1.2*hsh(i,4))),.5,[.25,.18,.15],6,.08,3)}
+  // two old stumps it came down across: bark, a flare of roots, a snapped jagged top under the trunk
+  for(const [s1,x] of [[s-3.6,-8.6],[s+4,9.6]]){const F=frame(s1,x),top=x<0?6.1:5.4;K.post(F(0,0,-1.5),F(0,0,top),1.5,mul(BK,.95),14,1.3,3);
+   for(let i=0;i<7;i++){const a=TAU*i/7+hsh(i,x),c=[cos(a),sin(a)];K.post(F(c[0]*1.1,c[1]*1.1,.9),F(c[0]*2.5,c[1]*2.5,-.6),.45,mul(BK,.9),6,.15,3)}
+   for(let i=0;i<9;i++){const a=TAU*i/9,c=[cos(a)*1.15,sin(a)*1.15];K.post(F(c[0],c[1],top-.2),F(c[0]*.8,c[1]*.8,top+.5+.9*hsh(i,x+3)),.28,WOOD,4,.02,3)}}
   const C=frame(s-2.6,0);// clearance plate hung on the trunk
   q(C(-1.2,0,6.35),C(1.2,0,6.35),C(1.2,0,5.6),C(-1.2,0,5.6),[1,.8,.25],7,[.3,.3,.7,.7]);q(C(-1.1,-.02,6.28),C(1.1,-.02,6.28),C(1.1,-.02,5.67),C(-1.1,-.02,5.67),[.06,.05,.03],20);
   for(const u of [-.8,-.4,0,.4,.8])q(C(u-.12,-.04,6.16),C(u+.12,-.04,6.16),C(u+.02,-.04,5.8),C(u-.22,-.04,5.8),[1,.8,.25],7,[.3,.3,.7,.7]);
@@ -10932,7 +11315,7 @@ const keepPt=(x,y)=>!KO||past(x,y)<KX.cut;
 // a point of the host's world: is it Keep Up's (on the bridge side of the join)?
 const kept=(x,y)=>{const p=toK([x,y,0]);return keepPt(p[0],p[1])};
 function KEEP(b,n){const out=new Float32Array(n);let m=0;
- for(let t=0;t<n;t+=27)if(keepPt((b[t]+b[t+9]+b[t+18])/3,(b[t+1]+b[t+10]+b[t+19])/3)){out.set(b.subarray(t,t+27),m);m+=27}
+ for(let t=0;t<n;t+=27)if(keepPt((b[t]+b[t+9]+b[t+18])/3,(b[t+1]+b[t+10]+b[t+19])/3)){for(let j=0;j<27;j++)out[m+j]=b[t+j];m+=27}   // kroad-speed: copied in place (a view per triangle was slow in WebKit)
  return out.subarray(0,m)}
 // Builds Keep Up's road exactly as ../keep-up/build.js does, as far as the join; the cars it parks go to the host (cars, in the host's world).
 const cars=[];
@@ -11712,6 +12095,10 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
  const style=document.createElement('style');style.textContent='.s13{font-style:normal;font-weight:normal}.s13-obj{display:none}.s13.racing .s13-obj{display:block}';document.head.append(style);
  S.phone.enabled=false;S.boot({manual:true,fadeIn:false});
  if(!S.mission.here){S.ui.fade(false,1);return}
+ // siberia-exits (23 Dec): reached by a join, the intro (fly-by, the talk on the line, the countdown) starts when the held picture of the page before
+ // has gone. In the Mac app a slow page (Going Home: 10 to 20 s) was ready, and its intro running, under the held picture, so the first lines on the
+ // grid played unseen. main.js calls start() at ready; the menu it draws until then is under the held picture. Released at most 2 s after ready.
+ if(S.join.arriving&&typeof start==='function'){const start0=start;start=d=>{if(S.join.released)return start0(d);S.join.whenShown(()=>{if(phase==='menu')start0(d)})}}
  // on a page that plays the next step as well there is no black at the end: the result is kept, the step ends with the cars still rolling or
  // standing in the picture, and the page takes it from there (it hears Sign13's 'step'; whatever drew the arrival keeps drawing it)
  const joined=()=>{const n=S.mission.next();return !!n&&n.scene===step.scene};
@@ -11772,6 +12159,9 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
     else if(r.over||joined()){r.end=min(r.end,1.2);if(!r.over){r.over=1;keep();S.goal()}}
    }
   };
+  // skip-race (24 Dec): after the line the kit's ESC skip runs the talk and the park ahead to the hand-off (../racekit/main.js cutKind). On a page that
+  // plays the next step as well, that step's own scenes say what is skipped once this one is over
+  {const cut0=window.RACE_CUT;window.RACE_CUT=()=>r.over&&joined()?cut0?cut0():false:cut0?cut0():undefined}
   const keep=()=>{
    S.flag(step.id+'.time',+r.finishTime.toFixed(2));
    S.flag(step.id+'.place',r.place);
@@ -11920,7 +12310,7 @@ ${SUN?' if(k!=6){frag=vec4(dayPerson(base,N,V,g,k,occ,w,cabin),1.);return;}\n':'
  // a broad soft sheen on leather and skin, a tight one on wet, lacquered and metal things
  vec3 h1=normalize(vec3(.58,.53,.56)),h2=normalize(vec3(-.52,-.63,.58));float sh=mix(5.,30.,g);
  vec3 s=vec3(1.,.74,.46)*pow(max(0.,dot(R,h1)),sh)+vec3(.55,.70,1.)*pow(max(0.,dot(R,h2)),sh);
- if(k==2){float a=dot(N,V);s*=.6+.8*dot(base,vec3(1.));col+=base*s*.55*occ;}
+ if(k==2){vec3 hs=vec3(.95,.86,.74)*pow(max(0.,dot(R,h1)),18.)+vec3(.55,.66,.86)*pow(max(0.,dot(R,h2)),18.);col+=(base*.6+.02)*hs*.36*occ*min(six>.5?light:light*cabin,vec3(1.2));}   // visual-places (24 Dec): a tight sheen as bright as the light on it (was broad, warm and unlit: Eli's hair went lighter at the wheel than on foot)
  else if(k!=6)col+=s*(g*g*.42+g*.07)*occ*(k==1?vec3(.55):vec3(1.))*(six>.5?light:cabin)+edge*g*vec3(.20,.24,.34)*occ;
  if(k>=4){
   vec2 st=vec2(atan(R.x,R.y)*.3183+.5,clamp(.477-R.z*.48,.01,.98));
@@ -12362,7 +12752,8 @@ const BIKE=(()=>{
 // while the shutter was open, bright lamps bloom, and the picture gets a light film finish. The player's vehicle and everyone driving the
 // same way stay sharp. #post=off draws straight to the screen, as before.
 const POST=(()=>{
- const off=/[#&]post=off\b/.test(location.hash),SHUTTER=1/60,none={begin(){},end(){}};
+ // road-props (24 Dec): shutter 1/60 -> 1/120 and the longest smear .075 -> .04 of the picture: the road went to mush at speed (Taurus's dirt drive)
+ const off=/[#&]post=off\b/.test(location.hash),SHUTTER=1/120,none={begin(){},end(){}};
  // ground contact: R metres of reach, strength by night and by day (the day roads also have sun shadows), out to far metres; #ao=off turns it off, ROUTE.ao overrides
  const AO=/[#&]ao=off\b/.test(location.hash)||typeof ROUTE==='object'&&ROUTE.ao===false?null:Object.assign({R:1.3,night:1.,day:.7,far:80},typeof ROUTE==='object'&&ROUTE.ao||{});
  if(off)return none;
@@ -12394,7 +12785,7 @@ void main(){
  for(int i=0;i<n;i++){vec3 d=w-box[i][3].xyz,l=vec3(dot(d,box[i][0].xyz),dot(d,box[i][1].xyz),dot(d,box[i][2].xyz));
   if(abs(l.x)<dim[i].x&&abs(l.y)<dim[i].y&&l.z>.05&&l.z<dim[i].z)m=1.;}
  vec4 c=was*vec4(w,1.);vec2 v=c.w>.05?(q-(c.xy/c.w*.5+.5))*k:vec2(0.);float a=length(v*vec2(1.7778,1.));
- v*=min(1.,.075/max(a,1e-5))*(1.-m);frag=vec4(v*6.+.5,m,1.);}`);
+ v*=min(1.,.04/max(a,1e-5))*(1.-m);frag=vec4(v*6.+.5,m,1.);}`);
  const bright=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
 void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 s=texture(src,q+px*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).rgb;float l=max(s.r,max(s.g,s.b));c+=s*smoothstep(.80,1.05,l);}frag=vec4(c*.25,1.);}`);
  const soft=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
@@ -12848,6 +13239,9 @@ const PAINTS={silver:[.43,.42,.4],black:[.03,.03,.04],white:[.78,.78,.75],navy:[
 const paintOf=c=>!c?null:Array.isArray(c)?c:c[0]==='#'?[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255)**2.2):PAINTS[c]||PAINTS.silver;
 const RT=(()=>{
  const own=typeof ROUTE==='object'?ROUTE:null,test=typeof ROUTE_TEST==='object'?ROUTE_TEST:{};
+ // racing: #play=free|rematch|trial on any race page (modes.js; economy's races13.js may already have done it and marked ROUTE.__mode)
+ {const play=typeof location==='object'&&(/[#&]play=(free|rematch|trial)\b/.exec(location.hash||'')||[])[1];
+  if(own&&play&&!own.__mode&&typeof RACE_MODES==='object'&&RACE_MODES[play])RACE_MODES[play](own)}
  const R=Object.assign(own?{id:'route',region:'PORT AURELIA    /    OCTOBER 2006',when:'',intro:false,sections:[],tunnels:[],checkpoints:[.2,.4,.6,.8].map(f=>round(finish*f))}
   :{id:'ridge-gate',title:'RIDGE GATE',place:'The Academy',region:'NORTHERN CALIFORNIA    /    NOVEMBER 2006',when:'M I D N I G H T',intro:true,store:'xiii.ridge.gate',
   sections:[[54,'Ridge Gate'],[426,'Bear Creek Rd'],[794,'Russian Ridge'],[1392,'Hollow Rock Tunnel'],[1584,'Bay Approach'],[1836,'Bay Crossing']],tunnels:[[1392,1584]],checkpoints:[426,794,1350,1752],
@@ -12996,6 +13390,20 @@ const GEARBOX=(()=>{
   // a step of the player's car is manual when the player chose it and their own keys are driving
   on:(a,ended)=>manual&&!ended&&!!(a&&a.manual)}
 })();
+// ---------- racing: TUNING API (economy's garage, systems/garage13.js) ----------
+// window.RACE_TUNE = {grip, brake, gear, turn}, set before race.js runs (or changed later: read every step). The player's 911 only; not on
+// the bike and not in a cruise. Stock {grip:1, brake:1, gear:0, turn:1} is the car exactly as it was.
+//  grip  1.00-1.10  tyres: the outward pull of a bend is divided by it, and the tyres squeal that much later (a corner taken up to ~5% faster)
+//  brake 1.00-1.25  brakes: braking deceleration times it
+//  gear  -1..+1     gearing: -1 short = 6% more drive below fifth and 5% less top speed (56.2 m/s); +1 long = the reverse (62.2 m/s)
+//  turn  1.00-1.12  suspension: yaw response times it, body roll less by as much
+const TUNE_STOCK=Object.freeze({grip:1,brake:1,gear:0,turn:1});
+function raceTune(){
+ const t=typeof window!=='undefined'?window.RACE_TUNE:typeof RACE_TUNE!=='undefined'?RACE_TUNE:null;
+ if(!t||ME!=='car'||RT.mode==='cruise')return TUNE_STOCK;
+ if(raceTune.src!==t||raceTune.key!==JSON.stringify(t)){raceTune.src=t;raceTune.key=JSON.stringify(t);
+  raceTune.v={grip:clamp(+t.grip||1,1,1.1),brake:clamp(+t.brake||1,1,1.25),gear:clamp(+t.gear||0,-1,1),turn:clamp(+t.turn||1,1,1.12)}}
+ return raceTune.v}
 function fresh(){
  const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,heat:0,hot:0,cut:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
  r.o=RT.opponents.map(d=>({d,k:d.k,s:d.g[0],x:d.g[1],v:0,y:0,lean:0,br:0}));r.tr=trafficCars();r.ents=[...r.o,...r.tr];if(ME==='bike')r.p=BIKE.fresh(0,r.x);return r}
@@ -13079,10 +13487,220 @@ function touchPlayer(r,o,h,W){
  if(!bike)r.yaw-=side*sign(ds)*turn*(1-.5*f);o.y-=side*sign(ds)*turn;
  r.damage=max(r.damage,f>.5?clamp(.15+.6*f*min(1,u/3)):.1);
  if(bike&&f>.6&&u>4){r.p.slideR=max(r.p.slideR,min(.7,.25+.08*(u-4)));if(u>11&&f>.8)BIKE.crash(r.p)}   // a rider who throws the bike at somebody may not stay on it
- if(o.k==='bike')o.wob=max(o.wob||0,clamp(u/4)*(.2+.4*(1-f)))
+ if(o.k==='bike')o.wob=max(o.wob||0,clamp(u/4)*(.2+.4*(1-f)));
+ if(o.k==='bike'&&o.ai&&f<.2&&u>11&&AIK.on())aiCrash(o)   // racing: an opponent who throws the bike at the player may not stay on it either
 }
+// ---------- racing (24 Dec 2026): fair opponents ----------
+// In a race every opponent drives to the limits of the player's own vehicle, and to no others: the corner speed the 911 can hold (the
+// pilots' table: raceStep's yaw and slip lines at full lock), the 911's braking, its automatic's drive, shift cuts, drag and top speed
+// (59.2 m/s; 68 on the boost, which they fill in the bends and spend as the player does). On a bike race the bike's own (bike.js BK).
+// Their skill (AIK.TUNE, by race and rival) is how much of those limits they use: 1 is the test pilot, a good driver.
+// Nobody's pace reads the gap to the player: no rubber band, no waiting, no letting by. The one give: an opponent more than 70 m behind
+// the player gains up to 3% of skill, and none in the last third. Story code may still hold one for a beat it shows (d.hold, m/s) or cap
+// a place the road's heading does not show (d.cap, m/s); d.pace, RT.corner and a duel's script are not read in a race (AIK.fair).
+// A referee undoes what story code writes into o.v / o.s between steps beyond what the vehicle could have done.
+// They race: the line (outside in, inside at the apex), defend the inside into a bend with one move, cover a slipstream, attack (slipstream,
+// out-braking, the switchback), lean on a door if that is who they are, and make mistakes under pressure (run wide, lock up, miss a shift)
+// on a seeded random. Contacts, walls and traffic cost them what they cost the player; a rider who is hit hard enough goes down.
+const AIK=(()=>{
+ const P0={brake:1,err:.07,def:.6,att:.6,lean:0,boost:.5,feint:0,line:.85};
+ // who they are on the road (docs/CAMPAIGN.md, writing/VOICE.md)
+ const PERS={
+  vera:{err:.024,def:.55,att:.7,line:1},                       // clean and fast
+  aria:{brake:1.05,err:.1,def:.85,att:.95,lean:.7,boost:.85},  // "Then stop braking"
+  gemma:{brake:1.05,err:.09,def:.6,att:.9,lean:.3,boost:.7},   // "You brake like you're sorry"
+  theo:{err:.12,def:.4,att:.8,boost:.6},                        // commits; walks into the pond
+  tripp:{err:.08,def:1,att:.7,lean:1,boost:.6},                 // pleasant, and closes the door
+  julian:{err:.08,def:.6,att:.6,feint:1},                       // shows one side, takes the other
+  sebastian:{err:.1,def:.25,att:.3,boost:.3},                  // from a sofa
+  charlie:{err:.18,def:.5,att:.85,boost:.95},                   // loud, hopeful, hopeless
+  darius:{err:.03,def:.6,att:.5,line:1},                       // corrections, not opinions
+  fitz:{err:.16,def:.4,att:.7,boost:.8},                        // vain
+  hollis:{err:.07,def:.7,att:.5},
+  coralie:{err:.1,def:.5,att:.8,boost:.7},                     // warm, fast, tells too much
+  grant:{err:.04,def:1,att:.4,lean:.4,boost:.3,line:.95},       // immovable
+  alexander:{err:.1,def:.4,att:.7,boost:.6},                   // cheerful, lost
+  scarlett:{err:.03,def:.7,att:.8,line:1},                     // quiet and exact
+  leo:{err:.24,def:.3,att:.95,boost:1,line:.7},                 // operatic: loses magnificently
+  conrad:{err:.016,def:.75,att:.6,boost:.4,line:1},             // a verdict
+  marina:{err:.024,def:.8,att:.85,boost:.6,line:1},
+  naomi:{err:.03,def:.6,att:.6,line:1},
+  bianca:{err:.06,def:.6,att:.6}};
+ // skill by race (share of the pilot's limits), Friday easier, Sunday hardest; a name may differ from the race's own
+ // skill by race: k is the share of the limits (calibrated with docs/polish/tools/racing/sweep.sh against the reference driver: k about .9 is
+ // level with it), a name times its own factor. Friday easier, Sunday hardest; the bike races stay hard
+ const TUNE={
+  'ridge-gate':{k:.88},
+  keepup:{k:.86},aries:{k:.9},gemini:{k:.85,Gemma:1,Aria:.99,Theo:.98},
+  regents:{k:.97,Tripp:1.01,Sebastian:.98,Charlie:.99},cancer:{k:.94},taurus:{k:.86},sagittarius:{k:.9},scorpio:{k:.9},
+  leo:{k:.85,Leo:1.01,Aria:1.01,Gemma:1,Grant:.99,Coralie:.99,Alexander:.99,Scarlett:1},
+  virgo:{k:.82},aquarius:{k:.86,Naomi:1.01,Theo:.98},rivalry:{k:.88,Tripp:1.01,Julian:1,Hollis:.99,Fitz:.97,Darius:1},capricorn:{k:.93},pisces:{k:.955}};
+ const on=()=>RT.mode==='race'&&(typeof RACE_FAIR==='boolean'?RACE_FAIR:typeof ROUTE==='object');
+ const seedOf=t=>{let q=2166136261;for(const c of t)q=Math.imul(q^c.charCodeAt(0),16777619);return q>>>0};
+ // ---- the player's vehicle, as the pilots read it ----
+ let T=null;
+ const s0=()=>roadStart,s1=()=>roadStart+track.length-4;
+ // the 911: fastest speed a bend of curvature c (per metre, raceStep's own measure) holds with m of margin (pilot.js vtab, m 1.12 = the pilots)
+ function carBend(c,m){if(c<1e-5)return 70;let lo=6,hi=70;for(let i=0;i<18;i++){const v=(lo+hi)/2;if(sin(max(.02,.245-c*v*.19))*min(34,v*.945)>.108*c*v*v*m)lo=v;else hi=v}return lo}
+ function build(){
+  const n=floor((s1()-s0())/2),car=new Float32Array(n),bike=new Float32Array(n);
+  for(let i=0;i<n;i++){const s=s0()+2*i;car[i]=carBend(abs((heading(s+8)-heading(s-3))/11),1.12);bike[i]=min(80,sqrt(9.81*3/max(abs((heading(s+10)-heading(s-6))/16),1e-4)))}
+  T={car,bike,n}}
+ const at_=(A,s)=>A[clamp(floor((s-s0())/2),0,T.n-1)];
+ // drive of the 911's automatic (raceStep: 10.4-4.1v/60 at full throttle, 2.2 during a shift), less rolling and air
+ const BKX=()=>BIKE.BK;
+ function bikeDrive(v){const B=BKX(),w=v/B.rw*60/TAU;let F=0;for(const g of B.ratios){const rpm=w*g;if(rpm>B.limit)continue;
+   const Tq=GEARBOX.curve(B.torque,max(rpm,B.idle));F=max(F,Tq*B.eff*g/B.rw)}return min(F/B.mass,B.mu*9.81*.78)}
+ // what one opponent may do: corner table, braking, drive (m/s² as a function of v and its slipstream), top speed
+ function limits(o){
+  const bikeRace=ME==='bike',k=o.ai.k;
+  if(bikeRace&&o.k==='bike'){const B=BKX();return {tab:T.bike,ck:k,dec:9.5*k*k*o.ai.P.brake,acc:(v,sl)=>bikeDrive(v)-(.6*B.cdA[1]*(1-B.draftGain*sl)*v*v+B.crr*B.mass*9.81)/B.mass,top:80}}
+  const b=o.k==='bike';
+  return {tab:T.car,ck:k,dec:13/1.12*k*k*o.ai.P.brake*(b?.92:1),acc:(v,sl,cut)=>(cut?2.2:10.4-4.1*v/60)*(b&&v<30?1.12:1)-1.3-v*v*.00168*(1-.36*sl),top:59.2}}
+ function init(r){
+  if(!T)build();
+  const tu=TUNE[RT.id]||{k:.9};
+  for(const o of r.o){const nm=o.d.name,key=nm.toLowerCase().replace(/[^a-z]/g,''),P=Object.assign({},P0,PERS[key]||PERS[key.slice(0,4)]||{});
+   let q=seedOf(RT.id+':'+nm);const rng=()=>((q=Math.imul(1103515245,q)+12345|0)>>>0)/4294967296;
+   const k=(typeof RACE_AI_K==='number'?RACE_AI_K:tu.k??.9)*(tu[nm]??1)*(typeof RACE_AI_SCALE==='number'?RACE_AI_SCALE:1);   // RACE_AI_K / RACE_AI_SCALE: for tests
+   o.ai={k,P,rng,boost:1,gear:1,cut:0,slip:0,mv:0,def:0,err:null,ce:0,lt:0,down:0,ve:undefined,se:undefined};o.ai.L=limits(o)}}
+ // how fast it may be going here: the bend table at its skill, and the braking for whatever comes within its stopping distance
+ function look(o,L,k,dec){
+  const s=o.s,v=o.v,D=v*v/(2*dec)+12;let lim=min(L.top,at_(L.tab,s+2)*k);
+  for(let d=3;d<D;d+=3){const c=at_(L.tab,s+d)*k;if(c<lim)lim=min(lim,sqrt(c*c+2*dec*max(0,d-v*.12)))}
+  return lim}
+ // the bend's own limit where it is (no braking for what comes): a braking zone is where look() is well under it
+ const here=(o,L,k)=>min(L.top,at_(L.tab,o.s+2)*k);
+ // the one ahead it is closest behind (within 40 m) and the one closest behind it (within 22 m), player included
+ function around(o,r,O){let ah=null,be=null,da=40,db=22;const all=[{s:r.s,x:r.x,v:r.v,k:ME,me:1},...O];
+  for(const e of all){if(e===o||e.ai&&e.ai.down)continue;const g=e.s-o.s;if(g>.5&&g<da){da=g;ah=e}else if(g<=.5&&-g<db){db=-g;be=e}}
+  return [ah,da,be,db]}
+ // the referee: story code may not move an opponent further or faster than its vehicle could have between two steps
+ const owned=o=>o.away||o.home||o.off||o.parked||o.d.story||o.s<-999;
+ function referee(o,h){const F=o.ai;if(F.se===undefined||owned(o)||F.se<-999)return;
+  // nothing drives them between two steps: any speed added there is taken back, and no more taken off than full braking would
+  if(o.v>F.ve+.01)o.v=F.ve;else if(o.v<F.ve-26*h-.01)o.v=max(0,F.ve-26*h);
+  const ds=o.s-F.se;if(abs(ds)<80&&abs(ds)>.01)o.s=F.se;
+  if(F.xe!==undefined&&abs(o.x-F.xe)>9*h+.05&&abs(o.x-F.xe)<20)o.x=F.xe}
+ // a clean run of the road at skill k (1: the full limits the rivals scale from; .9 is level with the reference driver) in the player's vehicle, start to finish, no traffic: seconds
+ function par(k=1){if(!T)build();const o={k:ME,ai:{k,P:{brake:1}},s:0,v:0};const L=limits(o);let t=0,cut=0,g=1;const h=1/30,gl=[0,15.4,26,37,48,61.4];
+  while(o.s<finish&&t<3600){const p=look(o,L,k,L.dec);cut=max(0,cut-h);if(L.top<70&&!cut&&o.v>gl[g]&&g<5){g++;cut=.18}
+   o.v=p>o.v?min(p,o.v+max(0,L.acc(o.v,0,cut>0))*h):max(p,o.v-20*h);o.s+=o.v*h;t+=h}return t}
+ return {par,PERS,TUNE,on,init,look,here,around,referee,owned,limits,carBend,get T(){return T},build}
+})();
+// one step of an opponent in a race (AIK): pace from its limits and racecraft, its line, its mistakes. Returns [aim, pace, cap].
+function fairStep(o,r,O,h,lim,near){
+ const F=o.ai,P=F.P,L=F.L,d=o.d,b=o.s,bv=o.v,third=finish*2/3,look=AIK.look;
+ // a rider on the ground: slides, scrubbing speed, and is picked up and set off again
+ if(F.down>0){F.down+=h;o.v=max(0,o.v-6.5*h);o.lean=ease(o.lean,F.dside*1.3,7,h);o.x=clamp(o.x+F.dside*.6*o.v*h*.1,-lim-.3,lim+.3);o.br=1;
+  if(F.down>2.2&&o.v<1.5){F.down=0;o.v=0;o.lean=0;o.wob=.4;o.x=clamp(o.x,-lim,lim)}return [o.x,0,99,1]}
+ const [ah,da,be,db]=AIK.around(o,r,O),gap=o.s-r.s;
+ // skill: a touch more when far behind the player, never in the last third; pressure and mistakes take some away
+ let k=L.ck*(1+.03*sm(70,200,-gap)*(1-sm(third-200,third,max(o.s,r.s))))*(d.push||1);
+ let dec=L.dec;
+ const bc=(heading(b+16)-heading(b-2))/18,cA=(heading(b+52)-heading(b+22))/30,bend=abs(cA)>.0035,R=lim-.55;
+ const pressure=be&&db<14?1-db/14:0,attacking=ah&&da<26&&(ah.v>bv-6);
+ // slipstream (the same rule as the player's): right behind someone at speed, less air
+ F.slip=ease(F.slip,ah&&da>1.5&&da<38?(1-da/38)*max(0,1-abs(ah.x-o.x)/2.1)*.7*sm(18,40,bv):0,3,h);
+ // out-braking: close behind into a braking zone, they brake later (and risk more)
+ const lk=look(o,L,k,dec),braking=lk<AIK.here(o,L,k)-3&&lk<bv+1.5;
+ if(attacking&&da<14&&braking)dec*=1.08+.06*P.att;
+ // ---- mistakes: at the entry of a bend, now and then, more often with someone on their tail ----
+ if(braking&&!F.ce){F.ce=1;const p=P.err*(1+2.6*pressure+(attacking?.8:0))*(typeof RACE_AI_ERR==='number'?RACE_AI_ERR:1);
+  if(F.rng()<p){const q=F.rng();F.err=q<.5?{t:0,len:1.5,kind:'wide',side:-sign(cA)||1}:q<.8?{t:0,len:.9,kind:'lock'}:{t:0,len:.8,kind:'shift'};F.errs=(F.errs||0)+1}}
+ else if(!braking&&F.ce&&lk>bv+2)F.ce=0;
+ let errV=1,errX=0,accK=1;F.accK=1;
+ if(F.err){const E=F.err;E.t+=h;const q=sm(0,.3,E.t)*(1-sm(E.len*.6,E.len,E.t));
+  if(E.kind==='wide'){errV=1-.16*q;errX=E.side*1.8*q;if(o.k==='bike')o.wob=max(o.wob||0,.25*q)}
+  else if(E.kind==='lock'){errV=1-.2*q;o.br=1}
+  else F.accK=.25;
+  if(E.t>E.len)F.err=null}
+ // ---- pace ----
+ let pace=look(o,L,k,dec)*errV;
+ if(d.cap!==undefined)pace=min(pace,d.cap);if(d.hold!==undefined)pace=min(pace,d.hold);
+ // the boost: filled in the bends (as a slide fills the player's), spent on a straight to pass, to hold a place, or late on in the lead
+ const straight=look(o,L,k,dec)>bv+5&&!bend&&abs(bc)<.004;
+ F.boost=clamp(F.boost+h*(abs(bc)>.006&&bv>14?.035:0));
+ const want=straight&&bv>8&&F.boost>.05&&(attacking&&da<45||pressure>.3||o.s>third&&gap>0&&gap<30)&&F.rng()<P.boost*.5+.5;
+ F.fire=want?1:0;
+ // ---- the line ----
+ const wander=.25*d.amp*(1.1*sin(.017*b+1+d.ph)+.7*cos(.029*b+d.ph));
+ let aim=clamp(d.lane,-R,R)*.4+wander+P.line*(clamp(bc*116,-1,1)*R*.85-clamp(cA*90,-1,1)*R*.45*(1-sm(.004,.012,abs(bc))));
+ // defend: someone close behind into a bend: the inside, one move, made before they are alongside; on a straight, cover their slipstream
+ F.mv=max(0,F.mv-h);
+ if(be&&db<20&&db>4.5&&F.rng()<P.def*h*6+(F.def?1:0)){
+  if(!F.def&&F.mv<=0){F.def=bend?sign(cA)*R:clamp(be.x,-R,R);F.mv=3.2;F.defs=(F.defs||0)+1}}
+ if(F.def&&(!be||db>26||db<3.5&&abs(be.x-o.x)>1.6))F.def=0;   // they dropped back, or they are alongside: no second move
+ if(F.def)aim=F.def;
+ // attack: close behind: out of the slipstream to the side with room; into a bend the inside, or the outside for the switchback
+ if(attacking&&!F.def){
+  const inside=sign(cA)||sign(o.x-ah.x)||1,shut=bend&&abs(ah.x-inside*R)<1.4;
+  let side=bend?(shut?-inside:inside):(abs(ah.x+2.4)<=R&&(abs(ah.x-2.4)>R||o.x<ah.x)?-1:1);
+  if(P.feint&&da<16){F.ft=(F.ft||0)+h;if(F.ft<.6)side=-side}else F.ft=0;
+  if(da<22)aim=clamp(ah.x+side*2.45,-R,R)}
+ aim+=errX;
+ // leaning on a door: alongside, those who do close in until they touch (touchPlayer and the rubs below judge who came across)
+ F.lt=max(0,F.lt-h);if(P.lean&&be&&db<3&&abs(be.x-o.x)<2.6&&F.rng()<P.lean*h*.5)F.lt=1.1;
+ if(F.lt>0&&be)aim=be.x+sign(o.x-be.x||1)*1.7;
+ return [aim,pace,99,0,want]}
+// a rider down (an opponent's bike, by the player's rules in bike.js: thrown by a blow over 13 m/s, the barrier hard, or throwing the bike at
+// somebody). A car is never spun or flipped, the player's included: it loses the speed and shakes
+function aiCrash(o){const F=o.ai;if(!F||F.down||o.k!=='bike')return;F.down=1e-4;F.dside=sign(o.lean)||sign(o.kx||0)||1;F.crashes=(F.crashes||0)+1;F.err=null}
+// two opponents touching: touchPlayer()'s rules between two of them. Nose to tail the one behind is held there and loses about all it was
+// closing at, the one in front is shoved on by a third of it (at most 4 m/s) and turned a touch; side by side both are put apart (no part of
+// one inside the other), and whoever came across into the other loses most of the speed
+function touchPair(a,b,h,half){
+ const [L,Wd]=reach(a.k,b.k),ds=a.s-b.s,dx=a.x-b.x;
+ const id=b.d.name,was=a.rub&&a.rub[id];a.rub=a.rub||{};a.rub[id]=0;
+ if(abs(ds)>=L||abs(dx)>=Wd)return;
+ a.rub[id]=1;
+ const railOf=o=>half?RT.halfAt(o.s)-.01:4.6;
+ if((L-abs(ds))/L<(Wd-abs(dx))/Wd){
+  const back=ds<0?a:b,front=ds<0?b:a,c=back.v-front.v,corner=sm(.15,.7,abs(dx)/Wd),side=sign(front.x-back.x)||1;
+  back.s=front.s-L;if(c<=0)return;
+  const fv=front.v+min(4,.35*c);back.v=max(0,fv-.3*c-.3);front.v=fv;back.br=1;
+  front.y+=side*.07*clamp(c/8)*corner;front.kx=clamp((front.kx||0)+side*.9*clamp(c/8)*corner,-4,4);
+  if(front.k==='bike')front.wob=max(front.wob||0,clamp(c/10)*.6);if(back.k==='bike')back.wob=max(back.wob||0,clamp(c/14)*.4);
+  front.ai.contacts=(front.ai.contacts||0)+1;back.ai.contacts=(back.ai.contacts||0)+1;return}
+ const pen=Wd-abs(dx),side=dx<0?-1:1,va=a.lx===undefined?0:clamp((a.x-a.lx)/h,-8,8),vb=b.lx===undefined?0:clamp((b.x-b.lx)/h,-8,8);
+ const aIn=max(0,-side*va),bIn=max(0,side*vb),tot=aIn+bIn,u=max(0,-side*(va-vb));
+ const f=.5+((tot>.25?aIn/tot:ds<0?(a.v>b.v?.75:.5):(b.v>a.v?.25:.5))-.5)*sm(.4,1.5,u);   // a's share of the fault
+ a.x=clamp(a.x+side*pen*.5,-railOf(a),railOf(a));b.x=clamp(b.x-side*pen*.5,-railOf(b),railOf(b));
+ const left=Wd-abs(a.x-b.x);if(left>0){if(abs(a.x)>=railOf(a)-.02)b.x-=side*left;else a.x+=side*left}   // against the barrier the other one gives
+ const J=.65*u+.4;a.kx=clamp((a.kx||0)+side*J*.6,-4,4);b.kx=clamp((b.kx||0)-side*J*.6,-4,4);
+ if(was){const g=h*(.8+.25*min(6,u));a.v=max(0,a.v-g*(.15+1.1*f));b.v=max(0,b.v-g*(.15+1.1*(1-f)));return}
+ const rub=.25+.32*min(6,u);a.v=max(0,a.v-rub*(.15+1.1*f));b.v=max(0,b.v-rub*(.15+1.1*(1-f)));if(f>.5)a.br=1;else b.br=1;
+ a.ai.contacts=(a.ai.contacts||0)+1;b.ai.contacts=(b.ai.contacts||0)+1;
+ for(const [o,q] of [[a,f],[b,1-f]])if(o.k==='bike'){o.wob=max(o.wob||0,clamp(u/4)*(.2+.4*(1-q)));if(u>11&&q>.8)aiCrash(o)}
+}
+// an opponent against traffic: the player's own rules (raceStep, "the player against traffic"): square into the back of one costs most of the
+// speed and it is held there and worked round; a car coming the other way takes nearly all; a scrape costs a little; and no part of one inside the other
+function touchTraffic(o,e,h,half){
+ const [L,Wd]=reach(o.k,'traffic'),ds=o.s-e.s,dx=o.x-e.x,F=o.ai;
+ if(abs(ds)>=L||abs(dx)>=Wd)return;
+ let side=dx<0?-1:1;const rail=half?RT.halfAt(o.s)-.01:4.6;
+ if(abs(dx)<Wd-.5&&ds<-L+1.6){
+  if(!F.th){const v0=o.v;o.v=e.v<0?min(o.v*.3,9):min(o.v,max(0,e.v)+3);e.v=e.v<0?0:e.v+min(7,(v0-e.v)*.4);F.th=.7;F.hits=(F.hits||0)+1}
+  e.hit=2.5;o.s=e.s-L;o.v=min(o.v,max(0,e.v)+5);if(abs(e.x)>1)side=-sign(e.x);o.kx=side*2.4;o.br=1
+ }else if(abs(dx)<Wd-.5&&e.dir>0&&ds>0){e.s=o.s-L;e.v=min(e.v,o.v*.95)}
+ else{
+  o.x=clamp(e.x+side*Wd,-rail,rail);if(abs(o.x-e.x)<Wd-.02)e.x=o.x-side*Wd;o.kx=side*1.9;
+  if(!F.sc){o.v*=.86;F.sc=.7;F.hits=(F.hits||0)+1;if(o.k==='bike')o.wob=max(o.wob||0,.5)}
+ }}
+// how far past the edge the ground is open on side e (+1/-1) at s: ROUTE.verge, else the paved shoulder, short of any car parked at the kerb (PARKED)
+let vergePark=null;
+function vergeAt(s,edge,e){const V=RT.verge;let w=typeof V==='function'?max(0,+V(s,e)||0):typeof V==='number'?V:typeof paved==='function'?clamp(paved(s)-.9-edge,0,3):0;
+ if(w>0&&typeof PARKED!=='undefined'&&Array.isArray(PARKED)){
+  if(!vergePark)vergePark=PARKED.filter(p=>typeof p.s==='number'&&typeof p.x==='number').sort((a,b)=>a.s-b.s);
+  for(const p of vergePark){if(p.s<s-4)continue;if(p.s>s+4)break;if(sign(p.x)===e)w=min(w,max(0,abs(p.x)-1.1-.95-edge))}}
+ return w}
 function raceStep(r,h,a){
+ if(RT.parLimit&&!RT.par){RT.par=+AIK.par().toFixed(2);RT.limit=round(RT.par*1.15);if(!r.time)r.left=RT.limit}   // racing: time trial from the menu (modes.js)
  let {s,x,v}=r;const O=r.o,T=r.tr,ended=r.end>0,half=RT.halfAt&&RT.halfAt(s),W=half?{rail:half,in:half-.01,soft:half-.43,push:half+.03}:{rail:4.61,in:4.6,soft:4.18,push:4.64};
+ // racing: off the line where the world is open. On a drive that is not a race (a cruise, free drive, or a story drive that sets RT.roam) the
+ // edge is no longer a wall where the road says there is more ground (ROUTE.verge(s), metres; by default a paved shoulder, paved(s) past half):
+ // the car runs onto it, on a rougher surface, and only meets the barrier at its far side
+ const vg=(RT.mode==='cruise'||RT.roam)&&!r.p?vergeAt(s,W.rail,x<0?-1:1):0;W.edge=W.rail;if(vg>.05){W.rail+=vg;W.in=W.rail-.01}
  if(r.end>0){holdEnd(r,h);a=r.park&&RT.mode!=='cruise'?parkAct(r):{};if(RT.stop&&!r.fail)rollTo(r,h,RT.stop);else r.v*=exp(-h*.52)}else r.time+=h;
  if(r.p)BIKE.drive(r,h,a,ended);
  else{
@@ -13096,7 +13714,8 @@ function raceStep(r,h,a){
  r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:drifting?.3*sm(14,30,v):hand?.068:0)*h);
  // a held slide into a bend ends in a kick of speed when it is let go: the longer and cleaner, the bigger (up to 4.5 m/s)
  r.dt=drifting?(r.dt||0)+h:hand?(r.dt||0):0;if(!hand&&r.held>.45&&!ended){r.v+=min(4.5,(r.held-.3)*3.2);r.kick=1}r.held=hand?r.dt:0;r.kick=max(0,(r.kick||0)-2*h);if(r.kick>0)r.fire=max(r.fire,r.kick);   // the exhaust flares with it
- r.skid=ease(r.skid,hand?1:clamp((abs(r.turn)*v-34)*.052+brake*.32),10,h);
+ const TU=raceTune();   // racing: TUNING API (stock: grip 1, brake 1, gear 0, turn 1, which is the car exactly as it was)
+ r.skid=ease(r.skid,hand?1:clamp((abs(r.turn)*v-34*TU.grip)*.052+brake*.32),10,h);
  r.shift=max(0,r.shift-h);r.damage=max(0,r.damage-2*h);
  // r-drive: the automatic is this shift table and drive term, unchanged; GEARBOX.shown only gives it real revs. Manual: GEARBOX.drive
  let drive;
@@ -13106,16 +13725,19 @@ function raceStep(r,h,a){
  if(!r.shift&&(v>lim[g]&&g<5||g>1&&v<lim[g-1]*.86)){r.gear+=v>lim[g]?1:-1;r.shift=.18}
  GEARBOX.shown(r,h,v,throttle);
  drive=throttle*(r.shift>0?2.2:10.4-4.1*v/60)}
- let force=drive-1.3-v*v*.00168-16*brake+boost*8.35-r.skid*(drifting?1.5:4.21)-14*max(0,abs(x)-W.soft);
+ if(TU.gear&&r.gear<5)drive*=1-.06*TU.gear;
+ // racing: the slipstream, by the opponents' rule (fairStep): right behind one at speed, a third less air
+ {let sl=0;if(AIK.on())for(const o of O){const dd=o.s-s;if(dd>1.5&&dd<38)sl=max(sl,(1-dd/38)*max(0,1-abs(o.x-x)/2.1)*.7)}r.slip=ease(r.slip||0,sl*sm(18,40,v),3,h)}
+ let force=drive-1.3-v*v*.00168*(1-.36*r.slip)-16*brake*TU.brake+boost*8.35-r.skid*(drifting?1.5:4.21)-14*max(0,min(abs(x),W.edge)-W.soft)-(abs(x)>W.edge?3+2*(abs(x)-W.edge):0);
  // cruise: never past the far edge of the parking zone, the car brakes itself when it is about to
  if(RT.park&&!ended){const need=v*v/(2*max(.6,RT.park.to-1-s));if(need>11||s>RT.park.to-2)force-=min(34,need*1.12+(s>RT.park.to-2?14:0))*clamp(v/1.5)}
- r.v=clamp(r.v+h*force,0,boost?68:max(59.2,v-h*6));
+ r.v=clamp(r.v+h*force,0,boost?68:max(59.2*(1+.05*TU.gear),v-h*6));
  const hold=1-.42*into;   // how much of the bend's outward pull is left when steering into it
  let yawTarget=r.turn*(.245+hand*.34)-curve*v*.19*hold;
- r.yaw=ease(r.yaw,yawTarget,hand?6:10,h);
- let targetV=sin(r.yaw)*min(34,v*.945)-.108*curve*v*v*hold;
+ r.yaw=ease(r.yaw,yawTarget,hand?6:10*TU.turn,h);
+ let targetV=sin(r.yaw)*min(34,v*.945)-.108*curve*v*v*hold/TU.grip;
  r.vel=ease(r.vel,targetV,hand?3.4:8.7,h);
- r.roll=ease(r.roll,r.turn*.032+curve*v*.065,5,h);
+ r.roll=ease(r.roll,(r.turn*.032+curve*v*.065)*(2-TU.turn),5,h);
  r.x+=r.vel*h;
  if(abs(r.x)>W.rail){
  r.x=W.in*sign(r.x);
@@ -13127,35 +13749,59 @@ function raceStep(r,h,a){
  }
  // everything close enough to matter to anyone this step
  const near=T.length?r.ents.filter(e=>e.k!=='traffic'||abs(e.s-s)<830):O;
+ // racing: opponents in a race drive by AIK (fairStep above); cruise guides, the finish roll and story-owned cars as before
+ const FAIR=AIK.on();if(FAIR&&O.length&&!O[0].ai)AIK.init(r);
  for(const o of O){
- const d=o.d,b=o.s,bx=o.x,bv=o.v;
+ const d=o.d,fair=FAIR&&!ended&&r.time>0&&o.ai&&!AIK.owned(o);
+ if(fair)AIK.referee(o,h);
+ const b=o.s,bx=o.x,bv=o.v;
  if(ended){if(RT.stop&&!r.fail){if(o.mark===undefined)o.mark=RT.stop+(o.s>s?9:-9)*(1+O.indexOf(o));rollTo(o,h,o.mark)}else o.v*=exp(-h*.41)}
  const bc=(heading(b+16)-heading(b-2))/18;
- const lim=half?max(.9,RT.halfAt(b)-(o.k==='car'?.89:.63)):d.lim;
- let aim=d.lane+d.amp*(1.1*sin(.017*b+1+d.ph)+.7*cos(.029*b+d.ph))+clamp(bc*116,-1.55,1.55)*(d.guide?.25:1),cap=99;if(ended&&RT.stop)aim=lim-.1;
+ // racing: in a race they may use as much of the road as the player (the player's centre goes to half; theirs to within a body's edge of it)
+ const lim=half?max(.9,RT.halfAt(b)-(fair?(o.k==='car'?.3:.2):(o.k==='car'?.89:.63))):fair?(o.k==='car'?4.3:4.4):d.lim;
+ let aim=d.lane+d.amp*(1.1*sin(.017*b+1+d.ph)+.7*cos(.029*b+d.ph))+clamp(bc*116,-1.55,1.55)*(d.guide?.25:1),cap=99,fp=null;if(ended&&RT.stop)aim=lim-.1;
+ if(fair){fp=fairStep(o,r,O,h,lim,near);aim=fp[0];
+  if(fp[3]){o.s+=o.v*h;o.y=ease(o.y,0,4,h);GEARBOX.ai(o,h);continue}}   // down: sliding, not racing
+ else{
  if(abs(b-s)<d.near&&abs(aim-x)<d.clear)aim=x+(bx<x?-d.side:d.side);
- if(d.duel&&!ended){
+ if(d.duel&&!ended&&!FAIR){
   // give the player room: one of the two is going by, so keep to the other side of the road and stay there until it is done
   const gap=b-s;if(gap>-32&&gap<46){if(!o.side||abs(x-o.side*3)<1.3&&abs(gap)>9)o.side=x>0||x===0&&bx<x?-1:1;aim=mix(aim,o.side*min(3.5,lim),(1-sm(26,46,gap))*sm(-32,-18,gap))}else o.side=0
- }
+ }}
  if(near.length>1)[aim,cap]=thread(o,aim,r,near,lim);
  o.x=ease(bx,clamp(aim,-lim,lim),2.63,h);
  // nobody steers into the player's door: alongside, an opponent comes no closer sideways than a hand's width
+ // racing: unless they lean on it (AIK: who they are): then they close in no faster than 0.7 m/s and the rub is judged by touchPlayer
  const [Lp,Wp]=reach(ME,o.k),gp=r.s-b;
- if(!ended&&abs(gp)<Lp+.6&&abs(bx-r.x)>=Wp+.1&&abs(o.x-r.x)<Wp+.1)o.x=r.x+(bx<r.x?-1:1)*(Wp+.1);
+ if(!ended&&abs(gp)<Lp+.6&&abs(bx-r.x)>=Wp+.1&&abs(o.x-r.x)<Wp+.1){if(fair&&o.ai.lt>0){const t=r.x+(bx<r.x?-1:1)*(Wp-.12);o.x=bx<r.x?max(o.x,min(t,bx+.7*h)):min(o.x,max(t,bx-.7*h))}else o.x=r.x+(bx<r.x?-1:1)*(Wp+.1)}
  // a shove from a contact (touchPlayer) carries them sideways for a moment; a bike that took a knock wobbles and is ridden straight again
  if(o.kx){o.x=clamp(o.x+o.kx*h,-lim-.3,lim+.3);o.kx*=exp(-4.5*h);if(abs(o.kx)<.03)o.kx=0}
+ // racing: the barrier costs them what it costs the player (a tenth of the speed and a bounce); a rider who meets it hard goes down
+ if(fair){const rail=half?RT.halfAt(b):4.61,F=o.ai;F.wt=max(0,(F.wt||0)-h);if(abs(o.x)>rail){const lat=abs((o.x-bx)/h);o.x=sign(o.x)*(rail-.01);if(!F.wt){o.v*=.9;F.wt=.5;F.walls=(F.walls||0)+1;o.kx=-sign(o.x)*max(1.5,lat*.42);if(o.k==='bike'&&lat>7)aiCrash(o)}}}
  o.y=ease(o.y,atan2((o.x-bx)/h,max(5,bv)),7,h);
  o.lean=ease(o.lean,clamp(bc*bv*bv*.036+o.y*.46,-.71,.71),6,h);
  if(o.wob>.01){o.wt=(o.wt||0)+h;o.lean+=o.wob*.55*sin(o.wt*17)*min(1,h*14);o.y+=o.wob*.18*sin(o.wt*17+.9)*min(1,h*14);o.wob*=exp(-2.4*h)}else o.wob=o.wt=0;
- let pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
+ let pace;
+ if(fair){
+  // racing: the same drive, shifts, drag, braking and top speed as the player's vehicle (AIK.limits), and the boost as the player has it
+  const F=o.ai,L=F.L;pace=min(cap,fp[1]);F.cut=max(0,F.cut-h);
+  if(L.top<70){const gl=[0,15.4,26,37,48,61.4],g=F.gear;if(!F.cut&&(bv>gl[g]&&g<5||g>1&&bv<gl[g-1]*.86)){F.gear+=bv>gl[g]?1:-1;F.cut=.18}}
+  const boost=fp[4]&&F.boost>0&&pace>bv+1;if(boost)F.boost=max(0,F.boost-.26*h);o.fire=ease(o.fire||0,+boost,10,h);
+  // the 911's scrub in a bend (raceStep: the skid line and the slip in r.s): the steering this bend wants at this speed, on their line
+  let skid=0,yw=0;if(L.top<70&&bv>12){const c=abs(heading(b+8)-heading(b-3))/11*.8,hold=1-.42*sm(.002,.012,c);yw=Math.asin(min(1,.108*c*bv*bv*hold/min(34,.945*bv)));skid=clamp((min(1,(yw+abs(o.y)+.19*c*bv*hold)/.245)*bv-34)*.052)}   // a change of line (o.y) steers too
+  const top=boost?68:L.top,acc=L.acc(bv,F.slip,F.cut>0)*F.accK+(boost?8.35:0)-skid*4.21,dmax=(L.top<70?20:16.5)*(cap<99?1.05:1);F.prog=(1-skid*.075)*cos(yw*.64);
+  o.v=pace>bv?min(pace,bv+max(0,acc)*h,max(top,bv-6*h)):max(pace,bv-min(dmax,(bv-pace)*9)*h,0);
+ }else{
+ pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
  if(d.guide)pace=min(cap,guidePace(o,r,d));
- if(d.duel)pace=min(cap,duelPace(o,r,d.duel,h));
+ if(d.duel&&!FAIR)pace=min(cap,duelPace(o,r,d.duel,h));
  if(!ended)o.v=clamp(bv+h*clamp((pace-bv)*1.95,cap<99?-21:-13,9.85-bv*.082),0,d.duel?62:56*max(1,d.pace));
+ }
  // right behind the player and in line with them: brake, late and hard like a racing driver, rather than drive into them; going round is the lane's business
- if(!ended&&gp>0&&abs(o.x-r.x)<Wp+.25){const room=gp-Lp-1.1,want=r.v+sqrt(20*max(0,room))-(room<0?1.5:0);if(o.v>want){o.v=max(want,o.v-24*h);pace=min(pace,want)}}
+ // racing: no harder than their own brakes (20 m/s², the 911's full braking); if that is not enough they hit, and pay for it (touchPlayer)
+ if(!ended&&gp>0&&abs(o.x-r.x)<Wp+.25){const room=gp-Lp-1.1,want=r.v+sqrt(20*max(0,room))-(room<0?1.5:0);if(o.v>want){o.v=max(want,o.v-(fair?20:24)*h);pace=min(pace,want)}}
  o.br=ease(o.br,+(pace<bv-1.5),9,h);
- o.s+=o.v*h;
+ o.s+=o.v*h*(fair?o.ai.prog||1:1);
  GEARBOX.ai(o,h);   // r-drive: its engine and gear, seen and heard only
  }
  // ambient traffic keeps its lane and its distance from whatever is ahead of it
@@ -13187,8 +13833,11 @@ function raceStep(r,h,a){
  }
  // the player against each opponent: see touchPlayer() above. Whoever runs into the other pays for it
  for(const o of O)touchPlayer(r,o,h,W);
- // opponents against each other and against traffic: ease apart, the one behind gives way
- if(near.length>1)for(let i=0;i<O.length;i++)for(const e of near){
+ // racing: in a race, opponents against each other and against traffic by the player's own rules (touchPair, touchTraffic): solid, and
+ // whoever runs into whom pays for it
+ if(FAIR&&!ended&&r.time>0&&near.length>1){for(let i=0;i<O.length;i++){const o=O[i];if(!o.ai||AIK.owned(o)||o.ai.down)continue;o.ai.th=max(0,(o.ai.th||0)-h);o.ai.sc=max(0,(o.ai.sc||0)-h);
+  for(const e of near){if(e===o)continue;if(e.k==='traffic')touchTraffic(o,e,h,half);else if(O.indexOf(e)>i&&e.ai&&!AIK.owned(e))touchPair(o,e,h,half)}}}
+ else if(near.length>1)for(let i=0;i<O.length;i++)for(const e of near){
  const o=O[i];if(e===o||e.k!=='traffic'&&O.indexOf(e)<i)continue;
  const [L,Wd]=reach(o.k,e.k),ds=e.s-o.s,dx=e.x-o.x;
  if(abs(ds)<L&&abs(dx)<Wd){
@@ -13212,7 +13861,9 @@ function raceStep(r,h,a){
   if(!r.damage){r.v*=.86;r.damage=.7;r.hits=(r.hits||0)+1}
  }
  }
- for(const o of O)o.lx=o.x;   // where each opponent stood after this step: touchPlayer() reads their sideways speed from it
+ for(const o of O){o.lx=o.x;   // where each opponent stood after this step: touchPlayer() reads their sideways speed from it
+  // racing: what the referee measures the next step against; a rider who lost more than 13 m/s in one blow is on the ground (as the player)
+  const F=o.ai;if(F){if(FAIR&&!ended&&o.k==='bike'&&F.ve!==undefined&&!F.down&&F.ve-o.v>13&&!AIK.owned(o))aiCrash(o);F.se=o.s;F.ve=o.v;F.xe=o.x}}
  if(r.end)return;
  let lead=r.o[0],n=1;
  for(const o of O){if(o.s>lead.s)lead=o;n+=o.s>r.s}
@@ -13224,7 +13875,8 @@ function raceStep(r,h,a){
  if(r.s>=finish||r.left<=0){r.won=r.s>=finish;r.fail=+!r.won;r.finalV=max(1,r.v);r.finishTime=r.time;r.delta=0;r.end=.001}
  }else if(RT.mode==='cruise'){
  const P=RT.park;r.inZone=r.s>=P.from&&r.s<=P.to+7&&(r.x>=P.x[0]&&r.x<=P.x[1]||r.s>P.to-1.5);
- if(r.inZone&&r.v<.6&&r.time>1){r.won=true;r.finalV=1;r.finishTime=r.time;r.delta=0;r.end=.001}
+ if(RT.free)r.inZone=r.s>=P.to-1.5&&(r.v<3||r.s>=P.to);   // racing: free drive ends at the end of the road, slow, whatever the lane
+ if(r.inZone&&(r.v<.6||RT.free)&&r.time>1){r.won=true;r.finalV=1;r.finishTime=r.time;r.delta=0;r.end=.001}
  }else if(max(r.s,lead?lead.s:-1e9)>=finish){
  // the first racer over the line ends the event; everyone else takes the place they hold at that moment
  const o=lead||{s:-1e9,v:0};r.rival=max(0,O.indexOf(o));
@@ -13365,7 +14017,7 @@ const FEEL=(()=>{
  const race=RT.mode==='race';
  // races whose story has nobody at the roadside to start them: the lights and the beeps alone
  const NOSTARTER={rivalry:1,pisces:1,leo:1};   // Leo: Bianca's scarf starts it
- const starterOn=race&&!RT.intro&&!NOSTARTER[RT.id]&&RT.starter!==false;
+ const starterOn=race&&!RT.intro&&!NOSTARTER[RT.id]&&RT.starter===true;   // lead 24 Dec: the user asked why a woman starts every race; off unless a page's story puts one there (RT.starter:true)
  const gridFront=()=>max(0,...RT.opponents.map(d=>d.g[0]));
  const halfAt=s=>RT.halfAt?RT.halfAt(s):4.61;
  let S0=null,lastT=null,dt=0,T=0;
@@ -13460,7 +14112,7 @@ const FEEL=(()=>{
   if(S.end>0&&st.fin&&RT.mode!=='cruise')return finishCam(t,S);
   if(t<21||S.end)return null;
   const v=S.v||0,M=surface(s,x,h),loc=p=>{const w=mv(M,p).slice(0,3);return typeof FX==='object'&&FX.on?FX.attach(w):w};
-  if(ME==='car'&&mode===4)return [loc([0,.62,1.09]),loc([0,14,.86]),58+v*.11+fovPush(t,v)*.6,0,.05];   // hood
+  if(ME==='car'&&mode===4)return [loc([0,.45,1.22]),loc([0,14,.9]),50+v*.09+fovPush(t,v)*.5,0,.05];   // hood (road-props: up behind the cowl, a longer lens: the wings were wide blobs over a sliver of bonnet)
   if(ME==='car'&&mode===5)return [loc([0,2.28,.43]),loc([0,16,.52]),70+v*.13+fovPush(t,v),0,.05];    // bumper
   if(mode===2||mode===3)return null;
   // launch: the camera dips and the lens opens as the car digs in
@@ -14077,7 +14729,7 @@ function paint(t,S=r,view=cam,mode='play',video=false){
  let F=take(t,S,view);ctx.clearRect(0,0,1280,720);lightFX(t,F);
  if(t>=21&&!F.phone&&mode!=='menu')steamFX(F,S,t);   // r-drive: an engine that is too hot steams
  if(mode==='menu'){home();return}
- if(t<21){movie(t);if(!video&&t<RT.t0)txt(mobile?'TAP TO SKIP':'SPACE    Skip',1232,704,'bold 12px Arial','#e6dacbb8','right',1)}
+ if(t<21)movie(t);   // skip-race: the "ESC  Skip" corner is drawn by main.js skipHint(), for every scene that can be skipped
  if(t>=21&&!S.end){raceUI(S,t);if(S.splits&&!video)splitHUD(S,t)}
  countdown(t);
  if(typeof FEEL==='object')FEEL.hud(t,S,video);   // r-feel: callouts, slipstream, wrong way, photo finish, the finish banner
@@ -14162,7 +14814,7 @@ function title(){
 }
 function keypress(e){
  let k=e.code;
- if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR','KeyG'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
+ if(!(bindings[k]||['KeyP','Enter','NumpadEnter','Escape','KeyC','KeyM','KeyR','KeyG','KeyX','KeyF'].includes(k)||FEAT.recover&&k===FEAT.recoverKey))return;
  e.preventDefault();
  if(e.repeat)return;
  wake();command(k)
@@ -14183,9 +14835,15 @@ function command(k){
  if(k==='Enter'||k==='NumpadEnter'||k==='Space')start(hover===1);
  return
  }
+ // skip-race: while a scene runs ESC or X skips it (no pause menu); during a skip only the driving keys are kept
+ if(WARP.on){if(bindings[k]){held.add(k);applyKeys()}return}
+ if((k==='Escape'||k==='KeyX')&&skipCut())return;
+ if(k==='KeyX')return;
  if(k==='Escape'){
  if(paused||r.end)title();else pause(true);return
  }
+ // racing: F on the result card of a race with nowhere to go next (a rematch, a time trial, the page on its own): free drive on this road
+ if(r.end&&k==='KeyF'&&!nextUrl&&!RT.free&&r.end>1){freeDrive();return}
  if(r.end){if(k==='Enter'||k==='Space'||k==='NumpadEnter'){if(nextUrl&&!leaving&&!stay())leave();else start(true)}return}
  if(k==='KeyP'||paused&&k==='Enter'){pause(!paused);return}
  if(paused)return;
@@ -14218,6 +14876,8 @@ function point(e,down){
  if(down){
  hud.setPointerCapture(e.pointerId);
  if(paused){pause(false);return}
+ if(WARP.on)return;
+ if(cutKind()&&!(r.end>1&&!(nextUrl&&!stay()))){skipCut();return}   // skip-race: a tap skips a scene (the fly-by as before)
  if(r.end){if(r.end>1){if(nextUrl&&!leaving&&!stay())leave();else start(true)}return}
  if(clock<RT.t0){start(true);return}
  }
@@ -14240,6 +14900,8 @@ function putBack(){Object.assign(r,{x:0,v:0,yaw:0,vel:0,turn:0,roll:0,skid:0,fir
  // fix-clipping: not on top of an opponent alongside: take the clearest of the centre and the two lanes
  if(r.o&&r.o.length){const H=RT.halfAt?RT.halfAt(r.s)-1:3.6,gap=x=>min(...r.o.map(o=>abs(o.s-r.s)<6?abs(o.x-x):9));if(gap(r.x)<2.3){let bx=r.x,bg=gap(r.x);for(const c of [0,-2.6,2.6,-H,H]){const g=gap(clamp(c,-H,H));if(g>bg+.01){bg=g;bx=clamp(c,-H,H)}}r.x=bx}}
  if(r.p){r.p=BIKE.fresh(r.s,r.x);r.p.safe=1.6;r.po=null}}
+// racing: free drive on this page's road (modes.js RACE_MODES.free): the address keeps what it had (back=, sv= for the phone) and says play=free
+function freeDrive(){const q=location.hash.slice(1).split('&').filter(kv=>kv&&!/^(play|m|s|next|from|won|time|place)=/.test(kv));q.push('play=free');silence();location.hash=q.join('&');location.reload()}
 // ---------- scene hand-off ----------
 function leave(){r.end=max(r.end,PARK.fade);changed=true}
 function depart(){
@@ -14267,7 +14929,8 @@ function pollPad(){
  // r-drive: in manual RB / LB change gear and X alone is the boost
  padDev=g;padAct=GEARBOX.manual?{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+now[2],up:+now[5],down:+now[4]}:{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
  if(now.some((v,i)=>v&&!padWas[i]))wake();
- if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
+ if(!menu&&!paused&&(hit(9)||hit(1))&&(WARP.on||cutKind())){if(!cutH)skipCut()}   // skip-race: Start or B skips a scene (Sign13 pages: also through Sign13.cutscene)
+ else if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');
  if(hit(0)&&(menu||paused||r.end>1||!over&&clock<RT.t0))command('Enter');
  if(hit(3))command(paused||menu?'KeyG':'KeyC');   // r-drive: Y on the title or pause screen changes the gearbox
  if(hit(2)&&paused)command('KeyR');
@@ -14316,15 +14979,23 @@ function adaptFrame(ms){
  else if(goodN>patienceN&&sceneQ<1){goodN=0;triedN=0;sceneQ=min(1,sceneQ/.87);fitScene()}
 }
 function loop(ms){
- if(prev>0)adaptFrame(ms-prev);
+ if(prev>0&&!WARP.on)adaptFrame(ms-prev);
  const dt=clamp((ms-prev)*.001,0,.136);prev=ms;
- pollPad();
+ pollPad();cutSync();
  if(phase==='menu'){
  if(changed||ms-menuFrame>55){menuFrame=ms;paint(-8-6*sin(ms*.00022),r,0,'menu');changed=false}
+ }else if(WARP.on){paint(clock);changed=false;warpRun();   // skip-race: the scene runs ahead unseen (under the veil); painted once a frame so its cameras keep up
  }else if(typeof FEEL==='object'&&FEEL.replay&&FEEL.replay.on){FEEL.replay.frame(dt);   // r-feel: the replay draws itself; the race stands still behind it
  }else if(paused||r.end>2.9&&(!nextUrl||stay())){
- if(changed){paint(clock);changed=false}
+ if(changed){paint(clock);skipHint();changed=false}
  }else{
+ advance(dt);soundTick();paint(clock);skipHint();changed=false
+ }
+ requestAnimationFrame(loop)
+}
+// one frame of the race's own time: the clock, the steps of 1/120 s, the splits, the hand-off. The live loop runs it once a frame; a skip
+// (skip-race, below) runs it many times a frame
+function advance(dt){
  let before=clock;
  clock+=dt*(typeof FEEL==='object'?FEEL.scale(r,clock):1);   // r-feel: a close finish in slow motion (the race is still stepped at 1/120 s of its own time)
  if(before<21&&audio&&audio.state==='running'&&refTime!==undefined)clock=max(before,audio.currentTime-refTime);
@@ -14352,13 +15023,78 @@ function loop(ms){
  if(r.damage>hurt+.3)rumble(r.damage>.8?.9:.5);hurt=r.damage;
  if(nextUrl&&!stay()&&r.end>=PARK.go)depart();
  if(!done&&r.end){
+ try{if(window.Sign13&&Sign13.join&&Sign13.join.raceOver)Sign13.join.raceOver()}catch(e){}   // transitions: over the line, the next page may be opened ahead (Sign13.join.ahead)
  if(r.won&&RT.mode!=='cruise'&&(!best||best>r.finishTime)){best=r.finishTime;try{localStorage.setItem(RT.store+'.1',String(best))}catch(e){}}
  clearKeys();
  }
  }
- soundTick();paint(clock);changed=false
- }
- requestAnimationFrame(loop)
+}
+// ---------- skip-race (24 Dec): one tap of ESC (or X, pad B / Start) skips a scene the player only watches ----------
+// The kit's own scenes: the fly-by before the start (straight to the countdown, as SPACE always did) and, after the line, the finish camera up to the
+// result card, or with #next= up to the hand-off. A story page says when one of its own scenes runs (walk-ups, cars arriving, finish talks, the hold
+// before the next page) with window.RACE_CUT=()=>true / false; undefined leaves it to the kit's rule. A skip runs the scene's own time ahead unseen,
+// under a black veil: the page's steps, its Sign13 timers (wait()) and lines (skipped as X skips them, cue lines still firing), so every flag, place,
+// car and camera ends exactly as if it had played. The race and anything the player walks or drives are never skipped; ESC in the race still pauses.
+// On a Sign13 page the skip goes through Sign13.cutscene (it takes the ESC tap even while a line is on screen, and skips the lines that start during
+// the skip); its own tag is hidden here, the kit draws "ESC  Skip" in the HUD's corner.
+const WARP={on:false,busy:false,t:0,muted:false,veil:null};let cutH=null;
+const story13=()=>{try{return !!(window.Sign13&&Sign13.cutscene&&Sign13.mission&&Sign13.mission.here)}catch(e){return false}};   // a step of the run on this page
+if(window.Sign13){const st=document.createElement('style');st.textContent='.s13-skip{display:none!important}';document.head.append(st)}
+function cutKind(){
+ if(phase!=='play'||paused||leaving||testing)return '';
+ if(typeof FEEL==='object'&&FEEL.replay&&FEEL.replay.on)return '';
+ try{if(window.Sign13&&Sign13.transitioning)return ''}catch(e){}
+ if(clock<RT.t0)return 'fly';
+ let pg;try{pg=typeof window.RACE_CUT==='function'?window.RACE_CUT():undefined}catch(e){pg=undefined}
+ if(pg===false)return '';
+ if(pg)return 'page';
+ if(clock>=21&&r.end>0)return nextUrl&&!stay()||r.end<2.9?'end':'';
+ return ''
+}
+function skipCut(){const k=cutKind();if(!k)return false;if(k==='fly')start(true);else warpGo();changed=true;return true}
+// a Sign13 cutscene stands open while a scene can be skipped, so its ESC tap comes here (also with a line on screen)
+function cutSync(){
+ if(!story13()&&!cutH)return;const C=Sign13.cutscene;
+ const on=WARP.on||!!cutKind();
+ if(on&&!cutH)cutH=C.begin({label:'race-scene',skip(){skipCut()}});
+ else if(!on&&cutH){const h=cutH;cutH=null;h.end()}
+}
+function warpVeil(on){   // transitions (24 Dec): was veil(), which Pisces legs.js's fog veil(s,x,w,h,k) shares a name with: its build called this one and left the page black
+ if(!WARP.veil){const v=WARP.veil=document.createElement('div');v.style.cssText='position:absolute;inset:0;background:#020204;opacity:0;pointer-events:none;z-index:30;transition:opacity .14s ease';(hud.parentNode||document.body).appendChild(v)}
+ WARP.veil.style.transition='opacity '+(on?.14:.4)+'s ease';WARP.veil.style.opacity=on?'1':'0'
+}
+function warpGo(){
+ if(WARP.on)return;WARP.on=true;WARP.t=0;clearKeys();warpVeil(true);
+ if(audio&&audio.state==='running'){WARP.muted=true;audio.suspend().catch(()=>{})}
+}
+function warpStop(){
+ if(!WARP.on)return;WARP.on=false;warpVeil(false);prev=performance.now();changed=true;   // the veil goes first: nothing below can leave it up
+ if(WARP.muted){WARP.muted=false;if(audio&&!paused&&!leaving)audio.resume().catch(()=>{})}
+ if(cutH){const h=cutH;cutH=null;try{h.end()}catch(e){console.error(e)}}
+}
+// up to a second of the scene a frame (about 20 ms of work at most), in steps of 0.1 s; between steps the page's own awaits (wait(), talk()) carry on.
+// Five minutes of the scene at most: a scene that never says it is over is handed back as it stands
+async function warpRun(){
+ if(WARP.busy)return;WARP.busy=true;
+ try{
+  const t0=performance.now(),S13=story13()?window.Sign13:null;
+  for(let n=0;WARP.on&&n<10&&performance.now()-t0<20;n++){
+   const k=cutKind();if(!k||WARP.t>300){handBack();warpStop();break}
+   if(k==='fly'){warpStop();start(true);break}   // a scene that ends on the grid: on through the fly-by to the countdown
+   advance(.1);WARP.t+=.1;
+   if(S13&&S13.tick){S13.tick(100);if(S13.dialogue&&S13.dialogue.active)S13.dialogue.skip()}
+   for(let i=0;i<12;i++)await null;
+  }
+  if(WARP.on&&(!cutKind()||leaving)){handBack();warpStop()}
+ }catch(e){console.error(e);warpStop()}finally{WARP.busy=false}
+}
+// the scene is over and the player has it again (a story page's walk or drive): its camera is the player's at once, not a blend from the scene's
+// last picture, which was drawn up to a second of the scene earlier
+function handBack(){try{if(typeof window.RACE_CUT==='function'&&window.RACE_CUT()===false&&typeof W==='object'&&W&&typeof W.blend==='number')W.blend=1}catch(e){}}
+function skipHint(){
+ if(WARP.on||phase!=='play'||paused||!cutKind())return;
+ try{if(window.Sign13&&Sign13.dialogue.active)return}catch(e){}   // the conversation's box has its own "Esc  Skip"
+ txt(mobile?'TAP TO SKIP':padSeen&&padDev?'B    Skip':'ESC    Skip',1232,704,'bold 12px Arial','#e6dacbb8','right',1)
 }
 
 </script></body></html>

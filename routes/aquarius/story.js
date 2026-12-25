@@ -28,6 +28,17 @@ const STORY=(()=>{
  return {S,step:step.id}})();
 // what is happening: drive, park, walk, cones, carin, wait, torace, race, summit, down, cove
 const W={ph:STORY?'none':'race',t:0,eli:null,naomi:null,odell:null,pru:null,theo:null,talking:false,busy:false,said:{},prompt:'',act:null,label:null,camA:0,camFrom:null,blend:1,beat:'',hideMe:0};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): in to the garage's place, every scripted beat on foot (W.busy: Odell at
+// the door, Naomi, the tape, the hooks, the crew, the cones' end and Naomi taking the car in, sitting till half past two), the bikes to the line, the
+// finish and the talk at the summit, and in at the cove (the key to Odell, the join). The drive, the cones, walking about, the pick of two upgrades
+// (W.choose) and the ride down are the player's. undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(W.choose)return false;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='drive')return !!W.parking;
+ if(p==='cones')return !!(W.cn&&W.cn.end)||!!W.cp;
+ if(p==='walk')return !!W.busy||!!W.endingCones;
+ return p==='wait'||p==='torace'||p==='summit'||p==='cove'};
 const byName=n=>({ELI:W.eli,NAOMI:W.naomi,ODELL:W.odell,PRU:W.pru,THEO:W.theo})[n];
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
 const until=async(f,ms=8000)=>{const t0=W.t;while(!f()&&W.t-t0<ms/1000)await wait(60)};
@@ -110,7 +121,7 @@ function bikeMine(on){if(on){const [s,x]=GA.machines[MINE];BIKES.mine={s,x,a:-PI
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
  const p=W.eli,a=action;if(!W.talking&&!p.sitting&&!p.go&&!p.auto)p.want='stand';W.run=!!a.boost;
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy||!!W.choose})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.talking||W.busy||!!W.choose})}
 // what E does where Eli stands now
 function offer(){
  const e=W.eli,b=W.beat;W.prompt='';W.act=null;if(W.talking||W.busy||e.once||e.hide)return;
@@ -121,6 +132,8 @@ function offer(){
  else if(b==='cones'&&near(e,CAR.s+.4,CAR.x-1.3,2.4))say('Get in',()=>beat('cones-in'));
  else if(b==='free'&&near(e,GA.hooks[0],GA.hooks[1]-1,2.4))say('The hooks',()=>beat('hooks'));
  else if(b==='free'&&near(e,W.odell.s,W.odell.x,2.8))say(said('sun-crew')?'Odell and Pru':'The V-Rods',()=>beat('crew'));
+ // economy (24 Dec): Naomi's bench sells parts for the 911 and things for its looks (../../systems/garage13.js), paid from the wallet
+ else if(b==='free'&&window.Garage13&&near(e,-72.3,-20,2.2))say('Naomi\u2019s bench \u00b7 parts and prices',()=>{W.busy=true;Garage13.open().then(()=>{W.busy=false})});
  else if(b==='free'&&near(e,GA.seat[0]+cos(GA.seat[2])*.6,GA.seat[1]+sin(GA.seat[2])*.6,1.6))say('Sit and wait for half past two',()=>beat('sit'))}
 async function beat(id){
  const S=STORY&&STORY.S,e=W.eli,n=W.naomi,o=W.odell,p=W.pru,t=W.theo;W.beat=id;
@@ -182,7 +195,7 @@ function conesStep(h){
  // the gates in order; a lap at the line with most of them behind
  const g=GATES[c.gate%6];if(g){const ms=(g[0].s+g[1].s)/2,mx=(g[0].x+g[1].x)/2;if(hypot(CAR.s-ms,CAR.x-mx)<3.4)c.gate++}
  c.lap=floor(c.gate/6);if(c.lap>=2&&!c.end){c.end=W.t;endCones()}}
-async function endCones(){const S=STORY&&STORY.S,e=W.eli,n=W.naomi;await until(()=>abs(CAR.v)<.2&&!W.talking,8000);
+async function endCones(){const S=STORY&&STORY.S,e=W.eli,n=W.naomi;W.endingCones=1;await until(()=>abs(CAR.v)<.2&&!W.talking,8000);
  W.cn.done=1;CARS.red.who=null;e.hide=0;Object.assign(e,{s:CAR.s-.4*cos(CAR.a)+1.3*sin(CAR.a),x:CAR.x-1.3*cos(CAR.a),a:CAR.a+PI/2,go:null});W.ph='walk';W.camFrom={...W.lastCam};W.blend=0;blocks();
  walkTo(n,[[CAR.s-2.2,CAR.x-2.6]],e);await until(()=>!n.go,8000);n.aim=e;e.aim=n;W.busy=true;
  await part('sun-cones',3,undefined,{with:['ELI','NAOMI']});if(S)S.flag('dlg.sun-cones',1);
@@ -194,13 +207,13 @@ async function endCones(){const S=STORY&&STORY.S,e=W.eli,n=W.naomi;await until((
   await carPath(null,0,0,'na_naomi',[{pts:[[CAR.s,CAR.x],...arc],back:true,end:CAR.a+phi,top:1.3,brake:1,acc:.9,pause:.7},
    {pts:[e,[-82,-16],[-81.2,-8],[-78,-1],[-72,2.2],[-67,2],[-63.5,-1],[GA.door-.1,-5],[GA.door,GA.x[0]+5],[GA.door,GA.x[0]-1],[...GA.lift]],top:4.5,end:-PI/2,brake:2.2,lat:2.0,from:false}])}
  Object.assign(CAR,{a:-PI/2});CARS.red.who=null;Object.assign(n,{hide:0,s:GA.lift[0]-1.4,x:GA.lift[1]+1.2,a:PI*.5});blocks();W.liftGo=1;
- clockTo(12*60+40);W.busy=false;beat('free')}
+ clockTo(12*60+40);W.busy=false;W.endingCones=0;beat('free')}
 
 // ----- the cars, the bikes and the people where they belong for each step -----
 function hideRivals(){for(const o of r.o){o.s=-1e4;o.v=0;o.x=0}}
 function begin(id){
  const S=STORY&&STORY.S;W.t=0;cast();bikesStand();
- if(id==='garage'){W.ph='drive';W.hideMe=1;bikeMine(1);Object.assign(CAR,{s:-1262,x:2.2,a:0,v:12,steer:0,roll:0});CARS.red.who='eliday';showCar(CAR);objective('Naomi\u2019s garage \u00b7 the Boatyards, along the shore road');return}
+ if(id==='garage'){W.ph='drive';W.hideMe=1;bikeMine(1);Object.assign(CAR,{s:-1262,x:2.2,a:0,v:12,steer:0,roll:0});CARS.red.who='eliday';showCar(CAR);W.open=0;objective('Naomi\u2019s garage \u00b7 the Boatyards, along the shore road');return}
  if(id==='aquarius'){bikeMine(1);W.hideMe=1;W.liftGo=1;LIFT.up=1;DOOR.up=1;W.doorGo=1;Object.assign(CAR,{s:GA.lift[0],x:GA.lift[1],a:-PI/2});CARS.red.z=1.75;showCar(CAR);
   Object.assign(W.eli,{hide:0,s:-66.4,x:-21.8,a:PI/2});W.ph='walk';W.camA=PI/2;keepR(-66.4,-21.8);setTimeout(toRace,600);return}
  if(id==='aquarius-after'){W.liftGo=1;LIFT.up=1;DOOR.up=1;CARS.red.show=0;W.eli.hide=1;for(const k in BIKES)BIKES[k].show=0;W.hideMe=0;
@@ -241,12 +254,12 @@ function startDown(direct){
  objective('Ellery Cove \u00b7 down the far side, to the harbour wall');if(S&&S.mission.step().id==='aquarius')S.goal();RT.music=0}
 const ESC={};
 function downStep(h){
- const S=STORY&&STORY.S,q=clamp((r.s-A.stop)/(A.park-A.stop)),m=round(15*60+20+q*37);
+ const S=STORY&&STORY.S,q=clamp((r.s-A.stop)/(A.park-A.stop)),m=round(15*60+20+q*5);   // qa-weekend: 3:20 at the top to 3:25 at the harbor wall (rivalry-terms is 15:25 now; it was 37 min to 3:57, and Sign13 then put the Cove on Monday)
  if(S&&m>(W.lastM||0)){W.lastM=m;clockTo(m)}
- if(S&&m>=15*60+40&&!W.tx1){W.tx1=1;S.phone.enabled=true;S.phone.receiveScript('sun-theo-months')}
- if(S&&m>=15*60+55&&!W.tx2){W.tx2=1;if(!S.phone.delivered('sun-tripp-harbor')){S.phone.enabled=true;S.phone.receiveScript('sun-tripp-harbor')}}
+ if(S&&q>=20/37&&!W.tx1){W.tx1=1;S.phone.enabled=true;S.phone.receiveScript('sun-theo-months')}
+ if(S&&q>=35/37&&!W.tx2){W.tx2=1;if(!S.phone.delivered('sun-tripp-harbor')){S.phone.enabled=true;S.phone.receiveScript('sun-tripp-harbor')}}
  // the two catch him up after the texts: a long way back, faster than he is, until they are thirty metres behind; then his pace
- if(m>=15*60+43)for(const [k,lag,dx] of [['theo',26,1.5],['naomi',40,-1.3]]){const E=ESC[k];if(!E.on){E.on=1;E.s=r.s-420-lag;E.v=r.v+8}
+ if(q>=23/37)for(const [k,lag,dx] of [['theo',26,1.5],['naomi',40,-1.3]]){const E=ESC[k];if(!E.on){E.on=1;E.s=r.s-420-lag;E.v=r.v+8}
   const gap=r.s-E.s,want=gap>lag+12?r.v+9:gap<lag-6?max(0,r.v-4):r.v+(gap-lag)*.35;E.v=ease(E.v,clamp(want,0,40),1.2,h);E.s+=E.v*h;E.x=ease(E.x,dx,.6,h);
   const c=(heading(E.s+10)-heading(E.s-6))/16;E.lean=ease(E.lean,clamp(atan(E.v*E.v*c/9.8)*1.1,-.8,.8),4,h)}
  if(r.s>A.park-120&&!W.parkIn){W.parkIn=1;coveIn()}}
@@ -266,7 +279,7 @@ async function coveIn(){
  await wait(500);KEY.on=1;KEY.t=W.t;KEY.a=W.odell;KEY.b=e;await wait(2200);KEY.on=0;walkTo(W.odell,[[r.s-.8,-5.4],[r.s,r.x+.7]],0);W.odell.ghost=1;await until(()=>!W.odell.go,10000);W.odell.hide=1;BIKES.mine.rider='odell';
  for(const k in ESC){const E=ESC[k];E.stop=0}await wait(800);
  W.leaving=1;await wait(4200);
- if(S){clockTo(16*60);S.phone.enabled=false;W.shot='join';await wait(1800);S.goal()}}
+ if(S){clockTo(15*60+25);S.phone.enabled=false;W.shot='join';await wait(1800);S.goal()}}
 function coveStep(h){
  const q=W.ci;if(q&&!q.done){const M=CARPATH.step(q.M,h),s=M.s,x=M.x,a=M.a;Object.assign(r,{s,x,v:M.v,yaw:a,vel:0});if(r.p)Object.assign(r.p,{s,x,v:M.v,e:a,lean:ease(r.p.lean||0,0,3,h)});if(M.done){q.done=1;r.v=0;if(r.p)r.p.v=0}}
  // the two pull in behind and stop; when Odell is on, all three go back up the road
@@ -291,7 +304,7 @@ function drive(r,h){
  // on the open straights at the top she uses all of the bike
  const c=abs(heading(N.s+50)-heading(N.s))/50;p+=.16*(1-sm(.0015,.005,c));
  d.pace=p;d.lane=ease(d.lane,.6,1,h);d.amp=.25;d.near=6;
- if(T){const td=T.d;if(r.s>.44*finish&&!r.bush){r.bush=1}td.pace=r.bush?.78:p*.985;if(r.bush&&!r.bushX){r.bushX=1;T.v*=.3}}}
+ if(T){const td=T.d;if(r.s>.44*finish&&!r.bush){r.bush=1}td.pace=r.bush?.78:p*.985;if(r.bush&&!r.bushX){r.bushX=1;if(typeof AIK==='object'&&AIK.on()&&T.ai){aiCrash(T);td.push=.9}else T.v*=.3}}}   // racing: in a race he goes down, by the riders' own rule
 const AT=(RADIO.at||[]).map(a=>[a.share*A.fin,a.lines]);
 function radio(r){
  const N=r.o[0];if(!N)return;const gap=N.s-r.s,ahead=gap<-5?1:gap>5?0:r.was??0;r.rows=r.rows||AT.map(()=>0);r.ev=r.ev||{};
@@ -341,6 +354,9 @@ function hooks(){
   else if(ph==='race'&&clock<RT.fly+3.4&&W.camFrom)v=arcMix({...W.camFrom,turn:1},{pos:args[0],look:args[1],f:args[2]},sm(0,1,(clock-RT.fly)/3.4));
   else if((ph==='race'||ph==='down')&&r.viewAt!==undefined&&r.clock>r.viewAt&&r.clock<r.viewAt+2.4){const q=(r.clock-r.viewAt)/2.4,k=sm(0,.25,q)*(1-sm(.75,1,q)),L=sub(args[1],args[0]),y=1.25*k,c=cos(y),s=sin(y);v={pos:args[0],look:add(args[0],[L[0]*c+L[1]*s,-L[0]*s+L[1]*c,L[2]+.04*k*hypot(L[0],L[1])]),f:args[2]}}
   if(ph==='down'&&W.blend<1&&W.camFrom){W.blend=min(1,W.blend+1/60/2.5);v=arcMix(W.camFrom,{pos:args[0],look:args[1],f:args[2]},sm(0,1,W.blend))}
+  // transitions: the drive in opens on the school page's last picture (opening/sunday.js, the drive out by the Lodge Gate): high behind the car and to its right,
+  // looking down the road at it; then down to the car camera in 3.2 s, from the moment the picture is shown (held while the page is still being handed over)
+  if(v&&ph==='drive'&&W.open!==undefined&&W.open<1){const J=STORY&&STORY.S.join;if(!(J&&J.arriving&&!J.released))W.open=min(1,W.open+1/60/3.2);v=arcMix(openCam(),v,sm(0,1,W.open))}
   if(v){if(W.blend<1&&W.camFrom&&(ph==='walk'||ph==='wait'||ph==='drive'||ph==='cones'||ph==='summit'||ph==='cove')){W.blend=min(1,W.blend+1/60/(ph==='drive'?3.2:2.2));v=arcMix(W.camFrom,v,sm(0,1,W.blend))}W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
  movie=t=>{const f=sm(19.55,20.86,t);const b=round(32*(1-f));if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
@@ -397,6 +413,10 @@ function walkCam(){
 // behind the 911, low; it turns after the car's heading
 function carCam(){const c=CAR,H=heading(c.s)+c.a,P=at(c.s,c.x,0);W.cH=W.cH===undefined?H:W.cH+wrap(H-W.cH)*min(1,.06+abs(c.v)*.004);const f=[sin(W.cH),cos(W.cH)],D=W.ph==='cones'?8.2:7.0;
  return {pos:[P[0]-f[0]*D,P[1]-f[1]*D,P[2]+(W.ph==='cones'?3.2:2.25)],look:[P[0]+f[0]*4,P[1]+f[1]*4,P[2]+.8],f:W.ph==='cones'?48:46}}
+// transitions: the school page's last picture as this road would take it: 28.4 m behind the car, 5.6 m to its right, 8.6 m up, looking down the road just
+// short of it, 44.7 degrees (opening/sunday.js stepDrive: eye1, at1 and fov .78 rad, with the car at the Lodge Gate 7.2 s into its drive)
+function openCam(){const c=CAR,H=heading(c.s)+c.a,P=at(c.s,c.x,0),f=[sin(H),cos(H)],rt=[cos(H),-sin(H)];
+ return {pos:[P[0]-f[0]*28.4+rt[0]*5.6,P[1]-f[1]*28.4+rt[1]*5.6,P[2]+8.6],look:[P[0]-f[0]*5.9-rt[0]*.4,P[1]-f[1]*5.9-rt[1]*.4,P[2]+1.4],f:44.7}}
 // somebody else moving the car: watched from where Eli stands
 function carWatchCam(){const e=W.eli.hide?null:W.eli,P=at(CAR.s,CAR.x,.9+(CARS.red.z||0));if(!e)return {pos:cw(GA.door+5,GA.x[0]+6,2.6),look:P,f:44};const o=posOf(e),d=sub(P,o),l=hypot(d[0],d[1])||1;return {pos:[o[0]-d[0]/l*2.6+d[1]/l*.8,o[1]-d[1]/l*2.6-d[0]/l*.8,o[2]+1.9],look:P,f:44}}
 // up over the yard and down again behind the three bikes on the line
@@ -420,7 +440,7 @@ function hud2(t){
  const bars=W.talking||W.ph==='race'&&r.end||W.ph==='torace'||W.ph==='summit'||W.ph==='wait'||W.shot==='join'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.ph==='drive'&&!W.parking){ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=6;const left=max(0,(CAR.s<-300?(-300-CAR.s)+238:-62-CAR.s));txt('NAOMI\u2019S GARAGE',1230,52,'italic bold 20px Arial',pearl,'right',1);txt(left<30?'HERE':round(left/10)*10+' m',1232,84,'italic bold 22px Arial',gold,'right');txt(round(abs(CAR.v)*2.23694)+' MPH',1232,110,'bold 14px Arial',pearl,'right',2);ctx.restore()}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if(W.ph==='walk'&&W.beat==='door'&&W.t<40&&!W.talking){ctx.save();ctx.globalAlpha=.9;ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
+ if(W.ph==='walk'&&W.beat==='door'&&W.t<40&&!W.talking){ctx.save();ctx.globalAlpha=.9;ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
  if(W.ph==='cones'&&W.cn&&!W.cn.end){ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=6;txt('CONES',1230,52,'italic bold 20px Arial',pearl,'right',1);txt('LAP '+min(2,W.cn.lap+1)+' / 2',1232,84,'italic bold 22px Arial',gold,'right');ctx.restore();
   const g=GATES[W.cn.gate%6];if(g){for(const k of g){const p=project(wp(k.s,k.x,.9));if(p)txt('\u25BC',p[0],p[1],'bold 16px Arial',gold,'center')}}}
  if(W.choose){const c=W.choose;ctx.save();fill(0,0,1280,720,'#02040899');txt('WHAT SHE CAN DO BY TWO',640,226,'bold 15px Arial',gold,'center',3);txt('Pick two',640,258,'italic 20px Georgia',pearl,'center');

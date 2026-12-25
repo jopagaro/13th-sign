@@ -239,10 +239,11 @@ function stEntrance(){const s=A.gate+22,{box,post,q}=K;
    for(const [a,b] of [[[-.19,-.2],[.19,-.2]],[[.2,-.19],[.2,.19]],[[.19,.2],[-.19,.2]],[[-.2,.19],[-.2,-.19]]])q(F(a[0],a[1],4.3),F(b[0],b[1],4.3),F(b[0],b[1],3.85),F(a[0],a[1],3.85),ST.lamp,19);
    {const t=[F(-.3,-.3,4.35),F(.3,-.3,4.35),F(.3,.3,4.35),F(-.3,.3,4.35)],tp=F(0,0,4.7);for(let i=0;i<4;i++)K.tri(t[i],t[(i+1)%4],tp,[0,0],[1,0],[.5,1],IRON,16);post(tp,F(0,0,4.95),.02,IRON,4);post(F(0,0,4.95),F(0,0,5.0),.05,IRON,6,.0,16)}
    // the wing wall, curving out to meet the county road, and a pier at its end
-   const pts=[];for(let i=0;i<=8;i++){const t=i/8,p=at(s-t*16,e*(7.1+t*t*9));pts.push([p[0],p[1]])}stWall(pts,1.15,mulc(STONE,.9));
+   // road-props: the wall stops where it would reach the county road going on east (the right one ran across it), the pier at its end
+   const ok=(x,y,m)=>typeof gateClear!=='function'||gateClear(x,y,m);const pts=[];for(let i=0;i<=8;i++){const t=i/8,p=at(s-t*16,e*(7.1+t*t*9));if(!ok(p[0],p[1],6.4))break;pts.push([p[0],p[1]])}stWall(pts,1.15,mulc(STONE,.9));
    {const p=pts[pts.length-1],G2=K.frameAt([p[0],p[1],ground(p[0],p[1])],heading(s));bdBox(G2,-.55,-.55,-.3,.55,.55,1.45,mulc(STONE,.95),8,1.2,.55,1);bdBox(G2,-.63,-.63,1.45,.63,.63,1.6,mulc(STONE,1.05),8,1.2,.85,1);post(G2(0,0,1.6),G2(0,0,1.95),.22,mulc(STONE,1.05),10,.04,8)}
-   for(let i=1;i<8;i++){const t=i/8+.06,p=at(s-t*16,e*(6.4+t*t*9));const z=ground(p[0],p[1]);if(i%2)stLav(p[0],p[1],z,.5);else stRose(p[0],p[1],z)}
-   const o=at(s-9,e*14.5);stOlive(o[0],o[1],ground(o[0],o[1]),1.35)}
+   for(let i=1;i<8;i++){const t=i/8+.06,p=at(s-t*16,e*(6.4+t*t*9));if(!ok(p[0],p[1],5.6))continue;const z=ground(p[0],p[1]);if(i%2)stLav(p[0],p[1],z,.5);else stRose(p[0],p[1],z)}
+   const o=at(s-9,e*14.5);if(ok(o[0],o[1],7))stOlive(o[0],o[1],ground(o[0],o[1]),1.35)}
   // the arch: two curved iron bars from pier top to pier top, scrolls between them, the board hanging under on two chains
   const F=K.frame(s,0),arc=(t,lift)=>F(-5.75+11.5*t,0,3.6+lift*sin(t*PI));
   for(const lift of [1.55,1.2]){let pr=arc(0,lift);for(let i=1;i<=24;i++){const p=arc(i/24,lift);post(pr,p,.045,IRON,5,.045,16);pr=p}}

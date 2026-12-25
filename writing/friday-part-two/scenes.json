@@ -30,7 +30,7 @@
     {
      "cue": "vera-looks-past-him",
      "note": "She looks past him, at the bar.",
-     "pause": 1100
+     "pause": 800
     },
     {
      "who": "VERA",
@@ -69,7 +69,7 @@
     {
      "cue": "vera-looks-past-him",
      "note": "She looks past him, at the bar.",
-     "pause": 1100
+     "pause": 800
     },
     {
      "who": "VERA",
@@ -135,7 +135,7 @@
     {
      "cue": "door-opens",
      "note": "The man on the door opens it. Cold air, a wet street.",
-     "pause": 1200
+     "pause": 800
     }
    ]
   },
@@ -148,19 +148,11 @@
     {
      "cue": "the-dry-patch",
      "note": "Her red car is parked behind the Porsche, where Vera's Ducati was. Between them is a dry patch on the wet road, the size of a motorcycle.",
-     "pause": 2200
+     "pause": 1500
     },
     {
      "who": "ELI",
      "text": "Her bike's gone."
-    },
-    {
-     "who": "ARIA",
-     "text": "Yeah."
-    },
-    {
-     "who": "ELI",
-     "text": "She was just in there."
     },
     {
      "who": "ARIA",
@@ -169,7 +161,7 @@
     {
      "cue": "aria-looks-in",
      "note": "Aria bends down and looks into the Porsche.",
-     "pause": 1400
+     "pause": 1000
     },
     {
      "who": "ARIA",
@@ -186,7 +178,7 @@
     {
      "cue": "aria-at-her-car",
      "note": "She walks to her own car and opens the door.",
-     "pause": 1600
+     "pause": 1100
     },
     {
      "who": "ARIA",
@@ -231,7 +223,7 @@
     {
      "cue": "doorman-looks-at-car",
      "note": "He looks past Eli, at the Porsche parked next to her car.",
-     "pause": 1300
+     "pause": 900
     },
     {
      "who": "DOORMAN",
@@ -248,10 +240,6 @@
     {
      "who": "ELI",
      "text": "Theo?"
-    },
-    {
-     "who": "THEO",
-     "text": "Oh, hey."
     },
     {
      "who": "ELI",
@@ -330,7 +318,7 @@
     {
      "cue": "barman-tap",
      "note": "He turns on the tap.",
-     "pause": 1600
+     "pause": 900
     }
    ],
    "repeat": [
@@ -405,14 +393,6 @@
      "text": "Home. It's one in the morning."
     },
     {
-     "who": "ELI",
-     "text": "Right."
-    },
-    {
-     "who": "GEMMA",
-     "text": "Not yet. House rule. One lap of the docks."
-    },
-    {
      "who": "GEMMA",
      "text": "Do you ride?"
     },
@@ -451,15 +431,11 @@
     {
      "cue": "theo-walks-up",
      "note": "Theo is standing there. Nobody saw him come over.",
-     "pause": 1200
+     "pause": 800
     },
     {
      "who": "THEO",
      "text": "Is this a race?"
-    },
-    {
-     "who": "GEMMA",
-     "text": "Who's that?"
     },
     {
      "who": "ELI",
@@ -482,13 +458,9 @@
      "text": "I'm bringing the car."
     },
     {
-     "who": "GEMMA",
-     "text": "She always brings the car."
-    },
-    {
      "cue": "marcus-gives-key",
      "note": "Marcus holds out a key and does not quite let go of it.",
-     "pause": 1400
+     "pause": 1000
     },
     {
      "who": "MARCUS",
@@ -513,19 +485,11 @@
     {
      "cue": "marcus-finds-something",
      "note": "Marcus is crouched by his motorcycle with a flashlight.",
-     "pause": 1200
+     "pause": 800
     },
     {
      "who": "MARCUS",
      "text": "What's that?"
-    },
-    {
-     "who": "ELI",
-     "text": "What?"
-    },
-    {
-     "who": "MARCUS",
-     "text": "That."
     },
     {
      "who": "ELI",
@@ -554,19 +518,11 @@
     {
      "cue": "gemma-looks-at-aria",
      "note": "Gemma looks at Aria. Aria looks at the floor.",
-     "pause": 1600
+     "pause": 1100
     },
     {
      "who": "GEMMA",
      "text": "Huh."
-    },
-    {
-     "who": "ELI",
-     "text": "What?"
-    },
-    {
-     "who": "GEMMA",
-     "text": "Nothing."
     }
    ]
   },
@@ -601,17 +557,13 @@
      "text": "That might be me."
     },
     {
-     "who": "ELI",
-     "text": "Why?"
-    },
-    {
      "who": "THEO",
      "text": "The drainpipe came off the wall. It's on the lawn."
     },
     {
      "cue": "everyone-looks-at-theo",
      "note": "Everyone looks at Theo.",
-     "pause": 1300
+     "pause": 900
     },
     {
      "who": "THEO",
@@ -664,7 +616,7 @@
     {
      "cue": "light-under-door",
      "note": "He is under the duvet in his clothes. Charlie has already put a pillow and a pair of loafers in the bed, the loafers sticking out at the foot. The door opens. A flashlight.",
-     "pause": 1700
+     "pause": 1200
     },
     {
      "who": "MRS. CALDWELL",
@@ -679,17 +631,13 @@
      "text": "I count six feet."
     },
     {
-     "who": "CHARLIE",
-     "text": "What?"
-    },
-    {
      "who": "MRS. CALDWELL",
      "text": "In two beds."
     },
     {
      "cue": "feet-go-in",
      "note": "Two of the feet go back under the duvet.",
-     "pause": 1300
+     "pause": 1000
     },
     {
      "who": "MRS. CALDWELL",
@@ -709,16 +657,12 @@
     },
     {
      "who": "MRS. CALDWELL",
-     "text": "Goodnight, gentlemen."
-    },
-    {
-     "who": "MRS. CALDWELL",
      "text": "Shoes, Mr. Ophiuchus."
     },
     {
      "cue": "door-shuts",
      "note": "The door shuts. Dark.",
-     "pause": 1600
+     "pause": 1000
     }
    ]
   },
@@ -731,15 +675,11 @@
     {
      "cue": "caldwell-at-the-bed",
      "note": "Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.",
-     "pause": 1700
+     "pause": 1200
     },
     {
      "who": "MRS. CALDWELL",
      "text": "And this is Mr. Ophiuchus."
-    },
-    {
-     "who": "CHARLIE",
-     "text": "Yeah."
     },
     {
      "who": "MRS. CALDWELL",
@@ -752,7 +692,7 @@
     {
      "cue": "caldwell-turns",
      "note": "The flashlight comes round to the door.",
-     "pause": 1200
+     "pause": 900
     },
     {
      "who": "MRS. CALDWELL",
@@ -785,7 +725,7 @@
     {
      "cue": "door-shuts",
      "note": "The door shuts. Dark.",
-     "pause": 1600
+     "pause": 1000
     }
    ]
   },
@@ -813,20 +753,12 @@
     },
     {
      "who": "CHARLIE",
-     "text": "All night?"
-    },
-    {
-     "who": "ELI",
-     "text": "Go to sleep."
-    },
-    {
-     "who": "CHARLIE",
      "text": "Did you ask about the friend?"
     },
     {
      "cue": "phone-lights-up",
      "note": "He does not answer. After a while the phone lights up on the nightstand.",
-     "pause": 1800
+     "pause": 1300
     }
    ]
   },
@@ -861,25 +793,17 @@
      "text": "I walked off."
     },
     {
-     "who": "CHARLIE",
-     "text": "Where?"
-    },
-    {
      "who": "ELI",
      "text": "Over to her friend Aria."
     },
     {
      "cue": "charlie-thinks",
      "note": "Charlie rolls over to face him.",
-     "pause": 1150
+     "pause": 800
     },
     {
      "who": "CHARLIE",
      "text": "Aria. Is she the friend?"
-    },
-    {
-     "who": "ELI",
-     "text": "Go to sleep."
     },
     {
      "who": "CHARLIE",
@@ -888,7 +812,7 @@
     {
      "cue": "phone-lights-up",
      "note": "He does not answer. After a while the phone lights up on the nightstand.",
-     "pause": 1800
+     "pause": 1300
     }
    ]
   }

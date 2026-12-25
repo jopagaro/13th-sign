@@ -263,7 +263,7 @@
     if (cur && M.here && !transition && !Dlg.active && isDone(cur)) M.complete();
     const b = S.busy; if (b !== lastBusy) { lastBusy = b; emit('busy', b); }
     ui.frame(dt);
-    J.frame();
+    J.frame(); J.aheadTick();
   };
   let loopOn = false, lastT = 0;
   function pump() { const now = root.performance ? root.performance.now() : env.now(); let dt = now - lastT; lastT = now; if (dt > 1000) dt = 1000; if (dt > 0) S.tick(dt); }   // a slow scene must not slow the texts down
@@ -388,6 +388,7 @@
       S.save();
     } else syncHash();
     ui.objective(true);
+    J.aheadFor = null; J.calmSince = 0;   // transitions: the preload of the next page is worked out again for this step (J.aheadTick)
     emit('step', s, { first });
     if (!S.manual && typeof s.onEnter === 'function') { try { s.onEnter(S, { first }); } catch (err) { report(err); } }
   }
@@ -398,7 +399,7 @@
     if (nxt && same && !skipped.length && !opts.fade) { enterStep(); if (nxt.title && cfg.cards) ui.card(stepCard(nxt), 2600); return; }
     transition = true;
     if (nxt && !same && !skipped.length && !opts.fade && opts.from && J.on && doc) {
-      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
+      const how = (M.find(opts.from) || {}).join || {}; ['focus', 'push', 'secs', 'blend'].forEach(k => { if (how[k] != null && J[k] == null) J[k] = how[k]; });
       emit('travel', nxt); pending = J.go(travelUrl(nxt, opts.from), nxt).catch(report); return; }
     pending = ui.fade(true).then(() => skipped.reduce((p, s) => p.then(() => ui.card(Object.assign(stepCard(s), { note: 'Not built yet \u00b7 skipping ahead' }), 1900)), Promise.resolve()))
       .then(() => {
@@ -444,6 +445,72 @@
   const J = S.join = {
     on: true, focus: null, push: null, secs: null, look: null, wait: false, arriving: false, from: null, released: false, frames: 0, t0: 0,
     MAXPUSH: 1.02, calm: 0, lastF: 0, readyAt: 0, watching: false, shown: [],
+    // transitions (24 Dec): the next page is opened ahead of time under this one (../systems/preload13.js, ../mac-demo/main.swift)
+    //   Sign13.join.ahead()     ask the app for the next page now (it is asked by itself AHEAD_MS after this page's last step begins, or for a
+    //                           race step during its fly-by). A step may say preload: false (never) or 'end' (once its race is over:
+    //                           Sign13.join.raceOver(), called by the kit at the flag)
+    //   Sign13.join.blend       seconds the app blends the two pictures over at the swap (step data join.blend; 0.3 if absent)
+    //   Sign13.join.hold()      this page's last picture over it and its frame loop stopped (the app asks for it if the next page is not ready)
+    //   Sign13.join.woke(url)   on the page that was opened ahead: the save as the played page left it is merged in (its own changes kept)
+    blend: null, preloaded: null, aheadFor: null, calmSince: 0, raceDone: false, AHEAD_MS: 2500, AHEAD_MAX: 15000, preBase: null, parkAsked: false,
+    /** The step after this one, if it is played on another page and nothing is skipped between: the page to open ahead. */
+    after() {
+      const cur = M.step(); if (!cur || !M.here) return null;
+      const a = M.steps(); let i = a.indexOf(cur) + 1;
+      while (a[i] && skips(a[i])) { if (!a[i].off) return null; i++; }   // a todo step between: that goes by a fade, not a join
+      const nxt = a[i]; return nxt && !pageIs(nxt) ? { cur, nxt } : null;
+    },
+    ahead(url) {
+      if (J.preloaded || !J.on || !doc) return false;
+      const app = J.app(), w = url ? null : J.after(); if (!app || !(url || w) || root.sign13Preload !== true) return false;   // only an app that knows how (main.swift sets the flag)
+      J.preloaded = new root.URL(url ? J.marked(url) : travelUrl(w.nxt, w.cur.id), root.location.href).href;
+      try { app.postMessage({ preload: J.preloaded }); } catch (err) { report(err); }
+      emit('preload', w.nxt);
+      return true;
+    },
+    raceOver() { J.raceDone = true; },
+    /** An address with j= in its hash (held.js shows the held picture only on such a page). */
+    marked(url, from) { const i = url.indexOf('#'), tag = 'j=' + encodeURIComponent(from || 'menu'); return i < 0 ? url + '#' + tag : /[#&]j=/.test(url) ? url : url.slice(0, i + 1) + tag + '&' + url.slice(i + 1); },
+    /** On to any page without black, outside the mission's own steps (economy's rematches from the phone, a free-time trip): the same join as a
+     *  step's. Call Sign13.join.ahead(url) first, as early as the choice is known, and the app opens that page ahead. Returns the promise of J.go. */
+    travel(url, from) { if (transition) return pending; transition = true; pending = J.go(J.marked(url, from)).catch(report); return pending; },
+    aheadTick() {
+      if (J.preloaded || !J.on || !doc || transition || root.ready !== true) return;
+      const P = root.S13PRE; if (P && P.on && !P.woken) return;                  // opened ahead itself: it asks once it is the one played
+      if (J.arriving && !J.released) return;
+      const cur = M.step(); if (!cur || !M.here || cur.preload === false) return;
+      const now = root.performance.now(); if (!J.calmSince) { J.calmSince = now; return; }
+      if (now - J.calmSince < J.AHEAD_MS) return;
+      // the next page's load costs the played scene frames (WebKit, 24 Dec: up to ~250 ms, for the 7-12 s it takes), so it starts while the player
+      // only watches or listens (a cutscene, a race's fly-by, a conversation) if one comes within AHEAD_MAX; then anyway
+      if (!(Cut.active || Dlg.active) && now - J.calmSince < J.AHEAD_MAX) return;
+      if (cur.preload === 'end' && !J.raceDone) return;                          // a step that wants it only once its race is over
+      if (J.aheadFor === cur.id) return; J.aheadFor = cur.id;                    // worked out once a step
+      if (J.app()) J.ahead();
+    },
+    /** The save as the played page left it (the newer of localStorage and the address the app was asked to go to), merged into this page's own:
+     *  what this page changed since it loaded is kept, everything else comes from the played page. */
+    woke(url) {
+      try {
+        const base = J.preBase; let theirs = parseBlob(lsRead());
+        const sv = url && /[#&]sv=([^&]*)/.exec(url); if (sv) { try { const b = parseBlob(b64d(safeDecode(sv[1]))); if (b && (!theirs || b.t > theirs.t)) theirs = b; } catch (err) { /* keep localStorage */ } }
+        if (base && theirs) {
+          const mine = st, out = JSON.parse(JSON.stringify(theirs)), same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+          ['flags', 'tasks'].forEach(k => { const b = base[k] || {}, m = mine[k] || {}; out[k] = out[k] || {};
+            Object.keys(m).forEach(n => { if (!same(m[n], b[n])) out[k][n] = m[n]; });
+            Object.keys(b).forEach(n => { if (!(n in m) && same(out[k][n], b[n])) delete out[k][n]; }); });
+          out.sms = out.sms || []; (mine.sms || []).slice((base.sms || []).length).forEach(x => { if (!out.sms.some(y => same(y, x))) out.sms.push(x); });
+          ['mission', 'step', 'entered', 'finished', 'loc'].forEach(k => { out[k] = mine[k]; });
+          ['outfit', 'vehicle'].forEach(k => { if (mine[k] !== base[k]) out[k] = mine[k]; });
+          out.clock = Math.max(theirs.clock || 0, mine.clock || 0);
+          ['done', 'skipped'].forEach(k => { out[k] = (theirs[k] || []).concat((mine[k] || []).filter(x => (theirs[k] || []).indexOf(x) < 0)); });
+          out.rev = Math.max(theirs.rev || 0, mine.rev || 0);
+          st = Object.assign(fresh(), out); M._obj = null; S.save(); emit('load'); ui.refresh();
+        }
+      } catch (err) { report(err); }
+      J.preBase = null; emit('wake');
+      if (J.parkAsked) { J.parkAsked = false; J.release(); }
+    },
     /** Run fn once the held picture has gone (at once if it has, or if this page was not reached by a join): the arriving card waits for it. */
     whenShown(fn) { if (!J.arriving || J.released) fn(); else J.shown.push(fn); },
     /** The scene's canvases on screen (not the phone, not the held picture), the biggest first. */
@@ -507,10 +574,26 @@
       J.t0 = root.performance ? root.performance.now() : 0;
       const app = J.app();
       if (app) {
+        const abs = new root.URL(url, root.location.href).href, msg = { go: abs, blend: J.blend == null ? 0.3 : +J.blend };
+        // transitions: the next page was opened ahead (J.ahead): the app is told at once and wakes it, and this page holds its last picture
+        // meanwhile (the swap is a few frames later). Left drawing, a race page paused itself as the other view woke (its blur), and that showed
+        if (J.preloaded && J.preloaded.split('#')[0] === abs.split('#')[0]) { try { app.postMessage(msg); } catch (err) { report(err); } return J.hold(); }
+        return J.hold().then(() => app.postMessage(msg));
+      }
+      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
+      return J.grab().then(img => {
+        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
+        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
+      });
+    },
+    /** The app is about to show the next page: this page's last picture is held over it and the scene stops drawing. */
+    hold() {
+      if (J.holding) return J.holding;
+      {
         // perf-joins (23 Dec): this page's last picture is held over it, sharp, and the scene stops drawing, so the next page loads beside it
         // without a fight for the GPU (a scene kept moving stuttered, up to 2.5 s a frame, and slowed the load). Without a picture it moves on.
-        const go = () => app.postMessage({ go: new root.URL(url, root.location.href).href }), f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
-        return J.grab(2560, 0.95).then(img => {
+        const go = () => 0, f = J.focus || [0.5, 0.52], push = Math.min(J.push || 1.015, J.MAXPUSH), secs = J.secs || 6;
+        return (J.holding = J.grab(2560, 0.95).then(img => {
           try {
             const main = J.canvases()[0];
             if (img && main) {
@@ -528,17 +611,13 @@
             go();
             const host = doc.getElementById('stage') || doc.querySelector('body > main');
             if (host) Array.prototype.forEach.call(host.querySelectorAll('canvas'), c => { if (c.closest('.s13')) return; c.style.transformOrigin = (f[0] * 100) + '% ' + (f[1] * 100) + '%'; c.style.transition = 'transform ' + secs + 's cubic-bezier(.2,.6,.35,1)'; void c.offsetWidth; c.style.transform = 'scale(' + push + ')'; });
-          } catch (err) { report(err); try { go(); } catch (e2) { report(e2); } }
-        });
+          } catch (err) { report(err); }
+        }));
       }
-      const keep = img => { root.sessionStorage.setItem('s13.held', JSON.stringify({ img, to: baseName(url), at: env.now(), focus: J.focus, push: J.push, secs: J.secs, look: J.look })); };
-      return J.grab().then(img => {
-        try { keep(img); env.go(url); return; } catch (err) { /* too big for sessionStorage: a smaller copy below */ }
-        return J.grab(1600, 0.86).then(small => { try { keep(small); } catch (err) { /* blocked: the next page starts on black */ } env.go(url); });
-      });
     },
     /** Let the held picture go: it fades out over the live one (the app crossfades the two pages itself). */
     release(ms) {
+      const PRE = root.S13PRE; if (PRE && PRE.on && !PRE.woken) { if (!J.parkAsked) { J.parkAsked = true; PRE.park('ready'); } return; }   // opened ahead: wait, drawn and still
       const H = root.S13HELD; if (J.released) return; J.released = true;
       J.shown.splice(0).forEach(fn => { try { fn(); } catch (err) { report(err); } });
       if (!H || H.gone) return; H.gone = true; H.released = root.performance.now();
@@ -552,9 +631,10 @@
       if (!J.arriving || J.released || J.wait || root.ready !== true) return;
       const now = root.performance ? root.performance.now() : env.now(), dt = J.lastF ? now - J.lastF : 1e9; J.lastF = now;
       if (!J.readyAt) J.readyAt = now;
-      J.frames++; J.calm = dt < 60 ? J.calm + 1 : 0;
+      const PRE = root.S13PRE, slow = PRE && PRE.on && !PRE.woken && PRE.fps > 0;   // transitions: opened ahead, its frames come a few a second (preload13 P.fps)
+      J.frames++; J.calm = dt < (slow ? 1000 / PRE.fps + 60 : 60) ? J.calm + 1 : 0;
       if (now - J.readyAt > 2000) { J.release(); return; }   // a slow machine: not longer than 2 s after ready, the scene's story is running
-      if (J.calm >= 3 && !J.watching) J.watch();
+      if ((J.calm >= 3 || slow) && !J.watching) J.watch();   // opened ahead: its frames are few and slow on purpose, so look for its picture at once
     },
     /** Is the scene's canvas showing a picture: lit, and not one flat colour? Read right after a frame callback (a WebGL picture reads back empty later). */
     lit() {
@@ -622,6 +702,7 @@
     if ('j' in h) { J.arriving = true; J.from = h.j; delete h.j; h._order = h._order.filter(k => k !== 'j'); env.setHash(buildHash(h)); const H = root.S13HELD; if (H) J.look = H.look; }
     if (opts.fadeIn !== false && !J.arriving) ui.black(true);
     S.load();
+    if (root.S13PRE && root.S13PRE.on && !root.S13PRE.woken) J.preBase = JSON.parse(JSON.stringify(st));   // opened ahead: the save as it was then (J.woke)
     if (alone) storageMode = 'hash'; else try { const ls = env.storage(); storageMode = ls ? 'localStorage' : 'hash'; if (ls) { ls.setItem(cfg.saveKey + '.probe', '1'); ls.removeItem(cfg.saveKey + '.probe'); } } catch (err) { storageMode = 'hash'; }
     M.here = false;
     const ended = h.end && ((DATA.missionMeta || {})[h.end] || {}).end;
@@ -650,7 +731,10 @@
     return S;
   };
 
-  Object.defineProperty(S, 'busy', { get() { return Dlg.active || P.isOpen || transition || holding; } });
+  // activities (24 Dec): S.hold(key, on) keeps busy true while a page overlay (a class, systems/minigames/kit.js) has the screen
+  const holds = new Set();
+  S.hold = (key, on) => { if (on === false) holds.delete(key); else holds.add(key); };
+  Object.defineProperty(S, 'busy', { get() { return Dlg.active && !Dlg.walking || P.isOpen || transition || holding || holds.size > 0; } });
   Object.defineProperty(S, 'transitioning', { get() { return transition; } });
 
   // ---------------------------------------------------------------- dialogue
@@ -691,7 +775,7 @@
       else if (this.state === 'typing') {
         let n = this.shown; while (n < this.cost.length && this.cost[n] <= this.t) n++;
         this.shown = n; if (n >= L.text.length) { this.state = 'wait'; this.t = 0; }
-      } else if (this.state === 'wait') { if (L.auto != null && this.t >= L.auto) this.next(); }
+      } else if (this.state === 'wait') { const auto = L.auto != null ? L.auto : this.opts.walk ? 700 + 32 * L.text.length : null; if (auto != null && this.t >= auto) this.next(); }   // fun-walktalk: a walked line goes on by itself
     },
     /** Player pressed the advance button. */
     advance() {
@@ -716,17 +800,19 @@
   const Dlg = S.dialogue = {
     runner: null, current: null,
     get active() { return !!Dlg.runner; },
+    /** fun-walktalk: a walk-and-talk is playing (play(id, { walk: true, hold })): the player keeps control, Sign13.busy stays false. ../systems/walktalk.js */
+    get walking() { return !!(Dlg.runner && Dlg.current && Dlg.current.opts.walk); },
     /** Play a script (an id in Sign13Data.dialogue, or an array of lines). Returns a Promise resolved with
      *  { skipped } when it ends. opts: { onLine(who, line, index, info), onEnd(skipped), letterbox, cps } */
     play(src, opts) {
       const id = typeof src === 'string' ? src : null;
       const script = id ? DATA.dialogue[id] : src;
       if (!Array.isArray(script)) throw new Error('Sign13: unknown dialogue "' + src + '"');
-      return new Promise(resolve => { dlgQueue.push({ id, script, opts: opts || {}, resolve }); if (!Dlg.runner) nextDialogue(); });
+      return new Promise(resolve => { dlgQueue.push({ id, script: opts && opts.walk ? script.slice() : script, opts: opts || {}, resolve }); if (!Dlg.runner) nextDialogue(); });
     },
     advance() { if (Dlg.runner) { const was = Dlg.runner.state; Dlg.runner.advance(); if (was === 'wait') sfx('next'); } },
     skip() { if (Dlg.runner) Dlg.runner.skip(); },
-    update(dt) { if (Dlg.runner) { const before = Dlg.runner.shown; Dlg.runner.update(dt); if (Dlg.runner && Dlg.runner.shown > before && Dlg.runner.state !== 'wait' && (Dlg.runner.shown & 1)) sfx('type'); } },
+    update(dt) { if (Dlg.walking && Dlg.runner.state !== 'typing' && (P.isOpen || Dlg.current.opts.hold && Dlg.current.opts.hold())) return; if (Dlg.runner) { const before = Dlg.runner.shown; Dlg.runner.update(dt); if (Dlg.runner && Dlg.runner.shown > before && Dlg.runner.state !== 'wait' && (Dlg.runner.shown & 1)) sfx('type'); } },
     /** Colour used for a speaker's name plate. */
     color(who) { const sp = DATA.speakers[who]; return (sp && sp.color) || SPEAKER_DEFAULTS[who] || '#c9a24a'; }
   };
@@ -735,9 +821,9 @@
     Dlg.current = job;
     const o = job.opts;
     const step = M.step();
-    job.letterbox = o.letterbox !== undefined ? !!o.letterbox : !!(step && M.here && step.mode === 'cine');
+    job.letterbox = o.walk ? false : o.letterbox !== undefined ? !!o.letterbox : !!(step && M.here && step.mode === 'cine');
     Dlg.runner = new DialogueRunner(job.script, {
-      cps: o.cps,
+      cps: o.cps, walk: !!o.walk,
       onLine(who, line, i, info) { emit('line', who, line, i, info); if (o.onLine) o.onLine(who, line, i, info); },
       onEnd(skipped) {
         if (job.id) { st.flags['dlg.' + job.id] = 1; S.save(); }
@@ -751,13 +837,87 @@
     emit('dialogue:start', job.id);
     ui.mount(); startLoop();
     Dlg.runner.start();
+    if (Cut.skipping && Dlg.runner && Dlg.current === job) Dlg.runner.skip();   // a conversation that starts inside a skipped cutscene is skipped too
     ui.dialogue();
   }
+
+  // ---------------------------------------------------------------- cutscenes (skippable scripted beats)
+  /** A cutscene is any stretch the player only watches: a camera move, a walk-on, a car pulling up, a scripted
+   *  beat between lines. While one is open a single tap of Esc / X / pad Start or B skips it:
+   *    - its `skip` callback runs once (the page puts everything at its END state there: flags, step, people,
+   *      camera handed back, objective),
+   *    - the dialogue on screen ends through Dlg.skip() (cue lines still fire, flagged skipped), and every
+   *      dialogue that starts before end() is skipped too,
+   *    - handle.wait(ms) and handle.guard(promise) resolve at once, so an async script runs straight to its end.
+   *  Usage:
+   *    const cs = Sign13.cutscene.begin({ label: 'walk-on', skip() { snapToEnd(); } });
+   *    await cs.wait(1200); if (!cs.skipped) await walk(...); ...; cs.end();
+   *  or  await Sign13.cutscene.run(async cs => { ...; await cs.wait(800); ... }, () => snapToEnd(), { label });
+   *  Nested cutscenes are allowed; a skip skips them all. */
+  const cutStack = [];
+  const cutWaits = [];        // resolvers of open waits, flushed by any skip
+  function cutWait(ms) {
+    if (Cut.skipping) return Promise.resolve(false);
+    return new Promise(res => {
+      let done = false; const fin = full => { if (done) return; done = true; const i = cutWaits.indexOf(early); if (i >= 0) cutWaits.splice(i, 1); res(full); };
+      const early = () => fin(false); cutWaits.push(early); S.after(ms || 0, () => fin(true));
+    });
+  }
+  function cutEnd(h) { if (h.ended) return; h.ended = true; const i = cutStack.indexOf(h); if (i >= 0) cutStack.splice(i, 1); emit('cutscene:end', h.label, h.skipped); ui.skipHint(); ui.phone(); }
+  const Cut = S.cutscene = {
+    get active() { return cutStack.length > 0; },
+    /** True while a skipped cutscene is still winding down (before its end()). */
+    get skipping() { return cutStack.some(h => h.skipped); },
+    get current() { return cutStack[cutStack.length - 1] || null; },
+    /** Open a cutscene. opts: { skip: fn, label, skippable (default true) }. Returns its handle. */
+    begin(opts) {
+      opts = typeof opts === 'function' ? { skip: opts } : opts || {};
+      const waits = [];       // guard() races
+      const h = {
+        label: opts.label || 'cutscene', skipped: false, ended: false, skippable: opts.skippable !== false,
+        /** Skip this cutscene (and its dialogue). Returns true when it did something. */
+        skip() {
+          if (h.skipped || h.ended || !h.skippable) return false;
+          h.skipped = true; emit('cutscene:skip', h.label);              // pages snap their walks and camera moves here, before the script goes on
+          if (Dlg.runner) Dlg.skip();
+          waits.splice(0).forEach(r => r()); cutWaits.splice(0).forEach(r => r());
+          if (opts.skip) { try { opts.skip(h); } catch (err) { report(err); } }   // all of these run before the script's next line (that is a microtask later)
+          ui.skipHint();
+          return true;
+        },
+        /** A pause that ends early when the cutscene is skipped. Resolves true when it ran its full length. */
+        wait(ms) { return h.skipped ? Promise.resolve(false) : cutWait(ms); },
+        /** Race any promise (a walk, a camera tween) against the skip. Resolves with its value, or undefined on skip. */
+        guard(p) { if (h.skipped || h.ended) return Promise.resolve(undefined); return Promise.race([p, new Promise(res => waits.push(() => res(undefined)))]); },
+        end() { cutEnd(h); }
+      };
+      cutStack.push(h); emit('cutscene:begin', h.label); ui.mount(); ui.skipHint(); ui.phone(); startLoop();
+      return h;
+    },
+    /** Run an async script as a cutscene: fn(handle) is awaited, onSkip runs once on a skip, end() is automatic. */
+    async run(fn, onSkip, opts) {
+      const h = Cut.begin(Object.assign({}, opts || {}, { skip: onSkip }));
+      try { return await fn(h); } finally { h.end(); }
+    },
+    /** Skip whatever is skippable now: every open cutscene, else the conversation on screen. True when consumed. */
+    skip() {
+      let any = false;
+      for (let i = cutStack.length - 1; i >= 0; i--) if (cutStack[i] && cutStack[i].skip()) any = true;
+      if (!any && Dlg.runner) { Dlg.skip(); any = true; }
+      return any;
+    },
+    /** A pause in game-loop time (Sign13.after) that resolves at once while a cutscene is skipped, or when one is.
+     *  Resolves true when it ran its full length. Use it for the waits inside a scripted sequence. */
+    wait(ms) { return cutWait(ms); },
+    /** Close every open cutscene (a page reset). */
+    clear() { cutStack.slice().forEach(cutEnd); }
+  };
 
   // ---------------------------------------------------------------- phone model
   let running = {};
   const P = S.phone = {
     isOpen: false, enabled: true, stack: [], picker: null, peekUntil: 0, lastFrom: null,
+    screens: {},             // add-on screens (systems/signs.js): screens[name] = (lcd, sc) => draws it; lcd = { g, rect, text, glyphs, titleBar, softKeys, wrap, clip, textW, COL, LW, LH }. Extra menu rows: wrap P.items.
     contact(id) { return DATA.contacts.find(c => c.id === id) || { id, name: id.charAt(0).toUpperCase() + id.slice(1) }; },
     /** A text arrives. `from` is a contact id. opts: { thread, silent } */
     receive(from, text, opts) {
@@ -907,7 +1067,9 @@
     Backspace: 'back', Escape: 'back', KeyQ: 'back', KeyX: 'skip'
   };
   const PAD = { 0: 'advance', 1: 'back', 3: 'phone', 9: 'skip', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
-  const HOLD_MS = 550;
+  const HOLD_MS = 550;      // kept for pages that read it; a single tap of a skip key now skips (SKIP_KEYS / SKIP_PAD)
+  const SKIP_KEYS = { Escape: 1, KeyX: 1 };          // tap to skip a cutscene or the whole conversation
+  const SKIP_PAD = { 1: 1, 9: 1 };                   // pad B and Start
   const inputListeners = {};
   const input = S.input = {
     device: 'keys',          // 'keys' or 'pad': which one was used last (the hints follow it)
@@ -918,28 +1080,31 @@
     inject(action) { return route(action, 'inject'); },
     clearHold() { input.hold = 0; input.holding = false; },
     poll(dt) {
-      if (input.holding && Dlg.active) { input.hold += dt; if (input.hold >= HOLD_MS) { input.clearHold(); Dlg.skip(); } } else if (!input.holding) input.hold = 0;
+      input.hold = 0;
       const nav = root.navigator; if (!nav || !nav.getGamepads) return;
       let g = null; try { const pads = nav.getGamepads(); for (let i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { g = pads[i]; break; } } catch (err) { return; }
       if (!g) return;
-      let padHold = false;
       for (const b in PAD) {
         const down = !!(g.buttons[b] && g.buttons[b].pressed); const was = !!input.padPrev[b]; input.padPrev[b] = down;
-        if (down && !was) { input.device = 'pad'; input.gestured = true; route(PAD[b], 'pad'); }
-        if (down && (PAD[b] === 'back' || PAD[b] === 'skip')) padHold = true;
+        if (down && !was) { input.device = 'pad'; input.gestured = true; if (!(SKIP_PAD[b] && !P.isOpen && (Cut.active || Dlg.active) && Cut.skip())) route(PAD[b], 'pad'); }
       }
       const sy = g.axes && Math.abs(g.axes[1]) > 0.6 ? Math.sign(g.axes[1]) : 0;
       if (sy !== input.stickPrev) { input.stickPrev = sy; if (sy && P.isOpen) route(sy < 0 ? 'up' : 'down', 'pad'); }
-      if (input.device === 'pad') input.holding = padHold && Dlg.active;
     }
   };
   // Returns true when Sign13 consumed the action (the scene must not also act on it).
   function route(action, src) {
     if (!action) return false;
     if (transition) return true;
-    if (Dlg.active) {
+    if (Cut.active && !P.isOpen && (action === 'skip' || action === 'back')) {   // an open phone keeps its own back key
+          // a cutscene takes the skip keys (keys: only Esc and X, see onKeyDown)
+      if (src !== 'keys') Cut.skip();
+      return true;
+    }
+    if (Dlg.walking && (action === 'skip' || action === 'back' && src !== 'keys')) { Dlg.skip(); return true; }   // fun-walktalk
+    if (Dlg.active && !Dlg.walking) {
       if (action === 'advance') Dlg.advance();
-      else if ((action === 'skip' || action === 'back') && src === 'inject') Dlg.skip();
+      else if (action === 'skip' || action === 'back' && src !== 'keys') Dlg.skip();    // keys: only Esc and X skip (see onKeyDown), not Q or Backspace
       return true;
     }
     if (P.isOpen) {
@@ -959,13 +1124,17 @@
     const action = KEYS[e.code]; if (!action) return;
     input.gestured = true; input.device = 'keys';
     const wasBusy = S.busy;
-    if (e.repeat) { if (wasBusy || e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); } return; }
-    if (Dlg.active && (action === 'skip' || action === 'back')) { input.holding = true; input.holdKey = e.code; }
+    if (e.repeat) { if (wasBusy || e.code === 'Tab' || input.skipKey === e.code) { e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    if (SKIP_KEYS[e.code] && !P.isOpen && (Cut.active || Dlg.active)) {   // one tap skips: the cutscene (and its lines), or the whole conversation
+      input.skipKey = e.code; Cut.skip(); e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    if (Dlg.walking && !Cut.active && (e.code === 'Enter' || e.code === 'NumpadEnter')) { Dlg.advance(); e.preventDefault(); e.stopImmediatePropagation(); return; }   // fun-walktalk: E, Space, WASD stay the scene's
     const used = route(action, 'keys');
     // While a dialogue or the phone is up the scene never sees these keys; otherwise only Tab is taken.
     if (used || wasBusy) { e.preventDefault(); e.stopImmediatePropagation(); }
   }
-  function onKeyUp(e) { if (input.holdKey === e.code) { input.clearHold(); input.holdKey = null; } }   // keyup is never swallowed, so scenes do not get stuck keys
+  function onKeyUp(e) { if (input.skipKey === e.code) input.skipKey = null; }   // keyup is never swallowed, so scenes do not get stuck keys
+  S._keys = { down: onKeyDown, up: onKeyUp };   // tests   // keyup is never swallowed, so scenes do not get stuck keys
 
   // ---------------------------------------------------------------- sound (tiny synth, no assets)
   let actx = null;
@@ -1037,7 +1206,7 @@
     lock: ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'],
     up: ['..#..', '.###.', '#####'], down: ['#####', '.###.', '..#..'], right: ['#..', '##.', '###', '##.', '#..']
   };
-  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014]/g, '-'); }
+  function norm(s) { return String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/[\u2013\u2014\u2212]/g, '-'); }
   function textW(s, bold) { s = norm(s); let w = 0; for (const ch of s) w += (GLYPH[ch] || GLYPH['?']).w + 1 + (bold ? 1 : 0); return Math.max(0, w - 1); }
   function wrap(s, maxW, bold) {
     const out = []; let line = '';
@@ -1065,7 +1234,7 @@
       ['obj', 'dlg', 'bars', 'ph', 'hint', 'fade', 'card'].forEach(k => { el[k] = r.querySelector('.s13-' + k); });
       el.objText = el.obj.querySelector('b'); el.name = r.querySelector('.s13-dlg-name'); el.nameText = el.name.querySelector('span');
       el.shown = r.querySelector('.s13-dlg-shown'); el.rest = r.querySelector('.s13-dlg-rest'); el.keysHint = r.querySelector('.s13-dlg-keys');
-      el.skipBar = r.querySelector('.s13-dlg-skip i'); el.badge = el.hint.querySelector('.s13-badge'); el.hintKey = el.hint.querySelector('kbd');
+      el.skipBar = r.querySelector('.s13-dlg-skip i'); el.skip = r.querySelector('.s13-skip'); el.badge = el.hint.querySelector('.s13-badge'); el.hintKey = el.hint.querySelector('kbd');
       el.screen = r.querySelector('.s13-ph-lcd'); el.lcd = doc.createElement('canvas'); el.lcd.width = LW; el.lcd.height = LH;
       el.host = host;
       const size = () => {
@@ -1081,6 +1250,7 @@
       root.addEventListener('pointerdown', () => { input.gestured = true; }, true);
       root.addEventListener('pageshow', e => { if (e.persisted) { transition = false; ui.fade(false); } });
       el.dlg.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); input.device = 'keys'; route('advance', 'pointer'); });
+      el.skip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); Cut.skip(); });
       el.hint.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); route('phone', 'pointer'); });
       el.ph.addEventListener('pointerdown', e => { e.stopPropagation(); const k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) { e.preventDefault(); route(k === 'ok' ? 'advance' : k, 'pointer'); } });
       el.screen.addEventListener('pointerdown', e => {
@@ -1127,14 +1297,24 @@
     },
     dialogue() {
       if (!uiReady) return;
+      ui.skipHint();
       const job = Dlg.current; const on = !!Dlg.runner;
-      el.bars.classList.toggle('on', on && !!job.letterbox);
+      el.bars.classList.toggle('on', on && !!job.letterbox); el.dlg.classList.toggle('walk', on && !!job.opts.walk);
       el.root.classList.toggle('s13-talking', on);
       if (!on) { el.dlg.classList.remove('on'); ui.dlgLine = -1; ui.dlgKey = ''; }
       ui.objective(); ui.phone();
     },
+    /** The small "Esc Skip" tag, shown while a cutscene runs or a conversation is up with its box hidden (the box has its own). */
+    skipHint() {
+      if (!uiReady) return;
+      const cut = Cut.active && !Cut.skipping && cutStack.some(h => h.skippable);
+      const on = cut && !ui.dlgOn || !Cut.active && Dlg.active && !ui.dlgOn && !!Dlg.runner && !Dlg.runner.skipped;
+      const pad = input.device === 'pad';
+      if (ui.skipDev !== pad) { ui.skipDev = pad; el.skip.innerHTML = pad ? '<kbd class="r">B</kbd> Skip' : '<kbd>Esc</kbd> Skip'; }
+      el.skip.classList.toggle('on', !!on);
+    },
     dlgFrame() {
-      const r = Dlg.runner; if (!r) return;
+      const r = Dlg.runner; if (!r) { if (ui.dlgOn) { ui.dlgOn = false; ui.skipHint(); } return; }
       const v = r.view();
       const visible = v.state === 'typing' || v.state === 'wait' || (v.state === 'pause' && v.line.pause < 350);
       el.dlg.classList.toggle('on', visible);
@@ -1150,14 +1330,15 @@
       }
       el.dlg.classList.toggle('wait', v.state === 'wait');
       const pad = input.device === 'pad';
-      if (ui.hintDev !== pad) { ui.hintDev = pad; el.keysHint.innerHTML = pad ? '<kbd class="r">A</kbd> Next <kbd class="r">B</kbd> Hold to skip' : '<kbd>E</kbd> Next <kbd>X</kbd> Hold to skip'; }
-      el.skipBar.style.width = Math.min(100, input.hold / HOLD_MS * 100) + '%';
+      const hk = (pad ? 1 : 0) + (Dlg.walking ? 2 : 0);
+      if (ui.hintDev !== hk) { ui.hintDev = hk; el.keysHint.innerHTML = Dlg.walking ? (pad ? '<kbd class="r">B</kbd> Skip' : '<kbd>Enter</kbd> Next <kbd>Esc</kbd> Skip') : pad ? '<kbd class="r">A</kbd> Next <kbd class="r">B</kbd> Skip' : '<kbd>E</kbd> Next <kbd>Esc</kbd> Skip'; }
+      if (ui.dlgOn !== visible) { ui.dlgOn = visible; ui.skipHint(); }
     },
     phone() {
       if (!uiReady) return;
       const peek = !P.isOpen && ui.peekMsg && P.peekUntil > 0 && !Dlg.active;
       el.ph.classList.toggle('open', P.isOpen); el.ph.classList.toggle('peek', !!peek);
-      el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active);
+      el.hint.classList.toggle('on', P.enabled && !P.isOpen && !peek && !transition && !Dlg.active && !Cut.active);   // the Esc Skip tag takes its corner during a cutscene
       const n = P.unread(); el.badge.textContent = n > 9 ? '9+' : String(n); el.hint.classList.toggle('unread', n > 0);
       ui.dirty();
     },
@@ -1184,7 +1365,7 @@
       if ((P.isOpen || P.peekUntil > 0) && ui.lcdDirty) { ui.lcdDirty = false; drawLCD(); }
     }
   };
-  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount() };
+  S.ui = { card: (c, ms) => ui.card(c, ms), fade: (on, ms) => ui.fade(on, ms), mount: () => ui.mount(), dirty: () => ui.dirty() };   // dirty: economy (24 Dec), a phone screen redraws when its picture has loaded
 
   // ------------------------------------------------ LCD drawing (LW x LH pixels, then blown up by whole pixels)
   const COL = { bg0: '#070d24', bg1: '#0e1b48', text: '#eee6d0', dim: '#7c8ab8', gold: '#d2ab52', goldHi: '#f3d98a', ink: '#0a0f24', bar: '#050918', line: '#27376f', bubble: '#1a2a63', mine: '#5a4a1e', red: '#d8443c', green: '#5ec26a' };
@@ -1243,16 +1424,21 @@
     text(T.dayLabel(), LW / 2, 59, COL.dim, { align: 'center' });
     const n = P.unread();
     if (n) { rect(14, 72, LW - 28, 15, 'rgba(5,9,24,.82)'); rect(14, 72, LW - 28, 1, COL.gold); rect(14, 86, LW - 28, 1, COL.gold); glyphs(ICONS.mail, 20, 76, COL.goldHi); text(n + (n === 1 ? ' new message' : ' new messages'), 33, 76, COL.text); hit(14, 72, LW - 28, 15, () => { P.push('threads'); P.push('thread', P.newestUnread() || P.threads()[0].id); }); }
+    const hn = P.homeNote && P.homeNote(); if (hn) { const hy = n ? 92 : 74; rect(10, hy, LW - 20, 13, 'rgba(5,9,24,.7)'); text(clip(hn, LW - 24), LW / 2, hy + 3, COL.goldHi, { align: 'center' }); }   // activities: "Free until 6:00 PM" (systems/play13.js)
     softKeys('Menu', 'Close');
   }
   function drawMenu(sc) {
-    titleBar('Menu'); const items = P.items();
+    titleBar('Menu'); const items = P.items(), pitch = items.length > 6 ? 15 : 17;   // seven rows (add-on screens: Signs, Favours) still clear the soft keys
+    // economy (24 Dec): more than seven rows scroll, seven at a time, the selected one kept in view
+    const per = 7, top = items.length > per ? Math.max(0, Math.min(sc.sel - 3, items.length - per)) : 0;
+    if (items.length > per) scrollMarks(27, 27 + per * pitch, top > 0, top + per < items.length);
     items.forEach((it, i) => {
-      const y = 27 + i * 17; const sel = i === sc.sel; listRow(i, y, 16, sel, () => { sc.sel = i; P.nav('ok'); });
-      glyphs(ICONS[it.icon], 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
+      if (i < top || i >= top + per) return;
+      const y = 27 + (i - top) * pitch; const sel = i === sc.sel; listRow(i, y, pitch - 1, sel, () => { sc.sel = i; P.nav('ok'); });
+      glyphs(ICONS[it.icon] || it.glyph || ICONS.here, 6, y + 4, sel ? COL.ink : COL.gold); text(it.label, 21, y + 4, sel ? COL.ink : COL.text, { bold: sel });
       if (it.count) { const cw = textW(String(it.count)) + 6; rect(LW - 8 - cw, y + 3, cw, 10, COL.red); text(String(it.count), LW - 5 - cw, y + 4, '#fff'); }
     });
-    const ny = Math.max(104, 31 + items.length * 17);
+    const ny = Math.min(LH - 30, Math.max(104, 31 + items.length * pitch));
     if (sc.note) { rect(10, ny, LW - 20, 15, COL.bar); rect(10, ny, LW - 20, 1, COL.gold); rect(10, ny + 14, LW - 20, 1, COL.gold); text(sc.note, LW / 2, ny + 4, COL.goldHi, { align: 'center' }); }
     softKeys('Select', 'Back');
   }
@@ -1339,6 +1525,7 @@
     glyphs(ICONS.mail, 6, 30, COL.goldHi); text(P.contact(m.th).name.toUpperCase(), 19, 30, COL.text, { bold: true });
     wrap(m.text, LW - 12).slice(0, 3).forEach((l, i) => text(l, 6, 42 + i * 9, COL.text));
   }
+  const LCD = { get g() { return g; }, rect, text, glyphs, titleBar, softKeys, wrap, clip, textW, COL, LW, LH };   // for P.screens
   function drawLCD() {
     g = el.lcd.getContext('2d'); ui.hits = [];
     hgrad(0, LH, COL.bg0, COL.bg1);
@@ -1346,7 +1533,7 @@
     if (!P.isOpen) { if (ui.peekMsg) drawPeek(ui.peekMsg); }
     else {
       const sc = P.screen();
-      ({ home: drawHome, menu: drawMenu, threads: drawThreads, thread: drawThread, contacts: drawContacts, contact: drawContact, dest: drawDest }[sc.name] || drawHome)(sc);
+      ({ home: drawHome, menu: drawMenu, threads: drawThreads, thread: drawThread, contacts: drawContacts, contact: drawContact, dest: drawDest }[sc.name] || (P.screens[sc.name] && (q => P.screens[sc.name](LCD, q))) || drawHome)(sc);
       if (sc.name === 'thread') P.markRead(sc.arg);
       if (ui.banner && !(sc.name === 'thread' && sc.arg === ui.banner.th)) { rect(0, 11, LW, 22, COL.bar); rect(0, 11, LW, 1, COL.gold); rect(0, 32, LW, 1, COL.gold); glyphs(ICONS.mail, 4, 14, COL.goldHi); text(P.contact(ui.banner.th).name.toUpperCase(), 16, 14, COL.goldHi, { bold: true }); text(clip(ui.banner.text, LW - 8), 4, 23, COL.text); }
     }
@@ -1371,7 +1558,7 @@
     '<div class="s13-dlg"><div class="s13-dlg-edge"></div><div class="s13-dlg-panel"></div><div class="s13-dlg-name"><span></span></div>' +
       '<p class="s13-dlg-text"><span class="s13-dlg-shown"></span><span class="s13-dlg-rest"></span></p><div class="s13-dlg-next"></div>' +
       '<div class="s13-dlg-foot"><span class="s13-dlg-keys"></span><span class="s13-dlg-skip"><i></i></span></div></div>' +
-    '<div class="s13-fade"></div><div class="s13-card"></div>';
+    '<div class="s13-skip"></div><div class="s13-fade"></div><div class="s13-card"></div>';
 
   const CSS = `
 .s13{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40;font-family:Georgia,"Times New Roman",serif;color:#eadfc4;--s13u:12.8px;--s13p:2px;-webkit-user-select:none;user-select:none}
@@ -1403,6 +1590,7 @@
 
 .s13-dlg{--c:#c9a24a;position:absolute;left:50%;bottom:4.2U;width:68U;margin-left:-34U;min-height:10.6U;opacity:0;transform:translateY(1.2U);transition:opacity .18s ease,transform .18s ease;pointer-events:none;filter:drop-shadow(0 .8U 1.6U rgba(0,0,0,.75))}
 .s13-dlg.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.s13-dlg.walk{left:2U;margin-left:0;bottom:5U;transform-origin:0 100%}.s13-dlg.walk.on{transform:scale(.6);pointer-events:none}
 .s13-dlg-edge,.s13-dlg-panel{position:absolute;inset:0;clip-path:polygon(1.6U 0,100% 0,100% calc(100% - 1.6U),calc(100% - 1.6U) 100%,0 100%,0 1.6U)}
 .s13-dlg-edge{background:linear-gradient(135deg,#f3d98a,#c9a24a 18%,#7a5f24 50%,#c9a24a 82%,#f3d98a)}
 .s13-dlg-panel{inset:.16U;background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0,rgba(255,255,255,.028) 1px,transparent 1px,transparent 3px),linear-gradient(180deg,rgba(22,34,78,.94) 0%,rgba(9,14,36,.95) 45%,rgba(4,6,16,.97) 100%)}
@@ -1423,8 +1611,9 @@
 .s13-dlg-foot{position:absolute;right:.4U;bottom:100%;margin-bottom:.7U;font-size:.86U;letter-spacing:.24em;text-transform:uppercase;color:#cfc6ad;text-shadow:0 1px 2px #000;white-space:nowrap}
 .s13 kbd{display:inline-block;font:bold .82U/1.5U Verdana,Arial,sans-serif;letter-spacing:0;min-width:1.7U;height:1.6U;padding:0 .4U;margin:0 .35U 0 1.2U;text-align:center;color:#0b1024;background:linear-gradient(180deg,#f6efda,#bfb597);border-radius:.3U;box-shadow:0 .14U 0 #5d563f,0 .2U .3U #000;text-shadow:none;vertical-align:.1U}
 .s13 kbd.r{border-radius:1U;background:linear-gradient(180deg,#f3d98a,#b18a35)}
-.s13-dlg-skip{display:block;height:.18U;margin:.4U 0 0 1.2U;background:rgba(234,223,196,.16)}
-.s13-dlg-skip i{display:block;height:100%;width:0;background:#f3d98a}
+.s13-dlg-skip{display:none}
+.s13-skip{position:absolute;right:3U;bottom:2.4U;font-size:.86U;letter-spacing:.24em;text-transform:uppercase;color:#cfc6ad;text-shadow:0 1px 2px #000;white-space:nowrap;opacity:0;transform:translateY(.6U);transition:opacity .3s ease,transform .3s ease}
+.s13-skip.on{opacity:.9;transform:none;pointer-events:auto;cursor:pointer}
 
 .s13-hint{position:absolute;right:3U;bottom:3U;display:flex;align-items:center;opacity:0;transform:translateY(1U);transition:opacity .35s ease,transform .35s ease;font-size:.86U}
 .s13-hint.on{opacity:.9;transform:none;pointer-events:auto;cursor:pointer}
@@ -1474,5 +1663,6 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
   root.Sign13 = S;
-  if (doc && doc.body && /[#&]m=/.test(env.hash())) { ui.mount(); ui.black(true); }
+  if (doc && root.addEventListener) root.addEventListener('s13:wake', e => J.woke(e.detail && e.detail.url));   // ../systems/preload13.js
+  if (doc && doc.body && /[#&]m=/.test(env.hash()) && !/[#&]j=/.test(env.hash())) { ui.mount(); ui.black(true); }   // transitions: not on a page reached by a join (the held picture covers it; black under it could show through as it lets go)
 })(typeof window !== 'undefined' ? window : globalThis);

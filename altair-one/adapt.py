@@ -117,7 +117,7 @@ vec3 gap(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){sp=vec3(0.);if(DG.x<.002||w.
 ''')
     i=s.t.index('let last=0;function loop');s.t=s.t[:i]+'ENV.booting=(async()=>{atlasTex=SHARED.eli.tex;await loadCrowd(tex);decorTex=tex(art())})();\n'
     s.sub('CAR&&CAR.busy&&k===player?1:','CAR&&CAR.busy&&k===player?1:ENV.talking()?clamp((r-.3)/.15,0,1):k.mate?+(r>.5):')
-    return handle(s,'bikeGone,CAR,PORSCHE,START,DOORAT:DOOR,XR:FA+REC,DY,KH,opening,skipOpening,reset')
+    return handle(s,'bikeGone,CAR,PORSCHE,START,DOORAT:DOOR,XR:FA+REC,DY,KH,opening,skipOpening,reset,VEH,VBv,RAMP')   # VEH, VBv, RAMP: the valet run moves her car (../systems/minigames/away-altair.js)
 
 LEDGE='''const VLX=ML+.13,VLY=12.35;box(ML,VLY-.38,1.04,ML+.25,VLY+.38,1.066,38);
 const HELMET=[],VGLASS=[],VDRINK=[];into(HELMET,()=>{lathe(VLX,VLY+.22,1.066,[[.085,0],[.112,.03],[.124,.10],[.120,.16],[.095,.215],[.055,.245],[0,.255]],20,HELM);box(VLX+.085,VLY+.135,1.145,VLX+.128,VLY+.305,1.235,33)});

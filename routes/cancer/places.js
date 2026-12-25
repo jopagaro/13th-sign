@@ -38,7 +38,8 @@ function solarium(){
   K.put();
   // the deck: a stone wall to the parking with planters on it, the steps, teak boards, a glass rail to the sea
   const L=SOL.deck,S0=SOL.s0,S1=SOL.s1;
-  for(let s=S0;s<S1;s+=3){const t=s+3;if(t<=SOL.steps[0]||s>=SOL.steps[1]){q(P(s,L[0]+.02,D),P(t,L[0]+.02,D),P(t,L[0]+.02,-.1),P(s,L[0]+.02,-.1),STONE,8,[s/1.5,-D/1.5,t/1.5,.07])}
+  for(let s=S0;s<S1;s+=3){const t=s+3;   // road-props: the wall runs right up to the steps on both sides (it used to stop short and leave a dark gap)
+   for(const [u0,u1] of [[s,min(t,SOL.steps[0]-.3)],[max(s,SOL.steps[1]+.3),t]])if(u1-u0>.01)q(P(u0,L[0]+.02,D),P(u1,L[0]+.02,D),P(u1,L[0]+.02,-.1),P(u0,L[0]+.02,-.1),STONE,8,[u0/1.5,-D/1.5,u1/1.5,.07]);
    for(let x=L[0];x>L[1];x-=3){const y=max(x-3,L[1]);const inPool=s>=SOL.pool.s[0]&&t<=SOL.pool.s[1]&&x<=SOL.pool.x[0]&&y>=SOL.pool.x[1];if(inPool)continue;
     q4(P(s,x,D),P(s,y,D),P(t,y,D),P(t,x,D),[x/1.2,s/1.2],[y/1.2,s/1.2],[y/1.2,t/1.2],[x/1.2,t/1.2],mulc(DECKC,.94+.1*hsh(s,x)),11,[0,0,1])}}
   // the pool: water, a white stone edge, a ladder
@@ -48,8 +49,15 @@ function solarium(){
    for(const u of [-.3,.3]){post(P(b-1.2+u,c-.05,D-.5),P(b-1.2+u,c-.05,D+.9),.025,CHROME,6);post(P(b-1.2+u,c-.05,D+.9),P(b-1.2+u,c+.35,D+.9),.025,CHROME,6);post(P(b-1.2+u,c+.35,D+.9),P(b-1.2+u,c+.35,D+.02),.025,CHROME,6)}}
   // the steps up from the parking, and the planters along the wall
   {const [a,b]=SOL.steps;for(let i=0;i<6;i++){const z=D*(i+1)/6,x0=L[0]+2.1-i*.33,x1=x0-.33;q4(P(a,x0,z),P(a,x1+.0,z),P(b,x1,z),P(b,x0,z),[0,0],[1,0],[1,1],[0,1],STONE,8,[0,0,1]);q(P(a,x0,z),P(b,x0,z),P(b,x0,z-D/6),P(a,x0,z-D/6),mulc(STONE,.92),8)}
-   for(const s of [a,b]){post(P(s,L[0]+2.1,1.0),P(s,L[0]-.1,D+1.0),.03,CHROME,6);for(let i=0;i<=2;i++){const x=L[0]+2.1-i*1.1;post(P(s,x,D*i/2),P(s,x,D*i/2+1.0),.025,CHROME,6)}}
-   for(let s=S0+.5;s<S1-1;s+=6.2){if(s>a-3&&s<b+.5)continue;const F=G(s,L[0]+.55);box(F,-.45,-2.2,D,.45,2.2,D+.42,[.92,.88,.80],8,1);for(let i=0;i<5;i++){const p=P(s-1.8+i*.9,L[0]+.55,D+.4);shrub(p[0],p[1],p[2],.55,[.42,.55,.36],2,8);hydrangea(P(s-1.6+i*.8,L[0]+.55+(hsh(s,i)-.5)*.4,D+.62),hsh(i,s)<.6?[.46,.58,1.0]:[1.05,1.05,1.08])}}}
+   // road-props: a stone cheek wall each side of the flight, stepped with it, from the foot of the steps back to the deck; the rails stand on the cheeks,
+   // a post at the foot, one halfway and one at the top, and the rail turns down at both ends to meet them (it used to start and stop in the air)
+   for(const [c0,c1] of [[a-.3,a],[b,b+.3]]){for(let i=0;i<6;i++){const z=D*(i+1)/6+.06,x0=L[0]+2.1-i*.33;box(G(c0,0),x0-.34,0,-.1,x0,c1-c0,z,mulc(STONE,.96),8,1)}
+    box(G(c0,0),L[0]-.02,0,-.1,L[0]+.13,c1-c0,D+.06,mulc(STONE,.96),8,1)}
+   for(const s of [a-.15,b+.15]){const nose=x=>D*clamp((L[0]+2.1-x)/(6*.33),0,1)+.06,xs=[L[0]+1.95,L[0]+1.05,L[0]+.15];
+    for(const x of xs)post(P(s,x,nose(x)-.02),P(s,x,nose(x)+.92),.025,CHROME,6);
+    post(P(s,xs[0],nose(xs[0])+.92),P(s,xs[2],nose(xs[2])+.92),.03,CHROME,6);post(P(s,xs[2],nose(xs[2])+.92),P(s,L[0]-.35,D+.98),.03,CHROME,6);post(P(s,L[0]-.35,D+.98),P(s,L[0]-.35,D+.02),.025,CHROME,6)}
+   for(let s=S0+.5;s<S1-1;s+=6.2){let v0=-2.2,v1=2.2;if(s+v1>a-.3&&s+v0<b+.3){if(s<a)v1=min(v1,a-.3-s);else v0=max(v0,b+.3-s)}if(v1-v0<1)continue;   // road-props: cut back clear of the steps (one stood over the flight)
+    const F=G(s,L[0]+.55);box(F,-.45,v0,D,.45,v1,D+.42,[.92,.88,.80],8,1);for(let i=0;i<5;i++){const v=-1.8+i*.9,w=-1.6+i*.8;if(v>v0+.2&&v<v1-.2){const p=P(s+v,L[0]+.55,D+.4);shrub(p[0],p[1],p[2],.55,[.42,.55,.36],2,8)}if(w>v0+.2&&w<v1-.2)hydrangea(P(s+w,L[0]+.55+(hsh(s,i)-.5)*.4,D+.62),hsh(i,s)<.6?[.46,.58,1.0]:[1.05,1.05,1.08])}}}
   // the rail along the sea: steel posts, glass, a teak cap
   // the rail along the sea: a white balustrade, square posts, turned balusters, a teak cap; pots of geraniums and grasses along it
   {const x=L[1]+.12,TR=[1.05,1.04,1.0];for(let s=S0;s<S1;s+=2.4){const F=G(s,x,D);box(F,-.08,-.08,0,.08,.08,1.08,TR,5);box(F,-.1,-.1,1.08,.1,.1,1.14,TR,5)}
@@ -64,7 +72,12 @@ function solarium(){
      const wet=sm(3.0,4.6,f)*(.75+.25*vn(s*.6,9));return base.map((v,i)=>mix(v,[.20,.22,.17][i],wet*.85))},N=unit(sub(P(0,L[1]-1),P(0,L[1])));
    for(let s=S0;s<S1;s+=.75)for(let z=D;z>D-4.8+.01;z-=.6){const t=min(s+.75,S1),z1=z-.6;K.q4(P(s,L[1]-.05,z),P(t,L[1]-.05,z),P(t,L[1]-.05,z1),P(s,L[1]-.05,z1),[s/1.5,(D-z)/1.7],[t/1.5,(D-z)/1.7],[t/1.5,(D-z1)/1.7],[s/1.5,(D-z1)/1.7],[wc(s,z),wc(t,z),wc(t,z1),wc(s,z1)],8,N)}}
   // the north end: a low white wall with a gate
-  for(const s of [S1]){q(P(s,L[0],D+.9),P(s,L[1],D+.9),P(s,L[1],D-4),P(s,L[0],D-4),WHITE,13,[L[0],D+.9,L[1],D-4]);q(P(s+.3,L[1],D+.9),P(s+.3,L[0],D+.9),P(s+.3,L[0],D-4),P(s+.3,L[1],D-4),WHITE,13);q(P(s,L[0],D+.92),P(s,L[1],D+.92),P(s+.3,L[1],D+.92),P(s+.3,L[0],D+.92),[.95,.93,.9],5)}
+  // road-props: stone below the deck like its sea wall, and the sea rail's white balustrade turned along the end (it was one flat white slab 5 m high)
+  for(const s of [S1]){q(P(s,L[0],D),P(s,L[1],D),P(s,L[1],D-4),P(s,L[0],D-4),STONE,8,[L[0]/1.5,D/1.5,L[1]/1.5,(D-4)/1.5]);q(P(s+.3,L[1],D),P(s+.3,L[0],D),P(s+.3,L[0],D-4),P(s+.3,L[1],D-4),STONE,8,[L[1]/1.5,D/1.5,L[0]/1.5,(D-4)/1.5]);
+   q(P(s-.05,L[0],D+.06),P(s-.05,L[1],D+.06),P(s+.35,L[1],D+.06),P(s+.35,L[0],D+.06),mulc(STONE,1.08),8);q(P(s+.35,L[1],D+.06),P(s+.35,L[0],D+.06),P(s+.35,L[0],D-.05),P(s+.35,L[1],D-.05),mulc(STONE,.9),8);
+   const TR=[1.05,1.04,1.0],sb=s+.15,n=Math.round((L[0]-L[1])/2.4);for(let i=0;i<=n;i++){const F=G(sb,L[0]-(L[0]-L[1])*i/n,D);box(F,-.08,-.08,0,.08,.08,1.08,TR,5);box(F,-.1,-.1,1.08,.1,.1,1.14,TR,5);
+    if(i<n){const w=(L[0]-L[1])/n;box(F,-w,-.05,.02,0,.05,.12,TR,5);box(F,-w,-.09,.95,0,.09,1.04,TR,5);box(F,-w,-.12,1.04,0,.12,1.09,DECKC,11,1)}}
+   for(let x=L[0]-.1;x>L[1]+.05;x-=.19){const A_=P(sb,x,D+.12),B_=P(sb,x,D+.95);post(A_,lerp(A_,B_,.18),.035,TR,4,.025);post(lerp(A_,B_,.18),lerp(A_,B_,.82),.025,TR,4,.025);post(lerp(A_,B_,.82),B_,.025,TR,4,.035)}}
   K.put();
   // the clubhouse at the south end: two floors of white clapboard on a stone base, a roof of grey cedar shingles with dormers, a chimney and a cupola
   // (a crab on the vane). On the deck side: the bar under its orange awning, the two changing cabins (doors drawn by cabinDoors()), French doors
@@ -123,7 +136,8 @@ function solarium(){
     for(const v of [-1.1,1.1])K.tri(F(-.6,v,hz),F(-.6-.12,v,hz+.58),F(-.6+.25,v,hz+.5),[0,0],[1,0],[0,1],[.20,.20,.21],16);q(F(-.6-.12,-1.1,hz+.58),F(-.6-.12,1.1,hz+.58),F(-.6+.25,1.1,hz+.5),F(-.6+.25,-1.1,hz+.5),[.24,.24,.25],16);
     post(F(-.85,-.6,hz+.45),F(-.85,.6,hz+.45),.018,CHROME,6)}
    for(let i=0;i<9;i++)post(F(-.55,-1+i*.25,.95),F(.55,-1+i*.25,.95),.012,[.15,.15,.15],4);
-   K.group({blend:1,flat:1,far:120},()=>{for(let i=0;i<3;i++){const b=F(-.1+i*.08,-.3+i*.3,1.0),t=add(F(-.6-i*.3,-.2+i*.2,3.4+i*.5),[0,0,0]);for(const a of [0,PI/2]){const d=[cos(a)*.55,sin(a)*.55,0];K.q4(add(t,mul(d,-1.6)),add(t,mul(d,1.6)),add(b,d),sub(b,d),[0,1],[1,1],[1,0],[0,0],[.42,.42,.40,.55],2)}}});
+   K.group({blend:1,flat:1,far:120},()=>{for(let i=0;i<3;i++){const b=F(-.1+i*.08,-.3+i*.3,1.0),t=add(F(-.5-i*.25,-.2+i*.2,2.1+i*.25),[0,0,0]);for(const a of [i*.6,i*.6+PI/2]){const d=[cos(a)*.16,sin(a)*.16,0];   // road-props: thin wisps that fade out as they rise (was a tall pale sheet that read as a beam of light)
+     K.q4(add(t,mul(d,-3.2)),add(t,mul(d,3.2)),add(b,d),sub(b,d),[0,1],[1,1],[1,0],[0,0],[[.55,.55,.53,0],[.55,.55,.53,0],[.5,.5,.48,.22],[.5,.5,.48,.22]],2)}}});
    for(const [u,v] of [[-.25,-.5],[.2,0],[-.1,.5],[.25,.7]])post(F(u,v,.95),F(u,v,1.0),.09,[.85,.35,.18],8,.08);
    const B=G(SOL.bucket[0],SOL.bucket[1],D);post(B(0,0,0),B(0,0,.36),.17,[.34,.52,.72],10,.21,16);post(B(0,0,.36),B(0,0,.37),.215,[.30,.30,.32],10,.215,16);post(B(0,0,.08),B(0,0,.09),.17,[.25,.42,.52],10,.20,17);
    // Kevin: small, orange, in the bucket
@@ -148,7 +162,11 @@ function solarium(){
    {const c=T(-.5,.22,.79);post(c,add(c,[0,0,.26]),.07,[.85,.92,.85],10,.06,7);post(add(c,[0,0,.02]),add(c,[0,0,.2]),.065,[1.2,1.05,.45],10,.055,23)}
    for(let i=0;i<6;i++){const c=T(-.15+i*.07,.28,.79);post(c,add(c,[0,0,.12]),.035,[.8,.9,.9],6,.04,7)}
    {const c=T(.1,.2,.79);post(c,add(c,[0,0,.12]),.12,[1.08,1.08,1.05],12,.12,8)}
-   box(G(SOL.cooler[0]-1.8,SOL.cooler[1]+.6,D),-.4,-.3,0,.4,.3,.45,[.25,.45,.7],16)}
+   // road-props: the cooler by the table (was one bright blue box): a blue tub on a dark plinth, a white lid with a rim, side handles, a bottle on top
+   {const C=G(SOL.cooler[0]-1.8,SOL.cooler[1]+.6,D,.25),CB=[.16,.32,.55];box(C,-.33,-.21,0,.33,.21,.03,[.14,.15,.17],16);box(C,-.32,-.2,.03,.32,.2,.33,CB,16);
+    box(C,-.335,-.215,.33,.335,.215,.4,[1.0,.99,.96],16);box(C,-.3,-.18,.4,.3,.18,.43,[.96,.95,.92],16);box(C,-.33,-.205,.3,.33,.205,.33,mulc(CB,.7),16);
+    for(const e of [-1,1]){post(C(e*.335,-.08,.26),C(e*.37,-.08,.26),.015,[.9,.9,.88],4);post(C(e*.37,-.08,.26),C(e*.37,.08,.26),.015,[.9,.9,.88],4);post(C(e*.37,.08,.26),C(e*.335,.08,.26),.015,[.9,.9,.88],4)}
+    post(C(.12,.04,.43),C(.12,.04,.62),.035,[.30,.45,.22],6,.015,7)}}
   K.put();
   // tables in white linen, each under an orange umbrella, four chairs round
   for(const [s,x] of SOL.tables){const F=G(s,x,D);post(F(0,0,0),F(0,0,.72),.05,CHROME,6);post(F(0,0,.72),F(0,0,.755),.64,LINEN,20,.64,23);{const n=36;for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,r0=i%2?.655:.69,r1=i%2?.69:.655,top=.745,bot=.30+.04*hsh(s,i);
@@ -196,7 +214,8 @@ function cabinDoors(){const [a]=SOL.house.s,F=G(a,0,SOL.z),Lv=SOL.house.s[1]-a;
   for(const [t0,t1,z0,z1] of [[.12,.82,1.2,1.9],[.12,.82,.2,1.0]])K.q(Fd(t0,.06,z1),Fd(t1,.06,z1),Fd(t1,.06,z0),Fd(t0,.06,z0),[.19,.36,.32],13,[0,z1,1,z0]);
   K.post(Fd(.84,.05,1.0),Fd(.84,.12,1.0),.025,[1.0,.80,.42],6,.03,16)})}
 // a hydrangea's flowers: a few round heads over the leaves
-function hydrangea(o,c){for(let i=0;i<4;i++){const p=add(o,[(hsh(o[0]+i,1)-.5)*.5,(hsh(o[1],i)-.5)*.5,(hsh(i,o[2])-.5)*.12]);K.post(add(p,[0,0,-.06]),add(p,[0,0,.07]),.13,mulc(c,.85+.25*hsh(i,o[0])),7,.07,23)}}
+function hydrangea(o,c){for(let i=0;i<4;i++){const p=add(o,[(hsh(o[0]+i,1)-.5)*.5,(hsh(o[1],i)-.5)*.5,(hsh(i,o[2])-.5)*.12]),cc=mulc(c,.85+.25*hsh(i,o[0])),r=.10+.03*hsh(o[0],i);   // road-props: a round mophead (a cone read as a white lampshade)
+ K.post(add(p,[0,0,-.07]),add(p,[0,0,-.01]),r*.45,mulc(cc,.85),7,r,23);K.post(add(p,[0,0,-.01]),add(p,[0,0,.05]),r,cc,7,r*.45,23);K.post(add(p,[0,0,.05]),add(p,[0,0,.07]),r*.45,cc,7,.01,23)}}
 // an umbrella: a pole and eight panels of orange canvas, with a white edge
 function umbrella(o,r,h){const {post,tri,q}=K;post(o,add(o,[0,0,h+.25]),.025,WHITE,6);
  for(let i=0;i<8;i++){const a=i*PI/4+.2,b=a+PI/4,top=add(o,[0,0,h+.22]),A=add(o,[cos(a)*r,sin(a)*r,h-.28]),B=add(o,[cos(b)*r,sin(b)*r,h-.28]);tri(top,A,B,[0,0],[1,0],[0,1],ORANGE,23);tri(top,B,A,[0,0],[1,0],[0,1],mulc(ORANGE,.9),23);
@@ -400,7 +419,7 @@ function solDress(){
    for(const [du,dv] of [[-1.2,2.8],[1.2,2.8]])box(F,mx+du-.35,dv-.35,0,mx+du+.35,dv+.35,.48,[.86,.74,.52],23)}
   K.put();
   // strings of lights: poles along the sea rail and the wall to the parking, the strings zig-zag across the deck between them
-  {const rail=[],wall=[];for(const s of [-30,-17,-4,9,19]){rail.push(P(s,L[1]+.45,D));wall.push(P(s+6.5>SOL.steps[0]&&s+6.5<SOL.steps[1]?s+8:s+6.5,L[0]-.4,D+.42))}
+  {const rail=[],wall=[];for(const s of [-30,-17,-4,9,19]){rail.push(P(s,L[1]+.45,D));wall.push(P(min(SOL.s1-1.2,s+6.5>SOL.steps[0]-.6&&s+6.5<SOL.steps[1]+.6?s+8:s+6.5),L[0]-.4,D))}
    for(const p of rail.concat(wall)){post(p,add(p,[0,0,3.6]),.05,TR,6,.04);post(add(p,[0,0,3.5]),add(p,[0,0,3.62]),.07,TR,6,.05)}
    const str=(a,b)=>{const A=add(a,[0,0,3.55]),B=add(b,[0,0,3.55]),n=24,pt=t=>add(lerp(A,B,t),[0,0,-1.1*4*t*(1-t)]);for(let i=0;i<n;i++){const p0=pt(i/n),p1=pt((i+1)/n);post(p0,p1,.008,[.12,.12,.12],3);
      const b=add(p0,[0,0,-.12]);post(add(b,[0,0,.1]),b,.045,[1.6,1.4,1.0],5,.03,7)}};

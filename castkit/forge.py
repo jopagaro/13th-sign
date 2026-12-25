@@ -290,7 +290,9 @@ def forge(models,out,looks,old=(),native=None,carry=(),frames=30,cap=512,kind=4,
     for n in carry:
         I,W,b=next(x for x in src if n in x[0]['clips']);a,k=I['clips'][n];put(n,rig.carry(W[a:a+k],b,bool(SEATED.search(n))),I['dur'][n])
     for n,f in (made or {}).items():M,d=f(rig,posed);put(n,np.asarray(M,float),d)
-    info['clips']=clips;info['dur']=dur;info['dist']={n:round(stride(rig,AN,clips,n),3) for n in ('walk','run') if n in clips}
+    once=[n for n in clips if n in ONCE];info['clips']=clips;info['dur']=dur
+    if once:info['once']=once                 # played once and held at the end (people/npcstep.js, systems/moves13.js)
+    info['dist']={n:round(stride(rig,AN,clips,n),3) for n in ('walk','run') if n in clips}
     b=V['p'];info['min']=[float(x) for x in b.min(0)];info['max']=[float(x) for x in b.max(0)]
     key=key or out.name;L=info['looks']
     for who,m in (mixed or {}).items():
@@ -309,4 +311,5 @@ def stride(rig,AN,clips,n):
     for f in range(F):
         z=[p[f,2] for p in ps];k=int(np.argmin(z));v.append(ps[k][(f+1)%F,1]-ps[k][f,1])
     v=np.array(v);v=v[v>np.median(v)*.3];return float(np.median(v)*F)
+ONCE={'jab','cross','hook','kick','block','hit','jump','sitdown','standup','checktime','fall','getup','hithead','hitgut','shove','pickup','reach','kneel','kneelup'}
 HEAD_AT=1.65/1.016       # Eli's head joint is 1.65 m up; he stands 1.016 beside the old hero

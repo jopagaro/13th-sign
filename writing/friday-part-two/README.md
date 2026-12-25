@@ -138,10 +138,6 @@ If he comes back:
 >
 > **ELI** Her bike's gone.
 >
-> **ARIA** Yeah.
->
-> **ELI** She was just in there.
->
 > **ARIA** She does that.
 >
 > *Aria bends down and looks into the Porsche.*
@@ -318,8 +314,6 @@ On the steps:
 
 > **ELI** Theo?
 >
-> **THEO** Oh, hey.
->
 > **ELI** What are you doing here?
 >
 > **THEO** I found my bike key.
@@ -398,10 +392,6 @@ While he looks round:
 >
 > **GEMMA** Home. It's one in the morning.
 >
-> **ELI** Right.
->
-> **GEMMA** Not yet. House rule. One lap of the docks.
->
 > **GEMMA** Do you ride?
 >
 > **ELI** A dirt bike.
@@ -424,8 +414,6 @@ While he looks round:
 >
 > **THEO** Is this a race?
 >
-> **GEMMA** Who's that?
->
 > **ELI** Theo.
 >
 > **GEMMA** Can he ride?
@@ -435,8 +423,6 @@ While he looks round:
 > **GEMMA** Okay. Once around the docks, back to this door.
 >
 > **ARIA** I'm bringing the car.
->
-> **GEMMA** She always brings the car.
 >
 > *Marcus holds out a key and does not quite let go of it.*
 >
@@ -488,10 +474,6 @@ Lost:
 >
 > **MARCUS** What's that?
 >
-> **ELI** What?
->
-> **MARCUS** That.
->
 > **ELI** That scratch was there.
 >
 > **MARCUS** That wasn't there.
@@ -507,10 +489,6 @@ Lost:
 > *Gemma looks at Aria. Aria looks at the floor.*
 >
 > **GEMMA** Huh.
->
-> **ELI** What?
->
-> **GEMMA** Nothing.
 
 > **CHARLIE** `BRIGGS IS DOING ROOM CHECKS`
 >
@@ -531,8 +509,6 @@ Lost:
 > **ARIA** "Yeah."
 >
 > **THEO** That might be me.
->
-> **ELI** Why?
 >
 > **THEO** The drainpipe came off the wall. It's on the lawn.
 >
@@ -640,8 +616,6 @@ At 5,200 m:
 >
 > **MRS. CALDWELL** I count six feet.
 >
-> **CHARLIE** What?
->
 > **MRS. CALDWELL** In two beds.
 >
 > *Two of the feet go back under the duvet.*
@@ -654,8 +628,6 @@ At 5,200 m:
 >
 > **ELI** No.
 >
-> **MRS. CALDWELL** Goodnight, gentlemen.
->
 > **MRS. CALDWELL** Shoes, Mr. Ophiuchus.
 >
 > *The door shuts. Dark.*
@@ -665,8 +637,6 @@ At 5,200 m:
 > *Mrs. Caldwell has her flashlight on Eli's bed: a pillow under the duvet, a pair of loafers sticking out. Eli is in the doorway behind her.*
 >
 > **MRS. CALDWELL** And this is Mr. Ophiuchus.
->
-> **CHARLIE** Yeah.
 >
 > **MRS. CALDWELL** He's very flat.
 >
@@ -700,10 +670,6 @@ At 5,200 m:
 >
 > **ELI** I barely saw her.
 >
-> **CHARLIE** All night?
->
-> **ELI** Go to sleep.
->
 > **CHARLIE** Did you ask about the friend?
 >
 > *He does not answer. After a while the phone lights up on the nightstand.*
@@ -722,15 +688,11 @@ At 5,200 m:
 >
 > **ELI** I walked off.
 >
-> **CHARLIE** Where?
->
 > **ELI** Over to her friend Aria.
 >
 > *Charlie rolls over to face him.*
 >
 > **CHARLIE** Aria. Is she the friend?
->
-> **ELI** Go to sleep.
 >
 > **CHARLIE** Does the friend have a friend?
 >

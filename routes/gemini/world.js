@@ -31,7 +31,7 @@ const lap=[],lapZ=[];
 function height(s){const u=wrapS(s),i=floor(u);return mix(lapZ[i],lapZ[i+1],u-i)}
 for(let j=roadStart;j<LOOP+260;j++){const i=wrapS(j);track.push([lap[i][0],lap[i][1],lapZ[i]])}
 function at(s,x=0,z=0){const i=clamp(floor(s)-roadStart,0,track.length-2),a=track[i],b=track[i+1],q=s-floor(s);return [mix(a[0],b[0],q)+x*(b[1]-a[1]),mix(a[1],b[1],q)-x*(b[0]-a[0]),mix(a[2],b[2],q)+z]}
-const surface=(s,x,yaw)=>mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));
+const surface=(s,x,yaw)=>(typeof GEMDOOR==='object'&&GEMDOOR.M(s,x,yaw))||mm(tr(at(s,x)),mm(rz(-heading(s)-yaw),rx(atan((height(s+1)-height(s-1))*.5))));   // transitions: the bike on the ramp to Siberia's bike bay (bikedoor.js)
 let seed=1906;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
 
 // ---------- shaders ----------
@@ -247,7 +247,7 @@ void main(){
  if(isRoad)col+=(refl+spc*(.10+.55*wet)*.42*pow(1.-max(0.,V.z),1.5))*ao;
  else if(k==2||k==11)col+=spc*wet*.5*pow(1.-max(0.,V.z),1.5)+(k==2?haze(vec3(R.xy,abs(R.z)))*wet*.35:vec3(0.));
  else if(shine>0.){col+=shine*(spc*.5+haze(R)*.5*pow(1.-max(0.,dot(N,V)),2.)+dif*pow(max(0.,dot(R,vec3(0.,0.,1.))),6.)*.10);}
- float fg=1.-exp(-pow(d/235.,1.25));fg*=mix(1.,.62,smoothstep(8.,60.,w.z));if(k==12||k==10)fg=min(fg,.86);if(k==7||k==14||k==10)fg*=.75;if(isRoad)fg*=.9;
+ float fg=1.-exp(-pow(d/235.,1.25));fg*=mix(1.,.42,smoothstep(8.,52.,w.z));if(k==12||k==10)fg=min(fg,.86);if(k==7||k==14||k==10)fg*=.75;if(isRoad)fg*=.9;
  col=mix(col,haze(-V),fg);
  frag=vec4(col/(1.+max(0.,max(col.r,max(col.g,col.b))-.75)*.55),1.);}`);
 // Halos, floodlight beams, blinking lamps, steam and the refinery flame: all real things in the scene, hidden by what stands in front
@@ -264,14 +264,14 @@ void main(){k=int(m.x+.5);ph=m.y;vec3 p=a;float w=q.z,h=q.w;vec2 s=q.xy;float al
   vec3 f=toE/d,up=normalize(cross(rt,-f));if(k==3)al=step(.45,fract(time*.55+ph));
   if(k==5)al=step(.5,fract(time*.9+ph));
   p+=f*min(w*.7,d*.4)+rt*s.x*w+up*s.y*w;}
- float far=k==3?1500.:k==0||k==5?520.:k==4?3000.:260.;al*=exp(-d/far);if(k!=4){float W=min(w,5.);al*=smoothstep(.5*W,1.8*W+3.,d);} // no flare in the face
+ float far=k==3?1500.:k==6?2600.:k==0||k==5?520.:k==4?3000.:260.;al*=exp(-d/far);if(k!=4){float W=min(w,5.);al*=smoothstep(.5*W,1.8*W+3.,d);} // no flare in the face
 
  u=s;co=vec4(c,al);wz=p.z;gl_Position=vp*vec4(p,1.);}`,`
 in vec2 u;in vec4 co;flat in int k;in float ph,wz;uniform sampler2D road;uniform float time,plane;out vec4 frag;
 void main(){
  if(plane>-900.&&wz<plane)discard;
  float r=length(u),a=0.;vec3 c=co.rgb;float cover=0.;
- if(k==0||k==3||k==5){float g=max(0.,1.-r);a=g*g*(.16+.5*g*g*g)+exp(-r*r*70.)*.9;}
+ if(k==0||k==3||k==5||k==6){float g=max(0.,1.-r);a=g*g*(.16+.5*g*g*g)+exp(-r*r*70.)*.9;}
  else if(k==1){a=exp(-u.x*u.x*3.6)*(1.-smoothstep(.7,1.,abs(u.x)))*.16*(.75+.5*texture(road,vec2(u.x*.12+ph,u.y*.2-time*.01)).r);}
  else if(k==2){float n=texture(road,u*.11+vec2(ph*3.1,ph-time*.02)).r;a=max(0.,1.-r)*smoothstep(.2,.75,n+.35-r*.45)*.34;cover=a*.8;}
  else{vec2 p=vec2(u.x,u.y);float n=texture(road,vec2(p.x*.13+ph,p.y*.22-time*.55)).r,n2=texture(road,vec2(p.x*.31,p.y*.4-time*1.1)).r;

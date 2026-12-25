@@ -562,12 +562,19 @@ const S13=()=>testing?null:window.Sign13,onStep=()=>{const S=S13();return S&&S.m
 // the night begins: Vera has not texted yet, so there is no leaving until she has. Coming home, it is the bed he has to reach
 const waiting=()=>onStep()==='room'&&!S13().phone.delivered('vera-gates');
 const texting=()=>S13().phone.threads().some(t=>/vera/i.test(t.id||t.who||t.from||t.name||''));
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
 function update(dt){clock+=dt;const p=player;
  if(S13()&&S13().busy){p.vx=p.vy=p.v=0;keys.use=0;$('tip').style.opacity=0;for(const c of chars)animate(c,dt);camX+=(p.x-camX)*ease(12,dt);camY+=(p.y-camY)*ease(12,dt);const ct=camTarget();camD=ct.dist<camD?ct.dist:camD+(ct.dist-camD)*ease(4,dt);return}
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){if(g.use&&!padUse)keys.use=1;padUse=g.use;f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  // he starts sitting on the edge of his bed: the first push on the stick stands him up and off it before he can walk
  let to=sim&&sim.to;if(rise<1){if(rise>0||(state==='play'&&(f||r||to)))rise=min(1,rise+dt/.75);const k=sst(.1,1,rise);p.x=OX+mix(SEAT[0],STAND[0],k);p.y=mix(SEAT[1],STAND[1],k);p.mixk=sst(0,.85,rise);p.vx=p.vy=0;f=r=0;to=null}

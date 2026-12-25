@@ -69,6 +69,34 @@ const ROUTE={id:'to-siberia',title:'ALTAIR TO SIBERIA',place:'Downtown',when:'Sa
 
 **A long duel.** Give a single opponent `duel:{free,pace,mercy,chase,script:[[s,gap],...]}` and they read the player. Up to `free` metres they ride to the script, metres ahead (minus is behind) at each mark, at the player's own recent pace, so the lead changes hands. From `free` they ride at `pace` (a share of a clean line), moved towards a slower player's pace by `mercy` and a faster player's by `chase` (0 to 1), and the better driver wins. They keep to one side while either is passing. For tuning: raise `pace` to make the finish harder, `mercy` to keep slow players in sight. `../routes/keep-up/route.js` is the worked example.
 
+## Fair opponents (racing, 24 Dec 2026)
+
+In a race on any road with a `ROUTE` (Ridge Gate keeps its approved Vera; `RACE_FAIR=true` gives it the new one), the opponents are driven by `AIK` and `fairStep` in race.js, and **the old pace terms are not read**: `pace`, `RT.corner`, a `duel` (script, mercy, chase) and a story's `d.pace`. Cruise guides and the finish roll are as before.
+
+- **The same limits as the player.** Corner speed from the 911's own yaw and slip lines (the pilots' table, margin 1.12), the 911's braking, the automatic's drive, shift cuts, drag and top speed (56 natural, 59.2 cap, 68 on the boost, which they fill in bends and spend as the player does), the scrub of steering hard in a bend, and the same slipstream (also given to the player's car now: right behind someone at speed, up to a third less air). On a bike race (`player:'bike'`) the bike's own drive from `BIKE.BK` and the bike pilots' bend table. An opponent's bike in a car race: the car's table, 12% more pull under 30 m/s, 8% less braking.
+- **Skill** (`AIK.TUNE[RT.id]`): `k` is the share of those limits they use (about .9 is level with the reference driver, docs/polish/tools/racing/refpilot.js), a name may carry its own factor. Friday .85-.9, Saturday .86-.97, Sunday .82-.955 (the roads differ; calibrated with docs/polish/tools/racing/sweep.sh). `RACE_AI_SCALE` multiplies it (a rematch: 1.02), `RACE_AI_K` replaces it (tests).
+- **No rubber band.** Nothing reads the gap to the player for pace. The one give: more than 70 m behind the player they use up to 3% more of their limits, never in the last third.
+- **Racecraft.** The line (outside in, the inside at the apex), defending the inside into a bend with one move made before the attacker is alongside and covering a slipstream on a straight, attacking (out of the slipstream to the side with room, out-braking into a bend, the switchback), leaning on a door (alongside, closing in no faster than 0.7 m/s; touchPlayer judges the rub), and mistakes at the entry of a bend on a seeded random, three times as likely with someone on their tail (run wide, lock up, a missed shift). Who they are is `AIK.PERS` (err, def, att, lean, boost, feint, line), from CAMPAIGN.md and VOICE.md: Aria aggressive and late on the brakes, Vera clean and fast, Tripp closes the door, Julian feints, Conrad precise, Leonardo operatic and error-prone, and so on.
+- **The same contact rules.** `touchPair` (two opponents) and `touchTraffic` (an opponent and traffic) are touchPlayer's and the player-against-traffic rules: nothing passes through anything, whoever runs into whom pays. The barrier costs them a tenth and a bounce. A rider is thrown by a blow over 13 m/s, by the barrier at more than 7 m/s sideways, or by throwing the bike at somebody: down for about two seconds, then back on (`aiCrash`). A car is never spun, the player's included.
+- **What a story may still do.** `d.hold` (m/s) holds one for a beat the story shows; `d.cap` (m/s) caps a place the road's heading does not show (Leo's island, Virgo's Lodge Gate); `d.push` (0-1) is how much of their own skill they use (Grant before the cake); `d.story=true` hands one back to the story (Fitz in the hedge). Anything else written into `o.v`, `o.s` or `o.x` between two steps is undone by the referee (`AIK.referee`) beyond what full braking could take off.
+- **Read out.** Each opponent's `o.ai`: `k, errs, defs, hits, walls, contacts, crashes, slip, boost, err` (the mistake in progress).
+
+## Free drive, rematch, time trial
+
+`#play=free|rematch|trial` on any race page, or `RACE_MODES.free|rematch|trial(ROUTE)` (modes.js, packed right after engine.js so systems/races13.js can call it; it marks `ROUTE.__mode`). Without the story's `m=`.
+
+- **free**: the road with its traffic (the road's own, else .45), no clock, nobody; the HUD is the cruise's; it ends at the end of the road. `F` on the result card of a page with nowhere to go next starts it there.
+- **rematch**: the race as it is, the rivals 2% sharper.
+- **trial**: no rivals; `RT.par` is a clean run at the full limits (skill 1, no boost, no slipstream) in the player's vehicle (`AIK.par()`), the limit `par x 1.15`.
+
+## Off the line (cruise and free drive)
+
+Where the road says there is more ground the edge is not a wall: `ROUTE.verge(s)` (metres past `half`, or a number), by default a paved shoulder (`paved(s)` past `half`, where a road defines `paved`), each side on its own, and always short of a car parked at the kerb (`PARKED` entries with `s`, `x`). The car runs onto it on a rougher surface (3 m/s² plus 2 per metre out) and meets the barrier only at its far side. In a race, never; a story drive may set `RT.roam=true` for it.
+
+## Tuning (economy's garage)
+
+`window.RACE_TUNE={grip,brake,gear,turn}`, read every step (systems/garage13.js sets it from the save). The 911 only, not in a cruise; stock `{grip:1,brake:1,gear:0,turn:1}` is the car exactly as before. `grip` 1-1.10 divides the bend's outward pull and moves the tyre squeal up by as much; `brake` 1-1.25 times the braking; `gear` -1..+1 (short: 6% more drive below fifth, 5% less top speed; long: the reverse); `turn` 1-1.12 times the yaw response, less roll.
+
 ## New car models
 
 Files in the format of `wt-game/cars` (`name.json` + `name.dat`) need no code: write `mesh:'name'` (or list it in `traffic.kinds`). `pack.py` finds them in the road's `media/` or `wt-game/cars/media/`, and the model brings its own lamps, wheel size and steering hubs. Give no `color` to keep the model's own paint. Static models go in `cars.json`/`cars.bin` with a row in `CARMESH` (engine.js) for the lamps. Built-in names: `e911`, `996`. Default traffic is `saloon`, `offroad` and `taxi`, whose wheels turn. `sedan`, `suv` and `towncar` are the static cars shared with the street scenes: fine parked, wrong when moving. They are packed only when a road names them.

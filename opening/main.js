@@ -1,5 +1,5 @@
 // what joins what, and what happens on the way from the desk to the Porsche
-const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed','sat-morning','sat-quad','bt-card','bt-hanger','bt-carrow','bt-dressed','bt-out','sat-home','sat-bed','sun-wake','damage-control','sun-car-park','gates','late-for-class','class'];
+const $S=window.Sign13,PI=Math.PI,STEPS=['classroom','hall','room','sneak','courtyard','service-entrance','bed','sat-morning','sat-quad','sat-dusk','bt-card','bt-hanger','bt-carrow','bt-dressed','bt-out','sat-home','sat-bed','sun-wake','damage-control','sun-car-park','gates','late-for-class','class'];
 $S.config.depth=1;$S.config.cards=false;$S.config.sceneUrl=s=>STEPS.includes(s.id)?('../opening/'+(location.pathname.endsWith('/The-13th-Sign-Schoolwalk.html')?'The-13th-Sign-Schoolwalk.html':'The-13th-Sign-Opening.html')):s.scene;
 const unzip=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
 const sound=()=>window.Sound13,scene13=(n,o)=>{const s=sound();if(s)s.scene(n,o)},doorSound=(how,o)=>{const s=sound();s&&s.door&&s.door(how,o)},stp=()=>$S.mission.here&&$S.mission.step()?$S.mission.step().id:'';
@@ -43,7 +43,7 @@ const director={lapse:0,day:true,
   if(D.r7&&D.r7.d.isOpen&&!bedtime.on){D.r7.swing(0);return}
   if(this.home||this.satEnd){if(!this.ending){this.ending=true;if(this.satEnd)SatEnd.lightsOut();else bedtime.lightsOut()}return}
   // the light itself
-  this.from??=Math.max(15.5,Math.min(17,$S.time.get()/60));this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=this.from+(22.6334-this.from)*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
+  this.from??=Math.max(15.5,Math.min(22.5,$S.time.get()/60));this.lapse=Math.min(1,this.lapse+dt/(this.quick?.9:7.2));const k=this.lapse,e=k*k*(3-2*k),h=this.from+(22.6334-this.from)*e;R.hour=h;R.mate=smooth(17.9,18.6,h);
   const now=Math.floor(h*60+1e-6);if(now!==$S.time.get()&&stp()==='hall')$S.time.set(now);s.$('now').textContent=$S.time.label();const c=document.querySelector('.s13-card .c');if(this.card&&c)c.textContent=$S.time.label();
   if(k>.5&&!this.card){this.card=1;$S.ui.card({date:$S.time.dateLabel(),title:'Lodge Gate',sub:$S.time.label()},4700)}
   if(k>=1){try{localStorage.setItem('s13-evening','1')}catch(x){}R.sit=false;s.rise=0;this.night();$S.goal()}},
@@ -53,7 +53,7 @@ const director={lapse:0,day:true,
  room(dt,pad){const R=scenes.room,s=R.scene,p=s.player,$=s.$,st=stp();$('now').textContent=$S.time.label();let t='',act=null,key=true;
   if(this.home||this.satEnd){if(!R.sit&&!$S.busy&&!bedtime.on&&!this.hushed&&far(p,s.doorAt)>1){t='Get into bed';act=()=>this.sit()}}
   else if(R.sit){if(this.seated===1&&!this.quick&&this.lapse<.85&&seen())t='Skip'}
-  else if(st==='hall'&&this.day&&!$S.busy){const [gone]=D.r7.d.isOpen?D.r7.d.local(R,p.x,p.y):[-9];if(gone<-1){t='Sit on your bed';act=()=>this.sit();if(p.v>.1)touched=performance.now();if(performance.now()-touched>2e4)act()}}
+  else if(st==='hall'&&this.day&&!$S.busy){const [gone]=D.r7.d.isOpen?D.r7.d.local(R,p.x,p.y):[-9];if(gone<-1){t='Sit on your bed';act=()=>this.sit();if(p.v>.1)touched=performance.now();if(performance.now()-touched>2e4&&!(window.Play13&&Play13.holdBed&&Play13.holdBed()))act()}}
   else if(!this.day&&!D.r7.to&&far(p,s.doorAt)<1.15){if(st==='room'&&!$S.phone.delivered('vera-gates')){key=false;t=s.texting()?'Not yet. She is still texting':'Not yet. She has not texted'}else{t='Slip out';act=()=>this.slipOut()}}
   const el=$('tip');if(t){const h=(key?'<b>'+(pad?'A':'E')+'</b>':'')+t;if(el.dataset.t!==h){el.dataset.t=h;el.innerHTML=h}}el.style.opacity=t?1:0;if(act&&s.keys.use)act()},
  slipOut(){const H=at('hall');if(stp()==='room')$S.goal();H.MODE.start();H.state='play';D.r7.swing(1);doorSound('open',{gain:.45})},
@@ -72,8 +72,18 @@ const director={lapse:0,day:true,
  // while people talk, and while he gets into the car, the words round the edge of the screen go
  quiet(){const y=active.name==='yard'&&active.scene.CAR,q=!!(this.hushed||$S.dialogue.active||y&&y.busy||bedtime.on);if(q!==this.still){this.still=q;document.documentElement.classList.toggle('s13-still',q)}},
  craning(){return !this.home&&!(this.cr&&this.cr.t>=CRANE+.25)},
+ // skip-onfoot: from E at the Porsche to the race page (the walk to the door, the get-in clip, the crane) is a cutscene: a tap of Esc runs the car's own steps
+ // to the end (he sits as he does when it plays), puts the crane at its last picture, and the page hands over as it does after the crane (Sunday: its drive, sunday.js)
+ carCut(){const a=active,s=a&&a.name==='yard'&&a.scene,C=s&&s.CAR,live=!!(C&&C.busy&&s.state==='enter'&&!this.home&&!this.mon&&(this.sun?!(this.cr&&this.cr.t>=99):this.craning()));
+  if(live&&!this.carCs)this.carCs=$S.cutscene.begin({label:'into-the-car',skip:()=>{const p=s.player;for(let i=0;i<6&&C.state!=='seated';i++)C.update(4,p,false);C.update(2,p,false);
+    if(this.sun){if(window.Sunday){Sunday.startDrive();const d=Sunday.driving;if(d)d.t=Math.max(d.t,7.3)}return}
+    this.crane(0);if(this.cr){this.cr.t=CRANE+.3;this.crane(0)}}});
+  else if(!live&&this.carCs){this.carCs.end();this.carCs=null}
+  // the evening going by on his bed (sitting): Esc hurries it as E does once it has been seen; the light still runs to 10:38 and the step still ends
+  const R=scenes.room,ev=!!(R&&R.sit&&this.seat&&this.lapse<1&&!this.home&&!this.satEnd);
+  if(ev&&!this.evCs)this.evCs=$S.cutscene.begin({label:'evening',skip:h=>{this.quick=1;h.end()}});else if(!ev&&this.evCs){this.evCs.end();this.evCs=null}},
  // ---------- every frame
- step(dt){this.crane(dt);bedtime.step(dt);this.quiet();const Yc=at('yard');if(Yc&&Yc.setHands)Yc.setHands(($S.time.get()%1440+1440)%1440/60);   // the tower clock reads the story's clock
+ step(dt){this.crane(dt);this.carCut();bedtime.step(dt);this.quiet();const Yc=at('yard');if(Yc&&Yc.setHands)Yc.setHands(($S.time.get()%1440+1440)%1440/60);   // the tower clock reads the story's clock
   if(active&&active.name==='yard'&&(!this.day||this.home)){const el=active.scene.$('place'),w='<b>Redwood Academy</b>'+yardWhere(active.scene.player)+' \u00b7 '+(this.home||this.satEnd?'':'Friday ')+$S.time.label();if(el&&el.dataset.w!==w){el.dataset.w=w;el.innerHTML=w}}   // at night the words follow him through the archif(this.rehearse>0){this.rehearse--;at('hall').update(1/60)}       // the guards' first steps, before anybody can see them
   const a=active,s=a.scene,p=s.player,cam=s.free?null:s.camera().eye;
   for(const f of HOOKS.step)f(dt,a,p);
@@ -95,7 +105,7 @@ const director={lapse:0,day:true,
    // he waits while Eli gets out, walks up to him, and after the talk comes in a few steps behind
    if(!this.theo&&s.castLook){let l=null;try{l=s.castLook('theo_night')}catch(x){}if(l){this.theo=Object.assign(s.makeChar(-7.6,-44.2,-2.4,{...l,as:'theo'}),{home:-2.4,clip:'stand',who:'THEO'});s.chars.push(this.theo)}}
    const T=this.theo;if(T&&!T.gone){const dx=p.x-T.x,dy=p.y-T.y,d=Math.hypot(dx,dy),want=Math.atan2(dx,dy),turn=((want-T.h+3*PI)%(2*PI))-PI;T.h+=Math.max(-3.5*dt,Math.min(3.5*dt,turn));T.home=T.h;
-    const stop=this.theoGo?2.4:1.7,v=(!s.CAR||!s.CAR.busy)&&d>stop?Math.min(1.7,(d-stop+.2)*1.6):0;T.v+=(v-T.v)*Math.min(1,dt*5);T.x+=Math.sin(T.h)*T.v*dt;T.y+=Math.cos(T.h)*T.v*dt}
+    const stop=this.theoGo?(window.Sneak&&Sneak.on?1e9:2.4):1.7,v=(!s.CAR||!s.CAR.busy)&&d>stop?Math.min(1.7,(d-stop+.2)*1.6):0;T.v+=(v-T.v)*Math.min(1,dt*5);T.x+=Math.sin(T.h)*T.v*dt;T.y+=Math.cos(T.h)*T.v*dt}
    for(const o of [D.service,D.out]){
     const r=far(p,[o.d.b.x,o.d.b.y]);
     if(r>4&&o.to)o.swing(0);
@@ -122,12 +132,12 @@ const yardWhere=p=>p.y<-24?'Student car park':'Main quad';
 function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6],fov:.95};y.pre=3}
 (async()=>{const Z=PACK.zip,t0=performance.now();
  // who and when: the save (or the address) says where he is. The card stands on black while the place is made ready
- $S.boot({manual:true,fadeIn:false});$S.ui.fade(true,0);
+ $S.boot({manual:true,fadeIn:false});if(!$S.join.arriving)$S.ui.fade(true,0);   // transitions: a join's held picture (or the app's live one) covers the load, no black
  if(!$S.mission.here){const cur=$S.mission.step();if(cur&&!$S.state.finished&&!STEPS.includes(cur.id)){$S.go();return}$S.mission.start('friday')}
  const st=$S.mission.step(),id=st.id,in207=id==='hall'&&$S.flag('in207'),skipCard=st.nocard&&st.nocard($S);
  const satEnd=id==='sat-home'||id==='sat-bed';if(satEnd&&$S.time.get()<2*1440)$S.time.set(2*1440+$S.time.get()%1440);   // past midnight it is Sunday by the clock (as on Virgo's page)
  const mon=id==='gates'||id==='late-for-class'||id==='class';if(mon&&$S.time.get()<3*1440)$S.time.set(3*1440+$S.time.get()%1440);   // Monday morning (monday.js)
- const bt=id.startsWith('bt-'),sat=id.startsWith('sat-')||bt,sun=id.startsWith('sun-')||id==='damage-control',card={date:$S.time.dateLabel(),title:mon?st.title:sun?(id==='sun-wake'?st.title:st.place):id==='classroom'||id==='room'||id==='sat-morning'||id==='bt-card'?st.title:id==='courtyard'||id==='sat-quad'||id==='bt-carrow'?'The quad':id==='bt-hanger'||id==='bt-dressed'||id==='bt-out'||id==='sat-bed'?'Room 207':id==='service-entrance'||id==='sat-home'?'Redwood Academy':schoolwalk&&id==='hall'&&!in207?'Teaching Wing':'North Hall',sub:$S.time.label()};$S.ui.card(card,6e5);
+ const bt=id.startsWith('bt-')||id==='sat-dusk',sat=id.startsWith('sat-')||bt,sun=id.startsWith('sun-')||id==='damage-control',card={date:$S.time.dateLabel(),title:mon?st.title:sun?(id==='sun-wake'?st.title:st.place):id==='classroom'||id==='room'||id==='sat-morning'||id==='bt-card'?st.title:id==='courtyard'||id==='sat-quad'||id==='bt-carrow'?'The quad':id==='bt-hanger'||id==='bt-dressed'||id==='bt-out'||id==='sat-bed'?'Room 207':id==='service-entrance'||id==='sat-home'||id==='sat-dusk'?'Redwood Academy':schoolwalk&&id==='hall'&&!in207?'Teaching Wing':'North Hall',sub:$S.time.label()};if(!$S.join.arriving)$S.ui.card(card,6e5);
  await new Promise(r=>setTimeout(r,480));
  SHARED.bin=await unzip(Z.bin);SHARED.anim=await unzip(Z.anim);SHARED.info=PACK.info;const im=SHARED.img=new Image;im.src=PACK.atlas;await im.decode();PACK.atlas=null;
  if(PACK.people)await People.load(PACK.people,Z,unzip);
@@ -135,12 +145,12 @@ function prepareYard(){const y=scenes.yard;y.look={eye:[-19,0,1.6],at:[-18,0,1.6
  if(vera){vera.bin=await unzip(Z.vbin);vera.anim=await unzip(Z.vanim);if(Z.vmorph)vera.morph=await unzip(Z.vmorph)}
  const hero=()=>({info:SHARED.info,bin:SHARED.bin,anim:SHARED.anim,...(window.People?{eli:People.data}:{})});
  const cast=window.People?People.cast:{};
- const need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room'],'sat-morning':['wing','hall','room','yard'],'sat-quad':['yard'],'bt-card':['hall','room','yard'],'bt-hanger':['hall','room','yard'],'bt-carrow':['hall','room','yard'],'bt-dressed':['hall','room','yard'],'bt-out':['hall','room','yard'],'sat-home':['hall','room','yard'],'sat-bed':['room'],'sun-wake':['hall','room','yard','office'],'damage-control':['yard','office'],'sun-car-park':['yard'],gates:['classroom','wing','yard'],'late-for-class':['classroom'],class:['classroom']}[id],made=[];
+ const need={classroom:['classroom','hall','room','yard'],hall:['hall','room','yard'],room:['hall','room','yard'],sneak:['hall','yard'],courtyard:['yard'],'service-entrance':['hall','room','yard'],bed:['room'],'sat-morning':['wing','hall','room','yard'],'sat-quad':['yard'],'sat-dusk':['wing','hall','room','yard'],'bt-card':['hall','room','yard'],'bt-hanger':['hall','room','yard'],'bt-carrow':['hall','room','yard'],'bt-dressed':['hall','room','yard'],'bt-out':['hall','room','yard'],'sat-home':['hall','room','yard'],'sat-bed':['room'],'sun-wake':['hall','room','yard','office'],'damage-control':['yard','office'],'sun-car-park':['yard'],gates:['classroom','wing','yard'],'late-for-class':['classroom'],class:['classroom']}[id],made=[];
  if(schoolwalk&&['classroom','hall'].includes(id)&&!in207)need.splice(1,0,'wing');
  const times=window.times={unpack:performance.now()-t0};
  if(need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art);if(Z.wbin){H.women.bin=await unzip(Z.wbin);H.women.anim=await unzip(Z.wanim)}makeScene('hall',{...hero(),...H,...cast},{WRITING:PACK.hallWords})}
  if(need.includes('classroom')){makeScene('classroom',{...hero(),...cast,...(vera?{women:vera}:{})});if(mon)scenes.classroom.monday=1}if(need.includes('room'))makeScene('room',{...hero(),...cast});if(need.includes('office'))makeScene('office',{...hero(),...cast});   // Pembroke's office (sunday.js)
- if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y,...(id==='classroom'||id==='hall'||id==='service-entrance'||sat||sun||mon?cast:{}),...(sun&&vera?{women:vera}:{})});if(sun)scenes.yard.sunday=1;if(mon)scenes.yard.monday=1}   // coming home Theo waits in the car park; the hall holds the same set, so it costs nothing
+ if(need.includes('yard')){const Y=PACK.yard;for(const k in Y.cars)Y.cars[k].bin=await unzip(Y.cars[k].bin);if(Y.car)Y.car=await unzip(Y.car);makeScene('yard',{...hero(),...Y,...(id==='classroom'||id==='hall'||id==='service-entrance'||id==='room'||id==='sneak'||id==='courtyard'||sat||sun||mon?cast:{}),...(sun&&vera?{women:vera}:{})});if(sun)scenes.yard.sunday=1;if(mon)scenes.yard.monday=1}   // coming home Theo waits in the car park; the hall holds the same set, so it costs nothing
  if(need.includes('wing')&&!need.includes('hall')){const H=PACK.hall;H.props.bin=await unzip(Z.pack);H.props.more[0].bin=await unzip(Z.art)}   // the wing's furniture is the hall's (Monday: the wing without the hall)
  if(need.includes('wing'))await installSchoolwalk(hero,PACK,Z);
  PACK.zip=PACK.hall=PACK.yard=PACK.people=null;

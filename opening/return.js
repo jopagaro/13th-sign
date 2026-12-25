@@ -1,7 +1,10 @@
 // On the way back, Caldwell checks the rooms in order. Being caught costs a
 // demerit and changes the ending, but does not replay the drive or reset Eli.
+// On the way back, Caldwell checks the rooms in order with her flashlight (its light on the floor: sneak.js). Seen, or heard running, he is sent back to the last safe
+// place he reached (the stair head, the window seat, behind a post in the common room) with a line, and she goes back to where she was then: no black, no replay
+// of the drive. The third time she walks him to 207 herself, which is the demerit ending; so is reaching 207 after her, and losing the race home.
 function rounds(H){
- const night=H.NIGHT, she=night.she;
+ const night=H.NIGHT, she=night.she, DEG=PI/180;
  H.hush();H.cast([she]);H.SPOTS.length=0;
  H.$('place').innerHTML='<b>North Hall</b><span id="floor">ground floor</span><span id="clock"></span>';
  const checks=Sign13Data.barks.caldwell_room_checks;
@@ -15,31 +18,53 @@ function rounds(H){
  // so standing at y 32.5 she would close the doorway and he could never go to bed
  const AT207={x:1,y:33.4};
  route.push({...AT207,wait:90,face:PI,tag:7});
+ if(window.Sneak&&Sneak.onRoute)try{Sneak.onRoute(route)}catch(e){console.error(e)}   // others may lengthen a stop (fun-favours: Toby keeps her at 204); tag = room - 200
+ // fun-favours (systems/favours.js): if Eli took Toby his notebook at 10:40, Toby (204) keeps her at his door a few seconds longer
+ const cov=globalThis.Sign13Favours&&Sign13Favours.cover(),covAt=w=>!!cov&&!!checks[w.tag-1]&&checks[w.tag-1].room===cov.room;if(cov)for(const w of route)if(covAt(w))w.wait+=cov.hold;
  // late: he lost the race home and she is at 207 already, or she caught him on the way before the page was loaded again
- let late=$S.flag('home.won')===0||!!$S.flag('home.caught'),sent=false;
- const caught=()=>{
+ let late=$S.flag('home.won')===0||!!$S.flag('home.caught'),sent=false,held=0,grace=0,cp=-1;const snaps=[];
+ const toLate=()=>{
    if(!late){late=true;sent=true;$S.flag('home.caught',1);H.hush();H.say('MRS. CALDWELL','Mr. Ophiuchus. Room 207. Now.')}
  };
+ // where a catch puts him back, and when a place counts as reached (only while she is calm): crouched, facing up the hall
+ const CPS=[{id:'stairs',zone:p=>p.z>-.4,p:[.25,4.7,0,0,1]},{id:'bay',zone:p=>p.y>15.7&&p.y<18.3&&p.x<-.6,p:[-1.15,17,0,0,1]},{id:'common',zone:p=>p.x>2.05&&p.y>21.9&&p.y<28.1,p:[2.4,23.7,0,-.3,1]}];
+ const caught=async g=>{
+   if(late||held||grace>0)return;const n=($S.flag('home.cc')|0)+1;$S.flag('home.cc',n);
+   if(n>=3||cp<0){toLate();return}
+   held=1;H.MODE.held=1;H.hush();she.h=Math.atan2(H.player.x-she.x,H.player.y-she.y);
+   const cs=$S.cutscene?$S.cutscene.begin({label:'caldwell-caught'}):null;
+   await (cs?cs.wait(350):new Promise(r=>$S.after(350,r)));
+   await $S.dialogue.play(Sign13Data.dialogue['caldwell-caught-'+n]||[{who:'MRS. CALDWELL',text:'Back you go.'}]);$S.save();
+   const again=()=>{const [x,y,h,yaw,low]=CPS[cp].p;Stealth.restore(snaps[cp]);H.place(x,y,h,yaw,!!low);Stealth.sim.player.fresh=true;Stealth.sim.crouch=!!low;night.out=Stealth.update(0,H.player);grace=2.5};
+   if($S.join&&$S.join.cross&&!(cs&&cs.skipped))await $S.join.cross(again,900);else again();
+   held=0;H.MODE.held=0;if(cs)cs.end()
+ };
  // Seen is caught, and so is being heard running (Charlie: SHE CAN HEAR RUNNING): there is no outrunning her to his own door.
- const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?AT207.y:10,h:late?PI:0,route,range:7,touchRange:1.15,hearing:.8,walkSpeed:.95}],
-   onCaught:caught,onSeen:caught,onHeard(g,e){if(e.kind==='steps'&&H.player.v>2.1)caught()},onWaypoint(g,w){
-     if(w.tag===7){caught();return}
+ const sim=Stealth.init({...H.world([]),guards:[{...H.GUARDS[0],x:1,y:late?AT207.y:10,h:late?PI:0,route,range:7,touchRange:1.15,hearing:.8,walkSpeed:.95,torch:{range:6.5,half:20*DEG}}],
+   onCaught:caught,onSeen:caught,onHeard(g,e){if(e.kind==='steps'&&H.player.v>2.1)caught(g)},onWaypoint(g,w){
+     if(w.tag===7){toLate();return}
      if(Math.abs(g.y-H.player.y)<12){const b=checks[w.tag-1];H.say(b.who,b.text)}
+     if(covAt(w)){if(Math.abs(g.y-H.player.y)<14)for(const l of cov.lines)H.say(l.who,l.text);cov.pay()}   // fun-favours
+     // Charlie, behind 207's door, counts her down
+     const T={3:['SHES AT 202'],6:['206','MOVE']}[w.tag];if(T&&!late&&!$S.flag('home.ct'+w.tag)){$S.flag('home.ct'+w.tag,1);T.forEach((t,i)=>$S.after(500+i*1300,()=>$S.phone.receive('charlie',t,{nosave:true})))}
    }});
  Stealth.bind('caldwell',she);sim.update(0,H.player);
+ if(window.Sneak)Sneak.rounds={sim,live:()=>!late&&H.player.z>-.4};
  // upstairs, while she is still doing the rooms and he is on his feet, the tip says what to do about it
  const hint=()=>{if(late||H.player.z<-.4)return '';const h=night.hint.call({sim});if(h)return h;
   return !H.player.crouch&&Math.hypot(she.x-H.player.x,she.y-H.player.y)<18?'Crouch. She is doing the rooms':''};
  H.MODE={stairs:false,held:0,hint,
    update(dt){
      if(H.player.z<-.4)return;
-     if(!late)night.out=Stealth.update(dt,H.player);
-     else if(sent){
+     if(!late){if(grace>0){grace-=dt;for(const g of sim.guards)g.s=0}night.out=Stealth.update(dt,H.player);
+      for(let i=CPS.length-1;i>cp;i--)if(CPS[i].zone(H.player)){if(Stealth.calm()&&!sim.guards.some(g=>g.sees||g.s>.02)){cp=i;snaps[i]=sim.snapshot()}break}}
+     else if(sent&&!she.gone){
        // caught on the way: she goes on to 207 ahead of him
        // and is through the door when he comes in: her hand is on it first
        const open=H.ENV.is207(),to=open?{x:H.DW+.55,y:32.5}:AT207,dx=to.x-she.x,dy=to.y-she.y,d=Math.hypot(dx,dy),v=d>.05?Math.min(1.1,d*2+.2):0;
        if(v){const m=Math.min(d,v*dt);she.x+=dx/d*m;she.y+=dy/d*m;she.h+=wrap(Math.atan2(dx,dy)-she.h)*(1-Math.exp(-8*dt))}else she.h=PI;she.v=v;
-       if(d<.06&&!she.gone){if(open){she.gone=1;she.v=0}else H.ENV.open207()}
+       // qa-friday: once she is through (hidden), her hall body leaves the doorway; people push him 0.5 m off (dorm.js collide), so standing there she kept him out of 207
+       if(d<.06){if(open){she.gone=1;she.v=0;she.x=H.DW+2.6}else H.ENV.open207()}
      }
      else if(!she.gone){she.v=0;she.gone=1}                            // he lost the race home: she has been in there a while
      if(!H.ENV.is207()&&far(H.player,[H.DW,32.5])<1.6)H.ENV.open207();
@@ -70,10 +95,12 @@ const bedtime={on:false,cam:null,walks:[],
  get charlie(){return this.room().npcs[0]},get she(){return this.room().npcs[1]},
  do(k,clip){if(k.clip!==clip)Object.assign(k,{clip0:k.clip,idle0:k.idle,clip,idle:0,mixT:0})},
  // the camera goes from where it is to the next place in one movement
- look(v,dur=1.5){const s=this.room(),c=s.free||s.camera();this.cam={a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:VIEW[v]||v,t:0,dur}},
- back(dur=1.1){this.cam={a:this.room().free,b:null,t:0,dur}},
- go(who,pts,v=1.05){return new Promise(done=>{this.walks=this.walks.filter(w=>w.who!==who);this.walks.push({who,pts:pts.slice(),v,done})})},
- step(dt){const s=this.room();if(!s||!this.set)return;if(globalThis.Hold)Hold.step(dt);
+ look(v,dur=1.5){if($S.cutscene.skipping)dur=1e-3;const s=this.room(),c=s.free||s.camera();this.cam={a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:VIEW[v]||v,t:0,dur}},
+ back(dur=1.1){if($S.cutscene.skipping)dur=1e-3;this.cam={a:this.room().free,b:null,t:0,dur}},
+ go(who,pts,v=1.05){return new Promise(done=>{this.walks=this.walks.filter(w=>w.who!==who);this.walks.push({who,pts:pts.slice(),v,done,snap:$S.cutscene.skipping})})},
+ // skip-onfoot: bed-late and lights out are cutscenes (Sign13.cutscene); a tap of Esc fast-forwards them: walks arrive, the camera move and the turn end at once
+ snap(){for(const w of [...this.walks]){const q=w.pts[w.pts.length-1];w.who.x=q[0];w.who.y=q[1];w.who.v=0;this.walks=this.walks.filter(o=>o!==w);w.done()}if(this.cam)this.cam.t=this.cam.dur;if(this.turn){this.turn.who.h=this.turn.h;this.turn=null}},
+ step(dt){const s=this.room();if(!s||!this.set)return;if(globalThis.Hold)Hold.step(dt);if($S.cutscene.skipping||this.walks.some(w=>w.snap))this.snap();
   for(const k of s.npcs)if(k.mixT<1)k.mixT=Math.min(1,k.mixT+dt/.5);
   if(this.cam){const c=this.cam,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);c.t+=dt;const k=smooth(0,1,c.t/c.dur);
    let b=c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
@@ -83,28 +110,28 @@ const bedtime={on:false,cam:null,walks:[],
   for(const w of [...this.walks]){const q=w.pts[0],p=w.who,dx=q[0]-p.x,dy=q[1]-p.y,d=Math.hypot(dx,dy),t=wrap(Math.atan2(dx,dy)-p.h);
    p.h+=Math.max(-3.4*dt,Math.min(3.4*dt,t));const v=w.v*Math.max(0,Math.cos(t))**2*(w.pts.length<2?Math.min(1,d*2.2+.15):1);w.s=(w.s||0)+(v-(w.s||0))*(1-Math.exp(-7*dt));p.v=w.s;const m=Math.min(d,w.s*dt);p.x+=Math.sin(p.h)*m;p.y+=Math.cos(p.h)*m;
    if(d<(w.pts.length<2?.06:.2)){w.pts.shift();if(!w.pts.length){p.v=0;this.walks=this.walks.filter(q=>q!==w);w.done()}}}},
- face(who,h){this.turn={who,h}},
+ face(who,h){this.turn={who,h};if($S.cutscene.skipping){who.h=h;this.turn=null}},
  // the things on the bed, made once when they are first wanted; his own shoes only if he is in it
  fake(him){if(!globalThis.Hold||!globalThis.THINGS||!scenes.room)return null;if(!this.F){const env=scenes.room,d=Hold.leafDrawer(env,(e,v,h,o)=>{const l=new Leaf(GL,v,h,o);e.leaves.push(l);return l});
    this.F={lump:Hold.thing('pillow_lump',d).put({x:FAKE.lump[0],y:FAKE.lump[1],z:FAKE.lump[2],h:0}),loafers:Hold.thing('loafers',d).put({x:FAKE.loafers[0],y:FAKE.loafers[1],z:FAKE.loafers[2],h:0}),
     his:Hold.thing('eli_shoes',d).put({x:FAKE.his[0],y:FAKE.his[1],z:FAKE.his[2],h:0}).hide(),torch:Hold.thing('flashlight',d).hide()}}
   if(him)this.F.his.show();return this.F},
  torch(on){const F=this.fake();if(!F)return;if(on)F.torch.hold(this.she,{grip:'chest',yaw:PI,pitch:-.35});else F.torch.hide()},
- wait:ms=>new Promise(r=>$S.after(ms,r)),
+ wait:ms=>$S.cutscene.wait(ms),
  talk(id,on={}){const who={'MRS. CALDWELL':this.she,CHARLIE:this.charlie},rest={'MRS. CALDWELL':'idle',CHARLIE:'sit'};
   return $S.dialogue.play(id,{onLine:(name,line)=>{for(const n in who)this.do(who[n],n===name?(n==='CHARLIE'?'sittalk':'talk'):rest[n]);const cue=line&&line.cue;if(on[name])on[name]();if(cue&&on[cue])on[cue]()}})
    .then(()=>{for(const n in who)this.do(who[n],rest[n])})},
  shut(){if(D.r7&&D.r7.to){D.r7.swing(0);doorSound('close',{gain:.4})}},
  // Charlie is in bed, or was
  enter(){const s=this.room(),c=this.charlie;if(this.set)return;this.set=1;const H=at('hall');if(H)H.NIGHT.she.gone=1;Object.assign(c,{x:5.34,y:1.5,h:-PI/2,clip:'sit',idle:0});if(late207()&&!$S.flag('dlg.bed-late'))this.late()},
- async late(){const s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
+ async late(){const cs=$S.cutscene.begin({label:'bed-late'}),s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
   Object.assign(she,{gone:0,x:3.42,y:1.18,h:-PI/2,v:0,clip:'idle',idle:0});this.fake(false);this.torch(true);
   const inside=this.go(p,[[4.12,4.25]],.9);await this.wait(800);this.look('in',1.3);await this.wait(500);
   await this.talk('bed-late',{'caldwell-at-the-bed':()=>this.look('count',1.6),'caldwell-turns':()=>{this.go(she,[[3.62,1.95]],.8).then(()=>this.face(she,.25));this.look('two',1.8);p.h=PI+.2},CHARLIE:()=>{if(!this.near){this.near=1;this.look('bed',2.6)}}});await inside;
   $S.flag('home.demerit',1);$S.save();
   this.go(p,[[3.55,3.55]],.9);await this.wait(500);this.back(1.8);await this.go(she,[[4.35,2.6],[4.2,4.3],[4.1,5.3],[4.1,6.2]],1.15);Object.assign(she,{gone:1,x:-50,y:-50});this.torch(false);this.shut();
-  this.on=false;$S.mission.objective('Get into bed')},
- async lightsOut(){const s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
+  if(cs.skipped){this.cam=null;s.free=null}cs.end();this.on=false;$S.mission.objective('Get into bed')},
+ async lightsOut(){const cs=$S.cutscene.begin({label:'bed-lights-out'}),s=this.room(),she=this.she,p=s.player;this.on=true;$S.mission.objective(null);
   this.look('pillow',2.2);await this.wait(1100);p.gone=1;await this.wait(1200);
   if(!$S.flag('dlg.bed-late')){
    // the door opens: she stands in it with the light of the hall behind her
@@ -117,4 +144,5 @@ const bedtime={on:false,cam:null,walks:[],
   this.look('pal',2.4);await this.wait(1500);
   const spokeToVera=$S.flag('dlg.altair-vera-won')||$S.flag('dlg.altair-vera-lost');
   await this.talk(spokeToVera?'bed-stand':'bed-dark',{'phone-lights-up':()=>this.look('dark',2.6)});
-  $S.time.advanceTo('04:05');$S.goal()}};
+  cs.end();$S.time.advanceTo('04:05');$S.goal()}};
+globalThis.Sign13&&Sign13.on&&Sign13.on('cutscene:skip',()=>{if(bedtime.on&&bedtime.set)bedtime.snap()});   // at the tap itself, before the script goes on

@@ -37,8 +37,20 @@ async function talk(id,list,o={}){gather(list,o.shot);await converse(id,o);if(!o
 function showTip(t){if(t===tip)return;tip=t;const el=$('tip');el.textContent=t;el.style.opacity=t?1:0}
 const near=(a,b,r)=>a&&!a.off&&hypot(a.x-b.x,a.y-b.y)<r&&abs((a.z||0)-(b.z||0))<1.2;
 const said=id=>S.flag('dlg.'+id);
-function walkTo(x,y,done,left=8){sim={f:0,r:0,run:0,to:[x,y],done,left}}
-const wait=s=>new Promise(r=>S.after(s*1000,r));
+function walkTo(x,y,done,left=8){if(skipping()){sim=null;snapTo(x,y);if(done)done();return}sim={f:0,r:0,run:0,to:[x,y],done,left}}
+const wait=s=>S.cutscene?S.cutscene.wait(s*1000):new Promise(r=>S.after(s*1000,r));   // over at once while a cutscene is skipped
+// skip-onfoot: the stretches he only watches are cutscenes (../systems/sign13.js): one tap of Esc / X goes to where they end. While one is
+// being skipped, walks arrive at once and waits are over at once, so each script runs straight to its own end
+const CUT=(label,skip)=>S.cutscene?S.cutscene.begin({label,skip}):{end(){},skipped:false,guard:p=>p};
+const skipping=()=>!!(S.cutscene&&S.cutscene.skipping);
+function snapTo(x,y){Object.assign(player,{x,y,z:floorZ(x,y),vx:0,vy:0});camX=x;camY=y;camZ=player.z}
+function walkNow(){if(!sim||!sim.to)return;const s=sim;sim=null;snapTo(s.to[0],s.to[1]);if(s.done)s.done()}
+// a car door, skipped: out (standing clear of the door's swing, on his feet) or in (out of sight in the seat), the door shut
+function rideNow(R_){const i=RIDES.indexOf(R_);if(i<0)return;RIDES.splice(i,1);const n=R_.n,c=R_.c,I=R_.I,me=n===player;c.doorTo=0;c.door=0;
+ if(!R_.out){n.off=1;if(!me)n.clip='sit'}
+ else{let k=.65;const inBox=q=>BOXES.some(([x0,y0,x1,y1])=>q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1);while(k<1.4&&inBox(CARS.pt(c,I.stand[0]-k,I.stand[1])))k+=.05;const q=CARS.pt(c,I.stand[0]-k,I.stand[1]);
+  if(me){Object.assign(player,{h:c.h-PI/2,sitting:false,sitZ:undefined});snapTo(q[0],q[1]);ELI.actor.stand('idle',.01)}else Object.assign(n,{x:q[0],y:q[1],z:floorZ(q[0],q[1]),h:c.h-PI/2,clip:'idle',route:null})}
+ R_.then&&R_.then()}
 // ---------- pictures ----------
 // from over the water, looking at someone in the ring (or anyone, from the middle of the room)
 function ringShot(p,d=1.75){const hw=p===who.leonardo?.8:.62;const H=p===player?[player.x,player.y,player.z+1.6]:headOf(p),v=[RC[0]-H[0],RC[1]-H[1]],l=hypot(...v)||1;
@@ -101,6 +113,8 @@ const OPTIONAL=[
  {id:'sun-charlie-march',p:'charlie',name:'Charlie',at:'elysium-cake',need:()=>said('sun-the-rule')&&!said('sun-friends-go')}];
 function nearGuest(){if(busy())return null;for(const g of OPTIONAL){const p=who[g.p];if((g.at||'elysium')!==step||!p||p.route||p.off||g.need&&!g.need())continue;if(g.once&&said(g.id))continue;if(near(p,player,g.r||1.8))return g}return null}
 async function talkToGuest(){const g=nearGuest();if(!g)return;const p=who[g.p],list=[p,...(g.w||[]).map(k=>who[k])];
+ // activities-away (24 Dec): the lighthouse errand's payoff (spec §4 #9): after her own talk, the next E on Coralie, once
+ if(g.id==='sun-talk-coralie'&&said(g.id)&&S.flag('err.light')==='done'&&!said('play-err-light-pay')&&((window.Sign13Data||{}).dialogue||{})['play-err-light-pay'])return talk('play-err-light-pay',list);
  if(said(g.id)){const r=((window.Sign13Data||{}).repeat||{})[g.id];if(r){gather(list);await converse(r);disperse()}return}
  if(g.id==='sun-talk-bianca')return bianca();
  if(g.id==='sun-talk-charlie')return talk(g.id,list,{to:{0:'CHARLIE',4:'CHARLIE'},cue(c){if(c==='charlie-turns'){const ch=who.charlie;ch.back=undefined;ch.h=atan2(who.gemma.x-ch.x,who.gemma.y-ch.y);hold=1;T.look(faceShot(ch,1.5),1.2)}}});
@@ -125,8 +139,8 @@ function veraAcross(){if(said('sun-talk-vera')||busy())return;const v=who.vera,d
  // only with nobody standing in the way
  for(const c of chars){if(c===v||c===player||c.off)continue;const t=clamp(((c.x-player.x)*(v.x-player.x)+(c.y-player.y)*(v.y-player.y))/(d*d),0,1);if(t>.05&&t<.95&&hypot(player.x+(v.x-player.x)*t-c.x,player.y+(v.y-player.y)*t-c.y)<.4)return}
  // she looks over, and lifts her glass about an inch
- cine=true;const g=v.h;v.h=want+PI;v.clip='glass';T.begin(follow());T.look(acrossShot(v),1.6);
- S.dialogue.play('sun-talk-vera',{onLine(){}}).then(()=>S.after(1800,()=>{setTimeout(()=>{v.back=g},1500);cine=false;T.end(follow)}))}
+ cine=true;const g=v.h;v.h=want+PI;v.clip='glass';T.begin(follow());T.look(acrossShot(v),1.6);const cs=CUT('vera-across');
+ S.dialogue.play('sun-talk-vera',{onLine(){}}).then(()=>wait(1.8)).then(()=>{setTimeout(()=>{v.back=g},1500);cine=false;cs.end();T.end(follow)})}
 // ---------- the steps ----------
 let REGENTS_IN=false;
 function enter(id,first){step=id;showTip('');if(first)where(id);
@@ -144,8 +158,25 @@ function arrive(){const e=CARS.by.eli;place_(START[0],START[1],-.25);camPitch=.1
  if(said('sun-door')){regentsIn(true);imogenStays();return}
  // he has just pulled up: out of his car on the road side; the valet comes round for the key and takes the car's place in his head
  const q=CARS.pt(e,...CARS.INOUT.porsche.stand);place_(q[0],q[1],e.h-PI/2);camX=q[0];camY=q[1]-.4;camYaw=-.75;camPitch=.16;camD=4.2;
- ride(player,e,true,()=>{const v=who.valet,b=[v.x,v.y,v.h];go(v,[[e.x-2.7,K0+.25],[e.x-2.75,e.y-1.4],[q[0]-.9,q[1]-.25]],n=>{n.back=atan2(player.x-n.x,player.y-n.y);
-  setTimeout(()=>go(n,[[e.x-2.75,e.y-1.4],[e.x-2.7,K0+.25],[b[0],b[1]]],m=>{m.back=b[2]},{pace:1.0}),2200)},{pace:1.25});S.mission.objective(null)})}
+ // transitions (SU4): the first picture is Capricorn's last, the same framing of the same car (TAILCAM): close behind the Porsche, its lamps
+ // on, him in the seat; it holds, then the camera comes round to the road side as he switches off and gets out (arriveStep)
+ ARRIVE={t:0,e};e.tail=.35;player.sitting=true;sim=null;ELI.actor.stand('sit',.01);rideAt({n:player,c:e,I:CARS.INOUT.porsche,out:true},1);free=tailCam(e);
+ const cs=CUT('arrive',()=>{arriveEnd();const R_=RIDES.find(r=>r.n===player);if(R_)rideNow(R_)});   // skip-onfoot: skipped, he is out of his car on his feet, the door shut
+ ARRIVE.go=()=>ride(player,e,true,()=>{cs.end();const v=who.valet,b=[v.x,v.y,v.h];go(v,[[e.x-2.7,K0+.25],[e.x-2.75,e.y-1.4],[q[0]-.9,q[1]-.25]],n=>{n.back=atan2(player.x-n.x,player.y-n.y);
+  setTimeout(()=>go(n,[[e.x-2.75,e.y-1.4],[e.x-2.7,K0+.25],[b[0],b[1]]],m=>{m.back=b[2]},{pace:1.0}),2200)},{pace:1.25});S.mission.objective(null)});
+ if(cs.skipped)arriveEnd()}
+// transitions (SU4): Capricorn's hand-over framing, in the car's own terms (../routes/capricorn/story.js TAILCAM has the same numbers)
+const TAILCAM={back:4.6,up:1.55,ahead:6,at:.85,f:40};
+function tailCam(c){const f=[sin(c.h),cos(c.h)],T=TAILCAM;return {eye:[c.x-f[0]*T.back,c.y-f[1]*T.back,ZR_+T.up],at:[c.x+f[0]*T.ahead,c.y+f[1]*T.ahead,ZR_+T.at],fov:T.f*PI/180}}
+let ARRIVE=null;
+// held until the page is shown (the picture is the one handed over); 0.7 s, then 1.9 s round to the walking camera behind him on the road side;
+// the door opens and he gets out as it comes round
+function arriveStep(dt){const A=ARRIVE;if(!A)return;const J=S&&S.join;if(J&&J.arriving&&!J.released)return;A.t+=dt;
+ if(A.t>1.0&&A.go){const g=A.go;A.go=null;A.e.tail=0;g()}
+ const q=sm_(.7,2.6,A.t),T=tailCam(A.e);free=null;const w=walkCam(),L=(a,b)=>a.map((v,i)=>mix(v,b[i],q));
+ free={eye:L(T.eye,w.eye),at:L(T.at,w.at),fov:mix(T.fov,w.fov,q)};if(q>=1)arriveEnd()}
+// over (or skipped): the walking camera, and he is getting out (or out)
+function arriveEnd(){const A=ARRIVE;if(!A)return;ARRIVE=null;free=null;A.e.tail=0;if(A.go){const g=A.go;A.go=null;g()}}
 function imogenStays(){Object.assign(who.imogen,{x:-.95,y:-.65,h:PI*.85})}
 // the Regents go in through the curtain and stand along the aquarium
 const RSPOT={brooks:[8.45,182],tripp:[8.4,190],fitz:[8.35,198],hollis:[8.45,174]};
@@ -158,13 +189,15 @@ async function door(){const L=[who.imogen,who.hollis,who.tripp,who.brooks,who.fi
   if(c==='the-regents'){hold=1;const H=headOf(who.tripp);T.look({eye:[H[0]-1.2,H[1]+1.7,1.62],at:[H[0]+.4,H[1]-.2,1.45],fov:.9},1.3);for(const k of ['tripp','brooks','hollis','fitz'])who[k].back=atan2(0-who[k].x,.2-who[k].y)}},toward:[0,3]});
  regentsIn(false);setTimeout(imogenStays,4000)}
 // 9:30. The lights go down, the cake, the twelve round the water; he stands in the gap between Marina's chair and Aria's
-let CAKE_ON=false;
+let CAKE_ON=false,CAKECS=null;
 function cake(){CAKE=1;LT.dim=.3;LT.key=1.6;LT.amb=.55;LT.mist=1.6;S.mission.objective(null);
  for(const k of TWELVE)toChair(k,step!=='elysium-cake'||!S.mission.here);
  friendsBehind(false);who.g2.back=undefined;go(who.g2,[pol(5.3,62*D2R).slice(0,2)],null,{face:PI*1.1});
  if(TAPE){ungrip(TAPE);TAPE=null}}
 function cakeReady(){return hypot(player.x-ELISPOT.x,player.y-ELISPOT.y)<1.3}
 async function cakeTalk(){if(CAKE_ON)return;CAKE_ON=true;cine=true;
+ // skip-onfoot: the cake, the name and the rule are one cutscene; skipped, the ring breaks up, the lights come part way back and the friends gather
+ const cs=CAKECS=CUT('cake',()=>{walkNow()});
  // everyone still on the way sits down; he takes his place in the gap
  for(const k of TWELVE){const n=who[k];if(n.seated!==seatOf[k]){n.route=null;sitAt(n,seatOf[k],'sit')}}
  walkTo(ELISPOT.x,ELISPOT.y,()=>{},3);await wait(1.2);sim=null;Object.assign(player,{x:ELISPOT.x,y:ELISPOT.y,h:ELISPOT.h,vx:0,vy:0});
@@ -178,10 +211,10 @@ async function cakeTalk(){if(CAKE_ON)return;CAKE_ON=true;cine=true;
   if(c==='the-ceiling'){hold=1;l.pause=max(l.pause||0,3600);T.look(skyShot(),2.6)}
   if(c==='eli-looks-at-vera'){hold=1;for(const k of TWELVE)who[k].pit=0;T.look(ringShot(who.vera,2.0),1.4)}}});
  for(const k of TWELVE)who[k].pit=0;ring=null;
- await talk('sun-the-rule',R,{shot,stay:1,cue(c,l){
+ await talk('sun-the-rule',R,{shot,stay:1,cue(c,l,sk){
   if(c==='beside-him'){hold=1;const M=headOf(who.marina);T.look({eye:[player.x+(RC[0]-player.x)*.33,player.y+(RC[1]-player.y)*.33,1.2],at:[M[0],M[1],M[2]-.25],fov:.8},1.4)}
-  if(c==='the-coats'){l.pause=max(l.pause||0,9500);coats()}}});
- disperse([RC[0],RC[1]+4]);cine=false;CAKE=2;
+  if(c==='the-coats'){if(sk){COATSOFF=true;return}l.pause=max(l.pause||0,9500);coats()}}});
+ disperse([RC[0],RC[1]+4]);cine=false;CAKE=2;cs.end();
  // the lights come part of the way back; the friends have twenty minutes to make the gate
  LT.dim=.62;LT.key=.7;LT.amb=.8;LT.mist=1.2;S.time.advanceTo('21:40');friendsGather();roamAgain(false,['gemma'])}
 // Aria takes the coats off the thirteenth chair and puts them on Leonardo; he goes to sit down; "Not yet."
@@ -193,7 +226,7 @@ function coats(){const A=who.aria,ia=0,ic=8,il=4;
   go(n,[...arc(ringA(ic),ringA(il)+.12,3.28),pol(3.3,ringA(il)).slice(0,2)],m=>{const L=who.leonardo;L.coat=makeCoat('m','leonardo',[.07,.07,.09]);m.back=atan2(L.x-m.x,L.y-m.y)},{pace:1.7})},{pace:1.7})},700);
  const T_=T.cam;T.look({eye:[...pol(1.2,ringA(13)+.3,1.8)],at:[...pol(RING,ringA(ic),.8)],fov:1.25},2.5);
  // he takes a step toward the empty chair
- setTimeout(()=>{const p=pol(RING-.15,ringA(13)-.35);walkTo(p[0],p[1],()=>{},2)},6200)}
+ setTimeout(()=>{if(CAKECS&&CAKECS.skipped)return;const p=pol(RING-.15,ringA(13)-.35);walkTo(p[0],p[1],()=>{},2)},6200)}
 // twenty to ten: the friends by the way out; Elliot Marsh is here
 const FRIENDS=['darius','charlie','julian','sebastian','theo'];
 function friendsGather(){const spots={darius:[6.0,258],charlie:[6.4,250],julian:[5.6,266],sebastian:[6.5,264],theo:[5.9,274],elliot:[6.7,272],gemma:[6.6,245]};
@@ -228,8 +261,10 @@ let HOUR=null,ARIA_CAR=true;
 const LEAVERS=[['g4',.06],['g5',.09],['aria',.2],['g7',.28],['g6',.31],['alexander',.4],['g8',.48],['grant',.56],['g3',.62],['marina',.72]];
 const OUTWAY=[[0,4.0],[0,2.7],[0,1.2],[0,.35],[0,-.8]];
 function hour(now){HOUR={t:now?1:0,dur:84,m:0,gone:new Set()};S.mission.objective('Elysium \u00b7 the party goes on; Vera is still here');
- if(now){for(const [k] of LEAVERS)leaveRoom(who[k],1);veraUp(1);LIGHT.burn=1;LT.key=.2;ARIA_CAR=false}}
-function hourStep(dt){const H=HOUR;if(!H)return;if(!who.aria.off)ARIA_CAR=true;else if(camY>2.5)ARIA_CAR=false;if(H.t>=1)return;H.t=min(1,H.t+dt/H.dur);const t=H.t,m=Math.floor(t*60+1e-6);
+ if(now){for(const [k] of LEAVERS)leaveRoom(who[k],1);veraUp(1);LIGHT.burn=1;LT.key=.2;ARIA_CAR=false}
+ // skip-onfoot: the hour is a cutscene he can walk about in; skipped, it is twenty to eleven, the guests have gone, the candles are out and Vera sits on the stairs
+ else HOUR.cut=CUT('hour',()=>{const H=HOUR;if(!H||H.t>=1)return;H.t=1;for(const [k] of LEAVERS){H.gone.add(k);leaveRoom(who[k],1)}H.vera=1;veraUp(1);LIGHT.burn=1;LT.key=.2;ARIA_CAR=false;S.time.advanceTo('22:40');H.cut.end()})}
+function hourStep(dt){const H=HOUR;if(!H)return;if(!who.aria.off)ARIA_CAR=true;else if(camY>2.5)ARIA_CAR=false;if(H.t>=1)return;H.t=min(1,H.t+dt/H.dur);const t=H.t,m=Math.floor(t*60+1e-6);if(t>=1&&H.cut)H.cut.end();
  if(m>H.m){H.m=m;const q=21*60+40+m;S.time.advanceTo(String(q/60|0).padStart(2,'0')+':'+String(q%60).padStart(2,'0'))}
  LIGHT.burn=t;LT.key=.7*(1-.72*t);
  for(const [k,at] of LEAVERS)if(t>=at&&!H.gone.has(k)){H.gone.add(k);leaveRoom(who[k])}
@@ -246,8 +281,8 @@ function leaveRoom(n,now){if(!n||n.off)return;const her=n===who.marina,spot=[6.3
 function veraUp(now){const v=who.vera,t=treadAt(VSTAIR,STR0+.62),h=atan2(RC[0]-t.x,RC[1]-t.y)-.55,sit=()=>{v.extras=[];Object.assign(v,{x:t.x,y:t.y,z:t.z-.45,h,h0:h,ghost:1,seated:{x:t.x,y:t.y,z:t.z-.45,h},route:null});v.clip=now?'sit':'sitdown';v.idle=0;if(!now)setTimeout(()=>{if(v.clip==='sitdown')v.clip='sit'},1700)};
  if(now)return sit();
  const P=[];const a1=t.a;for(let i=0;i<=8;i++){const a=ST0-.05+(a1-ST0+.05)*i/8;P.push(pol(i?STR0+.62:7.3,a).slice(0,2))}
- if(upAndOut(v,20*D2R,(m,Q)=>go(m,[...Q,pol(6.4,20*D2R).slice(0,2),pol(6.9,345*D2R).slice(0,2),...P],sit,{pace:.8})))return;   // motion-seat: up and out by the gap
- v.clip='standup';v.idle=0;setTimeout(()=>{v.seated=null;go(v,[behindChair(5,.6).slice(0,2),pol(6.4,20*D2R).slice(0,2),pol(6.9,345*D2R).slice(0,2),...P],sit,{pace:.8})},1500)}
+ if(upAndOut(v,20*D2R,(m,Q)=>HOUR&&HOUR.cut&&HOUR.cut.skipped?sit():go(m,[...Q,pol(6.4,20*D2R).slice(0,2),pol(6.9,345*D2R).slice(0,2),...P],sit,{pace:.8})))return;   // motion-seat: up and out by the gap
+ v.clip='standup';v.idle=0;setTimeout(()=>{if(HOUR&&HOUR.cut&&HOUR.cut.skipped)return;v.seated=null;go(v,[behindChair(5,.6).slice(0,2),pol(6.4,20*D2R).slice(0,2),pol(6.9,345*D2R).slice(0,2),...P],sit,{pace:.8})},1500)}
 // 10:40. Vera on the stairs, over the water; he sits down one step below her
 const VSTAIR=11,ESTAIR=9;
 const treadAt=(i,r)=>{const a_=ST0+(i-.5)/STN*((ST1-ST0+4*PI)%(2*PI));return {x:pol(r,a_)[0],y:pol(r,a_)[1],z:STZ*i/STN,a:a_}};
@@ -256,18 +291,22 @@ function stairs(){CAKE=2;LT.dim=.72;LT.amb=.85;LT.mist=1.3;
  S.mission.objective(null)}
 let SEATED=false;
 async function veraStairs(){cine=true;const v=who.vera,t=treadAt(ESTAIR,STR0+.4),h=atan2(RC[0]-t.x,RC[1]-t.y)-.65;
+ // skip-onfoot: the stairs are one cutscene; skipped, she has gone out through the curtain and he is on his feet, for the kerb
+ const cs=CUT('stairs',()=>{walkNow()});
  walkTo(t.x,t.y,()=>{},3);await wait(1.0);sim=null;
  player.slide={x0:player.x,y0:player.y,x1:t.x,y1:t.y,k:0};Object.assign(player,{h,vx:0,vy:0,sitZ:t.z-.45});player.sitting=true;ELI.actor.play('sitdown',{in:.2,then:'sit'});SEATED=true;
  await wait(1.6);
  const two=()=>{const V=headOf(v),E=[player.x,player.y,player.z+1.15],m=[(V[0]+E[0])/2,(V[1]+E[1])/2,(V[2]+E[2])/2],o=[RC[0]-m[0],RC[1]-m[1]],l=hypot(...o);return {eye:[m[0]+o[0]/l*2.1,m[1]+o[1]/l*2.1,m[2]+.1],at:[m[0],m[1],m[2]-.1],fov:.62}};
  cine=false;
- await talk('sun-vera-stairs',[v],{letterbox:true,stay:1,cue(c,l){
+ await talk('sun-vera-stairs',[v],{letterbox:true,stay:1,cue(c,l,sk){
   if(c==='the-water'){hold=1;const p=pol(8.25,ST0+14*D2R);T.look({eye:[player.x+(RC[0]-player.x)*.15,player.y+(RC[1]-player.y)*.15,player.z+1.3],at:[p[0],p[1],.02],fov:.75},2.0)}
   if(c==='the-sleeve'){hold=1;T.look(two(),1.4)}
+  if(c==='vera-goes-down'&&sk){Object.assign(v,{seated:null,route:null,then:null,off:1});return}
   if(c==='vera-goes-down'){l.pause=max(l.pause||0,5200);hold=1;veraDown()}}});
+ if(cs.skipped&&!v.off)Object.assign(v,{seated:null,route:null,then:null,off:1});
  // he stands; the curtain is where she went
  ELI.actor.play('standup',{in:.2,then:'idle'});player.slide={x0:player.x,y0:player.y,x1:player.x+(RC[0]-player.x)*.04,y1:player.y+(RC[1]-player.y)*.04,k:0,up:1};SEATED=false;
- disperse([0,2.6]);S.mission.objective('Outside \u00b7 the kerb')}
+ disperse([0,2.6]);cs.end();S.mission.objective('Outside \u00b7 the kerb')}
 function veraDown(){const v=who.vera,P=[];const a0=angOf(v.x,v.y);v.seated=null;v.clip='standup';v.idle=0;
  for(let i=1;i<=6;i++){const a=a0-(a0-ST0+2*PI)%(2*PI)*i/6,p=pol(STR0+.55,a);P.push([p[0],p[1]])}
  P.push(pol(6.6,300*D2R).slice(0,2),[1.2,3.6],[0,2.8],[0,1.0]);
@@ -318,21 +357,27 @@ function rideStep(dt){for(let i=RIDES.length-1;i>=0;i--){const R_=RIDES[i],n=R_.
  if((R_.close-=dt)<=0){RIDES.splice(i,1);if(!R_.out)n.off=1;else if(me){player.sitting=false;player.sitZ=undefined;player.z=floorZ(player.x,player.y)}R_.then&&R_.then()}}}
 // outside: Marina by the silver car
 async function marina(){cine=true;const m=who.marina;m.h=atan2(player.x-m.x,player.y-m.y);cine=false;
+ // skip-onfoot: the talk and her getting into her car are one cutscene; skipped, she is in her car with its lamps on and he has his feet back
+ const c=CARS.by.marina,cs=CUT('marina',()=>{const R_=RIDES.find(r=>r.n===m);if(R_)rideNow(R_);else if(!m.off){Object.assign(m,{route:null,then:null,off:1});c.tail=1;T.end(follow);cine=false;cs.end()}});
  if(!said('sun-marina'))await talk('sun-marina',[m],{stay:1,shot:(a,b)=>overShoulder(a,b)});
  disperse([CARS.by.eli.x,CARS.by.eli.y]);
+ if(cs.skipped){if(!m.off){Object.assign(m,{route:null,then:null,off:1});c.tail=1}cine=false;cs.end();S.mission.objective('Follow Marina \u00b7 your car, the driver\u2019s door');return}
  // she gets in her car; her lamps come on
- const c=CARS.by.marina,sp=doorWaitPt(c);   // motion-entry: to behind her door's sweep (ride opens it, then she steps in)
+ const sp=doorWaitPt(c);   // motion-entry: to behind her door's sweep (ride opens it, then she steps in)
 // the picture watches her go round to the road side and in through her door, then gives him back his feet
  cine=true;T.begin(follow());T.look({eye:[c.x+3.6,c.y-3.3,1.55],at:[c.x+.2,c.y-.8,.85],fov:.95},2.0);
- go(m,[[c.x+2.9,K0+.2],[c.x+2.9,c.y-1.5],sp],n=>{ride(n,c,false,()=>{c.tail=1;T.end(follow);cine=false})},{pace:1.1});
+ go(m,[[c.x+2.9,K0+.2],[c.x+2.9,c.y-1.5],sp],n=>{ride(n,c,false,()=>{c.tail=1;T.end(follow);cine=false;cs.end()})},{pace:1.1});
  S.mission.objective('Follow Marina \u00b7 your car, the driver\u2019s door')}
 // she pulls out past his car and goes west down the street; the picture is from behind his car, her red lamps ahead in it
 let DRIVE=null;
 function leave(){cine=true;const c=CARS.by.marina,e=CARS.by.eli;c.tail=1;
+ // skip-onfoot: skipped, he is in his car and the next page comes at once (the same join)
+ let gone=false;const next=()=>{if(gone)return;gone=true;cs.end();Object.assign(S.join,{focus:[.5,.56],push:1.25,secs:3});S.goal()};
+ const cs=CUT('leave',()=>{const R_=RIDES.find(r=>r.n===player);if(R_)rideNow(R_);else next()});
  // he gets into his own car through its door; when it shuts she pulls out, and the picture is from behind his car, down the street after her lamps
  T.begin(follow());T.look({eye:[e.x+3.4,e.y-2.6,1.5],at:[e.x-.3,e.y-.9,.9],fov:.85},1.6);
  ride(player,e,false,()=>{DRIVE={t:0,x0:c.x,y0:c.y};T.look({eye:[e.x+2.3,K0+.5,1.3],at:[e.x-14,e.y-1.9,.75],fov:.72},2.2);
-  S.after(5200,()=>{Object.assign(S.join,{focus:[.5,.56],push:1.25,secs:3});S.goal()})})}
+  if(cs.skipped)next();else wait(5.2).then(next)})}
 // motion-cars: she drives it out as a car (../routes/shared/carpath.js, in a frame of y along and x across, so its heading is the street's h):
 // the same way (out 1.9 m from the kerb, 26 m west, stopping there), but its heading only ever from where it rolls (it was eased in time and
 // slid), unhurried off the kerb, no more than 7 m/s, braking gently to the stop; the body on its springs (squats pulling away, leans out of
@@ -353,7 +398,7 @@ function occluders(){HIDE.clear();if(!T.on||!T.cam)return;const e=T.cam.eye,a=T.
   if(d>2.6||hypot(c.x-e[0],c.y-e[1])>ad-.3)continue;const cs=(v[0]*f[0]+v[1]*f[1]+v[2]*f[2])/d;if(cs>.2&&Math.acos(min(1,cs))<fov*.62+.25/d){HIDE.add(c);break}}}}
 function talkKey(){const L=lamps[TALKKEY],s=ring&&ring.say;let on=0;if(T.on&&s&&s.y!==undefined&&s.y<-.1&&T.cam){const H=s===player?[s.x,s.y,s.z+1.6]:headOf(s),e=T.cam.eye,d=hypot(e[0]-H[0],e[1]-H[1])||1;
   L.p[0]=H[0]+(e[0]-H[0])/d*1.0+(e[1]-H[1])/d*.5;L.p[1]=H[1]+(e[1]-H[1])/d*1.0-(e[0]-H[0])/d*.5;L.p[2]=H[2]+.45;on=.16}LIGHT.tk+=(on-LIGHT.tk)*.08}
-function story(dt){lights(dt);rideStep(dt);eliStep(dt);T.step(dt);driveStep(dt);hourStep(dt);CARS.step(dt);occluders();talkKey();
+function story(dt){lights(dt);arriveStep(dt);rideStep(dt);eliStep(dt);T.step(dt);driveStep(dt);hourStep(dt);CARS.step(dt);occluders();talkKey();
  if(!S||!S.mission||!S.mission.here)return;
  const st=S.mission.step();if(st&&st.id!==step)enter(st.id);
  // motion-player (as Beaumont): everyone in the talk looks at the speaker (the speaker at whom they speak to) with the head and a little of the chest (c.heed);

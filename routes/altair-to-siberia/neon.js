@@ -199,9 +199,9 @@ function scCrane(p,ax,h,boom,c){const P=(a,b,z)=>[p[0]+cos(ax)*a-sin(ax)*b,p[1]+
  glowX(ap,.8,[2.4,.25,.15]);glowX(tip,.6,[2.4,.25,.15]);glowX(tail,.5,[2.4,.25,.15]);
  scBox(P(-24,0,z-.4),ax,10,9,4,[.5,.48,.44]);for(const b of [-6,6])glowX(P(boom*.5,b,z-1),.45,[2,1.7,1.3])}
 // a rail-mounted gantry over a stack yard: two portal legs each side on rails, the girder across, the trolley; outlined in bulbs
-function scGantryCrane(e,s,back,span,h){setS(s);const X0=e*(kerb(s)+walk(s)+back),X1=e*(kerb(s)+walk(s)+back+span),S=[.55,.42,.1],c=[1.8,1.45,.8];
- for(const X of [X0,X1]){for(const ds of [-4,4])lpost(at(s+ds,X,0),at(s,X,h),.35,S,4);scBulbs(at(s-4,X,.5),at(s,X,h),14,c,.34);scBulbs(at(s+4,X,.5),at(s,X,h),14,c,.34)}
- for(const ds of [-1.2,1.2]){lpost(at(s+ds,X0,h),at(s+ds,X1,h),.4,S,4);scBulbs(at(s+ds,X0,h+.5),at(s+ds,X1,h+.5),round(span/1.4),c,.34)}
+function scGantryCrane(e,s,back,span,h){setS(s);const X0=e*(kerb(s)+walk(s)+back),X1=e*(kerb(s)+walk(s)+back+span),S=[.36,.28,.075],c=[1.8,1.45,.8];   // visual-places: S was [.55,.42,.1] through lpost: the yard's floods baked it to flat yellow bars; now post() at a fixed lit tone
+ for(const X of [X0,X1]){for(const ds of [-4,4])post(at(s+ds,X,0),at(s,X,h),.35,S,4);scBulbs(at(s-4,X,.5),at(s,X,h),14,c,.34);scBulbs(at(s+4,X,.5),at(s,X,h),14,c,.34)}
+ for(const ds of [-1.2,1.2]){post(at(s+ds,X0,h),at(s+ds,X1,h),.4,S,4);scBulbs(at(s+ds,X0,h+.5),at(s+ds,X1,h+.5),round(span/1.4),c,.34)}
  const m=X0+(X1-X0)*.4;rbox(s-2,s+2,min(m,m+e*4),max(m,m+e*4),h-2.6,h-.3,[.6,.6,.58]);glowX(at(s,m,h-2.8),.4,[2,1.8,1.5]);light(at(s,m,h-4),[1,.9,.75],3,{i:1.4,reach:16,noGlow:1});
  for(const X of [X0,X1])glowX(at(s,X,h+1.2),.45,[2.4,.25,.15])}
 function scDocks(){

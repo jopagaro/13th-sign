@@ -10,7 +10,7 @@ img=lambda p:'data:'+MIME[p.suffix]+';base64,'+b64(p.read_bytes());gz=lambda b:b
 # /*#name*/ is replaced by that file: the crowd engine and its materials are the opening's (they know the new cast and Eli), the talking camera the clubs'
 own={'crowd.js':(ppl/'crowd'/'crowd.js').read_text(),'crowd.glsl.js':(ppl/'crowd'/'crowd.glsl.js').read_text(),'frame.js':(R/'altair-one'/'frame.js').read_text(),'npcstep.js':(R/'people'/'npcstep.js').read_text()+'\n'+(R/'people'/'acting.js').read_text()+'\n'+(R/'people'/'seat.js').read_text(),'steer.js':(R/'people'/'steer.js').read_text()}   # motion-player: Eli's steering   # motion-npc-clubs: the shared NPC step   # motion-acting: people/acting.js after npcstep.js   # motion-seat: people/seat.js (sitting down, getting up, seated idles) after acting.js
 inc=lambda s:re.sub(r'/\*#([\w.]+)\*/',lambda m:inc(own.get(m.group(1)) or (r/m.group(1)).read_text()),s)
-code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+inc((r/'beaumont.js').read_text())   # cars-shade: the one car material first
+code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+inc((r/'beaumont.js').read_text())+'\n'+((R/'systems'/'minigames'/'away-beaumont.js').read_text() if (R/'systems'/'minigames'/'away-beaumont.js').exists() else '')   # activities-away: the Sterling '03 to Mr. Beaumont   # cars-shade: the one car material first
 # only the furniture and pictures this house really uses are sent
 def trim(ix,raw,vb,names):
     blob=bytearray();keep={}
@@ -38,12 +38,12 @@ boot="""(async()=>{const Z=window.ZIP,un=async s=>{const b=atob(s),a=new Uint8Ar
 for(const k in Z){const p=k.split('.'),l=p.pop();p.reduce((o,q)=>o[q],window.DATA)[l]=await un(Z[k])}window.ZIP=null;const s=document.createElement('script');s.textContent=document.getElementById('game').textContent;document.body.append(s)})();"""
 dump=lambda o:json.dumps(o,separators=(',',':')).replace('</','<\\/');esc=lambda t:t.replace('</script','<\\/script')
 # the mission, dialogue and phone layer: Friday (Saturday follows on from it), Saturday and its words; Eli's motion; the sound layer if it is there
-libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js','saturday.js')]+[R/'writing'/'saturday'/'dialogue-saturday.js',ppl/'motion'/'motion.js',ppl/'actor.js']
+libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js','saturday.js','money13.js','races13.js','garage13.js','phone13.js','map13-paper.js','dialogue-play.js')]+[R/'writing'/'saturday'/'dialogue-saturday.js',ppl/'motion'/'motion.js',ppl/'actor.js']
 snd=R/'audio'/'sound13.js'
 if snd.exists():libs.append(snd)
 lib=''.join('<script>'+esc(p.read_text())+'</script>\n' for p in libs)
 out=(r/'beaumont.html').read_text().replace('/*libs*/',lib).replace('/*data*/','window.DATA='+dump(data)+';window.ZIP='+dump(zip_)+';').replace('/*code*/',esc(code)).replace('/*boot*/',boot)
 out=out.replace('/*licences*/',esc((md/'LICENSES-men.txt').read_text()+'\n'+(ppl/'LICENSES-night.txt').read_text()))
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
-out=out.replace('<head>','<head><script>'+(R/'systems'/'held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
+out=out.replace('<head>','<head><script>'+(R/'systems'/'preload13.js').read_text()+'</script><script>'+(R/'systems'/'held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 (r/'The-13th-Sign-Beaumont.html').write_text(out);print('wrote',len(out)//1024,'kB; furniture',len(ix['props']),'pictures',len(ax['props']))

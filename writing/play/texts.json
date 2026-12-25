@@ -1,0 +1,279 @@
+{
+ "meta": {
+  "title": "The weekend game: Eli's phone",
+  "how_to_play": [
+   "Same shape as writing/friday-part-two/texts.json. Charlie in capitals, `bro` when it's serious; Vera lower case, about three words, no punctuation; Theo and Julian lower case.",
+   "Nothing here touches the story's own texts."
+  ]
+ },
+ "threads": [
+  {
+   "id": "play-fri-house",
+   "at": "21:30",
+   "trigger": "Friday, 9:30 PM, house time begins (section 1.2), if Eli is outside North Hall.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "CALDWELL SAYS HOUSE TIME",
+     "delay": 900
+    },
+    {
+     "from": "charlie",
+     "text": "SHE SAID IT TO THE BACK OF MY HEAD",
+     "delay": 1800
+    },
+    {
+     "from": "charlie",
+     "text": "WHERE ARE YOU",
+     "delay": 1400
+    }
+   ]
+  },
+  {
+   "id": "play-darius-sixthirty",
+   "at": "18:20",
+   "trigger": "Saturday dusk, the window's last call (1.4).",
+   "messages": [
+    {
+     "from": "darius",
+     "text": "Six thirty. Your room.",
+     "delay": 900
+    },
+    {
+     "from": "darius",
+     "text": "I'm bringing the studs. Don't touch the shirt.",
+     "delay": 2000
+    }
+   ]
+  },
+  {
+   "id": "play-sun-lastcall",
+   "at": "15:55",
+   "trigger": "Sunday at Ellery Cove, last call (1.5).",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "TRIPP IS HERE",
+     "delay": 800
+    },
+    {
+     "from": "charlie",
+     "text": "HE BROUGHT A CLIPBOARD",
+     "delay": 1600
+    },
+    {
+     "from": "charlie",
+     "text": "WHY DOES HE HAVE A CLIPBOARD",
+     "delay": 1800
+    }
+   ]
+  },
+  {
+   "id": "play-adrian-owes",
+   "at": "09:55",
+   "trigger": "Saturday morning, if the pizza was delivered.",
+   "messages": [
+    {
+     "from": "adrian",
+     "text": "still thinking about that pizza",
+     "delay": 900
+    },
+    {
+     "from": "adrian",
+     "text": "i owe you one",
+     "delay": 1600
+    },
+    {
+     "from": "adrian",
+     "text": "say the word and i stand behind you. i'm very wide",
+     "delay": 2200
+    }
+   ]
+  },
+  {
+   "id": "play-vera-again",
+   "at": "",
+   "trigger": "A first gold in Vera's rematch (Keep Up or Virgo) in the Book.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "again",
+     "delay": 900
+    }
+   ]
+  },
+  {
+   "id": "play-ansel-odds",
+   "at": "",
+   "trigger": "All golds on one night's time trials (9.2).",
+   "messages": [
+    {
+     "from": "ansel",
+     "text": "I've shortened your odds.",
+     "delay": 900
+    },
+    {
+     "from": "ansel",
+     "text": "Don't thank me. It's math.",
+     "delay": 1800
+    }
+   ]
+  },
+  {
+   "id": "play-book-thirteen",
+   "at": "",
+   "trigger": "After the credits: the Book's thirteenth page won (9.1). Decided 24 Dec: the user approved it.",
+   "messages": [
+    {
+     "from": "unknown",
+     "text": "see you in october, serpentarius.",
+     "delay": 1400
+    }
+   ]
+  },
+  {
+   "id": "play-photo-1",
+   "at": "",
+   "trigger": "Photo spot 1 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "IT'S A CLOCK",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-2",
+   "at": "",
+   "trigger": "Photo spot 2 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "frame it",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-3",
+   "at": "",
+   "trigger": "Photo spot 3 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "thats my window",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-4",
+   "at": "",
+   "trigger": "Photo spot 4 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "julian",
+     "text": "i know that door. they know me there",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-5",
+   "at": "",
+   "trigger": "Photo spot 5 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "IS THAT THE PIER. IS ARIA THERE. IS HER FRIEND THERE",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-6",
+   "at": "",
+   "trigger": "Photo spot 6 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "the red one is marcuss dont tell him you took that",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-7",
+   "at": "",
+   "trigger": "Photo spot 7 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "vera",
+     "text": "you stopped",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-8",
+   "at": "",
+   "trigger": "Photo spot 8 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "WHOSE HOUSE IS THAT",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-9",
+   "at": "",
+   "trigger": "Photo spot 9 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "julian",
+     "text": "i once picked grapes. in spain. with a duchess",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-10",
+   "at": "",
+   "trigger": "Photo spot 10 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "darius",
+     "text": "Nice house. Wrong tie.",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-11",
+   "at": "",
+   "trigger": "Photo spot 11 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "theo",
+     "text": "is that your car on a lift or a lift with your car on it",
+     "delay": 1500
+    }
+   ]
+  },
+  {
+   "id": "play-photo-12",
+   "at": "",
+   "trigger": "Photo spot 12 (section 10.2): the picture message goes, this comes back.",
+   "messages": [
+    {
+     "from": "charlie",
+     "text": "WHERE IS THAT. IS THERE FOOD",
+     "delay": 1500
+    }
+   ]
+  }
+ ]
+}

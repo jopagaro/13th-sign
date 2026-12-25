@@ -36,6 +36,14 @@ const STORY=(()=>{
 // what is happening: drive, park, walk, torace, race, home, after, away
 const W={ph:STORY?'none':'race',t:0,eli:null,charlie:null,coralie:null,tess:null,talking:false,busy:false,said:{},prompt:'',label:null,camA:-PI/2,cam:null,camT:0,fromCam:null,blend:1,
  got:0,goal:'',beat:'',seq:0,door:{eli:0,charlie:0},cab:{},changed:{}};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): out from the Crab Pot's kerb and the roll away, in to the Solarium's
+// parking, every scripted beat on foot there (W.busy: getting out, the talks, the change, into the cars), the crane to the line, the finish and the
+// way back into the bays, Coralie's talk after it, and away up the coast with Charlie's texts. The drive and walking about are the player's.
+// undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='walk'||p==='after')return !!W.busy;
+ return p==='kerb'||p==='pullout'||p==='roll'||p==='park'||p==='torace'||p==='home'||p==='away'};
 const byName=n=>({ELI:W.eli,CORALIE:W.coralie,CHARLIE:W.charlie,TESS:W.tess})[n];
 const NONE={I:{neck:[0,0,0]}};let ELIDAY=null,ELINIGHT=null;
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
@@ -91,7 +99,7 @@ function cast(){
 function walk(h){
  const p=W.eli,a=action;if(p.auto)return 0;let f=(+a.gas||0)-(+a.brake||0),sd=(+a.right||0)-(+a.left||0);const n=hypot(f,sd);
  if(W.talking||W.busy||!n){p.v=ease(p.v,0,10,h);if(!W.talking)p.want='stand';return 0}
- const dir=W.camA+atan2(sd,f),run=!!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
+ const dir=W.camA+atan2(sd,f),run=!a.boost,sp=run?3.6:1.5;p.a+=wrap(dir-p.a)*min(1,h*9);const st=sp*h*clamp(cos(wrap(dir-p.a))*1.3,0,1),ds=cos(p.a)*st,dx=sin(p.a)*st;
  // standing where he may not be (left inside a car's outline by a door, say), any step is allowed until he is out of it: he is never boxed in
  let m=0;if(!free(p.s,p.x,p)||free(p.s+ds,p.x+dx,p)){p.s+=ds;p.x+=dx;m=st}else if(free(p.s+ds,p.x,p)){p.s+=ds;m=abs(ds)}else if(free(p.s,p.x+dx,p)){p.x+=dx;m=abs(dx)}
  p.v=ease(p.v,m/h,12,h);p.go=null;W.run=run;return m}
@@ -314,7 +322,7 @@ function away(){
  W.camFrom={...W.lastCam};W.blend=0;
  // well up the road, the Solarium out of sight behind, the camera rises over the coast while the rest of the half hour goes by; Charlie wakes and texts
  (async()=>{if(S){await until(()=>W.out.me.leg&&r.s<-240,60000);W.crane={t:0,from:{...W.lastCam}};await wait(3400);S.time.advanceTo('14:50');W.label={t0:W.t,text:'',sub:S.time.label()};
-  await wait(1600);S.phone.enabled=true;await S.phone.receiveScript('charlie-woke');await wait(2500);S.goal()}})()}
+  await wait(1600);S.phone.enabled=true;await S.phone.receiveScript('charlie-woke');W.unbar=1;await wait(2500);S.goal()}})()}   // transitions: W.unbar, the bars go before the hand-over (the Taurus page has none)
 // one car leaving: backwards out of the bay (facing the way it came), then forwards; returns [s,x,yaw,speed]
 function pullOut(c,h,go){
  if(!go)return null;const P=c.leg?c.fwd:c.back,vmax=c.leg?min(15,2+c.t*1.4):1.8;c.t=(c.t||0)+h;
@@ -497,9 +505,9 @@ const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan
 // ----- what is drawn over the picture off the road: what E does, the time when it jumps, the bars while somebody speaks -----
 function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',W.ph==='walk'||W.ph==='after'||W.ph==='drive');
- const bars=W.talking||W.look||W.crane||W.ph==='kerb'||W.ph==='pullout'||W.ph==='torace'||W.ph==='home'||W.ph==='park'||W.ph==='away'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ const bars=(W.talking||W.look||W.crane||W.ph==='kerb'||W.ph==='pullout'||W.ph==='torace'||W.ph==='home'||W.ph==='park'||W.ph==='away')&&!W.unbar?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.ph==='drive'){ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=6;const left=max(0,-r.s-20);txt('THE SOLARIUM',1230,52,'italic bold 20px Arial',pearl,'right',1);txt(left<30?'HERE':left>=1000?(left/1000).toFixed(1)+' km':round(left/10)*10+' m',1232,84,'italic bold 22px Arial',gold,'right');txt(round(r.v*2.23694)+' MPH',1232,110,'bold 14px Arial',pearl,'right',2);ctx.restore()}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if((W.ph==='walk'||W.ph==='after')&&W.t<8&&!W.talking&&W.beat==='arrive'){ctx.save();ctx.globalAlpha=sm(1,2,W.t)*(1-sm(6.5,8,W.t));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
+ if((W.ph==='walk'||W.ph==='after')&&W.t<8&&!W.talking&&W.beat==='arrive'){ctx.save();ctx.globalAlpha=sm(1,2,W.t)*(1-sm(6.5,8,W.t));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
  if(W.label){const q=W.t-W.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;if(W.label.text)txt(W.label.text,62,604,'italic 40px Georgia','#fffaf0');txt(W.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}
  if(W.ph==='race'||W.ph==='home')captions(r)}

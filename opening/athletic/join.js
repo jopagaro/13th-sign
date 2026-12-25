@@ -10,7 +10,8 @@ HOOKS.connect.push(leaf=>{ATD=null;const W=at('wing'),Y=at('yard');for(const k i
  const d=doorway('athletic',{env:yard,x:o.x,y:o.y,z:0,h:-Math.PI/2},{env:wing,x:o.x,y:o.y,z:0,h:-Math.PI/2},{half:o.half,top:o.top});
  d.reach=1.3;d.plane=[1,0,0,-o.x-.05];                              // the yard, drawn behind from inside, is cut at the door's face (athletic/patch.py)
  ATD=door(d,both,both,{time:1.0,walk:.6})});
-HOOKS.step.push((dt,env,p)=>{
+let athErr='';   // (mischief, 24 Dec) wrapped: a throw here once skipped every hook after it for the frame; it is logged once, with its stack, and the frame goes on
+HOOKS.step.push((dt,env,p)=>{try{if(!env||!p)return;
  if(ATD){const D=ATD,d=D.d;if(!doorways.includes(d)||!scenes.wing||!scenes.yard){const Y=at('yard');if(Y&&Y.swing)Y.swing.athletic=0;ATD=null}
   else{const side=d.a.env===env?d.a:d.b.env===env?d.b:null;if(side){const dx=side.x-p.x,dy=side.y-p.y,r=Math.hypot(dx,dy),onFloor=Math.abs(p.z-(side.z||0))<.8,toward=(p.vx*dx+p.vy*dy)/Math.max(r,.01)>.3;
    if(D.to&&(r>3.9||!onFloor)){D.swing(0);doorSound('close',{gain:.4})}
@@ -21,5 +22,5 @@ HOOKS.step.push((dt,env,p)=>{
   if(to!==P.to){P.to=to;doorSound(to?'open':'close',{gain:to?.4:.3})}P.a+=Math.sign(P.to-P.a)*Math.min(Math.abs(P.to-P.a),dt/.9);const e=P.a*P.a*(3-2*P.a);Y.swing[k]=e;Y.parkWay(k,e>.55)}
  // the words in the corner: the building's name while he is in it
  if(env===scenes.wing){const b=env.scene.$('place')?.querySelector('b'),inA=p.x<-39.9,w='Redwood Academy \u00b7 Athletics';
-  if(b&&inA&&(!b.dataset.athWas||b.textContent!==w)){if(!b.dataset.athWas)b.dataset.athWas=b.textContent;b.textContent=w}else if(b&&!inA&&b.dataset.athWas){b.textContent=b.dataset.athWas;delete b.dataset.athWas}}});
+  if(b&&inA&&(!b.dataset.athWas||b.textContent!==w)){if(!b.dataset.athWas)b.dataset.athWas=b.textContent;b.textContent=w}else if(b&&!inA&&b.dataset.athWas){b.textContent=b.dataset.athWas;delete b.dataset.athWas}}}catch(e){const m=String(e&&e.stack||e);if(m!==athErr){athErr=m;console.error('[athletic/join] car park / athletic doors: '+m)}}});
 HOOKS.crossed.push((d,from,to)=>d.name==='athletic');

@@ -35,6 +35,13 @@ const STORY=(()=>{
 // the lines), board (back into the Porsche), drive (down the far side), view (the hand-over)
 const W={ph:STORY?'none':'race',t:0,eli:null,conrad:null,talking:false,busy:false,said:{},prompt:'',label:null,camA:0,blend:1,goal:'',beat:'',shot:null};
 const byName=n=>({ELI:W.eli,CONRAD:W.conrad})[n];
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): pulling up at the barrier and getting out, each to his car and the roll to
+// the line, the finish up to the top, getting out and the talk there, back into the Porsche, the gate car's U-turn, the view at the hand-over. The
+// walks, the form, the lane and the drive down are the player's. undefined: the kit decides (the fly-by, the race)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return r.end>0||undefined;
+ if(p==='arrive')return !!W.aM;
+ return p==='park'||p==='cars'||p==='roll'||p==='after'||p==='board'||p==='gboard'||p==='uturn'||p==='view'};
 const NONE={I:{neck:[0,0,0]}};let ELIDAY=null;
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
 function objective(t){W.goal=t;if(STORY)STORY.S.mission.objective(t||null)}
@@ -75,7 +82,7 @@ function sideOf(s,x,h,u,v=0){const F=K.frameAt(at(s,x),heading(s)+h),p=F(u,v,0),
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
  const p=W.eli,a=action;if(!W.talking&&!p.go)p.want='stand';W.run=!!a.boost;
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy||!!FORM.open})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.talking||W.busy||!!FORM.open})}
 const near=(p,s,x,rr)=>hypot(p.s-s,p.x-x)<rr;
 // what E does where Eli stands now
 function offer(){
@@ -283,8 +290,12 @@ function viewStep(r,h){W.vt+=h;const want={gas:r.v<W.vv-.5?1:0,brake:r.v>W.vv+1.
  r.x=ease(r.x,1.7,1.2,h);r.yaw=ease(r.yaw,0,2.5,h);clockRun(r.s);
  if(W.vt>5.2&&!W.gone){W.gone=1;if(STORY){Object.assign(STORY.S.join,{focus:[.5,.42],push:1.12,secs:3.5});STORY.S.goal()}}}
 const CITY=()=>{const e=CAPHEAD.e,A=CAPHEAD.A;return [e[0]+A[0]*1500,e[1]+A[1]*1500,40]};   // w3-head: out along the shared head's bridge to the far shore (was ahead on the last straight's line)
-function viewCam(a){const q=sm(0,4.6,W.vt),p=at(r.s-mix(7,15,q),r.x*.5,0);p[2]=height(r.s)+mix(2.6,8.5,q);
- return {pos:lerp(a.pos,p,q),look:lerp(a.look,CITY(),sm(0,1,q*1.15)),f:mix(a.f,42,q)}}
+// transitions (SU4): the camera comes down close behind the car, the city's lights ahead past it (TAILCAM), and holds there; Elysium's page
+// (../../elysium/story.js) opens on the same framing of the same car, at Elysium's kerb, and comes round as he gets out. (It used to rise over
+// the city and hand over a picture with no car in it, and Elysium's first was Eli already getting out.) The bars go before the hand-over
+const TAILCAM={back:4.6,up:1.55,ahead:6,at:.85,f:40};   // the same numbers as ../../elysium/story.js TAILCAM
+function viewCam(a){const q=sm(0,2.6,W.vt),T=TAILCAM,p=at(r.s-T.back,r.x,0),l=at(r.s+T.ahead,r.x,0);p[2]=height(r.s-T.back)+T.up;l[2]=height(r.s+T.ahead)+T.at;
+ return {pos:lerp(a.pos,p,q),look:lerp(a.look,l,q),f:mix(a.f,T.f,q)}}
 
 // ----- the kit, told how this page goes -----
 let step0,cam0,paint0,movie0,ui0,begin0,quit0,sound0;
@@ -403,10 +414,10 @@ const arcMix=(a,b,q)=>{const A=sub(a.look,a.pos),B=sub(b.look,b.pos),ang=v=>atan
 // ----- what is drawn over the picture off the road -----
 function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',(W.ph==='walk'||W.ph==='arrive'||W.ph==='drive')&&!FORM.open);
- const bars=W.talking||W.ph==='cars'||W.ph==='roll'||W.ph==='after'||W.ph==='park'||W.ph==='board'||W.ph==='view'||W.ph==='gboard'||W.ph==='uturn'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ const bars=W.talking||W.ph==='cars'||W.ph==='roll'||W.ph==='after'||W.ph==='park'||W.ph==='board'||W.ph==='view'&&W.vt<3.8||W.ph==='gboard'||W.ph==='uturn'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(FORM.open)formUI(t);
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,FORM.open?688:646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,FORM.open?688:646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if(W.ph==='walk'&&(W.beat==='meet'||W.beat==='gates')&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   '+(W.beat==='gates'?'DRIVE':'TALK'),640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
+ if(W.ph==='walk'&&(W.beat==='meet'||W.beat==='gates')&&!W.talking&&!W.hinted){W.hintT=(W.hintT||0)+1/60;ctx.save();ctx.globalAlpha=sm(0,1,W.hintT)*(1-sm(5.5,7,W.hintT));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   '+(W.beat==='gates'?'DRIVE':'TALK'),640,690,'bold 13px Arial',pearl,'center',2);ctx.restore();if(W.hintT>7)W.hinted=1}
  if(W.label){const q=W.t-W.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;if(W.label.text)txt(W.label.text,62,604,'italic 40px Georgia','#fffaf0');txt(W.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}
  // driving: where to, how far, how fast
  if(W.ph==='arrive'||W.ph==='drive'){const left=max(0,-21-r.s);if(W.ph==='arrive'&&left>=1000){ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=6;txt('CONRAD\u2019S GATEHOUSE',50,52,'italic bold 20px Arial',pearl,'left',1);txt((left/1000).toFixed(1)+' km',50,84,'italic bold 22px Arial',gold,'left');txt(round(r.v*2.23694)+' MPH',50,110,'bold 14px Arial',pearl,'left',2);ctx.restore();return}ctx.save();ctx.shadowColor='#000a';ctx.shadowBlur=6;

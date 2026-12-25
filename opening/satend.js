@@ -7,7 +7,7 @@
 //    his, from the pillow: Charlie; the lamp goes out; the moonlight; his phone lights the dark with Vera's "night" at 2:20 (vera-night), and the day's card follows.
 // Nothing here goes to black; the only black is the day's own end card (Sign13's closing).
 const SatEnd=(()=>{
- const K=Afternoon.kit,{far2,ease}=K,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>new Promise(r=>$S.after(ms,r));
+ const K=Afternoon.kit,{far2,ease}=K,mix=(a,b,k)=>a+(b-a)*k,wait=ms=>$S.cutscene.wait(ms),FF=()=>$S.cutscene.skipping;   // skip-onfoot: lights out is a cutscene (Esc fast-forwards it)
  const on=()=>!!director.satEnd;
  let R=null,H=null,Y=null,busy=false,lamp=0,lampTo=0,ended=false;
  // Virgo's last picture: eye, the point looked at, and its field of view (37.8 degrees, top to bottom)
@@ -19,8 +19,8 @@ const SatEnd=(()=>{
 
  // ---------- a camera that travels (as in saturday.js) ----------
  let shot=null,lock=null,stall=0;
- const cam=(v,dur=1.6)=>{const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
- function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;const k=smooth(0,1,c.t/c.dur);let b=c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
+ const cam=(v,dur=1.6)=>{if(FF())dur=1e-3;const s=active.scene,c=s.free||s.camera();shot={s,a:{eye:c.eye.slice(),at:c.at.slice(),fov:c.fov||.95},b:v,t:0,dur}},camBack=(dur=1.2)=>{if(FF())dur=1e-3;shot={s:active.scene,a:active.scene.free,b:null,t:0,dur}};
+ function stepCam(dt){if(!shot)return;const c=shot,s=c.s,m=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k);if(!c.a||s!==active.scene){shot=null;return}c.t+=dt;if(FF())c.t=Math.max(c.t,c.dur);const k=smooth(0,1,c.t/c.dur);let b=c.b;if(!b){const f=s.free;s.free=null;b=s.camera();s.free=f}
   s.free={eye:m(c.a.eye,b.eye,k),at:m(c.a.at,b.at,k),fov:mix(c.a.fov,b.fov||.95,k)};if(c.t>=c.dur){shot=null;if(!c.b)s.free=null}}
 
  // ---------- never boxed in: a place he may not stand (inside a car's outline, a wall) is moved to the nearest free one ----------
@@ -44,13 +44,13 @@ const SatEnd=(()=>{
   Object.defineProperty(c,'bk',{configurable:true,get:()=>[.185-R.clock,1e6]});
   const she=R.npcs[1];if(she)she.gone=1}
  // into bed: the camera is his from the pillow. Then the lamp, the moon, and her text
- async function lightsOut(){if(ended)return;ended=true;busy=true;director.hushed=true;$S.mission.objective(null);const p=R.player;
+ async function lightsOut(){if(ended)return;const cs=$S.cutscene.begin({label:'sat-lights-out'});ended=true;busy=true;director.hushed=true;$S.mission.objective(null);const p=R.player;
   cam(V.charlie,2.2);await wait(1500);p.gone=1;await wait(2300);
   lampTo=1;const s=window.Sound13;s&&s.step&&s.step('wood',.5,0);await wait(1500);
   cam(V.moon,3.4);await wait(3600);
   cam(V.dark,2.4);$S.time.advanceTo('02:20');await wait(1200);
-  $S.phone.enabled=true;await $S.phone.receiveScript('vera-night');await wait(4200);
-  busy=false;$S.goal()}
+  $S.phone.enabled=true;await cs.guard($S.phone.receiveScript('vera-night'));await wait(4200);
+  if(cs.skipped){lamp=lampTo=1;p.gone=1}cs.end();busy=false;$S.goal()}
 
  // ---------- what he is after, and the words at the top ----------
  let shown='';
@@ -96,7 +96,7 @@ const SatEnd=(()=>{
   Y.$('place').innerHTML='<b>Redwood Academy</b>Student car park \u00b7 '+$S.time.label();
   // Virgo's last picture holds a moment, then the camera comes round behind him
   Y.free={eye:LAST.eye.slice(),at:LAST.at.slice(),fov:LAST.fov};lock=[x,y];
-  $S.after(1700,()=>{lock=null;camBack(2.6)});
+  const cs=$S.cutscene.begin({label:'sat-home-arrive',skip(h){lock=null;shot=null;Y.free=null;h.end()}});$S.after(1700,()=>{if(!cs.skipped){lock=null;camBack(2.6)}$S.after(2700,()=>cs.end())});
   scene13('campus-night',{fade:2});return scenes.yard}
  return {begin,lightsOut,charlie,LAST,V,get busy(){return busy},get lamp(){return lamp},get shot(){return shot},get locked(){return !!lock}}})();
 window.SatEnd=SatEnd;

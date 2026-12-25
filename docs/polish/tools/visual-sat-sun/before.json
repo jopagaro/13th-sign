@@ -1,0 +1,13 @@
+[
+{"name":"crab-sat","url":"routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=crab-pot","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["sleep",6000],["shot","02"]]},
+{"name":"crab-sun","url":"routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-terms","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["key","KeyW",3000],["shot","02"]]},
+{"name":"solarium","url":"routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=solarium","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["key","KeyW",3000],["shot","02"]]},
+{"name":"solarium-after","url":"routes/cancer/The-13th-Sign-Cancer.html#alone&m=saturday&s=cancer-after","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"]]},
+{"name":"gates-riv","url":"routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-after","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["key","KeyW",3000],["shot","02"]]},
+{"name":"gates-cap","url":"routes/capricorn/The-13th-Sign-Capricorn.html#alone&m=sunday&s=capricorn-gate","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["key","KeyW",3000],["shot","02"]]},
+{"name":"garage","url":"routes/aquarius/The-13th-Sign-Aquarius.html#alone&m=sunday&s=garage","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["key","KeyW",3000],["shot","02"]]},
+{"name":"vineyard","url":"routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=vineyard","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["key","KeyW",3000],["shot","02"]]},
+{"name":"vineyard-after","url":"routes/taurus/The-13th-Sign-Taurus.html#alone&m=saturday&s=taurus-after","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"]]},
+{"name":"beaumont-dinner","url":"beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra-dinner","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"],["sleep",5000],["shot","02"]]},
+{"name":"beaumont","url":"beaumont/The-13th-Sign-Beaumont.html#alone&m=saturday&s=libra","settle":5000,"actions":[["shot","00"],["sleep",5000],["shot","01"]]}
+]

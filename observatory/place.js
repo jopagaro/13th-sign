@@ -174,7 +174,9 @@ const inHall=(x,y,z,m=.3)=>{const [u,v]=hallUV(x,y);return z<HALL.H+1&&u>-2.2-m&
    for(let i=0;i<7;i++){const u=.25+.75*i/6,b=[mix(fk[0],top[0],u),mix(fk[1],top[1],u),mix(fk[2],top[2],u)],a=i*2.3+t*7,l=rr2(1,2.4)*s*(1.1-u*.5),e=[b[0]+cos(a)*l,b[1]+sin(a)*l,b[2]+rr2(-.3,.5)];
     tube([b,e],.05*s,BARK,{sides:3});for(let k=0;k<2;k++)blob(e[0]+rr2(-.3,.3),e[1]+rr2(-.3,.3),e[2]-.25-k*.3,rr2(.35,.55)*s,rr2(.35,.55)*s,rr2(.55,.85)*s,FOLI,{e1:1,e2:1,nu:7,nv:5,jit:.22,js:r2()*9,u:r2(),v:1/3})}
    blob(top[0],top[1],top[2],.5*s,.5*s,.8*s,FOLI,{e1:1,e2:1,nu:7,nv:5,jit:.22,js:r2()*9,u:r2(),v:1/3})}};
- const shrub=(x,y,z,t)=>{const s=.6+.8*t;for(let i=0;i<2+(t*3|0);i++)blob(x+rr2(-.9,.9)*s,y+rr2(-.9,.9)*s,z+rr2(.1,.4)*s,rr2(.45,.85)*s,rr2(.45,.85)*s,rr2(.35,.7)*s,FOLI,{e1:1,e2:1,nu:8,nv:5,jit:.22,js:r2()*9,u:r2()*.6,v:2/3})};
+ const shrub=(x,y,z,t)=>{const s=.6+.8*t;for(let i=0;i<2+(t*3|0);i++)blob(x+rr2(-.9,.9)*s,y+rr2(-.9,.9)*s,z+rr2(.1,.4)*s,rr2(.45,.85)*s,rr2(.45,.85)*s,rr2(.35,.7)*s,FOLI,{e1:1,e2:1,nu:12,nv:7,jit:.26,js:r2()*9,u:r2()*.6,v:2/3});
+  // visual-places: rounder (nu 8 nv 5 read as boulders), and a few small sprigs round the edge so the outline is ragged; their own hash, so the summit's random draws are unchanged
+  const hs=i=>{const t=Math.sin(x*12.9898+y*78.233+i*37.719)*43758.5453;return t-Math.floor(t)};for(let i=0;i<3;i++){const a=hs(i)*6.283,rr=(.7+.5*hs(i+9))*s;blob(x+Math.cos(a)*rr,y+Math.sin(a)*rr,z+.15*s,(.22+.18*hs(i+3))*s,(.22+.18*hs(i+4))*s,(.25+.2*hs(i+5))*s,FOLI,{e1:1,e2:1,nu:8,nv:5,jit:.3,js:hs(i+6)*9,u:hs(i+7)*.6,v:2/3})}};
  const fir=(x,y,z,t)=>{const s=.9+.5*t,H=rr2(16,24)*s,pr=[[0,z-.5]];for(let i=0;i<=7;i++){const u=i/7,R=(1-u)*H*.21+.3;pr.push([R,z+2+u*(H-2)-.6],[R*.55,z+2+u*(H-2)+.5])}pr.push([0,z+H+1]);
   lathe(x,y,pr,FOLI,{seg:9,u:r2()*.6,v:1})};
  // (fix-clipping) a boulder whose own reach comes onto the terrace or the parking is left out (the same random numbers are drawn, so nothing else moves)

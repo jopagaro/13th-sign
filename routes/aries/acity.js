@@ -3763,7 +3763,8 @@ const QTR=(()=>{
     const st=[3,3,1,2,0,3][floor(hsh(mc+1.3,e+2)*6)],k=floor(hsh(mc,e)*PAL.length);
     side.push({F:K.frameAt(P,h),W:Wd-.06,o:{style:st,col:mul(PAL[k],.92+.16*hsh(mc,7)),trim:TRIM[floor(hsh(mc,8)*TRIM.length)],acc:ACC[floor(hsh(mc,9)*ACC.length)],door:mul(ACC[floor(hsh(mc,10)*ACC.length)],.8),
      bay:hsh(mc,11)<.5?-1:1,raise:.6+hsh(mc,12)*.7,garage:hsh(mc,13)<.55,floors:hsh(mc,14)<.35?3:2,turret:st===2&&hsh(mc,15)<.35,seed:floor(mc*13+e*7),d:13}});m+=Wd}
-   if(side.length){(side[0].o.ends=[]).push(-e);(side[side.length-1].o.ends=side[side.length-1].o.ends||[]).push(e)}
+   // the row's open ends show windows: vic's +x runs back up the street on the right (e>0) and on down it on the left, so the top house's open side is e, the foot's -e
+   if(side.length){(side[0].o.ends=[]).push(e);(side[side.length-1].o.ends=side[side.length-1].o.ends||[]).push(-e)}
    houses.push(...side)}
   for(let i=0;i<houses.length;i+=4){const H=houses.slice(i,i+4);
    group({far:2400,bay:1},()=>{for(const h of H){HTS.vic(h.F,h.W,h.o,'mid');box(h.F,-h.W/2,-.05,-7,h.W/2,13.2,.02,mul(STONE,.55),18,[0,0,h.W,7])}});
@@ -3776,11 +3777,24 @@ const QTR=(()=>{
  function lots(){const W=L(),I=info();Q.lots=0;let n=0;
   for(const [w,a,b,name,hw,d] of W.streets){const L_=TPLS()[d];if(!L_)continue;const o=I[w],X=hw+3.6+.4,D=d==='italy'?17:23;
    for(const e of [-1,1]){if(name==='The Embarcadero'&&e>0)continue;let m=a+6,k=floor(hsh(a,e)*L_.length);
+    const run=[];
     while(m<b-10){const T=L_[k%L_.length];k++;let wd=T.w*(.85+.3*hsh(m,e*3));const m1=min(b-4,m+wd);
      if(abs(WHD(w,m1)-WHD(w,m))>.2||!o.own[floor(m)]||!o.own[floor(m1)]){m+=6;continue}
      const P=lotP(w,m,m1,e,X,D);if(!ctyFree(ctyInset(P,-.2))){m+=5;continue}
-     ctyLot(P,T,{edges:[0],dir:1,lite:Q.libra?(hsh(m,e)<.5?0:1):1,noblade:!Q.libra});Q.lots++;m=m1+.2;if(++n%2===0)flush()}}}
+     run.push([P,T,m,m1]);m=m1+.2}
+    // a lot with no neighbour on a side is a corner: shopfronts round that side too (lotP's edge 3 is the a end on the left, 1 on the right), and
+    // the yard beside it paved, out to the pavement, so its side doesn't stand on nothing
+    run.forEach(([P,T,m0,m1],i)=>{const ed=[0],open0=!i||m0-run[i-1][3]>1.5,open1=i===run.length-1||run[i+1][2]-m1>1.5;
+     if(open0)ed.push(e<0?3:1);if(open1)ed.push(e<0?1:3);
+     ctyLot(P,T,{edges:ed,dir:1,lite:Q.libra?(hsh(m0,e)<.5?0:1):1,noblade:!Q.libra});Q.lots++;
+     for(const [g0,g1] of [open0&&[max(a,m0-5),m0],open1&&[m1,min(b,m1+5)]].filter(Boolean))if(g1-g0>.5)yard(w,g0,g1,e,hw+3.6,X+D);
+     if(++n%2===0)flush()})}}
   flush()}
+ // the paved yard beside a corner lot: setts from the pavement's back to the lot's back, a kerb along its back, laid on the way's own height
+ function yard(w,a,b,e,x0,x1){const {q}=K,n=max(1,Math.ceil((b-a)/2.5));
+  K.group({far:420},()=>{for(let i=0;i<n;i++){const m=a+(b-a)*i/n,m2=a+(b-a)*(i+1)/n,z=max(WAT(w,m,0)[2],WAT(w,m2,0)[2])+.14,P=(mm,x)=>{const p=WAT(w,mm,e*x);return [p[0],p[1],z]};
+    if([P(m,x0),P(m2,x0),P(m,x1),P(m2,x1)].some(p=>inRoad(p)||onKU(p[0],p[1],1)))continue;   // never on a carriageway
+    if(e<0)q(P(m,x1),P(m2,x1),P(m2,x0),P(m,x0),mul(SETT,.9+.1*hsh(m,e)),68,[m,x0,m2,x1]);else q(P(m,x0),P(m2,x0),P(m2,x1),P(m,x1),mul(SETT,.9+.1*hsh(m,e)),68,[m,x0,m2,x1])}})}
  // Little Italy: festoons of bulbs across the street, warm lamps, cafe tables under umbrellas
  function italy(){const W=L(),{group,post,lamp,glow,box,tri,q,put}=K,M=W.M.hill;
   const range=[[M.corso,M.side-10]];let k=0;
@@ -4688,13 +4702,37 @@ function giants(){
  const big=(s,x,r,h=46)=>{const p=at(s,x),z=ground(p[0],p[1]);
   bole(p[0],p[1],z,h,r,[.33,.235,.21],0,24,7,r*.62,4.5);crown(p[0],p[1],z,h,[.36,.47,.5],.42,1.1);crown(p[0]+1,p[1],z,h,[.33,.44,.48],.3,.8)};
  for(const [s,x,r] of [[2652,10.8,2.3],[2668,-11.6,2.8],[2702,-10.4,2.1],[2716,11.8,3.0],[2752,12.2,2.4],[2806,10.2,2.0],[2822,-11.2,2.9],[2862,11.9,3.1],[2884,-10.5,2.2],[2926,-12.6,2.7],[2932,11.2,2.4],[3000,-11.6,2.9],[3008,11.6,3.0],[3052,10.7,2.2],[3078,-11.9,2.8],[3124,-10.8,2.3],[3140,12.4,3.1],[3196,-12.2,2.7],[3204,11.0,2.3],[3262,-11,2.6],[3290,11.8,2.8]])big(s,x,r);
- {// the fallen one: root plate on the left bank, broken top on the right, sawn cradle of stone under it
+ {// the fallen one: root plate on the left bank, broken top on the right, lying across two old stumps
+  // road-props 24 Dec: it read as a beam on brick piers ("a brick over the road"): K.post stretched one bark repeat along 38 m and the cradle was two
+  // dressed stone blocks. Now fluted bark that tiles like the standing giants', a root plate of earth and roots on the bank, a splintered break,
+  // a skin of moss along the top, and two snapped stumps it came down across, where the blocks stood
   const s=A.fallen,L=at(s-5,-17),R=at(s+7,21);L[2]=at(s)[2]+8.1;R[2]=at(s)[2]+6.3;const d=unit(sub(R,L)),g0=ground(L[0],L[1]),gz=gNear;
-  K.post(sub(L,mul(d,3)),R,1.75,[.36,.25,.22],18,1.35,3);K.post(R,add(R,mul(d,14)),1.35,[.34,.24,.21],14,.9,3);
-  // moss along the top
+  const BK=[.24,.165,.14],WOOD=[.62,.45,.32],EARTH=[.16,.115,.085],MOSS=[.27,.41,.19],uu=unit(cross(d,up)),ww=cross(uu,d),C0=sub(L,mul(d,3)),E=add(R,mul(d,14));
+  // deep fluting, a sag in the middle and a wander sideways, shaded round like K.post so it reads round and rough, not a lit plank
+  const rim=(c,r,a,ph)=>{const g=r*(1+.14*sin(a*7+ph)+.05*sin(a*13+ph*2));return add(c,add(mul(uu,cos(a)*g),mul(ww,sin(a)*g)))};
+  const shade=a=>.55+.22*cos(a)+.3*sin(a);
+  const log=(A0,B0,r0,r1,n,ph,sag)=>{const Lg=hypot(...sub(B0,A0)),m=max(2,Math.ceil(Lg/2)),k=max(1,round(r0*1.6)),ring=j=>{const t=j/m,c=add(lerp(A0,B0,t),add(mul(ww,-sag*sin(PI*t)),mul(uu,.35*sin(t*7+ph)))),r=mix(r0,r1,t)*(1+.07*sin(t*19+ph)),o=[];for(let i=0;i<=n;i++)o.push(rim(c,r,TAU*i/n,ph));o.v=t*Lg;o.c=c;o.r=r;return o};
+   let P=ring(0);for(let j=1;j<=m;j++){const Q=ring(j);for(let i=0;i<n;i++){const a=TAU*(i+.5)/n,col=mul(BK,shade(a)*(.85+.3*hsh(i,j)));q(P[i],P[i+1],Q[i+1],Q[i],col,3,[k*i/n,-P.v/14,k*(i+1)/n,-Q.v/14])}
+    // moss: a green skin over the top, in patches, hanging a little down the sides
+    if(hsh(j,ph*7)>.15)for(let i=0;i<4;i++){const a0=PI/2-1+i*.5,a1=a0+.5;q(rim(P.c,P.r*1.04,a0,ph),rim(P.c,P.r*1.04,a1,ph),rim(Q.c,Q.r*1.04,a1,ph),rim(Q.c,Q.r*1.04,a0,ph),mul(MOSS,(.7+.5*hsh(i,j+3))*shade((a0+a1)/2)),3,[i*.4,-P.v/14,i*.4+.4,-Q.v/14])}
+    P=Q}};
+  log(C0,R,1.75,1.35,18,1.3,.5);log(R,E,1.35,.95,14,2.1,.25);
+  // limbs snapped off in the fall: stubs out of the sides and top, pale where they broke
+  for(let i=0;i<9;i++){const t=.18+i*.085,c=lerp(C0,E,t),a=(i%2?.35:2.8)+(hsh(i,31)-.5)*1.2,dir=add(mul(uu,cos(a)),add(mul(ww,sin(a)),mul(d,.35))),r0=mix(1.7,1.0,t),l=1.6+2.4*hsh(i,32),b=add(c,mul(dir,r0*.8)),tp=add(c,mul(dir,r0+l));
+   K.post(b,tp,.36-.1*t,mul(BK,.8),6,.2,3);K.post(tp,add(tp,mul(dir,.25)),.2,WOOD,5,.04,3)}
+  // the break: a pale torn face and splinters standing out of it
+  for(let i=0;i<14;i++){const a=TAU*i/14,b=TAU*(i+1)/14;K.tri(E,rim(E,.95,a,2.1),rim(E,.95,b,2.1),[.5,.5],[.5+.5*cos(a),.5+.5*sin(a)],[.5+.5*cos(b),.5+.5*sin(b)],mul(WOOD,.85+.3*hsh(i,7)),3)}
+  for(let i=0;i<11;i++){const a=TAU*i/11+hsh(i,8),r0=.3+.6*hsh(i,9),p=rim(E,r0,a,0),tip=add(add(p,mul(d,.8+2.6*hsh(i,10))),mul(sub(p,E),.25));K.post(sub(p,mul(d,.3)),tip,.16+.12*hsh(i,11),WOOD,4,.015,3)}
+  // ferns along the top
   for(let i=0;i<14;i++){const p=lerp(L,R,(i+.5)/14);treeCard(p[0],p[1],p[2]+1.1,1.1+hsh(i,5),'fern',[.42,.6,.46],true,hsh(i,2)*3)}
-  for(let i=0;i<15;i++){const a=i*TAU/15,r=3.1+1.6*hsh(i,9),u=unit(cross(d,up)),c=sub(L,mul(d,3)),e=add(add(c,mul(u,cos(a)*r)),[0,0,sin(a)*r]);K.post(add(c,mul(sub(e,c),.2)),sub(e,mul(d,1.2*hsh(i,4))),.5,[.25,.18,.15],6,.08,3)}
-  for(const [s1,x] of [[s-3.6,-8.6],[s+4,9.6]]){const F=frame(s1,x);box(F,-1.3,-1.4,-1.5,1.3,1.4,x<0?6.1:5.4,[.44,.41,.37],18,[0,7,2.6,0])}
+  // the root plate: a wall of earth torn up with it, roots standing out of it, standing on the bank
+  {const c=sub(C0,mul(d,.4)),n=18,P=[];for(let i=0;i<=n;i++){const a=TAU*i/n,r=3.6+1.1*hsh(i%n,21);P.push(add(c,add(mul(uu,cos(a)*r),mul(ww,sin(a)*r*.92))))}
+   for(let i=0;i<n;i++){K.tri(sub(c,mul(d,.9)),P[i],P[i+1],[.5,.5],[0,0],[1,0],mul(EARTH,.8+.4*hsh(i,22)),3);q(P[i],P[i+1],add(P[i+1],mul(d,1.1)),add(P[i],mul(d,1.1)),mul(EARTH,.9),3,[0,0,1,.3])}}
+  for(let i=0;i<15;i++){const a=i*TAU/15,r=3.1+1.6*hsh(i,9),e=add(add(C0,mul(uu,cos(a)*r)),[0,0,sin(a)*r]);K.post(add(C0,mul(sub(e,C0),.2)),sub(e,mul(d,1.2+1.2*hsh(i,4))),.5,[.25,.18,.15],6,.08,3)}
+  // two old stumps it came down across: bark, a flare of roots, a snapped jagged top under the trunk
+  for(const [s1,x] of [[s-3.6,-8.6],[s+4,9.6]]){const F=frame(s1,x),top=x<0?6.1:5.4;K.post(F(0,0,-1.5),F(0,0,top),1.5,mul(BK,.95),14,1.3,3);
+   for(let i=0;i<7;i++){const a=TAU*i/7+hsh(i,x),c=[cos(a),sin(a)];K.post(F(c[0]*1.1,c[1]*1.1,.9),F(c[0]*2.5,c[1]*2.5,-.6),.45,mul(BK,.9),6,.15,3)}
+   for(let i=0;i<9;i++){const a=TAU*i/9,c=[cos(a)*1.15,sin(a)*1.15];K.post(F(c[0],c[1],top-.2),F(c[0]*.8,c[1]*.8,top+.5+.9*hsh(i,x+3)),.28,WOOD,4,.02,3)}}
   const C=frame(s-2.6,0);// clearance plate hung on the trunk
   q(C(-1.2,0,6.35),C(1.2,0,6.35),C(1.2,0,5.6),C(-1.2,0,5.6),[1,.8,.25],7,[.3,.3,.7,.7]);q(C(-1.1,-.02,6.28),C(1.1,-.02,6.28),C(1.1,-.02,5.67),C(-1.1,-.02,5.67),[.06,.05,.03],20);
   for(const u of [-.8,-.4,0,.4,.8])q(C(u-.12,-.04,6.16),C(u+.12,-.04,6.16),C(u+.02,-.04,5.8),C(u-.22,-.04,5.8),[1,.8,.25],7,[.3,.3,.7,.7]);

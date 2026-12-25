@@ -1,0 +1,8 @@
+[{"name":"b2","url":"routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-door","settle":3000,"actions":[["hidehud"],
+ ["eval","[A.house,ST.end,HL.end]"],
+ ["jcam","A.house","at(A.house+20,-6,1.8)","at(A.house+20,10,7)",62],["shot","east13"],
+ ["jcam","A.house","at(A.house+34,-8,2.4)","at(A.house+8,9,5)",58],["shot","east13w"],
+ ["jcam","A.house","at(A.house-30,-8,2.4)","at(A.house-4,9,5)",58],["shot","west13w"]]},
+{"name":"b3","url":"routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-road","settle":3000,"actions":[["hidehud"],
+ ["jcam","RACE.M.foot","(()=>{const A=WAYS.lines.A;return [A.LX,WAYS.lan.y1+26,cityZ+2.5]})()","(()=>{const A=WAYS.lines.A;return [A.LX-20,WAYS.lan.y1+8,cityZ+5]})()",64],["shot","sw"],
+ ["jcam","RACE.M.foot","(()=>{const A=WAYS.lines.A;return [A.LX,WAYS.lan.y1+10,cityZ+2.5]})()","(()=>{const A=WAYS.lines.A;return [A.LX-20,WAYS.lan.y1+40,cityZ+5]})()",64],["shot","nw"]]}]

@@ -6,7 +6,9 @@
 // front wall is y = 0, the street is north of it). The race page's metres turn into these as x = A.house - s (A.house = 6976), y = x_road - 9.6,
 // z = z_road - 0.82: the pavement is 0.68 below the hall floor, the road 0.82, the near kerb at y = -4.6, the far one
 // at -14.6, the fronts opposite at -18.2. The cars stand where that page parks them (people.js CARS, steps.js parkMe): the 911 under the awning, Tripp's
-// M6 and Bianca's Maserati west of it, the headmaster's Jaguar east. Drawn only while a front door is open, and only from rooms that see the hall.
+// M6 and Bianca's Maserati west of it, the headmaster's Jaguar east. libra-build (24 Dec): Eli parks the 911 himself on the drive to dinner, facing the
+// way he came up Beaumont Street from the Belvedere (nose toward the Jaguar, +x here); where it stopped is kept (the flags libra.park.s/x/a: metres from
+// A.kerb, metres from the middle of the road, its heading against the road) and the 911 stands there, so the street out of the door is the one he left. Drawn only while a front door is open, and only from rooms that see the hall.
 // Its own small shader: lamps of the street (no shadows), wet stone and asphalt that shine where a lamp is behind them, fog, and its own grade.
 const OUT=(()=>{
  const V=[],L=[],G=[];          // V: 10 floats a vertex (position, normal, colour, kind); L: lamps {p,c,r}; G: halos
@@ -148,9 +150,14 @@ void main(){if(dot(vec4(w,1.),clip)<0.)discard;vec3 V=normalize(eye-w),N=normali
  for(const name in I){const d=S[name],m=I[name];if(!d||!d.length)continue;const n=m.verts,v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,n*14),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,true,14,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,14,6);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,14,10);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(d.slice(n*14).buffer),gl.STATIC_DRAW);gl.bindVertexArray(null);mesh[name]={v,n:m.opaque[1]+m.glass[1]};S[name]=null}
- // nose west (-x), as they stand on the race page: the car's +y forward turns to -x, its +x (right side) to +y (toward the house)
- const car=(name,x,y,paint,own=0)=>({name,paint,own,M:new Float32Array([0,1,0,0,-1,0,0,0,0,0,1,0,x,y,ZR,1])});
- const CARS=[car('porsche',1.5,-5.68,[0,0,0],1),car('v10',-5.9,-5.65,[.5,.5,.52]),car('tourer',-12.4,-5.65,[.022,.042,.135]),car('tourer',8.8,-5.65,[.03,.11,.06])];
+ // a car facing a (radians against the road's metres, as on the race page): its forward (the model's +y) is (-cos a, sin a) here (road metres run -x,
+ // across the road +y), its right side (+x) is (sin a, cos a); a = 0 is nose west, the guests' cars
+ const pose=(x,y,a)=>new Float32Array([sin(a),cos(a),0,0,-cos(a),sin(a),0,0,0,0,1,0,x,y,ZR,1]);
+ const car=(name,x,y,paint,own=0,a=0)=>({name,paint,own,M:pose(x,y,a)});
+ // the 911 where he stopped it (1.5 m short of the house's middle and 3.92 m out, nose east, when there are no flags)
+ const parked=()=>{const G=window.Sign13,f=k=>G&&G.flag?G.flag('libra.park.'+k):undefined,ds=f('s'),x=f('x'),a=f('a');
+  return typeof ds==='number'&&typeof x==='number'&&typeof a==='number'?[1.5-ds,x-9.6,a]:[1.5,-5.68,PI]};
+ const CARS=[car('porsche',...parked().slice(0,2),[0,0,0],1,parked()[2]),car('v10',-5.9,-5.65,[.5,.5,.52]),car('tourer',-12.4,-5.65,[.022,.042,.135]),car('tourer',12.5,-5.65,[.03,.11,.06])];
  for(const h of G)glows.push({...h,out:1});
  const isOpen=()=>DOORS[0].a>.01||DOORS[1].a>.01;
  return {open:isOpen,lamps:L,

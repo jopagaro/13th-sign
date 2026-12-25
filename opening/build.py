@@ -38,7 +38,7 @@ if {'hall','yard'} <= set(only):
 import importlib.util
 def _load(path):
     spec=importlib.util.spec_from_file_location(path.parent.name+'_'+path.stem,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'outbuildings'/'patch.py',r/'grounds'/'patch.py',r/'room207'/'patch.py',r/'furnish'/'patch.py',r/'materials'/'patch.py') if p.exists()]   # chapel, athletic, outbuildings, room207: fix-school-2; grounds (school-grounds) right after outbuildings; furnish (school-rooms) then materials (school-materials: shader strings only) LAST
+PATCHES=[_load(p) for p in (r/'backstair'/'patch.py',r/'carrow'/'patch.py',r/'sunday'/'patch.py',r/'monday'/'patch.py',r/'chapel'/'patch.py',r/'athletic'/'patch.py',r/'outbuildings'/'patch.py',r/'grounds'/'patch.py',r/'room207'/'patch.py',r/'furnish'/'patch.py',r/'lodgegate'/'patch.py',r/'materials'/'patch.py',r/'whitcombe'/'patch.py') if p.exists()]   # chapel, athletic, outbuildings, room207: fix-school-2; grounds (school-grounds) right after outbuildings; furnish (school-rooms) then materials (school-materials: shader strings only) LAST
 def make_scene(name):
     scene = src[name][0](read)
     for patch in PATCHES:                       # other folders' changes to a scene (backstair/patch.py): a function named after the scene
@@ -51,7 +51,8 @@ def make_scene(name):
     return adapt.wrap(scene)
 
 code='const SCENES={};const SCENE_HTML='+json.dumps({k:hud(src[k][1]) for k in only})+';\n'+''.join(make_scene(k) for k in only)
-libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','systems/saturday.js','systems/sunday.js','writing/friday-afternoon/dialogue-friday-afternoon.js','writing/saturday/dialogue-saturday.js','writing/sunday/dialogue-sunday.js','props/props13.js','stealth/stealth.js','entercar/entercar.js')]
+libs=[read(p) for p in ('opening/look.js','audio/sound13.js','systems/sign13.js','systems/choices.js','systems/choices-friday.js','systems/friday.js','systems/dialogue-friday.js','systems/dialogue-friday-two.js','systems/saturday.js','systems/sunday.js','systems/favours.js','systems/interact13.js','systems/marks13.js','systems/signs.js','systems/reactions-friday.js','systems/play13.js','systems/money13.js','systems/races13.js','systems/garage13.js','systems/phone13.js','systems/map13-paper.js','systems/minigames/kit.js','systems/minigames/english.js','systems/minigames/chemistry.js','systems/minigames/art.js','systems/minigames/dodgeball.js','systems/minigames/errands.js','systems/minigames/words-todo.js','systems/minigames/weekend.js','writing/friday-afternoon/dialogue-friday-afternoon.js','writing/saturday/dialogue-saturday.js','writing/sunday/dialogue-sunday.js','props/props13.js','stealth/stealth.js','opening/lodgegate/yardguard.js','opening/lodgegate/lodgegate.js','systems/rep13.js','systems/mischief13.js','systems/fight13.js','systems/prank13.js','systems/steal13.js','stealth/kit.js','stealth/girlshouse.js','stealth/whitcombe.js','entercar/entercar.js')]   # lodgegate: fun-escape (Friday 10:50 PM, past Mr. Briggs's torch); rep13..girlshouse: mischief (fights, pranks, stealing, the girls' house; glue opening/mischief.js)
+if (root/'systems'/'dialogue-play.js').exists():libs.append(read('systems/dialogue-play.js'))   # activities: play-design's words for free time, when they exist (they win over systems/minigames/words-todo.js)
 # the courtyard: its cars, and getting into the 911 (../entercar): the clips go after the hero's own, as in the courtyard's own build
 gz=lambda p:base64.b64encode(gzip.compress((root/p).read_bytes(),9,mtime=0)).decode()
 from courtyard.daypack import day_assets
@@ -94,7 +95,7 @@ if cast:
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js') if (r/p).exists())   # they hook into main.js (HOOKS)
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','sneak.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js','reactions.js','lodgegate/escape.js','play.js','mischief.js','whitcombe/join.js','evening.js','pizza.js','economy.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
 # Elliot is in the corridor at night too (people.py): who he is first, then the rest
@@ -108,6 +109,6 @@ if preview or cast:
 assert '/Users/' not in out
 import os
 output = Path(os.environ['OPENING_OUT']) if os.environ.get('OPENING_OUT') else r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')   # OPENING_OUT: write the page elsewhere (it opens from any folder beside the game's)
-out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
+out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/preload13.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 tmp=output.with_name('.'+output.name+'.%d.tmp'%os.getpid());tmp.write_text(out);os.replace(tmp,output)   # written whole, then renamed into place: a page opened mid-build never reads half a file (fix-school-2, 23 Dec)
 print('wrote', len(out)//1024, 'kB')

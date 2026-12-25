@@ -6,13 +6,16 @@
  * animation, so it keeps moving even while this page is busy loading); a bigger push enlarged it into a blur. If the wait is long, the
  * picture settles a little darker, a deliberate held frame. When this page draws its own real pictures, Sign13 lets them come up through
  * it in 0.3 s: no black between the two places.
- * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades. */
+ * In the Mac app the page we came from stays alive on top until this one is ready, so the box here starts black and the app crossfades.
+ * transitions (24 Dec): in the app the next page is usually opened ahead of time and already drawn (../systems/preload13.js, inlined just
+ * before this file); then the swap is a few frames and nothing here is seen. */
 (function () {
   'use strict';
   var m = /[#&]j=([^&]*)/.exec(location.hash); if (!m) return;
   var d = null, page = '';
   try { page = decodeURIComponent(location.pathname.split('/').pop()); } catch (e) { /* keep '' */ }
-  try { d = JSON.parse(sessionStorage.getItem('s13.held') || 'null'); sessionStorage.removeItem('s13.held'); } catch (e) { d = null; }
+  // a page opened ahead (../systems/preload13.js) never takes a picture meant for another page load: the app swaps the live views
+  if (!window.S13PRE) try { d = JSON.parse(sessionStorage.getItem('s13.held') || 'null'); sessionStorage.removeItem('s13.held'); } catch (e) { d = null; }
   if (d && (d.to !== page || !(Date.now() - d.at < 60000))) d = null;
   var css = document.createElement('style');
   css.textContent = '#s13-held{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;overflow:hidden;opacity:1}' +

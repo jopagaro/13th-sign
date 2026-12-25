@@ -251,6 +251,7 @@ function scLights(S,h){
   else if(S.s>=LO.to){L.t1=S.clock}   // never caught her in there: the moment is gone
   return}
  if(!L.go)return;
+ if(typeof AIK==='object'&&AIK.on()){L.t+=h;if(L.t>=LO.dark){L.go=0;L.t1=S.clock}return}   // racing: the dark only; where she is, is her riding
  L.t+=h;const q=min(1,L.t/LO.dark);
  // over first (in front of him, or behind), then along his far side to the new place; never through him
  const want=clamp(S.x-L.side*2.7,-lim(o.s),lim(o.s)),side=abs(want-S.x)>2.1?want:clamp(S.x+L.side*2.7,-lim(o.s),lim(o.s));

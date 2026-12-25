@@ -72,6 +72,9 @@ if(!testing&&/[#&]m=/.test(location.hash)&&window.Sign13&&Sign13Data.road&&Sign1
     else if(r.over||joined()){r.end=min(r.end,1.2);if(!r.over){r.over=1;keep();S.goal()}}
    }
   };
+  // skip-race (24 Dec): after the line the kit's ESC skip runs the talk and the park ahead to the hand-off (../racekit/main.js cutKind). On a page that
+  // plays the next step as well, that step's own scenes say what is skipped once this one is over
+  {const cut0=window.RACE_CUT;window.RACE_CUT=()=>r.over&&joined()?cut0?cut0():false:cut0?cut0():undefined}
   const keep=()=>{
    S.flag(step.id+'.time',+r.finishTime.toFixed(2));
    S.flag(step.id+'.place',r.place);

@@ -136,6 +136,19 @@ void main(){
   vec3 t=M(2,v*.145);float l=dot(t,vec3(.4));al=mix(vec3(l),t,.6)*vec3(1.04,1.,.94)*1.95*(.72+.5*u);
   al=mix(al,vec3(.125,.122,.118)*(.7+.5*g),.45);
   float tr=exp(-pow((abs(abs(x)-hw*.46)-.78)/.36,2.));al*=1.-.20*tr;al*=1.-.10*step(.62,vn2(vec2(floor(x/2.4)*7.3,y*.031)))*step(abs(x),hw);
+  // visual-sat-sun: the Boatyards' lane (land.js lanes gives co.b a small value there, vss-yard.js): old, patched, oily asphalt; tyre-dark tracks,
+  // crack sealer, sand drifted in at the edges, a faded yellow working line and the drains. Looks only: the line, width and grip are the road's.
+  float by=co.b<.2?clamp(co.b*10.,0.,1.):0.;
+  if(by>.01){vec2 gq=vec2((x+40.)/2.9,(y+3.)/6.7),cl=floor(gq),fc=fract(gq);float pr=vn2(cl*vec2(3.1,1.7)+.5),pt=step(.6,pr);
+   float ex=min(fc.x-.07,.93-fc.x)*2.9,ey=min(fc.y-.09,.91-fc.y)*6.7,pe=min(ex,ey),pin=pt*step(0.,pe);
+   vec3 b0=al*(.60+.30*u);b0=mix(b0,vec3(.066,.064,.061)*(.80+.40*g),pin*.86);b0=mix(b0,vec3(.032,.031,.03),pt*(1.-smoothstep(.0,.07+pw,abs(pe)))*.8);
+   float c1=abs(vn2(v*vec2(.62,.3)+3.)-.5),ck=(1.-smoothstep(.007,.022+pw*.6,c1))*step(.52,vn2(v*.11+9.))*(1.-pin);b0=mix(b0,vec3(.03),ck*.75);
+   float tt=exp(-pow((abs(abs(x)-2.15)-.82)/.3,2.));b0*=1.-.24*tt*(.6+.4*u);
+   float oil=smoothstep(.60,.80,vn2(v*vec2(.9,.32)+21.)*.7+u*.3)*exp(-pow((abs(x)-2.15)/.75,2.)),ol2=smoothstep(.80,.93,vn2(v*.47+5.));b0*=1.-.55*max(oil,ol2*.8);
+   float sd=smoothstep(5.3,7.1,abs(x)+(u-.5)*1.3+(g-.5)*.6);b0=mix(b0,M(3,v*.21)*1.12,sd*.78);
+   float fy=(1.-smoothstep(.055-pw*.4,.07+pw,abs(abs(x)-5.7)))*(.30+.70*smoothstep(.3,.6,g*.6+u*.5));b0=mix(b0,vec3(.64,.46,.10),fy*.62*(1.-sd*.7));
+   float dr=step(abs(abs(x)-6.62),.28)*step(abs(mod(y,37.)-18.5),.42);b0=mix(b0,vec3(.045)*(.5+.9*step(.45,fract(y*7.))),dr);
+   al=mix(al,b0,by);}
   float wear=.45+.55*smoothstep(.28,.55,g*.6+u*.5),on=co.b>.2?1.:0.;
   float yl=1.-smoothstep(.052-pw*.4,.061+pw,abs(abs(x)-.123)),wl=1.-smoothstep(.055-pw*.4,.066+pw,abs(abs(x)-hw));
   al=mix(al,vec3(.72,.40,.055),yl*on*wear*.9);al=mix(al,vec3(.62,.60,.55),wl*on*wear*.85);

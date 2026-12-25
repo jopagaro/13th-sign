@@ -360,8 +360,16 @@ nh(()=>{
   // mugs, one of them the house's
   for(const [x,y,n] of [[4.72,24.66,'glazeN'],[4.8,25.36,'glaze']]){nlt([[.001,0],[.04,0],[.042,.1],[.036,.1],[.034,.012]],(a,b,h)=>[x+a,y+b,z+h],n,12);ntb([[x+.04,y,z+.08],[x+.065,y,z+.07],[x+.065,y,z+.035],[x+.04,y,z+.025]],.007,n,4)}
   // two pads and their leads, a magazine and a board game's box
-  for(const [x,y,a] of [[4.66,25.06,1.2],[3.98,25.32,-.4]]){obox(x,y,z,z+.025,.05,.03,a,'black');for(const s of [-1,1])obox(x+cos(a)*.05*s,y+sin(a)*.05*s,z,z+.03,.025,.03,a+s*.5,'black')}
-  {const x=4.05,y=25.42,a=.12,c=cos(a),s=sin(a),P=(i,j,k)=>[x+c*i-s*j,y+s*i+c*j,z+k];obox(x,y,z,z+.004,.1,.135,a,'paper');quad(P(-.1,-.135,.0045),P(.1,-.135,.0045),P(.1,.135,.0045),P(-.1,.135,.0045),8,NHP('mag'))}}
+  // (visual-places: one pad and the magazine are down on the rug by the sofa, so that the corner is clear for Adrian's pizza when it comes, opening/pizza.js)
+  for(const [x,y,a,z] of [[4.66,25.06,1.2,t.hi[2]],[3.84,25.78,-.4,.0095]]){obox(x,y,z,z+.025,.05,.03,a,'black');for(const s of [-1,1])obox(x+cos(a)*.05*s,y+sin(a)*.05*s,z,z+.03,.025,.03,a+s*.5,'black')}
+  {const x=3.66,y=25.42,a=.55,z=.0095,c=cos(a),s=sin(a),P=(i,j,k)=>[x+c*i-s*j,y+s*i+c*j,z+k];obox(x,y,z,z+.004,.1,.135,a,'paper');quad(P(-.1,-.135,.0045),P(.1,-.135,.0045),P(.1,.135,.0045),P(-.1,.135,.0045),8,NHP('mag'))}
+  // visual-places (24 Dec), 2006 on the table: a leaning stack of CDs in their cases, somebody's flip phone shut, a white iPod with its earphones in a tangle
+  {const L=t.lo,H=t.hi,X=f=>L[0]+(H[0]-L[0])*f,Y=f=>L[1]+(H[1]-L[1])*f;
+   for(let i=0;i<6;i++)obox(X(.6)+.006*sin(i*2.3),Y(.16)+.005*cos(i*1.9),z+i*.0105,z+i*.0105+.0098,.071,.0625,.35+.09*sin(i*3.1),['black','denim','maroon','paper','grey','orange'][i]);
+   {const x=X(.72),y=Y(.8),a=.55;obox(x,y,z,z+.021,.026,.049,a,'alu');obox(x+cos(a+PI/2)*.012,y+sin(a+PI/2)*.012,z+.021,z+.0215,.012,.014,a,'glass')}
+   {const x=X(.52),y=Y(.87),a=-.35,c=cos(a),s=sin(a);obox(x,y,z,z+.011,.031,.052,a,'white');obox(x-s*.022,y+c*.022,z+.011,z+.0115,.024,.018,a,'glass');
+    nlt([[.001,.011],[.018,.011],[.018,.0118],[.001,.0118]],(i,j,h)=>[x+s*.017+i,y-c*.017+j,z+h],'heather',12);
+    ntb([[x+s*.05,y-c*.05,z+.005],[x+s*.08+.03,y-c*.08,z+.003],[x+s*.06+.08,y-c*.03,z+.003],[x+.11,y+.03,z+.003],[x+.07,y+.06,z+.003]],.0018,'white',3)}}}
  // a tartan throw over the back of one sofa, its end on the seat; another folded on the other sofa's seat
  {const Y=[[22.70,.42],[22.71,.66],[22.75,.80],[22.86,.835],[22.98,.79],[23.03,.64],[23.07,.5],[23.2,.488],[23.36,.483],[23.42,.45]],R=NHP('tartan');
   sheet(8,Y.length-1,(u,v)=>{const s=v*(Y.length-1),i=min(Y.length-2,floor(s)),f=s-i,y=Y[i][0]+(Y[i+1][0]-Y[i][0])*f,z=Y[i][1]+(Y[i+1][1]-Y[i][1])*f,k=sin(v*PI*3+u*2)*.012;
@@ -865,13 +873,20 @@ function stepJob(dt,inp,used){const p=player,j=p.job;if(!j)return;j.t+=dt;const 
 
 // ---------- every frame ----------
 const busy=()=>!!(window.Sign13&&!testing&&window.Sign13.busy);
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
 function update(dt){clock+=dt;const p=player;
  // a text box, the phone or a fade is up: everyone holds still, but goes on breathing
  if(busy()||MODE.held){p.vx=p.vy=0;tap.use=tap.crouch=0;showTip('','');for(const c of chars){const v=c.v;c.v=0;animate(c,dt);c.v=c===player?0:v}MODE.talking&&MODE.talking(dt);easeCam(dt);MODE.hud(dt);return}
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){if(g.f||g.r||g.use||g.crouch||g.lx||g.ly)onPad=true;f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045);if(g.use&&!padWas.use)tap.use=1;if(g.crouch&&!padWas.crouch)tap.crouch=1}padWas=g||{};
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'){f=r=0;tap.use=tap.crouch=0}
+ {const held=run;run=gaitRun(held);if(p.crouch&&!held)run=false}if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'){f=r=0;tap.use=tap.crouch=0}
  // C toggles the crouch; running stands him up; E uses the spot in reach
  const inp=min(1,hypot(f,r)),near=p.job||state!=='play'?null:nearSpot(p),used=tap.use||tap.crouch;
  if(!p.job){if(tap.crouch)p.crouch=!p.crouch;if(run&&inp)p.crouch=false;if(tap.use&&near){if(near.seat)startHide(near);else near.on(near)}}
@@ -910,7 +925,7 @@ function camera(){if(free)return free;const {t,d,dist:far}=camTarget(),dist=min(
 function draw(){const w=cv.clientWidth*min(devicePixelRatio||1,2)|0,hh=cv.clientHeight*min(devicePixelRatio||1,2)|0;if(testing){cv.width=1280;cv.height=720}else if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.02,.02,.03,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  const c=camera(),view=look(c.eye,c.at),vp=mmul(persp(c.fov,cv.width/cv.height,.2,90),view);
- const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);const day=MODE&&MODE.day?1:0,dusk=MODE&&MODE.dusk?1:0;lamps.forEach((l,i)=>{const k=day?l.c===COOL?3:.6:1;L.set([...l.p,k*l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))],i*4);LC.set(day&&l.c===COOL?[1,.92,.78]:l.c,i*3)});
+ const L=new Float32Array(NL*4),LC=new Float32Array(NL*3);const day=MODE&&MODE.day?(ONPAGE&&ENV.dayK!=null?ENV.dayK:1):0,dusk=MODE&&MODE.dusk?1:0;lamps.forEach((l,i)=>{const k=1+((l.c===COOL?3:.6)-1)*day;L.set([...l.p,k*l.i*(1+l.fl*(sin(clock*7+i*2.1)+.6*sin(clock*17.3+i)))],i*4);LC.set(day>.5&&l.c===COOL?[1,.92,.78]:l.c,i*3)});   // visual-places (24 Dec): day 0..1 by the clock in the afternoon modes (ENV.dayK, ../opening/evening.js); 1 as before when nobody sets it
  const CHv=new Float32Array(NC*4);chars.forEach((k,i)=>{const s=k.clip==='sit',b=s?.3:0;CHv.set([k.x-sin(k.h)*b,k.y-cos(k.h)*b,k.z,s?1.36:1.84],i*4)});
  const common=(pr,me=-1)=>{gl.useProgram(pr.p);gl.uniform4fv(pr.u.CH,CHv);gl.uniform1i(pr.u.me,me);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D_ARRAY,shTex);gl.uniform1i(pr.u.shm,4);gl.activeTexture(gl.TEXTURE0);gl.uniformMatrix4fv(pr.u.vp,false,vp);gl.uniform3fv(pr.u.eye,c.eye);gl.uniform4fv(pr.u.L,L);gl.uniform3fv(pr.u.LC,LC)};
  // nearest surfaces first, without colour; then only those are shaded

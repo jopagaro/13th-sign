@@ -1,0 +1,696 @@
+{
+ "meta": {
+  "title": "The weekend game: words on the screen that nobody says",
+  "how_to_play": [
+   "Prompts, HUD lines, locked doors, phone screens, the English game's sentences and Ashby's notebook. Read by the engines through Sign13Data.playWords."
+  ]
+ },
+ "prompts": {
+  "turnIn": "Turn in (lights out at ten)",
+  "letTimePass": "Let the afternoon go",
+  "letEveningPass": "Let the evening go",
+  "notNow": "Not now. Caldwell's on the stairs.",
+  "notNowRook": "Not now. Miss Rook's in the hall.",
+  "freeUntil": "Free until {time}",
+  "orEnd": "or: {place}",
+  "classStart": "Sit down · {class}",
+  "extraCredit": "Extra credit · {class}",
+  "leaveClass": "Esc · leave (no medal)",
+  "squareUp": "Q · square up",
+  "humiliate": "E · {move}",
+  "placeKit": "E · {kit}",
+  "take": "E · take {thing}",
+  "photo": "E · take the picture",
+  "style": "Arrived in style",
+  "styleBad": "Arrived",
+  "demerit": "Demerit",
+  "demerits": "Demerits: {n}",
+  "medal": {
+   "bronze": "Bronze",
+   "silver": "Silver",
+   "gold": "Gold"
+  }
+ },
+ "humiliations": {
+  "wedgie": "Wedgie",
+  "hedge": "Into the hedge",
+  "pond": "Into the pond",
+  "noogie": "Noogie"
+ },
+ "locked": {
+  "library": "Locked. It's a library, not a hotel.",
+  "library_sat": "Saturday. Out.",
+  "room12": "Locked. Miss Sinclair has gone home, in a much better car.",
+  "room10": "Locked. It smells faintly of eyebrows.",
+  "longroom": "Locked. The honor boards are sleeping.",
+  "carrow": "Carrow House. Regents only, it says, in nobody's handwriting.",
+  "carrow_dusk": "Locked. Somebody upstairs is admiring himself.",
+  "pembroke": "Pembroke's office. The door says HEADMASTER. So does the silence.",
+  "masters": "Masters' common room. Laughter, then none.",
+  "athletic": "Locked. The trophies can't be trusted alone.",
+  "main_front": "Locked. Use the quad door. Everybody does.",
+  "whitcombe": "Whitcombe House. Not for you. Not at this hour.",
+  "northhall_dusk": "Mrs. Caldwell is at the door with a card. Go in when you're ready.",
+  "prep_room": "Mr. Thackeray's prep room. The key is somewhere.",
+  "lodge": "The Lodge. Mr. Dobbs is reading."
+ },
+ "periods": [
+  [
+   "15:30",
+   "15:45",
+   "Break"
+  ],
+  [
+   "15:45",
+   "16:30",
+   "Chemistry · Room 10"
+  ],
+  [
+   "16:30",
+   "17:15",
+   "Art · the Long Room"
+  ],
+  [
+   "17:15",
+   "18:00",
+   "Games · the gym"
+  ],
+  [
+   "18:00",
+   "18:45",
+   "Dinner · the Great Hall"
+  ],
+  [
+   "18:45",
+   "19:30",
+   "Free"
+  ],
+  [
+   "19:30",
+   "21:00",
+   "Prep · the Long Room"
+  ],
+  [
+   "21:00",
+   "21:30",
+   "Free"
+  ],
+  [
+   "21:30",
+   "22:00",
+   "House time"
+  ],
+  [
+   "22:00",
+   "22:30",
+   "Lights out"
+  ]
+ ],
+ "phone": {
+  "menu": [
+   "Messages",
+   "Contacts",
+   "Camera",
+   "My Pictures",
+   "Map",
+   "Go to",
+   "The Book",
+   "Pockets",
+   "Favors",
+   "Marks",
+   "Records",
+   "Save game"
+  ],
+  "camera": "Camera",
+  "saved": "Saved to My Pictures",
+  "file": "PIC{n:04}.JPG",
+  "pictures": "My Pictures",
+  "picturesCount": "{n} of 12",
+  "map": "Map",
+  "mapTitle": "PORT AURELIA AND THE NORTH BAY · 1998",
+  "directions": "Directions to: {place}",
+  "directionsTime": "Total Est. Time: {min} minutes",
+  "book": "The Book",
+  "bookRow": "{name} · {won}-{lost} · rematch",
+  "bookBlank": "—",
+  "pockets": "Pockets",
+  "pocketsEmpty": "Lint. A Summit Gas receipt.",
+  "records": "Records",
+  "recordsRows": [
+   "Cash",
+   "Demerits",
+   "Races",
+   "Medals",
+   "The Book",
+   "Marks",
+   "Pictures",
+   "Favors"
+  ],
+  "freeNote": "Free until {time}"
+ },
+ "repTiers": {
+  "crew": [
+   "That guy",
+   "Theo's roommate",
+   "The new one",
+   "Ours",
+   "One of us",
+   "The one with the 911"
+  ],
+  "carrow": [
+   "A problem",
+   "Elliot",
+   "Elliot",
+   "Elliot, actually",
+   "Ophiuchus",
+   "Eli"
+  ],
+  "staff": [
+   "Known to us",
+   "Mr. Ophiuchus",
+   "The new boy",
+   "Mr. Ophiuchus",
+   "Promising",
+   "A credit to the house"
+  ],
+  "scholarship": [
+   "One of them",
+   "Another one",
+   "New",
+   "All right",
+   "Decent",
+   "Not like them"
+  ],
+  "riders": [
+   "Car guy",
+   "Aria's",
+   "Who?",
+   "Gemma's friend",
+   "Rides",
+   "Family"
+  ],
+  "altair": [
+   "Whose is he?",
+   "The tape deck",
+   "Vera's",
+   "Aria's",
+   "Fun",
+   "One of ours"
+  ]
+ },
+ "repNames": {
+  "crew": "The crew",
+  "carrow": "Carrow",
+  "staff": "Staff",
+  "scholarship": "Scholarship",
+  "riders": "Riders",
+  "altair": "Altair"
+ },
+ "kits": {
+  "owner": "One careful owner (card)",
+  "stink": "Stink bomb",
+  "itch": "Itching powder",
+  "cushion": "Whoopee cushion",
+  "alarm": "A lean on the car",
+  "tapes": "Name tapes and a needle",
+  "board": "Gold paint",
+  "aston": "Sticky notes",
+  "barrow": "Briggs's barrow"
+ },
+ "things": {
+  "notebook": "Ashby's notebook",
+  "keys": "The prefect's keys",
+  "cufflinks": "Cufflinks (not yours)",
+  "cup": "The Regents Cup",
+  "leaper": "A silver cat",
+  "locker": "Locker money",
+  "tart": "Treacle tart",
+  "sterling": "Sterling 2003 (not for drinking)",
+  "portrait": "Fitz, in pencil"
+ },
+ "fitzNotes": "ASK ME ABOUT MY CAR",
+ "ownerCard": "FOR SALE · $400 · one careful owner",
+ "boardBefore": "THE KINGSLEY FAMILY, 1998",
+ "boardAfter": "THE KINGSLEY FAMILY, 1998 (CHECK CLEARED 2001)",
+ "charlieNote": "TO VERAS FRIEND. YOU DONT KNOW ME BUT IM CHARLIE. M3. 207. THE LOUD ONE. ARE YOU FREE SATTURDAY OR EVER. CHARLIE W.",
+ "noteReply": "which friend",
+ "noteGrade": "C+  Saturday has one T.",
+ "ashbyBook": [
+  "Mon. Fitz: hair. Again.",
+  "Mon. Kingsley said good morning. To me? Check.",
+  "Tues. Brooks: a laugh, late.",
+  "Tues. Whitmore: language, in the lobby, at volume.",
+  "Wed. Ophiuchus. New. With the DMV.",
+  "Wed. Kingsley: nothing. Kingsley is always nothing. Admirable.",
+  "Thurs. Park: wet.",
+  "Fri. Ophiuchus: fisticuffs?",
+  "Fri. Kingsley looked at me in the lobby. Possibly at the mirror."
+ ],
+ "play-english": {
+  "word": [
+   {
+    "text": "Most people think they choose. Mostly they ___ themselves.",
+    "right": "repeat",
+    "pompous": "replicate",
+    "wrong": "repeal",
+    "charlie": "text",
+    "yes": "Good.",
+    "pompous_note": "Too many letters.",
+    "no": "That's Congress.",
+    "charlie_note": "That's Mr. Whitmore's."
+   },
+   {
+    "text": "A man drives the way he ___.",
+    "right": "is",
+    "pompous": "comports himself",
+    "wrong": "isn't",
+    "charlie": "parks",
+    "yes": "Yes.",
+    "pompous_note": "Nobody comports.",
+    "no": "Then how does he drive?",
+    "charlie_note": "Is that Charlie again?"
+   },
+   {
+    "text": "Character is what you do when nobody is ___.",
+    "right": "watching",
+    "pompous": "observing one's conduct",
+    "wrong": "washing",
+    "charlie": "texting back",
+    "yes": "Yes.",
+    "pompous_note": "Somebody's being paid by the word.",
+    "no": "No.",
+    "charlie_note": "Ah."
+   },
+   {
+    "text": "Destiny sounds bigger than it is. Usually it's a ___.",
+    "right": "habit",
+    "pompous": "predilection",
+    "wrong": "rabbit",
+    "charlie": "girl",
+    "yes": "Good.",
+    "pompous_note": "Show-off.",
+    "no": "Mr. Ophiuchus.",
+    "charlie_note": "Mr. Whitmore's essay. Not yours."
+   },
+   {
+    "text": "The rich call it destiny. Everyone else calls it ___.",
+    "right": "money",
+    "pompous": "pecuniary advantage",
+    "wrong": "Monday",
+    "charlie": "Tripp",
+    "yes": "Careful. Good.",
+    "pompous_note": "Say money. It's shorter and ruder.",
+    "no": "No.",
+    "charlie_note": "Not in writing."
+   },
+   {
+    "text": "His father had the same temper and a bigger ___.",
+    "right": "boat",
+    "pompous": "maritime vessel",
+    "wrong": "goat",
+    "charlie": "girlfriend",
+    "yes": "Yes. That's the essay, really.",
+    "pompous_note": "It's a boat. Let it be a boat.",
+    "no": "Perhaps at a different school.",
+    "charlie_note": "Mr. Whitmore."
+   }
+  ],
+  "cut": [
+   {
+    "text": "I actually think character is destiny.",
+    "dead": 1,
+    "yes": "'Actually' is a boy clearing his throat."
+   },
+   {
+    "text": "It is really a question of habit.",
+    "dead": 2,
+    "yes": "Shorter."
+   },
+   {
+    "text": "Honestly, nobody is surprised by themselves.",
+    "dead": 0,
+    "yes": "Never tell me you're being honest. It worries me."
+   },
+   {
+    "text": "Destiny is basically a habit with a budget.",
+    "dead": 2,
+    "yes": "Good. Now it sounds like you meant it."
+   }
+  ],
+  "line": [
+   {
+    "text": "Most people think they choose. Mostly they repeat themselves.",
+    "options": [
+     "Destiny is a big word for a small thing we keep doing.",
+     "In conclusion, character is destiny, as this essay has shown.",
+     "Character is destiny, until somebody changes lanes."
+    ],
+    "yes": "Yes. Stop there.",
+    "no": "Not that. You're showing me your car."
+   },
+   {
+    "text": "Now the first sentence, since you know the last.",
+    "options": [
+     "Nobody I know has ever surprised themselves.",
+     "Since the dawn of time, man has asked whether character is destiny.",
+     "Is character destiny? Let's find out!"
+    ],
+    "yes": "Good. Now it's yours.",
+    "no": "No. The dawn of time had other things on."
+   },
+   {
+    "text": "The rich call it destiny. Everyone else calls it money.",
+    "options": [
+     "Either way, somebody else is paying.",
+     "This raises important questions about fate in our modern society.",
+     "Money can't buy character, but it can lease one."
+    ],
+    "yes": "Short. Good.",
+    "no": "Shorter, Mr. Ophiuchus."
+   }
+  ],
+  "ask": [
+   "Not that one.",
+   "Two of those are words.",
+   "That one's Mr. Whitmore's.",
+   "The shortest one that's true."
+  ],
+  "late": [
+   "I'll choose, then. As usual.",
+   "Time. I'll take that as a no."
+  ]
+ },
+ "play-chem": {
+  "clear": "Still clear. You stopped at the interesting part.",
+  "faint": "Palest pink. That's the whole subject.",
+  "pink": "Pink. Keen.",
+  "loud": "That's not pale. That's a sweater.",
+  "magenta": "Magenta. Festive. Mr. Thackeray writes something down.",
+  "flame": {
+   "copper": "Copper. Green, like money nobody here has to think about.",
+   "sodium": "Sodium. Orange. Every streetlight in the world.",
+   "lithium": "Lithium. Crimson. Like a Regent's ears.",
+   "potassium": "Potassium. Lilac. Nobody gets potassium."
+  },
+  "flameNo": "No. That was ",
+  "flameLate": "Mr. Thackeray names it himself. It hurts him.",
+  "theo": [
+   "Put a bit more of the white one in. For science.",
+   "Hold the loop in longer. It goes a color they haven't named yet.",
+   "Last one. Both beakers at once. Trust me."
+  ],
+  "refuse": [
+   "You don't. Theo looks disappointed in you, briefly.",
+   "You keep the loop where it is. Theo writes 'coward' on his notes, neatly.",
+   "You don't. Theo does nothing either, which is new."
+  ],
+  "along": [
+   "A foam climbs out of the beaker and makes for Ashby. MR. THACKERAY: \"The foam is leaving, Mr. Ophiuchus.\"",
+   "The flame goes a color. Mr. Thackeray looks at it the way he looks at most things.",
+   "The foam reaches the floor. Theo slides a film canister into your blazer pocket."
+  ],
+  "ignore": "You let it pass. Theo does it himself, smaller."
+ },
+ "play-art": {
+  "laughs": [
+   "Charlie laughs. Fitz turns to look.",
+   "Somebody laughs at the back. Fitz moves his chin.",
+   "Bram laughs behind his camera. Fitz adjusts."
+  ],
+  "notes": {
+   "pomegranate": {
+    "good": "MR. FENNIMORE: \"A pomegranate. Unmistakably.\"",
+    "ok": "Mr. Fennimore says it is \"a fruit\", generously.",
+    "bad": "Mr. Fennimore asks what it was before."
+   },
+   "founder": {
+    "good": "The founder looks as disappointed as he does in bronze.",
+    "ok": "Mr. Briggs says it's a good likeness of somebody.",
+    "bad": "Mr. Fennimore calls the founder \"brave\"."
+   },
+   "fitz": {
+    "good": "Fitz looks at it for a long time. \"It's flattering.\" \"It's accurate.\" \"That's what I said.\"",
+    "ok": "Fitz says the nose is wrong. The nose is right.",
+    "bad": "Fitz says it looks like Brooks. Brooks agrees."
+   }
+  }
+ },
+ "play-garage-open": "Prices are on the board. They don't go down for good manners or up for bad ones.",
+ "play-garage-buy": [
+  "Done by two.",
+  "On. Drive it like it cost you something.",
+  "Fitted. The receipt's the only thing in here that's gold.",
+  "Done. Go be quick somewhere that isn't my door.",
+  "On. You can stop standing like that.",
+  "Fitted. I'd say thank you, but you paid me."
+ ],
+ "play-garage-fit": "Swapped. No charge. Don't make it a hobby.",
+ "play-garage-broke": "That's more than you've got. I counted while you were deciding.",
+ "play-garage-owned": "It's already on. You're looking at it.",
+ "play-garage-paint": "It's red. It stays red. People ask. I tell them no.",
+ "play-garage-buy-tyres-s1": "Road tires. It'll go where you point it now. Mostly.",
+ "play-garage-buy-tyres-s2": "Track tires. Warm them up before you show off. Nobody does.",
+ "play-garage-buy-tyres-s3": "Semi-slicks. If it rains, call somebody else.",
+ "play-garage-buy-brakes-s1": "Pads and lines. You'll stop where you meant to. That'll be new.",
+ "play-garage-buy-brakes-s2": "Drilled discs. They look fast parked. They're also good, which is rarer.",
+ "play-garage-buy-brakes-s3": "Six pistons a corner. Brake later. Not much later.",
+ "play-garage-buy-gearing-short": "Short gears. Busy off every corner. You'll love it. Your neighbors won't.",
+ "play-garage-buy-gearing-long": "Long gears. More at the top. Most people never get there.",
+ "play-garage-buy-suspension-s1": "Springs. It sits down and turns in. Slow for the speed bumps at your school.",
+ "play-garage-buy-suspension-s2": "Coilovers. It's lower now. So is your opinion of gravel.",
+ "play-garage-buy-suspension-s3": "Coilovers and bars. It'll corner flat and tell you about every pebble.",
+ "play-garage-buy-wheels-classic": "The five-petal ones. Somebody's grandfather will nod at you.",
+ "play-garage-buy-wheels-black": "Black. Hides brake dust. Hides most things.",
+ "play-garage-buy-wheels-gold": "Gold. I fitted them. I'm not proud. I took the money.",
+ "play-garage-buy-paint-silver": "Silver. Very sensible. You'll never find it in a parking lot again.",
+ "play-garage-buy-paint-black": "Black. Wash it on Tuesday. It's dirty by Wednesday.",
+ "play-garage-buy-paint-blue": "Midnight blue. They'll say it's black. You'll correct them. Everyone will hate that.",
+ "play-garage-buy-paint-green": "Green. Somebody will ask if it's English. Let them.",
+ "play-garage-buy-plates-newboy": "NEWBOY. The man at the DMV smiled. First time since the eighties.",
+ "play-garage-buy-plates-room207": "RM 207. So the police know where to bring you.",
+ "play-garage-buy-plates-keepup": "KEEP UP. Somebody's going to take that personally.",
+ "play-garage-buy-plates-thirteen": "OLD MNY. On a plate. Which is how they'll know it isn't.",
+ "play-garage-buy-tapes-came": "It came with the car. So did the smell.",
+ "play-garage-buy-tapes-night": "Eight dollars. Best money you'll spend in here.",
+ "play-garage-buy-tapes-fast": "Somebody's brother. I knew him. He was slower than this tape.",
+ "play-garage-buy-tapes-jungle": "I was at that party. Side B is me asking for my jacket.",
+ "play-garage-buy-tapes-lounge": "That DJ owes me forty dollars. Play it loud so he hears.",
+ "play-garage-buy-tapes-house": "Coast road music. Drive it at night, windows down, don't sing.",
+ "play-garage-buy-tapes-dorm": "Theo's. He's called twice.",
+ "play-garage-items": {
+  "tyres": {
+   "name": "Tires",
+   "items": {
+    "stock": {
+     "name": "Stock tires",
+     "note": "What it came on. Fine for church."
+    },
+    "s1": {
+     "name": "Road-sport tires",
+     "note": "Softer. Holds a corner like it means it."
+    },
+    "s2": {
+     "name": "Track-day tires",
+     "note": "Grip like an argument."
+    },
+    "s3": {
+     "name": "Semi-slicks",
+     "note": "Street legal, in the sense that nobody's checked."
+    }
+   }
+  },
+  "brakes": {
+   "items": {
+    "stock": {
+     "note": "They stop it. Eventually."
+    },
+    "s1": {
+     "note": "Stops shorter. Feels like you meant it."
+    },
+    "s2": {
+     "note": "Brake later. Look good doing it."
+    },
+    "s3": {
+     "note": "Six pistons a corner. Overkill is a kind of manners."
+    }
+   }
+  },
+  "gearing": {
+   "items": {
+    "stock": {
+     "note": "Porsche thought about it. Longer than you have."
+    },
+    "short": {
+     "note": "Quick off every corner, out of breath at the top."
+    },
+    "long": {
+     "note": "More at the top. You have to get there first."
+    }
+   }
+  },
+  "suspension": {
+   "items": {
+    "stock": {
+     "note": "Comfortable. For a 911."
+    },
+    "s1": {
+     "note": "Turns in quicker. Sits a finger lower."
+    },
+    "s2": {
+     "note": "Lower, and it means it."
+    },
+    "s3": {
+     "note": "Flat through anything. Feels everything."
+    }
+   }
+  },
+  "wheels": {
+   "items": {
+    "stock": {
+     "note": "Silver. Correct. Boring is a kind of correct."
+    },
+    "classic": {
+     "note": "Five petals, like the old ones. Uncles notice."
+    },
+    "black": {
+     "note": "For people who park in the shade."
+    },
+    "gold": {
+     "note": "Somebody will say something. It'll be true."
+    }
+   }
+  },
+  "paint": {
+   "items": {
+    "silver": {
+     "note": "Every orthodontist in the North Bay."
+    },
+    "black": {
+     "note": "Shows every fingerprint. Usually the valet's."
+    }
+   }
+  },
+  "plates": {
+   "items": {
+    "stock": {
+     "note": "Issued by the state. Says nothing, which is a talent."
+    },
+    "newboy": {
+     "note": "Forty-five dollars to tell people what they already know."
+    },
+    "room207": {
+     "note": "In case he forgets where he lives."
+    },
+    "keepup": {
+     "note": "Vera will see it. Vera will say nothing."
+    },
+    "thirteen": {
+     "name": "OLD MNY",
+     "plate": "OLD MNY",
+     "note": "It isn't. Everyone can tell. That's the joke, and it's on you."
+    }
+   }
+  },
+  "tapes": {
+   "items": {
+    "came": {
+     "name": "No label (came with the car)",
+     "note": "Nobody knows who's singing. Nobody has asked."
+    },
+    "night": {
+     "name": "NIGHT DRIVE — DON'T TAPE OVER",
+     "note": "Silver pen on the spine. Rain on side A, on purpose."
+    },
+    "fast": {
+     "name": "FAST!!! (side B faster)",
+     "note": "Somebody's older brother made it. He peaked."
+    },
+    "jungle": {
+     "name": "jungle / siberia / 4am",
+     "note": "Recorded at a party. You can hear the party. Somebody loses a shoe."
+    },
+    "lounge": {
+     "name": "ALTAIR off the radio (fri)",
+     "note": "The DJ talks over the end of every song. He sounds expensive."
+    },
+    "house": {
+     "name": "coast rd — 122",
+     "note": "For the coast road. Tested on the coast road."
+    },
+    "dorm": {
+     "name": "RAIN for sleeping — THEO'S, GIVE IT BACK",
+     "note": "His name is on it three times, in two colors of pen."
+    }
+   }
+  }
+ },
+ "play-phone13": {
+  "notHere": "Ansel says later.",
+  "menu": "From the race menu.",
+  "free": "When you're free.",
+  "busy": "Finish this first.",
+  "outside": "Ansel's on the quad.",
+  "spots": {
+   "tower": {
+    "label": "Photograph the clock tower",
+    "line": "Half past three. The only time anyone here is free."
+   },
+   "m6-card": {
+    "label": "Photograph the M6",
+    "line": "FOR SALE. One careful owner. Tripp will never know who."
+   },
+   "vii-pane": {
+    "label": "Photograph the quad through the VII",
+    "line": "The quad, upside down in old glass."
+   },
+   "altair-doors": {
+    "label": "Photograph Altair's doors",
+    "line": "Black doors, no name. If you need the name, you're not going in."
+   },
+   "long-pier": {
+    "label": "Photograph the city",
+    "line": "The city, all lit up, and none of it is yours."
+   },
+   "siberia-bikes": {
+    "label": "Photograph the bikes",
+    "line": "Somebody's going to ask you to delete that."
+   },
+   "ascension": {
+    "label": "Photograph the bridge",
+    "line": "Postcard. You'd send it if you knew anyone poor."
+   },
+   "lighthouse": {
+    "label": "Photograph the house from the top",
+    "line": "With the house in it. Coralie's mother will cry, then crop."
+   },
+   "vines": {
+    "label": "Photograph the vines",
+    "line": "Grapes in rows, like a seating plan."
+   },
+   "beaumont": {
+    "label": "Photograph No. 13",
+    "line": "Every window lit. Somebody's paying for that."
+   },
+   "lift": {
+    "label": "Photograph the 911 on the lift",
+    "line": "Naomi says don't put her in it. She's in it."
+   },
+   "cove": {
+    "label": "Photograph the cove",
+    "line": "The Crab Pot's sign. The only honest thing on the coast."
+   }
+  }
+ },
+ "play-dodge": {
+  "tired": "Brooks has his hands on his knees. \"Tactical,\" he tells his knees.",
+  "roundWon": "North Hall takes the round. TRIPP: \"Under protest.\" COACH DONNELLY: \"There's no protest.\" TRIPP: \"Then under my breath.\"",
+  "roundLost": "Carrow takes the round. Tripp signals it to the balcony. Nobody is on the balcony.",
+  "tie": "TRIPP: \"Tie goes to Carrow. It's in the charter.\" COACH DONNELLY: \"It isn't.\" TRIPP: \"It's implied.\"",
+  "caught": "Caught. One of ours comes back off the bench, already explaining.",
+  "caughtBrooks": "Caught. Brooks looks at his hands like they went behind his back.",
+  "eliCaught": "Hollis catches it and is more surprised than anyone. Eli walks to the bench.",
+  "eliOut": "Hit. TRIPP: \"Out, Elliot. Beautiful. I'd have it framed.\" Eli walks to the bench.",
+  "foul": "Head. COACH DONNELLY: \"Thrower's out!\" TRIPP: \"He leaned into it.\" The hit boy lies down, on principle.",
+  "trippNo": "TRIPP: \"Shoulder. Doesn't count.\" COACH DONNELLY: \"It counts, Kingsley.\" It counts."
+ }
+}

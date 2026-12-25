@@ -32,6 +32,14 @@ const STORY=(()=>{
  return {S,step:step.id}})();
 // what is happening: walk (the square), speech, getin, scarf, race, home (to the kerb), after (on foot outside Altair), done
 const W={ph:STORY?'none':'race',t:0,talking:false,busy:false,said:{},prompt:'',act:null,beat:'',camA:0,blend:1,got:0,goal:''};
+// skip-race (24 Dec): the scenes ESC skips (../../racekit/main.js cutKind): every scripted beat on the square (W.busy: the texts and the keys, Aria,
+// the speech, into the cars, the scarf), and after the line the parking at the kerb, getting out, Leo's talk, Aria and Coralie going in. Walking
+// about is the player's. There is no fly-by here (the scarf starts it)
+window.RACE_CUT=()=>{if(!STORY)return;const p=W.ph;
+ if(p==='race')return undefined;
+ if(p==='home')return true;
+ if(p==='walk'||p==='after')return !!W.busy||W.beat==='alone';
+ return false};
 const byName=n=>({ELI:W.eli,ARIA:W.aria,LEONARDO:W.leo,BIANCA:W.bianca,GEMMA:W.gemma,CORALIE:W.coralie,GRANT:W.grant,ALEXANDER:W.alexander,SCARLETT:W.scarlett})[n];
 const NONE={I:{neck:[0,0,0]}};let ELIWHEEL=null;
 const wait=ms=>new Promise(res=>STORY?STORY.S.after(ms,res):setTimeout(res,ms));
@@ -67,7 +75,7 @@ function cast(){
 // motion-player: ../shared/walker.js (a real speed, the run clip when he runs, the stride finished on a stop, eased and stepped turns)
 function walk(h){
  const p=W.eli,a=action;W.run=!!a.boost;
- return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!!a.boost,hold:W.talking||W.busy})}
+ return eliWalk(p,h,{f:(+a.gas||0)-(+a.brake||0),sd:(+a.right||0)-(+a.left||0),camA:W.camA,run:!a.boost,hold:W.talking||W.busy})}
 function offer(){
  const e=W.eli;W.prompt='';W.act=null;if(W.talking||W.busy||e.hide)return;
  const say=(t,fn)=>{W.prompt=t;W.act=fn};
@@ -206,7 +214,7 @@ function pacing(r,h){
   if(d.name==='Leo'&&r.s>finish-1300)T=min(T,base*.93);                     // but Leonardo, waving at the pavements: a clean drive catches him
   if(r.clock<2.5)T=max(T,base*.6);
   // round the island: slow, and slowing in good time before it
-  const toI=LN.a+2-o.s;if(o.s<LN.b-6&&o.s>LN.a-400){const lim=o.s>LN.a-4?(o.k==='bike'?10.5:9.5):sqrt(10.2**2+2*(o.k==='bike'?8:9)*max(0,toI));T=min(T,lim)}
+  const toI=LN.a+2-o.s;d.cap=undefined;if(o.s<LN.b-6&&o.s>LN.a-400){const lim=o.s>LN.a-4?(o.k==='bike'?10.5:9.5):sqrt(10.2**2+2*(o.k==='bike'?8:9)*max(0,toI));T=min(T,lim)}   // racing: the fair AI takes the island on its own grip, as the player's car does (no d.cap)
   d.pace=max(.15,(T+corner-rb)/51)}}
 // Alexander takes the wrong turn: straight on at the corner, out of sight, and back in from a side street a few blocks on
 function alexander(r,h){const o=r.o.find(o=>o.d.name==='Alexander');if(!o)return;const A=o.alex=o.alex||{};
@@ -215,7 +223,9 @@ function alexander(r,h){const o=r.o.find(o=>o.d.name==='Alexander');if(!o)return
   if(A.t<3){const q=lProject(A.p,o.s);o.s=q.s;o.x=q.x;o.y=wrapA(A.h-heading(q.s));o.v=A.v}else{o.s=-1e4;o.x=0;o.v=0}
   // back: from the side street on the right, once at least two are still to come by it
   const behind=[r,...r.o].filter(q=>q!==o&&q.s<ALEX.back-25).length;
-  if(A.t>3&&behind>=2&&[r,...r.o].some(q=>q!==o&&q.s>ALEX.back-120&&q.s<ALEX.back-40)){A.back=1;A.in=0;o.s=ALEX.back-2;o.x=16;o.v=13;o.y=-1.2}}
+  // racing: in a race he is back no sooner than the side streets take him (a fifth longer than the road he left, at his speed), when the road there is clear
+  const fair=typeof AIK==='object'&&AIK.on(),due=fair&&A.t>(ALEX.back-ALEX.from)*1.2/max(20,A.v)&&![r,...r.o].some(q=>q!==o&&abs(q.s-ALEX.back)<30);
+  if(A.t>3&&(fair?due:behind>=2&&[r,...r.o].some(q=>q!==o&&q.s>ALEX.back-120&&q.s<ALEX.back-40))){A.back=1;A.in=0;o.s=ALEX.back-2;o.x=16;o.v=13;o.y=-1.2}}
  if(A.back&&o.away){A.in+=h;const q=sm(0,2.4,A.in);o.x=mix(16,2,q);o.y=-1.2*(1-q);o.v=min(30,o.v+h*5);o.s+=o.v*h*mix(.25,1,q);if(A.in>2.4){o.away=0;o.y=0}}}
 // a world point to Leo's metres
 function lProject(p,s){const was=KU;KU=0;for(let i=0;i<4;i++){const o=at(s),h=heading(s);s+=(p[0]-o[0])*sin(h)+(p[1]-o[1])*cos(h)}const o=at(s),h=heading(s),x=(p[0]-o[0])*cos(h)-(p[1]-o[1])*sin(h);KU=was;return {s,x}}
@@ -391,6 +401,9 @@ function hooks(){
   else if(ph==='walk'||ph==='after')v=walkCam();
   else if(ph==='home')v=homeCam(args);
   else if(ph==='race'&&r.clock<2.6&&W.camFrom)v=arcMix(W.camFrom,{pos:args[0],look:args[1],f:args[2]},sm(.2,2.6,r.clock));
+  // transitions (SA10): Scorpio's page ends on the square (../shared/squarecam.js); this page opens on that same picture, an hour later, holds it a
+  // moment under the card, and comes round to Eli, wherever the walking or talking camera is by then
+  if(v&&W.open!=null&&ph==='walk'&&typeof SQUARECAM==='function'){const J=STORY&&STORY.S.join;if(J&&J.arriving&&!J.released)W.open=W.t;const q=sm(.8,3.6,W.t-W.open),c=SQUARECAM(),K=p=>kAt(p[0],p[1],p[2]);if(q<1)v=arcMix({pos:K(c.eye),look:K(c.look),f:c.f},v,q);else W.open=null}
   if(v){if(W.blend<1&&W.camFrom&&ph==='after'){v=arcMix(W.camFrom,v,sm(0,1,W.blend));W.blend=min(1,W.blend+.01)}W.lastCam=v;cam0(v.pos,v.look,v.f,0,.05);return}
   W.lastCam={pos:args[0],look:args[1],f:args[2]};cam0(...args)};
  movie=t=>{};
@@ -445,7 +458,7 @@ function eliClip(p,h){const I=RIDER.who[p.model].I;npcLegs(p,h,I,p.talk&&I.clips
 // ----- where each step begins -----
 function begin(id){
  const S=STORY&&STORY.S;W.t=0;cast();fanCars();blocks();
- if(id==='leo-plaza'){W.ph='walk';RIDER.who.eli=NONE;W.camA=0;hold(r);RDOOR.L=RDOOR.toL=0;
+ if(id==='leo-plaza'){W.ph='walk';RIDER.who.eli=NONE;W.camA=0;hold(r);RDOOR.L=RDOOR.toL=0;W.open=W.t;W.bars=32/34;   // transitions (SA10): the first picture is the square (camera below), under Scorpio's bars
   // Bianca has driven the Porsche over from Orpheus (Scorpio ends with Eli off his black F4, here in the square): she gives him its keys, and he races in it
   // First the boys' texts from 11:20 (writing/saturday: boys-tonight) catch up with him, the helmet off; he may walk about and read them (the phone is on
   // until everyone goes to the cars)
@@ -514,8 +527,8 @@ function homeCam(args){
 // ----- over the picture off the road: what E does, the bars while somebody speaks, the time when it moves on -----
 function hud2(t){
  const box=document.querySelector('.s13');if(box)box.classList.toggle('walking',(W.ph==='walk'||W.ph==='after')&&!W.cine);
- const bars=W.talking||W.cine||W.ph==='home'?1:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
+ const bars=W.talking||W.cine||W.ph==='home'?1:W.open!=null&&W.t-W.open<1.3?32/34:0;W.bars=ease(W.bars||0,bars,4,1/60);const b=round(34*W.bars);if(b>0){fill(0,0,1280,b,'#020204');fill(0,720-b,1280,b,'#020204')}
  if(W.prompt&&!W.talking){ctx.save();ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('E',592,646,'bold 18px Arial',gold,'center');txt(W.prompt.toUpperCase(),612,646,'700 17px Arial',pearl,'left',2);ctx.restore()}
- if(W.ph==='walk'&&W.t<8&&!W.talking&&W.beat==='aria'){ctx.save();ctx.globalAlpha=sm(1,2,W.t)*(1-sm(6.5,8,W.t));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   WALK        SHIFT   RUN        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
+ if(W.ph==='walk'&&W.t<8&&!W.talking&&W.beat==='aria'){ctx.save();ctx.globalAlpha=sm(1,2,W.t)*(1-sm(6.5,8,W.t));ctx.shadowColor='#000c';ctx.shadowBlur=8;txt('WASD / ARROWS   MOVE        SHIFT   WALK        E   TALK',640,690,'bold 13px Arial',pearl,'center',2);ctx.restore()}
  if(W.label){const q=W.t-W.label.t0,f=sm(0,.8,q)*(1-sm(3.4,4.4,q));if(f>0){ctx.save();ctx.globalAlpha=f;ctx.shadowColor='#0008';ctx.shadowBlur=10;txt(W.label.sub,64,640,'bold 14px Arial','#fff3d6','left',3);ctx.restore()}}
  if(W.ph==='home')captions(r)}

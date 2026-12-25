@@ -37,10 +37,22 @@ async function talk(id,list,o={}){gather(list,o.shot);await converse(id,o);if(!o
 function showTip(t){if(t===tip)return;tip=t;const el=$('tip');el.textContent=t;el.style.opacity=t?1:0}
 const near=(a,b,r)=>a&&!a.off&&hypot(a.x-b.x,a.y-b.y)<r&&abs((a.z||0)-(b.z||0))<1.2;
 const said=id=>S.flag('dlg.'+id);
-function walkTo(x,y,done,left=8){sim={f:0,r:0,run:0,to:[x,y],done,left}}
+function walkTo(x,y,done,left=8){if(skipping()){sim=null;snapTo(x,y);if(done)done();return}sim={f:0,r:0,run:0,to:[x,y],done,left}}
 // a walk of his own through points, one after the other (the play camera follows him)
 function walkPath(pts,done){const p=pts.slice();const nx=()=>{const q=p.shift();if(!q){done&&done();return}walkTo(q[0],q[1],nx,12)};nx()}
-const wait=s=>new Promise(r=>S.after(s*1000,r));
+const wait=s=>S.cutscene?S.cutscene.wait(s*1000):new Promise(r=>S.after(s*1000,r));   // over at once while a cutscene is skipped
+// skip-onfoot: the stretches he only watches are cutscenes (../systems/sign13.js): one tap of Esc / X goes to where they end. While one is
+// being skipped, walks arrive at once and waits are over at once, so each script runs straight to its own end
+const CUT=(label,skip)=>S.cutscene?S.cutscene.begin({label,skip}):{end(){},skipped:false,guard:p=>p};
+const skipping=()=>!!(S.cutscene&&S.cutscene.skipping);
+function snapTo(x,y){Object.assign(player,{x,y,z:floorZ(x,y),vx:0,vy:0});camX=x;camY=y;camZ=player.z}
+function walkNow(){if(!sim||!sim.to)return;const s=sim;sim=null;snapTo(s.to[0],s.to[1]);if(s.done)s.done()}
+// a car door, skipped: out (standing clear of the door's swing, on their feet) or in (out of sight in the seat), the door shut
+function rideNow(R_){const i=RIDES.indexOf(R_);if(i<0)return;RIDES.splice(i,1);const n=R_.n,c=R_.c,I=R_.I,me=n===player;c.doorTo=0;c.door=0;
+ if(!R_.out){n.off=1;if(!me)n.clip='sit'}
+ else{let k=.65;const inBox=q=>BOXES.some(([x0,y0,x1,y1])=>q[0]>x0&&q[0]<x1&&q[1]>y0&&q[1]<y1);while(k<1.4&&inBox(CARS.pt(c,I.stand[0]-k,I.stand[1])))k+=.05;const q=CARS.pt(c,I.stand[0]-k,I.stand[1]);
+  if(me){Object.assign(player,{h:c.h-PI/2,sitting:false,sitZ:undefined});snapTo(q[0],q[1]);ELI.actor.stand('idle',.01)}else Object.assign(n,{x:q[0],y:q[1],z:floorZ(q[0],q[1]),h:c.h-PI/2,clip:'idle',route:null})}
+ R_.then&&R_.then()}
 const objective=t=>S.mission.objective(t);
 // ---------- pictures ----------
 // over the listener's shoulder at the speaker, from far enough back that the listener's head is at the edge of the picture, not in the middle of it
@@ -130,9 +142,11 @@ function arrive(first){const e=CARS.by.eli,c=CARS.by.marina;
  // the picture the road left: from in front of the two cars, the dome on its rise beyond them
  T.begin({eye:[e.x+2.6,e.y-6.2,1.25],at:[4,-6,2.6],fov:.95});T.look({eye:[e.x+2.6,e.y-6.2,1.25],at:[4,-6,2.6],fov:.95},.01);
  const q=CARS.pt(e,...CARS.INOUT.porsche.stand);place_(q[0],q[1],e.h+PI/2);
+ // skip-onfoot: getting out is a cutscene; skipped, both are out of their cars on their feet, the doors shut, and she sets off up the steps
+ const cs=CUT('arrive',()=>{for(const R_ of RIDES.slice())rideNow(R_)});
  ride(M_,c,true,()=>{M_.h=face(M_.x,M_.y,player.x,player.y)});
- S.after(700,()=>ride(player,e,true,()=>{T.look({eye:[e.x+3.2,e.y+3.6,1.7],at:[e.x-2,e.y-1,1.2],fov:.95},2.2);
-  S.after(1600,()=>{cine=false;T.end(follow);camYaw=face(player.x,player.y,0,0);upTheSteps()})}))}
+ wait(.7).then(()=>{ride(player,e,true,()=>{T.look({eye:[e.x+3.2,e.y+3.6,1.7],at:[e.x-2,e.y-1,1.2],fov:.95},2.2);
+  wait(1.6).then(()=>{cine=false;cs.end();T.end(follow);camYaw=face(player.x,player.y,0,0);upTheSteps()})});if(cs.skipped)for(const R_ of RIDES.slice())rideNow(R_)})}
 // she goes ahead of him: past the cars, up the steps, opens the door, in; she keeps the door for him
 const STEPPTS=()=>{const f=(u,v)=>{const p=pol(STEPR,AD),o=[cos(AD),sin(AD)],t=[-sin(AD),cos(AD)];return [p[0]+o[0]*u+t[0]*v,p[1]+o[1]*u+t[1]*v]};return [f(2.6,0),f(.9,0),f(-.6,0)]};
 function upTheSteps(){objective('Marina \u00b7 the dome');const D=pol(RD+.9,AD),I=pol(RD-.9,AD);
@@ -156,18 +170,21 @@ let CHART_T=0;
 function toTerrace(){const D=pol(RD-.9,AD),O=pol(RD+.9,AD),P=[];for(let a=AD-.25;a>236*D2R;a-=.22)P.push(pol(7.7,a).slice(0,2));
  go(M_,[D,O,...P,MSPOT.slice(0,2)],n=>{n.back=wallH(236*D2R)-.25;n.clip='idle'},{pace:1.0})}
 // the old chart on the wall: optional, his to look at (E)
-async function chart(){cine=true;const m=M_;m.back=face(m.x,m.y,player.x,player.y);const look={eye:pol(RD-1.75,ACHART-.06,1.55),at:pol(RD,ACHART,1.38),fov:.78};
+// skip-onfoot: a cutscene; skipped, the chart has been looked at and talked about
+async function chart(){cine=true;const m=M_;const cs=CUT('chart');m.back=face(m.x,m.y,player.x,player.y);const look={eye:pol(RD-1.75,ACHART-.06,1.55),at:pol(RD,ACHART,1.38),fov:.78};
  T.begin(follow());T.look(look,1.4);await wait(1.6);cine=false;
- gather([m],()=>look);hold=99;await converse('sun-chart',{});hold=0;disperse([0,0]);CHART_T=clock}
+ gather([m],()=>look);hold=99;await converse('sun-chart',{});hold=0;cs.end();disperse([0,0]);CHART_T=clock}
 // 11:35, the terrace: no moon; she points without looking
 let TERRACE_ON=false;
 async function terrace(){TERRACE_ON=true;cine=true;if(SAND){ungrip(SAND);SAND=null}S.time.advanceTo('23:35');
+ // skip-onfoot: the terrace and the half hour at the rail are one cutscene; skipped, it is ten past twelve, the fog up, and the essay comes next
+ const cs=CUT('terrace',()=>{walkNow()});
  walkTo(ESPOT[0],ESPOT[1],()=>{},4);await wait(1.0);sim=null;player.h=wallH(228*D2R);cine=false;PLANE.on=true;PLANE.t=0;
  const pointAt=(dir,el)=>{const a=dir*D2R;return ()=>{const H=headOf(M_);return [M_.x+cos(a)*1.2,M_.y+sin(a)*1.2,H[2]+sin(el*D2R)*1.2-.15]}};
  await talk('sun-terrace',[M_],{stay:1,shot:(s,h)=>overShoulder(s,h),cue(){}}).catch(()=>{});
  ring=null;PLANE.on=false;
  // time goes by at the rail: twenty to twelve to ten past; the sky turns over them, the fog thickens on the sea
- await atTheRail(9,'23:40','00:10',.42);disperse(null,face(player.x,player.y,MSPOT[0],MSPOT[1]));S.goal()}
+ await atTheRail(9,'23:40','00:10',.42);disperse(null,face(player.x,player.y,MSPOT[0],MSPOT[1]));cs.end();S.goal()}
 // her pointing hand, by line: the terrace talk gives the shots and the hand (as cues by line index, the words themselves untouched)
 const TERRACE_LINES={1:{point:[196,-6]},3:{point:[196,-8],look:'west'},7:{point:[110,52],look:'up'},10:{look:'plane'},11:{point:'plane'}};
 function terraceLine(i){const L=TERRACE_LINES[i];if(!L)return false;const m=M_;
@@ -182,27 +199,32 @@ let RAIL=null;
 function atTheRail(secs,from,to,fog){objective('The terrace \u00b7 the sky');return new Promise(res=>{T.begin(follow());T.look(railShot({}),2.4);RAIL={t:0,secs,from:hm(from),to:hm(to),fog0:LIGHT.fog,fog,res,m:-1}})}
 const hm=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
 const hms=t=>{t=((t%1440)+1440)%1440;return String(t/60|0).padStart(2,'0')+':'+String(t%60|0).padStart(2,'0')};
-function railStep(dt){if(!RAIL)return;const R=RAIL;R.t+=dt;const u=min(1,R.t/R.secs),to=R.to<R.from?R.to+1440:R.to,now=Math.round(mix(R.from,to,u));
+function railStep(dt){if(!RAIL)return;const R=RAIL;R.t+=dt;if(skipping())R.t=R.secs;const u=min(1,R.t/R.secs),to=R.to<R.from?R.to+1440:R.to,now=Math.round(mix(R.from,to,u));
  if(now!==R.m){R.m=now;S.time.advanceTo(hms(now))}LIGHT.sky+=dt*.035;LIGHT.fog=mix(R.fog0,R.fog,u);LT.fog=LIGHT.fog;if(u>=1){RAIL=null;R.res()}}
 // 12:10. "What time is it?" Then into the room, the sweater off the old terminal, the box of star charts; he sits down and types until five to two
 let ESSAY_ON=false;
 function essay(){LT.fog=max(LT.fog,.42);objective(null);if(!ESSAY_ON)S.after(600,essayTalk)}
 async function essayTalk(){if(ESSAY_ON)return;ESSAY_ON=true;
+ // skip-onfoot: the whole of it is one cutscene, from "What time is it?" to five to two; skipped, the essay is typed and in his hand, she is out at the rail
+ const cs=ESSAYCS=CUT('essay',()=>{roomNow()});
  await talk('sun-essay',[M_],{stay:1,shot:(s,h)=>zoneOf(s.x,s.y)===OUT?overShoulder(s,h):null,cue(c,l,skipped){
   if(c==='the-terminal'){l.pause0??=l.pause;intoTheRoom(l,skipped)}
-  if(c==='he-types'){l.pause0??=l.pause;LAPSE_L=l;l.pause=skipped?0:1e9;startLapse()}}});
+  if(c==='he-types'){l.pause0??=l.pause;LAPSE_L=l;l.pause=skipped?0:1e9;if(skipped)roomNow();startLapse()}}});
  await LAPSE_DONE;ring=null;
- afterLapse()}
+ await afterLapse();cs.end()}
+let ESSAYCS=null,ROOMDONE=false;
+// the walk in, skipped: she is at the desk with the sweater off the terminal, he beside his chair
+function roomNow(){if(ROOMDONE)return;ROOMDONE=true;if(LAPSE||ESSAY_P||player.sitting)return;const desk=wallPt(ADESK,.42,.35,-.85),ch=[ECHAIR.x,ECHAIR.y];sim=null;Object.assign(M_,{x:desk[0],y:desk[1],z:0,route:null,then:null});SWEATER=1;snapTo(ch[0]-.4,ch[1]-.3)}
 // the-terminal: both walk in (the play camera follows him); she takes the sweater off the terminal and puts it over her chair. The beat waits for them
 function intoTheRoom(l,skipped){const D=pol(RD-.9,AD),O=pol(RD+.9,AD),P=[];for(let a=angOf(M_.x,M_.y)+.2;a<AD-.2;a+=.22)P.push(pol(7.7,a).slice(0,2));
  const desk=wallPt(ADESK,.42,.35,-.85),ch=[ECHAIR.x,ECHAIR.y];l.pause=skipped?0:1e9;hold=1;
- const there={m:false,e:false},ok=()=>{if(there.m&&there.e){l.pause=l.pause0;S.after(200,()=>{T.begin(follow());T.look({eye:wallPt(ADESK,.42,-1.3,-2.1,1.75),at:wallPt(ADESK,.42,0,-.1,1.0),fov:1.0},1.6)})}};
- if(skipped){Object.assign(M_,{x:desk[0],y:desk[1],z:0,route:null});SWEATER=1;Object.assign(player,{x:ch[0]-.4,y:ch[1]-.3});return}
+ const there={m:false,e:false},ok=()=>{if(ROOMDONE)return;if(there.m&&there.e){l.pause=l.pause0;S.after(200,()=>{T.begin(follow());T.look({eye:wallPt(ADESK,.42,-1.3,-2.1,1.75),at:wallPt(ADESK,.42,0,-.1,1.0),fov:1.0},1.6)})}};
+ if(skipped){roomNow();return}
  T.end(follow);
  go(M_,[...P,O,D,pol(4.6,262*D2R).slice(0,2),desk],n=>{n.back=wallH(ADESK)+.4;n.reach=[{side:'R',at:wallPt(ADESK,.42,-.22,.1,1.18),t0:clock,up:.6,hold:.4,down:.5},{side:'L',at:wallPt(ADESK,.42,-.3,.05,1.15),t0:clock,up:.6,hold:.4,down:.5}];
-  S.after(1000,()=>{SWEATER=1;go(n,[wallPt(ADESK,.42,.75,-.9)],m=>{m.back=face(m.x,m.y,player.x,player.y);there.m=true;ok()},{pace:.8})})},{pace:1.15});
+  S.after(1000,()=>{if(ROOMDONE)return;SWEATER=1;go(n,[wallPt(ADESK,.42,.75,-.9)],m=>{m.back=face(m.x,m.y,player.x,player.y);there.m=true;ok()},{pace:.8})})},{pace:1.15});
  const sp=pol(RD-1.6,ADESK-.18);
- S.after(2400,()=>walkPath([...P.map(p=>[p[0]+.4*cos(angOf(...p)),p[1]+.4*sin(angOf(...p))]),O,D,pol(4.4,258*D2R),sp],()=>{player.h=face(player.x,player.y,M_.x,M_.y);there.e=true;ok()}))}
+ S.after(2400,()=>!ROOMDONE&&walkPath([...P.map(p=>[p[0]+.4*cos(angOf(...p)),p[1]+.4*sin(angOf(...p))]),O,D,pol(4.4,258*D2R),sp],()=>{player.h=face(player.x,player.y,M_.x,M_.y);there.e=true;ok()}))}
 // he-types: he sits; the keys; the dome turns; in the slit the stars go by and fog comes up its foot; she goes about him too fast to see; five to two
 let LAPSE=null,LAPSE_L=null,LAPSE_RES=null;const LAPSE_DONE=new Promise(r=>LAPSE_RES=r);
 const LAPSE_SECS=17,TFAST=34;
@@ -212,7 +234,7 @@ function startLapse(){if(LAPSE)return;hold=99;const q=ECHAIR;sim=null;{const bi=
  LT.screen=1;LT.dim=.85;
  LAPSE={t:-2.2,m:-1,fog0:LIGHT.fog,typed:0,stops:0};
  const kb=(s,ph)=>()=>{const b=wallPt(ADESK,.42,-.27+s*.09,-.27,.82),j=.012*sin(clock*23*(LAPSE?TSCALE/TFAST*3+1:1)+ph);return [b[0],b[1],b[2]+abs(j)]};
- S.after(1600,()=>{player.reach=[{side:'R',at:kb(-1,0),t0:clock,up:.6,hold:null},{side:'L',at:kb(1,1.7),t0:clock,up:.6,hold:null}]});
+ S.after(1600,()=>{if(!LAPSE)return;player.reach=[{side:'R',at:kb(-1,0),t0:clock,up:.6,hold:null},{side:'L',at:kb(1,1.7),t0:clock,up:.6,hold:null}]});
  // the camera: on him at the keys, up the tube to the slit, down to him again
  T.begin(follow());T.look(lapseCam(0),1.8)}
 const lapseA=()=>({eye:wallPt(ADESK,.42,-1.55,-2.5,1.6),at:wallPt(ADESK,.42,-.15,-.5,1.0),fov:.95});
@@ -225,7 +247,7 @@ function marinaRounds(){const m=M_;m.fast=true;const P=n=>pol(RD-1.15,n*D2R).sli
  const seq=[[P(243),()=>{}],[beside,()=>{TEA=1}],[P(160),()=>{LAMPOFF=1-LAMPOFF}],[behind,()=>{}],[[MCHAIR.x,MCHAIR.y],()=>{m.clip='sit'}],[P(172),()=>{}],[P(243),()=>{}],[behind,()=>{}],[P(112),()=>{}],[P(160),()=>{LAMPOFF=1-LAMPOFF}],[P(60),()=>{}],[[MCHAIR.x,MCHAIR.y],()=>{}],[behind,()=>{}],[beside,()=>{}]];
  // each stop is half a minute or so of hers (about a second of his); at her chair she sits
  let i=0;const next=()=>{if(!LAPSE||i>=seq.length)return;const [p,f]=seq[i++];if(m.seated){m.seated=null}go(m,[p],n=>{f();if(p[0]===MCHAIR.x)Object.assign(n,{z:MCHAIR.z||0,h:MCHAIR.h,clip:'sit'});next()},{pace:1.1,wait:24})};next()}
-function lapseStep(dt){const L=LAPSE;if(!L)return;L.t+=dt;if(L.t<0){return}const u=min(1,L.t/LAPSE_SECS);
+function lapseStep(dt){const L=LAPSE;if(!L)return;L.t+=dt;if(skipping())L.t=max(L.t,LAPSE_SECS);if(L.t<0){return}const u=min(1,L.t/LAPSE_SECS);
  if(!L.going&&L.t>.2){L.going=1;TSCALE=TFAST;marinaRounds()}
  // the minutes: 12:20 to 1:55
  const now=Math.round(mix(hm('00:20'),hm('01:55'),u));if(now!==L.m){L.m=now;S.time.advanceTo(hms(now))}
@@ -237,16 +259,21 @@ function lapseStep(dt){const L=LAPSE;if(!L)return;L.t+=dt;if(L.t<0){return}const
  if(u>=1){LAPSE=null;TSCALE=1;M_.fast=false;M_.route=null;const b=wallPt(ADESK,.42,.6,-1.0);Object.assign(M_,{x:b[0],y:b[1],z:0,clip:'idle'});M_.back=face(M_.x,M_.y,player.x,player.y);ESSAY_P=1;
   if(LAPSE_L){LAPSE_L.pause=LAPSE_L.pause0}S.time.advanceTo('01:55');LAPSE_RES()}}
 // five to two: the pages come out of the printer (typed, on the backs of star charts); he takes them; she goes out
-function afterLapse(){player.reach=[];LT.screen=.35;
+// (skip-onfoot: its pauses are the cutscene's (wait); skipped, he is up with the pages and she is already out at the rail)
+async function afterLapse(){player.reach=[];LT.screen=.35;
  T.look({eye:wallPt(ADESK,.42,1.2,-1.9,1.55),at:wallPt(ADESK,.42,.1,-.3,.95),fov:.9},1.6);
- S.after(1800,()=>{ELI.actor.play('standup',{in:.2,then:'idle'});const q=ECHAIR,o=pol(RD-1.7,ADESK);player.slide={x0:player.x,y0:player.y,x1:o[0],y1:o[1],k:0,up:1};
-  S.after(1400,()=>{player.reach=[{side:'R',at:wallPt(ADESK,.42,.28,-.28,.83),t0:clock,up:.6,hold:.3,down:.5}];S.after(700,()=>{ESSAY_P=2;ESSAYH=grip(player,ESSAYG,{turn:.4})});
-   S.after(1800,()=>{T.end(follow);camYaw=face(player.x,player.y,DOORPT[0],DOORPT[1]);objective('Marina \u00b7 the terrace');
-    const D=pol(RD-.9,AD),O=pol(RD+.9,AD),P=[];for(let a=AD-.25;a>236*D2R;a-=.22)P.push(pol(7.7,a).slice(0,2));
-    go(M_,[pol(4.4,258*D2R).slice(0,2),D,O,...P,MSPOT.slice(0,2)],n=>{n.back=wallH(236*D2R);n.clip='idle'},{pace:1.0})})})})}
+ await wait(1.8);ELI.actor.play('standup',{in:.2,then:'idle'});const q=ECHAIR,o=pol(RD-1.7,ADESK);player.slide={x0:player.x,y0:player.y,x1:o[0],y1:o[1],k:0,up:1};
+ await wait(1.4);if(!skipping())player.reach=[{side:'R',at:wallPt(ADESK,.42,.28,-.28,.83),t0:clock,up:.6,hold:.3,down:.5}];
+ wait(.7).then(()=>{ESSAY_P=2;if(ESSAYH)ungrip(ESSAYH);ESSAYH=grip(player,ESSAYG,{turn:.4})});
+ await wait(1.8);ESSAY_P=2;T.end(follow);camYaw=face(player.x,player.y,DOORPT[0],DOORPT[1]);objective('Marina \u00b7 the terrace');
+ if(skipping()){Object.assign(M_,{x:MSPOT[0],y:MSPOT[1],z:0,h:wallH(236*D2R),route:null,clip:'idle'});M_.back=wallH(236*D2R);return}
+ const D=pol(RD-.9,AD),O=pol(RD+.9,AD),P=[];for(let a=AD-.25;a>236*D2R;a-=.22)P.push(pol(7.7,a).slice(0,2));
+ go(M_,[pol(4.4,258*D2R).slice(0,2),D,O,...P,MSPOT.slice(0,2)],n=>{n.back=wallH(236*D2R);n.clip='idle'},{pace:1.0})}
 // 2:00. The terrace again; the fog has filled everything below; the map
-let MAP_ON=false;
-async function theMap(){MAP_ON=true;cine=true;S.time.advanceTo('02:00');walkTo(ESPOT[0],ESPOT[1],()=>{},4);await wait(1.0);sim=null;player.h=wallH(228*D2R);cine=false;
+let MAP_ON=false,MAP_GO=false;
+async function theMap(){MAP_ON=true;cine=true;S.time.advanceTo('02:00');
+ // skip-onfoot: the map is a cutscene; skipped, the map is in his hand and she is in her car with its lamps on
+ const c=CARS.by.marina,cs=CUT('map',()=>{walkNow();const R_=RIDES.find(r=>r.n===M_);if(R_)rideNow(R_);else if(MAP_GO&&!M_.off){Object.assign(M_,{route:null,then:null,off:1});c.tail=1;cs.end()}});walkTo(ESPOT[0],ESPOT[1],()=>{},4);await wait(1.0);sim=null;player.h=wallH(228*D2R);cine=false;
  await talk('sun-the-map',[M_],{stay:1,shot:(s,h)=>overShoulder(s,h),cue(c,l,skipped){if(c!=='the-map')return;const m=M_;MAPH=grip(m,SHEETG,{});
   m.reach=[{side:'R',at:()=>{const H=headOf(player);return [(m.x+player.x)/2,(m.y+player.y)/2,H[2]-.4]},t0:clock,up:.6,hold:1.2,down:.5}];
   S.after(skipped?0:1000,()=>{ungrip(MAPH);MAPH=grip(player,SHEETG,{hand:'L'})});hold=1;T.look(overShoulder(m,player),1.0)}});
@@ -254,17 +281,21 @@ async function theMap(){MAP_ON=true;cine=true;S.time.advanceTo('02:00');walkTo(E
  disperse(null,face(player.x,player.y,CARS.by.eli.x,CARS.by.eli.y));
  objective('Your car \u00b7 the long way home');
  // she goes down to her car and gets in; her lamps come on
- const c=CARS.by.marina,sp=doorWaitPt(c),st=STEPPTS().reverse();   // motion-entry: to behind her door's sweep (ride opens it, then she steps in)
+ const sp=doorWaitPt(c),st=STEPPTS().reverse();
+ if(cs.skipped){Object.assign(M_,{route:null,then:null,off:1});c.tail=1;cs.end();return}MAP_GO=true;   // motion-entry: to behind her door's sweep (ride opens it, then she steps in)
 
- go(M_,[pol(7.7,AD-.3).slice(0,2),...st,[c.x+1.45,c.y+2.6],sp],n=>{ride(n,c,false,()=>{c.tail=1;CARS.by.marina.tail=1})},{pace:1.1})}
+ go(M_,[pol(7.7,AD-.3).slice(0,2),...st,[c.x+1.45,c.y+2.6],sp],n=>{ride(n,c,false,()=>{c.tail=1;CARS.by.marina.tail=1;cs.end()})},{pace:1.1})}
 // her first line at two: the camera goes over the rail to the fog, the city's glow under it (south-east, across the strait)
 function mapLine(i){if(i!==0)return false;T.look({eye:[...pol(8.7,252*D2R,2.0)],at:[...pol(90,270*D2R,-9)],fov:1.1},2.0);return true}   // over the rail on the south side, down into the fog; the bridge's towers and the city's glow under it to the left, across the strait
 // he gets into his car; she pulls out first, through the gate; he follows: the road home (../routes/pisces, long-way-home)
 let LEFT=false,OUT_=null;
 function leave(){cine=true;LEFT=true;const e=CARS.by.eli,c=CARS.by.marina;if(ESSAYH){ungrip(ESSAYH);ESSAYH=null}if(MAPH){ungrip(MAPH);MAPH=null}
+ // skip-onfoot: skipped, he is in his car and the road home comes at once (the same join)
+ let gone=false;const next=()=>{if(gone)return;gone=true;cs.end();Object.assign(S.join,{focus:[.5,.56],push:1.25,secs:3});S.goal()};
+ const cs=CUT('leave',()=>{const R_=RIDES.find(r=>r.n===player);if(R_)rideNow(R_);else next()});
  T.begin(follow());T.look({eye:[e.x+3.2,e.y+3.4,1.6],at:[e.x-.5,e.y-1,.9],fov:.85},1.6);
  ride(player,e,false,()=>{OUT_={t:0,x0:c.x,y0:c.y};T.look({eye:[e.x+1.4,e.y+5.5,1.45],at:[GATE[0],GATE[1]-6,.6],fov:.75},2.2);
-  S.after(5200,()=>{Object.assign(S.join,{focus:[.5,.56],push:1.25,secs:3});S.goal()})})}
+  if(cs.skipped)next();else wait(5.2).then(next)})}
 // she drives out ahead of him: forward to the gate and through it
 // motion-cars: she drives it out as a car (../routes/shared/carpath.js, in a frame of y along and x across, so its heading is the lot's h) on the
 // same curve to the same place past the gate (the Bezier's points), but off from its own heading (the curve's first direction is 20 degrees

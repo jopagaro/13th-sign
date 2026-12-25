@@ -82,12 +82,13 @@ if cast:
    elif o.get(k):v,n,t=o[k];o[k]=[len(new),n,t];new+=raw[v:v+18*n+2*t];new+=bytes(-len(new)%4)
  data['bin']=base64.b64encode(new).decode()
  imgs['actors']=imgs['hero']='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOICnD7DwAD6AHwSIK9EQAAAABJRU5ErkJggg=='
-js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','feel','sound','ui','main']])
+js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),(kit/'modes.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','feel','sound','ui','main']])
+js=js.replace('</script','<\\/script')   # lead 24 Dec: a literal </script> in any inlined file (a comment in systems/choices.js) ended the page's script early
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))
 out=opt.get('out') or (('test-'+names[0]+'.html') if names else 'The-13th-Sign-'+title.replace(' ','-')+'.html')
-s=s.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
+s=s.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/preload13.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 _t=(here/out).with_name('.'+Path(out).name+'.%d.tmp'%__import__('os').getpid());_t.write_text(s);__import__('os').replace(_t,here/out)   # written whole, then renamed into place: a page opened mid-pack never reads half a file (lead, 23 Dec)
 for f in('engine','race','main','ui','sound'):
  if here!=kit and (here/(f+'.js')).exists() and (here/(f+'.js')).read_bytes()!=(kit/(f+'.js')).read_bytes():print('note:',f+'.js in this folder is not used; the kit version is packed')

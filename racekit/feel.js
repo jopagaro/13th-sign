@@ -21,7 +21,7 @@ const FEEL=(()=>{
  const race=RT.mode==='race';
  // races whose story has nobody at the roadside to start them: the lights and the beeps alone
  const NOSTARTER={rivalry:1,pisces:1,leo:1};   // Leo: Bianca's scarf starts it
- const starterOn=race&&!RT.intro&&!NOSTARTER[RT.id]&&RT.starter!==false;
+ const starterOn=race&&!RT.intro&&!NOSTARTER[RT.id]&&RT.starter===true;   // lead 24 Dec: the user asked why a woman starts every race; off unless a page's story puts one there (RT.starter:true)
  const gridFront=()=>max(0,...RT.opponents.map(d=>d.g[0]));
  const halfAt=s=>RT.halfAt?RT.halfAt(s):4.61;
  let S0=null,lastT=null,dt=0,T=0;
@@ -116,7 +116,7 @@ const FEEL=(()=>{
   if(S.end>0&&st.fin&&RT.mode!=='cruise')return finishCam(t,S);
   if(t<21||S.end)return null;
   const v=S.v||0,M=surface(s,x,h),loc=p=>{const w=mv(M,p).slice(0,3);return typeof FX==='object'&&FX.on?FX.attach(w):w};
-  if(ME==='car'&&mode===4)return [loc([0,.62,1.09]),loc([0,14,.86]),58+v*.11+fovPush(t,v)*.6,0,.05];   // hood
+  if(ME==='car'&&mode===4)return [loc([0,.45,1.22]),loc([0,14,.9]),50+v*.09+fovPush(t,v)*.5,0,.05];   // hood (road-props: up behind the cowl, a longer lens: the wings were wide blobs over a sliver of bonnet)
   if(ME==='car'&&mode===5)return [loc([0,2.28,.43]),loc([0,16,.52]),70+v*.13+fovPush(t,v),0,.05];    // bumper
   if(mode===2||mode===3)return null;
   // launch: the camera dips and the lens opens as the car digs in

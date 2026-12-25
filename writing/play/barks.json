@@ -1,0 +1,921 @@
+{
+ "meta": {
+  "title": "The weekend game: said in passing",
+  "how_to_play": [
+   "Single lines, one at a time, as Eli walks by or presses E. Keys are play-<group>.",
+   "`min` / `max`: only when that group's reputation (docs/design/WEEKEND-PLAY.md section 7, -2 to +3) is at least / at most this. `kit`: only after that prank. `thing`: only after that theft. `at`: a window or a step id.",
+   "No line names a celebrity, a sign or a club. Nobody explains the joke."
+  ]
+ },
+ "play-greet-crew": {
+  "note": "Eli's friends and North Hall, as he passes. By the crew's reputation.",
+  "barks": [
+   {
+    "who": "CHARLIE",
+    "text": "Did she text you? Check."
+   },
+   {
+    "who": "JULIAN",
+    "text": "There he is. I was just telling them about you. Not the true parts."
+   },
+   {
+    "who": "SEBASTIAN",
+    "text": "Eli. Get me a water. You're up."
+   },
+   {
+    "who": "DARIUS",
+    "text": "Your collar's under. Both sides."
+   },
+   {
+    "who": "THEO",
+    "text": "I've had an idea. You won't like it."
+   },
+   {
+    "who": "WES",
+    "text": "Air-cooled. Respect. I'd still take the Mustang.",
+    "min": 1
+   },
+   {
+    "who": "EMMETT",
+    "text": "Three-two?"
+   },
+   {
+    "who": "NICO",
+    "text": "I did the pass in four eleven. Roughly. Ish."
+   },
+   {
+    "who": "SEBASTIAN",
+    "text": "We were just saying good things about you. I was lying down for it.",
+    "min": 2
+   },
+   {
+    "who": "WES",
+    "text": "Nobody touches the 911 guy.",
+    "min": 3
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Oh. You.",
+    "max": -1
+   },
+   {
+    "who": "DARIUS",
+    "text": "I can't be seen with you. It's not personal. It's the shoes.",
+    "max": -1
+   },
+   {
+    "who": "THEO",
+    "text": "Charlie's not speaking to you. He told me to tell you, loudly.",
+    "max": -2
+   }
+  ]
+ },
+ "play-greet-carrow": {
+  "note": "The Regents in passing. They call him Elliot until the very top.",
+  "barks": [
+   {
+    "who": "TRIPP",
+    "text": "Elliot. No, good. Carry on."
+   },
+   {
+    "who": "BROOKS",
+    "text": "Elliot."
+   },
+   {
+    "who": "HOLLIS",
+    "text": "My father knows the man who sold you that car. Sold, I think. Gave."
+   },
+   {
+    "who": "FITZ",
+    "text": "Have you seen my hair? Today, I mean."
+   },
+   {
+    "who": "ASHBY",
+    "text": "I'm watching you, Ophiuchus. Not in a strange way."
+   },
+   {
+    "who": "TRIPP",
+    "text": "Elliot. We should have you over. Not tonight.",
+    "min": 1
+   },
+   {
+    "who": "TRIPP",
+    "text": "Ophiuchus.",
+    "min": 2
+   },
+   {
+    "who": "BROOKS",
+    "text": "Ophiuchus. Tripp says Ophiuchus now.",
+    "min": 2
+   },
+   {
+    "who": "TRIPP",
+    "text": "Eli— Elliot. Elliot.",
+    "min": 3
+   },
+   {
+    "who": "HOLLIS",
+    "text": "I'd tell my father about you, but he'd want to meet you.",
+    "max": -1
+   },
+   {
+    "who": "TRIPP",
+    "text": "Elliot. I'd stand somewhere else.",
+    "max": -2
+   },
+   {
+    "who": "BROOKS",
+    "text": "Somewhere else.",
+    "max": -2
+   }
+  ]
+ },
+ "play-greet-staff": {
+  "note": "Masters and staff, as he passes.",
+  "barks": [
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Mr. Ophiuchus."
+   },
+   {
+    "who": "MR. HARGREAVES",
+    "text": "Ophiuchus. Walking. Good. Keep doing it."
+   },
+   {
+    "who": "FINCH",
+    "text": "Less."
+   },
+   {
+    "who": "COACH DONNELLY",
+    "text": "You run like you've been chased. Good."
+   },
+   {
+    "who": "FATHER BENEDICT",
+    "text": "Afternoon. I've seen nothing all day. It's restful."
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "Mind the grass. It's had a week."
+   },
+   {
+    "who": "PEMBROKE",
+    "text": "Ah. The new boy. Still."
+   },
+   {
+    "who": "SINCLAIR",
+    "text": "Mr. Ophiuchus. A thousand words."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Ophiuchus. Your eyebrows are still on. Well done."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Mr. Ophiuchus. You're dressed. I'm surprised and pleased.",
+    "min": 2
+   },
+   {
+    "who": "PEMBROKE",
+    "text": "Ophiuchus. I hear promising things. I'm wary of them.",
+    "min": 2
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Mr. Ophiuchus. I have my eye on you. Both of them.",
+    "max": -1
+   },
+   {
+    "who": "PEMBROKE",
+    "text": "Ophiuchus. I have your file open. Constantly.",
+    "max": -2
+   }
+  ]
+ },
+ "play-greet-scholarship": {
+  "note": "Neil at the library desk, Annie at the servery, Simon by the Lodge.",
+  "barks": [
+   {
+    "who": "ANNIE",
+    "text": "Tray's there. You can carry it, it's light."
+   },
+   {
+    "who": "SIMON",
+    "text": "My uncle says your lamps were on at three."
+   },
+   {
+    "who": "NEIL",
+    "text": "You're the one with the old Porsche. The one who says thank you.",
+    "min": 1
+   },
+   {
+    "who": "ANNIE",
+    "text": "I saved you the end of the tart. Don't tell Carrow.",
+    "min": 2
+   },
+   {
+    "who": "SIMON",
+    "text": "The wicket's off the latch tonight. I didn't say that.",
+    "min": 2
+   },
+   {
+    "who": "NEIL",
+    "text": "Do you want your change, or do you want me to keep it like Fitz does?",
+    "max": -1
+   },
+   {
+    "who": "ANNIE",
+    "text": "Someone's tipped me again. Two dollars. I'm framing it.",
+    "max": -1
+   }
+  ]
+ },
+ "play-greet-riders": {
+  "note": "At Siberia, by the bikes and the door.",
+  "barks": [
+   {
+    "who": "MARCUS",
+    "text": "Don't lean on it."
+   },
+   {
+    "who": "GEMMA",
+    "text": "You came back. People don't.",
+    "min": 1
+   },
+   {
+    "who": "DOORMAN",
+    "text": "Full.",
+    "max": 0
+   },
+   {
+    "who": "DOORMAN",
+    "text": "In.",
+    "min": 2
+   },
+   {
+    "who": "MARCUS",
+    "text": "You can lean on it.",
+    "min": 2
+   },
+   {
+    "who": "GEMMA",
+    "text": "He rides. Tell them he rides.",
+    "min": 2
+   },
+   {
+    "who": "MARCUS",
+    "text": "Car guy.",
+    "max": -2
+   }
+  ]
+ },
+ "play-greet-altair": {
+  "note": "At Altair, the curbs, and the Beaumonts'.",
+  "barks": [
+   {
+    "who": "DOORMAN",
+    "text": "Evening."
+   },
+   {
+    "who": "ARIA",
+    "text": "'Again.'"
+   },
+   {
+    "who": "ARIA",
+    "text": "Vera's.",
+    "max": 0
+   },
+   {
+    "who": "CORALIE",
+    "text": "You're here! Did you eat?",
+    "min": 1
+   },
+   {
+    "who": "BIANCA",
+    "text": "You came. I'm still deciding whether I'm pleased.",
+    "min": 1
+   },
+   {
+    "who": "LEONARDO",
+    "text": "The boy with the tape deck! Magnificent!",
+    "min": 2
+   },
+   {
+    "who": "ARIA",
+    "text": "One of ours.",
+    "min": 3
+   },
+   {
+    "who": "ALEXANDER",
+    "text": "Whose are you? Sorry. Who are you? No, whose.",
+    "max": -1
+   },
+   {
+    "who": "DOORMAN",
+    "text": "Is it supposed to make that noise?",
+    "max": -2
+   }
+  ]
+ },
+ "play-students": {
+  "note": "The school in the afternoon. Money as weather.",
+  "barks": [
+   {
+    "who": "HOLLIS",
+    "text": "He's selling the boat. It was a hundred-footer. He's devastated. He has another one."
+   },
+   {
+    "who": "PARKER",
+    "text": "I've given him two minutes. He's had three."
+   },
+   {
+    "who": "CYRUS",
+    "text": "Lunch was tragic. The fish knew."
+   },
+   {
+    "who": "MAX",
+    "text": "I'm smoking, but in my mind."
+   },
+   {
+    "who": "LOUIS",
+    "text": "The roads here are so straight. Nobody has to try."
+   },
+   {
+    "who": "JASPER",
+    "text": "Elliot Marsh got a car for his birthday. A Lexus. On purpose."
+   },
+   {
+    "who": "RHYS",
+    "text": "Teddy, go and ask Briggs for the quad stretcher."
+   },
+   {
+    "who": "TEDDY",
+    "text": "What's the quad stretcher?"
+   },
+   {
+    "who": "FORD",
+    "text": "I bet him my Ferrari. It's my father's Ferrari. He'll understand."
+   },
+   {
+    "who": "RAJ",
+    "text": "Ford owes me a Ferrari and a sweater."
+   },
+   {
+    "who": "ANSEL",
+    "text": "Even money he's late. Fair price. I hate it."
+   },
+   {
+    "who": "HENRY",
+    "text": "Wake me for dinner. Or don't. I'll know."
+   },
+   {
+    "who": "MILES",
+    "text": "Girls like a man who knows wine. I knew a wine once."
+   },
+   {
+    "who": "OWEN",
+    "text": "It's 'whom'. Sorry. It's 'whom'."
+   },
+   {
+    "who": "HUGO",
+    "text": "My girlfriend's in Connecticut. It's three hours later there. She's asleep. I'm loyal."
+   },
+   {
+    "who": "BRAM",
+    "text": "Don't look at the camera. You're doing it again."
+   },
+   {
+    "who": "TOBY",
+    "text": "Caldwell's early on Fridays. Four minutes a room."
+   },
+   {
+    "who": "ELLIOT",
+    "text": "Hi. I'm Elliot. Not you. Me."
+   },
+   {
+    "who": "GUS",
+    "text": "Is anything due? Don't tell me. Tell me later."
+   },
+   {
+    "who": "TUCKER",
+    "text": "Is Miss Sinclair still in Room 12? I need to ask a question about a comma."
+   },
+   {
+    "who": "PIERCE",
+    "text": "Is Tripp in that corridor? Which one? Both?"
+   }
+  ]
+ },
+ "play-whitcombe": {
+  "note": "Whitcombe girls, on the lawn by day and in the house at night.",
+  "barks": [
+   {
+    "who": "PAIGE",
+    "text": "Is that a Porsche or is it a Volkswagen? I can never tell the old ones."
+   },
+   {
+    "who": "CLEM",
+    "text": "Margot, there's a North Hall boy looking at the sundial."
+   },
+   {
+    "who": "MARGOT",
+    "text": "Let him. It's the only thing here that tells the time properly."
+   },
+   {
+    "who": "SLOANE",
+    "text": "Lawn's closed at nine. It's on the board."
+   },
+   {
+    "who": "HATTIE",
+    "text": "Lights out in ten, ladies. Lights out means out."
+   },
+   {
+    "who": "CLEM",
+    "text": "Is Fitz's car covered in paper? I love it.",
+    "kit": "aston"
+   },
+   {
+    "who": "PAIGE",
+    "text": "Your friend Charlie can't spell Saturday.",
+    "at": "sat"
+   },
+   {
+    "who": "MARGOT",
+    "text": "Daddy says the Kingsleys only paid half. Somebody's fixed the board.",
+    "kit": "board"
+   }
+  ]
+ },
+ "play-staffroom": {
+  "note": "Through the masters' common room door.",
+  "barks": [
+   {
+    "who": "MR. HARGREAVES",
+    "text": "I gave them a proof. They gave me an excuse. Theirs was longer."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "He asked me what a mole was. I said I'd tell him when he's older."
+   },
+   {
+    "who": "MR. FENNIMORE",
+    "text": "I sold one in 1979. A dentist. He's dead now. The painting's fine."
+   },
+   {
+    "who": "COACH DONNELLY",
+    "text": "Laps. The answer's always laps."
+   },
+   {
+    "who": "SINCLAIR",
+    "text": "He wrote 'irregardless'. In ink."
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Nineteen years. I've had every excuse twice. I'm waiting for a new one."
+   },
+   {
+    "who": "PEMBROKE",
+    "text": "The Kingsleys have offered a fountain. I'm considering where it would least offend."
+   }
+  ]
+ },
+ "play-taunt": {
+  "note": "The Regents, when Eli walks by in the open. Answered by squaring up, or ignored for free.",
+  "barks": [
+   {
+    "who": "TRIPP",
+    "text": "Elliot. Is that blazer yours, or is it the school's?"
+   },
+   {
+    "who": "BROOKS",
+    "text": "The school's."
+   },
+   {
+    "who": "HOLLIS",
+    "text": "Nice car. Does it come in new?"
+   },
+   {
+    "who": "FITZ",
+    "text": "He's looking at my hair. Everybody saw that."
+   },
+   {
+    "who": "TRIPP",
+    "text": "No, it's brave. Driving that. Here."
+   },
+   {
+    "who": "BROOKS",
+    "text": "Brave."
+   },
+   {
+    "who": "HOLLIS",
+    "text": "My father's driver has a 911. He uses it for errands."
+   },
+   {
+    "who": "TRIPP",
+    "text": "We'd have you over, Elliot, but it's a small table. Twenty."
+   }
+  ]
+ },
+ "play-fight": {
+  "note": "During and after a fight. No blood; the loser sits down and gets up embarrassed.",
+  "barks": [
+   {
+    "who": "CHARLIE",
+    "text": "Get him! Get the— not his face, his face is fine!"
+   },
+   {
+    "who": "WES",
+    "text": "Hedge! Put him in the hedge!"
+   },
+   {
+    "who": "BROOKS",
+    "text": "I'm winning. Am I winning?"
+   },
+   {
+    "who": "HOLLIS",
+    "text": "Not the blazer! The blazer's from London!"
+   },
+   {
+    "who": "FITZ",
+    "text": "Not the hair. Anything but the— okay, the hair."
+   },
+   {
+    "who": "BROOKS",
+    "text": "I slipped. On the grass. It's wet.",
+    "after": "lost"
+   },
+   {
+    "who": "HOLLIS",
+    "text": "My father will hear about this. From me. Eventually.",
+    "after": "lost"
+   },
+   {
+    "who": "FITZ",
+    "text": "Is it bad? Tell me it's not bad.",
+    "after": "lost"
+   },
+   {
+    "who": "TRIPP",
+    "text": "Good. Everyone's had some exercise.",
+    "after": "lost"
+   },
+   {
+    "who": "JULIAN",
+    "text": "That was nothing. I once fought a waiter in Cabo. He apologized.",
+    "after": "won"
+   },
+   {
+    "who": "SEBASTIAN",
+    "text": "I saw all of it. From here. Lying down.",
+    "after": "won"
+   },
+   {
+    "who": "BROOKS",
+    "text": "Shake? No? Okay.",
+    "after": "won"
+   }
+  ]
+ },
+ "play-prank": {
+  "note": "Reactions to pranks.",
+  "barks": [
+   {
+    "who": "TRIPP",
+    "text": "Someone has put a card on my car. With my number. And a price. Low.",
+    "kit": "owner"
+   },
+   {
+    "who": "BROOKS",
+    "text": "Low.",
+    "kit": "owner"
+   },
+   {
+    "who": "ASHBY",
+    "text": "Something has died in the vent. Something rich.",
+    "kit": "stink"
+   },
+   {
+    "who": "CYRUS",
+    "text": "Carrow smells tragic. Finally.",
+    "kit": "stink"
+   },
+   {
+    "who": "BROOKS",
+    "text": "It's my kit. My kit is angry with me.",
+    "kit": "itch"
+   },
+   {
+    "who": "FITZ",
+    "text": "My blazer's itchy. Is it the wool? It's never the wool.",
+    "kit": "itch"
+   },
+   {
+    "who": "NATE",
+    "text": "For what we are about to receive.",
+    "kit": "cushion"
+   },
+   {
+    "who": "TUCKER",
+    "text": "She said thank you to him. She said thank you.",
+    "kit": "cushion"
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "That alarm. Again. That's a German alarm.",
+    "kit": "alarm"
+   },
+   {
+    "who": "FITZ",
+    "text": "Who's touching my car? Somebody's touching my car!",
+    "kit": "alarm"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Why am I comfortable? Why do I look rich?",
+    "kit": "tapes"
+   },
+   {
+    "who": "BROOKS",
+    "text": "It cleared. Tripp says it cleared.",
+    "kit": "board"
+   },
+   {
+    "who": "WES",
+    "text": "Hey Fitz. What's it got? Under the hood?",
+    "kit": "aston"
+   },
+   {
+    "who": "FITZ",
+    "text": "It's a V8. Four point three. Thank you for asking. Who else wants to ask?",
+    "kit": "aston"
+   }
+  ]
+ },
+ "play-theft": {
+  "note": "Reactions to things going missing.",
+  "barks": [
+   {
+    "who": "ASHBY",
+    "text": "Has anybody seen a book? Small. Everything's in it.",
+    "thing": "notebook"
+   },
+   {
+    "who": "ASHBY",
+    "text": "If anyone finds a book, don't read it. Especially Tuesday.",
+    "thing": "notebook"
+   },
+   {
+    "who": "ASHBY",
+    "text": "My keys. I had them on a ring. The ring's still here.",
+    "thing": "keys"
+   },
+   {
+    "who": "TRIPP",
+    "text": "My cufflinks are gone. Odd. They're not worth anything. To anyone else.",
+    "thing": "cufflinks"
+   },
+   {
+    "who": "DASH",
+    "text": "Somebody's got the Cup in the common room. It's a lamp.",
+    "thing": "cup"
+   },
+   {
+    "who": "COACH DONNELLY",
+    "text": "Whoever has the Cup, it goes back. Then laps.",
+    "thing": "cup"
+   },
+   {
+    "who": "PEMBROKE",
+    "text": "My bonnet is bare.",
+    "thing": "leaper"
+   },
+   {
+    "who": "HOLLIS",
+    "text": "Somebody's been through my locker. They left the money. Insulting.",
+    "thing": "locker"
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Somebody's had the tart. It was going to the masters.",
+    "thing": "tart"
+   }
+  ]
+ },
+ "play-caught": {
+  "note": "Staff and prefects catching Eli where he shouldn't be. One line, then the catch plays out (section 5).",
+  "barks": [
+   {
+    "who": "ASHBY",
+    "text": "You're in Chemistry, Ophiuchus. In theory.",
+    "at": "truant"
+   },
+   {
+    "who": "ASHBY",
+    "text": "Name. I know your name. I'm writing it anyway.",
+    "at": "truant"
+   },
+   {
+    "who": "MR. HARGREAVES",
+    "text": "Shouldn't you be in a room?",
+    "at": "truant"
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "Nope.",
+    "at": "night"
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "Back the way you came. It's still there.",
+    "at": "night"
+   },
+   {
+    "who": "MRS. CALDWELL",
+    "text": "Bed, Mr. Ophiuchus. It's the rectangle in your room.",
+    "at": "night"
+   },
+   {
+    "who": "COACH DONNELLY",
+    "text": "Running! Good! Wrong way!"
+   },
+   {
+    "who": "FINCH",
+    "text": "Out."
+   },
+   {
+    "who": "PEMBROKE",
+    "text": "Ophiuchus. You're somewhere. Go elsewhere."
+   },
+   {
+    "who": "SLOANE",
+    "text": "North Hall's that way. You can see it from here.",
+    "at": "whitcombe"
+   },
+   {
+    "who": "MISS ROOK",
+    "text": "Wrong house, Mr. Ophiuchus.",
+    "at": "whitcombe"
+   },
+   {
+    "who": "HATTIE",
+    "text": "Boy on the corridor! Boy on the corridor!",
+    "at": "whitcombe"
+   },
+   {
+    "who": "MR. DOBBS",
+    "text": "Evening, Mr. Ophiuchus. Lovely night for being in bed.",
+    "at": "night"
+   }
+  ]
+ },
+ "play-detention": {
+  "note": "Saturday detention, the Long Room.",
+  "barks": [
+   {
+    "who": "ASHBY",
+    "text": "No talking."
+   },
+   {
+    "who": "PIERCE",
+    "text": "Is Tripp coming in here? He's not, is he?"
+   },
+   {
+    "who": "KIP",
+    "text": "Sorry. Sorry, that was my chair. Sorry, chair."
+   },
+   {
+    "who": "ASHBY",
+    "text": "I can hear you thinking, Ophiuchus."
+   }
+  ]
+ },
+ "play-altair-crowd": {
+  "note": "Altair, Friday and Saturday: the set, overheard.",
+  "barks": [
+   {
+    "who": "ALEXANDER",
+    "text": "We were in Gstaad. Or Aspen. One of the cold ones."
+   },
+   {
+    "who": "BIANCA",
+    "text": "I'll have the champagne. Or the other champagne."
+   },
+   {
+    "who": "LEONARDO",
+    "text": "Tonight I buy everyone a drink! Tomorrow I buy a boat!"
+   },
+   {
+    "who": "CORALIE",
+    "text": "You guys. You guys. Okay, I forgot."
+   },
+   {
+    "who": "THE GUEST",
+    "text": "Darling, is that boy staff? He's holding my keys."
+   },
+   {
+    "who": "DOORMAN",
+    "text": "Coats to the left. Opinions to the right."
+   },
+   {
+    "who": "MR. BEAUMONT",
+    "text": "Lovely view. My wife owns it."
+   }
+  ]
+ },
+ "play-siberia-crowd": {
+  "note": "Siberia, Friday: the riders and the room.",
+  "barks": [
+   {
+    "who": "MARCUS",
+    "text": "Red one's mine. Red one is always mine."
+   },
+   {
+    "who": "GEMMA",
+    "text": "He took the R1 out in the rain. Nobody tell his mother."
+   },
+   {
+    "who": "DJ",
+    "text": "Four more bars. Three. There."
+   },
+   {
+    "who": "MARCUS",
+    "text": "Car guys stand by the wall. It's not a rule. It's a habit."
+   }
+  ]
+ },
+ "play-coast": {
+  "note": "The coast on Saturday and Sunday: the Solarium, the vineyard, Ellery Cove.",
+  "barks": [
+   {
+    "who": "TESS",
+    "text": "Bays are eight dollars. The shade is ten."
+   },
+   {
+    "who": "GRANT",
+    "text": "Rain on Tuesday. Good for the grapes."
+   },
+   {
+    "who": "NAOMI",
+    "text": "Don't touch the lift. The lift is mine."
+   },
+   {
+    "who": "ALEXANDER",
+    "text": "This is the vineyard? I thought it was bigger. I was thinking of ours."
+   }
+  ]
+ },
+ "play-dusk": {
+  "note": "Saturday, 5:20 to 6:25 PM: the sat-dusk window (1.4), golden hour on the grounds. Only `at: dusk`.",
+  "barks": [
+   {
+    "who": "JULIAN",
+    "text": "Golden hour. Everybody looks rich. Even Charlie.",
+    "at": "dusk"
+   },
+   {
+    "who": "CHARLIE",
+    "text": "Darius says six thirty. He said it like a man holding studs.",
+    "at": "dusk"
+   },
+   {
+    "who": "THEO",
+    "text": "The light does this for twenty minutes. Then the redwoods take it back.",
+    "at": "dusk"
+   },
+   {
+    "who": "FATHER BENEDICT",
+    "text": "Evensong at six. You'll hear it from anywhere. That's rather the idea.",
+    "at": "dusk"
+   },
+   {
+    "who": "MR. BRIGGS",
+    "text": "Lamps at quarter past. Don't lean on them. They're older than you.",
+    "at": "dusk"
+   },
+   {
+    "who": "MR. DOBBS",
+    "text": "Lovely evening. Somebody will ruin it. Not you, I hope.",
+    "at": "dusk"
+   },
+   {
+    "who": "ANSEL",
+    "text": "Two to one the lamps beat the chapel bell. Taking money. Not yours, you're too lucky.",
+    "at": "dusk"
+   },
+   {
+    "who": "MARGOT",
+    "text": "The chapel sounds lovely from out here. From inside it's mostly breathing.",
+    "at": "dusk"
+   },
+   {
+    "who": "HUGO",
+    "text": "It's night in Connecticut now. She's asleep. I'm still loyal. Nobody's checking.",
+    "at": "dusk"
+   },
+   {
+    "who": "HOLLIS",
+    "text": "Supper's cold on Saturdays. It's a tradition. Nobody remembers whose.",
+    "at": "dusk"
+   }
+  ]
+ }
+}

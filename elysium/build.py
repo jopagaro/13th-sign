@@ -40,7 +40,7 @@ boot="""(async()=>{const Z=window.ZIP,un=async s=>{const b=atob(s),a=new Uint8Ar
 for(const k in Z){const p=k.split('.'),l=p.pop();p.reduce((o,q)=>o[q],window.DATA)[l]=await un(Z[k])}window.ZIP=null;const s=document.createElement('script');s.textContent=document.getElementById('game').textContent;document.body.append(s)})();"""
 dump=lambda o:json.dumps(o,separators=(',',':')).replace('</','<\\/');esc=lambda t:t.replace('</script','<\\/script')
 # the mission, dialogue and phone layer: Friday, Saturday and Sunday (each follows on from the one before) and their words; Eli's motion; the sound layer if it is there
-libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js','saturday.js')]+[R/'writing'/'saturday'/'dialogue-saturday.js',R/'writing'/'sunday'/'dialogue-sunday.js',R/'systems'/'sunday.js',ppl/'motion'/'motion.js',ppl/'actor.js']
+libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js','saturday.js','money13.js','races13.js','garage13.js','phone13.js','map13-paper.js','dialogue-play.js')]+[R/'writing'/'saturday'/'dialogue-saturday.js',R/'writing'/'sunday'/'dialogue-sunday.js',R/'systems'/'sunday.js',ppl/'motion'/'motion.js',ppl/'actor.js']
 snd=R/'audio'/'sound13.js'
 if snd.exists():libs.append(snd)
 lib=''.join('<script>'+esc(p.read_text())+'</script>\n' for p in libs)
@@ -50,5 +50,5 @@ lib='<script>window.LOOK_SET=window.LOOK_SET||{shader:{HAZE:.12,HD:.07,HZF:.3,HA
 out=(r/'elysium.html').read_text().replace('/*libs*/',lib).replace('/*data*/','window.DATA='+dump(data)+';window.ZIP='+dump(zip_)+';').replace('/*code*/',esc(code)).replace('/*boot*/',boot)
 out=out.replace('/*licences*/',esc((R/'beaumont'/'media'/'LICENSES-men.txt').read_text()+'\n'+(ppl/'LICENSES-night.txt').read_text()))
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
-out=out.replace('<head>','<head><script>'+(R/'systems'/'held.js').read_text()+'</script>',1)   # ../systems/held.js first: a join's last picture shows at once
+out=out.replace('<head>','<head><script>'+(R/'systems'/'preload13.js').read_text()+'</script><script>'+(R/'systems'/'held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 (r/'The-13th-Sign-Elysium.html').write_text(out);print('wrote',len(out)//1024,'kB; furniture',len(ix['props']))

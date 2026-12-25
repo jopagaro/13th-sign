@@ -8,3 +8,6 @@ const LSTEPS=[
  {id:'libra-race',scene:LIBRA_HERE,mode:'race',time:'22:05',loc:'city',place:'Beaumont Street',objective:'Beat Bianca to Orpheus \u00b7 downtown'}];
 (()=>{const D=window.Sign13Data;if(!D||!D.missions||!D.missions.saturday)return;const a=D.missions.saturday;if(a.some(s=>s.id==='libra-steps'))return;
  let i=a.findIndex(s=>s.id==='libra-leaving');if(i<0)i=a.findIndex(s=>s.id==='libra-door');if(i<0)return;a.splice(i+1,0,...LSTEPS.map(s=>({...s})))})();
+// libra-build (24 Dec): no chapter card between the drive and the door (he parks the car himself; the clock keeps pace with the drive, story.js
+// paceClock), even if saturday.js still gives libra-door a title
+(()=>{const D=window.Sign13Data,a=D&&D.missions&&D.missions.saturday;const d=a&&a.find(s=>s.id==='libra-door');if(d)delete d.title})();

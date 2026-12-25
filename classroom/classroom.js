@@ -189,7 +189,10 @@ COLX.forEach((cx,i)=>ROWY.forEach((cy,j)=>{const eli=i===ELI[0]&&j===ELI[1],vera
    at(-.17,-.04,.4,()=>{box(-.045,-.08,0,.045,.08,.028,34,C(11));at(.03,.03,.5,()=>box(-.045,-.08,.02,.045,.08,.048,34,C(11)))},DT);at(-.14,.16,.1,()=>book(.16,.21,.014,1),DT)}
   else if(eli||sat){sheet(-.1,-.04,DT,.04,A.note,.19,.26);sheet(.095,-.04,DT,.04,A.note,.19,.26);pen(.02,-.06+.1*rnd(),DT+.004,rnd()*3);at(.2,.17,(rnd()-.5)*1.2,()=>book(.12,.18,.014,5,A.cover),DT)}
   else{at((rnd()-.5)*.2,.03,(rnd()-.5)*.6,()=>{book(.19,.25,.03,floor(rnd()*3));if(rnd()>.5)at(.01,0,rnd()-.5,()=>book(.12,.18,.014,5,A.cover),.03)},DT)}
-  for(let k=0;k<2;k++)if(rnd()>.3)box(-.27+k*.28,-.12,.66,-.27+k*.28+.19+.05*rnd(),.16,.69+.05*rnd(),34,C(floor(rnd()*5)))});
+  for(let k=0;k<2;k++)if(rnd()>.3)box(-.27+k*.28,-.12,.66,-.27+k*.28+.19+.05*rnd(),.16,.69+.05*rnd(),34,C(floor(rnd()*5)))
+  // visual-places (24 Dec), 2006: a flip phone shut by the edge of some desks, a white iPod on others (no random draws: the room is otherwise as it was)
+  if(!vera&&(i*7+j*3)%5===1){box(.24,-.17,DT,.29,-.07,DT+.017,36,C(3));box(.255,-.15,DT+.017,.275,-.125,DT+.0175,36,C(0))}
+  if(!vera&&(i*5+j*2)%7===3){box(-.3,-.17,DT,-.24,-.07,DT+.011,36,C(6));box(-.292,-.095,DT+.011,-.248,-.078,DT+.0115,36,C(3))}});
  // bags are stowed under the seats, between the iron runners, so nobody walks into one
  if(vera)pack(x+.02,y-.44,.05,3);else if(eli)pack(x,y-.44,-.04,0);else if(rnd()>.4)pack(x+(rnd()>.5?.03:-.03),y-.44+.01*rnd(),(rnd()-.5)*.14,[0,1,2,3,12,13,4][floor(rnd()*7)])}));
 
@@ -255,7 +258,7 @@ const hallCount=G.length/9,hallVao=gl.createVertexArray();gl.bindVertexArray(hal
 
 // ---------- shaders ----------
 // Shared by walls and people: the point lights, the sun through one row of windows (wall of constant x), the shadows of furniture, daylight from the sky, shafts in the air, and the grade.
-const LIGHTS=`uniform vec4 L[NL];uniform vec3 LC[NL];uniform vec3 sunD,sunC,ambC,skyC,chars[NC];uniform vec4 SW,SZ,WB,fogC,RM,OB0[NO],OB1[NO];uniform float BL[8],expo;
+const LIGHTS=`uniform vec4 L[NL];uniform vec3 LC[NL];uniform vec3 sunD,sunC,ambC,skyC,chars[NC];uniform vec4 SW,SZ,WB,fogC,RM,OB0[NO],OB1[NO],eveC;uniform float BL[8],expo;
 vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 d=vec3(0.);sp=vec3(0.);
  for(int i=0;i<NL;i++){vec3 l=L[i].xyz-w;float r2=dot(l,l);l*=inversesqrt(r2);float a=L[i].w/(1.+r2*.5);d+=LC[i]*a*max(dot(N,l)*.78+.22,0.);sp+=LC[i]*a*pow(max(dot(N,normalize(l+V)),0.),sh);}return d;}
 // glazing bars: q is measured from the corner of the glass, b is the blur; 1 in a pane, 0 behind a bar
@@ -392,7 +395,7 @@ void main(){
  else if(k==35){base=PAL[int(uv.x*16.)];}
  else if(k==36){base=PAL[int(uv.x*16.)];gloss=.9;sh=50.;rf=.35;rr=.08;}
  // 37 the view through old glass
- else if(k==37){vec3 r=normalize(w-eye);r.yz+=(vec2(vn(w.yz*8.),vn(w.yz*8.+7.))-.5)*.02;emit=outside(eye,normalize(r))*(.96+.04*vn(w.yz*3.))+vec3(.05,.045,.03)*smoothstep(.5,.0,uv.y)*fbm(w.yz*4.);base=vec3(0.);}
+ else if(k==37){vec3 r=normalize(w-eye);r.yz+=(vec2(vn(w.yz*8.),vn(w.yz*8.+7.))-.5)*.02;emit=outside(eye,normalize(r))*(.96+.04*vn(w.yz*3.))+vec3(.05,.045,.03)*smoothstep(.5,.0,uv.y)*fbm(w.yz*4.);emit=mix(emit,emit*eveC.rgb+vec3(.004,.006,.014),eveC.w);base=vec3(0.);}
  // 38 a holland blind with the sun behind it: the bars show through as shadows
  else if(k==38){float i=floor((w.y-SW.y)/SW.z+.5);vec2 q=vec2(w.y-SW.y-i*SW.z+SW.w,w.z-SZ.x);emit=mix(vec3(.72,.78,.86),vec3(1.25,1.,.62),clamp(sunC.r/3.,0.,1.))*(.5+.5*bars(q,.02)*step(.5,sunC.r))*(.92+.1*sin(w.z*130.))*(.9+.1*vn(w.yz*5.));base=vec3(.2,.17,.12);}
  // 39 opal glass
@@ -609,13 +612,20 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  if(!clear(c.x,c.y)){if(clear(bx,by)&&near(bx,by)>near(ox,oy)){c.x=bx;c.y=by;return}if(clear(ox,oy)){c.x=ox;c.y=oy}else if(!inA(c.x,c.y)){let q=null,l=9;for(const a of AREAS){const x=clamp(c.x,a[0],a[2]),y=clamp(c.y,a[1],a[3]),d=hypot(x-c.x,y-c.y);if(d<l){l=d;q=[x,y]}}[c.x,c.y]=q}c.vx=c.vy=0}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10))}}
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
 function update(dt){clock+=dt;const p=player;
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  // someone is talking to him: he looks up at her, then over at Charlie and Julian
  if(talking)p.h+=angd(free===TALKCAM.vera?.5:1.1,p.h)*ease(3,dt);else if(p.seat===1&&!p.rise)p.h+=angd(0,p.h)*ease(3,dt);
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy||inRun()&&!S13().flag('dlg.classroom'))f=r=0;   // he stays in his seat until the talk is over
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play'||S13()&&S13().busy||inRun()&&!S13().flag('dlg.classroom'))f=r=0;   // he stays in his seat until the talk is over
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m0=to?1:min(1,hypot(f,r));
  // he starts in his seat: the first push on the stick stands him up and steps him out into the aisle

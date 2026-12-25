@@ -81,6 +81,11 @@ def src(n):
     return r.replace(a,"if(typeof KROAD_HEADONLY==='undefined'){const step=raceStep;raceStep=(r,h,a)=>{")
   if n=='world':return world
   if n=='pass':return pas
+  if n in ('../shared/heights','../shared/quarters'):
+    # road-props 24 Dec: their KAT takes a host's kAt or atK before at. Going Home's and Virgo's school.js have a global atK of their own (the campus
+    # line), so the Heights and the quarters went up along it, in the bay under the bridge. Inside KROAD Keep Up's own at is the line.
+    s=(KU/(n+'.js')).read_text();a="const KAT=()=>typeof kAt==='function'?kAt:typeof atK==='function'?atK:at;"
+    assert s.count(a)==1,n+' KAT line moved';return s.replace(a,"const KAT=()=>at;   // KROAD: Keep Up's own road (gen.py)")
   return (KU/(n+'.js')).read_text()
 parts=[(n,src(n)) for n in names]
 out=head+''.join(f'\n// ========== ../keep-up/{n}.js ==========\n'+s for n,s in parts)+'\n// ========== the road home\'s glue (kroad-src/glue.js) ==========\n'+(H/'glue.js').read_text()+'})();\n'

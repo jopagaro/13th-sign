@@ -20,7 +20,7 @@ const CAM=[[SX2+.34,.34,SX+.6,WELL-.36],[SX2+.32,YS-.4,EX-.32,.5],[CX0+.34,YE+.3
     s.sub("if(!V||!on){m.style.opacity=0;return}","if(!V||!on||player.z<-.4||ENV.is207()){m.style.opacity=0;return}")
     s.sub("bakeShadows();\n","bakeShadows();G.length=GN.length=GF.length=0;\n")
     s.sub("for(int i=0;i<NL;i++){vec3 q=L[i].xyz-w;","for(int i=0;i<NL;i++){if(L[i].w<=0.)continue;vec3 q=L[i].xyz-w;")
-    s.sub("const k=day?l.c===COOL?3:.6:1;","const k=ENV.lampK(i,c.eye)*(day?l.c===COOL?3:.6:1);")
+    s.sub("const k=1+((l.c===COOL?3:.6)-1)*day;","const k=ENV.lampK(i,c.eye)*(1+((l.c===COOL?3:.6)-1)*day);")   # visual-places: day is 0..1 now (evening.js)
     s.sub("on?'Room 207 \\u00b7 '+d.toFixed(0)+' m':''","on&&!ENV.is207()?player.z<-.4?'Room 207 \\u00b7 up the stairs':'Room 207 \\u00b7 '+d.toFixed(0)+' m':''")
     s.t=s.t.replace("\\u00b7 second floor<span","\\u00b7 <i style=\"font-style:normal\" id=\"floor\">second floor</i><span")
     # down the stairs at last: no more guards, only the way out

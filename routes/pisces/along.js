@@ -1,24 +1,14 @@
-// ---------- THE LONG WAY HOME: Going Home's road as this page has it, the people beside the road, and the riders who keep Eli company ----------
-// Going Home's scenery (../going-home/landmarks.js) from the bridge approach on, without Kessler Street (this page's docks have it, legs.js); the
-// Lodge Gate shut, as Pembroke shut it at ten (../../writing/sunday-CLARITY.md), with his chair and the Jaguar in front of it, as ../../opening/monday.js
-// has them at 7:20; the tower clock at ten past seven (Theo moved it back ten minutes, long-5-bridge).
-// w3-head: no toll plaza and no portal into the first tunnel (the shared head's 1911 portal is its way in)
-function landmarksAlong(K){ramp(K);K.put(520);{const {board,post}=K,p=K.on(2790,7.6);board(p,0,0,2.6,5,1.22,'g-pass');for(const u of [-1.9,1.9])post(p(u,.08,-.5),p(u,.08,3.2),.06,STEELC,5)}   // the toll plaza's Blackwood Pass sign, now out of the first tunnel
- portal(K,M.tun1[1],1);portal(K,M.tun2[0],-1);portal(K,M.tun2[1],1);K.put(420);pass(K);K.put(900);academy(K);K.put(620);atTheGate(K);K.put(300)}
-// the Lodge Gate's iron leaves, which Keep Up's schoolGrounds() hangs open into the car park, swung shut: every post of a leaf is turned about its hinge
-{const SG0=schoolGrounds;schoolGrounds=function(o){const P0=K.post,T=.17,shut=A=>{const X=-1-A[0],Y=-65-A[1],s=sign(X)||1,rx=X-s*2.9,ry=Y+57.2;
-  if(ry<-.01||ry>2.95||abs(X)<2.88||abs(X)>3.42||abs(rx-s*tan(T)*ry)>.012)return A;const L=hypot(rx,ry),nx=s*(2.9-L);return [-1-nx,-65+57.2,A[2]]};
- K.post=(A,B,...a)=>P0(shut(A),shut(B),...a);try{return SG0(o)}finally{K.post=P0}}}
-// campus (X, Y) to this road and a campus heading (0 north, clockwise) to this world's
-const campusH=H=>CAMPUS.h+H;
+// ---------- THE LONG WAY HOME: the turnout at the Lodge Gate, the sign sheet, the people beside the road, and the riders who keep Eli company ----------
+// The Lodge Gate is shut, as Pembroke shut it at ten (../../writing/sunday-CLARITY.md: pku.js swings Keep Up's leaves shut, HOST.shut), with his chair
+// and the Jaguar in front of it, as ../../opening/monday.js has them at 7:20; the tower clock at ten past seven (Theo moved it back ten minutes, long-5-bridge).
 const CHAIR=[-.2,-58.55,PI],JAG=[4.3,-59.7,PI/2];
 function atTheGate(K){
  const {q,post,fbox}=K,c=campusAt(CHAIR[0],CHAIR[1]),F=K.frame(c,campusH(CHAIR[2]));
  // his folding chair, facing down the lane, a blanket on it; he is in it (FOLK below)
  const fr=[.12,.12,.11],cl=[.12,.2,.14];for(const u of [-.25,.25]){post(F(u,-.22,0),F(u,.2,.44),.012,fr,4);post(F(u,.2,0),F(u,-.22,.44),.012,fr,4);post(F(u,-.22,.44),F(u,-.26,.86),.012,fr,4)}
  q(F(-.25,-.22,.44),F(.25,-.22,.44),F(.25,.2,.44),F(-.25,.2,.44),cl,5);q(F(-.25,-.26,.86),F(.25,-.26,.86),F(.25,-.22,.44),F(-.25,-.22,.44),cl,5);
- PARK_HERE.push({mesh:'tourer',paint:paintOf([.03,.11,.06]),p:campusAt(JAG[0],JAG[1]),M:mm(tr(campusAt(JAG[0],JAG[1])),rz(-campusH(JAG[2]))),s:M.lodge-2.7,zone:ZN.back});
- FOLK.push({who:'w_pemtux',p:campusAt(CHAIR[0]+sin(CHAIR[2])*.24,CHAIR[1]+cos(CHAIR[2])*.24),h:campusH(CHAIR[2]),clip:'sit',ph:.3,zone:ZN.back,blanket:1})}
+ PARK_HERE.push({mesh:'tourer',paint:paintOf([.03,.11,.06]),p:campusAt(JAG[0],JAG[1]),M:mm(tr(campusAt(JAG[0],JAG[1])),rz(-campusH(JAG[2]))),s:M.lodge-2.7,zone:[M.tun2[1],1e9]});
+ FOLK.push({who:'w_pemtux',p:campusAt(CHAIR[0]+sin(CHAIR[2])*.24,CHAIR[1]+cos(CHAIR[2])*.24),h:campusH(CHAIR[2]),clip:'sit',ph:.3,zone:[M.tun2[1],1e9],blanket:1})}
 // ---------- the sign sheet: this page's own boards, and the tower clock ----------
 {const T0=texture;texture=function(name,im,rep){if(name==='signs'&&im&&im.getContext)moreSigns(im);return T0(name,im,rep)}}
 function moreSigns(img){
@@ -27,7 +17,7 @@ function moreSigns(img){
  const T=(s,x,y,f,c,w)=>{g.font=f;g.fillStyle=c;g.fillText(s,x,y,w)};
  cell('pier',800,430,(w,h)=>{g.fillStyle='#1b2226';g.fillRect(0,0,w,h);g.fillStyle='#d8d2c0';g.fillRect(24,24,w-48,h-48);g.fillStyle='#1b2226';g.fillRect(36,36,w-72,h-72);T('PIER 9',w/2,h*.42,'bold 190px Arial','#e8dfc8',w-80);T('PORT AURELIA HARBOR COMMISSION',w/2,h*.8,'bold 34px Arial','#bdb5a0',w-100)});
  cell('altair',900,1200,(w,h)=>{g.fillStyle='#05060a';g.fillRect(0,0,w,h);g.shadowColor='#6fb4ff';g.shadowBlur=40;g.save();g.translate(w/2,h/2);g.rotate(-PI/2);T('ALTAIR',0,0,'bold 300px Georgia','#d6ecff',h-80);g.restore();g.shadowBlur=0});
- cell('grant',500,380,(w,h)=>{g.fillStyle='#3a2a1a';g.fillRect(0,0,w,h);g.strokeStyle='#d9c9a0';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);T('OCEAN BEACH',w/2,h*.3,'bold 74px Georgia','#efe2bf',w-60);T('DOGS OFF LEASH BELOW THE GATE',w/2,h*.55,'bold 30px Arial','#d9c9a0',w-60);T('PLEASE DRIVE SLOWLY',w/2,h*.75,'bold 36px Arial','#d9c9a0',w-60)});
+ cell('grant',500,380,(w,h)=>{g.fillStyle='#3a2a1a';g.fillRect(0,0,w,h);g.strokeStyle='#d9c9a0';g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);T('PRESIDIO BEACH',w/2,h*.3,'bold 64px Georgia','#efe2bf',w-60);T('DOGS OFF LEASH BELOW THE GATE',w/2,h*.55,'bold 30px Arial','#d9c9a0',w-60);T('PLEASE DRIVE SLOWLY',w/2,h*.75,'bold 36px Arial','#d9c9a0',w-60)});
  // the tower clock: ten past seven (the sheet's own cell, painted over)
  const r=sgMap.clock;if(r){g.save();g.translate(r[0]+256,r[1]+256);const G=g.createRadialGradient(0,0,20,0,0,250);G.addColorStop(0,'#fff0c0');G.addColorStop(.7,'#f2c878');G.addColorStop(1,'#b98339');g.fillStyle='#17110b';g.fillRect(-256,-256,512,512);g.fillStyle='#8a6a36';g.beginPath();g.arc(0,0,254,0,7);g.fill();g.fillStyle=G;g.beginPath();g.arc(0,0,236,0,7);g.fill();
   g.fillStyle=g.strokeStyle='#1c130b';for(let i=0;i<60;i++){g.save();g.rotate(i*PI/30);g.fillRect(-(i%5?2:4),-230,i%5?4:8,i%5?12:20);g.restore()}
@@ -53,7 +43,7 @@ function folkInView(t){
 // They are drawn as Going Home draws Theo (the kit's motorcycle with its own rider, fleetList), and move by themselves, holding a place beside the car.
 const ESC={list:[],t:0};
 function escort(who,paint,s,x){const e={who,paint:paintOf(paint),s,x,v:0,d:0,lean:0,brake:0,on:1};ESC.list.push(e);return e}
-const GEM={from:()=>KESS()+422,go:()=>LEGS.docks.a+(LEGS.docks.b-LEGS.docks.a)*.8};
+const GEM={from:()=>SIB()+259,go:()=>LEGS.kess.a+(LEGS.kess.b-LEGS.kess.a)*.85};   // out of Kessler Street's cross street (street() 262), where Aries turns into the docks
 // a rider's place: off metres ahead of the car (or behind), at road x; moves there smoothly, as fast as the car and a little more
 // motion-cars: ridden, not slid: the speed changes no faster than a bike pulls (7 m/s^2) or brakes (9) (they used to be at his speed from a
 // standstill in one frame), it moves across only while it rolls (at most 0.3 m for each metre on), its nose on the way it goes (e.y; it was
@@ -71,12 +61,12 @@ function escortStep(r,h){
    const q=sm(0,3.5,ESC.t-e.t0);hold(e,r,h,mix(e.s-r.s,o,q),mix(e.x,min(x,lw),q),1.2*q+.1)})}
  // Vera: a single head lamp in the mirror in the last tunnel; at his door; in front of the sun at the top; gone up the road ahead with 600 m to go
  if(!ESC.vera&&r.s>M.tun2[0]+30&&r.s<FINISH-700){ESC.vera=escort('vera','#b3121a',r.s-75,-2.3);ESC.vera.v=r.v+6}
- const V=ESC.vera;if(V&&V.on){const sun=4822,off=VERA_OFF();
+ const V=ESC.vera;if(V&&V.on){const sun=SUN_S(),off=VERA_OFF();
   if(r.s<sun-70)hold(V,r,h,off,clamp(r.x-2.3,-roadLimit(V.s)+.8,roadLimit(V.s)-.8),.6);
   else if(r.s<VERA_TURN())hold(V,r,h,18,clamp(r.x*.3,-2,2),.8);
   // with 600 m to go she opens it up and is gone up the road ahead (the pass has no turning here that a bike could take without going through the rail)
   else{hold(V,r,h,18+(r.s-VERA_TURN())*1.6,clamp(r.x*.3,-2,2),.8);if(V.s>r.s+240)V.on=0}}}
-const VERA_TURN=()=>4880;
+const VERA_TURN=()=>sOfKu(992,-1);   // with 600 m to go (Going Home's 4880)
 function VERA_OFF(){const V=ESC.vera,r_=r;return V&&V.s<r_.s-8?.2:.2}
 // in the picture: each rider with the kit's bike and its own rider, head and tail lamps as halos; Scarlett's lamp in the mirror; Alexander's hazards
 let LAMP_AT=null;
@@ -100,6 +90,3 @@ function escortFleet(t,F){
 
 // halos in daylight: street lamps, lamps and glows show less once the sun is up (the kit draws them all through mist(), ui.js)
 {const m0=mist;mist=(p,c,size,a,...o)=>m0(p,c,size,a*(1-.7*sm(.72,1,LIT?LIT.day:0)),...o)}
-// w3-head: the ridge over the first tunnel (mountain(), ../going-home/landmarks.js) begins where the line leaves the shared head's land, inside the
-// bore (the head's own hill is over it before that), with no cutting there: ridge() below leaves the first tunnel's mouth out while it builds
-{const MT0=mountain;mountain=function(K){const a=M.tun1[0];M.tun1[0]=LWH.out;LWH.ridge=1;try{return MT0(K)}finally{M.tun1[0]=a;LWH.ridge=0}}}

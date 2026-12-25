@@ -1,0 +1,13 @@
+[
+{"name":"p-crab-sat","url":"routes/regents/The-13th-Sign-The-Regents.html#alone&m=saturday&s=crab-pot","settle":2000,"actions":[
+ ["eval","[Object.keys(RIDER.who).join(','),Object.keys(RIDER.who.d_m1.I.clips).join(','),[4784,4790,4796].map(s=>[11,13,15].map(x=>{const p=at(s,x);return (ground(p[0],p[1])-height(s)).toFixed(2)}).join('/')).join(' ')]"]]},
+{"name":"p-crab-sun","url":"routes/rivalry/The-13th-Sign-Rivalry.html#alone&m=sunday&s=rivalry-terms","settle":2000,"actions":[
+ ["eval","[Object.keys(RIDER.who).join(','),typeof at0,typeof heading0,typeof height0,M.crab,[4784,4790,4796].map(s=>[11,13,15].map(x=>{const p=at0(s,x);return (ground(p[0],p[1])-height0(s)).toFixed(2)}).join('/')).join(' ')]"]]},
+{"name":"p-libra","url":"routes/libra/The-13th-Sign-Libra.html#alone&m=saturday&s=libra-road","settle":3000,"actions":[
+ ["eval","(()=>{const A=WAYS.lines.A;return [A.LX,WAYS.lan.y0,WAYS.lan.y1,cityZ,A.Zb,typeof RACE,RACE.M.foot,RACE.M.top,roadStart]})()"],
+ ["hidehud"],
+ ["jcam","RACE.M.foot","(()=>{const A=WAYS.lines.A;return [A.LX+3,WAYS.lan.y1+70,cityZ+4]})()","(()=>{const A=WAYS.lines.A;return [A.LX,WAYS.lan.y1-10,cityZ+6]})()",60],["shot","foot-up"],
+ ["jcam","RACE.M.foot","(()=>{const A=WAYS.lines.A;return [A.LX-2,WAYS.lan.y1-40,cityZ+12]})()","(()=>{const A=WAYS.lines.A;return [A.LX,WAYS.lan.y1+30,cityZ+3]})()",60],["shot","foot-down"],
+ ["jcam","RACE.M.top","(()=>{const A=WAYS.lines.A;return [A.LX+2,WAYS.lan.y0+40,A.Zb-2]})()","(()=>{const A=WAYS.lines.A;return [A.LX,WAYS.lan.y0-20,A.Zb+3]})()",60],["shot","lantern-top"],
+ ["free"],["sleep",1500],["shot","drive"]]}
+]

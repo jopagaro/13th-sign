@@ -19,7 +19,7 @@ h1{font-size:clamp(28px,5.5vw,76px);letter-spacing:.2em;margin:0;color:#c9a24a;f
 button{font:inherit;letter-spacing:.3em;text-transform:uppercase;color:#0b1024;background:#c9a24a;border:0;padding:.9em 2.4em;cursor:pointer;font-size:clamp(11px,1.2vw,16px)}
 </style></head><body><div id="stage"><canvas id="scene"></canvas>
 <div class="hud" id="place"><b>Beaumont Street</b>The old quarter · Saturday · 8:00 PM</div><div class="hud" id="goal"></div>
-<div class="hud" id="keys">W A S D move · Shift run · click to look with the mouse · Esc frees it</div>
+<div class="hud" id="keys">W A S D move · Shift walk · click to look with the mouse · Esc frees it</div>
 <div class="hud" id="prompt"><b>E</b>Go in</div>
 <div class="hud" id="toast"><small>BIANCA · NEW MESSAGE</small>You're late. The doorman has your name.<br><b>Number 13. Come up.</b></div>
 <div id="title"><h1>THE 13TH SIGN</h1><h2>Saturday · 8:00 PM · Libra</h2><button id="start">Step out of the car</button></div>
@@ -557,7 +557,7 @@ const WALK=1.35,RUN=4.0,DW=info.dist.walk*SC,DR=info.dist.run*SC,ease=(k,dt)=>1-
 // What it fixes is in docs/motion/done-npc-clubs.md (and docs/motion/audit-core.md 1-3, 9, 10, audit-npc.md 4, 5, 8, 10, 12, 13, 15). How another page takes it up is there too.
 const NPC=(()=>{const M=Math,PI=M.PI,TAU=2*PI,wrap=a=>a-TAU*M.floor((a+PI)/TAU),cl=(x,a,b)=>x<a?a:x>b?b:x,ez=(k,dt)=>1-M.exp(-k*dt),sst=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
  // clips played once (they hold their last frame until somebody changes the clip) and clips kept in time by the page (dances: the page sets c.idle from the beat)
- const CFG={ex:.7,settle:0,gate:1,tw:.3,tr:.55},ONCE=/^(sitdown|standup)$/,SC_=()=>typeof SC==='number'?SC:1,setOf=c=>typeof CROWD!=='undefined'&&CROWD[c.model]||null;
+ const CFG={ex:.7,settle:0,gate:1,tw:.3,tr:.55},ONCE=/^(sitdown|standup|jab|cross|hook|kick|block|hit|jump|checktime|fall|getup|hithead|hitgut|shove|pickup|reach|kneel|kneelup)$/,SC_=()=>typeof SC==='number'?SC:1,setOf=c=>typeof CROWD!=='undefined'&&CROWD[c.model]||null;
  // each person's own: a rate for the idle and talk clips, a walking pace about their clip's own, a seed for small head drift
  const me=c=>c.np||(c.np={rate:.9+.2*M.random(),pace:.95+.12*M.random(),seed:M.random()*99,t:0,lk:0,lp:0,om:0,tv:0,hp:c.h||0,was:undefined,ip:c.idle||0});
  // metres a stride cycle covers and how long it lasts as recorded, for the walk (or c.walkClip, e.g. traywalk) and the jog
@@ -587,6 +587,10 @@ const NPC=(()=>{const M=Math,PI=M.PI,TAU=2*PI,wrap=a=>a-TAU*M.floor((a+PI)/TAU),
   let yaw=0,pit=0;const q=c.heed;
   if(q&&q!==c){const dx=q.x-c.x,dy=q.y-c.y,d=M.hypot(dx,dy)||1,e2=wrap(M.atan2(dx,dy)-(c.h||0)),eye=k=>(k.z||0)+(/sit|stool/.test(k.clip||'')?1.12:1.56)*(k.tall||1);yaw=cl(e2,-1.15,1.15)*(M.abs(e2)>2.3?.5:1);pit=cl(M.atan2((q.pt?q.z:eye(q))-eye(c),d),-.32,.28)}
   else if(!c.w||aw<.3)yaw=.13*M.sin(n.t*.21+n.seed)*M.sin(n.t*.083+n.seed*2.3);
+  // characters (24 Dec): somebody standing about whom Eli passes looks up at him for a moment, then away (most people, now and then; not dancers, not anyone heeding)
+  {const pl=typeof player!=='undefined'&&!(typeof MOVES13==='object'&&MOVES13.CFG.notice&&MOVES13.player)?player:null;n.nt=(n.nt||0)-dt;if(!q&&pl&&pl!==c&&pl.x!==undefined&&!c.still&&!/dance|sway|dj/.test(c.clip||'')){const dx=pl.x-c.x,dy=pl.y-c.y,d=M.hypot(dx,dy),e2=wrap(M.atan2(dx,dy)-(c.h||0)),ok=d<3.2&&M.abs(e2)<1.8&&aw<.4&&M.abs((pl.z||0)-(c.z||0))<.8;
+   if(ok&&!n.nw&&n.nt<=0&&n.seed%1<.8){n.nw=1;n.bl=n.t;n.nt=1.1+2.2*((n.seed*3.3)%1)}else if(n.nw&&(!ok||n.nt<=0)){n.nw=0;n.nt=5+7*M.random()}
+   if(n.nw){const sit=/sit|stool/.test(c.clip||'');yaw=cl(e2,-1.1,1.1);pit=cl(M.atan2((pl.z||0)+1.58*(pl.tall||1)-((c.z||0)+(sit?1.12:1.56)*(c.tall||1)),d),-.3,.25)}}else n.nw=0}
   n.lk+=(yaw-n.lk)*ez(q?5:2,dt);n.lp+=(pit-n.lp)*ez(q?5:2,dt)}
  // ---- the pose: rotations blended as quaternions and the joints put down the chain from the root (not 3x4 matrices summed, which shorten a limb in a blend), then the head turned
  // (the bones come parent first: every set's parents[b] < b)
@@ -646,10 +650,19 @@ const NPC=(()=>{const M=Math,PI=M.PI,TAU=2*PI,wrap=a=>a-TAU*M.floor((a+PI)/TAU),
     if(f.lk){const m=toM(f.lk);let o=[m[0]-A[0],m[1]-A[1]];const l=M.hypot(o[0],o[1])*sc;if(l>LK.drop)f.lk=null;else{if(l>LK.far){o=[o[0]*LK.far/l,o[1]*LK.far/l];f.lk=toW([A[0]+o[0],A[1]+o[1]])}f.o=o}}
     if(!f.lk){const k=1-ez(LK.fade,dt);f.o=[f.o[0]*k,f.o[1]*k]}}
    if(M.hypot(f.o[0],f.o[1])>1e-4)reachLeg(S,q,i,[A[0]+f.o[0],A[1]+f.o[1],A[2]])}}
+ function turnW(c,S,n){const t=wrap((c.h||0)-(n.hv??(c.h||0)));if(M.abs(t)<1e-5)return;const P=S.pose,co=M.cos(t),si=M.sin(t),px=S.cx||0;   // characters: drawn at c.h, turned as far as n.hv
+  for(let o=0;o<P.length;o+=12){for(let k=0;k<4;k++){const x=P[o+k],y=P[o+4+k];P[o+k]=co*x-si*y;P[o+4+k]=si*x+co*y}P[o+3]+=px-co*px;P[o+7]-=si*px}}
  function pose(c){const S=setOf(c);if(!S)return;const q=c.actor?null:prep(S);if(!q){setPoseW(c);return}const n=me(c),s=c.w[0]+c.w[1]+c.w[2]||1,m0=c.mixT??1,m=m0*m0*(3-2*m0),w0=c.w[0]/s,calm=c.calm||0;
+  // characters (24 Dec): a heading set in one go (a story placement, a turn to whoever talks to them, an arrival) is turned to over a moment with a step on
+  // the spot (the walk at low weight while the body comes round); a heading that changes as they walk is their own. turnW() turns the drawn body after
+  const dtT=M.min(.1,M.max(0,n.t-(n.tl??n.t)));n.tl=n.t;{const d=wrap((c.h||0)-(n.hv??(c.h||0)));if(n.hv==null||!n.snap&&M.abs(d)<.26)n.hv=c.h||0;else{const r=cl(M.abs(d)*6,2.2,7.5)*dtT;if(M.abs(d)<=r){n.hv=c.h||0;n.snap=0}else{if(!n.snap)n.bl=n.t;n.hv=wrap(n.hv+M.sign(d)*r);n.snap=1}}
+  if(n.bl!=null){const u=(n.t-n.bl)/.19;if(u>=1||u<0){n.bl=null;if(c.blink!=null&&!c._mvBl)delete c.blink}else c.blink=M.min(1,M.sin(u*PI)*1.5)}   // a blink as the head comes round
+   const tw=n.snap?cl(M.abs(wrap((c.h||0)-n.hv))*.9,.25,.6)*(1-(c.w[1]+c.w[2])/s):0;n.tw=(n.tw||0)+(tw-(n.tw||0))*ez(10,dtT||.016);if(n.tw>.01){n.tp=(n.tp||0)+dtT*1.5;add(S,q,c.walkClip&&S.info.clips[c.walkClip]?c.walkClip:'walk',n.tp,n.tw*(w0||1))}}
   add(S,q,c.clip,c.idle,w0*m*(1-calm));if(calm)add(S,q,'stand',n.t/4+n.seed,w0*m*calm);if(m<1)add(S,q,c.clip0,c.idle0,w0*(1-m));
-  const wk=c.walkClip&&S.info.clips[c.walkClip]?c.walkClip:'walk';add(S,q,wk,c.ph,c.w[1]/s);add(S,q,'run',c.ph,c.w[2]/s);out(S,q);lockFeet(c,S,q,n);style(c,S,q,n);   /* motion-people: the foot lock, then each person's own walk */
-  if(c.build&&typeof buildW==='function')buildW(S,c.build);look(S,q,n);if(typeof ACT==='object')ACT.crowd(c,S)}   // motion-acting: gestures, nods, breathing, hands on top (people/acting.js)
+  const wk=c.walkClip&&S.info.clips[c.walkClip]?c.walkClip:'walk';add(S,q,wk,c.ph,c.w[1]/s);add(S,q,'run',c.ph,c.w[2]/s);
+  if(c.lay)for(const l of c.lay){const w=M.min(.995,l.w||0),k=S.info.clips[l.clip];if(w>0&&k){const ph=l.t/(S.info.dur[l.clip]||4);add(S,q,l.clip,l.loop?ph:M.min(ph,(k[1]-1.001)/k[1]),q.W*w/(1-w))}}   // characters: clips over everything (systems/moves13.js)
+  out(S,q);lockFeet(c,S,q,n);style(c,S,q,n);   /* motion-people: the foot lock, then each person's own walk */
+  if(c.build&&typeof buildW==='function')buildW(S,c.build);look(S,q,n);if(typeof ACT==='object')ACT.crowd(c,S);if(typeof MOVES13==='object')MOVES13.crowd(c,S);turnW(c,S,n)}   // motion-acting: gestures, nods, breathing, hands on top (people/acting.js)
  // ---- moving people: turn at a capped, eased rate; walk along the heading; slow into a turn; brake to the point
  function turn(n,to,dt,o={}){const m=me(n),e=wrap(to-n.h),cap=o.cap||2.4,want=cl(e*(o.k||4.5),-cap,cap);m.tv+=(want-m.tv)*ez(o.acc||8,dt);let d=m.tv*dt;if(d*e>0&&M.abs(d)>M.abs(e)){d=e;m.tv=0}n.h+=d;return wrap(to-n.h)}
  // n.sp is the speed it has. o: pace (m/s), last (brake into this point, default true), brake (m/s²), cap (turn rate). Returns the distance left
@@ -816,11 +829,18 @@ function collide(c,ox,oy){if(!inA(c.x,c.y)){if(inA(c.x,oy)){c.y=oy;c.vy=0}else i
  for(const n of npcs){const dx=c.x-n.x,dy=c.y-n.y,d=hypot(dx,dy);if(d<.5&&d>1e-4){const k=(.5-d)/d;c.x+=dx*k;c.y+=dy*k;const vn=(c.vx*dx+c.vy*dy)/d;if(vn<0){c.vx-=vn*dx/d;c.vy-=vn*dy/d}}}}
 function pad(){const g=navigator.getGamepads&&[...navigator.getGamepads()].find(p=>p&&p.connected);if(!g)return null;const dz=v=>abs(v||0)<.15?0:v,b=i=>g.buttons[i]&&g.buttons[i].pressed;
  return {f:-dz(g.axes[1]),r:dz(g.axes[0]),lx:dz(g.axes[2]),ly:dz(g.axes[3]),run:!!(b(0)||b(7)||b(10)),use:!!(b(2)||b(3))}}
+// fun-walks: on foot he runs unless Shift (or the pad's run button) is held, which walks. The stealth steps (a sneak past faculty) keep walking as the
+// default and Shift runs, as before; a section's own code may set Sign13.gait='run'|'walk' to choose (read every frame). The key hint follows.
+let gaitWas=null;
+function gaitRun(held){const S=typeof window!=='undefined'&&window.Sign13,g=S&&S.gait;let id='';if(!g)try{const s=S&&S.mission&&S.mission.here&&S.mission.step();id=s?s.id:''}catch(e){}
+ const runs=g?g!=='walk':!/^(sneak|service-entrance|bed|sat-home|sat-bed)$/.test(id);
+ if(runs!==gaitWas){gaitWas=runs;const el=document.getElementById('keys');if(el&&/Shift (run|walk)/.test(el.textContent))el.textContent=el.textContent.replace(/Shift (run|walk)/,runs?'Shift walk':'Shift run')}
+ return runs?!held:!!held}
 function update(dt){clock+=dt;const p=player;
  let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),run=keys.ShiftLeft||keys.ShiftRight;
  const turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(turn){camYaw+=turn*2.1*dt;lastLook=clock}
  const g=pad();if(g){f+=g.f;r+=g.r;run=run||g.run;if(g.lx||g.ly)lookBy(g.lx*dt*60,g.ly*dt*60,.045)}
- if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
+ run=gaitRun(run);if(sim){f=sim.f;r=sim.r;run=sim.run}if(state!=='play')f=r=0;
  // the velocity eases toward where the stick or keys point, so starts, stops and changes of direction carry momentum
  const to=sim&&sim.to,m=to?1:min(1,hypot(f,r)),top=(run?RUN:WALK)*m,want=to?atan2(to[0]-p.x,to[1]-p.y):camYaw+atan2(r,f),v0=hypot(p.vx,p.vy),k=ease(m?(run?4.5:6.5):9,dt);
  STEER.move(p,{m,top,want,k,dt,to,ground:floorZ});   /* motion-player: ../people/steer.js (was: velocity eased straight toward the stick; he now goes the way he faces, pivots from standing, brakes into a reversal, slows for stairs) */const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;collide(p,ox,oy);p.v=hypot(p.vx,p.vy);p.z+=(floorZ(p.x,p.y)-p.z)*ease(14,dt);camZ+=(p.z-camZ)*ease(6,dt);

@@ -2,7 +2,8 @@
 // while the shutter was open, bright lamps bloom, and the picture gets a light film finish. The player's vehicle and everyone driving the
 // same way stay sharp. #post=off draws straight to the screen, as before.
 const POST=(()=>{
- const off=/[#&]post=off\b/.test(location.hash),SHUTTER=1/60,none={begin(){},end(){}};
+ // road-props (24 Dec): shutter 1/60 -> 1/120 and the longest smear .075 -> .04 of the picture: the road went to mush at speed (Taurus's dirt drive)
+ const off=/[#&]post=off\b/.test(location.hash),SHUTTER=1/120,none={begin(){},end(){}};
  // ground contact: R metres of reach, strength by night and by day (the day roads also have sun shadows), out to far metres; #ao=off turns it off, ROUTE.ao overrides
  const AO=/[#&]ao=off\b/.test(location.hash)||typeof ROUTE==='object'&&ROUTE.ao===false?null:Object.assign({R:1.3,night:1.,day:.7,far:80},typeof ROUTE==='object'&&ROUTE.ao||{});
  if(off)return none;
@@ -34,7 +35,7 @@ void main(){
  for(int i=0;i<n;i++){vec3 d=w-box[i][3].xyz,l=vec3(dot(d,box[i][0].xyz),dot(d,box[i][1].xyz),dot(d,box[i][2].xyz));
   if(abs(l.x)<dim[i].x&&abs(l.y)<dim[i].y&&l.z>.05&&l.z<dim[i].z)m=1.;}
  vec4 c=was*vec4(w,1.);vec2 v=c.w>.05?(q-(c.xy/c.w*.5+.5))*k:vec2(0.);float a=length(v*vec2(1.7778,1.));
- v*=min(1.,.075/max(a,1e-5))*(1.-m);frag=vec4(v*6.+.5,m,1.);}`);
+ v*=min(1.,.04/max(a,1e-5))*(1.-m);frag=vec4(v*6.+.5,m,1.);}`);
  const bright=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;
 void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 s=texture(src,q+px*vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)).rgb;float l=max(s.r,max(s.g,s.b));c+=s*smoothstep(.80,1.05,l);}frag=vec4(c*.25,1.);}`);
  const soft=program(V,`in vec2 q;uniform sampler2D src;uniform vec2 px;out vec4 frag;

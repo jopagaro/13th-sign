@@ -142,6 +142,7 @@ def clean(B,n,q,o,plane,meta,log=print):
         h=turn(a,tw*.5);q[:,la]=qmul(q[:,la],h);q[:,ha]=qmul(turn(a,-tw*.5),q[:,ha]);note.append('wrist %s %.0f deg halved'%(s,np.degrees(np.abs(tw).max())))
     if note:log('  clean %-10s %s'%(n,'; '.join(note)))
     return q,o
+MOVES={'guard':'Guard','jab':'Jab','cross':'Cross','hook':'Hook','kick':'Kick','block':'Block','hit':'Hit','jump':'Jump'};LOOPS={'guard'}     # the model's own, for moves13.js
 def moves(model,tall,out,old=None,seat=(.172,.322),clean_on=True):
     old=Path(old or Path(__file__).parent/'old');M=json.loads((old/'motion.json').read_text());S=json.loads((old/'skeleton.json').read_text());raw=np.fromfile(old/'motion.bin','<i2').reshape(-1,171).astype(float);g=Glb(model);r=Rig(g,tall);B=Body(r,shoe_of(g,r));b0=np.array(S['bind']);OBd=type('',(),{'b':b0,'fk':Body.fk})()
     out=Path(out);rows=[];clips={};at=0
@@ -167,6 +168,13 @@ def moves(model,tall,out,old=None,seat=(.172,.322),clean_on=True):
         q,o=B.encode(*r.carry(W,b0,hands=bool(re.match('door|pull|car|drive|sit|stand',n)),pose=True))
         if clean_on:q,o=clean(B,n,q,o,plane,meta)       # motion-entry
         put(n,q,o,meta)
+    # characters (24 Dec): the moves of systems/moves13.js. The model's own fight clips, then what the cast has nothing for (castkit/ual.py: old/ual.*), carried as above;
+    # 'down' from the shoes' height, so a kick lifts its foot and a planted foot stays planted
+    def downs(q,o):
+        z=B.feet(q,o)[...,2].min(-1);z0=z[0].min();return ''.join(chr(48+int(a<z0+.025)+2*int(c<z0+.025)) for a,c in z)
+    for n,c in MOVES.items():q,o,fps,T=own(c,30);put(n,q,o,{'fps':float(fps),'loop':int(n in LOOPS),'down':downs(q,o)})
+    U=json.loads((old/'ual.json').read_text());UW=np.fromfile(old/'ual.anim','<f4').reshape(-1,42,3,4).astype(float)
+    for n,(a,k) in U['clips'].items():q,o=B.encode(*r.carry(UW[a:a+k],b0,pose=True));put(n,q,o,{'fps':30.,'loop':U['loop'][n],'down':downs(q,o)})
     ph=M['phone'];ph={**ph,'at':(np.array(ph['at'])-b0[OI['hand_r']]+B.b[OI['hand_r']]).round(4).tolist()};out.mkdir(parents=True,exist_ok=True)
     (out/'skeleton.json').write_text(json.dumps(B.json(),separators=(',',':')));(out/'motion.json').write_text(json.dumps({**M,'clips':clips,'phone':ph},separators=(',',':')));(out/'motion.bin').write_bytes(np.concatenate(rows).tobytes());return B,made
 if __name__=='__main__':

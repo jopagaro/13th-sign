@@ -339,11 +339,16 @@ const west=(x,y)=>mkF([x,y,groundH(x,y)],[-1,0],[0,1]),WEST=1;
 const SEA=-3.4,wet3=[[300,1500,-460,1320],[60,300,130,272],[-330,-290,-460,-70]];
 const isWet=(x,y)=>wet3.some(([a,b,c,d])=>x>a&&x<b&&y>c&&y<d);
 function ground(){
+ const bayHole=(()=>{const F=fr(4014.5),E=kerbAt(4014.5)+3.1,A=F(18,E,0),B=F(23,E+15.2,0);return [min(A[0],B[0]),max(A[0],B[0]),min(A[1],B[1]),max(A[1],B[1])]})();   // transitions: Siberia's bike bay (siberia(), openRoller)
  const X=[-760],Y=[-460];for(const [A,hi,cuts] of [[X,300,[-330,-290,60]],[Y,1320,[-70,130,272]]]){while(A[A.length-1]<hi){const a=A[A.length-1],n=cuts.find(c=>c>a+.1);let b=a+24;if(n!==undefined&&b>n-8)b=n;A.push(min(hi,b))}}
  for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++){const a=X[i],b=X[i+1],c=Y[j],d=Y[j+1],mx=(a+b)/2,my=(c+d)/2;if(isWet(mx,my))continue;
   sel('g'+floor(a/170)+'_'+floor(c/170),640);const P=(x,y)=>[x,y,groundH(x,y)-.07];
   const yard=my>1004&&mx<165||mx<-300&&my>985,port=mx>120&&my>300&&my<1004,ref=mx<-500&&my>190||mx<-380&&my>500&&my<720&&mx<-486;
-  q(P(a,c),P(b,c),P(b,d),P(a,d),yard?[.105,.098,.092]:port?[.19,.19,.185]:ref?[.14,.125,.11]:[.13,.125,.12],yard?16:2)}
+  const gc=yard?[.105,.098,.092]:port?[.19,.19,.185]:ref?[.14,.125,.11]:[.13,.125,.12],gk=yard?16:2,H=bayHole;
+  // transitions (24 Dec, FR7/FR6): the ground stops at Siberia's bike bay (openRoller's ramp goes down under it; it covered the bay at street height)
+  if(H&&a<H[1]&&b>H[0]&&c<H[3]&&d>H[2]){const x0=max(a,H[0]),x1=min(b,H[1]),y0=max(c,H[2]),y1=min(d,H[3]);
+   for(const [e,f,g,h] of [[a,b,c,y0],[a,b,y1,d],[a,x0,y0,y1],[x1,b,y0,y1]])if(f-e>.01&&h-g>.01)q(P(e,g),P(f,g),P(f,h),P(e,h),gc,gk);continue}
+  q(P(a,c),P(b,c),P(b,d),P(a,d),gc,gk)}
  // quay walls and water
  const edge=(x0,y0,x1,y1)=>{const n=Math.ceil(hypot(x1-x0,y1-y0)/24);for(let i=0;i<n;i++){const a=[mix(x0,x1,i/n),mix(y0,y1,i/n)],b=[mix(x0,x1,(i+1)/n),mix(y0,y1,(i+1)/n)],za=groundH(...a),zb=groundH(...b);sel('w'+floor(a[0]/150)+'_'+floor(a[1]/150),520);
   q([...a,za],[...b,zb],[...b,SEA-1.5],[...a,SEA-1.5],[.24,.235,.22],4,[i*24,za,i*24+24,SEA-1.5]);beam([...a,za+.1],[...b,zb+.1],.5,.4,[.33,.325,.31],4)}};
@@ -358,8 +363,35 @@ function skyline(){
  tower(640,-800,17,17,214,900,[.05,.045,.05]);tower(640,-800,11,11,232,930,[.06,.055,.05]);glow([640,-800,240],[1,.82,.5],16);
  // the far shore across the harbour, and the east bay hills
  sel('shore',3000);for(let i=0;i<120;i++){const y=-420+i*18+hh(i,8)*9,x=1120+hh(i,9)*130;tower(x,y,7+hh(i,10)*12,8,7+hh(i,11)**2*34,i*7+300,mul(c,.8));if(i%2)glow([1104,y,5],mul(SOD,.85),5)}
+ farTerminal();
  if(typeof FARWORLD!=='object')for(let i=0;i<50;i++){const r=1650,A=t=>[r*sin(t),r*cos(t)+300,60+60*vn(t*3.1+4,1)+40*vn(t*9,3)],a=i/50*TAU,b=(i+1)/50*TAU,p=A(a),n=A(b);q(p,n,[n[0],n[1],-5],[p[0],p[1],-5],[.028,.032,.046],12)}
  if(typeof FARWORLD!=='object')for(let i=0;i<150;i++){const t=hh(i,20)*TAU,r=1600;glow([r*sin(t),r*cos(t)+300,14+hh(i,21)*70],mul(hh(i,22)>.3?SOD:COLD,.5+.4*hh(i,23)),6+3*hh(i,24))}
+}
+// visual-places (24 Dec): the container terminal across the harbour, so the docks go on past the water instead of stopping in the haze: a row
+// of ship-to-shore cranes along the far quay (some booms up, some down over a ship), their red lamps and the cold floods under the booms, a
+// long lit quay edge and the hulls they work. Silhouettes only (no lamps of the scene's own: they are 700-900 m off); world.js lets tall steel
+// keep more of itself through the haze
+function farTerminal(){
+ sel('farterm',3200);const X=1078,col=[.16,.075,.05],blu=[.05,.09,.17],F=mkF([X,0,0],[0,1],[1,0]);   // u north along the far quay, v east (inland); the water and we are at v < 0
+ const seg=(A,B,w,c)=>beam(A,B,w,w,c,8);
+ // the quay edge and its lamps, the stacks behind it
+ box(F,-120,1060,-6,26,-1.2,1.4,[.16,.16,.16],4);for(let u=-110;u<1060;u+=22)glow(F(u,-4,9),mul(SOD,.9),6,6,0);
+ for(let u=-100;u<1040;u+=14){const n=1+floor(hh(u,31)*3.4),c=[[.30,.09,.05],[.08,.16,.25],[.22,.2,.08],[.10,.20,.12],[.26,.26,.26]][floor(hh(u,32)*5)];box(F,u,u+12.2,8,26,1.4,1.4+n*2.6,mul(c,.7),8)}
+ // two ships alongside
+ for(const [u0,u1,c] of [[60,300,[.10,.13,.16]],[520,760,[.22,.06,.05]]]){box(F,u0,u1,-36,-6,-3,9,c,8);box(F,u1-28,u1-6,-32,-10,9,24,[.6,.6,.58],8);for(let z=12;z<24;z+=3)glow(F(u1-18,-10.2,z),mul(WARM,.6),2.2,6,0);
+  for(let u=u0+10;u<u1-34;u+=12.4){const n=2+floor(hh(u,33)*3);box(F,u,u+12,-32,-10,9,9+n*2.6,mul([[.30,.09,.05],[.08,.16,.25],[.3,.28,.1],[.12,.24,.14]][floor(hh(u,34)*4)],.75),8)}
+  glow(F(u0+4,-21,14),REDL,3,6,0);glow(F(u1-4,-21,26),[.3,1,.4],3,6,0)}
+ // the cranes: an A-frame portal on four legs, the boom out over the water (or raised), red lamps on the apex and the boom tip
+ for(let i=0;i<9;i++){const u=-40+i*120+hh(i,35)*30,up=hh(i,36)<.34,c=i%3===1?blu:col,Z=36,A=56,P=(a,b,z)=>F(u+a,b,z);
+  for(const b of [2,26])for(const a of [-9,9])seg(P(a,b,0),P(a*.85,b,Z),1.3,c);
+  for(const b of [2,26]){seg(P(-9,b,12),P(9,b,12),1,c);seg(P(-8,b,Z),P(8,b,Z),1.1,c)}for(const a of [-1,1])seg(P(a*8,2,Z),P(a*8,26,Z),1,c);
+  const tip=up?P(0,-22,Z+52):P(0,-50,Z+2);for(const a of [-3,3]){seg(P(a,40,Z+2),P(a,2,Z+2),1.4,c);seg(P(a,2,Z+2),up?P(a,-16,Z+50):P(a,-50,Z+2),1.2,c);seg(P(a,14,Z+2),P(a*.6,14,A),.8,c);seg(P(a*.6,14,A),up?P(a,-14,Z+44):P(a,-36,Z+2),.3,c)}
+  box(F,u-4,u+4,30,40,Z+2,Z+7,[.32,.33,.33],8);
+  glow(P(0,14,A+1.4),REDL,6,3,i*.37);glow(tip,REDL,5.5,3,i*.37+.5);glow(P(0,40,Z+8),REDL,3,3,i*.37+.2);
+  if(!up)for(const b of [-12,-28,-44])glow(P(0,b,Z),mul(COLD,.9),3.6,6,0);for(const b of [4,24])glow(P(0,b,Z-1),mul(COLD,.7),3,6,0);
+  // its outline in work lamps, as the terminal's own cranes are on the drive to Siberia (../altair-to-siberia/neon.js scCrane): seen from the far side they are what reads
+  const lit=(A,B,n,c)=>{for(let j=0;j<=n;j++)glow(lerp(A,B,j/n),c,3.4,6,0)},Wc=mul(i%2?COLD:WARM,.75);
+  lit(P(0,40,Z+2.5),tip,up?9:14,Wc);lit(P(-9,2,1),P(-8,2,Z),5,Wc);lit(P(9,2,1),P(8,2,Z),5,Wc);lit(P(-8,2,Z),P(8,2,Z),3,Wc);lit(P(0,14,A),tip,up?6:8,mul(Wc,.8))}
 }
 const hsh=(i,j)=>{let v=sin(i*127.1+j*311.7)*43758.5453;return v-floor(v)};
 function vn(x,y){let i=floor(x),j=floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hsh(i,j),hsh(i+1,j),u),mix(hsh(i,j+1),hsh(i+1,j+1),u),v)}
@@ -448,8 +480,21 @@ function neighbour(nb){const [u0,u1,e]=nb,D=4006.5,sa=D-u1,sb=D-u0,s=(sa+sb)/2,F
 function openRoller(F,V,u0,u1){const m=(u0+u1)/2,c=[.2,.21,.22],R=9.5,zR=-2.7,S2=(a,b)=>[V(a),V(b)].sort((x,y)=>x-y);
  box(F,u0-.35,u1+.35,...S2(-.35,0),3.8,4.25,c);box(F,u0,u1,...S2(.3,1),3.3,3.8,[.12,.13,.14]);for(const u of [u0-.16,u1])box(F,u,u+.16,...S2(-.16,0),0,3.8,STEEL);
  q(F(u0,V(0),.02),F(u1,V(0),.02),F(u1,V(R),zR),F(u0,V(R),zR),[.09,.09,.1],4);for(let i=0;i<9;i++){const a=.6+i,z=t=>.02+zR*t/R;q(F(u0+.4,V(a),z(a)),F(u1-.4,V(a),z(a)),F(u1-.4,V(a+.12),z(a+.12)),F(u0+.4,V(a+.12),z(a+.12)),[.5,.36,.05],4)}
- for(const [a,b] of [[u0,u0+.05],[u1-.05,u1]])box(F,a,b,...S2(0,14),zR-.2,3.8,[.07,.072,.08],4);box(F,u0,u1,...S2(1,14),3.8,4,[.05,.052,.06],4);box(F,u0,u1,...S2(14,14.3),zR-.2,3.8,[.04,.042,.05],4);
- q(F(u0+.6,V(13.95),zR+2.2),F(u1-.6,V(13.95),zR+2.2),F(u1-.6,V(13.95),zR),F(u0+.6,V(13.95),zR),[.3,.45,.95],7);
+ for(const [a,b] of [[u0,u0+.05],[u1-.05,u1]])box(F,a,b,...S2(0,14),zR-.2,3.8,[.07,.072,.08],4);box(F,u0,u1,...S2(1,14),3.8,4,[.05,.052,.06],4);
+ // transitions (24 Dec, FR7/FR6): the far end as siberia/ has it and the drive draws it (../../siberia/sidedoor.js, ../altair-to-siberia/landmarks.js siberiaDoor):
+ // the bay's floor, the club's end wall (its face 13.75 m in) with the roller door in it rolled up, a strip curtain across, the club beyond lit cold,
+ // and the light strips down both walls; it was a blue glow on a dark wall. The bike goes down to it after the race and comes up from it before (bikedoor.js)
+ {const W2=1.2,DH=3.3,c0=m-W2,c1=m+W2,wE=13.75,wS=13.87,ST=[.5,.36,.05],WL=[.1,.105,.11],RV=[.09,.095,.1],FRM=[.16,.165,.17];
+  flat(F,zR,u0,u1,V(R),V(wE),[.09,.09,.1],4);
+  wall(F,V(wE),u0,c0,zR-.2,3.8,WL,4);wall(F,V(wE),c1,u1,zR-.2,3.8,WL,4);wall(F,V(wE),c0,c1,zR+DH,3.8,WL,4);
+  face(F,c0,V(wE),V(14),zR,zR+DH,RV,4);face(F,c1,V(wE),V(14),zR,zR+DH,RV,4);flat(F,zR+DH,c0,c1,V(wE),V(14),RV,4);
+  box(F,c0-.12,c0,V(wE-.1),V(wE),zR,zR+DH+.12,FRM,4);box(F,c1,c1+.12,V(wE-.1),V(wE),zR,zR+DH+.12,FRM,4);box(F,c0-.12,c1+.12,V(wE-.1),V(wE),zR+DH,zR+DH+.32,FRM,4);
+  for(const a of [c0-.38,c1+.38])cyl(F(a,V(wE-.3),zR),F(a,V(wE-.3),zR+.92),.07,.07,8,ST,4,1);
+  wall(F,V(15.2),c0,c1,zR,zR+DH,[.05,.08,.17],7);face(F,c0,V(14),V(15.2),zR,zR+DH,[.03,.032,.04],4);face(F,c1,V(14),V(15.2),zR,zR+DH,[.03,.032,.04],4);flat(F,zR,c0,c1,V(14),V(15.2),[.05,.05,.055],4);
+  cyl(F(c0,V(wS),zR+DH-.06),F(c1,V(wS),zR+DH-.06),.03,.03,6,[.3,.31,.33],4);
+  {const n=round((c1-c0)/.1)-1;for(let i=0;i<n;i++){const a=c0+i*.1-.02,b=a+.2,v=.86+.18*hh(i,3),d=wS+(i%2?.014:-.014);wall(F,V(d),a+.012,b-.012,zR+.04,zR+DH-.08,[.1*v,.15*v,.27*v],7)}}
+  for(const u of [u0+.06,u1-.06])q(F(u,V(1.5),2.7),F(u,V(12.5),2.7+zR*.95),F(u,V(12.5),2.5+zR*.95),F(u,V(1.5),2.5),[1.2,1.55,2],7);
+  lamp(F(m,V(11),zR+2.7),[.5,.7,1],2.6,6)}
  for(const t of [3,8,12.5])q(F(m-1.3,V(t-.15),3.78),F(m+1.3,V(t-.15),3.78),F(m+1.3,V(t+.15),3.78),F(m-1.3,V(t+.15),3.78),[1.4,1.75,2.1],7);
  lamp(F(m,V(1.6),3.2),[.6,.8,1],9,6);lamp(F(m,V(7),0),[.55,.75,1],8,6);glow(F(m,V(.4),2.6),[.5,.7,1],1.4)}
 const noRider={includes:i=>i>=33};

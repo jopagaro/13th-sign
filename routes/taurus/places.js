@@ -161,6 +161,11 @@ function tractor(F,body,wheel){const {box,post,q}=K;
  post(F(.12,.9,1.18),F(.12,.9,1.62),.035,[.2,.2,.2],6);post(F(0,.3,1.0),F(TWHEEL[0],TWHEEL[1],TWHEEL[2]-.05),.025,[.2,.2,.2],5);
  const c=F(...TWHEEL),n=12;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU,r=.2;post(F(cos(a)*r,TWHEEL[1]+sin(a)*r*.4,TWHEEL[2]+sin(a)*r*.92),F(cos(b)*r,TWHEEL[1]+sin(b)*r*.4,TWHEEL[2]+sin(b)*r*.92),.014,[.12,.12,.12],4)}
  return c}
+// road-props (24 Dec): is (x, y) at least m metres from the middle of the road through the gate, and of the county road going on east (STUB)?
+// Walls at the gate stop short of both (the county road's wall ran straight across the mouth of the drive, the right wing wall across the county road)
+let GATEROAD=null;
+function gateClear(x,y,m){if(!GATEROAD){GATEROAD=[];for(let s=A.gate-120;s<A.gate+90;s+=.5){const p=at(s);GATEROAD.push([p[0],p[1]])}for(const p of STUB)GATEROAD.push([p[0],p[1]])}
+ for(const p of GATEROAD)if(hypot(x-p[0],y-p[1])<m)return false;return true}
 // the gate: stone pillars either side of the drive where it leaves the county road, two iron gates swung open against the vines, the name on a board
 function gate(){
  if(typeof bdGate==='function')return bdGate();   // vineyard-buildings: the gate leaves are in buildings.js (the piers, arch and walls in its stEntrance()); this one is the fallback
@@ -282,8 +287,11 @@ function grounds(){
     K.q4([p[0]-nx,p[1]-ny,z0+hh],[q_[0]-nx,q_[1]-ny,z1+hh],[q_[0]+nx,q_[1]+ny,z1+hh],[p[0]+nx,p[1]+ny,z0+hh],[0,0],[l/n/1.1,0],[l/n/1.1,.6],[0,.6],mulc(SANDST,.86),29)}}};
   wall([[-60,-58],[-60,-23.8]]);wall([[-60,-18.2],[-60,20]]);   // w4-vineyard: a gap at y -21 where the path comes through from the house (sterling.js)
   wall([[-60,58],[-60,80],[-28,80]]);
-  for(const e of [-1,1]){const pts=[];for(let s=A.gate+18;s>A.gate-60;s-=4){const p=at(s,e*8.6);pts.push([p[0],p[1]])}if(e<0)wall(pts)}
-  const st=[];for(let i=0;i<STUB.length&&i<40;i+=3){const [x,y,z,h]=STUB[i];if(i<6)continue;st.push([x-cos(h)*8.6,y+sin(h)*8.6])}wall(st)});
+  // road-props: each run of wall ends where it would come within 6.2 m of a road's middle, and a pier closes the end that faces the gap
+  const pier=p=>{const z=ground(p[0],p[1]),F=K.frameAt([p[0],p[1],z],0);K.box(F,-.45,-.45,-.3,.45,.45,1.2,mulc(SANDST,.74),29);K.box(F,-.52,-.52,1.2,.52,.52,1.32,mulc(SANDST,.9),29)};
+  const runs=(pts,ends)=>{let run=[];const flush=()=>{if(run.length>1){wall(run);if(ends){pier(run[0]);pier(run[run.length-1])}}run=[]};for(const p of pts){if(gateClear(p[0],p[1],6.2))run.push(p);else flush()}flush()};
+  {const pts=[];for(let s=A.gate+18;s>A.gate-60;s-=4){const p=at(s,-8.6);pts.push([p[0],p[1]])}runs(pts,false)}
+  const st=[];for(let i=0;i<STUB.length&&i<40;i+=3){const [x,y,z,h]=STUB[i];if(i<6)continue;st.push([x-cos(h)*8.6,y+sin(h)*8.6])}runs(st,true)});
  CLEAR.push([-69,36,15],[-50,86,7],[-36,67,5])}
 // fallen leaves round an oak: a disc of the litter picture just over the ground, thick at the trunk and thinning out to nothing at the crown's edge (k 31; a page whose shader has no k 31 must not call it)
 function litterUnder(p,R){const n=28,c=add(p,[0,0,.045]);for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;for(const [r0,r1,f0,f1] of [[0,R*.55,1,.8],[R*.55,R,.8,0]]){

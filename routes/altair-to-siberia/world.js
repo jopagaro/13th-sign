@@ -13,7 +13,7 @@ const ROUTE={id:'cruise-altair-siberia',air:s=>{const f=fogOf(s);return [f.far,.
  park:{from:DOOR-13,to:DOOR+7,x:[5.3,7.6]},half:s=>roadHalf(s),
  traffic:{density:.6,kinds:['saloon','offroad','taxi','saloon'],speed:[14.5,17.5],from:150,to:DOOR-104},
  parkedCars:[{mesh:'v10'},{mesh:'tourer'}],
- walkers:[{driver:'w_elinight'}],   // siberia-walkin: Eli on foot (Eli_Night) for the walk in at Siberia's door (walkin.js); pack.py packs the model
+ walkers:[{driver:'w_elinight'},{driver:'valet'},{driver:'l_aria'}],   // fun-entry: + valet, the club's bouncer on his smoke break by the bike door (walkin.js BK). Eli on foot (Eli_Night) for the walk in at Siberia's door (walkin.js); pack.py packs the model
  sections:[[-9,'The Long Pier'],[115,'The Waterfront'],[620,'Under the Bridge'],[789,'Ramp Street'],[1339,'Vallejo Street'],[1390,'Lantern Row'],[1700,'The Old Quarter'],[2300,'Broadway'],[3100,'Canal Street'],[3640,'Canal Drawbridge'],[3900,'Warehouse Row'],[4187,'The Docks'],[4360,'Kessler Street']],
  checkpoints:[700,1400,2300,3640]
 };
