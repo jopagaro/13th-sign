@@ -318,11 +318,13 @@ function paint(t,S=r,view=cam,mode='play',video=false){
  if(recT>0&&!video&&S===r)fill(0,0,1280,720,'rgba(2,2,4,'+(recT>.48?sm(.9,.56,recT):sm(0,.4,recT))+')');
  if(muted&&!video)txt('MUTED',640,694,small,pearl,'center',2);
  if(paused){
+ if(window.Pause13&&Pause13.on){fill(0,0,1280,720,'#0307158a')}else{   // pause: systems/pause13.js draws the menu over the race; the old card stays for a page without it
  fill(0,0,1280,720,'#030715ce');crest(640,221,1.08);
  txt('Paused',640,348,'italic 64px Georgia',pearl,'center');txt(mobile?'Tap to resume':'P    Resume        R    Restart        Esc    Title screen        M    Audio',640,451,'bold 18px Arial',paper,'center',1);
  if(!mobile)txt('WASD / Arrows   Drive         Shift   Boost         Space   '+(ME==='bike'?'Rear brake':'Slide')+'         C   Camera',640,531,'16px Arial',pearl,'center');
  if(!mobile)txt('G   Gearbox:  '+(GEARBOX.manual?'MANUAL      Q  down     E  up':'AUTOMATIC'),640,496,'16px Arial',GEARBOX.manual?ice:gold,'center',1);   // r-drive
  if(!mobile&&FEAT.recover&&FEAT.recoverKey==='KeyR')txt('R  while driving   Back on the road',640,567,'16px Arial','#e6dacbb8','center');
  if(padSeen)txt('GAMEPAD      RT  Gas      LT  Brake      A  Slide      X'+(GEARBOX.manual?'':' / RB')+'  Boost      '+(GEARBOX.manual?'LB / RB  Gears      ':'')+'Y  Camera (paused: gearbox)      Back  Reset      Start  Resume',640,612,'15px Arial',gold,'center')
+ }
  }
 }

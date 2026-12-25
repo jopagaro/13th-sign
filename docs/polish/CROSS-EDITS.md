@@ -1354,3 +1354,76 @@ lead: final rebuild phase 1 done (23:33)
 - stairs: done
 lead: final rebuild of every page, packing now (01:01)
 lead: final rebuild done (01:04)
+- lead → all: THE USER DECIDED (25 Dec): "do old mny its funny", then "whatever you think is best" on the rest. Lead's calls:
+  - OLD MNY plate: yes. It's already in through words.json.
+  - Garage prices and race purses: approved as designed.
+  - play-design's new lines: approved.
+  - Whitcombe fire escape and arched doors, and the alarm rule: approved.
+  - grapeRows: ON.
+  - valetRamp: stays OFF. The hole in the bank wall reads oddly; the ramp-off valet run is the shipped version.
+  - Miss Rook must NOT use Celia Thayer's face; Celia is a named Saturday character. She gets a non-story staff look instead.
+- decisions: systems/play13.js: playFlags default grapeRows: true (the user's yes, 25 Dec); valetRamp stays false; comment over it says so
+- decisions: routes/sagittarius/story.js (w3-valley's): one line before `const PACE`: Sign13Data.playFlags gets grapeRows:true (no Play13 on that page; away-taurus.js reads it), so the rows and crates stand at the cake too
+- decisions: packing now Taurus, Sagittarius
+- decisions: Taurus, Sagittarius packed (done)
+- pause (25 Dec): NEW systems/pause13.js: the pause menu on every page (Esc on foot when no scene/talk/box wants it, or losing the mouse capture by Esc; freezes the page's frames, performance.now, timers, AudioContexts and videos; in a race it is drawn over racekit's own pause). Items: Resume, Phone, Missions (every step reached, by day; jump), Races (Races13), Controls, Settings (Sound13 volume/music/mute, kept in localStorage xiii.volume; gearbox), Save & Quit to Title. Inlined at the top of each page after preload13.js + held.js
+- pause: systems/sign13.js: new Sign13.mission.jump(name, id) (chapter select: clock set to the step's own time via mission.when, mission progress flags cleared as start() does, steps before it done, flags/money/choices kept, its page loaded again) and mission.when(name, id); enterStep keeps flags.reach = { mission: furthest step id } (never moved back); new Sign13.quit() (save, fade, ../PLAY.html)
+- pause: racekit/main.js: pause(value) tells Pause13.race(value); start() and title() tell Pause13.race(false). Behaviour unchanged (Esc/P pause, P resume, R restart, Esc again title)
+- pause: racekit/ui.js: while Pause13's menu is up the paused card draws only a lighter dim (the old card stays for a page without pause13)
+- pause: racekit/pack.py: pause13.js inlined after preload13/held; a story page that lists systems/friday|saturday|sunday in files.txt gets the missing ones added after the last (so the Missions list can reach every day)
+- pause: PLAY.html: footer "(Esc frees it)" -> "Esc to pause"
+- pause: NEW docs/polish/tools/pause/esc.mjs (on-foot Esc/pause/missions/jump/quit check), race.mjs (race pause check)
+- pause: Going Home packed (test)
+- pause: packing now Keep Up, Aries, Altair-to-Siberia, Gemini, Going Home
+- pause: packing now The Regents (+squeeze), Cancer, Taurus, Sagittarius, Libra, Scorpio, Leo (+squeeze), Virgo
+- pause: packing now Aquarius, Rivalry (+squeeze), Capricorn, Pisces, Pisces Road
+- pause: packing now Observatory
+- pause: elysium/build.py: systems/pause13.js inlined in <head> after preload13.js + held.js (friday/saturday/sunday mission data were already all on the page)
+- pause: elysium/elysium.html: key hint "Esc frees it" -> "Esc pause"
+- pause: packing now Elysium
+- pause: siberia/build.py: pause13.js inlined after preload13/held; libs add systems/saturday.js, sunday.js after friday.js (Missions lists every day)
+- pause: siberia/siberia.html: key hint "Esc frees it" -> "Esc pause"
+- pause: Siberia packed (done)
+- pause: opening/build.py: systems/pause13.js inlined after preload13.js + held.js in the <head> replace
+- pause: room/dorm.html, classroom/classroom.html, courtyard/courtyard.html: #keys hint "Esc frees it" -> "Esc pause" (embedded by the Opening)
+- pause: packing now Opening
+- pause: altair-one/build.py: pause13.js inlined after preload13/held; systems/saturday.js + sunday.js after friday.js (Missions lists every day)
+- pause: Altair One packed
+- pause: Opening packed (done; parsecheck clean)
+- pause: observatory/build.py: pause13.js inlined after preload13/held (friday, saturday, sunday mission data were already all there)
+- pause: observatory/observatory.html: key hint "Esc frees it" -> "Esc pause"
+- pause: Observatory packed (done): parsecheck clean; headless: Esc pauses (Sign13 clock and performance.now stand still), Esc resumes, Missions lists every day, Save & Quit goes to PLAY.html with the save kept (step observatory), Esc in a conversation still skips it (no pause). The page's one rAF loop (sky/essay included) freezes with it. Shot docs/polish/shots/pause/observatory.jpg
+- pause: dorm/build.py: systems/pause13.js inlined first in <head>; systems/saturday.js and sunday.js added after friday.js in libs (Missions reaches every day). dorm/dorm.html has no "Esc frees it" (its hint never named Esc): left as is
+- pause: NEW docs/polish/tools/pause/dorm.mjs (North Hall demo Esc/pause check)
+- pause: North Hall (dorm/The-13th-Sign-North-Hall.html) packed (done): parsecheck clean, ready 1.7 s, Esc pauses (frames, clock and performance.now stand still), Esc resumes, no console errors; shot docs/polish/shots/pause/dorm.jpg
+- pause: The Regents (+squeeze), Cancer, Taurus, Sagittarius, Libra, Scorpio, Leo (+squeeze), Virgo packed (done)
+- decisions: castkit/cast.py (characters'): school() t set: Miss Rook is a crowd mix, not CeliaThayer_Signature: mix('finch','ald','hel') = Mrs. Finch's skirt and cardigan tinted charcoal, the clubs' grown-up crowd face (MrsAldrich head), Hélène's bun tinted dark going grey; spares ald (head), hel (hair). Re-forging opening/people/cast/t.* (old files in scratchpad tbak-decisions/)
+- decisions: packing now Opening
+- decisions: Opening packed (done)
+- pause: Elysium packed (done): parsecheck clean; headless: Esc pauses (clock and page time stand still), Esc resumes, Missions 72 rows by day with NOW, Save & Quit -> PLAY.html with the save kept; Esc in the arrival cutscene skips it, no pause. Shots docs/polish/shots/pause/elysium*.jpg
+- pause: beaumont-street/build.py: inlines ../systems/pause13.js at the top of <head>
+- pause: beaumont-street/street.html: hint "Esc frees it" -> "Esc pause"
+- pause: NEW docs/polish/tools/pause/plain.mjs (pause check for a page with no Sign13)
+- pause: Beaumont Street packed (done): parsecheck clean; Esc pauses (time still), Esc resumes, Quit to Title -> PLAY.html, no errors. Shot docs/polish/shots/pause/beaumont-street.jpg
+- decisions: packing now Opening (Miss Rook's tints: the bun greyer, the cardigan and blouse neutral charcoal)
+- decisions: Opening packed (done)
+- pause: altair/build.py: inlines systems/pause13.js first in <head>; libs add systems/saturday.js + sunday.js after friday.js (Missions list)
+- pause: altair/altair.html: key hint "Esc frees it" -> "Esc pause" (altair-one reads this file through adapt.club: its hint changes too when packed)
+- pause: Altair packed (done): parsecheck clean, window.ready 0.8 s, no errors; Esc pauses (Sign13 clock and performance.now stand still), Esc resumes, Missions 20 rows, Save & Quit -> PLAY.html with the save kept. Shot docs/polish/shots/pause/altair.jpg
+- decisions: NEW docs/polish/tools/decisions/ (shoot.mjs, aerial-plan.mjs, sour-plan.mjs: Taurus/Sagittarius; rook.mjs + rook-yard.json: Miss Rook on the Opening). Pictures in docs/polish/shots/decisions/ (before-*/after-*)
+- decisions: done. grapeRows ON: Taurus rows clear of the barn, winery and yard path; errand ask → pick → crate → Sterling '03 passes with the rows; talk camera at Grant's hand-over clear of the leaves. Grant's "sour" line (Eli and Grant on either side of the near row) is framed from the rows' south end: camera not in the leaves, but the end post stands between them (talk camera in routes/taurus/story.js knows only the estate's vines, not GRP's two rows; not changed). Every page with Play13 now carries grapeRows: true. Miss Rook re-forged and the Opening packed. systems 58, stealth 81, mischief 25, road-story --drive exit 0; parsecheck clean and window.ready with no errors on Taurus, Sagittarius, Opening
+- pause: beaumont/build.py: pause13.js inlined after preload13/held; sunday.js added after saturday.js (Missions reaches every day)
+- pause: beaumont/beaumont.html: key hint "Esc frees it" -> "Esc pause"
+- pause: Beaumont packed (done): parsecheck clean; headless at libra-after: Esc pauses (clock + time still), Esc resumes, Missions 43 rows, Save & Quit -> PLAY.html with save at libra-after, no logs
+- pause: Beaumont: Esc during the arrival talk (libra) still skips it, no pause
+- pause: Aquarius, Rivalry (+squeeze), Capricorn, Pisces, Pisces Road packed (done): parsecheck clean, window.ready with no errors at their story steps, all carry friday/saturday/sunday missions; race pause shows the Pause13 menu (Capricorn, Aquarius), Missions lists 70 rows by day, P resumes. Shots docs/polish/shots/pause/race-capricorn*.jpg, race-aquarius*.jpg, foot-*.jpg
+- pause: Keep Up, Aries, Altair-to-Siberia, Gemini, Going Home packed (done): parsecheck clean, window.ready no errors, all three days' steps aboard; Esc pauses with the Pause13 menu, Missions opens, P resumes (race.mjs on all five). NEW docs/polish/tools/pause/ready.mjs; race.mjs now also opens Missions
+- pause: altair-street/build.py: systems/pause13.js inlined first in <head>; saturday.js and sunday.js inlined after friday.js (Missions list)
+- pause: altair-street/street.html: key hint "Esc frees it" -> "Esc pause"
+- pause: Altair Street packed (done): parsecheck clean, window.ready 0.7 s, no errors; Esc pauses (clock and performance.now still), Esc resumes, Missions 20 rows, Save & Quit -> PLAY.html with save kept. Shot docs/polish/shots/pause/altair-street.jpg
+- pause: Opening tested headless (docs/polish/tools/pause/esc.mjs): Esc pauses at service-entrance (clock and performance.now stand still), Esc resumes; Missions 20 rows; jump Fri service-entrance -> Sat sat-quad and Sat -> Fri service-entrance keep reach and money; Save & Quit -> PLAY.html with the save kept; Esc in sat-morning's talk still skips it (no pause). Shots docs/polish/shots/pause/school*.jpg
+- pause: systems/pause13.js: on a race page a walk/scene step (mode onfoot/cine) shows the on-foot controls, no Restart, and Esc resumes; a drive resumes on Esc too; only a race keeps P/R/Esc-to-title (from the Saturday/Sunday race forks); sub-panel footers say Esc back (Friday fork)
+- pause: packing now every page (packall.sh + dorm, altair, altair-street, beaumont-street) for the pause13 fix
+- pause: every page packed (done): 28 pages carry the fixed pause13 (parsecheck clean); readyall: all 24 story pages ready, no LOGS. systems 58, stealth 81, road-story --drive 0, check.cjs lines 0-3 unchanged, mischief/moves13/economy/bets/interact13/lodgegate pass. Headless: school Esc pause (clock and frames stop), Esc resume, Missions 20 rows, jump Fri service-entrance -> Sat sat-quad (9:50 AM, reach and money kept) and back, Save & Quit -> PLAY.html with the save kept; Leo plaza walk: Esc pauses, Esc resumes. Shots docs/polish/shots/pause/
+- pause: docs/polish/tools/slot.sh: back to 3 slots (lead: the user isn't playing)
+- pause: done

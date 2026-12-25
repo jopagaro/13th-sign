@@ -327,6 +327,27 @@
       const s = M.find(id); if (!s) return null;
       st.step = s.id; st.finished = false; st.entered = null; M._obj = null; M.here = pageIs(s); S.save(); leave(s, [], { fade: true }); return s;
     },
+    /** pause (25 Dec): chapter select from the pause menu (systems/pause13.js). Step `id` of mission `name`, begun afresh at its own time on its
+     *  own page (loaded again even when it is this one). Flags, money, choices, texts and flags.reach (the furthest step reached, see enterStep)
+     *  are kept; as start() does, the mission's progress flags (goal., dlg., sms., once.) go and its tasks start again; the steps before it count as done. */
+    jump(name, id) {
+      const a = DATA.missions[name] || [], s = a.find(x => x.id === id); if (!s) return null;
+      Object.keys(st.flags).forEach(k => { if (/^(goal|dlg|sms|once)\./.test(k)) delete st.flags[k]; });
+      st.clock = M.when(name, id); clockFrac = 0;
+      st.mission = name; st.step = s.id; st.entered = null; st.finished = false; st.tasks = {}; st.skipped = [];
+      st.done = a.slice(0, a.indexOf(s)).filter(x => !x.off).map(x => x.id);
+      if (s.loc) st.loc = s.loc;
+      M._obj = null; M.here = false; S.save(); emit('jump', s);
+      const url = travelUrl(s); transition = true;
+      pending = ui.fade(true).then(() => { if (pageIs(s)) { env.setHash(url.slice(url.indexOf('#'))); env.reload(); } else env.go(url); }).catch(report);
+      return s;
+    },
+    /** pause (25 Dec): minutes since Friday 00:00 at which step `id` of mission `name` begins (the mission's start clock, then each timed step on as advanceTo moves it). */
+    when(name, id) {
+      const meta = (DATA.missionMeta || {})[name] || {}; let t = (meta.day || 0) * 1440 + (meta.clock ? parseHM(meta.clock) : 0);
+      for (const s of DATA.missions[name] || []) { if (s.time && !s.off) { let u = Math.floor(t / 1440) * 1440 + parseHM(s.time); if (u < t) u += 1440; t = u; } if (s.id === id) break; }
+      return t;
+    },
     /** The objective text for the HUD. Pass a string to override it for the current step, null to clear the override. */
     objective(text) {
       if (text !== undefined) { M._obj = text; ui.objective(true); }
@@ -385,6 +406,7 @@
       st.entered = s.id;
       onDay(); if (s.time) T.advanceTo(s.time);
       if (s.loc) { st.loc = s.loc; st.flags['loc.' + s.loc] = 1; }
+      { const R = st.flags.reach = Object.assign({}, st.flags.reach), a = M.steps(), w = a.findIndex(x => x.id === R[st.mission]); if (a.indexOf(s) > w) R[st.mission] = s.id; }   // pause: the furthest step reached in each mission (the pause menu's Missions list)
       S.save();
     } else syncHash();
     ui.objective(true);
@@ -685,6 +707,8 @@
     return pending;
   };
   /** Travel to the current step's scene (use after mission.start() from a menu page). */
+  /** pause (25 Dec): save and go back to the title (PLAY.html), as the closing card's Menu does. */
+  S.quit = function () { S.save(); transition = true; pending = ui.fade(true).then(() => env.go(relative('../PLAY.html', hereDepth()))).catch(report); return true; };
   S.go = function () { const s = M.step(); if (!s) return null; if (pageIs(s)) { if (!M.here || st.entered !== s.id) enterStep(); return s; } transition = true; pending = ui.fade(true).then(() => env.go(travelUrl(s))); return s; };
 
   /** Call once from the scene after its HUD exists. Restores the save, works out which step this page is

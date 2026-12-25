@@ -44,11 +44,12 @@ else:print('no women\'s model here: Mrs. Caldwell has the hero\'s body')
 wr=lambda n:json.loads((r.parent/'writing'/n).read_text());hall=wr('hall-friday-night.json')
 words={'hall':[{k:t[k] for k in ('id','state','repeat')} for t in hall['talk'] if t['id'] in ('julian','sebastian','darius','theo','toby')],'faculty':{'caldwell':wr('faculty-caught.json')['caldwell']},
  'texts':[{'id':t['id'],'messages':t['messages']} for t in wr('texts-friday-night.json')['threads'] if t['id'] in ('julian-with-someone','vera-caught')]}
-libs=[(r.parent/p).read_text() for p in ('systems/sign13.js','systems/friday.js','systems/dialogue-friday.js','stealth/stealth.js','audio/sound13.js')]
+libs=[(r.parent/p).read_text() for p in ('systems/sign13.js','systems/friday.js','systems/saturday.js','systems/sunday.js','systems/dialogue-friday.js','stealth/stealth.js','audio/sound13.js')]
 boot="""(async()=>{const Z=window.ZIP,un=async s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
 const D=window.DATA;D.bin=await un(Z.bin);D.anim=await un(Z.anim);D.props.bin=await un(Z.pack);D.props.more[0].bin=await un(Z.art);if(Z.wbin){D.women.bin=await un(Z.wbin);D.women.anim=await un(Z.wanim)}window.ZIP=null;
 const s=document.createElement('script');s.textContent=document.getElementById('game').textContent;document.body.append(s)})();"""
 dump=lambda o:json.dumps(o,separators=(',',':'))
 out=(r/'dorm.html').read_text().replace('<script>window.DATA=/*data*/;</script><script>/*code*/</script>',''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in libs)+'<script>window.WRITING='+dump(words)+';window.DATA='+dump(data)+';window.ZIP='+dump(zip_)+';</script><script type="text/plain" id="game">'+code.replace('</script','<\\/script')+'</script><script>'+boot+'</script>')
 assert 'window.ZIP=' in out
+out=out.replace('<head>','<head><script>'+(r.parent/'systems'/'pause13.js').read_text().replace('</script','<\\/script')+'</script>',1)   # pause: ../systems/pause13.js (the pause menu) first; saturday.js and sunday.js above so its Missions list reaches every day
 (r/'The-13th-Sign-North-Hall.html').write_text(out);assert '/Users/' not in out;print('wrote',len(out)//1024,'kB; furniture used:',len(keep),'of',len(json.loads((pk/'props13.json').read_text())['props']))

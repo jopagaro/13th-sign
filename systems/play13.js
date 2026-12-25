@@ -29,9 +29,10 @@
   const S = () => root.Sign13;
   const D = root.Sign13Data = root.Sign13Data || {};
   // the user's decisions of 24 Dec (CROSS-EDITS): Friday's free time runs to last call, Saturday's dusk window is in. A page may set either false.
-  // valetRamp (the valets' ramp in the bank's side wall, Marlowe Street) and grapeRows (two Cabernet rows by the Taurus barn): new geography
-  // waiting for the user's yes (map rule), so OFF; pages read them as `=== true` so a page without Play13 is off too (activities-away).
-  D.playFlags = Object.assign({ friTurnIn: true, satDusk: true, valetRamp: false, grapeRows: false }, D.playFlags || {});
+  // valetRamp (the valets' ramp in the bank's side wall, Marlowe Street): new geography the user left OFF (25 Dec: the ramp-off valet run ships).
+  // grapeRows (two Cabernet rows by the Taurus barn): the user said ON (25 Dec). Pages read both as `=== true`, so a page without Play13 needs
+  // its own line (routes/sagittarius/story.js sets grapeRows there; activities-away, decisions).
+  D.playFlags = Object.assign({ friTurnIn: true, satDusk: true, valetRamp: false, grapeRows: true }, D.playFlags || {});
   const WINS = P.windows = {}, ACTS = P.acts = [];
   const listeners = {};
   P.on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); };

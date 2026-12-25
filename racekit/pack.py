@@ -27,6 +27,14 @@ while args:
 test=TESTS[names[0]] if names else json.loads(opt['test']) if 'test' in opt else None
 # a road in several files lists them in files.txt, in loading order, in place of "landmarks world"
 mine=(here/'files.txt').read_text().split() if (here/'files.txt').exists() else ['landmarks','world']
+# pause: a story page carries the whole weekend's steps (systems/friday, saturday, sunday), so the pause menu's Missions list can go to any of them:
+# the missing ones go in after the last one listed (sunday.js reads friday's data, so the order is kept)
+_dy=[i for i,f in enumerate(mine) if re.search(r'systems/(friday|saturday|sunday)$',f)]
+if _dy:
+ _pre=mine[_dy[0]].rsplit('systems/',1)[0];_at=_dy[-1]+1
+ for _d in('friday','saturday','sunday'):
+  if _pre+'systems/'+_d in mine:_at=max(_at,mine.index(_pre+'systems/'+_d)+1)
+  else:mine.insert(_at,_pre+'systems/'+_d);_at+=1
 world='\n'.join((here/(f+'.js')).read_text() for f in mine)
 head=re.search(r'const ROUTE=\{.*?\n?\};',world,re.S);head=head.group(0) if head else ''
 said=head+json.dumps(test or {})
@@ -88,7 +96,7 @@ if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()
 s=(kit/'game.html').read_text().replace('Ridge Gate',title).replace('/*game*/',js).replace('/*media*/',json.dumps(data,separators=(',',':')))
 out=opt.get('out') or (('test-'+names[0]+'.html') if names else 'The-13th-Sign-'+title.replace(' ','-')+'.html')
-s=s.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/preload13.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
+s=s.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/preload13.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/pause13.js').read_text()+'</script>',1)   # pause: ../systems/pause13.js (the pause menu) after them   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 _t=(here/out).with_name('.'+Path(out).name+'.%d.tmp'%__import__('os').getpid());_t.write_text(s);__import__('os').replace(_t,here/out)   # written whole, then renamed into place: a page opened mid-pack never reads half a file (lead, 23 Dec)
 for f in('engine','race','main','ui','sound'):
  if here!=kit and (here/(f+'.js')).exists() and (here/(f+'.js')).read_bytes()!=(kit/(f+'.js')).read_bytes():print('note:',f+'.js in this folder is not used; the kit version is packed')

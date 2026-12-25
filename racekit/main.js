@@ -50,14 +50,15 @@ function clearKeys(){held.clear();touches.clear();applyKeys()}
 function pause(value){
  if(phase!=='play'||r.end)return;
  paused=value;clearKeys();changed=true;prev=performance.now();
+ if(window.Pause13)Pause13.race(value);   // pause: the pause menu (systems/pause13.js) is drawn over the race while it is paused
  if(audio)(value?audio.suspend():audio.resume()).catch(()=>{})
 }
 function start(direct=false){
- try{soundStart()}catch(e){muted=true;audio=undefined}phase='play';r=fresh();clock=direct?RT.t0:RT.fly;cam=0;prev=performance.now();paused=false;changed=true;skipped=direct;elapsed=0;recT=stuck=hurt=0;leaving=false;
+ try{soundStart()}catch(e){muted=true;audio=undefined}phase='play';r=fresh();clock=direct?RT.t0:RT.fly;cam=0;prev=performance.now();paused=false;if(window.Pause13)Pause13.race(false);changed=true;skipped=direct;elapsed=0;recT=stuck=hurt=0;leaving=false;
  score();
 }
 function title(){
- silence();r=fresh();paused=false;phase='menu';clearKeys();hover=-1;prev=performance.now();changed=true;
+ silence();r=fresh();paused=false;phase='menu';if(window.Pause13)Pause13.race(false);clearKeys();hover=-1;prev=performance.now();changed=true;
 }
 function keypress(e){
  let k=e.code;

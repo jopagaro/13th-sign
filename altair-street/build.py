@@ -49,9 +49,10 @@ def eli(code):
     return code
 code=(r.parent/'racekit'/'carmat.js').read_text()+'\n'+(r/'street.js').read_text()   # cars-shade: the one car material first
 # the mission, dialogue and phone layer with Friday's data (../systems)
-libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())
+libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','saturday.js','sunday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())   # pause: saturday.js and sunday.js too, the whole weekend's steps for the pause menu's Missions list
 for f in ('crowd.js','crowd.glsl.js','npcstep.js','steer.js'):code=code.replace('/*#'+f+'*/',own[f])   # the loader and shader text of the crowd
 out=(r/'street.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace("/*sound*/",snd.read_text() if snd.exists() else "").replace("/*entercar*/",ecjs).replace("/*code*/",eli(code))
+out=out.replace('<head>','<head><script>'+(r.parent/'systems'/'pause13.js').read_text().replace('</script','<\\/script')+'</script>',1)   # pause: ../systems/pause13.js (the pause menu) first, before the libraries
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
 (r/'The-13th-Sign-Altair-Street.html').write_text(out);print('wrote',len(out)//1024,'kB')

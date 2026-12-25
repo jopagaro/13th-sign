@@ -109,6 +109,6 @@ if preview or cast:
 assert '/Users/' not in out
 import os
 output = Path(os.environ['OPENING_OUT']) if os.environ.get('OPENING_OUT') else r / ('The-13th-Sign-Schoolwalk.html' if preview else 'The-13th-Sign-Opening.html')   # OPENING_OUT: write the page elsewhere (it opens from any folder beside the game's)
-out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/preload13.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
+out=out.replace('<head>','<head><script>'+(Path(__file__).resolve().parent.parent/'systems/preload13.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/held.js').read_text()+'</script><script>'+(Path(__file__).resolve().parent.parent/'systems/pause13.js').read_text()+'</script>',1)   # pause: ../systems/pause13.js (the pause menu) after them   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 tmp=output.with_name('.'+output.name+'.%d.tmp'%os.getpid());tmp.write_text(out);os.replace(tmp,output)   # written whole, then renamed into place: a page opened mid-build never reads half a file (fix-school-2, 23 Dec)
 print('wrote', len(out)//1024, 'kB')

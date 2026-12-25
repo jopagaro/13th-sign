@@ -38,12 +38,12 @@ boot="""(async()=>{const Z=window.ZIP,un=async s=>{const b=atob(s),a=new Uint8Ar
 for(const k in Z){const p=k.split('.'),l=p.pop();p.reduce((o,q)=>o[q],window.DATA)[l]=await un(Z[k])}window.ZIP=null;const s=document.createElement('script');s.textContent=document.getElementById('game').textContent;document.body.append(s)})();"""
 dump=lambda o:json.dumps(o,separators=(',',':')).replace('</','<\\/');esc=lambda t:t.replace('</script','<\\/script')
 # the mission, dialogue and phone layer: Friday (Saturday follows on from it), Saturday and its words; Eli's motion; the sound layer if it is there
-libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js','saturday.js','money13.js','races13.js','garage13.js','phone13.js','map13-paper.js','dialogue-play.js')]+[R/'writing'/'saturday'/'dialogue-saturday.js',ppl/'motion'/'motion.js',ppl/'actor.js']
+libs=[R/'systems'/f for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js','saturday.js','sunday.js','money13.js','races13.js','garage13.js','phone13.js','map13-paper.js','dialogue-play.js')]+[R/'writing'/'saturday'/'dialogue-saturday.js',ppl/'motion'/'motion.js',ppl/'actor.js']
 snd=R/'audio'/'sound13.js'
 if snd.exists():libs.append(snd)
 lib=''.join('<script>'+esc(p.read_text())+'</script>\n' for p in libs)
 out=(r/'beaumont.html').read_text().replace('/*libs*/',lib).replace('/*data*/','window.DATA='+dump(data)+';window.ZIP='+dump(zip_)+';').replace('/*code*/',esc(code)).replace('/*boot*/',boot)
 out=out.replace('/*licences*/',esc((md/'LICENSES-men.txt').read_text()+'\n'+(ppl/'LICENSES-night.txt').read_text()))
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
-out=out.replace('<head>','<head><script>'+(R/'systems'/'preload13.js').read_text()+'</script><script>'+(R/'systems'/'held.js').read_text()+'</script>',1)   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
+out=out.replace('<head>','<head><script>'+(R/'systems'/'preload13.js').read_text()+'</script><script>'+(R/'systems'/'held.js').read_text()+'</script><script>'+(R/'systems'/'pause13.js').read_text()+'</script>',1)   # pause: ../systems/pause13.js, the pause menu, after them   # ../systems/preload13.js and held.js first: a page opened ahead parks; a join's last picture shows at once
 (r/'The-13th-Sign-Beaumont.html').write_text(out);print('wrote',len(out)//1024,'kB; furniture',len(ix['props']),'pictures',len(ax['props']))

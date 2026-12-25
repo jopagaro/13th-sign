@@ -28,9 +28,10 @@ assert '</script' not in sound
 # the school's look (../opening/look.js) with the clubs' preset (docs/polish/audit-art-onfoot.md finding 7): the painted flattening and warm grade, neon
 # that blooms, a soft diffusion, a breath of smoky haze and the people on the soft light ramp. It must run before any shader is compiled. #look=off shows the old picture
 LOOK='<script>window.LOOK_SET=window.LOOK_SET||{shader:{HAZE:.12,HD:.07,HZF:.3,HAZEG:2.2,CHAR:.5},post:{paint:.45,glow:.45,thr:.75,sat:1.15,orton:.12}};</script><script>'+(r.parent/'opening'/'look.js').read_text().replace('</script','<\\/script')+'</script><script>'+(r/'lookctx.js').read_text()+'</script>\n'
-libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())
+libs=''.join('<script>'+(r.parent/'systems'/f).read_text().replace('</script','<\\/script')+'</script>\n' for f in ('sign13.js','friday.js','saturday.js','sunday.js','dialogue-friday.js','dialogue-friday-two.js'))+''.join('<script>'+l.replace('</script','<\\/script')+'</script>\n' for l in night.libs())   # pause: saturday.js and sunday.js too, the whole weekend's steps (the pause menu's Missions list)
 libs=LOOK+libs
 out=(r/'altair.html').read_text().replace('/*libs*/',libs).replace('/*data*/',json.dumps(data,separators=(',',':'))).replace('/*sound*/',sound).replace('/*code*/',eli(re.sub(r'/\*#([\w.]+)\*/',lambda m:own.get(m.group(1)) or (r/m.group(1)).read_text(),(r/'altair.js').read_text())))
+out=out.replace('<head>','<head><script>'+(r.parent/'systems'/'pause13.js').read_text().replace('</script','<\\/script')+'</script>',1)   # pause: ../systems/pause13.js, the pause menu, first in <head>
 out+='<script type="text/plain" id="cast-credits">\n'+night.CREDITS+'</script>\n'
 assert '/Users/' not in out and '/home/' not in out   # no local paths in the page
 (r/'The-13th-Sign-Altair.html').write_text(out);print('wrote',len(out)//1024,'kB','with sound' if sound else 'no sound')

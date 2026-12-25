@@ -2,6 +2,9 @@
 // The words are in ../../writing/saturday (sat-biancas, sat-arrow, and road: sagittarius for the radio and the forecourt).
 // Steps of Saturday (../../systems/saturday.js): cake (on foot at the vineyard's table), sagittarius (the race), sagittarius-after (the forecourt, then the school page for Black Tie, ../../opening/blacktie.js).
 // Opened alone, without #m=, or with ?test, there is no story: the page is the race, with the kit's own card at the end.
+// decisions (25 Dec): the user said yes to the two Cabernet rows by the barn (grapeRows). This page has no Play13, so the flag is set here for
+// systems/minigames/away-taurus.js (packed after this file): the rows and the two crates stand at the cake as they did at lunch.
+(window.Sign13Data=window.Sign13Data||{}).playFlags=Object.assign({grapeRows:true},Sign13Data.playFlags||{});
 const PACE=900;                                           // how much a bend slows Alexander, see corner in ROUTE
 const RADIO=(window.Sign13Data&&Sign13Data.road&&Sign13Data.road.sagittarius)||{grid:[],at:[],near:[],pass:[],back:[],won:[],lost:[]};
 const REPEAT=(window.Sign13Data&&Sign13Data.repeat)||{};

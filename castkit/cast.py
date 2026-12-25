@@ -43,13 +43,18 @@ def students(M,n,out=R/'opening/people'):
 def school(M,n,out=R/'opening/people'):
     forge(M,out/'vera/f',{'vera_uniform':n['VeraMoretti_Day']},native={**only('idle','stand','talk','walk','run','sit'),'desk':'Idle'})   # sit: at her desk on Monday (opening/monday.js)
     students(M,n,out)
-    forge(M,out/'cast/t',{'sinclair':n['VivienneSinclair_Signature'],'caldwell':n['MrsCaldwell_Signature'],'finch':n['MrsFinch_Signature'],'rook':n['CeliaThayer_Signature']},OLDW+UAL,{**NATIVE,'checktime':'CheckTime','sitdown':'SitDown','standup':'StandUp'},['sitx','sittalk','torch','reach','pickup'],
+    forge(M,out/'cast/t',{'sinclair':n['VivienneSinclair_Signature'],'caldwell':n['MrsCaldwell_Signature'],'finch':n['MrsFinch_Signature']},OLDW+UAL,{**NATIVE,'checktime':'CheckTime','sitdown':'SitDown','standup':'StandUp'},['sitx','sittalk','torch','reach','pickup'],
           # Whitcombe's girls (mischief, whitcombe/join.js) are nobody from the story: the clothes of the unused Day models (never seen in the game), the face of the girl on the walkway
           # (the one unnamed young face in the cast, the clubs' crowd face), other hair and colours each
           spare=lent(n,bB='BiancaBeaumont_Day:body',bC='CoralieHayes_Day:body',bN='NaomiAkiyama_Day:body',bA='AriaBellini_Day:body',W='GirlontheWalkway_Signature:head hair',
-                     tess='TessMarlowe_Signature:hair',nell='NellWhitaker_Signature:hair',imo='Imogen_Signature:hair',pru='PrudenceWhitlock_Signature:hair'),
+                     tess='TessMarlowe_Signature:hair',nell='NellWhitaker_Signature:hair',imo='Imogen_Signature:hair',pru='PrudenceWhitlock_Signature:hair',
+                     ald='MrsAldrich_Signature:head',hel='HeleneBeaumont_Signature:hair'),
           mixed={'sloane':mix('bB','W','nell',hair=[.32,.26,.22],sweater=[.55,.6,.85]),'paige':mix('bC','W','tess',hair=[1.15,1.05,.9],skin=[.92,.86,.82]),
-           'clem':mix('bN','W','pru',hair=[.7,.32,.2],sweater=[.85,.5,.55]),'margot':mix('bA','W','imo',hair=[.22,.18,.16],skin=[.5,.42,.37],sweater=[.4,.55,.45])})     # torch: Mrs. Caldwell's and Mr. Briggs's flashlight held out
+           'clem':mix('bN','W','pru',hair=[.7,.32,.2],sweater=[.85,.5,.55]),'margot':mix('bA','W','imo',hair=[.22,.18,.16],skin=[.5,.42,.37],sweater=[.4,.55,.45]),
+           # decisions (25 Dec): Miss Rook is nobody from the story either (she wore Celia Thayer's face, who is Mrs. Thayer at the Beaumont dinner). Every older woman in
+           # the cast is somebody named, so she is a crowd mix as the girls are: the clubs' grown-up crowd face (Mrs. Aldrich's, the clubs' crowd wear it), a dark bun
+           # going grey (Hélène's hairdo, recoloured) and Mrs. Finch's long skirt and cardigan in charcoal (Finch keeps her green)
+           'rook':mix('finch','ald','hel',hair=[3.4,3.4,3.6],skin=[.95,.92,.9],sweater=[.45,.43,.5],trousers=[.5,.5,.55])})     # torch: Mrs. Caldwell's and Mr. Briggs's flashlight held out
 # ---- the clubs. Named people as themselves, once in a place; everybody else is put together from one person's body, another's head and a third one's hair, in colours of their own
 GLASS={k:K/('old/%s.glass'%k) for k in ('men','women')}
 D=.16;BLK=[D,D,D*1.05]                        # what makes a pale cloth black
