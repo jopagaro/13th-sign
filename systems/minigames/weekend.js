@@ -1,5 +1,5 @@
 /* The 13th Sign · the weekend's free-time windows, classes and errands, as data (activities, 24 Dec 2026; docs/design/WEEKEND-PLAY.md §1-4).
- * Engine: ../play13.js (Play13). Games: kit.js + english.js, chemistry.js, art.js. Errands: errands.js. Words: words-todo.js (TODO) until
+ * Engine: ../play13.js (Play13). Games: kit.js + english.js, art.js; Chemistry is a heist in the room (chemistry.js + ../../opening/chemheist.js). Errands: errands.js. Words: words-todo.js (TODO) until
  * play-design's dialogue-play.js. Places are each scene's own ground frame (the opening's wing and yard, see ../reactions-friday.js).
  *
  * FRIDAY 3:30 PM → 10:30 PM, step `hall` (no step added or moved; spec §1.2). The library and Miss Sinclair's book stay the first
@@ -82,20 +82,19 @@
   const dot = (scene, at, z, r) => ({ scene, at, z, r });
   // what the classes put in his pockets that Mischief13 does not already know (its kits, kit-stink and kit-itching, are opening/mischief.js's)
   P.ITEMS = Object.assign(P.ITEMS || {}, {
-    'film-canister': { name: 'Theo’s film canister', text: 'Kodak. Not film.', kind: 'kit' },
     drawing: { name: 'Your drawing', text: 'A pomegranate. Unmistakably.', kind: 'loot' },
     forgery: { name: 'A forged signature', text: 'Mr. Hargreaves’s, on an exeat slip. Good enough for a prefect.', kind: 'leverage' } });
-  P.activity({ id: 'class-chemistry', kind: 'class', pose: 'bench', intro: 'play-chem-start', outro: r => 'play-chem-' + (r.medal || 'none'), game: 'chemistry', windows: ['fri-afternoon'], title: 'Chemistry', where: 'Main, third floor \u00b7 Room 10',
-    hint: 'Mr. Thackeray. Titration, flame tests, and Theo.', map: 'Main',
-    slots: [{ from: '15:45', until: '16:30', mins: 45, place: dot('wing', [30.3, .85], W3, 1.25), label: 'Room 10 \u00b7 Chemistry, period 7', line: 'Room 10. Mr. Thackeray is already disappointed. Theo has saved me a stool.' },
+  // Chemistry (chem-heist, 25 Dec 2026): no lesson. Theo's plan, the prep-room key, the bottle of nitrous (systems/minigames/chemistry.js has the
+  // rules, opening/chemheist.js plays it in Room 10). The timetable slot, Room 10's marker and the objective's place are as they were; the
+  // make-up work at 5:15 is the second go, while he has not got the bottle.
+  P.ITEMS.nitrous = (root.ChemHeist && root.ChemHeist.ITEM) || { name: 'Nitrous bottle', text: 'N2O \u00b7 catering grade. N in a race: two shots a race.', kind: 'kit' };
+  P.activity({ id: 'class-chemistry', kind: 'class', windows: ['fri-afternoon'], title: 'Chemistry', where: 'Main, third floor \u00b7 Room 10', map: 'Main',
+    hint: 'Mr. Thackeray. Theo has a plan for the prep room.', plan: 'Theo has a plan',
+    when: S => !S.flag('n2o.got'),
+    play: ctx => (root.ChemHeist && root.ChemHeist.play ? root.ChemHeist.play(ctx) : Promise.resolve({ quit: true })),
+    slots: [{ from: '15:45', until: '16:30', mins: 45, place: dot('wing', [30.3, .85], W3, 1.25), label: 'Room 10 \u00b7 Chemistry, period 7', line: 'Room 10. Mr. Thackeray is already disappointed. Theo has saved me a place.' },
       { from: '17:15', until: '18:00', mins: 20, extra: true, place: dot('wing', [30.3, .85], W3, 1.25), label: 'Room 10 \u00b7 make-up work', line: 'Room 10. Mr. Thackeray stays late on Fridays, for anyone who wants to be sorry.' }],
-    reward: (r, S, slot, preview) => { const o = medalPay('class-chemistry', r, { why: 'Chemistry',
-      bronze: { rep: 3, text: 'Mr. Thackeray nods, once' },
-      silver: { give: { 'kit-stink': 2 }, text: 'Two stink bombs from the prep room' },
-      gold: { rep: 5, give: { 'kit-itching': 1 }, unlock: 'chem.prep-room', set: { 'key.prep-room': 1 }, text: 'Itching powder, and the prep-room key' } });
-      if (r.theo && !S.flag('play.chem.canister')) { o.give['film-canister'] = 1; o.set['play.chem.canister'] = 1; o.unlockText.push('Theo\u2019s film canister'); }
-      if (!preview && r.along) o.set['play.chem.along'] = (S.flag('play.chem.along') || 0) + r.along;
-      return o; } });
+    reward: (r, S, slot, preview) => (root.ChemHeist && root.ChemHeist.reward ? root.ChemHeist.reward(r, S, slot, preview) : null) });
   P.activity({ id: 'class-art', kind: 'class', pose: 'paint', intro: 'play-art-start', outro: r => 'play-art-' + (r.medal || 'none'), game: 'art', windows: ['fri-afternoon'], title: 'Art', where: 'The Long Room \u00b7 the easels', map: 'Long Room',
     hint: 'Mr. Fennimore. A pomegranate, the founder, and Fitz.',
     slots: [{ from: '16:30', until: '17:15', mins: 45, place: dot('wing', [4.6, 26.2], LRZ, 2.2), label: 'The easels \u00b7 Art, period 8', line: 'Easels under the oriel. The art studio\u2019s roof is being looked at. It has been looked at since March.' },

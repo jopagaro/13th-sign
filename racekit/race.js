@@ -170,6 +170,50 @@ function raceTune(){
  if(raceTune.src!==t||raceTune.key!==JSON.stringify(t)){raceTune.src=t;raceTune.key=JSON.stringify(t);
   raceTune.v={grip:clamp(+t.grip||1,1,1.1),brake:clamp(+t.brake||1,1,1.25),gear:clamp(+t.gear||0,-1,1),turn:clamp(+t.turn||1,1,1.12)}}
  return raceTune.v}
+// ---------- nitrous (25 Dec 2026) ----------
+// The 911's nitrous: charges from the save (Sign13 flag inv = {nitrous: n}: the chemistry prep room on Friday, Naomi's refills). Car races only
+// (RT.mode 'race', the 911): a race may use min(charges, 2). N (pad B, the N2O button: a.n2o) fires one: 3 s of thrust that holds for a second
+// and tapers, only on the throttle (a lift pauses it, the brakes or a hard knock end it), above 12 m/s. Spent from the save at the line, so a
+// restart or a quit gives the shot back. RACE_N2O = n (tests) sets this race's charges and touches no save. With no charges nothing changes:
+// every sum below adds 0. The lead rival of Sunday's car races and the last one (AIK.TUNE n2o: their name) has one shot of their own, with the
+// same flame, only when the player has nitrous; they take it on a straight in the last 45%, within 75 m of the player (where it can be seen).
+// Calibrated with goodpilot + nitrous (docs/polish/race-difficulty.md, Nitrous): 1.2-1.7 s a shot out of a corner onto a 600 m straight, 0.5-1.3 s
+// a shot in the races as they are (bends take the extra speed back).
+const N2O=(()=>{
+ const DUR=3,ACC=11,TOP=17,TAIL=6,VMIN=12,MAX=2;   // ACC m/s² at full (the slide's boost is 8.35); TOP m/s over the car's top speed (59.2) while lit, let go over TAIL s (as the air takes it back): about 155 mph at the most in a race
+ const env=u=>u<0||u>=1?0:min(1,u*DUR/.15)*(u<.34?1:((1-u)/.66)**1.25);
+ const W=()=>typeof window!=='undefined'?window:null;
+ function stock(){
+  try{if(typeof RACE_N2O==='number')return max(0,floor(RACE_N2O));const w=W();if(!w)return 0;
+   const S=w.Sign13;if(S&&typeof S.flag==='function'){const n=max(0,floor(+((S.flag('inv')||{}).nitrous)||0));if(n&&!S.flag('n2o.got'))S.flag('n2o.got',1);return n}
+   const ls=w.localStorage&&w.localStorage.getItem('sign13.save'),sv=ls?JSON.parse(ls):null;return max(0,floor(+(sv&&sv.flags&&sv.flags.inv&&sv.flags.inv.nitrous)||0))}catch(e){return 0}}
+ const can=()=>ME==='car'&&RT.mode==='race';
+ function begin(r){r.n2c=can()?stock():0;r.n2u=0;r.n2t=-1;r.n2e=0;r.n2a=0;r.n2w=0;r.n2k=0}
+ const left=r=>can()&&!r.p?max(0,min(MAX,r.n2c)-r.n2u):0;
+ // the player's shot, one step: returns how lit it is (0..1), which raceStep adds as thrust and top speed
+ function step(r,h,a,v,thr,brk,ended){
+  if(r.n2c===undefined)begin(r);
+  const want=!!(a&&a.n2o),press=want&&!r.n2w;r.n2w=want;
+  if(!r.n2c)return 0;
+  if(press&&r.n2t<0&&left(r)>0){if(v>VMIN&&thr>.5&&brk<.1&&r.damage<.6&&!ended&&r.time>0){r.n2u++;r.n2t=0;r.n2go=r.time}else r.n2no=r.time}   // n2no: refused (the HUD says why)
+  if(r.n2t>=0){r.n2t+=h;if(r.n2t>=DUR||brk>.3||r.damage>.6||ended)r.n2t=-1}
+  r.n2e=ease(r.n2e,r.n2t>=0?env(r.n2t/DUR)*thr:0,16,h);if(r.n2e<1e-4&&r.n2t<0)r.n2e=0;
+  r.n2a=max(r.n2e,r.n2a-h/TAIL,0);   // the top speed it may carry: lit, then let go
+  return r.n2e}
+ // spent from the save, once, when the race is over
+ function commit(r){r.n2k=1;if(!r.n2u||typeof RACE_N2O==='number')return;
+  try{const S=W()&&W().Sign13;if(!S||typeof S.flag!=='function')return;const v=Object.assign({},S.flag('inv')||{}),n=max(0,(+v.nitrous||0)-r.n2u);
+   if(n>0)v.nitrous=n;else delete v.nitrous;S.flag('inv',v);S.flag('n2o.used',(+S.flag('n2o.used')||0)+r.n2u);if(typeof S.save==='function')S.save()}catch(e){}}
+ // the lead rival's one shot (fair AI only)
+ function rival(o,r,h,F,L){
+  if(!(r.n2c>0)||!F||F.down||!can())return 0;const who=(AIK.TUNE[RT.id]||{}).n2o;if(!who||o.d.name!==who)return 0;
+  if(o.n2t===undefined){o.n2t=-1;o.n2s=1;o.n2e=0;o.n2a=0}
+  if(o.n2s>0&&o.n2t<0&&r.end<=0){const f=o.s/finish,st=abs(heading(o.s+130)-heading(o.s))<.16&&abs(heading(o.s+60)-heading(o.s))<.08&&AIK.look(o,L,L.ck,L.dec)>=o.v-.3;
+   if(st&&o.v>20&&f>.55&&f<.985&&abs(o.s-r.s)<75){o.n2s=0;o.n2t=0;o.n2go=r.time;o.n2at=o.s;o.n2gap=o.s-r.s}}
+  if(o.n2t>=0){o.n2t+=h;if(o.n2t>=DUR)o.n2t=-1}
+  o.n2e=o.n2t>=0?env(o.n2t/DUR):0;o.n2a=max(o.n2e,o.n2a-h/TAIL,0);return o.n2e}
+ return {DUR,ACC,TOP,TAIL,VMIN,MAX,env,stock,begin,left,step,commit,rival,can}
+})();
 function fresh(){
  const r=Object.assign(Object.create(rivalView),{s:0,x:RT.startX,v:0,yaw:0,roll:0,vel:0,turn:0,boost:1,fire:0,time:0,brake:0,gear:1,rpm:1050,shift:0,heat:0,hot:0,cut:0,damage:0,skid:0,end:0,won:false,finishTime:0,delta:0,place:1,rival:0,cp:0,extra:0,left:RT.limit||0,fail:0});
  r.o=RT.opponents.map(d=>({d,k:d.k,s:d.g[0],x:d.g[1],v:0,y:0,lean:0,br:0}));r.tr=trafficCars();r.ents=[...r.o,...r.tr];if(ME==='bike')r.p=BIKE.fresh(0,r.x);return r}
@@ -296,13 +340,14 @@ const AIK=(()=>{
  // calibrated with docs/polish/tools/race-difficulty/ (docs/polish/race-difficulty.md): Friday against each road's own pilot (routes/<road>/
  // pilot.js, which the story tests need to win): it wins by 1-4 s. Saturday and Sunday against a driver who drives the car as it goes (goodpilot.js:
  // the pilots' line and margin, with the steer-in help any player gets): Saturday it wins by up to a second, Sunday the rival is a second or so
- // ahead, so a cleaner, later-braking drive that uses the slipstream and the slide's boost wins. Bikes as they were. `street`: see wideBend
+ // ahead, so a cleaner, later-braking drive that uses the slipstream and the slide's boost wins. Bikes as they were. `street`: see wideBend.
+ // nitrous (25 Dec): `n2o` names the rival with one shot of nitrous (N2O.rival), only when the player has some
  const TUNE={
   'ridge-gate':{k:.88},home:{tt:1.03},libra:{tt:.988},
   keepup:{k:.759,tt:.982},aries:{k:.729,street:.6,tt:1.022},gemini:{k:.85,Gemma:1,Aria:.99,Theo:.98},
   regents:{k:.925,tt:.951,Tripp:1.01,Sebastian:.98,Charlie:.99},cancer:{k:.875,tt:.987},taurus:{k:.842,tt:.937},sagittarius:{k:.89,tt:.966},scorpio:{k:.905},
   leo:{k:.8,tt:.963,Leo:1.01,Aria:1.01,Gemma:1,Grant:.99,Coralie:.99,Alexander:.99,Scarlett:1},virgo:{k:.787,tt:1.013},
-  aquarius:{k:.851,Naomi:1.01,Theo:.98},rivalry:{k:.813,tt:.986,Tripp:1.01,Julian:1,Hollis:.99,Fitz:.97,Darius:1},capricorn:{k:1.011,tt:.957},pisces:{k:.923,tt:.967}};
+  aquarius:{k:.851,Naomi:1.01,Theo:.98},rivalry:{k:.813,tt:.986,n2o:'Tripp',Tripp:1.01,Julian:1,Hollis:.99,Fitz:.97,Darius:1},capricorn:{k:1.011,tt:.957,n2o:'Conrad'},pisces:{k:.923,tt:.967,n2o:'Marina'}};
  const on=()=>RT.mode==='race'&&(typeof RACE_FAIR==='boolean'?RACE_FAIR:typeof ROUTE==='object');
  const seedOf=t=>{let q=2166136261;for(const c of t)q=Math.imul(q^c.charCodeAt(0),16777619);return q>>>0};
  // ---- the player's vehicle, as the pilots read it ----
@@ -498,6 +543,7 @@ function raceStep(r,h,a){
  // edge is no longer a wall where the road says there is more ground (ROUTE.verge(s), metres; by default a paved shoulder, paved(s) past half):
  // the car runs onto it, on a rougher surface, and only meets the barrier at its far side
  const vg=(RT.mode==='cruise'||RT.roam)&&!r.p?vergeAt(s,W.rail,x<0?-1:1):0;W.edge=W.rail;if(vg>.05){W.rail+=vg;W.in=W.rail-.01}
+ if(r.end>0&&r.n2u&&!r.n2k)N2O.commit(r);   // nitrous: the shots used are spent from the save at the line
  if(r.end>0){holdEnd(r,h);a=r.park&&RT.mode!=='cruise'?parkAct(r):{};if(RT.stop&&!r.fail)rollTo(r,h,RT.stop);else r.v*=exp(-h*.52)}else r.time+=h;
  if(r.p)BIKE.drive(r,h,a,ended);
  else{
@@ -506,6 +552,7 @@ function raceStep(r,h,a){
  const throttle=clamp(+a.gas||0),brake=clamp(+a.brake||0),hand=!!a.slide&&v>9;
  r.turn=ease(r.turn,k,hand?11:8,h);r.brake=ease(r.brake,brake||+hand,17,h);
  const boost=!!a.boost&&r.boost>0&&v>8&&throttle&& !brake;
+ const n2e=N2O.step(r,h,a,v,throttle,brake,ended);   // nitrous: 0 unless a shot is lit
  // arcade handling: steering into a bend gets help, and a slide into it is the quick way round (it fills the boost)
  const into=clamp(k*sign(curve))*sm(.002,.012,abs(curve)),drifting=hand&&into>.3;
  r.fire=ease(r.fire,+boost,10,h);r.boost=clamp(r.boost+(boost?-.26:drifting?.3*sm(14,30,v):hand?.068:0)*h);
@@ -525,10 +572,10 @@ function raceStep(r,h,a){
  if(TU.gear&&r.gear<5)drive*=1-.06*TU.gear;
  // racing: the slipstream, by the opponents' rule (fairStep): right behind one at speed, a third less air
  {let sl=0;if(AIK.on())for(const o of O){const dd=o.s-s;if(dd>1.5&&dd<38)sl=max(sl,(1-dd/38)*max(0,1-abs(o.x-x)/2.1)*.7)}r.slip=ease(r.slip||0,sl*sm(18,40,v),3,h)}
- let force=drive-1.3-v*v*.00168*(1-.36*r.slip)-16*brake*TU.brake+boost*8.35-r.skid*(drifting?1.5:4.21)-14*max(0,min(abs(x),W.edge)-W.soft)-(abs(x)>W.edge?3+2*(abs(x)-W.edge):0);
+ let force=drive-1.3-v*v*.00168*(1-.36*r.slip)-16*brake*TU.brake+boost*8.35+N2O.ACC*n2e-r.skid*(drifting?1.5:4.21)-14*max(0,min(abs(x),W.edge)-W.soft)-(abs(x)>W.edge?3+2*(abs(x)-W.edge):0);
  // cruise: never past the far edge of the parking zone, the car brakes itself when it is about to
  if(RT.park&&!ended){const need=v*v/(2*max(.6,RT.park.to-1-s));if(need>11||s>RT.park.to-2)force-=min(34,need*1.12+(s>RT.park.to-2?14:0))*clamp(v/1.5)}
- r.v=clamp(r.v+h*force,0,boost?68:max(59.2*(1+.05*TU.gear),v-h*6));
+ r.v=clamp(r.v+h*force,0,boost?68:max(59.2*(1+.05*TU.gear)+N2O.TOP*(r.n2a||0),v-h*6));
  const hold=1-.42*into;   // how much of the bend's outward pull is left when steering into it
  let yawTarget=r.turn*(.245+hand*.34)-curve*v*.19*hold;
  r.yaw=ease(r.yaw,yawTarget,hand?6:10*TU.turn,h);
@@ -586,7 +633,8 @@ function raceStep(r,h,a){
   const boost=fp[4]&&F.boost>0&&pace>bv+1;if(boost)F.boost=max(0,F.boost-.26*h);o.fire=ease(o.fire||0,+boost,10,h);
   // the 911's scrub in a bend (raceStep: the skid line and the slip in r.s): the steering this bend wants at this speed, on their line
   let skid=0,yw=0;if(L.top<70&&bv>12){const c=abs(heading(b+8)-heading(b-3))/11*.8,hold=1-.42*sm(.002,.012,c);yw=Math.asin(min(1,.108*c*bv*bv*hold/min(34,.945*bv)));skid=clamp((min(1,(yw+abs(o.y)+.19*c*bv*hold)/.245)*bv-34)*.052)}   // a change of line (o.y) steers too
-  const top=boost?68:L.top,acc=L.acc(bv,F.slip,F.cut>0)*F.accK+(boost?8.35:0)-skid*4.21,dmax=(L.top<70?20:16.5)*(cap<99?1.05:1);F.prog=(1-skid*.075)*cos(yw*.64);
+  const ne=N2O.rival(o,r,h,F,L),na=o.n2a||0;if(na>0&&pace>L.top-1)pace=L.top+N2O.TOP*na;   // nitrous: the lead rival's one shot (Sunday, the last race)
+  const top=na>0?max(boost?68:L.top,L.top+N2O.TOP*na):boost?68:L.top,acc=L.acc(bv,F.slip,F.cut>0)*F.accK+(boost?8.35:0)+N2O.ACC*ne-skid*4.21,dmax=(L.top<70?20:16.5)*(cap<99?1.05:1);F.prog=(1-skid*.075)*cos(yw*.64);
   o.v=pace>bv?min(pace,bv+max(0,acc)*h,max(top,bv-6*h)):max(pace,bv-min(dmax,(bv-pace)*9)*h,0);
  }else{
  pace=min(cap,51.0*d.pace-min(26,abs(bc)*(RT.corner||404))+min(5,max(-8,(s-b)*.195))+sin(b*.017+d.ph)*1.24);
@@ -750,10 +798,11 @@ function take(t,S=r,cameraMode=cam){
  }else if(fig){BIKE.view(t,S,cameraMode,fig,surface(s,x,h));if(fe)FEEL.bike(t,S)}   // r-feel: the finish cameras over it
  else{
  let v=racing?S.v:0;let extra=racing?0:1-sm(19.56,21,t);
- let behind=chaseDist+.018*v+S.fire*.55+(fx&&racing?fx.lag:0);   // cars-fx: the camera drifts in under braking, back under power
+ const n2=racing?S.n2e||0:0;   // nitrous: the lens opens, the camera falls back and shakes a little while a shot is lit (0 without one)
+ let behind=chaseDist+.018*v+S.fire*.55+(fx&&racing?fx.lag:0)+.85*n2;   // cars-fx: the camera drifts in under braking, back under power
  let roll=(S.roll||0)+S.damage*.022*sin(t*83);
- let shift=sin(t*91)*S.damage*.079;
- let f=45+v*.115+5*S.fire;let heightCam=2.26+.007*v+shift;
+ let shift=sin(t*91)*S.damage*.079+n2*.022*sin(t*71);
+ let f=45+v*.115+5*S.fire+9*n2;let heightCam=2.26+.007*v+shift;
  let d=heading(s+15)-heading(s);
  // fix-clipping: the chase camera stays over the road. Its swing (yaw, the bend ahead) may not carry it more than 0.6 m past
  // the rail at its own s, where walls, containers and cuttings stand; a soft limit, so it eases to the edge rather than stopping.

@@ -98,71 +98,145 @@ Written by `make.py` from the `.json` files here. The design is `docs/design/WEE
 
 ## Section 3.2
 
-**The Titration** (`play-chem-start`, 3.2 Chemistry) Period 7, Room 10. Mr. Thackeray hands out goggles as if they were bad news.
+**Theo has a plan** (`play-chem-start`, 3.2 Chemistry) Period 7, Room 10. Mr. Thackeray at the board. Theo at the back bench, beside Eli's place.
 
-> **MR. THACKERAY** Goggles, Mr. Ophiuchus.
+> **MR. THACKERAY** Goggles on. Today we disappoint sodium.
 >
-> **ELI** They fog.
+> **THEO** Don't look at me. Look at the board.
 >
-> **MR. THACKERAY** Eyebrows grow back slowly. Ask me how I know.
+> **ELI** I'm looking at the board.
 >
-> **MR. THACKERAY** Palest pink. Not magenta. Magenta is a lifestyle.
-
-**Magenta** (`play-chem-over`, 3.2 Chemistry) One drop past.
-
-> **MR. THACKERAY** Magenta. Festive. Again.
-
-**Palest pink** (`play-chem-right`, 3.2 Chemistry) Spot on.
-
-> **MR. THACKERAY** Palest pink. That's the whole subject, really.
-
-**Don't, one** (`play-chem-theo-1`, 3.2 Chemistry) Round 3, Theo at the next bench.
-
-> **THEO** If you put a little of that in this.
+> **THEO** The prep room. Through that door. Behind his board, more or less.
 >
-> **THEO** It just foams. Educationally.
-
-**Don't, two** (`play-chem-theo-2`, 3.2 Chemistry)
-
-> **THEO** Hypothetically. For science.
-
-**Don't, three** (`play-chem-theo-3`, 3.2 Chemistry) He slides a film canister along the bench.
-
-> **THEO** Fine. Take this. For later.
+> **THEO** There's a bottle of nitrous on the shelf.
 >
-> **ELI** What is it?
+> **ELI** Why does a school have nitrous?
 >
-> **THEO** Later.
-
-**The foam** (`play-chem-foam`, 3.2 Chemistry) He went along. Foam crawls off the bench toward Ashby.
-
-> **MR. THACKERAY** Mr. Park. Mr. Ophiuchus. The foam is leaving.
+> **THEO** The kitchens. Whipped cream. Catering grade.
 >
-> **THEO** It does that.
+> **THEO** Your Porsche could have it by tonight.
 >
-> **ASHBY** It's on my shoes.
+> **ELI** The Porsche is fine.
 >
-> **MR. THACKERAY** Then it has taste.
-
-**Adequate** (`play-chem-bronze`, 3.2 Chemistry) Bronze.
-
-> **MR. THACKERAY** Adequate. Like most chemistry.
-
-**Two canisters** (`play-chem-silver`, 3.2 Chemistry) Silver: the stink bomb recipe.
-
-> **THEO** You can make those at home, you know.
+> **THEO** Fine comes second.
 >
-> **ELI** I live in a school.
+> **THEO** The key's on the hook by his desk. I'll give him something to look at.
 >
-> **THEO** So does the smell.
+> **ELI** Like what?
+>
+> **THEO** A small fizz. Educational. Nod when you want it.
+>
+> **MR. THACKERAY** Mr. Park. Mr. Ophiuchus. A question?
+>
+> **ELI** No, sir.
+>
+> **MR. THACKERAY** There never is.
 
-**The key** (`play-chem-gold`, 3.2 Chemistry) Gold: the prep-room key.
+**Make-up work** (`play-chem-makeup`, 3.2 Chemistry) 5:15, Room 10, the second chance. Mr. Thackeray marks at the front; Theo is in too.
 
-> **MR. THACKERAY** The prep-room key. Return it.
+> **MR. THACKERAY** Make-up work. Stand anywhere. Touch nothing.
 >
-> **ELI** To you?
+> **THEO** I'm here too. Different reason.
 >
-> **MR. THACKERAY** Not to me. Put it back. I'll know.
+> **ELI** What did you do?
+>
+> **THEO** Something with a magnet. The key's still on the hook.
+
+**The fizz** (`play-chem-fizz`, 3.2 Chemistry) Eli nods. Theo's beaker climbs out of itself. Mr. Thackeray goes to the back bench. Heard in passing.
+
+> **THEO** Oh. Oh, it's going.
+>
+> **MR. THACKERAY** Mr. Park. What did you add?
+>
+> **THEO** Everything, sir. In order.
+>
+> **MR. THACKERAY** Everybody, admire Mr. Park from a distance.
+
+**Elsewhere** (`play-chem-caught-1`, 3.2 Chemistry) Seen once: a warning, back to his place.
+
+> **MR. THACKERAY** Mr. Ophiuchus. You appear to be elsewhere.
+>
+> **ELI** I dropped my pen.
+>
+> **MR. THACKERAY** Then it's gone. Back to your bench.
+
+**A corridor** (`play-chem-caught-2`, 3.2 Chemistry) Seen twice: a demerit, back to his place.
+
+> **MR. THACKERAY** Again. Is my room a corridor now?
+>
+> **ELI** It's a big room.
+>
+> **MR. THACKERAY** It's a demerit. Bench, Mr. Ophiuchus.
+
+**Out** (`play-chem-caught-3`, 3.2 Chemistry) Seen three times: sent out of the lesson.
+
+> **MR. THACKERAY** Out, Mr. Ophiuchus.
+>
+> **MR. THACKERAY** Make-up work at five fifteen. If you're sorry.
+>
+> **ELI** Yes, sir.
+
+**The whole bottle** (`play-chem-done`, 3.2 Chemistry) Back at the bench with the bottle in his bag. The bell.
+
+> **THEO** Well?
+>
+> **ELI** It's in my bag.
+>
+> **THEO** The whole bottle?
+>
+> **ELI** You said the bottle.
+>
+> **THEO** I meant a little cartridge. No. This is better.
+>
+> **MR. THACKERAY** Monday, potassium. Somebody try to be excited.
+
+**Sent out with it** (`play-chem-out`, 3.2 Chemistry) Sent out of the lesson with the bottle already in his bag.
+
+> **THEO** Is it—
+>
+> **ELI** In the bag.
+>
+> **MR. THACKERAY** Today, Mr. Ophiuchus.
+
+**Walked out** (`play-chem-door`, 3.2 Chemistry) He walks out of Room 10 mid-lesson, the bottle in his bag.
+
+> **MR. THACKERAY** Mr. Ophiuchus?
+>
+> **THEO** Dentist, sir.
+>
+> **MR. THACKERAY** On a Friday. Brave.
+
+**The bell** (`play-chem-bell`, 3.2 Chemistry) The bell goes with the bottle in his bag, wherever he is.
+
+> **MR. THACKERAY** That's the bell. Out, all of you. Slowly.
+>
+> **THEO** Did you—
+>
+> **ELI** Walk normally.
+
+**Not yet** (`play-chem-failed`, 3.2 Chemistry) The bell, or sent out, without the bottle. Make-up work at 5:15 is the second go.
+
+> **THEO** So that's a no.
+>
+> **ELI** That's a not yet.
+>
+> **THEO** He stays late on Fridays. Make-up work, five fifteen.
+
+**No** (`play-chem-failed-2`, 3.2 Chemistry) The make-up work, without the bottle.
+
+> **THEO** So that's a no.
+>
+> **ELI** That's a no.
+>
+> **THEO** Then the Porsche will have to be good at driving.
+
+**The cream bottle** (`play-chem-missing`, 3.2 Chemistry) Saturday morning, overheard on the quad, if the bottle went.
+
+> **MR. THACKERAY** Somebody took the kitchens' cream bottle.
+>
+> **MR. HARGREAVES** For cream?
+>
+> **MR. THACKERAY** One hopes.
 
 ## Section 3.3
 
@@ -1432,6 +1506,54 @@ Written by `make.py` from the `.json` files here. The design is `docs/design/WEE
 - **MARGOT** The chapel sounds lovely from out here. From inside it's mostly breathing. *(at dusk)*
 - **HUGO** It's night in Connecticut now. She's asleep. I'm still loyal. Nobody's checking. *(at dusk)*
 - **HOLLIS** Supper's cold on Saturdays. It's a tradition. Nobody remembers whose. *(at dusk)*
+
+**`play-chem-drone`** 3.2 Chemistry, the heist: Mr. Thackeray teaching, every ten seconds or so while he is on his round.
+
+- **MR. THACKERAY** Sodium burns orange. Like every streetlight, and about as interesting.
+- **MR. THACKERAY** Copper burns green. Like envy. Like Carrow.
+- **MR. THACKERAY** Potassium is lilac. Nobody ever asks about potassium.
+- **MR. THACKERAY** If it fizzes, step back. If it sings, leave.
+- **MR. THACKERAY** Twenty-two years. My eyebrows have grown back twice.
+- **MR. THACKERAY** Write that down. Mr. Ashby, not all of it.
+- **MR. THACKERAY** Lithium is crimson. The color of a Regent who's been told no.
+- **MR. THACKERAY** This is on Monday's quiz. It's on every quiz.
+
+**`play-chem-board`** 3.2 Chemistry: as he turns to write on the board (his back to the room).
+
+- **MR. THACKERAY** I'll write it slowly.
+- **MR. THACKERAY** Copy this. Don't improve it.
+- **MR. THACKERAY** Eyes on the board. Mine are.
+
+**`play-chem-check`** 3.2 Chemistry: at a student's place, checking the work. The code picks the line with that student's surname.
+
+- **MR. THACKERAY** Mr. Lindqvist. Your phone is not a reagent.
+- **MR. THACKERAY** Miss Kendrick. Correct. Don't look so pleased.
+- **MR. THACKERAY** Mr. Calloway. That isn't a flask. That's a vase.
+- **MR. THACKERAY** Mr. Ashby. Yes, you're right. Stop telling people.
+- **MR. THACKERAY** Mr. Park. Put that down. Whatever it is.
+
+**`play-chem-crawl`** 3.2 Chemistry: a classmate, as Eli goes past low between the benches.
+
+- **PAIGE** Are you on the floor on purpose?
+- **HUGO** No, babe. Nothing. A boy is crawling.
+- **WES** Respect. Whatever this is.
+- **ASHBY** Should I be writing this down?
+
+**`play-chem-ashby`** 3.2 Chemistry: Ashby tells, close to Eli standing up; Mr. Thackeray comes to look. In this order.
+
+- **ASHBY** Sir. Ophiuchus is out of his—
+- **MR. THACKERAY** Mr. Ashby, nobody likes a commentary.
+
+**`play-chem-knock`** 3.2 Chemistry: a beaker knocked off a bench end; he goes to look.
+
+- **MR. THACKERAY** Who broke something?
+- **MR. THACKERAY** Glass doesn't break itself. Usually.
+
+**`play-chem-bottle`** 3.2 Chemistry: a classmate, once Eli has the bottle in his bag.
+
+- **WES** Is that nitrous? Can I hold it?
+- **PAIGE** That's for whipped cream.
+- **HUGO** Babe, I'll call you back.
 
 ## The phone
 

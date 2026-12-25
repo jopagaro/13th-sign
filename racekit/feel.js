@@ -177,7 +177,7 @@ const FEEL=(()=>{
  const proj=p=>{const c=mv(VP,p);return c[3]>.3?[c[0]/c[3]*.5+.5,c[1]/c[3]*.5+.5,c[3]]:null};
  function post(t){
   const S=S0;if(!S)return null;const racing=t>=21,v=S.v||0,fin=S.end>0;
-  const edge=(racing&&!fin?sm(46,66,v)*.6+.35*(S.fire||0)+.25*st.draft:0)*(st.cam>=3?.55:1)*(RP.on&&RP.name!=='CHASE'?.2:1);   // the low cameras already rush: less at the edges
+  const edge=(racing&&!fin?sm(46,66,v)*.6+.35*(S.fire||0)+.5*(S.n2e||0)+.25*st.draft:0)*(st.cam>=3?.55:1)*(RP.on&&RP.name!=='CHASE'?.2:1);   // the low cameras already rush: less at the edges
   const dirt=DAY?.55:1;
   // shimmer over a hot engine: on the grid and as it stands after the finish (the 911's engine is at the back)
   let hz=[0,0,0,0];

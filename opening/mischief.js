@@ -116,6 +116,7 @@
    if(flag('prank.tapes'))overhear('play-prank-tapes');
    if(flag('cup.shown'))overhear('play-steal-cup');
    if(flag('steal.fitz-locker'))overhear('play-steal-locker');
+   if(flag('n2o.got'))overhear('play-chem-missing');   // chem-heist: Mr. Thackeray has counted his bottles
    return true}
   // Saturday at dusk (sat-dusk): the M6 back at the turning circle, nose to the Lodge Gate (saturday.js carPark): the card, a lean on it
   function satDusk(){const Y=Yd();if(!Y||!m6())return false;generic();m6Card();
@@ -203,8 +204,9 @@
     lines:['A cologne that costs more than the locker.'],use:()=>{flag('steal.fitz-locker',1);MX.give('cologne');MX.spendTime(5)}},
    {id:'mx-locker-hollis',scene:'wing',at:[-52.8,-41.4],z:ATH,r:1.1,label:'Hollis\u2019s locker (open)',when:()=>open()&&athOpen()&&!flag('steal.hollis-locker'),
     lines:['Thirty dollars, folded round his father\u2019s card. I leave the card.'],use:()=>{flag('steal.hollis-locker',1);MX.earn(30,'Hollis\u2019s locker');MX.spendTime(5)}},
-   // Mr. Thackeray's prep room (Room 9, Main's third floor), with Chemistry gold's key: Saturday
-   {id:'mx-prep-room',scene:'wing',at:[32.7,1.1],z:8.1,r:1.3,label:'Room 9 \u00b7 the prep-room cupboard',when:()=>open()&&satWin()&&!!flag('key.prep-room')&&!flag('steal.prep-room'),
+   // Mr. Thackeray's prep room (behind Room 10's board, Main's third floor: lab-room's ROOM10), with the key Eli kept from Friday's heist (chem-heist): Saturday.
+   // At the prep-room door, from the lab side (ROOM10.prepDoor 29.85,-8.06)
+   {id:'mx-prep-room',scene:'wing',at:[29.85,-7.55],z:8.1,r:1.2,label:'Room 10 \u00b7 the prep-room door (your key) \u00b7 Thackeray\u2019s cupboard',when:()=>open()&&satWin()&&!!flag('key.prep-room')&&!flag('steal.prep-room'),
     lines:['Thackeray\u2019s cupboard. Labelled in his hand: DO NOT, and under it, in Theo\u2019s: DO.'],use:()=>{flag('steal.prep-room',1);MX.give('kit-stink');MX.give('kit-itching');MX.spendTime(5)}},
    // North Hall's common room: the Cup on the mantel (hall frame)
    {id:'mx-cup-mantel',scene:'hall',at:[6.1,25],z:0,r:1.6,label:'Put the Regents Cup on the mantel',when:()=>MX.has('regents-cup')&&!flag('cup.shown'),

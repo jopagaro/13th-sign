@@ -910,17 +910,22 @@ test('play: a class played start to finish (each game\u2019s own sim), medals pa
   const w = playWorld({ page: '/game/opening/The-13th-Sign-Opening.html' }), S = w.S, PL = S.play;
   await atHall(w); await flush(); S.tick(16);
   const mini = vmGlobal(w, 'Mini13'), E = vmGlobal(w, 'Errands13');
-  for (const id of ['english', 'chemistry', 'art']) { const res = mini.simulate(id, { skill: 1, seed: 5 }); assert.equal(res.medal, 'gold', id + ' perfect play gets gold: ' + res.score); assert.ok(res.secs >= 25 && res.secs <= 180, id + ' takes ' + res.secs + 's'); }
+  for (const id of ['english', 'art']) { const res = mini.simulate(id, { skill: 1, seed: 5 }); assert.equal(res.medal, 'gold', id + ' perfect play gets gold: ' + res.score); assert.ok(res.secs >= 25 && res.secs <= 180, id + ' takes ' + res.secs + 's'); }
   assert.equal(mini.simulate('english', { skill: 0, seed: 5 }).medal, null, 'careless play gets no medal');
   // English through Play13 with the sim as the runner: the essay words are kept, every medal level pays the first time
   const r = await PL.start('class-english', () => mini.simulate('english', { skill: 1, seed: 5 }));
   assert.equal(S.time.label(), '3:50 PM'); assert.ok(S.flag('play.essay.score') > .8); assert.ok(String(S.flag('play.essay.words')).length > 0);
   assert.equal(S.flag('play.class.class-english'), 'gold'); assert.equal(S.flag('play.english.line'), 1); assert.equal(S.flag('play.english.excuse'), 1); assert.equal(S.flag('play.english.para'), 1);
   assert.equal(r.reward.rep, 9); assert.equal(S.flag('play.rep'), 9);
-  // Chemistry at gold: the kits go in his pockets (Mischief13's inventory, flag inv), once
-  await PL.start('class-chemistry', () => ({ score: 1, medal: 'gold', grade: 'A', theo: true, along: 3 }));
-  same(S.flag('inv'), { 'kit-stink': 2, 'kit-itching': 1, 'film-canister': 1 }); assert.equal(S.flag('key.prep-room'), 1);
-  assert.equal(PL.medalNew('class-chemistry', 'gold').length, 0, 'gold again pays nothing new');
+  // Chemistry is a heist now (chem-heist, 25 Dec; was the titration): caught once on the way, the bottle and Theo's box in the bag. The nitrous
+  // goes in his pockets as six charges (flag inv, the nitrous agent's key), n2o.got, and he keeps the prep-room key; the make-up slot closes
+  const CH = vmGlobal(w, 'ChemHeist'); S.time.set(15 * 60 + 45);
+  const hr = await PL.start('class-chemistry', () => CH.result({ key: 1, open: 1, bottle: 1, donot: 1, caught: 1, t: 200 }));
+  assert.equal(hr.heist, 'seen'); assert.equal(hr.grade, 'Seen once');
+  same(S.flag('inv'), { nitrous: 6, 'kit-stink': 2 }); assert.equal(S.flag('n2o.got'), 1); assert.equal(S.flag('key.prep-room'), 1); assert.equal(S.flag('chem.heist'), 'seen');
+  S.time.set(17 * 60 + 20); assert.equal(PL.can('class-chemistry'), false, 'no make-up once he has it');
+  assert.equal(CH.policy(1).demerit, false); assert.equal(CH.policy(2).demerit, true); assert.equal(CH.policy(3).out, true);
+  S.time.set(15 * 60 + 30);
   // Darius's shirts: ask, Carrow's rail, back to Darius
   const spots = E.spots(), sp = id => spots.find(s => s.id === id);
   S.time.set(16 * 60 + 40);

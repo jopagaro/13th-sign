@@ -90,7 +90,7 @@ if cast:
    elif o.get(k):v,n,t=o[k];o[k]=[len(new),n,t];new+=raw[v:v+18*n+2*t];new+=bytes(-len(new)%4)
  data['bin']=base64.b64encode(new).decode()
  imgs['actors']=imgs['hero']='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOICnD7DwAD6AHwSIK9EQAAAABJRU5ErkJggg=='
-js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),(kit/'modes.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','feel','sound','ui','main']])
+js='\n'.join([(kit/'carmat.js').read_text(),(kit/'engine.js').read_text(),(kit/'modes.js').read_text(),world]+[(kit/(f+'.js')).read_text() for f in ['rider','bike','post','fx','race','feel','sound','ui','nitrous','main']])   # nitrous: racekit/nitrous.js (the shot's HUD and sound)
 js=js.replace('</script','<\\/script')   # lead 24 Dec: a literal </script> in any inlined file (a comment in systems/choices.js) ended the page's script early
 if test:js='const ROUTE_TEST='+json.dumps(test)+';\n'+js
 title=field('title','Ridge Gate');title=re.sub(r'\s+',' ',title).title()

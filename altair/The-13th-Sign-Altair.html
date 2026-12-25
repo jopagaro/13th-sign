@@ -272,7 +272,7 @@
   var CONTROLS = {
     foot: [['W A S D', 'Move'], ['Shift', 'Run / walk'], ['Mouse', 'Look (click to capture it)'], ['E', 'Use, talk, get in'], ['C', 'Crouch, when sneaking'], ['G', 'Throw a coin, when sneaking'],
       ['Tab', 'Phone'], ['Enter', 'Hurry a line'], ['Esc  or  X', 'Skip a scene or a conversation'], ['Esc', 'Pause']],
-    race: [['W A S D  /  Arrows', 'Drive'], ['Shift', 'Boost'], ['Space', 'Slide / rear brake'], ['G', 'Gearbox: automatic or manual'], ['Q  E', 'Gears down / up (manual)'],
+    race: [['W A S D  /  Arrows', 'Drive'], ['Shift', 'Boost'], ['N', 'Nitrous, when he has some'], ['Space', 'Slide / rear brake'], ['G', 'Gearbox: automatic or manual'], ['Q  E', 'Gears down / up (manual)'],
       ['C', 'Camera'], ['R', 'Back on the road (racing) / restart (paused)'], ['M', 'Audio on / off'], ['P  or  Esc', 'Pause'], ['Esc  (paused)', 'Title screen'], ['Esc  or  X', 'Skip a scene']]
   };
   function render() {

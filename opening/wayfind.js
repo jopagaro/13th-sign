@@ -78,7 +78,7 @@
   'dinner':[{via:['wGHi'],short:'Great Hall',where:'the Great Hall, Main, ground floor',last:'Charlie has kept a place'}]};
  const R207={sc:'hall',at:[1.6,32.5,0],via:['h207'],short:'Room 207',where:'North Hall, second floor',last:'207 is down the corridor on the right'};
  const wAct=(a,i,s)=>{const x=a.slots[i],q=(WPL[a.id]||[])[i]||(WPL[a.id]||[])[0]||{},p=x.place;if(!p)return null;
-  return {sc:p.scene,at:[p.at[0],p.at[1],p.z||0],r:p.r||1.3,via:q.via,short:q.short||a.title,where:q.where||a.where||'',last:q.last,title:a.title,act:a.id,slot:i,from:whm(x.from),s}};
+  return {sc:p.scene,at:[p.at[0],p.at[1],p.z||0],r:p.r||1.3,via:q.via,short:q.short||a.title,where:q.where||a.where||'',last:q.last,title:a.title,plan:a.plan,act:a.id,slot:i,from:whm(x.from),s}};
  function wTarget(){const P=wP(),w=wFri();if(!P||!w)return null;
   if(P.ending())return Object.assign({kind:'end',title:'Room 207'},R207);
   const t=wNow(),E=window.Errands13,AF=window.Afternoon;let soon=null,on=null;
@@ -141,7 +141,7 @@ function wNext(G,sc,p){let best=null,bd=1e9;const P=[p.x,p.y,p.z||0];
  const wFloorName=(sc,z)=>{const l=wLevel(sc,z);return sc==='yard'?'outside':l===2?'3rd floor':l===1?(sc==='wing'&&z>4.5&&z<6?'upstairs':'2nd floor'):'ground floor'};
  // ---- the words: the objective, and the way under it
  const wTime=m=>$S.time.label($S.time.get()-wNow()+m).replace(/ [AP]M$/,'');
- function wObjective(T){if(!T)return null;if(T.kind==='class')return T.s==='on'?T.title+' \u00b7 on now \u00b7 '+T.where:T.title+' at '+wTime(T.from)+' \u00b7 '+T.where;
+ function wObjective(T){if(!T)return null;if(T.kind==='class')return (T.s==='on'?T.title+' \u00b7 on now \u00b7 '+T.where:T.title+' at '+wTime(T.from)+' \u00b7 '+T.where)+(T.plan?' \u00b7 '+T.plan:'');   // chem-heist: "Chemistry at 3:45 · Room 10, Main, third floor · Theo has a plan"
   if(T.kind==='errand')return T.title+' \u00b7 '+(T.where||T.short);if(T.kind==='note')return 'Charlie is in Room 207 for the night \u00b7 North Hall, second floor';return null}
  // ---- the state, each frame
  const WS={T:null,G:null,key:'',W:null,obj:null,words:'',t:0,step:0,early:0};WF.state=WS;

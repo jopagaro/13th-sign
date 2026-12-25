@@ -29,7 +29,7 @@ const stay=()=>r.fail&&!RT.failGo;
 let recT=0,stuck=0,leaving=false,padAct=null,padWas=[],padSeen=false,padDev=null,hurt=0,unlock=false;
 // r-feel: C goes round chase, close, overhead, cockpit, and in the car also hood and bumper (feel.js)
 const CAMS=ME==='car'&&typeof FEEL==='object'&&FEEL.on?6:4;
-const bindings={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftRight:'boost',ShiftLeft:'boost',KeyE:'up',KeyQ:'down'};   // r-drive: E / Q change gear in manual
+const bindings={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'slide',ShiftRight:'boost',ShiftLeft:'boost',KeyE:'up',KeyQ:'down',KeyN:'n2o'};   // r-drive: E / Q change gear in manual; nitrous: N fires a shot (race.js N2O)
 const held=new Set(),touches=new Map();
 let prev=0,elapsed=0,anim=0,changed=true,skipped=false;
 function applyKeys(){
@@ -102,10 +102,11 @@ function command(k){
 const pads=[
  [22,562,122,118,'left','◀'],[156,562,122,118,'right','▶'],[1150,534,108,145,'gas','GAS'],
  [1026,562,106,118,'brake','BRAKE'],[1150,424,108,94,'boost','BOOST'],[904,562,107,118,'slide','SLIDE'],
- [552,573,86,70,'cam','CAM'],[653,573,86,70,'pause','II']
+ [552,573,86,70,'cam','CAM'],[653,573,86,70,'pause','II'],[1026,440,106,94,'n2o','N2O']   // nitrous: drawn and pressed only with a shot to fire (nitrous.js)
 ];
 function touchPanel(){
  for(let [x,y,w,h,k,l] of pads){
+ if(k==='n2o'&&!(typeof N2OFX==='object'&&N2OFX.touchOn(r)))continue;
  fill(x,y,w,h,action[k]?'#eca34596':'#0205108a');ctx.lineWidth=1.5;ctx.strokeStyle='#ffebac99';ctx.strokeRect(x,y,w,h);txt(l,x+w*.5,y+h*.5,'bold 21px Arial',pearl,'center');
  if(k==='boost')fill(x+8,y+h-10,(w-16)*r.boost,3,ice)
  }
@@ -162,7 +163,7 @@ function depart(){
 // Sound cannot start before the first key or click. When a scene link opens the race directly, the score is lined up again on that first input.
 function wake(){if(unlock&&audio&&audio.state==='suspended'&&!paused){unlock=false;audio.resume().then(()=>{if(phase==='play'&&!paused)score()}).catch(()=>{})}}
 // ---------- gamepad, standard mapping ----------
-// RT gas, LT brake, left stick or d-pad steer, A slide, X or RB boost, Y camera, Start pause, Back reset to the road.
+// RT gas, LT brake, left stick or d-pad steer, A slide, X or RB boost, B nitrous (when there is any), Y camera, Start pause, Back reset to the road.
 // Menus: A or Start accept, d-pad up/down choose. Paused: Start or A resume, X restart, Back title screen.
 function pollPad(){
  if(!FEAT.pad||!navigator.getGamepads)return;
@@ -176,6 +177,7 @@ function pollPad(){
  if(!padSeen&&(k||gas||brake||now.includes(true))){padSeen=true;changed=true}
  // r-drive: in manual RB / LB change gear and X alone is the boost
  padDev=g;padAct=GEARBOX.manual?{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+now[2],up:+now[5],down:+now[4]}:{gas,brake,left:max(0,-k),right:max(0,k),slide:+now[0],boost:+(now[2]||now[5])};
+ padAct.n2o=+(now[1]||now[10]);   // nitrous: B (or the left stick pressed) fires a shot; B still skips a scene
  if(now.some((v,i)=>v&&!padWas[i]))wake();
  if(!menu&&!paused&&(hit(9)||hit(1))&&(WARP.on||cutKind())){if(!cutH)skipCut()}   // skip-race: Start or B skips a scene (Sign13 pages: also through Sign13.cutscene)
  else if(hit(9)&&(!over||r.end>1))command(menu||over?'Enter':'KeyP');

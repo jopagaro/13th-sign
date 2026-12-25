@@ -111,7 +111,7 @@ class Pack:
         if name=='hall':q.sub("p.vy+=((m?cos(want)*top:0)-p.vy)*k;","p.vy+=((m?cos(want)*top:0)-p.vy)*k;ENV.stairCap(p,(x,y)=>ground(x,y)[0],dt);")
         i=q.t.rindex('\nreturn {get cam(){');q.t=q.t[:i]+"\nObject.assign(player,womanLook({model:'e'}));"+q.t[i:]
         s.people(q)
-        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,%sget cam(){'%(g,'chars,makeChar,castLook,CROWD,' if name in ('yard','hall','room') else ''))
+        g={'hall':'(x,y)=>ground(x,y)[0]','yard':'()=>0'}.get(name,'(x,y)=>floorZ(x,y)');q.t=q.t.replace('\nreturn {get cam(){','\nreturn {gz:%s,%sget cam(){'%(g,'chars,makeChar,castLook,CROWD,' if name in ('yard','hall','room','wing') else ''))
         return q
     # ---- who is where (school-cast/README.md). s08 is Tripp, s14 Brooks, s06 Fitz, ashby Ashby: the Regents, not to be put among Eli's friends or under another name
     def people(s,q):

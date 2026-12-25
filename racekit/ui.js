@@ -206,6 +206,7 @@ function raceUI(S,t){
  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
  if(!mobile){mapHUD(S);dialHUD(S)}
  else{txt(round(S.v*2.23694)+' MPH',638,115,big,pearl,'center');touchPanel()}
+ if(typeof N2OFX==='object')N2OFX.draw(S,t);   // nitrous: the bottle, the streaks, a rival's shot (nitrous.js); nothing without nitrous
  if(S.damage>.35){fill(0,0,1280,720,'rgba(210,54,12,'+(S.damage*.11)+')')}
  if(S.fire>.2){ctx.globalAlpha=S.fire;fill(0,0,1280,720,grad(0,0,1280,0,'#78d2ff40','#99ccff00','#99ccff00','#99ccff00','#78d2ff40'))}
  ctx.restore()

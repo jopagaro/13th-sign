@@ -198,6 +198,8 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
    // a pop of flame as a sports car or a bike comes off the power
    const br=e.brake||0;if(e.k!=='car'||!e.dim){if(br>.5&&o.br<=.5&&v>22&&rnd()<.75)o.pop=.4+R(0,.25);}
    o.br=br;
+   // nitrous: a rival's shot (race.js N2O.rival), the same blue flame
+   const ro=!e.dim&&e.dir>0&&Number.isInteger(e.ph)&&S.o&&S.o[e.ph];if(ro&&ro.n2e>.04){const X=exhaustOf(e.m,nameOf(e.m));for(const q of X)for(let i=0,c=cnt(dt*75*ro.n2e);i<c;i++)flame(e.M,q,e.dir*o.v,.65+.6*ro.n2e,1)}
    if(o.pop>0){o.pop-=dt;if(rnd()<dt*22){const nm=e.k==='bike'?'996':nameOf(e.m),X=exhaustOf(e.m,nm);const M2=e.k==='bike'&&e.P&&e.P[21]?mm(e.M,e.P[21]):e.M;for(const q of X)flame(M2,q,e.dir*o.v,.7+R(0,.6))}}
   }
   for(const k of them.keys())if(!seen.has(k))them.delete(k);
@@ -232,10 +234,10 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
  function chips(p,vel,n,c,track){
   for(let i=0,c=cnt(n);i<c;i++){const u=R(.2,.8);const o={x:p[0],y:p[1],z:p[2]+.1,vx:vel[0]*u+R(-2.5,2.5),vy:vel[1]*u+R(-2.5,2.5),vz:R(1,4.5),life:R(.6,1.3),s0:R(.018,.05),s1:.03,k:2,c,a:1,drag:.6,g:9.8,gz:p[2],bounce:.3,rv:R(-14,14)};
    if(track){o.track=1;o.s=track.s;o.fx=track.f[0];o.fy=track.f[1]}emit(o)}}
- function flame(M,q,vs,k){
-  const f=[M[4],M[5],M[6]],p=pt(M,q),back=mul(f,-1);
-  emit({x:p[0]+back[0]*.04,y:p[1]+back[1]*.04,z:p[2],vx:f[0]*vs-f[0]*R(6,11)*k,vy:f[1]*vs-f[1]*R(6,11)*k,vz:R(-.2,.4),life:R(.05,.11),s0:.07*k+.03,s1:.11*k+.04,k:3,c:[1.6,.55,.12],a:1,drag:6,g:0,gz:p[2]-1,rot:0,rv:0});
-  emit({x:p[0],y:p[1],z:p[2],vx:f[0]*vs,vy:f[1]*vs,vz:0,life:.08,s0:.22*k+.1,s1:.3*k,k:4,c:[1.2,.45,.12],a:.9,drag:0,g:0,gz:p[2]-1})}
+ function flame(M,q,vs,k,blue){
+  const f=[M[4],M[5],M[6]],p=pt(M,q),back=mul(f,-1),L=blue?1.15:1;   // nitrous (blue): a short, hard blue cone at the pipe, a wider blue glow
+  emit({x:p[0]+back[0]*.04,y:p[1]+back[1]*.04,z:p[2],vx:f[0]*vs-f[0]*R(6,11)*k*L,vy:f[1]*vs-f[1]*R(6,11)*k*L,vz:R(-.2,.4),life:R(.05,.11)*L,s0:(.07*k+.03)*(blue?1.3:1),s1:(.11*k+.04)*(blue?1.1:1),k:3,c:blue?(rnd()<.35?[1,1.35,2.3]:[.25,.6,2.3]):[1.6,.55,.12],a:1,drag:6,g:0,gz:p[2]-1,rot:0,rv:0});
+  emit({x:p[0],y:p[1],z:p[2],vx:f[0]*vs,vy:f[1]*vs,vz:0,life:.08,s0:.22*k+.1,s1:.3*k*(blue?1.3:1),k:4,c:blue?[.2,.45,1.7]:[1.2,.45,.12],a:.9,drag:0,g:0,gz:p[2]-1})}
  function vapour(M,q,vs,k){
   const f=[M[4],M[5],M[6]],p=pt(M,q);
   for(let i=0,c=cnt(k);i<c;i++)emit({x:p[0],y:p[1],z:p[2],vx:f[0]*vs-f[0]*R(.8,1.8)+R(-.2,.2),vy:f[1]*vs-f[1]*R(.8,1.8)+R(-.2,.2),vz:R(.15,.5),life:R(1.4,2.4),s0:.06,s1:R(.6,1.1),k:0,c:[.9,.92,.96],a:.13,drag:1.8,g:-.25,gz:p[2]-.25})}
@@ -288,6 +290,7 @@ void main(){float e=smoothstep(1.,.55,abs(uv.x)),t=.78+.22*sin(uv.y*31.)*sin(uv.
   me.popT-=dt;me.lift=aF>1.5?min(1.5,me.lift+dt*4):max(0,me.lift-dt*.8);me.gear=S.gear;
   if(me.pop>0){me.pop-=dt;if(rnd()<dt*18)for(const q of X)flame(M,q,v,R(.6,1.2))}
   if(S.fire>.3)for(const q of X)if(rnd()<dt*40)flame(M,q,v,.9*S.fire);
+  if(S.n2e>.04)for(const q of X)for(let i=0,c=cnt(dt*75*S.n2e);i<c;i++)flame(M,q,v,.65+.6*S.n2e,1);   // nitrous: the blue flame
   // brake discs: hot after a hard stop, a faint glow through the spokes at night
   for(let a=0;a<2;a++){me.temp[a]=me.temp[a]*exp(-dt/6)+S.brake*v*dt*(a?.0075:.011)*(S.brake>.5?1:.3);me.temp[a]=min(me.temp[a],1.4)}
   if(!DAY)WH.forEach(([x,y],i)=>{const T=sm(.35,1.2,me.temp[y>0?0:1]);if(T>.02)emit({x:0,y:0,z:0,...xyz(pt(M,[x-sign(x)*.16,y,.318])),vx:0,vy:0,vz:0,life:dt*1.01||.02,s0:.17,s1:.17,k:4,c:[1.3,.32,.07],a:.42*T,drag:0,g:0,gz:-1e4})});

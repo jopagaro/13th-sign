@@ -104,3 +104,46 @@ Tools are in docs/polish/tools/race-difficulty/:
 
 - Libra's goodpilot runs touched something five times. Its par was measured on that drive and may be slightly generous.
 
+
+## Nitrous (nitrous, 25 Dec)
+
+The Friday heist gives Eli a bottle (6 shots, `inv.nitrous`); a car race may use two. Details in racekit/README.md, Nitrous.
+
+- **A shot:** 3 s, holding for a second, then tapering. Up to 11 m/s² of extra drive and 17 m/s over the top speed, let go over 6 s. Peak about 155 mph.
+- **Gain per shot:**
+  - Out of a corner onto a 600 m straight: 1.2-1.7 s.
+  - In the races as they are, measured: 0.5-1.3 s a shot. The next bend takes the extra speed back.
+  - Bigger numbers hardly moved this. At 13.5 / 20, Regents gained 0.1 s more and Sagittarius 0.5 s. So the shot stays at a believable size.
+- **The rival's one shot:** Rivalry Tripp, Capricorn Conrad, Pisces Marina. They have it only when the player has nitrous, and use it on a straight in the last 45% within 75 m of him.
+- **No nitrous:** nothing changes. The node sim with no charges is byte-identical to before on Regents, Capricorn, Pisces and Leo. `check.cjs` lines 0-3 are unchanged.
+
+**Driver:** `docs/polish/tools/nitrous/n2opilot.js` is goodpilot plus nitrous used well:
+- One shot on the best corner exit in the last quarter (or its longest flat-out run).
+- One shot on the best corner exit of the rest.
+- `N2O_MODE=top2` takes simply the two best exits.
+
+Each road was run 3 times in headless Chrome on the packed pages (`docs/polish/tools/nitrous/race.mjs`, `N2O=2`). Seconds at the line; + means the driver won. "Good, no N2O" is the table above.
+
+| Race | Day | Good, no N2O | Good + N2O (Chrome) | Shots | Has it, never fires (sim) |
+|---|---|---|---|---|---|
+| Keep Up | Fri | +8.5 | +11.2 +11.2 +11.2 | 2 | |
+| Aries | Fri | +2.5 | +5.2 +4.7 +4.8 | 2 | |
+| The Regents | Sat | +0.3 +0.3 +0.1 | +1.4 +1.5 +1.7 (top2: +2.1 +2.1 +2.2, sim) | 2 | |
+| Cancer | Sat | +0.5 +0.8 +0.7 | +1.4 +1.6 +1.5 | 2 | |
+| Taurus | Sat | +0.3 +0.3 +0.1 | +1.0 +1.0 +0.7 | 1 (3 km lap: one good exit) | |
+| Sagittarius | Sat | +0.2 +0.1 +0.2 | +3.4 +3.2 +3.2 | 2 | |
+| Leo | Sat | +1.3 +0.1 +2.5 | +4.8 +2.1 +5.6 | 2 | |
+| Virgo | Sat | +0.5 +0.6 +0.6 | +1.5 +1.5 +1.5 | 2 | |
+| The Rivalry | Sun | -0.5 -0.7 -0.8 | +0.5 +1.1 +2.0 (Tripp fired, 6-21 m away) | 2 | -1.4 0.0 -0.7 |
+| Capricorn | Sun | -1.6 -1.5 -1.6 | +0.7 -1.2 +0.7 (Conrad fired, 1-6 m behind) | 2 | -2.3 -2.3 -2.3 |
+| Long Way Home (Pisces) | Mon | -1.1 -1.1 -1.1 | +1.1 +1.1 +1.1 (Marina never came within 75 m in time) | 2 | -1.7 -1.9 -1.9 |
+
+**Reading:**
+- **Saturday:** a driver who uses nitrous well now wins every car race, by 1-5 s instead of 0.1-1.3.
+- **Sunday:** the win is narrow, by 0.5-2 s, and Capricorn is lost one time in three.
+- **Holding the nitrous back:** having it and never firing costs about half a second on Sunday, because the rival uses theirs.
+- Libra was not measured. Its race needs libra.mjs, which knows nothing of nitrous. The nitrous code is the same there.
+
+**Not done:**
+- If the user wants Saturday more comfortable than this, the lever is the number of shots (`MAX` in race.js N2O), not their size.
+- Pisces's Marina will fire for a player who races her closer than goodpilot does. That run would land nearer the "has it, never fires" column, about 1.5 s worse than shown.

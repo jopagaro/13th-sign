@@ -95,7 +95,7 @@ if cast:
     data.pop('women', None)
     z.pop('wbin', None)
     z.pop('wanim', None)
-entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','sneak.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js','reactions.js','lodgegate/escape.js','play.js','mischief.js','whitcombe/join.js','evening.js','pizza.js','economy.js','wayfind.js') if (r/p).exists())   # they hook into main.js (HOOKS)
+entry=(r/'main.js').read_text()+''.join((r/p).read_text() for p in ('afternoon.js','sneak.js','backstair/join.js','saturday.js','blacktie.js','satend.js','sunday.js','monday.js','chapel/join.js','athletic/join.js','reactions.js','lodgegate/escape.js','play.js','mischief.js','whitcombe/join.js','evening.js','pizza.js','economy.js','wayfind.js','chemheist.js') if (r/p).exists())   # they hook into main.js (HOOKS)
 if wing:
     entry=(r/'wing'/'director.js').read_text()+entry
 # Elliot is in the corridor at night too (people.py): who he is first, then the rest

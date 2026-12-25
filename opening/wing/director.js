@@ -52,6 +52,7 @@ function connectSchoolCampus(leaf) {
   D.west.d.lean=.34;                                    // the tower wall is thick: while the camera stands in it the picture is still the stair hall's
   connectGreatHall(leaf);
   connectClockRoom(leaf);          // ---- clock room (fix-school-2) ----
+  connectRoom10(leaf);          // ---- lab-room (25 Dec) ----
 }
 
 // ---- great hall (fix-school-2) ----
@@ -103,6 +104,25 @@ function clockGateStep(dt, env, p) {
   if (d.a !== d.to) { d.a = Math.max(0, Math.min(1, d.a + Math.sign(d.to - d.a) * dt / .6)); d.set(d.a); }
   const w = d.a > .5;
   if (w !== d.walk) { d.walk = w; C.ckGate(w); }
+}
+
+// ---- lab-room (25 Dec) ----
+// Room 10's inner doors (wing/room10.js): the prep room's (Thackeray's key), the chemical store's, and the store's back door into the prep room. Their leaves hang here;
+// ROOM10.step swings them (an unlocked one opens as he comes, a locked one waits for ROOM10.open) and lets him through once one stands open. The N2O bottle and the
+// prep-room key are leaves that never turn, so ROOM10.take()/put() can hide and show them.
+let room10 = null;
+function connectRoom10(leaf) {
+  const R = scenes.wing.scene.ROOM10;
+  if (!R) return;
+  for (const n in R.doors) { const d = R.doors[n]; if (d.verts && d.verts.length) d.leaf = leaf(scenes.wing, d.verts, d.hinge, d.openA); }
+  for (const k of ['n2o', 'key']) { const t = R[k]; if (t && t.verts && t.verts.length) { t.leaf = leaf(scenes.wing, t.verts, [0, 0], 0); t.leaf.n0 = t.leaf.n; if (t.gone) t.leaf.n = 0; } }
+  room10 = {env:scenes.wing, R};
+  if (!connectRoom10.hooked) { connectRoom10.hooked = true; HOOKS.step.push(room10Step); }
+}
+function room10Step(dt, env, p) {
+  const d = room10;
+  if (!d || env !== d.env || scenes.wing !== d.env) return;
+  d.R.step(dt, p, (n, to) => doorSound(to ? 'open' : 'close', {gain:n === 'alt' ? .2 : .28}));
 }
 
 function schoolwalkCrossed(doorway, from, to) {

@@ -11,7 +11,7 @@ bool ghIn(vec3 w){return w.y>4.38&&w.z<7.99&&w.x>22.38||w.x>28.42&&w.z<4.1&&abs(
 void grid(vec3 w,vec3 N,out vec3 c,out vec3 d){float gk;vec3 p=athGrid(w+N*.17,clockGrid(w+N*.17,chapelGrid(w+N*.17,(w+N*.17-gO)*gS,gk),gk),gk);c=texture(gA,p).rgb;c*=c*GMAX*gk;d=texture(gB,p).xyz*4.-2.;}
 float h3(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn3(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
-vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36||ghIn(w)||ckIn(w)?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;sp*=1.+morn.rgb;return e*(lb<1.?(inAth(w)?athTint(w):ckIn(w)?vec3(1.04,1.,.94):vec3(.86,1.,1.26)):vec3(1.))*(1.+morn.rgb);}
+vec3 lights(vec3 w,vec3 N,vec3 V,float sh,out vec3 sp){vec3 c,d;grid(w,N,c,d);float l=length(d);float lb=w.y<-4.36&&w.z<8.04||ghIn(w)||ckIn(w)?.25:1.;vec3 e=c*max(1.+dot(d,N),.12)*(1.+.35*lb)+FILL*lb*(.8+.2*N.z);sp=c*min(l,1.4)*pow(max(dot(N,normalize(d/max(l,.01)+V)),0.),sh)*.9;sp*=1.+morn.rgb;return e*(lb<1.?(inAth(w)?athTint(w):ckIn(w)?vec3(1.04,1.,.94):vec3(.86,1.,1.26)):vec3(1.))*(1.+morn.rgb);}
 // the west door stands in the sun's way until it opens (an afternoon sun only: a morning one comes from the east)
 float doorway(vec3 w){if(sunD.x>=0.)return 1.;vec3 q=w+sunD*((20.7-w.x)/sunD.x);return w.x>20.7&&q.z<4.55&&abs(q.y)<1.3?doorK:1.;}
 // (what sun gets into the small hall comes in by the library's doors: none when they are shut)
@@ -70,7 +70,8 @@ void main(){
   // leaded lights in the great window, plain sashes elsewhere
   if(w.x<21.5||w.y<-4.4&&w.x<22.3||w.y>4.4&&w.x<22.3){vec2 q=mat2(.7071,.7071,-.7071,.7071)*g/.19;vec2 f=abs(fract(q)-.5);c*=1.-.72*smoothstep(.455,.485,max(f.x,f.y));}
   c+=shaft(eye,w)*.4;c=mix(c,c*eveC.rgb+vec3(.004,.006,.014),eveC.w);frag=vec4(c,1.);return;}   // visual-places (24 Dec): eveC, the evening by Play13's clock (../evening.js): the glass goes dark blue, then black
- bool lib=w.y<-3.82;float fz=lib?(w.x>31.3&&w.z>3.85?3.9:.3):w.z>7.6?8.1:.3,hz=w.z-fz,al=abs(N.x)>.5?w.y:w.x;int room=lib?2:w.y>4.38&&w.z<7.99&&w.x>22.38?3:w.x>28.42&&w.z<4.1&&abs(w.y)<4.25?4:w.y>3.82||w.x>29.2?1:0;vec3 base=vec3(.5);float gloss=0.,sh=24.,rf=0.,rr=.03;vec3 emit=vec3(0.);
+ bool lib=w.y<-3.82&&w.z<8.04;          /* lab-room (25 Dec): Room 10, its prep room and store over the library are the third floor */
+float fz=lib?(w.x>31.3&&w.z>3.85?3.9:.3):w.z>7.6?8.1:.3,hz=w.z-fz,al=abs(N.x)>.5?w.y:w.x;int room=lib?2:w.y>4.38&&w.z<7.99&&w.x>22.38?3:w.x>28.42&&w.z<4.1&&abs(w.y)<4.25?4:w.y>3.82||w.x>29.2?1:0;vec3 base=vec3(.5);float gloss=0.,sh=24.,rf=0.,rr=.03;vec3 emit=vec3(0.);
  if(k==5){base=vec3(.62,.44,.16);gloss=1.1;sh=30.;}
  else if(k==7){base=vec3(.80,.77,.70)*(.95+.07*fbm(w.xy*2.));}
  else if(k==8){base=texture(decor,uv).rgb;gloss=.08;}

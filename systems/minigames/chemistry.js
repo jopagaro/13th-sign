@@ -1,152 +1,191 @@
-/* The 13th Sign · Chemistry · Mr. Thackeray · "The Titration" (activities, 24 Dec 2026; docs/design/WEEKEND-PLAY.md §3.2). Mini13 game 'chemistry'.
+/* The 13th Sign · Chemistry · Mr. Thackeray · the heist (chem-heist, 25 Dec 2026; replaces "The Titration"). window.ChemHeist
  *
- * Room 10, period 7 (and make-up work after Games). Three rounds:
- *   1 · Titrate (3 flasks): hold E (pad A) to run the burette, tap for one drop; near the end a drop leaves a pink swirl that fades.
- *       Stop at the palest pink that stays and press D / Right to record it. Faint 100, pink 60, loud 25, magenta 0, still clear 0.
- *   2 · Flame test (4 flames): a wire loop in the flame; name the salt by its colour (copper green, sodium orange, lithium crimson,
- *       potassium lilac). A/D choose, E names it; faster each time (6, 5, 4, 3 seconds). 50 each.
- *   3 · Don't (3 times): Theo, at the next bench, suggests something. Shift (pad B) refuses (30), E goes along: a harmless foam crawls off
- *       the bench and Mr. Thackeray says something (0). Going along all three times gets Theo's film canister whatever the score.
- * Medal on the total (590): 50% bronze, 72% silver, 90% gold. About two and a half minutes.
- * Words: Sign13Data.playWords['play-chem'] (play-design) or playTodoWords (systems/minigames/words-todo.js).
+ * The user: "you don't do work, you steal chemicals to get nitrous or something … it would be a fun intro mission". Friday, Period 7 (3:45,
+ * Room 10, Main's third floor), the first real mission of free time: Theo's plan, whispered at the back bench (play-chem-start). The prep room
+ * behind the lab has a bottle of nitrous (the kitchens', for whipped cream: "catering grade"); the Porsche could have it tonight.
+ *   The key hangs on the hook by Mr. Thackeray's desk. He teaches on a rhythm you can read: at the board (his back to the room), at the front
+ *   (looking the class over), down an aisle, at someone's place checking the work. Crouched (C) the benches hide Eli; standing he is a boy out of
+ *   his seat. Theo will make a small harmless fizz when nodded to (E at Theo, once): Mr. Thackeray goes to the back bench to look at it.
+ *   A beaker knocked off a bench end makes him come and look there. Ashby, at the front bench, tells if Eli stands near him.
+ *   Key → the prep-room door at the back → the bottle (and, if he likes, Theo's box marked DO NOT, and Monday's answers off the desk) →
+ *   back to his place before the bell, or out of the door.
+ * Seen: once, a warning and back to his place; twice, a demerit (Mischief13 / Rep13) and back to his place; three times, sent out of the
+ *   lesson (with the bottle, if it is already in his bag: that is a getaway too). The bell without the bottle is a miss: make-up work at
+ *   5:15 is the second go (the activity's second slot, only while he has not got it).
+ * The result is Play13's: { score, grade, heist: 'clean'|'seen'|'out'|'door'|'bell'|'failed', caught, bottle, donot, sheet, mins }.
+ * What he gets (nitrous agent's contract, docs/polish/CROSS-EDITS.md): inv.nitrous = 6 charges (Mischief13.give), flag n2o.got = 1, chem.heist,
+ *   chem.caught, key.prep-room = 1 (he keeps the key: Saturday's prep-room cupboard, opening/mischief.js), chem.sheet. Rep with the crew.
+ * This file is the rules and the room as data (node tests use it); the page glue is opening/chemheist.js (the people, StealthKit, the prompts).
+ * The room is lab-room's: window.ROOM10 (or the wing handle's ROOM10) when it is there, otherwise today's Room 10 (opening/wing/room10.js).
+ * No real chemistry: a cartoon caper. Things are labelled vaguely.
  */
 (function (root) {
   'use strict';
-  const M = root.Mini13; if (!M) return;
   const D = root.Sign13Data = root.Sign13Data || {};
-  const words = () => (D.playWords && D.playWords['play-chem']) || (D.playTodoWords && D.playTodoWords['play-chem']) || {};
-  const FLASKS = 3, FLAME_T = [6, 5, 4, 3], TITRATE_T = 26, MAX = FLASKS * 100 + 4 * 50 + 3 * 30;
-  const FLOW = 2.6, DROP = .05;
-  const SALTS = [['copper', 'Copper', '#3fd17a'], ['sodium', 'Sodium', '#ffa23a'], ['lithium', 'Lithium', '#e0213f'], ['potassium', 'Potassium', '#b48cf0']];
+  const { PI, atan2, hypot, min, max } = Math, DEG = PI / 180;
+  const CH = root.ChemHeist = root.ChemHeist || {};
 
-  M.register({
-    id: 'chemistry', title: 'The Titration', teacher: 'Mr. Thackeray', room: 'Chemistry \u00b7 Room 10',
-    blurb: 'Three flasks to the palest pink, four flames to name, and Theo at the next bench with ideas. Mr. Thackeray has seen all three before and was disappointed each time.',
-    keys: [['E', 'Hold to pour, tap a drop \u00b7 name a flame \u00b7 go along'], ['D', 'Record the reading'], ['A D', 'Choose a salt'], ['Shift', 'Refuse Theo']],
-    pad: [['A', 'Pour, drop, name, go along'], ['\u2192', 'Record the reading'], ['D-pad', 'Choose a salt'], ['B', 'Refuse Theo']],
-    make(rng) {
-      const W = words();
-      const flasks = []; for (let i = 0; i < FLASKS; i++) flasks.push({ end: 10 + rng() * 12 + i * 2 });
-      const flames = M.shuffle([0, 1, 2, 3], rng);
-      const st = { done: false, round: 1, i: 0, t: 0, vol: 0, open: 0, held: 0, drops: [], swirl: 0, pts: 0, rows: [], flash: null, sel: 0, along: 0, refused: 0, foam: 0 };
-      const f = () => flasks[st.i], p = () => st.vol / f().end;
-      const flash = (pts, note, ok) => { st.pts += pts; st.flash = { pts, note, ok, t: 0 }; };
-      const next = () => {
-        st.flash = null; st.t = 0; st.i++;
-        if (st.round === 1 && st.i >= FLASKS) { st.round = 2; st.i = 0; st.sel = 0; }
-        else if (st.round === 2 && st.i >= 4) { st.round = 3; st.i = 0; }
-        else if (st.round === 3 && st.i >= 3) { st.done = true; }
-        st.vol = 0; st.open = 0; st.held = 0; st.swirl = 0; st.drops.length = 0;
-      };
-      const record = () => {
-        const k = p(), over = k < 1 ? -1 : (k - 1) * 100;
-        if (over < 0) flash(0, W.clear || 'Still clear. You stopped at the interesting part.');
-        else if (over <= 4) flash(100, W.faint || 'Palest pink. That\u2019s the one.', true);
-        else if (over <= 10) flash(60, W.pink || 'Pink. Keen.');
-        else if (over <= 25) flash(25, W.loud || 'That\u2019s not pale. That\u2019s a sweater.');
-        else flash(0, W.magenta || 'Magenta. Mr. Thackeray writes something down.');
-        st.rows.push(st.vol);
-      };
-      return {
-        get done() { return st.done; },
-        step(dt, inp) {
-          if (st.done) return;
-          if (st.flash) { st.flash.t += dt; st.foam = Math.max(0, st.foam - dt * .25); if (st.flash.t > 1.6) next(); return; }
-          st.t += dt;
-          if (st.round === 1) {
-            if (inp.act) st.held += dt; else { if (st.held > 0 && st.held < .18) { st.vol += DROP; st.drops.push({ y: 0, v: 0 }); } st.held = 0; }
-            st.open += ((st.held >= .18 ? 1 : 0) - st.open) * Math.min(1, dt * 8);
-            st.vol += st.open * FLOW * dt;
-            if (st.open > .05 && rng() < st.open * dt * 20) st.drops.push({ y: 0, v: 0 });
-            for (const d of st.drops) { d.v += 900 * dt; d.y += d.v * dt; }
-            for (let j = st.drops.length - 1; j >= 0; j--) if (st.drops[j].y > 190) { st.drops.splice(j, 1); if (p() > .9) st.swirl = Math.min(1, st.swirl + .35 * Math.min(1, (p() - .9) * 10)); }
-            st.swirl = Math.max(0, st.swirl - dt * .8);
-            if (inp.right || st.t >= TITRATE_T) record();
-          } else if (st.round === 2) {
-            if (inp.left) st.sel = (st.sel + 3) % 4; if (inp.right) st.sel = (st.sel + 1) % 4; if (inp.n) st.sel = inp.n - 1;
-            const want = flames[st.i];
-            if (inp.press) { if (st.sel === want) flash(50, (W.flame || {})[SALTS[want][0]] || SALTS[want][1] + '. Yes.', true); else flash(0, (W.flameNo || 'No. That was ') + SALTS[want][1].toLowerCase() + '.'); }
-            else if (st.t >= FLAME_T[st.i]) flash(0, W.flameLate || 'Mr. Thackeray names it himself. It hurts him.');
-          } else {
-            if (inp.alt) { st.refused++; flash(30, (W.refuse || [])[st.i] || 'You don\u2019t. Theo looks disappointed in you.', true); }
-            else if (inp.press) { st.along++; st.foam = 1; flash(0, (W.along || [])[st.i] || 'A foam climbs out of the beaker and goes for the edge of the bench.'); }
-            else if (st.t >= 8) { st.refused++; flash(30, W.ignore || 'You let it pass. Theo does it himself, smaller.', true); }
-          }
-        },
-        auto(dt, skill, inp) {
-          if (st.flash || st.done) return;
-          if (st.round === 1) {
-            const k = p(), aim = 1 + (1 - skill) * .12;
-            if (k < .93 - (1 - skill) * .15) { inp.act = true; return; }
-            if (k >= aim) { inp.right = true; return; }
-            st._a = (st._a || 0) + dt; if (st._a > .14) { st._a = 0; if (st.held === 0) inp.act = true; }
-          } else if (st.round === 2) {
-            if (st.t < .6 + (1 - skill) * 2) return;
-            const want = rng() < skill + .1 ? flames[st.i] : (flames[st.i] + 1) % 4;
-            if (st.sel !== want) { inp.right = true; return; } inp.press = true;
-          } else { if (st.t < 1.2) return; if (rng() < skill) inp.alt = true; else inp.press = true; }
-        },
-        result() {
-          const sc = st.pts / MAX, medal = M.medal(sc, .5, .72, .9);
-          const head = medal === 'gold' ? 'Mr. Thackeray says "Adequate" and means it as a eulogy.' : medal ? 'Some pink, some fire, nobody hurt. He has had worse Fridays.' : 'Mr. Thackeray opens a window. Not for the fumes.';
-          return { score: sc, medal, tally: st.pts + ' / ' + MAX, notes: [head], along: st.along, theo: st.along >= 3 };
-        },
-        draw(g, Wd, H, ui) {
-          g.fillStyle = '#1b1712'; g.fillRect(0, 0, Wd, H);
-          g.fillStyle = '#26231f'; g.fillRect(0, 470, Wd, H - 470); g.fillStyle = '#3a342c'; g.fillRect(0, 470, Wd, 6);
-          g.fillStyle = 'rgba(255,255,255,.035)'; for (let x = 0; x < Wd; x += 80) g.fillRect(x, 60, 1, 410); for (let y = 60; y < 470; y += 80) g.fillRect(0, y, Wd, 1);
-          const RN = ['', 'Titrate', 'Flame test', 'Don\u2019t'][st.round], of = st.round === 1 ? FLASKS : st.round === 2 ? 4 : 3;
-          ui.hud(g, 'Mr. Thackeray \u00b7 Room 10 \u00b7 ' + RN, (st.done ? '' : (st.i + 1) + ' of ' + of + '   \u00b7   ') + st.pts);
-          if (st.done) return;
-          const pad = ui.pad(), cx = 520;
-          if (st.round === 1) {
-            const k = p();
-            g.fillStyle = '#2b2b2b'; g.fillRect(cx - 160, 455, 320, 18); g.fillRect(cx + 110, 70, 10, 390); g.fillRect(cx, 140, 120, 8);
-            g.fillStyle = 'rgba(210,230,240,.12)'; g.fillRect(cx - 14, 80, 28, 230);
-            const lvl = Math.min(1, st.vol / 50); g.fillStyle = 'rgba(200,220,255,.35)'; g.fillRect(cx - 12, 82 + lvl * 220, 24, 226 - lvl * 220);
-            g.fillStyle = 'rgba(240,240,240,.5)'; for (let j = 0; j <= 25; j++) g.fillRect(cx - 14, 82 + j * 8.8, j % 5 ? 6 : 12, 1);
-            g.fillStyle = '#8a8a8a'; g.fillRect(cx - 4, 310, 8, 26);
-            g.save(); g.translate(cx, 322); g.rotate(st.open * Math.PI / 2); g.fillStyle = '#c9c0a0'; g.fillRect(-18, -4, 36, 8); g.restore();
-            g.fillStyle = 'rgba(210,230,255,.85)'; for (const d of st.drops) { g.beginPath(); g.ellipse(cx, 340 + d.y, 3, 5, 0, 0, Math.PI * 2); g.fill(); }
-            if (st.open > .3) { g.fillStyle = 'rgba(210,230,255,.5)'; g.fillRect(cx - 1.5, 340, 3, 180 * st.open); }
-            flask(g, cx, k < 1 ? 0 : Math.min(1, .12 + (k - 1) * 100 / 30), st.swirl);
-            ui.paper(g, 800, 110, 380, 440, .02);
-            g.save(); g.translate(990, 330); g.rotate(.02); g.translate(-990, -330);
-            ui.text(g, 'Titration ' + (st.i + 1), 830, 160, { font: ui.hand(30) });
-            ui.text(g, 'Reading:', 830, 210, { font: ui.type(20) }); ui.text(g, st.vol.toFixed(2) + ' mL', 1140, 210, { font: ui.type(20), align: 'right' });
-            st.rows.forEach((r, j) => ui.text(g, (j + 1) + '.  ' + r.toFixed(2) + ' mL', 830, 260 + j * 30, { font: ui.type(18), color: '#3a3126' }));
-            g.restore();
-            ui.key(g, pad ? 'A' : 'E', 330, 560, { size: 18 }); ui.text(g, 'hold to pour \u00b7 tap for a drop', 374, 560, { size: 18, color: '#eadfc4' });
-            ui.key(g, pad ? '\u2192' : 'D', 330, 600, { size: 18 }); ui.text(g, 'record it at the palest pink', 374, 600, { size: 18, color: '#eadfc4' });
-          } else if (st.round === 2) {
-            const s = SALTS[flames[st.i]], tt = performance.now() / 1000;
-            g.fillStyle = '#333'; g.fillRect(cx - 22, 360, 44, 100); g.fillStyle = '#555'; g.fillRect(cx - 30, 450, 60, 12);
-            for (let j = 0; j < 7; j++) { const w = 26 - j * 3, h = 70 + 14 * Math.sin(tt * 9 + j); g.globalAlpha = .55 - j * .06; g.fillStyle = j < 2 ? '#7fb4ff' : s[2]; g.beginPath(); g.ellipse(cx + Math.sin(tt * 7 + j) * 3, 330 - j * 18, w, h / 2, 0, 0, Math.PI * 2); g.fill(); }
-            g.globalAlpha = 1; g.strokeStyle = '#bbb'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 140, 250); g.lineTo(cx + 10, 300); g.stroke(); g.beginPath(); g.arc(cx + 5, 302, 6, 0, Math.PI * 2); g.stroke();
-            SALTS.forEach((x, j) => { const X = 260 + j * 250, sel = j === st.sel; g.fillStyle = sel ? '#efe6cf' : 'rgba(239,230,207,.55)'; g.fillRect(X - 100, 520, 200, 60); ui.text(g, x[1], X, 560, { size: 26, align: 'center' }); });
-            ui.bar(g, 340, 620, 600, 6, 1 - st.t / FLAME_T[st.i], 'rgba(234,223,196,.8)');
-            ui.text(g, 'Name the salt by its flame', 640, 110, { size: 24, italic: true, color: '#eadfc4', align: 'center' });
-          } else {
-            flask(g, cx, 0, 0);
-            if (st.foam > 0) { g.fillStyle = 'rgba(240,250,235,' + (.6 * st.foam + .2) + ')'; for (let j = 0; j < 22; j++) { g.beginPath(); g.arc(cx - 60 + j * 9 + Math.sin(j * 3) * 8, 380 - (1 - st.foam) * 30 + Math.cos(j) * 12 - j * 2 * (1 - st.foam), 16, 0, Math.PI * 2); g.fill(); } }
-            const T = (W.theo || [])[st.i] || 'Put the other one in. The white one. Trust me.';
-            ui.paper(g, 760, 140, 440, 190, .015);
-            ui.text(g, 'THEO', 790, 186, { size: 18, color: '#6b5d48' });
-            g.font = ui.font(25); let y = 226; for (const l of ui.wrap(g, T, 380)) { ui.text(g, l, 790, y, { size: 25 }); y += 32; }
-            ui.key(g, pad ? 'B' : 'Shift', 360, 560, { size: 18 }); ui.text(g, 'refuse', pad ? 404 : 432, 560, { size: 18, color: '#eadfc4' });
-            ui.key(g, pad ? 'A' : 'E', 360, 600, { size: 18 }); ui.text(g, 'go along with it', 404, 600, { size: 18, color: '#eadfc4' });
-          }
-          if (st.flash) { g.fillStyle = 'rgba(5,7,15,.6)'; g.fillRect(0, 640, Wd, 60); ui.text(g, st.flash.note, Wd / 2, 680, { size: 26, italic: true, color: st.flash.ok ? '#f3c6dc' : '#eadfc4', align: 'center' }); }
-          function flask(g, cx, pinkStay, swirl) {
-            const fy = 360, fh = 110;
-            g.beginPath(); g.moveTo(cx - 18, fy); g.lineTo(cx - 18, fy + 30); g.lineTo(cx - 80, fy + fh); g.lineTo(cx + 80, fy + fh); g.lineTo(cx + 18, fy + 30); g.lineTo(cx + 18, fy); g.closePath();
-            g.strokeStyle = 'rgba(230,240,255,.55)'; g.lineWidth = 2; g.stroke();
-            const a = Math.max(pinkStay, swirl * .55);
-            g.save(); g.clip(); g.fillStyle = 'rgba(' + Math.round(235 - 40 * pinkStay) + ',' + Math.round(225 - 200 * a) + ',' + Math.round(235 - 90 * a) + ',' + (.35 + a * .5) + ')'; g.fillRect(cx - 82, fy + 55, 164, fh - 55); g.restore();
-            if (swirl > .05) { g.strokeStyle = 'rgba(255,120,190,' + swirl * .8 + ')'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, fy + 85, 40 * swirl + 10, 8, 0, 0, Math.PI * 2); g.stroke(); }
-          }
-        }
-      };
+  // ---------------------------------------------------------------- the room (wing frame: x east, y north, metres; z the third floor)
+  // Today's Room 10 (room10.js R10): x 29.2..33.8, y -8.0..0.28; the door at x 30.3 in the north wall; the prep room the north-east corner
+  // (x > 31.9, y > -1.6) with its door at x 32.86; the board on the south wall; benches at y -4.9 and -2.95 (x 30.0..33.3), the
+  // demonstration bench in front, his desk in the south-east corner. Everyone stands at the benches, facing the board (south).
+  const FALLBACK = {
+    z: 8.1, rect: [29.2, -8.0, 33.8, .28],
+    door: { x: 30.3, y: -.15, out: [30.3, .9] },
+    prep: { rect: [31.95, -1.55, 33.75, .23], door: { x: 32.86, y: -1.6, h: 0 } },
+    board: { x: 31.3, y: -7.55, h: PI }, front: { x: 31.0, y: -7.5, h: 0 },
+    desk: { x: 33.25, y: -6.75, h: PI / 2, key: [33.72, -6.85, 9.6], sheet: [33.05, -7.55, 8.88] },
+    aisles: [[29.65, -5.85], [29.65, -3.9], [29.65, -2.2]],
+    seats: [{ id: 'eli', x: 30.75, y: -2.22, h: PI }, { id: 'theo', x: 31.55, y: -2.22, h: PI }, { id: 'hugo', x: 32.5, y: -2.22, h: PI },
+      { id: 'ashby', x: 30.75, y: -4.17, h: PI }, { id: 'paige', x: 31.55, y: -4.17, h: PI }, { id: 'wes', x: 32.4, y: -4.17, h: PI }],
+    hides: [{ id: 'fume', name: 'by the fume cupboard', rect: [29.5, -6.75, 30.05, -6.2], reveal: 1.2 },
+      { id: 'cabinet', name: 'beside the chemicals cabinet', rect: [29.5, -2.2, 29.95, -1.75], reveal: 1.1 },
+      { id: 'demo', name: 'behind the demonstration bench', rect: [30.4, -6.3, 32.7, -6.0], reveal: 1.4 }],
+    shelves: [{ id: 'n2o', at: [33.45, -.35, 9.3] }, { id: 'donot', at: [32.3, -.05, 9.1] }],
+    knock: [{ id: 'front', at: [33.45, -4.9, 9.05] }],
+    benches: [[30.0, -5.29, 33.3, -4.51, .92], [30.0, -3.34, 33.3, -2.56, .92], [30.35, -6.95, 32.75, -6.35, .92], [32.85, -7.88, 33.62, -7.05, .76]]
+  };
+  CH.FALLBACK = FALLBACK;
+  // lab-room's ROOM10 (docs/polish/CROSS-EDITS.md, 25 Dec): { lab, prep, store, z, door, prepDoor, storeDoor, altDoor, locked, open(name, on),
+  // isOpen(name), take(id), hides, shelves, cupboard, n2o, ledger, key, thackeray: { board, demo, desk, prep }, seats: [[x, y, h, id?]], aisles,
+  // knock, areas, sight, sightBoxes, lights }. Read as it is; whatever it leaves out comes from FALLBACK.
+  const P3 = v => !v ? null : Array.isArray(v) ? { x: v[0], y: v[1], h: v[2] || 0 } : Object.assign({ h: 0 }, v, v.at && !('x' in v) ? { x: v.at[0], y: v.at[1] } : {});
+  const at3 = (v, z) => !v ? null : Array.isArray(v) ? [v[0], v[1], v[2] != null ? v[2] : z] : v.at ? [v.at[0], v.at[1], v.at[2] != null ? v.at[2] : (v.z != null ? v.z : z)] : v.rect ? [(v.rect[0] + v.rect[2]) / 2, (v.rect[1] + v.rect[3]) / 2, v.z != null ? v.z : z] : [v.x, v.y, v.z != null ? v.z : z];
+  const SEATIDS = ['eli', 'theo', 'hugo', 'ashby', 'paige', 'wes'];
+  /** The room, one shape whichever room is there: lab-room's ROOM10 where it says something, today's room where it doesn't. */
+  CH.room = function (W) {
+    const R = root.ROOM10 || (W && W.ROOM10) || null, F = FALLBACK, z = R && R.z != null ? R.z : F.z;
+    if (!R) {
+      const o = JSON.parse(JSON.stringify(F)); o.lab = false;
+      o.doors = [{ name: 'prep', x: F.prep.door.x, y: F.prep.door.y, locked: true, seg: [[F.prep.door.x - .46, F.prep.door.y], [F.prep.door.x + .46, F.prep.door.y]] }];
+      o.preps = [F.prep.rect]; o.n2o = { at: F.shelves[0].at, stand: [F.shelves[0].at[0] - .45, F.shelves[0].at[1] - .3] };
+      o.donot = { at: F.shelves[1].at, stand: [F.shelves[1].at[0], F.shelves[1].at[1] - .5] };
+      o.key = { at: F.desk.key, stand: [F.desk.key[0] - .55, F.desk.key[1]] }; o.sheet = { at: F.desk.sheet, stand: [F.desk.sheet[0], F.desk.sheet[1] + .55] };
+      o.deskSpot = { x: F.desk.x - .55, y: F.desk.y + .2, h: -PI / 2 };
+      return o;
     }
-  });
+    const T = R.thackeray || {}, o = { lab: true, z, api: R };
+    const rectOf = v => !v ? null : Array.isArray(v) ? v.slice(0, 4) : v.rect ? v.rect.slice(0, 4) : null;   // prep/store: [x0,y0,x1,y1] or { rect, door }
+    const PR = rectOf(R.prep), SR = rectOf(R.store);
+    o.rect = R.lab || R.rect || F.rect;
+    o.door = Object.assign({}, F.door, P3(R.door));
+    o.board = P3(T.board) || F.board; o.front = P3(T.demo || T.front) || F.front; o.deskSpot = P3(T.desk) || null;
+    // the doors the key opens, and the one that opens by itself
+    const seg = (d, rects) => {
+      if (d.seg) return d.seg; let vert = false;
+      for (const r of rects) if (r && (Math.abs(d.x - r[0]) < .25 || Math.abs(d.x - r[2]) < .25)) vert = true;
+      for (const r of rects) if (r && (Math.abs(d.y - r[1]) < .25 || Math.abs(d.y - r[3]) < .25)) vert = false;
+      return vert ? [[d.x, d.y - .5], [d.x, d.y + .5]] : [[d.x - .5, d.y], [d.x + .5, d.y]];
+    };
+    const L = R.locked || { prep: true, alt: true, store: false }, rects = [o.rect, PR, SR];
+    o.doors = [['prep', R.prepDoor || R.prep && R.prep.door], ['alt', R.altDoor], ['store', R.storeDoor || R.store && R.store.door]].filter(d => d[1]).map(([name, d]) => { const q = P3(d); return { name, x: q.x, y: q.y, locked: L[name] !== false, seg: seg(q, rects) }; });
+    o.preps = [PR].filter(Boolean); o.store = SR;
+    o.prep = { rect: PR || F.prep.rect, door: o.doors.find(d => d.name === 'prep') || F.prep.door };
+    const stand = (v, dflt) => v && v.stand ? { x: v.stand[0], y: v.stand[1] } : dflt;
+    o.n2o = R.n2o ? { at: at3(R.n2o, z + 1.2), stand: R.n2o.stand } : null;
+    o.donot = R.cupboard ? { at: at3(R.cupboard, z + 1.1), stand: R.cupboard.stand } : null;
+    const dk = o.deskSpot || P3(F.desk);
+    o.key = R.key ? { at: at3(R.key, z + 1.4), stand: R.key.stand || [dk.x, dk.y], leaf: R.key.leaf } : { at: [dk.x + .35, dk.y, z + 1.2], stand: [dk.x, dk.y] };
+    const ds = R.desk && R.desk.sheet ? { at: R.desk.sheet, stand: R.desk.stand } : null;      // Monday's quiz on his desk (lab-room calls it the ledger; the stock ledger is R.stock)
+    o.sheet = R.ledger ? { at: at3(R.ledger, z + .8), stand: R.ledger.stand } : ds ? { at: at3(ds.at, z + .8), stand: ds.stand } : null;
+    o.lanes = R.lanes || null;
+    // places at the benches: [x, y, h, id] or the order SEATIDS
+    o.seats = (R.seats || F.seats).map((s, i) => Array.isArray(s) ? { id: s[3] || SEATIDS[i] || 'seat' + i, x: s[0], y: s[1], h: s[2] || PI } : Object.assign({ id: SEATIDS[i] || 'seat' + i }, s));
+    o.aisles = R.aisles || null;
+    if (!o.aisles) {                                    // down the west side of the benches to the back and up again
+      const xs = o.seats.map(s => s.x), ys = o.seats.map(s => s.y), x = Math.min(...xs) - .75;
+      o.aisles = [[x, Math.min(...ys) - .4], [x, Math.max(...ys)]];
+    }
+    o.hides = R.hides || []; o.knock = R.knock || [];
+    o.benches = R.benches || null; o.sightBoxes = R.sightBoxes || null; o.areas = R.areas || null; o.sight = R.sight || null; o.lights = R.lights || null;
+    o.desk = { x: dk.x, y: dk.y, h: dk.h };
+    return o;
+  };
+  const seat = (R, id) => (R.seats || []).find(s => s.id === id) || null;
+  CH.seat = seat;
+
+  // ---------------------------------------------------------------- Mr. Thackeray's lesson: a rhythm you can read
+  // board (back turned, 7 s) → front (looking the room over, 5 s) → behind Ashby (checking the work, 6 s) → front (4 s)
+  // → board (9 s) → his desk (marking, looking up, 6 s) → behind Wes (5 s) → front. The paths between are the floor's (Stealth's A*). About seventy seconds round; the windows: the board (the desk and the
+  // back of the room are his), the back-bench check (his back to the front: the key), the front-bench check (the prep door).
+  CH.route = function (R) {
+    const b = R.board, f = R.front;
+    // he looks at someone's work from behind them: in the lane behind that place (lab-room's lanes; else 0.58 m behind), over the shoulder
+    const fwd = s => [Math.sin(s.h == null ? PI : s.h), Math.cos(s.h == null ? PI : s.h)];
+    const laneBehind = s => { const f = fwd(s), L = R.lanes ? Object.values(R.lanes) : []; if (L.length && Math.abs(f[1]) > .7) { const c = L.filter(v => (v - s.y) * -f[1] > .2).sort((a, b) => Math.abs(a - s.y) - Math.abs(b - s.y))[0]; if (c != null) return [s.x, c]; } return [s.x - f[0] * .58, s.y - f[1] * .58]; };
+    const behind = s => { if (!s) return null; const q = laneBehind(s); return { x: q[0], y: q[1], faceTo: [s.x, s.y], tag: 'check', who: s.id }; };
+    const W = (o, more) => Object.assign({}, o, more);
+    // the front bench's places (the lane between the benches): the back bench, Eli's, is only walked past when something calls him there
+    const back = seat(R, 'ashby') || seat(R, 'paige'), front = seat(R, 'wes') || seat(R, 'paige') || seat(R, 'hugo');
+    const r = [W(b, { wait: 7, face: b.h, look: 0, tag: 'board' }), W(f, { wait: 5, face: f.h, look: 34 * DEG, lookPeriod: 4.2, tag: 'front' })];
+    const c1 = behind(back); if (c1) r.push(W(c1, { wait: 6 }));
+    r.push(W(f, { wait: 4, face: f.h, look: 28 * DEG, lookPeriod: 3.6, tag: 'front' }), W(b, { wait: 9, face: b.h, look: 0, tag: 'board' }));
+    const d = R.deskSpot || null, mid = [(R.rect[0] + R.rect[2]) / 2, (R.rect[1] + R.rect[3]) / 2];
+    if (d) r.push({ x: d.x, y: d.y, wait: 6, faceTo: mid, look: 20 * DEG, lookPeriod: 5, tag: 'desk' });
+    const c2 = behind(front); if (c2) r.push(W(c2, { wait: 5 }));
+    r.push(W(f, { wait: 4, face: f.h, look: 34 * DEG, lookPeriod: 4, tag: 'front' }));
+    return r;
+  };
+  // across the bench from Theo, looking at the foam: his back to the board, the desk and the prep door
+  CH.fizzSpot = R => { const t = seat(R, 'theo'); if (!t) return null; const f = [Math.sin(t.h == null ? PI : t.h), Math.cos(t.h == null ? PI : t.h)], L = R.lanes ? Object.values(R.lanes) : [];
+    let q = [t.x + f[0] * 1.8, t.y + f[1] * 1.8]; if (L.length && Math.abs(f[1]) > .7) { const c = L.filter(v => (v - t.y) * f[1] > 1).sort((a, b) => Math.abs(a - t.y) - Math.abs(b - t.y))[0]; if (c != null) q = [t.x + .15, c]; }
+    return { x: q[0], y: q[1], wait: 18, faceTo: [t.x, t.y], tag: 'fizz', temp: 1 }; };
+
+  // what blocks his sight: the benches (low: a crouched boy behind one is hidden), the room's walls are the areas' edges
+  CH.sightBoxes = R => R.sightBoxes ? R.sightBoxes.map(b => b.slice()) : (R.benches || []).map(b => [b[0], b[1], b[2], b[3], b[4] != null ? b[4] : .92]);
+  CH.hides = R => (R.hides || []).map(h => Object.assign({ reveal: 1.2 }, h, { rect: h.rect.slice() }));
+  // his own place (and a step round it) is safe: a boy at his bench is a boy at his bench
+  CH.safe = R => { const s = seat(R, 'eli'); return s ? [[s.x - .45, s.y - .4, s.x + .45, s.y + .45]] : []; };
+  CH.inRect = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+  CH.atSeat = (R, p, d) => { const s = seat(R, 'eli'); return !!s && hypot(p.x - s.x, p.y - s.y) < (d || .6); };
+  CH.inPrep = (R, p) => (R.preps || [R.prep.rect]).some(r => CH.inRect(r, p.x, p.y));
+  CH.inLab = (R, p) => CH.inRect(R.rect, p.x, p.y) || CH.inPrep(R, p) || (!!R.store && CH.inRect(R.store, p.x, p.y));
+
+  // ---------------------------------------------------------------- the stages, the catches
+  CH.STAGES = ['key', 'door', 'bottle', 'back'];
+  CH.stage = st => !st.key ? 'key' : !st.open ? 'door' : !st.bottle ? 'bottle' : 'back';
+  /** What a catch does: 1 a warning, 2 a demerit, 3 sent out. Always back to his place first (StealthKit's checkpoint). */
+  CH.policy = n => ({ talk: 'play-chem-caught-' + min(3, n), demerit: n === 2, out: n >= 3 });
+  CH.PERIOD = 240;            // real seconds of lesson after the briefing (3:52 to the bell at 4:30)
+  CH.MAKEUP = 200;            // make-up work: 5:20 to 6:00
+  CH.clock = (t, makeup) => { const a = makeup ? 17 * 60 + 20 : 15 * 60 + 52, b = makeup ? 18 * 60 : 16 * 60 + 30, P = makeup ? CH.MAKEUP : CH.PERIOD; return a + (b - a) * min(1, max(0, t / P)); };
+  CH.label = m => { m = Math.floor(m); const h = Math.floor(m / 60) % 12 || 12, mm = m % 60; return h + ':' + (mm < 10 ? '0' : '') + mm; };
+
+  /** The result for Play13, from how it went. */
+  CH.result = st => {
+    const heist = !st.bottle ? 'failed' : st.out ? 'out' : st.door ? 'door' : st.bell ? 'bell' : st.caught ? 'seen' : 'clean';
+    const score = { clean: 1, seen: st.caught > 1 ? .7 : .85, door: .75, out: .6, bell: .65, failed: 0 }[heist];
+    const G = (CH.words().grade || {}), gname = heist === 'seen' ? (G.seen || 'Seen') + (st.caught > 1 ? ' twice' : ' once') : G[heist] || heist;
+    return { score, grade: gname, heist, caught: st.caught | 0, bottle: !!st.bottle, donot: !!st.donot, sheet: !!st.sheet, secs: Math.round(st.t || 0) };
+  };
+
+  // ---------------------------------------------------------------- what it gives (weekend.js's reward)
+  CH.ITEM = { name: 'Nitrous bottle', text: 'N2O \u00b7 catering grade. N in a race: two shots a race.', kind: 'kit' };
+  CH.CHARGES = 6;
+  CH.reward = (r, S, slot, preview) => {
+    const flag = (k) => S && S.flag ? S.flag(k) : undefined;
+    const out = { rep: 0, with: 'crew', why: 'Chemistry', give: {}, set: {}, unlockText: [] };
+    if (!r || !r.heist) return out;                                     // a runner with nothing of the heist in it (tests): the clock and the grade only
+    if (!preview) { out.set['chem.heist'] = r.heist; out.set['chem.caught'] = (flag('chem.caught') | 0) + (r.caught | 0); }
+    if (r.bottle && !flag('n2o.got')) {
+      out.give.nitrous = CH.CHARGES; out.set['n2o.got'] = 1; out.set['key.prep-room'] = 1;
+      out.rep += r.heist === 'clean' ? 6 : 4; out.unlockText.push((CH.words().got) || 'Nitrous \u00b7 six shots \u00b7 N in a race');
+    }
+    if (r.donot && !flag('chem.donot')) { out.give['kit-stink'] = 2; out.set['chem.donot'] = 1; out.unlockText.push('Two stink bombs, from the box marked DO NOT'); }
+    if (r.sheet && !flag('chem.sheet')) { out.rep += 3; out.set['chem.sheet'] = 1; out.unlockText.push('Monday\u2019s answers, by heart'); }
+    return out;
+  };
+
+  // ---------------------------------------------------------------- words (play-design's: systems/dialogue-play.js from writing/play)
+  CH.words = () => (D.playWords && D.playWords['play-chem']) || {};
+  CH.talk = id => (D.dialogue && D.dialogue[id]) || null;
+  CH.barks = id => { const B = D.barks && D.barks[id]; return (Array.isArray(B) ? B : (B && B.barks) || []).filter(b => b && b.who && b.text); };
+  CH.SURNAME = { hugo: 'Lindqvist', paige: 'Kendrick', wes: 'Calloway', ashby: 'Ashby', theo: 'Park' };
+  /** The check line for a student, by surname. */
+  CH.checkLine = id => { const n = CH.SURNAME[id], L = CH.barks('play-chem-check'); return (n && L.find(b => b.text.indexOf(n) >= 0)) || L[0] || null; };
+  // the people in the room: [seat id, look, label]. Mr. Thackeray: a look of his own if the cast has one, else made up from the cast's parts
+  CH.PEOPLE = [['theo', 'theo', 'THEO'], ['hugo', 'hugo', 'HUGO'], ['ashby', 'ashby', 'ASHBY'], ['paige', 'paige', 'PAIGE'], ['wes', 's11', 'WES']];
+  CH.MAKEUP_PEOPLE = ['theo', 'hugo'];
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = CH;
 })(typeof window !== 'undefined' ? window : globalThis);

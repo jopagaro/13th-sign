@@ -224,172 +224,332 @@
   {
    "id": "play-chem-start",
    "where": "3.2 Chemistry",
-   "title": "The Titration",
-   "when": "Period 7, Room 10. Mr. Thackeray hands out goggles as if they were bad news.",
+   "title": "Theo has a plan",
+   "when": "Period 7, Room 10. Mr. Thackeray at the board. Theo at the back bench, beside Eli's place.",
    "lines": [
     {
      "who": "MR. THACKERAY",
-     "text": "Goggles, Mr. Ophiuchus."
+     "text": "Goggles on. Today we disappoint sodium."
+    },
+    {
+     "who": "THEO",
+     "text": "Don't look at me. Look at the board."
     },
     {
      "who": "ELI",
-     "text": "They fog."
-    },
-    {
-     "who": "MR. THACKERAY",
-     "text": "Eyebrows grow back slowly. Ask me how I know."
-    },
-    {
-     "who": "MR. THACKERAY",
-     "text": "Palest pink. Not magenta. Magenta is a lifestyle."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-over",
-   "where": "3.2 Chemistry",
-   "title": "Magenta",
-   "when": "One drop past.",
-   "lines": [
-    {
-     "who": "MR. THACKERAY",
-     "text": "Magenta. Festive. Again."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-right",
-   "where": "3.2 Chemistry",
-   "title": "Palest pink",
-   "when": "Spot on.",
-   "lines": [
-    {
-     "who": "MR. THACKERAY",
-     "text": "Palest pink. That's the whole subject, really."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-theo-1",
-   "where": "3.2 Chemistry",
-   "title": "Don't, one",
-   "when": "Round 3, Theo at the next bench.",
-   "lines": [
-    {
-     "who": "THEO",
-     "text": "If you put a little of that in this."
+     "text": "I'm looking at the board."
     },
     {
      "who": "THEO",
-     "text": "It just foams. Educationally."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-theo-2",
-   "where": "3.2 Chemistry",
-   "title": "Don't, two",
-   "when": "",
-   "lines": [
+     "text": "The prep room. Through that door. Behind his board, more or less."
+    },
     {
      "who": "THEO",
-     "text": "Hypothetically. For science."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-theo-3",
-   "where": "3.2 Chemistry",
-   "title": "Don't, three",
-   "when": "He slides a film canister along the bench.",
-   "lines": [
-    {
-     "who": "THEO",
-     "text": "Fine. Take this. For later."
+     "text": "There's a bottle of nitrous on the shelf."
     },
     {
      "who": "ELI",
-     "text": "What is it?"
+     "text": "Why does a school have nitrous?"
     },
     {
      "who": "THEO",
-     "text": "Later."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-foam",
-   "where": "3.2 Chemistry",
-   "title": "The foam",
-   "when": "He went along. Foam crawls off the bench toward Ashby.",
-   "lines": [
-    {
-     "who": "MR. THACKERAY",
-     "text": "Mr. Park. Mr. Ophiuchus. The foam is leaving."
+     "text": "The kitchens. Whipped cream. Catering grade."
     },
     {
      "who": "THEO",
-     "text": "It does that."
-    },
-    {
-     "who": "ASHBY",
-     "text": "It's on my shoes."
-    },
-    {
-     "who": "MR. THACKERAY",
-     "text": "Then it has taste."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-bronze",
-   "where": "3.2 Chemistry",
-   "title": "Adequate",
-   "when": "Bronze.",
-   "lines": [
-    {
-     "who": "MR. THACKERAY",
-     "text": "Adequate. Like most chemistry."
-    }
-   ]
-  },
-  {
-   "id": "play-chem-silver",
-   "where": "3.2 Chemistry",
-   "title": "Two canisters",
-   "when": "Silver: the stink bomb recipe.",
-   "lines": [
-    {
-     "who": "THEO",
-     "text": "You can make those at home, you know."
+     "text": "Your Porsche could have it by tonight."
     },
     {
      "who": "ELI",
-     "text": "I live in a school."
+     "text": "The Porsche is fine."
     },
     {
      "who": "THEO",
-     "text": "So does the smell."
+     "text": "Fine comes second."
+    },
+    {
+     "who": "THEO",
+     "text": "The key's on the hook by his desk. I'll give him something to look at."
+    },
+    {
+     "who": "ELI",
+     "text": "Like what?"
+    },
+    {
+     "who": "THEO",
+     "text": "A small fizz. Educational. Nod when you want it."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Mr. Park. Mr. Ophiuchus. A question?"
+    },
+    {
+     "who": "ELI",
+     "text": "No, sir."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "There never is."
     }
    ]
   },
   {
-   "id": "play-chem-gold",
+   "id": "play-chem-makeup",
    "where": "3.2 Chemistry",
-   "title": "The key",
-   "when": "Gold: the prep-room key.",
+   "title": "Make-up work",
+   "when": "5:15, Room 10, the second chance. Mr. Thackeray marks at the front; Theo is in too.",
    "lines": [
     {
      "who": "MR. THACKERAY",
-     "text": "The prep-room key. Return it."
+     "text": "Make-up work. Stand anywhere. Touch nothing."
+    },
+    {
+     "who": "THEO",
+     "text": "I'm here too. Different reason."
     },
     {
      "who": "ELI",
-     "text": "To you?"
+     "text": "What did you do?"
+    },
+    {
+     "who": "THEO",
+     "text": "Something with a magnet. The key's still on the hook."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-fizz",
+   "where": "3.2 Chemistry",
+   "title": "The fizz",
+   "when": "Eli nods. Theo's beaker climbs out of itself. Mr. Thackeray goes to the back bench. Heard in passing.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Oh. Oh, it's going."
     },
     {
      "who": "MR. THACKERAY",
-     "text": "Not to me. Put it back. I'll know."
+     "text": "Mr. Park. What did you add?"
+    },
+    {
+     "who": "THEO",
+     "text": "Everything, sir. In order."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Everybody, admire Mr. Park from a distance."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-caught-1",
+   "where": "3.2 Chemistry",
+   "title": "Elsewhere",
+   "when": "Seen once: a warning, back to his place.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Mr. Ophiuchus. You appear to be elsewhere."
+    },
+    {
+     "who": "ELI",
+     "text": "I dropped my pen."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Then it's gone. Back to your bench."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-caught-2",
+   "where": "3.2 Chemistry",
+   "title": "A corridor",
+   "when": "Seen twice: a demerit, back to his place.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Again. Is my room a corridor now?"
+    },
+    {
+     "who": "ELI",
+     "text": "It's a big room."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "It's a demerit. Bench, Mr. Ophiuchus."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-caught-3",
+   "where": "3.2 Chemistry",
+   "title": "Out",
+   "when": "Seen three times: sent out of the lesson.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Out, Mr. Ophiuchus."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Make-up work at five fifteen. If you're sorry."
+    },
+    {
+     "who": "ELI",
+     "text": "Yes, sir."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-done",
+   "where": "3.2 Chemistry",
+   "title": "The whole bottle",
+   "when": "Back at the bench with the bottle in his bag. The bell.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Well?"
+    },
+    {
+     "who": "ELI",
+     "text": "It's in my bag."
+    },
+    {
+     "who": "THEO",
+     "text": "The whole bottle?"
+    },
+    {
+     "who": "ELI",
+     "text": "You said the bottle."
+    },
+    {
+     "who": "THEO",
+     "text": "I meant a little cartridge. No. This is better."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Monday, potassium. Somebody try to be excited."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-out",
+   "where": "3.2 Chemistry",
+   "title": "Sent out with it",
+   "when": "Sent out of the lesson with the bottle already in his bag.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "Is it—"
+    },
+    {
+     "who": "ELI",
+     "text": "In the bag."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "Today, Mr. Ophiuchus."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-door",
+   "where": "3.2 Chemistry",
+   "title": "Walked out",
+   "when": "He walks out of Room 10 mid-lesson, the bottle in his bag.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Mr. Ophiuchus?"
+    },
+    {
+     "who": "THEO",
+     "text": "Dentist, sir."
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "On a Friday. Brave."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-bell",
+   "where": "3.2 Chemistry",
+   "title": "The bell",
+   "when": "The bell goes with the bottle in his bag, wherever he is.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "That's the bell. Out, all of you. Slowly."
+    },
+    {
+     "who": "THEO",
+     "text": "Did you—"
+    },
+    {
+     "who": "ELI",
+     "text": "Walk normally."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-failed",
+   "where": "3.2 Chemistry",
+   "title": "Not yet",
+   "when": "The bell, or sent out, without the bottle. Make-up work at 5:15 is the second go.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "So that's a no."
+    },
+    {
+     "who": "ELI",
+     "text": "That's a not yet."
+    },
+    {
+     "who": "THEO",
+     "text": "He stays late on Fridays. Make-up work, five fifteen."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-failed-2",
+   "where": "3.2 Chemistry",
+   "title": "No",
+   "when": "The make-up work, without the bottle.",
+   "lines": [
+    {
+     "who": "THEO",
+     "text": "So that's a no."
+    },
+    {
+     "who": "ELI",
+     "text": "That's a no."
+    },
+    {
+     "who": "THEO",
+     "text": "Then the Porsche will have to be good at driving."
+    }
+   ]
+  },
+  {
+   "id": "play-chem-missing",
+   "where": "3.2 Chemistry",
+   "title": "The cream bottle",
+   "when": "Saturday morning, overheard on the quad, if the bottle went.",
+   "lines": [
+    {
+     "who": "MR. THACKERAY",
+     "text": "Somebody took the kitchens' cream bottle."
+    },
+    {
+     "who": "MR. HARGREAVES",
+     "text": "For cream?"
+    },
+    {
+     "who": "MR. THACKERAY",
+     "text": "One hopes."
     }
    ]
   },

@@ -381,35 +381,48 @@
   ]
  },
  "play-chem": {
-  "clear": "Still clear. You stopped at the interesting part.",
-  "faint": "Palest pink. That's the whole subject.",
-  "pink": "Pink. Keen.",
-  "loud": "That's not pale. That's a sweater.",
-  "magenta": "Magenta. Festive. Mr. Thackeray writes something down.",
-  "flame": {
-   "copper": "Copper. Green, like money nobody here has to think about.",
-   "sodium": "Sodium. Orange. Every streetlight in the world.",
-   "lithium": "Lithium. Crimson. Like a Regent's ears.",
-   "potassium": "Potassium. Lilac. Nobody gets potassium."
+  "title": "Chemistry",
+  "hint": "Mr. Thackeray. Theo has a plan for the prep room.",
+  "plan": "Theo has a plan",
+  "objective": {
+   "key": "The prep-room key · the hook by Mr. Thackeray’s desk",
+   "door": "The prep room · the door at the back of Room 10",
+   "bottle": "The nitrous · the shelf in the prep room",
+   "back": "Back to your place at the bench before the bell · or out of the door",
+   "seat": "Your place, at the back bench"
   },
-  "flameNo": "No. That was ",
-  "flameLate": "Mr. Thackeray names it himself. It hurts him.",
-  "theo": [
-   "Put a bit more of the white one in. For science.",
-   "Hold the loop in longer. It goes a color they haven't named yet.",
-   "Last one. Both beakers at once. Trust me."
-  ],
-  "refuse": [
-   "You don't. Theo looks disappointed in you, briefly.",
-   "You keep the loop where it is. Theo writes 'coward' on his notes, neatly.",
-   "You don't. Theo does nothing either, which is new."
-  ],
-  "along": [
-   "A foam climbs out of the beaker and makes for Ashby. MR. THACKERAY: \"The foam is leaving, Mr. Ophiuchus.\"",
-   "The flame goes a color. Mr. Thackeray looks at it the way he looks at most things.",
-   "The foam reaches the floor. Theo slides a film canister into your blazer pocket."
-  ],
-  "ignore": "You let it pass. Theo does it himself, smaller."
+  "tip": "<b>C</b>Crouch behind the benches · move when his back is turned",
+  "prompt": {
+   "fizz": "Nod to Theo · the fizz",
+   "knock": "Knock the beaker over",
+   "key": "Take the key",
+   "door": "Unlock the prep room",
+   "locked": "The prep room · locked",
+   "bottle": "Take the nitrous",
+   "donot": "Take the box marked DO NOT",
+   "sheet": "Copy Monday’s answers"
+  },
+  "thought": {
+   "key": "A brass key on a wooden fob. PREP, in his handwriting. Underlined.",
+   "door": "The prep room. It smells like a matchbook.",
+   "bottle": "N2O · CATERING GRADE · FOR CREAM. Bigger than Theo said.",
+   "bag": "It goes in my bag. My bag was not built for this.",
+   "donot": "A box in his hand: DO NOT. Under it, in Theo’s: DO.",
+   "sheet": "Monday’s quiz, with the answers. Most of them are sodium.",
+   "locked": "Locked. The key’s on the hook by his desk.",
+   "fizzUsed": "Theo has used his fizz. He looks proud of it.",
+   "lost": "He's put it back on the shelf. He didn't ask why. That's worse."
+  },
+  "grade": {
+   "clean": "Clean",
+   "seen": "Seen",
+   "out": "Thrown out, with it",
+   "door": "Walked out with it",
+   "bell": "Saved by the bell",
+   "failed": "Empty-handed"
+  },
+  "clock": "The bell · 4:30",
+  "got": "Nitrous · six shots · N in a race"
  },
  "play-art": {
   "laughs": [
@@ -448,6 +461,12 @@
  "play-garage-broke": "That's more than you've got. I counted while you were deciding.",
  "play-garage-owned": "It's already on. You're looking at it.",
  "play-garage-paint": "It's red. It stays red. People ask. I tell them no.",
+ "play-garage-n2o-buy": [
+  "Two shots. Straight roads only. It's a bottle, not a personality.",
+  "Same gas the dairy uses. The dairy drives slower.",
+  "Topped up. Proper fittings this time, not whatever your friend did with tape."
+ ],
+ "play-garage-n2o-full": "It's full. I don't sell air to people who already have it.",
  "play-garage-buy-tyres-s1": "Road tires. It'll go where you point it now. Mostly.",
  "play-garage-buy-tyres-s2": "Track tires. Warm them up before you show off. Nobody does.",
  "play-garage-buy-tyres-s3": "Semi-slicks. If it rains, call somebody else.",
@@ -620,6 +639,15 @@
     "dorm": {
      "name": "RAIN for sleeping — THEO'S, GIVE IT BACK",
      "note": "His name is on it three times, in two colors of pen."
+    }
+   }
+  },
+  "nitrous": {
+   "name": "Nitrous refill",
+   "items": {
+    "refill": {
+     "name": "Nitrous refill",
+     "note": "Two shots, from a supplier with a license. Novel."
     }
    }
   }

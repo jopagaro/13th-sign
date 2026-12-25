@@ -917,5 +917,148 @@
     "at": "dusk"
    }
   ]
+ },
+ "play-chem-drone": {
+  "note": "3.2 Chemistry, the heist: Mr. Thackeray teaching, every ten seconds or so while he is on his round.",
+  "barks": [
+   {
+    "who": "MR. THACKERAY",
+    "text": "Sodium burns orange. Like every streetlight, and about as interesting."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Copper burns green. Like envy. Like Carrow."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Potassium is lilac. Nobody ever asks about potassium."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "If it fizzes, step back. If it sings, leave."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Twenty-two years. My eyebrows have grown back twice."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Write that down. Mr. Ashby, not all of it."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Lithium is crimson. The color of a Regent who's been told no."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "This is on Monday's quiz. It's on every quiz."
+   }
+  ]
+ },
+ "play-chem-board": {
+  "note": "3.2 Chemistry: as he turns to write on the board (his back to the room).",
+  "barks": [
+   {
+    "who": "MR. THACKERAY",
+    "text": "I'll write it slowly."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Copy this. Don't improve it."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Eyes on the board. Mine are."
+   }
+  ]
+ },
+ "play-chem-check": {
+  "note": "3.2 Chemistry: at a student's place, checking the work. The code picks the line with that student's surname.",
+  "barks": [
+   {
+    "who": "MR. THACKERAY",
+    "text": "Mr. Lindqvist. Your phone is not a reagent."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Miss Kendrick. Correct. Don't look so pleased."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Mr. Calloway. That isn't a flask. That's a vase."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Mr. Ashby. Yes, you're right. Stop telling people."
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Mr. Park. Put that down. Whatever it is."
+   }
+  ]
+ },
+ "play-chem-crawl": {
+  "note": "3.2 Chemistry: a classmate, as Eli goes past low between the benches.",
+  "barks": [
+   {
+    "who": "PAIGE",
+    "text": "Are you on the floor on purpose?"
+   },
+   {
+    "who": "HUGO",
+    "text": "No, babe. Nothing. A boy is crawling."
+   },
+   {
+    "who": "WES",
+    "text": "Respect. Whatever this is."
+   },
+   {
+    "who": "ASHBY",
+    "text": "Should I be writing this down?"
+   }
+  ]
+ },
+ "play-chem-ashby": {
+  "note": "3.2 Chemistry: Ashby tells, close to Eli standing up; Mr. Thackeray comes to look. In this order.",
+  "barks": [
+   {
+    "who": "ASHBY",
+    "text": "Sir. Ophiuchus is out of his—"
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Mr. Ashby, nobody likes a commentary."
+   }
+  ]
+ },
+ "play-chem-knock": {
+  "note": "3.2 Chemistry: a beaker knocked off a bench end; he goes to look.",
+  "barks": [
+   {
+    "who": "MR. THACKERAY",
+    "text": "Who broke something?"
+   },
+   {
+    "who": "MR. THACKERAY",
+    "text": "Glass doesn't break itself. Usually."
+   }
+  ]
+ },
+ "play-chem-bottle": {
+  "note": "3.2 Chemistry: a classmate, once Eli has the bottle in his bag.",
+  "barks": [
+   {
+    "who": "WES",
+    "text": "Is that nitrous? Can I hold it?"
+   },
+   {
+    "who": "PAIGE",
+    "text": "That's for whipped cream."
+   },
+   {
+    "who": "HUGO",
+    "text": "Babe, I'll call you back."
+   }
+  ]
  }
 }

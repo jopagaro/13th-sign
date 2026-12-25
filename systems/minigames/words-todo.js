@@ -99,17 +99,7 @@
       ask: ['Not that one.', 'Not that. You know why.', 'That one is Mr. Whitmore\u2019s.'],
       late: ['I\u2019ll choose, then.', 'Time. I\u2019ll take that as a no.']
     },
-    // TODO(play-design) §3.2 Chemistry, "The Titration": Mr. Thackeray and Theo
-    'play-chem': {
-      clear: 'Still clear. You stopped at the interesting part.', faint: 'Palest pink. That\u2019s the one.', pink: 'Pink. Keen.',
-      loud: 'That\u2019s not pale. That\u2019s a sweater.', magenta: 'Magenta. Mr. Thackeray writes something down.',
-      flame: { copper: 'Copper. Green, like money nobody here has to think about.', sodium: 'Sodium. Orange. Every streetlight in the world.', lithium: 'Lithium. Crimson.', potassium: 'Potassium. Lilac. Nobody gets potassium.' },
-      flameNo: 'No. That was ', flameLate: 'Mr. Thackeray names it himself. It hurts him.',
-      theo: ['Put a bit more of the white one in. For science.', 'If you hold the loop in longer it goes a colour they don\u2019t have a name for.', 'Last one. Both beakers at once. Trust me.'],
-      refuse: ['You don\u2019t. Theo looks disappointed in you, briefly.', 'You keep the loop where it is. Theo writes "coward" on his notes, neatly.', 'You don\u2019t. Theo does nothing either, which is new.'],
-      along: ['A foam climbs out of the beaker and goes for the edge of the bench. MR. THACKERAY: "Mr. Ophiuchus. Why."', 'The flame goes a colour. Mr. Thackeray looks at it the way he looks at most things.', 'The foam reaches the floor. Theo slides a film canister into your blazer pocket.'],
-      ignore: 'You let it pass. Theo does it himself, smaller.'
-    },
+    // §3.2 Chemistry: the heist's words are play-design's own now (writing/play: play-chem-*), no placeholders (chem-heist, 25 Dec)
     // TODO(play-design) §3.4 Games, "Dodgeball": the calls during play (the talks before and after are play-design's play-dodge-*)
     'play-dodge': {
       tired: 'Brooks has his hands on his knees. He says it\u2019s tactical.',

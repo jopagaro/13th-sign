@@ -83,6 +83,13 @@ In a race on any road with a `ROUTE` (Ridge Gate keeps its approved Vera; `RACE_
 - **What a story may still do.** `d.hold` (m/s) holds one for a beat the story shows; `d.cap` (m/s) caps a place the road's heading does not show (Leo's island, Virgo's Lodge Gate); `d.push` (0-1) is how much of their own skill they use (Grant before the cake); `d.story=true` hands one back to the story (Fitz in the hedge). Anything else written into `o.v`, `o.s` or `o.x` between two steps is undone by the referee (`AIK.referee`) beyond what full braking could take off.
 - **Read out.** Each opponent's `o.ai`: `k, errs, defs, hits, walls, contacts, crashes, slip, boost, err` (the mistake in progress).
 
+## Nitrous (25 Dec)
+
+- **Where it comes from.** The save's pockets: Sign13 flag `inv` = `{nitrous: n}` (the Friday chemistry prep-room heist gives 6; Naomi's garage sells refills of two, $120, up to six). A car race (`RT.mode` race, the 911) may use `min(n, 2)`; time trials, cruises and bike races have none. Spent from the save at the line (`N2O.commit`), so a restart or a quit gives a shot back. `RACE_N2O = n` sets a race's charges for tests and touches no save. With no charges nothing changes (race.js adds 0 to every sum; `check.cjs` and the sims are identical).
+- **A shot** (`N2O` in race.js, input `a.n2o`: N, pad B or the left stick pressed, the N2O touch button): 3 s, full for a second then tapering; up to 11 m/s² more drive and 17 m/s over the top speed, let go over 6 s. Only on the throttle (a lift pauses it, braking or a hard knock ends it), above 12 m/s. Out of a corner onto a 600 m straight it gains 1.2-1.7 s; in the races 0.5-1.3 s a shot.
+- **The rival's shot.** `AIK.TUNE[road].n2o` names one rival with one shot (Rivalry: Tripp, Capricorn: Conrad, Pisces: Marina), only when the player has nitrous: on a straight in the last 45% of the race, within 75 m of the player. Same thrust, same blue flame, a callout.
+- **Shown** (nitrous.js, fx.js, take()): the bottle by the dial with a pip a shot, "N2O ×2", the key; the blue flame from the pipe; streaks of air and a blue rim; the lens 9° wider, the camera back and a little shake; a valve thump, whoosh and hiss. Nothing is drawn when the player has none.
+
 ## Free drive, rematch, time trial
 
 `#play=free|rematch|trial` on any race page, or `RACE_MODES.free|rematch|trial(ROUTE)` (modes.js, packed right after engine.js so systems/races13.js can call it; it marks `ROUTE.__mode`). Without the story's `m=`.

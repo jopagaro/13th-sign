@@ -13,6 +13,7 @@
  *   Garage13.looks()            { paint:{id,name,rgb}, wheels:{id,name}, plate:'TEXT', tape:{id,name,cue} }
  *   Garage13.open(opts)         the shop on screen (keys, pad, mouse); resolves when it is closed. opts: { who:'naomi', title }
  *   Garage13.stats(tune?)       the five bars the shop shows: grip, braking, pull, top speed, turn-in (0..1)
+ *   Garage13.n2o()              { charges, kit, max }: nitrous (25 Dec): the refill line (two shots, $120) shows once he has had nitrous
  *
  * The story's own bench (sun-upgrades, two of brakes / tires / springs, free: flags upgrade.<id>) counts as stage one of that line.
  * Saved flags: garage (state), tune (the handling, for racing), looks (for racing). Prices in 2006 dollars: TODO play-design §8.
@@ -71,8 +72,14 @@
       { id: 'jungle', name: 'Jungle, side B', price: 10, cue: 'siberia', note: 'Recorded at a party. You can hear the party.' },
       { id: 'lounge', name: 'Altair, off the radio', price: 10, cue: 'altair', note: 'The DJ talks over the end.' },
       { id: 'house', name: 'Deep house, 122', price: 10, cue: 'altairHouse', note: 'For the coast road.' },
-      { id: 'dorm', name: 'Rain, for sleeping', price: 6, cue: 'dorm', note: 'Theo\u2019s. He wants it back.' }] }
+      { id: 'dorm', name: 'Rain, for sleeping', price: 6, cue: 'dorm', note: 'Theo\u2019s. He wants it back.' }] },
+    // nitrous (25 Dec): refills for the bottle he took from the chemistry prep room on Friday (racekit/race.js N2O reads flag inv.nitrous).
+    // Shown only once he has had nitrous (flag n2o.got, or charges in his pockets). Not owned or fitted: each one adds two shots, up to the
+    // bottle's six. $120 sits between a vanity plate and the cheapest part. TODO play-design: the name, the note, Naomi's lines
+    { id: 'nitrous', name: 'Nitrous', kind: 'refill', items: [
+      { id: 'refill', name: 'Nitrous refill', price: 120, n2o: 2, note: 'Two shots for the bottle. Not from a classroom this time.' }] }
   ];
+  const N2O_MAX = 6;
   const BY = {}; LINES.forEach(l => { BY[l.id] = l; l.by = {}; l.items.forEach(i => { l.by[i.id] = i; }); });
   // play-design's names, notes and plates (Sign13Data.playWords['play-garage-items'], systems/dialogue-play.js) over the placeholders, once loaded
   let dressed = false;
@@ -85,13 +92,24 @@
     fit: 'Swapped. No charge. Don\u2019t tell anyone.',
     broke: 'That\u2019s more than you have. I checked.',
     owned: 'It\u2019s on the car.',
-    paint: 'It\u2019s red. People ask.'
+    paint: 'It\u2019s red. People ask.',
+    'n2o-buy': 'Two shots. Use them on a straight, not on a person.',
+    'n2o-full': 'The bottle\u2019s full. I\u2019m not a gas station.'
   };
   const naomi = (k, i) => { const D = root.Sign13Data, d = D && D.playWords; const v = d && d['play-garage-' + k]; if (v) return Array.isArray(v) ? v[(i || 0) % v.length] : v; const w = WORDS[k]; return Array.isArray(w) ? w[(i || 0) % w.length] : w; };
 
   const S = () => root.Sign13 && root.Sign13.flag ? root.Sign13 : null;
   const clone = o => JSON.parse(JSON.stringify(o));
-  function fresh() { const own = {}, fit = {}; LINES.forEach(l => { own[l.id] = [l.items[0].id]; fit[l.id] = l.items[0].id; }); return { own, fit }; }
+  function fresh() { const own = {}, fit = {}; LINES.forEach(l => { if (l.kind === 'refill') return; own[l.id] = [l.items[0].id]; fit[l.id] = l.items[0].id; }); return { own, fit }; }
+  // nitrous: the charges in his pockets (flag inv, as Mischief13 keeps it), and whether he has ever had any (the refill line shows then)
+  const n2oNow = () => { const s = S(); const v = s && s.flag('inv'); return Math.max(0, Math.floor(+(v && v.nitrous) || 0)); };
+  const n2oKit = () => { const s = S(); return !!(s && (s.flag('n2o.got') || n2oNow() > 0)); };
+  function n2oAdd(n) {
+    const s = S(); if (!s) return 0; const M = root.Mischief13;
+    if (M && typeof M.give === 'function') M.give('nitrous', n);
+    else { const v = Object.assign({}, s.flag('inv') || {}); v.nitrous = (Math.floor(+v.nitrous) || 0) + n; s.flag('inv', v); }
+    s.flag('n2o.got', 1); return n2oNow();
+  }
   // the state, with the story's bench (flags upgrade.<id>) folded in as stage one of its line
   function state() {
     dress(); const s = S(); const raw = s && s.flag('garage'); const g = raw && raw.own ? clone(raw) : fresh();
@@ -113,15 +131,25 @@
     return { paint: { id: p.id, name: p.name, rgb: p.rgb }, wheels: { id: w.id, name: w.name }, plate: pl.plate, tape: { id: tp.id, name: tp.name, cue: tp.cue } };
   }
   const isStock = t => t.grip === 1 && t.brake === 1 && t.gear === 0 && t.turn === 1;
+  // a nitrous refill: paid like a part (shop credit first), then two more shots in his pockets; refused when the bottle has no room for them
+  function refill(it) {
+    const s = S(), M = root.Money13; if (!s) { G.why = 'unknown'; return false; }
+    if (n2oNow() + it.n2o > N2O_MAX) { G.why = 'full'; return false; }
+    const cr = Math.max(0, +s.flag('garage.credit') || 0), use = Math.min(cr, it.price), rest = it.price - use;
+    if (rest && !(M && M.spend(rest, 'Naomi \u00b7 ' + it.name + (use ? ' (after shop credit)' : '')))) { G.why = 'money'; return false; }
+    if (use) s.flag('garage.credit', cr - use);
+    n2oAdd(it.n2o); s.flag('garage.spent', (+s.flag('garage.spent') || 0) + it.price); s.save(); return true;
+  }
 
   const G = root.Garage13 = {
     lines: LINES, by: BY, words: WORDS, why: '',
     state, tune: () => tuneOf(state()), looks: () => looksOf(state()),
-    owns(line, id) { return state().own[line].indexOf(id) >= 0; },
+    owns(line, id) { const o = state().own[line]; return !!o && o.indexOf(id) >= 0; },
     fitted(line) { return state().fit[line]; },
     credit() { const s = S(); return Math.max(0, +(s && s.flag('garage.credit')) || 0); },
     buy(line, id) {
       const l = BY[line], it = l && l.by[id]; G.why = ''; if (!it) { G.why = 'unknown'; return false; }
+      if (l.kind === 'refill') return refill(it);
       const g = state(); if (g.own[line].indexOf(id) >= 0) { G.why = 'owned'; return G.fit(line, id); }
       const M = root.Money13, s = S();
       // shop credit first (Naomi's jobs taken in parts, flag garage.credit: activities-away), then cash for the rest
@@ -132,8 +160,9 @@
       if (s) { s.flag('garage.spent', (+s.flag('garage.spent') || 0) + it.price); s.save(); }
       G.applyHere(); return true;
     },
+    n2o: () => ({ charges: n2oNow(), kit: n2oKit(), max: N2O_MAX }),
     fit(line, id) {
-      const g = state(); if (!BY[line] || g.own[line].indexOf(id) < 0) return false;
+      const g = state(); if (!BY[line] || !g.own[line] || g.own[line].indexOf(id) < 0) return false;
       g.fit[line] = id; write(g); const s = S(); if (s) s.save(); G.applyHere(); return true;
     },
     /** the five bars, 0..1: what the shop shows for a set of parameters */
@@ -216,6 +245,7 @@
     ui = { el, title: q('h1'), cash: q('.g13-cash b'), tabs: q('.g13-tabs'), list: q('.g13-list'), side: q('.g13-side'), spent: q('.g13-spent') };
     return ui;
   }
+  const shown = l => l.kind !== 'refill' || n2oKit();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let openNow = null;
   function shop(opts) {
@@ -230,10 +260,10 @@
       u.title.innerHTML = esc(opts.title || 'Naomi\u2019s') + '<small>AKIYAMA MOTO \u00b7 THE BOATYARDS</small>';
       u.cash.textContent = fmt(M ? M.balance() : 0) + (G.credit() ? ' + ' + fmt(G.credit()) + ' credit' : '');
       let h = '<h2>THE CAR</h2>';
-      LINES.forEach((l, i) => { if (i === 4) h += '<h2>THE LOOK</h2>'; const st = l.by[g.fit[l.id]]; h += '<div class="g13-tab' + (i === tab ? ' sel' : '') + '" data-t="' + i + '">' + esc(l.name) + (st && st.id !== l.items[0].id ? '<b>\u25cf</b>' : '') + '</div>'; });
+      LINES.forEach((l, i) => { if (!shown(l)) return; if (i === 4) h += '<h2>THE LOOK</h2>'; if (l.kind === 'refill') h += '<h2>THE BOTTLE</h2>'; const st = l.by[g.fit[l.id]]; h += '<div class="g13-tab' + (i === tab ? ' sel' : '') + '" data-t="' + i + '">' + esc(l.name) + (l.kind === 'refill' ? '<b>\u00d7' + n2oNow() + '</b>' : st && st.id !== l.items[0].id ? '<b>\u25cf</b>' : '') + '</div>'; });
       u.tabs.innerHTML = h;
       u.list.innerHTML = L.items.map((it, i) => {
-        const own = g.own[L.id].indexOf(it.id) >= 0, fit = fitted === it.id;
+        const own = L.kind !== 'refill' && g.own[L.id].indexOf(it.id) >= 0, fit = L.kind !== 'refill' && fitted === it.id;
         const tag = fit ? '<em class="fit">ON</em>' : own ? '<em class="own">OWNED</em>' : '<em class="' + (M && M.balance() + G.credit() < it.price ? 'no' : '') + '">' + fmt(it.price) + '</em>';
         return '<div class="g13-item' + (i === sel ? ' sel' : '') + '" data-i="' + i + '"><span>' + esc(it.name) + '</span>' + tag + '</div>';
       }).join('');
@@ -244,6 +274,7 @@
           return '<div class="g13-bar"><span>' + n + '</span><div><i style="width:' + (lo * 100) + '%"></i>' + (d > .001 ? '<u class="' + (w < v ? 'down' : '') + '" style="left:' + (lo * 100) + '%;width:' + (d * 100) + '%"></u>' : '') + '</div></div>'; }).join('');
       } else if (L.id === 'plates') side += '<div class="g13-plate">' + esc(it.plate) + '</div>';
       else if (L.id === 'paint') side += '<div style="height:28px;margin:2% 0 4%;box-shadow:0 0 0 1px #c9a24a;background:' + (it.rgb ? 'rgb(' + it.rgb.map(c => Math.round(255 * Math.pow(c, 1 / 2.2))).join(',') + ')' : '#b3141a') + '"></div>';
+      else if (L.kind === 'refill') side += '<div class="g13-bar"><span>Shots</span><div><i style="width:' + (n2oNow() / N2O_MAX * 100) + '%;background:#8fdcec"></i></div></div><p style="color:#8f8670">' + n2oNow() + ' of ' + N2O_MAX + ' in the bottle. Two a race, N to fire.</p>';
       else if (L.id === 'tapes' && it.cue) side += '<p style="color:#8f8670">' + (root.Sound13 ? 'E on a tape you own plays it.' : 'Plays in the car.') + '</p>';
       side += '<div class="g13-say"><small>NAOMI</small><span>' + esc(line === 'open' ? naomi('open') : line) + '</span></div>';
       u.side.innerHTML = side;
@@ -251,6 +282,7 @@
     }
     function act() {
       const L = LINES[tab], it = L.items[sel];
+      if (L.kind === 'refill') { line = G.buy(L.id, it.id) ? naomi('n2o-buy') : G.why === 'full' ? naomi('n2o-full') : naomi('broke'); draw(); return; }
       if (G.owns(L.id, it.id)) {
         if (G.fitted(L.id) === it.id) line = L.id === 'paint' && it.id === 'guards' ? naomi('paint') : naomi('owned');
         else { G.fit(L.id, it.id); line = naomi('fit'); }
@@ -264,7 +296,7 @@
     return (openNow = new Promise(resolve => {
       const close = () => { if (s13 && s13.phone && phoneWas !== null) s13.phone.enabled = phoneWas; root.removeEventListener('keydown', key, true); u.el.classList.remove('on'); setTimeout(() => { u.el.style.display = 'none'; }, 260); openNow = null; resolve(); };
       const move = (dt, ds) => {
-        if (dt) { tab = (tab + dt + LINES.length) % LINES.length; sel = Math.max(0, LINES[tab].items.findIndex(i => i.id === G.fitted(LINES[tab].id))); }
+        if (dt) { tab = (tab + dt + LINES.length) % LINES.length; if (!shown(LINES[tab])) tab = (tab + dt + LINES.length) % LINES.length; sel = Math.max(0, LINES[tab].items.findIndex(i => i.id === G.fitted(LINES[tab].id))); }
         if (ds) sel = (sel + ds + LINES[tab].items.length) % LINES[tab].items.length;
         draw();
       };

@@ -107,7 +107,8 @@ let props=null;const LAMPS=[];if(DATA.props&&window.Props13){props=Props13(gl,DA
   props.put('chandelier',25.0,-12.4,LZC);props.put('chandelier',29.4,-12.4,LZC);}
  ghProps(props);          // ---- great hall (fix-school-2) ---- the Great Hall's and the entrance hall's furniture (greathall.js)
  athProps(props);          // ---- athletic (fix-school-2) ---- the tree, the bust, the trunk, a chair (athletic.js)
- ckProps(props);          // ---- clock room (fix-school-2) ---- the winder's chair, his lantern, a trunk, his books and lamp (clockroom.js)
+ ckProps(props);
+ r10Props(props);          // ---- lab-room (25 Dec) ---- Thackeray's chair, a plant (room10.js)          // ---- clock room (fix-school-2) ---- the winder's chair, his lantern, a trunk, his books and lamp (clockroom.js)
  chProps(props);          // ---- chapel (fix-school-2) ---- the coronae, the candles in the stalls, the lanterns under the gallery, the choir's chairs (chapel.js)
  for(const n of npcs)if(n.chair&&chair[n.chair])Object.assign(n,props.seat(chair[n.chair]),{home:chair[n.chair].h})}
 
@@ -117,7 +118,7 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(['ArrowUp','ArrowDown','ArrowLe
 /*@classroom const lookBy=||function reset()@*/
 /*@classroom const angd=||// where the player's centre may be@*/
 // the floors he can stand on at x, y: the one nearest to where he is counts, because the hall lies under the stairs
-function floors(x,y){return ckFloors(x,y,floors0(x,y))}          // ---- clock room (fix-school-2) ---- the clock stair's treads and the clock room's floor over all the rest (clockroom.js)
+function floors(x,y){return ckFloors(x,y,r10Floors(x,y,floors0(x,y)))}          // ---- clock room (fix-school-2) ---- the clock stair's treads and the clock room's floor over all the rest (clockroom.js)
 function floors0(x,y){const o=[];
  {const a=athFloors(x,y);if(a)return a}          // ---- athletic (fix-school-2) ---- the Athletic Building's floors, stair, landing and balcony (athletic.js)
  {const c=chFloors(x,y);if(c)return c}          // ---- chapel (fix-school-2) ---- its floor, its steps, the stair and the gallery (chapel.js)
@@ -199,6 +200,7 @@ const inLibC=(x,y,z)=>{
 const inC0=(x,y,z)=>{{const a=athCam(x,y,z);if(a!==null)return a&&!(props&&props.blocks(x,y,z,.12))}          // ---- athletic (fix-school-2) ----
  {const q=chCam(x,y,z);if(q!==null)return q&&!(props&&props.blocks(x,y,z,.12))}          // ---- chapel (fix-school-2) ----
  {const q=ckCam(x,y,z);if(q!==null)return q}          // ---- clock room (fix-school-2) ----
+ {const q=r10Cam(x,y,z);if(q!==null)return q}          // ---- lab-room (25 Dec) ---- Room 10, its prep room and store stand over the library: theirs first (room10.js)
  const l=inLibC(x,y,z);if(l!==null)return l;const gh=inGHC(x,y,z);if(gh!==null)return gh;          // ---- great hall (fix-school-2) ----
 if(CAM.some(a=>inR3(x,y,z,a)))return !(z<Z3+2.3&&hit(x,y,Z3)&&BOXES.some(b=>b[4]===Z3&&x>b[0]-.02&&x<b[2]+.02&&y>b[1]-.02&&y<b[3]+.02&&(b[1]===BY?z<Z3+1.5:y>CY1-.5?z<Z3+2.3:false)));
  if(!(x>=TX0+.3&&x<=TX1-.3&&y>=-TY+.3&&y<=TY-.3&&z>=Z0+.25&&z<=ZT-.6))return false;for(const s of floors(x,y))if(s>Z0&&z>s-.62&&z<s+.3)return false;if(y<-WELL+.3&&x>FOOT+.3&&z<floors(x,y).at(-1)+.3)return false;return true},inC=(x,y,z)=>inC0(x,y,z)||ENV.inC(x,y,z);

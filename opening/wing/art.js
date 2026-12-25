@@ -38,4 +38,5 @@ function art(heroImg,pics){const c=document.createElement('canvas');c.width=AW;c
 /*#greathall_art.js*/
 /*#clockroom_art.js*/
 /*#athletic_art.js*/
+/*#room10_art.js*/
  return c}
